@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-surface":"#283044","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","secondary-fixed":"#e3dfff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-tertiary-container":"#7df1bd","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","on-error":"#ffffff","on-primary":"#ffffff","error":"#ba1a1a","secondary-container":"#6860ef","on-secondary-container":"#fffbff","on-surface":"#131b2e","secondary-fixed-dim":"#c3c0ff","tertiary-container":"#006e4c","on-primary-container":"#dad7ff","on-surface-variant":"#464555","on-secondary-fixed-variant":"#372abf","outline-variant":"#c7c4d8","surface-bright":"#faf8ff","primary-container":"#4f46e5","surface-container-lowest":"#ffffff","on-secondary-fixed":"#100069","tertiary":"#005338","surface-container-highest":"#dae2fd","primary":"#3525cd","on-tertiary-fixed-variant":"#005137","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","tertiary-fixed-dim":"#68dba9","surface":"#faf8ff","on-primary-fixed":"#0f0069","surface-dim":"#d2d9f4","on-background":"#131b2e","surface-container":"#eaedff","primary-fixed-dim":"#c3c0ff","on-tertiary-fixed":"#002114","background":"#faf8ff","on-primary-fixed-variant":"#3323cc","outline":"#777587","surface-variant":"#dae2fd","tertiary-fixed":"#85f8c4","secondary":"#4e45d5","on-tertiary":"#ffffff","error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-tablet":"1.5rem","space-2xl":"2rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-lg":"1rem","margin-tablet":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-2xs":"0.25rem","margin":"1rem","margin-desktop":"2rem","space-xs":"0.375rem"},"fontFamily":{"headline-xl-mobile":["Inter"],"title-md":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-sm":["Inter"],"section-header":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"21px","letterSpacing":"0","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0","fontWeight":"400"}],"title-sm":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["11px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center justify-between"><a class="flex items-center gap-space-sm" data-path="dashboard" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">picture_as_pdf</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary tracking-wide font-bold">PRO STUDIO</span></div></a></div><div class="px-space-md"><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New / Upload</span></button></div><nav class="flex flex-col gap-space-2xs px-space-sm" data-active-classes="bg-surface-container-high text-primary font-title-sm rounded-xl"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="editor" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span class="font-label-md text-label-md">PDF Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ai-intelligence" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-label-md text-label-md">AI Copilot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="templates" href="#"><span class="material-symbols-outlined text-[20px]">dashboard_customize</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span class="font-label-md text-label-md">Files &amp; Cloud</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label-md text-label-md">Subscription</span></a></nav></div><div class="px-space-sm flex flex-col gap-space-2xs"><div class="mx-space-sm p-space-sm rounded-xl bg-surface-container flex flex-col gap-space-2xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-primary font-bold">4.2 / 50 GB</span></div><div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="w-[15%] h-full bg-primary-container rounded-full"></div></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search documents, OCR text, or commands... (⌘K)" readonly="" type="text"/><kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container-low"><span class="flex h-2 w-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Sync: Google Drive • E2EE Active</span></div><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-xl pb-10"><div class="flex flex-col w-full gap-space-lg">
+<!-- Header Breadcrumb & Document Pairing Bar -->
+<div class="flex flex-col gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-2xs">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span>Workspace</span>
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+<span>AI &amp; Cognitive</span>
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+<span class="text-primary font-semibold">Compare PDFs &amp; Diff Studio</span>
+</div>
+<div class="flex items-center gap-space-md">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Document Diff &amp; Version Comparison</h1>
+<div class="flex items-center gap-space-xs px-space-sm py-space-2xs rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">difference</span>
+<span>14 Changes Detected (6 Additions, 5 Deletions, 3 Modified)</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">neurology</span>
+<span>Generate AI Diff Summary</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Export Redline PDF (Legal Markup)</span>
+</button>
+</div>
+</div>
+<!-- Comparative File Selector Banners -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md pt-space-xs">
+<!-- Baseline Doc A -->
+<div class="flex items-center justify-between px-space-md py-space-sm rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[22px]">history</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Baseline Document A</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">v2.1</span>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface truncate font-semibold">Master_Service_Agreement_v2.1_May2026.pdf</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">32 Pages • Elena Vance • May 14, 2026</span>
+</div>
+</div>
+<button class="flex items-center gap-space-2xs px-space-sm py-1 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-primary font-label-sm text-label-sm transition-colors">
+<span>Switch</span>
+<span class="material-symbols-outlined text-[14px]">swap_horiz</span>
+</button>
+</div>
+<!-- Modified Doc B -->
+<div class="flex items-center justify-between px-space-md py-space-sm rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-xl bg-tertiary-container/15 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-tertiary text-[22px]">published_with_changes</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-tertiary font-semibold">Modified Document B</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">v2.4 (Latest)</span>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface truncate font-semibold">Master_Service_Agreement_v2.4_Oct2026.pdf</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">34 Pages • Client Counter-Proposal • Oct 28, 2026</span>
+</div>
+</div>
+<button class="flex items-center gap-space-2xs px-space-sm py-1 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-primary font-label-sm text-label-sm transition-colors">
+<span>Switch</span>
+<span class="material-symbols-outlined text-[14px]">swap_horiz</span>
+</button>
+</div>
+</div>
+<!-- Comparative Mode Selector & Controls -->
+<div class="flex flex-wrap items-center justify-between gap-space-md pt-space-xs">
+<div class="flex items-center p-1 rounded-xl bg-surface-container-low gap-1">
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">view_column</span>
+<span>Split-Screen Synchronized</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px]">layers</span>
+<span>Unified Overlay (Ghost Mode)</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px]">segment</span>
+<span>Text &amp; Clause Delta Only</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px]">summarize</span>
+<span>Redline Summary</span>
+</button>
+</div>
+<div class="flex items-center gap-space-md">
+<!-- Quick Navigator Controls -->
+<div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1 rounded-xl">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Change:</span>
+<button class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-surface-container text-on-surface" title="Previous difference (⌘[)">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+</button>
+<span class="font-label-md text-label-md font-semibold text-primary px-1">#2 of 14</span>
+<button class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-surface-container text-on-surface" title="Next difference (⌘])">
+<span class="material-symbols-outlined text-[16px]">arrow_downward</span>
+</button>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold transition-colors" id="syncScrollBtn">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span>Scroll Synced</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-surface-container text-on-surface-variant" title="Zoom in">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">100%</span>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-surface-container text-on-surface-variant" title="Zoom out">
+<span class="material-symbols-outlined text-[18px]">zoom_out</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Primary Comparison Grid (Split Document + Intelligence Rail) -->
+<div class="grid grid-cols-12 gap-space-lg items-start">
+<!-- Split-Pane Workspace (9 Cols) -->
+<div class="col-span-12 xl:col-span-8 2xl:col-span-9 flex flex-col gap-space-md">
+<!-- Viewport Split-Screen Container -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md relative min-h-[760px]">
+<!-- Left Document Pane: Document A -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl shadow-md overflow-hidden relative group">
+<!-- Pane Subheader -->
+<div class="flex items-center justify-between px-space-lg py-space-sm bg-surface-container-low">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Document A (v2.1 Baseline)</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-medium">Page 4 of 32</span>
+<button class="hover:text-primary"><span class="material-symbols-outlined text-[16px]">open_in_new</span></button>
+</div>
+</div>
+<!-- Document Canvas A (A4 Paper Aesthetic) -->
+<div class="flex-1 p-space-xl bg-surface-container-lowest overflow-y-auto max-h-[720px] select-text" id="paneDocA">
+<div class="max-w-[560px] mx-auto flex flex-col gap-space-lg text-on-surface font-body-md leading-relaxed">
+<div class="flex items-center justify-between text-outline font-label-sm uppercase tracking-widest pb-space-xs">
+<span>Article IV — Standard Protections</span>
+<span>Page 04</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface mb-1">Section 4.1: Standard Warranty of Service</h4>
+<p class="text-on-surface-variant font-body-sm leading-relaxed">
+                  Provider warrants that all Enterprise Deliverables shall substantially conform to the project specifications set forth in Exhibit B for a warranty retention period of ninety (90) calendar days from formal written acceptance.
+                </p>
+</div>
+<!-- Difference Strikethrough Area #2 (Liability Cap) -->
+<div class="relative p-space-md rounded-lg bg-error/10">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm text-label-sm font-bold">Diff #2</span>
+<span class="font-label-sm text-label-sm text-error font-semibold uppercase tracking-wider">Deleted in v2.4</span>
+</div>
+<span class="material-symbols-outlined text-error text-[16px]">remove_circle</span>
+</div>
+<h4 class="font-title-sm text-title-sm font-bold text-on-surface mb-1">Section 4.2: Limitation of Liability Cap</h4>
+<p class="font-body-sm line-through text-error leading-relaxed">
+                  To the maximum extent permitted by applicable Delaware law, Provider's aggregate financial liability for any and all claims arising out of or related to this Agreement, whether in contract, tort, or otherwise, shall not exceed 1x the total annual service fees paid hereunder in the twelve (12) months preceding the event.
+                </p>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface mb-1">Section 4.3: Intellectual Property Indemnification</h4>
+<p class="text-on-surface-variant font-body-sm leading-relaxed">
+                  Provider shall defend and hold Client harmless against final third-party judicial judgments finding that standard core modules infringe any active United States patent or registered copyright held by an independent entity.
+                </p>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface mb-1">Section 4.4: Payment Remittance Timeline</h4>
+<p class="text-on-surface-variant font-body-sm leading-relaxed">
+                  All valid invoices transmitted electronically shall be payable strictly <span class="bg-error/10 text-error px-1 font-semibold line-through">within thirty (30) days</span> from the stated date of invoice generation.
+                </p>
+</div>
+<div class="text-outline font-label-sm text-label-sm pt-space-xl flex justify-between">
+<span>CONFIDENTIAL • LEGAL REVIEW COPY</span>
+<span>CONF-2026-v2.1</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Center Visual Connection Indicator (Floating) -->
+<div class="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none flex-col items-center gap-space-xs">
+<div class="bg-primary text-on-primary px-space-xs py-1 rounded-full shadow-lg font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">sync_alt</span>
+<span>Diff Line #2</span>
+</div>
+<div class="w-1 h-12 bg-primary/30 rounded-full"></div>
+</div>
+<!-- Right Document Pane: Document B -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl shadow-md overflow-hidden relative group">
+<!-- Pane Subheader -->
+<div class="flex items-center justify-between px-space-lg py-space-sm bg-surface-container-low">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Document B (v2.4 Client Proposal)</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-medium">Page 4 of 34</span>
+<button class="hover:text-primary"><span class="material-symbols-outlined text-[16px]">open_in_new</span></button>
+</div>
+</div>
+<!-- Document Canvas B (A4 Paper Aesthetic) -->
+<div class="flex-1 p-space-xl bg-surface-container-lowest overflow-y-auto max-h-[720px] select-text" id="paneDocB">
+<div class="max-w-[560px] mx-auto flex flex-col gap-space-lg text-on-surface font-body-md leading-relaxed">
+<div class="flex items-center justify-between text-outline font-label-sm uppercase tracking-widest pb-space-xs">
+<span>Article IV — Standard Protections</span>
+<span>Page 04</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface mb-1">Section 4.1: Standard Warranty of Service</h4>
+<p class="text-on-surface-variant font-body-sm leading-relaxed">
+                  Provider warrants that all Enterprise Deliverables shall substantially conform to the project specifications set forth in Exhibit B for a warranty retention period of ninety (90) calendar days from formal written acceptance.
+                </p>
+</div>
+<!-- Difference Insertion Area #2 (Uncapped Liability Risk) -->
+<div class="relative p-space-md rounded-lg bg-tertiary-fixed/30">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded-full bg-tertiary text-on-tertiary font-label-sm text-label-sm font-bold">Diff #2</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold uppercase tracking-wider">Inserted Clause • High Impact</span>
+</div>
+<span class="material-symbols-outlined text-tertiary text-[16px]">add_circle</span>
+</div>
+<h4 class="font-title-sm text-title-sm font-bold text-on-surface mb-1">Section 4.2: Indemnification &amp; Uncapped Responsibility</h4>
+<p class="font-body-sm font-medium text-tertiary leading-relaxed underline underline-offset-4 decoration-tertiary">
+                  Provider explicitly agrees to uncapped, unlimited indemnification for all third-party intellectual property infringement claims and security breach liabilities without any aggregate financial limitation or multiplier ceiling.
+                </p>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface mb-1">Section 4.3: Intellectual Property Indemnification</h4>
+<p class="text-on-surface-variant font-body-sm leading-relaxed">
+                  Provider shall defend and hold Client harmless against final third-party judicial judgments finding that standard core modules <span class="bg-tertiary-fixed/40 text-tertiary font-semibold px-1 underline">or open-source libraries incorporated</span> infringe any active patent or registered copyright.
+                </p>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface mb-1">Section 4.4: Payment Remittance Timeline</h4>
+<p class="text-on-surface-variant font-body-sm leading-relaxed">
+                  All valid invoices transmitted electronically shall be payable strictly <span class="bg-tertiary-fixed/40 text-tertiary px-1 font-semibold underline">within sixty (60) days (Net 60)</span> from the stated date of invoice generation.
+                </p>
+</div>
+<div class="text-outline font-label-sm text-label-sm pt-space-xl flex justify-between">
+<span>CLIENT COUNTER-PROPOSAL • OCTOBER 2026</span>
+<span>CONF-2026-v2.4-PROPOSAL</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Document Pagination & Zoom Dock -->
+<div class="flex items-center justify-between px-space-lg py-space-sm rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Synchronized Navigation</span>
+<div class="flex items-center gap-space-xs">
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[16px]">first_page</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold px-space-xs">Page 4 of 32</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[16px]">last_page</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded bg-error inline-block"></span>
+<span>5 Deletions</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded bg-tertiary inline-block"></span>
+<span>6 Additions</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded bg-secondary inline-block"></span>
+<span>3 Modifications</span>
+</span>
+</div>
+</div>
+</div>
+<!-- Right Intelligence & Change Navigator Rail (3-4 Cols) -->
+<div class="col-span-12 xl:col-span-4 2xl:col-span-3 flex flex-col gap-space-md">
+<!-- AI Legal Executive Delta Insight Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-primary">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+<span class="font-title-sm text-title-sm font-bold">AI Executive Delta Summary</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold">GPT-4.5 Diff</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface leading-relaxed">
+          The modified version (v2.4) eliminates the standard liability ceiling in <strong class="text-error font-semibold">§4.2</strong> and extends payment terms from <span class="font-semibold text-on-surface">Net 30 to Net 60</span>. IP indemnity is expanded to incorporate all integrated open-source dependencies.
+        </p>
+<div class="pt-space-xs flex flex-col gap-space-xs">
+<button class="w-full flex items-center justify-center gap-space-xs py-space-xs px-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold transition-all">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+<span>Draft Compromise Counter-Clause</span>
+</button>
+<button class="w-full flex items-center justify-center gap-space-xs py-space-xs px-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm transition-all">
+<span class="material-symbols-outlined text-[16px]">summarize</span>
+<span>View Full Legal Risk Matrix (PDF)</span>
+</button>
+</div>
+</div>
+<!-- Change Navigator Panel -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">fact_check</span>
+<span class="font-title-sm text-title-sm font-bold text-on-surface">Redline Navigator</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">14 Total</span>
+</div>
+<!-- Category Filter Pills -->
+<div class="flex flex-wrap gap-1">
+<button class="px-2.5 py-1 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold">All (14)</button>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Critical (4)</button>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Terms (3)</button>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Minor (7)</button>
+</div>
+<!-- Change List Items -->
+<div class="flex flex-col gap-space-sm max-h-[460px] overflow-y-auto pr-1">
+<!-- Change 1 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Change #1 • Article 2.1</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">Modified</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Scope Expansion: Added requirement for weekly architecture telemetry reviews.</span>
+<span class="font-label-sm text-label-sm text-outline">Page 2 • +2 Clauses Added</span>
+</div>
+<!-- Change 2 (Active Selection) -->
+<div class="p-space-sm rounded-xl bg-surface-container-high shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-error">warning</span>
+                Change #2 • Section 4.2
+              </span>
+<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-bold">High Risk Flag</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+              Standard 1x fee liability ceiling removed. Client inserted unlimited uncapped indemnity requirement.
+            </p>
+<div class="flex items-center gap-1 pt-1">
+<button class="flex-1 py-1 px-2 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm hover:bg-secondary-container transition-colors font-medium">
+                Keep Baseline (A)
+              </button>
+<button class="flex-1 py-1 px-2 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface hover:text-primary font-label-sm text-label-sm transition-colors font-medium">
+                Accept (B)
+              </button>
+<button class="p-1 rounded-lg bg-surface-container-lowest text-error hover:bg-error-container hover:text-on-error-container transition-colors" title="Flag for Lead Legal Counsel">
+<span class="material-symbols-outlined text-[18px]">flag</span>
+</button>
+</div>
+</div>
+<!-- Change 3 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Change #3 • Section 4.4</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-primary font-label-sm text-label-sm font-semibold">Financial Terms</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Payment timeline changed from Net 30 days to Net 60 days.</span>
+<span class="font-label-sm text-label-sm text-outline">Page 4 • 1 Modification</span>
+</div>
+<!-- Change 4 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Change #4 • Article 12.1</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-primary font-label-sm text-label-sm font-semibold">Jurisdiction</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Governing law shifted from Delaware Chancery to California State Courts.</span>
+<span class="font-label-sm text-label-sm text-outline">Page 18 • Clause Substitution</span>
+</div>
+<!-- Change 5 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Change #5 • Exhibit C</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">Added Service</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Added mandatory 99.99% uptime SLA schedule with automatic fee penalty rebate.</span>
+<span class="font-label-sm text-label-sm text-outline">Page 28 • New Attachment</span>
+</div>
+</div>
+</div>
+<!-- Redline Output & Export Options -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-sm">
+<span class="font-title-sm text-title-sm font-bold text-on-surface">Redline Export Channels</span>
+<div class="flex flex-col gap-space-xs">
+<button class="w-full flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all text-left">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">picture_as_pdf</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Download Blackline PDF</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Formal legal redline markup</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[16px]">download</span>
+</button>
+<button class="w-full flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all text-left">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">description</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Export Word (Track Changes)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Compatible .docx format</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[16px]">file_open</span>
+</button>
+<button class="w-full flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all text-left">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[20px]">link</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Share Reviewer Diff Link</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Enables external comments</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function initSynchronizedScroller() {
+    const paneA = document.getElementById('paneDocA');
+    const paneB = document.getElementById('paneDocB');
+    const syncBtn = document.getElementById('syncScrollBtn');
+    let isSyncEnabled = true;
+    let activeScroller = null;
+
+    if (!paneA || !paneB) return;
+
+    function handleScroll(source, target) {
+      if (!isSyncEnabled || activeScroller === target) return;
+      activeScroller = source;
+      target.scrollTop = source.scrollTop;
+      setTimeout(() => {
+        if (activeScroller === source) activeScroller = null;
+      }, 50);
+    }
+
+    paneA.addEventListener('scroll', () => handleScroll(paneA, paneB));
+    paneB.addEventListener('scroll', () => handleScroll(paneB, paneA));
+
+    if (syncBtn) {
+      syncBtn.addEventListener('click', () => {
+        isSyncEnabled = !isSyncEnabled;
+        if (isSyncEnabled) {
+          syncBtn.classList.remove('bg-surface-container', 'text-on-surface-variant');
+          syncBtn.classList.add('bg-surface-container-high', 'text-primary');
+          syncBtn.querySelector('span:last-child').textContent = 'Scroll Synced';
+        } else {
+          syncBtn.classList.remove('bg-surface-container-high', 'text-primary');
+          syncBtn.classList.add('bg-surface-container', 'text-on-surface-variant');
+          syncBtn.querySelector('span:last-child').textContent = 'Scroll Unlocked';
+        }
+      });
+    }
+  })();
+</script></main><footer class="w-full h-9 bg-surface-container-lowest px-space-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-2xs text-tertiary font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Zero-Knowledge Secure Enclave Active</span><span class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px]">bolt</span>WASM Native Client 4.2x Engine</span></div><div class="flex items-center gap-space-md"><span>Latency: 4ms (Local Client)</span><span>Auto-Saved</span></div></footer></div></body></html>

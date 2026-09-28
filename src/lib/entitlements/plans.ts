@@ -1,0 +1,135 @@
+import type { FeatureKey } from './features';
+
+export type PlanId = 'free' | 'pro' | 'enterprise';
+
+export interface PlanLimits {
+  /** Max size of a single file uploaded to the backend (cloud tools), in MB. */
+  cloudFileMb: number;
+  /** Max files in one batch job. */
+  batchFiles: number;
+  /** Cloud storage quota in GB (0 = no cloud storage). */
+  storageGb: number;
+  /** AI requests per day. null = unlimited (subject to fair use). */
+  aiDailyRequests: number | null;
+  /** Days of file/version history kept for signed-in users. */
+  historyDays: number;
+}
+
+export interface PlanDefinition {
+  id: PlanId;
+  name: string;
+  /** Short label shown above the plan name (Stitch: "Community Tier"). */
+  eyebrow: string;
+  tagline: string;
+  /** USD per month when billed annually. null = contact sales / custom. */
+  annualMonthlyPrice: number | null;
+  /**
+   * USD per month when billed monthly. Stitch shows a Monthly/Annual toggle but
+   * does not specify monthly prices — the toggle stays hidden until these are set.
+   */
+  monthlyPrice: number | null;
+  perSeat?: boolean;
+  minimumSeats?: number;
+  features: readonly FeatureKey[];
+  limits: PlanLimits;
+  /** Marketing bullet points (keep truthful — only list shipped or committed capabilities). */
+  highlights: readonly string[];
+}
+
+const FREE_FEATURES = [
+  'pages.basic',
+  'stamp.basic',
+  'convert.image',
+  'compress.local',
+  'metadata.local',
+  'convert.to-pdf',
+  'security.protect',
+  'repair',
+  'edit.text',
+  'forms.fill',
+  'sign.simple',
+  'create.templates',
+] as const satisfies readonly FeatureKey[];
+
+const PRO_FEATURES = [
+  ...FREE_FEATURES,
+  'pages.advanced',
+  'convert.from-pdf',
+  'convert.pdfa',
+  'ocr',
+  'security.redact',
+  'compare',
+  'forms.build',
+  'sign.certified',
+  'ai.chat',
+  'ai.multi-document',
+  'ai.summarize',
+  'ai.translate',
+  'ai.study',
+  'batch',
+  'cloud.storage',
+] as const satisfies readonly FeatureKey[];
+
+/**
+ * Plan catalogue. Prices come from the Stitch "Pricing & Subscription Plans"
+ * screen and must be confirmed before launch. This file is the ONLY place that
+ * decides which plan unlocks which feature.
+ */
+export const PLANS: Record<PlanId, PlanDefinition> = {
+  free: {
+    id: 'free',
+    name: 'Free Forever',
+    eyebrow: 'Community Tier',
+    tagline: 'Essential document tools for everyday reading and quick light edits.',
+    annualMonthlyPrice: 0,
+    monthlyPrice: 0,
+    features: FREE_FEATURES,
+    limits: { cloudFileMb: 50, batchFiles: 3, storageGb: 0, aiDailyRequests: 0, historyDays: 0 },
+    highlights: [
+      'Merge, split, organize, rotate, crop and compress PDFs',
+      'Core tools run in your browser — files stay on your device',
+      'PDF to JPG/PNG, images to PDF and PDF to text',
+      'Page numbers, watermarks and metadata cleanup',
+      'No account required',
+    ],
+  },
+  pro: {
+    id: 'pro',
+    name: 'PDF NOW Pro',
+    eyebrow: 'Individual & Pro',
+    tagline: 'AI document intelligence, OCR, batch processing and cloud storage.',
+    annualMonthlyPrice: 9,
+    monthlyPrice: null,
+    features: PRO_FEATURES,
+    limits: { cloudFileMb: 2048, batchFiles: 100, storageGb: 50, aiDailyRequests: null, historyDays: 90 },
+    highlights: [
+      'Everything in Free',
+      'Ask PDF, summaries, translation and study guides with page citations',
+      'OCR and searchable PDFs',
+      'Office conversions up to 2 GB per file',
+      'Batch processing (up to 100 files per job)',
+      '50 GB cloud storage with 90-day version history',
+    ],
+  },
+  enterprise: {
+    id: 'enterprise',
+    name: 'Enterprise',
+    eyebrow: 'Teams & Legal',
+    tagline: 'For legal, healthcare and compliance-first teams.',
+    annualMonthlyPrice: 24,
+    monthlyPrice: null,
+    perSeat: true,
+    minimumSeats: 5,
+    features: PRO_FEATURES,
+    limits: { cloudFileMb: 10240, batchFiles: 1000, storageGb: 1024, aiDailyRequests: null, historyDays: 365 },
+    highlights: [
+      'Everything in Pro',
+      'Centralized team administration',
+      'SSO / SAML integration',
+      'Audit logging',
+      'Priority support',
+    ],
+  },
+};
+
+export const PLAN_ORDER: readonly PlanId[] = ['free', 'pro', 'enterprise'];

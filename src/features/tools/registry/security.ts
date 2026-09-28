@@ -1,0 +1,285 @@
+import type { ToolDefinition } from '../types';
+import {
+  ACCEPT_PDF,
+  benefitCloud,
+  benefitLocal,
+  benefitNoAccount,
+  faqCloudPrivacy,
+  faqFree,
+  faqLocalPrivacy,
+} from './shared';
+
+export const securityTools: ToolDefinition[] = [
+  {
+    slug: 'protect-pdf',
+    name: 'Protect PDF',
+    icon: 'lock',
+    category: 'security',
+    feature: 'security.protect',
+    processing: 'cloud',
+    backend: 'pdf-security',
+    status: 'needs-backend',
+    workspace: 'unavailable',
+    summary: 'Add a password and set printing and copying permissions.',
+    cta: 'Protect File',
+    accept: ACCEPT_PDF,
+    stitchScreen: 'pdf_now_protect_permissions_enclave',
+    seo: {
+      title: 'Protect PDF with a Password — AES Encryption',
+      description:
+        'Password-protect a PDF with AES-256 encryption. Require a password to open the file and restrict printing, copying and editing.',
+      h1: 'Password Protect a PDF',
+      intro:
+        'Encrypt a PDF so only people with the password can open it. You can also set an owner password that restricts printing, copying text and editing.',
+    },
+    howTo: [
+      'Add the PDF you want to protect.',
+      'Enter an open password and choose which permissions to allow.',
+      'Download the encrypted PDF.',
+    ],
+    benefits: [
+      {
+        icon: 'enhanced_encryption',
+        title: 'AES-256 encryption',
+        body: 'Uses the strongest encryption defined by the PDF standard, supported by all modern PDF readers.',
+      },
+      {
+        icon: 'admin_panel_settings',
+        title: 'Granular permissions',
+        body: 'Separately allow or block printing, copying text, editing and filling forms.',
+      },
+      benefitCloud,
+    ],
+    faqs: [
+      faqFree('Protect PDF'),
+      faqCloudPrivacy,
+      {
+        q: 'Can you recover my password if I forget it?',
+        a: 'No. The password is not stored anywhere. Keep it in a password manager — without it the file cannot be opened.',
+      },
+    ],
+    related: ['unlock-pdf', 'redact-pdf', 'watermark-pdf', 'remove-pdf-metadata'],
+  },
+  {
+    slug: 'unlock-pdf',
+    name: 'Unlock PDF',
+    icon: 'lock_open',
+    category: 'security',
+    feature: 'security.protect',
+    processing: 'cloud',
+    backend: 'pdf-security',
+    status: 'needs-backend',
+    workspace: 'unavailable',
+    summary: 'Remove the password from a PDF you are authorised to open.',
+    cta: 'Unlock File',
+    accept: ACCEPT_PDF,
+    stitchScreen: 'pdf_now_unlock_pdf_password_decryption_enclave',
+    seo: {
+      title: 'Unlock PDF — Remove a Known PDF Password',
+      description:
+        'Remove password protection and printing or copying restrictions from a PDF when you know the password. Save an unlocked copy in seconds.',
+      h1: 'Unlock a PDF',
+      intro:
+        'Tired of typing the same password every time? If you know the password, create an unlocked copy of the PDF with the open password and permission restrictions removed.',
+    },
+    howTo: [
+      'Add the password-protected PDF.',
+      'Enter the document password.',
+      'Download the unlocked copy.',
+    ],
+    benefits: [
+      {
+        icon: 'key',
+        title: 'For files you own',
+        body: 'Unlocking requires the correct password. This tool does not crack or bypass passwords.',
+      },
+      benefitCloud,
+      benefitNoAccount,
+    ],
+    faqs: [
+      faqCloudPrivacy,
+      {
+        q: 'Can you unlock a PDF without the password?',
+        a: 'No. You need the password to remove encryption. Only unlock documents you are authorised to access.',
+      },
+    ],
+    related: ['protect-pdf', 'edit-pdf', 'compress-pdf', 'merge-pdf'],
+  },
+  {
+    slug: 'redact-pdf',
+    name: 'Redact PDF',
+    icon: 'indeterminate_check_box',
+    category: 'security',
+    feature: 'security.redact',
+    processing: 'hybrid',
+    backend: 'pdf-security',
+    status: 'planned',
+    workspace: 'unavailable',
+    summary: 'Permanently remove sensitive text and images.',
+    cta: 'Redact',
+    accept: ACCEPT_PDF,
+    stitchScreen: 'pdf_now_redact_sanitize_privacy_studio',
+    seo: {
+      title: 'Redact PDF — Permanently Remove Sensitive Data',
+      description:
+        'Black out and permanently remove names, account numbers and other sensitive information from PDFs. Search for patterns and review before applying.',
+      h1: 'Redact a PDF',
+      intro:
+        'Drawing a black box is not enough — the text underneath is still there. Redaction permanently removes the selected text and images from the file before you share it.',
+    },
+    howTo: [
+      'Open the PDF you need to share.',
+      'Mark areas to redact, or search for words and patterns such as email addresses or card numbers.',
+      'Review the marks and apply redaction to download a sanitized copy.',
+    ],
+    benefits: [
+      {
+        icon: 'visibility_off',
+        title: 'True removal',
+        body: 'Content under a redaction mark is deleted from the file, not just covered, so it cannot be copied or recovered.',
+      },
+      {
+        icon: 'manage_search',
+        title: 'Pattern search',
+        body: 'Find every occurrence of a name, email address or number format across all pages at once.',
+      },
+      benefitNoAccount,
+    ],
+    faqs: [
+      {
+        q: 'Is a black rectangle the same as redaction?',
+        a: 'No. A drawn rectangle hides content visually but the text remains in the file. Redaction removes it permanently.',
+      },
+    ],
+    related: ['remove-pdf-metadata', 'protect-pdf', 'crop-pdf', 'watermark-pdf'],
+  },
+  {
+    slug: 'remove-pdf-metadata',
+    name: 'Remove PDF Metadata',
+    icon: 'cleaning_services',
+    category: 'security',
+    feature: 'metadata.local',
+    processing: 'local',
+    status: 'planned',
+    workspace: 'metadata',
+    summary: 'Strip author, title, software and date information from a PDF.',
+    cta: 'Clean File',
+    accept: ACCEPT_PDF,
+    seo: {
+      title: 'Remove PDF Metadata — Clean Author & Properties',
+      description:
+        'View and remove hidden PDF metadata such as author, creator software, title, keywords and dates before sharing. Runs privately in your browser.',
+      h1: 'Remove Metadata from a PDF',
+      intro:
+        'PDFs quietly carry information about who created them, with which software and when. Inspect the document properties and strip them before you send the file outside your organisation.',
+    },
+    howTo: [
+      'Open the PDF to see its current metadata.',
+      'Choose which fields to clear or edit.',
+      'Download the cleaned PDF.',
+    ],
+    benefits: [
+      benefitLocal,
+      {
+        icon: 'visibility',
+        title: 'See what is hidden',
+        body: 'All document information and XMP metadata fields are listed before you remove anything.',
+      },
+      benefitNoAccount,
+    ],
+    faqs: [
+      faqFree('Remove PDF Metadata'),
+      faqLocalPrivacy,
+      {
+        q: 'What metadata is removed?',
+        a: 'Title, author, subject, keywords, creator application, producer, creation and modification dates, and the embedded XMP metadata packet.',
+      },
+    ],
+    related: ['redact-pdf', 'protect-pdf', 'compress-pdf', 'watermark-pdf'],
+  },
+  {
+    slug: 'watermark-pdf',
+    name: 'Watermark PDF',
+    icon: 'branding_watermark',
+    category: 'security',
+    feature: 'stamp.basic',
+    processing: 'local',
+    status: 'planned',
+    workspace: 'watermark',
+    summary: 'Stamp text such as CONFIDENTIAL or DRAFT across pages.',
+    cta: 'Add Watermark',
+    accept: ACCEPT_PDF,
+    stitchScreen: 'pdf_now_watermark_legal_stamp_studio',
+    seo: {
+      title: 'Add Watermark to PDF — Text Stamps Online',
+      description:
+        'Add a text watermark such as CONFIDENTIAL, DRAFT or your company name to PDF pages. Control position, angle, size, colour and opacity. Free.',
+      h1: 'Add a Watermark to a PDF',
+      intro:
+        'Mark documents as confidential, draft or copyrighted. Choose the text, angle, opacity and position, preview it on your pages and apply it to the whole document.',
+    },
+    howTo: [
+      'Open the PDF you want to watermark.',
+      'Type the watermark text and adjust size, colour, opacity, rotation and position.',
+      'Select “Add watermark” and download the stamped PDF.',
+    ],
+    benefits: [
+      benefitLocal,
+      {
+        icon: 'opacity',
+        title: 'Subtle or bold',
+        body: 'Tune opacity and angle so the watermark is clearly visible without making the page hard to read.',
+      },
+      benefitNoAccount,
+    ],
+    faqs: [
+      faqFree('Watermark PDF'),
+      faqLocalPrivacy,
+      {
+        q: 'Can the watermark be removed?',
+        a: 'The watermark is drawn into the page content. Determined users with editing software may still remove it, so combine it with Protect PDF for sensitive files.',
+      },
+    ],
+    related: ['add-page-numbers', 'protect-pdf', 'sign-pdf', 'redact-pdf'],
+  },
+  {
+    slug: 'repair-pdf',
+    name: 'Repair PDF',
+    icon: 'build',
+    category: 'security',
+    feature: 'repair',
+    processing: 'cloud',
+    backend: 'repair',
+    status: 'needs-backend',
+    workspace: 'unavailable',
+    summary: 'Recover damaged or corrupted PDF files.',
+    cta: 'Repair File',
+    accept: ACCEPT_PDF,
+    stitchScreen: 'pdf_now_repair_reconstruct_studio',
+    seo: {
+      title: 'Repair PDF — Fix Corrupted or Damaged PDFs',
+      description:
+        'Repair PDFs that will not open or show errors. Rebuilds the file structure and recovers as many pages, images and text as possible.',
+      h1: 'Repair a Damaged PDF',
+      intro:
+        'Interrupted downloads, failed email attachments and faulty exports can leave PDFs unreadable. Repair rebuilds the internal cross-reference structure and recovers the pages it can.',
+    },
+    howTo: ['Upload the damaged PDF.', 'Wait while the structure is rebuilt.', 'Download the repaired file.'],
+    benefits: [
+      {
+        icon: 'healing',
+        title: 'Structure reconstruction',
+        body: 'Broken cross-reference tables and truncated objects are rebuilt so readers can open the file again.',
+      },
+      benefitCloud,
+    ],
+    faqs: [
+      faqCloudPrivacy,
+      {
+        q: 'Can every PDF be repaired?',
+        a: 'Not always. If parts of the file are missing entirely, those pages cannot be recovered, but the remaining content usually can.',
+      },
+    ],
+    related: ['compress-pdf', 'pdf-to-pdfa', 'unlock-pdf', 'merge-pdf'],
+  },
+];

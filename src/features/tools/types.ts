@@ -1,0 +1,111 @@
+import type { IconName } from '@/components/icons/paths';
+import type { FeatureKey } from '@/lib/entitlements/features';
+
+export type ToolCategoryId =
+  | 'organize'
+  | 'edit'
+  | 'ai'
+  | 'convert'
+  | 'security'
+  | 'sign-forms'
+  | 'create';
+
+/**
+ * Where the document is processed.
+ * - local:  entirely in the browser (Web Worker). Files never leave the device.
+ * - cloud:  requires the PDF NOW backend + a configured processing provider.
+ * - hybrid: a local path exists; some options need the backend.
+ */
+export type ProcessingMode = 'local' | 'cloud' | 'hybrid';
+
+/**
+ * Honest implementation status. Drives badges, the "not available" states and
+ * whether the page is indexable (see lib/seo/indexing.ts).
+ * - live:          works end-to-end today.
+ * - needs-backend: UI + API contract exist; needs a server provider configured (see docs/BACKEND_REQUIRED.md).
+ * - planned:       designed in Stitch, not implemented yet.
+ */
+export type ToolStatus = 'live' | 'needs-backend' | 'planned';
+
+/** Backend capability a cloud/hybrid tool depends on (matches services/* providers). */
+export type BackendCapability = 'conversion' | 'ai' | 'ocr' | 'pdf-security' | 'repair' | 'signing';
+
+/** Client workspace component that renders the tool (see features/tools/workspaces.tsx). */
+export type WorkspaceKey =
+  | 'merge'
+  | 'split'
+  | 'organize'
+  | 'remove-blank'
+  | 'crop'
+  | 'resize'
+  | 'page-numbers'
+  | 'watermark'
+  | 'pdf-to-image'
+  | 'image-to-pdf'
+  | 'pdf-to-text'
+  | 'metadata'
+  | 'compress'
+  | 'cloud-convert'
+  | 'ai'
+  | 'unavailable';
+
+export interface ToolFaq {
+  q: string;
+  a: string;
+}
+
+export interface ToolBenefit {
+  icon: IconName;
+  title: string;
+  body: string;
+}
+
+export interface ToolDefinition {
+  /** URL segment, e.g. "merge-pdf" → /merge-pdf. Never change once indexed (add a redirect). */
+  slug: string;
+  /** Display name, e.g. "Merge PDF". */
+  name: string;
+  /** Material Symbols icon name used in Stitch for this tool. */
+  icon: IconName;
+  category: ToolCategoryId;
+  /** Entitlement key. Free/Pro badges are derived from the plan config, never hard-coded. */
+  feature: FeatureKey;
+  processing: ProcessingMode;
+  status: ToolStatus;
+  /** Required when processing is cloud/hybrid. */
+  backend?: BackendCapability;
+  workspace: WorkspaceKey;
+  /** One-line card description. */
+  summary: string;
+  /** Card call-to-action label (Stitch: "Merge Files", "Split Pages" …). */
+  cta: string;
+  /** Accepted input, used by the dropzone `accept` attribute. */
+  accept: string;
+  /** Allow selecting multiple files. */
+  multiple?: boolean;
+  seo: {
+    /** <title> without the brand suffix. Keep ≤ 50 chars. */
+    title: string;
+    /** Meta description, 120–160 chars. */
+    description: string;
+    h1: string;
+    /** Opening paragraph shown under the H1. */
+    intro: string;
+  };
+  howTo: string[];
+  benefits: ToolBenefit[];
+  faqs: ToolFaq[];
+  /** Related tool slugs for contextual internal linking (3–5). */
+  related: string[];
+  /** Stitch screen folder in design/stitch/ that specifies this tool's UI. */
+  stitchScreen?: string;
+  /** Show on the homepage "Featured Document Utilities" grid (Stitch order). */
+  featured?: number;
+}
+
+export interface ToolCategory {
+  id: ToolCategoryId;
+  name: string;
+  icon: IconName;
+  description: string;
+}

@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+@import '../styles/tokens.css';
+
+/* Tailwind v3 (used by Stitch) defaulted borders to gray-200; v4 uses currentColor. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-surface-container-high);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+    overscroll-behavior-y: none;
+  }
+
+  /* Visible, consistent focus ring for keyboard users (DESIGN.md: 3px primary glow). */
+  :focus-visible {
+    outline: 2px solid var(--color-primary-container);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+/* Homepage featured-tools filter (see features/home/FeaturedFilter.tsx). */
+[data-tool-filter='edit'] [data-tool-groups]:not([data-tool-groups~='edit']),
+[data-tool-filter='ai'] [data-tool-groups]:not([data-tool-groups~='ai']),
+[data-tool-filter='security'] [data-tool-groups]:not([data-tool-groups~='security']) {
+  display: none;
+}
+
+@layer utilities {
+  /* Hide scrollbars on horizontally scrolling chip rows (as in Stitch) but keep them scrollable. */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

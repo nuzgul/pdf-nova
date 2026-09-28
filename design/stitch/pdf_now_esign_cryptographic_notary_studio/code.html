@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-surface":"#283044","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","secondary-fixed":"#e3dfff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-tertiary-container":"#7df1bd","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","on-error":"#ffffff","on-primary":"#ffffff","error":"#ba1a1a","secondary-container":"#6860ef","on-secondary-container":"#fffbff","on-surface":"#131b2e","secondary-fixed-dim":"#c3c0ff","tertiary-container":"#006e4c","on-primary-container":"#dad7ff","on-surface-variant":"#464555","on-secondary-fixed-variant":"#372abf","outline-variant":"#c7c4d8","surface-bright":"#faf8ff","primary-container":"#4f46e5","surface-container-lowest":"#ffffff","on-secondary-fixed":"#100069","tertiary":"#005338","surface-container-highest":"#dae2fd","primary":"#3525cd","on-tertiary-fixed-variant":"#005137","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","tertiary-fixed-dim":"#68dba9","surface":"#faf8ff","on-primary-fixed":"#0f0069","surface-dim":"#d2d9f4","on-background":"#131b2e","surface-container":"#eaedff","primary-fixed-dim":"#c3c0ff","on-tertiary-fixed":"#002114","background":"#faf8ff","on-primary-fixed-variant":"#3323cc","outline":"#777587","surface-variant":"#dae2fd","tertiary-fixed":"#85f8c4","secondary":"#4e45d5","on-tertiary":"#ffffff","error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-tablet":"1.5rem","space-2xl":"2rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-lg":"1rem","margin-tablet":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-2xs":"0.25rem","margin":"1rem","margin-desktop":"2rem","space-xs":"0.375rem"},"fontFamily":{"headline-xl-mobile":["Inter"],"title-md":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-sm":["Inter"],"section-header":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"21px","letterSpacing":"0","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0","fontWeight":"400"}],"title-sm":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["11px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center justify-between"><a class="flex items-center gap-space-sm" data-path="dashboard" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">picture_as_pdf</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary tracking-wide font-bold">PRO STUDIO</span></div></a></div><div class="px-space-md"><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New / Upload</span></button></div><nav class="flex flex-col gap-space-2xs px-space-sm" data-active-classes="bg-surface-container-high text-primary font-title-sm rounded-xl"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="editor" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span class="font-label-md text-label-md">PDF Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ai-intelligence" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-label-md text-label-md">AI Copilot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="templates" href="#"><span class="material-symbols-outlined text-[20px]">dashboard_customize</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span class="font-label-md text-label-md">Files &amp; Cloud</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label-md text-label-md">Subscription</span></a></nav></div><div class="px-space-sm flex flex-col gap-space-2xs"><div class="mx-space-sm p-space-sm rounded-xl bg-surface-container flex flex-col gap-space-2xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-primary font-bold">4.2 / 50 GB</span></div><div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="w-[15%] h-full bg-primary-container rounded-full"></div></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search documents, OCR text, or commands... (⌘K)" readonly="" type="text"/><kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container-low"><span class="flex h-2 w-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Sync: Google Drive • E2EE Active</span></div><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-xl pb-10"><div class="flex flex-col w-full">
+<!-- Top Control Header & Telemetry -->
+<header class="w-full bg-surface-container-lowest shadow-sm px-space-xl py-space-md mb-space-lg rounded-2xl flex flex-col gap-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-2xs min-w-0">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="hover:text-primary transition-colors cursor-pointer">Workspace</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="hover:text-primary transition-colors cursor-pointer">Sign &amp; Forms</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">eSign &amp; Cryptographic Notary Studio</span>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<h1 class="font-headline-sm text-headline-sm text-on-surface truncate tracking-tight">Enterprise_SaaS_Service_Agreement_v4_Execution.pdf</h1>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+            Multi-Signer Pending (2 of 3 signed)
+          </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px] text-tertiary">lock</span>
+            Zero-Knowledge Sealed • RFC 3161 Timestamp Active
+          </span>
+</div>
+</div>
+<!-- Action bar buttons -->
+<div class="flex items-center gap-space-xs flex-wrap">
+<button class="flex items-center gap-space-xs px-3.5 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">person_add</span>
+<span>Add Signer</span>
+</button>
+<button class="flex items-center gap-space-xs px-3.5 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">verified_user</span>
+<span>Audit Certificate</span>
+</button>
+<button class="flex items-center gap-space-xs px-3.5 py-2 rounded-xl bg-error-container hover:opacity-90 text-on-error-container font-label-md text-label-md transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+<span>Void</span>
+</button>
+<button class="flex items-center gap-space-xs px-4 py-2 rounded-xl bg-primary-container hover:bg-secondary-container text-on-primary font-label-md text-label-md transition-all shadow-md active:scale-95">
+<span class="material-symbols-outlined text-[18px]">fingerprint</span>
+<span class="font-semibold">Complete &amp; Seal (eIDAS AES)</span>
+</button>
+</div>
+</div>
+</header>
+<!-- 3-Column Studio Workspace -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT RAIL: Workflow, Palette, Enclave Check (3 Cols) -->
+<aside class="lg:col-span-3 flex flex-col gap-space-md">
+<!-- Signers Sequencer -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider">Signing Sequence</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">2/3 Done</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Signer 1: Completed -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1 transition-all">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2">
+<span class="flex items-center justify-center w-6 h-6 rounded-full bg-tertiary text-on-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface leading-tight">Elena Vance</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Legal Operations</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold bg-surface-container-lowest px-2 py-0.5 rounded-full">Signed</span>
+</div>
+<div class="mt-1 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pl-8">
+<span>Oct 24, 14:12 UTC</span>
+<span class="font-mono text-primary font-semibold">Key #74e2</span>
+</div>
+</div>
+<!-- Signer 2: Active / Current Signer -->
+<div class="p-space-sm rounded-xl bg-surface-container-high flex flex-col gap-1 shadow-sm">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2">
+<span class="flex items-center justify-center w-6 h-6 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-bold">2</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface font-bold leading-tight">Marcus Chen</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Client CFO • In Process</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold bg-surface-container-lowest px-2 py-0.5 rounded-full animate-pulse">Active</span>
+</div>
+<p class="mt-1 font-body-sm text-body-sm text-on-surface-variant pl-8">Affixing field #2 signature...</p>
+</div>
+<!-- Signer 3: In Queue -->
+<div class="p-space-sm rounded-xl bg-surface-container-lowest opacity-70 flex flex-col gap-1">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2">
+<span class="flex items-center justify-center w-6 h-6 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-bold">3</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface leading-tight">Sarah Jenkins</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">External General Counsel</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-outline px-2 py-0.5 rounded-full">Queued</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Draggable Form & Signature Fields Palette -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider">Drag &amp; Drop Tags</span>
+<span class="material-symbols-outlined text-outline text-[16px]">touch_app</span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<!-- Signature Badge -->
+<div class="group flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high cursor-grab active:cursor-grabbing transition-colors shadow-sm">
+<div class="w-7 h-7 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">draw</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Signature</span>
+</div>
+<!-- Initials Badge -->
+<div class="group flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high cursor-grab active:cursor-grabbing transition-colors shadow-sm">
+<div class="w-7 h-7 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">history_edu</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Initials</span>
+</div>
+<!-- Date Stamp Badge -->
+<div class="group flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high cursor-grab active:cursor-grabbing transition-colors shadow-sm">
+<div class="w-7 h-7 rounded-lg bg-surface-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Date Stamp</span>
+</div>
+<!-- Text Field -->
+<div class="group flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high cursor-grab active:cursor-grabbing transition-colors shadow-sm">
+<div class="w-7 h-7 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">text_fields</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Text Input</span>
+</div>
+<!-- Company/Title -->
+<div class="group flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high cursor-grab active:cursor-grabbing transition-colors shadow-sm">
+<div class="w-7 h-7 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">badge</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Job Title</span>
+</div>
+<!-- SHA256 & QR Seal -->
+<div class="group flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high cursor-grab active:cursor-grabbing transition-colors shadow-sm">
+<div class="w-7 h-7 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">QR Hash</span>
+</div>
+</div>
+</section>
+<!-- Security Enclave Checklist -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-xs">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider mb-1">Cryptographic Guarantees</span>
+<div class="flex items-center gap-2 py-1">
+<span class="material-symbols-outlined text-[18px] text-tertiary" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-body-sm text-body-sm text-on-surface">eIDAS Advanced Electronic Signature (AES)</span>
+</div>
+<div class="flex items-center gap-2 py-1">
+<span class="material-symbols-outlined text-[18px] text-tertiary" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-body-sm text-body-sm text-on-surface">X.509 Certificate Chain Validated</span>
+</div>
+<div class="flex items-center gap-2 py-1">
+<span class="material-symbols-outlined text-[18px] text-tertiary" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-body-sm text-body-sm text-on-surface">Tamper-Evident SHA-256 Digest</span>
+</div>
+</section>
+<!-- Signer Context Card with Real Person Avatar -->
+<div class="p-space-md rounded-2xl bg-surface-container flex items-center gap-space-sm">
+<img class="w-11 h-11 rounded-xl object-cover shadow-sm" data-alt="Portrait photo of a distinguished Asian executive in formal business attire, neutral studio lighting, serene focused expression, high resolution headshot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzdqRDQWnOIZ68OgiC-snVrrXKQIrx6qoMdmJqQY9XddnHbvTr1HfvLeDqWu5s2u71g0PJV0rwt83MidA3zKU40U1yFITz4hhyIb-66Zu9XN5yUaIJaTP2v_hUCxscik4OkbUjlq98z4B9H-C54vKCqFj8OtS7GtwPGFXVpghgwCiJceFbBuSS2nestnL71gWfSkNv4rDNjGcpkW-w2XF303cxYlzFOSx-gGhRHKBy4idBY6cJeqqG"/>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface font-bold truncate">Marcus Chen</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">CFO, Vertex Cloud Systems</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">SMS 2FA Verified</span>
+</div>
+</div>
+</aside>
+<!-- CENTER DOCUMENT STAGE: Interactive A4 Sheet (6 Cols) -->
+<main class="lg:col-span-6 flex flex-col items-center">
+<!-- Interactive Zoom & Page Navigator Controls -->
+<div class="w-full flex items-center justify-between px-space-md py-space-xs mb-space-sm bg-surface-container-lowest rounded-xl shadow-sm">
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface">
+<span class="font-bold">Page 6 of 6</span>
+<span class="text-outline">/ Section 14 (Execution)</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">zoom_out</span>
+</button>
+<span class="font-label-md text-label-md text-on-surface px-2">100% (Fit A4)</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">fit_screen</span>
+</button>
+</div>
+</div>
+<!-- A4 Physical Canvas Sheet Simulation -->
+<div class="relative w-full max-w-[620px] min-h-[880px] bg-surface-container-lowest shadow-2xl rounded-sm p-10 flex flex-col justify-between select-none">
+<!-- Document Content -->
+<div class="flex flex-col gap-6">
+<!-- Contract Header Details -->
+<div class="flex items-start justify-between border-b pb-4">
+<div class="flex flex-col">
+<span class="font-section-header text-section-header text-outline uppercase tracking-wider">Schedule C: Signature &amp; Binding Acceptance</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">MASTER CLOUD SERVICES AGREEMENT</h2>
+</div>
+<div class="text-right">
+<span class="font-mono text-label-sm text-on-surface-variant">REF: ENG-2026-9941</span>
+<p class="font-label-sm text-label-sm text-outline">Binding Execution Copy</p>
+</div>
+</div>
+<!-- Formal Legal Body Text -->
+<div class="flex flex-col gap-3 font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+<p>
+              IN WITNESS WHEREOF, the parties hereto have caused this Master Cloud Agreement to be executed by their duly authorized representatives as of the Effective Date written below. Each party explicitly consents to the use of Advanced Electronic Signatures pursuant to EU Regulation No 910/2014 (eIDAS) and 15 U.S.C. § 7001 (ESIGN Act).
+            </p>
+<p>
+              Both parties acknowledge that the cryptographic zero-knowledge hash recorded in the audit journal represents an immutable and non-repudiable covenant between the entities.
+            </p>
+</div>
+<!-- Execution Dual Signer Blocks -->
+<div class="grid grid-cols-2 gap-4 mt-6">
+<!-- PROVIDER SIGNATURE BLOCK (Elena Vance - Completed) -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">1. SERVICE PROVIDER</span>
+<span class="flex items-center gap-1 font-label-sm text-label-sm text-tertiary font-bold">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+                  Verified
+                </span>
+</div>
+<!-- Realistic Handwritten Blue SVG Signature -->
+<div class="h-20 bg-surface-container-lowest rounded-lg p-2 flex items-center justify-center relative overflow-hidden">
+<svg class="w-44 h-14 text-primary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 200 60">
+<path d="M15,45 C25,20 30,10 40,25 C50,40 55,20 65,30 C75,40 90,15 110,35 C125,50 140,20 160,25 C175,30 185,15 190,40"></path>
+<path d="M45,30 C70,32 100,28 135,32"></path>
+<circle cx="178" cy="18" fill="currentColor" r="2.5"></circle>
+</svg>
+<div class="absolute bottom-1 right-2 font-mono text-[9px] text-outline">
+                  SIG-8921-X
+                </div>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-title-sm text-title-sm text-on-surface">Elena Vance</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">VP, Legal &amp; Compliance</span>
+<span class="font-label-sm text-label-sm text-outline">Date: October 24, 2026 14:12 UTC</span>
+</div>
+</div>
+<!-- CLIENT SIGNATURE BLOCK (Marcus Chen - Active Selected State) -->
+<div class="p-4 rounded-xl bg-surface-container-high flex flex-col gap-3 relative">
+<!-- Floating Contextual Helper Pill -->
+<div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-3 py-1 rounded-full font-label-sm text-label-sm shadow-lg flex items-center gap-2 whitespace-nowrap z-20">
+<span class="material-symbols-outlined text-[14px] text-tertiary-fixed">drag_indicator</span>
+<span>Assigned to Marcus Chen</span>
+<span class="text-tertiary-fixed font-bold">• Required</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary font-bold">2. CLIENT SIGNATURE</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">Awaiting Action</span>
+</div>
+<!-- Dotted Bounding Box Active Signature Zone -->
+<div class="h-20 bg-surface-container-lowest rounded-lg p-2 flex flex-col items-center justify-center relative cursor-pointer shadow-inner">
+<!-- 8-point resizing simulation corners -->
+<span class="absolute -top-1 -left-1 w-2 h-2 bg-primary rounded-full"></span>
+<span class="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full"></span>
+<span class="absolute -bottom-1 -left-1 w-2 h-2 bg-primary rounded-full"></span>
+<span class="absolute -bottom-1 -right-1 w-2 h-2 bg-primary rounded-full"></span>
+<!-- Type/Draw Preview Script -->
+<svg class="w-40 h-12 text-secondary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 200 60">
+<path d="M20,40 C30,10 45,15 50,38 C55,45 65,22 80,30 C95,38 105,18 120,32 C135,46 150,25 170,28"></path>
+</svg>
+<span class="text-[10px] text-primary font-medium tracking-wide">Click to re-sign or customize</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-title-sm text-title-sm text-on-surface">Marcus Chen</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Chief Financial Officer, Vertex</span>
+<div class="flex items-center gap-1">
+<span class="font-label-sm text-label-sm text-outline">Date:</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest text-primary font-mono text-[11px] font-bold">October 24, 2026</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Document Footer & Cryptographic Notary QR Seal -->
+<div class="pt-6 mt-8 flex items-end justify-between">
+<div class="flex flex-col gap-1 max-w-[320px]">
+<span class="font-section-header text-section-header text-outline tracking-wider uppercase">Cryptographic Integrity Seal</span>
+<span class="font-mono text-[10px] text-on-surface-variant break-all">
+              CID: 0x9f1a238b71d9e26a0c4f87da6e15b491295fc43d
+            </span>
+<span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+              eIDAS RFC 3161 Qualified TSA
+            </span>
+</div>
+<!-- Inline Stylized QR Seal SVG -->
+<div class="p-2 rounded-xl bg-surface-container-low flex items-center gap-2">
+<svg class="w-14 h-14 text-on-surface" fill="currentColor" viewbox="0 0 100 100">
+<path d="M10,10 h30 v30 h-30 z M18,18 v14 h14 v-14 z M60,10 h30 v30 h-30 z M68,18 v14 h14 v-14 z M10,60 h30 v30 h-30 z M18,68 v14 h14 v-14 z M48,15 h8 v15 h-8 z M75,55 h15 v8 h-15 z M50,50 h12 v12 h-12 z M65,65 h12 v12 h-12 z M48,75 h15 v15 h-15 z M78,78 h12 v12 h-12 z M22,22 h6 v6 h-6 z M72,22 h6 v6 h-6 z M22,72 h6 v6 h-6 z"></path>
+</svg>
+<div class="flex flex-col text-[9px] font-mono text-outline leading-tight">
+<span>SCAN TO</span>
+<span>VERIFY</span>
+<span class="text-primary font-bold">WASM V4</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Document Pagination Bar below canvas -->
+<div class="flex items-center gap-2 mt-4">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Page Views:</span>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-sm hover:bg-surface-container">1</button>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-sm hover:bg-surface-container">2</button>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-sm hover:bg-surface-container">3</button>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-sm hover:bg-surface-container">4</button>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow-sm hover:bg-surface-container">5</button>
+<button class="px-2.5 py-1 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-bold shadow-sm">6 (Active)</button>
+</div>
+</main>
+<!-- RIGHT INSPECTOR PANEL: Signature Config & Audit Log (3 Cols) -->
+<aside class="lg:col-span-3 flex flex-col gap-space-md">
+<!-- Field Properties Inspector -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<span class="font-title-sm text-title-sm text-on-surface">Field Inspector</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-primary font-mono text-[11px] font-bold">#FIELD-02</span>
+</div>
+<!-- Assigned Signer Selector -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Assigned Recipient</label>
+<div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-primary text-[18px]">account_circle</span>
+<span class="font-label-md text-label-md text-on-surface truncate">marcus.chen@vertextech.io</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Field Requirements Checklist -->
+<div class="flex flex-col gap-2 pt-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Security Level &amp; Validations</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="rounded text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Mandatory Field</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="rounded text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Require Biometric / Draw Capture</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="rounded text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Require OTP SMS Authentication</span>
+</label>
+</div>
+<!-- Signature Styling Mode Selector -->
+<div class="flex flex-col gap-2 pt-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Signature Method &amp; Style</label>
+<div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-container-low">
+<button class="py-1.5 rounded-lg bg-surface-container-lowest shadow-sm text-center font-label-sm text-label-sm text-primary font-bold">Draw</button>
+<button class="py-1.5 rounded-lg text-center font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface">Type</button>
+<button class="py-1.5 rounded-lg text-center font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface">Upload</button>
+</div>
+<!-- Color Swatches for Pen -->
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Ink Color:</span>
+<div class="flex items-center gap-2">
+<button class="w-6 h-6 rounded-full bg-[#1e3a8a] ring-2 ring-primary ring-offset-2 transition-transform scale-110" title="Ink Blue"></button>
+<button class="w-6 h-6 rounded-full bg-[#0f172a] hover:scale-105 transition-transform" title="Formal Black"></button>
+<button class="w-6 h-6 rounded-full bg-[#4f46e5] hover:scale-105 transition-transform" title="Royal Purple"></button>
+</div>
+</div>
+</div>
+</section>
+<!-- Legal Audit Trail Log (Real-time Live Events) -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px]">verified</span>
+<span class="font-title-sm text-title-sm text-on-surface">Immutable Audit Log</span>
+</div>
+<span class="flex items-center gap-1 font-label-sm text-label-sm text-tertiary font-bold">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+            LIVE
+          </span>
+</div>
+<!-- Audit Timeline Events -->
+<div class="flex flex-col gap-3 relative pl-4">
+<div class="absolute left-1.5 top-2 bottom-2 w-0.5 bg-surface-container-high"></div>
+<!-- Event 1 -->
+<div class="flex flex-col relative">
+<span class="absolute -left-4 top-1 w-2 h-2 rounded-full bg-tertiary"></span>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">WASM Local Ingest</span>
+<span class="font-mono text-[10px] text-outline">14:10:04</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Document loaded in zero-knowledge enclave</p>
+</div>
+<!-- Event 2 -->
+<div class="flex flex-col relative">
+<span class="absolute -left-4 top-1 w-2 h-2 rounded-full bg-tertiary"></span>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Elena Vance Signed</span>
+<span class="font-mono text-[10px] text-outline">14:12:38</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">AES-256 eSignature affixed with key #74e2</p>
+</div>
+<!-- Event 3 -->
+<div class="flex flex-col relative">
+<span class="absolute -left-4 top-1 w-2 h-2 rounded-full bg-secondary-container"></span>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Document Opened</span>
+<span class="font-mono text-[10px] text-outline">14:18:12</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Marcus Chen accessed from IP 198.51.100.44</p>
+</div>
+</div>
+<button class="w-full mt-1 flex items-center justify-center gap-1 py-2 rounded-xl bg-surface-container-low text-primary font-label-sm text-label-sm hover:bg-surface-container transition-colors font-semibold">
+<span>View Detailed Cryptographic Ledger</span>
+<span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</button>
+</section>
+<!-- Archival & Raw Hash Export Panel -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-2">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider">Archival &amp; Forensics</span>
+<button class="w-full flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">archive</span>
+<span class="font-label-md text-label-md text-on-surface">Download PDF/A-3b Archival Copy</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[16px]">download</span>
+</button>
+<button class="w-full flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">terminal</span>
+<span class="font-label-md text-label-md text-on-surface">Inspect Raw Digest &amp; PKCS#7</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[16px]">code</span>
+</button>
+</section>
+</aside>
+</div>
+</div></main><footer class="w-full h-9 bg-surface-container-lowest px-space-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-2xs text-tertiary font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Zero-Knowledge Secure Enclave Active</span><span class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px]">bolt</span>WASM Native Client 4.2x Engine</span></div><div class="flex items-center gap-space-md"><span>Latency: 4ms (Local Client)</span><span>Auto-Saved</span></div></footer></div></body></html>

@@ -1,0 +1,5 @@
+.next
+node_modules
+design
+src/components/icons/paths.ts
+package-lock.json
