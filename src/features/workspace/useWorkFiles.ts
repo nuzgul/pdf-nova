@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { siteConfig } from '@/config/site';
 import { takeHandedOffFiles } from '@/lib/files/handoff';
+import { recordSessionFiles, setSessionPageCount } from '@/lib/files/session-files';
 import { closePdf, openPdf } from '@/lib/pdf/render';
 import { isImageFile, isPdfFile } from '@/lib/utils/format';
 
@@ -46,6 +47,7 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
       return;
     }
     const result = await openPdf(entry.file);
+    if (result.ok) setSessionPageCount(entry.file, result.doc.numPages);
     setFiles((list) =>
       list.map((f) =>
         f.id !== entry.id
@@ -83,13 +85,18 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
         kind,
         status: 'loading',
       }));
+      recordSessionFiles(
+        entries.map((e) => e.file),
+        'opened',
+        slug,
+      );
       setFiles((current) => {
         if (!multiple) current.forEach((f) => void closePdf(f.file));
         return multiple ? [...current, ...entries] : entries;
       });
       entries.forEach((e) => void inspect(e));
     },
-    [inspect, kind, multiple],
+    [inspect, kind, multiple, slug],
   );
 
   const remove = useCallback((id: string) => {

@@ -14,6 +14,7 @@ import {
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { siteConfig } from '@/config/site';
+import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
 import { handOffFiles } from '@/lib/files/handoff';
 import { cn } from '@/lib/utils/cn';
 import { formatBytes, isImageFile, isPdfFile } from '@/lib/utils/format';
@@ -64,6 +65,8 @@ export function QuickStartDropzone({
     setError(null);
     setFiles(supported);
   }
+
+  usePreHydrationFiles(inputRef, accept);
 
   const kind: 'pdf' | 'image' | null =
     files.length === 0 ? null : files.every(isImageFile) ? 'image' : files.every(isPdfFile) ? 'pdf' : null;

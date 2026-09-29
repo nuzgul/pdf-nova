@@ -27,3 +27,16 @@ export function isImageFile(file: File): boolean {
 export function baseName(fileName: string): string {
   return fileName.replace(/\.[^.]+$/, '');
 }
+
+const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+
+/** "just now", "5 minutes ago", "yesterday", "3 days ago" (client-side display only). */
+export function timeAgo(then: number, now = Date.now()): string {
+  const seconds = Math.round((then - now) / 1000);
+  if (seconds > -45) return 'just now';
+  const minutes = Math.round(seconds / 60);
+  if (minutes > -60) return relative.format(minutes, 'minute');
+  const hours = Math.round(minutes / 60);
+  if (hours > -24) return relative.format(hours, 'hour');
+  return relative.format(Math.round(hours / 24), 'day');
+}

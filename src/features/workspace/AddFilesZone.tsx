@@ -1,9 +1,10 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ic_cloud_upload, ic_upload_file } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { siteConfig } from '@/config/site';
+import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
 import { cn } from '@/lib/utils/cn';
 
 /**
@@ -27,7 +28,9 @@ export function AddFilesZone({
   hint?: string;
 }) {
   const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  usePreHydrationFiles(inputRef, onFiles);
   const dropProps = {
     onDragEnter: (e: React.DragEvent) => {
       e.preventDefault();
@@ -45,6 +48,7 @@ export function AddFilesZone({
   };
   const input = (
     <input
+      ref={inputRef}
       id={id}
       type="file"
       accept={accept}

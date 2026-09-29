@@ -1,15 +1,20 @@
 'use client';
 
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   ic_check_circle,
   ic_close,
   ic_download,
   ic_error,
+  ic_folder_open,
   ic_restart_alt,
   ic_verified_user,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { recordSessionFiles } from '@/lib/files/session-files';
+import { usePreferences } from '@/lib/preferences/preferences';
 import { cn } from '@/lib/utils/cn';
 import { formatBytes } from '@/lib/utils/format';
 
@@ -85,6 +90,19 @@ export function ResultCard({
 }) {
   const total = files.reduce((n, f) => n + f.blob.size, 0);
   const [copied, setCopied] = useState(false);
+  const pathname = usePathname();
+  const { sessionFiles } = usePreferences();
+
+  // Keep outputs available to other tools in this tab (memory only; see session-files.ts).
+  useEffect(() => {
+    const tool = pathname.replace(/^\//, '');
+    recordSessionFiles(
+      files.map((f) => new File([f.blob], f.name, { type: f.blob.type })),
+      'created',
+      tool,
+    );
+  }, [files, pathname]);
+
   useEffect(() => {
     if (!copied) return;
     const t = setTimeout(() => setCopied(false), 1500);
@@ -132,6 +150,15 @@ export function ResultCard({
         </p>
       )}
       {extra}
+      {sessionFiles && (
+        <Link
+          href="/files"
+          className="flex items-center gap-1.5 text-label-sm font-semibold text-primary hover:underline"
+        >
+          <SvgIcon d={ic_folder_open} size={16} />
+          Use {files.length > 1 ? 'these files' : 'this file'} in another tool
+        </Link>
+      )}
       {checksum && (
         <div className="flex flex-col gap-1 rounded-lg bg-surface-container-low p-1.5">
           <div className="flex items-center justify-between gap-2 text-[10px] text-on-surface-variant">

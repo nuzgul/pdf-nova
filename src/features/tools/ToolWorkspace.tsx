@@ -1,7 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import type { ComponentType } from 'react';
+import { useEffect, type ComponentType } from 'react';
+import { recordToolVisit } from '@/lib/preferences/recent-tools';
 import type { WorkspaceKey } from './types';
 import type { WorkspaceProps } from './workspace-props';
 import { WorkspaceSkeleton } from './components/WorkspaceSkeleton';
@@ -33,6 +34,8 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
 
 export function ToolWorkspace({ workspace, ...props }: WorkspaceProps & { workspace: WorkspaceKey }) {
   const Workspace = WORKSPACES[workspace];
+  // "Recently used" on the dashboard — slug + time only, in this browser (see Settings).
+  useEffect(() => recordToolVisit(props.slug), [props.slug]);
   if (!Workspace) return null;
   return <Workspace {...props} />;
 }
