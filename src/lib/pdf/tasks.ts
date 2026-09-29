@@ -12,6 +12,7 @@ import {
   updateMetadata,
 } from './ops';
 import { browserCodec } from './browser-codec';
+import { applyEdits } from './edit';
 import { analyzePdf, compressPdf, type CompressOptions } from './compress';
 
 /**
@@ -32,6 +33,7 @@ export const PDF_TASKS = {
   updateMetadata,
   compress: (bytes: Uint8Array, options: CompressOptions) => compressPdf(bytes, options, browserCodec),
   analyze: analyzePdf,
+  edit: applyEdits,
 } as const;
 
 export type PdfTaskName = keyof typeof PDF_TASKS;

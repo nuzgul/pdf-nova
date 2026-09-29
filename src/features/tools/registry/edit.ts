@@ -9,8 +9,8 @@ export const editTools: ToolDefinition[] = [
     category: 'edit',
     feature: 'edit.text',
     processing: 'local',
-    status: 'planned',
-    workspace: 'unavailable',
+    status: 'live',
+    workspace: 'editor',
     summary: 'Full workspace to annotate, add text, images, shapes and signatures.',
     cta: 'Open Editor',
     accept: ACCEPT_PDF,
@@ -18,10 +18,10 @@ export const editTools: ToolDefinition[] = [
     seo: {
       title: 'Online PDF Editor — Annotate, Add Text & Sign',
       description:
-        'A full PDF editor in your browser: add text, images, shapes and highlights, fill forms and sign. Page thumbnails, zoom and undo — no installation.',
+        'A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.',
       h1: 'Online PDF Editor',
       intro:
-        'Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes and highlights, navigate with page thumbnails and export a flattened or editable PDF.',
+        'Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, then download the edited PDF — all on your device.',
     },
     howTo: [
       'Open a PDF in the editor.',
@@ -32,7 +32,7 @@ export const editTools: ToolDefinition[] = [
       {
         icon: 'dashboard',
         title: 'Everything in one place',
-        body: 'Annotation, text, images, forms and signatures share one workspace, so you do not bounce between separate tools.',
+        body: 'Text, images, shapes, highlights, comments, links, whiteout and signatures share one workspace with undo/redo.',
       },
       benefitLocal,
       benefitNoAccount,
@@ -44,7 +44,7 @@ export const editTools: ToolDefinition[] = [
       },
       {
         q: 'Can I edit the existing text in a PDF?',
-        a: 'Use Edit PDF Text for changing existing paragraphs. The PDF Editor focuses on adding content on top of pages: text, highlights, shapes, images and signatures.',
+        a: 'You can replace a line of existing text: the original line is covered with white and your new text is placed on top in a matching standard font. The original text stays in the file underneath, so use Redact PDF when content must be removed permanently.',
       },
     ],
     related: ['edit-pdf', 'annotate-pdf', 'sign-pdf', 'fill-pdf-form'],
@@ -55,11 +55,10 @@ export const editTools: ToolDefinition[] = [
     icon: 'text_fields',
     category: 'edit',
     feature: 'edit.text',
-    processing: 'hybrid',
-    backend: 'conversion',
-    status: 'planned',
-    workspace: 'unavailable',
-    summary: 'Change existing text with matching fonts, size and position.',
+    processing: 'local',
+    status: 'live',
+    workspace: 'editor',
+    summary: 'Replace lines of text, add new text, fix typos and update details.',
     cta: 'Launch Editor',
     accept: ACCEPT_PDF,
     stitchScreen: 'pdf_now_edit_pdf_typography_studio',
@@ -67,33 +66,33 @@ export const editTools: ToolDefinition[] = [
     seo: {
       title: 'Edit PDF Text Online — Change Words & Fonts',
       description:
-        'Edit the existing text in a PDF: fix typos, update dates and names, and adjust font size and position while matching the original typography.',
+        'Fix typos, update dates, names and prices in a PDF. Click a line to replace it, add new text, and adjust font, size, colour and position. Runs in your browser.',
       h1: 'Edit PDF Text',
       intro:
-        'Correct a typo, update a price or change a name directly in the PDF. The editor matches the original font where possible so your changes blend in with the rest of the page.',
+        'Correct a typo, update a price or change a name. Click any line of text to replace it — the editor picks the closest standard font (sans-serif, serif or monospace) and the original size, and places your text exactly where the old line was.',
     },
     howTo: [
       'Open the PDF you need to change.',
-      'Click a line or paragraph of text to edit it; adjust font, size and colour from the typography panel.',
+      'With Edit Text selected, click a line of text and type the new wording; adjust font, size and colour in the Inspector.',
       'Save and download the updated PDF.',
     ],
     benefits: [
       {
-        icon: 'font_download',
-        title: 'Font matching',
-        body: 'Edits reuse the embedded font when it contains the needed characters, and fall back to the closest available match.',
+        icon: 'text_fields',
+        title: 'Click-to-replace lines',
+        body: 'Existing lines are detected on the page; click one and it opens as editable text at the same position and size.',
       },
-      {
-        icon: 'format_align_left',
-        title: 'Paragraph-aware',
-        body: 'Text is edited as lines and paragraphs rather than scattered characters, keeping spacing consistent.',
-      },
+      benefitLocal,
       benefitNoAccount,
     ],
     faqs: [
       {
         q: 'Can every PDF be edited?',
-        a: 'PDFs created from text (for example exported from Word) can be edited. Scanned PDFs contain images of text — run OCR first to make the text editable.',
+        a: 'PDFs created from text (for example exported from Word) have detectable lines you can replace. Scanned PDFs contain images of text — run OCR first, or use whiteout and Add Text.',
+      },
+      {
+        q: 'Is the old text removed?',
+        a: 'No — replacing covers the original line with white and places your text on top, so the page looks updated but the original text is still in the file (it can be selected or extracted). Use Redact PDF to remove content permanently.',
       },
     ],
     related: ['pdf-editor', 'ocr-pdf', 'pdf-to-word', 'annotate-pdf'],
@@ -105,30 +104,30 @@ export const editTools: ToolDefinition[] = [
     category: 'edit',
     feature: 'edit.text',
     processing: 'local',
-    status: 'planned',
-    workspace: 'unavailable',
-    summary: 'Highlight, underline, comment and draw on PDF pages.',
+    status: 'live',
+    workspace: 'editor',
+    summary: 'Highlight, comment, draw, add shapes, arrows and text on PDF pages.',
     cta: 'Annotate',
     accept: ACCEPT_PDF,
     stitchScreen: 'pdf_now_desktop_pdf_editor_workspace',
     seo: {
       title: 'Annotate PDF — Highlight, Comment & Draw',
       description:
-        'Highlight text, add comments and sticky notes, underline, strike through and draw freehand on PDFs. Annotations are standard and work in any PDF reader.',
+        'Highlight text, add sticky-note comments, draw freehand, and add arrows, shapes and text to PDFs. Comments are standard PDF annotations that open in any reader.',
       h1: 'Annotate PDF Online',
       intro:
-        'Review documents the way you would on paper: highlight key passages, leave comments, strike through changes and sketch notes in the margin.',
+        'Review documents the way you would on paper: highlight key passages, leave comments, point things out with arrows and sketch notes in the margin.',
     },
     howTo: [
       'Open the PDF you want to review.',
-      'Choose highlight, comment, underline, strike-through or pen, and mark up the page.',
+      'Choose Highlight, Comment, Draw, Arrow or a shape, and mark up the page.',
       'Download the annotated PDF to share it.',
     ],
     benefits: [
       {
         icon: 'chat',
-        title: 'Standard annotations',
-        body: 'Comments and highlights are saved as regular PDF annotations, so they appear in Acrobat, Preview and other readers.',
+        title: 'Works in every reader',
+        body: 'Comments are saved as standard PDF note annotations; highlights, drawings and shapes are drawn onto the page, so they look the same everywhere.',
       },
       benefitLocal,
       benefitNoAccount,
@@ -136,7 +135,7 @@ export const editTools: ToolDefinition[] = [
     faqs: [
       {
         q: 'Can other people see my comments?',
-        a: 'Yes. Annotations are stored in the PDF, so anyone who opens the downloaded file sees them in their PDF reader.',
+        a: 'Yes. Everything you add is saved in the downloaded PDF, so anyone who opens it sees your highlights, drawings and comments.',
       },
     ],
     related: ['pdf-editor', 'sign-pdf', 'compare-pdf', 'fill-pdf-form'],

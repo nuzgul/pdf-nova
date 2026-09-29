@@ -38,6 +38,7 @@ export type WorkspaceKey =
   | 'pdf-to-text'
   | 'metadata'
   | 'compress'
+  | 'editor'
   | 'cloud-convert'
   | 'cloud-process'
   | 'ai'

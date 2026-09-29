@@ -1,0 +1,545 @@
+'use client';
+
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { inkBounds, type Box, type EditorObject } from '@/lib/pdf/editor-model';
+import { openPdf } from '@/lib/pdf/render';
+import { CSS_FONT } from './fonts';
+import { ObjectShape } from './ObjectShape';
+import type { TextRun } from './text-runs';
+
+export type Tool =
+  | 'select'
+  | 'edit-text'
+  | 'text'
+  | 'rect'
+  | 'ellipse'
+  | 'line'
+  | 'arrow'
+  | 'ink'
+  | 'highlight'
+  | 'whiteout'
+  | 'link'
+  | 'note';
+
+type Handle = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw' | 'rotate' | 'p1' | 'p2';
+
+type Gesture =
+  | { kind: 'move'; id: string; start: { x: number; y: number }; origin: EditorObject }
+  | { kind: 'resize'; id: string; handle: Handle; origin: EditorObject }
+  | { kind: 'create'; tool: Tool; start: { x: number; y: number }; current: { x: number; y: number } }
+  | { kind: 'ink'; points: { x: number; y: number }[] };
+
+const BOX_HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+const DRAG_TOOLS: Tool[] = ['rect', 'ellipse', 'highlight', 'whiteout', 'link', 'text', 'line', 'arrow'];
+const rad = (deg: number) => (deg * Math.PI) / 180;
+
+/** Offset of a handle from the box centre, in local (unrotated) units of half-size. */
+function handleVector(h: Handle): { x: number; y: number } {
+  return {
+    x: h.includes('e') ? 1 : h.includes('w') ? -1 : 0,
+    y: h.includes('s') ? 1 : h.startsWith('n') ? -1 : 0,
+  };
+}
+
+function rotateVec(v: { x: number; y: number }, deg: number) {
+  const c = Math.cos(rad(deg));
+  const s = Math.sin(rad(deg));
+  return { x: v.x * c - v.y * s, y: v.x * s + v.y * c };
+}
+
+/**
+ * Resize a box from a handle while the opposite side/corner stays fixed on the
+ * page — correct for rotated objects too (the math runs in the object's frame).
+ */
+export function resizeBox(
+  box: Box,
+  rotation: number,
+  handle: Handle,
+  p: { x: number; y: number },
+  keepRatio: boolean,
+): Box {
+  const hv = handleVector(handle);
+  const c = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  const anchorLocal = { x: (-hv.x * box.w) / 2, y: (-hv.y * box.h) / 2 };
+  const anchorOff = rotateVec(anchorLocal, rotation);
+  const anchor = { x: c.x + anchorOff.x, y: c.y + anchorOff.y };
+  const local = rotateVec({ x: p.x - anchor.x, y: p.y - anchor.y }, -rotation);
+  let w = hv.x !== 0 ? Math.max(4, Math.abs(local.x)) : box.w;
+  let h = hv.y !== 0 ? Math.max(4, Math.abs(local.y)) : box.h;
+  if (keepRatio && box.w > 0 && box.h > 0) {
+    const ratio = box.h / box.w;
+    if (hv.x !== 0 && hv.y !== 0) {
+      if (w * ratio > h) h = w * ratio;
+      else w = h / ratio;
+    } else if (hv.x !== 0) h = w * ratio;
+    else w = h / ratio;
+  }
+  // The anchor keeps its position; the new centre sits half a box away from it.
+  const newAnchorLocal = { x: (-hv.x * w) / 2, y: (-hv.y * h) / 2 };
+  const off = rotateVec(newAnchorLocal, rotation);
+  const nc = { x: anchor.x - off.x, y: anchor.y - off.y };
+  return { x: nc.x - w / 2, y: nc.y - h / 2, w, h };
+}
+
+function translate(o: EditorObject, dx: number, dy: number): EditorObject {
+  switch (o.type) {
+    case 'line':
+      return { ...o, x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy };
+    case 'note':
+      return { ...o, x: o.x + dx, y: o.y + dy };
+    case 'ink':
+      return {
+        ...o,
+        x: o.x + dx,
+        y: o.y + dy,
+        strokes: o.strokes.map((s) => s.map((p) => ({ x: p.x + dx, y: p.y + dy }))),
+      };
+    default:
+      return { ...o, x: o.x + dx, y: o.y + dy };
+  }
+}
+
+function withBox(o: EditorObject, b: Box): EditorObject {
+  if (o.type === 'ink') {
+    const sx = o.w ? b.w / o.w : 1;
+    const sy = o.h ? b.h / o.h : 1;
+    return {
+      ...o,
+      ...b,
+      strokes: o.strokes.map((s) => s.map((p) => ({ x: b.x + (p.x - o.x) * sx, y: b.y + (p.y - o.y) * sy }))),
+    };
+  }
+  if (o.type === 'line' || o.type === 'note') return o;
+  return { ...o, ...b };
+}
+
+export interface StageProps {
+  file: File;
+  pageIndex: number;
+  pageSize: { w: number; h: number };
+  zoom: number;
+  objects: EditorObject[];
+  selectedId: string | null;
+  editingId: string | null;
+  tool: Tool;
+  textRuns: TextRun[];
+  onSelect: (id: string | null) => void;
+  onPreview: (next: EditorObject) => void;
+  onCommit: () => void;
+  onCreate: (tool: Tool, box: Box, points?: { x: number; y: number }[]) => void;
+  onStartEdit: (id: string) => void;
+  onEditText: (id: string, text: string) => void;
+  onStopEdit: () => void;
+  onPickRun: (run: TextRun) => void;
+}
+
+export function PageStage(props: StageProps) {
+  const { file, pageIndex, pageSize, zoom, objects, selectedId, editingId, tool, textRuns } = props;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [gesture, setGesture] = useState<Gesture | null>(null);
+  const [rendering, setRendering] = useState(true);
+  const selected = objects.find((o) => o.id === selectedId) ?? null;
+  const editing = objects.find((o) => o.id === editingId && o.type === 'text');
+
+  // Render the page with pdf.js at the current zoom (sharp on HiDPI). A newer
+  // render cancels the one in flight — pdf.js can't draw twice on one canvas.
+  useEffect(() => {
+    let cancelled = false;
+    let task: { cancel: () => void; promise: Promise<void> } | null = null;
+    (async () => {
+      setRendering(true);
+      const r = await openPdf(file);
+      if (!r.ok || cancelled || !canvasRef.current) return;
+      const pdfPage = await r.doc.getPage(pageIndex + 1);
+      if (cancelled) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = pdfPage.getViewport({ scale: zoom * dpr });
+      const canvas = canvasRef.current;
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      task = pdfPage.render({ canvas, viewport });
+      try {
+        await task.promise;
+        if (!cancelled) setRendering(false);
+      } catch {
+        // Cancelled by a newer render.
+      }
+    })();
+    return () => {
+      cancelled = true;
+      task?.cancel();
+    };
+  }, [file, pageIndex, zoom]);
+
+  const point = (e: { clientX: number; clientY: number }) => {
+    const r = svgRef.current!.getBoundingClientRect();
+    return {
+      x: Math.min(pageSize.w, Math.max(0, (e.clientX - r.left) / zoom)),
+      y: Math.min(pageSize.h, Math.max(0, (e.clientY - r.top) / zoom)),
+    };
+  };
+
+  function onBackgroundDown(e: ReactPointerEvent<SVGSVGElement>) {
+    if (e.button !== 0) return;
+    const p = point(e);
+    if (tool === 'select' || tool === 'edit-text') {
+      props.onSelect(null);
+      if (editingId) props.onStopEdit();
+      return;
+    }
+    (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    if (tool === 'ink') setGesture({ kind: 'ink', points: [p] });
+    else if (tool === 'note') props.onCreate('note', { x: p.x - 10, y: p.y - 10, w: 20, h: 20 });
+    else setGesture({ kind: 'create', tool, start: p, current: p });
+  }
+
+  function onObjectDown(e: ReactPointerEvent, o: EditorObject) {
+    if (tool !== 'select' || e.button !== 0) return;
+    e.stopPropagation();
+    if (editingId === o.id) return;
+    props.onSelect(o.id);
+    svgRef.current?.setPointerCapture(e.pointerId);
+    setGesture({ kind: 'move', id: o.id, start: point(e), origin: o });
+  }
+
+  function onHandleDown(e: ReactPointerEvent, handle: Handle) {
+    if (!selected) return;
+    e.stopPropagation();
+    svgRef.current?.setPointerCapture(e.pointerId);
+    setGesture({ kind: 'resize', id: selected.id, handle, origin: selected });
+  }
+
+  function onMove(e: ReactPointerEvent) {
+    if (!gesture) return;
+    const p = point(e);
+    if (gesture.kind === 'move') {
+      props.onPreview(translate(gesture.origin, p.x - gesture.start.x, p.y - gesture.start.y));
+    } else if (gesture.kind === 'resize') {
+      const o = gesture.origin;
+      if (o.type === 'line') {
+        props.onPreview(gesture.handle === 'p1' ? { ...o, x1: p.x, y1: p.y } : { ...o, x2: p.x, y2: p.y });
+      } else if (gesture.handle === 'rotate' && 'w' in o) {
+        const c = { x: o.x + o.w / 2, y: o.y + o.h / 2 };
+        let deg = (Math.atan2(p.y - c.y, p.x - c.x) * 180) / Math.PI + 90;
+        deg = ((deg % 360) + 360) % 360;
+        const snapped = Math.round(deg / 90) * 90;
+        if (Math.abs(deg - snapped) < 4 || e.shiftKey) deg = e.shiftKey ? Math.round(deg / 15) * 15 : snapped;
+        props.onPreview({ ...o, rotation: deg % 360 } as EditorObject);
+      } else if ('w' in o) {
+        const keep = o.type === 'image' || (e.shiftKey && o.type !== 'text');
+        props.onPreview(withBox(o, resizeBox(o, o.rotation ?? 0, gesture.handle, p, keep)));
+      }
+    } else if (gesture.kind === 'create') {
+      setGesture({ ...gesture, current: p });
+    } else if (gesture.kind === 'ink') {
+      const last = gesture.points.at(-1)!;
+      if (Math.hypot(p.x - last.x, p.y - last.y) > 0.8 / zoom)
+        setGesture({ kind: 'ink', points: [...gesture.points, p] });
+    }
+  }
+
+  function onUp() {
+    if (!gesture) return;
+    if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
+    else if (gesture.kind === 'create') {
+      const { start, current } = gesture;
+      if (gesture.tool === 'line' || gesture.tool === 'arrow') {
+        const dragged = Math.hypot(current.x - start.x, current.y - start.y) > 3;
+        const end = dragged ? current : { x: start.x + 120, y: start.y };
+        props.onCreate(gesture.tool, { x: start.x, y: start.y, w: end.x - start.x, h: end.y - start.y });
+      } else {
+        const b = {
+          x: Math.min(start.x, current.x),
+          y: Math.min(start.y, current.y),
+          w: Math.abs(current.x - start.x),
+          h: Math.abs(current.y - start.y),
+        };
+        props.onCreate(gesture.tool, b.w > 3 && b.h > 3 ? b : { ...b, w: 0, h: 0 });
+      }
+    } else if (gesture.kind === 'ink' && gesture.points.length > 0) {
+      props.onCreate('ink', inkBounds([gesture.points]), gesture.points);
+    }
+    setGesture(null);
+  }
+
+  const handleSize = 9 / zoom;
+  const draft =
+    gesture?.kind === 'create'
+      ? gesture.tool === 'line' || gesture.tool === 'arrow'
+        ? { line: [gesture.start, gesture.current] }
+        : {
+            box: {
+              x: Math.min(gesture.start.x, gesture.current.x),
+              y: Math.min(gesture.start.y, gesture.current.y),
+              w: Math.abs(gesture.current.x - gesture.start.x),
+              h: Math.abs(gesture.current.y - gesture.start.y),
+            },
+          }
+      : null;
+
+  const cursor =
+    tool === 'select'
+      ? 'default'
+      : tool === 'edit-text'
+        ? 'text'
+        : tool === 'ink'
+          ? 'crosshair'
+          : 'crosshair';
+
+  return (
+    <div
+      className="relative bg-white shadow-lg ring-1 ring-surface-container-high"
+      style={{ width: pageSize.w * zoom, height: pageSize.h * zoom }}
+    >
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full"
+        style={{ opacity: rendering ? 0.4 : 1 }}
+      />
+      <svg
+        ref={svgRef}
+        role="application"
+        aria-label={`Page ${pageIndex + 1} editing surface`}
+        viewBox={`0 0 ${pageSize.w} ${pageSize.h}`}
+        className="absolute inset-0 h-full w-full select-none"
+        style={{ cursor, touchAction: tool === 'select' && !gesture ? 'pan-x pan-y' : 'none' }}
+        onPointerDown={onBackgroundDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+      >
+        {objects.map((o) => (
+          <g
+            key={o.id}
+            data-object-id={o.id}
+            onPointerDown={(e) => onObjectDown(e, o)}
+            onDoubleClick={() => o.type === 'text' && props.onStartEdit(o.id)}
+            style={{
+              cursor: tool === 'select' ? 'move' : undefined,
+              pointerEvents: tool === 'select' ? 'all' : 'none',
+              touchAction: 'none',
+            }}
+          >
+            <ObjectShape o={o} hideText={o.id === editingId} />
+            {/* Generous invisible hit area for thin objects. */}
+            {o.type === 'line' ? (
+              <line x1={o.x1} y1={o.y1} x2={o.x2} y2={o.y2} stroke="transparent" strokeWidth={10 / zoom} />
+            ) : o.type === 'note' ? null : (
+              <rect
+                x={o.x}
+                y={o.y}
+                width={o.w}
+                height={o.h}
+                fill="transparent"
+                transform={o.rotation ? `rotate(${o.rotation} ${o.x + o.w / 2} ${o.y + o.h / 2})` : undefined}
+              />
+            )}
+          </g>
+        ))}
+
+        {tool === 'edit-text' &&
+          textRuns.map((run, i) => (
+            <rect
+              key={i}
+              x={run.x}
+              y={run.y}
+              width={run.w}
+              height={run.h}
+              className="fill-primary/0 stroke-primary/40 hover:fill-primary/15"
+              strokeWidth={0.6 / zoom}
+              strokeDasharray={`${3 / zoom} ${2 / zoom}`}
+              style={{ cursor: 'text' }}
+              onPointerDown={(e) => {
+                // preventDefault keeps focus in the text box that opens (mousedown would blur it).
+                e.preventDefault();
+                e.stopPropagation();
+                props.onPickRun(run);
+              }}
+            >
+              <title>Edit this text</title>
+            </rect>
+          ))}
+
+        {draft?.box && (
+          <rect
+            {...{ x: draft.box.x, y: draft.box.y, width: draft.box.w, height: draft.box.h }}
+            fill={tool === 'whiteout' ? '#ffffff' : tool === 'highlight' ? '#fde047' : 'rgba(79,70,229,0.08)'}
+            fillOpacity={tool === 'highlight' ? 0.5 : 1}
+            stroke="#4f46e5"
+            strokeDasharray={`${4 / zoom} ${3 / zoom}`}
+            strokeWidth={1 / zoom}
+          />
+        )}
+        {draft?.line && (
+          <line
+            x1={draft.line[0].x}
+            y1={draft.line[0].y}
+            x2={draft.line[1].x}
+            y2={draft.line[1].y}
+            stroke="#4f46e5"
+            strokeWidth={2}
+          />
+        )}
+        {gesture?.kind === 'ink' && (
+          <polyline
+            points={gesture.points.map((p) => `${p.x},${p.y}`).join(' ')}
+            fill="none"
+            stroke="#1f2937"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
+
+        {selected && tool === 'select' && !editing && (
+          <SelectionFrame o={selected} handleSize={handleSize} zoom={zoom} onHandleDown={onHandleDown} />
+        )}
+      </svg>
+
+      {editing && editing.type === 'text' && (
+        <textarea
+          autoFocus
+          aria-label="Text"
+          value={editing.text}
+          onChange={(e) => props.onEditText(editing.id, e.target.value)}
+          onBlur={props.onStopEdit}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') props.onStopEdit();
+            e.stopPropagation();
+          }}
+          className="absolute resize-none overflow-hidden border border-dashed border-primary-container bg-white/60 outline-none"
+          style={{
+            left: editing.x * zoom,
+            top: editing.y * zoom,
+            width: editing.w * zoom,
+            height: editing.h * zoom,
+            padding: 2 * zoom,
+            fontFamily: CSS_FONT[editing.font],
+            fontSize: editing.size * zoom,
+            lineHeight: 1.25,
+            fontWeight: editing.bold ? 700 : 400,
+            fontStyle: editing.italic ? 'italic' : 'normal',
+            textAlign: editing.align,
+            color: editing.color,
+            transform: editing.rotation ? `rotate(${editing.rotation}deg)` : undefined,
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function SelectionFrame({
+  o,
+  handleSize,
+  zoom,
+  onHandleDown,
+}: {
+  o: EditorObject;
+  handleSize: number;
+  zoom: number;
+  onHandleDown: (e: ReactPointerEvent, h: Handle) => void;
+}) {
+  const handleProps = (h: Handle) => ({
+    onPointerDown: (e: ReactPointerEvent) => onHandleDown(e, h),
+    style: { touchAction: 'none' as const },
+  });
+  if (o.type === 'line') {
+    return (
+      <g>
+        {(['p1', 'p2'] as const).map((h) => (
+          <circle
+            key={h}
+            cx={h === 'p1' ? o.x1 : o.x2}
+            cy={h === 'p1' ? o.y1 : o.y2}
+            r={handleSize / 1.6}
+            fill="#fff"
+            stroke="#4f46e5"
+            strokeWidth={1.5 / zoom}
+            className="cursor-crosshair"
+            {...handleProps(h)}
+          />
+        ))}
+      </g>
+    );
+  }
+  if (o.type === 'note') {
+    return (
+      <rect
+        x={o.x - 2}
+        y={o.y - 2}
+        width={24}
+        height={24}
+        fill="none"
+        stroke="#4f46e5"
+        strokeWidth={1.5 / zoom}
+      />
+    );
+  }
+  const { x, y, w, h } = o;
+  const handles = o.type === 'text' ? (['w', 'e'] as Handle[]) : BOX_HANDLES;
+  const pos = (hd: Handle) => {
+    const v = handleVector(hd);
+    return { cx: x + w / 2 + (v.x * w) / 2, cy: y + h / 2 + (v.y * h) / 2 };
+  };
+  const cursorFor: Record<string, string> = {
+    n: 'ns-resize',
+    s: 'ns-resize',
+    e: 'ew-resize',
+    w: 'ew-resize',
+    ne: 'nesw-resize',
+    sw: 'nesw-resize',
+    nw: 'nwse-resize',
+    se: 'nwse-resize',
+  };
+  const rotatable = o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight';
+  return (
+    <g transform={o.rotation ? `rotate(${o.rotation} ${x + w / 2} ${y + h / 2})` : undefined}>
+      <rect x={x} y={y} width={w} height={h} fill="none" stroke="#4f46e5" strokeWidth={1.5 / zoom} />
+      {rotatable && (
+        <>
+          <line
+            x1={x + w / 2}
+            y1={y}
+            x2={x + w / 2}
+            y2={y - 22 / zoom}
+            stroke="#4f46e5"
+            strokeWidth={1 / zoom}
+          />
+          <circle
+            cx={x + w / 2}
+            cy={y - 22 / zoom}
+            r={handleSize / 1.7}
+            fill="#fff"
+            stroke="#4f46e5"
+            strokeWidth={1.5 / zoom}
+            className="cursor-grab"
+            aria-label="Rotate"
+            {...handleProps('rotate')}
+          />
+        </>
+      )}
+      {handles.map((hd) => {
+        const p = pos(hd);
+        return (
+          <rect
+            key={hd}
+            x={p.cx - handleSize / 2}
+            y={p.cy - handleSize / 2}
+            width={handleSize}
+            height={handleSize}
+            fill="#fff"
+            stroke="#4f46e5"
+            strokeWidth={1.5 / zoom}
+            style={{ cursor: cursorFor[hd], touchAction: 'none' }}
+            onPointerDown={(e) => onHandleDown(e, hd)}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
+export { DRAG_TOOLS };

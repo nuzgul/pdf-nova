@@ -1,0 +1,514 @@
+'use client';
+
+import { useId, type ReactNode } from 'react';
+import {
+  ic_content_copy,
+  ic_delete,
+  ic_flip_to_back,
+  ic_flip_to_front,
+  ic_format_bold,
+  ic_format_italic,
+  ic_format_underlined,
+  ic_warning,
+} from '@/components/icons/paths';
+import { SvgIcon } from '@/components/icons/SvgIcon';
+import { SectionLabel } from '@/features/workspace/StudioPanel';
+import { Segmented, SelectSetting } from '@/features/workspace/Settings';
+import {
+  linkError,
+  objectBox,
+  type EditorObject,
+  type FontFamily,
+  type LinkTarget,
+} from '@/lib/pdf/editor-model';
+import { cn } from '@/lib/utils/cn';
+import { unsupportedChars } from './fonts';
+
+function NumberField({
+  label,
+  value,
+  onChange,
+  suffix = 'pt',
+  min,
+  max,
+  step = 1,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  suffix?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+}) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-0.5">
+      <label htmlFor={id} className="text-[11px] font-medium text-on-surface-variant">
+        {label}
+      </label>
+      <div className="flex items-center rounded-lg bg-surface-container-low pr-2 focus-within:ring-2 focus-within:ring-primary-container">
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          value={Number.isFinite(value) ? Math.round(value * 10) / 10 : 0}
+          min={min}
+          max={max}
+          step={step}
+          onChange={(e) => {
+            const v = Number(e.target.value);
+            if (Number.isFinite(v))
+              onChange(max !== undefined ? Math.min(max, Math.max(min ?? -Infinity, v)) : v);
+          }}
+          className="h-8 w-full min-w-0 bg-transparent px-2 text-label-md text-on-surface outline-none"
+        />
+        <span className="text-[11px] text-on-surface-variant">{suffix}</span>
+      </div>
+    </div>
+  );
+}
+
+function ColorField({
+  label,
+  value,
+  onChange,
+  allowNone,
+}: {
+  label: string;
+  value: string | null;
+  onChange: (v: string | null) => void;
+  allowNone?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <label htmlFor={id} className="text-label-md text-on-surface">
+        {label}
+      </label>
+      <div className="flex items-center gap-2">
+        {allowNone && (
+          <button
+            type="button"
+            aria-pressed={value === null}
+            onClick={() => onChange(value === null ? '#111827' : null)}
+            className={cn(
+              'rounded-md px-2 py-1 text-[11px] font-semibold',
+              value === null
+                ? 'bg-primary-container text-on-primary'
+                : 'bg-surface-container-low text-on-surface-variant',
+            )}
+          >
+            None
+          </button>
+        )}
+        <input
+          id={id}
+          type="color"
+          value={value ?? '#ffffff'}
+          disabled={value === null}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-8 w-10 cursor-pointer rounded-md bg-transparent disabled:opacity-40"
+        />
+      </div>
+    </div>
+  );
+}
+
+function Toggle({
+  on,
+  label,
+  icon,
+  onClick,
+}: {
+  on: boolean;
+  label: string;
+  icon: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={cn(
+        'flex h-8 w-8 items-center justify-center rounded-lg',
+        on
+          ? 'bg-primary-container text-on-primary'
+          : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
+      )}
+    >
+      <SvgIcon d={icon} size={18} />
+    </button>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2 border-t border-surface-container pt-3 first:border-0 first:pt-0">
+      <SectionLabel>{title}</SectionLabel>
+      {children}
+    </section>
+  );
+}
+
+const LABELS: Record<EditorObject['type'], string> = {
+  text: 'Text',
+  image: 'Image',
+  rect: 'Rectangle',
+  ellipse: 'Ellipse',
+  line: 'Line',
+  ink: 'Drawing',
+  whiteout: 'Whiteout',
+  highlight: 'Highlight',
+  link: 'Link',
+  note: 'Comment',
+};
+
+/** Stitch "Inspector": geometry, typography, fill/stroke, layer and quick actions. */
+export function Inspector({
+  o,
+  pageCount,
+  onChange,
+  onDelete,
+  onDuplicate,
+  onLayer,
+}: {
+  o: EditorObject;
+  pageCount: number;
+  onChange: (next: EditorObject) => void;
+  onDelete: () => void;
+  onDuplicate: () => void;
+  onLayer: (dir: 1 | -1) => void;
+}) {
+  const box = objectBox(o);
+  const set = (patch: Partial<EditorObject>) => onChange({ ...o, ...patch } as EditorObject);
+  const role = o.type === 'image' && o.role === 'signature' ? 'Signature' : LABELS[o.type];
+  const badChars = o.type === 'text' ? unsupportedChars(o.text, o.font) : [];
+  const linkErr = o.type === 'link' ? linkError(o.target, pageCount) : null;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <span className="rounded bg-primary-fixed px-2 py-0.5 text-label-sm font-semibold text-primary">
+          {role}
+        </span>
+        <div className="flex gap-1">
+          <button
+            type="button"
+            onClick={() => onLayer(1)}
+            aria-label="Bring forward"
+            title="Bring forward"
+            className="rounded-lg p-1.5 hover:bg-surface-container-high"
+          >
+            <SvgIcon d={ic_flip_to_front} size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={() => onLayer(-1)}
+            aria-label="Send backward"
+            title="Send backward"
+            className="rounded-lg p-1.5 hover:bg-surface-container-high"
+          >
+            <SvgIcon d={ic_flip_to_back} size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={onDuplicate}
+            aria-label="Duplicate"
+            title="Duplicate (Ctrl+D)"
+            className="rounded-lg p-1.5 hover:bg-surface-container-high"
+          >
+            <SvgIcon d={ic_content_copy} size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label="Delete"
+            title="Delete (Del)"
+            className="rounded-lg p-1.5 text-error hover:bg-error-container/40"
+          >
+            <SvgIcon d={ic_delete} size={18} />
+          </button>
+        </div>
+      </div>
+
+      {o.type !== 'line' && o.type !== 'note' && (
+        <Section title="Transform & geometry">
+          <div className="grid grid-cols-2 gap-2">
+            <NumberField label="X" value={box.x} onChange={(x) => set({ x } as Partial<EditorObject>)} />
+            <NumberField label="Y" value={box.y} onChange={(y) => set({ y } as Partial<EditorObject>)} />
+            <NumberField
+              label="W"
+              value={box.w}
+              min={4}
+              onChange={(w) => set({ w } as Partial<EditorObject>)}
+            />
+            {o.type !== 'text' && (
+              <NumberField
+                label="H"
+                value={box.h}
+                min={4}
+                onChange={(h) => set({ h } as Partial<EditorObject>)}
+              />
+            )}
+            {o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight' && (
+              <NumberField
+                label="Rotation"
+                suffix="°"
+                value={o.rotation ?? 0}
+                min={0}
+                max={359}
+                onChange={(rotation) => set({ rotation })}
+              />
+            )}
+          </div>
+        </Section>
+      )}
+
+      {o.type === 'text' && (
+        <Section title="Typography">
+          <SelectSetting<FontFamily>
+            label="Font"
+            value={o.font}
+            onChange={(font) => set({ font })}
+            options={[
+              { value: 'Helvetica', label: 'Helvetica (sans-serif)' },
+              { value: 'Times', label: 'Times (serif)' },
+              { value: 'Courier', label: 'Courier (monospace)' },
+            ]}
+          />
+          <div className="flex items-end gap-2">
+            <div className="w-24">
+              <NumberField label="Size" value={o.size} min={4} max={200} onChange={(size) => set({ size })} />
+            </div>
+            <Toggle on={o.bold} label="Bold" icon={ic_format_bold} onClick={() => set({ bold: !o.bold })} />
+            <Toggle
+              on={o.italic}
+              label="Italic"
+              icon={ic_format_italic}
+              onClick={() => set({ italic: !o.italic })}
+            />
+            <Toggle
+              on={o.underline}
+              label="Underline"
+              icon={ic_format_underlined}
+              onClick={() => set({ underline: !o.underline })}
+            />
+          </div>
+          <Segmented
+            label="Alignment"
+            value={o.align}
+            onChange={(align) => set({ align })}
+            options={[
+              { value: 'left', label: 'Left' },
+              { value: 'center', label: 'Center' },
+              { value: 'right', label: 'Right' },
+            ]}
+          />
+          <ColorField label="Color" value={o.color} onChange={(c) => set({ color: c ?? '#000000' })} />
+          {badChars.length > 0 && (
+            <p className="flex items-start gap-1.5 rounded-lg bg-error-container/40 p-2 text-body-sm text-on-error-container">
+              <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0" />
+              These characters aren’t supported by the built-in PDF fonts yet:{' '}
+              {badChars.slice(0, 8).join(' ')}
+            </p>
+          )}
+        </Section>
+      )}
+
+      {(o.type === 'rect' || o.type === 'ellipse') && (
+        <Section title="Fill, stroke & effects">
+          <ColorField label="Fill" value={o.fill} allowNone onChange={(fill) => set({ fill })} />
+          <ColorField label="Stroke" value={o.stroke} allowNone onChange={(stroke) => set({ stroke })} />
+          <NumberField
+            label="Stroke width"
+            value={o.strokeWidth}
+            min={0.5}
+            max={40}
+            step={0.5}
+            onChange={(strokeWidth) => set({ strokeWidth })}
+          />
+          <NumberField
+            label="Opacity"
+            suffix="%"
+            value={Math.round(o.opacity * 100)}
+            min={5}
+            max={100}
+            onChange={(v) => set({ opacity: v / 100 })}
+          />
+        </Section>
+      )}
+
+      {(o.type === 'line' || o.type === 'ink') && (
+        <Section title="Stroke">
+          <ColorField
+            label="Color"
+            value={o.stroke}
+            onChange={(stroke) => set({ stroke: stroke ?? '#000000' })}
+          />
+          <NumberField
+            label="Width"
+            value={o.strokeWidth}
+            min={0.5}
+            max={30}
+            step={0.5}
+            onChange={(strokeWidth) => set({ strokeWidth })}
+          />
+          {o.type === 'line' && (
+            <label className="flex items-center gap-2 text-label-md text-on-surface">
+              <input
+                type="checkbox"
+                checked={o.arrow}
+                onChange={(e) => set({ arrow: e.target.checked })}
+                className="h-4 w-4 accent-primary"
+              />
+              Arrow head
+            </label>
+          )}
+        </Section>
+      )}
+
+      {o.type === 'whiteout' && (
+        <Section title="Whiteout">
+          <ColorField label="Cover color" value={o.color} onChange={(c) => set({ color: c ?? '#ffffff' })} />
+          <p className="flex items-start gap-1.5 rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
+            <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0 text-tertiary" />
+            Whiteout only covers content visually. The text underneath can still be selected or extracted —
+            use Redact PDF to remove it permanently.
+          </p>
+        </Section>
+      )}
+
+      {o.type === 'highlight' && (
+        <Section title="Highlight">
+          <div className="flex gap-2" role="radiogroup" aria-label="Highlight color">
+            {['#fde047', '#86efac', '#93c5fd', '#f9a8d4'].map((c) => (
+              <button
+                key={c}
+                type="button"
+                role="radio"
+                aria-checked={o.color === c}
+                aria-label={c}
+                onClick={() => set({ color: c })}
+                className={cn(
+                  'h-7 w-7 rounded-full ring-offset-2',
+                  o.color === c && 'ring-2 ring-primary-container',
+                )}
+                style={{ background: c }}
+              />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {o.type === 'link' && (
+        <Section title="Link target">
+          <SelectSetting<LinkTarget['kind']>
+            label="Opens"
+            value={o.target.kind}
+            onChange={(kind) =>
+              set({
+                target:
+                  kind === 'url'
+                    ? { kind, url: 'https://' }
+                    : kind === 'email'
+                      ? { kind, email: '' }
+                      : kind === 'phone'
+                        ? { kind, phone: '' }
+                        : { kind, page: 1 },
+              })
+            }
+            options={[
+              { value: 'url', label: 'Web address' },
+              { value: 'email', label: 'Email' },
+              { value: 'phone', label: 'Phone number' },
+              { value: 'page', label: 'Page in this PDF' },
+            ]}
+          />
+          {o.target.kind === 'page' ? (
+            <NumberField
+              label="Page"
+              suffix={`of ${pageCount}`}
+              value={o.target.page}
+              min={1}
+              max={pageCount}
+              onChange={(page) => set({ target: { kind: 'page', page } })}
+            />
+          ) : (
+            <LinkValue o={o} onChange={(target) => set({ target })} />
+          )}
+          {linkErr && <p className="text-body-sm text-error">{linkErr}</p>}
+        </Section>
+      )}
+
+      {o.type === 'note' && (
+        <Section title="Comment">
+          <NoteText value={o.text} onChange={(text) => set({ text })} />
+          <ColorField label="Color" value={o.color} onChange={(c) => set({ color: c ?? '#fde047' })} />
+        </Section>
+      )}
+
+      {o.type === 'image' && (
+        <p className="text-body-sm text-on-surface-variant">
+          Drag a corner to resize — the aspect ratio is kept.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function LinkValue({
+  o,
+  onChange,
+}: {
+  o: Extract<EditorObject, { type: 'link' }>;
+  onChange: (t: LinkTarget) => void;
+}) {
+  const id = useId();
+  const t = o.target;
+  const value = t.kind === 'url' ? t.url : t.kind === 'email' ? t.email : t.kind === 'phone' ? t.phone : '';
+  return (
+    <div className="flex flex-col gap-0.5">
+      <label htmlFor={id} className="text-[11px] font-medium text-on-surface-variant">
+        {t.kind === 'url' ? 'Web address' : t.kind === 'email' ? 'Email address' : 'Phone number'}
+      </label>
+      <input
+        id={id}
+        value={value}
+        type={t.kind === 'email' ? 'email' : t.kind === 'phone' ? 'tel' : 'url'}
+        onChange={(e) => {
+          const v = e.target.value;
+          onChange(
+            t.kind === 'url'
+              ? { kind: 'url', url: v }
+              : t.kind === 'email'
+                ? { kind: 'email', email: v }
+                : { kind: 'phone', phone: v },
+          );
+        }}
+        className="h-9 rounded-lg bg-surface-container-low px-2 text-label-md text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+      />
+    </div>
+  );
+}
+
+function NoteText({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-0.5">
+      <label htmlFor={id} className="text-[11px] font-medium text-on-surface-variant">
+        Comment text
+      </label>
+      <textarea
+        id={id}
+        rows={4}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="rounded-lg bg-surface-container-low p-2 text-body-md text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+      />
+    </div>
+  );
+}

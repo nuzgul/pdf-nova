@@ -1,0 +1,167 @@
+'use client';
+
+import { useEffect, useMemo } from 'react';
+import {
+  BASELINE,
+  inkPath,
+  LINE_HEIGHT,
+  TEXT_PADDING,
+  wrapText,
+  type EditorObject,
+  type TextObject,
+} from '@/lib/pdf/editor-model';
+import { CSS_FONT, measureFor } from './fonts';
+
+function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: number; h: number }) {
+  const url = useMemo(
+    () => URL.createObjectURL(new Blob([bytes as BlobPart], { type: mime })),
+    [bytes, mime],
+  );
+  useEffect(() => () => URL.revokeObjectURL(url), [url]);
+  return <image href={url} x={0} y={0} width={w} height={h} preserveAspectRatio="none" />;
+}
+
+export function TextLines({ o }: { o: TextObject }) {
+  const measure = measureFor(o.font, o.bold, o.italic);
+  const lines = wrapText(o.text, o.w, o.size, measure);
+  const inner = o.w - TEXT_PADDING * 2;
+  return (
+    <g
+      fill={o.color}
+      fontFamily={CSS_FONT[o.font]}
+      fontSize={o.size}
+      fontWeight={o.bold ? 700 : 400}
+      fontStyle={o.italic ? 'italic' : 'normal'}
+    >
+      {lines.map((line, i) => {
+        if (!line) return null;
+        const width = measure(line, o.size);
+        const x =
+          TEXT_PADDING +
+          (o.align === 'center' ? (inner - width) / 2 : o.align === 'right' ? inner - width : 0);
+        const y = TEXT_PADDING + i * o.size * LINE_HEIGHT + o.size * BASELINE;
+        return (
+          <g key={i}>
+            {/* textLength pins the rendered width to the PDF font metrics, so preview = export. */}
+            <text x={x} y={y} textLength={width} lengthAdjust="spacingAndGlyphs" xmlSpace="preserve">
+              {line}
+            </text>
+            {o.underline && (
+              <line
+                x1={x}
+                x2={x + width}
+                y1={y + o.size * 0.12}
+                y2={y + o.size * 0.12}
+                stroke={o.color}
+                strokeWidth={Math.max(0.5, o.size * 0.06)}
+              />
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/**
+ * Draws one editor object in page points (the parent <svg> viewBox is the
+ * page), mirroring what applyEdits() writes into the PDF.
+ */
+export function ObjectShape({ o, hideText = false }: { o: EditorObject; hideText?: boolean }) {
+  switch (o.type) {
+    case 'line': {
+      const angle = Math.atan2(o.y2 - o.y1, o.x2 - o.x1);
+      const len = Math.max(8, o.strokeWidth * 4);
+      const heads = o.arrow
+        ? [-1, 1].map((side) => {
+            const a = angle + Math.PI + side * (Math.PI / 7);
+            return { x: o.x2 + len * Math.cos(a), y: o.y2 + len * Math.sin(a) };
+          })
+        : [];
+      return (
+        <g stroke={o.stroke} strokeWidth={o.strokeWidth} strokeLinecap="round" fill="none">
+          <line x1={o.x1} y1={o.y1} x2={o.x2} y2={o.y2} />
+          {heads.map((p, i) => (
+            <line key={i} x1={o.x2} y1={o.y2} x2={p.x} y2={p.y} />
+          ))}
+        </g>
+      );
+    }
+    case 'ink':
+      return (
+        <path
+          d={inkPath(o.strokes)}
+          stroke={o.stroke}
+          strokeWidth={o.strokeWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      );
+    case 'note':
+      return (
+        <g transform={`translate(${o.x} ${o.y})`}>
+          <rect width={20} height={20} rx={3} fill={o.color} stroke="#00000033" />
+          <path d="M5 6h10M5 10h10M5 14h6" stroke="#1f2937" strokeWidth={1.4} strokeLinecap="round" />
+        </g>
+      );
+    default:
+      break;
+  }
+
+  const { x, y, w, h } = o;
+  const rotate = o.rotation ? `rotate(${o.rotation} ${x + w / 2} ${y + h / 2})` : undefined;
+  let body: React.ReactNode = null;
+  switch (o.type) {
+    case 'text':
+      body = hideText ? null : <TextLines o={o} />;
+      break;
+    case 'image':
+      body = <ImageFill bytes={o.bytes} mime={o.mime} w={w} h={h} />;
+      break;
+    case 'rect':
+    case 'ellipse': {
+      const common = {
+        fill: o.fill ?? 'none',
+        fillOpacity: o.opacity,
+        stroke: o.stroke ?? 'none',
+        strokeOpacity: o.opacity,
+        strokeWidth: o.stroke ? o.strokeWidth : 0,
+      };
+      body =
+        o.type === 'rect' ? (
+          <rect width={w} height={h} {...common} />
+        ) : (
+          <ellipse cx={w / 2} cy={h / 2} rx={w / 2} ry={h / 2} {...common} />
+        );
+      break;
+    }
+    case 'whiteout':
+      body = <rect width={w} height={h} fill={o.color} />;
+      break;
+    case 'highlight':
+      body = (
+        <rect width={w} height={h} fill={o.color} fillOpacity={0.4} style={{ mixBlendMode: 'multiply' }} />
+      );
+      break;
+    case 'link':
+      body = (
+        <rect
+          width={w}
+          height={h}
+          fill="#3b82f6"
+          fillOpacity={0.12}
+          stroke="#2563eb"
+          strokeDasharray="4 3"
+          strokeWidth={1}
+          vectorEffect="non-scaling-stroke"
+        />
+      );
+      break;
+  }
+  return (
+    <g transform={rotate}>
+      <g transform={`translate(${x} ${y})`}>{body}</g>
+    </g>
+  );
+}

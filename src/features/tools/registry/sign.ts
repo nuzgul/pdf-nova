@@ -9,8 +9,8 @@ export const signTools: ToolDefinition[] = [
     category: 'sign-forms',
     feature: 'sign.simple',
     processing: 'local',
-    status: 'planned',
-    workspace: 'unavailable',
+    status: 'live',
+    workspace: 'editor',
     summary: 'Draw, type or upload your signature and place it on the PDF.',
     cta: 'Sign Document',
     accept: ACCEPT_PDF,
@@ -19,7 +19,7 @@ export const signTools: ToolDefinition[] = [
     seo: {
       title: 'Sign PDF Online — Add Your Signature Free',
       description:
-        'Sign PDF documents online. Draw, type or upload a signature, place it anywhere on the page, add dates and initials, and download the signed PDF.',
+        'Sign PDF documents online. Draw, type or upload a signature, place it anywhere on the page, add the date, and download the signed PDF.',
       h1: 'Sign a PDF Online',
       intro:
         'Sign contracts, forms and letters without printing and scanning. Create your signature by drawing, typing or uploading an image, then drag it into place on the page.',
@@ -46,7 +46,7 @@ export const signTools: ToolDefinition[] = [
       },
       {
         q: 'What is the difference between a signature image and a digital signature?',
-        a: 'A signature image shows your signature on the page. A cryptographic digital signature additionally proves the document has not changed since signing. Certificate-based signing is part of PDF NOW Pro.',
+        a: 'A signature image shows your signature on the page — that is what this tool adds. A cryptographic digital signature additionally proves the document has not changed since signing; certificate-based signing is not available yet.',
       },
     ],
     related: ['fill-pdf-form', 'pdf-editor', 'protect-pdf', 'merge-pdf'],
