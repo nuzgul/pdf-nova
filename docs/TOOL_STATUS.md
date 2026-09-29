@@ -95,6 +95,7 @@ every long task has progress and Cancel (the worker is terminated).
 
 ## Test inventory (latest run)
 
-- `npm test`: 96 tests (6 LibreOffice integration tests run when `LIBREOFFICE_PATH` is set).
-- `npm run test:e2e`: 45 tests on desktop + mobile Chromium, all passing (Word to PDF specs need `LIBREOFFICE_PATH`
-  for both the build and the run).
+- `npm test`: 116 unit tests, plus 6 LibreOffice integration tests that run when `LIBREOFFICE_PATH` is set (all pass
+  with LibreOffice 24.2).
+- `npm run test:e2e`: 57 tests on desktop + mobile Chromium against a production build, all passing (the 2 Word to PDF
+  specs need `LIBREOFFICE_PATH` for both the build and the run, and skip otherwise).

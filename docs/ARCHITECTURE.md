@@ -28,7 +28,12 @@ features/
   home/ pricing/ dashboard/ files/ settings/
 hooks/                    Cross-feature hooks (usePreHydrationFiles)
 lib/
-  pdf/                    PDF engine: pdf-lib ops (worker), pdf.js rendering/text, geometry, ranges, compress
+  pdf/                    PDF engine: pdf-lib ops (worker), pdf.js rendering/text, geometry, ranges, compress,
+                          editor export, forms, redaction rebuild, repair, OCR text layer (+ RTL fix)
+  ocr/                    tesseract.js engine wrapper (self-hosted worker, WASM core, language models)
+  qpdf/                   qpdf (WASM) runner + Protect/Unlock policy, dedicated worker
+  convert/                PDF → Word: structure reconstruction (pure) + DOCX writer (docx)
+  redact/                 Text search/patterns → redaction boxes (pure)
   files/                  downloads, image prep, in-memory hand-off, session files
   entitlements/           FEATURES, PLANS, EntitlementService (single authority for Free/Pro)
   seo/                    metadata builder, JSON-LD, indexing policy, public routes, OG template
@@ -62,6 +67,18 @@ styles/                   tokens.css (@theme — Stitch design tokens), self-hos
 | `tasks.ts` / `pdf.worker.ts` / `client.ts` | Typed task map run in a **Web Worker**; buffers are transferred, not copied                                      |
 | `render.ts`                                | pdf.js (legacy build, lazy): thumbnails, page renders, text extraction; WeakMap cache per File                   |
 | `geometry.ts` / `ranges.ts` / `text.ts`    | Rotation-aware coordinates, page-range parsing, text → plain/Markdown                                            |
+| `edit.ts` / `editor-model.ts`              | Editor export (text, shapes, ink, images, whiteout, links, notes) through one CTM per page                       |
+| `forms.ts`                                 | AcroForm read/fill/flatten with widget positions in visual space                                                 |
+| `redact.ts`                                | Rebuilds a document with flattened (burned-in) redacted pages; drops document-level hidden data                  |
+| `repair.ts`                                | Damage diagnosis + lenient rebuild (wrong xref, torn end, junk header, lost page tree)                           |
+| `ocr-layer.ts` / `rtl-text.ts`             | Overlays Tesseract's invisible text layer; rewrites mirrored RTL text into visual order                          |
+
+Every PDF a worker task returns is re-opened by pdf-lib before it is posted back (`OUTPUT_INVALID` otherwise), and
+`cancelPdfTasks()` terminates the worker so Cancel is immediate.
+
+Other engines, each in its own lazily loaded chunk/worker, with assets self-hosted under `/vendor` by
+`scripts/copy-vendor-assets.mjs` (git-ignored output): tesseract.js (OCR: worker, WASM cores, 6 language models),
+qpdf WASM (Protect/Unlock), and pdf.js's WASM image decoders (JPEG 2000/JBIG2), CMaps and standard fonts.
 
 Workspaces use `useWorkFiles` (validation, pdf.js inspection, handoff intake), `useTask` (step messages, user-safe
 errors) and `ResultCard` (download + local SHA-256 checksum).
@@ -78,7 +95,7 @@ errors) and `ResultCard` (download + local SHA-256 checksum).
 ## Cloud / API layer
 
 ```
-browser ──(file or extracted text)──▶ /api/<route> ──▶ services/<provider> ──▶ Gotenberg | CloudConvert | worker | Anthropic
+browser ──(file or extracted text)──▶ /api/<route> ──▶ services/<provider> ──▶ Gotenberg | LibreOffice | CloudConvert | worker | Anthropic
                                        │  apiRoute(): typed JSON errors
                                        │  resolveSubject(): plan (anonymous until auth)
                                        │  EntitlementService.assert(feature)
@@ -89,7 +106,9 @@ browser ──(file or extracted text)──▶ /api/<route> ──▶ services/
   `UPGRADE_REQUIRED` 402, `BAD_REQUEST` 400, `PAYLOAD_TOO_LARGE` 413, `UNSUPPORTED_MEDIA_TYPE` 415, `RATE_LIMITED` 429,
   `PROVIDER_REFUSED` 422, `PROVIDER_ERROR` 502 and `INTERNAL` 500. Messages are user-facing.
 - Availability (`lib/seo/indexing.ts`): a `needs-backend` tool is available only if the provider serving **that**
-  tool is configured. For example, PDF → Word needs CloudConvert, not just any converter. Unavailable pages render
+  tool is configured. For example, PDF → Excel needs CloudConvert; Gotenberg or LibreOffice only do Office → PDF.
+  The LibreOffice provider (`services/conversion/libreoffice.ts`) runs `soffice` per request in a private temp dir
+  with a fresh hardened profile, a timeout that kills the process group, and a concurrency limit. Unavailable pages render
   `UnavailableWorkspace` and are `noindex`.
 - AI: page text is extracted in the browser, and each page is sent as a content block, so citations map to page
   numbers. See [BACKEND_REQUIRED.md](./BACKEND_REQUIRED.md) §3.
@@ -104,7 +123,10 @@ route. Accounts don't exist yet, so `resolveSubject()` returns the plan named by
 
 - Headers (`next.config.ts`): `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, COOP, and
   `Permissions-Policy` (camera limited to self, for the future scanner). Production adds a CSP
-  (`default-src 'self'`, `wasm-unsafe-eval` for pdf.js, `worker-src 'self' blob:`, no third-party origins) and HSTS.
+  (`default-src 'self'`, `wasm-unsafe-eval` for pdf.js/tesseract/qpdf, `worker-src 'self' blob:`, no third-party
+  origins; every WASM/model asset is self-hosted) and HSTS.
+- Passwords (Protect/Unlock) never leave the browser: qpdf runs in a dedicated worker and its console output is
+  captured, not logged. Unlock requires the correct password and the owner password to lift restrictions.
 - Secrets are read only through `lib/env.ts` (`server-only`). Client bundles never contain provider keys.
   `/api/health` exposes booleans only.
 - Uploads: size cap, extension allow-list plus magic-byte sniffing, sanitised names, `no-store` and `nosniff` on

@@ -3,20 +3,36 @@
 _Last updated: 2026-09-29 · branch `claude/inspiring-galileo-9g9wm8`_
 
 Read this first, then [ARCHITECTURE.md](./ARCHITECTURE.md). Working conventions for Claude Code are in
-[`/CLAUDE.md`](../CLAUDE.md).
+[`/CLAUDE.md`](../CLAUDE.md). Tool-by-tool status with tests and limitations: [TOOL_STATUS.md](./TOOL_STATUS.md).
+Provider setup: [BACKEND_REQUIRED.md](./BACKEND_REQUIRED.md).
 
 ## 1. Where things stand
 
-| Phase (from the brief)                                                 | State                                                                                                                                                                                            |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. Architecture, design system, nav/footer, SEO, homepage              | ✅ Done                                                                                                                                                                                          |
-| 2. Tools directory, tool template, Files, Dashboard, Pricing, Settings | ✅ Done. Files, Dashboard and Settings are honest account-free versions (see §3).                                                                                                                |
-| 3. High-value tools                                                    | ✅ 17 local tools live (merge, split, extract, organize, rotate, delete, compress, crop, resize, remove blank pages, page numbers, watermark, PDF→JPG/PNG, image→PDF, PDF→text, remove metadata) |
-| 4. Advanced tools                                                      | 🟡 Cloud tools ready for providers: Office conversion, PDF/A, OCR, protect, unlock, repair. Not started: editor, sign, forms, redact, compare, scanner.                                          |
-| 5. AI                                                                  | 🟡 Ask PDF, Ask across PDFs, Summarize, Study guide: API + UI + page citations done; needs `ANTHROPIC_API_KEY` and accounts or `ANONYMOUS_PLAN=pro`. Translate is planned.                       |
-| 6. Templates, batch, accounts                                          | ⬜ Not started (integration points exist: `resolveSubject`, `EntitlementService`, temp store)                                                                                                    |
+**45 tools: 29 work in the browser, 11 need a provider, 5 not built.** Every working tool is covered by an
+end-to-end test that checks the real output file.
 
-Tool-by-tool status: [TOOL_STATUS.md](./TOOL_STATUS.md). Provider setup: [BACKEND_REQUIRED.md](./BACKEND_REQUIRED.md).
+| Area                                | State                                                                                                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site, SEO, design system, app pages | ✅ Done (earlier phases)                                                                                                                                                                                      |
+| Organize / optimize                 | ✅ Merge, split, extract, organize, rotate, delete, remove blank pages, crop, resize, metadata. 🟡 Compress (images only)                                                                                     |
+| Convert                             | ✅ PDF→JPG/PNG, image→PDF, PDF→text, **OCR / searchable PDF (6 languages, local)**. 🟡 **PDF→Word (local)**. ☁ Word/Excel/PowerPoint→PDF (**tested with LibreOffice**), HTML→PDF, PDF→Excel/PowerPoint, PDF/A |
+| Edit / sign / forms                 | 🟡 **Edit PDF, Annotate, Sign** (one editor), **Fill PDF Form**. ✅ Page numbers + header. 🟡 Watermark (text only)                                                                                           |
+| Security                            | ✅ **Protect, Unlock (qpdf WASM), Redact (true removal, verified)**. 🟡 **Repair (local)**                                                                                                                    |
+| AI                                  | ☁ Ask PDF, Ask across PDFs, Summarize, Study guide (need `ANTHROPIC_API_KEY`; not run against the live API here)                                                                                              |
+| Not built                           | 🔴 Compare, Translate, Scan to PDF (camera), Create PDF (templates), Form builder, Extract images, Tables→CSV, Read aloud, Web→PDF, cloud storage                                                             |
+
+What changed in this round (all local-first, every output re-opened and verified before download, Cancel on every
+long task):
+
+- **Reliability fixes:** worker cancel; output validation on every PDF task; pdf.js WASM decoders, CMaps and
+  standard fonts are now self-hosted — **JPEG 2000 scans used to render blank** in every preview, PDF→JPG and
+  OCR (reproduced by a test first; JBIG2 uses the same WASM loading path but was not separately tested).
+- **New/rebuilt tools:** Edit PDF / Annotate / Sign (object editor), OCR (tesseract.js, incl. Arabic text-layer
+  order fix), PDF→Word (structure reconstruction + images), LibreOffice provider for Office→PDF (SSRF-hardened,
+  process-group timeouts), Protect/Unlock (AES-256; unlock needs the correct password and never lifts restrictions
+  without the owner password), Redact (flattened pages, leftover-text check), Fill PDF Form (live preview of the real
+  filled file), Repair (diagnosis + rebuild, recovers truncations native qpdf can't).
+- **Server-side protect/unlock removed** from `/api/process` (it offered to strip restrictions without a password).
 
 ### Routes
 
@@ -24,27 +40,32 @@ Tool-by-tool status: [TOOL_STATUS.md](./TOOL_STATUS.md). Provider setup: [BACKEN
 | ------------------------------------------------------------------------ | ----------------------- | --------------------------------------------------------------------------------- |
 | `/`                                                                      | static                  | Homepage (Stitch homepage)                                                        |
 | `/tools`                                                                 | static                  | Directory, grid + list views, client-side filter without shipping tool data as JS |
-| `/[tool]` × 44                                                           | static                  | One template; working workspace or honest unavailable state                       |
+| `/[tool]` × 45                                                           | static                  | One template; working workspace or honest unavailable state                       |
 | `/pricing`                                                               | static                  | Free / Pro / Enterprise from `plans.ts`; billing not open                         |
 | `/privacy`                                                               | static                  | Plain-language privacy page (needs legal review)                                  |
 | `/dashboard`, `/files`, `/settings`                                      | static + client islands | `noindex`; local session data only                                                |
-| `/api/convert`, `/api/process/[op]`, `/api/ai`, `/api/health`            | dynamic (Node)          | Return `503 NOT_CONFIGURED` without providers                                     |
-| `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, OG images, icons | static                  | Sitemap = 21 URLs today                                                           |
+| `/api/convert`, `/api/process/[op]`, `/api/ai`, `/api/health`            | dynamic (Node)          | `503 NOT_CONFIGURED` without providers; `/api/process` = server OCR/repair only   |
+| `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, OG images, icons | static                  | Sitemap lists working tools only                                                  |
 
 ## 2. Verification (latest run)
 
-| Check                                    | Result                                                                                                                                                                                               |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run typecheck`, `npm run lint`      | Clean (0 warnings)                                                                                                                                                                                   |
-| `npm test` (Vitest)                      | 72 passed                                                                                                                                                                                            |
-| `npm run test:e2e -- --project=desktop`  | 24 passed. Every live tool runs end to end in Chromium, and outputs are checked with pdf-lib.                                                                                                        |
-| `npm run test:e2e -- --project=mobile`   | 3 passed: no horizontal scroll on 9 key pages, nav drawer works, Split works on Pixel 7                                                                                                              |
-| `npm run check:bundles`                  | OK. pdf-lib, pdf.js and fflate are never in initial chunks; each tool route loads only its own workspace.                                                                                            |
-| Lighthouse 12, mobile preset (simulated) | `/`: Perf 96 · A11y 100 · BP 100 · SEO 100 · LCP 2.7 s · CLS 0 · TBT 70 ms. `/merge-pdf`: 94/100/100/100, LCP 2.9 s. `/tools`: 93/100/100/100, LCP 2.9 s.                                            |
-| Lighthouse, DevTools-applied throttling  | `/`: LCP 2.1 s · TBT 300 ms · CLS 0. `/merge-pdf`: LCP 1.9 s · TBT 260 ms. The simulated LCP above counts async framework JS as an LCP dependency; the observed unthrottled LCP equals FCP (222 ms). |
+| Check                                 | Result                                                                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `npm run typecheck`, `npm run lint`   | Clean                                                                                                                  |
+| `npm test` (Vitest)                   | 116 passed + 6 LibreOffice integration tests (run with `LIBREOFFICE_PATH=/usr/bin/soffice`: all 6 pass)                |
+| `npm run test:e2e` (desktop + mobile) | **57 passed** on a production build with `LIBREOFFICE_PATH` set (Word→PDF specs skip without it)                       |
+| `npm run check:bundles`               | OK: no pdf-lib, pdf.js, docx, tesseract or qpdf code in any route's initial JS; each tool loads only its own workspace |
+| Lighthouse (earlier run)              | `/`: Perf 96 · A11y 100 · BP 100 · SEO 100 (mobile preset). Not re-run this round.                                     |
 
-Not verified: cloud tools against **real** providers (no credentials in this environment). The AI UI was exercised
-with a mocked `/api/ai` on a dev server, and the error paths with dummy credentials.
+Not verified: Gotenberg, CloudConvert and the Anthropic API against real accounts (no credentials here); the AI UI
+was exercised with a mocked `/api/ai`.
+
+## 3. Stitch screens
+
+Verification levels: **Compared** = rendered side by side with the Stitch reference and adjusted.
+**Structured** = built from the screen's layout and tokens and reviewed against `screen.png`, but not
+pixel-compared. **Adapted** = layout kept, invented data replaced with real or honest content. **Functional UI** =
+works and follows the design system, layout not compared.
 
 ## 3. Stitch screens (36)
 
@@ -72,17 +93,17 @@ pixel-compared. **Adapted** = layout kept, invented data replaced with real or h
 | remove_blank_pages_quality_triage_studio  | `/remove-blank-pages`                                 | Structured                                                                                  |
 | ai_ask_pdf_workspace                      | `/ask-pdf`, `/ask-multiple-pdfs`                      | Functional UI, **not compared** (visible only with AI configured)                           |
 | ai_study_summary_copilot                  | `/summarize-pdf`, `/pdf-study-guide`                  | Functional UI, **not compared**                                                             |
-| ocr_text_extraction_studio                | `/ocr-pdf`                                            | Functional UI, **not compared**                                                             |
-| protect_permissions_enclave               | `/protect-pdf`                                        | Functional UI, **not compared**                                                             |
-| unlock_pdf_password_decryption_enclave    | `/unlock-pdf`                                         | Functional UI, **not compared**                                                             |
-| repair_reconstruct_studio                 | `/repair-pdf`                                         | Functional UI, **not compared**                                                             |
+| ocr_text_extraction_studio                | `/ocr-pdf`, `/searchable-pdf`                         | Functional UI (local), **not compared**                                                     |
+| protect_permissions_enclave               | `/protect-pdf`                                        | Adapted (local); invented FIPS/hardware-key claims omitted; **not pixel-compared**          |
+| unlock_pdf_password_decryption_enclave    | `/unlock-pdf`                                         | Adapted (local); "probe known dictionaries" (cracking) deliberately **not built**           |
+| repair_reconstruct_studio                 | `/repair-pdf`                                         | Functional UI (local), **not compared**                                                     |
 | office_to_pdf_conversion_pipeline         | `/word-to-pdf`, `/excel-to-pdf`, `/powerpoint-to-pdf` | Functional UI, **not compared**                                                             |
 | convert_export_matrix_hub                 | —                                                     | **Remaining**: a `/convert` hub page                                                        |
-| desktop_pdf_editor_workspace              | `/pdf-editor`, `/annotate-pdf`                        | **Remaining**                                                                               |
-| edit_pdf_typography_studio                | `/edit-pdf`                                           | **Remaining**                                                                               |
-| esign_cryptographic_notary_studio         | `/sign-pdf`                                           | **Remaining** (next task)                                                                   |
-| form_builder_interactive_acroforms_studio | `/fill-pdf-form`, `/pdf-form-builder`                 | **Remaining**                                                                               |
-| redact_sanitize_privacy_studio            | `/redact-pdf`                                         | **Remaining**                                                                               |
+| desktop_pdf_editor_workspace              | `/pdf-editor`, `/annotate-pdf`                        | Functional UI, **not compared**                                                             |
+| edit_pdf_typography_studio                | `/edit-pdf`                                           | Functional UI (shared editor), **not compared**                                             |
+| esign_cryptographic_notary_studio         | `/sign-pdf`                                           | Functional UI (simple signatures only), **not compared**                                    |
+| form_builder_interactive_acroforms_studio | `/fill-pdf-form` (builder: remaining)                 | Fill: functional UI, **not compared**. Builder: **Remaining**                               |
+| redact_sanitize_privacy_studio            | `/redact-pdf`                                         | Adapted; compliance badges/telemetry omitted; **not pixel-compared**                        |
 | compare_pdfs_diff_studio                  | `/compare-pdf`                                        | **Remaining**                                                                               |
 | translate_multilingual_dual_pane_studio   | `/translate-pdf`                                      | **Remaining**                                                                               |
 | high_speed_scanner_capture_review_studio  | `/scan-to-pdf`                                        | **Remaining**                                                                               |
@@ -102,28 +123,37 @@ pixel-compared. **Adapted** = layout kept, invented data replaced with real or h
 - **No mock data from Stitch:** dashboard/files/settings, pricing and homepage were adapted (see §3).
 - **Session files in memory only** (no IndexedDB): nothing persists on disk without an explicit feature for it.
 - Inline SVG icons, self-hosted Inter, Tailwind v4 tokens with v3-equivalent shadows.
+- **Local-first for sensitive tools:** OCR, Protect/Unlock, Redact, Forms, Repair and PDF→Word run in the browser;
+  the server path is optional (Office→PDF needs one).
+- **Redaction = flatten redacted pages** (true removal) rather than content-stream surgery; verified by extracting
+  text from the output.
 
 ## 5. Decisions to confirm (product/legal)
 
 1. **Brand name:** the Stitch screens say "PDF NOW"; the repo is `pdf-nova`. `siteConfig.name = 'PDF NOW'`.
-2. **Prices and tiers:** Pro $9/mo (annual), Enterprise $24/seat (min 5) from Stitch, and which features are Free vs
-   Pro (`src/lib/entitlements/plans.ts`). Monthly prices are not defined, so the toggle is hidden.
-3. **Pricing FAQ policy answers** (refunds, cancellation) in `features/pricing/matrix.ts`.
-4. **Privacy page and upload wording** need legal review (`/privacy`, `UploadNotice`, AI notice naming Anthropic).
-   Do not add "not used for AI training" claims without confirming the contract.
-5. **Providers:** Gotenberg (self-hosted) vs CloudConvert (hosted, DPA needed), and who runs the processing worker.
-6. `SALES_CONTACT_EMAIL` for Enterprise.
+2. **Free vs Pro:** on-device OCR, PDF→Word and redaction were made **free** (`ocr.local`, `convert.word-local`,
+   `redact.local`) because they cost nothing to run and can't be gated without accounts; the pricing page says so.
+   Server features (CloudConvert "high fidelity" PDF→Word, AI) stay Pro. Change in `plans.ts` if this is wrong.
+3. **Prices and tiers:** Pro $9/mo (annual), Enterprise $24/seat (min 5) from Stitch. Monthly prices undefined.
+4. **Pricing FAQ policy answers** (refunds, cancellation) in `features/pricing/matrix.ts`.
+5. **Privacy page and upload wording** need legal review (`/privacy`, `UploadNotice`, AI notice naming Anthropic).
+6. **Providers:** LibreOffice on your own server/container (tested) vs Gotenberg vs CloudConvert (DPA needed).
+   LibreOffice/Gotenberg must run **without outbound network** (see BACKEND_REQUIRED §1).
+7. `SALES_CONTACT_EMAIL` for Enterprise.
 
 ## 6. Environment variables
 
-All optional for local tools. Full list with comments: [`.env.example`](../.env.example). Details:
-[BACKEND_REQUIRED.md](./BACKEND_REQUIRED.md).
+All optional for local tools. Full list with comments: [`.env.example`](../.env.example).
 
-`NEXT_PUBLIC_SITE_URL` (set in production: canonical URLs, sitemap, OG) · `NEXT_PUBLIC_TWITTER_HANDLE` ·
-`GOTENBERG_URL` · `CLOUDCONVERT_API_KEY` · `PROCESSING_SERVICE_URL` · `PROCESSING_SERVICE_TOKEN` ·
-`SIGNING_SERVICE_URL` · `ANTHROPIC_API_KEY` · `AI_MODEL` · `TEMP_STORAGE_TTL_MINUTES` · `ANONYMOUS_PLAN` ·
-`SALES_CONTACT_EMAIL` · `DATABASE_URL` · `AUTH_SECRET` · `STRIPE_SECRET_KEY` · `STRIPE_WEBHOOK_SECRET` ·
-`S3_*` · `NEXT_PUBLIC_ANALYTICS_DOMAIN` (not wired).
+`NEXT_PUBLIC_SITE_URL` (set in production) · `NEXT_PUBLIC_TWITTER_HANDLE` · `GOTENBERG_URL` · **`LIBREOFFICE_PATH`**
+(new: `soffice` on the app server, Office→PDF) · `CLOUDCONVERT_API_KEY` · `PROCESSING_SERVICE_URL` /
+`PROCESSING_SERVICE_TOKEN` (server OCR/repair only) · `SIGNING_SERVICE_URL` · `ANTHROPIC_API_KEY` · `AI_MODEL` ·
+`TEMP_STORAGE_TTL_MINUTES` · `ANONYMOUS_PLAN` · `SALES_CONTACT_EMAIL` · `DATABASE_URL` · `AUTH_SECRET` ·
+`STRIPE_SECRET_KEY` · `STRIPE_WEBHOOK_SECRET` (not wired).
+
+Libraries added this round: `tesseract.js` 7 + `@tesseract.js-data/*` (OCR models), `docx` 9 (PDF→Word),
+`@neslinesli93/qpdf-wasm` (qpdf 12), OFL signature fonts in `public/fonts/signature`. `npm run dev`/`build` copy
+WASM/model assets to `public/vendor` (git-ignored).
 
 ## 7. Local commands
 
@@ -138,37 +168,34 @@ npm run design:render && npm run design:compare -- /merge-pdf merge_collate
 
 In sandboxes without Playwright's bundled browser, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium`.
 
+Word→PDF locally: install LibreOffice **with** `libreoffice-writer libreoffice-calc libreoffice-impress` (the `-core`
+package can't open documents), then `LIBREOFFICE_PATH=/usr/bin/soffice npm run build && LIBREOFFICE_PATH=/usr/bin/soffice npm run test:e2e`.
+
 ## 8. Blockers and known gaps
 
-- **Stitch MCP** returned 403 in the cloud session; the design was taken from the exported zip in `design/stitch/`.
-  If a screen changes in Stitch, re-export it.
-- **No provider credentials** here, so cloud and AI tools are untested against real services. The first real run
-  should use a staging deploy with `ANONYMOUS_PLAN=pro`.
-- **No accounts, DB or billing.** Pro-only cloud tools return `402 UPGRADE_REQUIRED` for everyone in production
-  until auth exists (or `ANONYMOUS_PLAN` is changed).
-- **No rate limiting** on `/api/*`. Add it before enabling AI publicly.
-- **Uploads capped at 100 MB** per request (in-memory). Larger plan limits need presigned uploads plus async jobs.
-- **TBT 260–300 ms** under 4× CPU throttling (hydration of the app shell and finder). Next perf step: trim
-  client components in shared layouts, and consider per-icon modules so the shared icon chunk (~8 KB gz) shrinks.
-- AI answers are returned when complete (server streams internally); streaming to the browser is a UX improvement.
-- The sidebar links "Unlock PDF" (Stitch nav), which is unavailable without the processing worker. The page is
-  honest about it.
+- **Latin-only text writing:** added text (editor, page numbers, watermark, form answers) uses the standard PDF
+  fonts, so Arabic/CJK/Cyrillic are refused with a message. Fix: embed a Unicode font with `@pdf-lib/fontkit` (and a
+  shaping step for Arabic).
+- **Compress** only recompresses images; no font subsetting or content-stream optimisation.
+- **PDF→Word** has no tables, colours or columns locally; CloudConvert adds a high-fidelity option (untested).
+- **No provider credentials** here: Gotenberg, CloudConvert and AI are untested against real services.
+- **No accounts, DB, billing or rate limiting** on `/api/*` (add rate limiting before enabling AI publicly).
+- **Uploads capped at 100 MB** per request (in-memory). LibreOffice conversions run at most 2 at once per server.
+- **Stitch comparison:** only the homepage, merge and watermark screens were compared side by side.
 
 ## 9. Next task (exact)
 
-**Build Sign PDF (local) — Stitch `esign_cryptographic_notary_studio` → `/sign-pdf`.**
+**Build Compare PDF (local) — Stitch `compare_pdfs_diff_studio` → `/compare-pdf`.**
 
-1. Compare the Stitch screen first: `npm run design:render`, then open
-   `design/stitch/pdf_now_esign_cryptographic_notary_studio/screen.png`.
-2. `src/features/sign/SignWorkspace.tsx`: three signature sources (draw on a canvas with pointer events, typed
-   name in a script-style font from `/public` loaded only in this chunk, or an uploaded PNG/JPG). Place, resize and
-   drag it on a real page preview (reuse `StampPreview`, `PageThumbnail`). Multiple placements, optional date stamp.
-3. Add a `sign` task to `src/lib/pdf/tasks.ts` + `ops.ts` (`embedPng`, `drawImage` at visual coordinates via
-   `geometry.ts` so rotated pages work), with a unit test.
-4. Register `sign: dynamic(...)` in `ToolWorkspace.tsx`, set `sign-pdf` to `status: 'live'` with
-   `workspace: 'sign'`, and make the registry copy/FAQs describe it as a visual (non-certified) signature. Certified
-   PAdES signing stays `SIGNING_SERVICE_URL` work.
-5. E2E: draw a signature, place it on page 2, download, and assert with pdf-lib that page 2 gained an image XObject
-   and the page count is unchanged. Then `npm run check:bundles` (add a marker) and update TOOL_STATUS + this file.
+1. `npm run design:render`, then look at `design/stitch/pdf_now_compare_pdfs_diff_studio/screen.png`.
+2. Text diff: extract page text for both PDFs (`lib/pdf/render.ts` `extractPageTexts`), align pages, run a
+   word-level diff (Myers; write it in `lib/compare/diff.ts` with unit tests), and map changed words back to boxes
+   with `lib/redact/find.ts` geometry (`buildPageText` + `matchBoxes`) to highlight them on both page renders.
+3. Visual diff option: render both pages at the same scale and highlight differing pixels (for scans/images).
+4. Summary: pages added/removed, words inserted/deleted per page, "no differences" state; downloadable report
+   (Markdown or PDF with highlights).
+5. Registry: `compare-pdf` → `live`, `processing: 'local'`, new workspace; e2e with two generated PDFs (one changed
+   word, one extra page). Update TOOL_STATUS and this file.
 
-After that: Fill PDF Form (pdf-lib AcroForm, local) → Compare PDF (text diff, local) → PDF Editor.
+After that: Unicode font embedding (fontkit) for editor/stamps/forms → image watermark → Extract images (reuse the
+PDF→Word image extractor) → Scan to PDF (camera capture + deskew + OCR).

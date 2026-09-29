@@ -29,6 +29,11 @@ const MARKERS = {
   'ocr workspace': 'Pages to recognise',
   'editor workspace': 'editing surface',
   docx: 'wordprocessingml.document.main+xml',
+  'security workspace': 'Protection found',
+  'redact workspace': 'marks are see-through here',
+  'fill-form workspace': 'Flatten the form',
+  'repair workspace': 'Repair report',
+  qpdf: 'qpdf.wasm',
 };
 
 const ROUTES = {
@@ -51,6 +56,10 @@ const ROUTES = {
   '/ocr-pdf': ['ocr workspace'],
   '/edit-pdf': ['editor workspace'],
   '/sign-pdf': ['editor workspace'],
+  '/protect-pdf': ['security workspace'],
+  '/redact-pdf': ['redact workspace'],
+  '/fill-pdf-form': ['fill-form workspace'],
+  '/repair-pdf': ['repair workspace'],
 };
 
 const cache = new Map();

@@ -1,14 +1,14 @@
 # PDF NOW — web
 
 The web version of PDF NOW: fast, private PDF tools. Core tools run **entirely in the browser**. Files are processed
-on the user's device with pdf-lib and pdf.js in Web Workers and never uploaded. Optional cloud tools (Office
-conversion, OCR, encryption, AI with page citations) run through a small API layer when their providers are
-configured.
+on the user's device (pdf-lib, pdf.js, tesseract.js OCR and qpdf in Web Workers/WASM) and never uploaded. Optional
+server tools (Office → PDF via LibreOffice/Gotenberg/CloudConvert, AI with page citations) run through a small API
+layer when their providers are configured.
 
 - **Stack:** Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, pdf-lib, pdf.js, fflate,
-  `@anthropic-ai/sdk` (server only)
+  tesseract.js, docx, qpdf (WASM), `@anthropic-ai/sdk` (server only)
 - **Design:** Stitch project "Paperly Mobile PDF Toolkit". References are in `design/stitch/`.
-- **Status:** 17 tools live, 16 ready for a backend, 11 planned. See [docs/TOOL_STATUS.md](docs/TOOL_STATUS.md).
+- **Status:** 29 tools work in the browser, 11 need a provider, 5 not built. See [docs/TOOL_STATUS.md](docs/TOOL_STATUS.md).
 
 ## Quick start
 
@@ -57,7 +57,7 @@ tests/e2e        Playwright specs     design/stitch   Stitch export (reference o
 | [docs/HANDOFF.md](docs/HANDOFF.md)                   | **Start here:** progress, remaining Stitch screens, decisions to confirm, next task |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)         | How the app is structured, rendering, PDF engine, API layer, security               |
 | [docs/SEO.md](docs/SEO.md)                           | Metadata, JSON-LD, indexing policy, sitemap, adding tool pages                      |
-| [docs/TOOL_STATUS.md](docs/TOOL_STATUS.md)           | All 44 tools: live / needs backend / planned                                        |
+| [docs/TOOL_STATUS.md](docs/TOOL_STATUS.md)           | All 45 tools: status, tests and known limitations                                   |
 | [docs/BACKEND_REQUIRED.md](docs/BACKEND_REQUIRED.md) | Providers, env vars, worker contract, retention, hosting limits                     |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)       | Tokens, icons, components, Stitch comparison workflow                               |
 
