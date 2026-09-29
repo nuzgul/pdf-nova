@@ -20,6 +20,9 @@ export interface ServerEnv {
   AI_MODEL?: string;
   // Temporary file storage for cloud jobs
   TEMP_STORAGE_TTL_MINUTES?: string;
+  // Plan applied to visitors without an account until auth exists ("free" unless set).
+  // Setting "pro" unlocks Pro-only cloud tools for everyone — use for staging/testing only.
+  ANONYMOUS_PLAN?: string;
   // Accounts, billing, database (not wired yet)
   DATABASE_URL?: string;
   AUTH_SECRET?: string;
@@ -43,6 +46,7 @@ export function getServerEnv(): ServerEnv {
     ANTHROPIC_API_KEY: read('ANTHROPIC_API_KEY'),
     AI_MODEL: read('AI_MODEL'),
     TEMP_STORAGE_TTL_MINUTES: read('TEMP_STORAGE_TTL_MINUTES'),
+    ANONYMOUS_PLAN: read('ANONYMOUS_PLAN'),
     DATABASE_URL: read('DATABASE_URL'),
     AUTH_SECRET: read('AUTH_SECRET'),
     STRIPE_SECRET_KEY: read('STRIPE_SECRET_KEY'),

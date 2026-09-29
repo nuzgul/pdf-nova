@@ -30,6 +30,10 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
   'remove-blank': dynamic(() => import('@/features/remove-blank/RemoveBlankWorkspace'), { loading }),
   'pdf-to-text': dynamic(() => import('@/features/pdf-to-text/PdfToTextWorkspace'), { loading }),
   metadata: dynamic(() => import('@/features/metadata/MetadataWorkspace'), { loading }),
+  // Cloud tools: only reachable when their provider is configured (see lib/seo/indexing.ts).
+  'cloud-convert': dynamic(() => import('@/features/cloud/CloudConvertWorkspace'), { loading }),
+  'cloud-process': dynamic(() => import('@/features/cloud/CloudProcessWorkspace'), { loading }),
+  ai: dynamic(() => import('@/features/cloud/AiWorkspace'), { loading }),
 };
 
 export function ToolWorkspace({ workspace, ...props }: WorkspaceProps & { workspace: WorkspaceKey }) {

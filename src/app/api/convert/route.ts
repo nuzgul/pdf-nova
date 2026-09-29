@@ -1,0 +1,45 @@
+import { getTool } from '@/features/tools/registry';
+import { EntitlementService } from '@/lib/entitlements/service';
+import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
+import { attachmentHeader } from '@/services/api/response';
+import { resolveSubject } from '@/services/api/subject';
+import { readUpload } from '@/services/api/upload';
+import { canConvert, CONVERSION_TOOLS, conversionProviderFor } from '@/services/conversion';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const maxDuration = 120;
+
+/**
+ * POST /api/convert?tool=<slug>   multipart: file=<document>
+ * → 200 converted file (attachment) | JSON error (see services/api/errors.ts)
+ * The upload is held in memory for this request only and never written to disk.
+ */
+export const POST = apiRoute('convert', async (request: Request) => {
+  const slug = new URL(request.url).searchParams.get('tool') ?? '';
+  const spec = CONVERSION_TOOLS[slug];
+  const tool = getTool(slug);
+  if (!spec || !tool) throw new ApiError('BAD_REQUEST', 'Unknown conversion tool.');
+  if (!canConvert(slug))
+    throw new ApiError('NOT_CONFIGURED', `${tool.name} is not available on this site yet.`);
+
+  const subject = resolveSubject(request);
+  EntitlementService.assert(subject, tool.feature);
+  const maxBytes = EntitlementService.limit(subject, 'cloudFileMb') * 1024 * 1024;
+  const { upload } = await readUpload(request, { kinds: spec.inputs, maxBytes });
+
+  const provider = conversionProviderFor(upload.kind, spec.target);
+  if (!provider) throw new ApiError('NOT_CONFIGURED', `${tool.name} is not available on this site yet.`);
+  const result = await provider.convert({ ...upload, target: spec.target }, request.signal);
+
+  const base = upload.name.replace(/\.[^.]+$/, '');
+  const name = `${base}${spec.target === 'pdfa' ? '_pdfa' : ''}.${result.extension}`;
+  return new Response(result.bytes as BodyInit, {
+    headers: {
+      'Content-Type': result.contentType,
+      'Content-Disposition': attachmentHeader(name),
+      'X-Content-Type-Options': 'nosniff',
+      ...NO_STORE,
+    },
+  });
+});

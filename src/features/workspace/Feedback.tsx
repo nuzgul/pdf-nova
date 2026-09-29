@@ -19,7 +19,13 @@ import { cn } from '@/lib/utils/cn';
 import { formatBytes } from '@/lib/utils/format';
 
 /** Indeterminate progress with a live step message. */
-export function ProcessingNotice({ step }: { step: string }) {
+export function ProcessingNotice({
+  step,
+  onDevice = true,
+}: {
+  step: string;
+  /** false for cloud tools. */ onDevice?: boolean;
+}) {
   return (
     <div
       role="status"
@@ -28,7 +34,7 @@ export function ProcessingNotice({ step }: { step: string }) {
     >
       <div className="flex items-center justify-between text-label-md text-on-surface">
         <span>{step}</span>
-        <span className="text-label-sm text-tertiary">On this device</span>
+        <span className="text-label-sm text-tertiary">{onDevice ? 'On this device' : 'On our server'}</span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
         <div className="h-full w-1/3 animate-[progress_1.2s_ease-in-out_infinite] rounded-full bg-primary-container" />
@@ -78,6 +84,7 @@ export function ResultCard({
   checksum,
   originalSize,
   extra,
+  checksumNote = 'Created on this device. Your files were not uploaded.',
 }: {
   title?: string;
   files: ResultFile[];
@@ -87,6 +94,8 @@ export function ResultCard({
   /** Show size change vs. this many bytes. */
   originalSize?: number;
   extra?: ReactNode;
+  /** Line under the checksum; override for cloud tools, where files were uploaded. */
+  checksumNote?: string;
 }) {
   const total = files.reduce((n, f) => n + f.blob.size, 0);
   const [copied, setCopied] = useState(false);
@@ -176,9 +185,7 @@ export function ResultCard({
               {copied ? 'Copied' : `${checksum.slice(0, 8)}…${checksum.slice(-4)}`}
             </button>
           </div>
-          <span className="text-[10px] leading-tight text-on-surface-variant">
-            Created on this device. Your files were not uploaded.
-          </span>
+          <span className="text-[10px] leading-tight text-on-surface-variant">{checksumNote}</span>
         </div>
       )}
       <button

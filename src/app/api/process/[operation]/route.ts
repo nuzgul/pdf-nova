@@ -1,0 +1,59 @@
+import { getTool } from '@/features/tools/registry';
+import { EntitlementService } from '@/lib/entitlements/service';
+import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
+import { attachmentHeader } from '@/services/api/response';
+import { resolveSubject } from '@/services/api/subject';
+import { readUpload } from '@/services/api/upload';
+import {
+  isProcessingConfigured,
+  PROCESSING_OPERATIONS,
+  runProcessing,
+  type ProcessingOperation,
+} from '@/services/processing';
+import { parseProcessingOptions, PROCESSING_TOOLS } from '@/services/processing/options';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const maxDuration = 300;
+
+const SUFFIX: Record<ProcessingOperation, string> = {
+  ocr: 'ocr',
+  protect: 'protected',
+  unlock: 'unlocked',
+  repair: 'repaired',
+};
+
+/**
+ * POST /api/process/{ocr|protect|unlock|repair}   multipart: file=<pdf>, options=<JSON>
+ * → 200 application/pdf | JSON error. Proxies to the processing worker; nothing is stored here.
+ */
+export const POST = apiRoute(
+  'process',
+  async (request: Request, { params }: { params: Promise<{ operation: string }> }) => {
+    const { operation } = await params;
+    if (!(PROCESSING_OPERATIONS as readonly string[]).includes(operation)) {
+      throw new ApiError('BAD_REQUEST', 'Unknown operation.');
+    }
+    const op = operation as ProcessingOperation;
+    const tool = getTool(PROCESSING_TOOLS[op])!;
+    if (!isProcessingConfigured())
+      throw new ApiError('NOT_CONFIGURED', `${tool.name} is not available on this site yet.`);
+
+    const subject = resolveSubject(request);
+    EntitlementService.assert(subject, tool.feature);
+    const maxBytes = EntitlementService.limit(subject, 'cloudFileMb') * 1024 * 1024;
+    const { upload, form } = await readUpload(request, { kinds: ['pdf'], maxBytes });
+    const options = parseProcessingOptions(op, form.get('options'));
+
+    const out = await runProcessing(op, upload.bytes, options, request.signal);
+    const name = `${upload.name.replace(/\.[^.]+$/, '')}_${SUFFIX[op]}.pdf`;
+    return new Response(out as BodyInit, {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': attachmentHeader(name),
+        'X-Content-Type-Options': 'nosniff',
+        ...NO_STORE,
+      },
+    });
+  },
+);

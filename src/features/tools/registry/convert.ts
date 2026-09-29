@@ -518,7 +518,7 @@ export const convertTools: ToolDefinition[] = [
     processing: 'cloud',
     backend: 'ocr',
     status: 'needs-backend',
-    workspace: 'cloud-convert',
+    workspace: 'cloud-process',
     summary: 'Recognise text in scanned PDFs and make them searchable.',
     cta: 'Extract Text',
     accept: ACCEPT_PDF,

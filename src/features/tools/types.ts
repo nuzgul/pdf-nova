@@ -39,6 +39,7 @@ export type WorkspaceKey =
   | 'metadata'
   | 'compress'
   | 'cloud-convert'
+  | 'cloud-process'
   | 'ai'
   | 'unavailable';
 

@@ -1,0 +1,444 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import {
+  ic_auto_awesome,
+  ic_close,
+  ic_content_copy,
+  ic_description,
+  ic_download,
+  ic_format_quote,
+  ic_psychology,
+  ic_send,
+} from '@/components/icons/paths';
+import { SvgIcon } from '@/components/icons/SvgIcon';
+import { AddFilesZone } from '@/features/workspace/AddFilesZone';
+import { ErrorNotice, ProcessingNotice } from '@/features/workspace/Feedback';
+import { PageThumbnail } from '@/features/workspace/PageThumbnail';
+import { StudioPanel } from '@/features/workspace/StudioPanel';
+import { useTask } from '@/features/workspace/useTask';
+import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { downloadBlob, outputName } from '@/lib/files/download';
+import { recordSessionFiles } from '@/lib/files/session-files';
+import { extractPageTexts } from '@/lib/pdf/render';
+import { cn } from '@/lib/utils/cn';
+import { baseName, isPdfFile, pluralize } from '@/lib/utils/format';
+import {
+  AI_LIMITS,
+  AI_TOOLS,
+  type AiCitation,
+  type AiDocument,
+  type AiRequestBody,
+  type AiResponseBody,
+  type AiSegment,
+} from '@/services/ai/types';
+import { CloudApiError, postJson } from './api-client';
+import { UpgradeNotice } from './CloudShared';
+
+interface Doc {
+  id: string;
+  file: File;
+  status: 'reading' | 'ready' | 'failed';
+  progress: number;
+  pages: AiDocument['pages'];
+}
+
+interface Turn {
+  question: string;
+  answer: AiResponseBody;
+}
+
+const plainText = (segments: AiSegment[]) => segments.map((s) => s.text).join('');
+
+function toMarkdown(segments: AiSegment[], docs: Doc[]): string {
+  return segments
+    .map((s) => {
+      const refs = [...new Set(s.citations.map((c) => citationLabel(c, docs)))];
+      return s.text + (refs.length ? ` [${refs.join('; ')}]` : '');
+    })
+    .join('');
+}
+
+function citationLabel(c: AiCitation, docs: Doc[]): string {
+  const pages = c.endPage > c.page ? `pp. ${c.page}–${c.endPage}` : `p. ${c.page}`;
+  return docs.length > 1 ? `${baseName(docs[c.document]?.file.name ?? 'Document')}, ${pages}` : pages;
+}
+
+function Answer({
+  body,
+  docs,
+  onCite,
+}: {
+  body: AiResponseBody;
+  docs: Doc[];
+  onCite: (c: AiCitation) => void;
+}) {
+  return (
+    <div className="text-body-md whitespace-pre-wrap text-on-surface">
+      {body.segments.map((s, i) => {
+        const unique = s.citations.filter(
+          (c, j) => s.citations.findIndex((x) => x.document === c.document && x.page === c.page) === j,
+        );
+        return (
+          <span key={i}>
+            {s.text}
+            {unique.map((c) => (
+              <button
+                key={`${c.document}-${c.page}`}
+                type="button"
+                onClick={() => onCite(c)}
+                title={c.quote}
+                className="mx-0.5 inline-flex items-center rounded-md bg-primary-fixed px-1.5 py-px align-baseline text-label-sm font-semibold text-primary hover:bg-primary-container hover:text-on-primary"
+              >
+                {citationLabel(c, docs)}
+              </button>
+            ))}
+          </span>
+        );
+      })}
+      {body.truncated && (
+        <p className="mt-2 text-body-sm text-on-surface-variant">
+          The answer was cut short because it reached the length limit.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * AI tools (Ask PDF, Ask multiple PDFs, Summarize, Study guide). Text is
+ * extracted locally with pdf.js; only that text is sent to /api/ai, which calls
+ * the AI provider and returns answers with page citations.
+ */
+export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
+  const { task: mode, maxDocuments } = AI_TOOLS[slug] ?? { task: 'ask' as const, maxDocuments: 1 };
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [question, setQuestion] = useState('');
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [result, setResult] = useState<AiResponseBody | null>(null);
+  const [active, setActive] = useState<AiCitation | null>(null);
+  const [upgrade, setUpgrade] = useState<string | null>(null);
+  const [rejected, setRejected] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const task = useTask<AiResponseBody>();
+  const endRef = useRef<HTMLDivElement>(null);
+  const ready = docs.length > 0 && docs.every((d) => d.status !== 'reading');
+  const usable = docs.filter((d) => d.status === 'ready');
+  const chars = usable.reduce((n, d) => n + d.pages.reduce((m, p) => m + p.text.length, 0), 0);
+  const noText = ready && usable.length > 0 && chars === 0;
+  const tooLong = chars > AI_LIMITS.totalChars;
+
+  useEffect(() => endRef.current?.scrollIntoView({ block: 'nearest' }), [turns.length]);
+
+  function add(list: FileList | File[] | null) {
+    const picked = Array.from(list ?? []).filter(isPdfFile);
+    if (!picked.length) {
+      setRejected('Only PDF files can be added here.');
+      return;
+    }
+    const room = maxDocuments - (maxDocuments === 1 ? 0 : docs.length);
+    const incoming = picked.slice(0, Math.max(0, room));
+    setRejected(
+      picked.length > incoming.length ? `This tool accepts up to ${pluralize(maxDocuments, 'PDF')}.` : null,
+    );
+    if (!incoming.length) return;
+    recordSessionFiles(incoming, 'opened', slug);
+    const entries: Doc[] = incoming.map((file, i) => ({
+      id: `${Date.now()}-${i}-${file.name}`,
+      file,
+      status: 'reading',
+      progress: 0,
+      pages: [],
+    }));
+    setDocs((current) => (maxDocuments === 1 ? entries : [...current, ...entries]));
+    setTurns([]);
+    setResult(null);
+    setActive(null);
+    for (const entry of entries) {
+      extractPageTexts(entry.file, (done, total) =>
+        setDocs((ds) => ds.map((d) => (d.id === entry.id ? { ...d, progress: done / total } : d))),
+      )
+        .then((pages) =>
+          setDocs((ds) =>
+            ds.map((d) =>
+              d.id === entry.id
+                ? {
+                    ...d,
+                    status: 'ready',
+                    pages: pages.map((p) => ({ page: p.page, text: p.lines.map((l) => l.text).join('\n') })),
+                  }
+                : d,
+            ),
+          ),
+        )
+        .catch(() => setDocs((ds) => ds.map((d) => (d.id === entry.id ? { ...d, status: 'failed' } : d))));
+    }
+  }
+
+  function removeDoc(id: string) {
+    setDocs((ds) => ds.filter((d) => d.id !== id));
+    setTurns([]);
+    setResult(null);
+    setActive(null);
+  }
+
+  async function submit() {
+    const q = question.trim();
+    if (mode === 'ask' && !q) return;
+    setUpgrade(null);
+    const body: AiRequestBody = {
+      tool: slug,
+      documents: usable.map((d) => ({ title: d.file.name, pages: d.pages })),
+      ...(mode === 'ask'
+        ? {
+            question: q,
+            history: turns.map((t) => ({ question: t.question, answer: plainText(t.answer.segments) })),
+          }
+        : {}),
+    };
+    const answer = await task.run(async (step) => {
+      step(mode === 'ask' ? 'Reading the document…' : 'Writing…');
+      try {
+        return await postJson<AiResponseBody>('/api/ai', body);
+      } catch (error) {
+        if (error instanceof CloudApiError && error.code === 'UPGRADE_REQUIRED') setUpgrade(error.message);
+        throw error;
+      }
+    });
+    if (!answer) return;
+    if (mode === 'ask') {
+      setTurns((t) => [...t, { question: q, answer }]);
+      setQuestion('');
+    } else {
+      setResult(answer);
+    }
+  }
+
+  const activeDoc = active ? usable[active.document] : undefined;
+  const exportMd = result ? toMarkdown(result.segments, usable) : '';
+
+  return (
+    <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+        {/* Documents */}
+        <div className="flex flex-col gap-4 lg:col-span-3">
+          <StudioPanel title={maxDocuments > 1 ? 'Documents' : 'Document'} icon={ic_description}>
+            {docs.map((d) => (
+              <div key={d.id} className="flex items-center gap-2 rounded-xl bg-surface-container-low p-2.5">
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-label-md font-semibold text-on-surface" title={d.file.name}>
+                    {d.file.name}
+                  </span>
+                  <span className="text-label-sm text-on-surface-variant">
+                    {d.status === 'reading'
+                      ? `Reading text… ${Math.round(d.progress * 100)}%`
+                      : d.status === 'failed'
+                        ? 'Could not read this PDF'
+                        : pluralize(d.pages.length, 'page')}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeDoc(d.id)}
+                  aria-label={`Remove ${d.file.name}`}
+                  className="rounded-lg p-1 text-on-surface-variant hover:bg-surface-container-high"
+                >
+                  <SvgIcon d={ic_close} size={16} />
+                </button>
+              </div>
+            ))}
+            {(docs.length === 0 || docs.length < maxDocuments) && (
+              <AddFilesZone
+                variant={docs.length ? 'compact' : 'hero'}
+                accept={accept}
+                multiple={maxDocuments > 1}
+                onFiles={add}
+                label={docs.length ? 'Add another PDF' : 'Choose a PDF'}
+              />
+            )}
+            {rejected && <ErrorNotice message={rejected} onDismiss={() => setRejected(null)} />}
+            <p className="text-body-sm text-on-surface-variant">
+              The text is extracted in your browser. Only that text — not the file — is sent to our AI
+              provider (Anthropic) to answer your request.
+            </p>
+          </StudioPanel>
+        </div>
+
+        {/* Conversation / result */}
+        <div className="flex flex-col gap-4 lg:col-span-6">
+          <StudioPanel title={name} icon={ic_psychology}>
+            {noText && (
+              <ErrorNotice message="No text was found in this PDF. If it is a scan, run OCR PDF first." />
+            )}
+            {tooLong && (
+              <ErrorNotice message="This document is too long for the AI assistant in one go. Split it into smaller parts and try again." />
+            )}
+            {upgrade && <UpgradeNotice message={upgrade} />}
+
+            {mode === 'ask' ? (
+              <>
+                <div className="flex max-h-[620px] min-h-[280px] flex-col gap-4 overflow-y-auto rounded-xl bg-surface-container-low p-3">
+                  {turns.length === 0 && (
+                    <p className="m-auto max-w-sm text-center text-body-sm text-on-surface-variant">
+                      {ready
+                        ? 'Ask anything about the document. Answers link to the pages they come from.'
+                        : 'Add a PDF to start.'}
+                    </p>
+                  )}
+                  {turns.map((t, i) => (
+                    <div key={i} className="flex flex-col gap-2">
+                      <p className="self-end rounded-2xl rounded-br-sm bg-primary-container px-3 py-2 text-body-md text-on-primary">
+                        {t.question}
+                      </p>
+                      <div className="rounded-2xl rounded-bl-sm bg-surface-container-lowest px-3 py-2 shadow-sm">
+                        <Answer body={t.answer} docs={usable} onCite={setActive} />
+                      </div>
+                    </div>
+                  ))}
+                  {task.state.status === 'running' && (
+                    <ProcessingNotice step={task.state.step} onDevice={false} />
+                  )}
+                  <div ref={endRef} />
+                </div>
+                {task.state.status === 'error' && !upgrade && (
+                  <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+                )}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void submit();
+                  }}
+                  className="flex items-end gap-2"
+                >
+                  <label htmlFor="ai-question" className="sr-only">
+                    Your question
+                  </label>
+                  <textarea
+                    id="ai-question"
+                    rows={2}
+                    value={question}
+                    maxLength={AI_LIMITS.questionChars}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        void submit();
+                      }
+                    }}
+                    placeholder="Ask a question about the document…"
+                    className="min-h-11 flex-1 resize-y rounded-xl bg-surface-container-low px-3 py-2 text-body-md text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                  />
+                  <button
+                    type="submit"
+                    disabled={
+                      !ready || !usable.length || noText || tooLong || task.running || !question.trim()
+                    }
+                    aria-label="Ask"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm hover:bg-on-primary-fixed-variant disabled:opacity-50"
+                  >
+                    <SvgIcon d={ic_send} size={20} />
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                {result ? (
+                  <div className="rounded-xl bg-surface-container-low p-4">
+                    <Answer body={result} docs={usable} onCite={setActive} />
+                  </div>
+                ) : (
+                  task.state.status !== 'running' && (
+                    <p className="rounded-xl bg-surface-container-low p-6 text-center text-body-sm text-on-surface-variant">
+                      {mode === 'summarize'
+                        ? 'Get an overview and the key points, each linked to its page.'
+                        : 'Get key concepts, definitions and review questions, each linked to its page.'}
+                    </p>
+                  )
+                )}
+                {task.state.status === 'running' && (
+                  <ProcessingNotice step={task.state.step} onDevice={false} />
+                )}
+                {task.state.status === 'error' && !upgrade && (
+                  <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+                )}
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void submit()}
+                    disabled={!ready || !usable.length || noText || tooLong || task.running}
+                    className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
+                  >
+                    <SvgIcon d={ic_auto_awesome} size={20} />
+                    {result ? 'Regenerate' : mode === 'summarize' ? 'Summarize' : 'Create study guide'}
+                  </button>
+                  {result && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigator.clipboard?.writeText(exportMd).then(() => {
+                            setCopied(true);
+                            setTimeout(() => setCopied(false), 1500);
+                          })
+                        }
+                        className="flex items-center gap-1.5 rounded-xl bg-surface-container-low px-4 py-2.5 text-label-md font-semibold text-primary hover:bg-surface-container-high"
+                      >
+                        <SvgIcon d={ic_content_copy} size={18} /> {copied ? 'Copied' : 'Copy'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadBlob(
+                            new Blob([exportMd], { type: 'text/markdown' }),
+                            outputName(
+                              `${baseName(usable[0]?.file.name ?? 'document')}_${mode === 'summarize' ? 'summary' : 'study_guide'}`,
+                              'md',
+                            ),
+                          )
+                        }
+                        className="flex items-center gap-1.5 rounded-xl bg-surface-container-low px-4 py-2.5 text-label-md font-semibold text-primary hover:bg-surface-container-high"
+                      >
+                        <SvgIcon d={ic_download} size={18} /> Download .md
+                      </button>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+          </StudioPanel>
+        </div>
+
+        {/* Source viewer */}
+        <div className="flex flex-col gap-4 lg:col-span-3">
+          <StudioPanel title="Source" icon={ic_format_quote}>
+            {active && activeDoc ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-label-md font-semibold text-on-surface">
+                  {usable.length > 1 ? `${activeDoc.file.name} • ` : ''}
+                  {active.endPage > active.page
+                    ? `Pages ${active.page}–${active.endPage}`
+                    : `Page ${active.page}`}
+                </p>
+                <blockquote className="rounded-lg border-l-4 border-primary-container bg-surface-container-low p-2.5 text-body-sm text-on-surface">
+                  {active.quote}
+                </blockquote>
+                <div className={cn('overflow-hidden rounded-lg bg-surface-container-low p-2')}>
+                  <PageThumbnail
+                    file={activeDoc.file}
+                    pageNumber={active.page}
+                    width={260}
+                    label={`Page ${active.page}`}
+                  />
+                </div>
+              </div>
+            ) : (
+              <p className="text-body-sm text-on-surface-variant">
+                Select a page reference in an answer to see the quoted passage and the page it comes from.
+              </p>
+            )}
+          </StudioPanel>
+        </div>
+      </div>
+    </div>
+  );
+}
