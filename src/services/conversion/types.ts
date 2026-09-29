@@ -22,7 +22,7 @@ export interface ConversionResult {
  * beyond the request, and must not log file names or content.
  */
 export interface ConversionProvider {
-  readonly id: 'gotenberg' | 'cloudconvert';
+  readonly id: 'gotenberg' | 'cloudconvert' | 'libreoffice';
   supports(kind: UploadKind, target: ConversionTarget): boolean;
   convert(input: ConversionInput, signal?: AbortSignal): Promise<ConversionResult>;
 }

@@ -13,7 +13,8 @@ export const maxDuration = 120;
 /**
  * POST /api/convert?tool=<slug>   multipart: file=<document>
  * → 200 converted file (attachment) | JSON error (see services/api/errors.ts)
- * The upload is held in memory for this request only and never written to disk.
+ * The upload is held in memory for this request only. The LibreOffice provider writes it to a
+ * private temporary directory under a fixed name and deletes it before the response is sent.
  */
 export const POST = apiRoute('convert', async (request: Request) => {
   const slug = new URL(request.url).searchParams.get('tool') ?? '';
@@ -24,7 +25,7 @@ export const POST = apiRoute('convert', async (request: Request) => {
     throw new ApiError('NOT_CONFIGURED', `${tool.name} is not available on this site yet.`);
 
   const subject = resolveSubject(request);
-  EntitlementService.assert(subject, tool.feature);
+  EntitlementService.assert(subject, spec.feature ?? tool.feature);
   const maxBytes = uploadLimitBytes(EntitlementService.limit(subject, 'cloudFileMb'));
   const { upload } = await readUpload(request, { kinds: spec.inputs, maxBytes });
 

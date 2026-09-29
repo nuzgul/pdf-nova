@@ -8,7 +8,7 @@ export const ACCEPT_IMAGES =
 /** Images tesseract/our decoder can read for OCR. */
 export const ACCEPT_OCR_IMAGES = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
 export const ACCEPT_WORD =
-  '.doc,.docx,.odt,.rtf,.txt,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  '.doc,.docx,.odt,.rtf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 export const ACCEPT_EXCEL =
   '.xls,.xlsx,.ods,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 export const ACCEPT_POWERPOINT =

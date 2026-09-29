@@ -20,8 +20,8 @@ export function PricingSnapshot() {
             Transparent, honest pricing
           </h2>
           <p className="mt-2 text-body-md text-on-surface-variant">
-            Everyday PDF tools are free. Upgrade to Pro for AI document intelligence, OCR, batch processing
-            and cloud storage.
+            Everyday PDF tools are free. Upgrade to Pro for AI document intelligence, batch processing and
+            cloud storage.
           </p>
         </div>
 

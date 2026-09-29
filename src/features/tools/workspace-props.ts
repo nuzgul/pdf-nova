@@ -5,4 +5,6 @@ export interface WorkspaceProps {
   /** Dropzone `accept` attribute. */
   accept: string;
   multiple: boolean;
+  /** A cloud conversion provider for this tool is configured (server-side check). */
+  cloudProvider?: boolean;
 }

@@ -30,6 +30,21 @@ export type OpenResult =
 
 const cache = new WeakMap<Blob, Promise<OpenResult>>();
 
+/**
+ * Self-hosted pdf.js assets (copied by scripts/copy-vendor-assets.mjs): WASM
+ * decoders for JPEG 2000 / JBIG2 images — without them scanned pages render
+ * blank — plus CMaps for CJK fonts and data for the non-embedded standard fonts.
+ */
+const ASSET_OPTIONS = () => {
+  const base = new URL('/vendor/pdfjs/', window.location.origin).href;
+  return {
+    wasmUrl: `${base}wasm/`,
+    cMapUrl: `${base}cmaps/`,
+    cMapPacked: true,
+    standardFontDataUrl: `${base}standard_fonts/`,
+  };
+};
+
 /** Open a PDF file with pdf.js (cached per File). */
 export function openPdf(file: Blob): Promise<OpenResult> {
   let entry = cache.get(file);
@@ -43,7 +58,7 @@ export function openPdf(file: Blob): Promise<OpenResult> {
       }
       try {
         const data = new Uint8Array(await file.arrayBuffer());
-        const doc = await pdfjs.getDocument({ data }).promise;
+        const doc = await pdfjs.getDocument({ data, ...ASSET_OPTIONS() }).promise;
         return { ok: true, doc };
       } catch (err) {
         return { ok: false, reason: (err as Error)?.name === 'PasswordException' ? 'encrypted' : 'invalid' };

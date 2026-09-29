@@ -40,6 +40,7 @@ export type WorkspaceKey =
   | 'compress'
   | 'editor'
   | 'ocr'
+  | 'pdf-to-word'
   | 'cloud-convert'
   | 'cloud-process'
   | 'ai'

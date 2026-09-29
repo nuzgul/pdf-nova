@@ -20,11 +20,10 @@ export const convertTools: ToolDefinition[] = [
     name: 'PDF to Word',
     icon: 'description',
     category: 'convert',
-    feature: 'convert.from-pdf',
-    processing: 'cloud',
-    backend: 'conversion',
-    status: 'needs-backend',
-    workspace: 'cloud-convert',
+    feature: 'convert.word-local',
+    processing: 'local',
+    status: 'live',
+    workspace: 'pdf-to-word',
     summary: 'Convert PDFs into editable Word (DOCX) documents.',
     cta: 'Convert to DOCX',
     accept: ACCEPT_PDF,
@@ -33,23 +32,23 @@ export const convertTools: ToolDefinition[] = [
     seo: {
       title: 'PDF to Word Converter — Editable DOCX',
       description:
-        'Convert PDF to an editable Word document. Keeps paragraphs, tables, columns and images so you can edit the DOCX in Microsoft Word or Google Docs.',
+        'Convert PDF to an editable Word document in your browser. Paragraphs, headings, lists, bold and italic text and images become a DOCX you can edit.',
       h1: 'Convert PDF to Word',
       intro:
-        'Turn a PDF back into an editable Word document. Paragraphs, headings, tables and images are reconstructed so you can revise the content instead of retyping it.',
+        'Turn a PDF back into an editable Word document. Text is rebuilt as real paragraphs, headings and lists, and embedded images are copied, so you can revise the content instead of retyping it.',
     },
     howTo: [
-      'Upload the PDF you want to convert.',
-      'Choose DOCX as the output format.',
-      'Download the Word document when the conversion finishes.',
+      'Open the PDF you want to convert.',
+      'Choose the pages and whether to include images.',
+      'Download the Word document and open it in Word, Google Docs or LibreOffice.',
     ],
     benefits: [
       {
-        icon: 'table_chart',
-        title: 'Layout reconstruction',
-        body: 'Columns, tables and headings are rebuilt as real Word structures rather than floating text boxes.',
+        icon: 'edit_document',
+        title: 'Editable text, not text boxes',
+        body: 'Lines are joined into flowing paragraphs, with headings, bullet lists, bold and italic text rebuilt as Word formatting.',
       },
-      benefitCloud,
+      benefitLocal,
       {
         icon: 'devices',
         title: 'Works with Word and Google Docs',
@@ -57,17 +56,17 @@ export const convertTools: ToolDefinition[] = [
       },
     ],
     faqs: [
-      faqCloudPrivacy,
+      faqLocalPrivacy,
+      {
+        q: 'Will the Word file look exactly like the PDF?',
+        a: 'The text, headings, lists, bold/italic styling and images are kept. Tables, text colours, multi-column layouts and exact positions are not reproduced by the in-browser converter; the text flows as normal Word paragraphs instead.',
+      },
       {
         q: 'Can I convert a scanned PDF to Word?',
-        a: 'Scanned PDFs contain images of text. Run OCR PDF first so the text can be recognised, then convert to Word.',
-      },
-      {
-        q: 'Why does this tool need an upload?',
-        a: 'Accurate DOCX reconstruction relies on a document conversion engine that runs on our servers. Browser-only tools on PDF NOW are marked as “Runs in your browser”.',
+        a: 'Scanned PDFs contain pictures of text. Run OCR PDF first so the text is recognised, then convert the result to Word.',
       },
     ],
-    related: ['word-to-pdf', 'edit-pdf', 'compress-pdf', 'ocr-pdf'],
+    related: ['word-to-pdf', 'ocr-pdf', 'pdf-to-text', 'edit-pdf'],
   },
   {
     slug: 'word-to-pdf',
@@ -90,7 +89,7 @@ export const convertTools: ToolDefinition[] = [
         'Convert Word documents (DOC, DOCX, ODT, RTF) to PDF with fonts, images and layout preserved. Share documents that look identical on every device.',
       h1: 'Convert Word to PDF',
       intro:
-        'Turn Word documents into PDFs that look the same on every screen and printer. Fonts, images, tables and page layout are preserved exactly.',
+        'Turn Word documents into PDFs that look the same on every screen and printer. Text, images, tables and page layout are kept, and the fonts used are embedded in the PDF.',
     },
     howTo: [
       'Upload a DOC, DOCX, ODT or RTF file.',
@@ -101,7 +100,7 @@ export const convertTools: ToolDefinition[] = [
       {
         icon: 'print',
         title: 'Print-ready output',
-        body: 'Page size, margins and fonts are fixed in the PDF so the document prints exactly as designed.',
+        body: 'Page size, margins and fonts are fixed in the PDF so the document prints the same everywhere.',
       },
       benefitCloud,
       benefitNoAccount,
@@ -111,7 +110,11 @@ export const convertTools: ToolDefinition[] = [
       faqCloudPrivacy,
       {
         q: 'Which formats are supported?',
-        a: 'DOC, DOCX, ODT, RTF and plain text files.',
+        a: 'DOC, DOCX, ODT and RTF files.',
+      },
+      {
+        q: 'Why does a font look different?',
+        a: 'If a document uses a font that is not available on the conversion server, a similar font with the same spacing is used instead. Embed fonts in Word (File › Options › Save) for an exact match.',
       },
     ],
     related: ['pdf-to-word', 'merge-pdf', 'compress-pdf', 'protect-pdf'],

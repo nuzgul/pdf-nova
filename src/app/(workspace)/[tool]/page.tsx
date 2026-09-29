@@ -7,6 +7,7 @@ import { UnavailableWorkspace } from '@/features/tools/components/UnavailableWor
 import { getCategory, getTool, relatedTools, TOOLS, toolTier } from '@/features/tools/registry';
 import { ToolWorkspace } from '@/features/tools/ToolWorkspace';
 import { isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
+import { canConvert, CONVERSION_TOOLS } from '@/services/conversion';
 import { breadcrumbJsonLd, faqJsonLd, toolJsonLd } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
 
@@ -67,6 +68,7 @@ export default async function ToolPage({ params }: PageProps<'/[tool]'>) {
             name={tool.name}
             accept={tool.accept}
             multiple={Boolean(tool.multiple)}
+            cloudProvider={tool.slug in CONVERSION_TOOLS && canConvert(tool.slug)}
           />
         ) : (
           <UnavailableWorkspace tool={tool} alternatives={alternatives} />

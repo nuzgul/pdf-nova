@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /**
- * Copies the OCR engine (tesseract.js worker + WASM core) and the language
- * models into public/vendor so OCR is self-hosted: no CDN request, works under
- * the strict CSP, and nothing about the user's document leaves the site.
- * Runs before dev/build (see package.json). Output is git-ignored.
+ * Copies runtime assets into public/vendor so they are self-hosted: no CDN
+ * request, works under the strict CSP, and nothing about the user's document
+ * leaves the site. Runs before dev/build (see package.json). Output is git-ignored.
+ *
+ * - OCR: tesseract.js worker + WASM core and the language models.
+ * - pdf.js: WASM decoders for JPEG 2000 / JBIG2 images (common in scans) and ICC
+ *   colour, CMaps for CJK text, and the standard 14 font data (see lib/pdf/render.ts).
  */
-import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +32,20 @@ const jobs = [
   ]),
 ];
 
+const pdfjsDir = pkgDir('pdfjs-dist');
+const pdfjsAssets = {
+  cmaps: (f) => f.endsWith('.bcmap') || f === 'LICENSE',
+  standard_fonts: (f) => !f.startsWith('.'),
+  wasm: (f) =>
+    (f.endsWith('.wasm') || f.endsWith('_nowasm_fallback.js') || f.startsWith('LICENSE')) &&
+    !f.startsWith('quickjs'),
+};
+for (const [dir, keep] of Object.entries(pdfjsAssets)) {
+  for (const file of readdirSync(join(pdfjsDir, dir)).filter(keep)) {
+    jobs.push([join(pdfjsDir, dir, file), `vendor/pdfjs/${dir}/${file}`]);
+  }
+}
+
 let copied = 0;
 for (const [from, rel] of jobs) {
   const to = join(root, 'public', rel);
@@ -37,4 +54,4 @@ for (const [from, rel] of jobs) {
   copyFileSync(from, to);
   copied++;
 }
-console.log(`ocr assets: ${copied} copied, ${jobs.length - copied} up to date`);
+console.log(`vendor assets: ${copied} copied, ${jobs.length - copied} up to date`);

@@ -1,15 +1,24 @@
 import 'server-only';
 import { getServerEnv } from '@/lib/env';
+import type { FeatureKey } from '@/lib/entitlements/features';
 import type { UploadKind } from '@/services/api/upload';
 import { cloudConvertProvider } from './cloudconvert';
 import { gotenbergProvider } from './gotenberg';
+import { libreOfficeProvider } from './libreoffice';
 import type { ConversionProvider, ConversionTarget } from './types';
 
 export type { ConversionTarget } from './types';
 
-/** Conversion tools and what they produce. The single map the API route and docs rely on. */
-export const CONVERSION_TOOLS: Record<string, { target: ConversionTarget; inputs: readonly UploadKind[] }> = {
-  'pdf-to-word': { target: 'docx', inputs: ['pdf'] },
+/**
+ * Conversion tools and what they produce. The single map the API route and docs rely on.
+ * `feature` overrides the tool's entitlement for the server path (PDF → Word runs free in
+ * the browser; its high-fidelity server conversion is a Pro feature).
+ */
+export const CONVERSION_TOOLS: Record<
+  string,
+  { target: ConversionTarget; inputs: readonly UploadKind[]; feature?: FeatureKey }
+> = {
+  'pdf-to-word': { target: 'docx', inputs: ['pdf'], feature: 'convert.from-pdf' },
   'pdf-to-excel': { target: 'xlsx', inputs: ['pdf'] },
   'pdf-to-powerpoint': { target: 'pptx', inputs: ['pdf'] },
   'pdf-to-pdfa': { target: 'pdfa', inputs: ['pdf'] },
@@ -24,6 +33,7 @@ function providers(): ConversionProvider[] {
   const env = getServerEnv();
   const list: ConversionProvider[] = [];
   if (env.GOTENBERG_URL) list.push(gotenbergProvider(env.GOTENBERG_URL));
+  if (env.LIBREOFFICE_PATH) list.push(libreOfficeProvider(env.LIBREOFFICE_PATH));
   if (env.CLOUDCONVERT_API_KEY) list.push(cloudConvertProvider(env.CLOUDCONVERT_API_KEY));
   return list;
 }

@@ -53,7 +53,18 @@ export const PRICING_MATRIX: MatrixSection[] = [
     rows: [
       { feature: 'Ask PDF, summaries & translation', free: false, pro: true, enterprise: true },
       { feature: 'Ask across multiple PDFs', free: false, pro: true, enterprise: true },
-      { feature: 'OCR & searchable PDFs', free: false, pro: true, enterprise: true },
+      {
+        feature: 'OCR & searchable PDFs',
+        free: 'In your browser',
+        pro: 'In your browser',
+        enterprise: 'In your browser',
+      },
+      {
+        feature: 'PDF to Word',
+        free: 'In your browser',
+        pro: 'In your browser',
+        enterprise: 'In your browser',
+      },
     ],
   },
   {
@@ -88,7 +99,7 @@ export const PRICING_FAQS = [
   },
   {
     q: 'What does Pro add?',
-    a: 'Pro adds AI features with page citations (Ask PDF, summaries, translation, study guides), OCR, larger cloud conversions, batch processing and cloud storage with version history.',
+    a: 'Pro adds AI features with page citations (Ask PDF, summaries, translation, study guides), larger cloud conversions, batch processing and cloud storage with version history.',
   },
   {
     q: 'Can I cancel Pro at any time?',
