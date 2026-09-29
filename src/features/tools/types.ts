@@ -39,6 +39,7 @@ export type WorkspaceKey =
   | 'metadata'
   | 'compress'
   | 'editor'
+  | 'ocr'
   | 'cloud-convert'
   | 'cloud-process'
   | 'ai'

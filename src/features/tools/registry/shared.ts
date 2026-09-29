@@ -5,6 +5,8 @@ import type { ToolBenefit, ToolFaq } from '../types';
 export const ACCEPT_PDF = 'application/pdf,.pdf';
 export const ACCEPT_IMAGES =
   'image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp';
+/** Images tesseract/our decoder can read for OCR. */
+export const ACCEPT_OCR_IMAGES = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
 export const ACCEPT_WORD =
   '.doc,.docx,.odt,.rtf,.txt,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 export const ACCEPT_EXCEL =

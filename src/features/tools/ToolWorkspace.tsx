@@ -31,6 +31,7 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
   'pdf-to-text': dynamic(() => import('@/features/pdf-to-text/PdfToTextWorkspace'), { loading }),
   metadata: dynamic(() => import('@/features/metadata/MetadataWorkspace'), { loading }),
   editor: dynamic(() => import('@/features/editor/EditorWorkspace'), { loading }),
+  ocr: dynamic(() => import('@/features/ocr/OcrWorkspace'), { loading }),
   // Cloud tools: only reachable when their provider is configured (see lib/seo/indexing.ts).
   'cloud-convert': dynamic(() => import('@/features/cloud/CloudConvertWorkspace'), { loading }),
   'cloud-process': dynamic(() => import('@/features/cloud/CloudProcessWorkspace'), { loading }),

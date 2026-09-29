@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
     // Local scratch scripts and design references
     'scripts/.tmp-*',
+    'public/vendor/**',
     'design/**',
     'test-results/**',
     'playwright-report/**',

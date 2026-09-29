@@ -42,6 +42,7 @@ const FREE_FEATURES = [
   'convert.image',
   'compress.local',
   'metadata.local',
+  'ocr.local',
   'convert.to-pdf',
   'security.protect',
   'repair',

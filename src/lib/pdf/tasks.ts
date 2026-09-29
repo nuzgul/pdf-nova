@@ -13,6 +13,7 @@ import {
 } from './ops';
 import { browserCodec } from './browser-codec';
 import { applyEdits } from './edit';
+import { addTextLayers } from './ocr-layer';
 import { analyzePdf, compressPdf, type CompressOptions } from './compress';
 
 /**
@@ -34,6 +35,7 @@ export const PDF_TASKS = {
   compress: (bytes: Uint8Array, options: CompressOptions) => compressPdf(bytes, options, browserCodec),
   analyze: analyzePdf,
   edit: applyEdits,
+  ocrLayers: addTextLayers,
 } as const;
 
 export type PdfTaskName = keyof typeof PDF_TASKS;

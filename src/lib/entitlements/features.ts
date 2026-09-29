@@ -10,6 +10,7 @@ export const FEATURES = [
   'convert.image', // PDF ↔ image, PDF → text
   'compress.local',
   'metadata.local',
+  'ocr.local', // OCR in the browser (tesseract.js)
   // Backend-dependent
   'convert.to-pdf', // Word/Excel/PowerPoint/HTML → PDF
   'convert.from-pdf', // PDF → Word/Excel/PowerPoint

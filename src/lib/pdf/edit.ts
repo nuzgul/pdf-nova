@@ -82,7 +82,7 @@ export function isolatePageContent(doc: PDFDocument, page: PDFPage): void {
 }
 
 /** Matrix mapping visual coordinates (bottom-left origin, y up) to the page's user space. */
-function visualMatrix(box: VisualBox): [number, number, number, number, number, number] {
+export function visualMatrix(box: VisualBox): [number, number, number, number, number, number] {
   const { x0, y0, width: W, height: H, rotation } = box;
   switch (rotation) {
     case 90:
