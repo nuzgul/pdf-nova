@@ -28,7 +28,10 @@ export function planSplit(
           error: null,
         };
       case 'extract':
-        return { parts: [{ pages: rangesToIndices(parseRanges(opts.ranges ?? '', pageCount)) }], error: null };
+        return {
+          parts: [{ pages: rangesToIndices(parseRanges(opts.ranges ?? '', pageCount)) }],
+          error: null,
+        };
       case 'every':
         return { parts: chunkPages(pageCount, opts.every ?? 1).map((pages) => ({ pages })), error: null };
       case 'single':
@@ -45,7 +48,13 @@ export function planSplit(
 }
 
 /** Apply a naming pattern: {name}, {n} (01, 02…), {pages} ("1-5", "2_4-5"). */
-export function partName(pattern: string, base: string, index: number, pages: number[], total: number): string {
+export function partName(
+  pattern: string,
+  base: string,
+  index: number,
+  pages: number[],
+  total: number,
+): string {
   const width = Math.max(2, String(total).length);
   const range = formatIndices(pages).replace(/, /g, '_');
   return (pattern || '{name}_part_{n}')

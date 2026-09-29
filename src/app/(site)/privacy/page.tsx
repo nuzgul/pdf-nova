@@ -63,17 +63,17 @@ export default function PrivacyPage() {
           <Eyebrow tone="tertiary">
             <Icon name="shield" size={14} /> Privacy by architecture
           </Eyebrow>
-          <h1 className="text-headline-xl-mobile tracking-tight text-on-surface sm:text-headline-xl">
+          <h1 className="text-headline-xl-mobile text-on-surface sm:text-headline-xl tracking-tight">
             How {siteConfig.name} handles your files
           </h1>
           <p className="text-body-lg text-on-surface-variant">
-            {local} of our {TOOLS.length} tools are designed to work entirely on your device. Here is exactly what
-            happens to your documents with each type of tool.
+            {local} of our {TOOLS.length} tools are designed to work entirely on your device. Here is exactly
+            what happens to your documents with each type of tool.
           </p>
         </header>
         {sections.map((s) => (
-          <section key={s.title} className="flex gap-4 rounded-2xl bg-surface-container-lowest p-6 shadow-sm">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-fixed/40 text-primary">
+          <section key={s.title} className="bg-surface-container-lowest flex gap-4 rounded-2xl p-6 shadow-sm">
+            <span className="bg-primary-fixed/40 text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-xl">
               <Icon name={s.icon} size={24} />
             </span>
             <div className="flex flex-col gap-2">
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
         ))}
         <p className="text-body-sm text-on-surface-variant">
           This page describes how the product processes files. See all tools and how each one works in the{' '}
-          <Link href="/tools" className="font-semibold text-primary hover:underline">
+          <Link href="/tools" className="text-primary font-semibold hover:underline">
             tools directory
           </Link>
           .

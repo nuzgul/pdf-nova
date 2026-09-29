@@ -22,7 +22,11 @@ type Orientation = 'auto' | 'portrait' | 'landscape';
 
 /** Resize PDF Pages — uses the Stitch crop studio frame (5e6e591ade674669a547de34f7e5bb51). */
 export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
-  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
+  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
+    slug,
+    kind: 'pdf',
+    multiple: false,
+  });
   const file = files[0];
   const count = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
   const [size, setSize] = useState<PageSizeId>('a4');
@@ -65,11 +69,19 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={id}
                   className={cn(
-                    'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-label-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
-                    size === id ? 'bg-primary-fixed/60 font-semibold text-primary' : 'bg-surface-container-low text-on-surface',
+                    'text-label-md has-[:focus-visible]:ring-primary-container flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 has-[:focus-visible]:ring-2',
+                    size === id
+                      ? 'bg-primary-fixed/60 text-primary font-semibold'
+                      : 'bg-surface-container-low text-on-surface',
                   )}
                 >
-                  <input type="radio" name="size" checked={size === id} onChange={() => setSize(id)} className="accent-primary" />
+                  <input
+                    type="radio"
+                    name="size"
+                    checked={size === id}
+                    onChange={() => setSize(id)}
+                    className="accent-primary"
+                  />
                   {PAGE_SIZES[id].label}
                 </label>
               ))}
@@ -91,8 +103,14 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-              <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
+            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+              <AddFilesZone
+                variant="hero"
+                accept={accept}
+                multiple={false}
+                onFiles={add}
+                label="Choose a PDF"
+              />
               {rejected && (
                 <div className="mt-3">
                   <ErrorNotice message={rejected} onDismiss={dismissRejected} />
@@ -102,10 +120,17 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : count > 0 ? (
-            <div className="rounded-2xl bg-inverse-surface p-3 shadow-sm">
-              <StampPreview file={file.file} pageCount={count} page={page} onPageChange={setPage} maxWidth={520} onDark>
+            <div className="bg-inverse-surface rounded-2xl p-3 shadow-sm">
+              <StampPreview
+                file={file.file}
+                pageCount={count}
+                page={page}
+                onPageChange={setPage}
+                maxWidth={520}
+                onDark
+              >
                 {({ widthPt, heightPt }) => (
-                  <span className="absolute top-2 left-2 rounded bg-on-surface/70 px-2 py-0.5 font-mono text-[11px] text-white">
+                  <span className="bg-on-surface/70 absolute top-2 left-2 rounded px-2 py-0.5 font-mono text-[11px] text-white">
                     Now {Math.round(widthPt / 2.8346)} × {Math.round(heightPt / 2.8346)} mm
                   </span>
                 )}
@@ -115,19 +140,26 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
         <div className="flex flex-col gap-4 lg:col-span-3">
           <StudioPanel title="Export" icon={ic_fit_screen}>
-            <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
+            <p className="bg-surface-container-low text-body-sm text-on-surface-variant rounded-lg p-2">
               Each page is scaled proportionally and centred on the new size. Text stays sharp and selectable.
             </p>
             {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
-            {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
+            {task.state.status === 'error' && (
+              <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+            )}
             {task.state.status === 'done' ? (
-              <ResultCard files={task.state.result.files} checksum={task.state.result.checksum} onDownload={(f) => downloadBlob(f.blob, f.name)} onReset={reset} />
+              <ResultCard
+                files={task.state.result.files}
+                checksum={task.state.result.checksum}
+                onDownload={(f) => downloadBlob(f.blob, f.name)}
+                onReset={reset}
+              />
             ) : (
               <button
                 type="button"
                 onClick={apply}
                 disabled={!count || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
+                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
               >
                 <SvgIcon d={ic_aspect_ratio} size={20} /> Resize &amp; Download
               </button>

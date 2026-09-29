@@ -27,7 +27,10 @@ const TOKEN = /^(\d+)?\s*(?:(-)\s*(\d+)?)?$/;
 export function parseRanges(input: string, pageCount: number): ParsedRange[] {
   if (pageCount < 1) throw new PageRangeError('The document has no pages.');
   const normalized = input.replace(/\b(last|end)\b/gi, String(pageCount)).replace(/[–—]/g, '-');
-  const parts = normalized.split(/[,;]/).map((p) => p.trim()).filter(Boolean);
+  const parts = normalized
+    .split(/[,;]/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   if (parts.length === 0) throw new PageRangeError('Enter at least one page or range, e.g. 1-3, 5.');
   return parts.map((part) => {
     const m = TOKEN.exec(part);
@@ -36,7 +39,9 @@ export function parseRanges(input: string, pageCount: number): ParsedRange[] {
     const to = m[2] ? (m[3] ? Number(m[3]) : pageCount) : from;
     if (from < 1 || to < 1) throw new PageRangeError('Page numbers start at 1.');
     if (from > pageCount || to > pageCount) {
-      throw new PageRangeError(`Page ${Math.max(from, to)} does not exist — the document has ${pageCount} pages.`);
+      throw new PageRangeError(
+        `Page ${Math.max(from, to)} does not exist — the document has ${pageCount} pages.`,
+      );
     }
     if (from > to) throw new PageRangeError(`“${part}” goes backwards. Use ${to}-${from} instead.`);
     return { start: from - 1, end: to - 1 };
@@ -70,7 +75,8 @@ export function formatIndices(indices: number[]): string {
 
 /** Split [0..pageCount) into consecutive chunks of `size` pages. */
 export function chunkPages(pageCount: number, size: number): number[][] {
-  if (!Number.isInteger(size) || size < 1) throw new PageRangeError('Chunk size must be a whole number of at least 1.');
+  if (!Number.isInteger(size) || size < 1)
+    throw new PageRangeError('Chunk size must be a whole number of at least 1.');
   const groups: number[][] = [];
   for (let start = 0; start < pageCount; start += size) {
     groups.push(Array.from({ length: Math.min(size, pageCount - start) }, (_, i) => start + i));

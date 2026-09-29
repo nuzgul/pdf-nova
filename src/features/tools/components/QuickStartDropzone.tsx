@@ -67,7 +67,9 @@ export function QuickStartDropzone({
 
   const kind: 'pdf' | 'image' | null =
     files.length === 0 ? null : files.every(isImageFile) ? 'image' : files.every(isPdfFile) ? 'pdf' : null;
-  const matching = kind ? suggestions.filter((s) => s.input === kind && (files.length === 1 || s.multiple)) : [];
+  const matching = kind
+    ? suggestions.filter((s) => s.input === kind && (files.length === 1 || s.multiple))
+    : [];
 
   function open(slug: string) {
     handOffFiles(slug, files);
@@ -77,8 +79,8 @@ export function QuickStartDropzone({
   return (
     <div
       className={cn(
-        'group relative w-full max-w-2xl rounded-2xl bg-surface-container-lowest p-8 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-10',
-        dragging && 'bg-primary-fixed/20 ring-2 ring-primary-container',
+        'group bg-surface-container-lowest relative w-full max-w-2xl rounded-2xl p-8 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-10',
+        dragging && 'bg-primary-fixed/20 ring-primary-container ring-2',
       )}
       onDragEnter={(e) => {
         e.preventDefault();
@@ -95,7 +97,7 @@ export function QuickStartDropzone({
       }}
     >
       <div className="flex flex-col items-center justify-center gap-3">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-container-high text-primary shadow-inner transition-transform duration-200 group-hover:scale-105">
+        <div className="bg-surface-container-high text-primary flex h-16 w-16 items-center justify-center rounded-2xl shadow-inner transition-transform duration-200 group-hover:scale-105">
           <SvgIcon d={ic_upload_file} size={36} />
         </div>
 
@@ -104,7 +106,7 @@ export function QuickStartDropzone({
             <div className="flex flex-wrap items-center justify-center gap-3">
               <label
                 htmlFor={inputId}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary-container px-6 py-3 text-title-sm text-on-primary shadow-md transition-all hover:bg-secondary-container has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-container"
+                className="bg-primary-container text-title-sm text-on-primary hover:bg-secondary-container has-[:focus-visible]:outline-primary-container inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-6 py-3 shadow-md transition-all has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
               >
                 <SvgIcon d={ic_add_circle} size={20} />
                 Choose a PDF
@@ -124,29 +126,29 @@ export function QuickStartDropzone({
               />
               <Link
                 href="/tools"
-                className="inline-flex items-center gap-1 rounded-xl bg-surface-container-low px-5 py-3 text-title-sm text-primary transition-all hover:bg-surface-container-high"
+                className="bg-surface-container-low text-title-sm text-primary hover:bg-surface-container-high inline-flex items-center gap-1 rounded-xl px-5 py-3 transition-all"
               >
                 Explore all {toolCount} tools <SvgIcon d={ic_arrow_forward} size={18} />
               </Link>
             </div>
-            <p id={statusId} className="mt-2 text-body-sm text-on-surface-variant" aria-live="polite">
+            <p id={statusId} className="text-body-sm text-on-surface-variant mt-2" aria-live="polite">
               {error ?? `or drop files here (max ${siteConfig.localMaxFileMb} MB)`}
             </p>
           </div>
         ) : (
           <div className="flex w-full flex-col items-center gap-3" aria-live="polite">
-            <div className="flex max-w-full items-center gap-2 rounded-xl bg-surface-container-low px-3 py-2 text-left">
-              <span className="truncate text-title-sm text-on-surface">
+            <div className="bg-surface-container-low flex max-w-full items-center gap-2 rounded-xl px-3 py-2 text-left">
+              <span className="text-title-sm text-on-surface truncate">
                 {files.length === 1 ? files[0].name : `${files.length} files selected`}
               </span>
-              <span className="shrink-0 text-body-sm text-on-surface-variant">
+              <span className="text-body-sm text-on-surface-variant shrink-0">
                 {formatBytes(files.reduce((n, f) => n + f.size, 0))}
               </span>
               <button
                 type="button"
                 onClick={() => setFiles([])}
                 aria-label="Clear selection"
-                className="ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high"
+                className="text-on-surface-variant hover:bg-surface-container-high ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
               >
                 <SvgIcon d={ic_close} size={16} />
               </button>
@@ -160,7 +162,7 @@ export function QuickStartDropzone({
                       <button
                         type="button"
                         onClick={() => open(s.slug)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-4 py-2 text-label-md font-semibold text-primary transition-colors hover:bg-primary-container hover:text-on-primary"
+                        className="bg-surface-container-low text-label-md text-primary hover:bg-primary-container hover:text-on-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold transition-colors"
                       >
                         {s.icon}
                         {s.name}
@@ -171,22 +173,26 @@ export function QuickStartDropzone({
               </>
             ) : (
               <p className="text-body-sm text-on-surface-variant">
-                Pick a tool from the <Link href="/tools" className="font-semibold text-primary underline-offset-2 hover:underline">tools directory</Link> to continue.
+                Pick a tool from the{' '}
+                <Link href="/tools" className="text-primary font-semibold underline-offset-2 hover:underline">
+                  tools directory
+                </Link>{' '}
+                to continue.
               </p>
             )}
           </div>
         )}
 
-        <ul className="mt-2 flex w-full flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-on-surface-variant">
-          <li className="flex items-center gap-1 text-label-sm">
+        <ul className="text-on-surface-variant mt-2 flex w-full flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4">
+          <li className="text-label-sm flex items-center gap-1">
             <SvgIcon d={ic_bolt} size={16} className="text-tertiary" /> Instant in-browser processing
           </li>
-          <li aria-hidden="true" className="h-1 w-1 rounded-full bg-outline-variant" />
-          <li className="flex items-center gap-1 text-label-sm">
+          <li aria-hidden="true" className="bg-outline-variant h-1 w-1 rounded-full" />
+          <li className="text-label-sm flex items-center gap-1">
             <SvgIcon d={ic_lock} size={16} className="text-primary" /> Files stay on your device
           </li>
-          <li aria-hidden="true" className="h-1 w-1 rounded-full bg-outline-variant" />
-          <li className="flex items-center gap-1 text-label-sm">
+          <li aria-hidden="true" className="bg-outline-variant h-1 w-1 rounded-full" />
+          <li className="text-label-sm flex items-center gap-1">
             <SvgIcon d={ic_verified} size={16} className="text-secondary" /> Multi-file support
           </li>
         </ul>

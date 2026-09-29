@@ -14,7 +14,10 @@ describe('inkCoverage', () => {
   });
 
   it('can ignore scanner edges', () => {
-    const edgeOnly = page(10, 10, [[0, 0], [9, 9]]);
+    const edgeOnly = page(10, 10, [
+      [0, 0],
+      [9, 9],
+    ]);
     expect(inkCoverage(edgeOnly, 10, 10)).toBeGreaterThan(0);
     expect(inkCoverage(edgeOnly, 10, 10, { ignoreEdges: 0.1 })).toBe(0);
   });

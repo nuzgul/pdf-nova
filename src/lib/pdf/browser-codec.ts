@@ -6,7 +6,11 @@ import type { EncodedImage, ImageCodec } from './compress';
  * the PDF Web Worker. When OffscreenCanvas isn't supported the codec returns
  * null and images are left untouched (structural clean-up still applies).
  */
-async function encode(bitmap: ImageBitmap, maxDimension: number, quality: number): Promise<EncodedImage | null> {
+async function encode(
+  bitmap: ImageBitmap,
+  maxDimension: number,
+  quality: number,
+): Promise<EncodedImage | null> {
   const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
   const height = Math.max(1, Math.round(bitmap.height * scale));

@@ -13,56 +13,54 @@ const MARK = `data:image/svg+xml;utf8,${encodeURIComponent(
  */
 export function ogImage({ title, subtitle, badge }: { title: string; subtitle: string; badge?: string }) {
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: 72,
-          background: 'linear-gradient(180deg, #faf8ff 0%, #f2f3ff 60%, #eaedff 100%)',
-          color: '#131b2e',
-          fontFamily: 'sans-serif',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={MARK} width={72} height={72} alt="" />
-          <span style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1 }}>{siteConfig.name}</span>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          {badge && (
-            <span
-              style={{
-                display: 'flex',
-                alignSelf: 'flex-start',
-                padding: '8px 18px',
-                borderRadius: 999,
-                background: '#e2e7ff',
-                color: '#3525cd',
-                fontSize: 24,
-                fontWeight: 600,
-                letterSpacing: 1,
-                textTransform: 'uppercase',
-              }}
-            >
-              {badge}
-            </span>
-          )}
-          <span style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>{title}</span>
-          <span style={{ fontSize: 34, color: '#464555', lineHeight: 1.35, maxWidth: 980 }}>{subtitle}</span>
-        </div>
-        <div style={{ display: 'flex', gap: 16, fontSize: 26, color: '#4f46e5', fontWeight: 600 }}>
-          <span>Free</span>
-          <span style={{ color: '#c7c4d8' }}>•</span>
-          <span>No sign-up</span>
-          <span style={{ color: '#c7c4d8' }}>•</span>
-          <span>Private by design</span>
-        </div>
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: 72,
+        background: 'linear-gradient(180deg, #faf8ff 0%, #f2f3ff 60%, #eaedff 100%)',
+        color: '#131b2e',
+        fontFamily: 'sans-serif',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={MARK} width={72} height={72} alt="" />
+        <span style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1 }}>{siteConfig.name}</span>
       </div>
-    ),
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        {badge && (
+          <span
+            style={{
+              display: 'flex',
+              alignSelf: 'flex-start',
+              padding: '8px 18px',
+              borderRadius: 999,
+              background: '#e2e7ff',
+              color: '#3525cd',
+              fontSize: 24,
+              fontWeight: 600,
+              letterSpacing: 1,
+              textTransform: 'uppercase',
+            }}
+          >
+            {badge}
+          </span>
+        )}
+        <span style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>{title}</span>
+        <span style={{ fontSize: 34, color: '#464555', lineHeight: 1.35, maxWidth: 980 }}>{subtitle}</span>
+      </div>
+      <div style={{ display: 'flex', gap: 16, fontSize: 26, color: '#4f46e5', fontWeight: 600 }}>
+        <span>Free</span>
+        <span style={{ color: '#c7c4d8' }}>•</span>
+        <span>No sign-up</span>
+        <span style={{ color: '#c7c4d8' }}>•</span>
+        <span>Private by design</span>
+      </div>
+    </div>,
     OG_SIZE,
   );
 }

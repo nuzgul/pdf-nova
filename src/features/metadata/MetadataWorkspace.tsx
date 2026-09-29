@@ -21,7 +21,11 @@ type Editable = (typeof EDITABLE)[number];
 
 /** Remove PDF Metadata — view, edit or strip document properties locally. */
 export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
-  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
+  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
+    slug,
+    kind: 'pdf',
+    multiple: false,
+  });
   const file = files[0];
   const [meta, setMeta] = useState<PdfMetadata | null>(null);
   const [edits, setEdits] = useState<Partial<Record<Editable, string>>>({});
@@ -49,10 +53,17 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
       step('Reading file…');
       const bytes = await fileBytes(file.file);
       step(removeAll ? 'Removing metadata…' : 'Updating properties…');
-      const out = await runPdfTask('updateMetadata', bytes, removeAll ? { removeAll: true } : { set: Object.fromEntries(EDITABLE.map((k) => [k, value(k)])) });
+      const out = await runPdfTask(
+        'updateMetadata',
+        bytes,
+        removeAll ? { removeAll: true } : { set: Object.fromEntries(EDITABLE.map((k) => [k, value(k)])) },
+      );
       const after = await runPdfTask('readMetadata', out.slice());
       const checksum = await sha256Hex(out);
-      const f = { name: outputName(`${baseName(file.file.name)}_${removeAll ? 'clean' : 'edited'}`, 'pdf'), blob: pdfBlob(out) };
+      const f = {
+        name: outputName(`${baseName(file.file.name)}_${removeAll ? 'clean' : 'edited'}`, 'pdf'),
+        blob: pdfBlob(out),
+      };
       downloadBlob(f.blob, f.name);
       return { files: [f], checksum, after };
     });
@@ -87,7 +98,7 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
       )}
       {!file ? (
-        <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+        <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
           <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
           {rejected && (
             <div className="mt-3">
@@ -104,30 +115,52 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
               {!meta ? (
                 <ProcessingNotice step="Reading metadata…" />
               ) : (
-                <dl className="divide-y divide-surface-container-low overflow-hidden rounded-xl bg-surface-container-low">
+                <dl className="divide-surface-container-low bg-surface-container-low divide-y overflow-hidden rounded-xl">
                   {rows.map(([label, v]) => (
                     <div key={label} className="grid grid-cols-3 gap-2 px-3 py-2">
                       <dt className="text-label-md text-on-surface-variant">{label}</dt>
-                      <dd className={v ? 'col-span-2 break-words text-label-md text-on-surface' : 'col-span-2 text-label-md text-outline'}>{v ?? 'Not set'}</dd>
+                      <dd
+                        className={
+                          v
+                            ? 'text-label-md text-on-surface col-span-2 break-words'
+                            : 'text-label-md text-outline col-span-2'
+                        }
+                      >
+                        {v ?? 'Not set'}
+                      </dd>
                     </div>
                   ))}
                 </dl>
               )}
-              <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
+              <p className="text-body-sm text-on-surface-variant flex items-start gap-1.5">
                 <SvgIcon d={ic_info} size={18} className="text-primary" />
-                Page content is not changed. Text inside the pages (such as names in a letter) is not metadata — use Redact PDF for that.
+                Page content is not changed. Text inside the pages (such as names in a letter) is not metadata
+                — use Redact PDF for that.
               </p>
             </StudioPanel>
           </div>
           <div className="lg:col-span-5">
             <StudioPanel title="Clean or edit" icon={ic_cleaning_services}>
-              <CheckboxSetting checked={removeAll} onChange={setRemoveAll} title="Remove all metadata" description="Clears every property above, including the XMP packet." />
+              <CheckboxSetting
+                checked={removeAll}
+                onChange={setRemoveAll}
+                title="Remove all metadata"
+                description="Clears every property above, including the XMP packet."
+              />
               {!removeAll &&
                 EDITABLE.map((k) => (
-                  <TextSetting key={k} label={k[0].toUpperCase() + k.slice(1)} value={value(k)} onChange={(v) => setEdits((e) => ({ ...e, [k]: v }))} placeholder="Leave empty to remove" />
+                  <TextSetting
+                    key={k}
+                    label={k[0].toUpperCase() + k.slice(1)}
+                    value={value(k)}
+                    onChange={(v) => setEdits((e) => ({ ...e, [k]: v }))}
+                    placeholder="Leave empty to remove"
+                  />
                 ))}
               {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
-              {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
+              {task.state.status === 'error' && (
+                <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+              )}
               {task.state.status === 'done' ? (
                 <ResultCard
                   title={removeAll ? 'Metadata removed' : 'Properties updated'}
@@ -141,9 +174,10 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
                   type="button"
                   onClick={save}
                   disabled={!meta || task.running}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
+                  className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
                 >
-                  <SvgIcon d={ic_cleaning_services} size={20} /> {removeAll ? 'Remove Metadata & Download' : 'Save Properties & Download'}
+                  <SvgIcon d={ic_cleaning_services} size={20} />{' '}
+                  {removeAll ? 'Remove Metadata & Download' : 'Save Properties & Download'}
                 </button>
               )}
             </StudioPanel>

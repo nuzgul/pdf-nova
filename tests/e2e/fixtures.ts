@@ -1,7 +1,11 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 /** Generate a small PDF with `pages` pages (each page labelled), for upload in tests. */
-export async function makePdf(pages: number, label = 'Page', size: [number, number] = [595, 842]): Promise<Buffer> {
+export async function makePdf(
+  pages: number,
+  label = 'Page',
+  size: [number, number] = [595, 842],
+): Promise<Buffer> {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   for (let i = 0; i < pages; i++) {

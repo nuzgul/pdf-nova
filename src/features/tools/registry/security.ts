@@ -82,11 +82,7 @@ export const securityTools: ToolDefinition[] = [
       intro:
         'Tired of typing the same password every time? If you know the password, create an unlocked copy of the PDF with the open password and permission restrictions removed.',
     },
-    howTo: [
-      'Add the password-protected PDF.',
-      'Enter the document password.',
-      'Download the unlocked copy.',
-    ],
+    howTo: ['Add the password-protected PDF.', 'Enter the document password.', 'Download the unlocked copy.'],
     benefits: [
       {
         icon: 'key',

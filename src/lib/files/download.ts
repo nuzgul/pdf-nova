@@ -15,7 +15,10 @@ export function downloadBlob(blob: Blob, fileName: string): void {
 
 /** SHA-256 of the bytes, as lowercase hex (Web Crypto; runs locally). */
 export async function sha256Hex(bytes: Uint8Array | ArrayBuffer): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', bytes instanceof Uint8Array ? bytes.slice().buffer : bytes);
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    bytes instanceof Uint8Array ? bytes.slice().buffer : bytes,
+  );
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 

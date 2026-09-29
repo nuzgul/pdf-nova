@@ -77,7 +77,7 @@ export function PageThumbnail({
     <div
       ref={ref}
       className={cn(
-        'relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded bg-surface-container-lowest shadow-inner',
+        'bg-surface-container-lowest relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded shadow-inner',
         className,
       )}
     >
@@ -93,11 +93,13 @@ export function PageThumbnail({
       />
       {state !== 'done' && (
         <div aria-hidden="true" className="absolute inset-3 flex flex-col gap-1.5">
-          <div className="h-1.5 w-1/2 rounded bg-primary/20" />
-          <div className="h-1 w-full rounded bg-surface-container-high" />
-          <div className="h-1 w-full rounded bg-surface-container-high" />
-          <div className="h-1 w-4/5 rounded bg-surface-container-high" />
-          {state === 'error' && <span className="mt-auto text-[10px] text-on-surface-variant">Preview unavailable</span>}
+          <div className="bg-primary/20 h-1.5 w-1/2 rounded" />
+          <div className="bg-surface-container-high h-1 w-full rounded" />
+          <div className="bg-surface-container-high h-1 w-full rounded" />
+          <div className="bg-surface-container-high h-1 w-4/5 rounded" />
+          {state === 'error' && (
+            <span className="text-on-surface-variant mt-auto text-[10px]">Preview unavailable</span>
+          )}
         </div>
       )}
       {overlay}

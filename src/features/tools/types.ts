@@ -1,14 +1,7 @@
 import type { IconName } from '@/components/icons/paths';
 import type { FeatureKey } from '@/lib/entitlements/features';
 
-export type ToolCategoryId =
-  | 'organize'
-  | 'edit'
-  | 'ai'
-  | 'convert'
-  | 'security'
-  | 'sign-forms'
-  | 'create';
+export type ToolCategoryId = 'organize' | 'edit' | 'ai' | 'convert' | 'security' | 'sign-forms' | 'create';
 
 /**
  * Where the document is processed.

@@ -56,11 +56,15 @@ export function useSortable(count: number, move: (from: number, to: number) => v
       if (earlier && index > 0) {
         e.preventDefault();
         move(index, index - 1);
-        requestAnimationFrame(() => (itemEls.current[index - 1]?.querySelector('[data-drag-handle]') as HTMLElement | null)?.focus());
+        requestAnimationFrame(() =>
+          (itemEls.current[index - 1]?.querySelector('[data-drag-handle]') as HTMLElement | null)?.focus(),
+        );
       } else if (later && index < count - 1) {
         e.preventDefault();
         move(index, index + 1);
-        requestAnimationFrame(() => (itemEls.current[index + 1]?.querySelector('[data-drag-handle]') as HTMLElement | null)?.focus());
+        requestAnimationFrame(() =>
+          (itemEls.current[index + 1]?.querySelector('[data-drag-handle]') as HTMLElement | null)?.focus(),
+        );
       }
     },
     'data-drag-handle': true,

@@ -45,7 +45,11 @@ const ROUTES = {
 
 const cache = new Map();
 async function text(url) {
-  if (!cache.has(url)) cache.set(url, fetch(url).then((r) => (r.ok ? r.text() : '')));
+  if (!cache.has(url))
+    cache.set(
+      url,
+      fetch(url).then((r) => (r.ok ? r.text() : '')),
+    );
   return cache.get(url);
 }
 
@@ -53,9 +57,10 @@ let failed = false;
 for (const [route, allowed] of Object.entries(ROUTES)) {
   const html = await text(base + route);
   const srcs = new Set(
-    [...html.matchAll(/<script[^>]+src="([^"]+\.js[^"]*)"/g), ...html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="([^"]+)"/g)].map(
-      (m) => new URL(m[1], base).toString(),
-    ),
+    [
+      ...html.matchAll(/<script[^>]+src="([^"]+\.js[^"]*)"/g),
+      ...html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="([^"]+)"/g),
+    ].map((m) => new URL(m[1], base).toString()),
   );
   let bytes = 0;
   const found = new Set();

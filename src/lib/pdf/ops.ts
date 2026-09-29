@@ -48,7 +48,10 @@ export async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
     if (err instanceof EncryptedPDFError) {
       throw new PdfOpError('ENCRYPTED', 'This PDF is password-protected. Unlock it first, then try again.');
     }
-    throw new PdfOpError('INVALID_PDF', 'This file could not be read as a PDF. It may be damaged or not a PDF.');
+    throw new PdfOpError(
+      'INVALID_PDF',
+      'This file could not be read as a PDF. It may be damaged or not a PDF.',
+    );
   }
 }
 
@@ -259,7 +262,10 @@ export async function cropPdf(bytes: Uint8Array, { margins, pages }: CropOptions
     const width = box.width - m.left - m.right;
     const height = box.height - m.top - m.bottom;
     if (width < 36 || height < 36) {
-      throw new PdfOpError('INVALID_INPUT', `The margins are larger than page ${i + 1}. Reduce them and try again.`);
+      throw new PdfOpError(
+        'INVALID_INPUT',
+        `The margins are larger than page ${i + 1}. Reduce them and try again.`,
+      );
     }
     page.setCropBox(box.x0 + m.left, box.y0 + m.bottom, width, height);
   }
@@ -276,13 +282,17 @@ export interface ResizeOptions {
  * and annotations are scaled with page.scale(); the page box is then expanded
  * around the scaled content (no content re-writing needed).
  */
-export async function resizePdf(bytes: Uint8Array, { size, orientation = 'auto' }: ResizeOptions): Promise<Uint8Array> {
+export async function resizePdf(
+  bytes: Uint8Array,
+  { size, orientation = 'auto' }: ResizeOptions,
+): Promise<Uint8Array> {
   const target = PAGE_SIZES[size];
   if (!target) throw new PdfOpError('INVALID_INPUT', 'Unknown page size.');
   const doc = await loadPdf(bytes);
   for (const page of doc.getPages()) {
     const box = visualBox(page);
-    const landscape = orientation === 'landscape' || (orientation === 'auto' && box.visualWidth > box.visualHeight);
+    const landscape =
+      orientation === 'landscape' || (orientation === 'auto' && box.visualWidth > box.visualHeight);
     let tw: number = landscape ? target.height : target.width;
     let th: number = landscape ? target.width : target.height;
     // Target in user space (swap for rotated pages).
@@ -303,12 +313,7 @@ export async function resizePdf(bytes: Uint8Array, { size, orientation = 'auto' 
 // ---------------------------------------------------------------------------
 
 export type Position =
-  | 'top-left'
-  | 'top-center'
-  | 'top-right'
-  | 'bottom-left'
-  | 'bottom-center'
-  | 'bottom-right';
+  'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
 export interface PageNumberOptions {
   position: Position;
@@ -358,7 +363,14 @@ function drawVisualText(
         : (box.visualWidth - textWidth) / 2;
   const vy = vertical === 'top' ? box.visualHeight - opts.margin - opts.size : opts.margin;
   const { x, y } = toUserSpace(box, vx, vy);
-  page.drawText(text, { x, y, size: opts.size, font: opts.font, color: opts.color, rotate: degrees(box.rotation) });
+  page.drawText(text, {
+    x,
+    y,
+    size: opts.size,
+    font: opts.font,
+    color: opts.color,
+    rotate: degrees(box.rotation),
+  });
 }
 
 export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptions): Promise<Uint8Array> {
@@ -389,7 +401,8 @@ export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptio
       drawVisualText(page, fill(options.text), { font, size, position: opposite, margin, color });
     }
     for (const extra of options.extraTexts ?? []) {
-      if (extra.text.trim()) drawVisualText(page, fill(extra.text), { font, size, position: extra.position, margin, color });
+      if (extra.text.trim())
+        drawVisualText(page, fill(extra.text), { font, size, position: extra.position, margin, color });
     }
   });
   return save(doc);
@@ -442,14 +455,16 @@ export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions)
       const stepX = Math.max(w * Math.abs(Math.cos(rad)) + size * 2, size * 4);
       const stepY = Math.max(w * Math.abs(Math.sin(rad)) + size * 2.5, size * 3);
       for (let row = 0, cy = stepY / 2; cy < box.visualHeight + stepY / 2; row++, cy += stepY) {
-        for (let cx = row % 2 ? stepX : stepX / 2; cx < box.visualWidth + stepX / 2; cx += stepX) drawAt(cx, cy);
+        for (let cx = row % 2 ? stepX : stepX / 2; cx < box.visualWidth + stepX / 2; cx += stepX)
+          drawAt(cx, cy);
       }
     } else if (position === 'center') {
       drawAt(box.visualWidth / 2, box.visualHeight / 2);
     } else {
       const [vertical, horizontal] = position.split('-');
       const pad = 36 + w / 2;
-      const cx = horizontal === 'left' ? pad : horizontal === 'right' ? box.visualWidth - pad : box.visualWidth / 2;
+      const cx =
+        horizontal === 'left' ? pad : horizontal === 'right' ? box.visualWidth - pad : box.visualWidth / 2;
       const cy = vertical === 'top' ? box.visualHeight - 36 - size : 36 + size;
       drawAt(cx, cy);
     }
@@ -484,7 +499,10 @@ export async function imagesToPdf(images: ImageInput[], options: ImagesToPdfOpti
     try {
       embedded = img.type === 'image/png' ? await doc.embedPng(img.bytes) : await doc.embedJpg(img.bytes);
     } catch {
-      throw new PdfOpError('UNSUPPORTED', 'One of the images could not be read. Try re-saving it as JPG or PNG.');
+      throw new PdfOpError(
+        'UNSUPPORTED',
+        'One of the images could not be read. Try re-saving it as JPG or PNG.',
+      );
     }
     // 96 DPI → points.
     const iw = embedded.width * 0.75;

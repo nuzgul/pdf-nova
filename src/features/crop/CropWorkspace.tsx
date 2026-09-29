@@ -1,7 +1,14 @@
 'use client';
 
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { ic_auto_fix_high, ic_crop, ic_link, ic_link_off, ic_restart_alt, ic_select_all } from '@/components/icons/paths';
+import {
+  ic_auto_fix_high,
+  ic_crop,
+  ic_link,
+  ic_link_off,
+  ic_restart_alt,
+  ic_select_all,
+} from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
@@ -43,7 +50,10 @@ async function detectContent(file: Blob, pageIndex: number): Promise<Margins | n
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  let minX = width, minY = height, maxX = -1, maxY = -1;
+  let minX = width,
+    minY = height,
+    maxX = -1,
+    maxY = -1;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4;
@@ -69,7 +79,11 @@ async function detectContent(file: Blob, pageIndex: number): Promise<Margins | n
 
 /** Crop PDF — Stitch "Precision Crop & Margin Studio" (5e6e591ade674669a547de34f7e5bb51). */
 export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
-  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
+  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
+    slug,
+    kind: 'pdf',
+    multiple: false,
+  });
   const file = files[0];
   const count = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
   const [unit, setUnit] = useState<Unit>('mm');
@@ -81,7 +95,13 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
   const [detecting, setDetecting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const task = useTask<{ files: ResultFile[]; checksum: string }>();
-  const drag = useRef<{ side: Side | 'move'; x: number; y: number; start: Margins; geo: PreviewGeometry } | null>(null);
+  const drag = useRef<{
+    side: Side | 'move';
+    x: number;
+    y: number;
+    start: Margins;
+    geo: PreviewGeometry;
+  } | null>(null);
   const problem = fileProblem(file);
 
   const scoped = useMemo(() => {
@@ -105,7 +125,9 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
   }, [scope, page, custom, count]);
 
   const setSide = (side: Side, pt: number) =>
-    setMargins((m) => (linked ? { top: pt, right: pt, bottom: pt, left: pt } : { ...m, [side]: Math.max(0, pt) }));
+    setMargins((m) =>
+      linked ? { top: pt, right: pt, bottom: pt, left: pt } : { ...m, [side]: Math.max(0, pt) },
+    );
 
   function startDrag(side: Side | 'move', geo: PreviewGeometry) {
     return (e: ReactPointerEvent<HTMLElement>) => {
@@ -199,7 +221,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={autoDetect}
                 disabled={!count || detecting}
-                className="flex items-center justify-between rounded-xl bg-surface-container-low px-3 py-2 text-left text-label-md font-semibold text-on-surface hover:bg-surface-container disabled:opacity-50"
+                className="bg-surface-container-low text-label-md text-on-surface hover:bg-surface-container flex items-center justify-between rounded-xl px-3 py-2 text-left font-semibold disabled:opacity-50"
               >
                 <span className="flex items-center gap-2">
                   <SvgIcon d={ic_auto_fix_high} size={18} className="text-primary" />
@@ -210,8 +232,15 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 <button
                   key={mm}
                   type="button"
-                  onClick={() => setMargins({ top: mm * MM_TO_PT, right: mm * MM_TO_PT, bottom: mm * MM_TO_PT, left: mm * MM_TO_PT })}
-                  className="rounded-xl bg-surface-container-low px-3 py-2 text-left text-label-md text-on-surface hover:bg-surface-container"
+                  onClick={() =>
+                    setMargins({
+                      top: mm * MM_TO_PT,
+                      right: mm * MM_TO_PT,
+                      bottom: mm * MM_TO_PT,
+                      left: mm * MM_TO_PT,
+                    })
+                  }
+                  className="bg-surface-container-low text-label-md text-on-surface hover:bg-surface-container rounded-xl px-3 py-2 text-left"
                 >
                   Trim {mm} mm from every edge
                 </button>
@@ -224,7 +253,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 aria-pressed={linked}
                 onClick={() => setLinked((l) => !l)}
-                className="flex items-center gap-1 text-label-sm font-semibold text-primary"
+                className="text-label-sm text-primary flex items-center gap-1 font-semibold"
               >
                 <SvgIcon d={linked ? ic_link : ic_link_off} size={16} />
                 {linked ? 'Linked' : 'Independent'}
@@ -249,8 +278,14 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-              <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
+            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+              <AddFilesZone
+                variant="hero"
+                accept={accept}
+                multiple={false}
+                onFiles={add}
+                label="Choose a PDF"
+              />
               {rejected && (
                 <div className="mt-3">
                   <ErrorNotice message={rejected} onDismiss={dismissRejected} />
@@ -260,14 +295,25 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : count > 0 ? (
-            <div className="rounded-2xl bg-inverse-surface p-3 shadow-sm">
-              <StampPreview file={file.file} pageCount={count} page={page} onPageChange={setPage} maxWidth={560} onDark>
+            <div className="bg-inverse-surface rounded-2xl p-3 shadow-sm">
+              <StampPreview
+                file={file.file}
+                pageCount={count}
+                page={page}
+                onPageChange={setPage}
+                maxWidth={560}
+                onDark
+              >
                 {(geo) =>
                   appliesToPreview ? (
-                    <div className="pointer-events-auto absolute inset-0" onPointerMove={onDrag} onPointerUp={() => (drag.current = null)}>
+                    <div
+                      className="pointer-events-auto absolute inset-0"
+                      onPointerMove={onDrag}
+                      onPointerUp={() => (drag.current = null)}
+                    >
                       {/* dim outside the crop box */}
                       <div
-                        className="absolute border-2 border-primary-container bg-transparent shadow-[0_0_0_9999px_rgba(19,27,46,0.55)]"
+                        className="border-primary-container absolute border-2 bg-transparent shadow-[0_0_0_9999px_rgba(19,27,46,0.55)]"
                         style={{
                           left: margins.left * geo.scale,
                           top: margins.top * geo.scale,
@@ -275,14 +321,18 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                           bottom: margins.bottom * geo.scale,
                         }}
                       >
-                        <div className="absolute inset-0 cursor-move" onPointerDown={startDrag('move', geo)} style={{ touchAction: 'none' }} />
+                        <div
+                          className="absolute inset-0 cursor-move"
+                          onPointerDown={startDrag('move', geo)}
+                          style={{ touchAction: 'none' }}
+                        />
                         {(['top', 'right', 'bottom', 'left'] as Side[]).map((side) => (
                           <span
                             key={side}
                             onPointerDown={startDrag(side, geo)}
                             style={{ touchAction: 'none' }}
                             className={cn(
-                              'absolute h-3 w-3 rounded-sm border border-primary-container bg-white',
+                              'border-primary-container absolute h-3 w-3 rounded-sm border bg-white',
                               side === 'top' && '-top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize',
                               side === 'bottom' && '-bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize',
                               side === 'left' && 'top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize',
@@ -290,8 +340,9 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                             )}
                           />
                         ))}
-                        <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded bg-primary-container px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap text-on-primary">
-                          {fmt(geo.widthPt - margins.left - margins.right)} × {fmt(geo.heightPt - margins.top - margins.bottom)} {unit}
+                        <span className="bg-primary-container text-on-primary pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap">
+                          {fmt(geo.widthPt - margins.left - margins.right)} ×{' '}
+                          {fmt(geo.heightPt - margins.top - margins.bottom)} {unit}
                         </span>
                       </div>
                     </div>
@@ -299,7 +350,11 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 }
               </StampPreview>
               <div className="mt-2 flex justify-center gap-2">
-                <button type="button" onClick={() => setMargins(ZERO)} className="flex items-center gap-1 rounded-lg bg-surface-container-lowest/10 px-3 py-1.5 text-label-md text-inverse-on-surface hover:bg-surface-container-lowest/20">
+                <button
+                  type="button"
+                  onClick={() => setMargins(ZERO)}
+                  className="bg-surface-container-lowest/10 text-label-md text-inverse-on-surface hover:bg-surface-container-lowest/20 flex items-center gap-1 rounded-lg px-3 py-1.5"
+                >
                   <SvgIcon d={ic_restart_alt} size={16} /> Reset bounds
                 </button>
               </div>
@@ -308,7 +363,15 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Application scope" icon={ic_select_all} badge={<span className="rounded bg-primary-fixed px-2 py-0.5 text-label-sm text-primary">{pluralize(scoped.pages.length, 'page')}</span>}>
+          <StudioPanel
+            title="Application scope"
+            icon={ic_select_all}
+            badge={
+              <span className="bg-primary-fixed text-label-sm text-primary rounded px-2 py-0.5">
+                {pluralize(scoped.pages.length, 'page')}
+              </span>
+            }
+          >
             <div role="radiogroup" aria-label="Pages to crop" className="flex flex-col gap-1.5">
               {(
                 [
@@ -322,30 +385,53 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={o.id}
                   className={cn(
-                    'flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-label-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
-                    scope === o.id ? 'bg-primary-container text-on-primary' : 'bg-surface-container-low text-on-surface',
+                    'text-label-md has-[:focus-visible]:ring-primary-container flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 has-[:focus-visible]:ring-2',
+                    scope === o.id
+                      ? 'bg-primary-container text-on-primary'
+                      : 'bg-surface-container-low text-on-surface',
                   )}
                 >
                   {o.label}
-                  <input type="radio" name="crop-scope" checked={scope === o.id} onChange={() => setScope(o.id)} className="accent-white" />
+                  <input
+                    type="radio"
+                    name="crop-scope"
+                    checked={scope === o.id}
+                    onChange={() => setScope(o.id)}
+                    className="accent-white"
+                  />
                 </label>
               ))}
-              {scope === 'custom' && <TextSetting label="Pages" value={custom} onChange={setCustom} placeholder="e.g. 1-8, 12" error={scoped.error} />}
+              {scope === 'custom' && (
+                <TextSetting
+                  label="Pages"
+                  value={custom}
+                  onChange={setCustom}
+                  placeholder="e.g. 1-8, 12"
+                  error={scoped.error}
+                />
+              )}
             </div>
-            <ul className="flex flex-col gap-1 text-body-sm text-on-surface-variant">
+            <ul className="text-body-sm text-on-surface-variant flex flex-col gap-1">
               <li>✓ Sets the PDF crop box — lossless and reversible</li>
               <li>✓ Hidden content is not deleted (use Redact for that)</li>
             </ul>
             {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
-            {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
+            {task.state.status === 'error' && (
+              <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+            )}
             {task.state.status === 'done' ? (
-              <ResultCard files={task.state.result.files} checksum={task.state.result.checksum} onDownload={(f) => downloadBlob(f.blob, f.name)} onReset={reset} />
+              <ResultCard
+                files={task.state.result.files}
+                checksum={task.state.result.checksum}
+                onDownload={(f) => downloadBlob(f.blob, f.name)}
+                onReset={reset}
+              />
             ) : (
               <button
                 type="button"
                 onClick={apply}
                 disabled={!count || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
+                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
               >
                 <SvgIcon d={ic_crop} size={20} /> Apply Crop &amp; Download
               </button>

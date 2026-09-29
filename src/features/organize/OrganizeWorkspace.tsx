@@ -78,7 +78,12 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
     const fresh = ready
       .filter((f) => !edits.seen.includes(f.id))
       .flatMap((f) =>
-        Array.from({ length: f.pageCount ?? 0 }, (_, i) => ({ id: `${f.id}:${i}`, fileId: f.id, index: i, rotation: 0 })),
+        Array.from({ length: f.pageCount ?? 0 }, (_, i) => ({
+          id: `${f.id}:${i}`,
+          fileId: f.id,
+          index: i,
+          rotation: 0,
+        })),
       );
     return [...kept, ...fresh];
   }, [edits, ready, fileById]);
@@ -117,7 +122,9 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
   }
 
   const rotate = (delta: number) =>
-    update((list) => list.map((p) => (targetIds.has(p.id) ? { ...p, rotation: (p.rotation + delta + 360) % 360 } : p)));
+    update((list) =>
+      list.map((p) => (targetIds.has(p.id) ? { ...p, rotation: (p.rotation + delta + 360) % 360 } : p)),
+    );
 
   const removeSelected = () => {
     update((list) => list.filter((p) => !selected.has(p.id)));
@@ -180,7 +187,13 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
         bytes = await runPdfTask('updateMetadata', bytes, { removeAll: true });
       }
       const checksum = await sha256Hex(bytes);
-      const suffix = onlySelected ? 'extract' : slug === 'rotate-pdf' ? 'rotated' : slug === 'delete-pdf-pages' ? 'edited' : 'organized';
+      const suffix = onlySelected
+        ? 'extract'
+        : slug === 'rotate-pdf'
+          ? 'rotated'
+          : slug === 'delete-pdf-pages'
+            ? 'edited'
+            : 'organized';
       const name = outputName(`${main ? baseName(main.file.name) : 'document'}_${suffix}`, 'pdf');
       const file = { name, blob: pdfBlob(bytes), detail: pluralize(plan.length, 'page') };
       downloadBlob(file.blob, name);
@@ -201,7 +214,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
   if (!main) {
     return (
       <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
-        <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+        <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
           <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
         </div>
       </div>
@@ -211,29 +224,34 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       {/* Document header */}
-      <div className="mb-3 flex flex-col justify-between gap-3 rounded-2xl bg-surface-container-lowest p-3 shadow-sm md:flex-row md:items-center">
+      <div className="bg-surface-container-lowest mb-3 flex flex-col justify-between gap-3 rounded-2xl p-3 shadow-sm md:flex-row md:items-center">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-fixed text-primary">
+          <span className="bg-primary-fixed text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
             <SvgIcon d={ic_upload_file} size={22} />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-headline-sm text-on-surface" title={main.file.name}>
+            <p className="text-headline-sm text-on-surface truncate" title={main.file.name}>
               {main.file.name}
             </p>
             <p className="text-body-sm text-on-surface-variant">
-              {pluralize(pages.length, 'page')} in output • {pluralize(ready.length, 'source file')} • {formatBytes(sourceSize)}
+              {pluralize(pages.length, 'page')} in output • {pluralize(ready.length, 'source file')} •{' '}
+              {formatBytes(sourceSize)}
             </p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button type="button" onClick={reset} className="rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-primary hover:bg-surface-container-high">
+          <button
+            type="button"
+            onClick={reset}
+            className="bg-surface-container-low text-label-md text-primary hover:bg-surface-container-high rounded-xl px-3 py-2 font-semibold"
+          >
             Start over
           </button>
           <button
             type="button"
             onClick={() => exportPdf(false)}
             disabled={!pages.length || task.running}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-secondary-container disabled:opacity-50"
+            className="bg-primary-container text-label-md text-on-primary hover:bg-secondary-container inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold shadow-sm disabled:opacity-50"
           >
             <SvgIcon d={ic_download} size={18} />
             Save PDF
@@ -242,39 +260,86 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
       </div>
 
       {/* Toolbar */}
-      <div role="toolbar" aria-label="Page actions" className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-container-lowest p-2 shadow-sm">
-        <div className="flex items-center rounded-lg bg-surface-container-low p-0.5">
-          <button type="button" className={toolbarButton} onClick={() => setSelected(new Set(pages.map((p) => p.id)))}>
+      <div
+        role="toolbar"
+        aria-label="Page actions"
+        className="bg-surface-container-lowest mb-3 flex flex-wrap items-center gap-2 rounded-2xl p-2 shadow-sm"
+      >
+        <div className="bg-surface-container-low flex items-center rounded-lg p-0.5">
+          <button
+            type="button"
+            className={toolbarButton}
+            onClick={() => setSelected(new Set(pages.map((p) => p.id)))}
+          >
             Select all ({pages.length})
           </button>
-          <button type="button" className={toolbarButton} onClick={() => setSelected(new Set())} disabled={!selected.size}>
+          <button
+            type="button"
+            className={toolbarButton}
+            onClick={() => setSelected(new Set())}
+            disabled={!selected.size}
+          >
             Clear
           </button>
-          <button type="button" className={toolbarButton} onClick={() => setSelected(new Set(pages.filter((p) => !selected.has(p.id)).map((p) => p.id)))}>
+          <button
+            type="button"
+            className={toolbarButton}
+            onClick={() => setSelected(new Set(pages.filter((p) => !selected.has(p.id)).map((p) => p.id)))}
+          >
             Invert
           </button>
         </div>
-        <button type="button" className={toolbarButton} onClick={() => rotate(-90)} aria-label={selected.size ? 'Rotate selected pages left' : 'Rotate all pages left'} title="Rotate left">
+        <button
+          type="button"
+          className={toolbarButton}
+          onClick={() => rotate(-90)}
+          aria-label={selected.size ? 'Rotate selected pages left' : 'Rotate all pages left'}
+          title="Rotate left"
+        >
           <SvgIcon d={ic_rotate_left} size={18} />
         </button>
-        <button type="button" className={toolbarButton} onClick={() => rotate(90)} aria-label={selected.size ? 'Rotate selected pages right' : 'Rotate all pages right'} title="Rotate right">
+        <button
+          type="button"
+          className={toolbarButton}
+          onClick={() => rotate(90)}
+          aria-label={selected.size ? 'Rotate selected pages right' : 'Rotate all pages right'}
+          title="Rotate right"
+        >
           <SvgIcon d={ic_rotate_right} size={18} />
         </button>
-        <button type="button" className={toolbarButton} onClick={duplicateSelected} disabled={!selected.size} aria-label="Duplicate selected pages" title="Duplicate">
+        <button
+          type="button"
+          className={toolbarButton}
+          onClick={duplicateSelected}
+          disabled={!selected.size}
+          aria-label="Duplicate selected pages"
+          title="Duplicate"
+        >
           <SvgIcon d={ic_content_copy} size={18} />
         </button>
         <button
           type="button"
           onClick={removeSelected}
           disabled={!selected.size}
-          className="inline-flex h-8 items-center gap-1 rounded-lg bg-error-container/60 px-2 text-label-md font-semibold text-on-error-container transition-colors hover:bg-error-container disabled:opacity-40"
+          className="bg-error-container/60 text-label-md text-on-error-container hover:bg-error-container inline-flex h-8 items-center gap-1 rounded-lg px-2 font-semibold transition-colors disabled:opacity-40"
         >
           <SvgIcon d={ic_delete} size={18} /> Delete ({selected.size})
         </button>
-        <button type="button" className={toolbarButton} onClick={() => exportPdf(true)} disabled={!selected.size || task.running}>
+        <button
+          type="button"
+          className={toolbarButton}
+          onClick={() => exportPdf(true)}
+          disabled={!selected.size || task.running}
+        >
           <SvgIcon d={ic_download} size={18} /> Extract selected
         </button>
-        <label htmlFor={insertId} className={cn(toolbarButton, 'cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-container')}>
+        <label
+          htmlFor={insertId}
+          className={cn(
+            toolbarButton,
+            'has-[:focus-visible]:outline-primary-container cursor-pointer has-[:focus-visible]:outline-2',
+          )}
+        >
           <SvgIcon d={ic_add} size={18} /> Insert PDF
           <input
             id={insertId}
@@ -305,9 +370,10 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-3 lg:col-span-9">
-          <p className="flex items-center gap-2 rounded-xl bg-surface-container-high px-3 py-2 text-body-sm text-on-surface">
+          <p className="bg-surface-container-high text-body-sm text-on-surface flex items-center gap-2 rounded-xl px-3 py-2">
             <SvgIcon d={ic_pan_tool} size={18} className="text-primary" />
-            Drag the handle on a page to reorder it (or focus it and use the arrow keys). Shift-click to select a range.
+            Drag the handle on a page to reorder it (or focus it and use the arrow keys). Shift-click to
+            select a range.
           </p>
           {problem && <ErrorNotice message={problem} />}
           <ul className={cn('grid gap-3', DENSITY[density])} aria-label="Pages in output order">
@@ -319,19 +385,19 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                   key={p.id}
                   ref={sortable.itemRef(i)}
                   className={cn(
-                    'group relative flex flex-col gap-1.5 rounded-xl bg-surface-container-lowest p-2 shadow-sm transition-all',
-                    isSelected && 'ring-2 ring-primary-container',
+                    'group bg-surface-container-lowest relative flex flex-col gap-1.5 rounded-xl p-2 shadow-sm transition-all',
+                    isSelected && 'ring-primary-container ring-2',
                     sortable.activeIndex === i && 'scale-[1.02] shadow-xl',
                   )}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <label className="flex cursor-pointer items-center gap-1.5 text-label-sm font-semibold text-on-surface">
+                    <label className="text-label-sm text-on-surface flex cursor-pointer items-center gap-1.5 font-semibold">
                       <input
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => {}}
                         onClick={(e) => toggle(p.id, e.shiftKey)}
-                        className="h-4 w-4 accent-primary"
+                        className="accent-primary h-4 w-4"
                         aria-label={`Select page ${i + 1}`}
                       />
                       P. {String(i + 1).padStart(2, '0')}
@@ -339,7 +405,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                     <button
                       type="button"
                       aria-label={`Move page ${i + 1}. Use arrow keys to reorder.`}
-                      className="cursor-grab rounded p-0.5 text-outline-variant hover:text-on-surface-variant active:cursor-grabbing"
+                      className="text-outline-variant hover:text-on-surface-variant cursor-grab rounded p-0.5 active:cursor-grabbing"
                       {...sortable.handleProps(i)}
                     >
                       <SvgIcon d={ic_drag_indicator} size={18} />
@@ -352,20 +418,32 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                     width={density === 'large' ? 260 : density === 'medium' ? 170 : 120}
                     label={`Page ${i + 1} (source page ${p.index + 1})`}
                     overlay={
-                      <div className="absolute inset-x-0 bottom-0 flex justify-center gap-1 bg-gradient-to-t from-on-surface/40 to-transparent p-1.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+                      <div className="from-on-surface/40 absolute inset-x-0 bottom-0 flex justify-center gap-1 bg-gradient-to-t to-transparent p-1.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                         <button
                           type="button"
                           aria-label={`Rotate page ${i + 1} left`}
-                          onClick={() => update((list) => list.map((x) => (x.id === p.id ? { ...x, rotation: (x.rotation + 270) % 360 } : x)))}
-                          className="flex h-7 w-7 items-center justify-center rounded bg-surface-container-lowest text-on-surface"
+                          onClick={() =>
+                            update((list) =>
+                              list.map((x) =>
+                                x.id === p.id ? { ...x, rotation: (x.rotation + 270) % 360 } : x,
+                              ),
+                            )
+                          }
+                          className="bg-surface-container-lowest text-on-surface flex h-7 w-7 items-center justify-center rounded"
                         >
                           <SvgIcon d={ic_rotate_left} size={16} />
                         </button>
                         <button
                           type="button"
                           aria-label={`Rotate page ${i + 1} right`}
-                          onClick={() => update((list) => list.map((x) => (x.id === p.id ? { ...x, rotation: (x.rotation + 90) % 360 } : x)))}
-                          className="flex h-7 w-7 items-center justify-center rounded bg-surface-container-lowest text-on-surface"
+                          onClick={() =>
+                            update((list) =>
+                              list.map((x) =>
+                                x.id === p.id ? { ...x, rotation: (x.rotation + 90) % 360 } : x,
+                              ),
+                            )
+                          }
+                          className="bg-surface-container-lowest text-on-surface flex h-7 w-7 items-center justify-center rounded"
                         >
                           <SvgIcon d={ic_rotate_right} size={16} />
                         </button>
@@ -373,14 +451,14 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                           type="button"
                           aria-label={`Delete page ${i + 1}`}
                           onClick={() => update((list) => list.filter((x) => x.id !== p.id))}
-                          className="flex h-7 w-7 items-center justify-center rounded bg-error text-on-error"
+                          className="bg-error text-on-error flex h-7 w-7 items-center justify-center rounded"
                         >
                           <SvgIcon d={ic_delete} size={16} />
                         </button>
                       </div>
                     }
                   />
-                  <span className="truncate text-center text-[11px] text-on-surface-variant">
+                  <span className="text-on-surface-variant truncate text-center text-[11px]">
                     {ready.length > 1 ? `${baseName(file.file.name)} • ` : ''}p. {p.index + 1}
                     {p.rotation ? ` • ${p.rotation}°` : ''}
                   </span>
@@ -389,7 +467,13 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
             })}
             <li className="flex">
               <div className="flex w-full">
-                <AddFilesZone accept={accept} multiple onFiles={add} label="Append pages" hint="Add another PDF" />
+                <AddFilesZone
+                  accept={accept}
+                  multiple
+                  onFiles={add}
+                  label="Append pages"
+                  hint="Add another PDF"
+                />
               </div>
             </li>
           </ul>
@@ -411,7 +495,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                     key={r.label}
                     type="button"
                     onClick={() => rotate(r.delta)}
-                    className="flex flex-col items-center gap-1 rounded-lg bg-surface-container-low py-2 text-label-sm text-on-surface hover:bg-surface-container-high"
+                    className="bg-surface-container-low text-label-sm text-on-surface hover:bg-surface-container-high flex flex-col items-center gap-1 rounded-lg py-2"
                   >
                     <SvgIcon d={r.d} size={20} className="text-primary" />
                     {r.label}
@@ -434,7 +518,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={deleteByRange}
                 disabled={!deleteInput.trim()}
-                className="rounded-xl bg-error-container/70 py-2 text-label-md font-semibold text-on-error-container hover:bg-error-container disabled:opacity-50"
+                className="bg-error-container/70 text-label-md text-on-error-container hover:bg-error-container rounded-xl py-2 font-semibold disabled:opacity-50"
               >
                 Delete these pages
               </button>
@@ -444,24 +528,39 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
             title="Assembly Settings"
             icon={ic_tune}
             badge={
-              <span className="rounded bg-primary-fixed px-2 py-0.5 text-label-sm font-semibold text-primary">
+              <span className="bg-primary-fixed text-label-sm text-primary rounded px-2 py-0.5 font-semibold">
                 {selected.size} selected
               </span>
             }
           >
             {selected.size > 0 && (
               <p className="text-label-md text-on-surface">
-                Pages: {formatIndices(pages.map((p, i) => (selected.has(p.id) ? i : -1)).filter((i) => i >= 0))}
+                Pages:{' '}
+                {formatIndices(pages.map((p, i) => (selected.has(p.id) ? i : -1)).filter((i) => i >= 0))}
               </p>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" disabled={!selected.size} onClick={() => moveSelected('first')} className="flex items-center justify-center gap-1 rounded-lg bg-surface-container-low py-2 text-label-sm text-on-surface hover:bg-surface-container-high disabled:opacity-40">
+              <button
+                type="button"
+                disabled={!selected.size}
+                onClick={() => moveSelected('first')}
+                className="bg-surface-container-low text-label-sm text-on-surface hover:bg-surface-container-high flex items-center justify-center gap-1 rounded-lg py-2 disabled:opacity-40"
+              >
                 <SvgIcon d={ic_first_page} size={16} /> To first
               </button>
-              <button type="button" disabled={!selected.size} onClick={() => moveSelected('last')} className="flex items-center justify-center gap-1 rounded-lg bg-surface-container-low py-2 text-label-sm text-on-surface hover:bg-surface-container-high disabled:opacity-40">
+              <button
+                type="button"
+                disabled={!selected.size}
+                onClick={() => moveSelected('last')}
+                className="bg-surface-container-low text-label-sm text-on-surface hover:bg-surface-container-high flex items-center justify-center gap-1 rounded-lg py-2 disabled:opacity-40"
+              >
                 <SvgIcon d={ic_last_page} size={16} /> To last
               </button>
-              <button type="button" onClick={reverse} className="col-span-2 flex items-center justify-center gap-1 rounded-lg bg-surface-container-low py-2 text-label-sm text-on-surface hover:bg-surface-container-high">
+              <button
+                type="button"
+                onClick={reverse}
+                className="bg-surface-container-low text-label-sm text-on-surface hover:bg-surface-container-high col-span-2 flex items-center justify-center gap-1 rounded-lg py-2"
+              >
                 <SvgIcon d={ic_swap_vert} size={16} /> Reverse {selected.size ? 'selected' : 'all'}
               </button>
             </div>
@@ -492,10 +591,17 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                 <SectionLabel>Source files</SectionLabel>
                 <ul className="flex flex-col gap-1">
                   {ready.map((f) => (
-                    <li key={f.id} className="flex items-center justify-between gap-2 rounded-lg bg-surface-container-low px-2 py-1 text-label-sm">
+                    <li
+                      key={f.id}
+                      className="bg-surface-container-low text-label-sm flex items-center justify-between gap-2 rounded-lg px-2 py-1"
+                    >
                       <span className="truncate">{f.file.name}</span>
                       {f.id !== main.id && (
-                        <button type="button" onClick={() => remove(f.id)} className="text-error hover:underline">
+                        <button
+                          type="button"
+                          onClick={() => remove(f.id)}
+                          className="text-error hover:underline"
+                        >
                           Remove
                         </button>
                       )}
@@ -505,15 +611,22 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
               </div>
             )}
             {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
-            {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
+            {task.state.status === 'error' && (
+              <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+            )}
             {task.state.status === 'done' ? (
-              <ResultCard files={task.state.result.files} checksum={task.state.result.checksum} onDownload={(f) => downloadBlob(f.blob, f.name)} onReset={reset} />
+              <ResultCard
+                files={task.state.result.files}
+                checksum={task.state.result.checksum}
+                onDownload={(f) => downloadBlob(f.blob, f.name)}
+                onReset={reset}
+              />
             ) : (
               <button
                 type="button"
                 onClick={() => exportPdf(false)}
                 disabled={!pages.length || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
+                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
               >
                 <SvgIcon d={ic_download} size={20} />
                 Save {pluralize(pages.length, 'page')} as PDF

@@ -42,9 +42,12 @@ test.describe('Merge PDF', () => {
   test('flags password-protected or invalid files instead of failing silently', async ({ page }) => {
     await page.goto('/merge-pdf');
     const tool = page.getByRole('region', { name: 'Merge PDF tool' });
-    await tool.locator('input[type="file"]').first().setInputFiles([
-      { name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not really a pdf') },
-    ]);
+    await tool
+      .locator('input[type="file"]')
+      .first()
+      .setInputFiles([
+        { name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not really a pdf') },
+      ]);
     await expect(page.getByText('Not a readable PDF')).toBeVisible();
     await expect(page.getByRole('button', { name: /Merge & Download PDF/ })).toBeDisabled();
   });

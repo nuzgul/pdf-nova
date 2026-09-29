@@ -27,7 +27,15 @@ async function pdfWithImages() {
   // A "JPEG" image stream (content is opaque to the compressor thanks to the fake codec).
   const jpegRef = ctx.register(
     PDFRawStream.of(
-      ctx.obj({ Type: 'XObject', Subtype: 'Image', Width: 400, Height: 200, BitsPerComponent: 8, ColorSpace: 'DeviceRGB', Filter: 'DCTDecode' }),
+      ctx.obj({
+        Type: 'XObject',
+        Subtype: 'Image',
+        Width: 400,
+        Height: 200,
+        BitsPerComponent: 8,
+        ColorSpace: 'DeviceRGB',
+        Filter: 'DCTDecode',
+      }),
       fakeJpeg(20_000),
     ),
   );

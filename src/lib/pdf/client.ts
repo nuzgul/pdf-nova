@@ -19,7 +19,10 @@ const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Err
 
 function getWorker(): Worker {
   if (worker) return worker;
-  worker = new Worker(new URL('./pdf.worker.ts', import.meta.url), { type: 'module', name: 'pdf-now-engine' });
+  worker = new Worker(new URL('./pdf.worker.ts', import.meta.url), {
+    type: 'module',
+    name: 'pdf-now-engine',
+  });
   worker.onmessage = (event: MessageEvent<PdfTaskResponse>) => {
     const msg = event.data;
     const entry = pending.get(msg.id);
@@ -31,7 +34,12 @@ function getWorker(): Worker {
   worker.onerror = () => {
     // Worker crashed (e.g. out of memory): fail everything in flight and start fresh next time.
     for (const entry of pending.values()) {
-      entry.reject(new PdfTaskError('WORKER_CRASHED', 'Your browser ran out of memory processing this file. Try fewer or smaller files.'));
+      entry.reject(
+        new PdfTaskError(
+          'WORKER_CRASHED',
+          'Your browser ran out of memory processing this file. Try fewer or smaller files.',
+        ),
+      );
     }
     pending.clear();
     worker?.terminate();
@@ -51,7 +59,10 @@ function collectTransfers(value: unknown, out: Transferable[] = []): Transferabl
  * Run a PDF operation in the engine worker. Input Uint8Arrays are transferred
  * (zero-copy) and must not be reused by the caller afterwards.
  */
-export function runPdfTask<K extends PdfTaskName>(task: K, ...args: PdfTaskArgs<K>): Promise<PdfTaskResult<K>> {
+export function runPdfTask<K extends PdfTaskName>(
+  task: K,
+  ...args: PdfTaskArgs<K>
+): Promise<PdfTaskResult<K>> {
   const id = nextId++;
   const request: PdfTaskRequest<K> = { id, task, args };
   return new Promise((resolve, reject) => {

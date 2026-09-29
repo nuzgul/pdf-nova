@@ -54,7 +54,12 @@ export function PageGrid({
               overlay={renderOverlay?.(i)}
             />
             <span className="flex items-center justify-between gap-1 px-1 text-[11px] whitespace-nowrap">
-              <span className={cn('font-semibold', state.selected ? 'text-on-surface' : 'text-on-surface-variant')}>
+              <span
+                className={cn(
+                  'font-semibold',
+                  state.selected ? 'text-on-surface' : 'text-on-surface-variant',
+                )}
+              >
                 p. {i + 1}
               </span>
               {state.accent && state.selected ? (
@@ -62,14 +67,16 @@ export function PageGrid({
                   {state.accent.label}
                 </span>
               ) : (
-                <span className="text-[10px] text-on-surface-variant">{state.caption ?? (state.selected ? '' : 'Excluded')}</span>
+                <span className="text-on-surface-variant text-[10px]">
+                  {state.caption ?? (state.selected ? '' : 'Excluded')}
+                </span>
               )}
             </span>
             <SvgIcon
               d={state.selected ? ic_check_circle : ic_do_not_disturb_on}
               size={18}
               className={cn(
-                'absolute top-2 right-2 rounded-full bg-surface-container-lowest',
+                'bg-surface-container-lowest absolute top-2 right-2 rounded-full',
                 state.selected ? 'text-primary' : 'text-outline',
               )}
             />
@@ -77,13 +84,20 @@ export function PageGrid({
         );
         const classes = cn(
           'relative flex w-full flex-col gap-1 rounded-lg p-1.5 text-left transition-all',
-          state.selected ? 'bg-surface-container-lowest shadow-sm ring-2' : 'bg-surface-container-low opacity-80',
+          state.selected
+            ? 'bg-surface-container-lowest shadow-sm ring-2'
+            : 'bg-surface-container-low opacity-80',
           state.selected ? (state.accent?.ring ?? 'ring-primary-container') : 'ring-0',
         );
         return (
           <li key={i}>
             {onToggle ? (
-              <button type="button" aria-pressed={state.selected} onClick={() => onToggle(i)} className={classes}>
+              <button
+                type="button"
+                aria-pressed={state.selected}
+                onClick={() => onToggle(i)}
+                className={classes}
+              >
                 {body}
               </button>
             ) : (
@@ -98,8 +112,20 @@ export function PageGrid({
 
 /** Colour cycle for output parts (Stitch: Chunk A/B/C/…). */
 export const PART_ACCENTS = [
-  { ring: 'ring-primary-container', badge: 'bg-primary-fixed text-on-primary-fixed', dot: 'bg-primary-container' },
-  { ring: 'ring-secondary-container', badge: 'bg-secondary-fixed text-on-secondary-fixed', dot: 'bg-secondary-container' },
-  { ring: 'ring-tertiary-container', badge: 'bg-tertiary-fixed text-on-tertiary-fixed', dot: 'bg-tertiary-container' },
+  {
+    ring: 'ring-primary-container',
+    badge: 'bg-primary-fixed text-on-primary-fixed',
+    dot: 'bg-primary-container',
+  },
+  {
+    ring: 'ring-secondary-container',
+    badge: 'bg-secondary-fixed text-on-secondary-fixed',
+    dot: 'bg-secondary-container',
+  },
+  {
+    ring: 'ring-tertiary-container',
+    badge: 'bg-tertiary-fixed text-on-tertiary-fixed',
+    dot: 'bg-tertiary-container',
+  },
   { ring: 'ring-amber-500', badge: 'bg-amber-100 text-amber-900', dot: 'bg-amber-500' },
 ] as const;

@@ -38,7 +38,10 @@ export default async function ToolPage({ params }: PageProps<'/[tool]'>) {
   const related = relatedTools(tool);
   const availability = Object.fromEntries(related.map((r) => [r.slug, isToolAvailable(r)]));
   const alternatives = [...related, ...TOOLS.filter((t) => t.category === tool.category)]
-    .filter((t, i, all) => t.slug !== tool.slug && isToolAvailable(t) && all.findIndex((x) => x.slug === t.slug) === i)
+    .filter(
+      (t, i, all) =>
+        t.slug !== tool.slug && isToolAvailable(t) && all.findIndex((x) => x.slug === t.slug) === i,
+    )
     .slice(0, 4);
 
   return (

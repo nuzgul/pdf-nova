@@ -19,7 +19,12 @@ export const PRICING_MATRIX: MatrixSection[] = [
   {
     title: 'Processing',
     rows: [
-      { feature: 'In-browser tools (merge, split, compress…)', free: 'Unlimited', pro: 'Unlimited', enterprise: 'Unlimited' },
+      {
+        feature: 'In-browser tools (merge, split, compress…)',
+        free: 'Unlimited',
+        pro: 'Unlimited',
+        enterprise: 'Unlimited',
+      },
       {
         feature: 'Cloud processing file size',
         free: mb(PLANS.free.limits.cloudFileMb),

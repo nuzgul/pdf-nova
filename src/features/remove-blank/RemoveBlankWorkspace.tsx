@@ -1,7 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ic_bar_chart, ic_delete_sweep, ic_description, ic_download, ic_filter_alt } from '@/components/icons/paths';
+import {
+  ic_bar_chart,
+  ic_delete_sweep,
+  ic_description,
+  ic_download,
+  ic_filter_alt,
+} from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
@@ -25,7 +31,11 @@ const pct = (v: number) => `${(v * 100).toFixed(v < 0.001 ? 3 : 2)}%`;
 
 /** Remove Blank Pages — Stitch "Remove Blank Pages Quality Triage Studio" (33f43855eed14007adaed7017db0e0d5). */
 export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
-  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
+  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
+    slug,
+    kind: 'pdf',
+    multiple: false,
+  });
   const file = files[0];
   const count = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
   const [ink, setInk] = useState<(number | null)[]>([]);
@@ -92,9 +102,17 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
       s('Reading file…');
       const bytes = await fileBytes(file.file);
       s(`Removing ${pluralize(blank.size, 'page')}…`);
-      const out = await runPdfTask('organize', bytes, keep.map((index) => ({ index })));
+      const out = await runPdfTask(
+        'organize',
+        bytes,
+        keep.map((index) => ({ index })),
+      );
       const checksum = await sha256Hex(out);
-      const f = { name: outputName(`${baseName(file.file.name)}_cleaned`, 'pdf'), blob: pdfBlob(out), detail: pluralize(keep.length, 'page') };
+      const f = {
+        name: outputName(`${baseName(file.file.name)}_cleaned`, 'pdf'),
+        blob: pdfBlob(out),
+        detail: pluralize(keep.length, 'page'),
+      };
       downloadBlob(f.blob, f.name);
       return { files: [f], checksum };
     });
@@ -106,9 +124,16 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
       `Threshold: ink coverage <= ${pct(threshold)}${ignoreEdges ? ' (page edges ignored)' : ''}`,
       '',
       'Page\tInk coverage\tAction',
-      ...Array.from({ length: count }, (_, i) => `${i + 1}\t${ink[i] === null || ink[i] === undefined ? 'n/a' : pct(ink[i]!)}\t${blank.has(i) ? 'REMOVED' : 'kept'}`),
+      ...Array.from(
+        { length: count },
+        (_, i) =>
+          `${i + 1}\t${ink[i] === null || ink[i] === undefined ? 'n/a' : pct(ink[i]!)}\t${blank.has(i) ? 'REMOVED' : 'kept'}`,
+      ),
     ];
-    downloadBlob(new Blob([lines.join('\n')], { type: 'text/plain' }), outputName(`${file ? baseName(file.file.name) : 'document'}_blank_pages_log`, 'txt'));
+    downloadBlob(
+      new Blob([lines.join('\n')], { type: 'text/plain' }),
+      outputName(`${file ? baseName(file.file.name) : 'document'}_blank_pages_log`, 'txt'),
+    );
   }
 
   function reset() {
@@ -130,12 +155,15 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
         <div className="flex flex-col gap-4 lg:col-span-3">
           <StudioPanel title="Detection settings" icon={ic_filter_alt}>
             <p className="text-body-sm text-on-surface-variant">
-              Pages whose ink coverage is at or below the threshold are marked as blank. Review before removing.
+              Pages whose ink coverage is at or below the threshold are marked as blank. Review before
+              removing.
             </p>
             <label className="flex flex-col gap-1">
-              <span className="flex items-center justify-between text-label-md text-on-surface">
+              <span className="text-label-md text-on-surface flex items-center justify-between">
                 Ink coverage threshold
-                <span className="rounded-lg bg-primary-fixed px-2 py-0.5 font-semibold text-primary">{pct(threshold)}</span>
+                <span className="bg-primary-fixed text-primary rounded-lg px-2 py-0.5 font-semibold">
+                  {pct(threshold)}
+                </span>
               </span>
               <input
                 type="range"
@@ -146,7 +174,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
                 className="accent-primary"
                 aria-valuetext={pct(threshold)}
               />
-              <span className="flex justify-between text-[11px] text-on-surface-variant">
+              <span className="text-on-surface-variant flex justify-between text-[11px]">
                 <span>Strict</span>
                 <span>Permissive</span>
               </span>
@@ -158,17 +186,33 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
               description="Skips scanner borders, hole punches and edge shadows."
             />
           </StudioPanel>
-          <StudioPanel title="Detection result" icon={ic_bar_chart} badge={<span className="rounded bg-error-container px-2 py-0.5 text-label-sm font-semibold text-on-error-container">{pluralize(blank.size, 'blank')}</span>}>
+          <StudioPanel
+            title="Detection result"
+            icon={ic_bar_chart}
+            badge={
+              <span className="bg-error-container text-label-sm text-on-error-container rounded px-2 py-0.5 font-semibold">
+                {pluralize(blank.size, 'blank')}
+              </span>
+            }
+          >
             <p className="text-body-sm text-on-surface-variant">
-              {analysing ? `Analysing pages… ${ink.filter((v) => v !== null).length} of ${count}` : `${pluralize(count, 'page')} analysed on this device.`}
+              {analysing
+                ? `Analysing pages… ${ink.filter((v) => v !== null).length} of ${count}`
+                : `${pluralize(count, 'page')} analysed on this device.`}
             </p>
           </StudioPanel>
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-              <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
+            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+              <AddFilesZone
+                variant="hero"
+                accept={accept}
+                multiple={false}
+                onFiles={add}
+                label="Choose a PDF"
+              />
               {rejected && (
                 <div className="mt-3">
                   <ErrorNotice message={rejected} onDismiss={dismissRejected} />
@@ -178,10 +222,12 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : count > 0 ? (
-            <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+            <div className="bg-surface-container-lowest flex flex-col gap-3 rounded-xl p-3 shadow-sm">
               <div className="flex items-center justify-between">
                 <h2 className="text-title-md text-on-surface">Page triage</h2>
-                <span className="text-label-sm text-on-surface-variant">Click a page to keep or remove it</span>
+                <span className="text-label-sm text-on-surface-variant">
+                  Click a page to keep or remove it
+                </span>
               </div>
               <div className="max-h-[900px] overflow-y-auto pr-1">
                 <PageGrid
@@ -195,7 +241,11 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
                     caption: blank.has(i) ? `Remove${ink[i] != null ? ` · ${pct(ink[i]!)}` : ''}` : undefined,
                     accent:
                       ink[i] != null
-                        ? { ring: 'ring-surface-container-high', badge: 'bg-surface-container-low text-on-surface-variant', label: `${pct(ink[i]!)} ink` }
+                        ? {
+                            ring: 'ring-surface-container-high',
+                            badge: 'bg-surface-container-low text-on-surface-variant',
+                            label: `${pct(ink[i]!)} ink`,
+                          }
                         : undefined,
                   })}
                 />
@@ -206,11 +256,13 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-3">
           <StudioPanel title="Summary" icon={ic_description}>
-            <div className="flex items-center justify-between rounded-xl bg-surface-container-low p-3">
+            <div className="bg-surface-container-low flex items-center justify-between rounded-xl p-3">
               <div>
                 <SectionLabel>Original</SectionLabel>
                 <p className="text-title-sm text-on-surface">{pluralize(count, 'page')}</p>
-                <p className="text-label-sm text-on-surface-variant">{file ? formatBytes(file.file.size) : '—'}</p>
+                <p className="text-label-sm text-on-surface-variant">
+                  {file ? formatBytes(file.file.size) : '—'}
+                </p>
               </div>
               <span aria-hidden="true">→</span>
               <div className="text-right">
@@ -221,19 +273,28 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
             {blank.size > 0 && (
               <div className="flex flex-col gap-1.5">
                 <SectionLabel>Pages to remove</SectionLabel>
-                <p className="rounded-lg bg-error-container/40 px-2 py-1.5 text-label-md text-on-error-container">{formatIndices([...blank])}</p>
+                <p className="bg-error-container/40 text-label-md text-on-error-container rounded-lg px-2 py-1.5">
+                  {formatIndices([...blank])}
+                </p>
               </div>
             )}
             {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
-            {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
+            {task.state.status === 'error' && (
+              <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+            )}
             {task.state.status === 'done' ? (
-              <ResultCard files={task.state.result.files} checksum={task.state.result.checksum} onDownload={(f) => downloadBlob(f.blob, f.name)} onReset={reset} />
+              <ResultCard
+                files={task.state.result.files}
+                checksum={task.state.result.checksum}
+                onDownload={(f) => downloadBlob(f.blob, f.name)}
+                onReset={reset}
+              />
             ) : (
               <button
                 type="button"
                 onClick={apply}
                 disabled={!blank.size || analysing || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
+                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
               >
                 <SvgIcon d={ic_delete_sweep} size={20} />
                 Remove {pluralize(blank.size, 'blank page')} &amp; Download
@@ -243,7 +304,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
               type="button"
               onClick={downloadLog}
               disabled={!count || analysing}
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2.5 text-label-md font-semibold text-on-surface hover:bg-surface-container-high disabled:opacity-50"
+              className="bg-surface-container-low text-label-md text-on-surface hover:bg-surface-container-high flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 font-semibold disabled:opacity-50"
             >
               <SvgIcon d={ic_download} size={18} /> Download removal log
             </button>

@@ -8,7 +8,15 @@ import { openPdf, renderPage } from '@/lib/pdf/render';
  * and compressed renders are stacked and a range slider reveals one or the
  * other. Keyboard accessible through the native range input.
  */
-export function BeforeAfter({ before, after, page = 1 }: { before: Blob; after: Blob | null; page?: number }) {
+export function BeforeAfter({
+  before,
+  after,
+  page = 1,
+}: {
+  before: Blob;
+  after: Blob | null;
+  page?: number;
+}) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const beforeRef = useRef<HTMLCanvasElement>(null);
@@ -29,10 +37,12 @@ export function BeforeAfter({ before, after, page = 1 }: { before: Blob; after: 
     let cancelled = false;
     (async () => {
       const a = await openPdf(before);
-      if (!cancelled && a.ok && beforeRef.current) await renderPage(a.doc, page, beforeRef.current, width).catch(() => {});
+      if (!cancelled && a.ok && beforeRef.current)
+        await renderPage(a.doc, page, beforeRef.current, width).catch(() => {});
       if (after) {
         const b = await openPdf(after);
-        if (!cancelled && b.ok && afterRef.current) await renderPage(b.doc, page, afterRef.current, width).catch(() => {});
+        if (!cancelled && b.ok && afterRef.current)
+          await renderPage(b.doc, page, afterRef.current, width).catch(() => {});
       }
     })();
     return () => {
@@ -42,7 +52,10 @@ export function BeforeAfter({ before, after, page = 1 }: { before: Blob; after: 
 
   return (
     <div ref={box} className="flex w-full flex-col items-center gap-2">
-      <div className="relative overflow-hidden rounded-xl bg-white shadow-lg" style={{ width: width || undefined }}>
+      <div
+        className="relative overflow-hidden rounded-xl bg-white shadow-lg"
+        style={{ width: width || undefined }}
+      >
         <canvas ref={beforeRef} className="block h-auto w-full" role="img" aria-label="Original page" />
         {after && (
           <canvas
@@ -55,14 +68,25 @@ export function BeforeAfter({ before, after, page = 1 }: { before: Blob; after: 
         )}
         {after && (
           <>
-            <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-primary-container" style={{ left: `${split}%` }} aria-hidden="true" />
-            <span className="absolute top-2 left-2 rounded-full bg-on-surface/70 px-2 py-0.5 text-[11px] text-white">Original</span>
-            <span className="absolute top-2 right-2 rounded-full bg-primary-container px-2 py-0.5 text-[11px] text-on-primary">Compressed</span>
+            <div
+              className="bg-primary-container pointer-events-none absolute inset-y-0 w-0.5"
+              style={{ left: `${split}%` }}
+              aria-hidden="true"
+            />
+            <span className="bg-on-surface/70 absolute top-2 left-2 rounded-full px-2 py-0.5 text-[11px] text-white">
+              Original
+            </span>
+            <span className="bg-primary-container text-on-primary absolute top-2 right-2 rounded-full px-2 py-0.5 text-[11px]">
+              Compressed
+            </span>
           </>
         )}
       </div>
       {after && (
-        <label htmlFor={id} className="flex w-full max-w-md items-center gap-2 text-label-sm text-on-surface-variant">
+        <label
+          htmlFor={id}
+          className="text-label-sm text-on-surface-variant flex w-full max-w-md items-center gap-2"
+        >
           Original
           <input
             id={id}
@@ -71,7 +95,7 @@ export function BeforeAfter({ before, after, page = 1 }: { before: Blob; after: 
             max={100}
             value={split}
             onChange={(e) => setSplit(Number(e.target.value))}
-            className="flex-1 accent-primary"
+            className="accent-primary flex-1"
             aria-label="Compare original and compressed"
           />
           Compressed

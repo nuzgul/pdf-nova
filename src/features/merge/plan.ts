@@ -17,7 +17,13 @@ export function buildPlan(file: WorkFile, rangeText: string, rotations: Record<n
   const all = Array.from({ length: count }, (_, i) => i);
   if (!rangeText.trim()) return { file, rangeText, rangeError: null, pages: all, rotations };
   try {
-    return { file, rangeText, rangeError: null, pages: rangesToIndices(parseRanges(rangeText, count)), rotations };
+    return {
+      file,
+      rangeText,
+      rangeError: null,
+      pages: rangesToIndices(parseRanges(rangeText, count)),
+      rotations,
+    };
   } catch (err) {
     return { file, rangeText, rangeError: (err as Error).message, pages: all, rotations };
   }

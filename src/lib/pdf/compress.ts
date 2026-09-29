@@ -5,15 +5,7 @@
  * (OffscreenCanvas in the browser worker, a fake in unit tests).
  */
 import { unzlibSync } from 'fflate';
-import {
-  PDFArray,
-  PDFDict,
-  PDFName,
-  PDFNumber,
-  PDFRawStream,
-  PDFRef,
-  type PDFObject,
-} from 'pdf-lib';
+import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, PDFRef, type PDFObject } from 'pdf-lib';
 import { LEVEL_PRESETS, type CompressionLevel } from './compress-presets';
 import { loadPdf, PdfOpError } from './ops';
 
@@ -38,7 +30,14 @@ export interface ImageCodec {
   /** Re-encode a JPEG, scaled so neither side exceeds `maxDimension`. */
   recompressJpeg(jpeg: Uint8Array, maxDimension: number, quality: number): Promise<EncodedImage | null>;
   /** Encode raw 8-bit RGB or gray pixels as JPEG, scaled to `maxDimension`. */
-  encodeRaw(pixels: Uint8Array, width: number, height: number, channels: 1 | 3, maxDimension: number, quality: number): Promise<EncodedImage | null>;
+  encodeRaw(
+    pixels: Uint8Array,
+    width: number,
+    height: number,
+    channels: 1 | 3,
+    maxDimension: number,
+    quality: number,
+  ): Promise<EncodedImage | null>;
 }
 
 export interface EncodedImage {
@@ -106,10 +105,18 @@ export function unpredictPng(data: Uint8Array, width: number, colors: number): U
       const upLeft = r > 0 && i >= bpp ? out[prev + i - bpp] : 0;
       let v: number;
       switch (type) {
-        case 0: v = raw; break;
-        case 1: v = raw + left; break;
-        case 2: v = raw + up; break;
-        case 3: v = raw + ((left + up) >> 1); break;
+        case 0:
+          v = raw;
+          break;
+        case 1:
+          v = raw + left;
+          break;
+        case 2:
+          v = raw + up;
+          break;
+        case 3:
+          v = raw + ((left + up) >> 1);
+          break;
         case 4: {
           const p = left + up - upLeft;
           const pa = Math.abs(p - left);
@@ -127,7 +134,11 @@ export function unpredictPng(data: Uint8Array, width: number, colors: number): U
   return out;
 }
 
-export async function compressPdf(bytes: Uint8Array, options: CompressOptions, codec: ImageCodec): Promise<CompressResult> {
+export async function compressPdf(
+  bytes: Uint8Array,
+  options: CompressOptions,
+  codec: ImageCodec,
+): Promise<CompressResult> {
   const preset = LEVEL_PRESETS[options.level];
   if (!preset) throw new PdfOpError('INVALID_INPUT', 'Unknown compression level.');
   const maxDimension = options.maxDimension ?? preset.maxDimension;
@@ -161,17 +172,32 @@ export async function compressPdf(bytes: Uint8Array, options: CompressOptions, c
     try {
       if (f.length === 1 && f[0] === '/DCTDecode') {
         encoded = await codec.recompressJpeg(original, maxDimension, quality);
-      } else if (preset.convertLossless && f.length === 1 && f[0] === '/FlateDecode' && original.length > 60_000) {
+      } else if (
+        preset.convertLossless &&
+        f.length === 1 &&
+        f[0] === '/FlateDecode' &&
+        original.length > 60_000
+      ) {
         let pixels: Uint8Array = unzlibSync(original);
         const parms = dict.lookup(PDFName.of('DecodeParms'));
-        const predictor = parms instanceof PDFDict ? (parms.lookup(PDFName.of('Predictor')) as PDFNumber | undefined)?.asNumber() ?? 1 : 1;
+        const predictor =
+          parms instanceof PDFDict
+            ? ((parms.lookup(PDFName.of('Predictor')) as PDFNumber | undefined)?.asNumber() ?? 1)
+            : 1;
         if (predictor >= 10) {
           const unpredicted = unpredictPng(pixels, w, channels);
           if (!unpredicted) continue;
           pixels = unpredicted;
         } else if (predictor !== 1) continue;
         if (pixels.length < w * h * channels) continue;
-        encoded = await codec.encodeRaw(pixels.subarray(0, w * h * channels), w, h, channels, maxDimension, quality);
+        encoded = await codec.encodeRaw(
+          pixels.subarray(0, w * h * channels),
+          w,
+          h,
+          channels,
+          maxDimension,
+          quality,
+        );
       }
     } catch {
       encoded = null; // corrupt or unsupported image data — keep the original
@@ -244,5 +270,12 @@ export async function analyzePdf(bytes: Uint8Array): Promise<PdfComposition> {
     } else if (fontFiles.has(ref.toString())) fonts += size;
   }
   const total = bytes.byteLength;
-  return { total, images, fonts, other: Math.max(0, total - images - fonts), imageCount, pageCount: doc.getPageCount() };
+  return {
+    total,
+    images,
+    fonts,
+    other: Math.max(0, total - images - fonts),
+    imageCount,
+    pageCount: doc.getPageCount(),
+  };
 }

@@ -121,7 +121,13 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     perSeat: true,
     minimumSeats: 5,
     features: PRO_FEATURES,
-    limits: { cloudFileMb: 10240, batchFiles: 1000, storageGb: 1024, aiDailyRequests: null, historyDays: 365 },
+    limits: {
+      cloudFileMb: 10240,
+      batchFiles: 1000,
+      storageGb: 1024,
+      aiDailyRequests: null,
+      historyDays: 365,
+    },
     highlights: [
       'Everything in Pro',
       'Centralized team administration',

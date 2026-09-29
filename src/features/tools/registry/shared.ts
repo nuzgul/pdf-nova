@@ -3,10 +3,14 @@ import type { ToolBenefit, ToolFaq } from '../types';
 /** Reusable, truthful copy blocks. Keep tool-specific copy in each registry file. */
 
 export const ACCEPT_PDF = 'application/pdf,.pdf';
-export const ACCEPT_IMAGES = 'image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp';
-export const ACCEPT_WORD = '.doc,.docx,.odt,.rtf,.txt,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-export const ACCEPT_EXCEL = '.xls,.xlsx,.ods,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-export const ACCEPT_POWERPOINT = '.ppt,.pptx,.odp,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation';
+export const ACCEPT_IMAGES =
+  'image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp';
+export const ACCEPT_WORD =
+  '.doc,.docx,.odt,.rtf,.txt,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+export const ACCEPT_EXCEL =
+  '.xls,.xlsx,.ods,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+export const ACCEPT_POWERPOINT =
+  '.ppt,.pptx,.odp,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation';
 
 export const benefitLocal: ToolBenefit = {
   icon: 'lock',

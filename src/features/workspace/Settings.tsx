@@ -22,16 +22,18 @@ export function CheckboxSetting({
   badge?: ReactNode;
 }) {
   return (
-    <label className={cn('flex cursor-pointer items-start gap-1.5', disabled && 'cursor-not-allowed opacity-60')}>
+    <label
+      className={cn('flex cursor-pointer items-start gap-1.5', disabled && 'cursor-not-allowed opacity-60')}
+    >
       <input
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 rounded accent-primary"
+        className="accent-primary mt-0.5 h-4 w-4 shrink-0 rounded"
       />
       <span className="flex flex-col">
-        <span className="flex items-center gap-1.5 text-label-md font-medium text-on-surface">
+        <span className="text-label-md text-on-surface flex items-center gap-1.5 font-medium">
           {title}
           {badge}
         </span>
@@ -58,7 +60,7 @@ export function SelectSetting<T extends string>({
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-label-md font-medium text-on-surface">
+      <label htmlFor={id} className="text-label-md text-on-surface font-medium">
         {label}
       </label>
       <div className="relative">
@@ -67,7 +69,7 @@ export function SelectSetting<T extends string>({
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value as T)}
-          className="w-full appearance-none rounded-lg bg-surface-container-low px-2 py-2 pr-8 text-label-md text-on-surface focus:bg-surface-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container disabled:opacity-60"
+          className="bg-surface-container-low text-label-md text-on-surface focus:bg-surface-container focus-visible:ring-primary-container w-full appearance-none rounded-lg px-2 py-2 pr-8 focus:outline-none focus-visible:ring-2 disabled:opacity-60"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>
@@ -78,7 +80,7 @@ export function SelectSetting<T extends string>({
         <SvgIcon
           d={ic_expand_more}
           size={16}
-          className="pointer-events-none absolute top-2.5 right-2 text-on-surface-variant"
+          className="text-on-surface-variant pointer-events-none absolute top-2.5 right-2"
         />
       </div>
     </div>
@@ -115,7 +117,7 @@ export function TextSetting({
   const errId = `${id}-err`;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-label-md font-medium text-on-surface">
+      <label htmlFor={id} className="text-label-md text-on-surface font-medium">
         {label}
       </label>
       <div className="relative">
@@ -132,13 +134,13 @@ export function TextSetting({
           aria-describedby={error ? errId : undefined}
           onChange={(e) => onChange(e.target.value)}
           className={cn(
-            'h-10 w-full rounded-lg bg-surface-container-low px-3 text-label-md text-on-surface outline-none transition-all placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40',
+            'bg-surface-container-low text-label-md text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-primary-container/40 h-10 w-full rounded-lg px-3 transition-all outline-none focus:ring-2',
             suffix && 'pr-10',
-            error && 'ring-2 ring-error/60',
+            error && 'ring-error/60 ring-2',
           )}
         />
         {suffix && (
-          <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-label-sm text-on-surface-variant">
+          <span className="text-label-sm text-on-surface-variant pointer-events-none absolute top-1/2 right-3 -translate-y-1/2">
             {suffix}
           </span>
         )}
@@ -167,7 +169,11 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex items-center gap-1 rounded-lg bg-surface-container-low p-1">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="bg-surface-container-low flex items-center gap-1 rounded-lg p-1"
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -177,10 +183,10 @@ export function Segmented<T extends string>({
           disabled={o.disabled}
           onClick={() => onChange(o.value)}
           className={cn(
-            'flex items-center gap-1 rounded px-2.5 py-1 text-label-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+            'text-label-sm flex items-center gap-1 rounded px-2.5 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-60',
             value === o.value
-              ? 'bg-primary font-semibold text-on-primary shadow-sm'
-              : 'font-medium text-on-surface-variant hover:text-on-surface',
+              ? 'bg-primary text-on-primary font-semibold shadow-sm'
+              : 'text-on-surface-variant hover:text-on-surface font-medium',
           )}
         >
           {o.label}

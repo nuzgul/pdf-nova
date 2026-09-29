@@ -46,7 +46,11 @@ const MAX_PIXELS = 36_000_000;
 
 /** PDF to JPG / PNG — Stitch "PDF to Image & High-Res Raster Studio" (c34ceae4a8b24dfb9b1a6c2661c54847). */
 export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
-  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
+  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
+    slug,
+    kind: 'pdf',
+    multiple: false,
+  });
   const file = files[0];
   const count = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
   const [format, setFormat] = useState<Format>(slug === 'pdf-to-png' ? 'image/png' : 'image/jpeg');
@@ -116,7 +120,14 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
         if (vp.width * vp.height * s * s > MAX_PIXELS) s = Math.sqrt(MAX_PIXELS / (vp.width * vp.height));
         let blob: Blob;
         try {
-          blob = await renderPageToBlob(opened.doc, index + 1, s, format, 0.92, transparent && format !== 'image/jpeg');
+          blob = await renderPageToBlob(
+            opened.doc,
+            index + 1,
+            s,
+            format,
+            0.92,
+            transparent && format !== 'image/jpeg',
+          );
         } catch {
           throw new UserFacingError('Your browser could not create an image this large. Try a lower DPI.');
         }
@@ -158,7 +169,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       {file && (
         <div className="mb-4 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-          <div className="min-w-0 max-w-xl flex-1">
+          <div className="max-w-xl min-w-0 flex-1">
             <SourceFileCard file={file} onRemove={reset} />
           </div>
           {count > 0 && (
@@ -169,7 +180,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                   setSelected(new Set(Array.from({ length: count }, (_, i) => i)));
                   setScope('selected');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-on-surface hover:bg-surface-container-high"
+                className="bg-surface-container-low text-label-md text-on-surface hover:bg-surface-container-high inline-flex items-center gap-1.5 rounded-xl px-3 py-2 font-semibold"
               >
                 <SvgIcon d={ic_check_box} size={18} /> Select all ({count})
               </button>
@@ -177,9 +188,10 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={convert}
                 disabled={!pages.length || task.running}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-secondary-container disabled:opacity-50"
+                className="bg-primary-container text-label-md text-on-primary hover:bg-secondary-container inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold shadow-sm disabled:opacity-50"
               >
-                <SvgIcon d={ic_photo_library} size={18} /> Convert {pluralize(pages.length, 'page')} to {ext.toUpperCase()}
+                <SvgIcon d={ic_photo_library} size={18} /> Convert {pluralize(pages.length, 'page')} to{' '}
+                {ext.toUpperCase()}
               </button>
             </div>
           )}
@@ -196,8 +208,10 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={f.id}
                   className={cn(
-                    'flex cursor-pointer items-start gap-2 rounded-xl p-2.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
-                    format === f.id ? 'bg-primary-fixed/50 ring-1 ring-primary-container/30' : 'bg-surface-container-low hover:bg-surface-container',
+                    'has-[:focus-visible]:ring-primary-container flex cursor-pointer items-start gap-2 rounded-xl p-2.5 transition-colors has-[:focus-visible]:ring-2',
+                    format === f.id
+                      ? 'bg-primary-fixed/50 ring-primary-container/30 ring-1'
+                      : 'bg-surface-container-low hover:bg-surface-container',
                   )}
                 >
                   <input
@@ -205,14 +219,14 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                     name="format"
                     checked={format === f.id}
                     onChange={() => setFormat(f.id)}
-                    className="mt-1 accent-primary"
+                    className="accent-primary mt-1"
                   />
                   <span className="flex flex-1 flex-col">
-                    <span className="text-label-md font-semibold text-on-surface">{f.title}</span>
+                    <span className="text-label-md text-on-surface font-semibold">{f.title}</span>
                     <span className="text-body-sm text-on-surface-variant">{f.body}</span>
                   </span>
                   {f.badge && (
-                    <span className="rounded bg-surface-container-high px-1.5 py-0.5 text-[10px] font-semibold text-on-surface-variant">
+                    <span className="bg-surface-container-high text-on-surface-variant rounded px-1.5 py-0.5 text-[10px] font-semibold">
                       {f.badge}
                     </span>
                   )}
@@ -222,7 +236,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
             <div className="flex flex-col gap-2 pt-1">
               <div className="flex items-center justify-between">
                 <SectionLabel>Resolution</SectionLabel>
-                <span className="text-label-sm font-semibold text-primary">{dpi} DPI</span>
+                <span className="text-label-sm text-primary font-semibold">{dpi} DPI</span>
               </div>
               <div role="radiogroup" aria-label="Resolution" className="grid grid-cols-2 gap-2">
                 {DPIS.map((d) => (
@@ -234,23 +248,38 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                     onClick={() => setDpi(d.dpi)}
                     className={cn(
                       'flex flex-col items-start rounded-xl px-3 py-2 text-left transition-colors',
-                      dpi === d.dpi ? 'bg-primary-container text-on-primary' : 'bg-surface-container-low text-on-surface hover:bg-surface-container',
+                      dpi === d.dpi
+                        ? 'bg-primary-container text-on-primary'
+                        : 'bg-surface-container-low text-on-surface hover:bg-surface-container',
                     )}
                   >
                     <span className="text-label-md font-semibold">{d.dpi} DPI</span>
-                    <span className={cn('text-label-sm', dpi === d.dpi ? 'text-on-primary-container' : 'text-on-surface-variant')}>{d.label}</span>
+                    <span
+                      className={cn(
+                        'text-label-sm',
+                        dpi === d.dpi ? 'text-on-primary-container' : 'text-on-surface-variant',
+                      )}
+                    >
+                      {d.label}
+                    </span>
                   </button>
                 ))}
               </div>
-              <div className="flex items-center justify-between rounded-xl bg-surface-container-low px-3 py-2">
+              <div className="bg-surface-container-low flex items-center justify-between rounded-xl px-3 py-2">
                 <span className="flex flex-col">
-                  <span className="text-label-sm text-on-surface-variant">Pixel output (page {active + 1})</span>
-                  <span className="text-title-sm text-on-surface">{px ? `${px.w.toLocaleString('en-US')} × ${px.h.toLocaleString('en-US')} px` : '—'}</span>
+                  <span className="text-label-sm text-on-surface-variant">
+                    Pixel output (page {active + 1})
+                  </span>
+                  <span className="text-title-sm text-on-surface">
+                    {px ? `${px.w.toLocaleString('en-US')} × ${px.h.toLocaleString('en-US')} px` : '—'}
+                  </span>
                 </span>
                 <SvgIcon d={ic_aspect_ratio} size={20} className="text-on-surface-variant" />
               </div>
               {clamped && (
-                <p className="text-body-sm text-amber-800">Very large pages are capped at about 36 megapixels to stay within browser limits.</p>
+                <p className="text-body-sm text-amber-800">
+                  Very large pages are capped at about 36 megapixels to stay within browser limits.
+                </p>
               )}
             </div>
             <CheckboxSetting
@@ -258,7 +287,11 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
               onChange={setTransparent}
               disabled={format === 'image/jpeg'}
               title="Transparent background"
-              description={format === 'image/jpeg' ? 'Not available for JPEG.' : 'Leave the page background transparent instead of white.'}
+              description={
+                format === 'image/jpeg'
+                  ? 'Not available for JPEG.'
+                  : 'Leave the page background transparent instead of white.'
+              }
             />
           </StudioPanel>
         </div>
@@ -266,8 +299,14 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
         {/* Preview + page selection */}
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-              <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
+            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+              <AddFilesZone
+                variant="hero"
+                accept={accept}
+                multiple={false}
+                onFiles={add}
+                label="Choose a PDF"
+              />
               {rejected && (
                 <div className="mt-3">
                   <ErrorNotice message={rejected} onDismiss={dismissRejected} />
@@ -276,19 +315,26 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
             </div>
           ) : (
             <>
-              <div className="flex flex-col gap-2 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+              <div className="bg-surface-container-lowest flex flex-col gap-2 rounded-xl p-3 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <h2 className="flex items-center gap-2 text-title-md text-on-surface">
-                    <span className="h-2 w-2 rounded-full bg-primary-container" aria-hidden="true" />
+                  <h2 className="text-title-md text-on-surface flex items-center gap-2">
+                    <span className="bg-primary-container h-2 w-2 rounded-full" aria-hidden="true" />
                     Preview: Page {active + 1}
                   </h2>
-                  <span className="text-label-sm text-on-surface-variant">Click a page below to preview it</span>
+                  <span className="text-label-sm text-on-surface-variant">
+                    Click a page below to preview it
+                  </span>
                 </div>
                 {problem ? (
                   <ErrorNotice message={problem} />
                 ) : (
-                  <div className="flex max-h-[560px] items-center justify-center overflow-auto rounded-lg bg-surface-container-low p-4">
-                    <canvas ref={previewRef} className="h-auto max-w-full bg-white shadow-md" aria-label={`Preview of page ${active + 1}`} role="img" />
+                  <div className="bg-surface-container-low flex max-h-[560px] items-center justify-center overflow-auto rounded-lg p-4">
+                    <canvas
+                      ref={previewRef}
+                      className="h-auto max-w-full bg-white shadow-md"
+                      aria-label={`Preview of page ${active + 1}`}
+                      role="img"
+                    />
                   </div>
                 )}
               </div>
@@ -339,21 +385,35 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={o.id}
                   className={cn(
-                    'flex cursor-pointer flex-col rounded-xl px-3 py-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
+                    'has-[:focus-visible]:ring-primary-container flex cursor-pointer flex-col rounded-xl px-3 py-2 has-[:focus-visible]:ring-2',
                     scope === o.id ? 'bg-primary-fixed/50' : 'bg-surface-container-low',
                   )}
                 >
-                  <span className="flex items-center gap-2 text-label-md text-on-surface">
-                    <input type="radio" name="scope" checked={scope === o.id} onChange={() => setScope(o.id)} className="accent-primary" />
+                  <span className="text-label-md text-on-surface flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="scope"
+                      checked={scope === o.id}
+                      onChange={() => setScope(o.id)}
+                      className="accent-primary"
+                    />
                     {o.label}
                   </span>
                   {o.id === 'selected' && scope === 'selected' && selected.size > 0 && (
-                    <span className="pl-6 text-label-sm text-primary">Pages {formatIndices([...selected])}</span>
+                    <span className="text-label-sm text-primary pl-6">
+                      Pages {formatIndices([...selected])}
+                    </span>
                   )}
                 </label>
               ))}
               {scope === 'range' && (
-                <TextSetting label="Pages" value={range} onChange={setRange} placeholder="e.g. 1-3, 5" error={rangeResult.error} />
+                <TextSetting
+                  label="Pages"
+                  value={range}
+                  onChange={setRange}
+                  placeholder="e.g. 1-3, 5"
+                  error={rangeResult.error}
+                />
               )}
             </div>
             <TextSetting
@@ -362,7 +422,13 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
               onChange={setPattern}
               hint={
                 <>
-                  Tokens {'{name}'} and {'{n}'} — e.g. <span className="font-mono">{pattern.replaceAll('{name}', file ? baseName(file.file.name) : 'document').replaceAll('{n}', '1')}.{ext}</span>
+                  Tokens {'{name}'} and {'{n}'} — e.g.{' '}
+                  <span className="font-mono">
+                    {pattern
+                      .replaceAll('{name}', file ? baseName(file.file.name) : 'document')
+                      .replaceAll('{n}', '1')}
+                    .{ext}
+                  </span>
                 </>
               }
             />
@@ -373,7 +439,9 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
               description="Recommended for more than one page. Otherwise each image downloads separately."
             />
             {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
-            {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
+            {task.state.status === 'error' && (
+              <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+            )}
             {task.state.status === 'done' ? (
               <ResultCard
                 title="Images ready"
@@ -383,7 +451,8 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 extra={
                   task.state.result.files.length > 12 ? (
                     <p className="text-label-sm text-on-surface-variant">
-                      Total {formatBytes(task.state.result.files[0].blob.size)} • {task.state.result.files.length - 1} images
+                      Total {formatBytes(task.state.result.files[0].blob.size)} •{' '}
+                      {task.state.result.files.length - 1} images
                     </p>
                   ) : undefined
                 }
@@ -393,10 +462,12 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={convert}
                 disabled={!file || !pages.length || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-secondary-container disabled:opacity-50"
+                className="bg-primary-container text-title-sm text-on-primary hover:bg-secondary-container flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
               >
                 <SvgIcon d={ic_folder_zip} size={20} />
-                {pages.length > 1 && zip ? `Convert & Download ZIP (${pages.length})` : `Convert & Download ${ext.toUpperCase()}`}
+                {pages.length > 1 && zip
+                  ? `Convert & Download ZIP (${pages.length})`
+                  : `Convert & Download ${ext.toUpperCase()}`}
               </button>
             )}
           </StudioPanel>

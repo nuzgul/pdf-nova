@@ -39,7 +39,7 @@ export function MergeCollation({
   const starts = plans.map((_, i) => plans.slice(0, i).reduce((n, p) => n + p.pages.length, 0));
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+    <div className="bg-surface-container-lowest flex flex-col gap-3 rounded-xl p-3 shadow-sm">
       <div className="flex flex-col justify-between gap-1.5 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-title-md text-on-surface">Visual Collation &amp; Page Flow</h2>
@@ -58,7 +58,8 @@ export function MergeCollation({
               disabled: true,
               label: (
                 <>
-                  Duplex Interleave <span className="rounded bg-primary-fixed px-1 text-[10px] text-primary">PRO</span>
+                  Duplex Interleave{' '}
+                  <span className="bg-primary-fixed text-primary rounded px-1 text-[10px]">PRO</span>
                 </>
               ),
             },
@@ -66,7 +67,7 @@ export function MergeCollation({
         />
       </div>
 
-      <div className="flex items-center justify-between rounded-lg bg-surface-container-low px-3 py-1.5 text-label-sm text-on-surface-variant">
+      <div className="bg-surface-container-low text-label-sm text-on-surface-variant flex items-center justify-between rounded-lg px-3 py-1.5">
         <span className="flex items-center gap-1.5">
           <SvgIcon d={ic_view_stream} size={16} className="text-primary" />
           Displaying {pluralize(totalPages, 'page')} across {pluralize(plans.length, 'document')}
@@ -78,7 +79,10 @@ export function MergeCollation({
           const start = starts[docIndex];
           const end = start + plan.pages.length;
           const isExpanded = expanded.has(plan.file.id);
-          const visible = isExpanded || plan.pages.length <= PREVIEW_LIMIT ? plan.pages : plan.pages.slice(0, PREVIEW_LIMIT - 1);
+          const visible =
+            isExpanded || plan.pages.length <= PREVIEW_LIMIT
+              ? plan.pages
+              : plan.pages.slice(0, PREVIEW_LIMIT - 1);
           const hidden = plan.pages.length - visible.length;
           const next = plans[docIndex + 1];
           return (
@@ -94,7 +98,7 @@ export function MergeCollation({
                   {visible.map((pageIndex, i) => (
                     <li
                       key={`${pageIndex}-${i}`}
-                      className="group relative flex flex-col gap-1 rounded-lg bg-surface-container-low p-1.5 shadow-sm transition-shadow hover:shadow"
+                      className="group bg-surface-container-low relative flex flex-col gap-1 rounded-lg p-1.5 shadow-sm transition-shadow hover:shadow"
                     >
                       <PageThumbnail
                         file={plan.file.file}
@@ -103,12 +107,12 @@ export function MergeCollation({
                         width={150}
                         label={`Page ${pageIndex + 1} of ${plan.file.file.name}`}
                         overlay={
-                          <div className="absolute inset-0 flex items-center justify-center gap-1 bg-primary/80 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+                          <div className="bg-primary/80 absolute inset-0 flex items-center justify-center gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                             <button
                               type="button"
                               onClick={() => onRotate(plan.file.id, pageIndex)}
                               aria-label={`Rotate page ${pageIndex + 1} of document ${docIndex + 1}`}
-                              className="flex h-7 w-7 items-center justify-center rounded bg-surface-container-lowest text-on-surface transition-transform hover:scale-110"
+                              className="bg-surface-container-lowest text-on-surface flex h-7 w-7 items-center justify-center rounded transition-transform hover:scale-110"
                             >
                               <SvgIcon d={ic_rotate_right} size={16} />
                             </button>
@@ -116,7 +120,7 @@ export function MergeCollation({
                               type="button"
                               onClick={() => onExclude(plan.file.id, pageIndex)}
                               aria-label={`Leave out page ${pageIndex + 1} of document ${docIndex + 1}`}
-                              className="flex h-7 w-7 items-center justify-center rounded bg-error text-on-error transition-transform hover:scale-110"
+                              className="bg-error text-on-error flex h-7 w-7 items-center justify-center rounded transition-transform hover:scale-110"
                             >
                               <SvgIcon d={ic_close} size={16} />
                             </button>
@@ -124,21 +128,25 @@ export function MergeCollation({
                         }
                       />
                       <div className="flex items-center justify-between px-1">
-                        <span className="text-[10px] font-semibold text-on-surface">Page {start + i + 1}</span>
-                        <span className="text-[10px] text-on-surface-variant">
+                        <span className="text-on-surface text-[10px] font-semibold">
+                          Page {start + i + 1}
+                        </span>
+                        <span className="text-on-surface-variant text-[10px]">
                           Doc {pad(docIndex + 1)} • P{pageIndex + 1}
                         </span>
                       </div>
                     </li>
                   ))}
                   {hidden > 0 && (
-                    <li className="flex flex-col items-center justify-center gap-1 rounded-lg bg-surface-container-high p-1.5 text-center">
-                      <span className="text-title-sm font-bold text-primary">+{hidden}</span>
-                      <span className="text-[11px] text-on-surface-variant">More pages in Doc {pad(docIndex + 1)}</span>
+                    <li className="bg-surface-container-high flex flex-col items-center justify-center gap-1 rounded-lg p-1.5 text-center">
+                      <span className="text-title-sm text-primary font-bold">+{hidden}</span>
+                      <span className="text-on-surface-variant text-[11px]">
+                        More pages in Doc {pad(docIndex + 1)}
+                      </span>
                       <button
                         type="button"
                         onClick={() => onToggleExpanded(plan.file.id)}
-                        className="mt-1 rounded bg-surface-container-lowest px-2 py-0.5 text-[10px] font-semibold text-primary shadow-sm transition-colors hover:bg-surface"
+                        className="bg-surface-container-lowest text-primary hover:bg-surface mt-1 rounded px-2 py-0.5 text-[10px] font-semibold shadow-sm transition-colors"
                       >
                         Expand all
                       </button>
@@ -150,7 +158,7 @@ export function MergeCollation({
                 <button
                   type="button"
                   onClick={() => onToggleExpanded(plan.file.id)}
-                  className="self-end text-label-sm font-semibold text-primary hover:underline"
+                  className="text-label-sm text-primary self-end font-semibold hover:underline"
                 >
                   Collapse
                 </button>
@@ -158,9 +166,9 @@ export function MergeCollation({
               {next && (
                 <div className="relative my-1.5 flex items-center justify-center">
                   <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                    <div className="h-0.5 w-full bg-primary/10" />
+                    <div className="bg-primary/10 h-0.5 w-full" />
                   </div>
-                  <p className="relative flex items-center gap-1.5 rounded-full bg-primary-fixed px-3 py-1 text-label-sm font-semibold text-on-primary-fixed shadow-sm">
+                  <p className="bg-primary-fixed text-label-sm text-on-primary-fixed relative flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold shadow-sm">
                     <SvgIcon d={ic_arrow_downward} size={14} />
                     Page {end} → Page {end + 1} (Doc {pad(docIndex + 1)} → Doc {pad(docIndex + 2)})
                   </p>
@@ -188,13 +196,13 @@ function DocHeader({
   const inputId = `range-${plan.file.id}`;
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-container-high px-3 py-1.5">
+      <div className="bg-surface-container-high flex items-center justify-between gap-2 rounded-lg px-3 py-1.5">
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-          <span className="truncate text-label-md font-semibold text-on-surface">
+          <span className="bg-primary h-2.5 w-2.5 shrink-0 rounded-full" aria-hidden="true" />
+          <span className="text-label-md text-on-surface truncate font-semibold">
             Document {pad(docNumber)}: {plan.file.file.name}
           </span>
-          <span className="shrink-0 text-label-sm text-on-surface-variant">
+          <span className="text-label-sm text-on-surface-variant shrink-0">
             ({pluralize(plan.file.pageCount ?? 0, 'page')})
           </span>
         </div>
@@ -209,7 +217,7 @@ function DocHeader({
             placeholder={`1-${plan.file.pageCount ?? ''}`}
             aria-invalid={plan.rangeError ? true : undefined}
             onChange={(e) => onRangeChange(e.target.value)}
-            className="w-24 rounded bg-surface-container-lowest px-1.5 py-0.5 text-center text-label-sm text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="bg-surface-container-lowest text-label-sm text-on-surface focus-visible:ring-primary-container w-24 rounded px-1.5 py-0.5 text-center focus:outline-none focus-visible:ring-2"
           />
           {(plan.rangeText || Object.keys(plan.rotations).length > 0) && (
             <button
@@ -217,16 +225,16 @@ function DocHeader({
               onClick={onReset}
               aria-label={`Reset document ${docNumber}`}
               title="Reset range and rotation"
-              className="rounded p-0.5 text-on-surface-variant hover:text-on-surface"
+              className="text-on-surface-variant hover:text-on-surface rounded p-0.5"
             >
               <SvgIcon d={ic_undo} size={16} />
             </button>
           )}
         </div>
       </div>
-      {plan.rangeError && <p className="px-1 text-body-sm text-error">{plan.rangeError}</p>}
+      {plan.rangeError && <p className="text-body-sm text-error px-1">{plan.rangeError}</p>}
       {!plan.rangeError && plan.pages.length === 0 && (
-        <p className="px-1 text-body-sm text-on-surface-variant">All pages of this document are left out.</p>
+        <p className="text-body-sm text-on-surface-variant px-1">All pages of this document are left out.</p>
       )}
     </div>
   );

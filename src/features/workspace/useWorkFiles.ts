@@ -66,7 +66,11 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
       const tooBig = ok.filter((f) => f.size > maxBytes);
       const accepted = ok.filter((f) => f.size <= maxBytes);
       if (ok.length < list.length) {
-        setRejected(kind === 'pdf' ? 'Only PDF files can be added here.' : 'Only JPG, PNG, WebP, GIF and BMP images can be added here.');
+        setRejected(
+          kind === 'pdf'
+            ? 'Only PDF files can be added here.'
+            : 'Only JPG, PNG, WebP, GIF and BMP images can be added here.',
+        );
       } else if (tooBig.length > 0) {
         setRejected(`Files over ${siteConfig.localMaxFileMb} MB can't be processed in the browser.`);
       } else {
@@ -131,5 +135,15 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
   // Release pdf.js documents when leaving the tool.
   useEffect(() => () => filesRef.current.forEach((f) => void closePdf(f.file)), []);
 
-  return { files, add, remove, clear, move, sort, reverse, rejected, dismissRejected: () => setRejected(null) };
+  return {
+    files,
+    add,
+    remove,
+    clear,
+    move,
+    sort,
+    reverse,
+    rejected,
+    dismissRejected: () => setRejected(null),
+  };
 }

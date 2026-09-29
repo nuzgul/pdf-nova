@@ -16,7 +16,10 @@ import {
 } from './ops';
 
 /** Build a test PDF whose pages are labelled "<label>-<n>" (visible via widths). */
-async function makePdf(pages: number, opts: { size?: [number, number]; label?: string; rotate?: number } = {}) {
+async function makePdf(
+  pages: number,
+  opts: { size?: [number, number]; label?: string; rotate?: number } = {},
+) {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   for (let i = 0; i < pages; i++) {
@@ -122,8 +125,12 @@ describe('assemblePages', () => {
   });
 
   it('rejects unknown sources and pages', async () => {
-    await expect(assemblePages([await makePdf(1)], [{ source: 0, index: 3 }])).rejects.toThrow(/does not exist/);
-    await expect(assemblePages([await makePdf(1)], [{ source: 2, index: 0 }])).rejects.toThrow(/Unknown source/);
+    await expect(assemblePages([await makePdf(1)], [{ source: 0, index: 3 }])).rejects.toThrow(
+      /does not exist/,
+    );
+    await expect(assemblePages([await makePdf(1)], [{ source: 2, index: 0 }])).rejects.toThrow(
+      /Unknown source/,
+    );
   });
 });
 
@@ -162,15 +169,18 @@ describe('cropPdf / resizePdf', () => {
 
 describe('stamping', () => {
   it('adds page numbers without changing page count', async () => {
-    const out = await addPageNumbers(await makePdf(3), { position: 'bottom-center', format: 'Page {n} of {total}' });
+    const out = await addPageNumbers(await makePdf(3), {
+      position: 'bottom-center',
+      format: 'Page {n} of {total}',
+    });
     expect((await PDFDocument.load(out)).getPageCount()).toBe(3);
     expect(out.byteLength).toBeGreaterThan(0);
   });
 
   it('requires {n} in the format', async () => {
-    await expect(addPageNumbers(await makePdf(1), { position: 'bottom-center', format: 'Page' })).rejects.toThrow(
-      /\{n\}/,
-    );
+    await expect(
+      addPageNumbers(await makePdf(1), { position: 'bottom-center', format: 'Page' }),
+    ).rejects.toThrow(/\{n\}/);
   });
 
   it('supports header texts and tokens', async () => {
@@ -222,8 +232,9 @@ describe('imagesToPdf', () => {
   });
 
   it('rejects unreadable images', async () => {
-    await expect(imagesToPdf([{ bytes: new Uint8Array([1, 2, 3]), type: 'image/jpeg' }], { pageSize: 'fit' })).rejects
-      .toMatchObject({ code: 'UNSUPPORTED' });
+    await expect(
+      imagesToPdf([{ bytes: new Uint8Array([1, 2, 3]), type: 'image/jpeg' }], { pageSize: 'fit' }),
+    ).rejects.toMatchObject({ code: 'UNSUPPORTED' });
   });
 });
 

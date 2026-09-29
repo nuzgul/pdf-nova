@@ -1,7 +1,14 @@
 'use client';
 
 import type { HTMLAttributes, Ref } from 'react';
-import { ic_close, ic_drag_indicator, ic_image, ic_lock, ic_picture_as_pdf, ic_warning } from '@/components/icons/paths';
+import {
+  ic_close,
+  ic_drag_indicator,
+  ic_image,
+  ic_lock,
+  ic_picture_as_pdf,
+  ic_warning,
+} from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { cn } from '@/lib/utils/cn';
 import { formatBytes, pluralize } from '@/lib/utils/format';
@@ -42,15 +49,15 @@ export function FileRow({
     <li
       ref={itemRef}
       className={cn(
-        'group flex items-center gap-1.5 rounded-lg bg-surface-container-lowest p-1.5 shadow-sm transition-colors hover:bg-surface-container-low',
-        dragging && 'ring-2 ring-primary-container',
+        'group bg-surface-container-lowest hover:bg-surface-container-low flex items-center gap-1.5 rounded-lg p-1.5 shadow-sm transition-colors',
+        dragging && 'ring-primary-container ring-2',
       )}
     >
       {handleProps && (
         <button
           type="button"
           aria-label={`Reorder ${file.file.name} (position ${index + 1}). Use arrow keys to move.`}
-          className="cursor-grab rounded text-outline-variant group-hover:text-on-surface-variant active:cursor-grabbing"
+          className="text-outline-variant group-hover:text-on-surface-variant cursor-grab rounded active:cursor-grabbing"
           {...handleProps}
         >
           <SvgIcon d={ic_drag_indicator} size={18} />
@@ -59,25 +66,39 @@ export function FileRow({
       <span
         className={cn(
           'flex h-7 w-7 shrink-0 items-center justify-center rounded',
-          problem ? 'bg-amber-100 text-amber-800' : file.kind === 'pdf' ? 'bg-error/10 text-error' : 'bg-primary/10 text-primary',
+          problem
+            ? 'bg-amber-100 text-amber-800'
+            : file.kind === 'pdf'
+              ? 'bg-error/10 text-error'
+              : 'bg-primary/10 text-primary',
         )}
       >
         <SvgIcon
-          d={file.status === 'encrypted' ? ic_lock : problem ? ic_warning : file.kind === 'pdf' ? ic_picture_as_pdf : ic_image}
+          d={
+            file.status === 'encrypted'
+              ? ic_lock
+              : problem
+                ? ic_warning
+                : file.kind === 'pdf'
+                  ? ic_picture_as_pdf
+                  : ic_image
+          }
           size={16}
         />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-label-md font-medium text-on-surface" title={file.file.name}>
+        <p className="text-label-md text-on-surface truncate font-medium" title={file.file.name}>
           {file.file.name}
         </p>
-        <p className={cn('text-label-sm', problem ? 'text-amber-800' : 'text-on-surface-variant')}>{secondary}</p>
+        <p className={cn('text-label-sm', problem ? 'text-amber-800' : 'text-on-surface-variant')}>
+          {secondary}
+        </p>
       </div>
       <button
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${file.file.name}`}
-        className="rounded p-0.5 text-outline-variant hover:text-error"
+        className="text-outline-variant hover:text-error rounded p-0.5"
       >
         <SvgIcon d={ic_close} size={16} />
       </button>

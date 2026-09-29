@@ -24,7 +24,11 @@ export const createTools: ToolDefinition[] = [
       intro:
         'Start from a professionally designed template, fill in your details and download a polished PDF. No design software or word processor needed.',
     },
-    howTo: ['Pick a template from the gallery.', 'Fill in the fields and adjust the design.', 'Download your PDF.'],
+    howTo: [
+      'Pick a template from the gallery.',
+      'Fill in the fields and adjust the design.',
+      'Download your PDF.',
+    ],
     benefits: [
       {
         icon: 'dashboard_customize',

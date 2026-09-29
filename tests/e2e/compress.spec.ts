@@ -27,7 +27,10 @@ test('Compress PDF shrinks an image-heavy PDF locally', async ({ page }) => {
   const input = Buffer.from(await doc.save());
 
   const tool = page.getByRole('region', { name: 'Compress PDF tool' });
-  await tool.locator('input[type="file"]').first().setInputFiles({ name: 'photo.pdf', mimeType: 'application/pdf', buffer: input });
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: 'photo.pdf', mimeType: 'application/pdf', buffer: input });
   await expect(tool.getByText(/1 image across 1 page/)).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent('download'),

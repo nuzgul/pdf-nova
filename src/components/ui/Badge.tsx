@@ -27,7 +27,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-label-sm font-semibold whitespace-nowrap',
+        'text-label-sm inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap',
         tones[tone],
         className,
       )}
@@ -59,7 +59,7 @@ export function Eyebrow({
   return (
     <span
       className={cn(
-        'inline-flex w-fit items-center gap-1 rounded-full bg-surface-container-high px-3 py-1 text-section-header uppercase tracking-wider',
+        'bg-surface-container-high text-section-header inline-flex w-fit items-center gap-1 rounded-full px-3 py-1 tracking-wider uppercase',
         tone === 'primary' && 'text-primary',
         tone === 'tertiary' && 'text-tertiary',
         tone === 'neutral' && 'text-on-surface',

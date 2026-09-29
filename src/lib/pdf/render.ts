@@ -76,7 +76,10 @@ export async function renderPage(
   const page = await doc.getPage(pageNumber);
   const base = page.getViewport({ scale: 1, rotation: (page.rotate + extraRotation) % 360 });
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const viewport = page.getViewport({ scale: (cssWidth / base.width) * dpr, rotation: (page.rotate + extraRotation) % 360 });
+  const viewport = page.getViewport({
+    scale: (cssWidth / base.width) * dpr,
+    rotation: (page.rotate + extraRotation) % 360,
+  });
   canvas.width = Math.floor(viewport.width);
   canvas.height = Math.floor(viewport.height);
   await page.render({ canvas, viewport }).promise;
@@ -122,7 +125,9 @@ export async function extractPageTexts(
   for (let i = 1; i <= r.doc.numPages; i++) {
     const page = await r.doc.getPage(i);
     const content = await page.getTextContent();
-    const items = content.items.filter((it): it is typeof it & { str: string; transform: number[] } => 'str' in it);
+    const items = content.items.filter(
+      (it): it is typeof it & { str: string; transform: number[] } => 'str' in it,
+    );
     pages.push({ page: i, lines: itemsToLines(items) });
     page.cleanup();
     onProgress?.(i, r.doc.numPages);

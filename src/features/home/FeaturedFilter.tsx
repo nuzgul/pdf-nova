@@ -32,7 +32,11 @@ export function FeaturedFilter({
     <div className="flex flex-col gap-8">
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         {header}
-        <div role="group" aria-label="Filter tools" className="scrollbar-none flex items-center gap-2 overflow-x-auto pb-1">
+        <div
+          role="group"
+          aria-label="Filter tools"
+          className="flex scrollbar-none items-center gap-2 overflow-x-auto pb-1"
+        >
           {chips.map((chip) => {
             const active = chip.id === filter;
             return (
@@ -42,7 +46,7 @@ export function FeaturedFilter({
                 aria-pressed={active}
                 onClick={() => setFilter(chip.id)}
                 className={cn(
-                  'shrink-0 rounded-xl px-4 py-2 text-label-md transition-colors',
+                  'text-label-md shrink-0 rounded-xl px-4 py-2 transition-colors',
                   active
                     ? 'bg-primary-container text-on-primary shadow-sm'
                     : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface',

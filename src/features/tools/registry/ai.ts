@@ -52,15 +52,23 @@ export const aiTools: ToolDefinition[] = [
       'Type a question about the document.',
       'Read the answer and click a citation to jump to the source page.',
     ],
-    benefits: [benefitCitations, benefitAiPrivacy, {
-      icon: 'bolt',
-      title: 'Faster than scrolling',
-      body: 'Locate definitions, obligations, figures and dates across hundreds of pages without reading every one.',
-    }],
-    faqs: [faqAiData, faqAiAccuracy, {
-      q: 'Does it work with scanned PDFs?',
-      a: 'The AI reads the text layer of the PDF. For scans, run OCR PDF first so the text is available.',
-    }],
+    benefits: [
+      benefitCitations,
+      benefitAiPrivacy,
+      {
+        icon: 'bolt',
+        title: 'Faster than scrolling',
+        body: 'Locate definitions, obligations, figures and dates across hundreds of pages without reading every one.',
+      },
+    ],
+    faqs: [
+      faqAiData,
+      faqAiAccuracy,
+      {
+        q: 'Does it work with scanned PDFs?',
+        a: 'The AI reads the text layer of the PDF. For scans, run OCR PDF first so the text is available.',
+      },
+    ],
     related: ['summarize-pdf', 'ask-multiple-pdfs', 'translate-pdf', 'pdf-to-text'],
   },
   {
@@ -86,12 +94,20 @@ export const aiTools: ToolDefinition[] = [
       intro:
         'Load a set of contracts, research papers or reports and ask one question across all of them. Answers name the document and page behind every statement.',
     },
-    howTo: ['Add several PDFs.', 'Ask a question that spans the documents.', 'Follow the citations to each source.'],
-    benefits: [benefitCitations, benefitAiPrivacy, {
-      icon: 'compare',
-      title: 'Compare at a glance',
-      body: 'Ask how terms, results or figures differ between documents and get a side-by-side answer.',
-    }],
+    howTo: [
+      'Add several PDFs.',
+      'Ask a question that spans the documents.',
+      'Follow the citations to each source.',
+    ],
+    benefits: [
+      benefitCitations,
+      benefitAiPrivacy,
+      {
+        icon: 'compare',
+        title: 'Compare at a glance',
+        body: 'Ask how terms, results or figures differ between documents and get a side-by-side answer.',
+      },
+    ],
     faqs: [faqAiData, faqAiAccuracy],
     related: ['ask-pdf', 'compare-pdf', 'summarize-pdf', 'merge-pdf'],
   },
@@ -119,15 +135,23 @@ export const aiTools: ToolDefinition[] = [
         'Get the gist of a long report, paper or contract in seconds. Choose a short overview, bullet-point key takeaways or an action-item list — each with page references.',
     },
     howTo: ['Open a PDF.', 'Choose the summary style and length.', 'Read, copy or export the summary.'],
-    benefits: [benefitCitations, benefitAiPrivacy, {
-      icon: 'tune',
-      title: 'Summaries your way',
-      body: 'Pick an executive overview, detailed section-by-section notes or a checklist of decisions and deadlines.',
-    }],
-    faqs: [faqAiData, faqAiAccuracy, {
-      q: 'How long can the PDF be?',
-      a: 'Long documents are processed in sections and then combined, so reports of several hundred pages are supported.',
-    }],
+    benefits: [
+      benefitCitations,
+      benefitAiPrivacy,
+      {
+        icon: 'tune',
+        title: 'Summaries your way',
+        body: 'Pick an executive overview, detailed section-by-section notes or a checklist of decisions and deadlines.',
+      },
+    ],
+    faqs: [
+      faqAiData,
+      faqAiAccuracy,
+      {
+        q: 'How long can the PDF be?',
+        a: 'Long documents are processed in sections and then combined, so reports of several hundred pages are supported.',
+      },
+    ],
     related: ['ask-pdf', 'pdf-study-guide', 'translate-pdf', 'pdf-to-text'],
   },
   {
@@ -153,20 +177,31 @@ export const aiTools: ToolDefinition[] = [
       intro:
         'Translate contracts, manuals and research papers while keeping the page structure. Read the original and the translation side by side to check meaning as you go.',
     },
-    howTo: ['Open a PDF.', 'Choose the target language.', 'Review the side-by-side translation and export it.'],
-    benefits: [benefitAiPrivacy, {
-      icon: 'view_column',
-      title: 'Side-by-side review',
-      body: 'Original and translated pages are shown in parallel panes that scroll together.',
-    }, {
-      icon: 'language',
-      title: 'Many languages',
-      body: 'Translate between major world languages, including right-to-left scripts.',
-    }],
-    faqs: [faqAiData, {
-      q: 'Is machine translation good enough for legal documents?',
-      a: 'It is useful for understanding content, but important legal or medical documents should be reviewed by a qualified human translator.',
-    }],
+    howTo: [
+      'Open a PDF.',
+      'Choose the target language.',
+      'Review the side-by-side translation and export it.',
+    ],
+    benefits: [
+      benefitAiPrivacy,
+      {
+        icon: 'view_column',
+        title: 'Side-by-side review',
+        body: 'Original and translated pages are shown in parallel panes that scroll together.',
+      },
+      {
+        icon: 'language',
+        title: 'Many languages',
+        body: 'Translate between major world languages, including right-to-left scripts.',
+      },
+    ],
+    faqs: [
+      faqAiData,
+      {
+        q: 'Is machine translation good enough for legal documents?',
+        a: 'It is useful for understanding content, but important legal or medical documents should be reviewed by a qualified human translator.',
+      },
+    ],
     related: ['ocr-pdf', 'summarize-pdf', 'ask-pdf', 'pdf-to-word'],
   },
   {
@@ -191,12 +226,20 @@ export const aiTools: ToolDefinition[] = [
       intro:
         'Upload lecture slides, a textbook chapter or a paper and get a structured study guide: a summary, key terms, flashcards and practice questions — each tied to the page it came from.',
     },
-    howTo: ['Open your study material.', 'Choose flashcards, quiz or summary.', 'Study in the browser or export the cards.'],
-    benefits: [benefitCitations, benefitAiPrivacy, {
-      icon: 'style',
-      title: 'Active recall built in',
-      body: 'Flashcards and practice questions help you remember more than re-reading highlights.',
-    }],
+    howTo: [
+      'Open your study material.',
+      'Choose flashcards, quiz or summary.',
+      'Study in the browser or export the cards.',
+    ],
+    benefits: [
+      benefitCitations,
+      benefitAiPrivacy,
+      {
+        icon: 'style',
+        title: 'Active recall built in',
+        body: 'Flashcards and practice questions help you remember more than re-reading highlights.',
+      },
+    ],
     faqs: [faqAiData, faqAiAccuracy],
     related: ['summarize-pdf', 'ask-pdf', 'translate-pdf', 'pdf-to-text'],
   },
@@ -223,20 +266,29 @@ export const aiTools: ToolDefinition[] = [
       intro:
         'Spot what changed between two versions of a contract, policy or report. Text additions and deletions are highlighted side by side, with a list of every change.',
     },
-    howTo: ['Add the original and the revised PDF.', 'Review highlighted differences page by page.', 'Export the list of changes.'],
-    benefits: [{
-      icon: 'difference',
-      title: 'Every change listed',
-      body: 'A change list lets you step through each insertion and deletion instead of hunting visually.',
-    }, {
-      icon: 'view_column',
-      title: 'Side-by-side view',
-      body: 'Both versions scroll together with differences highlighted in place.',
-    }],
-    faqs: [{
-      q: 'Can I compare scanned documents?',
-      a: 'Text comparison needs a text layer. Run OCR PDF on scanned versions first.',
-    }],
+    howTo: [
+      'Add the original and the revised PDF.',
+      'Review highlighted differences page by page.',
+      'Export the list of changes.',
+    ],
+    benefits: [
+      {
+        icon: 'difference',
+        title: 'Every change listed',
+        body: 'A change list lets you step through each insertion and deletion instead of hunting visually.',
+      },
+      {
+        icon: 'view_column',
+        title: 'Side-by-side view',
+        body: 'Both versions scroll together with differences highlighted in place.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can I compare scanned documents?',
+        a: 'Text comparison needs a text layer. Run OCR PDF on scanned versions first.',
+      },
+    ],
     related: ['ask-multiple-pdfs', 'pdf-to-text', 'annotate-pdf', 'merge-pdf'],
   },
 ];

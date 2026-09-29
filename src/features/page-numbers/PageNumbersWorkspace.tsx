@@ -57,7 +57,11 @@ function fill(template: string, n: number, total: number) {
 
 /** Add Page Numbers — Stitch "Page Numbers & Header/Footer Studio" (b5581365d7fe4d1696c307b6ede0e247). */
 export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
-  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
+  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
+    slug,
+    kind: 'pdf',
+    multiple: false,
+  });
   const file = files[0];
   const count = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
   const [position, setPosition] = useState<Position>('bottom-center');
@@ -124,7 +128,11 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
           lineHeight: 1,
           color: COLORS[color].css,
           [v === 'top' ? 'top' : 'bottom']: margin * scale,
-          ...(h === 'left' ? { left: margin * scale } : h === 'right' ? { right: margin * scale } : { left: '50%', transform: 'translateX(-50%)' }),
+          ...(h === 'left'
+            ? { left: margin * scale }
+            : h === 'right'
+              ? { right: margin * scale }
+              : { left: '50%', transform: 'translateX(-50%)' }),
         }}
       >
         {text}
@@ -141,8 +149,20 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
       )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Placement" icon={ic_grid_view} badge={<span className="rounded bg-primary-fixed px-2 py-0.5 text-label-sm text-primary">{ANCHORS.find((a) => a.id === position)?.label}</span>}>
-            <div role="radiogroup" aria-label="Position" className="grid grid-cols-3 gap-2 rounded-xl bg-surface-container-low p-2">
+          <StudioPanel
+            title="Placement"
+            icon={ic_grid_view}
+            badge={
+              <span className="bg-primary-fixed text-label-sm text-primary rounded px-2 py-0.5">
+                {ANCHORS.find((a) => a.id === position)?.label}
+              </span>
+            }
+          >
+            <div
+              role="radiogroup"
+              aria-label="Position"
+              className="bg-surface-container-low grid grid-cols-3 gap-2 rounded-xl p-2"
+            >
               {ANCHORS.map((a) => (
                 <button
                   key={a.id}
@@ -153,7 +173,9 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                   onClick={() => setPosition(a.id)}
                   className={cn(
                     'flex flex-col items-center gap-0.5 rounded-lg py-2 text-[11px] transition-colors',
-                    position === a.id ? 'bg-primary-container text-on-primary' : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container',
+                    position === a.id
+                      ? 'bg-primary-container text-on-primary'
+                      : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container',
                   )}
                 >
                   <SvgIcon d={a.d} size={18} />
@@ -169,32 +191,70 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={p}
                   className={cn(
-                    'flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
-                    pattern === p ? 'bg-primary-fixed/50 font-semibold text-primary' : 'bg-surface-container-low text-on-surface',
+                    'has-[:focus-visible]:ring-primary-container flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 has-[:focus-visible]:ring-2',
+                    pattern === p
+                      ? 'bg-primary-fixed/50 text-primary font-semibold'
+                      : 'bg-surface-container-low text-on-surface',
                   )}
                 >
-                  <span className="flex items-center gap-2 text-label-md">
-                    <input type="radio" name="pattern" checked={pattern === p} onChange={() => setPattern(p)} className="accent-primary" />
+                  <span className="text-label-md flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="pattern"
+                      checked={pattern === p}
+                      onChange={() => setPattern(p)}
+                      className="accent-primary"
+                    />
                     {p.replace('{total}', '{p}')}
                   </span>
-                  <span className="font-mono text-[11px] text-on-surface-variant">{fill(p, 4, 48)}</span>
+                  <span className="text-on-surface-variant font-mono text-[11px]">{fill(p, 4, 48)}</span>
                 </label>
               ))}
             </div>
-            <TextSetting label="Custom pattern" value={pattern} onChange={setPattern} hint="Tokens: {n}, {total}, {date}" />
+            <TextSetting
+              label="Custom pattern"
+              value={pattern}
+              onChange={setPattern}
+              hint="Tokens: {n}, {total}, {date}"
+            />
             <div className="grid grid-cols-2 gap-2">
               <TextSetting type="number" label="Start counter at" value={startAt} onChange={setStartAt} />
-              <TextSetting type="number" label="Start on page" value={firstPage} onChange={setFirstPage} min={1} max={count || undefined} />
+              <TextSetting
+                type="number"
+                label="Start on page"
+                value={firstPage}
+                onChange={setFirstPage}
+                min={1}
+                max={count || undefined}
+              />
             </div>
-            {first > 0 && <p className="text-body-sm text-tertiary">Pages 1–{first} are left without numbers.</p>}
+            {first > 0 && (
+              <p className="text-body-sm text-tertiary">Pages 1–{first} are left without numbers.</p>
+            )}
           </StudioPanel>
           <StudioPanel title="Typography" icon={ic_title}>
             <div className="grid grid-cols-2 gap-2">
-              <TextSetting type="number" label="Font size" value={fontSize} onChange={setFontSize} suffix="pt" min={6} max={72} />
-              <TextSetting type="number" label="Margin" value={marginMm} onChange={setMarginMm} suffix="mm" min={0} max={100} />
+              <TextSetting
+                type="number"
+                label="Font size"
+                value={fontSize}
+                onChange={setFontSize}
+                suffix="pt"
+                min={6}
+                max={72}
+              />
+              <TextSetting
+                type="number"
+                label="Margin"
+                value={marginMm}
+                onChange={setMarginMm}
+                suffix="mm"
+                min={0}
+                max={100}
+              />
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className="text-label-md font-medium text-on-surface">Colour</span>
+              <span className="text-label-md text-on-surface font-medium">Colour</span>
               <div role="radiogroup" aria-label="Colour" className="flex gap-2">
                 {COLORS.map((c, i) => (
                   <button
@@ -204,7 +264,10 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                     aria-checked={color === i}
                     aria-label={c.label}
                     onClick={() => setColor(i)}
-                    className={cn('h-8 w-8 rounded-full ring-offset-2', color === i && 'ring-2 ring-primary-container')}
+                    className={cn(
+                      'h-8 w-8 rounded-full ring-offset-2',
+                      color === i && 'ring-primary-container ring-2',
+                    )}
                     style={{ background: c.css }}
                   />
                 ))}
@@ -215,8 +278,14 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-              <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
+            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+              <AddFilesZone
+                variant="hero"
+                accept={accept}
+                multiple={false}
+                onFiles={add}
+                label="Choose a PDF"
+              />
               {rejected && (
                 <div className="mt-3">
                   <ErrorNotice message={rejected} onDismiss={dismissRejected} />
@@ -226,14 +295,15 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : count > 0 ? (
-            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
               <StampPreview file={file.file} pageCount={count} page={page} onPageChange={setPage}>
                 {({ scale }) =>
                   page >= first ? (
                     <>
                       {stamp(fill(pattern, page - first + start, total), position, scale)}
                       {headerLeft && stamp(fill(headerLeft, page - first + start, total), 'top-left', scale)}
-                      {headerRight && stamp(fill(headerRight, page - first + start, total), 'top-right', scale)}
+                      {headerRight &&
+                        stamp(fill(headerRight, page - first + start, total), 'top-right', scale)}
                     </>
                   ) : null
                 }
@@ -244,23 +314,41 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-3">
           <StudioPanel title="Header text" icon={ic_text_fields}>
-            <TextSetting label="Top left" value={headerLeft} onChange={setHeaderLeft} placeholder="e.g. Q4 Financial Report" />
-            <TextSetting label="Top right" value={headerRight} onChange={setHeaderRight} placeholder="e.g. Confidential — {date}" hint="Also supports {n}, {total} and {date}." />
+            <TextSetting
+              label="Top left"
+              value={headerLeft}
+              onChange={setHeaderLeft}
+              placeholder="e.g. Q4 Financial Report"
+            />
+            <TextSetting
+              label="Top right"
+              value={headerRight}
+              onChange={setHeaderRight}
+              placeholder="e.g. Confidential — {date}"
+              hint="Also supports {n}, {total} and {date}."
+            />
           </StudioPanel>
           <StudioPanel title="Export">
-            <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
+            <p className="bg-surface-container-low text-body-sm text-on-surface-variant rounded-lg p-2">
               Numbers are added as real text on top of your pages. The original content is not changed.
             </p>
             {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
-            {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
+            {task.state.status === 'error' && (
+              <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+            )}
             {task.state.status === 'done' ? (
-              <ResultCard files={task.state.result.files} checksum={task.state.result.checksum} onDownload={(f) => downloadBlob(f.blob, f.name)} onReset={reset} />
+              <ResultCard
+                files={task.state.result.files}
+                checksum={task.state.result.checksum}
+                onDownload={(f) => downloadBlob(f.blob, f.name)}
+                onReset={reset}
+              />
             ) : (
               <button
                 type="button"
                 onClick={apply}
                 disabled={!count || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
+                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
               >
                 <SvgIcon d={ic_format_list_numbered} size={20} />
                 Add Page Numbers &amp; Download

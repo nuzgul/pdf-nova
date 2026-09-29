@@ -23,7 +23,11 @@ export function FeaturedTools() {
   const wideSlugs = new Set(Object.keys(wideNotes));
 
   return (
-    <section id="popular-tools" aria-labelledby="featured-heading" className="w-full scroll-mt-20 bg-surface px-4 py-20 sm:px-6 lg:px-12">
+    <section
+      id="popular-tools"
+      aria-labelledby="featured-heading"
+      className="bg-surface w-full scroll-mt-20 px-4 py-20 sm:px-6 lg:px-12"
+    >
       <div className="mx-auto max-w-7xl">
         <FeaturedFilter
           total={tools.length}
@@ -33,14 +37,18 @@ export function FeaturedTools() {
               <h2 id="featured-heading" className="text-headline-lg text-on-surface">
                 Featured Document Utilities
               </h2>
-              <p className="mt-1 text-body-md text-on-surface-variant">
+              <p className="text-body-md text-on-surface-variant mt-1">
                 The tools people use most — fast, focused and free to start.
               </p>
             </div>
           }
         >
           {tools.map((tool) => (
-            <div key={tool.slug} data-tool-groups={groupsFor(tool)} className={wideSlugs.has(tool.slug) ? 'flex sm:col-span-2' : 'flex'}>
+            <div
+              key={tool.slug}
+              data-tool-groups={groupsFor(tool)}
+              className={wideSlugs.has(tool.slug) ? 'flex sm:col-span-2' : 'flex'}
+            >
               <ToolCard
                 tool={tool}
                 available={isToolAvailable(tool)}

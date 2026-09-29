@@ -77,7 +77,7 @@ export function DirectoryControls({
         <SvgIcon
           d={ic_manage_search}
           size={20}
-          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-on-surface-variant"
+          className="text-on-surface-variant pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2"
         />
         <input
           id={searchId}
@@ -85,11 +85,15 @@ export function DirectoryControls({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${counts.all} tools, e.g. OCR, merge, redact`}
-          className="h-11 w-full rounded-xl bg-surface-container pr-4 pl-11 text-body-md text-on-surface outline-none transition-all placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40"
+          className="bg-surface-container text-body-md text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-primary-container/40 h-11 w-full rounded-xl pr-4 pl-11 transition-all outline-none focus:ring-2"
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Filter by plan" className="flex items-center gap-1 rounded-xl bg-surface-container p-1">
+        <div
+          role="group"
+          aria-label="Filter by plan"
+          className="bg-surface-container flex items-center gap-1 rounded-xl p-1"
+        >
           {tiers.map((t) => (
             <button
               key={t.id}
@@ -97,7 +101,7 @@ export function DirectoryControls({
               aria-pressed={tier === t.id}
               onClick={() => setTier(t.id)}
               className={cn(
-                'rounded-lg px-3 py-1 text-label-md transition-all',
+                'text-label-md rounded-lg px-3 py-1 transition-all',
                 tier === t.id
                   ? 'bg-primary-container text-on-primary shadow-sm'
                   : 'text-on-surface-variant hover:text-on-surface',
@@ -107,8 +111,12 @@ export function DirectoryControls({
             </button>
           ))}
         </div>
-        <div className="hidden h-6 w-px bg-surface-container-high sm:block" aria-hidden="true" />
-        <div role="group" aria-label="Layout" className="flex items-center rounded-xl bg-surface-container p-1">
+        <div className="bg-surface-container-high hidden h-6 w-px sm:block" aria-hidden="true" />
+        <div
+          role="group"
+          aria-label="Layout"
+          className="bg-surface-container flex items-center rounded-xl p-1"
+        >
           {(
             [
               { id: 'grid', label: 'Grid view', d: ic_grid_view },

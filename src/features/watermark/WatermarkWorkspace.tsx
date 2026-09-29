@@ -38,7 +38,11 @@ const INKS: { label: string; rgb: [number, number, number]; css: string }[] = [
 
 /** Watermark PDF — Stitch "Watermark & Legal Stamp Studio" (04f668a2fd834f21872da2b092831c76). */
 export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
-  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
+  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
+    slug,
+    kind: 'pdf',
+    multiple: false,
+  });
   const file = files[0];
   const count = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
   const [text, setText] = useState('CONFIDENTIAL');
@@ -64,7 +68,8 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
     }
   }, [scope, custom, count]);
 
-  const label = (n: number) => text.replaceAll('{n}', String(n)).replaceAll('{date}', new Date().toISOString().slice(0, 10));
+  const label = (n: number) =>
+    text.replaceAll('{n}', String(n)).replaceAll('{date}', new Date().toISOString().slice(0, 10));
 
   async function apply() {
     if (!file) return;
@@ -114,7 +119,12 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
       <span
         key={key}
         className="absolute"
-        style={{ ...style, left: cx * scale, top: (heightPt - cy) * scale, transform: `translate(-50%, -50%) rotate(${-angle}deg)` }}
+        style={{
+          ...style,
+          left: cx * scale,
+          top: (heightPt - cy) * scale,
+          transform: `translate(-50%, -50%) rotate(${-angle}deg)`,
+        }}
       >
         {t}
       </span>
@@ -126,7 +136,8 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
     const stepY = Math.max(w * Math.abs(Math.sin(rad)) + size * 2.5, size * 3);
     const items = [];
     for (let row = 0, cy = stepY / 2; cy < heightPt + stepY / 2; row++, cy += stepY) {
-      for (let cx = row % 2 ? stepX : stepX / 2; cx < widthPt + stepX / 2; cx += stepX) items.push(at(cx, cy, `${row}-${cx}`));
+      for (let cx = row % 2 ? stepX : stepX / 2; cx < widthPt + stepX / 2; cx += stepX)
+        items.push(at(cx, cy, `${row}-${cx}`));
     }
     return items;
   }
@@ -141,16 +152,26 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-3">
           <StudioPanel title="Mark configuration" icon={ic_branding_watermark}>
-            <TextSetting label="Watermark text" value={text} onChange={setText} hint="Tokens: {n} (page number), {date}" />
+            <TextSetting
+              label="Watermark text"
+              value={text}
+              onChange={setText}
+              hint="Tokens: {n} (page number), {date}"
+            />
             <div className="flex flex-wrap gap-1.5">
               {PRESETS.map((p) => (
-                <button key={p} type="button" onClick={() => setText(p)} className="rounded-lg bg-surface-container-low px-2 py-1 text-label-sm text-on-surface hover:bg-surface-container-high">
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setText(p)}
+                  className="bg-surface-container-low text-label-sm text-on-surface hover:bg-surface-container-high rounded-lg px-2 py-1"
+                >
                   {p}
                 </button>
               ))}
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className="text-label-md font-medium text-on-surface">Ink colour</span>
+              <span className="text-label-md text-on-surface font-medium">Ink colour</span>
               <div role="radiogroup" aria-label="Ink colour" className="flex gap-2">
                 {INKS.map((c, i) => (
                   <button
@@ -160,27 +181,44 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                     aria-checked={ink === i}
                     aria-label={c.label}
                     onClick={() => setInk(i)}
-                    className={cn('h-8 w-8 rounded-full ring-offset-2', ink === i && 'ring-2 ring-primary-container')}
+                    className={cn(
+                      'h-8 w-8 rounded-full ring-offset-2',
+                      ink === i && 'ring-primary-container ring-2',
+                    )}
                     style={{ background: c.css }}
                   />
                 ))}
               </div>
             </div>
             <label className="flex flex-col gap-1">
-              <span className="flex justify-between text-label-md text-on-surface">
-                Transparency <span className="font-semibold text-primary">{opacity}%</span>
+              <span className="text-label-md text-on-surface flex justify-between">
+                Transparency <span className="text-primary font-semibold">{opacity}%</span>
               </span>
-              <input type="range" min={5} max={100} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} className="accent-primary" />
+              <input
+                type="range"
+                min={5}
+                max={100}
+                value={opacity}
+                onChange={(e) => setOpacity(Number(e.target.value))}
+                className="accent-primary"
+              />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="flex justify-between text-label-md text-on-surface">
-                Size <span className="font-semibold text-primary">{size} pt</span>
+              <span className="text-label-md text-on-surface flex justify-between">
+                Size <span className="text-primary font-semibold">{size} pt</span>
               </span>
-              <input type="range" min={10} max={120} value={size} onChange={(e) => setSize(Number(e.target.value))} className="accent-primary" />
+              <input
+                type="range"
+                min={10}
+                max={120}
+                value={size}
+                onChange={(e) => setSize(Number(e.target.value))}
+                className="accent-primary"
+              />
             </label>
             <div className="flex flex-col gap-1.5">
-              <span className="flex justify-between text-label-md text-on-surface">
-                Angle <span className="font-semibold text-primary">{angle}°</span>
+              <span className="text-label-md text-on-surface flex justify-between">
+                Angle <span className="text-primary font-semibold">{angle}°</span>
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {[
@@ -194,15 +232,25 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                     aria-pressed={angle === a.value}
                     onClick={() => setAngle(a.value)}
                     className={cn(
-                      'rounded-lg px-2.5 py-1 text-label-sm',
-                      angle === a.value ? 'bg-primary-fixed font-semibold text-primary' : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
+                      'text-label-sm rounded-lg px-2.5 py-1',
+                      angle === a.value
+                        ? 'bg-primary-fixed text-primary font-semibold'
+                        : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
                     )}
                   >
                     {a.label} ({a.value}°)
                   </button>
                 ))}
               </div>
-              <input type="range" aria-label="Angle" min={0} max={90} value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="accent-primary" />
+              <input
+                type="range"
+                aria-label="Angle"
+                min={0}
+                max={90}
+                value={angle}
+                onChange={(e) => setAngle(Number(e.target.value))}
+                className="accent-primary"
+              />
             </div>
             <div className="flex flex-col gap-1.5">
               <SectionLabel>Layout</SectionLabel>
@@ -221,8 +269,10 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                     aria-checked={layout === l.id}
                     onClick={() => setLayout(l.id)}
                     className={cn(
-                      'flex flex-col items-center gap-1 rounded-xl py-2 text-label-sm',
-                      layout === l.id ? 'bg-primary-fixed/60 font-semibold text-primary' : 'bg-surface-container-low text-on-surface hover:bg-surface-container',
+                      'text-label-sm flex flex-col items-center gap-1 rounded-xl py-2',
+                      layout === l.id
+                        ? 'bg-primary-fixed/60 text-primary font-semibold'
+                        : 'bg-surface-container-low text-on-surface hover:bg-surface-container',
                     )}
                   >
                     <SvgIcon d={l.d} size={20} />
@@ -236,8 +286,14 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-              <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
+            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+              <AddFilesZone
+                variant="hero"
+                accept={accept}
+                multiple={false}
+                onFiles={add}
+                label="Choose a PDF"
+              />
               {rejected && (
                 <div className="mt-3">
                   <ErrorNotice message={rejected} onDismiss={dismissRejected} />
@@ -247,7 +303,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : count > 0 ? (
-            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
               <StampPreview file={file.file} pageCount={count} page={page} onPageChange={setPage}>
                 {({ scale, widthPt, heightPt }) => overlay(scale, widthPt, heightPt)}
               </StampPreview>
@@ -256,11 +312,23 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Application scope" icon={ic_menu_book} badge={<span className="text-label-sm font-semibold text-primary">{scoped.pages.length} / {count}</span>}>
+          <StudioPanel
+            title="Application scope"
+            icon={ic_menu_book}
+            badge={
+              <span className="text-label-sm text-primary font-semibold">
+                {scoped.pages.length} / {count}
+              </span>
+            }
+          >
             <div role="radiogroup" aria-label="Pages" className="flex flex-col gap-1.5">
               {(
                 [
-                  { id: 'all', title: `All pages${count ? ` (${count})` : ''}`, body: 'Same watermark on every page' },
+                  {
+                    id: 'all',
+                    title: `All pages${count ? ` (${count})` : ''}`,
+                    body: 'Same watermark on every page',
+                  },
                   { id: 'first', title: 'First page only', body: 'Cover page' },
                   { id: 'custom', title: 'Custom pages', body: 'e.g. 2-17' },
                 ] as const
@@ -268,34 +336,56 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={o.id}
                   className={cn(
-                    'flex cursor-pointer items-start gap-2 rounded-xl px-3 py-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
+                    'has-[:focus-visible]:ring-primary-container flex cursor-pointer items-start gap-2 rounded-xl px-3 py-2 has-[:focus-visible]:ring-2',
                     scope === o.id ? 'bg-primary-fixed/40' : 'bg-surface-container-low',
                   )}
                 >
-                  <input type="radio" name="scope" checked={scope === o.id} onChange={() => setScope(o.id)} className="mt-1 accent-primary" />
+                  <input
+                    type="radio"
+                    name="scope"
+                    checked={scope === o.id}
+                    onChange={() => setScope(o.id)}
+                    className="accent-primary mt-1"
+                  />
                   <span className="flex flex-col">
-                    <span className="text-label-md font-semibold text-on-surface">{o.title}</span>
+                    <span className="text-label-md text-on-surface font-semibold">{o.title}</span>
                     <span className="text-body-sm text-on-surface-variant">{o.body}</span>
                   </span>
                 </label>
               ))}
-              {scope === 'custom' && <TextSetting label="Pages" value={custom} onChange={setCustom} placeholder="e.g. 1-5, 8" error={scoped.error} />}
+              {scope === 'custom' && (
+                <TextSetting
+                  label="Pages"
+                  value={custom}
+                  onChange={setCustom}
+                  placeholder="e.g. 1-5, 8"
+                  error={scoped.error}
+                />
+              )}
             </div>
           </StudioPanel>
           <StudioPanel title="Export" icon={ic_verified}>
-            <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
-              The watermark is drawn into each page&apos;s content, so it prints and appears in every PDF reader.
+            <p className="bg-surface-container-low text-body-sm text-on-surface-variant rounded-lg p-2">
+              The watermark is drawn into each page&apos;s content, so it prints and appears in every PDF
+              reader.
             </p>
             {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
-            {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
+            {task.state.status === 'error' && (
+              <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+            )}
             {task.state.status === 'done' ? (
-              <ResultCard files={task.state.result.files} checksum={task.state.result.checksum} onDownload={(f) => downloadBlob(f.blob, f.name)} onReset={reset} />
+              <ResultCard
+                files={task.state.result.files}
+                checksum={task.state.result.checksum}
+                onDownload={(f) => downloadBlob(f.blob, f.name)}
+                onReset={reset}
+              />
             ) : (
               <button
                 type="button"
                 onClick={apply}
                 disabled={!count || !scoped.pages.length || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-secondary-container disabled:opacity-50"
+                className="bg-primary-container text-title-sm text-on-primary hover:bg-secondary-container flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
               >
                 <SvgIcon d={ic_branding_watermark} size={20} />
                 Add Watermark &amp; Download

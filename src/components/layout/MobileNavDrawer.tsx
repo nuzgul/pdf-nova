@@ -43,7 +43,7 @@ export function MobileNavDrawer({
         aria-haspopup="dialog"
         onClick={() => ref.current?.showModal()}
         className={cn(
-          'inline-flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
+          'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface inline-flex h-10 w-10 items-center justify-center rounded-xl',
           className,
         )}
       >
@@ -52,7 +52,7 @@ export function MobileNavDrawer({
       <dialog
         ref={ref}
         aria-label="Site navigation"
-        className="m-0 ml-auto h-dvh max-h-dvh w-[min(20rem,85vw)] max-w-none bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30 open:animate-fade-in"
+        className="bg-surface-container-lowest text-on-surface backdrop:bg-on-surface/30 open:animate-fade-in m-0 ml-auto h-dvh max-h-dvh w-[min(20rem,85vw)] max-w-none p-0 shadow-2xl"
         onClick={(e) => {
           // Click on the backdrop (the dialog element itself) closes the drawer.
           if (e.target === e.currentTarget) e.currentTarget.close();
@@ -64,7 +64,7 @@ export function MobileNavDrawer({
               type="button"
               aria-label="Close menu"
               onClick={() => ref.current?.close()}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
+              className="text-on-surface-variant hover:bg-surface-container-high inline-flex h-10 w-10 items-center justify-center rounded-xl"
             >
               <SvgIcon d={ic_close} size={22} />
             </button>
@@ -73,7 +73,7 @@ export function MobileNavDrawer({
             {sections.map((section, i) => (
               <div key={section.title ?? i} className="mb-5">
                 {section.title && (
-                  <p className="px-3 pb-2 text-section-header uppercase tracking-wider text-on-surface-variant">
+                  <p className="text-section-header text-on-surface-variant px-3 pb-2 tracking-wider uppercase">
                     {section.title}
                   </p>
                 )}
@@ -86,9 +86,9 @@ export function MobileNavDrawer({
                           href={link.href}
                           aria-current={active ? 'page' : undefined}
                           className={cn(
-                            'flex min-h-11 items-center rounded-lg px-3 text-body-lg',
+                            'text-body-lg flex min-h-11 items-center rounded-lg px-3',
                             active
-                              ? 'bg-primary-container font-semibold text-on-primary'
+                              ? 'bg-primary-container text-on-primary font-semibold'
                               : 'text-on-surface hover:bg-surface-container-high',
                           )}
                         >
@@ -101,7 +101,7 @@ export function MobileNavDrawer({
               </div>
             ))}
           </nav>
-          {footer && <div className="border-t border-surface-container-high p-4">{footer}</div>}
+          {footer && <div className="border-surface-container-high border-t p-4">{footer}</div>}
         </div>
       </dialog>
     </>

@@ -35,8 +35,7 @@ const extraDir = path.join(root, 'scripts/icons-extra');
 /** Icons always generated even if not found by the scanner (e.g. built dynamically). */
 const ALWAYS = ['close', 'menu', 'search', 'check', 'arrow_forward', 'expand_more', 'error', 'info'];
 
-const PATTERN =
-  /\b(?:name|icon|leadingIcon|trailingIcon|iconName)\s*[=:]\s*\{?\s*["'`]([a-z0-9_]+)["'`]/g;
+const PATTERN = /\b(?:name|icon|leadingIcon|trailingIcon|iconName)\s*[=:]\s*\{?\s*["'`]([a-z0-9_]+)["'`]/g;
 /** Client components import individual path constants: import { ic_close } from '…/paths'. */
 const NAMED_IMPORT = /\bic_([a-z0-9_]+)\b/g;
 
@@ -69,7 +68,9 @@ async function fetchExtra(name) {
   const base = fill ? name.slice(0, -5) : name;
   const url = `https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/${base}/${fill ? 'fill1' : 'default'}/48px.svg`;
   try {
-    const svg = execFileSync('curl', ['-sSfL', '-m', '15', url], { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+    const svg = execFileSync('curl', ['-sSfL', '-m', '15', url], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).toString();
     if (!svg.includes('<path')) return null;
     await mkdir(extraDir, { recursive: true });
     const file = path.join(extraDir, `${name}.svg`);

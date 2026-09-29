@@ -26,7 +26,14 @@ export interface ToolCardProps {
  * over the whole card, so the card is clickable while the link text stays the
  * tool name (clean anchor text for SEO and screen readers).
  */
-export function ToolCard({ tool, available, variant = 'feature', headingLevel = 'h3', notes, className }: ToolCardProps) {
+export function ToolCard({
+  tool,
+  available,
+  variant = 'feature',
+  headingLevel = 'h3',
+  notes,
+  className,
+}: ToolCardProps) {
   const tier = toolTier(tool);
   const Heading = headingLevel;
   const pro = tier === 'pro';
@@ -35,7 +42,7 @@ export function ToolCard({ tool, available, variant = 'feature', headingLevel = 
     return (
       <article
         className={cn(
-          'group relative flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-3 shadow-sm transition-all hover:shadow-md focus-within:shadow-md',
+          'group bg-surface-container-lowest relative flex flex-col justify-between rounded-2xl p-3 shadow-sm transition-all focus-within:shadow-md hover:shadow-md',
           className,
         )}
       >
@@ -51,13 +58,13 @@ export function ToolCard({ tool, available, variant = 'feature', headingLevel = 
             </span>
             <span className="flex items-center gap-1">
               {!available && (
-                <span className="rounded-full px-1.5 py-0.5 text-[10px] font-medium text-on-surface-variant ring-1 ring-surface-container-high">
+                <span className="text-on-surface-variant ring-surface-container-high rounded-full px-1.5 py-0.5 text-[10px] font-medium ring-1">
                   Soon
                 </span>
               )}
               <span
                 className={cn(
-                  'rounded-full px-2 py-0.5 text-label-sm font-semibold',
+                  'text-label-sm rounded-full px-2 py-0.5 font-semibold',
                   pro ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-primary',
                 )}
               >
@@ -65,14 +72,17 @@ export function ToolCard({ tool, available, variant = 'feature', headingLevel = 
               </span>
             </span>
           </div>
-          <Heading className="text-title-sm text-on-surface transition-colors group-hover:text-primary">
-            <Link href={`/${tool.slug}`} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary-container">
+          <Heading className="text-title-sm text-on-surface group-hover:text-primary transition-colors">
+            <Link
+              href={`/${tool.slug}`}
+              className="focus-visible:after:outline-primary-container after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2"
+            >
               {tool.name}
             </Link>
           </Heading>
-          <p className="line-clamp-2 text-body-sm text-on-surface-variant">{tool.summary}</p>
+          <p className="text-body-sm text-on-surface-variant line-clamp-2">{tool.summary}</p>
         </div>
-        <div className="mt-3 flex items-center justify-between pt-1.5 text-label-md text-primary">
+        <div className="text-label-md text-primary mt-3 flex items-center justify-between pt-1.5">
           <span>Launch</span>
           <Icon name="arrow_forward" size={16} className="transition-transform group-hover:translate-x-1" />
         </div>
@@ -84,9 +94,9 @@ export function ToolCard({ tool, available, variant = 'feature', headingLevel = 
   return (
     <article
       className={cn(
-        'group relative flex flex-col justify-between rounded-2xl p-6 shadow-sm transition-all duration-200 hover:shadow-xl focus-within:shadow-xl',
+        'group relative flex flex-col justify-between rounded-2xl p-6 shadow-sm transition-all duration-200 focus-within:shadow-xl hover:shadow-xl',
         wide
-          ? 'bg-gradient-to-br from-surface-container-lowest to-surface-container sm:col-span-2'
+          ? 'from-surface-container-lowest to-surface-container bg-gradient-to-br sm:col-span-2'
           : 'bg-surface-container-lowest hover:-translate-y-1',
         className,
       )}
@@ -98,8 +108,12 @@ export function ToolCard({ tool, available, variant = 'feature', headingLevel = 
               'flex h-12 w-12 items-center justify-center rounded-xl transition-colors',
               wide && pro && 'bg-primary-container text-on-primary',
               wide && !pro && 'bg-primary-fixed/40 text-primary',
-              !wide && pro && 'bg-secondary-fixed text-secondary group-hover:bg-secondary group-hover:text-on-secondary',
-              !wide && !pro && 'bg-primary-fixed/40 text-primary group-hover:bg-primary-container group-hover:text-on-primary',
+              !wide &&
+                pro &&
+                'bg-secondary-fixed text-secondary group-hover:bg-secondary group-hover:text-on-secondary',
+              !wide &&
+                !pro &&
+                'bg-primary-fixed/40 text-primary group-hover:bg-primary-container group-hover:text-on-primary',
             )}
           >
             <Icon name={tool.icon} size={26} />
@@ -109,21 +123,27 @@ export function ToolCard({ tool, available, variant = 'feature', headingLevel = 
             <TierBadge tier={tier} />
           </span>
         </div>
-        <Heading className={cn('mb-1 text-on-surface', wide ? 'mb-2 text-headline-sm' : 'text-title-md')}>
-          <Link href={`/${tool.slug}`} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary-container">
+        <Heading className={cn('text-on-surface mb-1', wide ? 'text-headline-sm mb-2' : 'text-title-md')}>
+          <Link
+            href={`/${tool.slug}`}
+            className="focus-visible:after:outline-primary-container after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2"
+          >
             {tool.name}
           </Link>
         </Heading>
-        <p className={cn('text-on-surface-variant', wide ? 'max-w-xl text-body-md' : 'text-body-sm')}>
+        <p className={cn('text-on-surface-variant', wide ? 'text-body-md max-w-xl' : 'text-body-sm')}>
           {tool.seo.intro.length < 190 && wide ? tool.seo.intro : tool.summary}
         </p>
       </div>
       {wide ? (
         <div className="flex flex-wrap items-center justify-between gap-4 pt-6">
-          <ul className="flex flex-wrap items-center gap-4 text-label-sm text-on-surface-variant">
+          <ul className="text-label-sm text-on-surface-variant flex flex-wrap items-center gap-4">
             {notes?.map((note, i) => (
               <li key={note} className="flex items-center gap-1">
-                <span className={cn('h-1.5 w-1.5 rounded-full', i % 2 ? 'bg-primary' : 'bg-tertiary')} aria-hidden="true" />
+                <span
+                  className={cn('h-1.5 w-1.5 rounded-full', i % 2 ? 'bg-primary' : 'bg-tertiary')}
+                  aria-hidden="true"
+                />
                 {note}
               </li>
             ))}
@@ -131,7 +151,7 @@ export function ToolCard({ tool, available, variant = 'feature', headingLevel = 
           <span
             aria-hidden="true"
             className={cn(
-              'flex items-center gap-2 rounded-xl px-5 py-2.5 text-title-sm transition-all',
+              'text-title-sm flex items-center gap-2 rounded-xl px-5 py-2.5 transition-all',
               pro
                 ? 'bg-primary-container text-on-primary group-hover:bg-secondary-container'
                 : 'bg-surface-container-high text-on-surface group-hover:bg-surface-container',
@@ -141,7 +161,7 @@ export function ToolCard({ tool, available, variant = 'feature', headingLevel = 
           </span>
         </div>
       ) : (
-        <div className="mt-4 flex items-center justify-between pt-4 text-title-sm text-primary">
+        <div className="text-title-sm text-primary mt-4 flex items-center justify-between pt-4">
           <span>{tool.cta}</span>
           <Icon name="arrow_forward" size={18} className="transition-transform group-hover:translate-x-1" />
         </div>

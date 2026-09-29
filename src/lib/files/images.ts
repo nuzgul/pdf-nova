@@ -67,7 +67,8 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
   const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
-  if (isJpeg) return jpegOrientation(bytes) === 1 ? { bytes, type: 'image/jpeg' } : viaCanvas(file, 'image/jpeg');
+  if (isJpeg)
+    return jpegOrientation(bytes) === 1 ? { bytes, type: 'image/jpeg' } : viaCanvas(file, 'image/jpeg');
   if (isPng) return { bytes, type: 'image/png' };
   return viaCanvas(file, 'image/png');
 }

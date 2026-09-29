@@ -54,7 +54,11 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
   const total = files.reduce((n, f) => n + f.file.size, 0);
 
   const paper = pageSize === 'fit' ? null : PAGE_SIZES[pageSize];
-  const previewAspect = paper ? (orientation === 'landscape' ? paper.width / paper.height : paper.height / paper.width) : null;
+  const previewAspect = paper
+    ? orientation === 'landscape'
+      ? paper.width / paper.height
+      : paper.height / paper.width
+    : null;
 
   async function create() {
     await task.run(async (step) => {
@@ -75,7 +79,11 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
         marginMm: MARGINS[margin],
       });
       const checksum = await sha256Hex(bytes);
-      const file = { name: outputName(name, 'pdf', 'images'), blob: pdfBlob(bytes), detail: pluralize(files.length, 'page') };
+      const file = {
+        name: outputName(name, 'pdf', 'images'),
+        blob: pdfBlob(bytes),
+        detail: pluralize(files.length, 'page'),
+      };
       downloadBlob(file.blob, file.name);
       return { files: [file], checksum };
     });
@@ -90,21 +98,51 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-3 lg:col-span-3">
-          <StudioPanel title="Images" icon={ic_collections} badge={<CountChip>{pluralize(files.length, 'item')}</CountChip>}>
-            <AddFilesZone accept={accept} multiple onFiles={add} label="+ Add Images" hint="JPG, PNG, WebP, GIF or BMP" />
+          <StudioPanel
+            title="Images"
+            icon={ic_collections}
+            badge={<CountChip>{pluralize(files.length, 'item')}</CountChip>}
+          >
+            <AddFilesZone
+              accept={accept}
+              multiple
+              onFiles={add}
+              label="+ Add Images"
+              hint="JPG, PNG, WebP, GIF or BMP"
+            />
             {rejected && <ErrorNotice message={rejected} onDismiss={dismissRejected} />}
             {files.length > 0 && (
               <>
                 <div className="flex items-center justify-between gap-1.5 pt-1.5">
                   <SectionLabel>Order</SectionLabel>
                   <div className="flex items-center gap-1">
-                    <button type="button" aria-label="Sort by name" title="Sort by name" onClick={() => sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true }))} className="rounded p-1 text-on-surface-variant hover:bg-surface-container-high">
+                    <button
+                      type="button"
+                      aria-label="Sort by name"
+                      title="Sort by name"
+                      onClick={() =>
+                        sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true }))
+                      }
+                      className="text-on-surface-variant hover:bg-surface-container-high rounded p-1"
+                    >
                       <SvgIcon d={ic_sort_by_alpha} size={16} />
                     </button>
-                    <button type="button" aria-label="Reverse order" title="Reverse order" onClick={reverse} className="rounded p-1 text-on-surface-variant hover:bg-surface-container-high">
+                    <button
+                      type="button"
+                      aria-label="Reverse order"
+                      title="Reverse order"
+                      onClick={reverse}
+                      className="text-on-surface-variant hover:bg-surface-container-high rounded p-1"
+                    >
                       <SvgIcon d={ic_swap_vert} size={16} />
                     </button>
-                    <button type="button" aria-label="Remove all images" title="Remove all" onClick={reset} className="rounded p-1 text-error hover:bg-surface-container-high">
+                    <button
+                      type="button"
+                      aria-label="Remove all images"
+                      title="Remove all"
+                      onClick={reset}
+                      className="text-error hover:bg-surface-container-high rounded p-1"
+                    >
                       <SvgIcon d={ic_delete_sweep} size={16} />
                     </button>
                   </div>
@@ -123,9 +161,11 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                     />
                   ))}
                 </ul>
-                <div className="flex items-center justify-between rounded-lg bg-surface-container-low p-2">
+                <div className="bg-surface-container-low flex items-center justify-between rounded-lg p-2">
                   <span className="text-label-sm text-on-surface-variant">Total size</span>
-                  <span className="text-label-sm font-semibold text-on-surface">{formatBytes(total)} in this tab</span>
+                  <span className="text-label-sm text-on-surface font-semibold">
+                    {formatBytes(total)} in this tab
+                  </span>
                 </div>
               </>
             )}
@@ -134,25 +174,43 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-3 lg:col-span-6">
           {files.length === 0 ? (
-            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-              <AddFilesZone variant="hero" accept={accept} multiple onFiles={add} label="Choose images" hint="or drop them here — they stay on your device" />
+            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+              <AddFilesZone
+                variant="hero"
+                accept={accept}
+                multiple
+                onFiles={add}
+                label="Choose images"
+                hint="or drop them here — they stay on your device"
+              />
             </div>
           ) : (
-            <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+            <div className="bg-surface-container-lowest flex flex-col gap-3 rounded-xl p-3 shadow-sm">
               <div>
                 <h2 className="text-title-md text-on-surface">Page preview</h2>
-                <p className="text-body-sm text-on-surface-variant">Each image becomes one page. Drag images in the list to reorder.</p>
+                <p className="text-body-sm text-on-surface-variant">
+                  Each image becomes one page. Drag images in the list to reorder.
+                </p>
               </div>
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                 {files.map((f, i) => (
                   <li key={f.id} className="flex flex-col gap-1">
                     <div
-                      className="flex items-center justify-center overflow-hidden rounded-md bg-white shadow-md ring-1 ring-surface-container-high"
-                      style={{ aspectRatio: previewAspect ? `1 / ${previewAspect}` : '3 / 4', padding: `${MARGINS[margin] / 2}%` }}
+                      className="ring-surface-container-high flex items-center justify-center overflow-hidden rounded-md bg-white shadow-md ring-1"
+                      style={{
+                        aspectRatio: previewAspect ? `1 / ${previewAspect}` : '3 / 4',
+                        padding: `${MARGINS[margin] / 2}%`,
+                      }}
                     >
-                      <ImagePreview file={f.file} alt={`Page ${i + 1}: ${f.file.name}`} className="max-h-full max-w-full object-contain" />
+                      <ImagePreview
+                        file={f.file}
+                        alt={`Page ${i + 1}: ${f.file.name}`}
+                        className="max-h-full max-w-full object-contain"
+                      />
                     </div>
-                    <span className="text-center text-[11px] font-semibold text-on-surface">Page {i + 1}</span>
+                    <span className="text-on-surface text-center text-[11px] font-semibold">
+                      Page {i + 1}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -176,7 +234,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
               ]}
             />
             <div className={cn('flex flex-col gap-1.5', pageSize === 'fit' && 'opacity-50')}>
-              <span className="text-label-md font-medium text-on-surface">Orientation</span>
+              <span className="text-label-md text-on-surface font-medium">Orientation</span>
               <Segmented<Orientation>
                 label="Orientation"
                 value={orientation}
@@ -189,7 +247,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className="text-label-md font-medium text-on-surface">Margin</span>
+              <span className="text-label-md text-on-surface font-medium">Margin</span>
               <Segmented<keyof typeof MARGINS>
                 label="Margin"
                 value={margin}
@@ -202,19 +260,27 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
               />
             </div>
             <TextSetting label="File name" value={name} onChange={setName} suffix=".pdf" />
-            <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
-              JPG and PNG images are embedded without recompression. Phone photos are rotated upright automatically.
+            <p className="bg-surface-container-low text-body-sm text-on-surface-variant rounded-lg p-2">
+              JPG and PNG images are embedded without recompression. Phone photos are rotated upright
+              automatically.
             </p>
             {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
-            {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
+            {task.state.status === 'error' && (
+              <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+            )}
             {task.state.status === 'done' ? (
-              <ResultCard files={task.state.result.files} checksum={task.state.result.checksum} onDownload={(f) => downloadBlob(f.blob, f.name)} onReset={reset} />
+              <ResultCard
+                files={task.state.result.files}
+                checksum={task.state.result.checksum}
+                onDownload={(f) => downloadBlob(f.blob, f.name)}
+                onReset={reset}
+              />
             ) : (
               <button
                 type="button"
                 onClick={create}
                 disabled={!files.length || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
+                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
               >
                 <SvgIcon d={ic_picture_as_pdf} size={20} />
                 Create PDF ({pluralize(files.length, 'page')})

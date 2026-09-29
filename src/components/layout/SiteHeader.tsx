@@ -9,19 +9,19 @@ import { MobileNavDrawer } from './MobileNavDrawer';
 /** Marketing header — Stitch "Modern Responsive Web Homepage". */
 export function SiteHeader() {
   return (
-    <header className="fixed top-0 z-50 w-full bg-surface/85 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
+    <header className="bg-surface/85 fixed top-0 z-50 w-full shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2" aria-label={`${siteConfig.name} home`}>
             <BrandMark size={32} />
-            <span className="text-title-md tracking-tight text-on-surface">{siteConfig.name}</span>
+            <span className="text-title-md text-on-surface tracking-tight">{siteConfig.name}</span>
           </Link>
           <nav aria-label="Primary" className="hidden items-center gap-4 xl:flex">
             {MARKETING_NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-body-md text-on-surface-variant transition-colors hover:text-on-surface"
+                className="text-body-md text-on-surface-variant hover:text-on-surface transition-colors"
               >
                 {item.label}
               </Link>
@@ -31,20 +31,20 @@ export function SiteHeader() {
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="hidden items-center px-3 py-1.5 text-label-md text-on-surface-variant transition-colors hover:text-on-surface sm:inline-flex"
+            className="text-label-md text-on-surface-variant hover:text-on-surface hidden items-center px-3 py-1.5 transition-colors sm:inline-flex"
           >
             Sign In
           </Link>
           <Link
             href="/tools"
-            className={buttonClasses({ size: 'sm', className: 'shadow-sm px-4 text-label-md font-medium' })}
+            className={buttonClasses({ size: 'sm', className: 'text-label-md px-4 font-medium shadow-sm' })}
           >
             Try {siteConfig.name}
           </Link>
           <Link
             href="/dashboard"
             aria-label="Account"
-            className="hidden h-8 w-8 items-center justify-center rounded-full bg-primary text-on-primary sm:flex"
+            className="bg-primary text-on-primary hidden h-8 w-8 items-center justify-center rounded-full sm:flex"
           >
             <Icon name="person" size={18} />
           </Link>
