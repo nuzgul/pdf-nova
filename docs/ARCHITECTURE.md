@@ -1,0 +1,123 @@
+# Architecture
+
+PDF NOW web is a Next.js 16 (App Router) app with React 19, TypeScript and Tailwind v4. Most tools run entirely in
+the browser; a thin API layer brokers optional cloud providers. There is no database yet.
+
+> Next.js 16 differs from older versions: `params` is a Promise, Turbopack is the default, and the
+> `PageProps<'/route'>` type helpers come from `next typegen`. Read `node_modules/next/dist/docs/` before changing
+> framework-level code (see `AGENTS.md`).
+
+## Directory map (`src/`)
+
+```
+app/                      Routes only — thin; compose features.
+  (site)/                 Marketing layout: header + footer. /, /privacy
+  (workspace)/            App shell (sidebar + top bar). /tools, /pricing, /dashboard, /files, /settings
+    [tool]/               ONE dynamic route for all 44 tools (generateStaticParams, dynamicParams=false)
+  api/                    Route handlers: convert, process/[operation], ai, health
+  sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.svg apple-icon.tsx
+  tools-index.json/       Static JSON index for the ⌘K finder and list view (fetched lazily)
+components/               Shared UI: icons (inline SVG), layout (header/footer/app shell), seo (JsonLd), ui
+config/                   site.ts (name, URL, limits), navigation.ts
+features/
+  tools/                  Registry (44 tool definitions), page template parts, ToolWorkspace (code-split map)
+  workspace/              Primitives shared by tool UIs: useWorkFiles, useTask, AddFilesZone, PageGrid,
+                          PageThumbnail, StampPreview, Feedback (progress/error/result), Settings controls
+  <tool>/                 One folder per local workspace: merge, split, organize, compress, crop, …
+  cloud/                  Cloud workspaces (convert, process, AI) + browser API client
+  home/ pricing/ dashboard/ files/ settings/
+hooks/                    Cross-feature hooks (usePreHydrationFiles)
+lib/
+  pdf/                    PDF engine: pdf-lib ops (worker), pdf.js rendering/text, geometry, ranges, compress
+  files/                  downloads, image prep, in-memory hand-off, session files
+  entitlements/           FEATURES, PLANS, EntitlementService (single authority for Free/Pro)
+  seo/                    metadata builder, JSON-LD, indexing policy, public routes, OG template
+  preferences/ storage/   localStorage-backed per-browser preferences (never documents)
+  env.ts                  Server-only env access (server-only guard)
+services/                 Server-only integrations: api/ (errors, upload, subject), conversion/, processing/,
+                          ai/, storage/ (temp store), capabilities.ts, billing.ts
+styles/                   tokens.css (@theme — Stitch design tokens), self-hosted Inter
+```
+
+## Rendering strategy
+
+- Server Components by default. Every public route is **statically generated** at build time: the homepage,
+  `/tools`, `/pricing`, `/privacy` and all 44 tool pages. App pages (`/dashboard`, `/files`, `/settings`) are static
+  shells with client islands.
+- Tool page = server-rendered SEO content (H1, intro, how-to, benefits, FAQs, related tools, JSON-LD) plus **one**
+  client island, `ToolWorkspace`. That island `next/dynamic`-imports the workspace for this tool only. Heavy
+  libraries (pdf-lib, pdf.js, fflate) load on first use, never in the initial chunk.
+  `npm run check:bundles` verifies this.
+- Directory filtering on `/` and `/tools` toggles `data-*` attributes on server-rendered cards via CSS, so no tool
+  data ships as JS. The list view and ⌘K finder fetch `/tools-index.json` on demand.
+- Icons are inline SVG path constants generated at build time from `@material-symbols/svg-400`
+  (`scripts/generate-icons.mjs` → `src/components/icons/paths.ts`). The icon font is not shipped.
+
+## Local PDF engine (`src/lib/pdf`)
+
+| Module                                     | Role                                                                                                             |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `ops.ts`                                   | pdf-lib operations: merge, split, organize/assemble, crop, resize, page numbers, watermark, images→PDF, metadata |
+| `compress.ts` + `browser-codec.ts`         | Image recompression (OffscreenCanvas) + structural clean-up                                                      |
+| `tasks.ts` / `pdf.worker.ts` / `client.ts` | Typed task map run in a **Web Worker**; buffers are transferred, not copied                                      |
+| `render.ts`                                | pdf.js (legacy build, lazy): thumbnails, page renders, text extraction; WeakMap cache per File                   |
+| `geometry.ts` / `ranges.ts` / `text.ts`    | Rotation-aware coordinates, page-range parsing, text → plain/Markdown                                            |
+
+Workspaces use `useWorkFiles` (validation, pdf.js inspection, handoff intake), `useTask` (step messages, user-safe
+errors) and `ResultCard` (download + local SHA-256 checksum).
+
+## Files between pages (no uploads)
+
+- `lib/files/handoff.ts`: a one-shot, in-memory hand-off used by the homepage dropzone, the "New / Upload" dialog and
+  "Open in…". The target tool takes the `File` objects on mount.
+- `lib/files/session-files.ts`: files opened or created in the tab are kept **in memory** (capped at 50 files and
+  1 GB) so `/files` and `/dashboard` can reuse them in another tool. It is cleared on reload and can be switched off
+  in Settings.
+- `lib/preferences/*`: localStorage holds only preferences and recent tool **slugs**, never file names or content.
+
+## Cloud / API layer
+
+```
+browser ──(file or extracted text)──▶ /api/<route> ──▶ services/<provider> ──▶ Gotenberg | CloudConvert | worker | Anthropic
+                                       │  apiRoute(): typed JSON errors
+                                       │  resolveSubject(): plan (anonymous until auth)
+                                       │  EntitlementService.assert(feature)
+                                       └─ readUpload(): size cap + extension + content sniffing, memory only
+```
+
+- Error contract (`services/api/errors.ts`): `{ error: { code, message } }` with `NOT_CONFIGURED` 503,
+  `UPGRADE_REQUIRED` 402, `BAD_REQUEST` 400, `PAYLOAD_TOO_LARGE` 413, `UNSUPPORTED_MEDIA_TYPE` 415, `RATE_LIMITED` 429,
+  `PROVIDER_REFUSED` 422, `PROVIDER_ERROR` 502 and `INTERNAL` 500. Messages are user-facing.
+- Availability (`lib/seo/indexing.ts`): a `needs-backend` tool is available only if the provider serving **that**
+  tool is configured. For example, PDF → Word needs CloudConvert, not just any converter. Unavailable pages render
+  `UnavailableWorkspace` and are `noindex`.
+- AI: page text is extracted in the browser, and each page is sent as a content block, so citations map to page
+  numbers. See [BACKEND_REQUIRED.md](./BACKEND_REQUIRED.md) §3.
+
+## Entitlements
+
+`lib/entitlements/features.ts` lists every gated capability. `plans.ts` maps plans to features and limits, and is
+the **only** place that decides Free vs Pro. `EntitlementService` is used by UI badges (`toolTier`) and every API
+route. Accounts don't exist yet, so `resolveSubject()` returns the plan named by `ANONYMOUS_PLAN` (default free).
+
+## Security
+
+- Headers (`next.config.ts`): `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, COOP, and
+  `Permissions-Policy` (camera limited to self, for the future scanner). Production adds a CSP
+  (`default-src 'self'`, `wasm-unsafe-eval` for pdf.js, `worker-src 'self' blob:`, no third-party origins) and HSTS.
+- Secrets are read only through `lib/env.ts` (`server-only`). Client bundles never contain provider keys.
+  `/api/health` exposes booleans only.
+- Uploads: size cap, extension allow-list plus magic-byte sniffing, sanitised names, `no-store` and `nosniff` on
+  responses.
+- Logging rule: log route/provider/status only. Never log file names, document text, passwords or bodies.
+
+## Testing
+
+| Layer                                                         | Tool          | Where                                             |
+| ------------------------------------------------------------- | ------------- | ------------------------------------------------- |
+| Unit (pure logic, validation, retention, registry invariants) | Vitest (Node) | `src/**/*.test.ts`                                |
+| End-to-end (real Chromium, production build)                  | Playwright    | `tests/e2e/*.spec.ts`                             |
+| Bundle splitting                                              | script        | `scripts/check-bundles.mjs`                       |
+| Visual comparison with Stitch                                 | scripts       | `scripts/design/render-stitch.mjs`, `compare.mjs` |
+
+E2E tests assert on real output files (page counts, sizes, crop boxes, metadata) by reading downloads with pdf-lib.

@@ -1,6 +1,18 @@
 import 'server-only';
 import { ApiError } from './errors';
 
+/**
+ * Hard cap for routes that buffer the upload in memory, whatever the plan allows.
+ * Larger files (Pro/Enterprise limits) need direct-to-storage uploads + async jobs
+ * (docs/BACKEND_REQUIRED.md §5–6).
+ */
+export const IN_MEMORY_UPLOAD_MB = 100;
+
+/** Effective per-request limit: the plan's cloud file limit, capped for in-memory processing. */
+export function uploadLimitBytes(planLimitMb: number): number {
+  return Math.min(planLimitMb, IN_MEMORY_UPLOAD_MB) * 1024 * 1024;
+}
+
 export type UploadKind = 'pdf' | 'word' | 'excel' | 'powerpoint' | 'html';
 
 export interface Upload {

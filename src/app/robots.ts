@@ -7,8 +7,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        // API endpoints and signed-in app areas have no search value.
-        disallow: ['/api/', '/dashboard', '/files', '/settings'],
+        // API endpoints have no search value. App pages (/dashboard, /files, /settings)
+        // stay crawlable so bots can see their `noindex` — a robots.txt block would
+        // hide that and let the linked URLs be indexed without content.
+        disallow: ['/api/'],
       },
     ],
     sitemap: absoluteUrl('/sitemap.xml'),

@@ -1,0 +1,37 @@
+@AGENTS.md
+
+# PDF NOW web — working notes for Claude Code
+
+Read `docs/HANDOFF.md` first. It has the current state, decisions to confirm and the next task.
+
+## Commands
+
+- `npm run dev` (icons regenerate automatically) · `npm run build && npm start`
+- Verify before committing: `npm run typecheck && npm run lint && npm test`
+- E2E: `npm run build` then `npm run test:e2e` (add `-- --project=desktop` to skip mobile). Kill stale servers by PID
+  first; don't `pkill -f "next start"` from a shell whose command line contains that string.
+- `npm run check:bundles` (needs `npm start` on :3000) after adding a workspace or a heavy import.
+
+## Conventions
+
+- Server Components by default. Client code lives in `features/*` with `'use client'`, and each tool workspace is
+  loaded through `features/tools/ToolWorkspace.tsx` (`next/dynamic`). Keep pdf-lib/pdf.js imports inside
+  workspaces or `lib/pdf`, never in shared layout code.
+- Tools are data: add or change them in `features/tools/registry/*.ts`. Status `live` requires an e2e test.
+  `needs-backend` requires an API route and provider. The registry unit test enforces workspace wiring.
+- Icons: server `<Icon name="…">`, client `ic_*` imports + `<SvgIcon d={…}>`. Avoid conditional icon-name
+  strings. The generator only sees literals.
+- Styling: design-token classes from `src/styles/tokens.css` (there is no `text-title-lg`; use `text-headline-sm`).
+  Run `npm run format` so Tailwind classes are sorted.
+- Free/Pro decisions go through `EntitlementService` only.
+- API routes: wrap with `apiRoute()`, throw `ApiError` with a user-facing message, call `resolveSubject()` and
+  `EntitlementService.assert()`, and read uploads with `readUpload()`.
+
+## Hard rules
+
+- No fake features, results, stats or certifications. Replace Stitch mock data with real state or an honest empty
+  or not-configured state.
+- Never commit secrets or `.env*` files (except `.env.example` with placeholder names).
+- Never expose provider keys to the browser. Read env only via `src/lib/env.ts` (`server-only`).
+- Never log document contents, extracted text, file names, passwords or request bodies.
+- Don't claim a screen "matches Stitch" unless you compared it side by side (`npm run design:compare`).

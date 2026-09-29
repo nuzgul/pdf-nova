@@ -3,7 +3,7 @@ import { EntitlementService } from '@/lib/entitlements/service';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { attachmentHeader } from '@/services/api/response';
 import { resolveSubject } from '@/services/api/subject';
-import { readUpload } from '@/services/api/upload';
+import { readUpload, uploadLimitBytes } from '@/services/api/upload';
 import {
   isProcessingConfigured,
   PROCESSING_OPERATIONS,
@@ -41,7 +41,7 @@ export const POST = apiRoute(
 
     const subject = resolveSubject(request);
     EntitlementService.assert(subject, tool.feature);
-    const maxBytes = EntitlementService.limit(subject, 'cloudFileMb') * 1024 * 1024;
+    const maxBytes = uploadLimitBytes(EntitlementService.limit(subject, 'cloudFileMb'));
     const { upload, form } = await readUpload(request, { kinds: ['pdf'], maxBytes });
     const options = parseProcessingOptions(op, form.get('options'));
 
