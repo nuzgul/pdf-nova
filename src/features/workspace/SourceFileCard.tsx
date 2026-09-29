@@ -11,28 +11,28 @@ import type { WorkFile } from './useWorkFiles';
 export function SourceFileCard({ file, onRemove }: { file: WorkFile; onRemove: () => void }) {
   const problem = file.status === 'encrypted' || file.status === 'invalid';
   return (
-    <div className="bg-surface-container-lowest flex min-w-0 items-center gap-2 rounded-xl px-3 py-2 shadow-sm">
+    <div className="flex min-w-0 items-center gap-2 rounded-xl bg-surface-container-lowest px-3 py-2 shadow-sm">
       <SvgIcon
         d={problem ? (file.status === 'encrypted' ? ic_lock : ic_warning) : ic_picture_as_pdf}
         size={20}
         className={problem ? 'text-amber-700' : 'text-primary'}
       />
-      <span className="text-title-sm text-on-surface min-w-0 truncate" title={file.file.name}>
+      <span className="min-w-0 truncate text-title-sm text-on-surface" title={file.file.name}>
         {file.file.name}
       </span>
       {file.pageCount !== undefined && (
-        <span className="bg-primary-fixed text-label-sm text-on-primary-fixed shrink-0 rounded px-2 py-0.5 font-medium">
+        <span className="shrink-0 rounded bg-primary-fixed px-2 py-0.5 text-label-sm font-medium text-on-primary-fixed">
           {pluralize(file.pageCount, 'Page')}
         </span>
       )}
-      <span className="text-body-sm text-on-surface-variant hidden shrink-0 sm:inline">
+      <span className="hidden shrink-0 text-body-sm text-on-surface-variant sm:inline">
         {formatBytes(file.file.size)}
       </span>
       <button
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${file.file.name}`}
-        className="text-on-surface-variant hover:text-error ml-auto shrink-0 rounded p-0.5"
+        className="ml-auto shrink-0 rounded p-0.5 text-on-surface-variant hover:text-error"
       >
         <SvgIcon d={ic_close} size={18} />
       </button>

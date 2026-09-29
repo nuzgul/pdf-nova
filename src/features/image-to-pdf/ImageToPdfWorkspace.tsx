@@ -123,7 +123,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                       onClick={() =>
                         sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true }))
                       }
-                      className="text-on-surface-variant hover:bg-surface-container-high rounded p-1"
+                      className="rounded p-1 text-on-surface-variant hover:bg-surface-container-high"
                     >
                       <SvgIcon d={ic_sort_by_alpha} size={16} />
                     </button>
@@ -132,7 +132,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                       aria-label="Reverse order"
                       title="Reverse order"
                       onClick={reverse}
-                      className="text-on-surface-variant hover:bg-surface-container-high rounded p-1"
+                      className="rounded p-1 text-on-surface-variant hover:bg-surface-container-high"
                     >
                       <SvgIcon d={ic_swap_vert} size={16} />
                     </button>
@@ -141,7 +141,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                       aria-label="Remove all images"
                       title="Remove all"
                       onClick={reset}
-                      className="text-error hover:bg-surface-container-high rounded p-1"
+                      className="rounded p-1 text-error hover:bg-surface-container-high"
                     >
                       <SvgIcon d={ic_delete_sweep} size={16} />
                     </button>
@@ -161,9 +161,9 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                     />
                   ))}
                 </ul>
-                <div className="bg-surface-container-low flex items-center justify-between rounded-lg p-2">
+                <div className="flex items-center justify-between rounded-lg bg-surface-container-low p-2">
                   <span className="text-label-sm text-on-surface-variant">Total size</span>
-                  <span className="text-label-sm text-on-surface font-semibold">
+                  <span className="text-label-sm font-semibold text-on-surface">
                     {formatBytes(total)} in this tab
                   </span>
                 </div>
@@ -174,7 +174,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-3 lg:col-span-6">
           {files.length === 0 ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -185,7 +185,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
               />
             </div>
           ) : (
-            <div className="bg-surface-container-lowest flex flex-col gap-3 rounded-xl p-3 shadow-sm">
+            <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <div>
                 <h2 className="text-title-md text-on-surface">Page preview</h2>
                 <p className="text-body-sm text-on-surface-variant">
@@ -196,7 +196,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                 {files.map((f, i) => (
                   <li key={f.id} className="flex flex-col gap-1">
                     <div
-                      className="ring-surface-container-high flex items-center justify-center overflow-hidden rounded-md bg-white shadow-md ring-1"
+                      className="flex items-center justify-center overflow-hidden rounded-md bg-white shadow-md ring-1 ring-surface-container-high"
                       style={{
                         aspectRatio: previewAspect ? `1 / ${previewAspect}` : '3 / 4',
                         padding: `${MARGINS[margin] / 2}%`,
@@ -208,7 +208,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                         className="max-h-full max-w-full object-contain"
                       />
                     </div>
-                    <span className="text-on-surface text-center text-[11px] font-semibold">
+                    <span className="text-center text-[11px] font-semibold text-on-surface">
                       Page {i + 1}
                     </span>
                   </li>
@@ -234,7 +234,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
               ]}
             />
             <div className={cn('flex flex-col gap-1.5', pageSize === 'fit' && 'opacity-50')}>
-              <span className="text-label-md text-on-surface font-medium">Orientation</span>
+              <span className="text-label-md font-medium text-on-surface">Orientation</span>
               <Segmented<Orientation>
                 label="Orientation"
                 value={orientation}
@@ -247,7 +247,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className="text-label-md text-on-surface font-medium">Margin</span>
+              <span className="text-label-md font-medium text-on-surface">Margin</span>
               <Segmented<keyof typeof MARGINS>
                 label="Margin"
                 value={margin}
@@ -260,7 +260,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
               />
             </div>
             <TextSetting label="File name" value={name} onChange={setName} suffix=".pdf" />
-            <p className="bg-surface-container-low text-body-sm text-on-surface-variant rounded-lg p-2">
+            <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
               JPG and PNG images are embedded without recompression. Phone photos are rotated upright
               automatically.
             </p>
@@ -280,7 +280,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={create}
                 disabled={!files.length || task.running}
-                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
                 <SvgIcon d={ic_picture_as_pdf} size={20} />
                 Create PDF ({pluralize(files.length, 'page')})

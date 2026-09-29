@@ -180,7 +180,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                   setSelected(new Set(Array.from({ length: count }, (_, i) => i)));
                   setScope('selected');
                 }}
-                className="bg-surface-container-low text-label-md text-on-surface hover:bg-surface-container-high inline-flex items-center gap-1.5 rounded-xl px-3 py-2 font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-on-surface hover:bg-surface-container-high"
               >
                 <SvgIcon d={ic_check_box} size={18} /> Select all ({count})
               </button>
@@ -188,7 +188,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={convert}
                 disabled={!pages.length || task.running}
-                className="bg-primary-container text-label-md text-on-primary hover:bg-secondary-container inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold shadow-sm disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-secondary-container disabled:opacity-50"
               >
                 <SvgIcon d={ic_photo_library} size={18} /> Convert {pluralize(pages.length, 'page')} to{' '}
                 {ext.toUpperCase()}
@@ -208,9 +208,9 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={f.id}
                   className={cn(
-                    'has-[:focus-visible]:ring-primary-container flex cursor-pointer items-start gap-2 rounded-xl p-2.5 transition-colors has-[:focus-visible]:ring-2',
+                    'flex cursor-pointer items-start gap-2 rounded-xl p-2.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
                     format === f.id
-                      ? 'bg-primary-fixed/50 ring-primary-container/30 ring-1'
+                      ? 'bg-primary-fixed/50 ring-1 ring-primary-container/30'
                       : 'bg-surface-container-low hover:bg-surface-container',
                   )}
                 >
@@ -219,14 +219,14 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                     name="format"
                     checked={format === f.id}
                     onChange={() => setFormat(f.id)}
-                    className="accent-primary mt-1"
+                    className="mt-1 accent-primary"
                   />
                   <span className="flex flex-1 flex-col">
-                    <span className="text-label-md text-on-surface font-semibold">{f.title}</span>
+                    <span className="text-label-md font-semibold text-on-surface">{f.title}</span>
                     <span className="text-body-sm text-on-surface-variant">{f.body}</span>
                   </span>
                   {f.badge && (
-                    <span className="bg-surface-container-high text-on-surface-variant rounded px-1.5 py-0.5 text-[10px] font-semibold">
+                    <span className="rounded bg-surface-container-high px-1.5 py-0.5 text-[10px] font-semibold text-on-surface-variant">
                       {f.badge}
                     </span>
                   )}
@@ -236,7 +236,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
             <div className="flex flex-col gap-2 pt-1">
               <div className="flex items-center justify-between">
                 <SectionLabel>Resolution</SectionLabel>
-                <span className="text-label-sm text-primary font-semibold">{dpi} DPI</span>
+                <span className="text-label-sm font-semibold text-primary">{dpi} DPI</span>
               </div>
               <div role="radiogroup" aria-label="Resolution" className="grid grid-cols-2 gap-2">
                 {DPIS.map((d) => (
@@ -265,7 +265,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                   </button>
                 ))}
               </div>
-              <div className="bg-surface-container-low flex items-center justify-between rounded-xl px-3 py-2">
+              <div className="flex items-center justify-between rounded-xl bg-surface-container-low px-3 py-2">
                 <span className="flex flex-col">
                   <span className="text-label-sm text-on-surface-variant">
                     Pixel output (page {active + 1})
@@ -299,7 +299,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
         {/* Preview + page selection */}
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -315,10 +315,10 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
             </div>
           ) : (
             <>
-              <div className="bg-surface-container-lowest flex flex-col gap-2 rounded-xl p-3 shadow-sm">
+              <div className="flex flex-col gap-2 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-title-md text-on-surface flex items-center gap-2">
-                    <span className="bg-primary-container h-2 w-2 rounded-full" aria-hidden="true" />
+                  <h2 className="flex items-center gap-2 text-title-md text-on-surface">
+                    <span className="h-2 w-2 rounded-full bg-primary-container" aria-hidden="true" />
                     Preview: Page {active + 1}
                   </h2>
                   <span className="text-label-sm text-on-surface-variant">
@@ -328,7 +328,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 {problem ? (
                   <ErrorNotice message={problem} />
                 ) : (
-                  <div className="bg-surface-container-low flex max-h-[560px] items-center justify-center overflow-auto rounded-lg p-4">
+                  <div className="flex max-h-[560px] items-center justify-center overflow-auto rounded-lg bg-surface-container-low p-4">
                     <canvas
                       ref={previewRef}
                       className="h-auto max-w-full bg-white shadow-md"
@@ -385,11 +385,11 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={o.id}
                   className={cn(
-                    'has-[:focus-visible]:ring-primary-container flex cursor-pointer flex-col rounded-xl px-3 py-2 has-[:focus-visible]:ring-2',
+                    'flex cursor-pointer flex-col rounded-xl px-3 py-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
                     scope === o.id ? 'bg-primary-fixed/50' : 'bg-surface-container-low',
                   )}
                 >
-                  <span className="text-label-md text-on-surface flex items-center gap-2">
+                  <span className="flex items-center gap-2 text-label-md text-on-surface">
                     <input
                       type="radio"
                       name="scope"
@@ -400,7 +400,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                     {o.label}
                   </span>
                   {o.id === 'selected' && scope === 'selected' && selected.size > 0 && (
-                    <span className="text-label-sm text-primary pl-6">
+                    <span className="pl-6 text-label-sm text-primary">
                       Pages {formatIndices([...selected])}
                     </span>
                   )}
@@ -462,7 +462,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={convert}
                 disabled={!file || !pages.length || task.running}
-                className="bg-primary-container text-title-sm text-on-primary hover:bg-secondary-container flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-secondary-container disabled:opacity-50"
               >
                 <SvgIcon d={ic_folder_zip} size={20} />
                 {pages.length > 1 && zip

@@ -35,30 +35,30 @@ export default function ToolsPage() {
       />
       <div id="tool-directory" data-view="grid" className="flex w-full flex-col">
         {/* Header card */}
-        <div className="bg-surface-container-lowest relative mt-6 mb-6 w-full overflow-hidden rounded-2xl p-6 shadow-sm">
+        <div className="relative mt-6 mb-6 w-full overflow-hidden rounded-2xl bg-surface-container-lowest p-6 shadow-sm">
           <div
             aria-hidden="true"
-            className="from-primary/10 via-secondary-container/5 pointer-events-none absolute -top-20 -right-20 h-96 w-96 rounded-full bg-gradient-to-br to-transparent blur-3xl"
+            className="pointer-events-none absolute -top-20 -right-20 h-96 w-96 rounded-full bg-gradient-to-br from-primary/10 via-secondary-container/5 to-transparent blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="bg-tertiary-fixed/15 pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full blur-2xl"
+            className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-tertiary-fixed/15 blur-2xl"
           />
           <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="flex max-w-2xl flex-col gap-1">
               <nav aria-label="Breadcrumb" className="flex items-center gap-1.5">
-                <span className="bg-primary/10 text-section-header text-primary rounded-full px-1.5 py-0.5 tracking-wider uppercase">
+                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-section-header tracking-wider text-primary uppercase">
                   Tools directory
                 </span>
-                <span className="text-label-sm text-tertiary flex items-center gap-1">
+                <span className="flex items-center gap-1 text-label-sm text-tertiary">
                   <span
-                    className="bg-tertiary inline-block h-2 w-2 animate-pulse rounded-full"
+                    className="inline-block h-2 w-2 animate-pulse rounded-full bg-tertiary"
                     aria-hidden="true"
                   />
                   {local} tools run in your browser
                 </span>
               </nav>
-              <h1 className="text-headline-lg text-on-surface tracking-tight">
+              <h1 className="text-headline-lg tracking-tight text-on-surface">
                 PDF Utilities &amp; Tools Directory
               </h1>
               <p className="text-body-md text-on-surface-variant">
@@ -66,13 +66,13 @@ export default function ToolsPage() {
                 documents. Tools marked “Runs in your browser” never upload your files.
               </p>
             </div>
-            <div className="bg-surface-container-low flex shrink-0 items-center gap-3 rounded-xl p-3">
-              <span className="bg-primary-container/10 text-primary flex h-12 w-12 items-center justify-center rounded-xl">
+            <div className="flex shrink-0 items-center gap-3 rounded-xl bg-surface-container-low p-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-container/10 text-primary">
                 <Icon name="speed" size={28} />
               </span>
               <span className="flex flex-col">
                 <span className="text-headline-sm text-on-surface">{TOOLS.length} Tools</span>
-                <span className="text-label-sm text-on-surface-variant flex items-center gap-1">
+                <span className="flex items-center gap-1 text-label-sm text-on-surface-variant">
                   <Icon name="lock" size={14} className="text-tertiary" />
                   {free} free to use
                 </span>
@@ -94,20 +94,20 @@ export default function ToolsPage() {
           <div className="flex w-full shrink-0 flex-col gap-2 lg:sticky lg:top-20 lg:w-64">
             <nav
               aria-label="Tool categories"
-              className="bg-surface-container-lowest flex flex-col gap-1 rounded-2xl p-3 shadow-sm"
+              className="flex flex-col gap-1 rounded-2xl bg-surface-container-lowest p-3 shadow-sm"
             >
-              <span className="text-section-header text-on-surface-variant px-2 py-1 tracking-wider uppercase">
+              <span className="px-2 py-1 text-section-header tracking-wider text-on-surface-variant uppercase">
                 Catalog index
               </span>
               <a
                 href="#tool-directory"
-                className="bg-surface-container-high text-primary flex w-full items-center justify-between rounded-xl px-3 py-2 font-semibold transition-all"
+                className="flex w-full items-center justify-between rounded-xl bg-surface-container-high px-3 py-2 font-semibold text-primary transition-all"
               >
-                <span className="text-label-md flex items-center gap-1.5">
+                <span className="flex items-center gap-1.5 text-label-md">
                   <Icon name="auto_stories" size={18} />
                   All Tools
                 </span>
-                <span className="bg-primary/10 text-label-sm text-primary rounded-full px-2 py-0.5">
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-label-sm text-primary">
                   {TOOLS.length}
                 </span>
               </a>
@@ -115,19 +115,19 @@ export default function ToolsPage() {
                 <a
                   key={c.id}
                   href={`#${c.id}`}
-                  className="text-on-surface-variant hover:bg-surface-container-low flex w-full items-center justify-between rounded-xl px-3 py-2 transition-all"
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-on-surface-variant transition-all hover:bg-surface-container-low"
                 >
-                  <span className="text-label-md flex items-center gap-1.5">
+                  <span className="flex items-center gap-1.5 text-label-md">
                     <Icon name={c.icon} size={18} />
                     {c.name}
                   </span>
-                  <span className="bg-surface-container text-label-sm rounded-full px-2 py-0.5">
+                  <span className="rounded-full bg-surface-container px-2 py-0.5 text-label-sm">
                     {toolsInCategory(c.id).length}
                   </span>
                 </a>
               ))}
             </nav>
-            <div className="from-primary to-secondary text-on-primary flex flex-col gap-1.5 rounded-2xl bg-gradient-to-br p-3 shadow-sm">
+            <div className="flex flex-col gap-1.5 rounded-2xl bg-gradient-to-br from-primary to-secondary p-3 text-on-primary shadow-sm">
               <div className="flex items-center gap-1.5">
                 <Icon name="bolt" size={20} />
                 <span className="text-title-sm">Batch processing</span>
@@ -137,7 +137,7 @@ export default function ToolsPage() {
               </p>
               <Link
                 href="/pricing"
-                className="bg-surface-container-lowest text-label-md text-primary hover:bg-surface-bright mt-1 rounded-xl px-3 py-1.5 text-center transition-all"
+                className="mt-1 rounded-xl bg-surface-container-lowest px-3 py-1.5 text-center text-label-md text-primary transition-all hover:bg-surface-bright"
               >
                 See Pro plans
               </Link>
@@ -159,7 +159,7 @@ export default function ToolsPage() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-1.5">
-                      <span className="bg-primary-fixed-dim/30 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-fixed-dim/30 text-primary">
                         <Icon name={c.icon} size={20} />
                       </span>
                       <div>
@@ -169,7 +169,7 @@ export default function ToolsPage() {
                         <p className="text-body-sm text-on-surface-variant">{c.description}</p>
                       </div>
                     </div>
-                    <span className="bg-surface-container text-label-sm text-on-surface-variant shrink-0 rounded-full px-2.5 py-1">
+                    <span className="shrink-0 rounded-full bg-surface-container px-2.5 py-1 text-label-sm text-on-surface-variant">
                       {tools.length} Tools
                     </span>
                   </div>
@@ -198,14 +198,14 @@ export default function ToolsPage() {
             <p
               data-empty-state
               hidden
-              className="bg-surface-container-lowest text-body-md text-on-surface-variant rounded-2xl p-8 text-center"
+              className="rounded-2xl bg-surface-container-lowest p-8 text-center text-body-md text-on-surface-variant"
             >
               No tools match your search. Try a different word, like “merge” or “convert”.
             </p>
 
-            <div className="bg-surface-container-low mt-4 flex flex-col items-center justify-between gap-3 rounded-2xl p-4 md:flex-row">
+            <div className="mt-4 flex flex-col items-center justify-between gap-3 rounded-2xl bg-surface-container-low p-4 md:flex-row">
               <div className="flex items-center gap-3">
-                <span className="bg-tertiary/10 text-tertiary flex h-12 w-12 shrink-0 items-center justify-center rounded-xl">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tertiary/10 text-tertiary">
                   <Icon name="verified_user" size={24} />
                 </span>
                 <span className="flex flex-col">

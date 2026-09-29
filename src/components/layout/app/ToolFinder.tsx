@@ -72,27 +72,27 @@ export function ToolFinder({ placeholder = 'Search tools… (⌘K)' }: { placeho
       <button
         type="button"
         onClick={open}
-        className="bg-surface-container-lowest text-body-sm text-on-surface-variant hover:ring-surface-container-high relative flex h-10 w-full items-center rounded-xl pr-12 pl-10 text-left shadow-sm hover:ring-1"
+        className="relative flex h-10 w-full items-center rounded-xl bg-surface-container-lowest pr-12 pl-10 text-left text-body-sm text-on-surface-variant shadow-sm hover:ring-1 hover:ring-surface-container-high"
       >
         <SvgIcon d={ic_search} size={18} className="absolute top-1/2 left-3 -translate-y-1/2" />
         <span className="truncate">{placeholder}</span>
-        <kbd className="bg-surface-container-high text-label-sm text-on-surface-variant absolute top-1/2 right-3 hidden -translate-y-1/2 rounded px-1.5 py-0.5 font-sans sm:block">
+        <kbd className="absolute top-1/2 right-3 hidden -translate-y-1/2 rounded bg-surface-container-high px-1.5 py-0.5 font-sans text-label-sm text-on-surface-variant sm:block">
           ⌘K
         </kbd>
       </button>
       <dialog
         ref={dialogRef}
         aria-label="Find a tool"
-        className="bg-surface-container-lowest text-on-surface backdrop:bg-on-surface/30 open:animate-fade-in mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] max-w-none rounded-2xl p-0 shadow-2xl"
+        className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] max-w-none rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30 open:animate-fade-in"
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
       >
-        <div className="border-surface-container-high relative border-b">
+        <div className="relative border-b border-surface-container-high">
           <SvgIcon
             d={ic_search}
             size={20}
-            className="text-on-surface-variant absolute top-1/2 left-4 -translate-y-1/2"
+            className="absolute top-1/2 left-4 -translate-y-1/2 text-on-surface-variant"
           />
           <input
             ref={inputRef}
@@ -120,16 +120,16 @@ export function ToolFinder({ placeholder = 'Search tools… (⌘K)' }: { placeho
                 go(results[active].slug);
               }
             }}
-            className="text-body-lg placeholder:text-on-surface-variant h-14 w-full bg-transparent pr-4 pl-12 outline-none"
+            className="h-14 w-full bg-transparent pr-4 pl-12 text-body-lg outline-none placeholder:text-on-surface-variant"
           />
         </div>
         <ul id={listId} role="listbox" aria-label="Tools" className="max-h-[50vh] overflow-y-auto p-2">
-          {error && <li className="text-body-md text-error p-4">Could not load tools. Please try again.</li>}
+          {error && <li className="p-4 text-body-md text-error">Could not load tools. Please try again.</li>}
           {!error && entries === null && (
-            <li className="text-body-md text-on-surface-variant p-4">Loading…</li>
+            <li className="p-4 text-body-md text-on-surface-variant">Loading…</li>
           )}
           {entries !== null && results.length === 0 && (
-            <li className="text-body-md text-on-surface-variant p-4">No tools match “{query}”.</li>
+            <li className="p-4 text-body-md text-on-surface-variant">No tools match “{query}”.</li>
           )}
           {results.map((r, i) => (
             <li
@@ -145,10 +145,10 @@ export function ToolFinder({ placeholder = 'Search tools… (⌘K)' }: { placeho
               )}
             >
               <span className="min-w-0">
-                <span className="text-title-sm text-on-surface block">{r.name}</span>
-                <span className="text-body-sm text-on-surface-variant block truncate">{r.summary}</span>
+                <span className="block text-title-sm text-on-surface">{r.name}</span>
+                <span className="block truncate text-body-sm text-on-surface-variant">{r.summary}</span>
               </span>
-              <span className="text-label-sm text-on-surface-variant shrink-0">{r.category}</span>
+              <span className="shrink-0 text-label-sm text-on-surface-variant">{r.category}</span>
             </li>
           ))}
         </ul>

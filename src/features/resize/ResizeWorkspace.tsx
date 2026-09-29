@@ -69,9 +69,9 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={id}
                   className={cn(
-                    'text-label-md has-[:focus-visible]:ring-primary-container flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 has-[:focus-visible]:ring-2',
+                    'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-label-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
                     size === id
-                      ? 'bg-primary-fixed/60 text-primary font-semibold'
+                      ? 'bg-primary-fixed/60 font-semibold text-primary'
                       : 'bg-surface-container-low text-on-surface',
                   )}
                 >
@@ -103,7 +103,7 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -120,7 +120,7 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : count > 0 ? (
-            <div className="bg-inverse-surface rounded-2xl p-3 shadow-sm">
+            <div className="rounded-2xl bg-inverse-surface p-3 shadow-sm">
               <StampPreview
                 file={file.file}
                 pageCount={count}
@@ -130,7 +130,7 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
                 onDark
               >
                 {({ widthPt, heightPt }) => (
-                  <span className="bg-on-surface/70 absolute top-2 left-2 rounded px-2 py-0.5 font-mono text-[11px] text-white">
+                  <span className="absolute top-2 left-2 rounded bg-on-surface/70 px-2 py-0.5 font-mono text-[11px] text-white">
                     Now {Math.round(widthPt / 2.8346)} × {Math.round(heightPt / 2.8346)} mm
                   </span>
                 )}
@@ -140,7 +140,7 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
         <div className="flex flex-col gap-4 lg:col-span-3">
           <StudioPanel title="Export" icon={ic_fit_screen}>
-            <p className="bg-surface-container-low text-body-sm text-on-surface-variant rounded-lg p-2">
+            <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
               Each page is scaled proportionally and centred on the new size. Text stays sharp and selectable.
             </p>
             {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
@@ -159,7 +159,7 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={apply}
                 disabled={!count || task.running}
-                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
                 <SvgIcon d={ic_aspect_ratio} size={20} /> Resize &amp; Download
               </button>

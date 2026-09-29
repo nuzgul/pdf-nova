@@ -46,7 +46,7 @@ export function FeaturedFilter({
                 aria-pressed={active}
                 onClick={() => setFilter(chip.id)}
                 className={cn(
-                  'text-label-md shrink-0 rounded-xl px-4 py-2 transition-colors',
+                  'shrink-0 rounded-xl px-4 py-2 text-label-md transition-colors',
                   active
                     ? 'bg-primary-container text-on-primary shadow-sm'
                     : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface',

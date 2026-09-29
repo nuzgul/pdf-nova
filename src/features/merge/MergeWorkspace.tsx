@@ -116,19 +116,19 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       {/* Summary strip (Stitch header "Active Target Archive" card) */}
       <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
-        <div className="bg-surface-container-low flex items-center gap-3 rounded-xl px-3 py-1.5 shadow-sm">
+        <div className="flex items-center gap-3 rounded-xl bg-surface-container-low px-3 py-1.5 shadow-sm">
           <div className="flex flex-col">
             <SectionLabel>Output file</SectionLabel>
-            <span className="text-title-sm text-on-surface max-w-[280px] truncate">
+            <span className="max-w-[280px] truncate text-title-sm text-on-surface">
               {outputName(name, 'pdf', 'merged')}
             </span>
           </div>
-          <div className="bg-surface-container-high h-8 w-px" aria-hidden="true" />
+          <div className="h-8 w-px bg-surface-container-high" aria-hidden="true" />
           <div className="text-right">
-            <span className="text-label-md text-primary font-semibold">
+            <span className="text-label-md font-semibold text-primary">
               {pluralize(ready.length, 'File')} • {pluralize(totalPages, 'Page')}
             </span>
-            <span className="text-label-sm text-on-surface-variant block">
+            <span className="block text-label-sm text-on-surface-variant">
               {formatBytes(totalBytes)} input
             </span>
           </div>
@@ -157,7 +157,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                       onClick={() =>
                         sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true }))
                       }
-                      className="text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded p-1 transition-colors"
+                      className="rounded p-1 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
                     >
                       <SvgIcon d={ic_sort_by_alpha} size={16} />
                     </button>
@@ -166,7 +166,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                       title="Sort by date modified"
                       aria-label="Sort by date modified"
                       onClick={() => sort((a, b) => a.file.lastModified - b.file.lastModified)}
-                      className="text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded p-1 transition-colors"
+                      className="rounded p-1 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
                     >
                       <SvgIcon d={ic_schedule} size={16} />
                     </button>
@@ -175,7 +175,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                       title="Reverse order"
                       aria-label="Reverse order"
                       onClick={reverse}
-                      className="text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded p-1 transition-colors"
+                      className="rounded p-1 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
                     >
                       <SvgIcon d={ic_swap_vert} size={16} />
                     </button>
@@ -184,7 +184,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                       title="Remove all files"
                       aria-label="Remove all files"
                       onClick={startOver}
-                      className="text-error hover:bg-surface-container-high hover:text-on-error-container rounded p-1 transition-colors"
+                      className="rounded p-1 text-error transition-colors hover:bg-surface-container-high hover:text-on-error-container"
                     >
                       <SvgIcon d={ic_delete_sweep} size={16} />
                     </button>
@@ -216,9 +216,9 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                     )}
                   </p>
                 )}
-                <div className="bg-surface-container-low flex items-center justify-between rounded-lg p-2">
+                <div className="flex items-center justify-between rounded-lg bg-surface-container-low p-2">
                   <span className="text-label-sm text-on-surface-variant">Memory footprint</span>
-                  <span className="text-label-sm text-on-surface font-semibold">
+                  <span className="text-label-sm font-semibold text-on-surface">
                     {formatBytes(totalBytes)} in this tab
                   </span>
                 </div>
@@ -230,7 +230,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
         {/* Column 2 — Collation */}
         <div className="flex flex-col gap-3 lg:col-span-6">
           {plans.length === 0 ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -266,17 +266,17 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
               }}
             />
           )}
-          <div className="bg-surface-container-lowest flex items-center gap-3 rounded-xl p-3 shadow-sm">
-            <span className="bg-surface-container-low text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+          <div className="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-container-low text-primary">
               <SvgIcon d={ic_layers} size={22} />
             </span>
-            <p className="text-body-sm text-on-surface-variant flex-1">
+            <p className="flex-1 text-body-sm text-on-surface-variant">
               Merging scans? Clean them up first with{' '}
-              <Link href="/remove-blank-pages" className="text-primary font-semibold hover:underline">
+              <Link href="/remove-blank-pages" className="font-semibold text-primary hover:underline">
                 Remove Blank Pages
               </Link>{' '}
               or fix sideways pages with{' '}
-              <Link href="/rotate-pdf" className="text-primary font-semibold hover:underline">
+              <Link href="/rotate-pdf" className="font-semibold text-primary hover:underline">
                 Rotate PDF
               </Link>
               .
@@ -290,7 +290,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
             title="Assembly Settings"
             icon={ic_settings_suggest}
             badge={
-              <span className="bg-tertiary/10 text-label-sm text-tertiary rounded px-2 py-0.5 font-semibold">
+              <span className="rounded bg-tertiary/10 px-2 py-0.5 text-label-sm font-semibold text-tertiary">
                 Local
               </span>
             }
@@ -326,8 +326,8 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
             <div className="flex flex-col gap-2 pt-1.5">
               <SectionLabel>Output</SectionLabel>
               <TextSetting label="File name" value={name} onChange={setName} suffix=".pdf" />
-              <div className="bg-surface-container-low flex flex-col gap-1 rounded-lg p-2">
-                <span className="text-label-md text-on-surface font-semibold">Lossless page copy</span>
+              <div className="flex flex-col gap-1 rounded-lg bg-surface-container-low p-2">
+                <span className="text-label-md font-semibold text-on-surface">Lossless page copy</span>
                 <p className="text-body-sm text-on-surface-variant">
                   Pages are copied exactly — text stays selectable and images keep their quality.
                 </p>
@@ -352,12 +352,12 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                   type="button"
                   onClick={merge}
                   disabled={!canMerge}
-                  className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md transition-all hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md transition-all hover:bg-on-primary-fixed-variant hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <SvgIcon d={ic_layers} size={20} />
                   Merge &amp; Download PDF
                 </button>
-                <p className="text-body-sm text-on-surface-variant text-center">
+                <p className="text-center text-body-sm text-on-surface-variant">
                   {ready.length === 0
                     ? 'Add PDF files to get started.'
                     : ready.length === 1

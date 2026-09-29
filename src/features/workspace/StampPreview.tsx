@@ -69,7 +69,7 @@ export function StampPreview({
 
   return (
     <div className="flex flex-col gap-3">
-      <div ref={boxRef} className="bg-surface-container-low flex w-full justify-center rounded-xl p-4">
+      <div ref={boxRef} className="flex w-full justify-center rounded-xl bg-surface-container-low p-4">
         <div className="relative overflow-hidden bg-white shadow-lg" style={{ width: width || undefined }}>
           <canvas
             ref={canvasRef}
@@ -90,7 +90,7 @@ export function StampPreview({
           onClick={() => onPageChange(Math.max(0, page - 1))}
           disabled={page === 0}
           aria-label="Previous page"
-          className="bg-surface-container-low text-on-surface hover:bg-surface-container-high flex h-9 w-9 items-center justify-center rounded-lg disabled:opacity-40"
+          className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container-high disabled:opacity-40"
         >
           <SvgIcon d={ic_chevron_left} size={20} />
         </button>
@@ -105,7 +105,7 @@ export function StampPreview({
           onClick={() => onPageChange(Math.min(pageCount - 1, page + 1))}
           disabled={page >= pageCount - 1}
           aria-label="Next page"
-          className="bg-surface-container-low text-on-surface hover:bg-surface-container-high flex h-9 w-9 items-center justify-center rounded-lg disabled:opacity-40"
+          className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container-high disabled:opacity-40"
         >
           <SvgIcon d={ic_chevron_right} size={20} />
         </button>

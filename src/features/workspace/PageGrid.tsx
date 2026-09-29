@@ -67,7 +67,7 @@ export function PageGrid({
                   {state.accent.label}
                 </span>
               ) : (
-                <span className="text-on-surface-variant text-[10px]">
+                <span className="text-[10px] text-on-surface-variant">
                   {state.caption ?? (state.selected ? '' : 'Excluded')}
                 </span>
               )}
@@ -76,7 +76,7 @@ export function PageGrid({
               d={state.selected ? ic_check_circle : ic_do_not_disturb_on}
               size={18}
               className={cn(
-                'bg-surface-container-lowest absolute top-2 right-2 rounded-full',
+                'absolute top-2 right-2 rounded-full bg-surface-container-lowest',
                 state.selected ? 'text-primary' : 'text-outline',
               )}
             />

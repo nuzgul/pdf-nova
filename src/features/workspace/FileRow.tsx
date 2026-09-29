@@ -49,15 +49,15 @@ export function FileRow({
     <li
       ref={itemRef}
       className={cn(
-        'group bg-surface-container-lowest hover:bg-surface-container-low flex items-center gap-1.5 rounded-lg p-1.5 shadow-sm transition-colors',
-        dragging && 'ring-primary-container ring-2',
+        'group flex items-center gap-1.5 rounded-lg bg-surface-container-lowest p-1.5 shadow-sm transition-colors hover:bg-surface-container-low',
+        dragging && 'ring-2 ring-primary-container',
       )}
     >
       {handleProps && (
         <button
           type="button"
           aria-label={`Reorder ${file.file.name} (position ${index + 1}). Use arrow keys to move.`}
-          className="text-outline-variant group-hover:text-on-surface-variant cursor-grab rounded active:cursor-grabbing"
+          className="cursor-grab rounded text-outline-variant group-hover:text-on-surface-variant active:cursor-grabbing"
           {...handleProps}
         >
           <SvgIcon d={ic_drag_indicator} size={18} />
@@ -87,7 +87,7 @@ export function FileRow({
         />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-label-md text-on-surface truncate font-medium" title={file.file.name}>
+        <p className="truncate text-label-md font-medium text-on-surface" title={file.file.name}>
           {file.file.name}
         </p>
         <p className={cn('text-label-sm', problem ? 'text-amber-800' : 'text-on-surface-variant')}>
@@ -98,7 +98,7 @@ export function FileRow({
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${file.file.name}`}
-        className="text-outline-variant hover:text-error rounded p-0.5"
+        className="rounded p-0.5 text-outline-variant hover:text-error"
       >
         <SvgIcon d={ic_close} size={16} />
       </button>

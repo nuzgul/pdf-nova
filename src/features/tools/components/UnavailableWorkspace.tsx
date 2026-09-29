@@ -19,8 +19,8 @@ export function UnavailableWorkspace({
   const needsBackend = tool.status === 'needs-backend';
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-6 sm:px-6">
-      <div className="bg-surface-container-lowest flex flex-col items-center gap-4 rounded-2xl px-6 py-12 text-center shadow-sm">
-        <span className="bg-surface-container-high text-primary flex h-16 w-16 items-center justify-center rounded-2xl shadow-inner">
+      <div className="flex flex-col items-center gap-4 rounded-2xl bg-surface-container-lowest px-6 py-12 text-center shadow-sm">
+        <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-container-high text-primary shadow-inner">
           {needsBackend ? <Icon name="cloud_sync" size={34} /> : <Icon name="construction" size={34} />}
         </span>
         <div className="flex max-w-xl flex-col gap-2">
@@ -41,7 +41,7 @@ export function UnavailableWorkspace({
                 <li key={t.slug}>
                   <Link
                     href={`/${t.slug}`}
-                    className="bg-surface-container-low text-label-md text-primary hover:bg-primary-container hover:text-on-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-4 py-2 text-label-md font-semibold text-primary transition-colors hover:bg-primary-container hover:text-on-primary"
                   >
                     <Icon name={t.icon} size={18} />
                     {t.name}

@@ -19,14 +19,14 @@ export function ProcessingNotice({ step }: { step: string }) {
     <div
       role="status"
       aria-live="polite"
-      className="bg-surface-container-low flex flex-col gap-2 rounded-lg p-3"
+      className="flex flex-col gap-2 rounded-lg bg-surface-container-low p-3"
     >
-      <div className="text-label-md text-on-surface flex items-center justify-between">
+      <div className="flex items-center justify-between text-label-md text-on-surface">
         <span>{step}</span>
         <span className="text-label-sm text-tertiary">On this device</span>
       </div>
-      <div className="bg-surface-container-high h-1.5 w-full overflow-hidden rounded-full">
-        <div className="bg-primary-container h-full w-1/3 animate-[progress_1.2s_ease-in-out_infinite] rounded-full" />
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
+        <div className="h-full w-1/3 animate-[progress_1.2s_ease-in-out_infinite] rounded-full bg-primary-container" />
       </div>
     </div>
   );
@@ -36,7 +36,7 @@ export function ErrorNotice({ message, onDismiss }: { message: string; onDismiss
   return (
     <div
       role="alert"
-      className="bg-error-container/60 text-body-sm text-on-error-container flex items-start gap-2 rounded-lg p-3"
+      className="flex items-start gap-2 rounded-lg bg-error-container/60 p-3 text-body-sm text-on-error-container"
     >
       <SvgIcon d={ic_error} size={18} className="mt-0.5" />
       <span className="flex-1">{message}</span>
@@ -45,7 +45,7 @@ export function ErrorNotice({ message, onDismiss }: { message: string; onDismiss
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss"
-          className="hover:bg-error/10 rounded p-0.5"
+          className="rounded p-0.5 hover:bg-error/10"
         >
           <SvgIcon d={ic_close} size={16} />
         </button>
@@ -92,8 +92,8 @@ export function ResultCard({
   }, [copied]);
 
   return (
-    <div className="bg-tertiary-fixed/25 flex flex-col gap-3 rounded-xl p-3" aria-live="polite">
-      <div className="text-title-sm text-tertiary flex items-center gap-1.5">
+    <div className="flex flex-col gap-3 rounded-xl bg-tertiary-fixed/25 p-3" aria-live="polite">
+      <div className="flex items-center gap-1.5 text-title-sm text-tertiary">
         <SvgIcon d={ic_check_circle} size={20} />
         {title}
       </div>
@@ -101,10 +101,10 @@ export function ResultCard({
         {files.map((f) => (
           <li
             key={f.name}
-            className="bg-surface-container-lowest flex items-center justify-between gap-2 rounded-lg p-2 shadow-sm"
+            className="flex items-center justify-between gap-2 rounded-lg bg-surface-container-lowest p-2 shadow-sm"
           >
             <span className="min-w-0">
-              <span className="text-label-md text-on-surface block truncate font-medium" title={f.name}>
+              <span className="block truncate text-label-md font-medium text-on-surface" title={f.name}>
                 {f.name}
               </span>
               <span className="text-label-sm text-on-surface-variant">
@@ -116,7 +116,7 @@ export function ResultCard({
               type="button"
               onClick={() => onDownload(f)}
               aria-label={`Download ${f.name}`}
-              className="bg-primary text-label-sm text-on-primary hover:bg-on-primary-fixed-variant inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 font-semibold"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-label-sm font-semibold text-on-primary hover:bg-on-primary-fixed-variant"
             >
               <SvgIcon d={ic_download} size={16} /> Download
             </button>
@@ -133,14 +133,14 @@ export function ResultCard({
       )}
       {extra}
       {checksum && (
-        <div className="bg-surface-container-low flex flex-col gap-1 rounded-lg p-1.5">
-          <div className="text-on-surface-variant flex items-center justify-between gap-2 text-[10px]">
+        <div className="flex flex-col gap-1 rounded-lg bg-surface-container-low p-1.5">
+          <div className="flex items-center justify-between gap-2 text-[10px] text-on-surface-variant">
             <span className="flex items-center gap-1">
               <SvgIcon d={ic_verified_user} size={12} className="text-tertiary" /> SHA-256 checksum
             </span>
             <button
               type="button"
-              className={cn('hover:text-on-surface font-mono', copied && 'text-tertiary')}
+              className={cn('font-mono hover:text-on-surface', copied && 'text-tertiary')}
               title="Copy full checksum"
               onClick={() => {
                 void navigator.clipboard?.writeText(checksum).then(() => setCopied(true));
@@ -149,7 +149,7 @@ export function ResultCard({
               {copied ? 'Copied' : `${checksum.slice(0, 8)}…${checksum.slice(-4)}`}
             </button>
           </div>
-          <span className="text-on-surface-variant text-[10px] leading-tight">
+          <span className="text-[10px] leading-tight text-on-surface-variant">
             Created on this device. Your files were not uploaded.
           </span>
         </div>
@@ -157,7 +157,7 @@ export function ResultCard({
       <button
         type="button"
         onClick={onReset}
-        className="text-label-md text-primary hover:bg-surface-container-lowest inline-flex items-center justify-center gap-1 rounded-xl py-2 font-semibold"
+        className="inline-flex items-center justify-center gap-1 rounded-xl py-2 text-label-md font-semibold text-primary hover:bg-surface-container-lowest"
       >
         <SvgIcon d={ic_restart_alt} size={18} /> Start over
       </button>

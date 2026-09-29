@@ -164,14 +164,14 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                   key={p}
                   type="button"
                   onClick={() => setText(p)}
-                  className="bg-surface-container-low text-label-sm text-on-surface hover:bg-surface-container-high rounded-lg px-2 py-1"
+                  className="rounded-lg bg-surface-container-low px-2 py-1 text-label-sm text-on-surface hover:bg-surface-container-high"
                 >
                   {p}
                 </button>
               ))}
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className="text-label-md text-on-surface font-medium">Ink colour</span>
+              <span className="text-label-md font-medium text-on-surface">Ink colour</span>
               <div role="radiogroup" aria-label="Ink colour" className="flex gap-2">
                 {INKS.map((c, i) => (
                   <button
@@ -183,7 +183,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                     onClick={() => setInk(i)}
                     className={cn(
                       'h-8 w-8 rounded-full ring-offset-2',
-                      ink === i && 'ring-primary-container ring-2',
+                      ink === i && 'ring-2 ring-primary-container',
                     )}
                     style={{ background: c.css }}
                   />
@@ -191,8 +191,8 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
               </div>
             </div>
             <label className="flex flex-col gap-1">
-              <span className="text-label-md text-on-surface flex justify-between">
-                Transparency <span className="text-primary font-semibold">{opacity}%</span>
+              <span className="flex justify-between text-label-md text-on-surface">
+                Transparency <span className="font-semibold text-primary">{opacity}%</span>
               </span>
               <input
                 type="range"
@@ -204,8 +204,8 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-label-md text-on-surface flex justify-between">
-                Size <span className="text-primary font-semibold">{size} pt</span>
+              <span className="flex justify-between text-label-md text-on-surface">
+                Size <span className="font-semibold text-primary">{size} pt</span>
               </span>
               <input
                 type="range"
@@ -217,8 +217,8 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
               />
             </label>
             <div className="flex flex-col gap-1.5">
-              <span className="text-label-md text-on-surface flex justify-between">
-                Angle <span className="text-primary font-semibold">{angle}°</span>
+              <span className="flex justify-between text-label-md text-on-surface">
+                Angle <span className="font-semibold text-primary">{angle}°</span>
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {[
@@ -232,9 +232,9 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                     aria-pressed={angle === a.value}
                     onClick={() => setAngle(a.value)}
                     className={cn(
-                      'text-label-sm rounded-lg px-2.5 py-1',
+                      'rounded-lg px-2.5 py-1 text-label-sm',
                       angle === a.value
-                        ? 'bg-primary-fixed text-primary font-semibold'
+                        ? 'bg-primary-fixed font-semibold text-primary'
                         : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
                     )}
                   >
@@ -269,9 +269,9 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                     aria-checked={layout === l.id}
                     onClick={() => setLayout(l.id)}
                     className={cn(
-                      'text-label-sm flex flex-col items-center gap-1 rounded-xl py-2',
+                      'flex flex-col items-center gap-1 rounded-xl py-2 text-label-sm',
                       layout === l.id
-                        ? 'bg-primary-fixed/60 text-primary font-semibold'
+                        ? 'bg-primary-fixed/60 font-semibold text-primary'
                         : 'bg-surface-container-low text-on-surface hover:bg-surface-container',
                     )}
                   >
@@ -286,7 +286,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -303,7 +303,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : count > 0 ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <StampPreview file={file.file} pageCount={count} page={page} onPageChange={setPage}>
                 {({ scale, widthPt, heightPt }) => overlay(scale, widthPt, heightPt)}
               </StampPreview>
@@ -316,7 +316,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
             title="Application scope"
             icon={ic_menu_book}
             badge={
-              <span className="text-label-sm text-primary font-semibold">
+              <span className="text-label-sm font-semibold text-primary">
                 {scoped.pages.length} / {count}
               </span>
             }
@@ -336,7 +336,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={o.id}
                   className={cn(
-                    'has-[:focus-visible]:ring-primary-container flex cursor-pointer items-start gap-2 rounded-xl px-3 py-2 has-[:focus-visible]:ring-2',
+                    'flex cursor-pointer items-start gap-2 rounded-xl px-3 py-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
                     scope === o.id ? 'bg-primary-fixed/40' : 'bg-surface-container-low',
                   )}
                 >
@@ -345,10 +345,10 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                     name="scope"
                     checked={scope === o.id}
                     onChange={() => setScope(o.id)}
-                    className="accent-primary mt-1"
+                    className="mt-1 accent-primary"
                   />
                   <span className="flex flex-col">
-                    <span className="text-label-md text-on-surface font-semibold">{o.title}</span>
+                    <span className="text-label-md font-semibold text-on-surface">{o.title}</span>
                     <span className="text-body-sm text-on-surface-variant">{o.body}</span>
                   </span>
                 </label>
@@ -365,7 +365,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
             </div>
           </StudioPanel>
           <StudioPanel title="Export" icon={ic_verified}>
-            <p className="bg-surface-container-low text-body-sm text-on-surface-variant rounded-lg p-2">
+            <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
               The watermark is drawn into each page&apos;s content, so it prints and appears in every PDF
               reader.
             </p>
@@ -385,7 +385,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={apply}
                 disabled={!count || !scoped.pages.length || task.running}
-                className="bg-primary-container text-title-sm text-on-primary hover:bg-secondary-container flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-secondary-container disabled:opacity-50"
               >
                 <SvgIcon d={ic_branding_watermark} size={20} />
                 Add Watermark &amp; Download

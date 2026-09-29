@@ -134,17 +134,17 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
           {file && <SourceFileCard file={file} onRemove={reset} />}
         </div>
         <div className="flex items-center gap-2 self-start xl:self-center">
-          <div className="bg-surface-container-lowest flex items-center gap-3 rounded-xl px-3 py-1.5 shadow-sm">
+          <div className="flex items-center gap-3 rounded-xl bg-surface-container-lowest px-3 py-1.5 shadow-sm">
             <div className="flex flex-col">
               <SectionLabel>Selected pages</SectionLabel>
-              <span className="text-title-sm text-primary font-semibold">
+              <span className="text-title-sm font-semibold text-primary">
                 {selectedCount} of {count}
               </span>
             </div>
-            <div className="bg-surface-container h-7 w-px" aria-hidden="true" />
+            <div className="h-7 w-px bg-surface-container" aria-hidden="true" />
             <div className="flex flex-col">
               <SectionLabel>Output files</SectionLabel>
-              <span className="text-title-sm text-on-surface font-semibold">{plan.parts.length}</span>
+              <span className="text-title-sm font-semibold text-on-surface">{plan.parts.length}</span>
             </div>
           </div>
           <button
@@ -152,7 +152,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
             onClick={() => setRanges('')}
             title="Reset selection"
             aria-label="Reset selection"
-            className="bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-xl p-1.5 transition-colors"
+            className="rounded-xl bg-surface-container p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
           >
             <SvgIcon d={ic_restart_alt} size={20} />
           </button>
@@ -167,7 +167,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
               <div
                 role="radiogroup"
                 aria-label="Split mode"
-                className="bg-surface-container-low grid grid-cols-2 gap-1 rounded-xl p-1"
+                className="grid grid-cols-2 gap-1 rounded-xl bg-surface-container-low p-1"
               >
                 {MODES.map((m) => (
                   <button
@@ -177,9 +177,9 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                     aria-checked={mode === m.id}
                     onClick={() => setMode(m.id)}
                     className={cn(
-                      'text-label-md flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors',
+                      'flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-label-md transition-colors',
                       mode === m.id
-                        ? 'bg-surface-container-lowest text-primary font-semibold shadow-sm'
+                        ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm'
                         : 'text-on-surface-variant hover:text-on-surface',
                     )}
                   >
@@ -205,7 +205,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                   }
                 />
                 {count > 0 && !plan.error && (
-                  <div className="bg-surface-container-low text-body-sm text-on-surface-variant flex items-start gap-1.5 rounded-xl p-2">
+                  <div className="flex items-start gap-1.5 rounded-xl bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
                     <SvgIcon d={ic_task_alt} size={18} className="text-tertiary" />
                     <span>
                       {pluralize(plan.parts.length, 'output document')} • {pluralize(selectedCount, 'page')}{' '}
@@ -242,7 +242,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                         type="button"
                         disabled={!count}
                         onClick={() => setRanges(p.value)}
-                        className="bg-surface-container-low text-label-sm text-on-surface hover:bg-surface-container-high rounded-lg px-2.5 py-1 transition-colors disabled:opacity-50"
+                        className="rounded-lg bg-surface-container-low px-2.5 py-1 text-label-sm text-on-surface transition-colors hover:bg-surface-container-high disabled:opacity-50"
                       >
                         {p.label}
                       </button>
@@ -263,12 +263,12 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
               />
             )}
             {mode === 'single' && (
-              <p className="bg-surface-container-low text-body-sm text-on-surface-variant rounded-xl p-2">
+              <p className="rounded-xl bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
                 Every page becomes its own PDF{count ? ` — ${pluralize(count, 'file')}` : ''}.
               </p>
             )}
             {mode === 'odd-even' && (
-              <p className="bg-surface-container-low text-body-sm text-on-surface-variant rounded-xl p-2">
+              <p className="rounded-xl bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
                 Creates two PDFs: one with the odd pages and one with the even pages — handy for fixing duplex
                 scans.
               </p>
@@ -292,8 +292,8 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                 }
               />
             </div>
-            <div className="bg-surface-container-low flex flex-col gap-1 rounded-lg p-2">
-              <span className="text-label-md text-on-surface font-semibold">Lossless extraction</span>
+            <div className="flex flex-col gap-1 rounded-lg bg-surface-container-low p-2">
+              <span className="text-label-md font-semibold text-on-surface">Lossless extraction</span>
               <p className="text-body-sm text-on-surface-variant">
                 Pages are copied as-is — fonts, images and colour profiles are preserved.
               </p>
@@ -304,7 +304,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
         {/* Page inspector */}
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -319,7 +319,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
               )}
             </div>
           ) : (
-            <div className="bg-surface-container-lowest flex flex-col gap-3 rounded-xl p-3 shadow-sm">
+            <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-title-md text-on-surface">Page Layout Inspector</h2>
@@ -334,7 +334,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                     <button
                       type="button"
                       onClick={() => setRanges('')}
-                      className="text-label-sm text-on-surface hover:bg-surface-container-high rounded-lg px-2 py-1"
+                      className="rounded-lg px-2 py-1 text-label-sm text-on-surface hover:bg-surface-container-high"
                     >
                       Select all
                     </button>
@@ -347,7 +347,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                         );
                         setRanges(inverted.length ? formatIndices(inverted) : '');
                       }}
-                      className="text-label-sm text-on-surface hover:bg-surface-container-high rounded-lg px-2 py-1"
+                      className="rounded-lg px-2 py-1 text-label-sm text-on-surface hover:bg-surface-container-high"
                     >
                       Invert
                     </button>
@@ -356,7 +356,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
               </div>
               {problem && <ErrorNotice message={problem} />}
               {plan.parts.length > 1 && (
-                <ul className="bg-surface-container-low text-label-sm text-on-surface flex flex-wrap gap-x-3 gap-y-1 rounded-xl px-3 py-2">
+                <ul className="flex flex-wrap gap-x-3 gap-y-1 rounded-xl bg-surface-container-low px-3 py-2 text-label-sm text-on-surface">
                   {plan.parts.slice(0, 8).map((p, i) => (
                     <li key={i} className="flex items-center gap-1.5">
                       <span
@@ -404,8 +404,8 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
             icon={ic_folder_zip}
             badge={
               plan.parts.length > 0 && !plan.error ? (
-                <span className="text-label-sm text-tertiary flex items-center gap-1">
-                  <span className="bg-tertiary h-2 w-2 rounded-full" aria-hidden="true" /> Ready
+                <span className="flex items-center gap-1 text-label-sm text-tertiary">
+                  <span className="h-2 w-2 rounded-full bg-tertiary" aria-hidden="true" /> Ready
                 </span>
               ) : undefined
             }
@@ -419,16 +419,16 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
             ) : (
               <ol className="flex max-h-[420px] flex-col gap-2 overflow-y-auto">
                 {plan.parts.slice(0, 50).map((p, i) => (
-                  <li key={i} className="bg-surface-container-low flex flex-col gap-0.5 rounded-xl p-2.5">
+                  <li key={i} className="flex flex-col gap-0.5 rounded-xl bg-surface-container-low p-2.5">
                     <span
                       className={cn(
-                        'text-label-sm w-fit rounded px-1.5 py-0.5 font-semibold',
+                        'w-fit rounded px-1.5 py-0.5 text-label-sm font-semibold',
                         PART_ACCENTS[i % PART_ACCENTS.length].badge,
                       )}
                     >
                       Part {String(i + 1).padStart(2, '0')}
                     </span>
-                    <span className="text-label-md text-on-surface truncate font-semibold">
+                    <span className="truncate text-label-md font-semibold text-on-surface">
                       {partName(pattern, base, i, p.pages, plan.parts.length)}.pdf
                     </span>
                     <span className="text-body-sm text-on-surface-variant">
@@ -462,7 +462,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={split}
                 disabled={!file || !count || !!plan.error || plan.parts.length === 0 || task.running}
-                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md transition-all disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md transition-all hover:bg-on-primary-fixed-variant disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <SvgIcon d={ic_folder_zip} size={20} />
                 {plan.parts.length > 1

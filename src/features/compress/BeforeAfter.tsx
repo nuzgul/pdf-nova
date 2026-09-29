@@ -69,14 +69,14 @@ export function BeforeAfter({
         {after && (
           <>
             <div
-              className="bg-primary-container pointer-events-none absolute inset-y-0 w-0.5"
+              className="pointer-events-none absolute inset-y-0 w-0.5 bg-primary-container"
               style={{ left: `${split}%` }}
               aria-hidden="true"
             />
-            <span className="bg-on-surface/70 absolute top-2 left-2 rounded-full px-2 py-0.5 text-[11px] text-white">
+            <span className="absolute top-2 left-2 rounded-full bg-on-surface/70 px-2 py-0.5 text-[11px] text-white">
               Original
             </span>
-            <span className="bg-primary-container text-on-primary absolute top-2 right-2 rounded-full px-2 py-0.5 text-[11px]">
+            <span className="absolute top-2 right-2 rounded-full bg-primary-container px-2 py-0.5 text-[11px] text-on-primary">
               Compressed
             </span>
           </>
@@ -85,7 +85,7 @@ export function BeforeAfter({
       {after && (
         <label
           htmlFor={id}
-          className="text-label-sm text-on-surface-variant flex w-full max-w-md items-center gap-2"
+          className="flex w-full max-w-md items-center gap-2 text-label-sm text-on-surface-variant"
         >
           Original
           <input
@@ -95,7 +95,7 @@ export function BeforeAfter({
             max={100}
             value={split}
             onChange={(e) => setSplit(Number(e.target.value))}
-            className="accent-primary flex-1"
+            className="flex-1 accent-primary"
             aria-label="Compare original and compressed"
           />
           Compressed

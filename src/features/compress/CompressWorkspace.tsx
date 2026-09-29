@@ -183,7 +183,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
             type="button"
             onClick={compress}
             disabled={!ready || task.running}
-            className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold shadow-md disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
           >
             <SvgIcon d={ic_compress} size={20} /> Compress &amp; Download
           </button>
@@ -206,7 +206,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
             className={cn(
               'flex flex-col gap-2 rounded-xl p-3 text-left shadow-sm transition-all',
               preset === p.id
-                ? 'bg-surface-container-lowest ring-primary-container ring-2'
+                ? 'bg-surface-container-lowest ring-2 ring-primary-container'
                 : 'bg-surface-container-lowest hover:shadow-md',
             )}
           >
@@ -234,13 +234,13 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
             </span>
             <span className="text-title-sm text-on-surface">{p.title}</span>
             <span className="text-body-sm text-on-surface-variant">{p.body}</span>
-            <span className="text-on-surface-variant mt-auto grid grid-cols-2 gap-x-2 text-[11px]">
+            <span className="mt-auto grid grid-cols-2 gap-x-2 text-[11px] text-on-surface-variant">
               <span>Image size cap</span>
-              <span className="text-on-surface text-right font-semibold">
+              <span className="text-right font-semibold text-on-surface">
                 {p.id === 'custom' ? `${maxDimension} px` : `${LEVEL_PRESETS[p.id].maxDimension} px`}
               </span>
               <span>JPEG quality</span>
-              <span className="text-on-surface text-right font-semibold">
+              <span className="text-right font-semibold text-on-surface">
                 {p.id === 'custom' ? `${quality}%` : `${Math.round(LEVEL_PRESETS[p.id].quality * 100)}%`}
               </span>
             </span>
@@ -254,14 +254,14 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
             title="Image optimisation"
             icon={ic_image}
             badge={
-              <span className="bg-tertiary-fixed/40 text-tertiary rounded px-2 py-0.5 text-[11px]">
+              <span className="rounded bg-tertiary-fixed/40 px-2 py-0.5 text-[11px] text-tertiary">
                 In browser
               </span>
             }
           >
             <label className="flex flex-col gap-1">
-              <span className="text-label-md text-on-surface flex justify-between">
-                Image resolution cap <span className="text-primary font-semibold">{maxDimension} px</span>
+              <span className="flex justify-between text-label-md text-on-surface">
+                Image resolution cap <span className="font-semibold text-primary">{maxDimension} px</span>
               </span>
               <input
                 type="range"
@@ -275,14 +275,14 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
                 }}
                 className="accent-primary"
               />
-              <span className="text-on-surface-variant flex justify-between text-[11px]">
+              <span className="flex justify-between text-[11px] text-on-surface-variant">
                 <span>800 (smaller)</span>
                 <span>4000 (sharper)</span>
               </span>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-label-md text-on-surface flex justify-between">
-                JPEG quality <span className="text-primary font-semibold">{quality}%</span>
+              <span className="flex justify-between text-label-md text-on-surface">
+                JPEG quality <span className="font-semibold text-primary">{quality}%</span>
               </span>
               <input
                 type="range"
@@ -324,7 +324,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -346,11 +346,11 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
               icon={ic_view_column}
               badge={<span className="text-label-sm text-on-surface-variant">Page 1</span>}
             >
-              <div className="bg-surface-container-low rounded-lg p-4">
+              <div className="rounded-lg bg-surface-container-low p-4">
                 <BeforeAfter before={file.file} after={outcome?.improved ? outcome.files[0].blob : null} />
               </div>
               {!outcome && (
-                <p className="text-body-sm text-on-surface-variant text-center">
+                <p className="text-center text-body-sm text-on-surface-variant">
                   Compress to compare the result with the original.
                 </p>
               )}
@@ -363,7 +363,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
             title="Size breakdown"
             icon={ic_data_usage}
             badge={
-              <span className="text-on-surface-variant text-[11px]">
+              <span className="text-[11px] text-on-surface-variant">
                 {outcome?.after ? 'Before → after' : 'Current'}
               </span>
             }
@@ -376,16 +376,16 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
               <ul className="flex flex-col gap-3">
                 {rows.map((r) => (
                   <li key={r.label} className="flex flex-col gap-1">
-                    <span className="text-label-sm text-on-surface flex justify-between">
+                    <span className="flex justify-between text-label-sm text-on-surface">
                       <span>
                         {r.label} ({Math.round((r.before / composition.total) * 100)}%)
                       </span>
-                      <span className="text-primary font-semibold">
+                      <span className="font-semibold text-primary">
                         {formatBytes(r.before)}
                         {r.after !== undefined && ` → ${formatBytes(r.after)}`}
                       </span>
                     </span>
-                    <span className="bg-surface-container-high h-1.5 w-full overflow-hidden rounded-full">
+                    <span className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
                       <span
                         className={cn('block h-full rounded-full', r.color)}
                         style={{ width: `${Math.max(2, (r.before / composition.total) * 100)}%` }}
@@ -421,7 +421,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
                   }
                 />
               ) : (
-                <div className="bg-surface-container-low flex flex-col gap-2 rounded-xl p-3">
+                <div className="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
                   <p className="text-title-sm text-on-surface">This PDF is already well optimised</p>
                   <p className="text-body-sm text-on-surface-variant">
                     We couldn&apos;t make it smaller with these settings, so we didn&apos;t create a new file.
@@ -430,7 +430,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
                   <button
                     type="button"
                     onClick={task.reset}
-                    className="bg-surface-container-high text-label-md text-primary self-start rounded-lg px-3 py-1.5 font-semibold"
+                    className="self-start rounded-lg bg-surface-container-high px-3 py-1.5 text-label-md font-semibold text-primary"
                   >
                     Try other settings
                   </button>
@@ -441,29 +441,29 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={compress}
                 disabled={!ready || task.running}
-                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
                 <SvgIcon d={ic_compress} size={20} />
                 Compress PDF
               </button>
             )}
             {outcome?.improved && (
-              <div className="bg-surface-container-lowest flex flex-col gap-1.5 rounded-xl p-2">
-                <div className="text-label-sm flex items-center justify-between">
+              <div className="flex flex-col gap-1.5 rounded-xl bg-surface-container-lowest p-2">
+                <div className="flex items-center justify-between text-label-sm">
                   <span className="text-on-surface">Size reduction</span>
-                  <span className="bg-tertiary-fixed text-on-tertiary-fixed rounded px-2 py-0.5 font-semibold">
+                  <span className="rounded bg-tertiary-fixed px-2 py-0.5 font-semibold text-on-tertiary-fixed">
                     {Math.round((1 - outcome.newSize / outcome.originalSize) * 100)}%
                   </span>
                 </div>
-                <div className="bg-tertiary-fixed flex h-2 w-full overflow-hidden rounded-full">
+                <div className="flex h-2 w-full overflow-hidden rounded-full bg-tertiary-fixed">
                   <div
-                    className="bg-primary-container h-full"
+                    className="h-full bg-primary-container"
                     style={{ width: `${(outcome.newSize / outcome.originalSize) * 100}%` }}
                   />
                 </div>
-                <div className="text-on-surface-variant flex justify-between text-[11px]">
+                <div className="flex justify-between text-[11px] text-on-surface-variant">
                   <span>Original {formatBytes(outcome.originalSize)}</span>
-                  <span className="text-primary font-semibold">Result {formatBytes(outcome.newSize)}</span>
+                  <span className="font-semibold text-primary">Result {formatBytes(outcome.newSize)}</span>
                 </div>
               </div>
             )}

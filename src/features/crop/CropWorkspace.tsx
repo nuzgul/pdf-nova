@@ -221,7 +221,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={autoDetect}
                 disabled={!count || detecting}
-                className="bg-surface-container-low text-label-md text-on-surface hover:bg-surface-container flex items-center justify-between rounded-xl px-3 py-2 text-left font-semibold disabled:opacity-50"
+                className="flex items-center justify-between rounded-xl bg-surface-container-low px-3 py-2 text-left text-label-md font-semibold text-on-surface hover:bg-surface-container disabled:opacity-50"
               >
                 <span className="flex items-center gap-2">
                   <SvgIcon d={ic_auto_fix_high} size={18} className="text-primary" />
@@ -240,7 +240,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                       left: mm * MM_TO_PT,
                     })
                   }
-                  className="bg-surface-container-low text-label-md text-on-surface hover:bg-surface-container rounded-xl px-3 py-2 text-left"
+                  className="rounded-xl bg-surface-container-low px-3 py-2 text-left text-label-md text-on-surface hover:bg-surface-container"
                 >
                   Trim {mm} mm from every edge
                 </button>
@@ -253,7 +253,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 aria-pressed={linked}
                 onClick={() => setLinked((l) => !l)}
-                className="text-label-sm text-primary flex items-center gap-1 font-semibold"
+                className="flex items-center gap-1 text-label-sm font-semibold text-primary"
               >
                 <SvgIcon d={linked ? ic_link : ic_link_off} size={16} />
                 {linked ? 'Linked' : 'Independent'}
@@ -278,7 +278,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -295,7 +295,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : count > 0 ? (
-            <div className="bg-inverse-surface rounded-2xl p-3 shadow-sm">
+            <div className="rounded-2xl bg-inverse-surface p-3 shadow-sm">
               <StampPreview
                 file={file.file}
                 pageCount={count}
@@ -313,7 +313,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                     >
                       {/* dim outside the crop box */}
                       <div
-                        className="border-primary-container absolute border-2 bg-transparent shadow-[0_0_0_9999px_rgba(19,27,46,0.55)]"
+                        className="absolute border-2 border-primary-container bg-transparent shadow-[0_0_0_9999px_rgba(19,27,46,0.55)]"
                         style={{
                           left: margins.left * geo.scale,
                           top: margins.top * geo.scale,
@@ -332,7 +332,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                             onPointerDown={startDrag(side, geo)}
                             style={{ touchAction: 'none' }}
                             className={cn(
-                              'border-primary-container absolute h-3 w-3 rounded-sm border bg-white',
+                              'absolute h-3 w-3 rounded-sm border border-primary-container bg-white',
                               side === 'top' && '-top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize',
                               side === 'bottom' && '-bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize',
                               side === 'left' && 'top-1/2 -left-1.5 -translate-y-1/2 cursor-ew-resize',
@@ -340,7 +340,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                             )}
                           />
                         ))}
-                        <span className="bg-primary-container text-on-primary pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap">
+                        <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded bg-primary-container px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap text-on-primary">
                           {fmt(geo.widthPt - margins.left - margins.right)} ×{' '}
                           {fmt(geo.heightPt - margins.top - margins.bottom)} {unit}
                         </span>
@@ -353,7 +353,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 <button
                   type="button"
                   onClick={() => setMargins(ZERO)}
-                  className="bg-surface-container-lowest/10 text-label-md text-inverse-on-surface hover:bg-surface-container-lowest/20 flex items-center gap-1 rounded-lg px-3 py-1.5"
+                  className="flex items-center gap-1 rounded-lg bg-surface-container-lowest/10 px-3 py-1.5 text-label-md text-inverse-on-surface hover:bg-surface-container-lowest/20"
                 >
                   <SvgIcon d={ic_restart_alt} size={16} /> Reset bounds
                 </button>
@@ -367,7 +367,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
             title="Application scope"
             icon={ic_select_all}
             badge={
-              <span className="bg-primary-fixed text-label-sm text-primary rounded px-2 py-0.5">
+              <span className="rounded bg-primary-fixed px-2 py-0.5 text-label-sm text-primary">
                 {pluralize(scoped.pages.length, 'page')}
               </span>
             }
@@ -385,7 +385,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={o.id}
                   className={cn(
-                    'text-label-md has-[:focus-visible]:ring-primary-container flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 has-[:focus-visible]:ring-2',
+                    'flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-label-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
                     scope === o.id
                       ? 'bg-primary-container text-on-primary'
                       : 'bg-surface-container-low text-on-surface',
@@ -411,7 +411,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 />
               )}
             </div>
-            <ul className="text-body-sm text-on-surface-variant flex flex-col gap-1">
+            <ul className="flex flex-col gap-1 text-body-sm text-on-surface-variant">
               <li>✓ Sets the PDF crop box — lossless and reversible</li>
               <li>✓ Hidden content is not deleted (use Redact for that)</li>
             </ul>
@@ -431,7 +431,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={apply}
                 disabled={!count || task.running}
-                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
                 <SvgIcon d={ic_crop} size={20} /> Apply Crop &amp; Download
               </button>

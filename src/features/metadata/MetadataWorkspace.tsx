@@ -98,7 +98,7 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
       )}
       {!file ? (
-        <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+        <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
           <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
           {rejected && (
             <div className="mt-3">
@@ -115,15 +115,15 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
               {!meta ? (
                 <ProcessingNotice step="Reading metadata…" />
               ) : (
-                <dl className="divide-surface-container-low bg-surface-container-low divide-y overflow-hidden rounded-xl">
+                <dl className="divide-y divide-surface-container-low overflow-hidden rounded-xl bg-surface-container-low">
                   {rows.map(([label, v]) => (
                     <div key={label} className="grid grid-cols-3 gap-2 px-3 py-2">
                       <dt className="text-label-md text-on-surface-variant">{label}</dt>
                       <dd
                         className={
                           v
-                            ? 'text-label-md text-on-surface col-span-2 break-words'
-                            : 'text-label-md text-outline col-span-2'
+                            ? 'col-span-2 text-label-md break-words text-on-surface'
+                            : 'col-span-2 text-label-md text-outline'
                         }
                       >
                         {v ?? 'Not set'}
@@ -132,7 +132,7 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
                   ))}
                 </dl>
               )}
-              <p className="text-body-sm text-on-surface-variant flex items-start gap-1.5">
+              <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
                 <SvgIcon d={ic_info} size={18} className="text-primary" />
                 Page content is not changed. Text inside the pages (such as names in a letter) is not metadata
                 — use Redact PDF for that.
@@ -174,7 +174,7 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
                   type="button"
                   onClick={save}
                   disabled={!meta || task.running}
-                  className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
                 >
                   <SvgIcon d={ic_cleaning_services} size={20} />{' '}
                   {removeAll ? 'Remove Metadata & Download' : 'Save Properties & Download'}

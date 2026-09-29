@@ -153,7 +153,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
             title="Placement"
             icon={ic_grid_view}
             badge={
-              <span className="bg-primary-fixed text-label-sm text-primary rounded px-2 py-0.5">
+              <span className="rounded bg-primary-fixed px-2 py-0.5 text-label-sm text-primary">
                 {ANCHORS.find((a) => a.id === position)?.label}
               </span>
             }
@@ -161,7 +161,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
             <div
               role="radiogroup"
               aria-label="Position"
-              className="bg-surface-container-low grid grid-cols-3 gap-2 rounded-xl p-2"
+              className="grid grid-cols-3 gap-2 rounded-xl bg-surface-container-low p-2"
             >
               {ANCHORS.map((a) => (
                 <button
@@ -191,13 +191,13 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                 <label
                   key={p}
                   className={cn(
-                    'has-[:focus-visible]:ring-primary-container flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 has-[:focus-visible]:ring-2',
+                    'flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container',
                     pattern === p
-                      ? 'bg-primary-fixed/50 text-primary font-semibold'
+                      ? 'bg-primary-fixed/50 font-semibold text-primary'
                       : 'bg-surface-container-low text-on-surface',
                   )}
                 >
-                  <span className="text-label-md flex items-center gap-2">
+                  <span className="flex items-center gap-2 text-label-md">
                     <input
                       type="radio"
                       name="pattern"
@@ -207,7 +207,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                     />
                     {p.replace('{total}', '{p}')}
                   </span>
-                  <span className="text-on-surface-variant font-mono text-[11px]">{fill(p, 4, 48)}</span>
+                  <span className="font-mono text-[11px] text-on-surface-variant">{fill(p, 4, 48)}</span>
                 </label>
               ))}
             </div>
@@ -254,7 +254,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className="text-label-md text-on-surface font-medium">Colour</span>
+              <span className="text-label-md font-medium text-on-surface">Colour</span>
               <div role="radiogroup" aria-label="Colour" className="flex gap-2">
                 {COLORS.map((c, i) => (
                   <button
@@ -266,7 +266,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                     onClick={() => setColor(i)}
                     className={cn(
                       'h-8 w-8 rounded-full ring-offset-2',
-                      color === i && 'ring-primary-container ring-2',
+                      color === i && 'ring-2 ring-primary-container',
                     )}
                     style={{ background: c.css }}
                   />
@@ -278,7 +278,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -295,7 +295,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : count > 0 ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <StampPreview file={file.file} pageCount={count} page={page} onPageChange={setPage}>
                 {({ scale }) =>
                   page >= first ? (
@@ -329,7 +329,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
             />
           </StudioPanel>
           <StudioPanel title="Export">
-            <p className="bg-surface-container-low text-body-sm text-on-surface-variant rounded-lg p-2">
+            <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
               Numbers are added as real text on top of your pages. The original content is not changed.
             </p>
             {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
@@ -348,7 +348,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={apply}
                 disabled={!count || task.running}
-                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
                 <SvgIcon d={ic_format_list_numbered} size={20} />
                 Add Page Numbers &amp; Download

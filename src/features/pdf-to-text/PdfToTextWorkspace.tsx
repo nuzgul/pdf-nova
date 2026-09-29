@@ -93,7 +93,7 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
               description="Adds a separator before each page."
             />
             {format === 'markdown' && (
-              <p className="text-body-sm text-on-surface-variant flex items-start gap-1.5">
+              <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
                 <SvgIcon d={ic_markdown} size={18} className="text-primary" />
                 Headings are detected from larger font sizes; bullets are converted to lists.
               </p>
@@ -102,7 +102,7 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
         <div className="flex flex-col gap-4 lg:col-span-9">
           {!file ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -125,14 +125,14 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
               step={progress ? `Reading page ${progress.done} of ${progress.total}…` : 'Opening PDF…'}
             />
           ) : empty ? (
-            <div className="bg-surface-container-lowest flex flex-col items-start gap-2 rounded-xl p-4 shadow-sm">
+            <div className="flex flex-col items-start gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
               <p className="text-title-sm text-on-surface">No text found</p>
               <p className="text-body-md text-on-surface-variant">
                 This PDF looks like a scan — its pages are images. Use OCR PDF to recognise the text first.
               </p>
               <Link
                 href="/ocr-pdf"
-                className="bg-surface-container-low text-label-md text-primary rounded-lg px-3 py-1.5 font-semibold"
+                className="rounded-lg bg-surface-container-low px-3 py-1.5 text-label-md font-semibold text-primary"
               >
                 Go to OCR PDF
               </Link>
@@ -154,7 +154,7 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
                 id="extracted-text"
                 readOnly
                 value={output}
-                className="bg-surface-container-low text-body-sm text-on-surface focus-visible:ring-primary-container h-[560px] w-full resize-y rounded-lg p-3 font-mono focus:outline-none focus-visible:ring-2"
+                className="h-[560px] w-full resize-y rounded-lg bg-surface-container-low p-3 font-mono text-body-sm text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               />
               <div className="flex flex-wrap gap-2">
                 <button
@@ -165,7 +165,7 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
                       setTimeout(() => setCopied(false), 1500);
                     })
                   }
-                  className="bg-surface-container-low text-label-md text-primary hover:bg-surface-container-high inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-4 py-2 text-label-md font-semibold text-primary hover:bg-surface-container-high"
                 >
                   <SvgIcon d={ic_content_copy} size={18} /> {copied ? 'Copied' : 'Copy text'}
                 </button>
@@ -177,7 +177,7 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
                       outputName(baseName(file.file.name), ext),
                     )
                   }
-                  className="bg-primary text-label-md text-on-primary hover:bg-on-primary-fixed-variant inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-semibold"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-label-md font-semibold text-on-primary hover:bg-on-primary-fixed-variant"
                 >
                   <SvgIcon d={ic_download} size={18} /> Download .{ext}
                 </button>

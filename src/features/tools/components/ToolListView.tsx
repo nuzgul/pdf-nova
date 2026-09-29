@@ -48,30 +48,30 @@ export function ToolListView({
 
   if (failed)
     return (
-      <p className="bg-surface-container-lowest text-body-md text-error rounded-2xl p-6">
+      <p className="rounded-2xl bg-surface-container-lowest p-6 text-body-md text-error">
         Could not load the list view.
       </p>
     );
   if (!entries)
     return (
       <div
-        className="bg-surface-container-lowest h-96 animate-pulse rounded-2xl shadow-sm"
+        className="h-96 animate-pulse rounded-2xl bg-surface-container-lowest shadow-sm"
         aria-busy="true"
       />
     );
   if (filtered.length === 0) {
     return (
-      <p className="bg-surface-container-lowest text-body-md text-on-surface-variant rounded-2xl p-8 text-center">
+      <p className="rounded-2xl bg-surface-container-lowest p-8 text-center text-body-md text-on-surface-variant">
         No tools match your search.
       </p>
     );
   }
 
   return (
-    <div className="bg-surface-container-lowest overflow-hidden rounded-2xl shadow-sm">
+    <div className="overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm">
       <div
         aria-hidden="true"
-        className="bg-surface-container-low text-label-sm text-on-surface-variant hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1.6fr)_4rem_7rem] gap-3 px-4 py-3 font-semibold tracking-wide uppercase md:grid"
+        className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1.6fr)_4rem_7rem] gap-3 bg-surface-container-low px-4 py-3 text-label-sm font-semibold tracking-wide text-on-surface-variant uppercase md:grid"
       >
         <span>Tool &amp; function</span>
         <span>Category</span>
@@ -90,26 +90,26 @@ export function ToolListView({
               return (
                 <li
                   key={e.slug}
-                  className="group border-surface-container-low hover:bg-surface relative grid grid-cols-[1fr_auto] items-center gap-3 border-b px-4 py-3 transition-colors md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1.6fr)_4rem_7rem]"
+                  className="group relative grid grid-cols-[1fr_auto] items-center gap-3 border-b border-surface-container-low px-4 py-3 transition-colors hover:bg-surface md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1.6fr)_4rem_7rem]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="bg-surface-container-low text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-container-low text-primary">
                       <SvgIcon d={e.icon} size={20} />
                     </span>
                     <div className="min-w-0">
                       <Link
                         href={`/${e.slug}`}
-                        className="text-title-sm text-on-surface focus-visible:after:outline-primary-container after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2"
+                        className="text-title-sm text-on-surface after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary-container"
                       >
                         {e.name}
                       </Link>
-                      <p className="text-body-sm text-on-surface-variant truncate">{e.summary}</p>
+                      <p className="truncate text-body-sm text-on-surface-variant">{e.summary}</p>
                     </div>
                   </div>
-                  <span className="bg-surface-container-low text-label-sm text-on-surface-variant hidden w-fit rounded-lg px-2 py-1 md:inline-block">
+                  <span className="hidden w-fit rounded-lg bg-surface-container-low px-2 py-1 text-label-sm text-on-surface-variant md:inline-block">
                     {e.category.split(' ')[0]}
                   </span>
-                  <span className="text-label-sm text-on-surface hidden flex-col gap-0.5 md:flex">
+                  <span className="hidden flex-col gap-0.5 text-label-sm text-on-surface md:flex">
                     <span className="flex items-center gap-1">
                       <SvgIcon d={proc.d} size={14} className="text-tertiary" />
                       {proc.text}
@@ -120,7 +120,7 @@ export function ToolListView({
                   </span>
                   <span
                     className={cn(
-                      'text-label-sm hidden w-fit rounded-md px-2 py-0.5 md:inline-block',
+                      'hidden w-fit rounded-md px-2 py-0.5 text-label-sm md:inline-block',
                       pro ? 'bg-primary-fixed text-primary' : 'bg-surface-container-low text-on-surface',
                     )}
                   >
@@ -129,7 +129,7 @@ export function ToolListView({
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'text-label-md inline-flex items-center gap-1 justify-self-end rounded-xl px-3 py-1.5 font-semibold transition-colors',
+                      'inline-flex items-center gap-1 justify-self-end rounded-xl px-3 py-1.5 text-label-md font-semibold transition-colors',
                       pro
                         ? 'bg-primary-container text-on-primary group-hover:bg-secondary-container'
                         : 'bg-primary-fixed/50 text-primary group-hover:bg-primary-fixed',

@@ -24,13 +24,13 @@ export function StudioPanel({
   const Heading = headingLevel;
   return (
     <div
-      className={cn('bg-surface-container-lowest flex flex-col gap-3 rounded-xl p-3 shadow-sm', className)}
+      className={cn('flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm', className)}
     >
       {(title || badge || actions) && (
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5">
             {icon && <SvgIcon d={icon} size={20} className="text-primary" />}
-            {title && <Heading className="text-title-sm text-on-surface truncate">{title}</Heading>}
+            {title && <Heading className="truncate text-title-sm text-on-surface">{title}</Heading>}
           </div>
           {actions}
           {badge}
@@ -44,7 +44,7 @@ export function StudioPanel({
 /** Uppercase section label (Stitch font-section-header). */
 export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn('text-section-header text-on-surface-variant tracking-wider uppercase', className)}>
+    <span className={cn('text-section-header tracking-wider text-on-surface-variant uppercase', className)}>
       {children}
     </span>
   );
@@ -53,7 +53,7 @@ export function SectionLabel({ children, className }: { children: ReactNode; cla
 /** Small rounded chip used for counts ("6 items"). */
 export function CountChip({ children }: { children: ReactNode }) {
   return (
-    <span className="bg-surface-container-high text-label-sm text-on-surface-variant shrink-0 rounded px-2 py-0.5">
+    <span className="shrink-0 rounded bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
       {children}
     </span>
   );

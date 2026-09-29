@@ -159,9 +159,9 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
               removing.
             </p>
             <label className="flex flex-col gap-1">
-              <span className="text-label-md text-on-surface flex items-center justify-between">
+              <span className="flex items-center justify-between text-label-md text-on-surface">
                 Ink coverage threshold
-                <span className="bg-primary-fixed text-primary rounded-lg px-2 py-0.5 font-semibold">
+                <span className="rounded-lg bg-primary-fixed px-2 py-0.5 font-semibold text-primary">
                   {pct(threshold)}
                 </span>
               </span>
@@ -174,7 +174,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
                 className="accent-primary"
                 aria-valuetext={pct(threshold)}
               />
-              <span className="text-on-surface-variant flex justify-between text-[11px]">
+              <span className="flex justify-between text-[11px] text-on-surface-variant">
                 <span>Strict</span>
                 <span>Permissive</span>
               </span>
@@ -190,7 +190,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
             title="Detection result"
             icon={ic_bar_chart}
             badge={
-              <span className="bg-error-container text-label-sm text-on-error-container rounded px-2 py-0.5 font-semibold">
+              <span className="rounded bg-error-container px-2 py-0.5 text-label-sm font-semibold text-on-error-container">
                 {pluralize(blank.size, 'blank')}
               </span>
             }
@@ -205,7 +205,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-6">
           {!file ? (
-            <div className="bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <AddFilesZone
                 variant="hero"
                 accept={accept}
@@ -222,7 +222,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : count > 0 ? (
-            <div className="bg-surface-container-lowest flex flex-col gap-3 rounded-xl p-3 shadow-sm">
+            <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <div className="flex items-center justify-between">
                 <h2 className="text-title-md text-on-surface">Page triage</h2>
                 <span className="text-label-sm text-on-surface-variant">
@@ -256,7 +256,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-3">
           <StudioPanel title="Summary" icon={ic_description}>
-            <div className="bg-surface-container-low flex items-center justify-between rounded-xl p-3">
+            <div className="flex items-center justify-between rounded-xl bg-surface-container-low p-3">
               <div>
                 <SectionLabel>Original</SectionLabel>
                 <p className="text-title-sm text-on-surface">{pluralize(count, 'page')}</p>
@@ -273,7 +273,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
             {blank.size > 0 && (
               <div className="flex flex-col gap-1.5">
                 <SectionLabel>Pages to remove</SectionLabel>
-                <p className="bg-error-container/40 text-label-md text-on-error-container rounded-lg px-2 py-1.5">
+                <p className="rounded-lg bg-error-container/40 px-2 py-1.5 text-label-md text-on-error-container">
                   {formatIndices([...blank])}
                 </p>
               </div>
@@ -294,7 +294,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={apply}
                 disabled={!blank.size || analysing || task.running}
-                className="bg-primary text-title-sm text-on-primary hover:bg-on-primary-fixed-variant flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-3 font-semibold shadow-md disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
                 <SvgIcon d={ic_delete_sweep} size={20} />
                 Remove {pluralize(blank.size, 'blank page')} &amp; Download
@@ -304,7 +304,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
               type="button"
               onClick={downloadLog}
               disabled={!count || analysing}
-              className="bg-surface-container-low text-label-md text-on-surface hover:bg-surface-container-high flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 font-semibold disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2.5 text-label-md font-semibold text-on-surface hover:bg-surface-container-high disabled:opacity-50"
             >
               <SvgIcon d={ic_download} size={18} /> Download removal log
             </button>
