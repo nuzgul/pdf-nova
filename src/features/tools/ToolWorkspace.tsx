@@ -17,6 +17,8 @@ const loading = () => <WorkspaceSkeleton />;
 
 const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> = {
   merge: dynamic(() => import('@/features/merge/MergeWorkspace'), { loading }),
+  split: dynamic(() => import('@/features/split/SplitWorkspace'), { loading }),
+  organize: dynamic(() => import('@/features/organize/OrganizeWorkspace'), { loading }),
 };
 
 export function ToolWorkspace({ workspace, ...props }: WorkspaceProps & { workspace: WorkspaceKey }) {

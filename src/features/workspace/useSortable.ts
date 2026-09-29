@@ -28,12 +28,13 @@ export function useSortable(count: number, move: (from: number, to: number) => v
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
       const from = dragging.current;
       if (from === null) return;
-      const y = e.clientY;
+      const { clientX: x, clientY: y } = e;
       let target = from;
+      // Works for vertical lists and 2D grids: find the item under the pointer.
       itemEls.current.slice(0, count).forEach((el, i) => {
         if (!el) return;
         const r = el.getBoundingClientRect();
-        if (y > r.top && y < r.bottom) target = i;
+        if (y > r.top && y < r.bottom && x > r.left && x < r.right) target = i;
       });
       if (target !== from) {
         move(from, target);
@@ -50,11 +51,13 @@ export function useSortable(count: number, move: (from: number, to: number) => v
       setActiveIndex(null);
     },
     onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
-      if (e.key === 'ArrowUp' && index > 0) {
+      const earlier = e.key === 'ArrowUp' || e.key === 'ArrowLeft';
+      const later = e.key === 'ArrowDown' || e.key === 'ArrowRight';
+      if (earlier && index > 0) {
         e.preventDefault();
         move(index, index - 1);
         requestAnimationFrame(() => (itemEls.current[index - 1]?.querySelector('[data-drag-handle]') as HTMLElement | null)?.focus());
-      } else if (e.key === 'ArrowDown' && index < count - 1) {
+      } else if (later && index < count - 1) {
         e.preventDefault();
         move(index, index + 1);
         requestAnimationFrame(() => (itemEls.current[index + 1]?.querySelector('[data-drag-handle]') as HTMLElement | null)?.focus());

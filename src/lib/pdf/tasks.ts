@@ -1,6 +1,7 @@
 import {
   addPageNumbers,
   addWatermark,
+  assemblePages,
   cropPdf,
   imagesToPdf,
   mergePdfs,
@@ -19,6 +20,7 @@ export const PDF_TASKS = {
   merge: mergePdfs,
   split: splitPdf,
   organize: organizePages,
+  assemble: assemblePages,
   crop: cropPdf,
   resize: resizePdf,
   pageNumbers: addPageNumbers,

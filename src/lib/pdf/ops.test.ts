@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addPageNumbers,
   addWatermark,
+  assemblePages,
   cropPdf,
   imagesToPdf,
   mergePdfs,
@@ -100,6 +101,29 @@ describe('splitPdf / organizePages', () => {
   it('combines existing rotation with the requested rotation', async () => {
     const out = await organizePages(await makePdf(1, { rotate: 270 }), [{ index: 0, rotate: 180 }]);
     expect((await PDFDocument.load(out)).getPage(0).getRotation().angle).toBe(90);
+  });
+});
+
+describe('assemblePages', () => {
+  it('interleaves, repeats and rotates pages from several sources', async () => {
+    const a = await makePdf(2); // 300, 301
+    const b = await makePdf(2, { size: [500, 500] });
+    const out = await assemblePages(
+      [a, b],
+      [
+        { source: 1, index: 0 },
+        { source: 0, index: 1, rotate: 90 },
+        { source: 0, index: 1 },
+      ],
+    );
+    const doc = await PDFDocument.load(out);
+    expect(doc.getPages().map((p) => Math.round(p.getWidth()))).toEqual([500, 301, 301]);
+    expect(doc.getPages().map((p) => p.getRotation().angle)).toEqual([0, 90, 0]);
+  });
+
+  it('rejects unknown sources and pages', async () => {
+    await expect(assemblePages([await makePdf(1)], [{ source: 0, index: 3 }])).rejects.toThrow(/does not exist/);
+    await expect(assemblePages([await makePdf(1)], [{ source: 2, index: 0 }])).rejects.toThrow(/Unknown source/);
   });
 });
 

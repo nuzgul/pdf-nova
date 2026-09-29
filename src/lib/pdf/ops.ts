@@ -195,6 +195,48 @@ export async function organizePages(bytes: Uint8Array, plan: PagePlan[]): Promis
   return save(out);
 }
 
+export interface AssembleEntry {
+  /** Index into the `sources` array. */
+  source: number;
+  /** 0-based page index within that source. */
+  index: number;
+  /** Additional clockwise rotation (multiple of 90). */
+  rotate?: number;
+}
+
+/**
+ * Build a document from pages of one or more source PDFs in any order —
+ * pages can be reordered, repeated, rotated or dropped. Used by Organize PDF.
+ */
+export async function assemblePages(sources: Uint8Array[], plan: AssembleEntry[]): Promise<Uint8Array> {
+  if (plan.length === 0) throw new PdfOpError('INVALID_INPUT', 'A PDF needs at least one page.');
+  const docs = await Promise.all(sources.map((b) => loadPdf(b)));
+  const out = await newPdf();
+  // Copy each source's pages in one batch (preserves shared resources), then place them.
+  const copied = new Map<string, PDFPage>();
+  for (const [s, doc] of docs.entries()) {
+    const wanted = [...new Set(plan.filter((e) => e.source === s).map((e) => e.index))];
+    if (wanted.length === 0) continue;
+    assertIndices(wanted, doc.getPageCount());
+    const pages = await out.copyPages(doc, wanted);
+    wanted.forEach((index, i) => copied.set(`${s}:${index}`, pages[i]));
+  }
+  const used = new Set<string>();
+  for (const entry of plan) {
+    if (!docs[entry.source]) throw new PdfOpError('INVALID_INPUT', 'Unknown source document.');
+    const key = `${entry.source}:${entry.index}`;
+    let page = copied.get(key)!;
+    // A page placed twice needs its own copy.
+    if (used.has(key)) [page] = await out.copyPages(docs[entry.source], [entry.index]);
+    used.add(key);
+    const extra = entry.rotate ?? 0;
+    if (extra % 90 !== 0) throw new PdfOpError('INVALID_INPUT', 'Rotation must be a multiple of 90°.');
+    if (extra) page.setRotation(degrees(normalizeRotation(page.getRotation().angle + extra)));
+    out.addPage(page);
+  }
+  return save(out);
+}
+
 // ---------------------------------------------------------------------------
 // Crop / resize
 // ---------------------------------------------------------------------------
