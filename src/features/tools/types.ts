@@ -43,6 +43,7 @@ export type WorkspaceKey =
   | 'pdf-to-word'
   | 'security'
   | 'redact'
+  | 'fill-form'
   | 'cloud-convert'
   | 'cloud-process'
   | 'ai'

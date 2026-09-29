@@ -147,8 +147,8 @@ export const editTools: ToolDefinition[] = [
     category: 'sign-forms',
     feature: 'forms.fill',
     processing: 'local',
-    status: 'planned',
-    workspace: 'unavailable',
+    status: 'live',
+    workspace: 'fill-form',
     summary: 'Complete fillable PDF forms: text fields, checkboxes and dropdowns.',
     cta: 'Fill Form',
     accept: ACCEPT_PDF,
@@ -179,10 +179,14 @@ export const editTools: ToolDefinition[] = [
       faqLocalPrivacy,
       {
         q: 'What if my PDF has no fillable fields?',
-        a: 'Use the Form Builder to add fields, or the PDF Editor to type text anywhere on the page.',
+        a: 'Use Edit PDF to type text, add check marks and sign anywhere on the page.',
+      },
+      {
+        q: 'Which forms are supported?',
+        a: 'Standard interactive (AcroForm) PDF forms: text fields, checkboxes, radio buttons, dropdowns and lists. Dynamic XFA-only forms need Adobe Acrobat or Reader. Answers are written with a Latin font, so other scripts are not supported yet.',
       },
     ],
-    related: ['pdf-form-builder', 'sign-pdf', 'pdf-editor', 'protect-pdf'],
+    related: ['sign-pdf', 'edit-pdf', 'protect-pdf', 'merge-pdf'],
   },
   {
     slug: 'add-page-numbers',

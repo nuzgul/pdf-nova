@@ -57,6 +57,31 @@ export function toUserSpace(box: VisualBox, vx: number, vy: number): { x: number
   }
 }
 
+/** Map a user-space point to visual coordinates with a top-left origin (y down), as viewers show the page. */
+export function toVisualTopLeft(box: VisualBox, x: number, y: number): { x: number; y: number } {
+  const { x0, y0, width: W, height: H, rotation } = box;
+  let vx: number;
+  let vy: number;
+  switch (rotation) {
+    case 90:
+      vx = y - y0;
+      vy = x0 + W - x;
+      break;
+    case 180:
+      vx = x0 + W - x;
+      vy = y0 + H - y;
+      break;
+    case 270:
+      vx = y0 + H - y;
+      vy = x - x0;
+      break;
+    default:
+      vx = x - x0;
+      vy = y - y0;
+  }
+  return { x: vx, y: box.visualHeight - vy };
+}
+
 export interface Margins {
   top: number;
   right: number;

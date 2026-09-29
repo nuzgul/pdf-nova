@@ -35,6 +35,7 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
   'pdf-to-word': dynamic(() => import('@/features/pdf-to-word/PdfToWordWorkspace'), { loading }),
   security: dynamic(() => import('@/features/security/SecurityWorkspace'), { loading }),
   redact: dynamic(() => import('@/features/redact/RedactWorkspace'), { loading }),
+  'fill-form': dynamic(() => import('@/features/forms/FillFormWorkspace'), { loading }),
   // Cloud tools: only reachable when their provider is configured (see lib/seo/indexing.ts).
   'cloud-convert': dynamic(() => import('@/features/cloud/CloudConvertWorkspace'), { loading }),
   'cloud-process': dynamic(() => import('@/features/cloud/CloudProcessWorkspace'), { loading }),
