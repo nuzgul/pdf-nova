@@ -21,6 +21,10 @@ const MARKERS = {
   'compress workspace': 'Structural clean-up',
   'watermark workspace': 'Mark configuration',
   'pdf-to-image workspace': 'Pixel output',
+  'crop workspace': 'Application scope',
+  'remove-blank workspace': 'Ink coverage threshold',
+  'pdf-to-text workspace': 'Mark page breaks',
+  'metadata workspace': 'Hidden document properties',
 };
 
 const ROUTES = {
@@ -32,6 +36,10 @@ const ROUTES = {
   '/compress-pdf': ['compress workspace'],
   '/watermark-pdf': ['watermark workspace'],
   '/pdf-to-jpg': ['pdf-to-image workspace'],
+  '/crop-pdf': ['crop workspace'],
+  '/remove-blank-pages': ['remove-blank workspace'],
+  '/pdf-to-text': ['pdf-to-text workspace'],
+  '/remove-pdf-metadata': ['metadata workspace'],
   '/pdf-to-word': [],
 };
 

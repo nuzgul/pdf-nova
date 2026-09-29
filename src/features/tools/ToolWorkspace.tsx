@@ -24,6 +24,11 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
   'page-numbers': dynamic(() => import('@/features/page-numbers/PageNumbersWorkspace'), { loading }),
   watermark: dynamic(() => import('@/features/watermark/WatermarkWorkspace'), { loading }),
   compress: dynamic(() => import('@/features/compress/CompressWorkspace'), { loading }),
+  crop: dynamic(() => import('@/features/crop/CropWorkspace'), { loading }),
+  resize: dynamic(() => import('@/features/resize/ResizeWorkspace'), { loading }),
+  'remove-blank': dynamic(() => import('@/features/remove-blank/RemoveBlankWorkspace'), { loading }),
+  'pdf-to-text': dynamic(() => import('@/features/pdf-to-text/PdfToTextWorkspace'), { loading }),
+  metadata: dynamic(() => import('@/features/metadata/MetadataWorkspace'), { loading }),
 };
 
 export function ToolWorkspace({ workspace, ...props }: WorkspaceProps & { workspace: WorkspaceKey }) {

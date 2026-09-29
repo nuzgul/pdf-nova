@@ -433,7 +433,7 @@ export const convertTools: ToolDefinition[] = [
     category: 'convert',
     feature: 'convert.image',
     processing: 'local',
-    status: 'planned',
+    status: 'live',
     workspace: 'pdf-to-text',
     summary: 'Extract the text from a PDF as plain text or Markdown.',
     cta: 'Extract Text',

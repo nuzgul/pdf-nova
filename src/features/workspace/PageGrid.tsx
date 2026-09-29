@@ -53,7 +53,7 @@ export function PageGrid({
               label={`Page ${i + 1}`}
               overlay={renderOverlay?.(i)}
             />
-            <span className="flex items-center justify-between px-1 text-[11px]">
+            <span className="flex items-center justify-between gap-1 px-1 text-[11px] whitespace-nowrap">
               <span className={cn('font-semibold', state.selected ? 'text-on-surface' : 'text-on-surface-variant')}>
                 p. {i + 1}
               </span>

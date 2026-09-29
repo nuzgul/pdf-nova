@@ -160,7 +160,7 @@ export const securityTools: ToolDefinition[] = [
     category: 'security',
     feature: 'metadata.local',
     processing: 'local',
-    status: 'planned',
+    status: 'live',
     workspace: 'metadata',
     summary: 'Strip author, title, software and date information from a PDF.',
     cta: 'Clean File',
@@ -183,7 +183,7 @@ export const securityTools: ToolDefinition[] = [
       {
         icon: 'visibility',
         title: 'See what is hidden',
-        body: 'All document information and XMP metadata fields are listed before you remove anything.',
+        body: 'Every document information field is listed, and an embedded XMP metadata packet is flagged, before you remove anything.',
       },
       benefitNoAccount,
     ],

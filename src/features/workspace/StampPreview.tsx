@@ -25,6 +25,7 @@ export function StampPreview({
   onPageChange,
   children,
   maxWidth = 620,
+  onDark = false,
 }: {
   file: Blob;
   pageCount: number;
@@ -33,6 +34,8 @@ export function StampPreview({
   onPageChange: (page: number) => void;
   children: (geometry: PreviewGeometry) => ReactNode;
   maxWidth?: number;
+  /** Rendered on a dark (inverse-surface) backdrop — lightens the pager text. */
+  onDark?: boolean;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -84,7 +87,7 @@ export function StampPreview({
         >
           <SvgIcon d={ic_chevron_left} size={20} />
         </button>
-        <span className="text-title-sm text-on-surface" aria-live="polite">
+        <span className={onDark ? 'text-title-sm text-inverse-on-surface' : 'text-title-sm text-on-surface'} aria-live="polite">
           Page {page + 1} of {pageCount}
         </span>
         <button

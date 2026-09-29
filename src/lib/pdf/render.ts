@@ -106,3 +106,26 @@ export async function renderPageToBlob(
   if (!blob) throw new Error('Could not encode image');
   return blob;
 }
+
+/**
+ * Extract text per page (reading-order lines) with pdf.js. Runs on the
+ * device; used by PDF to Text and by AI tools to build page-cited context.
+ */
+export async function extractPageTexts(
+  file: Blob,
+  onProgress?: (done: number, total: number) => void,
+): Promise<import('./text').PageText[]> {
+  const r = await openPdf(file);
+  if (!r.ok) throw new Error(r.reason);
+  const { itemsToLines } = await import('./text');
+  const pages = [];
+  for (let i = 1; i <= r.doc.numPages; i++) {
+    const page = await r.doc.getPage(i);
+    const content = await page.getTextContent();
+    const items = content.items.filter((it): it is typeof it & { str: string; transform: number[] } => 'str' in it);
+    pages.push({ page: i, lines: itemsToLines(items) });
+    page.cleanup();
+    onProgress?.(i, r.doc.numPages);
+  }
+  return pages;
+}
