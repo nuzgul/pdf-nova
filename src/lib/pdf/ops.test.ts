@@ -173,6 +173,22 @@ describe('stamping', () => {
     );
   });
 
+  it('supports header texts and tokens', async () => {
+    const out = await addPageNumbers(await makePdf(2), {
+      position: 'bottom-right',
+      format: '{n}/{total}',
+      extraTexts: [{ text: 'Report {date}', position: 'top-left' }],
+      date: '2026-01-01',
+    });
+    expect((await PDFDocument.load(out)).getPageCount()).toBe(2);
+  });
+
+  it('tiles a watermark across the page', async () => {
+    const plain = await addWatermark(await makePdf(1), { text: 'DRAFT', position: 'center' });
+    const tiled = await addWatermark(await makePdf(1), { text: 'DRAFT', position: 'tile' });
+    expect(tiled.byteLength).toBeGreaterThan(plain.byteLength);
+  });
+
   it('adds a watermark and rejects empty text', async () => {
     const out = await addWatermark(await makePdf(2, { rotate: 90 }), { text: 'CONFIDENTIAL' });
     expect((await PDFDocument.load(out)).getPageCount()).toBe(2);

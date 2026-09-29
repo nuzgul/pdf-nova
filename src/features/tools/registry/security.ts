@@ -204,7 +204,7 @@ export const securityTools: ToolDefinition[] = [
     category: 'security',
     feature: 'stamp.basic',
     processing: 'local',
-    status: 'planned',
+    status: 'live',
     workspace: 'watermark',
     summary: 'Stamp text such as CONFIDENTIAL or DRAFT across pages.',
     cta: 'Add Watermark',

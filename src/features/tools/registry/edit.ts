@@ -192,7 +192,7 @@ export const editTools: ToolDefinition[] = [
     category: 'edit',
     feature: 'stamp.basic',
     processing: 'local',
-    status: 'planned',
+    status: 'live',
     workspace: 'page-numbers',
     summary: 'Number pages and add headers or footers with custom formats.',
     cta: 'Add Numbers',

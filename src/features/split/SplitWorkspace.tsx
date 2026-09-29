@@ -41,7 +41,7 @@ const MODES: { id: Exclude<SplitMode, 'extract'>; label: string; icon: string }[
  */
 export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
   const extract = slug === 'extract-pdf-pages';
-  const { files, add, remove, clear, rejected, dismissRejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
+  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
   const file = files[0];
   const count = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
   const [mode, setMode] = useState<SplitMode>(extract ? 'extract' : 'ranges');

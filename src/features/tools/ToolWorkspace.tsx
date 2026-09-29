@@ -19,6 +19,10 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
   merge: dynamic(() => import('@/features/merge/MergeWorkspace'), { loading }),
   split: dynamic(() => import('@/features/split/SplitWorkspace'), { loading }),
   organize: dynamic(() => import('@/features/organize/OrganizeWorkspace'), { loading }),
+  'pdf-to-image': dynamic(() => import('@/features/pdf-to-image/PdfToImageWorkspace'), { loading }),
+  'image-to-pdf': dynamic(() => import('@/features/image-to-pdf/ImageToPdfWorkspace'), { loading }),
+  'page-numbers': dynamic(() => import('@/features/page-numbers/PageNumbersWorkspace'), { loading }),
+  watermark: dynamic(() => import('@/features/watermark/WatermarkWorkspace'), { loading }),
 };
 
 export function ToolWorkspace({ workspace, ...props }: WorkspaceProps & { workspace: WorkspaceKey }) {

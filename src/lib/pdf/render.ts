@@ -91,6 +91,7 @@ export async function renderPageToBlob(
   scale: number,
   type: 'image/jpeg' | 'image/png' | 'image/webp',
   quality = 0.92,
+  transparent = false,
 ): Promise<Blob> {
   const page = await doc.getPage(pageNumber);
   const viewport = page.getViewport({ scale });
@@ -98,7 +99,7 @@ export async function renderPageToBlob(
   canvas.width = Math.max(1, Math.floor(viewport.width));
   canvas.height = Math.max(1, Math.floor(viewport.height));
   // pdf.js paints a white page background by default.
-  await page.render({ canvas, viewport }).promise;
+  await page.render({ canvas, viewport, background: transparent ? 'rgba(0,0,0,0)' : undefined }).promise;
   page.cleanup();
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
   canvas.width = canvas.height = 0; // free memory promptly

@@ -323,7 +323,11 @@ export interface PageNumberOptions {
   margin?: number;
   /** Optional header/footer text drawn opposite the numbers (same side of the page). */
   text?: string;
+  /** Extra header/footer texts at any position. Supports {n}, {total} and {date}. */
+  extraTexts?: { text: string; position: Position }[];
   color?: [number, number, number];
+  /** Value for the {date} token (defaults to today, ISO yyyy-mm-dd). */
+  date?: string;
 }
 
 function hexToRgb(color: [number, number, number] | undefined) {
@@ -370,14 +374,22 @@ export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptio
   const size = options.fontSize ?? 11;
   const margin = options.margin ?? 28;
   const color = hexToRgb(options.color);
+  const date = options.date ?? new Date().toISOString().slice(0, 10);
   pages.forEach((page, i) => {
     if (i < first) return;
-    const label = options.format.replaceAll('{n}', String(i - first + startAt)).replaceAll('{total}', String(total));
-    drawVisualText(page, label, { font, size, position: options.position, margin, color });
+    const fill = (template: string) =>
+      template
+        .replaceAll('{n}', String(i - first + startAt))
+        .replaceAll('{total}', String(total))
+        .replaceAll('{date}', date);
+    drawVisualText(page, fill(options.format), { font, size, position: options.position, margin, color });
     if (options.text) {
       const [vertical, horizontal] = options.position.split('-');
       const opposite = (horizontal === 'left' ? `${vertical}-right` : `${vertical}-left`) as Position;
-      drawVisualText(page, options.text, { font, size, position: opposite, margin, color });
+      drawVisualText(page, fill(options.text), { font, size, position: opposite, margin, color });
+    }
+    for (const extra of options.extraTexts ?? []) {
+      if (extra.text.trim()) drawVisualText(page, fill(extra.text), { font, size, position: extra.position, margin, color });
     }
   });
   return save(doc);
@@ -391,9 +403,12 @@ export interface WatermarkOptions {
   /** Degrees counter-clockwise on the visual page. */
   angle?: number;
   color?: [number, number, number];
-  position?: 'center' | Position;
+  /** 'tile' repeats the text across the whole page. */
+  position?: 'center' | 'tile' | Position;
   /** 0-based pages; omit for all. */
   pages?: number[];
+  /** Value for the {date} token (defaults to today, ISO yyyy-mm-dd). */
+  date?: string;
 }
 
 export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions): Promise<Uint8Array> {
@@ -407,34 +422,37 @@ export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions)
   const color = hexToRgb(options.color ?? [0.73, 0.1, 0.1]);
   const targets = options.pages ?? doc.getPageIndices();
   assertIndices(targets, doc.getPageCount());
+  const date = options.date ?? new Date().toISOString().slice(0, 10);
+  const rad = (angle * Math.PI) / 180;
+  const position = options.position ?? 'center';
   for (const i of targets) {
     const page = doc.getPage(i);
     const box = visualBox(page);
-    const w = font.widthOfTextAtSize(text, size);
+    const label = text.replaceAll('{n}', String(i + 1)).replaceAll('{date}', date);
+    const w = font.widthOfTextAtSize(label, size);
     const h = size * 0.7;
-    const position = options.position ?? 'center';
-    let cx = box.visualWidth / 2;
-    let cy = box.visualHeight / 2;
-    if (position !== 'center') {
+    // Draw the label so its centre lands on the visual point (cx, cy).
+    const drawAt = (cx: number, cy: number) => {
+      const vx = cx - (Math.cos(rad) * w) / 2 + (Math.sin(rad) * h) / 2;
+      const vy = cy - (Math.sin(rad) * w) / 2 - (Math.cos(rad) * h) / 2;
+      const { x, y } = toUserSpace(box, vx, vy);
+      page.drawText(label, { x, y, size, font, color, opacity, rotate: degrees(box.rotation + angle) });
+    };
+    if (position === 'tile') {
+      const stepX = Math.max(w * Math.abs(Math.cos(rad)) + size * 2, size * 4);
+      const stepY = Math.max(w * Math.abs(Math.sin(rad)) + size * 2.5, size * 3);
+      for (let row = 0, cy = stepY / 2; cy < box.visualHeight + stepY / 2; row++, cy += stepY) {
+        for (let cx = row % 2 ? stepX : stepX / 2; cx < box.visualWidth + stepX / 2; cx += stepX) drawAt(cx, cy);
+      }
+    } else if (position === 'center') {
+      drawAt(box.visualWidth / 2, box.visualHeight / 2);
+    } else {
       const [vertical, horizontal] = position.split('-');
       const pad = 36 + w / 2;
-      cx = horizontal === 'left' ? pad : horizontal === 'right' ? box.visualWidth - pad : cx;
-      cy = vertical === 'top' ? box.visualHeight - 36 - size : 36 + size;
+      const cx = horizontal === 'left' ? pad : horizontal === 'right' ? box.visualWidth - pad : box.visualWidth / 2;
+      const cy = vertical === 'top' ? box.visualHeight - 36 - size : 36 + size;
+      drawAt(cx, cy);
     }
-    const rad = (angle * Math.PI) / 180;
-    // Start of the baseline so the text's centre lands on (cx, cy).
-    const vx = cx - (Math.cos(rad) * w) / 2 + (Math.sin(rad) * h) / 2;
-    const vy = cy - (Math.sin(rad) * w) / 2 - (Math.cos(rad) * h) / 2;
-    const { x, y } = toUserSpace(box, vx, vy);
-    page.drawText(text, {
-      x,
-      y,
-      size,
-      font,
-      color,
-      opacity,
-      rotate: degrees(box.rotation + angle),
-    });
   }
   return save(doc);
 }
