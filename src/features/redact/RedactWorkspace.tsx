@@ -1,0 +1,535 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {
+  ic_check_circle,
+  ic_chevron_left,
+  ic_chevron_right,
+  ic_delete_sweep,
+  ic_info,
+  ic_manage_search,
+  ic_policy,
+  ic_search,
+  ic_warning,
+} from '@/components/icons/paths';
+import { SvgIcon } from '@/components/icons/SvgIcon';
+import { AddFilesZone } from '@/features/workspace/AddFilesZone';
+import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
+import { CheckboxSetting, Segmented } from '@/features/workspace/Settings';
+import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard';
+import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
+import { UserFacingError, useTask } from '@/features/workspace/useTask';
+import { useWorkFiles } from '@/features/workspace/useWorkFiles';
+import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
+import { runPdfTask } from '@/lib/pdf/client';
+import { openPdf } from '@/lib/pdf/render';
+import {
+  buildPageText,
+  findPhrase,
+  matchBoxes,
+  PRESETS,
+  snippet,
+  type PositionedText,
+  type Preset,
+  type Rect,
+  type TextMatch,
+} from '@/lib/redact/find';
+import { cn } from '@/lib/utils/cn';
+import { baseName, pluralize } from '@/lib/utils/format';
+import { flattenPage, measureText, positionedText, remainingText } from './page-data';
+import { RedactStage, type Mark } from './RedactStage';
+
+interface Hit {
+  id: string;
+  page: number;
+  value: string;
+  context: string;
+  boxes: Rect[];
+  checked: boolean;
+}
+
+interface Outcome {
+  files: ResultFile[];
+  checksum: string;
+  pages: number[];
+  /** Search terms still present on pages that were not redacted. */
+  leftovers: { value: string; pages: number[] }[];
+}
+
+let seq = 0;
+const uid = () => `m${Date.now().toString(36)}${(seq++).toString(36)}`;
+
+/**
+ * Redact PDF — permanent removal. Pages with marks are re-rendered with the
+ * marked areas painted black and replace the originals, so hidden text,
+ * images and vectors under the marks are deleted, not covered. The output is
+ * checked for leftover text before it is offered. Adapted from Stitch
+ * "Redact & Sanitize Privacy Studio" (compliance badges and telemetry omitted).
+ */
+export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
+  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
+    slug,
+    kind: 'pdf',
+    multiple: false,
+  });
+  const file = files[0];
+  const problem = fileProblem(file);
+  const [doc, setDoc] = useState<{ file: File; doc: PDFDocumentProxy } | null>(null);
+  const [active, setActive] = useState(0);
+  const [marks, setMarks] = useState<Mark[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [hits, setHits] = useState<Hit[] | null>(null);
+  const [searching, setSearching] = useState<string | null>(null);
+  const [dpi, setDpi] = useState<'150' | '200' | '300'>('200');
+  const [removeMetadata, setRemoveMetadata] = useState(true);
+  const textCache = useRef(new Map<number, PositionedText[]>());
+  const task = useTask<Outcome>();
+  const pdf = doc && doc.file === file?.file ? doc.doc : null;
+  const count = pdf?.numPages ?? 0;
+
+  useEffect(() => {
+    if (!file || file.status !== 'ready') return;
+    let cancelled = false;
+    textCache.current = new Map();
+    openPdf(file.file).then((r) => {
+      if (!cancelled && r.ok) setDoc({ file: file.file, doc: r.doc });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [file]);
+
+  // Delete / Backspace removes the selected mark (outside text fields).
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea')) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        setMarks((list) => list.filter((m) => m.id !== selected));
+        setSelected(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selected]);
+
+  const markedPages = useMemo(() => [...new Set(marks.map((m) => m.page))].sort((a, b) => a - b), [marks]);
+
+  async function search(label: string, find: (text: string) => TextMatch[]) {
+    if (!pdf) return;
+    const found: Hit[] = [];
+    for (let i = 0; i < pdf.numPages; i++) {
+      setSearching(`${label}: page ${i + 1} of ${pdf.numPages}…`);
+      let items = textCache.current.get(i);
+      if (!items) {
+        items = await positionedText(pdf, i);
+        textCache.current.set(i, items);
+      }
+      const page = buildPageText(items);
+      for (const match of find(page.text)) {
+        found.push({
+          id: uid(),
+          page: i,
+          value: match.value,
+          context: snippet(page.text, match),
+          boxes: matchBoxes(match, items, page, measureText),
+          checked: true,
+        });
+      }
+    }
+    setSearching(null);
+    setHits(found);
+  }
+
+  function markChecked() {
+    if (!hits) return;
+    const added: Mark[] = hits
+      .filter((h) => h.checked)
+      .flatMap((h) => h.boxes.map((rect) => ({ id: uid(), page: h.page, rect, label: h.value })));
+    if (!added.length) return;
+    setMarks((list) => [...list, ...added]);
+    setHits(null);
+    setActive(added[0].page);
+  }
+
+  async function apply() {
+    if (!file || !pdf) return;
+    await task.run(async (step, signal) => {
+      if (!marks.length) throw new UserFacingError('Mark at least one area to redact.');
+      const pages = [];
+      for (const [k, index] of markedPages.entries()) {
+        if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
+        step(`Flattening page ${index + 1} (${k + 1} of ${markedPages.length})…`);
+        const rects = marks.filter((m) => m.page === index).map((m) => m.rect);
+        pages.push(await flattenPage(pdf, index, rects, Number(dpi)));
+      }
+      step('Rebuilding the document…');
+      const bytes = new Uint8Array(await file.file.arrayBuffer());
+      const out = await runPdfTask('redact', bytes, pages, { removeMetadata });
+
+      step('Checking that nothing is left…');
+      const check = await openPdf(new Blob([out as BlobPart], { type: 'application/pdf' }));
+      if (!check.ok)
+        throw new UserFacingError('The redacted file could not be verified, so it was not saved.');
+      const left = await remainingText(check.doc, markedPages);
+      if ([...left.values()].some((n) => n > 0))
+        throw new UserFacingError('Text was still found on a redacted page, so the file was not saved.');
+      // Marked search terms that still appear on pages you did not redact.
+      const values = [...new Set(marks.map((m) => m.label).filter((v): v is string => Boolean(v)))];
+      const leftovers: Outcome['leftovers'] = [];
+      if (values.length) {
+        const texts: string[] = [];
+        for (let i = 0; i < check.doc.numPages; i++)
+          texts.push(buildPageText(await positionedText(check.doc, i)).text);
+        for (const value of values) {
+          const pagesWith = texts.flatMap((t, i) => (findPhrase(t, value).length ? [i] : []));
+          if (pagesWith.length) leftovers.push({ value, pages: pagesWith });
+        }
+      }
+      await check.doc.loadingTask.destroy();
+
+      const name = outputName(`${baseName(file.file.name)}_redacted`, 'pdf');
+      const blob = pdfBlob(out);
+      downloadBlob(blob, name);
+      return {
+        files: [{ name, blob, detail: `${pluralize(markedPages.length, 'page')} redacted` }],
+        checksum: await sha256Hex(out),
+        pages: markedPages,
+        leftovers,
+      };
+    });
+  }
+
+  function reset() {
+    task.reset();
+    clear();
+    setMarks([]);
+    setHits(null);
+    setSelected(null);
+    setActive(0);
+    setDoc(null);
+  }
+
+  const done = task.state.status === 'done' ? task.state.result : null;
+  const checkedCount = hits?.filter((h) => h.checked).length ?? 0;
+
+  return (
+    <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
+      {file && (
+        <div className="mb-4 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+          <div className="max-w-xl min-w-0 flex-1">
+            <SourceFileCard file={file} onRemove={reset} />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMarks([]);
+                setSelected(null);
+              }}
+              disabled={!marks.length || task.running}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-on-surface hover:bg-surface-container-high disabled:opacity-50"
+            >
+              <SvgIcon d={ic_delete_sweep} size={18} /> Clear all marks
+            </button>
+            <button
+              type="button"
+              onClick={apply}
+              disabled={!marks.length || task.running || !pdf}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-error px-4 py-2 text-label-md font-semibold text-on-error shadow-sm hover:opacity-90 disabled:opacity-50"
+            >
+              <SvgIcon d={ic_policy} size={18} /> Redact{' '}
+              {marks.length ? pluralize(markedPages.length, 'page') : ''} &amp; Download
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+        <div className="flex flex-col gap-4 lg:col-span-4 xl:col-span-3">
+          <StudioPanel title="Find & mark" icon={ic_manage_search}>
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (query.trim()) void search(`“${query.trim()}”`, (text) => findPhrase(text, query));
+              }}
+            >
+              <label htmlFor="redact-query" className="sr-only">
+                Text to find
+              </label>
+              <input
+                id="redact-query"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Name, number, phrase…"
+                className="h-10 min-w-0 flex-1 rounded-lg bg-surface-container-low px-3 text-label-md text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40"
+              />
+              <button
+                type="submit"
+                disabled={!pdf || !query.trim() || Boolean(searching)}
+                className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 text-label-md font-semibold text-on-primary disabled:opacity-50"
+              >
+                <SvgIcon d={ic_search} size={18} /> Find
+              </button>
+            </form>
+            <SectionLabel>Detect</SectionLabel>
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(PRESETS) as Preset[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  disabled={!pdf || Boolean(searching)}
+                  onClick={() => void search(PRESETS[key].label, PRESETS[key].find)}
+                  className="rounded-full bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface hover:bg-surface-container-high disabled:opacity-50"
+                >
+                  {PRESETS[key].label}
+                </button>
+              ))}
+            </div>
+            {searching && <ProcessingNotice step={searching} />}
+            {hits && (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <SectionLabel>{pluralize(hits.length, 'match', 'matches')}</SectionLabel>
+                  {hits.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHits((h) => h && h.map((x) => ({ ...x, checked: !h.every((y) => y.checked) })))
+                      }
+                      className="text-label-sm font-semibold text-primary"
+                    >
+                      {hits.every((h) => h.checked) ? 'Select none' : 'Select all'}
+                    </button>
+                  )}
+                </div>
+                {hits.length === 0 ? (
+                  <p className="text-body-sm text-on-surface-variant">
+                    Nothing found in the PDF’s text. Scanned pages have no text: draw boxes on them instead.
+                  </p>
+                ) : (
+                  <ul aria-label="Matches" className="flex max-h-72 flex-col gap-1.5 overflow-y-auto pr-1">
+                    {hits.map((h) => (
+                      <li key={h.id}>
+                        <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-surface-container-low p-2 text-body-sm">
+                          <input
+                            type="checkbox"
+                            checked={h.checked}
+                            onChange={(e) =>
+                              setHits(
+                                (list) =>
+                                  list &&
+                                  list.map((x) => (x.id === h.id ? { ...x, checked: e.target.checked } : x)),
+                              )
+                            }
+                            className="mt-0.5 accent-primary"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-semibold text-on-surface">Page {h.page + 1}</span>
+                            <span className="block break-words text-on-surface-variant">{h.context}</span>
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={markChecked}
+                    disabled={!checkedCount}
+                    className="flex-1 rounded-lg bg-primary px-3 py-2 text-label-md font-semibold text-on-primary disabled:opacity-50"
+                  >
+                    Mark {checkedCount ? pluralize(checkedCount, 'match', 'matches') : 'selected'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHits(null)}
+                    className="rounded-lg bg-surface-container-low px-3 py-2 text-label-md font-semibold text-on-surface"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            )}
+            <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
+              <SvgIcon d={ic_info} size={16} className="mt-0.5 shrink-0 text-primary" />
+              Check every match on the page before redacting. You can also drag on the page to mark any area.
+            </p>
+          </StudioPanel>
+        </div>
+
+        <div className="flex flex-col gap-4 lg:col-span-5 xl:col-span-6">
+          {!file ? (
+            <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+              <AddFilesZone
+                variant="hero"
+                accept={accept}
+                multiple={false}
+                onFiles={add}
+                label="Choose a PDF"
+              />
+              {rejected && (
+                <div className="mt-3">
+                  <ErrorNotice message={rejected} onDismiss={dismissRejected} />
+                </div>
+              )}
+            </div>
+          ) : problem ? (
+            <ErrorNotice message={problem} />
+          ) : (
+            <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Previous page"
+                    disabled={active === 0}
+                    onClick={() => setActive((a) => a - 1)}
+                    className="rounded-lg p-1.5 hover:bg-surface-container-high disabled:opacity-40"
+                  >
+                    <SvgIcon d={ic_chevron_left} size={20} />
+                  </button>
+                  <span className="text-label-md text-on-surface" aria-live="polite">
+                    Page {active + 1} of {count || '…'}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next page"
+                    disabled={active >= count - 1}
+                    onClick={() => setActive((a) => a + 1)}
+                    className="rounded-lg p-1.5 hover:bg-surface-container-high disabled:opacity-40"
+                  >
+                    <SvgIcon d={ic_chevron_right} size={20} />
+                  </button>
+                </div>
+                <span className="text-label-sm text-on-surface-variant">
+                  Drag on the page to mark an area
+                </span>
+              </div>
+              <div className="max-h-[78vh] overflow-auto rounded-lg bg-surface-container-low p-3">
+                {pdf ? (
+                  <RedactStage
+                    doc={pdf}
+                    pageIndex={Math.min(active, count - 1)}
+                    marks={marks.filter((m) => m.page === active)}
+                    selectedId={selected}
+                    onSelect={setSelected}
+                    onAdd={(rect) => setMarks((list) => [...list, { id: uid(), page: active, rect }])}
+                    onRemove={(id) => {
+                      setMarks((list) => list.filter((m) => m.id !== id));
+                      setSelected(null);
+                    }}
+                  />
+                ) : (
+                  <ProcessingNotice step="Opening PDF…" />
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-4 lg:col-span-3">
+          <StudioPanel title="Apply" icon={ic_policy}>
+            <p className="text-body-sm text-on-surface-variant">
+              Pages with marks are rebuilt as images with the marked areas painted black, so the text, images
+              and drawings under them are deleted from the file. Their remaining text stops being selectable
+              (run OCR PDF afterwards if you need it searchable). Other pages are not changed.
+            </p>
+            <div className="flex flex-col gap-2">
+              <SectionLabel>Quality of redacted pages</SectionLabel>
+              <Segmented
+                label="Resolution"
+                value={dpi}
+                onChange={setDpi}
+                options={[
+                  { value: '150', label: '150 DPI' },
+                  { value: '200', label: '200 DPI' },
+                  { value: '300', label: '300 DPI' },
+                ]}
+              />
+            </div>
+            <CheckboxSetting
+              checked={removeMetadata}
+              onChange={setRemoveMetadata}
+              title="Remove title, author and other properties"
+              description="Bookmarks, attachments, form fields and scripts are always removed."
+            />
+            {task.state.status === 'running' && (
+              <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
+            )}
+            {task.state.status === 'error' && (
+              <ErrorNotice message={task.state.message} onDismiss={task.reset} />
+            )}
+            {done && (
+              <ResultCard
+                title="Redacted and verified"
+                files={done.files}
+                checksum={done.checksum}
+                onDownload={(f) => downloadBlob(f.blob, f.name)}
+                onReset={reset}
+                extra={
+                  <div className="flex flex-col gap-1.5 text-body-sm">
+                    <p className="flex items-start gap-1.5 text-on-surface-variant">
+                      <SvgIcon d={ic_check_circle} size={16} className="mt-0.5 shrink-0 text-tertiary" />
+                      No text remains on the redacted {pluralize(done.pages.length, 'page')}.
+                    </p>
+                    {done.leftovers.map((l) => (
+                      <p key={l.value} className="flex items-start gap-1.5 text-amber-800">
+                        <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0" />“{l.value}” still
+                        appears on {l.pages.length === 1 ? 'page' : 'pages'}{' '}
+                        {l.pages.map((p) => p + 1).join(', ')} (not marked).
+                      </p>
+                    ))}
+                  </div>
+                }
+              />
+            )}
+          </StudioPanel>
+          <StudioPanel title={`Marks (${marks.length})`} icon={ic_policy}>
+            {marks.length === 0 ? (
+              <p className="text-body-sm text-on-surface-variant">No areas marked yet.</p>
+            ) : (
+              <ul aria-label="Marked areas" className="flex max-h-72 flex-col gap-1.5 overflow-y-auto pr-1">
+                {marks.map((m, i) => (
+                  <li
+                    key={m.id}
+                    className={cn(
+                      'flex items-center gap-2 rounded-lg px-2 py-1.5 text-body-sm',
+                      m.id === selected ? 'bg-primary-fixed/50' : 'bg-surface-container-low',
+                    )}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActive(m.page);
+                        setSelected(m.id);
+                      }}
+                      className="min-w-0 flex-1 truncate text-left text-on-surface"
+                    >
+                      Page {m.page + 1} · {m.label ?? `Area ${i + 1}`}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove mark on page ${m.page + 1}${m.label ? ` (${m.label})` : ''}`}
+                      onClick={() => setMarks((list) => list.filter((x) => x.id !== m.id))}
+                      className="rounded px-1.5 text-label-sm font-semibold text-error hover:bg-error-container/40"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </StudioPanel>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -14,6 +14,7 @@ import {
 import { browserCodec } from './browser-codec';
 import { applyEdits } from './edit';
 import { addTextLayers } from './ocr-layer';
+import { redactPdf } from './redact';
 import { analyzePdf, compressPdf, type CompressOptions } from './compress';
 
 /**
@@ -36,6 +37,7 @@ export const PDF_TASKS = {
   analyze: analyzePdf,
   edit: applyEdits,
   ocrLayers: addTextLayers,
+  redact: redactPdf,
 } as const;
 
 export type PdfTaskName = keyof typeof PDF_TASKS;

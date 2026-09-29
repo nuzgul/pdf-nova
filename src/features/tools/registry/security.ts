@@ -112,11 +112,10 @@ export const securityTools: ToolDefinition[] = [
     name: 'Redact PDF',
     icon: 'indeterminate_check_box',
     category: 'security',
-    feature: 'security.redact',
-    processing: 'hybrid',
-    backend: 'pdf-security',
-    status: 'planned',
-    workspace: 'unavailable',
+    feature: 'redact.local',
+    processing: 'local',
+    status: 'live',
+    workspace: 'redact',
     summary: 'Permanently remove sensitive text and images.',
     cta: 'Redact',
     accept: ACCEPT_PDF,
@@ -124,10 +123,10 @@ export const securityTools: ToolDefinition[] = [
     seo: {
       title: 'Redact PDF — Permanently Remove Sensitive Data',
       description:
-        'Black out and permanently remove names, account numbers and other sensitive information from PDFs. Search for patterns and review before applying.',
+        'Permanently remove names, account numbers and other sensitive information from PDFs in your browser. Search for words and patterns, review, then redact.',
       h1: 'Redact a PDF',
       intro:
-        'Drawing a black box is not enough — the text underneath is still there. Redaction permanently removes the selected text and images from the file before you share it.',
+        'Drawing a black box is not enough — the text underneath is still there. Redaction permanently removes what is under your marks from the file before you share it, and the result is checked for leftover text.',
     },
     howTo: [
       'Open the PDF you need to share.',
@@ -138,19 +137,28 @@ export const securityTools: ToolDefinition[] = [
       {
         icon: 'visibility_off',
         title: 'True removal',
-        body: 'Content under a redaction mark is deleted from the file, not just covered, so it cannot be copied or recovered.',
+        body: 'Pages with marks are rebuilt from their image with the marked areas painted black, so the text, images and drawings under them are gone from the file.',
       },
       {
         icon: 'manage_search',
         title: 'Pattern search',
-        body: 'Find every occurrence of a name, email address or number format across all pages at once.',
+        body: 'Find every occurrence of a word or phrase, email addresses, phone numbers or card numbers across all pages, then review each match.',
       },
-      benefitNoAccount,
+      benefitLocal,
     ],
     faqs: [
+      faqLocalPrivacy,
       {
         q: 'Is a black rectangle the same as redaction?',
         a: 'No. A drawn rectangle hides content visually but the text remains in the file. Redaction removes it permanently.',
+      },
+      {
+        q: 'Can I still search the redacted pages?',
+        a: 'Redacted pages become images, so their remaining text is no longer selectable. Run OCR PDF on the result to make the visible text searchable again. Pages without marks are not changed.',
+      },
+      {
+        q: 'What else is removed?',
+        a: 'Bookmarks, attachments, form fields, scripts and hidden metadata of the original are not carried over. You can choose to keep the title and author.',
       },
     ],
     related: ['remove-pdf-metadata', 'protect-pdf', 'crop-pdf', 'watermark-pdf'],

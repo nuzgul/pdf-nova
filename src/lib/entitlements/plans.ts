@@ -44,6 +44,7 @@ const FREE_FEATURES = [
   'metadata.local',
   'ocr.local',
   'convert.word-local',
+  'redact.local',
   'convert.to-pdf',
   'security.protect',
   'repair',

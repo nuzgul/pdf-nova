@@ -44,7 +44,12 @@ export const PRICING_MATRIX: MatrixSection[] = [
     rows: [
       { feature: 'Local processing for core tools', free: true, pro: true, enterprise: true },
       { feature: 'Password protection', free: true, pro: true, enterprise: true },
-      { feature: 'Permanent redaction', free: false, pro: true, enterprise: true },
+      {
+        feature: 'Permanent redaction',
+        free: 'In your browser',
+        pro: 'In your browser',
+        enterprise: 'In your browser',
+      },
       { feature: 'SSO / SAML', free: false, pro: false, enterprise: true },
     ],
   },

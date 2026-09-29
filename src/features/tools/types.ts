@@ -42,6 +42,7 @@ export type WorkspaceKey =
   | 'ocr'
   | 'pdf-to-word'
   | 'security'
+  | 'redact'
   | 'cloud-convert'
   | 'cloud-process'
   | 'ai'
