@@ -11,6 +11,8 @@ import {
   splitPdf,
   updateMetadata,
 } from './ops';
+import { browserCodec } from './browser-codec';
+import { analyzePdf, compressPdf, type CompressOptions } from './compress';
 
 /**
  * Operations the PDF worker can run. Adding an entry here makes it available
@@ -28,6 +30,8 @@ export const PDF_TASKS = {
   imagesToPdf,
   readMetadata,
   updateMetadata,
+  compress: (bytes: Uint8Array, options: CompressOptions) => compressPdf(bytes, options, browserCodec),
+  analyze: analyzePdf,
 } as const;
 
 export type PdfTaskName = keyof typeof PDF_TASKS;

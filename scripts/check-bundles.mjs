@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+/**
+ * Verifies per-route code splitting against a running production server.
+ *
+ * For each route it collects the JavaScript the page loads up front
+ * (<script src> + modulepreload), sums the size and checks that heavy
+ * libraries and other tools' workspaces are NOT included.
+ *
+ * Usage: npm run build && npx next start -p 3000 & node scripts/check-bundles.mjs [baseUrl]
+ */
+const base = process.argv[2] || 'http://localhost:3000';
+
+/** Strings that only exist in a given module's code. */
+const MARKERS = {
+  'pdf-lib': 'Hopding/pdf-lib',
+  'pdf.js': 'GlobalWorkerOptions',
+  fflate: 'invalid zip data',
+  'merge workspace': 'Visual Collation',
+  'split workspace': 'Page Layout Inspector',
+  'organize workspace': 'Shift-click to select a range',
+  'compress workspace': 'Structural clean-up',
+  'watermark workspace': 'Mark configuration',
+  'pdf-to-image workspace': 'Pixel output',
+};
+
+const ROUTES = {
+  '/': [],
+  '/tools': [],
+  '/pricing': [],
+  '/merge-pdf': ['merge workspace'],
+  '/split-pdf': ['split workspace'],
+  '/compress-pdf': ['compress workspace'],
+  '/watermark-pdf': ['watermark workspace'],
+  '/pdf-to-jpg': ['pdf-to-image workspace'],
+  '/pdf-to-word': [],
+};
+
+const cache = new Map();
+async function text(url) {
+  if (!cache.has(url)) cache.set(url, fetch(url).then((r) => (r.ok ? r.text() : '')));
+  return cache.get(url);
+}
+
+let failed = false;
+for (const [route, allowed] of Object.entries(ROUTES)) {
+  const html = await text(base + route);
+  const srcs = new Set(
+    [...html.matchAll(/<script[^>]+src="([^"]+\.js[^"]*)"/g), ...html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="([^"]+)"/g)].map(
+      (m) => new URL(m[1], base).toString(),
+    ),
+  );
+  let bytes = 0;
+  const found = new Set();
+  for (const src of srcs) {
+    const code = await text(src);
+    bytes += code.length;
+    for (const [label, marker] of Object.entries(MARKERS)) if (code.includes(marker)) found.add(label);
+  }
+  const unexpected = [...found].filter((f) => !allowed.includes(f));
+  const status = unexpected.length ? 'FAIL' : 'ok  ';
+  if (unexpected.length) failed = true;
+  console.log(
+    `${status} ${route.padEnd(16)} ${String(srcs.size).padStart(2)} chunks ${(bytes / 1024).toFixed(0).padStart(5)} KB raw` +
+      (found.size ? `  includes: ${[...found].join(', ')}` : '') +
+      (unexpected.length ? `  UNEXPECTED: ${unexpected.join(', ')}` : ''),
+  );
+}
+process.exit(failed ? 1 : 0);

@@ -12,6 +12,7 @@ declare const self: DedicatedWorkerGlobalScope;
 function transferables(value: unknown, out: Transferable[] = []): Transferable[] {
   if (value instanceof Uint8Array) out.push(value.buffer);
   else if (Array.isArray(value)) value.forEach((v) => transferables(v, out));
+  else if (value && typeof value === 'object') Object.values(value).forEach((v) => transferables(v, out));
   return out;
 }
 
@@ -22,7 +23,7 @@ self.onmessage = async (event: MessageEvent<PdfTaskRequest>) => {
     if (!fn) throw new PdfOpError('UNSUPPORTED', `Unknown task: ${String(task)}`);
     const result = await fn(...(args as unknown[]));
     const message: PdfTaskResponse = { id, ok: true, result };
-    self.postMessage(message, transferables(result));
+    self.postMessage(message, [...new Set(transferables(result))]);
   } catch (err) {
     const error =
       err instanceof PdfOpError

@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "design:render": "node scripts/design/render-stitch.mjs",
-    "design:compare": "node scripts/design/compare.mjs"
+    "design:compare": "node scripts/design/compare.mjs",
+    "check:bundles": "node scripts/check-bundles.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.3",

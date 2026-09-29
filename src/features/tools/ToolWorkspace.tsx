@@ -23,6 +23,7 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
   'image-to-pdf': dynamic(() => import('@/features/image-to-pdf/ImageToPdfWorkspace'), { loading }),
   'page-numbers': dynamic(() => import('@/features/page-numbers/PageNumbersWorkspace'), { loading }),
   watermark: dynamic(() => import('@/features/watermark/WatermarkWorkspace'), { loading }),
+  compress: dynamic(() => import('@/features/compress/CompressWorkspace'), { loading }),
 };
 
 export function ToolWorkspace({ workspace, ...props }: WorkspaceProps & { workspace: WorkspaceKey }) {

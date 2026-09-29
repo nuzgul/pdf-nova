@@ -357,7 +357,7 @@ export const organizeTools: ToolDefinition[] = [
     category: 'organize',
     feature: 'compress.local',
     processing: 'local',
-    status: 'planned',
+    status: 'live',
     workspace: 'compress',
     summary: 'Reduce PDF file size by optimising images and file structure.',
     cta: 'Reduce Size',
