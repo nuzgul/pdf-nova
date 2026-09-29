@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ic_grid_view, ic_manage_search, ic_view_agenda } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { cn } from '@/lib/utils/cn';
+import { ToolListView } from './ToolListView';
 
 type Tier = 'all' | 'free' | 'pro';
 type View = 'grid' | 'list';
@@ -11,24 +13,31 @@ type View = 'grid' | 'list';
 /**
  * Search, tier filter and grid/list toggle for the tools directory.
  *
- * The directory markup is fully server-rendered (crawlable links); this
- * component only toggles `hidden` / `data-view` on elements inside
- * `#${targetId}` using their data attributes:
- *   [data-tool-item][data-tier][data-search]  individual tools (grid + list)
+ * The grid is fully server-rendered (crawlable links); this component only
+ * toggles `hidden` / `data-view` on elements inside `#${targetId}` using their
+ * data attributes. The list view is rendered on demand from the static tool
+ * index (see ToolListView) to keep the page payload small:
+ *   [data-tool-item][data-tier][data-search]  individual tools (grid)
  *   [data-tool-section]                       category sections
  *   [data-empty-state]                        shown when nothing matches
  */
 export function DirectoryControls({
   targetId,
+  listContainerId,
   counts,
+  categories,
 }: {
   targetId: string;
+  /** Server-rendered empty element the list view is portalled into. */
+  listContainerId: string;
   counts: { all: number; free: number; pro: number };
+  categories: { id: string; name: string }[];
 }) {
   const searchId = useId();
   const [query, setQuery] = useState('');
   const [tier, setTier] = useState<Tier>('all');
   const [view, setView] = useState<View>('grid');
+  const listContainer = typeof document === 'undefined' ? null : document.getElementById(listContainerId);
 
   useEffect(() => {
     const root = document.getElementById(targetId);
@@ -42,12 +51,12 @@ export function DirectoryControls({
     });
     let anyVisible = false;
     root.querySelectorAll<HTMLElement>('[data-tool-section]').forEach((section) => {
-      const visible = section.querySelector(`[data-tool-item][data-mode="${view}"]:not([hidden])`) !== null;
+      const visible = section.querySelector('[data-tool-item]:not([hidden])') !== null;
       section.hidden = !visible;
       anyVisible ||= visible;
     });
     const empty = root.querySelector<HTMLElement>('[data-empty-state]');
-    if (empty) empty.hidden = anyVisible;
+    if (empty) empty.hidden = anyVisible || view === 'list';
   }, [targetId, query, tier, view]);
 
   const tiers: { id: Tier; label: string }[] = [
@@ -58,6 +67,9 @@ export function DirectoryControls({
 
   return (
     <div className="mt-4 flex flex-col items-stretch justify-between gap-3 pt-3 md:flex-row md:items-center">
+      {view === 'list' &&
+        listContainer &&
+        createPortal(<ToolListView query={query} tier={tier} categories={categories} />, listContainer)}
       <div className="relative max-w-2xl flex-1">
         <label htmlFor={searchId} className="sr-only">
           Search tools

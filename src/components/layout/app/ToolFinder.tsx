@@ -2,25 +2,16 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { ToolIndexEntry } from '@/app/tools-index.json/route';
 import { ic_search } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { loadToolIndex as loadIndex, type ToolIndexEntry } from '@/features/tools/tool-index-client';
 import { cn } from '@/lib/utils/cn';
-
-let indexPromise: Promise<ToolIndexEntry[]> | null = null;
-function loadIndex() {
-  indexPromise ??= fetch('/tools-index.json').then((r) => {
-    if (!r.ok) throw new Error('Failed to load tool index');
-    return r.json() as Promise<ToolIndexEntry[]>;
-  });
-  return indexPromise;
-}
 
 function score(entry: ToolIndexEntry, q: string): number {
   const name = entry.name.toLowerCase();
   if (name.startsWith(q)) return 3;
   if (name.includes(q)) return 2;
-  if (entry.terms.includes(q) || entry.summary.toLowerCase().includes(q)) return 1;
+  if (entry.terms.includes(q)) return 1;
   return 0;
 }
 

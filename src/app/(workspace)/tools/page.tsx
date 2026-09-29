@@ -4,7 +4,6 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { buttonClasses } from '@/components/ui/Button';
 import { DirectoryControls } from '@/features/tools/components/DirectoryControls';
 import { ToolCard } from '@/features/tools/components/ToolCard';
-import { ToolListRow } from '@/features/tools/components/ToolListRow';
 import { TOOL_CATEGORIES, TOOLS, toolsInCategory, toolTier } from '@/features/tools/registry';
 import type { ToolDefinition } from '@/features/tools/types';
 import { isToolAvailable } from '@/lib/seo/indexing';
@@ -73,7 +72,12 @@ export default function ToolsPage() {
             </div>
           </div>
           <div className="relative z-10">
-            <DirectoryControls targetId="tool-directory" counts={{ all: TOOLS.length, free, pro: TOOLS.length - free }} />
+            <DirectoryControls
+              targetId="tool-directory"
+              listContainerId="tool-list-view"
+              counts={{ all: TOOLS.length, free, pro: TOOLS.length - free }}
+              categories={TOOL_CATEGORIES.map((c) => ({ id: c.id, name: c.name }))}
+            />
           </div>
         </div>
 
@@ -130,7 +134,14 @@ export default function ToolsPage() {
             {TOOL_CATEGORIES.map((c) => {
               const tools = toolsInCategory(c.id);
               return (
-                <section key={c.id} id={c.id} data-tool-section aria-labelledby={`${c.id}-heading`} className="flex scroll-mt-20 flex-col gap-3">
+                <section
+                  key={c.id}
+                  id={c.id}
+                  data-tool-section
+                  data-mode="grid"
+                  aria-labelledby={`${c.id}-heading`}
+                  className="flex scroll-mt-20 flex-col gap-3"
+                >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-1.5">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-fixed-dim/30 text-primary">
@@ -147,13 +158,12 @@ export default function ToolsPage() {
                       {tools.length} Tools
                     </span>
                   </div>
-                  <ul data-mode="grid" className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {tools.map((tool) => (
                       <li
                         key={tool.slug}
                         className="flex"
                         data-tool-item
-                        data-mode="grid"
                         data-tier={toolTier(tool)}
                         data-search={searchText(tool)}
                       >
@@ -161,22 +171,10 @@ export default function ToolsPage() {
                       </li>
                     ))}
                   </ul>
-                  <ul data-mode="list" className="overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm">
-                    {tools.map((tool) => (
-                      <li
-                        key={tool.slug}
-                        data-tool-item
-                        data-mode="list"
-                        data-tier={toolTier(tool)}
-                        data-search={searchText(tool)}
-                      >
-                        <ToolListRow tool={tool} available={isToolAvailable(tool)} />
-                      </li>
-                    ))}
-                  </ul>
                 </section>
               );
             })}
+            <div id="tool-list-view" data-mode="list" />
             <p data-empty-state hidden className="rounded-2xl bg-surface-container-lowest p-8 text-center text-body-md text-on-surface-variant">
               No tools match your search. Try a different word, like “merge” or “convert”.
             </p>
