@@ -18,13 +18,11 @@ export const maxDuration = 300;
 
 const SUFFIX: Record<ProcessingOperation, string> = {
   ocr: 'ocr',
-  protect: 'protected',
-  unlock: 'unlocked',
   repair: 'repaired',
 };
 
 /**
- * POST /api/process/{ocr|protect|unlock|repair}   multipart: file=<pdf>, options=<JSON>
+ * POST /api/process/{ocr|repair}   multipart: file=<pdf>, options=<JSON>
  * → 200 application/pdf | JSON error. Proxies to the processing worker; nothing is stored here.
  */
 export const POST = apiRoute(

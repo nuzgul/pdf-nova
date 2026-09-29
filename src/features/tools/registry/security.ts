@@ -16,10 +16,9 @@ export const securityTools: ToolDefinition[] = [
     icon: 'lock',
     category: 'security',
     feature: 'security.protect',
-    processing: 'cloud',
-    backend: 'pdf-security',
-    status: 'needs-backend',
-    workspace: 'cloud-process',
+    processing: 'local',
+    status: 'live',
+    workspace: 'security',
     summary: 'Add a password and set printing and copying permissions.',
     cta: 'Protect File',
     accept: ACCEPT_PDF,
@@ -27,7 +26,7 @@ export const securityTools: ToolDefinition[] = [
     seo: {
       title: 'Protect PDF with a Password — AES Encryption',
       description:
-        'Password-protect a PDF with AES-256 encryption. Require a password to open the file and restrict printing, copying and editing.',
+        'Password-protect a PDF with AES-256 encryption in your browser. Require a password to open the file and restrict printing, copying and editing.',
       h1: 'Password Protect a PDF',
       intro:
         'Encrypt a PDF so only people with the password can open it. You can also set an owner password that restricts printing, copying text and editing.',
@@ -46,13 +45,17 @@ export const securityTools: ToolDefinition[] = [
       {
         icon: 'admin_panel_settings',
         title: 'Granular permissions',
-        body: 'Separately allow or block printing, copying text, editing and filling forms.',
+        body: 'Allow full printing, low-quality printing only, or none, and separately allow or block copying and editing.',
       },
-      benefitCloud,
+      benefitLocal,
     ],
     faqs: [
       faqFree('Protect PDF'),
-      faqCloudPrivacy,
+      faqLocalPrivacy,
+      {
+        q: 'Do permission restrictions stop everyone?',
+        a: 'Adobe Acrobat and most PDF apps honour them, but some software ignores them. The open password is what keeps a file private; restrictions are a courtesy layer on top.',
+      },
       {
         q: 'Can you recover my password if I forget it?',
         a: 'No. The password is not stored anywhere. Keep it in a password manager — without it the file cannot be opened.',
@@ -66,10 +69,9 @@ export const securityTools: ToolDefinition[] = [
     icon: 'lock_open',
     category: 'security',
     feature: 'security.protect',
-    processing: 'cloud',
-    backend: 'pdf-security',
-    status: 'needs-backend',
-    workspace: 'cloud-process',
+    processing: 'local',
+    status: 'live',
+    workspace: 'security',
     summary: 'Remove the password from a PDF you are authorised to open.',
     cta: 'Unlock File',
     accept: ACCEPT_PDF,
@@ -77,26 +79,30 @@ export const securityTools: ToolDefinition[] = [
     seo: {
       title: 'Unlock PDF — Remove a Known PDF Password',
       description:
-        'Remove password protection and printing or copying restrictions from a PDF when you know the password. Save an unlocked copy in seconds.',
+        'Remove password protection from a PDF when you know the password. Runs in your browser: the file and password are never uploaded.',
       h1: 'Unlock a PDF',
       intro:
-        'Tired of typing the same password every time? If you know the password, create an unlocked copy of the PDF with the open password and permission restrictions removed.',
+        'Tired of typing the same password every time? If you know the password, create an unlocked copy of the PDF. Removing printing, copying or editing restrictions needs the permissions (owner) password.',
     },
     howTo: ['Add the password-protected PDF.', 'Enter the document password.', 'Download the unlocked copy.'],
     benefits: [
       {
         icon: 'key',
         title: 'For files you own',
-        body: 'Unlocking requires the correct password. This tool does not crack or bypass passwords.',
+        body: 'Unlocking requires the correct password. This tool does not crack, guess or bypass passwords.',
       },
-      benefitCloud,
+      benefitLocal,
       benefitNoAccount,
     ],
     faqs: [
-      faqCloudPrivacy,
+      faqLocalPrivacy,
       {
         q: 'Can you unlock a PDF without the password?',
         a: 'No. You need the password to remove encryption. Only unlock documents you are authorised to access.',
+      },
+      {
+        q: 'Why is the open password not enough to remove restrictions?',
+        a: 'If the author also blocked printing, copying or editing, removing the password would lift those restrictions too. That needs the permissions (owner) password the author set.',
       },
     ],
     related: ['protect-pdf', 'edit-pdf', 'compress-pdf', 'merge-pdf'],

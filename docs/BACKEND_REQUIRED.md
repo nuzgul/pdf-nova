@@ -13,16 +13,30 @@ server sees, as booleans only.
 | Variable               | Provider                                                                             | Unlocks                                             |
 | ---------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------- |
 | `GOTENBERG_URL`        | [Gotenberg](https://gotenberg.dev) 8.x, self-hosted Docker (`gotenberg/gotenberg:8`) | Word/Excel/PowerPoint/HTML → PDF, PDF → PDF/A       |
+| `LIBREOFFICE_PATH`     | LibreOffice installed on the app server, e.g. `/usr/bin/soffice`                     | Word/Excel/PowerPoint → PDF                         |
 | `CLOUDCONVERT_API_KEY` | [CloudConvert](https://cloudconvert.com) API v2                                      | PDF → Word/Excel/PowerPoint, plus Office/HTML → PDF |
 
-- Code: `src/services/conversion/` (`gotenberg.ts`, `cloudconvert.ts`, routing in `index.ts`). Gotenberg is preferred
-  when both are configured and it supports the conversion.
+- Code: `src/services/conversion/` (`gotenberg.ts`, `libreoffice.ts`, `cloudconvert.ts`, routing in `index.ts`).
+  Preference order: Gotenberg, LibreOffice, CloudConvert (first that supports the conversion).
+- **PDF → Word does not need any of these**: it runs in the browser. CloudConvert only adds the optional
+  "High fidelity" engine (Pro) on that page.
+- **LibreOffice provider** (tested here with LibreOffice 24.2 — `libreoffice.test.ts`, `word-to-pdf.spec.ts`):
+  - Needs a long-running Node server or container (Docker/VM), not a serverless function. Install
+    `libreoffice-writer libreoffice-calc libreoffice-impress` (the `-core` package alone cannot open documents)
+    and the fonts your users' documents use (e.g. `fonts-crosextra-carlito fonts-crosextra-caladea` for
+    Calibri/Cambria metrics, `fonts-noto` for other scripts).
+  - Each conversion: private temp dir, fixed input name, fresh profile, 90 s timeout that kills the whole
+    `soffice` process group, max 2 at once (8 queued, then `429`), directory deleted in `finally`.
+  - The profile blocks documents from fetching linked remote images (an SSRF vector — verified with a probe
+    server) and disables macros. Other external-link types (DDE/OLE/data links) have no equivalent setting, so
+    **run the app's LibreOffice without outbound network access** (e.g. a network-less sidecar container) in
+    production. The same applies to Gotenberg.
 - Route: `POST /api/convert?tool=<slug>` (multipart `file`).
 - Gotenberg must **not** be publicly reachable. Put it on a private network with the app, since it has no auth.
 - CloudConvert jobs are deleted right after the result is downloaded (best effort; failures are logged without
   file details). Confirm CloudConvert's data-processing terms before launch.
 
-## 2. Processing worker (OCR, protect, unlock, repair)
+## 2. Processing worker (server OCR, repair)
 
 | Variable                   | Purpose                                  |
 | -------------------------- | ---------------------------------------- |
@@ -34,28 +48,28 @@ The worker is **not in this repository**. It is a small HTTP service wrapping
 `src/services/processing/index.ts`):
 
 ```
-POST {PROCESSING_SERVICE_URL}/v1/{operation}        operation ∈ ocr | protect | unlock | repair
+POST {PROCESSING_SERVICE_URL}/v1/{operation}        operation ∈ ocr | repair
 Authorization: Bearer {PROCESSING_SERVICE_TOKEN}
 Content-Type: multipart/form-data
   file     the PDF
   options  JSON, per operation:
     ocr      { "languages": ["eng", ...≤3 Tesseract codes], "skipText": true }
-    protect  { "userPassword": "…", "ownerPassword"?: "…", "allowPrinting": bool, "allowCopying": bool }
-    unlock   { "password": "…" }            (may be empty for owner-password-only files)
     repair   {}
 
 200 → application/pdf (the result)
-400/422 → { "error": { "code": "…", "message": "<user-facing>" } }   e.g. wrong password
+400/422 → { "error": { "code": "…", "message": "<user-facing>" } }
 429 → busy          other → treated as provider failure
 ```
 
 Worker requirements:
 
-- Protect **must** use AES-256 (`qpdf --encrypt <user> <owner> 256 …`), because the UI says so.
+- Protect and Unlock are **not** worker operations any more: they run in the browser with qpdf compiled to
+  WebAssembly (`src/lib/qpdf/`), so passwords never reach a server. OCR also runs in the browser; the worker's
+  `ocr` operation is only an optional server path (not used by the current UI).
 - Map `skipText` to `ocrmypdf --skip-text`. Install the Tesseract language packs listed in
   `OCR_LANGUAGES` (`src/services/processing/options.ts`).
 - Process each request in its own temp directory and delete it before responding, including on error.
-  Never log passwords, file names or content.
+  Never log file names or content.
 - Enforce its own size and time limits (OCR on 500 pages can take minutes; the route allows 300 s).
 
 ## 3. AI (Ask PDF, Ask Across PDFs, Summarize, Study guide)

@@ -1,12 +1,10 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import {
   ic_build,
   ic_close,
   ic_document_scanner,
-  ic_lock,
-  ic_lock_open,
   ic_picture_as_pdf,
   ic_tune,
 } from '@/components/icons/paths';
@@ -15,7 +13,7 @@ import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
 import { CheckboxSetting } from '@/features/workspace/Settings';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
-import { UserFacingError, useTask } from '@/features/workspace/useTask';
+import { useTask } from '@/features/workspace/useTask';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { downloadBlob, sha256Hex } from '@/lib/files/download';
 import { cn } from '@/lib/utils/cn';
@@ -23,7 +21,7 @@ import { baseName } from '@/lib/utils/format';
 import { CloudApiError, postForFile } from './api-client';
 import { FileSummary, UploadNotice, UpgradeNotice, useCloudFile } from './CloudShared';
 
-type Operation = 'ocr' | 'protect' | 'unlock' | 'repair';
+type Operation = 'ocr' | 'repair';
 
 const OPERATIONS: Record<string, { op: Operation; icon: string; action: string; step: string }> = {
   'ocr-pdf': {
@@ -31,13 +29,6 @@ const OPERATIONS: Record<string, { op: Operation; icon: string; action: string; 
     icon: ic_document_scanner,
     action: 'Recognize Text & Download',
     step: 'Recognizing text…',
-  },
-  'protect-pdf': { op: 'protect', icon: ic_lock, action: 'Protect & Download', step: 'Encrypting…' },
-  'unlock-pdf': {
-    op: 'unlock',
-    icon: ic_lock_open,
-    action: 'Unlock & Download',
-    step: 'Removing protection…',
   },
   'repair-pdf': { op: 'repair', icon: ic_build, action: 'Repair & Download', step: 'Rebuilding the file…' },
 };
@@ -62,40 +53,10 @@ const LANGUAGES: [string, string][] = [
   ['chi_sim', 'Chinese (Simplified)'],
 ];
 
-function PasswordField({
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  hint?: string;
-}) {
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-label-md font-medium text-on-surface">
-        {label}
-      </label>
-      <input
-        id={id}
-        type="password"
-        autoComplete="new-password"
-        value={value}
-        maxLength={128}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-10 rounded-lg bg-surface-container-low px-3 text-body-md text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
-      />
-      {hint && <p className="text-body-sm text-on-surface-variant">{hint}</p>}
-    </div>
-  );
-}
-
 /**
- * OCR, Protect, Unlock and Repair via /api/process/* (processing worker with
- * OCRmyPDF + qpdf). Rendered only when PROCESSING_SERVICE_URL is configured.
+ * Server OCR and Repair via /api/process/* (processing worker with OCRmyPDF +
+ * qpdf). Rendered only when PROCESSING_SERVICE_URL is configured. Protect and
+ * Unlock run in the browser (features/security).
  */
 export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceProps) {
   const config = OPERATIONS[slug];
@@ -104,21 +65,11 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
   const [upgrade, setUpgrade] = useState<string | null>(null);
   const [languages, setLanguages] = useState<string[]>(['eng']);
   const [skipText, setSkipText] = useState(true);
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [allowPrinting, setAllowPrinting] = useState(true);
-  const [allowCopying, setAllowCopying] = useState(false);
 
   function options(): Record<string, unknown> {
     switch (config.op) {
       case 'ocr':
         return { languages, skipText };
-      case 'protect':
-        if (!password) throw new UserFacingError('Enter a password.');
-        if (password !== confirm) throw new UserFacingError('The passwords do not match.');
-        return { userPassword: password, allowPrinting, allowCopying };
-      case 'unlock':
-        return { password };
       default:
         return {};
     }
@@ -152,8 +103,6 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
     task.reset();
     clear();
     setUpgrade(null);
-    setPassword('');
-    setConfirm('');
   }
 
   return (
@@ -241,35 +190,6 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
                     description="Only scanned pages are recognized; digital text is left untouched."
                   />
                 </>
-              )}
-              {config.op === 'protect' && (
-                <>
-                  <PasswordField label="Password to open" value={password} onChange={setPassword} />
-                  <PasswordField label="Confirm password" value={confirm} onChange={setConfirm} />
-                  <CheckboxSetting
-                    checked={allowPrinting}
-                    onChange={setAllowPrinting}
-                    title="Allow printing"
-                    description="Readers who know the password can print."
-                  />
-                  <CheckboxSetting
-                    checked={allowCopying}
-                    onChange={setAllowCopying}
-                    title="Allow copying text"
-                    description="Readers can copy text and images."
-                  />
-                  <p className="text-body-sm text-on-surface-variant">
-                    Encrypted with AES-256. We can’t recover a forgotten password.
-                  </p>
-                </>
-              )}
-              {config.op === 'unlock' && (
-                <PasswordField
-                  label="Current password"
-                  value={password}
-                  onChange={setPassword}
-                  hint="Leave empty if the PDF opens without a password but blocks printing or editing. Only unlock files you’re allowed to."
-                />
               )}
             </StudioPanel>
           )}

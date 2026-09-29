@@ -43,6 +43,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  turbopack: {
+    // The qpdf WASM glue (Protect/Unlock) requires `fs`/`path` only when running under Node.
+    resolveAlias: {
+      fs: { browser: './src/lib/empty-module.ts' },
+      path: { browser: './src/lib/empty-module.ts' },
+    },
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
   },

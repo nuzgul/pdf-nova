@@ -5,6 +5,7 @@
  * leaves the site. Runs before dev/build (see package.json). Output is git-ignored.
  *
  * - OCR: tesseract.js worker + WASM core and the language models.
+ * - qpdf (WASM) for Protect / Unlock PDF.
  * - pdf.js: WASM decoders for JPEG 2000 / JBIG2 images (common in scans) and ICC
  *   colour, CMaps for CJK text, and the standard 14 font data (see lib/pdf/render.ts).
  */
@@ -30,6 +31,8 @@ const jobs = [
     join(pkgDir(`@tesseract.js-data/${l}`), `4.0.0_best_int/${l}.traineddata.gz`),
     `vendor/tessdata/${l}.traineddata.gz`,
   ]),
+  // qpdf (WASM) for Protect / Unlock PDF.
+  [join(pkgDir('@neslinesli93/qpdf-wasm'), 'dist/qpdf.wasm'), 'vendor/qpdf/qpdf.wasm'],
 ];
 
 const pdfjsDir = pkgDir('pdfjs-dist');

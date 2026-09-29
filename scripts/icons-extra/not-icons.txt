@@ -1,5 +1,6 @@
 format
 p
 pdfjs
+qpdf
 scope
 size

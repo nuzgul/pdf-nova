@@ -5,8 +5,6 @@ import type { ProcessingOperation, ProcessingOptions } from './index';
 /** Tool slug for each processing operation (entitlement + availability are per tool). */
 export const PROCESSING_TOOLS: Record<ProcessingOperation, string> = {
   ocr: 'ocr-pdf',
-  protect: 'protect-pdf',
-  unlock: 'unlock-pdf',
   repair: 'repair-pdf',
 };
 
@@ -44,15 +42,7 @@ function parseJson(raw: FormDataEntryValue | null): Record<string, unknown> {
   }
 }
 
-const password = (v: unknown, required: boolean): string => {
-  if (v === undefined && !required) return '';
-  if (typeof v !== 'string' || v.length > 128 || (required && v.length === 0)) {
-    throw bad(required ? 'Enter a password (up to 128 characters).' : 'Password is too long.');
-  }
-  return v;
-};
-
-/** Validates the `options` form field for an operation. Passwords are never logged. */
+/** Validates the `options` form field for an operation. */
 export function parseProcessingOptions<Op extends ProcessingOperation>(
   operation: Op,
   raw: FormDataEntryValue | null,
@@ -66,18 +56,6 @@ export function parseProcessingOptions<Op extends ProcessingOperation>(
         throw bad('Unsupported language.');
       return { languages: langs as string[], skipText: o.skipText !== false } as ProcessingOptions[Op];
     }
-    case 'protect': {
-      const userPassword = password(o.userPassword, true);
-      const ownerPassword = password(o.ownerPassword, false) || undefined;
-      return {
-        userPassword,
-        ownerPassword,
-        allowPrinting: o.allowPrinting !== false,
-        allowCopying: o.allowCopying === true,
-      } as ProcessingOptions[Op];
-    }
-    case 'unlock':
-      return { password: password(o.password, false) } as ProcessingOptions[Op];
     default:
       return {} as ProcessingOptions[Op];
   }

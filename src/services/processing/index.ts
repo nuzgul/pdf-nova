@@ -14,13 +14,11 @@ import { ApiError, providerFetch } from '@/services/api/errors';
  *
  * The worker must process in a per-request temp dir and delete it before responding.
  */
-export const PROCESSING_OPERATIONS = ['ocr', 'protect', 'unlock', 'repair'] as const;
+export const PROCESSING_OPERATIONS = ['ocr', 'repair'] as const;
 export type ProcessingOperation = (typeof PROCESSING_OPERATIONS)[number];
 
 export interface ProcessingOptions {
   ocr: { languages: string[]; skipText?: boolean };
-  protect: { userPassword: string; ownerPassword?: string; allowPrinting: boolean; allowCopying: boolean };
-  unlock: { password: string };
   repair: Record<string, never>;
 }
 

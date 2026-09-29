@@ -25,6 +25,10 @@ const MARKERS = {
   'remove-blank workspace': 'Ink coverage threshold',
   'pdf-to-text workspace': 'Mark page breaks',
   'metadata workspace': 'Hidden document properties',
+  'pdf-to-word workspace': 'Rebuilt document structure',
+  'ocr workspace': 'Pages to recognise',
+  'editor workspace': 'editing surface',
+  docx: 'wordprocessingml.document.main+xml',
 };
 
 const ROUTES = {
@@ -43,7 +47,10 @@ const ROUTES = {
   '/remove-blank-pages': ['remove-blank workspace'],
   '/pdf-to-text': ['pdf-to-text workspace'],
   '/remove-pdf-metadata': ['metadata workspace'],
-  '/pdf-to-word': [],
+  '/pdf-to-word': ['pdf-to-word workspace'],
+  '/ocr-pdf': ['ocr workspace'],
+  '/edit-pdf': ['editor workspace'],
+  '/sign-pdf': ['editor workspace'],
 };
 
 const cache = new Map();

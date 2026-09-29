@@ -1,82 +1,100 @@
 # Tool status
 
-Source of truth: `src/features/tools/registry/*.ts` (`status`, `processing`, `backend`, `workspace`).
-This file is a snapshot — regenerate it when statuses change.
+_Last audit: 2026-09-29 · source of truth: `src/features/tools/registry/*.ts`_
 
-**Legend**
+| Icon | Meaning                                                                                                  |
+| ---- | -------------------------------------------------------------------------------------------------------- |
+| ✅   | **Production ready.** Real output verified by an automated test (the file is re-opened and checked).     |
+| 🟡   | **Working with a limitation.** Real output is tested, but a known gap matters to users (listed).         |
+| ☁    | **Backend required.** Code is complete; it runs only when the named server/provider is configured.       |
+| 🔴   | **Not working yet.** Not implemented; the page shows an honest "not available yet" state and is noindex. |
 
-| Status            | Meaning                                                                                                                                                                                                                                            |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Live**          | Works end-to-end in this deployment. Indexable, listed in `sitemap.xml`.                                                                                                                                                                           |
-| **Needs backend** | UI, API route and provider code exist. Works as soon as the provider in [BACKEND_REQUIRED.md](./BACKEND_REQUIRED.md) is configured (and the site rebuilt). Until then the page shows an honest "not available yet" state and is `noindex, follow`. |
-| **Planned**       | Designed in Stitch, not implemented. Page renders SEO content + "coming soon", `noindex, follow`.                                                                                                                                                  |
+Local = runs in the browser (Web Worker / WASM), nothing uploaded. Cloud = the file is sent to `/api/*`.
+Every local PDF output is re-opened by pdf-lib in the worker before download (`OUTPUT_INVALID` otherwise), and
+every long task has progress and Cancel (the worker is terminated).
 
-Processing: **local** = runs in the browser (Web Worker / pdf.js), nothing uploaded · **cloud** = file or text sent to `/api/*`.
+## Organize and optimize
 
-Totals: **17 live**, **16 needs backend**, **11 planned** (44 tools).
+| Tool                | Status | Local/Cloud | Library/Provider             | Tests                                   | Known limitation                                                                                     |
+| ------------------- | ------ | ----------- | ---------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Merge PDF           | ✅     | Local       | pdf-lib (worker)             | e2e `merge.spec` (2)                    | Bookmarks of the source files are not carried over. Encrypted files are flagged, not merged.         |
+| Split PDF           | ✅     | Local       | pdf-lib                      | e2e `split.spec` (2), unit `split-plan` | —                                                                                                    |
+| Extract PDF Pages   | ✅     | Local       | pdf-lib                      | e2e `split.spec`                        | —                                                                                                    |
+| Organize PDF        | ✅     | Local       | pdf-lib, pdf.js thumbnails   | e2e `organize.spec`                     | —                                                                                                    |
+| Rotate PDF          | ✅     | Local       | pdf-lib                      | e2e `organize.spec` (shared workspace)  | —                                                                                                    |
+| Delete PDF Pages    | ✅     | Local       | pdf-lib                      | e2e `organize.spec`                     | —                                                                                                    |
+| Remove Blank Pages  | ✅     | Local       | pdf.js render + ink analysis | e2e `page-tools.spec`, unit `ink`       | Heuristic (ink threshold is adjustable); noisy scans may need a higher threshold.                    |
+| Compress PDF        | 🟡     | Local       | pdf-lib + canvas re-encoding | e2e `compress.spec`, unit `compress`    | Shrinks images and removes unused objects. Text/vector-only PDFs shrink little (no font subsetting). |
+| Crop PDF            | ✅     | Local       | pdf-lib (CropBox)            | e2e `page-tools.spec`                   | Content outside the crop is hidden, not deleted (use Redact to remove content).                      |
+| Resize PDF Pages    | ✅     | Local       | pdf-lib                      | e2e `page-tools.spec`                   | —                                                                                                    |
+| Remove PDF Metadata | ✅     | Local       | pdf-lib                      | e2e `page-tools.spec`                   | —                                                                                                    |
 
-## Live (17) — all local
+## Convert
 
-| Tool                | Route                  | Stitch screen                                        | Tests                                      |
-| ------------------- | ---------------------- | ---------------------------------------------------- | ------------------------------------------ |
-| Merge PDF           | `/merge-pdf`           | merge_collate_studio (compared side by side)         | e2e `merge.spec.ts`                        |
-| Split PDF           | `/split-pdf`           | split_range_extraction_studio                        | e2e `split.spec.ts`, unit `split-plan`     |
-| Extract PDF Pages   | `/extract-pdf-pages`   | split_range_extraction_studio                        | e2e `split.spec.ts`                        |
-| Organize PDF        | `/organize-pdf`        | organize_page_manager_studio                         | e2e `organize.spec.ts`                     |
-| Rotate PDF          | `/rotate-pdf`          | organize_page_manager_studio                         | e2e `organize.spec.ts` (shared workspace)  |
-| Delete PDF Pages    | `/delete-pdf-pages`    | organize_page_manager_studio                         | e2e `organize.spec.ts`                     |
-| Remove Blank Pages  | `/remove-blank-pages`  | remove_blank_pages_quality_triage_studio             | e2e `page-tools.spec.ts`, unit `ink`       |
-| Compress PDF        | `/compress-pdf`        | compress_multi_tier_optimization_engine              | e2e `compress.spec.ts`, unit `compress`    |
-| Crop PDF            | `/crop-pdf`            | precision_crop_margin_studio                         | e2e `page-tools.spec.ts`                   |
-| Resize PDF Pages    | `/resize-pdf`          | precision_crop_margin_studio (shared)                | e2e `page-tools.spec.ts`                   |
-| Add Page Numbers    | `/add-page-numbers`    | page_numbers_header_footer_studio                    | e2e `convert-stamp.spec.ts`                |
-| Watermark PDF       | `/watermark-pdf`       | watermark_legal_stamp_studio (compared side by side) | e2e `convert-stamp.spec.ts`                |
-| PDF to JPG          | `/pdf-to-jpg`          | pdf_to_image_high_res_raster_studio                  | e2e `convert-stamp.spec.ts`                |
-| PDF to PNG          | `/pdf-to-png`          | pdf_to_image_high_res_raster_studio                  | e2e `convert-stamp.spec.ts`                |
-| Image to PDF        | `/image-to-pdf`        | — (no dedicated screen; studio pattern)              | e2e `convert-stamp.spec.ts`, unit `images` |
-| PDF to Text         | `/pdf-to-text`         | — (studio pattern)                                   | e2e `page-tools.spec.ts`, unit `text`      |
-| Remove PDF Metadata | `/remove-pdf-metadata` | — (studio pattern)                                   | e2e `page-tools.spec.ts`                   |
+| Tool              | Status | Local/Cloud | Library/Provider                                            | Tests                                                                                                                 | Known limitation                                                                                                                                                                                                |
+| ----------------- | ------ | ----------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PDF to Word       | 🟡     | Local       | pdf.js text + operator list, `docx`                         | e2e `pdf-to-word.spec` (3): DOCX unzipped, headings/paragraphs/lists/bold/images/page breaks checked; opens in Writer | Tables, text colour, multi-column layout and exact positions are not reproduced. Scans need OCR first (detected). A cloud "high fidelity" engine appears when a PDF→DOCX provider (CloudConvert) is configured. |
+| Word to PDF       | ☁      | Cloud       | LibreOffice (`LIBREOFFICE_PATH`), Gotenberg or CloudConvert | Integration `libreoffice.test` (6), e2e `word-to-pdf.spec` (2) — **with LibreOffice**                                 | Needs a server with LibreOffice (not serverless). Fonts missing on the server are substituted. Gotenberg/CloudConvert paths untested (no credentials).                                                          |
+| Excel to PDF      | ☁      | Cloud       | same as Word to PDF                                         | Integration `libreoffice.test` (xlsx → PDF text checked)                                                              | As above.                                                                                                                                                                                                       |
+| PowerPoint to PDF | ☁      | Cloud       | same as Word to PDF                                         | Integration `libreoffice.test` (pptx → PDF text checked)                                                              | As above.                                                                                                                                                                                                       |
+| HTML to PDF       | ☁      | Cloud       | Gotenberg or CloudConvert                                   | API contract only                                                                                                     | Not tested against a real provider. LibreOffice path deliberately excluded (remote resources).                                                                                                                  |
+| PDF to Excel      | ☁      | Cloud       | CloudConvert                                                | API contract only                                                                                                     | Not tested against the real provider.                                                                                                                                                                           |
+| PDF to PowerPoint | ☁      | Cloud       | CloudConvert                                                | API contract only                                                                                                     | Not tested against the real provider.                                                                                                                                                                           |
+| PDF to PDF/A      | ☁      | Cloud       | Gotenberg                                                   | API contract only                                                                                                     | Not tested against the real provider.                                                                                                                                                                           |
+| PDF to JPG / PNG  | ✅     | Local       | pdf.js (with self-hosted WASM decoders)                     | e2e `convert-stamp.spec` (2), `pdf-assets.spec`                                                                       | Capped at ~36 MP per page (browser canvas limit).                                                                                                                                                               |
+| Image to PDF      | ✅     | Local       | pdf-lib                                                     | e2e `convert-stamp.spec` (2): rotation, fit/fill                                                                      | JPG and PNG are embedded as-is (JPEG EXIF rotation applied); WebP/GIF/BMP are re-encoded to PNG (GIF: first frame).                                                                                             |
+| PDF to Text       | ✅     | Local       | pdf.js                                                      | e2e `page-tools.spec`, unit `text`                                                                                    | Scans have no text (links to OCR).                                                                                                                                                                              |
+| OCR PDF           | ✅     | Local       | tesseract.js 7 (LSTM, WASM), self-hosted models             | e2e `ocr.spec` (8): EN/FR/ES/DE/IT/AR recall ≥ 0.8 on screen **and** in the PDF text layer; mixed PDFs; JPX scans     | Up to 3 languages per run; ~2–6 s per page; handwriting not supported. First use downloads the language model (2–12 MB, then cached).                                                                           |
+| Searchable PDF    | ✅     | Local       | same as OCR PDF                                             | as above                                                                                                              | as above                                                                                                                                                                                                        |
+| Scan to PDF       | 🔴     | —           | —                                                           | —                                                                                                                     | Camera capture/deskew not built. Image to PDF + OCR cover uploaded photos today.                                                                                                                                |
 
-## Needs backend (16)
+## Edit, sign, annotate
 
-| Tool              | Route                | Provider                      | Workspace           | Plan feature              |
-| ----------------- | -------------------- | ----------------------------- | ------------------- | ------------------------- |
-| Word to PDF       | `/word-to-pdf`       | Gotenberg **or** CloudConvert | `cloud-convert`     | `convert.to-pdf` (Free)   |
-| Excel to PDF      | `/excel-to-pdf`      | Gotenberg or CloudConvert     | `cloud-convert`     | `convert.to-pdf` (Free)   |
-| PowerPoint to PDF | `/powerpoint-to-pdf` | Gotenberg or CloudConvert     | `cloud-convert`     | `convert.to-pdf` (Free)   |
-| HTML to PDF       | `/html-to-pdf`       | Gotenberg or CloudConvert     | `cloud-convert`     | `convert.to-pdf` (Free)   |
-| PDF to Word       | `/pdf-to-word`       | CloudConvert only             | `cloud-convert`     | `convert.from-pdf` (Pro)  |
-| PDF to Excel      | `/pdf-to-excel`      | CloudConvert only             | `cloud-convert`     | `convert.from-pdf` (Pro)  |
-| PDF to PowerPoint | `/pdf-to-powerpoint` | CloudConvert only             | `cloud-convert`     | `convert.from-pdf` (Pro)  |
-| PDF to PDF/A      | `/pdf-to-pdfa`       | Gotenberg only                | `cloud-convert`     | `convert.pdfa` (Pro)      |
-| OCR PDF           | `/ocr-pdf`           | Processing worker             | `cloud-process`     | `ocr` (Pro)               |
-| Protect PDF       | `/protect-pdf`       | Processing worker             | `cloud-process`     | `security.protect` (Free) |
-| Unlock PDF        | `/unlock-pdf`        | Processing worker             | `cloud-process`     | `security.protect` (Free) |
-| Repair PDF        | `/repair-pdf`        | Processing worker             | `cloud-process`     | `repair` (Free)           |
-| Ask PDF           | `/ask-pdf`           | Anthropic API                 | `ai`                | `ai.chat` (Pro)           |
-| Ask Across PDFs   | `/ask-multiple-pdfs` | Anthropic API                 | `ai` (up to 5 PDFs) | `ai.multi-document` (Pro) |
-| Summarize PDF     | `/summarize-pdf`     | Anthropic API                 | `ai`                | `ai.summarize` (Pro)      |
-| AI Study Guide    | `/pdf-study-guide`   | Anthropic API                 | `ai`                | `ai.study` (Pro)          |
+| Tool                        | Status | Local/Cloud | Library/Provider                 | Tests                                                                        | Known limitation                                                                                                                                                                                             |
+| --------------------------- | ------ | ----------- | -------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| PDF Editor / Edit PDF       | 🟡     | Local       | pdf-lib (edits), pdf.js (render) | e2e `editor.spec` (2), unit `edit.test` (rotated pages, links, isolation)    | Existing text is **replaced by covering it** (white-out + new text); the original stays in the file underneath. Added text uses standard fonts (Latin/WinAnsi only, no Arabic/CJK). No reflow of paragraphs. |
+| Whiteout                    | 🟡     | Local       | editor tool                      | e2e `editor.spec` (used by text replace)                                     | Covers only — clearly labelled as not a redaction.                                                                                                                                                           |
+| Add links                   | ✅     | Local       | editor tool (/Link annotations)  | e2e `editor.spec`, unit `edit.test` (URL/email/page; `javascript:` rejected) | http/https/mailto/tel and internal pages only (by design).                                                                                                                                                   |
+| Annotate PDF                | 🟡     | Local       | editor tools                     | e2e `editor.spec` (highlight + comment annotation)                           | Highlights/shapes/ink are drawn into the page (not editable annotation objects in other readers); comments are real /Text annotations.                                                                       |
+| Sign PDF                    | 🟡     | Local       | editor + signature dialog        | e2e `editor.spec` (draw, place, date, saved signature)                       | Simple electronic signature (image). Certificate-based (PAdES) signing needs `SIGNING_SERVICE_URL` — not implemented.                                                                                        |
+| Add Page Numbers (+ header) | ✅     | Local       | pdf-lib                          | e2e `convert-stamp.spec`                                                     | Header/footer text uses standard fonts (Latin only).                                                                                                                                                         |
+| Watermark PDF               | 🟡     | Local       | pdf-lib                          | e2e `convert-stamp.spec`                                                     | Text watermark only (no image watermark yet).                                                                                                                                                                |
+| Fill PDF Form               | 🔴     | —           | —                                | —                                                                            | Not built (pdf-lib AcroForm is the plan).                                                                                                                                                                    |
+| PDF Form Builder            | 🔴     | —           | —                                | —                                                                            | Not built.                                                                                                                                                                                                   |
 
-Pro-only tools also need accounts, or `ANONYMOUS_PLAN=pro` on a staging site. Without either, the API
-answers `402 UPGRADE_REQUIRED` and the workspace shows a plan notice.
+## Security
 
-The cloud workspaces were exercised against a dev server with dummy credentials and a mocked `/api/ai`
-(AI chat, citations, source viewer, and the processing error states). They have **not** been run against real
-providers, and their layouts have **not** been compared with the Stitch screens.
+| Tool        | Status | Local/Cloud | Library/Provider                 | Tests                                                                                                                            | Known limitation                                                                                                                            |
+| ----------- | ------ | ----------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Protect PDF | ✅     | Local       | qpdf 12 (WASM, dedicated worker) | Unit `qpdf/security.test` (6, real qpdf); e2e `security.spec` (reader must enter password; permissions checked with pdf.js)      | AES-256 only (by design). Permission restrictions are honoured by most apps but are not enforceable by encryption alone (stated in the UI). |
+| Unlock PDF  | ✅     | Local       | qpdf 12 (WASM)                   | Unit `qpdf/security.test`; e2e `security.spec` (wrong password, owner password required for restricted files, unencrypted input) | Correct password only; lifting printing/copying/editing restrictions needs the owner password (no bypass, no cracking).                     |
+| Repair PDF  | ☁      | Cloud       | Processing worker (qpdf)         | API contract only                                                                                                                | Worker not included; untested. qpdf-WASM cannot rebuild damaged files (tested), so a local repair needs another approach.                   |
+| Redact PDF  | 🔴     | —           | —                                | —                                                                                                                                | Not built. Must remove content, not cover it.                                                                                               |
 
-## Planned (11)
+## AI (need `ANTHROPIC_API_KEY`; Pro)
 
-| Tool             | Route               | Stitch screen                                                              | Notes                                                                                     |
-| ---------------- | ------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| PDF Editor       | `/pdf-editor`       | desktop_pdf_editor_workspace                                               | Biggest remaining screen: page canvas, text/shape/image tools                             |
-| Edit PDF Text    | `/edit-pdf`         | edit_pdf_typography_studio                                                 | True text editing needs font subsetting; hybrid                                           |
-| Annotate PDF     | `/annotate-pdf`     | desktop_pdf_editor_workspace                                               | Can be local (pdf-lib annotations)                                                        |
-| Fill PDF Form    | `/fill-pdf-form`    | form_builder_interactive_acroforms_studio                                  | Local with pdf-lib AcroForm API                                                           |
-| PDF Form Builder | `/pdf-form-builder` | form_builder_interactive_acroforms_studio                                  | Local                                                                                     |
-| Sign PDF         | `/sign-pdf`         | esign_cryptographic_notary_studio                                          | Simple (drawn) signature can be local; certified (PAdES) needs `SIGNING_SERVICE_URL`      |
-| Redact PDF       | `/redact-pdf`       | redact_sanitize_privacy_studio                                             | Must _remove_ content, not cover it — needs content-stream rewriting (qpdf/mutool worker) |
-| Compare PDF      | `/compare-pdf`      | compare_pdfs_diff_studio                                                   | Text diff can be local (pdf.js); visual diff via canvas                                   |
-| Translate PDF    | `/translate-pdf`    | translate_multilingual_dual_pane_studio                                    | Needs streaming + long output; layout-preserving translation is out of scope              |
-| Scan to PDF      | `/scan-to-pdf`      | high_speed_scanner_capture_review_studio, hardware_scanner_capture_enclave | Camera capture (CSP allows `camera=(self)`) + edge detection                              |
-| Create PDF       | `/create-pdf`       | create_pdf_template_gallery, create_pdf_template_studio                    | Template gallery + editor                                                                 |
+| Tool            | Status | Local/Cloud      | Library/Provider                  | Tests                                    | Known limitation                                                                       |
+| --------------- | ------ | ---------------- | --------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| Ask PDF         | ☁      | Text sent to API | Anthropic API, per-page citations | API contract; UI with a mocked `/api/ai` | Not run against the live API here. Scans need OCR first (only extracted text is sent). |
+| Ask Across PDFs | ☁      | Text sent to API | Anthropic API                     | as above                                 | Up to 5 PDFs.                                                                          |
+| Summarize PDF   | ☁      | Text sent to API | Anthropic API                     | as above                                 | Long documents are rejected rather than silently truncated.                            |
+| AI Study Guide  | ☁      | Text sent to API | Anthropic API                     | as above                                 | —                                                                                      |
+| Translate PDF   | 🔴     | —                | —                                 | —                                        | Not built.                                                                             |
+
+## Requested tools not built yet
+
+| Tool                       | Status | Notes                                                                          |
+| -------------------------- | ------ | ------------------------------------------------------------------------------ |
+| Compare PDF                | 🔴     | Registry entry exists (planned). Text diff with pdf.js is the plan.            |
+| Create PDF (templates)     | 🔴     | Registry entry exists (planned).                                               |
+| Extract images             | 🔴     | The PDF to Word image extractor (`lib/convert/pdf-to-docx.ts`) can be reused.  |
+| Tables / receipts to CSV   | 🔴     | Not started.                                                                   |
+| Read aloud                 | 🔴     | Not started (Web Speech API would keep it local).                              |
+| Web page to PDF            | 🔴     | Needs a sandboxed server renderer (SSRF-safe); not started.                    |
+| Cloud storage integrations | 🔴     | Not started. The Files page shows "not set up" honestly; no OAuth code exists. |
+
+## Test inventory (latest run)
+
+- `npm test`: 96 tests (6 LibreOffice integration tests run when `LIBREOFFICE_PATH` is set).
+- `npm run test:e2e`: 45 tests on desktop + mobile Chromium, all passing (Word to PDF specs need `LIBREOFFICE_PATH`
+  for both the build and the run).
