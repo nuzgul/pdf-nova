@@ -1,13 +1,5 @@
 import type { ToolDefinition } from '../types';
-import {
-  ACCEPT_PDF,
-  benefitCloud,
-  benefitLocal,
-  benefitNoAccount,
-  faqCloudPrivacy,
-  faqFree,
-  faqLocalPrivacy,
-} from './shared';
+import { ACCEPT_PDF, benefitLocal, benefitNoAccount, faqFree, faqLocalPrivacy } from './shared';
 
 export const securityTools: ToolDefinition[] = [
   {
@@ -258,10 +250,9 @@ export const securityTools: ToolDefinition[] = [
     icon: 'build',
     category: 'security',
     feature: 'repair',
-    processing: 'cloud',
-    backend: 'repair',
-    status: 'needs-backend',
-    workspace: 'cloud-process',
+    processing: 'local',
+    status: 'live',
+    workspace: 'repair',
     summary: 'Recover damaged or corrupted PDF files.',
     cta: 'Repair File',
     accept: ACCEPT_PDF,
@@ -269,22 +260,26 @@ export const securityTools: ToolDefinition[] = [
     seo: {
       title: 'Repair PDF — Fix Corrupted or Damaged PDFs',
       description:
-        'Repair PDFs that will not open or show errors. Rebuilds the file structure and recovers as many pages, images and text as possible.',
+        'Repair PDFs that will not open or show errors, in your browser. Rebuilds the file structure and recovers as many pages as possible, with a report.',
       h1: 'Repair a Damaged PDF',
       intro:
         'Interrupted downloads, failed email attachments and faulty exports can leave PDFs unreadable. Repair rebuilds the internal cross-reference structure and recovers the pages it can.',
     },
-    howTo: ['Upload the damaged PDF.', 'Wait while the structure is rebuilt.', 'Download the repaired file.'],
+    howTo: [
+      'Open the damaged PDF.',
+      'Repair it: the report lists what was wrong and what was fixed.',
+      'Check the recovered pages and download the repaired file.',
+    ],
     benefits: [
       {
         icon: 'healing',
         title: 'Structure reconstruction',
-        body: 'Broken cross-reference tables and truncated objects are rebuilt so readers can open the file again.',
+        body: 'Broken cross-reference tables, cut-off endings, junk before the header and lost page lists are rebuilt so readers can open the file again.',
       },
-      benefitCloud,
+      benefitLocal,
     ],
     faqs: [
-      faqCloudPrivacy,
+      faqLocalPrivacy,
       {
         q: 'Can every PDF be repaired?',
         a: 'Not always. If parts of the file are missing entirely, those pages cannot be recovered, but the remaining content usually can.',

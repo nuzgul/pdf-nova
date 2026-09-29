@@ -16,6 +16,7 @@ import { applyEdits } from './edit';
 import { addTextLayers } from './ocr-layer';
 import { redactPdf } from './redact';
 import { fillForm, readForm } from './forms';
+import { repairPdf } from './repair';
 import { analyzePdf, compressPdf, type CompressOptions } from './compress';
 
 /**
@@ -41,6 +42,7 @@ export const PDF_TASKS = {
   redact: redactPdf,
   readForm,
   fillForm,
+  repair: repairPdf,
 } as const;
 
 export type PdfTaskName = keyof typeof PDF_TASKS;

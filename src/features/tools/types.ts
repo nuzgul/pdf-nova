@@ -44,6 +44,7 @@ export type WorkspaceKey =
   | 'security'
   | 'redact'
   | 'fill-form'
+  | 'repair'
   | 'cloud-convert'
   | 'cloud-process'
   | 'ai'
