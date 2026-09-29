@@ -39,29 +39,40 @@ export function ToolCard({ tool, available, variant = 'feature', headingLevel = 
           className,
         )}
       >
-        <div>
-          <div className="mb-2 flex items-start justify-between gap-2">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-2">
             <span
               className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-xl',
-                pro ? 'bg-secondary-fixed text-secondary' : 'bg-primary-fixed/40 text-primary',
+                'flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-105',
+                pro ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary',
               )}
             >
-              <Icon name={tool.icon} size={20} />
+              <Icon name={tool.icon} size={22} />
             </span>
-            <span className="flex flex-col items-end gap-1">
-              <TierBadge tier={tier} className="px-2 text-[10px]" />
-              {!available && <Badge tone="outline" className="px-2 text-[10px]">Soon</Badge>}
+            <span className="flex items-center gap-1">
+              {!available && (
+                <span className="rounded-full px-1.5 py-0.5 text-[10px] font-medium text-on-surface-variant ring-1 ring-surface-container-high">
+                  Soon
+                </span>
+              )}
+              <span
+                className={cn(
+                  'rounded-full px-2 py-0.5 text-label-sm font-semibold',
+                  pro ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-primary',
+                )}
+              >
+                {pro ? 'PRO' : 'FREE'}
+              </span>
             </span>
           </div>
-          <Heading className="text-title-sm text-on-surface">
+          <Heading className="text-title-sm text-on-surface transition-colors group-hover:text-primary">
             <Link href={`/${tool.slug}`} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary-container">
               {tool.name}
             </Link>
           </Heading>
-          <p className="mt-1 line-clamp-2 text-body-sm text-on-surface-variant">{tool.summary}</p>
+          <p className="line-clamp-2 text-body-sm text-on-surface-variant">{tool.summary}</p>
         </div>
-        <div className="mt-3 flex items-center justify-between text-label-sm font-semibold text-primary">
+        <div className="mt-3 flex items-center justify-between pt-1.5 text-label-md text-primary">
           <span>Launch</span>
           <Icon name="arrow_forward" size={16} className="transition-transform group-hover:translate-x-1" />
         </div>

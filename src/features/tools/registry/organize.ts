@@ -9,7 +9,7 @@ export const organizeTools: ToolDefinition[] = [
     category: 'organize',
     feature: 'pages.basic',
     processing: 'local',
-    status: 'planned',
+    status: 'live',
     workspace: 'merge',
     summary: 'Combine multiple PDFs into a single document in the order you choose.',
     cta: 'Merge Files',

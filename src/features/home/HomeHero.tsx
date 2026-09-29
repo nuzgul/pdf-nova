@@ -1,32 +1,8 @@
 import { Icon } from '@/components/icons/Icon';
-import { getTool, TOOLS } from '@/features/tools/registry';
-import { HeroDropzone, type HeroSuggestion } from './HeroDropzone';
+import { TOOLS } from '@/features/tools/registry';
+import { QuickStartDropzone } from '@/features/tools/components/QuickStartDropzone';
+import { quickStartSuggestions } from '@/features/tools/quick-start';
 import { StudioPreview } from './StudioPreview';
-
-/** Tools offered after a file is dropped on the hero card (only working, local tools). */
-const SUGGESTED = [
-  'merge-pdf',
-  'split-pdf',
-  'compress-pdf',
-  'organize-pdf',
-  'pdf-to-jpg',
-  'add-page-numbers',
-  'watermark-pdf',
-  'pdf-to-text',
-  'image-to-pdf',
-];
-
-function heroSuggestions(): HeroSuggestion[] {
-  return SUGGESTED.map((slug) => getTool(slug))
-    .filter((t) => t !== undefined && t.status === 'live' && t.processing === 'local')
-    .map((t) => ({
-      slug: t!.slug,
-      name: t!.name,
-      icon: <Icon name={t!.icon} size={18} />,
-      input: t!.slug === 'image-to-pdf' ? 'image' : 'pdf',
-      multiple: Boolean(t!.multiple),
-    }));
-}
 
 /** Homepage hero — Stitch "HERO SECTION". */
 export function HomeHero() {
@@ -57,7 +33,7 @@ export function HomeHero() {
           Core tools process files right on your device, so your documents stay private.
         </p>
 
-        <HeroDropzone toolCount={TOOLS.length} suggestions={heroSuggestions()} />
+        <QuickStartDropzone toolCount={TOOLS.length} suggestions={quickStartSuggestions()} />
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-4 text-label-md text-on-surface-variant sm:gap-8">
           <li className="flex items-center gap-2">

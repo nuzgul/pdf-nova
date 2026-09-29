@@ -26,11 +26,11 @@ export const MARKETING_NAV: NavItem[] = [
 /** App sidebar — "Workspace" section. */
 export const APP_WORKSPACE_NAV: NavItem[] = [
   { label: 'Home Dashboard', href: '/dashboard', icon: 'grid_view' },
-  { label: 'PDF Studio', href: '/pdf-editor', icon: 'auto_awesome' },
-  { label: 'AI Copilot', href: '/ask-pdf', icon: 'smart_toy', pro: true },
-  { label: 'Create PDF', href: '/create-pdf', icon: 'add_circle' },
+  { label: 'PDF Studio', href: '/pdf-editor', icon: 'edit_document' },
+  { label: 'AI Copilot', href: '/ask-pdf', icon: 'neurology', pro: true },
+  { label: 'Create PDF', href: '/create-pdf', icon: 'dashboard_customize' },
   { label: 'All Tools', href: '/tools', icon: 'apps' },
-  { label: 'Files & Cloud', href: '/files', icon: 'cloud' },
+  { label: 'Files & Cloud', href: '/files', icon: 'cloud_done' },
 ];
 
 /** App sidebar — "Tools Studio" quick links (popular tools; internal linking). */
@@ -46,7 +46,7 @@ export const APP_TOOLS_NAV: NavItem[] = [
 
 /** App sidebar — "Account" section. */
 export const APP_ACCOUNT_NAV: NavItem[] = [
-  { label: 'Subscription', href: '/pricing', icon: 'credit_card' },
+  { label: 'Subscription', href: '/pricing', icon: 'workspace_premium' },
   { label: 'Settings', href: '/settings', icon: 'settings' },
 ];
 

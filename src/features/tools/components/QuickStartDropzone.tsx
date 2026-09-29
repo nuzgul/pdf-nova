@@ -18,7 +18,7 @@ import { handOffFiles } from '@/lib/files/handoff';
 import { cn } from '@/lib/utils/cn';
 import { formatBytes, isImageFile, isPdfFile } from '@/lib/utils/format';
 
-export interface HeroSuggestion {
+export interface QuickStartSuggestion {
   slug: string;
   name: string;
   /** Server-rendered <Icon>. */
@@ -29,15 +29,15 @@ export interface HeroSuggestion {
 }
 
 /**
- * Stitch hero drop card. Selecting files never uploads them: we suggest a tool
+ * Stitch hero drop card (also used by the app shell "New / Upload" dialog). Selecting files never uploads them: we suggest a tool
  * and hand the File objects to it in memory on client-side navigation.
  */
-export function HeroDropzone({
+export function QuickStartDropzone({
   toolCount,
   suggestions = [],
 }: {
   toolCount: number;
-  suggestions?: HeroSuggestion[];
+  suggestions?: QuickStartSuggestion[];
 }) {
   const inputId = useId();
   const statusId = useId();

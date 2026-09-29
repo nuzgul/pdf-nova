@@ -1,0 +1,43 @@
+import {
+  addPageNumbers,
+  addWatermark,
+  cropPdf,
+  imagesToPdf,
+  mergePdfs,
+  organizePages,
+  readMetadata,
+  resizePdf,
+  splitPdf,
+  updateMetadata,
+} from './ops';
+
+/**
+ * Operations the PDF worker can run. Adding an entry here makes it available
+ * type-safely through runPdfTask() in ./client.ts.
+ */
+export const PDF_TASKS = {
+  merge: mergePdfs,
+  split: splitPdf,
+  organize: organizePages,
+  crop: cropPdf,
+  resize: resizePdf,
+  pageNumbers: addPageNumbers,
+  watermark: addWatermark,
+  imagesToPdf,
+  readMetadata,
+  updateMetadata,
+} as const;
+
+export type PdfTaskName = keyof typeof PDF_TASKS;
+export type PdfTaskArgs<K extends PdfTaskName> = Parameters<(typeof PDF_TASKS)[K]>;
+export type PdfTaskResult<K extends PdfTaskName> = Awaited<ReturnType<(typeof PDF_TASKS)[K]>>;
+
+export interface PdfTaskRequest<K extends PdfTaskName = PdfTaskName> {
+  id: number;
+  task: K;
+  args: PdfTaskArgs<K>;
+}
+
+export type PdfTaskResponse =
+  | { id: number; ok: true; result: unknown }
+  | { id: number; ok: false; error: { code: string; message: string } };

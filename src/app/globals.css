@@ -51,6 +51,12 @@
   display: none;
 }
 
+/* Tools directory grid/list toggle (see features/tools/components/DirectoryControls.tsx). */
+[data-view='grid'] [data-mode='list'],
+[data-view='list'] [data-mode='grid'] {
+  display: none;
+}
+
 @layer utilities {
   /* Hide scrollbars on horizontally scrolling chip rows (as in Stitch) but keep them scrollable. */
   .scrollbar-none {
@@ -58,6 +64,16 @@
   }
   .scrollbar-none::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Indeterminate progress bar (features/workspace/Feedback.tsx). */
+@keyframes progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
   }
 }
 

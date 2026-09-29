@@ -1,0 +1,30 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+import type { ComponentType } from 'react';
+import type { WorkspaceKey } from './types';
+import type { WorkspaceProps } from './workspace-props';
+import { WorkspaceSkeleton } from './components/WorkspaceSkeleton';
+
+/**
+ * Per-tool code splitting. Each workspace is a separate client chunk loaded
+ * only on its own tool page — /merge-pdf never downloads the split, image or
+ * AI workspaces. (next/dynamic must be called from a Client Component for
+ * automatic splitting; see node_modules/next/dist/docs/01-app/02-guides/lazy-loading.md.)
+ * Heavy libraries (pdf-lib, pdf.js) are loaded later still, on first use.
+ */
+const loading = () => <WorkspaceSkeleton />;
+
+const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> = {
+  merge: dynamic(() => import('@/features/merge/MergeWorkspace'), { loading }),
+};
+
+export function ToolWorkspace({ workspace, ...props }: WorkspaceProps & { workspace: WorkspaceKey }) {
+  const Workspace = WORKSPACES[workspace];
+  if (!Workspace) return null;
+  return <Workspace {...props} />;
+}
+
+export function hasClientWorkspace(workspace: WorkspaceKey): boolean {
+  return workspace in WORKSPACES;
+}

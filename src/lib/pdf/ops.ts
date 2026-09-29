@@ -1,0 +1,522 @@
+/**
+ * Core PDF operations built on pdf-lib. Pure functions of bytes → bytes, so
+ * they run identically in the browser Web Worker and in Node unit tests.
+ * Never import DOM APIs here.
+ */
+import {
+  degrees,
+  EncryptedPDFError,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  PDFNumber,
+  PDFString,
+  PDFHexString,
+  rgb,
+  StandardFonts,
+  type PDFPage,
+} from 'pdf-lib';
+import {
+  MM_TO_PT,
+  normalizeRotation,
+  PAGE_SIZES,
+  toUserSpace,
+  visualBox,
+  visualMarginsToUser,
+  type Margins,
+  type PageSizeId,
+} from './geometry';
+
+export type PdfErrorCode = 'ENCRYPTED' | 'INVALID_PDF' | 'INVALID_INPUT' | 'UNSUPPORTED';
+
+export class PdfOpError extends Error {
+  constructor(
+    readonly code: PdfErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'PdfOpError';
+  }
+}
+
+const PRODUCER = 'PDF NOW';
+
+export async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
+  try {
+    return await PDFDocument.load(bytes, { updateMetadata: false });
+  } catch (err) {
+    if (err instanceof EncryptedPDFError) {
+      throw new PdfOpError('ENCRYPTED', 'This PDF is password-protected. Unlock it first, then try again.');
+    }
+    throw new PdfOpError('INVALID_PDF', 'This file could not be read as a PDF. It may be damaged or not a PDF.');
+  }
+}
+
+async function newPdf(): Promise<PDFDocument> {
+  const doc = await PDFDocument.create({ updateMetadata: false });
+  doc.setProducer(PRODUCER);
+  doc.setCreator(PRODUCER);
+  const now = new Date();
+  doc.setCreationDate(now);
+  doc.setModificationDate(now);
+  return doc;
+}
+
+function save(doc: PDFDocument): Promise<Uint8Array> {
+  return doc.save({ useObjectStreams: true });
+}
+
+function assertIndices(indices: number[], pageCount: number) {
+  for (const i of indices) {
+    if (!Number.isInteger(i) || i < 0 || i >= pageCount) {
+      throw new PdfOpError('INVALID_INPUT', `Page ${i + 1} does not exist in this document.`);
+    }
+  }
+}
+
+export async function getPageCount(bytes: Uint8Array): Promise<number> {
+  return (await loadPdf(bytes)).getPageCount();
+}
+
+// ---------------------------------------------------------------------------
+// Merge
+// ---------------------------------------------------------------------------
+
+export interface MergeInput {
+  bytes: Uint8Array;
+  /** 0-based page indices to include, in order. Omit for all pages. */
+  pages?: number[];
+  /** Extra clockwise rotation per included page (same order as `pages`). */
+  rotations?: number[];
+  /** Bookmark title for this file's first page. */
+  title?: string;
+}
+
+export interface MergeOptions {
+  /** Add one top-level bookmark per input file. */
+  bookmarks?: boolean;
+}
+
+export async function mergePdfs(inputs: MergeInput[], options: MergeOptions = {}): Promise<Uint8Array> {
+  if (inputs.length === 0) throw new PdfOpError('INVALID_INPUT', 'Add at least one PDF to merge.');
+  const out = await newPdf();
+  const starts: { title: string; pageIndex: number }[] = [];
+  for (const [n, input] of inputs.entries()) {
+    const src = await loadPdf(input.bytes);
+    const indices = input.pages ?? src.getPageIndices();
+    assertIndices(indices, src.getPageCount());
+    if (indices.length === 0) continue;
+    starts.push({ title: input.title ?? `Document ${n + 1}`, pageIndex: out.getPageCount() });
+    const copied = await out.copyPages(src, indices);
+    copied.forEach((page, i) => {
+      const extra = input.rotations?.[i] ?? 0;
+      if (extra) page.setRotation(degrees(normalizeRotation(page.getRotation().angle + extra)));
+      out.addPage(page);
+    });
+  }
+  if (out.getPageCount() === 0) throw new PdfOpError('INVALID_INPUT', 'No pages were selected.');
+  if (options.bookmarks && starts.length > 0) addFlatOutline(out, starts);
+  return save(out);
+}
+
+/** Create a flat outline (bookmarks) pointing at the given pages. */
+function addFlatOutline(doc: PDFDocument, entries: { title: string; pageIndex: number }[]) {
+  const ctx = doc.context;
+  const outlinesRef = ctx.nextRef();
+  const itemRefs = entries.map(() => ctx.nextRef());
+  entries.forEach((entry, i) => {
+    const page = doc.getPage(entry.pageIndex);
+    const item = ctx.obj({
+      Title: PDFHexString.fromText(entry.title),
+      Parent: outlinesRef,
+      Dest: ctx.obj([page.ref, PDFName.of('XYZ'), null, null, null]),
+    }) as PDFDict;
+    if (i > 0) item.set(PDFName.of('Prev'), itemRefs[i - 1]);
+    if (i < entries.length - 1) item.set(PDFName.of('Next'), itemRefs[i + 1]);
+    ctx.assign(itemRefs[i], item);
+  });
+  ctx.assign(
+    outlinesRef,
+    ctx.obj({
+      Type: 'Outlines',
+      First: itemRefs[0],
+      Last: itemRefs[itemRefs.length - 1],
+      Count: PDFNumber.of(entries.length),
+    }),
+  );
+  doc.catalog.set(PDFName.of('Outlines'), outlinesRef);
+  doc.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
+}
+
+// ---------------------------------------------------------------------------
+// Split / extract / organize
+// ---------------------------------------------------------------------------
+
+/** Create one PDF per group of 0-based page indices. */
+export async function splitPdf(bytes: Uint8Array, groups: number[][]): Promise<Uint8Array[]> {
+  const src = await loadPdf(bytes);
+  if (groups.length === 0) throw new PdfOpError('INVALID_INPUT', 'Choose at least one range to split.');
+  const results: Uint8Array[] = [];
+  for (const group of groups) {
+    assertIndices(group, src.getPageCount());
+    const out = await newPdf();
+    for (const page of await out.copyPages(src, group)) out.addPage(page);
+    results.push(await save(out));
+  }
+  return results;
+}
+
+export interface PagePlan {
+  /** 0-based source page index. */
+  index: number;
+  /** Additional clockwise rotation in degrees (multiple of 90). */
+  rotate?: number;
+}
+
+/** Rebuild the document with pages in the given order (omitted pages are deleted) and rotations applied. */
+export async function organizePages(bytes: Uint8Array, plan: PagePlan[]): Promise<Uint8Array> {
+  if (plan.length === 0) throw new PdfOpError('INVALID_INPUT', 'A PDF needs at least one page.');
+  const src = await loadPdf(bytes);
+  assertIndices(
+    plan.map((p) => p.index),
+    src.getPageCount(),
+  );
+  const out = await newPdf();
+  const copied = await out.copyPages(
+    src,
+    plan.map((p) => p.index),
+  );
+  copied.forEach((page, i) => {
+    const extra = plan[i].rotate ?? 0;
+    if (extra % 90 !== 0) throw new PdfOpError('INVALID_INPUT', 'Rotation must be a multiple of 90°.');
+    page.setRotation(degrees(normalizeRotation(page.getRotation().angle + extra)));
+    out.addPage(page);
+  });
+  return save(out);
+}
+
+// ---------------------------------------------------------------------------
+// Crop / resize
+// ---------------------------------------------------------------------------
+
+export interface CropOptions {
+  /** Margins to trim, in points, measured on the page as displayed. */
+  margins: Margins;
+  /** 0-based pages to crop; omit for all. */
+  pages?: number[];
+}
+
+export async function cropPdf(bytes: Uint8Array, { margins, pages }: CropOptions): Promise<Uint8Array> {
+  const doc = await loadPdf(bytes);
+  const targets = pages ?? doc.getPageIndices();
+  assertIndices(targets, doc.getPageCount());
+  for (const i of targets) {
+    const page = doc.getPage(i);
+    const box = visualBox(page);
+    const m = visualMarginsToUser(box.rotation, margins);
+    const width = box.width - m.left - m.right;
+    const height = box.height - m.top - m.bottom;
+    if (width < 36 || height < 36) {
+      throw new PdfOpError('INVALID_INPUT', `The margins are larger than page ${i + 1}. Reduce them and try again.`);
+    }
+    page.setCropBox(box.x0 + m.left, box.y0 + m.bottom, width, height);
+  }
+  return save(doc);
+}
+
+export interface ResizeOptions {
+  size: PageSizeId;
+  orientation?: 'auto' | 'portrait' | 'landscape';
+}
+
+/**
+ * Change page size, scaling content proportionally and centring it. Content
+ * and annotations are scaled with page.scale(); the page box is then expanded
+ * around the scaled content (no content re-writing needed).
+ */
+export async function resizePdf(bytes: Uint8Array, { size, orientation = 'auto' }: ResizeOptions): Promise<Uint8Array> {
+  const target = PAGE_SIZES[size];
+  if (!target) throw new PdfOpError('INVALID_INPUT', 'Unknown page size.');
+  const doc = await loadPdf(bytes);
+  for (const page of doc.getPages()) {
+    const box = visualBox(page);
+    const landscape = orientation === 'landscape' || (orientation === 'auto' && box.visualWidth > box.visualHeight);
+    let tw: number = landscape ? target.height : target.width;
+    let th: number = landscape ? target.width : target.height;
+    // Target in user space (swap for rotated pages).
+    if (box.rotation === 90 || box.rotation === 270) [tw, th] = [th, tw];
+    const s = Math.min(tw / box.width, th / box.height);
+    page.scale(s, s);
+    const { x, y, width, height } = page.getCropBox();
+    const cx = x + width / 2;
+    const cy = y + height / 2;
+    page.setMediaBox(cx - tw / 2, cy - th / 2, tw, th);
+    page.setCropBox(cx - tw / 2, cy - th / 2, tw, th);
+  }
+  return save(doc);
+}
+
+// ---------------------------------------------------------------------------
+// Stamping: page numbers and watermarks
+// ---------------------------------------------------------------------------
+
+export type Position =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right';
+
+export interface PageNumberOptions {
+  position: Position;
+  /** Pattern with {n} (page number) and {total}; e.g. "Page {n} of {total}". */
+  format: string;
+  /** Number printed on the first numbered page. */
+  startAt?: number;
+  /** 0-based index of the first page to number (earlier pages are skipped). */
+  firstPage?: number;
+  fontSize?: number;
+  /** Distance from the page edge in points. */
+  margin?: number;
+  /** Optional header/footer text drawn opposite the numbers (same side of the page). */
+  text?: string;
+  color?: [number, number, number];
+}
+
+function hexToRgb(color: [number, number, number] | undefined) {
+  const [r, g, b] = color ?? [0.2, 0.2, 0.25];
+  return rgb(r, g, b);
+}
+
+/** Draw text on a page using visual coordinates and alignment. */
+function drawVisualText(
+  page: PDFPage,
+  text: string,
+  opts: {
+    font: Awaited<ReturnType<PDFDocument['embedFont']>>;
+    size: number;
+    position: Position;
+    margin: number;
+    color: ReturnType<typeof rgb>;
+  },
+) {
+  const box = visualBox(page);
+  const textWidth = opts.font.widthOfTextAtSize(text, opts.size);
+  const [vertical, horizontal] = opts.position.split('-') as ['top' | 'bottom', 'left' | 'center' | 'right'];
+  const vx =
+    horizontal === 'left'
+      ? opts.margin
+      : horizontal === 'right'
+        ? box.visualWidth - opts.margin - textWidth
+        : (box.visualWidth - textWidth) / 2;
+  const vy = vertical === 'top' ? box.visualHeight - opts.margin - opts.size : opts.margin;
+  const { x, y } = toUserSpace(box, vx, vy);
+  page.drawText(text, { x, y, size: opts.size, font: opts.font, color: opts.color, rotate: degrees(box.rotation) });
+}
+
+export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptions): Promise<Uint8Array> {
+  if (!options.format.includes('{n}')) {
+    throw new PdfOpError('INVALID_INPUT', 'The format must include {n} where the page number goes.');
+  }
+  const doc = await loadPdf(bytes);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const pages = doc.getPages();
+  const first = options.firstPage ?? 0;
+  const startAt = options.startAt ?? 1;
+  const total = pages.length - first + startAt - 1;
+  const size = options.fontSize ?? 11;
+  const margin = options.margin ?? 28;
+  const color = hexToRgb(options.color);
+  pages.forEach((page, i) => {
+    if (i < first) return;
+    const label = options.format.replaceAll('{n}', String(i - first + startAt)).replaceAll('{total}', String(total));
+    drawVisualText(page, label, { font, size, position: options.position, margin, color });
+    if (options.text) {
+      const [vertical, horizontal] = options.position.split('-');
+      const opposite = (horizontal === 'left' ? `${vertical}-right` : `${vertical}-left`) as Position;
+      drawVisualText(page, options.text, { font, size, position: opposite, margin, color });
+    }
+  });
+  return save(doc);
+}
+
+export interface WatermarkOptions {
+  text: string;
+  fontSize?: number;
+  /** 0–1 */
+  opacity?: number;
+  /** Degrees counter-clockwise on the visual page. */
+  angle?: number;
+  color?: [number, number, number];
+  position?: 'center' | Position;
+  /** 0-based pages; omit for all. */
+  pages?: number[];
+}
+
+export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions): Promise<Uint8Array> {
+  const text = options.text.trim();
+  if (!text) throw new PdfOpError('INVALID_INPUT', 'Enter the watermark text.');
+  const doc = await loadPdf(bytes);
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  const size = options.fontSize ?? 48;
+  const opacity = Math.min(1, Math.max(0.05, options.opacity ?? 0.2));
+  const angle = options.angle ?? 45;
+  const color = hexToRgb(options.color ?? [0.73, 0.1, 0.1]);
+  const targets = options.pages ?? doc.getPageIndices();
+  assertIndices(targets, doc.getPageCount());
+  for (const i of targets) {
+    const page = doc.getPage(i);
+    const box = visualBox(page);
+    const w = font.widthOfTextAtSize(text, size);
+    const h = size * 0.7;
+    const position = options.position ?? 'center';
+    let cx = box.visualWidth / 2;
+    let cy = box.visualHeight / 2;
+    if (position !== 'center') {
+      const [vertical, horizontal] = position.split('-');
+      const pad = 36 + w / 2;
+      cx = horizontal === 'left' ? pad : horizontal === 'right' ? box.visualWidth - pad : cx;
+      cy = vertical === 'top' ? box.visualHeight - 36 - size : 36 + size;
+    }
+    const rad = (angle * Math.PI) / 180;
+    // Start of the baseline so the text's centre lands on (cx, cy).
+    const vx = cx - (Math.cos(rad) * w) / 2 + (Math.sin(rad) * h) / 2;
+    const vy = cy - (Math.sin(rad) * w) / 2 - (Math.cos(rad) * h) / 2;
+    const { x, y } = toUserSpace(box, vx, vy);
+    page.drawText(text, {
+      x,
+      y,
+      size,
+      font,
+      color,
+      opacity,
+      rotate: degrees(box.rotation + angle),
+    });
+  }
+  return save(doc);
+}
+
+// ---------------------------------------------------------------------------
+// Images → PDF
+// ---------------------------------------------------------------------------
+
+export interface ImageInput {
+  bytes: Uint8Array;
+  /** Only JPEG and PNG can be embedded; convert other formats first. */
+  type: 'image/jpeg' | 'image/png';
+}
+
+export interface ImagesToPdfOptions {
+  /** 'fit' = page matches each image; otherwise a fixed paper size. */
+  pageSize: 'fit' | PageSizeId;
+  orientation?: 'auto' | 'portrait' | 'landscape';
+  /** Margin in mm. */
+  marginMm?: number;
+}
+
+export async function imagesToPdf(images: ImageInput[], options: ImagesToPdfOptions): Promise<Uint8Array> {
+  if (images.length === 0) throw new PdfOpError('INVALID_INPUT', 'Add at least one image.');
+  const doc = await newPdf();
+  const margin = (options.marginMm ?? 0) * MM_TO_PT;
+  for (const img of images) {
+    let embedded;
+    try {
+      embedded = img.type === 'image/png' ? await doc.embedPng(img.bytes) : await doc.embedJpg(img.bytes);
+    } catch {
+      throw new PdfOpError('UNSUPPORTED', 'One of the images could not be read. Try re-saving it as JPG or PNG.');
+    }
+    // 96 DPI → points.
+    const iw = embedded.width * 0.75;
+    const ih = embedded.height * 0.75;
+    let pw: number;
+    let ph: number;
+    if (options.pageSize === 'fit') {
+      pw = iw + margin * 2;
+      ph = ih + margin * 2;
+    } else {
+      const paper = PAGE_SIZES[options.pageSize];
+      const landscape =
+        options.orientation === 'landscape' || ((options.orientation ?? 'auto') === 'auto' && iw > ih);
+      pw = landscape ? paper.height : paper.width;
+      ph = landscape ? paper.width : paper.height;
+    }
+    const page = doc.addPage([pw, ph]);
+    const maxW = pw - margin * 2;
+    const maxH = ph - margin * 2;
+    const scale = Math.min(maxW / iw, maxH / ih, options.pageSize === 'fit' ? 1 : Infinity);
+    const w = iw * scale;
+    const h = ih * scale;
+    page.drawImage(embedded, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
+  }
+  return save(doc);
+}
+
+// ---------------------------------------------------------------------------
+// Metadata
+// ---------------------------------------------------------------------------
+
+export interface PdfMetadata {
+  title?: string;
+  author?: string;
+  subject?: string;
+  keywords?: string;
+  creator?: string;
+  producer?: string;
+  creationDate?: string;
+  modificationDate?: string;
+  hasXmp: boolean;
+  pageCount: number;
+}
+
+export async function readMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
+  const doc = await loadPdf(bytes);
+  const opt = (fn: () => string | Date | undefined) => {
+    try {
+      const v = fn();
+      return v instanceof Date ? v.toISOString() : v || undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  return {
+    title: opt(() => doc.getTitle()),
+    author: opt(() => doc.getAuthor()),
+    subject: opt(() => doc.getSubject()),
+    keywords: opt(() => doc.getKeywords()),
+    creator: opt(() => doc.getCreator()),
+    producer: opt(() => doc.getProducer()),
+    creationDate: opt(() => doc.getCreationDate()),
+    modificationDate: opt(() => doc.getModificationDate()),
+    hasXmp: doc.catalog.has(PDFName.of('Metadata')),
+    pageCount: doc.getPageCount(),
+  };
+}
+
+export interface MetadataUpdate {
+  /** Remove every Info field and the XMP packet. */
+  removeAll?: boolean;
+  /** Fields to set (empty string removes the field). */
+  set?: Partial<Record<'title' | 'author' | 'subject' | 'keywords', string>>;
+}
+
+export async function updateMetadata(bytes: Uint8Array, update: MetadataUpdate): Promise<Uint8Array> {
+  const doc = await loadPdf(bytes);
+  const infoRef = doc.context.trailerInfo.Info;
+  const info = infoRef ? doc.context.lookup(infoRef, PDFDict) : undefined;
+  if (update.removeAll) {
+    if (info) for (const key of info.keys()) info.delete(key);
+    doc.catalog.delete(PDFName.of('Metadata'));
+  }
+  const keys = { title: 'Title', author: 'Author', subject: 'Subject', keywords: 'Keywords' } as const;
+  for (const [field, value] of Object.entries(update.set ?? {}) as [keyof typeof keys, string][]) {
+    if (value === undefined) continue;
+    if (value === '') info?.delete(PDFName.of(keys[field]));
+    else if (info) info.set(PDFName.of(keys[field]), PDFString.of(value));
+    else if (field === 'title') doc.setTitle(value);
+    else if (field === 'author') doc.setAuthor(value);
+    else if (field === 'subject') doc.setSubject(value);
+    else doc.setKeywords([value]);
+  }
+  return doc.save({ useObjectStreams: true });
+}
