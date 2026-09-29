@@ -22,9 +22,16 @@ import { formatBytes } from '@/lib/utils/format';
 export function ProcessingNotice({
   step,
   onDevice = true,
+  progress,
+  onCancel,
 }: {
   step: string;
-  /** false for cloud tools. */ onDevice?: boolean;
+  /** false for cloud tools. */
+  onDevice?: boolean;
+  /** 0–1 for a determinate bar; omit for an indeterminate one. */
+  progress?: number;
+  /** Shows a Cancel button. */
+  onCancel?: () => void;
 }) {
   return (
     <div
@@ -32,12 +39,40 @@ export function ProcessingNotice({
       aria-live="polite"
       className="flex flex-col gap-2 rounded-lg bg-surface-container-low p-3"
     >
-      <div className="flex items-center justify-between text-label-md text-on-surface">
+      <div className="flex items-center justify-between gap-2 text-label-md text-on-surface">
         <span>{step}</span>
-        <span className="text-label-sm text-tertiary">{onDevice ? 'On this device' : 'On our server'}</span>
+        <span className="flex shrink-0 items-center gap-2">
+          <span className="text-label-sm text-tertiary">{onDevice ? 'On this device' : 'On our server'}</span>
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="rounded-md px-2 py-0.5 text-label-sm font-semibold text-primary hover:bg-surface-container-high"
+            >
+              Cancel
+            </button>
+          )}
+        </span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
-        <div className="h-full w-1/3 animate-[progress_1.2s_ease-in-out_infinite] rounded-full bg-primary-container" />
+      <div
+        className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high"
+        {...(progress !== undefined
+          ? {
+              role: 'progressbar',
+              'aria-valuemin': 0,
+              'aria-valuemax': 100,
+              'aria-valuenow': Math.round(progress * 100),
+            }
+          : {})}
+      >
+        {progress !== undefined ? (
+          <div
+            className="h-full rounded-full bg-primary-container transition-[width]"
+            style={{ width: `${Math.max(2, Math.min(100, progress * 100))}%` }}
+          />
+        ) : (
+          <div className="h-full w-1/3 animate-[progress_1.2s_ease-in-out_infinite] rounded-full bg-primary-container" />
+        )}
       </div>
     </div>
   );

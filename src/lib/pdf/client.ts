@@ -76,6 +76,18 @@ export function runPdfTask<K extends PdfTaskName>(
   });
 }
 
+/**
+ * Cancel everything running in the engine: the worker is terminated (the only
+ * way to stop pdf-lib mid-operation) and a fresh one starts with the next task.
+ */
+export function cancelPdfTasks(): void {
+  if (!worker) return;
+  worker.terminate();
+  worker = null;
+  for (const entry of pending.values()) entry.reject(new PdfTaskError('CANCELLED', 'Cancelled.'));
+  pending.clear();
+}
+
 /** Read a File into bytes for a worker task. */
 export async function fileBytes(file: Blob): Promise<Uint8Array> {
   return new Uint8Array(await file.arrayBuffer());

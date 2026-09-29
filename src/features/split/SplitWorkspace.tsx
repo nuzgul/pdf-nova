@@ -443,7 +443,9 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                 )}
               </ol>
             )}
-            {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
+            {task.state.status === 'running' && (
+              <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
+            )}
             {task.state.status === 'error' && (
               <ErrorNotice message={task.state.message} onDismiss={task.reset} />
             )}

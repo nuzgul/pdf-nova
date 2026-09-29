@@ -332,7 +332,9 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
             <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
               Numbers are added as real text on top of your pages. The original content is not changed.
             </p>
-            {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
+            {task.state.status === 'running' && (
+              <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
+            )}
             {task.state.status === 'error' && (
               <ErrorNotice message={task.state.message} onDismiss={task.reset} />
             )}

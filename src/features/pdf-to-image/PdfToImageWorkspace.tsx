@@ -438,7 +438,9 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
               title="Download as one ZIP"
               description="Recommended for more than one page. Otherwise each image downloads separately."
             />
-            {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
+            {task.state.status === 'running' && (
+              <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
+            )}
             {task.state.status === 'error' && (
               <ErrorNotice message={task.state.message} onDismiss={task.reset} />
             )}

@@ -279,7 +279,9 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
           <StudioPanel title={name} icon={config.icon}>
             <UploadNotice what="your PDF" />
             {upgrade && <UpgradeNotice message={upgrade} />}
-            {task.state.status === 'running' && <ProcessingNotice step={task.state.step} onDevice={false} />}
+            {task.state.status === 'running' && (
+              <ProcessingNotice step={task.state.step} onCancel={task.cancel} onDevice={false} />
+            )}
             {task.state.status === 'error' && !upgrade && (
               <ErrorNotice message={task.state.message} onDismiss={task.reset} />
             )}

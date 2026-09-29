@@ -296,7 +296,7 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                     </div>
                   ))}
                   {task.state.status === 'running' && (
-                    <ProcessingNotice step={task.state.step} onDevice={false} />
+                    <ProcessingNotice step={task.state.step} onCancel={task.cancel} onDevice={false} />
                   )}
                   <div ref={endRef} />
                 </div>
@@ -356,7 +356,7 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                   )
                 )}
                 {task.state.status === 'running' && (
-                  <ProcessingNotice step={task.state.step} onDevice={false} />
+                  <ProcessingNotice step={task.state.step} onCancel={task.cancel} onDevice={false} />
                 )}
                 {task.state.status === 'error' && !upgrade && (
                   <ErrorNotice message={task.state.message} onDismiss={task.reset} />

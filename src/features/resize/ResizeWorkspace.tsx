@@ -143,7 +143,9 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
             <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
               Each page is scaled proportionally and centred on the new size. Text stays sharp and selectable.
             </p>
-            {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
+            {task.state.status === 'running' && (
+              <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
+            )}
             {task.state.status === 'error' && (
               <ErrorNotice message={task.state.message} onDismiss={task.reset} />
             )}

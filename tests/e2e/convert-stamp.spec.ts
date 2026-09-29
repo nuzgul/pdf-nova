@@ -61,6 +61,29 @@ test('Image to PDF creates one page per image', async ({ page }) => {
   expect(Math.round(doc.getPage(0).getWidth())).toBe(842);
 });
 
+test('Image to PDF rotates single images and fills the page', async ({ page }) => {
+  await page.goto('/image-to-pdf');
+  const tool = page.getByRole('region', { name: 'Image to PDF tool' });
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles([
+      { name: 'a.png', mimeType: 'image/png', buffer: PNG },
+      { name: 'b.png', mimeType: 'image/png', buffer: PNG },
+    ]);
+  await tool.getByRole('button', { name: 'Rotate page 1 clockwise' }).click();
+  await expect(tool.getByText('Page 1 • 90°')).toBeVisible();
+  await tool.getByRole('radio', { name: 'Fill page' }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    tool.getByRole('button', { name: /Create PDF \(2 pages\)/ }).click(),
+  ]);
+  const doc = await PDFDocument.load(await readFile((await download.path())!));
+  // The wide image turned 90° gets a portrait A4 page; the unrotated one stays landscape.
+  expect(Math.round(doc.getPage(0).getWidth())).toBe(595);
+  expect(Math.round(doc.getPage(1).getWidth())).toBe(842);
+});
+
 test('Add page numbers and watermark keep page count', async ({ page }) => {
   await page.goto('/add-page-numbers');
   let tool = page.getByRole('region', { name: 'Add Page Numbers tool' });

@@ -3,6 +3,7 @@
  * PDF engine Web Worker: runs pdf-lib operations off the main thread so the
  * UI stays responsive (INP) while large documents are processed.
  */
+import { PDFDocument } from 'pdf-lib';
 import { PdfOpError } from './ops';
 import { PDF_TASKS, type PdfTaskName, type PdfTaskRequest, type PdfTaskResponse } from './tasks';
 
@@ -16,12 +17,38 @@ function transferables(value: unknown, out: Transferable[] = []): Transferable[]
   return out;
 }
 
+const isPdf = (b: Uint8Array) =>
+  b.length > 5 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46;
+
+/**
+ * Re-open every PDF the task produced before it reaches the user, so a bug or
+ * an unusual input can never hand out a corrupted file.
+ */
+async function validateOutputs(value: unknown): Promise<void> {
+  if (value instanceof Uint8Array) {
+    if (!isPdf(value)) return;
+    try {
+      const doc = await PDFDocument.load(value, { updateMetadata: false, ignoreEncryption: true });
+      if (doc.getPageCount() > 0) return;
+    } catch {
+      // fall through
+    }
+    throw new PdfOpError(
+      'OUTPUT_INVALID',
+      'The result could not be verified, so it was not saved. Please try again.',
+    );
+  }
+  if (Array.isArray(value)) for (const v of value) await validateOutputs(v);
+  else if (value && typeof value === 'object') for (const v of Object.values(value)) await validateOutputs(v);
+}
+
 self.onmessage = async (event: MessageEvent<PdfTaskRequest>) => {
   const { id, task, args } = event.data;
   try {
     const fn = PDF_TASKS[task as PdfTaskName] as (...a: unknown[]) => Promise<unknown>;
     if (!fn) throw new PdfOpError('UNSUPPORTED', `Unknown task: ${String(task)}`);
     const result = await fn(...(args as unknown[]));
+    await validateOutputs(result);
     const message: PdfTaskResponse = { id, ok: true, result };
     self.postMessage(message, [...new Set(transferables(result))]);
   } catch (err) {

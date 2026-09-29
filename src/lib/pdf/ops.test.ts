@@ -1,4 +1,12 @@
-import { degrees, PDFDocument, PDFName, StandardFonts } from 'pdf-lib';
+import {
+  decodePDFRawStream,
+  degrees,
+  PDFArray,
+  PDFDocument,
+  PDFName,
+  PDFRawStream,
+  StandardFonts,
+} from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
   addPageNumbers,
@@ -235,6 +243,52 @@ describe('imagesToPdf', () => {
     await expect(
       imagesToPdf([{ bytes: new Uint8Array([1, 2, 3]), type: 'image/jpeg' }], { pageSize: 'fit' }),
     ).rejects.toMatchObject({ code: 'UNSUPPORTED' });
+  });
+
+  // 2×1 red PNG (landscape)
+  const wide = Uint8Array.from(
+    atob(
+      'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR42mP8z8Dwn4GBgQEAFpgC/q5ZF4oAAAAASUVORK5CYII=',
+    ),
+    (c) => c.charCodeAt(0),
+  );
+  const contentOf = async (bytes: Uint8Array) => {
+    const doc = await PDFDocument.load(bytes);
+    const page = doc.getPage(0);
+    const contents = page.node.Contents();
+    const streams = contents instanceof PDFArray ? contents.asArray() : [contents];
+    return streams
+      .map((ref) => doc.context.lookup(ref!) as PDFRawStream)
+      .map((st) => new TextDecoder().decode(decodePDFRawStream(st).decode()))
+      .join('\n');
+  };
+
+  it('rotates images and swaps the page shape for sideways rotations', async () => {
+    const fit = await PDFDocument.load(
+      await imagesToPdf([{ bytes: wide, type: 'image/png', rotation: 90 }], { pageSize: 'fit' }),
+    );
+    expect(fit.getPage(0).getWidth()).toBeCloseTo(0.75);
+    expect(fit.getPage(0).getHeight()).toBeCloseTo(1.5);
+    // Auto orientation follows the rotated image: a wide image turned 90° gets a portrait page.
+    const a4 = await PDFDocument.load(
+      await imagesToPdf([{ bytes: wide, type: 'image/png', rotation: 90 }], { pageSize: 'a4' }),
+    );
+    expect(Math.round(a4.getPage(0).getWidth())).toBe(595);
+    const unrotated = await PDFDocument.load(
+      await imagesToPdf([{ bytes: wide, type: 'image/png' }], { pageSize: 'a4' }),
+    );
+    expect(Math.round(unrotated.getPage(0).getWidth())).toBe(842);
+  });
+
+  it('clips the image to the margins in fill mode', async () => {
+    const contain = await contentOf(
+      await imagesToPdf([{ bytes: wide, type: 'image/png' }], { pageSize: 'a4', marginMm: 10 }),
+    );
+    const cover = await contentOf(
+      await imagesToPdf([{ bytes: wide, type: 'image/png' }], { pageSize: 'a4', marginMm: 10, fit: 'cover' }),
+    );
+    expect(contain).not.toMatch(/\bW\b/);
+    expect(cover).toMatch(/re\s+W\s+n/);
   });
 });
 

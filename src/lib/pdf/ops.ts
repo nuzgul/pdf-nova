@@ -4,8 +4,13 @@
  * Never import DOM APIs here.
  */
 import {
+  clip,
   degrees,
   EncryptedPDFError,
+  endPath,
+  popGraphicsState,
+  pushGraphicsState,
+  rectangle,
   PDFDict,
   PDFDocument,
   PDFName,
@@ -27,7 +32,7 @@ import {
   type PageSizeId,
 } from './geometry';
 
-export type PdfErrorCode = 'ENCRYPTED' | 'INVALID_PDF' | 'INVALID_INPUT' | 'UNSUPPORTED';
+export type PdfErrorCode = 'ENCRYPTED' | 'INVALID_PDF' | 'INVALID_INPUT' | 'UNSUPPORTED' | 'OUTPUT_INVALID';
 
 export class PdfOpError extends Error {
   constructor(
@@ -480,6 +485,8 @@ export interface ImageInput {
   bytes: Uint8Array;
   /** Only JPEG and PNG can be embedded; convert other formats first. */
   type: 'image/jpeg' | 'image/png';
+  /** Extra clockwise rotation chosen by the user. */
+  rotation?: 0 | 90 | 180 | 270;
 }
 
 export interface ImagesToPdfOptions {
@@ -488,6 +495,8 @@ export interface ImagesToPdfOptions {
   orientation?: 'auto' | 'portrait' | 'landscape';
   /** Margin in mm. */
   marginMm?: number;
+  /** On fixed paper sizes: 'contain' shows the whole image, 'cover' fills the area and crops the overflow. */
+  fit?: 'contain' | 'cover';
 }
 
 export async function imagesToPdf(images: ImageInput[], options: ImagesToPdfOptions): Promise<Uint8Array> {
@@ -504,28 +513,57 @@ export async function imagesToPdf(images: ImageInput[], options: ImagesToPdfOpti
         'One of the images could not be read. Try re-saving it as JPG or PNG.',
       );
     }
-    // 96 DPI → points.
+    // 96 DPI → points. Rotated by 90/270 the image occupies a swapped box.
+    const rotation = ((img.rotation ?? 0) % 360) as 0 | 90 | 180 | 270;
+    const sideways = rotation === 90 || rotation === 270;
     const iw = embedded.width * 0.75;
     const ih = embedded.height * 0.75;
+    const vw = sideways ? ih : iw;
+    const vh = sideways ? iw : ih;
     let pw: number;
     let ph: number;
     if (options.pageSize === 'fit') {
-      pw = iw + margin * 2;
-      ph = ih + margin * 2;
+      pw = vw + margin * 2;
+      ph = vh + margin * 2;
     } else {
       const paper = PAGE_SIZES[options.pageSize];
       const landscape =
-        options.orientation === 'landscape' || ((options.orientation ?? 'auto') === 'auto' && iw > ih);
+        options.orientation === 'landscape' || ((options.orientation ?? 'auto') === 'auto' && vw > vh);
       pw = landscape ? paper.height : paper.width;
       ph = landscape ? paper.width : paper.height;
     }
     const page = doc.addPage([pw, ph]);
     const maxW = pw - margin * 2;
     const maxH = ph - margin * 2;
-    const scale = Math.min(maxW / iw, maxH / ih, options.pageSize === 'fit' ? 1 : Infinity);
-    const w = iw * scale;
-    const h = ih * scale;
-    page.drawImage(embedded, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
+    const cover = options.pageSize !== 'fit' && options.fit === 'cover';
+    const scale =
+      options.pageSize === 'fit'
+        ? 1
+        : cover
+          ? Math.max(maxW / vw, maxH / vh)
+          : Math.min(maxW / vw, maxH / vh);
+    // Visual box of the (rotated) image, centred in the content area.
+    const bw = vw * scale;
+    const bh = vh * scale;
+    const bx = (pw - bw) / 2;
+    const by = (ph - bh) / 2;
+    // Unrotated draw size, and the origin that puts the rotated image into the box
+    // (pdf-lib rotates counter-clockwise about the origin; we rotate clockwise).
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const origin =
+      rotation === 90
+        ? { x: bx, y: by + bh }
+        : rotation === 180
+          ? { x: bx + bw, y: by + bh }
+          : rotation === 270
+            ? { x: bx + bw, y: by }
+            : { x: bx, y: by };
+    if (cover) {
+      page.pushOperators(pushGraphicsState(), rectangle(margin, margin, maxW, maxH), clip(), endPath());
+    }
+    page.drawImage(embedded, { ...origin, width: dw, height: dh, rotate: degrees(-rotation) });
+    if (cover) page.pushOperators(popGraphicsState());
   }
   return save(doc);
 }

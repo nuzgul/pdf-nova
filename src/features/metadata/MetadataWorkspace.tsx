@@ -157,7 +157,9 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
                     placeholder="Leave empty to remove"
                   />
                 ))}
-              {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
+              {task.state.status === 'running' && (
+                <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
+              )}
               {task.state.status === 'error' && (
                 <ErrorNotice message={task.state.message} onDismiss={task.reset} />
               )}

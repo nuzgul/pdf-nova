@@ -5,6 +5,7 @@ import {
   ic_collections,
   ic_delete_sweep,
   ic_picture_as_pdf,
+  ic_rotate_right,
   ic_settings_suggest,
   ic_sort_by_alpha,
   ic_swap_vert,
@@ -28,14 +29,47 @@ import { formatBytes, pluralize } from '@/lib/utils/format';
 
 type PageSize = 'fit' | PageSizeId;
 type Orientation = 'auto' | 'portrait' | 'landscape';
+type Rotation = 0 | 90 | 180 | 270;
+type Fit = 'contain' | 'cover';
 const MARGINS = { none: 0, small: 10, large: 20 } as const;
 
 /** Object-URL backed image preview (revoked on unmount). */
-function ImagePreview({ file, alt, className }: { file: File; alt: string; className?: string }) {
+function ImagePreview({
+  file,
+  alt,
+  rotation,
+  fit,
+  aspect,
+}: {
+  file: File;
+  alt: string;
+  rotation: Rotation;
+  fit: Fit;
+  /** Tile height / width. */
+  aspect: number;
+}) {
   const url = useMemo(() => URL.createObjectURL(file), [file]);
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
-  // eslint-disable-next-line @next/next/no-img-element -- local blob preview, not an optimisable asset
-  return <img src={url} alt={alt} className={className} decoding="async" />;
+  const sideways = rotation === 90 || rotation === 270;
+  // Sideways, the image box is laid out with swapped dimensions, then rotated into place.
+  const style = {
+    width: sideways ? `${aspect * 100}%` : '100%',
+    height: sideways ? `${100 / aspect}%` : '100%',
+    transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+  };
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- local blob preview, not an optimisable asset
+    <img
+      src={url}
+      alt={alt}
+      style={style}
+      decoding="async"
+      className={cn(
+        'absolute top-1/2 left-1/2 max-w-none',
+        fit === 'cover' ? 'object-cover' : 'object-contain',
+      )}
+    />
+  );
 }
 
 /** Image to PDF — local JPG/PNG/WebP → PDF (layout follows the Stitch merge studio). */
@@ -49,6 +83,10 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
   const [pageSize, setPageSize] = useState<PageSize>('a4');
   const [orientation, setOrientation] = useState<Orientation>('auto');
   const [margin, setMargin] = useState<keyof typeof MARGINS>('small');
+  const [fit, setFit] = useState<Fit>('contain');
+  const [rotations, setRotations] = useState<Record<string, Rotation>>({});
+  const rotate = (id: string) =>
+    setRotations((r) => ({ ...r, [id]: (((r[id] ?? 0) + 90) % 360) as Rotation }));
   const [name, setName] = useState('images');
   const task = useTask<{ files: ResultFile[]; checksum: string }>();
   const total = files.reduce((n, f) => n + f.file.size, 0);
@@ -67,7 +105,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
       for (const [i, f] of files.entries()) {
         step(`Preparing image ${i + 1} of ${files.length}…`);
         try {
-          prepared.push(await prepareImage(f.file));
+          prepared.push({ ...(await prepareImage(f.file)), rotation: rotations[f.id] ?? 0 });
         } catch {
           throw new UserFacingError(`“${f.file.name}” could not be read. Try re-saving it as JPG or PNG.`);
         }
@@ -77,6 +115,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
         pageSize,
         orientation,
         marginMm: MARGINS[margin],
+        fit,
       });
       const checksum = await sha256Hex(bytes);
       const file = {
@@ -196,20 +235,36 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                 {files.map((f, i) => (
                   <li key={f.id} className="flex flex-col gap-1">
                     <div
-                      className="flex items-center justify-center overflow-hidden rounded-md bg-white shadow-md ring-1 ring-surface-container-high"
+                      className="relative overflow-hidden rounded-md bg-white shadow-md ring-1 ring-surface-container-high"
                       style={{
                         aspectRatio: previewAspect ? `1 / ${previewAspect}` : '3 / 4',
                         padding: `${MARGINS[margin] / 2}%`,
                       }}
                     >
-                      <ImagePreview
-                        file={f.file}
-                        alt={`Page ${i + 1}: ${f.file.name}`}
-                        className="max-h-full max-w-full object-contain"
-                      />
+                      <div className="relative h-full w-full overflow-hidden">
+                        <ImagePreview
+                          file={f.file}
+                          alt={`Page ${i + 1}: ${f.file.name}`}
+                          rotation={rotations[f.id] ?? 0}
+                          fit={pageSize === 'fit' ? 'contain' : fit}
+                          aspect={previewAspect ?? 4 / 3}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => rotate(f.id)}
+                        aria-label={`Rotate page ${i + 1} clockwise`}
+                        title="Rotate 90°"
+                        className="absolute top-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-surface-container-lowest/90 text-primary shadow-sm hover:bg-surface-container-high"
+                      >
+                        <SvgIcon d={ic_rotate_right} size={16} />
+                      </button>
                     </div>
                     <span className="text-center text-[11px] font-semibold text-on-surface">
                       Page {i + 1}
+                      {(rotations[f.id] ?? 0) > 0 && (
+                        <span className="font-normal text-on-surface-variant"> • {rotations[f.id]}°</span>
+                      )}
                     </span>
                   </li>
                 ))}
@@ -246,6 +301,23 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                 ]}
               />
             </div>
+            <div className={cn('flex flex-col gap-1.5', pageSize === 'fit' && 'opacity-50')}>
+              <span className="text-label-md font-medium text-on-surface">Image placement</span>
+              <Segmented<Fit>
+                label="Image placement"
+                value={fit}
+                onChange={setFit}
+                options={[
+                  { value: 'contain', label: 'Fit whole image', disabled: pageSize === 'fit' },
+                  { value: 'cover', label: 'Fill page', disabled: pageSize === 'fit' },
+                ]}
+              />
+              {fit === 'cover' && pageSize !== 'fit' && (
+                <span className="text-body-sm text-on-surface-variant">
+                  Edges that don’t fit are cropped.
+                </span>
+              )}
+            </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-label-md font-medium text-on-surface">Margin</span>
               <Segmented<keyof typeof MARGINS>
@@ -264,7 +336,9 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
               JPG and PNG images are embedded without recompression. Phone photos are rotated upright
               automatically.
             </p>
-            {task.state.status === 'running' && <ProcessingNotice step={task.state.step} />}
+            {task.state.status === 'running' && (
+              <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
+            )}
             {task.state.status === 'error' && (
               <ErrorNotice message={task.state.message} onDismiss={task.reset} />
             )}
