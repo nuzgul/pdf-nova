@@ -1,6 +1,6 @@
 # Tool status
 
-_Last audit: 2026-10-01 · source of truth: `src/features/tools/registry/*.ts`_
+_Last audit: 2026-10-01 (Claude, office conversions + translate) · source of truth: `src/features/tools/registry/*.ts`_
 
 | Icon | Meaning                                                                                                    |
 | ---- | ---------------------------------------------------------------------------------------------------------- |
@@ -17,6 +17,44 @@ These statuses describe implementation, not a blanket production certification. 
 unavailable when all visitors are Free; setting a key alone does not enable accounts or upgrades.
 Cloud workspaces now forward cancellation to requests, but live provider cancellation and non-PDF outputs
 remain unverified. OCR startup failure/cancellation recovery passes production browser tests.
+
+## Office conversions on the device and Translate — 2026-10-01
+
+**45 tools: 35 run in the browser, 10 need a provider, none unbuilt.** New in this round:
+
+- **PDF to Excel — 🟡 Local.** Text runs → lines → cells; table regions are split into columns by
+  x-interval, numbers become numeric cells (thousands separators, bracket negatives, currency, European
+  format, percent; codes, dates and phone numbers stay text). Workbook written with fflate and re-opened
+  before saving; "sheet per page" or "one sheet". Limits: merged cells, borders and colours are not copied;
+  scans need OCR first (detected). Tests: unit `pdf-tables` (5), `xlsx` (3, incl. LibreOffice opens the
+  workbook and reads the values); e2e `pdf-to-excel.spec` (3).
+- **PDF to PowerPoint — 🟡 Local.** One slide per page. Each page is rendered with and without its text
+  operators (pdf.js `operationsFilter`); the difference gives every run's colour and the text-free render
+  becomes the slide background. Text returns as text boxes with original size, weight, italics (also
+  synthetic slants), colour, rotation and position; lines sharing an edge and pitch become one box with a
+  paragraph per line. "Exact look" keeps pages as pictures. PPTX written with fflate (no new dependency).
+  Verified: OOXML schema validator and python-pptx open the output; LibreOffice round trip of a python-pptx
+  deck (title slide, bullets + photo, native chart) compared side by side with the source. Limits: pictures,
+  shapes and charts stay one background picture (not editable objects); embedded fonts are replaced by the
+  closest Office font; slides take the first page's size; reading the render's operator list uses a pdf.js
+  internal (`_intentStates`) — if it disappears the page is kept as a picture, and the e2e test fails.
+  Tests: unit `pptx` (4, incl. LibreOffice opens the deck and places text), `slide-layout` (5);
+  e2e `pdf-to-powerpoint.spec` (2: text lifted with colour/bold/rotation, background has no text but keeps
+  the drawing, letterboxed portrait page, picture-only page reported; exact-look mode).
+- **Translate PDF — ☁ (needs `ANTHROPIC_API_KEY`; Pro).** Paragraphs, headings and list items are rebuilt
+  in the browser (the PDF→Word structure pass); only that text is sent in batches (≤ 12,000 characters, two
+  at a time) to `POST /api/ai/translate`, which asks Claude for page-aligned JSON (structured outputs) and
+  rejects incomplete answers. 45 target languages, automatic source detection, right-to-left output,
+  side-by-side review, Word (headings/lists) and text export. A failed batch keeps finished pages and
+  "Continue translating" sends only the rest. Tests: unit `translate` (5: validation, prompt, reply
+  checking), `translate/markup` (3); e2e `translate.spec` (2, run in a build with an AI key and Pro visitor
+  plan; the provider call is replaced at the network boundary). **Not run against the live API here.**
+- Shared fixes (PDF to Word benefits too): pdf.js whitespace items no longer bridge column gaps; run size
+  ignores slant/condensing; synthetic italics detected; `DejaVu` font names kept intact.
+
+Checks: lint, typecheck, build pass. Unit **207 passed** (LibreOffice integration included). Browser suite
+**109 passed, 2 skipped** (Translate, which needs an AI-configured build — both pass in that build).
+**30 bundle checks** pass (new: `/pdf-to-excel`, `/pdf-to-powerpoint`, `/translate-pdf`).
 
 ## Local tool completion — 2026-10-01
 
@@ -98,22 +136,22 @@ work and should be read together with these additions.
 
 ## Convert
 
-| Tool              | Status | Local/Cloud | Library/Provider                                            | Tests                                                                                                                 | Known limitation                                                                                                                                                                                                |
-| ----------------- | ------ | ----------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PDF to Word       | 🟡     | Local       | pdf.js text + operator list, `docx`                         | e2e `pdf-to-word.spec` (3): DOCX unzipped, headings/paragraphs/lists/bold/images/page breaks checked; opens in Writer | Tables, text colour, multi-column layout and exact positions are not reproduced. Scans need OCR first (detected). A cloud "high fidelity" engine appears when a PDF→DOCX provider (CloudConvert) is configured. |
-| Word to PDF       | ☁      | Cloud       | LibreOffice (`LIBREOFFICE_PATH`), Gotenberg or CloudConvert | Integration `libreoffice.test` (6), e2e `word-to-pdf.spec` (2) — **with LibreOffice**                                 | Needs a server with LibreOffice (not serverless). Fonts missing on the server are substituted. Gotenberg/CloudConvert paths untested (no credentials).                                                          |
-| Excel to PDF      | ☁      | Cloud       | same as Word to PDF                                         | Integration `libreoffice.test` (xlsx → PDF text checked)                                                              | As above.                                                                                                                                                                                                       |
-| PowerPoint to PDF | ☁      | Cloud       | same as Word to PDF                                         | Integration `libreoffice.test` (pptx → PDF text checked)                                                              | As above.                                                                                                                                                                                                       |
-| HTML to PDF       | ☁      | Cloud       | Gotenberg or CloudConvert                                   | API contract only                                                                                                     | Not tested against a real provider. LibreOffice path deliberately excluded (remote resources).                                                                                                                  |
-| PDF to Excel      | ☁      | Cloud       | CloudConvert                                                | API contract only                                                                                                     | Not tested against the real provider.                                                                                                                                                                           |
-| PDF to PowerPoint | ☁      | Cloud       | CloudConvert                                                | API contract only                                                                                                     | Not tested against the real provider.                                                                                                                                                                           |
-| PDF to PDF/A      | ☁      | Cloud       | Gotenberg                                                   | API contract only                                                                                                     | Not tested against the real provider.                                                                                                                                                                           |
-| PDF to JPG / PNG  | ✅     | Local       | pdf.js (with self-hosted WASM decoders)                     | e2e `convert-stamp.spec` (2), `pdf-assets.spec`                                                                       | Capped at ~36 MP per page (browser canvas limit).                                                                                                                                                               |
-| Image to PDF      | ✅     | Local       | pdf-lib                                                     | e2e `convert-stamp.spec` (2): rotation, fit/fill                                                                      | JPG and PNG are embedded as-is (JPEG EXIF rotation applied); WebP/GIF/BMP are re-encoded to PNG (GIF: first frame).                                                                                             |
-| PDF to Text       | ✅     | Local       | pdf.js                                                      | e2e `page-tools.spec`, unit `text`                                                                                    | Scans have no text (links to OCR).                                                                                                                                                                              |
-| OCR PDF           | ✅     | Local       | tesseract.js 7 (LSTM, WASM), self-hosted models             | e2e `ocr.spec` (8): EN/FR/ES/DE/IT/AR recall ≥ 0.8 on screen **and** in the PDF text layer; mixed PDFs; JPX scans     | Up to 3 languages per run; ~2–6 s per page; handwriting not supported. First use downloads the language model (2–12 MB, then cached).                                                                           |
-| Searchable PDF    | ✅     | Local       | same as OCR PDF                                             | as above                                                                                                              | as above                                                                                                                                                                                                        |
-| Scan to PDF       | 🟡     | Local       | Camera/canvas + pdf-lib                                     | `new-tools.spec`: imported photo and simulated camera output                                                          | Manual crop only; no perspective correction; physical-device camera coverage remains.                                                                                                                           |
+| Tool              | Status | Local/Cloud | Library/Provider                                             | Tests                                                                                                                 | Known limitation                                                                                                                                                                                                |
+| ----------------- | ------ | ----------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PDF to Word       | 🟡     | Local       | pdf.js text + operator list, `docx`                          | e2e `pdf-to-word.spec` (3): DOCX unzipped, headings/paragraphs/lists/bold/images/page breaks checked; opens in Writer | Tables, text colour, multi-column layout and exact positions are not reproduced. Scans need OCR first (detected). A cloud "high fidelity" engine appears when a PDF→DOCX provider (CloudConvert) is configured. |
+| Word to PDF       | ☁      | Cloud       | LibreOffice (`LIBREOFFICE_PATH`), Gotenberg or CloudConvert  | Integration `libreoffice.test` (6), e2e `word-to-pdf.spec` (2) — **with LibreOffice**                                 | Needs a server with LibreOffice (not serverless). Fonts missing on the server are substituted. Gotenberg/CloudConvert paths untested (no credentials).                                                          |
+| Excel to PDF      | ☁      | Cloud       | same as Word to PDF                                          | Integration `libreoffice.test` (xlsx → PDF text checked)                                                              | As above.                                                                                                                                                                                                       |
+| PowerPoint to PDF | ☁      | Cloud       | same as Word to PDF                                          | Integration `libreoffice.test` (pptx → PDF text checked)                                                              | As above.                                                                                                                                                                                                       |
+| HTML to PDF       | ☁      | Cloud       | Gotenberg or CloudConvert                                    | API contract only                                                                                                     | Not tested against a real provider. LibreOffice path deliberately excluded (remote resources).                                                                                                                  |
+| PDF to Excel      | 🟡     | Local       | pdf.js text positions, fflate (XLSX writer)                  | Unit `pdf-tables` (5), `xlsx` (3, LibreOffice opens it); e2e `pdf-to-excel.spec` (3)                                  | Columns come from text alignment; merged cells, borders and colours are not copied. Scans need OCR first. Optional cloud engine with CloudConvert (Pro).                                                        |
+| PDF to PowerPoint | 🟡     | Local       | pdf.js (two renders + operator filter), fflate (PPTX writer) | Unit `pptx` (4), `slide-layout` (5); e2e `pdf-to-powerpoint.spec` (2); schema-validated, LibreOffice round trip       | Text is editable; pictures/shapes/charts stay one background picture. Fonts replaced by the closest Office font. Slides use the first page's size. Optional cloud engine with CloudConvert (Pro).               |
+| PDF to PDF/A      | ☁      | Cloud       | Gotenberg                                                    | API contract only                                                                                                     | Not tested against the real provider.                                                                                                                                                                           |
+| PDF to JPG / PNG  | ✅     | Local       | pdf.js (with self-hosted WASM decoders)                      | e2e `convert-stamp.spec` (2), `pdf-assets.spec`                                                                       | Capped at ~36 MP per page (browser canvas limit).                                                                                                                                                               |
+| Image to PDF      | ✅     | Local       | pdf-lib                                                      | e2e `convert-stamp.spec` (2): rotation, fit/fill                                                                      | JPG and PNG are embedded as-is (JPEG EXIF rotation applied); WebP/GIF/BMP are re-encoded to PNG (GIF: first frame).                                                                                             |
+| PDF to Text       | ✅     | Local       | pdf.js                                                       | e2e `page-tools.spec`, unit `text`                                                                                    | Scans have no text (links to OCR).                                                                                                                                                                              |
+| OCR PDF           | ✅     | Local       | tesseract.js 7 (LSTM, WASM), self-hosted models              | e2e `ocr.spec` (8): EN/FR/ES/DE/IT/AR recall ≥ 0.8 on screen **and** in the PDF text layer; mixed PDFs; JPX scans     | Up to 3 languages per run; ~2–6 s per page; handwriting not supported. First use downloads the language model (2–12 MB, then cached).                                                                           |
+| Searchable PDF    | ✅     | Local       | same as OCR PDF                                              | as above                                                                                                              | as above                                                                                                                                                                                                        |
+| Scan to PDF       | 🟡     | Local       | Camera/canvas + pdf-lib                                      | `new-tools.spec`: imported photo and simulated camera output                                                          | Manual crop only; no perspective correction; physical-device camera coverage remains.                                                                                                                           |
 
 ## Edit, sign, annotate
 
@@ -172,13 +210,13 @@ unverified without a configured, entitled provider; fixed-format routes do not i
 
 ## AI (need `ANTHROPIC_API_KEY`; Pro)
 
-| Tool            | Status | Local/Cloud      | Library/Provider                  | Tests                                    | Known limitation                                                                       |
-| --------------- | ------ | ---------------- | --------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------- |
-| Ask PDF         | ☁      | Text sent to API | Anthropic API, per-page citations | API contract; UI with a mocked `/api/ai` | Not run against the live API here. Scans need OCR first (only extracted text is sent). |
-| Ask Across PDFs | ☁      | Text sent to API | Anthropic API                     | as above                                 | Up to 5 PDFs.                                                                          |
-| Summarize PDF   | ☁      | Text sent to API | Anthropic API                     | as above                                 | Long documents are rejected rather than silently truncated.                            |
-| AI Study Guide  | ☁      | Text sent to API | Anthropic API                     | as above                                 | —                                                                                      |
-| Translate PDF   | 🔴     | —                | —                                 | —                                        | Not built.                                                                             |
+| Tool            | Status | Local/Cloud      | Library/Provider                  | Tests                                                                                                           | Known limitation                                                                                                           |
+| --------------- | ------ | ---------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Ask PDF         | ☁      | Text sent to API | Anthropic API, per-page citations | API contract; UI with a mocked `/api/ai`                                                                        | Not run against the live API here. Scans need OCR first (only extracted text is sent).                                     |
+| Ask Across PDFs | ☁      | Text sent to API | Anthropic API                     | as above                                                                                                        | Up to 5 PDFs.                                                                                                              |
+| Summarize PDF   | ☁      | Text sent to API | Anthropic API                     | as above                                                                                                        | Long documents are rejected rather than silently truncated.                                                                |
+| AI Study Guide  | ☁      | Text sent to API | Anthropic API                     | as above                                                                                                        | —                                                                                                                          |
+| Translate PDF   | ☁      | Text sent to API | Anthropic API, structured JSON    | Unit `translate` (5), `markup` (3); e2e `translate.spec` (2) with the provider replaced at the network boundary | Not run against the live API here. Layout, pictures and tables are not recreated (Word/text export). Scans need OCR first. |
 
 ## Other requested tools
 

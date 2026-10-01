@@ -1,6 +1,27 @@
 # Handoff — PDF NOVA web
 
-_Last updated: 2026-10-01 · current continuation `codex/seo-continuation`_
+_Last updated: 2026-10-01 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
+
+## Site-wide theme, PDF→Excel, PDF→PowerPoint, Translate — 2026-10-01 (Claude)
+
+Branch `claude/inspiring-galileo-9g9wm8`, draft PR nuzgul/pdf-nova#1. Codex's local work (`codex-local`)
+is merged in. **45 tools: 35 run in the browser, 10 need a provider, none unbuilt.**
+
+- **Theme:** the whole site now uses the homepage look — vermilion `#a3000a`/`#c9201d` on ivory `#fbf9f6`,
+  hairline borders, Space Grotesk headings + Hanken Grotesk body (self-hosted), 64 px drafting grid and the
+  compass watermark (`src/components/brand/Geometry.tsx`). Tokens in `src/styles/tokens.css`.
+- **PDF to Excel** and **PDF to PowerPoint** now run on the device (free, `convert.office-local`); the
+  CloudConvert path stays as an optional Pro "high fidelity" engine. **Translate PDF** is built on the AI
+  provider (`/api/ai/translate`). Details, limits and tests: [TOOL_STATUS.md](./TOOL_STATUS.md).
+- Checks: unit 207 passed; browser 109 passed + 2 Translate tests that pass in an AI-configured build;
+  30 bundle checks pass. Build e2e with `LIBREOFFICE_PATH=/usr/bin/soffice` for the Word→PDF specs, and
+  with `ANTHROPIC_API_KEY=<any> ANONYMOUS_PLAN=pro` to run the Translate specs.
+
+Next (user requests, in order): Edit PDF — select and move existing text without editing it first, and
+edit whole paragraphs rather than single lines; homepage — turn "Explore all 45 tools" into a smooth
+looping left-to-right slider. Then: run Translate against the live API once a key is available.
+
+Open questions for the user: final brand name (homepage says "PDF NOVA"); keep or remove `docs/conversation.md`.
 
 ## Approved architectural homepage — 2026-10-01
 
@@ -284,7 +305,8 @@ Provider setup: [BACKEND_REQUIRED.md](./BACKEND_REQUIRED.md).
 
 ## 1. Where things stand
 
-**45 tools: 29 work in the browser, 11 need a provider, 5 not built.** Every working tool is covered by an
+**45 tools: 35 work in the browser, 10 need a provider, none unbuilt** (updated 2026-10-01; the table below
+predates Codex's four tools and this round — see the top section). Every working tool is covered by an
 end-to-end test that checks the real output file.
 
 | Area                                | State                                                                                                                                                                                                         |
@@ -381,7 +403,7 @@ pixel-compared. **Adapted** = layout kept, invented data replaced with real or h
 | form_builder_interactive_acroforms_studio | `/fill-pdf-form` (builder: remaining)                 | Fill: functional UI, **not compared**. Builder: **Remaining**                               |
 | redact_sanitize_privacy_studio            | `/redact-pdf`                                         | Adapted; compliance badges/telemetry omitted; **not pixel-compared**                        |
 | compare_pdfs_diff_studio                  | `/compare-pdf`                                        | **Remaining**                                                                               |
-| translate_multilingual_dual_pane_studio   | `/translate-pdf`                                      | **Remaining**                                                                               |
+| translate_multilingual_dual_pane_studio   | `/translate-pdf`                                      | Functional UI (side-by-side review), **not compared**                                       |
 | high_speed_scanner_capture_review_studio  | `/scan-to-pdf`                                        | **Remaining**                                                                               |
 | hardware_scanner_capture_enclave          | `/scan-to-pdf`                                        | **Remaining**                                                                               |
 | create_pdf_template_gallery               | `/create-pdf`                                         | **Remaining**                                                                               |

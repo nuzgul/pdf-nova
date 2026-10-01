@@ -2,16 +2,8 @@
 
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { loadPdfJs, openPdf } from '@/lib/pdf/render';
-import {
-  bodySize,
-  buildBlocks,
-  buildLines,
-  cleanFontName,
-  fontClass,
-  runGeometry,
-  type Block,
-  type TextPiece,
-} from './pdf-structure';
+import { pageTextPieces } from './pdf-blocks';
+import { bodySize, buildBlocks, buildLines, type Block } from './pdf-structure';
 
 export interface DocxOptions {
   /** 0-based page indices; all pages when omitted. */
@@ -63,39 +55,6 @@ const multiply = (m: Matrix, n: Matrix): Matrix => [
   m[0] * n[4] + m[2] * n[5] + m[4],
   m[1] * n[4] + m[3] * n[5] + m[5],
 ];
-
-async function textPieces(page: PDFPageProxy): Promise<TextPiece[]> {
-  const viewport = page.getViewport({ scale: 1 });
-  const content = await page.getTextContent();
-  // Real font names (for bold/italic and family) come from the loaded fonts.
-  const pieces: TextPiece[] = [];
-  for (const it of content.items) {
-    if (!('str' in it) || !it.str) continue;
-    const m = multiply(viewport.transform as Matrix, it.transform as Matrix);
-    // Only horizontal text is flowed; rotated text is kept in reading order as a paragraph.
-    const { size, oblique } = runGeometry(m);
-    const style = content.styles[it.fontName];
-    let realName = it.fontName;
-    try {
-      const font = page.commonObjs.has(it.fontName) ? page.commonObjs.get(it.fontName) : null;
-      if (font?.name) realName = font.name;
-    } catch {
-      // font object not resolved — fall back to the style name
-    }
-    const cls = fontClass(style?.fontFamily, realName);
-    pieces.push({
-      str: it.str,
-      x: m[4],
-      y: m[5],
-      width: it.width * viewport.scale,
-      size: Math.round(size * 10) / 10,
-      bold: /bold|black|heavy|semibold|demi/i.test(realName),
-      italic: oblique || /italic|oblique/i.test(realName),
-      font: cleanFontName(realName, cls),
-    });
-  }
-  return pieces;
-}
 
 async function objAsync(page: PDFPageProxy, id: string): Promise<unknown> {
   const store = id.startsWith('g_') ? page.commonObjs : page.objs;
@@ -229,7 +188,7 @@ export async function pdfToDocx(file: Blob, options: DocxOptions): Promise<DocxR
     if (options.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
     const page = await doc.getPage(index + 1);
     const viewport = page.getViewport({ scale: 1 });
-    const lines = buildLines(await textPieces(page));
+    const lines = buildLines(await pageTextPieces(page));
     const body = bodySize(lines);
     const blocks: (Block | (PlacedImage & { kind: 'image' }))[] = buildBlocks(lines, viewport.width, body);
     const hasText = blocks.length > 0;

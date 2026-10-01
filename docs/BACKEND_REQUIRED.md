@@ -17,11 +17,11 @@ See [self-hosted setup](./SELF_HOSTED_CONVERSION.md) and `deploy/compose.gotenbe
 No working conversion runtime is available on the current Windows workstation, so current integration
 tests are skipped. Historical LibreOffice evidence below is from the earlier Claude environment.
 
-| Variable               | Provider                                                                             | Unlocks                                             |
-| ---------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| `GOTENBERG_URL`        | [Gotenberg](https://gotenberg.dev) 8.x, self-hosted Docker (`gotenberg/gotenberg:8`) | Word/Excel/PowerPoint/HTML → PDF, PDF → PDF/A       |
-| `LIBREOFFICE_PATH`     | LibreOffice installed on the app server, e.g. `/usr/bin/soffice`                     | Word/Excel/PowerPoint → PDF                         |
-| `CLOUDCONVERT_API_KEY` | [CloudConvert](https://cloudconvert.com) API v2                                      | PDF → Word/Excel/PowerPoint, plus Office/HTML → PDF |
+| Variable               | Provider                                                                             | Unlocks                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `GOTENBERG_URL`        | [Gotenberg](https://gotenberg.dev) 8.x, self-hosted Docker (`gotenberg/gotenberg:8`) | Word/Excel/PowerPoint/HTML → PDF, PDF → PDF/A                                                               |
+| `LIBREOFFICE_PATH`     | LibreOffice installed on the app server, e.g. `/usr/bin/soffice`                     | Word/Excel/PowerPoint → PDF                                                                                 |
+| `CLOUDCONVERT_API_KEY` | [CloudConvert](https://cloudconvert.com) API v2                                      | Optional Pro high-fidelity PDF → Word/Excel/PowerPoint (all three also run locally), plus Office/HTML → PDF |
 
 - Code: `src/services/conversion/` (`gotenberg.ts`, `libreoffice.ts`, `cloudconvert.ts`, routing in `index.ts`).
   Preference order: Gotenberg, LibreOffice, CloudConvert (first that supports the conversion).
@@ -88,6 +88,10 @@ Worker requirements:
 
 - Code: `src/services/ai/` (`anthropic.ts` provider, `validate.ts` input limits, `types.ts` shared contract).
 - Route: `POST /api/ai` (JSON). The browser extracts page text with pdf.js. **Only text is sent**, never the PDF.
+- Route: `POST /api/ai/translate` (JSON, Translate PDF). The browser sends page text in batches of at most
+  12,000 characters (server limit 16,000, 40 items); Claude returns page-aligned JSON via structured outputs.
+  Incomplete answers are rejected (`PROVIDER_ERROR`), over-long ones return `PAYLOAD_TOO_LARGE` and the
+  client splits the batch. Entitlement `ai.translate` (Pro).
 - Each page is one content block of a `document` with citations enabled, so answers return
   `content_block_location` citations that map to exact page numbers (shown as clickable page chips).
 - The request uses the official SDK (`@anthropic-ai/sdk`), streams server-side and returns the final message.
@@ -140,6 +144,6 @@ Integration points already in place:
   `plans.ts`) need direct-to-storage presigned uploads (S3) plus an async job using the temp store above. Some
   serverless platforms also cap request bodies (e.g. ~4.5 MB on Vercel Functions), which forces the same design.
 - `aiDailyRequests` in `plans.ts` is not enforced yet — it needs accounts + a counter store.
-- Route timeouts: `/api/convert` declares `maxDuration = 120`, `/api/process/*` and `/api/ai` declare `300`.
+- Route timeouts: `/api/convert` declares `maxDuration = 120`, `/api/process/*`, `/api/ai` and `/api/ai/translate` declare `300`.
 - Logging rule, enforced in code review: log **what failed where** (route, provider, HTTP status). Never log
   document text, file names, passwords or request bodies.

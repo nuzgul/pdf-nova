@@ -65,7 +65,7 @@ describe('deployment tool availability', () => {
       expect(isToolAvailable(getTool('ask-pdf')!)).toBe(true);
       expect(isConversionAvailable(getTool('pdf-to-powerpoint')!)).toBe(true);
       expect(isToolAvailable(getTool('pdf-to-pdfa')!)).toBe(false);
-      expect(isToolAvailable(getTool('translate-pdf')!)).toBe(false);
+      expect(isToolAvailable(getTool('translate-pdf')!)).toBe(true);
     },
   );
 

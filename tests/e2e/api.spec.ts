@@ -24,12 +24,22 @@ test('cloud routes answer NOT_CONFIGURED without credentials', async ({ request 
     multipart: { file: { name: 'a.pdf', mimeType: 'application/pdf', buffer: pdf } },
   });
   expect(ocr.status()).toBe(503);
+});
 
+test('AI routes answer NOT_CONFIGURED without a key', async ({ request }) => {
+  test.skip(Boolean(process.env.ANTHROPIC_API_KEY), 'AI provider configured');
   const ai = await request.post('/api/ai', {
     data: { tool: 'ask-pdf', documents: [{ title: 'a', pages: [{ page: 1, text: 'hi' }] }], question: 'q' },
   });
   expect(ai.status()).toBe(503);
   expect(ai.headers()['cache-control']).toBe('no-store');
+
+  const translate = await request.post('/api/ai/translate', {
+    data: { tool: 'translate-pdf', target: 'fr', source: 'auto', items: [{ id: 0, text: 'Hello' }] },
+  });
+  expect(translate.status()).toBe(503);
+  expect((await translate.json()).error.code).toBe('NOT_CONFIGURED');
+  expect(translate.headers()['cache-control']).toBe('no-store');
 });
 
 test('invalid requests get a typed 400', async ({ request }) => {

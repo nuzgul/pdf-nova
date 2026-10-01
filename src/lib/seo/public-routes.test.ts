@@ -85,6 +85,6 @@ describe('deployment sitemap and metadata', () => {
     vi.stubEnv('ANONYMOUS_PLAN', 'pro');
     expect(publicRoutes().map((r) => r.path)).toContain('/ask-pdf');
     expect(publicRoutes().map((r) => r.path)).not.toContain('/pdf-to-pdfa');
-    expect(publicRoutes().map((r) => r.path)).not.toContain('/translate-pdf');
+    expect(publicRoutes().map((r) => r.path)).toContain('/translate-pdf');
   });
 });

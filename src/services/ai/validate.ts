@@ -1,5 +1,12 @@
 import 'server-only';
 import { ApiError } from '@/services/api/errors';
+import {
+  languageByCode,
+  TRANSLATE_LIMITS,
+  type Language,
+  type TranslateItem,
+  type TranslateRequestBody,
+} from './translate-types';
 import { AI_LIMITS, AI_TOOLS, type AiDocument, type AiRequestBody, type AiTask, type AiTurn } from './types';
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -64,4 +71,35 @@ export function parseAiRequest(body: unknown): {
     }
   }
   return { tool, task, documents: docs, question: q, history: turns };
+}
+
+/** Validates an /api/ai/translate request body (one batch of a document). */
+export function parseTranslateRequest(body: unknown): {
+  target: Language;
+  source: Language | null;
+  items: TranslateItem[];
+} {
+  if (!isRecord(body)) throw bad('Expected a JSON body.');
+  const { tool, target, source, items } = body as Partial<Record<keyof TranslateRequestBody, unknown>>;
+  if (tool !== 'translate-pdf') throw bad('Unknown AI tool.');
+  const to = typeof target === 'string' ? languageByCode(target) : undefined;
+  if (!to) throw bad('Choose a language to translate into.');
+  const from = source === 'auto' || source === undefined ? null : languageByCode(String(source));
+  if (from === undefined) throw bad('Unknown source language.');
+  if (!Array.isArray(items) || items.length === 0) throw bad('Nothing to translate.');
+  if (items.length > TRANSLATE_LIMITS.items) throw bad('Too many pages in one request.');
+  const seen = new Set<number>();
+  let chars = 0;
+  const parsed = items.map((it) => {
+    if (!isRecord(it) || typeof it.text !== 'string' || !Number.isInteger(it.id) || seen.has(it.id as number))
+      throw bad('Invalid page data.');
+    seen.add(it.id as number);
+    chars += it.text.length;
+    return { id: it.id as number, text: it.text };
+  });
+  if (!parsed.some((it) => it.text.trim()))
+    throw bad('No text was found. If the PDF is a scan, run OCR PDF first.');
+  if (chars > TRANSLATE_LIMITS.requestChars)
+    throw new ApiError('PAYLOAD_TOO_LARGE', 'This part of the document is too long to translate in one go.');
+  return { target: to, source: from, items: parsed };
 }

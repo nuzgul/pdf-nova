@@ -33,6 +33,9 @@ const MARKERS = {
   'redact workspace': 'marks are see-through here',
   'fill-form workspace': 'Flatten the form',
   'repair workspace': 'Repair report',
+  'pdf-to-excel workspace': 'Workbook layout',
+  'pdf-to-powerpoint workspace': 'Pictures, shapes and backgrounds stay',
+  'translate workspace': 'Continue translating',
   qpdf: 'qpdf.wasm',
 };
 
@@ -60,6 +63,9 @@ const ROUTES = {
   '/redact-pdf': ['redact workspace'],
   '/fill-pdf-form': ['fill-form workspace'],
   '/repair-pdf': ['repair workspace'],
+  '/pdf-to-excel': ['pdf-to-excel workspace'],
+  '/pdf-to-powerpoint': ['pdf-to-powerpoint workspace'],
+  '/translate-pdf': ['translate workspace'],
   '/create-pdf': [],
   '/compare-pdf': [],
   '/pdf-form-builder': [],

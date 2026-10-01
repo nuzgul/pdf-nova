@@ -46,6 +46,7 @@ export type WorkspaceKey =
   | 'pdf-to-word'
   | 'pdf-to-excel'
   | 'pdf-to-powerpoint'
+  | 'translate'
   | 'security'
   | 'redact'
   | 'fill-form'

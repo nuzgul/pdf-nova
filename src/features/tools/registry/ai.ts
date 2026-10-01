@@ -166,9 +166,9 @@ export const aiTools: ToolDefinition[] = [
     feature: 'ai.translate',
     processing: 'cloud',
     backend: 'ai',
-    status: 'planned',
-    workspace: 'unavailable',
-    summary: 'Translate PDF documents and compare side by side.',
+    status: 'needs-backend',
+    workspace: 'translate',
+    summary: 'Translate PDF text into 45 languages and compare side by side.',
     cta: 'Translate Now',
     accept: ACCEPT_PDF,
     stitchScreen: 'pdf_now_translate_multilingual_dual_pane_studio',
@@ -176,31 +176,38 @@ export const aiTools: ToolDefinition[] = [
     seo: {
       title: 'Translate PDF — AI Document Translation',
       description:
-        'Translate PDF documents into dozens of languages. Review the original and translation side by side, page by page, and export the translated text.',
+        'Translate the text of a PDF into 45 languages with AI. Review the original and the translation side by side, page by page, and download it as a Word document or text.',
       h1: 'Translate a PDF',
       intro:
-        'Translate contracts, manuals and research papers while keeping the page structure. Read the original and the translation side by side to check meaning as you go.',
+        'Translate contracts, manuals and research papers page by page. Headings, paragraphs and lists are kept, and you can read the original and the translation side by side before downloading it as Word or text.',
     },
     howTo: [
-      'Open a PDF.',
-      'Choose the target language.',
-      'Review the side-by-side translation and export it.',
+      'Open a PDF with selectable text (run OCR PDF first for scans).',
+      'Choose the language to translate into, and which pages.',
+      'Review the side-by-side translation and download it as Word or text.',
     ],
     benefits: [
       benefitAiPrivacy,
       {
         icon: 'view_column',
         title: 'Side-by-side review',
-        body: 'Original and translated pages are shown in parallel panes that scroll together.',
+        body: 'Each page shows the original and the translation next to each other, so you can check the meaning as you read.',
       },
       {
         icon: 'language',
-        title: 'Many languages',
-        body: 'Translate between major world languages, including right-to-left scripts.',
+        title: '45 languages',
+        body: 'Translate into major world languages, including right-to-left scripts such as Arabic and Hebrew. The source language is detected automatically.',
       },
     ],
     faqs: [
-      faqAiData,
+      {
+        q: 'What happens to my document?',
+        a: 'The text of your PDF is read in your browser and sent in parts through PDF NOVA to Anthropic to translate it; the file itself and its name are not sent. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
+      },
+      {
+        q: 'Is the page layout kept?',
+        a: 'Headings, paragraphs and list items are kept and exported as a Word document or plain text. The original page layout, pictures and tables are not recreated.',
+      },
       {
         q: 'Is machine translation good enough for legal documents?',
         a: 'It is useful for understanding content, but important legal or medical documents should be reviewed by a qualified human translator.',
