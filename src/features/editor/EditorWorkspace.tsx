@@ -44,21 +44,24 @@ import { handOffFiles } from '@/lib/files/handoff';
 import { prepareImage } from '@/lib/files/images';
 import { fileBytes, runPdfTaskWithProgress } from '@/lib/pdf/client';
 import {
+  BASELINE,
   objectBox,
   inkBounds,
   spacedMeasure,
+  TEXT_PADDING,
   linkError,
   textHeight,
   wrapText,
   type Box,
   type EditorObject,
+  type EmbeddedFont,
   type TextObject,
 } from '@/lib/pdf/editor-model';
 import { openPdf } from '@/lib/pdf/render';
 import { cn } from '@/lib/utils/cn';
 import { baseName, pluralize } from '@/lib/utils/format';
 import { measureFor, unsupportedChars } from './fonts';
-import { FONT_LIBRARY, libraryFont } from './font-library';
+import { FONT_ALIASES, FONT_LIBRARY, libraryFont } from './font-library';
 import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
@@ -82,7 +85,7 @@ const ALL_TOOLS: Record<ToolDef['id'], ToolDef> = {
     id: 'edit-text',
     label: 'Edit Text',
     icon: ic_edit_note,
-    hint: 'Click a line of existing text to replace it',
+    hint: 'Click existing text to edit the paragraph, or drag it to move it',
   },
   text: {
     id: 'text',
@@ -189,9 +192,10 @@ function normalize(o: EditorObject): EditorObject {
 /**
  * PDF editor — Stitch "Desktop PDF Editor Workspace". Adds text, images,
  * shapes, drawings, highlights, comments, links, whiteout and signatures on top
- * of the existing pages, all on this device. Existing text can be *replaced*
- * (the original line is covered and new text placed on top); true in-place
- * text reflow is not supported.
+ * of the existing pages, all on this device. Existing text is edited a
+ * paragraph at a time and can be dragged to a new place: the original is
+ * covered in the page colour and the new text box (which re-wraps) is drawn on
+ * top. The original content stays in the file; Redact PDF removes it.
  */
 export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const router = useRouter();
@@ -434,47 +438,113 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     if (t !== 'ink' && t !== 'highlight') setTool('select');
   }
 
-  async function onPickRun(run: TextRun) {
-    const cover = {
+  /**
+   * Replace existing text: cover the original with the page colour and put an
+   * editable text box on top in the same style. Paragraph boxes are just wide
+   * enough for the original lines in the replacement font, so the line breaks
+   * stay where they were until the text is edited.
+   */
+  function liftedObjects(run: TextRun, background: string, font?: EmbeddedFont, library?: string) {
+    const measure = spacedMeasure(measureFor(run.font, run.bold, run.italic, font), run.letterSpacing);
+    const widest = Math.max(...run.lines.map((l) => measure(l.text, run.size)));
+    const inner = (run.lines.length > 1 ? widest : Math.max(widest, run.w)) + 1;
+    const w = inner + TEXT_PADDING * 2;
+    const x =
+      run.align === 'center'
+        ? run.x + run.w / 2 - w / 2
+        : run.align === 'right'
+          ? run.x + run.w + TEXT_PADDING - w
+          : run.x - TEXT_PADDING;
+    const warnings = [
+      font && library
+        ? `Using the licensed ${library} library font${FONT_ALIASES[library] ? ` (${FONT_ALIASES[library]})` : ''}. The original PDF's embedded subset is not reused; check the result for version or metric differences.`
+        : run.styleWarning,
+      run.mixed ? 'This paragraph mixes styles; it is edited in its main style.' : undefined,
+    ].filter(Boolean);
+    const text: TextObject = {
+      ...textObject({ x, y: 0, w, h: 0 }, run.text, {
+        size: run.size,
+        font: run.font,
+        bold: run.bold,
+        italic: run.italic,
+        color: run.color,
+        letterSpacing: run.letterSpacing,
+        lineHeight: run.lineHeight,
+        align: run.align,
+        sourceFont: run.sourceFont,
+        styleWarning: warnings.length ? warnings.join(' ') : undefined,
+        embeddedFont: font,
+      }),
+      x,
+      w,
+      y: run.baseline - run.size * BASELINE - TEXT_PADDING,
+    };
+    const cover: EditorObject = {
       id: newId(),
-      type: 'whiteout' as const,
+      type: 'whiteout',
       page,
       x: run.x - 1,
       y: run.y - 1,
       w: run.w + 2,
       h: run.h + 2,
-      color: '#ffffff',
+      color: background,
     };
-    const text = textObject({ x: run.x - 2, y: run.baseline - run.size - 2, w: run.w + 4, h: 0 }, run.text, {
-      size: run.size,
-      font: run.font,
-      bold: run.bold,
-      italic: run.italic,
-      color: run.color,
-      letterSpacing: run.letterSpacing,
-      sourceFont: run.sourceFont,
-      styleWarning: run.styleWarning,
-    });
-    const originalName = (run.sourceFont ?? '')
+    return { cover, text: normalize(text) as TextObject };
+  }
+
+  /** Library fonts that match a source font, including metric-compatible stand-ins (Calibri → Carlito). */
+  function libraryMatch(sourceFont: string): string | undefined {
+    const name = sourceFont
       .replace(/^[A-Z]{6}\+/, '')
       .replace(/[^a-z]/gi, '')
       .toLowerCase();
-    const match = FONT_LIBRARY.find((name) =>
-      originalName.startsWith(name.replaceAll(' ', '').toLowerCase()),
-    );
-    if (match) {
-      try {
-        text.embeddedFont = await libraryFont(match, run.bold, run.italic);
-        text.styleWarning = `Using the licensed ${match} library font. The original PDF's embedded subset is not reused; check the result for version or metric differences.`;
-      } catch {
-        /* Keep the explicitly disclosed metric-compatible fallback. */
-      }
+    const direct = FONT_LIBRARY.find((n) => name.startsWith(n.replaceAll(' ', '').toLowerCase()));
+    if (direct) return direct;
+    if (name.startsWith('calibri')) return 'Carlito';
+    if (name.startsWith('cambria')) return 'Caladea';
+    return undefined;
+  }
+
+  // Load matching library fonts as soon as a page's text is read, so a drag can use them at once.
+  const fontCache = useRef(new Map<string, EmbeddedFont>());
+  const fontKey = (name: string, bold: boolean, italic: boolean) => `${name}|${bold}|${italic}`;
+  useEffect(() => {
+    for (const run of runs?.runs ?? []) {
+      const match = libraryMatch(run.sourceFont);
+      const key = match && fontKey(match, run.bold, run.italic);
+      if (!match || !key || fontCache.current.has(key)) continue;
+      libraryFont(match, run.bold, run.italic)
+        .then((font) => fontCache.current.set(key, font))
+        .catch(() => {
+          /* Keep the disclosed standard-font fallback. */
+        });
     }
+  }, [runs]);
+
+  const REPLACE_NOTICE =
+    'Replacing text: the original is covered with the page colour and your text is placed on top. The original remains in the file — use Redact PDF to remove it.';
+
+  /** Click on existing text: replace it and start typing. */
+  async function onPickRun(run: TextRun, background = '#ffffff') {
+    const match = libraryMatch(run.sourceFont);
+    let font = match ? fontCache.current.get(fontKey(match, run.bold, run.italic)) : undefined;
+    if (match && !font) font = await libraryFont(match, run.bold, run.italic).catch(() => undefined);
+    const { cover, text } = liftedObjects(run, background, font, match);
     insert([cover, text], text.id, true);
     setTool('select');
-    setNotice(
-      'Replacing text: the original line is covered with white and your text is placed on top. The original remains in the file — use Redact PDF to remove it.',
-    );
+    setNotice(REPLACE_NOTICE);
+  }
+
+  /** Drag on existing text: replace it as a preview; the move that follows commits both as one step. */
+  function onLiftRun(run: TextRun, background: string): EditorObject {
+    const match = libraryMatch(run.sourceFont);
+    const font = match ? fontCache.current.get(fontKey(match, run.bold, run.italic)) : undefined;
+    const { cover, text } = liftedObjects(run, background, font, match);
+    history.preview((list) => [...list, cover, text]);
+    setSelectedId(text.id);
+    setEditingId(null);
+    setNotice(REPLACE_NOTICE);
+    return text;
   }
 
   function placeImage(
@@ -816,9 +886,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
           </ToolStrip>
 
           {notice && (
+            // A floating toast: appearing mid-drag must not shift the page under the pointer.
             <div
               role="status"
-              className="flex items-start justify-between gap-2 rounded-xl bg-secondary-fixed/50 p-3 text-body-sm text-on-secondary-fixed"
+              className="fixed bottom-4 left-1/2 z-40 flex w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 items-start justify-between gap-2 rounded-xl border border-hairline bg-secondary-fixed p-3 text-body-sm text-on-secondary-fixed shadow-lg"
             >
               <span className="flex items-start gap-2">
                 <SvgIcon d={ic_info} size={18} className="mt-0.5 shrink-0 text-secondary" />
@@ -934,6 +1005,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                         setEditingId(null);
                       }}
                       onPickRun={onPickRun}
+                      onLiftRun={onLiftRun}
                     />
                   </div>
                 ) : (

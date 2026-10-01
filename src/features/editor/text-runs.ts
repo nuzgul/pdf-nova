@@ -1,24 +1,9 @@
 import type { FontFamily } from '@/lib/pdf/editor-model';
 import { loadPdfJs, openPdf } from '@/lib/pdf/render';
+import { toParagraphs, type TextParagraph } from './paragraphs';
 
-/** A line of existing page text, in visual page points (top-left origin). */
-export interface TextRun {
-  text: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  /** Approximate font size in points. */
-  size: number;
-  font: FontFamily;
-  bold: boolean;
-  italic: boolean;
-  color: string;
-  sourceFont: string;
-  letterSpacing: number;
-  baseline: number;
-  styleWarning?: string;
-}
+/** An editable paragraph of existing page text, in visual page points (top-left origin). */
+export type TextRun = TextParagraph;
 
 interface Item {
   str: string;
@@ -43,8 +28,8 @@ function familyOf(fontFamily: string | undefined, fontName: string): FontFamily 
 }
 
 /**
- * Horizontal text lines on a page (as the reader sees it). Runs from pdf.js
- * are merged into lines so "Edit text" replaces a whole line at once.
+ * Horizontal text on a page (as the reader sees it), grouped into paragraphs
+ * so "Edit text" replaces a whole paragraph at once (see paragraphs.ts).
  * Rotated/vertical text is skipped — it can't be replaced reliably.
  */
 export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextRun[]> {
@@ -122,56 +107,22 @@ export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextR
   }
   // Do not clean up a page concurrently used by the editor canvas.
 
-  items.sort((p, q) => p.baseline - q.baseline || p.x - q.x);
-  const runs: TextRun[] = [];
-  let line: Item[] = [];
-  const flush = () => {
-    if (!line.length) return;
-    const size = Math.max(...line.map((i) => i.size));
-    const x = Math.min(...line.map((i) => i.x));
-    const right = Math.max(...line.map((i) => i.x + i.width));
-    const baseline = line[0].baseline;
-    let text = '';
-    let end = -Infinity;
-    for (const it of line) {
-      if (text && it.x - end > size * 0.2 && !text.endsWith(' ') && !it.str.startsWith(' ')) text += ' ';
-      text += it.str;
-      end = it.x + it.width;
-    }
-    const first = line[0];
-    runs.push({
-      text: text.replace(/\s+/g, ' ').trim(),
-      x,
-      y: baseline - size * 0.92,
-      w: right - x,
-      h: size * 1.18,
-      size,
-      font: first.family,
-      bold: first.bold,
-      italic: first.italic,
-      color: first.color,
-      sourceFont: first.sourceFont,
-      letterSpacing: first.letterSpacing,
-      baseline,
-      styleWarning: first.styleWarning,
-    });
-    line = [];
-  };
-  for (const it of items) {
-    const prev = line.at(-1);
-    const sameLine =
-      prev &&
-      prev.sourceFont === it.sourceFont &&
-      prev.color === it.color &&
-      Math.abs(prev.size - it.size) < 0.01 &&
-      prev.letterSpacing === it.letterSpacing &&
-      Math.abs(it.baseline - prev.baseline) < prev.size * 0.3 &&
-      it.x - (prev.x + prev.width) < prev.size * 1.5;
-    if (!sameLine) flush();
-    line.push(it);
-  }
-  flush();
-  return runs.filter((r) => r.text && r.w > 0);
+  return toParagraphs(
+    items.map((it) => ({
+      text: it.str,
+      x: it.x,
+      baseline: it.baseline,
+      w: it.width,
+      size: it.size,
+      font: it.family,
+      bold: it.bold,
+      italic: it.italic,
+      color: it.color,
+      sourceFont: it.sourceFont,
+      letterSpacing: it.letterSpacing,
+      styleWarning: it.styleWarning,
+    })),
+  ).filter((p) => p.text && p.w > 0);
 }
 
 /** Multiply pdf.js transforms (viewport · text matrix). */

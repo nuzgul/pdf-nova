@@ -36,7 +36,9 @@ type Gesture =
     }
   | { kind: 'resize'; id: string; handle: Handle; origin: EditorObject }
   | { kind: 'create'; tool: Tool; start: { x: number; y: number }; current: { x: number; y: number } }
-  | { kind: 'ink'; points: { x: number; y: number }[] };
+  | { kind: 'ink'; points: { x: number; y: number }[] }
+  /** Pressed on existing text: a click edits it, a drag lifts it off the page and moves it. */
+  | { kind: 'lift'; run: TextRun; start: { x: number; y: number }; background: string };
 
 const BOX_HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 const DRAG_TOOLS: Tool[] = ['rect', 'ellipse', 'highlight', 'whiteout', 'link', 'text', 'line', 'arrow'];
@@ -144,7 +146,56 @@ export interface StageProps {
   onStartEdit: (id: string) => void;
   onEditText: (id: string, text: string) => void;
   onStopEdit: () => void;
-  onPickRun: (run: TextRun) => void;
+  /** Click on existing text: replace it and start typing. */
+  onPickRun: (run: TextRun, background: string) => void;
+  /** Drag on existing text: replace it (as a preview, committed with the move) and return the new text object. */
+  onLiftRun?: (run: TextRun, background: string) => EditorObject;
+}
+
+const area = (b: Box) => Math.max(0, b.w) * Math.max(0, b.h);
+function overlap(a: Box, b: Box): number {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+/**
+ * The page colour around a box on the rendered canvas (most common colour in
+ * a thin ring outside it), so covered text blends into tinted backgrounds.
+ */
+export function backgroundAround(canvas: HTMLCanvasElement | null, box: Box, scale: number): string {
+  const ctx = canvas?.getContext('2d', { willReadFrequently: true });
+  if (!canvas || !ctx || !canvas.width) return '#ffffff';
+  const pad = Math.max(2, Math.round(3 * scale));
+  const x0 = Math.max(0, Math.floor(box.x * scale) - pad);
+  const y0 = Math.max(0, Math.floor(box.y * scale) - pad);
+  const x1 = Math.min(canvas.width, Math.ceil((box.x + box.w) * scale) + pad);
+  const y1 = Math.min(canvas.height, Math.ceil((box.y + box.h) * scale) + pad);
+  if (x1 <= x0 || y1 <= y0) return '#ffffff';
+  const { data } = ctx.getImageData(x0, y0, x1 - x0, y1 - y0);
+  const width = x1 - x0;
+  const counts = new Map<number, { n: number; r: number; g: number; b: number }>();
+  for (let y = 0; y < y1 - y0; y++) {
+    for (let x = 0; x < width; x++) {
+      // Only the ring outside the box.
+      if (x >= pad && x < width - pad && y >= pad && y < y1 - y0 - pad) continue;
+      const i = (y * width + x) * 4;
+      const key = ((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4);
+      const c = counts.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
+      c.n++;
+      c.r += data[i];
+      c.g += data[i + 1];
+      c.b += data[i + 2];
+      counts.set(key, c);
+    }
+  }
+  const best = [...counts.values()].sort((a, b) => b.n - a.n)[0];
+  if (!best) return '#ffffff';
+  const hex = (v: number) =>
+    Math.round(v / best.n)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${hex(best.r)}${hex(best.g)}${hex(best.b)}`;
 }
 
 export function PageStage(props: StageProps) {
@@ -175,6 +226,19 @@ export function PageStage(props: StageProps) {
   const [rendering, setRendering] = useState(true);
   const selected = objects.find((o) => o.id === selectedId) ?? null;
   const editing = objects.find((o) => o.id === editingId && o.type === 'text');
+  // Text already replaced (covered) or under a text box stays out of the way.
+  const covers = objects.filter(
+    (o): o is Extract<EditorObject, { type: 'whiteout' | 'text' }> =>
+      o.type === 'whiteout' || o.type === 'text',
+  );
+  const liftable =
+    tool === 'edit-text'
+      ? textRuns.filter(
+          (run) => !covers.some((o) => overlap(o, run) >= area(run) * (o.type === 'whiteout' ? 0.6 : 0.3)),
+        )
+      : [];
+  const sample = (run: TextRun) =>
+    backgroundAround(canvasRef.current, run, (canvasRef.current?.width ?? 0) / pageSize.w);
 
   // Render the page with pdf.js at the current zoom (sharp on HiDPI). A newer
   // render cancels the one in flight — pdf.js can't draw twice on one canvas.
@@ -269,6 +333,14 @@ export function PageStage(props: StageProps) {
     const gesture = gestureRef.current;
     if (!gesture) return;
     const p = point(e);
+    if (gesture.kind === 'lift') {
+      if (!props.onLiftRun || Math.hypot(p.x - gesture.start.x, p.y - gesture.start.y) < 3 / zoom) return;
+      const lifted = props.onLiftRun(gesture.run, gesture.background);
+      const moved = translate(lifted, p.x - gesture.start.x, p.y - gesture.start.y);
+      setGesture({ kind: 'move', id: lifted.id, start: gesture.start, origin: lifted, origins: [lifted] });
+      props.onPreview(moved);
+      return;
+    }
     if (gesture.kind === 'move') {
       const moved = gesture.origins.map((o) => translate(o, p.x - gesture.start.x, p.y - gesture.start.y));
       if (props.onMultiPreview) props.onMultiPreview(moved);
@@ -307,7 +379,8 @@ export function PageStage(props: StageProps) {
     pending.current = null;
     const gesture = gestureRef.current;
     if (!gesture) return;
-    if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
+    if (gesture.kind === 'lift') props.onPickRun(gesture.run, gesture.background);
+    else if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
     else if (gesture.kind === 'create') {
       const { start, current } = gesture;
       if (gesture.tool === 'line' || gesture.tool === 'arrow') {
@@ -412,28 +485,32 @@ export function PageStage(props: StageProps) {
           </g>
         ))}
 
-        {tool === 'edit-text' &&
-          textRuns.map((run, i) => (
-            <rect
-              key={i}
-              x={run.x}
-              y={run.y}
-              width={run.w}
-              height={run.h}
-              className="fill-primary/0 stroke-primary/40 hover:fill-primary/15"
-              strokeWidth={0.6 / zoom}
-              strokeDasharray={`${3 / zoom} ${2 / zoom}`}
-              style={{ cursor: 'text' }}
-              onPointerDown={(e) => {
-                // preventDefault keeps focus in the text box that opens (mousedown would blur it).
-                e.preventDefault();
-                e.stopPropagation();
-                props.onPickRun(run);
-              }}
-            >
-              <title>Edit this text</title>
-            </rect>
-          ))}
+        {liftable.map((run, i) => (
+          <rect
+            key={i}
+            data-text-run={i}
+            x={run.x}
+            y={run.y}
+            width={run.w}
+            height={run.h}
+            className="fill-primary/0 stroke-primary/40 hover:fill-primary/15"
+            strokeWidth={0.6 / zoom}
+            strokeDasharray={`${3 / zoom} ${2 / zoom}`}
+            style={{ cursor: gesture?.kind === 'lift' || gesture?.kind === 'move' ? 'move' : 'text' }}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              // preventDefault keeps focus in the text box that opens on click (mousedown would blur it).
+              e.preventDefault();
+              e.stopPropagation();
+              svgRef.current?.setPointerCapture(e.pointerId);
+              setGesture({ kind: 'lift', run, start: point(e), background: sample(run) });
+            }}
+          >
+            <title>
+              {run.lines.length > 1 ? 'Edit this paragraph' : 'Edit this text'} — click to edit, drag to move
+            </title>
+          </rect>
+        ))}
 
         {draft?.box && (
           <rect
