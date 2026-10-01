@@ -19,7 +19,7 @@ export const CONVERSION_TOOLS: Record<
   { target: ConversionTarget; inputs: readonly UploadKind[]; feature?: FeatureKey }
 > = {
   'pdf-to-word': { target: 'docx', inputs: ['pdf'], feature: 'convert.from-pdf' },
-  'pdf-to-excel': { target: 'xlsx', inputs: ['pdf'] },
+  'pdf-to-excel': { target: 'xlsx', inputs: ['pdf'], feature: 'convert.from-pdf' },
   'pdf-to-powerpoint': { target: 'pptx', inputs: ['pdf'] },
   'pdf-to-pdfa': { target: 'pdfa', inputs: ['pdf'] },
   'word-to-pdf': { target: 'pdf', inputs: ['word'] },

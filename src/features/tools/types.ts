@@ -44,6 +44,7 @@ export type WorkspaceKey =
   | 'editor'
   | 'ocr'
   | 'pdf-to-word'
+  | 'pdf-to-excel'
   | 'security'
   | 'redact'
   | 'fill-form'

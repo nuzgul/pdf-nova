@@ -12,6 +12,7 @@ export const FEATURES = [
   'metadata.local',
   'ocr.local', // OCR in the browser (tesseract.js)
   'convert.word-local', // PDF → Word in the browser
+  'convert.office-local', // PDF → Excel / PowerPoint in the browser
   'redact.local', // redaction in the browser (pages flattened)
   // Backend-dependent
   'convert.to-pdf', // Word/Excel/PowerPoint/HTML → PDF

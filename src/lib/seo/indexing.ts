@@ -21,7 +21,7 @@ export function isConversionAvailable(tool: ToolDefinition): boolean {
  * Whether a tool can actually be used in this deployment.
  * - live tools: always.
  * - needs-backend tools: only when the visitor plan permits them and their provider is configured
- *   (e.g. PDF → Excel needs CloudConvert; Gotenberg cannot produce Office files).
+ *   (e.g. PDF → PDF/A needs Gotenberg; Office → PDF needs Gotenberg, LibreOffice or CloudConvert).
  * - planned tools: never.
  */
 export function isToolAvailable(tool: ToolDefinition): boolean {

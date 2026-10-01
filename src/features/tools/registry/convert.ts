@@ -260,11 +260,10 @@ export const convertTools: ToolDefinition[] = [
     name: 'PDF to Excel',
     icon: 'table_chart',
     category: 'convert',
-    feature: 'convert.from-pdf',
-    processing: 'cloud',
-    backend: 'conversion',
-    status: 'needs-backend',
-    workspace: 'cloud-convert',
+    feature: 'convert.office-local',
+    processing: 'local',
+    status: 'live',
+    workspace: 'pdf-to-excel',
     summary: 'Extract tables from PDFs into editable Excel spreadsheets.',
     cta: 'Convert to XLSX',
     accept: ACCEPT_PDF,
@@ -272,25 +271,33 @@ export const convertTools: ToolDefinition[] = [
     seo: {
       title: 'PDF to Excel Converter — Tables to XLSX',
       description:
-        'Convert PDF tables into editable Excel spreadsheets. Rows and columns are detected and exported to XLSX so you can sort, filter and calculate.',
+        'Convert PDF tables into editable Excel spreadsheets in your browser. Rows and columns are detected and numbers become real cells you can sum and sort.',
       h1: 'Convert PDF to Excel',
       intro:
-        'Stop retyping numbers from bank statements, invoices and reports. Tables are detected in your PDF and exported as rows and columns in an Excel workbook.',
+        'Stop retyping numbers from bank statements, invoices and reports. Tables are detected from how the text lines up and exported as rows and columns in an Excel workbook — on your device.',
     },
-    howTo: ['Upload the PDF containing tables.', 'Choose XLSX as the output.', 'Download the spreadsheet.'],
+    howTo: [
+      'Open the PDF containing tables.',
+      'Choose one sheet per page or one sheet for everything, and which pages to convert.',
+      'Check the preview and download the XLSX workbook.',
+    ],
     benefits: [
       {
         icon: 'grid_on',
         title: 'Real cells, not images',
-        body: 'Numbers land in separate cells so formulas, sorting and filtering work straight away.',
+        body: 'Numbers land in separate cells as real numbers (1,250.00, (300) and 12% included), so formulas, sorting and filtering work straight away.',
       },
-      benefitCloud,
+      benefitLocal,
     ],
     faqs: [
-      faqCloudPrivacy,
+      faqLocalPrivacy,
       {
         q: 'Does it work with scanned statements?',
         a: 'Scanned PDFs need OCR first so the numbers can be read. Digitally created PDFs convert directly.',
+      },
+      {
+        q: 'Will merged cells and borders be kept?',
+        a: 'No. Columns are found from how the text lines up; cell borders, colours and merged cells are not copied. Text outside tables is kept in column A in reading order.',
       },
     ],
     related: ['excel-to-pdf', 'pdf-to-word', 'ocr-pdf', 'pdf-to-text'],
