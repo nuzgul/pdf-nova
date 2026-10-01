@@ -166,15 +166,14 @@ test('private pages remain noindex and unknown tool URLs return a real 404', asy
   expect(response.status()).toBe(404);
 });
 
-for (const path of ['/translate-pdf', '/pdf-to-excel']) {
+for (const path of ['/translate-pdf', '/pdf-to-pdfa']) {
   test(`unavailable ${path} retains breadcrumbs without advertising a working application`, async ({
     request,
     page,
   }) => {
-    const cloudPlan = ['pro', 'enterprise'].includes(process.env.ANONYMOUS_PLAN?.trim() ?? 'free');
     test.skip(
-      path === '/pdf-to-excel' && cloudPlan && Boolean(process.env.CLOUDCONVERT_API_KEY?.trim()),
-      'PDF to Excel provider and visitor plan configured',
+      path === '/pdf-to-pdfa' && Boolean(process.env.GOTENBERG_URL?.trim()),
+      'PDF/A provider (Gotenberg) configured',
     );
     const result = await readPage(request, page, path);
     expect(result.robots).toContain('noindex');

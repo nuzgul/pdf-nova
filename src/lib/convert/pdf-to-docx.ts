@@ -7,6 +7,8 @@ import {
   buildBlocks,
   buildLines,
   cleanFontName,
+  fontClass,
+  runGeometry,
   type Block,
   type TextPiece,
 } from './pdf-structure';
@@ -62,13 +64,6 @@ const multiply = (m: Matrix, n: Matrix): Matrix => [
   m[1] * n[4] + m[3] * n[5] + m[5],
 ];
 
-function fontClass(family: string | undefined, name: string): 'serif' | 'sans' | 'mono' {
-  const s = `${family ?? ''} ${name}`.toLowerCase();
-  if (/mono|courier/.test(s)) return 'mono';
-  if (/serif|times|georgia|garamond|roman|cambria/.test(s) && !/sans/.test(s)) return 'serif';
-  return 'sans';
-}
-
 async function textPieces(page: PDFPageProxy): Promise<TextPiece[]> {
   const viewport = page.getViewport({ scale: 1 });
   const content = await page.getTextContent();
@@ -78,7 +73,7 @@ async function textPieces(page: PDFPageProxy): Promise<TextPiece[]> {
     if (!('str' in it) || !it.str) continue;
     const m = multiply(viewport.transform as Matrix, it.transform as Matrix);
     // Only horizontal text is flowed; rotated text is kept in reading order as a paragraph.
-    const size = Math.hypot(m[2], m[3]);
+    const { size, oblique } = runGeometry(m);
     const style = content.styles[it.fontName];
     let realName = it.fontName;
     try {
@@ -95,7 +90,7 @@ async function textPieces(page: PDFPageProxy): Promise<TextPiece[]> {
       width: it.width * viewport.scale,
       size: Math.round(size * 10) / 10,
       bold: /bold|black|heavy|semibold|demi/i.test(realName),
-      italic: /italic|oblique/i.test(realName),
+      italic: oblique || /italic|oblique/i.test(realName),
       font: cleanFontName(realName, cls),
     });
   }

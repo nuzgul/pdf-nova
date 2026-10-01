@@ -37,6 +37,9 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
   ocr: dynamic(() => import('@/features/ocr/OcrWorkspace'), { loading }),
   'pdf-to-word': dynamic(() => import('@/features/pdf-to-word/PdfToWordWorkspace'), { loading }),
   'pdf-to-excel': dynamic(() => import('@/features/pdf-to-excel/PdfToExcelWorkspace'), { loading }),
+  'pdf-to-powerpoint': dynamic(() => import('@/features/pdf-to-powerpoint/PdfToPowerPointWorkspace'), {
+    loading,
+  }),
   security: dynamic(() => import('@/features/security/SecurityWorkspace'), { loading }),
   redact: dynamic(() => import('@/features/redact/RedactWorkspace'), { loading }),
   'fill-form': dynamic(() => import('@/features/forms/FillFormWorkspace'), { loading }),

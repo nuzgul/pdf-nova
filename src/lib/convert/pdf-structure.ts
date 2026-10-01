@@ -15,6 +15,8 @@ export interface TextPiece {
   bold: boolean;
   italic: boolean;
   font: string;
+  /** RRGGBB, when known. */
+  color?: string;
 }
 
 export interface Run {
@@ -23,6 +25,7 @@ export interface Run {
   italic: boolean;
   size: number;
   font: string;
+  color?: string;
 }
 
 export interface Line {
@@ -56,18 +59,30 @@ function mergeRun(runs: Run[], next: Run) {
     last.bold === next.bold &&
     last.italic === next.italic &&
     Math.abs(last.size - next.size) < 0.5 &&
-    last.font === next.font
+    last.font === next.font &&
+    last.color === next.color
   ) {
     last.text += next.text;
   } else runs.push({ ...next });
 }
 
+const style = (p: TextPiece): Omit<Run, 'text'> => ({
+  bold: p.bold,
+  italic: p.italic,
+  size: p.size,
+  font: p.font,
+  ...(p.color ? { color: p.color } : {}),
+});
+
 /**
  * Group runs into lines by baseline. A large horizontal gap (columns, table
  * cells) starts a separate line segment so unrelated text isn't glued together.
+ * `splitGap` is that gap in ems.
  */
-export function buildLines(pieces: TextPiece[]): Line[] {
-  const sorted = pieces.filter((p) => p.str.length > 0).sort((a, b) => a.y - b.y || a.x - b.x);
+export function buildLines(pieces: TextPiece[], splitGap = 3): Line[] {
+  // Whitespace-only runs are dropped: pdf.js emits them for wide gaps, and as text they would
+  // bridge columns. Spaces between words come back from the gap test below.
+  const sorted = pieces.filter((p) => p.str.trim().length > 0).sort((a, b) => a.y - b.y || a.x - b.x);
   const rows: TextPiece[][] = [];
   for (const p of sorted) {
     const row = rows.at(-1);
@@ -81,13 +96,13 @@ export function buildLines(pieces: TextPiece[]): Line[] {
     let end = -Infinity;
     for (const p of row) {
       const gap = p.x - end;
-      if (!line || gap > Math.max(p.size, line.size) * 3) {
+      if (!line || gap > Math.max(p.size, line.size) * splitGap) {
         if (line) lines.push(line);
         line = { x0: p.x, x1: p.x + p.width, y: p.y, size: p.size, runs: [] };
       } else if (gap > p.size * 0.18 && !line.runs.at(-1)?.text.endsWith(' ') && !p.str.startsWith(' ')) {
-        mergeRun(line.runs, { text: ' ', bold: p.bold, italic: p.italic, size: p.size, font: p.font });
+        mergeRun(line.runs, { ...style(p), text: ' ' });
       }
-      mergeRun(line.runs, { text: p.str, bold: p.bold, italic: p.italic, size: p.size, font: p.font });
+      mergeRun(line.runs, { ...style(p), text: p.str });
       line.x1 = Math.max(line.x1, p.x + p.width);
       line.size = Math.max(line.size, p.size);
       end = p.x + p.width;
@@ -203,6 +218,29 @@ function strip(b: Block): Block {
   return { kind: b.kind, align: b.align, top: b.top, x0: b.x0, runs: b.runs, spaceBefore: b.spaceBefore };
 }
 
+/**
+ * Size, direction and slant of a text run from its transform (pdf.js text
+ * item matrix combined with the viewport). The size is the height
+ * perpendicular to the baseline, so slanted (synthetic italic) and
+ * horizontally scaled text keeps its real size.
+ */
+export function runGeometry(m: readonly number[]): { size: number; angle: number; oblique: boolean } {
+  const along = Math.hypot(m[0], m[1]);
+  const up = Math.hypot(m[2], m[3]);
+  if (!along || !up) return { size: up || along, angle: 0, oblique: false };
+  const size = Math.abs(m[0] * m[3] - m[1] * m[2]) / along;
+  const shear = Math.abs(m[0] * m[2] + m[1] * m[3]) / (along * up);
+  return { size, angle: (Math.atan2(m[1], m[0]) * 180) / Math.PI, oblique: shear > 0.1 };
+}
+
+/** Generic family of a PDF font from pdf.js's style family and its real name. */
+export function fontClass(family: string | undefined, name: string): 'serif' | 'sans' | 'mono' {
+  const s = `${family ?? ''} ${name}`.toLowerCase();
+  if (/mono|courier/.test(s)) return 'mono';
+  if (/serif|times|georgia|garamond|roman|cambria/.test(s) && !/sans/.test(s)) return 'serif';
+  return 'sans';
+}
+
 /** "ABCDEF+Arial-BoldMT" → "Arial". Empty/opaque names fall back by class. */
 export function cleanFontName(name: string, fallback: 'serif' | 'sans' | 'mono'): string {
   const base = name
@@ -210,6 +248,6 @@ export function cleanFontName(name: string, fallback: 'serif' | 'sans' | 'mono')
     .split(/[-,]/)[0]
     .replace(/(PSMT|MT|PS|Std|Pro)$/, '');
   if (/^[A-Za-z][A-Za-z ]{2,}$/.test(base) && !/^g_d\d|^f\d+$/i.test(base))
-    return base.replace(/([a-z])([A-Z])/g, '$1 $2');
+    return base.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^Deja Vu\b/, 'DejaVu');
   return fallback === 'serif' ? 'Times New Roman' : fallback === 'mono' ? 'Courier New' : 'Arial';
 }

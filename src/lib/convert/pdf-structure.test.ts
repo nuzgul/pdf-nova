@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildBlocks, buildLines, cleanFontName, type TextPiece } from './pdf-structure';
+import { buildBlocks, buildLines, cleanFontName, runGeometry, type TextPiece } from './pdf-structure';
 
 const piece = (str: string, x: number, y: number, over: Partial<TextPiece> = {}): TextPiece => ({
   str,
@@ -21,6 +21,31 @@ describe('PDF structure reconstruction', () => {
       piece('Right column', 400, 100),
     ]);
     expect(lines.map((l) => l.runs.map((r) => r.text).join(''))).toEqual(['Hello world', 'Right column']);
+  });
+
+  it('does not let whitespace runs bridge column gaps', () => {
+    // pdf.js reports wide gaps as whitespace items spanning the gap.
+    const lines = buildLines([
+      piece('Q1', 100, 400),
+      piece(' ', 110, 400, { width: 180 }),
+      piece('Q2', 290, 400),
+    ]);
+    expect(lines.map((l) => [l.x0, l.runs.map((r) => r.text).join('')])).toEqual([
+      [100, 'Q1'],
+      [290, 'Q2'],
+    ]);
+  });
+
+  it('reads size, direction and synthetic italics from the run transform', () => {
+    expect(runGeometry([12, 0, 0, -12, 50, 100])).toEqual({ size: 12, angle: 0, oblique: false });
+    // Slanted by LibreOffice to fake an italic: the size stays 12, not the slanted 12.7.
+    const slanted = runGeometry([11.99, 0, -4.15, -11.99, 50, 100]);
+    expect(slanted.size).toBeCloseTo(11.99);
+    expect(slanted.oblique).toBe(true);
+    // Rotated a quarter turn counter-clockwise (reads bottom to top).
+    expect(runGeometry([0, -10, -10, 0, 0, 0]).angle).toBeCloseTo(-90);
+    // Horizontally condensed text keeps its height as the size.
+    expect(runGeometry([8, 0, 0, -12, 0, 0])).toEqual({ size: 12, angle: 0, oblique: false });
   });
 
   it('builds headings, paragraphs (with de-hyphenation) and bullets', () => {
@@ -57,5 +82,6 @@ describe('PDF structure reconstruction', () => {
     expect(cleanFontName('ABCDEF+Arial-BoldMT', 'sans')).toBe('Arial');
     expect(cleanFontName('TimesNewRomanPSMT', 'serif')).toBe('Times New Roman');
     expect(cleanFontName('g_d0_f1', 'mono')).toBe('Courier New');
+    expect(cleanFontName('BAAAAA+DejaVuSans-Oblique', 'sans')).toBe('DejaVu Sans');
   });
 });

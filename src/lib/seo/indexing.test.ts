@@ -22,7 +22,15 @@ describe('deployment tool availability', () => {
   it('keeps local tools working without any provider or paid plan', async () => {
     const { isToolAvailable, isToolIndexable, isConversionAvailable } = await import('./indexing');
     expect(isConversionAvailable(getTool('pdf-to-word')!)).toBe(false);
-    for (const slug of ['merge-pdf', 'pdf-to-word', 'pdf-to-excel', 'ocr-pdf', 'protect-pdf', 'redact-pdf']) {
+    for (const slug of [
+      'merge-pdf',
+      'pdf-to-word',
+      'pdf-to-excel',
+      'pdf-to-powerpoint',
+      'ocr-pdf',
+      'protect-pdf',
+      'redact-pdf',
+    ]) {
       expect(isToolAvailable(getTool(slug)!)).toBe(true);
       expect(isToolIndexable(getTool(slug)!)).toBe(true);
     }
@@ -32,14 +40,14 @@ describe('deployment tool availability', () => {
     vi.stubEnv('ANTHROPIC_API_KEY', 'test-only');
     vi.stubEnv('CLOUDCONVERT_API_KEY', 'test-only');
     const { isToolAvailable, isToolIndexable } = await import('./indexing');
-    for (const slug of ['ask-pdf', 'summarize-pdf', 'pdf-to-powerpoint']) {
+    for (const slug of ['ask-pdf', 'summarize-pdf', 'ask-multiple-pdfs']) {
       expect(isToolAvailable(getTool(slug)!)).toBe(false);
       expect(isToolIndexable(getTool(slug)!)).toBe(false);
     }
     expect(isToolAvailable(getTool('word-to-pdf')!)).toBe(true);
     // Local converters stay available; their Pro "high fidelity" cloud engine does not.
     const { isConversionAvailable } = await import('./indexing');
-    for (const slug of ['pdf-to-word', 'pdf-to-excel']) {
+    for (const slug of ['pdf-to-word', 'pdf-to-excel', 'pdf-to-powerpoint']) {
       expect(isToolAvailable(getTool(slug)!)).toBe(true);
       expect(isConversionAvailable(getTool(slug)!)).toBe(false);
     }
@@ -55,7 +63,7 @@ describe('deployment tool availability', () => {
       expect(isConversionAvailable(getTool('pdf-to-word')!)).toBe(true);
       expect(isConversionAvailable(getTool('pdf-to-excel')!)).toBe(true);
       expect(isToolAvailable(getTool('ask-pdf')!)).toBe(true);
-      expect(isToolAvailable(getTool('pdf-to-powerpoint')!)).toBe(true);
+      expect(isConversionAvailable(getTool('pdf-to-powerpoint')!)).toBe(true);
       expect(isToolAvailable(getTool('pdf-to-pdfa')!)).toBe(false);
       expect(isToolAvailable(getTool('translate-pdf')!)).toBe(false);
     },
@@ -72,6 +80,7 @@ describe('deployment tool availability', () => {
       }
       // Gotenberg/LibreOffice cannot produce Office files from PDFs: no cloud engine for PDF → Excel.
       expect(isConversionAvailable(getTool('pdf-to-excel')!)).toBe(false);
+      expect(isConversionAvailable(getTool('pdf-to-powerpoint')!)).toBe(false);
       expect(isToolAvailable(getTool('pdf-to-pdfa')!)).toBe(provider === 'GOTENBERG_URL');
       expect(isToolAvailable(getTool('ask-pdf')!)).toBe(false);
     },

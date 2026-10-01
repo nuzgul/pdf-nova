@@ -40,8 +40,8 @@ test('invalid requests get a typed 400', async ({ request }) => {
 });
 
 test('needs-backend tool pages stay honest and noindex', async ({ page }) => {
-  // PDF → Excel needs a PDF-to-Office provider (CloudConvert); none is configured in tests.
-  await page.goto('/pdf-to-excel');
+  // PDF → PDF/A needs Gotenberg; none is configured in tests.
+  await page.goto('/pdf-to-pdfa');
   await expect(page.getByRole('heading', { name: /is not available yet/ })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });

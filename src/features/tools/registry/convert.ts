@@ -341,33 +341,50 @@ export const convertTools: ToolDefinition[] = [
     name: 'PDF to PowerPoint',
     icon: 'slideshow',
     category: 'convert',
-    feature: 'convert.from-pdf',
-    processing: 'cloud',
-    backend: 'conversion',
-    status: 'needs-backend',
-    workspace: 'cloud-convert',
-    summary: 'Turn PDF slides back into editable PowerPoint decks.',
+    feature: 'convert.office-local',
+    processing: 'local',
+    status: 'live',
+    workspace: 'pdf-to-powerpoint',
+    summary: 'Turn PDF pages into PowerPoint slides with editable text boxes.',
     cta: 'Convert to PPTX',
     accept: ACCEPT_PDF,
     stitchScreen: 'pdf_now_convert_export_matrix_hub',
     seo: {
-      title: 'PDF to PowerPoint — Convert PDF to PPTX',
+      title: 'PDF to PowerPoint — Convert PDF to Editable PPTX',
       description:
-        'Convert PDF presentations into editable PowerPoint (PPTX) slides with text boxes and images you can rearrange and update.',
+        'Convert PDF pages into PowerPoint slides in your browser. Text comes back as editable text boxes in its original size, weight, colour and position.',
       h1: 'Convert PDF to PowerPoint',
       intro:
-        'Got a deck only as a PDF? Convert it back into PowerPoint slides with editable text boxes and images so you can update and present it again.',
+        'Got a deck only as a PDF? Turn every page into a slide with the text in real text boxes you can edit, while pictures and backgrounds stay exactly where they were. The conversion runs on your device.',
     },
-    howTo: ['Upload the PDF presentation.', 'Choose PPTX as the output.', 'Download the PowerPoint file.'],
+    howTo: [
+      'Open the PDF presentation.',
+      'Choose editable text or an exact picture of each page, and which pages to convert.',
+      'Download the PPTX and open it in PowerPoint, Keynote or Google Slides.',
+    ],
     benefits: [
       {
         icon: 'edit_note',
         title: 'Editable slides',
-        body: 'Text is placed in real text boxes, so you can edit wording without rebuilding slides.',
+        body: 'Text is lifted off the page and placed back in text boxes with the original size, weight and colour, so you can change wording without rebuilding slides.',
       },
-      benefitCloud,
+      benefitLocal,
     ],
-    faqs: [faqCloudPrivacy],
+    faqs: [
+      faqLocalPrivacy,
+      {
+        q: 'Are pictures, charts and shapes editable too?',
+        a: 'No. Text becomes editable text boxes; pictures, shapes, charts and backgrounds stay together as one picture behind the text. Choose “Exact look” if you only need to present the pages.',
+      },
+      {
+        q: 'Will the fonts match?',
+        a: 'Fonts embedded in the PDF are replaced by the closest font installed with PowerPoint (for example Helvetica becomes Arial), so line widths can differ slightly from the original.',
+      },
+      {
+        q: 'Does it work with scanned PDFs?',
+        a: 'Scanned pages are kept as pictures. Run OCR PDF first if you need their text to be editable.',
+      },
+    ],
     related: ['powerpoint-to-pdf', 'pdf-to-word', 'pdf-to-jpg', 'compress-pdf'],
   },
   {

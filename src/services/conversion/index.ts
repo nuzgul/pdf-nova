@@ -12,7 +12,7 @@ export type { ConversionTarget } from './types';
 /**
  * Conversion tools and what they produce. The single map the API route and docs rely on.
  * `feature` overrides the tool's entitlement for the server path (PDF → Word runs free in
- * the browser; its high-fidelity server conversion is a Pro feature).
+ * the browser; its high-fidelity server conversion is a Pro feature — likewise Excel and PowerPoint).
  */
 export const CONVERSION_TOOLS: Record<
   string,
@@ -20,7 +20,7 @@ export const CONVERSION_TOOLS: Record<
 > = {
   'pdf-to-word': { target: 'docx', inputs: ['pdf'], feature: 'convert.from-pdf' },
   'pdf-to-excel': { target: 'xlsx', inputs: ['pdf'], feature: 'convert.from-pdf' },
-  'pdf-to-powerpoint': { target: 'pptx', inputs: ['pdf'] },
+  'pdf-to-powerpoint': { target: 'pptx', inputs: ['pdf'], feature: 'convert.from-pdf' },
   'pdf-to-pdfa': { target: 'pdfa', inputs: ['pdf'] },
   'word-to-pdf': { target: 'pdf', inputs: ['word'] },
   'excel-to-pdf': { target: 'pdf', inputs: ['excel'] },

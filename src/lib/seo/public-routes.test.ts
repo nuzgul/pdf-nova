@@ -78,8 +78,9 @@ describe('deployment sitemap and metadata', () => {
     vi.stubEnv('ANTHROPIC_API_KEY', 'test-only');
     const { publicRoutes } = await seo();
     expect(publicRoutes().map((r) => r.path)).toContain('/word-to-pdf');
-    // PDF → Excel runs in the browser, so it is listed whatever the provider or plan.
+    // PDF → Excel and PowerPoint run in the browser, so they are listed whatever the provider or plan.
     expect(publicRoutes().map((r) => r.path)).toContain('/pdf-to-excel');
+    expect(publicRoutes().map((r) => r.path)).toContain('/pdf-to-powerpoint');
     expect(publicRoutes().map((r) => r.path)).not.toContain('/ask-pdf');
     vi.stubEnv('ANONYMOUS_PLAN', 'pro');
     expect(publicRoutes().map((r) => r.path)).toContain('/ask-pdf');
