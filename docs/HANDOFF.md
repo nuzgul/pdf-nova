@@ -13,13 +13,16 @@ is merged in. **45 tools: 35 run in the browser, 10 need a provider, none unbuil
 - **PDF to Excel** and **PDF to PowerPoint** now run on the device (free, `convert.office-local`); the
   CloudConvert path stays as an optional Pro "high fidelity" engine. **Translate PDF** is built on the AI
   provider (`/api/ai/translate`). Details, limits and tests: [TOOL_STATUS.md](./TOOL_STATUS.md).
-- Checks: unit 207 passed; browser 109 passed + 2 Translate tests that pass in an AI-configured build;
-  30 bundle checks pass. Build e2e with `LIBREOFFICE_PATH=/usr/bin/soffice` for the Word→PDF specs, and
-  with `ANTHROPIC_API_KEY=<any> ANONYMOUS_PLAN=pro` to run the Translate specs.
+- **Edit PDF:** existing text is edited a paragraph at a time and can be dragged to move it without editing
+  first; the cover matches the page colour. **Homepage:** all tools glide left → right under "Explore all
+  45 tools".
+- Checks: unit 211 (8 need `LIBREOFFICE_PATH`); browser 113 passed + 2 Translate tests that pass in an
+  AI-configured build; 30 bundle checks pass. Build e2e with `LIBREOFFICE_PATH=/usr/bin/soffice` for the
+  Word→PDF specs, and with `ANTHROPIC_API_KEY=<any> ANONYMOUS_PLAN=pro` to run the Translate specs.
 
-Next (user requests, in order): Edit PDF — select and move existing text without editing it first, and
-edit whole paragraphs rather than single lines; homepage — turn "Explore all 45 tools" into a smooth
-looping left-to-right slider. Then: run Translate against the live API once a key is available.
+Next: run Translate against the live API once a key is available; consider rich-text runs in editor text boxes
+(mixed bold/italic inside a paragraph is currently edited in the paragraph's main style); true removal of the
+original text under edits (today it is covered, as disclosed).
 
 Open questions for the user: final brand name (homepage says "PDF NOVA"); keep or remove `docs/conversation.md`.
 

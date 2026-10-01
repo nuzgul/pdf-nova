@@ -49,12 +49,22 @@ remain unverified. OCR startup failure/cancellation recovery passes production b
   "Continue translating" sends only the rest. Tests: unit `translate` (5: validation, prompt, reply
   checking), `translate/markup` (3); e2e `translate.spec` (2, run in a build with an AI key and Pro visitor
   plan; the provider call is replaced at the network boundary). **Not run against the live API here.**
+- **Edit PDF text (editor):** existing text is now edited **a paragraph at a time** (lines grouped by style,
+  shared edge and even pitch; hyphenated breaks re-joined; list items and sentence-ending short lines start new
+  paragraphs) in one re-wrapping box sized to keep the original line breaks. **Press and drag** moves existing
+  text without editing it first (one undo step; Escape cancels). The cover now takes the page colour sampled
+  around the text. Calibri/Cambria map to the metric-compatible Carlito/Caladea library fonts. Mixed styles in a
+  paragraph are edited in its main style (disclosed). Original content still remains under the cover
+  (disclosed; Redact removes it). Tests: unit `paragraphs` (4); e2e `editor-paragraphs.spec` (2).
+- Homepage: every tool glides left → right under "Explore all 45 tools" (CSS only; pauses on hover/focus;
+  still for reduced motion). e2e `home-marquee.spec` (2).
 - Shared fixes (PDF to Word benefits too): pdf.js whitespace items no longer bridge column gaps; run size
   ignores slant/condensing; synthetic italics detected; `DejaVu` font names kept intact.
 
-Checks: lint, typecheck, build pass. Unit **207 passed** (LibreOffice integration included). Browser suite
-**109 passed, 2 skipped** (Translate, which needs an AI-configured build — both pass in that build).
-**30 bundle checks** pass (new: `/pdf-to-excel`, `/pdf-to-powerpoint`, `/translate-pdf`).
+Checks: lint, typecheck, build pass. Unit **211** (203 passed + 8 LibreOffice integration tests that pass
+with `LIBREOFFICE_PATH`). Browser suite **113 passed, 2 skipped** (Translate, which needs an AI-configured
+build — both pass in that build). **30 bundle checks** pass (new: `/pdf-to-excel`, `/pdf-to-powerpoint`,
+`/translate-pdf`).
 
 ## Local tool completion — 2026-10-01
 
