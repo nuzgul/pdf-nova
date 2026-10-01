@@ -104,7 +104,7 @@ test('Edit PDF undo/redo and delete work with the keyboard', async ({ page }) =>
   await expect(surface.locator('text', { hasText: 'Approved by finance' })).toHaveCount(0);
   await page.keyboard.press('Control+Shift+z');
   await expect(surface.locator('text', { hasText: 'Approved by finance' })).toHaveCount(1);
-  await tool.getByRole('button', { name: 'Select' }).click();
+  await tool.getByRole('button', { name: 'Select & Move', exact: true }).click();
   await surface.locator('g[data-object-id]', { hasText: 'Approved by finance' }).click();
   await page.keyboard.press('Delete');
   await expect(surface.locator('text', { hasText: 'Approved by finance' })).toHaveCount(0);

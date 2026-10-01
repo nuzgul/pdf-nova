@@ -5,10 +5,17 @@ This document lists what must be provisioned to switch on the rest. Secrets go i
 environment settings only. See `.env.example` for placeholder names. Never commit values.
 
 After changing provider variables, **rebuild**. Tool pages are statically generated, and availability, `noindex`
-and the sitemap are decided at build time (`src/lib/seo/indexing.ts`). `/api/health` reports what the running
+and the sitemap are decided at build time (`src/lib/seo/indexing.ts`). Availability also checks the anonymous
+visitor plan until accounts exist; a provider key does not unlock Pro access. Public indexing additionally
+requires a valid public `NEXT_PUBLIC_SITE_URL` and no preview opt-out. `/api/health` reports what the running
 server sees, as booleans only.
 
 ## 1. Document conversion
+
+Selected deployment target: **self-hosted LibreOffice/Gotenberg**; AI setup is deferred.
+See [self-hosted setup](./SELF_HOSTED_CONVERSION.md) and `deploy/compose.gotenberg.yml`.
+No working conversion runtime is available on the current Windows workstation, so current integration
+tests are skipped. Historical LibreOffice evidence below is from the earlier Claude environment.
 
 | Variable               | Provider                                                                             | Unlocks                                             |
 | ---------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------- |
@@ -20,7 +27,7 @@ server sees, as booleans only.
   Preference order: Gotenberg, LibreOffice, CloudConvert (first that supports the conversion).
 - **PDF → Word does not need any of these**: it runs in the browser. CloudConvert only adds the optional
   "High fidelity" engine (Pro) on that page.
-- **LibreOffice provider** (tested here with LibreOffice 24.2 — `libreoffice.test.ts`, `word-to-pdf.spec.ts`):
+- **LibreOffice provider** (historically tested with LibreOffice 24.2 — `libreoffice.test.ts`, `word-to-pdf.spec.ts`):
   - Needs a long-running Node server or container (Docker/VM), not a serverless function. Install
     `libreoffice-writer libreoffice-calc libreoffice-impress` (the `-core` package alone cannot open documents)
     and the fonts your users' documents use (e.g. `fonts-crosextra-carlito fonts-crosextra-caladea` for
@@ -109,14 +116,16 @@ Integration points already in place:
 - `src/services/api/subject.ts` → `resolveSubject(request)` is the single place to read the session and return
   the user's plan. Every API route already calls it.
 - `src/lib/entitlements/` → `EntitlementService` + `PLANS` decide Free vs Pro everywhere (UI badges and API).
-- `src/services/billing.ts` → `isBillingConfigured()`.
+- `src/services/billing.ts` → `isBillingConfigured()` remains false until checkout, portal and webhooks
+  are implemented; setting Stripe variables alone does not create billing routes.
 - `/files` and `/settings` show "Cloud storage: not set up" and "Accounts aren't enabled"; replace those cards when
   the services exist.
 
 ## 5. Temporary files and retention
 
-- Today's routes (`convert`, `process`, `ai`) work **in memory**: uploads are read, forwarded, returned and dropped
-  at the end of the request. Nothing is written to disk.
+- API uploads are buffered **in memory**. The local LibreOffice converter additionally uses a private temporary
+  directory and removes it in `finally`. External conversion/AI providers have their own retention terms;
+  the application cannot guarantee their immediate deletion.
 - `src/services/storage/temp-store.ts` is the retention mechanism for future async jobs (large files, webhooks,
   resumable uploads). It uses random UUID names, `0600` files in a `0700` directory, a TTL of
   `TEMP_STORAGE_TTL_MINUTES` (default 30), a sweep on every write, and `sweepExpired()` for a scheduled job. It is

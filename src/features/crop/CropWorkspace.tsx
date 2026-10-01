@@ -1,5 +1,9 @@
 'use client';
 
+import { useOperationSession } from '@/features/workspace/useOperationSession';
+
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   ic_auto_fix_high,
@@ -166,9 +170,15 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
     } else setNotice('No content found on this page to crop around.');
   }
 
+  const markSessionSaved = useOperationSession(
+    JSON.stringify({ margins, scope, custom }),
+    Boolean(file),
+    () => apply(),
+  );
+
   async function apply() {
     if (!file) return;
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       if (scoped.error) throw new UserFacingError(scoped.error);
       if (!scoped.pages.length) throw new UserFacingError('Choose at least one page to crop.');
       if (!margins.top && !margins.right && !margins.bottom && !margins.left) {
@@ -180,7 +190,10 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
       const out = await runPdfTask('crop', bytes, { margins, pages: scoped.pages });
       const checksum = await sha256Hex(out);
       const f = { name: outputName(`${baseName(file.file.name)}_cropped`, 'pdf'), blob: pdfBlob(out) };
-      downloadBlob(f.blob, f.name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([f.blob], f.name, { type: 'application/pdf' }), slug);
+      markSessionSaved();
+      if (!signal.aborted) downloadBlob(f.blob, f.name);
       return { files: [f], checksum };
     });
   }

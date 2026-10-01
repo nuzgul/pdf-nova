@@ -1,5 +1,4 @@
 import 'server-only';
-import { getServerEnv } from '@/lib/env';
 
 /**
  * Billing provider status. Checkout, customer portal and webhooks are not
@@ -7,8 +6,8 @@ import { getServerEnv } from '@/lib/env';
  * honest "not available yet" state instead of a fake checkout.
  */
 export function isBillingConfigured(): boolean {
-  const env = getServerEnv();
-  return Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET);
+  // Credentials alone cannot enable a checkout route that has not been built.
+  return false;
 }
 
 /** Optional public contact for enterprise enquiries (SALES_CONTACT_EMAIL). */

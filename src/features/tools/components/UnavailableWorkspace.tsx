@@ -29,8 +29,8 @@ export function UnavailableWorkspace({
           </h2>
           <p className="text-body-md text-on-surface-variant">
             {needsBackend
-              ? `${tool.name} needs our secure processing service, which is still being connected. We don't want to show you a pretend result — this page will start working as soon as the service is live.`
-              : `We're building ${tool.name} right now. It will run with the same privacy-first approach as our other tools.`}
+              ? `${tool.name} is not open for use on this site yet. Try one of the available tools below while access to this service is being prepared.`
+              : `${tool.name} is planned but not implemented yet. You can use the available tools below today.`}
           </p>
         </div>
         {alternatives.length > 0 && (

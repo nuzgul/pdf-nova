@@ -1,5 +1,5 @@
 import type { FontFamily } from '@/lib/pdf/editor-model';
-import { openPdf } from '@/lib/pdf/render';
+import { loadPdfJs, openPdf } from '@/lib/pdf/render';
 
 /** A line of existing page text, in visual page points (top-left origin). */
 export interface TextRun {
@@ -13,6 +13,11 @@ export interface TextRun {
   font: FontFamily;
   bold: boolean;
   italic: boolean;
+  color: string;
+  sourceFont: string;
+  letterSpacing: number;
+  baseline: number;
+  styleWarning?: string;
 }
 
 interface Item {
@@ -24,6 +29,10 @@ interface Item {
   family: FontFamily;
   bold: boolean;
   italic: boolean;
+  color: string;
+  sourceFont: string;
+  letterSpacing: number;
+  styleWarning?: string;
 }
 
 function familyOf(fontFamily: string | undefined, fontName: string): FontFamily {
@@ -44,6 +53,26 @@ export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextR
   const page = await r.doc.getPage(pageIndex + 1);
   const viewport = page.getViewport({ scale: 1 });
   const content = await page.getTextContent();
+  const { OPS } = await loadPdfJs();
+  const operators = await page.getOperatorList();
+  type Paint = { text: string; font: string; color: string; spacing: number };
+  const paints: Paint[] = [];
+  let state = { font: '', color: '#000000', spacing: 0 };
+  const stack: (typeof state)[] = [];
+  for (let i = 0; i < operators.fnArray.length; i++) {
+    const fn = operators.fnArray[i];
+    const args = operators.argsArray[i];
+    if (fn === OPS.save) stack.push({ ...state });
+    else if (fn === OPS.restore) state = stack.pop() ?? state;
+    else if (fn === OPS.setFont) state.font = args[0];
+    else if (fn === OPS.setCharSpacing) state.spacing = args[0];
+    else if (fn === OPS.setFillRGBColor) state.color = typeof args[0] === 'string' ? args[0] : '#000000';
+    else if (fn === OPS.showText) {
+      const glyphs = args[0] as ({ unicode: string } | number)[];
+      paints.push({ ...state, text: glyphs.map((g) => (typeof g === 'number' ? '' : g.unicode)).join('') });
+    }
+  }
+  let paintIndex = 0;
   const items: Item[] = [];
   for (const it of content.items) {
     if (!('str' in it) || !it.str.trim()) continue;
@@ -53,19 +82,45 @@ export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextR
     if (!horizontal) continue;
     const size = Math.abs(d);
     const style = content.styles[it.fontName];
-    const name = `${style?.fontFamily ?? ''} ${it.fontName}`;
+    const fontData = page.commonObjs.has(it.fontName) ? page.commonObjs.get(it.fontName) : null;
+    const sourceFont = String(fontData?.name ?? style?.fontFamily ?? 'Unknown font');
+    const name = `${sourceFont} ${style?.fontFamily ?? ''}`;
+    const match = paints.findIndex(
+      (p, index) =>
+        index >= paintIndex &&
+        p.font === it.fontName &&
+        p.text.replace(/\s/g, '').includes(it.str.replace(/\s/g, '')),
+    );
+    const paint = match >= 0 ? paints[match] : undefined;
+    if (match >= 0) {
+      const normalized = paints[match].text.replace(/\s/g, '');
+      const found = it.str.replace(/\s/g, '');
+      const remainder = normalized.slice(normalized.indexOf(found) + found.length);
+      paints[match].text = remainder;
+      paintIndex = remainder ? match : match + 1;
+    }
+    const standard = /^(Helvetica|Times|Courier)(-|$)/i.test(sourceFont);
+    const family = familyOf(style?.fontFamily, sourceFont);
     items.push({
       str: it.str,
       x: e,
       baseline: f,
       width: it.width * viewport.scale,
       size,
-      family: familyOf(style?.fontFamily, it.fontName),
-      bold: /bold|black|heavy|semibold/i.test(name),
-      italic: /italic|oblique/i.test(name),
+      family,
+      sourceFont,
+      color: paint?.color ?? '#000000',
+      letterSpacing: paint?.spacing ?? 0,
+      styleWarning: !standard
+        ? `Original font: ${sourceFont}. Using ${family} with matching weight and slant; embedded font reuse is not supported.`
+        : !paint
+          ? 'Text color could not be matched reliably; check the replacement before saving.'
+          : undefined,
+      bold: !!fontData?.bold || /bold|black|heavy|semibold/i.test(name),
+      italic: !!fontData?.italic || /italic|oblique/i.test(name),
     });
   }
-  page.cleanup();
+  // Do not clean up a page concurrently used by the editor canvas.
 
   items.sort((p, q) => p.baseline - q.baseline || p.x - q.x);
   const runs: TextRun[] = [];
@@ -94,6 +149,11 @@ export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextR
       font: first.family,
       bold: first.bold,
       italic: first.italic,
+      color: first.color,
+      sourceFont: first.sourceFont,
+      letterSpacing: first.letterSpacing,
+      baseline,
+      styleWarning: first.styleWarning,
     });
     line = [];
   };
@@ -101,6 +161,10 @@ export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextR
     const prev = line.at(-1);
     const sameLine =
       prev &&
+      prev.sourceFont === it.sourceFont &&
+      prev.color === it.color &&
+      Math.abs(prev.size - it.size) < 0.01 &&
+      prev.letterSpacing === it.letterSpacing &&
       Math.abs(it.baseline - prev.baseline) < prev.size * 0.3 &&
       it.x - (prev.x + prev.width) < prev.size * 1.5;
     if (!sameLine) flush();

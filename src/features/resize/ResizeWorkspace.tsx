@@ -1,5 +1,9 @@
 'use client';
 
+import { useOperationSession } from '@/features/workspace/useOperationSession';
+
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import { useState } from 'react';
 import { ic_aspect_ratio, ic_fit_screen } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -35,16 +39,23 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
   const task = useTask<{ files: ResultFile[]; checksum: string }>();
   const problem = fileProblem(file);
 
+  const markSessionSaved = useOperationSession(JSON.stringify({ size, orientation }), Boolean(file), () =>
+    apply(),
+  );
+
   async function apply() {
     if (!file) return;
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       step('Reading file…');
       const bytes = await fileBytes(file.file);
       step('Resizing pages…');
       const out = await runPdfTask('resize', bytes, { size, orientation });
       const checksum = await sha256Hex(out);
       const f = { name: outputName(`${baseName(file.file.name)}_${size}`, 'pdf'), blob: pdfBlob(out) };
-      downloadBlob(f.blob, f.name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([f.blob], f.name, { type: 'application/pdf' }), slug);
+      markSessionSaved();
+      if (!signal.aborted) downloadBlob(f.blob, f.name);
       return { files: [f], checksum };
     });
   }

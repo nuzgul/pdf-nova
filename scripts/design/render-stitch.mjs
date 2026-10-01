@@ -16,7 +16,7 @@
  */
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import postcss from 'postcss';
 import tailwind from 'tailwindcss-v3';
 import { chromium } from '@playwright/test';
@@ -81,7 +81,7 @@ async function inlineGoogleFonts(html) {
     for (const [, url] of css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)) {
       const local = path.join(fontCache, createHash('md5').update(url).digest('hex').slice(0, 16) + path.extname(new URL(url).pathname));
       if (!existsSync(local)) curl(url, local);
-      css = css.replaceAll(url, `file://${local}`);
+      css = css.replaceAll(url, pathToFileURL(local).href);
     }
     html = html.replace(tag, `<style>${css}</style>`);
   }
@@ -89,7 +89,7 @@ async function inlineGoogleFonts(html) {
 }
 
 const screens = (await readdir(stitchDir, { withFileTypes: true }))
-  .filter((d) => d.isDirectory() && d.name.startsWith('pdf_now_'))
+  .filter((d) => d.isDirectory() && /^pdf_(?:now|nova)_/.test(d.name))
   .map((d) => d.name)
   .filter((n) => filters.length === 0 || filters.some((f) => n.includes(f)));
 
@@ -110,7 +110,7 @@ try {
     for (const width of widths) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       // Remote images (lh3.googleusercontent.com) may be blocked; don't wait on them forever.
-      await page.goto(`file://${htmlOut}`, { waitUntil: 'load', timeout: 30_000 }).catch(() => {});
+      await page.goto(pathToFileURL(htmlOut).href, { waitUntil: 'load', timeout: 30_000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready).catch(() => {});
       await page.waitForTimeout(400);
       const png = path.join(target, `stitch-${width}.png`);

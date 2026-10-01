@@ -1,5 +1,9 @@
 'use client';
 
+import { useOperationSession } from '@/features/workspace/useOperationSession';
+
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import { useId, useMemo, useState } from 'react';
 import {
   ic_add,
@@ -165,9 +169,15 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
     }
   }
 
+  const markSessionSaved = useOperationSession(
+    JSON.stringify({ edits, pageSize, stripMetadata }),
+    Boolean(main),
+    () => exportPdf(false),
+  );
+
   async function exportPdf(onlySelected: boolean) {
     const plan = onlySelected ? selectedPages : pages;
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       if (plan.length === 0) throw new UserFacingError('There are no pages to save.');
       step('Reading files…');
       const used = [...new Set(plan.map((p) => p.fileId))];
@@ -196,7 +206,10 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
             : 'organized';
       const name = outputName(`${main ? baseName(main.file.name) : 'document'}_${suffix}`, 'pdf');
       const file = { name, blob: pdfBlob(bytes), detail: pluralize(plan.length, 'page') };
-      downloadBlob(file.blob, name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([file.blob], name, { type: 'application/pdf' }), slug);
+      markSessionSaved();
+      if (!signal.aborted) downloadBlob(file.blob, name);
       return { files: [file], checksum };
     });
   }

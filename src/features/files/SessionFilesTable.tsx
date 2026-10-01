@@ -69,7 +69,7 @@ export function SessionFilesTable({
   const selectedFiles = all.filter((f) => selected.has(f.id));
   const totalBytes = all.reduce((n, f) => n + f.file.size, 0);
 
-  const where = (f: SessionFile) => toolNames[f.tool] ?? PLACES[f.tool] ?? 'PDF NOW';
+  const where = (f: SessionFile) => toolNames[f.tool] ?? PLACES[f.tool] ?? 'PDF NOVA';
   const toggle = (id: string) =>
     setSelected((s) => {
       const next = new Set(s);
@@ -192,7 +192,7 @@ export function SessionFilesTable({
                 to reuse files across tools.
               </>
             ) : (
-              'Files you open or create with in-browser tools appear here so you can use them in another tool. They are kept in this tab’s memory only — never uploaded, and cleared when you close the tab.'
+              'Files you open or create with in-browser tools appear here so you can use them in another tool. This recent-files list is kept in tab memory and cleared when you close the tab. Separately, your active PDF is saved locally for refresh recovery; use Close Document to remove it.'
             )}
           </p>
         </div>

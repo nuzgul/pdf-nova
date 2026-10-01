@@ -6,8 +6,7 @@ import { ToolSeoContent } from '@/features/tools/components/ToolSeoContent';
 import { UnavailableWorkspace } from '@/features/tools/components/UnavailableWorkspace';
 import { getCategory, getTool, relatedTools, TOOLS, toolTier } from '@/features/tools/registry';
 import { ToolWorkspace } from '@/features/tools/ToolWorkspace';
-import { isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
-import { canConvert, CONVERSION_TOOLS } from '@/services/conversion';
+import { isConversionAvailable, isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
 import { breadcrumbJsonLd, faqJsonLd, toolJsonLd } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
 
@@ -27,6 +26,7 @@ export async function generateMetadata({ params }: PageProps<'/[tool]'>): Promis
     description: tool.seo.description,
     path: `/${tool.slug}`,
     noindex: !isToolIndexable(tool),
+    useFileImage: true,
   });
 }
 
@@ -49,14 +49,14 @@ export default async function ToolPage({ params }: PageProps<'/[tool]'>) {
     <>
       <JsonLd
         data={[
-          toolJsonLd(tool, toolTier(tool) === 'free'),
+          available ? toolJsonLd(tool, toolTier(tool) === 'free') : null,
           breadcrumbJsonLd([
             { name: 'Home', path: '/' },
             { name: 'Tools', path: '/tools' },
             { name: getCategory(tool.category).name, path: `/tools#${tool.category}` },
             { name: tool.name, path: `/${tool.slug}` },
           ]),
-          faqJsonLd(tool.faqs),
+          available ? faqJsonLd(tool.faqs) : null,
         ]}
       />
       <ToolHero tool={tool} available={available} />
@@ -68,13 +68,13 @@ export default async function ToolPage({ params }: PageProps<'/[tool]'>) {
             name={tool.name}
             accept={tool.accept}
             multiple={Boolean(tool.multiple)}
-            cloudProvider={tool.slug in CONVERSION_TOOLS && canConvert(tool.slug)}
+            cloudProvider={isConversionAvailable(tool)}
           />
         ) : (
           <UnavailableWorkspace tool={tool} alternatives={alternatives} />
         )}
       </section>
-      <ToolSeoContent tool={tool} availability={availability} />
+      <ToolSeoContent tool={tool} available={available} availability={availability} />
     </>
   );
 }

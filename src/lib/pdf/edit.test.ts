@@ -36,7 +36,7 @@ const text = (over: Partial<TextObject> = {}): TextObject => ({
   y: 150,
   w: 300,
   h: 40,
-  text: 'Hello PDF NOW',
+  text: 'Hello PDF NOVA',
   font: 'Helvetica',
   size: 20,
   color: '#1e3a8a',

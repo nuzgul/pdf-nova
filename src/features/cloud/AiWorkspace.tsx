@@ -19,6 +19,12 @@ import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { useTask } from '@/features/workspace/useTask';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { downloadBlob, outputName } from '@/lib/files/download';
+import {
+  restoreDocumentSession,
+  getActiveDocument,
+  openActiveDocument,
+  closeActiveDocument,
+} from '@/lib/files/document-session';
 import { recordSessionFiles } from '@/lib/files/session-files';
 import { extractPageTexts } from '@/lib/pdf/render';
 import { cn } from '@/lib/utils/cn';
@@ -130,6 +136,40 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
 
   useEffect(() => endRef.current?.scrollIntoView({ block: 'nearest' }), [turns.length]);
 
+  useEffect(() => {
+    let active = true;
+    void restoreDocumentSession().then(async () => {
+      const document = getActiveDocument();
+      if (!document || !active) return;
+      const file = document.committedDocument;
+      const entry: Doc = { id: document.id, file, status: 'reading', progress: 0, pages: [] };
+      setDocs((current) => (current.length ? current : [entry]));
+      try {
+        const pages = await extractPageTexts(file, (done, total) => {
+          if (active)
+            setDocs((ds) => ds.map((d) => (d.id === entry.id ? { ...d, progress: done / total } : d)));
+        });
+        if (active)
+          setDocs((ds) =>
+            ds.map((d) =>
+              d.id === entry.id
+                ? {
+                    ...d,
+                    status: 'ready',
+                    pages: pages.map((p) => ({ page: p.page, text: p.lines.map((l) => l.text).join('\n') })),
+                  }
+                : d,
+            ),
+          );
+      } catch {
+        if (active) setDocs((ds) => ds.map((d) => (d.id === entry.id ? { ...d, status: 'failed' } : d)));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   function add(list: FileList | File[] | null) {
     const picked = Array.from(list ?? []).filter(isPdfFile);
     if (!picked.length) {
@@ -143,6 +183,7 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
     );
     if (!incoming.length) return;
     recordSessionFiles(incoming, 'opened', slug);
+    if (maxDocuments === 1 || !getActiveDocument()) openActiveDocument(incoming[0], slug);
     const entries: Doc[] = incoming.map((file, i) => ({
       id: `${Date.now()}-${i}-${file.name}`,
       file,
@@ -176,6 +217,8 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
   }
 
   function removeDoc(id: string) {
+    if (docs.find((d) => d.id === id)?.file === getActiveDocument()?.committedDocument)
+      void closeActiveDocument();
     setDocs((ds) => ds.filter((d) => d.id !== id));
     setTurns([]);
     setResult(null);
@@ -196,10 +239,10 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
           }
         : {}),
     };
-    const answer = await task.run(async (step) => {
+    const answer = await task.run(async (step, signal) => {
       step(mode === 'ask' ? 'Reading the document…' : 'Writing…');
       try {
-        return await postJson<AiResponseBody>('/api/ai', body);
+        return await postJson<AiResponseBody>('/api/ai', body, signal);
       } catch (error) {
         if (error instanceof CloudApiError && error.code === 'UPGRADE_REQUIRED') setUpgrade(error.message);
         throw error;

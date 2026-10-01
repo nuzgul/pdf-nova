@@ -1,9 +1,6 @@
 import { JsonLd } from '@/components/seo/JsonLd';
 import { siteConfig } from '@/config/site';
-import { FeaturedTools } from '@/features/home/FeaturedTools';
-import { HomeHero } from '@/features/home/HomeHero';
-import { PricingSnapshot } from '@/features/home/PricingSnapshot';
-import { PrivacySection } from '@/features/home/PrivacySection';
+import { ArchitecturalHome } from '@/features/home/architectural/ArchitecturalHome';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
 
@@ -15,15 +12,12 @@ export const metadata = buildMetadata({
   path: '/',
 });
 
-/** Homepage — Stitch "PDF NOW - Modern Responsive Web Homepage" (6f5deff316774eabbdc2fc569a650cfc). */
+/** Homepage — Stitch b6143c7c27ed4bec90bb438a219e2f62. Public URL remains /. */
 export default function HomePage() {
   return (
     <>
       <JsonLd data={[websiteJsonLd(), organizationJsonLd()]} />
-      <HomeHero />
-      <FeaturedTools />
-      <PrivacySection />
-      <PricingSnapshot />
+      <ArchitecturalHome />
     </>
   );
 }

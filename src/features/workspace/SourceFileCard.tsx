@@ -2,6 +2,7 @@
 
 import { ic_close, ic_lock, ic_picture_as_pdf, ic_warning } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { withDocumentGuard } from '@/lib/files/document-session';
 import { formatBytes, pluralize } from '@/lib/utils/format';
 import type { WorkFile } from './useWorkFiles';
 
@@ -30,11 +31,12 @@ export function SourceFileCard({ file, onRemove }: { file: WorkFile; onRemove: (
       </span>
       <button
         type="button"
-        onClick={onRemove}
-        aria-label={`Remove ${file.file.name}`}
-        className="ml-auto shrink-0 rounded p-0.5 text-on-surface-variant hover:text-error"
+        onClick={() => withDocumentGuard(onRemove, true)}
+        aria-label={`Close Document: ${file.file.name}`}
+        className="ml-auto flex shrink-0 items-center gap-1 rounded px-2 py-1 text-label-sm text-on-surface-variant hover:text-error"
       >
-        <SvgIcon d={ic_close} size={18} />
+        <SvgIcon d={ic_close} size={16} />
+        <span>Close Document</span>
       </button>
     </div>
   );

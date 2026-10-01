@@ -60,6 +60,10 @@ const ROUTES = {
   '/redact-pdf': ['redact workspace'],
   '/fill-pdf-form': ['fill-form workspace'],
   '/repair-pdf': ['repair workspace'],
+  '/create-pdf': [],
+  '/compare-pdf': [],
+  '/pdf-form-builder': [],
+  '/scan-to-pdf': [],
 };
 
 const cache = new Map();
@@ -67,7 +71,12 @@ async function text(url) {
   if (!cache.has(url))
     cache.set(
       url,
-      fetch(url).then((r) => (r.ok ? r.text() : '')),
+      fetch(url).then(async (r) => {
+        if (!r.ok) throw new Error(`Bundle check: ${url} returned HTTP ${r.status}`);
+        const body = await r.text();
+        if (!body.trim()) throw new Error(`Bundle check: ${url} returned an empty response`);
+        return body;
+      }),
     );
   return cache.get(url);
 }
@@ -81,6 +90,7 @@ for (const [route, allowed] of Object.entries(ROUTES)) {
       ...html.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="([^"]+)"/g),
     ].map((m) => new URL(m[1], base).toString()),
   );
+  if (srcs.size === 0) throw new Error(`Bundle check: ${route} contains no initial JavaScript`);
   let bytes = 0;
   const found = new Set();
   for (const src of srcs) {

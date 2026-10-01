@@ -1,3 +1,5 @@
+import fontkit from '@pdf-lib/fontkit';
+import { validateUploadedFont } from './font-validation';
 import {
   BlendMode,
   concatTransformationMatrix,
@@ -18,6 +20,7 @@ import {
 } from 'pdf-lib';
 import {
   BASELINE,
+  spacedMeasure,
   hexToRgb,
   inkPath,
   LINE_HEIGHT,
@@ -107,7 +110,10 @@ function rotateAbout(page: PDFPage, cx: number, cy: number, degreesCw: number): 
 }
 
 async function drawText(page: PDFPage, o: TextObject, H: number, font: PDFFont): Promise<void> {
-  const measure = (s: string, size: number) => font.widthOfTextAtSize(s, size);
+  const measure = spacedMeasure(
+    (s: string, size: number) => font.widthOfTextAtSize(s, size),
+    o.letterSpacing,
+  );
   const lines = wrapText(o.text, o.w, o.size, measure);
   const fill = color(o.color);
   lines.forEach((line, i) => {
@@ -118,9 +124,15 @@ async function drawText(page: PDFPage, o: TextObject, H: number, font: PDFFont):
       o.x +
       TEXT_PADDING +
       (o.align === 'center' ? (inner - width) / 2 : o.align === 'right' ? inner - width : 0);
-    const baseline = o.y + TEXT_PADDING + i * o.size * LINE_HEIGHT + o.size * BASELINE;
+    const baseline = o.y + TEXT_PADDING + i * o.size * (o.lineHeight ?? LINE_HEIGHT) + o.size * BASELINE;
     const y = H - baseline;
-    page.drawText(line, { x, y, size: o.size, font, color: fill });
+    if (o.letterSpacing) {
+      let advance = 0;
+      for (const char of line) {
+        page.drawText(char, { x: x + advance, y, size: o.size, font, color: fill, opacity: o.opacity ?? 1 });
+        advance += font.widthOfTextAtSize(char, o.size) + o.letterSpacing;
+      }
+    } else page.drawText(line, { x, y, size: o.size, font, color: fill, opacity: o.opacity ?? 1 });
     if (o.underline) {
       const uy = y - o.size * 0.12;
       page.drawLine({
@@ -128,6 +140,7 @@ async function drawText(page: PDFPage, o: TextObject, H: number, font: PDFFont):
         end: { x: x + width, y: uy },
         thickness: Math.max(0.5, o.size * 0.06),
         color: fill,
+        opacity: o.opacity ?? 1,
       });
     }
   });
@@ -138,13 +151,41 @@ async function drawText(page: PDFPage, o: TextObject, H: number, font: PDFFont):
  * one transformation matrix per page, so rotated pages and CropBox offsets
  * come out exactly where they were placed in the editor.
  */
-export async function applyEdits(bytes: Uint8Array, objects: EditorObject[]): Promise<Uint8Array> {
-  const doc = await loadPdf(bytes);
+export async function applyEdits(
+  bytes: Uint8Array,
+  objects: EditorObject[],
+  progress?: (done: number, total: number) => void,
+  loaded?: PDFDocument,
+): Promise<Uint8Array> {
+  const doc = loaded ?? (await loadPdf(bytes));
   const pages = doc.getPages();
-  const fonts = new Map<StandardFonts, PDFFont>();
+  doc.registerFontkit(fontkit);
+  const fonts = new Map<string, PDFFont>();
   const getFont = async (name: StandardFonts) => {
     if (!fonts.has(name)) fonts.set(name, await doc.embedFont(name));
     return fonts.get(name)!;
+  };
+
+  const parsedFonts = new Map<string, ReturnType<typeof fontkit.create>>();
+  const textFont = async (o: TextObject) => {
+    if (!o.embeddedFont) return getFont(standardFontName(o.font, o.bold, o.italic));
+    const asset = o.embeddedFont;
+    if (!asset.library) validateUploadedFont(asset.bytes);
+    {
+      if (!parsedFonts.has(asset.id)) parsedFonts.set(asset.id, fontkit.create(asset.bytes));
+      const parsed = parsedFonts.get(asset.id)!;
+      if (
+        !('hasGlyphForCodePoint' in parsed) ||
+        [...o.text.replace(/\n/g, '')].some((ch) => !parsed.hasGlyphForCodePoint(ch.codePointAt(0)!))
+      )
+        throw new PdfOpError(
+          'UNSUPPORTED',
+          'The selected font does not contain all characters in this text. Choose another font.',
+        );
+      if (!fonts.has(asset.id))
+        fonts.set(asset.id, await doc.embedFont(asset.bytes, { subset: asset.subset }));
+    }
+    return fonts.get(asset.id)!;
   };
 
   const byPage = new Map<number, EditorObject[]>();
@@ -157,7 +198,7 @@ export async function applyEdits(bytes: Uint8Array, objects: EditorObject[]): Pr
   // Validate text encodability and links up front so nothing is half-applied.
   for (const o of objects) {
     if (o.type === 'text' && o.text.trim()) {
-      const font = await getFont(standardFontName(o.font, o.bold, o.italic));
+      const font = await textFont(o);
       try {
         font.encodeText(o.text.replace(/\n/g, ''));
       } catch {
@@ -173,14 +214,14 @@ export async function applyEdits(bytes: Uint8Array, objects: EditorObject[]): Pr
     }
   }
 
-  for (const [index, list] of byPage) {
+  const images = new Map<Uint8Array, PDFImage>();
+  for (const [index, list] of [...byPage.entries()].sort(([a], [b]) => a - b)) {
     const page = pages[index];
     const box = visualBox(page);
     const H = box.visualHeight;
     isolatePageContent(doc, page);
     page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...visualMatrix(box)));
 
-    const images = new Map<string, PDFImage>();
     for (const o of list) {
       if (o.type === 'link' || o.type === 'note') continue;
       const rotation = o.rotation ?? 0;
@@ -191,20 +232,25 @@ export async function applyEdits(bytes: Uint8Array, objects: EditorObject[]): Pr
       }
       switch (o.type) {
         case 'text':
-          if (o.text.trim())
-            await drawText(page, o, H, await getFont(standardFontName(o.font, o.bold, o.italic)));
+          if (o.text.trim()) await drawText(page, o, H, await textFont(o));
           break;
         case 'image': {
-          let img = images.get(o.id);
+          let img = images.get(o.bytes);
           if (!img) {
             try {
               img = o.mime === 'image/png' ? await doc.embedPng(o.bytes) : await doc.embedJpg(o.bytes);
             } catch {
               throw new PdfOpError('UNSUPPORTED', 'One of the images could not be embedded.');
             }
-            images.set(o.id, img);
+            images.set(o.bytes, img);
           }
-          page.drawImage(img, { x: o.x, y: H - (o.y + o.h), width: o.w, height: o.h });
+          page.drawImage(img, {
+            x: o.x,
+            y: H - (o.y + o.h),
+            width: o.w,
+            height: o.h,
+            opacity: o.opacity ?? 1,
+          });
           break;
         }
         case 'rect':
@@ -237,7 +283,14 @@ export async function applyEdits(bytes: Uint8Array, objects: EditorObject[]): Pr
           const stroke = color(o.stroke);
           const start = { x: o.x1, y: H - o.y1 };
           const end = { x: o.x2, y: H - o.y2 };
-          page.drawLine({ start, end, thickness: o.strokeWidth, color: stroke, lineCap: LineCapStyle.Round });
+          page.drawLine({
+            start,
+            end,
+            thickness: o.strokeWidth,
+            color: stroke,
+            opacity: o.opacity ?? 1,
+            lineCap: LineCapStyle.Round,
+          });
           if (o.arrow) {
             const angle = Math.atan2(end.y - start.y, end.x - start.x);
             const len = Math.max(8, o.strokeWidth * 4);
@@ -248,6 +301,7 @@ export async function applyEdits(bytes: Uint8Array, objects: EditorObject[]): Pr
                 end: { x: end.x + len * Math.cos(a), y: end.y + len * Math.sin(a) },
                 thickness: o.strokeWidth,
                 color: stroke,
+                opacity: o.opacity ?? 1,
                 lineCap: LineCapStyle.Round,
               });
             }
@@ -260,6 +314,7 @@ export async function applyEdits(bytes: Uint8Array, objects: EditorObject[]): Pr
             y: H,
             borderColor: color(o.stroke),
             borderWidth: o.strokeWidth,
+            borderOpacity: o.opacity ?? 1,
             borderLineCap: LineCapStyle.Round,
           });
           break;
@@ -273,7 +328,7 @@ export async function applyEdits(bytes: Uint8Array, objects: EditorObject[]): Pr
             width: o.w,
             height: o.h,
             color: color(o.color),
-            opacity: 0.4,
+            opacity: o.opacity ?? 0.4,
             blendMode: BlendMode.Multiply,
           });
           break;
@@ -326,6 +381,8 @@ export async function applyEdits(bytes: Uint8Array, objects: EditorObject[]): Pr
       }
       page.node.addAnnot(doc.context.register(annot));
     }
+    progress?.(index + 1, pages.length);
   }
+  progress?.(pages.length, pages.length);
   return doc.save({ useObjectStreams: true });
 }

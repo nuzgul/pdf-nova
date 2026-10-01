@@ -4,6 +4,7 @@ import { getTool } from './registry';
 
 /** Tools offered after a file is dropped on a quick-start dropzone, in priority order. */
 const SUGGESTED = [
+  'edit-pdf',
   'merge-pdf',
   'split-pdf',
   'compress-pdf',

@@ -1,7 +1,7 @@
 import { UserFacingError } from '@/features/workspace/useTask';
 
 /**
- * Browser client for the PDF NOW API (/api/*). Errors follow the JSON contract
+ * Browser client for the PDF NOVA API (/api/*). Errors follow the JSON contract
  * in services/api/errors.ts; `message` is written for end users.
  */
 /** Shown to users as-is by useTask (messages come from the API's error contract). */

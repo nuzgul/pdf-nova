@@ -44,7 +44,7 @@ export class PdfOpError extends Error {
   }
 }
 
-const PRODUCER = 'PDF NOW';
+const PRODUCER = 'PDF NOVA';
 
 export async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
   try {

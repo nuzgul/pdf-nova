@@ -9,9 +9,11 @@ export interface PageMetadataInput {
   path: string;
   /** Exclude from search engines (still followable). */
   noindex?: boolean;
-  /** Absolute or root-relative OG image; defaults to the route's opengraph-image. */
+  /** Absolute or root-relative OG image; defaults to the site image. */
   image?: string;
-  /** Use the title verbatim (no "| PDF NOW" suffix) — for the homepage. */
+  /** Leave image fields to a file-based image in this page's own route segment. */
+  useFileImage?: boolean;
+  /** Use the title verbatim (no "| PDF NOVA" suffix) — for the homepage. */
   absoluteTitle?: boolean;
 }
 
@@ -25,21 +27,25 @@ export function buildMetadata({
   path,
   noindex = false,
   image,
+  useFileImage = false,
   absoluteTitle = false,
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
   const socialTitle = absoluteTitle ? title : `${title} | ${siteConfig.name}`;
+  // Nested metadata replaces root openGraph/twitter objects rather than merging their images.
+  const socialImage = image ?? (useFileImage ? undefined : absoluteUrl('/opengraph-image'));
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: url },
-    robots: noindex
-      ? { index: false, follow: true, googleBot: { index: false, follow: true } }
-      : {
-          index: true,
-          follow: true,
-          googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
-        },
+    robots:
+      noindex || !siteConfig.allowIndexing
+        ? { index: false, follow: true, googleBot: { index: false, follow: true } }
+        : {
+            index: true,
+            follow: true,
+            googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+          },
     openGraph: {
       type: 'website',
       url,
@@ -47,14 +53,14 @@ export function buildMetadata({
       locale: siteConfig.locale,
       title: socialTitle,
       description,
-      ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: title }] } : {}),
+      ...(socialImage ? { images: [{ url: socialImage, width: 1200, height: 630, alt: title }] } : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title: socialTitle,
       description,
       ...(siteConfig.twitterHandle ? { site: siteConfig.twitterHandle } : {}),
-      ...(image ? { images: [image] } : {}),
+      ...(socialImage ? { images: [socialImage] } : {}),
     },
   };
 }

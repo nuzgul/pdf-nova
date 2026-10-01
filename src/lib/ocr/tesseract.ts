@@ -1,8 +1,8 @@
 'use client';
 
-import type { Worker as TesseractWorker } from 'tesseract.js';
+import { PdfTaskError } from '@/lib/pdf/client';
 
-/** Languages shipped with PDF NOW (models self-hosted under /vendor/tessdata). */
+/** Languages shipped with PDF NOVA (models self-hosted under /vendor/tessdata). */
 export const OCR_LANGUAGES = {
   eng: 'English',
   fra: 'French',
@@ -40,61 +40,93 @@ export interface OcrEngine {
   terminate(): Promise<void>;
 }
 
-const abs = (path: string) => new URL(path, window.location.origin).href;
-
-/**
- * Start a Tesseract (WASM, LSTM engine) worker for the chosen languages. All
- * assets are served from this site; the page image never leaves the browser.
- * Language models are cached by tesseract.js in IndexedDB after first use.
- */
+/** Each engine has a cancellable supervisor, including during WASM/model startup. */
 export async function createOcrEngine(
   languages: OcrLanguage[],
   onStatus?: (status: string, progress: number) => void,
+  signal?: AbortSignal,
 ): Promise<OcrEngine> {
-  const { createWorker, OEM, PSM } = await import('tesseract.js');
-  const worker: TesseractWorker = await createWorker(languages, OEM.LSTM_ONLY, {
-    workerPath: abs('/vendor/tesseract/worker.min.js'),
-    corePath: abs('/vendor/tesseract/core'),
-    langPath: abs('/vendor/tessdata'),
-    gzip: true,
-    logger: (m: { status: string; progress: number }) => onStatus?.(m.status, m.progress),
+  signal?.throwIfAborted();
+  const worker = new Worker(new URL('./ocr.worker.ts', import.meta.url), {
+    type: 'module',
+    name: 'pdf-nova-ocr',
   });
-  await worker.setParameters({
-    tessedit_pageseg_mode: PSM.AUTO,
-    preserve_interword_spaces: '1',
-  });
-
-  return {
-    async recognize(image, width, height, dpi) {
-      await worker.setParameters({ user_defined_dpi: String(Math.round(dpi)) });
-      const { data } = await worker.recognize(
-        image,
-        { pdfTitle: 'PDF NOW OCR', pdfTextOnly: true },
-        { text: true, blocks: true, pdf: true },
-      );
-      const words: OcrWord[] = [];
-      for (const block of data.blocks ?? []) {
-        for (const para of block.paragraphs) {
-          for (const line of para.lines) {
-            for (const w of line.words) {
-              if (!w.text.trim()) continue;
-              words.push({ text: w.text, confidence: w.confidence, ...w.bbox });
-            }
-          }
-        }
+  let nextId = 0;
+  let stopped = false;
+  const pending = new Map<
+    number,
+    { resolve: (result: OcrPageResult) => void; reject: (error: Error) => void }
+  >();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function stop(error: Error = new DOMException('OCR cancelled', 'AbortError')) {
+    if (stopped) return;
+    stopped = true;
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', abort);
+    worker.terminate();
+    for (const job of pending.values()) job.reject(error);
+    pending.clear();
+  }
+  const abort = () => stop();
+  const failure = () =>
+    stop(
+      new PdfTaskError(
+        'OCR_ENGINE',
+        'The OCR engine or language model could not load or process this page. Check your connection and try again.',
+      ),
+    );
+  function watch() {
+    clearTimeout(timer);
+    timer = setTimeout(
+      () =>
+        stop(
+          new PdfTaskError(
+            'OCR_TIMEOUT',
+            'OCR stopped responding. Try again with fewer pages or a smaller scan.',
+          ),
+        ),
+      120_000,
+    );
+  }
+  worker.onmessage = ({ data }) => {
+    if (stopped) return;
+    if (data.failed) {
+      failure();
+      return;
+    }
+    if (data.progress) {
+      watch();
+      onStatus?.(data.progress.status, data.progress.progress);
+      return;
+    }
+    const job = pending.get(data.id);
+    if (job) {
+      pending.delete(data.id);
+      clearTimeout(timer);
+      job.resolve(data.result);
+    }
+  };
+  worker.onerror = failure;
+  worker.onmessageerror = failure;
+  signal?.addEventListener('abort', abort, { once: true });
+  const call = (operation: string, args: Record<string, unknown>) =>
+    new Promise<OcrPageResult>((resolve, reject) => {
+      if (stopped) {
+        reject(new DOMException('OCR cancelled', 'AbortError'));
+        return;
       }
-      const confidence = words.length ? words.reduce((n, w) => n + w.confidence, 0) / words.length : 0;
-      const pdf = data.pdf as unknown as ArrayLike<number> | null;
-      if (!pdf) throw new Error('No text layer produced');
-      return {
-        text: data.text ?? '',
-        confidence,
-        words,
-        textLayer: pdf instanceof Uint8Array ? pdf : Uint8Array.from(pdf),
-        imageWidth: width,
-        imageHeight: height,
-      };
-    },
-    terminate: () => worker.terminate().then(() => undefined),
+      const id = ++nextId;
+      pending.set(id, { resolve, reject });
+      watch();
+      try {
+        worker.postMessage({ id, operation, ...args });
+      } catch {
+        failure();
+      }
+    });
+  await call('initialize', { languages });
+  return {
+    recognize: (image, width, height, dpi) => call('recognize', { image, width, height, dpi }),
+    terminate: async () => stop(),
   };
 }

@@ -1,4 +1,5 @@
 import 'server-only';
+import { siteConfig } from '@/config/site';
 import { TOOLS } from '@/features/tools/registry';
 import { isToolIndexable } from './indexing';
 
@@ -21,6 +22,7 @@ const STATIC_ROUTES: PublicRoute[] = [
  * included only when the tool works in this deployment (see indexing.ts).
  */
 export function publicRoutes(): PublicRoute[] {
+  if (!siteConfig.allowIndexing) return [];
   const tools = TOOLS.filter(isToolIndexable).map<PublicRoute>((t) => ({
     path: `/${t.slug}`,
     priority: t.featured ? 0.9 : 0.8,

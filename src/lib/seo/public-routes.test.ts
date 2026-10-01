@@ -1,0 +1,89 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://pdf.example.org');
+  for (const name of [
+    'NEXT_PUBLIC_ALLOW_INDEXING',
+    'ANONYMOUS_PLAN',
+    'GOTENBERG_URL',
+    'LIBREOFFICE_PATH',
+    'CLOUDCONVERT_API_KEY',
+    'ANTHROPIC_API_KEY',
+    'PROCESSING_SERVICE_URL',
+    'SIGNING_SERVICE_URL',
+  ])
+    vi.stubEnv(name, undefined);
+});
+afterEach(() => vi.unstubAllEnvs());
+
+async function seo() {
+  const [{ publicRoutes }, { default: sitemap }, { default: robots }, { buildMetadata }] = await Promise.all([
+    import('./public-routes'),
+    import('@/app/sitemap'),
+    import('@/app/robots'),
+    import('./metadata'),
+  ]);
+  return { publicRoutes, sitemap, robots, buildMetadata };
+}
+
+describe('deployment sitemap and metadata', () => {
+  it('lists marketing pages and only usable tools, once each, on the configured origin', async () => {
+    const { publicRoutes, sitemap, robots, buildMetadata } = await seo();
+    const { TOOLS } = await import('@/features/tools/registry');
+    const paths = publicRoutes().map((r) => r.path);
+    expect(paths).toEqual([
+      '/',
+      '/tools',
+      '/pricing',
+      '/privacy',
+      ...TOOLS.filter((t) => t.status === 'live').map((t) => `/${t.slug}`),
+    ]);
+    expect(new Set(paths).size).toBe(paths.length);
+    expect(sitemap().map((r) => r.url)).toEqual(paths.map((path) => `https://pdf.example.org${path}`));
+    expect(robots().sitemap).toBe('https://pdf.example.org/sitemap.xml');
+    expect(
+      buildMetadata({ title: 'Merge PDF', description: 'Merge files.', path: '/merge-pdf' }),
+    ).toMatchObject({
+      alternates: { canonical: 'https://pdf.example.org/merge-pdf' },
+      robots: { index: true, follow: true },
+    });
+    expect(
+      buildMetadata({ title: 'Files', description: 'Tab files.', path: '/files', noindex: true }).robots,
+    ).toMatchObject({ index: false, follow: true });
+  });
+
+  it.each([
+    { origin: undefined, override: undefined },
+    { origin: 'http://localhost:3000', override: 'true' },
+    { origin: 'https://preview.example.org', override: 'false' },
+  ])('does not advertise or index local/preview pages: $origin', async ({ origin, override }) => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', origin);
+    vi.stubEnv('NEXT_PUBLIC_ALLOW_INDEXING', override);
+    const { publicRoutes, sitemap, robots, buildMetadata } = await seo();
+    expect(publicRoutes()).toEqual([]);
+    expect(sitemap()).toEqual([]);
+    expect(robots()).not.toHaveProperty('sitemap');
+    // Keep pages crawlable so crawlers can read noindex rather than hiding it in robots.txt.
+    expect(robots().rules).toEqual([{ userAgent: '*', allow: '/', disallow: ['/api/'] }]);
+    expect(buildMetadata({ title: 'Home', description: 'PDF tools.', path: '/' }).robots).toEqual({
+      index: false,
+      follow: true,
+      googleBot: { index: false, follow: true },
+    });
+  });
+
+  it('adds supported cloud tools only when both provider and visitor plan allow them', async () => {
+    vi.stubEnv('CLOUDCONVERT_API_KEY', 'test-only');
+    vi.stubEnv('ANTHROPIC_API_KEY', 'test-only');
+    const { publicRoutes } = await seo();
+    expect(publicRoutes().map((r) => r.path)).toContain('/word-to-pdf');
+    expect(publicRoutes().map((r) => r.path)).not.toContain('/pdf-to-excel');
+    expect(publicRoutes().map((r) => r.path)).not.toContain('/ask-pdf');
+    vi.stubEnv('ANONYMOUS_PLAN', 'pro');
+    expect(publicRoutes().map((r) => r.path)).toContain('/pdf-to-excel');
+    expect(publicRoutes().map((r) => r.path)).toContain('/ask-pdf');
+    expect(publicRoutes().map((r) => r.path)).not.toContain('/pdf-to-pdfa');
+    expect(publicRoutes().map((r) => r.path)).not.toContain('/translate-pdf');
+  });
+});

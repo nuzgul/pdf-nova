@@ -16,6 +16,7 @@ type Action<T> =
   | { type: 'set'; next: Updater<T>; limit: number }
   | { type: 'preview'; next: Updater<T> }
   | { type: 'commit'; limit: number }
+  | { type: 'cancel' }
   | { type: 'undo' }
   | { type: 'redo' }
   | { type: 'reset'; value: T };
@@ -50,6 +51,8 @@ function reducer<T>(state: State<T>, action: Action<T>): State<T> {
         gesture: null,
       };
     }
+    case 'cancel':
+      return state.gesture === null ? state : { ...state, present: state.gesture, gesture: null };
     case 'undo': {
       const prev = state.past.at(-1);
       if (prev === undefined) return state;
@@ -80,6 +83,7 @@ export function useHistory<T>(initial: T, limit = 100) {
   const set = useCallback((next: Updater<T>) => dispatch({ type: 'set', next, limit }), [limit]);
   const preview = useCallback((next: Updater<T>) => dispatch({ type: 'preview', next }), []);
   const commit = useCallback(() => dispatch({ type: 'commit', limit }), [limit]);
+  const cancel = useCallback(() => dispatch({ type: 'cancel' }), []);
   const undo = useCallback(() => dispatch({ type: 'undo' }), []);
   const redo = useCallback(() => dispatch({ type: 'redo' }), []);
   const reset = useCallback((value: T) => dispatch({ type: 'reset', value }), []);
@@ -89,12 +93,13 @@ export function useHistory<T>(initial: T, limit = 100) {
       set,
       preview,
       commit,
+      cancel,
       undo,
       redo,
       reset,
       canUndo: state.past.length > 0,
       canRedo: state.future.length > 0,
     }),
-    [state, set, preview, commit, undo, redo, reset],
+    [state, set, preview, commit, cancel, undo, redo, reset],
   );
 }

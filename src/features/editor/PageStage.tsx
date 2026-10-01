@@ -3,11 +3,14 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { inkBounds, type Box, type EditorObject } from '@/lib/pdf/editor-model';
 import { openPdf } from '@/lib/pdf/render';
+import { fontCss } from './font-library';
 import { CSS_FONT } from './fonts';
 import { ObjectShape } from './ObjectShape';
 import type { TextRun } from './text-runs';
 
 export type Tool =
+  | 'image'
+  | 'signature'
   | 'select'
   | 'edit-text'
   | 'text'
@@ -24,7 +27,13 @@ export type Tool =
 type Handle = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw' | 'rotate' | 'p1' | 'p2';
 
 type Gesture =
-  | { kind: 'move'; id: string; start: { x: number; y: number }; origin: EditorObject }
+  | {
+      kind: 'move';
+      id: string;
+      start: { x: number; y: number };
+      origin: EditorObject;
+      origins: EditorObject[];
+    }
   | { kind: 'resize'; id: string; handle: Handle; origin: EditorObject }
   | { kind: 'create'; tool: Tool; start: { x: number; y: number }; current: { x: number; y: number } }
   | { kind: 'ink'; points: { x: number; y: number }[] };
@@ -81,7 +90,7 @@ export function resizeBox(
   return { x: nc.x - w / 2, y: nc.y - h / 2, w, h };
 }
 
-function translate(o: EditorObject, dx: number, dy: number): EditorObject {
+export function translate(o: EditorObject, dx: number, dy: number): EditorObject {
   switch (o.type) {
     case 'line':
       return { ...o, x1: o.x1 + dx, y1: o.y1 + dy, x2: o.x2 + dx, y2: o.y2 + dy };
@@ -99,7 +108,7 @@ function translate(o: EditorObject, dx: number, dy: number): EditorObject {
   }
 }
 
-function withBox(o: EditorObject, b: Box): EditorObject {
+export function withBox(o: EditorObject, b: Box): EditorObject {
   if (o.type === 'ink') {
     const sx = o.w ? b.w / o.w : 1;
     const sy = o.h ? b.h / o.h : 1;
@@ -120,12 +129,17 @@ export interface StageProps {
   zoom: number;
   objects: EditorObject[];
   selectedId: string | null;
+  selectedIds?: string[];
+  allowRotation?: boolean;
+  onMultiPreview?: (objects: EditorObject[]) => void;
   editingId: string | null;
   tool: Tool;
   textRuns: TextRun[];
-  onSelect: (id: string | null) => void;
+  onSelect: (id: string | null, additive?: boolean) => void;
   onPreview: (next: EditorObject) => void;
   onCommit: () => void;
+  onCancel: () => void;
+  toolDefaults?: EditorObject;
   onCreate: (tool: Tool, box: Box, points?: { x: number; y: number }[]) => void;
   onStartEdit: (id: string) => void;
   onEditText: (id: string, text: string) => void;
@@ -134,10 +148,30 @@ export interface StageProps {
 }
 
 export function PageStage(props: StageProps) {
-  const { file, pageIndex, pageSize, zoom, objects, selectedId, editingId, tool, textRuns } = props;
+  const { file, pageIndex, pageSize, zoom, objects, selectedId, editingId, tool, textRuns, onCancel } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const [gesture, setGesture] = useState<Gesture | null>(null);
+  const [gesture, setGestureState] = useState<Gesture | null>(null);
+  const gestureRef = useRef<Gesture | null>(null);
+  function setGesture(value: Gesture | null) {
+    gestureRef.current = value;
+    setGestureState(value);
+  }
+  const frame = useRef(0);
+  const pending = useRef<{ clientX: number; clientY: number; shiftKey: boolean } | null>(null);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useEffect(() => {
+    function escape(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || !gestureRef.current) return;
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+      pending.current = null;
+      onCancel();
+      setGesture(null);
+    }
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [onCancel]);
   const [rendering, setRendering] = useState(true);
   const selected = objects.find((o) => o.id === selectedId) ?? null;
   const editing = objects.find((o) => o.id === editingId && o.type === 'text');
@@ -162,6 +196,7 @@ export function PageStage(props: StageProps) {
       try {
         await task.promise;
         if (!cancelled) setRendering(false);
+        pdfPage.cleanup();
       } catch {
         // Cancelled by a newer render.
       }
@@ -183,7 +218,7 @@ export function PageStage(props: StageProps) {
   function onBackgroundDown(e: ReactPointerEvent<SVGSVGElement>) {
     if (e.button !== 0) return;
     const p = point(e);
-    if (tool === 'select' || tool === 'edit-text') {
+    if (tool === 'select' || tool === 'edit-text' || tool === 'image' || tool === 'signature') {
       props.onSelect(null);
       if (editingId) props.onStopEdit();
       return;
@@ -195,12 +230,23 @@ export function PageStage(props: StageProps) {
   }
 
   function onObjectDown(e: ReactPointerEvent, o: EditorObject) {
-    if (tool !== 'select' || e.button !== 0) return;
+    if (e.button !== 0) return;
     e.stopPropagation();
     if (editingId === o.id) return;
-    props.onSelect(o.id);
+    svgRef.current?.focus();
+    const additive = e.shiftKey || e.ctrlKey || e.metaKey;
+    props.onSelect(o.id, additive);
+    if (additive) return;
     svgRef.current?.setPointerCapture(e.pointerId);
-    setGesture({ kind: 'move', id: o.id, start: point(e), origin: o });
+    setGesture({
+      kind: 'move',
+      id: o.id,
+      start: point(e),
+      origin: o,
+      origins: props.selectedIds?.includes(o.id)
+        ? objects.filter((item) => props.selectedIds!.includes(item.id))
+        : [o],
+    });
   }
 
   function onHandleDown(e: ReactPointerEvent, handle: Handle) {
@@ -211,10 +257,22 @@ export function PageStage(props: StageProps) {
   }
 
   function onMove(e: ReactPointerEvent) {
+    pending.current = { clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey };
+    if (!frame.current)
+      frame.current = requestAnimationFrame(() => {
+        frame.current = 0;
+        if (pending.current) processMove(pending.current);
+        pending.current = null;
+      });
+  }
+  function processMove(e: { clientX: number; clientY: number; shiftKey: boolean }) {
+    const gesture = gestureRef.current;
     if (!gesture) return;
     const p = point(e);
     if (gesture.kind === 'move') {
-      props.onPreview(translate(gesture.origin, p.x - gesture.start.x, p.y - gesture.start.y));
+      const moved = gesture.origins.map((o) => translate(o, p.x - gesture.start.x, p.y - gesture.start.y));
+      if (props.onMultiPreview) props.onMultiPreview(moved);
+      else props.onPreview(moved[0]);
     } else if (gesture.kind === 'resize') {
       const o = gesture.origin;
       if (o.type === 'line') {
@@ -234,12 +292,20 @@ export function PageStage(props: StageProps) {
       setGesture({ ...gesture, current: p });
     } else if (gesture.kind === 'ink') {
       const last = gesture.points.at(-1)!;
-      if (Math.hypot(p.x - last.x, p.y - last.y) > 0.8 / zoom)
-        setGesture({ kind: 'ink', points: [...gesture.points, p] });
+      if (Math.hypot(p.x - last.x, p.y - last.y) > 1.5 / zoom) {
+        const points =
+          gesture.points.length >= 12000 ? gesture.points.filter((_, i) => i % 2 === 0) : gesture.points;
+        setGesture({ kind: 'ink', points: [...points, p] });
+      }
     }
   }
 
   function onUp() {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    if (pending.current) processMove(pending.current);
+    pending.current = null;
+    const gesture = gestureRef.current;
     if (!gesture) return;
     if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
     else if (gesture.kind === 'create') {
@@ -300,6 +366,7 @@ export function PageStage(props: StageProps) {
       />
       <svg
         ref={svgRef}
+        tabIndex={0}
         role="application"
         aria-label={`Page ${pageIndex + 1} editing surface`}
         viewBox={`0 0 ${pageSize.w} ${pageSize.h}`}
@@ -308,7 +375,13 @@ export function PageStage(props: StageProps) {
         onPointerDown={onBackgroundDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        onPointerCancel={onUp}
+        onPointerCancel={() => {
+          cancelAnimationFrame(frame.current);
+          frame.current = 0;
+          pending.current = null;
+          props.onCancel();
+          setGesture(null);
+        }}
       >
         {objects.map((o) => (
           <g
@@ -317,8 +390,8 @@ export function PageStage(props: StageProps) {
             onPointerDown={(e) => onObjectDown(e, o)}
             onDoubleClick={() => o.type === 'text' && props.onStartEdit(o.id)}
             style={{
-              cursor: tool === 'select' ? 'move' : undefined,
-              pointerEvents: tool === 'select' ? 'all' : 'none',
+              cursor: 'move',
+              pointerEvents: 'all',
               touchAction: 'none',
             }}
           >
@@ -365,8 +438,16 @@ export function PageStage(props: StageProps) {
         {draft?.box && (
           <rect
             {...{ x: draft.box.x, y: draft.box.y, width: draft.box.w, height: draft.box.h }}
-            fill={tool === 'whiteout' ? '#ffffff' : tool === 'highlight' ? '#fde047' : 'rgba(79,70,229,0.08)'}
-            fillOpacity={tool === 'highlight' ? 0.5 : 1}
+            fill={
+              tool === 'whiteout'
+                ? '#ffffff'
+                : tool === 'highlight'
+                  ? props.toolDefaults?.type === 'highlight'
+                    ? props.toolDefaults.color
+                    : '#fde047'
+                  : 'rgba(79,70,229,0.08)'
+            }
+            fillOpacity={tool === 'highlight' ? (props.toolDefaults?.opacity ?? 0.4) : 1}
             stroke="#4f46e5"
             strokeDasharray={`${4 / zoom} ${3 / zoom}`}
             strokeWidth={1 / zoom}
@@ -386,15 +467,30 @@ export function PageStage(props: StageProps) {
           <polyline
             points={gesture.points.map((p) => `${p.x},${p.y}`).join(' ')}
             fill="none"
-            stroke="#1f2937"
-            strokeWidth={2}
+            stroke={props.toolDefaults?.type === 'ink' ? props.toolDefaults.stroke : '#1f2937'}
+            opacity={props.toolDefaults?.opacity ?? 1}
+            strokeWidth={props.toolDefaults?.type === 'ink' ? props.toolDefaults.strokeWidth : 2}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
         )}
 
-        {selected && tool === 'select' && !editing && (
-          <SelectionFrame o={selected} handleSize={handleSize} zoom={zoom} onHandleDown={onHandleDown} />
+        {(props.selectedIds?.length ?? 0) > 1 &&
+          objects
+            .filter((o) => props.selectedIds!.includes(o.id))
+            .map((o) => (
+              <g key={`selection-${o.id}`} pointerEvents="none">
+                <SelectionFrame o={o} handleSize={0} zoom={zoom} onHandleDown={() => {}} />
+              </g>
+            ))}
+        {selected && !editing && (props.selectedIds?.length ?? 1) <= 1 && (
+          <SelectionFrame
+            o={selected}
+            handleSize={handleSize}
+            zoom={zoom}
+            allowRotation={props.allowRotation}
+            onHandleDown={onHandleDown}
+          />
         )}
       </svg>
 
@@ -416,9 +512,11 @@ export function PageStage(props: StageProps) {
             width: editing.w * zoom,
             height: editing.h * zoom,
             padding: 2 * zoom,
-            fontFamily: CSS_FONT[editing.font],
+            fontFamily: fontCss(editing.embeddedFont) ?? CSS_FONT[editing.font],
             fontSize: editing.size * zoom,
-            lineHeight: 1.25,
+            lineHeight: editing.lineHeight ?? 1.25,
+            letterSpacing: (editing.letterSpacing ?? 0) * zoom,
+            opacity: editing.opacity ?? 1,
             fontWeight: editing.bold ? 700 : 400,
             fontStyle: editing.italic ? 'italic' : 'normal',
             textAlign: editing.align,
@@ -432,17 +530,20 @@ export function PageStage(props: StageProps) {
 }
 
 function SelectionFrame({
+  allowRotation = true,
   o,
   handleSize,
   zoom,
   onHandleDown,
 }: {
+  allowRotation?: boolean;
   o: EditorObject;
   handleSize: number;
   zoom: number;
   onHandleDown: (e: ReactPointerEvent, h: Handle) => void;
 }) {
   const handleProps = (h: Handle) => ({
+    'data-handle': h,
     onPointerDown: (e: ReactPointerEvent) => onHandleDown(e, h),
     style: { touchAction: 'none' as const },
   });
@@ -494,7 +595,7 @@ function SelectionFrame({
     nw: 'nwse-resize',
     se: 'nwse-resize',
   };
-  const rotatable = o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight';
+  const rotatable = allowRotation && o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight';
   return (
     <g transform={o.rotation ? `rotate(${o.rotation} ${x + w / 2} ${y + h / 2})` : undefined}>
       <rect x={x} y={y} width={w} height={h} fill="none" stroke="#4f46e5" strokeWidth={1.5 / zoom} />
@@ -526,6 +627,7 @@ function SelectionFrame({
         return (
           <rect
             key={hd}
+            data-handle={hd}
             x={p.cx - handleSize / 2}
             y={p.cy - handleSize / 2}
             width={handleSize}

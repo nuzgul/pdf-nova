@@ -1,5 +1,7 @@
 'use client';
 
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import { useEffect, useState } from 'react';
 import {
   ic_bolt,
@@ -115,7 +117,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
 
   async function compress() {
     if (!file) return;
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       step('Reading file…');
       const bytes = await fileBytes(file.file);
       step('Optimising images and structure…');
@@ -137,7 +139,11 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
         blob: improved ? pdfBlob(result.bytes) : file.file,
         detail: improved ? undefined : 'unchanged',
       };
-      if (improved) downloadBlob(out.blob, name);
+      if (improved) {
+        if (signal.aborted) return undefined as never;
+        await commitActiveDocument(new File([out.blob], name, { type: 'application/pdf' }), slug);
+        if (!signal.aborted) downloadBlob(out.blob, name);
+      }
       return {
         files: improved ? [out] : [],
         checksum,

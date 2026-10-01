@@ -1,5 +1,7 @@
 'use client';
 
+import { withDocumentGuard } from '@/lib/files/document-session';
+
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState, type ReactNode } from 'react';
@@ -36,9 +38,11 @@ export interface QuickStartSuggestion {
 export function QuickStartDropzone({
   toolCount,
   suggestions = [],
+  variant = 'default',
 }: {
   toolCount: number;
   suggestions?: QuickStartSuggestion[];
+  variant?: 'default' | 'architectural';
 }) {
   const inputId = useId();
   const statusId = useId();
@@ -75,12 +79,15 @@ export function QuickStartDropzone({
     : [];
 
   function open(slug: string) {
-    handOffFiles(slug, files);
-    router.push(`/${slug}`);
+    withDocumentGuard(() => {
+      handOffFiles(slug, files);
+      router.push(`/${slug}`);
+    });
   }
 
   return (
     <div
+      data-upload-variant={variant}
       className={cn(
         'group relative w-full max-w-2xl rounded-2xl bg-surface-container-lowest p-8 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-10',
         dragging && 'bg-primary-fixed/20 ring-2 ring-primary-container',
@@ -112,7 +119,7 @@ export function QuickStartDropzone({
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary-container px-6 py-3 text-title-sm text-on-primary shadow-md transition-all hover:bg-secondary-container has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-container"
               >
                 <SvgIcon d={ic_add_circle} size={20} />
-                Choose a PDF
+                {variant === 'architectural' ? 'Choose Local File' : 'Choose a PDF'}
               </label>
               <input
                 ref={inputRef}

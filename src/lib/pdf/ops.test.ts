@@ -87,7 +87,7 @@ describe('mergePdfs', () => {
 
   it('sets the producer and does not claim pdf-lib', async () => {
     const out = await mergePdfs([{ bytes: await makePdf(1) }]);
-    expect((await PDFDocument.load(out, { updateMetadata: false })).getProducer()).toBe('PDF NOW');
+    expect((await PDFDocument.load(out, { updateMetadata: false })).getProducer()).toBe('PDF NOVA');
   });
 });
 

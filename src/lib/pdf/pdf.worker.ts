@@ -3,6 +3,8 @@
  * PDF engine Web Worker: runs pdf-lib operations off the main thread so the
  * UI stays responsive (INP) while large documents are processed.
  */
+import { applyEdits } from './edit';
+import { addHeaderFooter } from './header-footer';
 import { PDFDocument } from 'pdf-lib';
 import { PdfOpError } from './ops';
 import { PDF_TASKS, type PdfTaskName, type PdfTaskRequest, type PdfTaskResponse } from './tasks';
@@ -47,7 +49,13 @@ self.onmessage = async (event: MessageEvent<PdfTaskRequest>) => {
   try {
     const fn = PDF_TASKS[task as PdfTaskName] as (...a: unknown[]) => Promise<unknown>;
     if (!fn) throw new PdfOpError('UNSUPPORTED', `Unknown task: ${String(task)}`);
-    const result = await fn(...(args as unknown[]));
+    const progress = (done: number, total: number) => self.postMessage({ id, progress: { done, total } });
+    const result =
+      task === 'edit'
+        ? await applyEdits(...(args as Parameters<typeof PDF_TASKS.edit>), progress)
+        : task === 'headerFooter'
+          ? await addHeaderFooter(...(args as Parameters<typeof PDF_TASKS.headerFooter>), progress)
+          : await fn(...(args as unknown[]));
     await validateOutputs(result);
     const message: PdfTaskResponse = { id, ok: true, result };
     self.postMessage(message, [...new Set(transferables(result))]);

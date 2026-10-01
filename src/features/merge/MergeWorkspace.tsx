@@ -1,5 +1,7 @@
 'use client';
 
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import {
@@ -68,7 +70,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
   }
 
   async function merge() {
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       if (totalPages === 0) throw new UserFacingError('Add at least one PDF with pages to merge.');
       step('Reading files…');
       const inputs = await Promise.all(
@@ -99,7 +101,9 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
         blob: pdfBlob(bytes),
         detail: pluralize(totalPages, 'page'),
       };
-      downloadBlob(file.blob, file.name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([file.blob], file.name, { type: 'application/pdf' }), slug);
+      if (!signal.aborted) downloadBlob(file.blob, file.name);
       return { files: [file], checksum };
     });
   }

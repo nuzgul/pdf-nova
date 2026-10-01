@@ -9,9 +9,9 @@ export const createTools: ToolDefinition[] = [
     category: 'create',
     feature: 'create.templates',
     processing: 'local',
-    status: 'planned',
-    workspace: 'unavailable',
-    summary: 'Create invoices, resumes, letters and more from templates.',
+    status: 'live',
+    workspace: 'create',
+    summary: 'Create blank pages, invoices, resumes, letters and reports from templates.',
     cta: 'Browse Templates',
     accept: '',
     stitchScreen: 'pdf_now_create_pdf_template_studio',
@@ -19,7 +19,7 @@ export const createTools: ToolDefinition[] = [
     seo: {
       title: 'Create PDF from Templates — Invoices, Resumes',
       description:
-        'Create professional PDFs from ready-made templates: invoices, resumes, letters, NDAs and more. Fill in the fields, preview and download instantly.',
+        'Create professional PDFs from ready-made templates: blank pages, invoices, resumes, letters and reports. Fill in the fields, preview and download instantly.',
       h1: 'Create a PDF from a Template',
       intro:
         'Start from a professionally designed template, fill in your details and download a polished PDF. No design software or word processor needed.',
@@ -33,7 +33,7 @@ export const createTools: ToolDefinition[] = [
       {
         icon: 'dashboard_customize',
         title: 'Designed templates',
-        body: 'Invoices, resumes, cover letters, agreements and reports with clean typography and layout.',
+        body: 'Invoices, resumes, cover letters, and reports with clean typography and layout.',
       },
       benefitLocal,
       benefitNoAccount,
@@ -41,7 +41,7 @@ export const createTools: ToolDefinition[] = [
     faqs: [
       {
         q: 'Can I save my own templates?',
-        a: 'Saving templates to your library requires a free account so they can sync across your devices.',
+        a: 'Download the generated PDF to keep it. Saving custom templates or syncing them across devices is not available.',
       },
     ],
     related: ['pdf-editor', 'pdf-form-builder', 'sign-pdf', 'merge-pdf'],

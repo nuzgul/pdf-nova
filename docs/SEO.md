@@ -25,20 +25,32 @@ Site-wide: `WebSite` + `Organization` JSON-LD on the homepage, `robots.ts`, `sit
 
 `src/lib/seo/indexing.ts`:
 
-- **Live** tools → indexable, in `sitemap.xml`.
+- **Live** tools → indexable, in `sitemap.xml`, when public indexing is enabled.
 - **Needs backend** tools → indexable only when their provider is configured at build time. Otherwise the page
   renders an honest "not available yet" state with alternatives and gets `noindex, follow`.
+  The current anonymous visitor plan must also permit the feature. Accounts/billing do not exist yet;
+  provider keys alone cannot make Pro tools usable. The same check gates the optional cloud engine on PDF to Word.
 - **Planned** tools → `noindex, follow`.
 - App pages (`/dashboard`, `/files`, `/settings`) → `noindex, follow`, not in the sitemap. They stay crawlable in
   `robots.txt` on purpose, so crawlers can see the `noindex`. `/api/` is disallowed.
 
 `src/lib/seo/public-routes.ts` is the single source for the sitemap: `/`, `/tools`, `/pricing`, `/privacy` plus
-indexable tools. In the current deployment that is 21 URLs.
+indexable tools. With a public origin and no providers that is **33 URLs** (4 site pages + 29 working tools).
+
+`NEXT_PUBLIC_SITE_URL` must be an HTTP(S) origin without credentials, path, query or fragment. Missing/local
+origins force `noindex` throughout the site and produce an empty sitemap; `robots.txt` omits its sitemap link.
+Use `NEXT_PUBLIC_ALLOW_INDEXING=false` on public previews/staging. Robots still allows HTML crawling so bots
+can read `noindex`. Rebuild after changing these public settings or provider/plan configuration.
+Do not invent a domain or use the validation fixture domain for a real deployment.
+
+Unavailable tools emit breadcrumbs only, not `WebApplication`, offers or FAQ schema. Their working alternatives
+remain linked. Available pages keep visible FAQs and matching structured data. Social cards reflect tool tier
+and availability rather than labelling every tool free.
 
 ## Internal linking
 
 - Header nav, footer columns (`config/navigation.ts`) and the app sidebar link to top tools.
-- `/tools` lists all 44 tools by category (server-rendered links, no JS needed).
+- `/tools` lists all 45 tools by category (server-rendered links, no JS needed), with availability labels.
 - Each tool links 3–4 `related` tools. A unit test ensures they exist; unavailable ones are marked.
 - Homepage featured tools, the dashboard kit and category cards.
 
@@ -61,7 +73,12 @@ indexable tools. In the current deployment that is 21 URLs.
 
 ## Checks
 
-- `curl localhost:3000/sitemap.xml` should list only working tools.
-- The e2e suite asserts `noindex` on app pages and on unavailable tools.
-- Performance: see README "Performance" and `npm run check:bundles`. Lighthouse has not been run in this
-  environment yet (listed in HANDOFF).
+- Unit tests cover origin validation, local/preview noindex, exact provider support and Free/Pro availability.
+- `tests/e2e/seo.spec.ts` checks built responses: canonical/robots agreement, sitemap membership, unique metadata,
+  actual 404s, unavailable-tool schema exclusions, FAQs without JavaScript, and real PNG social images.
+  Build and test with the same public environment settings. A missing origin should yield an empty sitemap.
+- Performance: see README and `npm run check:bundles`. The earlier Lighthouse result in HANDOFF predates this
+  continuation; it is not a current Core Web Vitals measurement.
+
+References: [Google canonical URL guidance](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)
+and [structured data quality guidelines](https://developers.google.com/search/docs/appearance/structured-data/sd-policies).

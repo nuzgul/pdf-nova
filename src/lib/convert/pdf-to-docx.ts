@@ -322,7 +322,7 @@ export async function pdfToDocx(file: Blob, options: DocxOptions): Promise<DocxR
   }
 
   const document = new Document({
-    creator: 'PDF NOW',
+    creator: 'PDF NOVA',
     title: 'Converted document',
     styles: {
       paragraphStyles: [

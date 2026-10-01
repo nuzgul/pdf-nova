@@ -1,0 +1,90 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getTool } from '@/features/tools/registry';
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://pdf.example.org');
+  for (const name of [
+    'NEXT_PUBLIC_ALLOW_INDEXING',
+    'ANONYMOUS_PLAN',
+    'GOTENBERG_URL',
+    'LIBREOFFICE_PATH',
+    'CLOUDCONVERT_API_KEY',
+    'ANTHROPIC_API_KEY',
+    'PROCESSING_SERVICE_URL',
+    'SIGNING_SERVICE_URL',
+  ])
+    vi.stubEnv(name, undefined);
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe('deployment tool availability', () => {
+  it('keeps local tools working without any provider or paid plan', async () => {
+    const { isToolAvailable, isToolIndexable, isConversionAvailable } = await import('./indexing');
+    expect(isConversionAvailable(getTool('pdf-to-word')!)).toBe(false);
+    for (const slug of ['merge-pdf', 'pdf-to-word', 'ocr-pdf', 'protect-pdf', 'redact-pdf']) {
+      expect(isToolAvailable(getTool(slug)!)).toBe(true);
+      expect(isToolIndexable(getTool(slug)!)).toBe(true);
+    }
+  });
+
+  it('does not expose Pro cloud tools to a deployment where every visitor is Free', async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', 'test-only');
+    vi.stubEnv('CLOUDCONVERT_API_KEY', 'test-only');
+    const { isToolAvailable, isToolIndexable } = await import('./indexing');
+    for (const slug of ['ask-pdf', 'summarize-pdf', 'pdf-to-excel', 'pdf-to-powerpoint']) {
+      expect(isToolAvailable(getTool(slug)!)).toBe(false);
+      expect(isToolIndexable(getTool(slug)!)).toBe(false);
+    }
+    expect(isToolAvailable(getTool('word-to-pdf')!)).toBe(true);
+    expect(isToolAvailable(getTool('pdf-to-word')!)).toBe(true);
+    const { isConversionAvailable } = await import('./indexing');
+    expect(isConversionAvailable(getTool('pdf-to-word')!)).toBe(false);
+  });
+
+  it.each(['pro', 'enterprise'])(
+    'exposes configured cloud tools for an eligible %s visitor plan',
+    async (plan) => {
+      vi.stubEnv('ANONYMOUS_PLAN', plan);
+      vi.stubEnv('ANTHROPIC_API_KEY', 'test-only');
+      vi.stubEnv('CLOUDCONVERT_API_KEY', 'test-only');
+      const { isToolAvailable, isConversionAvailable } = await import('./indexing');
+      expect(isConversionAvailable(getTool('pdf-to-word')!)).toBe(true);
+      expect(isToolAvailable(getTool('ask-pdf')!)).toBe(true);
+      expect(isToolAvailable(getTool('pdf-to-excel')!)).toBe(true);
+      expect(isToolAvailable(getTool('pdf-to-pdfa')!)).toBe(false);
+      expect(isToolAvailable(getTool('translate-pdf')!)).toBe(false);
+    },
+  );
+
+  it.each(['GOTENBERG_URL', 'LIBREOFFICE_PATH'])(
+    'keeps provider-specific conversion support with %s',
+    async (provider) => {
+      vi.stubEnv('ANONYMOUS_PLAN', 'pro');
+      vi.stubEnv(provider, provider === 'GOTENBERG_URL' ? 'http://converter:3000' : '/test-only/soffice');
+      const { isToolAvailable } = await import('./indexing');
+      for (const slug of ['word-to-pdf', 'excel-to-pdf', 'powerpoint-to-pdf']) {
+        expect(isToolAvailable(getTool(slug)!)).toBe(true);
+      }
+      expect(isToolAvailable(getTool('pdf-to-excel')!)).toBe(false);
+      expect(isToolAvailable(getTool('pdf-to-pdfa')!)).toBe(provider === 'GOTENBERG_URL');
+      expect(isToolAvailable(getTool('ask-pdf')!)).toBe(false);
+    },
+  );
+
+  it('uses the same anonymous plan for static availability and request authorization', async () => {
+    vi.stubEnv('ANONYMOUS_PLAN', 'pro');
+    const { getAnonymousSubject, resolveSubject } = await import('@/services/api/subject');
+    expect(resolveSubject(new Request('https://pdf.example.org/api/ai'))).toEqual(getAnonymousSubject());
+    expect(getAnonymousSubject().planId).toBe('pro');
+    vi.stubEnv('ANONYMOUS_PLAN', 'not-a-plan');
+    expect(getAnonymousSubject().planId).toBe('free');
+  });
+
+  it('separates tool availability from the preview indexing policy', async () => {
+    vi.stubEnv('NEXT_PUBLIC_ALLOW_INDEXING', 'false');
+    const { isToolAvailable, isToolIndexable } = await import('./indexing');
+    expect(isToolAvailable(getTool('merge-pdf')!)).toBe(true);
+    expect(isToolIndexable(getTool('merge-pdf')!)).toBe(false);
+  });
+});

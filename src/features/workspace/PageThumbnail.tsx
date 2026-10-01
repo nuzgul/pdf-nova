@@ -39,10 +39,7 @@ export function PageThumbnail({
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          io.disconnect();
-        }
+        setVisible(entry.isIntersecting);
       },
       { rootMargin: '200px' },
     );
@@ -53,23 +50,31 @@ export function PageThumbnail({
   useEffect(() => {
     if (!visible) return;
     let cancelled = false;
+    const abort = new AbortController();
+    const canvas = canvasRef.current;
     (async () => {
+      setState('idle');
       const result = await openPdf(file);
       if (cancelled || !result.ok || !canvasRef.current) {
         if (!result.ok) setState('error');
         return;
       }
       try {
-        await renderPage(result.doc, pageNumber, canvasRef.current, width, rotation);
+        await renderPage(result.doc, pageNumber, canvasRef.current, width, rotation, abort.signal);
         if (!cancelled) setState('done');
       } catch (err) {
         // Diagnostics only: error type/message, never document content.
-        console.warn('[thumbnail] render failed:', (err as Error)?.name, (err as Error)?.message);
+        if (!cancelled) console.warn('[thumbnail] render failed:', (err as Error)?.name);
         if (!cancelled) setState('error');
       }
     })();
     return () => {
       cancelled = true;
+      abort.abort();
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
     };
   }, [visible, file, pageNumber, rotation, width]);
 
@@ -81,16 +86,18 @@ export function PageThumbnail({
         className,
       )}
     >
-      <canvas
-        ref={canvasRef}
-        role="img"
-        aria-label={label}
-        className={cn(
-          'max-h-full max-w-full object-contain shadow-sm transition-opacity',
-          state === 'done' ? 'opacity-100' : 'opacity-0',
-          dimmed && 'opacity-30 grayscale',
-        )}
-      />
+      {visible && (
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={label}
+          className={cn(
+            'max-h-full max-w-full object-contain shadow-sm transition-opacity',
+            state === 'done' ? 'opacity-100' : 'opacity-0',
+            dimmed && 'opacity-30 grayscale',
+          )}
+        />
+      )}
       {state !== 'done' && (
         <div aria-hidden="true" className="absolute inset-3 flex flex-col gap-1.5">
           <div className="h-1.5 w-1/2 rounded bg-primary/20" />

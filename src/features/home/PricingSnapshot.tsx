@@ -20,8 +20,8 @@ export function PricingSnapshot() {
             Transparent, honest pricing
           </h2>
           <p className="mt-2 text-body-md text-on-surface-variant">
-            Everyday PDF tools are free. Upgrade to Pro for AI document intelligence, batch processing and
-            cloud storage.
+            Everyday PDF tools, OCR and PDF to Word are free. Preview the planned Pro offer; paid
+            subscriptions, batch processing and cloud storage are not open yet.
           </p>
         </div>
 
@@ -60,7 +60,7 @@ export function PricingSnapshot() {
 
           <article className="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-b from-surface-container-lowest to-surface-container-low p-8 shadow-xl">
             <div className="absolute top-0 right-0 rounded-bl-xl bg-primary px-4 py-1 text-[10px] font-bold tracking-wider text-on-primary uppercase shadow-sm">
-              Recommended for power users
+              Planned Pro offer
             </div>
             <div>
               <div className="mb-4 flex items-center justify-between">
@@ -84,7 +84,7 @@ export function PricingSnapshot() {
             </div>
             <div className="pt-8">
               <Link href="/pricing" className={buttonClasses({ block: true, className: 'py-3.5' })}>
-                Get Started with {pro.name}
+                Preview {pro.name}
               </Link>
             </div>
           </article>

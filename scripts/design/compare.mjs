@@ -10,7 +10,7 @@
  *
  * Output (git-ignored): design/.renders/<screen>/impl-<w>.png and compare-<w>.png
  */
-import { readdir, mkdir } from 'node:fs/promises';
+import { readdir, mkdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,9 +56,11 @@ try {
     }
     // Compose side by side in a throwaway page.
     const composer = await browser.newPage({ viewport: { width: width * 2 + 24, height: 900 } });
+    const refData = (await readFile(ref)).toString('base64');
+    const implData = (await readFile(impl)).toString('base64');
     await composer.setContent(`<!doctype html><body style="margin:0;display:flex;gap:24px;background:#222;align-items:flex-start">
-      <figure style="margin:0"><figcaption style="color:#fff;font:14px sans-serif;padding:4px">Stitch</figcaption><img src="file://${ref}" width="${width}"></figure>
-      <figure style="margin:0"><figcaption style="color:#fff;font:14px sans-serif;padding:4px">Implementation</figcaption><img src="file://${impl}" width="${width}"></figure>
+      <figure style="margin:0"><figcaption style="color:#fff;font:14px sans-serif;padding:4px">Stitch</figcaption><img src="data:image/png;base64,${refData}" width="${width}"></figure>
+      <figure style="margin:0"><figcaption style="color:#fff;font:14px sans-serif;padding:4px">Implementation</figcaption><img src="data:image/png;base64,${implData}" width="${width}"></figure>
     </body>`);
     await composer.waitForLoadState('load');
     const out = path.join(outDir, `compare-${width}.png`);

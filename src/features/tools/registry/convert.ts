@@ -407,23 +407,27 @@ export const convertTools: ToolDefinition[] = [
     backend: 'conversion',
     status: 'needs-backend',
     workspace: 'cloud-convert',
-    summary: 'Save web pages as PDFs with working links.',
+    summary: 'Convert an uploaded HTML file into a PDF.',
     cta: 'Convert Page',
     accept: '.html,.htm,text/html',
     seo: {
-      title: 'HTML to PDF — Save Web Pages as PDF',
+      title: 'HTML to PDF — Convert an HTML File',
       description:
-        'Convert a web page or HTML file into a PDF with selectable text and clickable links. Great for archiving articles, documentation and receipts.',
+        'Upload an HTML file and convert it to PDF through the configured conversion service. Page size and margins use the provider defaults.',
       h1: 'Convert HTML to PDF',
       intro:
-        'Archive an article, save documentation for offline reading or keep a copy of an online receipt. Pages are rendered by a real browser engine and saved as searchable PDFs.',
+        'Convert a saved HTML file into a PDF for sharing or offline reading. Upload the file to the configured conversion service; URL capture and custom page settings are not available yet.',
     },
-    howTo: ['Upload an HTML file.', 'Choose page size and margins.', 'Download the PDF.'],
+    howTo: [
+      'Upload an HTML file.',
+      'Select Convert & Download to use the provider defaults.',
+      'Review the downloaded PDF.',
+    ],
     benefits: [
       {
         icon: 'link',
-        title: 'Links keep working',
-        body: 'Hyperlinks in the page remain clickable in the PDF.',
+        title: 'PDF from saved HTML',
+        body: 'Convert a local HTML file without installing a desktop converter. External images, fonts and styles depend on what the conversion service can access.',
       },
       benefitCloud,
     ],
@@ -490,25 +494,29 @@ export const convertTools: ToolDefinition[] = [
     seo: {
       title: 'PDF to PDF/A Converter — Archival PDFs',
       description:
-        'Convert PDF files to PDF/A-1b, PDF/A-2b or PDF/A-3b for long-term archiving. Fonts are embedded and colour spaces standardised for compliance.',
+        'Convert a PDF to PDF/A-2b through the configured Gotenberg service. Verify the result against your archive or filing requirements before submitting it.',
       h1: 'Convert PDF to PDF/A',
       intro:
-        'Courts, public bodies and archives often require PDF/A. Conversion embeds all fonts, fixes colour profiles and removes features that are not allowed in archival documents.',
+        'Create a PDF that targets the PDF/A-2b archival format using Gotenberg. This tool uses a fixed conformance level; check the output against the requirements of the archive or service receiving it.',
     },
-    howTo: ['Upload your PDF.', 'Choose the PDF/A conformance level.', 'Download the archival PDF.'],
+    howTo: [
+      'Upload your PDF.',
+      'Select Convert & Download to target PDF/A-2b.',
+      'Validate the downloaded PDF against your archival requirements.',
+    ],
     benefits: [
       {
         icon: 'verified',
-        title: 'Standards-based',
-        body: 'Output targets ISO 19005 conformance levels commonly required for e-filing and records management.',
+        title: 'PDF/A-2b target',
+        body: 'The conversion service is configured for PDF/A-2b. PDF NOVA does not independently certify the output against the standard.',
       },
       benefitCloud,
     ],
     faqs: [
       faqCloudPrivacy,
       {
-        q: 'Which PDF/A level do I need?',
-        a: 'PDF/A-2b is the most widely accepted choice. Use PDF/A-3b only if you need to embed attachments such as XML invoices.',
+        q: 'Can I choose another PDF/A level?',
+        a: 'This tool currently targets PDF/A-2b only. Check the receiving archive or service for its required level; PDF/A-1b and PDF/A-3b are not selectable here.',
       },
     ],
     related: ['compress-pdf', 'protect-pdf', 'word-to-pdf', 'repair-pdf'],
@@ -623,8 +631,8 @@ export const convertTools: ToolDefinition[] = [
     category: 'convert',
     feature: 'convert.image',
     processing: 'local',
-    status: 'planned',
-    workspace: 'unavailable',
+    status: 'live',
+    workspace: 'image-to-pdf',
     summary: 'Capture documents with your camera and save them as PDF.',
     cta: 'Scan Document',
     accept: ACCEPT_IMAGES,
@@ -634,10 +642,10 @@ export const convertTools: ToolDefinition[] = [
     seo: {
       title: 'Scan to PDF — Use Your Camera as a Scanner',
       description:
-        'Scan paper documents with your phone or laptop camera. Crop, straighten and enhance each page, then save a clean multi-page PDF.',
+        'Scan paper documents with your phone or laptop camera. Crop, rotate and enhance each page, then save a clean multi-page PDF.',
       h1: 'Scan Documents to PDF',
       intro:
-        'Use your phone or webcam as a document scanner. Capture pages, crop and straighten them, boost contrast for readability and combine everything into one PDF.',
+        'Use your phone or webcam as a document scanner. Capture pages, crop their edges, boost contrast for readability and combine everything into one PDF.',
     },
     howTo: [
       'Allow camera access and capture each page.',
@@ -649,7 +657,7 @@ export const convertTools: ToolDefinition[] = [
       {
         icon: 'auto_fix_high',
         title: 'Readable results',
-        body: 'Contrast enhancement turns grey phone photos into crisp black-and-white pages that print well.',
+        body: 'Contrast enhancement and grayscale controls improve the readability of your captured pages.',
       },
       benefitNoAccount,
     ],

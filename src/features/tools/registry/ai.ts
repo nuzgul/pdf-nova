@@ -4,18 +4,18 @@ import { ACCEPT_PDF } from './shared';
 const benefitCitations: ToolBenefit = {
   icon: 'format_quote',
   title: 'Answers with page citations',
-  body: 'Every answer points to the pages it came from, so you can check the source in one click instead of trusting a black box.',
+  body: 'Page references let you open the cited source and check the answer against your document. AI can make mistakes, so verify important details.',
 };
 
 const benefitAiPrivacy: ToolBenefit = {
   icon: 'shield_lock',
   title: 'Your document stays yours',
-  body: 'Text is extracted in your browser and sent to our AI service only to answer your request. Documents are not used to train AI models.',
+  body: 'Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
 };
 
 const faqAiData: ToolFaq = {
   q: 'What happens to my document?',
-  a: 'The text of your PDF is extracted in your browser and sent over HTTPS to the PDF NOW AI service to generate the response. It is not stored after the request completes and is never used to train models.',
+  a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
 };
 
 const faqAiAccuracy: ToolFaq = {
@@ -121,27 +121,31 @@ export const aiTools: ToolDefinition[] = [
     backend: 'ai',
     status: 'needs-backend',
     workspace: 'ai',
-    summary: 'Get a concise summary, key points and action items.',
+    summary: 'Get an overview, key points, decisions and figures with page references.',
     cta: 'Summarize File',
     accept: ACCEPT_PDF,
     stitchScreen: 'pdf_now_ai_study_summary_copilot',
     featured: 11,
     seo: {
-      title: 'Summarize PDF with AI — Key Points in Seconds',
+      title: 'Summarize PDF with AI — Overview & Key Points',
       description:
-        'Summarize long PDFs into a short overview, key points and action items. Each point links back to the page it came from so you can verify it.',
+        'Generate a PDF overview with key points, decisions and figures. Follow AI page references to verify the summary against your document.',
       h1: 'Summarize a PDF with AI',
       intro:
-        'Get the gist of a long report, paper or contract in seconds. Choose a short overview, bullet-point key takeaways or an action-item list — each with page references.',
+        'Get an overview of a report, paper or contract followed by key points, decisions and figures. Use the page references to check the generated summary against the source.',
     },
-    howTo: ['Open a PDF.', 'Choose the summary style and length.', 'Read, copy or export the summary.'],
+    howTo: [
+      'Open a PDF with selectable text, or run OCR first.',
+      'Select Summarize.',
+      'Review the page references, then copy or download the summary as Markdown.',
+    ],
     benefits: [
       benefitCitations,
       benefitAiPrivacy,
       {
         icon: 'tune',
-        title: 'Summaries your way',
-        body: 'Pick an executive overview, detailed section-by-section notes or a checklist of decisions and deadlines.',
+        title: 'Overview and key details',
+        body: 'The summary starts with a short overview, then lists key points, decisions and figures. Copy the result or download it as Markdown.',
       },
     ],
     faqs: [
@@ -149,7 +153,7 @@ export const aiTools: ToolDefinition[] = [
       faqAiAccuracy,
       {
         q: 'How long can the PDF be?',
-        a: 'Long documents are processed in sections and then combined, so reports of several hundred pages are supported.',
+        a: 'Each request accepts up to 1.2 million characters of extracted document text. Longer documents are rejected rather than shortened silently; split them into smaller parts first. Scans need OCR before summarization.',
       },
     ],
     related: ['ask-pdf', 'pdf-study-guide', 'translate-pdf', 'pdf-to-text'],
@@ -214,30 +218,30 @@ export const aiTools: ToolDefinition[] = [
     backend: 'ai',
     status: 'needs-backend',
     workspace: 'ai',
-    summary: 'Turn lecture notes and textbooks into flashcards and quizzes.',
+    summary: 'Create key concepts, definitions and review questions from a PDF.',
     cta: 'Start Studying',
     accept: ACCEPT_PDF,
     stitchScreen: 'pdf_now_ai_study_summary_copilot',
     seo: {
-      title: 'PDF to Flashcards & Quiz — AI Study Guide',
+      title: 'AI PDF Study Guide — Concepts & Review Questions',
       description:
-        'Turn lecture notes, textbooks and papers into flashcards, practice questions and a study summary. Every card links back to the source page.',
+        'Create a study guide from PDF lecture notes or papers: key concepts, definitions and five review questions with answers and page references.',
       h1: 'Create a Study Guide from a PDF',
       intro:
-        'Upload lecture slides, a textbook chapter or a paper and get a structured study guide: a summary, key terms, flashcards and practice questions — each tied to the page it came from.',
+        'Open lecture slides, a textbook chapter or a paper to generate key concepts, terms with definitions and five review questions with answers. Check the page references as you study.',
     },
     howTo: [
       'Open your study material.',
-      'Choose flashcards, quiz or summary.',
-      'Study in the browser or export the cards.',
+      'Select Create study guide.',
+      'Review the guide and page references, then copy it or download it as Markdown.',
     ],
     benefits: [
       benefitCitations,
       benefitAiPrivacy,
       {
         icon: 'style',
-        title: 'Active recall built in',
-        body: 'Flashcards and practice questions help you remember more than re-reading highlights.',
+        title: 'Questions for review',
+        body: 'Use the generated questions to review what you have learned, then check the answers and the source document.',
       },
     ],
     faqs: [faqAiData, faqAiAccuracy],
@@ -249,10 +253,9 @@ export const aiTools: ToolDefinition[] = [
     icon: 'difference',
     category: 'ai',
     feature: 'compare',
-    processing: 'hybrid',
-    backend: 'ai',
-    status: 'planned',
-    workspace: 'unavailable',
+    processing: 'local',
+    status: 'live',
+    workspace: 'compare',
     summary: 'Highlight the differences between two versions of a PDF.',
     cta: 'Compare Files',
     accept: ACCEPT_PDF,
@@ -280,7 +283,7 @@ export const aiTools: ToolDefinition[] = [
       {
         icon: 'view_column',
         title: 'Side-by-side view',
-        body: 'Both versions scroll together with differences highlighted in place.',
+        body: 'Read extracted text side by side with additions and deletions highlighted. Images and formatting are not compared.',
       },
     ],
     faqs: [

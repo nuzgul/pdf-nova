@@ -1,20 +1,34 @@
 import 'server-only';
+import { siteConfig } from '@/config/site';
 import type { ToolDefinition } from '@/features/tools/types';
+import { EntitlementService } from '@/lib/entitlements/service';
 import { AI_TOOLS } from '@/services/ai/types';
+import { getAnonymousSubject } from '@/services/api/subject';
 import { isCapabilityConfigured } from '@/services/capabilities';
 import { canConvert, CONVERSION_TOOLS } from '@/services/conversion';
+
+/** Also used for optional cloud engines on otherwise local tool pages. */
+export function isConversionAvailable(tool: ToolDefinition): boolean {
+  const conversion = CONVERSION_TOOLS[tool.slug];
+  return Boolean(
+    conversion &&
+    EntitlementService.can(getAnonymousSubject(), conversion.feature ?? tool.feature) &&
+    canConvert(tool.slug),
+  );
+}
 
 /**
  * Whether a tool can actually be used in this deployment.
  * - live tools: always.
- * - needs-backend tools: only when the provider that serves *this* tool is configured
- *   (e.g. PDF → Word needs CloudConvert; Gotenberg alone only does Office → PDF).
+ * - needs-backend tools: only when the visitor plan permits them and their provider is configured
+ *   (e.g. PDF → Excel needs CloudConvert; Gotenberg cannot produce Office files).
  * - planned tools: never.
  */
 export function isToolAvailable(tool: ToolDefinition): boolean {
   if (tool.status === 'live') return true;
   if (tool.status !== 'needs-backend') return false;
-  if (tool.slug in CONVERSION_TOOLS) return canConvert(tool.slug);
+  if (tool.slug in CONVERSION_TOOLS) return isConversionAvailable(tool);
+  if (!EntitlementService.can(getAnonymousSubject(), tool.feature)) return false;
   if (tool.slug in AI_TOOLS) return isCapabilityConfigured('ai');
   return tool.backend ? isCapabilityConfigured(tool.backend) : false;
 }
@@ -23,8 +37,9 @@ export function isToolAvailable(tool: ToolDefinition): boolean {
  * Indexing policy: only tools that work are indexable and listed in the sitemap.
  * Unavailable tool pages still render (with an honest "not available yet" state
  * and internal links) but carry `noindex, follow` so they never rank as broken pages.
- * Configuring a provider and rebuilding flips them to indexable automatically.
+ * Public indexing additionally requires a public canonical origin and no preview opt-out.
+ * Configuring a provider and an eligible visitor plan takes effect after rebuilding.
  */
 export function isToolIndexable(tool: ToolDefinition): boolean {
-  return isToolAvailable(tool);
+  return siteConfig.allowIndexing && isToolAvailable(tool);
 }

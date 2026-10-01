@@ -10,7 +10,7 @@ import { buildMetadata } from '@/lib/seo/metadata';
 
 export const metadata = buildMetadata({
   title: 'Files',
-  description: 'Files opened or created in this browser tab — reuse them in any in-browser PDF NOW tool.',
+  description: 'Files opened or created in this browser tab — reuse them in any in-browser PDF NOVA tool.',
   path: '/files',
   noindex: true,
 });

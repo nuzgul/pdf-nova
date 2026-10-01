@@ -159,3 +159,38 @@ test('OCR reports clearly when every page already has text', async ({ page }) =>
   await tool.getByRole('button', { name: /^Run OCR/ }).click();
   await expect(tool.getByText(/Every page already has text/)).toBeVisible({ timeout: 60_000 });
 });
+
+test('OCR recovers after model initialization failure and cancellation', async ({ page }) => {
+  await page.goto('/ocr-pdf');
+  const png = await scanImage(page, SAMPLES.eng.lines, false);
+  const tool = page.getByRole('region', { name: 'OCR PDF tool' });
+  await tool
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles({ name: 'recovery.png', mimeType: 'image/png', buffer: png });
+  await page.route('**/vendor/tessdata/**', (route) => route.abort());
+  await tool.getByRole('button', { name: /^Run OCR/ }).click();
+  await expect(tool.getByText(/OCR engine or language model could not load/)).toBeVisible({ timeout: 30000 });
+  await page.unroute('**/vendor/tessdata/**');
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let requested = false;
+  await page.route('**/vendor/tessdata/**', async (route) => {
+    requested = true;
+    await hold;
+    await route.continue().catch(() => {});
+  });
+  await tool.getByRole('button', { name: /^Run OCR/ }).click();
+  await expect.poll(() => requested).toBe(true);
+  await tool.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(tool.getByRole('button', { name: /^Run OCR/ })).toBeEnabled();
+  release();
+  await page.unroute('**/vendor/tessdata/**');
+  const pending = page.waitForEvent('download');
+  await tool.getByRole('button', { name: /^Run OCR/ }).click();
+  const bytes = new Uint8Array(await readFile((await (await pending).path())!));
+  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+  expect(recall(words(SAMPLES.eng.lines), await pdfText(bytes))).toBeGreaterThanOrEqual(0.8);
+});

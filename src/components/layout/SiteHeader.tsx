@@ -5,9 +5,16 @@ import { buttonClasses } from '@/components/ui/Button';
 import { MARKETING_NAV } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
 import { MobileNavDrawer } from './MobileNavDrawer';
+import { ToolFinder } from './app/ToolFinder';
 
 /** Marketing header — Stitch "Modern Responsive Web Homepage". */
-export function SiteHeader() {
+export function SiteHeader({
+  showSearch = false,
+  accountLabel = 'Sign In',
+}: {
+  showSearch?: boolean;
+  accountLabel?: string;
+}) {
   return (
     <header className="fixed top-0 z-50 w-full bg-surface/85 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
@@ -29,11 +36,12 @@ export function SiteHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-3">
+          {showSearch && <ToolFinder compact />}
           <Link
             href="/dashboard"
             className="hidden items-center px-3 py-1.5 text-label-md text-on-surface-variant transition-colors hover:text-on-surface sm:inline-flex"
           >
-            Sign In
+            {accountLabel}
           </Link>
           <Link
             href="/tools"
@@ -62,7 +70,7 @@ export function SiteHeader() {
                   { label: 'Image to PDF', href: '/image-to-pdf' },
                 ],
               },
-              { title: 'Account', links: [{ label: 'Sign In', href: '/dashboard' }] },
+              { title: 'Account', links: [{ label: accountLabel, href: '/dashboard' }] },
             ]}
           />
         </div>

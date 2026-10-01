@@ -11,16 +11,16 @@ import { signTools } from './sign';
 /** Category order and copy follow the Stitch "All Tools" directory. */
 export const TOOL_CATEGORIES: readonly ToolCategory[] = [
   {
-    id: 'organize',
-    name: 'Organize & Pages',
-    icon: 'content_copy',
-    description: 'Reorder, split, merge, compress and restructure multi-page documents.',
-  },
-  {
     id: 'edit',
     name: 'Edit & Markup',
     icon: 'draw',
     description: 'Edit text, annotate pages, and add page numbers, headers and footers.',
+  },
+  {
+    id: 'organize',
+    name: 'Organize & Pages',
+    icon: 'content_copy',
+    description: 'Reorder, split, merge, compress and restructure multi-page documents.',
   },
   {
     id: 'ai',
@@ -55,8 +55,8 @@ export const TOOL_CATEGORIES: readonly ToolCategory[] = [
 ];
 
 export const TOOLS: readonly ToolDefinition[] = [
-  ...organizeTools,
   ...editTools,
+  ...organizeTools,
   ...aiTools,
   ...convertTools,
   ...securityTools,

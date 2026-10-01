@@ -1,3 +1,6 @@
+import { buildForm } from './form-builder';
+import { compareText } from './compare';
+import { createDocument } from './create';
 import {
   addPageNumbers,
   addWatermark,
@@ -12,6 +15,8 @@ import {
   updateMetadata,
 } from './ops';
 import { browserCodec } from './browser-codec';
+import { addHeaderFooter } from './header-footer';
+import type { EditorObject } from './editor-model';
 import { applyEdits } from './edit';
 import { addTextLayers } from './ocr-layer';
 import { redactPdf } from './redact';
@@ -24,6 +29,9 @@ import { analyzePdf, compressPdf, type CompressOptions } from './compress';
  * type-safely through runPdfTask() in ./client.ts.
  */
 export const PDF_TASKS = {
+  buildForm,
+  compareText,
+  createDocument,
   merge: mergePdfs,
   split: splitPdf,
   organize: organizePages,
@@ -37,7 +45,9 @@ export const PDF_TASKS = {
   updateMetadata,
   compress: (bytes: Uint8Array, options: CompressOptions) => compressPdf(bytes, options, browserCodec),
   analyze: analyzePdf,
-  edit: applyEdits,
+  edit: (bytes: Uint8Array, objects: EditorObject[]) => applyEdits(bytes, objects),
+  headerFooter: (bytes: Uint8Array, settings: Parameters<typeof addHeaderFooter>[1]) =>
+    addHeaderFooter(bytes, settings),
   ocrLayers: addTextLayers,
   redact: redactPdf,
   readForm,
@@ -56,5 +66,6 @@ export interface PdfTaskRequest<K extends PdfTaskName = PdfTaskName> {
 }
 
 export type PdfTaskResponse =
+  | { id: number; progress: { done: number; total: number } }
   | { id: number; ok: true; result: unknown }
   | { id: number; ok: false; error: { code: string; message: string } };

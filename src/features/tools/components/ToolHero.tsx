@@ -52,31 +52,38 @@ export function ToolHero({ tool, available }: { tool: ToolDefinition; available:
               </span>
               {tool.seo.h1}
             </h1>
-            <p className="text-body-md text-on-surface-variant">{tool.seo.intro}</p>
+            <p className="text-body-md text-on-surface-variant">
+              {available
+                ? tool.seo.intro
+                : `${tool.name} is not available on this site yet. Explore the working alternatives below.`}
+            </p>
           </div>
           <ul className="flex flex-wrap items-center gap-1.5">
-            {tool.processing === 'local' ? (
+            {available &&
+              (tool.processing === 'local' ? (
+                <li className="flex items-center gap-1.5 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
+                  <Icon name="shield_lock" size={14} className="text-tertiary" />
+                  Runs in your browser — no upload
+                </li>
+              ) : (
+                <li className="flex items-center gap-1.5 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
+                  <Icon name="cloud_upload" size={14} className="text-primary" />
+                  {tool.processing === 'hybrid'
+                    ? 'Browser + secure cloud processing'
+                    : 'Secure cloud processing'}
+                </li>
+              ))}
+            {available && (
               <li className="flex items-center gap-1.5 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
-                <Icon name="shield_lock" size={14} className="text-tertiary" />
-                Runs in your browser — no upload
-              </li>
-            ) : (
-              <li className="flex items-center gap-1.5 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
-                <Icon name="cloud_upload" size={14} className="text-primary" />
-                {tool.processing === 'hybrid'
-                  ? 'Browser + secure cloud processing'
-                  : 'Secure cloud processing'}
+                <span
+                  className={
+                    pro ? 'h-1.5 w-1.5 rounded-full bg-primary' : 'h-1.5 w-1.5 rounded-full bg-tertiary'
+                  }
+                  aria-hidden="true"
+                />
+                {pro ? 'PDF NOVA Pro' : 'Free — no sign-up'}
               </li>
             )}
-            <li className="flex items-center gap-1.5 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
-              <span
-                className={
-                  pro ? 'h-1.5 w-1.5 rounded-full bg-primary' : 'h-1.5 w-1.5 rounded-full bg-tertiary'
-                }
-                aria-hidden="true"
-              />
-              {pro ? 'PDF NOW Pro' : 'Free — no sign-up'}
-            </li>
             {!available && (
               <li className="flex items-center gap-1.5 rounded-full bg-amber-50 px-2 py-0.5 text-label-sm text-amber-800">
                 <Icon name="schedule" size={14} />

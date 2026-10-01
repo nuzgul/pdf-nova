@@ -1,5 +1,7 @@
 'use client';
 
+import { withDocumentGuard } from '@/lib/files/document-session';
+
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState, type ReactNode } from 'react';
@@ -50,8 +52,10 @@ export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]
   usePreHydrationFiles(inputRef, accept);
 
   function open(slug: string) {
-    handOffFiles(slug, files);
-    router.push(`/${slug}`);
+    withDocumentGuard(() => {
+      handOffFiles(slug, files);
+      router.push(`/${slug}`);
+    });
   }
 
   return (

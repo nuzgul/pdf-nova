@@ -9,6 +9,10 @@ export function handOffFiles(target: string, files: File[]): void {
   pending = { files, target };
 }
 
+export function clearHandedOffFiles() {
+  pending = null;
+}
+
 /** Returns and clears files handed off to `target` (a tool slug). */
 export function takeHandedOffFiles(target: string): File[] {
   if (!pending || pending.target !== target) return [];

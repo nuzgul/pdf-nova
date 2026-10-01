@@ -63,8 +63,8 @@ export async function redactPdf(
     if (keywords) out.setKeywords([keywords]);
   }
   const now = new Date();
-  out.setProducer('PDF NOW');
-  out.setCreator('PDF NOW');
+  out.setProducer('PDF NOVA');
+  out.setCreator('PDF NOVA');
   out.setCreationDate(now);
   out.setModificationDate(now);
   return out.save();

@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import {
   BASELINE,
+  spacedMeasure,
   inkPath,
   LINE_HEIGHT,
   TEXT_PADDING,
@@ -10,6 +11,7 @@ import {
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
+import { fontCss } from './font-library';
 import { CSS_FONT, measureFor } from './fonts';
 
 function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: number; h: number }) {
@@ -22,13 +24,13 @@ function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: 
 }
 
 export function TextLines({ o }: { o: TextObject }) {
-  const measure = measureFor(o.font, o.bold, o.italic);
+  const measure = spacedMeasure(measureFor(o.font, o.bold, o.italic, o.embeddedFont), o.letterSpacing);
   const lines = wrapText(o.text, o.w, o.size, measure);
   const inner = o.w - TEXT_PADDING * 2;
   return (
     <g
       fill={o.color}
-      fontFamily={CSS_FONT[o.font]}
+      fontFamily={fontCss(o.embeddedFont) ?? CSS_FONT[o.font]}
       fontSize={o.size}
       fontWeight={o.bold ? 700 : 400}
       fontStyle={o.italic ? 'italic' : 'normal'}
@@ -39,11 +41,18 @@ export function TextLines({ o }: { o: TextObject }) {
         const x =
           TEXT_PADDING +
           (o.align === 'center' ? (inner - width) / 2 : o.align === 'right' ? inner - width : 0);
-        const y = TEXT_PADDING + i * o.size * LINE_HEIGHT + o.size * BASELINE;
+        const y = TEXT_PADDING + i * o.size * (o.lineHeight ?? LINE_HEIGHT) + o.size * BASELINE;
         return (
           <g key={i}>
             {/* textLength pins the rendered width to the PDF font metrics, so preview = export. */}
-            <text x={x} y={y} textLength={width} lengthAdjust="spacingAndGlyphs" xmlSpace="preserve">
+            <text
+              x={x}
+              y={y}
+              letterSpacing={o.letterSpacing ?? 0}
+              textLength={width}
+              lengthAdjust="spacingAndGlyphs"
+              xmlSpace="preserve"
+            >
               {line}
             </text>
             {o.underline && (
@@ -79,7 +88,13 @@ export function ObjectShape({ o, hideText = false }: { o: EditorObject; hideText
           })
         : [];
       return (
-        <g stroke={o.stroke} strokeWidth={o.strokeWidth} strokeLinecap="round" fill="none">
+        <g
+          opacity={o.opacity ?? 1}
+          stroke={o.stroke}
+          strokeWidth={o.strokeWidth}
+          strokeLinecap="round"
+          fill="none"
+        >
           <line x1={o.x1} y1={o.y1} x2={o.x2} y2={o.y2} />
           {heads.map((p, i) => (
             <line key={i} x1={o.x2} y1={o.y2} x2={p.x} y2={p.y} />
@@ -91,6 +106,7 @@ export function ObjectShape({ o, hideText = false }: { o: EditorObject; hideText
       return (
         <path
           d={inkPath(o.strokes)}
+          opacity={o.opacity ?? 1}
           stroke={o.stroke}
           strokeWidth={o.strokeWidth}
           strokeLinecap="round"
@@ -141,7 +157,13 @@ export function ObjectShape({ o, hideText = false }: { o: EditorObject; hideText
       break;
     case 'highlight':
       body = (
-        <rect width={w} height={h} fill={o.color} fillOpacity={0.4} style={{ mixBlendMode: 'multiply' }} />
+        <rect
+          width={w}
+          height={h}
+          fill={o.color}
+          fillOpacity={o.opacity ?? 0.4}
+          style={{ mixBlendMode: 'multiply' }}
+        />
       );
       break;
     case 'link':
@@ -160,7 +182,7 @@ export function ObjectShape({ o, hideText = false }: { o: EditorObject; hideText
       break;
   }
   return (
-    <g transform={rotate}>
+    <g transform={rotate} opacity={o.type === 'text' || o.type === 'image' ? (o.opacity ?? 1) : undefined}>
       <g transform={`translate(${x} ${y})`}>{body}</g>
     </g>
   );

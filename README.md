@@ -1,14 +1,14 @@
-# PDF NOW — web
+# PDF NOVA — web
 
-The web version of PDF NOW: fast, private PDF tools. Core tools run **entirely in the browser**. Files are processed
+The web version of PDF NOVA: fast, private PDF tools. Core tools run **entirely in the browser**. Files are processed
 on the user's device (pdf-lib, pdf.js, tesseract.js OCR and qpdf in Web Workers/WASM) and never uploaded. Optional
 server tools (Office → PDF via LibreOffice/Gotenberg/CloudConvert, AI with page citations) run through a small API
 layer when their providers are configured.
 
 - **Stack:** Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, pdf-lib, pdf.js, fflate,
   tesseract.js, docx, qpdf (WASM), `@anthropic-ai/sdk` (server only)
-- **Design:** Stitch project "Paperly Mobile PDF Toolkit". References are in `design/stitch/`.
-- **Status:** 29 tools work in the browser, 11 need a provider, 5 not built. See [docs/TOOL_STATUS.md](docs/TOOL_STATUS.md).
+- **Design:** Existing Stitch workspaces plus the approved PDF NOVA architectural homepage (screen `b6143c7c27ed4bec90bb438a219e2f62`). References are in `design/stitch/`.
+- **Status:** 33 local tools are implemented with documented limitations, 11 need a provider and access, 1 is planned. See [docs/TOOL_STATUS.md](docs/TOOL_STATUS.md).
 
 ## Quick start
 
@@ -20,6 +20,10 @@ npm run dev             # http://localhost:3000
 ```
 
 ## Scripts
+
+Before a public deployment, set `NEXT_PUBLIC_SITE_URL` to the real HTTP(S) origin and rebuild.
+Missing/local origins produce `noindex` pages and an empty sitemap. Set `NEXT_PUBLIC_ALLOW_INDEXING=false`
+for public preview environments. See [docs/SEO.md](docs/SEO.md).
 
 | Command                                    | What it does                                                                                                                           |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |

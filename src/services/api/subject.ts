@@ -1,6 +1,5 @@
 import 'server-only';
 import { ANONYMOUS, type EntitlementSubject } from '@/lib/entitlements/service';
-import type { PlanId } from '@/lib/entitlements/plans';
 import { getServerEnv } from '@/lib/env';
 
 /**
@@ -13,7 +12,12 @@ import { getServerEnv } from '@/lib/env';
  */
 export function resolveSubject(request: Request): EntitlementSubject {
   void request; // reserved for session lookup
+  return getAnonymousSubject();
+}
+
+/** The same visitor plan drives static tool availability and API authorization until auth exists. */
+export function getAnonymousSubject(): EntitlementSubject {
   const plan = getServerEnv().ANONYMOUS_PLAN;
-  if (plan === 'pro' || plan === 'enterprise') return { planId: plan satisfies PlanId };
+  if (plan === 'pro' || plan === 'enterprise') return { planId: plan };
   return ANONYMOUS;
 }
