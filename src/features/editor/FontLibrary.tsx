@@ -73,12 +73,18 @@ export function FontLibrary({
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="w-full rounded-lg border border-outline-variant p-2 text-left"
+        className="flex w-full items-center justify-between gap-2 rounded-lg bg-surface-container-low px-3 py-2 text-left text-on-surface transition-colors hover:bg-surface-container"
       >
-        Font Library{value ? `: ${value.name}` : ''}
+        <span className="truncate">Font Library{value ? `: ${value.name}` : ''}</span>
+        <span
+          aria-hidden="true"
+          className={open ? 'rotate-180 transition-transform' : 'transition-transform'}
+        >
+          ▾
+        </span>
       </button>
       {open && (
-        <div className="mt-1 rounded-lg border border-outline-variant p-2">
+        <div className="mt-1 rounded-lg border border-hairline bg-surface-container-lowest p-2">
           <input
             aria-label="Search fonts"
             placeholder="Search fonts…"

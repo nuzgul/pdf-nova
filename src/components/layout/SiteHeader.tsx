@@ -10,13 +10,14 @@ import { ToolFinder } from './app/ToolFinder';
 /** Marketing header — Stitch "Modern Responsive Web Homepage". */
 export function SiteHeader({
   showSearch = false,
-  accountLabel = 'Sign In',
+  // No accounts exist yet: the link goes to the local dashboard, so it says so.
+  accountLabel = 'Dashboard',
 }: {
   showSearch?: boolean;
   accountLabel?: string;
 }) {
   return (
-    <header className="fixed top-0 z-50 w-full bg-surface/85 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
+    <header className="fixed top-0 z-50 w-full border-b border-hairline bg-surface/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2" aria-label={`${siteConfig.name} home`}>

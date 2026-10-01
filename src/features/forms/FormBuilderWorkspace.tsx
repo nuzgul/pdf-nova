@@ -25,6 +25,11 @@ const defaults: FieldProperties = {
   multiline: false,
 };
 const noop = () => {};
+
+/** Tool-strip button (matches the PDF editor's toolbar). */
+const TOOL_BUTTON =
+  'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-label-md font-semibold text-on-surface transition-colors hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-primary-fixed aria-pressed:text-primary';
+
 export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
   const { files, add, clear, rejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
   const file = files[0];
@@ -117,8 +122,9 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
         <AddFilesZone accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
       )}
       {(rejected || fileProblem(file)) && <ErrorNotice message={rejected ?? fileProblem(file)!} />}
-      <div className="flex flex-wrap gap-2 rounded-xl bg-surface-container-lowest p-3">
+      <div className="flex flex-wrap items-center gap-1 rounded-xl border border-hairline bg-surface-container-lowest p-2">
         <button
+          className={TOOL_BUTTON}
           aria-pressed={mode === 'select'}
           onClick={() => {
             setMode('select');
@@ -130,7 +136,7 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
         {(['text', 'checkbox', 'dropdown', 'radio'] as const).map((kind) => (
           <button
             key={kind}
-            className="rounded-lg bg-surface-container-low p-2 capitalize aria-pressed:bg-primary aria-pressed:text-on-primary"
+            className={`${TOOL_BUTTON} capitalize`}
             aria-pressed={mode === 'rect' && settings.kind === kind}
             onClick={() => {
               setMode('rect');
@@ -141,17 +147,29 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
             {kind} field
           </button>
         ))}
-        <button disabled={!history.canUndo} onClick={history.undo}>
+        <span className="mx-1 h-6 w-px bg-hairline" aria-hidden="true" />
+        <button className={TOOL_BUTTON} disabled={!history.canUndo} onClick={history.undo}>
           Undo
         </button>
-        <button disabled={!history.canRedo} onClick={history.redo}>
+        <button className={TOOL_BUTTON} disabled={!history.canRedo} onClick={history.redo}>
           Redo
         </button>
-        <button aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.25, z - 0.1))}>
+        <span className="mx-1 h-6 w-px bg-hairline" aria-hidden="true" />
+        <button
+          className={TOOL_BUTTON}
+          aria-label="Zoom out"
+          onClick={() => setZoom((z) => Math.max(0.25, z - 0.1))}
+        >
           −
         </button>
-        <span>{Math.round(zoom * 100)}%</span>
-        <button aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(2, z + 0.1))}>
+        <span className="min-w-12 text-center text-label-md text-on-surface tabular-nums">
+          {Math.round(zoom * 100)}%
+        </span>
+        <button
+          className={TOOL_BUTTON}
+          aria-label="Zoom in"
+          onClick={() => setZoom((z) => Math.min(2, z + 0.1))}
+        >
           +
         </button>
       </div>

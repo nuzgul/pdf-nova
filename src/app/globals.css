@@ -57,6 +57,14 @@
     cursor: pointer;
   }
 
+  /* Native checkboxes, radios, sliders and progress bars use the vermilion accent, never browser blue. */
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'],
+  progress {
+    accent-color: var(--color-primary-container);
+  }
+
   button:disabled,
   [aria-disabled='true'] {
     cursor: not-allowed;

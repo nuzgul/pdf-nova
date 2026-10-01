@@ -122,22 +122,28 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
           )}
         </div>
         <div className="space-y-3 text-label-md">
-          <button
-            disabled={busy}
-            className="rounded-lg bg-primary p-2 text-on-primary"
-            onClick={() => void start()}
-          >
-            Start camera
-          </button>
-          {camera && (
-            <button className="ml-2" onClick={stop}>
-              Stop camera
+          <div className="flex flex-wrap gap-2">
+            <button
+              disabled={busy}
+              className="rounded-lg bg-primary-container px-3 py-2 font-semibold text-on-primary hover:bg-primary disabled:opacity-50"
+              onClick={() => void start()}
+            >
+              Start camera
             </button>
-          )}
-          <label className="block">
-            Import photo
+            {camera && (
+              <button
+                className="rounded-lg bg-surface-container-high px-3 py-2 font-semibold text-on-surface hover:bg-surface-container-highest"
+                onClick={stop}
+              >
+                Stop camera
+              </button>
+            )}
+          </div>
+          <label className="flex cursor-pointer flex-col gap-1">
+            <span className="font-semibold text-on-surface">Import photo</span>
             <input
               aria-label="Import scan photo"
+              className="text-body-sm text-on-surface-variant file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-surface-container-high file:px-3 file:py-2 file:font-semibold file:text-on-surface hover:file:bg-surface-container-highest"
               type="file"
               accept="image/jpeg,image/png,image/webp"
               capture="environment"
@@ -152,8 +158,8 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
             />
           </label>
           {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
-            <label key={side} className="block capitalize">
-              Crop {side}: {crop[side]}%
+            <label key={side} className="block text-on-surface capitalize">
+              Crop {side}: <span className="text-on-surface-variant tabular-nums">{crop[side]}%</span>
               <input
                 aria-label={`Crop ${side}`}
                 type="range"
@@ -165,8 +171,8 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
               />
             </label>
           ))}
-          <label className="block">
-            Contrast: {contrast}
+          <label className="block text-on-surface">
+            Contrast: <span className="text-on-surface-variant tabular-nums">{contrast.toFixed(1)}×</span>
             <input
               aria-label="Scan contrast"
               className="block w-full"
@@ -178,18 +184,23 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
               onChange={(e) => setContrast(Number(e.target.value))}
             />
           </label>
-          <label className="block">
-            <input type="checkbox" checked={gray} onChange={(e) => setGray(e.target.checked)} /> Grayscale
-            scan
+          <label className="flex items-center gap-2 text-on-surface">
+            <input
+              type="checkbox"
+              className="h-4 w-4"
+              checked={gray}
+              onChange={(e) => setGray(e.target.checked)}
+            />
+            Grayscale scan
           </label>
           <button
             disabled={!ready || busy}
-            className="rounded-xl bg-primary p-3 text-on-primary disabled:opacity-40"
+            className="w-full rounded-lg bg-primary-container px-3 py-2.5 font-semibold text-on-primary hover:bg-primary disabled:opacity-40"
             onClick={() => void capture()}
           >
             Add scanned page
           </button>
-          <p className="text-body-sm">
+          <p className="text-body-sm text-on-surface-variant">
             Manual edge crop and contrast. Perspective correction is not applied. Rotate and reorder captured
             pages below.
           </p>
