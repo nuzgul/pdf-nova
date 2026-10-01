@@ -1,5 +1,7 @@
 'use client';
 
+import { withDocumentGuard } from '@/lib/files/document-session';
+
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ic_search } from '@/components/icons/paths';
@@ -19,7 +21,13 @@ function score(entry: ToolIndexEntry, q: string): number {
  * Stitch top-bar search ("Search documents, OCR text, or commands… ⌘K"),
  * implemented as a keyboard-accessible tool finder (⌘K / Ctrl+K).
  */
-export function ToolFinder({ placeholder = 'Search tools… (⌘K)' }: { placeholder?: string }) {
+export function ToolFinder({
+  placeholder = 'Search tools… (⌘K)',
+  compact = false,
+}: {
+  placeholder?: string;
+  compact?: boolean;
+}) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -64,7 +72,7 @@ export function ToolFinder({ placeholder = 'Search tools… (⌘K)' }: { placeho
   function go(slug: string) {
     dialogRef.current?.close();
     setQuery('');
-    router.push(`/${slug}`);
+    withDocumentGuard(() => router.push(`/${slug}`));
   }
 
   return (
@@ -72,13 +80,18 @@ export function ToolFinder({ placeholder = 'Search tools… (⌘K)' }: { placeho
       <button
         type="button"
         onClick={open}
-        className="relative flex h-10 w-full items-center rounded-xl bg-surface-container-lowest pr-12 pl-10 text-left text-body-sm text-on-surface-variant shadow-sm hover:ring-1 hover:ring-surface-container-high"
+        className={cn(
+          'relative flex h-10 items-center rounded-xl bg-surface-container-lowest text-left text-body-sm text-on-surface-variant shadow-sm hover:ring-1 hover:ring-surface-container-high',
+          compact ? 'w-10 shrink-0' : 'w-full pr-12 pl-10',
+        )}
       >
         <SvgIcon d={ic_search} size={18} className="absolute top-1/2 left-3 -translate-y-1/2" />
-        <span className="truncate">{placeholder}</span>
-        <kbd className="absolute top-1/2 right-3 hidden -translate-y-1/2 rounded bg-surface-container-high px-1.5 py-0.5 font-sans text-label-sm text-on-surface-variant sm:block">
-          ⌘K
-        </kbd>
+        <span className={compact ? 'sr-only' : 'truncate'}>{placeholder}</span>
+        {!compact && (
+          <kbd className="absolute top-1/2 right-3 hidden -translate-y-1/2 rounded bg-surface-container-high px-1.5 py-0.5 font-sans text-label-sm text-on-surface-variant sm:block">
+            ⌘K
+          </kbd>
+        )}
       </button>
       <dialog
         ref={dialogRef}
@@ -109,7 +122,11 @@ export function ToolFinder({ placeholder = 'Search tools… (⌘K)' }: { placeho
               setActive(0);
             }}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowDown') {
+              if (e.key === 'Escape') {
+                // Search inputs otherwise consume Escape to clear their native value first.
+                e.preventDefault();
+                dialogRef.current?.close();
+              } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 setActive((i) => Math.min(i + 1, results.length - 1));
               } else if (e.key === 'ArrowUp') {

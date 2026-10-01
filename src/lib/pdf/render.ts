@@ -87,6 +87,7 @@ export async function renderPage(
   canvas: HTMLCanvasElement,
   cssWidth: number,
   extraRotation = 0,
+  signal?: AbortSignal,
 ): Promise<number> {
   const page = await doc.getPage(pageNumber);
   const base = page.getViewport({ scale: 1, rotation: (page.rotate + extraRotation) % 360 });
@@ -97,8 +98,16 @@ export async function renderPage(
   });
   canvas.width = Math.floor(viewport.width);
   canvas.height = Math.floor(viewport.height);
-  await page.render({ canvas, viewport }).promise;
-  page.cleanup();
+  if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+  const task = page.render({ canvas, viewport });
+  const cancel = () => task.cancel();
+  signal?.addEventListener('abort', cancel, { once: true });
+  try {
+    await task.promise;
+  } finally {
+    signal?.removeEventListener('abort', cancel);
+    page.cleanup();
+  }
   return base.height / base.width;
 }
 
@@ -132,12 +141,14 @@ export async function renderPageToBlob(
 export async function extractPageTexts(
   file: Blob,
   onProgress?: (done: number, total: number) => void,
+  signal?: AbortSignal,
 ): Promise<import('./text').PageText[]> {
   const r = await openPdf(file);
   if (!r.ok) throw new Error(r.reason);
   const { itemsToLines } = await import('./text');
   const pages = [];
   for (let i = 1; i <= r.doc.numPages; i++) {
+    signal?.throwIfAborted();
     const page = await r.doc.getPage(i);
     const content = await page.getTextContent();
     const items = content.items.filter(
@@ -146,6 +157,8 @@ export async function extractPageTexts(
     pages.push({ page: i, lines: itemsToLines(items) });
     page.cleanup();
     onProgress?.(i, r.doc.numPages);
+    await new Promise((resolve) => setTimeout(resolve, 0));
   }
+  signal?.throwIfAborted();
   return pages;
 }

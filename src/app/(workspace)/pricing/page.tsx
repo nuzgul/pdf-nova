@@ -10,20 +10,25 @@ import { cn } from '@/lib/utils/cn';
 import { isBillingConfigured, salesContactEmail } from '@/services/billing';
 
 export const metadata = buildMetadata({
-  title: 'Pricing — Free PDF Tools & PDF NOW Pro',
+  title: 'Pricing — Free PDF Tools & PDF NOVA Pro',
   description:
-    'Core PDF tools are free with no sign-up. PDF NOW Pro adds AI chat and summaries with citations, OCR, batch processing and cloud storage.',
+    'Use free PDF tools, OCR and PDF to Word without an account. Preview planned PDF NOVA Pro features and pricing. Paid subscriptions are not open yet.',
   path: '/pricing',
 });
 
 const highlights: { icon: IconName; title: string; body: string; tone: string }[] = [
   { icon: 'speed', title: 'Instant', body: 'Core tools run in your browser', tone: 'text-primary' },
   { icon: 'lock', title: 'No upload', body: 'Local tools never send files', tone: 'text-tertiary' },
-  { icon: 'psychology', title: 'Cited AI', body: 'Answers link to source pages', tone: 'text-secondary' },
+  {
+    icon: 'psychology',
+    title: 'Cited AI',
+    body: 'Requires a configured provider and access',
+    tone: 'text-secondary',
+  },
   {
     icon: 'cloud_sync',
     title: 'Cloud storage',
-    body: 'Sync files across devices (Pro)',
+    body: 'Planned for Pro; not available yet',
     tone: 'text-primary',
   },
 ];
@@ -89,14 +94,14 @@ export default function PricingPage() {
           />
           <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-3 py-1 text-label-sm text-primary">
             <Icon name="verified_user" size={15} />
-            Free core tools • Pro when you need more
+            Free core tools • Pro preview
           </span>
           <h1 className="max-w-3xl text-headline-xl-mobile tracking-tight text-on-surface sm:text-headline-xl">
             Subscription &amp; Plans
           </h1>
           <p className="mt-1.5 max-w-2xl text-body-lg text-on-surface-variant">
-            Everyday PDF tools are free. Choose Pro for AI document intelligence, OCR, batch processing and
-            cloud storage.
+            Use free browser tools, including OCR and PDF to Word. Pro and Enterprise are planned offers;
+            subscriptions, batch processing and cloud storage are not available yet.
           </p>
         </header>
 
@@ -147,7 +152,7 @@ export default function PricingPage() {
                   {pro.eyebrow}
                 </span>
                 <span className="rounded-md bg-secondary-fixed px-2.5 py-1 text-label-sm font-semibold text-on-secondary-fixed-variant">
-                  Most popular
+                  Planned
                 </span>
               </div>
               <div>
@@ -219,7 +224,7 @@ export default function PricingPage() {
             <div className="mt-3 pt-6">
               {sales ? (
                 <a
-                  href={`mailto:${sales}?subject=${encodeURIComponent('PDF NOW Enterprise')}`}
+                  href={`mailto:${sales}?subject=${encodeURIComponent('PDF NOVA Enterprise')}`}
                   className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-inverse-surface text-label-md text-inverse-on-surface shadow-sm transition-all hover:bg-on-surface"
                 >
                   <Icon name="business_center" size={18} /> Contact sales

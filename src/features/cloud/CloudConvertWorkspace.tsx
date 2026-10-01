@@ -1,5 +1,8 @@
 'use client';
 
+import { commitActiveDocument } from '@/lib/files/document-session';
+import { fileBytes, runPdfTask } from '@/lib/pdf/client';
+
 import { useState } from 'react';
 import { ic_close, ic_description, ic_transform } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -25,7 +28,7 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
   async function convert() {
     if (!file) return;
     setUpgrade(null);
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       step('Uploading and converting…');
       const form = new FormData();
       form.append('file', file);
@@ -34,9 +37,15 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
           `/api/convert?tool=${encodeURIComponent(slug)}`,
           form,
           `${baseName(file.name)}.pdf`,
+          signal,
         );
         const checksum = await sha256Hex(new Uint8Array(await blob.arrayBuffer()));
-        downloadBlob(blob, outName);
+        if (blob.type === 'application/pdf' || /\.pdf$/i.test(outName)) {
+          await runPdfTask('readMetadata', await fileBytes(blob));
+          if (signal.aborted) return undefined as never;
+          await commitActiveDocument(new File([blob], outName, { type: 'application/pdf' }), slug);
+        }
+        if (!signal.aborted) downloadBlob(blob, outName);
         return { files: [{ name: outName, blob }], checksum };
       } catch (error) {
         if (error instanceof CloudApiError && error.code === 'UPGRADE_REQUIRED') setUpgrade(error.message);
@@ -85,10 +94,11 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
                 <button
                   type="button"
                   onClick={reset}
-                  aria-label="Remove file"
+                  aria-label="Close Document"
                   className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
                 >
                   <SvgIcon d={ic_close} size={18} />
+                  <span>Close Document</span>
                 </button>
               </div>
             </StudioPanel>

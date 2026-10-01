@@ -1,5 +1,7 @@
 'use client';
 
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import { useEffect, useMemo, useState } from 'react';
 import {
   ic_bar_chart,
@@ -96,7 +98,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
 
   async function apply() {
     if (!file) return;
-    await task.run(async (s) => {
+    await task.run(async (s, signal) => {
       if (!blank.size) throw new UserFacingError('No pages are marked for removal.');
       if (!keep.length) throw new UserFacingError('Every page is marked blank — keep at least one page.');
       s('Reading file…');
@@ -113,7 +115,9 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
         blob: pdfBlob(out),
         detail: pluralize(keep.length, 'page'),
       };
-      downloadBlob(f.blob, f.name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([f.blob], f.name, { type: 'application/pdf' }), slug);
+      if (!signal.aborted) downloadBlob(f.blob, f.name);
       return { files: [f], checksum };
     });
   }

@@ -11,7 +11,17 @@ const MARK = `data:image/svg+xml;utf8,${encodeURIComponent(
  * Social card in the Stitch visual language (surface #faf8ff, indigo
  * accents). Rendered at build time for static routes.
  */
-export function ogImage({ title, subtitle, badge }: { title: string; subtitle: string; badge?: string }) {
+export function ogImage({
+  title,
+  subtitle,
+  badge,
+  facts = ['PDF tools', 'Local processing for core tools'],
+}: {
+  title: string;
+  subtitle: string;
+  badge?: string;
+  facts?: readonly string[];
+}) {
   return new ImageResponse(
     <div
       style={{
@@ -54,11 +64,9 @@ export function ogImage({ title, subtitle, badge }: { title: string; subtitle: s
         <span style={{ fontSize: 34, color: '#464555', lineHeight: 1.35, maxWidth: 980 }}>{subtitle}</span>
       </div>
       <div style={{ display: 'flex', gap: 16, fontSize: 26, color: '#4f46e5', fontWeight: 600 }}>
-        <span>Free</span>
-        <span style={{ color: '#c7c4d8' }}>•</span>
-        <span>No sign-up</span>
-        <span style={{ color: '#c7c4d8' }}>•</span>
-        <span>Private by design</span>
+        {facts.map((fact, index) => (
+          <span key={fact}>{index === 0 ? fact : `• ${fact}`}</span>
+        ))}
       </div>
     </div>,
     OG_SIZE,

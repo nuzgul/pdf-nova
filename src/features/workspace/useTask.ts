@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { cancelPdfTasks, PdfTaskError } from '@/lib/pdf/client';
 import { PageRangeError } from '@/lib/pdf/ranges';
 
@@ -20,6 +20,16 @@ export function useTask<R>() {
   const runId = useRef(0);
 
   const controller = useRef<AbortController | null>(null);
+
+  useEffect(
+    () => () => {
+      if (controller.current) {
+        controller.current.abort();
+        cancelPdfTasks();
+      }
+    },
+    [],
+  );
 
   const run = useCallback(
     async (job: (step: (message: string) => void, signal: AbortSignal) => Promise<R>) => {
@@ -45,6 +55,8 @@ export function useTask<R>() {
             : 'Something went wrong while processing your file. Please try again.';
         if (runId.current === id) setState({ status: 'error', message });
         return undefined;
+      } finally {
+        if (controller.current === abort) controller.current = null;
       }
     },
     [],
@@ -52,6 +64,11 @@ export function useTask<R>() {
 
   const reset = useCallback(() => {
     runId.current++;
+    if (controller.current) {
+      controller.current.abort();
+      controller.current = null;
+      cancelPdfTasks();
+    }
     setState({ status: 'idle' });
   }, []);
 

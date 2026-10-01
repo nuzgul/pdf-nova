@@ -1,6 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  restoreDocumentSession,
+  getActiveDocument,
+  openActiveDocument,
+  closeActiveDocument,
+} from '@/lib/files/document-session';
 import { siteConfig } from '@/config/site';
 import { takeHandedOffFiles } from '@/lib/files/handoff';
 import { recordSessionFiles, setSessionPageCount } from '@/lib/files/session-files';
@@ -37,6 +43,7 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
   const [files, setFiles] = useState<WorkFile[]>([]);
   const [rejected, setRejected] = useState<string | null>(null);
   const filesRef = useRef(files);
+  const manuallyChanged = useRef(false);
   useEffect(() => {
     filesRef.current = files;
   }, [files]);
@@ -79,12 +86,14 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
         setRejected(null);
       }
       if (accepted.length === 0) return;
+      manuallyChanged.current = true;
       const entries: WorkFile[] = (multiple ? accepted : accepted.slice(0, 1)).map((file) => ({
         id: newId(),
         file,
         kind,
         status: 'loading',
       }));
+      if (kind === 'pdf' && (!multiple || !getActiveDocument())) openActiveDocument(entries[0].file, slug);
       recordSessionFiles(
         entries.map((e) => e.file),
         'opened',
@@ -102,18 +111,30 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
   const remove = useCallback((id: string) => {
     setFiles((list) => {
       const target = list.find((f) => f.id === id);
-      if (target) void closePdf(target.file);
+      if (target) {
+        void closePdf(target.file);
+        const active = getActiveDocument();
+        if (
+          target.kind === 'pdf' &&
+          (list[0]?.id === id ||
+            active?.committedDocument === target.file ||
+            active?.originalDocument === target.file)
+        )
+          void closeActiveDocument();
+      }
       return list.filter((f) => f.id !== id);
     });
   }, []);
 
   const clear = useCallback(() => {
+    manuallyChanged.current = true;
+    if (kind === 'pdf') void closeActiveDocument();
     setFiles((list) => {
       list.forEach((f) => void closePdf(f.file));
       return [];
     });
     setRejected(null);
-  }, []);
+  }, [kind]);
 
   const move = useCallback((from: number, to: number) => {
     setFiles((list) => {
@@ -134,10 +155,20 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
   // Pick up files handed off from the homepage / "New / Upload" dialog.
   // This syncs once from an external in-memory store on mount, so setting state here is intended.
   useEffect(() => {
+    let cancelled = false;
     const handed = takeHandedOffFiles(slug);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (handed.length) add(handed);
-  }, [slug, add]);
+    void restoreDocumentSession().then(() => {
+      if (cancelled || manuallyChanged.current || filesRef.current.length) return;
+      if (handed.length) add(handed);
+      else if (kind === 'pdf') {
+        const active = getActiveDocument();
+        if (active) add([active.committedDocument]);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, add, kind]);
 
   // Release pdf.js documents when leaving the tool.
   useEffect(() => () => filesRef.current.forEach((f) => void closePdf(f.file)), []);

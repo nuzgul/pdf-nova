@@ -52,7 +52,7 @@ describe('redactPdf', () => {
     expect(doc.getTitle()).toBeUndefined();
     expect(doc.getAuthor()).toBeUndefined();
     expect(doc.catalog.get(PDFName.of('Names'))).toBeUndefined(); // no attachments
-    expect(doc.getProducer()).toBe('PDF NOW');
+    expect(doc.getProducer()).toBe('PDF NOVA');
   });
 
   it('can keep the title and author when asked', async () => {

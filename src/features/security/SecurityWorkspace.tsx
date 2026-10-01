@@ -1,5 +1,7 @@
 'use client';
 
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
@@ -234,7 +236,9 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
       );
       const blob = pdfBlob(out);
       const checksum = await sha256Hex(out);
-      downloadBlob(blob, name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([blob], name, { type: 'application/pdf' }), slug);
+      if (!signal.aborted) downloadBlob(blob, name);
       return {
         files: [{ name, blob, detail: mode === 'protect' ? 'AES-256 encrypted' : 'No password' }],
         checksum,

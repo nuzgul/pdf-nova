@@ -15,7 +15,36 @@ const PAGES = [
   '/files',
   '/settings',
   '/pdf-to-word',
+  '/pdf-editor',
 ];
+
+test('editor text controls and saved output work at phone width', async ({ page }) => {
+  await page.goto('/pdf-editor');
+  const tool = page.getByRole('region', { name: 'PDF Editor tool' });
+  await tool
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles({ name: 'mobile.pdf', mimeType: 'application/pdf', buffer: await makePdf(1) });
+  const surface = tool.getByRole('application');
+  await expect(surface).toBeVisible();
+  await tool.getByRole('button', { name: 'Add Text', exact: true }).click();
+  await tool.getByLabel('Font', { exact: true }).selectOption('Times');
+  await tool.getByLabel('Size', { exact: true }).fill('18');
+  await surface.tap({ position: { x: 80, y: 150 } });
+  await tool.getByLabel('Text', { exact: true }).fill('Approved on mobile');
+  await page.keyboard.press('Escape');
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+    .toBeLessThanOrEqual(0);
+  const pending = page.waitForEvent('download');
+  await tool.getByRole('button', { name: 'Save & Download' }).click();
+  const bytes = await readFile((await (await pending).path())!);
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise;
+  const content = await (await pdf.getPage(1)).getTextContent();
+  expect(content.items.map((i) => ('str' in i ? i.str : '')).join(' ')).toContain('Approved on mobile');
+  await pdf.loadingTask.destroy();
+});
 
 test('no horizontal page scroll at phone width', async ({ page }) => {
   for (const path of PAGES) {

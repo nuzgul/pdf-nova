@@ -58,8 +58,8 @@ export const signTools: ToolDefinition[] = [
     category: 'sign-forms',
     feature: 'forms.build',
     processing: 'local',
-    status: 'planned',
-    workspace: 'unavailable',
+    status: 'live',
+    workspace: 'form-builder',
     summary: 'Add fillable text fields, checkboxes and dropdowns to any PDF.',
     cta: 'Build Form',
     accept: ACCEPT_PDF,
@@ -67,14 +67,14 @@ export const signTools: ToolDefinition[] = [
     seo: {
       title: 'Create Fillable PDF Forms — Form Builder',
       description:
-        'Turn any PDF into a fillable form. Add text fields, checkboxes, radio buttons, dropdowns and signature fields, then share a form anyone can complete.',
+        'Turn any PDF into a fillable form. Add text fields, checkboxes, radio buttons and dropdowns, then share a form anyone can complete.',
       h1: 'Create a Fillable PDF Form',
       intro:
-        'Convert a flat PDF into an interactive form. Drag fields onto the page, name them, set required fields and defaults, and download a standard AcroForm that works in every PDF reader.',
+        'Convert a flat PDF into an interactive form. Drag fields onto the page, name them, set required fields and defaults, and download a standard AcroForm that works in readers that support AcroForms.',
     },
     howTo: [
       'Open the PDF you want to turn into a form.',
-      'Drag text fields, checkboxes, radio groups, dropdowns and signature boxes onto the page.',
+      'Drag text fields, checkboxes, radio groups and dropdowns onto the page.',
       'Configure each field and download the fillable PDF.',
     ],
     benefits: [

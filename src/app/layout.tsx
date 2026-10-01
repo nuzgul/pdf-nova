@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { siteConfig } from '@/config/site';
 import './globals.css';
+import { DocumentSessionGuard } from '@/components/DocumentSessionGuard';
 
 /**
  * Inter (variable, latin subset) self-hosted from src/styles/fonts — the only
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
+  ...(!siteConfig.allowIndexing ? { robots: { index: false, follow: true } } : {}),
   formatDetection: { telephone: false, email: false, address: false },
   appleWebApp: { title: siteConfig.name, capable: true, statusBarStyle: 'default' },
 };
@@ -45,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
+        <DocumentSessionGuard />
         {children}
       </body>
     </html>

@@ -1,5 +1,9 @@
 'use client';
 
+import { useOperationSession } from '@/features/workspace/useOperationSession';
+
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -397,9 +401,13 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
     el?.focus({ preventScroll: true });
   }
 
+  const markSessionSaved = useOperationSession(JSON.stringify({ changed, flatten }), Boolean(file), () =>
+    save(),
+  );
+
   async function save() {
     if (!file || !sourceBytes.current) return;
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       step(flatten ? 'Filling and flattening…' : 'Filling the form…');
       const out = await runPdfTask('fillForm', sourceBytes.current!.slice(), changed, { flatten });
       step('Checking the filled form…');
@@ -415,7 +423,10 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
         throw new UserFacingError('The filled form could not be verified, so it was not saved.');
       const name = outputName(`${baseName(file.file.name)}_filled`, 'pdf');
       const blob = pdfBlob(out);
-      downloadBlob(blob, name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([blob], name, { type: 'application/pdf' }), slug);
+      markSessionSaved();
+      if (!signal.aborted) downloadBlob(blob, name);
       return {
         files: [
           {

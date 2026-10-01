@@ -85,7 +85,12 @@ async function fetchExtra(name) {
 // Names that matched the scanner but are not icons (e.g. form field names) — skip the CDN lookup.
 const missingFile = path.join(extraDir, 'not-icons.txt');
 const knownMissing = new Set(
-  existsSync(missingFile) ? (await readFile(missingFile, 'utf8')).split('\n').filter(Boolean) : [],
+  existsSync(missingFile)
+    ? (await readFile(missingFile, 'utf8'))
+        .split(/\r?\n/)
+        .map((name) => name.trim())
+        .filter(Boolean)
+    : [],
 );
 const newlyMissing = [];
 
@@ -132,7 +137,7 @@ export type IconName = keyof typeof ICON_PATHS;
 `;
 
 const previous = existsSync(outFile) ? await readFile(outFile, 'utf8') : '';
-if (previous !== body) {
+if (previous.replace(/\r\n/g, '\n') !== body.replace(/\r\n/g, '\n')) {
   await writeFile(outFile, body);
   console.log(`icons: wrote ${entries.length} icons to ${path.relative(root, outFile)}`);
 } else {

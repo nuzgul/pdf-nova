@@ -12,7 +12,7 @@ import { buildMetadata } from '@/lib/seo/metadata';
 
 export const metadata = buildMetadata({
   title: 'All PDF Tools — Merge, Convert, Compress & More',
-  description: `Browse all ${TOOLS.length} PDF NOW tools: merge, split, compress, convert, OCR, sign, protect, summarize and more. Many run entirely in your browser.`,
+  description: `Explore ${TOOLS.length} PDF NOVA tools and planned additions. Find free browser tools for merging, editing, conversion, OCR and more, with availability shown.`,
   path: '/tools',
 });
 
@@ -23,7 +23,9 @@ function searchText(tool: ToolDefinition): string {
 /** All Tools directory — Stitch "All Tools — Grid" (652a2f24…) and "All Tools — List" (42fe24bd…). */
 export default function ToolsPage() {
   const free = TOOLS.filter((t) => toolTier(t) === 'free').length;
-  const local = TOOLS.filter((t) => t.processing === 'local').length;
+  const available = TOOLS.filter(isToolAvailable);
+  const availableFree = available.filter((t) => toolTier(t) === 'free').length;
+  const local = available.filter((t) => t.processing === 'local').length;
 
   return (
     <div className="px-4 pb-10 sm:px-6">
@@ -62,8 +64,8 @@ export default function ToolsPage() {
                 PDF Utilities &amp; Tools Directory
               </h1>
               <p className="text-body-md text-on-surface-variant">
-                Every PDF NOW tool in one place — organize, edit, convert, secure, sign and understand your
-                documents. Tools marked “Runs in your browser” never upload your files.
+                Browse available tools and planned additions for organizing, editing, converting, securing and
+                signing PDFs. Each card shows its availability and processing method.
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-3 rounded-xl bg-surface-container-low p-3">
@@ -71,10 +73,10 @@ export default function ToolsPage() {
                 <Icon name="speed" size={28} />
               </span>
               <span className="flex flex-col">
-                <span className="text-headline-sm text-on-surface">{TOOLS.length} Tools</span>
+                <span className="text-headline-sm text-on-surface">{available.length} Available</span>
                 <span className="flex items-center gap-1 text-label-sm text-on-surface-variant">
                   <Icon name="lock" size={14} className="text-tertiary" />
-                  {free} free to use
+                  {availableFree} free to use
                 </span>
               </span>
             </div>
@@ -133,7 +135,8 @@ export default function ToolsPage() {
                 <span className="text-title-sm">Batch processing</span>
               </div>
               <p className="text-body-sm opacity-90">
-                Run one operation across many files at once. Available with PDF NOW Pro.
+                Running one operation across many files is planned for PDF NOVA Pro. Batch processing is not
+                available yet.
               </p>
               <Link
                 href="/pricing"
@@ -228,7 +231,7 @@ export default function ToolsPage() {
                   How it works
                 </Link>
                 <Link href="/pricing" className={buttonClasses({ variant: 'solid', size: 'sm' })}>
-                  Upgrade to Pro
+                  View planned Pro features
                 </Link>
               </div>
             </div>

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEv
 import { ic_close, ic_delete, ic_draw, ic_image, ic_keyboard } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { prepareImage } from '@/lib/files/images';
-import { createLocalStore } from '@/lib/storage/local-store';
+import { signatureVault as savedStore } from '@/lib/files/signature-vault';
 import { cn } from '@/lib/utils/cn';
 
 export interface SignatureImage {
@@ -29,18 +29,6 @@ const FONTS = [
 ] as const;
 
 const INKS = ['#111827', '#1d4ed8', '#1e3a8a'];
-
-/** Saved signatures (opt-in, this browser only): PNG data URLs. */
-const savedStore = createLocalStore<string[]>(
-  'pdfnow:signatures',
-  (raw) =>
-    Array.isArray(raw)
-      ? raw
-          .filter((s): s is string => typeof s === 'string' && s.startsWith('data:image/png;base64,'))
-          .slice(0, 5)
-      : [],
-  [],
-);
 
 async function loadFont(family: string, url: string): Promise<void> {
   if ([...document.fonts].some((f) => f.family === family && f.status === 'loaded')) return;
@@ -327,7 +315,7 @@ export function SignatureDialog({
         {saved.length > 0 && (
           <div className="flex flex-col gap-1.5">
             <span className="text-section-header tracking-wider text-on-surface-variant uppercase">
-              Saved in this browser
+              Signature Vault — saved in this browser
             </span>
             <ul className="flex flex-wrap gap-2">
               {saved.map((url, i) => (

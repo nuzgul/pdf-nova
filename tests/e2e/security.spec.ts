@@ -56,6 +56,7 @@ async function protect(
 }
 
 async function unlockPage(page: Page, file: Buffer) {
+  await page.getByRole('button', { name: /Close Document:/ }).click();
   await page.goto('/unlock-pdf');
   const tool = page.getByRole('region', { name: 'Unlock PDF tool' });
   await tool

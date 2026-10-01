@@ -1,5 +1,5 @@
 /**
- * PDF NOW app mark — indigo tile with a document glyph, redrawn as SVG from the
+ * PDF NOVA app mark — indigo tile with a document glyph, redrawn as SVG from the
  * Stitch screens (the original is a remote raster image). Also used for
  * src/app/icon.svg.
  */

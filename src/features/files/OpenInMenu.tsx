@@ -1,5 +1,7 @@
 'use client';
 
+import { withDocumentGuard } from '@/lib/files/document-session';
+
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ic_expand_more, ic_open_in_new } from '@/components/icons/paths';
@@ -59,8 +61,10 @@ export function OpenInMenu({
 
   function choose(slug: string) {
     setOpen(false);
-    handOffFiles(slug, files);
-    router.push(`/${slug}`);
+    withDocumentGuard(() => {
+      handOffFiles(slug, files);
+      router.push(`/${slug}`);
+    });
   }
 
   return (

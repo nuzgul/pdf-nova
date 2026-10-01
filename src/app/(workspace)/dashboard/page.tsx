@@ -17,7 +17,7 @@ import { getCapabilities } from '@/services/capabilities';
 
 export const metadata = buildMetadata({
   title: 'Dashboard',
-  description: 'Your PDF NOW workspace: recent tools, files open in this tab and quick actions.',
+  description: 'Your PDF NOVA workspace: recent tools, files open in this tab and quick actions.',
   path: '/dashboard',
   noindex: true,
 });

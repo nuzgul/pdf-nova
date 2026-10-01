@@ -1,5 +1,14 @@
 'use client';
 
+import {
+  restoreDocumentSession,
+  getActiveDocument,
+  openActiveDocument,
+  closeActiveDocument,
+  withDocumentGuard,
+  commitActiveDocument,
+} from '@/lib/files/document-session';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ic_close,
@@ -142,6 +151,23 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
   const outcome = task.state.status === 'done' ? task.state.result : null;
   const pageCount = source ? (source.kind === 'pdf' ? source.pages : source.files.length) : 0;
 
+  useEffect(() => {
+    let active = true;
+    void restoreDocumentSession().then(async () => {
+      const document = getActiveDocument();
+      if (!document) return;
+      const result = await openPdf(document.committedDocument);
+      if (active && result.ok)
+        setSource(
+          (current) =>
+            current ?? { kind: 'pdf', file: document.committedDocument, pages: result.doc.numPages },
+        );
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   async function add(list: FileList | File[] | null) {
     const picked = Array.from(list ?? []);
     if (!picked.length) return;
@@ -166,6 +192,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
       setRejected(picked.length > 1 ? 'OCR works on one PDF at a time — using the first one.' : null);
       setSource({ kind: 'pdf', file: pdf, pages: r.doc.numPages });
       recordSessionFiles([pdf], 'opened', slug);
+      openActiveDocument(pdf, slug);
     } else {
       const images = picked.filter(isImageFile);
       if (!images.length) {
@@ -184,6 +211,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
   }
 
   function clear() {
+    void closeActiveDocument();
     if (source?.kind === 'pdf') void closePdf(source.file);
     task.reset();
     setSource(null);
@@ -201,35 +229,36 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
       setPages([...states]);
       setProgress(0);
 
-      // 1. Base PDF: the original, or one page per image.
-      let base: Uint8Array;
-      const bitmaps: ImageBitmap[] = [];
-      if (source.kind === 'pdf') {
-        base = await fileBytes(source.file);
-      } else {
-        step('Preparing images…');
-        const prepared = [];
-        for (const f of source.files) {
-          const p = await prepareImage(f).catch(() => {
-            throw new UserFacingError(`“${f.name}” could not be read. Try re-saving it as JPG or PNG.`);
-          });
-          prepared.push(p);
-          bitmaps.push(await createImageBitmap(new Blob([p.bytes as BlobPart], { type: p.type })));
-        }
-        base = await runPdfTask('imagesToPdf', prepared, { pageSize: 'fit' });
-      }
-      const baseBlob = pdfBlob(base.slice());
-
-      // 2. Engine (downloads the language models on first use, then caches them).
-      step('Loading the OCR engine…');
-      const engine = await createOcrEngine(languages, (status, p) => {
-        if (status.includes('loading') || status.includes('initializ'))
-          step(`Loading ${status.replace(/^loading /, '')}… ${Math.round(p * 100)}%`);
-      });
-      const cleanup = () => void engine.terminate();
-      signal.addEventListener('abort', cleanup, { once: true });
-
+      let engine: Awaited<ReturnType<typeof createOcrEngine>> | undefined;
       try {
+        // 1. Base PDF: the original, or one page per image.
+        let base: Uint8Array;
+        if (source.kind === 'pdf') {
+          base = await fileBytes(source.file);
+        } else {
+          step('Preparing images…');
+          const prepared = [];
+          for (const f of source.files) {
+            signal.throwIfAborted();
+            const p = await prepareImage(f).catch(() => {
+              throw new UserFacingError(`“${f.name}” could not be read. Try re-saving it as JPG or PNG.`);
+            });
+            prepared.push(p);
+          }
+          base = await runPdfTask('imagesToPdf', prepared, { pageSize: 'fit' });
+        }
+        const baseBlob = pdfBlob(base.slice());
+
+        // 2. Engine (downloads the language models on first use, then caches them).
+        step('Loading the OCR engine…');
+        engine = await createOcrEngine(
+          languages,
+          (status, p) => {
+            if (status.includes('loading') || status.includes('initializ'))
+              step(`Loading ${status.replace(/^loading /, '')}… ${Math.round(p * 100)}%`);
+          },
+          signal,
+        );
         const opened = source.kind === 'pdf' ? await openPdf(source.file) : null;
         const layers: { page: number; pdf: Uint8Array }[] = [];
         for (let i = 0; i < total; i++) {
@@ -260,7 +289,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
             await p.render({ canvas, viewport: vp }).promise;
             p.cleanup();
           } else {
-            const bmp = bitmaps[i];
+            const bmp = await createImageBitmap(source.kind === 'images' ? source.files[i] : source.file);
             const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
             canvas = document.createElement('canvas');
             canvas.width = Math.round(bmp.width * scale);
@@ -269,6 +298,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
             ctx.fillStyle = '#fff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+            bmp.close();
           }
           const png = await canvasToPng(canvas);
           const { width, height } = canvas;
@@ -284,7 +314,6 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
           setPages([...states]);
           setProgress((i + 1) / total);
         }
-        bitmaps.forEach((b) => b.close());
 
         const recognised = states.filter((s) => s.status === 'done').length;
         const skipped = states.filter((s) => s.status === 'skipped').length;
@@ -306,7 +335,9 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
             ? outputName(`${baseName(source.file.name)}_ocr`, 'pdf')
             : outputName(`${baseName(source.files[0].name)}_ocr`, 'pdf');
         const pdf = { name, blob: pdfBlob(out), detail: `${pluralize(recognised, 'page')} recognised` };
-        downloadBlob(pdf.blob, pdf.name);
+        if (signal.aborted) return undefined as never;
+        await commitActiveDocument(new File([pdf.blob], pdf.name, { type: 'application/pdf' }), slug);
+        if (!signal.aborted) downloadBlob(pdf.blob, pdf.name);
         return {
           pdf,
           checksum,
@@ -315,8 +346,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
           seconds: (performance.now() - started) / 1000,
         };
       } finally {
-        signal.removeEventListener('abort', cleanup);
-        void engine.terminate();
+        void engine?.terminate();
       }
     });
   }
@@ -342,6 +372,64 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
     return { pages: done.length, words, conf };
   }, [results]);
 
+  const settings = (
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="flex flex-col gap-1 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+        <SectionLabel>Recognition engine</SectionLabel>
+        <p className="text-title-sm text-on-surface">Tesseract (LSTM) on this device</p>
+        <p className="text-body-sm text-on-surface-variant">
+          Pages are rendered at {OCR_DPI} DPI; nothing is uploaded.
+        </p>
+      </div>
+      <fieldset className="flex flex-col gap-1.5 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+        <legend className="sr-only">Document languages</legend>
+        <span className="flex items-center gap-1.5">
+          <SvgIcon d={ic_language} size={16} className="text-primary" />
+          <SectionLabel>Document languages (up to 3)</SectionLabel>
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {(Object.keys(OCR_LANGUAGES) as OcrLanguage[]).map((code) => {
+            const on = languages.includes(code);
+            return (
+              <button
+                key={code}
+                type="button"
+                aria-pressed={on}
+                disabled={task.running || (!on && languages.length >= 3)}
+                onClick={() =>
+                  setLanguages((l) => (on ? (l.length > 1 ? l.filter((x) => x !== code) : l) : [...l, code]))
+                }
+                className={cn(
+                  'rounded-lg px-2.5 py-1 text-label-md transition-colors disabled:opacity-40',
+                  on
+                    ? 'bg-primary-container text-on-primary'
+                    : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
+                )}
+              >
+                {OCR_LANGUAGES[code]}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+      <div className="flex flex-col gap-1.5 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+        <span className="flex items-center gap-1.5">
+          <SvgIcon d={ic_tune} size={16} className="text-primary" />
+          <SectionLabel>Pages to recognise</SectionLabel>
+        </span>
+        <Segmented
+          label="Pages to recognise"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'skip', label: 'Skip pages with text' },
+            { value: 'all', label: 'OCR every page' },
+          ]}
+        />
+      </div>
+    </div>
+  );
+
   if (!source) {
     return (
       <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
@@ -360,6 +448,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
             </div>
           )}
         </div>
+        <div className="mt-3">{settings}</div>
       </div>
     );
   }
@@ -388,11 +477,12 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
           </div>
           <button
             type="button"
-            onClick={clear}
-            aria-label="Remove file"
-            className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
+            onClick={() => withDocumentGuard(clear, true)}
+            aria-label="Close Document"
+            className="flex items-center gap-1 rounded-lg p-1.5 text-label-sm text-on-surface-variant hover:bg-surface-container-high"
           >
             <SvgIcon d={ic_close} size={18} />
+            <span>Close Document</span>
           </button>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -422,64 +512,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
       </div>
 
-      {/* Settings row */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className="flex flex-col gap-1 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-          <SectionLabel>Recognition engine</SectionLabel>
-          <p className="text-title-sm text-on-surface">Tesseract (LSTM) on this device</p>
-          <p className="text-body-sm text-on-surface-variant">
-            Pages are rendered at {OCR_DPI} DPI; nothing is uploaded.
-          </p>
-        </div>
-        <fieldset className="flex flex-col gap-1.5 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-          <legend className="sr-only">Document languages</legend>
-          <span className="flex items-center gap-1.5">
-            <SvgIcon d={ic_language} size={16} className="text-primary" />
-            <SectionLabel>Document languages (up to 3)</SectionLabel>
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {(Object.keys(OCR_LANGUAGES) as OcrLanguage[]).map((code) => {
-              const on = languages.includes(code);
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  aria-pressed={on}
-                  disabled={task.running || (!on && languages.length >= 3)}
-                  onClick={() =>
-                    setLanguages((l) =>
-                      on ? (l.length > 1 ? l.filter((x) => x !== code) : l) : [...l, code],
-                    )
-                  }
-                  className={cn(
-                    'rounded-lg px-2.5 py-1 text-label-md transition-colors disabled:opacity-40',
-                    on
-                      ? 'bg-primary-container text-on-primary'
-                      : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
-                  )}
-                >
-                  {OCR_LANGUAGES[code]}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-        <div className="flex flex-col gap-1.5 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-          <span className="flex items-center gap-1.5">
-            <SvgIcon d={ic_tune} size={16} className="text-primary" />
-            <SectionLabel>Pages to recognise</SectionLabel>
-          </span>
-          <Segmented
-            label="Pages to recognise"
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: 'skip', label: 'Skip pages with text' },
-              { value: 'all', label: 'OCR every page' },
-            ]}
-          />
-        </div>
-      </div>
+      {settings}
 
       {rejected && <ErrorNotice message={rejected} onDismiss={() => setRejected(null)} />}
       {task.state.status === 'running' && (

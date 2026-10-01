@@ -87,3 +87,35 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Preserve the server-rendered workspace layout while a small client island controls it. */
+@media (min-width: 64rem) {
+  .workspace-shell > aside {
+    transition:
+      transform 250ms ease,
+      visibility 250ms;
+  }
+  .workspace-shell > header {
+    transition: left 250ms ease;
+  }
+  .workspace-shell > div {
+    transition: padding-left 250ms ease;
+  }
+  .workspace-shell[data-sidebar-collapsed='true'] > aside {
+    transform: translateX(-100%);
+    visibility: hidden;
+  }
+  .workspace-shell[data-sidebar-collapsed='true'] > header {
+    left: 0;
+  }
+  .workspace-shell[data-sidebar-collapsed='true'] > div {
+    padding-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shell > aside,
+  .workspace-shell > header,
+  .workspace-shell > div {
+    transition: none;
+  }
+}

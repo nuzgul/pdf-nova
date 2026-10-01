@@ -6,7 +6,7 @@ export type ToolCategoryId = 'organize' | 'edit' | 'ai' | 'convert' | 'security'
 /**
  * Where the document is processed.
  * - local:  entirely in the browser (Web Worker). Files never leave the device.
- * - cloud:  requires the PDF NOW backend + a configured processing provider.
+ * - cloud:  requires the PDF NOVA backend + a configured processing provider.
  * - hybrid: a local path exists; some options need the backend.
  */
 export type ProcessingMode = 'local' | 'cloud' | 'hybrid';
@@ -25,6 +25,9 @@ export type BackendCapability = 'conversion' | 'ai' | 'ocr' | 'pdf-security' | '
 
 /** Client workspace component that renders the tool (see features/tools/workspaces.tsx). */
 export type WorkspaceKey =
+  | 'create'
+  | 'compare'
+  | 'form-builder'
   | 'merge'
   | 'split'
   | 'organize'

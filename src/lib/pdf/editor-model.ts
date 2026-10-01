@@ -16,6 +16,7 @@ interface Base {
   page: number;
   /** Clockwise rotation in degrees around the object's centre (text, image, shapes). */
   rotation?: number;
+  opacity?: number;
 }
 
 export interface Box {
@@ -23,6 +24,16 @@ export interface Box {
   y: number;
   w: number;
   h: number;
+}
+
+export interface EmbeddedFont {
+  id: string;
+  name: string;
+  bytes: Uint8Array;
+  subset: boolean;
+  bold: boolean;
+  italic: boolean;
+  library?: boolean;
 }
 
 export interface TextObject extends Base, Box {
@@ -35,6 +46,11 @@ export interface TextObject extends Base, Box {
   italic: boolean;
   underline: boolean;
   align: TextAlign;
+  letterSpacing?: number;
+  lineHeight?: number;
+  embeddedFont?: EmbeddedFont;
+  sourceFont?: string;
+  styleWarning?: string;
 }
 
 export interface ImageObject extends Base, Box {
@@ -164,8 +180,8 @@ export function wrapText(text: string, width: number, size: number, measure: Mea
 }
 
 /** Height a text box needs for its wrapped lines. */
-export function textHeight(lineCount: number, size: number): number {
-  return Math.max(1, lineCount) * size * LINE_HEIGHT + TEXT_PADDING * 2;
+export function textHeight(lineCount: number, size: number, lineHeight = LINE_HEIGHT): number {
+  return Math.max(1, lineCount) * size * lineHeight + TEXT_PADDING * 2;
 }
 
 // ---------------------------------------------------------------------------
@@ -256,4 +272,9 @@ export function inkPath(strokes: { x: number; y: number }[][]): string {
         : s.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' '),
     )
     .join(' ');
+}
+
+/** Shared text metrics for SVG wrapping and PDF output. */
+export function spacedMeasure(measure: MeasureText, spacing = 0): MeasureText {
+  return (text, size) => measure(text, size) + Math.max(0, Array.from(text).length - 1) * spacing;
 }

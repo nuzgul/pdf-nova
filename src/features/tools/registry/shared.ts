@@ -29,7 +29,7 @@ export const benefitNoAccount: ToolBenefit = {
 export const benefitCloud: ToolBenefit = {
   icon: 'cloud_sync',
   title: 'Secure cloud processing',
-  body: 'This tool needs server-side processing. Files are sent over an encrypted connection, processed, and deleted automatically after a short retention window.',
+  body: 'This tool sends your file to a configured conversion service. PDF NOVA does not keep a document history; the selected provider has its own data-handling and retention terms.',
 };
 
 export const faqLocalPrivacy: ToolFaq = {
@@ -39,7 +39,7 @@ export const faqLocalPrivacy: ToolFaq = {
 
 export const faqCloudPrivacy: ToolFaq = {
   q: 'Is it safe to upload my document?',
-  a: 'Files are transferred over HTTPS, processed only to produce your result and deleted automatically after the retention window. Document contents are never logged or used for any other purpose.',
+  a: 'Your file is sent to the configured conversion provider to produce the result. PDF NOVA does not save uploads to a document database or application logs. Its local conversion service removes temporary files after each request; external providers have their own retention terms.',
 };
 
 export const faqFree = (tool: string): ToolFaq => ({

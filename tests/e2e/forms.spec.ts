@@ -82,6 +82,8 @@ test('Fill PDF Form explains unsupported characters and PDFs without fields', as
   await tool.getByRole('button', { name: 'Save filled PDF' }).click();
   await expect(tool.getByRole('alert').first()).toContainText('can’t write');
 
+  await tool.getByRole('button', { name: /Close Document:/ }).click();
+  await page.getByRole('button', { name: 'Discard Changes', exact: true }).click();
   const plain = await PDFDocument.create();
   plain.addPage();
   const again = await openForm(page, Buffer.from(await plain.save()));

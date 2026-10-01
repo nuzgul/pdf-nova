@@ -1,5 +1,6 @@
+import { fontMetrics } from './font-library';
 import { StandardFontEmbedder } from 'pdf-lib';
-import type { FontFamily, MeasureText } from '@/lib/pdf/editor-model';
+import type { FontFamily, MeasureText, EmbeddedFont } from '@/lib/pdf/editor-model';
 import { standardFontName } from '@/lib/pdf/edit';
 
 /**
@@ -18,7 +19,18 @@ function embedder(font: FontFamily, bold: boolean, italic: boolean): StandardFon
   return e;
 }
 
-export function measureFor(font: FontFamily, bold: boolean, italic: boolean): MeasureText {
+export function measureFor(
+  font: FontFamily,
+  bold: boolean,
+  italic: boolean,
+  asset?: EmbeddedFont,
+): MeasureText {
+  if (asset) {
+    const f = fontMetrics(asset.id);
+    if (!f) throw new Error('The selected font is not loaded.');
+    return (text, size) =>
+      (f.layout(text).glyphs.reduce((width, glyph) => width + glyph.advanceWidth, 0) * size) / f.unitsPerEm;
+  }
   const e = embedder(font, bold, italic);
   return (text, size) => {
     try {
@@ -31,7 +43,13 @@ export function measureFor(font: FontFamily, bold: boolean, italic: boolean): Me
 }
 
 /** Characters the built-in PDF fonts can't encode (WinAnsi), for an inline warning. */
-export function unsupportedChars(text: string, font: FontFamily): string[] {
+export function unsupportedChars(text: string, font: FontFamily, asset?: EmbeddedFont): string[] {
+  if (asset) {
+    const f = fontMetrics(asset.id);
+    return [
+      ...new Set([...text.replace(/\n/g, '')].filter((ch) => !f?.hasGlyphForCodePoint(ch.codePointAt(0)!))),
+    ];
+  }
   const e = embedder(font, false, false);
   const bad = new Set<string>();
   for (const ch of text.replace(/\n/g, '')) {

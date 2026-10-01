@@ -10,7 +10,7 @@ import { getCapabilities } from '@/services/capabilities';
 
 export const metadata = buildMetadata({
   title: 'Settings',
-  description: 'Privacy, processing and cloud service settings for PDF NOW in this browser.',
+  description: 'Privacy, processing and cloud service settings for PDF NOVA in this browser.',
   path: '/settings',
   noindex: true,
 });
@@ -66,7 +66,7 @@ export default function SettingsPage() {
           <p className="text-section-header tracking-wider text-primary uppercase">Workspace settings</p>
           <h1 className="text-headline-xl tracking-tight text-on-surface">Settings</h1>
           <p className="text-body-md text-on-surface-variant">
-            Control what PDF NOW remembers in this browser, and see how files are processed.
+            Control what PDF NOVA remembers in this browser, and see how files are processed.
           </p>
         </div>
         <div className="flex items-center gap-3 self-start rounded-xl bg-surface-container-low px-3 py-2 text-label-sm lg:self-auto">
@@ -243,7 +243,7 @@ export default function SettingsPage() {
                   Local data
                 </h2>
                 <p className="text-body-sm text-on-surface-variant">
-                  Clear what this browser holds for PDF NOW.
+                  Clear what this browser holds for PDF NOVA.
                 </p>
               </div>
             </header>

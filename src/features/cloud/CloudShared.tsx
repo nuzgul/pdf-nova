@@ -1,7 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import {
+  restoreDocumentSession,
+  getActiveDocument,
+  openActiveDocument,
+  closeActiveDocument,
+  withDocumentGuard,
+} from '@/lib/files/document-session';
+import { useEffect, useState } from 'react';
 import { ic_cloud_upload, ic_info, ic_workspace_premium } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { recordSessionFiles } from '@/lib/files/session-files';
@@ -26,11 +33,31 @@ function acceptsFile(accept: string, file: File): boolean {
 export function useCloudFile(accept: string, slug: string) {
   const [file, setFile] = useState<File | null>(null);
   const [rejected, setRejected] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    void restoreDocumentSession().then(() => {
+      const document = getActiveDocument();
+      if (
+        active &&
+        document &&
+        acceptsFile(accept, document.committedDocument) &&
+        document.committedDocument.size <= CLOUD_MAX_MB * 1024 * 1024
+      )
+        setFile(document.committedDocument);
+    });
+    return () => {
+      active = false;
+    };
+  }, [accept]);
   return {
     file,
     rejected,
     dismissRejected: () => setRejected(null),
-    clear: () => setFile(null),
+    clear: () =>
+      withDocumentGuard(() => {
+        setFile(null);
+        void closeActiveDocument();
+      }, true),
     add(list: FileList | File[] | null) {
       const picked = Array.from(list ?? [])[0];
       if (!picked) return;
@@ -44,6 +71,7 @@ export function useCloudFile(accept: string, slug: string) {
       }
       setRejected(null);
       setFile(picked);
+      if (picked.type === 'application/pdf' || /\.pdf$/i.test(picked.name)) openActiveDocument(picked, slug);
       recordSessionFiles([picked], 'opened', slug);
     },
   };
@@ -56,7 +84,7 @@ export function UploadNotice({ what = 'your file' }: { what?: string }) {
       <SvgIcon d={ic_cloud_upload} size={20} className="mt-0.5 shrink-0 text-secondary" />
       <p>
         This tool runs on our server: {what} is sent over an encrypted connection, processed, and returned to
-        you. PDF NOW does not keep it after the request.{' '}
+        you. PDF NOVA does not keep it after the request.{' '}
         <Link href="/privacy" className="font-semibold text-secondary underline-offset-2 hover:underline">
           Privacy details
         </Link>

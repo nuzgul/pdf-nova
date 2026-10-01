@@ -8,7 +8,7 @@ const DEFAULT_MODEL = 'claude-opus-5-5';
 
 // Frozen so the system prompt + documents prefix stays cacheable across questions.
 const SYSTEM = [
-  'You are the document assistant in PDF NOW, a PDF toolkit.',
+  'You are the document assistant in PDF NOVA, a PDF toolkit.',
   'Answer only from the documents provided. If they do not contain the answer, say so plainly instead of guessing.',
   'Ground every factual statement in the documents so it can be cited.',
   'Reply in the language of the user’s question. Be concise: short paragraphs or Markdown lists, no preamble.',

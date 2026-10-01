@@ -1,5 +1,7 @@
 'use client';
 
+import { withDocumentGuard } from '@/lib/files/document-session';
+
 import type { HTMLAttributes, Ref } from 'react';
 import {
   ic_close,
@@ -96,11 +98,12 @@ export function FileRow({
       </div>
       <button
         type="button"
-        onClick={onRemove}
+        onClick={() => withDocumentGuard(onRemove, true)}
         aria-label={`Remove ${file.file.name}`}
-        className="rounded p-0.5 text-outline-variant hover:text-error"
+        className="flex items-center gap-1 rounded px-1 py-0.5 text-on-surface-variant hover:text-error"
       >
         <SvgIcon d={ic_close} size={16} />
+        <span className="text-label-sm">Remove File</span>
       </button>
     </li>
   );

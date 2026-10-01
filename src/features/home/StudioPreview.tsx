@@ -124,7 +124,7 @@ export function StudioPreview() {
                 <span className="text-title-sm text-on-surface">AI Copilot</span>
               </div>
               <span className="rounded bg-surface-container-high px-2 py-0.5 text-label-sm font-semibold text-primary">
-                PRO
+                PLANNED
               </span>
             </div>
             <div className="space-y-2 rounded-xl bg-surface-container-low p-3 text-xs">
@@ -143,7 +143,9 @@ export function StudioPreview() {
                 <span className="font-medium text-on-surface">Language</span>
                 <span className="font-semibold text-tertiary">English</span>
               </div>
-              <p className="text-[11px] text-on-surface-variant">Translate to German, Spanish or Japanese.</p>
+              <p className="text-[11px] text-on-surface-variant">
+                Translation is planned and requires a provider.
+              </p>
             </div>
           </div>
           <div className="mt-4 flex items-center gap-2 rounded-xl bg-surface-container-low p-2 pt-3">

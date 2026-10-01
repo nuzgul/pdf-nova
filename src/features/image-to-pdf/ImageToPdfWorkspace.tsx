@@ -1,5 +1,8 @@
 'use client';
 
+import { ScanCapture } from './ScanCapture';
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import { useEffect, useMemo, useState } from 'react';
 import {
   ic_collections,
@@ -99,7 +102,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
     : null;
 
   async function create() {
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       if (files.length === 0) throw new UserFacingError('Add at least one image.');
       const prepared = [];
       for (const [i, f] of files.entries()) {
@@ -123,7 +126,9 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
         blob: pdfBlob(bytes),
         detail: pluralize(files.length, 'page'),
       };
-      downloadBlob(file.blob, file.name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([file.blob], file.name, { type: 'application/pdf' }), slug);
+      if (!signal.aborted) downloadBlob(file.blob, file.name);
       return { files: [file], checksum };
     });
   }
@@ -136,6 +141,11 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {slug === 'scan-to-pdf' && (
+          <div className="lg:col-span-12">
+            <ScanCapture onCapture={add} />
+          </div>
+        )}
         <div className="flex flex-col gap-3 lg:col-span-3">
           <StudioPanel
             title="Images"

@@ -15,7 +15,14 @@ export class PdfTaskError extends Error {
 
 let worker: Worker | null = null;
 let nextId = 1;
-const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
+const pending = new Map<
+  number,
+  {
+    resolve: (v: unknown) => void;
+    reject: (e: Error) => void;
+    progress?: (done: number, total: number) => void;
+  }
+>();
 
 function getWorker(): Worker {
   if (worker) return worker;
@@ -27,6 +34,10 @@ function getWorker(): Worker {
     const msg = event.data;
     const entry = pending.get(msg.id);
     if (!entry) return;
+    if ('progress' in msg) {
+      entry.progress?.(msg.progress.done, msg.progress.total);
+      return;
+    }
     pending.delete(msg.id);
     if (msg.ok) entry.resolve(msg.result);
     else entry.reject(new PdfTaskError(msg.error.code, msg.error.message));
@@ -63,10 +74,18 @@ export function runPdfTask<K extends PdfTaskName>(
   task: K,
   ...args: PdfTaskArgs<K>
 ): Promise<PdfTaskResult<K>> {
+  return runPdfTaskWithProgress(task, args);
+}
+
+export function runPdfTaskWithProgress<K extends PdfTaskName>(
+  task: K,
+  args: PdfTaskArgs<K>,
+  progress?: (done: number, total: number) => void,
+): Promise<PdfTaskResult<K>> {
   const id = nextId++;
   const request: PdfTaskRequest<K> = { id, task, args };
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve: resolve as (v: unknown) => void, reject });
+    pending.set(id, { resolve: resolve as (v: unknown) => void, reject, progress });
     try {
       getWorker().postMessage(request, [...new Set(collectTransfers(args))]);
     } catch (err) {

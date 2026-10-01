@@ -29,8 +29,8 @@ export function HomeHero() {
           <span className="text-primary-container">In one place.</span>
         </h1>
         <p className="mb-10 max-w-3xl text-body-lg leading-relaxed text-on-surface-variant">
-          Edit, convert, scan, sign, summarize, translate and manage documents with {TOOLS.length} tools. Core
-          tools process files right on your device, so your documents stay private.
+          Edit, merge, convert, sign and organize PDFs with free browser tools, including OCR and password
+          protection. Explore the full directory for available tools and planned additions.
         </p>
 
         <QuickStartDropzone toolCount={TOOLS.length} suggestions={quickStartSuggestions()} />
@@ -57,6 +57,10 @@ export function HomeHero() {
         </ul>
 
         <StudioPreview />
+        <p className="mt-4 text-body-sm text-on-surface-variant">
+          Illustrative studio preview. AI features require a configured provider and are not currently
+          available.
+        </p>
       </div>
     </section>
   );

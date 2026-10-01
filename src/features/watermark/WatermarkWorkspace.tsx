@@ -1,5 +1,9 @@
 'use client';
 
+import { useOperationSession } from '@/features/workspace/useOperationSession';
+
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import { useMemo, useState } from 'react';
 import {
   ic_branding_watermark,
@@ -71,9 +75,15 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
   const label = (n: number) =>
     text.replaceAll('{n}', String(n)).replaceAll('{date}', new Date().toISOString().slice(0, 10));
 
+  const markSessionSaved = useOperationSession(
+    JSON.stringify({ text, ink, opacity, size, angle, layout, scope, custom }),
+    Boolean(file),
+    () => apply(),
+  );
+
   async function apply() {
     if (!file) return;
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       if (!text.trim()) throw new UserFacingError('Enter the watermark text.');
       if (scoped.error) throw new UserFacingError(scoped.error);
       step('Reading file…');
@@ -90,7 +100,10 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
       });
       const checksum = await sha256Hex(out);
       const f = { name: outputName(`${baseName(file.file.name)}_watermarked`, 'pdf'), blob: pdfBlob(out) };
-      downloadBlob(f.blob, f.name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([f.blob], f.name, { type: 'application/pdf' }), slug);
+      markSessionSaved();
+      if (!signal.aborted) downloadBlob(f.blob, f.name);
       return { files: [f], checksum };
     });
   }

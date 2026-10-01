@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { absoluteUrl } from '@/config/site';
+import { absoluteUrl, siteConfig } from '@/config/site';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -13,6 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/'],
       },
     ],
-    sitemap: absoluteUrl('/sitemap.xml'),
+    ...(siteConfig.allowIndexing ? { sitemap: absoluteUrl('/sitemap.xml') } : {}),
   };
 }

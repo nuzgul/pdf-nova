@@ -102,6 +102,7 @@ test('Add page numbers and watermark keep page count', async ({ page }) => {
 
   await page.goto('/watermark-pdf');
   tool = page.getByRole('region', { name: 'Watermark PDF tool' });
+  await tool.getByRole('button', { name: /Close Document:/ }).click();
   await tool
     .locator('input[type="file"]')
     .first()

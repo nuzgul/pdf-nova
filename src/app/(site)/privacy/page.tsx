@@ -9,9 +9,9 @@ import { breadcrumbJsonLd } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
 
 export const metadata = buildMetadata({
-  title: 'How PDF NOW Handles Your Files',
+  title: 'How PDF NOVA Handles Your Files',
   description:
-    'Which PDF NOW tools process files in your browser, which need our servers, and what happens to your documents in each case.',
+    'Which PDF NOVA tools process files in your browser, which need our servers, and what happens to your documents in each case.',
   path: '/privacy',
 });
 
@@ -20,36 +20,37 @@ const sections: { icon: IconName; title: string; body: string[] }[] = [
     icon: 'laptop_mac',
     title: 'Tools that run in your browser',
     body: [
-      'Tools labelled “Runs in your browser” — such as Merge PDF — read your file into your browser’s memory and process it in a background Web Worker on your own device.',
-      'The file is never uploaded. When you close the tab, the data is gone. You can confirm this in your browser’s developer tools: no request containing your document is sent.',
+      'The local tools — including Merge PDF, OCR, password protection and the in-browser PDF to Word converter — process your file on your own device.',
+      'Files are not uploaded for local processing. The active PDF and its last saved revision are stored locally in IndexedDB for refresh recovery. Recovery expires after 24 hours and is removed when PDF NOVA next opens, or immediately when you choose Close Document. Unsaved edits are not restored after refresh. Copies you download remain on your device.',
     ],
   },
   {
     icon: 'cloud_sync',
     title: 'Tools that need a server',
     body: [
-      'Some tasks — converting Office documents, OCR, password protection and AI features — require server-side processing. These tools are clearly labelled “Secure cloud processing” before you add a file.',
-      'Files are sent over HTTPS, used only to produce your result, and deleted automatically after a short retention window. Document contents and file names are not written to logs.',
+      'Office document conversion and some other format conversions require a configured server or provider. PDF to Word also offers an optional cloud engine when that provider is configured. The workspace explains when a file will be uploaded.',
+      'PDF NOVA does not keep uploads in a document database or log file names and contents. The local LibreOffice converter removes its temporary directory after each request. External providers have their own retention terms; immediate deletion by those providers is not guaranteed by this application.',
     ],
   },
   {
     icon: 'smart_toy',
     title: 'AI features',
     body: [
-      'For Ask PDF, summaries, translation and study guides, the text of your document is extracted in your browser and sent to our AI service to generate the response. Your documents are not used to train AI models.',
+      'When configured, Ask PDF, Ask Across PDFs, summaries and study guides send extracted text, document file names and your questions through PDF NOVA to Anthropic. The original PDF is not sent to the AI provider. Translation is not available yet.',
+      'PDF NOVA does not save AI request content to a database or application logs. Anthropic handles submitted data under its own retention and data-use terms.',
     ],
   },
   {
     icon: 'person',
     title: 'Accounts',
     body: [
-      'You can use the tools without an account. Accounts, cloud storage and history are optional and will be clearly explained when they launch.',
+      'The free local tools work without an account. Accounts, subscriptions and cloud storage are not available yet. The recent-files list lives in this tab’s memory. The separate active-document recovery copy stays in this browser for up to 24 hours; Close Document removes it. Saved signatures are kept only when you opt in and can be deleted from the Signature Vault.',
     ],
   },
 ];
 
 export default function PrivacyPage() {
-  const local = TOOLS.filter((t) => t.processing === 'local').length;
+  const local = TOOLS.filter((t) => t.status === 'live' && t.processing === 'local').length;
   return (
     <div className="px-4 py-16 sm:px-6 lg:px-12">
       <JsonLd
@@ -67,8 +68,8 @@ export default function PrivacyPage() {
             How {siteConfig.name} handles your files
           </h1>
           <p className="text-body-lg text-on-surface-variant">
-            {local} of our {TOOLS.length} tools are designed to work entirely on your device. Here is exactly
-            what happens to your documents with each type of tool.
+            {local} tools currently offer processing on your device. The directory also includes planned and
+            provider-dependent tools. Here is how each type handles documents.
           </p>
         </header>
         {sections.map((s) => (

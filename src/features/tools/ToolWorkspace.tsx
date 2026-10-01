@@ -17,6 +17,9 @@ import { WorkspaceSkeleton } from './components/WorkspaceSkeleton';
 const loading = () => <WorkspaceSkeleton />;
 
 const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> = {
+  'form-builder': dynamic(() => import('@/features/forms/FormBuilderWorkspace'), { loading }),
+  compare: dynamic(() => import('@/features/compare/CompareWorkspace'), { loading }),
+  create: dynamic(() => import('@/features/create/CreateWorkspace'), { loading }),
   merge: dynamic(() => import('@/features/merge/MergeWorkspace'), { loading }),
   split: dynamic(() => import('@/features/split/SplitWorkspace'), { loading }),
   organize: dynamic(() => import('@/features/organize/OrganizeWorkspace'), { loading }),

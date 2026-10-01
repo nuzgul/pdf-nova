@@ -8,6 +8,7 @@ import { APP_ACCOUNT_NAV, APP_TOOLS_NAV, APP_WORKSPACE_NAV } from '@/config/navi
 import { siteConfig } from '@/config/site';
 import { quickStartSuggestions } from '@/features/tools/quick-start';
 import { TOOLS } from '@/features/tools/registry';
+import { SidebarLayout, SidebarToggle } from './SidebarControls';
 import { AppNavLink } from './AppNavLink';
 import { QuickOpenButton } from './QuickOpenButton';
 import { ToolFinder } from './ToolFinder';
@@ -24,8 +25,9 @@ import { ToolFinder } from './ToolFinder';
 export function AppShell({ children }: { children: ReactNode }) {
   const suggestions = quickStartSuggestions();
   return (
-    <div className="min-h-screen bg-surface">
+    <SidebarLayout>
       <aside
+        id="workspace-sidebar"
         aria-label="Workspace"
         className="fixed top-0 left-0 z-50 hidden h-full w-64 flex-col justify-between overflow-y-auto bg-surface-container-low py-4 lg:flex"
       >
@@ -80,13 +82,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex flex-col gap-1 px-2 pt-4">
           <div className="mx-2 flex flex-col gap-1 rounded-xl bg-surface-container p-2">
             <div className="flex items-center justify-between">
-              <span className="text-label-sm text-on-surface-variant">Processing</span>
+              <span className="text-label-sm text-on-surface-variant">Core tools</span>
               <span className="text-label-sm font-bold text-tertiary">Local</span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
               <div className="h-full w-full rounded-full bg-tertiary" />
             </div>
-            <p className="text-[11px] leading-4 text-on-surface-variant">Files stay on this device</p>
+            <p className="text-[11px] leading-4 text-on-surface-variant">
+              Local tools keep files on this device
+            </p>
           </div>
           {APP_ACCOUNT_NAV.map((item) => (
             <AppNavLink
@@ -111,13 +115,17 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Icon name="picture_as_pdf" size={20} className="text-on-primary" />
             </span>
           </Link>
+          <SidebarToggle />
+          <Link href="/dashboard" className="hidden text-label-md lg:block">
+            Dashboard
+          </Link>
           <ToolFinder placeholder="Search tools… (⌘K)" />
         </div>
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-2 rounded-lg bg-surface-container-low px-3 py-1.5 lg:flex">
             <span className="flex h-2 w-2 rounded-full bg-tertiary" aria-hidden="true" />
             <span className="text-label-sm text-on-surface-variant">
-              Local mode • Files stay on this device
+              Local tools • Files stay on this device
             </span>
           </div>
           <Link
@@ -144,6 +152,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
         <SiteFooter />
       </div>
-    </div>
+    </SidebarLayout>
   );
 }

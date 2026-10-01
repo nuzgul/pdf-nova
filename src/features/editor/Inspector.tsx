@@ -1,6 +1,8 @@
 'use client';
 
-import { useId, type ReactNode } from 'react';
+import { FontLibrary } from './FontLibrary';
+import { libraryFont } from './font-library';
+import { useState, useId, type ReactNode } from 'react';
 import {
   ic_content_copy,
   ic_delete,
@@ -22,6 +24,7 @@ import {
   type LinkTarget,
 } from '@/lib/pdf/editor-model';
 import { cn } from '@/lib/utils/cn';
+import { withBox } from './PageStage';
 import { unsupportedChars } from './fonts';
 
 function NumberField({
@@ -52,14 +55,13 @@ function NumberField({
           id={id}
           type="number"
           inputMode="decimal"
-          value={Number.isFinite(value) ? Math.round(value * 10) / 10 : 0}
+          value={Number.isFinite(value) ? Number(value.toFixed(step < 1 ? 3 : 1)) : 0}
           min={min}
           max={max}
           step={step}
           onChange={(e) => {
             const v = Number(e.target.value);
-            if (Number.isFinite(v))
-              onChange(max !== undefined ? Math.min(max, Math.max(min ?? -Infinity, v)) : v);
+            if (Number.isFinite(v)) onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v)));
           }}
           className="h-8 w-full min-w-0 bg-transparent px-2 text-label-md text-on-surface outline-none"
         />
@@ -170,6 +172,7 @@ const LABELS: Record<EditorObject['type'], string> = {
 /** Stitch "Inspector": geometry, typography, fill/stroke, layer and quick actions. */
 export function Inspector({
   o,
+  defaults = false,
   pageCount,
   onChange,
   onDelete,
@@ -177,16 +180,37 @@ export function Inspector({
   onLayer,
 }: {
   o: EditorObject;
+  defaults?: boolean;
   pageCount: number;
   onChange: (next: EditorObject) => void;
   onDelete: () => void;
   onDuplicate: () => void;
   onLayer: (dir: 1 | -1) => void;
 }) {
+  const [fontError, setFontError] = useState('');
+  async function changeFontStyle(bold: boolean, italic: boolean) {
+    if (o.type !== 'text') return;
+    setFontError('');
+    if (!o.embeddedFont) {
+      onChange({ ...o, bold, italic });
+      return;
+    }
+    if (!o.embeddedFont.library) {
+      setFontError(
+        'Upload the matching bold or italic font file to use that style. Synthetic styles are not exported.',
+      );
+      return;
+    }
+    try {
+      onChange({ ...o, bold, italic, embeddedFont: await libraryFont(o.embeddedFont.name, bold, italic) });
+    } catch (e) {
+      setFontError((e as Error).message);
+    }
+  }
   const box = objectBox(o);
   const set = (patch: Partial<EditorObject>) => onChange({ ...o, ...patch } as EditorObject);
   const role = o.type === 'image' && o.role === 'signature' ? 'Signature' : LABELS[o.type];
-  const badChars = o.type === 'text' ? unsupportedChars(o.text, o.font) : [];
+  const badChars = o.type === 'text' ? unsupportedChars(o.text, o.font, o.embeddedFont) : [];
   const linkErr = o.type === 'link' ? linkError(o.target, pageCount) : null;
 
   return (
@@ -195,63 +219,70 @@ export function Inspector({
         <span className="rounded bg-primary-fixed px-2 py-0.5 text-label-sm font-semibold text-primary">
           {role}
         </span>
-        <div className="flex gap-1">
-          <button
-            type="button"
-            onClick={() => onLayer(1)}
-            aria-label="Bring forward"
-            title="Bring forward"
-            className="rounded-lg p-1.5 hover:bg-surface-container-high"
-          >
-            <SvgIcon d={ic_flip_to_front} size={18} />
-          </button>
-          <button
-            type="button"
-            onClick={() => onLayer(-1)}
-            aria-label="Send backward"
-            title="Send backward"
-            className="rounded-lg p-1.5 hover:bg-surface-container-high"
-          >
-            <SvgIcon d={ic_flip_to_back} size={18} />
-          </button>
-          <button
-            type="button"
-            onClick={onDuplicate}
-            aria-label="Duplicate"
-            title="Duplicate (Ctrl+D)"
-            className="rounded-lg p-1.5 hover:bg-surface-container-high"
-          >
-            <SvgIcon d={ic_content_copy} size={18} />
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            aria-label="Delete"
-            title="Delete (Del)"
-            className="rounded-lg p-1.5 text-error hover:bg-error-container/40"
-          >
-            <SvgIcon d={ic_delete} size={18} />
-          </button>
-        </div>
+        {!defaults && (
+          <div className="flex gap-1">
+            <button
+              type="button"
+              onClick={() => onLayer(1)}
+              aria-label="Bring forward"
+              title="Bring forward"
+              className="rounded-lg p-1.5 hover:bg-surface-container-high"
+            >
+              <SvgIcon d={ic_flip_to_front} size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onLayer(-1)}
+              aria-label="Send backward"
+              title="Send backward"
+              className="rounded-lg p-1.5 hover:bg-surface-container-high"
+            >
+              <SvgIcon d={ic_flip_to_back} size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={onDuplicate}
+              aria-label="Duplicate"
+              title="Duplicate (Ctrl+D)"
+              className="rounded-lg p-1.5 hover:bg-surface-container-high"
+            >
+              <SvgIcon d={ic_content_copy} size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={onDelete}
+              aria-label="Delete"
+              title="Delete (Del)"
+              className="rounded-lg p-1.5 text-error hover:bg-error-container/40"
+            >
+              <SvgIcon d={ic_delete} size={18} />
+            </button>
+          </div>
+        )}
       </div>
+      {defaults && <p className="text-body-sm text-on-surface-variant">Settings for the next object.</p>}
 
-      {o.type !== 'line' && o.type !== 'note' && (
+      {!defaults && o.type !== 'line' && o.type !== 'note' && (
         <Section title="Transform & geometry">
           <div className="grid grid-cols-2 gap-2">
-            <NumberField label="X" value={box.x} onChange={(x) => set({ x } as Partial<EditorObject>)} />
-            <NumberField label="Y" value={box.y} onChange={(y) => set({ y } as Partial<EditorObject>)} />
+            <NumberField label="X" value={box.x} onChange={(x) => onChange(withBox(o, { ...box, x }))} />
+            <NumberField label="Y" value={box.y} onChange={(y) => onChange(withBox(o, { ...box, y }))} />
             <NumberField
               label="W"
               value={box.w}
               min={4}
-              onChange={(w) => set({ w } as Partial<EditorObject>)}
+              onChange={(w) =>
+                onChange(withBox(o, { ...box, w, h: o.type === 'image' ? (box.h * w) / box.w : box.h }))
+              }
             />
             {o.type !== 'text' && (
               <NumberField
                 label="H"
                 value={box.h}
                 min={4}
-                onChange={(h) => set({ h } as Partial<EditorObject>)}
+                onChange={(h) =>
+                  onChange(withBox(o, { ...box, h, w: o.type === 'image' ? (box.w * h) / box.h : box.w }))
+                }
               />
             )}
             {o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight' && (
@@ -270,26 +301,72 @@ export function Inspector({
 
       {o.type === 'text' && (
         <Section title="Typography">
-          <SelectSetting<FontFamily>
-            label="Font"
-            value={o.font}
-            onChange={(font) => set({ font })}
-            options={[
-              { value: 'Helvetica', label: 'Helvetica (sans-serif)' },
-              { value: 'Times', label: 'Times (serif)' },
-              { value: 'Courier', label: 'Courier (monospace)' },
-            ]}
+          {fontError && (
+            <p role="alert" className="text-error">
+              {fontError}
+            </p>
+          )}
+          {o.sourceFont && <p className="text-body-sm">Original font: {o.sourceFont}</p>}
+          {o.styleWarning && <p className="text-body-sm text-on-surface-variant">{o.styleWarning}</p>}
+          {!defaults && (
+            <label className="text-label-md">
+              Text content
+              <textarea
+                aria-label="Text content"
+                className="mt-1 w-full rounded-lg bg-surface-container-low p-2"
+                value={o.text}
+                onChange={(e) => set({ text: e.target.value })}
+              />
+            </label>
+          )}
+          <FontLibrary
+            value={o.embeddedFont}
+            bold={o.bold}
+            italic={o.italic}
+            onChange={(embeddedFont) =>
+              set({
+                embeddedFont,
+                bold: embeddedFont.bold,
+                italic: embeddedFont.italic,
+                styleWarning: undefined,
+              })
+            }
           />
+          {!o.embeddedFont ? (
+            <SelectSetting<FontFamily>
+              label="Font"
+              value={o.font}
+              onChange={(font) => set({ font, embeddedFont: undefined })}
+              options={[
+                { value: 'Helvetica', label: 'Helvetica (sans-serif)' },
+                { value: 'Times', label: 'Times (serif)' },
+                { value: 'Courier', label: 'Courier (monospace)' },
+              ]}
+            />
+          ) : (
+            <button
+              type="button"
+              className="text-left text-label-sm text-primary"
+              onClick={() => set({ embeddedFont: undefined, styleWarning: undefined })}
+            >
+              Use standard PDF fonts
+            </button>
+          )}
           <div className="flex items-end gap-2">
-            <div className="w-24">
+            <div className="min-w-0 flex-1">
               <NumberField label="Size" value={o.size} min={4} max={200} onChange={(size) => set({ size })} />
             </div>
-            <Toggle on={o.bold} label="Bold" icon={ic_format_bold} onClick={() => set({ bold: !o.bold })} />
+            <Toggle
+              on={o.bold}
+              label="Bold"
+              icon={ic_format_bold}
+              onClick={() => void changeFontStyle(!o.bold, o.italic)}
+            />
             <Toggle
               on={o.italic}
               label="Italic"
               icon={ic_format_italic}
-              onClick={() => set({ italic: !o.italic })}
+              onClick={() => void changeFontStyle(o.bold, !o.italic)}
             />
             <Toggle
               on={o.underline}
@@ -309,6 +386,25 @@ export function Inspector({
             ]}
           />
           <ColorField label="Color" value={o.color} onChange={(c) => set({ color: c ?? '#000000' })} />
+          <div className="grid grid-cols-2 gap-2">
+            <NumberField
+              label="Letter spacing"
+              value={o.letterSpacing ?? 0}
+              min={-2}
+              max={30}
+              step={0.1}
+              onChange={(letterSpacing) => set({ letterSpacing })}
+            />
+            <NumberField
+              label="Line spacing"
+              suffix="×"
+              value={o.lineHeight ?? 1.25}
+              min={0.8}
+              max={4}
+              step={0.05}
+              onChange={(lineHeight) => set({ lineHeight })}
+            />
+          </div>
           {badChars.length > 0 && (
             <p className="flex items-start gap-1.5 rounded-lg bg-error-container/40 p-2 text-body-sm text-on-error-container">
               <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0" />
@@ -330,14 +426,6 @@ export function Inspector({
             max={40}
             step={0.5}
             onChange={(strokeWidth) => set({ strokeWidth })}
-          />
-          <NumberField
-            label="Opacity"
-            suffix="%"
-            value={Math.round(o.opacity * 100)}
-            min={5}
-            max={100}
-            onChange={(v) => set({ opacity: v / 100 })}
           />
         </Section>
       )}
@@ -404,6 +492,28 @@ export function Inspector({
         </Section>
       )}
 
+      {['text', 'image', 'rect', 'ellipse', 'line', 'ink', 'highlight'].includes(o.type) && (
+        <Section title="Appearance">
+          <NumberField
+            label="Opacity"
+            suffix="%"
+            value={Math.round((o.opacity ?? (o.type === 'highlight' ? 0.4 : 1)) * 100)}
+            min={0}
+            max={100}
+            onChange={(v) => set({ opacity: v / 100 })}
+          />
+          {defaults && o.type === 'image' && (
+            <NumberField
+              label="Rotation"
+              suffix="°"
+              value={o.rotation ?? 0}
+              min={0}
+              max={359}
+              onChange={(rotation) => set({ rotation })}
+            />
+          )}
+        </Section>
+      )}
       {o.type === 'link' && (
         <Section title="Link target">
           <SelectSetting<LinkTarget['kind']>

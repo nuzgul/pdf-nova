@@ -1,6 +1,282 @@
-# Handoff — PDF NOW web
+# Handoff — PDF NOVA web
 
-_Last updated: 2026-09-29 · branch `claude/inspiring-galileo-9g9wm8`_
+_Last updated: 2026-10-01 · current continuation `codex/seo-continuation`_
+
+## Approved architectural homepage — 2026-10-01
+
+Latest correction: the user meant the original centered hero **and menu layout**, not just its links.
+The existing `HomeHero`, `StudioPreview` and `SiteHeader` are now reused at the top of the hybrid page,
+with scoped red colors, geometric background and strong upload/preview shadows. Header search remains
+available through a compact button and Ctrl/Cmd+K. Catalog order and the lower sections are preserved.
+The requested reference is screen `4a89965d9028432d9558412989fe93ea`; Stitch returned “page does not
+exist or is not shared with you.” No hosted assets or code for that screen could be downloaded.
+This restores the original repository components; fidelity to that specific new screen ID is unverified
+pending its export. The old illustrative AI panel now explicitly says planned/provider-dependent.
+
+User refinement: Precision Instruments Catalog now precedes Engineered Document Workflows in actual
+document order. The header again uses `MARKETING_NAV` (Tools & Features, AI Copilot, Convert, Edit PDF,
+Create PDF, Pricing), with responsive drawer, search and the original Try PDF NOVA action. Restored the
+existing pricing comparison and red callout in place of the redundant studio callout. The geometric
+background, red/ivory palette and “A Lighter Way to Work with PDFs” section remain. Applied the exact
+requested shadows and borders to ingestion, document preview, runtime, workflow stages and tool cards.
+Refinement checks: lint, typecheck, production build and all 13 targeted homepage/SEO/mobile browser
+checks pass. Computed styles match the requested shadows. Catalog order and overflow/menu fit were
+checked at 1920, 1440, 1366, 1280, 1024 and 390 px; desktop hero and phone pricing captures were reviewed.
+All 27 initial-bundle checks pass. PDF engines are unchanged.
+
+Implemented the user's supplied ZIP reference, Stitch project `7119639570972186998`, screen
+`b6143c7c27ed4bec90bb438a219e2f62`. Original exports are preserved in
+`design/stitch/pdf_nova_5_workflows_architectural_geometry/`.
+
+- `/` now uses `src/app/(home)/page.tsx` and the server-rendered
+  `src/features/home/architectural/` components. Metadata, JSON-LD, URL and indexing policy remain.
+  Homepage red/ivory tokens are scoped; existing workspace and privacy-page designs remain.
+- Recreated architectural geometry, hero, illustrative document preview, five four-stage workflow
+  rows, filtered catalog, privacy/performance panels, metrics, launch section and footer.
+  Local emblem and licensed WOFF2 fonts avoid runtime CDN dependencies.
+- Search, upload handoff, catalog filters, workflow steps and launch links use existing routes and
+  sessions. Edit PDF Text is now a quick-start upload suggestion. Escape explicitly closes the
+  populated tool finder; native search-input clearing previously kept the modal open.
+- Workflows are clearly guided manual steps, not automatic pipelines. Mockup certifications,
+  invented latency numbers, 64-tool count, certificate signatures and autonomous AI claims are not
+  imported. Availability comes from the registry and existing entitlement policy.
+- Desktop and phone comparison captures are in git-ignored `design/.renders/`. The reference
+  renderer now handles PDF NOVA names and Windows font URLs; comparison images embed their sources
+  so local file access cannot produce an empty comparison. Visual fidelity was reviewed side by
+  side; truthful copy and responsive stacking intentionally differ from the original mockup.
+
+Verification: lint, route typecheck and production build pass. Unit tests: **174 passed, 6 provider
+integration tests skipped** because their services are not configured. The targeted production browser
+suite passes **13/13**: homepage search/escape, filtering, PDF upload-to-editor handoff, links, mobile
+navigation, no horizontal overflow at 1440/1024/390 px, existing SEO checks and phone PDF-output tests.
+All **27 initial-bundle route checks** pass; no new Core Web Vitals measurement is claimed. Desktop
+1440 px and phone 390 px comparison captures were inspected. The full tool browser suite was not
+rerun for this homepage-only update; its earlier results are retained below.
+
+Next: deploy and verify the self-hosted Gotenberg service with real conversion output when that
+environment is available. AI remains deferred. This homepage change does not complete provider tools.
+
+## Four local tools and OCR recovery — 2026-10-01
+
+Continue on `codex/seo-continuation` (Claude base still `5ed55e5`). All previous uncommitted work and
+`docs/conversation.md` remain intact. This continuation adds behavior to existing routes and shared
+workspaces; it does not replace the site architecture or finished editor design.
+
+User decisions now also persist in AGENTS.md:
+
+- Local Compare PDF and Form Builder are **Free** through EntitlementService.
+- Target **self-hosted LibreOffice/Gotenberg**; configure AI later.
+
+Implementation and limits:
+
+- `/create-pdf`: five simple starting layouts, title/body/headings, font library, A4/Letter, color,
+  invoice items/totals, pagination and real PDF preview/download. Saving creates a new original active
+  document; dirty settings use the shared navigation guard. No saved-template or tax/accounting engine.
+- `/compare-pdf`: incremental extraction, page-aligned word differences, whitespace option, progress/
+  cancel and JSON report. The diff grid is capped at two million cells; larger changed sections use a
+  disclosed coarse replacement. Three-million-character document limit. No visual/layout comparison.
+- `/pdf-form-builder`: shared PageStage/VirtualPages/history with immediate field defaults and direct
+  manipulation. Writes text, checkbox, dropdown and radio AcroForms; supports names, defaults, required,
+  multiline/options, deletion and undo/redo. Export commits to the active session and can be reopened in
+  Fill PDF Form. Adds fields rather than editing existing field definitions. Latin-compatible values;
+  no XFA/certificate fields; radio labels must already be on the page. Automatic names avoid reuse after deletion.
+- `/scan-to-pdf`: existing Image to PDF workspace gains local camera/photo capture, manual edge crop,
+  grayscale and contrast. Existing rotate/reorder/layout remain. Preview respects image proportions;
+  media tracks, blob URLs and capture canvases are released. No perspective correction. Camera tests
+  use Chromium's simulated device, not physical phone hardware.
+- OCR startup/recognition now has a supervisor worker, error propagation, cancellation and an inactivity
+  timeout. Image inputs decode and release one bitmap at a time. Production tests recover after a failed
+  model request, cancel during initialization, retry, and verify searchable PDF text. All six languages pass.
+- Cloud workspaces now pass task AbortSignal through API requests. Actual provider cancellation remains
+  unverified. Removing an image input no longer clears an unrelated active PDF.
+
+Backend setup is in `deploy/compose.gotenberg.yml` and [SELF_HOSTED_CONVERSION.md](./SELF_HOSTED_CONVERSION.md).
+The pinned Gotenberg configuration uses a private network, localhost binding, resource limits and outbound
+resource denial. Docker/WSL are unavailable here; the downloaded LibreOffice MSI did not yield a working
+runtime. The Compose deployment is **not run/verified**. Direct native-Windows LibreOffice also needs POSIX
+process-group assumptions adapted/tested; deploy on Linux. Gotenberg does not supply PDF-to-Excel/PowerPoint
+or high-fidelity PDF-to-Word. Keep those provider-dependent, and keep AI/Translate deferred.
+
+Verification on 2026-10-01:
+
+- `npm run lint`, `npm run typecheck`, `npm run build` and `git diff --check` passed.
+- `npm test -- --maxWorkers=2`: **174 passed, 6 skipped** (external LibreOffice integration).
+- Full production browser suite with one worker: **97 passed, 2 skipped** in 6.2 minutes. The two skips
+  require LibreOffice. Two additional new-workspace mobile checks passed afterward: **99 browser tests
+  passed in total**. The added checks cover phone-width layout and a real mobile Create PDF download.
+- All **27 production bundle checks** passed, including the four new routes. Initial public tool scripts
+  are about 642 KB raw and exclude heavy PDF/OCR engines. These are not Core Web Vitals measurements.
+- New-tool PDFs were reopened with pdf-lib/pdf.js; form widget coordinates/defaults and later form filling,
+  text content, invoice totals, scan image dimensions and rendered grayscale pixels were checked. The
+  camera test uses a simulated Chromium device and verifies tracks stop.
+
+The initial scan-test slowdown came from recording one assertion per pixel in the test harness. The worker was stopped and the check changed to a bounded aggregate; this
+was not an application conversion failure. No exact Stitch comparison or new Core Web Vitals measurement
+is claimed.
+
+Next priority: provision the selected converter on a Linux/Docker host and verify Office/HTML/PDF-A
+outputs against the real service. Then resolve remaining conversion engines/visitor entitlements. Other
+requested features absent from the registry (image extraction, tables-to-CSV, read aloud, cloud storage)
+remain listed in TOOL_STATUS and are not presented as finished.
+
+## Document sessions, fonts and Header & Footer — 2026-09-30
+
+The confirmed brand is **PDF NOVA**. Visible branding and metadata use it; routes, storage keys and the
+historical conversation/design exports retain their identities. Continue on `codex/seo-continuation`.
+The working tree includes earlier SEO/editor work and the user's conversation; do not reset it.
+
+Implemented in the existing workspaces:
+
+- `document-session.ts` stores one active record in IndexedDB: original File, latest committed File,
+  revision, tool and 24-hour expiry. Working editor objects remain lightweight and separate. No upload
+  occurs for recovery. The shared file hook restores compatible PDFs, including the first Merge input;
+  OCR, cloud selectors and AI selectors also reuse the active file. Provider routes remain gated.
+- `DocumentSessionGuard` handles native beforeunload, app links, the tool finder and same-document
+  browser Back/Forward. Editor and stateful Crop/Resize/Watermark/Organize/Form/Redact/Metadata operations
+  register dirty state and save callbacks. Save & Continue commits verified output; discard keeps the
+  last committed file. Close Document removes active recovery, recent file references and pending handoffs.
+  Closing/unmounting cancels running PDF tasks; aborted jobs cannot commit a late result. A restore/upload race is guarded before React state updates. Storage failure is disclosed. Expired records are removed on the next application initialization;
+  websites cannot erase IndexedDB while the browser is closed. Saved signatures are separate opt-in data.
+- Select & Move supports modifier-click multi-selection, current-page Select All (Ctrl/Cmd+A only with
+  canvas focus), group drag/nudge/delete/duplicate, align and horizontal distribute. Multi-selection
+  exposes shared actions instead of misleading single-object properties. History stays bounded at 100.
+- The editor reads page dimensions on demand and mounts at most ten thumbnail rows. Shared thumbnails
+  unload their canvases outside the viewport and cancel pending renders. The main PDF canvas changes only
+  with file/page/zoom; PDF exports remain in a worker with progress. Redaction search has cancellation and
+  a 24-page text cache. A 150-page fixture was edited at pages 1, 75 and 150, exported and reopened.
+- Font Library adds 18 self-hosted, licensed families to the three standard PDF families, searchable with
+  lazy previews and actual PDF embedding. Font files and their licenses are in `public/fonts/library`;
+  the manifest records Fontsource package versions. `@pdf-lib/fontkit` is lazy within tool workspaces.
+  Custom TTF/OTF validation runs in a worker, checks table bounds and OS/2 embedding restrictions, and
+  limits uploads to 5 MB/10 fonts. Users must confirm embedding permission. Missing glyphs/styles fail
+  explicitly. TTF upload, Lato and all 65 bundled font styles were verified in reopened PDFs; arbitrary font files are
+  not guaranteed. Custom fonts are not saved as a permanent font library.
+- Existing text still uses whiteout plus replacement text. The original source font is shown; detected
+  family/style/color/size/spacing/baseline are preserved. Recognized licensed library families can be
+  re-embedded. Original embedded subsets are **not** extracted/reused, and complex paragraph alignment,
+  ligatures and text reflow are not reconstructed. This remains a disclosed overlay limitation.
+- Header & Footer extends `/add-page-numbers`; the original Page Numbers mode remains. Header/Footer
+  focus scrolls the preview to top/bottom. Each of six zones has independent text/token/image/logo/signature,
+  font/style/color/alignment/opacity/size settings. Ranges, odd/even, first-page zones, margins, dividers and
+  editable presets are available. Preview and export share the same visual-point layout. Repeated images
+  embed once. SignatureDialog uses `signature-vault.ts`, preserving the existing saved-signature key and
+  serving Sign PDF, PDF Editor and Header & Footer.
+
+Verification: clean `npm ci` (0 reported vulnerabilities), typecheck, lint and production build pass.
+Unit tests: **169 passed, 6 skipped** (external-provider cases). The 23-route production bundle check
+passes: no PDF/OCR/fontkit engine in initial page scripts; approximately 625 KB raw on the homepage,
+638 KB on the directory and 641 KB on editor routes. These are bundle totals, not Core Web Vitals.
+Browser verification: **91 passed across the full run and targeted rerun, 2 skipped** (LibreOffice
+service unavailable). The full two-worker run passed 87 and timed out in four cases: one tool-search
+selector matched a hidden native font option, and three document-loading waits expired. The selector
+was scoped to its listbox, editor startup waits allow 20 seconds, and all four passed with one worker.
+There are no remaining failed cases. New coverage includes refresh/native warning, save/discard/cancel,
+dirty Close Document, browser Back, expiry, 14 compatible routes, watermark Save & Continue, modifier
+multi-select/group drag/align/duplicate/delete/undo, Font Library/custom TTF output, 150 pages, six-zone
+logo/text/saved-signature output and cancelling an in-flight editor export before Close Document.
+Reopened output is checked using extracted text, PDF resources, annotations and rendered pixels as
+appropriate. No provider service, new Lighthouse run, field Core Web Vitals measurement, or production
+deployment is implied. Local preview: `http://localhost:3000/pdf-editor` and `/add-page-numbers`.
+
+Use one browser test worker on this machine when PDF-engine startup waits become unreliable. Existing
+production styling and routes remain; user-facing brand strings are PDF NOVA. `AGENTS.md` records the
+persistent session, privacy, lazy-loading, output-verification and continuation rules.
+
+Remaining work: original embedded-font/content-stream editing; complex-script font shaping and scanned
+large-document stress tests; OCR initialization failure/cancellation recovery; configured provider
+end-to-end tests. AI/server tools retain provider and entitlement requirements. Multi-object rotation,
+resize and persistent groups are not exposed. Recovery preserves committed PDF bytes, not editable
+cross-tool object history. Downloading/exporting flattens added artwork as before.
+
+## Editor continuation — 2026-09-30
+
+Continue on `codex/seo-continuation`; preserve the earlier uncommitted SEO work and user-provided
+`docs/conversation.md`. No rebuild, route replacement or design-system change was performed.
+
+- Edit & Markup now leads categories and the registry list.
+- Desktop app navigation collapses with a 250ms transition and a session preference. A small client
+  boundary wraps server-rendered children; no PDF engine was added to the shared shell.
+- Editor uses a 92–108px page rail, flexible canvas and 244–252px independently scrolling inspector.
+  Toolbar has end-aware arrows, a once-per-load 5px peek and reduced-motion support.
+- `tool-defaults.ts` uses `EditorObject` property templates. The same inspector edits defaults before
+  placement or the selected object afterwards. Text content, letter/line spacing and shared opacity
+  controls are connected to both SVG preview and worker PDF export.
+- Fixed direct dragging while Highlight/Draw remain active, ink inspector geometry, image inspector
+  aspect ratio, number-field minimums/precision, gesture cancellation and stale export download cards.
+  Pointer work is animation-frame limited; long strokes are decimated after 12,000 points.
+- Text replacement reads PDF font names, weight/slant, solid text color, character spacing and exact
+  baseline. It no longer merges differently styled runs. Standard-font output is tested; custom embedded
+  fonts use a disclosed family/style fallback. True content-stream editing and paragraph reflow remain
+  unsupported. Whiteout still leaves underlying content in the PDF.
+- Redact in the toolbar exports current edits and uses the existing in-memory file handoff to the real
+  Redact workspace. Its end-to-end test checks that marked text is absent and the output pixels are black.
+- OCR settings now appear before selecting a file. Other existing settings-first studios were preserved.
+
+Validation: production build passed; full Playwright run **80 passed, 2 LibreOffice-dependent skipped**
+(82 total), including 17 new practical-editor scenarios and a new mobile editor output test. Export
+checks reopen and render PDFs, inspect text fonts/coordinates and annotations, and verify PNG alpha.
+The previous intermittent Resize test passed in this full run. All six OCR languages passed. Desktop
+sizing is tested at 1366/1440/1920/2560; screenshots inspected at 1366 and 1920. See TOOL_STATUS for
+capability-level evidence. No live cloud provider was exercised.
+
+Final checks: **165 unit tests passed, 6 LibreOffice integrations skipped**; typecheck, lint and production
+build passed. All 23 bundle checks passed with PDF engines still lazy (tool-route initial JS 634 KB raw).
+The final numeric-display precision fix was rebuilt and its Add Text output test passed again. The local
+preview runs at `http://localhost:3000/pdf-editor`; this is not a public deployment. AGENTS now preserves
+the contextual inspector, direct manipulation, output-verification and overlay-disclosure rules.
+
+Next work: OCR initialization failure/cancellation handling, then embedded-font/text-editing support
+with explicit supported-font contracts and real output fixtures. Keep the known cloud cancellation and
+output-validation gaps below on the backlog. These were not solved by changing editor controls.
+
+## Codex takeover — read before the historical handoff below
+
+The latest Claude branch is `origin/claude/inspiring-galileo-9g9wm8` at `5ed55e5` (22 commits beyond
+`main`). `main` at `a11110e` contains only the initial README. The continuation branch starts from
+Claude's latest commit; no architecture rebuild or completed-design replacement was performed.
+`docs/conversation.md` is the user-provided product history and was preserved. `AGENTS.md` now contains
+the user's persistent rules and verification workflow.
+
+**Current counts remain 45 tool routes: 29 local/live, 11 provider-dependent, 5 planned.** “Live” means
+implemented with output tests, not that every edge case or provider has been verified on this machine.
+The user's current priorities supersede the historical Compare PDF next-task suggestion: SEO,
+performance/Core Web Vitals, exact Stitch fidelity, functional tools, security, responsive UX.
+
+This continuation fixes:
+
+- Canonical origin validation and deployment-aware indexing. Missing/local origins and previews with
+  `NEXT_PUBLIC_ALLOW_INDEXING=false` get `noindex` and an empty sitemap. Set the real public origin
+  **before rebuilding** for launch; no production domain has been selected or deployed in this session.
+- Provider-dependent availability now also checks the visitor's entitlement. A configured Pro provider
+  cannot advertise a tool that anonymous Free visitors cannot use. The optional PDF-to-Word cloud engine
+  follows the same rule; local PDF-to-Word stays free and available.
+- Unavailable tools retain breadcrumbs/alternatives, without application offers, FAQ schema, or instructions
+  presented as usable today. Social images no longer call every tool free.
+- Homepage/directory/marketing metadata now explicitly retains the site social image; tool pages keep their
+  own generated images. New browser tests caught the previous missing image tags in nested metadata.
+- AI, HTML/PDF-A conversion, privacy, directory and pricing copy now reflects the actual implementation.
+  Paid offers are explicitly previews; Stripe variables alone cannot enable the unimplemented checkout.
+- Clean-checkout typecheck generates route types. Icon generation handles Windows line endings without
+  repeated missing-icon lookups. Bundle checks now fail on HTTP errors, empty content or missing scripts.
+- Added unit coverage for origins/provider/plan indexing and production-response SEO browser coverage.
+
+Baseline verification: `npm ci` passed (485 packages, audit reported zero vulnerabilities), production
+build and lint passed; 116 unit tests passed with two workers, 6 LibreOffice tests skipped. A first parallel
+run hit three 5-second PDF test timeouts; the two-worker run passed without changing assertions.
+The clean-checkout `PageProps` typecheck failure was fixed by `next typegen && tsc --noEmit`.
+
+Browser baseline on installed Edge was affected by machine integrations: Kaspersky injected external POSTs
+into the no-network merge assertion, and IDM returned empty HTTP 204 responses for OCR language downloads.
+The local language assets are intact. Use bundled Chromium for final verification rather than changing the
+no-network assertion or disabling machine protections. Also preserve these real follow-up gaps found by audit:
+
+- OCR initialization errors can leave `createWorker()` pending; cancellation cleanup starts after initialization.
+- Cloud workspaces do not pass `useTask`'s AbortSignal to their requests and may download after cancellation.
+- Cloud conversion/processing responses are not reopened/validated like local PDF outputs.
+- No live provider credentials, LibreOffice installation, accounts, billing, cloud storage or API rate limiting
+  were added. Do not infer production readiness for them from local tests.
+
+Final validation results for this continuation are recorded in the session report at the end of this file.
 
 Read this first, then [ARCHITECTURE.md](./ARCHITECTURE.md). Working conventions for Claude Code are in
 [`/CLAUDE.md`](../CLAUDE.md). Tool-by-tool status with tests and limitations: [TOOL_STATUS.md](./TOOL_STATUS.md).
@@ -183,7 +459,7 @@ package can't open documents), then `LIBREOFFICE_PATH=/usr/bin/soffice npm run b
 - **Uploads capped at 100 MB** per request (in-memory). LibreOffice conversions run at most 2 at once per server.
 - **Stitch comparison:** only the homepage, merge and watermark screens were compared side by side.
 
-## 9. Next task (exact)
+## 9. Historical Claude next task (after the current priority checks)
 
 **Build Compare PDF (local) — Stitch `compare_pdfs_diff_studio` → `/compare-pdf`.**
 
@@ -199,3 +475,28 @@ package can't open documents), then `LIBREOFFICE_PATH=/usr/bin/soffice npm run b
 
 After that: Unicode font embedding (fontkit) for editor/stamps/forms → image watermark → Extract images (reuse the
 PDF→Word image extractor) → Scan to PDF (camera capture + deskew + OCR).
+
+## 10. Codex continuation validation — 2026-09-30
+
+- Install, production build, typecheck and lint passed. Unit suite: **165 passed, 6 LibreOffice integration
+  tests skipped** because LibreOffice is not installed/configured.
+- Public-origin fixture build: all **7 new SEO browser tests passed**, including all 33 sitemap URLs.
+  All 55 runnable pre-existing browser tests also passed in the bundled browser during the preceding run.
+- Final local build: **61 browser tests passed, 2 LibreOffice tests skipped, 1 Resize PDF failure**.
+  Resize downloaded `a4_a4.pdf` after the test selected US Letter; the unchanged test passed when rerun alone.
+  This is an unresolved intermittent selection/hydration issue, not a clean full-suite pass. No assertions
+  were weakened. Investigate early interactions during hydration and reproduce before choosing a fix.
+- Local/preview SEO behavior is verified: noindex metadata, empty sitemap and no advertised sitemap in robots.
+  The final `.next` build uses the default localhost configuration, not the temporary public test domain.
+- Bundle checks passed all 23 routes. The negative check confirmed an HTTP 404 fails rather than appearing
+  as an empty successful bundle. Icon generation is unchanged on repeated Windows runs.
+- Fresh mobile Lighthouse measurements: homepage **95/100/100/100**, directory **96/100/100/100**, merge
+  **94/100/100/100** (performance/accessibility/best practices/SEO). Details and limitations: [PERFORMANCE.md](./PERFORMANCE.md).
+- Local production preview: `http://localhost:3000` (Node process started hidden). Its stdout/stderr are in
+  git-ignored `scripts/.tmp-preview*.log`; restart with `npm start` if the process is no longer running.
+- Changes are on `codex/seo-continuation`, not pushed or deployed. The user's conversation file is preserved.
+
+Next prioritized work: reduce measured mobile LCP (2.8–3.0 s) without redesign; then resume exact Stitch
+comparisons and functional-tool work. Keep the Resize selection race, OCR initialization/cancellation,
+cloud cancellation and provider-output validation gaps visible in the reliability backlog. Public launch
+also needs the real canonical domain and actual provider/account decisions.

@@ -1,5 +1,9 @@
 'use client';
 
+import { useOperationSession } from '@/features/workspace/useOperationSession';
+
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {
@@ -85,6 +89,13 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
   const [searching, setSearching] = useState<string | null>(null);
   const [dpi, setDpi] = useState<'150' | '200' | '300'>('200');
   const [removeMetadata, setRemoveMetadata] = useState(true);
+  const searchGeneration = useRef(0);
+  useEffect(
+    () => () => {
+      searchGeneration.current++;
+    },
+    [],
+  );
   const textCache = useRef(new Map<number, PositionedText[]>());
   const task = useTask<Outcome>();
   const pdf = doc && doc.file === file?.file ? doc.doc : null;
@@ -122,13 +133,16 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
 
   async function search(label: string, find: (text: string) => TextMatch[]) {
     if (!pdf) return;
+    const generation = ++searchGeneration.current;
     const found: Hit[] = [];
     for (let i = 0; i < pdf.numPages; i++) {
+      if (generation !== searchGeneration.current) return;
       setSearching(`${label}: page ${i + 1} of ${pdf.numPages}…`);
       let items = textCache.current.get(i);
       if (!items) {
         items = await positionedText(pdf, i);
         textCache.current.set(i, items);
+        if (textCache.current.size > 24) textCache.current.delete(textCache.current.keys().next().value!);
       }
       const page = buildPageText(items);
       for (const match of find(page.text)) {
@@ -142,6 +156,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
         });
       }
     }
+    if (generation !== searchGeneration.current) return;
     setSearching(null);
     setHits(found);
   }
@@ -156,6 +171,12 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
     setHits(null);
     setActive(added[0].page);
   }
+
+  const markSessionSaved = useOperationSession(
+    JSON.stringify({ marks, dpi, removeMetadata }),
+    Boolean(file),
+    () => apply(),
+  );
 
   async function apply() {
     if (!file || !pdf) return;
@@ -195,7 +216,10 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
 
       const name = outputName(`${baseName(file.file.name)}_redacted`, 'pdf');
       const blob = pdfBlob(out);
-      downloadBlob(blob, name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([blob], name, { type: 'application/pdf' }), slug);
+      markSessionSaved();
+      if (!signal.aborted) downloadBlob(blob, name);
       return {
         files: [{ name, blob, detail: `${pluralize(markedPages.length, 'page')} redacted` }],
         checksum: await sha256Hex(out),
@@ -292,7 +316,15 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                 </button>
               ))}
             </div>
-            {searching && <ProcessingNotice step={searching} />}
+            {searching && (
+              <ProcessingNotice
+                step={searching}
+                onCancel={() => {
+                  searchGeneration.current++;
+                  setSearching(null);
+                }}
+              />
+            )}
             {hits && (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">

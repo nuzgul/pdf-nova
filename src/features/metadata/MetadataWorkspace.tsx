@@ -1,5 +1,9 @@
 'use client';
 
+import { useOperationSession } from '@/features/workspace/useOperationSession';
+
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import { useEffect, useState } from 'react';
 import { ic_cleaning_services, ic_info, ic_visibility } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -47,9 +51,13 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
 
   const value = (k: Editable) => edits[k] ?? meta?.[k] ?? '';
 
+  const markSessionSaved = useOperationSession(JSON.stringify({ edits, removeAll }), Boolean(file), () =>
+    save(),
+  );
+
   async function save() {
     if (!file) return;
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       step('Reading file…');
       const bytes = await fileBytes(file.file);
       step(removeAll ? 'Removing metadata…' : 'Updating properties…');
@@ -64,7 +72,10 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
         name: outputName(`${baseName(file.file.name)}_${removeAll ? 'clean' : 'edited'}`, 'pdf'),
         blob: pdfBlob(out),
       };
-      downloadBlob(f.blob, f.name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([f.blob], f.name, { type: 'application/pdf' }), slug);
+      markSessionSaved();
+      if (!signal.aborted) downloadBlob(f.blob, f.name);
       return { files: [f], checksum, after };
     });
   }

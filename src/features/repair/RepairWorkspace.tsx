@@ -1,5 +1,7 @@
 'use client';
 
+import { commitActiveDocument } from '@/lib/files/document-session';
+
 import { ic_build, ic_check_circle, ic_healing, ic_info, ic_warning } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
@@ -31,12 +33,14 @@ export default function RepairWorkspace({ slug, accept }: WorkspaceProps) {
 
   async function repair() {
     if (!file) return;
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       step('Reading the file and rebuilding its structure…');
       const { bytes, report } = await runPdfTask('repair', new Uint8Array(await file.file.arrayBuffer()));
       const name = outputName(`${baseName(file.file.name)}_repaired`, 'pdf');
       const blob = pdfBlob(bytes);
-      downloadBlob(blob, name);
+      if (signal.aborted) return undefined as never;
+      await commitActiveDocument(new File([blob], name, { type: 'application/pdf' }), slug);
+      if (!signal.aborted) downloadBlob(blob, name);
       return {
         files: [{ name, blob, detail: pluralize(report.pages, 'page') }],
         checksum: await sha256Hex(bytes),
