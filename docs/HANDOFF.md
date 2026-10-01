@@ -24,7 +24,9 @@ is merged in. **45 tools: 35 run in the browser, 10 need a provider, none unbuil
   (Scan to PDF early photo/camera, homepage → tool handoff, duplicate Files rows). Editor: drag existing
   text in Select & Move too, a move grip while editing, single lines grow along the line. Office → PDF
   works with `LIBREOFFICE_PATH=auto` on any OS (Windows paths unit-tested, not run here); dev-only setup
-  steps on unavailable tool pages. See TOOL_STATUS "Dev-server sweep".
+  steps on unavailable tool pages. Tool workspaces now render client-side only (input typed before
+  hydration was being lost), and the qpdf worker can no longer hang. Final: unit 214; browser 115 passed
+  - 2 Translate skips on both `next dev` and production; 30 bundle checks. See TOOL_STATUS "Dev-server sweep".
 
 Next: run Translate against the live API once a key is available; confirm Office → PDF on the user's
 Windows machine with LibreOffice installed; consider rich-text runs in editor text boxes

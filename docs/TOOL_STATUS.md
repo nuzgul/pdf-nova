@@ -38,6 +38,13 @@ remain unverified. OCR startup failure/cancellation recovery passes production b
   secrets. Verified on Linux through the UI on `next dev`; the Windows paths are unit-tested only.
   Unavailable tool pages list the exact setup steps in development. **HTML → PDF stays Gotenberg-only:**
   LibreOffice fetched a linked stylesheet and embedded server-local images even with the hardened profile.
+- Repeated full runs on `next dev` then failed in a different tool each time (Split ranges, Create PDF
+  content, Unlock): input typed or picked into server-rendered controls before hydration never reached
+  state. **Tool workspaces now render in the browser only** (`ssr: false`, skeleton until interactive);
+  heading, how-to and FAQ stay server-rendered. The qpdf worker no longer hangs when a WASM instance
+  cannot be created (error surfaced), runs one command at a time, and is restarted after 2 minutes of
+  silence. Final checks: unit **214** (with `LIBREOFFICE_PATH=auto`); browser **115 passed, 2 skipped**
+  on both `next dev` and a production build (Translate needs an AI build); **30 bundle checks** pass.
 
 ## Office conversions on the device and Translate — 2026-10-01
 
