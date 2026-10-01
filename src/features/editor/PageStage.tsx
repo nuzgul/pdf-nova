@@ -6,6 +6,8 @@ import { openPdf } from '@/lib/pdf/render';
 import { fontCss } from './font-library';
 import { CSS_FONT } from './fonts';
 import { ObjectShape } from './ObjectShape';
+import { ic_drag_indicator } from '@/components/icons/paths';
+import { SvgIcon } from '@/components/icons/SvgIcon';
 import type { TextRun } from './text-runs';
 
 export type Tool =
@@ -38,7 +40,7 @@ type Gesture =
   | { kind: 'create'; tool: Tool; start: { x: number; y: number }; current: { x: number; y: number } }
   | { kind: 'ink'; points: { x: number; y: number }[] }
   /** Pressed on existing text: a click edits it, a drag lifts it off the page and moves it. */
-  | { kind: 'lift'; run: TextRun; start: { x: number; y: number }; background: string };
+  | { kind: 'lift'; run: TextRun; start: { x: number; y: number }; background: string; editOnClick: boolean };
 
 const BOX_HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 const DRAG_TOOLS: Tool[] = ['rect', 'ellipse', 'highlight', 'whiteout', 'link', 'text', 'line', 'arrow'];
@@ -209,6 +211,7 @@ export function PageStage(props: StageProps) {
     setGestureState(value);
   }
   const frame = useRef(0);
+  const lastRunPress = useRef<{ run: TextRun; at: number } | null>(null);
   const pending = useRef<{ clientX: number; clientY: number; shiftKey: boolean } | null>(null);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   useEffect(() => {
@@ -232,7 +235,7 @@ export function PageStage(props: StageProps) {
       o.type === 'whiteout' || o.type === 'text',
   );
   const liftable =
-    tool === 'edit-text'
+    tool === 'edit-text' || tool === 'select'
       ? textRuns.filter(
           (run) => !covers.some((o) => overlap(o, run) >= area(run) * (o.type === 'whiteout' ? 0.6 : 0.3)),
         )
@@ -379,8 +382,13 @@ export function PageStage(props: StageProps) {
     pending.current = null;
     const gesture = gestureRef.current;
     if (!gesture) return;
-    if (gesture.kind === 'lift') props.onPickRun(gesture.run, gesture.background);
-    else if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
+    if (gesture.kind === 'lift') {
+      if (gesture.editOnClick) props.onPickRun(gesture.run, gesture.background);
+      else {
+        props.onSelect(null);
+        if (editingId) props.onStopEdit();
+      }
+    } else if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
     else if (gesture.kind === 'create') {
       const { start, current } = gesture;
       if (gesture.tool === 'line' || gesture.tool === 'arrow') {
@@ -416,6 +424,56 @@ export function PageStage(props: StageProps) {
             },
           }
       : null;
+
+  // Existing page text. Edit Text: click edits, drag moves, drawn on top. Select & Move: a mouse or pen
+  // drag moves it and a double-click edits it; it sits under drawn objects and touch keeps scrolling.
+  const runOverlays = liftable.map((run, i) => {
+    const editMode = tool === 'edit-text';
+    return (
+      <rect
+        key={i}
+        data-text-run={i}
+        x={run.x}
+        y={run.y}
+        width={run.w}
+        height={run.h}
+        className={
+          editMode
+            ? 'fill-primary/0 stroke-primary/40 hover:fill-primary/15'
+            : 'fill-transparent stroke-transparent hover:stroke-primary/50'
+        }
+        strokeWidth={0.6 / zoom}
+        strokeDasharray={`${3 / zoom} ${2 / zoom}`}
+        style={{
+          cursor: gesture?.kind === 'lift' || gesture?.kind === 'move' ? 'move' : editMode ? 'text' : 'move',
+        }}
+        onPointerDown={(e) => {
+          if (e.button !== 0 || (!editMode && e.pointerType === 'touch')) return;
+          // preventDefault keeps focus in the text box that opens on click (mousedown would blur it).
+          e.preventDefault();
+          e.stopPropagation();
+          // Select & Move: a second press on the same text edits it. (Pointer capture sends the
+          // click events to the surface, so a dblclick handler here would never fire.)
+          const now = e.timeStamp;
+          const last = lastRunPress.current;
+          lastRunPress.current = { run, at: now };
+          if (!editMode && last?.run === run && now - last.at < 450) {
+            lastRunPress.current = null;
+            props.onPickRun(run, sample(run));
+            return;
+          }
+          svgRef.current?.setPointerCapture(e.pointerId);
+          setGesture({ kind: 'lift', run, start: point(e), background: sample(run), editOnClick: editMode });
+        }}
+      >
+        <title>
+          {editMode
+            ? `${run.lines.length > 1 ? 'Edit this paragraph' : 'Edit this text'} — click to edit, drag to move`
+            : 'Drag to move this text — double-click to edit it'}
+        </title>
+      </rect>
+    );
+  });
 
   const cursor =
     tool === 'select'
@@ -456,6 +514,7 @@ export function PageStage(props: StageProps) {
           setGesture(null);
         }}
       >
+        {tool === 'select' && runOverlays}
         {objects.map((o) => (
           <g
             key={o.id}
@@ -485,32 +544,7 @@ export function PageStage(props: StageProps) {
           </g>
         ))}
 
-        {liftable.map((run, i) => (
-          <rect
-            key={i}
-            data-text-run={i}
-            x={run.x}
-            y={run.y}
-            width={run.w}
-            height={run.h}
-            className="fill-primary/0 stroke-primary/40 hover:fill-primary/15"
-            strokeWidth={0.6 / zoom}
-            strokeDasharray={`${3 / zoom} ${2 / zoom}`}
-            style={{ cursor: gesture?.kind === 'lift' || gesture?.kind === 'move' ? 'move' : 'text' }}
-            onPointerDown={(e) => {
-              if (e.button !== 0) return;
-              // preventDefault keeps focus in the text box that opens on click (mousedown would blur it).
-              e.preventDefault();
-              e.stopPropagation();
-              svgRef.current?.setPointerCapture(e.pointerId);
-              setGesture({ kind: 'lift', run, start: point(e), background: sample(run) });
-            }}
-          >
-            <title>
-              {run.lines.length > 1 ? 'Edit this paragraph' : 'Edit this text'} — click to edit, drag to move
-            </title>
-          </rect>
-        ))}
+        {tool === 'edit-text' && runOverlays}
 
         {draft?.box && (
           <rect
@@ -571,6 +605,30 @@ export function PageStage(props: StageProps) {
         )}
       </svg>
 
+      {editing && editing.type === 'text' && !editing.rotation && (
+        <button
+          type="button"
+          aria-label="Move text box"
+          title="Drag to move this text box"
+          className="absolute z-10 flex h-6 w-6 cursor-move items-center justify-center rounded-md bg-primary-container text-on-primary shadow-md"
+          style={{ left: editing.x * zoom, top: Math.max(0, editing.y * zoom - 28), touchAction: 'none' }}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            // Keep typing focus in the text box while it moves.
+            e.preventDefault();
+            svgRef.current?.setPointerCapture(e.pointerId);
+            setGesture({
+              kind: 'move',
+              id: editing.id,
+              start: point(e),
+              origin: editing,
+              origins: [editing],
+            });
+          }}
+        >
+          <SvgIcon d={ic_drag_indicator} size={16} />
+        </button>
+      )}
       {editing && editing.type === 'text' && (
         <textarea
           autoFocus

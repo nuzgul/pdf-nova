@@ -11,10 +11,13 @@ import type { ToolDefinition } from '../types';
 export function UnavailableWorkspace({
   tool,
   alternatives,
+  setup = [],
 }: {
   tool: ToolDefinition;
   /** Working tools to suggest instead. */
   alternatives: ToolDefinition[];
+  /** Development only: how to enable this tool on this machine. */
+  setup?: string[];
 }) {
   const needsBackend = tool.status === 'needs-backend';
   return (
@@ -33,6 +36,18 @@ export function UnavailableWorkspace({
               : `${tool.name} is planned but not implemented yet. You can use the available tools below today.`}
           </p>
         </div>
+        {setup.length > 0 && (
+          <div className="w-full max-w-2xl rounded-xl border border-dashed border-primary-container/40 bg-primary-fixed/30 p-4 text-left">
+            <p className="text-label-md font-semibold text-on-surface">
+              Developer setup — shown only in <code>next dev</code>
+            </p>
+            <ol className="mt-2 list-decimal space-y-1 ps-5 text-body-sm text-on-surface-variant">
+              {setup.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+        )}
         {alternatives.length > 0 && (
           <div className="flex flex-col items-center gap-2 pt-2">
             <p className="text-label-md text-on-surface-variant">Available today</p>

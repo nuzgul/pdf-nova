@@ -278,7 +278,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
 
   // Existing text lines for the Edit Text tool (current page, loaded on demand).
   useEffect(() => {
-    if (tool !== 'edit-text' || !file || runs?.page === page) return;
+    if ((tool !== 'edit-text' && tool !== 'select') || !file || runs?.page === page) return;
     let cancelled = false;
     pageTextRuns(file.file, page).then((r) => !cancelled && setRuns({ page, runs: r }));
     return () => {
@@ -448,13 +448,24 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     const measure = spacedMeasure(measureFor(run.font, run.bold, run.italic, font), run.letterSpacing);
     const widest = Math.max(...run.lines.map((l) => measure(l.text, run.size)));
     const inner = (run.lines.length > 1 ? widest : Math.max(widest, run.w)) + 1;
-    const w = inner + TEXT_PADDING * 2;
+    let w = inner + TEXT_PADDING * 2;
     const x =
       run.align === 'center'
         ? run.x + run.w / 2 - w / 2
         : run.align === 'right'
           ? run.x + run.w + TEXT_PADDING - w
           : run.x - TEXT_PADDING;
+    // A single left-aligned line grows along its line as you type (like a heading), up to the
+    // page margin or the next text on the same line; paragraphs keep their width and re-wrap.
+    if (run.lines.length === 1 && run.align === 'left' && pageSize) {
+      const top = run.y;
+      const bottom = run.y + run.h;
+      const next = (runs?.page === page ? runs.runs : [])
+        .filter((r) => r !== run && r.x >= run.x + run.w && r.y < bottom && r.y + r.h > top)
+        .map((r) => r.x - 6);
+      const limit = Math.min(pageSize.w - 18, ...next);
+      w = Math.max(w, limit - x);
+    }
     const warnings = [
       font && library
         ? `Using the licensed ${library} library font${FONT_ALIASES[library] ? ` (${FONT_ALIASES[library]})` : ''}. The original PDF's embedded subset is not reused; check the result for version or metric differences.`

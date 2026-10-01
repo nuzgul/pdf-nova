@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ApiError } from '@/services/api/errors';
+import { sofficeEnv, stopCommand } from './soffice';
 import { TARGET_TYPES, type ConversionProvider } from './types';
 
 /** Longest a single conversion may run before LibreOffice is killed. */
@@ -54,8 +55,9 @@ class ConversionFailed extends Error {
 }
 
 /**
- * Run soffice in its own process group: the `soffice` launcher forks
- * `soffice.bin`, so a timeout or cancel kills the whole group, not just the parent.
+ * Run soffice so that it can be stopped completely: the `soffice` launcher
+ * starts `soffice.bin`, so a timeout or cancel ends the whole process group
+ * (POSIX) or process tree (Windows), not just the parent.
  */
 function run(
   binary: string,
@@ -65,20 +67,26 @@ function run(
   signal?: AbortSignal,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(binary, args, { env, detached: true, stdio: 'ignore', windowsHide: true });
+    const windows = process.platform === 'win32';
+    const child = spawn(binary, args, { env, detached: !windows, stdio: 'ignore', windowsHide: true });
     let timedOut = false;
-    const killGroup = () => {
+    let exited = false;
+    const stop = () => {
+      if (!child.pid) return;
+      const how = stopCommand(process.platform, child.pid);
       try {
-        if (child.pid) process.kill(-child.pid, 'SIGKILL');
+        if (how.kind === 'group') process.kill(how.pid, 'SIGKILL');
+        else if (!exited)
+          spawn(how.file, how.args, { stdio: 'ignore', windowsHide: true }).on('error', () => {});
       } catch {
         // already gone
       }
     };
     const timer = setTimeout(() => {
       timedOut = true;
-      killGroup();
+      stop();
     }, timeoutMs);
-    const onAbort = () => killGroup();
+    const onAbort = () => stop();
     signal?.addEventListener('abort', onAbort, { once: true });
     const done = (error?: Error) => {
       clearTimeout(timer);
@@ -88,8 +96,9 @@ function run(
     };
     child.once('error', () => done(new ConversionFailed(false)));
     child.once('exit', (code) => {
-      // The launcher can exit before soffice.bin; make sure nothing is left behind.
-      killGroup();
+      // On POSIX the launcher can exit before soffice.bin; make sure nothing is left behind.
+      if (!windows) stop();
+      exited = true;
       if (timedOut) done(new ConversionFailed(true));
       else if (signal?.aborted) done(new DOMException('Cancelled', 'AbortError'));
       else if (code !== 0) done(new ConversionFailed(false));
@@ -147,12 +156,7 @@ export function libreOfficeProvider(
               input,
             ],
             // Minimal environment: no app secrets are passed to the child process.
-            {
-              NODE_ENV: process.env.NODE_ENV,
-              PATH: process.env.PATH ?? '/usr/bin:/bin',
-              HOME: dir,
-              LANG: 'C.UTF-8',
-            },
+            sofficeEnv(process.platform, process.env, dir),
             timeoutMs,
             signal,
           );

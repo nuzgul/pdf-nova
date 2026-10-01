@@ -128,3 +128,46 @@ test('Edit Text moves existing text by dragging it, without editing it first', a
   // The cover takes the panel's tint instead of a white patch.
   expect(ops).toContain('#e8f0fe');
 });
+
+test('Select & Move drags existing text directly; double-click edits it', async ({ page }) => {
+  const { tool, surface } = await open(page);
+  await tool.getByRole('button', { name: 'Select & Move', exact: true }).click();
+  await expect(runs(surface)).toHaveCount(3);
+  const heading = runs(surface).nth(0);
+  await expect(heading.locator('title')).toContainText('Drag to move this text');
+  const box = (await heading.boundingBox())!;
+  const z = (await surface.boundingBox())!.width / 595;
+  await page.mouse.move(box.x + 10, box.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 10 + 200 * z, box.y + 8 + 10 * z, { steps: 6 });
+  await page.mouse.up();
+  await expect(tool.getByLabel('Text', { exact: true })).toHaveCount(0);
+  await expect(tool.getByLabel('X', { exact: true })).toHaveValue('270');
+
+  // The lifted heading no longer has an overlay: the paragraph is now the first one.
+  await expect(runs(surface)).toHaveCount(2);
+  await runs(surface).nth(0).dblclick();
+  await expect(tool.getByLabel('Text', { exact: true })).toHaveValue(/^Revenue grew in every region/);
+});
+
+test('a text box being edited can be moved by its grip without leaving the text', async ({ page }) => {
+  const { tool, surface } = await open(page);
+  await runs(surface).nth(0).click();
+  const editor = tool.getByLabel('Text', { exact: true });
+  await editor.fill('Quarterly update — draft');
+  const grip = tool.getByRole('button', { name: 'Move text box' });
+  const g = (await grip.boundingBox())!;
+  const z = (await surface.boundingBox())!.width / 595;
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(g.x + g.width / 2 + 50 * z, g.y + g.height / 2 + 40 * z, { steps: 6 });
+  await page.mouse.up();
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue('Quarterly update — draft');
+  await page.keyboard.press('Escape');
+  const { items } = await save(page, tool);
+  const moved = items.find((i) => i.str === 'Quarterly update — draft');
+  expect(moved).toBeDefined();
+  expect(Math.abs(moved!.x - 122)).toBeLessThan(2);
+  expect(Math.abs(moved!.y - (842 - 760 + 40))).toBeLessThan(2);
+});

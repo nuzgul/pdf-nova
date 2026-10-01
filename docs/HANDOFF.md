@@ -20,7 +20,14 @@ is merged in. **45 tools: 35 run in the browser, 10 need a provider, none unbuil
   AI-configured build; 30 bundle checks pass. Build e2e with `LIBREOFFICE_PATH=/usr/bin/soffice` for the
   Word→PDF specs, and with `ANTHROPIC_API_KEY=<any> ANONYMOUS_PLAN=pro` to run the Translate specs.
 
-Next: run Translate against the live API once a key is available; consider rich-text runs in editor text boxes
+- **Later the same day:** the full suite now also runs against `next dev`; four dev-revealed bugs fixed
+  (Scan to PDF early photo/camera, homepage → tool handoff, duplicate Files rows). Editor: drag existing
+  text in Select & Move too, a move grip while editing, single lines grow along the line. Office → PDF
+  works with `LIBREOFFICE_PATH=auto` on any OS (Windows paths unit-tested, not run here); dev-only setup
+  steps on unavailable tool pages. See TOOL_STATUS "Dev-server sweep".
+
+Next: run Translate against the live API once a key is available; confirm Office → PDF on the user's
+Windows machine with LibreOffice installed; consider rich-text runs in editor text boxes
 (mixed bold/italic inside a paragraph is currently edited in the paragraph's main style); true removal of the
 original text under edits (today it is covered, as disclosed).
 

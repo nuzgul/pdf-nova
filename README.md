@@ -19,6 +19,13 @@ cp .env.example .env.local   # optional — every variable is optional for local
 npm run dev             # http://localhost:3000
 ```
 
+35 of the 45 tools run in the browser with no setup. The other 10 need a provider; on an unavailable
+tool page, `npm run dev` lists exactly what to set. For **Word, Excel and PowerPoint → PDF** on your
+own machine (Windows, macOS or Linux): install [LibreOffice](https://www.libreoffice.org), put
+`LIBREOFFICE_PATH=auto` in `.env.local` and restart `npm run dev`. HTML → PDF and PDF/A need Gotenberg
+(`deploy/compose.gotenberg.yml`); the AI tools need `ANTHROPIC_API_KEY` and, until accounts exist,
+`ANONYMOUS_PLAN=pro`. On Windows PowerShell use `npm.cmd` if script execution is blocked.
+
 ## Scripts
 
 Before a public deployment, set `NEXT_PUBLIC_SITE_URL` to the real HTTP(S) origin and rebuild.

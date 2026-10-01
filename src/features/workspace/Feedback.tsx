@@ -108,6 +108,20 @@ export interface ResultFile {
 }
 
 /**
+ * One File per result blob, so re-running the recording effect (re-renders, or
+ * React's double effects in development) is recognised as the same file
+ * instead of listing it twice.
+ */
+const resultFiles = new WeakMap<Blob, File>();
+function asFile(f: ResultFile): File {
+  const known = resultFiles.get(f.blob);
+  if (known && known.name === f.name) return known;
+  const file = new File([f.blob], f.name, { type: f.blob.type });
+  resultFiles.set(f.blob, file);
+  return file;
+}
+
+/**
  * Result card: download button(s), sizes and a SHA-256 checksum computed
  * locally with Web Crypto (Stitch "SHA-256 Checksum" panel — real value).
  */
@@ -140,11 +154,7 @@ export function ResultCard({
   // Keep outputs available to other tools in this tab (memory only; see session-files.ts).
   useEffect(() => {
     const tool = pathname.replace(/^\//, '');
-    recordSessionFiles(
-      files.map((f) => new File([f.blob], f.name, { type: f.blob.type })),
-      'created',
-      tool,
-    );
+    recordSessionFiles(files.map(asFile), 'created', tool);
   }, [files, pathname]);
 
   useEffect(() => {

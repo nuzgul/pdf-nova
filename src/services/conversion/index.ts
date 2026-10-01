@@ -5,6 +5,7 @@ import type { UploadKind } from '@/services/api/upload';
 import { cloudConvertProvider } from './cloudconvert';
 import { gotenbergProvider } from './gotenberg';
 import { libreOfficeProvider } from './libreoffice';
+import { resolveSoffice } from './soffice';
 import type { ConversionProvider, ConversionTarget } from './types';
 
 export type { ConversionTarget } from './types';
@@ -33,7 +34,8 @@ function providers(): ConversionProvider[] {
   const env = getServerEnv();
   const list: ConversionProvider[] = [];
   if (env.GOTENBERG_URL) list.push(gotenbergProvider(env.GOTENBERG_URL));
-  if (env.LIBREOFFICE_PATH) list.push(libreOfficeProvider(env.LIBREOFFICE_PATH));
+  const soffice = resolveSoffice(env.LIBREOFFICE_PATH);
+  if (soffice) list.push(libreOfficeProvider(soffice));
   if (env.CLOUDCONVERT_API_KEY) list.push(cloudConvertProvider(env.CLOUDCONVERT_API_KEY));
   return list;
 }

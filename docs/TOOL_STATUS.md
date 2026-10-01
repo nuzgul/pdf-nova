@@ -18,6 +18,27 @@ unavailable when all visitors are Free; setting a key alone does not enable acco
 Cloud workspaces now forward cancellation to requests, but live provider cancellation and non-PDF outputs
 remain unverified. OCR startup failure/cancellation recovery passes production browser tests.
 
+## Dev-server sweep, editor moves, Office → PDF on any OS — 2026-10-01 (later)
+
+- **Whole suite run against `next dev`** (what contributors run locally), not only production builds.
+  It found four real bugs, now fixed: a photo picked on Scan to PDF before the page became interactive
+  was lost (now picked up on mount, and Start camera stays disabled until it can work); files handed
+  from the homepage to a tool were lost when React re-ran the effect (taken only by the run that uses
+  them); results were listed twice in Files (one File object per result). Remaining dev-only artifact:
+  the social-image test compares against the canonical origin, so set `NEXT_PUBLIC_SITE_URL` to the dev
+  port when running it there.
+- **Editor:** existing text can now also be dragged in **Select & Move** (mouse/pen; touch still
+  scrolls; drawn objects stay on top; a double click edits). A text box being edited has a grip to move
+  it without leaving the text. A single edited line grows along its line up to the page margin or the
+  next text instead of wrapping at its old width; paragraphs keep their width. Tests: e2e
+  `editor-paragraphs.spec` (4).
+- **Word / Excel / PowerPoint → PDF** work with LibreOffice on Linux, macOS and Windows:
+  `LIBREOFFICE_PATH=auto` finds a standard install; timeouts stop the process tree on Windows
+  (`taskkill`) and the process group elsewhere; the child gets SystemRoot/TEMP on Windows and never app
+  secrets. Verified on Linux through the UI on `next dev`; the Windows paths are unit-tested only.
+  Unavailable tool pages list the exact setup steps in development. **HTML → PDF stays Gotenberg-only:**
+  LibreOffice fetched a linked stylesheet and embedded server-local images even with the hardened profile.
+
 ## Office conversions on the device and Translate — 2026-10-01
 
 **45 tools: 35 run in the browser, 10 need a provider, none unbuilt.** New in this round:

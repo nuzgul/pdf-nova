@@ -31,16 +31,25 @@ plan in production merely to make provider routes accessible.
 
 ## Local LibreOffice alternative
 
-Install LibreOffice on the conversion server and set `LIBREOFFICE_PATH` to its headless executable.
-Use a Linux conversion host, for example `/usr/bin/soffice`. The current direct-process provider assumes
-POSIX process groups for timeout cleanup; native Windows `soffice.com` is not a supported deployment
-until process-tree cancellation and its isolated environment are adapted and integration-tested.
-The provider uses temporary profiles with macros disabled and deletes each conversion directory.
-Production process isolation must also deny outbound traffic and access to application secrets.
+Install LibreOffice and set `LIBREOFFICE_PATH` to its executable, or to `auto` to use the first
+standard install found (`src/services/conversion/soffice.ts`: `/usr/bin/soffice` and other Linux
+paths, `/Applications/LibreOffice.app/Contents/MacOS/soffice`,
+`C:\Program Files\LibreOffice\program\soffice.exe`). Restart the server (rebuild for production).
 
-The official LibreOffice 26.8 MSI was downloaded and its hash verified by winget into the user's
-local PDFNOVA installer cache. Administrative extraction did not initialize a usable runtime here;
-no system installation, working backend, or successful Office conversion is claimed.
+Each conversion runs in its own temporary directory with a fresh profile (macros disabled, untrusted
+linked resources blocked), a minimal environment without application secrets, a 90 s timeout and a
+concurrency limit; the directory is deleted afterwards. A timeout or cancel stops the whole process
+group (POSIX) or process tree (`taskkill /T /F` on Windows). Production isolation must also deny
+outbound traffic and access to application secrets.
+
+Verified on Linux (2026-10-01): DOCX/XLSX/PPTX → PDF integration tests (text and pages re-read),
+timeout cleanup, and blocked linked images; Word/Excel/PowerPoint → PDF through the UI on `next dev`
+with `LIBREOFFICE_PATH=auto`. The Windows-specific paths (environment, `taskkill`, `soffice.exe`
+discovery) are unit-tested but have **not** been run on Windows here.
+
+**HTML → PDF stays off LibreOffice.** With the hardened profile, a test HTML file still made LibreOffice
+fetch a linked stylesheet from a local HTTP server (blind SSRF) and embed images from the server's own
+file system into the PDF. Use Gotenberg (sandboxed Chromium with network denied) for HTML and PDF/A.
 
 Run provider integration tests only against an actual installed service. Existing LibreOffice tests
 create DOCX, XLSX and PPTX fixtures and reopen outputs, plus timeout and linked-resource checks.

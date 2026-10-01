@@ -154,11 +154,13 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
 
   // Pick up files handed off from the homepage / "New / Upload" dialog.
   // This syncs once from an external in-memory store on mount, so setting state here is intended.
+  // Files are taken only by the run that uses them: a cancelled run (a remount, or React's
+  // double effects in development) must leave them for the next one.
   useEffect(() => {
     let cancelled = false;
-    const handed = takeHandedOffFiles(slug);
     void restoreDocumentSession().then(() => {
       if (cancelled || manuallyChanged.current || filesRef.current.length) return;
+      const handed = takeHandedOffFiles(slug);
       if (handed.length) add(handed);
       else if (kind === 'pdf') {
         const active = getActiveDocument();

@@ -3,16 +3,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { ErrorNotice } from '@/features/workspace/Feedback';
+import { useHydrated } from '@/hooks/useHydrated';
+import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
 export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void }) {
   const video = useRef<HTMLVideoElement>(null),
     photo = useRef<HTMLImageElement>(null),
     stream = useRef<MediaStream | null>(null),
+    photoInput = useRef<HTMLInputElement>(null),
     mounted = useRef(true);
   const [source, setSource] = useState<string | null>(null),
     [camera, setCamera] = useState(false),
     [ready, setReady] = useState(false),
     [error, setError] = useState(''),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    hydrated = useHydrated();
   const [crop, setCrop] = useState({ top: 0, right: 0, bottom: 0, left: 0 }),
     [contrast, setContrast] = useState(1),
     [gray, setGray] = useState(false);
@@ -30,6 +34,14 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
     [source],
   );
   const filter = `grayscale(${gray ? 1 : 0}) contrast(${contrast})`;
+  function importPhoto(f: File | undefined) {
+    if (!f) return;
+    stop();
+    setError('');
+    setSource(URL.createObjectURL(f));
+  }
+  // A photo picked before the page finished loading would otherwise be lost.
+  usePreHydrationFiles(photoInput, (files) => importPhoto(files[0]));
   function stop() {
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
@@ -124,7 +136,7 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
         <div className="space-y-3 text-label-md">
           <div className="flex flex-wrap gap-2">
             <button
-              disabled={busy}
+              disabled={busy || !hydrated}
               className="rounded-lg bg-primary-container px-3 py-2 font-semibold text-on-primary hover:bg-primary disabled:opacity-50"
               onClick={() => void start()}
             >
@@ -147,12 +159,9 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
               type="file"
               accept="image/jpeg,image/png,image/webp"
               capture="environment"
+              ref={photoInput}
               onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                stop();
-                setError('');
-                setSource(URL.createObjectURL(f));
+                importPhoto(e.target.files?.[0]);
                 e.target.value = '';
               }}
             />

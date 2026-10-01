@@ -10,12 +10,14 @@ import { Document, Packer, Paragraph, TextRun } from 'docx';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@/services/api/errors';
 import { libreOfficeProvider } from './libreoffice';
+import { resolveSoffice } from './soffice';
 
 /**
  * Integration tests against a real LibreOffice. Skipped unless LIBREOFFICE_PATH
- * points at `soffice` (with the Writer component installed).
+ * points at `soffice` (with the Writer component installed) or is `auto` and
+ * finds a standard install.
  */
-const binary = process.env.LIBREOFFICE_PATH;
+const binary = resolveSoffice(process.env.LIBREOFFICE_PATH) ?? undefined;
 
 const tempDirs = () => readdirSync(tmpdir()).filter((n) => n.startsWith('pdfnow-lo-'));
 const sofficeProcesses = () => {

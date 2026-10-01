@@ -20,7 +20,7 @@ tests are skipped. Historical LibreOffice evidence below is from the earlier Cla
 | Variable               | Provider                                                                             | Unlocks                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | `GOTENBERG_URL`        | [Gotenberg](https://gotenberg.dev) 8.x, self-hosted Docker (`gotenberg/gotenberg:8`) | Word/Excel/PowerPoint/HTML → PDF, PDF → PDF/A                                                               |
-| `LIBREOFFICE_PATH`     | LibreOffice installed on the app server, e.g. `/usr/bin/soffice`                     | Word/Excel/PowerPoint → PDF                                                                                 |
+| `LIBREOFFICE_PATH`     | LibreOffice on the app server: `auto`, or a path such as `/usr/bin/soffice`          | Word/Excel/PowerPoint → PDF (not HTML: see SELF_HOSTED_CONVERSION.md)                                       |
 | `CLOUDCONVERT_API_KEY` | [CloudConvert](https://cloudconvert.com) API v2                                      | Optional Pro high-fidelity PDF → Word/Excel/PowerPoint (all three also run locally), plus Office/HTML → PDF |
 
 - Code: `src/services/conversion/` (`gotenberg.ts`, `libreoffice.ts`, `cloudconvert.ts`, routing in `index.ts`).

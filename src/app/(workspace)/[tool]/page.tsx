@@ -4,6 +4,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { ToolHero } from '@/features/tools/components/ToolHero';
 import { ToolSeoContent } from '@/features/tools/components/ToolSeoContent';
 import { UnavailableWorkspace } from '@/features/tools/components/UnavailableWorkspace';
+import { setupSteps } from '@/services/setup-hints';
 import { getCategory, getTool, relatedTools, TOOLS, toolTier } from '@/features/tools/registry';
 import { ToolWorkspace } from '@/features/tools/ToolWorkspace';
 import { isConversionAvailable, isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
@@ -71,7 +72,11 @@ export default async function ToolPage({ params }: PageProps<'/[tool]'>) {
             cloudProvider={isConversionAvailable(tool)}
           />
         ) : (
-          <UnavailableWorkspace tool={tool} alternatives={alternatives} />
+          <UnavailableWorkspace
+            tool={tool}
+            alternatives={alternatives}
+            setup={process.env.NODE_ENV === 'development' ? setupSteps(tool) : []}
+          />
         )}
       </section>
       <ToolSeoContent tool={tool} available={available} availability={availability} />

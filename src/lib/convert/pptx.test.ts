@@ -5,6 +5,10 @@ import path from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { slideSizeFor, writePptx, type DeckSpec } from './pptx';
+import { resolveSoffice } from '@/services/conversion/soffice';
+
+/** LibreOffice for the integration check (LIBREOFFICE_PATH: a path or `auto`). */
+const soffice = resolveSoffice(process.env.LIBREOFFICE_PATH);
 
 // 1×1 PNG.
 const PNG = Uint8Array.from(
@@ -110,14 +114,14 @@ describe('PPTX writer', () => {
   });
 
   // LibreOffice opens the deck and prints it; the text must be where it was placed.
-  it.skipIf(!process.env.LIBREOFFICE_PATH)(
+  it.skipIf(!soffice)(
     'opens in LibreOffice with the text where it was placed',
     async () => {
       const dir = mkdtempSync(path.join(tmpdir(), 'pptx-check-'));
       try {
         writeFileSync(path.join(dir, 'deck.pptx'), writePptx(deck()));
         execFileSync(
-          process.env.LIBREOFFICE_PATH!,
+          soffice!,
           [
             '--headless',
             `-env:UserInstallation=file://${dir}/profile`,

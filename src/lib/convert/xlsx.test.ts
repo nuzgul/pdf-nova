@@ -6,6 +6,10 @@ import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { cellValue } from './pdf-tables';
 import { columnName, sheetNames, writeXlsx } from './xlsx';
+import { resolveSoffice } from '@/services/conversion/soffice';
+
+/** LibreOffice for the integration check (LIBREOFFICE_PATH: a path or `auto`). */
+const soffice = resolveSoffice(process.env.LIBREOFFICE_PATH);
 
 const sample = () =>
   writeXlsx([
@@ -56,14 +60,14 @@ describe('XLSX writer', () => {
   });
 
   // LibreOffice opens the workbook and exports the first sheet as CSV.
-  it.skipIf(!process.env.LIBREOFFICE_PATH)(
+  it.skipIf(!soffice)(
     'opens in LibreOffice with the right values',
     () => {
       const dir = mkdtempSync(path.join(tmpdir(), 'xlsx-check-'));
       try {
         writeFileSync(path.join(dir, 'book.xlsx'), sample());
         execFileSync(
-          process.env.LIBREOFFICE_PATH!,
+          soffice!,
           [
             '--headless',
             `-env:UserInstallation=file://${dir}/profile`,
