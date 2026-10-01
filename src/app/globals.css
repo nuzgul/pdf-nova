@@ -160,3 +160,46 @@
     transition: none;
   }
 }
+
+/* Homepage tool strip: glides left → right and loops (see ToolMarquee). */
+@keyframes tool-marquee {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+.tool-marquee {
+  overflow: hidden;
+  padding-block: 0.375rem;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+.tool-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: tool-marquee 160s linear infinite;
+  will-change: transform;
+}
+.tool-marquee:hover .tool-marquee-track,
+.tool-marquee:focus-within .tool-marquee-track {
+  animation-play-state: paused;
+}
+.tool-marquee-row {
+  display: flex;
+  gap: 0.75rem;
+  /* Same as the gap, so the seam between the two copies is invisible. */
+  padding-inline-end: 0.75rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+  .tool-marquee-track {
+    animation: none;
+  }
+  .tool-marquee-row[aria-hidden='true'] {
+    display: none;
+  }
+}

@@ -3,6 +3,7 @@ import { TOOLS } from '@/features/tools/registry';
 import { QuickStartDropzone } from '@/features/tools/components/QuickStartDropzone';
 import { quickStartSuggestions } from '@/features/tools/quick-start';
 import { StudioPreview } from './StudioPreview';
+import { ToolMarquee } from './ToolMarquee';
 
 /** Homepage hero — Stitch "HERO SECTION". */
 export function HomeHero() {
@@ -30,10 +31,11 @@ export function HomeHero() {
         </h1>
         <p className="mb-10 max-w-3xl text-body-lg leading-relaxed text-on-surface-variant">
           Edit, merge, convert, sign and organize PDFs with free browser tools, including OCR and password
-          protection. Explore the full directory for available tools and planned additions.
+          protection. Explore the full directory to find the right tool for the job.
         </p>
 
         <QuickStartDropzone toolCount={TOOLS.length} suggestions={quickStartSuggestions()} />
+        <ToolMarquee />
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-4 text-label-md text-on-surface-variant sm:gap-8">
           <li className="flex items-center gap-2">
