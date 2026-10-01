@@ -400,7 +400,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={apply}
                 disabled={!count || !scoped.pages.length || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-secondary-container disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-primary disabled:opacity-50"
               >
                 <SvgIcon d={ic_branding_watermark} size={20} />
                 Add Watermark &amp; Download

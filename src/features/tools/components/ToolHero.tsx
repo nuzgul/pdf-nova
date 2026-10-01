@@ -11,7 +11,7 @@ export function ToolHero({ tool, available }: { tool: ToolDefinition; available:
   const category = getCategory(tool.category);
   const pro = toolTier(tool) === 'pro';
   return (
-    <section className="w-full bg-surface-container-lowest px-4 py-4 shadow-sm sm:px-6">
+    <section className="w-full border-b border-hairline bg-surface/70 px-4 py-5 sm:px-6">
       <div className="mx-auto flex max-w-[1720px] flex-col gap-2">
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1.5 text-label-sm text-on-surface-variant">
@@ -46,6 +46,7 @@ export function ToolHero({ tool, available }: { tool: ToolDefinition; available:
         </nav>
         <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-3xl flex-col gap-1">
+            <p className="text-section-header tracking-[0.08em] text-primary uppercase">{category.name}</p>
             <h1 className="flex items-center gap-2 text-headline-md text-on-surface">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-fixed text-on-primary-fixed-variant">
                 <Icon name={tool.icon} size={22} />

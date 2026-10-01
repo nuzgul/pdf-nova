@@ -168,7 +168,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
   const rows = composition
     ? [
         { label: 'Images', before: composition.images, after: alloc?.images, color: 'bg-primary-container' },
-        { label: 'Fonts', before: composition.fonts, after: alloc?.fonts, color: 'bg-secondary-container' },
+        { label: 'Fonts', before: composition.fonts, after: alloc?.fonts, color: 'bg-secondary' },
         {
           label: 'Text, vectors & structure',
           before: composition.other,

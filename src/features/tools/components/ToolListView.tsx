@@ -131,7 +131,7 @@ export function ToolListView({
                     className={cn(
                       'inline-flex items-center gap-1 justify-self-end rounded-xl px-3 py-1.5 text-label-md font-semibold transition-colors',
                       pro
-                        ? 'bg-primary-container text-on-primary group-hover:bg-secondary-container'
+                        ? 'bg-primary-container text-on-primary group-hover:bg-primary'
                         : 'bg-primary-fixed/50 text-primary group-hover:bg-primary-fixed',
                     )}
                   >

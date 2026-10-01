@@ -3,20 +3,20 @@ import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
 
 /**
- * Button styles from Stitch (Paperly Refined 2026):
- * - primary:  bg-primary-container → hover bg-secondary-container (homepage/marketing)
+ * Button styles (Editorial Obsidian & Vermilion):
+ * - primary:  vermilion bg-primary-container → hover deeper bg-primary (homepage/marketing)
  * - solid:    bg-primary → hover on-primary-fixed-variant (app top bar "New / Upload")
  * - tonal:    bg-surface-container-low text-primary (secondary actions)
  * - neutral:  bg-surface-container-high text-on-surface
  * - ghost:    transparent, hover surface-container-high
- * - inverse:  white on indigo banners
+ * - inverse:  white on vermilion banners
  * - danger:   destructive
  */
 export type ButtonVariant = 'primary' | 'solid' | 'tonal' | 'neutral' | 'ghost' | 'inverse' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary-container text-on-primary shadow-md hover:bg-secondary-container',
+  primary: 'bg-primary-container text-on-primary shadow-md hover:bg-primary',
   solid: 'bg-primary text-on-primary hover:bg-on-primary-fixed-variant',
   tonal: 'bg-surface-container-low text-primary hover:bg-surface-container-high',
   neutral: 'bg-surface-container-high text-on-surface hover:bg-surface-container',

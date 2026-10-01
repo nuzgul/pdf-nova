@@ -175,7 +175,7 @@ export default function PricingPage() {
               {billing ? (
                 <Link
                   href="/api/billing/checkout?plan=pro"
-                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container text-label-md text-on-primary shadow-md transition-all hover:bg-secondary-container"
+                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container text-label-md text-on-primary shadow-md transition-all hover:bg-primary"
                 >
                   <Icon name="verified" size={18} /> Upgrade to {pro.name}
                 </Link>
@@ -374,7 +374,7 @@ export default function PricingPage() {
             </Link>
             <Link
               href="/tools"
-              className="rounded-xl bg-primary-container px-4 py-2.5 text-label-md text-on-primary shadow-sm transition-colors hover:bg-secondary-container"
+              className="rounded-xl bg-primary-container px-4 py-2.5 text-label-md text-on-primary shadow-sm transition-colors hover:bg-primary"
             >
               Browse free tools
             </Link>

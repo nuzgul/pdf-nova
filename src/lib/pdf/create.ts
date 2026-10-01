@@ -31,7 +31,7 @@ export async function createDocument(options: CreateDocumentOptions) {
     font = await doc.embedFont(options.font.bytes, { subset: options.font.subset });
   } else font = await doc.embedFont(StandardFonts.Helvetica);
   const available = new Set(font.getCharacterSet());
-  const color = /^#[0-9a-f]{6}$/i.test(options.accent) ? options.accent : '#3525cd';
+  const color = /^#[0-9a-f]{6}$/i.test(options.accent) ? options.accent : '#c9201d';
   const accent = rgb(
     parseInt(color.slice(1, 3), 16) / 255,
     parseInt(color.slice(3, 5), 16) / 255,

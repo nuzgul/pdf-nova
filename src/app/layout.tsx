@@ -5,16 +5,25 @@ import './globals.css';
 import { DocumentSessionGuard } from '@/components/DocumentSessionGuard';
 
 /**
- * Inter (variable, latin subset) self-hosted from src/styles/fonts — the only
- * typeface in the Stitch design system. next/font preloads it and generates a
- * metric-matched fallback to avoid layout shift.
+ * Site typefaces (self-hosted from src/styles/fonts/home, latin subset, OFL):
+ * Hanken Grotesk for text and Space Grotesk for headings, labels and buttons —
+ * the homepage pair, used on every page. next/font preloads them and generates
+ * metric-matched fallbacks to avoid layout shift.
  */
-const inter = localFont({
-  src: '../styles/fonts/inter-latin-wght-normal.woff2',
-  weight: '100 900',
+const hanken = localFont({
+  src: '../styles/fonts/home/hanken-grotesk-latin.woff2',
+  weight: '400 700',
   style: 'normal',
   display: 'swap',
-  variable: '--font-inter',
+  variable: '--font-body',
+  adjustFontFallback: 'Arial',
+});
+const spaceGrotesk = localFont({
+  src: '../styles/fonts/home/space-grotesk-latin.woff2',
+  weight: '400 700',
+  style: 'normal',
+  display: 'swap',
+  variable: '--font-heading',
   adjustFontFallback: 'Arial',
 });
 
@@ -32,14 +41,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#faf8ff',
+  themeColor: '#fbf9f6',
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${hanken.variable} ${spaceGrotesk.variable}`}>
       <body className="min-h-screen antialiased">
         <a
           href="#main"

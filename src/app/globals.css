@@ -18,8 +18,15 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /*
+   * The homepage canvas on every page: alabaster paper with a faint 64px
+   * drafting grid (DESIGN.md "Level 0 — Canvas Mat").
+   */
   body {
     background-color: var(--color-surface);
+    background-image:
+      linear-gradient(#906f6b0a 1px, transparent 1px), linear-gradient(90deg, #906f6b0a 1px, transparent 1px);
+    background-size: 64px 64px;
     color: var(--color-on-surface);
     font-family: var(--font-sans);
     font-size: var(--text-body-md);
@@ -27,7 +34,19 @@
     overscroll-behavior-y: none;
   }
 
-  /* Visible, consistent focus ring for keyboard users (DESIGN.md: 3px primary glow). */
+  /* Space Grotesk for headings, buttons and labels; Hanken Grotesk for running text. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  button,
+  legend {
+    font-family: var(--font-display);
+  }
+
+  /* Visible, consistent focus ring for keyboard users (vermilion, no glow). */
   :focus-visible {
     outline: 2px solid var(--color-primary-container);
     outline-offset: 2px;
@@ -58,6 +77,20 @@
 }
 
 @layer utilities {
+  /* Display face for the type roles the design system sets in Space Grotesk. */
+  .text-headline-xl,
+  .text-headline-xl-mobile,
+  .text-headline-lg,
+  .text-headline-md,
+  .text-headline-sm,
+  .text-title-md,
+  .text-title-sm,
+  .text-section-header,
+  .text-label-md,
+  .text-label-sm {
+    font-family: var(--font-display);
+  }
+
   /* Hide scrollbars on horizontally scrolling chip rows (as in Stitch) but keep them scrollable. */
   .scrollbar-none {
     scrollbar-width: none;

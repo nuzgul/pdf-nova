@@ -26,7 +26,7 @@ export function QuickOpenButton({
         type="button"
         onClick={() => ref.current?.showModal()}
         className={cn(
-          'flex w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-3 py-2 text-label-md text-on-primary shadow-sm transition-all hover:bg-secondary-container',
+          'flex w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-3 py-2 text-label-md text-on-primary shadow-sm transition-all hover:bg-primary',
           className,
         )}
       >

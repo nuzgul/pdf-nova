@@ -118,9 +118,9 @@ export const PART_ACCENTS = [
     dot: 'bg-primary-container',
   },
   {
-    ring: 'ring-secondary-container',
+    ring: 'ring-secondary',
     badge: 'bg-secondary-fixed text-on-secondary-fixed',
-    dot: 'bg-secondary-container',
+    dot: 'bg-secondary',
   },
   {
     ring: 'ring-tertiary-container',

@@ -2,11 +2,11 @@
 
 ## 2026-09-23 12:27Z — User
 
-im gonna use claude code to create mobile app 
-so my idea is, check the popular apps thats trending 
-download it apk then make claude modify it 
-go stitch get new design and send it to claude to redisgn the app 
-remove any acount linked to the old apk 
+im gonna use claude code to create mobile app
+so my idea is, check the popular apps thats trending
+download it apk then make claude modify it
+go stitch get new design and send it to claude to redisgn the app
+remove any acount linked to the old apk
 so give me some popular treanding list of apps for 2026
 
 ## Assistant
@@ -19,23 +19,23 @@ For your Claude Code strategy, I would **not modify and republish the original A
 
 Here are the app concepts I think are particularly interesting to reproduce:
 
-| App / trend to study | Your version could be | Difficulty | Monetization potential |
-|---|---|---:|---:|
-| **Remini** | AI photo enhancer/restoration | Medium | ★★★★★ |
-| **PhotoVerse / Piclux** | AI photo studio, headshots, filters | Medium | ★★★★★ |
-| **Remove Objects** | AI object/background remover | Easy–Medium | ★★★★☆ |
-| **Readdock / PDF Reader** | PDF scanner + reader + sign + AI summary | Easy–Medium | ★★★★★ |
-| **AI Chat assistants** | Specialized AI assistant | Easy | ★★★★☆ |
-| **Muse-style assistant** | Personal AI task/organization assistant | Medium–Hard | ★★★★★ |
-| **Cleaner apps** | Storage analyzer + duplicate photo cleaner | Easy–Medium | ★★★★☆ |
-| **WiFi Analyzer** | Wi-Fi/network diagnostics utility | Easy | ★★★★☆ |
-| **Live Earth Map** | satellite/map explorer + GPS tools | Medium | ★★★☆☆ |
-| **Image → PDF** | Scanner + OCR + PDF conversion | Easy | ★★★★☆ |
-| **Authenticator** | TOTP authenticator | Easy | ★★★☆☆ |
-| **Focus / AppBlock** | Focus timer + app usage blocker | Medium | ★★★★☆ |
-| **Short-drama apps** | Vertical episodic video platform | Hard | ★★★★★ |
-| **AI drawing / Artmate** | Drawing + AI image assistance | Medium | ★★★★☆ |
-| **AI keyboard** | AI rewrite/translate keyboard | Medium | ★★★★★ |
+| App / trend to study      | Your version could be                      |  Difficulty | Monetization potential |
+| ------------------------- | ------------------------------------------ | ----------: | ---------------------: |
+| **Remini**                | AI photo enhancer/restoration              |      Medium |                  ★★★★★ |
+| **PhotoVerse / Piclux**   | AI photo studio, headshots, filters        |      Medium |                  ★★★★★ |
+| **Remove Objects**        | AI object/background remover               | Easy–Medium |                  ★★★★☆ |
+| **Readdock / PDF Reader** | PDF scanner + reader + sign + AI summary   | Easy–Medium |                  ★★★★★ |
+| **AI Chat assistants**    | Specialized AI assistant                   |        Easy |                  ★★★★☆ |
+| **Muse-style assistant**  | Personal AI task/organization assistant    | Medium–Hard |                  ★★★★★ |
+| **Cleaner apps**          | Storage analyzer + duplicate photo cleaner | Easy–Medium |                  ★★★★☆ |
+| **WiFi Analyzer**         | Wi-Fi/network diagnostics utility          |        Easy |                  ★★★★☆ |
+| **Live Earth Map**        | satellite/map explorer + GPS tools         |      Medium |                  ★★★☆☆ |
+| **Image → PDF**           | Scanner + OCR + PDF conversion             |        Easy |                  ★★★★☆ |
+| **Authenticator**         | TOTP authenticator                         |        Easy |                  ★★★☆☆ |
+| **Focus / AppBlock**      | Focus timer + app usage blocker            |      Medium |                  ★★★★☆ |
+| **Short-drama apps**      | Vertical episodic video platform           |        Hard |                  ★★★★★ |
+| **AI drawing / Artmate**  | Drawing + AI image assistance              |      Medium |                  ★★★★☆ |
+| **AI keyboard**           | AI rewrite/translate keyboard              |      Medium |                  ★★★★★ |
 
 There is especially strong evidence around **AI photography**. In Tunisia's September 2026 photography rankings, Remini was #2 and apps including AirBrush, object-removal editors, Photoshop Express and EPIK were trending upward.
 
@@ -120,10 +120,10 @@ For your particular approach, my first three candidates would therefore be **AI 
 
 ## 2026-09-23 12:32Z — User
 
-im gonna try Readdock / PDF Reader   and use ur stratigy
-heres app description found on google store 
-give me pro prompt for claude code , detaills 
-and pro promt for stitch design 
+im gonna try Readdock / PDF Reader and use ur stratigy
+heres app description found on google store
+give me pro prompt for claude code , detaills
+and pro promt for stitch design
 
 **Version**
 1.9.5
@@ -268,11 +268,11 @@ One important correction to your original idea: **don't give Claude the download
 ## 2026-09-23 12:55Z — User
 
 first should i give link of app in play store : https://play.google.com/store/apps/details?id=com.app.tech.town.pdf.viewer.reader
-i wanna same functions and same pages just different design 
-plus i wanna add ads like 1 time ad 
-and if user wanna use it to modify more than 3 docs he have to watch another ad , after that evry 2 files have to watch ad 
-and what u think i should add more functions to app like whats missing can be add will attrack users to download ? 
-give another 2 pro detailles promts to both claude and stitch with the additionals notes i gave 
+i wanna same functions and same pages just different design
+plus i wanna add ads like 1 time ad
+and if user wanna use it to modify more than 3 docs he have to watch another ad , after that evry 2 files have to watch ad
+and what u think i should add more functions to app like whats missing can be add will attrack users to download ?
+give another 2 pro detailles promts to both claude and stitch with the additionals notes i gave
 also with what i should start first , stitch then claude ?
 
 ## Assistant
@@ -280,6 +280,7 @@ also with what i should start first , stitch then claude ?
 Yes, use the Play Store link as a **reference source** for both Claude Code and Stitch, but tell them explicitly to reproduce the feature set and flow—not the app’s code, branding, assets, or exact UI.
 
 For monetization, structure it as credits rather than random interruptions:
+
 - First 3 modified/exported documents free.
 - After that, rewarded ad unlocks 2 document operations.
 - After those 2 credits are consumed, another rewarded ad.
@@ -318,6 +319,7 @@ Paperly Mobile PDF Toolkit
 ID: 3398896760604376403
 
 Screens:
+
 - Paperly - Files
 - Paperly - Home Workspace
 - Paperly Brand Mark
@@ -345,6 +347,7 @@ It also clarified that the Stitch “30-sec ad” screen should be treated as Pa
 ## 2026-09-24 21:36Z — User
 
 Claude already built the first version and I want to fix several issues and optimize it:
+
 - Summarize Document only extracts text instead of summarizing it.
 - Find Action Items is unclear and routes to same summary.
 - Office to PDF / PDF to Office are disabled.
@@ -381,6 +384,7 @@ Explained the AdMob flow:
 Paperly → Google Play → AdMob → real ad IDs → users see ads → AdMob earnings → bank account.
 
 Steps covered:
+
 - Create AdMob account.
 - Add Paperly as Android app.
 - Create Interstitial and Rewarded ad units.
@@ -402,6 +406,7 @@ I added 3 screenshots. After opening camera, corner detection is acceptable, but
 ## Assistant
 
 A targeted scanner-debugging Claude prompt was provided. It focused on:
+
 - preview-to-capture coordinate mapping;
 - EXIF/orientation normalization;
 - normalized image coordinates;
@@ -429,10 +434,10 @@ Asset: `assets/339902f0-f49b-4dea-a74e-8d7f6ad39afb.png`
 
 Recommended launch pricing:
 
-| Plan | Price |
-|---|---:|
-| Monthly | $2.99/month |
-| Yearly | $19.99/year |
+| Plan     |                        Price |
+| -------- | ---------------------------: |
+| Monthly  |                  $2.99/month |
+| Yearly   |                  $19.99/year |
 | Lifetime | $39.99 optional launch offer |
 
 Yearly should be highlighted. Suggested keeping cloud AI under fair-use limits because AI has ongoing cost. Suggested avoiding weekly subscriptions and optionally adding a 7-day annual trial.
@@ -446,6 +451,7 @@ make it claude pro promt
 ## Assistant
 
 Provided a production-oriented Claude prompt for Paperly Pro pricing and Google Play Billing. It covered:
+
 - $2.99 monthly / $19.99 yearly / optional $39.99 lifetime;
 - localized Play Store pricing instead of hardcoding;
 - Yearly “Best Value”;
@@ -470,12 +476,14 @@ Yearly $19.99/year
 Lifetime $39.99
 
 Free:
+
 - ads
 - limited document operations already baked in app
 - rewarded ads to continue
 - some AI limits
 
 Paperly Pro:
+
 - no ads
 - unlimited PDF operations
 - unlimited signing
@@ -499,6 +507,7 @@ i want modern and elegant and reative
 Generated three Paperly logo options.
 
 Assets from the logo-design sequence include:
+
 - `assets/paperly_folded_paper_logo.png`
 - `assets/paperly_smart_paperwork_simplified.png`
 - `assets/paperly_folded_ribbon_logo.png`
@@ -575,6 +584,7 @@ Generated another refined icon.
 
 [Two screenshots]
 Make a compact but professional Claude prompt:
+
 - add animation to app name on loading page;
 - tool descriptions are truncated, find best UX solution;
 - Popular Tools should start with Edit PDF, Scan to PDF, Find & Replace, Office to PDF;
@@ -588,6 +598,7 @@ Make a compact but professional Claude prompt:
 - expand AI Study tools.
 
 Assets:
+
 - `assets/2bdc77b2-7e08-42ae-90c6-c963e2772010.png`
 - `assets/6ac01273-d5dc-4467-8109-44cbf0a1fd5e.png`
 
@@ -600,6 +611,7 @@ Provided a focused Claude prompt implementing those exact improvements. It recom
 ## 2026-09-26 12:51Z — User
 
 I provided screenshots. Make a compact professional Claude prompt:
+
 - APK install shows blocked/security warning; will Google Play accept it? audit code/permissions/security;
 - Claude said everything is committed in git: is it public, what account?
 - Claude said attachment is over 30 MB limit for phone/web: explain whether app is unoptimized or just client limit;
@@ -634,6 +646,7 @@ Provided a Stitch refinement prompt called essentially **Paperly Refined 2026**,
 
 [9 screenshots]
 Requested:
+
 - Searchable OCR sometimes fails; support all six Paperly languages, not only French/English/Arabic.
 - Re-add Accent Tint setting.
 - Re-add lock option.
@@ -651,6 +664,7 @@ Requested:
 - Fix responsive text and mid-word breaks on small/large screens.
 
 Screenshot assets:
+
 - `assets/image(20260926-173505).png`
 - `assets/image(20260926-173509).png`
 - `assets/image(20260926-173530).png`
@@ -675,6 +689,7 @@ Asked for a professional Claude prompt to integrate options into Settings and re
 Stitch project: Paperly Mobile PDF Toolkit — 3398896760604376403
 
 Screens:
+
 1. Organize & Merge Pages — bfb0a8d683de49ac82d35215229c9077
 2. Table of Contents & Bookmarks — 678b6c847c86410ab5a4e2cfac70359d
 3. Protect & Lock PDF — c54ee1d6868f4690ac7747c75006ee15
@@ -693,6 +708,7 @@ Screens:
 16. Fill Forms & Form Builder — 5c7f30850ddb4af8a8bc1d74188c13a1
 
 Screenshot assets:
+
 - `assets/image(20260926-213518).png`
 - `assets/image(20260926-213546).png`
 - `assets/image(20260926-213608).png`
@@ -701,6 +717,7 @@ Screenshot assets:
 ## Assistant
 
 Provided a batch-integration Claude prompt that:
+
 - preserves every existing feature;
 - retrieves image+code for all listed Stitch screens;
 - merges rather than replaces overlapping tools;
@@ -768,6 +785,7 @@ When adding text on PDF, it is so small I can't see/style/move it. Page preview 
 ## Assistant
 
 Provided a focused Claude prompt for a **Focused Text Edit Mode**:
+
 - after placing text, temporarily hide unrelated editor chrome;
 - enlarge/zoom the PDF workspace around the active object;
 - direct drag/resize/delete of text;
@@ -807,4 +825,3 @@ Explained ChatGPT's built-in account export flow and offered to convert an expor
 ## 2026-09-27 14:21Z — User
 
 export this converstaion for me all
-

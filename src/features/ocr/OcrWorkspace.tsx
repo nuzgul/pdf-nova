@@ -504,7 +504,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
             type="button"
             onClick={() => void run()}
             disabled={task.running}
-            className="flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2.5 text-title-sm text-on-primary shadow-md hover:bg-secondary-container disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2.5 text-title-sm text-on-primary shadow-md hover:bg-primary disabled:opacity-50"
           >
             <SvgIcon d={ic_play_arrow} size={20} />
             {outcome ? 'Run OCR again' : `Run OCR (${pluralize(pageCount, 'page')})`}

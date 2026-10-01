@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { MobileNavDrawer } from '@/components/layout/MobileNavDrawer';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { Geometry } from '@/components/brand/Geometry';
 import { Badge } from '@/components/ui/Badge';
 import { APP_ACCOUNT_NAV, APP_TOOLS_NAV, APP_WORKSPACE_NAV } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
@@ -26,10 +27,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const suggestions = quickStartSuggestions();
   return (
     <SidebarLayout>
+      {/* Faint drafted compass behind the workspace, as on the homepage. */}
+      <Geometry className="pointer-events-none fixed -top-48 -right-64 -z-10 hidden h-[820px] w-[820px] text-primary-container opacity-[0.14] md:block" />
       <aside
         id="workspace-sidebar"
         aria-label="Workspace"
-        className="fixed top-0 left-0 z-50 hidden h-full w-64 flex-col justify-between overflow-y-auto bg-surface-container-low py-4 lg:flex"
+        className="fixed top-0 left-0 z-50 hidden h-full w-64 flex-col justify-between overflow-y-auto border-r border-hairline bg-surface-container-low/95 py-4 lg:flex"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between px-4">
@@ -104,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <header className="fixed top-0 right-0 left-0 z-40 flex h-16 items-center justify-between gap-3 bg-surface/85 px-4 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl sm:px-6 lg:left-64">
+      <header className="fixed top-0 right-0 left-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-hairline bg-surface/90 px-4 backdrop-blur-xl sm:px-6 lg:left-64">
         <div className="flex max-w-xl flex-1 items-center gap-3">
           <Link
             href="/"

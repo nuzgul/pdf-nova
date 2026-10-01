@@ -110,7 +110,7 @@ export default function DashboardPage() {
           </Link>
           <Link
             href="/settings"
-            className="flex items-center gap-1 rounded-xl bg-primary-container px-3 py-1.5 text-label-md text-on-primary shadow-sm transition-all hover:bg-secondary-container"
+            className="flex items-center gap-1 rounded-xl bg-primary-container px-3 py-1.5 text-label-md text-on-primary shadow-sm transition-all hover:bg-primary"
           >
             <Icon name="tune" size={18} />
             Settings

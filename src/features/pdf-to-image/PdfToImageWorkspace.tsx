@@ -188,7 +188,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={convert}
                 disabled={!pages.length || task.running}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-secondary-container disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-primary disabled:opacity-50"
               >
                 <SvgIcon d={ic_photo_library} size={18} /> Convert {pluralize(pages.length, 'page')} to{' '}
                 {ext.toUpperCase()}
@@ -464,7 +464,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={convert}
                 disabled={!file || !pages.length || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-secondary-container disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-primary disabled:opacity-50"
               >
                 <SvgIcon d={ic_folder_zip} size={20} />
                 {pages.length > 1 && zip

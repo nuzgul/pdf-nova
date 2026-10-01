@@ -153,7 +153,7 @@ export function ToolCard({
             className={cn(
               'flex items-center gap-2 rounded-xl px-5 py-2.5 text-title-sm transition-all',
               pro
-                ? 'bg-primary-container text-on-primary group-hover:bg-secondary-container'
+                ? 'bg-primary-container text-on-primary group-hover:bg-primary'
                 : 'bg-surface-container-high text-on-surface group-hover:bg-surface-container',
             )}
           >

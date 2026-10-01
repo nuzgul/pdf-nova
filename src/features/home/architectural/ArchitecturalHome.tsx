@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import localFont from 'next/font/local';
 import { Icon } from '@/components/icons/Icon';
 import { TOOLS, requireTool } from '@/features/tools/registry';
 import { isToolAvailable } from '@/lib/seo/indexing';
@@ -11,18 +10,6 @@ import { Geometry } from './Geometry';
 import { CatalogFilter } from './CatalogFilter';
 import './home.css';
 
-const hanken = localFont({
-  src: '../../../styles/fonts/home/hanken-grotesk-latin.woff2',
-  weight: '400 700',
-  variable: '--font-home-body',
-  display: 'swap',
-});
-const space = localFont({
-  src: '../../../styles/fonts/home/space-grotesk-latin.woff2',
-  weight: '400 700',
-  variable: '--font-home-display',
-  display: 'swap',
-});
 const workflows = [
   {
     name: 'Legal & Document Sanitization',
@@ -161,7 +148,7 @@ function Arrow() {
 export function ArchitecturalHome() {
   const localCount = TOOLS.filter((t) => t.status === 'live' && t.processing !== 'cloud').length;
   return (
-    <div className={`nova-home ${hanken.variable} ${space.variable}`}>
+    <div className="nova-home">
       <div className="nh-restored-header">
         <SiteHeader showSearch accountLabel="Dashboard" />
       </div>

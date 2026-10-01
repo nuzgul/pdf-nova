@@ -448,7 +448,7 @@ export function PageStage(props: StageProps) {
                   : 'rgba(79,70,229,0.08)'
             }
             fillOpacity={tool === 'highlight' ? (props.toolDefaults?.opacity ?? 0.4) : 1}
-            stroke="#4f46e5"
+            stroke="#c9201d"
             strokeDasharray={`${4 / zoom} ${3 / zoom}`}
             strokeWidth={1 / zoom}
           />
@@ -459,7 +459,7 @@ export function PageStage(props: StageProps) {
             y1={draft.line[0].y}
             x2={draft.line[1].x}
             y2={draft.line[1].y}
-            stroke="#4f46e5"
+            stroke="#c9201d"
             strokeWidth={2}
           />
         )}
@@ -557,7 +557,7 @@ function SelectionFrame({
             cy={h === 'p1' ? o.y1 : o.y2}
             r={handleSize / 1.6}
             fill="#fff"
-            stroke="#4f46e5"
+            stroke="#c9201d"
             strokeWidth={1.5 / zoom}
             className="cursor-crosshair"
             {...handleProps(h)}
@@ -574,7 +574,7 @@ function SelectionFrame({
         width={24}
         height={24}
         fill="none"
-        stroke="#4f46e5"
+        stroke="#c9201d"
         strokeWidth={1.5 / zoom}
       />
     );
@@ -598,7 +598,7 @@ function SelectionFrame({
   const rotatable = allowRotation && o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight';
   return (
     <g transform={o.rotation ? `rotate(${o.rotation} ${x + w / 2} ${y + h / 2})` : undefined}>
-      <rect x={x} y={y} width={w} height={h} fill="none" stroke="#4f46e5" strokeWidth={1.5 / zoom} />
+      <rect x={x} y={y} width={w} height={h} fill="none" stroke="#c9201d" strokeWidth={1.5 / zoom} />
       {rotatable && (
         <>
           <line
@@ -606,7 +606,7 @@ function SelectionFrame({
             y1={y}
             x2={x + w / 2}
             y2={y - 22 / zoom}
-            stroke="#4f46e5"
+            stroke="#c9201d"
             strokeWidth={1 / zoom}
           />
           <circle
@@ -614,7 +614,7 @@ function SelectionFrame({
             cy={y - 22 / zoom}
             r={handleSize / 1.7}
             fill="#fff"
-            stroke="#4f46e5"
+            stroke="#c9201d"
             strokeWidth={1.5 / zoom}
             className="cursor-grab"
             aria-label="Rotate"
@@ -633,7 +633,7 @@ function SelectionFrame({
             width={handleSize}
             height={handleSize}
             fill="#fff"
-            stroke="#4f46e5"
+            stroke="#c9201d"
             strokeWidth={1.5 / zoom}
             style={{ cursor: cursorFor[hd], touchAction: 'none' }}
             onPointerDown={(e) => onHandleDown(e, hd)}

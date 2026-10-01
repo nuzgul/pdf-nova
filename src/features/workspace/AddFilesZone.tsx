@@ -76,7 +76,7 @@ export function AddFilesZone({
         <div className="flex flex-col items-center gap-1">
           <label
             htmlFor={id}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-primary-container px-6 py-3 text-title-sm text-on-primary shadow-md transition-all hover:bg-secondary-container has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-container"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-primary-container px-6 py-3 text-title-sm text-on-primary shadow-md transition-all hover:bg-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-container"
           >
             {label ?? (multiple ? 'Choose files' : 'Choose a file')}
             {input}

@@ -30,7 +30,7 @@ export function SidebarLayout({ children }: { children: ReactNode }) {
   }
   return (
     <SidebarContext.Provider value={{ collapsed, toggle }}>
-      <div data-sidebar-collapsed={collapsed} className="workspace-shell min-h-screen bg-surface">
+      <div data-sidebar-collapsed={collapsed} className="workspace-shell min-h-screen">
         {children}
       </div>
     </SidebarContext.Provider>

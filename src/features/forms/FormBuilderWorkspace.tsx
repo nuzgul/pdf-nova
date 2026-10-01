@@ -202,7 +202,7 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
                     ...box,
                     w: Math.max(18, box.w),
                     h: Math.max(18, box.h),
-                    stroke: '#3525cd',
+                    stroke: '#c9201d',
                     fill: '#e2dfff',
                     strokeWidth: 1,
                     opacity: 0.45,

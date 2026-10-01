@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils/cn';
 export type BadgeTone = 'neutral' | 'pro' | 'primary' | 'success' | 'warning' | 'error' | 'outline';
 
 const tones: Record<BadgeTone, string> = {
-  // Stitch tool cards: FREE = surface-container-high/on-surface, PRO = secondary-container/on-secondary-container
+  // Tool cards: FREE = neutral bone chip; PRO = vermilion tint (DESIGN.md "Chips & Tags")
   neutral: 'bg-surface-container-high text-on-surface',
-  pro: 'bg-secondary-container text-on-secondary-container',
+  pro: 'bg-primary-fixed text-on-primary-fixed-variant',
   primary: 'bg-primary text-on-primary',
   success: 'bg-tertiary-fixed/40 text-tertiary',
   warning: 'bg-amber-100 text-amber-800',

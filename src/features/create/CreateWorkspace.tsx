@@ -20,7 +20,7 @@ const initial: CreateDocumentOptions = {
   subtitle: '',
   body: '',
   pageSize: 'A4',
-  accent: '#3525cd',
+  accent: '#c9201d',
   invoice: { number: '001', currency: 'USD', items: [{ description: '', quantity: 1, price: 0 }] },
 };
 export default function CreateWorkspace({ slug }: WorkspaceProps) {
