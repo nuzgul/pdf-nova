@@ -25,21 +25,33 @@ function compile(): Promise<WebAssembly.Module> {
 const load: QpdfLoader = async () => {
   const wasm = await compile();
   const factory = createModule as unknown as (options: object) => Promise<QpdfInstance>;
-  return factory({
-    noInitialRun: true,
-    locateFile: () => wasmUrl,
-    instantiateWasm(
-      imports: WebAssembly.Imports,
-      done: (instance: WebAssembly.Instance, module: WebAssembly.Module) => void,
-    ) {
-      void WebAssembly.instantiate(wasm, imports).then((instance) => done(instance, wasm));
-      return {};
-    },
-  });
+  // If instantiation fails (e.g. the browser cannot reserve memory for another WASM instance),
+  // reject instead of leaving the module promise pending forever.
+  let fail: (error: unknown) => void = () => {};
+  const failed = new Promise<never>((_, reject) => (fail = reject));
+  return Promise.race([
+    factory({
+      noInitialRun: true,
+      locateFile: () => wasmUrl,
+      instantiateWasm(
+        imports: WebAssembly.Imports,
+        done: (instance: WebAssembly.Instance, module: WebAssembly.Module) => void,
+      ) {
+        WebAssembly.instantiate(wasm, imports).then((instance) => done(instance, wasm), fail);
+        return {};
+      },
+    }),
+    failed,
+  ]);
 };
 
-self.onmessage = async (event: MessageEvent<SecurityRequest>) => {
-  const request = event.data;
+// One command at a time: each run captures the console and holds its own WASM instance.
+let queue: Promise<void> = Promise.resolve();
+self.onmessage = (event: MessageEvent<SecurityRequest>) => {
+  queue = queue.then(() => handle(event.data)).catch(() => {});
+};
+
+async function handle(request: SecurityRequest): Promise<void> {
   let response: SecurityResponse;
   try {
     if (request.op === 'inspect') {
@@ -65,4 +77,4 @@ self.onmessage = async (event: MessageEvent<SecurityRequest>) => {
           };
   }
   self.postMessage(response);
-};
+}

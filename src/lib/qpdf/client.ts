@@ -49,11 +49,22 @@ function stop(reason: SecurityTaskError) {
   pending.clear();
 }
 
+/**
+ * Safety net: qpdf handles even large files in seconds, so a command that has not answered by
+ * then has stalled. The worker is restarted so the next attempt starts clean.
+ */
+const STALL_MS = 120_000;
+
 async function call(request: Payload<SecurityRequest>, signal?: AbortSignal): Promise<SecurityResponse> {
   if (signal?.aborted) throw new SecurityTaskError('CANCELLED', 'Cancelled.');
   const id = nextId++;
   const onAbort = () => stop(new SecurityTaskError('CANCELLED', 'Cancelled.'));
   signal?.addEventListener('abort', onAbort, { once: true });
+  const stalled = setTimeout(
+    () =>
+      stop(new SecurityTaskError('ENGINE', 'The encryption engine stopped responding. Please try again.')),
+    STALL_MS,
+  );
   try {
     const response = await new Promise<SecurityResponse>((resolve, reject) => {
       pending.set(id, { resolve, reject });
@@ -63,6 +74,7 @@ async function call(request: Payload<SecurityRequest>, signal?: AbortSignal): Pr
     if (!response.ok) throw new SecurityTaskError(response.code, response.message);
     return response;
   } finally {
+    clearTimeout(stalled);
     signal?.removeEventListener('abort', onAbort);
   }
 }

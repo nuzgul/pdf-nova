@@ -13,42 +13,63 @@ import { WorkspaceSkeleton } from './components/WorkspaceSkeleton';
  * AI workspaces. (next/dynamic must be called from a Client Component for
  * automatic splitting; see node_modules/next/dist/docs/01-app/02-guides/lazy-loading.md.)
  * Heavy libraries (pdf-lib, pdf.js) are loaded later still, on first use.
+ *
+ * Workspaces render in the browser only (`ssr: false`): the skeleton shows
+ * until the controls actually work, so nothing typed or picked before the page
+ * became interactive is silently ignored. The tool's heading, how-to and FAQ
+ * stay server-rendered for SEO.
  */
 const loading = () => <WorkspaceSkeleton />;
 
 const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> = {
-  'form-builder': dynamic(() => import('@/features/forms/FormBuilderWorkspace'), { loading }),
-  compare: dynamic(() => import('@/features/compare/CompareWorkspace'), { loading }),
-  create: dynamic(() => import('@/features/create/CreateWorkspace'), { loading }),
-  merge: dynamic(() => import('@/features/merge/MergeWorkspace'), { loading }),
-  split: dynamic(() => import('@/features/split/SplitWorkspace'), { loading }),
-  organize: dynamic(() => import('@/features/organize/OrganizeWorkspace'), { loading }),
-  'pdf-to-image': dynamic(() => import('@/features/pdf-to-image/PdfToImageWorkspace'), { loading }),
-  'image-to-pdf': dynamic(() => import('@/features/image-to-pdf/ImageToPdfWorkspace'), { loading }),
-  'page-numbers': dynamic(() => import('@/features/page-numbers/PageNumbersWorkspace'), { loading }),
-  watermark: dynamic(() => import('@/features/watermark/WatermarkWorkspace'), { loading }),
-  compress: dynamic(() => import('@/features/compress/CompressWorkspace'), { loading }),
-  crop: dynamic(() => import('@/features/crop/CropWorkspace'), { loading }),
-  resize: dynamic(() => import('@/features/resize/ResizeWorkspace'), { loading }),
-  'remove-blank': dynamic(() => import('@/features/remove-blank/RemoveBlankWorkspace'), { loading }),
-  'pdf-to-text': dynamic(() => import('@/features/pdf-to-text/PdfToTextWorkspace'), { loading }),
-  metadata: dynamic(() => import('@/features/metadata/MetadataWorkspace'), { loading }),
-  editor: dynamic(() => import('@/features/editor/EditorWorkspace'), { loading }),
-  ocr: dynamic(() => import('@/features/ocr/OcrWorkspace'), { loading }),
-  'pdf-to-word': dynamic(() => import('@/features/pdf-to-word/PdfToWordWorkspace'), { loading }),
-  'pdf-to-excel': dynamic(() => import('@/features/pdf-to-excel/PdfToExcelWorkspace'), { loading }),
-  translate: dynamic(() => import('@/features/translate/TranslateWorkspace'), { loading }),
+  'form-builder': dynamic(() => import('@/features/forms/FormBuilderWorkspace'), { loading, ssr: false }),
+  compare: dynamic(() => import('@/features/compare/CompareWorkspace'), { loading, ssr: false }),
+  create: dynamic(() => import('@/features/create/CreateWorkspace'), { loading, ssr: false }),
+  merge: dynamic(() => import('@/features/merge/MergeWorkspace'), { loading, ssr: false }),
+  split: dynamic(() => import('@/features/split/SplitWorkspace'), { loading, ssr: false }),
+  organize: dynamic(() => import('@/features/organize/OrganizeWorkspace'), { loading, ssr: false }),
+  'pdf-to-image': dynamic(() => import('@/features/pdf-to-image/PdfToImageWorkspace'), {
+    loading,
+    ssr: false,
+  }),
+  'image-to-pdf': dynamic(() => import('@/features/image-to-pdf/ImageToPdfWorkspace'), {
+    loading,
+    ssr: false,
+  }),
+  'page-numbers': dynamic(() => import('@/features/page-numbers/PageNumbersWorkspace'), {
+    loading,
+    ssr: false,
+  }),
+  watermark: dynamic(() => import('@/features/watermark/WatermarkWorkspace'), { loading, ssr: false }),
+  compress: dynamic(() => import('@/features/compress/CompressWorkspace'), { loading, ssr: false }),
+  crop: dynamic(() => import('@/features/crop/CropWorkspace'), { loading, ssr: false }),
+  resize: dynamic(() => import('@/features/resize/ResizeWorkspace'), { loading, ssr: false }),
+  'remove-blank': dynamic(() => import('@/features/remove-blank/RemoveBlankWorkspace'), {
+    loading,
+    ssr: false,
+  }),
+  'pdf-to-text': dynamic(() => import('@/features/pdf-to-text/PdfToTextWorkspace'), { loading, ssr: false }),
+  metadata: dynamic(() => import('@/features/metadata/MetadataWorkspace'), { loading, ssr: false }),
+  editor: dynamic(() => import('@/features/editor/EditorWorkspace'), { loading, ssr: false }),
+  ocr: dynamic(() => import('@/features/ocr/OcrWorkspace'), { loading, ssr: false }),
+  'pdf-to-word': dynamic(() => import('@/features/pdf-to-word/PdfToWordWorkspace'), { loading, ssr: false }),
+  'pdf-to-excel': dynamic(() => import('@/features/pdf-to-excel/PdfToExcelWorkspace'), {
+    loading,
+    ssr: false,
+  }),
+  translate: dynamic(() => import('@/features/translate/TranslateWorkspace'), { loading, ssr: false }),
   'pdf-to-powerpoint': dynamic(() => import('@/features/pdf-to-powerpoint/PdfToPowerPointWorkspace'), {
     loading,
+    ssr: false,
   }),
-  security: dynamic(() => import('@/features/security/SecurityWorkspace'), { loading }),
-  redact: dynamic(() => import('@/features/redact/RedactWorkspace'), { loading }),
-  'fill-form': dynamic(() => import('@/features/forms/FillFormWorkspace'), { loading }),
-  repair: dynamic(() => import('@/features/repair/RepairWorkspace'), { loading }),
+  security: dynamic(() => import('@/features/security/SecurityWorkspace'), { loading, ssr: false }),
+  redact: dynamic(() => import('@/features/redact/RedactWorkspace'), { loading, ssr: false }),
+  'fill-form': dynamic(() => import('@/features/forms/FillFormWorkspace'), { loading, ssr: false }),
+  repair: dynamic(() => import('@/features/repair/RepairWorkspace'), { loading, ssr: false }),
   // Cloud tools: only reachable when their provider is configured (see lib/seo/indexing.ts).
-  'cloud-convert': dynamic(() => import('@/features/cloud/CloudConvertWorkspace'), { loading }),
-  'cloud-process': dynamic(() => import('@/features/cloud/CloudProcessWorkspace'), { loading }),
-  ai: dynamic(() => import('@/features/cloud/AiWorkspace'), { loading }),
+  'cloud-convert': dynamic(() => import('@/features/cloud/CloudConvertWorkspace'), { loading, ssr: false }),
+  'cloud-process': dynamic(() => import('@/features/cloud/CloudProcessWorkspace'), { loading, ssr: false }),
+  ai: dynamic(() => import('@/features/cloud/AiWorkspace'), { loading, ssr: false }),
 };
 
 export function ToolWorkspace({ workspace, ...props }: WorkspaceProps & { workspace: WorkspaceKey }) {
