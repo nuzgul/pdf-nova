@@ -58,7 +58,7 @@ export const editTools: ToolDefinition[] = [
     processing: 'local',
     status: 'live',
     workspace: 'editor',
-    summary: 'Replace lines of text, add new text, fix typos and update details.',
+    summary: 'Edit or move existing paragraphs, add new text, fix typos and update details.',
     cta: 'Launch Editor',
     accept: ACCEPT_PDF,
     stitchScreen: 'pdf_now_edit_pdf_typography_studio',
@@ -66,21 +66,21 @@ export const editTools: ToolDefinition[] = [
     seo: {
       title: 'Edit PDF Text Online — Change Words & Fonts',
       description:
-        'Fix typos, update dates, names and prices in a PDF. Click a line to replace it, add new text, and adjust font, size, colour and position. Runs in your browser.',
+        'Fix typos, update dates, names and prices in a PDF. Click text to edit the whole paragraph, drag it to move it, add new text, and adjust font, size and colour. Runs in your browser.',
       h1: 'Edit PDF Text',
       intro:
-        'Correct a typo, update a price or change a name. Click any line of text to replace it — the editor picks the closest standard font (sans-serif, serif or monospace) and the original size, and places your text exactly where the old line was.',
+        'Correct a typo, update a price or change a name. Click any text to edit its whole paragraph, or drag it somewhere else — the editor keeps the original size, colour and line breaks and uses the closest available font.',
     },
     howTo: [
       'Open the PDF you need to change.',
-      'With Edit Text selected, click a line of text and type the new wording; adjust font, size and colour in the Inspector.',
+      'With Edit Text selected, click text to edit its paragraph, or drag it to move it; adjust font, size and colour in the Inspector.',
       'Save and download the updated PDF.',
     ],
     benefits: [
       {
         icon: 'text_fields',
-        title: 'Click-to-replace lines',
-        body: 'Existing lines are detected on the page; click one and it opens as editable text at the same position and size.',
+        title: 'Edit whole paragraphs',
+        body: 'Paragraphs are detected on the page; click one to edit it in place with its size, colour and line breaks, or drag it to move it.',
       },
       benefitLocal,
       benefitNoAccount,
@@ -88,11 +88,11 @@ export const editTools: ToolDefinition[] = [
     faqs: [
       {
         q: 'Can every PDF be edited?',
-        a: 'PDFs created from text (for example exported from Word) have detectable lines you can replace. Scanned PDFs contain images of text — run OCR first, or use whiteout and Add Text.',
+        a: 'PDFs created from text (for example exported from Word) have detectable paragraphs you can edit or move. Scanned PDFs contain images of text — run OCR first, or use whiteout and Add Text.',
       },
       {
         q: 'Is the old text removed?',
-        a: 'No — replacing covers the original line with white and places your text on top, so the page looks updated but the original text is still in the file (it can be selected or extracted). Use Redact PDF to remove content permanently.',
+        a: 'No — editing covers the original text in the page colour and places your text on top, so the page looks updated but the original text is still in the file (it can be selected or extracted). Use Redact PDF to remove content permanently.',
       },
     ],
     related: ['pdf-editor', 'ocr-pdf', 'pdf-to-word', 'annotate-pdf'],
