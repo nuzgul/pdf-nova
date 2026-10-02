@@ -4,6 +4,8 @@ import 'server-only';
  * Server-side environment variables. Read through this module so secrets are
  * never imported into client code (the `server-only` guard fails the build if
  * a Client Component imports it). See .env.example for documentation.
+ * Variables that change which tools are offered are read at build time: list new ones in
+ * BUILD_SETTINGS in compose.yml so the Docker build notices when they change.
  */
 export interface ServerEnv {
   NODE_ENV: string;

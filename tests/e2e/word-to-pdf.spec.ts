@@ -3,9 +3,12 @@ import { Document, Packer, Paragraph, TextRun } from 'docx';
 import { PDFDocument } from 'pdf-lib';
 import { expect, test } from '@playwright/test';
 
-// Word → PDF runs on the server. It needs a conversion provider; in this suite that is
-// LibreOffice via LIBREOFFICE_PATH (set it for both `npm run build` and the test run).
-test.skip(!process.env.LIBREOFFICE_PATH, 'Word to PDF needs LIBREOFFICE_PATH');
+// Word → PDF runs on the server. It needs a conversion provider: Gotenberg (GOTENBERG_URL) or
+// LibreOffice (LIBREOFFICE_PATH). Set it for both `npm run build` and the test run.
+test.skip(
+  !process.env.LIBREOFFICE_PATH && !process.env.GOTENBERG_URL,
+  'Word to PDF needs GOTENBERG_URL or LIBREOFFICE_PATH',
+);
 test.describe.configure({ timeout: 120_000 });
 
 async function docxFile(): Promise<Buffer> {

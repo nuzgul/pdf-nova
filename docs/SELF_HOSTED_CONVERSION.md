@@ -5,27 +5,40 @@ Use the existing conversion provider; no client-side credentials are needed.
 
 ## Gotenberg
 
-On a host with Docker Compose:
+**Live server:** use the full stack in `compose.yml` (app + Gotenberg + Caddy). See [DEPLOY.md](./DEPLOY.md).
+There, the converter sits on an internal Docker network with no internet access and no published port,
+and the app reaches it at `http://gotenberg:3000`.
+
+**Running the app on this machine** (`npm run dev` / `npm start`) with Gotenberg in Docker:
 
 ```sh
 docker compose -f deploy/compose.gotenberg.yml up -d
 curl http://127.0.0.1:3001/health
 ```
 
-Set `GOTENBERG_URL=http://127.0.0.1:3001` in the server's private environment, then rebuild/restart
-PDF NOVA. For separate app containers, join the internal network and use `http://gotenberg:3000`.
-Do not expose the converter directly to the internet. The Compose file binds localhost, uses an
-internal network, and denies remote document resources. HTML must be self-contained; remote images,
+Set `GOTENBERG_URL=http://127.0.0.1:3001` in `.env.local`, then restart (rebuild for `npm start`).
+This file publishes the port on 127.0.0.1 only. It cannot also use an internal network, because the
+port would then be unreachable (tested), so outbound requests are blocked by the deny lists alone.
+Do not expose the converter directly to the internet. HTML must be self-contained: remote images,
 stylesheets and scripts will not load. Keep supplied fonts installed in the converter for fidelity.
 
 The pinned 8.37.0 release and settings were checked against the official
 [configuration](https://gotenberg.dev/docs/configuration),
 [outbound filtering](https://gotenberg.dev/docs/outbound-url-filtering), and
 [release notes](https://github.com/gotenberg/gotenberg/releases/tag/v8.37.0).
-This Compose file has not been run here: Docker/WSL are unavailable on this workstation.
 
-Office/HTML to PDF and PDF/A are supported by the existing provider. PDF to Excel/PowerPoint and
-high-fidelity PDF to Word need a different engine; Gotenberg does not provide those conversions.
+Verified on 2026-10-02 in a Linux container with Docker 29.3.1, through `/api/convert` and the browser UI:
+
+- Word, Excel, PowerPoint and HTML → PDF: output re-read for text and pages.
+- PDF → PDF/A: veraPDF **PASS PDF/A-2b**.
+- A hostile HTML file ran no scripts, made no requests to a logging server on the host or private
+  network, and loaded no `file://` content.
+- The stack's converter could not resolve internet hosts.
+
+The app sends Gotenberg a fixed file name (`document.<ext>`), never the user's.
+
+Office/HTML to PDF and PDF/A are supported by the existing provider. PDF to Word/Excel/PowerPoint run
+in the browser; Gotenberg does not provide them (CloudConvert adds an optional high-fidelity engine).
 Existing EntitlementService gates still apply to paid conversions. Do not enable a universal Pro
 plan in production merely to make provider routes accessible.
 

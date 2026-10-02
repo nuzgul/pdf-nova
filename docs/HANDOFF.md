@@ -1,6 +1,39 @@
 # Handoff — PDF NOVA web
 
-_Last updated: 2026-10-01 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
+_Last updated: 2026-10-02 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
+
+## Live-server deployment kit — 2026-10-02 (Claude)
+
+The user is moving to a live server, so the convert tools must work there without local setup.
+`compose.yml` now runs the whole site on one Docker host. Guide: [DEPLOY.md](./DEPLOY.md).
+
+- **Stack:**
+  - `app`: Next.js standalone image, non-root and read-only.
+  - `gotenberg`: 8.37 with the hardened settings, on an internal network with no internet.
+  - `caddy`: automatic HTTPS.
+  - Settings come from `.env` (template `deploy/production.env.example`) as a build secret. They are
+    not in the image: a canary check confirmed it.
+- **Verified here** (Docker 29.3.1, `SITE_DOMAIN=http://localhost`):
+  - Word, Excel, PowerPoint and HTML → PDF work through the UI and the API.
+  - PDF/A passes veraPDF (2b).
+  - Hostile HTML is contained.
+  - Full browser suite: 118 passed / 3 skipped (Pro), 117 / 4 (Free).
+  - New e2e `server-convert.spec.ts` (runs when `GOTENBERG_URL` is set). `word-to-pdf.spec.ts` now also
+    runs with Gotenberg.
+  - Unit tests: 216 with `LIBREOFFICE_PATH=auto`. The new `gotenberg.test.ts` checks that the user's file
+    name never reaches the converter. Typecheck, lint and the normal `npm run build` pass.
+- **Bugs fixed:**
+  - A `.env` change was ignored by the cached Docker build. Fixed with `BUILD_SETTINGS`.
+  - The dev-only `deploy/compose.gotenberg.yml` port was unreachable because of its internal network.
+  - Gotenberg received the user's file name. It now gets `document.<ext>`.
+- **Decision for the user:** PDF → PDF/A is Pro (`plans.ts`), so with the default `ANONYMOUS_PLAN=free`
+  it shows "not available yet". The other four convert tools are Free. Either keep PDF/A as Pro until
+  accounts and payments exist, or move `convert.pdfa` to Free in `plans.ts`. `ANONYMOUS_PLAN=pro`
+  would also open the AI tools to everyone.
+- **Not verified:** a real domain's HTTPS certificate and a run on the user's VPS.
+
+Next: deploy on the user's server following DEPLOY.md and run the checks in its Install section.
+Then get the PDF/A plan decision, and later accounts and payments, which would make Pro tools usable.
 
 ## Site-wide theme, PDF→Excel, PDF→PowerPoint, Translate — 2026-10-01 (Claude)
 

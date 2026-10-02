@@ -26,6 +26,19 @@ own machine (Windows, macOS or Linux): install [LibreOffice](https://www.libreof
 (`deploy/compose.gotenberg.yml`); the AI tools need `ANTHROPIC_API_KEY` and, until accounts exist,
 `ANONYMOUS_PLAN=pro`. On Windows PowerShell use `npm.cmd` if script execution is blocked.
 
+## Live server
+
+Use one Linux server with Docker. It runs the site, the converter for Word/Excel/PowerPoint/HTML → PDF
+and PDF/A, and HTTPS:
+
+```bash
+cp deploy/production.env.example .env   # set your domain
+docker compose up -d --build
+```
+
+Step-by-step guide: [docs/DEPLOY.md](docs/DEPLOY.md). Serverless hosts such as Vercel cannot run the
+converter.
+
 ## Scripts
 
 Before a public deployment, set `NEXT_PUBLIC_SITE_URL` to the real HTTP(S) origin and rebuild.
@@ -66,6 +79,7 @@ tests/e2e        Playwright specs     design/stitch   Stitch export (reference o
 | Doc                                                  | Contents                                                                            |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [docs/HANDOFF.md](docs/HANDOFF.md)                   | **Start here:** progress, remaining Stitch screens, decisions to confirm, next task |
+| [docs/DEPLOY.md](docs/DEPLOY.md)                     | Putting the site on a live server (Docker Compose: app, Gotenberg, Caddy HTTPS)     |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)         | How the app is structured, rendering, PDF engine, API layer, security               |
 | [docs/SEO.md](docs/SEO.md)                           | Metadata, JSON-LD, indexing policy, sitemap, adding tool pages                      |
 | [docs/TOOL_STATUS.md](docs/TOOL_STATUS.md)           | All 45 tools: status, tests and known limitations                                   |

@@ -50,8 +50,10 @@ test('invalid requests get a typed 400', async ({ request }) => {
 });
 
 test('needs-backend tool pages stay honest and noindex', async ({ page }) => {
-  // PDF → PDF/A needs Gotenberg; none is configured in tests.
-  await page.goto('/pdf-to-pdfa');
+  // PDF → PDF/A needs Gotenberg and Translate needs an AI key; check whichever is not configured.
+  const gotenberg = Boolean(process.env.GOTENBERG_URL?.trim());
+  test.skip(gotenberg && Boolean(process.env.ANTHROPIC_API_KEY?.trim()), 'Gotenberg and AI both configured');
+  await page.goto(gotenberg ? '/translate-pdf' : '/pdf-to-pdfa');
   await expect(page.getByRole('heading', { name: /is not available yet/ })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });

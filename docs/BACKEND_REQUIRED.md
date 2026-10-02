@@ -13,15 +13,16 @@ server sees, as booleans only.
 ## 1. Document conversion
 
 Selected deployment target: **self-hosted LibreOffice/Gotenberg**; AI setup is deferred.
-See [self-hosted setup](./SELF_HOSTED_CONVERSION.md) and `deploy/compose.gotenberg.yml`.
-No working conversion runtime is available on the current Windows workstation, so current integration
-tests are skipped. Historical LibreOffice evidence below is from the earlier Claude environment.
+For a live server, follow [DEPLOY.md](./DEPLOY.md). `compose.yml` runs the app, Gotenberg and Caddy
+together. Gotenberg was verified through that stack on 2026-10-02 (Office/HTML → PDF output re-read;
+PDF/A passes veraPDF). See [self-hosted setup](./SELF_HOSTED_CONVERSION.md) for the details and the
+local-machine options.
 
-| Variable               | Provider                                                                             | Unlocks                                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `GOTENBERG_URL`        | [Gotenberg](https://gotenberg.dev) 8.x, self-hosted Docker (`gotenberg/gotenberg:8`) | Word/Excel/PowerPoint/HTML → PDF, PDF → PDF/A                                                               |
-| `LIBREOFFICE_PATH`     | LibreOffice on the app server: `auto`, or a path such as `/usr/bin/soffice`          | Word/Excel/PowerPoint → PDF (not HTML: see SELF_HOSTED_CONVERSION.md)                                       |
-| `CLOUDCONVERT_API_KEY` | [CloudConvert](https://cloudconvert.com) API v2                                      | Optional Pro high-fidelity PDF → Word/Excel/PowerPoint (all three also run locally), plus Office/HTML → PDF |
+| Variable               | Provider                                                                                         | Unlocks                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `GOTENBERG_URL`        | [Gotenberg](https://gotenberg.dev) 8.37, self-hosted Docker (`compose.yml`; verified 2026-10-02) | Word/Excel/PowerPoint/HTML → PDF, PDF → PDF/A                                                               |
+| `LIBREOFFICE_PATH`     | LibreOffice on the app server: `auto`, or a path such as `/usr/bin/soffice`                      | Word/Excel/PowerPoint → PDF (not HTML: see SELF_HOSTED_CONVERSION.md)                                       |
+| `CLOUDCONVERT_API_KEY` | [CloudConvert](https://cloudconvert.com) API v2                                                  | Optional Pro high-fidelity PDF → Word/Excel/PowerPoint (all three also run locally), plus Office/HTML → PDF |
 
 - Code: `src/services/conversion/` (`gotenberg.ts`, `libreoffice.ts`, `cloudconvert.ts`, routing in `index.ts`).
   Preference order: Gotenberg, LibreOffice, CloudConvert (first that supports the conversion).

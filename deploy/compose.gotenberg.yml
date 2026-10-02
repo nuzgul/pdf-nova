@@ -1,5 +1,8 @@
+# Gotenberg alone, for running PDF NOVA with `npm run dev` / `npm start` on this machine.
 # Start: docker compose -f deploy/compose.gotenberg.yml up -d
 # Set server-only GOTENBERG_URL=http://127.0.0.1:3001 and rebuild PDF NOVA.
+# For a live server use compose.yml in the repository root instead (docs/DEPLOY.md): there the
+# converter also sits on an internal network with no internet access.
 # Reviewed against https://gotenberg.dev/docs/configuration (2026-09-30).
 services:
   gotenberg:
@@ -28,8 +31,5 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
-    networks:
-      - converter
-networks:
-  converter:
-    internal: true
+    # Published on 127.0.0.1 only. An `internal: true` network would make the port unreachable, so
+    # outbound requests are blocked by the deny lists above instead.

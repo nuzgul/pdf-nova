@@ -1,0 +1,99 @@
+# PDF NOVA production stack: the web app, Gotenberg (Word/Excel/PowerPoint/HTML → PDF, PDF/A)
+# and Caddy (automatic HTTPS). Step-by-step guide: docs/DEPLOY.md.
+#
+#   cp deploy/production.env.example .env      # then edit .env
+#   docker compose up -d --build
+#
+# Rebuild (`--build`) after changing .env: tool availability is decided when the site is built.
+name: pdf-nova
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      secrets:
+        - app_env
+      args:
+        # Rebuilds the site when a build-relevant setting in .env changes. Keys only appear as names.
+        BUILD_SETTINGS: >-
+          ${NEXT_PUBLIC_SITE_URL:-}|${NEXT_PUBLIC_ALLOW_INDEXING:-}|${NEXT_PUBLIC_TWITTER_HANDLE:-}|${ANONYMOUS_PLAN:-}|${GOTENBERG_URL:+gotenberg}|${LIBREOFFICE_PATH:+libreoffice}|${CLOUDCONVERT_API_KEY:+cloudconvert}|${ANTHROPIC_API_KEY:+ai}|${PROCESSING_SERVICE_URL:+processing}|${SIGNING_SERVICE_URL:+signing}
+    env_file: .env
+    restart: unless-stopped
+    depends_on:
+      gotenberg:
+        condition: service_healthy
+    networks:
+      - web
+      - converter
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  gotenberg:
+    image: gotenberg/gotenberg:8.37.0
+    restart: unless-stopped
+    environment:
+      API_TIMEOUT: 90s
+      API_BODY_LIMIT: 100MB
+      API_DISABLE_DOWNLOAD_FROM: 'true'
+      WEBHOOK_DISABLE: 'true'
+      # Documents may not fetch anything: no remote resources, no JavaScript.
+      CHROMIUM_DENY_LIST: '^https?://.*'
+      CHROMIUM_DENY_PRIVATE_IPS: 'true'
+      CHROMIUM_DENY_PUBLIC_IPS: 'true'
+      CHROMIUM_DISABLE_JAVASCRIPT: 'true'
+      CHROMIUM_MAX_QUEUE_SIZE: '8'
+      LIBREOFFICE_DENY_LIST: '.*'
+      LIBREOFFICE_DENY_PRIVATE_IPS: 'true'
+      LIBREOFFICE_DENY_PUBLIC_IPS: 'true'
+      LIBREOFFICE_MAX_QUEUE_SIZE: '8'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3000/health']
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Only the app can reach the converter, and the converter cannot reach the internet.
+    networks:
+      - converter
+
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env (e.g. pdfnova.example.com)}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - web
+
+secrets:
+  app_env:
+    file: .env
+
+networks:
+  web: {}
+  converter:
+    internal: true
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}
