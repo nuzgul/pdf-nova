@@ -39,10 +39,13 @@ export function QuickStartDropzone({
   toolCount,
   suggestions = [],
   variant = 'default',
+  animatedExplore = false,
 }: {
   toolCount: number;
   suggestions?: QuickStartSuggestion[];
   variant?: 'default' | 'architectural';
+  /** Homepage: animate the "Explore all tools" button (see `.explore-cta` in globals.css). */
+  animatedExplore?: boolean;
 }) {
   const inputId = useId();
   const statusId = useId();
@@ -136,9 +139,15 @@ export function QuickStartDropzone({
               />
               <Link
                 href="/tools"
-                className="inline-flex items-center gap-1 rounded-xl bg-surface-container-low px-5 py-3 text-title-sm text-primary transition-all hover:bg-surface-container-high"
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-xl bg-surface-container-low px-5 py-3 text-title-sm text-primary transition-all hover:bg-surface-container-high',
+                  animatedExplore && 'explore-cta',
+                )}
               >
-                Explore all {toolCount} tools <SvgIcon d={ic_arrow_forward} size={18} />
+                Explore all {toolCount} tools{' '}
+                <span className="explore-cta-arrow inline-flex">
+                  <SvgIcon d={ic_arrow_forward} size={18} />
+                </span>
               </Link>
             </div>
             <p id={statusId} className="mt-2 text-body-sm text-on-surface-variant" aria-live="polite">

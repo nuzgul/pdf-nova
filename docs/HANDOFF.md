@@ -2,6 +2,15 @@
 
 _Last updated: 2026-10-02 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
 
+## Animated "Explore all tools" button — 2026-10-02 (Claude)
+
+At the user's request, the homepage hero button "Explore all 45 tools" is now animated:
+- A red light circles its border every 3.2 s.
+- Its arrow nudges forward and slides on hover or focus.
+- It uses pure CSS transforms (`.explore-cta` in `globals.css`) and holds still for reduced-motion users.
+- It is homepage-only: the `animatedExplore` prop on `QuickStartDropzone` turns it on.
+- Test: `home-marquee.spec.ts`.
+
 ## Live-server deployment kit — 2026-10-02 (Claude)
 
 The user is moving to a live server, so the convert tools must work there without local setup.

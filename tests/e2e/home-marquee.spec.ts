@@ -38,3 +38,29 @@ test('the tool strip stays still and scrollable with reduced motion', async ({ p
   // No horizontal page scroll from the strip.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test('the "Explore all tools" button animates, and holds still with reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const button = page.getByRole('link', { name: /^Explore all \d+ tools$/ });
+  await expect(button).toHaveAttribute('href', '/tools');
+  // Animations on the button, its border light (::before) and the arrow.
+  const running = () =>
+    button.evaluate((el) =>
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.playState === 'running')
+        .map((a) => (a as CSSAnimation).animationName)
+        .sort(),
+    );
+  expect(await running()).toEqual(['explore-cta-nudge', 'explore-cta-orbit']);
+  // The border light really moves.
+  const angle = () => button.evaluate((el) => getComputedStyle(el, '::before').transform);
+  const first = await angle();
+  await page.waitForTimeout(400);
+  expect(await angle()).not.toBe(first);
+  // The spinning light never widens the page.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await running()).toEqual([]);
+});

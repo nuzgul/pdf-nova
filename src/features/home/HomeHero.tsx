@@ -34,7 +34,7 @@ export function HomeHero() {
           protection. Explore the full directory to find the right tool for the job.
         </p>
 
-        <QuickStartDropzone toolCount={TOOLS.length} suggestions={quickStartSuggestions()} />
+        <QuickStartDropzone toolCount={TOOLS.length} suggestions={quickStartSuggestions()} animatedExplore />
         <ToolMarquee />
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-4 text-label-md text-on-surface-variant sm:gap-8">
