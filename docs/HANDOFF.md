@@ -2,6 +2,13 @@
 
 _Last updated: 2026-10-02 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
 
+## Next task: deploy to the owner's VPS under /pdf-nova — 2026-10-03
+
+The owner is moving to a local Claude Code session. **Read [SESSION_SUMMARY.md](./SESSION_SUMMARY.md)
+first.** It has the target (https://mwt-services.fr/pdf-nova on a shared OVH VPS with other sites), the
+constraints, the open decisions and the step-by-step plan. The plan covers base-path support, shared-host
+compose and proxy rules, and the server steps. No code for it has been committed yet.
+
 ## Animated "Explore all tools" button — 2026-10-02 (Claude)
 
 At the user's request, the homepage hero button "Explore all 45 tools" is now animated:
