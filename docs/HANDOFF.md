@@ -67,9 +67,13 @@ code is uploaded from the owner's PC over SSH (no deploy key).
 - Fixed after go-live: HSTS sent `includeSubDomains`, which would break `www.` and `mail.mwt-services.fr` (no
   matching certificate). Under a base path HSTS is now `max-age=63072000` only (also clears the flag in browsers).
   Gotenberg limited to 1 CPU in `compose.shared.yml` (2-core shared server).
+- Fixed locally, not deployed: `/pricing` was 380 px wide at 375 px (the 384 px header glow). Its wrapper now has
+  `overflow-x-clip`; screenshots before/after are pixel-identical at 375 and 1440 px. The mobile e2e overflow checks
+  compared against `innerWidth`, which phone emulation stretches to the overflowing width, so they never failed; they
+  now use `documentElement.clientWidth`, and `responsive.mobile.spec.ts` also runs every page at 375 px.
 - Open: add `Sitemap: https://mwt-services.fr/pdf-nova/sitemap.xml` to the root `robots.txt`; redeploy to put the
-  per-IP rate limit live (committed locally, see top section); `/pricing` overflows by 5 px at 375 px (decorative blob); `/vendor/*` served
-  with `max-age=0`; IPv6, Firefox/Safari and the other in-browser tools not exercised live.
+  per-IP rate limit and the `/pricing` fix live (committed locally); `/vendor/*` served with `max-age=0`; IPv6,
+  Firefox/Safari and the other in-browser tools not exercised live.
 
 ## Animated "Explore all tools" button — 2026-10-02 (Claude)
 

@@ -76,7 +76,8 @@ export default function PricingPage() {
   const { free, pro, enterprise } = PLANS;
 
   return (
-    <div className="px-4 pb-10 sm:px-6">
+    // overflow-x-clip: the 384px header glow is wider than a 375px phone; clip it at the screen edge.
+    <div className="overflow-x-clip px-4 pb-10 sm:px-6">
       <JsonLd
         data={[
           breadcrumbJsonLd([

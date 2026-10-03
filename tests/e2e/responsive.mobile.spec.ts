@@ -34,7 +34,9 @@ test('editor text controls and saved output work at phone width', async ({ page 
   await tool.getByLabel('Text', { exact: true }).fill('Approved on mobile');
   await page.keyboard.press('Escape');
   await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    )
     .toBeLessThanOrEqual(0);
   const pending = page.waitForEvent('download');
   await tool.getByRole('button', { name: 'Save & Download' }).click();
@@ -47,10 +49,17 @@ test('editor text controls and saved output work at phone width', async ({ page 
 });
 
 test('no horizontal page scroll at phone width', async ({ page }) => {
-  for (const path of PAGES) {
-    await page.goto(path);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, path).toBeLessThanOrEqual(0);
+  // Pixel 7 is 412 px wide; also check 375 px (iPhone SE/mini), where /pricing used to overflow by 5 px.
+  const { width, height } = page.viewportSize()!;
+  for (const w of [width, 375]) {
+    await page.setViewportSize({ width: w, height });
+    for (const path of PAGES) {
+      await page.goto(path);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${path} at ${w}px`).toBeLessThanOrEqual(0);
+    }
   }
 });
 

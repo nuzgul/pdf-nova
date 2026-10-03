@@ -22,7 +22,11 @@ test('new local workspaces expose settings without overflowing a phone', async (
       await expect(tool.getByLabel('Field name', { exact: true })).toBeVisible();
     }
     await expect
-      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), { message: route })
+      .poll(
+        () =>
+          page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+        { message: route },
+      )
       .toBeLessThanOrEqual(0);
   }
 });
@@ -37,6 +41,8 @@ test('Create PDF generates a real document at phone width', async ({ page }) => 
   const bytes = await readFile((await (await pending).path())!);
   expect((await PDFDocument.load(bytes)).getTitle()).toBe('Created on a phone');
   await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    )
     .toBeLessThanOrEqual(0);
 });
