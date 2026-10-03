@@ -67,10 +67,23 @@ import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
 import { PageStage, translate, type Tool } from './PageStage';
 import { SignatureDialog, type SignatureImage } from './SignatureDialog';
-import { pageTextRuns, type TextRun } from './text-runs';
+import {
+  documentPalette,
+  pageTextRuns,
+  releaseScans,
+  rememberRuns,
+  type RunCache,
+  type TextRun,
+} from './text-runs';
 import { useHistory } from './useHistory';
 
 type Mode = 'edit' | 'annotate' | 'sign';
+
+/** A library font face as libraryFont() returns it (with the weight it actually has). */
+type LibraryFace = EmbeddedFont & { weight: number };
+
+const RUN_PAGES = 8;
+const NO_PAGES = new Map<number, TextRun[]>();
 
 interface ToolDef {
   id: Tool | 'image' | 'signature' | 'date' | 'redact';
@@ -228,7 +241,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     else if (!selectedIds.includes(id)) setSelectedIds([id]);
   }
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [runs, setRuns] = useState<{ page: number; runs: TextRun[] } | null>(null);
+  const [runCache, setRunCache] = useState<RunCache>({ file: null, pages: NO_PAGES });
+  const cachedPages = file && runCache.file === file.file ? runCache.pages : NO_PAGES;
+  const pageRuns = cachedPages.get(page);
+  const palette = useMemo(() => documentPalette(cachedPages.values()), [cachedPages]);
   const [sigOpen, setSigOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -276,15 +292,40 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     }
   }, [file, pageSize, fitWidth]);
 
-  // Existing text lines for the Edit Text tool (current page, loaded on demand).
+  // Existing text for the Edit Text tool: read per page on demand, the last RUN_PAGES pages used kept.
+  const recentPages = useRef<number[]>([]);
   useEffect(() => {
-    if ((tool !== 'edit-text' && tool !== 'select') || !file || runs?.page === page) return;
+    if ((tool !== 'edit-text' && tool !== 'select') || !file) return;
+    recentPages.current = [...recentPages.current.filter((p) => p !== page), page].slice(-RUN_PAGES);
+    if (pageRuns) return;
+    const source = file.file;
+    const store = (runs: TextRun[]) => {
+      const recent = recentPages.current;
+      setRunCache((cache) => rememberRuns(cache, source, page, runs, recent));
+    };
     let cancelled = false;
-    pageTextRuns(file.file, page).then((r) => !cancelled && setRuns({ page, runs: r }));
+    pageTextRuns(source, page)
+      .then((runs) => !cancelled && store(runs))
+      .catch(() => {
+        if (cancelled) return;
+        store([]);
+        setNotice(
+          'The existing text on this page could not be read. You can still add text and other objects.',
+        );
+      });
     return () => {
       cancelled = true;
     };
-  }, [tool, file, page, runs?.page]);
+  }, [tool, file, page, pageRuns]);
+
+  // The engine worker keeps a parsed copy of the document for text detection: free it with the file.
+  const source = file?.file;
+  useEffect(
+    () => () => {
+      if (source) releaseScans(source);
+    },
+    [source],
+  );
 
   const update = useCallback(
     (next: EditorObject, preview = false, mergeKey?: string) => {
@@ -444,10 +485,14 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
    * enough for the original lines in the replacement font, so the line breaks
    * stay where they were until the text is edited.
    */
-  function liftedObjects(run: TextRun, background: string, font?: EmbeddedFont, library?: string) {
+  function liftedObjects(run: TextRun, background: string, font?: LibraryFace, library?: string) {
     const measure = spacedMeasure(measureFor(run.font, run.bold, run.italic, font), run.letterSpacing);
     const widest = Math.max(...run.lines.map((l) => measure(l.text, run.size)));
-    const inner = (run.lines.length > 1 ? widest : Math.max(widest, run.w)) + 1;
+    // Justified lines are stretched to the box, so the box keeps the original column width.
+    const inner =
+      run.align === 'justify'
+        ? Math.max(widest, run.w)
+        : (run.lines.length > 1 ? widest : Math.max(widest, run.w)) + 1;
     let w = inner + TEXT_PADDING * 2;
     const x =
       run.align === 'center'
@@ -460,7 +505,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     if (run.lines.length === 1 && run.align === 'left' && pageSize) {
       const top = run.y;
       const bottom = run.y + run.h;
-      const next = (runs?.page === page ? runs.runs : [])
+      const next = (pageRuns ?? [])
         .filter((r) => r !== run && r.x >= run.x + run.w && r.y < bottom && r.y + r.h > top)
         .map((r) => r.x - 6);
       const limit = Math.min(pageSize.w - 18, ...next);
@@ -485,6 +530,13 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         sourceFont: run.sourceFont,
         styleWarning: warnings.length ? warnings.join(' ') : undefined,
         embeddedFont: font,
+        // The detected original style, carried with the replacement (see TextObject).
+        weight: font?.weight,
+        fill: run.fill,
+        wordSpacing: run.wordSpacing,
+        hScale: run.hScale,
+        dir: run.dir,
+        ...(run.alpha !== undefined && run.alpha < 1 ? { opacity: run.alpha } : {}),
       }),
       x,
       w,
@@ -516,21 +568,30 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     return undefined;
   }
 
+  /** The library face closest to a run's weight; a bold run never gets a regular-only family's face. */
+  async function matchedFace(name: string, run: TextRun): Promise<LibraryFace> {
+    const weight = run.weight ?? (run.bold ? 700 : 400);
+    const face = await libraryFont(name, weight, run.italic);
+    if (weight >= 600 && face.weight < 600) throw new Error('This family has no bold face.');
+    return face;
+  }
+
   // Load matching library fonts as soon as a page's text is read, so a drag can use them at once.
-  const fontCache = useRef(new Map<string, EmbeddedFont>());
-  const fontKey = (name: string, bold: boolean, italic: boolean) => `${name}|${bold}|${italic}`;
+  const fontCache = useRef(new Map<string, LibraryFace>());
+  const fontKey = (name: string, run: TextRun) =>
+    `${name}|${run.weight ?? (run.bold ? 700 : 400)}|${run.italic}`;
   useEffect(() => {
-    for (const run of runs?.runs ?? []) {
+    for (const run of pageRuns ?? []) {
       const match = libraryMatch(run.sourceFont);
-      const key = match && fontKey(match, run.bold, run.italic);
+      const key = match && fontKey(match, run);
       if (!match || !key || fontCache.current.has(key)) continue;
-      libraryFont(match, run.bold, run.italic)
+      matchedFace(match, run)
         .then((font) => fontCache.current.set(key, font))
         .catch(() => {
           /* Keep the disclosed standard-font fallback. */
         });
     }
-  }, [runs]);
+  }, [pageRuns]);
 
   const REPLACE_NOTICE =
     'Replacing text: the original is covered with the page colour and your text is placed on top. The original remains in the file — use Redact PDF to remove it.';
@@ -538,8 +599,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   /** Click on existing text: replace it and start typing. */
   async function onPickRun(run: TextRun, background = '#ffffff') {
     const match = libraryMatch(run.sourceFont);
-    let font = match ? fontCache.current.get(fontKey(match, run.bold, run.italic)) : undefined;
-    if (match && !font) font = await libraryFont(match, run.bold, run.italic).catch(() => undefined);
+    let font = match ? fontCache.current.get(fontKey(match, run)) : undefined;
+    if (match && !font) font = await matchedFace(match, run).catch(() => undefined);
     const { cover, text } = liftedObjects(run, background, font, match);
     insert([cover, text], text.id, true);
     setTool('select');
@@ -549,7 +610,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   /** Drag on existing text: replace it as a preview; the move that follows commits both as one step. */
   function onLiftRun(run: TextRun, background: string): EditorObject {
     const match = libraryMatch(run.sourceFont);
-    const font = match ? fontCache.current.get(fontKey(match, run.bold, run.italic)) : undefined;
+    const font = match ? fontCache.current.get(fontKey(match, run)) : undefined;
     const { cover, text } = liftedObjects(run, background, font, match);
     history.preview((list) => [...list, cover, text]);
     setSelectedId(text.id);
@@ -761,7 +822,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     setEditingId(null);
     setSizes([]);
     setPage(0);
-    setRuns(null);
+    setRunCache({ file: null, pages: NO_PAGES });
     setNotice(null);
   }
 
@@ -997,7 +1058,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                       }
                       editingId={editingId}
                       tool={tool}
-                      textRuns={runs?.page === page ? runs.runs : []}
+                      textRuns={pageRuns ?? []}
                       onSelect={selectObject}
                       onPreview={(o) => update(o, true)}
                       onCommit={history.commit}
@@ -1088,6 +1149,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     o={(selected ?? toolDefaults[tool])!}
                     defaults={!selected}
                     pageCount={pageCount}
+                    documentColors={palette}
                     onChange={(o, mergeKey) =>
                       selected
                         ? update(o, false, mergeKey)

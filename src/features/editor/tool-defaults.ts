@@ -80,9 +80,13 @@ export function applyToolDefaults(object: EditorObject, defaults?: EditorObject)
     'role',
     'text',
   ]);
+  // A replaced text object's ties to the original PDF text are not a style to reuse.
+  const original = new Set(['fill', 'pdfFont', 'coverId', 'removal', 'sourceFont', 'styleWarning']);
   const properties = Object.fromEntries(
     Object.entries(defaults).filter(
-      ([key]) => !geometry.has(key) || (key === 'text' && object.type === 'note'),
+      ([key]) =>
+        (!geometry.has(key) || (key === 'text' && object.type === 'note')) &&
+        !(defaults.type === 'text' && original.has(key)),
     ),
   );
   return { ...object, ...properties } as EditorObject;

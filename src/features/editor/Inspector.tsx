@@ -25,6 +25,7 @@ import {
   type FontFamily,
   type LinkTarget,
 } from '@/lib/pdf/editor-model';
+import { parseFontName } from '@/lib/pdf/font-names';
 import { cn } from '@/lib/utils/cn';
 import { withBox } from './PageStage';
 import { unsupportedChars } from './fonts';
@@ -238,7 +239,11 @@ export function Inspector({
               {fontError}
             </p>
           )}
-          {o.sourceFont && <p className="text-body-sm">Original font: {o.sourceFont}</p>}
+          {o.sourceFont && (
+            <p className="text-body-sm" title={o.sourceFont}>
+              Original font: {parseFontName(o.sourceFont).display}
+            </p>
+          )}
           {o.styleWarning && <p className="text-body-sm text-on-surface-variant">{o.styleWarning}</p>}
           {!defaults && (
             <label className="text-label-md">
@@ -324,12 +329,14 @@ export function Inspector({
               { value: 'left', label: 'Left' },
               { value: 'center', label: 'Center' },
               { value: 'right', label: 'Right' },
+              { value: 'justify', label: 'Justify' },
             ]}
           />
           <ColorField
             label="Color"
             value={o.color}
-            onChange={(c) => set({ color: c ?? '#000000' })}
+            // A picked colour replaces the PDF's original colour space and components.
+            onChange={(c) => set({ color: c ?? '#000000', fill: undefined })}
             opacity={o.opacity ?? 1}
             onOpacity={(opacity) => set({ opacity })}
             documentColors={documentColors}
