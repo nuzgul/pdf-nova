@@ -3,6 +3,8 @@
 # PDF NOW web — working notes for Claude Code
 
 Read the top of `docs/HANDOFF.md` first (newest entries, ~80 lines); grep the rest only when needed.
+Deploy (OVH VPS, mwt-services.fr/pdf-nova), owner decisions and Windows gotchas (not auto-loaded in this folder):
+`C:\Users\NazGouL\.claude\projects\F--claude\memory\pdf-nova-web.md` — read it before any deploy/server work.
 Keep command output short: pipe builds/tests through `tail -40` or filter for errors.
 
 ## Commands
