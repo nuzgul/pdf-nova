@@ -1,200 +1,1937 @@
 [
   {
     "id": "arimo",
-    "name": "Arimo",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "arimo-latin-400-italic.woff",
-      "arimo-latin-400-normal.woff",
-      "arimo-latin-700-italic.woff",
-      "arimo-latin-700-normal.woff"
+    "version": "Version 1.341",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/arimo",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "arimo-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 40888,
+        "postscriptName": "Arimo-Italic"
+      },
+      {
+        "file": "arimo-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 37328,
+        "postscriptName": "Arimo-Regular"
+      },
+      {
+        "file": "arimo-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 43164,
+        "postscriptName": "Arimo-MediumItalic"
+      },
+      {
+        "file": "arimo-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 39196,
+        "postscriptName": "Arimo-Medium"
+      },
+      {
+        "file": "arimo-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 43136,
+        "postscriptName": "Arimo-SemiBoldItalic"
+      },
+      {
+        "file": "arimo-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 39208,
+        "postscriptName": "Arimo-SemiBold"
+      },
+      {
+        "file": "arimo-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 41100,
+        "postscriptName": "Arimo-BoldItalic"
+      },
+      {
+        "file": "arimo-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 37560,
+        "postscriptName": "Arimo-Bold"
+      }
     ]
   },
   {
     "id": "tinos",
-    "name": "Tinos",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "tinos-latin-400-italic.woff",
-      "tinos-latin-400-normal.woff",
-      "tinos-latin-700-italic.woff",
-      "tinos-latin-700-normal.woff"
+    "version": "Version 1.340",
+    "method": "subset",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/tinos",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "tinos-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 39660,
+        "postscriptName": "Tinos-Italic"
+      },
+      {
+        "file": "tinos-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 34452,
+        "postscriptName": "Tinos-Regular"
+      },
+      {
+        "file": "tinos-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 39388,
+        "postscriptName": "Tinos-BoldItalic"
+      },
+      {
+        "file": "tinos-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 37716,
+        "postscriptName": "Tinos-Bold"
+      }
     ]
   },
   {
     "id": "cousine",
-    "name": "Cousine",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "cousine-latin-400-italic.woff",
-      "cousine-latin-400-normal.woff",
-      "cousine-latin-700-italic.woff",
-      "cousine-latin-700-normal.woff"
+    "version": "Version 1.241",
+    "method": "subset",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/cousine",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "cousine-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 32744,
+        "postscriptName": "Cousine-Italic"
+      },
+      {
+        "file": "cousine-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 29704,
+        "postscriptName": "Cousine-Regular"
+      },
+      {
+        "file": "cousine-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 32896,
+        "postscriptName": "Cousine-BoldItalic"
+      },
+      {
+        "file": "cousine-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 29892,
+        "postscriptName": "Cousine-Bold"
+      }
     ]
   },
   {
     "id": "carlito",
-    "name": "Carlito",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "carlito-latin-400-italic.woff",
-      "carlito-latin-400-normal.woff",
-      "carlito-latin-700-italic.woff",
-      "carlito-latin-700-normal.woff"
+    "version": "Version 1.104",
+    "method": "fontsource-5.3.0-latin",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt", "LICENSE"],
+    "reservedFontNames": ["Carlito"],
+    "source": "Fontsource 5.3.0",
+    "coverage": ["latin"],
+    "faces": [
+      {
+        "file": "carlito-latin-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 24056,
+        "postscriptName": "Carlito-Italic"
+      },
+      {
+        "file": "carlito-latin-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 22880,
+        "postscriptName": "Carlito-Regular"
+      },
+      {
+        "file": "carlito-latin-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 24624,
+        "postscriptName": "Carlito-BoldItalic"
+      },
+      {
+        "file": "carlito-latin-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 23376,
+        "postscriptName": "Carlito-Bold"
+      }
     ]
   },
   {
     "id": "caladea",
-    "name": "Caladea",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "caladea-latin-400-italic.woff",
-      "caladea-latin-400-normal.woff",
-      "caladea-latin-700-italic.woff",
-      "caladea-latin-700-normal.woff"
+    "version": "Version 1.001",
+    "method": "subset",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/caladea",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "caladea-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 25004,
+        "postscriptName": "Caladea-Italic"
+      },
+      {
+        "file": "caladea-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 23772,
+        "postscriptName": "Caladea-Regular"
+      },
+      {
+        "file": "caladea-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 24852,
+        "postscriptName": "Caladea-BoldItalic"
+      },
+      {
+        "file": "caladea-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 23644,
+        "postscriptName": "Caladea-Bold"
+      }
     ]
   },
   {
-    "id": "lato",
-    "name": "Lato",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "lato-latin-400-italic.woff",
-      "lato-latin-400-normal.woff",
-      "lato-latin-700-italic.woff",
-      "lato-latin-700-normal.woff"
-    ]
-  },
-  {
-    "id": "open-sans",
-    "name": "Open Sans",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "open-sans-latin-400-italic.woff",
-      "open-sans-latin-400-normal.woff",
-      "open-sans-latin-700-italic.woff",
-      "open-sans-latin-700-normal.woff"
-    ]
-  },
-  {
-    "id": "noto-sans",
-    "name": "Noto Sans",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "noto-sans-latin-400-italic.woff",
-      "noto-sans-latin-400-normal.woff",
-      "noto-sans-latin-700-italic.woff",
-      "noto-sans-latin-700-normal.woff"
-    ]
-  },
-  {
-    "id": "noto-serif",
-    "name": "Noto Serif",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "noto-serif-latin-400-italic.woff",
-      "noto-serif-latin-400-normal.woff",
-      "noto-serif-latin-700-italic.woff",
-      "noto-serif-latin-700-normal.woff"
-    ]
-  },
-  {
-    "id": "nunito",
-    "name": "Nunito",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "nunito-latin-400-italic.woff",
-      "nunito-latin-400-normal.woff",
-      "nunito-latin-700-italic.woff",
-      "nunito-latin-700-normal.woff"
-    ]
-  },
-  {
-    "id": "merriweather",
-    "name": "Merriweather",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "merriweather-latin-400-italic.woff",
-      "merriweather-latin-400-normal.woff",
-      "merriweather-latin-700-italic.woff",
-      "merriweather-latin-700-normal.woff"
-    ]
-  },
-  {
-    "id": "libre-baskerville",
-    "name": "Libre Baskerville",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "libre-baskerville-latin-400-italic.woff",
-      "libre-baskerville-latin-400-normal.woff",
-      "libre-baskerville-latin-700-italic.woff",
-      "libre-baskerville-latin-700-normal.woff"
-    ]
-  },
-  {
-    "id": "montserrat",
-    "name": "Montserrat",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "montserrat-latin-400-italic.woff",
-      "montserrat-latin-400-normal.woff",
-      "montserrat-latin-700-italic.woff",
-      "montserrat-latin-700-normal.woff"
-    ]
-  },
-  {
-    "id": "source-code-pro",
-    "name": "Source Code Pro",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "source-code-pro-latin-400-italic.woff",
-      "source-code-pro-latin-400-normal.woff",
-      "source-code-pro-latin-700-italic.woff",
-      "source-code-pro-latin-700-normal.woff"
+    "id": "gelasio",
+    "version": "Version 1.008",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/gelasio",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "gelasio-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 38400,
+        "postscriptName": "Gelasio-Italic"
+      },
+      {
+        "file": "gelasio-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 35080,
+        "postscriptName": "Gelasio-Regular"
+      },
+      {
+        "file": "gelasio-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 39904,
+        "postscriptName": "Gelasio-MediumItalic"
+      },
+      {
+        "file": "gelasio-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 36660,
+        "postscriptName": "Gelasio-Medium"
+      },
+      {
+        "file": "gelasio-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 40060,
+        "postscriptName": "Gelasio-SemiBoldItalic"
+      },
+      {
+        "file": "gelasio-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 36872,
+        "postscriptName": "Gelasio-SemiBold"
+      },
+      {
+        "file": "gelasio-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 38660,
+        "postscriptName": "Gelasio-BoldItalic"
+      },
+      {
+        "file": "gelasio-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 35416,
+        "postscriptName": "Gelasio-Bold"
+      }
     ]
   },
   {
     "id": "roboto-mono",
-    "name": "Roboto Mono",
-    "version": "5.3.0",
-    "files": [
-      "LICENSE",
-      "roboto-mono-latin-400-italic.woff",
-      "roboto-mono-latin-400-normal.woff",
-      "roboto-mono-latin-700-italic.woff",
-      "roboto-mono-latin-700-normal.woff"
+    "version": "Version 3.001",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/robotomono",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "roboto-mono-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 23876,
+        "postscriptName": "RobotoMono-LightItalic"
+      },
+      {
+        "file": "roboto-mono-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 21860,
+        "postscriptName": "RobotoMono-Light"
+      },
+      {
+        "file": "roboto-mono-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 23636,
+        "postscriptName": "RobotoMono-Italic"
+      },
+      {
+        "file": "roboto-mono-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 21196,
+        "postscriptName": "RobotoMono-Regular"
+      },
+      {
+        "file": "roboto-mono-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 24128,
+        "postscriptName": "RobotoMono-MediumItalic"
+      },
+      {
+        "file": "roboto-mono-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 21684,
+        "postscriptName": "RobotoMono-Medium"
+      },
+      {
+        "file": "roboto-mono-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 24076,
+        "postscriptName": "RobotoMono-SemiBoldItalic"
+      },
+      {
+        "file": "roboto-mono-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 21752,
+        "postscriptName": "RobotoMono-SemiBold"
+      },
+      {
+        "file": "roboto-mono-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 23800,
+        "postscriptName": "RobotoMono-BoldItalic"
+      },
+      {
+        "file": "roboto-mono-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 21368,
+        "postscriptName": "RobotoMono-Bold"
+      }
+    ]
+  },
+  {
+    "id": "source-code-pro",
+    "version": "Version 1.062, Version 2.042",
+    "method": "upstream",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": ["Source"],
+    "source": "https://github.com/adobe-fonts/source-code-pro/releases/download/2.042R-u/1.062R-i/1.026R-vf/WOFF-source-code-pro-2.042R-u_1.062R-i_1.026Rvf.zip",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "source-code-pro-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 78944,
+        "postscriptName": "SourceCodePro-LightIt"
+      },
+      {
+        "file": "source-code-pro-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 92584,
+        "postscriptName": "SourceCodePro-Light"
+      },
+      {
+        "file": "source-code-pro-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 79448,
+        "postscriptName": "SourceCodePro-It"
+      },
+      {
+        "file": "source-code-pro-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 95532,
+        "postscriptName": "SourceCodePro-Regular"
+      },
+      {
+        "file": "source-code-pro-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 80012,
+        "postscriptName": "SourceCodePro-MediumIt"
+      },
+      {
+        "file": "source-code-pro-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 95500,
+        "postscriptName": "SourceCodePro-Medium"
+      },
+      {
+        "file": "source-code-pro-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 80812,
+        "postscriptName": "SourceCodePro-SemiboldIt"
+      },
+      {
+        "file": "source-code-pro-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 95972,
+        "postscriptName": "SourceCodePro-Semibold"
+      },
+      {
+        "file": "source-code-pro-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 80944,
+        "postscriptName": "SourceCodePro-BoldIt"
+      },
+      {
+        "file": "source-code-pro-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 96216,
+        "postscriptName": "SourceCodePro-Bold"
+      }
+    ]
+  },
+  {
+    "id": "noto-sans-mono",
+    "version": "Version 2.014",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/notosansmono",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "noto-sans-mono-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 32764,
+        "postscriptName": "NotoSansMono-Light"
+      },
+      {
+        "file": "noto-sans-mono-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 32028,
+        "postscriptName": "NotoSansMono-Regular"
+      },
+      {
+        "file": "noto-sans-mono-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 32668,
+        "postscriptName": "NotoSansMono-Medium"
+      },
+      {
+        "file": "noto-sans-mono-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 32688,
+        "postscriptName": "NotoSansMono-SemiBold"
+      },
+      {
+        "file": "noto-sans-mono-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 32176,
+        "postscriptName": "NotoSansMono-Bold"
+      },
+      {
+        "file": "noto-sans-mono-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 32808,
+        "postscriptName": "NotoSansMono-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "noto-sans-arabic",
+    "version": "Version 2.012",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/notosansarabic",
+    "coverage": ["latin", "arabic"],
+    "faces": [
+      {
+        "file": "noto-sans-arabic-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 62084,
+        "postscriptName": "NotoSansArabic-Light"
+      },
+      {
+        "file": "noto-sans-arabic-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 59364,
+        "postscriptName": "NotoSansArabic-Regular"
+      },
+      {
+        "file": "noto-sans-arabic-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 63380,
+        "postscriptName": "NotoSansArabic-Medium"
+      },
+      {
+        "file": "noto-sans-arabic-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 63528,
+        "postscriptName": "NotoSansArabic-SemiBold"
+      },
+      {
+        "file": "noto-sans-arabic-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 60460,
+        "postscriptName": "NotoSansArabic-Bold"
+      },
+      {
+        "file": "noto-sans-arabic-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 64268,
+        "postscriptName": "NotoSansArabic-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "noto-naskh-arabic",
+    "version": "Version 2.021",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/notonaskharabic",
+    "coverage": ["latin", "arabic"],
+    "faces": [
+      {
+        "file": "noto-naskh-arabic-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 65276,
+        "postscriptName": "NotoNaskhArabic-Regular"
+      },
+      {
+        "file": "noto-naskh-arabic-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 68708,
+        "postscriptName": "NotoNaskhArabic-Medium"
+      },
+      {
+        "file": "noto-naskh-arabic-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 68868,
+        "postscriptName": "NotoNaskhArabic-SemiBold"
+      },
+      {
+        "file": "noto-naskh-arabic-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 66336,
+        "postscriptName": "NotoNaskhArabic-Bold"
+      }
+    ]
+  },
+  {
+    "id": "inter",
+    "version": "Version 4.001",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/inter",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "inter-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 52760,
+        "postscriptName": "Inter-LightItalic"
+      },
+      {
+        "file": "inter-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 49564,
+        "postscriptName": "Inter-Light"
+      },
+      {
+        "file": "inter-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 51680,
+        "postscriptName": "Inter-Italic"
+      },
+      {
+        "file": "inter-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 48452,
+        "postscriptName": "Inter-Regular"
+      },
+      {
+        "file": "inter-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 53116,
+        "postscriptName": "Inter-MediumItalic"
+      },
+      {
+        "file": "inter-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 49688,
+        "postscriptName": "Inter-Medium"
+      },
+      {
+        "file": "inter-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 53280,
+        "postscriptName": "Inter-SemiBoldItalic"
+      },
+      {
+        "file": "inter-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 49980,
+        "postscriptName": "Inter-SemiBold"
+      },
+      {
+        "file": "inter-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 53416,
+        "postscriptName": "Inter-BoldItalic"
+      },
+      {
+        "file": "inter-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 49988,
+        "postscriptName": "Inter-Bold"
+      },
+      {
+        "file": "inter-800-italic.woff",
+        "weight": 800,
+        "style": "italic",
+        "bytes": 53528,
+        "postscriptName": "Inter-ExtraBoldItalic"
+      },
+      {
+        "file": "inter-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 50124,
+        "postscriptName": "Inter-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "roboto",
+    "version": "Version 3.015",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/roboto",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "roboto-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 28600,
+        "postscriptName": "Roboto-LightItalic"
+      },
+      {
+        "file": "roboto-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 26044,
+        "postscriptName": "Roboto-Light"
+      },
+      {
+        "file": "roboto-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 28460,
+        "postscriptName": "Roboto-Italic"
+      },
+      {
+        "file": "roboto-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 25780,
+        "postscriptName": "Roboto-Regular"
+      },
+      {
+        "file": "roboto-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 28912,
+        "postscriptName": "Roboto-MediumItalic"
+      },
+      {
+        "file": "roboto-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 26188,
+        "postscriptName": "Roboto-Medium"
+      },
+      {
+        "file": "roboto-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 28996,
+        "postscriptName": "Roboto-SemiBoldItalic"
+      },
+      {
+        "file": "roboto-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 26296,
+        "postscriptName": "Roboto-SemiBold"
+      },
+      {
+        "file": "roboto-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 29020,
+        "postscriptName": "Roboto-BoldItalic"
+      },
+      {
+        "file": "roboto-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 26380,
+        "postscriptName": "Roboto-Bold"
+      },
+      {
+        "file": "roboto-800-italic.woff",
+        "weight": 800,
+        "style": "italic",
+        "bytes": 28996,
+        "postscriptName": "Roboto-ExtraBoldItalic"
+      },
+      {
+        "file": "roboto-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 26296,
+        "postscriptName": "Roboto-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "open-sans",
+    "version": "Version 3.003",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/opensans",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "open-sans-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 24220,
+        "postscriptName": "OpenSans-LightItalic"
+      },
+      {
+        "file": "open-sans-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 22372,
+        "postscriptName": "OpenSans-Light"
+      },
+      {
+        "file": "open-sans-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 24108,
+        "postscriptName": "OpenSans-Italic"
+      },
+      {
+        "file": "open-sans-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 22396,
+        "postscriptName": "OpenSans-Regular"
+      },
+      {
+        "file": "open-sans-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 24272,
+        "postscriptName": "OpenSans-MediumItalic"
+      },
+      {
+        "file": "open-sans-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 22496,
+        "postscriptName": "OpenSans-Medium"
+      },
+      {
+        "file": "open-sans-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 24036,
+        "postscriptName": "OpenSans-SemiBoldItalic"
+      },
+      {
+        "file": "open-sans-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 22256,
+        "postscriptName": "OpenSans-SemiBold"
+      },
+      {
+        "file": "open-sans-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 23048,
+        "postscriptName": "OpenSans-BoldItalic"
+      },
+      {
+        "file": "open-sans-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 21628,
+        "postscriptName": "OpenSans-Bold"
+      },
+      {
+        "file": "open-sans-800-italic.woff",
+        "weight": 800,
+        "style": "italic",
+        "bytes": 23560,
+        "postscriptName": "OpenSans-ExtraBoldItalic"
+      },
+      {
+        "file": "open-sans-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 22124,
+        "postscriptName": "OpenSans-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "lato",
+    "version": "Version 1.104",
+    "method": "fontsource-5.3.0-latin",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt", "LICENSE"],
+    "reservedFontNames": ["Lato"],
+    "source": "Fontsource 5.3.0",
+    "coverage": ["latin"],
+    "faces": [
+      {
+        "file": "lato-latin-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 18588,
+        "postscriptName": "Lato-Italic"
+      },
+      {
+        "file": "lato-latin-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 17452,
+        "postscriptName": "Lato-Regular"
+      },
+      {
+        "file": "lato-latin-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 18564,
+        "postscriptName": "Lato-BoldItalic"
+      },
+      {
+        "file": "lato-latin-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 17624,
+        "postscriptName": "Lato-Bold"
+      }
+    ]
+  },
+  {
+    "id": "montserrat",
+    "version": "Version 9.000",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/montserrat",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "montserrat-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 38492,
+        "postscriptName": "Montserrat-LightItalic"
+      },
+      {
+        "file": "montserrat-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 36172,
+        "postscriptName": "Montserrat-Light"
+      },
+      {
+        "file": "montserrat-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 38540,
+        "postscriptName": "Montserrat-Italic"
+      },
+      {
+        "file": "montserrat-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 36416,
+        "postscriptName": "Montserrat-Regular"
+      },
+      {
+        "file": "montserrat-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 38640,
+        "postscriptName": "Montserrat-MediumItalic"
+      },
+      {
+        "file": "montserrat-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 36412,
+        "postscriptName": "Montserrat-Medium"
+      },
+      {
+        "file": "montserrat-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 39136,
+        "postscriptName": "Montserrat-SemiBoldItalic"
+      },
+      {
+        "file": "montserrat-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 36996,
+        "postscriptName": "Montserrat-SemiBold"
+      },
+      {
+        "file": "montserrat-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 39644,
+        "postscriptName": "Montserrat-BoldItalic"
+      },
+      {
+        "file": "montserrat-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 37416,
+        "postscriptName": "Montserrat-Bold"
+      },
+      {
+        "file": "montserrat-800-italic.woff",
+        "weight": 800,
+        "style": "italic",
+        "bytes": 40180,
+        "postscriptName": "Montserrat-ExtraBoldItalic"
+      },
+      {
+        "file": "montserrat-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 37932,
+        "postscriptName": "Montserrat-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "poppins",
+    "version": "4.004",
+    "method": "subset",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/poppins",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "poppins-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 16016,
+        "postscriptName": "Poppins-LightItalic"
+      },
+      {
+        "file": "poppins-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 14636,
+        "postscriptName": "Poppins-Light"
+      },
+      {
+        "file": "poppins-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 15836,
+        "postscriptName": "Poppins-Italic"
+      },
+      {
+        "file": "poppins-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 14664,
+        "postscriptName": "Poppins-Regular"
+      },
+      {
+        "file": "poppins-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 15592,
+        "postscriptName": "Poppins-MediumItalic"
+      },
+      {
+        "file": "poppins-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 14440,
+        "postscriptName": "Poppins-Medium"
+      },
+      {
+        "file": "poppins-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 15976,
+        "postscriptName": "Poppins-SemiBoldItalic"
+      },
+      {
+        "file": "poppins-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 14740,
+        "postscriptName": "Poppins-SemiBold"
+      },
+      {
+        "file": "poppins-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 15704,
+        "postscriptName": "Poppins-BoldItalic"
+      },
+      {
+        "file": "poppins-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 14472,
+        "postscriptName": "Poppins-Bold"
+      },
+      {
+        "file": "poppins-800-italic.woff",
+        "weight": 800,
+        "style": "italic",
+        "bytes": 15848,
+        "postscriptName": "Poppins-ExtraBoldItalic"
+      },
+      {
+        "file": "poppins-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 14584,
+        "postscriptName": "Poppins-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "nunito",
+    "version": "Version 3.602",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/nunito",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "nunito-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 32724,
+        "postscriptName": "Nunito-LightItalic"
+      },
+      {
+        "file": "nunito-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 30572,
+        "postscriptName": "Nunito-Light"
+      },
+      {
+        "file": "nunito-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 33200,
+        "postscriptName": "Nunito-Italic"
+      },
+      {
+        "file": "nunito-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 31084,
+        "postscriptName": "Nunito-Regular"
+      },
+      {
+        "file": "nunito-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 33388,
+        "postscriptName": "Nunito-MediumItalic"
+      },
+      {
+        "file": "nunito-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 31268,
+        "postscriptName": "Nunito-Medium"
+      },
+      {
+        "file": "nunito-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 33384,
+        "postscriptName": "Nunito-SemiBoldItalic"
+      },
+      {
+        "file": "nunito-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 31308,
+        "postscriptName": "Nunito-SemiBold"
+      },
+      {
+        "file": "nunito-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 32620,
+        "postscriptName": "Nunito-BoldItalic"
+      },
+      {
+        "file": "nunito-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 30660,
+        "postscriptName": "Nunito-Bold"
+      },
+      {
+        "file": "nunito-800-italic.woff",
+        "weight": 800,
+        "style": "italic",
+        "bytes": 33644,
+        "postscriptName": "Nunito-ExtraBoldItalic"
+      },
+      {
+        "file": "nunito-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 31444,
+        "postscriptName": "Nunito-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "source-sans-3",
+    "version": "Version 3.052",
+    "method": "upstream",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": ["Source"],
+    "source": "https://github.com/adobe-fonts/source-sans/releases/download/3.052R/WOFF-source-sans-3.052R.zip",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "source-sans-3-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 144500,
+        "postscriptName": "SourceSans3-LightIt"
+      },
+      {
+        "file": "source-sans-3-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 183248,
+        "postscriptName": "SourceSans3-Light"
+      },
+      {
+        "file": "source-sans-3-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 146396,
+        "postscriptName": "SourceSans3-It"
+      },
+      {
+        "file": "source-sans-3-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 188176,
+        "postscriptName": "SourceSans3-Regular"
+      },
+      {
+        "file": "source-sans-3-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 147676,
+        "postscriptName": "SourceSans3-MediumIt"
+      },
+      {
+        "file": "source-sans-3-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 187704,
+        "postscriptName": "SourceSans3-Medium"
+      },
+      {
+        "file": "source-sans-3-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 148220,
+        "postscriptName": "SourceSans3-SemiboldIt"
+      },
+      {
+        "file": "source-sans-3-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 187328,
+        "postscriptName": "SourceSans3-Semibold"
+      },
+      {
+        "file": "source-sans-3-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 147176,
+        "postscriptName": "SourceSans3-BoldIt"
+      },
+      {
+        "file": "source-sans-3-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 188544,
+        "postscriptName": "SourceSans3-Bold"
+      }
+    ]
+  },
+  {
+    "id": "noto-sans",
+    "version": "Version 2.015",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/notosans",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "noto-sans-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 40648,
+        "postscriptName": "NotoSans-LightItalic"
+      },
+      {
+        "file": "noto-sans-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 37928,
+        "postscriptName": "NotoSans-Light"
+      },
+      {
+        "file": "noto-sans-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 39124,
+        "postscriptName": "NotoSans-Italic"
+      },
+      {
+        "file": "noto-sans-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 37352,
+        "postscriptName": "NotoSans-Regular"
+      },
+      {
+        "file": "noto-sans-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 40720,
+        "postscriptName": "NotoSans-MediumItalic"
+      },
+      {
+        "file": "noto-sans-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 38964,
+        "postscriptName": "NotoSans-Medium"
+      },
+      {
+        "file": "noto-sans-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 40988,
+        "postscriptName": "NotoSans-SemiBoldItalic"
+      },
+      {
+        "file": "noto-sans-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 39160,
+        "postscriptName": "NotoSans-SemiBold"
+      },
+      {
+        "file": "noto-sans-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 40196,
+        "postscriptName": "NotoSans-BoldItalic"
+      },
+      {
+        "file": "noto-sans-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 38664,
+        "postscriptName": "NotoSans-Bold"
+      },
+      {
+        "file": "noto-sans-800-italic.woff",
+        "weight": 800,
+        "style": "italic",
+        "bytes": 41160,
+        "postscriptName": "NotoSans-ExtraBoldItalic"
+      },
+      {
+        "file": "noto-sans-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 39436,
+        "postscriptName": "NotoSans-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "work-sans",
+    "version": "Version 2.012",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/worksans",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "work-sans-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 37476,
+        "postscriptName": "WorkSans-LightItalic"
+      },
+      {
+        "file": "work-sans-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 38452,
+        "postscriptName": "WorkSans-Light"
+      },
+      {
+        "file": "work-sans-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 35828,
+        "postscriptName": "WorkSans-Italic"
+      },
+      {
+        "file": "work-sans-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 36836,
+        "postscriptName": "WorkSans-Regular"
+      },
+      {
+        "file": "work-sans-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 38012,
+        "postscriptName": "WorkSans-MediumItalic"
+      },
+      {
+        "file": "work-sans-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 38936,
+        "postscriptName": "WorkSans-Medium"
+      },
+      {
+        "file": "work-sans-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 38228,
+        "postscriptName": "WorkSans-SemiBoldItalic"
+      },
+      {
+        "file": "work-sans-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 39336,
+        "postscriptName": "WorkSans-SemiBold"
+      },
+      {
+        "file": "work-sans-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 38008,
+        "postscriptName": "WorkSans-BoldItalic"
+      },
+      {
+        "file": "work-sans-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 39524,
+        "postscriptName": "WorkSans-Bold"
+      },
+      {
+        "file": "work-sans-800-italic.woff",
+        "weight": 800,
+        "style": "italic",
+        "bytes": 38028,
+        "postscriptName": "WorkSans-ExtraBoldItalic"
+      },
+      {
+        "file": "work-sans-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 39504,
+        "postscriptName": "WorkSans-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "noto-serif",
+    "version": "Version 2.013, Version 2.015",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/notoserif",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "noto-serif-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 46316,
+        "postscriptName": "NotoSerif-LightItalic"
+      },
+      {
+        "file": "noto-serif-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 43360,
+        "postscriptName": "NotoSerif-Light"
+      },
+      {
+        "file": "noto-serif-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 43472,
+        "postscriptName": "NotoSerif-Italic"
+      },
+      {
+        "file": "noto-serif-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 40592,
+        "postscriptName": "NotoSerif-Regular"
+      },
+      {
+        "file": "noto-serif-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 45508,
+        "postscriptName": "NotoSerif-MediumItalic"
+      },
+      {
+        "file": "noto-serif-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 43380,
+        "postscriptName": "NotoSerif-Medium"
+      },
+      {
+        "file": "noto-serif-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 45684,
+        "postscriptName": "NotoSerif-SemiBoldItalic"
+      },
+      {
+        "file": "noto-serif-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 43704,
+        "postscriptName": "NotoSerif-SemiBold"
+      },
+      {
+        "file": "noto-serif-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 43888,
+        "postscriptName": "NotoSerif-BoldItalic"
+      },
+      {
+        "file": "noto-serif-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 43148,
+        "postscriptName": "NotoSerif-Bold"
+      },
+      {
+        "file": "noto-serif-800-italic.woff",
+        "weight": 800,
+        "style": "italic",
+        "bytes": 46856,
+        "postscriptName": "NotoSerif-ExtraBoldItalic"
+      },
+      {
+        "file": "noto-serif-800-normal.woff",
+        "weight": 800,
+        "style": "normal",
+        "bytes": 44072,
+        "postscriptName": "NotoSerif-ExtraBold"
+      }
+    ]
+  },
+  {
+    "id": "source-serif-4",
+    "version": "Version 4.005",
+    "method": "upstream",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": ["Source"],
+    "source": "https://github.com/adobe-fonts/source-serif/releases/download/4.005R/source-serif-4.005_WOFF.zip",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "source-serif-4-300-italic.woff",
+        "weight": 300,
+        "style": "italic",
+        "bytes": 81316,
+        "postscriptName": "SourceSerif4-LightIt"
+      },
+      {
+        "file": "source-serif-4-300-normal.woff",
+        "weight": 300,
+        "style": "normal",
+        "bytes": 108124,
+        "postscriptName": "SourceSerif4-Light"
+      },
+      {
+        "file": "source-serif-4-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 78076,
+        "postscriptName": "SourceSerif4-It"
+      },
+      {
+        "file": "source-serif-4-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 103704,
+        "postscriptName": "SourceSerif4-Regular"
+      },
+      {
+        "file": "source-serif-4-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 82640,
+        "postscriptName": "SourceSerif4-SemiboldIt"
+      },
+      {
+        "file": "source-serif-4-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 110080,
+        "postscriptName": "SourceSerif4-Semibold"
+      },
+      {
+        "file": "source-serif-4-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 82576,
+        "postscriptName": "SourceSerif4-BoldIt"
+      },
+      {
+        "file": "source-serif-4-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 110632,
+        "postscriptName": "SourceSerif4-Bold"
+      }
+    ]
+  },
+  {
+    "id": "merriweather",
+    "version": "Version 2.100, Version 2.101",
+    "method": "fontsource-5.3.0-latin",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt", "LICENSE"],
+    "reservedFontNames": ["Merriweather"],
+    "source": "Fontsource 5.3.0",
+    "coverage": ["latin"],
+    "faces": [
+      {
+        "file": "merriweather-latin-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 71092,
+        "postscriptName": "Merriweather-Italic"
+      },
+      {
+        "file": "merriweather-latin-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 66996,
+        "postscriptName": "Merriweather-Regular"
+      },
+      {
+        "file": "merriweather-latin-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 70772,
+        "postscriptName": "Merriweather-BoldItalic"
+      },
+      {
+        "file": "merriweather-latin-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 66668,
+        "postscriptName": "Merriweather-Bold"
+      }
+    ]
+  },
+  {
+    "id": "libre-baskerville",
+    "version": "Version 2.005",
+    "method": "fontsource-5.3.0-latin",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt", "LICENSE"],
+    "reservedFontNames": ["Libre Baskerville"],
+    "source": "Fontsource 5.3.0",
+    "coverage": ["latin"],
+    "faces": [
+      {
+        "file": "libre-baskerville-latin-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 26384,
+        "postscriptName": "LibreBaskerville-Italic"
+      },
+      {
+        "file": "libre-baskerville-latin-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 24300,
+        "postscriptName": "LibreBaskerville-Regular"
+      },
+      {
+        "file": "libre-baskerville-latin-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 26644,
+        "postscriptName": "LibreBaskerville-BoldItalic"
+      },
+      {
+        "file": "libre-baskerville-latin-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 24948,
+        "postscriptName": "LibreBaskerville-Bold"
+      }
+    ]
+  },
+  {
+    "id": "lora",
+    "version": "Version 3.021",
+    "method": "wrap",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": ["Lora"],
+    "source": "https://github.com/cyrealtype/Lora-Cyrillic/releases/download/v3.021/Lora.zip",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "lora-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 101608,
+        "postscriptName": "Lora-Italic"
+      },
+      {
+        "file": "lora-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 95552,
+        "postscriptName": "Lora-Regular"
+      },
+      {
+        "file": "lora-500-italic.woff",
+        "weight": 500,
+        "style": "italic",
+        "bytes": 108020,
+        "postscriptName": "Lora-MediumItalic"
+      },
+      {
+        "file": "lora-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 106776,
+        "postscriptName": "Lora-Medium"
+      },
+      {
+        "file": "lora-600-italic.woff",
+        "weight": 600,
+        "style": "italic",
+        "bytes": 108176,
+        "postscriptName": "Lora-SemiBoldItalic"
+      },
+      {
+        "file": "lora-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 106928,
+        "postscriptName": "Lora-SemiBold"
+      },
+      {
+        "file": "lora-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 104592,
+        "postscriptName": "Lora-BoldItalic"
+      },
+      {
+        "file": "lora-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 104936,
+        "postscriptName": "Lora-Bold"
+      }
+    ]
+  },
+  {
+    "id": "playfair-display",
+    "version": "Version 1.202",
+    "method": "upstream",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": ["Playfair Display"],
+    "source": "https://raw.githubusercontent.com/clauseggers/Playfair/6e115d70ee7ff6ed887babf3829ccd1de65fd2bd/fonts/WOFF",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "playfair-display-400-italic.woff",
+        "weight": 400,
+        "style": "italic",
+        "bytes": 100600,
+        "postscriptName": "PlayfairDisplay-Italic"
+      },
+      {
+        "file": "playfair-display-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 94180,
+        "postscriptName": "PlayfairDisplay-Regular"
+      },
+      {
+        "file": "playfair-display-700-italic.woff",
+        "weight": 700,
+        "style": "italic",
+        "bytes": 104264,
+        "postscriptName": "PlayfairDisplay-BoldItalic"
+      },
+      {
+        "file": "playfair-display-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 99456,
+        "postscriptName": "PlayfairDisplay-Bold"
+      }
     ]
   },
   {
     "id": "caveat",
-    "name": "Caveat",
-    "version": "5.3.0",
-    "files": ["LICENSE", "caveat-latin-400-normal.woff", "caveat-latin-700-normal.woff"]
+    "version": "Version 2.000",
+    "method": "instance",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/caveat",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "caveat-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 69716,
+        "postscriptName": "Caveat-Regular"
+      },
+      {
+        "file": "caveat-500-normal.woff",
+        "weight": 500,
+        "style": "normal",
+        "bytes": 73364,
+        "postscriptName": "Caveat-Medium"
+      },
+      {
+        "file": "caveat-600-normal.woff",
+        "weight": 600,
+        "style": "normal",
+        "bytes": 73676,
+        "postscriptName": "Caveat-SemiBold"
+      },
+      {
+        "file": "caveat-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 72920,
+        "postscriptName": "Caveat-Bold"
+      }
+    ]
   },
   {
     "id": "dancing-script",
-    "name": "Dancing Script",
-    "version": "5.3.0",
-    "files": ["LICENSE", "dancing-script-latin-400-normal.woff", "dancing-script-latin-700-normal.woff"]
+    "version": "Version 2.001",
+    "method": "fontsource-5.3.0-latin",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt", "LICENSE"],
+    "reservedFontNames": ["Dancing Script"],
+    "source": "Fontsource 5.3.0",
+    "coverage": ["latin"],
+    "faces": [
+      {
+        "file": "dancing-script-latin-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 29132,
+        "postscriptName": "DancingScript-Regular"
+      },
+      {
+        "file": "dancing-script-latin-700-normal.woff",
+        "weight": 700,
+        "style": "normal",
+        "bytes": 30632,
+        "postscriptName": "DancingScript-Bold"
+      }
+    ]
   },
   {
     "id": "pacifico",
-    "name": "Pacifico",
-    "version": "5.3.0",
-    "files": ["LICENSE", "pacifico-latin-400-normal.woff"]
+    "version": "Version 3.001",
+    "method": "subset",
+    "license": "OFL-1.1",
+    "licenseFiles": ["OFL.txt"],
+    "reservedFontNames": [],
+    "source": "https://raw.githubusercontent.com/google/fonts/9710da1eacb3be272583c3224dcb70f9da6eadbb/ofl/pacifico",
+    "coverage": ["latin", "latin-ext"],
+    "faces": [
+      {
+        "file": "pacifico-400-normal.woff",
+        "weight": 400,
+        "style": "normal",
+        "bytes": 42392,
+        "postscriptName": "Pacifico-Regular"
+      }
+    ]
   }
 ]
