@@ -1,5 +1,21 @@
 # Handoff — PDF NOVA web
 
+## ▶ When the owner says "proceed" — Edit Text upgrade is PAUSED (2026-10-03 18:41)
+- Source of truth is again **`F:\claude\pdf-nova`** (2026-10-04: merged everything from the temporary C: rescue clone
+  `C:\Users\NazGouL\dev\pdf-nova`; don't work there any more). Verified after the merge: typecheck, lint, 532 unit tests,
+  production build all green.
+- Done and committed: Edit Text foundations (font-name parser, content-stream interpreter, PDF font descriptors,
+  30-family OFL font library, Inspector controls, test harness) merged from `et/*`, then integration steps:
+  worker `scanPageText`, detection join, justified/RTL/rotated paragraphs (up to 1adc70d).
+- In progress when paused: the next integration step (FontResolver, lift, exact export reusing the PDF's own font).
+  Saved UNTESTED on branch **`wip/edit-text-integration`** (46366ca) — merge it, then finish and verify it.
+- Remaining plan: exact-font export → Inspector auto-fill + font picker (document fonts first) + font upload → longer
+  text / rotated / Arabic → **real removal of the old text** (owner approved) → verify every save by reopening the PDF →
+  3 reviewers (PDF correctness, editor controls, security/speed) → fixes → final check → deploy ONLY with the owner's OK.
+  Plan detail: `docs/edit-text/PLAN.md`. Then a 12-point report.
+- Queued AFTER Edit Text: the "PRODUCTION / LIVE-WEBSITE phase" request of 2026-10-03 13:00 (accounts, payments, ads,
+  security…). Full text: `docs/history/owner-requests.md`. Owner: "all I care now is the online version".
+
 _Last updated: 2026-10-03 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
 
 ## Edit Text detection reads the PDF's own text state — 2026-10-03 (Claude, plan steps S6–S8)
