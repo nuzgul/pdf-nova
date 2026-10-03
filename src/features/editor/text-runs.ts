@@ -3,7 +3,7 @@ import type { TextItem, TextStyle } from 'pdfjs-dist/types/src/display/api';
 import type { FontFamily, TextFill } from '@/lib/pdf/editor-model';
 import { fileBytes, PdfTaskError, runPdfTask } from '@/lib/pdf/client';
 import { parseFontName, type ParsedFontName } from '@/lib/pdf/font-names';
-import type { PdfFontDescriptor } from '@/lib/pdf/pdf-fonts';
+import { reusableGlyphs, type PdfFontDescriptor } from '@/lib/pdf/pdf-fonts';
 import { loadPdfJs, openPdf } from '@/lib/pdf/render';
 import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
 import { saneMetrics, toParagraphs, type TextParagraph, type TextSegment } from './paragraphs';
@@ -179,11 +179,8 @@ function segmentOf(
   const fill: TextFill | undefined = show?.fill.hex
     ? { space: show.fill.space, comps: show.fill.comps, ...(show.fill.name ? { name: show.fill.name } : {}) }
     : undefined;
-  const standard = !descriptor?.embedded && /^(Helvetica|Times|Courier)(-|$)/i.test(name.postscriptName);
+  // The font itself is resolved when the text is lifted (font-resolver.ts), which discloses any fallback.
   const warnings = [
-    !standard
-      ? `Original font: ${fontLabel}. Using ${family} with matching weight and slant; embedded font reuse is not supported.`
-      : undefined,
     !show?.fill.hex && !paint
       ? 'Text color could not be matched reliably; check the replacement before saving.'
       : show && !show.fill.hex
@@ -212,12 +209,33 @@ function segmentOf(
     renderMode: show?.renderMode ?? paint?.renderMode ?? 0,
     pdfFont:
       show?.font && show.resource && descriptor
-        ? { descriptorId: show.font, resourceName: show.resource, objectRef: descriptor.ref, path: show.path }
+        ? {
+            descriptorId: show.font,
+            resourceName: show.resource,
+            objectRef: descriptor.ref,
+            path: show.path,
+            label: fontLabel,
+            glyphs: glyphsOf(descriptor),
+            pdfjsFont: it.fontName,
+          }
         : undefined,
     dir: it.dir === 'rtl' ? 'rtl' : 'ltr',
     ...(ascent !== undefined ? { ascent, descent } : {}),
     styleWarning: warnings.length ? warnings.join(' ') : undefined,
   };
+}
+
+const glyphTables = new WeakMap<PdfFontDescriptor, Record<string, readonly [number, number]> | undefined>();
+/**
+ * What new text can be written with in a font of the page (shared by every run in that font). Only fonts
+ * referenced indirectly qualify: the export finds the font again by its object reference.
+ */
+function glyphsOf(d: PdfFontDescriptor) {
+  if (!glyphTables.has(d)) {
+    const glyphs = d.ref ? reusableGlyphs(d) : null;
+    glyphTables.set(d, glyphs?.size ? Object.fromEntries(glyphs) : undefined);
+  }
+  return glyphTables.get(d);
 }
 
 /** Standard PDF family for the fallback font, from the name and the descriptor's flags. */

@@ -41,11 +41,14 @@ function Preview({ name, onChoose }: { name: string; onChoose: (name: string) =>
 }
 export function FontLibrary({
   value,
+  label,
   bold,
   italic,
   onChange,
 }: {
   value?: EmbeddedFont;
+  /** Shown instead of the face's name (the PDF's own font). */
+  label?: string;
   bold: boolean;
   italic: boolean;
   onChange: (font: EmbeddedFont) => void;
@@ -75,7 +78,9 @@ export function FontLibrary({
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-2 rounded-lg bg-surface-container-low px-3 py-2 text-left text-on-surface transition-colors hover:bg-surface-container"
       >
-        <span className="truncate">Font Library{value ? `: ${value.name}` : ''}</span>
+        <span className="truncate">
+          Font Library{label ? `: ${label}` : value ? `: ${value.name}` : ''}
+        </span>
         <span
           aria-hidden="true"
           className={open ? 'rotate-180 transition-transform' : 'transition-transform'}

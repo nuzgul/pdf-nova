@@ -81,7 +81,16 @@ export function applyToolDefaults(object: EditorObject, defaults?: EditorObject)
     'text',
   ]);
   // A replaced text object's ties to the original PDF text are not a style to reuse.
-  const original = new Set(['fill', 'pdfFont', 'coverId', 'removal', 'sourceFont', 'styleWarning']);
+  const original = new Set([
+    'fill',
+    'pdfFont',
+    'fontStatus',
+    'fontLabel',
+    'coverId',
+    'removal',
+    'sourceFont',
+    'styleWarning',
+  ]);
   const properties = Object.fromEntries(
     Object.entries(defaults).filter(
       ([key]) =>

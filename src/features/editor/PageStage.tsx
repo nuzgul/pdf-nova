@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { inkBounds, type Box, type EditorObject } from '@/lib/pdf/editor-model';
 import { openPdf } from '@/lib/pdf/render';
-import { fontCss } from './font-library';
-import { CSS_FONT } from './fonts';
+import { textCss } from './fonts';
 import { ObjectShape } from './ObjectShape';
 import { ic_drag_indicator } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -647,13 +646,12 @@ export function PageStage(props: StageProps) {
             width: editing.w * zoom,
             height: editing.h * zoom,
             padding: 2 * zoom,
-            fontFamily: fontCss(editing.embeddedFont) ?? CSS_FONT[editing.font],
+            ...textCss(editing),
             fontSize: editing.size * zoom,
             lineHeight: editing.lineHeight ?? 1.25,
             letterSpacing: (editing.letterSpacing ?? 0) * zoom,
+            wordSpacing: (editing.wordSpacing ?? 0) * zoom || undefined,
             opacity: editing.opacity ?? 1,
-            fontWeight: editing.bold ? 700 : 400,
-            fontStyle: editing.italic ? 'italic' : 'normal',
             textAlign: editing.align,
             color: editing.color,
             transform: editing.rotation ? `rotate(${editing.rotation}deg)` : undefined,
