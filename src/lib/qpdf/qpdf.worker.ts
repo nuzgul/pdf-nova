@@ -8,8 +8,9 @@ import createModule from '@neslinesli93/qpdf-wasm';
 import type { QpdfInstance, QpdfLoader } from './engine';
 import { inspect, protect, SecurityError, unlock } from './security';
 import type { SecurityRequest, SecurityResponse } from './client';
+import { withBasePath } from '@/config/base-path';
 
-const wasmUrl = new URL('/vendor/qpdf/qpdf.wasm', self.location.origin).href;
+const wasmUrl = new URL(withBasePath('/vendor/qpdf/qpdf.wasm'), self.location.origin).href;
 let compiled: Promise<WebAssembly.Module> | null = null;
 
 function compile(): Promise<WebAssembly.Module> {

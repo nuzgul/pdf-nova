@@ -1,5 +1,6 @@
 import type { Font } from '@pdf-lib/fontkit';
 import type { EmbeddedFont } from '@/lib/pdf/editor-model';
+import { withBasePath } from '@/config/base-path';
 
 export const FONT_LIBRARY = [
   'Arimo',
@@ -70,7 +71,9 @@ export async function libraryFont(name: string, bold = false, italic = false): P
       id,
       (async () => {
         const response = await fetch(
-          `/fonts/library/${family}/${family}-latin-${bold ? 700 : 400}-${italic ? 'italic' : 'normal'}.woff`,
+          withBasePath(
+            `/fonts/library/${family}/${family}-latin-${bold ? 700 : 400}-${italic ? 'italic' : 'normal'}.woff`,
+          ),
         );
         if (!response.ok) throw new Error('This font could not be loaded.');
         return prepare({

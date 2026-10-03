@@ -27,7 +27,8 @@ export default defineConfig({
   ],
   webServer: {
     command: `npx next start -p ${PORT}`,
-    url: `http://localhost:${PORT}`,
+    // A build with NEXT_PUBLIC_BASE_PATH (see base-path.spec.ts) answers 404 at the domain root.
+    url: `http://localhost:${PORT}${process.env.NEXT_PUBLIC_BASE_PATH?.trim().replace(/\/+$/, '') ?? ''}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

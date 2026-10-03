@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getDocumentChanges, setNavigationGuard, useActiveDocument } from '@/lib/files/document-session';
+import { stripBasePath } from '@/config/base-path';
 
 export function DocumentSessionGuard() {
   const router = useRouter();
@@ -47,7 +48,7 @@ export function DocumentSessionGuard() {
       setPending({
         action: () =>
           url.origin === location.origin
-            ? router.push(url.pathname + url.search + url.hash)
+            ? router.push(stripBasePath(url.pathname) + url.search + url.hash)
             : location.assign(url.href),
       });
     };

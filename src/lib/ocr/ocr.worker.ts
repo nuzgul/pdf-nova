@@ -1,6 +1,7 @@
 import type { Worker as TesseractWorker } from 'tesseract.js';
 import type { OcrEngine, OcrLanguage, OcrWord } from './tesseract';
-const abs = (path: string) => new URL(path, self.location.origin).href;
+import { withBasePath } from '@/config/base-path';
+const abs = (path: string) => new URL(withBasePath(path), self.location.origin).href;
 let engine: OcrEngine | undefined;
 // Own the Tesseract child worker inside a dedicated supervisor. Terminating this
 // worker also stops its descendants, including while createWorker is still pending.

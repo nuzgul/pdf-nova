@@ -6,6 +6,7 @@ import { SvgIcon } from '@/components/icons/SvgIcon';
 import { prepareImage } from '@/lib/files/images';
 import { signatureVault as savedStore } from '@/lib/files/signature-vault';
 import { cn } from '@/lib/utils/cn';
+import { withBasePath } from '@/config/base-path';
 
 export interface SignatureImage {
   bytes: Uint8Array;
@@ -32,7 +33,7 @@ const INKS = ['#111827', '#1d4ed8', '#1e3a8a'];
 
 async function loadFont(family: string, url: string): Promise<void> {
   if ([...document.fonts].some((f) => f.family === family && f.status === 'loaded')) return;
-  const face = new FontFace(family, `url(${url})`);
+  const face = new FontFace(family, `url(${withBasePath(url)})`);
   await face.load();
   document.fonts.add(face);
 }

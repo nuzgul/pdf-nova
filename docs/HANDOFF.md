@@ -1,13 +1,34 @@
 # Handoff — PDF NOVA web
 
-_Last updated: 2026-10-02 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
+_Last updated: 2026-10-03 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
 
-## Next task: deploy to the owner's VPS under /pdf-nova — 2026-10-03
+## Site in a folder (/pdf-nova) — 2026-10-03 (Claude, local session)
 
-The owner is moving to a local Claude Code session. **Read [SESSION_SUMMARY.md](./SESSION_SUMMARY.md)
-first.** It has the target (https://mwt-services.fr/pdf-nova on a shared OVH VPS with other sites), the
-constraints, the open decisions and the step-by-step plan. The plan covers base-path support, shared-host
-compose and proxy rules, and the server steps. No code for it has been committed yet.
+Step A and B of [SESSION_SUMMARY.md](./SESSION_SUMMARY.md) are done; step C (the server) is next.
+Owner's answers: **PDF → PDF/A is Free** (`convert.pdfa` moved in `plans.ts`), install folder `/var/www/pdf-nova`,
+code is uploaded from the owner's PC over SSH (no deploy key).
+
+- **`NEXT_PUBLIC_BASE_PATH`** (build time, e.g. `/pdf-nova`; empty = domain root): `src/config/base-path.ts`
+  (`normalizeBasePath`, `BASE_PATH`, `withBasePath`, `stripBasePath`) feeds `basePath` in `next.config.ts`.
+  Hand-built URLs use `withBasePath`: API client, tool index, pdf.js/qpdf/tesseract assets, library and signature
+  fonts, the homepage emblem image, manifest, robots. `siteConfig.url` = origin + base path, so canonical, OG,
+  JSON-LD and sitemap URLs follow; `absoluteUrl('/')` is `https://mwt-services.fr/pdf-nova` (no slash).
+- **Apple icon is now a static `src/app/apple-icon.png`** (the same pixels the old `apple-icon.tsx` drew):
+  Turbopack left generated icon links without the base path.
+- **Server files:** `compose.shared.yml` (app + Gotenberg, no Caddy, app on `127.0.0.1:${APP_PORT}`),
+  `deploy/subpath.env.example`, guide [DEPLOY_SUBPATH.md](./DEPLOY_SUBPATH.md) with Apache/Nginx rules and undo.
+  `compose.yml` passes the base path in `BUILD_SETTINGS`; the Docker health check uses it.
+- **Verified on Windows:** typecheck, lint, 218 unit tests (with `--maxWorkers=2`; more workers time out here).
+  Base-path build: `tests/e2e/base-path.spec.ts` 5/6 pass (every page, prefixed links, SEO URLs, manifest,
+  PDF→JPG, Protect, editor library font, typed signature). Root build: 44 passed, 1 failed (OCR, see below) in seo, pdf-assets, security,
+  editor, convert-stamp, home, document-session, workspace and api specs.
+- **OCR fails in Chrome/Edge on the owner's PC only:** Kaspersky answers `204` with no body for
+  `/vendor/tessdata/*.traineddata.gz`. The server sends the file (curl, and the Claude app's own browser, where
+  OCR under `/pdf-nova` read the test text correctly). Re-check OCR on the live site from a PC without Kaspersky.
+- Git Bash rewrites `/pdf-nova` in env vars into a Windows path; build from PowerShell or set
+  `MSYS2_ENV_CONV_EXCL=NEXT_PUBLIC_BASE_PATH`. `normalizeBasePath` rejects the rewritten value.
+- Not verified here: `compose.shared.yml` (no Docker on this PC; run `docker compose -f compose.shared.yml config`
+  on the server first).
 
 ## Animated "Explore all tools" button — 2026-10-02 (Claude)
 

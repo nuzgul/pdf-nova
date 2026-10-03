@@ -1,3 +1,4 @@
+import { BASE_PATH } from './base-path';
 import { resolveSiteUrl } from './site-url';
 
 // Direct env references are required for Next.js to inline these public build-time settings.
@@ -15,10 +16,10 @@ export const siteConfig = {
   description:
     'Edit, convert, merge, split, compress, sign and organize PDFs online. Core tools run entirely in your browser, so your files stay on your device.',
   /**
-   * Canonical origin. Must be set in production via NEXT_PUBLIC_SITE_URL
-   * (e.g. https://www.example.com — no trailing slash).
+   * Canonical site URL: the origin from NEXT_PUBLIC_SITE_URL (e.g. https://www.example.com) plus
+   * NEXT_PUBLIC_BASE_PATH when the site lives in a folder. No trailing slash.
    */
-  url: siteUrl.url,
+  url: siteUrl.url + BASE_PATH,
   /** False for local builds and explicitly disabled previews, regardless of individual page status. */
   allowIndexing: siteUrl.allowIndexing,
   locale: 'en_US',
@@ -29,5 +30,7 @@ export const siteConfig = {
 
 export function absoluteUrl(pathname = '/'): string {
   if (/^https?:\/\//.test(pathname)) return pathname;
-  return `${siteConfig.url}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
+  const path = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  // Under a base path the home page is /pdf-nova; Next.js redirects /pdf-nova/ there.
+  return BASE_PATH && path === '/' ? siteConfig.url : `${siteConfig.url}${path}`;
 }

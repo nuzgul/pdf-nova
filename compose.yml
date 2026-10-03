@@ -17,7 +17,7 @@ services:
       args:
         # Rebuilds the site when a build-relevant setting in .env changes. Keys only appear as names.
         BUILD_SETTINGS: >-
-          ${NEXT_PUBLIC_SITE_URL:-}|${NEXT_PUBLIC_ALLOW_INDEXING:-}|${NEXT_PUBLIC_TWITTER_HANDLE:-}|${ANONYMOUS_PLAN:-}|${GOTENBERG_URL:+gotenberg}|${LIBREOFFICE_PATH:+libreoffice}|${CLOUDCONVERT_API_KEY:+cloudconvert}|${ANTHROPIC_API_KEY:+ai}|${PROCESSING_SERVICE_URL:+processing}|${SIGNING_SERVICE_URL:+signing}
+          ${NEXT_PUBLIC_SITE_URL:-}|${NEXT_PUBLIC_BASE_PATH:-}|${NEXT_PUBLIC_ALLOW_INDEXING:-}|${NEXT_PUBLIC_TWITTER_HANDLE:-}|${ANONYMOUS_PLAN:-}|${GOTENBERG_URL:+gotenberg}|${LIBREOFFICE_PATH:+libreoffice}|${CLOUDCONVERT_API_KEY:+cloudconvert}|${ANTHROPIC_API_KEY:+ai}|${PROCESSING_SERVICE_URL:+processing}|${SIGNING_SERVICE_URL:+signing}
     env_file: .env
     restart: unless-stopped
     depends_on:

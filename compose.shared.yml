@@ -1,0 +1,32 @@
+# PDF NOVA on a server that already runs other websites (Apache or Nginx keeps ports 80/443).
+# Same app and Gotenberg as compose.yml, without Caddy. The app listens on 127.0.0.1 only;
+# the existing web server proxies one folder (e.g. /pdf-nova) to it. Guide: docs/DEPLOY_SUBPATH.md.
+#
+#   cp deploy/subpath.env.example .env      # then edit .env
+#   docker compose -f compose.shared.yml up -d --build
+name: pdf-nova
+
+services:
+  app:
+    extends:
+      file: compose.yml
+      service: app
+    depends_on:
+      gotenberg:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${APP_PORT:?Set APP_PORT in .env (a free local port, e.g. 3107)}:3000'
+
+  gotenberg:
+    extends:
+      file: compose.yml
+      service: gotenberg
+
+secrets:
+  app_env:
+    file: .env
+
+networks:
+  web: {}
+  converter:
+    internal: true

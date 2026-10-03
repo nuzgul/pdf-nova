@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { normalizeBasePath } from './src/config/base-path';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -43,6 +44,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // The Docker image runs the minimal standalone server (see Dockerfile); `npm start` stays as is.
   ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
+  basePath: normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH),
   reactStrictMode: true,
   poweredByHeader: false,
   turbopack: {

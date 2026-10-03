@@ -10,7 +10,6 @@ import { makePdf } from './fixtures';
 // GOTENBERG_URL covers every case here; LIBREOFFICE_PATH covers the Office formats only.
 const gotenberg = Boolean(process.env.GOTENBERG_URL?.trim());
 const office = gotenberg || Boolean(process.env.LIBREOFFICE_PATH?.trim());
-const proVisitors = ['pro', 'enterprise'].includes(process.env.ANONYMOUS_PLAN?.trim() ?? 'free');
 test.describe.configure({ timeout: 120_000 });
 
 async function convert(page: Page, slug: string, tool: string, file: Parameters<Page['setInputFiles']>[1]) {
@@ -110,7 +109,6 @@ test('HTML to PDF renders the page without scripts, remote requests or local fil
 
 test('PDF to PDF/A writes PDF/A-2b identification and an output intent', async ({ page }) => {
   test.skip(!gotenberg, 'PDF to PDF/A needs GOTENBERG_URL');
-  test.skip(!proVisitors, 'PDF to PDF/A is a Pro tool; set ANONYMOUS_PLAN=pro to test it without accounts');
   const out = await convert(page, 'pdf-to-pdfa', 'PDF to PDF/A', {
     name: 'report.pdf',
     mimeType: 'application/pdf',

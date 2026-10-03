@@ -173,8 +173,8 @@ for (const path of ['/translate-pdf', '/pdf-to-pdfa']) {
   }) => {
     const cloudPlan = ['pro', 'enterprise'].includes(process.env.ANONYMOUS_PLAN?.trim() ?? 'free');
     test.skip(
-      path === '/pdf-to-pdfa' && cloudPlan && Boolean(process.env.GOTENBERG_URL?.trim()),
-      'PDF/A provider (Gotenberg) and visitor plan configured',
+      path === '/pdf-to-pdfa' && Boolean(process.env.GOTENBERG_URL?.trim()),
+      'PDF/A provider (Gotenberg) configured (PDF/A is Free)',
     );
     test.skip(
       path === '/translate-pdf' && cloudPlan && Boolean(process.env.ANTHROPIC_API_KEY?.trim()),

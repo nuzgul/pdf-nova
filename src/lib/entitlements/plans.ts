@@ -47,6 +47,8 @@ const FREE_FEATURES = [
   'convert.office-local',
   'redact.local',
   'convert.to-pdf',
+  // Runs on the owner's own Gotenberg, so it costs nothing per use (owner's decision, 2026-10-03).
+  'convert.pdfa',
   'security.protect',
   'repair',
   'edit.text',
@@ -61,7 +63,6 @@ const PRO_FEATURES = [
   ...FREE_FEATURES,
   'pages.advanced',
   'convert.from-pdf',
-  'convert.pdfa',
   'ocr',
   'security.redact',
   'sign.certified',

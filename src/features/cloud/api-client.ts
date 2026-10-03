@@ -1,4 +1,5 @@
 import { UserFacingError } from '@/features/workspace/useTask';
+import { withBasePath } from '@/config/base-path';
 
 /**
  * Browser client for the PDF NOVA API (/api/*). Errors follow the JSON contract
@@ -42,7 +43,7 @@ function fileNameFrom(disposition: string | null, fallback: string): string {
 async function send(input: string, init: RequestInit): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(input, init);
+    res = await fetch(input.startsWith('/') ? withBasePath(input) : input, init);
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new CloudApiError('NETWORK', 'Could not reach the server. Check your connection and try again.');
