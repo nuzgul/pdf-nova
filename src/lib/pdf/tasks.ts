@@ -23,6 +23,7 @@ import { redactPdf } from './redact';
 import { fillForm, readForm } from './forms';
 import { repairPdf } from './repair';
 import { analyzePdf, compressPdf, type CompressOptions } from './compress';
+import { documentFontsTask, releaseDoc, scanPageTask } from './scan-page';
 
 /**
  * Operations the PDF worker can run. Adding an entry here makes it available
@@ -53,7 +54,18 @@ export const PDF_TASKS = {
   readForm,
   fillForm,
   repair: repairPdf,
+  // Edit Text detection: pdf-lib document cached per token in the worker (see scan-page.ts).
+  scanPageText: scanPageTask,
+  documentFonts: documentFontsTask,
+  releaseDoc,
 } as const;
+
+/** Tasks that only read: their results are data, not PDFs, so output validation is skipped. */
+export const READ_ONLY_TASKS: ReadonlySet<PdfTaskName> = new Set([
+  'scanPageText',
+  'documentFonts',
+  'releaseDoc',
+]);
 
 export type PdfTaskName = keyof typeof PDF_TASKS;
 export type PdfTaskArgs<K extends PdfTaskName> = Parameters<(typeof PDF_TASKS)[K]>;

@@ -5,7 +5,9 @@ import {
   BASELINE,
   spacedMeasure,
   inkPath,
+  lineLayout,
   LINE_HEIGHT,
+  paragraphEnds,
   TEXT_PADDING,
   wrapText,
   type EditorObject,
@@ -27,6 +29,7 @@ export function TextLines({ o }: { o: TextObject }) {
   const measure = spacedMeasure(measureFor(o.font, o.bold, o.italic, o.embeddedFont), o.letterSpacing);
   const lines = wrapText(o.text, o.w, o.size, measure);
   const inner = o.w - TEXT_PADDING * 2;
+  const ends = o.align === 'justify' ? paragraphEnds(o.text, o.w, o.size, measure) : [];
   return (
     <g
       fill={o.color}
@@ -37,10 +40,10 @@ export function TextLines({ o }: { o: TextObject }) {
     >
       {lines.map((line, i) => {
         if (!line) return null;
-        const width = measure(line, o.size);
-        const x =
-          TEXT_PADDING +
-          (o.align === 'center' ? (inner - width) / 2 : o.align === 'right' ? inner - width : 0);
+        const natural = measure(line, o.size);
+        const { dx, gap } = lineLayout(o.align, inner, natural, line, ends[i] ?? true);
+        const width = gap ? inner : natural;
+        const x = TEXT_PADDING + dx;
         const y = TEXT_PADDING + i * o.size * (o.lineHeight ?? LINE_HEIGHT) + o.size * BASELINE;
         return (
           <g key={i}>
@@ -49,6 +52,7 @@ export function TextLines({ o }: { o: TextObject }) {
               x={x}
               y={y}
               letterSpacing={o.letterSpacing ?? 0}
+              wordSpacing={gap || undefined}
               textLength={width}
               lengthAdjust="spacingAndGlyphs"
               xmlSpace="preserve"

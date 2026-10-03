@@ -7,7 +7,13 @@ import { applyEdits } from './edit';
 import { addHeaderFooter } from './header-footer';
 import { PDFDocument } from 'pdf-lib';
 import { PdfOpError } from './ops';
-import { PDF_TASKS, type PdfTaskName, type PdfTaskRequest, type PdfTaskResponse } from './tasks';
+import {
+  PDF_TASKS,
+  READ_ONLY_TASKS,
+  type PdfTaskName,
+  type PdfTaskRequest,
+  type PdfTaskResponse,
+} from './tasks';
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -56,8 +62,12 @@ self.onmessage = async (event: MessageEvent<PdfTaskRequest>) => {
         : task === 'headerFooter'
           ? await addHeaderFooter(...(args as Parameters<typeof PDF_TASKS.headerFooter>), progress)
           : await fn(...(args as unknown[]));
-    await validateOutputs(result);
     const message: PdfTaskResponse = { id, ok: true, result };
+    if (READ_ONLY_TASKS.has(task)) {
+      self.postMessage(message);
+      return;
+    }
+    await validateOutputs(result);
     self.postMessage(message, [...new Set(transferables(result))]);
   } catch (err) {
     const error =

@@ -23,9 +23,11 @@ import {
   spacedMeasure,
   hexToRgb,
   inkPath,
+  lineLayout,
   LINE_HEIGHT,
   linkError,
   linkUri,
+  paragraphEnds,
   TEXT_PADDING,
   wrapText,
   type EditorObject,
@@ -115,24 +117,32 @@ async function drawText(page: PDFPage, o: TextObject, H: number, font: PDFFont):
     o.letterSpacing,
   );
   const lines = wrapText(o.text, o.w, o.size, measure);
+  const ends = o.align === 'justify' ? paragraphEnds(o.text, o.w, o.size, measure) : [];
   const fill = color(o.color);
   lines.forEach((line, i) => {
     if (!line) return;
-    const width = measure(line, o.size);
     const inner = o.w - TEXT_PADDING * 2;
-    const x =
-      o.x +
-      TEXT_PADDING +
-      (o.align === 'center' ? (inner - width) / 2 : o.align === 'right' ? inner - width : 0);
+    const natural = measure(line, o.size);
+    const { dx, gap } = lineLayout(o.align, inner, natural, line, ends[i] ?? true);
+    const width = gap ? inner : natural;
+    const x = o.x + TEXT_PADDING + dx;
     const baseline = o.y + TEXT_PADDING + i * o.size * (o.lineHeight ?? LINE_HEIGHT) + o.size * BASELINE;
     const y = H - baseline;
+    const style = { y, size: o.size, font, color: fill, opacity: o.opacity ?? 1 };
     if (o.letterSpacing) {
       let advance = 0;
       for (const char of line) {
-        page.drawText(char, { x: x + advance, y, size: o.size, font, color: fill, opacity: o.opacity ?? 1 });
-        advance += font.widthOfTextAtSize(char, o.size) + o.letterSpacing;
+        page.drawText(char, { ...style, x: x + advance });
+        advance += font.widthOfTextAtSize(char, o.size) + o.letterSpacing + (char === ' ' ? gap : 0);
       }
-    } else page.drawText(line, { x, y, size: o.size, font, color: fill, opacity: o.opacity ?? 1 });
+    } else if (gap) {
+      // Justified: whole words keep their shaping; only the spaces between them grow.
+      let start = 0;
+      line.split(' ').forEach((word, n) => {
+        if (word) page.drawText(word, { ...style, x: x + measure(line.slice(0, start), o.size) + gap * n });
+        start += word.length + 1;
+      });
+    } else page.drawText(line, { ...style, x });
     if (o.underline) {
       const uy = y - o.size * 0.12;
       page.drawLine({

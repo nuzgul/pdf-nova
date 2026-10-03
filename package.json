@@ -41,6 +41,7 @@
   },
   "devDependencies": {
     "@material-symbols/svg-400": "^0.47.5",
+    "@napi-rs/canvas": "^1.0.9",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.20.4",

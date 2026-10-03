@@ -7,8 +7,82 @@
  * The export maps them onto the page's user space (see edit.ts).
  */
 
+import type { ColorSpaceKind, Matrix } from './content-stream';
+import type { FontStretch } from './font-names';
+
 export type FontFamily = 'Helvetica' | 'Times' | 'Courier';
-export type TextAlign = 'left' | 'center' | 'right';
+export type TextAlign = 'left' | 'center' | 'right' | 'justify';
+export type TextDirection = 'ltr' | 'rtl' | 'auto';
+/** How replacement text fits its box: shrink-to-fit, fixed size, grow, or wrap. */
+export type TextOverflow = 'auto' | 'fit' | 'expand' | 'wrap';
+/** exact: the PDF's own font; matched: a metric-compatible font; fallback: closest available. */
+export type FontStatus = 'exact' | 'matched' | 'fallback';
+
+/** A colour as written in the PDF, kept so an unchanged colour exports exactly. */
+export interface TextFill {
+  space: ColorSpaceKind;
+  /** Components as written (0–1 for gray/rgb/cmyk). */
+  comps: number[];
+  /** Colour-space resource name for non-device spaces ("CS0"). */
+  name?: string;
+}
+
+/** Reference to a font resource of the source PDF (see pdf-fonts.ts PdfFontDescriptor). */
+export interface PdfFontRef {
+  /** Key of the descriptor in the document's font registry. */
+  descriptorId: string;
+  /** Resource name ("F1") in the page or form resources given by path. */
+  resourceName: string;
+  /** Indirect reference of the font dictionary ("12 0 R"), null when direct. */
+  objectRef: string | null;
+  /** Form XObject names from the page down; [] = page resources. */
+  path: string[];
+}
+
+/** What happened to the original text a replacement stands for. */
+export interface TextRemoval {
+  /** content: the original shows were removed from the content stream; cover: hidden under coverId only. */
+  method: 'content' | 'cover';
+  /** Why removal fell back to a cover, for the UI. */
+  reason?: string;
+  /** The original text shows (stream path + operator index). */
+  shows?: { path: string[]; opIndex: number }[];
+}
+
+/** Style detected for existing PDF text (positions in PDF user space). */
+export interface PdfTextStyle {
+  font: PdfFontRef | null;
+  /** /BaseFont as written, e.g. "ABCDEE+Arial-BoldMT". */
+  baseFont: string;
+  subsetTag: string | null;
+  family: string;
+  /** CSS weight 100–900. */
+  weight: number;
+  italic: boolean;
+  stretch?: FontStretch;
+  /** Font size in points as the reader sees it (Tf size × text matrix scale). */
+  size: number;
+  fill: TextFill;
+  /** "#rrggbb" for display. */
+  color: string;
+  alpha: number;
+  charSpacing: number;
+  wordSpacing: number;
+  /** Horizontal scaling in percent (Tz). */
+  hScale: number;
+  /** Multiple of size, for multi-line text. */
+  lineHeight?: number;
+  rise: number;
+  renderMode: number;
+  /** Text space → user space of the first glyph. */
+  matrix: Matrix;
+  baseline: number;
+  /** Clockwise degrees. */
+  rotation: number;
+  align: TextAlign;
+  dir: TextDirection;
+  bbox: Box;
+}
 
 interface Base {
   id: string;
@@ -51,6 +125,29 @@ export interface TextObject extends Base, Box {
   embeddedFont?: EmbeddedFont;
   sourceFont?: string;
   styleWarning?: string;
+  /** CSS weight 100–900; `bold` stays in sync as weight >= 600 (see textWeight). */
+  weight?: number;
+  /** Tw in points. */
+  wordSpacing?: number;
+  /** Horizontal scaling in percent (Tz; 100 = normal). */
+  hScale?: number;
+  /** The original colour as written, when it was not changed. */
+  fill?: TextFill;
+  /** The source PDF's font resource, when the text reuses it. */
+  pdfFont?: PdfFontRef;
+  fontStatus?: FontStatus;
+  /** Font name shown to the user ("Arial Bold", or the closest available font). */
+  fontLabel?: string;
+  overflow?: TextOverflow;
+  dir?: TextDirection;
+  /** The WhiteoutObject hiding the original text this object replaces. */
+  coverId?: string;
+  removal?: TextRemoval;
+}
+
+/** Effective weight of a text object; objects without `weight` derive it from `bold`. */
+export function textWeight(o: Pick<TextObject, 'weight' | 'bold'>): number {
+  return o.weight ?? (o.bold ? 700 : 400);
 }
 
 export interface ImageObject extends Base, Box {
@@ -177,6 +274,39 @@ export function wrapText(text: string, width: number, size: number, measure: Mea
     lines.push(line.trimEnd());
   }
   return lines;
+}
+
+/** For each wrapped line (as wrapText returns them), whether it ends a paragraph of the text. */
+export function paragraphEnds(text: string, width: number, size: number, measure: MeasureText): boolean[] {
+  return text.split('\n').flatMap((paragraph) => {
+    const n = wrapText(paragraph, width, size, measure).length;
+    return Array.from({ length: n }, (_, i) => i === n - 1);
+  });
+}
+
+const RTL_TEXT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+
+/**
+ * Where a wrapped line starts inside the text box (dx) and the space added to each space character
+ * (gap, justify only). The last line of a justified paragraph is not stretched. Right-to-left lines
+ * keep their start (right) edge instead: their words cannot be placed one by one yet.
+ * Shared by the preview and the export so both lay a line out identically.
+ */
+export function lineLayout(
+  align: TextAlign,
+  inner: number,
+  width: number,
+  line: string,
+  paragraphEnd: boolean,
+): { dx: number; gap: number } {
+  if (align === 'center') return { dx: (inner - width) / 2, gap: 0 };
+  if (align === 'right') return { dx: inner - width, gap: 0 };
+  if (align === 'justify') {
+    if (RTL_TEXT.test(line)) return { dx: inner - width, gap: 0 };
+    const spaces = line.split(' ').length - 1;
+    if (!paragraphEnd && spaces > 0 && inner > width) return { dx: 0, gap: (inner - width) / spaces };
+  }
+  return { dx: 0, gap: 0 };
 }
 
 /** Height a text box needs for its wrapped lines. */

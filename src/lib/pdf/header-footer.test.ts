@@ -4,8 +4,6 @@ import { createCanvas } from '@napi-rs/canvas';
 import { PDFDocument, PDFName, PDFDict } from 'pdf-lib';
 import { emptyZones, headerFooterObjects, addHeaderFooter, type HeaderFooterSettings } from './header-footer';
 import { validateUploadedFont } from './font-validation';
-import { applyEdits } from './edit';
-import type { TextObject } from './editor-model';
 
 const settings = (): HeaderFooterSettings => ({
   zones: emptyZones(),
@@ -21,52 +19,7 @@ const settings = (): HeaderFooterSettings => ({
   time: '12:00',
 });
 describe('header/footer layout and embedded fonts', () => {
-  it('embeds every bundled library font style into a PDF that reopens', async () => {
-    const manifest = JSON.parse(readFileSync('public/fonts/library/manifest.json', 'utf8')) as {
-      id: string;
-      files: string[];
-    }[];
-    const doc = await PDFDocument.create();
-    const objects: TextObject[] = [];
-    for (const family of manifest)
-      for (const file of family.files.filter((name) => name.endsWith('.woff'))) {
-        const page = doc.addPage([595, 842]);
-        const bold = file.includes('-700-'),
-          italic = file.includes('-italic.');
-        objects.push({
-          id: file,
-          page: doc.getPages().indexOf(page),
-          type: 'text',
-          text: 'Invoice Reference 123',
-          x: 50,
-          y: 50,
-          w: 400,
-          h: 40,
-          font: 'Helvetica',
-          size: 20,
-          bold,
-          italic,
-          underline: false,
-          color: '#123456',
-          align: 'left',
-          embeddedFont: {
-            id: file,
-            name: family.id,
-            bytes: new Uint8Array(readFileSync(`public/fonts/library/${family.id}/${file}`)),
-            bold,
-            italic,
-            subset: true,
-            library: true,
-          },
-        });
-      }
-    const output = await applyEdits(await doc.save(), objects);
-    const reopened = await PDFDocument.load(output);
-    expect(reopened.getPageCount()).toBe(objects.length);
-    expect(objects.length).toBeGreaterThan(60);
-    for (const page of reopened.getPages())
-      expect(page.node.Resources()!.lookup(PDFName.of('Font'), PDFDict).keys().length).toBe(1);
-  });
+  // Every library face is embedded, exported and reopened in src/features/editor/font-library.test.ts.
   it('positions six independent zones, expands tokens, filters ranges and gives first page its own layout', () => {
     const s = settings();
     s.zones.forEach((z, i) => {

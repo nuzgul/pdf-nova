@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createCanvas } from '@napi-rs/canvas';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { changedPixels, snapshotPage as render } from '../support/pdf-inspect';
 
 async function fixture() {
   const pdf = await PDFDocument.create();
@@ -43,42 +44,6 @@ async function save(page: Page, tool: Locator) {
   await tool.getByRole('button', { name: 'Save & Download' }).click();
   return new Uint8Array(await readFile((await (await pending).path())!));
 }
-async function render(bytes: Uint8Array) {
-  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const doc = await pdfjs.getDocument({
-    data: new Uint8Array(bytes),
-    standardFontDataUrl: `${process.cwd().replaceAll('\\', '/')}/node_modules/pdfjs-dist/standard_fonts/`,
-  }).promise;
-  const page = await doc.getPage(1);
-  const canvas = createCanvas(595, 842);
-  await page.render({
-    canvas: canvas as unknown as HTMLCanvasElement,
-    viewport: page.getViewport({ scale: 1 }),
-  }).promise;
-  const content = await page.getTextContent();
-  const annotations = await page.getAnnotations();
-  const pixels = canvas.getContext('2d').getImageData(0, 0, 595, 842).data;
-  const ops = await page.getOperatorList();
-  const fonts = Object.fromEntries(
-    Object.keys(content.styles).map((id) => [
-      id,
-      page.commonObjs.has(id) ? page.commonObjs.get(id).name : 'unknown',
-    ]),
-  );
-  await doc.loadingTask.destroy();
-  return { pixels, content, annotations, ops, fonts, OPS: pdfjs.OPS };
-}
-function changedPixels(a: Uint8ClampedArray, b: Uint8ClampedArray, box: number[]) {
-  let changed = 0;
-  for (let y = Math.floor(box[1]); y < box[1] + box[3]; y++)
-    for (let x = Math.floor(box[0]); x < box[0] + box[2]; x++) {
-      const i = (y * 595 + x) * 4;
-      if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30)
-        changed++;
-    }
-  return changed;
-}
-
 test('sidebar expands workspace, persists, toolbar arrows track both ends at desktop sizes', async ({
   page,
 }) => {
@@ -174,7 +139,7 @@ for (const [label, kind] of [
     await expect(object).toHaveCount(1);
     const output = await render(await save(page, tool));
     const before = await render(original);
-    expect(changedPixels(before.pixels, output.pixels, [110, 225, 185, 105])).toBeGreaterThan(40);
+    expect(changedPixels(before.pixels, output.pixels, 30, [110, 225, 185, 105])).toBeGreaterThan(40);
     if (label !== 'Whiteout') expect(JSON.stringify(output.ops.argsArray)).toContain('0.6');
   });
 }
@@ -277,9 +242,9 @@ test('transparent image: file picker, aspect resize, rotate, opacity, history an
   await tool.getByRole('button', { name: 'Redo', exact: true }).click();
   const bytes = await save(page, tool);
   const result = await render(bytes);
-  expect(changedPixels((await render(original)).pixels, result.pixels, [150, 200, 250, 170])).toBeGreaterThan(
-    100,
-  );
+  expect(
+    changedPixels((await render(original)).pixels, result.pixels, 30, [150, 200, 250, 170]),
+  ).toBeGreaterThan(100);
   const pdf = await PDFDocument.load(bytes);
   expect(pdf.context.enumerateIndirectObjects().some(([, o]) => o.toString().includes('/SMask'))).toBe(true);
   expect(JSON.stringify(result.ops.argsArray)).toContain('0.5');
@@ -412,9 +377,9 @@ test('signature image can be transformed, undone and rendered from the exported 
   await tool.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(surface.locator('image')).toHaveCount(1);
   const output = await render(await save(page, tool));
-  expect(changedPixels((await render(original)).pixels, output.pixels, [95, 200, 245, 150])).toBeGreaterThan(
-    100,
-  );
+  expect(
+    changedPixels((await render(original)).pixels, output.pixels, 30, [95, 200, 245, 150]),
+  ).toBeGreaterThan(100);
 });
 
 test('no-fill shape leaves its interior transparent in the PDF', async ({ page }) => {
@@ -423,8 +388,8 @@ test('no-fill shape leaves its interior transparent in the PDF', async ({ page }
   await drag(page, surface, [100, 220], [260, 300]);
   const output = await render(await save(page, tool));
   const before = await render(original);
-  expect(changedPixels(before.pixels, output.pixels, [110, 230, 140, 60])).toBe(0);
-  expect(changedPixels(before.pixels, output.pixels, [98, 218, 164, 84])).toBeGreaterThan(100);
+  expect(changedPixels(before.pixels, output.pixels, 30, [110, 230, 140, 60])).toBe(0);
+  expect(changedPixels(before.pixels, output.pixels, 30, [98, 218, 164, 84])).toBeGreaterThan(100);
 });
 
 test('Redact toolbar carries current edits into real redaction and verifies the saved result', async ({
@@ -446,7 +411,7 @@ test('Redact toolbar carries current edits into real redaction and verifies the 
   const output = await render(new Uint8Array(await readFile((await (await pending).path())!)));
   expect(output.content.items.filter((i) => 'str' in i && i.str.trim())).toHaveLength(0);
   // Marked content is black in the rasterized page; surrounding page remains white.
-  const at = (x: number, y: number) => output.pixels[(y * 595 + x) * 4];
+  const at = (x: number, y: number) => output.pixels.data[(y * 595 + x) * 4];
   expect(at(120, 230)).toBeLessThan(40);
   expect(at(500, 500)).toBeGreaterThan(230);
 });

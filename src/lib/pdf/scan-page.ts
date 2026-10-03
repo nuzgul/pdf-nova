@@ -1,0 +1,255 @@
+/**
+ * Engine-worker side of Edit Text detection: reads a page's own text shows (font resource, exact colour,
+ * Tc/Tw/Tz/Tr, alpha, glyph origins) with pdf-lib + content-stream.ts, which pdf.js does not expose.
+ *
+ * One pdf-lib document is cached per document token (bounded LRU) so each page scan after the first costs
+ * only that page's content. The bytes are posted once per document; a scan without bytes for an unknown
+ * token answers NEED_BYTES so the client resends them (e.g. after the worker was restarted).
+ */
+import { PDFDict, PDFDocument, PDFName, PDFRef, PDFStream, type PDFObject } from 'pdf-lib';
+import { mul, type Fill, type Matrix } from './content-stream';
+import { toVisualTopLeft, visualBox, type VisualBox } from './geometry';
+import { PdfOpError } from './ops';
+import {
+  pathKey,
+  readFontDescriptor,
+  scanPageText,
+  type FontSubtype,
+  type PdfFontDescriptor,
+} from './pdf-fonts';
+
+const MAX_DOCS = 2;
+const MAX_DOCUMENT_FONTS = 512;
+const MAX_POINTS = 200_000;
+
+/** One text show of the page, with its style in the units the editor uses. */
+export interface ScannedShow {
+  /** Key into PageScan.fonts, null before any Tf or for an unreadable font. */
+  font: string | null;
+  /** Font resource name ("F1") and form XObject path ([] = page content). */
+  resource: string | null;
+  path: string[];
+  opIndex: number;
+  /** Effective size in points (Tf × text matrix × CTM), decimals kept. */
+  size: number;
+  /** First glyph origin in PDF user space. */
+  origin: [number, number];
+  /** First glyph origin in visual page points (top-left origin), and the baseline angle clockwise. */
+  visual: { x: number; y: number; angle: number };
+  /** Glyph origins in user space, flattened [x0, y0, x1, y1…] (the origin alone without font metrics). */
+  points: number[];
+  fill: Fill;
+  alpha: number;
+  /** Tc and Tw in points as the reader sees them (scaled by Tm × CTM), before Tz. */
+  charSpacing: number;
+  wordSpacing: number;
+  /** Tz, percent. */
+  hScale: number;
+  /** Ts in points as the reader sees them. */
+  rise: number;
+  renderMode: number;
+}
+
+export interface PageScan {
+  /** 0-based page index. */
+  page: number;
+  box: VisualBox;
+  shows: ScannedShow[];
+  /** Font descriptors by id (the indirect reference "12 0 R", or page + path + resource for direct dicts). */
+  fonts: Record<string, PdfFontDescriptor>;
+  /** True when the operator budget ran out (very large pages): later shows are missing. */
+  truncated: boolean;
+}
+
+/** A font resource of the document, for the "Document fonts" list. */
+export interface DocumentFont {
+  id: string;
+  /** "Arial Bold"; the raw name when it carries no family. */
+  display: string;
+  family: string;
+  weight: number;
+  italic: boolean;
+  subsetTag: string | null;
+  subtype: FontSubtype;
+  embedded: boolean;
+  reusable: boolean;
+}
+
+const fontId = (d: PdfFontDescriptor, page: number, path: readonly string[]) =>
+  d.ref ?? `p${page}:${pathKey(path)}:${d.resourceName}`;
+
+/** Scan one page (0-based). Pure apart from pdf-lib reads; never throws for malformed content. */
+export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
+  const page = doc.getPage(pageIndex);
+  const box = visualBox(page);
+  const scan = scanPageText(page);
+  const fonts: Record<string, PdfFontDescriptor> = {};
+  const ids = new Map<string, Map<string, string>>();
+  for (const [key, map] of scan.fonts) {
+    const byName = new Map<string, string>();
+    ids.set(key, byName);
+    for (const [name, descriptor] of map) {
+      const id = fontId(descriptor, pageIndex, JSON.parse(key) as string[]);
+      fonts[id] = descriptor;
+      byName.set(name, id);
+    }
+  }
+  let budget = MAX_POINTS;
+  const shows = scan.shows.map((s): ScannedShow => {
+    const unscaled = mul(s.textMatrix, s.ctm);
+    const sx = Math.hypot(unscaled[0], unscaled[1]);
+    const sy = Math.hypot(unscaled[2], unscaled[3]);
+    const points: number[] = [s.origin[0], s.origin[1]];
+    if (s.glyphs && budget > 0) {
+      points.length = 0;
+      for (const g of s.glyphs) points.push(g.x, g.y);
+      budget -= s.glyphs.length;
+    }
+    return {
+      font: (s.font && ids.get(pathKey(s.path))?.get(s.font)) ?? null,
+      resource: s.font,
+      path: s.path,
+      opIndex: s.opIndex,
+      size: Math.hypot(s.matrix[2], s.matrix[3]),
+      origin: s.origin,
+      visual: visualPoint(box, s.matrix),
+      points,
+      fill: s.fill,
+      alpha: s.alpha,
+      charSpacing: s.charSpacing * sx,
+      wordSpacing: s.wordSpacing * sx,
+      hScale: s.hScale,
+      rise: s.rise * sy,
+      renderMode: s.renderMode,
+    };
+  });
+  return { page: pageIndex, box, shows, fonts, truncated: scan.truncated };
+}
+
+/** Origin and clockwise baseline angle of a text-space → user-space matrix, in visual page points. */
+function visualPoint(box: VisualBox, m: Matrix): ScannedShow['visual'] {
+  const origin = toVisualTopLeft(box, m[4], m[5]);
+  const length = Math.hypot(m[0], m[1]) || 1;
+  const ahead = toVisualTopLeft(box, m[4] + m[0] / length, m[5] + m[1] / length);
+  const angle = (Math.atan2(ahead.y - origin.y, ahead.x - origin.x) * 180) / Math.PI;
+  return { x: origin.x, y: origin.y, angle: Math.abs(angle) < 1e-9 ? 0 : angle };
+}
+
+// ---------------------------------------------------------------------------
+// Document fonts (resource dictionaries only; content streams are not read)
+// ---------------------------------------------------------------------------
+
+function lookup(dict: PDFDict | undefined, key: string): PDFObject | undefined {
+  try {
+    return dict?.lookup(PDFName.of(key));
+  } catch {
+    return undefined;
+  }
+}
+const dictOf = (v: PDFObject | undefined) => (v instanceof PDFDict ? v : undefined);
+
+/** Every font resource of the page and of the page's form XObjects (one level), deduplicated. */
+export function documentFonts(doc: PDFDocument): DocumentFont[] {
+  const seen = new Map<string, DocumentFont>();
+  const add = (resources: PDFDict | undefined, page: number, path: string[]) => {
+    const fonts = dictOf(lookup(resources, 'Font'));
+    if (!fonts) return;
+    for (const [key, raw] of fonts.entries()) {
+      if (seen.size >= MAX_DOCUMENT_FONTS) return;
+      const ref = raw instanceof PDFRef ? raw : null;
+      const id = ref?.toString() ?? `p${page}:${pathKey(path)}:${key.decodeText()}`;
+      if (seen.has(id)) continue;
+      let dict: PDFDict | undefined;
+      try {
+        dict = dictOf(ref ? doc.context.lookup(ref) : raw);
+      } catch {
+        dict = undefined;
+      }
+      if (!dict) continue;
+      const d = readFontDescriptor(dict, key.decodeText(), ref);
+      seen.set(id, {
+        id,
+        display: d.baseFont.opaque ? (d.fontFamily ?? d.baseFont.display) : d.baseFont.display,
+        family: d.baseFont.family || d.fontFamily || '',
+        weight: d.weight,
+        italic: d.italic,
+        subsetTag: d.baseFont.subsetTag,
+        subtype: d.subtype,
+        embedded: !!d.embedded,
+        reusable: d.reusable,
+      });
+    }
+  };
+  const pages = doc.getPages();
+  for (const [index, page] of pages.entries()) {
+    if (seen.size >= MAX_DOCUMENT_FONTS) break;
+    let resources: PDFDict | undefined;
+    try {
+      resources = page.node.Resources();
+    } catch {
+      continue;
+    }
+    add(resources, index, []);
+    const xobjects = dictOf(lookup(resources, 'XObject'));
+    for (const [name] of xobjects?.entries() ?? []) {
+      const form = lookup(xobjects, name.decodeText());
+      if (!(form instanceof PDFStream) || lookup(form.dict, 'Subtype') !== PDFName.of('Form')) continue;
+      add(dictOf(lookup(form.dict, 'Resources')), index, [name.decodeText()]);
+    }
+  }
+  return [...seen.values()].sort((a, b) => a.display.localeCompare(b.display) || a.id.localeCompare(b.id));
+}
+
+// ---------------------------------------------------------------------------
+// Worker tasks
+// ---------------------------------------------------------------------------
+
+const docs = new Map<string, Promise<PDFDocument | null>>();
+
+async function cachedDoc(token: string, bytes: Uint8Array | null): Promise<PDFDocument | null> {
+  let entry = docs.get(token);
+  if (entry) {
+    docs.delete(token); // refresh LRU order
+    docs.set(token, entry);
+    return entry;
+  }
+  if (!bytes) throw new PdfOpError('NEED_BYTES', 'The document is not loaded in the engine.');
+  entry = (async () => {
+    const doc = await PDFDocument.load(bytes, {
+      ignoreEncryption: true,
+      updateMetadata: false,
+      throwOnInvalidObject: false,
+    });
+    doc.getPageCount(); // throws for a file without a usable page tree, so it is not cached
+    // Encrypted content streams cannot be read by pdf-lib; detection falls back to pdf.js.
+    return doc.isEncrypted ? null : doc;
+  })();
+  docs.set(token, entry);
+  while (docs.size > MAX_DOCS) docs.delete(docs.keys().next().value!);
+  entry.catch(() => docs.get(token) === entry && docs.delete(token));
+  return entry;
+}
+
+/** Worker task: scan a page of the document identified by `token`. null when the file cannot be scanned. */
+export async function scanPageTask(
+  token: string,
+  pageIndex: number,
+  bytes: Uint8Array | null,
+): Promise<PageScan | null> {
+  const doc = await cachedDoc(token, bytes);
+  if (!doc || !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= doc.getPageCount()) return null;
+  return scanPage(doc, pageIndex);
+}
+
+/** Worker task: the document's font resources. */
+export async function documentFontsTask(token: string, bytes: Uint8Array | null): Promise<DocumentFont[]> {
+  const doc = await cachedDoc(token, bytes);
+  return doc ? documentFonts(doc) : [];
+}
+
+/** Worker task: forget one document (or all of them). */
+export function releaseDoc(token?: string): boolean {
+  if (token === undefined) docs.clear();
+  else docs.delete(token);
+  return true;
+}

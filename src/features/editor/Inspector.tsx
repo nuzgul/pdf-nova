@@ -1,7 +1,9 @@
 'use client';
 
+import { ColorField } from './ColorField';
 import { FontLibrary } from './FontLibrary';
 import { libraryFont } from './font-library';
+import { NumberField } from './NumberField';
 import { useState, useId, type ReactNode } from 'react';
 import {
   ic_content_copy,
@@ -23,99 +25,10 @@ import {
   type FontFamily,
   type LinkTarget,
 } from '@/lib/pdf/editor-model';
+import { parseFontName } from '@/lib/pdf/font-names';
 import { cn } from '@/lib/utils/cn';
 import { withBox } from './PageStage';
 import { unsupportedChars } from './fonts';
-
-function NumberField({
-  label,
-  value,
-  onChange,
-  suffix = 'pt',
-  min,
-  max,
-  step = 1,
-}: {
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-  suffix?: string;
-  min?: number;
-  max?: number;
-  step?: number;
-}) {
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-0.5">
-      <label htmlFor={id} className="text-[11px] font-medium text-on-surface-variant">
-        {label}
-      </label>
-      <div className="flex items-center rounded-lg bg-surface-container-low pr-2 focus-within:ring-2 focus-within:ring-primary-container">
-        <input
-          id={id}
-          type="number"
-          inputMode="decimal"
-          value={Number.isFinite(value) ? Number(value.toFixed(step < 1 ? 3 : 1)) : 0}
-          min={min}
-          max={max}
-          step={step}
-          onChange={(e) => {
-            const v = Number(e.target.value);
-            if (Number.isFinite(v)) onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v)));
-          }}
-          className="h-8 w-full min-w-0 bg-transparent px-2 text-label-md text-on-surface outline-none"
-        />
-        <span className="text-[11px] text-on-surface-variant">{suffix}</span>
-      </div>
-    </div>
-  );
-}
-
-function ColorField({
-  label,
-  value,
-  onChange,
-  allowNone,
-}: {
-  label: string;
-  value: string | null;
-  onChange: (v: string | null) => void;
-  allowNone?: boolean;
-}) {
-  const id = useId();
-  return (
-    <div className="flex items-center justify-between gap-2">
-      <label htmlFor={id} className="text-label-md text-on-surface">
-        {label}
-      </label>
-      <div className="flex items-center gap-2">
-        {allowNone && (
-          <button
-            type="button"
-            aria-pressed={value === null}
-            onClick={() => onChange(value === null ? '#111827' : null)}
-            className={cn(
-              'rounded-md px-2 py-1 text-[11px] font-semibold',
-              value === null
-                ? 'bg-primary-container text-on-primary'
-                : 'bg-surface-container-low text-on-surface-variant',
-            )}
-          >
-            None
-          </button>
-        )}
-        <input
-          id={id}
-          type="color"
-          value={value ?? '#ffffff'}
-          disabled={value === null}
-          onChange={(e) => onChange(e.target.value)}
-          className="h-8 w-10 cursor-pointer rounded-md bg-transparent disabled:opacity-40"
-        />
-      </div>
-    </div>
-  );
-}
 
 function Toggle({
   on,
@@ -178,14 +91,18 @@ export function Inspector({
   onDelete,
   onDuplicate,
   onLayer,
+  documentColors,
 }: {
   o: EditorObject;
   defaults?: boolean;
   pageCount: number;
-  onChange: (next: EditorObject) => void;
+  /** `mergeKey` ("<id>:<field>") lets rapid changes to one field share an undo step. */
+  onChange: (next: EditorObject, mergeKey?: string) => void;
   onDelete: () => void;
   onDuplicate: () => void;
   onLayer: (dir: 1 | -1) => void;
+  /** Colours used in the document, offered in the colour picker. */
+  documentColors?: readonly string[];
 }) {
   const [fontError, setFontError] = useState('');
   async function changeFontStyle(bold: boolean, italic: boolean) {
@@ -208,7 +125,9 @@ export function Inspector({
     }
   }
   const box = objectBox(o);
-  const set = (patch: Partial<EditorObject>) => onChange({ ...o, ...patch } as EditorObject);
+  // Changes to the same fields of this object in quick succession merge into one undo step.
+  const set = (patch: Partial<EditorObject>) =>
+    onChange({ ...o, ...patch } as EditorObject, `${o.id}:${Object.keys(patch).join(',')}`);
   const role = o.type === 'image' && o.role === 'signature' ? 'Signature' : LABELS[o.type];
   const badChars = o.type === 'text' ? unsupportedChars(o.text, o.font, o.embeddedFont) : [];
   const linkErr = o.type === 'link' ? linkError(o.target, pageCount) : null;
@@ -265,14 +184,25 @@ export function Inspector({
       {!defaults && o.type !== 'line' && o.type !== 'note' && (
         <Section title="Transform & geometry">
           <div className="grid grid-cols-2 gap-2">
-            <NumberField label="X" value={box.x} onChange={(x) => onChange(withBox(o, { ...box, x }))} />
-            <NumberField label="Y" value={box.y} onChange={(y) => onChange(withBox(o, { ...box, y }))} />
+            <NumberField
+              label="X"
+              value={box.x}
+              onChange={(x) => onChange(withBox(o, { ...box, x }), `${o.id}:x`)}
+            />
+            <NumberField
+              label="Y"
+              value={box.y}
+              onChange={(y) => onChange(withBox(o, { ...box, y }), `${o.id}:y`)}
+            />
             <NumberField
               label="W"
               value={box.w}
               min={4}
               onChange={(w) =>
-                onChange(withBox(o, { ...box, w, h: o.type === 'image' ? (box.h * w) / box.w : box.h }))
+                onChange(
+                  withBox(o, { ...box, w, h: o.type === 'image' ? (box.h * w) / box.w : box.h }),
+                  `${o.id}:w`,
+                )
               }
             />
             {o.type !== 'text' && (
@@ -281,7 +211,10 @@ export function Inspector({
                 value={box.h}
                 min={4}
                 onChange={(h) =>
-                  onChange(withBox(o, { ...box, h, w: o.type === 'image' ? (box.w * h) / box.h : box.w }))
+                  onChange(
+                    withBox(o, { ...box, h, w: o.type === 'image' ? (box.w * h) / box.h : box.w }),
+                    `${o.id}:h`,
+                  )
                 }
               />
             )}
@@ -306,7 +239,11 @@ export function Inspector({
               {fontError}
             </p>
           )}
-          {o.sourceFont && <p className="text-body-sm">Original font: {o.sourceFont}</p>}
+          {o.sourceFont && (
+            <p className="text-body-sm" title={o.sourceFont}>
+              Original font: {parseFontName(o.sourceFont).display}
+            </p>
+          )}
           {o.styleWarning && <p className="text-body-sm text-on-surface-variant">{o.styleWarning}</p>}
           {!defaults && (
             <label className="text-label-md">
@@ -354,7 +291,16 @@ export function Inspector({
           )}
           <div className="flex items-end gap-2">
             <div className="min-w-0 flex-1">
-              <NumberField label="Size" value={o.size} min={4} max={200} onChange={(size) => set({ size })} />
+              <NumberField
+                label="Size"
+                value={o.size}
+                min={4}
+                max={200}
+                step={0.5}
+                decimals={2}
+                stepper
+                onChange={(size) => set({ size })}
+              />
             </div>
             <Toggle
               on={o.bold}
@@ -383,9 +329,18 @@ export function Inspector({
               { value: 'left', label: 'Left' },
               { value: 'center', label: 'Center' },
               { value: 'right', label: 'Right' },
+              { value: 'justify', label: 'Justify' },
             ]}
           />
-          <ColorField label="Color" value={o.color} onChange={(c) => set({ color: c ?? '#000000' })} />
+          <ColorField
+            label="Color"
+            value={o.color}
+            // A picked colour replaces the PDF's original colour space and components.
+            onChange={(c) => set({ color: c ?? '#000000', fill: undefined })}
+            opacity={o.opacity ?? 1}
+            onOpacity={(opacity) => set({ opacity })}
+            documentColors={documentColors}
+          />
           <div className="grid grid-cols-2 gap-2">
             <NumberField
               label="Letter spacing"
@@ -417,8 +372,20 @@ export function Inspector({
 
       {(o.type === 'rect' || o.type === 'ellipse') && (
         <Section title="Fill, stroke & effects">
-          <ColorField label="Fill" value={o.fill} allowNone onChange={(fill) => set({ fill })} />
-          <ColorField label="Stroke" value={o.stroke} allowNone onChange={(stroke) => set({ stroke })} />
+          <ColorField
+            label="Fill"
+            value={o.fill}
+            allowNone
+            onChange={(fill) => set({ fill })}
+            documentColors={documentColors}
+          />
+          <ColorField
+            label="Stroke"
+            value={o.stroke}
+            allowNone
+            onChange={(stroke) => set({ stroke })}
+            documentColors={documentColors}
+          />
           <NumberField
             label="Stroke width"
             value={o.strokeWidth}
@@ -436,6 +403,9 @@ export function Inspector({
             label="Color"
             value={o.stroke}
             onChange={(stroke) => set({ stroke: stroke ?? '#000000' })}
+            opacity={o.opacity ?? 1}
+            onOpacity={(opacity) => set({ opacity })}
+            documentColors={documentColors}
           />
           <NumberField
             label="Width"
@@ -461,7 +431,12 @@ export function Inspector({
 
       {o.type === 'whiteout' && (
         <Section title="Whiteout">
-          <ColorField label="Cover color" value={o.color} onChange={(c) => set({ color: c ?? '#ffffff' })} />
+          <ColorField
+            label="Cover color"
+            value={o.color}
+            onChange={(c) => set({ color: c ?? '#ffffff' })}
+            documentColors={documentColors}
+          />
           <p className="flex items-start gap-1.5 rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
             <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0 text-tertiary" />
             Whiteout only covers content visually. The text underneath can still be selected or extracted —
@@ -557,7 +532,12 @@ export function Inspector({
       {o.type === 'note' && (
         <Section title="Comment">
           <NoteText value={o.text} onChange={(text) => set({ text })} />
-          <ColorField label="Color" value={o.color} onChange={(c) => set({ color: c ?? '#fde047' })} />
+          <ColorField
+            label="Color"
+            value={o.color}
+            onChange={(c) => set({ color: c ?? '#fde047' })}
+            documentColors={documentColors}
+          />
         </Section>
       )}
 
