@@ -7,10 +7,11 @@
 - Local Compare PDF and PDF Form Builder are Free, as explicitly requested. Keep EntitlementService as the source of plan decisions.
 - Target self-hosted LibreOffice/Gotenberg for server conversion; AI configuration is deferred by request. See `docs/SELF_HOSTED_CONVERSION.md`. Do not advertise a provider as working until its real output is verified.
 
-- Read `docs/conversation.md` first for product history and requirements, then `README.md`,
-  `docs/HANDOFF.md`, `docs/TOOL_STATUS.md`, `docs/ARCHITECTURE.md`, `docs/BACKEND_REQUIRED.md`,
-  `docs/SEO.md` and `package.json`. The repository is the source of truth for implemented behavior;
-  the conversation supplies context. Preserve existing features, routes, and completed designs.
+- Start by reading only the newest entries at the top of `docs/HANDOFF.md` (newest first; the first ~80 lines).
+  Open the other docs only when the task touches them, and search them (grep) rather than reading them whole:
+  `docs/TOOL_STATUS.md` (per-tool status), `docs/ARCHITECTURE.md`, `docs/BACKEND_REQUIRED.md`, `docs/SEO.md`,
+  `docs/conversation.md` (product history), `README.md`. The repository is the source of truth for implemented
+  behavior. Preserve existing features, routes, and completed designs.
 - Do not rebuild the project, redesign completed work, or rewrite architecture unnecessarily.
 - Before editing, run `git status`, `git branch -a`, and `git log --all --oneline --decorate -30`.
   Inspect the newest development branch before selecting a base; do not assume `main` contains

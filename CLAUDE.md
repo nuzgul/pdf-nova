@@ -2,7 +2,8 @@
 
 # PDF NOW web — working notes for Claude Code
 
-Read `docs/HANDOFF.md` first. It has the current state, decisions to confirm and the next task.
+Read the top of `docs/HANDOFF.md` first (newest entries, ~80 lines); grep the rest only when needed.
+Keep command output short: pipe builds/tests through `tail -40` or filter for errors.
 
 ## Commands
 
