@@ -287,11 +287,11 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   }, [tool, file, page, runs?.page]);
 
   const update = useCallback(
-    (next: EditorObject, preview = false) => {
+    (next: EditorObject, preview = false, mergeKey?: string) => {
       const n = normalize(next);
       const fn = (list: EditorObject[]) => list.map((o) => (o.id === n.id ? n : o));
       if (preview) history.preview(fn);
-      else history.set(fn);
+      else history.set(fn, mergeKey);
     },
     [history],
   );
@@ -1083,11 +1083,15 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                   </div>
                 ) : (selected ?? toolDefaults[tool]) ? (
                   <Inspector
+                    // A new object gets fresh fields: a draft typed for one object never lands on another.
+                    key={selected ? selected.id : `defaults:${tool}`}
                     o={(selected ?? toolDefaults[tool])!}
                     defaults={!selected}
                     pageCount={pageCount}
-                    onChange={(o) =>
-                      selected ? update(o) : setToolDefaults((previous) => ({ ...previous, [tool]: o }))
+                    onChange={(o, mergeKey) =>
+                      selected
+                        ? update(o, false, mergeKey)
+                        : setToolDefaults((previous) => ({ ...previous, [tool]: o }))
                     }
                     onDelete={() => selected && remove(selected.id)}
                     onDuplicate={duplicate}
