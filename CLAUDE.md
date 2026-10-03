@@ -5,6 +5,8 @@
 Read the top of `docs/HANDOFF.md` first (newest entries, ~80 lines); grep the rest only when needed.
 Deploy (OVH VPS, mwt-services.fr/pdf-nova), owner decisions and Windows gotchas (not auto-loaded in this folder):
 `C:\Users\NazGouL\.claude\projects\F--claude\memory\pdf-nova-web.md` — read it before any deploy/server work.
+History: older entries further down HANDOFF.md, product history in `docs/conversation.md`, the owner's local-chat requests
+(full text) in `docs/history/owner-requests.md` — search them, don't read whole.
 Keep command output short: pipe builds/tests through `tail -40` or filter for errors.
 
 ## Commands
