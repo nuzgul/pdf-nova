@@ -6,11 +6,17 @@
 #   docker compose -f compose.shared.yml up -d --build
 name: pdf-nova
 
+# Keep container logs small on a shared server (Docker keeps them forever by default).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: '10m', max-file: '3' }
+
 services:
   app:
     extends:
       file: compose.yml
       service: app
+    logging: *logging
     depends_on:
       gotenberg:
         condition: service_healthy
@@ -21,6 +27,7 @@ services:
     extends:
       file: compose.yml
       service: gotenberg
+    logging: *logging
 
 secrets:
   app_env:
