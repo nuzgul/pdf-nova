@@ -30,6 +30,21 @@ code is uploaded from the owner's PC over SSH (no deploy key).
 - Not verified here: `compose.shared.yml` (no Docker on this PC; run `docker compose -f compose.shared.yml config`
   on the server first).
 
+### Live since 2026-10-03: https://mwt-services.fr/pdf-nova
+
+- Server: Docker 29 + 2 GB swap added; code in `/var/www/pdf-nova` (uploaded with `git archive`), `.env` from
+  `deploy/subpath.env.example`, app on `127.0.0.1:3107`. Apache: `Include /etc/apache2/pdf-nova-proxy.conf` in
+  `mwt-services-le-ssl.conf` (backup `/root/mwt-services-le-ssl.conf.bak-pdfnova`), `proxy` + `proxy_http` enabled.
+- Verified from outside: 52 pages + 76 assets 200 with prefixed canonical/OG/JSON-LD/manifest; `base-path.spec.ts`
+  6/6 against the live site (OCR included); Word/Excel/HTML → PDF and free PDF/A (pdfaid 2B) through API and UI;
+  ports 3107/3000 closed; source/.env not served; other sites unaffected.
+- Fixed after go-live: HSTS sent `includeSubDomains`, which would break `www.` and `mail.mwt-services.fr` (no
+  matching certificate). Under a base path HSTS is now `max-age=63072000` only (also clears the flag in browsers).
+  Gotenberg limited to 1 CPU in `compose.shared.yml` (2-core shared server).
+- Open: add `Sitemap: https://mwt-services.fr/pdf-nova/sitemap.xml` to the root `robots.txt`; per-IP rate limit on
+  `/api/convert` (BACKEND_REQUIRED.md); `/pricing` overflows by 5 px at 375 px (decorative blob); `/vendor/*` served
+  with `max-age=0`; IPv6, Firefox/Safari and the other in-browser tools not exercised live.
+
 ## Animated "Explore all tools" button — 2026-10-02 (Claude)
 
 At the user's request, the homepage hero button "Explore all 45 tools" is now animated:

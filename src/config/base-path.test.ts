@@ -53,4 +53,17 @@ describe('URLs under a base path', () => {
     expect(siteConfig.url).toBe('https://mwt-services.fr');
     expect(absoluteUrl('/')).toBe('https://mwt-services.fr/');
   });
+
+  it('extends HSTS to subdomains only when the site owns the whole domain', async () => {
+    const hsts = async (basePath: string) => {
+      vi.stubEnv('NODE_ENV', 'production');
+      vi.stubEnv('NEXT_PUBLIC_BASE_PATH', basePath);
+      vi.resetModules();
+      const { default: config } = await import('../../next.config');
+      const [{ headers }] = await config.headers!();
+      return headers.find((h) => h.key === 'Strict-Transport-Security')?.value;
+    };
+    expect(await hsts('/pdf-nova')).toBe('max-age=63072000');
+    expect(await hsts('')).toBe('max-age=63072000; includeSubDomains');
+  });
 });
