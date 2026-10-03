@@ -4,6 +4,7 @@ import { isAiConfigured, runDocumentTask } from '@/services/ai/anthropic';
 import type { AiResponseBody } from '@/services/ai/types';
 import { parseAiRequest } from '@/services/ai/validate';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
+import { assertRateLimit } from '@/services/api/rate-limit';
 import { resolveSubject } from '@/services/api/subject';
 
 export const runtime = 'nodejs';
@@ -18,6 +19,7 @@ const MAX_BODY_BYTES = 8 * 1024 * 1024;
  * → 200 AiResponseBody { segments: [{ text, citations: [{ document, page, endPage, quote }] }] }
  */
 export const POST = apiRoute('ai', async (request: Request) => {
+  assertRateLimit(request, 'ai');
   if (!isAiConfigured()) throw new ApiError('NOT_CONFIGURED', 'The AI assistant is not set up on this site.');
   if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
     throw new ApiError('PAYLOAD_TOO_LARGE', 'This document is too long for the AI assistant in one go.');

@@ -1,6 +1,7 @@
 import { getTool } from '@/features/tools/registry';
 import { EntitlementService } from '@/lib/entitlements/service';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
+import { assertRateLimit } from '@/services/api/rate-limit';
 import { attachmentHeader } from '@/services/api/response';
 import { resolveSubject } from '@/services/api/subject';
 import { readUpload, uploadLimitBytes } from '@/services/api/upload';
@@ -28,6 +29,7 @@ const SUFFIX: Record<ProcessingOperation, string> = {
 export const POST = apiRoute(
   'process',
   async (request: Request, { params }: { params: Promise<{ operation: string }> }) => {
+    assertRateLimit(request, 'convert');
     const { operation } = await params;
     if (!(PROCESSING_OPERATIONS as readonly string[]).includes(operation)) {
       throw new ApiError('BAD_REQUEST', 'Unknown operation.');

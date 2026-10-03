@@ -103,8 +103,8 @@ Worker requirements:
   refusal returns `422 PROVIDER_REFUSED`. Remove it in `anthropic.ts` if you don't want it.
 - Limits: 1.2M characters of page text per request (≈300k tokens). Longer documents are **rejected, not
   truncated**. Also 5 documents max (Ask Across PDFs) and 10 history turns.
-- Before launch: add **rate limiting** per user/IP (e.g. Upstash/Redis). There is none yet, and AI calls cost money.
-  Also confirm the privacy wording about the AI provider with legal.
+- Both AI routes are limited per client IP (`RATE_LIMIT_AI_PER_MINUTE`, default 30; see §6). Per-user quotas
+  (`aiDailyRequests`) still need accounts. Also confirm the privacy wording about the AI provider with legal.
 
 ## 4. Accounts, billing, storage (not implemented)
 
@@ -144,6 +144,21 @@ Integration points already in place:
   (`IN_MEMORY_UPLOAD_MB` in `src/services/api/upload.ts`; Free = 50 MB). Pro/Enterprise limits (2 GB / 10 GB in
   `plans.ts`) need direct-to-storage presigned uploads (S3) plus an async job using the temp store above. Some
   serverless platforms also cap request bodies (e.g. ~4.5 MB on Vercel Functions), which forces the same design.
+- **Per-IP rate limit** (`src/services/api/rate-limit.ts`), checked first in each route, before the upload is read:
+
+  | Variable                        | Default | Routes                           |
+  | ------------------------------- | ------- | -------------------------------- |
+  | `RATE_LIMIT_CONVERT_PER_MINUTE` | 6       | `/api/convert`, `/api/process/*` |
+  | `RATE_LIMIT_AI_PER_MINUTE`      | 30      | `/api/ai`, `/api/ai/translate`   |
+
+  Each IP gets that many requests per one-minute window (`0` turns the limit off), then `429 RATE_LIMITED` with
+  `Retry-After` and the message "Too many requests from your connection. Please try again in N seconds."
+  The client is the **last** `X-Forwarded-For` entry, which the reverse proxy (Apache, Caddy) appends; the app
+  must only be reachable through that proxy (`127.0.0.1` in `compose.shared.yml`). IPv6 clients count per /64.
+  Counters are in memory: they reset when the app restarts and are not shared between instances, so a second app
+  instance needs Redis or a limit in the proxy. Everyone behind one NAT shares a limit. These settings are read at
+  run time: `docker compose -f compose.shared.yml up -d` applies a change without a rebuild.
+
 - `aiDailyRequests` in `plans.ts` is not enforced yet — it needs accounts + a counter store.
 - Route timeouts: `/api/convert` declares `maxDuration = 120`, `/api/process/*`, `/api/ai` and `/api/ai/translate` declare `300`.
 - Logging rule, enforced in code review: log **what failed where** (route, provider, HTTP status). Never log

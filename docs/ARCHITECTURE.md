@@ -97,6 +97,7 @@ errors) and `ResultCard` (download + local SHA-256 checksum).
 ```
 browser ──(file or extracted text)──▶ /api/<route> ──▶ services/<provider> ──▶ Gotenberg | LibreOffice | CloudConvert | worker | Anthropic
                                        │  apiRoute(): typed JSON errors
+                                       │  assertRateLimit(): per-IP requests per minute (429 + Retry-After)
                                        │  resolveSubject(): plan (anonymous until auth)
                                        │  EntitlementService.assert(feature)
                                        └─ readUpload(): size cap + extension + content sniffing, memory only

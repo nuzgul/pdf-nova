@@ -31,5 +31,8 @@ export default defineConfig({
     url: `http://localhost:${PORT}${process.env.NEXT_PUBLIC_BASE_PATH?.trim().replace(/\/+$/, '') ?? ''}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // Every test calls the API from the same loopback address; api.spec.ts checks the per-IP limit
+    // with addresses of its own, so lift the shared one above what a full run with Gotenberg sends.
+    env: { RATE_LIMIT_CONVERT_PER_MINUTE: process.env.RATE_LIMIT_CONVERT_PER_MINUTE ?? '30' },
   },
 });

@@ -27,6 +27,9 @@ export interface ServerEnv {
   // Plan applied to visitors without an account until auth exists ("free" unless set).
   // Setting "pro" unlocks Pro-only cloud tools for everyone — use for staging/testing only.
   ANONYMOUS_PLAN?: string;
+  // Requests per client IP per minute (0 = no limit); see src/services/api/rate-limit.ts.
+  RATE_LIMIT_CONVERT_PER_MINUTE?: string;
+  RATE_LIMIT_AI_PER_MINUTE?: string;
   // Accounts, billing, database (not wired yet)
   DATABASE_URL?: string;
   AUTH_SECRET?: string;
@@ -52,6 +55,8 @@ export function getServerEnv(): ServerEnv {
     AI_MODEL: read('AI_MODEL'),
     TEMP_STORAGE_TTL_MINUTES: read('TEMP_STORAGE_TTL_MINUTES'),
     ANONYMOUS_PLAN: read('ANONYMOUS_PLAN'),
+    RATE_LIMIT_CONVERT_PER_MINUTE: read('RATE_LIMIT_CONVERT_PER_MINUTE'),
+    RATE_LIMIT_AI_PER_MINUTE: read('RATE_LIMIT_AI_PER_MINUTE'),
     DATABASE_URL: read('DATABASE_URL'),
     AUTH_SECRET: read('AUTH_SECRET'),
     STRIPE_SECRET_KEY: read('STRIPE_SECRET_KEY'),

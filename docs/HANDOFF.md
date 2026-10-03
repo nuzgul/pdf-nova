@@ -2,6 +2,32 @@
 
 _Last updated: 2026-10-03 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
 
+## Per-IP rate limit on the server routes — 2026-10-03 (Claude, local session)
+
+Committed locally only: **not pushed, not deployed.** The live site has no limit until the owner redeploys
+(steps under "Live since 2026-10-03" below; then run the `429` check in DEPLOY_SUBPATH.md §5).
+
+- `src/services/api/rate-limit.ts` → `assertRateLimit(request, bucket)`, the first line of `/api/convert` and
+  `/api/process/*` (bucket `convert`, `RATE_LIMIT_CONVERT_PER_MINUTE`, default 6) and of `/api/ai` and
+  `/api/ai/translate` (bucket `ai`, `RATE_LIMIT_AI_PER_MINUTE`, default 30). It counts every request before the
+  upload is read and uses one-minute windows. `0` turns a limit off. Over the limit, the route returns
+  `429 RATE_LIMITED` with `Retry-After`, `no-store` and a message the convert workspaces show as is.
+- Client = **last** `X-Forwarded-For` entry (Apache appends it; Next.js fills it from the socket when absent).
+  Earlier entries are ignored, IPv6 counts per /64, and an unparseable value counts as one shared client.
+- In memory, at most 10,000 clients. Resets on restart. One app container only; use Redis or the proxy before
+  scaling out. Visitors behind one NAT share a limit. `ApiError` gained an optional `headers` argument.
+- The limits are runtime settings (`env_file`): changing them needs `up -d`, not a rebuild. Added to
+  `.env.example` and `deploy/subpath.env.example`. Documented in BACKEND_REQUIRED.md §6 and DEPLOY_SUBPATH.md.
+  `playwright.config.ts` raises the limit to 30 for the server it starts, because all e2e tests share one
+  loopback IP.
+- Verified: typecheck, lint, 9 new unit tests (`rate-limit.test.ts`: last-hop trust, IPv6 /64, env values,
+  memory bound, and the four real route handlers answering 429). Mutation check: trusting the first hop, or
+  dropping the call from one route, fails them. Full unit run (`--maxWorkers=2`): 227 passed, 8 skipped, and 1
+  failure from the 5 s timeout. A different heavy test hit it on each run (font embedding, sitemap) while another
+  session's `next start` was running; both pass alone. Against `next dev`: curl gave six `503`s, then
+  `429 Retry-After: 59`. `api.spec.ts` passed 6/6 with Chrome, including the new 429 e2e test. No production
+  build: the other session was serving this checkout's `.next`.
+
 ## Site in a folder (/pdf-nova) — 2026-10-03 (Claude, local session)
 
 Step A and B of [SESSION_SUMMARY.md](./SESSION_SUMMARY.md) are done; step C (the server) is next.
@@ -41,8 +67,8 @@ code is uploaded from the owner's PC over SSH (no deploy key).
 - Fixed after go-live: HSTS sent `includeSubDomains`, which would break `www.` and `mail.mwt-services.fr` (no
   matching certificate). Under a base path HSTS is now `max-age=63072000` only (also clears the flag in browsers).
   Gotenberg limited to 1 CPU in `compose.shared.yml` (2-core shared server).
-- Open: add `Sitemap: https://mwt-services.fr/pdf-nova/sitemap.xml` to the root `robots.txt`; per-IP rate limit on
-  `/api/convert` (BACKEND_REQUIRED.md); `/pricing` overflows by 5 px at 375 px (decorative blob); `/vendor/*` served
+- Open: add `Sitemap: https://mwt-services.fr/pdf-nova/sitemap.xml` to the root `robots.txt`; redeploy to put the
+  per-IP rate limit live (committed locally, see top section); `/pricing` overflows by 5 px at 375 px (decorative blob); `/vendor/*` served
   with `max-age=0`; IPv6, Firefox/Safari and the other in-browser tools not exercised live.
 
 ## Animated "Explore all tools" button — 2026-10-02 (Claude)
@@ -575,7 +601,7 @@ package can't open documents), then `LIBREOFFICE_PATH=/usr/bin/soffice npm run b
 - **Compress** only recompresses images; no font subsetting or content-stream optimisation.
 - **PDF→Word** has no tables, colours or columns locally; CloudConvert adds a high-fidelity option (untested).
 - **No provider credentials** here: Gotenberg, CloudConvert and AI are untested against real services.
-- **No accounts, DB, billing or rate limiting** on `/api/*` (add rate limiting before enabling AI publicly).
+- **No accounts, DB or billing** on `/api/*`. Per-IP rate limiting was added on 2026-10-03 (see the top section).
 - **Uploads capped at 100 MB** per request (in-memory). LibreOffice conversions run at most 2 at once per server.
 - **Stitch comparison:** only the homepage, merge and watermark screens were compared side by side.
 

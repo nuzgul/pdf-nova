@@ -49,6 +49,21 @@ test('invalid requests get a typed 400', async ({ request }) => {
   expect((await request.post('/api/process/format-disk')).status()).toBe(400);
 });
 
+test('conversion routes limit each client address with 429 and Retry-After', async ({ request }) => {
+  // The proxy appends the client address as the last X-Forwarded-For entry; earlier ones are ignored.
+  const post = (ip: string) =>
+    request.post('/api/process/ocr', { headers: { 'X-Forwarded-For': `198.51.100.1, ${ip}` } });
+  let res = await post('203.0.113.50');
+  for (let i = 0; i < 100 && res.status() !== 429; i++) res = await post('203.0.113.50');
+  expect(res.status()).toBe(429);
+  const retryAfter = Number(res.headers()['retry-after']);
+  expect(retryAfter).toBeGreaterThanOrEqual(1);
+  expect(retryAfter).toBeLessThanOrEqual(60);
+  expect(res.headers()['cache-control']).toBe('no-store');
+  expect((await res.json()).error.code).toBe('RATE_LIMITED');
+  expect((await post('203.0.113.51')).status()).not.toBe(429);
+});
+
 test('needs-backend tool pages stay honest and noindex', async ({ page }) => {
   // PDF → PDF/A needs Gotenberg and Translate needs an AI key; check whichever is not configured.
   const gotenberg = Boolean(process.env.GOTENBERG_URL?.trim());

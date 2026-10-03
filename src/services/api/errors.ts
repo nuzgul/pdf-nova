@@ -35,6 +35,7 @@ export class ApiError extends Error {
     readonly code: ApiErrorCode,
     message: string,
     readonly details?: Record<string, string | number | boolean>,
+    readonly headers?: Record<string, string>,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -64,7 +65,7 @@ export function errorResponse(error: unknown, route: string): Response {
   }
   return Response.json(
     { error: { code: apiError.code, message: apiError.message, ...(apiError.details ?? {}) } },
-    { status: apiError.status, headers: NO_STORE },
+    { status: apiError.status, headers: { ...NO_STORE, ...apiError.headers } },
   );
 }
 

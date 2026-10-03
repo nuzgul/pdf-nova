@@ -47,6 +47,8 @@ The health answer must contain `"conversion": true`. Both containers restart by 
 ## 4. Forward the folder from the web server
 
 The app expects the folder in the URL, so forward it **with** the folder (`…:3107/pdf-nova`, not `…:3107/`).
+The per-IP rate limit reads the visitor's address from the last `X-Forwarded-For` entry. Apache adds it by
+default and Nginx through `proxy_params`; without it, every visitor would share one limit.
 Always back up the site's config file first and test before reloading. Reload, never restart.
 
 ### Apache
@@ -88,6 +90,9 @@ sudo nginx -t && sudo systemctl reload nginx
 
 - `https://mwt-services.fr/pdf-nova` opens, and so does `https://mwt-services.fr/pdf-nova/api/health`.
 - Word → PDF works in the browser.
+- The rate limit answers: with the default of 6 per minute, the 7th quick request gets `429`
+  (`for i in $(seq 7); do curl -s -o /dev/null -w '%{http_code} ' -X POST https://mwt-services.fr/pdf-nova/api/process/ocr; done`
+  prints `503 503 503 503 503 503 429`). Your IP is then blocked from converting for up to a minute.
 - The other websites on the server still open.
 
 Search engines only read `robots.txt` at the domain root, which belongs to the main site. Add this line to

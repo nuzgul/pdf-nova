@@ -1,6 +1,7 @@
 import { getTool } from '@/features/tools/registry';
 import { EntitlementService } from '@/lib/entitlements/service';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
+import { assertRateLimit } from '@/services/api/rate-limit';
 import { attachmentHeader } from '@/services/api/response';
 import { resolveSubject } from '@/services/api/subject';
 import { readUpload, uploadLimitBytes } from '@/services/api/upload';
@@ -17,6 +18,7 @@ export const maxDuration = 120;
  * private temporary directory under a fixed name and deletes it before the response is sent.
  */
 export const POST = apiRoute('convert', async (request: Request) => {
+  assertRateLimit(request, 'convert');
   const slug = new URL(request.url).searchParams.get('tool') ?? '';
   const spec = CONVERSION_TOOLS[slug];
   const tool = getTool(slug);
