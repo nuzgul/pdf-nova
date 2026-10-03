@@ -236,7 +236,7 @@ describe('interpretContent', () => {
     const fills = Object.fromEntries(shows.map((s) => [dec(s.bytes), s.fill]));
     expect(fills.gray).toEqual({ space: 'gray', comps: [0.25], hex: '#404040' });
     expect(fills.rgb).toEqual({ space: 'rgb', comps: [1, 0, 0], hex: '#ff0000' });
-    expect(fills.cmyk).toEqual({ space: 'cmyk', comps: [0, 1, 1, 0], hex: '#ff0000' });
+    expect(fills.cmyk).toEqual({ space: 'cmyk', comps: [0, 1, 1, 0], hex: '#ff2e17' });
     expect(shows[2].stroke).toMatchObject({ space: 'rgb', hex: '#0000ff' });
     expect(fills.sc).toEqual({ space: 'rgb', comps: [0, 0, 1], hex: '#0000ff' });
     expect(fills.icc).toEqual({ space: 'rgb', comps: [0.2, 0.4, 0.6], hex: '#336699', name: 'CS0' });
@@ -379,7 +379,9 @@ describe('helpers', () => {
   });
   it('converts device colours to hex', () => {
     expect(colorHex('gray', [1])).toBe('#ffffff');
-    expect(colorHex('cmyk', [0, 0, 0, 1])).toBe('#000000');
+    expect(colorHex('cmyk', [0, 0, 0, 1])).toBe('#2c2e35'); // as pdf.js renders it
+    expect(colorHex('cmyk', [1, 0, 0, 0])).toBe('#00b9f2');
+    expect(colorHex('cmyk', [0, 0, 0, 0])).toBe('#ffffff');
     expect(colorHex('rgb', [2, -1, NaN])).toBe('#ff0000');
     expect(colorHex('other', [1])).toBeNull();
     expect(colorHex('rgb', [1])).toBeNull();

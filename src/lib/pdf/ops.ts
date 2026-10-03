@@ -32,7 +32,14 @@ import {
   type PageSizeId,
 } from './geometry';
 
-export type PdfErrorCode = 'ENCRYPTED' | 'INVALID_PDF' | 'INVALID_INPUT' | 'UNSUPPORTED' | 'OUTPUT_INVALID';
+export type PdfErrorCode =
+  | 'ENCRYPTED'
+  | 'INVALID_PDF'
+  | 'INVALID_INPUT'
+  | 'UNSUPPORTED'
+  | 'OUTPUT_INVALID'
+  /** A document-token task ran before the worker had the document's bytes (see scan-page.ts). */
+  | 'NEED_BYTES';
 
 export class PdfOpError extends Error {
   constructor(

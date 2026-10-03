@@ -234,7 +234,7 @@ describe('scanPageText against pdf.js', () => {
     expect(byText.get('Invoice2026')!.parts.map((p) => p.kind)).toEqual(['string', 'adjust', 'string']);
     expect(byText.get('abc')).toMatchObject({
       rise: 2,
-      fill: { space: 'cmyk', comps: [0, 1, 1, 0], hex: '#ff0000' },
+      fill: { space: 'cmyk', comps: [0, 1, 1, 0], hex: '#ff2e17' },
     });
     expect(byText.get('once')).toMatchObject({ op: "'", origin: [72, 654] });
     expect(byText.get('vice')).toMatchObject({
