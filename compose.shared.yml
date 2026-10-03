@@ -1,6 +1,8 @@
 # PDF NOVA on a server that already runs other websites (Apache or Nginx keeps ports 80/443).
-# Same app and Gotenberg as compose.yml, without Caddy. The app listens on 127.0.0.1 only;
-# the existing web server proxies one folder (e.g. /pdf-nova) to it. Guide: docs/DEPLOY_SUBPATH.md.
+# The app and Gotenberg from compose.yml (keep the two in sync), without Caddy. The app listens on
+# 127.0.0.1 only; the existing web server proxies one folder (e.g. /pdf-nova) to it.
+# Self-contained on purpose: `extends: compose.yml` would also demand Caddy's SITE_DOMAIN.
+# Guide: docs/DEPLOY_SUBPATH.md.
 #
 #   cp deploy/subpath.env.example .env      # then edit .env
 #   docker compose -f compose.shared.yml up -d --build
@@ -13,20 +15,66 @@ x-logging: &logging
 
 services:
   app:
-    extends:
-      file: compose.yml
-      service: app
-    logging: *logging
+    build:
+      context: .
+      dockerfile: Dockerfile
+      secrets:
+        - app_env
+      args:
+        # Rebuilds the site when a build-relevant setting in .env changes. Keys only appear as names.
+        BUILD_SETTINGS: >-
+          ${NEXT_PUBLIC_SITE_URL:-}|${NEXT_PUBLIC_BASE_PATH:-}|${NEXT_PUBLIC_ALLOW_INDEXING:-}|${NEXT_PUBLIC_TWITTER_HANDLE:-}|${ANONYMOUS_PLAN:-}|${GOTENBERG_URL:+gotenberg}|${LIBREOFFICE_PATH:+libreoffice}|${CLOUDCONVERT_API_KEY:+cloudconvert}|${ANTHROPIC_API_KEY:+ai}|${PROCESSING_SERVICE_URL:+processing}|${SIGNING_SERVICE_URL:+signing}
+    env_file: .env
+    restart: unless-stopped
     depends_on:
       gotenberg:
         condition: service_healthy
     ports:
       - '127.0.0.1:${APP_PORT:?Set APP_PORT in .env (a free local port, e.g. 3107)}:3000'
+    networks:
+      - web
+      - converter
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    logging: *logging
 
   gotenberg:
-    extends:
-      file: compose.yml
-      service: gotenberg
+    image: gotenberg/gotenberg:8.37.0
+    restart: unless-stopped
+    environment:
+      API_TIMEOUT: 90s
+      API_BODY_LIMIT: 100MB
+      API_DISABLE_DOWNLOAD_FROM: 'true'
+      WEBHOOK_DISABLE: 'true'
+      # Documents may not fetch anything: no remote resources, no JavaScript.
+      CHROMIUM_DENY_LIST: '^https?://.*'
+      CHROMIUM_DENY_PRIVATE_IPS: 'true'
+      CHROMIUM_DENY_PUBLIC_IPS: 'true'
+      CHROMIUM_DISABLE_JAVASCRIPT: 'true'
+      CHROMIUM_MAX_QUEUE_SIZE: '8'
+      LIBREOFFICE_DENY_LIST: '.*'
+      LIBREOFFICE_DENY_PRIVATE_IPS: 'true'
+      LIBREOFFICE_DENY_PUBLIC_IPS: 'true'
+      LIBREOFFICE_MAX_QUEUE_SIZE: '8'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3000/health']
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Only the app can reach the converter, and the converter cannot reach the internet.
+    networks:
+      - converter
     logging: *logging
 
 secrets:
