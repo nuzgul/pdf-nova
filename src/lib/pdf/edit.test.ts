@@ -1,7 +1,15 @@
 import { concatTransformationMatrix, degrees, PDFDocument, PDFName, StandardFonts } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { applyEdits } from './edit';
-import { textHeight, wrapText, type EditorObject, type TextObject } from './editor-model';
+import {
+  lineLayout,
+  paragraphEnds,
+  TEXT_PADDING,
+  textHeight,
+  wrapText,
+  type EditorObject,
+  type TextObject,
+} from './editor-model';
 
 async function pdf(rotation = 0, size: [number, number] = [595, 842]): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
@@ -54,6 +62,25 @@ describe('wrapText', () => {
     expect(wrapText('one\ntwo', 200, 10, measure)).toEqual(['one', 'two']);
     expect(wrapText('abcdefghij', 34, 10, measure)).toEqual(['abcdef', 'ghij']);
     expect(textHeight(2, 10)).toBeCloseTo(29);
+  });
+
+  it('knows which wrapped lines end a paragraph', () => {
+    expect(paragraphEnds('aaa bbb ccc\nddd', 44, 10, measure)).toEqual([false, true, true]);
+  });
+});
+
+describe('lineLayout', () => {
+  it('offsets aligned lines and spreads justified lines over their spaces', () => {
+    expect(lineLayout('left', 100, 60, 'a b', false)).toEqual({ dx: 0, gap: 0 });
+    expect(lineLayout('center', 100, 60, 'a b', false)).toEqual({ dx: 20, gap: 0 });
+    expect(lineLayout('right', 100, 60, 'a b', false)).toEqual({ dx: 40, gap: 0 });
+    expect(lineLayout('justify', 100, 60, 'a b c', false)).toEqual({ dx: 0, gap: 20 });
+    // The paragraph's last line, a line without spaces and an over-wide line stay as they are.
+    expect(lineLayout('justify', 100, 60, 'a b c', true)).toEqual({ dx: 0, gap: 0 });
+    expect(lineLayout('justify', 100, 60, 'abc', false)).toEqual({ dx: 0, gap: 0 });
+    expect(lineLayout('justify', 100, 120, 'a b', false)).toEqual({ dx: 0, gap: 0 });
+    // Right-to-left lines keep their start (right) edge.
+    expect(lineLayout('justify', 100, 60, 'مرحبا بالعالم', false)).toEqual({ dx: 40, gap: 0 });
   });
 });
 
@@ -225,5 +252,43 @@ describe('applyEdits', () => {
     const { items } = await visualText(out);
     const added = items.find((i) => i.str === 'added')!;
     expect(added.x).toBeCloseTo(102, 0);
+  });
+});
+
+describe('applyEdits justified text', () => {
+  it('stretches every line but the last to the box width, word by word', async () => {
+    const o = text({
+      align: 'justify',
+      w: 260,
+      size: 12,
+      text: 'Justified paragraphs spread their words so that both edges of the column line up neatly.',
+    });
+    const out = await applyEdits(await pdf(), [o]);
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const doc = await pdfjs.getDocument({ data: out.slice() }).promise;
+    const page = await doc.getPage(1);
+    const { height } = page.getViewport({ scale: 1 });
+    const words = (await page.getTextContent()).items
+      .filter((i): i is typeof i & { str: string; transform: number[]; width: number } => 'str' in i)
+      .filter((i) => i.str.trim())
+      .map((i) => ({
+        str: i.str,
+        x: i.transform[4],
+        right: i.transform[4] + i.width,
+        y: height - i.transform[5],
+      }));
+    await doc.loadingTask.destroy();
+    const lines = [...new Set(words.map((w) => Math.round(w.y)))].map((y) =>
+      words.filter((w) => Math.round(w.y) === y),
+    );
+    expect(lines.length).toBeGreaterThanOrEqual(2);
+    const left = o.x + TEXT_PADDING;
+    const right = o.x + o.w - TEXT_PADDING;
+    for (const line of lines.slice(0, -1)) {
+      expect(line[0].x).toBeCloseTo(left, 1);
+      expect(line.at(-1)!.right).toBeCloseTo(right, 1);
+    }
+    expect(lines.at(-1)![0].x).toBeCloseTo(left, 1);
+    expect(lines.at(-1)!.at(-1)!.right).toBeLessThan(right - 20);
   });
 });

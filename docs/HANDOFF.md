@@ -2,6 +2,36 @@
 
 _Last updated: 2026-10-03 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
 
+## Edit Text detection reads the PDF's own text state — 2026-10-03 (Claude, plan steps S6–S8)
+
+Committed locally only, not deployed. The replacement is still an overlay (cover + new text); this changes what
+is **detected**, not how the original is removed.
+
+- **Engine worker scan** (`src/lib/pdf/scan-page.ts`, tasks `scanPageText` / `documentFonts` / `releaseDoc`):
+  pdf-lib + `content-stream.ts` read each text show of the page: font resource and descriptor, exact fill
+  (gray/RGB/CMYK components), alpha, Tc/Tw scaled to visual points, Tz, Tr, glyph origins, visual origin and
+  angle. One parsed document per token (at most 2) stays in the worker; the bytes are posted once per
+  document, the worker answers `NEED_BYTES` after a restart, and Close Document / leaving the editor frees it.
+  Files over 60 MB, encrypted files and unreadable files are not scanned (pdf.js alone, as before).
+- **Join** (`text-runs.ts`): each pdf.js item takes the style of the show whose glyph starts within 0.5 pt of
+  it, so colour now works for right-to-left text and merged `Tj`s, form XObject colours do not leak, and
+  invisible OCR text (Tr 3/7) is not offered. pdf.js's operator list is only read when there is no scan or an
+  item cannot be explained (measured on a 150-page file: 61 ms → 15 ms main-thread extraction per page;
+  scan 11–31 ms per page in the worker). Runs carry weight, "Arial Bold"-style labels, the fill, alpha,
+  Tw/Tz, the font resource and direction. The editor keeps the last 8 pages read, shows a notice when a
+  page cannot be read, and feeds the colour picker's Document section from them.
+- **Paragraphs:** `justify` alignment (detected, previewed and exported word by word; RTL lines keep their
+  right edge), right-to-left lines in reading order and right-aligned, lines in different fonts, weights,
+  Tc or Tz kept apart, boxes from the font's ascent/descent (very tall Arabic metrics capped), and rotated
+  text grouped per angle (not offered in the editor yet: S22).
+- CMYK hex now uses pdf.js's own conversion, so the swatch matches the canvas (`#ff2e17` for 0 1 1 0).
+- Not done here: exact font reuse and the resolver (S12/S13), real glyph removal and the AGENTS.md overlay
+  rule (S26), the Document fonts list in the picker (S16; `loadDocumentFonts` is ready).
+- Tests: `scan-page.test.ts`, `text-runs.test.ts` (every visible upright run of the 13 fixtures checked for
+  label, weight, italic, size incl. 10.5, colour incl. CMYK/gray, Tc/Tw/Tz, direction and font resource),
+  new cases in `paragraphs.test.ts`, `edit.test.ts` (justified export reopened with pdf.js) and
+  `tool-defaults.test.ts`.
+
 ## Per-IP rate limit on the server routes — 2026-10-03 (Claude, local session)
 
 Committed locally only: **not pushed, not deployed.** The live site has no limit until the owner redeploys

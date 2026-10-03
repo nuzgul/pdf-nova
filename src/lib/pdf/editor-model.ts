@@ -11,7 +11,7 @@ import type { ColorSpaceKind, Matrix } from './content-stream';
 import type { FontStretch } from './font-names';
 
 export type FontFamily = 'Helvetica' | 'Times' | 'Courier';
-export type TextAlign = 'left' | 'center' | 'right';
+export type TextAlign = 'left' | 'center' | 'right' | 'justify';
 export type TextDirection = 'ltr' | 'rtl' | 'auto';
 /** How replacement text fits its box: shrink-to-fit, fixed size, grow, or wrap. */
 export type TextOverflow = 'auto' | 'fit' | 'expand' | 'wrap';
@@ -274,6 +274,39 @@ export function wrapText(text: string, width: number, size: number, measure: Mea
     lines.push(line.trimEnd());
   }
   return lines;
+}
+
+/** For each wrapped line (as wrapText returns them), whether it ends a paragraph of the text. */
+export function paragraphEnds(text: string, width: number, size: number, measure: MeasureText): boolean[] {
+  return text.split('\n').flatMap((paragraph) => {
+    const n = wrapText(paragraph, width, size, measure).length;
+    return Array.from({ length: n }, (_, i) => i === n - 1);
+  });
+}
+
+const RTL_TEXT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+
+/**
+ * Where a wrapped line starts inside the text box (dx) and the space added to each space character
+ * (gap, justify only). The last line of a justified paragraph is not stretched. Right-to-left lines
+ * keep their start (right) edge instead: their words cannot be placed one by one yet.
+ * Shared by the preview and the export so both lay a line out identically.
+ */
+export function lineLayout(
+  align: TextAlign,
+  inner: number,
+  width: number,
+  line: string,
+  paragraphEnd: boolean,
+): { dx: number; gap: number } {
+  if (align === 'center') return { dx: (inner - width) / 2, gap: 0 };
+  if (align === 'right') return { dx: inner - width, gap: 0 };
+  if (align === 'justify') {
+    if (RTL_TEXT.test(line)) return { dx: inner - width, gap: 0 };
+    const spaces = line.split(' ').length - 1;
+    if (!paragraphEnd && spaces > 0 && inner > width) return { dx: 0, gap: (inner - width) / spaces };
+  }
+  return { dx: 0, gap: 0 };
 }
 
 /** Height a text box needs for its wrapped lines. */
