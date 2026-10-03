@@ -382,6 +382,12 @@ export function sfntStyle(bytes: Uint8Array): { weight?: number; italic: boolean
 // Standard 14 metrics for non-embedded fonts without /Widths
 // ---------------------------------------------------------------------------
 
+const afms = new Map<string, StandardFontEmbedder['font']>();
+const afmFor = (name: string) => {
+  if (!afms.has(name)) afms.set(name, StandardFontEmbedder.for(name as StandardName).font);
+  return afms.get(name)!;
+};
+
 function standardFontName(base: ParsedFontName, flags: number): string {
   const family = base.family.toLowerCase().replace(/\s/g, '');
   if (family.includes('symbol')) return 'Symbol';
@@ -530,7 +536,7 @@ export function readFontDescriptor(
     }
     if (!widths.length && !embedded && subtype !== 'Type3') {
       // Standard 14 (and other non-embedded) fonts often omit /Widths: use the AFM metrics, as viewers do.
-      const afm = StandardFontEmbedder.for(standardFontName(baseFont, flags) as StandardName).font;
+      const afm = afmFor(standardFontName(baseFont, flags));
       const t = encodingTables();
       for (let code = 0; code < 256; code++) {
         const name = glyphNames[code] ?? (encoded[code] ? t.unicodeToName.get(encoded[code]!) : undefined);
