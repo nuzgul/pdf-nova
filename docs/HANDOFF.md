@@ -16,7 +16,11 @@
 - **Deploy requested by the owner 2026-10-04, NOT done yet.** Pushed to GitHub (f637627). Desktop e2e with installed Chrome
   (`PLAYWRIGHT_CHROMIUM_EXECUTABLE="C:\Program Files\Google\Chrome\Application\chrome.exe"`, the bundled Playwright browser
   is missing): 101 passed, **11 failed**, 14 skipped. Next: `npx playwright test --project=desktop --workers=1 --last-failed`,
-  decide real bug vs flaky, fix, then deploy with the steps under "Live since 2026-10-03" (owner already approved).
+  decide real bug vs flaky, fix, then deploy. Rerun result (1 worker, all 11 failed again, so NOT flaky):
+  9 × `ocr.spec.ts` (6 languages, scanned PDF, "every page already has text", init-failure recovery) +
+  `pdf-assets.spec.ts` JPEG 2000→OCR — no download / timeout: check OCR model + vendor assets exist after a fresh `npm ci`
+  on F: (may be machine setup, not code); and `merge.spec.ts:39` `expect(uploads).toEqual([])` — local Merge sent a
+  server request: privacy-relevant, investigate before deploying with the steps under "Live since 2026-10-03" (owner already approved).
 - Queued AFTER Edit Text: the "PRODUCTION / LIVE-WEBSITE phase" request of 2026-10-03 13:00 (accounts, payments, ads,
   security…). Full text: `docs/history/owner-requests.md`. Owner: "all I care now is the online version".
 
