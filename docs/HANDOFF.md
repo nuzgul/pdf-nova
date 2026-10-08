@@ -1,7 +1,61 @@
 # Handoff — PDF NOVA web
 
-## ▶ When the owner says "proceed" — Edit Text upgrade is PAUSED (2026-10-03 18:41)
-- Source of truth is again **`F:\claude\pdf-nova`** (2026-10-04: merged everything from the temporary C: rescue clone
+## ▶ When the owner says "proceed" / "proceed with web" — FAST PLAN (decided 2026-10-08)
+
+The owner wants the fastest route to the LIVE site (https://mwt-services.fr/pdf-nova). Follow every point:
+
+- **Work in `C:\Users\NazGouL\dev\pdf-nova` (SSD).** It is the source of truth again from 2026-10-08, synced to `f729d44`
+  (typecheck clean, 532 unit tests pass, `node_modules` installed). `F:\claude\pdf-nova` is OBSOLETE: the F: disk is
+  failing. Do not work there; push to GitHub after each step so nothing lives only on this PC. Old merged worktrees under
+  `C:\Users\NazGouL\dev\wt\*` can be ignored (to remove one: delete its `node_modules` junction link first, then
+  `git worktree remove`).
+- **Save usage:** Sonnet for routine coding subagents, Opus only for the hard parts (PDF text writer/export, review).
+  Check `get_usage`; at 99 % weekly, save this handoff, commit, push and stop.
+- **Tests:** targeted tests per step; the FULL unit + e2e suite ONCE at the end of each release. Playwright needs
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE="C:\Program Files\Google\Chrome\Application\chrome.exe"`. Build from PowerShell (Git
+  Bash rewrites `/pdf-nova`). Parallel teams = separate `git worktree`s, each with its own `npm ci` (Turbopack rejects a
+  junctioned `node_modules` for builds; unit tests and typecheck work with a junction).
+
+**Step A — put the current version online (30–60 min).** The owner already approved this deploy (2026-10-04).
+
+1. `merge.spec.ts:39` (`expect(uploads).toEqual([])`): local Merge sent a server request. Privacy-relevant: find which
+   request (tools index, RSC prefetch, real upload?) and fix the root cause or the test's filter, with evidence.
+2. The 10 OCR failures (ocr.spec.ts ×9, pdf-assets JPEG 2000→OCR) are a known local artefact: Kaspersky on this PC
+   returns an empty 204 for `/vendor/tessdata/*.traineddata.gz` to Chrome/Edge on localhost. Do NOT fight it locally:
+   confirm on the live site (base-path.spec.ts against https://mwt-services.fr passed 6/6 incl. OCR on 2026-10-03) or in
+   the Claude app's built-in browser.
+3. Deploy with the steps under "Live since 2026-10-03" (git archive → server → detached
+   `docker compose -f compose.shared.yml up -d --build`, wait on `^EXIT=`), then verify from outside.
+
+**Step B — Edit Text RELEASE 1 (~3–4 h), live the same day.** Two teams in parallel:
+
+- _Team Inspector:_ S15 auto-fill with the detected font/weight/size (decimals)/colour; S16 font picker inside the
+  existing FontLibrary panel (search, Recently used, DOCUMENT FONTS first, PDF NOVA fonts, lazy previews in their own
+  face, check mark); S17 upload TTF/OTF/WOFF/WOFF2 (magic bytes + fontkit validation, fsType, size limit); wire the
+  document colour palette and recent colours into the new ColorField.
+- _Team Save:_ finish `wip/edit-text-integration` (46366ca, UNTESTED: FontResolver + lift); MATCHED fonts via the
+  metric-compatible library (Arial/Helvetica→Arimo, Times→Tinos, Courier→Cousine, Calibri→Carlito, Cambria→Caladea,
+  Georgia→Gelasio), FALLBACK with a subtle "Closest available font: X"; S10 own text writer (Tc/Tw/Tz, colour in the
+  original space g/rg/k); S24 verify every save by reopening the PDF.
+- Then ONE combined review (PDF correctness + editor controls + security/speed), fix, full test suite, deploy (ask the
+  owner for the OK), short report.
+
+**Step C — Edit Text RELEASE 2 (~3–4 h, later):** EXACT reuse of the PDF's own embedded font when its subset covers the
+new text (S12–S14); **real removal of the old text** (S26, owner-approved: update the AGENTS.md overlay rule);
+Arabic/RTL on save (Noto Naskh needs `features: { ccmp: false }` in pdf-lib, see the harness notes); rotated text and
+overflow modes (S21–S23). Then the owner's 12-point Edit Text report. Plan detail: `docs/edit-text/PLAN.md`.
+
+**After that:** the PRODUCTION phase (accounts, payments, ads, security, performance). Full text in
+`docs/history/owner-requests.md`; it needs Stripe / OAuth / ad-network accounts that only the owner can create.
+
+**Owner-only items (remind, don't do):** rotate the Kachouri DB password + WP salts (its wp-config backup was public);
+GDPR check for `kach_db__2025.sql`; switch WinSCP to the SSH key, then turn off SSH password login; replace the failing
+F: disk (`F:\claude` is copied to `I:\F_rescue_20261003`; the rest of F: is only partly copied).
+
+### Earlier pause notes (2026-10-03/04)
+
+- _(Superseded 2026-10-08: work in `C:\Users\NazGouL\dev\pdf-nova` again — see the FAST PLAN above.)_
+  Source of truth was **`F:\claude\pdf-nova`** (2026-10-04: merged everything from the temporary C: rescue clone
   `C:\Users\NazGouL\dev\pdf-nova`; don't work there any more). Verified after the merge: typecheck, lint, 532 unit tests,
   production build all green.
 - Done and committed: Edit Text foundations (font-name parser, content-stream interpreter, PDF font descriptors,
@@ -24,7 +78,7 @@
 - Queued AFTER Edit Text: the "PRODUCTION / LIVE-WEBSITE phase" request of 2026-10-03 13:00 (accounts, payments, ads,
   security…). Full text: `docs/history/owner-requests.md`. Owner: "all I care now is the online version".
 
-_Last updated: 2026-10-03 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
+_Last updated: 2026-10-08 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
 
 ## Edit Text detection reads the PDF's own text state — 2026-10-03 (Claude, plan steps S6–S8)
 

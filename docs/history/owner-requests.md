@@ -1917,3 +1917,19 @@ To re-run with edited post-processing: Workflow({scriptPath: 'C:\Users\NazGouL\.
 [verify:final] failed: You've hit your session limit · resets 10:40pm (Europe/Paris)</failures>
 <usage><agent_count>15</agent_count><agents_done>6</agents_done><agents_error>9</agents_error><agents_skipped>0</agents_skipped><agents_empty_result>0</agents_empty_result><subagent_tokens>2304103</subagent_tokens><tool_uses>665</tool_uses><duration_ms>8100059</duration_ms></usage>
 </task-notification>
+
+### 2026-10-08
+
+> tell me whats left to do
+
+> estimate how long that gonna take and whats the purcentage usage of weekly gonna consume
+
+> why so much time ? and how to cut the time
+
+> later gonna start new session and say proceed with web , so start where u left it and do all the recomendations u just
+> listed like move project back to c ssd and the rest
+
+Decision recorded in `docs/HANDOFF.md` ("FAST PLAN"): work on the C: SSD copy, put the current version online first,
+Edit Text in two releases (release 1 = auto-fill, font picker, matching fonts, colours, verified saves; release 2 = exact
+embedded font, real text removal, Arabic, rotated), two parallel teams, targeted tests per step and the full suite once,
+one combined review, OCR checked on the live site, Sonnet for routine coding and Opus for the hard parts.
