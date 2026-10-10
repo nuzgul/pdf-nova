@@ -82,6 +82,9 @@ const LABELS: Record<EditorObject['type'], string> = {
   note: 'Comment',
 };
 
+/** A font the user picks replaces the original's: the text no longer uses or claims the PDF's own font. */
+const PICKED = { pdfFont: undefined, fontStatus: undefined, fontLabel: undefined } as const;
+
 /** Stitch "Inspector": geometry, typography, fill/stroke, layer and quick actions. */
 export function Inspector({
   o,
@@ -109,7 +112,7 @@ export function Inspector({
     if (o.type !== 'text') return;
     setFontError('');
     if (!o.embeddedFont) {
-      onChange({ ...o, bold, italic });
+      onChange({ ...o, bold, italic, ...PICKED });
       return;
     }
     if (!o.embeddedFont.library) {
@@ -119,7 +122,8 @@ export function Inspector({
       return;
     }
     try {
-      onChange({ ...o, bold, italic, embeddedFont: await libraryFont(o.embeddedFont.name, bold, italic) });
+      const face = await libraryFont(o.embeddedFont.name, bold, italic);
+      onChange({ ...o, bold, italic, embeddedFont: face, weight: face.weight, ...PICKED });
     } catch (e) {
       setFontError((e as Error).message);
     }
@@ -129,7 +133,7 @@ export function Inspector({
   const set = (patch: Partial<EditorObject>) =>
     onChange({ ...o, ...patch } as EditorObject, `${o.id}:${Object.keys(patch).join(',')}`);
   const role = o.type === 'image' && o.role === 'signature' ? 'Signature' : LABELS[o.type];
-  const badChars = o.type === 'text' ? unsupportedChars(o.text, o.font, o.embeddedFont) : [];
+  const badChars = o.type === 'text' ? unsupportedChars(o) : [];
   const linkErr = o.type === 'link' ? linkError(o.target, pageCount) : null;
 
   return (
@@ -244,6 +248,9 @@ export function Inspector({
               Original font: {parseFontName(o.sourceFont).display}
             </p>
           )}
+          {o.fontStatus === 'fallback' && (
+            <p className="text-body-sm text-on-surface-variant">Closest available font: {o.fontLabel}</p>
+          )}
           {o.styleWarning && <p className="text-body-sm text-on-surface-variant">{o.styleWarning}</p>}
           {!defaults && (
             <label className="text-label-md">
@@ -258,6 +265,7 @@ export function Inspector({
           )}
           <FontLibrary
             value={o.embeddedFont}
+            label={o.fontStatus === 'exact' ? `${o.fontLabel} (original)` : undefined}
             bold={o.bold}
             italic={o.italic}
             onChange={(embeddedFont) =>
@@ -265,7 +273,9 @@ export function Inspector({
                 embeddedFont,
                 bold: embeddedFont.bold,
                 italic: embeddedFont.italic,
+                weight: embeddedFont.weight,
                 styleWarning: undefined,
+                ...PICKED,
               })
             }
           />
@@ -273,7 +283,7 @@ export function Inspector({
             <SelectSetting<FontFamily>
               label="Font"
               value={o.font}
-              onChange={(font) => set({ font, embeddedFont: undefined })}
+              onChange={(font) => set({ font, embeddedFont: undefined, ...PICKED })}
               options={[
                 { value: 'Helvetica', label: 'Helvetica (sans-serif)' },
                 { value: 'Times', label: 'Times (serif)' },
@@ -284,7 +294,7 @@ export function Inspector({
             <button
               type="button"
               className="text-left text-label-sm text-primary"
-              onClick={() => set({ embeddedFont: undefined, styleWarning: undefined })}
+              onClick={() => set({ embeddedFont: undefined, styleWarning: undefined, ...PICKED })}
             >
               Use standard PDF fonts
             </button>
@@ -363,7 +373,7 @@ export function Inspector({
           {badChars.length > 0 && (
             <p className="flex items-start gap-1.5 rounded-lg bg-error-container/40 p-2 text-body-sm text-on-error-container">
               <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0" />
-              These characters aren’t supported by the built-in PDF fonts yet:{' '}
+              This font can’t show these characters:{' '}
               {badChars.slice(0, 8).join(' ')}
             </p>
           )}

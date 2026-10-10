@@ -3,7 +3,6 @@
 import { useEffect, useMemo } from 'react';
 import {
   BASELINE,
-  spacedMeasure,
   inkPath,
   lineLayout,
   LINE_HEIGHT,
@@ -13,8 +12,7 @@ import {
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
-import { fontCss } from './font-library';
-import { CSS_FONT, measureFor } from './fonts';
+import { textCss, textMeasure } from './fonts';
 
 function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: number; h: number }) {
   const url = useMemo(
@@ -26,17 +24,20 @@ function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: 
 }
 
 export function TextLines({ o }: { o: TextObject }) {
-  const measure = spacedMeasure(measureFor(o.font, o.bold, o.italic, o.embeddedFont), o.letterSpacing);
+  const measure = textMeasure(o);
   const lines = wrapText(o.text, o.w, o.size, measure);
   const inner = o.w - TEXT_PADDING * 2;
   const ends = o.align === 'justify' ? paragraphEnds(o.text, o.w, o.size, measure) : [];
+  const { fontFamily, fontWeight, fontStyle, fontSynthesis } = textCss(o);
+  const scale = (o.hScale ?? 100) / 100;
   return (
     <g
       fill={o.color}
-      fontFamily={fontCss(o.embeddedFont) ?? CSS_FONT[o.font]}
+      fontFamily={fontFamily}
       fontSize={o.size}
-      fontWeight={o.bold ? 700 : 400}
-      fontStyle={o.italic ? 'italic' : 'normal'}
+      fontWeight={fontWeight}
+      fontStyle={fontStyle}
+      style={fontSynthesis ? { fontSynthesis } : undefined}
     >
       {lines.map((line, i) => {
         if (!line) return null;
@@ -52,7 +53,7 @@ export function TextLines({ o }: { o: TextObject }) {
               x={x}
               y={y}
               letterSpacing={o.letterSpacing ?? 0}
-              wordSpacing={gap || undefined}
+              wordSpacing={(o.wordSpacing ?? 0) + gap / scale || undefined}
               textLength={width}
               lengthAdjust="spacingAndGlyphs"
               xmlSpace="preserve"

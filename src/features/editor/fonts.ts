@@ -1,24 +1,34 @@
-import { fontMetrics } from './font-library';
-import { StandardFontEmbedder } from 'pdf-lib';
-import type { FontFamily, MeasureText, EmbeddedFont } from '@/lib/pdf/editor-model';
-import { standardFontName } from '@/lib/pdf/edit';
+import fontkit, { type Font } from '@pdf-lib/fontkit';
+import { fontCss, fontMetrics } from './font-library';
+import {
+  missingExactChars,
+  SPACE_GAP,
+  styledMeasure,
+  type EmbeddedFont,
+  type FontFamily,
+  type MeasureText,
+  type TextObject,
+} from '@/lib/pdf/editor-model';
+import { standardFontName, standardTextWidth } from '@/lib/pdf/edit';
 
-/**
- * The same font metrics the export uses (pdf-lib standard fonts), so the
- * editor wraps lines exactly where the saved PDF will.
- */
-const cache = new Map<string, StandardFontEmbedder>();
-
-function embedder(font: FontFamily, bold: boolean, italic: boolean): StandardFontEmbedder {
-  const name = standardFontName(font, bold, italic);
-  let e = cache.get(name);
-  if (!e) {
-    e = StandardFontEmbedder.for(name as unknown as Parameters<typeof StandardFontEmbedder.for>[0]);
-    cache.set(name, e);
+/** Faces measured before the editor loaded them (font-library parses every face it loads). */
+const parsed = new Map<string, Font>();
+function metricsOf(asset: EmbeddedFont): Font {
+  const loaded = fontMetrics(asset.id);
+  if (loaded) return loaded;
+  let font = parsed.get(asset.id);
+  if (!font) {
+    const created = fontkit.create(asset.bytes);
+    if (!('layout' in created)) throw new Error('Font collections are not supported.');
+    parsed.set(asset.id, (font = created));
   }
-  return e;
+  return font;
 }
 
+/**
+ * The same font metrics the export uses (pdf-lib's, without kerning: a Tj shows no kerning), so the
+ * editor wraps lines exactly where the saved PDF will.
+ */
 export function measureFor(
   font: FontFamily,
   bold: boolean,
@@ -26,15 +36,14 @@ export function measureFor(
   asset?: EmbeddedFont,
 ): MeasureText {
   if (asset) {
-    const f = fontMetrics(asset.id);
-    if (!f) throw new Error('The selected font is not loaded.');
+    const f = metricsOf(asset);
     return (text, size) =>
       (f.layout(text).glyphs.reduce((width, glyph) => width + glyph.advanceWidth, 0) * size) / f.unitsPerEm;
   }
-  const e = embedder(font, bold, italic);
+  const name = standardFontName(font, bold, italic);
   return (text, size) => {
     try {
-      return e.widthOfTextAtSize(text, size);
+      return standardTextWidth(name, text, size);
     } catch {
       // Unsupported character: approximate so layout still works; export will report it.
       return text.length * size * 0.55;
@@ -42,19 +51,46 @@ export function measureFor(
   };
 }
 
-/** Characters the built-in PDF fonts can't encode (WinAnsi), for an inline warning. */
-export function unsupportedChars(text: string, font: FontFamily, asset?: EmbeddedFont): string[] {
-  if (asset) {
-    const f = fontMetrics(asset.id);
-    return [
-      ...new Set([...text.replace(/\n/g, '')].filter((ch) => !f?.hasGlyphForCodePoint(ch.codePointAt(0)!))),
-    ];
+/** Whether a text object is written with the source PDF's own font (fontStatus 'exact'). */
+export function usesPdfFont(o: Pick<TextObject, 'fontStatus' | 'pdfFont'>): boolean {
+  return o.fontStatus === 'exact' && !!o.pdfFont?.glyphs;
+}
+
+/** Width of text in the PDF's own font: its widths, a missing space counting SPACE_GAP. */
+function pdfFontMeasure(glyphs: NonNullable<NonNullable<TextObject['pdfFont']>['glyphs']>): MeasureText {
+  return (text, size) => {
+    let width = 0;
+    for (const ch of text) width += glyphs[ch]?.[1] ?? (ch === ' ' ? SPACE_GAP : 0);
+    return width * size;
+  };
+}
+
+/** The measure the preview, line wrapping and export all share for a text object (Tc, Tw and Tz included). */
+export function textMeasure(o: TextObject): MeasureText {
+  const base = usesPdfFont(o)
+    ? pdfFontMeasure(o.pdfFont!.glyphs!)
+    : measureFor(o.font, o.bold, o.italic, o.embeddedFont);
+  return styledMeasure(base, o);
+}
+
+/** Characters the object's font can't show (WinAnsi for built-in fonts), for an inline warning. */
+export function unsupportedChars(
+  o: Pick<TextObject, 'text' | 'font' | 'embeddedFont' | 'fontStatus' | 'pdfFont'>,
+): string[] {
+  const text = o.text.replace(/\n/g, '');
+  if (usesPdfFont(o)) {
+    const glyphs = o.pdfFont!.glyphs!;
+    return missingExactChars(text, (ch) => Object.hasOwn(glyphs, ch));
   }
-  const e = embedder(font, false, false);
+  if (o.embeddedFont) {
+    const f = metricsOf(o.embeddedFont);
+    return [...new Set([...text].filter((ch) => !f.hasGlyphForCodePoint(ch.codePointAt(0)!)))];
+  }
+  const name = standardFontName(o.font, false, false);
   const bad = new Set<string>();
-  for (const ch of text.replace(/\n/g, '')) {
+  for (const ch of text) {
     try {
-      e.encodeText(ch);
+      standardTextWidth(name, ch, 1);
     } catch {
       bad.add(ch);
     }
@@ -68,3 +104,19 @@ export const CSS_FONT: Record<FontFamily, string> = {
   Times: '"Times New Roman", Times, "Liberation Serif", serif',
   Courier: '"Courier New", Courier, "Liberation Mono", monospace',
 };
+
+/**
+ * Font CSS for previewing a text object. The PDF's own font is the face pdf.js loaded for the page (its
+ * family is pdf.js's font id, with Unicode in its cmap), followed by the face the object falls back to.
+ * Real faces are never synthesised bold or italic.
+ */
+export function textCss(o: TextObject) {
+  const fallback = fontCss(o.embeddedFont) ?? CSS_FONT[o.font];
+  const own = usesPdfFont(o) ? o.pdfFont!.pdfjsFont : undefined;
+  return {
+    fontFamily: own ? `"${own}", ${fallback}` : fallback,
+    fontWeight: o.bold ? 700 : 400,
+    fontStyle: o.italic ? 'italic' : 'normal',
+    fontSynthesis: own || o.embeddedFont ? 'none' : undefined,
+  } as const;
+}

@@ -1,33 +1,53 @@
 import fontkit from '@pdf-lib/fontkit';
 import { validateUploadedFont } from './font-validation';
 import {
+  beginText,
   BlendMode,
+  cmyk,
   concatTransformationMatrix,
+  endText,
+  grayscale,
   LineCapStyle,
   PDFArray,
+  PDFDict,
   PDFDocument,
   PDFHexString,
   PDFName,
   PDFNull,
+  PDFOperator,
+  PDFOperatorNames,
+  PDFRef,
   PDFString,
   popGraphicsState,
   pushGraphicsState,
   rgb,
+  setCharacterSpacing,
+  setCharacterSqueeze,
+  setFillingColor,
+  setFontAndSize,
+  setGraphicsState,
+  setTextMatrix,
+  showText,
+  StandardFontEmbedder,
   StandardFonts,
+  type Color,
   type PDFFont,
   type PDFImage,
   type PDFPage,
 } from 'pdf-lib';
 import {
   BASELINE,
-  spacedMeasure,
   hexToRgb,
   inkPath,
+  isRtlText,
   lineLayout,
   LINE_HEIGHT,
   linkError,
   linkUri,
+  missingExactChars,
   paragraphEnds,
+  SPACE_GAP,
+  styledMeasure,
   TEXT_PADDING,
   wrapText,
   type EditorObject,
@@ -36,6 +56,7 @@ import {
 } from './editor-model';
 import { toUserSpace, visualBox, type VisualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
+import { readFontDescriptor, reusableGlyphs } from './pdf-fonts';
 
 const color = (hex: string) => {
   const { r, g, b } = hexToRgb(hex);
@@ -111,49 +132,189 @@ function rotateAbout(page: PDFPage, cx: number, cy: number, degreesCw: number): 
   page.pushOperators(concatTransformationMatrix(a, b, c, d, cx - a * cx - c * cy, cy - b * cx - d * cy));
 }
 
-async function drawText(page: PDFPage, o: TextObject, H: number, font: PDFFont): Promise<void> {
-  const measure = spacedMeasure(
-    (s: string, size: number) => font.widthOfTextAtSize(s, size),
-    o.letterSpacing,
-  );
+const standardEmbedders = new Map<string, StandardFontEmbedder>();
+
+/**
+ * Advance of text in a standard font, WITHOUT kerning: a Tj of the WinAnsi codes advances exactly this
+ * (pdf-lib's widthOfTextAtSize adds AFM kerning, which no Tj applies). Throws for characters the font
+ * cannot encode.
+ */
+export function standardTextWidth(name: StandardFonts, text: string, size: number): number {
+  let e = standardEmbedders.get(name);
+  if (!e) {
+    e = StandardFontEmbedder.for(name as unknown as Parameters<typeof StandardFontEmbedder.for>[0]);
+    standardEmbedders.set(name, e);
+  }
+  let width = 0;
+  for (const ch of text)
+    width += e.font.getWidthOfGlyph(e.encoding.encodeUnicodeCodePoint(ch.codePointAt(0)!).name) || 0;
+  return (width * size) / 1000;
+}
+
+/** A font as the text writer uses it. */
+interface WriterFont {
+  ref: PDFRef;
+  /** Shown bytes of a piece of text, with no spacing. */
+  encode(text: string): PDFHexString;
+  /** Advance of text at size 1 without Tc, Tw or kerning: what a Tj of encode(text) moves. */
+  width(text: string): number;
+  /** Characters the font cannot write. */
+  missing(text: string): string[];
+  /** False when the font has no space glyph: spaces are then written as TJ gaps of SPACE_GAP. */
+  hasSpace: boolean;
+  /** Message when text has characters the font cannot write. */
+  error: string;
+}
+
+const chars = (text: string) => [...new Set(text.replace(/\n/g, ''))];
+
+function standardWriter(font: PDFFont, name: StandardFonts): WriterFont {
+  return {
+    ref: font.ref,
+    encode: (text) => font.encodeText(text),
+    width: (text) => standardTextWidth(name, text, 1),
+    missing: (text) =>
+      chars(text).filter((ch) => {
+        try {
+          font.encodeText(ch);
+          return false;
+        } catch {
+          return true;
+        }
+      }),
+    hasSpace: true,
+    error:
+      'Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only for now).',
+  };
+}
+
+function customWriter(font: PDFFont, parsed: ReturnType<typeof fontkit.create>): WriterFont {
+  return {
+    ref: font.ref,
+    encode: (text) => font.encodeText(text),
+    width: (text) => font.widthOfTextAtSize(text, 1),
+    missing: (text) =>
+      'hasGlyphForCodePoint' in parsed
+        ? chars(text).filter((ch) => !parsed.hasGlyphForCodePoint(ch.codePointAt(0)!))
+        : chars(text),
+    hasSpace: true,
+    error: 'The selected font does not contain all characters in this text. Choose another font.',
+  };
+}
+
+/** The source PDF's own font resource, written with its own character codes (EXACT). */
+function originalWriter(dict: PDFDict, ref: PDFRef, resourceName: string): WriterFont | null {
+  const d = readFontDescriptor(dict, resourceName, ref);
+  const glyphs = reusableGlyphs(d);
+  if (!glyphs.size) return null;
+  const digits = d.bytesPerCode * 2;
+  return {
+    ref,
+    encode: (text) =>
+      PDFHexString.of([...text].map((ch) => glyphs.get(ch)![0].toString(16).padStart(digits, '0')).join('')),
+    width: (text) => {
+      let width = 0;
+      for (const ch of text) width += glyphs.get(ch)?.[1] ?? (ch === ' ' ? SPACE_GAP : 0);
+      return width;
+    },
+    missing: (text) => missingExactChars(text, (ch) => glyphs.has(ch)),
+    hasSpace: glyphs.has(' '),
+    error: `The original font${d.baseFont.display ? ` (${d.baseFont.display})` : ''} cannot show some characters of this text. Choose another font.`,
+  };
+}
+
+/** The fill as written: the original colour space and components while unchanged, else RGB from the hex. */
+function textColor(o: TextObject): Color {
+  const comps = (o.fill?.comps ?? []).map((v) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0)));
+  if (o.fill?.space === 'gray' && comps.length === 1) return grayscale(comps[0]);
+  if (o.fill?.space === 'rgb' && comps.length === 3) return rgb(comps[0], comps[1], comps[2]);
+  if (o.fill?.space === 'cmyk' && comps.length === 4) return cmyk(comps[0], comps[1], comps[2], comps[3]);
+  return color(o.color);
+}
+
+/**
+ * One line of text: BT, Tf, Tm, Tc, Tz, then Tj, or TJ when spaces need extra room (word spacing, a
+ * justified gap, or a font without a space glyph), then ET. Right-to-left lines are one Tj: their
+ * words cannot be placed one by one yet.
+ */
+function showLine(
+  doc: PDFDocument,
+  font: WriterFont,
+  key: PDFName,
+  o: TextObject,
+  x: number,
+  y: number,
+  line: string,
+  gap: number,
+): PDFOperator[] {
+  const scale = (o.hScale ?? 100) / 100;
+  const tc = o.letterSpacing ?? 0;
+  const ops = [beginText(), setFontAndSize(key, o.size), setTextMatrix(1, 0, 0, 1, x, y)];
+  if (tc) ops.push(setCharacterSpacing(tc));
+  if (scale !== 1) ops.push(setCharacterSqueeze(o.hScale!));
+  // Room added after each space, in unscaled text space (TJ numbers are scaled by Tz like Tw is).
+  const extra = isRtlText(line) ? 0 : (o.wordSpacing ?? 0) + gap / scale;
+  if (font.hasSpace && !extra) ops.push(showText(font.encode(line)));
+  else {
+    const parts: (PDFHexString | number)[] = [];
+    const words = line.split(' ');
+    words.forEach((word, i) => {
+      const last = i === words.length - 1;
+      const piece = font.hasSpace && !last ? `${word} ` : word;
+      if (piece) parts.push(font.encode(piece));
+      // A space with no glyph is a gap of its width plus the Tc a glyph would have had.
+      const advance = last ? 0 : extra + (font.hasSpace ? 0 : SPACE_GAP * o.size + tc);
+      if (advance) parts.push(-(advance * 1000) / o.size);
+    });
+    ops.push(PDFOperator.of(PDFOperatorNames.ShowTextAdjusted, [doc.context.obj(parts)]));
+  }
+  ops.push(endText());
+  return ops;
+}
+
+/** Write a text object (lines laid out exactly like the preview) in visual coordinates. */
+function writeText(
+  doc: PDFDocument,
+  page: PDFPage,
+  o: TextObject,
+  H: number,
+  font: WriterFont,
+  key: PDFName,
+): void {
+  const measure = styledMeasure((text, size) => font.width(text) * size, o);
   const lines = wrapText(o.text, o.w, o.size, measure);
   const ends = o.align === 'justify' ? paragraphEnds(o.text, o.w, o.size, measure) : [];
-  const fill = color(o.color);
+  const fill = textColor(o);
+  const opacity = o.opacity ?? 1;
+  const ops: PDFOperator[] = [pushGraphicsState()];
+  if (opacity < 1)
+    ops.push(
+      setGraphicsState(
+        page.node.newExtGState('GS', doc.context.obj({ Type: 'ExtGState', ca: opacity, CA: opacity })),
+      ),
+    );
+  ops.push(setFillingColor(fill));
+  const underlines: { x: number; y: number; width: number }[] = [];
   lines.forEach((line, i) => {
     if (!line) return;
     const inner = o.w - TEXT_PADDING * 2;
     const natural = measure(line, o.size);
     const { dx, gap } = lineLayout(o.align, inner, natural, line, ends[i] ?? true);
-    const width = gap ? inner : natural;
     const x = o.x + TEXT_PADDING + dx;
     const baseline = o.y + TEXT_PADDING + i * o.size * (o.lineHeight ?? LINE_HEIGHT) + o.size * BASELINE;
-    const y = H - baseline;
-    const style = { y, size: o.size, font, color: fill, opacity: o.opacity ?? 1 };
-    if (o.letterSpacing) {
-      let advance = 0;
-      for (const char of line) {
-        page.drawText(char, { ...style, x: x + advance });
-        advance += font.widthOfTextAtSize(char, o.size) + o.letterSpacing + (char === ' ' ? gap : 0);
-      }
-    } else if (gap) {
-      // Justified: whole words keep their shaping; only the spaces between them grow.
-      let start = 0;
-      line.split(' ').forEach((word, n) => {
-        if (word) page.drawText(word, { ...style, x: x + measure(line.slice(0, start), o.size) + gap * n });
-        start += word.length + 1;
-      });
-    } else page.drawText(line, { ...style, x });
-    if (o.underline) {
-      const uy = y - o.size * 0.12;
-      page.drawLine({
-        start: { x, y: uy },
-        end: { x: x + width, y: uy },
-        thickness: Math.max(0.5, o.size * 0.06),
-        color: fill,
-        opacity: o.opacity ?? 1,
-      });
-    }
+    ops.push(...showLine(doc, font, key, o, x, H - baseline, line, gap));
+    if (o.underline) underlines.push({ x, y: H - baseline - o.size * 0.12, width: gap ? inner : natural });
   });
+  ops.push(popGraphicsState());
+  page.pushOperators(...ops);
+  for (const u of underlines)
+    page.drawLine({
+      start: { x: u.x, y: u.y },
+      end: { x: u.x + u.width, y: u.y },
+      thickness: Math.max(0.5, o.size * 0.06),
+      color: fill,
+      opacity,
+    });
 }
 
 /**
@@ -176,26 +337,49 @@ export async function applyEdits(
     return fonts.get(name)!;
   };
 
-  const parsedFonts = new Map<string, ReturnType<typeof fontkit.create>>();
-  const textFont = async (o: TextObject) => {
-    if (!o.embeddedFont) return getFont(standardFontName(o.font, o.bold, o.italic));
-    const asset = o.embeddedFont;
-    if (!asset.library) validateUploadedFont(asset.bytes);
-    {
-      if (!parsedFonts.has(asset.id)) parsedFonts.set(asset.id, fontkit.create(asset.bytes));
-      const parsed = parsedFonts.get(asset.id)!;
-      if (
-        !('hasGlyphForCodePoint' in parsed) ||
-        [...o.text.replace(/\n/g, '')].some((ch) => !parsed.hasGlyphForCodePoint(ch.codePointAt(0)!))
-      )
-        throw new PdfOpError(
-          'UNSUPPORTED',
-          'The selected font does not contain all characters in this text. Choose another font.',
-        );
-      if (!fonts.has(asset.id))
-        fonts.set(asset.id, await doc.embedFont(asset.bytes, { subset: asset.subset }));
+  const writers = new Map<string, WriterFont>();
+  const textFont = async (o: TextObject): Promise<WriterFont> => {
+    if (o.fontStatus === 'exact' && o.pdfFont) {
+      const id = `pdf:${o.pdfFont.objectRef}`;
+      if (!writers.has(id)) {
+        const m = /^(\d+) (\d+) R$/.exec(o.pdfFont.objectRef ?? '');
+        const ref = m ? PDFRef.of(Number(m[1]), Number(m[2])) : null;
+        let dict: unknown;
+        try {
+          dict = ref ? doc.context.lookup(ref) : undefined;
+        } catch {
+          dict = undefined;
+        }
+        const font =
+          ref && dict instanceof PDFDict ? originalWriter(dict, ref, o.pdfFont.resourceName) : null;
+        if (!font)
+          throw new PdfOpError(
+            'UNSUPPORTED',
+            `The original font${o.pdfFont.label ? ` (${o.pdfFont.label})` : ''} cannot be reused for this text. Choose another font.`,
+          );
+        writers.set(id, font);
+      }
+      return writers.get(id)!;
     }
-    return fonts.get(asset.id)!;
+    if (!o.embeddedFont) {
+      const name = standardFontName(o.font, o.bold, o.italic);
+      if (!writers.has(name)) writers.set(name, standardWriter(await getFont(name), name));
+      return writers.get(name)!;
+    }
+    const asset = o.embeddedFont;
+    if (!writers.has(asset.id)) {
+      if (!asset.library) validateUploadedFont(asset.bytes);
+      const parsed = fontkit.create(asset.bytes);
+      writers.set(asset.id, customWriter(await doc.embedFont(asset.bytes, { subset: asset.subset }), parsed));
+    }
+    return writers.get(asset.id)!;
+  };
+  const keys = new Map<PDFPage, Map<PDFRef, PDFName>>();
+  const fontKey = (page: PDFPage, font: WriterFont) => {
+    if (!keys.has(page)) keys.set(page, new Map());
+    const map = keys.get(page)!;
+    if (!map.has(font.ref)) map.set(font.ref, page.node.newFontDictionary('F', font.ref));
+    return map.get(font.ref)!;
   };
 
   const byPage = new Map<number, EditorObject[]>();
@@ -209,14 +393,7 @@ export async function applyEdits(
   for (const o of objects) {
     if (o.type === 'text' && o.text.trim()) {
       const font = await textFont(o);
-      try {
-        font.encodeText(o.text.replace(/\n/g, ''));
-      } catch {
-        throw new PdfOpError(
-          'UNSUPPORTED',
-          'Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only for now).',
-        );
-      }
+      if (font.missing(o.text).length) throw new PdfOpError('UNSUPPORTED', font.error);
     }
     if (o.type === 'link') {
       const err = linkError(o.target, pages.length);
@@ -242,7 +419,10 @@ export async function applyEdits(
       }
       switch (o.type) {
         case 'text':
-          if (o.text.trim()) await drawText(page, o, H, await textFont(o));
+          if (o.text.trim()) {
+            const font = await textFont(o);
+            writeText(doc, page, o, H, font, fontKey(page, font));
+          }
           break;
         case 'image': {
           let img = images.get(o.bytes);

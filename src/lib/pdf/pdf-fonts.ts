@@ -690,6 +690,22 @@ export function decodeText(d: PdfFontDescriptor, bytes: Uint8Array): string {
     .join('');
 }
 
+/**
+ * Characters new text may be written with in a reusable font → [code, advance at size 1]. On top of
+ * `fromUnicode`, a visible character needs a non-zero width: subset producers zero the widths of codes
+ * whose glyphs they dropped. Empty when the font cannot be reused.
+ */
+export function reusableGlyphs(d: PdfFontDescriptor): Map<string, readonly [number, number]> {
+  const out = new Map<string, readonly [number, number]>();
+  if (!d.reusable) return out;
+  for (const [text, code] of d.fromUnicode) {
+    if ([...text].length !== 1) continue;
+    const width = glyphWidth(d, code);
+    if (Number.isFinite(width) && width >= 0 && (width > 0 || /\s/.test(text))) out.set(text, [code, width]);
+  }
+  return out;
+}
+
 /** Encode text with the font's own codes. `missing` lists characters the font cannot show. */
 export function encodeText(d: PdfFontDescriptor, text: string): { bytes: Uint8Array; missing: string[] } {
   const out: number[] = [];

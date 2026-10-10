@@ -37,6 +37,32 @@ export interface PdfFontRef {
   objectRef: string | null;
   /** Form XObject names from the page down; [] = page resources. */
   path: string[];
+  /** The original font's name for people ("Arial Bold"). */
+  label?: string;
+  /**
+   * Characters new text can be written with in this font → [character code, advance at size 1].
+   * Absent when the font cannot be reused (see pdf-fonts.ts reusableGlyphs).
+   */
+  glyphs?: Record<string, readonly [number, number]>;
+  /** pdf.js's id for the font in the open document; also its CSS font-family (the preview). */
+  pdfjsFont?: string;
+}
+
+/** Advance of a space, as a multiple of the size, in fonts that have no space glyph (it is written as a TJ gap). */
+export const SPACE_GAP = 0.25;
+const NOT_EXACT = /[֐-ࣿיִ-﷿ﹰ-﻿\p{M}]/u;
+
+/**
+ * Characters of `text` that cannot be written with a font's own codes: those it lacks, and right-to-left
+ * or combining characters, which need shaping and reordering the original codes cannot express.
+ * A missing space is fine for left-to-right text (it becomes a gap of SPACE_GAP).
+ */
+export function missingExactChars(text: string, has: (ch: string) => boolean): string[] {
+  const rtl = NOT_EXACT.test(text);
+  const missing = new Set<string>();
+  for (const ch of text.replace(/\n/g, ''))
+    if (NOT_EXACT.test(ch) || (!has(ch) && (ch !== ' ' || rtl))) missing.add(ch);
+  return [...missing];
 }
 
 /** What happened to the original text a replacement stands for. */
@@ -108,6 +134,8 @@ export interface EmbeddedFont {
   bold: boolean;
   italic: boolean;
   library?: boolean;
+  /** CSS weight of the face, when known (library faces). */
+  weight?: number;
 }
 
 export interface TextObject extends Base, Box {
@@ -285,6 +313,8 @@ export function paragraphEnds(text: string, width: number, size: number, measure
 }
 
 const RTL_TEXT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+/** Whether text contains right-to-left (Hebrew, Arabic) characters. */
+export const isRtlText = (text: string) => RTL_TEXT.test(text);
 
 /**
  * Where a wrapped line starts inside the text box (dx) and the space added to each space character
@@ -407,4 +437,22 @@ export function inkPath(strokes: { x: number; y: number }[][]): string {
 /** Shared text metrics for SVG wrapping and PDF output. */
 export function spacedMeasure(measure: MeasureText, spacing = 0): MeasureText {
   return (text, size) => measure(text, size) + Math.max(0, Array.from(text).length - 1) * spacing;
+}
+
+/**
+ * Width of text as the PDF writer shows it: glyph advances, Tc between characters and Tw per space
+ * (right-to-left text is written as one show, so it gets no Tw), all scaled by Tz. Preview, wrapping
+ * and export all measure through this.
+ */
+export function styledMeasure(
+  measure: MeasureText,
+  o: Pick<TextObject, 'letterSpacing' | 'wordSpacing' | 'hScale'>,
+): MeasureText {
+  const tc = o.letterSpacing ?? 0;
+  const tw = o.wordSpacing ?? 0;
+  const scale = (o.hScale ?? 100) / 100;
+  return (text, size) => {
+    const spaces = tw && !RTL_TEXT.test(text) ? text.split(' ').length - 1 : 0;
+    return (measure(text, size) + Math.max(0, Array.from(text).length - 1) * tc + spaces * tw) * scale;
+  };
 }

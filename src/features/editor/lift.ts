@@ -1,0 +1,122 @@
+/**
+ * Replacing existing text: a cover hiding the original, and a text object in its place with the original's
+ * style and font (font-resolver.ts). Pure (ids are passed in) — tested end to end with the fixtures.
+ */
+import {
+  BASELINE,
+  TEXT_PADDING,
+  textHeight,
+  wrapText,
+  type EditorObject,
+  type EmbeddedFont,
+  type TextObject,
+  type WhiteoutObject,
+} from '@/lib/pdf/editor-model';
+import { fontState, type FontChoice } from './font-resolver';
+import { textMeasure } from './fonts';
+import type { TextRun } from './text-runs';
+
+/** Recompute what derives from an object: a text's font status for its current text, then its height. */
+export function normalizeObject(o: EditorObject): EditorObject {
+  if (o.type !== 'text') return o;
+  const state = fontState(o);
+  const t = state.fontStatus === o.fontStatus && state.fontLabel === o.fontLabel ? o : { ...o, ...state };
+  const lines = wrapText(t.text || ' ', t.w, t.size, textMeasure(t));
+  const h = textHeight(lines.length, t.size, t.lineHeight);
+  return h === t.h ? t : { ...t, h };
+}
+
+export interface LiftOptions {
+  ids: { cover: string; text: string };
+  page: number;
+  /** Page colour around the text (the cover's colour). */
+  background: string;
+  /** The face for text the PDF's own font cannot show, and that face once loaded. */
+  choice: FontChoice;
+  face?: EmbeddedFont;
+  /** Other text on the page and the page width: a single left-aligned line may grow up to them. */
+  pageRuns?: readonly TextRun[];
+  pageWidth?: number;
+}
+
+/**
+ * Cover the original with the page colour and put an editable text box on top in the same style. Paragraph
+ * boxes are just wide enough for the original lines in the replacement font, so the line breaks stay where
+ * they were until the text is edited, and the first baseline stays where it was.
+ */
+export function liftRun(
+  run: TextRun,
+  { ids, page, background, choice, face, pageRuns = [], pageWidth }: LiftOptions,
+): { cover: WhiteoutObject; text: TextObject } {
+  const loaded = choice.source !== 'standard' ? face : undefined;
+  const draft = normalizeObject({
+    id: ids.text,
+    type: 'text',
+    page,
+    x: run.x - TEXT_PADDING,
+    y: run.baseline - run.size * BASELINE - TEXT_PADDING,
+    w: run.w + TEXT_PADDING * 2,
+    h: 0,
+    text: run.text,
+    font: run.font,
+    size: run.size,
+    color: run.color,
+    bold: run.bold,
+    italic: run.italic,
+    underline: false,
+    align: run.align,
+    letterSpacing: run.letterSpacing,
+    lineHeight: run.lineHeight,
+    sourceFont: run.sourceFont,
+    styleWarning:
+      [run.styleWarning, run.mixed ? 'This paragraph mixes styles; it is edited in its main style.' : '']
+        .filter(Boolean)
+        .join(' ') || undefined,
+    embeddedFont: loaded,
+    // The detected original style, carried with the replacement (see TextObject).
+    weight: run.weight ?? (run.bold ? 700 : 400),
+    fill: run.fill,
+    wordSpacing: run.wordSpacing,
+    hScale: run.hScale,
+    dir: run.dir,
+    pdfFont: run.pdfFont,
+    // Tracked from here on; normalizeObject sets EXACT while the PDF's own font covers the text.
+    fontStatus: choice.status,
+    coverId: ids.cover,
+    ...(run.alpha !== undefined && run.alpha < 1 ? { opacity: run.alpha } : {}),
+  }) as TextObject;
+
+  const measure = textMeasure(draft);
+  const widest = Math.max(...run.lines.map((l) => measure(l.text, run.size)));
+  // Justified lines are stretched to the box, so the box keeps the original column width.
+  const inner =
+    run.align === 'justify'
+      ? Math.max(widest, run.w)
+      : (run.lines.length > 1 ? widest : Math.max(widest, run.w)) + 1;
+  let w = inner + TEXT_PADDING * 2;
+  const x =
+    run.align === 'center'
+      ? run.x + run.w / 2 - w / 2
+      : run.align === 'right'
+        ? run.x + run.w + TEXT_PADDING - w
+        : run.x - TEXT_PADDING;
+  // A single left-aligned line grows along its line as you type (like a heading), up to the page margin or
+  // the next text on the same line; paragraphs keep their width and re-wrap.
+  if (run.lines.length === 1 && run.align === 'left' && pageWidth) {
+    const next = pageRuns
+      .filter((r) => r !== run && r.x >= run.x + run.w && r.y < run.y + run.h && r.y + r.h > run.y)
+      .map((r) => r.x - 6);
+    w = Math.max(w, Math.min(pageWidth - 18, ...next) - x);
+  }
+  const cover: WhiteoutObject = {
+    id: ids.cover,
+    type: 'whiteout',
+    page,
+    x: run.x - 1,
+    y: run.y - 1,
+    w: run.w + 2,
+    h: run.h + 2,
+    color: background,
+  };
+  return { cover, text: normalizeObject({ ...draft, x, w }) as TextObject };
+}

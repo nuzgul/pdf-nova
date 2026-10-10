@@ -138,6 +138,7 @@ export function libraryFontUrl(f: LibraryFamily, weight: number, italic: boolean
 
 const parsed = new Map<string, Font>();
 const uploadedFaces = new Map<string, FontFace>();
+const uploads: EmbeddedFont[] = [];
 if (typeof window !== 'undefined')
   window.addEventListener('pdf-nova-document-closed', () => {
     for (const [id, face] of uploadedFaces) {
@@ -145,7 +146,12 @@ if (typeof window !== 'undefined')
       document.fonts.delete(face);
     }
     uploadedFaces.clear();
+    uploads.length = 0;
   });
+/** Fonts uploaded in this session (until the document is closed), for the font resolver. */
+export function uploadedFonts(): readonly EmbeddedFont[] {
+  return uploads;
+}
 const loaded = new Map<string, Promise<EmbeddedFont & { weight: number }>>();
 export function fontMetrics(id: string) {
   return parsed.get(id);
@@ -241,7 +247,7 @@ export async function uploadFont(file: File): Promise<EmbeddedFont> {
       worker.postMessage(bytes);
     },
   );
-  return prepare({
+  const font = await prepare({
     id: crypto.randomUUID(),
     bytes,
     name: metadata.name,
@@ -249,4 +255,6 @@ export async function uploadFont(file: File): Promise<EmbeddedFont> {
     bold: metadata.bold,
     italic: metadata.italic,
   });
+  uploads.push(font);
+  return font;
 }

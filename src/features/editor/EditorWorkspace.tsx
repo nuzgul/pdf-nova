@@ -44,14 +44,9 @@ import { handOffFiles } from '@/lib/files/handoff';
 import { prepareImage } from '@/lib/files/images';
 import { fileBytes, runPdfTaskWithProgress } from '@/lib/pdf/client';
 import {
-  BASELINE,
   objectBox,
   inkBounds,
-  spacedMeasure,
-  TEXT_PADDING,
   linkError,
-  textHeight,
-  wrapText,
   type Box,
   type EditorObject,
   type EmbeddedFont,
@@ -60,8 +55,10 @@ import {
 import { openPdf } from '@/lib/pdf/render';
 import { cn } from '@/lib/utils/cn';
 import { baseName, pluralize } from '@/lib/utils/format';
-import { measureFor, unsupportedChars } from './fonts';
-import { FONT_ALIASES, FONT_LIBRARY, libraryFont } from './font-library';
+import { unsupportedChars } from './fonts';
+import { libraryFont, uploadedFonts } from './font-library';
+import { resolveFont, type FontChoice } from './font-resolver';
+import { liftRun, normalizeObject as normalize } from './lift';
 import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
@@ -78,9 +75,6 @@ import {
 import { useHistory } from './useHistory';
 
 type Mode = 'edit' | 'annotate' | 'sign';
-
-/** A library font face as libraryFont() returns it (with the weight it actually has). */
-type LibraryFace = EmbeddedFont & { weight: number };
 
 const RUN_PAGES = 8;
 const NO_PAGES = new Map<number, TextRun[]>();
@@ -185,21 +179,6 @@ function isTyping(target: EventTarget | null) {
     !!el &&
     (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)
   );
-}
-
-/** Recompute derived geometry (text box height follows its wrapped lines). */
-function normalize(o: EditorObject): EditorObject {
-  if (o.type === 'text') {
-    const lines = wrapText(
-      o.text || ' ',
-      o.w,
-      o.size,
-      spacedMeasure(measureFor(o.font, o.bold, o.italic, o.embeddedFont), o.letterSpacing),
-    );
-    const h = textHeight(lines.length, o.size, o.lineHeight);
-    return h === o.h ? o : { ...o, h };
-  }
-  return o;
 }
 
 /**
@@ -479,129 +458,55 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     if (t !== 'ink' && t !== 'highlight') setTool('select');
   }
 
-  /**
-   * Replace existing text: cover the original with the page colour and put an
-   * editable text box on top in the same style. Paragraph boxes are just wide
-   * enough for the original lines in the replacement font, so the line breaks
-   * stay where they were until the text is edited.
-   */
-  function liftedObjects(run: TextRun, background: string, font?: LibraryFace, library?: string) {
-    const measure = spacedMeasure(measureFor(run.font, run.bold, run.italic, font), run.letterSpacing);
-    const widest = Math.max(...run.lines.map((l) => measure(l.text, run.size)));
-    // Justified lines are stretched to the box, so the box keeps the original column width.
-    const inner =
-      run.align === 'justify'
-        ? Math.max(widest, run.w)
-        : (run.lines.length > 1 ? widest : Math.max(widest, run.w)) + 1;
-    let w = inner + TEXT_PADDING * 2;
-    const x =
-      run.align === 'center'
-        ? run.x + run.w / 2 - w / 2
-        : run.align === 'right'
-          ? run.x + run.w + TEXT_PADDING - w
-          : run.x - TEXT_PADDING;
-    // A single left-aligned line grows along its line as you type (like a heading), up to the
-    // page margin or the next text on the same line; paragraphs keep their width and re-wrap.
-    if (run.lines.length === 1 && run.align === 'left' && pageSize) {
-      const top = run.y;
-      const bottom = run.y + run.h;
-      const next = (pageRuns ?? [])
-        .filter((r) => r !== run && r.x >= run.x + run.w && r.y < bottom && r.y + r.h > top)
-        .map((r) => r.x - 6);
-      const limit = Math.min(pageSize.w - 18, ...next);
-      w = Math.max(w, limit - x);
-    }
-    const warnings = [
-      font && library
-        ? `Using the licensed ${library} library font${FONT_ALIASES[library] ? ` (${FONT_ALIASES[library]})` : ''}. The original PDF's embedded subset is not reused; check the result for version or metric differences.`
-        : run.styleWarning,
-      run.mixed ? 'This paragraph mixes styles; it is edited in its main style.' : undefined,
-    ].filter(Boolean);
-    const text: TextObject = {
-      ...textObject({ x, y: 0, w, h: 0 }, run.text, {
-        size: run.size,
-        font: run.font,
-        bold: run.bold,
-        italic: run.italic,
-        color: run.color,
-        letterSpacing: run.letterSpacing,
-        lineHeight: run.lineHeight,
-        align: run.align,
-        sourceFont: run.sourceFont,
-        styleWarning: warnings.length ? warnings.join(' ') : undefined,
-        embeddedFont: font,
-        // The detected original style, carried with the replacement (see TextObject).
-        weight: font?.weight,
-        fill: run.fill,
-        wordSpacing: run.wordSpacing,
-        hScale: run.hScale,
-        dir: run.dir,
-        ...(run.alpha !== undefined && run.alpha < 1 ? { opacity: run.alpha } : {}),
-      }),
-      x,
-      w,
-      y: run.baseline - run.size * BASELINE - TEXT_PADDING,
-    };
-    const cover: EditorObject = {
-      id: newId(),
-      type: 'whiteout',
-      page,
-      x: run.x - 1,
-      y: run.y - 1,
-      w: run.w + 2,
-      h: run.h + 2,
-      color: background,
-    };
-    return { cover, text: normalize(text) as TextObject };
-  }
+  /** The face a run's replacement uses where the PDF's own font cannot show the text. */
+  const choiceFor = (run: TextRun) =>
+    resolveFont({
+      sourceFont: run.sourceFont,
+      weight: run.weight ?? (run.bold ? 700 : 400),
+      italic: run.italic,
+      font: run.font,
+      text: run.text,
+      uploads: uploadedFonts(),
+    });
+  const faceKey = (c: FontChoice) => (c.source === 'library' ? `${c.family}|${c.weight}|${c.italic}` : '');
+  const loadFace = async (c: FontChoice) =>
+    c.source === 'upload' ? c.upload : c.source === 'library' ? libraryFont(c.family!, c.weight, c.italic) : undefined;
 
-  /** Library fonts that match a source font, including metric-compatible stand-ins (Calibri → Carlito). */
-  function libraryMatch(sourceFont: string): string | undefined {
-    const name = sourceFont
-      .replace(/^[A-Z]{6}\+/, '')
-      .replace(/[^a-z]/gi, '')
-      .toLowerCase();
-    const direct = FONT_LIBRARY.find((n) => name.startsWith(n.replaceAll(' ', '').toLowerCase()));
-    if (direct) return direct;
-    if (name.startsWith('calibri')) return 'Carlito';
-    if (name.startsWith('cambria')) return 'Caladea';
-    return undefined;
-  }
-
-  /** The library face closest to a run's weight; a bold run never gets a regular-only family's face. */
-  async function matchedFace(name: string, run: TextRun): Promise<LibraryFace> {
-    const weight = run.weight ?? (run.bold ? 700 : 400);
-    const face = await libraryFont(name, weight, run.italic);
-    if (weight >= 600 && face.weight < 600) throw new Error('This family has no bold face.');
-    return face;
-  }
-
-  // Load matching library fonts as soon as a page's text is read, so a drag can use them at once.
-  const fontCache = useRef(new Map<string, LibraryFace>());
-  const fontKey = (name: string, run: TextRun) =>
-    `${name}|${run.weight ?? (run.bold ? 700 : 400)}|${run.italic}`;
+  // Load the faces a page's text falls back to as soon as it is read, so a drag can use them at once.
+  const faces = useRef(new Map<string, EmbeddedFont>());
   useEffect(() => {
     for (const run of pageRuns ?? []) {
-      const match = libraryMatch(run.sourceFont);
-      const key = match && fontKey(match, run);
-      if (!match || !key || fontCache.current.has(key)) continue;
-      matchedFace(match, run)
-        .then((font) => fontCache.current.set(key, font))
+      const choice = choiceFor(run);
+      const key = faceKey(choice);
+      if (!key || faces.current.has(key)) continue;
+      loadFace(choice)
+        .then((face) => face && faces.current.set(key, face))
         .catch(() => {
-          /* Keep the disclosed standard-font fallback. */
+          /* The run then falls back to a standard PDF font, and its status says so. */
         });
     }
   }, [pageRuns]);
+
+  const lift = (run: TextRun, background: string, choice: FontChoice, face?: EmbeddedFont) =>
+    liftRun(run, {
+      ids: { cover: newId(), text: newId() },
+      page,
+      background,
+      choice,
+      face,
+      pageRuns: pageRuns ?? [],
+      pageWidth: pageSize?.w,
+    });
 
   const REPLACE_NOTICE =
     'Replacing text: the original is covered with the page colour and your text is placed on top. The original remains in the file — use Redact PDF to remove it.';
 
   /** Click on existing text: replace it and start typing. */
   async function onPickRun(run: TextRun, background = '#ffffff') {
-    const match = libraryMatch(run.sourceFont);
-    let font = match ? fontCache.current.get(fontKey(match, run)) : undefined;
-    if (match && !font) font = await matchedFace(match, run).catch(() => undefined);
-    const { cover, text } = liftedObjects(run, background, font, match);
+    const choice = choiceFor(run);
+    const face =
+      faces.current.get(faceKey(choice)) ?? (await loadFace(choice).catch(() => undefined));
+    const { cover, text } = lift(run, background, choice, face);
     insert([cover, text], text.id, true);
     setTool('select');
     setNotice(REPLACE_NOTICE);
@@ -609,9 +514,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
 
   /** Drag on existing text: replace it as a preview; the move that follows commits both as one step. */
   function onLiftRun(run: TextRun, background: string): EditorObject {
-    const match = libraryMatch(run.sourceFont);
-    const font = match ? fontCache.current.get(fontKey(match, run)) : undefined;
-    const { cover, text } = liftedObjects(run, background, font, match);
+    const choice = choiceFor(run);
+    const face = choice.source === 'upload' ? choice.upload : faces.current.get(faceKey(choice));
+    const { cover, text } = lift(run, background, choice, face);
     history.preview((list) => [...list, cover, text]);
     setSelectedId(text.id);
     setEditingId(null);
@@ -756,11 +661,11 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             throw new UserFacingError(`A link on page ${o.page + 1} needs attention: ${err}`);
           }
         }
-        if (o.type === 'text' && unsupportedChars(o.text, o.font, o.embeddedFont).length) {
+        if (o.type === 'text' && unsupportedChars(o).length) {
           setPage(o.page);
           setSelectedId(o.id);
           throw new UserFacingError(
-            `Text on page ${o.page + 1} contains characters the built-in PDF fonts can’t show yet.`,
+            `Text on page ${o.page + 1} contains characters its font can’t show. Choose another font.`,
           );
         }
       }
