@@ -1,5 +1,5 @@
 import type { Font } from '@pdf-lib/fontkit';
-import type { EmbeddedFont } from '@/lib/pdf/editor-model';
+import type { EmbeddedFont, FontFamily } from '@/lib/pdf/editor-model';
 import { withBasePath } from '@/config/base-path';
 
 export type FontCategory = 'document' | 'sans' | 'serif' | 'mono' | 'arabic' | 'display' | 'script';
@@ -106,6 +106,13 @@ export const FONT_REGISTRY: readonly LibraryFamily[] = [
   family('Dancing Script', 'script', RI, [], { ...fontsource, similarTo: ['Brush Script MT'] }),
   family('Pacifico', 'script', [400], []),
 ];
+
+/** CSS font stacks whose metrics match the PDF standard fonts. */
+export const CSS_FONT: Record<FontFamily, string> = {
+  Helvetica: 'Helvetica, Arial, "Liberation Sans", sans-serif',
+  Times: '"Times New Roman", Times, "Liberation Serif", serif',
+  Courier: '"Courier New", Courier, "Liberation Mono", monospace',
+};
 
 export const FONT_LIBRARY = FONT_REGISTRY.map((f) => f.name);
 export const FONT_ALIASES: Record<string, string> = Object.fromEntries(
@@ -223,38 +230,46 @@ export async function uploadFont(file: File): Promise<EmbeddedFont> {
     throw new Error(
       'Ten custom fonts are already loaded. Close the document to release them before uploading more.',
     );
-  if (!/\.(ttf|otf)$/i.test(file.name) || file.size > 5 * 1024 * 1024)
-    throw new Error('Choose a TTF or OTF font smaller than 5 MB.');
+  if (!/\.(ttf|otf|woff2?)$/i.test(file.name) || file.size > 5 * 1024 * 1024)
+    throw new Error('Choose a TTF, OTF, WOFF or WOFF2 font smaller than 5 MB.');
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const metadata = await new Promise<{ name: string; subset: boolean; bold: boolean; italic: boolean }>(
-    (resolve, reject) => {
-      const worker = new Worker(new URL('./font.worker.ts', import.meta.url));
-      const timeout = setTimeout(() => {
-        worker.terminate();
-        reject(new Error('Font validation timed out.'));
-      }, 10000);
-      worker.onmessage = (e) => {
-        clearTimeout(timeout);
-        worker.terminate();
-        if (e.data.error) reject(new Error(e.data.error));
-        else resolve(e.data);
-      };
-      worker.onerror = () => {
-        clearTimeout(timeout);
-        worker.terminate();
-        reject(new Error('The font could not be validated.'));
-      };
-      worker.postMessage(bytes);
-    },
-  );
-  const font = await prepare({
-    id: crypto.randomUUID(),
-    bytes,
-    name: metadata.name,
-    subset: metadata.subset,
-    bold: metadata.bold,
-    italic: metadata.italic,
+  const metadata = await new Promise<{
+    name: string;
+    subset: boolean;
+    bold: boolean;
+    italic: boolean;
+    weight?: number;
+  }>((resolve, reject) => {
+    const worker = new Worker(new URL('./font.worker.ts', import.meta.url));
+    const timeout = setTimeout(() => {
+      worker.terminate();
+      reject(new Error('Font validation timed out.'));
+    }, 10000);
+    worker.onmessage = (e) => {
+      clearTimeout(timeout);
+      worker.terminate();
+      if (e.data.error) reject(new Error(e.data.error));
+      else resolve(e.data);
+    };
+    worker.onerror = () => {
+      clearTimeout(timeout);
+      worker.terminate();
+      reject(new Error('The font could not be validated.'));
+    };
+    worker.postMessage(bytes);
   });
+  const font = await prepare(
+    {
+      id: crypto.randomUUID(),
+      bytes,
+      name: metadata.name,
+      subset: metadata.subset,
+      bold: metadata.bold,
+      italic: metadata.italic,
+      weight: metadata.weight,
+    },
+    metadata.weight,
+  );
   uploads.push(font);
   return font;
 }

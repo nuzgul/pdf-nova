@@ -57,6 +57,19 @@ function scriptsFor(text: string): FontScript[] {
   return scripts;
 }
 
+/** Standard PDF family for the fallback font, from the name and the font descriptor's flags. */
+export function standardFamily(
+  name: string,
+  flags?: { fixedPitch?: boolean; serif?: boolean },
+  generic = '',
+): FontFamily {
+  const s = `${name} ${generic}`.toLowerCase();
+  if (flags?.fixedPitch || /courier|mono|consol/.test(s)) return 'Courier';
+  const serifName = /times|serif|georgia|garamond|roman|cambria|baskerville|minion|book ?antiqua/.test(s);
+  if ((serifName || flags?.serif) && !/sans/.test(s)) return 'Times';
+  return 'Helvetica';
+}
+
 export function faceLabel(name: string, weight: number, italic: boolean): string {
   return [name, weight === 400 ? '' : weightLabel(weight), italic ? 'Italic' : ''].filter(Boolean).join(' ');
 }

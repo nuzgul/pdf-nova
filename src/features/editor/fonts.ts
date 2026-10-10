@@ -1,5 +1,5 @@
 import fontkit, { type Font } from '@pdf-lib/fontkit';
-import { fontCss, fontMetrics } from './font-library';
+import { CSS_FONT, fontCss, fontMetrics } from './font-library';
 import {
   missingExactChars,
   SPACE_GAP,
@@ -97,13 +97,6 @@ export function unsupportedChars(
   }
   return [...bad];
 }
-
-/** CSS font stacks whose metrics match the PDF standard fonts. */
-export const CSS_FONT: Record<FontFamily, string> = {
-  Helvetica: 'Helvetica, Arial, "Liberation Sans", sans-serif',
-  Times: '"Times New Roman", Times, "Liberation Serif", serif',
-  Courier: '"Courier New", Courier, "Liberation Mono", monospace',
-};
 
 /**
  * Font CSS for previewing a text object. The PDF's own font is the face pdf.js loaded for the page (its

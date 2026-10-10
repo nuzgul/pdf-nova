@@ -82,7 +82,7 @@ describe('header/footer layout and embedded fonts', () => {
     expect(bytes.length).toBeLessThan(200000);
   });
   it('rejects malformed/restricted fonts and accepts an embeddable TTF', () => {
-    expect(() => validateUploadedFont(new Uint8Array(20))).toThrow(/TTF or OTF/);
+    expect(() => validateUploadedFont(new Uint8Array(20))).toThrow(/TTF, OTF, WOFF or WOFF2/);
     const bytes = new Uint8Array(
       readFileSync('node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf'),
     );

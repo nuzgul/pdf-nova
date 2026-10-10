@@ -1,21 +1,64 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import type { EmbeddedFont } from '@/lib/pdf/editor-model';
-import { FONT_LIBRARY, FONT_ALIASES, fontCss, libraryFont, uploadFont } from './font-library';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { ic_check } from '@/components/icons/paths';
+import { SvgIcon } from '@/components/icons/SvgIcon';
+import type { EmbeddedFont, FontFamily } from '@/lib/pdf/editor-model';
+import type { DocumentFont } from '@/lib/pdf/scan-page';
+import { cn } from '@/lib/utils/cn';
+import { fontCss, libraryFont, uploadedFonts, uploadFont } from './font-library';
+import {
+  buildGroups,
+  choiceKey,
+  documentFontChoice,
+  recentFonts,
+  rememberFont,
+  selectedKey,
+  type PickerRow,
+} from './font-picker';
+import type { FontChoice } from './font-resolver';
 
-function Preview({ name, onChoose }: { name: string; onChoose: (name: string) => void }) {
+/** A font of the document picked in the list: the face it is written with (see documentFontChoice). */
+export interface DocumentFontPick {
+  font: FontFamily;
+  choice: FontChoice;
+  /** The loaded library or uploaded face; undefined for a standard PDF font. */
+  face?: EmbeddedFont;
+}
+
+function FontRow({
+  row,
+  selected,
+  onPick,
+}: {
+  row: PickerRow;
+  selected: boolean;
+  onPick: (row: PickerRow) => void;
+}) {
   const ref = useRef<HTMLButtonElement>(null);
-  const [family, setFamily] = useState<string>();
+  const [loaded, setLoaded] = useState<string>();
+  const { family, weight, italic } = row.face ?? {};
+  // The row's own face is fetched only once the row is on screen.
   useEffect(() => {
+    if (!family) return;
     let active = true;
+    const load = () =>
+      libraryFont(family, weight, italic)
+        .then((font) => {
+          if (active) setLoaded(fontCss(font));
+        })
+        .catch(() => {
+          /* The row stays in the interface font. */
+        });
+    if (typeof IntersectionObserver === 'undefined') {
+      load();
+      return () => {
+        active = false;
+      };
+    }
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
         observer.disconnect();
-        void libraryFont(name)
-          .then((font) => {
-            if (active) setFamily(fontCss(font));
-          })
-          .catch(() => {});
+        load();
       }
     });
     if (ref.current) observer.observe(ref.current);
@@ -23,46 +66,111 @@ function Preview({ name, onChoose }: { name: string; onChoose: (name: string) =>
       active = false;
       observer.disconnect();
     };
-  }, [name]);
+  }, [family, weight, italic]);
   return (
     <button
       ref={ref}
       type="button"
-      onClick={() => onChoose(name)}
-      className="block w-full rounded p-2 text-left hover:bg-primary-fixed"
-      style={{ fontFamily: family }}
-    >
-      {name}
-      {FONT_ALIASES[name] && (
-        <span className="block font-sans text-[10px] text-on-surface-variant">{FONT_ALIASES[name]}</span>
+      data-font-row=""
+      aria-current={selected ? 'true' : undefined}
+      onClick={() => onPick(row)}
+      className={cn(
+        'block w-full rounded p-2 text-left outline-none hover:bg-primary-fixed focus-visible:ring-2 focus-visible:ring-primary-container',
+        selected && 'bg-surface-container-low',
       )}
+    >
+      <span className="flex items-center gap-2">
+        <span
+          className="min-w-0 flex-1 truncate"
+          style={{ fontFamily: row.css ?? (row.upload ? fontCss(row.upload) : loaded) }}
+        >
+          {row.name}
+        </span>
+        {selected && <SvgIcon d={ic_check} size={16} className="text-primary" />}
+      </span>
+      {row.note && <span className="block font-sans text-[10px] text-on-surface-variant">{row.note}</span>}
     </button>
   );
 }
+
+/**
+ * The font picker: Document fonts (first, when a document is open), Recently used, Uploaded, PDF standard and
+ * the PDF NOVA library, one search for all of them, and font upload. Each row previews in its own face.
+ * `standard` and `document` switch on the groups that need the caller to apply a font that is not an
+ * EmbeddedFont (a standard PDF font; a font of the document, which is applied as the closest face).
+ */
 export function FontLibrary({
   value,
   label,
   bold,
   italic,
   onChange,
+  standard,
+  document: documentFonts,
 }: {
   value?: EmbeddedFont;
-  /** Shown instead of the face's name (the PDF's own font). */
+  /** Shown instead of the face's name (the PDF's own font, or its metric-compatible stand-in). */
   label?: string;
   bold: boolean;
   italic: boolean;
   onChange: (font: EmbeddedFont) => void;
+  standard?: { selected?: FontFamily; onPick: (family: FontFamily) => void };
+  document?: {
+    /** The document's fonts; null while they are being read. */
+    fonts: readonly DocumentFont[] | null;
+    /** Text being styled: the stand-in must have its characters. */
+    text: string;
+    /** Document font the text is written with now (EXACT). */
+    exactId?: string;
+    onPick: (pick: DocumentFontPick) => void;
+  };
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [licensed, setLicensed] = useState(false);
-  async function choose(name: string) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const searchBox = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  const groups = open
+    ? buildGroups({
+        documentFonts: documentFonts?.fonts,
+        documentText: documentFonts?.text,
+        exactDocumentId: documentFonts?.exactId,
+        uploads: uploadedFonts(),
+        recent: recentFonts(),
+        standard: !!standard,
+        query: search,
+      })
+    : [];
+  const selected = selectedKey(value, standard?.selected, documentFonts?.exactId);
+
+  async function pick(row: PickerRow) {
+    if (busy) return;
     setBusy(true);
     setError('');
     try {
-      onChange(await libraryFont(name, bold, italic));
+      let key = row.key;
+      if (row.kind === 'library') onChange(await libraryFont(row.name, bold, italic));
+      else if (row.kind === 'upload') onChange(row.upload!);
+      else if (row.kind === 'standard') standard?.onPick(row.name as FontFamily);
+      else {
+        const source = documentFonts?.fonts?.find((f) => `doc:${f.id}` === row.key);
+        if (!source || !documentFonts) throw new Error('This font is no longer in the document.');
+        const { font, choice } = documentFontChoice(source, documentFonts.text, uploadedFonts());
+        const face =
+          choice.source === 'library'
+            ? await libraryFont(choice.family!, choice.weight, choice.italic)
+            : choice.source === 'upload'
+              ? choice.upload
+              : undefined;
+        documentFonts.onPick({ font, choice, face });
+        key = choiceKey(choice, font);
+      }
+      rememberFont(key);
       setOpen(false);
     } catch (e) {
       setError((e as Error).message);
@@ -70,17 +178,36 @@ export function FontLibrary({
       setBusy(false);
     }
   }
+
+  /** Arrow keys walk the search box and the font rows; Escape closes the list. */
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key === 'Escape') {
+      setOpen(false);
+      trigger.current?.focus();
+      return;
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const items = [
+      ...(searchBox.current ? [searchBox.current] : []),
+      ...(panel.current?.querySelectorAll<HTMLElement>('[data-font-row]') ?? []),
+    ];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    if (at < 0) return;
+    e.preventDefault();
+    items[Math.min(items.length - 1, Math.max(0, at + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+  }
+
   return (
     <div className="text-label-md">
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 rounded-lg bg-surface-container-low px-3 py-2 text-left text-on-surface transition-colors hover:bg-surface-container"
+        aria-controls={open ? `${id}-panel` : undefined}
+        className="flex w-full items-center justify-between gap-2 rounded-lg bg-surface-container-low px-3 py-2 text-left text-on-surface transition-colors hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:outline-none"
       >
-        <span className="truncate">
-          Font Library{label ? `: ${label}` : value ? `: ${value.name}` : ''}
-        </span>
+        <span className="truncate">Font Library{label ? `: ${label}` : value ? `: ${value.name}` : ''}</span>
         <span
           aria-hidden="true"
           className={open ? 'rotate-180 transition-transform' : 'transition-transform'}
@@ -89,38 +216,53 @@ export function FontLibrary({
         </span>
       </button>
       {open && (
-        <div className="mt-1 rounded-lg border border-hairline bg-surface-container-lowest p-2">
+        <div
+          ref={panel}
+          id={`${id}-panel`}
+          onKeyDown={onKeyDown}
+          className="mt-1 rounded-lg border border-hairline bg-surface-container-lowest p-2"
+        >
           <input
+            ref={searchBox}
             aria-label="Search fonts"
             placeholder="Search fonts…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded bg-surface-container-low p-2"
+            className="w-full rounded bg-surface-container-low p-2 text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           />
-          <div className="my-2 max-h-48 overflow-y-auto" aria-busy={busy}>
-            {FONT_LIBRARY.filter((name) =>
-              `${name} ${FONT_ALIASES[name] ?? ''}`.toLowerCase().includes(search.toLowerCase()),
-            ).map((name) => (
-              <Preview
-                key={name}
-                name={name}
-                onChoose={(name) => {
-                  if (!busy) void choose(name);
-                }}
-              />
+          <div className="my-2 max-h-64 overflow-y-auto" aria-busy={busy}>
+            {groups.map((group) => (
+              <div key={group.id} role="group" aria-labelledby={`${id}-${group.id}`} className="mb-1">
+                <div
+                  id={`${id}-${group.id}`}
+                  className="px-2 pt-1 pb-0.5 text-label-sm font-semibold text-on-surface-variant"
+                >
+                  {group.title}
+                </div>
+                {group.rows.length ? (
+                  group.rows.map((row) => (
+                    <FontRow key={row.key} row={row} selected={row.key === selected} onPick={pick} />
+                  ))
+                ) : (
+                  <p className="px-2 py-1 text-body-sm text-on-surface-variant">{group.empty}</p>
+                )}
+              </div>
             ))}
+            {!groups.length && (
+              <p className="p-2 text-body-sm text-on-surface-variant">No fonts match “{search.trim()}”.</p>
+            )}
           </div>
-          <label className="flex gap-2 text-[11px]">
+          <label className="flex gap-2 text-[11px] text-on-surface">
             <input type="checkbox" checked={licensed} onChange={(e) => setLicensed(e.target.checked)} />I have
             permission to embed my uploaded font in PDFs.
           </label>
-          <label className="mt-2 block">
+          <label className="mt-2 block text-on-surface">
             Upload Font
             <input
               aria-label="Upload Font"
               disabled={!licensed || busy}
               type="file"
-              accept=".ttf,.otf"
+              accept=".ttf,.otf,.woff,.woff2"
               className="mt-1 w-full text-[11px]"
               onChange={async (e) => {
                 const file = e.target.files?.[0];
@@ -128,7 +270,9 @@ export function FontLibrary({
                 setBusy(true);
                 setError('');
                 try {
-                  onChange(await uploadFont(file));
+                  const font = await uploadFont(file);
+                  onChange(font);
+                  rememberFont(`up:${font.id}`);
                   setOpen(false);
                 } catch (e) {
                   setError((e as Error).message);
@@ -139,7 +283,8 @@ export function FontLibrary({
             />
           </label>
           <p className="mt-2 text-[11px] text-on-surface-variant">
-            Fonts load on demand. Uploaded fonts stay on this device and are embedded in exported PDFs.
+            TTF, OTF, WOFF or WOFF2, up to 5 MB. Fonts load on demand. Uploaded fonts stay on this device and
+            are embedded in exported PDFs.
           </p>
         </div>
       )}

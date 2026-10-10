@@ -1,11 +1,12 @@
 import type { PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { TextItem, TextStyle } from 'pdfjs-dist/types/src/display/api';
-import type { FontFamily, TextFill } from '@/lib/pdf/editor-model';
+import type { TextFill } from '@/lib/pdf/editor-model';
 import { fileBytes, PdfTaskError, runPdfTask } from '@/lib/pdf/client';
 import { parseFontName, type ParsedFontName } from '@/lib/pdf/font-names';
 import { reusableGlyphs, type PdfFontDescriptor } from '@/lib/pdf/pdf-fonts';
 import { loadPdfJs, openPdf } from '@/lib/pdf/render';
 import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
+import { standardFamily } from './font-resolver';
 import { saneMetrics, toParagraphs, type TextParagraph, type TextSegment } from './paragraphs';
 
 /** An editable paragraph of existing page text, in visual page points (top-left origin). */
@@ -236,15 +237,6 @@ function glyphsOf(d: PdfFontDescriptor) {
     glyphTables.set(d, glyphs?.size ? Object.fromEntries(glyphs) : undefined);
   }
   return glyphTables.get(d);
-}
-
-/** Standard PDF family for the fallback font, from the name and the descriptor's flags. */
-function standardFamily(name: string, d: PdfFontDescriptor | undefined, generic = ''): FontFamily {
-  const s = `${name} ${generic}`.toLowerCase();
-  if (d?.fixedPitch || /courier|mono|consol/.test(s)) return 'Courier';
-  const serifName = /times|serif|georgia|garamond|roman|cambria|baskerville|minion|book ?antiqua/.test(s);
-  if ((serifName || d?.serif) && !/sans/.test(s)) return 'Times';
-  return 'Helvetica';
 }
 
 /** Ascent/descent as multiples of the size: the font descriptor's, else pdf.js's. */
