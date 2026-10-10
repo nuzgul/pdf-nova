@@ -22,7 +22,7 @@ interface DecodedFont {
 }
 
 /**
- * WOFF and WOFF2 wrap an SFNT in compressed tables, so the OS/2 table is read from the decoded font.
+ * WOFF wraps an SFNT in compressed tables, so the OS/2 table is read from the decoded font.
  * The decoded size is checked from the table directory before anything is decompressed.
  */
 function woffFlags(bytes: Uint8Array): number {
@@ -52,20 +52,26 @@ function woffFlags(bytes: Uint8Array): number {
 }
 
 /**
- * Validate the structure and OS/2 embedding permissions of an uploaded TTF, OTF, WOFF or WOFF2 font before
- * decoding it further. Size limits apply to the file and, for WOFF and WOFF2, to the decoded font.
+ * Validate the structure and OS/2 embedding permissions of an uploaded TTF, OTF or WOFF font before decoding it
+ * further. Size limits apply to the file and, for WOFF, to the decoded font. A WOFF2 file is converted to a plain
+ * font first (woff2.ts) and that font is validated: embedding the WOFF2 bytes would export empty glyphs, because
+ * pdf-lib's subsetter cannot read the transformed glyph tables of a WOFF2 file.
  */
 export function validateUploadedFont(bytes: Uint8Array): { subset: boolean } {
   if (bytes.length < 12 || bytes.length > MAX_FONT_BYTES)
     throw new Error('Use a TTF, OTF, WOFF or WOFF2 font smaller than 5 MB.');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const magic = view.getUint32(0);
-  if (magic === WOFF || magic === WOFF2) {
+  if (magic === WOFF2)
+    throw new Error(
+      'This WOFF2 font was not converted to a font program, so it cannot be embedded. Upload a TTF, OTF or WOFF file instead.',
+    );
+  if (magic === WOFF) {
     const permission = checkEmbeddingFlags(woffFlags(bytes));
     // pdf-lib embeds an unsubsetted font as it was uploaded, and a WOFF file is not a font program.
     if (!permission.subset)
       throw new Error(
-        'This WOFF or WOFF2 font cannot be subset, so it cannot be embedded. Upload its TTF or OTF file instead.',
+        'This WOFF font cannot be subset, so it cannot be embedded. Upload its TTF or OTF file instead.',
       );
     return permission;
   }

@@ -45,6 +45,12 @@ describe('tokenizeContent', () => {
     expect(ops(`${values.join(' ')} X`)[0].args).toEqual(values.map(Number));
   });
 
+  it('keeps a number with hundreds of fraction digits finite (it used to overflow to NaN)', () => {
+    const [a, b] = ops(`1.${'0'.repeat(320)} 0.${'5'.repeat(400)} X`)[0].args;
+    expect(a).toBe(1);
+    expect(b).toBeCloseTo(0.555555555555555, 14);
+  });
+
   it('decodes names, booleans and null', () => {
     const [op] = ops('/F#31 /A#20B /# /Ab#zz true false null X');
     expect(op.args).toEqual([

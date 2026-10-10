@@ -4,7 +4,8 @@
  * by checking the same output against an object that disagrees with it (wrong size, moved, other font).
  */
 import { readFileSync } from 'node:fs';
-import { PDFDocument } from 'pdf-lib';
+import fontkit from '@pdf-lib/fontkit';
+import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyEdits } from '@/lib/pdf/edit';
 import type { EmbeddedFont, TextObject } from '@/lib/pdf/editor-model';
@@ -36,11 +37,12 @@ const verify = (
 ): Promise<TextExportReport> =>
   verifyTextExportBytes(pdfjs, { output: out, original }, objects, options, documentOptions());
 
-/** The page's paragraphs as the editor detects them. */
-async function detect(bytes: Uint8Array, pageIndex: number) {
+/** The page's paragraphs as the editor detects them; `rendered`: pdf.js has already loaded the page's fonts. */
+async function detect(bytes: Uint8Array, pageIndex: number, rendered = false) {
   const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes), ...documentOptions() }).promise;
   try {
     const page = await doc.getPage(pageIndex + 1);
+    if (rendered) await page.getOperatorList();
     const scan = scanPage(await PDFDocument.load(bytes), pageIndex);
     const runs = await textRunsFromPage(page, scan, async () => pdfjs.OPS);
     return { runs, width: page.getViewport({ scale: 1 }).width };
@@ -243,6 +245,27 @@ describe('verifyTextExport on text boxes set in different fonts, alignments and 
     }
   }, 60_000);
 
+  it('expects a line to start at its first visible glyph: leading spaces are not counted as a shift', async () => {
+    const indented = ['    Indented line', 'First line\n   second indented', '\u00a0\u00a0Non-breaking'];
+    for (const align of ['left', 'center', 'right'] as const)
+      for (const text of indented) {
+        const report = await exportAndVerify(host(), sized({ ...base, text, align, w: 300 }));
+        expect(report.problems, `${align} ${JSON.stringify(text)}`).toEqual([]);
+        expect(report.checked).toBe(1);
+      }
+    // A justified line spreads its gap over the leading spaces as well.
+    const justified = await exportAndVerify(
+      host(),
+      sized({ ...base, text: `   ${base.text}`, align: 'justify' }),
+    );
+    expect(justified.problems).toEqual([]);
+    // The indent is only forgiven where it really is: a wrong x is still reported.
+    const o = sized({ ...base, text: '    Indented line', w: 300 });
+    const out = await applyEdits(host().bytes, [o]);
+    const moved = await verify(out, host().bytes, [{ ...o, x: o.x + 8 }]);
+    expect(moved.problems[0]).toMatch(/from where it was placed/);
+  }, 60_000);
+
   describe('when the output disagrees with the object', () => {
     let out: Uint8Array;
     const o = () => sized({ ...base, text: 'Totals reconciled', align: 'left' });
@@ -319,4 +342,42 @@ describe('verifyTextExport on text boxes set in different fonts, alignments and 
       expect(report).toMatchObject({ ok: true, checked: 0, notChecked: 1 });
     });
   });
+});
+
+describe('verifyTextExport on a Type0 font whose pdf.js name is not its /BaseFont', () => {
+  // pdf.js reports a Type0 font under its descendant's name, so "ArialMT-Identity-H" comes back as "ArialMT".
+  async function type0Pdf(suffix: string) {
+    const doc = await PDFDocument.create();
+    doc.registerFontkit(fontkit);
+    const page = doc.addPage([595, 842]);
+    const font = await doc.embedFont(
+      new Uint8Array(readFileSync('node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf')),
+      { subset: true, customName: 'ABCDEF+ArialMT' },
+    );
+    page.drawText('Hello World', { font, size: 12, x: 72, y: 700 });
+    const reopened = await PDFDocument.load(await doc.save());
+    for (const [, object] of reopened.context.enumerateIndirectObjects())
+      if (object instanceof PDFDict && object.get(PDFName.of('Subtype'))?.toString() === '/Type0') {
+        const baseFont = object.get(PDFName.of('BaseFont'))!.toString().slice(1);
+        object.set(PDFName.of('BaseFont'), PDFName.of(baseFont + suffix));
+      }
+    return reopened.save();
+  }
+
+  it.each(['', '-Identity-H'])(
+    'passes an exact save of the original font (BaseFont suffix %j)',
+    async (suffix) => {
+      const bytes = await type0Pdf(suffix);
+      const { runs, width } = await detect(bytes, 0, true);
+      const { cover, text } = lift(runs[0], runs, width, 0);
+      expect(text.fontStatus).toBe('exact');
+      expect(text.pdfFont?.pdfjsName).toMatch(/ArialMT$/); // what pdf.js calls it, whatever the /BaseFont says
+      expect(text.sourceFont).toBe(`ABCDEF+ArialMT${suffix}`);
+      const out = await applyEdits(bytes, [cover, text]);
+      const report = await verify(out, bytes, [text]);
+      expect(report.problems).toEqual([]);
+      expect(report.results[0]).toMatchObject({ status: 'ok', ok: true });
+      expect(report.results[0].notes).toEqual([]);
+    },
+  );
 });

@@ -2,8 +2,15 @@
 
 import { ColorField } from './ColorField';
 import { FontLibrary } from './FontLibrary';
-import { libraryFont } from './font-library';
-import { fontTriggerLabel, weightOptionLabel, weightOptions } from './font-picker';
+import {
+  documentPickPatch,
+  fontTriggerLabel,
+  PICKED,
+  styleChangePatch,
+  weightChangePatch,
+  weightOptionLabel,
+  weightOptions,
+} from './font-picker';
 import { NumberField } from './NumberField';
 import { useState, useId, type ReactNode } from 'react';
 import {
@@ -84,15 +91,13 @@ const LABELS: Record<EditorObject['type'], string> = {
   note: 'Comment',
 };
 
-/** A font the user picks replaces the original's: the text no longer uses or claims the PDF's own font. */
-const PICKED = { pdfFont: undefined, fontStatus: undefined, fontLabel: undefined } as const;
-
 /** Stitch "Inspector": geometry, typography, fill/stroke, layer and quick actions. */
 export function Inspector({
   o,
   defaults = false,
   pageCount,
   onChange,
+  onPatch,
   onDelete,
   onDuplicate,
   onLayer,
@@ -104,6 +109,8 @@ export function Inspector({
   pageCount: number;
   /** `mergeKey` ("<id>:<field>") lets rapid changes to one field share an undo step. */
   onChange: (next: EditorObject, mergeKey?: string) => void;
+  /** Merge fields onto the object as it is when this runs, not as this render saw it (see patchObject). */
+  onPatch: (patch: Partial<EditorObject>, mergeKey?: string) => void;
   onDelete: () => void;
   onDuplicate: () => void;
   onLayer: (dir: 1 | -1) => void;
@@ -122,19 +129,8 @@ export function Inspector({
   async function changeFontStyle(bold: boolean, italic: boolean) {
     if (o.type !== 'text') return;
     setFontError('');
-    if (!o.embeddedFont) {
-      onChange({ ...o, bold, italic, weight: bold ? 700 : 400, ...PICKED });
-      return;
-    }
-    if (!o.embeddedFont.library) {
-      setFontError(
-        'Upload the matching bold or italic font file to use that style. Synthetic styles are not exported.',
-      );
-      return;
-    }
     try {
-      const face = await libraryFont(o.embeddedFont.name, bold, italic);
-      onChange({ ...o, bold, italic, embeddedFont: face, weight: face.weight, ...PICKED });
+      onPatch(await styleChangePatch(o, bold, italic));
     } catch (e) {
       setFontError((e as Error).message);
     }
@@ -143,27 +139,15 @@ export function Inspector({
   async function changeWeight(weight: number) {
     if (o.type !== 'text') return;
     setFontError('');
-    if (!o.embeddedFont) {
-      onChange({ ...o, bold: weight >= 600, weight, ...PICKED });
-      return;
-    }
-    if (!o.embeddedFont.library) {
-      setFontError(
-        'An uploaded font has the weight of its own file. Upload another file for another weight.',
-      );
-      return;
-    }
     try {
-      const face = await libraryFont(o.embeddedFont.name, weight, o.embeddedFont.italic);
-      onChange({ ...o, bold: face.weight >= 600, embeddedFont: face, weight: face.weight, ...PICKED });
+      onPatch(await weightChangePatch(o, weight));
     } catch (e) {
       setFontError((e as Error).message);
     }
   }
   const box = objectBox(o);
   // Changes to the same fields of this object in quick succession merge into one undo step.
-  const set = (patch: Partial<EditorObject>) =>
-    onChange({ ...o, ...patch } as EditorObject, `${o.id}:${Object.keys(patch).join(',')}`);
+  const set = (patch: Partial<EditorObject>) => onPatch(patch, `${o.id}:${Object.keys(patch).join(',')}`);
   const role = o.type === 'image' && o.role === 'signature' ? 'Signature' : LABELS[o.type];
   const badChars = o.type === 'text' ? unsupportedChars(o) : [];
   /** The weights the font in use really has (one for an uploaded font or the PDF's own font). */
@@ -323,16 +307,10 @@ export function Inspector({
                     fonts: documentFonts,
                     text: o.text,
                     exactId: o.fontStatus === 'exact' ? o.pdfFont?.descriptorId : undefined,
-                    onPick: ({ font, choice, face }) =>
-                      set({
-                        font,
-                        embeddedFont: face,
-                        bold: choice.weight >= 600,
-                        italic: choice.italic,
-                        weight: choice.weight,
-                        styleWarning: undefined,
-                        ...PICKED,
-                      }),
+                    onPick: (pick) => {
+                      const patch = documentPickPatch(o, pick);
+                      if (Object.keys(patch).length) set(patch);
+                    },
                   }
             }
           />

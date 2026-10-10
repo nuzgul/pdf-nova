@@ -6,8 +6,8 @@ import type { EmbeddedFont, FontFamily, TextObject } from '@/lib/pdf/editor-mode
 import { textWeight } from '@/lib/pdf/editor-model';
 import { parseFontName, weightLabel } from '@/lib/pdf/font-names';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
-import { closestWeight, CSS_FONT, FONT_ALIASES, FONT_REGISTRY } from './font-library';
-import { resolveFont, standardFamily, type FontChoice } from './font-resolver';
+import { closestWeight, CSS_FONT, FONT_ALIASES, FONT_REGISTRY, libraryFont } from './font-library';
+import { coversText, fontState, resolveFont, standardFamily, type FontChoice } from './font-resolver';
 
 export type PickerGroupId = 'document' | 'recent' | 'uploaded' | 'standard' | 'library';
 
@@ -308,4 +308,73 @@ export function fontTriggerLabel(
   const original = compact(parseFontName(o.sourceFont ?? '').family);
   const compatible = entry?.compatibleWith.find((c) => compact(c) === original);
   return compatible ? `${o.fontLabel}, ${compatible}-compatible` : o.fontLabel;
+}
+
+// ---------------------------------------------------------------------------
+// What a font change sets on a text object
+//
+// These return only the font fields. The Inspector applies them to the object as it is when the change is
+// ready (patchObject in lift.ts): a face loads over the network, and text typed meanwhile must survive it.
+// ---------------------------------------------------------------------------
+
+/**
+ * A font the user picks replaces the one the text was lifted from: the text no longer claims to be written in
+ * it. `pdfFont` stays as the text's origin, so picking that font again can restore it (documentPickPatch).
+ */
+export const PICKED = { fontStatus: undefined, fontLabel: undefined } as const;
+
+/** Bold or italic toggled. The face keeps its own weight (Light, SemiBold) unless Bold itself changed. */
+export async function styleChangePatch(
+  o: Pick<TextObject, 'embeddedFont' | 'bold'>,
+  bold: boolean,
+  italic: boolean,
+  load: typeof libraryFont = libraryFont,
+): Promise<Partial<TextObject>> {
+  const face = o.embeddedFont;
+  if (!face) return { bold, italic, weight: bold ? 700 : 400, ...PICKED };
+  if (!face.library)
+    throw new Error(
+      'Upload the matching bold or italic font file to use that style. Synthetic styles are not exported.',
+    );
+  const next = await load(face.name, bold === o.bold ? (face.weight ?? bold) : bold, italic);
+  return { bold, italic, embeddedFont: next, weight: next.weight, ...PICKED };
+}
+
+/** Another real face of the same family picked in the weight select. */
+export async function weightChangePatch(
+  o: Pick<TextObject, 'embeddedFont'>,
+  weight: number,
+  load: typeof libraryFont = libraryFont,
+): Promise<Partial<TextObject>> {
+  const face = o.embeddedFont;
+  if (!face) return { bold: weight >= 600, weight, ...PICKED };
+  if (!face.library)
+    throw new Error(
+      'An uploaded font has the weight of its own file. Upload another file for another weight.',
+    );
+  const next = await load(face.name, weight, face.italic);
+  return { bold: next.weight >= 600, embeddedFont: next, weight: next.weight, ...PICKED };
+}
+
+/**
+ * A font of the document picked in the list. The font the text is written with, or was lifted from, is not
+ * swapped for the stand-in the other rows apply: while it has every character the text keeps it (nothing to
+ * change when it is in use already) or goes back to it (EXACT, as the resolver decides). Any other font is
+ * the closest face the editor has, as a font the user chose.
+ */
+export function documentPickPatch(
+  o: TextObject,
+  pick: { id: string; font: FontFamily; choice: FontChoice; face?: EmbeddedFont },
+): Partial<TextObject> {
+  const face = {
+    font: pick.font,
+    embeddedFont: pick.face,
+    bold: pick.choice.weight >= 600,
+    italic: pick.choice.italic,
+    weight: pick.choice.weight,
+    styleWarning: undefined,
+  };
+  if (o.pdfFont?.descriptorId === pick.id && coversText(o.pdfFont, o.text))
+    return o.fontStatus === 'exact' ? {} : { ...face, ...fontState({ ...o, fontStatus: 'fallback' }) };
+  return { ...face, ...PICKED };
 }

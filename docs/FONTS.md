@@ -28,8 +28,10 @@ style, or when existing text in the open PDF needs a matching family. Each face 
 ## Format: WOFF 1.0
 
 Every file is WOFF 1.0. pdf-lib embedding through `@pdf-lib/fontkit` is proven with WOFF 1.0 by the export test.
-fontkit can decode WOFF2, but no test yet proves that pdf-lib embeds WOFF2 correctly, so the library stays WOFF 1.0
-until such a round-trip test exists. Switching would save about 25-30% (see the editor plan, S17).
+pdf-lib cannot subset a WOFF2 file as it is: WOFF2 stores `glyf`/`loca` transformed, and the subsetter copies glyph
+data by the raw `loca` offsets, so every glyph comes out empty (`woff2.test.ts` shows it). Uploaded WOFF2 fonts are
+therefore converted to a plain TTF/OTF in the font worker (`src/lib/pdf/woff2.ts`) before they are stored or embedded.
+The library stays WOFF 1.0, which is embedded as it is. Switching would save about 25-30% (see the editor plan, S17).
 
 ## Families
 
@@ -168,4 +170,4 @@ about 9 minutes, mostly instancing the large Noto variable fonts.
   and have 400/700 only.
 - Playfair Display ships 400/700 (version 1.202). The newer upstream "Playfair" 2.x is a different variable
   family with an optical-size axis.
-- WOFF2 would save about 25-30%, but only after a pdf-lib round-trip test (see above).
+- WOFF2 would save about 25-30%; library faces would have to go through `woff2ToSfnt` before embedding (see above).

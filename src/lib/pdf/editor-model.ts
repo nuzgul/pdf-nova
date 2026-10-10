@@ -46,6 +46,11 @@ export interface PdfFontRef {
   glyphs?: Record<string, readonly [number, number]>;
   /** pdf.js's id for the font in the open document; also its CSS font-family (the preview). */
   pdfjsFont?: string;
+  /**
+   * The name pdf.js reports for this font. It can differ from /BaseFont (a Type0 font is reported under its
+   * descendant's name), so the saved PDF is checked against this one.
+   */
+  pdfjsName?: string;
 }
 
 /** Advance of a space, as a multiple of the size, in fonts that have no space glyph (it is written as a TJ gap). */

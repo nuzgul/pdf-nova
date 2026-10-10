@@ -247,11 +247,13 @@ function showLine(
   line: string,
   gap: number,
 ): PDFOperator[] {
-  const scale = (o.hScale ?? 100) / 100;
+  // A zero, negative or non-finite Tz (damaged input) is written as normal width, never as an infinite TJ gap.
+  const hScale = Number.isFinite(o.hScale) && o.hScale! > 0 ? o.hScale! : 100;
+  const scale = hScale / 100;
   const tc = o.letterSpacing ?? 0;
   const ops = [beginText(), setFontAndSize(key, o.size), setTextMatrix(1, 0, 0, 1, x, y)];
   if (tc) ops.push(setCharacterSpacing(tc));
-  if (scale !== 1) ops.push(setCharacterSqueeze(o.hScale!));
+  if (scale !== 1) ops.push(setCharacterSqueeze(hScale));
   // Room added after each space, in unscaled text space (TJ numbers are scaled by Tz like Tw is).
   const extra = isRtlText(line) ? 0 : (o.wordSpacing ?? 0) + gap / scale;
   if (font.hasSpace && !extra) ops.push(showText(font.encode(line)));

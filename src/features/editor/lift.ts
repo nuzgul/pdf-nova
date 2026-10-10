@@ -26,6 +26,19 @@ export function normalizeObject(o: EditorObject): EditorObject {
   return h === t.h ? t : { ...t, h };
 }
 
+/**
+ * `patch` merged onto the object with this id as it is NOW. Changes prepared asynchronously (a font that had to
+ * load) go through here instead of replacing the object with a copy taken earlier, which would undo whatever
+ * was edited in between.
+ */
+export function patchObject(
+  list: readonly EditorObject[],
+  id: string,
+  patch: Partial<EditorObject>,
+): EditorObject[] {
+  return list.map((o) => (o.id === id ? normalizeObject({ ...o, ...patch } as EditorObject) : o));
+}
+
 export interface LiftOptions {
   ids: { cover: string; text: string };
   page: number;
@@ -77,7 +90,8 @@ export function liftRun(
     weight: run.weight ?? (run.bold ? 700 : 400),
     fill: run.fill,
     wordSpacing: run.wordSpacing,
-    hScale: run.hScale,
+    // Tz outside what the Inspector offers (0 Tz, a huge squeeze ratio) would divide by zero or distort the layout.
+    hScale: Number.isFinite(run.hScale) ? Math.min(400, Math.max(10, run.hScale!)) : undefined,
     dir: run.dir,
     pdfFont: run.pdfFont,
     // Tracked from here on; normalizeObject sets EXACT while the PDF's own font covers the text.

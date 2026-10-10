@@ -40,10 +40,10 @@ export interface ScannedShow {
   points: number[];
   fill: Fill;
   alpha: number;
-  /** Tc and Tw in points as the reader sees them (scaled by Tm × CTM), before Tz. */
+  /** Tc and Tw in points at the effective `size` (scaled by the vertical scale of Tm × CTM), before hScale. */
   charSpacing: number;
   wordSpacing: number;
-  /** Tz, percent. */
+  /** Horizontal scaling in percent: Tz times the width/height ratio of Tm × CTM (100 for uniform scaling). */
   hScale: number;
   /** Ts in points as the reader sees them. */
   rise: number;
@@ -116,9 +116,11 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
       points,
       fill: s.fill,
       alpha: s.alpha,
-      charSpacing: s.charSpacing * sx,
-      wordSpacing: s.wordSpacing * sx,
-      hScale: s.hScale,
+      // Spacing is scaled by sy like the size, and the width ratio sx/sy goes into Tz: a squeezed matrix
+      // (`9 0 0 12 Tm`) is a size of 12 at 75 %, which advances and spaces exactly as the original does.
+      charSpacing: s.charSpacing * sy,
+      wordSpacing: s.wordSpacing * sy,
+      hScale: sy > 0 ? Math.round((s.hScale * sx * 1e4) / sy) / 1e4 : s.hScale, // rounding keeps 100 exact
       rise: s.rise * sy,
       renderMode: s.renderMode,
     };

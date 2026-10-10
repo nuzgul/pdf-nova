@@ -241,8 +241,11 @@ export function tokenizeContent(bytes: Uint8Array, options: TokenizeOptions = {}
         const b = bytes[pos++];
         if (b === 0x2e) scale = 1;
         else if (scale) {
-          fraction = fraction * 10 + (b - 0x30);
-          scale *= 10;
+          // Digits past 15 places are dropped: a 400-digit fraction would overflow the divisor to NaN.
+          if (scale < 1e15) {
+            fraction = fraction * 10 + (b - 0x30);
+            scale *= 10;
+          }
         } else whole = whole * 10 + (b - 0x30);
       }
       if (pos === tokenStart) pos++;

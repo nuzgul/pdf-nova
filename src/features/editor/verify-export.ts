@@ -135,8 +135,13 @@ function expectedLines(o: TextObject): Line[] {
   const inner = o.w - TEXT_PADDING * 2;
   return lines.flatMap((text, index) => {
     if (!compact(text)) return [];
-    const { dx } = lineLayout(o.align, inner, measure(text, o.size), text, ends[index] ?? true);
-    const x = o.x + TEXT_PADDING + dx;
+    const { dx, gap } = lineLayout(o.align, inner, measure(text, o.size), text, ends[index] ?? true);
+    // pdf.js starts an item at its first visible glyph: leading spaces (with their Tc, Tw and justified gap) are before it.
+    const lead = /^\s+/.exec(text)?.[0] ?? '';
+    const indent = lead
+      ? measure(`${lead}x`, o.size) - measure('x', o.size) + gap * (lead.split(' ').length - 1)
+      : 0;
+    const x = o.x + TEXT_PADDING + dx + indent;
     const y = o.y + TEXT_PADDING + index * o.size * (o.lineHeight ?? LINE_HEIGHT) + o.size * BASELINE;
     // A rotated object turns clockwise about its centre (y grows down, so this is the plain rotation).
     const [px, py] = [x - cx, y - cy];
@@ -188,17 +193,23 @@ function fresh(found: Found[], before: Found[]): Found[] {
 
 const alnum = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-/** The font name the PDF should now show for this object: the original's own, or the family written. */
+const untagged = (name: string) => name.replace(/^[A-Z]{6}\+/, '');
+
+/**
+ * The font name the PDF should now show for this object: the name pdf.js gave the original font (not
+ * /BaseFont, which it does not always report: a Type0 font comes back under its descendant's name), or the
+ * family written.
+ */
 function expectedFont(o: TextObject): { name: string; exact: boolean } | undefined {
-  if (o.fontStatus === 'exact' && o.pdfFont)
-    return o.sourceFont ? { name: o.sourceFont, exact: true } : undefined;
+  if (o.fontStatus === 'exact' && o.pdfFont) {
+    const name = o.pdfFont.pdfjsName || o.sourceFont;
+    return name ? { name, exact: true } : undefined;
+  }
   return { name: o.embeddedFont?.name ?? o.font, exact: false };
 }
 
 const sameFont = (found: string, want: { name: string; exact: boolean }) =>
-  want.exact ? found === want.name : alnum(found).includes(alnum(want.name));
-
-const untagged = (name: string) => name.replace(/^[A-Z]{6}\+/, '');
+  want.exact ? untagged(found) === untagged(want.name) : alnum(found).includes(alnum(want.name));
 
 const quote = (text: string) => {
   const flat = text.replace(/\s+/g, ' ').trim();

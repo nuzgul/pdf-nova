@@ -239,6 +239,8 @@ export async function uploadFont(file: File): Promise<EmbeddedFont> {
     bold: boolean;
     italic: boolean;
     weight?: number;
+    /** The font program, when the worker had to make one (WOFF2). */
+    bytes?: Uint8Array;
   }>((resolve, reject) => {
     const worker = new Worker(new URL('./font.worker.ts', import.meta.url));
     const timeout = setTimeout(() => {
@@ -261,7 +263,7 @@ export async function uploadFont(file: File): Promise<EmbeddedFont> {
   const font = await prepare(
     {
       id: crypto.randomUUID(),
-      bytes,
+      bytes: metadata.bytes ?? bytes,
       name: metadata.name,
       subset: metadata.subset,
       bold: metadata.bold,

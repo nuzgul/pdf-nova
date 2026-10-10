@@ -218,6 +218,7 @@ function segmentOf(
             label: fontLabel,
             glyphs: glyphsOf(descriptor),
             pdfjsFont: it.fontName,
+            pdfjsName: pdfjsName || undefined,
           }
         : undefined,
     dir: it.dir === 'rtl' ? 'rtl' : 'ltr',

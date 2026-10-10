@@ -19,6 +19,8 @@ import type { FontChoice } from './font-resolver';
 
 /** A font of the document picked in the list: the face it is written with (see documentFontChoice). */
 export interface DocumentFontPick {
+  /** The document font picked (DocumentFont.id), which is the text's own font when it matches pdfFont.descriptorId. */
+  id: string;
   font: FontFamily;
   choice: FontChoice;
   /** The loaded library or uploaded face; undefined for a standard PDF font. */
@@ -167,7 +169,7 @@ export function FontLibrary({
             : choice.source === 'upload'
               ? choice.upload
               : undefined;
-        documentFonts.onPick({ font, choice, face });
+        documentFonts.onPick({ id: source.id, font, choice, face });
         key = choiceKey(choice, font);
       }
       rememberFont(key);

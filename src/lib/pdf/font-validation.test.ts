@@ -4,6 +4,7 @@ import { decodePDFRawStream, PDFDocument, PDFRawStream } from 'pdf-lib';
 import { applyEdits } from './edit';
 import type { EmbeddedFont, TextObject } from './editor-model';
 import { checkEmbeddingFlags, MAX_FONT_BYTES, validateUploadedFont } from './font-validation';
+import { woff2ToSfnt } from './woff2';
 
 const read = (path: string) => new Uint8Array(readFileSync(path));
 const TTF = read('node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf');
@@ -100,11 +101,14 @@ describe('validateUploadedFont', () => {
   });
 
   describe('WOFF2', () => {
-    it('accepts a WOFF2 file whose licence allows embedding', () => {
-      expect(validateUploadedFont(WOFF2)).toEqual({ subset: true });
+    it('accepts the plain font a WOFF2 file converts to, under the same licence rules', () => {
+      expect(validateUploadedFont(woff2ToSfnt(WOFF2))).toEqual({ subset: true });
+    });
+    it('refuses the WOFF2 bytes themselves: embedded as they are they export empty glyphs', () => {
+      expect(() => validateUploadedFont(WOFF2)).toThrow(/WOFF2 font was not converted/);
     });
     it('reports a truncated WOFF2 file honestly', () => {
-      expect(() => validateUploadedFont(WOFF2.slice(0, 200))).toThrow(/embedding permissions|decoded/);
+      expect(() => woff2ToSfnt(WOFF2.slice(0, 200))).toThrow(/decoded/);
     });
   });
 });
@@ -122,7 +126,7 @@ async function streamMagics(bytes: Uint8Array) {
 describe('an uploaded WOFF or WOFF2 font is exported as a font program, never as WOFF', () => {
   it.each([
     ['WOFF', WOFF1],
-    ['WOFF2', WOFF2],
+    ['WOFF2 (converted when uploaded)', woff2ToSfnt(WOFF2)],
   ])('%s', async (_, bytes) => {
     const font: EmbeddedFont = {
       id: 'upload',

@@ -1,9 +1,14 @@
 import fontkit from '@pdf-lib/fontkit';
 import { validateUploadedFont } from '@/lib/pdf/font-validation';
+import { isWoff2, woff2ToSfnt } from '@/lib/pdf/woff2';
 self.onmessage = (event: MessageEvent<Uint8Array>) => {
   try {
-    const permission = validateUploadedFont(event.data);
-    const font = fontkit.create(event.data);
+    // A WOFF2 file becomes the plain font program it holds, and that is what is validated, shown and embedded:
+    // the PDF writer cannot subset the compressed glyph tables of a WOFF2 file.
+    const converted = isWoff2(event.data);
+    const bytes = converted ? woff2ToSfnt(event.data) : event.data;
+    const permission = validateUploadedFont(bytes);
+    const font = fontkit.create(bytes);
     if (!('layout' in font) || !font.unitsPerEm || !font.numGlyphs || font.numGlyphs > 65535)
       throw new Error('Unsupported font structure.');
     font.layout('PDF NOVA');
@@ -16,6 +21,7 @@ self.onmessage = (event: MessageEvent<Uint8Array>) => {
       italic: Boolean(font.italicAngle) || /italic|oblique/i.test(font.subfamilyName ?? ''),
       weight,
       ...permission,
+      ...(converted ? { bytes } : {}),
     });
   } catch (error) {
     self.postMessage({ error: error instanceof Error ? error.message : 'The font could not be read.' });

@@ -1,17 +1,22 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { EmbeddedFont } from '@/lib/pdf/editor-model';
+import type { EmbeddedFont, TextObject } from '@/lib/pdf/editor-model';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import {
   buildGroups,
   documentFontChoice,
+  documentPickPatch,
   fontTriggerLabel,
   MAX_RECENT,
   parseRecent,
   pushRecent,
   selectedKey,
+  styleChangePatch,
+  weightChangePatch,
   weightOptions,
   type PickerInput,
 } from './font-picker';
+import { normalizeObject, patchObject } from './lift';
 
 const documentFont = (display: string, family: string, weight = 400, italic = false): DocumentFont => ({
   id: `${display} 1`,
@@ -329,5 +334,184 @@ describe('fontTriggerLabel', () => {
     expect(
       fontTriggerLabel({ fontStatus: undefined, fontLabel: undefined, sourceFont: 'Arial' }),
     ).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The Inspector's font changes (Inspector.tsx applies these patches)
+// ---------------------------------------------------------------------------
+
+/** A library face with real font bytes (objects the tests normalize are measured with them). */
+const ARIMO = new Uint8Array(readFileSync('public/fonts/library/arimo/arimo-400-normal.woff'));
+const face = (name: string, weight = 400, italic = false): EmbeddedFont => ({
+  ...library(name, weight, italic),
+  bytes: ARIMO,
+});
+const textObject = (over: Partial<TextObject> = {}): TextObject => ({
+  id: 't1',
+  type: 'text',
+  page: 0,
+  x: 50,
+  y: 50,
+  w: 200,
+  h: 30,
+  text: 'Hello',
+  font: 'Helvetica',
+  size: 12,
+  color: '#000000',
+  bold: false,
+  italic: false,
+  underline: false,
+  align: 'left',
+  ...over,
+});
+/** A stand-in for libraryFont: the face it would load, without the network. */
+const loadFace = () =>
+  vi.fn(async (name: string, weight: number | boolean = 400, italic = false) => {
+    const w = typeof weight === 'number' ? weight : weight ? 700 : 400;
+    return { ...face(name, w, italic), weight: w };
+  });
+
+describe('styleChangePatch (Bold and Italic toggles)', () => {
+  it('keeps a Light or SemiBold face’s weight when only italic changes', async () => {
+    for (const weight of [300, 600]) {
+      const load = loadFace();
+      const o = textObject({ embeddedFont: face('Inter', weight), bold: weight >= 600, weight });
+      const patch = await styleChangePatch(o, o.bold, true, load);
+      expect(load).toHaveBeenCalledWith('Inter', weight, true);
+      expect(patch).toMatchObject({ bold: o.bold, italic: true, weight });
+      expect(patch.embeddedFont).toMatchObject({ name: 'Inter', weight, italic: true });
+    }
+  });
+
+  it('asks for the regular or bold face when Bold itself is toggled', async () => {
+    const load = loadFace();
+    const light = textObject({ embeddedFont: face('Inter', 300), weight: 300 });
+    expect(await styleChangePatch(light, true, false, load)).toMatchObject({ bold: true, weight: 700 });
+    expect(load).toHaveBeenLastCalledWith('Inter', true, false);
+    const semi = textObject({ embeddedFont: face('Inter', 600), bold: true, weight: 600 });
+    expect(await styleChangePatch(semi, false, false, load)).toMatchObject({ bold: false, weight: 400 });
+    expect(load).toHaveBeenLastCalledWith('Inter', false, false);
+  });
+
+  it('sets the weight of a standard font, and refuses to fake a style on an uploaded one', async () => {
+    expect(await styleChangePatch(textObject(), true, true, loadFace())).toMatchObject({
+      bold: true,
+      italic: true,
+      weight: 700,
+      fontStatus: undefined,
+    });
+    const uploaded = textObject({ embeddedFont: upload('u1', 'My Font') });
+    await expect(styleChangePatch(uploaded, true, false, loadFace())).rejects.toThrow(/Upload the matching/);
+  });
+
+  it('is only font fields: it carries nothing else from the object it was made for', async () => {
+    const o = textObject({ text: 'Typed before', embeddedFont: face('Inter', 400) });
+    const patch = await styleChangePatch(o, true, false, loadFace());
+    expect(Object.keys(patch).sort()).toEqual(
+      ['bold', 'embeddedFont', 'fontLabel', 'fontStatus', 'italic', 'weight'].sort(),
+    );
+  });
+});
+
+describe('weightChangePatch', () => {
+  it('loads the face of the same family and slant at that weight', async () => {
+    const load = loadFace();
+    const o = textObject({ embeddedFont: face('Inter', 400, true), italic: true });
+    expect(await weightChangePatch(o, 600, load)).toMatchObject({ bold: true, weight: 600 });
+    expect(load).toHaveBeenCalledWith('Inter', 600, true);
+  });
+  it('sets a standard font’s weight directly, and refuses an uploaded font', async () => {
+    expect(await weightChangePatch(textObject(), 700)).toMatchObject({ bold: true, weight: 700 });
+    await expect(
+      weightChangePatch(textObject({ embeddedFont: upload('u1', 'My Font') }), 700),
+    ).rejects.toThrow(/weight of its own file/);
+  });
+});
+
+describe('a font that loads while the text is being edited', () => {
+  it('is merged onto the object as it is now, so the text typed meanwhile is kept', async () => {
+    const o = textObject({ text: 'Hello', embeddedFont: face('Inter', 400), weight: 400 });
+    let list: TextObject[] = [o];
+    // The face is still loading when the user types.
+    const load = vi.fn(async (name: string, weight: number | boolean = 400, italic = false) => {
+      list = [{ ...list[0], text: 'Hello, typed while loading' }];
+      return { ...face(name, weight as number, italic), weight: weight as number };
+    });
+    const patch = await weightChangePatch(o, 300, load);
+
+    // What the Inspector used to do: replace the object with a copy taken before the load.
+    expect({ ...o, ...patch }.text).toBe('Hello');
+
+    list = patchObject(list, o.id, patch) as TextObject[];
+    expect(list[0]).toMatchObject({ text: 'Hello, typed while loading', weight: 300 });
+    expect(list[0].embeddedFont).toMatchObject({ name: 'Inter', weight: 300 });
+  });
+
+  it('touches only the object it was made for, and nothing once that object is gone', () => {
+    const a = textObject({ id: 'a', text: 'A' });
+    const b = textObject({ id: 'b', text: 'B' });
+    expect(patchObject([a, b], 'b', { weight: 300 }).map((x) => (x as TextObject).weight)).toEqual([
+      undefined,
+      300,
+    ]);
+    expect(patchObject([a], 'b', { weight: 300 })).toEqual([a]);
+  });
+});
+
+describe('documentPickPatch (a document font picked in the list)', () => {
+  const arial = documentFont('Arial Bold', 'Arial', 700);
+  const glyphs = Object.fromEntries([...'Helo,'].map((ch, i) => [ch, [i + 1, 0.5] as const]));
+  /** A text lifted from `arial`, written in it (EXACT). */
+  const exact = () =>
+    normalizeObject(
+      textObject({
+        text: 'Hello',
+        sourceFont: 'ABCDEF+Arial-BoldMT',
+        bold: true,
+        weight: 700,
+        embeddedFont: face('Arimo', 700),
+        fontStatus: 'fallback',
+        pdfFont: { descriptorId: arial.id, resourceName: 'F1', objectRef: '5 0 R', path: [], glyphs },
+      }),
+    ) as TextObject;
+  const pick = (font: DocumentFont, text: string) => {
+    const { font: family, choice } = documentFontChoice(font, text, []);
+    return { id: font.id, font: family, choice, face: face('Arimo', choice.weight, choice.italic) };
+  };
+  /** Apply a patch the way the editor does. */
+  const apply = (o: TextObject, patch: Partial<TextObject>) =>
+    normalizeObject({ ...o, ...patch } as TextObject) as TextObject;
+
+  it('is a no-op for the font the text is written in: it stays EXACT', () => {
+    const o = exact();
+    expect(o.fontStatus).toBe('exact');
+    expect(documentPickPatch(o, pick(arial, o.text))).toEqual({});
+  });
+
+  it('goes back to the original font when it is picked again after another font', () => {
+    let o = exact();
+    // Picking a different font is a font the user chose: no status.
+    o = apply(o, documentPickPatch(o, pick(documentFont('Lora', 'Lora'), o.text)));
+    expect(o.fontStatus).toBeUndefined();
+    // Picking the original font again goes back to it.
+    o = apply(o, documentPickPatch(o, pick(arial, o.text)));
+    expect(o).toMatchObject({ fontStatus: 'exact', fontLabel: expect.any(String) });
+    expect(o.pdfFont?.descriptorId).toBe(arial.id);
+  });
+
+  it('uses the closest face when the original font cannot write the text', () => {
+    const typed = apply(exact(), { text: 'Hello ✓' }); // a character the original font lacks
+    expect(typed.fontStatus).not.toBe('exact');
+    const patch = documentPickPatch(typed, pick(arial, typed.text));
+    expect(patch).toMatchObject({
+      fontStatus: undefined,
+      embeddedFont: expect.objectContaining({ name: 'Arimo' }),
+    });
+  });
+
+  it('treats a font of another document entry as an ordinary pick', () => {
+    const patch = documentPickPatch(exact(), pick(documentFont('Calibri Light', 'Calibri', 300), 'Hello'));
+    expect(patch).toMatchObject({ fontStatus: undefined, weight: expect.any(Number) });
   });
 });

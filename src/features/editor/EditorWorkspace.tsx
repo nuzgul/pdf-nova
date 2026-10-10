@@ -60,7 +60,7 @@ import { baseName, pluralize } from '@/lib/utils/format';
 import { unsupportedChars } from './fonts';
 import { libraryFont, uploadedFonts } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
-import { liftRun, normalizeObject as normalize } from './lift';
+import { liftRun, normalizeObject as normalize, patchObject } from './lift';
 import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
@@ -1090,6 +1090,14 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                       selected
                         ? update(o, false, mergeKey)
                         : setToolDefaults((previous) => ({ ...previous, [tool]: o }))
+                    }
+                    onPatch={(patch, mergeKey) =>
+                      selected
+                        ? history.set((list) => patchObject(list, selected.id, patch), mergeKey)
+                        : setToolDefaults((previous) => ({
+                            ...previous,
+                            [tool]: { ...previous[tool], ...patch } as EditorObject,
+                          }))
                     }
                     onDelete={() => selected && remove(selected.id)}
                     onDuplicate={duplicate}
