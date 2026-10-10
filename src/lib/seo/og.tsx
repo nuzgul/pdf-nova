@@ -1,17 +1,22 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { siteConfig } from '@/config/site';
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-const MARK = `data:image/svg+xml;utf8,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#C9201D"/><path d="M10 7.5A1.5 1.5 0 0 1 11.5 6H18.4L23 10.6V24.5A1.5 1.5 0 0 1 21.5 26H11.5A1.5 1.5 0 0 1 10 24.5V7.5Z" fill="#fff"/><path d="M18.4 6V9.1A1.5 1.5 0 0 0 19.9 10.6H23L18.4 6Z" fill="#FFDAD5"/><rect x="12.6" y="14.2" width="6.8" height="1.5" rx=".75" fill="#C9201D"/><rect x="12.6" y="17.4" width="4.8" height="1.5" rx=".75" fill="#C9201D" opacity=".75"/><rect x="12.6" y="20.6" width="5.8" height="1.5" rx=".75" fill="#C9201D" opacity=".5"/></svg>',
-)}`;
+/** The owner's wordmark (PNG: the card renderer does not read WebP). Cards render at build time. */
+let logo: Promise<string> | undefined;
+const logoDataUrl = () =>
+  (logo ??= readFile(join(process.cwd(), 'public/images/brand/logo-light.png')).then(
+    (bytes) => `data:image/png;base64,${bytes.toString('base64')}`,
+  ));
 
 /**
  * Social card in the site's visual language (alabaster paper, obsidian ink,
  * vermilion accents). Rendered at build time for static routes.
  */
-export function ogImage({
+export async function ogImage({
   title,
   subtitle,
   badge,
@@ -22,6 +27,7 @@ export function ogImage({
   badge?: string;
   facts?: readonly string[];
 }) {
+  const logoSrc = await logoDataUrl();
   return new ImageResponse(
     <div
       style={{
@@ -38,8 +44,7 @@ export function ogImage({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={MARK} width={72} height={72} alt="" />
-        <span style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1 }}>{siteConfig.name}</span>
+        <img src={logoSrc} width={384} height={72} alt={siteConfig.name} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         {badge && (
