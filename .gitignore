@@ -58,3 +58,6 @@ next-env.d.ts
 
 # Self-hosted OCR engine + language models (copied from node_modules by scripts/copy-ocr-assets.mjs)
 /public/vendor/
+
+# Claude Code helper worktrees
+.claude/worktrees/
