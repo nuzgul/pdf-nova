@@ -19,7 +19,7 @@ export function organizationJsonLd(): JsonLdObject {
     '@id': ORG_ID,
     name: siteConfig.legalName,
     url: siteConfig.url,
-    logo: absoluteUrl('/icon.svg'),
+    logo: absoluteUrl('/icon-512.png'),
   };
 }
 

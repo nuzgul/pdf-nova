@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { BrandMark } from '@/components/brand/BrandMark';
+import { BrandLogo, BrandSymbol } from '@/components/brand/BrandLogo';
 import { Icon } from '@/components/icons/Icon';
 import { buttonClasses } from '@/components/ui/Button';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { MARKETING_NAV } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
 import { MobileNavDrawer } from './MobileNavDrawer';
@@ -20,9 +21,11 @@ export function SiteHeader({
     <header className="fixed top-0 z-50 w-full border-b border-hairline bg-surface/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
         <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-2" aria-label={`${siteConfig.name} home`}>
-            <BrandMark size={32} />
-            <span className="text-title-md tracking-tight text-on-surface">{siteConfig.name}</span>
+          <Link href="/" className="flex items-center" aria-label={`${siteConfig.name} home`}>
+            <span className="sm:hidden">
+              <BrandSymbol size={32} />
+            </span>
+            <BrandLogo height={30} className="hidden sm:inline-flex" />
           </Link>
           <nav aria-label="Primary" className="hidden items-center gap-4 xl:flex">
             {MARKETING_NAV.map((item) => (
@@ -38,6 +41,7 @@ export function SiteHeader({
         </div>
         <div className="flex items-center gap-3">
           {showSearch && <ToolFinder compact />}
+          <ThemeToggle />
           <Link
             href="/dashboard"
             className="hidden items-center px-3 py-1.5 text-label-md text-on-surface-variant transition-colors hover:text-on-surface sm:inline-flex"

@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import '../styles/tokens.css';
 
+/* dark: utilities follow the data-theme attribute (set in app/layout.tsx), not only the system. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /* Tailwind v3 (used by Stitch) defaulted borders to gray-200; v4 uses currentColor. */
 @layer base {
   *,

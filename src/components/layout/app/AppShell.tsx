@@ -3,8 +3,10 @@ import type { ReactNode } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { MobileNavDrawer } from '@/components/layout/MobileNavDrawer';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { BrandLogo, BrandSymbol } from '@/components/brand/BrandLogo';
 import { Geometry } from '@/components/brand/Geometry';
 import { Badge } from '@/components/ui/Badge';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { APP_ACCOUNT_NAV, APP_TOOLS_NAV, APP_WORKSPACE_NAV } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
 import { quickStartSuggestions } from '@/features/tools/quick-start';
@@ -37,11 +39,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between px-4">
             <Link href="/" className="flex items-center gap-2" aria-label={`${siteConfig.name} home`}>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-container">
-                <Icon name="picture_as_pdf" size={20} className="text-on-primary" />
-              </span>
-              <span className="flex flex-col">
-                <span className="text-title-sm leading-tight text-on-surface">{siteConfig.name}</span>
+              <span className="flex flex-col gap-0.5">
+                <BrandLogo height={26} />
                 <span className="text-label-sm font-bold tracking-wide text-primary">STUDIO</span>
               </span>
             </Link>
@@ -114,9 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="flex shrink-0 items-center lg:hidden"
             aria-label={`${siteConfig.name} home`}
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-container">
-              <Icon name="picture_as_pdf" size={20} className="text-on-primary" />
-            </span>
+            <BrandSymbol size={32} />
           </Link>
           <SidebarToggle />
           <Link href="/dashboard" className="hidden text-label-md lg:block">
@@ -130,6 +127,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="text-label-sm text-on-surface-variant">
               Local tools • Files stay on this device
             </span>
+          </div>
+          {/* No room next to the search field on phones: they follow the system theme there. */}
+          <div className="hidden sm:block">
+            <ThemeToggle />
           </div>
           <Link
             href="/dashboard"

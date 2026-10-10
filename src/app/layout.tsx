@@ -41,14 +41,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#fbf9f6',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fbf9f6' },
+    { media: '(prefers-color-scheme: dark)', color: '#131215' },
+  ],
   width: 'device-width',
   initialScale: 1,
 };
 
+/** Runs before first paint: the saved theme (ThemeToggle), else the system setting. */
+const THEME_SCRIPT = `try{var t=localStorage.getItem('pdfnova-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${hanken.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className={`${hanken.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen antialiased">
         <a
           href="#main"

@@ -226,7 +226,7 @@ export default function PricingPage() {
               {sales ? (
                 <a
                   href={`mailto:${sales}?subject=${encodeURIComponent('PDF NOVA Enterprise')}`}
-                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-inverse-surface text-label-md text-inverse-on-surface shadow-sm transition-all hover:bg-on-surface"
+                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-inverse-surface text-label-md text-inverse-on-surface shadow-sm transition-all hover:opacity-90"
                 >
                   <Icon name="business_center" size={18} /> Contact sales
                 </a>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { Icon } from '@/components/icons/Icon';
 import { FOOTER_COLUMNS } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
@@ -14,9 +15,9 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6 lg:px-12">
         <div className="grid grid-cols-2 gap-6 md:grid-cols-5">
           <div className="col-span-2 flex flex-col gap-2">
-            <div className="flex items-center gap-1.5">
-              <Icon name="description" size={24} className="text-primary" />
-              <span className="text-title-md tracking-tight text-on-surface">{siteConfig.name}</span>
+            <div className="flex items-center">
+              <BrandLogo height={28} />
+              <span className="sr-only">{siteConfig.name}</span>
             </div>
             <p className="max-w-sm text-body-sm text-on-surface-variant">
               Online PDF tools for editing, converting, organizing and understanding documents. Core tools run

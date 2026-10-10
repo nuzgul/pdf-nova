@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { Icon } from '@/components/icons/Icon';
 import { TOOLS, requireTool } from '@/features/tools/registry';
 import { isToolAvailable } from '@/lib/seo/indexing';
@@ -9,7 +8,7 @@ import { PricingSnapshot } from '@/features/home/PricingSnapshot';
 import { Geometry } from './Geometry';
 import { CatalogFilter } from './CatalogFilter';
 import './home.css';
-import { withBasePath } from '@/config/base-path';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 const workflows = [
   {
@@ -135,9 +134,9 @@ const groups = [
 function Brand() {
   return (
     <Link href="/" aria-label="PDF NOVA home" className="nh-brand">
-      <Image src={withBasePath('/images/home/stitch-emblem.png')} alt="" width={32} height={32} />
       <span>
-        PDF NOVA<small>Document Engine</small>
+        <BrandLogo height={28} />
+        <small>Document Engine</small>
       </span>
     </Link>
   );

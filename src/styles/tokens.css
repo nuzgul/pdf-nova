@@ -70,6 +70,19 @@
   --color-hairline: #e5dfd7;
   --color-obsidian: #121114;
 
+  /*
+   * Filled surfaces (buttons, badges, dots). Tailwind's bg-* reads --background-color-* before
+   * --color-*, so fills keep these values in both themes (white text stays readable) while the
+   * --color-* roles turn into light accents for text in dark mode.
+   */
+  --background-color-primary: #a3000a;
+  --background-color-on-primary-fixed-variant: #930008;
+  --background-color-secondary: #605d61;
+  --background-color-tertiary: #534e47;
+  --background-color-error: #ba1a1a;
+  /* Scrims (bg-on-surface/70) stay dark. */
+  --background-color-on-surface: #1b1c1a;
+
   /* ---- Typography: Space Grotesk (display) + Hanken Grotesk (text) ---- */
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
@@ -197,4 +210,66 @@
       opacity: 1;
     }
   }
+}
+
+/*
+ * Dark theme ("obsidian"). app/layout.tsx sets data-theme on <html> before first paint from the
+ * saved choice (ThemeToggle) or the system setting. Fills keep their light values (see above).
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary: #ff9e92;
+  --color-primary-container: #c9201d;
+  --color-on-primary-container: #ffdfdb;
+  --color-primary-fixed: #3f100d;
+  --color-primary-fixed-dim: #6e1a14;
+  --color-on-primary-fixed: #ffdad5;
+  --color-on-primary-fixed-variant: #ffb4aa;
+  --color-inverse-primary: #a3000a;
+  --color-surface-tint: #ff9e92;
+
+  --color-secondary: #cac5ca;
+  --color-secondary-container: #48464a;
+  --color-on-secondary-container: #e6e1e5;
+  --color-secondary-fixed: #2b292e;
+  --color-secondary-fixed-dim: #3a383c;
+  --color-on-secondary-fixed: #e6e1e5;
+  --color-on-secondary-fixed-variant: #cac5c9;
+
+  --color-tertiary: #d3c6b8;
+  --color-tertiary-container: #4e473e;
+  --color-on-tertiary-container: #ede1cf;
+  --color-tertiary-fixed: #2e2a25;
+  --color-tertiary-fixed-dim: #433c34;
+  --color-on-tertiary-fixed: #ede1cf;
+  --color-on-tertiary-fixed-variant: #d3c6b8;
+  --background-color-tertiary: #6b655d;
+
+  --color-error: #ffb4ab;
+  --color-error-container: #4d0d0b;
+  --color-on-error-container: #ffdad6;
+
+  --color-background: #131215;
+  --color-on-background: #e9e4e1;
+  --color-surface: #131215;
+  --color-surface-dim: #0e0d10;
+  --color-surface-bright: #322f34;
+  --color-surface-container-lowest: #1b1a1e;
+  --color-surface-container-low: #211f24;
+  --color-surface-container: #26242a;
+  --color-surface-container-high: #2d2b31;
+  --color-surface-container-highest: #37343a;
+  --color-surface-variant: #37343a;
+  --color-on-surface: #e9e4e1;
+  --color-on-surface-variant: #d2c0bc;
+  --color-inverse-surface: #e6e1e4;
+  --color-inverse-on-surface: #313033;
+  --color-outline: #9c8986;
+  --color-outline-variant: #4f413f;
+  --color-hairline: #322e33;
+
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.2);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 12px 32px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.25);
 }

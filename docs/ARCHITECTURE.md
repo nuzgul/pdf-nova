@@ -15,7 +15,7 @@ app/                      Routes only — thin; compose features.
   (workspace)/            App shell (sidebar + top bar). /tools, /pricing, /dashboard, /files, /settings
     [tool]/               ONE dynamic route for all 45 tools (generateStaticParams, dynamicParams=false)
   api/                    Route handlers: convert, process/[operation], ai, health
-  sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.svg apple-icon.png
+  sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.png apple-icon.png favicon.ico
   tools-index.json/       Static JSON index for the ⌘K finder and list view (fetched lazily)
 components/               Shared UI: icons (inline SVG), layout (header/footer/app shell), seo (JsonLd), ui
 config/                   site.ts (name, URL, limits), navigation.ts
