@@ -29,7 +29,7 @@ export const POST = apiRoute('ai', async (request: Request) => {
   } catch {
     throw new ApiError('BAD_REQUEST', 'Expected a JSON body.');
   }
-  EntitlementService.assert(resolveSubject(request), getTool('translate-pdf')!.feature);
+  EntitlementService.assert(await resolveSubject(request), getTool('translate-pdf')!.feature);
   const input = parseTranslateRequest(body);
   return Response.json(await translateItems(input, request.signal), { headers: NO_STORE });
 });

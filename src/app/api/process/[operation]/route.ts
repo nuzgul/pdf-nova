@@ -39,7 +39,7 @@ export const POST = apiRoute(
     if (!isProcessingConfigured())
       throw new ApiError('NOT_CONFIGURED', `${tool.name} is not available on this site yet.`);
 
-    const subject = resolveSubject(request);
+    const subject = await resolveSubject(request);
     EntitlementService.assert(subject, tool.feature);
     const maxBytes = uploadLimitBytes(EntitlementService.limit(subject, 'cloudFileMb'));
     const { upload, form } = await readUpload(request, { kinds: ['pdf'], maxBytes });

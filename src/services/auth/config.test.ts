@@ -1,0 +1,267 @@
+import { generateKeyPairSync, verify } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import type { ServerEnv } from '@/lib/env';
+import { createAppleClientSecret } from './apple-secret';
+import { publicAuthInfo, resolveAuthSettings, trustedOriginsFor } from './config';
+import { LIMIT_TICKET_TTL_MS, readCookie, signLimitTicket, verifyLimitTicket } from './limit-ticket';
+import { SignInThrottle } from './signin-throttle';
+
+const SECRET = 'x'.repeat(40);
+const env = (overrides: Partial<ServerEnv> = {}): ServerEnv => ({ NODE_ENV: 'production', ...overrides });
+const root = { url: 'https://mwt-services.fr', basePath: '' };
+const folder = { url: 'https://mwt-services.fr/pdf-nova', basePath: '/pdf-nova' };
+
+function settingsFor(e: Partial<ServerEnv>, site = folder) {
+  const status = resolveAuthSettings(env(e), site);
+  if (!status.configured) throw new Error('expected accounts to be configured');
+  return status.settings;
+}
+
+describe('resolveAuthSettings', () => {
+  it('keeps accounts off without a long enough secret', () => {
+    expect(resolveAuthSettings(env(), root)).toEqual({ configured: false, reason: 'missing-secret' });
+    expect(resolveAuthSettings(env({ AUTH_SECRET: 'short' }), root)).toEqual({
+      configured: false,
+      reason: 'weak-secret',
+    });
+    expect(publicAuthInfo(resolveAuthSettings(env(), root))).toEqual({
+      configured: false,
+      providers: [],
+      canSendEmail: false,
+    });
+  });
+
+  it('works at the domain root and in a folder (cookie path, API path, origin)', () => {
+    const atRoot = settingsFor({ AUTH_SECRET: SECRET }, root);
+    expect(atRoot).toMatchObject({
+      origin: 'https://mwt-services.fr',
+      basePath: '',
+      authPath: '/api/auth',
+      secureCookies: true,
+      allowLoopbackOrigins: false,
+    });
+    const inFolder = settingsFor({ AUTH_SECRET: SECRET });
+    expect(inFolder).toMatchObject({
+      origin: 'https://mwt-services.fr',
+      basePath: '/pdf-nova',
+      authPath: '/pdf-nova/api/auth',
+    });
+  });
+
+  it('keeps auth rate limits on unless RATE_LIMIT_AUTH_PER_MINUTE is 0', () => {
+    expect(settingsFor({ AUTH_SECRET: SECRET }).rateLimit).toBe(true);
+    expect(settingsFor({ AUTH_SECRET: SECRET, RATE_LIMIT_AUTH_PER_MINUTE: '60' }).rateLimit).toBe(true);
+    expect(settingsFor({ AUTH_SECRET: SECRET, RATE_LIMIT_AUTH_PER_MINUTE: '0' }).rateLimit).toBe(false);
+  });
+
+  it('uses ./data/auth.sqlite unless AUTH_DB_PATH is set', () => {
+    expect(settingsFor({ AUTH_SECRET: SECRET }).dbPath).toBe('./data/auth.sqlite');
+    expect(settingsFor({ AUTH_SECRET: SECRET, AUTH_DB_PATH: '/app/data/auth.sqlite' }).dbPath).toBe(
+      '/app/data/auth.sqlite',
+    );
+  });
+
+  it('enables a social provider only when both its id and its secret are set', () => {
+    const none = settingsFor({ AUTH_SECRET: SECRET });
+    expect(Object.keys(none.providers)).toEqual([]);
+
+    const half = settingsFor({
+      AUTH_SECRET: SECRET,
+      GOOGLE_CLIENT_ID: 'id-only',
+      MICROSOFT_CLIENT_SECRET: 'secret-only',
+      FACEBOOK_CLIENT_ID: 'fb-id',
+      APPLE_CLIENT_ID: 'apple-id', // no secret and no key
+    });
+    expect(Object.keys(half.providers)).toEqual([]);
+
+    const some = settingsFor({
+      AUTH_SECRET: SECRET,
+      GOOGLE_CLIENT_ID: 'g',
+      GOOGLE_CLIENT_SECRET: 'gs',
+      FACEBOOK_CLIENT_ID: 'f',
+      FACEBOOK_CLIENT_SECRET: 'fs',
+    });
+    expect(Object.keys(some.providers).sort()).toEqual(['facebook', 'google']);
+    expect(some.providers.google?.clientSecret()).toBe('gs');
+    expect(publicAuthInfo({ configured: true, settings: some }).providers.sort()).toEqual([
+      'facebook',
+      'google',
+    ]);
+  });
+
+  it('never puts secrets in the public summary', () => {
+    const settings = settingsFor({
+      AUTH_SECRET: SECRET,
+      GOOGLE_CLIENT_ID: 'g-id',
+      GOOGLE_CLIENT_SECRET: 'g-secret',
+      SMTP_HOST: 'smtp.example.org',
+      SMTP_FROM: 'PDF NOVA <no-reply@example.org>',
+      SMTP_USER: 'u',
+      SMTP_PASS: 'p',
+    });
+    const json = JSON.stringify(publicAuthInfo({ configured: true, settings }));
+    expect(json).not.toContain('g-secret');
+    expect(json).not.toContain(SECRET);
+    expect(json).not.toContain('smtp.example.org');
+    expect(JSON.parse(json)).toEqual({ configured: true, providers: ['google'], canSendEmail: true });
+  });
+
+  it('turns mail on only with a host and a from address, and uses implicit TLS on 465', () => {
+    expect(settingsFor({ AUTH_SECRET: SECRET }).smtp).toBeUndefined();
+    expect(settingsFor({ AUTH_SECRET: SECRET, SMTP_HOST: 'smtp.example.org' }).smtp).toBeUndefined();
+    expect(settingsFor({ AUTH_SECRET: SECRET, SMTP_FROM: 'a@example.org' }).smtp).toBeUndefined();
+    expect(
+      settingsFor({
+        AUTH_SECRET: SECRET,
+        SMTP_HOST: 'smtp.example.org',
+        SMTP_FROM: 'a@example.org',
+        SMTP_PORT: 'x',
+      }).smtp,
+    ).toBeUndefined();
+    const starttls = settingsFor({ AUTH_SECRET: SECRET, SMTP_HOST: 'h', SMTP_FROM: 'a@example.org' }).smtp;
+    expect(starttls).toMatchObject({ host: 'h', port: 587, secure: false });
+    expect(starttls).not.toHaveProperty('user');
+    const tls = settingsFor({
+      AUTH_SECRET: SECRET,
+      SMTP_HOST: 'h',
+      SMTP_FROM: 'a@example.org',
+      SMTP_PORT: '465',
+      SMTP_USER: 'u',
+      SMTP_PASS: 'p',
+    }).smtp;
+    expect(tls).toMatchObject({ port: 465, secure: true, user: 'u', pass: 'p' });
+  });
+});
+
+describe('trustedOriginsFor', () => {
+  it('trusts only the public origin of a public site, even for a loopback request', () => {
+    const settings = settingsFor({ AUTH_SECRET: SECRET });
+    expect(trustedOriginsFor(settings)).toEqual(['https://mwt-services.fr']);
+    expect(trustedOriginsFor(settings, new Request('http://localhost:3105/api/auth/ok'))).toEqual([
+      'https://mwt-services.fr',
+    ]);
+  });
+
+  it('lets a local build answer on whatever loopback port it runs', () => {
+    const settings = settingsFor({ AUTH_SECRET: SECRET }, { url: 'http://localhost:3000', basePath: '' });
+    expect(settings.secureCookies).toBe(false);
+    expect(trustedOriginsFor(settings, new Request('http://localhost:3105/api/auth/ok'))).toEqual([
+      'http://localhost:3000',
+      'http://localhost:3105',
+    ]);
+    // A request that claims another host is not trusted just because the site is local.
+    expect(trustedOriginsFor(settings, new Request('https://evil.example/api/auth/ok'))).toEqual([
+      'http://localhost:3000',
+    ]);
+  });
+
+  it('adds Apple only when Apple sign-in is configured (it posts the result back)', () => {
+    const withApple = settingsFor({ AUTH_SECRET: SECRET, APPLE_CLIENT_ID: 'a', APPLE_CLIENT_SECRET: 's' });
+    expect(trustedOriginsFor(withApple)).toContain('https://appleid.apple.com');
+    expect(trustedOriginsFor(settingsFor({ AUTH_SECRET: SECRET }))).not.toContain(
+      'https://appleid.apple.com',
+    );
+  });
+});
+
+describe('Apple client secret', () => {
+  const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+
+  it('is a valid ES256 JWT for the Services ID that Apple can verify', () => {
+    const now = Date.UTC(2026, 9, 10);
+    const jwt = createAppleClientSecret(
+      { teamId: 'TEAM123456', keyId: 'KEY1234567', privateKey: pem, clientId: 'fr.example.web' },
+      now,
+    );
+    const [header, payload, signature] = jwt.split('.');
+    expect(JSON.parse(Buffer.from(header!, 'base64url').toString())).toEqual({
+      alg: 'ES256',
+      kid: 'KEY1234567',
+      typ: 'JWT',
+    });
+    const claims = JSON.parse(Buffer.from(payload!, 'base64url').toString());
+    expect(claims).toMatchObject({
+      iss: 'TEAM123456',
+      sub: 'fr.example.web',
+      aud: 'https://appleid.apple.com',
+    });
+    expect(claims.iat).toBe(Math.floor(now / 1000));
+    expect(claims.exp - claims.iat).toBeLessThanOrEqual(15_777_000); // Apple's 6-month maximum
+    expect(
+      verify(
+        'sha256',
+        Buffer.from(`${header}.${payload}`),
+        { key: publicKey, dsaEncoding: 'ieee-p1363' },
+        Buffer.from(signature!, 'base64url'),
+      ),
+    ).toBe(true);
+  });
+
+  it('accepts a key stored on one line with literal \\n and is generated from env settings', () => {
+    const oneLine = pem.trim().replace(/\n/g, '\\n');
+    const settings = settingsFor({
+      AUTH_SECRET: SECRET,
+      APPLE_CLIENT_ID: 'fr.example.web',
+      APPLE_TEAM_ID: 'TEAM123456',
+      APPLE_KEY_ID: 'KEY1234567',
+      APPLE_PRIVATE_KEY: oneLine,
+    });
+    expect(settings.providers.apple?.clientSecret().split('.')).toHaveLength(3);
+  });
+});
+
+describe('session-limit ticket', () => {
+  it('round-trips for the user it was issued to', () => {
+    const now = 1_000_000;
+    const ticket = signLimitTicket(SECRET, 'user-1', now);
+    expect(verifyLimitTicket(SECRET, ticket, now + 1000)).toBe('user-1');
+  });
+
+  it('expires after five minutes', () => {
+    const now = 1_000_000;
+    const ticket = signLimitTicket(SECRET, 'user-1', now);
+    expect(verifyLimitTicket(SECRET, ticket, now + LIMIT_TICKET_TTL_MS - 1)).toBe('user-1');
+    expect(verifyLimitTicket(SECRET, ticket, now + LIMIT_TICKET_TTL_MS + 1)).toBeNull();
+  });
+
+  it('rejects forged, edited, foreign-secret and malformed tickets', () => {
+    const ticket = signLimitTicket(SECRET, 'user-1', 1000);
+    const [payload, signature] = ticket.split('.');
+    const forgedPayload = Buffer.from(JSON.stringify({ u: 'user-2', e: 9e15 })).toString('base64url');
+    expect(verifyLimitTicket(SECRET, `${forgedPayload}.${signature}`, 1001)).toBeNull();
+    expect(verifyLimitTicket('y'.repeat(40), ticket, 1001)).toBeNull();
+    expect(verifyLimitTicket(SECRET, `${payload}.${signature}.x`, 1001)).toBeNull();
+    expect(verifyLimitTicket(SECRET, `${payload}.`, 1001)).toBeNull();
+    expect(verifyLimitTicket(SECRET, 'garbage', 1001)).toBeNull();
+    expect(verifyLimitTicket(SECRET, undefined)).toBeNull();
+    expect(verifyLimitTicket(SECRET, 'a'.repeat(600))).toBeNull();
+  });
+
+  it('reads a cookie by exact name', () => {
+    expect(readCookie('a=1; pdfnova-session-limit=abc; b=2', 'pdfnova-session-limit')).toBe('abc');
+    expect(readCookie('xpdfnova-session-limit=abc', 'pdfnova-session-limit')).toBeUndefined();
+    expect(readCookie(null, 'a')).toBeUndefined();
+  });
+});
+
+describe('SignInThrottle', () => {
+  it('blocks an address after 10 failures in 15 minutes and clears itself', () => {
+    const throttle = new SignInThrottle();
+    const t0 = 1_000_000;
+    for (let i = 0; i < 9; i++) throttle.recordFailure('Victim@Example.com', t0 + i);
+    expect(throttle.retryAfter('victim@example.com', t0 + 10)).toBe(0);
+    throttle.recordFailure('victim@example.com ', t0 + 10);
+    expect(throttle.retryAfter('VICTIM@example.com', t0 + 20)).toBeGreaterThan(800);
+    expect(throttle.retryAfter('someone-else@example.com', t0 + 20)).toBe(0);
+    expect(throttle.retryAfter('victim@example.com', t0 + 15 * 60 * 1000 + 1)).toBe(0);
+  });
+
+  it('forgets an address after a successful sign-in', () => {
+    const throttle = new SignInThrottle();
+    for (let i = 0; i < 10; i++) throttle.recordFailure('a@example.com', 5000);
+    expect(throttle.retryAfter('a@example.com', 5001)).toBeGreaterThan(0);
+    throttle.recordSuccess('a@example.com');
+    expect(throttle.retryAfter('a@example.com', 5001)).toBe(0);
+  });
+});

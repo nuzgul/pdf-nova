@@ -98,7 +98,7 @@ errors) and `ResultCard` (download + local SHA-256 checksum).
 browser ──(file or extracted text)──▶ /api/<route> ──▶ services/<provider> ──▶ Gotenberg | LibreOffice | CloudConvert | worker | Anthropic
                                        │  apiRoute(): typed JSON errors
                                        │  assertRateLimit(): per-IP requests per minute (429 + Retry-After)
-                                       │  resolveSubject(): plan (anonymous until auth)
+                                       │  resolveSubject(): plan (account session → user's plan, else visitor)
                                        │  EntitlementService.assert(feature)
                                        └─ readUpload(): size cap + extension + content sniffing, memory only
 ```
@@ -120,7 +120,8 @@ browser ──(file or extracted text)──▶ /api/<route> ──▶ services/
 
 `lib/entitlements/features.ts` lists every gated capability. `plans.ts` maps plans to features and limits, and is
 the **only** place that decides Free vs Pro. `EntitlementService` is used by UI badges (`toolTier`) and every API
-route. Accounts don't exist yet, so `resolveSubject()` returns the plan named by `ANONYMOUS_PLAN` (default free).
+route. `resolveSubject()` (async) returns the signed-in account's plan (`docs/ACCOUNTS.md`), or the plan named by
+`ANONYMOUS_PLAN` (default free) for visitors; an account is never given less than a visitor.
 
 ## Security
 

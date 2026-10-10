@@ -81,8 +81,7 @@ export default function FilesPage() {
             </span>
           </div>
           <p className="text-body-sm text-on-surface-variant">
-            Saving files to an account needs sign-in and a storage service, which aren’t enabled in this
-            deployment.
+            Saving files to an account needs a storage service, which isn’t enabled in this deployment.
           </p>
           <Link
             href="/pricing"

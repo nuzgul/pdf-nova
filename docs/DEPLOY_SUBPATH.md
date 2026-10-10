@@ -34,6 +34,13 @@ cp deploy/subpath.env.example .env && chmod 600 .env
 nano .env    # check NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_BASE_PATH and APP_PORT
 ```
 
+## Accounts (sign-in) — optional
+
+Accounts turn on when `.env` has `AUTH_SECRET` (`openssl rand -base64 48`). The database is a SQLite file on the
+Docker volume `auth_data` (mounted at `/app/data`, created and migrated automatically at start; nothing else to run).
+Add the Google/Microsoft/Apple/Facebook keys and the SMTP settings when you have them. Redirect URIs, backup and every
+variable are in [ACCOUNTS.md](./ACCOUNTS.md). Back the volume up before and after the first real users sign up.
+
 ## 3. Build and start
 
 ```bash

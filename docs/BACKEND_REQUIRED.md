@@ -108,23 +108,23 @@ Worker requirements:
 
 ## 4. Accounts, billing, storage (not implemented)
 
-| Variables                                                              | Needed for                                                                       |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `DATABASE_URL` (PostgreSQL), `AUTH_SECRET`                             | Accounts, per-user plans, history                                                |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                           | Paid plans (Pricing page CTAs currently say billing isn't open)                  |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Cloud file storage, large async jobs                                             |
-| `SALES_CONTACT_EMAIL`                                                  | Enterprise "Contact sales" link                                                  |
-| `ANONYMOUS_PLAN`                                                       | Until auth exists: plan for all visitors (`free` default). `pro` = staging only. |
+| Variables                                                              | Needed for                                                                   |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `DATABASE_URL` (PostgreSQL), `AUTH_SECRET`                             | Accounts, per-user plans, history                                            |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`                           | Paid plans (Pricing page CTAs currently say billing isn't open)              |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Cloud file storage, large async jobs                                         |
+| `SALES_CONTACT_EMAIL`                                                  | Enterprise "Contact sales" link                                              |
+| `ANONYMOUS_PLAN`                                                       | Plan for visitors without an account (`free` default). `pro` = staging only. |
 
 Integration points already in place:
 
 - `src/services/api/subject.ts` → `resolveSubject(request)` is the single place to read the session and return
-  the user's plan. Every API route already calls it.
+  the user's plan (accounts: `docs/ACCOUNTS.md`). Every API route calls it (`await`).
 - `src/lib/entitlements/` → `EntitlementService` + `PLANS` decide Free vs Pro everywhere (UI badges and API).
 - `src/services/billing.ts` → `isBillingConfigured()` remains false until checkout, portal and webhooks
   are implemented; setting Stripe variables alone does not create billing routes.
-- `/files` and `/settings` show "Cloud storage: not set up" and "Accounts aren't enabled"; replace those cards when
-  the services exist.
+- `/files` shows "Cloud storage: not set up" and the account page shows cloud drives, storage and billing as "Not
+  available yet"; replace those cards when the services exist.
 
 ## 5. Temporary files and retention
 

@@ -89,7 +89,9 @@ describe('deployment tool availability', () => {
   it('uses the same anonymous plan for static availability and request authorization', async () => {
     vi.stubEnv('ANONYMOUS_PLAN', 'pro');
     const { getAnonymousSubject, resolveSubject } = await import('@/services/api/subject');
-    expect(resolveSubject(new Request('https://pdf.example.org/api/ai'))).toEqual(getAnonymousSubject());
+    expect(await resolveSubject(new Request('https://pdf.example.org/api/ai'))).toEqual(
+      getAnonymousSubject(),
+    );
     expect(getAnonymousSubject().planId).toBe('pro');
     vi.stubEnv('ANONYMOUS_PLAN', 'not-a-plan');
     expect(getAnonymousSubject().planId).toBe('free');

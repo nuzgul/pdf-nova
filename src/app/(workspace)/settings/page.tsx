@@ -162,7 +162,8 @@ export default function SettingsPage() {
                   Account &amp; billing
                 </h2>
                 <p className="text-body-sm text-on-surface-variant">
-                  Accounts aren’t enabled in this deployment. Every free tool works without signing in.
+                  Sign in, manage your devices or delete your account on the Account page. Every free tool
+                  works without signing in.
                 </p>
               </div>
             </header>
@@ -171,12 +172,20 @@ export default function SettingsPage() {
                 <Icon name="workspace_premium" size={20} className="text-primary" />
                 Current plan: <strong>Free</strong>
               </span>
-              <Link
-                href="/pricing"
-                className="rounded-lg bg-surface-container-lowest px-3 py-1.5 text-label-md font-semibold text-primary shadow-sm hover:bg-surface-container-high"
-              >
-                Compare plans
-              </Link>
+              <span className="flex items-center gap-2">
+                <Link
+                  href="/account"
+                  className="rounded-lg bg-surface-container-lowest px-3 py-1.5 text-label-md font-semibold text-primary shadow-sm hover:bg-surface-container-high"
+                >
+                  Account
+                </Link>
+                <Link
+                  href="/pricing"
+                  className="rounded-lg bg-surface-container-lowest px-3 py-1.5 text-label-md font-semibold text-primary shadow-sm hover:bg-surface-container-high"
+                >
+                  Compare plans
+                </Link>
+              </span>
             </div>
           </section>
         </div>

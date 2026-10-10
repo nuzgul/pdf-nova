@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = Number(process.env.PORT || 3100);
@@ -33,6 +35,13 @@ export default defineConfig({
     timeout: 120_000,
     // Every test calls the API from the same loopback address; api.spec.ts checks the per-IP limit
     // with addresses of its own, so lift the shared one above what a full run with Gotenberg sends.
-    env: { RATE_LIMIT_CONVERT_PER_MINUTE: process.env.RATE_LIMIT_CONVERT_PER_MINUTE ?? '30' },
+    env: {
+      RATE_LIMIT_CONVERT_PER_MINUTE: process.env.RATE_LIMIT_CONVERT_PER_MINUTE ?? '30',
+      // Accounts (tests/e2e/account.spec.ts): a throwaway secret and database that exist only for the test run.
+      AUTH_SECRET: process.env.AUTH_SECRET ?? 'e2e-only-secret-0123456789abcdefghijklmnop',
+      AUTH_DB_PATH: process.env.AUTH_DB_PATH ?? join(tmpdir(), `pdfnova-e2e-auth-${PORT}.sqlite`),
+      // Every test shares one loopback address; sign-in and sign-up attempts must not trip the per-IP caps.
+      RATE_LIMIT_AUTH_PER_MINUTE: process.env.RATE_LIMIT_AUTH_PER_MINUTE ?? '0',
+    },
   },
 });

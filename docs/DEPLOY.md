@@ -50,15 +50,16 @@ Then open `https://YOUR-DOMAIN/word-to-pdf` and convert a document.
 `.env` lives in the repository root on the server and is never committed. `.gitignore` and
 `.dockerignore` exclude it.
 
-| Variable                     | Value                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------ |
-| `SITE_DOMAIN`                | Your domain without `https://`, e.g. `pdfnova.com`. Caddy requests the certificate for it. |
-| `NEXT_PUBLIC_SITE_URL`       | The same domain as a URL, e.g. `https://pdfnova.com` (canonical links, sitemap, images).   |
-| `NEXT_PUBLIC_ALLOW_INDEXING` | `true` to let search engines index the site; `false` for a preview.                        |
-| `GOTENBERG_URL`              | Keep `http://gotenberg:3000`. It is the converter inside the stack.                        |
-| `ANONYMOUS_PLAN`             | `free` (default). See [Plans](#plans).                                                     |
-| `ANTHROPIC_API_KEY`          | Optional. Turns on the AI tools for plans that include them.                               |
-| `CLOUDCONVERT_API_KEY`       | Optional. Adds the high-fidelity PDF → Word/Excel/PowerPoint engine for Pro.               |
+| Variable                     | Value                                                                                               |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| `SITE_DOMAIN`                | Your domain without `https://`, e.g. `pdfnova.com`. Caddy requests the certificate for it.          |
+| `NEXT_PUBLIC_SITE_URL`       | The same domain as a URL, e.g. `https://pdfnova.com` (canonical links, sitemap, images).            |
+| `NEXT_PUBLIC_ALLOW_INDEXING` | `true` to let search engines index the site; `false` for a preview.                                 |
+| `GOTENBERG_URL`              | Keep `http://gotenberg:3000`. It is the converter inside the stack.                                 |
+| `ANONYMOUS_PLAN`             | `free` (default). See [Plans](#plans).                                                              |
+| `ANTHROPIC_API_KEY`          | Optional. Turns on the AI tools for plans that include them.                                        |
+| `CLOUDCONVERT_API_KEY`       | Optional. Adds the high-fidelity PDF → Word/Excel/PowerPoint engine for Pro.                        |
+| `AUTH_SECRET`                | Optional. Turns on accounts (sign-in). `openssl rand -base64 48`. See [ACCOUNTS.md](./ACCOUNTS.md). |
 
 **Rebuild after every change:** `docker compose up -d --build`. Tool pages are pre-rendered, so the
 build decides which tools are offered. Settings reach the build as a BuildKit secret that is mounted
@@ -72,7 +73,9 @@ tools are offered, add it there too.
 
 ## Plans
 
-There are no accounts or payments yet, so every visitor gets `ANONYMOUS_PLAN`.
+There are no payments yet, so everyone gets the Free plan: visitors get `ANONYMOUS_PLAN`, and signed-in accounts
+(see [ACCOUNTS.md](./ACCOUNTS.md)) get the plan stored on the account (Free; nobody can be upgraded yet), never less
+than `ANONYMOUS_PLAN`.
 
 - `free`: Word/Excel/PowerPoint/HTML → PDF and all browser tools. PDF → PDF/A, the AI tools and the
   high-fidelity engine show "not available yet" and are kept out of search results.

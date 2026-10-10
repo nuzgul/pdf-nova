@@ -1,0 +1,137 @@
+import 'server-only';
+import { ApiError } from '@/services/api/errors';
+import { assertRateLimit, clientIp } from '@/services/api/rate-limit';
+import { CLIENT_IP_HEADER } from './auth';
+import { getAuth, getAuthStatus } from './instance';
+import { LIMIT_COOKIE, LIMIT_TICKET_TTL_MS, signLimitTicket } from './limit-ticket';
+import { authRequestState, type AuthRequestState } from './request-context';
+import { signInThrottle } from './signin-throttle';
+
+/** Auth requests are tiny JSON or form bodies; anything bigger is refused before it is buffered. */
+export const MAX_AUTH_BODY_BYTES = 16 * 1024;
+
+/** The request body, read once and capped at MAX_AUTH_BODY_BYTES (also when the size is not announced). */
+export async function readBoundedBody(request: Request): Promise<Uint8Array | undefined> {
+  if (request.method === 'GET' || request.method === 'HEAD' || !request.body) return undefined;
+  const tooLarge = () => new ApiError('PAYLOAD_TOO_LARGE', 'That request is too large.');
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_AUTH_BODY_BYTES) throw tooLarge();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_AUTH_BODY_BYTES) {
+      await reader.cancel();
+      throw tooLarge();
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks);
+}
+
+/** The email in a sign-in request body, or null when it is not JSON with a plausible address. */
+function emailFromBody(body: Uint8Array | undefined): string | null {
+  if (!body) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(body).toString('utf8')) as { email?: unknown };
+    return typeof parsed.email === 'string' && parsed.email.length <= 320 ? parsed.email : null;
+  } catch {
+    return null;
+  }
+}
+
+function json(status: number, body: Record<string, unknown>, headers: Record<string, string> = {}): Response {
+  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
+}
+
+function withExtraCookie(response: Response, cookie: string): Response {
+  // Redirect responses have immutable headers, so rebuild the response.
+  const headers = new Headers(response.headers);
+  headers.append('set-cookie', cookie);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+/**
+ * Next.js removes the deployment folder (basePath) from `request.url` before a Route Handler sees it, but
+ * Better Auth routes on the full path it was configured with (`/pdf-nova/api/auth/...`). This puts the
+ * folder back, so the same code works at the domain root and under /pdf-nova.
+ */
+export function withBasePathInUrl(requestUrl: string, basePath: string, authPath: string): string {
+  const url = new URL(requestUrl);
+  if (basePath && !url.pathname.startsWith(`${authPath}/`) && url.pathname !== authPath) {
+    url.pathname = basePath + url.pathname;
+  }
+  return url.toString();
+}
+
+/**
+ * Entry point of /api/auth/*. Wraps Better Auth with what only the site can know:
+ *  - per-IP request cap (our limiter, same style as the conversion routes);
+ *  - the client address, taken from the last X-Forwarded-For hop and passed in a header Better Auth trusts,
+ *    so its rate limits cannot be dodged with a forged header;
+ *  - per-email failed sign-in throttling;
+ *  - the short-lived cookie that lets someone refused by the session limit sign out an old session.
+ */
+export async function handleAuthRequest(request: Request): Promise<Response> {
+  const status = getAuthStatus();
+  const auth = status.configured ? await getAuth() : null;
+  if (!status.configured || !auth)
+    throw new ApiError('NOT_CONFIGURED', 'Accounts are not set up on this site yet.');
+  const { settings } = status;
+  assertRateLimit(request, 'auth');
+
+  const authUrl = withBasePathInUrl(request.url, settings.basePath, settings.authPath);
+  const isSignIn =
+    request.method === 'POST' && new URL(authUrl).pathname === `${settings.authPath}/sign-in/email`;
+  const body = await readBoundedBody(request);
+  const email = isSignIn ? emailFromBody(body) : null;
+  if (email) {
+    const wait = signInThrottle.retryAfter(email);
+    if (wait > 0) {
+      return json(
+        429,
+        { code: 'TOO_MANY_ATTEMPTS', message: 'Too many sign-in attempts. Please try again later.' },
+        { 'Retry-After': String(wait) },
+      );
+    }
+  }
+
+  const headers = new Headers(request.headers);
+  headers.delete(CLIENT_IP_HEADER); // never trust a client-supplied value
+  const ip = clientIp(request);
+  if (ip) headers.set(CLIENT_IP_HEADER, ip);
+  const forwarded = new Request(authUrl, {
+    method: request.method,
+    headers,
+    body: body as BodyInit | undefined,
+    redirect: 'manual',
+  });
+
+  const state: AuthRequestState = {};
+  let response = await authRequestState.run(state, () => auth.handler(forwarded));
+
+  if (email) {
+    // Wrong credentials count against the address; a correct password (even if the session limit then
+    // refused the sign-in) resets it. Rate-limit answers say nothing about the password either way.
+    if (response.ok || state.limitedUserId) signInThrottle.recordSuccess(email);
+    else if (response.status !== 429) signInThrottle.recordFailure(email);
+  }
+
+  if (state.limitedUserId) {
+    const ticket = signLimitTicket(settings.secret, state.limitedUserId);
+    response = withExtraCookie(
+      response,
+      [
+        `${LIMIT_COOKIE}=${ticket}`,
+        `Max-Age=${LIMIT_TICKET_TTL_MS / 1000}`,
+        `Path=${settings.basePath}/api/account/session-limit`,
+        'HttpOnly',
+        'SameSite=Lax',
+        ...(settings.secureCookies ? ['Secure'] : []),
+      ].join('; '),
+    );
+  }
+  return response;
+}

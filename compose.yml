@@ -19,6 +19,9 @@ services:
         BUILD_SETTINGS: >-
           ${NEXT_PUBLIC_SITE_URL:-}|${NEXT_PUBLIC_BASE_PATH:-}|${NEXT_PUBLIC_ALLOW_INDEXING:-}|${NEXT_PUBLIC_TWITTER_HANDLE:-}|${ANONYMOUS_PLAN:-}|${GOTENBERG_URL:+gotenberg}|${LIBREOFFICE_PATH:+libreoffice}|${CLOUDCONVERT_API_KEY:+cloudconvert}|${ANTHROPIC_API_KEY:+ai}|${PROCESSING_SERVICE_URL:+processing}|${SIGNING_SERVICE_URL:+signing}
     env_file: .env
+    environment:
+      # Accounts: the SQLite file sits on the auth_data volume (back it up; see docs/ACCOUNTS.md).
+      AUTH_DB_PATH: /app/data/auth.sqlite
     restart: unless-stopped
     depends_on:
       gotenberg:
@@ -31,6 +34,8 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    volumes:
+      - auth_data:/app/data
 
   gotenberg:
     image: gotenberg/gotenberg:8.37.0
@@ -95,5 +100,6 @@ networks:
     internal: true
 
 volumes:
+  auth_data: {}
   caddy_data: {}
   caddy_config: {}

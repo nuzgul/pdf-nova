@@ -46,6 +46,7 @@ export const APP_TOOLS_NAV: NavItem[] = [
 
 /** App sidebar — "Account" section. */
 export const APP_ACCOUNT_NAV: NavItem[] = [
+  { label: 'Account', href: '/account', icon: 'account_circle' },
   { label: 'Subscription', href: '/pricing', icon: 'workspace_premium' },
   { label: 'Settings', href: '/settings', icon: 'settings' },
 ];

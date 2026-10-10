@@ -32,7 +32,7 @@ export const POST = apiRoute('ai', async (request: Request) => {
   }
   const { tool: slug, ...input } = parseAiRequest(body);
   const tool = getTool(slug)!;
-  EntitlementService.assert(resolveSubject(request), tool.feature);
+  EntitlementService.assert(await resolveSubject(request), tool.feature);
 
   const result: AiResponseBody = await runDocumentTask(input, request.signal);
   return Response.json(result, { headers: NO_STORE });
