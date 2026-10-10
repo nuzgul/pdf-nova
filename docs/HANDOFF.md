@@ -1,5 +1,25 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-10 session (Claude, C: SSD) — state and "proceed" pointer
+
+- **LIVE (deployed 2026-10-10, owner OK in chat):** light/dark theme + the owner's new logo. Live = `6c4708f`.
+  - Theme: dark palette in `src/styles/tokens.css` (`:root[data-theme='dark']`), set before paint by the inline
+    script in `src/app/layout.tsx` (saved choice `localStorage['pdfnova-theme']`, else system). Fills keep vermilion via
+    Tailwind's `--background-color-*` namespace (bg-* reads it before `--color-*`), so white button text stays readable
+    while `text-primary` becomes a light accent. `dark:` variant = `@custom-variant` in globals.css. Homepage
+    `home.css` now uses the theme variables. Toggle: `src/components/ui/ThemeToggle.tsx` (site header; workspace bar
+    from `sm`). Test: `tests/e2e/theme.spec.ts`.
+  - Logo: `src/components/brand/BrandLogo.tsx` (`BrandLogo` wordmark light/dark, `BrandSymbol`), files in
+    `public/images/brand/`; icons `src/app/icon.png`, `apple-icon.png`, `favicon.ico`, `public/icon-192/512.png`.
+    Old `icon.svg`, `BrandMark.tsx`, `stitch-emblem.png` deleted (also on the server).
+- **Step A done:** the Merge "upload" was Kaspersky's injected page script posting to `gc.kis.v2.scr.kaspersky-labs.com`
+  — not the app. Test filter fixed (`merge.spec.ts`).
+- **Step B (Edit Text release 1) in progress:** `wip/edit-text-integration` merged and finished (`content-stream.ts`
+  number parsing fix; exact-export tests 4/4; full unit suite 577 pass). Running in parallel worktrees: S15–S17
+  (Inspector auto-fill, font picker groups, WOFF/WOFF2 upload) and S24 (`verify-export.ts`). Then: wire S24 into
+  EditorWorkspace, one combined review, full unit + e2e, deploy with the owner's OK.
+- Owner's usage rule this round: stop at **80 % weekly**.
+
 ## ▶ When the owner says "proceed" / "proceed with web" — FAST PLAN (decided 2026-10-08)
 
 The owner wants the fastest route to the LIVE site (https://mwt-services.fr/pdf-nova). Follow every point:

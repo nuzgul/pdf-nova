@@ -1933,3 +1933,19 @@ Decision recorded in `docs/HANDOFF.md` ("FAST PLAN"): work on the C: SSD copy, p
 Edit Text in two releases (release 1 = auto-fill, font picker, matching fonts, colours, verified saves; release 2 = exact
 embedded font, real text removal, Arabic, rotated), two parallel teams, targeted tests per step and the full suite once,
 one combined review, OCR checked on the live site, Sonnet for routine coding and Opus for the hard parts.
+
+---
+
+### 2026-10-10 (Claude desktop, C: SSD copy)
+
+> proceed and create dark and light mode and when usage weekly hit 80% stop
+> also change to those icons
+
+(Two images attached: the "PDF NOVA" wordmark with the red folded-pages symbol, one with dark "PDF" letters for light
+backgrounds and one with white "PDF" letters for dark backgrounds.)
+
+> still nothing on https://mwt-services.fr/pdf-nova
+
+> keep working on tasks after upload
+
+Done: light/dark theme + new logo/icons, deployed live the same day (owner approved the deploy in chat).
