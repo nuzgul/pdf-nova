@@ -33,6 +33,10 @@ site yet", the header menu offers only "Continue as guest", and nothing touches 
 | `src/components/layout/AccountMenu.tsx`                                                          | The person-icon menu (client island; the headers around it stay Server Components and the pages stay static).                 |
 | `src/app/(site)/{sign-in,sign-up,forgot-password,reset-password}`, `src/app/(workspace)/account` | The pages. All `noindex`, none in the sitemap, all rendered per request.                                                      |
 
+Why `node:sqlite`: it ships inside Node 22 (22.13+ without a flag), so the Docker build needs no compiler or native
+module. Node 22 still marks it experimental and prints a one-line `ExperimentalWarning` at start. The data is a plain
+SQLite file, so moving to `better-sqlite3` later only touches `database.ts` and the `database` option.
+
 Data: tables `user`, `session`, `account`, `verification` (created by Better Auth). The user table has one extra column,
 `plan` (`free` by default; users cannot set it). `account` holds the password hash (scrypt) and linked providers; OAuth
 access and refresh tokens are encrypted at rest and never used (PDF NOVA only asks the provider who you are).

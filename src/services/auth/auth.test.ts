@@ -318,7 +318,8 @@ describe('social providers (no network: the sign-in redirect only)', () => {
     expect(options.account?.accountLinking?.trustedProviders).toEqual([]);
     expect(options.account?.accountLinking?.allowDifferentEmails).toBe(false);
     const facebook = options.socialProviders?.facebook;
-    const profile = await facebook?.mapProfileToUser?.({ email_verified: true } as never);
+    const map = facebook?.mapProfileToUser as ((profile: unknown) => unknown) | undefined;
+    const profile = await map?.({ email_verified: true });
     expect(profile).toEqual({ emailVerified: false });
   });
 });
