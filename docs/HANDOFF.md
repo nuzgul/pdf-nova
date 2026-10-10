@@ -1,5 +1,16 @@
 # Handoff — PDF NOVA web
 
+## ▶ Accounts (branch `worktree-agent-a9d26c4b8dc5eaf54`, built 2026-10-10, NOT deployed, NOT merged)
+
+- Real account system on Better Auth 1.7 + SQLite (`node:sqlite`): email+password, optional Google/Microsoft/Apple/
+  Facebook (button only if configured), SMTP verification/reset, DB sessions, account page, Enterprise 4-device limit
+  (server-side, `EntitlementService`), `resolveSubject()` is now async and returns the user's plan. Full design, env
+  vars, the owner's OAuth setup steps, backup and "not done" list: **`docs/ACCOUNTS.md`**.
+- Deploy: set `AUTH_SECRET` in `.env`; compose files now mount volume `auth_data` at `/app/data` (migration runs by
+  itself at start). Provider keys/SMTP are optional and need only a restart. OAuth round trips are untested (no keys).
+- Tests: `src/services/auth/*.test.ts`, `src/lib/auth/*.test.ts`, `src/features/account/*.test.ts`,
+  `tests/e2e/account.spec.ts` (also green with `NEXT_PUBLIC_BASE_PATH=/pdf-nova`).
+
 ## ▶ 2026-10-10 session (Claude, C: SSD) — state and "proceed" pointer
 
 - **LIVE (deployed 2026-10-10, owner OK in chat):** light/dark theme + the owner's new logo. Live = `6c4708f`.

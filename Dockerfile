@@ -39,6 +39,10 @@ COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 
+# Accounts (docs/ACCOUNTS.md): the SQLite database lives in a named volume mounted here. Creating the
+# folder in the image, owned by `node`, is what makes a fresh volume writable for the non-root user.
+RUN mkdir -p /app/data && chown node:node /app/data
+
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
