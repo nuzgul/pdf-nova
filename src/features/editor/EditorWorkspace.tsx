@@ -53,6 +53,7 @@ import {
   type TextObject,
 } from '@/lib/pdf/editor-model';
 import { openPdf } from '@/lib/pdf/render';
+import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
 import { baseName, pluralize } from '@/lib/utils/format';
 import { unsupportedChars } from './fonts';
@@ -66,6 +67,7 @@ import { PageStage, translate, type Tool } from './PageStage';
 import { SignatureDialog, type SignatureImage } from './SignatureDialog';
 import {
   documentPalette,
+  loadDocumentFonts,
   pageTextRuns,
   releaseScans,
   rememberRuns,
@@ -224,6 +226,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const cachedPages = file && runCache.file === file.file ? runCache.pages : NO_PAGES;
   const pageRuns = cachedPages.get(page);
   const palette = useMemo(() => documentPalette(cachedPages.values()), [cachedPages]);
+  // The document's font resources for the font picker, read once, when a text object's Inspector is showing.
+  const [docFonts, setDocFonts] = useState<{ file: Blob; fonts: DocumentFont[] } | null>(null);
   const [sigOpen, setSigOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -296,6 +300,21 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       cancelled = true;
     };
   }, [tool, file, page, pageRuns]);
+
+  const docSource = file?.status === 'ready' ? file.file : null;
+  const textInspector = (selected ?? toolDefaults[tool])?.type === 'text';
+  const fontsRead = docFonts?.file === docSource;
+  useEffect(() => {
+    if (!docSource || !textInspector || fontsRead) return;
+    let cancelled = false;
+    loadDocumentFonts(docSource).then((fonts) => {
+      if (!cancelled) setDocFonts({ file: docSource, fonts });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [docSource, textInspector, fontsRead]);
+  const documentFonts = docSource ? (fontsRead ? docFonts.fonts : null) : undefined;
 
   // The engine worker keeps a parsed copy of the document for text detection: free it with the file.
   const source = file?.file;
@@ -470,7 +489,11 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     });
   const faceKey = (c: FontChoice) => (c.source === 'library' ? `${c.family}|${c.weight}|${c.italic}` : '');
   const loadFace = async (c: FontChoice) =>
-    c.source === 'upload' ? c.upload : c.source === 'library' ? libraryFont(c.family!, c.weight, c.italic) : undefined;
+    c.source === 'upload'
+      ? c.upload
+      : c.source === 'library'
+        ? libraryFont(c.family!, c.weight, c.italic)
+        : undefined;
 
   // Load the faces a page's text falls back to as soon as it is read, so a drag can use them at once.
   const faces = useRef(new Map<string, EmbeddedFont>());
@@ -504,8 +527,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   /** Click on existing text: replace it and start typing. */
   async function onPickRun(run: TextRun, background = '#ffffff') {
     const choice = choiceFor(run);
-    const face =
-      faces.current.get(faceKey(choice)) ?? (await loadFace(choice).catch(() => undefined));
+    const face = faces.current.get(faceKey(choice)) ?? (await loadFace(choice).catch(() => undefined));
     const { cover, text } = lift(run, background, choice, face);
     insert([cover, text], text.id, true);
     setTool('select');
@@ -728,6 +750,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     setSizes([]);
     setPage(0);
     setRunCache({ file: null, pages: NO_PAGES });
+    setDocFonts(null);
     setNotice(null);
   }
 
@@ -1055,6 +1078,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     defaults={!selected}
                     pageCount={pageCount}
                     documentColors={palette}
+                    documentFonts={documentFonts}
                     onChange={(o, mergeKey) =>
                       selected
                         ? update(o, false, mergeKey)

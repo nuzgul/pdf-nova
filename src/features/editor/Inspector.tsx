@@ -3,6 +3,7 @@
 import { ColorField } from './ColorField';
 import { FontLibrary } from './FontLibrary';
 import { libraryFont } from './font-library';
+import { fontTriggerLabel, weightOptionLabel, weightOptions } from './font-picker';
 import { NumberField } from './NumberField';
 import { useState, useId, type ReactNode } from 'react';
 import {
@@ -26,6 +27,7 @@ import {
   type LinkTarget,
 } from '@/lib/pdf/editor-model';
 import { parseFontName } from '@/lib/pdf/font-names';
+import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
 import { withBox } from './PageStage';
 import { unsupportedChars } from './fonts';
@@ -95,6 +97,7 @@ export function Inspector({
   onDuplicate,
   onLayer,
   documentColors,
+  documentFonts,
 }: {
   o: EditorObject;
   defaults?: boolean;
@@ -106,13 +109,21 @@ export function Inspector({
   onLayer: (dir: 1 | -1) => void;
   /** Colours used in the document, offered in the colour picker. */
   documentColors?: readonly string[];
+  /** Fonts of the open document for the font picker: undefined = no document, null = still being read. */
+  documentFonts?: readonly DocumentFont[] | null;
 }) {
   const [fontError, setFontError] = useState('');
+  // Word spacing and horizontal scale are offered when the text has them (fixed per selected object, so a
+  // field does not vanish while its value is typed back to the default).
+  const [extras] = useState(() => ({
+    wordSpacing: o.type === 'text' && !!o.wordSpacing,
+    hScale: o.type === 'text' && o.hScale !== undefined && o.hScale !== 100,
+  }));
   async function changeFontStyle(bold: boolean, italic: boolean) {
     if (o.type !== 'text') return;
     setFontError('');
     if (!o.embeddedFont) {
-      onChange({ ...o, bold, italic, ...PICKED });
+      onChange({ ...o, bold, italic, weight: bold ? 700 : 400, ...PICKED });
       return;
     }
     if (!o.embeddedFont.library) {
@@ -128,12 +139,35 @@ export function Inspector({
       setFontError((e as Error).message);
     }
   }
+  /** Switch to another real face of the same family (the weight select lists only those). */
+  async function changeWeight(weight: number) {
+    if (o.type !== 'text') return;
+    setFontError('');
+    if (!o.embeddedFont) {
+      onChange({ ...o, bold: weight >= 600, weight, ...PICKED });
+      return;
+    }
+    if (!o.embeddedFont.library) {
+      setFontError(
+        'An uploaded font has the weight of its own file. Upload another file for another weight.',
+      );
+      return;
+    }
+    try {
+      const face = await libraryFont(o.embeddedFont.name, weight, o.embeddedFont.italic);
+      onChange({ ...o, bold: face.weight >= 600, embeddedFont: face, weight: face.weight, ...PICKED });
+    } catch (e) {
+      setFontError((e as Error).message);
+    }
+  }
   const box = objectBox(o);
   // Changes to the same fields of this object in quick succession merge into one undo step.
   const set = (patch: Partial<EditorObject>) =>
     onChange({ ...o, ...patch } as EditorObject, `${o.id}:${Object.keys(patch).join(',')}`);
   const role = o.type === 'image' && o.role === 'signature' ? 'Signature' : LABELS[o.type];
   const badChars = o.type === 'text' ? unsupportedChars(o) : [];
+  /** The weights the font in use really has (one for an uploaded font or the PDF's own font). */
+  const faces = o.type === 'text' ? weightOptions(o) : undefined;
   const linkErr = o.type === 'link' ? linkError(o.target, pageCount) : null;
 
   return (
@@ -265,7 +299,7 @@ export function Inspector({
           )}
           <FontLibrary
             value={o.embeddedFont}
-            label={o.fontStatus === 'exact' ? `${o.fontLabel} (original)` : undefined}
+            label={fontTriggerLabel(o)}
             bold={o.bold}
             italic={o.italic}
             onChange={(embeddedFont) =>
@@ -273,10 +307,33 @@ export function Inspector({
                 embeddedFont,
                 bold: embeddedFont.bold,
                 italic: embeddedFont.italic,
-                weight: embeddedFont.weight,
+                weight: embeddedFont.weight ?? (embeddedFont.bold ? 700 : 400),
                 styleWarning: undefined,
                 ...PICKED,
               })
+            }
+            standard={{
+              selected: o.embeddedFont ? undefined : o.font,
+              onPick: (font) => set({ font, embeddedFont: undefined, styleWarning: undefined, ...PICKED }),
+            }}
+            document={
+              documentFonts === undefined
+                ? undefined
+                : {
+                    fonts: documentFonts,
+                    text: o.text,
+                    exactId: o.fontStatus === 'exact' ? o.pdfFont?.descriptorId : undefined,
+                    onPick: ({ font, choice, face }) =>
+                      set({
+                        font,
+                        embeddedFont: face,
+                        bold: choice.weight >= 600,
+                        italic: choice.italic,
+                        weight: choice.weight,
+                        styleWarning: undefined,
+                        ...PICKED,
+                      }),
+                  }
             }
           />
           {!o.embeddedFont ? (
@@ -298,6 +355,15 @@ export function Inspector({
             >
               Use standard PDF fonts
             </button>
+          )}
+          {faces && (
+            <SelectSetting<string>
+              label="Weight"
+              value={String(faces.current)}
+              onChange={(weight) => void changeWeight(Number(weight))}
+              options={faces.weights.map((w) => ({ value: String(w), label: weightOptionLabel(w) }))}
+              disabled={faces.weights.length < 2}
+            />
           )}
           <div className="flex items-end gap-2">
             <div className="min-w-0 flex-1">
@@ -370,11 +436,37 @@ export function Inspector({
               onChange={(lineHeight) => set({ lineHeight })}
             />
           </div>
+          {(extras.wordSpacing || extras.hScale) && (
+            <div className="grid grid-cols-2 gap-2">
+              {extras.wordSpacing && (
+                <NumberField
+                  label="Word spacing"
+                  value={o.wordSpacing ?? 0}
+                  min={-20}
+                  max={100}
+                  step={0.1}
+                  decimals={2}
+                  onChange={(wordSpacing) => set({ wordSpacing })}
+                />
+              )}
+              {extras.hScale && (
+                <NumberField
+                  label="Horizontal scale"
+                  suffix="%"
+                  value={o.hScale ?? 100}
+                  min={10}
+                  max={400}
+                  step={1}
+                  decimals={1}
+                  onChange={(hScale) => set({ hScale })}
+                />
+              )}
+            </div>
+          )}
           {badChars.length > 0 && (
             <p className="flex items-start gap-1.5 rounded-lg bg-error-container/40 p-2 text-body-sm text-on-error-container">
               <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0" />
-              This font can’t show these characters:{' '}
-              {badChars.slice(0, 8).join(' ')}
+              This font can’t show these characters: {badChars.slice(0, 8).join(' ')}
             </p>
           )}
         </Section>
