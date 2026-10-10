@@ -92,10 +92,14 @@ function lift(run: TextRun, runs: TextRun[], width: number, pageIndex: number) {
   });
 }
 
-/** Swap two neighbouring different letters near the end: same characters, different text. */
+/**
+ * Swap two neighbouring different letters near the start: same characters, different text. The
+ * first word changes, so the new text item pdf.js reports is the one at the line's origin even
+ * when wide word spacing splits the line into one item per word.
+ */
 function swapped(text: string): string {
   const chars = [...text];
-  for (let i = chars.length - 2; i >= 0; i--)
+  for (let i = 0; i < chars.length - 1; i++)
     if (/\S/.test(chars[i]) && /\S/.test(chars[i + 1]) && chars[i] !== chars[i + 1]) {
       [chars[i], chars[i + 1]] = [chars[i + 1], chars[i]];
       return chars.join('');
@@ -230,7 +234,6 @@ describe('replacing existing text with the PDF’s own font (EXACT)', () => {
       if (seen.has(key)) continue;
       const label = `${fixture.name}: ${run.text}`;
       const { cover, text } = lift(run, runs, width, pageIndex);
-      const glyphs = text.pdfFont!.glyphs!;
       // Fonts with a full WinAnsi map have 'Z': Latin Extended characters are tested below.
       if (Object.hasOwn(text.pdfFont!.glyphs!, 'Z')) continue;
       const edited = normalizeObject({ ...text, text: `Z${text.text}` }) as TextObject;

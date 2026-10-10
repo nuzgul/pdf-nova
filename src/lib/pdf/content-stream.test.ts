@@ -40,6 +40,11 @@ describe('tokenizeContent', () => {
     expect(ops('12Tj')).toMatchObject([{ op: 'Tj', args: [12] }]);
   });
 
+  it('reads decimals exactly as parseFloat does, so they are written back unchanged', () => {
+    const values = ['0.102', '0.3', '12.345', '-0.007', '612.0001'];
+    expect(ops(`${values.join(' ')} X`)[0].args).toEqual(values.map(Number));
+  });
+
   it('decodes names, booleans and null', () => {
     const [op] = ops('/F#31 /A#20B /# /Ab#zz true false null X');
     expect(op.args).toEqual([

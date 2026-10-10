@@ -232,15 +232,21 @@ export function tokenizeContent(bytes: Uint8Array, options: TokenizeOptions = {}
       let negative = false;
       while (pos < n && (bytes[pos] === 0x2b || bytes[pos] === 0x2d))
         negative = bytes[pos++] === 0x2d || negative;
-      let value = 0;
+      // Fraction digits are summed as an integer and divided once, so "0.102" reads as 0.102
+      // (not 0.10200000000000001) and is written back unchanged.
+      let whole = 0;
+      let fraction = 0;
       let scale = 0;
       while (pos < n && (isDigit(bytes[pos]) || (bytes[pos] === 0x2e && scale === 0))) {
         const b = bytes[pos++];
         if (b === 0x2e) scale = 1;
-        else if (scale) value += (b - 0x30) / (scale *= 10);
-        else value = value * 10 + (b - 0x30);
+        else if (scale) {
+          fraction = fraction * 10 + (b - 0x30);
+          scale *= 10;
+        } else whole = whole * 10 + (b - 0x30);
       }
       if (pos === tokenStart) pos++;
+      const value = scale > 1 ? (whole * scale + fraction) / scale : whole;
       push(negative ? -value : value);
     } else if (c === 0x28 || c === 0x29 || c === 0x7b || c === 0x7d) {
       pos++; // stray ")" or PostScript braces
