@@ -1,11 +1,12 @@
 # Handoff — PDF NOVA web
 
-## ▶ Accounts (branch `worktree-agent-a9d26c4b8dc5eaf54`, built 2026-10-10, NOT deployed, NOT merged)
+## ▶ Accounts (built 2026-10-10, MERGED into this branch at `e555c3e`, NOT deployed yet)
 
 - Real account system on Better Auth 1.7 + SQLite (`node:sqlite`): email+password, optional Google/Microsoft/Apple/
   Facebook (button only if configured), SMTP verification/reset, DB sessions, account page, Enterprise 4-device limit
   (server-side, `EntitlementService`), `resolveSubject()` is now async and returns the user's plan. Full design, env
   vars, the owner's OAuth setup steps, backup and "not done" list: **`docs/ACCOUNTS.md`**.
+- Before deploy: an Opus security review was running (2026-10-10); fix its findings, then ask the owner's OK.
 - Deploy: set `AUTH_SECRET` in `.env`; compose files now mount volume `auth_data` at `/app/data` (migration runs by
   itself at start). Provider keys/SMTP are optional and need only a restart. OAuth round trips are untested (no keys).
 - Tests: `src/services/auth/*.test.ts`, `src/lib/auth/*.test.ts`, `src/features/account/*.test.ts`,
@@ -13,7 +14,12 @@
 
 ## ▶ 2026-10-10 session (Claude, C: SSD) — state and "proceed" pointer
 
-- **LIVE (deployed 2026-10-10, owner OK in chat):** light/dark theme + the owner's new logo. Live = `6c4708f`.
+- **LIVE = `f9fadeb` (Edit Text release 1, deployed 2026-10-10 with the owner's OK; live check base-path.spec 6/6 incl.
+  OCR).** Earlier the same day: light/dark theme + the owner's new logo (`6c4708f`).
+  - To run base-path.spec against the live site: a temporary config with `baseURL: 'https://mwt-services.fr'` and
+    `NEXT_PUBLIC_BASE_PATH=/pdf-nova NEXT_PUBLIC_SITE_URL=https://mwt-services.fr` (Git Bash: also
+    `MSYS2_ENV_CONV_EXCL="NEXT_PUBLIC_BASE_PATH;NEXT_PUBLIC_SITE_URL"`). Don't put the config in test-results/
+    (Playwright wipes it).
   - Theme: dark palette in `src/styles/tokens.css` (`:root[data-theme='dark']`), set before paint by the inline
     script in `src/app/layout.tsx` (saved choice `localStorage['pdfnova-theme']`, else system). Fills keep vermilion via
     Tailwind's `--background-color-*` namespace (bg-* reads it before `--color-*`), so white button text stays readable
@@ -25,10 +31,14 @@
     Old `icon.svg`, `BrandMark.tsx`, `stitch-emblem.png` deleted (also on the server).
 - **Step A done:** the Merge "upload" was Kaspersky's injected page script posting to `gc.kis.v2.scr.kaspersky-labs.com`
   — not the app. Test filter fixed (`merge.spec.ts`).
-- **Step B (Edit Text release 1) in progress:** `wip/edit-text-integration` merged and finished (`content-stream.ts`
-  number parsing fix; exact-export tests 4/4; full unit suite 577 pass). Running in parallel worktrees: S15–S17
-  (Inspector auto-fill, font picker groups, WOFF/WOFF2 upload) and S24 (`verify-export.ts`). Then: wire S24 into
-  EditorWorkspace, one combined review, full unit + e2e, deploy with the owner's OK.
+- **Step B (Edit Text release 1) DONE and LIVE:** WIP integration (FontResolver, lift, own text writer, exact font),
+  S15 Inspector auto-fill + weight select, S16 font picker groups (document fonts first, recent, uploaded, standard,
+  library; `font-picker.ts`), S17 WOFF/WOFF2 upload (`src/lib/pdf/woff2.ts` rebuilds WOFF2 to SFNT — fontkit's subsetter
+  writes empty glyphs from transformed glyf), S24 saved-PDF check (`verify-export.ts`, advisory notice after Save), plus
+  the 7 Opus review fixes. Full e2e on the production build: 110 passed, 14 skipped (Gotenberg/provider), 10 failed =
+  the known local OCR/Kaspersky ones only.
+- **Next:** Edit Text RELEASE 2 (Step C below: S12–S14 exact reuse in preview, S26 real text removal, Arabic/RTL, rotated
+  text, overflow modes), then the 12-point Edit Text report. Cloud drives / billing / 2FA are not built (see ACCOUNTS.md).
 - Owner's usage rule this round: stop at **80 % weekly**.
 
 ## ▶ When the owner says "proceed" / "proceed with web" — FAST PLAN (decided 2026-10-08)
