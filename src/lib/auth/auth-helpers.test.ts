@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hasSessionCookie } from './cookies';
-import { describeDevice } from './devices';
+import { describeDevice, describeIp } from './devices';
 import { initialsOf } from './initials';
 import { safeNextPath } from './next-url';
 import { checkPassword } from './password-policy';
@@ -176,5 +176,19 @@ describe('initialsOf', () => {
     expect(initialsOf('', 'jane@example.com')).toBe('J');
     expect(initialsOf(null, null)).toBe('?');
     expect(initialsOf('123 456', '99@example.com')).toBe('E');
+  });
+});
+
+describe('describeIp', () => {
+  it('shows IPv4 as is and IPv6 as its /64 block', () => {
+    expect(describeIp('203.0.113.9')).toBe('203.0.113.9');
+    expect(describeIp('2001:0db8:0001:0002:0000:0000:0000:0000')).toBe('2001:db8:1:2::/64');
+  });
+
+  it('hides loopback and missing addresses', () => {
+    expect(describeIp(null)).toBeNull();
+    expect(describeIp('127.0.0.1')).toBeNull();
+    expect(describeIp('0000:0000:0000:0000:0000:0000:0000:0000')).toBeNull();
+    expect(describeIp('::1')).toBeNull();
   });
 });

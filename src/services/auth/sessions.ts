@@ -1,5 +1,5 @@
 import 'server-only';
-import { describeDevice } from '@/lib/auth/devices';
+import { describeDevice, describeIp } from '@/lib/auth/devices';
 import { ApiError } from '@/services/api/errors';
 import { getAuth, getAuthStatus } from './instance';
 import { trustedOriginsFor } from './config';
@@ -35,7 +35,7 @@ export async function listSessionSummaries(
     .map((session) => ({
       id: session.id,
       device: describeDevice(session.userAgent),
-      ipAddress: session.ipAddress ?? null,
+      ipAddress: describeIp(session.ipAddress),
       signedInAt: new Date(session.createdAt).toISOString(),
       lastActiveAt: new Date(session.updatedAt).toISOString(),
       current: session.id === currentSessionId,

@@ -12,14 +12,20 @@ const PASSWORD = 'a long enough passphrase';
 interface Options {
   site?: { url: string; basePath: string };
   mail?: boolean;
+  env?: Record<string, string>;
 }
 
-async function setup({ site = { url: 'http://localhost:3000', basePath: '' }, mail = false }: Options = {}) {
+async function setup({
+  site = { url: 'http://localhost:3000', basePath: '' },
+  mail = false,
+  env = {},
+}: Options = {}) {
   const status = resolveAuthSettings(
     {
       NODE_ENV: 'production',
       AUTH_SECRET: SECRET,
       ...(mail ? { SMTP_HOST: 'smtp.example.org', SMTP_FROM: 'PDF NOVA <no-reply@example.org>' } : {}),
+      ...env,
     },
     site,
   );
@@ -94,6 +100,13 @@ describe('email and password accounts', () => {
     expect(wrongPassword?.status).toBe(401);
   });
 
+  it('rejects absurdly long names', async () => {
+    const ctx = await setup();
+    const long = await failure(() => signUp(ctx, 'jane@example.com', 'N'.repeat(101)));
+    expect(long).toMatchObject({ status: 400, code: 'NAME_TOO_LONG' });
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM user')).toBe(0);
+  });
+
   it('rejects weak passwords with a clear reason', async () => {
     const ctx = await setup();
     const common = await failure(() =>
@@ -131,6 +144,42 @@ describe('email and password accounts', () => {
     });
     expect(await failure(() => signIn(ctx, 'jane@example.com'))).toBeDefined();
     expect((await signIn(ctx, 'jane@example.com', 'a brand new passphrase')).token).toBeTruthy();
+  });
+});
+
+describe('privilege escalation', () => {
+  it('lets nobody pick their own plan, at sign-up or afterwards', async () => {
+    const ctx = await setup();
+    // Better Auth rejects (or ignores) fields that are not marked as user input: `plan` is not.
+    const attempt = await failure(() =>
+      ctx.auth.api.signUpEmail({
+        body: { name: 'Eve', email: 'eve@example.com', password: PASSWORD, plan: 'enterprise' } as never,
+      }),
+    );
+    const row = ctx.db.prepare('SELECT plan FROM user WHERE email = ?').get('eve@example.com') as
+      { plan: string } | undefined;
+    expect(attempt !== undefined || row?.plan === 'free').toBe(true);
+    if (row) expect(row.plan).toBe('free');
+
+    await signUp(ctx, 'mallory@example.com');
+    const { headers } = await ctx.auth.api.signInEmail({
+      body: { email: 'mallory@example.com', password: PASSWORD },
+      returnHeaders: true,
+    });
+    const cookie = headers
+      .getSetCookie()
+      .map((c) => c.split(';')[0])
+      .join('; ');
+    await failure(() =>
+      ctx.auth.api.updateUser({
+        body: { name: 'Mallory', plan: 'enterprise' } as never,
+        headers: new Headers({ cookie }),
+      }),
+    );
+    expect(
+      (ctx.db.prepare('SELECT plan FROM user WHERE email = ?').get('mallory@example.com') as { plan: string })
+        .plan,
+    ).toBe('free');
   });
 });
 
@@ -203,6 +252,74 @@ describe('session limit (Enterprise: 4)', () => {
     ctx.db.prepare("UPDATE user SET plan = 'platinum'").run();
     for (let i = 0; i < 6; i++) await signIn(ctx, 'user@example.com');
     expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(7);
+  });
+});
+
+describe('social providers (no network: the sign-in redirect only)', () => {
+  const site = { url: 'https://mwt-services.fr/pdf-nova', basePath: '/pdf-nova' };
+  const env = {
+    GOOGLE_CLIENT_ID: 'google-id',
+    GOOGLE_CLIENT_SECRET: 'google-secret',
+    MICROSOFT_CLIENT_ID: 'ms-id',
+    MICROSOFT_CLIENT_SECRET: 'ms-secret',
+    FACEBOOK_CLIENT_ID: 'fb-id',
+    FACEBOOK_CLIENT_SECRET: 'fb-secret',
+    APPLE_CLIENT_ID: 'fr.example.web',
+    APPLE_CLIENT_SECRET: 'apple-secret-jwt',
+  };
+
+  it.each([
+    ['google', 'accounts.google.com'],
+    ['microsoft', 'login.microsoftonline.com'],
+    ['facebook', 'facebook.com'],
+    ['apple', 'appleid.apple.com'],
+  ])('%s starts a redirect to the provider with the documented callback URL', async (provider, host) => {
+    const ctx = await setup({ site, env });
+    const result = await ctx.auth.api.signInSocial({
+      body: { provider: provider as 'google', callbackURL: '/pdf-nova/account' },
+    });
+    expect(result.redirect).toBe(true);
+    const url = new URL(result.url!);
+    expect(url.hostname.endsWith(host)).toBe(true);
+    expect(url.searchParams.get('redirect_uri')).toBe(
+      `https://mwt-services.fr/pdf-nova/api/auth/callback/${provider}`,
+    );
+    expect(url.searchParams.get('client_id')).toBeTruthy();
+    expect(url.searchParams.get('state')).toBeTruthy(); // CSRF state is bound to the sign-in
+    if (provider === 'google' || provider === 'microsoft')
+      expect(url.searchParams.get('code_challenge')).toBeTruthy(); // PKCE
+    if (provider === 'microsoft') expect(url.pathname).toContain('/common/');
+  });
+
+  it('refuses a provider that is not configured', async () => {
+    const ctx = await setup({ site, env: { GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 's' } });
+    const result = await failure(() =>
+      ctx.auth.api.signInSocial({ body: { provider: 'facebook', callbackURL: '/pdf-nova/account' } }),
+    );
+    expect(result?.status).toBe(404);
+  });
+
+  it('refuses a callback URL on another site (open redirect)', async () => {
+    const ctx = await setup({ site, env });
+    const response = await ctx.auth.handler(
+      new Request('https://mwt-services.fr/pdf-nova/api/auth/sign-in/social', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'https://mwt-services.fr' },
+        body: JSON.stringify({ provider: 'google', callbackURL: 'https://evil.example/' }),
+      }),
+    );
+    expect(response.status).toBe(403);
+  });
+
+  it('refuses to merge an unverified Facebook identity into an existing verified account', async () => {
+    // Better Auth links only when the provider reports a verified email and the local one is verified.
+    const ctx = await setup({ site, env });
+    const options = ctx.auth.options;
+    expect(options.account?.accountLinking?.trustedProviders).toEqual([]);
+    expect(options.account?.accountLinking?.allowDifferentEmails).toBe(false);
+    const facebook = options.socialProviders?.facebook;
+    const profile = await facebook?.mapProfileToUser?.({ email_verified: true } as never);
+    expect(profile).toEqual({ emailVerified: false });
   });
 });
 

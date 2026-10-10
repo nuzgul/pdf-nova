@@ -7,11 +7,36 @@ import { LIMIT_COOKIE, LIMIT_TICKET_TTL_MS, signLimitTicket } from './limit-tick
 import { authRequestState, type AuthRequestState } from './request-context';
 import { signInThrottle } from './signin-throttle';
 
-/** The email in a sign-in request body, read from a clone so the real request stays unread. */
-async function emailFromBody(request: Request): Promise<string | null> {
+/** Auth requests are tiny JSON or form bodies; anything bigger is refused before it is buffered. */
+export const MAX_AUTH_BODY_BYTES = 16 * 1024;
+
+/** The request body, read once and capped at MAX_AUTH_BODY_BYTES (also when the size is not announced). */
+export async function readBoundedBody(request: Request): Promise<Uint8Array | undefined> {
+  if (request.method === 'GET' || request.method === 'HEAD' || !request.body) return undefined;
+  const tooLarge = () => new ApiError('PAYLOAD_TOO_LARGE', 'That request is too large.');
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_AUTH_BODY_BYTES) throw tooLarge();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_AUTH_BODY_BYTES) {
+      await reader.cancel();
+      throw tooLarge();
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks);
+}
+
+/** The email in a sign-in request body, or null when it is not JSON with a plausible address. */
+function emailFromBody(body: Uint8Array | undefined): string | null {
+  if (!body) return null;
   try {
-    const body = (await request.clone().json()) as { email?: unknown };
-    return typeof body.email === 'string' && body.email.length <= 320 ? body.email : null;
+    const parsed = JSON.parse(Buffer.from(body).toString('utf8')) as { email?: unknown };
+    return typeof parsed.email === 'string' && parsed.email.length <= 320 ? parsed.email : null;
   } catch {
     return null;
   }
@@ -60,7 +85,8 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
   const authUrl = withBasePathInUrl(request.url, settings.basePath, settings.authPath);
   const isSignIn =
     request.method === 'POST' && new URL(authUrl).pathname === `${settings.authPath}/sign-in/email`;
-  const email = isSignIn ? await emailFromBody(request) : null;
+  const body = await readBoundedBody(request);
+  const email = isSignIn ? emailFromBody(body) : null;
   if (email) {
     const wait = signInThrottle.retryAfter(email);
     if (wait > 0) {
@@ -79,10 +105,9 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
   const forwarded = new Request(authUrl, {
     method: request.method,
     headers,
-    body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,
-    ...(request.body ? { duplex: 'half' } : {}),
+    body: body as BodyInit | undefined,
     redirect: 'manual',
-  } as RequestInit);
+  });
 
   const state: AuthRequestState = {};
   let response = await authRequestState.run(state, () => auth.handler(forwarded));

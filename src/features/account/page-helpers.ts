@@ -21,7 +21,8 @@ export async function authPageContext(searchParams: Promise<Search>) {
   const info = getPublicAuthInfo();
   const next = safeNextPath(first(search.next));
   if (info.configured) {
-    const session = await readSession(await headers());
+    // A broken account database must not break the sign-in page itself: show the form as signed out.
+    const session = await readSession(await headers()).catch(() => null);
     if (session) redirect(next);
   }
   return { info, next, search };

@@ -16,6 +16,8 @@ import { authRequestState } from './request-context';
  */
 export const CLIENT_IP_HEADER = 'x-pdfnova-client-ip';
 
+export const MAX_NAME_LENGTH = 100;
+
 /** Prefix of every Better Auth cookie: `pdfnova.session_token`, `__Secure-pdfnova.session_token` over HTTPS. */
 export const COOKIE_PREFIX = 'pdfnova';
 
@@ -202,12 +204,33 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
     },
 
     // OAuth failures land on our sign-in page with ?error=<code>.
-    onAPIError: { errorURL: `${settings.basePath}/sign-in` },
+    onAPIError: {
+      errorURL: `${settings.basePath}/sign-in`,
+      // Expected failures (wrong password, weak password…) are not logged. Anything unexpected is logged by
+      // type and status only, never with a message that could carry an address or other personal data.
+      onError: (error) => {
+        const e = error as {
+          status?: string | number;
+          statusCode?: number;
+          name?: string;
+          body?: { code?: string };
+        };
+        const status = e?.statusCode ?? (typeof e?.status === 'number' ? e.status : 0);
+        if (status >= 500 || !status)
+          console.error(`[auth] unexpected ${e?.name ?? typeof error} ${e?.body?.code ?? ''}`.trim());
+      },
+    },
     disabledPaths: DISABLED_PATHS,
 
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         const body = (ctx.body ?? {}) as Record<string, unknown>;
+        if (typeof body.name === 'string' && body.name.length > MAX_NAME_LENGTH) {
+          throw new APIError('BAD_REQUEST', {
+            code: 'NAME_TOO_LONG',
+            message: `Use at most ${MAX_NAME_LENGTH} characters for the name.`,
+          });
+        }
         // Password policy beyond length: common passwords, repeated characters, name/email.
         if (
           ctx.path === '/sign-up/email' ||

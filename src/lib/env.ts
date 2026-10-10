@@ -24,7 +24,7 @@ export interface ServerEnv {
   AI_MODEL?: string;
   // Temporary file storage for cloud jobs
   TEMP_STORAGE_TTL_MINUTES?: string;
-  // Plan applied to visitors without an account until auth exists ("free" unless set).
+  // Plan applied to visitors without an account ("free" unless set).
   // Setting "pro" unlocks Pro-only cloud tools for everyone — use for staging/testing only.
   ANONYMOUS_PLAN?: string;
   // Requests per client IP per minute (0 = no limit); see src/services/api/rate-limit.ts.

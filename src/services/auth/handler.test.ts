@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIMIT_COOKIE, verifyLimitTicket } from './limit-ticket';
-import { withBasePathInUrl } from './handler';
+import { MAX_AUTH_BODY_BYTES, readBoundedBody, withBasePathInUrl } from './handler';
 
 const SECRET = 'handler-test-secret-'.padEnd(48, 'x');
 const PASSWORD = 'a long enough passphrase';
@@ -66,6 +66,37 @@ describe('withBasePathInUrl', () => {
     expect(withBasePathInUrl('https://a.test/pdf-nova/api/auth/ok', '/pdf-nova', '/pdf-nova/api/auth')).toBe(
       'https://a.test/pdf-nova/api/auth/ok',
     );
+  });
+});
+
+describe('readBoundedBody', () => {
+  const post = (body: BodyInit, headers: Record<string, string> = {}) =>
+    new Request('https://a.test/api/auth/sign-in/email', { method: 'POST', body, headers });
+
+  it('returns small bodies unchanged and nothing for GET', async () => {
+    const small = await readBoundedBody(post('{"email":"a@example.com"}'));
+    expect(Buffer.from(small!).toString()).toBe('{"email":"a@example.com"}');
+    expect(await readBoundedBody(new Request('https://a.test/api/auth/ok'))).toBeUndefined();
+  });
+
+  it('refuses a body announced as too large without reading it', async () => {
+    const big = 'x'.repeat(MAX_AUTH_BODY_BYTES + 1);
+    await expect(readBoundedBody(post(big))).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
+  });
+
+  it('refuses a streamed body that outgrows the limit even without a Content-Length', async () => {
+    const chunk = new Uint8Array(4096);
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(chunk);
+      },
+    });
+    const request = new Request('https://a.test/api/auth/sign-in/email', {
+      method: 'POST',
+      body: stream,
+      duplex: 'half',
+    } as RequestInit);
+    await expect(readBoundedBody(request)).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
   });
 });
 
