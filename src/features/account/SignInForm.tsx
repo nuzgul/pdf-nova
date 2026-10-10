@@ -63,10 +63,10 @@ export function SignInForm({
       <ProviderButtons providers={providers} next={next} verb="Continue" onError={setError} />
       {providers.length > 0 && <OrDivider />}
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate={false}>
-        <TextField label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
+        <TextField label="Email" field="email" type="email" autoComplete="email" required maxLength={254} />
         <PasswordField
           label="Password"
-          name="password"
+          field="password"
           autoComplete="current-password"
           required
           maxLength={128}

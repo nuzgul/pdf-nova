@@ -76,7 +76,7 @@ export function ProfileSection({
         <form onSubmit={save} className="flex min-w-0 flex-1 flex-col gap-4">
           <TextField
             label="Name"
-            name="name"
+            field="name"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             autoComplete="name"
@@ -311,6 +311,7 @@ export function SecuritySection({
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [revokeOthers, setRevokeOthers] = useState(true);
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -322,7 +323,7 @@ export function SecuritySection({
     const { error } = await authClient().changePassword({
       currentPassword: String(form.get('current') ?? ''),
       newPassword: String(form.get('new') ?? ''),
-      revokeOtherSessions: form.get('others') === 'on',
+      revokeOtherSessions: revokeOthers,
     });
     setPending(false);
     if (error) {
@@ -338,10 +339,10 @@ export function SecuritySection({
     <Card id="security" title="Security" description="Password and sign-in protection." icon={ic_shield_lock}>
       {hasPassword ? (
         <form ref={formRef} onSubmit={change} className="flex flex-col gap-4">
-          <PasswordField label="Current password" name="current" autoComplete="current-password" required />
+          <PasswordField label="Current password" field="current" autoComplete="current-password" required />
           <PasswordField
             label="New password"
-            name="new"
+            field="new"
             autoComplete="new-password"
             required
             minLength={10}
@@ -349,7 +350,11 @@ export function SecuritySection({
             hint="At least 10 characters. Avoid common passwords."
           />
           <label className="flex items-center gap-2 text-body-md text-on-surface">
-            <input type="checkbox" name="others" defaultChecked />
+            <input
+              type="checkbox"
+              checked={revokeOthers}
+              onChange={(event) => setRevokeOthers(event.target.checked)}
+            />
             Sign out my other devices
           </label>
           <FormMessage tone={message?.tone ?? 'info'}>{message?.text}</FormMessage>
@@ -446,7 +451,7 @@ export function DeleteAccountSection({ hasPassword, email }: { hasPassword: bool
           {hasPassword ? (
             <PasswordField
               label="Confirm with your password"
-              name="password"
+              field="password"
               autoComplete="current-password"
               required
             />

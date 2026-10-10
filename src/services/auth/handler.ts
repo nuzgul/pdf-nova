@@ -29,6 +29,19 @@ function withExtraCookie(response: Response, cookie: string): Response {
 }
 
 /**
+ * Next.js removes the deployment folder (basePath) from `request.url` before a Route Handler sees it, but
+ * Better Auth routes on the full path it was configured with (`/pdf-nova/api/auth/...`). This puts the
+ * folder back, so the same code works at the domain root and under /pdf-nova.
+ */
+export function withBasePathInUrl(requestUrl: string, basePath: string, authPath: string): string {
+  const url = new URL(requestUrl);
+  if (basePath && !url.pathname.startsWith(`${authPath}/`) && url.pathname !== authPath) {
+    url.pathname = basePath + url.pathname;
+  }
+  return url.toString();
+}
+
+/**
  * Entry point of /api/auth/*. Wraps Better Auth with what only the site can know:
  *  - per-IP request cap (our limiter, same style as the conversion routes);
  *  - the client address, taken from the last X-Forwarded-For hop and passed in a header Better Auth trusts,
@@ -44,8 +57,9 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
   const { settings } = status;
   assertRateLimit(request, 'auth');
 
+  const authUrl = withBasePathInUrl(request.url, settings.basePath, settings.authPath);
   const isSignIn =
-    request.method === 'POST' && new URL(request.url).pathname === `${settings.authPath}/sign-in/email`;
+    request.method === 'POST' && new URL(authUrl).pathname === `${settings.authPath}/sign-in/email`;
   const email = isSignIn ? await emailFromBody(request) : null;
   if (email) {
     const wait = signInThrottle.retryAfter(email);
@@ -62,7 +76,13 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
   headers.delete(CLIENT_IP_HEADER); // never trust a client-supplied value
   const ip = clientIp(request);
   if (ip) headers.set(CLIENT_IP_HEADER, ip);
-  const forwarded = new Request(request, { headers });
+  const forwarded = new Request(authUrl, {
+    method: request.method,
+    headers,
+    body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,
+    ...(request.body ? { duplex: 'half' } : {}),
+    redirect: 'manual',
+  } as RequestInit);
 
   const state: AuthRequestState = {};
   let response = await authRequestState.run(state, () => auth.handler(forwarded));

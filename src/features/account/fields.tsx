@@ -8,13 +8,15 @@ import { cn } from '@/lib/utils/cn';
 export const inputClasses =
   'w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-body-md text-on-surface placeholder:text-outline disabled:opacity-60';
 
-interface FieldProps extends Omit<ComponentProps<'input'>, 'id'> {
+interface FieldProps extends Omit<ComponentProps<'input'>, 'id' | 'name'> {
   label: string;
+  /** The form field name (FormData key). Not called `name` so the icon scanner does not read it as an icon. */
+  field: string;
   hint?: ReactNode;
 }
 
 /** A labelled text input; the hint is announced with the input. */
-export function TextField({ label, hint, className, ...props }: FieldProps) {
+export function TextField({ label, field, hint, className, ...props }: FieldProps) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
@@ -23,6 +25,7 @@ export function TextField({ label, hint, className, ...props }: FieldProps) {
       </label>
       <input
         id={id}
+        name={field}
         aria-describedby={hint ? `${id}-hint` : undefined}
         className={cn(inputClasses, className)}
         {...props}
@@ -37,7 +40,7 @@ export function TextField({ label, hint, className, ...props }: FieldProps) {
 }
 
 /** Password input with a show/hide switch (so people can check what they typed on a phone). */
-export function PasswordField({ label, hint, className, ...props }: FieldProps) {
+export function PasswordField({ label, field, hint, className, ...props }: FieldProps) {
   const id = useId();
   const [shown, setShown] = useState(false);
   return (
@@ -48,6 +51,7 @@ export function PasswordField({ label, hint, className, ...props }: FieldProps) 
       <div className="relative">
         <input
           id={id}
+          name={field}
           type={shown ? 'text' : 'password'}
           aria-describedby={hint ? `${id}-hint` : undefined}
           className={cn(inputClasses, 'pr-11', className)}

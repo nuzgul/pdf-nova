@@ -1,8 +1,4 @@
-current
 format
-name
-new
-others
 p
 pdfjs
 qpdf

@@ -34,7 +34,7 @@ const expectHome = (page: Page) => expect(page).toHaveURL((url) => url.pathname.
 const accountMenu = (page: Page) => page.getByRole('button', { name: /^Account menu/ });
 
 async function signUp(page: Page, name: string, email: string, password = PASSWORD) {
-  await page.goto('/sign-up');
+  await page.goto(BASE + '/sign-up');
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
@@ -42,7 +42,7 @@ async function signUp(page: Page, name: string, email: string, password = PASSWO
 }
 
 async function signIn(page: Page, email: string, password = PASSWORD, path = '/sign-in') {
-  await page.goto(path);
+  await page.goto(BASE + path);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -65,7 +65,7 @@ async function newPage(browser: Browser) {
 
 test('the header menu offers sign in, create account and guest use while signed out', async ({ page }) => {
   const problems = watchConsole(page);
-  await page.goto('/');
+  await page.goto(BASE + '/');
   const menu = accountMenu(page);
   await expect(menu).toBeVisible();
   await expect(menu).toHaveAttribute('aria-haspopup', 'menu');
@@ -85,14 +85,14 @@ test('the header menu offers sign in, create account and guest use while signed 
   await menu.click();
   await page.getByRole('menuitem', { name: 'Continue as guest' }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
-  await page.goto('/merge-pdf');
+  await page.goto(BASE + '/merge-pdf');
   await expect(page.getByRole('heading', { level: 1, name: /Merge PDF/ })).toBeVisible();
   expect(problems.filter((p) => /Content Security Policy|Refused to/i.test(p))).toEqual([]);
 });
 
 test('social sign-in buttons exist only for providers the server has configured', async ({ page }) => {
   for (const path of ['/sign-in', '/sign-up']) {
-    await page.goto(path);
+    await page.goto(BASE + path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     for (const [id, label] of [
       ['google', 'Google'],
@@ -190,7 +190,7 @@ test('sign up, view the account, sign out, sign in, rename, delete — then the 
   // The account is gone: signing in fails with the same generic message.
   await signIn(page, email);
   await expect(page.locator('#main [role="alert"]')).toHaveText('Incorrect email or password.');
-  await page.goto('/account');
+  await page.goto(BASE + '/account');
   await expect(page).toHaveURL(/\/sign-in/);
 
   expect(problems.filter((p) => /Content Security Policy|Refused to|hydrat/i.test(p))).toEqual([]);
@@ -271,7 +271,7 @@ test('the next parameter cannot send people to another site', async ({ page, bas
   // A same-site path is honoured.
   await signIn(page, email, PASSWORD, `/sign-in?next=${encodeURIComponent('/pricing')}`);
   await expect(page).toHaveURL(/\/pricing$/);
-  await page.goto('/account');
+  await page.goto(BASE + '/account');
   await page.getByRole('button', { name: 'Delete my account…' }).click();
   await page.getByRole('dialog').getByLabel('Confirm with your password').fill(PASSWORD);
   await page.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click();
@@ -323,11 +323,11 @@ test('token-carrying endpoints are closed and /api/account/me never exposes a to
 });
 
 test('password reset says it is not available when the site cannot send email', async ({ page }) => {
-  await page.goto('/forgot-password');
+  await page.goto(BASE + '/forgot-password');
   await expect(page.getByRole('heading', { level: 1, name: 'Reset password' })).toBeVisible();
   await expect(page.getByText(/not available yet/i)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send reset link' })).toHaveCount(0);
-  await page.goto('/reset-password?token=abc');
+  await page.goto(BASE + '/reset-password?token=abc');
   await expect(page.getByText(/not available yet/i)).toBeVisible();
 });
 
@@ -341,7 +341,7 @@ test('account pages are noindex and keep the page chrome on small phones without
   }
   await page.setViewportSize({ width: 360, height: 740 });
   for (const path of ['/sign-in', '/sign-up']) {
-    await page.goto(path);
+    await page.goto(BASE + path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -416,7 +416,7 @@ test('Enterprise: the 5th sign-in is refused on the server until one session is 
 test('a social sign-in refused by the session limit shows the same message and asks to sign in again', async ({
   page,
 }) => {
-  await page.goto('/sign-in?error=SESSION_LIMIT_REACHED');
+  await page.goto(BASE + '/sign-in?error=SESSION_LIMIT_REACHED');
   await expect(page.locator('#main [role="alert"]').first()).toHaveText(
     'You already have 4 active sessions.',
   );

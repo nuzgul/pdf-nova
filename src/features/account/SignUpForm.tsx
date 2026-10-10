@@ -72,11 +72,11 @@ export function SignUpForm({
       <ProviderButtons providers={providers} next={next} verb="Sign up" onError={setError} />
       {providers.length > 0 && <OrDivider />}
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <TextField label="Name" name="name" autoComplete="name" required maxLength={100} />
-        <TextField label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
+        <TextField label="Name" field="name" autoComplete="name" required maxLength={100} />
+        <TextField label="Email" field="email" type="email" autoComplete="email" required maxLength={254} />
         <PasswordField
           label="Password"
-          name="password"
+          field="password"
           autoComplete="new-password"
           required
           minLength={10}

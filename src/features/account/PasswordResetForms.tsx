@@ -47,7 +47,7 @@ export function ForgotPasswordForm() {
   }
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <TextField label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
+      <TextField label="Email" field="email" type="email" autoComplete="email" required maxLength={254} />
       <FormMessage tone="error">{error}</FormMessage>
       <Button type="submit" block size="lg" disabled={pending}>
         {pending ? 'Sending…' : 'Send reset link'}
@@ -84,7 +84,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <PasswordField
         label="New password"
-        name="password"
+        field="password"
         autoComplete="new-password"
         required
         minLength={10}
