@@ -30,9 +30,36 @@ export interface ServerEnv {
   // Requests per client IP per minute (0 = no limit); see src/services/api/rate-limit.ts.
   RATE_LIMIT_CONVERT_PER_MINUTE?: string;
   RATE_LIMIT_AI_PER_MINUTE?: string;
-  // Accounts, billing, database (not wired yet)
-  DATABASE_URL?: string;
+  /** Requests per client IP per minute to /api/auth (sign-in, sign-up, …); see docs/ACCOUNTS.md. */
+  RATE_LIMIT_AUTH_PER_MINUTE?: string;
+  // Accounts (docs/ACCOUNTS.md). Accounts are on when AUTH_SECRET is set.
+  /** Signs and encrypts sessions and tokens. 32+ random characters; changing it signs everyone out. */
   AUTH_SECRET?: string;
+  /** SQLite file for accounts and sessions (default ./data/auth.sqlite; /app/data/auth.sqlite in Docker). */
+  AUTH_DB_PATH?: string;
+  // Social sign-in: a provider's button appears only when its id and secret are both set.
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  MICROSOFT_CLIENT_ID?: string;
+  MICROSOFT_CLIENT_SECRET?: string;
+  FACEBOOK_CLIENT_ID?: string;
+  FACEBOOK_CLIENT_SECRET?: string;
+  /** Apple "Services ID". The secret is either APPLE_CLIENT_SECRET (a ready JWT) or generated from the key. */
+  APPLE_CLIENT_ID?: string;
+  APPLE_CLIENT_SECRET?: string;
+  APPLE_TEAM_ID?: string;
+  APPLE_KEY_ID?: string;
+  /** Contents of the Apple .p8 key (a literal "
+" is accepted for line breaks). */
+  APPLE_PRIVATE_KEY?: string;
+  // Outgoing mail for verification and password-reset emails (all of HOST, FROM required).
+  SMTP_HOST?: string;
+  SMTP_PORT?: string;
+  SMTP_USER?: string;
+  SMTP_PASS?: string;
+  SMTP_FROM?: string;
+  // Billing and database (not wired yet)
+  DATABASE_URL?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
 }
@@ -57,8 +84,26 @@ export function getServerEnv(): ServerEnv {
     ANONYMOUS_PLAN: read('ANONYMOUS_PLAN'),
     RATE_LIMIT_CONVERT_PER_MINUTE: read('RATE_LIMIT_CONVERT_PER_MINUTE'),
     RATE_LIMIT_AI_PER_MINUTE: read('RATE_LIMIT_AI_PER_MINUTE'),
-    DATABASE_URL: read('DATABASE_URL'),
+    RATE_LIMIT_AUTH_PER_MINUTE: read('RATE_LIMIT_AUTH_PER_MINUTE'),
     AUTH_SECRET: read('AUTH_SECRET'),
+    AUTH_DB_PATH: read('AUTH_DB_PATH'),
+    GOOGLE_CLIENT_ID: read('GOOGLE_CLIENT_ID'),
+    GOOGLE_CLIENT_SECRET: read('GOOGLE_CLIENT_SECRET'),
+    MICROSOFT_CLIENT_ID: read('MICROSOFT_CLIENT_ID'),
+    MICROSOFT_CLIENT_SECRET: read('MICROSOFT_CLIENT_SECRET'),
+    FACEBOOK_CLIENT_ID: read('FACEBOOK_CLIENT_ID'),
+    FACEBOOK_CLIENT_SECRET: read('FACEBOOK_CLIENT_SECRET'),
+    APPLE_CLIENT_ID: read('APPLE_CLIENT_ID'),
+    APPLE_CLIENT_SECRET: read('APPLE_CLIENT_SECRET'),
+    APPLE_TEAM_ID: read('APPLE_TEAM_ID'),
+    APPLE_KEY_ID: read('APPLE_KEY_ID'),
+    APPLE_PRIVATE_KEY: read('APPLE_PRIVATE_KEY'),
+    SMTP_HOST: read('SMTP_HOST'),
+    SMTP_PORT: read('SMTP_PORT'),
+    SMTP_USER: read('SMTP_USER'),
+    SMTP_PASS: read('SMTP_PASS'),
+    SMTP_FROM: read('SMTP_FROM'),
+    DATABASE_URL: read('DATABASE_URL'),
     STRIPE_SECRET_KEY: read('STRIPE_SECRET_KEY'),
     STRIPE_WEBHOOK_SECRET: read('STRIPE_WEBHOOK_SECRET'),
   };

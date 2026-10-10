@@ -15,9 +15,10 @@ import { ApiError } from './errors';
  * ponytail: counters live in this process's memory, so they reset on restart and are per instance.
  * Fine for the single app container; move them to Redis (or the proxy) before running several.
  */
-export type RateLimitBucket = 'convert' | 'ai';
+export type RateLimitBucket = 'convert' | 'ai' | 'auth';
 
-const DEFAULT_PER_MINUTE: Record<RateLimitBucket, number> = { convert: 6, ai: 30 };
+/** `auth` is the coarse per-IP cap on /api/auth; Better Auth adds finer per-endpoint limits (sign-in, sign-up…). */
+const DEFAULT_PER_MINUTE: Record<RateLimitBucket, number> = { convert: 6, ai: 30, auth: 120 };
 const WINDOW_MS = 60_000;
 /** Bounds memory when very many addresses arrive within one minute (the oldest window goes first). */
 const MAX_CLIENTS = 10_000;
@@ -26,17 +27,28 @@ const windows = new Map<string, { count: number; resetAt: number }>();
 
 function perMinute(bucket: RateLimitBucket): number {
   const env = getServerEnv();
-  const raw = bucket === 'convert' ? env.RATE_LIMIT_CONVERT_PER_MINUTE : env.RATE_LIMIT_AI_PER_MINUTE;
+  const raw =
+    bucket === 'convert'
+      ? env.RATE_LIMIT_CONVERT_PER_MINUTE
+      : bucket === 'ai'
+        ? env.RATE_LIMIT_AI_PER_MINUTE
+        : env.RATE_LIMIT_AUTH_PER_MINUTE;
   const value = Number(raw);
   return raw !== undefined && Number.isInteger(value) && value >= 0 ? value : DEFAULT_PER_MINUTE[bucket];
 }
 
-/** The client address the proxy reported; IPv6 as its /64 prefix, anything unparseable as "unknown". */
-export function clientAddress(request: Request): string {
+/** The client IP the proxy reported (last X-Forwarded-For hop, IPv4-mapped IPv6 unwrapped), or null. */
+export function clientIp(request: Request): string | null {
   const last = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ?? '';
   const ip = last.replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/i, '');
+  return isIP(ip) ? ip : null;
+}
+
+/** The client address the proxy reported; IPv6 as its /64 prefix, anything unparseable as "unknown". */
+export function clientAddress(request: Request): string {
+  const ip = clientIp(request);
+  if (!ip) return 'unknown';
   if (isIP(ip) === 4) return ip;
-  if (isIP(ip) !== 6) return 'unknown';
   const [head, tail] = ip.toLowerCase().split('::');
   const left = head ? head.split(':') : [];
   const right = tail ? tail.split(':') : [];

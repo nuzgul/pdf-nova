@@ -39,6 +39,15 @@ export const EntitlementService = {
     return PLANS[subject.planId].limits[key];
   },
 
+  /**
+   * True when the subject already has as many active sessions as its plan allows, so a new sign-in
+   * must be refused (Enterprise: 4). Free and Pro have no limit.
+   */
+  sessionLimitReached(subject: EntitlementSubject, activeSessions: number): boolean {
+    const max = this.limit(subject, 'maxSessions');
+    return max !== null && activeSessions >= max;
+  },
+
   /** Cheapest plan that includes the feature. */
   requiredPlan(feature: FeatureKey): PlanId {
     return PLAN_ORDER.find((id) => PLANS[id].features.includes(feature)) ?? 'enterprise';

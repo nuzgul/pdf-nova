@@ -1,21 +1,36 @@
 import 'server-only';
+import { hasSessionCookie } from '@/lib/auth/cookies';
+import { PLAN_ORDER } from '@/lib/entitlements/plans';
 import { ANONYMOUS, type EntitlementSubject } from '@/lib/entitlements/service';
 import { getServerEnv } from '@/lib/env';
 
 /**
  * Who is making this request, for entitlement checks.
  *
- * Accounts are not implemented yet, so every request is anonymous and gets the
- * plan named by ANONYMOUS_PLAN (default "free"). When auth lands, read the
- * session from the request here and return the user's plan — routes already
- * pass the request, so they don't need to change.
+ * A request with a valid account session gets the signed-in user's plan (read from the account
+ * database on the server, never from anything the browser sends). Everyone else is anonymous and gets
+ * the plan named by ANONYMOUS_PLAN (default "free"). A signed-in user is never given less than an
+ * anonymous visitor, so a staging server with ANONYMOUS_PLAN=pro does not downgrade accounts.
  */
-export function resolveSubject(request: Request): EntitlementSubject {
-  void request; // reserved for session lookup
-  return getAnonymousSubject();
+export async function resolveSubject(request: Request): Promise<EntitlementSubject> {
+  const anonymous = getAnonymousSubject();
+  // Almost every request is anonymous: skip the account module (and its database) entirely for them.
+  if (!hasSessionCookie(request.headers.get('cookie'))) return anonymous;
+  try {
+    const { readSession } = await import('@/services/auth/session');
+    const session = await readSession(request.headers);
+    if (!session) return anonymous;
+    const rank = (id: EntitlementSubject['planId']) => PLAN_ORDER.indexOf(id);
+    return {
+      planId: rank(session.user.planId) >= rank(anonymous.planId) ? session.user.planId : anonymous.planId,
+    };
+  } catch {
+    // An unreadable account database must not take the free tools down: fall back to the visitor plan.
+    return anonymous;
+  }
 }
 
-/** The same visitor plan drives static tool availability and API authorization until auth exists. */
+/** The same visitor plan drives static tool availability and API authorization for visitors without an account. */
 export function getAnonymousSubject(): EntitlementSubject {
   const plan = getServerEnv().ANONYMOUS_PLAN;
   if (plan === 'pro' || plan === 'enterprise') return { planId: plan };

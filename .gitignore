@@ -46,6 +46,9 @@ next-env.d.ts
 # design reference renders (regenerate with npm run design:render)
 /design/.renders/
 
+# account database (SQLite, see docs/ACCOUNTS.md)
+/data/
+
 # playwright
 /test-results/
 /playwright-report/
