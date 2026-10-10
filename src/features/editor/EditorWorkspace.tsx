@@ -52,7 +52,8 @@ import {
   type EmbeddedFont,
   type TextObject,
 } from '@/lib/pdf/editor-model';
-import { openPdf } from '@/lib/pdf/render';
+import { closePdf, openPdf } from '@/lib/pdf/render';
+import { verifyTextExport } from './verify-export';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
 import { baseName, pluralize } from '@/lib/utils/format';
@@ -671,6 +672,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
 
   async function save(destination?: 'redact' | 'continue') {
     if (!file) return;
+    let checkNote: string | null = null;
     const result = await task.run(async (step, signal) => {
       const final = objects.filter((o) => !(o.type === 'text' && !o.text.trim()));
       if (!final.length && !destination) throw new UserFacingError('Add something to the document first.');
@@ -718,8 +720,13 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         detail: pluralize(pageCount, 'page'),
       };
       if (!destination && !signal.aborted) downloadBlob(f.blob, f.name);
+      if (out !== bytes && final.some((o) => o.type === 'text')) {
+        step('Checking the text in the saved PDF…');
+        checkNote = await checkSavedText(out, file.file, final);
+      }
       return { files: [f], checksum, snapshot: objects };
     });
+    if (checkNote) setNotice(checkNote);
     if (result) {
       const output = result.files[0];
       await commitActiveDocument(new File([output.blob], output.name, { type: 'application/pdf' }), slug);
@@ -1136,4 +1143,30 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       />
     </div>
   );
+}
+
+/**
+ * S24: reopen the saved PDF with the already-loaded pdf.js and check every edited text line
+ * (position, size, font). Advisory: the download is never blocked, and a check that cannot run
+ * says nothing rather than claiming success.
+ */
+async function checkSavedText(
+  out: Uint8Array,
+  source: Blob,
+  objects: EditorObject[],
+): Promise<string | null> {
+  const saved = pdfBlob(out);
+  try {
+    const [opened, original] = await Promise.all([openPdf(saved), openPdf(source)]);
+    if (!opened.ok || !original.ok) return null;
+    const report = await verifyTextExport(opened.doc, objects, { original: original.doc });
+    if (report.ok) return null;
+    const shown = report.problems.slice(0, 3);
+    const more = report.problems.length - shown.length;
+    return `The saved PDF may differ from what you see. ${shown.join(' ')}${more > 0 ? ` And ${more} more.` : ''}`;
+  } catch {
+    return null;
+  } finally {
+    await closePdf(saved);
+  }
 }
