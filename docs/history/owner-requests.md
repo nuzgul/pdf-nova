@@ -1949,3 +1949,11 @@ backgrounds and one with white "PDF" letters for dark backgrounds.)
 > keep working on tasks after upload
 
 Done: light/dark theme + new logo/icons, deployed live the same day (owner approved the deploy in chat).
+
+> i asked before to build the acount , register system with google and microfost and facebook options
+> also improve the edit pdf so much
+
+> fix the rest than stop until i setup mails
+
+Done: Edit Text release 1 deployed live (owner OK); account system built (Better Auth), reviewed, security-fixed,
+merged — NOT deployed, waiting for the owner's SMTP setup.

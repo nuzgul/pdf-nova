@@ -1,16 +1,43 @@
 # Handoff — PDF NOVA web
 
-## ▶ Accounts (built 2026-10-10, MERGED into this branch at `e555c3e`, NOT deployed yet)
+## ▶ PAUSED 2026-10-10 — waiting for the owner's email (SMTP) setup. When the owner says "proceed":
+
+Owner's words: "fix the rest than stop until i setup mails". Everything fixable is fixed, merged and pushed
+(`claude/inspiring-galileo-9g9wm8`). LIVE = `f9fadeb` (Edit Text release 1 + theme + logo). Accounts are merged but
+NOT deployed.
+
+**Accounts deploy, in this order (ask the owner's OK before any server command):**
+1. Owner gives SMTP details (host, port, user, password, from address) — see `docs/ACCOUNTS.md` "Email (SMTP)".
+   Owner should also have rotated the Kachouri WP DB password + salts (shared domain; ACCOUNTS.md "Shared domain").
+2. On the server, add to `/var/www/pdf-nova/.env` (chmod 600): `AUTH_SECRET` (`openssl rand -base64 48`), `SMTP_*`,
+   and any OAuth keys the owner created (Google/Microsoft/Facebook/Apple — setup steps in ACCOUNTS.md). Check
+   `NEXT_PUBLIC_SITE_URL=https://mwt-services.fr`.
+3. Upload (`git archive HEAD | ssh … tar -xf -`), detached `docker compose -f compose.shared.yml up -d --build`
+   (now mounts volume `auth_data` at `/app/data`; migration runs at start), wait for `^EXIT=`.
+4. Live checks (Opus security review checklist, ACCOUNTS.md deploy checklist): `/pdf-nova/api/health` shows
+   `accounts.configured:true`; sign-in cookie `__Secure-pdfnova.session_token; Path=/pdf-nova; HttpOnly; Secure;
+   SameSite=Lax`; spoofed `X-Forwarded-For: 6.6.6.6` does not appear as the session IP; 11 fast wrong sign-ins → 429;
+   reset/verify links point to `https://mwt-services.fr/pdf-nova/api/auth/...`; no `[auth] could not start` in the
+   container log; base-path.spec against live (recipe below) + `account.spec` flows by hand.
+5. Recommended later: own subdomain (e.g. pdf.mwt-services.fr) — the only full fix for sibling-app scripts.
+
+**After accounts:** Edit Text RELEASE 2 (Step C in the FAST PLAN below), then the 12-point Edit Text report.
+
+Notes: helper worktrees live under `.claude/worktrees/` (git-ignored, merged). To remove one: delete its
+`node_modules` junction FIRST (it points at the main `node_modules`), then `git worktree remove`.
+
+## ▶ Accounts (built and security-fixed 2026-10-10, merged at `55d2168`, NOT deployed)
 
 - Real account system on Better Auth 1.7 + SQLite (`node:sqlite`): email+password, optional Google/Microsoft/Apple/
   Facebook (button only if configured), SMTP verification/reset, DB sessions, account page, Enterprise 4-device limit
   (server-side, `EntitlementService`), `resolveSubject()` is now async and returns the user's plan. Full design, env
   vars, the owner's OAuth setup steps, backup and "not done" list: **`docs/ACCOUNTS.md`**.
-- Before deploy: an Opus security review was running (2026-10-10); fix its findings, then ask the owner's OK.
-- Deploy: set `AUTH_SECRET` in `.env`; compose files now mount volume `auth_data` at `/app/data` (migration runs by
-  itself at start). Provider keys/SMTP are optional and need only a restart. OAuth round trips are untested (no keys).
-- Tests: `src/services/auth/*.test.ts`, `src/lib/auth/*.test.ts`, `src/features/account/*.test.ts`,
-  `tests/e2e/account.spec.ts` (also green with `NEXT_PUBLIC_BASE_PATH=/pdf-nova`).
+- Opus security review → 6 fixes (`55d2168`): redirect targets limited to `/pdf-nova/…` (reset token could leak to
+  `/kachouri`), sign-in throttle fail-closed (JSON only, BOM, bounded table), Facebook pre-takeover (unproven provider
+  links removed on reset/verify), no sign-up enumeration (`autoSignIn` false), 4-session race (after-hook), per-recipient
+  mail cap. Residual risks documented in ACCOUNTS.md "Shared domain".
+- Tests: 852 unit pass; `tests/e2e/account.spec.ts` 12/12 (root and `/pdf-nova` builds). OAuth round trips untested
+  (no keys yet).
 
 ## ▶ 2026-10-10 session (Claude, C: SSD) — state and "proceed" pointer
 
