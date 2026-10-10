@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     'scripts/.tmp-*',
     'public/vendor/**',
     'design/**',
+    // Claude helper worktrees (full repo copies)
+    '.claude/**',
     'test-results/**',
     'playwright-report/**',
   ]),
