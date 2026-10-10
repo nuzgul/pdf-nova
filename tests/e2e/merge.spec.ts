@@ -6,6 +6,8 @@ test.describe('Merge PDF', () => {
   test('merges two PDFs locally and downloads the result', async ({ page }) => {
     const uploads: string[] = [];
     page.on('request', (req) => {
+      // Antivirus web filters (Kaspersky) inject a page script that posts to their own host.
+      if (new URL(req.url()).hostname.endsWith('kaspersky-labs.com')) return;
       if (req.method() === 'POST' || req.method() === 'PUT') uploads.push(req.url());
     });
 
