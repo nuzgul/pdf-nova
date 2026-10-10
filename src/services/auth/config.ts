@@ -34,6 +34,8 @@ export interface AuthSettings {
   allowLoopbackOrigins: boolean;
   providers: Partial<Record<SocialProviderId, OAuthCredentials>>;
   smtp?: SmtpSettings;
+  /** False only when RATE_LIMIT_AUTH_PER_MINUTE=0 (tests, or a proxy that already limits): turns off every auth rate limit. */
+  rateLimit: boolean;
 }
 
 export type AuthStatus =
@@ -113,6 +115,7 @@ export function resolveAuthSettings(env: ServerEnv, site: { url: string; basePat
       allowLoopbackOrigins: isLoopbackHost(new URL(origin).hostname),
       providers: resolveProviders(env),
       smtp: resolveSmtp(env),
+      rateLimit: env.RATE_LIMIT_AUTH_PER_MINUTE !== '0',
     },
   };
 }

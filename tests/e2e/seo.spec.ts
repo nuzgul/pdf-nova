@@ -7,7 +7,15 @@ loadEnvConfig(process.cwd(), false);
 
 const BOT = 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)';
 const PUBLIC_PAGES = ['/', '/tools', '/pricing', '/privacy'];
-const PRIVATE_PAGES = ['/dashboard', '/files', '/settings'];
+const PRIVATE_PAGES = [
+  '/dashboard',
+  '/files',
+  '/settings',
+  '/account',
+  '/sign-in',
+  '/sign-up',
+  '/forgot-password',
+];
 const LIVE_TOOLS = ['/merge-pdf', '/split-pdf', '/compress-pdf', '/pdf-to-word'];
 
 let canonicalOrigin: string;
@@ -119,7 +127,7 @@ test('sitemap and robots advertise only crawlable, canonical, usable pages', asy
   const robots = await robotsResponse.text();
   expect(robots).toMatch(/Disallow: \/api\//);
   // Private pages stay crawlable so search engines can read their noindex directive.
-  expect(robots).not.toMatch(/Disallow: \/(?:dashboard|files|settings)/);
+  expect(robots).not.toMatch(/Disallow: \/(?:dashboard|files|settings|account|sign-in|sign-up)/);
 
   if (!allowIndexing) {
     expect(urls).toEqual([]);

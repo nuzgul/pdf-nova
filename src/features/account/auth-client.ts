@@ -1,0 +1,31 @@
+import { createAuthClient } from 'better-auth/client';
+import { BASE_PATH, withBasePath } from '@/config/base-path';
+
+/**
+ * Browser client for /api/auth. Created on first use (it needs window.location) and pointed at
+ * `${BASE_PATH}/api/auth`, so it works at the domain root locally and under /pdf-nova in production.
+ * Only the account pages and forms import it; the header menu uses plain fetch to stay light.
+ */
+let client: ReturnType<typeof create> | undefined;
+
+function create() {
+  return createAuthClient({ baseURL: window.location.origin, basePath: `${BASE_PATH}/api/auth` });
+}
+
+export function authClient() {
+  return (client ??= create());
+}
+
+/** JSON helper for our own /api/account/* routes. Throws an Error carrying the server's user-facing message. */
+export async function accountFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(withBasePath(path), {
+    ...init,
+    headers: { 'content-type': 'application/json', ...init?.headers },
+    credentials: 'same-origin',
+  });
+  const body = (await response.json().catch(() => null)) as {
+    error?: { code?: string; message?: string };
+  } | null;
+  if (!response.ok) throw new Error(body?.error?.message ?? 'Something went wrong. Please try again.');
+  return body as T;
+}

@@ -10,4 +10,11 @@ export interface AuthRequestState {
   limitedUserId?: string;
 }
 
-export const authRequestState = new AsyncLocalStorage<AuthRequestState>();
+// Next.js can load this module once for the start-up code (which creates the Better Auth instance and
+// its hooks) and again for the route handler. Both must see the same storage, so it lives on globalThis.
+const globalState = globalThis as typeof globalThis & {
+  __pdfNovaAuthRequestState?: AsyncLocalStorage<AuthRequestState>;
+};
+
+export const authRequestState = (globalState.__pdfNovaAuthRequestState ??=
+  new AsyncLocalStorage<AuthRequestState>());

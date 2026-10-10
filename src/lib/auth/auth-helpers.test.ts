@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hasSessionCookie } from './cookies';
 import { describeDevice } from './devices';
+import { initialsOf } from './initials';
 import { safeNextPath } from './next-url';
 import { checkPassword } from './password-policy';
 import { isSocialProviderId, providerLabel } from './providers';
@@ -160,5 +161,20 @@ describe('providers', () => {
     expect(isSocialProviderId('github')).toBe(false);
     expect(providerLabel('credential')).toBe('Email and password');
     expect(providerLabel('microsoft')).toBe('Microsoft');
+  });
+});
+
+describe('initialsOf', () => {
+  it('uses the first and last word of the name', () => {
+    expect(initialsOf('Jane Q. Public')).toBe('JP');
+    expect(initialsOf('jane doe')).toBe('JD');
+    expect(initialsOf('Zoë')).toBe('Z');
+    expect(initialsOf('  Åsa   Öberg ')).toBe('ÅÖ');
+  });
+
+  it('falls back to the email, then a placeholder', () => {
+    expect(initialsOf('', 'jane@example.com')).toBe('J');
+    expect(initialsOf(null, null)).toBe('?');
+    expect(initialsOf('123 456', '99@example.com')).toBe('E');
   });
 });

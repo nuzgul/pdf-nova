@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/icons/Icon';
+import { AccountMenu } from '@/components/layout/AccountMenu';
 import { MobileNavDrawer } from '@/components/layout/MobileNavDrawer';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { BrandLogo, BrandSymbol } from '@/components/brand/BrandLogo';
@@ -132,13 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="hidden sm:block">
             <ThemeToggle />
           </div>
-          <Link
-            href="/dashboard"
-            aria-label="Account"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-on-primary"
-          >
-            <Icon name="person" size={18} />
-          </Link>
+          <AccountMenu />
           <MobileNavDrawer
             className="lg:hidden"
             sections={[

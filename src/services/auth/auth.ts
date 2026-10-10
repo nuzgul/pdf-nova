@@ -170,7 +170,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
     },
 
     rateLimit: {
-      enabled: true,
+      enabled: settings.rateLimit,
       window: 60,
       max: 100,
       storage: 'memory', // ponytail: per process, resets on restart; use 'database' if several instances run

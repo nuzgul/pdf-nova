@@ -48,6 +48,12 @@ describe('resolveAuthSettings', () => {
     });
   });
 
+  it('keeps auth rate limits on unless RATE_LIMIT_AUTH_PER_MINUTE is 0', () => {
+    expect(settingsFor({ AUTH_SECRET: SECRET }).rateLimit).toBe(true);
+    expect(settingsFor({ AUTH_SECRET: SECRET, RATE_LIMIT_AUTH_PER_MINUTE: '60' }).rateLimit).toBe(true);
+    expect(settingsFor({ AUTH_SECRET: SECRET, RATE_LIMIT_AUTH_PER_MINUTE: '0' }).rateLimit).toBe(false);
+  });
+
   it('uses ./data/auth.sqlite unless AUTH_DB_PATH is set', () => {
     expect(settingsFor({ AUTH_SECRET: SECRET }).dbPath).toBe('./data/auth.sqlite');
     expect(settingsFor({ AUTH_SECRET: SECRET, AUTH_DB_PATH: '/app/data/auth.sqlite' }).dbPath).toBe(

@@ -1,0 +1,202 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { ic_person } from '@/components/icons/paths';
+import { SvgIcon } from '@/components/icons/SvgIcon';
+import { withBasePath } from '@/config/base-path';
+import { initialsOf } from '@/lib/auth/initials';
+import { cn } from '@/lib/utils/cn';
+
+/** Fired by the account page after a change (e.g. a new name) so this menu refreshes. */
+export const ACCOUNT_CHANGED_EVENT = 'pdfnova:account-changed';
+
+type Me = { configured: boolean; user: { name: string; email: string } | null };
+
+const itemClasses =
+  'flex min-h-10 w-full items-center rounded-lg px-3 text-left text-body-md text-on-surface hover:bg-surface-container-high';
+
+/** The signed-in state from the server, or null when it cannot be read. Never throws. */
+async function loadMe(): Promise<Me | null> {
+  try {
+    const response = await fetch(withBasePath('/api/account/me'), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    return response.ok ? ((await response.json()) as Me) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The person icon in the site and app headers. Signed out: Sign in, Create account, Continue as guest.
+ * Signed in: initials, name, email, Account and Sign out. A small client island; the headers around it
+ * stay Server Components and the pages stay static (the session is fetched after load, from
+ * /api/account/me, which never exposes the session token).
+ */
+export function AccountMenu({ className }: { className?: string }) {
+  // `loaded` stays null until the first answer; `unavailable` means the last answer failed.
+  const [loaded, setLoaded] = useState<{ me: Me | null } | null>(null);
+  // The menu is open for one page only: navigating away closes it without an effect.
+  const [openFor, setOpenFor] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const pathname = usePathname();
+  const open = openFor === pathname;
+  const setOpen = (value: boolean) => setOpenFor(value ? pathname : null);
+
+  const refresh = useCallback(() => {
+    void loadMe().then((me) => setLoaded({ me }));
+  }, []);
+
+  useEffect(() => {
+    refresh();
+    window.addEventListener(ACCOUNT_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(ACCOUNT_CHANGED_EVENT, refresh);
+  }, [refresh]);
+
+  // Opening the menu puts focus on its first item, as menu buttons are expected to.
+  useEffect(() => {
+    if (open) rootRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpenFor(null);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open]);
+
+  function items(): HTMLElement[] {
+    return Array.from(rootRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape' && open) {
+      event.stopPropagation();
+      setOpen(false);
+      buttonRef.current?.focus();
+    } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && open) {
+      event.preventDefault();
+      const list = items();
+      const index = list.indexOf(document.activeElement as HTMLElement);
+      const nextIndex =
+        event.key === 'ArrowDown' ? (index + 1) % list.length : (index - 1 + list.length) % list.length;
+      list[nextIndex]?.focus();
+    }
+  }
+
+  async function signOut() {
+    try {
+      await fetch(withBasePath('/api/auth/sign-out'), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+        credentials: 'same-origin',
+      });
+    } finally {
+      // Reload so every page and the header read the new (signed-out) state from the server.
+      window.location.reload();
+    }
+  }
+
+  const me = loaded?.me ?? null;
+  const unavailable = loaded !== null && loaded.me === null;
+  const user = me?.user ?? null;
+  const onAuthPage = /^\/(?:sign-in|sign-up|forgot-password|reset-password)(?:\/|$)/.test(pathname);
+  const next = pathname === '/' || onAuthPage ? '' : `?next=${encodeURIComponent(pathname)}`;
+
+  return (
+    <div
+      ref={rootRef}
+      className={cn('relative', className)}
+      onKeyDown={onKeyDown}
+      onBlur={(event) => {
+        if (open && !rootRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label={user ? `Account menu for ${user.name}` : 'Account menu'}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        onClick={() => {
+          setOpen(!open);
+          if (!open) refresh();
+        }}
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-label-md text-on-primary"
+      >
+        {user ? initialsOf(user.name, user.email) : <SvgIcon d={ic_person} size={18} />}
+      </button>
+      {open && (
+        <div
+          id={menuId}
+          role="menu"
+          aria-label="Account"
+          className="absolute top-full right-0 z-[60] mt-2 flex w-64 flex-col gap-0.5 rounded-xl border border-hairline bg-surface-container-lowest p-2 shadow-xl"
+        >
+          {user ? (
+            <>
+              <div className="px-3 py-2">
+                <p className="truncate text-title-sm text-on-surface">{user.name}</p>
+                <p className="truncate text-body-sm text-on-surface-variant">{user.email}</p>
+              </div>
+              <Link href="/account" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
+                Account
+              </Link>
+              <button type="button" role="menuitem" className={itemClasses} onClick={() => void signOut()}>
+                Sign out
+              </button>
+            </>
+          ) : me && !me.configured ? (
+            <>
+              <p className="px-3 py-2 text-body-sm text-on-surface-variant">
+                Accounts are not set up on this site yet. Every free tool works without one.
+              </p>
+              <button type="button" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
+                Continue as guest
+              </button>
+            </>
+          ) : (
+            <>
+              {unavailable && (
+                <p className="px-3 py-2 text-body-sm text-on-surface-variant">
+                  Accounts are unavailable right now. The free tools still work.
+                </p>
+              )}
+              <Link
+                href={`/sign-in${next}`}
+                role="menuitem"
+                className={itemClasses}
+                onClick={() => setOpen(false)}
+              >
+                Sign in
+              </Link>
+              <Link
+                href={`/sign-up${next}`}
+                role="menuitem"
+                className={itemClasses}
+                onClick={() => setOpen(false)}
+              >
+                Create account
+              </Link>
+              <button type="button" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
+                Continue as guest
+              </button>
+              <p className="px-3 pt-1 pb-2 text-body-sm text-on-surface-variant">
+                Free tools work without an account.
+              </p>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

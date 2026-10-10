@@ -1,17 +1,17 @@
 import Link from 'next/link';
 import { BrandLogo, BrandSymbol } from '@/components/brand/BrandLogo';
-import { Icon } from '@/components/icons/Icon';
 import { buttonClasses } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { MARKETING_NAV } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
+import { AccountMenu } from './AccountMenu';
 import { MobileNavDrawer } from './MobileNavDrawer';
 import { ToolFinder } from './app/ToolFinder';
 
 /** Marketing header — Stitch "Modern Responsive Web Homepage". */
 export function SiteHeader({
   showSearch = false,
-  // No accounts exist yet: the link goes to the local dashboard, so it says so.
+  // The text link next to the account menu goes to the local workspace dashboard, so it says so.
   accountLabel = 'Dashboard',
 }: {
   showSearch?: boolean;
@@ -54,13 +54,7 @@ export function SiteHeader({
           >
             Try {siteConfig.name}
           </Link>
-          <Link
-            href="/dashboard"
-            aria-label="Account"
-            className="hidden h-8 w-8 items-center justify-center rounded-full bg-primary text-on-primary sm:flex"
-          >
-            <Icon name="person" size={18} />
-          </Link>
+          <AccountMenu className="hidden sm:block" />
           <MobileNavDrawer
             className="xl:hidden"
             sections={[
@@ -75,7 +69,13 @@ export function SiteHeader({
                   { label: 'Image to PDF', href: '/image-to-pdf' },
                 ],
               },
-              { title: 'Account', links: [{ label: accountLabel, href: '/dashboard' }] },
+              {
+                title: 'Account',
+                links: [
+                  { label: 'Sign in or account', href: '/account' },
+                  { label: accountLabel, href: '/dashboard' },
+                ],
+              },
             ]}
           />
         </div>

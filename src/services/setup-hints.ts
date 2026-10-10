@@ -29,7 +29,9 @@ export function setupSteps(tool: ToolDefinition): string[] {
   }
   const feature = conversion?.feature ?? tool.feature;
   if (!EntitlementService.can(getAnonymousSubject(), feature))
-    steps.push('This is a Pro feature and accounts are not built yet: add ANONYMOUS_PLAN=pro to .env.local.');
+    steps.push(
+      'This is a Pro feature and nobody can be upgraded yet (billing is not built): add ANONYMOUS_PLAN=pro to .env.local.',
+    );
   if (steps.length) steps.push('Restart npm run dev (production builds read these settings at build time).');
   return steps;
 }
