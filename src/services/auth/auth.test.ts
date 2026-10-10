@@ -195,7 +195,8 @@ describe('session limit (Enterprise: 4)', () => {
 
   it('refuses the 5th session on the server and lets sign-in work again once one is removed', async () => {
     const ctx = await setup();
-    await signUp(ctx, 'boss@example.com'); // session 1 (still Free when it is created)
+    await signUp(ctx, 'boss@example.com'); // sign-up never signs anyone in
+    await signIn(ctx, 'boss@example.com'); // session 1 (still Free when it is created)
     setPlan(ctx, 'boss@example.com', 'enterprise');
     for (let i = 0; i < 3; i++) await signIn(ctx, 'boss@example.com'); // sessions 2-4
     expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(4);
@@ -217,7 +218,7 @@ describe('session limit (Enterprise: 4)', () => {
     const ctx = await setup();
     await signUp(ctx, 'boss@example.com');
     setPlan(ctx, 'boss@example.com', 'enterprise');
-    for (let i = 0; i < 3; i++) await signIn(ctx, 'boss@example.com');
+    for (let i = 0; i < 4; i++) await signIn(ctx, 'boss@example.com');
     ctx.db
       .prepare('UPDATE session SET expiresAt = ? WHERE id = (SELECT id FROM session LIMIT 1)')
       .run(new Date(Date.now() - 60_000).toISOString());
@@ -230,7 +231,7 @@ describe('session limit (Enterprise: 4)', () => {
     await signUp(ctx, 'b@example.com');
     setPlan(ctx, 'a@example.com', 'enterprise');
     setPlan(ctx, 'b@example.com', 'enterprise');
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       await signIn(ctx, 'a@example.com');
       await signIn(ctx, 'b@example.com');
     }
@@ -243,7 +244,7 @@ describe('session limit (Enterprise: 4)', () => {
     await signUp(ctx, 'user@example.com');
     setPlan(ctx, 'user@example.com', plan);
     for (let i = 0; i < 8; i++) await signIn(ctx, 'user@example.com');
-    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(9);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(8);
   });
 
   it('treats an unknown stored plan as Free (never grants or limits by accident)', async () => {
@@ -251,7 +252,7 @@ describe('session limit (Enterprise: 4)', () => {
     await signUp(ctx, 'user@example.com');
     ctx.db.prepare("UPDATE user SET plan = 'platinum'").run();
     for (let i = 0; i < 6; i++) await signIn(ctx, 'user@example.com');
-    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(7);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(6);
   });
 });
 
@@ -334,14 +335,22 @@ describe('HTTP behaviour', () => {
       }),
     );
 
-  it('serves under the base path with HttpOnly, SameSite=Lax cookies limited to that path', async () => {
-    const ctx = await setup({ site: { url: 'http://localhost:3000/pdf-nova', basePath: '/pdf-nova' } });
-    expect(ctx.settings.authPath).toBe('/pdf-nova/api/auth');
-    const response = await post(ctx, '/sign-up/email', {
+  /** Sign-up never signs anyone in; this creates the account and returns the response of the sign-in that follows. */
+  const signUpThenIn = async (ctx: Ctx) => {
+    const created = await post(ctx, '/sign-up/email', {
       name: 'Jane',
       email: 'jane@example.com',
       password: PASSWORD,
     });
+    expect(created.status).toBe(200);
+    expect(created.headers.getSetCookie().some((c) => c.includes('session_token'))).toBe(false);
+    return post(ctx, '/sign-in/email', { email: 'jane@example.com', password: PASSWORD });
+  };
+
+  it('serves under the base path with HttpOnly, SameSite=Lax cookies limited to that path', async () => {
+    const ctx = await setup({ site: { url: 'http://localhost:3000/pdf-nova', basePath: '/pdf-nova' } });
+    expect(ctx.settings.authPath).toBe('/pdf-nova/api/auth');
+    const response = await signUpThenIn(ctx);
     expect(response.status).toBe(200);
     const cookie = response.headers.getSetCookie().find((c) => c.includes('session_token'));
     expect(cookie).toMatch(/^pdfnova\.session_token=/);
@@ -353,11 +362,7 @@ describe('HTTP behaviour', () => {
 
   it('marks cookies Secure with the __Secure- prefix on an https site', async () => {
     const ctx = await setup({ site: { url: 'https://mwt-services.fr/pdf-nova', basePath: '/pdf-nova' } });
-    const response = await post(ctx, '/sign-up/email', {
-      name: 'Jane',
-      email: 'jane@example.com',
-      password: PASSWORD,
-    });
+    const response = await signUpThenIn(ctx);
     const cookie = response.headers.getSetCookie().find((c) => c.includes('session_token'));
     expect(cookie).toMatch(/^__Secure-pdfnova\.session_token=/);
     expect(cookie).toMatch(/Secure/);
@@ -366,11 +371,7 @@ describe('HTTP behaviour', () => {
 
   it('refuses state-changing requests from another origin (CSRF)', async () => {
     const ctx = await setup();
-    const created = await post(ctx, '/sign-up/email', {
-      name: 'Jane',
-      email: 'jane@example.com',
-      password: PASSWORD,
-    });
+    const created = await signUpThenIn(ctx);
     const cookie = created.headers
       .getSetCookie()
       .map((c) => c.split(';')[0])
@@ -589,5 +590,306 @@ describe('without email configured', () => {
     await signUp(ctx, 'jane@example.com');
     expect((await signIn(ctx, 'jane@example.com')).user.emailVerified).toBe(false);
     expect(ctx.sent).toHaveLength(0);
+  });
+});
+
+describe('redirect targets stay inside the app (a shared domain must not receive our tokens)', () => {
+  const site = { url: 'https://mwt-services.fr/pdf-nova', basePath: '/pdf-nova' };
+  const env = { RATE_LIMIT_AUTH_PER_MINUTE: '0' }; // many requests in a row; the limiter is not what is tested
+  const sleep = (ms = 20) => new Promise((r) => setTimeout(r, ms));
+  const request = (
+    ctx: Ctx,
+    method: string,
+    path: string,
+    body?: unknown,
+    headers: Record<string, string> = {},
+  ) =>
+    ctx.auth.handler(
+      new Request(`${ctx.settings.origin}${ctx.settings.authPath}${path}`, {
+        method,
+        headers: { 'content-type': 'application/json', origin: ctx.settings.origin, ...headers },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+    );
+  const get = (ctx: Ctx, path: string) =>
+    request(ctx, 'GET', path, undefined, { 'content-type': 'text/plain' });
+  const ownerWithMail = async () => {
+    const ctx = await setup({ site, mail: true, env });
+    await signUp(ctx, 'victim@example.com');
+    ctx.db.prepare('UPDATE user SET emailVerified = 1').run();
+    ctx.sent.length = 0;
+    return ctx;
+  };
+
+  it('does not email a reset link whose token would be handed to another app on the domain', async () => {
+    const ctx = await ownerWithMail();
+    for (const redirectTo of [
+      '/kachouri/?p=1',
+      'https://mwt-services.fr/kachouri/?p=1',
+      '/pdf-nova/../kachouri/',
+      '/pdf-nova/%2e%2e/kachouri/',
+      '//evil.example/',
+      'https://evil.example/',
+      '/pdf-novax/',
+    ]) {
+      const response = await request(ctx, 'POST', '/request-password-reset', {
+        email: 'victim@example.com',
+        redirectTo,
+      });
+      // Foreign origins are already stopped by Better Auth's own origin check (403); every target on OUR
+      // origin that is not under /pdf-nova is stopped by ours (400), which is what this fix is about.
+      expect([400, 403], redirectTo).toContain(response.status);
+    }
+    const sibling = await request(ctx, 'POST', '/request-password-reset', {
+      email: 'victim@example.com',
+      redirectTo: '/kachouri/?p=1',
+    });
+    expect(sibling.status).toBe(400);
+    expect(await sibling.json()).toMatchObject({ code: 'INVALID_REDIRECT' });
+    await sleep();
+    expect(ctx.sent).toHaveLength(0);
+  });
+
+  it('still sends a reset link whose token lands on our own reset page', async () => {
+    const ctx = await ownerWithMail();
+    const response = await request(ctx, 'POST', '/request-password-reset', {
+      email: 'victim@example.com',
+      redirectTo: '/pdf-nova/reset-password',
+    });
+    expect(response.status).toBe(200);
+    await sleep();
+    const link = ctx.sent[0]!.text.match(/https?:\/\/\S+/)![0];
+    const followed = await ctx.auth.handler(new Request(link, { method: 'GET' }));
+    expect(followed.status).toBe(302);
+    const location = followed.headers.get('location')!;
+    expect(location.startsWith('https://mwt-services.fr/pdf-nova/reset-password?token=')).toBe(true);
+  });
+
+  it.each(['callbackURL', 'redirectTo', 'errorCallbackURL', 'newUserCallbackURL'])(
+    'refuses %s outside the app, in the body and in the query, on every endpoint',
+    async (key) => {
+      const ctx = await setup({ site, env });
+      for (const target of ['/kachouri/', 'https://mwt-services.fr/kachouri/', '//evil.example', '/\\evil']) {
+        const inBody = await request(ctx, 'POST', '/sign-in/email', {
+          email: 'nobody@example.com',
+          password: PASSWORD,
+          [key]: target,
+        });
+        expect([400, 403], `${key}=${target} (body)`).toContain(inBody.status);
+        const q = encodeURIComponent(target);
+        expect((await get(ctx, `/reset-password/sometoken?${key}=${q}`)).status, `${key}=${target}`).toBe(
+          400,
+        );
+        expect((await get(ctx, `/verify-email?token=x&${key}=${q}`)).status, `${key}=${target}`).toBe(400);
+      }
+      // A repeated parameter cannot smuggle one past the check.
+      const twice = await get(ctx, `/reset-password/sometoken?${key}=/pdf-nova/account&${key}=/kachouri/`);
+      expect(twice.status).toBe(400);
+    },
+  );
+
+  it('lets the app’s own callback URLs through', async () => {
+    const ctx = await setup({ site, env });
+    const response = await get(
+      ctx,
+      `/reset-password/sometoken?callbackURL=${encodeURIComponent('/pdf-nova/reset-password')}`,
+    );
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe(
+      'https://mwt-services.fr/pdf-nova/reset-password?error=INVALID_TOKEN',
+    );
+  });
+
+  it('refuses a request whose Referer is another app on the same domain, but not the app’s own pages', async () => {
+    const ctx = await setup({ site, env });
+    const signInFrom = (referer?: string) =>
+      request(
+        ctx,
+        'POST',
+        '/sign-in/email',
+        { email: 'nobody@example.com', password: PASSWORD },
+        referer ? { referer } : {},
+      );
+    expect((await signInFrom('https://mwt-services.fr/kachouri/?p=1')).status).toBe(403);
+    expect((await signInFrom('https://mwt-services.fr/pdf-novax/')).status).toBe(403);
+    expect((await signInFrom('https://mwt-services.fr/')).status).toBe(403);
+    expect((await signInFrom('https://mwt-services.fr/pdf-nova/sign-in?next=%2Faccount')).status).toBe(401);
+    expect((await signInFrom()).status).toBe(401); // no Referer: nothing to judge (see docs/ACCOUNTS.md)
+  });
+});
+
+describe('pre-registered social identities (account pre-hijacking)', () => {
+  const sleep = (ms = 20) => new Promise((r) => setTimeout(r, ms));
+  const tokenFrom = (url: string) =>
+    new URL(url).searchParams.get('token') ?? new URL(url).pathname.split('/').pop()!;
+  const accountsOf = (ctx: Ctx, email: string) =>
+    (
+      ctx.db
+        .prepare(
+          'SELECT a.providerId FROM account a JOIN user u ON u.id = a.userId WHERE u.email = ? ORDER BY a.providerId',
+        )
+        .all(email) as { providerId: string }[]
+    ).map((row) => row.providerId);
+
+  /** Somebody signs in with Facebook using an address that is not theirs: Facebook never vouches for it. */
+  async function squat(ctx: Ctx, email: string, emailVerified = false, providerId = 'facebook') {
+    const internal = (await ctx.auth.$context).internalAdapter;
+    const created = await internal.createOAuthUser(
+      { email, name: 'Mallory', emailVerified },
+      { providerId, accountId: `${providerId}-attacker` },
+    );
+    // A session the squatter holds. Inserted directly: sessions can only be created inside an endpoint.
+    ctx.db
+      .prepare(
+        'INSERT INTO session (id, expiresAt, token, createdAt, updatedAt, userId) VALUES (?, ?, ?, ?, ?, ?)',
+      )
+      .run(
+        `squat-${providerId}`,
+        new Date(Date.now() + 86_400_000).toISOString(),
+        `squat-token-${providerId}`,
+        new Date().toISOString(),
+        new Date().toISOString(),
+        created.user.id,
+      );
+    return created.user.id;
+  }
+
+  async function resetPasswordByMail(ctx: Ctx, email: string, newPassword: string) {
+    await ctx.auth.api.requestPasswordReset({ body: { email, redirectTo: '/reset-password' } });
+    await sleep();
+    const mail = ctx.sent.find((m) => m.subject.startsWith('Reset'))!;
+    const token = tokenFrom(mail.text.match(/https?:\/\/\S+/)![0].split('?')[0]!);
+    await ctx.auth.api.resetPassword({ body: { newPassword, token } });
+  }
+
+  it('drops the squatter’s Facebook link and sessions when the real owner resets the password', async () => {
+    const ctx = await setup({ mail: true });
+    await squat(ctx, 'victim@example.com');
+    expect(accountsOf(ctx, 'victim@example.com')).toEqual(['facebook']);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(1);
+
+    await resetPasswordByMail(ctx, 'victim@example.com', 'the owner’s new passphrase');
+
+    expect(accountsOf(ctx, 'victim@example.com')).toEqual(['credential']); // only what the owner just set
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(0);
+  });
+
+  it('drops the squatter’s Facebook link and sessions when the real owner verifies the address', async () => {
+    const ctx = await setup({ mail: true });
+    await squat(ctx, 'victim@example.com');
+
+    await ctx.auth.api.sendVerificationEmail({ body: { email: 'victim@example.com' } });
+    await sleep();
+    const mail = ctx.sent.find((m) => m.subject.startsWith('Verify'))!;
+    await ctx.auth.api.verifyEmail({ query: { token: tokenFrom(mail.text.match(/https?:\/\/\S+/)![0]) } });
+
+    expect(accountsOf(ctx, 'victim@example.com')).toEqual([]);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(0);
+    expect(
+      (ctx.db.prepare('SELECT emailVerified FROM user').get() as { emailVerified: number }).emailVerified,
+    ).toBe(1);
+  });
+
+  it('leaves the sign-in methods of an already verified account alone', async () => {
+    const ctx = await setup({ mail: true });
+    await squat(ctx, 'jane@example.com', true, 'google'); // Google vouched for this address
+    await resetPasswordByMail(ctx, 'jane@example.com', 'a brand new passphrase');
+    expect(accountsOf(ctx, 'jane@example.com')).toEqual(['credential', 'google']);
+  });
+});
+
+describe('sign-up answers the same for new and existing addresses, mail or not', () => {
+  it.each([false, true])('with mail configured: %s', async (mail) => {
+    const ctx = await setup({ mail });
+    const first = await signUp(ctx, 'jane@example.com');
+    const repeated = await failure(() => signUp(ctx, 'jane@example.com', 'Someone Else'));
+    expect(repeated).toBeUndefined(); // no 422 USER_ALREADY_EXISTS
+    const again = await signUp(ctx, 'jane@example.com', 'Someone Else');
+    expect(first.token).toBeNull();
+    expect(again.token).toBeNull();
+    expect(Object.keys(again.user).sort()).toEqual(Object.keys(first.user).sort());
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM user')).toBe(1);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(0); // sign-up never signs anyone in
+  });
+});
+
+describe('session limit under parallel sign-ins', () => {
+  it('revokes sessions that other sign-ins slipped in between the check and the insert, and refuses this sign-in', async () => {
+    // One Node process finishes check + insert without yielding, so the race is forced: just before this
+    // sign-in's session row is written, two other sign-ins (that passed the check earlier) write theirs.
+    const ctx = await setup();
+    await signUp(ctx, 'boss@example.com');
+    setPlan(ctx, 'boss@example.com', 'enterprise');
+    for (let i = 0; i < 3; i++) await signIn(ctx, 'boss@example.com'); // 3 of 4
+    const userId = (ctx.db.prepare('SELECT id FROM user').get() as { id: string }).id;
+    // Fixed ages, so the order does not depend on how fast the test runs: earlier sign-ins 60 s ago, racers 10 s ago.
+    ctx.db.prepare('UPDATE session SET createdAt = ?').run(new Date(Date.now() - 60_000).toISOString());
+    const realPrepare = ctx.db.prepare.bind(ctx.db);
+    let armed = true;
+    ctx.db.prepare = ((sql: string) => {
+      if (armed && /insert into\s+"?session"?\s/i.test(sql)) {
+        armed = false;
+        for (const name of ['racer-a', 'racer-b']) {
+          const when = new Date(Date.now() - 10_000).toISOString();
+          realPrepare(
+            'INSERT INTO session (id, expiresAt, token, createdAt, updatedAt, userId) VALUES (?, ?, ?, ?, ?, ?)',
+          ).run(name, new Date(Date.now() + 86_400_000).toISOString(), `token-${name}`, when, when, userId);
+        }
+      }
+      return realPrepare(sql);
+    }) as typeof ctx.db.prepare;
+
+    const refused = await failure(() => signIn(ctx, 'boss@example.com'));
+    expect(refused).toMatchObject({ status: 403, code: 'SESSION_LIMIT_REACHED' });
+    // The oldest four stay: the three earlier sign-ins and the first racer. The newest two are revoked.
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(4);
+    expect(count(ctx, "SELECT COUNT(*) AS n FROM session WHERE id = 'racer-a'")).toBe(1);
+    expect(count(ctx, "SELECT COUNT(*) AS n FROM session WHERE id = 'racer-b'")).toBe(0);
+  });
+
+  it('keeps at most 4 sessions when sign-ins really run in parallel', async () => {
+    const ctx = await setup();
+    await signUp(ctx, 'boss@example.com');
+    setPlan(ctx, 'boss@example.com', 'enterprise');
+    await signIn(ctx, 'boss@example.com'); // 1 of 4
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 8 }, () => signIn(ctx, 'boss@example.com')),
+    );
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBeLessThanOrEqual(4);
+    const answered = results.filter((r) => r.status === 'fulfilled');
+    expect(answered.length).toBeGreaterThanOrEqual(1);
+    // Nobody is told "signed in" with a session that no longer exists.
+    for (const result of answered) {
+      const token = (result as PromiseFulfilledResult<{ token: string }>).value.token;
+      expect(count(ctx, 'SELECT COUNT(*) AS n FROM session WHERE token = ?', token)).toBe(1);
+    }
+    for (const result of results.filter((r) => r.status === 'rejected')) {
+      const error = (result as PromiseRejectedResult).reason as {
+        statusCode?: number;
+        body?: { code?: string };
+      };
+      expect(error.statusCode).toBe(403);
+      expect(error.body?.code).toBe('SESSION_LIMIT_REACHED');
+    }
+  });
+});
+
+describe('outgoing auth mail is capped per recipient', () => {
+  it('sends at most 5 messages per address per hour and does not reveal that it stopped', async () => {
+    const ctx = await setup({ mail: true });
+    await signUp(ctx, 'jane@example.com'); // 1 verification mail
+    await signUp(ctx, 'other@example.com');
+    const reset = (email: string) =>
+      ctx.auth.api.requestPasswordReset({ body: { email, redirectTo: '/reset-password' } });
+    const answers: unknown[] = [];
+    for (let i = 0; i < 8; i++) answers.push(await reset('Jane@example.com'));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(ctx.sent.filter((m) => m.to === 'jane@example.com')).toHaveLength(5);
+    expect(new Set(answers.map((a) => JSON.stringify(a))).size).toBe(1); // every answer looks the same
+    expect(ctx.sent.filter((m) => m.to === 'other@example.com')).toHaveLength(1); // other people are unaffected
+    await reset('other@example.com');
+    await new Promise((r) => setTimeout(r, 30));
+    expect(ctx.sent.filter((m) => m.to === 'other@example.com')).toHaveLength(2);
   });
 });

@@ -23,7 +23,7 @@ export function SignUpForm({
 }) {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
-  const [checkInbox, setCheckInbox] = useState<string | null>(null);
+  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,7 +31,7 @@ export function SignUpForm({
     const email = String(form.get('email') ?? '').trim();
     setPending(true);
     setError('');
-    const { data, error: failure } = await authClient().signUp.email({
+    const { error: failure } = await authClient().signUp.email({
       name: String(form.get('name') ?? '').trim(),
       email,
       password: String(form.get('password') ?? ''),
@@ -42,24 +42,34 @@ export function SignUpForm({
       setError(authErrorMessage(failure, 'Could not create the account. Please try again.'));
       return;
     }
-    if (data?.token) {
-      window.location.assign(withBasePath(next));
-      return;
-    }
-    // No session yet: the address has to be confirmed first.
+    // Sign-up never signs anyone in, and answers the same whether or not the address already has an account
+    // (so nobody can use this form to find out). The person signs in next, with mail or without.
     setPending(false);
-    setCheckInbox(email);
+    setSubmittedEmail(email);
   }
 
-  if (checkInbox) {
+  if (submittedEmail) {
     return (
       <div className="flex flex-col gap-4">
-        <FormMessage tone="success">
-          Check your inbox. If {checkInbox} can receive mail, a confirmation link is on its way.
-        </FormMessage>
-        <p className="text-body-sm text-on-surface-variant">
-          Open the link to finish setting up your account, then sign in. The link works for 24 hours.
-        </p>
+        {canSendEmail ? (
+          <>
+            <FormMessage tone="success">
+              Check your inbox. If {submittedEmail} can receive mail, a confirmation link is on its way.
+            </FormMessage>
+            <p className="text-body-sm text-on-surface-variant">
+              Open the link to finish setting up your account, then sign in. The link works for 24 hours.
+            </p>
+          </>
+        ) : (
+          <>
+            <FormMessage tone="success">
+              Thanks. Now sign in with {submittedEmail} and your password to continue.
+            </FormMessage>
+            <p className="text-body-sm text-on-surface-variant">
+              If you already had an account with this address, use the password you set back then.
+            </p>
+          </>
+        )}
         <ButtonLink href={`/sign-in?next=${encodeURIComponent(next)}`} variant="tonal" block>
           Go to sign in
         </ButtonLink>

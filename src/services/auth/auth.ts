@@ -1,13 +1,15 @@
 import 'server-only';
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import type { createInternalAdapter } from 'better-auth/db';
 import type { DatabaseSync } from 'node:sqlite';
 import { EntitlementService } from '@/lib/entitlements/service';
 import { parsePlanId } from '@/lib/entitlements/plans';
 import { checkPassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@/lib/auth/password-policy';
-import { type AuthSettings, trustedOriginsFor } from './config';
+import { type AuthSettings, isAppRedirect, refererOutsideApp, trustedOriginsFor } from './config';
 import { type SendMail, existingAccountMail, passwordResetMail, verificationMail } from './mailer';
 import { authRequestState } from './request-context';
+import { WindowCounter } from './window-counter';
 
 /**
  * The header the auth route overwrites with the address it derived itself (the last X-Forwarded-For
@@ -17,6 +19,16 @@ import { authRequestState } from './request-context';
 export const CLIENT_IP_HEADER = 'x-pdfnova-client-ip';
 
 export const MAX_NAME_LENGTH = 100;
+
+type InternalAdapter = ReturnType<typeof createInternalAdapter>;
+
+/** Request fields that tell Better Auth where to send the browser (or where a link in an email lands). */
+const REDIRECT_FIELDS = ['callbackURL', 'redirectTo', 'errorCallbackURL', 'newUserCallbackURL'] as const;
+
+/** At most this many auth emails (verify, reset, "you already have an account") per address per hour. */
+export const MAX_MAILS_PER_RECIPIENT_PER_HOUR = 5;
+const MAIL_WINDOW_MS = 60 * 60 * 1000;
+const MAIL_TRACKED_RECIPIENTS = 10_000;
 
 /** Prefix of every Better Auth cookie: `pdfnova.session_token`, `__Secure-pdfnova.session_token` over HTTPS. */
 export const COOKIE_PREFIX = 'pdfnova';
@@ -43,8 +55,45 @@ export const DISABLED_PATHS = [
 export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?: SendMail) {
   const { providers, smtp } = settings;
   const mailEnabled = Boolean(smtp && send);
+  // Nobody can be mail-bombed through the reset / verification forms: past the cap the message is dropped
+  // silently (the page answers the same either way, so this leaks nothing about the address).
+  const mailCount = new WindowCounter(MAIL_WINDOW_MS, MAIL_TRACKED_RECIPIENTS);
   const sendMail: SendMail = async (mail) => {
-    if (send) await send(mail);
+    if (!send) return;
+    const to = mail.to.trim().toLowerCase();
+    if (mailCount.retryAfter(to, MAX_MAILS_PER_RECIPIENT_PER_HOUR) > 0 || !mailCount.hit(to)) return;
+    await send(mail);
+  };
+  // Proving a mailbox (reset link, verification link) proves the person, not the sign-in methods that were
+  // attached while the address was still unverified, e.g. somebody's "Continue with Facebook" using an address
+  // that is not theirs (Facebook never vouches for it). Those links and every session go; the password
+  // account is what the owner just set or created, so it stays. An already verified account is never touched.
+  const dropUnprovenAccess = (userId: string) => {
+    db.prepare("DELETE FROM account WHERE userId = ? AND providerId <> 'credential'").run(userId);
+    db.prepare('DELETE FROM session WHERE userId = ?').run(userId);
+  };
+  /** The refusal for a sign-in the plan's session limit stopped, and the note the route turns into the "sign one out" ticket. */
+  const limitReached = (userId: string, max: number) => {
+    const state = authRequestState.getStore();
+    if (state) state.limitedUserId = userId;
+    return new APIError('FORBIDDEN', {
+      code: 'SESSION_LIMIT_REACHED',
+      message: `You already have ${max} active sessions.`,
+    });
+  };
+  /** Active sessions of a user, oldest first (ties by id, so racing requests agree on the order), and the plan's limit. */
+  const sessionsOf = async (internal: InternalAdapter, userId: string) => {
+    const user = await internal.findUserById(userId);
+    const subject = { planId: parsePlanId((user as { plan?: unknown } | null)?.plan) };
+    const max = EntitlementService.limit(subject, 'maxSessions');
+    if (max === null) return { subject, max, active: [] }; // no limit on this plan: nothing to count
+    const now = new Date();
+    const active = (await internal.listSessions(userId, { onlyActiveSessions: true }))
+      .filter((existing) => existing.expiresAt > now)
+      .sort(
+        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || (a.id < b.id ? -1 : 1),
+      );
+    return { subject, max, active };
   };
   // Not awaited: the response must not take longer when an email is sent (that would reveal whether
   // an address has an account). Senders never throw.
@@ -70,9 +119,15 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
       // addresses that already exist. Without mail nobody could ever confirm, so sign-in stays open
       // and the account honestly shows "Email not verified".
       requireEmailVerification: mailEnabled,
-      autoSignIn: !mailEnabled,
+      // Never: with it a duplicate sign-up answers "user already exists" (422) when mail is off, which tells
+      // anyone whether an address has an account. With it off, new and existing addresses get the same reply
+      // (no session either way) and the sign-up page tells the person to sign in.
+      autoSignIn: false,
       resetPasswordTokenExpiresIn: 60 * 60,
       revokeSessionsOnPasswordReset: true,
+      onPasswordReset: async ({ user }: { user: { id: string; emailVerified: boolean } }) => {
+        if (!user.emailVerified) dropUnprovenAccess(user.id);
+      },
       ...(mailEnabled
         ? {
             sendResetPassword: async ({ user, url }: { user: { email: string }; url: string }) => {
@@ -92,6 +147,8 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
           sendOnSignIn: true,
           autoSignInAfterVerification: false,
           expiresIn: 60 * 60 * 24,
+          // Only called for an address that was not verified yet.
+          beforeEmailVerification: async (user: { id: string }) => dropUnprovenAccess(user.id),
           sendVerificationEmail: async ({ user, url }) => {
             fireAndForget(verificationMail(user.email, url));
           },
@@ -224,7 +281,38 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
 
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // The site shares its origin with other apps. A state-changing request that names one of their pages
+        // as its Referer is not ours (browsers send the full Referer on same-origin requests).
+        const method = ctx.request?.method;
+        if (
+          ctx.request &&
+          method !== 'GET' &&
+          method !== 'HEAD' &&
+          method !== 'OPTIONS' &&
+          refererOutsideApp(ctx.request.headers.get('referer'), settings)
+        ) {
+          throw new APIError('FORBIDDEN', {
+            code: 'INVALID_ORIGIN',
+            message: 'This request did not come from the site.',
+          });
+        }
         const body = (ctx.body ?? {}) as Record<string, unknown>;
+        // Where a link or a sign-in leads must be a page of THIS app, not just this origin: a reset link that
+        // redirects to /another-app/?token=… would hand the token to that app. Checked in the body and the
+        // query (also every value of a repeated parameter), before Better Auth looks at them.
+        const query = (ctx.query ?? {}) as Record<string, unknown>;
+        const rawQuery = ctx.request ? new URL(ctx.request.url).searchParams : undefined;
+        for (const field of REDIRECT_FIELDS) {
+          for (const value of [body[field], query[field], ...(rawQuery?.getAll(field) ?? [])].flat()) {
+            if (value === undefined || value === null || value === '') continue;
+            if (!isAppRedirect(value, settings)) {
+              throw new APIError('BAD_REQUEST', {
+                code: 'INVALID_REDIRECT',
+                message: 'That request could not be processed.',
+              });
+            }
+          }
+        }
         if (typeof body.name === 'string' && body.name.length > MAX_NAME_LENGTH) {
           throw new APIError('BAD_REQUEST', {
             code: 'NAME_TOO_LONG',
@@ -272,21 +360,27 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
             const internal = ctx?.context.internalAdapter;
             if (!internal)
               throw new APIError('INTERNAL_SERVER_ERROR', { message: 'Could not start a session.' });
-            const user = await internal.findUserById(session.userId);
-            const subject = { planId: parsePlanId((user as { plan?: unknown } | null)?.plan) };
-            const max = EntitlementService.limit(subject, 'maxSessions');
+            const { subject, max, active } = await sessionsOf(internal, session.userId);
+            if (max !== null && EntitlementService.sessionLimitReached(subject, active.length))
+              throw limitReached(session.userId, max);
+            // Stamp the creation time as late as possible: the check above is followed by an insert, and
+            // the `after` hook ranks sessions by this time.
+            return { data: { createdAt: new Date() } };
+          },
+          // The check above and the insert are not one step, so sign-ins that arrive together can all pass
+          // it. Count again now that the row exists: the oldest sessions are kept, the newest beyond the
+          // limit are revoked, and a sign-in whose own session was revoked is refused like the 5th one.
+          after: async (session, ctx) => {
+            const internal = ctx?.context.internalAdapter;
+            if (!internal) return;
+            const { max, active } = await sessionsOf(internal, session.userId);
             if (max === null) return;
-            const now = new Date();
-            const active = (await internal.listSessions(session.userId, { onlyActiveSessions: true })).filter(
-              (existing) => existing.expiresAt > now,
-            );
-            if (!EntitlementService.sessionLimitReached(subject, active.length)) return;
-            const state = authRequestState.getStore();
-            if (state) state.limitedUserId = session.userId;
-            throw new APIError('FORBIDDEN', {
-              code: 'SESSION_LIMIT_REACHED',
-              message: `You already have ${max} active sessions.`,
-            });
+            for (const extra of active.slice(max))
+              if (extra.id !== session.id) await internal.deleteSession(extra.token);
+            const rank = active.findIndex((existing) => existing.id === session.id);
+            if (rank !== -1 && rank < max) return;
+            if (rank !== -1) await internal.deleteSession(session.token);
+            throw limitReached(session.userId, max);
           },
         },
       },

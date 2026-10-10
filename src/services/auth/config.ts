@@ -136,6 +136,53 @@ export function trustedOriginsFor(settings: AuthSettings, request?: Request): st
   return origins;
 }
 
+const insideBasePath = (pathname: string, basePath: string) =>
+  basePath === '' || pathname === basePath || pathname.startsWith(`${basePath}/`);
+
+/**
+ * Whether a callback / redirect target of an auth request stays inside THIS app. An origin is not
+ * enough: the site shares `mwt-services.fr` with other apps, and a reset link that redirects to
+ * `/other-app/?token=…` hands the token to them. So the target must be a root-relative path (or an
+ * absolute URL of our own origin) that, once dot segments are resolved, is the base path or below it.
+ * Backslashes, whitespace/control characters, `//`, encoded dots/slashes/percent/control characters in the path and
+ * anything that is not a string are refused outright. Empty values mean "no target" and are the caller's business.
+ */
+export function isAppRedirect(value: unknown, settings: Pick<AuthSettings, 'origin' | 'basePath'>): boolean {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 2048) return false;
+  if (/[\x00-\x20\x7f-\x9f\\]/.test(value)) return false;
+  const relative = value.startsWith(`${settings.origin}/`) ? value.slice(settings.origin.length) : value;
+  if (!relative.startsWith('/') || relative.startsWith('//')) return false;
+  // `%2e` (dot), `%2f` (slash), `%5c` (backslash), `%25` (percent), control characters: decoded further down the
+  // line they turn into other paths. Other escapes (`%C3%A9`) are plain characters and stay allowed.
+  if (/%(?:2[5ef]|5c|[01][0-9a-f]|7f|(?![0-9a-f]{2}))/i.test(relative.split(/[?#]/, 1)[0]!)) return false;
+  try {
+    const url = new URL(relative, settings.origin);
+    return url.origin === settings.origin && insideBasePath(url.pathname, settings.basePath);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * True when a request names, as its Referer, a page of ANOTHER app on our own origin (or a Referer
+ * that cannot be read). Browsers send the full Referer on same-origin requests, so a script running on
+ * `/other-app/` that calls our API with the user's cookie is recognised here. A missing Referer or one
+ * from another origin says nothing: the Origin check decides those. Best effort only — a script on a
+ * sibling path can drop the header (`referrerPolicy: 'no-referrer'`); the real fix is a subdomain.
+ */
+export function refererOutsideApp(
+  referer: string | null | undefined,
+  settings: Pick<AuthSettings, 'origin' | 'basePath'>,
+): boolean {
+  if (!referer) return false;
+  try {
+    const url = new URL(referer);
+    return url.origin === settings.origin && !insideBasePath(url.pathname, settings.basePath);
+  } catch {
+    return true;
+  }
+}
+
 /** Browser-safe summary for pages: which sign-in methods exist. Never contains secrets. */
 export function publicAuthInfo(status: AuthStatus): {
   configured: boolean;

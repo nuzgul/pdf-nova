@@ -2,7 +2,13 @@ import { generateKeyPairSync, verify } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { ServerEnv } from '@/lib/env';
 import { createAppleClientSecret } from './apple-secret';
-import { publicAuthInfo, resolveAuthSettings, trustedOriginsFor } from './config';
+import {
+  isAppRedirect,
+  publicAuthInfo,
+  refererOutsideApp,
+  resolveAuthSettings,
+  trustedOriginsFor,
+} from './config';
 import { LIMIT_TICKET_TTL_MS, readCookie, signLimitTicket, verifyLimitTicket } from './limit-ticket';
 import { SignInThrottle } from './signin-throttle';
 
@@ -263,5 +269,123 @@ describe('SignInThrottle', () => {
     expect(throttle.retryAfter('a@example.com', 5001)).toBeGreaterThan(0);
     throttle.recordSuccess('a@example.com');
     expect(throttle.retryAfter('a@example.com', 5001)).toBe(0);
+  });
+
+  it('never drops a live counter when flooded with other addresses: it refuses new addresses instead', () => {
+    const throttle = new SignInThrottle(50); // small cap to keep the test fast
+    const t0 = 1_000_000;
+    for (let i = 0; i < 10; i++) throttle.recordFailure('victim@example.com', t0);
+    expect(throttle.retryAfter('victim@example.com', t0 + 1)).toBeGreaterThan(0);
+    // An attacker floods the table with throw-away addresses (each failing once).
+    for (let i = 0; i < 500; i++) throttle.recordFailure(`flood-${i}@example.com`, t0 + 2 + i);
+    // The victim is still blocked (their counter was not evicted to make room)...
+    expect(throttle.retryAfter('victim@example.com', t0 + 600)).toBeGreaterThan(0);
+    // ...and while the table is full of live counters, an address nobody has tried yet is refused (fail closed).
+    expect(throttle.retryAfter('stranger@example.com', t0 + 600)).toBeGreaterThan(0);
+    // An address that is already being counted can still sign in (below the threshold).
+    expect(throttle.retryAfter('flood-0@example.com', t0 + 600)).toBe(0);
+    // Once the window has passed, the table empties itself and everybody is welcome again.
+    expect(throttle.retryAfter('stranger@example.com', t0 + 16 * 60 * 1000)).toBe(0);
+    expect(throttle.retryAfter('victim@example.com', t0 + 16 * 60 * 1000)).toBe(0);
+  });
+});
+
+describe('isAppRedirect (callback and redirect targets)', () => {
+  const inFolder = settingsFor({ AUTH_SECRET: SECRET });
+  const atRoot = settingsFor({ AUTH_SECRET: SECRET }, root);
+
+  it.each([
+    '/pdf-nova',
+    '/pdf-nova/',
+    '/pdf-nova/account',
+    '/pdf-nova/reset-password',
+    '/pdf-nova/sign-in?verified=1',
+    '/pdf-nova/sign-in?next=%2Faccount',
+    '/pdf-nova/account#sessions',
+    '/pdf-nova/caf%C3%A9', // a path with ordinary percent-encoding, as safeNextPath produces for non-ASCII
+    'https://mwt-services.fr/pdf-nova/account',
+    'https://mwt-services.fr/pdf-nova',
+  ])('accepts %s under /pdf-nova', (target) => {
+    expect(isAppRedirect(target, inFolder)).toBe(true);
+  });
+
+  it.each([
+    '/kachouri/?p=1', // another app on the same origin: the reset token would be handed to it
+    '/',
+    '/account', // the app lives under /pdf-nova, so a path without it is somebody else's page
+    '/pdf-novax/account',
+    '/pdf-nova-evil/',
+    '/pdf-nova/../kachouri/',
+    '/pdf-nova/%2e%2e/kachouri/',
+    '/pdf-nova/%2E%2E%2Fkachouri',
+    '/pdf-nova/..%2fkachouri',
+    '/pdf-nova/%5Ckachouri',
+    '/pdf-nova/a%00b',
+    '/pdf-nova/%252e%252e/kachouri',
+    '/pdf-nova/%zz',
+    '/pdf-nova/a%',
+    '/pdf-nova\\..\\kachouri',
+    '/pdf-nova/\\evil.example',
+    '//evil.example/pdf-nova/',
+    '///pdf-nova/',
+    '/\\evil.example',
+    '\\\\evil.example',
+    'https://mwt-services.fr/kachouri/',
+    'https://mwt-services.fr',
+    'https://mwt-services.fr.evil.example/pdf-nova/',
+    'https://mwt-services.fr@evil.example/pdf-nova/',
+    'https://evil.example/pdf-nova/',
+    'http://mwt-services.fr/pdf-nova/',
+    'javascript:alert(1)',
+    'data:text/html,hi',
+    'pdf-nova/account',
+    '/pdf-nova/ account',
+    '/pdf-nova/\taccount',
+    '/pdf-nova/\naccount',
+    ' /pdf-nova/account',
+    '/pdf-nova/' + 'a'.repeat(3000),
+  ])('refuses %j under /pdf-nova', (target) => {
+    expect(isAppRedirect(target, inFolder)).toBe(false);
+  });
+
+  it('refuses anything that is not a string', () => {
+    for (const bad of [123, {}, [], ['/pdf-nova/account'], true, null]) {
+      expect(isAppRedirect(bad, inFolder)).toBe(false);
+    }
+  });
+
+  it('at the domain root accepts only root-relative paths of the site', () => {
+    expect(isAppRedirect('/account', atRoot)).toBe(true);
+    expect(isAppRedirect('/sign-in?next=%2Faccount', atRoot)).toBe(true);
+    expect(isAppRedirect('https://mwt-services.fr/account', atRoot)).toBe(true);
+    for (const bad of ['//evil.example', '/\\evil.example', 'https://evil.example/', 'javascript:alert(1)']) {
+      expect(isAppRedirect(bad, atRoot), bad).toBe(false);
+    }
+  });
+});
+
+describe('refererOutsideApp', () => {
+  const inFolder = settingsFor({ AUTH_SECRET: SECRET });
+  const atRoot = settingsFor({ AUTH_SECRET: SECRET }, root);
+
+  it('flags a page of another app on the same origin, and nothing else', () => {
+    expect(refererOutsideApp('https://mwt-services.fr/kachouri/?p=1', inFolder)).toBe(true);
+    expect(refererOutsideApp('https://mwt-services.fr/pdf-novax/', inFolder)).toBe(true);
+    expect(refererOutsideApp('https://mwt-services.fr/', inFolder)).toBe(true);
+    expect(refererOutsideApp('https://mwt-services.fr/pdf-nova', inFolder)).toBe(false);
+    expect(refererOutsideApp('https://mwt-services.fr/pdf-nova/sign-in?next=%2Faccount', inFolder)).toBe(
+      false,
+    );
+    // No Referer, or one from another origin (Apple, a search engine): the Origin check decides, not this one.
+    expect(refererOutsideApp(null, inFolder)).toBe(false);
+    expect(refererOutsideApp('', inFolder)).toBe(false);
+    expect(refererOutsideApp('https://appleid.apple.com/auth', inFolder)).toBe(false);
+    // A Referer that cannot be read is refused rather than guessed at.
+    expect(refererOutsideApp('https://mwt-services.fr:::', inFolder)).toBe(true);
+    expect(refererOutsideApp('https://mwt-services.fr/pdf-nova/../kachouri/', inFolder)).toBe(true);
+  });
+
+  it('never refuses at the domain root', () => {
+    expect(refererOutsideApp('https://mwt-services.fr/anything', atRoot)).toBe(false);
   });
 });

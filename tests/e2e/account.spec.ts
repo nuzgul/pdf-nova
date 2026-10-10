@@ -21,7 +21,7 @@ test.beforeAll(async ({ request }) => {
   test.skip(!health.accounts?.configured, 'Accounts are not configured on this server (no AUTH_SECRET)');
   providers = health.accounts.providers;
   canSendEmail = health.accounts.canSendEmail;
-  test.skip(canSendEmail, 'These tests assume no mail server (sign-up signs the person straight in)');
+  test.skip(canSendEmail, 'These tests assume no mail server (the person signs in right after sign-up)');
 });
 
 function uniqueEmail(label: string) {
@@ -39,6 +39,16 @@ async function signUp(page: Page, name: string, email: string, password = PASSWO
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Create account' }).click();
+}
+
+/** Sign-up never signs anyone in (it answers the same for new and existing addresses): sign in next. */
+async function signUpAndSignIn(page: Page, name: string, email: string, password = PASSWORD) {
+  await signUp(page, name, email, password);
+  await expect(page.getByText(`Now sign in with ${email}`)).toBeVisible();
+  await page.getByRole('link', { name: 'Go to sign in' }).click();
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
 async function signIn(page: Page, email: string, password = PASSWORD, path = '/sign-in') {
@@ -114,8 +124,15 @@ test('sign up, view the account, sign out, sign in, rename, delete — then the 
   const problems = watchConsole(page);
   const email = uniqueEmail('life');
 
-  // Sign up lands on the account page.
+  // Sign up creates the account but signs nobody in: it asks the person to sign in, with no session yet.
   await signUp(page, 'Ada Lovelace', email);
+  await expect(page.getByText(`Now sign in with ${email}`)).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-up$/);
+  expect((await context.cookies()).find((c) => c.name.endsWith('pdfnova.session_token'))).toBeUndefined();
+  await page.getByRole('link', { name: 'Go to sign in' }).click();
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
   const profile = page.locator('#profile');
@@ -201,7 +218,7 @@ test('sessions: a second device appears in the list and can be signed out from t
   browser,
 }) => {
   const email = uniqueEmail('sessions');
-  await signUp(page, 'Grace Hopper', email);
+  await signUpAndSignIn(page, 'Grace Hopper', email);
   await expect(page).toHaveURL(/\/account$/);
 
   const second = await newPage(browser);
@@ -245,6 +262,50 @@ test('sessions: a second device appears in the list and can be signed out from t
   await expectHome(page);
 });
 
+test('signing up with an address that already has an account looks exactly like a new sign-up', async ({
+  page,
+  request,
+}) => {
+  const email = uniqueEmail('twice');
+  await signUpAndSignIn(page, 'First Person', email);
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(accountMenu(page)).toHaveAccessibleName('Account menu for First Person'); // the menu knows who is in
+  await accountMenu(page).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/sign-in/);
+
+  // The page gives the same answer (and nothing about the address existing).
+  await signUp(page, 'Someone Else', email, 'a different long passphrase');
+  await expect(page.getByText(`Now sign in with ${email}`)).toBeVisible();
+  await expect(page.locator('#main [role="alert"]')).toHaveCount(0);
+  await expect(page.getByText(/already exists/i)).toHaveCount(0);
+
+  // The API answers 200 with no token, for a new address and for an existing one alike.
+  const json = { name: 'X', password: 'a different long passphrase' };
+  const origin = new URL(page.url()).origin;
+  const post = (address: string) =>
+    request.post(`${BASE}/api/auth/sign-up/email`, {
+      data: { ...json, email: address },
+      headers: { origin },
+    });
+  const fresh = await post(uniqueEmail('twice-fresh'));
+  const duplicate = await post(email);
+  expect(fresh.status()).toBe(200);
+  expect(duplicate.status()).toBe(200);
+  expect((await fresh.json()).token).toBeNull();
+  expect((await duplicate.json()).token).toBeNull();
+
+  // The original owner is unaffected: the old password still works, the new one does not.
+  await signIn(page, email, 'a different long passphrase');
+  await expect(page.locator('#main [role="alert"]')).toHaveText('Incorrect email or password.');
+  await signIn(page, email);
+  await expect(page).toHaveURL(/\/account$/);
+  await page.getByRole('button', { name: 'Delete my account…' }).click();
+  await page.getByRole('dialog').getByLabel('Confirm with your password').fill(PASSWORD);
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click();
+  await expectHome(page);
+});
+
 test('weak passwords are refused with a reason', async ({ page }) => {
   await signUp(page, 'Weak Pass', uniqueEmail('weak'), 'password123');
   await expect(page.locator('#main [role="alert"]')).toContainText('too common');
@@ -253,7 +314,7 @@ test('weak passwords are refused with a reason', async ({ page }) => {
 
 test('the next parameter cannot send people to another site', async ({ page, baseURL }) => {
   const email = uniqueEmail('redirect');
-  await signUp(page, 'Redirect Test', email);
+  await signUpAndSignIn(page, 'Redirect Test', email);
   await expect(page).toHaveURL(/\/account$/);
   await accountMenu(page).click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
@@ -289,7 +350,7 @@ test('token-carrying endpoints are closed and /api/account/me never exposes a to
   expect(await anonymous.json()).toEqual({ configured: true, user: null });
 
   const email = uniqueEmail('me');
-  await signUp(page, 'Me Test', email);
+  await signUpAndSignIn(page, 'Me Test', email);
   await expect(page).toHaveURL(/\/account$/);
   const response = await page.request.get(`${BASE}/api/account/me`);
   const body = await response.json();
@@ -361,7 +422,7 @@ test('Enterprise: the 5th sign-in is refused on the server until one session is 
   const email = uniqueEmail('limit');
   const others: Awaited<ReturnType<typeof newPage>>[] = [];
   try {
-    await signUp(page, 'Limit Test', email);
+    await signUpAndSignIn(page, 'Limit Test', email);
     await expect(page).toHaveURL(/\/account$/);
     const db = new DatabaseSync(dbPath);
     db.prepare('UPDATE user SET plan = ? WHERE email = ?').run('enterprise', email);

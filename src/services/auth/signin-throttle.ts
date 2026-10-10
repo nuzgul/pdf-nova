@@ -1,5 +1,6 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
+import { WindowCounter } from './window-counter';
 
 /**
  * Failed-sign-in throttling per email address, on top of the per-IP limits: after MAX_FAILURES wrong
@@ -8,15 +9,21 @@ import { createHash } from 'node:crypto';
  * The tradeoff is that someone can briefly lock out a known address; it clears by itself, and
  * password reset (when mail is configured) still works. Keys are hashes, never logged.
  *
- * ponytail: counters are in this process's memory and reset on restart — fine for the single app
- * container; move to the database before running several instances.
+ * The table holds at most MAX_ENTRIES addresses. When it is full of live counters it fails CLOSED:
+ * addresses nobody has tried yet are refused until the oldest window ends, rather than evicting a
+ * counter someone is hammering (see WindowCounter). Flooding it takes thousands of failed sign-ins, and
+ * the cost is a few minutes without sign-in for addresses that are not already being counted.
  */
 const MAX_FAILURES = 10;
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ENTRIES = 20_000;
 
 export class SignInThrottle {
-  private readonly entries = new Map<string, { failures: number; resetAt: number }>();
+  private readonly counter: WindowCounter;
+
+  constructor(maxEntries = MAX_ENTRIES) {
+    this.counter = new WindowCounter(WINDOW_MS, maxEntries);
+  }
 
   private key(email: string): string {
     return createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
@@ -24,29 +31,15 @@ export class SignInThrottle {
 
   /** Seconds to wait before this email may try again, or 0 when it may. */
   retryAfter(email: string, now = Date.now()): number {
-    const entry = this.entries.get(this.key(email));
-    if (!entry || entry.resetAt <= now || entry.failures < MAX_FAILURES) return 0;
-    return Math.ceil((entry.resetAt - now) / 1000);
+    return this.counter.retryAfter(this.key(email), MAX_FAILURES, now);
   }
 
   recordFailure(email: string, now = Date.now()): void {
-    const key = this.key(email);
-    const entry = this.entries.get(key);
-    if (entry && entry.resetAt > now) {
-      entry.failures++;
-      return;
-    }
-    // Oldest entries first: they expire first because every window has the same length.
-    for (const [oldKey, old] of this.entries) {
-      if (old.resetAt > now && this.entries.size < MAX_ENTRIES) break;
-      this.entries.delete(oldKey);
-    }
-    this.entries.delete(key);
-    this.entries.set(key, { failures: 1, resetAt: now + WINDOW_MS });
+    this.counter.hit(this.key(email), now);
   }
 
   recordSuccess(email: string): void {
-    this.entries.delete(this.key(email));
+    this.counter.delete(this.key(email));
   }
 }
 

@@ -31,16 +31,24 @@ export async function readBoundedBody(request: Request): Promise<Uint8Array | un
   return Buffer.concat(chunks);
 }
 
-/** The email in a sign-in request body, or null when it is not JSON with a plausible address. */
+/**
+ * The email in a sign-in request body, or null when it is not JSON with a plausible address. Decoded like
+ * Better Auth decodes it (UTF-8, byte-order mark dropped): any difference between what the throttle reads and
+ * what Better Auth reads is a way to sign in without being counted.
+ */
 function emailFromBody(body: Uint8Array | undefined): string | null {
   if (!body) return null;
   try {
-    const parsed = JSON.parse(Buffer.from(body).toString('utf8')) as { email?: unknown };
+    const parsed = JSON.parse(new TextDecoder().decode(body)) as { email?: unknown };
     return typeof parsed.email === 'string' && parsed.email.length <= 320 ? parsed.email : null;
   } catch {
     return null;
   }
 }
+
+/** Exactly `application/json` (parameters such as a charset allowed). Better Auth accepts more; the throttle does not. */
+const isJsonRequest = (request: Request) =>
+  (request.headers.get('content-type') ?? '').split(';', 1)[0]!.trim().toLowerCase() === 'application/json';
 
 function json(status: number, body: Record<string, unknown>, headers: Record<string, string> = {}): Response {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
@@ -71,7 +79,7 @@ export function withBasePathInUrl(requestUrl: string, basePath: string, authPath
  *  - per-IP request cap (our limiter, same style as the conversion routes);
  *  - the client address, taken from the last X-Forwarded-For hop and passed in a header Better Auth trusts,
  *    so its rate limits cannot be dodged with a forged header;
- *  - per-email failed sign-in throttling;
+ *  - per-email failed sign-in throttling (sign-in is JSON-only so the email can always be read);
  *  - the short-lived cookie that lets someone refused by the session limit sign out an old session.
  */
 export async function handleAuthRequest(request: Request): Promise<Response> {
@@ -85,8 +93,14 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
   const authUrl = withBasePathInUrl(request.url, settings.basePath, settings.authPath);
   const isSignIn =
     request.method === 'POST' && new URL(authUrl).pathname === `${settings.authPath}/sign-in/email`;
+  // The per-email throttle must see the email of EVERY sign-in. It reads JSON only, so sign-in accepts
+  // nothing else (form posts, other types) and a body without a readable email is refused, never passed on.
+  if (isSignIn && !isJsonRequest(request))
+    return json(415, { code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Send the sign-in as JSON.' });
   const body = await readBoundedBody(request);
   const email = isSignIn ? emailFromBody(body) : null;
+  if (isSignIn && !email)
+    return json(400, { code: 'INVALID_EMAIL', message: 'Enter a valid email address.' });
   if (email) {
     const wait = signInThrottle.retryAfter(email);
     if (wait > 0) {

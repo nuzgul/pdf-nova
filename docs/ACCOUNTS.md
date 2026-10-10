@@ -16,22 +16,33 @@ site yet", the header menu offers only "Continue as guest", and nothing touches 
    keys below, and the SMTP settings. A sign-in button appears only for a provider whose id **and** secret are set.
 4. Back up the `auth_data` volume (see [Backup](#backup-and-restore)).
 
+Before opening accounts to the public:
+
+- **Configure SMTP (strongly recommended).** Without it nobody can confirm an address or reset a password, every account
+  stays "Not verified", and an address can be pre-registered by anyone. Verification mail is what makes pre-registration
+  harmless (see [Linking accounts](#linking-accounts)).
+- **Rotate the credentials of the other apps on `mwt-services.fr`** (WordPress admin accounts, application passwords,
+  plugin API keys) and keep them patched: they share our origin (see
+  [Shared domain](#shared-domain-what-is-and-is-not-protected)). A flaw there is a flaw here.
+- **Prefer a subdomain** (`pdf.mwt-services.fr`) for PDF NOVA over the `/pdf-nova` folder. It removes the shared-origin
+  risks above that no code in this app can remove.
+
 ## Architecture
 
-| Piece                                                                                            | What it does                                                                                                                  |
-| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/api/auth/[...all]/route.ts`                                                             | Serves Better Auth at `/api/auth` (`/pdf-nova/api/auth` in production).                                                       |
-| `src/services/auth/handler.ts`                                                                   | Wraps it: per-IP cap, trusted client IP, per-email failed-sign-in throttle, session-limit ticket cookie, base path.           |
-| `src/services/auth/auth.ts`                                                                      | **All policy**: password rules, linking rules, session limit, rate limits, cookie attributes, disabled endpoints.             |
-| `src/services/auth/config.ts`                                                                    | Reads env into settings (which providers exist, mail, origins). Pure and unit-tested.                                         |
-| `src/services/auth/instance.ts`, `database.ts`                                                   | One shared instance per process; opens the SQLite file (`node:sqlite`, no native module) and applies the schema (idempotent). |
-| `src/instrumentation.ts`                                                                         | Opens the database and migrates at server start, so problems show in the start-up log.                                        |
-| `src/services/auth/session.ts`, `sessions.ts`                                                    | Reads the session on the server; lists and revokes sessions **without exposing tokens**.                                      |
-| `src/services/api/subject.ts`                                                                    | `resolveSubject()` now returns the signed-in user's plan (anonymous visitors: `ANONYMOUS_PLAN`). Async.                       |
-| `src/lib/entitlements/*`                                                                         | `maxSessions` lives in the plan limits (Free/Pro: none, Enterprise: 4); `EntitlementService.sessionLimitReached()` decides.   |
-| `src/app/api/account/{me,sessions,session-limit}`                                                | Small JSON routes for the header menu, the sessions list and the "sign one out" step of the session limit.                    |
-| `src/components/layout/AccountMenu.tsx`                                                          | The person-icon menu (client island; the headers around it stay Server Components and the pages stay static).                 |
-| `src/app/(site)/{sign-in,sign-up,forgot-password,reset-password}`, `src/app/(workspace)/account` | The pages. All `noindex`, none in the sitemap, all rendered per request.                                                      |
+| Piece                                                                                            | What it does                                                                                                                               |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/api/auth/[...all]/route.ts`                                                             | Serves Better Auth at `/api/auth` (`/pdf-nova/api/auth` in production).                                                                    |
+| `src/services/auth/handler.ts`                                                                   | Wraps it: per-IP cap, trusted client IP, per-email failed-sign-in throttle (sign-in is JSON-only), session-limit ticket cookie, base path. |
+| `src/services/auth/auth.ts`                                                                      | **All policy**: password rules, linking rules, session limit, rate limits, cookie attributes, disabled endpoints.                          |
+| `src/services/auth/config.ts`                                                                    | Reads env into settings (which providers exist, mail, origins). Pure and unit-tested.                                                      |
+| `src/services/auth/instance.ts`, `database.ts`                                                   | One shared instance per process; opens the SQLite file (`node:sqlite`, no native module) and applies the schema (idempotent).              |
+| `src/instrumentation.ts`                                                                         | Opens the database and migrates at server start, so problems show in the start-up log.                                                     |
+| `src/services/auth/session.ts`, `sessions.ts`                                                    | Reads the session on the server; lists and revokes sessions **without exposing tokens**.                                                   |
+| `src/services/api/subject.ts`                                                                    | `resolveSubject()` now returns the signed-in user's plan (anonymous visitors: `ANONYMOUS_PLAN`). Async.                                    |
+| `src/lib/entitlements/*`                                                                         | `maxSessions` lives in the plan limits (Free/Pro: none, Enterprise: 4); `EntitlementService.sessionLimitReached()` decides.                |
+| `src/app/api/account/{me,sessions,session-limit}`                                                | Small JSON routes for the header menu, the sessions list and the "sign one out" step of the session limit.                                 |
+| `src/components/layout/AccountMenu.tsx`                                                          | The person-icon menu (client island; the headers around it stay Server Components and the pages stay static).                              |
+| `src/app/(site)/{sign-in,sign-up,forgot-password,reset-password}`, `src/app/(workspace)/account` | The pages. All `noindex`, none in the sitemap, all rendered per request.                                                                   |
 
 Why `node:sqlite`: it ships inside Node 22 (22.13+ without a flag), so the Docker build needs no compiler or native
 module. Node 22 still marks it experimental and prints a one-line `ExperimentalWarning` at start. The data is a plain
@@ -56,6 +67,9 @@ calling Better Auth (`withBasePathInUrl`, tested). Everything works at the domai
   switched off. The page's JavaScript never sees a session token: `/api/account/me` returns only name and email.
 - Origin/CSRF checks are on in every environment (tests included). State-changing `/api/account/*` routes also require
   the site's own `Origin` header.
+- The site shares `mwt-services.fr` with other apps, so "same origin" is not "same app". See
+  [Shared domain](#shared-domain-what-is-and-is-not-protected): redirect targets must be pages of this app, and a
+  state-changing request whose `Referer` is another app's page is refused.
 
 ### Enterprise: at most 4 devices
 
@@ -75,10 +89,15 @@ When the 5th sign-in arrives:
 The cookie cannot create a session and cannot touch other users' sessions. Tested end to end (unit: `handler.test.ts`,
 `auth.test.ts`; browser: `tests/e2e/account.spec.ts`).
 
-Known limit: two sign-ins that arrive at the same instant on the 4th slot could both pass the check (check, then
-insert). The overshoot is at most the number of simultaneous requests and is not exploitable beyond that; a database
-transaction would close it if it ever matters. Sessions left behind by signing in twice in the same browser without
-signing out also count until they expire.
+Sign-ins that arrive together can all pass the check (check, then insert). So the same hook runs again **after** the
+row exists (`databaseHooks.session.create.after`): it re-counts the user's active sessions, keeps the oldest four
+(ties broken by id, so racing requests agree), revokes the newer ones, and refuses a sign-in whose own session was
+revoked with the same `SESSION_LIMIT_REACHED` answer. Sessions are therefore never above 4 once the requests have
+finished. Tested (`auth.test.ts`) by forcing two sessions in between the check and the insert; a single Node process
+finishes check and insert without yielding, so real parallel sign-ins only race with several app instances. The
+rare cost: if a racing sign-in that was already answered "success" ranks after a later one, its session is revoked
+and that person is signed out on their next request. Sessions left behind by signing in twice in the same browser
+without signing out also count until they expire.
 
 ### Linking accounts
 
@@ -91,6 +110,13 @@ signing out also count until they expire.
 - A signed-in user can connect a provider from the Account page, if it uses the same email. A provider that is
   refused for merging can still create its own account or be connected from inside an account.
 - The last sign-in method can never be removed.
+- Pre-registration is cleaned up when the real owner shows up. Someone can sign in with Facebook using an address that
+  is not theirs (Facebook never vouches for it), which creates an _unverified_ account with their Facebook link. When
+  the owner later proves the mailbox, by a successful **password reset** or **email verification**, every sign-in method
+  except the password account and every session of that user are removed (`dropUnprovenAccess` in `auth.ts`).
+  Accounts that were already verified are never touched. Not covered: someone who pre-registers the victim's address
+  with _their own password_ and waits for the victim to click the verification link keeps that password; the verification
+  email says "ignore this if you did not create the account", and a password reset replaces it.
 - Consequence: if you sign up with Facebook first and later try Google with the same address, Google is refused with
   "An account with this email already exists…". Sign in with Facebook, then connect Google from the Account page.
 
@@ -102,14 +128,48 @@ signing out also count until they expire.
 - Failed sign-ins per email address: after 10 wrong passwords in 15 minutes that address is refused (429) until the
   window ends, whatever password is sent. This stops one-guess-per-IP attacks on one account. Trade-off: someone can
   briefly lock out a known address; it clears by itself.
+  - It cannot be sidestepped by how the request is written: sign-in accepts only `application/json` (anything else is
+    415), the body is decoded the way Better Auth decodes it (a leading UTF-8 byte-order mark is dropped), and a sign-in
+    without a readable email is a 400.
+  - The table holds at most 20,000 addresses and fails **closed**: only expired entries are dropped. If it is full of
+    live counters, an address nobody has tried yet gets the same 429 until the oldest window ends, rather than a live
+    counter being evicted (flooding the table would otherwise reset the counter of the account being attacked). Cost:
+    after roughly 20,000 failed sign-ins within 15 minutes, addresses not already counted cannot sign in for a few minutes.
+- Outgoing auth emails (verification, reset, "you already have an account") are capped at 5 per recipient per hour, in
+  memory, with the same bounded table. Past the cap the message is silently not sent and the page answers as usual.
 - The client address is the **last** `X-Forwarded-For` entry (the one Apache/Caddy appended). The auth route copies it
   into a header Better Auth trusts and overwrites any client-supplied value, so a forged header buys nothing.
 - Sign-in answers "Incorrect email or password." for a wrong password and for an unknown address alike (same code,
   similar timing). Password reset always answers the same.
 - Passwords: 10–128 characters, not a common password, not one/two repeated characters, not the name or email.
   Hashed by Better Auth (scrypt, per-user salt). The policy runs for sign-up, change, reset.
-- Sign-up with an address that already exists: with SMTP configured it answers like a new sign-up (and emails the owner
-  of the address); **without SMTP it says "An account with this email already exists"** (nobody could be told otherwise).
+- Sign-up never signs anyone in (`autoSignIn` is off) and answers the same for a new and an existing address, with or
+  without SMTP. With SMTP the owner of an existing address gets an email; without it nothing is sent. The sign-up page
+  then says "sign in with this email and your password", which is true for both cases. (Earlier, without SMTP the
+  duplicate answer was "An account with this email already exists", which let anyone test whether an address is registered.)
+
+### Shared domain: what is and is not protected
+
+PDF NOVA lives at `https://mwt-services.fr/pdf-nova`, and other apps (a WordPress site at `/kachouri`, …) live on the same
+origin. A browser treats everything on `mwt-services.fr` as one origin, so **cookie `Path=/pdf-nova` and the base path
+are not security boundaries**: a page of another app can `fetch()` our API (the browser attaches our cookie because the
+request URL is under `/pdf-nova`) and can read our pages through an iframe. What the code does about it:
+
+- **Redirect targets** (`callbackURL`, `redirectTo`, `errorCallbackURL`, `newUserCallbackURL`, in the body or the query,
+  every repeated value) must be pages of this app: a root-relative path or an absolute URL of our own origin that, after
+  dot segments are resolved, is `/pdf-nova` or below it (`isAppRedirect` in `config.ts`, enforced in the Better Auth
+  `before` hook). Backslashes, `//`, whitespace/control characters and encoded characters in the path are refused. Without
+  this, `POST /request-password-reset {"email": victim, "redirectTo": "/kachouri/?p=1"}` made the emailed link redirect
+  to `/kachouri/?p=1&token=<reset token>`, handing the token to another app (account takeover). At the domain root
+  (local development) any root-relative path of the site is accepted.
+- **Referer**: a state-changing request (`POST`/`DELETE`…) to `/api/auth/*` or `/api/account/*` whose `Referer` is a
+  page of this origin outside `/pdf-nova` is refused (403), next to Better Auth's own Origin check.
+- Not covered, by design: a script on a sibling path can send requests without a `Referer`
+  (`fetch(url, {referrerPolicy: 'no-referrer'})`) and with the shared `Origin`, so it passes both checks; it can also
+  read any of our pages and our CSRF-free JSON routes. **Any XSS, malicious plugin or compromised login on another app
+  under `mwt-services.fr` can act as a signed-in PDF NOVA user.** The real fix is to serve PDF NOVA from its own
+  origin: a subdomain such as `pdf.mwt-services.fr` (cookies then never leave it, no sibling script shares its origin).
+  Moving needs the base path removed, new OAuth redirect URIs, and `NEXT_PUBLIC_SITE_URL` updated.
 
 ### What the account page shows
 
@@ -226,7 +286,7 @@ With SMTP configured:
 - "Forgot your password?" works (link valid 1 hour, single use, ends all other sessions);
 - someone who tries to sign up with an existing address gets an email saying so (no leak on the page).
 
-Without SMTP: sign-up works and signs the person straight in, the account shows **Not verified**, and the reset pages
+Without SMTP: sign-up works (the person signs in right after it), the account shows **Not verified**, and the reset pages
 say "not available yet". Failed sends are logged as `[auth] email could not be sent: <error name>` — never with the
 address or the content. Mail is sent in the background so response times do not reveal whether an address exists.
 
@@ -278,10 +338,12 @@ docker compose -f compose.shared.yml exec -T app node -e \
   secret, limit ticket, throttle, error messages (`src/lib/auth`, `src/services/auth`, `src/features/account`), the
   entitlement rule, and **real Better Auth on an in-memory SQLite**: sign-up/sign-in, generic errors, session limit
   (5th refused, expired not counted, per user, plan-dependent), cookies and base path, CSRF, disabled endpoints, mail
-  verification and reset, deletion, no self-service plan changes (`auth.test.ts`), plus the route wrapper
-  (`handler.test.ts`: base path, throttle, IP cap, session-limit ticket and sign-out, IDOR).
+  verification and reset, deletion, no self-service plan changes, redirect targets limited to the app, the Referer rule,
+  pre-registered Facebook identities, uniform sign-up, the forced session race and the mail cap (`auth.test.ts`), the
+  redirect/Referer helpers and the bounded counters (`config.test.ts`), plus the route wrapper (`handler.test.ts`: base
+  path, throttle incl. byte-order-mark and content-type bypasses, IP cap, session-limit ticket and sign-out, IDOR).
 - Browser (Playwright, `tests/e2e/account.spec.ts`, production build; the config starts the server with a throwaway
-  `AUTH_SECRET` and database): header menu, sign-up → account page → sign-out → sign-in → rename → delete, sessions
+  `AUTH_SECRET` and database): header menu, sign-up → sign-in → account page → sign-out → sign-in → rename → delete, sessions
   across two browsers, the Enterprise 5th-session flow, open-redirect attempts, no tokens in JSON, noindex, buttons
   hidden for unconfigured providers. Also run with `NEXT_PUBLIC_BASE_PATH=/pdf-nova`:
   `NEXT_PUBLIC_BASE_PATH=/pdf-nova npm run build` then the same command with the variable set.
@@ -299,4 +361,4 @@ docker compose -f compose.shared.yml exec -T app node -e \
   before running several instances.
 - No CAPTCHA and no breached-password (Have I Been Pwned) lookup; the blocklist is a short built-in list.
 - "Last active" in the sessions list is updated about once a day.
-- The 4-session limit has the small race described above.
+- No subdomain: see [Shared domain](#shared-domain-what-is-and-is-not-protected) for what that leaves open.

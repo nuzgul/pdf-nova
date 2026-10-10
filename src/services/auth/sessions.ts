@@ -2,7 +2,7 @@ import 'server-only';
 import { describeDevice, describeIp } from '@/lib/auth/devices';
 import { ApiError } from '@/services/api/errors';
 import { getAuth, getAuthStatus } from './instance';
-import { trustedOriginsFor } from './config';
+import { refererOutsideApp, trustedOriginsFor } from './config';
 
 /** A session as shown to its owner. The session token is deliberately not part of it. */
 export interface SessionSummary {
@@ -66,13 +66,19 @@ export async function findUserPlan(userId: string): Promise<unknown> {
 
 /**
  * State-changing account routes accept only requests whose Origin is this site (CSRF defence in depth
- * next to SameSite=Lax cookies). Browsers always send Origin on fetch POST/DELETE.
+ * next to SameSite=Lax cookies). Browsers always send Origin on fetch POST/DELETE. The site shares its
+ * origin with other apps, so a Referer that points at one of them (not under our base path) is refused too;
+ * see docs/ACCOUNTS.md for what this does not cover.
  */
 export function assertSameOrigin(request: Request): void {
   const status = getAuthStatus();
   if (!status.configured) throw new ApiError('NOT_CONFIGURED', 'Accounts are not set up on this site yet.');
   const origin = request.headers.get('origin');
-  if (!origin || !trustedOriginsFor(status.settings, request).includes(origin)) {
+  if (
+    !origin ||
+    !trustedOriginsFor(status.settings, request).includes(origin) ||
+    refererOutsideApp(request.headers.get('referer'), status.settings)
+  ) {
     throw new ApiError('FORBIDDEN', 'This request did not come from the site.');
   }
 }

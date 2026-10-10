@@ -42,12 +42,20 @@ function nextRequest(
   });
 }
 
-const signUp = (h: { handleAuthRequest: (r: Request) => Promise<Response> }, email: string) =>
+type Handler = { handleAuthRequest: (r: Request) => Promise<Response> };
+
+const signUp = (h: Handler, email: string) =>
   h.handleAuthRequest(
     nextRequest('/api/auth/sign-up/email', { body: { name: 'Test', email, password: PASSWORD } }),
   );
 
 const signInBody = (email: string, password: string) => ({ body: { email, password } });
+
+/** Sign-up never signs anyone in: this creates the account, then signs in and returns that response. */
+async function signUpAndIn(h: Handler, email: string) {
+  expect((await signUp(h, email)).status).toBe(200);
+  return h.handleAuthRequest(nextRequest('/api/auth/sign-in/email', signInBody(email, PASSWORD)));
+}
 
 describe('withBasePathInUrl', () => {
   it('leaves URLs alone at the domain root', () => {
@@ -108,9 +116,9 @@ describe('handleAuthRequest', () => {
     });
   });
 
-  it('works under a folder: sign-up sets a Secure cookie scoped to that folder', async () => {
+  it('works under a folder: sign-in sets a Secure cookie scoped to that folder', async () => {
     const h = await load({ AUTH_SECRET: SECRET });
-    const response = await signUp(h, 'jane@example.com');
+    const response = await signUpAndIn(h, 'jane@example.com');
     expect(response.status).toBe(200);
     const cookie = response.headers.getSetCookie().find((c) => c.includes('session_token'))!;
     expect(cookie).toMatch(/^__Secure-pdfnova\.session_token=/);
@@ -122,7 +130,7 @@ describe('handleAuthRequest', () => {
 
   it('works at the domain root too', async () => {
     const h = await load({ AUTH_SECRET: SECRET }, { basePath: '' });
-    const response = await signUp(h, 'jane@example.com');
+    const response = await signUpAndIn(h, 'jane@example.com');
     expect(response.status).toBe(200);
     expect(response.headers.getSetCookie().find((c) => c.includes('session_token'))).toMatch(/Path=\/(;|$)/i);
   });
@@ -183,14 +191,77 @@ describe('handleAuthRequest', () => {
   });
 });
 
+describe('the per-email throttle cannot be sidestepped', () => {
+  const raw = (body: BodyInit, headers: Record<string, string> = { 'content-type': 'application/json' }) =>
+    new Request(`${ORIGIN}/api/auth/sign-in/email`, {
+      method: 'POST',
+      headers: { origin: ORIGIN, ...headers },
+      body,
+    });
+  const credentials = (email: string, password: string) => JSON.stringify({ email, password });
+  const BOM = String.fromCharCode(0xfeff); // what some editors and clients put in front of UTF-8 text
+
+  it('counts sign-ins whose JSON starts with a byte-order mark (Better Auth strips it, so must we)', async () => {
+    const h = await load({ AUTH_SECRET: SECRET });
+    await signUp(h, 'victim@example.com');
+    const attempt = (password: string) =>
+      h.handleAuthRequest(raw(`${BOM}${credentials('victim@example.com', password)}`));
+    for (let i = 0; i < 10; i++) expect((await attempt(`wrong guess ${i}`)).status).toBe(401);
+    expect((await attempt(PASSWORD)).status).toBe(429);
+    // The plain request for the same address shares the counter.
+    const plain = await h.handleAuthRequest(
+      nextRequest('/api/auth/sign-in/email', signInBody('victim@example.com', PASSWORD)),
+    );
+    expect(plain.status).toBe(429);
+  });
+
+  it.each([
+    ['application/x-www-form-urlencoded', 'email=victim%40example.com&password=guess'],
+    ['text/plain', credentials('victim@example.com', 'guess')],
+    ['multipart/form-data; boundary=x', '--x--'],
+    ['application/jsonx', credentials('victim@example.com', 'guess')],
+  ])('refuses a sign-in sent as %s (415) instead of letting it past the counter', async (type, body) => {
+    const h = await load({ AUTH_SECRET: SECRET });
+    await signUp(h, 'victim@example.com');
+    const response = await h.handleAuthRequest(raw(body, { 'content-type': type }));
+    expect(response.status).toBe(415);
+  });
+
+  it('refuses a sign-in without a content type', async () => {
+    const h = await load({ AUTH_SECRET: SECRET });
+    const body = new TextEncoder().encode(credentials('victim@example.com', 'guess'));
+    expect((await h.handleAuthRequest(raw(body, {}))).status).toBe(415);
+  });
+
+  it('accepts the usual JSON content type with a charset', async () => {
+    const h = await load({ AUTH_SECRET: SECRET });
+    await signUp(h, 'jane@example.com');
+    const response = await h.handleAuthRequest(
+      raw(credentials('jane@example.com', PASSWORD), { 'content-type': 'Application/JSON; charset=UTF-8' }),
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it.each([
+    ['no email', JSON.stringify({ password: 'guess' })],
+    ['an email that is not text', JSON.stringify({ email: 42, password: 'guess' })],
+    ['a body that is not JSON', 'not json'],
+    ['an empty object', '{}'],
+    ['an email that is far too long', credentials(`${'a'.repeat(400)}@example.com`, 'guess')],
+  ])('answers 400 to a sign-in with %s (nothing to count the attempt against)', async (_label, body) => {
+    const h = await load({ AUTH_SECRET: SECRET });
+    expect((await h.handleAuthRequest(raw(body))).status).toBe(400);
+  });
+});
+
 describe('session limit flow (Enterprise)', () => {
   async function enterpriseUserAtLimit() {
     const h = await load({ AUTH_SECRET: SECRET });
     await signUp(h, 'boss@example.com');
-    await signUp(h, 'bystander@example.com');
+    await signUpAndIn(h, 'bystander@example.com'); // one session of somebody else
     const db = new DatabaseSync(h.dbPath);
     db.prepare('UPDATE user SET plan = ? WHERE email = ?').run('enterprise', 'boss@example.com');
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       const response = await h.handleAuthRequest(
         nextRequest('/api/auth/sign-in/email', signInBody('boss@example.com', PASSWORD)),
       );
@@ -266,6 +337,19 @@ describe('session limit flow (Enterprise)', () => {
     expect((await h.limit.DELETE(asHolder('DELETE', { id: listing.sessions[0]!.id }, null))).status).toBe(
       403,
     );
+
+    // ...nor a page of another app on the same domain (its Origin is ours, its Referer is not under /pdf-nova).
+    const sibling = new Request(`${ORIGIN}/api/account/session-limit`, {
+      method: 'DELETE',
+      headers: {
+        cookie: ticket,
+        'content-type': 'application/json',
+        origin: ORIGIN,
+        referer: `${ORIGIN}/kachouri/?p=1`,
+      },
+      body: JSON.stringify({ id: listing.sessions[0]!.id }),
+    });
+    expect((await h.limit.DELETE(sibling)).status).toBe(403);
 
     // Without the ticket there is nothing to list.
     expect((await h.limit.GET(new Request(`${ORIGIN}/api/account/session-limit`))).status).toBe(401);

@@ -28,6 +28,7 @@ const BY_CODE: Record<string, string> = {
   CREDENTIAL_ACCOUNT_NOT_FOUND:
     'This account has no password. Sign in with the provider you used to create it.',
   INVALID_ORIGIN: 'This request did not come from the site. Reload the page and try again.',
+  INVALID_REDIRECT: 'This request did not come from the site. Reload the page and try again.',
   CROSS_SITE_NAVIGATION_LOGIN_BLOCKED:
     'This request did not come from the site. Reload the page and try again.',
 };
