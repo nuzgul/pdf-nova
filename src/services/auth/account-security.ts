@@ -41,6 +41,14 @@ function describe(error: unknown): ApiError | null {
       return new ApiError('FORBIDDEN', body.message ?? 'You already have the maximum number of sessions.');
     case 'UNAUTHORIZED':
       return new ApiError('UNAUTHORIZED', 'Sign in again to continue.');
+    case 'PASSWORD_REQUIRED':
+      return new ApiError('BAD_REQUEST', 'Enter your password to delete your account.');
+    case 'SESSION_EXPIRED':
+    case 'SESSION_NOT_FRESH':
+      return new ApiError(
+        'FORBIDDEN',
+        `For your security, sign in again and retry within ${FRESH_SESSION_MINUTES} minutes.`,
+      );
     case 'TOTP_NOT_ENABLED':
     case 'TWO_FACTOR_NOT_ENABLED':
     case 'BACKUP_CODES_NOT_ENABLED':
@@ -98,6 +106,39 @@ export function looksLikeTotp(code: string): boolean {
   return /^\d{6}$/.test(code.replace(/\s+/g, ''));
 }
 
+const NEED_CODE = 'Enter a code from your authenticator app, or a backup code.';
+
+/** The password of the signed-in person. A wrong one counts against the account's hourly allowance (`twoFactorThrottle`). */
+async function verifyOwnPassword(
+  auth: Auth,
+  headers: Headers,
+  userId: string,
+  password: string,
+): Promise<void> {
+  try {
+    await auth.api.verifyPassword({ headers, body: { password } });
+  } catch (error) {
+    if (isAPIError(error)) twoFactorThrottle.recordFailure(userId);
+    throw describe(error) ?? error;
+  }
+}
+
+/**
+ * A current authenticator code or an unused backup code of the signed-in person. The Better Auth hooks count a wrong
+ * code against the account's allowance, forget the count after a right one, and refuse a TOTP code that was already
+ * used (`totp-replay.ts`).
+ */
+async function checkSecondFactor(auth: Auth, headers: Headers, code: unknown): Promise<void> {
+  if (typeof code !== 'string' || code.trim().length === 0 || code.length > 64)
+    throw new ApiError('BAD_REQUEST', NEED_CODE);
+  const cleaned = code.trim();
+  if (looksLikeTotp(cleaned)) {
+    await attempt(() => auth.api.verifyTOTP({ headers, body: { code: cleaned.replace(/\s+/g, '') } }));
+  } else {
+    await attempt(() => auth.api.verifyBackupCode({ headers, body: { code: cleaned } }));
+  }
+}
+
 /**
  * Turns two-factor sign-in off. Needs the password AND a current code (authenticator or backup), so a session on
  * its own, or a stolen password on its own, is not enough. Wrong passwords and wrong codes both count against the
@@ -113,25 +154,48 @@ export async function disableTwoFactorWithCode(
   if (typeof password !== 'string' || password.length === 0 || password.length > 128)
     throw new ApiError('BAD_REQUEST', 'Enter your password.');
   if (typeof code !== 'string' || code.trim().length === 0 || code.length > 64)
-    throw new ApiError('BAD_REQUEST', 'Enter a code from your authenticator app, or a backup code.');
+    throw new ApiError('BAD_REQUEST', NEED_CODE);
   if (twoFactorThrottle.retryAfter(userId) > 0) throw new ApiError('RATE_LIMITED', TOO_MANY);
-
   // Password first, so a wrong one never uses up a backup code.
-  try {
-    await auth.api.verifyPassword({ headers, body: { password } });
-  } catch (error) {
-    if (isAPIError(error)) twoFactorThrottle.recordFailure(userId);
-    throw describe(error) ?? error;
-  }
-  const cleaned = code.trim();
-  // The Better Auth hooks count a wrong code (and forget the count after a right one).
-  if (looksLikeTotp(cleaned)) {
-    await attempt(() => auth.api.verifyTOTP({ headers, body: { code: cleaned.replace(/\s+/g, '') } }));
-  } else {
-    await attempt(() => auth.api.verifyBackupCode({ headers, body: { code: cleaned } }));
-  }
+  await verifyOwnPassword(auth, headers, userId, password);
+  await checkSecondFactor(auth, headers, code);
   const result = await attempt(() =>
     auth.api.disableTwoFactor({ headers, body: { password }, returnHeaders: true }),
+  );
+  return result.headers;
+}
+
+/**
+ * Deletes the signed-in account for good. An account with a password asks for it; an account with two-factor on ALSO
+ * needs a current authenticator or backup code, so a stolen password plus a stolen session cannot erase it. (An account
+ * without a password needs a sign-in from the last 10 minutes instead, which Better Auth checks.) Wrong passwords and
+ * codes count against the account's hourly allowance. Returns the headers to send back: they clear the session cookie.
+ */
+export async function deleteAccountWithChecks(
+  auth: Auth,
+  headers: Headers,
+  session: Pick<AccountSession, 'user'>,
+  input: { password: unknown; code: unknown },
+): Promise<Headers> {
+  const { id: userId, twoFactorEnabled } = session.user;
+  const { password, code } = input;
+  const hasPassword = (await attempt(() => auth.api.listUserAccounts({ headers }))).some(
+    (account) => account.providerId === 'credential',
+  );
+  if (hasPassword && (typeof password !== 'string' || password.length === 0 || password.length > 128))
+    throw new ApiError('BAD_REQUEST', 'Enter your password to delete your account.');
+  if (twoFactorEnabled && (typeof code !== 'string' || code.trim().length === 0 || code.length > 64))
+    throw new ApiError('BAD_REQUEST', NEED_CODE);
+  if (twoFactorThrottle.retryAfter(userId) > 0) throw new ApiError('RATE_LIMITED', TOO_MANY);
+
+  if (hasPassword) await verifyOwnPassword(auth, headers, userId, password as string);
+  if (twoFactorEnabled) await checkSecondFactor(auth, headers, code);
+  const result = await attempt(() =>
+    auth.api.deleteUser({
+      headers,
+      body: hasPassword ? { password: password as string } : {},
+      returnHeaders: true,
+    }),
   );
   return result.headers;
 }

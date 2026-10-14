@@ -198,6 +198,7 @@ test('sign up, view the account, sign out, sign in, rename, delete — then the 
   // Deleting needs the right password.
   await page.getByRole('button', { name: 'Delete my account…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Delete this account?' });
+  await expect(dialog.getByLabel('Authenticator or backup code')).toHaveCount(0); // no two-factor: no code asked
   await dialog.getByLabel('Confirm with your password').fill('wrong password here');
   await dialog.getByRole('button', { name: 'Delete account' }).click();
   await expect(dialog.getByRole('alert')).toHaveText('That password is not correct.');
@@ -578,7 +579,12 @@ test('two-factor: set up with a QR code, sign in with a code and with a backup c
     await laptop.page.getByLabel('Authentication code').fill('000000');
     await laptop.page.getByRole('button', { name: 'Verify and sign in' }).click();
     await expect(laptop.page.locator('#main [role="alert"]')).toContainText('not correct');
+    // A code is good once: the one that turned it on is spent, so the next window's code is used here.
+    const laptopCode = totpCode(secret, { stepOffset: 1 });
     await laptop.page.getByLabel('Authentication code').fill(totpCode(secret));
+    await laptop.page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(laptop.page.locator('#main [role="alert"]')).toContainText('not correct');
+    await laptop.page.getByLabel('Authentication code').fill(laptopCode);
     await laptop.page.getByRole('button', { name: 'Verify and sign in' }).click();
     await expect(laptop.page).toHaveURL(/\/account$/);
     await expect(laptop.page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
@@ -590,6 +596,11 @@ test('two-factor: set up with a QR code, sign in with a code and with a backup c
     await phone.page.getByRole('button', { name: 'Verify and sign in' }).click();
     await expect(phone.page).toHaveURL(/\/account$/);
     await signIn(stranger.page, email);
+    // The code the laptop just used cannot be used again (a replay), even though it is still within its window.
+    await stranger.page.getByLabel('Authentication code').fill(laptopCode);
+    await stranger.page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(stranger.page.locator('#main [role="alert"]')).toContainText('not correct');
+    expect((await stranger.context.cookies()).find((c) => c.name.endsWith('session_token'))).toBeUndefined();
     await stranger.page.getByRole('button', { name: 'Use a backup code instead' }).click();
     await stranger.page.getByLabel('Backup code').fill(backupCodes[0]!);
     await stranger.page.getByRole('button', { name: 'Verify and sign in' }).click();
@@ -623,7 +634,8 @@ test('two-factor: set up with a QR code, sign in with a code and with a backup c
   await panel.getByLabel('Authenticator or backup code').fill('000000');
   await panel.getByRole('button', { name: 'Turn off two-factor' }).click();
   await expect(panel.getByRole('alert')).toContainText('not correct');
-  await panel.getByLabel('Authenticator or backup code').fill(totpCode(secret));
+  // (A backup code here: the authenticator's codes of this half minute are spent by the sign-ins above.)
+  await panel.getByLabel('Authenticator or backup code').fill(fresh[0]!);
   await panel.getByRole('button', { name: 'Turn off two-factor' }).click();
   await expect(panel).toContainText('Two-factor sign-in is off.');
   await expect(panel.getByRole('button', { name: 'Set up two-factor sign-in' })).toBeVisible();
@@ -775,4 +787,49 @@ test('the sign-in page can open straight on the second step (a provider sign-in 
   await expect(page.locator('#main [role="alert"]').first()).toContainText('Sign in again');
   await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
   expect((await page.context().cookies()).find((c) => c.name.endsWith('session_token'))).toBeUndefined();
+});
+
+test('deleting an account with two-factor on also asks for a code', async ({ page }) => {
+  const email = uniqueEmail('2fa-delete');
+  await signUpAndSignIn(page, 'Delete Two Factor', email);
+  await expect(page).toHaveURL(/\/account$/);
+
+  // Turn two-factor on (the code that does it is spent, so the deletion below uses the next window's).
+  const panel = page.getByTestId('two-factor');
+  await panel.getByRole('button', { name: 'Set up two-factor sign-in' }).click();
+  await panel.getByLabel('Confirm with your password').fill(PASSWORD);
+  await panel.getByRole('button', { name: 'Continue' }).click();
+  await panel.getByRole('img', { name: 'QR code for your authenticator app' }).waitFor();
+  const secret = ((await panel.getByTestId('totp-key').textContent()) ?? '').replace(/\s+/g, '');
+  await panel.getByLabel('6-digit code').fill(totpCode(secret));
+  await panel.getByRole('button', { name: 'Turn on' }).click();
+  await panel.getByLabel('I have saved my backup codes').check();
+  await panel.getByRole('button', { name: 'Done' }).click();
+  await expect(panel).toContainText('You have 10 unused backup codes.');
+
+  await page.getByRole('button', { name: 'Delete my account…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Delete this account?' });
+  const code = dialog.getByLabel('Authenticator or backup code');
+  await expect(code).toBeVisible();
+  // The password alone is not enough: the code field is required, and a wrong code is refused by the server.
+  await dialog.getByLabel('Confirm with your password').fill(PASSWORD);
+  await dialog.getByRole('button', { name: 'Delete account' }).click();
+  await expect(code).toBeFocused(); // the browser stops the form: a code is required
+  await code.fill('000000');
+  await dialog.getByRole('button', { name: 'Delete account' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('not correct');
+  // The same code that turned two-factor on is spent as well.
+  await code.fill(totpCode(secret));
+  await dialog.getByRole('button', { name: 'Delete account' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('not correct');
+  await expect(page).toHaveURL(/\/account$/);
+
+  await code.fill(totpCode(secret, { stepOffset: 1 }));
+  await dialog.getByRole('button', { name: 'Delete account' }).click();
+  await expectHome(page);
+  await page.waitForLoadState('load');
+
+  // The account is gone.
+  await signIn(page, email);
+  await expect(page.locator('#main [role="alert"]')).toHaveText('Incorrect email or password.');
 });

@@ -1,9 +1,9 @@
 import { betterAuth } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { secretFromUri, totpCode } from '../../../tests/support/totp';
 import { ApiError } from '@/services/api/errors';
-import { disableTwoFactorWithCode, setAccountPassword } from './account-security';
+import { deleteAccountWithChecks, disableTwoFactorWithCode, setAccountPassword } from './account-security';
 import { type Auth, buildAuthOptions } from './auth';
 import { resolveAuthSettings } from './config';
 import { openAuthDatabase } from './database';
@@ -158,11 +158,9 @@ async function startSignIn(ctx: Ctx, email: string) {
 }
 
 function session(ctx: Ctx, email: string, extra: Partial<AccountSession> = {}): AccountSession {
-  const row = ctx.db.prepare('SELECT id, name, emailVerified FROM user WHERE email = ?').get(email) as {
-    id: string;
-    name: string;
-    emailVerified: number;
-  };
+  const row = ctx.db
+    .prepare('SELECT id, name, emailVerified, twoFactorEnabled FROM user WHERE email = ?')
+    .get(email) as { id: string; name: string; emailVerified: number; twoFactorEnabled: number | null };
   return {
     sessionId: 'unused',
     signedInAt: Date.now(),
@@ -171,17 +169,27 @@ function session(ctx: Ctx, email: string, extra: Partial<AccountSession> = {}): 
       name: row.name,
       email,
       emailVerified: row.emailVerified === 1,
-      twoFactorEnabled: false,
+      twoFactorEnabled: row.twoFactorEnabled === 1,
       planId: 'free',
     },
     ...extra,
   };
 }
 
+// The clock is ours: a code is good once, so every test that needs another code moves it on one 30-second step.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+});
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
+
+/** The authenticator's next code: one 30-second step later than the last one this test used. */
+function freshCode(secret: string) {
+  vi.setSystemTime(Date.now() + 30_000);
+  return totpCode(secret);
+}
 
 describe('turning two-factor on', () => {
   it('needs the password, shows an authenticator address and ten backup codes, and is not on until a code is checked', async () => {
@@ -263,7 +271,7 @@ describe('turning two-factor on', () => {
     const ctx = await setup();
     const { device, secret } = await accountWithTwoFactor(ctx);
     const response = await device.fetch('/two-factor/verify-totp', {
-      body: { code: totpCode(secret), trustDevice: true },
+      body: { code: freshCode(secret), trustDevice: true },
     });
     expect(response.status).toBe(400);
     expect((await body(response)).code).toBe('TRUST_DEVICE_UNAVAILABLE');
@@ -307,7 +315,7 @@ describe('signing in with two-factor', () => {
     expect((await body(wrong)).code).toBe('INVALID_CODE');
     expect(device.sessionCookie).toBeUndefined();
 
-    const right = await device.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } });
+    const right = await device.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } });
     expect(right.status).toBe(200);
     expect(device.sessionCookie).toBeDefined();
     expect((await ctx.auth.api.getSession({ headers: device.headers }))?.user.email).toBe(email);
@@ -317,13 +325,13 @@ describe('signing in with two-factor', () => {
     const stale = new Device(ctx.auth);
     expect((await stale.signIn(email)).status).toBe(200);
     const cookieBefore = stale.cookie;
-    expect((await stale.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } })).status).toBe(
+    expect((await stale.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } })).status).toBe(
       200,
     );
     const replay = new Device(ctx.auth);
     for (const [name, value] of cookieBefore.split('; ').map((pair) => pair.split('=') as [string, string]))
       replay.jar.set(name, value);
-    const replayed = await replay.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } });
+    const replayed = await replay.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } });
     expect(replayed.status).toBe(401);
     expect(replay.sessionCookie).toBeUndefined();
   });
@@ -372,14 +380,13 @@ describe('signing in with two-factor', () => {
     for (let i = 0; i < 5; i++)
       expect((await device.fetch('/two-factor/verify-totp', { body: { code: '111111' } })).status).toBe(401);
     // Even the right code is refused now: this challenge is dead.
-    const dead = await device.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } });
+    const dead = await device.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } });
     expect(dead.status).toBeGreaterThanOrEqual(400);
     expect(device.sessionCookie).toBeUndefined();
     expect((await startSignIn(ctx, email)).response.status).toBe(200);
   });
 
   it('limits wrong codes per account to ten an hour, beyond Better Auth’s own 15-minute lock', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
     const ctx = await setup();
     const { email, secret } = await accountWithTwoFactor(ctx);
     const id = userId(ctx, email);
@@ -397,7 +404,7 @@ describe('signing in with two-factor', () => {
     ctx.db.prepare('UPDATE twoFactor SET lockedUntil = NULL, failedVerificationCount = 0').run();
 
     const { device } = await startSignIn(ctx, email);
-    const refused = await device.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } });
+    const refused = await device.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } });
     expect(refused.status).toBe(429);
     expect((await body(refused)).code).toBe('TOO_MANY_ATTEMPTS');
     expect(device.sessionCookie).toBeUndefined();
@@ -407,7 +414,7 @@ describe('signing in with two-factor', () => {
     // An hour later the allowance is back.
     vi.setSystemTime(Date.now() + 61 * 60_000);
     const later = (await startSignIn(ctx, email)).device;
-    expect((await later.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } })).status).toBe(
+    expect((await later.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } })).status).toBe(
       200,
     );
     expect(twoFactorThrottle.retryAfter(id)).toBe(0);
@@ -421,9 +428,89 @@ describe('signing in with two-factor', () => {
       for (let i = 0; i < 5; i++) await device.fetch('/two-factor/verify-totp', { body: { code: '333333' } });
     }
     const { device } = await startSignIn(ctx, email);
-    const locked = await device.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } });
+    const locked = await device.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } });
     expect(locked.status).toBe(429);
     expect(device.sessionCookie).toBeUndefined();
+  });
+
+  it('accepts a code once: the same code again is refused, the next window’s code works', async () => {
+    const ctx = await setup();
+    const { email, secret } = await accountWithTwoFactor(ctx);
+    const verify = (device: Device, code: string) =>
+      device.fetch('/two-factor/verify-totp', { body: { code } });
+
+    const code = freshCode(secret);
+    const first = (await startSignIn(ctx, email)).device;
+    expect((await verify(first, code)).status).toBe(200);
+
+    const again = (await startSignIn(ctx, email)).device;
+    const replay = await verify(again, code);
+    expect(replay.status).toBe(401);
+    expect((await body(replay)).code).toBe('INVALID_CODE');
+    expect(again.sessionCookie).toBeUndefined();
+    // The challenge is still alive (a replay is just a wrong code), and the next window's code opens it.
+    expect((await verify(again, freshCode(secret))).status).toBe(200);
+    expect(again.sessionCookie).toBeDefined();
+  });
+
+  it('remembers the last accepted time step: the code that turned it on, older codes and the same step are all spent', async () => {
+    const ctx = await setup();
+    const { email, secret } = await accountWithTwoFactor(ctx); // the set-up code used the current step
+    const row = () =>
+      ctx.db.prepare('SELECT lastUsedStep AS step FROM twoFactor').get() as { step: number | null };
+    expect(row().step).toBe(Math.floor(Date.now() / 30_000));
+    const attempt = async (code: string) => {
+      const { device } = await startSignIn(ctx, email);
+      return (await device.fetch('/two-factor/verify-totp', { body: { code } })).status;
+    };
+    expect(await attempt(totpCode(secret))).toBe(401); // the set-up code, again
+    expect(await attempt(totpCode(secret, { stepOffset: -1 }))).toBe(401); // older
+    // A code of the next step is accepted (a phone clock may run up to a step fast), and spends everything before it.
+    const next = totpCode(secret, { stepOffset: 1 });
+    expect(await attempt(next)).toBe(200);
+    expect(row().step).toBe(Math.floor(Date.now() / 30_000) + 1);
+    expect(await attempt(next)).toBe(401);
+    expect(await attempt(totpCode(secret))).toBe(401);
+  });
+
+  it('lets only one of two requests with the same code through', async () => {
+    const ctx = await setup();
+    const { email, secret } = await accountWithTwoFactor(ctx);
+    const one = (await startSignIn(ctx, email)).device;
+    const two = (await startSignIn(ctx, email)).device;
+    const code = freshCode(secret);
+    const answers = await Promise.all(
+      [one, two].map((device) => device.fetch('/two-factor/verify-totp', { body: { code } })),
+    );
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 401]);
+    expect([one, two].filter((device) => device.sessionCookie).length).toBe(1);
+  });
+
+  it('does not let a code that signed somebody in turn two-factor off or delete the account', async () => {
+    const ctx = await setup();
+    const { email, device, secret } = await accountWithTwoFactor(ctx);
+    const code = freshCode(secret);
+    const other = (await startSignIn(ctx, email)).device;
+    expect((await other.fetch('/two-factor/verify-totp', { body: { code } })).status).toBe(200);
+
+    const id = userId(ctx, email);
+    const off = await disableTwoFactorWithCode(ctx.auth, device.headers, id, {
+      password: PASSWORD,
+      code,
+    }).catch((e) => e);
+    expect((off as ApiError).message).toMatch(/not correct/);
+    const gone = await deleteAccountWithChecks(ctx.auth, device.headers, session(ctx, email), {
+      password: PASSWORD,
+      code,
+    }).catch((e) => e);
+    expect((gone as ApiError).message).toMatch(/not correct/);
+    expect(twoFactorEnabled(ctx, email)).toBe(true);
+    // The next code works for either.
+    await disableTwoFactorWithCode(ctx.auth, device.headers, id, {
+      password: PASSWORD,
+      code: freshCode(secret),
+    });
+    expect(twoFactorEnabled(ctx, email)).toBe(false);
   });
 
   it('regenerated backup codes replace the old ones, and need the password', async () => {
@@ -464,13 +551,13 @@ describe('turning two-factor off', () => {
       return error as ApiError;
     };
 
-    expect((await refuse({ password: 'wrong wrong wrong', code: totpCode(secret) })).message).toMatch(
+    expect((await refuse({ password: 'wrong wrong wrong', code: freshCode(secret) })).message).toMatch(
       /password/i,
     );
     // The wrong password did not use up the backup code.
     expect((await refuse({ password: PASSWORD, code: '000000' })).message).toMatch(/code/i);
     await refuse({ password: PASSWORD, code: '' }, 'BAD_REQUEST');
-    await refuse({ password: '', code: totpCode(secret) }, 'BAD_REQUEST');
+    await refuse({ password: '', code: freshCode(secret) }, 'BAD_REQUEST');
     await refuse({ password: PASSWORD, code: 'AAAAA-BBBBB' });
 
     const headers = await disableTwoFactorWithCode(ctx.auth, device.headers, id, {
@@ -504,9 +591,10 @@ describe('turning two-factor off', () => {
   it('turns off with an authenticator code too', async () => {
     const ctx = await setup();
     const { email, device, secret } = await accountWithTwoFactor(ctx);
+    const code = freshCode(secret);
     await disableTwoFactorWithCode(ctx.auth, device.headers, userId(ctx, email), {
       password: PASSWORD,
-      code: ` ${totpCode(secret).slice(0, 3)} ${totpCode(secret).slice(3)} `,
+      code: ` ${code.slice(0, 3)} ${code.slice(3)} `,
     });
     expect(twoFactorEnabled(ctx, email)).toBe(false);
   });
@@ -522,7 +610,7 @@ describe('turning two-factor off', () => {
       }).catch(() => undefined);
     const blocked = await disableTwoFactorWithCode(ctx.auth, device.headers, id, {
       password: PASSWORD,
-      code: totpCode(secret),
+      code: freshCode(secret),
     }).catch((e) => e);
     expect((blocked as ApiError).code).toBe('RATE_LIMITED');
     expect(twoFactorEnabled(ctx, email)).toBe(true);
@@ -545,13 +633,13 @@ describe('two-factor and the plan’s session limit', () => {
     const device = devices[3]!;
     const enabled = await body(await device.fetch('/two-factor/enable', { body: { password: PASSWORD } }));
     const secret = secretFromUri(enabled.totpURI as string);
-    const verified = await device.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } });
+    const verified = await device.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } });
     expect(verified.status).toBe(200);
     expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(4);
 
     await disableTwoFactorWithCode(ctx.auth, device.headers, userId(ctx, email), {
       password: PASSWORD,
-      code: totpCode(secret),
+      code: freshCode(secret),
     });
     expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(4);
     expect(twoFactorEnabled(ctx, email)).toBe(false);
@@ -575,7 +663,14 @@ describe('upgrading a database from before two-factor existed', () => {
     const auth = await createMigratedAuth(settings, db);
     expect(columns('user')).toContain('twoFactorEnabled');
     expect(columns('twoFactor')).toEqual(
-      expect.arrayContaining(['userId', 'secret', 'backupCodes', 'verified', 'failedVerificationCount']),
+      expect.arrayContaining([
+        'userId',
+        'secret',
+        'backupCodes',
+        'verified',
+        'failedVerificationCount',
+        'lastUsedStep',
+      ]),
     );
     const ctx = { auth, db, settings } as Ctx;
     const row = db.prepare('SELECT twoFactorEnabled AS on_ FROM user').get() as { on_: number | null };
@@ -587,15 +682,126 @@ describe('upgrading a database from before two-factor existed', () => {
   });
 });
 
-describe('accounts and their two-factor data', () => {
-  it('removes the secret and backup codes with the account', async () => {
+describe('deleting an account', () => {
+  const refusal = (promise: Promise<unknown>) =>
+    promise.then(
+      () => undefined,
+      (e: ApiError) => e,
+    );
+  const accounts = (ctx: Ctx, email: string) =>
+    count(ctx, 'SELECT COUNT(*) AS n FROM user WHERE email = ?', email);
+
+  it('with two-factor on needs a code as well as the password, and removes the secret and codes with the account', async () => {
+    const ctx = await setup();
+    const { email, device, secret } = await accountWithTwoFactor(ctx);
+    const current = () => session(ctx, email);
+    expect(current().user.twoFactorEnabled).toBe(true);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM twoFactor')).toBe(1);
+
+    const noCode = await refusal(
+      deleteAccountWithChecks(ctx.auth, device.headers, current(), { password: PASSWORD, code: undefined }),
+    );
+    expect(noCode).toMatchObject({ code: 'BAD_REQUEST' });
+    expect(noCode?.message).toMatch(/code/);
+    const noPassword = await refusal(
+      deleteAccountWithChecks(ctx.auth, device.headers, current(), { password: '', code: freshCode(secret) }),
+    );
+    expect(noPassword?.message).toMatch(/password/i);
+    const wrongCode = await refusal(
+      deleteAccountWithChecks(ctx.auth, device.headers, current(), { password: PASSWORD, code: '000000' }),
+    );
+    expect(wrongCode?.message).toMatch(/not correct/);
+    const wrongPassword = await refusal(
+      deleteAccountWithChecks(ctx.auth, device.headers, current(), {
+        password: 'wrong wrong wrong',
+        code: freshCode(secret),
+      }),
+    );
+    expect(wrongPassword?.message).toMatch(/password is not correct/);
+    expect(accounts(ctx, email)).toBe(1);
+
+    const headers = await deleteAccountWithChecks(ctx.auth, device.headers, current(), {
+      password: PASSWORD,
+      code: freshCode(secret),
+    });
+    expect(accounts(ctx, email)).toBe(0);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM twoFactor')).toBe(0);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(0);
+    // The headers clear the browser's session cookie.
+    expect(headers.getSetCookie().some((cookie) => /session_token=;|Max-Age=0/i.test(cookie))).toBe(true);
+  });
+
+  it('accepts a backup code (once), and a wrong password does not use one up', async () => {
+    const ctx = await setup();
+    const { email, device, backupCodes } = await accountWithTwoFactor(ctx);
+    const wrongPassword = await refusal(
+      deleteAccountWithChecks(ctx.auth, device.headers, session(ctx, email), {
+        password: 'wrong wrong wrong',
+        code: backupCodes[0],
+      }),
+    );
+    expect(wrongPassword?.message).toMatch(/password is not correct/);
+    // The same backup code still works, because the password was checked first.
+    await deleteAccountWithChecks(ctx.auth, device.headers, session(ctx, email), {
+      password: PASSWORD,
+      code: backupCodes[0],
+    });
+    expect(accounts(ctx, email)).toBe(0);
+  });
+
+  it('without two-factor needs only the password', async () => {
+    const ctx = await setup();
+    const email = await register(ctx);
+    const device = new Device(ctx.auth);
+    await device.signIn(email);
+    const wrong = await refusal(
+      deleteAccountWithChecks(ctx.auth, device.headers, session(ctx, email), {
+        password: 'wrong wrong wrong',
+        code: undefined,
+      }),
+    );
+    expect(wrong?.message).toMatch(/password is not correct/);
+    const missing = await refusal(
+      deleteAccountWithChecks(ctx.auth, device.headers, session(ctx, email), {
+        password: undefined,
+        code: undefined,
+      }),
+    );
+    expect(missing?.message).toMatch(/Enter your password/);
+    expect(accounts(ctx, email)).toBe(1);
+    await deleteAccountWithChecks(ctx.auth, device.headers, session(ctx, email), {
+      password: PASSWORD,
+      code: undefined,
+    });
+    expect(accounts(ctx, email)).toBe(0);
+  });
+
+  it('counts wrong passwords and codes against the same hourly allowance', async () => {
+    const ctx = await setup();
+    const { email, device, secret } = await accountWithTwoFactor(ctx);
+    for (let i = 0; i < 10; i++)
+      await refusal(
+        deleteAccountWithChecks(ctx.auth, device.headers, session(ctx, email), {
+          password: i % 2 ? PASSWORD : 'wrong wrong wrong',
+          code: '999999',
+        }),
+      );
+    const blocked = await refusal(
+      deleteAccountWithChecks(ctx.auth, device.headers, session(ctx, email), {
+        password: PASSWORD,
+        code: freshCode(secret),
+      }),
+    );
+    expect(blocked?.code).toBe('RATE_LIMITED');
+    expect(accounts(ctx, email)).toBe(1);
+    twoFactorThrottle.recordSuccess(userId(ctx, email));
+  });
+
+  it('is not possible through Better Auth’s own route (it would only ask for the password)', async () => {
     const ctx = await setup();
     const { email, device } = await accountWithTwoFactor(ctx);
-    expect(count(ctx, 'SELECT COUNT(*) AS n FROM twoFactor')).toBe(1);
-    const gone = await device.fetch('/delete-user', { body: { password: PASSWORD } });
-    expect(gone.status).toBe(200);
-    expect(count(ctx, 'SELECT COUNT(*) AS n FROM twoFactor')).toBe(0);
-    expect(count(ctx, 'SELECT COUNT(*) AS n FROM user WHERE email = ?', email)).toBe(0);
+    expect((await device.fetch('/delete-user', { body: { password: PASSWORD } })).status).toBe(404);
+    expect(accounts(ctx, email)).toBe(1);
   });
 });
 
@@ -645,7 +851,7 @@ describe('social sign-in and two-factor', () => {
     await setAccountPassword(ctx.auth, first.headers, session(ctx, email), PASSWORD);
     const enabled = await body(await first.fetch('/two-factor/enable', { body: { password: PASSWORD } }));
     const secret = secretFromUri(enabled.totpURI as string);
-    expect((await first.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } })).status).toBe(
+    expect((await first.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } })).status).toBe(
       200,
     );
     expect(twoFactorEnabled(ctx as unknown as Ctx, email)).toBe(true);
@@ -660,9 +866,9 @@ describe('social sign-in and two-factor', () => {
     expect(count(ctx as unknown as Ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(1);
 
     expect((await second.fetch('/two-factor/verify-totp', { body: { code: '000000' } })).status).toBe(401);
-    expect((await second.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } })).status).toBe(
-      200,
-    );
+    expect(
+      (await second.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } })).status,
+    ).toBe(200);
     expect(second.sessionCookie).toBeDefined();
     expect((await ctx.auth.api.getSession({ headers: second.headers }))?.user.email).toBe(email);
   });
@@ -764,6 +970,48 @@ describe('adding a password to an account that has none', () => {
     );
     expect(error).toBeDefined();
     expect(count(ctx, "SELECT COUNT(*) AS n FROM account WHERE providerId = 'credential'")).toBe(0);
+  });
+});
+
+describe('deleting an account that has no password', () => {
+  async function providerOnly() {
+    stubGoogleToken();
+    const email = uniqueEmail();
+    const ctx = (await setupWithGoogle({
+      email,
+      name: 'Social Person',
+      sub: `g-${++counter}`,
+    })) as unknown as Ctx;
+    const device = new Device(ctx.auth);
+    await continueWithGoogle(device);
+    return { ctx, email, device };
+  }
+  const refusal = (promise: Promise<unknown>) =>
+    promise.then(
+      () => undefined,
+      (e: ApiError) => e,
+    );
+
+  it('needs a sign-in from the last ten minutes, and no code or password', async () => {
+    const { ctx, email, device } = await providerOnly();
+    vi.setSystemTime(Date.now() + 11 * 60_000);
+    const stale = await refusal(
+      deleteAccountWithChecks(ctx.auth, device.headers, session(ctx, email), {
+        password: undefined,
+        code: undefined,
+      }),
+    );
+    expect(stale?.code).toBe('FORBIDDEN');
+    expect(stale?.message).toMatch(/sign in again/);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM user WHERE email = ?', email)).toBe(1);
+
+    const fresh = new Device(ctx.auth);
+    await continueWithGoogle(fresh);
+    await deleteAccountWithChecks(ctx.auth, fresh.headers, session(ctx, email), {
+      password: undefined,
+      code: undefined,
+    });
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM user WHERE email = ?', email)).toBe(0);
   });
 });
 

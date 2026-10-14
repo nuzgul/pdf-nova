@@ -93,30 +93,31 @@ For each provider you finish, copy its two values into `.env` and restart.
 
 ## Architecture
 
-| Piece                                                                                            | What it does                                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/api/auth/[...all]/route.ts`                                                             | Serves Better Auth at `/api/auth`.                                                                                                                               |
-| `src/services/auth/handler.ts`                                                                   | Wraps it: per-IP cap, trusted client IP, per-email failed-sign-in throttle (sign-in is JSON-only), session-limit ticket cookie, base path.                       |
-| `src/services/auth/auth.ts`                                                                      | **All policy**: password rules, linking rules, two-factor plugin and its guards, session limit, rate limits, cookie attributes, disabled endpoints.              |
-| `src/services/auth/account-security.ts`                                                          | Adding a password to a provider-only account; turning two-factor off (password + code); counting backup codes. Used by the two routes below.                     |
-| `src/services/auth/config.ts`                                                                    | Reads env into settings (which providers exist, mail, origins). Pure and unit-tested.                                                                            |
-| `src/services/auth/instance.ts`, `database.ts`                                                   | One shared instance per process; opens the SQLite file (`node:sqlite`, no native module) and applies the schema (idempotent).                                    |
-| `src/instrumentation.ts`                                                                         | Opens the database and migrates at server start, so problems show in the start-up log.                                                                           |
-| `src/services/auth/session.ts`, `sessions.ts`                                                    | Reads the session on the server; lists and revokes sessions **without exposing tokens**.                                                                         |
-| `src/services/auth/signin-throttle.ts`, `window-counter.ts`                                      | Bounded in-memory counters: failed sign-ins per email, wrong two-factor codes per account.                                                                       |
-| `src/services/api/subject.ts`                                                                    | `resolveSubject()` returns the signed-in user's plan (anonymous visitors: `ANONYMOUS_PLAN`). Async.                                                              |
-| `src/lib/entitlements/*`                                                                         | `maxSessions` lives in the plan limits (Free/Pro: none, Enterprise: 4); `EntitlementService.sessionLimitReached()` decides.                                      |
-| `src/app/api/account/{me,sessions,session-limit,password,two-factor/disable}`                    | Small JSON routes: header menu, sessions list, "sign one out" step of the session limit, add a password, turn two-factor off.                                    |
-| `src/components/layout/AccountMenu.tsx`                                                          | The person-icon menu (client island; the headers around it stay Server Components and the pages stay static).                                                    |
-| `src/features/account/*`                                                                         | The account UI. Two-factor: `TwoFactorPanel` (set-up, backup codes, turn off), `QrCode` (drawn locally), `BackupCodes`, `TwoFactorChallenge` (the sign-in step). |
-| `src/app/(site)/{sign-in,sign-up,forgot-password,reset-password}`, `src/app/(workspace)/account` | The pages. All `noindex`, none in the sitemap, all rendered per request.                                                                                         |
+| Piece                                                                                            | What it does                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/api/auth/[...all]/route.ts`                                                             | Serves Better Auth at `/api/auth`.                                                                                                                                                           |
+| `src/services/auth/handler.ts`                                                                   | Wraps it: per-IP cap, trusted client IP, per-email failed-sign-in throttle (sign-in is JSON-only), session-limit ticket cookie, base path.                                                   |
+| `src/services/auth/auth.ts`                                                                      | **All policy**: password rules, linking rules, two-factor plugin and its guards, session limit, rate limits, cookie attributes, disabled endpoints.                                          |
+| `src/services/auth/account-security.ts`                                                          | Adding a password to a provider-only account; turning two-factor off and deleting the account (password, and a code when two-factor is on); counting backup codes. Used by the routes below. |
+| `src/services/auth/totp-replay.ts`                                                               | A code is good once: remembers the last accepted 30-second step per account (`twoFactor.lastUsedStep`) and refuses that step and older ones.                                                 |
+| `src/services/auth/config.ts`                                                                    | Reads env into settings (which providers exist, mail, origins). Pure and unit-tested.                                                                                                        |
+| `src/services/auth/instance.ts`, `database.ts`                                                   | One shared instance per process; opens the SQLite file (`node:sqlite`, no native module) and applies the schema (idempotent).                                                                |
+| `src/instrumentation.ts`                                                                         | Opens the database and migrates at server start, so problems show in the start-up log.                                                                                                       |
+| `src/services/auth/session.ts`, `sessions.ts`                                                    | Reads the session on the server; lists and revokes sessions **without exposing tokens**.                                                                                                     |
+| `src/services/auth/signin-throttle.ts`, `window-counter.ts`                                      | Bounded in-memory counters: failed sign-ins per email, wrong two-factor codes per account.                                                                                                   |
+| `src/services/api/subject.ts`                                                                    | `resolveSubject()` returns the signed-in user's plan (anonymous visitors: `ANONYMOUS_PLAN`). Async.                                                                                          |
+| `src/lib/entitlements/*`                                                                         | `maxSessions` lives in the plan limits (Free/Pro: none, Enterprise: 4); `EntitlementService.sessionLimitReached()` decides.                                                                  |
+| `src/app/api/account/{me,sessions,session-limit,password,delete,two-factor/disable}`             | Small JSON routes: header menu, sessions list, "sign one out" step of the session limit, add a password, turn two-factor off, delete the account.                                            |
+| `src/components/layout/AccountMenu.tsx`                                                          | The person-icon menu (client island; the headers around it stay Server Components and the pages stay static).                                                                                |
+| `src/features/account/*`                                                                         | The account UI. Two-factor: `TwoFactorPanel` (set-up, backup codes, turn off), `QrCode` (drawn locally), `BackupCodes`, `TwoFactorChallenge` (the sign-in step).                             |
+| `src/app/(site)/{sign-in,sign-up,forgot-password,reset-password}`, `src/app/(workspace)/account` | The pages. All `noindex`, none in the sitemap, all rendered per request.                                                                                                                     |
 
 Why `node:sqlite`: it ships inside Node 22 (22.13+ without a flag), so the Docker build needs no compiler or native
 module. Node 22 still marks it experimental and prints a one-line `ExperimentalWarning` at start. The data is a plain
 SQLite file, so moving to `better-sqlite3` later only touches `database.ts` and the `database` option.
 
 Data: tables `user`, `session`, `account`, `verification`, `twoFactor` (created by Better Auth). The user table has two
-extra columns: `plan` (`free` by default; users cannot set it) and `twoFactorEnabled`. `account` holds the password hash
+extra columns: `plan` (`free` by default; users cannot set it) and `twoFactorEnabled`. The `twoFactor` table has one extra column, `lastUsedStep` (replay protection, see below). `account` holds the password hash
 (scrypt) and linked providers; OAuth access and refresh tokens are encrypted at rest and never used (PDF NOVA only asks
 the provider who you are). `twoFactor` holds each person's authenticator secret and backup codes, **encrypted** with a
 key derived from `AUTH_SECRET`.
@@ -157,7 +158,8 @@ Auth (`withBasePathInUrl`, tested). **Production does not use this any more**: s
 still call them): the token-returning ones, `/verify-password` (a password check for anybody holding a session),
 `/set-password` (server-only in Better Auth anyway), and the two-factor routes the site replaced or does not use:
 `/two-factor/disable` (use `/api/account/two-factor/disable`, which also needs a code), `/two-factor/get-totp-uri`
-(would show the secret again), `/two-factor/send-otp` and `/two-factor/verify-otp` (email/SMS codes are not offered).
+(would show the secret again), `/two-factor/send-otp` and `/two-factor/verify-otp` (email/SMS codes are not offered), and
+`/delete-user` (use `/api/account/delete`, which also needs a code when two-factor is on).
 Signing in by posting a provider ID token is switched off for every provider (`disableIdTokenSignIn`): only the
 redirect flow exists.
 
@@ -222,7 +224,7 @@ Tested with a stubbed Google round trip (`two-factor.test.ts`). The provider's o
 2. Per account, 10 wrong codes in a row, across challenges, lock the second step for 15 minutes (Better Auth).
 3. Per account, **10 wrong codes an hour** (`twoFactorThrottle`, the same bounded counter as the sign-in throttle,
    `WindowCounter`). Answers `429 TOO_MANY_ATTEMPTS` before any code is looked at. Wrong passwords and wrong codes in
-   the "turn off" route count against the same allowance. Someone who already knows the password can therefore try about
+   the "turn off" and "delete account" routes count against the same allowance. Someone who already knows the password can therefore try about
    240 codes a day (at 3 valid codes in a million per try).
 4. Per IP: 3 code checks per 10 seconds (Better Auth), 5 per minute for the two routes that check the password
    (`/two-factor/enable`, `/two-factor/generate-backup-codes`), and the usual per-IP cap on `/api/auth`.
@@ -236,11 +238,20 @@ whole set; the old ones stop working at once. The account page shows how many ar
 only asks for the password, so it is switched off and `POST /api/account/two-factor/disable` does both checks first. It
 needs the site's Origin, a session, and counts failures like above. Turning it off deletes the secret and the codes.
 
+**Each authenticator code works once** (replay protection). Better Auth accepts a TOTP code for about 90 seconds and does not
+remember that it was used, so the site does: before Better Auth checks a code, the `before` hook works out which
+30-second step the code belongs to and claims it with one SQL statement
+(`UPDATE twoFactor SET lastUsedStep = ? … WHERE lastUsedStep IS NULL OR lastUsedStep < ?`). A code of the same step or an
+older one is refused like any wrong code (it counts against the hourly allowance), and two requests racing with the same
+code cannot both win. This covers every place a TOTP is checked: the set-up code, sign-in (password and provider),
+turning two-factor off and deleting the account. So the code that turned two-factor on cannot be used again for the next
+sign-in in the same half minute; the person waits for the next code (or uses a backup code). The column is added by the
+automatic migration. Backup codes were already single-use.
+
 **Not offered** (on purpose): "trust this device for 30 days" (refused by the server, so nothing can skip the second step
 or the social guard), email/SMS codes, passkeys. Add them later if wanted.
 
-**Known limits**: a code can be used again within its own ~90-second window (Better Auth does not remember used steps).
-A password reset does not turn two-factor off (it proves the mailbox, not the phone).
+**Known limit**: a password reset does not turn two-factor off (it proves the mailbox, not the phone).
 
 #### Lost phone, lost backup codes, or a changed `AUTH_SECRET`
 
@@ -294,9 +305,9 @@ person can then also sign in with their email, and can turn two-factor on (which
 ### Rate limits and abuse protection
 
 - `/api/auth/*`: per client IP, `RATE_LIMIT_AUTH_PER_MINUTE` (default 120/min), same style as the conversion limits.
-  `/api/account/password` and `/api/account/two-factor/disable` use the same cap.
+  `/api/account/password`, `/api/account/delete` and `/api/account/two-factor/disable` use the same cap.
 - Better Auth's per-endpoint limits on top: sign-in 10/min, sign-up 15 per 10 min, password reset and verification mail
-  3/min, change password 5/min, delete account 5/min, two-factor set-up and new backup codes 5/min, code checks 3 per 10 s.
+  3/min, change password 5/min, two-factor set-up and new backup codes 5/min, code checks 3 per 10 s.
   In memory, per process.
 - Failed sign-ins per email address: after 10 wrong passwords in 15 minutes that address is refused (429) until the
   window ends, whatever password is sent. This stops one-guess-per-IP attacks on one account. Trade-off: someone can
@@ -356,8 +367,8 @@ Name (editable), email with a Verified / Not verified badge, initials avatar (pr
 keeps the Content-Security-Policy `img-src` closed), current plan, "No subscription — payments are not enabled yet",
 sign-in methods (connect/disconnect), active sessions (sign out one / all others), security (change password, or add one
 for provider-only accounts; two-factor set-up, backup codes, turn off), cloud drives / storage usage / billing (each says
-"Not available yet"), sign out, delete account (asks for the password; accounts without one need a sign-in from the last
-10 minutes).
+"Not available yet"), sign out, delete account (asks for the password, and for a code when two-factor is on; accounts
+without a password need a sign-in from the last 10 minutes).
 
 ## Environment variables
 
@@ -534,9 +545,11 @@ docker compose -f compose.shared.yml exec -T app node -e \
 - **Two-factor and passwords** (`two-factor.test.ts`, real Better Auth, in-memory SQLite, a test "phone" that computes
   the TOTP codes from the otpauth address: `tests/support/totp.ts`): set-up needs the password and a right code, secrets
   stored encrypted, the sign-in challenge (wrong/right code, backup code once, 5 tries per challenge, account lock, the
-  hourly cap incl. recovery after the hour), identical answers for wrong passwords with and without two-factor,
+  hourly cap incl. recovery after the hour, a code works once: same code twice, older steps, two racing requests, and
+  the next window's code works), identical answers for wrong passwords with and without two-factor,
   regenerated codes, turning off (password + code, backup code, count against the allowance, never-on case), Enterprise
-  at 4 devices, deletion removes the secret, a database from before two-factor is upgraded in place, the social sign-in challenge (stubbed Google round trip incl. the redirect
+  at 4 devices, deleting an account (a code is needed with two-factor on: wrong, missing, backup, replayed; password-only
+  and provider-only accounts), Better Auth's own `/delete-user` closed, a database from before two-factor is upgraded in place, the social sign-in challenge (stubbed Google round trip incl. the redirect
   and cookies, plus accounts without two-factor untouched), ID-token sign-in refused, "trust device" refused, replaced
   routes not reachable over HTTP, adding a password (policy, fresh sign-in, verified email, once only), and the
   `https://pdf-nova.com` root (host-wide `__Secure-` cookies at `Path=/`, `www` and other origins refused).
@@ -558,10 +571,8 @@ docker compose -f compose.shared.yml exec -T app node -e \
   two-factor account.
 - Cloud drives, storage usage and billing: the cards say "Not available yet" and there is no code behind them.
 - Changing the email address and uploading an avatar.
-- Two-factor: no "trust this device", no email/SMS codes, no passkeys, and an authenticator code can be reused within its
-  ~90-second window.
-- Account deletion has no confirmation email (it asks for the password instead), and deleting a two-factor account does
-  not ask for a code.
+- Two-factor: no "trust this device", no email/SMS codes, no passkeys.
+- Account deletion has no confirmation email (it asks for the password, and for a code when two-factor is on, instead).
 - Rate limits and the failed-sign-in/two-factor counters live in memory (single container); move to the database or the
   proxy before running several instances.
 - No CAPTCHA and no breached-password (Have I Been Pwned) lookup; the blocklist is a short built-in list.

@@ -2,7 +2,7 @@ import 'server-only';
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
 import { deleteSessionCookie } from 'better-auth/cookies';
-import { generateRandomString } from 'better-auth/crypto';
+import { generateRandomString, symmetricDecrypt } from 'better-auth/crypto';
 import type { createInternalAdapter } from 'better-auth/db';
 import { twoFactor } from 'better-auth/plugins/two-factor';
 import type { DatabaseSync } from 'node:sqlite';
@@ -13,6 +13,7 @@ import { type AuthSettings, appPathOf, isAppRedirect, refererOutsideApp, trusted
 import { type SendMail, existingAccountMail, passwordResetMail, verificationMail } from './mailer';
 import { authRequestState } from './request-context';
 import { twoFactorThrottle } from './signin-throttle';
+import { claimTotpStep, matchingTotpStep, totpReplayColumn } from './totp-replay';
 import { WindowCounter } from './window-counter';
 
 /**
@@ -78,6 +79,9 @@ export const DISABLED_PATHS = [
   '/two-factor/get-totp-uri', // would show the secret again; the account page never needs it
   '/two-factor/send-otp', // email / SMS codes are not offered, only an authenticator app and backup codes
   '/two-factor/verify-otp',
+  // Deleting an account with two-factor on also needs a current code: that is /api/account/delete, which calls it server-side.
+  '/delete-user',
+  '/delete-user/callback',
 ];
 
 /** The user a pending second step belongs to, from the signed challenge cookie set after the first factor. */
@@ -270,6 +274,8 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
         accountLockout: { enabled: true, maxFailedAttempts: 10, durationSeconds: 15 * 60 },
         // Email / SMS codes are not offered (no `otpOptions`), and "trust this device" is refused in the hook below.
       }),
+      // Remembers the last accepted time step per account, so a code cannot be used twice (see the `before` hook).
+      totpReplayColumn,
     ],
 
     account: {
@@ -416,6 +422,25 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
               });
             }
             twoFactorAttempts.set(ctx.context, userId);
+            if (ctx.path === '/two-factor/verify-totp' && typeof body.code === 'string') {
+              // A code is good once: claim its time step before Better Auth checks it. A second request with the same
+              // code (or an older one) finds the step taken and is refused like any wrong code. The claim is one SQL
+              // statement, so requests racing with the same code cannot both pass.
+              const stored = await ctx.context.adapter.findOne<{ secret: string }>({
+                model: 'twoFactor',
+                where: [{ field: 'userId', value: userId }],
+              });
+              const step = stored
+                ? matchingTotpStep(
+                    await symmetricDecrypt({ key: ctx.context.secretConfig, data: stored.secret }),
+                    body.code,
+                  )
+                : null;
+              if (step !== null && !claimTotpStep(db, userId, step)) {
+                twoFactorThrottle.recordFailure(userId);
+                throw new APIError('UNAUTHORIZED', { code: 'INVALID_CODE', message: 'Invalid code' });
+              }
+            }
           }
         }
         // Password policy beyond length: common passwords, repeated characters, name/email.

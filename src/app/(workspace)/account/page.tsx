@@ -188,7 +188,11 @@ export default async function AccountPage({
             <SignOutButton />
           </section>
 
-          <DeleteAccountSection hasPassword={hasPassword} email={user.email} />
+          <DeleteAccountSection
+            hasPassword={hasPassword}
+            email={user.email}
+            twoFactorEnabled={user.twoFactorEnabled}
+          />
         </aside>
       </div>
     </div>
