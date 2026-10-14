@@ -4,7 +4,7 @@ import { useOperationSession } from '@/features/workspace/useOperationSession';
 
 import { commitActiveDocument } from '@/lib/files/document-session';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {

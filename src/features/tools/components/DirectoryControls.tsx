@@ -4,6 +4,8 @@ import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ic_grid_view, ic_manage_search, ic_view_agenda } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
 import { cn } from '@/lib/utils/cn';
 import { ToolListView } from './ToolListView';
 
@@ -34,6 +36,7 @@ export function DirectoryControls({
   categories: { id: string; name: string }[];
 }) {
   const searchId = useId();
+  const t = useI18n().m.ui.directory;
   const [query, setQuery] = useState('');
   const [tier, setTier] = useState<Tier>('all');
   const [view, setView] = useState<View>('grid');
@@ -60,9 +63,9 @@ export function DirectoryControls({
   }, [targetId, query, tier, view]);
 
   const tiers: { id: Tier; label: string }[] = [
-    { id: 'all', label: `All (${counts.all})` },
-    { id: 'free', label: `Free (${counts.free})` },
-    { id: 'pro', label: `Pro Features (${counts.pro})` },
+    { id: 'all', label: fmt(t.filterAll, { count: counts.all }) },
+    { id: 'free', label: fmt(t.filterFree, { count: counts.free }) },
+    { id: 'pro', label: fmt(t.filterPro, { count: counts.pro }) },
   ];
 
   return (
@@ -72,26 +75,26 @@ export function DirectoryControls({
         createPortal(<ToolListView query={query} tier={tier} categories={categories} />, listContainer)}
       <div className="relative max-w-2xl flex-1">
         <label htmlFor={searchId} className="sr-only">
-          Search tools
+          {t.searchLabel}
         </label>
         <SvgIcon
           d={ic_manage_search}
           size={20}
-          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-on-surface-variant"
+          className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant"
         />
         <input
           id={searchId}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Search ${counts.all} tools, e.g. OCR, merge, redact`}
-          className="h-11 w-full rounded-xl bg-surface-container pr-4 pl-11 text-body-md text-on-surface transition-all outline-none placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40"
+          placeholder={fmt(t.searchPlaceholder, { count: counts.all })}
+          className="h-11 w-full rounded-xl bg-surface-container ps-11 pe-4 text-body-md text-on-surface transition-all outline-none placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40"
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <div
           role="group"
-          aria-label="Filter by plan"
+          aria-label={t.filterLabel}
           className="flex items-center gap-1 rounded-xl bg-surface-container p-1"
         >
           {tiers.map((t) => (
@@ -114,13 +117,13 @@ export function DirectoryControls({
         <div className="hidden h-6 w-px bg-surface-container-high sm:block" aria-hidden="true" />
         <div
           role="group"
-          aria-label="Layout"
+          aria-label={t.layoutLabel}
           className="flex items-center rounded-xl bg-surface-container p-1"
         >
           {(
             [
-              { id: 'grid', label: 'Grid view', d: ic_grid_view },
-              { id: 'list', label: 'List view', d: ic_view_agenda },
+              { id: 'grid', label: t.gridView, d: ic_grid_view },
+              { id: 'list', label: t.listView, d: ic_view_agenda },
             ] as const
           ).map((v) => (
             <button

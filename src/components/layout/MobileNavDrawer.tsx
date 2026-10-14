@@ -1,10 +1,12 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ic_close, ic_menu } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useI18n } from '@/i18n/client';
+import { splitLocale } from '@/i18n/config';
 import { cn } from '@/lib/utils/cn';
 
 export interface DrawerSection {
@@ -20,8 +22,9 @@ export function MobileNavDrawer({
   sections,
   footer,
   className,
-  label = 'Open menu',
+  label,
 }: {
+  /** Locale-free hrefs (Link adds the locale). */
   sections: DrawerSection[];
   footer?: ReactNode;
   className?: string;
@@ -29,6 +32,9 @@ export function MobileNavDrawer({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
+  const { m } = useI18n();
+  // Same value while prerendering (/en/…) and in the browser (/…): no hydration mismatch.
+  const current = splitLocale(pathname).path;
 
   // Close when navigating.
   useEffect(() => {
@@ -39,7 +45,7 @@ export function MobileNavDrawer({
     <>
       <button
         type="button"
-        aria-label={label}
+        aria-label={label ?? m.chrome.openMenu}
         aria-haspopup="dialog"
         onClick={() => ref.current?.showModal()}
         className={cn(
@@ -51,8 +57,8 @@ export function MobileNavDrawer({
       </button>
       <dialog
         ref={ref}
-        aria-label="Site navigation"
-        className="m-0 ml-auto h-dvh max-h-dvh w-[min(20rem,85vw)] max-w-none bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30 open:animate-fade-in"
+        aria-label={m.chrome.siteNavigation}
+        className="m-0 ms-auto h-dvh max-h-dvh w-[min(20rem,85vw)] max-w-none bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30 open:animate-fade-in"
         onClick={(e) => {
           // Click on the backdrop (the dialog element itself) closes the drawer.
           if (e.target === e.currentTarget) e.currentTarget.close();
@@ -62,14 +68,14 @@ export function MobileNavDrawer({
           <div className="flex items-center justify-end px-4 py-3">
             <button
               type="button"
-              aria-label="Close menu"
+              aria-label={m.chrome.closeMenu}
               onClick={() => ref.current?.close()}
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
             >
               <SvgIcon d={ic_close} size={22} />
             </button>
           </div>
-          <nav className="flex-1 overflow-y-auto px-3 pb-6" aria-label="Mobile">
+          <nav className="flex-1 overflow-y-auto px-3 pb-6" aria-label={m.chrome.mobileNavigation}>
             {sections.map((section, i) => (
               <div key={section.title ?? i} className="mb-5">
                 {section.title && (
@@ -79,7 +85,7 @@ export function MobileNavDrawer({
                 )}
                 <ul className="flex flex-col gap-0.5">
                   {section.links.map((link) => {
-                    const active = pathname === link.href;
+                    const active = current === link.href;
                     return (
                       <li key={link.href}>
                         <Link

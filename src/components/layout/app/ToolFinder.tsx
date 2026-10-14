@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ic_search } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useI18n, useLocalePath } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
 import { loadToolIndex as loadIndex, type ToolIndexEntry } from '@/features/tools/tool-index-client';
 import { cn } from '@/lib/utils/cn';
 
@@ -29,6 +31,9 @@ export function ToolFinder({
   compact?: boolean;
 }) {
   const router = useRouter();
+  const { locale, m } = useI18n();
+  const t = m.ui.finder;
+  const localePath = useLocalePath();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -40,11 +45,11 @@ export function ToolFinder({
   const open = useCallback(() => {
     dialogRef.current?.showModal();
     setActive(0);
-    loadIndex()
+    loadIndex(locale)
       .then(setEntries)
       .catch(() => setError(true));
     requestAnimationFrame(() => inputRef.current?.focus());
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -72,7 +77,7 @@ export function ToolFinder({
   function go(slug: string) {
     dialogRef.current?.close();
     setQuery('');
-    withDocumentGuard(() => router.push(`/${slug}`));
+    withDocumentGuard(() => router.push(localePath(`/${slug}`)));
   }
 
   return (
@@ -81,21 +86,21 @@ export function ToolFinder({
         type="button"
         onClick={open}
         className={cn(
-          'relative flex h-10 items-center rounded-xl bg-surface-container-lowest text-left text-body-sm text-on-surface-variant shadow-sm hover:ring-1 hover:ring-surface-container-high',
-          compact ? 'w-10 shrink-0' : 'w-full pr-12 pl-10',
+          'relative flex h-10 items-center rounded-xl bg-surface-container-lowest text-start text-body-sm text-on-surface-variant shadow-sm hover:ring-1 hover:ring-surface-container-high',
+          compact ? 'w-10 shrink-0' : 'w-full ps-10 pe-12',
         )}
       >
-        <SvgIcon d={ic_search} size={18} className="absolute top-1/2 left-3 -translate-y-1/2" />
+        <SvgIcon d={ic_search} size={18} className="absolute start-3 top-1/2 -translate-y-1/2" />
         <span className={compact ? 'sr-only' : 'truncate'}>{placeholder}</span>
         {!compact && (
-          <kbd className="absolute top-1/2 right-3 hidden -translate-y-1/2 rounded bg-surface-container-high px-1.5 py-0.5 font-sans text-label-sm text-on-surface-variant sm:block">
+          <kbd className="absolute end-3 top-1/2 hidden -translate-y-1/2 rounded bg-surface-container-high px-1.5 py-0.5 font-sans text-label-sm text-on-surface-variant sm:block">
             ⌘K
           </kbd>
         )}
       </button>
       <dialog
         ref={dialogRef}
-        aria-label="Find a tool"
+        aria-label={t.dialogLabel}
         className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] max-w-none rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30 open:animate-fade-in"
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
@@ -105,7 +110,7 @@ export function ToolFinder({
           <SvgIcon
             d={ic_search}
             size={20}
-            className="absolute top-1/2 left-4 -translate-y-1/2 text-on-surface-variant"
+            className="absolute start-4 top-1/2 -translate-y-1/2 text-on-surface-variant"
           />
           <input
             ref={inputRef}
@@ -114,8 +119,8 @@ export function ToolFinder({
             aria-expanded="true"
             aria-controls={listId}
             aria-activedescendant={results[active] ? `${listId}-${results[active].slug}` : undefined}
-            aria-label="Search tools"
-            placeholder="Search tools, e.g. merge, compress, OCR"
+            aria-label={t.searchLabel}
+            placeholder={t.searchPlaceholder}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -137,16 +142,21 @@ export function ToolFinder({
                 go(results[active].slug);
               }
             }}
-            className="h-14 w-full bg-transparent pr-4 pl-12 text-body-lg outline-none placeholder:text-on-surface-variant"
+            className="h-14 w-full bg-transparent ps-12 pe-4 text-body-lg outline-none placeholder:text-on-surface-variant"
           />
         </div>
-        <ul id={listId} role="listbox" aria-label="Tools" className="max-h-[50vh] overflow-y-auto p-2">
-          {error && <li className="p-4 text-body-md text-error">Could not load tools. Please try again.</li>}
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label={t.resultsLabel}
+          className="max-h-[50vh] overflow-y-auto p-2"
+        >
+          {error && <li className="p-4 text-body-md text-error">{t.loadFailed}</li>}
           {!error && entries === null && (
-            <li className="p-4 text-body-md text-on-surface-variant">Loading…</li>
+            <li className="p-4 text-body-md text-on-surface-variant">{t.loading}</li>
           )}
           {entries !== null && results.length === 0 && (
-            <li className="p-4 text-body-md text-on-surface-variant">No tools match “{query}”.</li>
+            <li className="p-4 text-body-md text-on-surface-variant">{fmt(t.noMatch, { query })}</li>
           )}
           {results.map((r, i) => (
             <li

@@ -1,5 +1,7 @@
 import { Icon } from '@/components/icons/Icon';
-import { relatedTools } from '../registry';
+import { siteConfig } from '@/config/site';
+import { fmt } from '@/i18n/format';
+import { getT } from '@/i18n/server';
 import type { ToolDefinition } from '../types';
 import { ToolCard } from './ToolCard';
 
@@ -7,27 +9,31 @@ import { ToolCard } from './ToolCard';
  * Explanatory content rendered below the tool: how it works, benefits,
  * privacy, related tools (contextual internal links) and FAQs.
  * Uses native <details> for the FAQ accordion — accessible with zero JS.
+ * `tool` and `related` are localized registry entries.
  */
-export function ToolSeoContent({
+export async function ToolSeoContent({
   tool,
+  related,
   available,
   availability,
 }: {
   tool: ToolDefinition;
+  related: ToolDefinition[];
   /** Hide usage claims until this tool can be used in this deployment. */
   available: boolean;
   /** Availability per related tool slug (computed on the server). */
   availability: Record<string, boolean>;
 }) {
-  const related = relatedTools(tool);
+  const { m } = await getT();
+  const t = m.toolPage;
   const privacy =
     tool.backend === 'ai'
-      ? 'Document text, the file name and your questions are sent through PDF NOVA to Anthropic to generate the response. The original PDF stays in your browser. PDF NOVA does not save this content to a database or application logs; the provider has its own retention and data-use terms.'
+      ? t.privacy.ai
       : tool.slug === 'pdf-to-word'
-        ? 'The in-browser converter processes your PDF on your device without uploading it. If the optional cloud engine is available and you choose it, your file is sent to the configured conversion provider, which has its own retention terms.'
+        ? t.privacy.pdfToWord
         : tool.processing === 'local'
-          ? `${tool.name} processes your file in your browser on your device. The file is not uploaded for processing. Download the result to keep a permanent copy. Your active PDF is saved locally in this browser for recovery across refreshes. Close Document removes it; recovery expires after 24 hours and is cleaned up when PDF NOVA next opens. Unsaved changes are not restored.`
-          : 'Your file is sent to the configured conversion service to produce the result. PDF NOVA does not keep a document history or log document contents. Its local converter removes temporary files after each request; external providers have their own retention terms.';
+          ? fmt(t.privacy.local, { tool: tool.name })
+          : t.privacy.cloud;
   return (
     <div className="mx-auto flex max-w-[1720px] flex-col gap-12 px-4 pt-4 pb-16 sm:px-6">
       {available && (
@@ -38,7 +44,7 @@ export function ToolSeoContent({
               className="rounded-2xl bg-surface-container-lowest p-6 shadow-sm lg:col-span-5"
             >
               <h2 id="how-heading" className="mb-4 text-headline-sm text-on-surface">
-                How to use {tool.name}
+                {fmt(t.howToTitle, { tool: tool.name })}
               </h2>
               <ol className="flex flex-col gap-4">
                 {tool.howTo.map((step, i) => (
@@ -54,7 +60,7 @@ export function ToolSeoContent({
 
             <section aria-labelledby="why-heading" className="lg:col-span-7">
               <h2 id="why-heading" className="mb-4 text-headline-sm text-on-surface">
-                Why use {tool.name} on PDF NOVA
+                {fmt(t.whyTitle, { tool: tool.name, brand: siteConfig.name })}
               </h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {tool.benefits.map((b) => (
@@ -78,8 +84,8 @@ export function ToolSeoContent({
             <div>
               <h2 id="privacy-heading" className="text-title-md text-on-surface">
                 {tool.processing === 'local' && tool.slug !== 'pdf-to-word'
-                  ? 'Processing on your device'
-                  : 'How your files are handled'}
+                  ? t.privacyLocalTitle
+                  : t.privacyOtherTitle}
               </h2>
               <p className="mt-1 text-body-md text-on-surface-variant">{privacy}</p>
             </div>
@@ -90,7 +96,7 @@ export function ToolSeoContent({
       {related.length > 0 && (
         <section aria-labelledby="related-heading">
           <h2 id="related-heading" className="mb-4 text-headline-sm text-on-surface">
-            Related PDF tools
+            {t.relatedTitle}
           </h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {related.map((r) => (
@@ -110,7 +116,7 @@ export function ToolSeoContent({
       {available && tool.faqs.length > 0 && (
         <section aria-labelledby="faq-heading" className="mx-auto w-full max-w-3xl">
           <h2 id="faq-heading" className="mb-4 text-center text-headline-md text-on-surface">
-            Frequently asked questions
+            {t.faqTitle}
           </h2>
           <div className="flex flex-col gap-3">
             {tool.faqs.map((f) => (

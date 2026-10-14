@@ -1,15 +1,16 @@
 import { Icon } from '@/components/icons/Icon';
+import type { Messages } from '@/i18n/messages/en';
 
 /**
  * Decorative product preview from the Stitch hero ("High-Fidelity Studio
  * Mockup Window"). Rebuilt in HTML/CSS instead of shipping a screenshot, and
  * hidden from assistive technology because it is illustrative only.
  */
-export function StudioPreview() {
+export function StudioPreview({ t }: { t: Messages['home']['preview'] }) {
   return (
     <div
       aria-hidden="true"
-      className="relative mt-16 w-full max-w-6xl overflow-hidden rounded-2xl bg-surface-container-lowest text-left shadow-2xl select-none"
+      className="relative mt-16 w-full max-w-6xl overflow-hidden rounded-2xl bg-surface-container-lowest text-start shadow-2xl select-none"
     >
       {/* Window chrome */}
       <div className="flex h-11 items-center justify-between bg-surface-container px-4">
@@ -17,23 +18,23 @@ export function StudioPreview() {
           <span className="h-3 w-3 shrink-0 rounded-full bg-error/70" />
           <span className="h-3 w-3 shrink-0 rounded-full bg-amber-400" />
           <span className="h-3 w-3 shrink-0 rounded-full bg-tertiary" />
-          <span className="ml-4 flex min-w-0 items-center gap-1 text-label-sm font-medium text-on-surface-variant">
+          <span className="ms-4 flex min-w-0 items-center gap-1 text-label-sm font-medium text-on-surface-variant">
             <Icon name="description" size={16} className="text-primary" />
             <span className="truncate">Master_Agreement_Q3_Final.pdf</span>
-            <span className="ml-2 hidden rounded bg-surface-container-high px-1.5 py-0.5 text-[10px] font-bold text-tertiary sm:inline">
-              SAVED LOCALLY
+            <span className="ms-2 hidden rounded bg-surface-container-high px-1.5 py-0.5 text-[10px] font-bold text-tertiary sm:inline">
+              {t.savedLocally}
             </span>
           </span>
         </div>
         <div className="hidden items-center gap-3 sm:flex">
-          <span className="text-label-sm text-on-surface-variant">Page 1 of 8</span>
+          <span className="text-label-sm text-on-surface-variant">{t.pageOf}</span>
           <div className="flex items-center gap-2 rounded-lg bg-surface-container-lowest px-2 py-1 text-on-surface shadow-sm">
             <Icon name="zoom_out" size={16} />
             <span className="text-label-sm">125%</span>
             <Icon name="zoom_in" size={16} />
           </div>
           <span className="flex items-center gap-1 rounded-lg bg-primary-container px-3 py-1 text-label-sm text-on-primary">
-            <Icon name="download" size={14} /> Export
+            <Icon name="download" size={14} /> {t.export}
           </span>
         </div>
       </div>
@@ -43,7 +44,7 @@ export function StudioPreview() {
         {/* Page thumbnails */}
         <div className="hidden flex-col gap-3 overflow-hidden bg-surface-container-lowest p-3 md:col-span-2 md:flex">
           <div className="flex items-center justify-between pb-2">
-            <span className="text-section-header text-on-surface-variant uppercase">Pages (8)</span>
+            <span className="text-section-header text-on-surface-variant uppercase">{t.pages}</span>
             <Icon name="view_module" size={16} className="text-on-surface-variant" />
           </div>
           <div className="flex flex-col items-center gap-1 rounded-xl bg-primary/10 p-2">
@@ -76,7 +77,7 @@ export function StudioPreview() {
             <Icon name="draw" size={18} className="m-1 text-on-surface" />
             <Icon name="edit_note" size={18} className="m-1 text-on-surface" />
             <span className="rounded-full bg-tertiary-fixed px-2 py-0.5 text-[11px] font-semibold text-on-tertiary-fixed">
-              Edit mode
+              {t.editMode}
             </span>
           </div>
           <div className="relative mt-6 w-full max-w-lg rounded-xl bg-surface-container-lowest p-8 shadow-lg">
@@ -91,22 +92,20 @@ export function StudioPreview() {
               <div className="h-3 w-4/5 rounded bg-surface-container-high" />
             </div>
             <div className="relative mt-6 rounded-xl bg-primary-fixed/30 p-4">
-              <span className="absolute -top-2 left-3 rounded bg-primary px-2 py-0.5 text-[10px] font-semibold text-on-primary uppercase">
-                Text edit
+              <span className="absolute start-3 -top-2 rounded bg-primary px-2 py-0.5 text-[10px] font-semibold text-on-primary uppercase">
+                {t.textEdit}
               </span>
-              <p className="text-body-sm font-medium text-on-surface">
-                “Section 4.1: The liability limitation clause applies to all parties…”
-              </p>
+              <p className="text-body-sm font-medium text-on-surface">{t.quote}</p>
               <div className="mt-2 flex items-center justify-between text-xs font-semibold text-primary">
-                <span>Font: Inter Bold (embedded)</span>
-                <span className="text-tertiary">✓ Saved</span>
+                <span>{t.font}</span>
+                <span className="text-tertiary">{t.saved}</span>
               </div>
             </div>
             <div className="mt-6 flex items-center justify-between pt-4">
               <div>
                 <div className="mb-1 h-2 w-20 rounded bg-surface-container-high" />
                 <div className="text-headline-sm text-primary italic">Alexandra Morgan</div>
-                <span className="text-[10px] text-on-surface-variant">Signed electronically</span>
+                <span className="text-[10px] text-on-surface-variant">{t.signedElectronically}</span>
               </div>
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tertiary-container/20 text-tertiary">
                 <Icon name="verified" size={28} />
@@ -121,35 +120,31 @@ export function StudioPreview() {
             <div className="flex items-center justify-between pb-2">
               <div className="flex items-center gap-1.5">
                 <Icon name="smart_toy" size={20} className="text-primary" />
-                <span className="text-title-sm text-on-surface">AI Copilot</span>
+                <span className="text-title-sm text-on-surface">{t.aiCopilot}</span>
               </div>
               <span className="rounded bg-surface-container-high px-2 py-0.5 text-label-sm font-semibold text-primary">
-                PLANNED
+                {t.planned}
               </span>
             </div>
             <div className="space-y-2 rounded-xl bg-surface-container-low p-3 text-xs">
               <div className="flex items-center gap-1 font-semibold text-on-surface">
-                <Icon name="summarize" size={14} className="text-tertiary" /> Executive Summary
+                <Icon name="summarize" size={14} className="text-tertiary" /> {t.summaryTitle}
               </div>
-              <p className="text-[12px] leading-relaxed text-on-surface-variant">
-                Key risk: Section 4.1 caps indemnity liability at 30 days of fees.
-              </p>
+              <p className="text-[12px] leading-relaxed text-on-surface-variant">{t.summaryText}</p>
               <div className="flex items-center gap-1 pt-1 text-[11px] font-semibold text-primary">
-                <Icon name="link" size={13} /> Jump to Page 1, §4.1
+                <Icon name="link" size={13} /> {t.jumpTo}
               </div>
             </div>
             <div className="rounded-xl bg-surface-container-high p-3 text-xs">
               <div className="mb-1 flex items-center justify-between">
-                <span className="font-medium text-on-surface">Language</span>
-                <span className="font-semibold text-tertiary">English</span>
+                <span className="font-medium text-on-surface">{t.language}</span>
+                <span className="font-semibold text-tertiary">{t.languageValue}</span>
               </div>
-              <p className="text-[11px] text-on-surface-variant">
-                Translation is planned and requires a provider.
-              </p>
+              <p className="text-[11px] text-on-surface-variant">{t.translationPlanned}</p>
             </div>
           </div>
           <div className="mt-4 flex items-center gap-2 rounded-xl bg-surface-container-low p-2 pt-3">
-            <span className="w-full text-xs text-on-surface-variant">Ask anything about this PDF…</span>
+            <span className="w-full text-xs text-on-surface-variant">{t.askPlaceholder}</span>
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary-container text-on-primary">
               <Icon name="arrow_upward" size={14} />
             </span>

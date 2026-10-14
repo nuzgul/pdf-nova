@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
@@ -13,6 +13,9 @@ import {
   ic_verified_user,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useI18n } from '@/i18n/client';
+import { splitLocale } from '@/i18n/config';
+import { fmt } from '@/i18n/format';
 import { recordSessionFiles } from '@/lib/files/session-files';
 import { usePreferences } from '@/lib/preferences/preferences';
 import { cn } from '@/lib/utils/cn';
@@ -33,6 +36,7 @@ export function ProcessingNotice({
   /** Shows a Cancel button. */
   onCancel?: () => void;
 }) {
+  const t = useI18n().m.workspace.processing;
   return (
     <div
       role="status"
@@ -42,14 +46,14 @@ export function ProcessingNotice({
       <div className="flex items-center justify-between gap-2 text-label-md text-on-surface">
         <span>{step}</span>
         <span className="flex shrink-0 items-center gap-2">
-          <span className="text-label-sm text-tertiary">{onDevice ? 'On this device' : 'On our server'}</span>
+          <span className="text-label-sm text-tertiary">{onDevice ? t.onDevice : t.onServer}</span>
           {onCancel && (
             <button
               type="button"
               onClick={onCancel}
               className="rounded-md px-2 py-0.5 text-label-sm font-semibold text-primary hover:bg-surface-container-high"
             >
-              Cancel
+              {t.cancel}
             </button>
           )}
         </span>
@@ -79,6 +83,7 @@ export function ProcessingNotice({
 }
 
 export function ErrorNotice({ message, onDismiss }: { message: string; onDismiss?: () => void }) {
+  const t = useI18n().m.workspace.error;
   return (
     <div
       role="alert"
@@ -90,7 +95,7 @@ export function ErrorNotice({ message, onDismiss }: { message: string; onDismiss
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Dismiss"
+          aria-label={t.dismiss}
           className="rounded p-0.5 hover:bg-error/10"
         >
           <SvgIcon d={ic_close} size={16} />
@@ -126,14 +131,14 @@ function asFile(f: ResultFile): File {
  * locally with Web Crypto (Stitch "SHA-256 Checksum" panel — real value).
  */
 export function ResultCard({
-  title = 'Your file is ready',
+  title,
   files,
   onDownload,
   onReset,
   checksum,
   originalSize,
   extra,
-  checksumNote = 'Created on this device. Your files were not uploaded.',
+  checksumNote,
 }: {
   title?: string;
   files: ResultFile[];
@@ -146,6 +151,7 @@ export function ResultCard({
   /** Line under the checksum; override for cloud tools, where files were uploaded. */
   checksumNote?: string;
 }) {
+  const t = useI18n().m.workspace.result;
   const total = files.reduce((n, f) => n + f.blob.size, 0);
   const [copied, setCopied] = useState(false);
   const pathname = usePathname();
@@ -153,7 +159,7 @@ export function ResultCard({
 
   // Keep outputs available to other tools in this tab (memory only; see session-files.ts).
   useEffect(() => {
-    const tool = pathname.replace(/^\//, '');
+    const tool = splitLocale(pathname).path.replace(/^\//, '');
     recordSessionFiles(files.map(asFile), 'created', tool);
   }, [files, pathname]);
 
@@ -167,7 +173,7 @@ export function ResultCard({
     <div className="flex flex-col gap-3 rounded-xl bg-tertiary-fixed/25 p-3" aria-live="polite">
       <div className="flex items-center gap-1.5 text-title-sm text-tertiary">
         <SvgIcon d={ic_check_circle} size={20} />
-        {title}
+        {title ?? t.title}
       </div>
       <ul className="flex flex-col gap-1.5">
         {files.map((f) => (
@@ -187,10 +193,10 @@ export function ResultCard({
             <button
               type="button"
               onClick={() => onDownload(f)}
-              aria-label={`Download ${f.name}`}
+              aria-label={fmt(t.downloadFile, { name: f.name })}
               className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-label-sm font-semibold text-on-primary hover:bg-on-primary-fixed-variant"
             >
-              <SvgIcon d={ic_download} size={16} /> Download
+              <SvgIcon d={ic_download} size={16} /> {t.download}
             </button>
           </li>
         ))}
@@ -199,7 +205,10 @@ export function ResultCard({
         <p className="text-label-sm text-on-surface-variant">
           {formatBytes(originalSize)} → <strong className="text-on-surface">{formatBytes(total)}</strong>
           {total < originalSize && (
-            <span className="text-tertiary"> ({Math.round((1 - total / originalSize) * 100)}% smaller)</span>
+            <span className="text-tertiary">
+              {' '}
+              {fmt(t.smaller, { percent: Math.round((1 - total / originalSize) * 100) })}
+            </span>
           )}
         </p>
       )}
@@ -210,27 +219,29 @@ export function ResultCard({
           className="flex items-center gap-1.5 text-label-sm font-semibold text-primary hover:underline"
         >
           <SvgIcon d={ic_folder_open} size={16} />
-          Use {files.length > 1 ? 'these files' : 'this file'} in another tool
+          {files.length > 1 ? t.useFilesElsewhere : t.useFileElsewhere}
         </Link>
       )}
       {checksum && (
         <div className="flex flex-col gap-1 rounded-lg bg-surface-container-low p-1.5">
           <div className="flex items-center justify-between gap-2 text-[10px] text-on-surface-variant">
             <span className="flex items-center gap-1">
-              <SvgIcon d={ic_verified_user} size={12} className="text-tertiary" /> SHA-256 checksum
+              <SvgIcon d={ic_verified_user} size={12} className="text-tertiary" /> {t.checksumLabel}
             </span>
             <button
               type="button"
               className={cn('font-mono hover:text-on-surface', copied && 'text-tertiary')}
-              title="Copy full checksum"
+              title={t.copyChecksum}
               onClick={() => {
                 void navigator.clipboard?.writeText(checksum).then(() => setCopied(true));
               }}
             >
-              {copied ? 'Copied' : `${checksum.slice(0, 8)}…${checksum.slice(-4)}`}
+              {copied ? t.copied : `${checksum.slice(0, 8)}…${checksum.slice(-4)}`}
             </button>
           </div>
-          <span className="text-[10px] leading-tight text-on-surface-variant">{checksumNote}</span>
+          <span className="text-[10px] leading-tight text-on-surface-variant">
+            {checksumNote ?? t.checksumNote}
+          </span>
         </div>
       )}
       <button
@@ -238,7 +249,7 @@ export function ResultCard({
         onClick={onReset}
         className="inline-flex items-center justify-center gap-1 rounded-xl py-2 text-label-md font-semibold text-primary hover:bg-surface-container-lowest"
       >
-        <SvgIcon d={ic_restart_alt} size={18} /> Start over
+        <SvgIcon d={ic_restart_alt} size={18} /> {t.startOver}
       </button>
     </div>
   );

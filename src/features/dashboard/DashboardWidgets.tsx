@@ -2,8 +2,9 @@
 
 import { withDocumentGuard } from '@/lib/files/document-session';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { useRouter } from 'next/navigation';
+import { useLocalePath } from '@/i18n/client';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import {
   ic_arrow_forward,
@@ -29,6 +30,7 @@ export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const localePath = useLocalePath();
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -54,7 +56,7 @@ export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]
   function open(slug: string) {
     withDocumentGuard(() => {
       handOffFiles(slug, files);
-      router.push(`/${slug}`);
+      router.push(localePath(`/${slug}`));
     });
   }
 

@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getDocumentChanges, setNavigationGuard, useActiveDocument } from '@/lib/files/document-session';
 import { stripBasePath } from '@/config/base-path';
+import { useI18n } from '@/i18n/client';
 
 export function DocumentSessionGuard() {
   const router = useRouter();
+  const t = useI18n().m.ui.documentGuard;
   const { error } = useActiveDocument();
   const [pending, setPending] = useState<{ action: () => void; removing?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -136,7 +138,7 @@ export function DocumentSessionGuard() {
       {error && (
         <div
           role="status"
-          className="fixed bottom-3 left-3 z-50 max-w-sm rounded-xl bg-amber-50 p-3 text-sm text-amber-900 shadow"
+          className="fixed start-3 bottom-3 z-50 max-w-sm rounded-xl bg-amber-50 p-3 text-sm text-amber-900 shadow"
         >
           {error}
         </div>
@@ -151,16 +153,12 @@ export function DocumentSessionGuard() {
         aria-labelledby="unsaved-title"
       >
         <h2 id="unsaved-title" className="text-title-lg">
-          Unsaved changes
+          {t.title}
         </h2>
-        <p className="my-4 text-body-md">
-          {pending?.removing
-            ? 'Close this document and remove its local recovery data? You have changes that have not been saved.'
-            : 'Save your changes before leaving this tool?'}
-        </p>
+        <p className="my-4 text-body-md">{pending?.removing ? t.closeAndRemove : t.saveBeforeLeaving}</p>
         {failure && (
           <p role="alert" className="mb-3 text-sm text-error">
-            The document could not be saved. Stay here to resolve the error, or discard your changes.
+            {t.saveFailed}
           </p>
         )}
         <div className="flex flex-wrap justify-end gap-2">
@@ -170,14 +168,14 @@ export function DocumentSessionGuard() {
             onClick={() => setPending(null)}
             className="rounded-lg border border-outline-variant px-3 py-2"
           >
-            Cancel
+            {t.cancel}
           </button>
           <button
             disabled={busy}
             onClick={() => void proceed(false)}
             className="rounded-lg px-3 py-2 text-error"
           >
-            Discard Changes
+            {t.discard}
           </button>
           {!pending?.removing && getDocumentChanges()?.save && (
             <button
@@ -185,7 +183,7 @@ export function DocumentSessionGuard() {
               onClick={() => void proceed(true)}
               className="rounded-lg bg-primary px-3 py-2 text-on-primary"
             >
-              {busy ? 'Saving…' : 'Save & Continue'}
+              {busy ? t.saving : t.saveAndContinue}
             </button>
           )}
         </div>

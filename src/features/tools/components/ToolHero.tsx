@@ -1,35 +1,46 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { Icon } from '@/components/icons/Icon';
-import { getCategory, toolTier } from '../registry';
-import type { ToolDefinition } from '../types';
+import { fmt } from '@/i18n/format';
+import { getT } from '@/i18n/server';
+import { toolTier } from '../registry';
+import type { ToolCategory, ToolDefinition } from '../types';
 
 /**
  * Studio sub-header from the Stitch tool screens (breadcrumb + status chips),
- * carrying the page H1 and intro for SEO.
+ * carrying the page H1 and intro for SEO. `tool` and `category` are localized.
  */
-export function ToolHero({ tool, available }: { tool: ToolDefinition; available: boolean }) {
-  const category = getCategory(tool.category);
+export async function ToolHero({
+  tool,
+  category,
+  available,
+}: {
+  tool: ToolDefinition;
+  category: ToolCategory;
+  available: boolean;
+}) {
+  const { m } = await getT();
+  const t = m.toolPage;
   const pro = toolTier(tool) === 'pro';
   return (
     <section className="w-full border-b border-hairline bg-surface/70 px-4 py-5 sm:px-6">
       <div className="mx-auto flex max-w-[1720px] flex-col gap-2">
-        <nav aria-label="Breadcrumb">
+        <nav aria-label={t.breadcrumb}>
           <ol className="flex flex-wrap items-center gap-1.5 text-label-sm text-on-surface-variant">
             <li>
               <Link href="/" className="transition-colors hover:text-primary">
-                Home
+                {m.common.breadcrumbHome}
               </Link>
             </li>
             <li aria-hidden="true">
-              <Icon name="chevron_right" size={14} />
+              <Icon name="chevron_right" size={14} className="rtl:-scale-x-100" />
             </li>
             <li>
               <Link href="/tools" className="transition-colors hover:text-primary">
-                Tools
+                {m.common.breadcrumbTools}
               </Link>
             </li>
             <li aria-hidden="true">
-              <Icon name="chevron_right" size={14} />
+              <Icon name="chevron_right" size={14} className="rtl:-scale-x-100" />
             </li>
             <li>
               <Link href={`/tools#${category.id}`} className="transition-colors hover:text-primary">
@@ -37,7 +48,7 @@ export function ToolHero({ tool, available }: { tool: ToolDefinition; available:
               </Link>
             </li>
             <li aria-hidden="true">
-              <Icon name="chevron_right" size={14} />
+              <Icon name="chevron_right" size={14} className="rtl:-scale-x-100" />
             </li>
             <li aria-current="page" className="font-semibold text-on-surface">
               {tool.name}
@@ -54,9 +65,7 @@ export function ToolHero({ tool, available }: { tool: ToolDefinition; available:
               {tool.seo.h1}
             </h1>
             <p className="text-body-md text-on-surface-variant">
-              {available
-                ? tool.seo.intro
-                : `${tool.name} is not available on this site yet. Explore the working alternatives below.`}
+              {available ? tool.seo.intro : fmt(t.unavailableIntro, { tool: tool.name })}
             </p>
           </div>
           <ul className="flex flex-wrap items-center gap-1.5">
@@ -64,14 +73,12 @@ export function ToolHero({ tool, available }: { tool: ToolDefinition; available:
               (tool.processing === 'local' ? (
                 <li className="flex items-center gap-1.5 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
                   <Icon name="shield_lock" size={14} className="text-tertiary" />
-                  Runs in your browser — no upload
+                  {t.chips.local}
                 </li>
               ) : (
                 <li className="flex items-center gap-1.5 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
                   <Icon name="cloud_upload" size={14} className="text-primary" />
-                  {tool.processing === 'hybrid'
-                    ? 'Browser + secure cloud processing'
-                    : 'Secure cloud processing'}
+                  {tool.processing === 'hybrid' ? t.chips.hybrid : t.chips.cloud}
                 </li>
               ))}
             {available && (
@@ -82,13 +89,13 @@ export function ToolHero({ tool, available }: { tool: ToolDefinition; available:
                   }
                   aria-hidden="true"
                 />
-                {pro ? 'PDF NOVA Pro' : 'Free — no sign-up'}
+                {pro ? t.chips.pro : t.chips.free}
               </li>
             )}
             {!available && (
               <li className="flex items-center gap-1.5 rounded-full bg-amber-50 px-2 py-0.5 text-label-sm text-amber-800">
                 <Icon name="schedule" size={14} />
-                Not available yet
+                {t.chips.notAvailable}
               </li>
             )}
           </ul>

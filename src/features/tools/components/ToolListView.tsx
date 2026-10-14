@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ic_arrow_forward,
@@ -10,14 +10,11 @@ import {
   ic_sync_alt,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useI18n } from '@/i18n/client';
 import { cn } from '@/lib/utils/cn';
 import { loadToolIndex, type ToolIndexEntry } from '../tool-index-client';
 
-const PROCESSING = {
-  local: { d: ic_bolt, text: 'Runs in your browser' },
-  hybrid: { d: ic_sync_alt, text: 'Browser + secure cloud' },
-  cloud: { d: ic_cloud_upload, text: 'Secure cloud processing' },
-} as const;
+const PROCESSING_ICONS = { local: ic_bolt, hybrid: ic_sync_alt, cloud: ic_cloud_upload } as const;
 
 /**
  * Stitch "All Tools — List" view, rendered on demand from the static tool
@@ -34,12 +31,19 @@ export function ToolListView({
 }) {
   const [entries, setEntries] = useState<ToolIndexEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const { locale, m } = useI18n();
+  const t = m.ui.toolList;
+  const processingText = {
+    local: t.processingLocal,
+    hybrid: t.processingHybrid,
+    cloud: t.processingCloud,
+  } as const;
 
   useEffect(() => {
-    loadToolIndex()
+    loadToolIndex(locale)
       .then(setEntries)
       .catch(() => setFailed(true));
-  }, []);
+  }, [locale]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -48,9 +52,7 @@ export function ToolListView({
 
   if (failed)
     return (
-      <p className="rounded-2xl bg-surface-container-lowest p-6 text-body-md text-error">
-        Could not load the list view.
-      </p>
+      <p className="rounded-2xl bg-surface-container-lowest p-6 text-body-md text-error">{t.loadFailed}</p>
     );
   if (!entries)
     return (
@@ -62,7 +64,7 @@ export function ToolListView({
   if (filtered.length === 0) {
     return (
       <p className="rounded-2xl bg-surface-container-lowest p-8 text-center text-body-md text-on-surface-variant">
-        No tools match your search.
+        {t.noMatch}
       </p>
     );
   }
@@ -73,11 +75,11 @@ export function ToolListView({
         aria-hidden="true"
         className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1.6fr)_4rem_7rem] gap-3 bg-surface-container-low px-4 py-3 text-label-sm font-semibold tracking-wide text-on-surface-variant uppercase md:grid"
       >
-        <span>Tool &amp; function</span>
-        <span>Category</span>
-        <span>Processing</span>
-        <span>Tier</span>
-        <span className="text-right">Action</span>
+        <span>{t.columnTool}</span>
+        <span>{t.columnCategory}</span>
+        <span>{t.columnProcessing}</span>
+        <span>{t.columnTier}</span>
+        <span className="text-end">{t.columnAction}</span>
       </div>
       {categories.map((c) => {
         const rows = filtered.filter((e) => e.categoryId === c.id);
@@ -86,7 +88,6 @@ export function ToolListView({
           <ul key={c.id} aria-label={c.name}>
             {rows.map((e) => {
               const pro = e.tier === 'pro';
-              const proc = PROCESSING[e.processing];
               return (
                 <li
                   key={e.slug}
@@ -111,11 +112,11 @@ export function ToolListView({
                   </span>
                   <span className="hidden flex-col gap-0.5 text-label-sm text-on-surface md:flex">
                     <span className="flex items-center gap-1">
-                      <SvgIcon d={proc.d} size={14} className="text-tertiary" />
-                      {proc.text}
+                      <SvgIcon d={PROCESSING_ICONS[e.processing]} size={14} className="text-tertiary" />
+                      {processingText[e.processing]}
                     </span>
                     <span className="text-on-surface-variant">
-                      {e.available ? 'Available now' : 'Coming soon'}
+                      {e.available ? t.available : t.comingSoon}
                     </span>
                   </span>
                   <span
@@ -124,7 +125,7 @@ export function ToolListView({
                       pro ? 'bg-primary-fixed text-primary' : 'bg-surface-container-low text-on-surface',
                     )}
                   >
-                    {pro ? 'Pro' : 'Free'}
+                    {pro ? t.pro : t.free}
                   </span>
                   <span
                     aria-hidden="true"
@@ -135,7 +136,7 @@ export function ToolListView({
                         : 'bg-primary-fixed/50 text-primary group-hover:bg-primary-fixed',
                     )}
                   >
-                    {pro ? 'Run' : 'Launch'} <SvgIcon d={pro ? ic_play_arrow : ic_arrow_forward} size={16} />
+                    {pro ? t.run : t.launch} <SvgIcon d={pro ? ic_play_arrow : ic_arrow_forward} size={16} />
                   </span>
                 </li>
               );

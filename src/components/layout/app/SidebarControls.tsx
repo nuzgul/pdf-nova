@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
+import { useI18n } from '@/i18n/client';
 
 const SidebarContext = createContext({ collapsed: false, toggle: () => {} });
 
@@ -39,14 +40,16 @@ export function SidebarLayout({ children }: { children: ReactNode }) {
 
 export function SidebarToggle() {
   const { collapsed, toggle } = useContext(SidebarContext);
+  const t = useI18n().m.ui.sidebar;
+  const label = collapsed ? t.show : t.hide;
   return (
     <button
       type="button"
       onClick={toggle}
       aria-controls="workspace-sidebar"
       aria-expanded={!collapsed}
-      aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
-      title={collapsed ? 'Show sidebar' : 'Hide sidebar'}
+      aria-label={label}
+      title={label}
       className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xl hover:bg-surface-container-high lg:flex"
     >
       ☰

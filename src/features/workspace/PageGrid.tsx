@@ -3,6 +3,8 @@
 import type { ReactNode } from 'react';
 import { ic_check_circle, ic_do_not_disturb_on } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
 import { cn } from '@/lib/utils/cn';
 import { PageThumbnail } from './PageThumbnail';
 
@@ -38,6 +40,7 @@ export function PageGrid({
   renderOverlay?: (pageIndex: number) => ReactNode;
   columns?: string;
 }) {
+  const t = useI18n().m.workspace.pageGrid;
   return (
     <ul className={cn('grid gap-2', columns)}>
       {Array.from({ length: pageCount }, (_, i) => {
@@ -50,7 +53,7 @@ export function PageGrid({
               rotation={state.rotation ?? 0}
               width={thumbWidth}
               dimmed={!state.selected}
-              label={`Page ${i + 1}`}
+              label={fmt(t.page, { number: i + 1 })}
               overlay={renderOverlay?.(i)}
             />
             <span className="flex items-center justify-between gap-1 px-1 text-[11px] whitespace-nowrap">
@@ -60,7 +63,7 @@ export function PageGrid({
                   state.selected ? 'text-on-surface' : 'text-on-surface-variant',
                 )}
               >
-                p. {i + 1}
+                {fmt(t.pageShort, { number: i + 1 })}
               </span>
               {state.accent && state.selected ? (
                 <span className={cn('rounded px-1.5 py-0.5 text-[10px] font-semibold', state.accent.badge)}>
@@ -68,7 +71,7 @@ export function PageGrid({
                 </span>
               ) : (
                 <span className="text-[10px] text-on-surface-variant">
-                  {state.caption ?? (state.selected ? '' : 'Excluded')}
+                  {state.caption ?? (state.selected ? '' : t.excluded)}
                 </span>
               )}
             </span>
@@ -76,14 +79,14 @@ export function PageGrid({
               d={state.selected ? ic_check_circle : ic_do_not_disturb_on}
               size={18}
               className={cn(
-                'absolute top-2 right-2 rounded-full bg-surface-container-lowest',
+                'absolute end-2 top-2 rounded-full bg-surface-container-lowest',
                 state.selected ? 'text-primary' : 'text-outline',
               )}
             />
           </>
         );
         const classes = cn(
-          'relative flex w-full flex-col gap-1 rounded-lg p-1.5 text-left transition-all',
+          'relative flex w-full flex-col gap-1 rounded-lg p-1.5 text-start transition-all',
           state.selected
             ? 'bg-surface-container-lowest shadow-sm ring-2'
             : 'bg-surface-container-low opacity-80',

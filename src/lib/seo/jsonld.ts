@@ -1,10 +1,11 @@
 import { absoluteUrl, siteConfig } from '@/config/site';
 import type { ToolDefinition, ToolFaq } from '@/features/tools/types';
+import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config';
 
 /**
  * JSON-LD builders. Only emit structured data that reflects real, visible page
  * content (Google guidelines): no ratings/reviews we don't have, FAQPage only
- * where the FAQ is rendered on the page.
+ * where the FAQ is rendered on the page. Text is passed in the page's language.
  */
 
 export type JsonLdObject = Record<string, unknown>;
@@ -23,25 +24,30 @@ export function organizationJsonLd(): JsonLdObject {
   };
 }
 
-export function websiteJsonLd(): JsonLdObject {
+/** `description` in the page's language (common.description). */
+export function websiteJsonLd(
+  locale: Locale = DEFAULT_LOCALE,
+  description: string = siteConfig.description,
+): JsonLdObject {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': WEBSITE_ID,
     name: siteConfig.name,
-    url: siteConfig.url,
-    description: siteConfig.description,
+    url: absoluteUrl(localizePath(locale, '/')),
+    description,
     publisher: { '@id': ORG_ID },
-    inLanguage: 'en',
+    inLanguage: locale,
   };
 }
 
 export interface Crumb {
   name: string;
+  /** Locale-free path. */
   path: string;
 }
 
-export function breadcrumbJsonLd(crumbs: Crumb[]): JsonLdObject {
+export function breadcrumbJsonLd(crumbs: Crumb[], locale: Locale = DEFAULT_LOCALE): JsonLdObject {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -49,16 +55,17 @@ export function breadcrumbJsonLd(crumbs: Crumb[]): JsonLdObject {
       '@type': 'ListItem',
       position: i + 1,
       name: c.name,
-      item: absoluteUrl(c.path),
+      item: absoluteUrl(localizePath(locale, c.path)),
     })),
   };
 }
 
-export function faqJsonLd(faqs: ToolFaq[]): JsonLdObject | null {
+export function faqJsonLd(faqs: ToolFaq[], locale: Locale = DEFAULT_LOCALE): JsonLdObject | null {
   if (faqs.length === 0) return null;
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    inLanguage: locale,
     mainEntity: faqs.map((f) => ({
       '@type': 'Question',
       name: f.q,
@@ -67,13 +74,19 @@ export function faqJsonLd(faqs: ToolFaq[]): JsonLdObject | null {
   };
 }
 
-export function toolJsonLd(tool: ToolDefinition, isFree: boolean): JsonLdObject {
+/** `tool` is the localized registry entry (name and description in the page's language). */
+export function toolJsonLd(
+  tool: ToolDefinition,
+  isFree: boolean,
+  locale: Locale = DEFAULT_LOCALE,
+): JsonLdObject {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: `${tool.name} — ${siteConfig.name}`,
-    url: absoluteUrl(`/${tool.slug}`),
+    url: absoluteUrl(localizePath(locale, `/${tool.slug}`)),
     description: tool.seo.description,
+    inLanguage: locale,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any (web browser)',
     browserRequirements: 'Requires a modern browser with JavaScript enabled.',
