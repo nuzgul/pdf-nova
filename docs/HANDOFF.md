@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-14 (evening): legal pages — branch `legal-pages` (worktree `C:\Users\NazGouL\dev\wt\legal`), NOT deployed
+## ▶ 2026-10-14 (evening): legal pages — LIVE (deploy branch `deploy-legal`), merge branch `legal-pages-i18n`
 
 Owner (from the Android-app chat): "continue working on all the legal pages of the app". Decisions asked in chat:
 publisher = "PDF NOVA, individual developer based in Tunisia" (no name shown); contact `contact@pdf-nova.com` (owner
@@ -16,8 +16,20 @@ owner's OK**.
 - Checks: typecheck, lint, unit 853 passed, production build, `seo.spec.ts` desktop 7/7 (needs
   `PLAYWRIGHT_CHROMIUM_EXECUTABLE` = system Chrome: no Playwright browser is installed on this PC; use `PORT=3117` so it
   can't reuse another session's server). Worktree has its own `node_modules` (`npm ci`): Turbopack rejects a junction.
-- Next: owner reviews the text (not lawyer-reviewed) → lead merges `legal-pages` → deploy → then Play Console (privacy
-  URL, account-deletion URL, Data safety) and AdMob GDPR message with `https://pdf-nova.com/privacy`.
+- **LIVE since 2026-10-14 ~22:00**: owner approved the text and the deploy. Deployed `deploy-legal` = LIVE `f9fadeb` +
+  legal pages + homepage-footer legal links (no i18n/accounts/new tools). Server backup
+  `/root/pdf-nova-code-before-legal-20261014-200609.tgz`. Verified live: /privacy /terms /delete-account /app-ads.txt 200,
+  sitemap lists them, canonical OK, footer links on home + site pages. Note: `git archive --format=tar.gz` piped from
+  Git Bash arrives truncated on the server; use plain `--format=tar` (`tar -xf -`).
+- **For the lead:** `legal-pages-i18n` (commit bc89d98) = this branch merged with `claude/inspiring-galileo-9g9wm8`
+  @6a5be4b and adapted: pages under `[lang]/(site)`, English only (`legalMetadata` → noindex for other languages,
+  `PublicRoute.locales: ['en']` keeps them out of the sitemap for other languages), nav ids `privacyPolicy`,
+  `termsOfUse`, `deleteAccount` in all 6 `nav.ts`, footer = language switcher + legal links, mail via `websiteMailto`.
+  Merge it into the main branch (`git merge legal-pages-i18n`). `src/i18n/messages/*/privacy.ts` is now unused (old
+  4-section page): delete it or reuse it for a translated summary. e2e: seo 7/7; i18n `/fr/merge-pdf` hreflang fails
+  on the base branch too (no file of this branch touches tool metadata).
+- Next (owner): Play Console privacy URL + account-deletion URL `https://pdf-nova.com/delete-account` + Data safety;
+  AdMob GDPR message with `https://pdf-nova.com/privacy`.
 ## ▶ CURRENT STATE (2026-10-14) — read first
 
 Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md` (silent work, one short final report).
