@@ -10,6 +10,7 @@ import {
   type MeasureText,
   type TextObject,
 } from '@/lib/pdf/editor-model';
+import { shapingFeatures } from '@/lib/pdf/bidi';
 import { standardFontName, standardTextWidth } from '@/lib/pdf/edit';
 
 /** Faces measured before the editor loaded them (font-library parses every face it loads). */
@@ -39,7 +40,9 @@ export function measureFor(
   if (asset) {
     const f = metricsOf(asset);
     return (text, size) =>
-      (f.layout(text).glyphs.reduce((width, glyph) => width + glyph.advanceWidth, 0) * size) / f.unitsPerEm;
+      (f.layout(text, shapingFeatures(f)).glyphs.reduce((width, glyph) => width + glyph.advanceWidth, 0) *
+        size) /
+      f.unitsPerEm;
   }
   const name = standardFontName(font, bold, italic);
   return (text, size) => {

@@ -632,6 +632,7 @@ export function PageStage(props: StageProps) {
         <textarea
           autoFocus
           aria-label="Text"
+          dir="auto"
           value={editing.text}
           onChange={(e) => props.onEditText(editing.id, e.target.value)}
           onBlur={props.onStopEdit}

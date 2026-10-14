@@ -39,6 +39,16 @@ remain unverified. OCR startup failure/cancellation recovery passes production b
   scales the kept box. Fit/Auto boxes get height handles. Tests: unit `overflow.test` (7, exports reopened:
   pdf.js size and Tz equal the fitted values, verify-export clean); e2e `editor-paragraphs.spec` (Auto shrink,
   preview font-size = Inspector value = saved size, inside the original box; Wrap; undo).
+- **S23 Arabic / right-to-left on save:** lines with RTL characters are cut into Unicode bidi runs in visual
+  order (`src/lib/pdf/bidi.ts`, bidi-js 1.0.3 MIT, loaded only when RTL text is exported) and each run is shaped
+  separately; Arabic fonts (Noto Naskh / Noto Sans Arabic in the library) are measured and embedded with
+  `ccmp` off, so no dot marks without Unicode (pdf.js used to extract U+0005). Preview: SVG `direction="rtl"`
+  anchored at the same left edge; textarea `dir="auto"`. Tests: unit `rtl-export.test` (3: the Arabic fixture's
+  lines rewritten in the same font land on the original origins, < 2 % pixels differ in the box, 0 outside;
+  extraction in reading order, no control characters; new mixed "الإجمالي: 1,250.00 EUR" matches a
+  piece-by-piece visual-order reference < 1 % while a naive draw differs > 3 %), `font-library.test` Arabic
+  ToUnicode (was an expected failure); e2e `editor-rtl.spec`. Not done: vocalised Arabic mark placement (GPOS
+  offsets dropped by pdf-lib), word spacing/justify inside RTL lines, the saved-PDF check still skips RTL lines.
 
 ## Live-server deployment, Gotenberg verified — 2026-10-02
 
