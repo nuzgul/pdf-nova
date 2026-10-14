@@ -20,6 +20,7 @@ import { PLANS } from '@/lib/entitlements/plans';
 import { EntitlementService } from '@/lib/entitlements/service';
 import { providerLabel } from '@/lib/auth/providers';
 import { buildMetadata } from '@/lib/seo/metadata';
+import { countBackupCodes } from '@/services/auth/account-security';
 import { getAuth, getPublicAuthInfo } from '@/services/auth/instance';
 import { readSession } from '@/services/auth/session';
 import { listSessionSummaries } from '@/services/auth/sessions';
@@ -74,6 +75,8 @@ export default async function AccountPage({
     providerId: account.providerId,
   }));
   const hasPassword = methods.some((method) => method.providerId === 'credential');
+  // Only how many are left; the codes themselves are shown once, when they are made.
+  const backupCodesLeft = user.twoFactorEnabled ? await countBackupCodes(auth, user.id) : null;
   const linkError = socialErrorMessage(first(search.error));
 
   return (
@@ -101,6 +104,10 @@ export default async function AccountPage({
           <SecuritySection
             hasPassword={hasPassword}
             canSendEmail={info.canSendEmail}
+            email={user.email}
+            emailVerified={user.emailVerified}
+            twoFactorEnabled={user.twoFactorEnabled}
+            backupCodesLeft={backupCodesLeft}
             providerNames={methods
               .filter((method) => method.providerId !== 'credential')
               .map((method) => providerLabel(method.providerId))}

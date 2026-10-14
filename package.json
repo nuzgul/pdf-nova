@@ -36,6 +36,7 @@
     "nodemailer": "^10.0.16",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.3.289",
+    "qrcode-generator": "2.0.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "server-only": "^0.0.1",

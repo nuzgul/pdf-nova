@@ -28,6 +28,19 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage(null, 'custom')).toBe('custom');
   });
 
+  it('explains two-factor failures without saying more than the person needs', () => {
+    expect(authErrorMessage({ code: 'INVALID_CODE', status: 401 })).toMatch(/not correct/);
+    expect(authErrorMessage({ code: 'INVALID_BACKUP_CODE', status: 401 })).toMatch(/already used/);
+    expect(authErrorMessage({ code: 'INVALID_TWO_FACTOR_COOKIE', status: 401 })).toMatch(/Sign in again/);
+    expect(authErrorMessage({ code: 'TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE', status: 400 })).toMatch(
+      /Sign in again/,
+    );
+    // The lock answers 429: the generic wait message wins, and nothing says who or why.
+    expect(authErrorMessage({ code: 'ACCOUNT_TEMPORARILY_LOCKED', status: 429 })).toMatch(
+      /Too many attempts/,
+    );
+  });
+
   it('explains rate limits and missing configuration', () => {
     expect(authErrorMessage({ status: 429 })).toMatch(/Too many attempts/);
     expect(authErrorMessage({ status: 503 })).toMatch(/not set up/);

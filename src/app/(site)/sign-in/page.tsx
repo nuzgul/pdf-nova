@@ -52,6 +52,7 @@ export default async function SignInPage({
         notice={notice}
         initialError={socialErrorMessage(errorCode) ?? undefined}
         limitReached={errorCode === 'SESSION_LIMIT_REACHED'}
+        secondStep={first(search.twoFactor) === '1'}
       />
     </AuthCard>
   );

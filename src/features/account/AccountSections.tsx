@@ -14,6 +14,8 @@ import { Card } from './Card';
 import { authErrorMessage } from './error-messages';
 import { FormMessage, PasswordField, TextField } from './fields';
 import { SessionList, type SessionItem } from './SessionList';
+import { SetPasswordForm } from './SetPasswordForm';
+import { TwoFactorPanel } from './TwoFactorPanel';
 
 function notifyHeader() {
   window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT));
@@ -299,15 +301,24 @@ export function SessionsSection({ sessions }: { sessions: SessionItem[] }) {
   );
 }
 
-/** Change password (accounts with one) and the honest status of two-factor sign-in. */
+/** Change password (or add one to a provider-only account) and two-factor sign-in. */
 export function SecuritySection({
   hasPassword,
   canSendEmail,
   providerNames,
+  email,
+  emailVerified,
+  twoFactorEnabled,
+  backupCodesLeft,
 }: {
   hasPassword: boolean;
   canSendEmail: boolean;
   providerNames: string[];
+  email: string;
+  emailVerified: boolean;
+  twoFactorEnabled: boolean;
+  /** How many unused backup codes remain (null when unknown). Never the codes themselves. */
+  backupCodesLeft: number | null;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -365,21 +376,18 @@ export function SecuritySection({
           </div>
         </form>
       ) : (
-        <p className="text-body-md text-on-surface-variant">
-          You sign in with {providerNames.join(' and ') || 'a connected account'}, so there is no password to
-          change.{' '}
-          {canSendEmail
-            ? 'To add a password, use “Forgot your password?” on the sign-in page.'
-            : 'Adding a password is not available yet because this site cannot send email.'}
-        </p>
+        <SetPasswordForm
+          providerNames={providerNames}
+          emailVerified={emailVerified}
+          canSendEmail={canSendEmail}
+        />
       )}
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-3">
-        <div>
-          <p className="text-title-sm text-on-surface">Two-factor sign-in</p>
-          <p className="text-body-sm text-on-surface-variant">Not available yet.</p>
-        </div>
-        <Badge tone="neutral">Not available yet</Badge>
-      </div>
+      <TwoFactorPanel
+        enabled={twoFactorEnabled}
+        email={email}
+        hasPassword={hasPassword}
+        backupCodesLeft={backupCodesLeft}
+      />
     </Card>
   );
 }

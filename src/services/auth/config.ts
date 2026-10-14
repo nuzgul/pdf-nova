@@ -164,6 +164,20 @@ export function isAppRedirect(value: unknown, settings: Pick<AuthSettings, 'orig
 }
 
 /**
+ * The page of this app a redirect target leads to, written without the base path (`/account?x=1`), or null when it
+ * is not one of this app's pages. The sign-in page takes it as `?next=`.
+ */
+export function appPathOf(
+  target: string,
+  settings: Pick<AuthSettings, 'origin' | 'basePath'>,
+): string | null {
+  if (!isAppRedirect(target, settings)) return null;
+  const relative = target.startsWith(`${settings.origin}/`) ? target.slice(settings.origin.length) : target;
+  const { basePath } = settings;
+  return basePath && relative.startsWith(basePath) ? relative.slice(basePath.length) || '/' : relative;
+}
+
+/**
  * True when a request names, as its Referer, a page of ANOTHER app on our own origin (or a Referer
  * that cannot be read). Browsers send the full Referer on same-origin requests, so a script running on
  * `/other-app/` that calls our API with the user's cookie is recognised here. A missing Referer or one

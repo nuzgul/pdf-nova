@@ -1,4 +1,5 @@
 import { createAuthClient } from 'better-auth/client';
+import { twoFactorClient } from 'better-auth/client/plugins';
 import { BASE_PATH, withBasePath } from '@/config/base-path';
 
 /**
@@ -9,7 +10,12 @@ import { BASE_PATH, withBasePath } from '@/config/base-path';
 let client: ReturnType<typeof create> | undefined;
 
 function create() {
-  return createAuthClient({ baseURL: window.location.origin, basePath: `${BASE_PATH}/api/auth` });
+  return createAuthClient({
+    baseURL: window.location.origin,
+    basePath: `${BASE_PATH}/api/auth`,
+    // Two-factor: set up, check a code, backup codes. It does not redirect by itself: the sign-in form shows the second step.
+    plugins: [twoFactorClient()],
+  });
 }
 
 export function authClient() {

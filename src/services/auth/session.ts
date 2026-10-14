@@ -13,13 +13,22 @@ export interface AccountSession {
     name: string;
     email: string;
     emailVerified: boolean;
+    /** Whether signing in asks for a code from the authenticator app (or a backup code). */
+    twoFactorEnabled: boolean;
     planId: PlanId;
   };
 }
 
 type RawSession = {
   session: { id: string; createdAt: Date | string };
-  user: { id: string; name: string; email: string; emailVerified: boolean; plan?: unknown };
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    emailVerified: boolean;
+    twoFactorEnabled?: boolean | null;
+    plan?: unknown;
+  };
 };
 
 function toAccountSession(raw: RawSession | null | undefined): AccountSession | null {
@@ -32,6 +41,7 @@ function toAccountSession(raw: RawSession | null | undefined): AccountSession | 
       name: raw.user.name,
       email: raw.user.email,
       emailVerified: raw.user.emailVerified,
+      twoFactorEnabled: raw.user.twoFactorEnabled === true,
       // The stored plan is parsed against the catalogue so unknown text can never grant anything.
       planId: parsePlanId(raw.user.plan),
     },

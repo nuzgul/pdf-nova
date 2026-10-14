@@ -11,6 +11,7 @@ import { authErrorMessage } from './error-messages';
 import { FormMessage, PasswordField, TextField } from './fields';
 import { ProviderButtons } from './ProviderButtons';
 import { SessionLimitPanel } from './SessionLimitPanel';
+import { TwoFactorChallenge } from './TwoFactorChallenge';
 
 export function SignInForm({
   providers,
@@ -18,6 +19,7 @@ export function SignInForm({
   notice,
   initialError,
   limitReached,
+  secondStep,
 }: {
   providers: readonly SocialProviderId[];
   next: string;
@@ -27,10 +29,14 @@ export function SignInForm({
   initialError?: string;
   /** The server refused a sign-in because of the session limit: show the "sign one out" panel. */
   limitReached?: boolean;
+  /** A provider sign-in came back and the account has two-factor on: ask for the code straight away. */
+  secondStep?: boolean;
 }) {
   const [error, setError] = useState(initialError ?? '');
   const [pending, setPending] = useState(false);
   const [showLimit, setShowLimit] = useState(Boolean(limitReached));
+  // The email + password sign-in of an account with two-factor on answers "now the code" instead of a session.
+  const [asksForCode, setAsksForCode] = useState(Boolean(secondStep));
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,6 +48,11 @@ export function SignInForm({
       password: String(form.get('password') ?? ''),
       callbackURL: withBasePath(next),
     });
+    if (!failure && (data as { twoFactorRedirect?: boolean } | null)?.twoFactorRedirect) {
+      setPending(false);
+      setAsksForCode(true);
+      return;
+    }
     if (!failure) {
       // Better Auth's client already navigates to callbackURL; this is only the fallback. Either way it is
       // a full navigation, so the header and every page read the new session from the server.
@@ -55,6 +66,25 @@ export function SignInForm({
     } else {
       setError(authErrorMessage(failure, 'Could not sign in. Please try again.'));
     }
+  }
+
+  if (asksForCode) {
+    return (
+      <div className="flex flex-col gap-5">
+        <TwoFactorChallenge
+          next={next}
+          onStartOver={(message) => {
+            setAsksForCode(false);
+            setError(message);
+          }}
+          onSessionLimit={(message) => {
+            setAsksForCode(false);
+            setShowLimit(true);
+            setError(message);
+          }}
+        />
+      </div>
+    );
   }
 
   return (
