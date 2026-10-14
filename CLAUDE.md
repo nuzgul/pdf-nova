@@ -16,6 +16,7 @@ Keep command output short: pipe builds/tests through `tail -40` or filter for er
 - E2E: `npm run build` then `npm run test:e2e` (add `-- --project=desktop` to skip mobile). Kill stale servers by PID
   first; don't `pkill -f "next start"` from a shell whose command line contains that string.
 - `npm run check:bundles` (needs `npm start` on :3000) after adding a workspace or a heavy import.
+- `npm run knip` (config: `knip.json`) lists unused files, exports and dependencies. Run it after removing or moving code; it should report nothing.
 - i18n: `npm run i18n:extract` after changing tools in the registry, `npm run i18n:check` for translation gaps
   (see `docs/I18N.md`).
 
