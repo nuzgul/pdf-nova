@@ -2,6 +2,8 @@
 const chrome = {
   /** Label of the language switcher (button aria-label prefix and drawer heading). */
   language: 'Language',
+  /** aria-label of the switcher button. {language} = the current language in its own name. */
+  currentLanguage: 'Language: {language}',
   /** Tooltip of the language switcher button. */
   changeLanguage: 'Change language',
   /** Mobile navigation drawer. */

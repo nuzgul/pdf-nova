@@ -343,7 +343,7 @@ export function SessionFilesTable({
             href="/files"
             className="flex items-center gap-0.5 font-semibold text-primary hover:underline"
           >
-            Manage files <SvgIcon d={ic_chevron_right} size={16} />
+            Manage files <SvgIcon d={ic_chevron_right} size={16} className="rtl:-scale-x-100" />
           </Link>
         )}
       </div>

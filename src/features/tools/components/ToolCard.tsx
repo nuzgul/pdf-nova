@@ -163,13 +163,17 @@ export async function ToolCard({
                 : 'bg-surface-container-high text-on-surface group-hover:bg-surface-container',
             )}
           >
-            {tool.cta} <Icon name="arrow_forward" size={16} />
+            {tool.cta} <Icon name="arrow_forward" size={16} className="rtl:-scale-x-100" />
           </span>
         </div>
       ) : (
         <div className="mt-4 flex items-center justify-between pt-4 text-title-sm text-primary">
           <span>{tool.cta}</span>
-          <Icon name="arrow_forward" size={18} className="transition-transform group-hover:translate-x-1" />
+          <Icon
+            name="arrow_forward"
+            size={18}
+            className="transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+          />
         </div>
       )}
     </article>

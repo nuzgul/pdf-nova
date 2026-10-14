@@ -241,7 +241,7 @@ export default function DashboardPage() {
             className="flex items-center gap-1 text-label-md font-semibold text-primary hover:underline"
           >
             Explore all {TOOLS.length} tools
-            <Icon name="chevron_right" size={16} />
+            <Icon name="chevron_right" size={16} className="rtl:-scale-x-100" />
           </Link>
         </div>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">

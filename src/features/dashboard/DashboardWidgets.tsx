@@ -257,7 +257,7 @@ export function RecentToolsCard({ tools }: { tools: RecentToolInfo[] }) {
                   </span>
                   <span className="truncate text-body-sm text-on-surface-variant">{t.summary}</span>
                 </span>
-                <SvgIcon d={ic_arrow_forward} size={16} className="shrink-0 text-primary" />
+                <SvgIcon d={ic_arrow_forward} size={16} className="shrink-0 text-primary rtl:-scale-x-100" />
               </Link>
             </li>
           ))}

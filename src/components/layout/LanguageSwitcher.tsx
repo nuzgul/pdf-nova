@@ -7,6 +7,7 @@ import { ic_check, ic_language } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useI18n } from '@/i18n/client';
 import { LOCALE_NAMES, LOCALES, localizePath, splitLocale, type Locale } from '@/i18n/config';
+import { fmt } from '@/i18n/format';
 import { cn } from '@/lib/utils/cn';
 
 /** The current page in every language (same path, other locale prefix). */
@@ -113,7 +114,7 @@ export function LanguageSwitcher({
         type="button"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={`${m.chrome.language}: ${LOCALE_NAMES[locale]}`}
+        aria-label={fmt(m.chrome.currentLanguage, { language: LOCALE_NAMES[locale] })}
         title={m.chrome.changeLanguage}
         onClick={() => setOpen((value) => !value)}
         className="flex h-8 items-center gap-1 rounded-full px-2 text-label-md font-semibold text-on-surface-variant uppercase transition-colors hover:bg-surface-container-high hover:text-on-surface"

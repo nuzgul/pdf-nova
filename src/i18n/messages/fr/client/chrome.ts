@@ -3,6 +3,7 @@ import type { Messages } from '../../en';
 
 const chrome: DeepPartial<Messages['client']['chrome']> = {
   language: 'Langue',
+  currentLanguage: 'Langue : {language}',
   changeLanguage: 'Changer de langue',
   openMenu: 'Ouvrir le menu',
   closeMenu: 'Fermer le menu',

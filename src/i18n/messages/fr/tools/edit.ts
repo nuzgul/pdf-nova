@@ -1,175 +1,255 @@
 import type { ToolDictionary } from '@/i18n/tools';
 
 /**
- * fr: tool text for the "edit" category. Translate every '' from ../../en/tools/edit.ts (same keys, same list order).
+ * fr: tool text for the "edit" category. Translate every '' (the English is in the comment above it, and in ../../en/tools/edit.ts).
  * Keys are tool slugs (URLs — never translate them). Lists follow the registry order.
  */
 const tools: ToolDictionary['tools'] = {
   'pdf-editor': {
+    // PDF Editor
     name: 'Éditeur PDF',
+    // Full workspace to annotate, add text, images, shapes and signatures.
     summary: 'Espace de travail complet pour annoter et ajouter texte, images, formes et signatures.',
+    // Open Editor
     cta: 'Ouvrir l’éditeur',
     seo: {
+      // Online PDF Editor — Annotate, Add Text & Sign
       title: 'Éditeur PDF en ligne — Annoter, ajouter du texte, signer',
+      // A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.
       description:
         'Éditeur PDF dans votre navigateur : texte, images, formes, surlignages, commentaires, liens, signatures. Miniatures, zoom, annulation, sans installation.',
+      // Online PDF Editor
       h1: 'Éditeur PDF en ligne',
+      // Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, then download the edited PDF — all on your device.
       intro:
         'Ouvrez n’importe quel PDF dans un espace d’édition digne d’un logiciel de bureau. Ajoutez zones de texte, images, formes, surlignages, commentaires, liens et signatures, déplacez-les et redimensionnez-les, puis téléchargez le PDF modifié, le tout sur votre appareil.',
     },
     howTo: [
+      // Open a PDF in the editor.
       'Ouvrez un PDF dans l’éditeur.',
+      // Choose a tool from the toolbar — text, highlight, draw, shape, image or signature — and click on the page.
       'Choisissez un outil dans la barre d’outils (texte, surlignage, dessin, forme, image ou signature) et cliquez sur la page.',
+      // Export the edited PDF when you are done.
       'Exportez le PDF modifié lorsque vous avez terminé.',
     ],
     benefits: [
       {
+        // Everything in one place
         title: 'Tout au même endroit',
+        // Text, images, shapes, highlights, comments, links, whiteout and signatures share one workspace with undo/redo.
         body: 'Texte, images, formes, surlignages, commentaires, liens, masquage et signatures partagent un même espace de travail, avec annulation et rétablissement.',
       },
       {
+        // Files stay on your device
         title: 'Vos fichiers restent sur votre appareil',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
         body: 'Le traitement se fait dans votre navigateur. Votre document n’est jamais envoyé sur un serveur : il n’y a donc rien à supprimer ensuite.',
       },
       {
+        // No sign-up, no watermark
         title: 'Sans inscription ni filigrane',
+        // Open the page and start working. Results are clean PDFs with no branding added.
         body: 'Ouvrez la page et commencez. Vous obtenez des PDF propres, sans aucune marque ajoutée.',
       },
     ],
     faqs: [
       {
+        // Do I need to install software?
         q: 'Dois-je installer un logiciel ?',
+        // No. The editor runs in modern browsers on Windows, macOS, Linux, ChromeOS, iPad and Android tablets.
         a: 'Non. L’éditeur fonctionne dans les navigateurs récents sous Windows, macOS, Linux, ChromeOS, ainsi que sur iPad et les tablettes Android.',
       },
       {
+        // Can I edit the existing text in a PDF?
         q: 'Puis-je modifier le texte existant d’un PDF ?',
+        // You can replace a line of existing text: the original line is covered with white and your new text is placed on top in a matching standard font. The original text stays in the file underneath, so use Redact PDF when content must be removed permanently.
         a: 'Vous pouvez remplacer une ligne de texte existante : la ligne d’origine est recouverte de blanc et votre nouveau texte est placé par-dessus, dans une police standard équivalente. Le texte d’origine reste dans le fichier en dessous ; utilisez donc l’outil Caviarder un PDF lorsque du contenu doit être supprimé définitivement.',
       },
     ],
   },
   'edit-pdf': {
+    // Edit PDF Text
     name: 'Modifier le texte d’un PDF',
+    // Edit or move existing paragraphs, add new text, fix typos and update details.
     summary:
       'Modifiez ou déplacez des paragraphes existants, ajoutez du texte, corrigez les fautes et mettez à jour les informations.',
+    // Launch Editor
     cta: 'Lancer l’éditeur',
     seo: {
+      // Edit PDF Text Online — Change Words & Fonts
       title: 'Modifier un PDF en ligne — Changer mots et polices',
+      // Fix typos, update dates, names and prices in a PDF. Click text to edit the whole paragraph, drag it to move it, add new text, and adjust font, size and colour. Runs in your browser.
       description:
         'Corrigez fautes, dates, noms et prix dans un PDF. Cliquez pour modifier un paragraphe, déplacez-le, ajoutez du texte, ajustez police, taille et couleur.',
+      // Edit PDF Text
       h1: 'Modifier le texte d’un PDF',
+      // Correct a typo, update a price or change a name. Click any text to edit its whole paragraph, or drag it somewhere else — the editor keeps the original size, colour and line breaks and uses the closest available font.
       intro:
         'Corrigez une faute, mettez à jour un prix ou changez un nom. Cliquez sur un texte pour modifier tout son paragraphe, ou faites-le glisser ailleurs : l’éditeur conserve la taille, la couleur et les retours à la ligne d’origine et utilise la police disponible la plus proche.',
     },
     howTo: [
+      // Open the PDF you need to change.
       'Ouvrez le PDF à modifier.',
+      // With Edit Text selected, click text to edit its paragraph, or drag it to move it; adjust font, size and colour in the Inspector.
       'Avec « Modifier le texte » sélectionné, cliquez sur un texte pour modifier son paragraphe, ou faites-le glisser pour le déplacer ; ajustez la police, la taille et la couleur dans l’inspecteur.',
+      // Save and download the updated PDF.
       'Enregistrez et téléchargez le PDF mis à jour.',
     ],
     benefits: [
       {
+        // Edit whole paragraphs
         title: 'Modifiez des paragraphes entiers',
+        // Paragraphs are detected on the page; click one to edit it in place with its size, colour and line breaks, or drag it to move it.
         body: 'Les paragraphes sont détectés sur la page ; cliquez sur l’un d’eux pour le modifier directement, avec sa taille, sa couleur et ses retours à la ligne, ou faites-le glisser pour le déplacer.',
       },
       {
+        // Files stay on your device
         title: 'Vos fichiers restent sur votre appareil',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
         body: 'Le traitement se fait dans votre navigateur. Votre document n’est jamais envoyé sur un serveur : il n’y a donc rien à supprimer ensuite.',
       },
       {
+        // No sign-up, no watermark
         title: 'Sans inscription ni filigrane',
+        // Open the page and start working. Results are clean PDFs with no branding added.
         body: 'Ouvrez la page et commencez. Vous obtenez des PDF propres, sans aucune marque ajoutée.',
       },
     ],
     faqs: [
       {
+        // Can every PDF be edited?
         q: 'Tous les PDF sont-ils modifiables ?',
+        // PDFs created from text (for example exported from Word) have detectable paragraphs you can edit or move. Scanned PDFs contain images of text — run OCR first, or use whiteout and Add Text.
         a: 'Les PDF créés à partir de texte (par exemple exportés depuis Word) contiennent des paragraphes détectables que vous pouvez modifier ou déplacer. Les PDF numérisés contiennent des images de texte : lancez d’abord l’OCR, ou utilisez le masquage et « Ajouter du texte ».',
       },
       {
+        // Is the old text removed?
         q: 'L’ancien texte est-il supprimé ?',
+        // No — editing covers the original text in the page colour and places your text on top, so the page looks updated but the original text is still in the file (it can be selected or extracted). Use Redact PDF to remove content permanently.
         a: 'Non. La modification recouvre le texte d’origine avec la couleur de la page et place votre texte par-dessus : la page semble mise à jour, mais le texte d’origine reste dans le fichier (il peut être sélectionné ou extrait). Utilisez l’outil Caviarder un PDF pour supprimer définitivement du contenu.',
       },
     ],
   },
   'annotate-pdf': {
+    // Annotate PDF
     name: 'Annoter un PDF',
+    // Highlight, comment, draw, add shapes, arrows and text on PDF pages.
     summary: 'Surlignez, commentez, dessinez, ajoutez formes, flèches et texte sur les pages d’un PDF.',
+    // Annotate
     cta: 'Annoter',
     seo: {
+      // Annotate PDF — Highlight, Comment & Draw
       title: 'Annoter un PDF — Surligner, commenter, dessiner',
+      // Highlight text, add sticky-note comments, draw freehand, and add arrows, shapes and text to PDFs. Comments are standard PDF annotations that open in any reader.
       description:
         'Annotez un PDF : surlignez, commentez, dessinez, ajoutez flèches, formes et texte. Commentaires en annotations PDF standard, lisibles dans tout lecteur.',
+      // Annotate PDF Online
       h1: 'Annoter un PDF en ligne',
+      // Review documents the way you would on paper: highlight key passages, leave comments, point things out with arrows and sketch notes in the margin.
       intro:
         'Relisez vos documents comme sur papier : surlignez les passages importants, laissez des commentaires, pointez des éléments avec des flèches et griffonnez des notes dans la marge.',
     },
     howTo: [
+      // Open the PDF you want to review.
       'Ouvrez le PDF à relire.',
+      // Choose Highlight, Comment, Draw, Arrow or a shape, and mark up the page.
       'Choisissez Surligner, Commenter, Dessiner, Flèche ou une forme, puis annotez la page.',
+      // Download the annotated PDF to share it.
       'Téléchargez le PDF annoté pour le partager.',
     ],
     benefits: [
       {
+        // Works in every reader
         title: 'Compatible avec tous les lecteurs',
+        // Comments are saved as standard PDF note annotations; highlights, drawings and shapes are drawn onto the page, so they look the same everywhere.
         body: 'Les commentaires sont enregistrés sous forme d’annotations de note PDF standard ; les surlignages, dessins et formes sont tracés directement sur la page, et s’affichent donc partout de la même façon.',
       },
       {
+        // Files stay on your device
         title: 'Vos fichiers restent sur votre appareil',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
         body: 'Le traitement se fait dans votre navigateur. Votre document n’est jamais envoyé sur un serveur : il n’y a donc rien à supprimer ensuite.',
       },
       {
+        // No sign-up, no watermark
         title: 'Sans inscription ni filigrane',
+        // Open the page and start working. Results are clean PDFs with no branding added.
         body: 'Ouvrez la page et commencez. Vous obtenez des PDF propres, sans aucune marque ajoutée.',
       },
     ],
     faqs: [
       {
+        // Can other people see my comments?
         q: 'Les autres personnes peuvent-elles voir mes commentaires ?',
+        // Yes. Everything you add is saved in the downloaded PDF, so anyone who opens it sees your highlights, drawings and comments.
         a: 'Oui. Tout ce que vous ajoutez est enregistré dans le PDF téléchargé : toute personne qui l’ouvre voit vos surlignages, dessins et commentaires.',
       },
     ],
   },
   'add-page-numbers': {
+    // Add Page Numbers
     name: 'Numéroter les pages',
+    // Number pages and add headers or footers with custom formats.
     summary: 'Numérotez les pages et ajoutez des en-têtes ou pieds de page avec des formats personnalisés.',
+    // Add Numbers
     cta: 'Ajouter la numérotation',
     seo: {
+      // Add Page Numbers to PDF — Headers & Footers
       title: 'Numéroter les pages d’un PDF — En-têtes et pieds de page',
+      // Insert page numbers into a PDF with your choice of position, format and starting number. Add header or footer text such as a title or date. Free.
       description:
         'Numérotez les pages d’un PDF : position, format et numéro de départ au choix. Ajoutez un texte d’en-tête ou de pied de page (titre, date). Gratuit.',
+      // Add Page Numbers to a PDF
       h1: 'Numéroter les pages d’un PDF',
+      // Number pages for print, legal filings or reports. Choose where numbers appear, the format (1, Page 1, Page 1 of 10) and where numbering starts, and add optional header or footer text.
       intro:
         'Numérotez les pages pour l’impression, des dossiers juridiques ou des rapports. Choisissez l’emplacement des numéros, le format (1, Page 1, Page 1 sur 10) et le numéro de départ, et ajoutez si vous le souhaitez un texte d’en-tête ou de pied de page.',
     },
     howTo: [
+      // Open the PDF you want to number.
       'Ouvrez le PDF à numéroter.',
+      // Choose the position, format, font size, margin and the page to start from.
       'Choisissez la position, le format, la taille de police, la marge et la page de départ.',
+      // Select “Add page numbers” and download the result.
       'Sélectionnez « Ajouter les numéros de page » et téléchargez le résultat.',
     ],
     benefits: [
       {
+        // Files stay on your device
         title: 'Vos fichiers restent sur votre appareil',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
         body: 'Le traitement se fait dans votre navigateur. Votre document n’est jamais envoyé sur un serveur : il n’y a donc rien à supprimer ensuite.',
       },
       {
+        // Flexible formats
         title: 'Formats flexibles',
+        // Use plain numbers, “Page X”, “Page X of Y” or your own pattern, and skip the cover page if you need to.
         body: 'Utilisez de simples numéros, « Page X », « Page X sur Y » ou votre propre modèle, et ignorez la page de couverture si nécessaire.',
       },
       {
+        // No sign-up, no watermark
         title: 'Sans inscription ni filigrane',
+        // Open the page and start working. Results are clean PDFs with no branding added.
         body: 'Ouvrez la page et commencez. Vous obtenez des PDF propres, sans aucune marque ajoutée.',
       },
     ],
     faqs: [
       {
+        // Is Add Page Numbers free?
         q: 'L’outil Numéroter les pages est-il gratuit ?',
+        // Yes. Add Page Numbers is free to use without an account and does not add a watermark to your file.
         a: 'Oui. L’outil Numéroter les pages est gratuit, sans compte, et n’ajoute aucun filigrane à votre fichier.',
       },
       {
+        // Are my files uploaded anywhere?
         q: 'Mes fichiers sont-ils envoyés quelque part ?',
+        // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
         a: 'Non. Cet outil fonctionne entièrement dans votre navigateur, grâce à JavaScript et aux Web Workers. Le fichier est lu depuis votre appareil, traité en mémoire puis enregistré sur votre appareil.',
       },
       {
+        // Can I start numbering from a page other than 1?
         q: 'Puis-je commencer la numérotation à une autre page que la 1 ?',
+        // Yes. Choose the first page to number and the number to start counting from — useful when a document has a cover or table of contents.
         a: 'Oui. Choisissez la première page à numéroter et le numéro de départ du compteur, ce qui est pratique lorsqu’un document comporte une couverture ou une table des matières.',
       },
     ],

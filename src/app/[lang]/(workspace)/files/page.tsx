@@ -94,7 +94,7 @@ export default function FilesPage() {
             href="/pricing"
             className="flex items-center gap-1 text-label-sm font-semibold text-primary hover:underline"
           >
-            See plans <Icon name="arrow_forward" size={14} />
+            See plans <Icon name="arrow_forward" size={14} className="rtl:-scale-x-100" />
           </Link>
         </div>
         <div className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-primary-fixed/60 to-surface-container-lowest p-4 shadow-sm">
@@ -118,7 +118,7 @@ export default function FilesPage() {
             href="/privacy"
             className="flex items-center gap-1 text-label-sm font-semibold text-primary hover:underline"
           >
-            Privacy details <Icon name="arrow_forward" size={14} />
+            Privacy details <Icon name="arrow_forward" size={14} className="rtl:-scale-x-100" />
           </Link>
         </div>
       </section>

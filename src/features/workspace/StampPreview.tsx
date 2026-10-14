@@ -95,7 +95,7 @@ export function StampPreview({
           aria-label={t.previousPage}
           className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container-high disabled:opacity-40"
         >
-          <SvgIcon d={ic_chevron_left} size={20} />
+          <SvgIcon d={ic_chevron_left} size={20} className="rtl:-scale-x-100" />
         </button>
         <span
           className={onDark ? 'text-title-sm text-inverse-on-surface' : 'text-title-sm text-on-surface'}
@@ -110,7 +110,7 @@ export function StampPreview({
           aria-label={t.nextPage}
           className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container-high disabled:opacity-40"
         >
-          <SvgIcon d={ic_chevron_right} size={20} />
+          <SvgIcon d={ic_chevron_right} size={20} className="rtl:-scale-x-100" />
         </button>
       </div>
     </div>

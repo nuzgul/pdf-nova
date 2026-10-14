@@ -136,7 +136,12 @@ export function ToolListView({
                         : 'bg-primary-fixed/50 text-primary group-hover:bg-primary-fixed',
                     )}
                   >
-                    {pro ? t.run : t.launch} <SvgIcon d={pro ? ic_play_arrow : ic_arrow_forward} size={16} />
+                    {pro ? t.run : t.launch}{' '}
+                    <SvgIcon
+                      d={pro ? ic_play_arrow : ic_arrow_forward}
+                      size={16}
+                      className={pro ? undefined : 'rtl:-scale-x-100'}
+                    />
                   </span>
                 </li>
               );

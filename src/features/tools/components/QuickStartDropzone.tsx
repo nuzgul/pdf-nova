@@ -152,7 +152,7 @@ export function QuickStartDropzone({
               >
                 {fmt(t.exploreAll, { count: toolCount })}{' '}
                 <span className="explore-cta-arrow inline-flex">
-                  <SvgIcon d={ic_arrow_forward} size={18} />
+                  <SvgIcon d={ic_arrow_forward} size={18} className="rtl:-scale-x-100" />
                 </span>
               </Link>
             </div>
