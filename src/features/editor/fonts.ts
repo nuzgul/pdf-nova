@@ -1,6 +1,7 @@
 import fontkit, { type Font } from '@pdf-lib/fontkit';
 import { CSS_FONT, fontCss, fontMetrics } from './font-library';
 import {
+  fitText,
   missingExactChars,
   SPACE_GAP,
   styledMeasure,
@@ -9,6 +10,7 @@ import {
   type MeasureText,
   type TextObject,
 } from '@/lib/pdf/editor-model';
+import { shapingFeatures } from '@/lib/pdf/bidi';
 import { standardFontName, standardTextWidth } from '@/lib/pdf/edit';
 
 /** Faces measured before the editor loaded them (font-library parses every face it loads). */
@@ -38,7 +40,9 @@ export function measureFor(
   if (asset) {
     const f = metricsOf(asset);
     return (text, size) =>
-      (f.layout(text).glyphs.reduce((width, glyph) => width + glyph.advanceWidth, 0) * size) / f.unitsPerEm;
+      (f.layout(text, shapingFeatures(f)).glyphs.reduce((width, glyph) => width + glyph.advanceWidth, 0) *
+        size) /
+      f.unitsPerEm;
   }
   const name = standardFontName(font, bold, italic);
   return (text, size) => {
@@ -65,13 +69,20 @@ function pdfFontMeasure(glyphs: NonNullable<NonNullable<TextObject['pdfFont']>['
   };
 }
 
-/** The measure the preview, line wrapping and export all share for a text object (Tc, Tw and Tz included). */
-export function textMeasure(o: TextObject): MeasureText {
-  const base = usesPdfFont(o)
+/** Width of text in the object's font, without Tc, Tw or Tz (what fitText needs). */
+export function baseMeasure(o: TextObject): MeasureText {
+  return usesPdfFont(o)
     ? pdfFontMeasure(o.pdfFont!.glyphs!)
     : measureFor(o.font, o.bold, o.italic, o.embeddedFont);
-  return styledMeasure(base, o);
 }
+
+/** The measure the preview, line wrapping and export all share for a text object (Tc, Tw and Tz included). */
+export function textMeasure(o: TextObject): MeasureText {
+  return styledMeasure(baseMeasure(o), o);
+}
+
+/** The object as drawn: at the size and scale its overflow mode fits it to (see fitText). */
+export const fittedText = (o: TextObject) => fitText(o, baseMeasure(o));
 
 /** Characters the object's font can't show (WinAnsi for built-in fonts), for an inline warning. */
 export function unsupportedChars(

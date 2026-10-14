@@ -12,7 +12,8 @@ import {
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
-import { textCss, textMeasure } from './fonts';
+import { rtlLine } from '@/lib/pdf/bidi';
+import { fittedText, textCss, textMeasure } from './fonts';
 
 function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: number; h: number }) {
   const url = useMemo(
@@ -23,7 +24,9 @@ function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: 
   return <image href={url} x={0} y={0} width={w} height={h} preserveAspectRatio="none" />;
 }
 
-export function TextLines({ o }: { o: TextObject }) {
+export function TextLines({ o: set }: { o: TextObject }) {
+  // Drawn at the size (and scale) its overflow mode fits it to, exactly as the export writes it.
+  const o = fittedText(set);
   const measure = textMeasure(o);
   const lines = wrapText(o.text, o.w, o.size, measure);
   const inner = o.w - TEXT_PADDING * 2;
@@ -45,6 +48,9 @@ export function TextLines({ o }: { o: TextObject }) {
         const { dx, gap } = lineLayout(o.align, inner, natural, line, ends[i] ?? true);
         const width = gap ? inner : natural;
         const x = TEXT_PADDING + dx;
+        // A right-to-left line is laid out from its first letter's direction, like the PDF writer (bidi.ts);
+        // its end is then its left edge.
+        const rtl = rtlLine(line);
         const y = TEXT_PADDING + i * o.size * (o.lineHeight ?? LINE_HEIGHT) + o.size * BASELINE;
         return (
           <g key={i}>
@@ -52,6 +58,8 @@ export function TextLines({ o }: { o: TextObject }) {
             <text
               x={x}
               y={y}
+              direction={rtl ? 'rtl' : undefined}
+              textAnchor={rtl ? 'end' : undefined}
               letterSpacing={o.letterSpacing ?? 0}
               wordSpacing={(o.wordSpacing ?? 0) + gap / scale || undefined}
               textLength={width}

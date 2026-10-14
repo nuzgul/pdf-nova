@@ -319,14 +319,11 @@ describe('every library face embeds, exports and reopens', () => {
     60000,
   );
 
-  it.fails(
-    'Arabic export has a ToUnicode entry for every glyph (decomposed dots do not yet: S23)',
-    async () => {
-      const [page] = await exportFamily(
-        FONT_REGISTRY.find((f) => f.name === 'Noto Sans Arabic')!,
-        ARABIC_SAMPLE,
-      );
-      expect(page.text).toBe(ARABIC_SAMPLE);
-    },
-  );
+  it('Arabic export has a ToUnicode entry for every glyph (ccmp off: precomposed dots, S23)', async () => {
+    const [page] = await exportFamily(
+      FONT_REGISTRY.find((f) => f.name === 'Noto Sans Arabic')!,
+      ARABIC_SAMPLE,
+    );
+    expect(page.text).toBe(ARABIC_SAMPLE);
+  });
 });

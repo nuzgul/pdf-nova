@@ -1,4 +1,13 @@
-VERDICT: B: the editor only overlays new text; it never edits the original. Nothing parses, rewrites or deletes the original Tj/TJ operators or fonts. Evidence:
+RELEASE 2 STATUS (2026-10-14, branch claude/edit-text-release-2; details and tests in docs/TOOL_STATUS.md):
+- S26 DONE: originals are removed from the page content on save (src/lib/pdf/remove-text.ts); form XObject /
+  clip / unreadable-font text falls back to the cover, labelled "Covered, original kept underneath". The
+  verdict below describes release 1 and is kept as history.
+- S21 DONE (overflow Auto/Fit/Expand/Wrap, pure fitText), S23 DONE (bidi visual runs, ccmp off for Arabic),
+  S22 DONE (any angle), S14 VERIFIED (preview in pdf.js's face of the embedded font). S12/S13 were release 1.
+- Open: vocalised Arabic mark offsets, justify/word spacing in RTL lines, saved-PDF check of RTL lines,
+  mirrored/skewed text, preview of private-use-only glyphs.
+
+VERDICT (release 1): B: the editor only overlays new text; it never edits the original. Nothing parses, rewrites or deletes the original Tj/TJ operators or fonts. Evidence:
 - Export wraps the original /Contents untouched in q..Q (src/lib/pdf/edit.ts:73-85).
 - It then appends an opaque rectangle (edit.ts:321-323) and new text drawn with pdf-lib drawText (edit.ts:112-147, 234-235). doc.save then rewrites the whole file (edit.ts:387).
 - Lifting a paragraph creates two unlinked objects: a WhiteoutObject cover and a TextObject (src/features/editor/EditorWorkspace.tsx:493-503). The model comment says "Visual cover only - the content underneath stays in the file" (src/lib/pdf/editor-model.ts:91).

@@ -19,7 +19,7 @@ import {
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
-import { textMeasure } from './fonts';
+import { fittedText, textMeasure } from './fonts';
 
 /** What the check needs of a pdf.js document: a real PDFDocumentProxy satisfies it. */
 export type PdfSource = Pick<PDFDocumentProxy, 'getPage'>;
@@ -27,8 +27,9 @@ type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
 
 export interface VerifyOptions {
   /**
-   * The document before the export. Pass it for edits that replace existing text: the original text stays
-   * in the file under the cover, so without it an export that wrote nothing would still "find" the text.
+   * The document before the export. Pass it for edits that replace existing text: a covered original stays
+   * in the file, so without it an export that wrote nothing would still "find" the text. Objects whose
+   * `removal.method` is 'content' (original removed from the file) are checked without it.
    */
   original?: PdfSource;
   /** Largest distance in points between the expected and the found start of a line. Default 1. */
@@ -218,14 +219,17 @@ const quote = (text: string) => {
 const pt = (n: number) => `${round(n, 10)} pt`;
 
 async function checkObject(
-  o: TextObject,
+  set: TextObject,
   out: PageText,
   before: PageText | undefined,
   tolerance: { position: number; size: number },
 ): Promise<TextCheck> {
-  const result: TextCheck = { id: o.id, page: o.page, status: 'ok', ok: true, problems: [], notes: [] };
+  const result: TextCheck = { id: set.id, page: set.page, status: 'ok', ok: true, problems: [], notes: [] };
   let lines: Line[];
+  // The text as written: at the size its overflow mode fits it to.
+  let o = set;
   try {
+    o = fittedText(set);
     lines = expectedLines(o);
   } catch {
     return { ...result, status: 'not-checked', ok: false, notes: ['Its layout could not be worked out.'] };
@@ -302,7 +306,10 @@ export async function verifyTextExport(
   for (const o of texts) {
     try {
       const out = await page(outPages, output, o.page, true);
-      const before = options.original ? await page(beforePages, options.original, o.page, false) : undefined;
+      // A replacement whose original was removed from the file (S26) has nothing of the original to discount.
+      const covered = o.removal?.method !== 'content';
+      const before =
+        options.original && covered ? await page(beforePages, options.original, o.page, false) : undefined;
       results.push(await checkObject(o, out, before, tolerance));
     } catch {
       results.push({

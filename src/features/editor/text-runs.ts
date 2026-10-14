@@ -1,16 +1,21 @@
 import type { PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { TextItem, TextStyle } from 'pdfjs-dist/types/src/display/api';
-import type { TextFill } from '@/lib/pdf/editor-model';
+import type { RemovalTarget, TextFill, TextRemoval } from '@/lib/pdf/editor-model';
+import { toVisualTopLeft } from '@/lib/pdf/geometry';
 import { fileBytes, PdfTaskError, runPdfTask } from '@/lib/pdf/client';
 import { parseFontName, type ParsedFontName } from '@/lib/pdf/font-names';
 import { reusableGlyphs, type PdfFontDescriptor } from '@/lib/pdf/pdf-fonts';
 import { loadPdfJs, openPdf } from '@/lib/pdf/render';
+import { KEPT, onTarget } from '@/lib/pdf/remove-text';
 import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
 import { standardFamily } from './font-resolver';
 import { saneMetrics, toParagraphs, type TextParagraph, type TextSegment } from './paragraphs';
 
-/** An editable paragraph of existing page text, in visual page points (top-left origin). */
-export type TextRun = TextParagraph;
+/**
+ * An editable paragraph of existing page text, in visual page points (top-left origin), with what saving a
+ * replacement will do to the original (removed from the page content, or covered).
+ */
+export type TextRun = TextParagraph & { removal?: TextRemoval };
 
 type PdfJsOps = Awaited<ReturnType<typeof loadPdfJs>>['OPS'];
 
@@ -79,9 +84,9 @@ if (typeof window !== 'undefined') window.addEventListener('pdf-nova-document-cl
 // ---------------------------------------------------------------------------
 
 /**
- * Horizontal text on a page (as the reader sees it), grouped into paragraphs
+ * Text on a page (as the reader sees it, at any angle), grouped into paragraphs
  * so "Edit text" replaces a whole paragraph at once (see paragraphs.ts).
- * Rotated/vertical text is skipped — it can't be replaced reliably yet.
+ * Mirrored and skewed text is skipped: it cannot be replaced faithfully.
  */
 export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextRun[]> {
   const r = await openPdf(file);
@@ -100,7 +105,36 @@ export async function textRunsFromPage(
   scan: PageScan | null,
   ops: () => Promise<PdfJsOps>,
 ): Promise<TextRun[]> {
-  return toParagraphs(await textSegmentsFromPage(page, scan, ops)).filter((p) => p.text && p.w > 0);
+  return toParagraphs(await textSegmentsFromPage(page, scan, ops))
+    .filter((p) => p.text && p.w > 0)
+    .map((p) => ({ ...p, removal: removalOf(p, scan) }));
+}
+
+/**
+ * Whether saving a replacement can remove the paragraph's original glyphs from the page content: every show
+ * with a glyph on its lines must be one remove-text.ts can rewrite. The export decides again on the real file
+ * and reports any paragraph it had to cover after all.
+ */
+export function removalOf(p: TextParagraph, scan: PageScan | null): TextRemoval {
+  const target: RemovalTarget = {
+    x: p.x,
+    y: p.y,
+    w: p.w,
+    h: p.h,
+    ...(p.rotation ? { rotation: p.rotation } : {}),
+    size: p.size,
+    lines: p.lines.map(({ x, baseline, w }) => ({ x, baseline, w })),
+  };
+  if (!scan || scan.truncated) return { method: 'cover', reason: scan ? KEPT.page : KEPT.noScan, target };
+  let found = false;
+  for (const s of scan.shows)
+    for (let k = 0; k + 1 < s.points.length; k += 2) {
+      const v = toVisualTopLeft(scan.box, s.points[k], s.points[k + 1]);
+      if (!onTarget(target, v.x, v.y)) continue;
+      if (s.removeIssue) return { method: 'cover', reason: s.removeIssue, target };
+      found = true;
+    }
+  return found ? { method: 'content', target } : { method: 'cover', reason: KEPT.notFound, target };
 }
 
 /** The styled pieces textRunsFromPage groups (one per pdf.js text item). */
@@ -123,10 +157,14 @@ export async function textSegmentsFromPage(
   const segments: TextSegment[] = [];
   for (const it of content.items) {
     if (!('str' in it) || !it.str.trim()) continue;
-    // Text matrix in viewport space: [a b c d e f].
+    // Text matrix in viewport space (y down): [a b c d e f]. Upright text has a negative determinant there.
     const [a, b, c, d, e, f] = pdfjsTransform(viewport.transform, it.transform);
-    const horizontal = Math.abs(b) < 0.01 * Math.abs(a) && Math.abs(c) < 0.01 * Math.abs(d) && a > 0;
-    if (!horizontal) continue;
+    const det = a * d - b * c;
+    const skew = Math.abs(a * c + b * d);
+    if (!(det < 0) || skew > 0.01 * Math.abs(det)) continue;
+    // Clockwise angle of the baseline as the reader sees it.
+    const angle = (Math.atan2(b, a) * 180) / Math.PI;
+    const rotation = Math.abs(angle) < 0.01 ? 0 : (angle + 360) % 360;
     const fontData = page.commonObjs.has(it.fontName) ? page.commonObjs.get(it.fontName) : null;
     const pdfjsName = String(fontData?.name ?? '');
     const show = find?.(it.transform[4], it.transform[5], pdfjsName);
@@ -136,13 +174,19 @@ export async function textSegmentsFromPage(
     // Invisible (OCR) and clip-only text is not offered for editing.
     if (renderMode === 3 || renderMode === 7) continue;
     segments.push(
-      segmentOf(it, content.styles[it.fontName], { x: e, baseline: f, size: Math.abs(d) }, viewport.scale, {
-        show,
-        descriptor,
-        paint,
-        pdfjsName,
-        flags: { bold: !!fontData?.bold, black: !!fontData?.black, italic: !!fontData?.italic },
-      }),
+      segmentOf(
+        it,
+        content.styles[it.fontName],
+        { x: e, baseline: f, size: Math.hypot(c, d), rotation },
+        viewport.scale,
+        {
+          show,
+          descriptor,
+          paint,
+          pdfjsName,
+          flags: { bold: !!fontData?.bold, black: !!fontData?.black, italic: !!fontData?.italic },
+        },
+      ),
     );
   }
   // Do not clean up a page concurrently used by the editor canvas.
@@ -161,7 +205,7 @@ interface Evidence {
 function segmentOf(
   it: TextItem,
   style: TextStyle | undefined,
-  at: { x: number; baseline: number; size: number },
+  at: { x: number; baseline: number; size: number; rotation: number },
   scale: number,
   { show, descriptor, paint, pdfjsName, flags }: Evidence,
 ): TextSegment {
@@ -222,6 +266,7 @@ function segmentOf(
           }
         : undefined,
     dir: it.dir === 'rtl' ? 'rtl' : 'ltr',
+    ...(at.rotation ? { rotation: at.rotation } : {}),
     ...(ascent !== undefined ? { ascent, descent } : {}),
     styleWarning: warnings.length ? warnings.join(' ') : undefined,
   };
