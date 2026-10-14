@@ -1442,3 +1442,7 @@
 :root[data-theme='dark'] :is(.nh-comparison-dark, .nh-launch) {
   background: #1f1d22;
 }
+.nh-footer-contact {
+  display: flex;
+  flex-direction: column;
+}

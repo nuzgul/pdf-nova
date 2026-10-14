@@ -345,12 +345,14 @@ export async function ArchitecturalHome() {
               </Link>
               <p>{h.footer.about}</p>
               <Link href="/privacy">{h.footer.privacyLink}</Link>
-              <a href={websiteMailto(siteConfig.contactEmail, 'Question')}>
-                {m.nav.footer.contact}: {siteConfig.contactEmail}
-              </a>
-              <a href={websiteMailto(siteConfig.supportEmail, 'Support request')}>
-                {m.nav.footer.support}: {siteConfig.supportEmail}
-              </a>
+              <p className="nh-footer-contact">
+                <a href={websiteMailto(siteConfig.contactEmail, 'Question')}>
+                  {m.nav.footer.contact}: {siteConfig.contactEmail}
+                </a>
+                <a href={websiteMailto(siteConfig.supportEmail, 'Support request')}>
+                  {m.nav.footer.support}: {siteConfig.supportEmail}
+                </a>
+              </p>
             </div>
             {footerColumns.map((g) => (
               <nav key={g.title} aria-label={g.title}>
