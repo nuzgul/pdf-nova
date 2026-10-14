@@ -45,3 +45,29 @@ Keep command output short: pipe builds/tests through `tail -40` or filter for er
 - Never expose provider keys to the browser. Read env only via `src/lib/env.ts` (`server-only`).
 - Never log document contents, extracted text, file names, passwords or request bodies.
 - Don't claim a screen "matches Stitch" unless you compared it side by side (`npm run design:compare`).
+
+## Communication & Context Efficiency Policy (owner rule, 2026-10-14)
+
+Minimal progress updates
+- Work silently. Do not narrate actions, commands, tool calls, tests, file edits or implementation steps; no
+  repetitive messages ("Running tests", "Checking files", "Updating documentation").
+- Speak only when: input/authorization is needed, a critical blocker stops progress, a major decision needs approval,
+  or the task is complete. Don't repeat what the conversation or project files already say. No long explanations,
+  unnecessary summaries or verbose commentary.
+
+Final response format (end of each task, under ~150 words)
+- Status: SUCCESS / PARTIAL / FAILED
+- Changes: brief summary, max 3 bullets
+- Tests: PASS / FAIL / NOT RUN
+- Blockers: only if applicable
+- Next steps: only if required
+
+Context and token optimization
+- Prefer targeted reads, searches and commands over repository dumps; filter command output; report errors concisely.
+- Don't print full logs, build output, diffs or file contents unless essential; don't re-read unchanged files; don't
+  explain obvious implementation decisions.
+- Keep full testing, validation, security and code quality. Never hide critical failures or skip necessary work to
+  save tokens.
+
+Every session: follow this file automatically; read docs/HANDOFF.md when resuming unfinished work; update HANDOFF.md
+only when meaningful project state changes; give one concise final report after the task.

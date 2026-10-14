@@ -1,5 +1,22 @@
 # Handoff — PDF NOVA web
 
+## ▶ CURRENT STATE (2026-10-14) — read first
+
+Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md` (silent work, one short final report).
+
+- **Live:** https://pdf-nova.com = `f9fadeb` (Edit Text R1, theme, logo) built at the domain root; old
+  mwt-services.fr/pdf-nova 301s there. Details: section "2026-10-14: PDF NOVA now lives at…" below.
+- **Merged on `claude/inspiring-galileo-9g9wm8`, NOT deployed** (unit 980+ pass, typecheck/lint clean): i18n phase 1
+  (`src/app/[lang]`, `src/proxy.ts`, `src/i18n/**`, docs/I18N.md; en + fr complete, es/de/it/ar skeletons),
+  4 new tools (extract-pdf-images, pdf-to-csv, read-pdf-aloud, image watermark), accounts + 2FA/TOTP replay fix +
+  set-password (docs/ACCOUNTS.md), Edit Text R2 (real text removal, overflow modes, Arabic save, rotated text),
+  contact@/support@pdf-nova.com links marked "[PDF NOVA website]" (src/lib/contact.ts).
+- **Pending:** translator helpers for es/de/it/ar (instructions in docs/I18N.md; then set `LOCALE_READY`), phase-2
+  i18n (inner tool controls, account forms), full e2e on a production build, then deploy with the owner's OK.
+- **Blocked on owner:** SMTP password for accounts (mailboxes contact@ / support@pdf-nova.com exist; owner puts
+  SMTP_* + AUTH_SECRET in the server `.env`), OAuth keys, AI key/billing, Search Console for pdf-nova.com.
+- Helper worktrees: `.claude/worktrees/agent-*` (merged; remove the node_modules junction first if any).
+
 ## ▶ 2026-10-14: i18n phase 1 done on branch `worktree-agent-a70ff01112264352a` (not merged, not deployed)
 
 - Six languages, English unprefixed and unchanged, `/fr/…` etc.; `/en/…` 308s; unknown prefixes 404. All pages moved
