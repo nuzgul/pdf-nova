@@ -46,10 +46,13 @@ Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md`
   i18n (inner tool controls, account forms), full e2e on a production build, then deploy with the owner's OK.
 - **Mail for accounts (2026-10-14, late):** owner created `no-reply@pdf-nova.com`; its SMTP login works (test from the
   owner's PC via `ssl0.ovh.net:587` STARTTLS). Gmail "Show original": SPF pass, DKIM pass (`ovhmo-selector-1`); DMARC
-  record added by the owner (`_dmarc` TXT `v=DMARC1; p=none`, confirmed on dns103.ovh.net and 8.8.8.8). The owner is
-  adding `SMTP_HOST=ssl0.ovh.net`, `SMTP_PORT=587`, `SMTP_USER`/`SMTP_FROM` = no-reply@pdf-nova.com, `SMTP_PASS`
-  (single-quoted) and `AUTH_SECRET` to `/var/www/pdf-nova/.env` personally — **not verified yet**. Check names only:
-  `sudo grep -E '^(SMTP_|AUTH_SECRET)' /var/www/pdf-nova/.env | cut -d= -f1`. Server login is `debian@` (sudo) with
+  record added by the owner (`_dmarc` TXT `v=DMARC1; p=none`, confirmed on dns103.ovh.net and 8.8.8.8). Server `.env`
+  (owner `debian`, 600): Claude added `SMTP_HOST=ssl0.ovh.net`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_FROM` (quoted) and a
+  new 64-char `AUTH_SECRET` (generated on the server, never shown; NEVER change it) — backup
+  `/root/pdf-nova.env.before-mail-lines-20261014-215607`. **`SMTP_PASS` is added by the owner** (PowerShell prompt piped
+  over ssh, single-quoted) — check it exists before the accounts deploy, names only:
+  `grep -oE '^(SMTP_|AUTH_SECRET)[A-Z_]*' /var/www/pdf-nova/.env`. Nothing restarted: the live build has no accounts code,
+  so these only take effect with the accounts deploy. Server login is `debian@` (sudo) with
   `~/.ssh/saber_vps`, not root. The owner runs commands in Windows PowerShell 5.1 (no `openssl`; `ssh` only as
   `& "C:\Program Files\Git\usr\bin\ssh.exe"`), so give them PowerShell commands.
 - **Blocked on owner:** OAuth keys, AI key/billing, Search Console for pdf-nova.com.
@@ -121,8 +124,8 @@ NOT deployed.
 
 **Accounts deploy, in this order (ask the owner's OK before any server command):**
 
-1. SMTP: mailbox, SPF/DKIM/DMARC done 2026-10-14; the owner puts `SMTP_*` + `AUTH_SECRET` in the server `.env`
-   personally (see CURRENT STATE "Mail for accounts"). Check the names are there before deploying.
+1. SMTP: mailbox, SPF/DKIM/DMARC, `SMTP_*` and `AUTH_SECRET` in the server `.env` done 2026-10-14; only `SMTP_PASS`
+   is the owner's (see CURRENT STATE "Mail for accounts"). Check the names are there before deploying.
    Owner should also have rotated the Kachouri WP DB password + salts (shared domain; ACCOUNTS.md "Shared domain").
 2. On the server, `/var/www/pdf-nova/.env` (chmod 600) also takes any OAuth keys the owner created
    (Google/Microsoft/Facebook/Apple — setup steps in ACCOUNTS.md). Check `NEXT_PUBLIC_SITE_URL=https://pdf-nova.com`

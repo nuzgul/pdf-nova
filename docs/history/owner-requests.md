@@ -1981,3 +1981,8 @@ here so from now on give me cmd that i can execute here" (Windows PowerShell).
 Done: SSH key renamed `kachouri_vps` → `saber_vps`; owner created `no-reply@pdf-nova.com` and tested it; SPF/DKIM pass;
 owner added the DMARC record (Claude may not change DNS). `.env` step left with the owner (see HANDOFF "Mail for
 accounts").
+
+> What are they use for and I didn't add them / Go ahead add them urself
+
+Done: Claude added SMTP_HOST/PORT/USER/FROM + a server-generated AUTH_SECRET to the server `.env` (backup in /root);
+SMTP_PASS left to the owner (Claude doesn't handle passwords).
