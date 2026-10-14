@@ -21,6 +21,7 @@ export async function SiteHeader({ showSearch = false }: { showSearch?: boolean 
         <div className="flex items-center gap-6">
           <Link
             href="/"
+            prefetch="intent"
             className="flex items-center"
             aria-label={fmt(m.common.homeLink, { brand: siteConfig.name })}
           >

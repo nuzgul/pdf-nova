@@ -23,6 +23,8 @@ export function AppNavLink({
   return (
     <Link
       href={href}
+      // ~20 sidebar links on every workspace page: prefetch the one being pointed at, not all of them.
+      prefetch="intent"
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex items-center gap-2 rounded-xl px-3 py-2 transition-all',
