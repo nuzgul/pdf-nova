@@ -1971,3 +1971,13 @@ Done the same day (see HANDOFF top).
 "https://pdf-nova.com/  so contunie working on all the legal pages of the app". Answers in chat: publisher "PDF NOVA,
 individual"; contact contact@pdf-nova.com; pages Privacy Policy (app + web), Terms of Use, Account & data deletion,
 app-ads.txt; "Build, then ask me" before deploying. Built on branch `legal-pages` (see HANDOFF top).
+
+### 2026-10-14 (late, separate chat)
+
+About the "SMTP password + secret key in the server .env" blocker: "u mean password of both mails? and secret key?
+from get it? … where i put them?", then "explain to me about mail and password and key", "can rename it to saber_vps",
+"now lets fix the smtp give me the full steps and cmd", "it went to spam" → "do it urself". Also: "i always run command
+here so from now on give me cmd that i can execute here" (Windows PowerShell).
+Done: SSH key renamed `kachouri_vps` → `saber_vps`; owner created `no-reply@pdf-nova.com` and tested it; SPF/DKIM pass;
+owner added the DMARC record (Claude may not change DNS). `.env` step left with the owner (see HANDOFF "Mail for
+accounts").

@@ -44,8 +44,15 @@ Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md`
   contact@/support@pdf-nova.com links marked "[PDF NOVA website]" (src/lib/contact.ts).
 - **Pending:** translator helpers for es/de/it/ar (instructions in docs/I18N.md; then set `LOCALE_READY`), phase-2
   i18n (inner tool controls, account forms), full e2e on a production build, then deploy with the owner's OK.
-- **Blocked on owner:** SMTP password for accounts (mailboxes contact@ / support@pdf-nova.com exist; owner puts
-  SMTP_* + AUTH_SECRET in the server `.env`), OAuth keys, AI key/billing, Search Console for pdf-nova.com.
+- **Mail for accounts (2026-10-14, late):** owner created `no-reply@pdf-nova.com`; its SMTP login works (test from the
+  owner's PC via `ssl0.ovh.net:587` STARTTLS). Gmail "Show original": SPF pass, DKIM pass (`ovhmo-selector-1`); DMARC
+  record added by the owner (`_dmarc` TXT `v=DMARC1; p=none`, confirmed on dns103.ovh.net and 8.8.8.8). The owner is
+  adding `SMTP_HOST=ssl0.ovh.net`, `SMTP_PORT=587`, `SMTP_USER`/`SMTP_FROM` = no-reply@pdf-nova.com, `SMTP_PASS`
+  (single-quoted) and `AUTH_SECRET` to `/var/www/pdf-nova/.env` personally — **not verified yet**. Check names only:
+  `sudo grep -E '^(SMTP_|AUTH_SECRET)' /var/www/pdf-nova/.env | cut -d= -f1`. Server login is `debian@` (sudo) with
+  `~/.ssh/saber_vps`, not root. The owner runs commands in Windows PowerShell 5.1 (no `openssl`; `ssh` only as
+  `& "C:\Program Files\Git\usr\bin\ssh.exe"`), so give them PowerShell commands.
+- **Blocked on owner:** OAuth keys, AI key/billing, Search Console for pdf-nova.com.
 - Helper worktrees: `.claude/worktrees/agent-*` (merged; remove the node_modules junction first if any).
 
 ## ▶ 2026-10-14: i18n phase 1 done on branch `worktree-agent-a70ff01112264352a` (not merged, not deployed)
@@ -114,11 +121,12 @@ NOT deployed.
 
 **Accounts deploy, in this order (ask the owner's OK before any server command):**
 
-1. Owner gives SMTP details (host, port, user, password, from address) — see `docs/ACCOUNTS.md` "Email (SMTP)".
+1. SMTP: mailbox, SPF/DKIM/DMARC done 2026-10-14; the owner puts `SMTP_*` + `AUTH_SECRET` in the server `.env`
+   personally (see CURRENT STATE "Mail for accounts"). Check the names are there before deploying.
    Owner should also have rotated the Kachouri WP DB password + salts (shared domain; ACCOUNTS.md "Shared domain").
-2. On the server, add to `/var/www/pdf-nova/.env` (chmod 600): `AUTH_SECRET` (`openssl rand -base64 48`), `SMTP_*`,
-   and any OAuth keys the owner created (Google/Microsoft/Facebook/Apple — setup steps in ACCOUNTS.md). Check
-   `NEXT_PUBLIC_SITE_URL=https://mwt-services.fr`.
+2. On the server, `/var/www/pdf-nova/.env` (chmod 600) also takes any OAuth keys the owner created
+   (Google/Microsoft/Facebook/Apple — setup steps in ACCOUNTS.md). Check `NEXT_PUBLIC_SITE_URL=https://pdf-nova.com`
+   and an empty `NEXT_PUBLIC_BASE_PATH=` (the site moved to the domain root on 2026-10-14).
 3. Upload (`git archive HEAD | ssh … tar -xf -`), detached `docker compose -f compose.shared.yml up -d --build`
    (now mounts volume `auth_data` at `/app/data`; migration runs at start), wait for `^EXIT=`.
 4. Live checks (Opus security review checklist, ACCOUNTS.md deploy checklist): `/pdf-nova/api/health` shows
