@@ -39,7 +39,7 @@ token classes are ordered canonically. `cn()` is a plain joiner (no tailwind-mer
 | Component                                                        | Where                                | Notes                                                                                               |
 | ---------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | `Button` / `buttonClasses`                                       | `components/ui/Button.tsx`           | Variants `primary`, `solid`, `tonal`, `neutral`, `ghost`, `inverse`, `danger`; sizes `sm`/`md`/`lg` |
-| `Badge`, `TierBadge`, `Eyebrow`                                  | `components/ui/Badge.tsx`            | Free/Pro badges come from `EntitlementService`                                                      |
+| `Badge`, `Eyebrow`                                               | `components/ui/Badge.tsx`            | Free/Pro badges come from `EntitlementService`                                                      |
 | `SiteHeader`, `SiteFooter`, `MobileNavDrawer`                    | `components/layout/`                 | Drawer uses native `<dialog>`                                                                       |
 | `AppShell`, `AppNavLink`, `ToolFinder` (⌘K)                      | `components/layout/app/`             | 256 px sidebar, honest "Local mode" pill                                                            |
 | `ToolCard`, `ToolHero`, `ToolSeoContent`, `UnavailableWorkspace` | `features/tools/components/`         |                                                                                                     |
