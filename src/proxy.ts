@@ -28,5 +28,6 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Pages only: skip API routes, Next internals and any path with a file extension
   // (sitemap.xml, robots.txt, icons, /og/*.png, /tools-index/*.json, public/ assets).
-  matcher: ['/((?!api/|_next/|.*\\.[A-Za-z0-9]+$).*)'],
+  // '/' is listed on its own so the home page under a base path (/pdf-nova, no trailing slash) matches too.
+  matcher: ['/', '/((?!api/|_next/|.*\\.[A-Za-z0-9]+$).*)'],
 };

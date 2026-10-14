@@ -34,7 +34,7 @@ export async function SiteHeader({ showSearch = false }: { showSearch?: boolean 
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-body-md text-on-surface-variant transition-colors hover:text-on-surface"
+                className="text-body-md whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface"
               >
                 {items[item.id]}
               </Link>
@@ -42,18 +42,21 @@ export async function SiteHeader({ showSearch = false }: { showSearch?: boolean 
           </nav>
         </div>
         <div className="flex items-center gap-3">
-          {showSearch && <ToolFinder compact />}
+          {showSearch && <ToolFinder compact placeholder={m.nav.app.searchPlaceholder} />}
           <LanguageSwitcher className="hidden sm:block" />
           <ThemeToggle />
           <Link
             href="/dashboard"
-            className="hidden items-center px-3 py-1.5 text-label-md text-on-surface-variant transition-colors hover:text-on-surface sm:inline-flex"
+            className="hidden items-center px-3 py-1.5 text-label-md whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface sm:inline-flex"
           >
             {items.dashboard}
           </Link>
           <Link
             href="/tools"
-            className={buttonClasses({ size: 'sm', className: 'px-4 text-label-md font-medium shadow-sm' })}
+            className={buttonClasses({
+              size: 'sm',
+              className: 'px-4 text-label-md font-medium whitespace-nowrap shadow-sm',
+            })}
           >
             {fmt(m.nav.tryBrand, { brand: siteConfig.name })}
           </Link>

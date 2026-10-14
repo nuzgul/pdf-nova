@@ -117,7 +117,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
             <BrandSymbol size={32} />
           </Link>
           <SidebarToggle />
-          <Link href="/dashboard" className="hidden text-label-md lg:block">
+          <Link href="/dashboard" className="hidden text-label-md whitespace-nowrap lg:block">
             {items.dashboard}
           </Link>
           <ToolFinder placeholder={m.nav.app.searchPlaceholder} />

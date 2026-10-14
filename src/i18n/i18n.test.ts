@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getTool, TOOLS } from '@/features/tools/registry';
 import { compareMessages, hasErrors } from './check';
-import { isLocale, LOCALES, localeDir, localizePath, splitLocale } from './config';
+import { isLocale, LOCALE_READY, LOCALES, localeDir, localizePath, splitLocale } from './config';
 import { getLocalizedTools, getToolDictionary, pageLocales, rawMessages } from './dictionaries';
 import { fmt, mergeMessages } from './format';
 import en from './messages/en';
@@ -142,8 +142,8 @@ describe('dictionaries', () => {
   });
 
   it('publishes tool pages only in ready locales with a translation', async () => {
-    expect(await pageLocales()).toEqual(['en', 'fr']);
-    expect(await pageLocales('merge-pdf')).toEqual(['en', 'fr']);
+    expect(await pageLocales()).toEqual(LOCALES.filter((l) => LOCALE_READY[l]));
+    expect(await pageLocales('merge-pdf')).toEqual(expect.arrayContaining(['en', 'fr']));
   });
 });
 
@@ -151,7 +151,13 @@ describe('hreflang metadata', () => {
   it('links every published language plus x-default, and noindexes unpublished ones', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://pdf.example.org');
     const { buildMetadata } = await import('@/lib/seo/metadata');
-    const fr = buildMetadata({ title: 'Fusionner', description: 'd', path: '/merge-pdf', locale: 'fr' });
+    const fr = buildMetadata({
+      title: 'Fusionner',
+      description: 'd',
+      path: '/merge-pdf',
+      locale: 'fr',
+      locales: ['en', 'fr'],
+    });
     expect(fr.alternates).toEqual({
       canonical: 'https://pdf.example.org/fr/merge-pdf',
       languages: {
@@ -163,7 +169,13 @@ describe('hreflang metadata', () => {
     expect(fr.robots).toMatchObject({ index: true });
     expect(fr.openGraph).toMatchObject({ locale: 'fr_FR', url: 'https://pdf.example.org/fr/merge-pdf' });
 
-    const de = buildMetadata({ title: 'Merge', description: 'd', path: '/merge-pdf', locale: 'de' });
+    const de = buildMetadata({
+      title: 'Merge',
+      description: 'd',
+      path: '/merge-pdf',
+      locale: 'de',
+      locales: ['en', 'fr'],
+    });
     expect(de.alternates).toEqual({ canonical: 'https://pdf.example.org/de/merge-pdf' });
     expect(de.robots).toMatchObject({ index: false, follow: true });
 

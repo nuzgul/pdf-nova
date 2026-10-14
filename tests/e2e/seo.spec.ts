@@ -158,7 +158,9 @@ test('sitemap and robots advertise only crawlable, canonical, usable pages', asy
     expect(descriptions.has(result.description), `Duplicate description: ${url}`).toBe(false);
     titles.add(result.title);
     descriptions.add(result.description);
-    if (!PUBLIC_PAGES.includes(target.pathname)) {
+    // Localized copies (/fr/tools …) are the same kind of page as their English URL.
+    const unprefixed = target.pathname.replace(/^\/(?:fr|es|de|it|ar)(?=\/|$)/, '') || '/';
+    if (!PUBLIC_PAGES.includes(unprefixed)) {
       expect(result.schemaTypes, url).toContain('WebApplication');
     }
   }

@@ -16,6 +16,8 @@ Keep command output short: pipe builds/tests through `tail -40` or filter for er
 - E2E: `npm run build` then `npm run test:e2e` (add `-- --project=desktop` to skip mobile). Kill stale servers by PID
   first; don't `pkill -f "next start"` from a shell whose command line contains that string.
 - `npm run check:bundles` (needs `npm start` on :3000) after adding a workspace or a heavy import.
+- i18n: `npm run i18n:extract` after changing tools in the registry, `npm run i18n:check` for translation gaps
+  (see `docs/I18N.md`).
 
 ## Conventions
 
@@ -28,6 +30,9 @@ Keep command output short: pipe builds/tests through `tail -40` or filter for er
   strings. The generator only sees literals.
 - Styling: design-token classes from `src/styles/tokens.css` (there is no `text-title-lg`; use `text-headline-sm`).
   Run `npm run format` so Tailwind classes are sorted.
+- Languages (`docs/I18N.md`): pages live in `src/app/[lang]/`; no hard-coded UI text — English goes in
+  `src/i18n/messages/en/*` (`getT()` on the server, `useI18n()` in client code), links use `@/i18n/Link` with
+  locale-free hrefs, layouts use logical `ms-/me-/ps-/pe-/start-/end-` classes (Arabic is right-to-left).
 - Free/Pro decisions go through `EntitlementService` only.
 - API routes: wrap with `apiRoute()`, throw `ApiError` with a user-facing message, call `resolveSubject()` and
   `EntitlementService.assert()`, and read uploads with `readUpload()`.

@@ -3,7 +3,7 @@ import type { Messages } from '../en';
 
 const nav: DeepPartial<Messages['nav']> = {
   items: {
-    toolsFeatures: 'Outils et fonctionnalités',
+    toolsFeatures: 'Outils',
     aiCopilot: 'Copilote IA',
     convert: 'Convertir',
     editPdf: 'Modifier un PDF',

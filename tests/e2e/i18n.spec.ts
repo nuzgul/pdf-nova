@@ -1,5 +1,6 @@
 import { loadEnvConfig } from '@next/env';
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { LOCALE_READY, LOCALES } from '../../src/i18n/config';
 
 // Same environment as `next build` (canonical origin, indexing), as in seo.spec.ts.
 loadEnvConfig(process.cwd(), false);
@@ -16,7 +17,8 @@ test.beforeAll(async () => {
 
 /** Server HTML (no JavaScript) → the head facts this spec checks. */
 async function head(request: APIRequestContext, path: string) {
-  const response = await request.get(`${BASE}${path}`, { maxRedirects: 0 });
+  // Under a base path the home page is /pdf-nova (Next 308s /pdf-nova/ there).
+  const response = await request.get(BASE && path === '/' ? BASE : `${BASE}${path}`, { maxRedirects: 0 });
   const html = await response.text();
   const attr = (re: RegExp) => re.exec(html)?.[1] ?? null;
   const alternates = Object.fromEntries(
@@ -51,11 +53,13 @@ test('/fr/merge-pdf is French with hreflang for every published language and x-d
   expect(page.lang).toBe('fr');
   expect(page.h1).toContain('Fusionner des PDF');
   expect(page.canonical).toBe(`${origin}/fr/merge-pdf`);
+  // Every published language (LOCALE_READY) plus x-default; never an unpublished one.
+  const published = LOCALES.filter((l) => LOCALE_READY[l]);
   expect(page.alternates).toEqual({
-    en: `${origin}/merge-pdf`,
-    fr: `${origin}/fr/merge-pdf`,
+    ...Object.fromEntries(published.map((l) => [l, `${origin}${l === 'en' ? '' : `/${l}`}/merge-pdf`])),
     'x-default': `${origin}/merge-pdf`,
   });
+  expect(page.alternates).toMatchObject({ en: `${origin}/merge-pdf`, fr: `${origin}/fr/merge-pdf` });
   // The English page links back the same way.
   expect((await head(request, '/merge-pdf')).alternates).toEqual(page.alternates);
   expect((await head(request, '/fr')).alternates).toMatchObject({ fr: `${origin}/fr`, 'x-default': origin });
@@ -68,7 +72,8 @@ test('Arabic is right-to-left; unfinished languages render but stay noindex with
   expect(ar.status).toBe(200);
   expect(ar.lang).toBe('ar');
   expect(ar.dir).toBe('rtl');
-  for (const path of ['/ar', '/de/merge-pdf', '/es/tools']) {
+  const unpublished = LOCALES.filter((l) => !LOCALE_READY[l]);
+  for (const path of unpublished.flatMap((l) => [`/${l}`, `/${l}/merge-pdf`])) {
     const page = await head(request, path);
     expect(page.robots, path).toContain('noindex');
     expect(page.alternates, path).toEqual({});
@@ -103,15 +108,18 @@ test('private pages stay noindex in French and out of the sitemap', async ({ req
     expect(await response.text(), path).toMatch(/<meta name="robots" content="[^"]*noindex/);
   }
   const sitemap = await (await request.get(`${BASE}/sitemap.xml`)).text();
-  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  for (const path of ['/fr/dashboard', '/fr/files', '/dashboard', '/de/merge-pdf', '/ar'])
-    expect(locs).not.toContain(`${origin}${path}`);
+  // Normalized, so the home page matches with or without its trailing slash.
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).href);
+  const url = (path: string) => new URL(`${origin}${path}`).href;
+  const unpublished = LOCALES.filter((l) => !LOCALE_READY[l]).flatMap((l) => [`/${l}`, `/${l}/merge-pdf`]);
+  for (const path of ['/fr/dashboard', '/fr/files', '/dashboard', ...unpublished])
+    expect(locs).not.toContain(url(path));
   if (!allowIndexing) {
     expect(locs).toEqual([]);
     return;
   }
   for (const path of ['', '/fr', '/merge-pdf', '/fr/merge-pdf', '/fr/tools', '/fr/pricing', '/fr/privacy'])
-    expect(locs).toContain(`${origin}${path}`);
+    expect(locs).toContain(url(path));
   expect(sitemap).toContain(`<xhtml:link rel="alternate" hreflang="fr" href="${origin}/fr/merge-pdf" />`);
   expect(sitemap).toContain(`<xhtml:link rel="alternate" hreflang="x-default" href="${origin}/merge-pdf" />`);
 });

@@ -229,7 +229,7 @@ export default async function ToolsPage() {
                   <span className="text-body-sm text-on-surface-variant">{d.guaranteeBody}</span>
                 </span>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex max-w-full shrink-0 flex-wrap items-center justify-center gap-2">
                 <Link
                   href="/privacy"
                   className={buttonClasses({

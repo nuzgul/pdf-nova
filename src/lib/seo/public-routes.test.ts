@@ -49,7 +49,8 @@ describe('deployment sitemap and metadata', () => {
     expect(urls).toContain('https://pdf.example.org/fr');
     expect(urls).toContain('https://pdf.example.org/fr/merge-pdf');
     expect(new Set(urls).size).toBe(urls.length);
-    expect(entries.find((e) => e.url === 'https://pdf.example.org/fr/merge-pdf')?.alternates).toEqual({
+    // (toMatchObject: more languages join as they are published.)
+    expect(entries.find((e) => e.url === 'https://pdf.example.org/fr/merge-pdf')?.alternates).toMatchObject({
       languages: {
         en: 'https://pdf.example.org/merge-pdf',
         fr: 'https://pdf.example.org/fr/merge-pdf',
