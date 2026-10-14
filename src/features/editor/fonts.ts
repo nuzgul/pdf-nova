@@ -1,6 +1,7 @@
 import fontkit, { type Font } from '@pdf-lib/fontkit';
 import { CSS_FONT, fontCss, fontMetrics } from './font-library';
 import {
+  fitText,
   missingExactChars,
   SPACE_GAP,
   styledMeasure,
@@ -65,13 +66,20 @@ function pdfFontMeasure(glyphs: NonNullable<NonNullable<TextObject['pdfFont']>['
   };
 }
 
-/** The measure the preview, line wrapping and export all share for a text object (Tc, Tw and Tz included). */
-export function textMeasure(o: TextObject): MeasureText {
-  const base = usesPdfFont(o)
+/** Width of text in the object's font, without Tc, Tw or Tz (what fitText needs). */
+export function baseMeasure(o: TextObject): MeasureText {
+  return usesPdfFont(o)
     ? pdfFontMeasure(o.pdfFont!.glyphs!)
     : measureFor(o.font, o.bold, o.italic, o.embeddedFont);
-  return styledMeasure(base, o);
 }
+
+/** The measure the preview, line wrapping and export all share for a text object (Tc, Tw and Tz included). */
+export function textMeasure(o: TextObject): MeasureText {
+  return styledMeasure(baseMeasure(o), o);
+}
+
+/** The object as drawn: at the size and scale its overflow mode fits it to (see fitText). */
+export const fittedText = (o: TextObject) => fitText(o, baseMeasure(o));
 
 /** Characters the object's font can't show (WinAnsi for built-in fonts), for an inline warning. */
 export function unsupportedChars(

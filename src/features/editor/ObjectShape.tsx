@@ -12,7 +12,7 @@ import {
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
-import { textCss, textMeasure } from './fonts';
+import { fittedText, textCss, textMeasure } from './fonts';
 
 function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: number; h: number }) {
   const url = useMemo(
@@ -23,7 +23,9 @@ function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: 
   return <image href={url} x={0} y={0} width={w} height={h} preserveAspectRatio="none" />;
 }
 
-export function TextLines({ o }: { o: TextObject }) {
+export function TextLines({ o: set }: { o: TextObject }) {
+  // Drawn at the size (and scale) its overflow mode fits it to, exactly as the export writes it.
+  const o = fittedText(set);
   const measure = textMeasure(o);
   const lines = wrapText(o.text, o.w, o.size, measure);
   const inner = o.w - TEXT_PADDING * 2;

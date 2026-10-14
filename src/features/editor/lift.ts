@@ -16,14 +16,36 @@ import { fontState, type FontChoice } from './font-resolver';
 import { textMeasure } from './fonts';
 import type { TextRun } from './text-runs';
 
-/** Recompute what derives from an object: a text's font status for its current text, then its height. */
+/**
+ * Recompute what derives from an object: a text's font status for its current text, then its box. Wrap grows
+ * the box downward; Expand widens it to the longest line (keeping the aligned edge); Fit and Auto keep the
+ * box and fit the text into it when drawn (fitText).
+ */
 export function normalizeObject(o: EditorObject): EditorObject {
   if (o.type !== 'text') return o;
   const state = fontState(o);
-  const t = state.fontStatus === o.fontStatus && state.fontLabel === o.fontLabel ? o : { ...o, ...state };
-  const lines = wrapText(t.text || ' ', t.w, t.size, textMeasure(t));
+  let t = state.fontStatus === o.fontStatus && state.fontLabel === o.fontLabel ? o : { ...o, ...state };
+  const measure = textMeasure(t);
+  if ((t.overflow === 'fit' || t.overflow === 'auto') && t.h > 0) return t;
+  if (t.overflow === 'expand') {
+    const widest = Math.max(...(t.text || ' ').split('\n').map((line) => measure(line, t.size)));
+    // A little over the measured width, so wrapping (which compares widths) never breaks the line.
+    const w = Math.max(t.size, widest + 0.5) + TEXT_PADDING * 2;
+    const x = t.align === 'right' ? t.x + t.w - w : t.align === 'center' ? t.x + (t.w - w) / 2 : t.x;
+    if (w !== t.w || x !== t.x) t = { ...t, x, w };
+  }
+  const lines = wrapText(t.text || ' ', t.w, t.size, measure);
   const h = textHeight(lines.length, t.size, t.lineHeight);
   return h === t.h ? t : { ...t, h };
+}
+
+/**
+ * A new size for a text object. A box that Fit or Auto keep scales with the type, so a larger size is not
+ * shrunk straight back into the old box (only longer text is).
+ */
+export function sizePatch(o: TextObject, size: number): Partial<TextObject> {
+  if ((o.overflow !== 'fit' && o.overflow !== 'auto') || !(o.size > 0)) return { size };
+  return { size, h: ((o.h - TEXT_PADDING * 2) * size) / o.size + TEXT_PADDING * 2 };
 }
 
 /**
@@ -123,6 +145,8 @@ export function liftRun(
       .map((r) => r.x - 6);
     w = Math.max(w, Math.min(pageWidth - 18, ...next) - x);
   }
+  // Auto keeps the box the original took (sized above, as wrapped text) and shrinks longer text into it.
+  const text = { ...(normalizeObject({ ...draft, x, w }) as TextObject), overflow: 'auto' as const };
   const cover: WhiteoutObject = {
     id: ids.cover,
     type: 'whiteout',
@@ -133,5 +157,5 @@ export function liftRun(
     h: run.h + 2,
     color: background,
   };
-  return { cover, text: normalizeObject({ ...draft, x, w }) as TextObject };
+  return { cover, text };
 }

@@ -37,6 +37,7 @@ import {
 } from 'pdf-lib';
 import {
   BASELINE,
+  fitText,
   hexToRgb,
   inkPath,
   isRtlText,
@@ -280,11 +281,13 @@ function showLine(
 function writeText(
   doc: PDFDocument,
   page: PDFPage,
-  o: TextObject,
+  set: TextObject,
   H: number,
   font: WriterFont,
   key: PDFName,
 ): void {
+  // The size and scale the overflow mode fits the text to, as in the preview (fitText).
+  const o = fitText(set, (text, size) => font.width(text) * size);
   const measure = styledMeasure((text, size) => font.width(text) * size, o);
   const lines = wrapText(o.text, o.w, o.size, measure);
   const ends = o.align === 'justify' ? paragraphEnds(o.text, o.w, o.size, measure) : [];

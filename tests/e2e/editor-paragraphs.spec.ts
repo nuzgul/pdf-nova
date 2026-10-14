@@ -50,7 +50,7 @@ async function save(page: Page, tool: Locator) {
     .filter((i): i is typeof i & { str: string; transform: number[] } => 'str' in i && !!i.str.trim())
     .map((i) => {
       const [x, y] = viewport.convertToViewportPoint(i.transform[4], i.transform[5]);
-      return { str: i.str, x, y };
+      return { str: i.str, x, y, size: Math.hypot(i.transform[2], i.transform[3]) };
     });
   const ops = JSON.stringify((await pdfPage.getOperatorList()).argsArray);
   await doc.loadingTask.destroy();
@@ -173,6 +173,42 @@ test('a text box being edited can be moved by its grip without leaving the text'
   expect(moved).toBeDefined();
   expect(Math.abs(moved!.x - 122)).toBeLessThan(2);
   expect(Math.abs(moved!.y - (842 - 760 + 40))).toBeLessThan(2);
+});
+
+test('longer text shrinks into the original box (Auto) and the saved PDF uses the size the preview shows', async ({
+  page,
+}) => {
+  const { tool, surface } = await open(page);
+  await runs(surface).nth(2).click();
+  const longer =
+    'Note: figures are unaudited and may change after the year-end review by our external auditors next spring.';
+  await tool.getByLabel('Text', { exact: true }).fill(longer);
+  await page.keyboard.press('Escape');
+  const inspector = tool.getByRole('complementary', { name: 'Inspector' });
+  const modes = inspector.getByRole('radiogroup', { name: 'When text is longer' });
+  await expect(modes.getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
+  const fitted = inspector.locator('[data-fitted-size]');
+  await expect(fitted).toContainText('Fitted to the box');
+  const size = Number(await fitted.getAttribute('data-fitted-size'));
+  expect(size).toBeLessThan(11);
+  expect(size).toBeGreaterThanOrEqual(6.6);
+  const preview = surface.locator('g[font-size]', { hasText: 'Note: figures' });
+  await expect(preview).toHaveAttribute('font-size', String(size));
+
+  // Wrap grows the box at the set size instead; undo returns to Auto in the original box for the export.
+  await modes.getByRole('radio', { name: 'Wrap' }).click();
+  await expect(preview).toHaveAttribute('font-size', '11');
+  await expect(fitted).toHaveCount(0);
+  await page.keyboard.press('Control+z');
+  await expect(modes.getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
+  await expect(preview).toHaveAttribute('font-size', String(size));
+
+  const { items } = await save(page, tool);
+  const written = items.filter((i) => i.str.trim() && longer.includes(i.str.trim()));
+  expect(written.map((i) => i.str.trim()).join(' ')).toBe(longer);
+  for (const item of written) expect(Math.abs(item.size - size)).toBeLessThan(0.01);
+  // Inside the original two-line box: no line below the note's old second baseline (842 - 546 = 296).
+  expect(Math.max(...written.map((i) => i.y))).toBeLessThan(297);
 });
 
 test('text inside a form object is covered, and the editor says the original stays underneath', async ({

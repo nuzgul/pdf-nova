@@ -19,7 +19,7 @@ import {
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
-import { textMeasure } from './fonts';
+import { fittedText, textMeasure } from './fonts';
 
 /** What the check needs of a pdf.js document: a real PDFDocumentProxy satisfies it. */
 export type PdfSource = Pick<PDFDocumentProxy, 'getPage'>;
@@ -219,14 +219,17 @@ const quote = (text: string) => {
 const pt = (n: number) => `${round(n, 10)} pt`;
 
 async function checkObject(
-  o: TextObject,
+  set: TextObject,
   out: PageText,
   before: PageText | undefined,
   tolerance: { position: number; size: number },
 ): Promise<TextCheck> {
-  const result: TextCheck = { id: o.id, page: o.page, status: 'ok', ok: true, problems: [], notes: [] };
+  const result: TextCheck = { id: set.id, page: set.page, status: 'ok', ok: true, problems: [], notes: [] };
   let lines: Line[];
+  // The text as written: at the size its overflow mode fits it to.
+  let o = set;
   try {
+    o = fittedText(set);
     lines = expectedLines(o);
   } catch {
     return { ...result, status: 'not-checked', ok: false, notes: ['Its layout could not be worked out.'] };

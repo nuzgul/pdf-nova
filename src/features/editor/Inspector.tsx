@@ -32,12 +32,14 @@ import {
   type EditorObject,
   type FontFamily,
   type LinkTarget,
+  type TextOverflow,
 } from '@/lib/pdf/editor-model';
 import { parseFontName } from '@/lib/pdf/font-names';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
 import { withBox } from './PageStage';
-import { unsupportedChars } from './fonts';
+import { fittedText, unsupportedChars } from './fonts';
+import { sizePatch } from './lift';
 
 function Toggle({
   on,
@@ -153,6 +155,7 @@ export function Inspector({
   /** The weights the font in use really has (one for an uploaded font or the PDF's own font). */
   const faces = o.type === 'text' ? weightOptions(o) : undefined;
   const linkErr = o.type === 'link' ? linkError(o.target, pageCount) : null;
+  const fitted = o.type === 'text' ? fittedText(o) : null;
 
   return (
     <div className="flex flex-col gap-3">
@@ -227,7 +230,7 @@ export function Inspector({
                 )
               }
             />
-            {o.type !== 'text' && (
+            {(o.type !== 'text' || o.overflow === 'fit' || o.overflow === 'auto') && (
               <NumberField
                 label="H"
                 value={box.h}
@@ -360,7 +363,7 @@ export function Inspector({
                 step={0.5}
                 decimals={2}
                 stepper
-                onChange={(size) => set({ size })}
+                onChange={(size) => set(sizePatch(o, size))}
               />
             </div>
             <Toggle
@@ -393,6 +396,27 @@ export function Inspector({
               { value: 'justify', label: 'Justify' },
             ]}
           />
+          {!defaults && (
+            <>
+              <Segmented<TextOverflow>
+                label="When text is longer"
+                value={o.overflow ?? 'wrap'}
+                onChange={(overflow) => set({ overflow })}
+                options={[
+                  { value: 'auto', label: 'Auto' },
+                  { value: 'fit', label: 'Fit' },
+                  { value: 'expand', label: 'Expand' },
+                  { value: 'wrap', label: 'Wrap' },
+                ]}
+              />
+              {fitted && (fitted.size !== o.size || fitted.hScale !== o.hScale) && (
+                <p className="text-body-sm text-on-surface-variant" data-fitted-size={fitted.size}>
+                  Fitted to the box: {fitted.size} pt
+                  {fitted.hScale !== o.hScale ? ` at ${Math.round(fitted.hScale ?? 100)} % width` : ''}.
+                </p>
+              )}
+            </>
+          )}
           <ColorField
             label="Color"
             value={o.color}

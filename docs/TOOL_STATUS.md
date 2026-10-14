@@ -31,6 +31,14 @@ remain unverified. OCR startup failure/cancellation recovery passes production b
   edit, verify-export clean, old text absent from every stream; TJ split; Tj/TJ/'/" pen positions; shared
   stream; clip and form fallbacks); e2e `editor-paragraphs.spec` (removal + labelled form fallback),
   `editor-practical.spec`. Preview still shows the cover until saved (no base re-render).
+- **S21 overflow modes** ("When text is longer" in the Inspector): **Auto** (default for lifted text: keeps the
+  original box, shrinks longer text to ≥ 60 % of its size, never narrows glyphs, past that it runs below the box),
+  **Fit** (shrinks to ≥ 60 %, then narrows with Tz to ≥ 50 % to stay inside), **Expand** (no automatic wrapping; the
+  box widens from its aligned edge), **Wrap** (fixed width, the box grows down; new text boxes). One pure
+  `fitText()` (`editor-model.ts`) feeds the SVG preview, the PDF writer and the saved-PDF check; a size change
+  scales the kept box. Fit/Auto boxes get height handles. Tests: unit `overflow.test` (7, exports reopened:
+  pdf.js size and Tz equal the fitted values, verify-export clean); e2e `editor-paragraphs.spec` (Auto shrink,
+  preview font-size = Inspector value = saved size, inside the original box; Wrap; undo).
 
 ## Live-server deployment, Gotenberg verified — 2026-10-02
 

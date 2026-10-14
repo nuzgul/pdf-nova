@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { inkBounds, type Box, type EditorObject } from '@/lib/pdf/editor-model';
 import { openPdf } from '@/lib/pdf/render';
-import { textCss } from './fonts';
+import { fittedText, textCss } from './fonts';
 import { ObjectShape } from './ObjectShape';
 import { ic_drag_indicator } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -647,7 +647,7 @@ export function PageStage(props: StageProps) {
             height: editing.h * zoom,
             padding: 2 * zoom,
             ...textCss(editing),
-            fontSize: editing.size * zoom,
+            fontSize: fittedText(editing).size * zoom,
             lineHeight: editing.lineHeight ?? 1.25,
             letterSpacing: (editing.letterSpacing ?? 0) * zoom,
             wordSpacing: (editing.wordSpacing ?? 0) * zoom || undefined,
@@ -713,7 +713,9 @@ function SelectionFrame({
     );
   }
   const { x, y, w, h } = o;
-  const handles = o.type === 'text' ? (['w', 'e'] as Handle[]) : BOX_HANDLES;
+  // Text boxes grow with their text; Fit and Auto keep a box the text fits into, so it can be resized.
+  const fixedBox = o.type === 'text' && (o.overflow === 'fit' || o.overflow === 'auto');
+  const handles = o.type === 'text' && !fixedBox ? (['w', 'e'] as Handle[]) : BOX_HANDLES;
   const pos = (hd: Handle) => {
     const v = handleVector(hd);
     return { cx: x + w / 2 + (v.x * w) / 2, cy: y + h / 2 + (v.y * h) / 2 };
