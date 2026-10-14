@@ -1,5 +1,18 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-14 (later): IN PROGRESS — 4 helper worktrees (`.claude/worktrees/agent-*`, branches `worktree-agent-*`)
+
+Owner: "continue working on account system and register and rest of the tools … also the language switch for all 6
+languages". Decisions (asked in chat): languages **en, fr, es, de, it, ar** (Arabic RTL); URLs **/fr/merge-pdf** etc.,
+English unprefixed and unchanged; accounts stay OFF live until the owner sets up SMTP.
+1. i18n architecture + English extraction + French (Opus) → then per-language translator helpers for es/de/it/ar
+   (from the English source; `npm run i18n:check`), then Arabic RTL review.
+2. New local tools (Sonnet): extract-pdf-images, pdf-to-csv, read-pdf-aloud, image watermark. NOT built: web page →
+   PDF (SSRF risk, needs a design), cloud drives (need accounts + OAuth apps), AI tools (owner deferred AI keys/billing).
+3. Accounts (Sonnet): TOTP 2FA + backup codes, set password for social-only users, docs/env for pdf-nova.com.
+4. Edit Text release 2 (Opus): S26 real text removal, S21 overflow modes, S23 Arabic on save, S22 rotated, S14 preview.
+Each helper commits on its branch; the lead merges, runs the full suite, and asks the owner before deploying.
+
 ## ▶ 2026-10-14: PDF NOVA now lives at https://pdf-nova.com (owner request, done and verified)
 
 - **DNS** (OVH account of pdf-nova.com, zone edited in Chrome): `pdf-nova.com` and `www` → A `51.77.230.138` and
