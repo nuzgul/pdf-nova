@@ -436,6 +436,9 @@ export function PageStage(props: StageProps) {
         y={run.y}
         width={run.w}
         height={run.h}
+        transform={
+          run.rotation ? `rotate(${run.rotation} ${run.x + run.w / 2} ${run.y + run.h / 2})` : undefined
+        }
         className={
           editMode
             ? 'fill-primary/0 stroke-primary/40 hover:fill-primary/15'

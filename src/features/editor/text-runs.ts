@@ -84,9 +84,9 @@ if (typeof window !== 'undefined') window.addEventListener('pdf-nova-document-cl
 // ---------------------------------------------------------------------------
 
 /**
- * Horizontal text on a page (as the reader sees it), grouped into paragraphs
+ * Text on a page (as the reader sees it, at any angle), grouped into paragraphs
  * so "Edit text" replaces a whole paragraph at once (see paragraphs.ts).
- * Rotated/vertical text is skipped — it can't be replaced reliably yet.
+ * Mirrored and skewed text is skipped: it cannot be replaced faithfully.
  */
 export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextRun[]> {
   const r = await openPdf(file);
@@ -157,10 +157,14 @@ export async function textSegmentsFromPage(
   const segments: TextSegment[] = [];
   for (const it of content.items) {
     if (!('str' in it) || !it.str.trim()) continue;
-    // Text matrix in viewport space: [a b c d e f].
+    // Text matrix in viewport space (y down): [a b c d e f]. Upright text has a negative determinant there.
     const [a, b, c, d, e, f] = pdfjsTransform(viewport.transform, it.transform);
-    const horizontal = Math.abs(b) < 0.01 * Math.abs(a) && Math.abs(c) < 0.01 * Math.abs(d) && a > 0;
-    if (!horizontal) continue;
+    const det = a * d - b * c;
+    const skew = Math.abs(a * c + b * d);
+    if (!(det < 0) || skew > 0.01 * Math.abs(det)) continue;
+    // Clockwise angle of the baseline as the reader sees it.
+    const angle = (Math.atan2(b, a) * 180) / Math.PI;
+    const rotation = Math.abs(angle) < 0.01 ? 0 : (angle + 360) % 360;
     const fontData = page.commonObjs.has(it.fontName) ? page.commonObjs.get(it.fontName) : null;
     const pdfjsName = String(fontData?.name ?? '');
     const show = find?.(it.transform[4], it.transform[5], pdfjsName);
@@ -170,13 +174,19 @@ export async function textSegmentsFromPage(
     // Invisible (OCR) and clip-only text is not offered for editing.
     if (renderMode === 3 || renderMode === 7) continue;
     segments.push(
-      segmentOf(it, content.styles[it.fontName], { x: e, baseline: f, size: Math.abs(d) }, viewport.scale, {
-        show,
-        descriptor,
-        paint,
-        pdfjsName,
-        flags: { bold: !!fontData?.bold, black: !!fontData?.black, italic: !!fontData?.italic },
-      }),
+      segmentOf(
+        it,
+        content.styles[it.fontName],
+        { x: e, baseline: f, size: Math.hypot(c, d), rotation },
+        viewport.scale,
+        {
+          show,
+          descriptor,
+          paint,
+          pdfjsName,
+          flags: { bold: !!fontData?.bold, black: !!fontData?.black, italic: !!fontData?.italic },
+        },
+      ),
     );
   }
   // Do not clean up a page concurrently used by the editor canvas.
@@ -195,7 +205,7 @@ interface Evidence {
 function segmentOf(
   it: TextItem,
   style: TextStyle | undefined,
-  at: { x: number; baseline: number; size: number },
+  at: { x: number; baseline: number; size: number; rotation: number },
   scale: number,
   { show, descriptor, paint, pdfjsName, flags }: Evidence,
 ): TextSegment {
@@ -256,6 +266,7 @@ function segmentOf(
           }
         : undefined,
     dir: it.dir === 'rtl' ? 'rtl' : 'ltr',
+    ...(at.rotation ? { rotation: at.rotation } : {}),
     ...(ascent !== undefined ? { ascent, descent } : {}),
     styleWarning: warnings.length ? warnings.join(' ') : undefined,
   };

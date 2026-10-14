@@ -49,6 +49,13 @@ remain unverified. OCR startup failure/cancellation recovery passes production b
   piece-by-piece visual-order reference < 1 % while a naive draw differs > 3 %), `font-library.test` Arabic
   ToUnicode (was an expected failure); e2e `editor-rtl.spec`. Not done: vocalised Arabic mark placement (GPOS
   offsets dropped by pdf-lib), word spacing/justify inside RTL lines, the saved-PDF check still skips RTL lines.
+- **S22 rotated text:** text at any angle is now detected (mirrored or skewed text is still skipped), grouped
+  per angle, offered with a rotated hit area, lifted with the rotation on the cover and the text (the box is
+  shifted so turning about its own centre lands every glyph where the paragraph's frame put it), written at
+  that angle and removed from the content like upright text. Tests: unit `rotated-export.test` (2: the rotated
+  fixture's 90° and 30° lines rewritten in their own font at the original origin ±0.5 pt and angle ±0.05°,
+  originals no longer extractable, verify-export checks them, 0 pixels changed outside the turned boxes); e2e
+  `editor-rotated.spec` (30° text at 125 % zoom, saved angle/origin/size).
 
 ## Live-server deployment, Gotenberg verified — 2026-10-02
 

@@ -84,6 +84,7 @@ export function liftRun(
   { ids, page, background, choice, face, pageRuns = [], pageWidth }: LiftOptions,
 ): { cover: WhiteoutObject; text: TextObject } {
   const loaded = choice.source !== 'standard' ? face : undefined;
+  const rotation = run.rotation ?? 0;
   const draft = normalizeObject({
     id: ids.text,
     type: 'text',
@@ -120,6 +121,7 @@ export function liftRun(
     fontStatus: choice.status,
     coverId: ids.cover,
     removal: run.removal,
+    ...(rotation ? { rotation } : {}),
     ...(run.alpha !== undefined && run.alpha < 1 ? { opacity: run.alpha } : {}),
   }) as TextObject;
 
@@ -139,7 +141,7 @@ export function liftRun(
         : run.x - TEXT_PADDING;
   // A single left-aligned line grows along its line as you type (like a heading), up to the page margin or
   // the next text on the same line; paragraphs keep their width and re-wrap.
-  if (run.lines.length === 1 && run.align === 'left' && pageWidth) {
+  if (run.lines.length === 1 && run.align === 'left' && pageWidth && !rotation) {
     const next = pageRuns
       .filter((r) => r !== run && r.x >= run.x + run.w && r.y < run.y + run.h && r.y + r.h > run.y)
       .map((r) => r.x - 6);
@@ -147,6 +149,14 @@ export function liftRun(
   }
   // Auto keeps the box the original took (sized above, as wrapped text) and shrinks longer text into it.
   const text = { ...(normalizeObject({ ...draft, x, w }) as TextObject), overflow: 'auto' as const };
+  if (rotation) {
+    // Objects turn about their own centre; the paragraph's frame turns about the paragraph's. Shift the box by
+    // (I − R)(paragraph centre − box centre) so both put every point of the text in the same place.
+    const t = (rotation * Math.PI) / 180;
+    const [dx, dy] = [run.x + run.w / 2 - (text.x + text.w / 2), run.y + run.h / 2 - (text.y + text.h / 2)];
+    text.x += dx - (dx * Math.cos(t) - dy * Math.sin(t));
+    text.y += dy - (dx * Math.sin(t) + dy * Math.cos(t));
+  }
   const cover: WhiteoutObject = {
     id: ids.cover,
     type: 'whiteout',
@@ -156,6 +166,7 @@ export function liftRun(
     w: run.w + 2,
     h: run.h + 2,
     color: background,
+    ...(rotation ? { rotation } : {}),
   };
   return { cover, text };
 }
