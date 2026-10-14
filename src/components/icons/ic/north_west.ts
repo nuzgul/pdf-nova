@@ -1,0 +1,1 @@
+export const ic_north_west = "M758-160 260-658v294h-60v-396h396v60H302l498 498-42 42Z";

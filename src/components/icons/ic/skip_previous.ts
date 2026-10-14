@@ -1,0 +1,1 @@
+export const ic_skip_previous = "M220-240v-480h60v480h-60Zm520 0L394-480l346-240v480Zm-60-240Zm0 125v-250L499-480l181 125Z";
