@@ -58,6 +58,8 @@ const nav: DeepPartial<Messages['nav']> = {
     noSignUp: 'Sans inscription',
     rights: '© {year} {brand}. Tous droits réservés.',
     localNote: 'Les outils essentiels fonctionnent localement dans votre navigateur',
+    contact: 'Contact',
+    support: 'Assistance',
     columns: {
       workspace: 'Espace de travail',
       productivity: 'Productivité',

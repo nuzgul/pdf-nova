@@ -67,6 +67,9 @@ const nav = {
     /** {year} and {brand} are filled in. */
     rights: '© {year} {brand}. All rights reserved.',
     localNote: 'Core tools run locally in your browser',
+    /** Labels before the contact and support e-mail addresses. */
+    contact: 'Contact',
+    support: 'Support',
     /** Footer column headings. */
     columns: {
       workspace: 'Workspace',

@@ -12,6 +12,7 @@ import { Geometry } from './Geometry';
 import { CatalogFilter } from './CatalogFilter';
 import './home.css';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { websiteMailto } from '@/lib/contact';
 
 /** Tools behind each workflow's four stages (copy in messages home.workflows.items, same order). */
 const WORKFLOW_SLUGS = [
@@ -343,6 +344,12 @@ export async function ArchitecturalHome() {
               </Link>
               <p>{h.footer.about}</p>
               <Link href="/privacy">{h.footer.privacyLink}</Link>
+              <a href={websiteMailto(siteConfig.contactEmail, 'Question')}>
+                {m.nav.footer.contact}: {siteConfig.contactEmail}
+              </a>
+              <a href={websiteMailto(siteConfig.supportEmail, 'Support request')}>
+                {m.nav.footer.support}: {siteConfig.supportEmail}
+              </a>
             </div>
             {footerColumns.map((g) => (
               <nav key={g.title} aria-label={g.title}>

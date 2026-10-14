@@ -21,6 +21,13 @@ export function organizationJsonLd(): JsonLdObject {
     name: siteConfig.legalName,
     url: siteConfig.url,
     logo: absoluteUrl('/icon-512.png'),
+    email: siteConfig.contactEmail,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: siteConfig.supportEmail,
+      url: siteConfig.url,
+    },
   };
 }
 

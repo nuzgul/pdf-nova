@@ -5,6 +5,7 @@ import { FOOTER_COLUMNS } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
 import { fmt } from '@/i18n/format';
 import { getT } from '@/i18n/server';
+import { websiteMailto } from '@/lib/contact';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 /**
@@ -25,6 +26,17 @@ export async function SiteFooter() {
               <span className="sr-only">{siteConfig.name}</span>
             </div>
             <p className="max-w-sm text-body-sm text-on-surface-variant">{f.about}</p>
+            <p className="flex flex-col gap-0.5 text-body-sm text-on-surface-variant">
+              <a className="hover:text-on-surface" href={websiteMailto(siteConfig.contactEmail, 'Question')}>
+                {f.contact}: {siteConfig.contactEmail}
+              </a>
+              <a
+                className="hover:text-on-surface"
+                href={websiteMailto(siteConfig.supportEmail, 'Support request')}
+              >
+                {f.support}: {siteConfig.supportEmail}
+              </a>
+            </p>
             <div className="flex flex-wrap items-center gap-2 pt-1.5">
               <span className="inline-flex items-center gap-1 rounded-lg bg-surface-container-high px-2 py-1 text-label-sm text-on-surface">
                 <Icon name="devices" size={14} className="text-tertiary" />

@@ -12,6 +12,8 @@ import { breadcrumbJsonLd, faqJsonLd } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { cn } from '@/lib/utils/cn';
 import { isBillingConfigured, salesContactEmail } from '@/services/billing';
+import { websiteMailto } from '@/lib/contact';
+import { siteConfig } from '@/config/site';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, m } = await getT();
@@ -83,7 +85,8 @@ export default async function PricingPage() {
   const p = m.pricing;
   const plans = p.plans;
   const billing = isBillingConfigured();
-  const sales = salesContactEmail();
+  // Enterprise enquiries: SALES_CONTACT_EMAIL when set, else the public contact mailbox.
+  const sales = salesContactEmail() ?? siteConfig.contactEmail;
   const { free, pro, enterprise } = PLANS;
   const matrix = pricingMatrix(p, locale);
 
@@ -237,7 +240,7 @@ export default async function PricingPage() {
             <div className="mt-3 pt-6">
               {sales ? (
                 <a
-                  href={`mailto:${sales}?subject=${encodeURIComponent('PDF NOVA Enterprise')}`}
+                  href={websiteMailto(sales, 'Enterprise enquiry')}
                   className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-inverse-surface text-label-md text-inverse-on-surface shadow-sm transition-all hover:opacity-90"
                 >
                   <Icon name="business_center" size={18} /> {plans.enterprise.contactSales}

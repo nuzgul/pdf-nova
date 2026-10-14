@@ -106,6 +106,10 @@ const nav: DeepPartial<Messages['nav']> = {
     rights: '',
     // Core tools run locally in your browser
     localNote: '',
+    // Contact
+    contact: '',
+    // Support
+    support: '',
     columns: {
       // Workspace
       workspace: '',
