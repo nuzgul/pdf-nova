@@ -3,6 +3,7 @@
 import { withDocumentGuard } from '@/lib/files/document-session';
 
 import { useRouter } from 'next/navigation';
+import { useLocalePath } from '@/i18n/client';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ic_expand_more, ic_open_in_new } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -37,6 +38,7 @@ export function OpenInMenu({
   align?: 'left' | 'right';
 }) {
   const router = useRouter();
+  const localePath = useLocalePath();
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -63,7 +65,7 @@ export function OpenInMenu({
     setOpen(false);
     withDocumentGuard(() => {
       handOffFiles(slug, files);
-      router.push(`/${slug}`);
+      router.push(localePath(`/${slug}`));
     });
   }
 

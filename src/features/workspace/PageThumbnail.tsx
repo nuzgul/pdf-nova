@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useI18n } from '@/i18n/client';
 import { openPdf, renderPage } from '@/lib/pdf/render';
 import { cn } from '@/lib/utils/cn';
 
@@ -29,6 +30,7 @@ export function PageThumbnail({
   dimmed?: boolean;
   label: string;
 }) {
+  const t = useI18n().m.workspace.pageThumbnail;
   const ref = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(false);
@@ -105,7 +107,7 @@ export function PageThumbnail({
           <div className="h-1 w-full rounded bg-surface-container-high" />
           <div className="h-1 w-4/5 rounded bg-surface-container-high" />
           {state === 'error' && (
-            <span className="mt-auto text-[10px] text-on-surface-variant">Preview unavailable</span>
+            <span className="mt-auto text-[10px] text-on-surface-variant">{t.previewUnavailable}</span>
           )}
         </div>
       )}

@@ -69,7 +69,7 @@ export function SelectSetting<T extends string>({
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value as T)}
-          className="w-full appearance-none rounded-lg bg-surface-container-low px-2 py-2 pr-8 text-label-md text-on-surface focus:bg-surface-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container disabled:opacity-60"
+          className="w-full appearance-none rounded-lg bg-surface-container-low px-2 py-2 pe-8 text-label-md text-on-surface focus:bg-surface-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container disabled:opacity-60"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>
@@ -80,7 +80,7 @@ export function SelectSetting<T extends string>({
         <SvgIcon
           d={ic_expand_more}
           size={16}
-          className="pointer-events-none absolute top-2.5 right-2 text-on-surface-variant"
+          className="pointer-events-none absolute end-2 top-2.5 text-on-surface-variant"
         />
       </div>
     </div>
@@ -140,7 +140,7 @@ export function TextSetting({
           )}
         />
         {suffix && (
-          <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-label-sm text-on-surface-variant">
+          <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-label-sm text-on-surface-variant">
             {suffix}
           </span>
         )}

@@ -8,6 +8,8 @@ import {
   closeActiveDocument,
 } from '@/lib/files/document-session';
 import { siteConfig } from '@/config/site';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
 import { takeHandedOffFiles } from '@/lib/files/handoff';
 import { recordSessionFiles, setSessionPageCount } from '@/lib/files/session-files';
 import { closePdf, openPdf } from '@/lib/pdf/render';
@@ -40,6 +42,7 @@ export interface UseWorkFilesOptions {
  * Files stay as in-memory File objects; nothing is uploaded.
  */
 export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
+  const { onlyPdf, onlyImages, tooLarge } = useI18n().m.workspace.files;
   const [files, setFiles] = useState<WorkFile[]>([]);
   const [rejected, setRejected] = useState<string | null>(null);
   const filesRef = useRef(files);
@@ -75,13 +78,9 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
       const tooBig = ok.filter((f) => f.size > maxBytes);
       const accepted = ok.filter((f) => f.size <= maxBytes);
       if (ok.length < list.length) {
-        setRejected(
-          kind === 'pdf'
-            ? 'Only PDF files can be added here.'
-            : 'Only JPG, PNG, WebP, GIF and BMP images can be added here.',
-        );
+        setRejected(kind === 'pdf' ? onlyPdf : onlyImages);
       } else if (tooBig.length > 0) {
-        setRejected(`Files over ${siteConfig.localMaxFileMb} MB can't be processed in the browser.`);
+        setRejected(fmt(tooLarge, { max: siteConfig.localMaxFileMb }));
       } else {
         setRejected(null);
       }
@@ -105,7 +104,7 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
       });
       entries.forEach((e) => void inspect(e));
     },
-    [inspect, kind, multiple, slug],
+    [inspect, kind, multiple, slug, onlyPdf, onlyImages, tooLarge],
   );
 
   const remove = useCallback((id: string) => {

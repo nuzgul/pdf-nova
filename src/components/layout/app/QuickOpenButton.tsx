@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { ic_add_circle, ic_close } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useI18n } from '@/i18n/client';
 import {
   QuickStartDropzone,
   type QuickStartSuggestion,
@@ -20,6 +21,7 @@ export function QuickOpenButton({
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const t = useI18n().m.ui.quickOpen;
   return (
     <>
       <button
@@ -31,11 +33,11 @@ export function QuickOpenButton({
         )}
       >
         <SvgIcon d={ic_add_circle} size={18} />
-        <span>New / Upload</span>
+        <span>{t.newUpload}</span>
       </button>
       <dialog
         ref={ref}
-        aria-label="Open a file"
+        aria-label={t.dialogLabel}
         className="mx-auto mt-[10vh] w-[min(42rem,calc(100vw-2rem))] max-w-none overflow-visible bg-transparent p-0 backdrop:bg-on-surface/30 open:animate-fade-in"
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
@@ -44,9 +46,9 @@ export function QuickOpenButton({
         <div className="relative">
           <button
             type="button"
-            aria-label="Close"
+            aria-label={t.close}
             onClick={() => ref.current?.close()}
-            className="absolute top-3 right-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
+            className="absolute end-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
           >
             <SvgIcon d={ic_close} size={20} />
           </button>

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ic_chevron_left, ic_chevron_right } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
 import { openPdf, renderPage } from '@/lib/pdf/render';
 
 export interface PreviewGeometry {
@@ -37,6 +39,7 @@ export function StampPreview({
   /** Rendered on a dark (inverse-surface) backdrop — lightens the pager text. */
   onDark?: boolean;
 }) {
+  const t = useI18n().m.workspace.stampPreview;
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
@@ -75,7 +78,7 @@ export function StampPreview({
             ref={canvasRef}
             className="block h-auto w-full"
             role="img"
-            aria-label={`Preview of page ${page + 1}`}
+            aria-label={fmt(t.previewOf, { number: page + 1 })}
           />
           {geometry && (
             <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -89,25 +92,25 @@ export function StampPreview({
           type="button"
           onClick={() => onPageChange(Math.max(0, page - 1))}
           disabled={page === 0}
-          aria-label="Previous page"
+          aria-label={t.previousPage}
           className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container-high disabled:opacity-40"
         >
-          <SvgIcon d={ic_chevron_left} size={20} />
+          <SvgIcon d={ic_chevron_left} size={20} className="rtl:-scale-x-100" />
         </button>
         <span
           className={onDark ? 'text-title-sm text-inverse-on-surface' : 'text-title-sm text-on-surface'}
           aria-live="polite"
         >
-          Page {page + 1} of {pageCount}
+          {fmt(t.pageOf, { page: page + 1, total: pageCount })}
         </span>
         <button
           type="button"
           onClick={() => onPageChange(Math.min(pageCount - 1, page + 1))}
           disabled={page >= pageCount - 1}
-          aria-label="Next page"
+          aria-label={t.nextPage}
           className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container-high disabled:opacity-40"
         >
-          <SvgIcon d={ic_chevron_right} size={20} />
+          <SvgIcon d={ic_chevron_right} size={20} className="rtl:-scale-x-100" />
         </button>
       </div>
     </div>

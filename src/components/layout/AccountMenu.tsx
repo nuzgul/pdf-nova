@@ -1,11 +1,13 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ic_person } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { withBasePath } from '@/config/base-path';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
 import { initialsOf } from '@/lib/auth/initials';
 import { cn } from '@/lib/utils/cn';
 
@@ -15,7 +17,7 @@ export const ACCOUNT_CHANGED_EVENT = 'pdfnova:account-changed';
 type Me = { configured: boolean; user: { name: string; email: string } | null };
 
 const itemClasses =
-  'flex min-h-10 w-full items-center rounded-lg px-3 text-left text-body-md text-on-surface hover:bg-surface-container-high';
+  'flex min-h-10 w-full items-center rounded-lg px-3 text-start text-body-md text-on-surface hover:bg-surface-container-high';
 
 /** The signed-in state from the server, or null when it cannot be read. Never throws. */
 async function loadMe(): Promise<Me | null> {
@@ -37,6 +39,8 @@ async function loadMe(): Promise<Me | null> {
  * /api/account/me, which never exposes the session token).
  */
 export function AccountMenu({ className }: { className?: string }) {
+  const { m } = useI18n();
+  const t = m.ui.account;
   // `loaded` stays null until the first answer; `unavailable` means the last answer failed.
   const [loaded, setLoaded] = useState<{ me: Me | null } | null>(null);
   // The menu is open for one page only: navigating away closes it without an effect.
@@ -123,7 +127,7 @@ export function AccountMenu({ className }: { className?: string }) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={user ? `Account menu for ${user.name}` : 'Account menu'}
+        aria-label={user ? fmt(t.menuLabelFor, { name: user.name }) : t.menuLabel}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -139,8 +143,8 @@ export function AccountMenu({ className }: { className?: string }) {
         <div
           id={menuId}
           role="menu"
-          aria-label="Account"
-          className="absolute top-full right-0 z-[60] mt-2 flex w-64 flex-col gap-0.5 rounded-xl border border-hairline bg-surface-container-lowest p-2 shadow-xl"
+          aria-label={t.menu}
+          className="absolute end-0 top-full z-[60] mt-2 flex w-64 flex-col gap-0.5 rounded-xl border border-hairline bg-surface-container-lowest p-2 shadow-xl"
         >
           {user ? (
             <>
@@ -149,27 +153,23 @@ export function AccountMenu({ className }: { className?: string }) {
                 <p className="truncate text-body-sm text-on-surface-variant">{user.email}</p>
               </div>
               <Link href="/account" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
-                Account
+                {t.account}
               </Link>
               <button type="button" role="menuitem" className={itemClasses} onClick={() => void signOut()}>
-                Sign out
+                {t.signOut}
               </button>
             </>
           ) : me && !me.configured ? (
             <>
-              <p className="px-3 py-2 text-body-sm text-on-surface-variant">
-                Accounts are not set up on this site yet. Every free tool works without one.
-              </p>
+              <p className="px-3 py-2 text-body-sm text-on-surface-variant">{t.notConfigured}</p>
               <button type="button" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
-                Continue as guest
+                {t.continueAsGuest}
               </button>
             </>
           ) : (
             <>
               {unavailable && (
-                <p className="px-3 py-2 text-body-sm text-on-surface-variant">
-                  Accounts are unavailable right now. The free tools still work.
-                </p>
+                <p className="px-3 py-2 text-body-sm text-on-surface-variant">{t.unavailable}</p>
               )}
               <Link
                 href={`/sign-in${next}`}
@@ -177,7 +177,7 @@ export function AccountMenu({ className }: { className?: string }) {
                 className={itemClasses}
                 onClick={() => setOpen(false)}
               >
-                Sign in
+                {t.signIn}
               </Link>
               <Link
                 href={`/sign-up${next}`}
@@ -185,14 +185,12 @@ export function AccountMenu({ className }: { className?: string }) {
                 className={itemClasses}
                 onClick={() => setOpen(false)}
               >
-                Create account
+                {t.createAccount}
               </Link>
               <button type="button" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
-                Continue as guest
+                {t.continueAsGuest}
               </button>
-              <p className="px-3 pt-1 pb-2 text-body-sm text-on-surface-variant">
-                Free tools work without an account.
-              </p>
+              <p className="px-3 pt-1 pb-2 text-body-sm text-on-surface-variant">{t.freeWithoutAccount}</p>
             </>
           )}
         </div>

@@ -2,8 +2,10 @@
 
 import { withDocumentGuard } from '@/lib/files/document-session';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { useRouter } from 'next/navigation';
+import { useI18n, useLocalePath } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import {
   ic_add_circle,
@@ -47,9 +49,11 @@ export function QuickStartDropzone({
   /** Homepage: animate the "Explore all tools" button (see `.explore-cta` in globals.css). */
   animatedExplore?: boolean;
 }) {
+  const t = useI18n().m.ui.quickStart;
   const inputId = useId();
   const statusId = useId();
   const router = useRouter();
+  const localePath = useLocalePath();
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -62,11 +66,11 @@ export function QuickStartDropzone({
     if (picked.length === 0) return;
     const supported = picked.filter((f) => isPdfFile(f) || isImageFile(f));
     if (supported.length === 0) {
-      setError('Please choose a PDF or an image file (JPG, PNG, WebP).');
+      setError(t.unsupported);
       return;
     }
     if (supported.some((f) => f.size > maxBytes)) {
-      setError(`Files larger than ${siteConfig.localMaxFileMb} MB are not supported in the browser.`);
+      setError(fmt(t.tooLarge, { max: siteConfig.localMaxFileMb }));
       return;
     }
     setError(null);
@@ -77,6 +81,8 @@ export function QuickStartDropzone({
 
   const kind: 'pdf' | 'image' | null =
     files.length === 0 ? null : files.every(isImageFile) ? 'image' : files.every(isPdfFile) ? 'pdf' : null;
+  // The sentence around the link comes from one translatable string with a {directory} slot.
+  const [before, after = ''] = t.pickFromDirectory.split('{directory}');
   const matching = kind
     ? suggestions.filter((s) => s.input === kind && (files.length === 1 || s.multiple))
     : [];
@@ -84,7 +90,7 @@ export function QuickStartDropzone({
   function open(slug: string) {
     withDocumentGuard(() => {
       handOffFiles(slug, files);
-      router.push(`/${slug}`);
+      router.push(localePath(`/${slug}`));
     });
   }
 
@@ -122,7 +128,7 @@ export function QuickStartDropzone({
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary-container px-6 py-3 text-title-sm text-on-primary shadow-md transition-all hover:bg-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-container"
               >
                 <SvgIcon d={ic_add_circle} size={20} />
-                {variant === 'architectural' ? 'Choose Local File' : 'Choose a PDF'}
+                {variant === 'architectural' ? t.chooseLocalFile : t.choosePdf}
               </label>
               <input
                 ref={inputRef}
@@ -144,21 +150,21 @@ export function QuickStartDropzone({
                   animatedExplore && 'explore-cta',
                 )}
               >
-                Explore all {toolCount} tools{' '}
+                {fmt(t.exploreAll, { count: toolCount })}{' '}
                 <span className="explore-cta-arrow inline-flex">
-                  <SvgIcon d={ic_arrow_forward} size={18} />
+                  <SvgIcon d={ic_arrow_forward} size={18} className="rtl:-scale-x-100" />
                 </span>
               </Link>
             </div>
             <p id={statusId} className="mt-2 text-body-sm text-on-surface-variant" aria-live="polite">
-              {error ?? `or drop files here (max ${siteConfig.localMaxFileMb} MB)`}
+              {error ?? fmt(t.dropHint, { max: siteConfig.localMaxFileMb })}
             </p>
           </div>
         ) : (
           <div className="flex w-full flex-col items-center gap-3" aria-live="polite">
-            <div className="flex max-w-full items-center gap-2 rounded-xl bg-surface-container-low px-3 py-2 text-left">
+            <div className="flex max-w-full items-center gap-2 rounded-xl bg-surface-container-low px-3 py-2 text-start">
               <span className="truncate text-title-sm text-on-surface">
-                {files.length === 1 ? files[0].name : `${files.length} files selected`}
+                {files.length === 1 ? files[0].name : fmt(t.filesSelected, { count: files.length })}
               </span>
               <span className="shrink-0 text-body-sm text-on-surface-variant">
                 {formatBytes(files.reduce((n, f) => n + f.size, 0))}
@@ -166,15 +172,15 @@ export function QuickStartDropzone({
               <button
                 type="button"
                 onClick={() => setFiles([])}
-                aria-label="Clear selection"
-                className="ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high"
+                aria-label={t.clearSelection}
+                className="ms-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high"
               >
                 <SvgIcon d={ic_close} size={16} />
               </button>
             </div>
             {matching.length > 0 ? (
               <>
-                <p className="text-body-sm text-on-surface-variant">What would you like to do?</p>
+                <p className="text-body-sm text-on-surface-variant">{t.whatToDo}</p>
                 <ul className="flex flex-wrap justify-center gap-2">
                   {matching.map((s) => (
                     <li key={s.slug}>
@@ -192,11 +198,11 @@ export function QuickStartDropzone({
               </>
             ) : (
               <p className="text-body-sm text-on-surface-variant">
-                Pick a tool from the{' '}
+                {before}
                 <Link href="/tools" className="font-semibold text-primary underline-offset-2 hover:underline">
-                  tools directory
-                </Link>{' '}
-                to continue.
+                  {t.toolsDirectory}
+                </Link>
+                {after}
               </p>
             )}
           </div>
@@ -204,15 +210,15 @@ export function QuickStartDropzone({
 
         <ul className="mt-2 flex w-full flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-on-surface-variant">
           <li className="flex items-center gap-1 text-label-sm">
-            <SvgIcon d={ic_bolt} size={16} className="text-tertiary" /> Instant in-browser processing
+            <SvgIcon d={ic_bolt} size={16} className="text-tertiary" /> {t.instantInBrowser}
           </li>
           <li aria-hidden="true" className="h-1 w-1 rounded-full bg-outline-variant" />
           <li className="flex items-center gap-1 text-label-sm">
-            <SvgIcon d={ic_lock} size={16} className="text-primary" /> Files stay on your device
+            <SvgIcon d={ic_lock} size={16} className="text-primary" /> {t.staysOnDevice}
           </li>
           <li aria-hidden="true" className="h-1 w-1 rounded-full bg-outline-variant" />
           <li className="flex items-center gap-1 text-label-sm">
-            <SvgIcon d={ic_verified} size={16} className="text-secondary" /> Multi-file support
+            <SvgIcon d={ic_verified} size={16} className="text-secondary" /> {t.multiFile}
           </li>
         </ul>
       </div>

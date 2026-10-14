@@ -2,11 +2,15 @@ import { Icon } from '@/components/icons/Icon';
 import { TOOLS } from '@/features/tools/registry';
 import { QuickStartDropzone } from '@/features/tools/components/QuickStartDropzone';
 import { quickStartSuggestions } from '@/features/tools/quick-start';
+import { getLocalizedTools, getT } from '@/i18n/server';
 import { StudioPreview } from './StudioPreview';
 import { ToolMarquee } from './ToolMarquee';
 
 /** Homepage hero — Stitch "HERO SECTION". */
-export function HomeHero() {
+export async function HomeHero() {
+  const { locale, m } = await getT();
+  const h = m.home.hero;
+  const tools = await getLocalizedTools(locale);
   return (
     <section className="relative w-full overflow-hidden bg-gradient-to-b from-surface via-surface-container-low to-surface px-4 pt-12 pb-24 sm:px-6 lg:px-12">
       {/* Ambient luminous micro-accents */}
@@ -21,48 +25,44 @@ export function HomeHero() {
       <div className="mx-auto flex max-w-7xl flex-col items-center text-center">
         <p className="mb-6 inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-3 py-1 shadow-sm">
           <span className="h-2 w-2 animate-pulse rounded-full bg-tertiary" aria-hidden="true" />
-          <span className="text-section-header tracking-wider text-on-surface uppercase">
-            All-in-one PDF workspace • Core tools run in your browser
-          </span>
+          <span className="text-section-header tracking-wider text-on-surface uppercase">{h.eyebrow}</span>
         </p>
         <h1 className="mb-5 max-w-4xl text-headline-xl-mobile tracking-tight text-on-surface sm:text-headline-xl lg:text-[54px] lg:leading-[62px]">
-          Everything you need for PDFs. <br className="hidden sm:inline" />
-          <span className="text-primary-container">In one place.</span>
+          {h.titleLine1} <br className="hidden sm:inline" />
+          <span className="text-primary-container">{h.titleLine2}</span>
         </h1>
-        <p className="mb-10 max-w-3xl text-body-lg leading-relaxed text-on-surface-variant">
-          Edit, merge, convert, sign and organize PDFs with free browser tools, including OCR and password
-          protection. Explore the full directory to find the right tool for the job.
-        </p>
+        <p className="mb-10 max-w-3xl text-body-lg leading-relaxed text-on-surface-variant">{h.intro}</p>
 
-        <QuickStartDropzone toolCount={TOOLS.length} suggestions={quickStartSuggestions()} animatedExplore />
-        <ToolMarquee />
+        <QuickStartDropzone
+          toolCount={TOOLS.length}
+          suggestions={quickStartSuggestions(tools)}
+          animatedExplore
+        />
+        <ToolMarquee tools={tools.list} label={m.home.marquee} />
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-4 text-label-md text-on-surface-variant sm:gap-8">
           <li className="flex items-center gap-2">
             <Icon name="electric_bolt" size={18} className="text-tertiary" />
-            No upload for local tools
+            {h.noUpload}
           </li>
           <li aria-hidden="true" className="hidden text-outline-variant sm:inline">
             •
           </li>
           <li className="flex items-center gap-2">
             <Icon name="security" size={18} className="text-primary" />
-            No sign-up required
+            {h.noSignUp}
           </li>
           <li aria-hidden="true" className="hidden text-outline-variant sm:inline">
             •
           </li>
           <li className="flex items-center gap-2">
             <Icon name="task_alt" size={18} className="text-secondary" />
-            No watermarks
+            {h.noWatermarks}
           </li>
         </ul>
 
-        <StudioPreview />
-        <p className="mt-4 text-body-sm text-on-surface-variant">
-          Illustrative studio preview. AI features require a configured provider and are not currently
-          available.
-        </p>
+        <StudioPreview t={m.home.preview} />
+        <p className="mt-4 text-body-sm text-on-surface-variant">{h.previewNote}</p>
       </div>
     </section>
   );

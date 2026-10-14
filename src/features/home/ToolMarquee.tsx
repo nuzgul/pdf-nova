@@ -1,17 +1,19 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { Icon } from '@/components/icons/Icon';
-import { TOOLS } from '@/features/tools/registry';
+import type { ToolDefinition } from '@/features/tools/types';
+import { fmt } from '@/i18n/format';
 
 /**
  * Every tool on a strip that glides left to right and loops seamlessly (two
  * identical copies; the track moves by exactly one copy). Pure CSS: it pauses
  * on hover or keyboard focus and stays still for reduced-motion users, who can
  * scroll it instead. The second copy is hidden from assistive tech and tabbing.
+ * `tools` are localized; `label` is home.marquee ({count}).
  */
-export function ToolMarquee() {
+export function ToolMarquee({ tools, label }: { tools: ToolDefinition[]; label: string }) {
   const row = (copy: boolean) => (
     <ul className="tool-marquee-row" aria-hidden={copy || undefined}>
-      {TOOLS.map((t) => (
+      {tools.map((t) => (
         <li key={t.slug}>
           <Link
             href={`/${t.slug}`}
@@ -26,7 +28,7 @@ export function ToolMarquee() {
     </ul>
   );
   return (
-    <nav aria-label={`All ${TOOLS.length} tools`} className="tool-marquee mt-8 w-full">
+    <nav aria-label={fmt(label, { count: tools.length })} className="tool-marquee mt-8 w-full">
       <div className="tool-marquee-track">
         {row(false)}
         {row(true)}

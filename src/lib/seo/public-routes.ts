@@ -7,6 +7,8 @@ export interface PublicRoute {
   path: string;
   priority: number;
   changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  /** Tool slug for tool pages (their languages depend on the tool's translations). */
+  tool?: string;
 }
 
 /** Static marketing/content pages that should be indexed. */
@@ -25,6 +27,7 @@ export function publicRoutes(): PublicRoute[] {
   if (!siteConfig.allowIndexing) return [];
   const tools = TOOLS.filter(isToolIndexable).map<PublicRoute>((t) => ({
     path: `/${t.slug}`,
+    tool: t.slug,
     priority: t.featured ? 0.9 : 0.8,
     changeFrequency: 'monthly',
   }));

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { useMemo, useState } from 'react';
 import {
   ic_chevron_right,
@@ -343,7 +343,7 @@ export function SessionFilesTable({
             href="/files"
             className="flex items-center gap-0.5 font-semibold text-primary hover:underline"
           >
-            Manage files <SvgIcon d={ic_chevron_right} size={16} />
+            Manage files <SvgIcon d={ic_chevron_right} size={16} className="rtl:-scale-x-100" />
           </Link>
         )}
       </div>

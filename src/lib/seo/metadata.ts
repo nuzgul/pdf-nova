@@ -1,45 +1,66 @@
 import type { Metadata } from 'next';
 import { absoluteUrl, siteConfig } from '@/config/site';
+import { DEFAULT_LOCALE, LOCALE_READY, LOCALES, localizePath, OG_LOCALES, type Locale } from '@/i18n/config';
 
 export interface PageMetadataInput {
   /** Page title without the brand suffix (the root layout template appends it). */
   title: string;
   description: string;
-  /** Canonical path, e.g. "/merge-pdf". */
+  /** Locale-free canonical path, e.g. "/merge-pdf" (the locale prefix is added here). */
   path: string;
+  /** The page's language. Default English. */
+  locale?: Locale;
+  /**
+   * Languages this page is published in (hreflang alternates). Default: every ready locale. A page whose
+   * own locale is not in the list is noindex (its text would fall back to English).
+   */
+  locales?: readonly Locale[];
   /** Exclude from search engines (still followable). */
   noindex?: boolean;
-  /** Absolute or root-relative OG image; defaults to the site image. */
+  /** Absolute or root-relative social image; defaults to the site card. */
   image?: string;
-  /** Leave image fields to a file-based image in this page's own route segment. */
-  useFileImage?: boolean;
   /** Use the title verbatim (no "| PDF NOVA" suffix) — for the homepage. */
   absoluteTitle?: boolean;
 }
 
+/** hreflang map for a locale-free path: every published locale plus x-default (the English URL). */
+export function languageAlternates(path: string, locales: readonly Locale[]): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const locale of locales) map[locale] = absoluteUrl(localizePath(locale, path));
+  map['x-default'] = absoluteUrl(localizePath(DEFAULT_LOCALE, path));
+  return map;
+}
+
 /**
- * Builds consistent page metadata: canonical URL, Open Graph, Twitter card and
+ * Builds consistent page metadata: canonical URL, hreflang alternates, Open Graph, Twitter card and
  * robots directives. Every public page should use this.
  */
 export function buildMetadata({
   title,
   description,
   path,
+  locale = DEFAULT_LOCALE,
+  locales = LOCALES.filter((l) => LOCALE_READY[l]),
   noindex = false,
   image,
-  useFileImage = false,
   absoluteTitle = false,
 }: PageMetadataInput): Metadata {
-  const url = absoluteUrl(path);
+  const url = absoluteUrl(localizePath(locale, path));
+  const published = !noindex && locales.includes(locale);
   const socialTitle = absoluteTitle ? title : `${title} | ${siteConfig.name}`;
   // Nested metadata replaces root openGraph/twitter objects rather than merging their images.
-  const socialImage = image ?? (useFileImage ? undefined : absoluteUrl('/opengraph-image'));
+  // Social cards are English for every language (see app/og/[file]/route.tsx).
+  const socialImage = image ?? absoluteUrl('/og/site.png');
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      // hreflang only between pages that exist and are indexable in each language.
+      ...(published ? { languages: languageAlternates(path, locales) } : {}),
+    },
     robots:
-      noindex || !siteConfig.allowIndexing
+      !published || !siteConfig.allowIndexing
         ? { index: false, follow: true, googleBot: { index: false, follow: true } }
         : {
             index: true,
@@ -50,17 +71,20 @@ export function buildMetadata({
       type: 'website',
       url,
       siteName: siteConfig.name,
-      locale: siteConfig.locale,
+      locale: OG_LOCALES[locale],
+      ...(published
+        ? { alternateLocale: locales.filter((l) => l !== locale).map((l) => OG_LOCALES[l]) }
+        : {}),
       title: socialTitle,
       description,
-      ...(socialImage ? { images: [{ url: socialImage, width: 1200, height: 630, alt: title }] } : {}),
+      images: [{ url: socialImage, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
       title: socialTitle,
       description,
       ...(siteConfig.twitterHandle ? { site: siteConfig.twitterHandle } : {}),
-      ...(socialImage ? { images: [socialImage] } : {}),
+      images: [socialImage],
     },
   };
 }

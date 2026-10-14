@@ -140,20 +140,23 @@
       visibility 250ms;
   }
   .workspace-shell > header {
-    transition: left 250ms ease;
+    transition: inset-inline-start 250ms ease;
   }
   .workspace-shell > div {
-    transition: padding-left 250ms ease;
+    transition: padding-inline-start 250ms ease;
   }
   .workspace-shell[data-sidebar-collapsed='true'] > aside {
     transform: translateX(-100%);
     visibility: hidden;
   }
+  [dir='rtl'] .workspace-shell[data-sidebar-collapsed='true'] > aside {
+    transform: translateX(100%);
+  }
   .workspace-shell[data-sidebar-collapsed='true'] > header {
-    left: 0;
+    inset-inline-start: 0;
   }
   .workspace-shell[data-sidebar-collapsed='true'] > div {
-    padding-left: 0;
+    padding-inline-start: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

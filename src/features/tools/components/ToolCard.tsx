@@ -1,6 +1,7 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { Icon } from '@/components/icons/Icon';
-import { Badge, TierBadge } from '@/components/ui/Badge';
+import { Badge } from '@/components/ui/Badge';
+import { getT } from '@/i18n/server';
 import { cn } from '@/lib/utils/cn';
 import { toolTier } from '../registry';
 import type { ToolDefinition } from '../types';
@@ -26,7 +27,7 @@ export interface ToolCardProps {
  * over the whole card, so the card is clickable while the link text stays the
  * tool name (clean anchor text for SEO and screen readers).
  */
-export function ToolCard({
+export async function ToolCard({
   tool,
   available,
   variant = 'feature',
@@ -34,6 +35,7 @@ export function ToolCard({
   notes,
   className,
 }: ToolCardProps) {
+  const { m } = await getT();
   const tier = toolTier(tool);
   const Heading = headingLevel;
   const pro = tier === 'pro';
@@ -59,7 +61,7 @@ export function ToolCard({
             <span className="flex items-center gap-1">
               {!available && (
                 <span className="rounded-full px-1.5 py-0.5 text-[10px] font-medium text-on-surface-variant ring-1 ring-surface-container-high">
-                  Soon
+                  {m.common.badgeSoon}
                 </span>
               )}
               <span
@@ -68,7 +70,7 @@ export function ToolCard({
                   pro ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-primary',
                 )}
               >
-                {pro ? 'PRO' : 'FREE'}
+                {pro ? m.common.badgePro : m.common.badgeFree}
               </span>
             </span>
           </div>
@@ -83,8 +85,12 @@ export function ToolCard({
           <p className="line-clamp-2 text-body-sm text-on-surface-variant">{tool.summary}</p>
         </div>
         <div className="mt-3 flex items-center justify-between pt-1.5 text-label-md text-primary">
-          <span>Launch</span>
-          <Icon name="arrow_forward" size={16} className="transition-transform group-hover:translate-x-1" />
+          <span>{m.toolPage.card.launch}</span>
+          <Icon
+            name="arrow_forward"
+            size={16}
+            className="transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+          />
         </div>
       </article>
     );
@@ -119,8 +125,8 @@ export function ToolCard({
             <Icon name={tool.icon} size={26} />
           </span>
           <span className="flex items-center gap-1.5">
-            {!available && <Badge tone="outline">Coming soon</Badge>}
-            <TierBadge tier={tier} />
+            {!available && <Badge tone="outline">{m.toolPage.card.comingSoon}</Badge>}
+            <Badge tone={pro ? 'pro' : 'neutral'}>{pro ? m.common.badgePro : m.common.badgeFree}</Badge>
           </span>
         </div>
         <Heading className={cn('mb-1 text-on-surface', wide ? 'mb-2 text-headline-sm' : 'text-title-md')}>
@@ -157,13 +163,17 @@ export function ToolCard({
                 : 'bg-surface-container-high text-on-surface group-hover:bg-surface-container',
             )}
           >
-            {tool.cta} <Icon name="arrow_forward" size={16} />
+            {tool.cta} <Icon name="arrow_forward" size={16} className="rtl:-scale-x-100" />
           </span>
         </div>
       ) : (
         <div className="mt-4 flex items-center justify-between pt-4 text-title-sm text-primary">
           <span>{tool.cta}</span>
-          <Icon name="arrow_forward" size={18} className="transition-transform group-hover:translate-x-1" />
+          <Icon
+            name="arrow_forward"
+            size={18}
+            className="transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+          />
         </div>
       )}
     </article>

@@ -40,7 +40,23 @@ describe('deployment sitemap and metadata', () => {
       ...TOOLS.filter((t) => t.status === 'live').map((t) => `/${t.slug}`),
     ]);
     expect(new Set(paths).size).toBe(paths.length);
-    expect(sitemap().map((r) => r.url)).toEqual(paths.map((path) => `https://pdf.example.org${path}`));
+    // Every page in English (unprefixed) and in each published language, with hreflang alternates.
+    const entries = await sitemap();
+    const urls = entries.map((r) => r.url);
+    expect(urls.filter((u) => !/^https:\/\/pdf\.example\.org\/(?:fr|es|de|it|ar)(?:\/|$)/.test(u))).toEqual(
+      paths.map((path) => `https://pdf.example.org${path}`),
+    );
+    expect(urls).toContain('https://pdf.example.org/fr');
+    expect(urls).toContain('https://pdf.example.org/fr/merge-pdf');
+    expect(new Set(urls).size).toBe(urls.length);
+    // (toMatchObject: more languages join as they are published.)
+    expect(entries.find((e) => e.url === 'https://pdf.example.org/fr/merge-pdf')?.alternates).toMatchObject({
+      languages: {
+        en: 'https://pdf.example.org/merge-pdf',
+        fr: 'https://pdf.example.org/fr/merge-pdf',
+        'x-default': 'https://pdf.example.org/merge-pdf',
+      },
+    });
     expect(robots().sitemap).toBe('https://pdf.example.org/sitemap.xml');
     expect(
       buildMetadata({ title: 'Merge PDF', description: 'Merge files.', path: '/merge-pdf' }),
@@ -62,7 +78,7 @@ describe('deployment sitemap and metadata', () => {
     vi.stubEnv('NEXT_PUBLIC_ALLOW_INDEXING', override);
     const { publicRoutes, sitemap, robots, buildMetadata } = await seo();
     expect(publicRoutes()).toEqual([]);
-    expect(sitemap()).toEqual([]);
+    expect(await sitemap()).toEqual([]);
     expect(robots()).not.toHaveProperty('sitemap');
     // Keep pages crawlable so crawlers can read noindex rather than hiding it in robots.txt.
     expect(robots().rules).toEqual([{ userAgent: '*', allow: '/', disallow: ['/api/'] }]);

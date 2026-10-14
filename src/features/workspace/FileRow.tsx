@@ -12,8 +12,10 @@ import {
   ic_warning,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
 import { cn } from '@/lib/utils/cn';
-import { formatBytes, pluralize } from '@/lib/utils/format';
+import { formatBytes } from '@/lib/utils/format';
 import type { WorkFile } from './useWorkFiles';
 
 /** Source file row from the Stitch merge studio. */
@@ -35,17 +37,18 @@ export function FileRow({
   /** Override the secondary line. */
   meta?: string;
 }) {
+  const t = useI18n().m.workspace.fileRow;
   const problem = file.status === 'encrypted' || file.status === 'invalid';
   const secondary =
     meta ??
     (file.status === 'loading'
-      ? `Reading… • ${formatBytes(file.file.size)}`
+      ? fmt(t.reading, { size: formatBytes(file.file.size) })
       : file.status === 'encrypted'
-        ? 'Password-protected — unlock it first'
+        ? t.encrypted
         : file.status === 'invalid'
-          ? 'Not a readable PDF'
+          ? t.invalid
           : file.pageCount !== undefined
-            ? `${pluralize(file.pageCount, 'Page')} • ${formatBytes(file.file.size)}`
+            ? `${fmt(file.pageCount === 1 ? t.pageOne : t.pageMany, { count: file.pageCount })} • ${formatBytes(file.file.size)}`
             : formatBytes(file.file.size));
   return (
     <li
@@ -58,7 +61,7 @@ export function FileRow({
       {handleProps && (
         <button
           type="button"
-          aria-label={`Reorder ${file.file.name} (position ${index + 1}). Use arrow keys to move.`}
+          aria-label={fmt(t.reorder, { name: file.file.name, position: index + 1 })}
           className="cursor-grab rounded text-outline-variant group-hover:text-on-surface-variant active:cursor-grabbing"
           {...handleProps}
         >
@@ -99,11 +102,11 @@ export function FileRow({
       <button
         type="button"
         onClick={() => withDocumentGuard(onRemove, true)}
-        aria-label={`Remove ${file.file.name}`}
+        aria-label={fmt(t.removeLabel, { name: file.file.name })}
         className="flex items-center gap-1 rounded px-1 py-0.5 text-on-surface-variant hover:text-error"
       >
         <SvgIcon d={ic_close} size={16} />
-        <span className="text-label-sm">Remove File</span>
+        <span className="text-label-sm">{t.remove}</span>
       </button>
     </li>
   );

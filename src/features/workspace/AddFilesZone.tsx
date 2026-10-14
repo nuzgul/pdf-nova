@@ -5,6 +5,8 @@ import { ic_cloud_upload, ic_upload_file } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { siteConfig } from '@/config/site';
 import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
 import { cn } from '@/lib/utils/cn';
 
 /**
@@ -27,6 +29,7 @@ export function AddFilesZone({
   label?: string;
   hint?: string;
 }) {
+  const t = useI18n().m.workspace.addFiles;
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -78,12 +81,11 @@ export function AddFilesZone({
             htmlFor={id}
             className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-primary-container px-6 py-3 text-title-sm text-on-primary shadow-md transition-all hover:bg-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-container"
           >
-            {label ?? (multiple ? 'Choose files' : 'Choose a file')}
+            {label ?? (multiple ? t.chooseFiles : t.chooseFile)}
             {input}
           </label>
           <p className="text-body-sm text-on-surface-variant">
-            {hint ??
-              `or drop ${multiple ? 'files' : 'a file'} here — up to ${siteConfig.localMaxFileMb} MB each`}
+            {hint ?? fmt(multiple ? t.dropFilesHint : t.dropFileHint, { max: siteConfig.localMaxFileMb })}
           </p>
         </div>
       </div>
@@ -106,12 +108,8 @@ export function AddFilesZone({
           <SvgIcon d={ic_cloud_upload} size={22} />
         </span>
         <span className="flex flex-col">
-          <span className="text-label-md font-semibold text-on-surface">
-            {label ?? '+ Add Files from Computer'}
-          </span>
-          <span className="text-body-sm text-on-surface-variant">
-            {hint ?? 'or drop files directly here'}
-          </span>
+          <span className="text-label-md font-semibold text-on-surface">{label ?? t.addFromComputer}</span>
+          <span className="text-body-sm text-on-surface-variant">{hint ?? t.dropDirectlyHint}</span>
         </span>
         {input}
       </label>
