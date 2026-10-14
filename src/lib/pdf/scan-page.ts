@@ -10,6 +10,7 @@ import { PDFDict, PDFDocument, PDFName, PDFRef, PDFStream, type PDFObject } from
 import { mul, type Fill, type Matrix } from './content-stream';
 import { toVisualTopLeft, visualBox, type VisualBox } from './geometry';
 import { PdfOpError } from './ops';
+import { showIssue } from './remove-text';
 import {
   pathKey,
   readFontDescriptor,
@@ -48,6 +49,8 @@ export interface ScannedShow {
   /** Ts in points as the reader sees them. */
   rise: number;
   renderMode: number;
+  /** Why this show's glyphs could not be removed from the page content on save, or null (remove-text.ts). */
+  removeIssue: string | null;
 }
 
 export interface PageScan {
@@ -123,6 +126,7 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
       hScale: sy > 0 ? Math.round((s.hScale * sx * 1e4) / sy) / 1e4 : s.hScale, // rounding keeps 100 exact
       rise: s.rise * sy,
       renderMode: s.renderMode,
+      removeIssue: showIssue(s, s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined),
     };
   });
   return { page: pageIndex, box, shows, fonts, truncated: scan.truncated };

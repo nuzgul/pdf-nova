@@ -1,6 +1,8 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { Icon } from '@/components/icons/Icon';
 import { buttonClasses } from '@/components/ui/Button';
+import { fmt } from '@/i18n/format';
+import { getT } from '@/i18n/server';
 import type { ToolDefinition } from '../types';
 
 /**
@@ -8,7 +10,7 @@ import type { ToolDefinition } from '../types';
  * this deployment — either not implemented yet or waiting for a backend
  * provider. Server-rendered, no JavaScript. Never fakes a result.
  */
-export function UnavailableWorkspace({
+export async function UnavailableWorkspace({
   tool,
   alternatives,
   setup = [],
@@ -19,6 +21,8 @@ export function UnavailableWorkspace({
   /** Development only: how to enable this tool on this machine. */
   setup?: string[];
 }) {
+  const { m } = await getT();
+  const u = m.toolPage.unavailable;
   const needsBackend = tool.status === 'needs-backend';
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-6 sm:px-6">
@@ -28,16 +32,15 @@ export function UnavailableWorkspace({
         </span>
         <div className="flex max-w-xl flex-col gap-2">
           <h2 className="text-headline-sm text-on-surface">
-            {tool.name} {needsBackend ? 'is not available yet' : 'is coming soon'}
+            {fmt(needsBackend ? u.notAvailableTitle : u.comingSoonTitle, { tool: tool.name })}
           </h2>
           <p className="text-body-md text-on-surface-variant">
-            {needsBackend
-              ? `${tool.name} is not open for use on this site yet. Try one of the available tools below while access to this service is being prepared.`
-              : `${tool.name} is planned but not implemented yet. You can use the available tools below today.`}
+            {fmt(needsBackend ? u.notAvailableBody : u.comingSoonBody, { tool: tool.name })}
           </p>
         </div>
         {setup.length > 0 && (
-          <div className="w-full max-w-2xl rounded-xl border border-dashed border-primary-container/40 bg-primary-fixed/30 p-4 text-left">
+          // Developer-only (next dev), so it stays in English.
+          <div className="w-full max-w-2xl rounded-xl border border-dashed border-primary-container/40 bg-primary-fixed/30 p-4 text-start">
             <p className="text-label-md font-semibold text-on-surface">
               Developer setup — shown only in <code>next dev</code>
             </p>
@@ -50,7 +53,7 @@ export function UnavailableWorkspace({
         )}
         {alternatives.length > 0 && (
           <div className="flex flex-col items-center gap-2 pt-2">
-            <p className="text-label-md text-on-surface-variant">Available today</p>
+            <p className="text-label-md text-on-surface-variant">{u.availableToday}</p>
             <ul className="flex flex-wrap justify-center gap-2">
               {alternatives.map((t) => (
                 <li key={t.slug}>
@@ -67,7 +70,7 @@ export function UnavailableWorkspace({
           </div>
         )}
         <Link href="/tools" className={buttonClasses({ variant: 'tonal', size: 'sm', className: 'mt-2' })}>
-          Browse all tools
+          {u.browseAll}
         </Link>
       </div>
     </div>

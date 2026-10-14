@@ -1,8 +1,10 @@
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { totpCode } from '../support/totp';
 
 /**
  * Accounts end to end against a production build. Needs the server to run with AUTH_SECRET (the
@@ -196,6 +198,7 @@ test('sign up, view the account, sign out, sign in, rename, delete — then the 
   // Deleting needs the right password.
   await page.getByRole('button', { name: 'Delete my account…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Delete this account?' });
+  await expect(dialog.getByLabel('Authenticator or backup code')).toHaveCount(0); // no two-factor: no code asked
   await dialog.getByLabel('Confirm with your password').fill('wrong password here');
   await dialog.getByRole('button', { name: 'Delete account' }).click();
   await expect(dialog.getByRole('alert')).toHaveText('That password is not correct.');
@@ -484,4 +487,349 @@ test('a social sign-in refused by the session limit shows the same message and a
   // Without the short-lived proof cookie there is nothing to list; it says so instead of showing other people's data.
   await expect(page.getByText('This step expired. Please sign in again.')).toBeVisible();
   await expect(page.getByRole('region', { name: /active sessions/ }).getByRole('listitem')).toHaveCount(0);
+});
+
+/** The account database of the server under test (a throwaway file), or null when the test cannot reach it. */
+function accountDatabasePath() {
+  const path =
+    process.env.AUTH_DB_PATH ?? join(tmpdir(), `pdfnova-e2e-auth-${Number(process.env.PORT || 3100)}.sqlite`);
+  return existsSync(path) ? path : null;
+}
+
+async function deleteAccount(page: Page, password = PASSWORD) {
+  await page.goto(BASE + '/account');
+  await page.getByRole('button', { name: 'Delete my account…' }).click();
+  await page.getByRole('dialog').getByLabel('Confirm with your password').fill(password);
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click();
+  await expectHome(page);
+}
+
+test('two-factor: set up with a QR code, sign in with a code and with a backup code, make new codes, turn it off', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  const problems = watchConsole(page);
+  const hosts = new Set<string>();
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url())) hosts.add(new URL(request.url()).hostname);
+  });
+  const email = uniqueEmail('2fa');
+  await signUpAndSignIn(page, 'Two Factor', email);
+  await expect(page).toHaveURL(/\/account$/);
+
+  // Set-up needs the password, then shows a QR code (drawn in the browser) and a key for manual entry.
+  const panel = page.getByTestId('two-factor');
+  await expect(panel).toContainText('Off');
+  await expect(page.locator('#security')).not.toContainText('Not available yet');
+  await panel.getByRole('button', { name: 'Set up two-factor sign-in' }).click();
+  await panel.getByLabel('Confirm with your password').fill('wrong password here');
+  await panel.getByRole('button', { name: 'Continue' }).click();
+  await expect(panel.getByRole('alert')).toHaveText('That password is not correct.');
+  await panel.getByLabel('Confirm with your password').fill(PASSWORD);
+  await panel.getByRole('button', { name: 'Continue' }).click();
+
+  const qr = panel.getByRole('img', { name: 'QR code for your authenticator app' });
+  await expect(qr).toBeVisible();
+  expect(await qr.evaluate((svg) => svg.querySelectorAll('path').length)).toBe(1); // drawn locally as vector paths
+  expect(await panel.locator('img').count()).toBe(0); // no image from anywhere
+  const secret = ((await panel.getByTestId('totp-key').textContent()) ?? '').replace(/\s+/g, '');
+  expect(secret).toMatch(/^[A-Z2-7]{20,}$/);
+
+  // A wrong code does not turn it on; the right one does and shows the ten backup codes once.
+  await panel.getByLabel('6-digit code').fill('000000');
+  await panel.getByRole('button', { name: 'Turn on' }).click();
+  await expect(panel.getByRole('alert')).toContainText('not correct');
+  await panel.getByLabel('6-digit code').fill(totpCode(secret));
+  await panel.getByRole('button', { name: 'Turn on' }).click();
+
+  const list = panel.getByRole('list', { name: 'Backup codes' });
+  await expect(list.getByRole('listitem')).toHaveCount(10);
+  const backupCodes = (await list.getByRole('listitem').allTextContents()).map((code) => code.trim());
+  for (const code of backupCodes) expect(code).toMatch(/^[A-Za-z0-9]{5}-[A-Za-z0-9]{5}$/);
+  const done = panel.getByRole('button', { name: 'Done' });
+  await expect(done).toBeDisabled();
+  const downloading = page.waitForEvent('download');
+  await panel.getByRole('button', { name: 'Download as a file' }).click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe('pdf-nova-backup-codes.txt');
+  const saved = await readFile(await file.path(), 'utf8');
+  for (const code of backupCodes) expect(saved).toContain(code);
+  await panel.getByLabel('I have saved my backup codes').check();
+  await done.click();
+  await expect(panel).toContainText('You have 10 unused backup codes.');
+  await expect(panel.getByText('On', { exact: true })).toBeVisible();
+
+  // The password alone no longer signs in: a second step follows, and no session exists until it is passed.
+  const laptop = await newPage(browser);
+  const phone = await newPage(browser);
+  const stranger = await newPage(browser);
+  try {
+    await signIn(laptop.page, email, 'not the right password');
+    await expect(laptop.page.locator('#main [role="alert"]')).toHaveText('Incorrect email or password.');
+    await laptop.page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+    await laptop.page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(laptop.page.getByTestId('two-factor-step')).toBeVisible();
+    await expect(laptop.page).toHaveURL(/\/sign-in/);
+    expect((await laptop.context.cookies()).find((c) => c.name.endsWith('session_token'))).toBeUndefined();
+    await laptop.page.goto(BASE + '/account');
+    await expect(laptop.page).toHaveURL(/\/sign-in\?next=%2Faccount$/);
+
+    await signIn(laptop.page, email, PASSWORD, '/sign-in?next=%2Faccount');
+    await laptop.page.getByLabel('Authentication code').fill('000000');
+    await laptop.page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(laptop.page.locator('#main [role="alert"]')).toContainText('not correct');
+    // A code is good once: the one that turned it on is spent, so the next window's code is used here.
+    const laptopCode = totpCode(secret, { stepOffset: 1 });
+    await laptop.page.getByLabel('Authentication code').fill(totpCode(secret));
+    await laptop.page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(laptop.page.locator('#main [role="alert"]')).toContainText('not correct');
+    await laptop.page.getByLabel('Authentication code').fill(laptopCode);
+    await laptop.page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(laptop.page).toHaveURL(/\/account$/);
+    await expect(laptop.page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
+
+    // A backup code works once.
+    await signIn(phone.page, email);
+    await phone.page.getByRole('button', { name: 'Use a backup code instead' }).click();
+    await phone.page.getByLabel('Backup code').fill(backupCodes[0]!);
+    await phone.page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(phone.page).toHaveURL(/\/account$/);
+    await signIn(stranger.page, email);
+    // The code the laptop just used cannot be used again (a replay), even though it is still within its window.
+    await stranger.page.getByLabel('Authentication code').fill(laptopCode);
+    await stranger.page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(stranger.page.locator('#main [role="alert"]')).toContainText('not correct');
+    expect((await stranger.context.cookies()).find((c) => c.name.endsWith('session_token'))).toBeUndefined();
+    await stranger.page.getByRole('button', { name: 'Use a backup code instead' }).click();
+    await stranger.page.getByLabel('Backup code').fill(backupCodes[0]!);
+    await stranger.page.getByRole('button', { name: 'Verify and sign in' }).click();
+    await expect(stranger.page.locator('#main [role="alert"]')).toContainText('already used');
+    expect((await stranger.context.cookies()).find((c) => c.name.endsWith('session_token'))).toBeUndefined();
+    // "Back to sign in" returns to the first step.
+    await stranger.page.getByRole('button', { name: 'Back to sign in' }).click();
+    await expect(stranger.page.getByLabel('Password', { exact: true })).toBeVisible();
+  } finally {
+    await laptop.context.close();
+    await phone.context.close();
+    await stranger.context.close();
+  }
+
+  // New backup codes replace the old ones and the count follows.
+  await page.reload();
+  await expect(panel).toContainText('You have 9 unused backup codes.');
+  await panel.getByRole('button', { name: 'Make new backup codes' }).click();
+  await panel.getByLabel('Your password').fill(PASSWORD);
+  await panel.getByRole('button', { name: 'Make new backup codes' }).click();
+  await expect(list.getByRole('listitem')).toHaveCount(10);
+  const fresh = (await list.getByRole('listitem').allTextContents()).map((code) => code.trim());
+  expect(fresh.some((code) => backupCodes.includes(code))).toBe(false);
+  await panel.getByLabel('I have saved my backup codes').check();
+  await done.click();
+  await expect(panel).toContainText('You have 10 unused backup codes.');
+
+  // Turning it off needs the password and a current code.
+  await panel.getByRole('button', { name: 'Turn off…' }).click();
+  await panel.getByLabel('Your password').fill(PASSWORD);
+  await panel.getByLabel('Authenticator or backup code').fill('000000');
+  await panel.getByRole('button', { name: 'Turn off two-factor' }).click();
+  await expect(panel.getByRole('alert')).toContainText('not correct');
+  // (A backup code here: the authenticator's codes of this half minute are spent by the sign-ins above.)
+  await panel.getByLabel('Authenticator or backup code').fill(fresh[0]!);
+  await panel.getByRole('button', { name: 'Turn off two-factor' }).click();
+  await expect(panel).toContainText('Two-factor sign-in is off.');
+  await expect(panel.getByRole('button', { name: 'Set up two-factor sign-in' })).toBeVisible();
+
+  // Signing in is back to one step, and this browser is still signed in after the session swap.
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
+  const again = await newPage(browser);
+  try {
+    await signIn(again.page, email);
+    await expect(again.page).toHaveURL(/\/account$/);
+  } finally {
+    await again.context.close();
+  }
+
+  // Nothing was fetched from outside the site (no QR service), and the page raised no CSP error.
+  // (Antivirus programs that inject their own scripts into Chrome on a developer PC are not the site.)
+  expect(
+    [...hosts].filter((host) => host !== new URL(page.url()).hostname && !/kaspersky/i.test(host)),
+  ).toEqual([]);
+  expect(problems.filter((p) => /Content Security Policy|Refused to|hydrat/i.test(p))).toEqual([]);
+  await deleteAccount(page);
+});
+
+test('two-factor routes need the site’s own origin, a session and the password', async ({
+  page,
+  request,
+}) => {
+  const email = uniqueEmail('2fa-api');
+  await signUpAndSignIn(page, 'Api Test', email);
+  await expect(page).toHaveURL(/\/account$/);
+  const origin = new URL(page.url()).origin;
+
+  // Better Auth’s own disable / secret-reading routes are closed; ours needs the right Origin and a session.
+  for (const path of ['/api/auth/two-factor/disable', '/api/auth/two-factor/get-totp-uri']) {
+    const response = await page.request.post(`${BASE}${path}`, {
+      data: { password: PASSWORD },
+      headers: { origin },
+    });
+    expect(response.status(), path).toBe(404);
+  }
+  const body = { password: PASSWORD, code: '123456' };
+  const forged = await page.request.post(`${BASE}/api/account/two-factor/disable`, {
+    data: body,
+    headers: { origin: 'https://evil.example' },
+  });
+  expect(forged.status()).toBe(403);
+  const anonymous = await request.post(`${BASE}/api/account/two-factor/disable`, {
+    data: body,
+    headers: { origin },
+  });
+  expect(anonymous.status()).toBe(401);
+  const anonymousPassword = await request.post(`${BASE}/api/account/password`, {
+    data: { newPassword: 'another long passphrase' },
+    headers: { origin },
+  });
+  expect(anonymousPassword.status()).toBe(401);
+  // Two-factor is not on, so a code cannot be right.
+  const notOn = await page.request.post(`${BASE}/api/account/two-factor/disable`, {
+    data: body,
+    headers: { origin },
+  });
+  expect(notOn.status()).toBeGreaterThanOrEqual(400);
+  expect(notOn.status()).toBeLessThan(500);
+  // This server cannot verify addresses (no mail), so even a fresh sign-in cannot add a password this way.
+  const noMail = await page.request.post(`${BASE}/api/account/password`, {
+    data: { newPassword: 'another long passphrase' },
+    headers: { origin },
+  });
+  expect(noMail.status()).toBe(403);
+  await deleteAccount(page);
+});
+
+test('an account that signed up with a provider can add a password and then sign in with its email', async ({
+  page,
+  browser,
+}) => {
+  const dbPath = accountDatabasePath();
+  test.skip(!dbPath, 'The account database of this server is not reachable from the test');
+  const email = uniqueEmail('social');
+  await signUpAndSignIn(page, 'Social Person', email);
+  await expect(page).toHaveURL(/\/account$/);
+
+  // No provider keys exist here, so the account is turned into a Google-only one directly in the database.
+  const db = new DatabaseSync(dbPath!);
+  db.exec('PRAGMA foreign_keys = ON');
+  const now = new Date().toISOString();
+  const { id } = db.prepare('SELECT id FROM user WHERE email = ?').get(email) as { id: string };
+  db.prepare("DELETE FROM account WHERE userId = ? AND providerId = 'credential'").run(id);
+  db.prepare(
+    "INSERT INTO account (id, accountId, providerId, userId, createdAt, updatedAt) VALUES (?, ?, 'google', ?, ?, ?)",
+  ).run(`e2e-${id}`, `g-${id}`, id, now, now);
+  try {
+    await page.reload();
+    const security = page.locator('#security');
+    await expect(security).toContainText('You sign in with Google, so this account has no password yet');
+    await expect(security.getByLabel('Current password')).toHaveCount(0);
+    // An unverified address cannot add one (this site has no mail server to verify it).
+    await expect(security).toContainText(/verified email address/);
+    await expect(security.getByRole('button', { name: 'Add password' })).toHaveCount(0);
+    await expect(security.getByTestId('two-factor')).toContainText('Add a password above first');
+
+    db.prepare('UPDATE user SET emailVerified = 1 WHERE id = ?').run(id);
+    await page.reload();
+    await security.getByLabel('New password').fill('password123');
+    await security.getByRole('button', { name: 'Add password' }).click();
+    await expect(security.getByRole('alert')).toContainText('too common');
+
+    // The sign-in must be recent: an older session is refused with a clear reason.
+    db.prepare('UPDATE session SET createdAt = ? WHERE userId = ?').run(
+      new Date(Date.now() - 11 * 60_000).toISOString(),
+      id,
+    );
+    await security.getByLabel('New password').fill(PASSWORD);
+    await security.getByRole('button', { name: 'Add password' }).click();
+    await expect(security.getByRole('alert')).toContainText('sign in again');
+    db.prepare('UPDATE session SET createdAt = ? WHERE userId = ?').run(new Date().toISOString(), id);
+
+    await security.getByRole('button', { name: 'Add password' }).click();
+    await expect(
+      security.getByText('Password added. You can now also sign in with your email.'),
+    ).toBeVisible();
+    // The page now offers "change password" and the two-factor set-up.
+    await expect(security.getByLabel('Current password')).toBeVisible();
+    await expect(security.getByRole('button', { name: 'Set up two-factor sign-in' })).toBeVisible();
+
+    const other = await newPage(browser);
+    try {
+      await signIn(other.page, email);
+      await expect(other.page).toHaveURL(/\/account$/);
+    } finally {
+      await other.context.close();
+    }
+    await deleteAccount(page);
+  } finally {
+    db.prepare('DELETE FROM user WHERE email = ?').run(email);
+    db.close();
+  }
+});
+
+test('the sign-in page can open straight on the second step (a provider sign-in came back)', async ({
+  page,
+}) => {
+  await page.goto(BASE + '/sign-in?twoFactor=1&next=%2Faccount');
+  await expect(page.getByTestId('two-factor-step')).toBeVisible();
+  // Without the signed challenge cookie the code cannot be checked: the page says so and goes back to the start.
+  await page.getByLabel('Authentication code').fill('123456');
+  await page.getByRole('button', { name: 'Verify and sign in' }).click();
+  await expect(page.locator('#main [role="alert"]').first()).toContainText('Sign in again');
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+  expect((await page.context().cookies()).find((c) => c.name.endsWith('session_token'))).toBeUndefined();
+});
+
+test('deleting an account with two-factor on also asks for a code', async ({ page }) => {
+  const email = uniqueEmail('2fa-delete');
+  await signUpAndSignIn(page, 'Delete Two Factor', email);
+  await expect(page).toHaveURL(/\/account$/);
+
+  // Turn two-factor on (the code that does it is spent, so the deletion below uses the next window's).
+  const panel = page.getByTestId('two-factor');
+  await panel.getByRole('button', { name: 'Set up two-factor sign-in' }).click();
+  await panel.getByLabel('Confirm with your password').fill(PASSWORD);
+  await panel.getByRole('button', { name: 'Continue' }).click();
+  await panel.getByRole('img', { name: 'QR code for your authenticator app' }).waitFor();
+  const secret = ((await panel.getByTestId('totp-key').textContent()) ?? '').replace(/\s+/g, '');
+  await panel.getByLabel('6-digit code').fill(totpCode(secret));
+  await panel.getByRole('button', { name: 'Turn on' }).click();
+  await panel.getByLabel('I have saved my backup codes').check();
+  await panel.getByRole('button', { name: 'Done' }).click();
+  await expect(panel).toContainText('You have 10 unused backup codes.');
+
+  await page.getByRole('button', { name: 'Delete my account…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Delete this account?' });
+  const code = dialog.getByLabel('Authenticator or backup code');
+  await expect(code).toBeVisible();
+  // The password alone is not enough: the code field is required, and a wrong code is refused by the server.
+  await dialog.getByLabel('Confirm with your password').fill(PASSWORD);
+  await dialog.getByRole('button', { name: 'Delete account' }).click();
+  await expect(code).toBeFocused(); // the browser stops the form: a code is required
+  await code.fill('000000');
+  await dialog.getByRole('button', { name: 'Delete account' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('not correct');
+  // The same code that turned two-factor on is spent as well.
+  await code.fill(totpCode(secret));
+  await dialog.getByRole('button', { name: 'Delete account' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('not correct');
+  await expect(page).toHaveURL(/\/account$/);
+
+  await code.fill(totpCode(secret, { stepOffset: 1 }));
+  await dialog.getByRole('button', { name: 'Delete account' }).click();
+  await expectHome(page);
+  await page.waitForLoadState('load');
+
+  // The account is gone.
+  await signIn(page, email);
+  await expect(page.locator('#main [role="alert"]')).toHaveText('Incorrect email or password.');
 });

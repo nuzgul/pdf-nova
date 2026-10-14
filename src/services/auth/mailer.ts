@@ -12,6 +12,9 @@ export interface Mail {
 /** Sends one message. Failures are logged without the recipient or content and never thrown to callers. */
 export type SendMail = (mail: Mail) => Promise<void>;
 
+/** Every account e-mail says it is about the website (PDF NOVA also has a mobile app) and where to get help. */
+const ABOUT_WEBSITE = `This e-mail is about your account on the ${siteConfig.name} website (${siteConfig.url}), not the ${siteConfig.name} mobile app. Questions: ${siteConfig.supportEmail}`;
+
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 function layout(
@@ -21,7 +24,7 @@ function layout(
   url: string,
   footer: string,
 ): Pick<Mail, 'text' | 'html'> {
-  const text = `${heading}\n\n${body}\n\n${actionLabel}: ${url}\n\n${footer}\n\n— ${siteConfig.name}`;
+  const text = `${heading}\n\n${body}\n\n${actionLabel}: ${url}\n\n${footer}\n\n${ABOUT_WEBSITE}\n\n— ${siteConfig.name}`;
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f4f1;font-family:Arial,Helvetica,sans-serif;color:#1b1b1d">
 <table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px">
 <tr><td>
@@ -30,6 +33,7 @@ function layout(
 <p style="margin:0 0 20px"><a href="${escapeHtml(url)}" style="display:inline-block;background:#b3261e;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">${escapeHtml(actionLabel)}</a></p>
 <p style="margin:0 0 8px;font-size:13px;color:#5f5f66;word-break:break-all">If the button does not work, copy this link into your browser:<br>${escapeHtml(url)}</p>
 <p style="margin:16px 0 0;font-size:13px;color:#5f5f66">${escapeHtml(footer)}</p>
+<p style="margin:12px 0 0;font-size:12px;color:#5f5f66">${escapeHtml(ABOUT_WEBSITE)}</p>
 </td></tr></table></body></html>`;
   return { text, html };
 }
@@ -91,7 +95,7 @@ export function createSmtpSender(smtp: SmtpSettings): SendMail {
         connectionTimeout: 10_000,
         socketTimeout: 20_000,
       });
-      await transport.sendMail({ from: smtp.from, ...mail });
+      await transport.sendMail({ from: smtp.from, replyTo: siteConfig.supportEmail, ...mail });
     } catch (error) {
       // No recipient, subject or body in the log: only that sending failed and why in general.
       console.error(`[auth] email could not be sent: ${error instanceof Error ? error.name : typeof error}`);

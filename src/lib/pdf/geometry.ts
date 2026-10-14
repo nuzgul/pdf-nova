@@ -105,6 +105,9 @@ export function visualMarginsToUser(rotation: Rotation, m: Margins): Margins {
 
 export const MM_TO_PT = 72 / 25.4;
 
+/** Distance in points between an image watermark and the page edge (shared by the PDF export and the preview). */
+export const IMAGE_WATERMARK_MARGIN = 28;
+
 /** Common page sizes in points (portrait). */
 export const PAGE_SIZES = {
   a4: { width: 595.28, height: 841.89, label: 'A4 (210 × 297 mm)' },

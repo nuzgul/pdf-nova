@@ -2,7 +2,7 @@
 
 import { commitActiveDocument } from '@/lib/files/document-session';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   ic_check_circle,

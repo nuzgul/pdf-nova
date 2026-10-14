@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/i18n/client';
 import { cancelPdfTasks, PdfTaskError } from '@/lib/pdf/client';
 import { PageRangeError } from '@/lib/pdf/ranges';
 
@@ -16,6 +17,7 @@ export type TaskState<R> =
  * are shown verbatim; anything else gets a generic message.
  */
 export function useTask<R>() {
+  const { preparing, genericError } = useI18n().m.workspace.task;
   const [state, setState] = useState<TaskState<R>>({ status: 'idle' });
   const runId = useRef(0);
 
@@ -40,7 +42,7 @@ export function useTask<R>() {
       const step = (message: string) => {
         if (runId.current === id) setState({ status: 'running', step: message });
       };
-      step('Preparing…');
+      step(preparing);
       try {
         const result = await job(step, abort.signal);
         if (abort.signal.aborted) return undefined;
@@ -52,14 +54,14 @@ export function useTask<R>() {
         const message =
           err instanceof PdfTaskError || err instanceof PageRangeError || err instanceof UserFacingError
             ? err.message
-            : 'Something went wrong while processing your file. Please try again.';
+            : genericError;
         if (runId.current === id) setState({ status: 'error', message });
         return undefined;
       } finally {
         if (controller.current === abort) controller.current = null;
       }
     },
-    [],
+    [preparing, genericError],
   );
 
   const reset = useCallback(() => {

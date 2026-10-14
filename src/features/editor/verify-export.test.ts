@@ -174,11 +174,13 @@ describe('verifyTextExport on exported fixture edits', () => {
       await cases((c) => c.fixture.name === 'arial-regular'),
     );
     const { cover, text } = lift(run, runs, width, pageIndex);
-    // Unchanged text: the original is still in the file, at the very place the new text should be.
+    // Unchanged text at the very place of the original (which the export removes from the file).
     const out = await applyEdits(fixture.bytes, [cover, text]);
     expect((await verify(out, fixture.bytes, [text])).problems).toEqual([]);
-    // Nothing exported: the original text alone must not count as the edit.
-    const untouched = await verify(fixture.bytes, fixture.bytes, [text]);
+    expect(text.removal?.method).toBe('content');
+    // Nothing exported and the original only covered: the original text alone must not count as the edit.
+    const covered = { ...text, removal: { method: 'cover' as const } };
+    const untouched = await verify(fixture.bytes, fixture.bytes, [covered]);
     expect(untouched.ok).toBe(false);
     expect(untouched.results[0].status).toBe('problem');
     expect(untouched.problems[0]).toMatch(/^Page 1, “.+”: this text is not in the exported PDF\.$/);

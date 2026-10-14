@@ -6,6 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIMIT_COOKIE, verifyLimitTicket } from './limit-ticket';
 import { MAX_AUTH_BODY_BYTES, readBoundedBody, withBasePathInUrl } from './handler';
 
+// Every test loads the whole account module graph afresh (Better Auth and its plugins included), which takes a few
+// seconds when other test files are running next to it.
+vi.setConfig({ testTimeout: 30_000 });
+
 const SECRET = 'handler-test-secret-'.padEnd(48, 'x');
 const PASSWORD = 'a long enough passphrase';
 const ORIGIN = 'https://example.test';

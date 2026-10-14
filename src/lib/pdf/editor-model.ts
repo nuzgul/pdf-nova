@@ -70,14 +70,24 @@ export function missingExactChars(text: string, has: (ch: string) => boolean): s
   return [...missing];
 }
 
-/** What happened to the original text a replacement stands for. */
+/**
+ * Where the original glyphs of a lifted paragraph are: its box and lines in visual page points (top-left
+ * origin). A rotated paragraph's lines are upright in a frame turned by `rotation` (clockwise degrees) about
+ * the box centre, the editor's object convention. See remove-text.ts.
+ */
+export interface RemovalTarget extends Box {
+  rotation?: number;
+  size: number;
+  lines: { x: number; baseline: number; w: number }[];
+}
+
+/** What happens to the original text a replacement stands for when the PDF is saved. */
 export interface TextRemoval {
-  /** content: the original shows were removed from the content stream; cover: hidden under coverId only. */
+  /** content: the original glyphs are removed from the page content; cover: hidden under coverId only. */
   method: 'content' | 'cover';
-  /** Why removal fell back to a cover, for the UI. */
+  /** Why the original stays in the file under a cover, for the UI. */
   reason?: string;
-  /** The original text shows (stream path + operator index). */
-  shows?: { path: string[]; opIndex: number }[];
+  target?: RemovalTarget;
 }
 
 /** Style detected for existing PDF text (positions in PDF user space). */
@@ -347,6 +357,46 @@ export function lineLayout(
 /** Height a text box needs for its wrapped lines. */
 export function textHeight(lineCount: number, size: number, lineHeight = LINE_HEIGHT): number {
   return Math.max(1, lineCount) * size * lineHeight + TEXT_PADDING * 2;
+}
+
+/** Fit and Auto shrink text to no less than this share of its size; Fit then narrows it (Tz) to this share. */
+export const FIT_MIN_SIZE = 0.6;
+export const FIT_MIN_SCALE = 0.5;
+
+/**
+ * The text object as it is drawn (S21 overflow modes). 'fit' keeps the text inside its box: the size shrinks
+ * (to 60 % at most), then the glyphs narrow (Tz, to 50 %). 'auto' shrinks the size the same way but never
+ * narrows the glyphs; text still too long at 60 % runs below the box. 'wrap', 'expand' and unset are drawn
+ * as set (normalizeObject sizes their box). `base` measures text in the object's font without Tc, Tw or Tz.
+ * Pure: the preview, the export and the saved-PDF check all draw what this returns.
+ */
+export function fitText(o: TextObject, base: MeasureText): TextObject {
+  if ((o.overflow !== 'fit' && o.overflow !== 'auto') || !o.text.trim()) return o;
+  const scale = o.hScale ?? 100;
+  const fits = (size: number, hScale: number) =>
+    textHeight(
+      wrapText(o.text, o.w, size, styledMeasure(base, { ...o, hScale })).length,
+      size,
+      o.lineHeight,
+    ) <=
+    o.h + 0.01;
+  if (fits(o.size, scale)) return o;
+  // ponytail: bisection assumes greedy wrapping fits monotonically (true in practice), to 0.01 resolution.
+  const largest = (lo: number, hi: number, ok: (v: number) => boolean) => {
+    if (!ok(lo)) return null;
+    while (hi - lo > 0.01) {
+      const mid = (lo + hi) / 2;
+      if (ok(mid)) lo = mid;
+      else hi = mid;
+    }
+    return Math.floor(lo * 100) / 100;
+  };
+  const min = Math.ceil(o.size * FIT_MIN_SIZE * 100) / 100;
+  const size = largest(min, o.size, (s) => fits(s, scale));
+  if (size !== null) return { ...o, size };
+  if (o.overflow === 'auto') return { ...o, size: min };
+  const narrowest = Math.ceil(scale * FIT_MIN_SCALE * 100) / 100;
+  return { ...o, size: min, hScale: largest(narrowest, scale, (h) => fits(min, h)) ?? narrowest };
 }
 
 // ---------------------------------------------------------------------------

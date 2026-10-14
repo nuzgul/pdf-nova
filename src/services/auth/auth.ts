@@ -1,14 +1,19 @@
 import 'server-only';
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
-import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
+import { deleteSessionCookie } from 'better-auth/cookies';
+import { generateRandomString, symmetricDecrypt } from 'better-auth/crypto';
 import type { createInternalAdapter } from 'better-auth/db';
+import { twoFactor } from 'better-auth/plugins/two-factor';
 import type { DatabaseSync } from 'node:sqlite';
 import { EntitlementService } from '@/lib/entitlements/service';
 import { parsePlanId } from '@/lib/entitlements/plans';
 import { checkPassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@/lib/auth/password-policy';
-import { type AuthSettings, isAppRedirect, refererOutsideApp, trustedOriginsFor } from './config';
+import { type AuthSettings, appPathOf, isAppRedirect, refererOutsideApp, trustedOriginsFor } from './config';
 import { type SendMail, existingAccountMail, passwordResetMail, verificationMail } from './mailer';
 import { authRequestState } from './request-context';
+import { twoFactorThrottle } from './signin-throttle';
+import { claimTotpStep, matchingTotpStep, totpReplayColumn } from './totp-replay';
 import { WindowCounter } from './window-counter';
 
 /**
@@ -20,7 +25,11 @@ export const CLIENT_IP_HEADER = 'x-pdfnova-client-ip';
 
 export const MAX_NAME_LENGTH = 100;
 
+/** A sign-in younger than this is "fresh": enough to delete a passwordless account or add a password to it. */
+export const FRESH_SESSION_MINUTES = 10;
+
 type InternalAdapter = ReturnType<typeof createInternalAdapter>;
+type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 
 /** Request fields that tell Better Auth where to send the browser (or where a link in an email lands). */
 const REDIRECT_FIELDS = ['callbackURL', 'redirectTo', 'errorCallbackURL', 'newUserCallbackURL'] as const;
@@ -29,6 +38,25 @@ const REDIRECT_FIELDS = ['callbackURL', 'redirectTo', 'errorCallbackURL', 'newUs
 export const MAX_MAILS_PER_RECIPIENT_PER_HOUR = 5;
 const MAIL_WINDOW_MS = 60 * 60 * 1000;
 const MAIL_TRACKED_RECIPIENTS = 10_000;
+
+/** Issuer shown in the authenticator app. */
+const TWO_FACTOR_ISSUER = 'PDF NOVA';
+/** Better Auth's name for the signed cookie that carries a pending second step (prefixed like all its cookies). */
+const TWO_FACTOR_COOKIE = 'two_factor';
+/** How long somebody has, after the first factor, to give the second (Better Auth's default, 10 minutes). */
+const TWO_FACTOR_CHALLENGE_SECONDS = 600;
+/** The endpoints that check a second-factor code: counted by `twoFactorThrottle`. */
+const TWO_FACTOR_VERIFY_PATHS = new Set(['/two-factor/verify-totp', '/two-factor/verify-backup-code']);
+const TWO_FACTOR_FAILURE_CODES = new Set(['INVALID_CODE', 'INVALID_BACKUP_CODE']);
+/** Endpoints that turn a provider's answer into a session. Better Auth's two-factor plugin only guards the email sign-in. */
+const SOCIAL_SIGN_IN_PATHS = new Set(['/callback/:id', '/sign-in/social']);
+/** These replace the caller's current session with a new one (the old one is deleted right after). */
+const SESSION_REPLACING_PATHS = new Set([
+  '/two-factor/verify-totp',
+  '/two-factor/verify-backup-code',
+  '/two-factor/enable',
+  '/two-factor/disable',
+]);
 
 /** Prefix of every Better Auth cookie: `pdfnova.session_token`, `__Secure-pdfnova.session_token` over HTTPS. */
 export const COOKIE_PREFIX = 'pdfnova';
@@ -44,8 +72,32 @@ export const DISABLED_PATHS = [
   '/account-info',
   '/list-accounts', // the account page lists sign-in methods on the server
   '/update-session',
+  '/verify-password', // a password check for anyone holding a session; the site calls it only on the server
   '/error', // Better Auth's own error page; errors go to our sign-in page instead
+  // Turning two-factor off also needs a current code: that is /api/account/two-factor/disable, which calls it server-side.
+  '/two-factor/disable',
+  '/two-factor/get-totp-uri', // would show the secret again; the account page never needs it
+  '/two-factor/send-otp', // email / SMS codes are not offered, only an authenticator app and backup codes
+  '/two-factor/verify-otp',
+  // Deleting an account with two-factor on also needs a current code: that is /api/account/delete, which calls it server-side.
+  '/delete-user',
+  '/delete-user/callback',
 ];
+
+/** The user a pending second step belongs to, from the signed challenge cookie set after the first factor. */
+async function pendingTwoFactorUserId(ctx: HookContext): Promise<string | null> {
+  const cookie = ctx.context.createAuthCookie(TWO_FACTOR_COOKIE);
+  const identifier = await ctx.getSignedCookie(cookie.name, ctx.context.secret);
+  if (!identifier) return null;
+  return (await ctx.context.internalAdapter.findVerificationValue(identifier))?.value ?? null;
+}
+
+/** The caller's current session when the running endpoint swaps it for a new one (see SESSION_REPLACING_PATHS). */
+function replacedSessionId(
+  ctx: { path?: string; context: { session?: { session: { id: string } } | null } } | null | undefined,
+): string | undefined {
+  return ctx && SESSION_REPLACING_PATHS.has(ctx.path ?? '') ? ctx.context.session?.session.id : undefined;
+}
 
 /**
  * The Better Auth options. Everything account-related that has a policy lives here: password rules,
@@ -81,15 +133,19 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
       message: `You already have ${max} active sessions.`,
     });
   };
-  /** Active sessions of a user, oldest first (ties by id, so racing requests agree on the order), and the plan's limit. */
-  const sessionsOf = async (internal: InternalAdapter, userId: string) => {
+  /**
+   * Active sessions of a user, oldest first (ties by id, so racing requests agree on the order), and the plan's limit.
+   * `replacedSessionId` is the caller's current session when this one is about to replace it (turning two-factor on or
+   * off swaps the session): it is deleted right after, so it must not use up a place.
+   */
+  const sessionsOf = async (internal: InternalAdapter, userId: string, replacedSessionId?: string) => {
     const user = await internal.findUserById(userId);
     const subject = { planId: parsePlanId((user as { plan?: unknown } | null)?.plan) };
     const max = EntitlementService.limit(subject, 'maxSessions');
     if (max === null) return { subject, max, active: [] }; // no limit on this plan: nothing to count
     const now = new Date();
     const active = (await internal.listSessions(userId, { onlyActiveSessions: true }))
-      .filter((existing) => existing.expiresAt > now)
+      .filter((existing) => existing.expiresAt > now && existing.id !== replacedSessionId)
       .sort(
         (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || (a.id < b.id ? -1 : 1),
       );
@@ -98,6 +154,8 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
   // Not awaited: the response must not take longer when an email is sent (that would reveal whether
   // an address has an account). Senders never throw.
   const fireAndForget = (mail: Parameters<SendMail>[0]) => void sendMail(mail);
+  // Whose second-factor attempt a request is, remembered from the `before` hook to the `after` hook of the same call.
+  const twoFactorAttempts = new WeakMap<object, string>();
 
   return {
     appName: 'PDF NOVA',
@@ -155,9 +213,12 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
         }
       : undefined,
 
+    // Every provider is used through the redirect flow only. Signing in by posting a provider-issued ID token (a
+    // mobile-app feature) is not offered, so that second way in does not exist.
     socialProviders: {
       ...(providers.google && {
         google: {
+          disableIdTokenSignIn: true,
           clientId: providers.google.clientId,
           get clientSecret() {
             return providers.google!.clientSecret();
@@ -167,6 +228,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
       }),
       ...(providers.microsoft && {
         microsoft: {
+          disableIdTokenSignIn: true,
           clientId: providers.microsoft.clientId,
           get clientSecret() {
             return providers.microsoft!.clientSecret();
@@ -179,6 +241,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
       }),
       ...(providers.facebook && {
         facebook: {
+          disableIdTokenSignIn: true,
           clientId: providers.facebook.clientId,
           get clientSecret() {
             return providers.facebook!.clientSecret();
@@ -190,6 +253,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
       }),
       ...(providers.apple && {
         apple: {
+          disableIdTokenSignIn: true,
           clientId: providers.apple.clientId,
           // A getter: the secret is a JWT that is re-signed every 30 days.
           get clientSecret() {
@@ -198,6 +262,21 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
         },
       }),
     },
+
+    plugins: [
+      twoFactor({
+        issuer: TWO_FACTOR_ISSUER,
+        twoFactorCookieMaxAge: TWO_FACTOR_CHALLENGE_SECONDS,
+        totpOptions: { digits: 6, period: 30 },
+        backupCodeOptions: { amount: 10, length: 10, storeBackupCodes: 'encrypted' },
+        // Per account, across challenges: 10 wrong codes in a row lock the second step for 15 minutes.
+        // (Each challenge also allows 5 tries; `twoFactorThrottle` adds an hourly cap on top.)
+        accountLockout: { enabled: true, maxFailedAttempts: 10, durationSeconds: 15 * 60 },
+        // Email / SMS codes are not offered (no `otpOptions`), and "trust this device" is refused in the hook below.
+      }),
+      // Remembers the last accepted time step per account, so a code cannot be used twice (see the `before` hook).
+      totpReplayColumn,
+    ],
 
     account: {
       accountLinking: {
@@ -225,7 +304,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
       expiresIn: 60 * 60 * 24 * 7,
       updateAge: 60 * 60 * 24,
       // Deleting an account without a password needs a sign-in from the last 10 minutes.
-      freshAge: 10 * 60,
+      freshAge: FRESH_SESSION_MINUTES * 60,
     },
 
     rateLimit: {
@@ -241,6 +320,9 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
         '/send-verification-email': { window: 60, max: 3 },
         '/change-password': { window: 60, max: 5 },
         '/delete-user': { window: 60, max: 5 },
+        // These two check the password; the plugin's own 3 per 10 seconds would allow 18 guesses a minute.
+        '/two-factor/enable': { window: 60, max: 5 },
+        '/two-factor/generate-backup-codes': { window: 60, max: 5 },
       },
     },
 
@@ -319,6 +401,48 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
             message: `Use at most ${MAX_NAME_LENGTH} characters for the name.`,
           });
         }
+        if (ctx.path.startsWith('/two-factor/') && body.trustDevice) {
+          // A trusted device skips the second step for 30 days, and the social sign-in guard below would have
+          // to honour it too. Not offered: fewer ways around the second factor.
+          throw new APIError('BAD_REQUEST', {
+            code: 'TRUST_DEVICE_UNAVAILABLE',
+            message: 'Remembering a device is not available.',
+          });
+        }
+        if (TWO_FACTOR_VERIFY_PATHS.has(ctx.path)) {
+          // Whose code this is: the signed-in user (setting up), or the person who just gave a correct password
+          // or came back from a provider (the signed challenge cookie). Failures are counted per account.
+          const userId = (await getSessionFromCtx(ctx))?.user.id ?? (await pendingTwoFactorUserId(ctx));
+          if (userId) {
+            const wait = twoFactorThrottle.retryAfter(userId);
+            if (wait > 0) {
+              throw new APIError('TOO_MANY_REQUESTS', {
+                code: 'TOO_MANY_ATTEMPTS',
+                message: 'Too many attempts. Please try again later.',
+              });
+            }
+            twoFactorAttempts.set(ctx.context, userId);
+            if (ctx.path === '/two-factor/verify-totp' && typeof body.code === 'string') {
+              // A code is good once: claim its time step before Better Auth checks it. A second request with the same
+              // code (or an older one) finds the step taken and is refused like any wrong code. The claim is one SQL
+              // statement, so requests racing with the same code cannot both pass.
+              const stored = await ctx.context.adapter.findOne<{ secret: string }>({
+                model: 'twoFactor',
+                where: [{ field: 'userId', value: userId }],
+              });
+              const step = stored
+                ? matchingTotpStep(
+                    await symmetricDecrypt({ key: ctx.context.secretConfig, data: stored.secret }),
+                    body.code,
+                  )
+                : null;
+              if (step !== null && !claimTotpStep(db, userId, step)) {
+                twoFactorThrottle.recordFailure(userId);
+                throw new APIError('UNAUTHORIZED', { code: 'INVALID_CODE', message: 'Invalid code' });
+              }
+            }
+          }
+        }
         // Password policy beyond length: common passwords, repeated characters, name/email.
         if (
           ctx.path === '/sign-up/email' ||
@@ -347,6 +471,51 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
           }
         }
       }),
+
+      after: createAuthMiddleware(async (ctx) => {
+        // Count wrong second-factor codes per account (and forget the count after a right one).
+        const attemptedBy = twoFactorAttempts.get(ctx.context);
+        if (attemptedBy) {
+          const returned = ctx.context.returned as unknown;
+          if (!isAPIError(returned)) twoFactorThrottle.recordSuccess(attemptedBy);
+          else if (TWO_FACTOR_FAILURE_CODES.has(String(returned.body?.code))) {
+            twoFactorThrottle.recordFailure(attemptedBy);
+          }
+          return;
+        }
+        // Better Auth's two-factor plugin only guards the email + password sign-in. A sign-in through Google,
+        // Microsoft, Apple or Facebook would otherwise skip the second factor, so the same challenge is started here.
+        if (!SOCIAL_SIGN_IN_PATHS.has(ctx.path)) return;
+        const signedIn = ctx.context.newSession;
+        if (!(signedIn?.user as { twoFactorEnabled?: boolean } | undefined)?.twoFactorEnabled) return;
+        deleteSessionCookie(ctx, true);
+        await ctx.context.internalAdapter.deleteSession(signedIn!.session.token);
+        ctx.context.setNewSession(null);
+        const cookie = ctx.context.createAuthCookie(TWO_FACTOR_COOKIE, {
+          maxAge: TWO_FACTOR_CHALLENGE_SECONDS,
+        });
+        const identifier = `2fa-${generateRandomString(20)}`;
+        const expiresAt = new Date(Date.now() + TWO_FACTOR_CHALLENGE_SECONDS * 1000);
+        await ctx.context.internalAdapter.createVerificationValue({
+          value: signedIn!.user.id,
+          identifier,
+          expiresAt,
+        });
+        await ctx.context.internalAdapter.createVerificationValue({
+          value: '0',
+          identifier: `2fa-attempts-${identifier}`,
+          expiresAt,
+        });
+        await ctx.setSignedCookie(cookie.name, identifier, ctx.context.secret, cookie.attributes);
+        const returned = ctx.context.returned as unknown;
+        const location = isAPIError(returned) ? new Headers(returned.headers).get('location') : null;
+        if (!location) return ctx.json({ twoFactorRedirect: true, twoFactorMethods: ['totp'] });
+        // Back to the sign-in page, on its second step, remembering where the person was going.
+        const next = appPathOf(location, settings);
+        throw ctx.redirect(
+          `${settings.basePath}/sign-in?twoFactor=1${next ? `&next=${encodeURIComponent(next)}` : ''}`,
+        );
+      }),
     },
 
     databaseHooks: {
@@ -360,7 +529,11 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
             const internal = ctx?.context.internalAdapter;
             if (!internal)
               throw new APIError('INTERNAL_SERVER_ERROR', { message: 'Could not start a session.' });
-            const { subject, max, active } = await sessionsOf(internal, session.userId);
+            const { subject, max, active } = await sessionsOf(
+              internal,
+              session.userId,
+              replacedSessionId(ctx),
+            );
             if (max !== null && EntitlementService.sessionLimitReached(subject, active.length))
               throw limitReached(session.userId, max);
             // Stamp the creation time as late as possible: the check above is followed by an insert, and
@@ -373,7 +546,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
           after: async (session, ctx) => {
             const internal = ctx?.context.internalAdapter;
             if (!internal) return;
-            const { max, active } = await sessionsOf(internal, session.userId);
+            const { max, active } = await sessionsOf(internal, session.userId, replacedSessionId(ctx));
             if (max === null) return;
             for (const extra of active.slice(max))
               if (extra.id !== session.id) await internal.deleteSession(extra.token);

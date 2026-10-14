@@ -1,0 +1,99 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { absoluteUrl } from '@/config/site';
+import { ToolHero } from '@/features/tools/components/ToolHero';
+import { ToolSeoContent } from '@/features/tools/components/ToolSeoContent';
+import { UnavailableWorkspace } from '@/features/tools/components/UnavailableWorkspace';
+import { setupSteps } from '@/services/setup-hints';
+import { getTool, TOOLS, toolTier } from '@/features/tools/registry';
+import { ToolWorkspace } from '@/features/tools/ToolWorkspace';
+import { fmt } from '@/i18n/format';
+import { getLocalizedTools, getT, pageLocales } from '@/i18n/server';
+import { isConversionAvailable, isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
+import { breadcrumbJsonLd, faqJsonLd, toolJsonLd } from '@/lib/seo/jsonld';
+import { buildMetadata } from '@/lib/seo/metadata';
+
+/** Every tool is statically generated in every locale; unknown slugs 404. */
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return TOOLS.map((t) => ({ tool: t.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<'/[lang]/[tool]'>): Promise<Metadata> {
+  const { tool: slug } = await params;
+  const english = getTool(slug);
+  if (!english) return {};
+  const { locale } = await getT();
+  const tool = (await getLocalizedTools(locale)).require(slug);
+  return buildMetadata({
+    title: tool.seo.title,
+    description: tool.seo.description,
+    path: `/${tool.slug}`,
+    locale,
+    // Published only in the languages its landing text is translated into.
+    locales: await pageLocales(slug),
+    noindex: !isToolIndexable(english),
+    image: absoluteUrl(`/og/${tool.slug}.png`),
+  });
+}
+
+export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) {
+  const { tool: slug } = await params;
+  if (!getTool(slug)) notFound();
+  const { locale, m } = await getT();
+  const tools = await getLocalizedTools(locale);
+  const tool = tools.require(slug);
+
+  const available = isToolAvailable(tool);
+  const related = tools.related(tool);
+  const availability = Object.fromEntries(related.map((r) => [r.slug, isToolAvailable(r)]));
+  const alternatives = [...related, ...tools.inCategory(tool.category)]
+    .filter(
+      (t, i, all) =>
+        t.slug !== tool.slug && isToolAvailable(t) && all.findIndex((x) => x.slug === t.slug) === i,
+    )
+    .slice(0, 4);
+  const category = tools.category(tool.category);
+
+  return (
+    <>
+      <JsonLd
+        data={[
+          available ? toolJsonLd(tool, toolTier(tool) === 'free', locale) : null,
+          breadcrumbJsonLd(
+            [
+              { name: m.common.breadcrumbHome, path: '/' },
+              { name: m.common.breadcrumbTools, path: '/tools' },
+              { name: category.name, path: `/tools#${tool.category}` },
+              { name: tool.name, path: `/${tool.slug}` },
+            ],
+            locale,
+          ),
+          available ? faqJsonLd(tool.faqs, locale) : null,
+        ]}
+      />
+      <ToolHero tool={tool} category={category} available={available} />
+      <section aria-label={fmt(m.toolPage.toolSection, { tool: tool.name })}>
+        {available ? (
+          <ToolWorkspace
+            workspace={tool.workspace}
+            slug={tool.slug}
+            name={tool.name}
+            accept={tool.accept}
+            multiple={Boolean(tool.multiple)}
+            cloudProvider={isConversionAvailable(tool)}
+          />
+        ) : (
+          <UnavailableWorkspace
+            tool={tool}
+            alternatives={alternatives}
+            setup={process.env.NODE_ENV === 'development' ? setupSteps(tool) : []}
+          />
+        )}
+      </section>
+      <ToolSeoContent tool={tool} related={related} available={available} availability={availability} />
+    </>
+  );
+}

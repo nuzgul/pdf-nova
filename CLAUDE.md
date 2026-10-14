@@ -16,6 +16,8 @@ Keep command output short: pipe builds/tests through `tail -40` or filter for er
 - E2E: `npm run build` then `npm run test:e2e` (add `-- --project=desktop` to skip mobile). Kill stale servers by PID
   first; don't `pkill -f "next start"` from a shell whose command line contains that string.
 - `npm run check:bundles` (needs `npm start` on :3000) after adding a workspace or a heavy import.
+- i18n: `npm run i18n:extract` after changing tools in the registry, `npm run i18n:check` for translation gaps
+  (see `docs/I18N.md`).
 
 ## Conventions
 
@@ -28,6 +30,9 @@ Keep command output short: pipe builds/tests through `tail -40` or filter for er
   strings. The generator only sees literals.
 - Styling: design-token classes from `src/styles/tokens.css` (there is no `text-title-lg`; use `text-headline-sm`).
   Run `npm run format` so Tailwind classes are sorted.
+- Languages (`docs/I18N.md`): pages live in `src/app/[lang]/`; no hard-coded UI text — English goes in
+  `src/i18n/messages/en/*` (`getT()` on the server, `useI18n()` in client code), links use `@/i18n/Link` with
+  locale-free hrefs, layouts use logical `ms-/me-/ps-/pe-/start-/end-` classes (Arabic is right-to-left).
 - Free/Pro decisions go through `EntitlementService` only.
 - API routes: wrap with `apiRoute()`, throw `ApiError` with a user-facing message, call `resolveSubject()` and
   `EntitlementService.assert()`, and read uploads with `readUpload()`.
@@ -40,3 +45,29 @@ Keep command output short: pipe builds/tests through `tail -40` or filter for er
 - Never expose provider keys to the browser. Read env only via `src/lib/env.ts` (`server-only`).
 - Never log document contents, extracted text, file names, passwords or request bodies.
 - Don't claim a screen "matches Stitch" unless you compared it side by side (`npm run design:compare`).
+
+## Communication & Context Efficiency Policy (owner rule, 2026-10-14)
+
+Minimal progress updates
+- Work silently. Do not narrate actions, commands, tool calls, tests, file edits or implementation steps; no
+  repetitive messages ("Running tests", "Checking files", "Updating documentation").
+- Speak only when: input/authorization is needed, a critical blocker stops progress, a major decision needs approval,
+  or the task is complete. Don't repeat what the conversation or project files already say. No long explanations,
+  unnecessary summaries or verbose commentary.
+
+Final response format (end of each task, under ~150 words)
+- Status: SUCCESS / PARTIAL / FAILED
+- Changes: brief summary, max 3 bullets
+- Tests: PASS / FAIL / NOT RUN
+- Blockers: only if applicable
+- Next steps: only if required
+
+Context and token optimization
+- Prefer targeted reads, searches and commands over repository dumps; filter command output; report errors concisely.
+- Don't print full logs, build output, diffs or file contents unless essential; don't re-read unchanged files; don't
+  explain obvious implementation decisions.
+- Keep full testing, validation, security and code quality. Never hide critical failures or skip necessary work to
+  save tokens.
+
+Every session: follow this file automatically; read docs/HANDOFF.md when resuming unfinished work; update HANDOFF.md
+only when meaningful project state changes; give one concise final report after the task.

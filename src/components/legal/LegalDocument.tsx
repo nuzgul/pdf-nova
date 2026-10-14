@@ -1,10 +1,14 @@
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Eyebrow } from '@/components/ui/Badge';
+import { siteConfig } from '@/config/site';
+import { getT } from '@/i18n/server';
+import { websiteMailto } from '@/lib/contact';
 import { breadcrumbJsonLd } from '@/lib/seo/jsonld';
+import { buildMetadata } from '@/lib/seo/metadata';
 
 export const LEGAL_UPDATED = '14 October 2026';
-export const LEGAL_EMAIL = 'contact@pdf-nova.com';
 
 export interface LegalSection {
   id: string;
@@ -12,8 +16,18 @@ export interface LegalSection {
   body: ReactNode;
 }
 
+/** Legal pages are published in English only: other languages show the English text, noindex. */
+export async function legalMetadata(input: {
+  title: string;
+  description: string;
+  path: string;
+}): Promise<Metadata> {
+  const { locale } = await getT();
+  return buildMetadata({ ...input, locale, locales: ['en'] });
+}
+
 /** Long-form legal page (privacy, terms, deletion): header, contents, numbered sections. */
-export function LegalDocument({
+export async function LegalDocument({
   eyebrow,
   eyebrowIcon,
   title,
@@ -28,15 +42,19 @@ export function LegalDocument({
   intro: ReactNode;
   sections: LegalSection[];
 }) {
+  const { locale, m } = await getT();
   return (
     <div className="px-4 py-16 sm:px-6 lg:px-12">
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: 'Home', path: '/' },
-          { name: title, path },
-        ])}
+        data={breadcrumbJsonLd(
+          [
+            { name: m.common.breadcrumbHome, path: '/' },
+            { name: title, path },
+          ],
+          locale,
+        )}
       />
-      <article className="mx-auto flex max-w-3xl flex-col gap-8">
+      <article lang="en" dir="ltr" className="mx-auto flex max-w-3xl flex-col gap-8">
         <header className="flex flex-col gap-3">
           <Eyebrow tone="tertiary">
             {eyebrowIcon} {eyebrow}
@@ -83,7 +101,7 @@ export function LegalDocument({
   );
 }
 
-export function Mail({ subject }: { subject?: string }) {
-  const href = `mailto:${LEGAL_EMAIL}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
-  return <a href={href}>{LEGAL_EMAIL}</a>;
+/** The contact address, tagged as a website message (the app has its own support mail). */
+export function Mail({ subject = 'Question' }: { subject?: string }) {
+  return <a href={websiteMailto(siteConfig.contactEmail, subject)}>{siteConfig.contactEmail}</a>;
 }

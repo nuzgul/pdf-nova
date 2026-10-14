@@ -23,6 +23,9 @@ export const siteConfig = {
   /** False for local builds and explicitly disabled previews, regardless of individual page status. */
   allowIndexing: siteUrl.allowIndexing,
   locale: 'en_US',
+  /** Public mailboxes (OVH, pdf-nova.com). Links to them go through websiteMailto() in src/lib/contact.ts. */
+  contactEmail: 'contact@pdf-nova.com',
+  supportEmail: 'support@pdf-nova.com',
   twitterHandle: process.env.NEXT_PUBLIC_TWITTER_HANDLE || undefined,
   /** Max size for a single file in local (in-browser) tools. Browser memory is the practical limit. */
   localMaxFileMb: 500,

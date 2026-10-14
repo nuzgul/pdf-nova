@@ -1,4 +1,5 @@
 import fontkit from '@pdf-lib/fontkit';
+import type { Bidi } from 'bidi-js';
 import { validateUploadedFont } from './font-validation';
 import {
   beginText,
@@ -37,6 +38,7 @@ import {
 } from 'pdf-lib';
 import {
   BASELINE,
+  fitText,
   hexToRgb,
   inkPath,
   isRtlText,
@@ -52,11 +54,14 @@ import {
   wrapText,
   type EditorObject,
   type FontFamily,
+  type RemovalTarget,
   type TextObject,
 } from './editor-model';
 import { toUserSpace, visualBox, type VisualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
+import { loadBidi, shapingFeatures, visualRuns } from './bidi';
 import { readFontDescriptor, reusableGlyphs } from './pdf-fonts';
+import { KEPT, removeText } from './remove-text';
 
 const color = (hex: string) => {
   const { r, g, b } = hexToRgb(hex);
@@ -246,6 +251,7 @@ function showLine(
   y: number,
   line: string,
   gap: number,
+  bidi: Bidi | null,
 ): PDFOperator[] {
   // A zero, negative or non-finite Tz (damaged input) is written as normal width, never as an infinite TJ gap.
   const hScale = Number.isFinite(o.hScale) && o.hScale! > 0 ? o.hScale! : 100;
@@ -256,7 +262,18 @@ function showLine(
   if (scale !== 1) ops.push(setCharacterSqueeze(hScale));
   // Room added after each space, in unscaled text space (TJ numbers are scaled by Tz like Tw is).
   const extra = isRtlText(line) ? 0 : (o.wordSpacing ?? 0) + gap / scale;
-  if (font.hasSpace && !extra) ops.push(showText(font.encode(line)));
+  // Right-to-left text: its bidi runs in visual order, each shaped on its own (bidi.ts), in one Tj.
+  if (bidi && isRtlText(line))
+    ops.push(
+      showText(
+        PDFHexString.of(
+          visualRuns(bidi, line)
+            .map((run) => font.encode(run).asString())
+            .join(''),
+        ),
+      ),
+    );
+  else if (font.hasSpace && !extra) ops.push(showText(font.encode(line)));
   else {
     const parts: (PDFHexString | number)[] = [];
     const words = line.split(' ');
@@ -278,11 +295,14 @@ function showLine(
 function writeText(
   doc: PDFDocument,
   page: PDFPage,
-  o: TextObject,
+  set: TextObject,
   H: number,
   font: WriterFont,
   key: PDFName,
+  bidi: Bidi | null,
 ): void {
+  // The size and scale the overflow mode fits the text to, as in the preview (fitText).
+  const o = fitText(set, (text, size) => font.width(text) * size);
   const measure = styledMeasure((text, size) => font.width(text) * size, o);
   const lines = wrapText(o.text, o.w, o.size, measure);
   const ends = o.align === 'justify' ? paragraphEnds(o.text, o.w, o.size, measure) : [];
@@ -304,7 +324,7 @@ function writeText(
     const { dx, gap } = lineLayout(o.align, inner, natural, line, ends[i] ?? true);
     const x = o.x + TEXT_PADDING + dx;
     const baseline = o.y + TEXT_PADDING + i * o.size * (o.lineHeight ?? LINE_HEIGHT) + o.size * BASELINE;
-    ops.push(...showLine(doc, font, key, o, x, H - baseline, line, gap));
+    ops.push(...showLine(doc, font, key, o, x, H - baseline, line, gap, bidi));
     if (o.underline) underlines.push({ x, y: H - baseline - o.size * 0.12, width: gap ? inner : natural });
   });
   ops.push(popGraphicsState());
@@ -319,17 +339,35 @@ function writeText(
     });
 }
 
-/**
- * Apply editor objects to a PDF. Everything is drawn in visual space through
- * one transformation matrix per page, so rotated pages and CropBox offsets
- * come out exactly where they were placed in the editor.
- */
+/** Apply editor objects to a PDF and return the saved bytes (see exportEdits). */
 export async function applyEdits(
   bytes: Uint8Array,
   objects: EditorObject[],
   progress?: (done: number, total: number) => void,
   loaded?: PDFDocument,
 ): Promise<Uint8Array> {
+  return (await exportEdits(bytes, objects, progress, loaded)).pdf;
+}
+
+export interface EditExport {
+  pdf: Uint8Array;
+  /** Replacements whose original text was meant to be removed but stays in the file under its cover. */
+  kept: { id: string; reason: string }[];
+}
+
+/**
+ * Apply editor objects to a PDF. Everything is drawn in visual space through
+ * one transformation matrix per page, so rotated pages and CropBox offsets
+ * come out exactly where they were placed in the editor. The original text of
+ * lifted paragraphs is removed from the page content where that is safe (S26,
+ * remove-text.ts); their covers are then not drawn.
+ */
+export async function exportEdits(
+  bytes: Uint8Array,
+  objects: EditorObject[],
+  progress?: (done: number, total: number) => void,
+  loaded?: PDFDocument,
+): Promise<EditExport> {
   const doc = loaded ?? (await loadPdf(bytes));
   const pages = doc.getPages();
   doc.registerFontkit(fontkit);
@@ -372,7 +410,11 @@ export async function applyEdits(
     if (!writers.has(asset.id)) {
       if (!asset.library) validateUploadedFont(asset.bytes);
       const parsed = fontkit.create(asset.bytes);
-      writers.set(asset.id, customWriter(await doc.embedFont(asset.bytes, { subset: asset.subset }), parsed));
+      const features = 'hasGlyphForCodePoint' in parsed ? shapingFeatures(parsed) : undefined;
+      writers.set(
+        asset.id,
+        customWriter(await doc.embedFont(asset.bytes, { subset: asset.subset, features }), parsed),
+      );
     }
     return writers.get(asset.id)!;
   };
@@ -403,11 +445,45 @@ export async function applyEdits(
     }
   }
 
+  // Lifted paragraphs whose original glyphs come out of the page content, by page and cover id.
+  const planned = new Map<number, Map<string, { text: string; target: RemovalTarget }>>();
+  for (const o of objects) {
+    const cover = o.type === 'text' && o.coverId ? objects.find((c) => c.id === o.coverId) : undefined;
+    if (
+      o.type !== 'text' ||
+      cover?.type !== 'whiteout' ||
+      o.removal?.method !== 'content' ||
+      !o.removal.target
+    )
+      continue;
+    if (!planned.has(cover.page)) planned.set(cover.page, new Map());
+    planned.get(cover.page)!.set(cover.id, { text: o.id, target: o.removal.target });
+  }
+  const removed = new Set<string>();
+  const kept: EditExport['kept'] = [];
+
+  // The bidi algorithm is loaded only when some text is right-to-left.
+  const bidi = objects.some((o) => o.type === 'text' && isRtlText(o.text)) ? await loadBidi() : null;
+
   const images = new Map<Uint8Array, PDFImage>();
   for (const [index, list] of [...byPage.entries()].sort(([a], [b]) => a - b)) {
     const page = pages[index];
     const box = visualBox(page);
     const H = box.visualHeight;
+    const removals = [...(planned.get(index) ?? [])];
+    let reasons: (string | null)[];
+    try {
+      reasons = removeText(
+        doc,
+        page,
+        removals.map(([, r]) => r.target),
+      );
+    } catch {
+      reasons = removals.map(() => KEPT.check);
+    }
+    removals.forEach(([cover, r], i) =>
+      reasons[i] === null ? removed.add(cover) : kept.push({ id: r.text, reason: reasons[i]! }),
+    );
     isolatePageContent(doc, page);
     page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...visualMatrix(box)));
 
@@ -423,7 +499,7 @@ export async function applyEdits(
         case 'text':
           if (o.text.trim()) {
             const font = await textFont(o);
-            writeText(doc, page, o, H, font, fontKey(page, font));
+            writeText(doc, page, o, H, font, fontKey(page, font), bidi);
           }
           break;
         case 'image': {
@@ -511,6 +587,8 @@ export async function applyEdits(
           });
           break;
         case 'whiteout':
+          // The original under a removed paragraph's cover is gone: the page shows through instead.
+          if (removed.has(o.id)) break;
           page.drawRectangle({ x: o.x, y: H - (o.y + o.h), width: o.w, height: o.h, color: color(o.color) });
           break;
         case 'highlight':
@@ -576,5 +654,5 @@ export async function applyEdits(
     progress?.(index + 1, pages.length);
   }
   progress?.(pages.length, pages.length);
-  return doc.save({ useObjectStreams: true });
+  return { pdf: await doc.save({ useObjectStreams: true }), kept };
 }

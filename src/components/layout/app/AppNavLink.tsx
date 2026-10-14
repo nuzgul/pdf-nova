@@ -1,11 +1,12 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { splitLocale } from '@/i18n/config';
 import { cn } from '@/lib/utils/cn';
 
-/** Sidebar link with the Stitch active state (bg-surface-container-high text-primary). */
+/** Sidebar link with the Stitch active state (bg-surface-container-high text-primary). `href` is locale-free. */
 export function AppNavLink({
   href,
   icon,
@@ -17,8 +18,8 @@ export function AppNavLink({
   children: ReactNode;
   trailing?: ReactNode;
 }) {
-  const pathname = usePathname();
-  const active = pathname === href;
+  // Same value while prerendering (/en/…) and in the browser (/…): no hydration mismatch.
+  const active = splitLocale(usePathname()).path === href;
   return (
     <Link
       href={href}

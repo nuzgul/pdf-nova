@@ -1,12 +1,16 @@
 import type { IconName } from '@/components/icons/paths';
+import type { Messages } from '@/i18n/messages/en';
 
 /**
  * Navigation targets for the Stitch header, footer and app sidebar.
- * Stitch uses href="#" placeholders; these are the real routes.
+ * Stitch uses href="#" placeholders; these are the real routes (locale-free: the Link component adds
+ * the locale prefix). Labels are translated: `id` is a key of `nav.items` in src/i18n/messages.
  */
 
+export type NavId = keyof Messages['nav']['items'];
+
 export interface NavItem {
-  label: string;
+  id: NavId;
   href: string;
   icon?: IconName;
   /** Show a PRO pill (derived elsewhere for tools; static for app sections). */
@@ -15,81 +19,90 @@ export interface NavItem {
 
 /** Marketing header (homepage) — Stitch order. */
 export const MARKETING_NAV: NavItem[] = [
-  { label: 'Tools & Features', href: '/tools' },
-  { label: 'AI Copilot', href: '/ask-pdf' },
-  { label: 'Convert', href: '/tools#convert' },
-  { label: 'Edit PDF', href: '/edit-pdf' },
-  { label: 'Create PDF', href: '/create-pdf' },
-  { label: 'Pricing', href: '/pricing' },
+  { id: 'toolsFeatures', href: '/tools' },
+  { id: 'aiCopilot', href: '/ask-pdf' },
+  { id: 'convert', href: '/tools#convert' },
+  { id: 'editPdf', href: '/edit-pdf' },
+  { id: 'createPdf', href: '/create-pdf' },
+  { id: 'pricing', href: '/pricing' },
+];
+
+/** Marketing header drawer — popular tools. */
+export const POPULAR_NAV: NavItem[] = [
+  { id: 'mergePdf', href: '/merge-pdf' },
+  { id: 'splitPdf', href: '/split-pdf' },
+  { id: 'compressPdf', href: '/compress-pdf' },
+  { id: 'pdfToJpg', href: '/pdf-to-jpg' },
+  { id: 'imageToPdf', href: '/image-to-pdf' },
 ];
 
 /** App sidebar — "Workspace" section. */
 export const APP_WORKSPACE_NAV: NavItem[] = [
-  { label: 'Home Dashboard', href: '/dashboard', icon: 'grid_view' },
-  { label: 'PDF Studio', href: '/pdf-editor', icon: 'edit_document' },
-  { label: 'AI Copilot', href: '/ask-pdf', icon: 'neurology', pro: true },
-  { label: 'Create PDF', href: '/create-pdf', icon: 'dashboard_customize' },
-  { label: 'All Tools', href: '/tools', icon: 'apps' },
-  { label: 'Files & Cloud', href: '/files', icon: 'cloud_done' },
+  { id: 'homeDashboard', href: '/dashboard', icon: 'grid_view' },
+  { id: 'pdfStudio', href: '/pdf-editor', icon: 'edit_document' },
+  { id: 'aiCopilot', href: '/ask-pdf', icon: 'neurology', pro: true },
+  { id: 'createPdf', href: '/create-pdf', icon: 'dashboard_customize' },
+  { id: 'allTools', href: '/tools', icon: 'apps' },
+  { id: 'filesCloud', href: '/files', icon: 'cloud_done' },
 ];
 
 /** App sidebar — "Tools Studio" quick links (popular tools; internal linking). */
 export const APP_TOOLS_NAV: NavItem[] = [
-  { label: 'Merge PDF', href: '/merge-pdf', icon: 'call_merge' },
-  { label: 'Split PDF', href: '/split-pdf', icon: 'call_split' },
-  { label: 'Compress PDF', href: '/compress-pdf', icon: 'compress' },
-  { label: 'PDF to JPG', href: '/pdf-to-jpg', icon: 'image' },
-  { label: 'Organize Pages', href: '/organize-pdf', icon: 'drag_indicator' },
-  { label: 'Unlock PDF', href: '/unlock-pdf', icon: 'lock_open' },
-  { label: 'Crop PDF', href: '/crop-pdf', icon: 'crop' },
+  { id: 'mergePdf', href: '/merge-pdf', icon: 'call_merge' },
+  { id: 'splitPdf', href: '/split-pdf', icon: 'call_split' },
+  { id: 'compressPdf', href: '/compress-pdf', icon: 'compress' },
+  { id: 'pdfToJpg', href: '/pdf-to-jpg', icon: 'image' },
+  { id: 'organizePages', href: '/organize-pdf', icon: 'drag_indicator' },
+  { id: 'unlockPdf', href: '/unlock-pdf', icon: 'lock_open' },
+  { id: 'cropPdf', href: '/crop-pdf', icon: 'crop' },
 ];
 
 /** App sidebar — "Account" section. */
 export const APP_ACCOUNT_NAV: NavItem[] = [
-  { label: 'Account', href: '/account', icon: 'account_circle' },
-  { label: 'Subscription', href: '/pricing', icon: 'workspace_premium' },
-  { label: 'Settings', href: '/settings', icon: 'settings' },
+  { id: 'account', href: '/account', icon: 'account_circle' },
+  { id: 'subscription', href: '/pricing', icon: 'workspace_premium' },
+  { id: 'settings', href: '/settings', icon: 'settings' },
 ];
 
 export interface FooterColumn {
-  title: string;
+  id: keyof Messages['nav']['footer']['columns'];
   links: NavItem[];
 }
 
 /** Footer columns (Stitch headings, real destinations). */
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
-    title: 'Workspace',
+    id: 'workspace',
     links: [
-      { label: 'PDF Editor', href: '/pdf-editor' },
-      { label: 'Ask PDF', href: '/ask-pdf' },
-      { label: 'AI Summarizer', href: '/summarize-pdf' },
-      { label: 'Create PDF', href: '/create-pdf' },
+      { id: 'pdfEditor', href: '/pdf-editor' },
+      { id: 'askPdf', href: '/ask-pdf' },
+      { id: 'aiSummarizer', href: '/summarize-pdf' },
+      { id: 'createPdf', href: '/create-pdf' },
     ],
   },
   {
-    title: 'Productivity',
+    id: 'productivity',
     links: [
-      { label: 'Merge PDF', href: '/merge-pdf' },
-      { label: 'Split PDF', href: '/split-pdf' },
-      { label: 'Compress PDF', href: '/compress-pdf' },
-      { label: 'PDF to Word', href: '/pdf-to-word' },
+      { id: 'mergePdf', href: '/merge-pdf' },
+      { id: 'splitPdf', href: '/split-pdf' },
+      { id: 'compressPdf', href: '/compress-pdf' },
+      { id: 'pdfToWord', href: '/pdf-to-word' },
     ],
   },
   {
-    title: 'Security & Legal',
+    id: 'securityLegal',
     links: [
-      { label: 'Protect PDF', href: '/protect-pdf' },
-      { label: 'Redact PDF', href: '/redact-pdf' },
-      { label: 'Privacy & Files', href: '/privacy' },
-      { label: 'All Tools', href: '/tools' },
+      { id: 'protectPdf', href: '/protect-pdf' },
+      { id: 'redactPdf', href: '/redact-pdf' },
+      { id: 'privacyFiles', href: '/privacy' },
+      { id: 'allTools', href: '/tools' },
     ],
   },
 ];
 
 /** Footer bottom bar: the legal pages the Android app and app stores link to. */
 export const LEGAL_LINKS: NavItem[] = [
-  { label: 'Privacy Policy', href: '/privacy' },
-  { label: 'Terms of Use', href: '/terms' },
-  { label: 'Delete account', href: '/delete-account' },
+  { id: 'privacyPolicy', href: '/privacy' },
+  { id: 'termsOfUse', href: '/terms' },
+  { id: 'deleteAccount', href: '/delete-account' },
 ];

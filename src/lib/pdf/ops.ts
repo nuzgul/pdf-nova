@@ -22,6 +22,7 @@ import {
   type PDFPage,
 } from 'pdf-lib';
 import {
+  IMAGE_WATERMARK_MARGIN,
   MM_TO_PT,
   normalizeRotation,
   PAGE_SIZES,
@@ -420,15 +421,26 @@ export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptio
   return save(doc);
 }
 
+export interface WatermarkImage {
+  bytes: Uint8Array;
+  /** PNG keeps its transparency; JPEG has none. Convert other formats first. */
+  type: 'image/png' | 'image/jpeg';
+}
+
 export interface WatermarkOptions {
-  text: string;
+  /** Text watermark. Ignored when `image` is set. */
+  text?: string;
+  /** Image watermark (a logo or stamp) instead of text. */
+  image?: WatermarkImage;
+  /** Image width as a fraction of the visual page width, 0.05–1 (default 0.4, or 0.2 when tiled). */
+  imageScale?: number;
   fontSize?: number;
   /** 0–1 */
   opacity?: number;
   /** Degrees counter-clockwise on the visual page. */
   angle?: number;
   color?: [number, number, number];
-  /** 'tile' repeats the text across the whole page. */
+  /** 'tile' repeats the mark across the whole page. */
   position?: 'center' | 'tile' | Position;
   /** 0-based pages; omit for all. */
   pages?: number[];
@@ -437,10 +449,20 @@ export interface WatermarkOptions {
 }
 
 export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions): Promise<Uint8Array> {
-  const text = options.text.trim();
-  if (!text) throw new PdfOpError('INVALID_INPUT', 'Enter the watermark text.');
+  const text = options.text?.trim() ?? '';
+  const image = options.image;
+  if (!image && !text) throw new PdfOpError('INVALID_INPUT', 'Enter the watermark text.');
   const doc = await loadPdf(bytes);
-  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  let picture: Awaited<ReturnType<PDFDocument['embedPng']>> | undefined;
+  if (image) {
+    try {
+      picture =
+        image.type === 'image/png' ? await doc.embedPng(image.bytes) : await doc.embedJpg(image.bytes);
+    } catch {
+      throw new PdfOpError('UNSUPPORTED', 'The watermark image could not be read. Use a PNG or JPG file.');
+    }
+  }
+  const font = picture ? undefined : await doc.embedFont(StandardFonts.HelveticaBold);
   const size = options.fontSize ?? 48;
   const opacity = Math.min(1, Math.max(0.05, options.opacity ?? 0.2));
   const angle = options.angle ?? 45;
@@ -454,18 +476,36 @@ export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions)
     const page = doc.getPage(i);
     const box = visualBox(page);
     const label = text.replaceAll('{n}', String(i + 1)).replaceAll('{date}', date);
-    const w = font.widthOfTextAtSize(label, size);
-    const h = size * 0.7;
-    // Draw the label so its centre lands on the visual point (cx, cy).
+    // Size of the mark before rotation, in visual points.
+    let w: number;
+    let h: number;
+    if (picture) {
+      const fraction = Math.min(1, Math.max(0.05, options.imageScale ?? (position === 'tile' ? 0.2 : 0.4)));
+      w = box.visualWidth * fraction;
+      h = (w * picture.height) / picture.width;
+    } else {
+      w = font!.widthOfTextAtSize(label, size);
+      h = size * 0.7;
+    }
+    // Draw the mark so its centre lands on the visual point (cx, cy).
     const drawAt = (cx: number, cy: number) => {
       const vx = cx - (Math.cos(rad) * w) / 2 + (Math.sin(rad) * h) / 2;
       const vy = cy - (Math.sin(rad) * w) / 2 - (Math.cos(rad) * h) / 2;
       const { x, y } = toUserSpace(box, vx, vy);
-      page.drawText(label, { x, y, size, font, color, opacity, rotate: degrees(box.rotation + angle) });
+      const rotate = degrees(box.rotation + angle);
+      if (picture) page.drawImage(picture, { x, y, width: w, height: h, rotate, opacity });
+      else page.drawText(label, { x, y, size, font, color, opacity, rotate });
     };
+    // Bounding box of the rotated image mark.
+    const bw = w * Math.abs(Math.cos(rad)) + h * Math.abs(Math.sin(rad));
+    const bh = w * Math.abs(Math.sin(rad)) + h * Math.abs(Math.cos(rad));
     if (position === 'tile') {
-      const stepX = Math.max(w * Math.abs(Math.cos(rad)) + size * 2, size * 4);
-      const stepY = Math.max(w * Math.abs(Math.sin(rad)) + size * 2.5, size * 3);
+      const stepX = picture
+        ? Math.max(bw * 1.5, 24)
+        : Math.max(w * Math.abs(Math.cos(rad)) + size * 2, size * 4);
+      const stepY = picture
+        ? Math.max(bh * 1.5, 24)
+        : Math.max(w * Math.abs(Math.sin(rad)) + size * 2.5, size * 3);
       for (let row = 0, cy = stepY / 2; cy < box.visualHeight + stepY / 2; row++, cy += stepY) {
         for (let cx = row % 2 ? stepX : stepX / 2; cx < box.visualWidth + stepX / 2; cx += stepX)
           drawAt(cx, cy);
@@ -474,11 +514,22 @@ export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions)
       drawAt(box.visualWidth / 2, box.visualHeight / 2);
     } else {
       const [vertical, horizontal] = position.split('-');
-      const pad = 36 + w / 2;
-      const cx =
-        horizontal === 'left' ? pad : horizontal === 'right' ? box.visualWidth - pad : box.visualWidth / 2;
-      const cy = vertical === 'top' ? box.visualHeight - 36 - size : 36 + size;
-      drawAt(cx, cy);
+      if (picture) {
+        const m = IMAGE_WATERMARK_MARGIN;
+        const cx =
+          horizontal === 'left'
+            ? m + bw / 2
+            : horizontal === 'right'
+              ? box.visualWidth - m - bw / 2
+              : box.visualWidth / 2;
+        drawAt(cx, vertical === 'top' ? box.visualHeight - m - bh / 2 : m + bh / 2);
+      } else {
+        const pad = 36 + w / 2;
+        const cx =
+          horizontal === 'left' ? pad : horizontal === 'right' ? box.visualWidth - pad : box.visualWidth / 2;
+        const cy = vertical === 'top' ? box.visualHeight - 36 - size : 36 + size;
+        drawAt(cx, cy);
+      }
     }
   }
   return save(doc);

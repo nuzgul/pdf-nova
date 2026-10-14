@@ -27,6 +27,15 @@ const BY_CODE: Record<string, string> = {
   LINKED_ACCOUNT_ALREADY_EXISTS: 'That account is already connected.',
   CREDENTIAL_ACCOUNT_NOT_FOUND:
     'This account has no password. Sign in with the provider you used to create it.',
+  INVALID_CODE: 'That code is not correct. Check your authenticator app and try again.',
+  INVALID_BACKUP_CODE: 'That backup code is not correct, or it was already used.',
+  INVALID_TWO_FACTOR_COOKIE: 'This step expired. Sign in again with your password.',
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: 'Too many wrong codes. Sign in again with your password.',
+  ACCOUNT_TEMPORARILY_LOCKED: 'Too many wrong codes. Please try again in a few minutes.',
+  TOTP_NOT_ENABLED: 'Two-factor sign-in is not set up yet. Start the set-up again.',
+  TOTP_ALREADY_ENABLED: 'Two-factor sign-in is already on.',
+  TWO_FACTOR_NOT_ENABLED: 'Two-factor sign-in is not on.',
+  PASSWORD_ALREADY_SET: 'This account already has a password. Use “Change password” instead.',
   INVALID_ORIGIN: 'This request did not come from the site. Reload the page and try again.',
   INVALID_REDIRECT: 'This request did not come from the site. Reload the page and try again.',
   CROSS_SITE_NAVIGATION_LOGIN_BLOCKED:

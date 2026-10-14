@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ServerEnv } from '@/lib/env';
 import { createAppleClientSecret } from './apple-secret';
 import {
+  appPathOf,
   isAppRedirect,
   publicAuthInfo,
   refererOutsideApp,
@@ -10,7 +11,7 @@ import {
   trustedOriginsFor,
 } from './config';
 import { LIMIT_TICKET_TTL_MS, readCookie, signLimitTicket, verifyLimitTicket } from './limit-ticket';
-import { SignInThrottle } from './signin-throttle';
+import { SignInThrottle, twoFactorThrottle } from './signin-throttle';
 
 const SECRET = 'x'.repeat(40);
 const env = (overrides: Partial<ServerEnv> = {}): ServerEnv => ({ NODE_ENV: 'production', ...overrides });
@@ -387,5 +388,90 @@ describe('refererOutsideApp', () => {
 
   it('never refuses at the domain root', () => {
     expect(refererOutsideApp('https://mwt-services.fr/anything', atRoot)).toBe(false);
+  });
+});
+
+describe('https://pdf-nova.com at the domain root', () => {
+  const site = { url: 'https://pdf-nova.com', basePath: '' };
+  const settings = settingsFor({ AUTH_SECRET: SECRET }, site);
+
+  it('serves the auth API at /api/auth with host-wide secure cookies', () => {
+    expect(settings).toMatchObject({
+      origin: 'https://pdf-nova.com',
+      basePath: '',
+      authPath: '/api/auth',
+      secureCookies: true,
+      allowLoopbackOrigins: false,
+    });
+  });
+
+  it('trusts the apex only: www redirects to it and is a different origin', () => {
+    expect(trustedOriginsFor(settings)).toEqual(['https://pdf-nova.com']);
+    expect(trustedOriginsFor(settings, new Request('https://www.pdf-nova.com/api/auth/ok'))).toEqual([
+      'https://pdf-nova.com',
+    ]);
+    expect(trustedOriginsFor(settings, new Request('http://localhost:3000/api/auth/ok'))).toEqual([
+      'https://pdf-nova.com',
+    ]);
+  });
+
+  it('accepts redirect targets that are paths of the site, and nothing on another host', () => {
+    for (const ok of ['/account', '/sign-in?twoFactor=1&next=%2Faccount', 'https://pdf-nova.com/account'])
+      expect(isAppRedirect(ok, settings), ok).toBe(true);
+    for (const bad of [
+      'https://www.pdf-nova.com/account',
+      'http://pdf-nova.com/account',
+      'https://pdf-nova.com.evil.example/',
+      'https://pdf-nova.com@evil.example/',
+      '//evil.example',
+      '/\\evil.example',
+      'javascript:alert(1)',
+    ])
+      expect(isAppRedirect(bad, settings), bad).toBe(false);
+  });
+
+  it('has no sibling apps to guard against, so no Referer is refused on the same origin', () => {
+    expect(refererOutsideApp('https://pdf-nova.com/anything', settings)).toBe(false);
+    expect(refererOutsideApp(null, settings)).toBe(false);
+  });
+});
+
+describe('appPathOf (where a provider sign-in was heading)', () => {
+  const atRoot = settingsFor({ AUTH_SECRET: SECRET }, root);
+  const inFolder = settingsFor({ AUTH_SECRET: SECRET });
+
+  it('returns the page without the base path, query kept', () => {
+    expect(appPathOf('/account?tab=security', atRoot)).toBe('/account?tab=security');
+    expect(appPathOf('https://mwt-services.fr/account', atRoot)).toBe('/account');
+    expect(appPathOf('/pdf-nova/account?x=1', inFolder)).toBe('/account?x=1');
+    expect(appPathOf('https://mwt-services.fr/pdf-nova/merge-pdf', inFolder)).toBe('/merge-pdf');
+    expect(appPathOf('/pdf-nova', inFolder)).toBe('/');
+  });
+
+  it('returns null for anything that is not a page of this app', () => {
+    expect(appPathOf('https://evil.example/account', atRoot)).toBeNull();
+    expect(appPathOf('/kachouri/', inFolder)).toBeNull();
+    expect(appPathOf('//evil.example', atRoot)).toBeNull();
+    expect(appPathOf('', atRoot)).toBeNull();
+  });
+});
+
+describe('twoFactorThrottle', () => {
+  it('allows 10 wrong codes an hour per account, counted per user id', () => {
+    const t0 = 5_000_000;
+    for (let i = 0; i < 9; i++) twoFactorThrottle.recordFailure('user-a', t0 + i);
+    expect(twoFactorThrottle.retryAfter('user-a', t0 + 10)).toBe(0);
+    twoFactorThrottle.recordFailure('user-a', t0 + 10);
+    expect(twoFactorThrottle.retryAfter('user-a', t0 + 20)).toBeGreaterThan(3500);
+    expect(twoFactorThrottle.retryAfter('user-b', t0 + 20)).toBe(0);
+    // Still blocked after the 15 minutes of the sign-in throttle, free after the hour.
+    expect(twoFactorThrottle.retryAfter('user-a', t0 + 16 * 60 * 1000)).toBeGreaterThan(0);
+    expect(twoFactorThrottle.retryAfter('user-a', t0 + 61 * 60 * 1000)).toBe(0);
+    twoFactorThrottle.recordSuccess('user-a');
+  });
+
+  it('is one counter for the whole process, even when the module is loaded twice', () => {
+    const shared = (globalThis as { __pdfNovaTwoFactorThrottle?: unknown }).__pdfNovaTwoFactorThrottle;
+    expect(shared).toBe(twoFactorThrottle);
   });
 });

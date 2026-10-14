@@ -21,8 +21,12 @@ const MAX_ENTRIES = 20_000;
 export class SignInThrottle {
   private readonly counter: WindowCounter;
 
-  constructor(maxEntries = MAX_ENTRIES) {
-    this.counter = new WindowCounter(WINDOW_MS, maxEntries);
+  constructor(
+    maxEntries = MAX_ENTRIES,
+    private readonly maxFailures = MAX_FAILURES,
+    windowMs = WINDOW_MS,
+  ) {
+    this.counter = new WindowCounter(windowMs, maxEntries);
   }
 
   private key(email: string): string {
@@ -31,7 +35,7 @@ export class SignInThrottle {
 
   /** Seconds to wait before this email may try again, or 0 when it may. */
   retryAfter(email: string, now = Date.now()): number {
-    return this.counter.retryAfter(this.key(email), MAX_FAILURES, now);
+    return this.counter.retryAfter(this.key(email), this.maxFailures, now);
   }
 
   recordFailure(email: string, now = Date.now()): void {
@@ -44,3 +48,16 @@ export class SignInThrottle {
 }
 
 export const signInThrottle = new SignInThrottle();
+
+/**
+ * Wrong two-factor codes per account (keyed by user id): 10 an hour, on top of Better Auth's own limits
+ * (5 per challenge, then a 15-minute account lock after 10 in a row). Someone who already has the password
+ * can therefore try about 240 codes a day instead of about 960. Shared by the Better Auth hooks and the
+ * "turn off two-factor" route, which Next.js may load as separate module copies, hence globalThis.
+ */
+const globalState = globalThis as typeof globalThis & { __pdfNovaTwoFactorThrottle?: SignInThrottle };
+export const twoFactorThrottle = (globalState.__pdfNovaTwoFactorThrottle ??= new SignInThrottle(
+  MAX_ENTRIES,
+  10,
+  60 * 60 * 1000,
+));

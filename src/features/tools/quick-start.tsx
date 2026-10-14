@@ -1,6 +1,6 @@
 import { Icon } from '@/components/icons/Icon';
+import type { LocalizedTools } from '@/i18n/dictionaries';
 import type { QuickStartSuggestion } from './components/QuickStartDropzone';
-import { getTool } from './registry';
 
 /** Tools offered after a file is dropped on a quick-start dropzone, in priority order. */
 const SUGGESTED = [
@@ -16,10 +16,10 @@ const SUGGESTED = [
   'image-to-pdf',
 ];
 
-/** Only working, in-browser tools are suggested (server-side; icons pre-rendered). */
-export function quickStartSuggestions(): QuickStartSuggestion[] {
+/** Only working, in-browser tools are suggested (server-side; icons pre-rendered, names in the page's language). */
+export function quickStartSuggestions(tools: LocalizedTools): QuickStartSuggestion[] {
   return SUGGESTED.flatMap((slug) => {
-    const t = getTool(slug);
+    const t = tools.get(slug);
     if (!t || t.status !== 'live' || t.processing !== 'local') return [];
     return [
       {

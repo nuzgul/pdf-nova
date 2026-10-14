@@ -18,19 +18,53 @@ owner's OK**.
   can't reuse another session's server). Worktree has its own `node_modules` (`npm ci`): Turbopack rejects a junction.
 - Next: owner reviews the text (not lawyer-reviewed) → lead merges `legal-pages` → deploy → then Play Console (privacy
   URL, account-deletion URL, Data safety) and AdMob GDPR message with `https://pdf-nova.com/privacy`.
+## ▶ CURRENT STATE (2026-10-14) — read first
+
+Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md` (silent work, one short final report).
+
+- **Live:** https://pdf-nova.com = `f9fadeb` (Edit Text R1, theme, logo) built at the domain root; old
+  mwt-services.fr/pdf-nova 301s there. Details: section "2026-10-14: PDF NOVA now lives at…" below.
+- **Merged on `claude/inspiring-galileo-9g9wm8`, NOT deployed** (unit 980+ pass, typecheck/lint clean): i18n phase 1
+  (`src/app/[lang]`, `src/proxy.ts`, `src/i18n/**`, docs/I18N.md; en + fr complete, es/de/it/ar skeletons),
+  4 new tools (extract-pdf-images, pdf-to-csv, read-pdf-aloud, image watermark), accounts + 2FA/TOTP replay fix +
+  set-password (docs/ACCOUNTS.md), Edit Text R2 (real text removal, overflow modes, Arabic save, rotated text),
+  contact@/support@pdf-nova.com links marked "[PDF NOVA website]" (src/lib/contact.ts).
+- **Pending:** translator helpers for es/de/it/ar (instructions in docs/I18N.md; then set `LOCALE_READY`), phase-2
+  i18n (inner tool controls, account forms), full e2e on a production build, then deploy with the owner's OK.
+- **Blocked on owner:** SMTP password for accounts (mailboxes contact@ / support@pdf-nova.com exist; owner puts
+  SMTP_* + AUTH_SECRET in the server `.env`), OAuth keys, AI key/billing, Search Console for pdf-nova.com.
+- Helper worktrees: `.claude/worktrees/agent-*` (merged; remove the node_modules junction first if any).
+
+## ▶ 2026-10-14: i18n phase 1 done on branch `worktree-agent-a70ff01112264352a` (not merged, not deployed)
+
+- Six languages, English unprefixed and unchanged, `/fr/…` etc.; `/en/…` 308s; unknown prefixes 404. All pages moved
+  to `src/app/[lang]/` + `src/proxy.ts`. **Merge note:** pages the other helpers add under `src/app/(site|workspace)`
+  must move to `src/app/[lang]/…`; new tools appear in English until `npm run i18n:extract` + translation;
+  `src/features/account/*` still imports `next/link` (switch to `@/i18n/Link` after the accounts merge).
+- French complete (589 UI + 972 tool strings); es/de/it/ar are skeletons (`LOCALE_READY` false → noindex, no hreflang).
+  OG cards moved to `/og/<slug>.png` (English). Full design, rules and the translator workflow: **`docs/I18N.md`**.
+- Verified: typecheck, lint, 867+ unit tests, `i18n:check`; e2e i18n 7/7 (root and `/pdf-nova` builds), seo 7/7,
+  home-design, responsive.mobile, theme, merge/split/organize/workspace/document-session all pass; base-path 5/6
+  (OCR download = known local Kaspersky issue); `check:bundles` ok, no French text in client chunks.
+- **Next:** translator helpers for es/de/it/ar (I18N.md "Translator workflow"), then flip `LOCALE_READY`; phase 2 =
+  workspace controls, account forms, dashboard/files/settings.
 
 ## ▶ 2026-10-14 (later): IN PROGRESS — 4 helper worktrees (`.claude/worktrees/agent-*`, branches `worktree-agent-*`)
 
 Owner: "continue working on account system and register and rest of the tools … also the language switch for all 6
 languages". Decisions (asked in chat): languages **en, fr, es, de, it, ar** (Arabic RTL); URLs **/fr/merge-pdf** etc.,
 English unprefixed and unchanged; accounts stay OFF live until the owner sets up SMTP.
+
 1. i18n architecture + English extraction + French (Opus) → then per-language translator helpers for es/de/it/ar
    (from the English source; `npm run i18n:check`), then Arabic RTL review.
 2. New local tools (Sonnet): extract-pdf-images, pdf-to-csv, read-pdf-aloud, image watermark. NOT built: web page →
    PDF (SSRF risk, needs a design), cloud drives (need accounts + OAuth apps), AI tools (owner deferred AI keys/billing).
-3. Accounts (Sonnet): TOTP 2FA + backup codes, set password for social-only users, docs/env for pdf-nova.com.
+3. Accounts (Sonnet) — DONE on its branch (not merged/deployed): TOTP 2FA + backup codes (also guards provider
+   sign-ins; disable needs password + code), "add a password" for provider-only accounts, pdf-nova.com docs/env and the
+   owner's go-live checklist (SMTP at OVH, AUTH_SECRET, OAuth apps) — all in `docs/ACCOUNTS.md`. Warning for deploy: after
+   2FA exists, never change `AUTH_SECRET` (it also encrypts the 2FA secrets). New dependency: `qrcode-generator`.
 4. Edit Text release 2 (Opus): S26 real text removal, S21 overflow modes, S23 Arabic on save, S22 rotated, S14 preview.
-Each helper commits on its branch; the lead merges, runs the full suite, and asks the owner before deploying.
+   Each helper commits on its branch; the lead merges, runs the full suite, and asks the owner before deploying.
 
 ## ▶ 2026-10-14: PDF NOVA now lives at https://pdf-nova.com (owner request, done and verified)
 
@@ -66,6 +100,7 @@ Owner's words: "fix the rest than stop until i setup mails". Everything fixable 
 NOT deployed.
 
 **Accounts deploy, in this order (ask the owner's OK before any server command):**
+
 1. Owner gives SMTP details (host, port, user, password, from address) — see `docs/ACCOUNTS.md` "Email (SMTP)".
    Owner should also have rotated the Kachouri WP DB password + salts (shared domain; ACCOUNTS.md "Shared domain").
 2. On the server, add to `/var/www/pdf-nova/.env` (chmod 600): `AUTH_SECRET` (`openssl rand -base64 48`), `SMTP_*`,
@@ -75,7 +110,7 @@ NOT deployed.
    (now mounts volume `auth_data` at `/app/data`; migration runs at start), wait for `^EXIT=`.
 4. Live checks (Opus security review checklist, ACCOUNTS.md deploy checklist): `/pdf-nova/api/health` shows
    `accounts.configured:true`; sign-in cookie `__Secure-pdfnova.session_token; Path=/pdf-nova; HttpOnly; Secure;
-   SameSite=Lax`; spoofed `X-Forwarded-For: 6.6.6.6` does not appear as the session IP; 11 fast wrong sign-ins → 429;
+SameSite=Lax`; spoofed `X-Forwarded-For: 6.6.6.6` does not appear as the session IP; 11 fast wrong sign-ins → 429;
    reset/verify links point to `https://mwt-services.fr/pdf-nova/api/auth/...`; no `[auth] could not start` in the
    container log; base-path.spec against live (recipe below) + `account.spec` flows by hand.
 5. Recommended later: own subdomain (e.g. pdf.mwt-services.fr) — the only full fix for sibling-app scripts.
