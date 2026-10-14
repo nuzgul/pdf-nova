@@ -248,8 +248,11 @@
 .tool-marquee-track {
   display: flex;
   width: max-content;
-  animation: tool-marquee 160s linear infinite;
   will-change: transform;
+}
+/* The looping copy is added after hydration; until then one still copy shows the same first frame. */
+.tool-marquee-track[data-loop] {
+  animation: tool-marquee 160s linear infinite;
 }
 .tool-marquee:hover .tool-marquee-track,
 .tool-marquee:focus-within .tool-marquee-track {
@@ -261,12 +264,19 @@
   /* Same as the gap, so the seam between the two copies is invisible. */
   padding-inline-end: 0.75rem;
 }
+/* One short class instead of the same long utility list on 48 links (twice: HTML + RSC payload). */
+@layer components {
+  .tool-chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-hairline bg-surface-container-lowest px-4 py-2 text-label-md whitespace-nowrap text-on-surface shadow-sm transition-colors hover:border-primary-container hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container;
+    font-family: var(--font-display);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .tool-marquee {
     overflow-x: auto;
     mask-image: none;
   }
-  .tool-marquee-track {
+  .tool-marquee-track[data-loop] {
     animation: none;
   }
   .tool-marquee-row[aria-hidden='true'] {
