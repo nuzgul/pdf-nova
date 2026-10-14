@@ -34,7 +34,8 @@ owner's OK**.
 
 Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md` (silent work, one short final report).
 
-- **Live:** https://pdf-nova.com = `f9fadeb` (Edit Text R1, theme, logo) built at the domain root; old
+- **Live:** https://pdf-nova.com = branch `deploy-legal` @ `f8ad499` (= `f9fadeb` + legal pages + contact links; deployed by
+  the "Legal pages" session), built at the domain root; SSH key is now `~/.ssh/saber_vps`; old
   mwt-services.fr/pdf-nova 301s there. Details: section "2026-10-14: PDF NOVA now lives at…" below.
 - **Merged on `claude/inspiring-galileo-9g9wm8`, NOT deployed** (unit 980+ pass, typecheck/lint clean): i18n phase 1
   (`src/app/[lang]`, `src/proxy.ts`, `src/i18n/**`, docs/I18N.md; en + fr complete, es/de/it/ar skeletons),
