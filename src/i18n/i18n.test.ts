@@ -124,7 +124,8 @@ describe('dictionaries', () => {
         mismatched: [],
       });
     }
-  });
+    // Loads every locale's tool files: slow on the first (cold) transform.
+  }, 30_000);
 
   it('localizes tools field by field and keeps English where a translation is missing', async () => {
     const merge = getTool('merge-pdf')!;
