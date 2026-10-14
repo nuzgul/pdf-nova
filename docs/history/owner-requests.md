@@ -1957,3 +1957,11 @@ Done: light/dark theme + new logo/icons, deployed live the same day (owner appro
 
 Done: Edit Text release 1 deployed live (owner OK); account system built (Better Auth), reviewed, security-fixed,
 merged — NOT deployed, waiting for the owner's SMTP setup.
+
+### 2026-10-14
+
+The owner pasted a full brief to map https://pdf-nova.com (bought in a different OVH account) to the existing site at
+https://mwt-services.fr/pdf-nova on the same VPS: real domain mapping (not a redirect/iframe), DNS for apex + www,
+Let's Encrypt with renewal, canonical apex, 301s from the old folder with path/query, SEO files updated, backups and
+rollback, no impact on other sites, then a concise report. "its on chrome ovh logged in u can use it".
+Done the same day (see HANDOFF top).

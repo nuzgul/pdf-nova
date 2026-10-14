@@ -1,5 +1,32 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-14: PDF NOVA now lives at https://pdf-nova.com (owner request, done and verified)
+
+- **DNS** (OVH account of pdf-nova.com, zone edited in Chrome): `pdf-nova.com` and `www` → A `51.77.230.138` and
+  AAAA `2001:41d0:404:200::5771`. MX/SPF (OVH mail), NS and `ftp` CNAME untouched; the OVH welcome-page TXT markers
+  (`1|www.pdf-nova.com`, `3|welcome`) are left in place and are inert.
+- **Server:** app rebuilt at the domain root (`.env`: `NEXT_PUBLIC_SITE_URL=https://pdf-nova.com`,
+  `NEXT_PUBLIC_BASE_PATH=` empty; code still `f9fadeb`). Apache: `sites-available/pdf-nova.com.conf` (HTTP: ACME
+  webroot `/var/www/letsencrypt` + 301 to https apex) and `pdf-nova.com-le-ssl.conf` (apex proxies to 127.0.0.1:3107,
+  www 301 → apex). `mwt-services-le-ssl.conf` now includes `/etc/apache2/pdf-nova-redirect.conf`
+  (`RedirectMatch 301 ^/pdf-nova(/.*)?$ https://pdf-nova.com$1`, query kept) instead of the old proxy file.
+  Copies: `deploy/apache-pdf-nova.com.conf`. Cert `pdf-nova.com` (+www), webroot, deploy-hook reloads Apache,
+  certbot.timer renews. `Sitemap:` line for /pdf-nova removed from `/var/www/html/robots.txt`.
+- **Backups / rollback** (root-only, `/root/`): `apache2-before-pdf-nova-com-20261014-160953.tgz`,
+  `pdf-nova.env.before-pdf-nova-com-20261014-160953`, `robots.txt.before-pdf-nova-com-20261014-160953`. Rollback =
+  restore the .env, put the `Include /etc/apache2/pdf-nova-proxy.conf` line back, a2dissite the two pdf-nova.com
+  sites, `docker compose -f compose.shared.yml up -d --build`, reload Apache.
+- **Verified:** apex/www/http/old-URL redirects (single 301, path+query kept), 44 sitemap URLs on pdf-nova.com,
+  canonical/og:url on pdf-nova.com, assets/API 200, IPv6 200, HSTS with includeSubDomains (root build), mwt-services.fr
+  and /kachouri unchanged. Live e2e (seo, merge, theme, OCR, home): 19 passed; 3 failed only because the tests are
+  newer than the deployed code or assume no Gotenberg (/account not deployed; PDF/A indexable live) + one stale
+  form-builder sitemap rule (fixed in `seo.spec.ts`).
+- **Owner, manual:** Google Search Console — add the `pdf-nova.com` property (DNS TXT), submit
+  `https://pdf-nova.com/sitemap.xml`; the old /pdf-nova folder can't use "Change of address" (folder, not a domain), the
+  301s carry it. FTP (port 21) stays closed by the firewall since 2026-10-03; SFTP on port 22 works as before.
+- **Accounts** now run on their own domain → the "shared domain" risk in ACCOUNTS.md goes away once deployed there
+  (OAuth callback URLs: `https://pdf-nova.com/api/auth/callback/<provider>`).
+
 ## ▶ PAUSED 2026-10-10 — waiting for the owner's email (SMTP) setup. When the owner says "proceed":
 
 Owner's words: "fix the rest than stop until i setup mails". Everything fixable is fixed, merged and pushed

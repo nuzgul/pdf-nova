@@ -140,7 +140,7 @@ test('sitemap and robots advertise only crawlable, canonical, usable pages', asy
   for (const path of [...PUBLIC_PAGES, ...LIVE_TOOLS]) {
     expect(urls).toContain(new URL(path, canonicalOrigin).href);
   }
-  for (const path of [...PRIVATE_PAGES, '/pdf-form-builder']) {
+  for (const path of PRIVATE_PAGES) {
     expect(urls).not.toContain(new URL(path, canonicalOrigin).href);
   }
   const titles = new Set<string>();
