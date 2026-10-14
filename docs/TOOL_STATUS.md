@@ -56,6 +56,12 @@ remain unverified. OCR startup failure/cancellation recovery passes production b
   fixture's 90° and 30° lines rewritten in their own font at the original origin ±0.5 pt and angle ±0.05°,
   originals no longer extractable, verify-export checks them, 0 pixels changed outside the turned boxes); e2e
   `editor-rotated.spec` (30° text at 125 % zoom, saved angle/origin/size).
+- **S14 exact-font preview (verified):** an EXACT replacement is previewed (SVG text and the typing textarea) in
+  the face pdf.js loaded for the embedded font (CSS family = pdf.js loaded name; pdf.js adds Unicode entries
+  to its cmap for glyphs with a unique Unicode). e2e `editor-exact-font.spec`: an unchanged lift of a Pacifico
+  subset correlates 0.87 with the canvas render at 4×4-block level against 0.55 for Helvetica in the same place.
+  Limit: glyphs pdf.js keeps only in its private-use range fall back to the next face in the preview (the
+  export still writes the original codes).
 
 ## Live-server deployment, Gotenberg verified — 2026-10-02
 
