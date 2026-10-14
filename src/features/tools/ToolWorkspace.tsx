@@ -49,6 +49,12 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
     ssr: false,
   }),
   'pdf-to-text': dynamic(() => import('@/features/pdf-to-text/PdfToTextWorkspace'), { loading, ssr: false }),
+  'extract-images': dynamic(() => import('@/features/extract-images/ExtractImagesWorkspace'), {
+    loading,
+    ssr: false,
+  }),
+  'pdf-to-csv': dynamic(() => import('@/features/pdf-to-csv/PdfToCsvWorkspace'), { loading, ssr: false }),
+  'read-aloud': dynamic(() => import('@/features/read-aloud/ReadAloudWorkspace'), { loading, ssr: false }),
   metadata: dynamic(() => import('@/features/metadata/MetadataWorkspace'), { loading, ssr: false }),
   editor: dynamic(() => import('@/features/editor/EditorWorkspace'), { loading, ssr: false }),
   ocr: dynamic(() => import('@/features/ocr/OcrWorkspace'), { loading, ssr: false }),

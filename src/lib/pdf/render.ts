@@ -70,6 +70,38 @@ export function openPdf(file: Blob): Promise<OpenResult> {
   return entry;
 }
 
+export type OpenImagesResult =
+  | { ok: true; doc: PDFDocumentProxy; pdfjs: PdfJs }
+  | { ok: false; reason: 'encrypted' | 'invalid' | 'unsupported-browser' };
+
+/**
+ * Open a PDF to take its pictures out (Extract images). Not cached: the caller destroys `doc.loadingTask`.
+ * pdf.js is told to return plain pixel arrays instead of canvas bitmaps — alpha and colours then come out
+ * exactly as the PDF defines them, with no premultiplied-alpha rounding — and to drop pictures over
+ * `maxPixels` rather than decode them.
+ */
+export async function openPdfForImages(file: Blob, maxPixels: number): Promise<OpenImagesResult> {
+  let pdfjs: PdfJs;
+  try {
+    pdfjs = await loadPdfJs();
+  } catch {
+    return { ok: false, reason: 'unsupported-browser' };
+  }
+  try {
+    const data = new Uint8Array(await file.arrayBuffer());
+    const doc = await pdfjs.getDocument({
+      data,
+      ...ASSET_OPTIONS(),
+      isOffscreenCanvasSupported: false,
+      isImageDecoderSupported: false,
+      maxImageSize: maxPixels,
+    }).promise;
+    return { ok: true, doc, pdfjs };
+  } catch (err) {
+    return { ok: false, reason: (err as Error)?.name === 'PasswordException' ? 'encrypted' : 'invalid' };
+  }
+}
+
 /** Release pdf.js resources for a file. */
 export async function closePdf(file: Blob): Promise<void> {
   const entry = cache.get(file);
