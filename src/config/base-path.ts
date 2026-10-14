@@ -18,6 +18,14 @@ export function withBasePath(path: string): string {
   return BASE_PATH + path;
 }
 
+/**
+ * Base URL of a public/vendor folder, versioned by the lockfile so it can be cached as immutable:
+ * `tessdata` → `/vendor/tessdata/v/<version>` (next.config rewrites it back to /vendor/tessdata).
+ */
+export function vendorPath(dir: string): string {
+  return withBasePath(`/vendor/${dir}/v/${process.env.VENDOR_VERSION ?? 'dev'}`);
+}
+
 /** `/pdf-nova/merge-pdf` → `/merge-pdf` (for router.push, which adds the prefix itself). */
 export function stripBasePath(pathname: string): string {
   if (!BASE_PATH) return pathname;

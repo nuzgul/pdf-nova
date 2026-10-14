@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { NextConfig } from 'next';
 import { normalizeBasePath } from './src/config/base-path';
 
@@ -47,6 +49,24 @@ const securityHeaders = [
     : []),
 ];
 
+/**
+ * public/vendor is copied from npm packages (scripts/copy-vendor-assets.mjs), so its content only changes with
+ * the lockfile. Client code requests it under /vendor/<dir>/v/<this>/… (see vendorPath), which lets browsers
+ * keep it for a year and still fetch new files after a dependency update.
+ */
+const vendorVersion = (() => {
+  try {
+    return createHash('sha256').update(readFileSync('package-lock.json')).digest('hex').slice(0, 10);
+  } catch {
+    return 'dev'; // standalone runtime: the value was already inlined into the client code at build time
+  }
+})();
+
+/** Non-hashed public files: fresh for a day, then served from cache while revalidating for a month. */
+const revalidatingCache = [
+  { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' },
+];
+
 const nextConfig: NextConfig = {
   // The Docker image runs the minimal standalone server (see Dockerfile); `npm start` stays as is.
   ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
@@ -63,8 +83,20 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
+  env: { VENDOR_VERSION: vendorVersion },
+  async rewrites() {
+    return [{ source: '/vendor/:dir/v/:version/:path*', destination: '/vendor/:dir/:path*' }];
+  },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/:dir(images|fonts)/:path*', headers: revalidatingCache },
+      { source: '/icon-:size(\\d+).png', headers: revalidatingCache },
+      {
+        source: '/vendor/:dir/v/:version/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+    ];
   },
 };
 

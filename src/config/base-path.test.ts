@@ -35,8 +35,10 @@ describe('URLs under a base path', () => {
   }
 
   it('prefixes paths and builds canonical URLs without a trailing slash on the home page', async () => {
-    const { withBasePath, stripBasePath, absoluteUrl, siteConfig } = await load('/pdf-nova');
+    const { withBasePath, vendorPath, stripBasePath, absoluteUrl, siteConfig } = await load('/pdf-nova');
     expect(withBasePath('/vendor/qpdf/qpdf.wasm')).toBe('/pdf-nova/vendor/qpdf/qpdf.wasm');
+    // next.config rewrites /vendor/<dir>/v/<version>/… to /vendor/<dir>/… and caches it as immutable.
+    expect(vendorPath('qpdf')).toBe('/pdf-nova/vendor/qpdf/v/dev');
     expect(stripBasePath('/pdf-nova/merge-pdf')).toBe('/merge-pdf');
     expect(stripBasePath('/pdf-nova')).toBe('/');
     expect(stripBasePath('/pdf-novax')).toBe('/pdf-novax');
