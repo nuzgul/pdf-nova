@@ -8,8 +8,8 @@
     "src/lib/empty-module.ts",
     "tests/stubs/server-only.ts"
   ],
-  "project": ["src/**/*.{ts,tsx}", "scripts/**", "tests/**"],
-  "ignoreDependencies": ["@tesseract.js-data/.*", "@material-symbols/svg-400", "tailwindcss", "@next/env"],
+  "project": ["src/**/*.{ts,tsx,css}", "scripts/**", "tests/**"],
+  "ignoreDependencies": ["@tesseract.js-data/.*", "@material-symbols/svg-400", "@next/env"],
   "ignoreBinaries": ["pgrep"],
   "ignoreIssues": { "src/components/icons/paths.ts": ["exports", "types"] }
 }
