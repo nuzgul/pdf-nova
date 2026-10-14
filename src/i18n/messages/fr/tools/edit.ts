@@ -62,8 +62,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Can I edit the existing text in a PDF?
         q: 'Puis-je modifier le texte existant d’un PDF ?',
-        // You can replace a line of existing text: the original line is covered with white and your new text is placed on top in a matching standard font. The original text stays in the file underneath, so use Redact PDF when content must be removed permanently.
-        a: 'Vous pouvez remplacer une ligne de texte existante : la ligne d’origine est recouverte de blanc et votre nouveau texte est placé par-dessus, dans une police standard équivalente. Le texte d’origine reste dans le fichier en dessous ; utilisez donc l’outil Caviarder un PDF lorsque du contenu doit être supprimé définitivement.',
+        // Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.
+        a: 'Oui. Cliquez sur un texte pour modifier tout son paragraphe. Votre nouveau texte utilise la police du PDF lorsqu’elle contient tous les caractères, sinon une police équivalente ou la plus proche disponible (l’éditeur indique laquelle). À l’enregistrement, le texte d’origine est supprimé de la page ; lorsque ce n’est pas sûr (par exemple un texte dans un objet de page partagé), il est recouvert à la place et reste dans le fichier en dessous, et l’éditeur vous le signale.',
       },
     ],
   },
@@ -125,8 +125,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Is the old text removed?
         q: 'L’ancien texte est-il supprimé ?',
-        // No — editing covers the original text in the page colour and places your text on top, so the page looks updated but the original text is still in the file (it can be selected or extracted). Use Redact PDF to remove content permanently.
-        a: 'Non. La modification recouvre le texte d’origine avec la couleur de la page et place votre texte par-dessus : la page semble mise à jour, mais le texte d’origine reste dans le fichier (il peut être sélectionné ou extrait). Utilisez l’outil Caviarder un PDF pour supprimer définitivement du contenu.',
+        // Usually yes: when you save, the original text of a paragraph you replaced is removed from the page content, so it can no longer be selected, searched or extracted. Text the editor cannot rewrite safely (inside a shared page object, text that also clips the page, or fonts it cannot read) is covered in the page colour instead and stays in the file underneath — the editor says “Covered, original kept underneath” before you save. Use Redact PDF when content must be removed permanently from images too.
+        a: 'En général, oui : à l’enregistrement, le texte d’origine du paragraphe remplacé est supprimé du contenu de la page ; il ne peut plus être sélectionné, recherché ni extrait. Le texte que l’éditeur ne peut pas réécrire en toute sécurité (dans un objet de page partagé, texte qui sert aussi de masque, ou police illisible) est recouvert de la couleur de la page et reste dans le fichier en dessous — l’éditeur l’indique avant l’enregistrement (« Covered, original kept underneath »). Utilisez Caviarder un PDF lorsque le contenu doit aussi être supprimé définitivement des images.',
       },
     ],
   },

@@ -43,7 +43,7 @@ const tools: Record<string, ToolText> = {
       },
       {
         q: 'Can I edit the existing text in a PDF?',
-        a: 'You can replace a line of existing text: the original line is covered with white and your new text is placed on top in a matching standard font. The original text stays in the file underneath, so use Redact PDF when content must be removed permanently.',
+        a: 'Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.',
       },
     ],
   },
@@ -85,7 +85,7 @@ const tools: Record<string, ToolText> = {
       },
       {
         q: 'Is the old text removed?',
-        a: 'No — editing covers the original text in the page colour and places your text on top, so the page looks updated but the original text is still in the file (it can be selected or extracted). Use Redact PDF to remove content permanently.',
+        a: 'Usually yes: when you save, the original text of a paragraph you replaced is removed from the page content, so it can no longer be selected, searched or extracted. Text the editor cannot rewrite safely (inside a shared page object, text that also clips the page, or fonts it cannot read) is covered in the page colour instead and stays in the file underneath — the editor says “Covered, original kept underneath” before you save. Use Redact PDF when content must be removed permanently from images too.',
       },
     ],
   },
