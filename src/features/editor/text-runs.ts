@@ -47,7 +47,7 @@ async function withDocument<T>(file: Blob, run: (token: string, bytes: Uint8Arra
 }
 
 /** Text shows, fonts and colours of one page, or null when the file cannot be scanned. */
-export async function scanPageStyles(file: Blob, pageIndex: number): Promise<PageScan | null> {
+async function scanPageStyles(file: Blob, pageIndex: number): Promise<PageScan | null> {
   if (file.size > MAX_SCAN_BYTES) return null;
   try {
     return await withDocument(file, (token, bytes) => runPdfTask('scanPageText', token, pageIndex, bytes));
@@ -115,7 +115,7 @@ export async function textRunsFromPage(
  * with a glyph on its lines must be one remove-text.ts can rewrite. The export decides again on the real file
  * and reports any paragraph it had to cover after all.
  */
-export function removalOf(p: TextParagraph, scan: PageScan | null): TextRemoval {
+function removalOf(p: TextParagraph, scan: PageScan | null): TextRemoval {
   const target: RemovalTarget = {
     x: p.x,
     y: p.y,

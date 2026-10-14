@@ -70,12 +70,6 @@ export function getTool(slug: string): ToolDefinition | undefined {
   return bySlug.get(slug);
 }
 
-export function requireTool(slug: string): ToolDefinition {
-  const tool = bySlug.get(slug);
-  if (!tool) throw new Error(`Unknown tool slug: ${slug}`);
-  return tool;
-}
-
 export function getCategory(id: ToolCategoryId): ToolCategory {
   const category = TOOL_CATEGORIES.find((c) => c.id === id);
   if (!category) throw new Error(`Unknown category: ${id}`);
@@ -84,10 +78,6 @@ export function getCategory(id: ToolCategoryId): ToolCategory {
 
 export function toolsInCategory(id: ToolCategoryId): ToolDefinition[] {
   return TOOLS.filter((t) => t.category === id);
-}
-
-export function relatedTools(tool: ToolDefinition): ToolDefinition[] {
-  return tool.related.map((slug) => requireTool(slug));
 }
 
 /** Homepage "Featured Document Utilities" in Stitch order. */

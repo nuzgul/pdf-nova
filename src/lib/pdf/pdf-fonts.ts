@@ -36,7 +36,7 @@ import {
 import { parseFontName, type ParsedFontName } from './font-names';
 
 export type FontSubtype = 'Type1' | 'MMType1' | 'TrueType' | 'Type3' | 'Type0' | 'unknown';
-export type EncodingKind =
+type EncodingKind =
   | 'winansi'
   | 'macroman'
   | 'standard'
@@ -658,7 +658,7 @@ function reuseIssue(d: PdfFontDescriptor): string | null {
 // ---------------------------------------------------------------------------
 
 /** Split shown bytes into character codes (1 or 2 bytes; a trailing odd byte is its own code). */
-export function splitCodes(d: PdfFontDescriptor, bytes: Uint8Array): { code: number; length: number }[] {
+function splitCodes(d: PdfFontDescriptor, bytes: Uint8Array): { code: number; length: number }[] {
   const out: { code: number; length: number }[] = [];
   if (d.bytesPerCode === 1) for (const b of bytes) out.push({ code: b, length: 1 });
   else
@@ -679,7 +679,7 @@ export function glyphWidth(d: PdfFontDescriptor, code: number): number {
 }
 
 /** Adapter for interpretContent's font callback. */
-export function fontMetrics(d: PdfFontDescriptor): FontMetrics {
+function fontMetrics(d: PdfFontDescriptor): FontMetrics {
   return { codes: (bytes) => splitCodes(d, bytes), width: (code) => glyphWidth(d, code) };
 }
 

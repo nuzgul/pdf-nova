@@ -8,7 +8,7 @@ import path from 'node:path';
  */
 
 /** Standard install locations, checked in order when LIBREOFFICE_PATH=auto. */
-export function sofficeCandidates(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): string[] {
+function sofficeCandidates(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): string[] {
   if (platform === 'win32') {
     const roots = [
       env.ProgramFiles,

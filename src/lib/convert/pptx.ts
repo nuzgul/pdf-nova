@@ -9,7 +9,7 @@ import { xmlText } from './xlsx';
  * boxes. Units are points; the writer converts to EMU.
  */
 
-export interface TextRunSpec {
+interface TextRunSpec {
   text: string;
   /** Font size in points. */
   size: number;
@@ -49,10 +49,10 @@ export interface DeckSpec {
   slides: SlideSpec[];
 }
 
-export const EMU_PER_POINT = 12_700;
+const EMU_PER_POINT = 12_700;
 /** PowerPoint accepts slide sides from 1 to 56 inches. */
-export const MIN_SLIDE_SIDE = 72;
-export const MAX_SLIDE_SIDE = 4032;
+const MIN_SLIDE_SIDE = 72;
+const MAX_SLIDE_SIDE = 4032;
 
 const emu = (pt: number) => Math.round(pt * EMU_PER_POINT);
 

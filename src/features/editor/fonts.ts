@@ -31,12 +31,7 @@ function metricsOf(asset: EmbeddedFont): Font {
  * The same font metrics the export uses (pdf-lib's, without kerning: a Tj shows no kerning), so the
  * editor wraps lines exactly where the saved PDF will.
  */
-export function measureFor(
-  font: FontFamily,
-  bold: boolean,
-  italic: boolean,
-  asset?: EmbeddedFont,
-): MeasureText {
+function measureFor(font: FontFamily, bold: boolean, italic: boolean, asset?: EmbeddedFont): MeasureText {
   if (asset) {
     const f = metricsOf(asset);
     return (text, size) =>
@@ -56,7 +51,7 @@ export function measureFor(
 }
 
 /** Whether a text object is written with the source PDF's own font (fontStatus 'exact'). */
-export function usesPdfFont(o: Pick<TextObject, 'fontStatus' | 'pdfFont'>): boolean {
+function usesPdfFont(o: Pick<TextObject, 'fontStatus' | 'pdfFont'>): boolean {
   return o.fontStatus === 'exact' && !!o.pdfFont?.glyphs;
 }
 

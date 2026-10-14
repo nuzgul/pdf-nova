@@ -20,7 +20,6 @@ const common: DeepPartial<Messages['common']> = {
   // Pricing
   breadcrumbPricing: '',
   // Privacy
-  breadcrumbPrivacy: '',
   // FREE
   badgeFree: '',
   // PRO

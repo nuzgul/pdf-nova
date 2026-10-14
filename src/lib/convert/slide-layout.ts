@@ -10,7 +10,7 @@
 import type { Line } from './pdf-structure';
 import type { TextBoxSpec } from './pptx';
 
-export type Align = 'left' | 'center' | 'right';
+type Align = 'left' | 'center' | 'right';
 
 export interface TextBlock {
   lines: Line[];
@@ -177,7 +177,7 @@ export function rotatedTextBox(t: RotatedText, at: Placement): TextBoxSpec {
 }
 
 const hex2 = (n: number) => Math.round(n).toString(16).padStart(2, '0').toUpperCase();
-export const toHex = (r: number, g: number, b: number) => hex2(r) + hex2(g) + hex2(b);
+const toHex = (r: number, g: number, b: number) => hex2(r) + hex2(g) + hex2(b);
 
 export interface PixelBox {
   x0: number;

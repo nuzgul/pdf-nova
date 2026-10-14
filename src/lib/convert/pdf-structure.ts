@@ -19,7 +19,7 @@ export interface TextPiece {
   color?: string;
 }
 
-export interface Run {
+interface Run {
   text: string;
   bold: boolean;
   italic: boolean;
@@ -37,7 +37,7 @@ export interface Line {
 }
 
 export type BlockKind = 'paragraph' | 'heading1' | 'heading2' | 'bullet';
-export type Align = 'left' | 'center' | 'right';
+type Align = 'left' | 'center' | 'right';
 
 export interface Block {
   kind: BlockKind;

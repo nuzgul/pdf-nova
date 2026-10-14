@@ -18,7 +18,6 @@ const common = {
   breadcrumbTools: 'Tools',
   breadcrumbAllTools: 'All Tools',
   breadcrumbPricing: 'Pricing',
-  breadcrumbPrivacy: 'Privacy',
   /** Small uppercase plan badges on tool cards. */
   badgeFree: 'FREE',
   badgePro: 'PRO',

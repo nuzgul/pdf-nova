@@ -63,7 +63,7 @@ function needsSpace(prev: PositionedText, next: PositionedText): boolean {
   return Math.hypot(next.m[4] - endX, next.m[5] - endY) > size * 0.15;
 }
 
-export function escapeRegExp(s: string): string {
+function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 

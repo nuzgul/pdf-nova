@@ -7,12 +7,11 @@
  * The export maps them onto the page's user space (see edit.ts).
  */
 
-import type { ColorSpaceKind, Matrix } from './content-stream';
-import type { FontStretch } from './font-names';
+import type { ColorSpaceKind } from './content-stream';
 
 export type FontFamily = 'Helvetica' | 'Times' | 'Courier';
 export type TextAlign = 'left' | 'center' | 'right' | 'justify';
-export type TextDirection = 'ltr' | 'rtl' | 'auto';
+type TextDirection = 'ltr' | 'rtl' | 'auto';
 /** How replacement text fits its box: shrink-to-fit, fixed size, grow, or wrap. */
 export type TextOverflow = 'auto' | 'fit' | 'expand' | 'wrap';
 /** exact: the PDF's own font; matched: a metric-compatible font; fallback: closest available. */
@@ -88,41 +87,6 @@ export interface TextRemoval {
   /** Why the original stays in the file under a cover, for the UI. */
   reason?: string;
   target?: RemovalTarget;
-}
-
-/** Style detected for existing PDF text (positions in PDF user space). */
-export interface PdfTextStyle {
-  font: PdfFontRef | null;
-  /** /BaseFont as written, e.g. "ABCDEE+Arial-BoldMT". */
-  baseFont: string;
-  subsetTag: string | null;
-  family: string;
-  /** CSS weight 100–900. */
-  weight: number;
-  italic: boolean;
-  stretch?: FontStretch;
-  /** Font size in points as the reader sees it (Tf size × text matrix scale). */
-  size: number;
-  fill: TextFill;
-  /** "#rrggbb" for display. */
-  color: string;
-  alpha: number;
-  charSpacing: number;
-  wordSpacing: number;
-  /** Horizontal scaling in percent (Tz). */
-  hScale: number;
-  /** Multiple of size, for multi-line text. */
-  lineHeight?: number;
-  rise: number;
-  renderMode: number;
-  /** Text space → user space of the first glyph. */
-  matrix: Matrix;
-  baseline: number;
-  /** Clockwise degrees. */
-  rotation: number;
-  align: TextAlign;
-  dir: TextDirection;
-  bbox: Box;
 }
 
 interface Base {
@@ -209,7 +173,7 @@ export interface ShapeObject extends Base, Box {
   opacity: number;
 }
 
-export interface LineObject extends Base {
+interface LineObject extends Base {
   type: 'line';
   x1: number;
   y1: number;
@@ -220,7 +184,7 @@ export interface LineObject extends Base {
   arrow: boolean;
 }
 
-export interface InkObject extends Base, Box {
+interface InkObject extends Base, Box {
   type: 'ink';
   /** Strokes in page points (absolute). */
   strokes: { x: number; y: number }[][];
@@ -234,7 +198,7 @@ export interface WhiteoutObject extends Base, Box {
   color: string;
 }
 
-export interface HighlightObject extends Base, Box {
+interface HighlightObject extends Base, Box {
   type: 'highlight';
   color: string;
 }
@@ -245,12 +209,12 @@ export type LinkTarget =
   | { kind: 'phone'; phone: string }
   | { kind: 'page'; page: number };
 
-export interface LinkObject extends Base, Box {
+interface LinkObject extends Base, Box {
   type: 'link';
   target: LinkTarget;
 }
 
-export interface NoteObject extends Base {
+interface NoteObject extends Base {
   type: 'note';
   x: number;
   y: number;
@@ -268,8 +232,6 @@ export type EditorObject =
   | HighlightObject
   | LinkObject
   | NoteObject;
-
-export type EditorObjectType = EditorObject['type'];
 
 // ---------------------------------------------------------------------------
 // Text layout — identical line breaks in preview and export
@@ -487,11 +449,6 @@ export function inkPath(strokes: { x: number; y: number }[][]): string {
         : s.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' '),
     )
     .join(' ');
-}
-
-/** Shared text metrics for SVG wrapping and PDF output. */
-export function spacedMeasure(measure: MeasureText, spacing = 0): MeasureText {
-  return (text, size) => measure(text, size) + Math.max(0, Array.from(text).length - 1) * spacing;
 }
 
 /**

@@ -6,7 +6,7 @@ import { ApiError } from './errors';
  * Larger files (Pro/Enterprise limits) need direct-to-storage uploads + async jobs
  * (docs/BACKEND_REQUIRED.md §5–6).
  */
-export const IN_MEMORY_UPLOAD_MB = 100;
+const IN_MEMORY_UPLOAD_MB = 100;
 
 /** Effective per-request limit: the plan's cloud file limit, capped for in-memory processing. */
 export function uploadLimitBytes(planLimitMb: number): number {
@@ -49,7 +49,7 @@ function contentMatches(kind: UploadKind, ext: string, bytes: Uint8Array): boole
   }
 }
 
-export function sanitizeFileName(name: string): string {
+function sanitizeFileName(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? 'document';
   const clean = base.replace(/[\u0000-\u001f\u007f"<>|:*?]/g, '').trim();
   return (clean || 'document').slice(0, 120);

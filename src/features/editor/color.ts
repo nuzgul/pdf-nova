@@ -122,7 +122,7 @@ export function cssColor(hex: string, alpha = 1): string {
 }
 
 /** WCAG 2 relative luminance. */
-export function relativeLuminance({ r, g, b }: Rgb): number {
+function relativeLuminance({ r, g, b }: Rgb): number {
   const lin = (c: number) => {
     const s = clamp(c, 0, 255) / 255;
     return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;

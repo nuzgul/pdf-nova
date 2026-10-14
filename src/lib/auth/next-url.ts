@@ -1,5 +1,5 @@
 /** Where to send someone after signing in when `next` is missing or unsafe. */
-export const DEFAULT_NEXT = '/account';
+const DEFAULT_NEXT = '/account';
 
 /** Pages that must not be the destination of a sign-in (they would bounce straight back). */
 const AUTH_PAGES = /^\/(?:sign-in|sign-up|forgot-password|reset-password)(?:[/?#]|$)/;

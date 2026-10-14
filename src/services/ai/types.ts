@@ -7,7 +7,7 @@
  */
 export type AiTask = 'ask' | 'summarize' | 'study';
 
-export interface AiPage {
+interface AiPage {
   /** 1-based page number in the original PDF. */
   page: number;
   text: string;

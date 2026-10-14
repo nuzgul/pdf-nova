@@ -7,7 +7,7 @@ import type { Messages } from '@/i18n/messages/en';
  * the locale prefix). Labels are translated: `id` is a key of `nav.items` in src/i18n/messages.
  */
 
-export type NavId = keyof Messages['nav']['items'];
+type NavId = keyof Messages['nav']['items'];
 
 export interface NavItem {
   id: NavId;

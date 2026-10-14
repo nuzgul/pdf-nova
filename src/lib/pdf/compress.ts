@@ -9,8 +9,6 @@ import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, PDFRef, type PDFOb
 import { LEVEL_PRESETS, type CompressionLevel } from './compress-presets';
 import { loadPdf, PdfOpError } from './ops';
 
-export { LEVEL_PRESETS, type CompressionLevel };
-
 export interface CompressOptions {
   level: CompressionLevel;
   /** Override the preset's longest-edge pixel cap. */

@@ -58,7 +58,7 @@ export async function pageTextPieces(page: PDFPageProxy): Promise<TextPiece[]> {
 }
 
 /** Paragraphs, headings and list items of a page, in reading order. */
-export async function pageBlocks(page: PDFPageProxy): Promise<Block[]> {
+async function pageBlocks(page: PDFPageProxy): Promise<Block[]> {
   const lines = buildLines(await pageTextPieces(page));
   return buildBlocks(lines, page.getViewport({ scale: 1 }).width, bodySize(lines));
 }

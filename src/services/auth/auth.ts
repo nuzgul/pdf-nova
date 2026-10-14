@@ -23,7 +23,7 @@ import { WindowCounter } from './window-counter';
  */
 export const CLIENT_IP_HEADER = 'x-pdfnova-client-ip';
 
-export const MAX_NAME_LENGTH = 100;
+const MAX_NAME_LENGTH = 100;
 
 /** A sign-in younger than this is "fresh": enough to delete a passwordless account or add a password to it. */
 export const FRESH_SESSION_MINUTES = 10;
@@ -35,7 +35,7 @@ type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 const REDIRECT_FIELDS = ['callbackURL', 'redirectTo', 'errorCallbackURL', 'newUserCallbackURL'] as const;
 
 /** At most this many auth emails (verify, reset, "you already have an account") per address per hour. */
-export const MAX_MAILS_PER_RECIPIENT_PER_HOUR = 5;
+const MAX_MAILS_PER_RECIPIENT_PER_HOUR = 5;
 const MAIL_WINDOW_MS = 60 * 60 * 1000;
 const MAIL_TRACKED_RECIPIENTS = 10_000;
 
@@ -59,10 +59,10 @@ const SESSION_REPLACING_PATHS = new Set([
 ]);
 
 /** Prefix of every Better Auth cookie: `pdfnova.session_token`, `__Secure-pdfnova.session_token` over HTTPS. */
-export const COOKIE_PREFIX = 'pdfnova';
+const COOKIE_PREFIX = 'pdfnova';
 
 /** Endpoints that hand tokens to the browser or that this site does not use. Reachable only server-side. */
-export const DISABLED_PATHS = [
+const DISABLED_PATHS = [
   '/get-session', // returns the session token; the site reads sessions on the server (/api/account/me)
   '/list-sessions', // ditto: our own /api/account/sessions lists sessions without their tokens
   '/revoke-session',
@@ -561,6 +561,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
   } satisfies BetterAuthOptions;
 }
 
+/** @public Exported so the `Auth` type below is not lint-flagged as a type-only use. */
 export function createAuth(settings: AuthSettings, db: DatabaseSync, send?: SendMail) {
   return betterAuth(buildAuthOptions(settings, db, send));
 }

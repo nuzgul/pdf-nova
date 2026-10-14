@@ -58,7 +58,7 @@ export interface TextSegment {
   descent?: number;
 }
 
-export interface ParagraphLine {
+interface ParagraphLine {
   text: string;
   x: number;
   baseline: number;
@@ -128,7 +128,7 @@ function sameStyle(a: Style, b: Style) {
 }
 
 /** Same-baseline pieces → lines (main style by character count). */
-export function buildEditorLines(segments: TextSegment[]): Line[] {
+function buildEditorLines(segments: TextSegment[]): Line[] {
   const sorted = [...segments]
     .filter((s) => s.text.trim())
     .sort((a, b) => a.baseline - b.baseline || a.x - b.x);

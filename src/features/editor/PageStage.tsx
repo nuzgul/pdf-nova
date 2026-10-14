@@ -42,7 +42,6 @@ type Gesture =
   | { kind: 'lift'; run: TextRun; start: { x: number; y: number }; background: string; editOnClick: boolean };
 
 const BOX_HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
-const DRAG_TOOLS: Tool[] = ['rect', 'ellipse', 'highlight', 'whiteout', 'link', 'text', 'line', 'arrow'];
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
 /** Offset of a handle from the box centre, in local (unrotated) units of half-size. */
@@ -63,7 +62,7 @@ function rotateVec(v: { x: number; y: number }, deg: number) {
  * Resize a box from a handle while the opposite side/corner stays fixed on the
  * page — correct for rotated objects too (the math runs in the object's frame).
  */
-export function resizeBox(
+function resizeBox(
   box: Box,
   rotation: number,
   handle: Handle,
@@ -164,7 +163,7 @@ function overlap(a: Box, b: Box): number {
  * The page colour around a box on the rendered canvas (most common colour in
  * a thin ring outside it), so covered text blends into tinted backgrounds.
  */
-export function backgroundAround(canvas: HTMLCanvasElement | null, box: Box, scale: number): string {
+function backgroundAround(canvas: HTMLCanvasElement | null, box: Box, scale: number): string {
   const ctx = canvas?.getContext('2d', { willReadFrequently: true });
   if (!canvas || !ctx || !canvas.width) return '#ffffff';
   const pad = Math.max(2, Math.round(3 * scale));
@@ -782,5 +781,3 @@ function SelectionFrame({
     </g>
   );
 }
-
-export { DRAG_TOOLS };

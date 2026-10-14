@@ -29,7 +29,7 @@ const FIELD_LABEL = 'text-[11px] font-medium text-on-surface-variant';
 
 /** Colours picked in this session, newest first (shared by every colour field). */
 let recentColors: string[] = [];
-export function rememberColor(hex: string) {
+function rememberColor(hex: string) {
   recentColors = pushRecent(recentColors, hex);
 }
 
@@ -48,7 +48,7 @@ interface EyeDropperApi {
  * shorthand (#36c) applies on blur or Enter; anything else is discarded on blur.
  * Escape restores the colour from before the edit.
  */
-export function HexInput({
+function HexInput({
   id,
   value,
   onChange,

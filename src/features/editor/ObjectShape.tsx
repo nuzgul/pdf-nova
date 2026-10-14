@@ -24,7 +24,7 @@ function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: 
   return <image href={url} x={0} y={0} width={w} height={h} preserveAspectRatio="none" />;
 }
 
-export function TextLines({ o: set }: { o: TextObject }) {
+function TextLines({ o: set }: { o: TextObject }) {
   // Drawn at the size (and scale) its overflow mode fits it to, exactly as the export writes it.
   const o = fittedText(set);
   const measure = textMeasure(o);

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { siteConfig } from '@/config/site';
 
-export const OG_SIZE = { width: 1200, height: 630 };
+const OG_SIZE = { width: 1200, height: 630 };
 
 /** The owner's wordmark (PNG: the card renderer does not read WebP). Cards render at build time. */
 let logo: Promise<string> | undefined;

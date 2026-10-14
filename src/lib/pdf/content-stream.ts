@@ -12,7 +12,7 @@
 
 export type Matrix = [number, number, number, number, number, number];
 
-export interface PdfNameToken {
+interface PdfNameToken {
   type: 'name';
   name: string;
 }
@@ -30,7 +30,7 @@ export interface PdfDictToken {
 }
 export type Operand = number | boolean | null | PdfNameToken | PdfStringToken | PdfDictToken | Operand[];
 
-export interface ContentOp {
+interface ContentOp {
   /** Operator keyword ("Tj", "BT"…). An inline image is one op "BI" with its dictionary as the only arg. */
   op: string;
   args: Operand[];
@@ -323,7 +323,7 @@ function inlineImageEnd(bytes: Uint8Array, dataStart: number, dict: PdfDictToken
 // Matrices and colours
 // ---------------------------------------------------------------------------
 
-export const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
+const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
 /** m1 × m2: apply m1, then m2. */
 export function mul(m1: readonly number[], m2: readonly number[]): Matrix {
@@ -432,7 +432,7 @@ export interface FontMetrics {
   width(code: number): number;
 }
 
-export interface FormXObject {
+interface FormXObject {
   /** Decoded content stream of the form. */
   content: Uint8Array;
   /** The form's /Matrix (default identity). */
@@ -473,7 +473,7 @@ export interface Glyph {
   advance: number;
 }
 
-export type TextPart =
+type TextPart =
   | { kind: 'string'; bytes: Uint8Array; hex: boolean; start: number; end: number }
   | { kind: 'adjust'; value: number };
 
@@ -519,7 +519,7 @@ export interface TextShow {
   glyphs: Glyph[] | null;
 }
 
-export interface XObjectUse {
+interface XObjectUse {
   name: string;
   path: string[];
   opIndex: number;
