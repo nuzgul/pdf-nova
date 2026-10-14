@@ -74,13 +74,6 @@
   }
 }
 
-/* Homepage featured-tools filter (see features/home/FeaturedFilter.tsx). */
-[data-tool-filter='edit'] [data-tool-groups]:not([data-tool-groups~='edit']),
-[data-tool-filter='ai'] [data-tool-groups]:not([data-tool-groups~='ai']),
-[data-tool-filter='security'] [data-tool-groups]:not([data-tool-groups~='security']) {
-  display: none;
-}
-
 /* Tools directory grid/list toggle (see features/tools/components/DirectoryControls.tsx). */
 [data-view='grid'] [data-mode='list'],
 [data-view='list'] [data-mode='grid'] {
