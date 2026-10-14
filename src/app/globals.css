@@ -1,4 +1,5 @@
-@import 'tailwindcss';
+/* Class names are collected from src/ only: the Stitch exports in design/, docs and tests would add ~750 unused rules. */
+@import 'tailwindcss' source('..');
 @import '../styles/tokens.css';
 
 /* dark: utilities follow the data-theme attribute (set in app/layout.tsx), not only the system. */
