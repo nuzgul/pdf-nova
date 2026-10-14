@@ -284,24 +284,24 @@ const tools: ToolDictionary['tools'] = {
   'watermark-pdf': {
     // Watermark PDF
     name: '',
-    // Stamp text such as CONFIDENTIAL or DRAFT across pages.
+    // Stamp text such as CONFIDENTIAL, or a logo image, across pages.
     summary: '',
     // Add Watermark
     cta: '',
     seo: {
-      // Add Watermark to PDF — Text Stamps Online
+      // Add Watermark to PDF — Text and Image Stamps
       title: '',
-      // Add a text watermark such as CONFIDENTIAL, DRAFT or your company name to PDF pages. Control position, angle, size, colour and opacity. Free.
+      // Add a text or image watermark (logo, stamp) to PDF pages. Control position, size, angle, tiling and opacity; PNG transparency is kept. Free, in your browser.
       description: '',
       // Add a Watermark to a PDF
       h1: '',
-      // Mark documents as confidential, draft or copyrighted. Choose the text, angle, opacity and position, preview it on your pages and apply it to the whole document.
+      // Mark documents as confidential, draft or copyrighted, or stamp your logo on every page. Choose text or a PNG or JPG image, set its size, angle, opacity and position, preview it on your pages and apply it to the whole document.
       intro: '',
     },
     howTo: [
       // Open the PDF you want to watermark.
       '',
-      // Type the watermark text and adjust size, colour, opacity, rotation and position.
+      // Choose Text and type the watermark, or choose Image and pick a PNG or JPG; adjust size, opacity, rotation and position.
       '',
       // Select “Add watermark” and download the stamped PDF.
       '',
@@ -317,6 +317,12 @@ const tools: ToolDictionary['tools'] = {
         // Subtle or bold
         title: '',
         // Tune opacity and angle so the watermark is clearly visible without making the page hard to read.
+        body: '',
+      },
+      {
+        // Logos with transparency
+        title: '',
+        // An image watermark keeps the transparent parts of a PNG, can sit in a corner, in the centre or be repeated across the page, and is stored once in the file.
         body: '',
       },
       {
@@ -337,6 +343,12 @@ const tools: ToolDictionary['tools'] = {
         // Are my files uploaded anywhere?
         q: '',
         // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
+        a: '',
+      },
+      {
+        // Can I use my logo as a watermark?
+        q: '',
+        // Yes. Choose Image, pick a PNG (transparency is kept) or JPG, and set its size as a share of the page width, its opacity, angle and position. Other image types are converted to PNG in your browser first.
         a: '',
       },
       {

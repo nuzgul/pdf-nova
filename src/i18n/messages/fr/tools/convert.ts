@@ -717,6 +717,252 @@ const tools: ToolDictionary['tools'] = {
       },
     ],
   },
+  'extract-pdf-images': {
+    // Extract Images from PDF
+    name: '',
+    // Save the pictures stored inside a PDF as JPG or PNG files.
+    summary: '',
+    // Extract Images
+    cta: '',
+    seo: {
+      // Extract Images from PDF — JPG and PNG
+      title: '',
+      // Extract the pictures stored in a PDF in your browser. JPEGs are saved exactly as embedded, other images as PNG with transparency. Download singly or as a ZIP.
+      description: '',
+      // Extract Images from a PDF
+      h1: '',
+      // Get the photos, logos and scans out of a PDF at their original size. Every picture is listed once with a preview, its size and the pages it appears on; pick the ones you want and download them individually or as a ZIP.
+      intro: '',
+    },
+    howTo: [
+      // Open the PDF and choose which pages to read.
+      '',
+      // Select “Extract images” and look through the previews. Hide tiny icons with the size filter.
+      '',
+      // Tick the pictures you want and download them one by one or as a ZIP file.
+      '',
+    ],
+    benefits: [
+      {
+        // Files stay on your device
+        title: '',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: '',
+      },
+      {
+        // JPEGs are not re-encoded
+        title: '',
+        // A JPEG picture is saved byte for byte as it is stored in the PDF, so there is no second round of compression. Other pictures are written losslessly as PNG, with their transparency.
+        body: '',
+      },
+      {
+        // No sign-up, no watermark
+        title: '',
+        // Open the page and start working. Results are clean PDFs with no branding added.
+        body: '',
+      },
+    ],
+    faqs: [
+      {
+        // Is Extract Images from PDF free?
+        q: '',
+        // Yes. Extract Images from PDF is free to use without an account and does not add a watermark to your file.
+        a: '',
+      },
+      {
+        // Are my files uploaded anywhere?
+        q: '',
+        // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
+        a: '',
+      },
+      {
+        // Which pictures can be extracted?
+        q: '',
+        // The images stored in the file: photos, logos, scans and masked pictures, including those drawn inside page templates. Vector graphics, charts drawn as lines and text are not pictures and are not listed; pictures embedded directly in a page’s content stream (inline images) are not extracted.
+        a: '',
+      },
+      {
+        // Why is a picture a PNG and not a JPG?
+        q: '',
+        // Only pictures that the PDF stores as ordinary RGB or grey JPEG data can be copied unchanged. CMYK, indexed-colour, black-and-white, JPEG 2000 and masked or transparent pictures are decoded first and saved as PNG. CMYK colours are converted to RGB, so they can differ slightly from the printed colours.
+        a: '',
+      },
+      {
+        // Why does a scanned PDF give one big picture per page?
+        q: '',
+        // A scan stores each page as a single picture of the whole page. Extracting it returns that page image; use OCR PDF if you want the text.
+        a: '',
+      },
+      {
+        // Are there limits?
+        q: '',
+        // Pictures that have to be decoded are skipped above 80 megapixels, and decoding stops once the output reaches about 600 MB so the browser does not run out of memory — extract the remaining pages with a custom page range. JPEGs that are copied unchanged have no size limit. Password-protected PDFs must be unlocked first.
+        a: '',
+      },
+    ],
+  },
+  'pdf-to-csv': {
+    // PDF to CSV
+    name: '',
+    // Turn tables, statements and receipts in a PDF into CSV files.
+    summary: '',
+    // Convert to CSV
+    cta: '',
+    seo: {
+      // PDF to CSV — Extract Tables and Receipts
+      title: '',
+      // Convert tables, bank statements and receipts in a PDF to CSV in your browser. One file per table or page, comma or semicolon, Excel-ready. Nothing is uploaded.
+      description: '',
+      // Convert PDF Tables to CSV
+      h1: '',
+      // Pull tables, statements and receipts out of a PDF as CSV for Excel, Google Sheets or an accounting tool. Tables are detected from how the text lines up, shown in a preview, and exported one file per table or per page.
+      intro: '',
+    },
+    howTo: [
+      // Open the PDF. The tables on every page are detected on your device.
+      '',
+      // Check the preview, choose one CSV per table or per page, and set the delimiter and number format.
+      '',
+      // Download the selected tables as a single CSV or as a ZIP.
+      '',
+    ],
+    benefits: [
+      {
+        // Files stay on your device
+        title: '',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: '',
+      },
+      {
+        // Excel-ready files
+        title: '',
+        // Fields are quoted correctly, UTF-8 comes with an optional byte order mark so accents survive in Excel, and you can choose comma or semicolon delimiters and a decimal point or comma.
+        body: '',
+      },
+      {
+        // No sign-up, no watermark
+        title: '',
+        // Open the page and start working. Results are clean PDFs with no branding added.
+        body: '',
+      },
+    ],
+    faqs: [
+      {
+        // Is PDF to CSV free?
+        q: '',
+        // Yes. PDF to CSV is free to use without an account and does not add a watermark to your file.
+        a: '',
+      },
+      {
+        // Are my files uploaded anywhere?
+        q: '',
+        // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
+        a: '',
+      },
+      {
+        // How are tables found?
+        q: '',
+        // Columns are detected from how the text lines up on the page, using the same method as PDF to Excel. Lines with two or more aligned columns form a table; a large vertical gap starts a new one. Borders, colours and merged cells are not used, so check the preview.
+        a: '',
+      },
+      {
+        // Does it work with scanned receipts and photos?
+        q: '',
+        // Not directly: a scan contains an image, not text. Run OCR PDF first to add a text layer, then open the result here.
+        a: '',
+      },
+      {
+        // What happens to numbers?
+        q: '',
+        // By default numbers such as 1,250.00, (84.20) or $1,200 are written as plain numbers (1250, -84.2, 1200) so a spreadsheet can add them up; turn this off to keep the text as printed. Cells that begin with = + - or @ and are not numbers get a leading apostrophe so a spreadsheet does not run them as formulas.
+        a: '',
+      },
+    ],
+  },
+  'read-pdf-aloud': {
+    // Read PDF Aloud
+    name: '',
+    // Listen to a PDF read aloud, sentence by sentence, with your browser’s voices.
+    summary: '',
+    // Read Aloud
+    cta: '',
+    seo: {
+      // Read PDF Aloud — Text to Speech for PDFs
+      title: '',
+      // Listen to a PDF with your browser’s built-in voices. Pick a language and voice, set the speed, skip by sentence or page and follow the highlight. No upload.
+      description: '',
+      // Read a PDF Aloud
+      h1: '',
+      // Have a document read to you while you do something else. The text is taken from the PDF in reading order and spoken one sentence at a time with the voices on your device; the sentence being read is highlighted, and you can pause, skip, change the speed and jump to any page.
+      intro: '',
+    },
+    howTo: [
+      // Open the PDF. Its text is extracted on your device.
+      '',
+      // Choose a language, a voice and a speed.
+      '',
+      // Press Play. Use the skip buttons or select a sentence to jump around; the current sentence is highlighted.
+      '',
+    ],
+    benefits: [
+      {
+        // Files stay on your device
+        title: '',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: '',
+      },
+      {
+        // Your own voices
+        title: '',
+        // Speech comes from the voices installed in your browser or operating system, in every language they offer, with adjustable speed. PDF NOVA has no speech service.
+        body: '',
+      },
+      {
+        // No sign-up, no watermark
+        title: '',
+        // Open the page and start working. Results are clean PDFs with no branding added.
+        body: '',
+      },
+    ],
+    faqs: [
+      {
+        // Is Read PDF Aloud free?
+        q: '',
+        // Yes. Read PDF Aloud is free to use without an account and does not add a watermark to your file.
+        a: '',
+      },
+      {
+        // Are my files uploaded anywhere?
+        q: '',
+        // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
+        a: '',
+      },
+      {
+        // Is anything sent to a speech service?
+        q: '',
+        // PDF NOVA never uploads the document. Voices that run on your device read it locally. Some browsers also offer online voices (marked “online” in the list), which send each sentence to the browser’s speech provider; choose a voice without that mark to keep everything on the device.
+        a: '',
+      },
+      {
+        // Why is there no voice to choose?
+        q: '',
+        // Your browser or system has no text-to-speech voices installed. Add a voice in your system’s speech settings, or try another current browser, then reload the page.
+        a: '',
+      },
+      {
+        // Why does it say there is no text?
+        q: '',
+        // The PDF is probably a scan, which holds pictures of pages instead of text. Run OCR PDF first to recognise the text, then open the result here.
+        a: '',
+      },
+      {
+        // Where does it resume after a pause?
+        q: '',
+        // At the start of the sentence that was being read, because not every browser can pause in the middle of a sentence.
+        a: '',
+      },
+    ],
+  },
   'pdf-to-pdfa': {
     // PDF to PDF/A
     name: 'PDF en PDF/A',

@@ -292,26 +292,26 @@ const tools: ToolDictionary['tools'] = {
   'watermark-pdf': {
     // Watermark PDF
     name: 'Filigrane PDF',
-    // Stamp text such as CONFIDENTIAL or DRAFT across pages.
+    // Stamp text such as CONFIDENTIAL, or a logo image, across pages.
     summary: 'Apposez un texte tel que CONFIDENTIEL ou BROUILLON sur les pages.',
     // Add Watermark
     cta: 'Ajouter le filigrane',
     seo: {
-      // Add Watermark to PDF — Text Stamps Online
+      // Add Watermark to PDF — Text and Image Stamps
       title: 'Ajouter un filigrane à un PDF — Tampon de texte',
-      // Add a text watermark such as CONFIDENTIAL, DRAFT or your company name to PDF pages. Control position, angle, size, colour and opacity. Free.
+      // Add a text or image watermark (logo, stamp) to PDF pages. Control position, size, angle, tiling and opacity; PNG transparency is kept. Free, in your browser.
       description:
         'Ajoutez un filigrane texte (CONFIDENTIEL, BROUILLON, nom de société) sur les pages d’un PDF. Réglez position, angle, taille, couleur et opacité. Gratuit.',
       // Add a Watermark to a PDF
       h1: 'Ajouter un filigrane à un PDF',
-      // Mark documents as confidential, draft or copyrighted. Choose the text, angle, opacity and position, preview it on your pages and apply it to the whole document.
+      // Mark documents as confidential, draft or copyrighted, or stamp your logo on every page. Choose text or a PNG or JPG image, set its size, angle, opacity and position, preview it on your pages and apply it to the whole document.
       intro:
         'Marquez vos documents comme confidentiels, en brouillon ou protégés par le droit d’auteur. Choisissez le texte, l’angle, l’opacité et la position, visualisez le résultat sur vos pages, puis appliquez-le à tout le document.',
     },
     howTo: [
       // Open the PDF you want to watermark.
       'Ouvrez le PDF auquel vous voulez ajouter un filigrane.',
-      // Type the watermark text and adjust size, colour, opacity, rotation and position.
+      // Choose Text and type the watermark, or choose Image and pick a PNG or JPG; adjust size, opacity, rotation and position.
       'Saisissez le texte du filigrane et réglez la taille, la couleur, l’opacité, la rotation et la position.',
       // Select “Add watermark” and download the stamped PDF.
       'Sélectionnez « Ajouter le filigrane », puis téléchargez le PDF filigrané.',
@@ -319,41 +319,53 @@ const tools: ToolDictionary['tools'] = {
     benefits: [
       {
         // Files stay on your device
-        title: 'Vos fichiers restent sur votre appareil',
+        title: '',
         // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
-        body: 'Le traitement se fait dans votre navigateur. Votre document n’est jamais envoyé sur un serveur : il n’y a donc rien à supprimer ensuite.',
+        body: '',
       },
       {
         // Subtle or bold
-        title: 'Discret ou affirmé',
+        title: '',
         // Tune opacity and angle so the watermark is clearly visible without making the page hard to read.
-        body: 'Ajustez l’opacité et l’angle pour que le filigrane soit bien visible sans rendre la page difficile à lire.',
+        body: '',
+      },
+      {
+        // Logos with transparency
+        title: '',
+        // An image watermark keeps the transparent parts of a PNG, can sit in a corner, in the centre or be repeated across the page, and is stored once in the file.
+        body: '',
       },
       {
         // No sign-up, no watermark
-        title: 'Sans inscription ni filigrane',
+        title: '',
         // Open the page and start working. Results are clean PDFs with no branding added.
-        body: 'Ouvrez la page et commencez. Vous obtenez des PDF propres, sans aucune marque ajoutée.',
+        body: '',
       },
     ],
     faqs: [
       {
         // Is Watermark PDF free?
-        q: 'L’outil Filigrane PDF est-il gratuit ?',
+        q: '',
         // Yes. Watermark PDF is free to use without an account and does not add a watermark to your file.
-        a: 'Oui. L’outil Filigrane PDF est gratuit, sans compte, et n’ajoute que le filigrane que vous choisissez — aucune marque PDF NOVA.',
+        a: '',
       },
       {
         // Are my files uploaded anywhere?
-        q: 'Mes fichiers sont-ils envoyés quelque part ?',
+        q: '',
         // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
-        a: 'Non. Cet outil fonctionne entièrement dans votre navigateur, grâce à JavaScript et aux Web Workers. Le fichier est lu depuis votre appareil, traité en mémoire puis enregistré sur votre appareil.',
+        a: '',
+      },
+      {
+        // Can I use my logo as a watermark?
+        q: '',
+        // Yes. Choose Image, pick a PNG (transparency is kept) or JPG, and set its size as a share of the page width, its opacity, angle and position. Other image types are converted to PNG in your browser first.
+        a: '',
       },
       {
         // Can the watermark be removed?
-        q: 'Le filigrane peut-il être supprimé ?',
+        q: '',
         // The watermark is drawn into the page content. Determined users with editing software may still remove it, so combine it with Protect PDF for sensitive files.
-        a: 'Le filigrane est dessiné dans le contenu de la page. Un utilisateur déterminé et équipé d’un logiciel d’édition peut tout de même le retirer : associez-le donc à l’outil Protéger un PDF pour les fichiers sensibles.',
+        a: '',
       },
     ],
   },
