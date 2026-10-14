@@ -1,5 +1,30 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-15: dead-code cleanup (branch `worktree-agent-a8304b5b20c28832d`, based on `claude/inspiring-galileo-9g9wm8` @8bfa5b1)
+
+Owner request: remove what is dead, keep everything that works. Method: `npx knip` (config `knip.json`, `npm run knip`, now
+clean), TypeScript find-all-references for the i18n keys, a class-name scan for the CSS, and pixel-comparing 30 full-page
+screenshots (10 pages × desktop light / desktop dark / mobile) of the build before and after.
+- Removed: 3 unused home components (`FeaturedTools`, `FeaturedFilter`, `PrivacySection`) + their CSS rule + the 3 icons only
+  they used; 9 dead functions/types (`relatedTools`, `requireTool`, `spacedMeasure`, `PdfTextStyle`, `EditorObjectType`,
+  `getPageCount`, `TierBadge`, `isFeatureKey`, `DRAG_TOOLS`) and 3 dead re-exports; the `export` keyword on 89 symbols that
+  are only used inside their own file; 41 `nh-*` classes (629 lines) in `home.css` that no markup uses; i18n key
+  `common.breadcrumbPrivacy` (en + 5 locales); `NEXT_PUBLIC_ANALYTICS_DOMAIN` from `.env.example` (read nowhere).
+- Not removable: every dependency (tessdata packages, `@material-symbols/svg-400`, `tailwindcss`, `tailwindcss-v3`,
+  `postcss` are used by scripts/CSS), every npm script, every public/ asset (font library 30 families = manifest, signature
+  fonts, brand images, icons), every i18n UI key except the one above, no stray debug logs (all `console.*` log only
+  status codes / error names).
+- Effect: JS in `.next/static` unchanged (−19 B, the dead code was never bundled), CSS 197,655 → 186,806 B; route table identical.
+- Checks: typecheck, lint, unit 981 passed / 8 skipped (same as before), `i18n:check`, `icons` (no diff), `knip`, production
+  build, `check:bundles` all ok. Desktop e2e: 135 passed / 31 skipped / 11 failed. Failures: 9 OCR specs + the JPEG 2000 OCR spec (the antivirus blocks tessdata locally, known) and `i18n.spec.ts:48` hreflang (needs a public `NEXT_PUBLIC_SITE_URL` at build time; with one it passes). With a public SITE_URL `i18n.spec.ts:104` fails instead: it expects `/fr/privacy` in the sitemap, but the legal pages are English-only (stale test, sitemap code untouched here).
+- Candidates left for a human decision (documented as planned or only used by tests): `src/services/storage/temp-store.ts`
+  (+ test, `TEMP_STORAGE_TTL_MINUTES`); `DATABASE_URL`, `STRIPE_*`, `S3_*` env entries (BACKEND_REQUIRED.md roadmap);
+  editor colour helpers only tests use (`cmykToRgb`, `rgbToCmyk`, `grayToRgb`, `rgbToGray`, `FONT_LIBRARY`),
+  `isSocialProviderId`, `chunkLong` (exported for tests only); `@next/env` imported by two e2e specs but only a
+  transitive dependency; the design tokens in `tokens.css` were not audited one by one (Tailwind only emits the ones used); `hexToRgb` exists three
+  times with different meanings (0–255 / 0–1 / tuple) and `multiply` five times (matrix helpers).
+- Next: run `npm run knip` after removing or moving code; merge with the performance helper's branch (it touches layouts,
+  home, next.config, fonts; this branch only removes lines in `home.css` and three files under `features/home/`).
 ## ▶ 2026-10-14 (evening): legal pages — LIVE (deploy branch `deploy-legal`), merge branch `legal-pages-i18n`
 
 Owner (from the Android-app chat): "continue working on all the legal pages of the app". Decisions asked in chat:
