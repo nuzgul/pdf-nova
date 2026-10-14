@@ -3,7 +3,7 @@
  * PDF engine Web Worker: runs pdf-lib operations off the main thread so the
  * UI stays responsive (INP) while large documents are processed.
  */
-import { applyEdits } from './edit';
+import { exportEdits } from './edit';
 import { addHeaderFooter } from './header-footer';
 import { PDFDocument } from 'pdf-lib';
 import { PdfOpError } from './ops';
@@ -58,7 +58,7 @@ self.onmessage = async (event: MessageEvent<PdfTaskRequest>) => {
     const progress = (done: number, total: number) => self.postMessage({ id, progress: { done, total } });
     const result =
       task === 'edit'
-        ? await applyEdits(...(args as Parameters<typeof PDF_TASKS.edit>), progress)
+        ? await exportEdits(...(args as Parameters<typeof PDF_TASKS.edit>), progress)
         : task === 'headerFooter'
           ? await addHeaderFooter(...(args as Parameters<typeof PDF_TASKS.headerFooter>), progress)
           : await fn(...(args as unknown[]));

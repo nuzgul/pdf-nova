@@ -188,9 +188,9 @@ function isTyping(target: EventTarget | null) {
  * PDF editor — Stitch "Desktop PDF Editor Workspace". Adds text, images,
  * shapes, drawings, highlights, comments, links, whiteout and signatures on top
  * of the existing pages, all on this device. Existing text is edited a
- * paragraph at a time and can be dragged to a new place: the original is
- * covered in the page colour and the new text box (which re-wraps) is drawn on
- * top. The original content stays in the file; Redact PDF removes it.
+ * paragraph at a time and can be dragged to a new place: on save the original
+ * glyphs are removed from the page content where that is safe (remove-text.ts),
+ * else covered in the page colour and kept underneath (the UI says which).
  */
 export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const router = useRouter();
@@ -522,8 +522,11 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       pageWidth: pageSize?.w,
     });
 
-  const REPLACE_NOTICE =
-    'Replacing text: the original is covered with the page colour and your text is placed on top. The original remains in the file — use Redact PDF to remove it.';
+  /** What saving will do to the original of a replaced paragraph (S26), said before it happens. */
+  const replaceNotice = (text: TextObject) =>
+    text.removal?.method === 'content'
+      ? 'Replacing text: when you save, the original text is removed from the file and your text takes its place.'
+      : `Covered, original kept underneath: ${text.removal?.reason ?? 'this text cannot be removed from the file.'} Use Redact PDF to remove it permanently.`;
 
   /** Click on existing text: replace it and start typing. */
   async function onPickRun(run: TextRun, background = '#ffffff') {
@@ -532,7 +535,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     const { cover, text } = lift(run, background, choice, face);
     insert([cover, text], text.id, true);
     setTool('select');
-    setNotice(REPLACE_NOTICE);
+    setNotice(replaceNotice(text));
   }
 
   /** Drag on existing text: replace it as a preview; the move that follows commits both as one step. */
@@ -543,7 +546,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     history.preview((list) => [...list, cover, text]);
     setSelectedId(text.id);
     setEditingId(null);
-    setNotice(REPLACE_NOTICE);
+    setNotice(replaceNotice(text));
     return text;
   }
 
@@ -673,6 +676,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   async function save(destination?: 'redact' | 'continue') {
     if (!file) return;
     let checkNote: string | null = null;
+    let keptNote: string | null = null;
     const result = await task.run(async (step, signal) => {
       const final = objects.filter((o) => !(o.type === 'text' && !o.text.trim()));
       if (!final.length && !destination) throw new UserFacingError('Add something to the document first.');
@@ -707,11 +711,11 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         }
         return o;
       });
-      const out = final.length
+      const { pdf: out, kept } = final.length
         ? await runPdfTaskWithProgress('edit', [bytes, payload], (done, total) =>
             step(`Exporting PDF: ${done} / ${total} pages`),
           )
-        : bytes;
+        : { pdf: bytes, kept: [] };
       const checksum = await sha256Hex(out);
       const suffix = mode === 'sign' ? 'signed' : mode === 'annotate' ? 'annotated' : 'edited';
       const f = {
@@ -720,13 +724,21 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         detail: pluralize(pageCount, 'page'),
       };
       if (!destination && !signal.aborted) downloadBlob(f.blob, f.name);
+      if (kept.length)
+        keptNote = `${pluralize(kept.length, 'replaced paragraph')} could not be removed from the file: covered, original kept underneath. ${kept[0].reason}`;
       if (out !== bytes && final.some((o) => o.type === 'text')) {
         step('Checking the text in the saved PDF…');
-        checkNote = await checkSavedText(out, file.file, final);
+        // What the export really did to each original, so the check discounts covered originals only.
+        const done = final.map((o) =>
+          o.type === 'text' && kept.some((k) => k.id === o.id)
+            ? { ...o, removal: { ...o.removal!, method: 'cover' as const } }
+            : o,
+        );
+        checkNote = await checkSavedText(out, file.file, done);
       }
       return { files: [f], checksum, snapshot: objects };
     });
-    if (checkNote) setNotice(checkNote);
+    if (checkNote || keptNote) setNotice([keptNote, checkNote].filter(Boolean).join(' '));
     if (result) {
       const output = result.files[0];
       await commitActiveDocument(new File([output.blob], output.name, { type: 'application/pdf' }), slug);
@@ -1107,7 +1119,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                   <div className="flex flex-col gap-2 text-body-sm text-on-surface-variant">
                     <p>
                       {tool === 'edit-text'
-                        ? 'Click an existing text run. Replacement covers the original; embedded fonts and complex text styles may require a fallback.'
+                        ? 'Click existing text to edit its paragraph. On save the original is removed from the file where possible, else covered; fonts the PDF lacks fall back to the closest available.'
                         : 'Choose a tool for its defaults, or select an object to edit it.'}
                     </p>
                     <p>
@@ -1134,8 +1146,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                   />
                 ) : (
                   <p className="text-body-sm text-on-surface-variant">
-                    Your changes are drawn onto the original pages; everything else in the PDF is kept. Edits
-                    happen on this device.
+                    Your changes are written onto the original pages; replaced text is removed where possible
+                    and everything else in the PDF is kept. Edits happen on this device.
                   </p>
                 )}
               </StudioPanel>

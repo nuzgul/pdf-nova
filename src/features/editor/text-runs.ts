@@ -1,16 +1,21 @@
 import type { PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { TextItem, TextStyle } from 'pdfjs-dist/types/src/display/api';
-import type { TextFill } from '@/lib/pdf/editor-model';
+import type { RemovalTarget, TextFill, TextRemoval } from '@/lib/pdf/editor-model';
+import { toVisualTopLeft } from '@/lib/pdf/geometry';
 import { fileBytes, PdfTaskError, runPdfTask } from '@/lib/pdf/client';
 import { parseFontName, type ParsedFontName } from '@/lib/pdf/font-names';
 import { reusableGlyphs, type PdfFontDescriptor } from '@/lib/pdf/pdf-fonts';
 import { loadPdfJs, openPdf } from '@/lib/pdf/render';
+import { KEPT, onTarget } from '@/lib/pdf/remove-text';
 import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
 import { standardFamily } from './font-resolver';
 import { saneMetrics, toParagraphs, type TextParagraph, type TextSegment } from './paragraphs';
 
-/** An editable paragraph of existing page text, in visual page points (top-left origin). */
-export type TextRun = TextParagraph;
+/**
+ * An editable paragraph of existing page text, in visual page points (top-left origin), with what saving a
+ * replacement will do to the original (removed from the page content, or covered).
+ */
+export type TextRun = TextParagraph & { removal?: TextRemoval };
 
 type PdfJsOps = Awaited<ReturnType<typeof loadPdfJs>>['OPS'];
 
@@ -100,7 +105,36 @@ export async function textRunsFromPage(
   scan: PageScan | null,
   ops: () => Promise<PdfJsOps>,
 ): Promise<TextRun[]> {
-  return toParagraphs(await textSegmentsFromPage(page, scan, ops)).filter((p) => p.text && p.w > 0);
+  return toParagraphs(await textSegmentsFromPage(page, scan, ops))
+    .filter((p) => p.text && p.w > 0)
+    .map((p) => ({ ...p, removal: removalOf(p, scan) }));
+}
+
+/**
+ * Whether saving a replacement can remove the paragraph's original glyphs from the page content: every show
+ * with a glyph on its lines must be one remove-text.ts can rewrite. The export decides again on the real file
+ * and reports any paragraph it had to cover after all.
+ */
+export function removalOf(p: TextParagraph, scan: PageScan | null): TextRemoval {
+  const target: RemovalTarget = {
+    x: p.x,
+    y: p.y,
+    w: p.w,
+    h: p.h,
+    ...(p.rotation ? { rotation: p.rotation } : {}),
+    size: p.size,
+    lines: p.lines.map(({ x, baseline, w }) => ({ x, baseline, w })),
+  };
+  if (!scan || scan.truncated) return { method: 'cover', reason: scan ? KEPT.page : KEPT.noScan, target };
+  let found = false;
+  for (const s of scan.shows)
+    for (let k = 0; k + 1 < s.points.length; k += 2) {
+      const v = toVisualTopLeft(scan.box, s.points[k], s.points[k + 1]);
+      if (!onTarget(target, v.x, v.y)) continue;
+      if (s.removeIssue) return { method: 'cover', reason: s.removeIssue, target };
+      found = true;
+    }
+  return found ? { method: 'content', target } : { method: 'cover', reason: KEPT.notFound, target };
 }
 
 /** The styled pieces textRunsFromPage groups (one per pdf.js text item). */

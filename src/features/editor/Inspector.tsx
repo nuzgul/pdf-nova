@@ -270,6 +270,13 @@ export function Inspector({
             <p className="text-body-sm text-on-surface-variant">Closest available font: {o.fontLabel}</p>
           )}
           {o.styleWarning && <p className="text-body-sm text-on-surface-variant">{o.styleWarning}</p>}
+          {o.coverId && o.removal && (
+            <p className="text-body-sm text-on-surface-variant" data-removal={o.removal.method}>
+              {o.removal.method === 'content'
+                ? 'Original text: removed from the file when you save.'
+                : `Covered, original kept underneath. ${o.removal.reason ?? ''}`}
+            </p>
+          )}
           {!defaults && (
             <label className="text-label-md">
               Text content

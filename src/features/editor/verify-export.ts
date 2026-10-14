@@ -27,8 +27,9 @@ type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
 
 export interface VerifyOptions {
   /**
-   * The document before the export. Pass it for edits that replace existing text: the original text stays
-   * in the file under the cover, so without it an export that wrote nothing would still "find" the text.
+   * The document before the export. Pass it for edits that replace existing text: a covered original stays
+   * in the file, so without it an export that wrote nothing would still "find" the text. Objects whose
+   * `removal.method` is 'content' (original removed from the file) are checked without it.
    */
   original?: PdfSource;
   /** Largest distance in points between the expected and the found start of a line. Default 1. */
@@ -302,7 +303,10 @@ export async function verifyTextExport(
   for (const o of texts) {
     try {
       const out = await page(outPages, output, o.page, true);
-      const before = options.original ? await page(beforePages, options.original, o.page, false) : undefined;
+      // A replacement whose original was removed from the file (S26) has nothing of the original to discount.
+      const covered = o.removal?.method !== 'content';
+      const before =
+        options.original && covered ? await page(beforePages, options.original, o.page, false) : undefined;
       results.push(await checkObject(o, out, before, tolerance));
     } catch {
       results.push({

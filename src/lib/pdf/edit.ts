@@ -52,11 +52,13 @@ import {
   wrapText,
   type EditorObject,
   type FontFamily,
+  type RemovalTarget,
   type TextObject,
 } from './editor-model';
 import { toUserSpace, visualBox, type VisualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
 import { readFontDescriptor, reusableGlyphs } from './pdf-fonts';
+import { KEPT, removeText } from './remove-text';
 
 const color = (hex: string) => {
   const { r, g, b } = hexToRgb(hex);
@@ -319,17 +321,35 @@ function writeText(
     });
 }
 
-/**
- * Apply editor objects to a PDF. Everything is drawn in visual space through
- * one transformation matrix per page, so rotated pages and CropBox offsets
- * come out exactly where they were placed in the editor.
- */
+/** Apply editor objects to a PDF and return the saved bytes (see exportEdits). */
 export async function applyEdits(
   bytes: Uint8Array,
   objects: EditorObject[],
   progress?: (done: number, total: number) => void,
   loaded?: PDFDocument,
 ): Promise<Uint8Array> {
+  return (await exportEdits(bytes, objects, progress, loaded)).pdf;
+}
+
+export interface EditExport {
+  pdf: Uint8Array;
+  /** Replacements whose original text was meant to be removed but stays in the file under its cover. */
+  kept: { id: string; reason: string }[];
+}
+
+/**
+ * Apply editor objects to a PDF. Everything is drawn in visual space through
+ * one transformation matrix per page, so rotated pages and CropBox offsets
+ * come out exactly where they were placed in the editor. The original text of
+ * lifted paragraphs is removed from the page content where that is safe (S26,
+ * remove-text.ts); their covers are then not drawn.
+ */
+export async function exportEdits(
+  bytes: Uint8Array,
+  objects: EditorObject[],
+  progress?: (done: number, total: number) => void,
+  loaded?: PDFDocument,
+): Promise<EditExport> {
   const doc = loaded ?? (await loadPdf(bytes));
   const pages = doc.getPages();
   doc.registerFontkit(fontkit);
@@ -403,11 +423,42 @@ export async function applyEdits(
     }
   }
 
+  // Lifted paragraphs whose original glyphs come out of the page content, by page and cover id.
+  const planned = new Map<number, Map<string, { text: string; target: RemovalTarget }>>();
+  for (const o of objects) {
+    const cover = o.type === 'text' && o.coverId ? objects.find((c) => c.id === o.coverId) : undefined;
+    if (
+      o.type !== 'text' ||
+      cover?.type !== 'whiteout' ||
+      o.removal?.method !== 'content' ||
+      !o.removal.target
+    )
+      continue;
+    if (!planned.has(cover.page)) planned.set(cover.page, new Map());
+    planned.get(cover.page)!.set(cover.id, { text: o.id, target: o.removal.target });
+  }
+  const removed = new Set<string>();
+  const kept: EditExport['kept'] = [];
+
   const images = new Map<Uint8Array, PDFImage>();
   for (const [index, list] of [...byPage.entries()].sort(([a], [b]) => a - b)) {
     const page = pages[index];
     const box = visualBox(page);
     const H = box.visualHeight;
+    const removals = [...(planned.get(index) ?? [])];
+    let reasons: (string | null)[];
+    try {
+      reasons = removeText(
+        doc,
+        page,
+        removals.map(([, r]) => r.target),
+      );
+    } catch {
+      reasons = removals.map(() => KEPT.check);
+    }
+    removals.forEach(([cover, r], i) =>
+      reasons[i] === null ? removed.add(cover) : kept.push({ id: r.text, reason: reasons[i]! }),
+    );
     isolatePageContent(doc, page);
     page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...visualMatrix(box)));
 
@@ -511,6 +562,8 @@ export async function applyEdits(
           });
           break;
         case 'whiteout':
+          // The original under a removed paragraph's cover is gone: the page shows through instead.
+          if (removed.has(o.id)) break;
           page.drawRectangle({ x: o.x, y: H - (o.y + o.h), width: o.w, height: o.h, color: color(o.color) });
           break;
         case 'highlight':
@@ -576,5 +629,5 @@ export async function applyEdits(
     progress?.(index + 1, pages.length);
   }
   progress?.(pages.length, pages.length);
-  return doc.save({ useObjectStreams: true });
+  return { pdf: await doc.save({ useObjectStreams: true }), kept };
 }

@@ -97,6 +97,7 @@ export function liftRun(
     // Tracked from here on; normalizeObject sets EXACT while the PDF's own font covers the text.
     fontStatus: choice.status,
     coverId: ids.cover,
+    removal: run.removal,
     ...(run.alpha !== undefined && run.alpha < 1 ? { opacity: run.alpha } : {}),
   }) as TextObject;
 

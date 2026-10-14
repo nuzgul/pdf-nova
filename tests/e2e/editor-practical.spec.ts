@@ -209,8 +209,8 @@ test('existing styled text preserves Times Bold Italic, blue, size and baseline 
   expect(replacement && 'fontName' in replacement ? result.fonts[replacement.fontName] : '').toBe(
     'Times-BoldItalic',
   );
-  // Original text deliberately remains: this verifies the disclosed overlay behavior.
-  expect(result.content.items.some((i) => 'str' in i && i.str === 'Invoice Number')).toBe(true);
+  // The original is removed from the page content on save (S26), not just covered.
+  expect(result.content.items.some((i) => 'str' in i && i.str === 'Invoice Number')).toBe(false);
 });
 
 test('transparent image: file picker, aspect resize, rotate, opacity, history and PDF alpha', async ({

@@ -17,7 +17,7 @@ import {
 import { browserCodec } from './browser-codec';
 import { addHeaderFooter } from './header-footer';
 import type { EditorObject } from './editor-model';
-import { applyEdits } from './edit';
+import { exportEdits } from './edit';
 import { addTextLayers } from './ocr-layer';
 import { redactPdf } from './redact';
 import { fillForm, readForm } from './forms';
@@ -46,7 +46,7 @@ export const PDF_TASKS = {
   updateMetadata,
   compress: (bytes: Uint8Array, options: CompressOptions) => compressPdf(bytes, options, browserCodec),
   analyze: analyzePdf,
-  edit: (bytes: Uint8Array, objects: EditorObject[]) => applyEdits(bytes, objects),
+  edit: (bytes: Uint8Array, objects: EditorObject[]) => exportEdits(bytes, objects),
   headerFooter: (bytes: Uint8Array, settings: Parameters<typeof addHeaderFooter>[1]) =>
     addHeaderFooter(bytes, settings),
   ocrLayers: addTextLayers,

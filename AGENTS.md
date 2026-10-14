@@ -74,8 +74,12 @@ must be verified when its export is supplied. Do not replace the preserved lower
   keep images proportional, and cover creation, styling, transformation, deletion and cancellation in history.
 - Validate editor work using real PDF export, reopening, extracted coordinates/annotations and rendered
   pixels. A responding button or an SVG overlay alone does not prove correctness.
-- Existing-text replacement is a visual overlay, not content-stream editing. Preserve detected styles,
-  disclose font fallbacks, and keep whiteout distinct from the permanent redaction workspace.
+- Existing-text replacement removes the original glyphs from the page's own content stream on save (owner-approved
+  S26, `src/lib/pdf/remove-text.ts`): only page-level shows are rewritten, into a NEW stream (shared streams stay
+  untouched), and every rewrite is re-checked. Text in form XObjects, clipping text or unreadable fonts falls back
+  to the cover, labelled "Covered, original kept underneath". Never claim removal the export did not do.
+  Preserve detected styles, disclose font fallbacks, and keep whiteout distinct from the permanent redaction
+  workspace.
 - Preserve lazy loading, worker exports, animation-frame pointer updates, bounded ink data and reduced-motion
   behavior. Do not re-render the base PDF on every pointer movement.
 

@@ -70,14 +70,24 @@ export function missingExactChars(text: string, has: (ch: string) => boolean): s
   return [...missing];
 }
 
-/** What happened to the original text a replacement stands for. */
+/**
+ * Where the original glyphs of a lifted paragraph are: its box and lines in visual page points (top-left
+ * origin). A rotated paragraph's lines are upright in a frame turned by `rotation` (clockwise degrees) about
+ * the box centre, the editor's object convention. See remove-text.ts.
+ */
+export interface RemovalTarget extends Box {
+  rotation?: number;
+  size: number;
+  lines: { x: number; baseline: number; w: number }[];
+}
+
+/** What happens to the original text a replacement stands for when the PDF is saved. */
 export interface TextRemoval {
-  /** content: the original shows were removed from the content stream; cover: hidden under coverId only. */
+  /** content: the original glyphs are removed from the page content; cover: hidden under coverId only. */
   method: 'content' | 'cover';
-  /** Why removal fell back to a cover, for the UI. */
+  /** Why the original stays in the file under a cover, for the UI. */
   reason?: string;
-  /** The original text shows (stream path + operator index). */
-  shows?: { path: string[]; opIndex: number }[];
+  target?: RemovalTarget;
 }
 
 /** Style detected for existing PDF text (positions in PDF user space). */

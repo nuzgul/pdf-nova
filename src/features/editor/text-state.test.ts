@@ -120,9 +120,10 @@ describe('a squeezed text matrix (sx ≠ sy)', () => {
     expect(textMeasure(text)(text.text, text.size)).toBeCloseTo(runs[0].w, 1);
 
     const out = await applyEdits(bytes, [cover, text]);
+    const [original] = await itemWidths(bytes, 'Hello World');
     const widths = await itemWidths(out, 'Hello World');
-    expect(widths).toHaveLength(2); // the original under the cover, and the replacement
-    expect(widths[1]).toBeCloseTo(widths[0], 1);
+    expect(widths).toHaveLength(1); // the original is removed from the page; only the replacement is left
+    expect(widths[0]).toBeCloseTo(original, 1);
   });
 });
 

@@ -71,14 +71,16 @@ test('Edit Text edits a whole paragraph and keeps its line breaks and spacing', 
     'Revenue grew in every region this quarter, led by strong renewals in the north and two new enterprise customers in the south. Margins held steady while we kept investing in support, onboarding and training for the new teams.',
   );
   await page.keyboard.press('Escape');
+  // Said before saving: this original comes out of the file (S26), it is not just covered.
+  await expect(tool.getByText('Original text: removed from the file when you save.')).toBeVisible();
 
   const { items } = await save(page, tool);
   const first = 'Revenue grew in every region this quarter, led by strong renewals in the north and';
-  // The original stays under the cover (disclosed), so the unchanged first line is there twice, in place.
+  // The original is removed from the page content, so the unchanged first line is there once, in place.
   expect(items.filter((i) => i.str === first).map((i) => [Math.round(i.x), Math.round(i.y)])).toEqual([
     [72, 142],
-    [72, 142],
   ]);
+  expect(items.some((i) => i.str.includes('Margins held steady while we kept invest-'))).toBe(false);
   // The edited paragraph re-wraps in the original box width, on the original 14 pt pitch.
   const second = items.find(
     (i) => i.str === 'two new enterprise customers in the south. Margins held steady while we kept',
@@ -125,7 +127,8 @@ test('Edit Text moves existing text by dragging it, without editing it first', a
   expect(Math.abs(moved!.x - 172)).toBeLessThan(2);
   expect(Math.abs(moved!.y - (842 - 560 - 60))).toBeLessThan(2);
   expect(items.find((i) => i.str === 'the year-end review.' && i.x > 150)).toBeDefined();
-  // The cover takes the panel's tint instead of a white patch.
+  // The original is gone from its old place (removed, not covered), and the tinted panel is still drawn.
+  expect(items.some((i) => i.str.startsWith('Note: figures') && i.x < 150)).toBe(false);
   expect(ops).toContain('#e8f0fe');
 });
 
@@ -170,4 +173,32 @@ test('a text box being edited can be moved by its grip without leaving the text'
   expect(moved).toBeDefined();
   expect(Math.abs(moved!.x - 122)).toBeLessThan(2);
   expect(Math.abs(moved!.y - (842 - 760 + 40))).toBeLessThan(2);
+});
+
+test('text inside a form object is covered, and the editor says the original stays underneath', async ({
+  page,
+}) => {
+  // drawPage puts the source page in a form XObject: its text cannot be rewritten in place.
+  const source = await PDFDocument.create();
+  const font = await source.embedFont(StandardFonts.Helvetica);
+  source.addPage([595, 842]).drawText('Stamped form caption', { x: 72, y: 700, size: 14, font });
+  const doc = await PDFDocument.create();
+  doc.addPage([595, 842]).drawPage(await doc.embedPage(source.getPage(0)));
+  await page.goto('/edit-pdf');
+  const tool = page.getByRole('region', { name: 'Edit PDF Text tool' });
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: 'form.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) });
+  const surface = tool.getByRole('application', { name: 'Page 1 editing surface' });
+  await expect(runs(surface)).toHaveCount(1);
+  await runs(surface).first().click();
+  await expect(page.getByRole('status')).toContainText('Covered, original kept underneath');
+  await expect(tool.getByText(/^Covered, original kept underneath\. .*form XObject/)).toBeVisible();
+  await tool.getByLabel('Text', { exact: true }).fill('New caption');
+  await page.keyboard.press('Escape');
+  const { items } = await save(page, tool);
+  // Honest fallback: the original is still in the file under the cover, the new text on top.
+  expect(items.some((i) => i.str === 'Stamped form caption')).toBe(true);
+  expect(items.some((i) => i.str === 'New caption')).toBe(true);
 });
