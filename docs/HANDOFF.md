@@ -74,9 +74,10 @@ Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md`
   record added by the owner (`_dmarc` TXT `v=DMARC1; p=none`, confirmed on dns103.ovh.net and 8.8.8.8). Server `.env`
   (owner `debian`, 600): Claude added `SMTP_HOST=ssl0.ovh.net`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_FROM` (quoted) and a
   new 64-char `AUTH_SECRET` (generated on the server, never shown; NEVER change it) — backup
-  `/root/pdf-nova.env.before-mail-lines-20261014-215607`. **`SMTP_PASS` is added by the owner** (PowerShell prompt piped
-  over ssh, single-quoted) — check it exists before the accounts deploy, names only:
-  `grep -oE '^(SMTP_|AUTH_SECRET)[A-Z_]*' /var/www/pdf-nova/.env`. Nothing restarted: the live build has no accounts code,
+  `/root/pdf-nova.env.before-mail-lines-20261014-215607`. `SMTP_PASS` added by the owner 2026-10-14 23:12 UTC
+  (single-quoted); **login verified from the server** (python smtplib, STARTTLS 587, login only, nothing sent). Names
+  only: `grep -oE '^(SMTP_|AUTH_SECRET)[A-Z_]*' /var/www/pdf-nova/.env`. Gotcha: PowerShell 5.1 pipes to Git's ssh with
+  a UTF-8 BOM — strip it on the server (`sed '1s/^\xef\xbb\xbf//'`). Nothing restarted: the live build has no accounts code,
   so these only take effect with the accounts deploy. Server login is `debian@` (sudo) with
   `~/.ssh/saber_vps`, not root. The owner runs commands in Windows PowerShell 5.1 (no `openssl`; `ssh` only as
   `& "C:\Program Files\Git\usr\bin\ssh.exe"`), so give them PowerShell commands.
@@ -149,8 +150,8 @@ NOT deployed.
 
 **Accounts deploy, in this order (ask the owner's OK before any server command):**
 
-1. SMTP: mailbox, SPF/DKIM/DMARC, `SMTP_*` and `AUTH_SECRET` in the server `.env` done 2026-10-14; only `SMTP_PASS`
-   is the owner's (see CURRENT STATE "Mail for accounts"). Check the names are there before deploying.
+1. SMTP: DONE 2026-10-14 — mailbox, SPF/DKIM/DMARC, all `SMTP_*` + `AUTH_SECRET` in the server `.env`, login verified
+   from the server (see CURRENT STATE "Mail for accounts").
    Owner should also have rotated the Kachouri WP DB password + salts (shared domain; ACCOUNTS.md "Shared domain").
 2. On the server, `/var/www/pdf-nova/.env` (chmod 600) also takes any OAuth keys the owner created
    (Google/Microsoft/Facebook/Apple — setup steps in ACCOUNTS.md). Check `NEXT_PUBLIC_SITE_URL=https://pdf-nova.com`
