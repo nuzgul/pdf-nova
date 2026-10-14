@@ -7,7 +7,6 @@ import directory from './directory';
 import home from './home';
 import nav from './nav';
 import pricing from './pricing';
-import privacy from './privacy';
 import toolPage from './toolPage';
 
 /** French UI dictionary (same files and keys as ../en; missing or '' keys fall back to English). */
@@ -18,7 +17,6 @@ const fr: DeepPartial<Messages> = {
   directory,
   toolPage,
   pricing,
-  privacy,
   account,
   client,
 };

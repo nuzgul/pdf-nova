@@ -7,7 +7,6 @@ import home from './home';
 import directory from './directory';
 import toolPage from './toolPage';
 import pricing from './pricing';
-import privacy from './privacy';
 import account from './account';
 
 /** ar UI dictionary (same files and keys as ../en; missing or '' keys fall back to English). */
@@ -18,7 +17,6 @@ const ar: DeepPartial<Messages> = {
   directory,
   toolPage,
   pricing,
-  privacy,
   account,
   client,
 };

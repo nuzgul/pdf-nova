@@ -5,7 +5,6 @@ import directory from './directory';
 import home from './home';
 import nav from './nav';
 import pricing from './pricing';
-import privacy from './privacy';
 import toolPage from './toolPage';
 
 /**
@@ -14,7 +13,7 @@ import toolPage from './toolPage';
  * not here: they come from the tool registry (English) and ../<locale>/tools/ (translations).
  * See docs/I18N.md.
  */
-const en = { common, nav, home, directory, toolPage, pricing, privacy, account, client };
+const en = { common, nav, home, directory, toolPage, pricing, account, client };
 
 export default en;
 export type Messages = typeof en;
