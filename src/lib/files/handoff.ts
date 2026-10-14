@@ -13,6 +13,11 @@ export function clearHandedOffFiles() {
   pending = null;
 }
 
+/** Whether files wait for `target`, without taking them. */
+export function hasHandedOffFiles(target: string): boolean {
+  return pending?.target === target;
+}
+
 /** Returns and clears files handed off to `target` (a tool slug). */
 export function takeHandedOffFiles(target: string): File[] {
   if (!pending || pending.target !== target) return [];
