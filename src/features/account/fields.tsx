@@ -5,7 +5,7 @@ import { ic_visibility, ic_visibility_off } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { cn } from '@/lib/utils/cn';
 
-export const inputClasses =
+const inputClasses =
   'w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-body-md text-on-surface placeholder:text-outline disabled:opacity-60';
 
 interface FieldProps extends Omit<ComponentProps<'input'>, 'id' | 'name'> {

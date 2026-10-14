@@ -49,7 +49,7 @@ const DIR = path.resolve('tests/fixtures/edit-text');
 const FONT_DIR = path.resolve('tests/fixtures/fonts');
 const OUT = path.join(DIR, 'out');
 
-export type Color =
+type Color =
   | { space: 'rgb'; values: [number, number, number] }
   | { space: 'cmyk'; values: [number, number, number, number] }
   | { space: 'gray'; values: [number] };
@@ -207,7 +207,7 @@ const FONTS = {
     features: { ccmp: false },
   },
 } satisfies Record<string, FontDef>;
-export type FontId = keyof typeof FONTS;
+type FontId = keyof typeof FONTS;
 
 /* ------------------------------------------------------------------------------------------------ fonts */
 
@@ -469,13 +469,13 @@ export interface ExpectedRun {
   inForm: boolean;
 }
 
-export interface FixturePage {
+interface FixturePage {
   width: number;
   height: number;
   rotate: number;
 }
 
-export interface ExpectedAnnotation {
+interface ExpectedAnnotation {
   page: number;
   subtype: string;
   contents: string;
@@ -493,7 +493,7 @@ export interface FixtureSpec {
   })[];
 }
 
-export interface Fixture {
+interface Fixture {
   name: string;
   covers: string;
   pages: FixturePage[];

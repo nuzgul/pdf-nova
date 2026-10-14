@@ -37,15 +37,6 @@ export function Badge({
   );
 }
 
-/** FREE / PRO badge for a tool tier. */
-export function TierBadge({ tier, className }: { tier: 'free' | 'pro'; className?: string }) {
-  return (
-    <Badge tone={tier === 'pro' ? 'pro' : 'neutral'} className={className}>
-      {tier === 'pro' ? 'PRO' : 'FREE'}
-    </Badge>
-  );
-}
-
 /** Section eyebrow pill used above headings ("ENGINEERED FOR PRECISION"). */
 export function Eyebrow({
   children,

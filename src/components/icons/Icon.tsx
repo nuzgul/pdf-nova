@@ -2,8 +2,6 @@ import 'server-only';
 import { ICON_PATHS, type IconName } from './paths';
 import { SvgIcon, type SvgIconProps } from './SvgIcon';
 
-export type { IconName };
-
 export interface IconProps extends Omit<SvgIconProps, 'd'> {
   name: IconName;
 }

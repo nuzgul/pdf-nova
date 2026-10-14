@@ -13,7 +13,7 @@ export interface KeyReport {
   mismatched: string[];
 }
 
-export function emptyReport(): KeyReport {
+function emptyReport(): KeyReport {
   return { total: 0, missing: [], empty: [], extra: [], mismatched: [] };
 }
 

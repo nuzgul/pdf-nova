@@ -18,7 +18,7 @@ export type ProcessingMode = 'local' | 'cloud' | 'hybrid';
  * - needs-backend: UI + API contract exist; needs a server provider configured (see docs/BACKEND_REQUIRED.md).
  * - planned:       designed in Stitch, not implemented yet.
  */
-export type ToolStatus = 'live' | 'needs-backend' | 'planned';
+type ToolStatus = 'live' | 'needs-backend' | 'planned';
 
 /** Backend capability a cloud/hybrid tool depends on (matches services/* providers). */
 export type BackendCapability = 'conversion' | 'ai' | 'ocr' | 'pdf-security' | 'repair' | 'signing';

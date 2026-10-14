@@ -7,7 +7,7 @@ import type { PageText } from '@/lib/pdf/text';
  * own so there is a pause after them, and the text is cut into sentences with Intl.Segmenter. Very long
  * sentences are cut at a comma, semicolon or space because some browsers stop reading long utterances.
  */
-export interface ReadSentence {
+interface ReadSentence {
   /** 1-based page number. */
   page: number;
   text: string;

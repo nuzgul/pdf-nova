@@ -16,12 +16,12 @@ import {
 import { toVisualTopLeft, visualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
 
-export type FormFieldKind = 'text' | 'checkbox' | 'radio' | 'dropdown' | 'list' | 'signature' | 'button';
+type FormFieldKind = 'text' | 'checkbox' | 'radio' | 'dropdown' | 'list' | 'signature' | 'button';
 export type FormValue = string | boolean | string[];
 export type FormValues = Record<string, FormValue>;
 
 /** Where a field's widget sits: visual page points, top-left origin. */
-export interface FormWidget {
+interface FormWidget {
   page: number;
   x: number;
   y: number;

@@ -60,7 +60,7 @@ export interface ProtectOptions {
 
 const pw = (password: string) => `--password=${password}`;
 
-export function parseEncryption(lines: string[]): Omit<EncryptionInfo, 'requiresPassword'> {
+function parseEncryption(lines: string[]): Omit<EncryptionInfo, 'requiresPassword'> {
   const text = lines.join('\n');
   if (!/^R = \d+/m.test(text)) {
     return {
@@ -126,7 +126,7 @@ export async function inspect(
   return { ...info, requiresPassword };
 }
 
-export function protectArgs(options: ProtectOptions): string[] {
+function protectArgs(options: ProtectOptions): string[] {
   const restricted = options.printing !== 'full' || !options.copying || !options.editing;
   const owner = options.ownerPassword || options.userPassword;
   return [

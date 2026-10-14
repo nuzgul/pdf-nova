@@ -38,7 +38,7 @@ export interface VerifyOptions {
   sizeTolerance?: number;
 }
 
-export interface TextCheck {
+interface TextCheck {
   id: string;
   /** 0-based page index. */
   page: number;

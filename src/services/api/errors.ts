@@ -54,7 +54,7 @@ export class ApiError extends Error {
 
 export const NO_STORE = { 'Cache-Control': 'no-store' } as const;
 
-export function errorResponse(error: unknown, route: string): Response {
+function errorResponse(error: unknown, route: string): Response {
   let apiError: ApiError;
   if (error instanceof ApiError) {
     apiError = error;

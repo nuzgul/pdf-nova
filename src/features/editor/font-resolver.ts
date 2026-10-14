@@ -70,7 +70,7 @@ export function standardFamily(
   return 'Helvetica';
 }
 
-export function faceLabel(name: string, weight: number, italic: boolean): string {
+function faceLabel(name: string, weight: number, italic: boolean): string {
   return [name, weight === 400 ? '' : weightLabel(weight), italic ? 'Italic' : ''].filter(Boolean).join(' ');
 }
 

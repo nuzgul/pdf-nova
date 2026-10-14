@@ -19,7 +19,7 @@ export const roundTo = (v: number, decimals: number) => Number(v.toFixed(decimal
 export const formatNumber = (v: number, decimals: number) =>
   Number.isFinite(v) ? String(roundTo(v, decimals)) : '';
 
-export const clampNumber = (v: number, min = -Infinity, max = Infinity) => Math.min(max, Math.max(min, v));
+const clampNumber = (v: number, min = -Infinity, max = Infinity) => Math.min(max, Math.max(min, v));
 
 /** The next multiple of `step` above (dir 1) or below (dir -1) `v`: 11.955 → 12 → 12.5 for step 0.5. */
 export function stepValue(v: number, dir: 1 | -1, step: number): number {

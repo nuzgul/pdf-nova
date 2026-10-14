@@ -22,7 +22,7 @@ export interface TextBox {
   size: number;
 }
 
-export interface Cell {
+interface Cell {
   text: string;
   x0: number;
   x1: number;
@@ -82,7 +82,7 @@ export function buildLines(items: TextBox[]): Line[] {
 }
 
 /** Column intervals of a table region: x-ranges covered by cells, split at gaps no cell crosses. */
-export function columnsOf(lines: Line[]): [number, number][] {
+function columnsOf(lines: Line[]): [number, number][] {
   const spans = lines
     .flatMap((l) => l.cells.map((c) => [c.x0, c.x1] as [number, number]))
     .sort((a, b) => a[0] - b[0]);

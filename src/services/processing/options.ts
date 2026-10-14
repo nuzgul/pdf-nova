@@ -9,7 +9,7 @@ export const PROCESSING_TOOLS: Record<ProcessingOperation, string> = {
 };
 
 /** Tesseract language codes offered in the OCR tool. */
-export const OCR_LANGUAGES = [
+const OCR_LANGUAGES = [
   'eng',
   'deu',
   'fra',

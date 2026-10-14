@@ -71,7 +71,7 @@ async function attempt<T>(run: () => Promise<T>): Promise<T> {
 }
 
 /** Whether a sign-in is recent enough to change how the account can be entered (same window as Better Auth's `freshAge`). */
-export function isFreshSession(session: Pick<AccountSession, 'signedInAt'>, now = Date.now()): boolean {
+function isFreshSession(session: Pick<AccountSession, 'signedInAt'>, now = Date.now()): boolean {
   return now - session.signedInAt < FRESH_SESSION_MINUTES * 60_000;
 }
 
@@ -102,7 +102,7 @@ export async function setAccountPassword(
 }
 
 /** Six digits (spaces allowed) are an authenticator code; anything else is treated as a backup code. */
-export function looksLikeTotp(code: string): boolean {
+function looksLikeTotp(code: string): boolean {
   return /^\d{6}$/.test(code.replace(/\s+/g, ''));
 }
 

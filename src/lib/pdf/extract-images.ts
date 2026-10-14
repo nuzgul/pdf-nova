@@ -32,7 +32,7 @@ export interface ExtractedImage {
   note?: string;
 }
 
-export interface SkippedImage {
+interface SkippedImage {
   pages: number[];
   width: number;
   height: number;
@@ -73,7 +73,7 @@ export interface PdfJsImageConstants {
 /** 80 megapixels: a 10 000 × 8 000 picture, about 320 MB of RGBA pixels. */
 export const MAX_PIXELS = 80_000_000;
 /** Output memory limit for one run. */
-export const MAX_OUTPUT_BYTES = 600 * 1024 * 1024;
+const MAX_OUTPUT_BYTES = 600 * 1024 * 1024;
 
 const FILTER_NAMES: Record<string, string> = {
   DCTDecode: 'JPEG',

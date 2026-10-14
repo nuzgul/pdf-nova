@@ -15,7 +15,7 @@ import { recordSessionFiles } from '@/lib/files/session-files';
 import { formatBytes } from '@/lib/utils/format';
 
 /** Client-side guard; mirrors IN_MEMORY_UPLOAD_MB (the server enforces min(plan limit, 100 MB)). */
-export const CLOUD_MAX_MB = 100;
+const CLOUD_MAX_MB = 100;
 
 function acceptsFile(accept: string, file: File): boolean {
   const name = file.name.toLowerCase();

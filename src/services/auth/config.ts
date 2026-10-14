@@ -3,9 +3,9 @@ import type { ServerEnv } from '@/lib/env';
 import { type SocialProviderId } from '@/lib/auth/providers';
 import { createAppleSecretSource } from './apple-secret';
 
-export const MIN_SECRET_LENGTH = 32;
+const MIN_SECRET_LENGTH = 32;
 
-export interface OAuthCredentials {
+interface OAuthCredentials {
   clientId: string;
   /** Apple's secret is derived from its key and refreshed over time, so it is read through a function. */
   clientSecret: () => string;
@@ -42,7 +42,7 @@ export type AuthStatus =
   | { configured: true; settings: AuthSettings }
   | { configured: false; reason: 'missing-secret' | 'weak-secret' };
 
-export const DEFAULT_DB_PATH = './data/auth.sqlite';
+const DEFAULT_DB_PATH = './data/auth.sqlite';
 
 function isLoopbackHost(hostname: string): boolean {
   return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';

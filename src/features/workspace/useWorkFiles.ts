@@ -15,7 +15,7 @@ import { recordSessionFiles, setSessionPageCount } from '@/lib/files/session-fil
 import { closePdf, openPdf } from '@/lib/pdf/render';
 import { isImageFile, isPdfFile } from '@/lib/utils/format';
 
-export type WorkFileStatus = 'loading' | 'ready' | 'encrypted' | 'invalid';
+type WorkFileStatus = 'loading' | 'ready' | 'encrypted' | 'invalid';
 
 export interface WorkFile {
   id: string;

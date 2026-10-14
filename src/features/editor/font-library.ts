@@ -2,7 +2,7 @@ import type { Font } from '@pdf-lib/fontkit';
 import type { EmbeddedFont, FontFamily } from '@/lib/pdf/editor-model';
 import { withBasePath } from '@/config/base-path';
 
-export type FontCategory = 'document' | 'sans' | 'serif' | 'mono' | 'arabic' | 'display' | 'script';
+type FontCategory = 'document' | 'sans' | 'serif' | 'mono' | 'arabic' | 'display' | 'script';
 /** Coverage verified by scripts/fonts/build-library.py (public/fonts/library/manifest.json). */
 export type FontScript = 'latin' | 'latin-ext' | 'arabic';
 

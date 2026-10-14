@@ -8,7 +8,7 @@ import { pageBlocks } from './pdf-tables';
 /** A vertical gap this many times the font size ends a table, so stacked tables come out separately. */
 const TABLE_GAP = 2.6;
 
-export interface DetectedTable {
+interface DetectedTable {
   /** Stable id: "p3t2" = page 3, second table. */
   id: string;
   /** 1-based page number. */
@@ -19,7 +19,7 @@ export interface DetectedTable {
   columns: number;
 }
 
-export interface PageContent {
+interface PageContent {
   id: string;
   page: number;
   /** Every line of the page: table rows spread over columns, other text in the first column. */
@@ -35,7 +35,7 @@ export interface CsvAnalysis {
   emptyPages: number[];
 }
 
-export class CsvAnalysisError extends Error {
+class CsvAnalysisError extends Error {
   constructor(readonly reason: 'unreadable') {
     super('This PDF could not be opened.');
     this.name = 'CsvAnalysisError';

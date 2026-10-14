@@ -1,6 +1,7 @@
 /**
  * Every gated capability in the product. Tools, API routes and UI reference
  * these keys; which plan includes them is decided in ./plans.ts only.
+ * @public Exported so the list stays a value (only its FeatureKey type is imported).
  */
 export const FEATURES = [
   // Local, in-browser tools
@@ -39,7 +40,3 @@ export const FEATURES = [
 ] as const;
 
 export type FeatureKey = (typeof FEATURES)[number];
-
-export function isFeatureKey(value: string): value is FeatureKey {
-  return (FEATURES as readonly string[]).includes(value);
-}

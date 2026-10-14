@@ -8,7 +8,7 @@
  *   "g_d0_f1", "F1", "CIDFont+F1"  → opaque (no family information)
  */
 
-export type FontStretch =
+type FontStretch =
   | 'ultra-condensed'
   | 'extra-condensed'
   | 'condensed'

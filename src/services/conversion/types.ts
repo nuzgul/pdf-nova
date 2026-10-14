@@ -3,7 +3,7 @@ import type { UploadKind } from '@/services/api/upload';
 /** Output formats the conversion layer can produce. */
 export type ConversionTarget = 'pdf' | 'pdfa' | 'docx' | 'xlsx' | 'pptx';
 
-export interface ConversionInput {
+interface ConversionInput {
   bytes: Uint8Array;
   /** Sanitised file name including extension (providers use it to detect the input format). */
   name: string;
@@ -11,7 +11,7 @@ export interface ConversionInput {
   target: ConversionTarget;
 }
 
-export interface ConversionResult {
+interface ConversionResult {
   bytes: Uint8Array;
   contentType: string;
   extension: string;

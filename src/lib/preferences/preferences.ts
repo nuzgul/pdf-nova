@@ -9,7 +9,7 @@ export interface Preferences {
   recentTools: boolean;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { sessionFiles: true, recentTools: true };
+const DEFAULT_PREFERENCES: Preferences = { sessionFiles: true, recentTools: true };
 
 const store = createLocalStore<Preferences>(
   'pdfnow:preferences',

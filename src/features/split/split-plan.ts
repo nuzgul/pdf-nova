@@ -2,7 +2,7 @@ import { chunkPages, formatIndices, parseRanges, rangesToIndices } from '@/lib/p
 
 export type SplitMode = 'ranges' | 'every' | 'single' | 'odd-even' | 'extract';
 
-export interface SplitPart {
+interface SplitPart {
   /** 0-based page indices in output order. */
   pages: number[];
 }

@@ -90,10 +90,6 @@ function assertIndices(indices: number[], pageCount: number) {
   }
 }
 
-export async function getPageCount(bytes: Uint8Array): Promise<number> {
-  return (await loadPdf(bytes)).getPageCount();
-}
-
 // ---------------------------------------------------------------------------
 // Merge
 // ---------------------------------------------------------------------------
@@ -421,7 +417,7 @@ export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptio
   return save(doc);
 }
 
-export interface WatermarkImage {
+interface WatermarkImage {
   bytes: Uint8Array;
   /** PNG keeps its transparency; JPEG has none. Convert other formats first. */
   type: 'image/png' | 'image/jpeg';
