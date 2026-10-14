@@ -23,6 +23,7 @@ import { redactPdf } from './redact';
 import { fillForm, readForm } from './forms';
 import { repairPdf } from './repair';
 import { analyzePdf, compressPdf, type CompressOptions } from './compress';
+import { scanImages } from './images';
 import { documentFontsTask, releaseDoc, scanPageTask } from './scan-page';
 
 /**
@@ -54,6 +55,7 @@ export const PDF_TASKS = {
   readForm,
   fillForm,
   repair: repairPdf,
+  scanImages,
   // Edit Text detection: pdf-lib document cached per token in the worker (see scan-page.ts).
   scanPageText: scanPageTask,
   documentFonts: documentFontsTask,

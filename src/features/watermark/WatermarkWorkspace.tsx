@@ -4,19 +4,25 @@ import { useOperationSession } from '@/features/workspace/useOperationSession';
 
 import { commitActiveDocument } from '@/lib/files/document-session';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ic_branding_watermark,
   ic_center_focus_strong,
+  ic_close,
   ic_grid_4x4,
+  ic_image,
   ic_menu_book,
+  ic_north_east,
+  ic_north_west,
   ic_south,
+  ic_south_east,
+  ic_south_west,
   ic_verified,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
-import { TextSetting } from '@/features/workspace/Settings';
+import { Segmented, TextSetting } from '@/features/workspace/Settings';
 import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard';
 import { measureText, STAMP_FONT, StampPreview } from '@/features/workspace/StampPreview';
 import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
@@ -24,13 +30,28 @@ import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
+import { prepareImage, type PreparedImage } from '@/lib/files/images';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
+import { IMAGE_WATERMARK_MARGIN } from '@/lib/pdf/geometry';
+import type { Position } from '@/lib/pdf/ops';
 import { parsePageSelection } from '@/lib/pdf/ranges';
 import { cn } from '@/lib/utils/cn';
 import { baseName, pluralize } from '@/lib/utils/format';
 
-type Layout = 'center' | 'tile' | 'bottom-center';
+type Layout = 'center' | 'tile' | Position;
 type Scope = 'all' | 'first' | 'custom';
+type Mode = 'text' | 'image';
+
+/** The picture chosen as a watermark, ready to embed and preview. */
+interface Logo extends PreparedImage {
+  name: string;
+  url: string;
+  /** Natural size in pixels, from the preview image. */
+  width: number;
+  height: number;
+}
+
+const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp';
 
 const PRESETS = ['CONFIDENTIAL', 'DRAFT', 'DO NOT COPY', 'APPROVED', 'SAMPLE'];
 const INKS: { label: string; rgb: [number, number, number]; css: string }[] = [
@@ -49,6 +70,11 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
   });
   const file = files[0];
   const count = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
+  const [mode, setMode] = useState<Mode>('text');
+  const [logo, setLogo] = useState<Logo | null>(null);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  /** Picture width as a percentage of the page width. */
+  const [logoSize, setLogoSize] = useState(40);
   const [text, setText] = useState('CONFIDENTIAL');
   const [ink, setInk] = useState(0);
   const [opacity, setOpacity] = useState(22);
@@ -76,21 +102,60 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
     text.replaceAll('{n}', String(n)).replaceAll('{date}', new Date().toISOString().slice(0, 10));
 
   const markSessionSaved = useOperationSession(
-    JSON.stringify({ text, ink, opacity, size, angle, layout, scope, custom }),
-    Boolean(file),
+    JSON.stringify({
+      mode,
+      logo: logo && [logo.name, logo.bytes.length],
+      logoSize,
+      text,
+      ink,
+      opacity,
+      size,
+      angle,
+      layout,
+      scope,
+      custom,
+    }),
+    // Image mode without a picture has nothing to apply, so it is not unsaved work.
+    Boolean(file) && (mode === 'text' || logo !== null),
     () => apply(),
   );
+
+  // Release the preview URL of a replaced or removed picture.
+  useEffect(() => () => (logo ? URL.revokeObjectURL(logo.url) : undefined), [logo]);
+
+  async function chooseLogo(picked: File | undefined) {
+    if (!picked) return;
+    setLogoError(null);
+    try {
+      const prepared = await prepareImage(picked);
+      const url = URL.createObjectURL(new Blob([prepared.bytes as BlobPart], { type: prepared.type }));
+      const bitmap = await createImageBitmap(new Blob([prepared.bytes as BlobPart], { type: prepared.type }));
+      const next: Logo = { ...prepared, name: picked.name, url, width: bitmap.width, height: bitmap.height };
+      bitmap.close();
+      setLogo(next);
+      chooseMode('image');
+    } catch {
+      setLogoError('This image could not be read. Use a PNG or JPG file.');
+    }
+  }
 
   async function apply() {
     if (!file) return;
     await task.run(async (step, signal) => {
-      if (!text.trim()) throw new UserFacingError('Enter the watermark text.');
+      if (mode === 'text' && !text.trim()) throw new UserFacingError('Enter the watermark text.');
+      if (mode === 'image' && !logo) throw new UserFacingError('Choose the watermark image.');
       if (scoped.error) throw new UserFacingError(scoped.error);
       step('Reading file…');
       const bytes = await fileBytes(file.file);
       step(`Stamping ${pluralize(scoped.pages.length, 'page')}…`);
       const out = await runPdfTask('watermark', bytes, {
-        text,
+        ...(mode === 'image' && logo
+          ? {
+              // The worker takes ownership of the bytes it is sent: hand over a copy.
+              image: { bytes: logo.bytes.slice(), type: logo.type },
+              imageScale: logoSize / 100,
+            }
+          : { text }),
         fontSize: size,
         opacity: opacity / 100,
         angle,
@@ -116,7 +181,9 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
 
   /** HTML preview of the stamp, mirroring the geometry used by the pdf-lib op. */
   function overlay(scale: number, widthPt: number, heightPt: number) {
-    if (!scoped.pages.includes(page) || !text.trim()) return null;
+    if (!scoped.pages.includes(page)) return null;
+    if (mode === 'image') return imageOverlay(scale, widthPt, heightPt);
+    if (!text.trim()) return null;
     const t = label(page + 1);
     const w = measureText(t, size, true);
     const style = {
@@ -155,6 +222,76 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
     return items;
   }
 
+  /** HTML preview of the picture mark; same geometry as addWatermark() for pictures. */
+  function imageOverlay(scale: number, widthPt: number, heightPt: number) {
+    if (!logo) return null;
+    const w = widthPt * (logoSize / 100);
+    const h = (w * logo.height) / logo.width;
+    const rad = (angle * Math.PI) / 180;
+    const bw = w * Math.abs(Math.cos(rad)) + h * Math.abs(Math.sin(rad));
+    const bh = w * Math.abs(Math.sin(rad)) + h * Math.abs(Math.cos(rad));
+    const at = (cx: number, cy: number, key: string) => (
+      // eslint-disable-next-line @next/next/no-img-element -- a local blob: URL, not an optimisable asset
+      <img
+        key={key}
+        src={logo.url}
+        alt=""
+        className="absolute max-w-none"
+        style={{
+          left: cx * scale,
+          top: (heightPt - cy) * scale,
+          width: w * scale,
+          height: h * scale,
+          opacity: opacity / 100,
+          transform: `translate(-50%, -50%) rotate(${-angle}deg)`,
+        }}
+      />
+    );
+    if (layout === 'center') return at(widthPt / 2, heightPt / 2, 'c');
+    if (layout !== 'tile') {
+      const [vertical, horizontal] = layout.split('-');
+      const m = IMAGE_WATERMARK_MARGIN;
+      return at(
+        horizontal === 'left' ? m + bw / 2 : horizontal === 'right' ? widthPt - m - bw / 2 : widthPt / 2,
+        vertical === 'top' ? heightPt - m - bh / 2 : m + bh / 2,
+        'p',
+      );
+    }
+    const stepX = Math.max(bw * 1.5, 24);
+    const stepY = Math.max(bh * 1.5, 24);
+    const items = [];
+    for (let row = 0, cy = stepY / 2; cy < heightPt + stepY / 2; row++, cy += stepY) {
+      for (let cx = row % 2 ? stepX : stepX / 2; cx < widthPt + stepX / 2; cx += stepX)
+        items.push(at(cx, cy, `${row}-${cx}`));
+    }
+    return items;
+  }
+
+  const layouts: { id: Layout; label: string; d: string }[] =
+    mode === 'text'
+      ? [
+          { id: 'tile', label: 'Full repeat', d: ic_grid_4x4 },
+          { id: 'center', label: 'Center', d: ic_center_focus_strong },
+          { id: 'bottom-center', label: 'Footer band', d: ic_south },
+        ]
+      : [
+          { id: 'tile', label: 'Full repeat', d: ic_grid_4x4 },
+          { id: 'center', label: 'Center', d: ic_center_focus_strong },
+          { id: 'top-left', label: 'Top left', d: ic_north_west },
+          { id: 'top-right', label: 'Top right', d: ic_north_east },
+          { id: 'bottom-left', label: 'Bottom left', d: ic_south_west },
+          { id: 'bottom-right', label: 'Bottom right', d: ic_south_east },
+        ];
+  /** Corner layouts exist only for pictures: fall back to the centre when switching back to text. */
+  function chooseMode(next: Mode) {
+    setMode(next);
+    // The text default is a 45° diagonal; a picture usually looks best upright.
+    if (next === 'image' && mode === 'text' && angle === 45) setAngle(0);
+    if (next === 'text' && mode === 'image' && angle === 0) setAngle(45);
+    if (next === 'text' && layout !== 'tile' && layout !== 'center' && layout !== 'bottom-center')
+      setLayout('center');
+  }
+
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       {file && (
@@ -165,44 +302,100 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-3">
           <StudioPanel title="Mark configuration" icon={ic_branding_watermark}>
-            <TextSetting
-              label="Watermark text"
-              value={text}
-              onChange={setText}
-              hint="Tokens: {n} (page number), {date}"
+            <Segmented<Mode>
+              label="Watermark type"
+              value={mode}
+              onChange={chooseMode}
+              options={[
+                { value: 'text', label: 'Text' },
+                { value: 'image', label: 'Image' },
+              ]}
             />
-            <div className="flex flex-wrap gap-1.5">
-              {PRESETS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setText(p)}
-                  className="rounded-lg bg-surface-container-low px-2 py-1 text-label-sm text-on-surface hover:bg-surface-container-high"
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <span className="text-label-md font-medium text-on-surface">Ink colour</span>
-              <div role="radiogroup" aria-label="Ink colour" className="flex gap-2">
-                {INKS.map((c, i) => (
-                  <button
-                    key={c.label}
-                    type="button"
-                    role="radio"
-                    aria-checked={ink === i}
-                    aria-label={c.label}
-                    onClick={() => setInk(i)}
-                    className={cn(
-                      'h-8 w-8 rounded-full ring-offset-2',
-                      ink === i && 'ring-2 ring-primary-container',
-                    )}
-                    style={{ background: c.css }}
+            {mode === 'text' ? (
+              <>
+                <TextSetting
+                  label="Watermark text"
+                  value={text}
+                  onChange={setText}
+                  hint="Tokens: {n} (page number), {date}"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESETS.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setText(p)}
+                      className="rounded-lg bg-surface-container-low px-2 py-1 text-label-sm text-on-surface hover:bg-surface-container-high"
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-label-md font-medium text-on-surface">Ink colour</span>
+                  <div role="radiogroup" aria-label="Ink colour" className="flex gap-2">
+                    {INKS.map((c, i) => (
+                      <button
+                        key={c.label}
+                        type="button"
+                        role="radio"
+                        aria-checked={ink === i}
+                        aria-label={c.label}
+                        onClick={() => setInk(i)}
+                        className={cn(
+                          'h-8 w-8 rounded-full ring-offset-2',
+                          ink === i && 'ring-2 ring-primary-container',
+                        )}
+                        style={{ background: c.css }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <span className="text-label-md font-medium text-on-surface">Watermark image</span>
+                {logo ? (
+                  <div className="flex items-center gap-2 rounded-xl bg-surface-container-low p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a local blob: URL */}
+                    <img
+                      src={logo.url}
+                      alt="Chosen watermark image"
+                      className="h-12 w-12 shrink-0 rounded bg-white object-contain"
+                    />
+                    <span className="min-w-0 flex-1 truncate text-body-sm text-on-surface" title={logo.name}>
+                      {logo.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setLogo(null)}
+                      aria-label="Remove watermark image"
+                      className="rounded p-1 text-on-surface-variant hover:text-error"
+                    >
+                      <SvgIcon d={ic_close} size={18} />
+                    </button>
+                  </div>
+                ) : null}
+                <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-primary hover:bg-surface-container-high has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container">
+                  <SvgIcon d={ic_image} size={18} />
+                  {logo ? 'Choose another image' : 'Choose image (PNG or JPG)'}
+                  <input
+                    type="file"
+                    accept={IMAGE_ACCEPT}
+                    aria-label="Watermark image file"
+                    className="sr-only"
+                    onChange={(e) => {
+                      void chooseLogo(e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
                   />
-                ))}
+                </label>
+                {logoError && <ErrorNotice message={logoError} onDismiss={() => setLogoError(null)} />}
+                <p className="text-body-sm text-on-surface-variant">
+                  PNG transparency is kept. The picture is embedded in the PDF; it is not uploaded anywhere.
+                </p>
               </div>
-            </div>
+            )}
             <label className="flex flex-col gap-1">
               <span className="flex justify-between text-label-md text-on-surface">
                 Transparency <span className="font-semibold text-primary">{opacity}%</span>
@@ -216,19 +409,36 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
                 className="accent-primary"
               />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="flex justify-between text-label-md text-on-surface">
-                Size <span className="font-semibold text-primary">{size} pt</span>
-              </span>
-              <input
-                type="range"
-                min={10}
-                max={120}
-                value={size}
-                onChange={(e) => setSize(Number(e.target.value))}
-                className="accent-primary"
-              />
-            </label>
+            {mode === 'text' ? (
+              <label className="flex flex-col gap-1">
+                <span className="flex justify-between text-label-md text-on-surface">
+                  Size <span className="font-semibold text-primary">{size} pt</span>
+                </span>
+                <input
+                  type="range"
+                  min={10}
+                  max={120}
+                  value={size}
+                  onChange={(e) => setSize(Number(e.target.value))}
+                  className="accent-primary"
+                />
+              </label>
+            ) : (
+              <label className="flex flex-col gap-1">
+                <span className="flex justify-between text-label-md text-on-surface">
+                  Size <span className="font-semibold text-primary">{logoSize}% of page width</span>
+                </span>
+                <input
+                  type="range"
+                  aria-label="Image size"
+                  min={5}
+                  max={100}
+                  value={logoSize}
+                  onChange={(e) => setLogoSize(Number(e.target.value))}
+                  className="accent-primary"
+                />
+              </label>
+            )}
             <div className="flex flex-col gap-1.5">
               <span className="flex justify-between text-label-md text-on-surface">
                 Angle <span className="font-semibold text-primary">{angle}°</span>
@@ -268,13 +478,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
             <div className="flex flex-col gap-1.5">
               <SectionLabel>Layout</SectionLabel>
               <div role="radiogroup" aria-label="Layout" className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: 'tile', label: 'Full repeat', d: ic_grid_4x4 },
-                    { id: 'center', label: 'Center', d: ic_center_focus_strong },
-                    { id: 'bottom-center', label: 'Footer band', d: ic_south },
-                  ] as const
-                ).map((l) => (
+                {layouts.map((l) => (
                   <button
                     key={l.id}
                     type="button"
@@ -381,6 +585,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
             <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
               The watermark is drawn into each page&apos;s content, so it prints and appears in every PDF
               reader.
+              {mode === 'image' && ' A picture is stored once in the file and reused on every page.'}
             </p>
             {task.state.status === 'running' && (
               <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
@@ -399,7 +604,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
               <button
                 type="button"
                 onClick={apply}
-                disabled={!count || !scoped.pages.length || task.running}
+                disabled={!count || !scoped.pages.length || task.running || (mode === 'image' && !logo)}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-primary disabled:opacity-50"
               >
                 <SvgIcon d={ic_branding_watermark} size={20} />

@@ -503,6 +503,170 @@ export const convertTools: ToolDefinition[] = [
     related: ['ocr-pdf', 'pdf-to-word', 'summarize-pdf', 'ask-pdf'],
   },
   {
+    slug: 'extract-pdf-images',
+    name: 'Extract Images from PDF',
+    icon: 'image_search',
+    category: 'convert',
+    feature: 'convert.image',
+    processing: 'local',
+    status: 'live',
+    workspace: 'extract-images',
+    summary: 'Save the pictures stored inside a PDF as JPG or PNG files.',
+    cta: 'Extract Images',
+    accept: ACCEPT_PDF,
+    seo: {
+      title: 'Extract Images from PDF — JPG and PNG',
+      description:
+        'Extract the pictures stored in a PDF in your browser. JPEGs are saved exactly as embedded, other images as PNG with transparency. Download singly or as a ZIP.',
+      h1: 'Extract Images from a PDF',
+      intro:
+        'Get the photos, logos and scans out of a PDF at their original size. Every picture is listed once with a preview, its size and the pages it appears on; pick the ones you want and download them individually or as a ZIP.',
+    },
+    howTo: [
+      'Open the PDF and choose which pages to read.',
+      'Select “Extract images” and look through the previews. Hide tiny icons with the size filter.',
+      'Tick the pictures you want and download them one by one or as a ZIP file.',
+    ],
+    benefits: [
+      benefitLocal,
+      {
+        icon: 'high_quality',
+        title: 'JPEGs are not re-encoded',
+        body: 'A JPEG picture is saved byte for byte as it is stored in the PDF, so there is no second round of compression. Other pictures are written losslessly as PNG, with their transparency.',
+      },
+      benefitNoAccount,
+    ],
+    faqs: [
+      faqFree('Extract Images from PDF'),
+      faqLocalPrivacy,
+      {
+        q: 'Which pictures can be extracted?',
+        a: 'The images stored in the file: photos, logos, scans and masked pictures, including those drawn inside page templates. Vector graphics, charts drawn as lines and text are not pictures and are not listed; pictures embedded directly in a page’s content stream (inline images) are not extracted.',
+      },
+      {
+        q: 'Why is a picture a PNG and not a JPG?',
+        a: 'Only pictures that the PDF stores as ordinary RGB or grey JPEG data can be copied unchanged. CMYK, indexed-colour, black-and-white, JPEG 2000 and masked or transparent pictures are decoded first and saved as PNG. CMYK colours are converted to RGB, so they can differ slightly from the printed colours.',
+      },
+      {
+        q: 'Why does a scanned PDF give one big picture per page?',
+        a: 'A scan stores each page as a single picture of the whole page. Extracting it returns that page image; use OCR PDF if you want the text.',
+      },
+      {
+        q: 'Are there limits?',
+        a: 'Pictures that have to be decoded are skipped above 80 megapixels, and decoding stops once the output reaches about 600 MB so the browser does not run out of memory — extract the remaining pages with a custom page range. JPEGs that are copied unchanged have no size limit. Password-protected PDFs must be unlocked first.',
+      },
+    ],
+    related: ['pdf-to-jpg', 'pdf-to-png', 'image-to-pdf', 'compress-pdf'],
+  },
+  {
+    slug: 'pdf-to-csv',
+    name: 'PDF to CSV',
+    icon: 'csv',
+    category: 'convert',
+    feature: 'convert.office-local',
+    processing: 'local',
+    status: 'live',
+    workspace: 'pdf-to-csv',
+    summary: 'Turn tables, statements and receipts in a PDF into CSV files.',
+    cta: 'Convert to CSV',
+    accept: ACCEPT_PDF,
+    seo: {
+      title: 'PDF to CSV — Extract Tables and Receipts',
+      description:
+        'Convert tables, bank statements and receipts in a PDF to CSV in your browser. One file per table or page, comma or semicolon, Excel-ready. Nothing is uploaded.',
+      h1: 'Convert PDF Tables to CSV',
+      intro:
+        'Pull tables, statements and receipts out of a PDF as CSV for Excel, Google Sheets or an accounting tool. Tables are detected from how the text lines up, shown in a preview, and exported one file per table or per page.',
+    },
+    howTo: [
+      'Open the PDF. The tables on every page are detected on your device.',
+      'Check the preview, choose one CSV per table or per page, and set the delimiter and number format.',
+      'Download the selected tables as a single CSV or as a ZIP.',
+    ],
+    benefits: [
+      benefitLocal,
+      {
+        icon: 'grid_on',
+        title: 'Excel-ready files',
+        body: 'Fields are quoted correctly, UTF-8 comes with an optional byte order mark so accents survive in Excel, and you can choose comma or semicolon delimiters and a decimal point or comma.',
+      },
+      benefitNoAccount,
+    ],
+    faqs: [
+      faqFree('PDF to CSV'),
+      faqLocalPrivacy,
+      {
+        q: 'How are tables found?',
+        a: 'Columns are detected from how the text lines up on the page, using the same method as PDF to Excel. Lines with two or more aligned columns form a table; a large vertical gap starts a new one. Borders, colours and merged cells are not used, so check the preview.',
+      },
+      {
+        q: 'Does it work with scanned receipts and photos?',
+        a: 'Not directly: a scan contains an image, not text. Run OCR PDF first to add a text layer, then open the result here.',
+      },
+      {
+        q: 'What happens to numbers?',
+        a: 'By default numbers such as 1,250.00, (84.20) or $1,200 are written as plain numbers (1250, -84.2, 1200) so a spreadsheet can add them up; turn this off to keep the text as printed. Cells that begin with = + - or @ and are not numbers get a leading apostrophe so a spreadsheet does not run them as formulas.',
+      },
+    ],
+    related: ['pdf-to-excel', 'ocr-pdf', 'pdf-to-text', 'excel-to-pdf'],
+  },
+  {
+    slug: 'read-pdf-aloud',
+    name: 'Read PDF Aloud',
+    icon: 'record_voice_over',
+    category: 'convert',
+    feature: 'convert.image',
+    processing: 'local',
+    status: 'live',
+    workspace: 'read-aloud',
+    summary: 'Listen to a PDF read aloud, sentence by sentence, with your browser’s voices.',
+    cta: 'Read Aloud',
+    accept: ACCEPT_PDF,
+    seo: {
+      title: 'Read PDF Aloud — Text to Speech for PDFs',
+      description:
+        'Listen to a PDF with your browser’s built-in voices. Pick a language and voice, set the speed, skip by sentence or page and follow the highlight. No upload.',
+      h1: 'Read a PDF Aloud',
+      intro:
+        'Have a document read to you while you do something else. The text is taken from the PDF in reading order and spoken one sentence at a time with the voices on your device; the sentence being read is highlighted, and you can pause, skip, change the speed and jump to any page.',
+    },
+    howTo: [
+      'Open the PDF. Its text is extracted on your device.',
+      'Choose a language, a voice and a speed.',
+      'Press Play. Use the skip buttons or select a sentence to jump around; the current sentence is highlighted.',
+    ],
+    benefits: [
+      benefitLocal,
+      {
+        icon: 'record_voice_over',
+        title: 'Your own voices',
+        body: 'Speech comes from the voices installed in your browser or operating system, in every language they offer, with adjustable speed. PDF NOVA has no speech service.',
+      },
+      benefitNoAccount,
+    ],
+    faqs: [
+      faqFree('Read PDF Aloud'),
+      faqLocalPrivacy,
+      {
+        q: 'Is anything sent to a speech service?',
+        a: 'PDF NOVA never uploads the document. Voices that run on your device read it locally. Some browsers also offer online voices (marked “online” in the list), which send each sentence to the browser’s speech provider; choose a voice without that mark to keep everything on the device.',
+      },
+      {
+        q: 'Why is there no voice to choose?',
+        a: 'Your browser or system has no text-to-speech voices installed. Add a voice in your system’s speech settings, or try another current browser, then reload the page.',
+      },
+      {
+        q: 'Why does it say there is no text?',
+        a: 'The PDF is probably a scan, which holds pictures of pages instead of text. Run OCR PDF first to recognise the text, then open the result here.',
+      },
+      {
+        q: 'Where does it resume after a pause?',
+        a: 'At the start of the sentence that was being read, because not every browser can pause in the middle of a sentence.',
+      },
+    ],
+    related: ['pdf-to-text', 'ocr-pdf', 'translate-pdf', 'summarize-pdf'],
+  },
+  {
     slug: 'pdf-to-pdfa',
     name: 'PDF to PDF/A',
     icon: 'inventory_2',

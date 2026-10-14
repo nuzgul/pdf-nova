@@ -108,32 +108,61 @@ function columnIndex(columns: [number, number][], cell: Cell): number {
   return best;
 }
 
-/** Rows of cell texts for one page. Table regions are spread over columns; other lines use column A. */
-export function pageRows(items: TextBox[]): string[][] {
+/** A run of consecutive rows on a page: a table (2+ columns) or lines of other text (one cell each). */
+export interface Block {
+  table: boolean;
+  rows: string[][];
+}
+
+/**
+ * The page as blocks, top to bottom. With `splitGap` (a multiple of the font size), a table also ends
+ * at a vertical gap that wide, so two tables stacked on a page come out separately.
+ */
+export function pageBlocks(items: TextBox[], splitGap = Infinity): Block[] {
   const lines = buildLines(items);
-  const rows: string[][] = [];
+  const blocks: Block[] = [];
+  const text = () => {
+    const last = blocks.at(-1);
+    if (last && !last.table) return last;
+    const block: Block = { table: false, rows: [] };
+    blocks.push(block);
+    return block;
+  };
   let i = 0;
   while (i < lines.length) {
     if (lines[i].cells.length < 2) {
-      rows.push([lines[i].cells.map((c) => c.text).join(' ')]);
+      text().rows.push([lines[i].cells.map((c) => c.text).join(' ')]);
       i++;
       continue;
     }
-    let j = i;
-    while (j < lines.length && lines[j].cells.length >= 2) j++;
+    let j = i + 1;
+    while (
+      j < lines.length &&
+      lines[j].cells.length >= 2 &&
+      lines[j].y - lines[j - 1].y <= splitGap * Math.max(lines[j].size, lines[j - 1].size)
+    )
+      j++;
     const region = lines.slice(i, j);
     const columns = columnsOf(region);
-    for (const line of region) {
-      const row: string[] = new Array(columns.length).fill('');
-      for (const cell of line.cells) {
-        const k = columnIndex(columns, cell);
-        row[k] = row[k] ? `${row[k]} ${cell.text}` : cell.text;
-      }
-      rows.push(row);
-    }
+    blocks.push({
+      table: true,
+      rows: region.map((line) => {
+        const row: string[] = new Array(columns.length).fill('');
+        for (const cell of line.cells) {
+          const k = columnIndex(columns, cell);
+          row[k] = row[k] ? `${row[k]} ${cell.text}` : cell.text;
+        }
+        return row;
+      }),
+    });
     i = j;
   }
-  return rows;
+  return blocks;
+}
+
+/** Rows of cell texts for one page. Table regions are spread over columns; other lines use column A. */
+export function pageRows(items: TextBox[]): string[][] {
+  return pageBlocks(items).flatMap((b) => b.rows);
 }
 
 export type CellValue = string | { value: number; format?: 'percent' | 'decimal' | 'integer' };

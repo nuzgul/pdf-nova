@@ -208,21 +208,21 @@ export const securityTools: ToolDefinition[] = [
     processing: 'local',
     status: 'live',
     workspace: 'watermark',
-    summary: 'Stamp text such as CONFIDENTIAL or DRAFT across pages.',
+    summary: 'Stamp text such as CONFIDENTIAL, or a logo image, across pages.',
     cta: 'Add Watermark',
     accept: ACCEPT_PDF,
     stitchScreen: 'pdf_now_watermark_legal_stamp_studio',
     seo: {
-      title: 'Add Watermark to PDF — Text Stamps Online',
+      title: 'Add Watermark to PDF — Text and Image Stamps',
       description:
-        'Add a text watermark such as CONFIDENTIAL, DRAFT or your company name to PDF pages. Control position, angle, size, colour and opacity. Free.',
+        'Add a text or image watermark (logo, stamp) to PDF pages. Control position, size, angle, tiling and opacity; PNG transparency is kept. Free, in your browser.',
       h1: 'Add a Watermark to a PDF',
       intro:
-        'Mark documents as confidential, draft or copyrighted. Choose the text, angle, opacity and position, preview it on your pages and apply it to the whole document.',
+        'Mark documents as confidential, draft or copyrighted, or stamp your logo on every page. Choose text or a PNG or JPG image, set its size, angle, opacity and position, preview it on your pages and apply it to the whole document.',
     },
     howTo: [
       'Open the PDF you want to watermark.',
-      'Type the watermark text and adjust size, colour, opacity, rotation and position.',
+      'Choose Text and type the watermark, or choose Image and pick a PNG or JPG; adjust size, opacity, rotation and position.',
       'Select “Add watermark” and download the stamped PDF.',
     ],
     benefits: [
@@ -232,11 +232,20 @@ export const securityTools: ToolDefinition[] = [
         title: 'Subtle or bold',
         body: 'Tune opacity and angle so the watermark is clearly visible without making the page hard to read.',
       },
+      {
+        icon: 'image',
+        title: 'Logos with transparency',
+        body: 'An image watermark keeps the transparent parts of a PNG, can sit in a corner, in the centre or be repeated across the page, and is stored once in the file.',
+      },
       benefitNoAccount,
     ],
     faqs: [
       faqFree('Watermark PDF'),
       faqLocalPrivacy,
+      {
+        q: 'Can I use my logo as a watermark?',
+        a: 'Yes. Choose Image, pick a PNG (transparency is kept) or JPG, and set its size as a share of the page width, its opacity, angle and position. Other image types are converted to PNG in your browser first.',
+      },
       {
         q: 'Can the watermark be removed?',
         a: 'The watermark is drawn into the page content. Determined users with editing software may still remove it, so combine it with Protect PDF for sensitive files.',
