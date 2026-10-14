@@ -103,10 +103,15 @@ export function SignUpForm({
           {pending ? 'Creating account…' : 'Create account'}
         </Button>
         <p className="text-center text-body-sm text-on-surface-variant">
-          Creating an account does not upload any documents.{' '}
+          By creating an account you accept the{' '}
+          <Link href="/terms" className="text-primary underline underline-offset-2">
+            Terms of Use
+          </Link>{' '}
+          and the{' '}
           <Link href="/privacy" className="text-primary underline underline-offset-2">
-            How PDF NOVA handles files
+            Privacy Policy
           </Link>
+          . Creating an account does not upload any documents.
         </p>
       </form>
       <ButtonLink href="/tools" variant="tonal" block>

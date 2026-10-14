@@ -86,3 +86,10 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     ],
   },
 ];
+
+/** Footer bottom bar: the legal pages the Android app and app stores link to. */
+export const LEGAL_LINKS: NavItem[] = [
+  { label: 'Privacy Policy', href: '/privacy' },
+  { label: 'Terms of Use', href: '/terms' },
+  { label: 'Delete account', href: '/delete-account' },
+];

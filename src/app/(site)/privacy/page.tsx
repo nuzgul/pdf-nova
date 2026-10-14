@@ -1,100 +1,373 @@
 import Link from 'next/link';
 import { Icon } from '@/components/icons/Icon';
-import type { IconName } from '@/components/icons/paths';
-import { JsonLd } from '@/components/seo/JsonLd';
-import { Eyebrow } from '@/components/ui/Badge';
+import { LegalDocument, Mail, type LegalSection } from '@/components/legal/LegalDocument';
 import { siteConfig } from '@/config/site';
-import { TOOLS } from '@/features/tools/registry';
-import { breadcrumbJsonLd } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
 
 export const metadata = buildMetadata({
-  title: 'How PDF NOVA Handles Your Files',
+  title: 'Privacy Policy',
   description:
-    'Which PDF NOVA tools process files in your browser, which need our servers, and what happens to your documents in each case.',
+    'How the PDF NOVA Android app and pdf-nova.com handle your files and personal data: what stays on your device, what reaches a server and when, ads, accounts, and your rights.',
   path: '/privacy',
 });
 
-const sections: { icon: IconName; title: string; body: string[] }[] = [
+const sections: LegalSection[] = [
   {
-    icon: 'laptop_mac',
-    title: 'Tools that run in your browser',
-    body: [
-      'The local tools — including Merge PDF, OCR, password protection and the in-browser PDF to Word converter — process your file on your own device.',
-      'Files are not uploaded for local processing. The active PDF and its last saved revision are stored locally in IndexedDB for refresh recovery. Recovery expires after 24 hours and is removed when PDF NOVA next opens, or immediately when you choose Close Document. Unsaved edits are not restored after refresh. Copies you download remain on your device.',
-    ],
+    id: 'who',
+    title: 'Who we are',
+    body: (
+      <>
+        <p>
+          {siteConfig.name} is published by an individual developer based in Tunisia (&ldquo;we&rdquo;,
+          &ldquo;us&rdquo;). This policy covers the <strong>PDF NOVA Android app</strong> (package{' '}
+          <code>com.pdfnova.app</code>) and the website <strong>pdf-nova.com</strong>. We are the controller
+          of the personal data described here.
+        </p>
+        <p>
+          Contact for anything in this policy: <Mail subject="Privacy" />.
+        </p>
+      </>
+    ),
   },
   {
-    icon: 'cloud_sync',
-    title: 'Tools that need a server',
-    body: [
-      'Office document conversion and some other format conversions require a configured server or provider. PDF to Word also offers an optional cloud engine when that provider is configured. The workspace explains when a file will be uploaded.',
-      'PDF NOVA does not keep uploads in a document database or log file names and contents. The local LibreOffice converter removes its temporary directory after each request. External providers have their own retention terms; immediate deletion by those providers is not guaranteed by this application.',
-    ],
+    id: 'summary',
+    title: 'The short version',
+    body: (
+      <ul>
+        <li>Most tools run entirely on your phone or in your browser. Those files are never uploaded.</li>
+        <li>
+          A file or text leaves your device only when you start a feature that needs a server (cloud AI, cloud
+          conversion, cloud drives, Vault Sync). The app asks first and tells you what will be sent.
+        </li>
+        <li>You do not need an account. Without one, we hold no personal data about you on our servers.</li>
+        <li>The free Android app shows Google ads. Ads never receive your documents. Pro removes the ads.</li>
+        <li>We do not sell personal data, and we do not use your documents to train AI models.</li>
+      </ul>
+    ),
   },
   {
-    icon: 'smart_toy',
-    title: 'AI features',
-    body: [
-      'When configured, Ask PDF, Ask Across PDFs, summaries and study guides send extracted text, document file names and your questions through PDF NOVA to Anthropic. The original PDF is not sent to the AI provider. Translation is not available yet.',
-      'PDF NOVA does not save AI request content to a database or application logs. Anthropic handles submitted data under its own retention and data-use terms.',
-    ],
+    id: 'files',
+    title: 'Your documents',
+    body: (
+      <>
+        <p>
+          <strong>Android app.</strong> Viewing, scanning, OCR, editing, signing, redaction, page tools,
+          conversion to and from images and text, comparison, read aloud and the on-device AI search run on
+          your phone. Files you open are copied into the app&rsquo;s private storage; the original elsewhere
+          is never changed. Android backup and device transfer are switched off for the app, so these files do
+          not end up in your Google backup. Saved signatures are kept only if you tick &ldquo;Save for
+          reuse&rdquo;. PDF passwords are kept in memory only. Temporary work files are deleted on every
+          launch.
+        </p>
+        <p>
+          <strong>Website.</strong> Local tools (for example Merge, Split, Compress, OCR, Protect and the
+          in-browser PDF to Word converter) process the file in your browser and upload nothing. To survive a
+          page refresh, the open PDF and its last saved version are kept in your browser&rsquo;s storage
+          (IndexedDB) for up to 24 hours, and removed when you choose Close Document. Saved signatures are
+          kept only when you opt in.
+        </p>
+      </>
+    ),
   },
   {
-    icon: 'person',
+    id: 'server-features',
+    title: 'Features that send data to a server',
+    body: (
+      <>
+        <p>These run only when you start them. In the app, Offline mode turns all of them off.</p>
+        <ul>
+          <li>
+            <strong>Cloud AI</strong> (summaries, questions, tasks and study material beyond the on-device
+            mode): the app sends the passages of the document that match your request, plus your question, to
+            the PDF NOVA server, which forwards them to an AI model provider (Cloudflare Workers AI, or Groq
+            when enabled). The whole file is not sent. The app asks for your consent first; you can withdraw
+            it in Settings. We do not keep the text, questions or answers. On the website, AI features (when
+            available) send extracted text, the file name and your question to Anthropic.
+          </li>
+          <li>
+            <strong>Cloud conversion</strong> (for example Word, Excel or PowerPoint to and from PDF when the
+            on-device converter cannot do it): the file you picked is uploaded over HTTPS to our conversion
+            server (LibreOffice) or, for some formats, to Adobe PDF Services, and deleted after the result is
+            returned. The app asks before the first upload. The website&rsquo;s server converters work the
+            same way; an optional high-fidelity engine may use CloudConvert. Each tool says before the upload
+            that the file will leave your browser.
+          </li>
+          <li>
+            <strong>Web page to PDF</strong> (app): the app downloads the address you enter directly from that
+            website.
+          </li>
+          <li>
+            <strong>Cloud drives</strong> (Google Drive, OneDrive, SharePoint, Dropbox): files move directly
+            between your device and the drive you connected; they do not pass through our servers. Access
+            tokens are kept in the app&rsquo;s encrypted storage and deleted when you disconnect. The app
+            opens only the files you choose and saves only where you ask.
+          </li>
+          <li>
+            <strong>Vault Sync</strong> (app, with an account): documents are encrypted on your device before
+            upload. Our server stores only encrypted data and cannot read your documents or their names.
+          </li>
+        </ul>
+        <p>
+          External providers apply their own retention terms; we choose and configure them so that content is
+          used only to return your result.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'account',
     title: 'Accounts',
-    body: [
-      'The free local tools work without an account. Accounts, subscriptions and cloud storage are not available yet. The recent-files list lives in this tab’s memory. The separate active-document recovery copy stays in this browser for up to 24 hours; Close Document removes it. Saved signatures are kept only when you opt in and can be deleted from the Signature Vault.',
-    ],
+    body: (
+      <>
+        <p>Every local tool works without an account.</p>
+        <p>
+          <strong>App account (optional).</strong> Sign-in (email and password, Google or Microsoft) is
+          handled by Google Firebase Authentication, which keeps your email address, name, sign-in provider
+          and a user ID. Our server stores only what the account features need: your user ID, your Google Play
+          purchase status (to give you Pro on every device), small app preferences, and Vault Sync data, which
+          is encrypted. You can delete the account in the app at any time; see{' '}
+          <Link href="/delete-account">Delete your account</Link>.
+        </p>
+        <p>
+          <strong>Website account.</strong> Website accounts are not open yet. When they open, we will store
+          your email address, name, a hashed password (never the password itself) or the sign-in provider you
+          used, and your active sessions (with the IP address and browser type, so you can see and sign out
+          your devices).
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'purchases',
+    title: 'Purchases',
+    body: (
+      <p>
+        PDF NOVA Pro in the app is sold through Google Play. Google handles payment; we never see your card or
+        bank details. The app and our server receive the product, the purchase token and its status from
+        Google Play so we can check that Pro is active. Google&rsquo;s own privacy policy applies to the
+        payment.
+      </p>
+    ),
+  },
+  {
+    id: 'ads',
+    title: 'Advertising (free Android app)',
+    body: (
+      <>
+        <p>
+          The free version of the app shows ads from <strong>Google AdMob</strong>, including optional
+          rewarded ads that unlock extra documents or AI steps. To serve and measure ads and to prevent fraud,
+          Google may collect your device&rsquo;s advertising ID, IP address, device and app information, and
+          how you interact with ads. Ad requests made by PDF NOVA never include your documents or their
+          content.
+        </p>
+        <p>
+          In the European Economic Area, the United Kingdom and Switzerland, you are asked for consent before
+          personalised ads are shown, and you can change your choice any time in Settings &rarr; &ldquo;Ad
+          privacy choices&rdquo;. You can also reset or delete your advertising ID in Android settings. When
+          you watch a rewarded ad, Google confirms it to our server so the reward cannot be faked; we keep
+          that confirmation with a random installation ID (or your account ID), the reward type and the time.
+          Pro removes all ads.
+        </p>
+        <p>
+          Learn more:{' '}
+          <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">
+            how Google uses information from apps that use its services
+          </a>
+          .
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'cookies',
+    title: 'Website cookies and browser storage',
+    body: (
+      <>
+        <p>The website uses no advertising or analytics cookies and no third-party trackers. It uses only:</p>
+        <ul>
+          <li>
+            your browser&rsquo;s local storage for preferences such as the light or dark theme and recent
+            fonts;
+          </li>
+          <li>IndexedDB for the 24-hour document recovery described above;</li>
+          <li>
+            once website accounts open, a sign-in cookie (<code>pdfnova.session_token</code>, valid 7 days)
+            that keeps you signed in.
+          </li>
+        </ul>
+        <p>These are strictly necessary for the features you use, so no consent banner is needed.</p>
+      </>
+    ),
+  },
+  {
+    id: 'technical',
+    title: 'Technical data and logs',
+    body: (
+      <p>
+        Like any online service, our servers receive your IP address and basic request information (time,
+        address requested, browser or app version, result). We use it to deliver the service, limit abuse (for
+        example per-IP rate limits) and fix errors, and keep it only for a short time. We never log document
+        contents, extracted text, file names, passwords or AI questions and answers. The Android app contains
+        no analytics or crash-reporting SDK.
+      </p>
+    ),
+  },
+  {
+    id: 'permissions',
+    title: 'Android permissions',
+    body: (
+      <ul>
+        <li>
+          <strong>Camera</strong>: only for the document scanner, requested when you first use it.
+        </li>
+        <li>
+          <strong>Internet and network state</strong>: ads, purchases, and the optional online features above.
+        </li>
+        <li>
+          <strong>Biometrics</strong> (optional app lock): the check is done by Android; PDF NOVA never
+          receives or stores biometric data.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    id: 'providers',
+    title: 'Service providers',
+    body: (
+      <>
+        <p>We use these providers, each only for the purpose listed:</p>
+        <ul>
+          <li>
+            <strong>Google</strong> (Firebase Authentication, AdMob, Google Play Billing): accounts, ads,
+            purchases.
+          </li>
+          <li>
+            <strong>Cloudflare</strong>: hosts the app&rsquo;s server (account data, Vault Sync, AI requests)
+            and runs Cloudflare Workers AI.
+          </li>
+          <li>
+            <strong>Groq</strong> and <strong>Anthropic</strong>: AI answers, when those engines are enabled.
+          </li>
+          <li>
+            <strong>Adobe PDF Services</strong> and <strong>CloudConvert</strong>: some cloud conversions,
+            when enabled.
+          </li>
+          <li>
+            <strong>OVH</strong> (France): hosts pdf-nova.com and our own conversion server.
+          </li>
+          <li>
+            <strong>Google, Microsoft, Dropbox</strong>: only if you connect your own cloud drive or sign in
+            with them; their privacy policies apply to those accounts.
+          </li>
+        </ul>
+        <p>
+          Some providers process data outside your country, including in the United States. Where the law
+          requires it, transfers rely on the providers&rsquo; standard contractual clauses or equivalent
+          safeguards.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'legal-bases',
+    title: 'Why we use your data (legal bases)',
+    body: (
+      <ul>
+        <li>To provide the features you ask for, your account and Pro (performance of a contract).</li>
+        <li>
+          To send content to cloud AI or conversion, and for personalised ads where required (your consent).
+        </li>
+        <li>For security, fraud prevention and fixing errors (our legitimate interests).</li>
+        <li>To keep records the law requires (legal obligation).</li>
+      </ul>
+    ),
+  },
+  {
+    id: 'retention',
+    title: 'How long we keep data',
+    body: (
+      <ul>
+        <li>Files on your device: until you delete them or uninstall the app.</li>
+        <li>Files sent for conversion or AI: only while the request runs.</li>
+        <li>
+          Account data, Pro status, preferences and Vault Sync data: until you delete the account (or the
+          vault).
+        </li>
+        <li>Rewarded-ad confirmations: as long as needed to prevent reward fraud.</li>
+        <li>Server logs: a short time, for security and troubleshooting.</li>
+      </ul>
+    ),
+  },
+  {
+    id: 'security',
+    title: 'Security',
+    body: (
+      <p>
+        All traffic uses HTTPS. Vault Sync is end-to-end encrypted. Cloud-drive tokens and Vault Sync keys are
+        protected by the Android Keystore. Sensitive account actions ask you to sign in again. No system is
+        perfectly secure; if a breach affects your data we will inform you and the authorities as the law
+        requires.
+      </p>
+    ),
+  },
+  {
+    id: 'rights',
+    title: 'Your rights',
+    body: (
+      <>
+        <p>
+          You can ask to access, correct, export or delete your personal data, object to or restrict its use,
+          and withdraw consent at any time (this does not affect what was done before). Many of these are
+          built in: delete documents and signatures in the app, delete your account, change ad choices, or
+          turn cloud features off.
+        </p>
+        <p>
+          For anything else, write to <Mail subject="Privacy request" />. We answer within 30 days. You may
+          also complain to your data protection authority (in Tunisia the INPDP; in the EU, the authority of
+          your country).
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'children',
+    title: 'Children',
+    body: (
+      <p>
+        PDF NOVA is not directed at children under 13 (or the higher minimum age in your country) and we do
+        not knowingly collect their personal data. If you believe a child has created an account, contact us
+        and we will delete it.
+      </p>
+    ),
+  },
+  {
+    id: 'changes',
+    title: 'Changes to this policy',
+    body: (
+      <p>
+        We will update this page when the product changes, with a new &ldquo;Last updated&rdquo; date. If a
+        change affects how we use data you have already given us, we will tell you in the app or on the
+        website before it takes effect.
+      </p>
+    ),
   },
 ];
 
 export default function PrivacyPage() {
-  const local = TOOLS.filter((t) => t.status === 'live' && t.processing === 'local').length;
   return (
-    <div className="px-4 py-16 sm:px-6 lg:px-12">
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: 'Home', path: '/' },
-          { name: 'Privacy & files', path: '/privacy' },
-        ])}
-      />
-      <article className="mx-auto flex max-w-3xl flex-col gap-8">
-        <header className="flex flex-col gap-3">
-          <Eyebrow tone="tertiary">
-            <Icon name="shield" size={14} /> Privacy by architecture
-          </Eyebrow>
-          <h1 className="text-headline-xl-mobile tracking-tight text-on-surface sm:text-headline-xl">
-            How {siteConfig.name} handles your files
-          </h1>
-          <p className="text-body-lg text-on-surface-variant">
-            {local} tools currently offer processing on your device. The directory also includes planned and
-            provider-dependent tools. Here is how each type handles documents.
-          </p>
-        </header>
-        {sections.map((s) => (
-          <section key={s.title} className="flex gap-4 rounded-2xl bg-surface-container-lowest p-6 shadow-sm">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-fixed/40 text-primary">
-              <Icon name={s.icon} size={24} />
-            </span>
-            <div className="flex flex-col gap-2">
-              <h2 className="text-headline-sm text-on-surface">{s.title}</h2>
-              {s.body.map((p) => (
-                <p key={p} className="text-body-md text-on-surface-variant">
-                  {p}
-                </p>
-              ))}
-            </div>
-          </section>
-        ))}
-        <p className="text-body-sm text-on-surface-variant">
-          This page describes how the product processes files. See all tools and how each one works in the{' '}
-          <Link href="/tools" className="font-semibold text-primary hover:underline">
-            tools directory
-          </Link>
-          .
+    <LegalDocument
+      eyebrow="Privacy by architecture"
+      eyebrowIcon={<Icon name="shield" size={14} />}
+      title="Privacy Policy"
+      path="/privacy"
+      intro={
+        <p>
+          PDF NOVA is built so your documents stay on your device. This page explains what we process, when
+          and why. See also the <Link href="/terms">Terms of Use</Link>.
         </p>
-      </article>
-    </div>
+      }
+      sections={sections}
+    />
   );
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { Icon } from '@/components/icons/Icon';
-import { FOOTER_COLUMNS } from '@/config/navigation';
+import { FOOTER_COLUMNS, LEGAL_LINKS } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
 
 /**
@@ -55,6 +55,13 @@ export function SiteFooter() {
           <span className="text-body-sm">
             © {new Date().getFullYear()} {siteConfig.legalName}. All rights reserved.
           </span>
+          <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-body-sm">
+            {LEGAL_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className="transition-colors hover:text-on-surface">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
           <span className="flex items-center gap-1 text-label-sm text-tertiary">
             <span className="h-2 w-2 rounded-full bg-tertiary" aria-hidden="true" />
             Core tools run locally in your browser

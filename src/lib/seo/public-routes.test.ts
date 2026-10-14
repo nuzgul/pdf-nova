@@ -37,6 +37,8 @@ describe('deployment sitemap and metadata', () => {
       '/tools',
       '/pricing',
       '/privacy',
+      '/terms',
+      '/delete-account',
       ...TOOLS.filter((t) => t.status === 'live').map((t) => `/${t.slug}`),
     ]);
     expect(new Set(paths).size).toBe(paths.length);

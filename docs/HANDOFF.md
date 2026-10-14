@@ -1,5 +1,24 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-14 (evening): legal pages — branch `legal-pages` (worktree `C:\Users\NazGouL\dev\wt\legal`), NOT deployed
+
+Owner (from the Android-app chat): "continue working on all the legal pages of the app". Decisions asked in chat:
+publisher = "PDF NOVA, individual developer based in Tunisia" (no name shown); contact `contact@pdf-nova.com` (owner
+creates the mailbox/alias in OVH mail); pages Privacy + Terms + Delete account + app-ads.txt; **deploy only after the
+owner's OK**.
+- `/privacy` rewritten as one Privacy Policy for the Android app (`com.pdfnova.app`) and the website (Firebase Auth,
+  AdMob + UMP, Play Billing, Cloudflare Worker / Workers AI / Groq, Adobe PDF Services, CloudConvert, Anthropic, OVH,
+  cloud drives, Vault Sync E2EE, cookies/local storage, rights, INPDP/EU authority). New `/terms` (Pro via Google Play,
+  rewards, AI disclaimer, Tunisian law with consumer protections kept) and `/delete-account` (Google Play's required
+  account-deletion URL: in-app path, email path within 30 days, what is and is not deleted). Shared layout
+  `src/components/legal/LegalDocument.tsx` (`LEGAL_UPDATED`, `LEGAL_EMAIL`). `public/app-ads.txt` = the AdMob line.
+  Footer bottom bar links all three; sitemap lists them; sign-up form says it accepts Terms + Privacy.
+- Checks: typecheck, lint, unit 853 passed, production build, `seo.spec.ts` desktop 7/7 (needs
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE` = system Chrome: no Playwright browser is installed on this PC; use `PORT=3117` so it
+  can't reuse another session's server). Worktree has its own `node_modules` (`npm ci`): Turbopack rejects a junction.
+- Next: owner reviews the text (not lawyer-reviewed) → lead merges `legal-pages` → deploy → then Play Console (privacy
+  URL, account-deletion URL, Data safety) and AdMob GDPR message with `https://pdf-nova.com/privacy`.
+
 ## ▶ 2026-10-14 (later): IN PROGRESS — 4 helper worktrees (`.claude/worktrees/agent-*`, branches `worktree-agent-*`)
 
 Owner: "continue working on account system and register and rest of the tools … also the language switch for all 6

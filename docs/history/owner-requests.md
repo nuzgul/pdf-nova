@@ -1965,3 +1965,9 @@ https://mwt-services.fr/pdf-nova on the same VPS: real domain mapping (not a red
 Let's Encrypt with renewal, canonical apex, 301s from the old folder with path/query, SEO files updated, backups and
 rollback, no impact on other sites, then a concise report. "its on chrome ovh logged in u can use it".
 Done the same day (see HANDOFF top).
+
+### 2026-10-14 (evening, from the Android-app chat)
+
+"https://pdf-nova.com/  so contunie working on all the legal pages of the app". Answers in chat: publisher "PDF NOVA,
+individual"; contact contact@pdf-nova.com; pages Privacy Policy (app + web), Terms of Use, Account & data deletion,
+app-ads.txt; "Build, then ask me" before deploying. Built on branch `legal-pages` (see HANDOFF top).
