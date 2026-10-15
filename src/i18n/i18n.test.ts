@@ -149,8 +149,8 @@ describe('dictionaries', () => {
     >;
     expect(Object.keys(fr)).toEqual(['merge', 'errors']);
     expect(Object.keys(fr.errors)).toEqual(['ranges']);
-    // An untranslated skeleton is not sent: the page uses the English its components import.
-    expect(await getWorkspaceMessages('ar', ['merge'])).toEqual({});
+    // Every published locale is translated now, so Arabic sends its own merge strings.
+    expect(Object.keys((await getWorkspaceMessages('ar', ['merge'])) ?? {})).toEqual(['merge']);
   });
 
   it('formats plurals with the rules of each language', () => {
