@@ -9,6 +9,7 @@ import { setupSteps } from '@/services/setup-hints';
 import { getTool, TOOLS, toolTier } from '@/features/tools/registry';
 import type { WorkspaceKey } from '@/features/tools/types';
 import { ToolWorkspace } from '@/features/tools/ToolWorkspace';
+import { workspaceHeightStyle } from '@/features/tools/workspace-heights';
 import { fmt } from '@/i18n/format';
 import { getLocalizedTools, getT, getWorkspaceMessages, pageLocales } from '@/i18n/server';
 import { isConversionAvailable, isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
@@ -83,7 +84,11 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
         ]}
       />
       <ToolHero tool={tool} category={category} available={available} />
-      <section aria-label={fmt(m.toolPage.toolSection, { tool: tool.name })}>
+      <section
+        aria-label={fmt(m.toolPage.toolSection, { tool: tool.name })}
+        // The loading placeholder reserves the workspace's height (no layout shift when it loads).
+        style={available ? workspaceHeightStyle(tool.slug) : undefined}
+      >
         {available ? (
           <ToolWorkspace
             workspace={tool.workspace}
