@@ -14,6 +14,10 @@ import {
   withDocumentGuard,
 } from '@/lib/files/document-session';
 import { useEffect, useState } from 'react';
+import { withBasePath } from '@/config/base-path';
+import type { FeatureKey } from '@/lib/entitlements/features';
+import { PLANS, type PlanId } from '@/lib/entitlements/plans';
+import { EntitlementService } from '@/lib/entitlements/service';
 import { ic_cloud_upload, ic_info, ic_workspace_premium } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { recordSessionFiles } from '@/lib/files/session-files';
@@ -113,7 +117,36 @@ export function UploadNotice({ what = 'file' }: { what?: 'file' | 'pdf' }) {
   );
 }
 
-export function UpgradeNotice({ message }: { message: string }) {
+/**
+ * Before any work: the "this tool is part of {plan}" text when the visitor's plan (asked from
+ * /api/account/me) lacks `feature`, plus whether they are signed out; null while unknown or allowed.
+ */
+export function usePlanNotice(feature: FeatureKey | undefined) {
+  const t = useWorkspaceMessages('cloud-shared', en).upgrade;
+  const [me, setMe] = useState<{ plan: PlanId; signedIn: boolean } | null>(null);
+  useEffect(() => {
+    if (!feature) return;
+    let active = true;
+    fetch(withBasePath('/api/account/me'), { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { plan?: PlanId; user?: unknown } | null) => {
+        if (active && body?.plan && body.plan in PLANS)
+          setMe({ plan: body.plan, signedIn: Boolean(body.user) });
+      })
+      .catch(() => {}); // unknown: the server's answer to the request itself still explains
+    return () => {
+      active = false;
+    };
+  }, [feature]);
+  if (!feature || !me || EntitlementService.can({ planId: me.plan }, feature)) return null;
+  const plan = PLANS[EntitlementService.requiredPlan(feature)].name;
+  return {
+    message: fmt(t.required, { plan }),
+    signedIn: me.signedIn,
+  };
+}
+
+export function UpgradeNotice({ message, signIn = false }: { message: string; signIn?: boolean }) {
   const t = useWorkspaceMessages('cloud-shared', en).upgrade;
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-primary-fixed/50 p-3">
@@ -121,12 +154,22 @@ export function UpgradeNotice({ message }: { message: string }) {
         <SvgIcon d={ic_workspace_premium} size={20} className="shrink-0 text-primary" />
         {message}
       </p>
-      <Link
-        href="/pricing"
-        className="self-start rounded-lg bg-primary px-3 py-1.5 text-label-md font-semibold text-on-primary"
-      >
-        {t.seePlans}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href="/pricing"
+          className="rounded-lg bg-primary px-3 py-1.5 text-label-md font-semibold text-on-primary"
+        >
+          {t.seePlans}
+        </Link>
+        {signIn && (
+          <Link
+            href="/sign-in"
+            className="rounded-lg px-3 py-1.5 text-label-md font-semibold text-primary hover:bg-primary-fixed"
+          >
+            {t.signIn}
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

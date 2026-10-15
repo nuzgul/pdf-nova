@@ -13,6 +13,7 @@ beforeEach(() => {
     'ANTHROPIC_API_KEY',
     'PROCESSING_SERVICE_URL',
     'SIGNING_SERVICE_URL',
+    'AUTH_SECRET',
   ])
     vi.stubEnv(name, undefined);
 });
@@ -44,6 +45,7 @@ describe('deployment tool availability', () => {
       expect(isToolAvailable(getTool(slug)!)).toBe(false);
       expect(isToolIndexable(getTool(slug)!)).toBe(false);
     }
+    expect(isToolAvailable(getTool('translate-pdf')!)).toBe(false);
     expect(isToolAvailable(getTool('word-to-pdf')!)).toBe(true);
     // Local converters stay available; their Pro "high fidelity" cloud engine does not.
     const { isConversionAvailable } = await import('./indexing');
@@ -51,6 +53,20 @@ describe('deployment tool availability', () => {
       expect(isToolAvailable(getTool(slug)!)).toBe(true);
       expect(isConversionAvailable(getTool(slug)!)).toBe(false);
     }
+  });
+
+  it('shows AI tools to a Free deployment with accounts, so Pro accounts can use them', async () => {
+    vi.stubEnv('AUTH_SECRET', 'x'.repeat(64));
+    const { isToolAvailable } = await import('./indexing');
+    // No AI key: still unavailable.
+    expect(isToolAvailable(getTool('ask-pdf')!)).toBe(false);
+    vi.stubEnv('ANTHROPIC_API_KEY', 'test-only');
+    vi.stubEnv('CLOUDCONVERT_API_KEY', 'test-only');
+    for (const slug of ['ask-pdf', 'ask-multiple-pdfs', 'summarize-pdf', 'pdf-study-guide', 'translate-pdf'])
+      expect(isToolAvailable(getTool(slug)!)).toBe(true);
+    // Other Pro cloud engines keep following the visitor plan.
+    const { isConversionAvailable } = await import('./indexing');
+    expect(isConversionAvailable(getTool('pdf-to-word')!)).toBe(false);
   });
 
   it.each(['pro', 'enterprise'])(

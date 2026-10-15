@@ -14,6 +14,10 @@ const cloudShared: DeepPartial<WorkspaceMessages['cloud-shared']> = {
   upgrade: {
     // See plans
     seePlans: 'Voir les offres',
+    // Sign in
+    signIn: 'Se connecter',
+    // This tool is part of the {plan} plan.
+    required: 'Cet outil fait partie de l’offre {plan}.',
   },
   // {size} • uploaded only when you start
   fileSummary: '{size} • envoyé uniquement au lancement du traitement',

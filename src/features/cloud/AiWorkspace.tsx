@@ -44,7 +44,7 @@ import {
   type AiSegment,
 } from '@/services/ai/types';
 import { postJson } from './api-client';
-import { UpgradeNotice, useUpgradeMessage } from './CloudShared';
+import { UpgradeNotice, usePlanNotice, useUpgradeMessage } from './CloudShared';
 
 interface Doc {
   id: string;
@@ -123,10 +123,11 @@ function Answer({
  * extracted locally with pdf.js; only that text is sent to /api/ai, which calls
  * the AI provider and returns answers with page citations.
  */
-export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
+export default function AiWorkspace({ slug, name, accept, feature }: WorkspaceProps) {
   const { locale, m } = useI18n();
   const t = useWorkspaceMessages('ai', en);
   const upgradeMessage = useUpgradeMessage();
+  const planNotice = usePlanNotice(feature);
   const { task: mode, maxDocuments } = AI_TOOLS[slug] ?? { task: 'ask' as const, maxDocuments: 1 };
   const [docs, setDocs] = useState<Doc[]>([]);
   const [question, setQuestion] = useState('');
@@ -144,7 +145,10 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
   const noText = ready && usable.length > 0 && chars === 0;
   const tooLong = chars > AI_LIMITS.totalChars;
 
-  useEffect(() => endRef.current?.scrollIntoView({ block: 'nearest' }), [turns.length]);
+  // Braces: newer browsers return a Promise from scrollIntoView, which React would call as the cleanup.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [turns.length]);
 
   useEffect(() => {
     let active = true;
@@ -276,6 +280,11 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
 
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
+      {planNotice && (
+        <div className="mb-4">
+          <UpgradeNotice message={planNotice.message} signIn={!planNotice.signedIn} />
+        </div>
+      )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         {/* Documents */}
         <div className="flex flex-col gap-4 lg:col-span-3">
@@ -328,7 +337,7 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
           <StudioPanel title={name} icon={ic_psychology}>
             {noText && <ErrorNotice message={t.notices.noText} />}
             {tooLong && <ErrorNotice message={t.notices.tooLong} />}
-            {upgrade && <UpgradeNotice message={upgrade} />}
+            {upgrade && !planNotice && <UpgradeNotice message={upgrade} />}
 
             {mode === 'ask' ? (
               <>

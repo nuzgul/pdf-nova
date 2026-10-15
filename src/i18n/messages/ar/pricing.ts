@@ -68,8 +68,8 @@ const pricing: DeepPartial<Messages['pricing']> = {
       highlights: [
         // Everything in Free
         'كل ما في الباقة المجانية',
-        // AI chat, summaries and study guides require a provider and access; translation is planned
-        'تتطلب المحادثة بالذكاء الاصطناعي والملخصات وأدلة الدراسة مزوّدًا ووصولًا؛ والترجمة مخطط لها',
+        // AI chat, summaries, study guides and PDF translation
+        'المحادثة بالذكاء الاصطناعي والملخصات وأدلة الدراسة وترجمة ملفات PDF',
         // 2 GB cloud conversions planned (current server upload cap: 100 MB)
         'تحويلات سحابية بحجم 2 GB مخطط لها (الحد الحالي للرفع إلى الخادم: 100 MB)',
         // Batch processing planned (up to 100 files per job)

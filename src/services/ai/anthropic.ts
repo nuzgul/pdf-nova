@@ -5,7 +5,10 @@ import { ApiError } from '@/services/api/errors';
 import type { Language, TranslateItem, TranslateResponseBody } from './translate-types';
 import type { AiCitation, AiDocument, AiResponseBody, AiSegment, AiTask, AiTurn } from './types';
 
-const DEFAULT_MODEL = 'claude-opus-5-5';
+// Owner's choice (2026-10-16): Sonnet for answers, summaries and study guides; Haiku (much cheaper) for translation.
+// AI_MODEL in the server .env overrides both.
+const DOCUMENT_MODEL = 'claude-sonnet-5-5';
+const TRANSLATE_MODEL = 'claude-haiku-5-5';
 
 // Frozen so the system prompt + documents prefix stays cacheable across questions.
 const SYSTEM = [
@@ -136,7 +139,7 @@ export async function runDocumentTask(
   try {
     const stream = getClient(env.ANTHROPIC_API_KEY).beta.messages.stream(
       {
-        model: env.AI_MODEL ?? DEFAULT_MODEL,
+        model: env.AI_MODEL ?? DOCUMENT_MODEL,
         max_tokens: 16000,
         system: SYSTEM,
         messages: buildMessages(documents, task, question, history),
@@ -248,13 +251,12 @@ export async function translateItems(
   try {
     const stream = getClient(env.ANTHROPIC_API_KEY).beta.messages.stream(
       {
-        model: env.AI_MODEL ?? DEFAULT_MODEL,
+        model: env.AI_MODEL ?? TRANSLATE_MODEL,
         max_tokens: 32000,
         system,
         messages: [{ role: 'user', content: user }],
+        // Haiku has no server-side refusal fallback: a refusal surfaces as api.translateRefused.
         output_config: { effort: 'low', format: { type: 'json_schema', schema: TRANSLATION_SCHEMA } },
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
       },
       { signal },
     );

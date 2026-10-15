@@ -181,14 +181,14 @@ for (const path of ['/translate-pdf', '/pdf-to-pdfa']) {
     request,
     page,
   }) => {
-    const cloudPlan = ['pro', 'enterprise'].includes(process.env.ANONYMOUS_PLAN?.trim() ?? 'free');
     test.skip(
       path === '/pdf-to-pdfa' && Boolean(process.env.GOTENBERG_URL?.trim()),
       'PDF/A provider (Gotenberg) configured (PDF/A is Free)',
     );
+    // With an AI key the page is available to Pro visitors, or to Pro accounts when accounts are on.
     test.skip(
-      path === '/translate-pdf' && cloudPlan && Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
-      'AI provider and visitor plan configured',
+      path === '/translate-pdf' && Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
+      'AI provider configured',
     );
     const result = await readPage(request, page, path);
     expect(result.robots).toContain('noindex');

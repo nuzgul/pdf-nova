@@ -111,6 +111,7 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
             accept={tool.accept}
             multiple={Boolean(tool.multiple)}
             cloudProvider={isConversionAvailable(tool)}
+            feature={tool.feature}
             // The workspace's own namespace (named after its workspace key) + engine errors, and the API
             // errors for tools that call the server.
             messages={await getWorkspaceMessages(locale, [

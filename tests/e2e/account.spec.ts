@@ -354,14 +354,22 @@ test('token-carrying endpoints are closed and /api/account/me never exposes a to
     expect((await request.get(`${BASE}${path}`)).status(), path).toBe(404);
   }
   const anonymous = await request.get(`${BASE}/api/account/me`);
-  expect(await anonymous.json()).toEqual({ configured: true, user: null });
+  expect(await anonymous.json()).toEqual({
+    configured: true,
+    user: null,
+    plan: process.env.ANONYMOUS_PLAN?.trim() || 'free',
+  });
 
   const email = uniqueEmail('me');
   await signUpAndSignIn(page, 'Me Test', email);
   await expect(page).toHaveURL(/\/account$/);
   const response = await page.request.get(`${BASE}/api/account/me`);
   const body = await response.json();
-  expect(body).toEqual({ configured: true, user: { name: 'Me Test', email } });
+  expect(body).toEqual({
+    configured: true,
+    user: { name: 'Me Test', email },
+    plan: process.env.ANONYMOUS_PLAN?.trim() || 'free',
+  });
   expect(JSON.stringify(body)).not.toMatch(/token/i);
   expect(response.headers()['cache-control']).toContain('no-store');
 

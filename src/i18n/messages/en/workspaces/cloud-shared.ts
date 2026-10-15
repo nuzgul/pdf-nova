@@ -14,10 +14,14 @@ const cloudShared = {
     privacy: 'Privacy details',
   },
 
-  /** Shown when the tool needs a paid plan; the sentence before it comes from the server (errors.api.upgradeRequired). */
+  /** Shown when the tool needs a paid plan: before any work, or after the server's refusal (errors.api.upgradeRequired). */
   upgrade: {
     /** Link to the pricing page. */
     seePlans: 'See plans',
+    /** Link to the sign-in page, for visitors without an account (a Pro account unlocks the tool). */
+    signIn: 'Sign in',
+    /** Shown before work starts when the visitor's plan lacks the tool. {plan} is the plan name. */
+    required: 'This tool is part of the {plan} plan.',
   },
 
   /** Under the chosen file's name. {size} is a formatted size, e.g. "1.2 MB". */

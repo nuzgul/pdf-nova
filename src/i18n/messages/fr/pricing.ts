@@ -42,7 +42,7 @@ const pricing: DeepPartial<Messages['pricing']> = {
       tagline: 'Offre payante prévue pour l’IA, le traitement par lots et le stockage dans le cloud.',
       highlights: [
         'Tout ce qui est inclus dans Gratuit',
-        'Le chat IA, les résumés et les guides d’étude nécessitent un prestataire et un accès ; la traduction est prévue',
+        'Chat IA, résumés, guides d’étude et traduction de PDF',
         'Conversions dans le cloud jusqu’à 2 Go prévues (limite d’envoi actuelle du serveur : 100 Mo)',
         'Traitement par lots prévu (jusqu’à 100 fichiers par lot)',
         'Stockage cloud de 50 Go avec historique de 90 jours prévu',

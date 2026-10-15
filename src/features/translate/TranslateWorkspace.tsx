@@ -14,7 +14,7 @@ import {
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { CloudApiError, postJson } from '@/features/cloud/api-client';
-import { UpgradeNotice, useUpgradeMessage } from '@/features/cloud/CloudShared';
+import { UpgradeNotice, usePlanNotice, useUpgradeMessage } from '@/features/cloud/CloudShared';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice } from '@/features/workspace/Feedback';
@@ -121,11 +121,12 @@ function Blocks({ markup }: { markup: string }) {
  * on this device; only that text is sent, in batches, to /api/ai/translate.
  * Original and translation are reviewed side by side and exported as Word or text.
  */
-export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
+export default function TranslateWorkspace({ slug, accept, feature }: WorkspaceProps) {
   const { locale, m } = useI18n();
   const t = useWorkspaceMessages('translate', en);
   const errors = useScopedMessages('errors');
   const upgradeMessage = useUpgradeMessage();
+  const planNotice = usePlanNotice(feature);
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -292,6 +293,11 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
 
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
+      {planNotice && (
+        <div className="mb-4">
+          <UpgradeNotice message={planNotice.message} signIn={!planNotice.signedIn} />
+        </div>
+      )}
       {file && (
         <div className="mb-4 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
           <div className="max-w-xl min-w-0 flex-1">
@@ -402,7 +408,7 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
             <ErrorNotice message={problem} />
           ) : (
             <>
-              {upgrade && <UpgradeNotice message={upgrade} />}
+              {upgrade && !planNotice && <UpgradeNotice message={upgrade} />}
               {task.state.status === 'running' && (
                 <ProcessingNotice
                   step={task.state.step}

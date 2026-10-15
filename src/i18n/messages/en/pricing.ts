@@ -52,7 +52,7 @@ const pricing = {
       tagline: 'Planned paid offer for AI, batch processing and cloud storage.',
       highlights: [
         'Everything in Free',
-        'AI chat, summaries and study guides require a provider and access; translation is planned',
+        'AI chat, summaries, study guides and PDF translation',
         '2 GB cloud conversions planned (current server upload cap: 100 MB)',
         'Batch processing planned (up to 100 files per job)',
         '50 GB cloud storage with 90-day history planned',

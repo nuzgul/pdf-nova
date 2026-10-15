@@ -68,8 +68,8 @@ const pricing: DeepPartial<Messages['pricing']> = {
       highlights: [
         // Everything in Free
         'Alles aus Kostenlos',
-        // AI chat, summaries and study guides require a provider and access; translation is planned
-        'KI-Chat, Zusammenfassungen und Lernhilfen erfordern einen Anbieter und Zugang; Übersetzung ist geplant',
+        // AI chat, summaries, study guides and PDF translation
+        'KI-Chat, Zusammenfassungen, Lernhilfen und PDF-Übersetzung',
         // 2 GB cloud conversions planned (current server upload cap: 100 MB)
         '2 GB Cloud-Konvertierungen geplant (aktuelles Server-Upload-Limit: 100 MB)',
         // Batch processing planned (up to 100 files per job)
