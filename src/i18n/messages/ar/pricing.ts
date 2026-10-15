@@ -5,311 +5,314 @@ import type { Messages } from '../en';
 const pricing: DeepPartial<Messages['pricing']> = {
   meta: {
     // Pricing — Free PDF Tools & PDF NOVA Pro
-    title: '',
+    title: 'الأسعار — أدوات PDF مجانية وPDF NOVA Pro',
     // Use free PDF tools, OCR and PDF to Word without an account. Preview planned PDF NOVA Pro features and pricing. Paid subscriptions are not open yet.
-    description: '',
+    description:
+      'استخدم أدوات PDF المجانية وOCR وتحويل PDF إلى Word دون حساب. اطّلع على معاينة ميزات PDF NOVA Pro المخطط لها وأسعاره. الاشتراكات المدفوعة غير متاحة بعد.',
   },
   hero: {
     // Free core tools • Pro preview
-    badge: '',
+    badge: 'أدوات أساسية مجانية • معاينة Pro',
     // Subscription & Plans
-    heading: '',
+    heading: 'الاشتراك والخطط',
     // Use free browser tools, including OCR and PDF to Word. Pro and Enterprise are planned offers; subscriptions, batch processing and cloud storage are not available yet.
-    intro: '',
+    intro:
+      'استخدم أدوات المتصفح المجانية، بما في ذلك OCR وتحويل PDF إلى Word. إن Pro وEnterprise عرضان مخطط لهما؛ والاشتراكات والمعالجة الدفعية والتخزين السحابي غير متاحة بعد.',
   },
   price: {
     // / seat / mo
-    perSeatMonth: '',
+    perSeatMonth: '/ لكل مقعد / شهر',
     // / month
-    perMonth: '',
+    perMonth: '/ شهر',
     // Free forever — no card needed
-    freeForever: '',
+    freeForever: 'مجاني للأبد — دون الحاجة إلى بطاقة',
     // Billed annually (minimum {seats} seats)
-    perSeatBilled: '',
+    perSeatBilled: 'تتم الفوترة سنويًا (بحد أدنى {seats} مقاعد)',
     // Billed annually at {price} / year
-    billedAnnually: '',
+    billedAnnually: 'تتم الفوترة سنويًا بمبلغ {price} / سنة',
   },
   plans: {
     free: {
       // Free Forever
-      name: '',
+      name: 'مجاني للأبد',
       // Community Tier
-      eyebrow: '',
+      eyebrow: 'باقة المجتمع',
       // Essential document tools for everyday reading and quick light edits.
-      tagline: '',
+      tagline: 'أدوات مستندات أساسية للقراءة اليومية والتعديلات الخفيفة السريعة.',
       highlights: [
         // Merge, split, organize, rotate, crop and compress PDFs
-        '',
+        'دمج ملفات PDF وتقسيمها وتنظيمها وتدويرها واقتصاصها وضغطها',
         // Core tools run in your browser — files stay on your device
-        '',
+        'تعمل الأدوات الأساسية في متصفحك — وتبقى الملفات على جهازك',
         // PDF to JPG/PNG, images to PDF, PDF to text and PDF to Word
-        '',
+        'PDF إلى JPG/PNG، والصور إلى PDF، وPDF إلى نص، وPDF إلى Word',
         // OCR and searchable PDFs in your browser
-        '',
+        'OCR وملفات PDF القابلة للبحث في متصفحك',
         // Page numbers, watermarks and metadata cleanup
-        '',
+        'ترقيم الصفحات والعلامات المائية وتنظيف البيانات الوصفية',
         // No account required
-        '',
+        'لا حاجة إلى حساب',
       ],
       // No sign-up
-      badge: '',
+      badge: 'دون تسجيل',
       // Use free tools
-      cta: '',
+      cta: 'استخدم الأدوات المجانية',
     },
     pro: {
       // PDF NOVA Pro
-      name: '',
+      name: 'PDF NOVA Pro',
       // Individual & Pro
-      eyebrow: '',
+      eyebrow: 'الأفراد والمحترفون',
       // Planned paid offer for AI, batch processing and cloud storage.
-      tagline: '',
+      tagline: 'عرض مدفوع مخطط له للذكاء الاصطناعي والمعالجة الدفعية والتخزين السحابي.',
       highlights: [
         // Everything in Free
-        '',
+        'كل ما في الباقة المجانية',
         // AI chat, summaries and study guides require a provider and access; translation is planned
-        '',
+        'تتطلب المحادثة بالذكاء الاصطناعي والملخصات وأدلة الدراسة مزوّدًا ووصولًا؛ والترجمة مخطط لها',
         // 2 GB cloud conversions planned (current server upload cap: 100 MB)
-        '',
+        'تحويلات سحابية بحجم 2 GB مخطط لها (الحد الحالي للرفع إلى الخادم: 100 MB)',
         // Batch processing planned (up to 100 files per job)
-        '',
+        'معالجة دفعية مخطط لها (حتى 100 ملف لكل مهمة)',
         // 50 GB cloud storage with 90-day history planned
-        '',
+        'تخزين سحابي بسعة 50 GB مع سجل لمدة 90 يومًا مخطط له',
       ],
       // Planned
-      badge: '',
+      badge: 'مخطط له',
       // RECOMMENDED FOR POWER USERS
-      recommended: '',
+      recommended: 'موصى به للمستخدمين المحترفين',
       // Upgrade to {name}
-      upgrade: '',
+      upgrade: 'الترقية إلى {name}',
       // Pro is launching soon
-      soon: '',
+      soon: 'إطلاق Pro قريبًا',
       // Payments aren't enabled yet — free tools work now.
-      paymentsOff: '',
+      paymentsOff: 'المدفوعات غير مفعّلة بعد — الأدوات المجانية تعمل الآن.',
     },
     enterprise: {
       // Enterprise
-      name: '',
+      name: 'Enterprise',
       // Teams & Legal
-      eyebrow: '',
+      eyebrow: 'الفرق والشؤون القانونية',
       // Planned team offer; administration and SSO are not available yet.
-      tagline: '',
+      tagline: 'عرض مخطط له للفرق؛ الإدارة وSSO غير متاحتين بعد.',
       highlights: [
         // Everything in Pro
-        '',
+        'كل ما في Pro',
         // Centralized team administration planned
-        '',
+        'إدارة مركزية للفريق مخطط لها',
         // SSO / SAML integration planned
-        '',
+        'تكامل SSO / SAML مخطط له',
         // Audit logging planned
-        '',
+        'تسجيل التدقيق مخطط له',
         // Priority support planned
-        '',
+        'دعم ذو أولوية مخطط له',
       ],
       // Teams
-      badge: '',
+      badge: 'الفرق',
       // Contact sales
-      contactSales: '',
+      contactSales: 'التواصل مع المبيعات',
       // Enterprise coming soon
-      soon: '',
+      soon: 'Enterprise قريبًا',
     },
     // {item}, plus:
-    plus: '',
+    plus: '{item}، بالإضافة إلى:',
     badges: {
       // FREE
-      free: '',
+      free: 'مجاني',
       // PRO
-      pro: '',
+      pro: 'PRO',
       // ENTERPRISE
-      enterprise: '',
+      enterprise: 'ENTERPRISE',
     },
   },
   highlights: [
     {
       // Instant
-      title: '',
+      title: 'فوري',
       // Core tools run in your browser
-      body: '',
+      body: 'تعمل الأدوات الأساسية في متصفحك',
     },
     {
       // No upload
-      title: '',
+      title: 'بلا رفع',
       // Local tools never send files
-      body: '',
+      body: 'لا ترسل الأدوات المحلية الملفات أبدًا',
     },
     {
       // Cited AI
-      title: '',
+      title: 'ذكاء اصطناعي مع استشهادات',
       // Requires a configured provider and access
-      body: '',
+      body: 'يتطلب مزوّدًا مُعدًّا ووصولًا',
     },
     {
       // Cloud storage
-      title: '',
+      title: 'التخزين السحابي',
       // Planned for Pro; not available yet
-      body: '',
+      body: 'مخطط له لخطة Pro؛ غير متاح بعد',
     },
   ],
   matrix: {
     // Compare plans
-    eyebrow: '',
+    eyebrow: 'مقارنة الخطط',
     // Feature Comparison
-    heading: '',
+    heading: 'مقارنة الميزات',
     // What each plan includes, in plain terms.
-    intro: '',
+    intro: 'ما تتضمنه كل خطة، بعبارات واضحة.',
     columns: {
       // Feature
-      feature: '',
+      feature: 'الميزة',
       // Free
-      free: '',
+      free: 'مجانية',
       // Pro
-      pro: '',
+      pro: 'Pro',
       // Enterprise
-      enterprise: '',
+      enterprise: 'Enterprise',
     },
     // Included
-    included: '',
+    included: 'مشمول',
     // Not included
-    notIncluded: '',
+    notIncluded: 'غير مشمول',
     cells: {
       // Unlimited
-      unlimited: '',
+      unlimited: 'غير محدود',
       // Not available
-      notAvailable: '',
+      notAvailable: 'غير متاح',
       // In your browser
-      inBrowser: '',
+      inBrowser: 'في متصفحك',
       // Planned
-      planned: '',
+      planned: 'مخطط له',
       // Provider + access required
-      providerAccess: '',
+      providerAccess: 'يتطلب مزوّدًا ووصولًا',
       // Not implemented
-      notImplemented: '',
+      notImplemented: 'غير منفَّذ',
       // {size} MB per file
-      mbPerFile: '',
+      mbPerFile: '{size} MB لكل ملف',
       // {size} GB per file
-      gbPerFile: '',
+      gbPerFile: '{size} GB لكل ملف',
       // {size} GB
-      gb: '',
+      gb: '{size} GB',
       // {size} TB
-      tb: '',
+      tb: '{size} TB',
       // {value} planned
-      withPlanned: '',
+      withPlanned: '{value} (مخطط له)',
       // {count} files per job planned
-      filesPerJobPlanned: '',
+      filesPerJobPlanned: '{count} ملف لكل مهمة (مخطط له)',
       // {count} days planned
-      daysPlanned: '',
+      daysPlanned: '{count} يومًا (مخطط له)',
     },
     processing: {
       // Processing
-      title: '',
+      title: 'المعالجة',
       // In-browser tools (merge, split, compress…)
-      inBrowser: '',
+      inBrowser: 'أدوات المتصفح (الدمج والتقسيم والضغط…)',
       // Cloud file size (provider required; current cap 100 MB)
-      cloudFile: '',
+      cloudFile: 'حجم الملف السحابي (يتطلب مزوّدًا؛ الحد الحالي 100 MB)',
       // Batch processing (not available yet)
-      batch: '',
+      batch: 'المعالجة الدفعية (غير متاحة بعد)',
     },
     security: {
       // Security & privacy
-      title: '',
+      title: 'الأمان والخصوصية',
       // Local processing for core tools
-      localCore: '',
+      localCore: 'معالجة محلية للأدوات الأساسية',
       // Password protection
-      password: '',
+      password: 'الحماية بكلمة مرور',
       // Permanent redaction
-      redaction: '',
+      redaction: 'التنقيح الدائم',
       // SSO / SAML
-      sso: '',
+      sso: 'SSO / SAML',
     },
     ai: {
       // AI & OCR
-      title: '',
+      title: 'الذكاء الاصطناعي وOCR',
       // Ask PDF, summaries & study guides
-      askPdf: '',
+      askPdf: 'اسأل ملف PDF والملخصات وأدلة الدراسة',
       // Translation
-      translation: '',
+      translation: 'الترجمة',
       // Ask across multiple PDFs
-      askMultiple: '',
+      askMultiple: 'السؤال عبر عدة ملفات PDF',
       // OCR & searchable PDFs
-      ocr: '',
+      ocr: 'OCR وملفات PDF القابلة للبحث',
       // PDF to Word
-      pdfToWord: '',
+      pdfToWord: 'PDF إلى Word',
     },
     storage: {
       // Storage & signatures
-      title: '',
+      title: 'التخزين والتوقيعات',
       // Cloud storage
-      cloudStorage: '',
+      cloudStorage: 'التخزين السحابي',
       // Simple e-signatures
-      simpleSignatures: '',
+      simpleSignatures: 'التوقيعات الإلكترونية البسيطة',
       // Certificate-based digital signatures
-      certificateSignatures: '',
+      certificateSignatures: 'التوقيعات الرقمية المعتمدة على الشهادات',
       // Version history
-      history: '',
+      history: 'سجل الإصدارات',
     },
   },
   // Frequently Asked Questions
-  faqHeading: '',
+  faqHeading: 'الأسئلة الشائعة',
   // Plans, privacy and how the tools work.
-  faqIntro: '',
+  faqIntro: 'الخطط والخصوصية وكيفية عمل الأدوات.',
   faqs: [
     {
       // Can I use PDF NOVA without paying?
-      q: '',
+      q: 'هل يمكنني استخدام PDF NOVA دون دفع؟',
       // Yes. Core tools such as Merge, Split, Compress, Organize and PDF to JPG are free, need no account and add no watermark.
-      a: '',
+      a: 'نعم. الأدوات الأساسية مثل الدمج والتقسيم والضغط والتنظيم وPDF إلى JPG مجانية، ولا تحتاج إلى حساب، ولا تضيف علامة مائية.',
     },
     {
       // Does PDF NOVA store or inspect my documents?
-      q: '',
+      q: 'هل يخزّن PDF NOVA مستنداتي أو يفحصها؟',
       // Local processing does not upload your file. Cloud tools send files or extracted text to the configured provider to produce your result. PDF NOVA does not keep a document history; external providers have their own retention terms.
-      a: '',
+      a: 'لا تؤدي المعالجة المحلية إلى رفع ملفك. وترسل الأدوات السحابية الملفات أو النص المستخرج إلى المزوّد المُعدّ لإنتاج النتيجة. لا يحتفظ PDF NOVA بسجل للمستندات؛ وللمزوّدين الخارجيين شروطهم الخاصة للاحتفاظ بالبيانات.',
     },
     {
       // What does Pro add?
-      q: '',
+      q: 'ماذا تضيف خطة Pro؟',
       // Pro is a planned paid offer. AI and some conversion tools have integrations that require a configured provider and access. Translation, batch processing, cloud storage and version history are not available yet. Browser OCR and PDF to Word are already free.
-      a: '',
+      a: 'Pro عرض مدفوع مخطط له. تحتوي أدوات الذكاء الاصطناعي وبعض أدوات التحويل على تكاملات تتطلب مزوّدًا مُعدًّا ووصولًا. الترجمة والمعالجة الدفعية والتخزين السحابي وسجل الإصدارات غير متاحة بعد. أما OCR داخل المتصفح وتحويل PDF إلى Word فمجانيان بالفعل.',
     },
     {
       // Can I subscribe to Pro now?
-      q: '',
+      q: 'هل يمكنني الاشتراك في Pro الآن؟',
       // Paid subscriptions are not open yet. Prices and paid features shown here are a preview. Purchase, cancellation and refund terms will be provided when billing launches.
-      a: '',
+      a: 'الاشتراكات المدفوعة غير متاحة بعد. الأسعار والميزات المدفوعة المعروضة هنا مجرد معاينة. ستتوفر شروط الشراء والإلغاء واسترداد المبالغ عند إطلاق الفوترة.',
     },
   ],
   cta: {
     // Not sure which plan you need?
-    heading: '',
+    heading: 'لست متأكدًا من الخطة التي تحتاجها؟',
     // Start with the free tools — no account required. See exactly how your files are handled before you decide.
-    body: '',
+    body: 'ابدأ بالأدوات المجانية — دون الحاجة إلى حساب. اطّلع بالتفصيل على كيفية التعامل مع ملفاتك قبل أن تقرر.',
     // How files are handled
-    privacy: '',
+    privacy: 'كيف يتم التعامل مع الملفات',
     // Browse free tools
-    tools: '',
+    tools: 'تصفّح الأدوات المجانية',
   },
   snapshot: {
     // Transparent, honest pricing
-    heading: '',
+    heading: 'أسعار شفافة وصريحة',
     // Everyday PDF tools, OCR and PDF to Word are free. Preview the planned Pro offer; paid subscriptions, batch processing and cloud storage are not open yet.
-    intro: '',
+    intro:
+      'أدوات PDF اليومية وOCR وتحويل PDF إلى Word مجانية. اطّلع على معاينة عرض Pro المخطط له؛ والاشتراكات المدفوعة والمعالجة الدفعية والتخزين السحابي غير متاحة بعد.',
     // $0 / month
-    freePrice: '',
+    freePrice: '$0 / شهر',
     // AI summaries and chat
-    noAi: '',
+    noAi: 'ملخصات الذكاء الاصطناعي والمحادثة',
     // Use Free Tools Now
-    useFree: '',
+    useFree: 'استخدم الأدوات المجانية الآن',
     // Planned Pro offer
-    plannedOffer: '',
+    plannedOffer: 'عرض Pro المخطط له',
     // / month
-    perMonth: '',
+    perMonth: '/ شهر',
     // Preview {name}
-    preview: '',
+    preview: 'معاينة {name}',
     // Ready to transform your document workflow?
-    readyHeading: '',
+    readyHeading: 'هل أنت مستعد لتطوير سير عمل مستنداتك؟',
     // Private, fast PDF tools that work right in your browser — no installation and no sign-up.
-    readyBody: '',
+    readyBody: 'أدوات PDF خاصة وسريعة تعمل مباشرةً في متصفحك — دون تثبيت ودون تسجيل.',
     // Get Started with {name}
-    getStarted: '',
+    getStarted: 'ابدأ مع {name}',
   },
 };
 

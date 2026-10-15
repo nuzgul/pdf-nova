@@ -6,147 +6,149 @@ const account: DeepPartial<Messages['account']> = {
   signIn: {
     meta: {
       // Sign in
-      title: '',
+      title: 'تسجيل الدخول',
       // Sign in to your PDF NOVA account.
-      description: '',
+      description: 'سجّل الدخول إلى حسابك في PDF NOVA.',
     },
     // Sign in
-    title: '',
+    title: 'تسجيل الدخول',
     // Welcome back. Your files stay in your browser either way.
-    intro: '',
+    intro: 'مرحبًا بعودتك. تبقى ملفاتك في متصفحك في كلتا الحالتين.',
     // Your email is verified. Sign in to continue.
-    verified: '',
+    verified: 'تم التحقق من بريدك الإلكتروني. سجّل الدخول للمتابعة.',
     // Your password was changed. Sign in with the new one.
-    passwordChanged: '',
+    passwordChanged: 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.',
     // New to PDF NOVA?
-    footer: '',
+    footer: 'هل أنت جديد في PDF NOVA؟',
     // Create an account
-    footerLink: '',
+    footerLink: 'أنشئ حسابًا',
   },
   signUp: {
     meta: {
       // Create account
-      title: '',
+      title: 'إنشاء حساب',
       // Create a free PDF NOVA account.
-      description: '',
+      description: 'أنشئ حساب PDF NOVA مجانيًا.',
     },
     // Create account
-    title: '',
+    title: 'إنشاء حساب',
     // Free, with any email address. Every free tool also works without one.
-    intro: '',
+    intro: 'مجاني، بأي عنوان بريد إلكتروني. وتعمل كل الأدوات المجانية أيضًا بدون حساب.',
     // Already have an account?
-    footer: '',
+    footer: 'لديك حساب بالفعل؟',
     // Sign in
-    footerLink: '',
+    footerLink: 'سجّل الدخول',
   },
   forgotPassword: {
     meta: {
       // Reset password
-      title: '',
+      title: 'إعادة تعيين كلمة المرور',
       // Reset the password of your PDF NOVA account.
-      description: '',
+      description: 'أعد تعيين كلمة مرور حسابك في PDF NOVA.',
     },
     // Reset password
-    title: '',
+    title: 'إعادة تعيين كلمة المرور',
     // Enter your email and we will send you a link to choose a new password.
-    intro: '',
+    intro: 'أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لاختيار كلمة مرور جديدة.',
     // Password reset by email is not available yet on this site, because it cannot send email.
-    unavailableIntro: '',
+    unavailableIntro:
+      'إعادة تعيين كلمة المرور عبر البريد الإلكتروني غير متاحة بعد على هذا الموقع، لأنه لا يستطيع إرسال البريد الإلكتروني.',
     // If you cannot sign in, you can create a new account with a different email address. The free tools keep working without an account.
-    unavailableBody: '',
+    unavailableBody:
+      'إذا تعذّر عليك تسجيل الدخول، يمكنك إنشاء حساب جديد بعنوان بريد إلكتروني مختلف. وتستمر الأدوات المجانية في العمل بدون حساب.',
     // Back to sign in
-    backToSignIn: '',
+    backToSignIn: 'العودة إلى تسجيل الدخول',
   },
   resetPassword: {
     meta: {
       // Choose a new password
-      title: '',
+      title: 'اختيار كلمة مرور جديدة',
       // Choose a new password for your PDF NOVA account.
-      description: '',
+      description: 'اختر كلمة مرور جديدة لحسابك في PDF NOVA.',
     },
     // Choose a new password
-    title: '',
+    title: 'اختيار كلمة مرور جديدة',
     // Pick a password you do not use anywhere else.
-    intro: '',
+    intro: 'اختر كلمة مرور لا تستخدمها في أي مكان آخر.',
     // This link has expired or was already used.
-    linkExpired: '',
+    linkExpired: 'انتهت صلاحية هذا الرابط أو سبق استخدامه.',
     // Password reset by email is not available yet on this site.
-    unavailableIntro: '',
+    unavailableIntro: 'إعادة تعيين كلمة المرور عبر البريد الإلكتروني غير متاحة بعد على هذا الموقع.',
     // Request a new link
-    requestNewLink: '',
+    requestNewLink: 'طلب رابط جديد',
     // Back to sign in
-    backToSignIn: '',
+    backToSignIn: 'العودة إلى تسجيل الدخول',
   },
   page: {
     meta: {
       // Account
-      title: '',
+      title: 'الحساب',
       // Your PDF NOVA account: profile, plan, sign-in methods, sessions and security.
-      description: '',
+      description: 'حسابك في PDF NOVA: الملف الشخصي والخطة وطرق تسجيل الدخول والجلسات والأمان.',
     },
     notConfigured: {
       // Account
-      title: '',
+      title: 'الحساب',
       // Accounts are not set up on this site yet. Every free tool works without one, and your files stay in your browser.
-      body: '',
+      body: 'لم يتم إعداد الحسابات على هذا الموقع بعد. تعمل كل الأدوات المجانية بدون حساب، وتبقى ملفاتك في متصفحك.',
       // Browse tools
-      browseTools: '',
+      browseTools: 'تصفّح الأدوات',
     },
     // Account
-    eyebrow: '',
+    eyebrow: 'الحساب',
     // Your account
-    heading: '',
+    heading: 'حسابك',
     // Manage your profile, sign-in methods and devices. The free tools keep working without signing in.
-    intro: '',
+    intro: 'أدِر ملفك الشخصي وطرق تسجيل الدخول وأجهزتك. تستمر الأدوات المجانية في العمل دون تسجيل الدخول.',
     plan: {
       // Plan
-      title: '',
+      title: 'الخطة',
       // What your account includes.
-      description: '',
+      description: 'ما يتضمنه حسابك.',
       // Current plan
-      current: '',
+      current: 'الخطة الحالية',
       // Subscription
-      subscription: '',
+      subscription: 'الاشتراك',
       // No subscription — payments are not enabled yet.
-      noSubscription: '',
+      noSubscription: 'لا يوجد اشتراك — المدفوعات غير مفعّلة بعد.',
       // Devices
-      devices: '',
+      devices: 'الأجهزة',
       // Up to {count} devices can be signed in at once.
-      devicesLimit: '',
+      devicesLimit: 'الحد الأقصى للأجهزة المسجّل دخولها في وقت واحد: {count}.',
       // Compare plans
-      compare: '',
+      compare: 'مقارنة الخطط',
     },
     // Not available yet
-    notAvailable: '',
+    notAvailable: 'غير متاح بعد',
     cloudDrives: {
       // Cloud drives
-      title: '',
+      title: 'الأقراص السحابية',
       // Google Drive, Dropbox, OneDrive and SharePoint.
-      description: '',
+      description: 'Google Drive وDropbox وOneDrive وSharePoint.',
       // Connecting a cloud drive to open and save files is not built yet. Nothing is connected to your account.
-      body: '',
+      body: 'ربط قرص سحابي لفتح الملفات وحفظها غير متوفر بعد. لا يوجد أي شيء مرتبط بحسابك.',
     },
     storage: {
       // Storage usage
-      title: '',
+      title: 'استخدام مساحة التخزين',
       // Cloud storage for your documents.
-      description: '',
+      description: 'التخزين السحابي لمستنداتك.',
       // PDF NOVA does not store documents for accounts yet, so there is nothing to measure. Your files stay in this browser unless you use a cloud tool, which deletes them shortly after processing.
-      body: '',
+      body: 'لا يخزّن PDF NOVA المستندات للحسابات بعد، لذا لا يوجد ما يمكن قياسه. تبقى ملفاتك في هذا المتصفح ما لم تستخدم أداة سحابية، وهي تحذفها بعد المعالجة بوقت قصير.',
     },
     billing: {
       // Billing
-      title: '',
+      title: 'الفوترة',
       // Invoices and payment method.
-      description: '',
+      description: 'الفواتير وطريقة الدفع.',
       // Payments are not enabled yet. You are not being charged and no payment details are stored.
-      body: '',
+      body: 'المدفوعات غير مفعّلة بعد. لا يتم تحصيل أي مبلغ منك ولا يتم تخزين أي بيانات دفع.',
     },
     signOut: {
       // Sign out
-      title: '',
+      title: 'تسجيل الخروج',
       // Ends the session in this browser only.
-      body: '',
+      body: 'ينهي الجلسة في هذا المتصفح فقط.',
     },
   },
 };

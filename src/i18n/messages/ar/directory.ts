@@ -5,46 +5,49 @@ import type { Messages } from '../en';
 const directory: DeepPartial<Messages['directory']> = {
   meta: {
     // All PDF Tools — Merge, Convert, Compress & More
-    title: '',
+    title: 'جميع أدوات PDF — دمج وتحويل وضغط والمزيد',
     // Explore {count} PDF NOVA tools and planned additions. Find free browser tools for merging, editing, conversion, OCR and more, with availability shown.
-    description: '',
+    description:
+      'استكشف {count} من أدوات PDF NOVA والإضافات المخطط لها. اعثر على أدوات مجانية في المتصفح للدمج والتحرير والتحويل وOCR وغيرها، مع بيان حالة التوفر.',
   },
   // Tools directory
-  eyebrow: '',
+  eyebrow: 'دليل الأدوات',
   // {count} tools run in your browser
-  localCount: '',
+  localCount: 'الأدوات التي تعمل في متصفحك: {count}',
   // PDF Utilities & Tools Directory
-  h1: '',
+  h1: 'دليل أدوات PDF',
   // Browse available tools and planned additions for organizing, editing, converting, securing and signing PDFs. Each card shows its availability and processing method.
-  intro: '',
+  intro:
+    'تصفّح الأدوات المتاحة والإضافات المخطط لها لتنظيم ملفات PDF وتحريرها وتحويلها وتأمينها وتوقيعها. تعرض كل بطاقة حالة التوفر وطريقة المعالجة.',
   // {count} Available
-  availableCount: '',
+  availableCount: 'المتاحة: {count}',
   // {count} free to use
-  freeCount: '',
+  freeCount: 'المجانية: {count}',
   // Tool categories
-  categoriesLabel: '',
+  categoriesLabel: 'فئات الأدوات',
   // Catalog index
-  catalogIndex: '',
+  catalogIndex: 'فهرس الكتالوج',
   // All Tools
-  allTools: '',
+  allTools: 'جميع الأدوات',
   // Batch processing
-  batchTitle: '',
+  batchTitle: 'المعالجة الدفعية',
   // Running one operation across many files is planned for PDF NOVA Pro. Batch processing is not available yet.
-  batchBody: '',
+  batchBody: 'تشغيل عملية واحدة على عدة ملفات مخطط له في PDF NOVA Pro. المعالجة الدفعية غير متاحة بعد.',
   // See Pro plans
-  batchCta: '',
+  batchCta: 'عرض خطط Pro',
   // {count} Tools
-  categoryCount: '',
+  categoryCount: 'الأدوات: {count}',
   // No tools match your search. Try a different word, like “merge” or “convert”.
-  empty: '',
+  empty: 'لا توجد أدوات تطابق بحثك. جرّب كلمة أخرى، مثل «دمج» أو «تحويل».',
   // Local processing guarantee
-  guaranteeTitle: '',
+  guaranteeTitle: 'ضمان المعالجة المحلية',
   // Tools marked “Runs in your browser” process files in memory on your device. Files are never uploaded.
-  guaranteeBody: '',
+  guaranteeBody:
+    'تعالج الأدوات الموسومة بعبارة «يعمل في متصفحك» الملفات في ذاكرة جهازك، ولا يتم رفع الملفات أبدًا.',
   // How it works
-  howItWorks: '',
+  howItWorks: 'كيف يعمل',
   // View planned Pro features
-  proFeatures: '',
+  proFeatures: 'عرض ميزات Pro المخطط لها',
 };
 
 export default directory;

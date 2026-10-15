@@ -14,45 +14,46 @@ const dictionary: ToolDictionary = {
   categories: {
     edit: {
       // Edit & Markup
-      name: '',
+      name: 'التحرير والتعليق التوضيحي',
       // Edit text, annotate pages, and add page numbers, headers and footers.
-      description: '',
+      description: 'حرّر النصوص، وأضف تعليقات توضيحية إلى الصفحات، وأضف أرقام الصفحات والرؤوس والتذييلات.',
     },
     organize: {
       // Organize & Pages
-      name: '',
+      name: 'التنظيم والصفحات',
       // Reorder, split, merge, compress and restructure multi-page documents.
-      description: '',
+      description: 'أعد ترتيب المستندات متعددة الصفحات وقسّمها وادمجها واضغطها وأعد هيكلتها.',
     },
     ai: {
       // AI & Document Intelligence
-      name: '',
+      name: 'الذكاء الاصطناعي وذكاء المستندات',
       // Ask questions, summarize, translate, study and compare documents with cited answers.
-      description: '',
+      description: 'اطرح الأسئلة ولخّص المستندات وترجمها وادرسها وقارنها، مع إجابات موثَّقة بالاستشهادات.',
     },
     convert: {
       // Convert & Export
-      name: '',
+      name: 'التحويل والتصدير',
       // Convert PDFs to and from Office formats, images and text, and recognise scanned text.
-      description: '',
+      description:
+        'حوّل ملفات PDF من صيغ Office والصور والنصوص وإليها، وتعرّف على النص في المستندات الممسوحة ضوئيًا.',
     },
     security: {
       // Security & Privacy
-      name: '',
+      name: 'الأمان والخصوصية',
       // Protect, unlock, redact, watermark, repair and clean up documents before sharing.
-      description: '',
+      description: 'احمِ المستندات وافتح قفلها ونقّحها وأضف إليها علامات مائية وأصلحها ونظّفها قبل مشاركتها.',
     },
     'sign-forms': {
       // Sign & Forms
-      name: '',
+      name: 'التوقيع والنماذج',
       // Sign documents, fill in forms and build fillable PDF forms.
-      description: '',
+      description: 'وقّع المستندات واملأ النماذج وأنشئ نماذج PDF قابلة للتعبئة.',
     },
     create: {
       // Templates & Create
-      name: '',
+      name: 'القوالب والإنشاء',
       // Create new PDFs from professionally designed templates.
-      description: '',
+      description: 'أنشئ ملفات PDF جديدة من قوالب مصمَّمة باحترافية.',
     },
   },
   tools: { ...edit, ...organize, ...ai, ...convert, ...security, ...signForms, ...create },

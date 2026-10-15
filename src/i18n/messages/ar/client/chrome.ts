@@ -4,19 +4,19 @@ import type { Messages } from '../../en';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../en/client/chrome.ts). Missing or '' keys fall back to English. */
 const chrome: DeepPartial<Messages['client']['chrome']> = {
   // Language
-  language: '',
+  language: 'اللغة',
   // Language: {language}
-  currentLanguage: '',
+  currentLanguage: 'اللغة: {language}',
   // Change language
-  changeLanguage: '',
+  changeLanguage: 'تغيير اللغة',
   // Open menu
-  openMenu: '',
+  openMenu: 'فتح القائمة',
   // Close menu
-  closeMenu: '',
+  closeMenu: 'إغلاق القائمة',
   // Site navigation
-  siteNavigation: '',
+  siteNavigation: 'التنقل في الموقع',
   // Mobile
-  mobileNavigation: '',
+  mobileNavigation: 'الجوال',
 };
 
 export default chrome;
