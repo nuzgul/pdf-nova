@@ -7,6 +7,13 @@ the PDF editor in en+fr + loading-placeholder CLS fix. Then: parallel helpers ex
 from its report), translators fill es/de/it/ar (+fr), merge, full e2e, deploy (no OK needed). Apache HTTP/2 not done:
 needs mpm_event + php-fpm for ALL sites on the VPS (owner rule: don't touch the other sites) — ask first.
 
+Step 1 DONE on branch `worktree-agent-ad13b93a5e12b8589` (not merged): scoped namespaces
+`src/i18n/messages/<locale>/workspaces/*` (sent by the server page, `useWorkspaceMessages`), Plural/Intl formatting,
+error keys for engine + API, en+fr for merge, editor, account-forms, dashboard, files, settings, errors; placeholder
+heights (`workspace-heights.ts`) → CLS 0.00 on merge/editor/compress/ocr at 375/412/1440 (was up to 0.09 throttled).
+How-to for helpers/translators: docs/I18N.md "Workspace strings". Next: helpers extract the remaining workspaces
+(list in docs/I18N.md "Not translated yet"), translators fill es/de/it/ar.
+
 ## ▶ 2026-10-15 14:10: SPEED PASS LIVE (`claude/inspiring-galileo-9g9wm8` @ `efb92f4`)
 
 Merged `perf/speed-pass` (Lighthouse mobile median of 3: home LCP 6.1→4.9 s, HTML 521→366 KB; /pdf-editor JS 778→180 KB,
