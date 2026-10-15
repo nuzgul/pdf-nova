@@ -26,6 +26,11 @@ import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/redact';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { runPdfTask } from '@/lib/pdf/client';
 import { openPdf } from '@/lib/pdf/render';
@@ -41,7 +46,7 @@ import {
   type TextMatch,
 } from '@/lib/redact/find';
 import { cn } from '@/lib/utils/cn';
-import { baseName, pluralize } from '@/lib/utils/format';
+import { baseName } from '@/lib/utils/format';
 import { flattenPage, measureText, positionedText, remainingText } from './page-data';
 import { RedactStage, type Mark } from './RedactStage';
 
@@ -73,13 +78,15 @@ const uid = () => `m${Date.now().toString(36)}${(seq++).toString(36)}`;
  * "Redact & Sanitize Privacy Studio" (compliance badges and telemetry omitted).
  */
 export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale, m: client } = useI18n();
+  const t = useWorkspaceMessages('redact', en);
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
     multiple: false,
   });
   const file = files[0];
-  const problem = fileProblem(file);
+  const problem = fileProblem(file, client.workspace.sourceFile);
   const [doc, setDoc] = useState<{ file: File; doc: PDFDocumentProxy } | null>(null);
   const [active, setActive] = useState(0);
   const [marks, setMarks] = useState<Mark[]>([]);
@@ -137,7 +144,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
     const found: Hit[] = [];
     for (let i = 0; i < pdf.numPages; i++) {
       if (generation !== searchGeneration.current) return;
-      setSearching(`${label}: page ${i + 1} of ${pdf.numPages}…`);
+      setSearching(fmt(t.find.searching, { label, page: i + 1, total: pdf.numPages }));
       let items = textCache.current.get(i);
       if (!items) {
         items = await positionedText(pdf, i);
@@ -181,25 +188,23 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
   async function apply() {
     if (!file || !pdf) return;
     await task.run(async (step, signal) => {
-      if (!marks.length) throw new UserFacingError('Mark at least one area to redact.');
+      if (!marks.length) throw new UserFacingError(t.steps.noMarks);
       const pages = [];
       for (const [k, index] of markedPages.entries()) {
         if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
-        step(`Flattening page ${index + 1} (${k + 1} of ${markedPages.length})…`);
+        step(fmt(t.steps.flattening, { page: index + 1, index: k + 1, total: markedPages.length }));
         const rects = marks.filter((m) => m.page === index).map((m) => m.rect);
         pages.push(await flattenPage(pdf, index, rects, Number(dpi)));
       }
-      step('Rebuilding the document…');
+      step(t.steps.rebuilding);
       const bytes = new Uint8Array(await file.file.arrayBuffer());
       const out = await runPdfTask('redact', bytes, pages, { removeMetadata });
 
-      step('Checking that nothing is left…');
+      step(t.steps.checking);
       const check = await openPdf(new Blob([out as BlobPart], { type: 'application/pdf' }));
-      if (!check.ok)
-        throw new UserFacingError('The redacted file could not be verified, so it was not saved.');
+      if (!check.ok) throw new UserFacingError(t.steps.verifyFailed);
       const left = await remainingText(check.doc, markedPages);
-      if ([...left.values()].some((n) => n > 0))
-        throw new UserFacingError('Text was still found on a redacted page, so the file was not saved.');
+      if ([...left.values()].some((n) => n > 0)) throw new UserFacingError(t.steps.textLeft);
       // Marked search terms that still appear on pages you did not redact.
       const values = [...new Set(marks.map((m) => m.label).filter((v): v is string => Boolean(v)))];
       const leftovers: Outcome['leftovers'] = [];
@@ -221,7 +226,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
       markSessionSaved();
       if (!signal.aborted) downloadBlob(blob, name);
       return {
-        files: [{ name, blob, detail: `${pluralize(markedPages.length, 'page')} redacted` }],
+        files: [{ name, blob, detail: plural(locale, t.steps.redactedDetail, markedPages.length) }],
         checksum: await sha256Hex(out),
         pages: markedPages,
         leftovers,
@@ -259,7 +264,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
               disabled={!marks.length || task.running}
               className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-on-surface hover:bg-surface-container-high disabled:opacity-50"
             >
-              <SvgIcon d={ic_delete_sweep} size={18} /> Clear all marks
+              <SvgIcon d={ic_delete_sweep} size={18} /> {t.toolbar.clearAll}
             </button>
             <button
               type="button"
@@ -267,8 +272,8 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
               disabled={!marks.length || task.running || !pdf}
               className="inline-flex items-center gap-1.5 rounded-xl bg-error px-4 py-2 text-label-md font-semibold text-on-error shadow-sm hover:opacity-90 disabled:opacity-50"
             >
-              <SvgIcon d={ic_policy} size={18} /> Redact{' '}
-              {marks.length ? pluralize(markedPages.length, 'page') : ''} &amp; Download
+              <SvgIcon d={ic_policy} size={18} />{' '}
+              {marks.length ? plural(locale, t.toolbar.applyPages, markedPages.length) : t.toolbar.apply}
             </button>
           </div>
         </div>
@@ -276,22 +281,23 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-4 xl:col-span-3">
-          <StudioPanel title="Find & mark" icon={ic_manage_search}>
+          <StudioPanel title={t.find.title} icon={ic_manage_search}>
             <form
               className="flex gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (query.trim()) void search(`“${query.trim()}”`, (text) => findPhrase(text, query));
+                if (query.trim())
+                  void search(fmt(t.find.quoted, { text: query.trim() }), (text) => findPhrase(text, query));
               }}
             >
               <label htmlFor="redact-query" className="sr-only">
-                Text to find
+                {t.find.label}
               </label>
               <input
                 id="redact-query"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Name, number, phrase…"
+                placeholder={t.find.placeholder}
                 className="h-10 min-w-0 flex-1 rounded-lg bg-surface-container-low px-3 text-label-md text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40"
               />
               <button
@@ -299,20 +305,20 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                 disabled={!pdf || !query.trim() || Boolean(searching)}
                 className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 text-label-md font-semibold text-on-primary disabled:opacity-50"
               >
-                <SvgIcon d={ic_search} size={18} /> Find
+                <SvgIcon d={ic_search} size={18} /> {t.find.button}
               </button>
             </form>
-            <SectionLabel>Detect</SectionLabel>
+            <SectionLabel>{t.find.detect}</SectionLabel>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(PRESETS) as Preset[]).map((key) => (
                 <button
                   key={key}
                   type="button"
                   disabled={!pdf || Boolean(searching)}
-                  onClick={() => void search(PRESETS[key].label, PRESETS[key].find)}
+                  onClick={() => void search(t.find.presets[key], PRESETS[key].find)}
                   className="rounded-full bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface hover:bg-surface-container-high disabled:opacity-50"
                 >
-                  {PRESETS[key].label}
+                  {t.find.presets[key]}
                 </button>
               ))}
             </div>
@@ -328,7 +334,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
             {hits && (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <SectionLabel>{pluralize(hits.length, 'match', 'matches')}</SectionLabel>
+                  <SectionLabel>{plural(locale, t.find.matches, hits.length)}</SectionLabel>
                   {hits.length > 0 && (
                     <button
                       type="button"
@@ -337,16 +343,17 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                       }
                       className="text-label-sm font-semibold text-primary"
                     >
-                      {hits.every((h) => h.checked) ? 'Select none' : 'Select all'}
+                      {hits.every((h) => h.checked) ? t.find.selectNone : t.find.selectAll}
                     </button>
                   )}
                 </div>
                 {hits.length === 0 ? (
-                  <p className="text-body-sm text-on-surface-variant">
-                    Nothing found in the PDF’s text. Scanned pages have no text: draw boxes on them instead.
-                  </p>
+                  <p className="text-body-sm text-on-surface-variant">{t.find.nothingFound}</p>
                 ) : (
-                  <ul aria-label="Matches" className="flex max-h-72 flex-col gap-1.5 overflow-y-auto pr-1">
+                  <ul
+                    aria-label={t.find.listLabel}
+                    className="flex max-h-72 flex-col gap-1.5 overflow-y-auto pe-1"
+                  >
                     {hits.map((h) => (
                       <li key={h.id}>
                         <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-surface-container-low p-2 text-body-sm">
@@ -363,7 +370,9 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                             className="mt-0.5 accent-primary"
                           />
                           <span className="min-w-0 flex-1">
-                            <span className="block font-semibold text-on-surface">Page {h.page + 1}</span>
+                            <span className="block font-semibold text-on-surface">
+                              {fmt(t.find.matchPage, { page: h.page + 1 })}
+                            </span>
                             <span className="block break-words text-on-surface-variant">{h.context}</span>
                           </span>
                         </label>
@@ -378,21 +387,21 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                     disabled={!checkedCount}
                     className="flex-1 rounded-lg bg-primary px-3 py-2 text-label-md font-semibold text-on-primary disabled:opacity-50"
                   >
-                    Mark {checkedCount ? pluralize(checkedCount, 'match', 'matches') : 'selected'}
+                    {checkedCount ? plural(locale, t.find.markMatches, checkedCount) : t.find.markSelected}
                   </button>
                   <button
                     type="button"
                     onClick={() => setHits(null)}
                     className="rounded-lg bg-surface-container-low px-3 py-2 text-label-md font-semibold text-on-surface"
                   >
-                    Dismiss
+                    {t.find.dismiss}
                   </button>
                 </div>
               </div>
             )}
             <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
               <SvgIcon d={ic_info} size={16} className="mt-0.5 shrink-0 text-primary" />
-              Check every match on the page before redacting. You can also drag on the page to mark any area.
+              {t.find.hint}
             </p>
           </StudioPanel>
         </div>
@@ -405,7 +414,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={t.page.choose}
               />
               {rejected && (
                 <div className="mt-3">
@@ -421,7 +430,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    aria-label="Previous page"
+                    aria-label={client.workspace.stampPreview.previousPage}
                     disabled={active === 0}
                     onClick={() => setActive((a) => a - 1)}
                     className="rounded-lg p-1.5 hover:bg-surface-container-high disabled:opacity-40"
@@ -429,11 +438,11 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                     <SvgIcon d={ic_chevron_left} size={20} />
                   </button>
                   <span className="text-label-md text-on-surface" aria-live="polite">
-                    Page {active + 1} of {count || '…'}
+                    {fmt(client.workspace.stampPreview.pageOf, { page: active + 1, total: count || '…' })}
                   </span>
                   <button
                     type="button"
-                    aria-label="Next page"
+                    aria-label={client.workspace.stampPreview.nextPage}
                     disabled={active >= count - 1}
                     onClick={() => setActive((a) => a + 1)}
                     className="rounded-lg p-1.5 hover:bg-surface-container-high disabled:opacity-40"
@@ -441,9 +450,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                     <SvgIcon d={ic_chevron_right} size={20} />
                   </button>
                 </div>
-                <span className="text-label-sm text-on-surface-variant">
-                  Drag on the page to mark an area
-                </span>
+                <span className="text-label-sm text-on-surface-variant">{t.page.dragHint}</span>
               </div>
               <div className="max-h-[78vh] overflow-auto rounded-lg bg-surface-container-low p-3">
                 {pdf ? (
@@ -460,7 +467,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                     }}
                   />
                 ) : (
-                  <ProcessingNotice step="Opening PDF…" />
+                  <ProcessingNotice step={t.page.opening} />
                 )}
               </div>
             </div>
@@ -468,30 +475,25 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Apply" icon={ic_policy}>
-            <p className="text-body-sm text-on-surface-variant">
-              Pages with marks are rebuilt as images with the marked areas painted black, so the text, images
-              and drawings under them are deleted from the file. Their remaining text stops being selectable
-              (run OCR PDF afterwards if you need it searchable). Other pages are not changed.
-            </p>
+          <StudioPanel title={t.apply.title} icon={ic_policy}>
+            <p className="text-body-sm text-on-surface-variant">{t.apply.explain}</p>
             <div className="flex flex-col gap-2">
-              <SectionLabel>Quality of redacted pages</SectionLabel>
+              <SectionLabel>{t.apply.quality}</SectionLabel>
               <Segmented
-                label="Resolution"
+                label={t.apply.resolution}
                 value={dpi}
                 onChange={setDpi}
-                options={[
-                  { value: '150', label: '150 DPI' },
-                  { value: '200', label: '200 DPI' },
-                  { value: '300', label: '300 DPI' },
-                ]}
+                options={(['150', '200', '300'] as const).map((value) => ({
+                  value,
+                  label: fmt(t.apply.dpi, { value }),
+                }))}
               />
             </div>
             <CheckboxSetting
               checked={removeMetadata}
               onChange={setRemoveMetadata}
-              title="Remove title, author and other properties"
-              description="Bookmarks, attachments, form fields and scripts are always removed."
+              title={t.apply.removeMetadata}
+              description={t.apply.removeMetadataHint}
             />
             {task.state.status === 'running' && (
               <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
@@ -501,7 +503,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
             )}
             {done && (
               <ResultCard
-                title="Redacted and verified"
+                title={t.result.title}
                 files={done.files}
                 checksum={done.checksum}
                 onDownload={(f) => downloadBlob(f.blob, f.name)}
@@ -510,13 +512,15 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                   <div className="flex flex-col gap-1.5 text-body-sm">
                     <p className="flex items-start gap-1.5 text-on-surface-variant">
                       <SvgIcon d={ic_check_circle} size={16} className="mt-0.5 shrink-0 text-tertiary" />
-                      No text remains on the redacted {pluralize(done.pages.length, 'page')}.
+                      {plural(locale, t.result.verified, done.pages.length)}
                     </p>
                     {done.leftovers.map((l) => (
                       <p key={l.value} className="flex items-start gap-1.5 text-amber-800">
-                        <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0" />“{l.value}” still
-                        appears on {l.pages.length === 1 ? 'page' : 'pages'}{' '}
-                        {l.pages.map((p) => p + 1).join(', ')} (not marked).
+                        <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0" />
+                        {plural(locale, t.result.leftover, l.pages.length, {
+                          value: l.value,
+                          pages: l.pages.map((p) => p + 1).join(', '),
+                        })}
                       </p>
                     ))}
                   </div>
@@ -524,11 +528,14 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
               />
             )}
           </StudioPanel>
-          <StudioPanel title={`Marks (${marks.length})`} icon={ic_policy}>
+          <StudioPanel title={fmt(t.marks.title, { count: marks.length })} icon={ic_policy}>
             {marks.length === 0 ? (
-              <p className="text-body-sm text-on-surface-variant">No areas marked yet.</p>
+              <p className="text-body-sm text-on-surface-variant">{t.marks.empty}</p>
             ) : (
-              <ul aria-label="Marked areas" className="flex max-h-72 flex-col gap-1.5 overflow-y-auto pr-1">
+              <ul
+                aria-label={t.marks.listLabel}
+                className="flex max-h-72 flex-col gap-1.5 overflow-y-auto pe-1"
+              >
                 {marks.map((m, i) => (
                   <li
                     key={m.id}
@@ -543,17 +550,23 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                         setActive(m.page);
                         setSelected(m.id);
                       }}
-                      className="min-w-0 flex-1 truncate text-left text-on-surface"
+                      className="min-w-0 flex-1 truncate text-start text-on-surface"
                     >
-                      Page {m.page + 1} · {m.label ?? `Area ${i + 1}`}
+                      {fmt(t.marks.row, {
+                        page: m.page + 1,
+                        label: m.label ?? fmt(t.marks.area, { number: i + 1 }),
+                      })}
                     </button>
                     <button
                       type="button"
-                      aria-label={`Remove mark on page ${m.page + 1}${m.label ? ` (${m.label})` : ''}`}
+                      aria-label={fmt(m.label ? t.marks.removeOnPageNamed : t.marks.removeOnPage, {
+                        page: m.page + 1,
+                        label: m.label ?? '',
+                      })}
                       onClick={() => setMarks((list) => list.filter((x) => x.id !== m.id))}
                       className="rounded px-1.5 text-label-sm font-semibold text-error hover:bg-error-container/40"
                     >
-                      Remove
+                      {t.marks.remove}
                     </button>
                   </li>
                 ))}

@@ -15,6 +15,10 @@ import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { intlLocale } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/metadata';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
 import type { PdfMetadata } from '@/lib/pdf/ops';
@@ -25,6 +29,8 @@ type Editable = (typeof EDITABLE)[number];
 
 /** Remove PDF Metadata — view, edit or strip document properties locally. */
 export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale, m } = useI18n();
+  const t = useWorkspaceMessages('metadata', en);
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -35,7 +41,7 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
   const [edits, setEdits] = useState<Partial<Record<Editable, string>>>({});
   const [removeAll, setRemoveAll] = useState(true);
   const task = useTask<{ files: ResultFile[]; checksum: string; after: PdfMetadata }>();
-  const problem = fileProblem(file);
+  const problem = fileProblem(file, m.workspace.sourceFile);
 
   useEffect(() => {
     if (!file || file.status !== 'ready') return;
@@ -58,9 +64,9 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
   async function save() {
     if (!file) return;
     await task.run(async (step, signal) => {
-      step('Reading file…');
+      step(t.steps.reading);
       const bytes = await fileBytes(file.file);
-      step(removeAll ? 'Removing metadata…' : 'Updating properties…');
+      step(removeAll ? t.steps.removing : t.steps.updating);
       const out = await runPdfTask(
         'updateMetadata',
         bytes,
@@ -87,17 +93,19 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
     setEdits({});
   }
 
-  const rows: [string, string | undefined][] = meta
+  const date = (value: string | undefined) =>
+    value ? new Date(value).toLocaleString(intlLocale(locale)) : undefined;
+  const rows: [keyof typeof t.fields, string | undefined][] = meta
     ? [
-        ['Title', meta.title],
-        ['Author', meta.author],
-        ['Subject', meta.subject],
-        ['Keywords', meta.keywords],
-        ['Creator (app)', meta.creator],
-        ['Producer', meta.producer],
-        ['Created', meta.creationDate ? new Date(meta.creationDate).toLocaleString() : undefined],
-        ['Modified', meta.modificationDate ? new Date(meta.modificationDate).toLocaleString() : undefined],
-        ['XMP metadata packet', meta.hasXmp ? 'Present' : undefined],
+        ['title', meta.title],
+        ['author', meta.author],
+        ['subject', meta.subject],
+        ['keywords', meta.keywords],
+        ['creator', meta.creator],
+        ['producer', meta.producer],
+        ['created', date(meta.creationDate)],
+        ['modified', date(meta.modificationDate)],
+        ['xmp', meta.hasXmp ? t.properties.present : undefined],
       ]
     : [];
 
@@ -110,7 +118,7 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
       )}
       {!file ? (
         <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-          <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
+          <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label={t.choose} />
           {rejected && (
             <div className="mt-3">
               <ErrorNotice message={rejected} onDismiss={dismissRejected} />
@@ -122,14 +130,14 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <StudioPanel title="Hidden document properties" icon={ic_visibility}>
+            <StudioPanel title={t.properties.title} icon={ic_visibility}>
               {!meta ? (
-                <ProcessingNotice step="Reading metadata…" />
+                <ProcessingNotice step={t.properties.reading} />
               ) : (
                 <dl className="divide-y divide-surface-container-low overflow-hidden rounded-xl bg-surface-container-low">
-                  {rows.map(([label, v]) => (
-                    <div key={label} className="grid grid-cols-3 gap-2 px-3 py-2">
-                      <dt className="text-label-md text-on-surface-variant">{label}</dt>
+                  {rows.map(([field, v]) => (
+                    <div key={field} className="grid grid-cols-3 gap-2 px-3 py-2">
+                      <dt className="text-label-md text-on-surface-variant">{t.fields[field]}</dt>
                       <dd
                         className={
                           v
@@ -137,7 +145,7 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
                             : 'col-span-2 text-label-md text-outline'
                         }
                       >
-                        {v ?? 'Not set'}
+                        {v ?? t.properties.notSet}
                       </dd>
                     </div>
                   ))}
@@ -145,27 +153,26 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
               )}
               <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
                 <SvgIcon d={ic_info} size={18} className="text-primary" />
-                Page content is not changed. Text inside the pages (such as names in a letter) is not metadata
-                — use Redact PDF for that.
+                {t.properties.note}
               </p>
             </StudioPanel>
           </div>
           <div className="lg:col-span-5">
-            <StudioPanel title="Clean or edit" icon={ic_cleaning_services}>
+            <StudioPanel title={t.clean.title} icon={ic_cleaning_services}>
               <CheckboxSetting
                 checked={removeAll}
                 onChange={setRemoveAll}
-                title="Remove all metadata"
-                description="Clears every property above, including the XMP packet."
+                title={t.clean.removeAll}
+                description={t.clean.removeAllHint}
               />
               {!removeAll &&
                 EDITABLE.map((k) => (
                   <TextSetting
                     key={k}
-                    label={k[0].toUpperCase() + k.slice(1)}
+                    label={t.fields[k]}
                     value={value(k)}
                     onChange={(v) => setEdits((e) => ({ ...e, [k]: v }))}
-                    placeholder="Leave empty to remove"
+                    placeholder={t.clean.placeholder}
                   />
                 ))}
               {task.state.status === 'running' && (
@@ -176,7 +183,7 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
               )}
               {task.state.status === 'done' ? (
                 <ResultCard
-                  title={removeAll ? 'Metadata removed' : 'Properties updated'}
+                  title={removeAll ? t.clean.removedTitle : t.clean.updatedTitle}
                   files={task.state.result.files}
                   checksum={task.state.result.checksum}
                   onDownload={(f) => downloadBlob(f.blob, f.name)}
@@ -190,7 +197,7 @@ export default function MetadataWorkspace({ slug, accept }: WorkspaceProps) {
                   className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
                 >
                   <SvgIcon d={ic_cleaning_services} size={20} />{' '}
-                  {removeAll ? 'Remove Metadata & Download' : 'Save Properties & Download'}
+                  {removeAll ? t.clean.removeButton : t.clean.saveButton}
                 </button>
               )}
             </StudioPanel>

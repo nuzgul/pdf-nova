@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/redact';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import type { Rect } from '@/lib/redact/find';
 
 export interface Mark {
@@ -34,6 +37,7 @@ export function RedactStage({
   onAdd: (rect: Rect) => void;
   onRemove: (id: string) => void;
 }) {
+  const t = useWorkspaceMessages('redact', en);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -118,7 +122,7 @@ export function RedactStage({
             viewBox={`0 0 ${size.w} ${size.h}`}
             className="absolute inset-0 h-full w-full cursor-crosshair touch-none"
             role="application"
-            aria-label={`Page ${pageIndex + 1}: drag to mark an area for redaction`}
+            aria-label={fmt(t.page.stage, { page: pageIndex + 1 })}
             onPointerDown={onDown}
             onPointerMove={onMove}
             onPointerUp={onUp}
@@ -147,7 +151,10 @@ export function RedactStage({
                   <g
                     role="button"
                     tabIndex={0}
-                    aria-label={`Remove mark ${i + 1}${m.label ? ` (${m.label})` : ''}`}
+                    aria-label={fmt(m.label ? t.page.removeMarkNamed : t.page.removeMark, {
+                      number: i + 1,
+                      label: m.label ?? '',
+                    })}
                     className="cursor-pointer outline-none focus-visible:[&>circle]:stroke-[#4648d4]"
                     onPointerDown={(e) => {
                       e.stopPropagation();
