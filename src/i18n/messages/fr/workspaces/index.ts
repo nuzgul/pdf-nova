@@ -17,11 +17,16 @@ import fillForm from './fill-form';
 import formBuilder from './form-builder';
 import imageToPdf from './image-to-pdf';
 import merge from './merge';
+import metadata from './metadata';
+import ocr from './ocr';
 import organize from './organize';
 import pageNumbers from './page-numbers';
 import readAloud from './read-aloud';
+import redact from './redact';
 import removeBlank from './remove-blank';
+import repair from './repair';
 import resize from './resize';
+import security from './security';
 import settings from './settings';
 import split from './split';
 import translate from './translate';
@@ -46,11 +51,16 @@ const workspaces: DeepPartial<WorkspaceMessages> = {
   'form-builder': formBuilder,
   'image-to-pdf': imageToPdf,
   merge,
+  metadata,
+  ocr,
   organize,
   'page-numbers': pageNumbers,
   'read-aloud': readAloud,
+  redact,
   'remove-blank': removeBlank,
+  repair,
   resize,
+  security,
   settings,
   split,
   translate,

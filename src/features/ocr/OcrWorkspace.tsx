@@ -30,6 +30,11 @@ import { Segmented } from '@/features/workspace/Settings';
 import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { formatNumber, intlLocale, plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/ocr';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { prepareImage } from '@/lib/files/images';
 import { recordSessionFiles } from '@/lib/files/session-files';
@@ -37,7 +42,7 @@ import { fileBytes, runPdfTask } from '@/lib/pdf/client';
 import { closePdf, openPdf, renderPage } from '@/lib/pdf/render';
 import { createOcrEngine, OCR_LANGUAGES, type OcrLanguage, type OcrPageResult } from '@/lib/ocr/tesseract';
 import { cn } from '@/lib/utils/cn';
-import { baseName, formatBytes, isImageFile, isPdfFile, pluralize } from '@/lib/utils/format';
+import { baseName, formatBytes, isImageFile, isPdfFile } from '@/lib/utils/format';
 
 /** Render resolution for recognition (scanner standard). */
 const OCR_DPI = 300;
@@ -61,6 +66,22 @@ interface Outcome {
   seconds: number;
 }
 
+/** Language models → the language codes Intl knows. */
+const LANGUAGE_TAGS: Record<OcrLanguage, string> = {
+  eng: 'en',
+  fra: 'fr',
+  ara: 'ar',
+  spa: 'es',
+  deu: 'de',
+  ita: 'it',
+};
+
+/** The name of an OCR language in the page language ("French" / "français" → "Français"). */
+function languageName(code: OcrLanguage, locale: string): string {
+  const name = new Intl.DisplayNames(intlLocale(locale), { type: 'language' }).of(LANGUAGE_TAGS[code]);
+  return name ? name.charAt(0).toLocaleUpperCase(intlLocale(locale)) + name.slice(1) : OCR_LANGUAGES[code];
+}
+
 const confidenceTone = (c: number) =>
   c >= 90
     ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
@@ -77,6 +98,7 @@ async function canvasToPng(canvas: HTMLCanvasElement | OffscreenCanvas): Promise
 
 /** Page preview with recognised word boxes coloured by confidence (Stitch OCR studio). */
 function OcrPreview({ file, page, result }: { file: Blob; page: number; result: OcrPageResult | null }) {
+  const t = useWorkspaceMessages('ocr', en);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [aspect, setAspect] = useState(1.414);
   useEffect(() => {
@@ -99,7 +121,7 @@ function OcrPreview({ file, page, result }: { file: Blob; page: number; result: 
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full"
-        aria-label={`Page ${page + 1}`}
+        aria-label={fmt(t.pages.page, { page: page + 1 })}
         role="img"
       />
       {result && (
@@ -122,7 +144,7 @@ function OcrPreview({ file, page, result }: { file: Blob; page: number; result: 
               strokeOpacity={0.6}
               strokeWidth={Math.max(1, result.imageWidth / 700)}
             >
-              <title>{`${w.text} — ${Math.round(w.confidence)}%`}</title>
+              <title>{fmt(t.preview.word, { text: w.text, percent: Math.round(w.confidence) })}</title>
             </rect>
           ))}
         </svg>
@@ -138,6 +160,8 @@ function OcrPreview({ file, page, result }: { file: Blob; page: number; result: 
  * original page, so the PDF looks the same but can be searched and copied.
  */
 export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale, m } = useI18n();
+  const t = useWorkspaceMessages('ocr', en);
   const [source, setSource] = useState<Source | null>(null);
   const [rejected, setRejected] = useState<string | null>(null);
   const [languages, setLanguages] = useState<OcrLanguage[]>(['eng']);
@@ -175,35 +199,27 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
     setPages([]);
     const max = siteConfig.localMaxFileMb * 1024 * 1024;
     if (picked.some((f) => f.size > max)) {
-      setRejected(`Files over ${siteConfig.localMaxFileMb} MB can't be processed in the browser.`);
+      setRejected(fmt(m.workspace.files.tooLarge, { max: siteConfig.localMaxFileMb }));
       return;
     }
     const pdf = picked.find(isPdfFile);
     if (pdf) {
       const r = await openPdf(pdf);
       if (!r.ok) {
-        setRejected(
-          r.reason === 'encrypted'
-            ? 'This PDF is password-protected. Unlock it first.'
-            : 'This file could not be read as a PDF.',
-        );
+        setRejected(r.reason === 'encrypted' ? t.add.encrypted : t.add.unreadable);
         return;
       }
-      setRejected(picked.length > 1 ? 'OCR works on one PDF at a time — using the first one.' : null);
+      setRejected(picked.length > 1 ? t.add.onePdf : null);
       setSource({ kind: 'pdf', file: pdf, pages: r.doc.numPages });
       recordSessionFiles([pdf], 'opened', slug);
       openActiveDocument(pdf, slug);
     } else {
       const images = picked.filter(isImageFile);
       if (!images.length) {
-        setRejected('Choose a PDF, or JPG/PNG/WebP images of documents.');
+        setRejected(t.add.nothingUsable);
         return;
       }
-      setRejected(
-        images.length < picked.length
-          ? 'Some files were skipped — only PDFs and images are supported.'
-          : null,
-      );
+      setRejected(images.length < picked.length ? t.add.someSkipped : null);
       setSource({ kind: 'images', files: images });
       recordSessionFiles(images, 'opened', slug);
     }
@@ -223,7 +239,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
     if (!source) return;
     const started = performance.now();
     await task.run(async (step, signal) => {
-      if (!languages.length) throw new UserFacingError('Choose at least one language.');
+      if (!languages.length) throw new UserFacingError(t.steps.noLanguage);
       const total = pageCount;
       const states: PageState[] = Array.from({ length: total }, () => ({ status: 'pending' }));
       setPages([...states]);
@@ -236,12 +252,12 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
         if (source.kind === 'pdf') {
           base = await fileBytes(source.file);
         } else {
-          step('Preparing images…');
+          step(t.steps.preparing);
           const prepared = [];
           for (const f of source.files) {
             signal.throwIfAborted();
             const p = await prepareImage(f).catch(() => {
-              throw new UserFacingError(`“${f.name}” could not be read. Try re-saving it as JPG or PNG.`);
+              throw new UserFacingError(fmt(t.steps.imageUnreadable, { name: f.name }));
             });
             prepared.push(p);
           }
@@ -250,12 +266,18 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
         const baseBlob = pdfBlob(base.slice());
 
         // 2. Engine (downloads the language models on first use, then caches them).
-        step('Loading the OCR engine…');
+        step(t.steps.loadingEngine);
         engine = await createOcrEngine(
           languages,
           (status, p) => {
-            if (status.includes('loading') || status.includes('initializ'))
-              step(`Loading ${status.replace(/^loading /, '')}… ${Math.round(p * 100)}%`);
+            if (status.includes('loading') || status.includes('initializ')) {
+              const message = status.includes('language')
+                ? t.steps.loadingLanguage
+                : status.includes('core')
+                  ? t.steps.loadingCore
+                  : t.steps.startingEngine;
+              step(fmt(message, { percent: Math.round(p * 100) }));
+            }
           },
           signal,
         );
@@ -276,7 +298,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
               continue;
             }
           }
-          step(`Recognizing page ${i + 1} of ${total}…`);
+          step(fmt(t.steps.recognizing, { page: i + 1, total }));
           let canvas: HTMLCanvasElement;
           if (opened?.ok) {
             const p = await opened.doc.getPage(i + 1);
@@ -318,23 +340,23 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
         const recognised = states.filter((s) => s.status === 'done').length;
         const skipped = states.filter((s) => s.status === 'skipped').length;
         if (!recognised && skipped === total) {
-          throw new UserFacingError(
-            'Every page already has text, so there was nothing to recognise. Choose “OCR every page” to redo it.',
-          );
+          throw new UserFacingError(t.steps.allHaveText);
         }
         if (!layers.length) {
-          throw new UserFacingError(
-            'No text could be recognised. Check the language selection, and that pages are upright and not too blurry.',
-          );
+          throw new UserFacingError(t.steps.noText);
         }
-        step('Adding the searchable text layer…');
+        step(t.steps.addingLayer);
         const out = await runPdfTask('ocrLayers', base, layers);
         const checksum = await sha256Hex(out);
         const name =
           source.kind === 'pdf'
             ? outputName(`${baseName(source.file.name)}_ocr`, 'pdf')
             : outputName(`${baseName(source.files[0].name)}_ocr`, 'pdf');
-        const pdf = { name, blob: pdfBlob(out), detail: `${pluralize(recognised, 'page')} recognised` };
+        const pdf = {
+          name,
+          blob: pdfBlob(out),
+          detail: plural(locale, t.steps.recognisedDetail, recognised),
+        };
         if (signal.aborted) return undefined as never;
         await commitActiveDocument(new File([pdf.blob], pdf.name, { type: 'application/pdf' }), slug);
         if (!signal.aborted) downloadBlob(pdf.blob, pdf.name);
@@ -357,10 +379,12 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
   const allText = useMemo(
     () =>
       (outcome?.pages ?? [])
-        .map((p, i) => (p.status === 'done' ? `--- Page ${i + 1} ---\n${p.result.text.trim()}` : null))
+        .map((p, i) =>
+          p.status === 'done' ? `${fmt(t.text.pageMarker, { page: i + 1 })}\n${p.result.text.trim()}` : null,
+        )
         .filter(Boolean)
         .join('\n\n'),
-    [outcome],
+    [outcome, t],
   );
   const shownText = tab === 'all' ? allText : (currentResult?.text.trim() ?? '');
   const stats = useMemo(() => {
@@ -375,17 +399,15 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
   const settings = (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
       <div className="flex flex-col gap-1 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-        <SectionLabel>Recognition engine</SectionLabel>
-        <p className="text-title-sm text-on-surface">Tesseract (LSTM) on this device</p>
-        <p className="text-body-sm text-on-surface-variant">
-          Pages are rendered at {OCR_DPI} DPI; nothing is uploaded.
-        </p>
+        <SectionLabel>{t.settings.engine}</SectionLabel>
+        <p className="text-title-sm text-on-surface">{t.settings.engineValue}</p>
+        <p className="text-body-sm text-on-surface-variant">{fmt(t.settings.engineHint, { dpi: OCR_DPI })}</p>
       </div>
       <fieldset className="flex flex-col gap-1.5 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-        <legend className="sr-only">Document languages</legend>
+        <legend className="sr-only">{t.settings.languagesLegend}</legend>
         <span className="flex items-center gap-1.5">
           <SvgIcon d={ic_language} size={16} className="text-primary" />
-          <SectionLabel>Document languages (up to 3)</SectionLabel>
+          <SectionLabel>{t.settings.languages}</SectionLabel>
         </span>
         <div className="flex flex-wrap gap-1.5">
           {(Object.keys(OCR_LANGUAGES) as OcrLanguage[]).map((code) => {
@@ -406,7 +428,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
                     : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
                 )}
               >
-                {OCR_LANGUAGES[code]}
+                {languageName(code, locale)}
               </button>
             );
           })}
@@ -415,15 +437,15 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
       <div className="flex flex-col gap-1.5 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
         <span className="flex items-center gap-1.5">
           <SvgIcon d={ic_tune} size={16} className="text-primary" />
-          <SectionLabel>Pages to recognise</SectionLabel>
+          <SectionLabel>{t.settings.pages}</SectionLabel>
         </span>
         <Segmented
-          label="Pages to recognise"
+          label={t.settings.pages}
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'skip', label: 'Skip pages with text' },
-            { value: 'all', label: 'OCR every page' },
+            { value: 'skip', label: t.settings.skip },
+            { value: 'all', label: t.settings.all },
           ]}
         />
       </div>
@@ -439,8 +461,8 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
             accept={accept}
             multiple
             onFiles={(l) => void add(l)}
-            label="Choose a scanned PDF or images"
-            hint={`PDF, JPG, PNG or WebP up to ${siteConfig.localMaxFileMb} MB — recognised on your device`}
+            label={t.empty.choose}
+            hint={fmt(t.empty.hint, { max: siteConfig.localMaxFileMb })}
           />
           {rejected && (
             <div className="mt-3">
@@ -454,7 +476,8 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
   }
 
   const previewFile = outcome?.base ?? (source.kind === 'pdf' ? source.file : null);
-  const sourceName = source.kind === 'pdf' ? source.file.name : pluralize(source.files.length, 'image');
+  const sourceName =
+    source.kind === 'pdf' ? source.file.name : plural(locale, t.header.images, source.files.length);
   const sourceSize = source.kind === 'pdf' ? source.file.size : source.files.reduce((n, f) => n + f.size, 0);
 
   return (
@@ -470,19 +493,25 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
               {sourceName}
             </p>
             <p className="text-label-sm text-on-surface-variant">
-              {pluralize(pageCount, 'page')} • {formatBytes(sourceSize)}
+              {fmt(t.header.summary, {
+                pages: plural(locale, t.header.pages, pageCount),
+                size: formatBytes(sourceSize, locale),
+              })}
               {stats.pages > 0 &&
-                ` • ${stats.words.toLocaleString('en-US')} words • ${Math.round(stats.conf)}% average confidence`}
+                ` • ${fmt(t.header.stats, {
+                  words: plural(locale, t.header.words, stats.words),
+                  percent: Math.round(stats.conf),
+                })}`}
             </p>
           </div>
           <button
             type="button"
             onClick={() => withDocumentGuard(clear, true)}
-            aria-label="Close Document"
+            aria-label={m.workspace.sourceFile.close}
             className="flex items-center gap-1 rounded-lg p-1.5 text-label-sm text-on-surface-variant hover:bg-surface-container-high"
           >
             <SvgIcon d={ic_close} size={18} />
-            <span>Close Document</span>
+            <span>{m.workspace.sourceFile.close}</span>
           </button>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -497,7 +526,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
               }
               className="flex items-center gap-1.5 rounded-xl bg-surface-container-low px-4 py-2.5 text-label-md font-semibold text-primary hover:bg-surface-container-high"
             >
-              <SvgIcon d={ic_content_copy} size={18} /> {copied ? 'Copied' : 'Copy all text'}
+              <SvgIcon d={ic_content_copy} size={18} /> {copied ? t.header.copied : t.header.copyAll}
             </button>
           )}
           <button
@@ -507,7 +536,9 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
             className="flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2.5 text-title-sm text-on-primary shadow-md hover:bg-primary disabled:opacity-50"
           >
             <SvgIcon d={ic_play_arrow} size={20} />
-            {outcome ? 'Run OCR again' : `Run OCR (${pluralize(pageCount, 'page')})`}
+            {outcome
+              ? t.header.runAgain
+              : fmt(t.header.run, { pages: plural(locale, t.header.pages, pageCount) })}
           </button>
         </div>
       </div>
@@ -521,8 +552,8 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
       {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-        <aside className="lg:col-span-2" aria-label="Pages">
-          <StudioPanel title="Pages">
+        <aside className="lg:col-span-2" aria-label={t.pages.title}>
+          <StudioPanel title={t.pages.title}>
             <ul className="flex max-h-[70vh] flex-row gap-2 overflow-auto lg:flex-col">
               {Array.from({ length: pageCount }, (_, i) => {
                 const st = results[i];
@@ -539,7 +570,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
                           : 'hover:bg-surface-container-low',
                       )}
                     >
-                      Page {i + 1}
+                      {fmt(t.pages.page, { page: i + 1 })}
                       {st?.status === 'done' && (
                         <span
                           className={cn(
@@ -547,13 +578,15 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
                             confidenceTone(st.result.confidence),
                           )}
                         >
-                          {st.result.words.length ? `${Math.round(st.result.confidence)}%` : 'no text'}
+                          {st.result.words.length ? `${Math.round(st.result.confidence)}%` : t.pages.noText}
                         </span>
                       )}
                       {st?.status === 'skipped' && (
-                        <span className="text-[10px] text-on-surface-variant">has text</span>
+                        <span className="text-[10px] text-on-surface-variant">{t.pages.hasText}</span>
                       )}
-                      {st?.status === 'failed' && <span className="text-[10px] text-error">failed</span>}
+                      {st?.status === 'failed' && (
+                        <span className="text-[10px] text-error">{t.pages.failed}</span>
+                      )}
                     </button>
                   </li>
                 );
@@ -563,54 +596,54 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
         </aside>
 
         <div className="lg:col-span-5">
-          <StudioPanel title={`Page ${current + 1}`} icon={ic_description}>
+          <StudioPanel title={fmt(t.pages.page, { page: current + 1 })} icon={ic_description}>
             {previewFile ? (
               <OcrPreview file={previewFile} page={current} result={currentResult} />
             ) : (
               <p className="rounded-xl bg-surface-container-low p-8 text-center text-body-sm text-on-surface-variant">
-                The preview appears when recognition starts.
+                {t.preview.placeholder}
               </p>
             )}
             <p className="flex flex-wrap gap-3 text-[11px] text-on-surface-variant">
               <span className="flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500/40" /> ≥ 90% confident
+                <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500/40" /> {t.preview.high}
               </span>
               <span className="flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm bg-amber-500/40" /> 70–90%
+                <span className="h-2.5 w-2.5 rounded-sm bg-amber-500/40" /> {t.preview.medium}
               </span>
               <span className="flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm bg-red-500/40" /> &lt; 70% — check
+                <span className="h-2.5 w-2.5 rounded-sm bg-red-500/40" /> {t.preview.low}
               </span>
             </p>
           </StudioPanel>
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-5">
-          <StudioPanel title="Recognised text" icon={ic_translate}>
+          <StudioPanel title={t.text.title} icon={ic_translate}>
             <div
               role="group"
-              aria-label="Text scope"
+              aria-label={t.text.scope}
               className="flex gap-1 rounded-lg bg-surface-container-low p-1"
             >
-              {(['page', 'all'] as const).map((t) => (
+              {(['page', 'all'] as const).map((scope) => (
                 <button
-                  key={t}
+                  key={scope}
                   type="button"
-                  aria-pressed={tab === t}
-                  onClick={() => setTab(t)}
+                  aria-pressed={tab === scope}
+                  onClick={() => setTab(scope)}
                   className={cn(
                     'flex-1 rounded-md py-1.5 text-label-md',
-                    tab === t
+                    tab === scope
                       ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm'
                       : 'text-on-surface-variant',
                   )}
                 >
-                  {t === 'page' ? `Page ${current + 1}` : 'All pages'}
+                  {scope === 'page' ? fmt(t.text.thisPage, { page: current + 1 }) : t.text.allPages}
                 </button>
               ))}
             </div>
             <label htmlFor="ocr-text" className="sr-only">
-              Recognised text
+              {t.text.title}
             </label>
             <textarea
               id="ocr-text"
@@ -618,9 +651,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
               value={shownText}
               dir="auto"
               placeholder={
-                results[current]?.status === 'skipped'
-                  ? 'This page already has text.'
-                  : 'Run OCR to see the text here.'
+                results[current]?.status === 'skipped' ? t.text.skippedPlaceholder : t.text.emptyPlaceholder
               }
               className="h-80 w-full resize-y rounded-lg bg-surface-container-low p-3 font-mono text-body-sm text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
             />
@@ -635,22 +666,27 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
                 }
                 className="flex items-center justify-center gap-1.5 rounded-xl bg-surface-container-low px-4 py-2.5 text-label-md font-semibold text-primary hover:bg-surface-container-high"
               >
-                <SvgIcon d={ic_download} size={18} /> Download text (.txt)
+                <SvgIcon d={ic_download} size={18} /> {t.text.download}
               </button>
             )}
           </StudioPanel>
           {outcome && (
-            <StudioPanel title="Searchable PDF" icon={ic_picture_as_pdf}>
+            <StudioPanel title={t.result.title} icon={ic_picture_as_pdf}>
               <ResultCard
-                title="Your searchable PDF is ready"
+                title={t.result.ready}
                 files={[outcome.pdf]}
                 checksum={outcome.checksum}
                 onDownload={(f) => downloadBlob(f.blob, f.name)}
                 onReset={clear}
                 extra={
                   <p className="text-label-sm text-on-surface-variant">
-                    {stats.words.toLocaleString('en-US')} words in {outcome.seconds.toFixed(1)} s. Pages look
-                    the same; the text can now be searched, selected and copied.
+                    {fmt(t.result.summary, {
+                      words: plural(locale, t.header.words, stats.words),
+                      seconds: formatNumber(locale, outcome.seconds, {
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 1,
+                      }),
+                    })}
                   </p>
                 }
               />
