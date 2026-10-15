@@ -1,5 +1,31 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-16 01:00: AI TOOLS FINISHED + LIVE, waiting for the owner's Anthropic key (`claude/inspiring-galileo-9g9wm8` @ `0f38f29`)
+
+Owner request "finish the ai tools". Owner decisions (2026-10-16): **AI stays Pro-only** (no free allowance; ANONYMOUS_PLAN
+stays free); models **claude-sonnet-5-5** (Ask PDF, Ask Across PDFs, Summarize, Study guide) and **claude-haiku-5-5**
+(Translate; Haiku has no server-side refusal fallback, so none is sent). Done: AI pages now show when the key is set and
+accounts are on (before, they needed ANONYMOUS_PLAN=pro, so nobody could reach them); visitors without Pro see "This
+tool is part of the PDF NOVA Pro plan" + See plans / Sign in before choosing a file (`/api/account/me` returns `plan`);
+`/api/ai*` answers 402 for them. Fixed an Ask PDF crash after the first answer in current Chrome (an effect returned
+scrollIntoView's Promise). Pricing lists PDF translation; 6 languages. Tests: unit `requests.test` + `indexing`;
+e2e `ai.spec` (6) + `translate.spec` (2, as Pro) + api/seo/i18n/merge/account pass (known: i18n:48 SITE_URL; account
+2FA/sessions flaky under load, pass alone). Deployed: backups `/root/pdf-nova-code-before-ai-20261015-230237.tgz`, image
+`pdf-nova-app:before-ai-20261015-230237`; stale-file diff 0; live pages 200, `/api/ai` 503 NOT_CONFIGURED (no key yet),
+live e2e (merge, i18n, theme, compress, split) 15/15. Not verified yet: a real Claude call (no key anywhere).
+
+**When the owner says proceed** (or says the key is in):
+1. Owner puts the key in the server .env himself (never write it ourselves). Today the line `ANTHROPIC_API_KEY=` holds
+   1 stray character (not a key) — he replaces the whole line. PowerShell command for him:
+   `& 'C:\Program Files\Git\usr\bin\ssh.exe' -t -i $HOME\.ssh\saber_vps debian@vps-f0163614.vps.ovh.net "sudo nano /var/www/pdf-nova/.env"`
+2. Rebuild (pages are pre-rendered; the build reads the key): same detached `docker compose -f compose.shared.yml up -d --build`
+   as every deploy. Check `/api/health` → `capabilities.ai: true`.
+3. Make the owner's account Pro (only with his OK; there is 1 account, plan free): in the app container,
+   node:sqlite `UPDATE user SET plan='pro' WHERE email=?` on /app/data/auth.sqlite (back up the DB first).
+4. Owner tests each tool signed in (Ask, Ask Across, Summarize, Study guide, Translate). Then mark the AI rows in
+   docs/TOOL_STATUS.md as verified against the live API.
+Later (owner): Stripe billing so people can buy Pro; until then only hand-set Pro accounts can use AI.
+
 ## ▶ 2026-10-15 22:30: BACKUPS ON for PDF NOVA (owner request) — docs/BACKUPS.md
 
 Weekly DB (Sunday 02:00 Paris, keep 3) + monthly full (last day 02:30 Paris, keep 2 — owner rule 2026-10-15, older ones deleted: DB + /var/www/pdf-nova incl. .env +

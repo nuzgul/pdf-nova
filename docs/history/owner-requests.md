@@ -2023,3 +2023,10 @@ Done 2026-10-15: retention on the VPS changed to 3 weekly / 2 monthly (the PC co
 > Yes, apply the same rule on the PC: keep 3 weekly and 2 monthly in E:\BACKUP WEBSITES\WEB PDF NOVA and delete older ones.
 
 Done 2026-10-15: pull-backups.sh prunes the PC folder to 3 weekly / 2 monthly.
+
+## 2026-10-16 — finish the AI tools
+> finish the ai tools
+> (answers: AI access = Pro accounts only; models = Sonnet 5.5 + Haiku 5.5)
+
+Done 2026-10-16: AI pages reachable for Pro accounts, up-front Pro notice, Sonnet 5.5 / Haiku 5.5, Ask PDF crash fix,
+e2e ai.spec; deployed. Waiting for the owner's Anthropic key in the server .env (docs/HANDOFF.md top).
