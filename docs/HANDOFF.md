@@ -2,6 +2,12 @@
 
 ## ▶ 2026-10-15 IN PROGRESS: i18n phase 2 (owner: "do it")
 
+Step 1 DONE + merged (`ba03380`): mechanism (`useWorkspaceMessages`, per-workspace files in `src/i18n/messages/<locale>/workspaces/`),
+shared UI, account, dashboard/files/settings, Merge + editor in en+fr, error keys (`errorText`), placeholder CLS ≈ 0. Step 2
+RUNNING: 6 helper worktrees extract groups A–F (A split/organize/remove-blank/crop/resize; B compress/page-numbers/watermark;
+C converters; D security/redact/repair/metadata/ocr; E forms/compare/create/image-to-pdf/read-aloud; F cloud/ai/translate)
+in en+fr. Step 3: translators es/de/it/ar for all `workspaces/*`, then build, full e2e, deploy, then cloud drives.
+
 Step 1 (Opus helper worktree): per-workspace lazy message modules + shared workspace/account/dashboard strings + Merge and
 the PDF editor in en+fr + loading-placeholder CLS fix. Then: parallel helpers extract the remaining workspaces (groups
 from its report), translators fill es/de/it/ar (+fr), merge, full e2e, deploy (no OK needed). Apache HTTP/2 not done:
