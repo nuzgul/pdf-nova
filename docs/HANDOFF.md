@@ -1,5 +1,15 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-15 18:45: CLOUD DRIVES CODE LIVE, waiting for the owner's keys (`claude/inspiring-galileo-9g9wm8` @ `256963d`)
+
+Google Drive / Dropbox / OneDrive-SharePoint import ("Or open from") + "Save to" + account "Connected drives" card;
+browser-only (tokens in tab memory, nothing via our server), Free (`cloud.drives`), all 6 languages. Hidden until env set:
+`GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_PICKER_API_KEY`, `GOOGLE_CLOUD_PROJECT_NUMBER`, `DROPBOX_APP_KEY`,
+`MICROSOFT_DRIVE_CLIENT_ID` (public ids, BUILD settings → rebuild after adding). Owner setup: docs/CLOUD_DRIVES.md.
+Verified with stubbed SDKs only; first real test per provider: watch the console for CSP blocks (OneDrive hosts),
+re-measure `WORKSPACE_HEIGHTS` once drives show. Backups `/root/pdf-nova-code-before-drives-20261015-183250.tgz`, image
+`pdf-nova-app:before-drives-20261015-183250`. Live: pages 200, COOP unchanged (no drive configured), live e2e 35/35.
+
 ## ▶ 2026-10-15 17:45: i18n PHASE 2 LIVE (`claude/inspiring-galileo-9g9wm8` @ `dd210e1`)
 ## ▶ 2026-10-15 DONE (helper branch `worktree-agent-a44d2c7842798516b`, not merged/deployed): cloud drives
 
