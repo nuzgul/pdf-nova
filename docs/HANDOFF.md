@@ -1,14 +1,16 @@
 # Handoff — PDF NOVA web
 
-## ▶ PROCEED HERE (paused 2026-10-15, usage limit): deploy the merged speed pass
+## ▶ 2026-10-15 14:10: SPEED PASS LIVE (`claude/inspiring-galileo-9g9wm8` @ `efb92f4`)
 
-`perf/speed-pass` is MERGED into `claude/inspiring-galileo-9g9wm8` (typecheck clean, unit 981 pass) but NOT deployed.
-Gains measured (Lighthouse mobile, median of 3): home LCP 6.1→4.9 s, HTML 521→366 KB; /pdf-editor JS 778→180 KB,
-TBT 483→95 ms; CSS 169→102 KB; prefetch only on hover/focus; /vendor URLs versioned + cached 1 year; images/fonts
-1 day + 30 days stale-while-revalidate. Next: production build + e2e (`i18n seo home-design theme merge editor`), then
-deploy (owner: no permission needed) with backups + stale-file diff (`LC_ALL=C sort` both lists!) as in the entry below;
-live check that /vendor tessdata URLs work (OCR) and pages look the same. Server ideas not applied: Apache HTTP/2 needs
-mpm_event + php-fpm (prefork today, affects WordPress sites), brotli, ProxyPass keepalive.
+Merged `perf/speed-pass` (Lighthouse mobile median of 3: home LCP 6.1→4.9 s, HTML 521→366 KB; /pdf-editor JS 778→180 KB,
+TBT 483→95 ms; CSS 169→102 KB; hover-only prefetch on long link lists; versioned /vendor URLs cached 1 year;
+images/fonts 1 day + 30 days stale-while-revalidate). Local full e2e: 161 passed / 14 skipped / 12 failed = 10 OCR
+(Kaspersky), i18n:48 (needs a public SITE_URL build), account:712 (load; passes alone). Deployed with backups
+`/root/pdf-nova-code-before-speed-20261015-140408.tgz` + image `pdf-nova-app:before-speed-20261015-140408`; stale-file diff 0.
+Live: pages 200, accounts + email configured, live e2e (ocr incl. 6 languages, theme, merge, home, i18n, editor) 26/26.
+Next (dev): phase-2 i18n (tool workspace controls, account forms), workspace loading placeholders height (CLS 0.04–0.08).
+Server ideas not applied: HTTP/2 needs mpm_event + php-fpm (prefork today; WordPress sites share Apache), brotli,
+ProxyPass keepalive.
 
 ## ▶ 2026-10-15 04:30: ALL SIX LANGUAGES LIVE (`claude/inspiring-galileo-9g9wm8` @ `ecde897`)
 
