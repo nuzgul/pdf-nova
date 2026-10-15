@@ -1,27 +1,16 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-15 IN PROGRESS: i18n phase 2 (owner: "do it")
+## ▶ 2026-10-15 17:45: i18n PHASE 2 LIVE (`claude/inspiring-galileo-9g9wm8` @ `dd210e1`)
 
-Step 1 DONE + merged (`ba03380`): mechanism (`useWorkspaceMessages`, per-workspace files in `src/i18n/messages/<locale>/workspaces/`),
-shared UI, account, dashboard/files/settings, Merge + editor in en+fr, error keys (`errorText`), placeholder CLS ≈ 0. Step 2
-RUNNING: 6 helper worktrees extract groups A–F (A split/organize/remove-blank/crop/resize; B compress/page-numbers/watermark;
-C converters; D security/redact/repair/metadata/ocr; E forms/compare/create/image-to-pdf/read-aloud; F cloud/ai/translate)
-in en+fr. Step 3: translators es/de/it/ar for all `workspaces/*`, then build, full e2e, deploy, then cloud drives.
-
-Step 1 (Opus helper worktree): per-workspace lazy message modules + shared workspace/account/dashboard strings + Merge and
-the PDF editor in en+fr + loading-placeholder CLS fix. Then: parallel helpers extract the remaining workspaces (groups
-from its report), translators fill es/de/it/ar (+fr), merge, full e2e, deploy (no OK needed). Apache HTTP/2 not done:
-needs mpm_event + php-fpm for ALL sites on the VPS (owner rule: don't touch the other sites) — ask first.
-QUEUED NEXT (owner, 2026-10-15): "configure the cloud (google drive and other) after u finish this batch" — Google Drive,
-Dropbox, OneDrive/SharePoint import + save (owner request §7 in docs/history/owner-requests.md); needs the owner's
-Google Cloud / Dropbox / Microsoft Entra app keys — build with honest not-configured states + setup steps.
-
-Step 1 DONE on branch `worktree-agent-ad13b93a5e12b8589` (not merged): scoped namespaces
-`src/i18n/messages/<locale>/workspaces/*` (sent by the server page, `useWorkspaceMessages`), Plural/Intl formatting,
-error keys for engine + API, en+fr for merge, editor, account-forms, dashboard, files, settings, errors; placeholder
-heights (`workspace-heights.ts`) → CLS 0.00 on merge/editor/compress/ocr at 375/412/1440 (was up to 0.09 throttled).
-How-to for helpers/translators: docs/I18N.md "Workspace strings". Next: helpers extract the remaining workspaces
-(list in docs/I18N.md "Not translated yet"), translators fill es/de/it/ar.
+Every tool workspace, the editor, account area, dashboard/files/settings and engine/API errors are translated in all 6
+languages (39 `workspaces/*` namespaces per locale; `useWorkspaceMessages`, server sends only the page's namespaces;
+`BORROWED` in `src/app/[lang]/(workspace)/[tool]/page.tsx` for shared sections). Placeholder CLS ≈ 0
+(`src/features/tools/workspace-heights.ts`). Local e2e 171/187 + 90/92 subsets (only known: OCR/Kaspersky, i18n:48
+SITE_URL, account:712 load). Backups `/root/pdf-nova-code-before-i18n2-20261015-173352.tgz`, image
+`pdf-nova-app:before-i18n2-20261015-173352`. Live e2e (ocr, merge, i18n, editor-practical, compress, split) 39/39.
+Still English on purpose: text drawn INTO PDFs with standard fonts (page-number/watermark presets, invoice template),
+account e-mails. NEXT: cloud drives helper running (Google Drive / Dropbox / OneDrive-SharePoint, browser pickers,
+owner must create app keys — docs/CLOUD_DRIVES.md). Apache HTTP/2 still not done (affects all VPS sites — ask first).
 
 ## ▶ 2026-10-15 14:10: SPEED PASS LIVE (`claude/inspiring-galileo-9g9wm8` @ `efb92f4`)
 
