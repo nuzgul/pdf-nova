@@ -719,247 +719,253 @@ const tools: ToolDictionary['tools'] = {
   },
   'extract-pdf-images': {
     // Extract Images from PDF
-    name: '',
+    name: 'Extraire les images d’un PDF',
     // Save the pictures stored inside a PDF as JPG or PNG files.
-    summary: '',
+    summary: 'Enregistrez les images contenues dans un PDF sous forme de fichiers JPG ou PNG.',
     // Extract Images
-    cta: '',
+    cta: 'Extraire les images',
     seo: {
       // Extract Images from PDF — JPG and PNG
-      title: '',
+      title: 'Extraire les images d’un PDF — JPG et PNG',
       // Extract the pictures stored in a PDF in your browser. JPEGs are saved exactly as embedded, other images as PNG with transparency. Download singly or as a ZIP.
-      description: '',
+      description:
+        'Extrayez les images d’un PDF dans votre navigateur. Les JPEG sont conservés tels quels, les autres images en PNG avec transparence. Une par une ou en ZIP.',
       // Extract Images from a PDF
-      h1: '',
+      h1: 'Extraire les images d’un PDF',
       // Get the photos, logos and scans out of a PDF at their original size. Every picture is listed once with a preview, its size and the pages it appears on; pick the ones you want and download them individually or as a ZIP.
-      intro: '',
+      intro:
+        'Récupérez les photos, logos et numérisations d’un PDF à leur taille d’origine. Chaque image est listée une seule fois avec un aperçu, sa taille et les pages où elle apparaît ; choisissez celles que vous voulez et téléchargez-les une par une ou dans un ZIP.',
     },
     howTo: [
       // Open the PDF and choose which pages to read.
-      '',
+      'Ouvrez le PDF et choisissez les pages à lire.',
       // Select “Extract images” and look through the previews. Hide tiny icons with the size filter.
-      '',
+      'Sélectionnez « Extraire les images » et parcourez les aperçus. Masquez les petites icônes avec le filtre de taille.',
       // Tick the pictures you want and download them one by one or as a ZIP file.
-      '',
+      'Cochez les images voulues et téléchargez-les une par une ou dans un fichier ZIP.',
     ],
     benefits: [
       {
         // Files stay on your device
-        title: '',
+        title: 'Vos fichiers restent sur votre appareil',
         // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
-        body: '',
+        body: 'Le traitement se fait dans votre navigateur. Votre document n’est jamais envoyé sur un serveur : il n’y a donc rien à supprimer ensuite.',
       },
       {
         // JPEGs are not re-encoded
-        title: '',
+        title: 'Les JPEG ne sont pas ré-encodés',
         // A JPEG picture is saved byte for byte as it is stored in the PDF, so there is no second round of compression. Other pictures are written losslessly as PNG, with their transparency.
-        body: '',
+        body: 'Une image JPEG est enregistrée octet pour octet telle qu’elle figure dans le PDF, sans seconde passe de compression. Les autres images sont écrites sans perte au format PNG, avec leur transparence.',
       },
       {
         // No sign-up, no watermark
-        title: '',
+        title: 'Sans inscription ni filigrane',
         // Open the page and start working. Results are clean PDFs with no branding added.
-        body: '',
+        body: 'Ouvrez la page et commencez. Vous obtenez des PDF propres, sans aucune marque ajoutée.',
       },
     ],
     faqs: [
       {
         // Is Extract Images from PDF free?
-        q: '',
+        q: 'L’outil Extraire les images d’un PDF est-il gratuit ?',
         // Yes. Extract Images from PDF is free to use without an account and does not add a watermark to your file.
-        a: '',
+        a: 'Oui. L’outil Extraire les images d’un PDF est gratuit, sans compte, et n’ajoute aucun filigrane à votre fichier.',
       },
       {
         // Are my files uploaded anywhere?
-        q: '',
+        q: 'Mes fichiers sont-ils envoyés quelque part ?',
         // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
-        a: '',
+        a: 'Non. Cet outil fonctionne entièrement dans votre navigateur, grâce à JavaScript et aux Web Workers. Le fichier est lu depuis votre appareil, traité en mémoire puis enregistré sur votre appareil.',
       },
       {
         // Which pictures can be extracted?
-        q: '',
+        q: 'Quelles images peuvent être extraites ?',
         // The images stored in the file: photos, logos, scans and masked pictures, including those drawn inside page templates. Vector graphics, charts drawn as lines and text are not pictures and are not listed; pictures embedded directly in a page’s content stream (inline images) are not extracted.
-        a: '',
+        a: 'Les images stockées dans le fichier : photos, logos, numérisations et images avec masque, y compris celles dessinées dans des modèles de page. Les graphiques vectoriels, les diagrammes tracés avec des lignes et le texte ne sont pas des images et ne sont pas listés ; les images intégrées directement dans le flux de contenu d’une page (images en ligne) ne sont pas extraites.',
       },
       {
         // Why is a picture a PNG and not a JPG?
-        q: '',
+        q: 'Pourquoi une image est-elle un PNG et non un JPG ?',
         // Only pictures that the PDF stores as ordinary RGB or grey JPEG data can be copied unchanged. CMYK, indexed-colour, black-and-white, JPEG 2000 and masked or transparent pictures are decoded first and saved as PNG. CMYK colours are converted to RGB, so they can differ slightly from the printed colours.
-        a: '',
+        a: 'Seules les images que le PDF stocke sous forme de données JPEG RVB ou en niveaux de gris ordinaires peuvent être copiées sans modification. Les images CMJN, en couleurs indexées, en noir et blanc, JPEG 2000, ainsi que les images masquées ou transparentes, sont d’abord décodées puis enregistrées en PNG. Les couleurs CMJN sont converties en RVB ; elles peuvent donc différer légèrement des couleurs imprimées.',
       },
       {
         // Why does a scanned PDF give one big picture per page?
-        q: '',
+        q: 'Pourquoi un PDF numérisé donne-t-il une seule grande image par page ?',
         // A scan stores each page as a single picture of the whole page. Extracting it returns that page image; use OCR PDF if you want the text.
-        a: '',
+        a: 'Une numérisation stocke chaque page sous la forme d’une seule image de la page entière. Son extraction renvoie cette image de page ; utilisez l’outil OCR PDF si vous voulez le texte.',
       },
       {
         // Are there limits?
-        q: '',
+        q: 'Y a-t-il des limites ?',
         // Pictures that have to be decoded are skipped above 80 megapixels, and decoding stops once the output reaches about 600 MB so the browser does not run out of memory — extract the remaining pages with a custom page range. JPEGs that are copied unchanged have no size limit. Password-protected PDFs must be unlocked first.
-        a: '',
+        a: 'Les images qui doivent être décodées sont ignorées au-delà de 80 mégapixels, et le décodage s’arrête lorsque le résultat atteint environ 600 Mo afin que le navigateur ne manque pas de mémoire — extrayez alors les pages restantes avec un intervalle de pages personnalisé. Les JPEG copiés sans modification n’ont aucune limite de taille. Les PDF protégés par mot de passe doivent d’abord être déverrouillés.',
       },
     ],
   },
   'pdf-to-csv': {
     // PDF to CSV
-    name: '',
+    name: 'PDF en CSV',
     // Turn tables, statements and receipts in a PDF into CSV files.
-    summary: '',
+    summary: 'Transformez les tableaux, relevés et reçus d’un PDF en fichiers CSV.',
     // Convert to CSV
-    cta: '',
+    cta: 'Convertir en CSV',
     seo: {
       // PDF to CSV — Extract Tables and Receipts
-      title: '',
+      title: 'PDF en CSV — Extraire tableaux et reçus',
       // Convert tables, bank statements and receipts in a PDF to CSV in your browser. One file per table or page, comma or semicolon, Excel-ready. Nothing is uploaded.
-      description: '',
+      description:
+        'Convertissez tableaux, relevés et reçus d’un PDF en CSV dans votre navigateur. Un fichier par tableau ou page, virgule ou point-virgule, prêt pour Excel.',
       // Convert PDF Tables to CSV
-      h1: '',
+      h1: 'Convertir des tableaux PDF en CSV',
       // Pull tables, statements and receipts out of a PDF as CSV for Excel, Google Sheets or an accounting tool. Tables are detected from how the text lines up, shown in a preview, and exported one file per table or per page.
-      intro: '',
+      intro:
+        'Extrayez les tableaux, relevés et reçus d’un PDF en CSV pour Excel, Google Sheets ou un outil de comptabilité. Les tableaux sont détectés d’après l’alignement du texte, affichés dans un aperçu et exportés à raison d’un fichier par tableau ou par page.',
     },
     howTo: [
       // Open the PDF. The tables on every page are detected on your device.
-      '',
+      'Ouvrez le PDF. Les tableaux de chaque page sont détectés sur votre appareil.',
       // Check the preview, choose one CSV per table or per page, and set the delimiter and number format.
-      '',
+      'Vérifiez l’aperçu, choisissez un CSV par tableau ou par page, puis réglez le séparateur et le format des nombres.',
       // Download the selected tables as a single CSV or as a ZIP.
-      '',
+      'Téléchargez les tableaux sélectionnés sous la forme d’un seul CSV ou d’un ZIP.',
     ],
     benefits: [
       {
         // Files stay on your device
-        title: '',
+        title: 'Vos fichiers restent sur votre appareil',
         // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
-        body: '',
+        body: 'Le traitement se fait dans votre navigateur. Votre document n’est jamais envoyé sur un serveur : il n’y a donc rien à supprimer ensuite.',
       },
       {
         // Excel-ready files
-        title: '',
+        title: 'Fichiers prêts pour Excel',
         // Fields are quoted correctly, UTF-8 comes with an optional byte order mark so accents survive in Excel, and you can choose comma or semicolon delimiters and a decimal point or comma.
-        body: '',
+        body: 'Les champs sont correctement entre guillemets, l’UTF-8 peut inclure une marque d’ordre d’octets facultative pour que les accents survivent dans Excel, et vous choisissez le séparateur (virgule ou point-virgule) ainsi que le point ou la virgule décimale.',
       },
       {
         // No sign-up, no watermark
-        title: '',
+        title: 'Sans inscription ni filigrane',
         // Open the page and start working. Results are clean PDFs with no branding added.
-        body: '',
+        body: 'Ouvrez la page et commencez. Vous obtenez des PDF propres, sans aucune marque ajoutée.',
       },
     ],
     faqs: [
       {
         // Is PDF to CSV free?
-        q: '',
+        q: 'L’outil PDF en CSV est-il gratuit ?',
         // Yes. PDF to CSV is free to use without an account and does not add a watermark to your file.
-        a: '',
+        a: 'Oui. L’outil PDF en CSV est gratuit, sans compte, et n’ajoute aucun filigrane à votre fichier.',
       },
       {
         // Are my files uploaded anywhere?
-        q: '',
+        q: 'Mes fichiers sont-ils envoyés quelque part ?',
         // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
-        a: '',
+        a: 'Non. Cet outil fonctionne entièrement dans votre navigateur, grâce à JavaScript et aux Web Workers. Le fichier est lu depuis votre appareil, traité en mémoire puis enregistré sur votre appareil.',
       },
       {
         // How are tables found?
-        q: '',
+        q: 'Comment les tableaux sont-ils détectés ?',
         // Columns are detected from how the text lines up on the page, using the same method as PDF to Excel. Lines with two or more aligned columns form a table; a large vertical gap starts a new one. Borders, colours and merged cells are not used, so check the preview.
-        a: '',
+        a: 'Les colonnes sont détectées d’après l’alignement du texte sur la page, avec la même méthode que PDF en Excel. Les lignes comportant au moins deux colonnes alignées forment un tableau ; un grand écart vertical en commence un nouveau. Les bordures, les couleurs et les cellules fusionnées ne sont pas utilisées : vérifiez donc l’aperçu.',
       },
       {
         // Does it work with scanned receipts and photos?
-        q: '',
+        q: 'Cela fonctionne-t-il avec des reçus numérisés et des photos ?',
         // Not directly: a scan contains an image, not text. Run OCR PDF first to add a text layer, then open the result here.
-        a: '',
+        a: 'Pas directement : une numérisation contient une image, pas du texte. Lancez d’abord l’outil OCR PDF pour ajouter une couche de texte, puis ouvrez le résultat ici.',
       },
       {
         // What happens to numbers?
-        q: '',
+        q: 'Que deviennent les nombres ?',
         // By default numbers such as 1,250.00, (84.20) or $1,200 are written as plain numbers (1250, -84.2, 1200) so a spreadsheet can add them up; turn this off to keep the text as printed. Cells that begin with = + - or @ and are not numbers get a leading apostrophe so a spreadsheet does not run them as formulas.
-        a: '',
+        a: 'Par défaut, les nombres tels que 1,250.00, (84.20) ou $1,200 sont écrits comme de simples nombres (1250, -84.2, 1200) afin qu’un tableur puisse les additionner ; désactivez cette option pour conserver le texte tel qu’il est imprimé. Les cellules qui commencent par = + - ou @ et ne sont pas des nombres reçoivent une apostrophe initiale afin qu’un tableur ne les exécute pas comme des formules.',
       },
     ],
   },
   'read-pdf-aloud': {
     // Read PDF Aloud
-    name: '',
+    name: 'Lire un PDF à voix haute',
     // Listen to a PDF read aloud, sentence by sentence, with your browser’s voices.
-    summary: '',
+    summary: 'Écoutez un PDF lu à voix haute, phrase par phrase, avec les voix de votre navigateur.',
     // Read Aloud
-    cta: '',
+    cta: 'Lire à voix haute',
     seo: {
       // Read PDF Aloud — Text to Speech for PDFs
-      title: '',
+      title: 'Lire un PDF à voix haute — Synthèse vocale',
       // Listen to a PDF with your browser’s built-in voices. Pick a language and voice, set the speed, skip by sentence or page and follow the highlight. No upload.
-      description: '',
+      description:
+        'Écoutez un PDF avec les voix de votre navigateur. Choisissez langue et voix, réglez la vitesse, naviguez par phrase ou page et suivez le surlignage. Sans envoi.',
       // Read a PDF Aloud
-      h1: '',
+      h1: 'Lire un PDF à voix haute',
       // Have a document read to you while you do something else. The text is taken from the PDF in reading order and spoken one sentence at a time with the voices on your device; the sentence being read is highlighted, and you can pause, skip, change the speed and jump to any page.
-      intro: '',
+      intro:
+        'Faites-vous lire un document pendant que vous faites autre chose. Le texte est extrait du PDF dans l’ordre de lecture et prononcé phrase par phrase avec les voix de votre appareil ; la phrase en cours de lecture est surlignée, et vous pouvez mettre en pause, avancer ou reculer, changer la vitesse et aller à n’importe quelle page.',
     },
     howTo: [
       // Open the PDF. Its text is extracted on your device.
-      '',
+      'Ouvrez le PDF. Son texte est extrait sur votre appareil.',
       // Choose a language, a voice and a speed.
-      '',
+      'Choisissez une langue, une voix et une vitesse.',
       // Press Play. Use the skip buttons or select a sentence to jump around; the current sentence is highlighted.
-      '',
+      'Appuyez sur Lecture. Utilisez les boutons d’avance ou sélectionnez une phrase pour vous déplacer ; la phrase en cours est surlignée.',
     ],
     benefits: [
       {
         // Files stay on your device
-        title: '',
+        title: 'Vos fichiers restent sur votre appareil',
         // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
-        body: '',
+        body: 'Le traitement se fait dans votre navigateur. Votre document n’est jamais envoyé sur un serveur : il n’y a donc rien à supprimer ensuite.',
       },
       {
         // Your own voices
-        title: '',
+        title: 'Vos propres voix',
         // Speech comes from the voices installed in your browser or operating system, in every language they offer, with adjustable speed. PDF NOVA has no speech service.
-        body: '',
+        body: 'La voix provient des voix installées dans votre navigateur ou votre système d’exploitation, dans toutes les langues qu’ils proposent, avec une vitesse réglable. PDF NOVA n’a aucun service de synthèse vocale.',
       },
       {
         // No sign-up, no watermark
-        title: '',
+        title: 'Sans inscription ni filigrane',
         // Open the page and start working. Results are clean PDFs with no branding added.
-        body: '',
+        body: 'Ouvrez la page et commencez. Vous obtenez des PDF propres, sans aucune marque ajoutée.',
       },
     ],
     faqs: [
       {
         // Is Read PDF Aloud free?
-        q: '',
+        q: 'L’outil Lire un PDF à voix haute est-il gratuit ?',
         // Yes. Read PDF Aloud is free to use without an account and does not add a watermark to your file.
-        a: '',
+        a: 'Oui. L’outil Lire un PDF à voix haute est gratuit, sans compte, et n’ajoute aucun filigrane à votre fichier.',
       },
       {
         // Are my files uploaded anywhere?
-        q: '',
+        q: 'Mes fichiers sont-ils envoyés quelque part ?',
         // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
-        a: '',
+        a: 'Non. Cet outil fonctionne entièrement dans votre navigateur, grâce à JavaScript et aux Web Workers. Le fichier est lu depuis votre appareil, traité en mémoire puis enregistré sur votre appareil.',
       },
       {
         // Is anything sent to a speech service?
-        q: '',
+        q: 'Quelque chose est-il envoyé à un service vocal ?',
         // PDF NOVA never uploads the document. Voices that run on your device read it locally. Some browsers also offer online voices (marked “online” in the list), which send each sentence to the browser’s speech provider; choose a voice without that mark to keep everything on the device.
-        a: '',
+        a: 'PDF NOVA n’envoie jamais le document. Les voix qui fonctionnent sur votre appareil le lisent localement. Certains navigateurs proposent aussi des voix en ligne (marquées « online » dans la liste), qui envoient chaque phrase au fournisseur vocal du navigateur ; choisissez une voix sans cette mention pour tout garder sur l’appareil.',
       },
       {
         // Why is there no voice to choose?
-        q: '',
+        q: 'Pourquoi n’y a-t-il aucune voix à choisir ?',
         // Your browser or system has no text-to-speech voices installed. Add a voice in your system’s speech settings, or try another current browser, then reload the page.
-        a: '',
+        a: 'Votre navigateur ou votre système n’a aucune voix de synthèse vocale installée. Ajoutez une voix dans les paramètres vocaux de votre système, ou essayez un autre navigateur récent, puis rechargez la page.',
       },
       {
         // Why does it say there is no text?
-        q: '',
+        q: 'Pourquoi indique-t-il qu’il n’y a pas de texte ?',
         // The PDF is probably a scan, which holds pictures of pages instead of text. Run OCR PDF first to recognise the text, then open the result here.
-        a: '',
+        a: 'Le PDF est probablement une numérisation, qui contient des images de pages plutôt que du texte. Lancez d’abord l’outil OCR PDF pour reconnaître le texte, puis ouvrez le résultat ici.',
       },
       {
         // Where does it resume after a pause?
-        q: '',
+        q: 'Où la lecture reprend-elle après une pause ?',
         // At the start of the sentence that was being read, because not every browser can pause in the middle of a sentence.
-        a: '',
+        a: 'Au début de la phrase qui était en cours de lecture, car tous les navigateurs ne savent pas se mettre en pause au milieu d’une phrase.',
       },
     ],
   },
