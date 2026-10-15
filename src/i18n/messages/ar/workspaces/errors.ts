@@ -5,341 +5,344 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const errors: DeepPartial<WorkspaceMessages['errors']> = {
   pdf: {
     // This PDF is password-protected. Unlock it first, then try again.
-    encrypted: '',
+    encrypted: 'ملف PDF هذا محمي بكلمة مرور. افتح قفله أولًا ثم أعد المحاولة.',
     // This PDF is password-protected. Unlock it first, then repair it.
-    encryptedRepair: '',
+    encryptedRepair: 'ملف PDF هذا محمي بكلمة مرور. افتح قفله أولًا ثم أصلحه.',
     // This file could not be read as a PDF. It may be damaged or not a PDF.
-    invalidPdf: '',
+    invalidPdf: 'تعذّرت قراءة هذا الملف بصفته ملف PDF. قد يكون تالفًا أو ليس ملف PDF.',
     // No pages could be recovered from this file. It may not be a PDF, or too much of it is missing.
-    nothingRecovered: '',
+    nothingRecovered: 'تعذّر استرداد أي صفحة من هذا الملف. قد لا يكون ملف PDF، أو أن جزءًا كبيرًا منه مفقود.',
     // Page {page} does not exist in this document.
-    pageMissing: '',
+    pageMissing: 'الصفحة {page} غير موجودة في هذا المستند.',
     // Add at least one PDF to merge.
-    mergeNoInput: '',
+    mergeNoInput: 'أضف ملف PDF واحدًا على الأقل لدمجه.',
     // No pages were selected.
-    noPagesSelected: '',
+    noPagesSelected: 'لم يتم تحديد أي صفحات.',
     // Choose at least one range to split.
-    splitNoRange: '',
+    splitNoRange: 'اختر نطاقًا واحدًا على الأقل للتقسيم.',
     // A PDF needs at least one page.
-    needOnePage: '',
+    needOnePage: 'يجب أن يحتوي ملف PDF على صفحة واحدة على الأقل.',
     // Rotation must be a multiple of 90°.
-    rotationStep: '',
+    rotationStep: 'يجب أن يكون التدوير من مضاعفات 90°.',
     // Unknown source document.
-    unknownSource: '',
+    unknownSource: 'مستند المصدر غير معروف.',
     // The margins are larger than page {page}. Reduce them and try again.
-    marginsTooLarge: '',
+    marginsTooLarge: 'الهوامش أكبر من الصفحة {page}. قلّلها ثم أعد المحاولة.',
     // Unknown page size.
-    unknownPageSize: '',
+    unknownPageSize: 'حجم الصفحة غير معروف.',
     // The format must include {n} where the page number goes.
-    numberFormat: '',
+    numberFormat: 'يجب أن يتضمّن التنسيق {n} في موضع رقم الصفحة.',
     // Enter the watermark text.
-    watermarkText: '',
+    watermarkText: 'أدخل نص العلامة المائية.',
     // The watermark image could not be read. Use a PNG or JPG file.
-    watermarkImage: '',
+    watermarkImage: 'تعذّرت قراءة صورة العلامة المائية. استخدم ملف PNG أو JPG.',
     // Add at least one image.
-    noImages: '',
+    noImages: 'أضف صورة واحدة على الأقل.',
     // One of the images could not be read. Try re-saving it as JPG or PNG.
-    imageUnreadable: '',
+    imageUnreadable: 'تعذّرت قراءة إحدى الصور. جرّب إعادة حفظها بصيغة JPG أو PNG.',
     // Unknown compression level.
-    unknownCompression: '',
+    unknownCompression: 'مستوى الضغط غير معروف.',
     // Keep the document under 200,000 characters.
-    createTooLong: '',
+    createTooLong: 'اجعل المستند أقل من 200,000 حرف.',
     // This template is limited to 300 pages.
-    createTooManyPages: '',
+    createTooManyPages: 'هذا القالب محدود بـ 300 صفحة.',
     // The selected font cannot display every character. Choose a compatible font in Font Library.
-    createFontChars: '',
+    createFontChars: 'الخط المحدد لا يستطيع عرض كل الأحرف. اختر خطًا متوافقًا من مكتبة الخطوط.',
     // Use a three-letter currency code and no more than 200 invoice items.
-    invoiceItems: '',
+    invoiceItems: 'استخدم رمز عملة من ثلاثة أحرف وبحد أقصى 200 بند في الفاتورة.',
     // Invoice quantities and prices must be valid non-negative numbers.
-    invoiceNumbers: '',
+    invoiceNumbers: 'يجب أن تكون كميات الفاتورة وأسعارها أرقامًا صالحة غير سالبة.',
     // The original font cannot be reused for this text. Choose another font.
-    originalFontUnusable: '',
+    originalFontUnusable: 'تعذّرت إعادة استخدام الخط الأصلي لهذا النص. اختر خطًا آخر.',
     // The original font ({font}) cannot be reused for this text. Choose another font.
-    originalFontUnusableNamed: '',
+    originalFontUnusableNamed: 'تعذّرت إعادة استخدام الخط الأصلي ({font}) لهذا النص. اختر خطًا آخر.',
     // An edit refers to a missing page.
-    editMissingPage: '',
+    editMissingPage: 'يشير أحد التعديلات إلى صفحة غير موجودة.',
     // One of the images could not be embedded.
-    imageEmbed: '',
+    imageEmbed: 'تعذّر تضمين إحدى الصور.',
     // Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only for now).
-    standardFontChars: '',
+    standardFontChars: 'بعض الأحرف في نصك غير مدعومة في خطوط PDF المدمجة (الأبجديات اللاتينية فقط حاليًا).',
     // The selected font does not contain all characters in this text. Choose another font.
-    customFontChars: '',
+    customFontChars: 'الخط المحدد لا يحتوي على كل الأحرف الموجودة في هذا النص. اختر خطًا آخر.',
     // The original font cannot show some characters of this text. Choose another font.
-    originalFontChars: '',
+    originalFontChars: 'لا يستطيع الخط الأصلي عرض بعض أحرف هذا النص. اختر خطًا آخر.',
     // The original font ({font}) cannot show some characters of this text. Choose another font.
-    originalFontCharsNamed: '',
+    originalFontCharsNamed: 'لا يستطيع الخط الأصلي ({font}) عرض بعض أحرف هذا النص. اختر خطًا آخر.',
     // XFA forms cannot be extended here. Use a standard PDF or AcroForm.
-    xfaForm: '',
+    xfaForm: 'لا يمكن توسيع نماذج XFA هنا. استخدم ملف PDF عاديًا أو نموذج AcroForm.',
     // Add no more than 500 fields per document.
-    tooManyFields: '',
+    tooManyFields: 'لا تضف أكثر من 500 حقل في المستند الواحد.',
     // Every field needs a unique name (no periods or control characters), up to 120 characters.
-    fieldName: '',
+    fieldName: 'يحتاج كل حقل إلى اسم فريد (بلا نقاط أو أحرف تحكم)، بحد أقصى 120 حرفًا.',
     // Fields must be at least 8 points wide and high.
-    fieldSize: '',
+    fieldSize: 'يجب ألا يقل عرض الحقول وارتفاعها عن 8 نقاط.',
     // Keep form fields inside the page.
-    fieldInside: '',
+    fieldInside: 'أبقِ حقول النموذج داخل الصفحة.',
     // Form values currently require a Latin-compatible character set.
-    formLatin: '',
+    formLatin: 'تتطلب قيم النموذج حاليًا مجموعة أحرف متوافقة مع اللاتينية.',
     // Choose between 1 and 50 distinct options.
-    fieldOptions: '',
+    fieldOptions: 'اختر بين خيار واحد و50 خيارًا مختلفًا.',
     // The default value must match an option.
-    defaultValue: '',
+    defaultValue: 'يجب أن تطابق القيمة الافتراضية أحد الخيارات.',
     // Make the radio group taller so each option has room.
-    radioHeight: '',
+    radioHeight: 'اجعل مجموعة أزرار الاختيار أطول ليتسع المكان لكل خيار.',
     // The form in this PDF could not be read.
-    formUnreadable: '',
+    formUnreadable: 'تعذّرت قراءة النموذج الموجود في ملف PDF هذا.',
     // The field “{name}” does not exist in this form.
-    fieldMissing: '',
+    fieldMissing: 'الحقل «{name}» غير موجود في هذا النموذج.',
     // “{name}” allows at most {max} characters.
-    fieldMaxLength: '',
+    fieldMaxLength: 'يسمح الحقل «{name}» بحد أقصى {max} حرفًا.',
     // “{name}” contains characters this form’s font can’t write (only Latin letters, digits and common symbols).
-    fieldChars: '',
+    fieldChars:
+      'يحتوي الحقل «{name}» على أحرف لا يستطيع خط هذا النموذج كتابتها (الأحرف اللاتينية والأرقام والرموز الشائعة فقط).',
     // OCR result refers to a missing page.
-    ocrMissingPage: '',
+    ocrMissingPage: 'تشير نتيجة OCR إلى صفحة غير موجودة.',
     // The text layer for page {page} could not be read.
-    ocrLayer: '',
+    ocrLayer: 'تعذّرت قراءة طبقة النص الخاصة بالصفحة {page}.',
     // Mark at least one area to redact.
-    redactNone: '',
+    redactNone: 'حدّد منطقة واحدة على الأقل للتنقيح.',
     // A redacted page is outside the document.
-    redactOutside: '',
+    redactOutside: 'توجد صفحة منقّحة خارج المستند.',
     // The result could not be verified, so it was not saved. Please try again.
-    outputInvalid: '',
+    outputInvalid: 'تعذّر التحقق من النتيجة، لذلك لم تُحفظ. يُرجى المحاولة مرة أخرى.',
     // Unknown task: {task}
-    unknownTask: '',
+    unknownTask: 'مهمة غير معروفة: {task}',
     // The document is not loaded in the engine.
-    notLoaded: '',
+    notLoaded: 'المستند غير محمّل في المحرّك.',
     // Something went wrong while processing the PDF. Please try again.
-    internal: '',
+    internal: 'حدث خطأ أثناء معالجة ملف PDF. يُرجى المحاولة مرة أخرى.',
     // Your browser ran out of memory processing this file. Try fewer or smaller files.
-    workerCrashed: '',
+    workerCrashed: 'نفدت ذاكرة متصفحك أثناء معالجة هذا الملف. جرّب عددًا أقل من الملفات أو ملفات أصغر.',
     // Cancelled.
-    cancelled: '',
+    cancelled: 'تم الإلغاء.',
     // The OCR engine or language model could not load or process this page. Check your connection and try again.
-    ocrEngine: '',
+    ocrEngine:
+      'تعذّر على محرّك OCR أو نموذج اللغة التحميل أو معالجة هذه الصفحة. تحقق من اتصالك وأعد المحاولة.',
     // OCR stopped responding. Try again with fewer pages or a smaller scan.
-    ocrTimeout: '',
+    ocrTimeout: 'توقف OCR عن الاستجابة. أعد المحاولة بعدد أقل من الصفحات أو بمسح ضوئي أصغر.',
   },
   ranges: {
     // The document has no pages.
-    noPages: '',
+    noPages: 'لا يحتوي المستند على صفحات.',
     // Enter at least one page or range, e.g. 1-3, 5.
-    empty: '',
+    empty: 'أدخل صفحة أو نطاقًا واحدًا على الأقل، مثل 1-3, 5.',
     // “{part}” is not a valid page or range.
-    invalidPart: '',
+    invalidPart: '«{part}» ليس صفحة أو نطاقًا صالحًا.',
     // Page numbers start at 1.
-    startAtOne: '',
+    startAtOne: 'تبدأ أرقام الصفحات من 1.',
     pageMissing: {
       // zero: Page {page} does not exist — the document has {count} pages.
-      zero: '',
+      zero: 'الصفحة {page} غير موجودة — يحتوي المستند على {count} صفحة.',
       // one: Page {page} does not exist — the document has {count} page.
-      one: '',
+      one: 'الصفحة {page} غير موجودة — يحتوي المستند على صفحة واحدة.',
       // two: Page {page} does not exist — the document has {count} pages.
-      two: '',
+      two: 'الصفحة {page} غير موجودة — يحتوي المستند على صفحتين.',
       // few: Page {page} does not exist — the document has {count} pages.
-      few: '',
+      few: 'الصفحة {page} غير موجودة — يحتوي المستند على {count} صفحات.',
       // many: Page {page} does not exist — the document has {count} pages.
-      many: '',
+      many: 'الصفحة {page} غير موجودة — يحتوي المستند على {count} صفحة.',
       // other: Page {page} does not exist — the document has {count} pages.
-      other: '',
+      other: 'الصفحة {page} غير موجودة — يحتوي المستند على {count} صفحة.',
     },
     // “{part}” goes backwards. Use {to}-{from} instead.
-    backwards: '',
+    backwards: '«{part}» نطاق معكوس. استخدم {to}-{from} بدلًا منه.',
     // Chunk size must be a whole number of at least 1.
-    chunkSize: '',
+    chunkSize: 'يجب أن يكون حجم الجزء عددًا صحيحًا لا يقل عن 1.',
   },
   api: {
     // Something went wrong. Please try again.
-    internal: '',
+    internal: 'حدث خطأ ما. يُرجى المحاولة مرة أخرى.',
     // Could not reach the server. Check your connection and try again.
-    network: '',
+    network: 'تعذّر الوصول إلى الخادم. تحقق من اتصالك وأعد المحاولة.',
     // The request failed (HTTP {status}).
-    httpFailed: '',
+    httpFailed: 'فشل الطلب (HTTP {status}).',
     // This tool is part of the {plan} plan.
-    upgradeRequired: '',
+    upgradeRequired: 'هذه الأداة جزء من خطة {plan}.',
     rateLimited: {
       // zero: Too many requests from your connection. Please try again in {count} seconds.
-      zero: '',
+      zero: 'طلبات كثيرة جدًا من اتصالك. يُرجى المحاولة مرة أخرى بعد {count} ثانية.',
       // one: Too many requests from your connection. Please try again in {count} second.
-      one: '',
+      one: 'طلبات كثيرة جدًا من اتصالك. يُرجى المحاولة مرة أخرى بعد ثانية واحدة.',
       // two: Too many requests from your connection. Please try again in {count} seconds.
-      two: '',
+      two: 'طلبات كثيرة جدًا من اتصالك. يُرجى المحاولة مرة أخرى بعد ثانيتين.',
       // few: Too many requests from your connection. Please try again in {count} seconds.
-      few: '',
+      few: 'طلبات كثيرة جدًا من اتصالك. يُرجى المحاولة مرة أخرى بعد {count} ثوانٍ.',
       // many: Too many requests from your connection. Please try again in {count} seconds.
-      many: '',
+      many: 'طلبات كثيرة جدًا من اتصالك. يُرجى المحاولة مرة أخرى بعد {count} ثانية.',
       // other: Too many requests from your connection. Please try again in {count} seconds.
-      other: '',
+      other: 'طلبات كثيرة جدًا من اتصالك. يُرجى المحاولة مرة أخرى بعد {count} ثانية.',
     },
     // The processing service is unavailable right now. Please try again later.
-    serviceUnavailable: '',
+    serviceUnavailable: 'خدمة المعالجة غير متاحة حاليًا. يُرجى المحاولة لاحقًا.',
     // Expected a JSON body.
-    expectedJson: '',
+    expectedJson: 'كان المتوقع طلبًا بصيغة JSON.',
     // Expected a multipart form upload.
-    expectedUpload: '',
+    expectedUpload: 'كان المتوقع رفع ملف عبر نموذج بصيغة multipart.',
     // No file was uploaded.
-    noFile: '',
+    noFile: 'لم يتم رفع أي ملف.',
     // Files up to {size} MB are supported.
-    fileTooLarge: '',
+    fileTooLarge: 'الملفات المدعومة بحجم يصل إلى {size} MB.',
     // This file type is not supported by this tool.
-    unsupportedType: '',
+    unsupportedType: 'نوع الملف هذا غير مدعوم في هذه الأداة.',
     // That request is too large.
-    requestTooLarge: '',
+    requestTooLarge: 'هذا الطلب كبير جدًا.',
     // {tool} is not available on this site yet.
-    toolUnavailable: '',
+    toolUnavailable: '{tool} غير متاحة على هذا الموقع بعد.',
     // Unknown conversion tool.
-    unknownConversion: '',
+    unknownConversion: 'أداة التحويل غير معروفة.',
     // Unknown operation.
-    unknownOperation: '',
+    unknownOperation: 'عملية غير معروفة.',
     // The converter is busy right now. Please try again in a minute.
-    converterBusy: '',
+    converterBusy: 'المحوّل مشغول حاليًا. يُرجى المحاولة مرة أخرى بعد دقيقة.',
     // The conversion service is busy. Try again shortly.
-    conversionBusy: '',
+    conversionBusy: 'خدمة التحويل مشغولة. أعد المحاولة بعد قليل.',
     // The conversion service could not convert this file.
-    conversionFailed: '',
+    conversionFailed: 'تعذّر على خدمة التحويل تحويل هذا الملف.',
     // The converted file could not be downloaded.
-    conversionDownload: '',
+    conversionDownload: 'تعذّر تنزيل الملف المحوَّل.',
     // This document took too long to convert. Try a smaller file.
-    conversionTimeout: '',
+    conversionTimeout: 'استغرق تحويل هذا المستند وقتًا طويلًا. جرّب ملفًا أصغر.',
     // This document could not be converted.
-    conversionError: '',
+    conversionError: 'تعذّر تحويل هذا المستند.',
     // This document could not be converted. It may be damaged or password-protected.
-    conversionRefused: '',
+    conversionRefused: 'تعذّر تحويل هذا المستند. قد يكون تالفًا أو محميًا بكلمة مرور.',
     // This tool needs the processing service, which is not set up.
-    processingNotConfigured: '',
+    processingNotConfigured: 'تحتاج هذه الأداة إلى خدمة المعالجة، وهي غير مُعدّة.',
     // The file could not be processed.
-    processingFailed: '',
+    processingFailed: 'تعذّرت معالجة الملف.',
     // The processing service is busy. Try again shortly.
-    processingBusy: '',
+    processingBusy: 'خدمة المعالجة مشغولة. أعد المحاولة بعد قليل.',
     // The processing service could not handle this file.
-    processingError: '',
+    processingError: 'تعذّر على خدمة المعالجة التعامل مع هذا الملف.',
     // Invalid options.
-    invalidOptions: '',
+    invalidOptions: 'خيارات غير صالحة.',
     // Choose between one and three languages.
-    languageCount: '',
+    languageCount: 'اختر لغة واحدة إلى ثلاث لغات.',
     // Unsupported language.
-    unsupportedLanguage: '',
+    unsupportedLanguage: 'لغة غير مدعومة.',
     // The AI assistant is not set up on this site.
-    aiNotConfigured: '',
+    aiNotConfigured: 'مساعد الذكاء الاصطناعي غير مُعدّ على هذا الموقع.',
     // This document is too long for the AI assistant in one go.
-    aiTooLong: '',
+    aiTooLong: 'هذا المستند أطول من أن يعالجه مساعد الذكاء الاصطناعي دفعة واحدة.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.
-    aiTooLongSplit: '',
+    aiTooLongSplit:
+      'هذا المستند أطول من أن يعالجه مساعد الذكاء الاصطناعي دفعة واحدة. قسّمه إلى أجزاء أصغر وأعد المحاولة.',
     // This part of the document is too long to translate in one go.
-    translateTooLong: '',
+    translateTooLong: 'هذا الجزء من المستند أطول من أن يُترجم دفعة واحدة.',
     // The AI service is busy. Please try again in a moment.
-    aiBusy: '',
+    aiBusy: 'خدمة الذكاء الاصطناعي مشغولة. يُرجى المحاولة بعد قليل.',
     // The AI service is misconfigured.
-    aiMisconfigured: '',
+    aiMisconfigured: 'خدمة الذكاء الاصطناعي غير مضبوطة بشكل صحيح.',
     // The AI service could not answer right now.
-    aiUnavailable: '',
+    aiUnavailable: 'تعذّر على خدمة الذكاء الاصطناعي الإجابة حاليًا.',
     // The AI assistant declined to answer this request.
-    aiRefused: '',
+    aiRefused: 'امتنع مساعد الذكاء الاصطناعي عن الإجابة عن هذا الطلب.',
     // The AI assistant declined to translate this text.
-    translateRefused: '',
+    translateRefused: 'امتنع مساعد الذكاء الاصطناعي عن ترجمة هذا النص.',
     // The translation came back incomplete. Please try again.
-    translationIncomplete: '',
+    translationIncomplete: 'جاءت الترجمة ناقصة. يُرجى المحاولة مرة أخرى.',
     // Unknown AI tool.
-    unknownAiTool: '',
+    unknownAiTool: 'أداة ذكاء اصطناعي غير معروفة.',
     // Add at least one document.
-    addDocument: '',
+    addDocument: 'أضف مستندًا واحدًا على الأقل.',
     tooManyDocuments: {
       // zero: This tool accepts up to {count} documents.
-      zero: '',
+      zero: 'تقبل هذه الأداة حتى {count} مستند.',
       // one: This tool accepts up to {count} document.
-      one: '',
+      one: 'تقبل هذه الأداة حتى مستند واحد.',
       // two: This tool accepts up to {count} documents.
-      two: '',
+      two: 'تقبل هذه الأداة حتى مستندين.',
       // few: This tool accepts up to {count} documents.
-      few: '',
+      few: 'تقبل هذه الأداة حتى {count} مستندات.',
       // many: This tool accepts up to {count} documents.
-      many: '',
+      many: 'تقبل هذه الأداة حتى {count} مستندًا.',
       // other: This tool accepts up to {count} documents.
-      other: '',
+      other: 'تقبل هذه الأداة حتى {count} مستند.',
     },
     // Each document needs its page text.
-    pageTextMissing: '',
+    pageTextMissing: 'يحتاج كل مستند إلى نص صفحاته.',
     // Invalid page data.
-    invalidPageData: '',
+    invalidPageData: 'بيانات الصفحة غير صالحة.',
     // No text was found in this PDF. If it is a scan, run OCR PDF first.
-    noText: '',
+    noText: 'لم يُعثر على نص في ملف PDF هذا. إذا كان ممسوحًا ضوئيًا، فشغّل «OCR لملف PDF» أولًا.',
     // No text was found. If the PDF is a scan, run OCR PDF first.
-    noTextShort: '',
+    noTextShort: 'لم يُعثر على نص. إذا كان ملف PDF ممسوحًا ضوئيًا، فشغّل «OCR لملف PDF» أولًا.',
     // Type a question.
-    typeQuestion: '',
+    typeQuestion: 'اكتب سؤالًا.',
     // Please shorten your question.
-    shortenQuestion: '',
+    shortenQuestion: 'يُرجى اختصار سؤالك.',
     // Invalid history.
-    invalidHistory: '',
+    invalidHistory: 'السجل غير صالح.',
     // Choose a language to translate into.
-    chooseLanguage: '',
+    chooseLanguage: 'اختر لغة للترجمة إليها.',
     // Unknown source language.
-    unknownSourceLanguage: '',
+    unknownSourceLanguage: 'لغة المصدر غير معروفة.',
     // Nothing to translate.
-    nothingToTranslate: '',
+    nothingToTranslate: 'لا يوجد ما يمكن ترجمته.',
     // Too many pages in one request.
-    tooManyPages: '',
+    tooManyPages: 'عدد الصفحات في الطلب الواحد كبير جدًا.',
     // Accounts are not set up on this site yet.
-    accountsNotConfigured: '',
+    accountsNotConfigured: 'لم يتم إعداد الحسابات على هذا الموقع بعد.',
     // Sign in to delete your account.
-    signInToDelete: '',
+    signInToDelete: 'سجّل الدخول لحذف حسابك.',
     // Sign in to add a password.
-    signInToAddPassword: '',
+    signInToAddPassword: 'سجّل الدخول لإضافة كلمة مرور.',
     // Sign in to see your sessions.
-    signInToSeeSessions: '',
+    signInToSeeSessions: 'سجّل الدخول لعرض جلساتك.',
     // Sign in to change this setting.
-    signInToChange: '',
+    signInToChange: 'سجّل الدخول لتغيير هذا الإعداد.',
     // Sign in again to continue.
-    signInAgain: '',
+    signInAgain: 'سجّل الدخول مرة أخرى للمتابعة.',
     // This step expired. Please sign in again.
-    stepExpired: '',
+    stepExpired: 'انتهت صلاحية هذه الخطوة. يُرجى تسجيل الدخول مرة أخرى.',
     // Choose a session to sign out.
-    chooseSession: '',
+    chooseSession: 'اختر جلسة لتسجيل الخروج منها.',
     // That session no longer exists.
-    sessionGone: '',
+    sessionGone: 'هذه الجلسة لم تعد موجودة.',
     // Use Sign out to end this session.
-    useSignOut: '',
+    useSignOut: 'استخدم «تسجيل الخروج» لإنهاء هذه الجلسة.',
     // This request did not come from the site.
-    foreignOrigin: '',
+    foreignOrigin: 'لم يصدر هذا الطلب من الموقع.',
     // That password is not correct.
-    wrongPassword: '',
+    wrongPassword: 'كلمة المرور غير صحيحة.',
     // That code is not correct.
-    wrongCode: '',
+    wrongCode: 'الرمز غير صحيح.',
     // Too many attempts. Please try again later.
-    tooManyAttempts: '',
+    tooManyAttempts: 'محاولات كثيرة جدًا. يُرجى المحاولة لاحقًا.',
     // Choose a different password.
-    choosePassword: '',
+    choosePassword: 'اختر كلمة مرور مختلفة.',
     // This account already has a password. Use “Change password” instead.
-    passwordAlreadySet: '',
+    passwordAlreadySet: 'لهذا الحساب كلمة مرور بالفعل. استخدم «تغيير كلمة المرور» بدلًا من ذلك.',
     // You already have the maximum number of sessions.
-    maxSessions: '',
+    maxSessions: 'لديك بالفعل الحد الأقصى من الجلسات.',
     // Enter your password.
-    enterPassword: '',
+    enterPassword: 'أدخل كلمة المرور.',
     // Enter your password to delete your account.
-    passwordToDelete: '',
+    passwordToDelete: 'أدخل كلمة المرور لحذف حسابك.',
     // Enter a code from your authenticator app, or a backup code.
-    enterCode: '',
+    enterCode: 'أدخل رمزًا من تطبيق المصادقة لديك، أو رمزًا احتياطيًا.',
     // For your security, sign in again and retry within {minutes} minutes.
-    freshSession: '',
+    freshSession: 'حفاظًا على أمانك، سجّل الدخول مرة أخرى وأعد المحاولة خلال {minutes} دقيقة.',
     // For your security, sign in again and then add the password within {minutes} minutes.
-    freshSessionPassword: '',
+    freshSessionPassword: 'حفاظًا على أمانك، سجّل الدخول مرة أخرى ثم أضف كلمة المرور خلال {minutes} دقيقة.',
     // Verify your email address first, then add a password.
-    verifyEmailFirst: '',
+    verifyEmailFirst: 'تحقق من عنوان بريدك الإلكتروني أولًا، ثم أضف كلمة مرور.',
     // Two-factor sign-in is not turned on for this account.
-    twoFactorOff: '',
+    twoFactorOff: 'تسجيل الدخول بخطوتين غير مفعّل لهذا الحساب.',
     // That request could not be completed.
-    requestFailed: '',
+    requestFailed: 'تعذّر إكمال هذا الطلب.',
   },
   links: {
     // Use a web address starting with https://
-    httpsOnly: '',
+    httpsOnly: 'استخدم عنوان ويب يبدأ بـ https://',
     // Enter a full web address, e.g. https://example.com
-    fullUrl: '',
+    fullUrl: 'أدخل عنوان ويب كاملًا، مثل https://example.com',
     // Enter a valid email address.
-    email: '',
+    email: 'أدخل عنوان بريد إلكتروني صالحًا.',
     // Enter a phone number (digits, spaces, +).
-    phone: '',
+    phone: 'أدخل رقم هاتف (أرقامًا ومسافات و+).',
     // Choose a page between 1 and {count}.
-    page: '',
+    page: 'اختر صفحة بين 1 و{count}.',
   },
 };
 

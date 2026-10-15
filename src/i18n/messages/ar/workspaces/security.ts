@@ -5,197 +5,204 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const security: DeepPartial<WorkspaceMessages['security']> = {
   passwords: {
     // Passwords
-    title: '',
+    title: 'كلمات المرور',
     // Password to open
-    open: '',
+    open: 'كلمة المرور للفتح',
     // Confirm password
-    confirm: '',
+    confirm: 'تأكيد كلمة المرور',
     // The passwords do not match.
-    mismatch: '',
+    mismatch: 'كلمتا المرور غير متطابقتين.',
     // Permissions password
-    owner: '',
+    owner: 'كلمة مرور الأذونات',
     // Permissions password (optional)
-    ownerOptional: '',
+    ownerOptional: 'كلمة مرور الأذونات (اختيارية)',
     // Needed to change or remove the restrictions. Must differ from the open password.
-    ownerHint: '',
+    ownerHint: 'مطلوبة لتغيير القيود أو إزالتها. يجب أن تختلف عن كلمة مرور الفتح.',
     // We can’t recover a forgotten password — nothing is stored or sent anywhere.
-    noRecovery: '',
+    noRecovery: 'لا يمكننا استرداد كلمة مرور منسية — لا يتم تخزين أي شيء أو إرساله إلى أي مكان.',
     // Show password to open
-    showOpen: '',
+    showOpen: 'إظهار كلمة مرور الفتح',
     // Hide password to open
-    hideOpen: '',
+    hideOpen: 'إخفاء كلمة مرور الفتح',
     // Show confirm password
-    showConfirm: '',
+    showConfirm: 'إظهار تأكيد كلمة المرور',
     // Hide confirm password
-    hideConfirm: '',
+    hideConfirm: 'إخفاء تأكيد كلمة المرور',
     // Show permissions password
-    showOwner: '',
+    showOwner: 'إظهار كلمة مرور الأذونات',
     // Hide permissions password
-    hideOwner: '',
+    hideOwner: 'إخفاء كلمة مرور الأذونات',
     // Show document password
-    showDocument: '',
+    showDocument: 'إظهار كلمة مرور المستند',
     // Hide document password
-    hideDocument: '',
+    hideDocument: 'إخفاء كلمة مرور المستند',
     // Estimated strength
-    strengthLabel: '',
+    strengthLabel: 'القوة المقدّرة',
     // {label} (~{bits} bits)
-    strengthValue: '',
+    strengthValue: '{label} (~{bits} بت)',
     // Weak
-    weak: '',
+    weak: 'ضعيفة',
     // Fair
-    fair: '',
+    fair: 'مقبولة',
     // Strong
-    strong: '',
+    strong: 'قوية',
     // Very strong
-    veryStrong: '',
+    veryStrong: 'قوية جدًا',
     // Password
-    unlockTitle: '',
+    unlockTitle: 'كلمة المرور',
     // Document password
-    document: '',
+    document: 'كلمة مرور المستند',
     // This PDF opens freely but restricts some actions: enter its permissions (owner) password.
-    ownerOnlyHint: '',
+    ownerOnlyHint:
+      'يُفتح ملف PDF هذا بحرية لكنه يقيّد بعض الإجراءات: أدخل كلمة مرور الأذونات (المالك) الخاصة به.',
     // The password that opens the PDF, or its permissions (owner) password.
-    documentHint: '',
+    documentHint: 'كلمة المرور التي تفتح ملف PDF، أو كلمة مرور الأذونات (المالك) الخاصة به.',
     // Only unlock files you are allowed to. Forgotten passwords can’t be recovered or guessed here.
-    unlockNote: '',
+    unlockNote:
+      'لا تفتح قفل إلا الملفات المسموح لك بفتحها. لا يمكن استرداد كلمات المرور المنسية أو تخمينها هنا.',
   },
   encryption: {
     // Encryption
-    title: '',
+    title: 'التشفير',
     // AES-256 (PDF 2.0 standard). Opens in Adobe Acrobat X and later, browsers, and current PDF apps.
-    protect: '',
+    protect:
+      'AES-256 (معيار PDF 2.0). يُفتح في Adobe Acrobat X وما بعده، وفي المتصفحات، وفي تطبيقات PDF الحالية.',
     // Runs on this device with qpdf. The file and password never leave your browser.
-    unlock: '',
+    unlock: 'يعمل على هذا الجهاز باستخدام qpdf. لا يغادر الملف وكلمة المرور متصفحك أبدًا.',
   },
   file: {
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
     // Preview
-    previewTitle: '',
+    previewTitle: 'المعاينة',
     // This PDF needs a password to open. It will be shown here once unlocked.
-    previewNeedsPassword: '',
+    previewNeedsPassword: 'يحتاج ملف PDF هذا إلى كلمة مرور لفتحه. ستظهر المعاينة هنا بعد فتح قفله.',
     // Reading the file…
-    reading: '',
+    reading: 'جارٍ قراءة الملف…',
     // This PDF isn’t password-protected
-    notProtectedTitle: '',
+    notProtectedTitle: 'ملف PDF هذا غير محمي بكلمة مرور',
     // There is nothing to unlock.
-    notProtectedBody: '',
+    notProtectedBody: 'لا يوجد ما يُفتح قفله.',
     // Protect it instead
-    protectInstead: '',
+    protectInstead: 'احمِه بدلًا من ذلك',
     // This PDF could not be read.
-    unreadable: '',
+    unreadable: 'تعذّرت قراءة ملف PDF هذا.',
   },
   actions: {
     // Encrypt & Download
-    encrypt: '',
+    encrypt: 'تشفير وتنزيل',
     // Unlock & Download
-    unlock: '',
+    unlock: 'فتح القفل والتنزيل',
   },
   steps: {
     // Enter a password to open the PDF.
-    needPassword: '',
+    needPassword: 'أدخل كلمة مرور لفتح ملف PDF.',
     // Encrypting with AES-256…
-    encrypting: '',
+    encrypting: 'جارٍ التشفير باستخدام AES-256…',
     // Checking the password and removing protection…
-    unlocking: '',
+    unlocking: 'جارٍ التحقق من كلمة المرور وإزالة الحماية…',
     // AES-256 encrypted
-    encryptedDetail: '',
+    encryptedDetail: 'مشفّر بـ AES-256',
     // No password
-    unlockedDetail: '',
+    unlockedDetail: 'بلا كلمة مرور',
     // Your PDF is protected
-    protectedTitle: '',
+    protectedTitle: 'ملف PDF الخاص بك محمي',
     // Your PDF is unlocked
-    unlockedTitle: '',
+    unlockedTitle: 'تم فتح قفل ملف PDF الخاص بك',
     // Verified: the new file needs the password to open and has the permissions you chose.
-    protectedVerified: '',
+    protectedVerified: 'تم التحقق: يحتاج الملف الجديد إلى كلمة المرور لفتحه، وله الأذونات التي اخترتها.',
     // Verified: the new file opens without a password and has no restrictions.
-    unlockedVerified: '',
+    unlockedVerified: 'تم التحقق: يُفتح الملف الجديد دون كلمة مرور وليس عليه أي قيود.',
   },
   permissions: {
     // Permissions
-    title: '',
+    title: 'الأذونات',
     // Printing
-    printing: '',
+    printing: 'الطباعة',
     // Allowed
-    allowed: '',
+    allowed: 'مسموحة',
     // Low quality
-    lowQuality: '',
+    lowQuality: 'جودة منخفضة',
     // Blocked
-    blocked: '',
+    blocked: 'محظورة',
     // Allow copying text and images
-    allowCopying: '',
+    allowCopying: 'السماح بنسخ النصوص والصور',
     // Allow editing, forms and comments
-    allowEditing: '',
+    allowEditing: 'السماح بالتحرير والنماذج والتعليقات',
     // Restrictions need a permissions password. Most PDF apps honour them, but they are not a substitute for the open password.
-    restricted: '',
+    restricted:
+      'تتطلب القيود كلمة مرور للأذونات. تحترمها معظم تطبيقات PDF، لكنها ليست بديلًا عن كلمة مرور الفتح.',
     // No restrictions: anyone with the open password can print, copy and edit.
-    unrestricted: '',
+    unrestricted: 'بلا قيود: يمكن لأي شخص يملك كلمة مرور الفتح الطباعة والنسخ والتحرير.',
   },
   found: {
     // Protection found
-    title: '',
+    title: 'الحماية المكتشفة',
     // Reading the file…
-    reading: '',
+    reading: 'جارٍ قراءة الملف…',
     // Add a PDF to see how it is protected.
-    addFile: '',
+    addFile: 'أضف ملف PDF لمعرفة كيفية حمايته.',
     // Password to open
-    passwordToOpen: '',
+    passwordToOpen: 'كلمة المرور للفتح',
     // Required
-    required: '',
+    required: 'مطلوبة',
     // Not required
-    notRequired: '',
+    notRequired: 'غير مطلوبة',
     // Encryption
-    encryption: '',
+    encryption: 'التشفير',
     // Hidden until unlocked
-    hidden: '',
+    hidden: 'مخفي حتى فتح القفل',
     // RC4 (weak)
-    rc4: '',
+    rc4: 'RC4 (ضعيف)',
     // Restrictions
-    restrictions: '',
+    restrictions: 'القيود',
     // Printing
-    printing: '',
+    printing: 'الطباعة',
     // Copying
-    copying: '',
+    copying: 'النسخ',
     // Editing
-    editing: '',
+    editing: 'التحرير',
     // Hidden
-    unknown: '',
+    unknown: 'مخفي',
     // Not encrypted.
-    notEncrypted: '',
+    notEncrypted: 'غير مشفّر.',
   },
   failures: {
     // This file could not be read as a PDF. Try Repair PDF first.
-    unreadable: '',
+    unreadable: 'تعذّرت قراءة هذا الملف بصفته ملف PDF. جرّب «إصلاح ملف PDF» أولًا.',
     // Enter a password.
-    enterPassword: '',
+    enterPassword: 'أدخل كلمة مرور.',
     // To restrict printing, copying or editing, set a permissions password that differs from the open password.
-    ownerPasswordNeeded: '',
+    ownerPasswordNeeded:
+      'لتقييد الطباعة أو النسخ أو التحرير، عيّن كلمة مرور للأذونات تختلف عن كلمة مرور الفتح.',
     // This PDF is already password-protected. Unlock it first, then protect it again.
-    alreadyEncrypted: '',
+    alreadyEncrypted: 'ملف PDF هذا محمي بكلمة مرور بالفعل. افتح قفله أولًا ثم احمِه مرة أخرى.',
     // This PDF could not be encrypted. Try Repair PDF first.
-    encryptFailed: '',
+    encryptFailed: 'تعذّر تشفير ملف PDF هذا. جرّب «إصلاح ملف PDF» أولًا.',
     // The protected file could not be verified, so it was not saved.
-    protectedNotVerified: '',
+    protectedNotVerified: 'تعذّر التحقق من الملف المحمي، لذلك لم يُحفظ.',
     // This PDF isn’t password-protected, so there is nothing to unlock.
-    notEncrypted: '',
+    notEncrypted: 'ملف PDF هذا غير محمي بكلمة مرور، فلا يوجد ما يُفتح قفله.',
     // That password is not correct.
-    wrongPassword: '',
+    wrongPassword: 'كلمة المرور هذه غير صحيحة.',
     // Enter the permissions (owner) password to remove the restrictions.
-    enterOwnerPassword: '',
+    enterOwnerPassword: 'أدخل كلمة مرور الأذونات (المالك) لإزالة القيود.',
     // That password opens the PDF, but its author also restricted printing, copying or editing. Enter the permissions (owner) password to remove all protection.
-    userPasswordRestricted: '',
+    userPasswordRestricted:
+      'كلمة المرور هذه تفتح ملف PDF، لكن مؤلفه قيّد أيضًا الطباعة أو النسخ أو التحرير. أدخل كلمة مرور الأذونات (المالك) لإزالة كل أشكال الحماية.',
     // This PDF opens without a password, but its author restricted printing, copying or editing. Enter the permissions (owner) password to remove the restrictions.
-    opensRestricted: '',
+    opensRestricted:
+      'يُفتح ملف PDF هذا دون كلمة مرور، لكن مؤلفه قيّد الطباعة أو النسخ أو التحرير. أدخل كلمة مرور الأذونات (المالك) لإزالة القيود.',
     // This PDF could not be decrypted. It may be damaged.
-    decryptFailed: '',
+    decryptFailed: 'تعذّر فك تشفير ملف PDF هذا. قد يكون تالفًا.',
     // The unlocked file could not be verified, so it was not saved.
-    unlockedNotVerified: '',
+    unlockedNotVerified: 'تعذّر التحقق من الملف الذي فُتح قفله، لذلك لم يُحفظ.',
     // The encryption engine stopped unexpectedly.
-    engineStopped: '',
+    engineStopped: 'توقف محرك التشفير بشكل غير متوقع.',
     // The encryption engine stopped responding. Please try again.
-    engineNotResponding: '',
+    engineNotResponding: 'توقف محرك التشفير عن الاستجابة. يُرجى المحاولة مرة أخرى.',
     // The encryption engine could not start. Check your connection and try again.
-    engineNotStarted: '',
+    engineNotStarted: 'تعذّر تشغيل محرك التشفير. تحقق من اتصالك وأعد المحاولة.',
   },
 };
 

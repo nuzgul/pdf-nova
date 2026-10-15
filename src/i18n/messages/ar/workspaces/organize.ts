@@ -4,260 +4,260 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/organize.ts). Missing or '' keys fall back to English. */
 const organize: DeepPartial<WorkspaceMessages['organize']> = {
   // Choose a PDF
-  choose: '',
+  choose: 'اختيار ملف PDF',
   header: {
     // {pages} • {files} • {size}
-    summary: '',
+    summary: '{pages} • {files} • {size}',
     pages: {
       // zero: {count} pages in output
-      zero: '',
+      zero: '{count} صفحة في المخرجات',
       // one: {count} page in output
-      one: '',
+      one: 'صفحة واحدة في المخرجات',
       // two: {count} pages in output
-      two: '',
+      two: 'صفحتان في المخرجات',
       // few: {count} pages in output
-      few: '',
+      few: '{count} صفحات في المخرجات',
       // many: {count} pages in output
-      many: '',
+      many: '{count} صفحة في المخرجات',
       // other: {count} pages in output
-      other: '',
+      other: '{count} صفحة في المخرجات',
     },
     files: {
       // zero: {count} source files
-      zero: '',
+      zero: '{count} ملف مصدر',
       // one: {count} source file
-      one: '',
+      one: 'ملف مصدر واحد',
       // two: {count} source files
-      two: '',
+      two: 'ملفان مصدران',
       // few: {count} source files
-      few: '',
+      few: '{count} ملفات مصدر',
       // many: {count} source files
-      many: '',
+      many: '{count} ملفًا مصدرًا',
       // other: {count} source files
-      other: '',
+      other: '{count} ملف مصدر',
     },
     // Start over
-    startOver: '',
+    startOver: 'البدء من جديد',
     // Save PDF
-    save: '',
+    save: 'حفظ PDF',
   },
   toolbar: {
     // Page actions
-    label: '',
+    label: 'إجراءات الصفحات',
     // Select all ({count})
-    selectAll: '',
+    selectAll: 'تحديد الكل ({count})',
     // Clear
-    clear: '',
+    clear: 'مسح التحديد',
     // Invert
-    invert: '',
+    invert: 'عكس التحديد',
     // Rotate selected pages left
-    rotateLeftSelected: '',
+    rotateLeftSelected: 'تدوير الصفحات المحددة إلى اليسار',
     // Rotate all pages left
-    rotateLeftAll: '',
+    rotateLeftAll: 'تدوير جميع الصفحات إلى اليسار',
     // Rotate selected pages right
-    rotateRightSelected: '',
+    rotateRightSelected: 'تدوير الصفحات المحددة إلى اليمين',
     // Rotate all pages right
-    rotateRightAll: '',
+    rotateRightAll: 'تدوير جميع الصفحات إلى اليمين',
     // Rotate left
-    rotateLeftTitle: '',
+    rotateLeftTitle: 'تدوير إلى اليسار',
     // Rotate right
-    rotateRightTitle: '',
+    rotateRightTitle: 'تدوير إلى اليمين',
     // Duplicate selected pages
-    duplicate: '',
+    duplicate: 'تكرار الصفحات المحددة',
     // Duplicate
-    duplicateTitle: '',
+    duplicateTitle: 'تكرار',
     // Delete ({count})
-    delete: '',
+    delete: 'حذف ({count})',
     // Extract selected
-    extractSelected: '',
+    extractSelected: 'استخراج المحدد',
     // Insert PDF
-    insert: '',
+    insert: 'إدراج ملف PDF',
     // Density:
-    density: '',
+    density: 'الكثافة:',
     // Thumbnail size
-    thumbnailSize: '',
+    thumbnailSize: 'حجم الصور المصغّرة',
     // Large
-    large: '',
+    large: 'كبير',
     // Medium
-    medium: '',
+    medium: 'متوسط',
     // Small
-    small: '',
+    small: 'صغير',
   },
   grid: {
     // Drag the handle on a page to reorder it (or focus it and use the arrow keys). Shift-click to select a range.
-    hint: '',
+    hint: 'اسحب المقبض على الصفحة لإعادة ترتيبها (أو ركّز عليها واستخدم مفاتيح الأسهم). انقر مع الضغط على Shift لتحديد نطاق.',
     // Pages in output order
-    listLabel: '',
+    listLabel: 'الصفحات بترتيب المخرجات',
     // Select page {n}
-    select: '',
+    select: 'تحديد الصفحة {n}',
     // P. {n}
-    position: '',
+    position: 'ص. {n}',
     // Move page {n}. Use arrow keys to reorder.
-    move: '',
+    move: 'نقل الصفحة {n}. استخدم مفاتيح الأسهم لإعادة الترتيب.',
     // Page {n} (source page {source})
-    thumbnail: '',
+    thumbnail: 'الصفحة {n} (الصفحة المصدر {source})',
     // Rotate page {n} left
-    rotateLeft: '',
+    rotateLeft: 'تدوير الصفحة {n} إلى اليسار',
     // Rotate page {n} right
-    rotateRight: '',
+    rotateRight: 'تدوير الصفحة {n} إلى اليمين',
     // Delete page {n}
-    delete: '',
+    delete: 'حذف الصفحة {n}',
     // p. {page}
-    sourcePage: '',
+    sourcePage: 'ص. {page}',
     // {degrees}°
-    rotation: '',
+    rotation: '{degrees}°',
     // Append pages
-    appendLabel: '',
+    appendLabel: 'إلحاق صفحات',
     // Add another PDF
-    appendHint: '',
+    appendHint: 'إضافة ملف PDF آخر',
   },
   rotate: {
     // Rotate
-    title: '',
+    title: 'تدوير',
     appliesSelected: {
       // zero: Applies to {count} selected pages.
-      zero: '',
+      zero: 'ينطبق على {count} صفحة محددة.',
       // one: Applies to {count} selected page.
-      one: '',
+      one: 'ينطبق على صفحة واحدة محددة.',
       // two: Applies to {count} selected pages.
-      two: '',
+      two: 'ينطبق على صفحتين محددتين.',
       // few: Applies to {count} selected pages.
-      few: '',
+      few: 'ينطبق على {count} صفحات محددة.',
       // many: Applies to {count} selected pages.
-      many: '',
+      many: 'ينطبق على {count} صفحة محددة.',
       // other: Applies to {count} selected pages.
-      other: '',
+      other: 'ينطبق على {count} صفحة محددة.',
     },
     // Applies to all pages.
-    appliesAll: '',
+    appliesAll: 'ينطبق على جميع الصفحات.',
     // Left
-    left: '',
+    left: 'لليسار',
     // 180°
-    half: '',
+    half: '180°',
     // Right
-    right: '',
+    right: 'لليمين',
   },
   deletePages: {
     // Delete pages
-    title: '',
+    title: 'حذف الصفحات',
     // Pages to delete
-    label: '',
+    label: 'الصفحات المراد حذفها',
     // e.g. 2, 5-7
-    placeholder: '',
+    placeholder: 'مثل 2, 5-7',
     // Uses the page numbers of the original file.
-    hint: '',
+    hint: 'يستخدم أرقام صفحات الملف الأصلي.',
     // Delete these pages
-    run: '',
+    run: 'حذف هذه الصفحات',
   },
   settings: {
     // Assembly Settings
-    title: '',
+    title: 'إعدادات التجميع',
     selected: {
       // zero: {count} selected
-      zero: '',
+      zero: '{count} محددة',
       // one: {count} selected
-      one: '',
+      one: 'واحدة محددة',
       // two: {count} selected
-      two: '',
+      two: 'اثنتان محددتان',
       // few: {count} selected
-      few: '',
+      few: '{count} محددة',
       // many: {count} selected
-      many: '',
+      many: '{count} محددة',
       // other: {count} selected
-      other: '',
+      other: '{count} محددة',
     },
     // Pages: {list}
-    pages: '',
+    pages: 'الصفحات: {list}',
     // To first
-    toFirst: '',
+    toFirst: 'إلى البداية',
     // To last
-    toLast: '',
+    toLast: 'إلى النهاية',
     // Reverse selected
-    reverseSelected: '',
+    reverseSelected: 'عكس ترتيب المحدد',
     // Reverse all
-    reverseAll: '',
+    reverseAll: 'عكس ترتيب الكل',
     // Page size
-    pageSize: '',
+    pageSize: 'حجم الصفحة',
     // Page standard
-    pageStandard: '',
+    pageStandard: 'معيار الصفحة',
     // Keep original sizes
-    sizeOriginal: '',
+    sizeOriginal: 'الإبقاء على الأحجام الأصلية',
     // ISO A4 (210 × 297 mm)
-    sizeA4: '',
+    sizeA4: 'ISO A4 (210 × 297 mm)',
     // US Letter (8.5 × 11 in)
-    sizeLetter: '',
+    sizeLetter: 'US Letter (8.5 × 11 in)',
     // Export
-    export: '',
+    export: 'التصدير',
     // Remove metadata
-    removeMetadata: '',
+    removeMetadata: 'إزالة البيانات الوصفية',
     // Clear author, title, software and dates from the saved file.
-    removeMetadataHint: '',
+    removeMetadataHint: 'يمسح المؤلف والعنوان والبرنامج والتواريخ من الملف المحفوظ.',
     // Source files
-    sourceFiles: '',
+    sourceFiles: 'الملفات المصدر',
     // Remove
-    removeSource: '',
+    removeSource: 'إزالة',
     save: {
       // zero: Save {count} pages as PDF
-      zero: '',
+      zero: 'حفظ {count} صفحة بصيغة PDF',
       // one: Save {count} page as PDF
-      one: '',
+      one: 'حفظ صفحة واحدة بصيغة PDF',
       // two: Save {count} pages as PDF
-      two: '',
+      two: 'حفظ صفحتين بصيغة PDF',
       // few: Save {count} pages as PDF
-      few: '',
+      few: 'حفظ {count} صفحات بصيغة PDF',
       // many: Save {count} pages as PDF
-      many: '',
+      many: 'حفظ {count} صفحة بصيغة PDF',
       // other: Save {count} pages as PDF
-      other: '',
+      other: 'حفظ {count} صفحة بصيغة PDF',
     },
   },
   steps: {
     // There are no pages to save.
-    noPages: '',
+    noPages: 'لا توجد صفحات للحفظ.',
     // Reading files…
-    reading: '',
+    reading: 'جارٍ قراءة الملفات…',
     assembling: {
       // zero: Assembling {count} pages…
-      zero: '',
+      zero: 'جارٍ تجميع {count} صفحة…',
       // one: Assembling {count} page…
-      one: '',
+      one: 'جارٍ تجميع صفحة واحدة…',
       // two: Assembling {count} pages…
-      two: '',
+      two: 'جارٍ تجميع صفحتين…',
       // few: Assembling {count} pages…
-      few: '',
+      few: 'جارٍ تجميع {count} صفحات…',
       // many: Assembling {count} pages…
-      many: '',
+      many: 'جارٍ تجميع {count} صفحة…',
       // other: Assembling {count} pages…
-      other: '',
+      other: 'جارٍ تجميع {count} صفحة…',
     },
     // Standardising page size…
-    resizing: '',
+    resizing: 'جارٍ توحيد حجم الصفحات…',
     // Removing metadata…
-    removingMetadata: '',
+    removingMetadata: 'جارٍ إزالة البيانات الوصفية…',
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     // extract
-    suffixExtract: '',
+    suffixExtract: 'استخراج',
     // rotated
-    suffixRotated: '',
+    suffixRotated: 'مدور',
     // edited
-    suffixEdited: '',
+    suffixEdited: 'معدل',
     // organized
-    suffixOrganized: '',
+    suffixOrganized: 'منظم',
     // document
-    defaultName: '',
+    defaultName: 'مستند',
   },
 };
 

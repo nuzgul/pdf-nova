@@ -5,277 +5,277 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const merge: DeepPartial<WorkspaceMessages['merge']> = {
   summary: {
     // Output file
-    outputFile: '',
+    outputFile: 'ملف المخرجات',
     files: {
       // zero: {count} Files
-      zero: '',
+      zero: '{count} ملف',
       // one: {count} File
-      one: '',
+      one: 'ملف واحد',
       // two: {count} Files
-      two: '',
+      two: 'ملفان',
       // few: {count} Files
-      few: '',
+      few: '{count} ملفات',
       // many: {count} Files
-      many: '',
+      many: '{count} ملفًا',
       // other: {count} Files
-      other: '',
+      other: '{count} ملف',
     },
     pages: {
       // zero: {count} Pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} Page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} Pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} Pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} Pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} Pages
-      other: '',
+      other: '{count} صفحة',
     },
     // {size} input
-    input: '',
+    input: 'حجم المدخلات: {size}',
   },
   sources: {
     // Source Files
-    title: '',
+    title: 'الملفات المصدر',
     items: {
       // zero: {count} items
-      zero: '',
+      zero: '{count} عنصر',
       // one: {count} item
-      one: '',
+      one: 'عنصر واحد',
       // two: {count} items
-      two: '',
+      two: 'عنصران',
       // few: {count} items
-      few: '',
+      few: '{count} عناصر',
       // many: {count} items
-      many: '',
+      many: '{count} عنصرًا',
       // other: {count} items
-      other: '',
+      other: '{count} عنصر',
     },
     // Sort & Organize
-    sortHeading: '',
+    sortHeading: 'الفرز والتنظيم',
     // Sort alphabetically
-    sortByName: '',
+    sortByName: 'الفرز أبجديًا',
     // Sort by date modified
-    sortByDate: '',
+    sortByDate: 'الفرز حسب تاريخ التعديل',
     // Reverse order
-    reverse: '',
+    reverse: 'عكس الترتيب',
     // Remove all files
-    removeAll: '',
+    removeAll: 'إزالة جميع الملفات',
     // Files to merge, in order
-    listLabel: '',
+    listLabel: 'الملفات المراد دمجها بالترتيب',
     skipped: {
       // zero: {count} files can’t be merged and will be skipped.
-      zero: '',
+      zero: 'يتعذّر دمج {count} ملف وسيتم تخطّيه.',
       // one: {count} file can’t be merged and will be skipped.
-      one: '',
+      one: 'يتعذّر دمج ملف واحد وسيتم تخطّيه.',
       // two: {count} files can’t be merged and will be skipped.
-      two: '',
+      two: 'يتعذّر دمج ملفين وسيتم تخطّيهما.',
       // few: {count} files can’t be merged and will be skipped.
-      few: '',
+      few: 'يتعذّر دمج {count} ملفات وسيتم تخطّيها.',
       // many: {count} files can’t be merged and will be skipped.
-      many: '',
+      many: 'يتعذّر دمج {count} ملفًا وسيتم تخطّيها.',
       // other: {count} files can’t be merged and will be skipped.
-      other: '',
+      other: 'يتعذّر دمج {count} ملف وسيتم تخطّيها.',
     },
     // Unlock PDF
-    unlockLink: '',
+    unlockLink: 'فتح قفل ملف PDF',
     // Memory footprint
-    memory: '',
+    memory: 'استهلاك الذاكرة',
     // {size} in this tab
-    inThisTab: '',
+    inThisTab: '{size} في علامة التبويب هذه',
   },
   empty: {
     // Choose PDF files
-    choose: '',
+    choose: 'اختيار ملفات PDF',
     // Reading your files…
-    reading: '',
+    reading: 'جارٍ قراءة ملفاتك…',
     // or drop them here — they stay on your device
-    hint: '',
+    hint: 'أو أفلتها هنا — تبقى على جهازك',
   },
   // Merging scans? Clean them up first with {removeBlank} or fix sideways pages with {rotate}.
-  tip: '',
+  tip: 'تدمج مستندات ممسوحة ضوئيًا؟ نظّفها أولًا عبر {removeBlank} أو صحّح اتجاه الصفحات الجانبية عبر {rotate}.',
   // Remove Blank Pages
-  tipRemoveBlank: '',
+  tipRemoveBlank: 'إزالة الصفحات الفارغة',
   // Rotate PDF
-  tipRotate: '',
+  tipRotate: 'تدوير ملف PDF',
   collation: {
     // Visual Collation & Page Flow
-    title: '',
+    title: 'الترتيب المرئي وتسلسل الصفحات',
     // Preview the merged order, fine-tune page ranges, rotate or leave out pages.
-    intro: '',
+    intro: 'معاينة ترتيب الدمج، وضبط نطاقات الصفحات، وتدوير الصفحات أو استبعادها.',
     // Merge mode
-    mode: '',
+    mode: 'وضع الدمج',
     // Sequential
-    sequential: '',
+    sequential: 'متتابع',
     // Duplex Interleave
-    duplex: '',
+    duplex: 'تداخل الصفحات (دوبلكس)',
     // PRO
-    pro: '',
+    pro: 'PRO',
     // Displaying {pages} across {documents}
-    displaying: '',
+    displaying: 'عرض {pages} من {documents}',
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتين',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     documents: {
       // zero: {count} documents
-      zero: '',
+      zero: '{count} مستند',
       // one: {count} document
-      one: '',
+      one: 'مستند واحد',
       // two: {count} documents
-      two: '',
+      two: 'مستندين',
       // few: {count} documents
-      few: '',
+      few: '{count} مستندات',
       // many: {count} documents
-      many: '',
+      many: '{count} مستندًا',
       // other: {count} documents
-      other: '',
+      other: '{count} مستند',
     },
     // Page {page} of {name}
-    thumbnail: '',
+    thumbnail: 'صفحة {page} من {name}',
     // Rotate page {page} of document {doc}
-    rotate: '',
+    rotate: 'تدوير الصفحة {page} من المستند {doc}',
     // Leave out page {page} of document {doc}
-    leaveOut: '',
+    leaveOut: 'استبعاد الصفحة {page} من المستند {doc}',
     // Page {page}
-    outputPage: '',
+    outputPage: 'صفحة {page}',
     // Doc {doc} • P{page}
-    source: '',
+    source: 'مستند {doc} • ص {page}',
     // More pages in Doc {doc}
-    morePages: '',
+    morePages: 'صفحات أخرى في المستند {doc}',
     // Expand all
-    expand: '',
+    expand: 'توسيع الكل',
     // Collapse
-    collapse: '',
+    collapse: 'طيّ',
     // Page {end} → Page {next} (Doc {doc} → Doc {nextDoc})
-    boundary: '',
+    boundary: 'صفحة {end} ← صفحة {next} (مستند {doc} ← مستند {nextDoc})',
     // Document {doc}: {name}
-    document: '',
+    document: 'المستند {doc}: {name}',
     pageCount: {
       // zero: ({count} pages)
-      zero: '',
+      zero: '({count} صفحة)',
       // one: ({count} page)
-      one: '',
+      one: '(صفحة واحدة)',
       // two: ({count} pages)
-      two: '',
+      two: '(صفحتان)',
       // few: ({count} pages)
-      few: '',
+      few: '({count} صفحات)',
       // many: ({count} pages)
-      many: '',
+      many: '({count} صفحة)',
       // other: ({count} pages)
-      other: '',
+      other: '({count} صفحة)',
     },
     // Range:
-    range: '',
+    range: 'النطاق:',
     // Reset document {doc}
-    reset: '',
+    reset: 'إعادة تعيين المستند {doc}',
     // Reset range and rotation
-    resetTitle: '',
+    resetTitle: 'إعادة تعيين النطاق والتدوير',
     // All pages of this document are left out.
-    allLeftOut: '',
+    allLeftOut: 'تم استبعاد جميع صفحات هذا المستند.',
   },
   settings: {
     // Assembly Settings
-    title: '',
+    title: 'إعدادات التجميع',
     // Local
-    local: '',
+    local: 'محلي',
     // Navigation
-    navigation: '',
+    navigation: 'التنقل',
     // Add bookmarks for each file
-    bookmarks: '',
+    bookmarks: 'إضافة إشارات مرجعية لكل ملف',
     // Creates a clickable bookmark at the start of every merged document, named after the file.
-    bookmarksHint: '',
+    bookmarksHint: 'ينشئ إشارة مرجعية قابلة للنقر في بداية كل مستند مدموج، تحمل اسم الملف.',
     // Page normalization
-    normalization: '',
+    normalization: 'توحيد الصفحات',
     // Continuous page numbers
-    pageNumbers: '',
+    pageNumbers: 'ترقيم متصل للصفحات',
     // Stamps “Page X of {total}” at the bottom centre of every page.
-    pageNumbersHint: '',
+    pageNumbersHint: 'يضع الترقيم «X / {total}» في أسفل منتصف كل صفحة.',
     // Page {n} of {total}
-    stamp: '',
+    stamp: '{n} / {total}',
     // Page size
-    pageSize: '',
+    pageSize: 'حجم الصفحة',
     // Keep original page sizes
-    sizeOriginal: '',
+    sizeOriginal: 'الإبقاء على أحجام الصفحات الأصلية',
     // Standardize to A4 (210 × 297 mm)
-    sizeA4: '',
+    sizeA4: 'توحيد الحجم إلى A4 (210 × 297 mm)',
     // Standardize to US Letter (8.5 × 11 in)
-    sizeLetter: '',
+    sizeLetter: 'توحيد الحجم إلى US Letter (8.5 × 11 in)',
     // Output
-    output: '',
+    output: 'المخرجات',
     // File name
-    fileName: '',
+    fileName: 'اسم الملف',
     // merged
-    defaultName: '',
+    defaultName: 'مدموج',
     // Lossless page copy
-    lossless: '',
+    lossless: 'نسخ الصفحات دون فقد',
     // Pages are copied exactly — text stays selectable and images keep their quality.
-    losslessHint: '',
+    losslessHint: 'تُنسخ الصفحات كما هي تمامًا — يبقى النص قابلًا للتحديد وتحتفظ الصور بجودتها.',
     // Merge & Download PDF
-    run: '',
+    run: 'دمج وتنزيل PDF',
     // Merged PDF downloaded
-    resultTitle: '',
+    resultTitle: 'تم تنزيل ملف PDF المدموج',
     // Add PDF files to get started.
-    addFiles: '',
+    addFiles: 'أضف ملفات PDF للبدء.',
     // Add another PDF to combine, or export this one with your settings.
-    addAnother: '',
+    addAnother: 'أضف ملف PDF آخر للدمج، أو صدّر هذا الملف بإعداداتك.',
     // {pages} from {files} will be merged.
-    willMerge: '',
+    willMerge: 'سيتم دمج {pages} من {files}.',
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتين',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     files: {
       // zero: {count} files
-      zero: '',
+      zero: '{count} ملف',
       // one: {count} file
-      one: '',
+      one: 'ملف واحد',
       // two: {count} files
-      two: '',
+      two: 'ملفين',
       // few: {count} files
-      few: '',
+      few: '{count} ملفات',
       // many: {count} files
-      many: '',
+      many: '{count} ملفًا',
       // other: {count} files
-      other: '',
+      other: '{count} ملف',
     },
   },
   steps: {
     // Add at least one PDF with pages to merge.
-    noPages: '',
+    noPages: 'أضف ملف PDF واحدًا على الأقل يحتوي على صفحات لدمجه.',
     // Reading files…
-    reading: '',
+    reading: 'جارٍ قراءة الملفات…',
     // Merging {pages}…
-    merging: '',
+    merging: 'جارٍ دمج {pages}…',
     // Standardising page size…
-    resizing: '',
+    resizing: 'جارٍ توحيد حجم الصفحات…',
     // Adding page numbers…
-    numbering: '',
+    numbering: 'جارٍ إضافة أرقام الصفحات…',
     // Finishing…
-    finishing: '',
+    finishing: 'جارٍ الإنهاء…',
   },
 };
 

@@ -4,90 +4,93 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/read-aloud.ts). Missing or '' keys fall back to English. */
 const readAloud: DeepPartial<WorkspaceMessages['read-aloud']> = {
   // Choose a PDF
-  chooseFile: '',
+  chooseFile: 'اختيار ملف PDF',
   voice: {
     // Voice and speed
-    title: '',
+    title: 'الصوت والسرعة',
     // This browser cannot read text aloud. Try a current version of Chrome, Edge, Safari or Firefox.
-    unsupported: '',
+    unsupported:
+      'لا يستطيع هذا المتصفح قراءة النص بصوت عالٍ. جرّب إصدارًا حديثًا من Chrome أو Edge أو Safari أو Firefox.',
     // No speech voices were found on this device. Install a text-to-speech voice in your system settings (or use a browser that includes one), then reload this page.
-    noVoices: '',
+    noVoices:
+      'لم يُعثر على أصوات نطق على هذا الجهاز. ثبّت صوتًا لتحويل النص إلى كلام من إعدادات النظام (أو استخدم متصفحًا يتضمن واحدًا)، ثم أعد تحميل هذه الصفحة.',
     // Language
-    language: '',
+    language: 'اللغة',
     // Voice
-    voice: '',
+    voice: 'الصوت',
     // {name} ({lang})
-    option: '',
+    option: '{name} ({lang})',
     // {name} ({lang}) — online
-    optionOnline: '',
+    optionOnline: '{name} ({lang}) — عبر الإنترنت',
     // This voice is provided online by your browser. The text of each sentence may be sent to its provider to be spoken. Pick a voice without “online” to keep it on this device.
-    onlineWarning: '',
+    onlineWarning:
+      'يوفّر متصفحك هذا الصوت عبر الإنترنت. قد يُرسل نص كل جملة إلى مزوّده لنطقه. اختر صوتًا لا يحمل وصف «عبر الإنترنت» لإبقاء ذلك على هذا الجهاز.',
     // Speed
-    speed: '',
+    speed: 'السرعة',
     // {rate}×
-    rate: '',
+    rate: '{rate}×',
   },
   // The text is taken from the PDF in reading order and spoken by the voices built into your browser and device. PDF NOVA does not upload your document. Scanned pages have no text — run {ocr} first. Resuming after a pause starts the current sentence again.
-  note: '',
+  note: 'يُؤخذ النص من ملف PDF بترتيب القراءة وتنطقه الأصوات المدمجة في متصفحك وجهازك. لا يرفع PDF NOVA مستندك. الصفحات الممسوحة ضوئيًا لا تحتوي على نص — شغّل {ocr} أولًا. عند الاستئناف بعد الإيقاف المؤقت تبدأ الجملة الحالية من جديد.',
   // OCR PDF
-  noteOcr: '',
+  noteOcr: 'OCR لملف PDF',
   // Opening PDF…
-  opening: '',
+  opening: 'جارٍ فتح PDF…',
   // Reading page {done} of {total}…
-  progress: '',
+  progress: 'جارٍ قراءة الصفحة {done} من {total}…',
   // The text could not be extracted from this PDF.
-  failed: '',
+  failed: 'تعذّر استخراج النص من ملف PDF هذا.',
   noText: {
     // No text found
-    title: '',
+    title: 'لم يُعثر على نص',
     // This PDF looks like a scan — its pages are images, so there is nothing to read. Use OCR PDF to recognise the text first.
-    body: '',
+    body: 'يبدو أن ملف PDF هذا مسح ضوئي — صفحاته عبارة عن صور، فلا يوجد ما يمكن قراءته. استخدم «OCR لملف PDF» للتعرّف على النص أولًا.',
     // Go to OCR PDF
-    link: '',
+    link: 'الانتقال إلى OCR لملف PDF',
   },
   reading: {
     // Reading
-    title: '',
+    title: 'القراءة',
     // Sentence {index} of {total}
-    sentence: '',
+    sentence: 'الجملة {index} من {total}',
     // Playback
-    playback: '',
+    playback: 'التشغيل',
     // Previous sentence
-    previousSentence: '',
+    previousSentence: 'الجملة السابقة',
     // Next sentence
-    nextSentence: '',
+    nextSentence: 'الجملة التالية',
     // Play
-    play: '',
+    play: 'تشغيل',
     // Pause
-    pause: '',
+    pause: 'إيقاف مؤقت',
     // Resume
-    resume: '',
+    resume: 'استئناف',
     // Stop
-    stop: '',
+    stop: 'إيقاف',
     // Previous page
-    previousPage: '',
+    previousPage: 'الصفحة السابقة',
     // Next page
-    nextPage: '',
+    nextPage: 'الصفحة التالية',
     // Page {page} of {count}
-    pageOf: '',
+    pageOf: 'الصفحة {page} من {count}',
     // Text of page {page}
-    textLabel: '',
+    textLabel: 'نص الصفحة {page}',
     sentences: {
       // zero: {count} sentences on this page. Select a sentence to continue from there.
-      zero: '',
+      zero: '{count} جملة في هذه الصفحة. اختر جملة لمتابعة القراءة منها.',
       // one: {count} sentence on this page. Select a sentence to continue from there.
-      one: '',
+      one: 'جملة واحدة في هذه الصفحة. اختر الجملة لمتابعة القراءة منها.',
       // two: {count} sentences on this page. Select a sentence to continue from there.
-      two: '',
+      two: 'جملتان في هذه الصفحة. اختر جملة لمتابعة القراءة منها.',
       // few: {count} sentences on this page. Select a sentence to continue from there.
-      few: '',
+      few: '{count} جمل في هذه الصفحة. اختر جملة لمتابعة القراءة منها.',
       // many: {count} sentences on this page. Select a sentence to continue from there.
-      many: '',
+      many: '{count} جملة في هذه الصفحة. اختر جملة لمتابعة القراءة منها.',
       // other: {count} sentences on this page. Select a sentence to continue from there.
-      other: '',
+      other: '{count} جملة في هذه الصفحة. اختر جملة لمتابعة القراءة منها.',
     },
     // The browser could not speak this text. Try another voice.
-    speakFailed: '',
+    speakFailed: 'تعذّر على المتصفح نطق هذا النص. جرّب صوتًا آخر.',
   },
 };
 

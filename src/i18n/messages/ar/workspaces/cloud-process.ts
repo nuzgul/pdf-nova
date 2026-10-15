@@ -5,63 +5,63 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const cloudProcess: DeepPartial<WorkspaceMessages['cloud-process']> = {
   source: {
     // Source PDF
-    title: '',
+    title: 'ملف PDF المصدر',
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
   },
   ocr: {
     // Recognize Text & Download
-    run: '',
+    run: 'التعرّف على النص والتنزيل',
     // Recognizing text…
-    step: '',
+    step: 'جارٍ التعرّف على النص…',
     // Options
-    options: '',
+    options: 'الخيارات',
     // Document languages (up to 3)
-    languages: '',
+    languages: 'لغات المستند (حتى 3)',
     // Skip pages that already have text
-    skipText: '',
+    skipText: 'تخطّي الصفحات التي تحتوي على نص بالفعل',
     // Only scanned pages are recognized; digital text is left untouched.
-    skipTextHint: '',
+    skipTextHint: 'يتم التعرّف على الصفحات الممسوحة ضوئيًا فقط؛ ويُترك النص الرقمي دون تغيير.',
   },
   repair: {
     // Repair & Download
-    run: '',
+    run: 'إصلاح وتنزيل',
     // Rebuilding the file…
-    step: '',
+    step: 'جارٍ إعادة بناء الملف…',
   },
   languages: {
     // English
-    eng: '',
+    eng: 'الإنجليزية',
     // German
-    deu: '',
+    deu: 'الألمانية',
     // French
-    fra: '',
+    fra: 'الفرنسية',
     // Spanish
-    spa: '',
+    spa: 'الإسبانية',
     // Italian
-    ita: '',
+    ita: 'الإيطالية',
     // Portuguese
-    por: '',
+    por: 'البرتغالية',
     // Dutch
-    nld: '',
+    nld: 'الهولندية',
     // Polish
-    pol: '',
+    pol: 'البولندية',
     // Turkish
-    tur: '',
+    tur: 'التركية',
     // Russian
-    rus: '',
+    rus: 'الروسية',
     // Ukrainian
-    ukr: '',
+    ukr: 'الأوكرانية',
     // Arabic
-    ara: '',
+    ara: 'العربية',
     // Hindi
-    hin: '',
+    hin: 'الهندية',
     // Japanese
-    jpn: '',
+    jpn: 'اليابانية',
     // Korean
-    kor: '',
+    kor: 'الكورية',
     // Chinese (Simplified)
-    chi_sim: '',
+    chi_sim: 'الصينية (المبسّطة)',
   },
 };
 

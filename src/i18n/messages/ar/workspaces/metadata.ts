@@ -4,64 +4,64 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/metadata.ts). Missing or '' keys fall back to English. */
 const metadata: DeepPartial<WorkspaceMessages['metadata']> = {
   // Choose a PDF
-  choose: '',
+  choose: 'اختيار ملف PDF',
   properties: {
     // Hidden document properties
-    title: '',
+    title: 'خصائص المستند المخفية',
     // Reading metadata…
-    reading: '',
+    reading: 'جارٍ قراءة البيانات الوصفية…',
     // Present
-    present: '',
+    present: 'موجود',
     // Not set
-    notSet: '',
+    notSet: 'غير محدد',
     // Page content is not changed. Text inside the pages (such as names in a letter) is not metadata — use Redact PDF for that.
-    note: '',
+    note: 'لا يتغيّر محتوى الصفحات. النص داخل الصفحات (مثل الأسماء في رسالة) ليس بيانات وصفية — استخدم «تنقيح ملف PDF» لذلك.',
   },
   fields: {
     // Title
-    title: '',
+    title: 'العنوان',
     // Author
-    author: '',
+    author: 'المؤلف',
     // Subject
-    subject: '',
+    subject: 'الموضوع',
     // Keywords
-    keywords: '',
+    keywords: 'الكلمات المفتاحية',
     // Creator (app)
-    creator: '',
+    creator: 'المنشئ (التطبيق)',
     // Producer
-    producer: '',
+    producer: 'المُنتِج',
     // Created
-    created: '',
+    created: 'تاريخ الإنشاء',
     // Modified
-    modified: '',
+    modified: 'تاريخ التعديل',
     // XMP metadata packet
-    xmp: '',
+    xmp: 'حزمة بيانات XMP الوصفية',
   },
   clean: {
     // Clean or edit
-    title: '',
+    title: 'تنظيف أو تعديل',
     // Remove all metadata
-    removeAll: '',
+    removeAll: 'إزالة جميع البيانات الوصفية',
     // Clears every property above, including the XMP packet.
-    removeAllHint: '',
+    removeAllHint: 'يمسح كل خاصية مذكورة أعلاه، بما فيها حزمة XMP.',
     // Leave empty to remove
-    placeholder: '',
+    placeholder: 'اتركه فارغًا للإزالة',
     // Remove Metadata & Download
-    removeButton: '',
+    removeButton: 'إزالة البيانات الوصفية والتنزيل',
     // Save Properties & Download
-    saveButton: '',
+    saveButton: 'حفظ الخصائص والتنزيل',
     // Metadata removed
-    removedTitle: '',
+    removedTitle: 'تمت إزالة البيانات الوصفية',
     // Properties updated
-    updatedTitle: '',
+    updatedTitle: 'تم تحديث الخصائص',
   },
   steps: {
     // Reading file…
-    reading: '',
+    reading: 'جارٍ قراءة الملف…',
     // Removing metadata…
-    removing: '',
+    removing: 'جارٍ إزالة البيانات الوصفية…',
     // Updating properties…
-    updating: '',
+    updating: 'جارٍ تحديث الخصائص…',
   },
 };
 

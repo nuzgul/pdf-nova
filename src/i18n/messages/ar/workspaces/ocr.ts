@@ -5,183 +5,185 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const ocr: DeepPartial<WorkspaceMessages['ocr']> = {
   empty: {
     // Choose a scanned PDF or images
-    choose: '',
+    choose: 'اختيار ملف PDF ممسوح ضوئيًا أو صور',
     // PDF, JPG, PNG or WebP up to {max} MB — recognised on your device
-    hint: '',
+    hint: 'PDF أو JPG أو PNG أو WebP حتى {max} MB — يتم التعرّف على النص على جهازك',
   },
   settings: {
     // Recognition engine
-    engine: '',
+    engine: 'محرّك التعرّف',
     // Tesseract (LSTM) on this device
-    engineValue: '',
+    engineValue: 'Tesseract (LSTM) على هذا الجهاز',
     // Pages are rendered at {dpi} DPI; nothing is uploaded.
-    engineHint: '',
+    engineHint: 'تُعرض الصفحات بدقة {dpi} DPI؛ ولا يُرفع أي شيء.',
     // Document languages
-    languagesLegend: '',
+    languagesLegend: 'لغات المستند',
     // Document languages (up to 3)
-    languages: '',
+    languages: 'لغات المستند (حتى 3)',
     // Pages to recognise
-    pages: '',
+    pages: 'الصفحات المراد التعرّف عليها',
     // Skip pages with text
-    skip: '',
+    skip: 'تخطّي الصفحات التي تحتوي على نص',
     // OCR every page
-    all: '',
+    all: 'تشغيل OCR على كل صفحة',
   },
   add: {
     // This PDF is password-protected. Unlock it first.
-    encrypted: '',
+    encrypted: 'ملف PDF هذا محمي بكلمة مرور. افتح قفله أولًا.',
     // This file could not be read as a PDF.
-    unreadable: '',
+    unreadable: 'تعذّرت قراءة هذا الملف بصفته ملف PDF.',
     // OCR works on one PDF at a time — using the first one.
-    onePdf: '',
+    onePdf: 'يعمل OCR على ملف PDF واحد في كل مرة — سيتم استخدام الأول.',
     // Choose a PDF, or JPG/PNG/WebP images of documents.
-    nothingUsable: '',
+    nothingUsable: 'اختر ملف PDF، أو صور JPG/PNG/WebP للمستندات.',
     // Some files were skipped — only PDFs and images are supported.
-    someSkipped: '',
+    someSkipped: 'تم تخطّي بعض الملفات — لا تُدعم إلا ملفات PDF والصور.',
   },
   header: {
     images: {
       // zero: {count} images
-      zero: '',
+      zero: '{count} صورة',
       // one: {count} image
-      one: '',
+      one: 'صورة واحدة',
       // two: {count} images
-      two: '',
+      two: 'صورتان',
       // few: {count} images
-      few: '',
+      few: '{count} صور',
       // many: {count} images
-      many: '',
+      many: '{count} صورة',
       // other: {count} images
-      other: '',
+      other: '{count} صورة',
     },
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     words: {
       // zero: {count} words
-      zero: '',
+      zero: '{count} كلمة',
       // one: {count} word
-      one: '',
+      one: 'كلمة واحدة',
       // two: {count} words
-      two: '',
+      two: 'كلمتان',
       // few: {count} words
-      few: '',
+      few: '{count} كلمات',
       // many: {count} words
-      many: '',
+      many: '{count} كلمة',
       // other: {count} words
-      other: '',
+      other: '{count} كلمة',
     },
     // {pages} • {size}
-    summary: '',
+    summary: '{pages} • {size}',
     // {words} • {percent}% average confidence
-    stats: '',
+    stats: '{words} • متوسط الثقة {percent}%',
     // Copy all text
-    copyAll: '',
+    copyAll: 'نسخ كل النص',
     // Copied
-    copied: '',
+    copied: 'تم النسخ',
     // Run OCR again
-    runAgain: '',
+    runAgain: 'إعادة تشغيل OCR',
     // Run OCR ({pages})
-    run: '',
+    run: 'تشغيل OCR ({pages})',
   },
   steps: {
     // Choose at least one language.
-    noLanguage: '',
+    noLanguage: 'اختر لغة واحدة على الأقل.',
     // “{name}” could not be read. Try re-saving it as JPG or PNG.
-    imageUnreadable: '',
+    imageUnreadable: 'تعذّرت قراءة «{name}». جرّب إعادة حفظها بصيغة JPG أو PNG.',
     // Preparing images…
-    preparing: '',
+    preparing: 'جارٍ تحضير الصور…',
     // Loading the OCR engine…
-    loadingEngine: '',
+    loadingEngine: 'جارٍ تحميل محرّك OCR…',
     // Loading the OCR engine… {percent}%
-    loadingCore: '',
+    loadingCore: 'جارٍ تحميل محرّك OCR… {percent}%',
     // Loading the language model… {percent}%
-    loadingLanguage: '',
+    loadingLanguage: 'جارٍ تحميل نموذج اللغة… {percent}%',
     // Starting the OCR engine… {percent}%
-    startingEngine: '',
+    startingEngine: 'جارٍ تشغيل محرّك OCR… {percent}%',
     // Recognizing page {page} of {total}…
-    recognizing: '',
+    recognizing: 'جارٍ التعرّف على الصفحة {page} من {total}…',
     // Every page already has text, so there was nothing to recognise. Choose “OCR every page” to redo it.
-    allHaveText: '',
+    allHaveText:
+      'كل الصفحات تحتوي على نص بالفعل، فلم يكن هناك ما يُتعرَّف عليه. اختر «تشغيل OCR على كل صفحة» لإعادة التنفيذ.',
     // No text could be recognised. Check the language selection, and that pages are upright and not too blurry.
-    noText: '',
+    noText:
+      'تعذّر التعرّف على أي نص. تحقق من اختيار اللغة، ومن أن الصفحات مستقيمة وغير ضبابية أكثر من اللازم.',
     // Adding the searchable text layer…
-    addingLayer: '',
+    addingLayer: 'جارٍ إضافة طبقة النص القابلة للبحث…',
     recognisedDetail: {
       // zero: {count} pages recognised
-      zero: '',
+      zero: 'تم التعرّف على {count} صفحة',
       // one: {count} page recognised
-      one: '',
+      one: 'تم التعرّف على صفحة واحدة',
       // two: {count} pages recognised
-      two: '',
+      two: 'تم التعرّف على صفحتين',
       // few: {count} pages recognised
-      few: '',
+      few: 'تم التعرّف على {count} صفحات',
       // many: {count} pages recognised
-      many: '',
+      many: 'تم التعرّف على {count} صفحة',
       // other: {count} pages recognised
-      other: '',
+      other: 'تم التعرّف على {count} صفحة',
     },
   },
   pages: {
     // Pages
-    title: '',
+    title: 'الصفحات',
     // Page {page}
-    page: '',
+    page: 'الصفحة {page}',
     // no text
-    noText: '',
+    noText: 'بلا نص',
     // has text
-    hasText: '',
+    hasText: 'تحتوي على نص',
     // failed
-    failed: '',
+    failed: 'فشلت',
   },
   preview: {
     // The preview appears when recognition starts.
-    placeholder: '',
+    placeholder: 'تظهر المعاينة عند بدء التعرّف.',
     // ≥ 90% confident
-    high: '',
+    high: 'ثقة 90% فأكثر',
     // 70–90%
-    medium: '',
+    medium: '70–90%',
     // < 70% — check
-    low: '',
+    low: 'أقل من 70% — تحقق',
     // {text} — {percent}%
-    word: '',
+    word: '{text} — {percent}%',
   },
   text: {
     // Recognised text
-    title: '',
+    title: 'النص المُتعرَّف عليه',
     // Text scope
-    scope: '',
+    scope: 'نطاق النص',
     // Page {page}
-    thisPage: '',
+    thisPage: 'الصفحة {page}',
     // All pages
-    allPages: '',
+    allPages: 'جميع الصفحات',
     // This page already has text.
-    skippedPlaceholder: '',
+    skippedPlaceholder: 'تحتوي هذه الصفحة على نص بالفعل.',
     // Run OCR to see the text here.
-    emptyPlaceholder: '',
+    emptyPlaceholder: 'شغّل OCR لعرض النص هنا.',
     // Download text (.txt)
-    download: '',
+    download: 'تنزيل النص (.txt)',
     // --- Page {page} ---
-    pageMarker: '',
+    pageMarker: '--- الصفحة {page} ---',
   },
   result: {
     // Searchable PDF
-    title: '',
+    title: 'ملف PDF قابل للبحث',
     // Your searchable PDF is ready
-    ready: '',
+    ready: 'ملف PDF القابل للبحث جاهز',
     // {words} in {seconds} s. Pages look the same; the text can now be searched, selected and copied.
-    summary: '',
+    summary: '{words} في {seconds} ث. تبدو الصفحات كما هي؛ ويمكن الآن البحث في النص وتحديده ونسخه.',
   },
 };
 

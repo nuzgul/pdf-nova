@@ -4,186 +4,186 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/image-to-pdf.ts). Missing or '' keys fall back to English. */
 const imageToPdf: DeepPartial<WorkspaceMessages['image-to-pdf']> = {
   // images
-  defaultName: '',
+  defaultName: 'صور',
   pages: {
     // zero: {count} pages
-    zero: '',
+    zero: '{count} صفحة',
     // one: {count} page
-    one: '',
+    one: 'صفحة واحدة',
     // two: {count} pages
-    two: '',
+    two: 'صفحتان',
     // few: {count} pages
-    few: '',
+    few: '{count} صفحات',
     // many: {count} pages
-    many: '',
+    many: '{count} صفحة',
     // other: {count} pages
-    other: '',
+    other: '{count} صفحة',
   },
   images: {
     // Images
-    title: '',
+    title: 'الصور',
     items: {
       // zero: {count} items
-      zero: '',
+      zero: '{count} عنصر',
       // one: {count} item
-      one: '',
+      one: 'عنصر واحد',
       // two: {count} items
-      two: '',
+      two: 'عنصران',
       // few: {count} items
-      few: '',
+      few: '{count} عناصر',
       // many: {count} items
-      many: '',
+      many: '{count} عنصرًا',
       // other: {count} items
-      other: '',
+      other: '{count} عنصر',
     },
     // + Add Images
-    add: '',
+    add: '+ إضافة صور',
     // JPG, PNG, WebP, GIF or BMP
-    formats: '',
+    formats: 'JPG أو PNG أو WebP أو GIF أو BMP',
     // Order
-    order: '',
+    order: 'الترتيب',
     // Sort by name
-    sortByName: '',
+    sortByName: 'الفرز حسب الاسم',
     // Reverse order
-    reverse: '',
+    reverse: 'عكس الترتيب',
     // Remove all images
-    removeAll: '',
+    removeAll: 'إزالة جميع الصور',
     // Remove all
-    removeAllTitle: '',
+    removeAllTitle: 'إزالة الكل',
     // Images, in page order
-    listLabel: '',
+    listLabel: 'الصور بترتيب الصفحات',
     // Page {page} • {size}
-    rowMeta: '',
+    rowMeta: 'الصفحة {page} • {size}',
     // Total size
-    totalSize: '',
+    totalSize: 'الحجم الإجمالي',
     // {size} in this tab
-    inThisTab: '',
+    inThisTab: '{size} في علامة التبويب هذه',
   },
   empty: {
     // Choose images
-    choose: '',
+    choose: 'اختيار الصور',
     // or drop them here — they stay on your device
-    hint: '',
+    hint: 'أو أفلتها هنا — تبقى على جهازك',
   },
   preview: {
     // Page preview
-    title: '',
+    title: 'معاينة الصفحة',
     // Each image becomes one page. Drag images in the list to reorder.
-    intro: '',
+    intro: 'تصبح كل صورة صفحة واحدة. اسحب الصور في القائمة لإعادة ترتيبها.',
     // Page {page}: {name}
-    alt: '',
+    alt: 'الصفحة {page}: {name}',
     // Rotate page {page} clockwise
-    rotate: '',
+    rotate: 'تدوير الصفحة {page} باتجاه عقارب الساعة',
     // Rotate 90°
-    rotateTitle: '',
+    rotateTitle: 'تدوير 90°',
     // Page {page}
-    page: '',
+    page: 'الصفحة {page}',
     // {degrees}°
-    rotation: '',
+    rotation: '{degrees}°',
   },
   settings: {
     // Page Settings
-    title: '',
+    title: 'إعدادات الصفحة',
     // Page size
-    pageSize: '',
+    pageSize: 'حجم الصفحة',
     // Fit to image size
-    fit: '',
+    fit: 'ملاءمة حجم الصورة',
     // A4 (210 × 297 mm)
-    a4: '',
+    a4: 'A4 (210 × 297 mm)',
     // US Letter (8.5 × 11 in)
-    letter: '',
+    letter: 'US Letter (8.5 × 11 in)',
     // US Legal (8.5 × 14 in)
-    legal: '',
+    legal: 'US Legal (8.5 × 14 in)',
     // A3 (297 × 420 mm)
-    a3: '',
+    a3: 'A3 (297 × 420 mm)',
     // A5 (148 × 210 mm)
-    a5: '',
+    a5: 'A5 (148 × 210 mm)',
     // Orientation
-    orientation: '',
+    orientation: 'الاتجاه',
     // Auto
-    auto: '',
+    auto: 'تلقائي',
     // Portrait
-    portrait: '',
+    portrait: 'عمودي',
     // Landscape
-    landscape: '',
+    landscape: 'أفقي',
     // Image placement
-    placement: '',
+    placement: 'موضع الصورة',
     // Fit whole image
-    contain: '',
+    contain: 'ملاءمة الصورة كاملة',
     // Fill page
-    cover: '',
+    cover: 'ملء الصفحة',
     // Edges that don’t fit are cropped.
-    coverNote: '',
+    coverNote: 'تُقتص الحواف التي لا تتسع.',
     // Margin
-    margin: '',
+    margin: 'الهامش',
     // None
-    marginNone: '',
+    marginNone: 'بلا',
     // Small
-    marginSmall: '',
+    marginSmall: 'صغير',
     // Large
-    marginLarge: '',
+    marginLarge: 'كبير',
     // File name
-    fileName: '',
+    fileName: 'اسم الملف',
     // JPG and PNG images are embedded without recompression. Phone photos are rotated upright automatically.
-    note: '',
+    note: 'تُضمَّن صور JPG وPNG دون إعادة ضغط. تُدوَّر صور الهاتف تلقائيًا لتصبح مستقيمة.',
     // Create PDF ({pages})
-    run: '',
+    run: 'إنشاء PDF ({pages})',
   },
   steps: {
     // Add at least one image.
-    noImages: '',
+    noImages: 'أضف صورة واحدة على الأقل.',
     // Preparing image {n} of {total}…
-    preparing: '',
+    preparing: 'جارٍ تحضير الصورة {n} من {total}…',
     // “{name}” could not be read. Try re-saving it as JPG or PNG.
-    unreadable: '',
+    unreadable: 'تعذّرت قراءة «{name}». جرّب إعادة حفظها بصيغة JPG أو PNG.',
     // Creating PDF…
-    creating: '',
+    creating: 'جارٍ إنشاء PDF…',
   },
   scan: {
     // Capture and review
-    title: '',
+    title: 'الالتقاط والمراجعة',
     // Scan crop preview
-    previewAlt: '',
+    previewAlt: 'معاينة اقتصاص المسح',
     // Start your camera or import a photo. Pages stay on your device.
-    idle: '',
+    idle: 'شغّل الكاميرا أو استورد صورة. تبقى الصفحات على جهازك.',
     // Start camera
-    start: '',
+    start: 'تشغيل الكاميرا',
     // Stop camera
-    stop: '',
+    stop: 'إيقاف الكاميرا',
     // Import photo
-    importPhoto: '',
+    importPhoto: 'استيراد صورة',
     // Import scan photo
-    importLabel: '',
+    importLabel: 'استيراد صورة مسح ضوئي',
     // Crop top
-    cropTop: '',
+    cropTop: 'اقتصاص الأعلى',
     // Crop right
-    cropRight: '',
+    cropRight: 'اقتصاص اليمين',
     // Crop bottom
-    cropBottom: '',
+    cropBottom: 'اقتصاص الأسفل',
     // Crop left
-    cropLeft: '',
+    cropLeft: 'اقتصاص اليسار',
     // Contrast
-    contrast: '',
+    contrast: 'التباين',
     // {label}: {value}
-    labelValue: '',
+    labelValue: '{label}: {value}',
     // {value}%
-    percent: '',
+    percent: '{value}%',
     // {value}×
-    times: '',
+    times: '{value}×',
     // Scan contrast
-    contrastLabel: '',
+    contrastLabel: 'تباين المسح',
     // Grayscale scan
-    grayscale: '',
+    grayscale: 'مسح بتدرج رمادي',
     // Add scanned page
-    capture: '',
+    capture: 'إضافة الصفحة الممسوحة',
     // Manual edge crop and contrast. Perspective correction is not applied. Rotate and reorder captured pages below.
-    note: '',
+    note: 'اقتصاص يدوي للحواف وضبط للتباين. لا يتم تطبيق تصحيح المنظور. دوّر الصفحات الملتقطة وأعد ترتيبها أدناه.',
     // Camera access is unavailable. Allow camera access or import a photo below.
-    cameraUnavailable: '',
+    cameraUnavailable: 'الوصول إلى الكاميرا غير متاح. اسمح بالوصول إلى الكاميرا أو استورد صورة أدناه.',
     // The page could not be captured. Try another image.
-    captureFailed: '',
+    captureFailed: 'تعذّر التقاط الصفحة. جرّب صورة أخرى.',
     // This photo could not be decoded. Choose a JPG or PNG.
-    photoUnreadable: '',
+    photoUnreadable: 'تعذّر فك ترميز هذه الصورة. اختر ملف JPG أو PNG.',
   },
 };
 

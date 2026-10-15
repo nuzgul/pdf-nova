@@ -5,284 +5,285 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const split: DeepPartial<WorkspaceMessages['split']> = {
   header: {
     // Selected pages
-    selectedPages: '',
+    selectedPages: 'الصفحات المحددة',
     // {selected} of {total}
-    selectedOfTotal: '',
+    selectedOfTotal: '{selected} من {total}',
     // Output files
-    outputFiles: '',
+    outputFiles: 'ملفات المخرجات',
     // Reset selection
-    resetSelection: '',
+    resetSelection: 'إعادة تعيين التحديد',
   },
   strategy: {
     // Pages to Extract
-    titleExtract: '',
+    titleExtract: 'الصفحات المراد استخراجها',
     // Split Strategy
-    titleSplit: '',
+    titleSplit: 'استراتيجية التقسيم',
     // Split mode
-    modeLabel: '',
+    modeLabel: 'وضع التقسيم',
     // Ranges
-    modeRanges: '',
+    modeRanges: 'النطاقات',
     // Every N
-    modeEvery: '',
+    modeEvery: 'كل N',
     // Burst
-    modeBurst: '',
+    modeBurst: 'كل صفحة',
     // Odd / Even
-    modeOddEven: '',
+    modeOddEven: 'فردي / زوجي',
     // Pages
-    pages: '',
+    pages: 'الصفحات',
     // Ranges (one file per range)
-    ranges: '',
+    ranges: 'النطاقات (ملف لكل نطاق)',
     // e.g. 1-3, 5, 8-{last}
-    placeholder: '',
+    placeholder: 'مثل 1-3, 5, 8-{last}',
     // e.g. 1-3, 5, 8-10
-    placeholderEmpty: '',
+    placeholderEmpty: 'مثل 1-3, 5, 8-10',
     // Selected pages are saved into one new PDF.
-    hintExtract: '',
+    hintExtract: 'تُحفظ الصفحات المحددة في ملف PDF جديد واحد.',
     // Separate ranges with commas.
-    hintSplit: '',
+    hintSplit: 'افصل بين النطاقات بفواصل (,).',
     // {documents} • {pages}.
-    summary: '',
+    summary: '{documents} • {pages}.',
     // {documents} • {pages} ({leftOut}).
-    summaryLeftOut: '',
+    summaryLeftOut: '{documents} • {pages} ({leftOut}).',
     documents: {
       // zero: {count} output documents
-      zero: '',
+      zero: '{count} مستند ناتج',
       // one: {count} output document
-      one: '',
+      one: 'مستند ناتج واحد',
       // two: {count} output documents
-      two: '',
+      two: 'مستندان ناتجان',
       // few: {count} output documents
-      few: '',
+      few: '{count} مستندات ناتجة',
       // many: {count} output documents
-      many: '',
+      many: '{count} مستندًا ناتجًا',
       // other: {count} output documents
-      other: '',
+      other: '{count} مستند ناتج',
     },
     pagesSelected: {
       // zero: {count} pages selected
-      zero: '',
+      zero: '{count} صفحة محددة',
       // one: {count} page selected
-      one: '',
+      one: 'صفحة واحدة محددة',
       // two: {count} pages selected
-      two: '',
+      two: 'صفحتان محددتان',
       // few: {count} pages selected
-      few: '',
+      few: '{count} صفحات محددة',
       // many: {count} pages selected
-      many: '',
+      many: '{count} صفحة محددة',
       // other: {count} pages selected
-      other: '',
+      other: '{count} صفحة محددة',
     },
     leftOut: {
       // zero: {count} left out
-      zero: '',
+      zero: '{count} مستبعدة',
       // one: {count} left out
-      one: '',
+      one: 'واحدة مستبعدة',
       // two: {count} left out
-      two: '',
+      two: 'اثنتان مستبعدتان',
       // few: {count} left out
-      few: '',
+      few: '{count} مستبعدة',
       // many: {count} left out
-      many: '',
+      many: '{count} مستبعدة',
       // other: {count} left out
-      other: '',
+      other: '{count} مستبعدة',
     },
     // Quick presets
-    presets: '',
+    presets: 'إعدادات سريعة مسبقة',
     // All pages
-    presetAll: '',
+    presetAll: 'جميع الصفحات',
     // Odd pages
-    presetOdd: '',
+    presetOdd: 'الصفحات الفردية',
     // Even pages
-    presetEven: '',
+    presetEven: 'الصفحات الزوجية',
     // First page
-    presetFirst: '',
+    presetFirst: 'الصفحة الأولى',
     // Last page
-    presetLast: '',
+    presetLast: 'الصفحة الأخيرة',
     // Pages per file
-    pagesPerFile: '',
+    pagesPerFile: 'عدد الصفحات في كل ملف',
     createsFiles: {
       // zero: Creates {count} files.
-      zero: '',
+      zero: 'ينشئ {count} ملف.',
       // one: Creates {count} file.
-      one: '',
+      one: 'ينشئ ملفًا واحدًا.',
       // two: Creates {count} files.
-      two: '',
+      two: 'ينشئ ملفين.',
       // few: Creates {count} files.
-      few: '',
+      few: 'ينشئ {count} ملفات.',
       // many: Creates {count} files.
-      many: '',
+      many: 'ينشئ {count} ملفًا.',
       // other: Creates {count} files.
-      other: '',
+      other: 'ينشئ {count} ملف.',
     },
     // Every page becomes its own PDF.
-    burst: '',
+    burst: 'تصبح كل صفحة ملف PDF مستقلًا.',
     // Every page becomes its own PDF — {files}.
-    burstCount: '',
+    burstCount: 'تصبح كل صفحة ملف PDF مستقلًا — {files}.',
     burstFiles: {
       // zero: {count} files
-      zero: '',
+      zero: '{count} ملف',
       // one: {count} file
-      one: '',
+      one: 'ملف واحد',
       // two: {count} files
-      two: '',
+      two: 'ملفان',
       // few: {count} files
-      few: '',
+      few: '{count} ملفات',
       // many: {count} files
-      many: '',
+      many: '{count} ملفًا',
       // other: {count} files
-      other: '',
+      other: '{count} ملف',
     },
     // Creates two PDFs: one with the odd pages and one with the even pages — handy for fixing duplex scans.
-    oddEven: '',
+    oddEven:
+      'ينشئ ملفين بصيغة PDF: أحدهما للصفحات الفردية والآخر للصفحات الزوجية — مفيد لتصحيح المسح الضوئي على الوجهين.',
     // File naming
-    naming: '',
+    naming: 'تسمية الملفات',
     // Tokens: {tokens} — e.g. {example}
-    namingHint: '',
+    namingHint: 'الرموز: {tokens} — مثل {example}',
     // {name}_part_{n}
-    patternSplit: '',
+    patternSplit: '{name}_جزء_{n}',
     // {name}_pages_{pages}
-    patternExtract: '',
+    patternExtract: '{name}_صفحات_{pages}',
     // document
-    defaultName: '',
+    defaultName: 'مستند',
     // split
-    suffixZip: '',
+    suffixZip: 'مقسم',
     // Lossless extraction
-    lossless: '',
+    lossless: 'استخراج دون فقد',
     // Pages are copied as-is — fonts, images and colour profiles are preserved.
-    losslessHint: '',
+    losslessHint: 'تُنسخ الصفحات كما هي — تُحفظ الخطوط والصور وملفات تعريف الألوان.',
   },
   inspector: {
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
     // Page Layout Inspector
-    title: '',
+    title: 'فاحص تخطيط الصفحات',
     // Click pages to include or exclude them.
-    hintEditable: '',
+    hintEditable: 'انقر على الصفحات لتضمينها أو استبعادها.',
     // Preview of the files that will be created.
-    hintPreview: '',
+    hintPreview: 'معاينة للملفات التي سيتم إنشاؤها.',
     // Select all
-    selectAll: '',
+    selectAll: 'تحديد الكل',
     // Invert
-    invert: '',
+    invert: 'عكس التحديد',
     // Part {n} ({pages})
-    partRange: '',
+    partRange: 'الجزء {n} ({pages})',
     // Part {n}
-    part: '',
+    part: 'الجزء {n}',
     moreParts: {
       // zero: +{count} more
-      zero: '',
+      zero: '+{count} جزء إضافي',
       // one: +{count} more
-      one: '',
+      one: '+جزء إضافي واحد',
       // two: +{count} more
-      two: '',
+      two: '+جزءان إضافيان',
       // few: +{count} more
-      few: '',
+      few: '+{count} أجزاء إضافية',
       // many: +{count} more
-      many: '',
+      many: '+{count} جزءًا إضافيًا',
       // other: +{count} more
-      other: '',
+      other: '+{count} جزء إضافي',
     },
   },
   manifest: {
     // Output
-    titleExtract: '',
+    titleExtract: 'المخرجات',
     // Extraction Manifest
-    titleSplit: '',
+    titleSplit: 'بيان الاستخراج',
     // Ready
-    ready: '',
+    ready: 'جاهز',
     // Choose pages to see the files that will be created.
-    emptyWithFile: '',
+    emptyWithFile: 'اختر الصفحات لعرض الملفات التي سيتم إنشاؤها.',
     // Open a PDF to plan your split.
-    emptyNoFile: '',
+    emptyNoFile: 'افتح ملف PDF لتخطيط التقسيم.',
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     // {pages} ({list})
-    pagesList: '',
+    pagesList: '{pages} ({list})',
     moreFiles: {
       // zero: …and {count} more files
-      zero: '',
+      zero: '…و{count} ملف إضافي',
       // one: …and {count} more file
-      one: '',
+      one: '…وملف إضافي واحد',
       // two: …and {count} more files
-      two: '',
+      two: '…وملفان إضافيان',
       // few: …and {count} more files
-      few: '',
+      few: '…و{count} ملفات إضافية',
       // many: …and {count} more files
-      many: '',
+      many: '…و{count} ملفًا إضافيًا',
       // other: …and {count} more files
-      other: '',
+      other: '…و{count} ملف إضافي',
     },
     // Split complete — ZIP downloaded
-    resultZip: '',
+    resultZip: 'اكتمل التقسيم — تم تنزيل ملف ZIP',
     // Your PDF is ready
-    resultPdf: '',
+    resultPdf: 'ملف PDF جاهز',
     runZip: {
       // zero: Split & Download ZIP ({count} PDFs)
-      zero: '',
+      zero: 'تقسيم وتنزيل ZIP ({count} ملف PDF)',
       // one: Split & Download ZIP ({count} PDF)
-      one: '',
+      one: 'تقسيم وتنزيل ZIP (ملف PDF واحد)',
       // two: Split & Download ZIP ({count} PDFs)
-      two: '',
+      two: 'تقسيم وتنزيل ZIP (ملفا PDF)',
       // few: Split & Download ZIP ({count} PDFs)
-      few: '',
+      few: 'تقسيم وتنزيل ZIP ({count} ملفات PDF)',
       // many: Split & Download ZIP ({count} PDFs)
-      many: '',
+      many: 'تقسيم وتنزيل ZIP ({count} ملف PDF)',
       // other: Split & Download ZIP ({count} PDFs)
-      other: '',
+      other: 'تقسيم وتنزيل ZIP ({count} ملف PDF)',
     },
     // Extract & Download PDF
-    runExtract: '',
+    runExtract: 'استخراج وتنزيل PDF',
     // Split & Download PDF
-    runSplit: '',
+    runSplit: 'تقسيم وتنزيل PDF',
   },
   steps: {
     // Select at least one page.
-    noPages: '',
+    noPages: 'حدّد صفحة واحدة على الأقل.',
     // Reading file…
-    reading: '',
+    reading: 'جارٍ قراءة الملف…',
     // Extracting pages…
-    extracting: '',
+    extracting: 'جارٍ استخراج الصفحات…',
     creating: {
       // zero: Creating {count} documents…
-      zero: '',
+      zero: 'جارٍ إنشاء {count} مستند…',
       // one: Creating {count} document…
-      one: '',
+      one: 'جارٍ إنشاء مستند واحد…',
       // two: Creating {count} documents…
-      two: '',
+      two: 'جارٍ إنشاء مستندين…',
       // few: Creating {count} documents…
-      few: '',
+      few: 'جارٍ إنشاء {count} مستندات…',
       // many: Creating {count} documents…
-      many: '',
+      many: 'جارٍ إنشاء {count} مستندًا…',
       // other: Creating {count} documents…
-      other: '',
+      other: 'جارٍ إنشاء {count} مستند…',
     },
     // Packing ZIP…
-    packing: '',
+    packing: 'جارٍ تجميع ملف ZIP…',
     zipDetail: {
       // zero: {count} PDFs
-      zero: '',
+      zero: '{count} ملف PDF',
       // one: {count} PDF
-      one: '',
+      one: 'ملف PDF واحد',
       // two: {count} PDFs
-      two: '',
+      two: 'ملفا PDF',
       // few: {count} PDFs
-      few: '',
+      few: '{count} ملفات PDF',
       // many: {count} PDFs
-      many: '',
+      many: '{count} ملف PDF',
       // other: {count} PDFs
-      other: '',
+      other: '{count} ملف PDF',
     },
   },
 };

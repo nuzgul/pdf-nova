@@ -4,72 +4,72 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/pdf-convert.ts). Missing or '' keys fall back to English. */
 const pdfConvert: DeepPartial<WorkspaceMessages['pdf-convert']> = {
   // Choose a PDF
-  choosePdf: '',
+  choosePdf: 'اختيار ملف PDF',
   // OCR PDF
-  ocrPdf: '',
+  ocrPdf: 'OCR لملف PDF',
   // Go to OCR PDF
-  goToOcr: '',
+  goToOcr: 'الانتقال إلى OCR لملف PDF',
   // This PDF could not be opened.
-  unreadable: '',
+  unreadable: 'تعذّر فتح ملف PDF هذا.',
   pageCount: {
     // zero: {count} pages
-    zero: '',
+    zero: '{count} صفحة',
     // one: {count} page
-    one: '',
+    one: 'صفحة واحدة',
     // two: {count} pages
-    two: '',
+    two: 'صفحتين',
     // few: {count} pages
-    few: '',
+    few: '{count} صفحات',
     // many: {count} pages
-    many: '',
+    many: '{count} صفحة',
     // other: {count} pages
-    other: '',
+    other: '{count} صفحة',
   },
   // No text found
-  noTextTitle: '',
+  noTextTitle: 'لم يُعثر على نص',
   // Conversion settings
-  settingsTitle: '',
+  settingsTitle: 'إعدادات التحويل',
   steps: {
     // Opening PDF…
-    opening: '',
+    opening: 'جارٍ فتح PDF…',
     // Reading page {done} of {total}…
-    readingPage: '',
+    readingPage: 'جارٍ قراءة الصفحة {done} من {total}…',
     // Reading the PDF…
-    readingPdf: '',
+    readingPdf: 'جارٍ قراءة ملف PDF…',
     // Uploading and converting…
-    uploading: '',
+    uploading: 'جارٍ الرفع والتحويل…',
   },
   engine: {
     // Engine
-    heading: '',
+    heading: 'المحرّك',
     // Conversion engine
-    label: '',
+    label: 'محرّك التحويل',
     // This device
-    device: '',
+    device: 'هذا الجهاز',
     // High fidelity
-    cloud: '',
+    cloud: 'عالي الدقة',
     // Converted on our server. The upload is deleted after conversion.
-    convertedOnServer: '',
+    convertedOnServer: 'تم التحويل على خادمنا. يُحذف الملف المرفوع بعد التحويل.',
   },
   pages: {
     // Pages
-    heading: '',
+    heading: 'الصفحات',
     // Pages to convert
-    convertLabel: '',
+    convertLabel: 'الصفحات المراد تحويلها',
     // All pages
-    all: '',
+    all: 'جميع الصفحات',
     // All pages ({count})
-    allCount: '',
+    allCount: 'جميع الصفحات ({count})',
     // Custom range
-    custom: '',
+    custom: 'نطاق مخصص',
     // Page range
-    pageRange: '',
+    pageRange: 'نطاق الصفحات',
     // Pages {pages}
-    selected: '',
+    selected: 'الصفحات {pages}',
     // e.g. 1-{last}
-    example: '',
+    example: 'مثل 1-{last}',
     // e.g. 1
-    exampleOne: '',
+    exampleOne: 'مثل 1',
   },
 };
 

@@ -5,65 +5,66 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const compare: DeepPartial<WorkspaceMessages['compare']> = {
   files: {
     // Original and revised PDFs
-    title: '',
+    title: 'ملفا PDF الأصلي والمعدَّل',
     // Add PDFs to compare
-    add: '',
+    add: 'أضف ملفات PDF للمقارنة',
     // Original
-    original: '',
+    original: 'الأصلي',
     // Revised
-    revised: '',
+    revised: 'المعدَّل',
   },
   settings: {
     // Comparison settings
-    title: '',
+    title: 'إعدادات المقارنة',
     // Ignore whitespace differences
-    ignoreWhitespace: '',
+    ignoreWhitespace: 'تجاهل فروق المسافات البيضاء',
     // Text comparison by page number. Images, typography and page movement are not compared. Scans need OCR first.
-    note: '',
+    note: 'مقارنة النص حسب رقم الصفحة. لا تتم مقارنة الصور والخطوط وانتقال الصفحات. تحتاج الملفات الممسوحة ضوئيًا إلى OCR أولًا.',
     // Compare PDFs
-    run: '',
+    run: 'مقارنة ملفات PDF',
   },
   steps: {
     // Reading document {doc}: {done} / {total} pages
-    reading: '',
+    reading: 'جارٍ قراءة المستند {doc}: {done} / {total} صفحة',
     // Comparing page {page}…
-    comparing: '',
+    comparing: 'جارٍ مقارنة الصفحة {page}…',
     // A document has no selectable text. Run OCR PDF on scanned documents first.
-    noText: '',
+    noText:
+      'لا يحتوي أحد المستندات على نص قابل للتحديد. شغّل «OCR لملف PDF» على المستندات الممسوحة ضوئيًا أولًا.',
     // Compare supports up to three million text characters per document. Split larger documents first.
-    tooLong: '',
+    tooLong: 'تدعم المقارنة ما يصل إلى ثلاثة ملايين حرف نصي لكل مستند. قسّم المستندات الأكبر أولًا.',
   },
   results: {
     title: {
       // zero: {count} pages with text changes
-      zero: '',
+      zero: '{count} صفحة بها تغييرات نصية',
       // one: {count} page with text changes
-      one: '',
+      one: 'صفحة واحدة بها تغييرات نصية',
       // two: {count} pages with text changes
-      two: '',
+      two: 'صفحتان بهما تغييرات نصية',
       // few: {count} pages with text changes
-      few: '',
+      few: '{count} صفحات بها تغييرات نصية',
       // many: {count} pages with text changes
-      many: '',
+      many: '{count} صفحة بها تغييرات نصية',
       // other: {count} pages with text changes
-      other: '',
+      other: '{count} صفحة بها تغييرات نصية',
     },
     // Comparison page
-    pageLabel: '',
+    pageLabel: 'صفحة المقارنة',
     // Page {page} — changed
-    changed: '',
+    changed: 'الصفحة {page} — معدَّلة',
     // Page {page} — unchanged
-    unchanged: '',
+    unchanged: 'الصفحة {page} — دون تغيير',
     // Download change report
-    download: '',
+    download: 'تنزيل تقرير التغييرات',
     // comparison
-    reportName: '',
+    reportName: 'مقارنة',
     // This page has a large changed section; that section is shown as a complete replacement.
-    coarse: '',
+    coarse: 'تحتوي هذه الصفحة على قسم كبير تغيّر؛ يُعرض هذا القسم بصفته استبدالًا كاملًا.',
     // Original text
-    originalText: '',
+    originalText: 'النص الأصلي',
     // Revised text
-    revisedText: '',
+    revisedText: 'النص المعدَّل',
   },
 };
 

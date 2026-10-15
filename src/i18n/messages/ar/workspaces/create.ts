@@ -5,87 +5,87 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const create: DeepPartial<WorkspaceMessages['create']> = {
   templates: {
     // Template library
-    title: '',
+    title: 'مكتبة القوالب',
     // blank
-    blank: '',
+    blank: 'فارغ',
     // letter
-    letter: '',
+    letter: 'رسالة',
     // resume
-    resume: '',
+    resume: 'سيرة ذاتية',
     // report
-    report: '',
+    report: 'تقرير',
     // invoice
-    invoice: '',
+    invoice: 'فاتورة',
     // Five local starting layouts. No account or cloud storage required.
-    note: '',
+    note: 'خمسة تخطيطات محلية للبدء. لا حاجة إلى حساب أو تخزين سحابي.',
   },
   preview: {
     // Document preview
-    title: '',
+    title: 'معاينة المستند',
     // Choose a template, enter your details and preview your PDF.
-    empty: '',
+    empty: 'اختر قالبًا، وأدخل بياناتك، ثم عاين ملف PDF الخاص بك.',
     // Previous page
-    previous: '',
+    previous: 'الصفحة السابقة',
     // Next page
-    next: '',
+    next: 'الصفحة التالية',
     // Page {page} of {count}
-    pageOf: '',
+    pageOf: 'الصفحة {page} من {count}',
     // Created PDF page {page}
-    thumbnail: '',
+    thumbnail: 'صفحة ملف PDF المُنشأ {page}',
     // Settings changed. Update preview to see the new PDF.
-    stale: '',
+    stale: 'تغيّرت الإعدادات. حدّث المعاينة لرؤية ملف PDF الجديد.',
   },
   settings: {
     // Document settings
-    title: '',
+    title: 'إعدادات المستند',
     // Document title
-    documentTitle: '',
+    documentTitle: 'عنوان المستند',
     // Subtitle / contact details
-    subtitle: '',
+    subtitle: 'العنوان الفرعي / بيانات الاتصال',
     // Page size
-    pageSize: '',
+    pageSize: 'حجم الصفحة',
     // A4
-    sizeA4: '',
+    sizeA4: 'A4',
     // US Letter
-    sizeLetter: '',
+    sizeLetter: 'US Letter',
     // Accent color
-    accent: '',
+    accent: 'لون التمييز',
     // Document content
-    content: '',
+    content: 'محتوى المستند',
     // Seller, recipient and payment details
-    contentInvoice: '',
+    contentInvoice: 'بيانات البائع والمستلم والدفع',
     // Start a line with # for a section heading. Long documents paginate automatically.
-    contentHint: '',
+    contentHint: 'ابدأ السطر بالرمز # لإنشاء عنوان قسم. تُقسَّم المستندات الطويلة إلى صفحات تلقائيًا.',
     // Your letter
-    defaultTitle: '',
+    defaultTitle: 'رسالتك',
     // document
-    defaultName: '',
+    defaultName: 'مستند',
     // Update preview
-    update: '',
+    update: 'تحديث المعاينة',
     // Create & Download PDF
-    create: '',
+    create: 'إنشاء وتنزيل PDF',
   },
   invoice: {
     // Invoice number
-    number: '',
+    number: 'رقم الفاتورة',
     // Currency code
-    currency: '',
+    currency: 'رمز العملة',
     // Item {n}
-    item: '',
+    item: 'البند {n}',
     // description {n}
-    description: '',
+    description: 'الوصف {n}',
     // quantity {n}
-    quantity: '',
+    quantity: 'الكمية {n}',
     // price {n}
-    price: '',
+    price: 'السعر {n}',
     // Remove item {n}
-    remove: '',
+    remove: 'إزالة البند {n}',
     // Add invoice item
-    add: '',
+    add: 'إضافة بند فاتورة',
   },
   steps: {
     // Creating your PDF…
-    creating: '',
+    creating: 'جارٍ إنشاء ملف PDF…',
   },
 };
 

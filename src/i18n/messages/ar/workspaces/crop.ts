@@ -5,111 +5,111 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const crop: DeepPartial<WorkspaceMessages['crop']> = {
   margins: {
     // Measurement unit
-    title: '',
+    title: 'وحدة القياس',
     // Unit
-    unitLabel: '',
+    unitLabel: 'الوحدة',
     // mm
-    unitMm: '',
+    unitMm: 'mm',
     // in
-    unitIn: '',
+    unitIn: 'in',
     // pt
-    unitPt: '',
+    unitPt: 'pt',
     // Presets
-    presets: '',
+    presets: 'إعدادات مسبقة',
     // Auto-detect content
-    autoDetect: '',
+    autoDetect: 'اكتشاف المحتوى تلقائيًا',
     // Detecting…
-    detecting: '',
+    detecting: 'جارٍ الاكتشاف…',
     // Trim {mm} mm from every edge
-    trim: '',
+    trim: 'قصّ {mm} mm من كل حافة',
     // No content found on this page to crop around.
-    nothingFound: '',
+    nothingFound: 'لم يُعثر على محتوى في هذه الصفحة لاقتصاصها حوله.',
     // Margins
-    heading: '',
+    heading: 'الهوامش',
     // Linked
-    linked: '',
+    linked: 'مرتبطة',
     // Independent
-    independent: '',
+    independent: 'مستقلة',
     // Top
-    top: '',
+    top: 'الأعلى',
     // Bottom
-    bottom: '',
+    bottom: 'الأسفل',
     // Left
-    left: '',
+    left: 'اليسار',
     // Right
-    right: '',
+    right: 'اليمين',
   },
   preview: {
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
     // Reset bounds
-    reset: '',
+    reset: 'إعادة تعيين الحدود',
   },
   scope: {
     // Application scope
-    title: '',
+    title: 'نطاق التطبيق',
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     // Pages to crop
-    label: '',
+    label: 'الصفحات المراد اقتصاصها',
     // Current page only (page {page})
-    current: '',
+    current: 'الصفحة الحالية فقط (الصفحة {page})',
     // All pages
-    all: '',
+    all: 'جميع الصفحات',
     // All pages ({count})
-    allCount: '',
+    allCount: 'جميع الصفحات ({count})',
     // Odd pages only
-    odd: '',
+    odd: 'الصفحات الفردية فقط',
     // Even pages only
-    even: '',
+    even: 'الصفحات الزوجية فقط',
     // Custom range
-    custom: '',
+    custom: 'نطاق مخصص',
     // Pages
-    pagesField: '',
+    pagesField: 'الصفحات',
     // e.g. 1-8, 12
-    placeholder: '',
+    placeholder: 'مثل 1-8, 12',
     // Sets the PDF crop box — lossless and reversible
-    lossless: '',
+    lossless: 'يحدد مربع الاقتصاص في PDF — دون فقد وقابل للتراجع',
     // Hidden content is not deleted (use Redact for that)
-    hiddenNote: '',
+    hiddenNote: 'لا يُحذف المحتوى المخفي (استخدم تنقيح ملف PDF لذلك)',
     // Apply Crop & Download
-    run: '',
+    run: 'تطبيق الاقتصاص والتنزيل',
   },
   steps: {
     // Choose at least one page to crop.
-    noPages: '',
+    noPages: 'اختر صفحة واحدة على الأقل للاقتصاص.',
     // Set a crop margin first — drag the edges of the box or enter values.
-    noMargin: '',
+    noMargin: 'حدّد هامش الاقتصاص أولًا — اسحب حواف المربع أو أدخل القيم.',
     // Reading file…
-    reading: '',
+    reading: 'جارٍ قراءة الملف…',
     cropping: {
       // zero: Cropping {count} pages…
-      zero: '',
+      zero: 'جارٍ اقتصاص {count} صفحة…',
       // one: Cropping {count} page…
-      one: '',
+      one: 'جارٍ اقتصاص صفحة واحدة…',
       // two: Cropping {count} pages…
-      two: '',
+      two: 'جارٍ اقتصاص صفحتين…',
       // few: Cropping {count} pages…
-      few: '',
+      few: 'جارٍ اقتصاص {count} صفحات…',
       // many: Cropping {count} pages…
-      many: '',
+      many: 'جارٍ اقتصاص {count} صفحة…',
       // other: Cropping {count} pages…
-      other: '',
+      other: 'جارٍ اقتصاص {count} صفحة…',
     },
     // cropped
-    suffixCropped: '',
+    suffixCropped: 'مقتص',
   },
 };
 
