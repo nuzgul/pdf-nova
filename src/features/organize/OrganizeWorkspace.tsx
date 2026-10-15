@@ -31,11 +31,17 @@ import { useSortable } from '@/features/workspace/useSortable';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
+import { plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/organize';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
-import { formatIndices, parsePageSelection } from '@/lib/pdf/ranges';
+import { formatIndices, type PageRangeError, parsePageSelection } from '@/lib/pdf/ranges';
 import { cn } from '@/lib/utils/cn';
-import { baseName, formatBytes, pluralize } from '@/lib/utils/format';
+import { baseName, formatBytes } from '@/lib/utils/format';
 
 interface PageEntry {
   id: string;
@@ -59,6 +65,10 @@ let dup = 0;
  * Studio" (5f52b5f7270a42b39f4e1a3e4406836d).
  */
 export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale, m } = useI18n();
+  const t = useWorkspaceMessages('organize', en);
+  const errors = useScopedMessages('errors');
+  const count = (message: Parameters<typeof plural>[1], n: number) => plural(locale, message, n);
   const { files, add, clear, remove } = useWorkFiles({ slug, kind: 'pdf', multiple: true });
   const insertId = useId();
   const [edits, setEdits] = useState<{ pages: PageEntry[]; seen: string[] }>({ pages: [], seen: [] });
@@ -68,13 +78,16 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
   const [pageSize, setPageSize] = useState<'original' | 'a4' | 'letter'>('original');
   const [stripMetadata, setStripMetadata] = useState(false);
   const [deleteInput, setDeleteInput] = useState('');
-  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<PageRangeError | null>(null);
   const task = useTask<{ files: ResultFile[]; checksum: string }>();
 
   const ready = files.filter((f) => f.status === 'ready');
   const fileById = useMemo(() => new Map(files.map((f) => [f.id, f])), [files]);
   const main = files[0];
-  const problem = fileProblem(files.find((f) => f.status === 'encrypted' || f.status === 'invalid'));
+  const problem = fileProblem(
+    files.find((f) => f.status === 'encrypted' || f.status === 'invalid'),
+    m.workspace.sourceFile,
+  );
 
   // Pages = explicit edits + pages of newly added files (appended in order).
   const pages = useMemo(() => {
@@ -165,7 +178,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
       setDeleteError(null);
       setDeleteInput('');
     } catch (err) {
-      setDeleteError((err as Error).message);
+      setDeleteError(err as PageRangeError);
     }
   }
 
@@ -178,34 +191,34 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
   async function exportPdf(onlySelected: boolean) {
     const plan = onlySelected ? selectedPages : pages;
     await task.run(async (step, signal) => {
-      if (plan.length === 0) throw new UserFacingError('There are no pages to save.');
-      step('Reading files…');
+      if (plan.length === 0) throw new UserFacingError(t.steps.noPages);
+      step(t.steps.reading);
       const used = [...new Set(plan.map((p) => p.fileId))];
       const sources = await Promise.all(used.map((id) => fileBytes(fileById.get(id)!.file)));
-      step(`Assembling ${pluralize(plan.length, 'page')}…`);
+      step(count(t.steps.assembling, plan.length));
       let bytes = await runPdfTask(
         'assemble',
         sources,
         plan.map((p) => ({ source: used.indexOf(p.fileId), index: p.index, rotate: p.rotation })),
       );
       if (pageSize !== 'original') {
-        step('Standardising page size…');
+        step(t.steps.resizing);
         bytes = await runPdfTask('resize', bytes, { size: pageSize });
       }
       if (stripMetadata) {
-        step('Removing metadata…');
+        step(t.steps.removingMetadata);
         bytes = await runPdfTask('updateMetadata', bytes, { removeAll: true });
       }
       const checksum = await sha256Hex(bytes);
       const suffix = onlySelected
-        ? 'extract'
+        ? t.steps.suffixExtract
         : slug === 'rotate-pdf'
-          ? 'rotated'
+          ? t.steps.suffixRotated
           : slug === 'delete-pdf-pages'
-            ? 'edited'
-            : 'organized';
-      const name = outputName(`${main ? baseName(main.file.name) : 'document'}_${suffix}`, 'pdf');
-      const file = { name, blob: pdfBlob(bytes), detail: pluralize(plan.length, 'page') };
+            ? t.steps.suffixEdited
+            : t.steps.suffixOrganized;
+      const name = outputName(`${main ? baseName(main.file.name) : t.steps.defaultName}_${suffix}`, 'pdf');
+      const file = { name, blob: pdfBlob(bytes), detail: count(t.steps.pages, plan.length) };
       if (signal.aborted) return undefined as never;
       await commitActiveDocument(new File([file.blob], name, { type: 'application/pdf' }), slug);
       markSessionSaved();
@@ -228,7 +241,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
     return (
       <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
         <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-          <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
+          <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label={t.choose} />
         </div>
       </div>
     );
@@ -247,8 +260,11 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
               {main.file.name}
             </p>
             <p className="text-body-sm text-on-surface-variant">
-              {pluralize(pages.length, 'page')} in output • {pluralize(ready.length, 'source file')} •{' '}
-              {formatBytes(sourceSize)}
+              {fmt(t.header.summary, {
+                pages: count(t.header.pages, pages.length),
+                files: count(t.header.files, ready.length),
+                size: formatBytes(sourceSize, locale),
+              })}
             </p>
           </div>
         </div>
@@ -258,7 +274,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
             onClick={reset}
             className="rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-primary hover:bg-surface-container-high"
           >
-            Start over
+            {t.header.startOver}
           </button>
           <button
             type="button"
@@ -267,7 +283,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
             className="inline-flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-primary disabled:opacity-50"
           >
             <SvgIcon d={ic_download} size={18} />
-            Save PDF
+            {t.header.save}
           </button>
         </div>
       </div>
@@ -275,7 +291,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
       {/* Toolbar */}
       <div
         role="toolbar"
-        aria-label="Page actions"
+        aria-label={t.toolbar.label}
         className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-container-lowest p-2 shadow-sm"
       >
         <div className="flex items-center rounded-lg bg-surface-container-low p-0.5">
@@ -284,7 +300,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
             className={toolbarButton}
             onClick={() => setSelected(new Set(pages.map((p) => p.id)))}
           >
-            Select all ({pages.length})
+            {fmt(t.toolbar.selectAll, { count: pages.length })}
           </button>
           <button
             type="button"
@@ -292,22 +308,22 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
             onClick={() => setSelected(new Set())}
             disabled={!selected.size}
           >
-            Clear
+            {t.toolbar.clear}
           </button>
           <button
             type="button"
             className={toolbarButton}
             onClick={() => setSelected(new Set(pages.filter((p) => !selected.has(p.id)).map((p) => p.id)))}
           >
-            Invert
+            {t.toolbar.invert}
           </button>
         </div>
         <button
           type="button"
           className={toolbarButton}
           onClick={() => rotate(-90)}
-          aria-label={selected.size ? 'Rotate selected pages left' : 'Rotate all pages left'}
-          title="Rotate left"
+          aria-label={selected.size ? t.toolbar.rotateLeftSelected : t.toolbar.rotateLeftAll}
+          title={t.toolbar.rotateLeftTitle}
         >
           <SvgIcon d={ic_rotate_left} size={18} />
         </button>
@@ -315,8 +331,8 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
           type="button"
           className={toolbarButton}
           onClick={() => rotate(90)}
-          aria-label={selected.size ? 'Rotate selected pages right' : 'Rotate all pages right'}
-          title="Rotate right"
+          aria-label={selected.size ? t.toolbar.rotateRightSelected : t.toolbar.rotateRightAll}
+          title={t.toolbar.rotateRightTitle}
         >
           <SvgIcon d={ic_rotate_right} size={18} />
         </button>
@@ -325,8 +341,8 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
           className={toolbarButton}
           onClick={duplicateSelected}
           disabled={!selected.size}
-          aria-label="Duplicate selected pages"
-          title="Duplicate"
+          aria-label={t.toolbar.duplicate}
+          title={t.toolbar.duplicateTitle}
         >
           <SvgIcon d={ic_content_copy} size={18} />
         </button>
@@ -336,7 +352,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
           disabled={!selected.size}
           className="inline-flex h-8 items-center gap-1 rounded-lg bg-error-container/60 px-2 text-label-md font-semibold text-on-error-container transition-colors hover:bg-error-container disabled:opacity-40"
         >
-          <SvgIcon d={ic_delete} size={18} /> Delete ({selected.size})
+          <SvgIcon d={ic_delete} size={18} /> {fmt(t.toolbar.delete, { count: selected.size })}
         </button>
         <button
           type="button"
@@ -344,7 +360,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
           onClick={() => exportPdf(true)}
           disabled={!selected.size || task.running}
         >
-          <SvgIcon d={ic_download} size={18} /> Extract selected
+          <SvgIcon d={ic_download} size={18} /> {t.toolbar.extractSelected}
         </button>
         <label
           htmlFor={insertId}
@@ -353,7 +369,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
             'cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-container',
           )}
         >
-          <SvgIcon d={ic_add} size={18} /> Insert PDF
+          <SvgIcon d={ic_add} size={18} /> {t.toolbar.insert}
           <input
             id={insertId}
             type="file"
@@ -366,16 +382,16 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
             }}
           />
         </label>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="text-label-sm text-on-surface-variant">Density:</span>
+        <div className="ms-auto flex items-center gap-2">
+          <span className="text-label-sm text-on-surface-variant">{t.toolbar.density}</span>
           <Segmented<Density>
-            label="Thumbnail size"
+            label={t.toolbar.thumbnailSize}
             value={density}
             onChange={setDensity}
             options={[
-              { value: 'large', label: 'Large' },
-              { value: 'medium', label: 'Medium' },
-              { value: 'small', label: 'Small' },
+              { value: 'large', label: t.toolbar.large },
+              { value: 'medium', label: t.toolbar.medium },
+              { value: 'small', label: t.toolbar.small },
             ]}
           />
         </div>
@@ -385,11 +401,10 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
         <div className="flex flex-col gap-3 lg:col-span-9">
           <p className="flex items-center gap-2 rounded-xl bg-surface-container-high px-3 py-2 text-body-sm text-on-surface">
             <SvgIcon d={ic_pan_tool} size={18} className="text-primary" />
-            Drag the handle on a page to reorder it (or focus it and use the arrow keys). Shift-click to
-            select a range.
+            {t.grid.hint}
           </p>
           {problem && <ErrorNotice message={problem} />}
-          <ul className={cn('grid gap-3', DENSITY[density])} aria-label="Pages in output order">
+          <ul className={cn('grid gap-3', DENSITY[density])} aria-label={t.grid.listLabel}>
             {pages.map((p, i) => {
               const file = fileById.get(p.fileId)!;
               const isSelected = selected.has(p.id);
@@ -411,13 +426,13 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                         onChange={() => {}}
                         onClick={(e) => toggle(p.id, e.shiftKey)}
                         className="h-4 w-4 accent-primary"
-                        aria-label={`Select page ${i + 1}`}
+                        aria-label={fmt(t.grid.select, { n: i + 1 })}
                       />
-                      P. {String(i + 1).padStart(2, '0')}
+                      {fmt(t.grid.position, { n: String(i + 1).padStart(2, '0') })}
                     </label>
                     <button
                       type="button"
-                      aria-label={`Move page ${i + 1}. Use arrow keys to reorder.`}
+                      aria-label={fmt(t.grid.move, { n: i + 1 })}
                       className="cursor-grab rounded p-0.5 text-outline-variant hover:text-on-surface-variant active:cursor-grabbing"
                       {...sortable.handleProps(i)}
                     >
@@ -429,12 +444,12 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                     pageNumber={p.index + 1}
                     rotation={p.rotation}
                     width={density === 'large' ? 260 : density === 'medium' ? 170 : 120}
-                    label={`Page ${i + 1} (source page ${p.index + 1})`}
+                    label={fmt(t.grid.thumbnail, { n: i + 1, source: p.index + 1 })}
                     overlay={
                       <div className="absolute inset-x-0 bottom-0 flex justify-center gap-1 bg-gradient-to-t from-on-surface/40 to-transparent p-1.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                         <button
                           type="button"
-                          aria-label={`Rotate page ${i + 1} left`}
+                          aria-label={fmt(t.grid.rotateLeft, { n: i + 1 })}
                           onClick={() =>
                             update((list) =>
                               list.map((x) =>
@@ -448,7 +463,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                         </button>
                         <button
                           type="button"
-                          aria-label={`Rotate page ${i + 1} right`}
+                          aria-label={fmt(t.grid.rotateRight, { n: i + 1 })}
                           onClick={() =>
                             update((list) =>
                               list.map((x) =>
@@ -462,7 +477,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                         </button>
                         <button
                           type="button"
-                          aria-label={`Delete page ${i + 1}`}
+                          aria-label={fmt(t.grid.delete, { n: i + 1 })}
                           onClick={() => update((list) => list.filter((x) => x.id !== p.id))}
                           className="flex h-7 w-7 items-center justify-center rounded bg-error text-on-error"
                         >
@@ -472,8 +487,13 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                     }
                   />
                   <span className="truncate text-center text-[11px] text-on-surface-variant">
-                    {ready.length > 1 ? `${baseName(file.file.name)} • ` : ''}p. {p.index + 1}
-                    {p.rotation ? ` • ${p.rotation}°` : ''}
+                    {[
+                      ready.length > 1 ? baseName(file.file.name) : null,
+                      fmt(t.grid.sourcePage, { page: p.index + 1 }),
+                      p.rotation ? fmt(t.grid.rotation, { degrees: p.rotation }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' • ')}
                   </span>
                 </li>
               );
@@ -484,8 +504,8 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                   accept={accept}
                   multiple
                   onFiles={add}
-                  label="Append pages"
-                  hint="Add another PDF"
+                  label={t.grid.appendLabel}
+                  hint={t.grid.appendHint}
                 />
               </div>
             </li>
@@ -494,15 +514,15 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-3">
           {slug === 'rotate-pdf' && (
-            <StudioPanel title="Rotate" icon={ic_rotate_right}>
+            <StudioPanel title={t.rotate.title} icon={ic_rotate_right}>
               <p className="text-body-sm text-on-surface-variant">
-                Applies to {selected.size ? pluralize(selected.size, 'selected page') : 'all pages'}.
+                {selected.size ? count(t.rotate.appliesSelected, selected.size) : t.rotate.appliesAll}
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { label: 'Left', delta: -90, d: ic_rotate_left },
-                  { label: '180°', delta: 180, d: ic_swap_vert },
-                  { label: 'Right', delta: 90, d: ic_rotate_right },
+                  { label: t.rotate.left, delta: -90, d: ic_rotate_left },
+                  { label: t.rotate.half, delta: 180, d: ic_swap_vert },
+                  { label: t.rotate.right, delta: 90, d: ic_rotate_right },
                 ].map((r) => (
                   <button
                     key={r.label}
@@ -518,14 +538,14 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
             </StudioPanel>
           )}
           {slug === 'delete-pdf-pages' && main.pageCount !== undefined && (
-            <StudioPanel title="Delete pages" icon={ic_delete}>
+            <StudioPanel title={t.deletePages.title} icon={ic_delete}>
               <TextSetting
-                label="Pages to delete"
+                label={t.deletePages.label}
                 value={deleteInput}
                 onChange={setDeleteInput}
-                placeholder="e.g. 2, 5-7"
-                error={deleteError}
-                hint="Uses the page numbers of the original file."
+                placeholder={t.deletePages.placeholder}
+                error={deleteError ? errorText(deleteError, errors, locale) : null}
+                hint={t.deletePages.hint}
               />
               <button
                 type="button"
@@ -533,23 +553,26 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                 disabled={!deleteInput.trim()}
                 className="rounded-xl bg-error-container/70 py-2 text-label-md font-semibold text-on-error-container hover:bg-error-container disabled:opacity-50"
               >
-                Delete these pages
+                {t.deletePages.run}
               </button>
             </StudioPanel>
           )}
           <StudioPanel
-            title="Assembly Settings"
+            title={t.settings.title}
             icon={ic_tune}
             badge={
               <span className="rounded bg-primary-fixed px-2 py-0.5 text-label-sm font-semibold text-primary">
-                {selected.size} selected
+                {count(t.settings.selected, selected.size)}
               </span>
             }
           >
             {selected.size > 0 && (
               <p className="text-label-md text-on-surface">
-                Pages:{' '}
-                {formatIndices(pages.map((p, i) => (selected.has(p.id) ? i : -1)).filter((i) => i >= 0))}
+                {fmt(t.settings.pages, {
+                  list: formatIndices(
+                    pages.map((p, i) => (selected.has(p.id) ? i : -1)).filter((i) => i >= 0),
+                  ),
+                })}
               </p>
             )}
             <div className="grid grid-cols-2 gap-2">
@@ -559,7 +582,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                 onClick={() => moveSelected('first')}
                 className="flex items-center justify-center gap-1 rounded-lg bg-surface-container-low py-2 text-label-sm text-on-surface hover:bg-surface-container-high disabled:opacity-40"
               >
-                <SvgIcon d={ic_first_page} size={16} /> To first
+                <SvgIcon d={ic_first_page} size={16} /> {t.settings.toFirst}
               </button>
               <button
                 type="button"
@@ -567,41 +590,42 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                 onClick={() => moveSelected('last')}
                 className="flex items-center justify-center gap-1 rounded-lg bg-surface-container-low py-2 text-label-sm text-on-surface hover:bg-surface-container-high disabled:opacity-40"
               >
-                <SvgIcon d={ic_last_page} size={16} /> To last
+                <SvgIcon d={ic_last_page} size={16} /> {t.settings.toLast}
               </button>
               <button
                 type="button"
                 onClick={reverse}
                 className="col-span-2 flex items-center justify-center gap-1 rounded-lg bg-surface-container-low py-2 text-label-sm text-on-surface hover:bg-surface-container-high"
               >
-                <SvgIcon d={ic_swap_vert} size={16} /> Reverse {selected.size ? 'selected' : 'all'}
+                <SvgIcon d={ic_swap_vert} size={16} />{' '}
+                {selected.size ? t.settings.reverseSelected : t.settings.reverseAll}
               </button>
             </div>
             <div className="flex flex-col gap-2 pt-1">
-              <SectionLabel>Page size</SectionLabel>
+              <SectionLabel>{t.settings.pageSize}</SectionLabel>
               <SelectSetting
-                label="Page standard"
+                label={t.settings.pageStandard}
                 value={pageSize}
                 onChange={setPageSize}
                 options={[
-                  { value: 'original', label: 'Keep original sizes' },
-                  { value: 'a4', label: 'ISO A4 (210 × 297 mm)' },
-                  { value: 'letter', label: 'US Letter (8.5 × 11 in)' },
+                  { value: 'original', label: t.settings.sizeOriginal },
+                  { value: 'a4', label: t.settings.sizeA4 },
+                  { value: 'letter', label: t.settings.sizeLetter },
                 ]}
               />
             </div>
             <div className="flex flex-col gap-2 pt-1">
-              <SectionLabel>Export</SectionLabel>
+              <SectionLabel>{t.settings.export}</SectionLabel>
               <CheckboxSetting
                 checked={stripMetadata}
                 onChange={setStripMetadata}
-                title="Remove metadata"
-                description="Clear author, title, software and dates from the saved file."
+                title={t.settings.removeMetadata}
+                description={t.settings.removeMetadataHint}
               />
             </div>
             {ready.length > 1 && (
               <div className="flex flex-col gap-1.5">
-                <SectionLabel>Source files</SectionLabel>
+                <SectionLabel>{t.settings.sourceFiles}</SectionLabel>
                 <ul className="flex flex-col gap-1">
                   {ready.map((f) => (
                     <li
@@ -615,7 +639,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                           onClick={() => remove(f.id)}
                           className="text-error hover:underline"
                         >
-                          Remove
+                          {t.settings.removeSource}
                         </button>
                       )}
                     </li>
@@ -644,7 +668,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
                 <SvgIcon d={ic_download} size={20} />
-                Save {pluralize(pages.length, 'page')} as PDF
+                {count(t.settings.save, pages.length)}
               </button>
             )}
           </StudioPanel>

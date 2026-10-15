@@ -1,12 +1,17 @@
 import accountForms from './account-forms';
 import compress from './compress';
+import crop from './crop';
 import dashboard from './dashboard';
 import editor from './editor';
 import errors from './errors';
 import files from './files';
 import merge from './merge';
+import organize from './organize';
 import pageNumbers from './page-numbers';
+import removeBlank from './remove-blank';
+import resize from './resize';
 import settings from './settings';
+import split from './split';
 import watermark from './watermark';
 
 /**
@@ -16,13 +21,18 @@ import watermark from './watermark';
 const workspaces = {
   'account-forms': accountForms,
   compress,
+  crop,
   dashboard,
   editor,
   errors,
   files,
   merge,
+  organize,
   'page-numbers': pageNumbers,
+  'remove-blank': removeBlank,
+  resize,
   settings,
+  split,
   watermark,
 };
 

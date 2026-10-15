@@ -16,6 +16,10 @@ import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/resize';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
 import { PAGE_SIZES, type PageSizeId } from '@/lib/pdf/geometry';
@@ -26,6 +30,8 @@ type Orientation = 'auto' | 'portrait' | 'landscape';
 
 /** Resize PDF Pages — uses the Stitch crop studio frame (5e6e591ade674669a547de34f7e5bb51). */
 export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
+  const { m } = useI18n();
+  const t = useWorkspaceMessages('resize', en);
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -37,7 +43,7 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
   const [orientation, setOrientation] = useState<Orientation>('auto');
   const [page, setPage] = useState(0);
   const task = useTask<{ files: ResultFile[]; checksum: string }>();
-  const problem = fileProblem(file);
+  const problem = fileProblem(file, m.workspace.sourceFile);
 
   const markSessionSaved = useOperationSession(JSON.stringify({ size, orientation }), Boolean(file), () =>
     apply(),
@@ -46,9 +52,9 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
   async function apply() {
     if (!file) return;
     await task.run(async (step, signal) => {
-      step('Reading file…');
+      step(t.steps.reading);
       const bytes = await fileBytes(file.file);
-      step('Resizing pages…');
+      step(t.steps.resizing);
       const out = await runPdfTask('resize', bytes, { size, orientation });
       const checksum = await sha256Hex(out);
       const f = { name: outputName(`${baseName(file.file.name)}_${size}`, 'pdf'), blob: pdfBlob(out) };
@@ -74,8 +80,8 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
       )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Target page size" icon={ic_aspect_ratio}>
-            <div role="radiogroup" aria-label="Page size" className="flex flex-col gap-1.5">
+          <StudioPanel title={t.size.title} icon={ic_aspect_ratio}>
+            <div role="radiogroup" aria-label={t.size.label} className="flex flex-col gap-1.5">
               {(Object.keys(PAGE_SIZES) as PageSizeId[]).map((id) => (
                 <label
                   key={id}
@@ -93,20 +99,20 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
                     onChange={() => setSize(id)}
                     className="accent-primary"
                   />
-                  {PAGE_SIZES[id].label}
+                  {t.size[id]}
                 </label>
               ))}
             </div>
             <div className="flex flex-col gap-1.5">
-              <SectionLabel>Orientation</SectionLabel>
+              <SectionLabel>{t.size.orientation}</SectionLabel>
               <Segmented<Orientation>
-                label="Orientation"
+                label={t.size.orientation}
                 value={orientation}
                 onChange={setOrientation}
                 options={[
-                  { value: 'auto', label: 'Match page' },
-                  { value: 'portrait', label: 'Portrait' },
-                  { value: 'landscape', label: 'Landscape' },
+                  { value: 'auto', label: t.size.auto },
+                  { value: 'portrait', label: t.size.portrait },
+                  { value: 'landscape', label: t.size.landscape },
                 ]}
               />
             </div>
@@ -120,7 +126,7 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={t.preview.choose}
               />
               {rejected && (
                 <div className="mt-3">
@@ -141,8 +147,11 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
                 onDark
               >
                 {({ widthPt, heightPt }) => (
-                  <span className="absolute top-2 left-2 rounded bg-on-surface/70 px-2 py-0.5 font-mono text-[11px] text-white">
-                    Now {Math.round(widthPt / 2.8346)} × {Math.round(heightPt / 2.8346)} mm
+                  <span className="absolute start-2 top-2 rounded bg-on-surface/70 px-2 py-0.5 font-mono text-[11px] text-white">
+                    {fmt(t.preview.now, {
+                      width: Math.round(widthPt / 2.8346),
+                      height: Math.round(heightPt / 2.8346),
+                    })}
                   </span>
                 )}
               </StampPreview>
@@ -150,9 +159,9 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
           ) : null}
         </div>
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Export" icon={ic_fit_screen}>
+          <StudioPanel title={t.export.title} icon={ic_fit_screen}>
             <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
-              Each page is scaled proportionally and centred on the new size. Text stays sharp and selectable.
+              {t.export.note}
             </p>
             {task.state.status === 'running' && (
               <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
@@ -174,7 +183,7 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
                 disabled={!count || task.running}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
-                <SvgIcon d={ic_aspect_ratio} size={20} /> Resize &amp; Download
+                <SvgIcon d={ic_aspect_ratio} size={20} /> {t.export.run}
               </button>
             )}
           </StudioPanel>
