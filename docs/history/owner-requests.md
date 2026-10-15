@@ -1998,3 +1998,10 @@ Done the same day (see HANDOFF top).
 
 > do it   (i18n phase 2 inside the tools + loading layout-shift fix)
 > also configure the cloud ( google drive and other ) after u finish this batch
+
+> do do HTTP/2
+> its in C:\Users\NazGouL\dev\pdf-nova which i wanna keep it simple and for future session wanna work on C:\claude\pdf-nova
+> so move all prev files , conversation and handoff to new folder and wanna new session to know all aout pdf-nova.com and
+> update history conversation and handoff and delete old folders
+
+Done 2026-10-15: HTTP/2 + PHP-FPM on the VPS; project moved to C:\claude\pdf-nova (see HANDOFF top).

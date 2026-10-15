@@ -825,3 +825,12 @@ Explained ChatGPT's built-in account export flow and offered to convert an expor
 ## 2026-09-27 14:21Z — User
 
 export this converstaion for me all
+
+## 2026-10-10 → 2026-10-15 (Claude, local session; details in docs/HANDOFF.md)
+
+Light/dark theme and the owner's PDF NOVA logo; Edit Text releases 1 and 2 (exact fonts, font picker and upload, saved-PDF
+check, real removal of the old text, overflow modes, Arabic, rotated text); four new tools (extract images, PDF to CSV,
+read aloud, image watermark); account system (email + Google/Microsoft/Facebook/Apple ready, 2FA, sessions, security
+review fixes) with OVH mail; move from mwt-services.fr/pdf-nova to its own domain https://pdf-nova.com; six languages
+(en, fr, es, de, it, ar) for every page and every tool; dead-code cleanup and a speed pass; cloud drives (Google Drive,
+Dropbox, OneDrive/SharePoint) built and waiting for keys; HTTP/2 + PHP-FPM on the VPS; project moved to C:\claude\pdf-nova.

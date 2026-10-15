@@ -1,5 +1,15 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-15 20:00: PROJECT MOVED to `C:\claude\pdf-nova` (owner request) — START HERE
+
+Work only in `C:\claude\pdf-nova` from now on (fresh `npm ci`, typecheck clean, unit 1038 pass). The old folders
+`C:\Users\NazGouL\dev\pdf-nova` and `C:\Users\NazGouL\dev\wt` were sent to the Recycle Bin; the obsolete remote `local-f`
+(F: disk) was removed; merged helper branches deleted. Claude memory for this folder:
+`C:\Users\NazGouL\.claude\projects\C--claude-pdf-nova\memory\` (self-contained copies of the PDF NOVA notes); the
+earlier conversation transcripts were copied next to it. Live: https://pdf-nova.com (6 languages, accounts + email,
+cloud-drive code waiting for the owner's keys, HTTP/2 + PHP-FPM on the VPS). Branch `claude/inspiring-galileo-9g9wm8`.
+Next: the owner's Google/Dropbox/Microsoft IDs (docs/CLOUD_DRIVES.md), then the first real test per drive.
+
 ## ▶ 2026-10-15 19:20: HTTP/2 ON for the whole VPS (owner: "do HTTP/2")
 
 Apache mpm_prefork + mod_php → mpm_event + PHP 8.2-FPM + http2 (all sites). PHP limits copied to
@@ -311,7 +321,7 @@ Notes: helper worktrees live under `.claude/worktrees/` (git-ignored, merged). T
 
 The owner wants the fastest route to the LIVE site (https://mwt-services.fr/pdf-nova). Follow every point:
 
-- **Work in `C:\Users\NazGouL\dev\pdf-nova` (SSD).** It is the source of truth again from 2026-10-08, synced to `f729d44`
+- _(Superseded 2026-10-15: the project now lives in `C:\claude\pdf-nova`.)_ **Work in `C:\Users\NazGouL\dev\pdf-nova` (SSD).** It is the source of truth again from 2026-10-08, synced to `f729d44`
   (typecheck clean, 532 unit tests pass, `node_modules` installed). `F:\claude\pdf-nova` is OBSOLETE: the F: disk is
   failing. Do not work there; push to GitHub after each step so nothing lives only on this PC. Old merged worktrees under
   `C:\Users\NazGouL\dev\wt\*` can be ignored (to remove one: delete its `node_modules` junction link first, then
