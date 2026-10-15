@@ -5,121 +5,122 @@ import type { Messages } from '../en';
 const nav: DeepPartial<Messages['nav']> = {
   items: {
     // Tools & Features
-    toolsFeatures: '',
+    toolsFeatures: 'الأدوات والميزات',
     // AI Copilot
-    aiCopilot: '',
+    aiCopilot: 'مساعد الذكاء الاصطناعي',
     // Convert
-    convert: '',
+    convert: 'تحويل',
     // Edit PDF
-    editPdf: '',
+    editPdf: 'تحرير ملف PDF',
     // Create PDF
-    createPdf: '',
+    createPdf: 'إنشاء ملف PDF',
     // Pricing
-    pricing: '',
+    pricing: 'الأسعار',
     // Home Dashboard
-    homeDashboard: '',
+    homeDashboard: 'لوحة التحكم الرئيسية',
     // Dashboard
-    dashboard: '',
+    dashboard: 'لوحة التحكم',
     // PDF Studio
-    pdfStudio: '',
+    pdfStudio: 'استوديو PDF',
     // All Tools
-    allTools: '',
+    allTools: 'جميع الأدوات',
     // Files & Cloud
-    filesCloud: '',
+    filesCloud: 'الملفات والسحابة',
     // Merge PDF
-    mergePdf: '',
+    mergePdf: 'دمج ملفات PDF',
     // Split PDF
-    splitPdf: '',
+    splitPdf: 'تقسيم ملف PDF',
     // Compress PDF
-    compressPdf: '',
+    compressPdf: 'ضغط ملف PDF',
     // PDF to JPG
-    pdfToJpg: '',
+    pdfToJpg: 'PDF إلى JPG',
     // Image to PDF
-    imageToPdf: '',
+    imageToPdf: 'صورة إلى PDF',
     // Organize Pages
-    organizePages: '',
+    organizePages: 'تنظيم الصفحات',
     // Unlock PDF
-    unlockPdf: '',
+    unlockPdf: 'فتح قفل ملف PDF',
     // Crop PDF
-    cropPdf: '',
+    cropPdf: 'اقتصاص ملف PDF',
     // Account
-    account: '',
+    account: 'الحساب',
     // Sign in or account
-    signInOrAccount: '',
+    signInOrAccount: 'تسجيل الدخول أو الحساب',
     // Subscription
-    subscription: '',
+    subscription: 'الاشتراك',
     // Settings
-    settings: '',
+    settings: 'الإعدادات',
     // PDF Editor
-    pdfEditor: '',
+    pdfEditor: 'محرر PDF',
     // Ask PDF
-    askPdf: '',
+    askPdf: 'اسأل ملف PDF',
     // AI Summarizer
-    aiSummarizer: '',
+    aiSummarizer: 'تلخيص بالذكاء الاصطناعي',
     // PDF to Word
-    pdfToWord: '',
+    pdfToWord: 'PDF إلى Word',
     // Protect PDF
-    protectPdf: '',
+    protectPdf: 'حماية ملف PDF',
     // Redact PDF
-    redactPdf: '',
+    redactPdf: 'تنقيح ملف PDF',
     // Privacy & Files
-    privacyFiles: '',
+    privacyFiles: 'الخصوصية والملفات',
     privacyPolicy: 'سياسة الخصوصية',
     termsOfUse: 'شروط الاستخدام',
     deleteAccount: 'حذف الحساب',
   },
   // Primary
-  primary: '',
+  primary: 'التنقل الرئيسي',
   // Try {brand}
-  tryBrand: '',
+  tryBrand: 'جرّب {brand}',
   sections: {
     // Popular tools
-    popularTools: '',
+    popularTools: 'الأدوات الشائعة',
     // Account
-    account: '',
+    account: 'الحساب',
     // Workspace
-    workspace: '',
+    workspace: 'مساحة العمل',
     // Tools Studio
-    toolsStudio: '',
+    toolsStudio: 'استوديو الأدوات',
   },
   app: {
     // STUDIO
-    studio: '',
+    studio: 'استوديو',
     // Workspace navigation
-    workspaceNav: '',
+    workspaceNav: 'التنقل في مساحة العمل',
     // Core tools
-    coreTools: '',
+    coreTools: 'الأدوات الأساسية',
     // Local
-    local: '',
+    local: 'محلي',
     // Local tools keep files on this device
-    localNote: '',
+    localNote: 'تُبقي الأدوات المحلية الملفات على هذا الجهاز',
     // Search tools… (⌘K)
-    searchPlaceholder: '',
+    searchPlaceholder: 'ابحث في الأدوات… (⌘K)',
     // Local tools • Files stay on this device
-    localStatus: '',
+    localStatus: 'أدوات محلية • تبقى الملفات على هذا الجهاز',
   },
   footer: {
     // Online PDF tools for editing, converting, organizing and understanding documents. Core tools run entirely in your browser.
-    about: '',
+    about:
+      'أدوات PDF عبر الإنترنت لتحرير المستندات وتحويلها وتنظيمها وفهمها. تعمل الأدوات الأساسية بالكامل داخل متصفحك.',
     // Browser-based processing
-    browserProcessing: '',
+    browserProcessing: 'معالجة داخل المتصفح',
     // No sign-up required
-    noSignUp: '',
+    noSignUp: 'لا يلزم التسجيل',
     // © {year} {brand}. All rights reserved.
-    rights: '',
+    rights: '© {year} {brand}. جميع الحقوق محفوظة.',
     // Core tools run locally in your browser
-    localNote: '',
+    localNote: 'تعمل الأدوات الأساسية محليًا داخل متصفحك',
     // Contact
-    contact: '',
+    contact: 'التواصل',
     // Support
-    support: '',
+    support: 'الدعم',
     columns: {
       // Workspace
-      workspace: '',
+      workspace: 'مساحة العمل',
       // Productivity
-      productivity: '',
+      productivity: 'الإنتاجية',
       // Security & Legal
-      securityLegal: '',
+      securityLegal: 'الأمان والشؤون القانونية',
     },
   },
 };

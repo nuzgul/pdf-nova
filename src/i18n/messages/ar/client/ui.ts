@@ -5,163 +5,164 @@ import type { Messages } from '../../en';
 const ui: DeepPartial<Messages['client']['ui']> = {
   account: {
     // Account menu
-    menuLabel: '',
+    menuLabel: 'قائمة الحساب',
     // Account menu for {name}
-    menuLabelFor: '',
+    menuLabelFor: 'قائمة الحساب لـ {name}',
     // Account
-    menu: '',
+    menu: 'الحساب',
     // Account
-    account: '',
+    account: 'الحساب',
     // Sign out
-    signOut: '',
+    signOut: 'تسجيل الخروج',
     // Accounts are not set up on this site yet. Every free tool works without one.
-    notConfigured: '',
+    notConfigured: 'لم يتم إعداد الحسابات على هذا الموقع بعد. تعمل كل الأدوات المجانية بدون حساب.',
     // Accounts are unavailable right now. The free tools still work.
-    unavailable: '',
+    unavailable: 'الحسابات غير متاحة حاليًا. ما زالت الأدوات المجانية تعمل.',
     // Continue as guest
-    continueAsGuest: '',
+    continueAsGuest: 'المتابعة كضيف',
     // Sign in
-    signIn: '',
+    signIn: 'تسجيل الدخول',
     // Create account
-    createAccount: '',
+    createAccount: 'إنشاء حساب',
     // Free tools work without an account.
-    freeWithoutAccount: '',
+    freeWithoutAccount: 'تعمل الأدوات المجانية بدون حساب.',
   },
   finder: {
     // Find a tool
-    dialogLabel: '',
+    dialogLabel: 'البحث عن أداة',
     // Search tools
-    searchLabel: '',
+    searchLabel: 'البحث في الأدوات',
     // Search tools, e.g. merge, compress, OCR
-    searchPlaceholder: '',
+    searchPlaceholder: 'ابحث في الأدوات، مثل دمج أو ضغط أو OCR',
     // Tools
-    resultsLabel: '',
+    resultsLabel: 'الأدوات',
     // Could not load tools. Please try again.
-    loadFailed: '',
+    loadFailed: 'تعذّر تحميل الأدوات. يُرجى المحاولة مرة أخرى.',
     // Loading…
-    loading: '',
+    loading: 'جارٍ التحميل…',
     // No tools match “{query}”.
-    noMatch: '',
+    noMatch: 'لا توجد أدوات تطابق «{query}».',
   },
   quickOpen: {
     // New / Upload
-    newUpload: '',
+    newUpload: 'جديد / رفع',
     // Open a file
-    dialogLabel: '',
+    dialogLabel: 'فتح ملف',
     // Close
-    close: '',
+    close: 'إغلاق',
   },
   sidebar: {
     // Show sidebar
-    show: '',
+    show: 'إظهار الشريط الجانبي',
     // Hide sidebar
-    hide: '',
+    hide: 'إخفاء الشريط الجانبي',
   },
   theme: {
     // Switch light or dark theme
-    toggle: '',
+    toggle: 'التبديل بين المظهر الفاتح والداكن',
   },
   documentGuard: {
     // Unsaved changes
-    title: '',
+    title: 'تغييرات غير محفوظة',
     // Close this document and remove its local recovery data? You have changes that have not been saved.
-    closeAndRemove: '',
+    closeAndRemove:
+      'هل تريد إغلاق هذا المستند وإزالة بيانات الاسترداد المحلية الخاصة به؟ لديك تغييرات لم يتم حفظها.',
     // Save your changes before leaving this tool?
-    saveBeforeLeaving: '',
+    saveBeforeLeaving: 'هل تريد حفظ تغييراتك قبل مغادرة هذه الأداة؟',
     // The document could not be saved. Stay here to resolve the error, or discard your changes.
-    saveFailed: '',
+    saveFailed: 'تعذّر حفظ المستند. ابقَ هنا لمعالجة الخطأ، أو تجاهل تغييراتك.',
     // Cancel
-    cancel: '',
+    cancel: 'إلغاء',
     // Discard Changes
-    discard: '',
+    discard: 'تجاهل التغييرات',
     // Saving…
-    saving: '',
+    saving: 'جارٍ الحفظ…',
     // Save & Continue
-    saveAndContinue: '',
+    saveAndContinue: 'حفظ ومتابعة',
   },
   quickStart: {
     // Please choose a PDF or an image file (JPG, PNG, WebP).
-    unsupported: '',
+    unsupported: 'يُرجى اختيار ملف PDF أو ملف صورة (JPG أو PNG أو WebP).',
     // Files larger than {max} MB are not supported in the browser.
-    tooLarge: '',
+    tooLarge: 'الملفات التي يزيد حجمها على {max} MB غير مدعومة في المتصفح.',
     // Choose Local File
-    chooseLocalFile: '',
+    chooseLocalFile: 'اختيار ملف من جهازك',
     // Choose a PDF
-    choosePdf: '',
+    choosePdf: 'اختيار ملف PDF',
     // Explore all {count} tools
-    exploreAll: '',
+    exploreAll: 'استكشف جميع الأدوات ({count})',
     // or drop files here (max {max} MB)
-    dropHint: '',
+    dropHint: 'أو أفلت الملفات هنا (بحد أقصى {max} MB)',
     // {count} files selected
-    filesSelected: '',
+    filesSelected: 'الملفات المحددة: {count}',
     // Clear selection
-    clearSelection: '',
+    clearSelection: 'مسح التحديد',
     // What would you like to do?
-    whatToDo: '',
+    whatToDo: 'ماذا تريد أن تفعل؟',
     // Pick a tool from the {directory} to continue.
-    pickFromDirectory: '',
+    pickFromDirectory: 'اختر أداة من {directory} للمتابعة.',
     // tools directory
-    toolsDirectory: '',
+    toolsDirectory: 'دليل الأدوات',
     // Instant in-browser processing
-    instantInBrowser: '',
+    instantInBrowser: 'معالجة فورية داخل المتصفح',
     // Files stay on your device
-    staysOnDevice: '',
+    staysOnDevice: 'تبقى الملفات على جهازك',
     // Multi-file support
-    multiFile: '',
+    multiFile: 'دعم الملفات المتعددة',
   },
   directory: {
     // Search tools
-    searchLabel: '',
+    searchLabel: 'البحث في الأدوات',
     // Search {count} tools, e.g. OCR, merge, redact
-    searchPlaceholder: '',
+    searchPlaceholder: 'ابحث في {count} أداة، مثل OCR أو الدمج أو التنقيح',
     // Filter by plan
-    filterLabel: '',
+    filterLabel: 'التصفية حسب الخطة',
     // All ({count})
-    filterAll: '',
+    filterAll: 'الكل ({count})',
     // Free ({count})
-    filterFree: '',
+    filterFree: 'مجانية ({count})',
     // Pro Features ({count})
-    filterPro: '',
+    filterPro: 'ميزات Pro ({count})',
     // Layout
-    layoutLabel: '',
+    layoutLabel: 'طريقة العرض',
     // Grid view
-    gridView: '',
+    gridView: 'عرض الشبكة',
     // List view
-    listView: '',
+    listView: 'عرض القائمة',
   },
   toolList: {
     // Could not load the list view.
-    loadFailed: '',
+    loadFailed: 'تعذّر تحميل عرض القائمة.',
     // No tools match your search.
-    noMatch: '',
+    noMatch: 'لا توجد أدوات تطابق بحثك.',
     // Tool & function
-    columnTool: '',
+    columnTool: 'الأداة والوظيفة',
     // Category
-    columnCategory: '',
+    columnCategory: 'الفئة',
     // Processing
-    columnProcessing: '',
+    columnProcessing: 'المعالجة',
     // Tier
-    columnTier: '',
+    columnTier: 'الخطة',
     // Action
-    columnAction: '',
+    columnAction: 'الإجراء',
     // Runs in your browser
-    processingLocal: '',
+    processingLocal: 'يعمل في متصفحك',
     // Browser + secure cloud
-    processingHybrid: '',
+    processingHybrid: 'المتصفح + السحابة الآمنة',
     // Secure cloud processing
-    processingCloud: '',
+    processingCloud: 'معالجة سحابية آمنة',
     // Available now
-    available: '',
+    available: 'متاح الآن',
     // Coming soon
-    comingSoon: '',
+    comingSoon: 'قريبًا',
     // Free
-    free: '',
+    free: 'مجاني',
     // Pro
-    pro: '',
+    pro: 'Pro',
     // Run
-    run: '',
+    run: 'تشغيل',
     // Launch
-    launch: '',
+    launch: 'فتح',
   },
 };
 

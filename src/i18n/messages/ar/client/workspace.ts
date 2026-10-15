@@ -5,125 +5,125 @@ import type { Messages } from '../../en';
 const workspace: DeepPartial<Messages['client']['workspace']> = {
   skeleton: {
     // Loading tool
-    loading: '',
+    loading: 'جارٍ تحميل الأداة',
   },
   addFiles: {
     // Choose files
-    chooseFiles: '',
+    chooseFiles: 'اختيار الملفات',
     // Choose a file
-    chooseFile: '',
+    chooseFile: 'اختيار ملف',
     // or drop files here — up to {max} MB each
-    dropFilesHint: '',
+    dropFilesHint: 'أو أفلت الملفات هنا — حتى {max} MB لكل ملف',
     // or drop a file here — up to {max} MB each
-    dropFileHint: '',
+    dropFileHint: 'أو أفلت ملفًا هنا — حتى {max} MB لكل ملف',
     // + Add Files from Computer
-    addFromComputer: '',
+    addFromComputer: '+ إضافة ملفات من الكمبيوتر',
     // or drop files directly here
-    dropDirectlyHint: '',
+    dropDirectlyHint: 'أو أفلت الملفات هنا مباشرةً',
   },
   processing: {
     // On this device
-    onDevice: '',
+    onDevice: 'على هذا الجهاز',
     // On our server
-    onServer: '',
+    onServer: 'على خادمنا',
     // Cancel
-    cancel: '',
+    cancel: 'إلغاء',
   },
   error: {
     // Dismiss
-    dismiss: '',
+    dismiss: 'إغلاق',
   },
   result: {
     // Your file is ready
-    title: '',
+    title: 'ملفك جاهز',
     // Download
-    download: '',
+    download: 'تنزيل',
     // Download {name}
-    downloadFile: '',
+    downloadFile: 'تنزيل {name}',
     // ({percent}% smaller)
-    smaller: '',
+    smaller: '(أصغر بنسبة {percent}%)',
     // Use this file in another tool
-    useFileElsewhere: '',
+    useFileElsewhere: 'استخدام هذا الملف في أداة أخرى',
     // Use these files in another tool
-    useFilesElsewhere: '',
+    useFilesElsewhere: 'استخدام هذه الملفات في أداة أخرى',
     // SHA-256 checksum
-    checksumLabel: '',
+    checksumLabel: 'المجموع الاختباري SHA-256',
     // Copy full checksum
-    copyChecksum: '',
+    copyChecksum: 'نسخ المجموع الاختباري كاملًا',
     // Copied
-    copied: '',
+    copied: 'تم النسخ',
     // Created on this device. Your files were not uploaded.
-    checksumNote: '',
+    checksumNote: 'أُنشئ على هذا الجهاز. لم يتم رفع ملفاتك.',
     // Start over
-    startOver: '',
+    startOver: 'البدء من جديد',
   },
   fileRow: {
     // Reading… • {size}
-    reading: '',
+    reading: 'جارٍ القراءة… • {size}',
     // Password-protected — unlock it first
-    encrypted: '',
+    encrypted: 'محمي بكلمة مرور — افتح قفله أولًا',
     // Not a readable PDF
-    invalid: '',
+    invalid: 'ليس ملف PDF قابلًا للقراءة',
     // {count} Page
-    pageOne: '',
+    pageOne: '{count} صفحة',
     // {count} Pages
-    pageMany: '',
+    pageMany: '{count} صفحات',
     // Reorder {name} (position {position}). Use arrow keys to move.
-    reorder: '',
+    reorder: 'إعادة ترتيب {name} (الموضع {position}). استخدم مفاتيح الأسهم للتحريك.',
     // Remove {name}
-    removeLabel: '',
+    removeLabel: 'إزالة {name}',
     // Remove File
-    remove: '',
+    remove: 'إزالة الملف',
   },
   sourceFile: {
     // {count} Page
-    pageOne: '',
+    pageOne: '{count} صفحة',
     // {count} Pages
-    pageMany: '',
+    pageMany: '{count} صفحات',
     // Close Document: {name}
-    closeLabel: '',
+    closeLabel: 'إغلاق المستند: {name}',
     // Close Document
-    close: '',
+    close: 'إغلاق المستند',
     // This PDF is password-protected. Unlock it first, then open it here.
-    encrypted: '',
+    encrypted: 'ملف PDF هذا محمي بكلمة مرور. افتح قفله أولًا ثم افتحه هنا.',
     // This file could not be read as a PDF. It may be damaged.
-    invalid: '',
+    invalid: 'تعذّرت قراءة هذا الملف بصفته ملف PDF. قد يكون تالفًا.',
   },
   pageGrid: {
     // Page {number}
-    page: '',
+    page: 'صفحة {number}',
     // p. {number}
-    pageShort: '',
+    pageShort: 'ص {number}',
     // Excluded
-    excluded: '',
+    excluded: 'مستبعدة',
   },
   pageThumbnail: {
     // Preview unavailable
-    previewUnavailable: '',
+    previewUnavailable: 'المعاينة غير متاحة',
   },
   stampPreview: {
     // Preview of page {number}
-    previewOf: '',
+    previewOf: 'معاينة الصفحة {number}',
     // Previous page
-    previousPage: '',
+    previousPage: 'الصفحة السابقة',
     // Next page
-    nextPage: '',
+    nextPage: 'الصفحة التالية',
     // Page {page} of {total}
-    pageOf: '',
+    pageOf: 'صفحة {page} من {total}',
   },
   task: {
     // Preparing…
-    preparing: '',
+    preparing: 'جارٍ التحضير…',
     // Something went wrong while processing your file. Please try again.
-    genericError: '',
+    genericError: 'حدث خطأ أثناء معالجة ملفك. يُرجى المحاولة مرة أخرى.',
   },
   files: {
     // Only PDF files can be added here.
-    onlyPdf: '',
+    onlyPdf: 'يمكن إضافة ملفات PDF فقط هنا.',
     // Only JPG, PNG, WebP, GIF and BMP images can be added here.
-    onlyImages: '',
+    onlyImages: 'يمكن إضافة صور JPG وPNG وWebP وGIF وBMP فقط هنا.',
     // Files over {max} MB can't be processed in the browser.
-    tooLarge: '',
+    tooLarge: 'لا يمكن معالجة الملفات التي يزيد حجمها على {max} MB في المتصفح.',
   },
 };
 
