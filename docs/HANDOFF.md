@@ -1,5 +1,15 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-15 19:20: HTTP/2 ON for the whole VPS (owner: "do HTTP/2")
+
+Apache mpm_prefork + mod_php → mpm_event + PHP 8.2-FPM + http2 (all sites). PHP limits copied to
+/etc/php/8.2/fpm/php.ini (identical to the old apache2/php.ini) + 99-kachouri-opcache.ini; pool max_children 8;
+`conf-available/php-fpm-timeout.conf` (ProxyTimeout 3600). Checked: pdf-nova.com, mwt-services.fr, Kachouri WordPress
+(home, wp-login, wp-admin redirect), phpMyAdmin, arti-habitat redirect — same status codes as before, PHP executes, no new
+errors; `curl --http2` → HTTP/2 on pdf-nova.com and Kachouri. Backup `/root/apache-php-before-http2-20261015-171549.tgz`;
+rollback steps in the VPS memory note / this line: a2dismod mpm_event proxy_fcgi http2 && a2disconf php8.2-fpm
+php-fpm-timeout && a2enmod mpm_prefork php8.2 && systemctl restart apache2. From now on PHP settings live in fpm/php.ini.
+
 ## ▶ 2026-10-15 18:45: CLOUD DRIVES CODE LIVE, waiting for the owner's keys (`claude/inspiring-galileo-9g9wm8` @ `256963d`)
 
 Google Drive / Dropbox / OneDrive-SharePoint import ("Or open from") + "Save to" + account "Connected drives" card;
@@ -34,7 +44,7 @@ SITE_URL, account:712 load). Backups `/root/pdf-nova-code-before-i18n2-20261015-
 `pdf-nova-app:before-i18n2-20261015-173352`. Live e2e (ocr, merge, i18n, editor-practical, compress, split) 39/39.
 Still English on purpose: text drawn INTO PDFs with standard fonts (page-number/watermark presets, invoice template),
 account e-mails. NEXT: cloud drives helper running (Google Drive / Dropbox / OneDrive-SharePoint, browser pickers,
-owner must create app keys — docs/CLOUD_DRIVES.md). Apache HTTP/2 still not done (affects all VPS sites — ask first).
+owner must create app keys — docs/CLOUD_DRIVES.md). Apache HTTP/2: done 2026-10-15 (see top).
 
 ## ▶ 2026-10-15 14:10: SPEED PASS LIVE (`claude/inspiring-galileo-9g9wm8` @ `efb92f4`)
 
