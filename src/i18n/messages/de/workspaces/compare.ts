@@ -5,57 +5,60 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const compare: DeepPartial<WorkspaceMessages['compare']> = {
   files: {
     // Original and revised PDFs
-    title: '',
+    title: 'Originales und überarbeitetes PDF',
     // Add PDFs to compare
-    add: '',
+    add: 'PDFs zum Vergleichen hinzufügen',
     // Original
-    original: '',
+    original: 'Original',
     // Revised
-    revised: '',
+    revised: 'Überarbeitet',
   },
   settings: {
     // Comparison settings
-    title: '',
+    title: 'Vergleichseinstellungen',
     // Ignore whitespace differences
-    ignoreWhitespace: '',
+    ignoreWhitespace: 'Unterschiede bei Leerzeichen ignorieren',
     // Text comparison by page number. Images, typography and page movement are not compared. Scans need OCR first.
-    note: '',
+    note: 'Textvergleich nach Seitenzahl. Bilder, Typografie und verschobene Seiten werden nicht verglichen. Scans benötigen zuerst OCR.',
     // Compare PDFs
-    run: '',
+    run: 'PDFs vergleichen',
   },
   steps: {
     // Reading document {doc}: {done} / {total} pages
-    reading: '',
+    reading: 'Dokument {doc} wird gelesen: {done} / {total} Seiten',
     // Comparing page {page}…
-    comparing: '',
+    comparing: 'Seite {page} wird verglichen …',
     // A document has no selectable text. Run OCR PDF on scanned documents first.
-    noText: '',
+    noText:
+      'Ein Dokument enthält keinen auswählbaren Text. Führen Sie bei gescannten Dokumenten zuerst OCR PDF aus.',
     // Compare supports up to three million text characters per document. Split larger documents first.
-    tooLong: '',
+    tooLong:
+      'Der Vergleich unterstützt bis zu drei Millionen Textzeichen pro Dokument. Teilen Sie größere Dokumente zuerst auf.',
   },
   results: {
     title: {
       // one: {count} page with text changes
-      one: '',
+      one: '{count} Seite mit Textänderungen',
       // other: {count} pages with text changes
-      other: '',
+      other: '{count} Seiten mit Textänderungen',
     },
     // Comparison page
-    pageLabel: '',
+    pageLabel: 'Vergleichsseite',
     // Page {page} — changed
-    changed: '',
+    changed: 'Seite {page} – geändert',
     // Page {page} — unchanged
-    unchanged: '',
+    unchanged: 'Seite {page} – unverändert',
     // Download change report
-    download: '',
+    download: 'Änderungsbericht herunterladen',
     // comparison
-    reportName: '',
+    reportName: 'vergleich',
     // This page has a large changed section; that section is shown as a complete replacement.
-    coarse: '',
+    coarse:
+      'Diese Seite enthält einen großen geänderten Abschnitt; dieser wird als vollständiger Austausch angezeigt.',
     // Original text
-    originalText: '',
+    originalText: 'Originaltext',
     // Revised text
-    revisedText: '',
+    revisedText: 'Überarbeiteter Text',
   },
 };
 

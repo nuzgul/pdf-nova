@@ -4,57 +4,57 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** de: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/form-builder.ts). Missing or '' keys fall back to English. */
 const formBuilder: DeepPartial<WorkspaceMessages['form-builder']> = {
   // Choose a PDF
-  chooseFile: '',
+  chooseFile: 'PDF auswählen',
   kinds: {
     // text field
-    text: '',
+    text: 'Textfeld',
     // checkbox field
-    checkbox: '',
+    checkbox: 'Kontrollkästchen',
     // dropdown field
-    dropdown: '',
+    dropdown: 'Dropdown-Feld',
     // radio field
-    radio: '',
+    radio: 'Optionsfeld',
   },
   properties: {
     // Field properties
-    titleSelected: '',
+    titleSelected: 'Feldeigenschaften',
     // New field defaults
-    titleDefaults: '',
+    titleDefaults: 'Standardwerte für neue Felder',
     // Field name
-    name: '',
+    name: 'Feldname',
     // Automatic unique name
-    namePlaceholder: '',
+    namePlaceholder: 'Automatisch eindeutiger Name',
     // Required field
-    required: '',
+    required: 'Pflichtfeld',
     // Checked by default
-    checkedByDefault: '',
+    checkedByDefault: 'Standardmäßig aktiviert',
     // Default value
-    defaultValue: '',
+    defaultValue: 'Standardwert',
     // Multiline text
-    multiline: '',
+    multiline: 'Mehrzeiliger Text',
     // Options (one per line)
-    options: '',
+    options: 'Optionen (eine pro Zeile)',
     // Field options
-    optionsLabel: '',
+    optionsLabel: 'Feldoptionen',
     // Option {n}
-    defaultOption: '',
+    defaultOption: 'Option {n}',
     // Drag on the PDF to place a field. Drag an existing field to move it. Form values use Latin-compatible text. Radio options appear from top to bottom; place them beside existing labels.
-    help: '',
+    help: 'Ziehen Sie auf dem PDF, um ein Feld zu platzieren. Ziehen Sie ein vorhandenes Feld, um es zu verschieben. Formularwerte verwenden lateinkompatiblen Text. Optionsfelder erscheinen von oben nach unten; platzieren Sie sie neben vorhandenen Beschriftungen.',
     // Delete field
-    delete: '',
+    delete: 'Feld löschen',
   },
   list: {
     // Form fields
-    label: '',
+    label: 'Formularfelder',
     // {name} — page {page}
-    item: '',
+    item: '{name} – Seite {page}',
   },
   // Save fillable PDF
-  save: '',
+  save: 'Ausfüllbares PDF speichern',
   // fillable-form
-  defaultName: '',
+  defaultName: 'ausfuellbares-formular',
   // Building fillable form…
-  building: '',
+  building: 'Ausfüllbares Formular wird erstellt …',
 };
 
 export default formBuilder;

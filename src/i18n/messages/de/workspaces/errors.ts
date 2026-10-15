@@ -5,317 +5,341 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const errors: DeepPartial<WorkspaceMessages['errors']> = {
   pdf: {
     // This PDF is password-protected. Unlock it first, then try again.
-    encrypted: '',
+    encrypted: 'Dieses PDF ist passwortgeschützt. Entsperren Sie es zuerst und versuchen Sie es dann erneut.',
     // This PDF is password-protected. Unlock it first, then repair it.
-    encryptedRepair: '',
+    encryptedRepair: 'Dieses PDF ist passwortgeschützt. Entsperren Sie es zuerst und reparieren Sie es dann.',
     // This file could not be read as a PDF. It may be damaged or not a PDF.
-    invalidPdf: '',
+    invalidPdf:
+      'Diese Datei konnte nicht als PDF gelesen werden. Sie ist möglicherweise beschädigt oder kein PDF.',
     // No pages could be recovered from this file. It may not be a PDF, or too much of it is missing.
-    nothingRecovered: '',
+    nothingRecovered:
+      'Aus dieser Datei konnten keine Seiten wiederhergestellt werden. Sie ist möglicherweise kein PDF, oder es fehlt zu viel davon.',
     // Page {page} does not exist in this document.
-    pageMissing: '',
+    pageMissing: 'Seite {page} existiert in diesem Dokument nicht.',
     // Add at least one PDF to merge.
-    mergeNoInput: '',
+    mergeNoInput: 'Fügen Sie mindestens ein PDF zum Zusammenfügen hinzu.',
     // No pages were selected.
-    noPagesSelected: '',
+    noPagesSelected: 'Es wurden keine Seiten ausgewählt.',
     // Choose at least one range to split.
-    splitNoRange: '',
+    splitNoRange: 'Wählen Sie mindestens einen Bereich zum Teilen aus.',
     // A PDF needs at least one page.
-    needOnePage: '',
+    needOnePage: 'Ein PDF benötigt mindestens eine Seite.',
     // Rotation must be a multiple of 90°.
-    rotationStep: '',
+    rotationStep: 'Die Drehung muss ein Vielfaches von 90° sein.',
     // Unknown source document.
-    unknownSource: '',
+    unknownSource: 'Unbekanntes Quelldokument.',
     // The margins are larger than page {page}. Reduce them and try again.
-    marginsTooLarge: '',
+    marginsTooLarge:
+      'Die Ränder sind größer als Seite {page}. Verkleinern Sie sie und versuchen Sie es erneut.',
     // Unknown page size.
-    unknownPageSize: '',
+    unknownPageSize: 'Unbekanntes Seitenformat.',
     // The format must include {n} where the page number goes.
-    numberFormat: '',
+    numberFormat: 'Das Format muss {n} enthalten, wo die Seitenzahl stehen soll.',
     // Enter the watermark text.
-    watermarkText: '',
+    watermarkText: 'Geben Sie den Wasserzeichentext ein.',
     // The watermark image could not be read. Use a PNG or JPG file.
-    watermarkImage: '',
+    watermarkImage:
+      'Das Wasserzeichenbild konnte nicht gelesen werden. Verwenden Sie eine PNG- oder JPG-Datei.',
     // Add at least one image.
-    noImages: '',
+    noImages: 'Fügen Sie mindestens ein Bild hinzu.',
     // One of the images could not be read. Try re-saving it as JPG or PNG.
-    imageUnreadable: '',
+    imageUnreadable:
+      'Eines der Bilder konnte nicht gelesen werden. Speichern Sie es erneut als JPG oder PNG.',
     // Unknown compression level.
-    unknownCompression: '',
+    unknownCompression: 'Unbekannte Komprimierungsstufe.',
     // Keep the document under 200,000 characters.
-    createTooLong: '',
+    createTooLong: 'Das Dokument darf höchstens 200.000 Zeichen lang sein.',
     // This template is limited to 300 pages.
-    createTooManyPages: '',
+    createTooManyPages: 'Diese Vorlage ist auf 300 Seiten begrenzt.',
     // The selected font cannot display every character. Choose a compatible font in Font Library.
-    createFontChars: '',
+    createFontChars:
+      'Die gewählte Schrift kann nicht alle Zeichen darstellen. Wählen Sie in der Schriftbibliothek eine kompatible Schrift.',
     // Use a three-letter currency code and no more than 200 invoice items.
-    invoiceItems: '',
+    invoiceItems: 'Verwenden Sie einen dreistelligen Währungscode und höchstens 200 Rechnungspositionen.',
     // Invoice quantities and prices must be valid non-negative numbers.
-    invoiceNumbers: '',
+    invoiceNumbers: 'Mengen und Preise der Rechnung müssen gültige, nicht negative Zahlen sein.',
     // The original font cannot be reused for this text. Choose another font.
-    originalFontUnusable: '',
+    originalFontUnusable:
+      'Die Originalschrift kann für diesen Text nicht wiederverwendet werden. Wählen Sie eine andere Schrift.',
     // The original font ({font}) cannot be reused for this text. Choose another font.
-    originalFontUnusableNamed: '',
+    originalFontUnusableNamed:
+      'Die Originalschrift ({font}) kann für diesen Text nicht wiederverwendet werden. Wählen Sie eine andere Schrift.',
     // An edit refers to a missing page.
-    editMissingPage: '',
+    editMissingPage: 'Eine Änderung bezieht sich auf eine fehlende Seite.',
     // One of the images could not be embedded.
-    imageEmbed: '',
+    imageEmbed: 'Eines der Bilder konnte nicht eingebettet werden.',
     // Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only for now).
-    standardFontChars: '',
+    standardFontChars:
+      'Einige Zeichen Ihres Textes werden von den integrierten PDF-Schriften nicht unterstützt (derzeit nur lateinische Alphabete).',
     // The selected font does not contain all characters in this text. Choose another font.
-    customFontChars: '',
+    customFontChars:
+      'Die gewählte Schrift enthält nicht alle Zeichen dieses Textes. Wählen Sie eine andere Schrift.',
     // The original font cannot show some characters of this text. Choose another font.
-    originalFontChars: '',
+    originalFontChars:
+      'Die Originalschrift kann einige Zeichen dieses Textes nicht darstellen. Wählen Sie eine andere Schrift.',
     // The original font ({font}) cannot show some characters of this text. Choose another font.
-    originalFontCharsNamed: '',
+    originalFontCharsNamed:
+      'Die Originalschrift ({font}) kann einige Zeichen dieses Textes nicht darstellen. Wählen Sie eine andere Schrift.',
     // XFA forms cannot be extended here. Use a standard PDF or AcroForm.
-    xfaForm: '',
+    xfaForm: 'XFA-Formulare lassen sich hier nicht erweitern. Verwenden Sie ein Standard-PDF oder AcroForm.',
     // Add no more than 500 fields per document.
-    tooManyFields: '',
+    tooManyFields: 'Fügen Sie höchstens 500 Felder pro Dokument hinzu.',
     // Every field needs a unique name (no periods or control characters), up to 120 characters.
-    fieldName: '',
+    fieldName:
+      'Jedes Feld braucht einen eindeutigen Namen (ohne Punkte oder Steuerzeichen) mit bis zu 120 Zeichen.',
     // Fields must be at least 8 points wide and high.
-    fieldSize: '',
+    fieldSize: 'Felder müssen mindestens 8 Punkt breit und hoch sein.',
     // Keep form fields inside the page.
-    fieldInside: '',
+    fieldInside: 'Halten Sie Formularfelder innerhalb der Seite.',
     // Form values currently require a Latin-compatible character set.
-    formLatin: '',
+    formLatin: 'Formularwerte erfordern derzeit einen lateinkompatiblen Zeichensatz.',
     // Choose between 1 and 50 distinct options.
-    fieldOptions: '',
+    fieldOptions: 'Wählen Sie zwischen 1 und 50 verschiedenen Optionen.',
     // The default value must match an option.
-    defaultValue: '',
+    defaultValue: 'Der Standardwert muss einer Option entsprechen.',
     // Make the radio group taller so each option has room.
-    radioHeight: '',
+    radioHeight: 'Machen Sie die Optionsgruppe höher, damit jede Option Platz hat.',
     // The form in this PDF could not be read.
-    formUnreadable: '',
+    formUnreadable: 'Das Formular in diesem PDF konnte nicht gelesen werden.',
     // The field “{name}” does not exist in this form.
-    fieldMissing: '',
+    fieldMissing: 'Das Feld „{name}“ existiert in diesem Formular nicht.',
     // “{name}” allows at most {max} characters.
-    fieldMaxLength: '',
+    fieldMaxLength: '„{name}“ erlaubt höchstens {max} Zeichen.',
     // “{name}” contains characters this form’s font can’t write (only Latin letters, digits and common symbols).
-    fieldChars: '',
+    fieldChars:
+      '„{name}“ enthält Zeichen, die die Schrift dieses Formulars nicht schreiben kann (nur lateinische Buchstaben, Ziffern und gängige Symbole).',
     // OCR result refers to a missing page.
-    ocrMissingPage: '',
+    ocrMissingPage: 'Das OCR-Ergebnis bezieht sich auf eine fehlende Seite.',
     // The text layer for page {page} could not be read.
-    ocrLayer: '',
+    ocrLayer: 'Die Textebene für Seite {page} konnte nicht gelesen werden.',
     // Mark at least one area to redact.
-    redactNone: '',
+    redactNone: 'Markieren Sie mindestens einen Bereich zum Schwärzen.',
     // A redacted page is outside the document.
-    redactOutside: '',
+    redactOutside: 'Eine geschwärzte Seite liegt außerhalb des Dokuments.',
     // The result could not be verified, so it was not saved. Please try again.
-    outputInvalid: '',
+    outputInvalid:
+      'Das Ergebnis konnte nicht überprüft werden und wurde daher nicht gespeichert. Bitte versuchen Sie es erneut.',
     // Unknown task: {task}
-    unknownTask: '',
+    unknownTask: 'Unbekannte Aufgabe: {task}',
     // The document is not loaded in the engine.
-    notLoaded: '',
+    notLoaded: 'Das Dokument ist nicht in die Engine geladen.',
     // Something went wrong while processing the PDF. Please try again.
-    internal: '',
+    internal: 'Bei der Verarbeitung des PDFs ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
     // Your browser ran out of memory processing this file. Try fewer or smaller files.
-    workerCrashed: '',
+    workerCrashed:
+      'Ihrem Browser ging bei der Verarbeitung dieser Datei der Speicher aus. Versuchen Sie weniger oder kleinere Dateien.',
     // Cancelled.
-    cancelled: '',
+    cancelled: 'Abgebrochen.',
     // The OCR engine or language model could not load or process this page. Check your connection and try again.
-    ocrEngine: '',
+    ocrEngine:
+      'Die OCR-Engine oder das Sprachmodell konnte diese Seite nicht laden oder verarbeiten. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
     // OCR stopped responding. Try again with fewer pages or a smaller scan.
-    ocrTimeout: '',
+    ocrTimeout:
+      'OCR reagiert nicht mehr. Versuchen Sie es mit weniger Seiten oder einem kleineren Scan erneut.',
   },
   ranges: {
     // The document has no pages.
-    noPages: '',
+    noPages: 'Das Dokument hat keine Seiten.',
     // Enter at least one page or range, e.g. 1-3, 5.
-    empty: '',
+    empty: 'Geben Sie mindestens eine Seite oder einen Bereich ein, z. B. 1-3, 5.',
     // “{part}” is not a valid page or range.
-    invalidPart: '',
+    invalidPart: '„{part}“ ist keine gültige Seite und kein gültiger Bereich.',
     // Page numbers start at 1.
-    startAtOne: '',
+    startAtOne: 'Seitenzahlen beginnen bei 1.',
     pageMissing: {
       // one: Page {page} does not exist — the document has {count} page.
-      one: '',
+      one: 'Seite {page} existiert nicht – das Dokument hat {count} Seite.',
       // other: Page {page} does not exist — the document has {count} pages.
-      other: '',
+      other: 'Seite {page} existiert nicht – das Dokument hat {count} Seiten.',
     },
     // “{part}” goes backwards. Use {to}-{from} instead.
-    backwards: '',
+    backwards: '„{part}“ läuft rückwärts. Verwenden Sie stattdessen {to}-{from}.',
     // Chunk size must be a whole number of at least 1.
-    chunkSize: '',
+    chunkSize: 'Die Gruppengröße muss eine ganze Zahl von mindestens 1 sein.',
   },
   api: {
     // Something went wrong. Please try again.
-    internal: '',
+    internal: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.',
     // Could not reach the server. Check your connection and try again.
-    network: '',
+    network: 'Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
     // The request failed (HTTP {status}).
-    httpFailed: '',
+    httpFailed: 'Die Anfrage ist fehlgeschlagen (HTTP {status}).',
     // This tool is part of the {plan} plan.
-    upgradeRequired: '',
+    upgradeRequired: 'Dieses Werkzeug gehört zum Tarif {plan}.',
     rateLimited: {
       // one: Too many requests from your connection. Please try again in {count} second.
-      one: '',
+      one: 'Zu viele Anfragen von Ihrer Verbindung. Bitte versuchen Sie es in {count} Sekunde erneut.',
       // other: Too many requests from your connection. Please try again in {count} seconds.
-      other: '',
+      other: 'Zu viele Anfragen von Ihrer Verbindung. Bitte versuchen Sie es in {count} Sekunden erneut.',
     },
     // The processing service is unavailable right now. Please try again later.
-    serviceUnavailable: '',
+    serviceUnavailable:
+      'Der Verarbeitungsdienst ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.',
     // Expected a JSON body.
-    expectedJson: '',
+    expectedJson: 'Es wurde ein JSON-Body erwartet.',
     // Expected a multipart form upload.
-    expectedUpload: '',
+    expectedUpload: 'Es wurde ein Multipart-Formular-Upload erwartet.',
     // No file was uploaded.
-    noFile: '',
+    noFile: 'Es wurde keine Datei hochgeladen.',
     // Files up to {size} MB are supported.
-    fileTooLarge: '',
+    fileTooLarge: 'Dateien bis {size} MB werden unterstützt.',
     // This file type is not supported by this tool.
-    unsupportedType: '',
+    unsupportedType: 'Dieser Dateityp wird von diesem Werkzeug nicht unterstützt.',
     // That request is too large.
-    requestTooLarge: '',
+    requestTooLarge: 'Diese Anfrage ist zu groß.',
     // {tool} is not available on this site yet.
-    toolUnavailable: '',
+    toolUnavailable: '{tool} ist auf dieser Website noch nicht verfügbar.',
     // Unknown conversion tool.
-    unknownConversion: '',
+    unknownConversion: 'Unbekanntes Konvertierungswerkzeug.',
     // Unknown operation.
-    unknownOperation: '',
+    unknownOperation: 'Unbekannter Vorgang.',
     // The converter is busy right now. Please try again in a minute.
-    converterBusy: '',
+    converterBusy: 'Der Konverter ist derzeit ausgelastet. Bitte versuchen Sie es in einer Minute erneut.',
     // The conversion service is busy. Try again shortly.
-    conversionBusy: '',
+    conversionBusy: 'Der Konvertierungsdienst ist ausgelastet. Versuchen Sie es in Kürze erneut.',
     // The conversion service could not convert this file.
-    conversionFailed: '',
+    conversionFailed: 'Der Konvertierungsdienst konnte diese Datei nicht konvertieren.',
     // The converted file could not be downloaded.
-    conversionDownload: '',
+    conversionDownload: 'Die konvertierte Datei konnte nicht heruntergeladen werden.',
     // This document took too long to convert. Try a smaller file.
-    conversionTimeout: '',
+    conversionTimeout:
+      'Die Konvertierung dieses Dokuments hat zu lange gedauert. Versuchen Sie es mit einer kleineren Datei.',
     // This document could not be converted.
-    conversionError: '',
+    conversionError: 'Dieses Dokument konnte nicht konvertiert werden.',
     // This document could not be converted. It may be damaged or password-protected.
-    conversionRefused: '',
+    conversionRefused:
+      'Dieses Dokument konnte nicht konvertiert werden. Es ist möglicherweise beschädigt oder passwortgeschützt.',
     // This tool needs the processing service, which is not set up.
-    processingNotConfigured: '',
+    processingNotConfigured: 'Dieses Werkzeug benötigt den Verarbeitungsdienst, der nicht eingerichtet ist.',
     // The file could not be processed.
-    processingFailed: '',
+    processingFailed: 'Die Datei konnte nicht verarbeitet werden.',
     // The processing service is busy. Try again shortly.
-    processingBusy: '',
+    processingBusy: 'Der Verarbeitungsdienst ist ausgelastet. Versuchen Sie es in Kürze erneut.',
     // The processing service could not handle this file.
-    processingError: '',
+    processingError: 'Der Verarbeitungsdienst konnte diese Datei nicht verarbeiten.',
     // Invalid options.
-    invalidOptions: '',
+    invalidOptions: 'Ungültige Optionen.',
     // Choose between one and three languages.
-    languageCount: '',
+    languageCount: 'Wählen Sie zwischen einer und drei Sprachen.',
     // Unsupported language.
-    unsupportedLanguage: '',
+    unsupportedLanguage: 'Nicht unterstützte Sprache.',
     // The AI assistant is not set up on this site.
-    aiNotConfigured: '',
+    aiNotConfigured: 'Der KI-Assistent ist auf dieser Website nicht eingerichtet.',
     // This document is too long for the AI assistant in one go.
-    aiTooLong: '',
+    aiTooLong: 'Dieses Dokument ist zu lang, als dass der KI-Assistent es auf einmal verarbeiten könnte.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.
-    aiTooLongSplit: '',
+    aiTooLongSplit:
+      'Dieses Dokument ist zu lang, als dass der KI-Assistent es auf einmal verarbeiten könnte. Teilen Sie es in kleinere Teile auf und versuchen Sie es erneut.',
     // This part of the document is too long to translate in one go.
-    translateTooLong: '',
+    translateTooLong: 'Dieser Teil des Dokuments ist zu lang, um ihn auf einmal zu übersetzen.',
     // The AI service is busy. Please try again in a moment.
-    aiBusy: '',
+    aiBusy: 'Der KI-Dienst ist ausgelastet. Bitte versuchen Sie es gleich noch einmal.',
     // The AI service is misconfigured.
-    aiMisconfigured: '',
+    aiMisconfigured: 'Der KI-Dienst ist falsch konfiguriert.',
     // The AI service could not answer right now.
-    aiUnavailable: '',
+    aiUnavailable: 'Der KI-Dienst konnte derzeit nicht antworten.',
     // The AI assistant declined to answer this request.
-    aiRefused: '',
+    aiRefused: 'Der KI-Assistent hat es abgelehnt, diese Anfrage zu beantworten.',
     // The AI assistant declined to translate this text.
-    translateRefused: '',
+    translateRefused: 'Der KI-Assistent hat es abgelehnt, diesen Text zu übersetzen.',
     // The translation came back incomplete. Please try again.
-    translationIncomplete: '',
+    translationIncomplete: 'Die Übersetzung kam unvollständig zurück. Bitte versuchen Sie es erneut.',
     // Unknown AI tool.
-    unknownAiTool: '',
+    unknownAiTool: 'Unbekanntes KI-Werkzeug.',
     // Add at least one document.
-    addDocument: '',
+    addDocument: 'Fügen Sie mindestens ein Dokument hinzu.',
     tooManyDocuments: {
       // one: This tool accepts up to {count} document.
-      one: '',
+      one: 'Dieses Werkzeug akzeptiert bis zu {count} Dokument.',
       // other: This tool accepts up to {count} documents.
-      other: '',
+      other: 'Dieses Werkzeug akzeptiert bis zu {count} Dokumente.',
     },
     // Each document needs its page text.
-    pageTextMissing: '',
+    pageTextMissing: 'Jedes Dokument benötigt seinen Seitentext.',
     // Invalid page data.
-    invalidPageData: '',
+    invalidPageData: 'Ungültige Seitendaten.',
     // No text was found in this PDF. If it is a scan, run OCR PDF first.
-    noText: '',
+    noText: 'In diesem PDF wurde kein Text gefunden. Falls es ein Scan ist, führen Sie zuerst OCR PDF aus.',
     // No text was found. If the PDF is a scan, run OCR PDF first.
-    noTextShort: '',
+    noTextShort: 'Es wurde kein Text gefunden. Falls das PDF ein Scan ist, führen Sie zuerst OCR PDF aus.',
     // Type a question.
-    typeQuestion: '',
+    typeQuestion: 'Geben Sie eine Frage ein.',
     // Please shorten your question.
-    shortenQuestion: '',
+    shortenQuestion: 'Bitte kürzen Sie Ihre Frage.',
     // Invalid history.
-    invalidHistory: '',
+    invalidHistory: 'Ungültiger Verlauf.',
     // Choose a language to translate into.
-    chooseLanguage: '',
+    chooseLanguage: 'Wählen Sie eine Zielsprache für die Übersetzung.',
     // Unknown source language.
-    unknownSourceLanguage: '',
+    unknownSourceLanguage: 'Unbekannte Ausgangssprache.',
     // Nothing to translate.
-    nothingToTranslate: '',
+    nothingToTranslate: 'Es gibt nichts zu übersetzen.',
     // Too many pages in one request.
-    tooManyPages: '',
+    tooManyPages: 'Zu viele Seiten in einer Anfrage.',
     // Accounts are not set up on this site yet.
-    accountsNotConfigured: '',
+    accountsNotConfigured: 'Konten sind auf dieser Website noch nicht eingerichtet.',
     // Sign in to delete your account.
-    signInToDelete: '',
+    signInToDelete: 'Melden Sie sich an, um Ihr Konto zu löschen.',
     // Sign in to add a password.
-    signInToAddPassword: '',
+    signInToAddPassword: 'Melden Sie sich an, um ein Passwort hinzuzufügen.',
     // Sign in to see your sessions.
-    signInToSeeSessions: '',
+    signInToSeeSessions: 'Melden Sie sich an, um Ihre Sitzungen zu sehen.',
     // Sign in to change this setting.
-    signInToChange: '',
+    signInToChange: 'Melden Sie sich an, um diese Einstellung zu ändern.',
     // Sign in again to continue.
-    signInAgain: '',
+    signInAgain: 'Melden Sie sich erneut an, um fortzufahren.',
     // This step expired. Please sign in again.
-    stepExpired: '',
+    stepExpired: 'Dieser Schritt ist abgelaufen. Bitte melden Sie sich erneut an.',
     // Choose a session to sign out.
-    chooseSession: '',
+    chooseSession: 'Wählen Sie eine Sitzung zum Abmelden aus.',
     // That session no longer exists.
-    sessionGone: '',
+    sessionGone: 'Diese Sitzung existiert nicht mehr.',
     // Use Sign out to end this session.
-    useSignOut: '',
+    useSignOut: 'Verwenden Sie „Abmelden“, um diese Sitzung zu beenden.',
     // This request did not come from the site.
-    foreignOrigin: '',
+    foreignOrigin: 'Diese Anfrage stammt nicht von der Website.',
     // That password is not correct.
-    wrongPassword: '',
+    wrongPassword: 'Dieses Passwort ist nicht korrekt.',
     // That code is not correct.
-    wrongCode: '',
+    wrongCode: 'Dieser Code ist nicht korrekt.',
     // Too many attempts. Please try again later.
-    tooManyAttempts: '',
+    tooManyAttempts: 'Zu viele Versuche. Bitte versuchen Sie es später erneut.',
     // Choose a different password.
-    choosePassword: '',
+    choosePassword: 'Wählen Sie ein anderes Passwort.',
     // This account already has a password. Use “Change password” instead.
-    passwordAlreadySet: '',
+    passwordAlreadySet: 'Dieses Konto hat bereits ein Passwort. Verwenden Sie stattdessen „Passwort ändern“.',
     // You already have the maximum number of sessions.
-    maxSessions: '',
+    maxSessions: 'Sie haben bereits die maximale Anzahl an Sitzungen.',
     // Enter your password.
-    enterPassword: '',
+    enterPassword: 'Geben Sie Ihr Passwort ein.',
     // Enter your password to delete your account.
-    passwordToDelete: '',
+    passwordToDelete: 'Geben Sie Ihr Passwort ein, um Ihr Konto zu löschen.',
     // Enter a code from your authenticator app, or a backup code.
-    enterCode: '',
+    enterCode: 'Geben Sie einen Code aus Ihrer Authenticator-App oder einen Backup-Code ein.',
     // For your security, sign in again and retry within {minutes} minutes.
-    freshSession: '',
+    freshSession:
+      'Melden Sie sich aus Sicherheitsgründen erneut an und versuchen Sie es innerhalb von {minutes} Minuten noch einmal.',
     // For your security, sign in again and then add the password within {minutes} minutes.
-    freshSessionPassword: '',
+    freshSessionPassword:
+      'Melden Sie sich aus Sicherheitsgründen erneut an und fügen Sie das Passwort dann innerhalb von {minutes} Minuten hinzu.',
     // Verify your email address first, then add a password.
-    verifyEmailFirst: '',
+    verifyEmailFirst: 'Bestätigen Sie zuerst Ihre E-Mail-Adresse und fügen Sie dann ein Passwort hinzu.',
     // Two-factor sign-in is not turned on for this account.
-    twoFactorOff: '',
+    twoFactorOff: 'Die Zwei-Faktor-Anmeldung ist für dieses Konto nicht aktiviert.',
     // That request could not be completed.
-    requestFailed: '',
+    requestFailed: 'Diese Anfrage konnte nicht abgeschlossen werden.',
   },
   links: {
     // Use a web address starting with https://
-    httpsOnly: '',
+    httpsOnly: 'Verwenden Sie eine Webadresse, die mit https:// beginnt',
     // Enter a full web address, e.g. https://example.com
-    fullUrl: '',
+    fullUrl: 'Geben Sie eine vollständige Webadresse ein, z. B. https://example.com',
     // Enter a valid email address.
-    email: '',
+    email: 'Geben Sie eine gültige E-Mail-Adresse ein.',
     // Enter a phone number (digits, spaces, +).
-    phone: '',
+    phone: 'Geben Sie eine Telefonnummer ein (Ziffern, Leerzeichen, +).',
     // Choose a page between 1 and {count}.
-    page: '',
+    page: 'Wählen Sie eine Seite zwischen 1 und {count}.',
   },
 };
 

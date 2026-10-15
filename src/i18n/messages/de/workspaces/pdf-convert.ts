@@ -4,64 +4,64 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** de: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/pdf-convert.ts). Missing or '' keys fall back to English. */
 const pdfConvert: DeepPartial<WorkspaceMessages['pdf-convert']> = {
   // Choose a PDF
-  choosePdf: '',
+  choosePdf: 'PDF auswählen',
   // OCR PDF
-  ocrPdf: '',
+  ocrPdf: 'OCR PDF',
   // Go to OCR PDF
-  goToOcr: '',
+  goToOcr: 'Zu OCR PDF wechseln',
   // This PDF could not be opened.
-  unreadable: '',
+  unreadable: 'Dieses PDF konnte nicht geöffnet werden.',
   pageCount: {
     // one: {count} page
-    one: '',
+    one: '{count} Seite',
     // other: {count} pages
-    other: '',
+    other: '{count} Seiten',
   },
   // No text found
-  noTextTitle: '',
+  noTextTitle: 'Kein Text gefunden',
   // Conversion settings
-  settingsTitle: '',
+  settingsTitle: 'Konvertierungseinstellungen',
   steps: {
     // Opening PDF…
-    opening: '',
+    opening: 'PDF wird geöffnet …',
     // Reading page {done} of {total}…
-    readingPage: '',
+    readingPage: 'Seite {done} von {total} wird gelesen …',
     // Reading the PDF…
-    readingPdf: '',
+    readingPdf: 'PDF wird gelesen …',
     // Uploading and converting…
-    uploading: '',
+    uploading: 'Wird hochgeladen und konvertiert …',
   },
   engine: {
     // Engine
-    heading: '',
+    heading: 'Verfahren',
     // Conversion engine
-    label: '',
+    label: 'Konvertierungsverfahren',
     // This device
-    device: '',
+    device: 'Dieses Gerät',
     // High fidelity
-    cloud: '',
+    cloud: 'Originalgetreu',
     // Converted on our server. The upload is deleted after conversion.
-    convertedOnServer: '',
+    convertedOnServer: 'Auf unserem Server konvertiert. Der Upload wird nach der Konvertierung gelöscht.',
   },
   pages: {
     // Pages
-    heading: '',
+    heading: 'Seiten',
     // Pages to convert
-    convertLabel: '',
+    convertLabel: 'Zu konvertierende Seiten',
     // All pages
-    all: '',
+    all: 'Alle Seiten',
     // All pages ({count})
-    allCount: '',
+    allCount: 'Alle Seiten ({count})',
     // Custom range
-    custom: '',
+    custom: 'Eigener Bereich',
     // Page range
-    pageRange: '',
+    pageRange: 'Seitenbereich',
     // Pages {pages}
-    selected: '',
+    selected: 'Seiten {pages}',
     // e.g. 1-{last}
-    example: '',
+    example: 'z. B. 1-{last}',
     // e.g. 1
-    exampleOne: '',
+    exampleOne: 'z. B. 1',
   },
 };
 

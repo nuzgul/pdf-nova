@@ -4,64 +4,64 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** de: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/metadata.ts). Missing or '' keys fall back to English. */
 const metadata: DeepPartial<WorkspaceMessages['metadata']> = {
   // Choose a PDF
-  choose: '',
+  choose: 'PDF auswählen',
   properties: {
     // Hidden document properties
-    title: '',
+    title: 'Verborgene Dokumenteigenschaften',
     // Reading metadata…
-    reading: '',
+    reading: 'Metadaten werden gelesen …',
     // Present
-    present: '',
+    present: 'Vorhanden',
     // Not set
-    notSet: '',
+    notSet: 'Nicht festgelegt',
     // Page content is not changed. Text inside the pages (such as names in a letter) is not metadata — use Redact PDF for that.
-    note: '',
+    note: 'Der Seiteninhalt wird nicht verändert. Text auf den Seiten (z. B. Namen in einem Brief) zählt nicht zu den Metadaten – verwenden Sie dafür PDF schwärzen.',
   },
   fields: {
     // Title
-    title: '',
+    title: 'Titel',
     // Author
-    author: '',
+    author: 'Autor',
     // Subject
-    subject: '',
+    subject: 'Betreff',
     // Keywords
-    keywords: '',
+    keywords: 'Stichwörter',
     // Creator (app)
-    creator: '',
+    creator: 'Ersteller (App)',
     // Producer
-    producer: '',
+    producer: 'PDF-Erzeuger',
     // Created
-    created: '',
+    created: 'Erstellt',
     // Modified
-    modified: '',
+    modified: 'Geändert',
     // XMP metadata packet
-    xmp: '',
+    xmp: 'XMP-Metadatenpaket',
   },
   clean: {
     // Clean or edit
-    title: '',
+    title: 'Bereinigen oder bearbeiten',
     // Remove all metadata
-    removeAll: '',
+    removeAll: 'Alle Metadaten entfernen',
     // Clears every property above, including the XMP packet.
-    removeAllHint: '',
+    removeAllHint: 'Löscht alle oben aufgeführten Eigenschaften, einschließlich des XMP-Pakets.',
     // Leave empty to remove
-    placeholder: '',
+    placeholder: 'Zum Entfernen leer lassen',
     // Remove Metadata & Download
-    removeButton: '',
+    removeButton: 'Metadaten entfernen & herunterladen',
     // Save Properties & Download
-    saveButton: '',
+    saveButton: 'Eigenschaften speichern & herunterladen',
     // Metadata removed
-    removedTitle: '',
+    removedTitle: 'Metadaten entfernt',
     // Properties updated
-    updatedTitle: '',
+    updatedTitle: 'Eigenschaften aktualisiert',
   },
   steps: {
     // Reading file…
-    reading: '',
+    reading: 'Datei wird gelesen …',
     // Removing metadata…
-    removing: '',
+    removing: 'Metadaten werden entfernt …',
     // Updating properties…
-    updating: '',
+    updating: 'Eigenschaften werden aktualisiert …',
   },
 };
 
