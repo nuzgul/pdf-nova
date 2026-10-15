@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ic_chevron_left,
@@ -23,11 +22,17 @@ import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import Link from '@/i18n/Link';
+import { formatNumber, intlLocale, plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/read-aloud';
+import { fmtNodes } from '@/i18n/nodes';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { extractPageTexts } from '@/lib/pdf/render';
 import { SentencePlayer, type PlayerState } from '@/lib/speech/player';
 import { readingPlan, type ReadingPlan } from '@/lib/speech/sentences';
 import { cn } from '@/lib/utils/cn';
-import { pluralize } from '@/lib/utils/format';
 
 const RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
@@ -61,11 +66,19 @@ function useVoices() {
 
 const languageOf = (voice: SpeechSynthesisVoice) => voice.lang.split(/[-_]/)[0].toLowerCase() || 'und';
 
-function languageName(code: string): string {
+/** A voice language code ("fr") as a name in the page language ("French" / "français"). */
+function languageNamer(locale: string): (code: string) => string {
   try {
-    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code;
+    const names = new Intl.DisplayNames([intlLocale(locale)], { type: 'language' });
+    return (code) => {
+      try {
+        return names.of(code) ?? code;
+      } catch {
+        return code;
+      }
+    };
   } catch {
-    return code;
+    return (code) => code;
   }
 }
 
@@ -74,6 +87,9 @@ function languageName(code: string): string {
  * The document stays on this device; PDF NOVA has no speech service.
  */
 export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('read-aloud', en);
+  const languageName = useMemo(() => languageNamer(locale), [locale]);
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -91,7 +107,7 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
   const [chosenVoice, setChosenVoice] = useState<string | null>(null);
   const [state, setState] = useState<PlayerState>('idle');
   const [index, setIndex] = useState(0);
-  const [engineError, setEngineError] = useState<string | null>(null);
+  const [engineError, setEngineError] = useState(false);
   const textBox = useRef<HTMLDivElement>(null);
   // What was extracted belongs to the file it came from; another file starts from scratch.
   const plan = file && loaded?.source === file.file ? loaded.plan : null;
@@ -112,8 +128,11 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
 
   // Voice choices: languages first, then the voices of that language (local voices before online ones).
   const languages = useMemo(
-    () => [...new Set(voices.map(languageOf))].sort((a, b) => languageName(a).localeCompare(languageName(b))),
-    [voices],
+    () =>
+      [...new Set(voices.map(languageOf))].sort((a, b) =>
+        languageName(a).localeCompare(languageName(b), intlLocale(locale)),
+      ),
+    [voices, languageName, locale],
   );
   const browserLang =
     typeof navigator === 'undefined' ? 'en' : navigator.language.split(/[-_]/)[0].toLowerCase();
@@ -153,7 +172,7 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
             (snapshot) => {
               setState(snapshot.state);
               setIndex(snapshot.index);
-              if (snapshot.error) setEngineError(snapshot.error);
+              if (snapshot.error) setEngineError(true);
             },
           )
         : null,
@@ -165,7 +184,7 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
     setWatched(player);
     setState('idle');
     setIndex(0);
-    setEngineError(null);
+    setEngineError(false);
   }
   useEffect(() => () => player?.dispose(), [player]);
   // A new speed or voice applies at once.
@@ -222,15 +241,15 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
       )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-4 xl:col-span-3">
-          <StudioPanel title="Voice and speed" icon={ic_volume_up}>
+          <StudioPanel title={t.voice.title} icon={ic_volume_up}>
             {!supported ? (
-              <ErrorNotice message="This browser cannot read text aloud. Try a current version of Chrome, Edge, Safari or Firefox." />
+              <ErrorNotice message={t.voice.unsupported} />
             ) : noVoices ? (
-              <ErrorNotice message="No speech voices were found on this device. Install a text-to-speech voice in your system settings (or use a browser that includes one), then reload this page." />
+              <ErrorNotice message={t.voice.noVoices} />
             ) : (
               <>
                 <SelectSetting
-                  label="Language"
+                  label={t.voice.language}
                   value={lang}
                   onChange={(v) => {
                     setChosenLang(v);
@@ -240,34 +259,36 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
                   options={languages.map((code) => ({ value: code, label: languageName(code) }))}
                 />
                 <SelectSetting
-                  label="Voice"
+                  label={t.voice.voice}
                   value={voice?.voiceURI ?? ''}
                   onChange={setChosenVoice}
                   disabled={!langVoices.length}
                   options={langVoices.map((v) => ({
                     value: v.voiceURI,
-                    label: `${v.name} (${v.lang})${v.localService ? '' : ' — online'}`,
+                    label: fmt(v.localService ? t.voice.option : t.voice.optionOnline, {
+                      name: v.name,
+                      lang: v.lang,
+                    }),
                   }))}
                 />
                 {onlineVoice && (
                   <p className="flex items-start gap-1.5 text-body-sm text-amber-800">
                     <SvgIcon d={ic_warning} size={18} className="mt-0.5 shrink-0" />
-                    <span>
-                      This voice is provided online by your browser. The text of each sentence may be sent to
-                      its provider to be spoken. Pick a voice without “online” to keep it on this device.
-                    </span>
+                    <span>{t.voice.onlineWarning}</span>
                   </p>
                 )}
                 <label className="flex flex-col gap-1">
                   <span className="flex items-center justify-between text-label-md text-on-surface">
                     <span className="flex items-center gap-1.5">
-                      <SvgIcon d={ic_speed} size={18} className="text-primary" /> Speed
+                      <SvgIcon d={ic_speed} size={18} className="text-primary" /> {t.voice.speed}
                     </span>
-                    <span className="font-semibold text-primary">{rate}×</span>
+                    <span className="font-semibold text-primary">
+                      {fmt(t.voice.rate, { rate: formatNumber(locale, rate) })}
+                    </span>
                   </span>
                   <input
                     type="range"
-                    aria-label="Speed"
+                    aria-label={t.voice.speed}
                     min={0}
                     max={RATES.length - 1}
                     step={1}
@@ -282,12 +303,13 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
           <div className="flex items-start gap-2 rounded-xl bg-surface-container-low p-3 text-body-sm text-on-surface-variant">
             <SvgIcon d={ic_info} size={18} className="mt-0.5 shrink-0 text-primary" />
             <p>
-              The text is taken from the PDF in reading order and spoken by the voices built into your browser
-              and device. PDF NOVA does not upload your document. Scanned pages have no text — run{' '}
-              <Link href="/ocr-pdf" className="font-semibold text-primary underline">
-                OCR PDF
-              </Link>{' '}
-              first. Resuming after a pause starts the current sentence again.
+              {fmtNodes(t.note, {
+                ocr: (
+                  <Link href="/ocr-pdf" className="font-semibold text-primary underline">
+                    {t.noteOcr}
+                  </Link>
+                ),
+              })}
             </p>
           </div>
         </div>
@@ -300,7 +322,7 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={t.chooseFile}
               />
               {rejected && (
                 <div className="mt-3">
@@ -311,60 +333,64 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : failed ? (
-            <ErrorNotice message="The text could not be extracted from this PDF." />
+            <ErrorNotice message={t.failed} />
           ) : !plan ? (
             <ProcessingNotice
-              step={progress ? `Reading page ${progress.done} of ${progress.total}…` : 'Opening PDF…'}
+              step={progress ? fmt(t.progress, { done: progress.done, total: progress.total }) : t.opening}
             />
           ) : noText ? (
             <div className="flex flex-col items-start gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
-              <p className="text-title-sm text-on-surface">No text found</p>
-              <p className="text-body-md text-on-surface-variant">
-                This PDF looks like a scan — its pages are images, so there is nothing to read. Use OCR PDF to
-                recognise the text first.
-              </p>
+              <p className="text-title-sm text-on-surface">{t.noText.title}</p>
+              <p className="text-body-md text-on-surface-variant">{t.noText.body}</p>
               <Link
                 href="/ocr-pdf"
                 className="rounded-lg bg-surface-container-low px-3 py-1.5 text-label-md font-semibold text-primary"
               >
-                Go to OCR PDF
+                {t.noText.link}
               </Link>
             </div>
           ) : (
             <StudioPanel
-              title="Reading"
+              title={t.reading.title}
               icon={ic_volume_up}
               badge={
                 <span className="text-label-sm text-on-surface-variant" aria-live="polite">
-                  Sentence {index + 1} of {sentences.length}
+                  {fmt(t.reading.sentence, { index: index + 1, total: sentences.length })}
                 </span>
               }
             >
-              {engineError && <ErrorNotice message={engineError} onDismiss={() => setEngineError(null)} />}
-              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Playback">
+              {engineError && (
+                <ErrorNotice message={t.reading.speakFailed} onDismiss={() => setEngineError(false)} />
+              )}
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t.reading.playback}>
                 <ControlButton
-                  label="Previous sentence"
+                  label={t.reading.previousSentence}
                   icon={ic_skip_previous}
                   onClick={() => player?.previous()}
                   disabled={!canPlay || index === 0}
                 />
                 {state === 'playing' ? (
-                  <ControlButton label="Pause" icon={ic_pause} primary onClick={() => player?.pause()}>
-                    Pause
+                  <ControlButton
+                    label={t.reading.pause}
+                    icon={ic_pause}
+                    primary
+                    onClick={() => player?.pause()}
+                  >
+                    {t.reading.pause}
                   </ControlButton>
                 ) : (
                   <ControlButton
-                    label={state === 'paused' ? 'Resume' : 'Play'}
+                    label={state === 'paused' ? t.reading.resume : t.reading.play}
                     icon={ic_play_arrow}
                     primary
                     onClick={() => player?.play()}
                     disabled={!canPlay}
                   >
-                    {state === 'paused' ? 'Resume' : 'Play'}
+                    {state === 'paused' ? t.reading.resume : t.reading.play}
                   </ControlButton>
                 )}
                 <ControlButton
-                  label="Stop"
+                  label={t.reading.stop}
                   icon={ic_stop}
                   onClick={() => {
                     player?.stop();
@@ -373,24 +399,26 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
                   disabled={state === 'idle'}
                 />
                 <ControlButton
-                  label="Next sentence"
+                  label={t.reading.nextSentence}
                   icon={ic_skip_next}
                   onClick={() => player?.next()}
                   disabled={!canPlay || index >= sentences.length - 1}
                 />
                 <span className="mx-1 hidden h-6 w-px bg-hairline sm:block" aria-hidden="true" />
                 <ControlButton
-                  label="Previous page"
+                  label={t.reading.previousPage}
                   icon={ic_chevron_left}
+                  flip
                   onClick={() => goToPage(textPages[pagePos - 1])}
                   disabled={!canPlay || pagePos <= 0}
                 />
                 <span className="text-label-md text-on-surface" aria-live="polite">
-                  Page {currentPage} of {pageCount || textPages.length}
+                  {fmt(t.reading.pageOf, { page: currentPage, count: pageCount || textPages.length })}
                 </span>
                 <ControlButton
-                  label="Next page"
+                  label={t.reading.nextPage}
                   icon={ic_chevron_right}
+                  flip
                   onClick={() => goToPage(textPages[pagePos + 1])}
                   disabled={!canPlay || pagePos >= textPages.length - 1}
                 />
@@ -398,7 +426,7 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
               <div
                 ref={textBox}
                 dir="auto"
-                aria-label={`Text of page ${currentPage}`}
+                aria-label={fmt(t.reading.textLabel, { page: currentPage })}
                 role="region"
                 className="relative h-[480px] overflow-y-auto rounded-lg bg-surface-container-low p-4 text-body-lg leading-relaxed text-on-surface"
               >
@@ -423,8 +451,7 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
                 })}
               </div>
               <p className="text-label-sm text-on-surface-variant">
-                {pluralize(pageRange.last - pageRange.first + 1, 'sentence')} on this page. Select a sentence
-                to continue from there.
+                {plural(locale, t.reading.sentences, pageRange.last - pageRange.first + 1)}
               </p>
             </StudioPanel>
           )}
@@ -440,6 +467,7 @@ function ControlButton({
   onClick,
   disabled,
   primary,
+  flip,
   children,
 }: {
   label: string;
@@ -447,6 +475,8 @@ function ControlButton({
   onClick: () => void;
   disabled?: boolean;
   primary?: boolean;
+  /** Mirrored in right-to-left languages (page arrows). */
+  flip?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -462,7 +492,7 @@ function ControlButton({
           : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
       )}
     >
-      <SvgIcon d={icon} size={20} />
+      <SvgIcon d={icon} size={20} className={flip ? 'rtl:-scale-x-100' : undefined} />
       {children}
     </button>
   );

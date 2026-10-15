@@ -20,7 +20,7 @@ import { buildMetadata } from '@/lib/seo/metadata';
 const BORROWED: Partial<Record<WorkspaceKey, string[]>> = {
   create: ['editor.fonts', 'editor.fontErrors'],
   'page-numbers': ['editor.fonts', 'editor.fontErrors', 'editor.signature'],
-  'form-builder': ['editor.stage', 'editor.pages'],
+  'form-builder': ['editor.stage', 'editor.pages', 'editor.tools', 'editor.toolbar'],
 };
 
 /** Every tool is statically generated in every locale; unknown slugs 404. */
