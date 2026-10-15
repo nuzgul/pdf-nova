@@ -6,147 +6,152 @@ const account: DeepPartial<Messages['account']> = {
   signIn: {
     meta: {
       // Sign in
-      title: '',
+      title: 'Anmelden',
       // Sign in to your PDF NOVA account.
-      description: '',
+      description: 'Melden Sie sich bei Ihrem Konto bei PDF NOVA an.',
     },
     // Sign in
-    title: '',
+    title: 'Anmelden',
     // Welcome back. Your files stay in your browser either way.
-    intro: '',
+    intro: 'Willkommen zurück. Ihre Dateien bleiben in jedem Fall in Ihrem Browser.',
     // Your email is verified. Sign in to continue.
-    verified: '',
+    verified: 'Ihre E-Mail-Adresse ist bestätigt. Melden Sie sich an, um fortzufahren.',
     // Your password was changed. Sign in with the new one.
-    passwordChanged: '',
+    passwordChanged: 'Ihr Passwort wurde geändert. Melden Sie sich mit dem neuen Passwort an.',
     // New to PDF NOVA?
-    footer: '',
+    footer: 'Neu bei PDF NOVA?',
     // Create an account
-    footerLink: '',
+    footerLink: 'Konto erstellen',
   },
   signUp: {
     meta: {
       // Create account
-      title: '',
+      title: 'Konto erstellen',
       // Create a free PDF NOVA account.
-      description: '',
+      description: 'Erstellen Sie ein kostenloses Konto bei PDF NOVA.',
     },
     // Create account
-    title: '',
+    title: 'Konto erstellen',
     // Free, with any email address. Every free tool also works without one.
-    intro: '',
+    intro: 'Kostenlos, mit jeder E-Mail-Adresse. Jedes kostenlose Werkzeug funktioniert auch ohne Konto.',
     // Already have an account?
-    footer: '',
+    footer: 'Sie haben bereits ein Konto?',
     // Sign in
-    footerLink: '',
+    footerLink: 'Anmelden',
   },
   forgotPassword: {
     meta: {
       // Reset password
-      title: '',
+      title: 'Passwort zurücksetzen',
       // Reset the password of your PDF NOVA account.
-      description: '',
+      description: 'Setzen Sie das Passwort Ihres Kontos bei PDF NOVA zurück.',
     },
     // Reset password
-    title: '',
+    title: 'Passwort zurücksetzen',
     // Enter your email and we will send you a link to choose a new password.
-    intro: '',
+    intro:
+      'Geben Sie Ihre E-Mail-Adresse ein, und wir senden Ihnen einen Link zum Festlegen eines neuen Passworts.',
     // Password reset by email is not available yet on this site, because it cannot send email.
-    unavailableIntro: '',
+    unavailableIntro:
+      'Das Zurücksetzen des Passworts per E-Mail ist auf dieser Website noch nicht verfügbar, da sie keine E-Mails versenden kann.',
     // If you cannot sign in, you can create a new account with a different email address. The free tools keep working without an account.
-    unavailableBody: '',
+    unavailableBody:
+      'Wenn Sie sich nicht anmelden können, können Sie mit einer anderen E-Mail-Adresse ein neues Konto erstellen. Die kostenlosen Werkzeuge funktionieren weiterhin ohne Konto.',
     // Back to sign in
-    backToSignIn: '',
+    backToSignIn: 'Zurück zur Anmeldung',
   },
   resetPassword: {
     meta: {
       // Choose a new password
-      title: '',
+      title: 'Neues Passwort festlegen',
       // Choose a new password for your PDF NOVA account.
-      description: '',
+      description: 'Legen Sie ein neues Passwort für Ihr Konto bei PDF NOVA fest.',
     },
     // Choose a new password
-    title: '',
+    title: 'Neues Passwort festlegen',
     // Pick a password you do not use anywhere else.
-    intro: '',
+    intro: 'Wählen Sie ein Passwort, das Sie nirgendwo sonst verwenden.',
     // This link has expired or was already used.
-    linkExpired: '',
+    linkExpired: 'Dieser Link ist abgelaufen oder wurde bereits verwendet.',
     // Password reset by email is not available yet on this site.
-    unavailableIntro: '',
+    unavailableIntro:
+      'Das Zurücksetzen des Passworts per E-Mail ist auf dieser Website noch nicht verfügbar.',
     // Request a new link
-    requestNewLink: '',
+    requestNewLink: 'Neuen Link anfordern',
     // Back to sign in
-    backToSignIn: '',
+    backToSignIn: 'Zurück zur Anmeldung',
   },
   page: {
     meta: {
       // Account
-      title: '',
+      title: 'Konto',
       // Your PDF NOVA account: profile, plan, sign-in methods, sessions and security.
-      description: '',
+      description: 'Ihr Konto bei PDF NOVA: Profil, Tarif, Anmeldemethoden, Sitzungen und Sicherheit.',
     },
     notConfigured: {
       // Account
-      title: '',
+      title: 'Konto',
       // Accounts are not set up on this site yet. Every free tool works without one, and your files stay in your browser.
-      body: '',
+      body: 'Konten sind auf dieser Website noch nicht eingerichtet. Jedes kostenlose Werkzeug funktioniert auch ohne Konto, und Ihre Dateien bleiben in Ihrem Browser.',
       // Browse tools
-      browseTools: '',
+      browseTools: 'Werkzeuge ansehen',
     },
     // Account
-    eyebrow: '',
+    eyebrow: 'Konto',
     // Your account
-    heading: '',
+    heading: 'Ihr Konto',
     // Manage your profile, sign-in methods and devices. The free tools keep working without signing in.
-    intro: '',
+    intro:
+      'Verwalten Sie Ihr Profil, Ihre Anmeldemethoden und Geräte. Die kostenlosen Werkzeuge funktionieren weiterhin ohne Anmeldung.',
     plan: {
       // Plan
-      title: '',
+      title: 'Tarif',
       // What your account includes.
-      description: '',
+      description: 'Das ist in Ihrem Konto enthalten.',
       // Current plan
-      current: '',
+      current: 'Aktueller Tarif',
       // Subscription
-      subscription: '',
+      subscription: 'Abonnement',
       // No subscription — payments are not enabled yet.
-      noSubscription: '',
+      noSubscription: 'Kein Abonnement – Zahlungen sind noch nicht aktiviert.',
       // Devices
-      devices: '',
+      devices: 'Geräte',
       // Up to {count} devices can be signed in at once.
-      devicesLimit: '',
+      devicesLimit: 'Bis zu {count} Geräte können gleichzeitig angemeldet sein.',
       // Compare plans
-      compare: '',
+      compare: 'Tarife vergleichen',
     },
     // Not available yet
-    notAvailable: '',
+    notAvailable: 'Noch nicht verfügbar',
     cloudDrives: {
       // Cloud drives
-      title: '',
+      title: 'Cloud-Laufwerke',
       // Google Drive, Dropbox, OneDrive and SharePoint.
-      description: '',
+      description: 'Google Drive, Dropbox, OneDrive und SharePoint.',
       // Connecting a cloud drive to open and save files is not built yet. Nothing is connected to your account.
-      body: '',
+      body: 'Das Verbinden eines Cloud-Laufwerks zum Öffnen und Speichern von Dateien ist noch nicht umgesetzt. Mit Ihrem Konto ist nichts verbunden.',
     },
     storage: {
       // Storage usage
-      title: '',
+      title: 'Speichernutzung',
       // Cloud storage for your documents.
-      description: '',
+      description: 'Cloud-Speicher für Ihre Dokumente.',
       // PDF NOVA does not store documents for accounts yet, so there is nothing to measure. Your files stay in this browser unless you use a cloud tool, which deletes them shortly after processing.
-      body: '',
+      body: 'PDF NOVA speichert noch keine Dokumente für Konten, daher gibt es nichts zu messen. Ihre Dateien bleiben in diesem Browser, es sei denn, Sie nutzen ein Cloud-Werkzeug, das sie kurz nach der Verarbeitung löscht.',
     },
     billing: {
       // Billing
-      title: '',
+      title: 'Abrechnung',
       // Invoices and payment method.
-      description: '',
+      description: 'Rechnungen und Zahlungsmethode.',
       // Payments are not enabled yet. You are not being charged and no payment details are stored.
-      body: '',
+      body: 'Zahlungen sind noch nicht aktiviert. Ihnen wird nichts berechnet, und es werden keine Zahlungsdaten gespeichert.',
     },
     signOut: {
       // Sign out
-      title: '',
+      title: 'Abmelden',
       // Ends the session in this browser only.
-      body: '',
+      body: 'Beendet die Sitzung nur in diesem Browser.',
     },
   },
 };

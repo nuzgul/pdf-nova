@@ -5,311 +5,316 @@ import type { Messages } from '../en';
 const pricing: DeepPartial<Messages['pricing']> = {
   meta: {
     // Pricing — Free PDF Tools & PDF NOVA Pro
-    title: '',
+    title: 'Preise – Kostenlose PDF-Tools & PDF NOVA Pro',
     // Use free PDF tools, OCR and PDF to Word without an account. Preview planned PDF NOVA Pro features and pricing. Paid subscriptions are not open yet.
-    description: '',
+    description:
+      'Kostenlose PDF-Tools, OCR und PDF in Word ohne Konto. Vorschau auf geplante Funktionen und Preise von PDF NOVA Pro. Bezahlte Abos sind noch nicht verfügbar.',
   },
   hero: {
     // Free core tools • Pro preview
-    badge: '',
+    badge: 'Kostenlose Kernwerkzeuge • Pro-Vorschau',
     // Subscription & Plans
-    heading: '',
+    heading: 'Abonnement & Tarife',
     // Use free browser tools, including OCR and PDF to Word. Pro and Enterprise are planned offers; subscriptions, batch processing and cloud storage are not available yet.
-    intro: '',
+    intro:
+      'Nutzen Sie kostenlose Browser-Werkzeuge, darunter OCR und PDF in Word. Pro und Enterprise sind geplante Angebote; Abonnements, Stapelverarbeitung und Cloud-Speicher sind noch nicht verfügbar.',
   },
   price: {
     // / seat / mo
-    perSeatMonth: '',
+    perSeatMonth: '/ Lizenz / Monat',
     // / month
-    perMonth: '',
+    perMonth: '/ Monat',
     // Free forever — no card needed
-    freeForever: '',
+    freeForever: 'Dauerhaft kostenlos – keine Karte nötig',
     // Billed annually (minimum {seats} seats)
-    perSeatBilled: '',
+    perSeatBilled: 'Jährliche Abrechnung (mindestens {seats} Lizenzen)',
     // Billed annually at {price} / year
-    billedAnnually: '',
+    billedAnnually: 'Jährliche Abrechnung: {price} / Jahr',
   },
   plans: {
     free: {
       // Free Forever
-      name: '',
+      name: 'Dauerhaft kostenlos',
       // Community Tier
-      eyebrow: '',
+      eyebrow: 'Community-Stufe',
       // Essential document tools for everyday reading and quick light edits.
-      tagline: '',
+      tagline: 'Grundlegende Dokumentwerkzeuge für das tägliche Lesen und schnelle, leichte Änderungen.',
       highlights: [
         // Merge, split, organize, rotate, crop and compress PDFs
-        '',
+        'PDFs zusammenfügen, teilen, organisieren, drehen, zuschneiden und komprimieren',
         // Core tools run in your browser — files stay on your device
-        '',
+        'Kernwerkzeuge laufen in Ihrem Browser – Dateien bleiben auf Ihrem Gerät',
         // PDF to JPG/PNG, images to PDF, PDF to text and PDF to Word
-        '',
+        'PDF in JPG/PNG, Bilder in PDF, PDF in Text und PDF in Word',
         // OCR and searchable PDFs in your browser
-        '',
+        'OCR und durchsuchbare PDFs in Ihrem Browser',
         // Page numbers, watermarks and metadata cleanup
-        '',
+        'Seitenzahlen, Wasserzeichen und Bereinigung von Metadaten',
         // No account required
-        '',
+        'Kein Konto erforderlich',
       ],
       // No sign-up
-      badge: '',
+      badge: 'Ohne Anmeldung',
       // Use free tools
-      cta: '',
+      cta: 'Kostenlose Werkzeuge nutzen',
     },
     pro: {
       // PDF NOVA Pro
-      name: '',
+      name: 'PDF NOVA Pro',
       // Individual & Pro
-      eyebrow: '',
+      eyebrow: 'Privat & Pro',
       // Planned paid offer for AI, batch processing and cloud storage.
-      tagline: '',
+      tagline: 'Geplantes kostenpflichtiges Angebot für KI, Stapelverarbeitung und Cloud-Speicher.',
       highlights: [
         // Everything in Free
-        '',
+        'Alles aus Kostenlos',
         // AI chat, summaries and study guides require a provider and access; translation is planned
-        '',
+        'KI-Chat, Zusammenfassungen und Lernhilfen erfordern einen Anbieter und Zugang; Übersetzung ist geplant',
         // 2 GB cloud conversions planned (current server upload cap: 100 MB)
-        '',
+        '2 GB Cloud-Konvertierungen geplant (aktuelles Server-Upload-Limit: 100 MB)',
         // Batch processing planned (up to 100 files per job)
-        '',
+        'Stapelverarbeitung geplant (bis zu 100 Dateien pro Auftrag)',
         // 50 GB cloud storage with 90-day history planned
-        '',
+        '50 GB Cloud-Speicher mit 90 Tagen Verlauf geplant',
       ],
       // Planned
-      badge: '',
+      badge: 'Geplant',
       // RECOMMENDED FOR POWER USERS
-      recommended: '',
+      recommended: 'EMPFOHLEN FÜR POWER-NUTZER',
       // Upgrade to {name}
-      upgrade: '',
+      upgrade: 'Auf {name} upgraden',
       // Pro is launching soon
-      soon: '',
+      soon: 'Pro startet bald',
       // Payments aren't enabled yet — free tools work now.
-      paymentsOff: '',
+      paymentsOff:
+        'Zahlungen sind noch nicht aktiviert – die kostenlosen Werkzeuge funktionieren schon jetzt.',
     },
     enterprise: {
       // Enterprise
-      name: '',
+      name: 'Enterprise',
       // Teams & Legal
-      eyebrow: '',
+      eyebrow: 'Teams & Recht',
       // Planned team offer; administration and SSO are not available yet.
-      tagline: '',
+      tagline: 'Geplantes Team-Angebot; Administration und SSO sind noch nicht verfügbar.',
       highlights: [
         // Everything in Pro
-        '',
+        'Alles aus Pro',
         // Centralized team administration planned
-        '',
+        'Zentrale Teamverwaltung geplant',
         // SSO / SAML integration planned
-        '',
+        'SSO-/SAML-Integration geplant',
         // Audit logging planned
-        '',
+        'Audit-Protokollierung geplant',
         // Priority support planned
-        '',
+        'Vorrangiger Support geplant',
       ],
       // Teams
-      badge: '',
+      badge: 'Teams',
       // Contact sales
-      contactSales: '',
+      contactSales: 'Vertrieb kontaktieren',
       // Enterprise coming soon
-      soon: '',
+      soon: 'Enterprise kommt bald',
     },
     // {item}, plus:
-    plus: '',
+    plus: '{item}, plus:',
     badges: {
       // FREE
-      free: '',
+      free: 'KOSTENLOS',
       // PRO
-      pro: '',
+      pro: 'PRO',
       // ENTERPRISE
-      enterprise: '',
+      enterprise: 'ENTERPRISE',
     },
   },
   highlights: [
     {
       // Instant
-      title: '',
+      title: 'Sofort',
       // Core tools run in your browser
-      body: '',
+      body: 'Kernwerkzeuge laufen in Ihrem Browser',
     },
     {
       // No upload
-      title: '',
+      title: 'Kein Upload',
       // Local tools never send files
-      body: '',
+      body: 'Lokale Werkzeuge senden nie Dateien',
     },
     {
       // Cited AI
-      title: '',
+      title: 'KI mit Quellenangaben',
       // Requires a configured provider and access
-      body: '',
+      body: 'Erfordert einen konfigurierten Anbieter und Zugang',
     },
     {
       // Cloud storage
-      title: '',
+      title: 'Cloud-Speicher',
       // Planned for Pro; not available yet
-      body: '',
+      body: 'Für Pro geplant; noch nicht verfügbar',
     },
   ],
   matrix: {
     // Compare plans
-    eyebrow: '',
+    eyebrow: 'Tarife vergleichen',
     // Feature Comparison
-    heading: '',
+    heading: 'Funktionsvergleich',
     // What each plan includes, in plain terms.
-    intro: '',
+    intro: 'Was jeder Tarif enthält – einfach erklärt.',
     columns: {
       // Feature
-      feature: '',
+      feature: 'Funktion',
       // Free
-      free: '',
+      free: 'Kostenlos',
       // Pro
-      pro: '',
+      pro: 'Pro',
       // Enterprise
-      enterprise: '',
+      enterprise: 'Enterprise',
     },
     // Included
-    included: '',
+    included: 'Enthalten',
     // Not included
-    notIncluded: '',
+    notIncluded: 'Nicht enthalten',
     cells: {
       // Unlimited
-      unlimited: '',
+      unlimited: 'Unbegrenzt',
       // Not available
-      notAvailable: '',
+      notAvailable: 'Nicht verfügbar',
       // In your browser
-      inBrowser: '',
+      inBrowser: 'In Ihrem Browser',
       // Planned
-      planned: '',
+      planned: 'Geplant',
       // Provider + access required
-      providerAccess: '',
+      providerAccess: 'Anbieter + Zugang erforderlich',
       // Not implemented
-      notImplemented: '',
+      notImplemented: 'Nicht umgesetzt',
       // {size} MB per file
-      mbPerFile: '',
+      mbPerFile: '{size} MB pro Datei',
       // {size} GB per file
-      gbPerFile: '',
+      gbPerFile: '{size} GB pro Datei',
       // {size} GB
-      gb: '',
+      gb: '{size} GB',
       // {size} TB
-      tb: '',
+      tb: '{size} TB',
       // {value} planned
-      withPlanned: '',
+      withPlanned: '{value} geplant',
       // {count} files per job planned
-      filesPerJobPlanned: '',
+      filesPerJobPlanned: '{count} Dateien pro Auftrag geplant',
       // {count} days planned
-      daysPlanned: '',
+      daysPlanned: '{count} Tage geplant',
     },
     processing: {
       // Processing
-      title: '',
+      title: 'Verarbeitung',
       // In-browser tools (merge, split, compress…)
-      inBrowser: '',
+      inBrowser: 'Werkzeuge im Browser (Zusammenfügen, Teilen, Komprimieren…)',
       // Cloud file size (provider required; current cap 100 MB)
-      cloudFile: '',
+      cloudFile: 'Größe von Cloud-Dateien (Anbieter erforderlich; aktuelles Limit 100 MB)',
       // Batch processing (not available yet)
-      batch: '',
+      batch: 'Stapelverarbeitung (noch nicht verfügbar)',
     },
     security: {
       // Security & privacy
-      title: '',
+      title: 'Sicherheit & Datenschutz',
       // Local processing for core tools
-      localCore: '',
+      localCore: 'Lokale Verarbeitung für Kernwerkzeuge',
       // Password protection
-      password: '',
+      password: 'Passwortschutz',
       // Permanent redaction
-      redaction: '',
+      redaction: 'Dauerhaftes Schwärzen',
       // SSO / SAML
-      sso: '',
+      sso: 'SSO / SAML',
     },
     ai: {
       // AI & OCR
-      title: '',
+      title: 'KI & OCR',
       // Ask PDF, summaries & study guides
-      askPdf: '',
+      askPdf: 'PDF befragen, Zusammenfassungen & Lernhilfen',
       // Translation
-      translation: '',
+      translation: 'Übersetzung',
       // Ask across multiple PDFs
-      askMultiple: '',
+      askMultiple: 'Mehrere PDFs gemeinsam befragen',
       // OCR & searchable PDFs
-      ocr: '',
+      ocr: 'OCR & durchsuchbare PDFs',
       // PDF to Word
-      pdfToWord: '',
+      pdfToWord: 'PDF in Word',
     },
     storage: {
       // Storage & signatures
-      title: '',
+      title: 'Speicher & Signaturen',
       // Cloud storage
-      cloudStorage: '',
+      cloudStorage: 'Cloud-Speicher',
       // Simple e-signatures
-      simpleSignatures: '',
+      simpleSignatures: 'Einfache E-Signaturen',
       // Certificate-based digital signatures
-      certificateSignatures: '',
+      certificateSignatures: 'Zertifikatsbasierte digitale Signaturen',
       // Version history
-      history: '',
+      history: 'Versionsverlauf',
     },
   },
   // Frequently Asked Questions
-  faqHeading: '',
+  faqHeading: 'Häufig gestellte Fragen',
   // Plans, privacy and how the tools work.
-  faqIntro: '',
+  faqIntro: 'Tarife, Datenschutz und wie die Werkzeuge funktionieren.',
   faqs: [
     {
       // Can I use PDF NOVA without paying?
-      q: '',
+      q: 'Kann ich PDF NOVA nutzen, ohne zu bezahlen?',
       // Yes. Core tools such as Merge, Split, Compress, Organize and PDF to JPG are free, need no account and add no watermark.
-      a: '',
+      a: 'Ja. Kernwerkzeuge wie Zusammenfügen, Teilen, Komprimieren, Organisieren und PDF in JPG sind kostenlos, erfordern kein Konto und fügen kein Wasserzeichen hinzu.',
     },
     {
       // Does PDF NOVA store or inspect my documents?
-      q: '',
+      q: 'Speichert oder prüft PDF NOVA meine Dokumente?',
       // Local processing does not upload your file. Cloud tools send files or extracted text to the configured provider to produce your result. PDF NOVA does not keep a document history; external providers have their own retention terms.
-      a: '',
+      a: 'Bei lokaler Verarbeitung wird Ihre Datei nicht hochgeladen. Cloud-Werkzeuge senden Dateien oder extrahierten Text an den konfigurierten Anbieter, um Ihr Ergebnis zu erzeugen. PDF NOVA führt keinen Dokumentverlauf; externe Anbieter haben eigene Aufbewahrungsbedingungen.',
     },
     {
       // What does Pro add?
-      q: '',
+      q: 'Was bietet Pro zusätzlich?',
       // Pro is a planned paid offer. AI and some conversion tools have integrations that require a configured provider and access. Translation, batch processing, cloud storage and version history are not available yet. Browser OCR and PDF to Word are already free.
-      a: '',
+      a: 'Pro ist ein geplantes kostenpflichtiges Angebot. KI und einige Konvertierungswerkzeuge haben Integrationen, die einen konfigurierten Anbieter und Zugang erfordern. Übersetzung, Stapelverarbeitung, Cloud-Speicher und Versionsverlauf sind noch nicht verfügbar. OCR im Browser und PDF in Word sind bereits kostenlos.',
     },
     {
       // Can I subscribe to Pro now?
-      q: '',
+      q: 'Kann ich Pro jetzt abonnieren?',
       // Paid subscriptions are not open yet. Prices and paid features shown here are a preview. Purchase, cancellation and refund terms will be provided when billing launches.
-      a: '',
+      a: 'Bezahlte Abonnements sind noch nicht geöffnet. Die hier gezeigten Preise und kostenpflichtigen Funktionen sind eine Vorschau. Bedingungen für Kauf, Kündigung und Erstattung werden bereitgestellt, sobald die Abrechnung startet.',
     },
   ],
   cta: {
     // Not sure which plan you need?
-    heading: '',
+    heading: 'Unsicher, welchen Tarif Sie brauchen?',
     // Start with the free tools — no account required. See exactly how your files are handled before you decide.
-    body: '',
+    body: 'Beginnen Sie mit den kostenlosen Werkzeugen – ohne Konto. Sehen Sie genau, wie Ihre Dateien verarbeitet werden, bevor Sie sich entscheiden.',
     // How files are handled
-    privacy: '',
+    privacy: 'So werden Dateien verarbeitet',
     // Browse free tools
-    tools: '',
+    tools: 'Kostenlose Werkzeuge ansehen',
   },
   snapshot: {
     // Transparent, honest pricing
-    heading: '',
+    heading: 'Transparente, ehrliche Preise',
     // Everyday PDF tools, OCR and PDF to Word are free. Preview the planned Pro offer; paid subscriptions, batch processing and cloud storage are not open yet.
-    intro: '',
+    intro:
+      'Alltägliche PDF-Werkzeuge, OCR und PDF in Word sind kostenlos. Sehen Sie sich das geplante Pro-Angebot in der Vorschau an; bezahlte Abonnements, Stapelverarbeitung und Cloud-Speicher sind noch nicht geöffnet.',
     // $0 / month
-    freePrice: '',
+    freePrice: '$0 / Monat',
     // AI summaries and chat
-    noAi: '',
+    noAi: 'KI-Zusammenfassungen und Chat',
     // Use Free Tools Now
-    useFree: '',
+    useFree: 'Kostenlose Werkzeuge jetzt nutzen',
     // Planned Pro offer
-    plannedOffer: '',
+    plannedOffer: 'Geplantes Pro-Angebot',
     // / month
-    perMonth: '',
+    perMonth: '/ Monat',
     // Preview {name}
-    preview: '',
+    preview: '{name} in der Vorschau',
     // Ready to transform your document workflow?
-    readyHeading: '',
+    readyHeading: 'Bereit, Ihren Dokumenten-Workflow zu verändern?',
     // Private, fast PDF tools that work right in your browser — no installation and no sign-up.
-    readyBody: '',
+    readyBody:
+      'Private, schnelle PDF-Tools, die direkt in Ihrem Browser funktionieren – ohne Installation und ohne Anmeldung.',
     // Get Started with {name}
-    getStarted: '',
+    getStarted: 'Mit {name} loslegen',
   },
 };
 

@@ -14,45 +14,49 @@ const dictionary: ToolDictionary = {
   categories: {
     edit: {
       // Edit & Markup
-      name: '',
+      name: 'Bearbeiten & Markieren',
       // Edit text, annotate pages, and add page numbers, headers and footers.
-      description: '',
+      description: 'Text bearbeiten, Seiten annotieren sowie Seitenzahlen, Kopf- und Fußzeilen hinzufügen.',
     },
     organize: {
       // Organize & Pages
-      name: '',
+      name: 'Organisieren & Seiten',
       // Reorder, split, merge, compress and restructure multi-page documents.
-      description: '',
+      description:
+        'Mehrseitige Dokumente neu ordnen, teilen, zusammenfügen, komprimieren und umstrukturieren.',
     },
     ai: {
       // AI & Document Intelligence
-      name: '',
+      name: 'KI & Dokumentenintelligenz',
       // Ask questions, summarize, translate, study and compare documents with cited answers.
-      description: '',
+      description:
+        'Fragen stellen, zusammenfassen, übersetzen, lernen und Dokumente vergleichen – mit Quellenangaben in den Antworten.',
     },
     convert: {
       // Convert & Export
-      name: '',
+      name: 'Konvertieren & Exportieren',
       // Convert PDFs to and from Office formats, images and text, and recognise scanned text.
-      description: '',
+      description:
+        'PDFs in und aus Office-Formaten, Bildern und Text umwandeln und gescannten Text erkennen.',
     },
     security: {
       // Security & Privacy
-      name: '',
+      name: 'Sicherheit & Datenschutz',
       // Protect, unlock, redact, watermark, repair and clean up documents before sharing.
-      description: '',
+      description:
+        'Dokumente vor dem Teilen schützen, entsperren, schwärzen, mit Wasserzeichen versehen, reparieren und bereinigen.',
     },
     'sign-forms': {
       // Sign & Forms
-      name: '',
+      name: 'Signieren & Formulare',
       // Sign documents, fill in forms and build fillable PDF forms.
-      description: '',
+      description: 'Dokumente signieren, Formulare ausfüllen und ausfüllbare PDF-Formulare erstellen.',
     },
     create: {
       // Templates & Create
-      name: '',
+      name: 'Vorlagen & Erstellen',
       // Create new PDFs from professionally designed templates.
-      description: '',
+      description: 'Neue PDFs aus professionell gestalteten Vorlagen erstellen.',
     },
   },
   tools: { ...edit, ...organize, ...ai, ...convert, ...security, ...signForms, ...create },
