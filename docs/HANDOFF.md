@@ -1,5 +1,37 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-15: FULL BRANCH + ACCOUNTS LIVE on https://pdf-nova.com (`claude/inspiring-galileo-9g9wm8` @ `d8562fd`)
+
+Owner's OK in chat (one OK for the whole deploy). Deployed everything on the main web branch: accounts + 2FA, i18n phase 1
+(6 languages), 4 new tools, Edit Text R2, legal pages (`legal-pages-i18n` was already merged at bc89d98) and the dead-code
+cleanup (already merged at 9f5e69a; owner chose to keep it). `perf/speed-pass` (other worktree) is NOT included.
+- **Before deploy, local:** typecheck, lint, unit 981 passed / 8 skipped, production build OK. Full e2e (root build, PORT
+  3101, system Chrome): 172/187 ran before the session restarted, the remaining 18 re-run separately → failures only the
+  known local ones: 10 OCR (Kaspersky blocks tessdata) + `i18n.spec.ts:48` hreflang (needs a public SITE_URL); one
+  `new-tools.spec.ts:50` Create PDF timeout under 2 workers, passed 2/2 alone. Build with
+  `NEXT_PUBLIC_SITE_URL=https://pdf-nova.com`: i18n + seo specs 14/14.
+- **Server:** backups `/root/pdf-nova-code-before-accounts-20261015-004221.tgz`, `/root/pdf-nova.env.before-accounts-20261015-004221`;
+  previous image kept as `pdf-nova-app:before-accounts-20261015` (rollback: `docker tag pdf-nova-app:before-accounts-20261015
+  pdf-nova-app:latest` + `docker compose -f compose.shared.yml up -d --no-build`, or restore the tgz and rebuild). 80 stale
+  files deleted before upload (old `src/app/(site|workspace|home)` pages from before `[lang]`, root `layout.tsx`/`not-found.tsx`,
+  old `*-latin-*.woff` fonts, 3 dead home components) — **a plain `tar -x` never deletes, so diff the server file list against
+  `git ls-tree -r --name-only HEAD` on every deploy.** Server tree now = HEAD + `.env`, `deploy.log`, `build.log`. Build ~5 min,
+  `EXIT=0`; volume `pdf-nova_auth_data` created, `auth.sqlite` owned by `node`.
+- **Live checks:** `/api/health` → `accounts.configured:true, canSendEmail:true, providers:[]`; legal pages, `/app-ads.txt`,
+  tools (incl. the 4 new), `/fr…` indexable, es/de/it/ar noindex, `/en/…` 308, unknown slug/language 404, www/http/old-URL
+  301 with path+query, sitemap 92 URLs incl. legal; 10 wrong sign-ins 401 then 429; spoofed `X-Forwarded-For` + new address
+  still 429 (IP not spoofable); `www.` and foreign Origin → 403 `INVALID_ORIGIN`; form-encoded sign-in 415; `/api/auth/get-session`
+  404; container log clean (no `[auth] could not start`). Live e2e (temp config, baseURL pdf-nova.com): 53 passed / 2 skipped /
+  2 failed = `seo.spec.ts:180` /pdf-to-pdfa (test expects no Gotenberg; live PDF/A is real and indexable) + extract-images
+  JPEG 2000 timeout under 2 workers (passed alone on live).
+- **Owner verified:** signed up with Gmail; the confirmation mail arrived in the **Inbox** with a `https://pdf-nova.com/` link;
+  DB shows 1 user, verified.
+- **Not verified by Claude:** the session cookie attributes (needs a signed-in session; config is unit-tested) and a 2FA round;
+  OAuth (no keys). Minor: Next logs `Error: Internal: NoFallbackError` once per unknown-tool 404 (response is a correct 404).
+- **Next (owner):** one sign-in + full 2FA round (ACCOUNTS.md "Deploy and check" step 3); back up `pdf-nova_auth_data` after the
+  first real users (ACCOUNTS.md "Backup"); Play Console / AdMob URLs; Search Console. **Next (dev):** es/de/it/ar translators,
+  phase-2 i18n, merge `perf/speed-pass` when ready (then redeploy with the stale-file diff above).
+
 ## ▶ 2026-10-15: dead-code cleanup (branch `worktree-agent-a8304b5b20c28832d`, based on `claude/inspiring-galileo-9g9wm8` @8bfa5b1)
 
 Owner request: remove what is dead, keep everything that works. Method: `npx knip` (config `knip.json`, `npm run knip`, now
@@ -55,20 +87,15 @@ owner's OK**.
   on the base branch too (no file of this branch touches tool metadata).
 - Next (owner): Play Console privacy URL + account-deletion URL `https://pdf-nova.com/delete-account` + Data safety;
   AdMob GDPR message with `https://pdf-nova.com/privacy`.
-## ▶ CURRENT STATE (2026-10-14) — read first
+## ▶ CURRENT STATE (2026-10-15) — read first
 
 Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md` (silent work, one short final report).
 
-- **Live:** https://pdf-nova.com = branch `deploy-legal` @ `f8ad499` (= `f9fadeb` + legal pages + contact links; deployed by
-  the "Legal pages" session), built at the domain root; SSH key is now `~/.ssh/saber_vps`; old
-  mwt-services.fr/pdf-nova 301s there. Details: section "2026-10-14: PDF NOVA now lives at…" below.
-- **Merged on `claude/inspiring-galileo-9g9wm8`, NOT deployed** (unit 980+ pass, typecheck/lint clean): i18n phase 1
-  (`src/app/[lang]`, `src/proxy.ts`, `src/i18n/**`, docs/I18N.md; en + fr complete, es/de/it/ar skeletons),
-  4 new tools (extract-pdf-images, pdf-to-csv, read-pdf-aloud, image watermark), accounts + 2FA/TOTP replay fix +
-  set-password (docs/ACCOUNTS.md), Edit Text R2 (real text removal, overflow modes, Arabic save, rotated text),
-  contact@/support@pdf-nova.com links marked "[PDF NOVA website]" (src/lib/contact.ts).
+- **Live (2026-10-15):** https://pdf-nova.com = `claude/inspiring-galileo-9g9wm8` @ `d8562fd` with accounts ON (see the top
+  entry). Built at the domain root; SSH `debian@vps-f0163614.vps.ovh.net` with `~/.ssh/saber_vps`; old mwt-services.fr/pdf-nova
+  301s there. Previous live was `deploy-legal` @ `f8ad499`.
 - **Pending:** translator helpers for es/de/it/ar (instructions in docs/I18N.md; then set `LOCALE_READY`), phase-2
-  i18n (inner tool controls, account forms), full e2e on a production build, then deploy with the owner's OK.
+  i18n (inner tool controls, account forms).
 - **Mail for accounts (2026-10-14, late):** owner created `no-reply@pdf-nova.com`; its SMTP login works (test from the
   owner's PC via `ssl0.ovh.net:587` STARTTLS). Gmail "Show original": SPF pass, DKIM pass (`ovhmo-selector-1`); DMARC
   record added by the owner (`_dmarc` TXT `v=DMARC1; p=none`, confirmed on dns103.ovh.net and 8.8.8.8). Server `.env`
@@ -77,8 +104,8 @@ Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md`
   `/root/pdf-nova.env.before-mail-lines-20261014-215607`. `SMTP_PASS` added by the owner 2026-10-14 23:12 UTC
   (single-quoted); **login verified from the server** (python smtplib, STARTTLS 587, login only, nothing sent). Names
   only: `grep -oE '^(SMTP_|AUTH_SECRET)[A-Z_]*' /var/www/pdf-nova/.env`. Gotcha: PowerShell 5.1 pipes to Git's ssh with
-  a UTF-8 BOM — strip it on the server (`sed '1s/^\xef\xbb\xbf//'`). Nothing restarted: the live build has no accounts code,
-  so these only take effect with the accounts deploy. Server login is `debian@` (sudo) with
+  a UTF-8 BOM — strip it on the server (`sed '1s/^\xef\xbb\xbf//'`). In effect since the accounts deploy of
+  2026-10-15 (top entry). Server login is `debian@` (sudo) with
   `~/.ssh/saber_vps`, not root. The owner runs commands in Windows PowerShell 5.1 (no `openssl`; `ssh` only as
   `& "C:\Program Files\Git\usr\bin\ssh.exe"`), so give them PowerShell commands.
 - **Blocked on owner:** OAuth keys, AI key/billing, Search Console for pdf-nova.com.
@@ -142,7 +169,7 @@ English unprefixed and unchanged; accounts stay OFF live until the owner sets up
 - **Accounts** now run on their own domain → the "shared domain" risk in ACCOUNTS.md goes away once deployed there
   (OAuth callback URLs: `https://pdf-nova.com/api/auth/callback/<provider>`).
 
-## ▶ PAUSED 2026-10-10 — waiting for the owner's email (SMTP) setup. When the owner says "proceed":
+## ▶ (DONE 2026-10-15, see top entry) PAUSED 2026-10-10 — waiting for the owner's email (SMTP) setup:
 
 Owner's words: "fix the rest than stop until i setup mails". Everything fixable is fixed, merged and pushed
 (`claude/inspiring-galileo-9g9wm8`). LIVE = `f9fadeb` (Edit Text release 1 + theme + logo). Accounts are merged but

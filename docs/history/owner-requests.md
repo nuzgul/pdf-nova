@@ -1986,3 +1986,10 @@ accounts").
 
 Done: Claude added SMTP_HOST/PORT/USER/FROM + a server-generated AUTH_SECRET to the server `.env` (backup in /root);
 SMTP_PASS left to the owner (Claude doesn't handle passwords).
+
+### 2026-10-15
+
+Deploy the full main web branch with the account system to https://pdf-nova.com (scope set by the owner: everything on
+`claude/inspiring-galileo-9g9wm8` with the legal pages merged). Answers in chat: keep the already-merged dead-code cleanup
+("Keep it"); deploy approved ("Yes, deploy now"); sign-up test: the confirmation mail "Arrived in Inbox".
+Done the same day (see HANDOFF top).
