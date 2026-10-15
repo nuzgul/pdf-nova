@@ -1,6 +1,11 @@
 'use client';
 
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
 import Link from '@/i18n/Link';
+import en from '@/i18n/messages/en/workspaces/cloud-shared';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import {
   restoreDocumentSession,
   getActiveDocument,
@@ -13,6 +18,7 @@ import { ic_cloud_upload, ic_info, ic_workspace_premium } from '@/components/ico
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { recordSessionFiles } from '@/lib/files/session-files';
 import { formatBytes } from '@/lib/utils/format';
+import { CloudApiError } from './api-client';
 
 /** Client-side guard; mirrors IN_MEMORY_UPLOAD_MB (the server enforces min(plan limit, 100 MB)). */
 const CLOUD_MAX_MB = 100;
@@ -31,6 +37,7 @@ function acceptsFile(accept: string, file: File): boolean {
 
 /** Single-file selection for cloud tools (no in-browser parsing — the server validates the content). */
 export function useCloudFile(accept: string, slug: string) {
+  const t = useWorkspaceMessages('cloud-shared', en);
   const [file, setFile] = useState<File | null>(null);
   const [rejected, setRejected] = useState<string | null>(null);
   useEffect(() => {
@@ -62,11 +69,11 @@ export function useCloudFile(accept: string, slug: string) {
       const picked = Array.from(list ?? [])[0];
       if (!picked) return;
       if (!acceptsFile(accept, picked)) {
-        setRejected('This file type is not supported by this tool.');
+        setRejected(t.rejected.type);
         return;
       }
       if (picked.size > CLOUD_MAX_MB * 1024 * 1024) {
-        setRejected(`Files up to ${CLOUD_MAX_MB} MB are supported.`);
+        setRejected(fmt(t.rejected.size, { max: CLOUD_MAX_MB }));
         return;
       }
       setRejected(null);
@@ -77,16 +84,29 @@ export function useCloudFile(accept: string, slug: string) {
   };
 }
 
+/**
+ * For the `catch` of a cloud request: the text of a "this tool needs a paid plan" API error in the page
+ * language (for `UpgradeNotice`), or undefined for any other error.
+ */
+export function useUpgradeMessage() {
+  const { locale } = useI18n();
+  const errors = useScopedMessages('errors');
+  return (error: unknown) =>
+    error instanceof CloudApiError && error.code === 'UPGRADE_REQUIRED'
+      ? errorText(error, errors, locale)
+      : undefined;
+}
+
 /** Plain statement of what leaves the device. Shown before anything is uploaded. */
-export function UploadNotice({ what = 'your file' }: { what?: string }) {
+export function UploadNotice({ what = 'file' }: { what?: 'file' | 'pdf' }) {
+  const t = useWorkspaceMessages('cloud-shared', en).upload;
   return (
     <div className="flex items-start gap-2 rounded-xl bg-secondary-fixed/40 p-3 text-body-sm text-on-secondary-fixed">
       <SvgIcon d={ic_cloud_upload} size={20} className="mt-0.5 shrink-0 text-secondary" />
       <p>
-        This tool runs on our server: {what} is sent over an encrypted connection, processed, and returned to
-        you. PDF NOVA does not keep it after the request.{' '}
+        {t[what]}{' '}
         <Link href="/privacy" className="font-semibold text-secondary underline-offset-2 hover:underline">
-          Privacy details
+          {t.privacy}
         </Link>
       </p>
     </div>
@@ -94,6 +114,7 @@ export function UploadNotice({ what = 'your file' }: { what?: string }) {
 }
 
 export function UpgradeNotice({ message }: { message: string }) {
+  const t = useWorkspaceMessages('cloud-shared', en).upgrade;
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-primary-fixed/50 p-3">
       <p className="flex items-start gap-2 text-body-sm text-on-primary-fixed">
@@ -104,17 +125,19 @@ export function UpgradeNotice({ message }: { message: string }) {
         href="/pricing"
         className="self-start rounded-lg bg-primary px-3 py-1.5 text-label-md font-semibold text-on-primary"
       >
-        See plans
+        {t.seePlans}
       </Link>
     </div>
   );
 }
 
 export function FileSummary({ file }: { file: File }) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('cloud-shared', en);
   return (
     <p className="flex items-center gap-1.5 text-label-sm text-on-surface-variant">
       <SvgIcon d={ic_info} size={16} className="text-primary" />
-      {formatBytes(file.size)} • uploaded only when you start
+      {fmt(t.fileSummary, { size: formatBytes(file.size, locale) })}
     </p>
   );
 }

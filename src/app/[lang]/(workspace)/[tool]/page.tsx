@@ -21,6 +21,11 @@ const BORROWED: Partial<Record<WorkspaceKey, string[]>> = {
   create: ['editor.fonts', 'editor.fontErrors'],
   'page-numbers': ['editor.fonts', 'editor.fontErrors', 'editor.signature'],
   'form-builder': ['editor.stage', 'editor.pages'],
+  // The cloud tools share the upload notice, the "plan needed" notice and the file summary (CloudShared).
+  'cloud-convert': ['cloud-shared'],
+  'cloud-process': ['cloud-shared'],
+  ai: ['cloud-shared'],
+  translate: ['cloud-shared'],
 };
 
 /** Every tool is statically generated in every locale; unknown slugs 404. */

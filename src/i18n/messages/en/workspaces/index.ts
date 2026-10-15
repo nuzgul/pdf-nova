@@ -1,4 +1,8 @@
 import accountForms from './account-forms';
+import ai from './ai';
+import cloudConvert from './cloud-convert';
+import cloudProcess from './cloud-process';
+import cloudShared from './cloud-shared';
 import compress from './compress';
 import crop from './crop';
 import dashboard from './dashboard';
@@ -12,6 +16,7 @@ import removeBlank from './remove-blank';
 import resize from './resize';
 import settings from './settings';
 import split from './split';
+import translate from './translate';
 import watermark from './watermark';
 
 /**
@@ -20,6 +25,10 @@ import watermark from './watermark';
  */
 const workspaces = {
   'account-forms': accountForms,
+  ai,
+  'cloud-convert': cloudConvert,
+  'cloud-process': cloudProcess,
+  'cloud-shared': cloudShared,
   compress,
   crop,
   dashboard,
@@ -33,6 +42,7 @@ const workspaces = {
   resize,
   settings,
   split,
+  translate,
   watermark,
 };
 

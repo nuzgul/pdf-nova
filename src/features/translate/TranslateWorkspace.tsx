@@ -14,7 +14,7 @@ import {
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { CloudApiError, postJson } from '@/features/cloud/api-client';
-import { UpgradeNotice } from '@/features/cloud/CloudShared';
+import { UpgradeNotice, useUpgradeMessage } from '@/features/cloud/CloudShared';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice } from '@/features/workspace/Feedback';
@@ -23,16 +23,24 @@ import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard
 import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
+import { formatNumber, intlLocale, plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/translate';
+import { fmtNodes } from '@/i18n/nodes';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { documentBlocks } from '@/lib/convert/pdf-blocks';
 import { downloadBlob, outputName } from '@/lib/files/download';
 import { formatIndices, parsePageSelection } from '@/lib/pdf/ranges';
 import { translationDocx, translationText } from '@/lib/translate/export';
 import { joinPieces, parseMarkup, toBatches, toMarkup, toPieces, type Piece } from '@/lib/translate/markup';
-import { baseName, pluralize } from '@/lib/utils/format';
+import { baseName } from '@/lib/utils/format';
 import {
   languageByCode,
   LANGUAGES,
   TRANSLATE_LIMITS,
+  type Language,
   type TranslateRequestBody,
   type TranslateResponseBody,
 } from '@/services/ai/translate-types';
@@ -60,6 +68,29 @@ interface Job {
 
 /** Requests in flight at once: quicker on long documents without tripping rate limits. */
 const CONCURRENCY = 2;
+
+const languageNames = new Map<string, Intl.DisplayNames>();
+
+/**
+ * A language's name in the page language ("allemand" on French pages), from the browser's language data so
+ * the 45 names need no translation files. English pages keep the English names the list is written in.
+ */
+function languageName(locale: string, language: Language): string {
+  if (locale === 'en') return language.name;
+  let names = languageNames.get(locale);
+  if (!names) {
+    names = new Intl.DisplayNames(intlLocale(locale), { type: 'language' });
+    languageNames.set(locale, names);
+  }
+  try {
+    // "tl" (Tagalog) is the code the picker has always used for Filipino.
+    return names.of(language.code === 'tl' ? 'fil' : language.code) ?? language.name;
+  } catch {
+    return language.name;
+  }
+}
+
+const capitalize = (locale: string, text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
 function Blocks({ markup }: { markup: string }) {
   return (
@@ -91,13 +122,17 @@ function Blocks({ markup }: { markup: string }) {
  * Original and translation are reviewed side by side and exported as Word or text.
  */
 export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale, m } = useI18n();
+  const t = useWorkspaceMessages('translate', en);
+  const errors = useScopedMessages('errors');
+  const upgradeMessage = useUpgradeMessage();
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
     multiple: false,
   });
   const file = files[0];
-  const problem = fileProblem(file);
+  const problem = fileProblem(file, m.workspace.sourceFile);
   const count = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
   const [reading, setReading] = useState<Reading | null>(null);
   const [scope, setScope] = useState<Scope>('all');
@@ -110,6 +145,17 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
   const [copied, setCopied] = useState(false);
   const task = useTask<true>();
   const language = languageByCode(target) ?? LANGUAGES[0];
+  const targetName = languageName(locale, language);
+  // Picker entries in the page language; sorted by that name outside English.
+  const languageOptions = useMemo(() => {
+    const list = LANGUAGES.map((l) => ({ language: l, name: capitalize(locale, languageName(locale, l)) }));
+    return locale === 'en' ? list : list.sort((a, b) => a.name.localeCompare(b.name, intlLocale(locale)));
+  }, [locale]);
+  // The server names the detected source language in English.
+  const sourceName = (english: string) => {
+    const known = LANGUAGES.find((l) => l.name.toLowerCase() === english.toLowerCase());
+    return known && locale !== 'en' ? languageName(locale, known) : english;
+  };
 
   // Read the page text once per file.
   const fileId = file?.id;
@@ -147,9 +193,9 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
     try {
       return { pages: parsePageSelection(range, count).map((i) => i + 1), error: null };
     } catch (err) {
-      return { pages: [], error: (err as Error).message };
+      return { pages: [], error: errorText(err as Error, errors, locale) };
     }
-  }, [scope, range, count]);
+  }, [scope, range, count, errors, locale]);
   const selected = useMemo(
     () => (text?.pages ?? []).filter((p) => !selection.pages || selection.pages.includes(p.page)),
     [text, selection.pages],
@@ -174,7 +220,10 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
     setUpgrade(null);
     setProgress(undefined);
     const pagesTotal = new Set(pieces.map((p) => p.page)).size;
-    const status = () => `Translated ${joinPieces(pieces, done).size} of ${pluralize(pagesTotal, 'page')}…`;
+    const status = () =>
+      plural(locale, t.run.progress, pagesTotal, {
+        done: formatNumber(locale, joinPieces(pieces, done).size),
+      });
     const queue = toBatches(
       pieces.filter((p) => !done.has(p.id)),
       TRANSLATE_LIMITS.batchChars,
@@ -205,8 +254,8 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
               queue.unshift(batch.slice(0, half), batch.slice(half));
               continue;
             }
-            if (error instanceof CloudApiError && error.code === 'UPGRADE_REQUIRED')
-              setUpgrade(error.message);
+            const message = upgradeMessage(error);
+            if (message) setUpgrade(message);
             stop.abort();
             throw error;
           }
@@ -257,10 +306,10 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
             >
               <SvgIcon d={ic_translate} size={18} />
               {complete
-                ? 'Translate again'
+                ? t.run.again
                 : partial
-                  ? 'Continue translating'
-                  : `Translate ${pluralize(withText.length, 'page')} into ${language.name}`}
+                  ? t.run.continue
+                  : plural(locale, t.run.translate, withText.length, { language: targetName })}
             </button>
           )}
         </div>
@@ -268,46 +317,57 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-4 xl:col-span-3">
-          <StudioPanel title="Translation settings" icon={ic_tune}>
+          <StudioPanel title={t.settings.title} icon={ic_tune}>
             <SelectSetting
-              label="Translate into"
+              label={t.settings.into}
               value={target}
               onChange={setTarget}
-              options={LANGUAGES.map((l) => ({
+              options={languageOptions.map(({ language: l, name }) => ({
                 value: l.code,
-                label: l.native === l.name ? l.name : `${l.name} — ${l.native}`,
+                label: l.native.toLowerCase() === name.toLowerCase() ? name : `${name} — ${l.native}`,
               }))}
             />
             <SelectSetting
-              label="Translate from"
+              label={t.settings.from}
               value={source}
               onChange={setSource}
               options={[
-                { value: 'auto', label: 'Detect automatically' },
-                ...LANGUAGES.map((l) => ({ value: l.code, label: l.name })),
+                { value: 'auto', label: t.settings.auto },
+                ...languageOptions.map(({ language: l, name }) => ({ value: l.code, label: name })),
               ]}
             />
             <div className="flex flex-col gap-2">
-              <SectionLabel>Pages</SectionLabel>
+              <SectionLabel>{t.settings.pages}</SectionLabel>
               <Segmented<Scope>
-                label="Pages to translate"
+                label={t.settings.pagesToTranslate}
                 value={scope}
                 onChange={setScope}
                 options={[
-                  { value: 'all', label: `All pages${count ? ` (${count})` : ''}` },
-                  { value: 'range', label: 'Custom range' },
+                  {
+                    value: 'all',
+                    label: count
+                      ? fmt(t.settings.allPages, { count: formatNumber(locale, count) })
+                      : t.settings.allPagesNoCount,
+                  },
+                  { value: 'range', label: t.settings.range },
                 ]}
               />
               {scope === 'range' && (
                 <TextSetting
-                  label="Page range"
+                  label={t.settings.rangeLabel}
                   value={range}
                   onChange={setRange}
-                  placeholder={count > 1 ? `e.g. 1-${Math.min(3, count)}` : 'e.g. 1'}
+                  placeholder={
+                    count > 1
+                      ? fmt(t.settings.rangeExample, { end: Math.min(3, count) })
+                      : t.settings.rangeExampleOne
+                  }
                   error={selection.error ?? undefined}
                   hint={
                     selection.pages?.length && !selection.error
-                      ? `Pages ${formatIndices(selection.pages.map((p) => p - 1))}`
+                      ? fmt(t.settings.rangeHint, {
+                          pages: formatIndices(selection.pages.map((p) => p - 1)),
+                        })
                       : undefined
                   }
                 />
@@ -315,31 +375,23 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
             </div>
             {text?.pages && (
               <p className="text-body-sm text-on-surface-variant">
-                {pluralize(withText.length, 'page')} with text • {chars.toLocaleString('en')} characters
+                {fmt(t.settings.withText, {
+                  pages: plural(locale, t.settings.pagesWithText, withText.length),
+                  characters: plural(locale, t.settings.characters, chars),
+                })}
               </p>
             )}
           </StudioPanel>
           <div className="flex items-start gap-2 rounded-xl bg-surface-container-low p-3 text-body-sm text-on-surface-variant">
             <SvgIcon d={ic_info} size={18} className="mt-0.5 shrink-0 text-primary" />
-            <p>
-              The text is read in your browser. Only that text — not the file — is sent to our AI provider
-              (Anthropic) to translate it. Headings, paragraphs and lists are kept; the page layout, pictures
-              and tables are not recreated. Machine translation can be wrong: have important documents checked
-              by a qualified translator.
-            </p>
+            <p>{t.settings.privacy}</p>
           </div>
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-8 xl:col-span-9">
           {!file ? (
             <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-              <AddFilesZone
-                variant="hero"
-                accept={accept}
-                multiple={false}
-                onFiles={add}
-                label="Choose a PDF"
-              />
+              <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label={t.choose} />
               {rejected && (
                 <div className="mt-3">
                   <ErrorNotice message={rejected} onDismiss={dismissRejected} />
@@ -362,37 +414,41 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
               {task.state.status === 'error' && !upgrade && (
                 <ErrorNotice
                   message={
-                    partial
-                      ? `${task.state.message} The pages already translated are kept — select “Continue translating” to finish.`
-                      : task.state.message
+                    partial ? fmt(t.notices.partial, { message: task.state.message }) : task.state.message
                   }
                 />
               )}
-              {text?.failed && <ErrorNotice message="The text of this PDF could not be read." />}
+              {text?.failed && <ErrorNotice message={t.notices.unreadable} />}
               {text?.pages && !withText.length && (
                 <p className="flex items-start gap-1.5 rounded-xl bg-surface-container-low p-3 text-body-sm text-amber-800">
                   <SvgIcon d={ic_warning} size={18} className="mt-0.5 shrink-0" />
                   <span>
-                    No selectable text was found — these pages look like scans. Run{' '}
-                    <Link href="/ocr-pdf" className="font-semibold underline">
-                      OCR PDF
-                    </Link>{' '}
-                    first, then translate the result.
+                    {fmtNodes(t.notices.scanned, {
+                      ocr: (
+                        <Link href="/ocr-pdf" className="font-semibold underline">
+                          {t.notices.scannedLink}
+                        </Link>
+                      ),
+                    })}
                   </span>
                 </p>
               )}
               {complete && (
                 <div className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
                   <p className="me-auto text-label-md font-semibold text-on-surface">
-                    Translated {current?.sourceLanguage ? `from ${current.sourceLanguage} ` : ''}into{' '}
-                    {language.name}
+                    {current?.sourceLanguage
+                      ? fmt(t.done.fromInto, {
+                          source: sourceName(current.sourceLanguage),
+                          language: targetName,
+                        })
+                      : fmt(t.done.into, { language: targetName })}
                   </p>
                   <button
                     type="button"
                     onClick={async () =>
                       downloadBlob(
                         await translationDocx(exportPages(), {
-                          title: `Translation (${language.name})`,
+                          title: fmt(t.done.docxTitle, { language: targetName }),
                           language,
                         }),
                         exportName('docx'),
@@ -400,7 +456,7 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
                     }
                     className="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-1.5 text-label-md font-semibold text-on-primary hover:bg-primary"
                   >
-                    <SvgIcon d={ic_description} size={18} /> Download Word
+                    <SvgIcon d={ic_description} size={18} /> {t.done.downloadWord}
                   </button>
                   <button
                     type="button"
@@ -412,7 +468,7 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
                     }
                     className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-low px-3 py-1.5 text-label-md font-semibold text-primary hover:bg-surface-container-high"
                   >
-                    <SvgIcon d={ic_notes} size={18} /> Download text
+                    <SvgIcon d={ic_notes} size={18} /> {t.done.downloadText}
                   </button>
                   <button
                     type="button"
@@ -424,16 +480,18 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
                     }
                     className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-low px-3 py-1.5 text-label-md font-semibold text-primary hover:bg-surface-container-high"
                   >
-                    <SvgIcon d={ic_content_copy} size={18} /> {copied ? 'Copied' : 'Copy'}
+                    <SvgIcon d={ic_content_copy} size={18} /> {copied ? t.done.copied : t.done.copy}
                   </button>
                 </div>
               )}
-              <StudioPanel title="Side-by-side review" icon={ic_view_column}>
+              <StudioPanel title={t.review.title} icon={ic_view_column}>
                 {!text?.pages ? (
                   <p className="text-body-sm text-on-surface-variant">
                     {text?.failed
-                      ? 'Nothing to show.'
-                      : `Reading the text on this device… ${Math.round((text?.progress ?? 0) * 100)}%`}
+                      ? t.review.nothing
+                      : fmt(t.review.reading, {
+                          percent: formatNumber(locale, Math.round((text?.progress ?? 0) * 100)),
+                        })}
                   </p>
                 ) : (
                   <div className="flex max-h-[760px] flex-col gap-3 overflow-y-auto">
@@ -442,19 +500,21 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
                       return (
                         <section
                           key={p.page}
-                          aria-label={`Page ${p.page}`}
+                          aria-label={fmt(t.review.page, { page: p.page })}
                           className="rounded-lg border border-hairline p-3"
                         >
                           <p className="mb-2 text-label-sm font-semibold text-on-surface-variant">
-                            Page {p.page}
+                            {fmt(t.review.page, { page: p.page })}
                           </p>
                           <div className="grid gap-4 md:grid-cols-2">
                             <div className="min-w-0">
-                              <p className="mb-1 text-label-sm text-on-surface-variant">Original</p>
+                              <p className="mb-1 text-label-sm text-on-surface-variant">
+                                {t.review.original}
+                              </p>
                               {p.markup.trim() ? (
                                 <Blocks markup={p.markup} />
                               ) : (
-                                <p className="text-body-sm text-on-surface-variant">No text on this page.</p>
+                                <p className="text-body-sm text-on-surface-variant">{t.review.noText}</p>
                               )}
                             </div>
                             <div
@@ -470,8 +530,8 @@ export default function TranslateWorkspace({ slug, accept }: WorkspaceProps) {
                                   {!p.markup.trim()
                                     ? '—'
                                     : task.running && current
-                                      ? 'Translating…'
-                                      : 'The translation appears here.'}
+                                      ? t.review.translating
+                                      : t.review.waiting}
                                 </p>
                               )}
                             </div>
