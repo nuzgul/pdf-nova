@@ -2005,3 +2005,12 @@ Done the same day (see HANDOFF top).
 > update history conversation and handoff and delete old folders
 
 Done 2026-10-15: HTTP/2 + PHP-FPM on the VPS; project moved to C:\claude\pdf-nova (see HANDOFF top).
+
+## 2026-10-15 — backups
+
+> Weekly database backup: Every Sunday at 02:00, including all database tables and required data.
+> Monthly full backup: On the last day of every month, including all website files, uploads, themes, …
+> (answers: PDF NOVA only; VPS + off-site copy; keep 4 weekly + 3 monthly; off-site = this PC,
+> folder E:\BACKUP WEBSITES\WEB PDF NOVA)
+
+Done 2026-10-15: systemd timers on the VPS + daily Windows pull task; see docs/BACKUPS.md.

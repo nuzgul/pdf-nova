@@ -1,0 +1,7 @@
+[Unit]
+Description=PDF NOVA %i backup
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pdf-nova-backup.sh %i

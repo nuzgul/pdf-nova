@@ -1,5 +1,13 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-15 22:30: BACKUPS ON for PDF NOVA (owner request) — docs/BACKUPS.md
+
+Weekly DB (Sunday 02:00 Paris, keep 4) + monthly full (last day 02:30 Paris, keep 3: DB + /var/www/pdf-nova incl. .env +
+Apache conf) on the VPS in /root/backups/pdf-nova via systemd timers (sources deploy/backup/). Off-site: Windows task
+"PDF NOVA backup pull" copies new archives daily 12:00 to E:\BACKUP WEBSITES\WEB PDF NOVA (keeps everything). Tested:
+both kinds ran, backup DB row counts = live, retention prunes, task re-fetched a removed file. Owner also made folders
+E:\BACKUP WEBSITES\LAB and \SAPIENCE — other sites, not set up (owner gave no answer yet; ask which sites they are).
+
 ## ▶ 2026-10-15 20:00: PROJECT MOVED to `C:\claude\pdf-nova` (owner request) — START HERE
 
 Commands for the owner (owner rule, 2026-10-15): every command given to the owner must work as-is in HIS terminal
