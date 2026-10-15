@@ -21,19 +21,26 @@ import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
+import { plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/split';
+import { fmtNodes } from '@/i18n/nodes';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex, zipFiles } from '@/lib/files/download';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
 import { formatIndices, parsePageSelection } from '@/lib/pdf/ranges';
 import { cn } from '@/lib/utils/cn';
-import { baseName, pluralize } from '@/lib/utils/format';
+import { baseName } from '@/lib/utils/format';
 import { partName, planSplit, type SplitMode } from './split-plan';
 
-const MODES: { id: Exclude<SplitMode, 'extract'>; label: string; icon: string }[] = [
-  { id: 'ranges', label: 'Ranges', icon: ic_book_2 },
-  { id: 'every', label: 'Every N', icon: ic_menu_book },
-  { id: 'single', label: 'Burst', icon: ic_content_cut },
-  { id: 'odd-even', label: 'Odd / Even', icon: ic_tune },
-];
+const MODES = [
+  { id: 'ranges', icon: ic_book_2 },
+  { id: 'every', icon: ic_menu_book },
+  { id: 'single', icon: ic_content_cut },
+  { id: 'odd-even', icon: ic_tune },
+] as const satisfies readonly { id: Exclude<SplitMode, 'extract'>; icon: string }[];
 
 /**
  * Split PDF and Extract PDF Pages — Stitch "Split & Range Extraction Studio"
@@ -41,6 +48,10 @@ const MODES: { id: Exclude<SplitMode, 'extract'>; label: string; icon: string }[
  */
 export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
   const extract = slug === 'extract-pdf-pages';
+  const { locale, m } = useI18n();
+  const t = useWorkspaceMessages('split', en);
+  const errors = useScopedMessages('errors');
+  const pl = (message: Parameters<typeof plural>[1], n: number) => plural(locale, message, n);
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -51,7 +62,8 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
   const [mode, setMode] = useState<SplitMode>(extract ? 'extract' : 'ranges');
   const [ranges, setRanges] = useState('');
   const [every, setEvery] = useState('2');
-  const [pattern, setPattern] = useState(extract ? '{name}_pages_{pages}' : '{name}_part_{n}');
+  const defaultPattern = extract ? t.strategy.patternExtract : t.strategy.patternSplit;
+  const [pattern, setPattern] = useState(defaultPattern);
   const task = useTask<{ files: ResultFile[]; checksum?: string }>();
 
   const effectiveRanges = ranges.trim() || (count ? `1-${count}` : '');
@@ -68,9 +80,16 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
     return map;
   }, [plan]);
   const selectedCount = partOf.size;
-  const base = file ? baseName(file.file.name) : 'document';
-  const problem = fileProblem(file);
+  const base = file ? baseName(file.file.name) : t.strategy.defaultName;
+  const problem = fileProblem(file, m.workspace.sourceFile);
+  const planError = plan.error ? errorText(plan.error, errors, locale) : null;
   const editableSelection = mode === 'ranges' || mode === 'extract';
+  const modeLabels = {
+    ranges: t.strategy.modeRanges,
+    every: t.strategy.modeEvery,
+    single: t.strategy.modeBurst,
+    'odd-even': t.strategy.modeOddEven,
+  } as const;
 
   function togglePage(i: number) {
     if (!editableSelection || !count) return;
@@ -87,11 +106,11 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
   async function split() {
     if (!file) return;
     await task.run(async (step) => {
-      if (plan.error) throw new UserFacingError(plan.error);
-      if (plan.parts.length === 0) throw new UserFacingError('Select at least one page.');
-      step('Reading file…');
+      if (plan.error) throw plan.error;
+      if (plan.parts.length === 0) throw new UserFacingError(t.steps.noPages);
+      step(t.steps.reading);
       const bytes = await fileBytes(file.file);
-      step(plan.parts.length === 1 ? 'Extracting pages…' : `Creating ${plan.parts.length} documents…`);
+      step(plan.parts.length === 1 ? t.steps.extracting : pl(t.steps.creating, plan.parts.length));
       const outputs = await runPdfTask(
         'split',
         bytes,
@@ -99,12 +118,12 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
       );
       const named = outputs.map((out, i) => ({
         name: outputName(
-          partName(pattern, base, i, plan.parts[i].pages, plan.parts.length),
+          partName(pattern, base, i, plan.parts[i].pages, plan.parts.length, defaultPattern),
           'pdf',
           `${base}_${i + 1}`,
         ),
         bytes: out,
-        detail: pluralize(plan.parts[i].pages.length, 'page'),
+        detail: pl(t.manifest.pages, plan.parts[i].pages.length),
       }));
       if (named.length === 1) {
         const checksum = await sha256Hex(named[0].bytes);
@@ -112,12 +131,14 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
         downloadBlob(f.blob, f.name);
         return { files: [f], checksum };
       }
-      step('Packing ZIP…');
+      step(t.steps.packing);
       const results = named.map((n) => ({ name: n.name, blob: pdfBlob(n.bytes), detail: n.detail }));
       const zip = await zipFiles(named.map((n) => ({ name: n.name, bytes: n.bytes })));
-      const zipName = outputName(`${base}_split`, 'zip');
+      const zipName = outputName(`${base}_${t.strategy.suffixZip}`, 'zip');
       downloadBlob(zip, zipName);
-      return { files: [{ name: zipName, blob: zip, detail: `${named.length} PDFs` }, ...results] };
+      return {
+        files: [{ name: zipName, blob: zip, detail: pl(t.steps.zipDetail, named.length) }, ...results],
+      };
     });
   }
 
@@ -136,22 +157,22 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
         <div className="flex items-center gap-2 self-start xl:self-center">
           <div className="flex items-center gap-3 rounded-xl bg-surface-container-lowest px-3 py-1.5 shadow-sm">
             <div className="flex flex-col">
-              <SectionLabel>Selected pages</SectionLabel>
+              <SectionLabel>{t.header.selectedPages}</SectionLabel>
               <span className="text-title-sm font-semibold text-primary">
-                {selectedCount} of {count}
+                {fmt(t.header.selectedOfTotal, { selected: selectedCount, total: count })}
               </span>
             </div>
             <div className="h-7 w-px bg-surface-container" aria-hidden="true" />
             <div className="flex flex-col">
-              <SectionLabel>Output files</SectionLabel>
+              <SectionLabel>{t.header.outputFiles}</SectionLabel>
               <span className="text-title-sm font-semibold text-on-surface">{plan.parts.length}</span>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setRanges('')}
-            title="Reset selection"
-            aria-label="Reset selection"
+            title={t.header.resetSelection}
+            aria-label={t.header.resetSelection}
             className="rounded-xl bg-surface-container p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
           >
             <SvgIcon d={ic_restart_alt} size={20} />
@@ -162,29 +183,32 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         {/* Strategy */}
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title={extract ? 'Pages to Extract' : 'Split Strategy'} icon={ic_account_tree}>
+          <StudioPanel
+            title={extract ? t.strategy.titleExtract : t.strategy.titleSplit}
+            icon={ic_account_tree}
+          >
             {!extract && (
               <div
                 role="radiogroup"
-                aria-label="Split mode"
+                aria-label={t.strategy.modeLabel}
                 className="grid grid-cols-2 gap-1 rounded-xl bg-surface-container-low p-1"
               >
-                {MODES.map((m) => (
+                {MODES.map((option) => (
                   <button
-                    key={m.id}
+                    key={option.id}
                     type="button"
                     role="radio"
-                    aria-checked={mode === m.id}
-                    onClick={() => setMode(m.id)}
+                    aria-checked={mode === option.id}
+                    onClick={() => setMode(option.id)}
                     className={cn(
                       'flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-label-md transition-colors',
-                      mode === m.id
+                      mode === option.id
                         ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm'
                         : 'text-on-surface-variant hover:text-on-surface',
                     )}
                   >
-                    <SvgIcon d={m.icon} size={16} />
-                    {m.label}
+                    <SvgIcon d={option.icon} size={16} />
+                    {modeLabels[option.id]}
                   </button>
                 ))}
               </div>
@@ -193,40 +217,45 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
             {(mode === 'ranges' || mode === 'extract') && (
               <>
                 <TextSetting
-                  label={mode === 'extract' ? 'Pages' : 'Ranges (one file per range)'}
+                  label={mode === 'extract' ? t.strategy.pages : t.strategy.ranges}
                   value={ranges}
                   onChange={setRanges}
-                  placeholder={count ? `e.g. 1-3, 5, 8-${count}` : 'e.g. 1-3, 5, 8-10'}
-                  error={plan.error}
-                  hint={
-                    mode === 'extract'
-                      ? 'Selected pages are saved into one new PDF.'
-                      : 'Separate ranges with commas.'
+                  placeholder={
+                    count ? fmt(t.strategy.placeholder, { last: count }) : t.strategy.placeholderEmpty
                   }
+                  error={planError}
+                  hint={mode === 'extract' ? t.strategy.hintExtract : t.strategy.hintSplit}
                 />
                 {count > 0 && !plan.error && (
                   <div className="flex items-start gap-1.5 rounded-xl bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
                     <SvgIcon d={ic_task_alt} size={18} className="text-tertiary" />
                     <span>
-                      {pluralize(plan.parts.length, 'output document')} • {pluralize(selectedCount, 'page')}{' '}
-                      selected
-                      {count - selectedCount > 0 ? ` (${count - selectedCount} left out)` : ''}.
+                      {count - selectedCount > 0
+                        ? fmt(t.strategy.summaryLeftOut, {
+                            documents: pl(t.strategy.documents, plan.parts.length),
+                            pages: pl(t.strategy.pagesSelected, selectedCount),
+                            leftOut: pl(t.strategy.leftOut, count - selectedCount),
+                          })
+                        : fmt(t.strategy.summary, {
+                            documents: pl(t.strategy.documents, plan.parts.length),
+                            pages: pl(t.strategy.pagesSelected, selectedCount),
+                          })}
                     </span>
                   </div>
                 )}
                 <div className="flex flex-col gap-1.5">
-                  <SectionLabel>Quick presets</SectionLabel>
+                  <SectionLabel>{t.strategy.presets}</SectionLabel>
                   <div className="flex flex-wrap gap-1.5">
                     {[
-                      { label: 'All pages', value: '' },
+                      { label: t.strategy.presetAll, value: '' },
                       {
-                        label: 'Odd pages',
+                        label: t.strategy.presetOdd,
                         value: count
                           ? formatIndices(Array.from({ length: Math.ceil(count / 2) }, (_, i) => i * 2))
                           : '',
                       },
                       {
-                        label: 'Even pages',
+                        label: t.strategy.presetEven,
                         value:
                           count > 1
                             ? formatIndices(
@@ -234,8 +263,8 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                               )
                             : '',
                       },
-                      { label: 'First page', value: '1' },
-                      { label: 'Last page', value: count ? String(count) : '' },
+                      { label: t.strategy.presetFirst, value: '1' },
+                      { label: t.strategy.presetLast, value: count ? String(count) : '' },
                     ].map((p) => (
                       <button
                         key={p.label}
@@ -255,48 +284,47 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
               <TextSetting
                 type="number"
                 min={1}
-                label="Pages per file"
+                label={t.strategy.pagesPerFile}
                 value={every}
                 onChange={setEvery}
-                error={plan.error}
-                hint={count ? `Creates ${plan.parts.length || '—'} files.` : undefined}
+                error={planError}
+                hint={count && plan.parts.length ? pl(t.strategy.createsFiles, plan.parts.length) : undefined}
               />
             )}
             {mode === 'single' && (
               <p className="rounded-xl bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
-                Every page becomes its own PDF{count ? ` — ${pluralize(count, 'file')}` : ''}.
+                {count
+                  ? fmt(t.strategy.burstCount, { files: pl(t.strategy.burstFiles, count) })
+                  : t.strategy.burst}
               </p>
             )}
             {mode === 'odd-even' && (
               <p className="rounded-xl bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
-                Creates two PDFs: one with the odd pages and one with the even pages — handy for fixing duplex
-                scans.
+                {t.strategy.oddEven}
               </p>
             )}
 
             <div className="flex flex-col gap-1.5 pt-1">
               <TextSetting
-                label="File naming"
+                label={t.strategy.naming}
                 value={pattern}
                 onChange={setPattern}
-                hint={
-                  <>
-                    Tokens: {'{name}'} {'{n}'} {'{pages}'} — e.g.{' '}
+                hint={fmtNodes(t.strategy.namingHint, {
+                  tokens: '{name} {n} {pages}',
+                  example: (
                     <span className="font-mono">
                       {plan.parts[0]
-                        ? partName(pattern, base, 0, plan.parts[0].pages, plan.parts.length)
-                        : `${base}_part_01`}
+                        ? partName(pattern, base, 0, plan.parts[0].pages, plan.parts.length, defaultPattern)
+                        : partName(defaultPattern, base, 0, [], 1)}
                       .pdf
                     </span>
-                  </>
-                }
+                  ),
+                })}
               />
             </div>
             <div className="flex flex-col gap-1 rounded-lg bg-surface-container-low p-2">
-              <span className="text-label-md font-semibold text-on-surface">Lossless extraction</span>
-              <p className="text-body-sm text-on-surface-variant">
-                Pages are copied as-is — fonts, images and colour profiles are preserved.
-              </p>
+              <span className="text-label-md font-semibold text-on-surface">{t.strategy.lossless}</span>
+              <p className="text-body-sm text-on-surface-variant">{t.strategy.losslessHint}</p>
             </div>
           </StudioPanel>
         </div>
@@ -310,7 +338,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={t.inspector.choose}
               />
               {rejected && (
                 <div className="mt-3">
@@ -322,11 +350,9 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
             <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-title-md text-on-surface">Page Layout Inspector</h2>
+                  <h2 className="text-title-md text-on-surface">{t.inspector.title}</h2>
                   <p className="text-body-sm text-on-surface-variant">
-                    {editableSelection
-                      ? 'Click pages to include or exclude them.'
-                      : 'Preview of the files that will be created.'}
+                    {editableSelection ? t.inspector.hintEditable : t.inspector.hintPreview}
                   </p>
                 </div>
                 {editableSelection && count > 0 && (
@@ -336,7 +362,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                       onClick={() => setRanges('')}
                       className="rounded-lg px-2 py-1 text-label-sm text-on-surface hover:bg-surface-container-high"
                     >
-                      Select all
+                      {t.inspector.selectAll}
                     </button>
                     <button
                       type="button"
@@ -349,7 +375,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                       }}
                       className="rounded-lg px-2 py-1 text-label-sm text-on-surface hover:bg-surface-container-high"
                     >
-                      Invert
+                      {t.inspector.invert}
                     </button>
                   </div>
                 )}
@@ -363,16 +389,21 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                         className={cn('h-2.5 w-2.5 rounded-full', PART_ACCENTS[i % PART_ACCENTS.length].dot)}
                         aria-hidden="true"
                       />
-                      Part {String(i + 1).padStart(2, '0')} ({formatIndices(p.pages)})
+                      {fmt(t.inspector.partRange, {
+                        n: String(i + 1).padStart(2, '0'),
+                        pages: formatIndices(p.pages),
+                      })}
                     </li>
                   ))}
                   {plan.parts.length > 8 && (
-                    <li className="text-on-surface-variant">+{plan.parts.length - 8} more</li>
+                    <li className="text-on-surface-variant">
+                      {pl(t.inspector.moreParts, plan.parts.length - 8)}
+                    </li>
                   )}
                 </ul>
               )}
               {count > 0 && (
-                <div className="max-h-[900px] overflow-y-auto pr-1">
+                <div className="max-h-[900px] overflow-y-auto pe-1">
                   <PageGrid
                     file={file.file}
                     pageCount={count}
@@ -385,7 +416,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                           part !== undefined && plan.parts.length > 1
                             ? {
                                 ...PART_ACCENTS[part % PART_ACCENTS.length],
-                                label: `Part ${String(part + 1).padStart(2, '0')}`,
+                                label: fmt(t.inspector.part, { n: String(part + 1).padStart(2, '0') }),
                               }
                             : undefined,
                       };
@@ -400,21 +431,19 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
         {/* Manifest */}
         <div className="flex flex-col gap-4 lg:col-span-3">
           <StudioPanel
-            title={extract ? 'Output' : 'Extraction Manifest'}
+            title={extract ? t.manifest.titleExtract : t.manifest.titleSplit}
             icon={ic_folder_zip}
             badge={
               plan.parts.length > 0 && !plan.error ? (
                 <span className="flex items-center gap-1 text-label-sm text-tertiary">
-                  <span className="h-2 w-2 rounded-full bg-tertiary" aria-hidden="true" /> Ready
+                  <span className="h-2 w-2 rounded-full bg-tertiary" aria-hidden="true" /> {t.manifest.ready}
                 </span>
               ) : undefined
             }
           >
             {plan.parts.length === 0 ? (
               <p className="text-body-sm text-on-surface-variant">
-                {file
-                  ? 'Choose pages to see the files that will be created.'
-                  : 'Open a PDF to plan your split.'}
+                {file ? t.manifest.emptyWithFile : t.manifest.emptyNoFile}
               </p>
             ) : (
               <ol className="flex max-h-[420px] flex-col gap-2 overflow-y-auto">
@@ -426,19 +455,22 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                         PART_ACCENTS[i % PART_ACCENTS.length].badge,
                       )}
                     >
-                      Part {String(i + 1).padStart(2, '0')}
+                      {fmt(t.inspector.part, { n: String(i + 1).padStart(2, '0') })}
                     </span>
                     <span className="truncate text-label-md font-semibold text-on-surface">
-                      {partName(pattern, base, i, p.pages, plan.parts.length)}.pdf
+                      {partName(pattern, base, i, p.pages, plan.parts.length, defaultPattern)}.pdf
                     </span>
                     <span className="text-body-sm text-on-surface-variant">
-                      {pluralize(p.pages.length, 'page')} ({formatIndices(p.pages)})
+                      {fmt(t.manifest.pagesList, {
+                        pages: pl(t.manifest.pages, p.pages.length),
+                        list: formatIndices(p.pages),
+                      })}
                     </span>
                   </li>
                 ))}
                 {plan.parts.length > 50 && (
                   <li className="text-body-sm text-on-surface-variant">
-                    …and {plan.parts.length - 50} more files
+                    {pl(t.manifest.moreFiles, plan.parts.length - 50)}
                   </li>
                 )}
               </ol>
@@ -451,9 +483,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
             )}
             {task.state.status === 'done' ? (
               <ResultCard
-                title={
-                  task.state.result.files.length > 1 ? 'Split complete — ZIP downloaded' : 'Your PDF is ready'
-                }
+                title={task.state.result.files.length > 1 ? t.manifest.resultZip : t.manifest.resultPdf}
                 files={task.state.result.files}
                 checksum={task.state.result.checksum}
                 onDownload={(f) => downloadBlob(f.blob, f.name)}
@@ -468,10 +498,10 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
               >
                 <SvgIcon d={ic_folder_zip} size={20} />
                 {plan.parts.length > 1
-                  ? `Split & Download ZIP (${plan.parts.length} PDFs)`
+                  ? pl(t.manifest.runZip, plan.parts.length)
                   : extract
-                    ? 'Extract & Download PDF'
-                    : 'Split & Download PDF'}
+                    ? t.manifest.runExtract
+                    : t.manifest.runSplit}
               </button>
             )}
           </StudioPanel>

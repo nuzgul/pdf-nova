@@ -29,7 +29,8 @@ describe('planSplit', () => {
   it('returns a readable error for bad ranges', () => {
     const plan = planSplit('ranges', 3, { ranges: '5' });
     expect(plan.parts).toEqual([]);
-    expect(plan.error).toMatch(/does not exist/);
+    expect(plan.error?.message).toMatch(/does not exist/);
+    expect(plan.error?.key).toBe('ranges.pageMissing');
   });
 });
 

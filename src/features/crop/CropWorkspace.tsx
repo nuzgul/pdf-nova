@@ -23,13 +23,19 @@ import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
+import { formatNumber, plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/crop';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
 import { MM_TO_PT } from '@/lib/pdf/geometry';
-import { parsePageSelection } from '@/lib/pdf/ranges';
+import { type PageRangeError, parsePageSelection } from '@/lib/pdf/ranges';
 import { openPdf } from '@/lib/pdf/render';
 import { cn } from '@/lib/utils/cn';
-import { baseName, pluralize } from '@/lib/utils/format';
+import { baseName } from '@/lib/utils/format';
 
 type Unit = 'mm' | 'in' | 'pt';
 type Scope = 'current' | 'all' | 'odd' | 'even' | 'custom';
@@ -83,6 +89,10 @@ async function detectContent(file: Blob, pageIndex: number): Promise<Margins | n
 
 /** Crop PDF — Stitch "Precision Crop & Margin Studio" (5e6e591ade674669a547de34f7e5bb51). */
 export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale, m } = useI18n();
+  const t = useWorkspaceMessages('crop', en);
+  const errors = useScopedMessages('errors');
+  const pl = (message: Parameters<typeof plural>[1], n: number) => plural(locale, message, n);
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -106,7 +116,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
     start: Margins;
     geo: PreviewGeometry;
   } | null>(null);
-  const problem = fileProblem(file);
+  const problem = fileProblem(file, m.workspace.sourceFile);
 
   const scoped = useMemo(() => {
     const all = Array.from({ length: count }, (_, i) => i);
@@ -124,7 +134,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
           return { pages: all, error: null };
       }
     } catch (err) {
-      return { pages: [] as number[], error: (err as Error).message };
+      return { pages: [] as number[], error: err as PageRangeError };
     }
   }, [scope, page, custom, count]);
 
@@ -167,7 +177,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
     if (found) {
       setLinked(false);
       setMargins(found);
-    } else setNotice('No content found on this page to crop around.');
+    } else setNotice(t.margins.nothingFound);
   }
 
   const markSessionSaved = useOperationSession(
@@ -179,17 +189,20 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
   async function apply() {
     if (!file) return;
     await task.run(async (step, signal) => {
-      if (scoped.error) throw new UserFacingError(scoped.error);
-      if (!scoped.pages.length) throw new UserFacingError('Choose at least one page to crop.');
+      if (scoped.error) throw scoped.error;
+      if (!scoped.pages.length) throw new UserFacingError(t.steps.noPages);
       if (!margins.top && !margins.right && !margins.bottom && !margins.left) {
-        throw new UserFacingError('Set a crop margin first — drag the edges of the box or enter values.');
+        throw new UserFacingError(t.steps.noMargin);
       }
-      step('Reading file…');
+      step(t.steps.reading);
       const bytes = await fileBytes(file.file);
-      step(`Cropping ${pluralize(scoped.pages.length, 'page')}…`);
+      step(pl(t.steps.cropping, scoped.pages.length));
       const out = await runPdfTask('crop', bytes, { margins, pages: scoped.pages });
       const checksum = await sha256Hex(out);
-      const f = { name: outputName(`${baseName(file.file.name)}_cropped`, 'pdf'), blob: pdfBlob(out) };
+      const f = {
+        name: outputName(`${baseName(file.file.name)}_${t.steps.suffixCropped}`, 'pdf'),
+        blob: pdfBlob(out),
+      };
       if (signal.aborted) return undefined as never;
       await commitActiveDocument(new File([f.blob], f.name, { type: 'application/pdf' }), slug);
       markSessionSaved();
@@ -205,7 +218,24 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
     setPage(0);
   }
 
-  const fmt = (pt: number) => (pt / PER_UNIT[unit]).toFixed(unit === 'pt' ? 0 : 1);
+  /** Value of a margin field: number inputs need a "." decimal separator. */
+  const show = (pt: number) => (pt / PER_UNIT[unit]).toFixed(unit === 'pt' ? 0 : 1);
+  /** Size shown on the crop box, in the page language. */
+  const showLocal = (pt: number) => {
+    const digits = unit === 'pt' ? 0 : 1;
+    return formatNumber(locale, pt / PER_UNIT[unit], {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+      useGrouping: false,
+    });
+  };
+  const unitName = { mm: t.margins.unitMm, in: t.margins.unitIn, pt: t.margins.unitPt }[unit];
+  const sideLabel = {
+    top: t.margins.top,
+    bottom: t.margins.bottom,
+    left: t.margins.left,
+    right: t.margins.right,
+  };
   const appliesToPreview = scoped.pages.includes(page);
 
   return (
@@ -217,28 +247,28 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
       )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Measurement unit" icon={ic_crop}>
+          <StudioPanel title={t.margins.title} icon={ic_crop}>
             <Segmented<Unit>
-              label="Unit"
+              label={t.margins.unitLabel}
               value={unit}
               onChange={setUnit}
               options={[
-                { value: 'mm', label: 'mm' },
-                { value: 'in', label: 'in' },
-                { value: 'pt', label: 'pt' },
+                { value: 'mm', label: t.margins.unitMm },
+                { value: 'in', label: t.margins.unitIn },
+                { value: 'pt', label: t.margins.unitPt },
               ]}
             />
             <div className="flex flex-col gap-2">
-              <SectionLabel>Presets</SectionLabel>
+              <SectionLabel>{t.margins.presets}</SectionLabel>
               <button
                 type="button"
                 onClick={autoDetect}
                 disabled={!count || detecting}
-                className="flex items-center justify-between rounded-xl bg-surface-container-low px-3 py-2 text-left text-label-md font-semibold text-on-surface hover:bg-surface-container disabled:opacity-50"
+                className="flex items-center justify-between rounded-xl bg-surface-container-low px-3 py-2 text-start text-label-md font-semibold text-on-surface hover:bg-surface-container disabled:opacity-50"
               >
                 <span className="flex items-center gap-2">
                   <SvgIcon d={ic_auto_fix_high} size={18} className="text-primary" />
-                  {detecting ? 'Detecting…' : 'Auto-detect content'}
+                  {detecting ? t.margins.detecting : t.margins.autoDetect}
                 </span>
               </button>
               {[5, 10, 20].map((mm) => (
@@ -253,15 +283,15 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                       left: mm * MM_TO_PT,
                     })
                   }
-                  className="rounded-xl bg-surface-container-low px-3 py-2 text-left text-label-md text-on-surface hover:bg-surface-container"
+                  className="rounded-xl bg-surface-container-low px-3 py-2 text-start text-label-md text-on-surface hover:bg-surface-container"
                 >
-                  Trim {mm} mm from every edge
+                  {fmt(t.margins.trim, { mm })}
                 </button>
               ))}
               {notice && <p className="text-body-sm text-amber-800">{notice}</p>}
             </div>
             <div className="flex items-center justify-between pt-1">
-              <SectionLabel>Margins</SectionLabel>
+              <SectionLabel>{t.margins.heading}</SectionLabel>
               <button
                 type="button"
                 aria-pressed={linked}
@@ -269,7 +299,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 className="flex items-center gap-1 text-label-sm font-semibold text-primary"
               >
                 <SvgIcon d={linked ? ic_link : ic_link_off} size={16} />
-                {linked ? 'Linked' : 'Independent'}
+                {linked ? t.margins.linked : t.margins.independent}
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -277,9 +307,9 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 <TextSetting
                   key={side}
                   type="number"
-                  label={side[0].toUpperCase() + side.slice(1)}
-                  value={fmt(margins[side])}
-                  suffix={unit}
+                  label={sideLabel[side]}
+                  value={show(margins[side])}
+                  suffix={unitName}
                   min={0}
                   step={unit === 'pt' ? 1 : 0.5}
                   onChange={(v) => setSide(side, Number(v) * PER_UNIT[unit] || 0)}
@@ -297,7 +327,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={t.preview.choose}
               />
               {rejected && (
                 <div className="mt-3">
@@ -354,8 +384,8 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                           />
                         ))}
                         <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded bg-primary-container px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap text-on-primary">
-                          {fmt(geo.widthPt - margins.left - margins.right)} ×{' '}
-                          {fmt(geo.heightPt - margins.top - margins.bottom)} {unit}
+                          {showLocal(geo.widthPt - margins.left - margins.right)} ×{' '}
+                          {showLocal(geo.heightPt - margins.top - margins.bottom)} {unitName}
                         </span>
                       </div>
                     </div>
@@ -368,7 +398,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                   onClick={() => setMargins(ZERO)}
                   className="flex items-center gap-1 rounded-lg bg-surface-container-lowest/10 px-3 py-1.5 text-label-md text-inverse-on-surface hover:bg-surface-container-lowest/20"
                 >
-                  <SvgIcon d={ic_restart_alt} size={16} /> Reset bounds
+                  <SvgIcon d={ic_restart_alt} size={16} /> {t.preview.reset}
                 </button>
               </div>
             </div>
@@ -377,22 +407,22 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-3">
           <StudioPanel
-            title="Application scope"
+            title={t.scope.title}
             icon={ic_select_all}
             badge={
               <span className="rounded bg-primary-fixed px-2 py-0.5 text-label-sm text-primary">
-                {pluralize(scoped.pages.length, 'page')}
+                {pl(t.scope.pages, scoped.pages.length)}
               </span>
             }
           >
-            <div role="radiogroup" aria-label="Pages to crop" className="flex flex-col gap-1.5">
+            <div role="radiogroup" aria-label={t.scope.label} className="flex flex-col gap-1.5">
               {(
                 [
-                  { id: 'current', label: `Current page only (page ${page + 1})` },
-                  { id: 'all', label: `All pages${count ? ` (${count})` : ''}` },
-                  { id: 'odd', label: 'Odd pages only' },
-                  { id: 'even', label: 'Even pages only' },
-                  { id: 'custom', label: 'Custom range' },
+                  { id: 'current', label: fmt(t.scope.current, { page: page + 1 }) },
+                  { id: 'all', label: count ? fmt(t.scope.allCount, { count }) : t.scope.all },
+                  { id: 'odd', label: t.scope.odd },
+                  { id: 'even', label: t.scope.even },
+                  { id: 'custom', label: t.scope.custom },
                 ] as const
               ).map((o) => (
                 <label
@@ -416,17 +446,17 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
               ))}
               {scope === 'custom' && (
                 <TextSetting
-                  label="Pages"
+                  label={t.scope.pagesField}
                   value={custom}
                   onChange={setCustom}
-                  placeholder="e.g. 1-8, 12"
-                  error={scoped.error}
+                  placeholder={t.scope.placeholder}
+                  error={scoped.error ? errorText(scoped.error, errors, locale) : null}
                 />
               )}
             </div>
             <ul className="flex flex-col gap-1 text-body-sm text-on-surface-variant">
-              <li>✓ Sets the PDF crop box — lossless and reversible</li>
-              <li>✓ Hidden content is not deleted (use Redact for that)</li>
+              <li>✓ {t.scope.lossless}</li>
+              <li>✓ {t.scope.hiddenNote}</li>
             </ul>
             {task.state.status === 'running' && (
               <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
@@ -448,7 +478,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                 disabled={!count || task.running}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
-                <SvgIcon d={ic_crop} size={20} /> Apply Crop &amp; Download
+                <SvgIcon d={ic_crop} size={20} /> {t.scope.run}
               </button>
             )}
           </StudioPanel>

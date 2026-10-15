@@ -20,19 +20,36 @@ import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { formatNumber, plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/remove-blank';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
 import { formatIndices } from '@/lib/pdf/ranges';
 import { openPdf } from '@/lib/pdf/render';
-import { baseName, formatBytes, pluralize } from '@/lib/utils/format';
+import { baseName, formatBytes } from '@/lib/utils/format';
 import { inkCoverage } from './ink';
 
 /** Threshold slider steps (fraction of page area covered by ink). */
 const THRESHOLDS = [0.0002, 0.0005, 0.001, 0.0015, 0.0025, 0.004, 0.006, 0.008];
-const pct = (v: number) => `${(v * 100).toFixed(v < 0.001 ? 3 : 2)}%`;
+/** "0.020%" / "0.15%" (fr: "0,020 %"). */
+const percent = (locale: string, v: number) => {
+  const digits = v < 0.001 ? 3 : 2;
+  return formatNumber(locale, v, {
+    style: 'percent',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+};
 
 /** Remove Blank Pages — Stitch "Remove Blank Pages Quality Triage Studio" (33f43855eed14007adaed7017db0e0d5). */
 export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale, m } = useI18n();
+  const t = useWorkspaceMessages('remove-blank', en);
+  const pl = (message: Parameters<typeof plural>[1], n: number) => plural(locale, message, n);
+  const pct = (v: number) => percent(locale, v);
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -46,7 +63,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
   const [ignoreEdges, setIgnoreEdges] = useState(true);
   const [overrides, setOverrides] = useState<Map<number, boolean>>(new Map());
   const task = useTask<{ files: ResultFile[]; checksum: string }>();
-  const problem = fileProblem(file);
+  const problem = fileProblem(file, m.workspace.sourceFile);
   const threshold = THRESHOLDS[step];
 
   // Measure ink coverage of every page (low-resolution render, sequential to stay responsive).
@@ -99,11 +116,11 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
   async function apply() {
     if (!file) return;
     await task.run(async (s, signal) => {
-      if (!blank.size) throw new UserFacingError('No pages are marked for removal.');
-      if (!keep.length) throw new UserFacingError('Every page is marked blank — keep at least one page.');
-      s('Reading file…');
+      if (!blank.size) throw new UserFacingError(t.steps.noneMarked);
+      if (!keep.length) throw new UserFacingError(t.steps.allBlank);
+      s(t.steps.reading);
       const bytes = await fileBytes(file.file);
-      s(`Removing ${pluralize(blank.size, 'page')}…`);
+      s(pl(t.steps.removing, blank.size));
       const out = await runPdfTask(
         'organize',
         bytes,
@@ -111,9 +128,9 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
       );
       const checksum = await sha256Hex(out);
       const f = {
-        name: outputName(`${baseName(file.file.name)}_cleaned`, 'pdf'),
+        name: outputName(`${baseName(file.file.name)}_${t.steps.suffixCleaned}`, 'pdf'),
         blob: pdfBlob(out),
-        detail: pluralize(keep.length, 'page'),
+        detail: pl(t.summary.pages, keep.length),
       };
       if (signal.aborted) return undefined as never;
       await commitActiveDocument(new File([f.blob], f.name, { type: 'application/pdf' }), slug);
@@ -124,19 +141,19 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
 
   function downloadLog() {
     const lines = [
-      `Blank page removal log — ${file?.file.name ?? ''}`,
-      `Threshold: ink coverage <= ${pct(threshold)}${ignoreEdges ? ' (page edges ignored)' : ''}`,
+      fmt(t.log.title, { name: file?.file.name ?? '' }),
+      fmt(ignoreEdges ? t.log.thresholdEdges : t.log.threshold, { threshold: pct(threshold) }),
       '',
-      'Page\tInk coverage\tAction',
+      [t.log.columnPage, t.log.columnInk, t.log.columnAction].join('\t'),
       ...Array.from(
         { length: count },
         (_, i) =>
-          `${i + 1}\t${ink[i] === null || ink[i] === undefined ? 'n/a' : pct(ink[i]!)}\t${blank.has(i) ? 'REMOVED' : 'kept'}`,
+          `${i + 1}\t${ink[i] === null || ink[i] === undefined ? t.log.notAvailable : pct(ink[i]!)}\t${blank.has(i) ? t.log.removed : t.log.kept}`,
       ),
     ];
     downloadBlob(
       new Blob([lines.join('\n')], { type: 'text/plain' }),
-      outputName(`${file ? baseName(file.file.name) : 'document'}_blank_pages_log`, 'txt'),
+      outputName(`${file ? baseName(file.file.name) : t.steps.defaultName}_${t.steps.suffixLog}`, 'txt'),
     );
   }
 
@@ -157,14 +174,11 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
       )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Detection settings" icon={ic_filter_alt}>
-            <p className="text-body-sm text-on-surface-variant">
-              Pages whose ink coverage is at or below the threshold are marked as blank. Review before
-              removing.
-            </p>
+          <StudioPanel title={t.detection.title} icon={ic_filter_alt}>
+            <p className="text-body-sm text-on-surface-variant">{t.detection.intro}</p>
             <label className="flex flex-col gap-1">
               <span className="flex items-center justify-between text-label-md text-on-surface">
-                Ink coverage threshold
+                {t.detection.threshold}
                 <span className="rounded-lg bg-primary-fixed px-2 py-0.5 font-semibold text-primary">
                   {pct(threshold)}
                 </span>
@@ -179,30 +193,30 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
                 aria-valuetext={pct(threshold)}
               />
               <span className="flex justify-between text-[11px] text-on-surface-variant">
-                <span>Strict</span>
-                <span>Permissive</span>
+                <span>{t.detection.strict}</span>
+                <span>{t.detection.permissive}</span>
               </span>
             </label>
             <CheckboxSetting
               checked={ignoreEdges}
               onChange={setIgnoreEdges}
-              title="Ignore page edges"
-              description="Skips scanner borders, hole punches and edge shadows."
+              title={t.detection.ignoreEdges}
+              description={t.detection.ignoreEdgesHint}
             />
           </StudioPanel>
           <StudioPanel
-            title="Detection result"
+            title={t.detection.resultTitle}
             icon={ic_bar_chart}
             badge={
               <span className="rounded bg-error-container px-2 py-0.5 text-label-sm font-semibold text-on-error-container">
-                {pluralize(blank.size, 'blank')}
+                {pl(t.detection.blank, blank.size)}
               </span>
             }
           >
             <p className="text-body-sm text-on-surface-variant">
               {analysing
-                ? `Analysing pages… ${ink.filter((v) => v !== null).length} of ${count}`
-                : `${pluralize(count, 'page')} analysed on this device.`}
+                ? fmt(t.detection.analysing, { done: ink.filter((v) => v !== null).length, total: count })
+                : pl(t.detection.analysed, count)}
             </p>
           </StudioPanel>
         </div>
@@ -215,7 +229,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={t.triage.choose}
               />
               {rejected && (
                 <div className="mt-3">
@@ -228,12 +242,10 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
           ) : count > 0 ? (
             <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
               <div className="flex items-center justify-between">
-                <h2 className="text-title-md text-on-surface">Page triage</h2>
-                <span className="text-label-sm text-on-surface-variant">
-                  Click a page to keep or remove it
-                </span>
+                <h2 className="text-title-md text-on-surface">{t.triage.title}</h2>
+                <span className="text-label-sm text-on-surface-variant">{t.triage.hint}</span>
               </div>
-              <div className="max-h-[900px] overflow-y-auto pr-1">
+              <div className="max-h-[900px] overflow-y-auto pe-1">
                 <PageGrid
                   file={file.file}
                   pageCount={count}
@@ -242,13 +254,17 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
                   onToggle={(i) => setOverrides((m) => new Map(m).set(i, !blank.has(i)))}
                   tile={(i) => ({
                     selected: !blank.has(i),
-                    caption: blank.has(i) ? `Remove${ink[i] != null ? ` · ${pct(ink[i]!)}` : ''}` : undefined,
+                    caption: blank.has(i)
+                      ? ink[i] != null
+                        ? fmt(t.triage.removeCoverage, { coverage: pct(ink[i]!) })
+                        : t.triage.remove
+                      : undefined,
                     accent:
                       ink[i] != null
                         ? {
                             ring: 'ring-surface-container-high',
                             badge: 'bg-surface-container-low text-on-surface-variant',
-                            label: `${pct(ink[i]!)} ink`,
+                            label: fmt(t.triage.ink, { coverage: pct(ink[i]!) }),
                           }
                         : undefined,
                   })}
@@ -259,24 +275,24 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Summary" icon={ic_description}>
+          <StudioPanel title={t.summary.title} icon={ic_description}>
             <div className="flex items-center justify-between rounded-xl bg-surface-container-low p-3">
               <div>
-                <SectionLabel>Original</SectionLabel>
-                <p className="text-title-sm text-on-surface">{pluralize(count, 'page')}</p>
+                <SectionLabel>{t.summary.original}</SectionLabel>
+                <p className="text-title-sm text-on-surface">{pl(t.summary.pages, count)}</p>
                 <p className="text-label-sm text-on-surface-variant">
-                  {file ? formatBytes(file.file.size) : '—'}
+                  {file ? formatBytes(file.file.size, locale) : '—'}
                 </p>
               </div>
               <span aria-hidden="true">→</span>
-              <div className="text-right">
-                <SectionLabel className="text-tertiary">Cleaned</SectionLabel>
-                <p className="text-title-sm text-tertiary">{pluralize(keep.length, 'page')}</p>
+              <div className="text-end">
+                <SectionLabel className="text-tertiary">{t.summary.cleaned}</SectionLabel>
+                <p className="text-title-sm text-tertiary">{pl(t.summary.pages, keep.length)}</p>
               </div>
             </div>
             {blank.size > 0 && (
               <div className="flex flex-col gap-1.5">
-                <SectionLabel>Pages to remove</SectionLabel>
+                <SectionLabel>{t.summary.toRemove}</SectionLabel>
                 <p className="rounded-lg bg-error-container/40 px-2 py-1.5 text-label-md text-on-error-container">
                   {formatIndices([...blank])}
                 </p>
@@ -303,7 +319,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
                 <SvgIcon d={ic_delete_sweep} size={20} />
-                Remove {pluralize(blank.size, 'blank page')} &amp; Download
+                {pl(t.summary.run, blank.size)}
               </button>
             )}
             <button
@@ -312,7 +328,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
               disabled={!count || analysing}
               className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2.5 text-label-md font-semibold text-on-surface hover:bg-surface-container-high disabled:opacity-50"
             >
-              <SvgIcon d={ic_download} size={18} /> Download removal log
+              <SvgIcon d={ic_download} size={18} /> {t.summary.downloadLog}
             </button>
           </StudioPanel>
         </div>

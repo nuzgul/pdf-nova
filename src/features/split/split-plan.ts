@@ -1,4 +1,4 @@
-import { chunkPages, formatIndices, parseRanges, rangesToIndices } from '@/lib/pdf/ranges';
+import { chunkPages, formatIndices, PageRangeError, parseRanges, rangesToIndices } from '@/lib/pdf/ranges';
 
 export type SplitMode = 'ranges' | 'every' | 'single' | 'odd-even' | 'extract';
 
@@ -9,7 +9,8 @@ interface SplitPart {
 
 export interface SplitPlan {
   parts: SplitPart[];
-  error: string | null;
+  /** Shown with errorText(). */
+  error: PageRangeError | null;
 }
 
 /** Build the list of output documents for the chosen mode. Pure — unit tested. */
@@ -43,21 +44,23 @@ export function planSplit(
       }
     }
   } catch (err) {
-    return { parts: [], error: (err as Error).message };
+    if (!(err instanceof PageRangeError)) throw err;
+    return { parts: [], error: err };
   }
 }
 
-/** Apply a naming pattern: {name}, {n} (01, 02…), {pages} ("1-5", "2_4-5"). */
+/** Apply a naming pattern: {name}, {n} (01, 02…), {pages} ("1-5", "2_4-5"). `fallback` is used for an empty pattern. */
 export function partName(
   pattern: string,
   base: string,
   index: number,
   pages: number[],
   total: number,
+  fallback = '{name}_part_{n}',
 ): string {
   const width = Math.max(2, String(total).length);
   const range = formatIndices(pages).replace(/, /g, '_');
-  return (pattern || '{name}_part_{n}')
+  return (pattern || fallback)
     .replaceAll('{name}', base)
     .replaceAll('{n}', String(index + 1).padStart(width, '0'))
     .replaceAll('{pages}', range);
