@@ -40,6 +40,11 @@ const MARKERS = {
   'pdf-to-powerpoint workspace': 'Pictures, shapes and backgrounds stay',
   'translate workspace': 'Continue translating',
   qpdf: 'qpdf.wasm',
+  // Cloud-drive provider code loads on the first click of a drive button only (features/cloud-drives).
+  'google drive adapter': 'upload/drive/v3/files',
+  'dropbox adapter': 'upload_session/append_v2',
+  'onedrive adapter': 'FilePicker.aspx',
+  'drive CSP table': 'dropins.js',
 };
 
 const ROUTES = {
