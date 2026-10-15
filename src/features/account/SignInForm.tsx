@@ -1,23 +1,24 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { withBasePath } from '@/config/base-path';
+import Link from '@/i18n/Link';
 import type { SocialProviderId } from '@/lib/auth/providers';
 import { OrDivider } from './AuthCard';
 import { authClient } from './auth-client';
-import { authErrorMessage } from './error-messages';
+import { socialErrorMessage } from './error-messages';
 import { FormMessage, PasswordField, TextField } from './fields';
 import { ProviderButtons } from './ProviderButtons';
 import { SessionLimitPanel } from './SessionLimitPanel';
 import { TwoFactorChallenge } from './TwoFactorChallenge';
+import { useAccountForms } from './useAccountForms';
 
 export function SignInForm({
   providers,
   next,
   notice,
-  initialError,
+  initialErrorCode,
   limitReached,
   secondStep,
 }: {
@@ -25,14 +26,15 @@ export function SignInForm({
   next: string;
   /** Positive message from the page (e.g. "Password changed. Sign in with the new one."). */
   notice?: string;
-  /** Message for a failed social sign-in the server already described (?error=…). */
-  initialError?: string;
+  /** The `?error=` code of a failed social sign-in (the message is built here, in the page language). */
+  initialErrorCode?: string;
   /** The server refused a sign-in because of the session limit: show the "sign one out" panel. */
   limitReached?: boolean;
   /** A provider sign-in came back and the account has two-factor on: ask for the code straight away. */
   secondStep?: boolean;
 }) {
-  const [error, setError] = useState(initialError ?? '');
+  const { t, locale, authError } = useAccountForms();
+  const [error, setError] = useState(socialErrorMessage(initialErrorCode, t, locale) ?? '');
   const [pending, setPending] = useState(false);
   const [showLimit, setShowLimit] = useState(Boolean(limitReached));
   // The email + password sign-in of an account with two-factor on answers "now the code" instead of a session.
@@ -62,9 +64,9 @@ export function SignInForm({
     setPending(false);
     if (failure.code === 'SESSION_LIMIT_REACHED') {
       setShowLimit(true);
-      setError(authErrorMessage(failure));
+      setError(authError(failure));
     } else {
-      setError(authErrorMessage(failure, 'Could not sign in. Please try again.'));
+      setError(authError(failure, t.signIn.failed));
     }
   }
 
@@ -91,11 +93,18 @@ export function SignInForm({
     <div className="flex flex-col gap-5">
       {notice && <FormMessage tone="success">{notice}</FormMessage>}
       <ProviderButtons providers={providers} next={next} verb="Continue" onError={setError} />
-      {providers.length > 0 && <OrDivider />}
+      {providers.length > 0 && <OrDivider label={t.common.or} />}
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate={false}>
-        <TextField label="Email" field="email" type="email" autoComplete="email" required maxLength={254} />
+        <TextField
+          label={t.common.email}
+          field="email"
+          type="email"
+          autoComplete="email"
+          required
+          maxLength={254}
+        />
         <PasswordField
-          label="Password"
+          label={t.common.password}
           field="password"
           autoComplete="current-password"
           required
@@ -104,16 +113,16 @@ export function SignInForm({
         <FormMessage tone="error">{error}</FormMessage>
         {showLimit && <SessionLimitPanel onFreed={() => setError('')} />}
         <Button type="submit" block size="lg" disabled={pending}>
-          {pending ? 'Signing in…' : 'Sign in'}
+          {pending ? t.signIn.pending : t.signIn.submit}
         </Button>
         <p className="text-center text-body-sm">
           <Link href="/forgot-password" className="text-primary underline underline-offset-2">
-            Forgot your password?
+            {t.signIn.forgotPassword}
           </Link>
         </p>
       </form>
       <ButtonLink href="/tools" variant="tonal" block>
-        Continue as guest
+        {t.common.continueAsGuest}
       </ButtonLink>
     </div>
   );

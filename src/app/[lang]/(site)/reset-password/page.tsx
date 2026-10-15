@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AccountMessages } from '@/features/account/AccountMessages';
 import { AuthCard } from '@/features/account/AuthCard';
 import { AuthUnavailable } from '@/features/account/AuthUnavailable';
 import { first } from '@/features/account/page-helpers';
@@ -30,7 +31,13 @@ export default async function ResetPasswordPage({
   const { m } = await getT();
   const t = m.account.resetPassword;
   const info = getPublicAuthInfo();
-  if (!info.configured) return <AuthUnavailable title={t.title} />;
+  if (!info.configured) {
+    return (
+      <AccountMessages>
+        <AuthUnavailable title={t.title} />
+      </AccountMessages>
+    );
+  }
   const search = await searchParams;
   const token = first(search.token);
   // Better Auth sends ?error=INVALID_TOKEN when the emailed link is expired or already used.
@@ -49,8 +56,10 @@ export default async function ResetPasswordPage({
     );
   }
   return (
-    <AuthCard title={t.title} intro={t.intro}>
-      <ResetPasswordForm token={token} />
-    </AuthCard>
+    <AccountMessages>
+      <AuthCard title={t.title} intro={t.intro}>
+        <ResetPasswordForm token={token} />
+      </AuthCard>
+    </AccountMessages>
   );
 }

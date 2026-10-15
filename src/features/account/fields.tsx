@@ -3,6 +3,8 @@
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { ic_visibility, ic_visibility_off } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import en from '@/i18n/messages/en/workspaces/account-forms';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { cn } from '@/lib/utils/cn';
 
 const inputClasses =
@@ -42,6 +44,7 @@ export function TextField({ label, field, hint, className, ...props }: FieldProp
 /** Password input with a show/hide switch (so people can check what they typed on a phone). */
 export function PasswordField({ label, field, hint, className, ...props }: FieldProps) {
   const id = useId();
+  const t = useWorkspaceMessages('account-forms', en);
   const [shown, setShown] = useState(false);
   return (
     <div className="flex flex-col gap-1">
@@ -54,15 +57,15 @@ export function PasswordField({ label, field, hint, className, ...props }: Field
           name={field}
           type={shown ? 'text' : 'password'}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className={cn(inputClasses, 'pr-11', className)}
+          className={cn(inputClasses, 'pe-11', className)}
           {...props}
         />
         <button
           type="button"
           onClick={() => setShown((value) => !value)}
-          aria-label={shown ? 'Hide password' : 'Show password'}
+          aria-label={shown ? t.common.hidePassword : t.common.showPassword}
           aria-pressed={shown}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-on-surface-variant hover:text-on-surface"
+          className="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-e-xl text-on-surface-variant hover:text-on-surface"
         >
           <SvgIcon d={shown ? ic_visibility_off : ic_visibility} size={20} />
         </button>

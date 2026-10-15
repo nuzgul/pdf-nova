@@ -27,11 +27,11 @@ export function AuthCard({
 }
 
 /** "or" rule between social buttons and the email form. */
-export function OrDivider() {
+export function OrDivider({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-3 text-label-sm text-on-surface-variant" role="separator">
       <span className="h-px flex-1 bg-outline-variant" />
-      or
+      {label}
       <span className="h-px flex-1 bg-outline-variant" />
     </div>
   );

@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { withBasePath } from '@/config/base-path';
+import { fmt } from '@/i18n/format';
 import { SOCIAL_PROVIDERS, type SocialProviderId } from '@/lib/auth/providers';
 import { authClient } from './auth-client';
-import { authErrorMessage } from './error-messages';
 import { ProviderIcon } from './ProviderIcon';
+import { useAccountForms } from './useAccountForms';
 
 /**
  * One-click sign-in buttons. Only providers the server has credentials for are passed in, so there
@@ -24,6 +25,7 @@ export function ProviderButtons({
   verb: 'Continue' | 'Sign up';
   onError: (message: string) => void;
 }) {
+  const { t, authError, appUrl } = useAccountForms();
   const [pending, setPending] = useState<SocialProviderId | null>(null);
   const visible = SOCIAL_PROVIDERS.filter((provider) => providers.includes(provider.id));
   if (visible.length === 0) return null;
@@ -36,17 +38,17 @@ export function ProviderButtons({
       provider,
       callbackURL: target,
       newUserCallbackURL: target,
-      errorCallbackURL: withBasePath(`/sign-in?next=${encodeURIComponent(next)}`),
+      errorCallbackURL: appUrl(`/sign-in?next=${encodeURIComponent(next)}`),
     });
     // On success the browser is already navigating away to the provider.
     if (error) {
       setPending(null);
-      onError(authErrorMessage(error, 'Could not start that sign-in. Please try again.'));
+      onError(authError(error, t.providers.failed));
     }
   }
 
   return (
-    <ul className="flex flex-col gap-2" aria-label="Sign in with another account">
+    <ul className="flex flex-col gap-2" aria-label={t.providers.list}>
       {visible.map(({ id, label }) => (
         <li key={id}>
           <button
@@ -57,8 +59,10 @@ export function ProviderButtons({
           >
             <ProviderIcon id={id} />
             {pending === id
-              ? 'Opening…'
-              : `${verb === 'Continue' ? 'Continue with' : 'Sign up with'} ${label}`}
+              ? t.common.opening
+              : fmt(verb === 'Continue' ? t.providers.continueWith : t.providers.signUpWith, {
+                  provider: label,
+                })}
           </button>
         </li>
       ))}

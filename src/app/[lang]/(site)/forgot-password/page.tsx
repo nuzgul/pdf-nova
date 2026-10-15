@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { AccountMessages } from '@/features/account/AccountMessages';
 import { AuthCard } from '@/features/account/AuthCard';
 import { AuthUnavailable } from '@/features/account/AuthUnavailable';
 import { authPageContext } from '@/features/account/page-helpers';
@@ -29,7 +30,13 @@ export default async function ForgotPasswordPage({
   const { m } = await getT();
   const t = m.account.forgotPassword;
   const { info } = await authPageContext(searchParams);
-  if (!info.configured) return <AuthUnavailable title={t.title} />;
+  if (!info.configured) {
+    return (
+      <AccountMessages>
+        <AuthUnavailable title={t.title} />
+      </AccountMessages>
+    );
+  }
 
   if (!info.canSendEmail) {
     return (
@@ -42,8 +49,10 @@ export default async function ForgotPasswordPage({
     );
   }
   return (
-    <AuthCard title={t.title} intro={t.intro}>
-      <ForgotPasswordForm />
-    </AuthCard>
+    <AccountMessages>
+      <AuthCard title={t.title} intro={t.intro}>
+        <ForgotPasswordForm />
+      </AuthCard>
+    </AccountMessages>
   );
 }

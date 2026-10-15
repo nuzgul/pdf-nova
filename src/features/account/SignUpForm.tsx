@@ -1,15 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { withBasePath } from '@/config/base-path';
+import Link from '@/i18n/Link';
+import { fmt } from '@/i18n/format';
+import { fmtNodes } from '@/i18n/nodes';
+import { MIN_PASSWORD_LENGTH } from '@/lib/auth/password-problems';
 import type { SocialProviderId } from '@/lib/auth/providers';
 import { OrDivider } from './AuthCard';
 import { authClient } from './auth-client';
-import { authErrorMessage } from './error-messages';
 import { FormMessage, PasswordField, TextField } from './fields';
 import { ProviderButtons } from './ProviderButtons';
+import { useAccountForms } from './useAccountForms';
 
 export function SignUpForm({
   providers,
@@ -21,6 +23,7 @@ export function SignUpForm({
   /** Mail is configured: new accounts must confirm their address before the first sign-in. */
   canSendEmail: boolean;
 }) {
+  const { t, authError, appUrl } = useAccountForms();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
@@ -35,11 +38,11 @@ export function SignUpForm({
       name: String(form.get('name') ?? '').trim(),
       email,
       password: String(form.get('password') ?? ''),
-      callbackURL: withBasePath('/sign-in?verified=1'),
+      callbackURL: appUrl('/sign-in?verified=1'),
     });
     if (failure) {
       setPending(false);
-      setError(authErrorMessage(failure, 'Could not create the account. Please try again.'));
+      setError(authError(failure, t.signUp.failed));
       return;
     }
     // Sign-up never signs anyone in, and answers the same whether or not the address already has an account
@@ -53,25 +56,17 @@ export function SignUpForm({
       <div className="flex flex-col gap-4">
         {canSendEmail ? (
           <>
-            <FormMessage tone="success">
-              Check your inbox. If {submittedEmail} can receive mail, a confirmation link is on its way.
-            </FormMessage>
-            <p className="text-body-sm text-on-surface-variant">
-              Open the link to finish setting up your account, then sign in. The link works for 24 hours.
-            </p>
+            <FormMessage tone="success">{fmt(t.signUp.checkInbox, { email: submittedEmail })}</FormMessage>
+            <p className="text-body-sm text-on-surface-variant">{t.signUp.checkInboxNext}</p>
           </>
         ) : (
           <>
-            <FormMessage tone="success">
-              Thanks. Now sign in with {submittedEmail} and your password to continue.
-            </FormMessage>
-            <p className="text-body-sm text-on-surface-variant">
-              If you already had an account with this address, use the password you set back then.
-            </p>
+            <FormMessage tone="success">{fmt(t.signUp.thanks, { email: submittedEmail })}</FormMessage>
+            <p className="text-body-sm text-on-surface-variant">{t.signUp.thanksNext}</p>
           </>
         )}
         <ButtonLink href={`/sign-in?next=${encodeURIComponent(next)}`} variant="tonal" block>
-          Go to sign in
+          {t.signUp.goToSignIn}
         </ButtonLink>
       </div>
     );
@@ -80,42 +75,48 @@ export function SignUpForm({
   return (
     <div className="flex flex-col gap-5">
       <ProviderButtons providers={providers} next={next} verb="Sign up" onError={setError} />
-      {providers.length > 0 && <OrDivider />}
+      {providers.length > 0 && <OrDivider label={t.common.or} />}
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <TextField label="Name" field="name" autoComplete="name" required maxLength={100} />
-        <TextField label="Email" field="email" type="email" autoComplete="email" required maxLength={254} />
+        <TextField label={t.common.name} field="name" autoComplete="name" required maxLength={100} />
+        <TextField
+          label={t.common.email}
+          field="email"
+          type="email"
+          autoComplete="email"
+          required
+          maxLength={254}
+        />
         <PasswordField
-          label="Password"
+          label={t.common.password}
           field="password"
           autoComplete="new-password"
           required
-          minLength={10}
+          minLength={MIN_PASSWORD_LENGTH}
           maxLength={128}
-          hint="At least 10 characters. Avoid common passwords. A short sentence works well."
+          hint={fmt(t.signUp.passwordHint, { min: MIN_PASSWORD_LENGTH })}
         />
         <FormMessage tone="error">{error}</FormMessage>
-        {!canSendEmail && (
-          <FormMessage tone="info">
-            This site cannot send email yet, so your address will show as not verified.
-          </FormMessage>
-        )}
+        {!canSendEmail && <FormMessage tone="info">{t.signUp.noEmail}</FormMessage>}
         <Button type="submit" block size="lg" disabled={pending}>
-          {pending ? 'Creating account…' : 'Create account'}
+          {pending ? t.signUp.pending : t.signUp.submit}
         </Button>
         <p className="text-center text-body-sm text-on-surface-variant">
-          By creating an account you accept the{' '}
-          <Link href="/terms" className="text-primary underline underline-offset-2">
-            Terms of Use
-          </Link>{' '}
-          and the{' '}
-          <Link href="/privacy" className="text-primary underline underline-offset-2">
-            Privacy Policy
-          </Link>
-          . Creating an account does not upload any documents.
+          {fmtNodes(t.signUp.legal, {
+            terms: (
+              <Link href="/terms" className="text-primary underline underline-offset-2">
+                {t.signUp.terms}
+              </Link>
+            ),
+            privacy: (
+              <Link href="/privacy" className="text-primary underline underline-offset-2">
+                {t.signUp.privacy}
+              </Link>
+            ),
+          })}
         </p>
       </form>
       <ButtonLink href="/tools" variant="tonal" block>
-        Continue as guest
+        {t.common.continueAsGuest}
       </ButtonLink>
     </div>
   );

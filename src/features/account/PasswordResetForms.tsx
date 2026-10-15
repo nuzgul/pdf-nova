@@ -1,15 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { withBasePath } from '@/config/base-path';
+import Link from '@/i18n/Link';
+import { fmt } from '@/i18n/format';
+import { MIN_PASSWORD_LENGTH } from '@/lib/auth/password-problems';
 import { authClient } from './auth-client';
-import { authErrorMessage } from './error-messages';
 import { FormMessage, PasswordField, TextField } from './fields';
+import { useAccountForms } from './useAccountForms';
 
 /** Asks for a reset link. The answer is the same whether or not the address has an account. */
 export function ForgotPasswordForm() {
+  const { t, authError, appUrl } = useAccountForms();
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
@@ -21,12 +23,12 @@ export function ForgotPasswordForm() {
     setError('');
     const { error: failure } = await authClient().requestPasswordReset({
       email,
-      redirectTo: withBasePath('/reset-password'),
+      redirectTo: appUrl('/reset-password'),
     });
     setPending(false);
     // Only rate limits and outages are reported; "no such account" never is.
     if (failure && (failure.status === 429 || failure.status >= 500)) {
-      setError(authErrorMessage(failure, 'Could not send the email. Please try again later.'));
+      setError(authError(failure, t.reset.sendFailed));
       return;
     }
     setSent(true);
@@ -35,26 +37,30 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="flex flex-col gap-4">
-        <FormMessage tone="success">
-          If an account exists for that address, we have sent a link to reset the password. It works for one
-          hour.
-        </FormMessage>
+        <FormMessage tone="success">{t.reset.sent}</FormMessage>
         <ButtonLink href="/sign-in" variant="tonal" block>
-          Back to sign in
+          {t.common.backToSignIn}
         </ButtonLink>
       </div>
     );
   }
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <TextField label="Email" field="email" type="email" autoComplete="email" required maxLength={254} />
+      <TextField
+        label={t.common.email}
+        field="email"
+        type="email"
+        autoComplete="email"
+        required
+        maxLength={254}
+      />
       <FormMessage tone="error">{error}</FormMessage>
       <Button type="submit" block size="lg" disabled={pending}>
-        {pending ? 'Sending…' : 'Send reset link'}
+        {pending ? t.reset.sendPending : t.reset.send}
       </Button>
       <p className="text-center text-body-sm">
         <Link href="/sign-in" className="text-primary underline underline-offset-2">
-          Back to sign in
+          {t.common.backToSignIn}
         </Link>
       </p>
     </form>
@@ -63,6 +69,7 @@ export function ForgotPasswordForm() {
 
 /** Sets a new password from the emailed link (the token arrives in the page URL). */
 export function ResetPasswordForm({ token }: { token: string }) {
+  const { t, authError, appUrl } = useAccountForms();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
 
@@ -74,26 +81,26 @@ export function ResetPasswordForm({ token }: { token: string }) {
     const { error: failure } = await authClient().resetPassword({ newPassword, token });
     if (failure) {
       setPending(false);
-      setError(authErrorMessage(failure, 'Could not change the password. Please request a new link.'));
+      setError(authError(failure, t.reset.changeFailed));
       return;
     }
-    window.location.assign(withBasePath('/sign-in?reset=1'));
+    window.location.assign(appUrl('/sign-in?reset=1'));
   }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <PasswordField
-        label="New password"
+        label={t.common.newPassword}
         field="password"
         autoComplete="new-password"
         required
-        minLength={10}
+        minLength={MIN_PASSWORD_LENGTH}
         maxLength={128}
-        hint="At least 10 characters. You will be signed out everywhere else."
+        hint={fmt(t.reset.passwordHint, { min: MIN_PASSWORD_LENGTH })}
       />
       <FormMessage tone="error">{error}</FormMessage>
       <Button type="submit" block size="lg" disabled={pending}>
-        {pending ? 'Saving…' : 'Change password'}
+        {pending ? t.reset.savePending : t.common.changePassword}
       </Button>
     </form>
   );

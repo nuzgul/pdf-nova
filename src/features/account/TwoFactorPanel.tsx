@@ -4,11 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { plural } from '@/i18n/intl';
 import { accountFetch, authClient } from './auth-client';
 import { BackupCodes } from './BackupCodes';
-import { authErrorMessage } from './error-messages';
 import { FormMessage, PasswordField, TextField } from './fields';
 import { QrCode } from './QrCode';
+import { useAccountForms } from './useAccountForms';
 
 type Step =
   | { kind: 'idle' }
@@ -39,6 +40,7 @@ export function TwoFactorPanel({
   backupCodesLeft: number | null;
 }) {
   const router = useRouter();
+  const { t, locale, authError, apiError } = useAccountForms();
   const [step, setStep] = useState<Step>({ kind: 'idle' });
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
@@ -58,7 +60,7 @@ export function TwoFactorPanel({
     const { data, error } = await authClient().twoFactor.enable({ password: field(event, 'password') });
     setPending(false);
     if (error || !data || !('totpURI' in data)) {
-      fail(authErrorMessage(error, 'Could not start the set-up. Please try again.'));
+      fail(authError(error, t.twoFactor.startFailed));
       return;
     }
     const secret = new URL(data.totpURI).searchParams.get('secret') ?? '';
@@ -74,7 +76,7 @@ export function TwoFactorPanel({
     });
     setPending(false);
     if (error) {
-      fail(authErrorMessage(error, 'Could not check that code. Please try again.'));
+      fail(authError(error, t.twoFactor.checkFailed));
       return;
     }
     // Two-factor is on from here: the backup codes are shown now, once.
@@ -91,7 +93,7 @@ export function TwoFactorPanel({
     });
     setPending(false);
     if (error || !data?.backupCodes) {
-      fail(authErrorMessage(error, 'Could not make new backup codes.'));
+      fail(authError(error, t.twoFactor.backupFailed));
       return;
     }
     setStep({ kind: 'codes', codes: data.backupCodes });
@@ -109,26 +111,24 @@ export function TwoFactorPanel({
       });
     } catch (e) {
       setPending(false);
-      fail((e as Error).message);
+      fail(apiError(e));
       return;
     }
     setPending(false);
     setStep({ kind: 'idle' });
-    setMessage({ tone: 'success', text: 'Two-factor sign-in is off.' });
+    setMessage({ tone: 'success', text: t.twoFactor.disabled });
     router.refresh();
   }
 
   const heading = (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p className="text-title-sm text-on-surface">Two-factor sign-in</p>
+        <p className="text-title-sm text-on-surface">{t.twoFactor.title}</p>
         <p className="text-body-sm text-on-surface-variant">
-          {enabled
-            ? 'Signing in also asks for a code from your authenticator app.'
-            : 'Ask for a code from an authenticator app each time you sign in.'}
+          {enabled ? t.twoFactor.onDescription : t.twoFactor.offDescription}
         </p>
       </div>
-      <Badge tone={enabled ? 'success' : 'neutral'}>{enabled ? 'On' : 'Off'}</Badge>
+      <Badge tone={enabled ? 'success' : 'neutral'}>{enabled ? t.twoFactor.on : t.twoFactor.off}</Badge>
     </div>
   );
 
@@ -141,28 +141,27 @@ export function TwoFactorPanel({
 
       {step.kind === 'scan' && (
         <form onSubmit={(event) => void confirm(event, step.codes)} className="flex flex-col gap-4">
-          <ol className="list-decimal space-y-1 pl-5 text-body-md text-on-surface">
-            <li>
-              Open an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…).
-            </li>
-            <li>Scan this code, or enter the key by hand.</li>
-            <li>Type the 6-digit code the app shows.</li>
+          <ol className="list-decimal space-y-1 ps-5 text-body-md text-on-surface">
+            <li>{t.twoFactor.step1}</li>
+            <li>{t.twoFactor.step2}</li>
+            <li>{t.twoFactor.step3}</li>
           </ol>
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-            <QrCode value={step.uri} label="QR code for your authenticator app" />
+            <QrCode value={step.uri} label={t.twoFactor.qrLabel} />
             <div className="min-w-0">
-              <p className="text-label-md text-on-surface">Key for manual entry</p>
+              <p className="text-label-md text-on-surface">{t.twoFactor.keyLabel}</p>
               <p
+                dir="ltr"
                 className="font-mono text-body-md break-all text-on-surface select-all"
                 data-testid="totp-key"
               >
                 {spaced(step.secret)}
               </p>
-              <p className="text-body-sm text-on-surface-variant">Time-based, 6 digits, every 30 seconds.</p>
+              <p className="text-body-sm text-on-surface-variant">{t.twoFactor.keyHint}</p>
             </div>
           </div>
           <TextField
-            label="6-digit code"
+            label={t.twoFactor.codeLabel}
             field="code"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -174,10 +173,10 @@ export function TwoFactorPanel({
           <FormMessage tone={message?.tone ?? 'info'}>{message?.text}</FormMessage>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={pending}>
-              {pending ? 'Checking…' : 'Turn on'}
+              {pending ? t.common.checking : t.twoFactor.turnOn}
             </Button>
             <Button variant="neutral" onClick={cancel} disabled={pending}>
-              Cancel
+              {t.common.cancel}
             </Button>
           </div>
         </form>
@@ -189,7 +188,7 @@ export function TwoFactorPanel({
           email={email}
           onDone={() => {
             setStep({ kind: 'idle' });
-            setMessage({ tone: 'success', text: 'Done. Keep your backup codes safe.' });
+            setMessage({ tone: 'success', text: t.twoFactor.done });
           }}
         />
       )}
@@ -202,7 +201,7 @@ export function TwoFactorPanel({
           className="flex flex-col gap-4"
         >
           <PasswordField
-            label={step.kind === 'password' ? 'Confirm with your password' : 'Your password'}
+            label={step.kind === 'password' ? t.common.confirmWithPassword : t.twoFactor.yourPassword}
             field="password"
             autoComplete="current-password"
             required
@@ -210,27 +209,27 @@ export function TwoFactorPanel({
           />
           {step.kind === 'disable' && (
             <TextField
-              label="Authenticator or backup code"
+              label={t.common.authenticatorOrBackupCode}
               field="code"
               autoComplete="one-time-code"
               required
               maxLength={32}
-              hint="A 6-digit code from your app, or one of your backup codes."
+              hint={t.twoFactor.codeHint}
             />
           )}
           <FormMessage tone={message?.tone ?? 'info'}>{message?.text}</FormMessage>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" variant={step.kind === 'disable' ? 'danger' : 'primary'} disabled={pending}>
               {pending
-                ? 'Please wait…'
+                ? t.twoFactor.wait
                 : step.kind === 'password'
-                  ? 'Continue'
+                  ? t.twoFactor.continue
                   : step.kind === 'regenerate'
-                    ? 'Make new backup codes'
-                    : 'Turn off two-factor'}
+                    ? t.twoFactor.makeBackupCodes
+                    : t.twoFactor.turnOff}
             </Button>
             <Button variant="neutral" onClick={cancel} disabled={pending}>
-              Cancel
+              {t.common.cancel}
             </Button>
           </div>
         </form>
@@ -243,31 +242,28 @@ export function TwoFactorPanel({
             <>
               <p className="text-body-sm text-on-surface-variant">
                 {backupCodesLeft === null
-                  ? 'Backup codes are available.'
+                  ? t.twoFactor.backupAvailable
                   : backupCodesLeft === 0
-                    ? 'You have no backup codes left. Make new ones.'
-                    : `You have ${backupCodesLeft} unused backup ${backupCodesLeft === 1 ? 'code' : 'codes'}.`}
+                    ? t.twoFactor.noBackupLeft
+                    : plural(locale, t.twoFactor.backupLeft, backupCodesLeft)}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="tonal" onClick={() => setStep({ kind: 'regenerate' })}>
-                  Make new backup codes
+                  {t.twoFactor.makeBackupCodes}
                 </Button>
                 <Button size="sm" variant="neutral" onClick={() => setStep({ kind: 'disable' })}>
-                  Turn off…
+                  {t.twoFactor.turnOffEllipsis}
                 </Button>
               </div>
             </>
           ) : hasPassword ? (
             <div>
               <Button size="sm" onClick={() => setStep({ kind: 'password' })}>
-                Set up two-factor sign-in
+                {t.twoFactor.setUp}
               </Button>
             </div>
           ) : (
-            <p className="text-body-sm text-on-surface-variant">
-              Add a password above first. Two-factor sign-in needs one, and it also lets you sign in with your
-              email.
-            </p>
+            <p className="text-body-sm text-on-surface-variant">{t.twoFactor.needPassword}</p>
           )}
         </>
       )}
