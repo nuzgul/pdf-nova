@@ -80,7 +80,8 @@ const account: DeepPartial<Messages['account']> = {
     cloudDrives: {
       title: 'Services de stockage cloud',
       description: 'Google Drive, Dropbox, OneDrive et SharePoint.',
-      body: 'La connexion à un service de stockage cloud pour ouvrir et enregistrer des fichiers n’est pas encore développée. Rien n’est connecté à votre compte.',
+      body: 'Ouvrez des fichiers depuis vos propres services de stockage et enregistrez-y vos résultats. Les fichiers passent directement entre ce navigateur et le service, jamais par PDF NOVA. Une connexion dure jusqu’à ce que vous la coupiez ou fermiez l’onglet.',
+      notConfigured: 'Aucun service de stockage cloud n’est encore configuré sur ce site.',
     },
     storage: {
       title: 'Espace de stockage utilisé',

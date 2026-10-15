@@ -4,6 +4,7 @@ import { useId, useRef, useState } from 'react';
 import { ic_cloud_upload, ic_upload_file } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { siteConfig } from '@/config/site';
+import { DriveImportButtons } from '@/features/cloud-drives/DriveImportButtons';
 import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
@@ -11,7 +12,8 @@ import { cn } from '@/lib/utils/cn';
 
 /**
  * File picker + drop target. Uses a real <input type="file"> behind a <label>
- * so it works with keyboard, screen readers and mobile file pickers.
+ * so it works with keyboard, screen readers and mobile file pickers. Configured
+ * cloud drives add "Or open from …" buttons (features/cloud-drives).
  */
 export function AddFilesZone({
   accept,
@@ -88,6 +90,7 @@ export function AddFilesZone({
             {hint ?? fmt(multiple ? t.dropFilesHint : t.dropFileHint, { max: siteConfig.localMaxFileMb })}
           </p>
         </div>
+        <DriveImportButtons accept={accept} multiple={multiple} onFiles={onFiles} />
       </div>
     );
   }
@@ -113,6 +116,7 @@ export function AddFilesZone({
         </span>
         {input}
       </label>
+      <DriveImportButtons accept={accept} multiple={multiple} onFiles={onFiles} />
     </div>
   );
 }

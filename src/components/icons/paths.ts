@@ -12,6 +12,7 @@ export { ic_account_tree } from './ic/account_tree';
 export { ic_add } from './ic/add';
 export { ic_add_circle } from './ic/add_circle';
 export { ic_add_comment } from './ic/add_comment';
+export { ic_add_to_drive } from './ic/add_to_drive';
 export { ic_admin_panel_settings } from './ic/admin_panel_settings';
 export { ic_analytics } from './ic/analytics';
 export { ic_apps } from './ic/apps';

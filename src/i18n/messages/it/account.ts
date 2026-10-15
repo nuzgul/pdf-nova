@@ -126,8 +126,10 @@ const account: DeepPartial<Messages['account']> = {
       title: 'Cloud drive',
       // Google Drive, Dropbox, OneDrive and SharePoint.
       description: 'Google Drive, Dropbox, OneDrive e SharePoint.',
-      // Connecting a cloud drive to open and save files is not built yet. Nothing is connected to your account.
-      body: 'Il collegamento di un cloud drive per aprire e salvare file non è ancora stato realizzato. Nessun servizio è collegato al tuo account.',
+      // Open files from your own drives and save results back to them. Files travel directly between this browser and the drive, never through PDF NOVA. A connection lasts until you disconnect or close the tab.
+      body: 'Apri file dai tuoi cloud drive e salva lì i risultati. I file passano direttamente tra questo browser e il drive, mai attraverso PDF NOVA. Un collegamento dura finché non lo scolleghi o chiudi la scheda.',
+      // No cloud drive is set up on this site yet.
+      notConfigured: 'Su questo sito non è ancora configurato nessun cloud drive.',
     },
     storage: {
       // Storage usage

@@ -8,6 +8,7 @@ import { ic_account_tree } from './ic/account_tree';
 import { ic_add } from './ic/add';
 import { ic_add_circle } from './ic/add_circle';
 import { ic_add_comment } from './ic/add_comment';
+import { ic_add_to_drive } from './ic/add_to_drive';
 import { ic_admin_panel_settings } from './ic/admin_panel_settings';
 import { ic_analytics } from './ic/analytics';
 import { ic_apps } from './ic/apps';
@@ -217,6 +218,7 @@ export const ICON_PATHS = {
   "add": ic_add,
   "add_circle": ic_add_circle,
   "add_comment": ic_add_comment,
+  "add_to_drive": ic_add_to_drive,
   "admin_panel_settings": ic_admin_panel_settings,
   "analytics": ic_analytics,
   "apps": ic_apps,
