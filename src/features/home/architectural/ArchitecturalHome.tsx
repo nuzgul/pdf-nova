@@ -197,6 +197,7 @@ export async function ArchitecturalHome() {
                             <span>{available ? h.catalog.inBrowser : h.catalog.notAvailable}</span>
                             <Link
                               href={`/${slug}`}
+                              prefetch="intent"
                               aria-label={fmt(h.catalog.openTool, { tool: t.name })}
                               className={slug === 'edit-pdf' ? 'nh-button' : ''}
                             >
@@ -211,7 +212,7 @@ export async function ArchitecturalHome() {
                 </section>
               ))}
             </CatalogFilter>
-            <Link href="/tools" className="nh-all-tools">
+            <Link href="/tools" prefetch="intent" className="nh-all-tools">
               {fmt(h.catalog.allTools, { count: TOOLS.length })} <Arrow />
             </Link>
           </div>
@@ -234,7 +235,7 @@ export async function ArchitecturalHome() {
                       <h3>{w.name}</h3>
                       <span className="nh-tag">{w.tag}</span>
                     </div>
-                    <Link className="nh-button" href={`/${WORKFLOW_SLUGS[i][0]}`}>
+                    <Link className="nh-button" href={`/${WORKFLOW_SLUGS[i][0]}`} prefetch="intent">
                       {h.workflows.start} <Arrow />
                     </Link>
                   </div>
@@ -248,9 +249,11 @@ export async function ArchitecturalHome() {
                             <span>{fmt(h.workflows.stage, { number: `0${n + 1}` })}</span>
                             <span>{available ? h.workflows.localTool : h.workflows.providerRequired}</span>
                           </div>
-                          <Link href={`/${slug}`}>{t.name}</Link>
+                          <Link href={`/${slug}`} prefetch="intent">
+                            {t.name}
+                          </Link>
                           <p>{w.notes[n]}</p>
-                          <Link className="nh-stage-open" href={`/${slug}`}>
+                          <Link className="nh-stage-open" href={`/${slug}`} prefetch="intent">
                             {available ? h.workflows.openTool : h.workflows.viewAvailability} <Arrow />
                           </Link>
                         </li>
@@ -282,7 +285,7 @@ export async function ArchitecturalHome() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/tools">
+                <Link href="/tools" prefetch="intent">
                   {h.security.light.link} <Arrow />
                 </Link>
               </article>
@@ -303,7 +306,7 @@ export async function ArchitecturalHome() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/privacy">
+                <Link href="/privacy" prefetch="intent">
                   {h.security.dark.link} <Arrow />
                 </Link>
               </article>
@@ -335,6 +338,7 @@ export async function ArchitecturalHome() {
             <div>
               <Link
                 href="/"
+                prefetch="intent"
                 aria-label={fmt(m.common.homeLink, { brand: siteConfig.name })}
                 className="nh-brand"
               >
@@ -344,7 +348,9 @@ export async function ArchitecturalHome() {
                 </span>
               </Link>
               <p>{h.footer.about}</p>
-              <Link href="/privacy">{h.footer.privacyLink}</Link>
+              <Link href="/privacy" prefetch="intent">
+                {h.footer.privacyLink}
+              </Link>
               <p className="nh-footer-contact">
                 <a href={websiteMailto(siteConfig.contactEmail, 'Question')}>
                   {m.nav.footer.contact}: {siteConfig.contactEmail}
@@ -358,7 +364,7 @@ export async function ArchitecturalHome() {
               <nav key={g.title} aria-label={g.title}>
                 <h2>{g.title}</h2>
                 {g.links.map(([label, href]) => (
-                  <Link key={href} href={href}>
+                  <Link key={href} href={href} prefetch="intent">
                     {label}
                   </Link>
                 ))}
@@ -369,7 +375,7 @@ export async function ArchitecturalHome() {
             <span>{fmt(h.footer.rights, { year: new Date().getFullYear(), brand: siteConfig.name })}</span>
             <nav aria-label="Legal" className="nh-footer-legal">
               {LEGAL_LINKS.map((link) => (
-                <Link key={link.href} href={link.href}>
+                <Link key={link.href} href={link.href} prefetch="intent">
                   {m.nav.items[link.id]}
                 </Link>
               ))}

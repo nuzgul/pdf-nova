@@ -1,16 +1,16 @@
 import type { Worker as TesseractWorker } from 'tesseract.js';
 import type { OcrEngine, OcrLanguage, OcrWord } from './tesseract';
-import { withBasePath } from '@/config/base-path';
-const abs = (path: string) => new URL(withBasePath(path), self.location.origin).href;
+import { vendorPath } from '@/config/base-path';
+const abs = (path: string) => new URL(path, self.location.origin).href;
 let engine: OcrEngine | undefined;
 // Own the Tesseract child worker inside a dedicated supervisor. Terminating this
 // worker also stops its descendants, including while createWorker is still pending.
 async function initialize(languages: OcrLanguage[]): Promise<OcrEngine> {
   const { createWorker, OEM, PSM } = await import('tesseract.js');
   const worker: TesseractWorker = await createWorker(languages, OEM.LSTM_ONLY, {
-    workerPath: abs('/vendor/tesseract/worker.min.js'),
-    corePath: abs('/vendor/tesseract/core'),
-    langPath: abs('/vendor/tessdata'),
+    workerPath: abs(`${vendorPath('tesseract')}/worker.min.js`),
+    corePath: abs(`${vendorPath('tesseract')}/core`),
+    langPath: abs(vendorPath('tessdata')),
     gzip: true,
     logger: (m: { status: string; progress: number }) => self.postMessage({ progress: m }),
     errorHandler: () => self.postMessage({ failed: true }),

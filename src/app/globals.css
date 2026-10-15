@@ -1,4 +1,5 @@
-@import 'tailwindcss';
+/* Class names are collected from src/ only: the Stitch exports in design/, docs and tests would add ~750 unused rules. */
+@import 'tailwindcss' source('..');
 @import '../styles/tokens.css';
 
 /* dark: utilities follow the data-theme attribute (set in app/layout.tsx), not only the system. */
@@ -230,6 +231,34 @@
   }
 }
 
+/* Compact tool card (All Tools directory, related tools): one class per element instead of the same utility
+   lists on every card, which the directory repeats 48 times in its HTML and again in its RSC payload. */
+@layer components {
+  .tool-card {
+    @apply relative flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-3 shadow-sm transition-all focus-within:shadow-md hover:shadow-md;
+  }
+  .tool-card-icon {
+    @apply flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-105;
+  }
+  .tool-card-title {
+    @apply text-title-sm text-on-surface transition-colors group-hover:text-primary;
+    font-family: var(--font-display);
+  }
+  .tool-card-link {
+    @apply after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary-container;
+  }
+  .tool-card-summary {
+    @apply line-clamp-2 text-body-sm text-on-surface-variant;
+  }
+  .tool-card-footer {
+    @apply mt-3 flex items-center justify-between pt-1.5 text-label-md text-primary;
+    font-family: var(--font-display);
+  }
+  .tool-card-arrow {
+    @apply transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1;
+  }
+}
+
 /* Homepage tool strip: glides left → right and loops (see ToolMarquee). */
 @keyframes tool-marquee {
   from {
@@ -247,8 +276,11 @@
 .tool-marquee-track {
   display: flex;
   width: max-content;
-  animation: tool-marquee 160s linear infinite;
   will-change: transform;
+}
+/* The looping copy is added after hydration; until then one still copy shows the same first frame. */
+.tool-marquee-track[data-loop] {
+  animation: tool-marquee 160s linear infinite;
 }
 .tool-marquee:hover .tool-marquee-track,
 .tool-marquee:focus-within .tool-marquee-track {
@@ -260,12 +292,19 @@
   /* Same as the gap, so the seam between the two copies is invisible. */
   padding-inline-end: 0.75rem;
 }
+/* One short class instead of the same long utility list on 48 links (twice: HTML + RSC payload). */
+@layer components {
+  .tool-chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-hairline bg-surface-container-lowest px-4 py-2 text-label-md whitespace-nowrap text-on-surface shadow-sm transition-colors hover:border-primary-container hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container;
+    font-family: var(--font-display);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .tool-marquee {
     overflow-x: auto;
     mask-image: none;
   }
-  .tool-marquee-track {
+  .tool-marquee-track[data-loop] {
     animation: none;
   }
   .tool-marquee-row[aria-hidden='true'] {

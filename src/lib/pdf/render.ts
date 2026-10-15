@@ -1,7 +1,7 @@
 'use client';
 
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { withBasePath } from '@/config/base-path';
+import { vendorPath } from '@/config/base-path';
 
 /**
  * Lazy pdf.js loader for previews, rasterising and text extraction.
@@ -37,7 +37,7 @@ const cache = new WeakMap<Blob, Promise<OpenResult>>();
  * blank — plus CMaps for CJK fonts and data for the non-embedded standard fonts.
  */
 const ASSET_OPTIONS = () => {
-  const base = new URL(withBasePath('/vendor/pdfjs/'), window.location.origin).href;
+  const base = new URL(`${vendorPath('pdfjs')}/`, window.location.origin).href;
   return {
     wasmUrl: `${base}wasm/`,
     cMapUrl: `${base}cmaps/`,

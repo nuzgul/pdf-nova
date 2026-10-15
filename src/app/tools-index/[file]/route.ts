@@ -1,4 +1,4 @@
-import { ICON_PATHS } from '@/components/icons/paths';
+import { ICON_PATHS } from '@/components/icons/icon-map';
 import { toolTier } from '@/features/tools/registry';
 import type { ProcessingMode } from '@/features/tools/types';
 import { LOCALES, isLocale } from '@/i18n/config';

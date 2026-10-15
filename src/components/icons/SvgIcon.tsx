@@ -17,9 +17,8 @@ export function SvgIcon({ d, size = 20, label, className, ...rest }: SvgIconProp
       width={size}
       height={size}
       fill="currentColor"
-      aria-hidden={label ? undefined : true}
-      role={label ? 'img' : undefined}
-      aria-label={label}
+      // Only the attributes that apply: absent props stay out of the RSC payload (no "$undefined" entries).
+      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       focusable="false"
       className={className ? `shrink-0 ${className}` : 'shrink-0'}
       {...rest}

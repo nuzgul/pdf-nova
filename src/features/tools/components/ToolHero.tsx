@@ -27,7 +27,7 @@ export async function ToolHero({
         <nav aria-label={t.breadcrumb}>
           <ol className="flex flex-wrap items-center gap-1.5 text-label-sm text-on-surface-variant">
             <li>
-              <Link href="/" className="transition-colors hover:text-primary">
+              <Link href="/" prefetch="intent" className="transition-colors hover:text-primary">
                 {m.common.breadcrumbHome}
               </Link>
             </li>

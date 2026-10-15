@@ -42,17 +42,12 @@ export async function ToolCard({
 
   if (variant === 'compact') {
     return (
-      <article
-        className={cn(
-          'group relative flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-3 shadow-sm transition-all focus-within:shadow-md hover:shadow-md',
-          className,
-        )}
-      >
+      <article className={cn('group tool-card', className)}>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <span
               className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-105',
+                'tool-card-icon',
                 pro ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary',
               )}
             >
@@ -74,23 +69,16 @@ export async function ToolCard({
               </span>
             </span>
           </div>
-          <Heading className="text-title-sm text-on-surface transition-colors group-hover:text-primary">
-            <Link
-              href={`/${tool.slug}`}
-              className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary-container"
-            >
+          <Heading className="tool-card-title">
+            <Link href={`/${tool.slug}`} prefetch="intent" className="tool-card-link">
               {tool.name}
             </Link>
           </Heading>
-          <p className="line-clamp-2 text-body-sm text-on-surface-variant">{tool.summary}</p>
+          <p className="tool-card-summary">{tool.summary}</p>
         </div>
-        <div className="mt-3 flex items-center justify-between pt-1.5 text-label-md text-primary">
+        <div className="tool-card-footer">
           <span>{m.toolPage.card.launch}</span>
-          <Icon
-            name="arrow_forward"
-            size={16}
-            className="transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
-          />
+          <Icon name="arrow_forward" size={16} className="tool-card-arrow" />
         </div>
       </article>
     );
@@ -132,6 +120,7 @@ export async function ToolCard({
         <Heading className={cn('mb-1 text-on-surface', wide ? 'mb-2 text-headline-sm' : 'text-title-md')}>
           <Link
             href={`/${tool.slug}`}
+            prefetch="intent"
             className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary-container"
           >
             {tool.name}

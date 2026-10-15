@@ -1,7 +1,9 @@
 import { Icon } from '@/components/icons/Icon';
+import { ICON_PATHS } from '@/components/icons/icon-map';
 import { TOOLS } from '@/features/tools/registry';
 import { QuickStartDropzone } from '@/features/tools/components/QuickStartDropzone';
 import { quickStartSuggestions } from '@/features/tools/quick-start';
+import { fmt } from '@/i18n/format';
 import { getLocalizedTools, getT } from '@/i18n/server';
 import { StudioPreview } from './StudioPreview';
 import { ToolMarquee } from './ToolMarquee';
@@ -38,7 +40,10 @@ export async function HomeHero() {
           suggestions={quickStartSuggestions(tools)}
           animatedExplore
         />
-        <ToolMarquee tools={tools.list} label={m.home.marquee} />
+        <ToolMarquee
+          tools={tools.list.map((t): [string, string, string] => [t.slug, t.name, ICON_PATHS[t.icon]])}
+          label={fmt(m.home.marquee, { count: tools.list.length })}
+        />
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-4 text-label-md text-on-surface-variant sm:gap-8">
           <li className="flex items-center gap-2">

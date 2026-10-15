@@ -45,7 +45,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between px-4">
-            <Link href="/" className="flex items-center gap-2" aria-label={homeLabel}>
+            <Link href="/" prefetch="intent" className="flex items-center gap-2" aria-label={homeLabel}>
               <span className="flex flex-col gap-0.5">
                 <BrandLogo height={26} />
                 <span className="text-label-sm font-bold tracking-wide text-primary">{m.nav.app.studio}</span>
@@ -113,7 +113,12 @@ export async function AppShell({ children }: { children: ReactNode }) {
 
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-hairline bg-surface/90 px-4 backdrop-blur-xl sm:px-6 lg:start-64">
         <div className="flex max-w-xl flex-1 items-center gap-3">
-          <Link href="/" className="flex shrink-0 items-center lg:hidden" aria-label={homeLabel}>
+          <Link
+            href="/"
+            prefetch="intent"
+            className="flex shrink-0 items-center lg:hidden"
+            aria-label={homeLabel}
+          >
             <BrandSymbol size={32} />
           </Link>
           <SidebarToggle />

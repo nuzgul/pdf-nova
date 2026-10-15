@@ -1,5 +1,5 @@
 import 'server-only';
-import { ICON_PATHS, type IconName } from './paths';
+import { ICON_PATHS, type IconName } from './icon-map';
 import { SvgIcon, type SvgIconProps } from './SvgIcon';
 
 export interface IconProps extends Omit<SvgIconProps, 'd'> {

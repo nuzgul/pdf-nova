@@ -57,6 +57,7 @@ export async function SiteFooter() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  prefetch="intent"
                   className="text-body-sm text-on-surface-variant transition-colors hover:text-on-surface"
                 >
                   {m.nav.items[link.id]}
@@ -71,7 +72,12 @@ export async function SiteFooter() {
           </span>
           <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-body-sm">
             {LEGAL_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="transition-colors hover:text-on-surface">
+              <Link
+                key={link.href}
+                href={link.href}
+                prefetch="intent"
+                className="transition-colors hover:text-on-surface"
+              >
                 {m.nav.items[link.id]}
               </Link>
             ))}
