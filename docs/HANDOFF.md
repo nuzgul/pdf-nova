@@ -1,5 +1,15 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-15 04:30: ALL SIX LANGUAGES LIVE (`claude/inspiring-galileo-9g9wm8` @ `ecde897`)
+
+Owner rule (2026-10-15): deploy tested work without asking. es/de/it/ar translated by helper agents (i18n:check clean for
+all 6), `LOCALE_READY` all true, French gaps for the 4 newer tools filled, switcher lists only ready locales. Backups:
+`/root/pdf-nova-code-before-languages-20261015-042225.tgz`, image `pdf-nova-app:before-languages-20261015-042225`
+(rollback = retag to `latest` + `up -d --no-build`). Stale-file diff vs `git ls-tree`: 0. Live: all locales 200, `dir=rtl`
+on /ar, hreflang ×6 + x-default, sitemap 279 URLs, `/en/…` 308, `/xx/…` 404, accounts configured + email. Live e2e
+(i18n, seo, theme, merge, home): 19 passed, 1 known (seo `/pdf-to-pdfa` expects no Gotenberg). Not done: phase-2 i18n (tool
+workspace controls, account forms still English); `perf/speed-pass` helper still running (merge + redeploy when done).
+
 ## ▶ 2026-10-15: FULL BRANCH + ACCOUNTS LIVE on https://pdf-nova.com (`claude/inspiring-galileo-9g9wm8` @ `d8562fd`)
 
 Owner's OK in chat (one OK for the whole deploy). Deployed everything on the main web branch: accounts + 2FA, i18n phase 1
