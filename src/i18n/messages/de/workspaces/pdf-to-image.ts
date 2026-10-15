@@ -4,124 +4,125 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** de: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/pdf-to-image.ts). Missing or '' keys fall back to English. */
 const pdfToImage: DeepPartial<WorkspaceMessages['pdf-to-image']> = {
   // Select all ({count})
-  selectAll: '',
+  selectAll: 'Alle auswählen ({count})',
   // Convert {pages} to {format}
-  convert: '',
+  convert: '{pages} in {format} konvertieren',
   settings: {
     // Image settings
-    title: '',
+    title: 'Bildeinstellungen',
     // Image format
-    formatLabel: '',
+    formatLabel: 'Bildformat',
     // Target image format
-    formatHeading: '',
+    formatHeading: 'Zielformat des Bildes',
     png: {
       // PNG Lossless
-      title: '',
+      title: 'PNG verlustfrei',
       // Sharp text and line art
-      body: '',
+      body: 'Scharfer Text und Strichzeichnungen',
       // LOSSLESS
-      badge: '',
+      badge: 'VERLUSTFREI',
     },
     jpeg: {
       // JPEG
-      title: '',
+      title: 'JPEG',
       // Smallest files for photos (quality 92%)
-      body: '',
+      body: 'Kleinste Dateien für Fotos (Qualität 92 %)',
     },
     webp: {
       // WebP
-      title: '',
+      title: 'WebP',
       // Modern format, small and sharp
-      body: '',
+      body: 'Modernes Format, klein und scharf',
       // ECO
-      badge: '',
+      badge: 'ECO',
     },
     // Resolution
-    resolution: '',
+    resolution: 'Auflösung',
     // {dpi} DPI
-    dpi: '',
+    dpi: '{dpi} DPI',
     // Screen
-    screen: '',
+    screen: 'Bildschirm',
     // Documents
-    documents: '',
+    documents: 'Dokumente',
     // Print
-    print: '',
+    print: 'Druck',
     // High detail
-    highDetail: '',
+    highDetail: 'Hohe Detailtreue',
     // Pixel output (page {page})
-    pixelOutput: '',
+    pixelOutput: 'Pixelausgabe (Seite {page})',
     // {width} × {height} px
-    pixels: '',
+    pixels: '{width} × {height} px',
     // Very large pages are capped at about 36 megapixels to stay within browser limits.
-    capped: '',
+    capped:
+      'Sehr große Seiten werden auf etwa 36 Megapixel begrenzt, um die Grenzen des Browsers einzuhalten.',
     // Transparent background
-    transparent: '',
+    transparent: 'Transparenter Hintergrund',
     // Leave the page background transparent instead of white.
-    transparentHint: '',
+    transparentHint: 'Den Seitenhintergrund transparent statt weiß lassen.',
     // Not available for JPEG.
-    transparentJpeg: '',
+    transparentJpeg: 'Für JPEG nicht verfügbar.',
   },
   preview: {
     // Preview: Page {page}
-    title: '',
+    title: 'Vorschau: Seite {page}',
     // Click a page below to preview it
-    hint: '',
+    hint: 'Unten auf eine Seite klicken, um sie anzuzeigen',
     // Preview of page {page}
-    alt: '',
+    alt: 'Vorschau von Seite {page}',
     // Select pages to convert
-    selectPages: '',
+    selectPages: 'Seiten zum Konvertieren auswählen',
     // {selected} of {total} selected
-    selectedOf: '',
+    selectedOf: '{selected} von {total} ausgewählt',
   },
   export: {
     // Export
-    title: '',
+    title: 'Export',
     // Pages to export
-    scopeLabel: '',
+    scopeLabel: 'Zu exportierende Seiten',
     // Export scope
-    scopeHeading: '',
+    scopeHeading: 'Exportumfang',
     // Selected pages ({count})
-    selected: '',
+    selected: 'Ausgewählte Seiten ({count})',
     // Selected pages
-    selectedNoCount: '',
+    selectedNoCount: 'Ausgewählte Seiten',
     // Custom page range
-    custom: '',
+    custom: 'Eigener Seitenbereich',
     // Pages
-    rangeLabel: '',
+    rangeLabel: 'Seiten',
     // e.g. 1-3, 5
-    rangePlaceholder: '',
+    rangePlaceholder: 'z. B. 1-3, 5',
     // File naming
-    namingLabel: '',
+    namingLabel: 'Dateibenennung',
     // Tokens {tokenName} and {tokenN} — e.g. {example}
-    namingHint: '',
+    namingHint: 'Platzhalter {tokenName} und {tokenN} – z. B. {example}',
     // Download as one ZIP
-    zip: '',
+    zip: 'Als ein ZIP herunterladen',
     // Recommended for more than one page. Otherwise each image downloads separately.
-    zipHint: '',
+    zipHint: 'Empfohlen bei mehr als einer Seite. Sonst wird jedes Bild einzeln heruntergeladen.',
     // Images ready
-    resultTitle: '',
+    resultTitle: 'Bilder fertig',
     // Total {size} • {images}
-    total: '',
+    total: 'Gesamt {size} • {images}',
     images: {
       // one: {count} image
-      one: '',
+      one: '{count} Bild',
       // other: {count} images
-      other: '',
+      other: '{count} Bilder',
     },
     // Convert & Download ZIP ({count})
-    runZip: '',
+    runZip: 'Konvertieren & ZIP herunterladen ({count})',
     // Convert & Download {format}
-    run: '',
+    run: 'Konvertieren & {format} herunterladen',
   },
   steps: {
     // Choose at least one page to convert.
-    noPages: '',
+    noPages: 'Wählen Sie mindestens eine Seite zum Konvertieren aus.',
     // Rendering page {page} ({n} of {total})…
-    rendering: '',
+    rendering: 'Seite {page} wird gerendert ({n} von {total}) …',
     // Packing ZIP…
-    packing: '',
+    packing: 'ZIP wird erstellt …',
     // Your browser could not create an image this large. Try a lower DPI.
-    tooLarge: '',
+    tooLarge: 'Ihr Browser konnte kein so großes Bild erstellen. Versuchen Sie eine niedrigere DPI-Zahl.',
   },
 };
 

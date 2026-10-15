@@ -5,26 +5,26 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const cloudShared: DeepPartial<WorkspaceMessages['cloud-shared']> = {
   upload: {
     // This tool runs on our server: your file is sent over an encrypted connection, processed, and returned to you. PDF NOVA does not keep it after the request.
-    file: '',
+    file: 'Dieses Werkzeug läuft auf unserem Server: Ihre Datei wird über eine verschlüsselte Verbindung gesendet, verarbeitet und an Sie zurückgegeben. PDF NOVA speichert sie nach der Anfrage nicht.',
     // This tool runs on our server: your PDF is sent over an encrypted connection, processed, and returned to you. PDF NOVA does not keep it after the request.
-    pdf: '',
+    pdf: 'Dieses Werkzeug läuft auf unserem Server: Ihr PDF wird über eine verschlüsselte Verbindung gesendet, verarbeitet und an Sie zurückgegeben. PDF NOVA speichert es nach der Anfrage nicht.',
     // Privacy details
-    privacy: '',
+    privacy: 'Details zum Datenschutz',
   },
   upgrade: {
     // See plans
-    seePlans: '',
+    seePlans: 'Tarife ansehen',
   },
   // {size} • uploaded only when you start
-  fileSummary: '',
+  fileSummary: '{size} • wird erst beim Start hochgeladen',
   rejected: {
     // This file type is not supported by this tool.
-    type: '',
+    type: 'Dieser Dateityp wird von diesem Werkzeug nicht unterstützt.',
     // Files up to {max} MB are supported.
-    size: '',
+    size: 'Dateien bis {max} MB werden unterstützt.',
   },
   // Checksum computed on this device for the file you received.
-  checksumNote: '',
+  checksumNote: 'Prüfsumme auf diesem Gerät für die erhaltene Datei berechnet.',
 };
 
 export default cloudShared;

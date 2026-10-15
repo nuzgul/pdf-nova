@@ -5,87 +5,89 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const create: DeepPartial<WorkspaceMessages['create']> = {
   templates: {
     // Template library
-    title: '',
+    title: 'Vorlagenbibliothek',
     // blank
-    blank: '',
+    blank: 'leer',
     // letter
-    letter: '',
+    letter: 'brief',
     // resume
-    resume: '',
+    resume: 'lebenslauf',
     // report
-    report: '',
+    report: 'bericht',
     // invoice
-    invoice: '',
+    invoice: 'rechnung',
     // Five local starting layouts. No account or cloud storage required.
-    note: '',
+    note: 'Fünf lokale Startlayouts. Kein Konto und kein Cloud-Speicher erforderlich.',
   },
   preview: {
     // Document preview
-    title: '',
+    title: 'Dokumentvorschau',
     // Choose a template, enter your details and preview your PDF.
-    empty: '',
+    empty:
+      'Wählen Sie eine Vorlage, geben Sie Ihre Angaben ein und sehen Sie sich die Vorschau Ihres PDFs an.',
     // Previous page
-    previous: '',
+    previous: 'Vorherige Seite',
     // Next page
-    next: '',
+    next: 'Nächste Seite',
     // Page {page} of {count}
-    pageOf: '',
+    pageOf: 'Seite {page} von {count}',
     // Created PDF page {page}
-    thumbnail: '',
+    thumbnail: 'Erstellte PDF-Seite {page}',
     // Settings changed. Update preview to see the new PDF.
-    stale: '',
+    stale: 'Einstellungen geändert. Aktualisieren Sie die Vorschau, um das neue PDF zu sehen.',
   },
   settings: {
     // Document settings
-    title: '',
+    title: 'Dokumenteinstellungen',
     // Document title
-    documentTitle: '',
+    documentTitle: 'Dokumenttitel',
     // Subtitle / contact details
-    subtitle: '',
+    subtitle: 'Untertitel / Kontaktdaten',
     // Page size
-    pageSize: '',
+    pageSize: 'Seitenformat',
     // A4
-    sizeA4: '',
+    sizeA4: 'A4',
     // US Letter
-    sizeLetter: '',
+    sizeLetter: 'US Letter',
     // Accent color
-    accent: '',
+    accent: 'Akzentfarbe',
     // Document content
-    content: '',
+    content: 'Dokumentinhalt',
     // Seller, recipient and payment details
-    contentInvoice: '',
+    contentInvoice: 'Angaben zu Verkäufer, Empfänger und Zahlung',
     // Start a line with # for a section heading. Long documents paginate automatically.
-    contentHint: '',
+    contentHint:
+      'Beginnen Sie eine Zeile mit #, um eine Abschnittsüberschrift zu erstellen. Lange Dokumente werden automatisch auf mehrere Seiten verteilt.',
     // Your letter
-    defaultTitle: '',
+    defaultTitle: 'Ihr Brief',
     // document
-    defaultName: '',
+    defaultName: 'dokument',
     // Update preview
-    update: '',
+    update: 'Vorschau aktualisieren',
     // Create & Download PDF
-    create: '',
+    create: 'PDF erstellen & herunterladen',
   },
   invoice: {
     // Invoice number
-    number: '',
+    number: 'Rechnungsnummer',
     // Currency code
-    currency: '',
+    currency: 'Währungscode',
     // Item {n}
-    item: '',
+    item: 'Position {n}',
     // description {n}
-    description: '',
+    description: 'Beschreibung {n}',
     // quantity {n}
-    quantity: '',
+    quantity: 'Menge {n}',
     // price {n}
-    price: '',
+    price: 'Preis {n}',
     // Remove item {n}
-    remove: '',
+    remove: 'Position {n} entfernen',
     // Add invoice item
-    add: '',
+    add: 'Rechnungsposition hinzufügen',
   },
   steps: {
     // Creating your PDF…
-    creating: '',
+    creating: 'Ihr PDF wird erstellt …',
   },
 };
 

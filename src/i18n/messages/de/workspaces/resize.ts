@@ -5,49 +5,49 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const resize: DeepPartial<WorkspaceMessages['resize']> = {
   size: {
     // Target page size
-    title: '',
+    title: 'Ziel-Seitenformat',
     // Page size
-    label: '',
+    label: 'Seitenformat',
     // A4 (210 × 297 mm)
-    a4: '',
+    a4: 'A4 (210 × 297 mm)',
     // US Letter (8.5 × 11 in)
-    letter: '',
+    letter: 'US Letter (8,5 × 11 Zoll)',
     // US Legal (8.5 × 14 in)
-    legal: '',
+    legal: 'US Legal (8,5 × 14 Zoll)',
     // A3 (297 × 420 mm)
-    a3: '',
+    a3: 'A3 (297 × 420 mm)',
     // A5 (148 × 210 mm)
-    a5: '',
+    a5: 'A5 (148 × 210 mm)',
     // Tabloid (11 × 17 in)
-    tabloid: '',
+    tabloid: 'Tabloid (11 × 17 Zoll)',
     // Orientation
-    orientation: '',
+    orientation: 'Ausrichtung',
     // Match page
-    auto: '',
+    auto: 'Wie Seite',
     // Portrait
-    portrait: '',
+    portrait: 'Hochformat',
     // Landscape
-    landscape: '',
+    landscape: 'Querformat',
   },
   preview: {
     // Choose a PDF
-    choose: '',
+    choose: 'PDF auswählen',
     // Now {width} × {height} mm
-    now: '',
+    now: 'Aktuell {width} × {height} mm',
   },
   export: {
     // Export
-    title: '',
+    title: 'Export',
     // Each page is scaled proportionally and centred on the new size. Text stays sharp and selectable.
-    note: '',
+    note: 'Jede Seite wird proportional skaliert und auf dem neuen Format zentriert. Der Text bleibt scharf und markierbar.',
     // Resize & Download
-    run: '',
+    run: 'Größe ändern & herunterladen',
   },
   steps: {
     // Reading file…
-    reading: '',
+    reading: 'Datei wird gelesen …',
     // Resizing pages…
-    resizing: '',
+    resizing: 'Seiten werden angepasst …',
   },
 };
 

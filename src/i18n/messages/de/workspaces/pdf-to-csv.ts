@@ -5,105 +5,109 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const pdfToCsv: DeepPartial<WorkspaceMessages['pdf-to-csv']> = {
   settings: {
     // CSV settings
-    title: '',
+    title: 'CSV-Einstellungen',
     // One CSV file per
-    mode: '',
+    mode: 'Eine CSV-Datei pro',
     // Table
-    table: '',
+    table: 'Tabelle',
     // Page
-    page: '',
+    page: 'Seite',
     // Only the detected tables are exported; text around them is left out.
-    tableHint: '',
+    tableHint: 'Es werden nur die erkannten Tabellen exportiert; Text darum herum wird weggelassen.',
     // Every line of the page is exported, tables in columns and other text in the first column.
-    pageHint: '',
+    pageHint:
+      'Jede Zeile der Seite wird exportiert, Tabellen in Spalten und übriger Text in der ersten Spalte.',
     // Delimiter
-    delimiter: '',
+    delimiter: 'Trennzeichen',
     // Comma ( , )
-    comma: '',
+    comma: 'Komma ( , )',
     // Semicolon ( ; )
-    semicolon: '',
+    semicolon: 'Semikolon ( ; )',
     // UTF-8 byte order mark
-    bom: '',
+    bom: 'UTF-8-Bytereihenfolge-Marke',
     // Lets Excel show accented and non-Latin letters correctly. Turn off for tools that dislike it.
-    bomHint: '',
+    bomHint:
+      'Damit Excel Buchstaben mit Akzenten und nicht lateinische Schriftzeichen korrekt anzeigt. Für Programme, die damit nicht zurechtkommen, ausschalten.',
     // Write numbers as plain numbers
-    numbers: '',
+    numbers: 'Zahlen als einfache Zahlen schreiben',
     // 1,250.00 becomes 1250, (84.20) becomes -84.2 and $1,200 becomes 1200 in table rows. Turn off to keep the text as printed.
-    numbersHint: '',
+    numbersHint:
+      '1,250.00 wird zu 1250, (84.20) wird zu -84.2 und $1,200 wird zu 1200 in Tabellenzeilen. Ausschalten, um den Text wie gedruckt beizubehalten.',
     // Decimal mark
-    decimal: '',
+    decimal: 'Dezimalzeichen',
     // Point ( 1250.5 )
-    decimalPoint: '',
+    decimalPoint: 'Punkt ( 1250.5 )',
     // Comma ( 1250,5 )
-    decimalComma: '',
+    decimalComma: 'Komma ( 1250,5 )',
     // Columns are found from how the text lines up. Cells that start with = + - or @ and are not numbers get a leading apostrophe so spreadsheets do not run them as formulas. Scanned pages need {ocr} first.
-    info: '',
+    info: 'Spalten werden anhand der Textausrichtung erkannt. Zellen, die mit = + - oder @ beginnen und keine Zahlen sind, erhalten ein vorangestelltes Apostroph, damit Tabellenkalkulationen sie nicht als Formeln ausführen. Gescannte Seiten benötigen zuerst {ocr}.',
   },
   // The tables could not be read from this PDF.
-  failed: '',
+  failed: 'Die Tabellen konnten aus diesem PDF nicht gelesen werden.',
   // This PDF looks like a scan or a photo — its pages are images. Run OCR PDF first so the numbers can be read, then open the result here.
-  noText: '',
+  noText:
+    'Dieses PDF sieht nach einem Scan oder Foto aus – seine Seiten sind Bilder. Führen Sie zuerst OCR PDF aus, damit die Zahlen gelesen werden können, und öffnen Sie dann das Ergebnis hier.',
   emptyPages: {
     // one: Page {pages} had no selectable text. {ocr} to include them.
-    one: '',
+    one: 'Seite {pages} enthielt keinen auswählbaren Text. {ocr}, um sie einzubeziehen.',
     // other: Pages {pages} had no selectable text. {ocr} to include them.
-    other: '',
+    other: 'Die Seiten {pages} enthielten keinen auswählbaren Text. {ocr}, um sie einzubeziehen.',
   },
   // Run OCR PDF
-  emptyPagesOcr: '',
+  emptyPagesOcr: 'OCR PDF ausführen',
   noTables: {
     // No tables found
-    title: '',
+    title: 'Keine Tabellen gefunden',
     // No lines with two or more aligned columns were detected. Choose “Page” to export every line of each page instead.
-    body: '',
+    body: 'Es wurden keine Zeilen mit zwei oder mehr ausgerichteten Spalten erkannt. Wählen Sie „Seite“, um stattdessen jede Zeile jeder Seite zu exportieren.',
     // One CSV per page
-    action: '',
+    action: 'Eine CSV pro Seite',
   },
   list: {
     // Tables found
-    tables: '',
+    tables: 'Gefundene Tabellen',
     // Pages
-    pages: '',
+    pages: 'Seiten',
     // {chosen} of {total} selected
-    selectedOf: '',
+    selectedOf: '{chosen} von {total} ausgewählt',
     // Page {page}, table {index}
-    tableLabel: '',
+    tableLabel: 'Seite {page}, Tabelle {index}',
     // Page {page}
-    pageLabel: '',
+    pageLabel: 'Seite {page}',
     // {rows} × {columns}
-    tableDetail: '',
+    tableDetail: '{rows} × {columns}',
     rows: {
       // one: {count} row
-      one: '',
+      one: '{count} Zeile',
       // other: {count} rows
-      other: '',
+      other: '{count} Zeilen',
     },
     columns: {
       // one: {count} column
-      one: '',
+      one: '{count} Spalte',
       // other: {count} columns
-      other: '',
+      other: '{count} Spalten',
     },
     lines: {
       // one: {count} line
-      one: '',
+      one: '{count} Zeile',
       // other: {count} lines
-      other: '',
+      other: '{count} Zeilen',
     },
     // Include {label}
-    include: '',
+    include: '{label} einbeziehen',
     // Download {name}
-    download: '',
+    download: '{name} herunterladen',
     // Download {count} CSV files (ZIP)
-    downloadMany: '',
+    downloadMany: '{count} CSV-Dateien herunterladen (ZIP)',
     // Download CSV
-    downloadOne: '',
+    downloadOne: 'CSV herunterladen',
   },
   preview: {
     // CSV preview
-    title: '',
+    title: 'CSV-Vorschau',
     // Showing the first {shown} of {rows}; the file has all of them.
-    truncated: '',
+    truncated: 'Angezeigt werden die ersten {shown} von {rows}; die Datei enthält alle.',
   },
 };
 

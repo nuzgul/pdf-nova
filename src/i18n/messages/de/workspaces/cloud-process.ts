@@ -5,63 +5,63 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const cloudProcess: DeepPartial<WorkspaceMessages['cloud-process']> = {
   source: {
     // Source PDF
-    title: '',
+    title: 'Quell-PDF',
     // Choose a PDF
-    choose: '',
+    choose: 'PDF auswählen',
   },
   ocr: {
     // Recognize Text & Download
-    run: '',
+    run: 'Text erkennen & herunterladen',
     // Recognizing text…
-    step: '',
+    step: 'Text wird erkannt …',
     // Options
-    options: '',
+    options: 'Optionen',
     // Document languages (up to 3)
-    languages: '',
+    languages: 'Dokumentsprachen (bis zu 3)',
     // Skip pages that already have text
-    skipText: '',
+    skipText: 'Seiten mit vorhandenem Text überspringen',
     // Only scanned pages are recognized; digital text is left untouched.
-    skipTextHint: '',
+    skipTextHint: 'Nur gescannte Seiten werden erkannt; digitaler Text bleibt unverändert.',
   },
   repair: {
     // Repair & Download
-    run: '',
+    run: 'Reparieren & herunterladen',
     // Rebuilding the file…
-    step: '',
+    step: 'Datei wird neu aufgebaut …',
   },
   languages: {
     // English
-    eng: '',
+    eng: 'Englisch',
     // German
-    deu: '',
+    deu: 'Deutsch',
     // French
-    fra: '',
+    fra: 'Französisch',
     // Spanish
-    spa: '',
+    spa: 'Spanisch',
     // Italian
-    ita: '',
+    ita: 'Italienisch',
     // Portuguese
-    por: '',
+    por: 'Portugiesisch',
     // Dutch
-    nld: '',
+    nld: 'Niederländisch',
     // Polish
-    pol: '',
+    pol: 'Polnisch',
     // Turkish
-    tur: '',
+    tur: 'Türkisch',
     // Russian
-    rus: '',
+    rus: 'Russisch',
     // Ukrainian
-    ukr: '',
+    ukr: 'Ukrainisch',
     // Arabic
-    ara: '',
+    ara: 'Arabisch',
     // Hindi
-    hin: '',
+    hin: 'Hindi',
     // Japanese
-    jpn: '',
+    jpn: 'Japanisch',
     // Korean
-    kor: '',
+    kor: 'Koreanisch',
     // Chinese (Simplified)
-    chi_sim: '',
+    chi_sim: 'Chinesisch (vereinfacht)',
   },
 };
 

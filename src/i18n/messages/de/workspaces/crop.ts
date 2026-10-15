@@ -5,95 +5,96 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const crop: DeepPartial<WorkspaceMessages['crop']> = {
   margins: {
     // Measurement unit
-    title: '',
+    title: 'Maßeinheit',
     // Unit
-    unitLabel: '',
+    unitLabel: 'Einheit',
     // mm
-    unitMm: '',
+    unitMm: 'mm',
     // in
-    unitIn: '',
+    unitIn: 'in',
     // pt
-    unitPt: '',
+    unitPt: 'pt',
     // Presets
-    presets: '',
+    presets: 'Voreinstellungen',
     // Auto-detect content
-    autoDetect: '',
+    autoDetect: 'Inhalt automatisch erkennen',
     // Detecting…
-    detecting: '',
+    detecting: 'Wird erkannt …',
     // Trim {mm} mm from every edge
-    trim: '',
+    trim: '{mm} mm von jedem Rand abschneiden',
     // No content found on this page to crop around.
-    nothingFound: '',
+    nothingFound: 'Auf dieser Seite wurde kein Inhalt zum Zuschneiden gefunden.',
     // Margins
-    heading: '',
+    heading: 'Ränder',
     // Linked
-    linked: '',
+    linked: 'Verknüpft',
     // Independent
-    independent: '',
+    independent: 'Unabhängig',
     // Top
-    top: '',
+    top: 'Oben',
     // Bottom
-    bottom: '',
+    bottom: 'Unten',
     // Left
-    left: '',
+    left: 'Links',
     // Right
-    right: '',
+    right: 'Rechts',
   },
   preview: {
     // Choose a PDF
-    choose: '',
+    choose: 'PDF auswählen',
     // Reset bounds
-    reset: '',
+    reset: 'Grenzen zurücksetzen',
   },
   scope: {
     // Application scope
-    title: '',
+    title: 'Anwendungsbereich',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} Seite',
       // other: {count} pages
-      other: '',
+      other: '{count} Seiten',
     },
     // Pages to crop
-    label: '',
+    label: 'Zuzuschneidende Seiten',
     // Current page only (page {page})
-    current: '',
+    current: 'Nur aktuelle Seite (Seite {page})',
     // All pages
-    all: '',
+    all: 'Alle Seiten',
     // All pages ({count})
-    allCount: '',
+    allCount: 'Alle Seiten ({count})',
     // Odd pages only
-    odd: '',
+    odd: 'Nur ungerade Seiten',
     // Even pages only
-    even: '',
+    even: 'Nur gerade Seiten',
     // Custom range
-    custom: '',
+    custom: 'Eigener Bereich',
     // Pages
-    pagesField: '',
+    pagesField: 'Seiten',
     // e.g. 1-8, 12
-    placeholder: '',
+    placeholder: 'z. B. 1-8, 12',
     // Sets the PDF crop box — lossless and reversible
-    lossless: '',
+    lossless: 'Legt die CropBox des PDFs fest – verlustfrei und umkehrbar',
     // Hidden content is not deleted (use Redact for that)
-    hiddenNote: '',
+    hiddenNote: 'Ausgeblendeter Inhalt wird nicht gelöscht (dafür PDF schwärzen verwenden)',
     // Apply Crop & Download
-    run: '',
+    run: 'Zuschnitt anwenden & herunterladen',
   },
   steps: {
     // Choose at least one page to crop.
-    noPages: '',
+    noPages: 'Wählen Sie mindestens eine Seite zum Zuschneiden aus.',
     // Set a crop margin first — drag the edges of the box or enter values.
-    noMargin: '',
+    noMargin:
+      'Legen Sie zuerst einen Zuschneiderand fest – ziehen Sie an den Rahmenkanten oder geben Sie Werte ein.',
     // Reading file…
-    reading: '',
+    reading: 'Datei wird gelesen …',
     cropping: {
       // one: Cropping {count} page…
-      one: '',
+      one: '{count} Seite wird zugeschnitten …',
       // other: Cropping {count} pages…
-      other: '',
+      other: '{count} Seiten werden zugeschnitten …',
     },
     // cropped
-    suffixCropped: '',
+    suffixCropped: 'zugeschnitten',
   },
 };
 
