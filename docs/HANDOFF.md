@@ -1,5 +1,12 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-15 IN PROGRESS: i18n phase 2 (owner: "do it")
+
+Step 1 (Opus helper worktree): per-workspace lazy message modules + shared workspace/account/dashboard strings + Merge and
+the PDF editor in en+fr + loading-placeholder CLS fix. Then: parallel helpers extract the remaining workspaces (groups
+from its report), translators fill es/de/it/ar (+fr), merge, full e2e, deploy (no OK needed). Apache HTTP/2 not done:
+needs mpm_event + php-fpm for ALL sites on the VPS (owner rule: don't touch the other sites) — ask first.
+
 ## ▶ 2026-10-15 14:10: SPEED PASS LIVE (`claude/inspiring-galileo-9g9wm8` @ `efb92f4`)
 
 Merged `perf/speed-pass` (Lighthouse mobile median of 3: home LCP 6.1→4.9 s, HTML 521→366 KB; /pdf-editor JS 778→180 KB,
