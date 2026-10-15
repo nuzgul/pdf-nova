@@ -4,142 +4,146 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** it: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/extract-images.ts). Missing or '' keys fall back to English. */
 const extractImages: DeepPartial<WorkspaceMessages['extract-images']> = {
   // Extract images
-  run: '',
+  run: 'Estrai immagini',
   settings: {
     // Extraction settings
-    title: '',
+    title: 'Impostazioni di estrazione',
     // Pages to read
-    pagesLabel: '',
+    pagesLabel: 'Pagine da leggere',
     // Hide pictures smaller than
-    minSize: '',
+    minSize: 'Nascondi le immagini più piccole di',
     // px
-    minSizeUnit: '',
+    minSizeUnit: 'px',
     // Applies to the shorter side. Icons and bullets are often tiny pictures.
-    minSizeHint: '',
+    minSizeHint: 'Si applica al lato più corto. Icone e punti elenco sono spesso piccole immagini.',
     // JPEG pictures are saved exactly as they are stored in the PDF — no re-encoding, no quality loss. Everything else (scans, graphics, CMYK, indexed colours, masked pictures) is decoded and saved as PNG; transparency is kept. Pictures drawn inline in a page's content, and vector graphics, are not extracted.
-    info: '',
+    info: 'Le immagini JPEG vengono salvate esattamente come sono memorizzate nel PDF: nessuna ricodifica, nessuna perdita di qualità. Tutto il resto (scansioni, grafica, CMYK, colori indicizzati, immagini con maschera) viene decodificato e salvato come PNG; la trasparenza viene mantenuta. Le immagini inserite direttamente nel contenuto di una pagina (inline) e la grafica vettoriale non vengono estratte.',
   },
   // Choose the pages and select {run}. Every picture stored in the PDF is listed here to preview and download.
-  intro: '',
+  intro:
+    'Scegli le pagine e seleziona {run}. Ogni immagine memorizzata nel PDF viene elencata qui per l’anteprima e il download.',
   found: {
     // Images found
-    title: '',
+    title: 'Immagini trovate',
     images: {
       // one: {count} image
-      one: '',
+      one: '{count} immagine',
       // other: {count} images
-      other: '',
+      other: '{count} immagini',
     },
     withHidden: {
       // one: {images} ({count} smaller than {min} px hidden)
-      one: '',
+      one: '{images} ({count} più piccola di {min} px nascosta)',
       // other: {images} ({count} smaller than {min} px hidden)
-      other: '',
+      other: '{images} ({count} più piccole di {min} px nascoste)',
     },
     // The pictures of this PDF could not be copied as they are stored (the file is encrypted without an open password, or its structure is unusual). They were decoded and saved as PNG instead, so JPEGs are no longer byte for byte the originals.
-    reencoded: '',
+    reencoded:
+      'Non è stato possibile copiare le immagini di questo PDF così come sono memorizzate (il file è cifrato senza password di apertura, oppure ha una struttura insolita). Sono state invece decodificate e salvate come PNG, quindi i JPEG non sono più identici byte per byte agli originali.',
     // Reading stopped early to stay within your browser's memory. Run it again for the remaining pages with a custom page range.
-    truncated: '',
+    truncated:
+      'La lettura si è interrotta in anticipo per restare entro i limiti di memoria del browser. Eseguila di nuovo per le pagine rimanenti con un intervallo di pagine personalizzato.',
     skipped: {
       // one: {count} picture could not be extracted:
-      one: '',
+      one: 'Non è stato possibile estrarre {count} immagine:',
       // other: {count} pictures could not be extracted:
-      other: '',
+      other: 'Non è stato possibile estrarre {count} immagini:',
     },
     // {width} × {height} px, {pages}: {reason}
-    skippedSized: '',
+    skippedSized: '{width} × {height} px, {pages}: {reason}',
     // {pages}: {reason}
-    skippedUnsized: '',
+    skippedUnsized: '{pages}: {reason}',
     pages: {
       // one: {count} page {list}
-      one: '',
+      one: '{count} pagina {list}',
       // other: {count} pages {list}
-      other: '',
+      other: '{count} pagine {list}',
     },
     // No pictures were found on these pages. Pages made only of text and vector graphics contain none; a scanned page holds one picture of the whole page.
-    none: '',
+    none: 'Non sono state trovate immagini in queste pagine. Le pagine composte solo da testo e grafica vettoriale non ne contengono; una pagina scansionata contiene un’unica immagine dell’intera pagina.',
     // Every picture found is smaller than {min} px. Lower the size limit to see them.
-    allSmall: '',
+    allSmall:
+      'Tutte le immagini trovate sono più piccole di {min} px. Riduci il limite di dimensione per vederle.',
     // Select all
-    selectAll: '',
+    selectAll: 'Seleziona tutte',
     // Select none
-    selectNone: '',
+    selectNone: 'Deseleziona tutte',
     // Download image
-    downloadOne: '',
+    downloadOne: 'Scarica immagine',
     downloadMany: {
       // one: Download {count} image (ZIP)
-      one: '',
+      one: 'Scarica {count} immagine (ZIP)',
       // other: Download {count} images (ZIP)
-      other: '',
+      other: 'Scarica {count} immagini (ZIP)',
     },
     // Show more ({count} left)
-    showMore: '',
+    showMore: 'Mostra altre ({count} rimanenti)',
   },
   card: {
     // Image {number}, {width} by {height} pixels
-    alt: '',
+    alt: 'Immagine {number}, {width} per {height} pixel',
     // Select image {number}
-    select: '',
+    select: 'Seleziona l’immagine {number}',
     // Image {number}
-    title: '',
+    title: 'Immagine {number}',
     // {width} × {height} px • {size}
-    size: '',
+    size: '{width} × {height} px • {size}',
     pages: {
       // one: {count} Page {list}
-      one: '',
+      one: '{count} pagina {list}',
       // other: {count} Pages {list}
-      other: '',
+      other: '{count} pagine {list}',
     },
     // JPG, as stored in the PDF
-    original: '',
+    original: 'JPG, così come memorizzato nel PDF',
     // PNG from {source}
-    converted: '',
+    converted: 'PNG da {source}',
     // Download {name}
-    download: '',
+    download: 'Scarica {name}',
   },
   colors: {
     // RGB
-    rgb: '',
+    rgb: 'RGB',
     // Black and white
-    blackWhite: '',
+    blackWhite: 'Bianco e nero',
     // Grayscale
-    grayscale: '',
+    grayscale: 'Scala di grigi',
     // CMYK → RGB
-    cmyk: '',
+    cmyk: 'CMYK → RGB',
     // Indexed colours → RGB
-    indexed: '',
+    indexed: 'Colori indicizzati → RGB',
     // Spot colours → RGB
-    spot: '',
+    spot: 'Colori spot → RGB',
   },
   sources: {
     // Stencil mask
-    stencil: '',
+    stencil: 'Maschera stencil',
     // Uncompressed
-    uncompressed: '',
+    uncompressed: 'Non compressa',
     // Image
-    image: '',
+    image: 'Immagine',
   },
   notes: {
     // Stencil mask: painted in the page colour, saved as black on white.
-    stencil: '',
+    stencil: 'Maschera stencil: dipinta con il colore della pagina, salvata in nero su bianco.',
     // Transparency is kept.
-    transparency: '',
+    transparency: 'La trasparenza viene mantenuta.',
   },
   reasons: {
     // Larger than {limit} megapixels, too big to decode in the browser.
-    tooLarge: '',
+    tooLarge: 'Più grande di {limit} megapixel, troppo grande per essere decodificata nel browser.',
     // This picture could not be decoded.
-    decode: '',
+    decode: 'Non è stato possibile decodificare questa immagine.',
     // This picture format is not supported.
-    unsupported: '',
+    unsupported: 'Questo formato di immagine non è supportato.',
   },
   steps: {
     // Looking for pictures…
-    looking: '',
+    looking: 'Ricerca delle immagini in corso…',
     // Decoding pictures on page {page} of {total}…
-    decoding: '',
+    decoding: 'Decodifica delle immagini della pagina {page} di {total}…',
     // Saving pictures…
-    saving: '',
+    saving: 'Salvataggio delle immagini in corso…',
   },
 };
 

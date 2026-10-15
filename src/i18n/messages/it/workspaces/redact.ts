@@ -5,151 +5,153 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const redact: DeepPartial<WorkspaceMessages['redact']> = {
   toolbar: {
     // Clear all marks
-    clearAll: '',
+    clearAll: 'Cancella tutti i segni',
     // Redact & Download
-    apply: '',
+    apply: 'Oscura e scarica',
     applyPages: {
       // one: Redact {count} page & Download
-      one: '',
+      one: 'Oscura {count} pagina e scarica',
       // other: Redact {count} pages & Download
-      other: '',
+      other: 'Oscura {count} pagine e scarica',
     },
   },
   find: {
     // Find & mark
-    title: '',
+    title: 'Trova e segna',
     // Text to find
-    label: '',
+    label: 'Testo da cercare',
     // Name, number, phrase…
-    placeholder: '',
+    placeholder: 'Nome, numero, frase…',
     // Find
-    button: '',
+    button: 'Trova',
     // Detect
-    detect: '',
+    detect: 'Rileva',
     presets: {
       // Email addresses
-      email: '',
+      email: 'Indirizzi email',
       // Phone numbers
-      phone: '',
+      phone: 'Numeri di telefono',
       // Card numbers
-      card: '',
+      card: 'Numeri di carta',
     },
     // “{text}”
-    quoted: '',
+    quoted: '“{text}”',
     // {label}: page {page} of {total}…
-    searching: '',
+    searching: '{label}: pagina {page} di {total}…',
     matches: {
       // one: {count} match
-      one: '',
+      one: '{count} corrispondenza',
       // other: {count} matches
-      other: '',
+      other: '{count} corrispondenze',
     },
     // Matches
-    listLabel: '',
+    listLabel: 'Corrispondenze',
     // Select none
-    selectNone: '',
+    selectNone: 'Deseleziona tutto',
     // Select all
-    selectAll: '',
+    selectAll: 'Seleziona tutto',
     // Nothing found in the PDF’s text. Scanned pages have no text: draw boxes on them instead.
-    nothingFound: '',
+    nothingFound:
+      'Non è stato trovato nulla nel testo del PDF. Le pagine scansionate non hanno testo: disegna invece dei riquadri su di esse.',
     // Page {page}
-    matchPage: '',
+    matchPage: 'Pagina {page}',
     markMatches: {
       // one: Mark {count} match
-      one: '',
+      one: 'Segna {count} corrispondenza',
       // other: Mark {count} matches
-      other: '',
+      other: 'Segna {count} corrispondenze',
     },
     // Mark selected
-    markSelected: '',
+    markSelected: 'Segna le selezionate',
     // Dismiss
-    dismiss: '',
+    dismiss: 'Chiudi',
     // Check every match on the page before redacting. You can also drag on the page to mark any area.
-    hint: '',
+    hint: 'Controlla ogni corrispondenza nella pagina prima di oscurare. Puoi anche trascinare sulla pagina per segnare un’area qualsiasi.',
   },
   page: {
     // Choose a PDF
-    choose: '',
+    choose: 'Scegli un PDF',
     // Opening PDF…
-    opening: '',
+    opening: 'Apertura del PDF in corso…',
     // Drag on the page to mark an area
-    dragHint: '',
+    dragHint: 'Trascina sulla pagina per segnare un’area',
     // Page {page}: drag to mark an area for redaction
-    stage: '',
+    stage: 'Pagina {page}: trascina per segnare un’area da oscurare',
     // Remove mark {number}
-    removeMark: '',
+    removeMark: 'Rimuovi il segno {number}',
     // Remove mark {number} ({label})
-    removeMarkNamed: '',
+    removeMarkNamed: 'Rimuovi il segno {number} ({label})',
   },
   apply: {
     // Apply
-    title: '',
+    title: 'Applica',
     // Pages with marks are rebuilt as images with the marked areas painted black, so the text, images and drawings under them are deleted from the file. Their remaining text stops being selectable (run OCR PDF afterwards if you need it searchable). Other pages are not changed.
-    explain: '',
+    explain:
+      'Le pagine con segni vengono ricostruite come immagini con le aree segnate dipinte di nero, quindi il testo, le immagini e i disegni sottostanti vengono eliminati dal file. Il testo restante di quelle pagine non è più selezionabile (esegui poi OCR PDF se ti serve ricercabile). Le altre pagine non vengono modificate.',
     // Quality of redacted pages
-    quality: '',
+    quality: 'Qualità delle pagine oscurate',
     // Resolution
-    resolution: '',
+    resolution: 'Risoluzione',
     // {value} DPI
-    dpi: '',
+    dpi: '{value} DPI',
     // Remove title, author and other properties
-    removeMetadata: '',
+    removeMetadata: 'Rimuovi titolo, autore e altre proprietà',
     // Bookmarks, attachments, form fields and scripts are always removed.
-    removeMetadataHint: '',
+    removeMetadataHint: 'Segnalibri, allegati, campi modulo e script vengono sempre rimossi.',
   },
   steps: {
     // Mark at least one area to redact.
-    noMarks: '',
+    noMarks: 'Segna almeno un’area da oscurare.',
     // Flattening page {page} ({index} of {total})…
-    flattening: '',
+    flattening: 'Appiattimento della pagina {page} ({index} di {total})…',
     // Rebuilding the document…
-    rebuilding: '',
+    rebuilding: 'Ricostruzione del documento in corso…',
     // Checking that nothing is left…
-    checking: '',
+    checking: 'Verifica che non sia rimasto nulla…',
     // The redacted file could not be verified, so it was not saved.
-    verifyFailed: '',
+    verifyFailed: 'Non è stato possibile verificare il file oscurato, quindi non è stato salvato.',
     // Text was still found on a redacted page, so the file was not saved.
-    textLeft: '',
+    textLeft: 'Su una pagina oscurata è stato trovato ancora del testo, quindi il file non è stato salvato.',
     redactedDetail: {
       // one: {count} page redacted
-      one: '',
+      one: '{count} pagina oscurata',
       // other: {count} pages redacted
-      other: '',
+      other: '{count} pagine oscurate',
     },
   },
   result: {
     // Redacted and verified
-    title: '',
+    title: 'Oscurato e verificato',
     verified: {
       // one: No text remains on the redacted {count} page.
-      one: '',
+      one: 'Nessun testo rimane nella {count} pagina oscurata.',
       // other: No text remains on the redacted {count} pages.
-      other: '',
+      other: 'Nessun testo rimane nelle {count} pagine oscurate.',
     },
     leftover: {
       // one: “{value}” still appears on page {pages} (not marked).
-      one: '',
+      one: '“{value}” compare ancora a pagina {pages} (non segnata).',
       // other: “{value}” still appears on pages {pages} (not marked).
-      other: '',
+      other: '“{value}” compare ancora nelle pagine {pages} (non segnate).',
     },
   },
   marks: {
     // Marks ({count})
-    title: '',
+    title: 'Segni ({count})',
     // No areas marked yet.
-    empty: '',
+    empty: 'Nessuna area ancora segnata.',
     // Marked areas
-    listLabel: '',
+    listLabel: 'Aree segnate',
     // Area {number}
-    area: '',
+    area: 'Area {number}',
     // Page {page} · {label}
-    row: '',
+    row: 'Pagina {page} · {label}',
     // Remove
-    remove: '',
+    remove: 'Rimuovi',
     // Remove mark on page {page}
-    removeOnPage: '',
+    removeOnPage: 'Rimuovi il segno a pagina {page}',
     // Remove mark on page {page} ({label})
-    removeOnPageNamed: '',
+    removeOnPageNamed: 'Rimuovi il segno a pagina {page} ({label})',
   },
 };
 

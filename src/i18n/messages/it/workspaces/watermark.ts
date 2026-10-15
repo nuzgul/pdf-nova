@@ -5,152 +5,152 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const watermark: DeepPartial<WorkspaceMessages['watermark']> = {
   empty: {
     // Choose a PDF
-    choose: '',
+    choose: 'Scegli un PDF',
   },
   mark: {
     // Mark configuration
-    title: '',
+    title: 'Configurazione della filigrana',
     // Watermark type
-    type: '',
+    type: 'Tipo di filigrana',
     // Text
-    text: '',
+    text: 'Testo',
     // Image
-    image: '',
+    image: 'Immagine',
   },
   text: {
     // Watermark text
-    label: '',
+    label: 'Testo della filigrana',
     // Tokens: {n} (page number), {date}
-    hint: '',
+    hint: 'Segnaposto: {n} (numero di pagina), {date}',
     // Ink colour
-    ink: '',
+    ink: 'Colore dell’inchiostro',
     // Indigo
-    indigo: '',
+    indigo: 'Indaco',
     // Red
-    red: '',
+    red: 'Rosso',
     // Graphite
-    graphite: '',
+    graphite: 'Grafite',
     // Green
-    green: '',
+    green: 'Verde',
   },
   presets: {
     // CONFIDENTIAL
-    confidential: '',
+    confidential: 'CONFIDENZIALE',
     // DRAFT
-    draft: '',
+    draft: 'BOZZA',
     // DO NOT COPY
-    doNotCopy: '',
+    doNotCopy: 'NON COPIARE',
     // APPROVED
-    approved: '',
+    approved: 'APPROVATO',
     // SAMPLE
-    sample: '',
+    sample: 'CAMPIONE',
   },
   logo: {
     // Watermark image
-    label: '',
+    label: 'Immagine della filigrana',
     // Chosen watermark image
-    alt: '',
+    alt: 'Immagine della filigrana scelta',
     // Remove watermark image
-    remove: '',
+    remove: 'Rimuovi l’immagine della filigrana',
     // Choose another image
-    chooseAnother: '',
+    chooseAnother: 'Scegli un’altra immagine',
     // Choose image (PNG or JPG)
-    choose: '',
+    choose: 'Scegli un’immagine (PNG o JPG)',
     // Watermark image file
-    file: '',
+    file: 'File immagine della filigrana',
     // This image could not be read. Use a PNG or JPG file.
-    error: '',
+    error: 'Impossibile leggere questa immagine. Usa un file PNG o JPG.',
     // PNG transparency is kept. The picture is embedded in the PDF; it is not uploaded anywhere.
-    note: '',
+    note: 'La trasparenza dei PNG viene mantenuta. L’immagine viene incorporata nel PDF; non viene caricata da nessuna parte.',
   },
   settings: {
     // Transparency
-    transparency: '',
+    transparency: 'Trasparenza',
     // Size
-    size: '',
+    size: 'Dimensione',
     // {value} pt
-    points: '',
+    points: '{value} pt',
     // {percent} of page width
-    ofPageWidth: '',
+    ofPageWidth: '{percent} della larghezza della pagina',
     // Image size
-    imageSize: '',
+    imageSize: 'Dimensione dell’immagine',
     // Angle
-    angle: '',
+    angle: 'Angolo',
     // {label} ({angle}°)
-    anglePreset: '',
+    anglePreset: '{label} ({angle}°)',
     // Horizontal
-    horizontal: '',
+    horizontal: 'Orizzontale',
     // Diagonal
-    diagonal: '',
+    diagonal: 'Diagonale',
     // Subtle
-    subtle: '',
+    subtle: 'Leggera',
   },
   layout: {
     // Layout
-    title: '',
+    title: 'Layout',
     // Full repeat
-    tile: '',
+    tile: 'Ripetizione completa',
     // Center
-    center: '',
+    center: 'Al centro',
     // Footer band
-    footer: '',
+    footer: 'Fascia a piè di pagina',
     // Top left
-    topLeft: '',
+    topLeft: 'In alto a sinistra',
     // Top right
-    topRight: '',
+    topRight: 'In alto a destra',
     // Bottom left
-    bottomLeft: '',
+    bottomLeft: 'In basso a sinistra',
     // Bottom right
-    bottomRight: '',
+    bottomRight: 'In basso a destra',
   },
   scope: {
     // Application scope
-    title: '',
+    title: 'Ambito di applicazione',
     // Pages
-    label: '',
+    label: 'Pagine',
     // All pages
-    all: '',
+    all: 'Tutte le pagine',
     // All pages ({count})
-    allWithCount: '',
+    allWithCount: 'Tutte le pagine ({count})',
     // Same watermark on every page
-    allBody: '',
+    allBody: 'Stessa filigrana su ogni pagina',
     // First page only
-    first: '',
+    first: 'Solo la prima pagina',
     // Cover page
-    firstBody: '',
+    firstBody: 'Copertina',
     // Custom pages
-    custom: '',
+    custom: 'Pagine personalizzate',
     // e.g. 2-17
-    customBody: '',
+    customBody: 'es. 2-17',
     // Pages
-    pages: '',
+    pages: 'Pagine',
     // e.g. 1-5, 8
-    pagesPlaceholder: '',
+    pagesPlaceholder: 'es. 1-5, 8',
   },
   export: {
     // Export
-    title: '',
+    title: 'Esportazione',
     // The watermark is drawn into each page's content, so it prints and appears in every PDF reader.
-    note: '',
+    note: 'La filigrana viene disegnata nel contenuto di ogni pagina, quindi viene stampata e compare in qualsiasi lettore PDF.',
     // A picture is stored once in the file and reused on every page.
-    noteImage: '',
+    noteImage: 'Un’immagine viene memorizzata una sola volta nel file e riutilizzata su ogni pagina.',
     // Add Watermark & Download
-    run: '',
+    run: 'Aggiungi la filigrana e scarica',
   },
   steps: {
     // Enter the watermark text.
-    needsText: '',
+    needsText: 'Inserisci il testo della filigrana.',
     // Choose the watermark image.
-    needsImage: '',
+    needsImage: 'Scegli l’immagine della filigrana.',
     // Reading file…
-    reading: '',
+    reading: 'Lettura del file in corso…',
     // Stamping {pages}…
-    stamping: '',
+    stamping: 'Applicazione della filigrana a {pages}…',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} pagina',
       // other: {count} pages
-      other: '',
+      other: '{count} pagine',
     },
   },
 };

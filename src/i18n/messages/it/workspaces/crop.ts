@@ -5,95 +5,96 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const crop: DeepPartial<WorkspaceMessages['crop']> = {
   margins: {
     // Measurement unit
-    title: '',
+    title: 'Unità di misura',
     // Unit
-    unitLabel: '',
+    unitLabel: 'Unità',
     // mm
-    unitMm: '',
+    unitMm: 'mm',
     // in
-    unitIn: '',
+    unitIn: 'in',
     // pt
-    unitPt: '',
+    unitPt: 'pt',
     // Presets
-    presets: '',
+    presets: 'Preimpostazioni',
     // Auto-detect content
-    autoDetect: '',
+    autoDetect: 'Rileva automaticamente il contenuto',
     // Detecting…
-    detecting: '',
+    detecting: 'Rilevamento in corso…',
     // Trim {mm} mm from every edge
-    trim: '',
+    trim: 'Rimuovi {mm} mm da ogni bordo',
     // No content found on this page to crop around.
-    nothingFound: '',
+    nothingFound: 'Su questa pagina non è stato trovato alcun contenuto attorno a cui ritagliare.',
     // Margins
-    heading: '',
+    heading: 'Margini',
     // Linked
-    linked: '',
+    linked: 'Collegati',
     // Independent
-    independent: '',
+    independent: 'Indipendenti',
     // Top
-    top: '',
+    top: 'Alto',
     // Bottom
-    bottom: '',
+    bottom: 'Basso',
     // Left
-    left: '',
+    left: 'Sinistra',
     // Right
-    right: '',
+    right: 'Destra',
   },
   preview: {
     // Choose a PDF
-    choose: '',
+    choose: 'Scegli un PDF',
     // Reset bounds
-    reset: '',
+    reset: 'Reimposta i limiti',
   },
   scope: {
     // Application scope
-    title: '',
+    title: 'Ambito di applicazione',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} pagina',
       // other: {count} pages
-      other: '',
+      other: '{count} pagine',
     },
     // Pages to crop
-    label: '',
+    label: 'Pagine da ritagliare',
     // Current page only (page {page})
-    current: '',
+    current: 'Solo la pagina corrente (pagina {page})',
     // All pages
-    all: '',
+    all: 'Tutte le pagine',
     // All pages ({count})
-    allCount: '',
+    allCount: 'Tutte le pagine ({count})',
     // Odd pages only
-    odd: '',
+    odd: 'Solo le pagine dispari',
     // Even pages only
-    even: '',
+    even: 'Solo le pagine pari',
     // Custom range
-    custom: '',
+    custom: 'Intervallo personalizzato',
     // Pages
-    pagesField: '',
+    pagesField: 'Pagine',
     // e.g. 1-8, 12
-    placeholder: '',
+    placeholder: 'es. 1-8, 12',
     // Sets the PDF crop box — lossless and reversible
-    lossless: '',
+    lossless: 'Imposta il riquadro di ritaglio del PDF: senza perdita e reversibile',
     // Hidden content is not deleted (use Redact for that)
-    hiddenNote: '',
+    hiddenNote: 'Il contenuto nascosto non viene eliminato (per questo usa Oscura PDF)',
     // Apply Crop & Download
-    run: '',
+    run: 'Applica il ritaglio e scarica',
   },
   steps: {
     // Choose at least one page to crop.
-    noPages: '',
+    noPages: 'Scegli almeno una pagina da ritagliare.',
     // Set a crop margin first — drag the edges of the box or enter values.
-    noMargin: '',
+    noMargin:
+      'Imposta prima un margine di ritaglio: trascina i bordi del riquadro oppure inserisci i valori.',
     // Reading file…
-    reading: '',
+    reading: 'Lettura del file in corso…',
     cropping: {
       // one: Cropping {count} page…
-      one: '',
+      one: 'Ritaglio di {count} pagina in corso…',
       // other: Cropping {count} pages…
-      other: '',
+      other: 'Ritaglio di {count} pagine in corso…',
     },
     // cropped
-    suffixCropped: '',
+    suffixCropped: 'ritagliato',
   },
 };
 

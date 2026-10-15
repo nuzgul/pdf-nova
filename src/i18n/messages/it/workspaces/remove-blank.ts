@@ -5,113 +5,114 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const removeBlank: DeepPartial<WorkspaceMessages['remove-blank']> = {
   detection: {
     // Detection settings
-    title: '',
+    title: 'Impostazioni di rilevamento',
     // Pages whose ink coverage is at or below the threshold are marked as blank. Review before removing.
-    intro: '',
+    intro:
+      'Le pagine con una copertura d’inchiostro pari o inferiore alla soglia vengono contrassegnate come vuote. Controlla prima di rimuoverle.',
     // Ink coverage threshold
-    threshold: '',
+    threshold: 'Soglia di copertura d’inchiostro',
     // Strict
-    strict: '',
+    strict: 'Rigorosa',
     // Permissive
-    permissive: '',
+    permissive: 'Permissiva',
     // Ignore page edges
-    ignoreEdges: '',
+    ignoreEdges: 'Ignora i bordi della pagina',
     // Skips scanner borders, hole punches and edge shadows.
-    ignoreEdgesHint: '',
+    ignoreEdgesHint: 'Salta i bordi dello scanner, i fori della perforatrice e le ombre ai margini.',
     // Detection result
-    resultTitle: '',
+    resultTitle: 'Risultato del rilevamento',
     blank: {
       // one: {count} blank
-      one: '',
+      one: '{count} vuota',
       // other: {count} blanks
-      other: '',
+      other: '{count} vuote',
     },
     // Analysing pages… {done} of {total}
-    analysing: '',
+    analysing: 'Analisi delle pagine in corso… {done} di {total}',
     analysed: {
       // one: {count} page analysed on this device.
-      one: '',
+      one: '{count} pagina analizzata su questo dispositivo.',
       // other: {count} pages analysed on this device.
-      other: '',
+      other: '{count} pagine analizzate su questo dispositivo.',
     },
   },
   triage: {
     // Choose a PDF
-    choose: '',
+    choose: 'Scegli un PDF',
     // Page triage
-    title: '',
+    title: 'Selezione delle pagine',
     // Click a page to keep or remove it
-    hint: '',
+    hint: 'Clicca su una pagina per mantenerla o rimuoverla',
     // Remove
-    remove: '',
+    remove: 'Rimuovi',
     // Remove · {coverage}
-    removeCoverage: '',
+    removeCoverage: 'Rimuovi · {coverage}',
     // {coverage} ink
-    ink: '',
+    ink: '{coverage} di inchiostro',
   },
   summary: {
     // Summary
-    title: '',
+    title: 'Riepilogo',
     // Original
-    original: '',
+    original: 'Originale',
     // Cleaned
-    cleaned: '',
+    cleaned: 'Ripulito',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} pagina',
       // other: {count} pages
-      other: '',
+      other: '{count} pagine',
     },
     // Pages to remove
-    toRemove: '',
+    toRemove: 'Pagine da rimuovere',
     run: {
       // one: Remove {count} blank page & Download
-      one: '',
+      one: 'Rimuovi {count} pagina vuota e scarica',
       // other: Remove {count} blank pages & Download
-      other: '',
+      other: 'Rimuovi {count} pagine vuote e scarica',
     },
     // Download removal log
-    downloadLog: '',
+    downloadLog: 'Scarica il registro delle rimozioni',
   },
   steps: {
     // No pages are marked for removal.
-    noneMarked: '',
+    noneMarked: 'Nessuna pagina è contrassegnata per la rimozione.',
     // Every page is marked blank — keep at least one page.
-    allBlank: '',
+    allBlank: 'Tutte le pagine sono contrassegnate come vuote: mantieni almeno una pagina.',
     // Reading file…
-    reading: '',
+    reading: 'Lettura del file in corso…',
     removing: {
       // one: Removing {count} page…
-      one: '',
+      one: 'Rimozione di {count} pagina in corso…',
       // other: Removing {count} pages…
-      other: '',
+      other: 'Rimozione di {count} pagine in corso…',
     },
     // cleaned
-    suffixCleaned: '',
+    suffixCleaned: 'ripulito',
     // blank_pages_log
-    suffixLog: '',
+    suffixLog: 'registro_pagine_vuote',
     // document
-    defaultName: '',
+    defaultName: 'documento',
   },
   log: {
     // Blank page removal log — {name}
-    title: '',
+    title: 'Registro di rimozione delle pagine vuote — {name}',
     // Threshold: ink coverage <= {threshold}
-    threshold: '',
+    threshold: 'Soglia: copertura d’inchiostro <= {threshold}',
     // Threshold: ink coverage <= {threshold} (page edges ignored)
-    thresholdEdges: '',
+    thresholdEdges: 'Soglia: copertura d’inchiostro <= {threshold} (bordi della pagina ignorati)',
     // Page
-    columnPage: '',
+    columnPage: 'Pagina',
     // Ink coverage
-    columnInk: '',
+    columnInk: 'Copertura d’inchiostro',
     // Action
-    columnAction: '',
+    columnAction: 'Azione',
     // n/a
-    notAvailable: '',
+    notAvailable: 'n.d.',
     // REMOVED
-    removed: '',
+    removed: 'RIMOSSA',
     // kept
-    kept: '',
+    kept: 'mantenuta',
   },
 };
 

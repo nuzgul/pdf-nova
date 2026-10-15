@@ -5,457 +5,474 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const accountForms: DeepPartial<WorkspaceMessages['account-forms']> = {
   common: {
     // Email
-    email: '',
+    email: 'Email',
     // Password
-    password: '',
+    password: 'Password',
     // Name
-    name: '',
+    name: 'Nome',
     // New password
-    newPassword: '',
+    newPassword: 'Nuova password',
     // Current password
-    currentPassword: '',
+    currentPassword: 'Password attuale',
     // or
-    or: '',
+    or: 'oppure',
     // Continue as guest
-    continueAsGuest: '',
+    continueAsGuest: 'Continua come ospite',
     // Back to sign in
-    backToSignIn: '',
+    backToSignIn: 'Torna all’accesso',
     // Cancel
-    cancel: '',
+    cancel: 'Annulla',
     // Sign out
-    signOut: '',
+    signOut: 'Esci',
     // Signing out…
-    signingOut: '',
+    signingOut: 'Disconnessione in corso…',
     // Change password
-    changePassword: '',
+    changePassword: 'Cambia password',
     // Show password
-    showPassword: '',
+    showPassword: 'Mostra la password',
     // Hide password
-    hidePassword: '',
+    hidePassword: 'Nascondi la password',
     // Checking…
-    checking: '',
+    checking: 'Verifica in corso…',
     // Opening…
-    opening: '',
+    opening: 'Apertura in corso…',
     // Confirm with your password
-    confirmWithPassword: '',
+    confirmWithPassword: 'Conferma con la tua password',
     // Authenticator or backup code
-    authenticatorOrBackupCode: '',
+    authenticatorOrBackupCode: 'Codice dell’app di autenticazione o di backup',
   },
   unavailable: {
     // Every free tool works without an account, and your files stay in your browser.
-    body: '',
+    body: 'Ogni strumento gratuito funziona senza account e i tuoi file restano nel tuo browser.',
   },
   password: {
     // Enter a password.
-    required: '',
+    required: 'Inserisci una password.',
     // Use at least {min} characters.
-    tooShort: '',
+    tooShort: 'Usa almeno {min} caratteri.',
     // Use at most {max} characters.
-    tooLong: '',
+    tooLong: 'Usa al massimo {max} caratteri.',
     // That password is too common. Choose something less guessable.
-    common: '',
+    common: 'Questa password è troppo comune. Scegline una meno prevedibile.',
     // That password is too repetitive. Choose something less guessable.
-    repetitive: '',
+    repetitive: 'Questa password è troppo ripetitiva. Scegline una meno prevedibile.',
     // Do not use your name or email address as your password.
-    personal: '',
+    personal: 'Non usare il tuo nome o il tuo indirizzo email come password.',
   },
   errors: {
     // Something went wrong. Please try again.
-    generic: '',
+    generic: 'Si è verificato un problema. Riprova.',
     // Too many attempts. Please wait a moment and try again.
-    rateLimited: '',
+    rateLimited: 'Troppi tentativi. Attendi un momento e riprova.',
     // Accounts are not set up on this site yet.
-    notSetUp: '',
+    notSetUp: 'Gli account non sono ancora configurati su questo sito.',
     // Incorrect email or password.
-    invalidEmailOrPassword: '',
+    invalidEmailOrPassword: 'Email o password non corretta.',
     // That password is not correct.
-    wrongPassword: '',
+    wrongPassword: 'Questa password non è corretta.',
     // Verify your email first. We have sent you a new link.
-    emailNotVerified: '',
+    emailNotVerified: 'Verifica prima la tua email. Ti abbiamo inviato un nuovo link.',
     // Too many sign-in attempts. Please try again in a few minutes.
-    tooManyAttempts: '',
+    tooManyAttempts: 'Troppi tentativi di accesso. Riprova tra qualche minuto.',
     // An account with this email already exists. Try signing in instead.
-    accountExists: '',
+    accountExists: 'Esiste già un account con questa email. Prova invece ad accedere.',
     // Enter a valid email address.
-    invalidEmail: '',
+    invalidEmail: 'Inserisci un indirizzo email valido.',
     // Enter your password to delete your account.
-    passwordRequired: '',
+    passwordRequired: 'Inserisci la tua password per eliminare il tuo account.',
     // For your security, sign in again and retry within 10 minutes.
-    freshSession: '',
+    freshSession: 'Per la tua sicurezza, accedi di nuovo e riprova entro 10 minuti.',
     // This link has expired or was already used. Request a new one.
-    linkExpired: '',
+    linkExpired: 'Questo link è scaduto o è già stato utilizzato. Richiedine uno nuovo.',
     // You cannot remove your only way to sign in. Add another one first.
-    lastSignInMethod: '',
+    lastSignInMethod: 'Non puoi rimuovere l’unico modo che hai per accedere. Aggiungine prima un altro.',
     // That account is already connected.
-    alreadyConnected: '',
+    alreadyConnected: 'Questo account è già collegato.',
     // This account has no password. Sign in with the provider you used to create it.
-    noPassword: '',
+    noPassword: 'Questo account non ha una password. Accedi con il provider che hai usato per crearlo.',
     // That code is not correct. Check your authenticator app and try again.
-    wrongCode: '',
+    wrongCode: 'Questo codice non è corretto. Controlla la tua app di autenticazione e riprova.',
     // That backup code is not correct, or it was already used.
-    wrongBackupCode: '',
+    wrongBackupCode: 'Questo codice di backup non è corretto oppure è già stato usato.',
     // This step expired. Sign in again with your password.
-    stepExpired: '',
+    stepExpired: 'Questo passaggio è scaduto. Accedi di nuovo con la tua password.',
     // Too many wrong codes. Sign in again with your password.
-    tooManyWrongCodesSignIn: '',
+    tooManyWrongCodesSignIn: 'Troppi codici errati. Accedi di nuovo con la tua password.',
     // Too many wrong codes. Please try again in a few minutes.
-    tooManyWrongCodes: '',
+    tooManyWrongCodes: 'Troppi codici errati. Riprova tra qualche minuto.',
     // Two-factor sign-in is not set up yet. Start the set-up again.
-    twoFactorNotSetUp: '',
+    twoFactorNotSetUp: 'L’accesso a due fattori non è ancora configurato. Ricomincia la configurazione.',
     // Two-factor sign-in is already on.
-    twoFactorAlreadyOn: '',
+    twoFactorAlreadyOn: 'L’accesso a due fattori è già attivo.',
     // Two-factor sign-in is not on.
-    twoFactorNotOn: '',
+    twoFactorNotOn: 'L’accesso a due fattori non è attivo.',
     // This account already has a password. Use “{action}” instead.
-    passwordAlreadySet: '',
+    passwordAlreadySet: 'Questo account ha già una password. Usa invece “{action}”.',
     // This request did not come from the site. Reload the page and try again.
-    wrongOrigin: '',
+    wrongOrigin: 'Questa richiesta non proviene dal sito. Ricarica la pagina e riprova.',
     sessionLimit: {
       // one: You already have {count} active session.
-      one: '',
+      one: 'Hai già {count} sessione attiva.',
       // other: You already have {count} active sessions.
-      other: '',
+      other: 'Hai già {count} sessioni attive.',
     },
   },
   social: {
     // An account with this email already exists. Sign in the way you did before, then connect this provider from your Account page.
-    accountNotLinked: '',
+    accountNotLinked:
+      'Esiste già un account con questa email. Accedi come hai fatto prima, poi collega questo provider dalla pagina Account.',
     // That provider did not share an email address, so we could not create an account.
-    emailNotFound: '',
+    emailNotFound:
+      'Quel provider non ha condiviso un indirizzo email, quindi non abbiamo potuto creare un account.',
     // That account uses a different email address than your PDF NOVA account.
-    emailMismatch: '',
+    emailMismatch: 'Quell’account usa un indirizzo email diverso da quello del tuo account PDF NOVA.',
     // That account is already connected to another PDF NOVA account.
-    linkedElsewhere: '',
+    linkedElsewhere: 'Quell’account è già collegato a un altro account PDF NOVA.',
     // Sign-in was cancelled.
-    cancelled: '',
+    cancelled: 'L’accesso è stato annullato.',
     // Signing in with that provider did not complete. Please try again.
-    failed: '',
+    failed: 'L’accesso con quel provider non è stato completato. Riprova.',
   },
   signIn: {
     // Could not sign in. Please try again.
-    failed: '',
+    failed: 'Impossibile accedere. Riprova.',
     // Sign in
-    submit: '',
+    submit: 'Accedi',
     // Signing in…
-    pending: '',
+    pending: 'Accesso in corso…',
     // Forgot your password?
-    forgotPassword: '',
+    forgotPassword: 'Hai dimenticato la password?',
   },
   providers: {
     // Sign in with another account
-    list: '',
+    list: 'Accedi con un altro account',
     // Continue with {provider}
-    continueWith: '',
+    continueWith: 'Continua con {provider}',
     // Sign up with {provider}
-    signUpWith: '',
+    signUpWith: 'Registrati con {provider}',
     // Could not start that sign-in. Please try again.
-    failed: '',
+    failed: 'Impossibile avviare quell’accesso. Riprova.',
   },
   signUp: {
     // Could not create the account. Please try again.
-    failed: '',
+    failed: 'Impossibile creare l’account. Riprova.',
     // At least {min} characters. Avoid common passwords. A short sentence works well.
-    passwordHint: '',
+    passwordHint: 'Almeno {min} caratteri. Evita le password comuni. Una breve frase funziona bene.',
     // This site cannot send email yet, so your address will show as not verified.
-    noEmail: '',
+    noEmail: 'Questo sito non può ancora inviare email, quindi il tuo indirizzo risulterà non verificato.',
     // Create account
-    submit: '',
+    submit: 'Crea account',
     // Creating account…
-    pending: '',
+    pending: 'Creazione dell’account in corso…',
     // By creating an account you accept the {terms} and the {privacy}. Creating an account does not upload any documents.
-    legal: '',
+    legal:
+      'Creando un account accetti le {terms} e l’{privacy}. La creazione di un account non carica alcun documento.',
     // Terms of Use
-    terms: '',
+    terms: 'Condizioni d’uso',
     // Privacy Policy
-    privacy: '',
+    privacy: 'Informativa sulla privacy',
     // Check your inbox. If {email} can receive mail, a confirmation link is on its way.
-    checkInbox: '',
+    checkInbox:
+      'Controlla la tua posta in arrivo. Se {email} può ricevere posta, un link di conferma è in arrivo.',
     // Open the link to finish setting up your account, then sign in. The link works for 24 hours.
-    checkInboxNext: '',
+    checkInboxNext:
+      'Apri il link per completare la configurazione del tuo account, poi accedi. Il link è valido per 24 ore.',
     // Thanks. Now sign in with {email} and your password to continue.
-    thanks: '',
+    thanks: 'Grazie. Ora accedi con {email} e la tua password per continuare.',
     // If you already had an account with this address, use the password you set back then.
-    thanksNext: '',
+    thanksNext: 'Se avevi già un account con questo indirizzo, usa la password che avevi impostato allora.',
     // Go to sign in
-    goToSignIn: '',
+    goToSignIn: 'Vai all’accesso',
   },
   reset: {
     // Could not send the email. Please try again later.
-    sendFailed: '',
+    sendFailed: 'Impossibile inviare l’email. Riprova più tardi.',
     // If an account exists for that address, we have sent a link to reset the password. It works for one hour.
-    sent: '',
+    sent: 'Se esiste un account per quell’indirizzo, abbiamo inviato un link per reimpostare la password. È valido per un’ora.',
     // Sending…
-    sendPending: '',
+    sendPending: 'Invio in corso…',
     // Send reset link
-    send: '',
+    send: 'Invia il link di reimpostazione',
     // Could not change the password. Please request a new link.
-    changeFailed: '',
+    changeFailed: 'Impossibile cambiare la password. Richiedi un nuovo link.',
     // At least {min} characters. You will be signed out everywhere else.
-    passwordHint: '',
+    passwordHint: 'Almeno {min} caratteri. Verrai disconnesso da tutti gli altri dispositivi.',
     // Saving…
-    savePending: '',
+    savePending: 'Salvataggio in corso…',
   },
   signInChallenge: {
     // Two-step verification
-    title: '',
+    title: 'Verifica in due passaggi',
     // Enter one of your backup codes. Each code works once.
-    backupIntro: '',
+    backupIntro: 'Inserisci uno dei tuoi codici di backup. Ogni codice funziona una sola volta.',
     // Open your authenticator app and enter the 6-digit code for PDF NOVA.
-    totpIntro: '',
+    totpIntro: 'Apri la tua app di autenticazione e inserisci il codice a 6 cifre per PDF NOVA.',
     // Backup code
-    backupLabel: '',
+    backupLabel: 'Codice di backup',
     // Authentication code
-    totpLabel: '',
+    totpLabel: 'Codice di autenticazione',
     // Verify and sign in
-    submit: '',
+    submit: 'Verifica e accedi',
     // Use my authenticator app instead
-    useApp: '',
+    useApp: 'Usa invece la mia app di autenticazione',
     // Use a backup code instead
-    useBackup: '',
+    useBackup: 'Usa invece un codice di backup',
   },
   twoFactor: {
     // Two-factor sign-in
-    title: '',
+    title: 'Accesso a due fattori',
     // Signing in also asks for a code from your authenticator app.
-    onDescription: '',
+    onDescription: 'All’accesso viene richiesto anche un codice dalla tua app di autenticazione.',
     // Ask for a code from an authenticator app each time you sign in.
-    offDescription: '',
+    offDescription: 'Richiedi un codice da un’app di autenticazione a ogni accesso.',
     // On
-    on: '',
+    on: 'Attivo',
     // Off
-    off: '',
+    off: 'Disattivato',
     // Could not start the set-up. Please try again.
-    startFailed: '',
+    startFailed: 'Impossibile avviare la configurazione. Riprova.',
     // Could not check that code. Please try again.
-    checkFailed: '',
+    checkFailed: 'Impossibile controllare quel codice. Riprova.',
     // Could not make new backup codes.
-    backupFailed: '',
+    backupFailed: 'Impossibile creare nuovi codici di backup.',
     // Two-factor sign-in is off.
-    disabled: '',
+    disabled: 'L’accesso a due fattori è disattivato.',
     // Done. Keep your backup codes safe.
-    done: '',
+    done: 'Fatto. Conserva i tuoi codici di backup in un luogo sicuro.',
     // Open an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…).
-    step1: '',
+    step1:
+      'Apri un’app di autenticazione (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…).',
     // Scan this code, or enter the key by hand.
-    step2: '',
+    step2: 'Scansiona questo codice oppure inserisci la chiave a mano.',
     // Type the 6-digit code the app shows.
-    step3: '',
+    step3: 'Digita il codice a 6 cifre mostrato dall’app.',
     // QR code for your authenticator app
-    qrLabel: '',
+    qrLabel: 'Codice QR per la tua app di autenticazione',
     // Key for manual entry
-    keyLabel: '',
+    keyLabel: 'Chiave per l’inserimento manuale',
     // Time-based, 6 digits, every 30 seconds.
-    keyHint: '',
+    keyHint: 'Basato sul tempo, 6 cifre, ogni 30 secondi.',
     // 6-digit code
-    codeLabel: '',
+    codeLabel: 'Codice a 6 cifre',
     // Turn on
-    turnOn: '',
+    turnOn: 'Attiva',
     // Your password
-    yourPassword: '',
+    yourPassword: 'La tua password',
     // A 6-digit code from your app, or one of your backup codes.
-    codeHint: '',
+    codeHint: 'Un codice a 6 cifre dalla tua app, oppure uno dei tuoi codici di backup.',
     // Please wait…
-    wait: '',
+    wait: 'Attendi…',
     // Continue
-    continue: '',
+    continue: 'Continua',
     // Make new backup codes
-    makeBackupCodes: '',
+    makeBackupCodes: 'Crea nuovi codici di backup',
     // Turn off two-factor
-    turnOff: '',
+    turnOff: 'Disattiva l’accesso a due fattori',
     // Turn off…
-    turnOffEllipsis: '',
+    turnOffEllipsis: 'Disattiva…',
     // Set up two-factor sign-in
-    setUp: '',
+    setUp: 'Configura l’accesso a due fattori',
     // Backup codes are available.
-    backupAvailable: '',
+    backupAvailable: 'I codici di backup sono disponibili.',
     // You have no backup codes left. Make new ones.
-    noBackupLeft: '',
+    noBackupLeft: 'Non hai più codici di backup. Creane di nuovi.',
     backupLeft: {
       // one: You have {count} unused backup code.
-      one: '',
+      one: 'Hai {count} codice di backup non utilizzato.',
       // other: You have {count} unused backup codes.
-      other: '',
+      other: 'Hai {count} codici di backup non utilizzati.',
     },
     // Add a password above first. Two-factor sign-in needs one, and it also lets you sign in with your email.
-    needPassword: '',
+    needPassword:
+      'Aggiungi prima una password qui sopra. L’accesso a due fattori ne richiede una e ti permette anche di accedere con la tua email.',
   },
   backupCodes: {
     // Save your backup codes
-    title: '',
+    title: 'Salva i tuoi codici di backup',
     // If you lose your phone, each of these codes lets you sign in once. They are shown only now: save them before you continue.
-    intro: '',
+    intro:
+      'Se perdi il telefono, ciascuno di questi codici ti permette di accedere una volta. Vengono mostrati solo adesso: salvali prima di continuare.',
     // Backup codes
-    listLabel: '',
+    listLabel: 'Codici di backup',
     // Copy codes
-    copy: '',
+    copy: 'Copia i codici',
     // Download as a file
-    download: '',
+    download: 'Scarica come file',
     // I have saved my backup codes
-    saved: '',
+    saved: 'Ho salvato i miei codici di backup',
     // Done
-    done: '',
+    done: 'Fatto',
     // Copied. Paste them somewhere safe, such as a password manager.
-    copied: '',
+    copied: 'Copiato. Incollali in un luogo sicuro, come un gestore di password.',
     // Could not copy automatically. Select the codes and copy them by hand.
-    copyFailed: '',
+    copyFailed: 'Impossibile copiare automaticamente. Seleziona i codici e copiali a mano.',
     // Saved as {file}. Keep it somewhere safe and private.
-    downloaded: '',
+    downloaded: 'Salvato come {file}. Conservalo in un luogo sicuro e privato.',
     // PDF NOVA backup codes for {email}
-    fileTitle: '',
+    fileTitle: 'Codici di backup PDF NOVA per {email}',
     // Each code works once. Keep this file somewhere safe and private.
-    fileNote: '',
+    fileNote: 'Ogni codice funziona una sola volta. Conserva questo file in un luogo sicuro e privato.',
   },
   sessions: {
     // No active sessions.
-    empty: '',
+    empty: 'Nessuna sessione attiva.',
     // This device
-    thisDevice: '',
+    thisDevice: 'Questo dispositivo',
     // Last active {when}
-    lastActive: '',
+    lastActive: 'Ultima attività {when}',
     // {browser} on {os}
-    deviceOn: '',
+    deviceOn: '{browser} su {os}',
     // Unknown device
-    unknownDevice: '',
+    unknownDevice: 'Dispositivo sconosciuto',
     // Sign out {device}
-    signOutDevice: '',
+    signOutDevice: 'Disconnetti {device}',
     // Active sessions
-    title: '',
+    title: 'Sessioni attive',
     // Browsers and devices that are signed in to your account.
-    description: '',
+    description: 'Browser e dispositivi connessi al tuo account.',
     // Sign out all other devices
-    signOutOthers: '',
+    signOutOthers: 'Disconnetti tutti gli altri dispositivi',
     // Could not sign out the other devices.
-    signOutOthersFailed: '',
+    signOutOthersFailed: 'Impossibile disconnettere gli altri dispositivi.',
     // “Last active” is updated about once a day.
-    updateNote: '',
+    updateNote: '“Ultima attività” viene aggiornata circa una volta al giorno.',
   },
   sessionLimit: {
     title: {
       // one: You already have {count} active session
-      one: '',
+      one: 'Hai già {count} sessione attiva',
       // other: You already have {count} active sessions
-      other: '',
+      other: 'Hai già {count} sessioni attive',
     },
     // You already have the maximum number of active sessions
-    titleUnknown: '',
+    titleUnknown: 'Hai già raggiunto il numero massimo di sessioni attive',
     intro: {
       // one: Your plan allows {count} device at once. Sign one out to continue.
-      one: '',
+      one: 'Il tuo piano consente {count} dispositivo alla volta. Disconnettine uno per continuare.',
       // other: Your plan allows {count} devices at once. Sign one out to continue.
-      other: '',
+      other: 'Il tuo piano consente {count} dispositivi alla volta. Disconnettine uno per continuare.',
     },
     // Your plan allows a limited number of devices at once. Sign one out to continue.
-    introUnknown: '',
+    introUnknown:
+      'Il tuo piano consente un numero limitato di dispositivi alla volta. Disconnettine uno per continuare.',
     // Signed out. Now sign in again.
-    freed: '',
+    freed: 'Disconnesso. Ora accedi di nuovo.',
     // Loading your sessions…
-    loading: '',
+    loading: 'Caricamento delle sessioni in corso…',
   },
   profile: {
     // Profile
-    title: '',
+    title: 'Profilo',
     // How you appear in PDF NOVA.
-    description: '',
+    description: 'Come appari in PDF NOVA.',
     // Could not save your name.
-    saveFailed: '',
+    saveFailed: 'Impossibile salvare il tuo nome.',
     // Saved.
-    saved: '',
+    saved: 'Salvato.',
     // Could not send the email.
-    resendFailed: '',
+    resendFailed: 'Impossibile inviare l’email.',
     // Verification email sent. Check your inbox.
-    resent: '',
+    resent: 'Email di verifica inviata. Controlla la tua posta in arrivo.',
     // Verified
-    verified: '',
+    verified: 'Verificato',
     // Not verified
-    notVerified: '',
+    notVerified: 'Non verificato',
     // Send the verification email again
-    resend: '',
+    resend: 'Invia di nuovo l’email di verifica',
     // Email verification is not available yet because this site cannot send email.
-    noMail: '',
+    noMail: 'La verifica dell’email non è ancora disponibile perché questo sito non può inviare email.',
     // Save name
-    save: '',
+    save: 'Salva il nome',
     // Saving…
-    saving: '',
+    saving: 'Salvataggio in corso…',
   },
   methods: {
     // Sign-in methods
-    title: '',
+    title: 'Metodi di accesso',
     // Ways you can sign in to this account.
-    description: '',
+    description: 'Modi in cui puoi accedere a questo account.',
     // Email and password
-    emailPassword: '',
+    emailPassword: 'Email e password',
     // Password
-    passwordBadge: '',
+    passwordBadge: 'Password',
     // Could not connect that account.
-    connectFailed: '',
+    connectFailed: 'Impossibile collegare quell’account.',
     // Could not disconnect that account.
-    disconnectFailed: '',
+    disconnectFailed: 'Impossibile scollegare quell’account.',
     // This is your only way to sign in
-    onlyOne: '',
+    onlyOne: 'Questo è l’unico modo che hai per accedere',
     // Disconnect {provider}
-    disconnectLabel: '',
+    disconnectLabel: 'Scollega {provider}',
     // Disconnect
-    disconnect: '',
+    disconnect: 'Scollega',
     // Disconnecting…
-    disconnecting: '',
+    disconnecting: 'Scollegamento in corso…',
     // Connect another account
-    connectAnother: '',
+    connectAnother: 'Collega un altro account',
     // Only an account with the same verified email address can be connected.
-    sameEmail: '',
+    sameEmail: 'Può essere collegato solo un account con lo stesso indirizzo email verificato.',
   },
   security: {
     // Security
-    title: '',
+    title: 'Sicurezza',
     // Password and sign-in protection.
-    description: '',
+    description: 'Protezione di password e accesso.',
     // Could not change the password.
-    changeFailed: '',
+    changeFailed: 'Impossibile cambiare la password.',
     // Password changed.
-    changed: '',
+    changed: 'Password cambiata.',
     // At least {min} characters. Avoid common passwords.
-    passwordHint: '',
+    passwordHint: 'Almeno {min} caratteri. Evita le password comuni.',
     // Sign out my other devices
-    signOutOthers: '',
+    signOutOthers: 'Disconnetti i miei altri dispositivi',
     // Changing…
-    changing: '',
+    changing: 'Modifica in corso…',
   },
   setPassword: {
     // Password added. You can now also sign in with your email.
-    added: '',
+    added: 'Password aggiunta. Ora puoi accedere anche con la tua email.',
     // You sign in with {via}, so this account has no password yet. Add one to also sign in with your email address.
-    intro: '',
+    intro:
+      'L’accesso avviene con {via}, quindi questo account non ha ancora una password. Aggiungine una per poter accedere anche con il tuo indirizzo email.',
     // a connected account
-    viaFallback: '',
+    viaFallback: 'un account collegato',
     // At least {min} characters. Avoid common passwords. For your security you need to have signed in within the last 10 minutes.
-    passwordHint: '',
+    passwordHint:
+      'Almeno {min} caratteri. Evita le password comuni. Per la tua sicurezza devi aver effettuato l’accesso negli ultimi 10 minuti.',
     // Add password
-    submit: '',
+    submit: 'Aggiungi password',
     // Adding…
-    pending: '',
+    pending: 'Aggiunta in corso…',
     // Verify your email address first (see “{resend}” in your profile), then come back to add a password.
-    verifyFirst: '',
+    verifyFirst:
+      'Verifica prima il tuo indirizzo email (vedi “{resend}” nel tuo profilo), poi torna qui per aggiungere una password.',
     // Adding a password needs a verified email address, and this site cannot send the verification email yet.
-    noMail: '',
+    noMail:
+      'Per aggiungere una password serve un indirizzo email verificato, e questo sito non può ancora inviare l’email di verifica.',
   },
   deleteAccount: {
     // Delete account
-    title: '',
+    title: 'Elimina account',
     // Permanently removes your account, sign-in methods and sessions. This cannot be undone.
-    description: '',
+    description:
+      'Rimuove in modo permanente il tuo account, i metodi di accesso e le sessioni. Questa azione non può essere annullata.',
     // Delete my account…
-    open: '',
+    open: 'Elimina il mio account…',
     // Delete this account?
-    dialogTitle: '',
+    dialogTitle: 'Eliminare questo account?',
     // This permanently deletes the account for {email}. You will be signed out everywhere. Files in your browser are not affected.
-    warning: '',
+    warning:
+      'Questo elimina in modo permanente l’account di {email}. Verrai disconnesso da tutti i dispositivi. I file nel tuo browser non vengono toccati.',
     // You signed in without a password. For your security this only works if you signed in within the last 10 minutes.
-    noPassword: '',
+    noPassword:
+      'Hai effettuato l’accesso senza password. Per la tua sicurezza questo funziona solo se hai effettuato l’accesso negli ultimi 10 minuti.',
     // Two-factor sign-in is on: a 6-digit code from your app, or one of your backup codes.
-    codeHint: '',
+    codeHint:
+      'L’accesso a due fattori è attivo: un codice a 6 cifre dalla tua app, oppure uno dei tuoi codici di backup.',
     // Deleting…
-    deleting: '',
+    deleting: 'Eliminazione in corso…',
     // Delete account
-    confirm: '',
+    confirm: 'Elimina account',
   },
 };
 

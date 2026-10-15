@@ -5,63 +5,64 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const cloudProcess: DeepPartial<WorkspaceMessages['cloud-process']> = {
   source: {
     // Source PDF
-    title: '',
+    title: 'PDF di origine',
     // Choose a PDF
-    choose: '',
+    choose: 'Scegli un PDF',
   },
   ocr: {
     // Recognize Text & Download
-    run: '',
+    run: 'Riconosci il testo e scarica',
     // Recognizing text…
-    step: '',
+    step: 'Riconoscimento del testo in corso…',
     // Options
-    options: '',
+    options: 'Opzioni',
     // Document languages (up to 3)
-    languages: '',
+    languages: 'Lingue del documento (fino a 3)',
     // Skip pages that already have text
-    skipText: '',
+    skipText: 'Salta le pagine che contengono già testo',
     // Only scanned pages are recognized; digital text is left untouched.
-    skipTextHint: '',
+    skipTextHint:
+      'Viene riconosciuto solo il testo delle pagine scansionate; il testo digitale non viene toccato.',
   },
   repair: {
     // Repair & Download
-    run: '',
+    run: 'Ripara e scarica',
     // Rebuilding the file…
-    step: '',
+    step: 'Ricostruzione del file in corso…',
   },
   languages: {
     // English
-    eng: '',
+    eng: 'Inglese',
     // German
-    deu: '',
+    deu: 'Tedesco',
     // French
-    fra: '',
+    fra: 'Francese',
     // Spanish
-    spa: '',
+    spa: 'Spagnolo',
     // Italian
-    ita: '',
+    ita: 'Italiano',
     // Portuguese
-    por: '',
+    por: 'Portoghese',
     // Dutch
-    nld: '',
+    nld: 'Olandese',
     // Polish
-    pol: '',
+    pol: 'Polacco',
     // Turkish
-    tur: '',
+    tur: 'Turco',
     // Russian
-    rus: '',
+    rus: 'Russo',
     // Ukrainian
-    ukr: '',
+    ukr: 'Ucraino',
     // Arabic
-    ara: '',
+    ara: 'Arabo',
     // Hindi
-    hin: '',
+    hin: 'Hindi',
     // Japanese
-    jpn: '',
+    jpn: 'Giapponese',
     // Korean
-    kor: '',
+    kor: 'Coreano',
     // Chinese (Simplified)
-    chi_sim: '',
+    chi_sim: 'Cinese (semplificato)',
   },
 };
 

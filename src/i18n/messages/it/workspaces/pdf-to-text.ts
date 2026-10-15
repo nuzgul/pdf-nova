@@ -5,41 +5,43 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const pdfToText: DeepPartial<WorkspaceMessages['pdf-to-text']> = {
   format: {
     // Output format
-    title: '',
+    title: 'Formato di output',
     // Format
-    label: '',
+    label: 'Formato',
     // Plain text
-    plain: '',
+    plain: 'Testo semplice',
     // Markdown
-    markdown: '',
+    markdown: 'Markdown',
     // Mark page breaks
-    pageBreaks: '',
+    pageBreaks: 'Segna le interruzioni di pagina',
     // Adds a separator before each page.
-    pageBreaksHint: '',
+    pageBreaksHint: 'Aggiunge un separatore prima di ogni pagina.',
     // Headings are detected from larger font sizes; bullets are converted to lists.
-    markdownHint: '',
+    markdownHint:
+      'I titoli vengono rilevati dai caratteri di dimensione maggiore; i punti elenco vengono convertiti in elenchi.',
   },
   // The text could not be extracted from this PDF.
-  failed: '',
+  failed: 'Non è stato possibile estrarre il testo da questo PDF.',
   // This PDF looks like a scan — its pages are images. Use OCR PDF to recognise the text first.
-  noText: '',
+  noText:
+    'Questo PDF sembra una scansione: le sue pagine sono immagini. Usa prima OCR PDF per riconoscere il testo.',
   result: {
     // Extracted text
-    title: '',
+    title: 'Testo estratto',
     // {pages} • {words}
-    summary: '',
+    summary: '{pages} • {words}',
     words: {
       // one: {count} word
-      one: '',
+      one: '{count} parola',
       // other: {count} words
-      other: '',
+      other: '{count} parole',
     },
     // Copy text
-    copy: '',
+    copy: 'Copia il testo',
     // Copied
-    copied: '',
+    copied: 'Copiato',
     // Download .{ext}
-    download: '',
+    download: 'Scarica .{ext}',
   },
 };
 

@@ -5,157 +5,159 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const dashboard: DeepPartial<WorkspaceMessages['dashboard']> = {
   meta: {
     // Dashboard
-    title: '',
+    title: 'Dashboard',
     // Your PDF NOVA workspace: recent tools, files open in this tab and quick actions.
-    description: '',
+    description:
+      'La tua area di lavoro PDF NOVA: strumenti recenti, file aperti in questa scheda e azioni rapide.',
   },
   // Workspace • This device
-  eyebrow: '',
+  eyebrow: 'Area di lavoro • Questo dispositivo',
   // Your PDF workspace
-  heading: '',
+  heading: 'La tua area di lavoro PDF',
   toolsReady: {
     // one: {count} in-browser tool ready • {zero} of your files uploaded by it
-    one: '',
+    one: '{count} strumento nel browser pronto • {zero} dei tuoi file caricati da questo strumento',
     // other: {count} in-browser tools ready • {zero} of your files uploaded by them
-    other: '',
+    other: '{count} strumenti nel browser pronti • {zero} dei tuoi file caricati da questi strumenti',
   },
   // 0 bytes
-  zeroBytes: '',
+  zeroBytes: '0 byte',
   // How files are handled
-  howFilesAreHandled: '',
+  howFilesAreHandled: 'Come vengono gestiti i file',
   // Settings
-  settings: '',
+  settings: 'Impostazioni',
   // Workspace status
-  status: '',
+  status: 'Stato dell’area di lavoro',
   // Browser tools
-  browserTools: '',
+  browserTools: 'Strumenti del browser',
   // ready
-  ready: '',
+  ready: 'pronti',
   // Run on this device
-  runOnDevice: '',
+  runOnDevice: 'Funzionano su questo dispositivo',
   // • no upload
-  noUpload: '',
+  noUpload: '• nessun caricamento',
   // Cloud services
-  cloudServices: '',
+  cloudServices: 'Servizi cloud',
   // of {total} on
-  servicesOn: '',
+  servicesOn: 'su {total} attivi',
   // Cloud service status
-  serviceStatus: '',
+  serviceStatus: 'Stato dei servizi cloud',
   capabilities: {
     // Office
-    conversion: '',
+    conversion: 'Office',
     // OCR
-    ocr: '',
+    ocr: 'OCR',
     // AI
-    ai: '',
+    ai: 'IA',
     // Security
-    'pdf-security': '',
+    'pdf-security': 'Sicurezza',
     // Repair
-    repair: '',
+    repair: 'Riparazione',
     // Signing
-    signing: '',
+    signing: 'Firma',
   },
   // (configured)
-  configured: '',
+  configured: '(configurato)',
   // (not configured)
-  notConfigured: '',
+  notConfigured: '(non configurato)',
   // Plan
-  plan: '',
+  plan: 'Piano',
   // Free
-  free: '',
+  free: 'Gratuito',
   // No account needed •
-  noAccountNeeded: '',
+  noAccountNeeded: 'Nessun account necessario •',
   // Compare plans
-  comparePlans: '',
+  comparePlans: 'Confronta i piani',
   // Quick actions:
-  quickActions: '',
+  quickActions: 'Azioni rapide:',
   actions: {
     // Images to PDF
-    imagesToPdf: '',
+    imagesToPdf: 'Da immagini a PDF',
     // Combine files
-    combine: '',
+    combine: 'Unisci file',
     // Shrink a PDF
-    shrink: '',
+    shrink: 'Riduci un PDF',
     // Clean metadata
-    cleanMetadata: '',
+    cleanMetadata: 'Pulisci i metadati',
   },
   // Popular tools
-  popularTools: '',
+  popularTools: 'Strumenti più usati',
   // • All run in your browser
-  allInBrowser: '',
+  allInBrowser: '• Tutti funzionano nel tuo browser',
   // Explore all {count} tools
-  exploreAll: '',
+  exploreAll: 'Esplora tutti i {count} strumenti',
   // Tool categories
-  categoriesLabel: '',
+  categoriesLabel: 'Categorie di strumenti',
   categoryTools: {
     // one: {count} tool • {ready} ready
-    one: '',
+    one: '{count} strumento • {ready} pronto',
     // other: {count} tools • {ready} ready
-    other: '',
+    other: '{count} strumenti • {ready} pronti',
   },
   dropzone: {
     // In-browser engine
-    engine: '',
+    engine: 'Motore nel browser',
     // PDF, JPG, PNG, WebP up to {max} MB
-    accepted: '',
+    accepted: 'PDF, JPG, PNG, WebP fino a {max} MB',
     // Drop a document to get started
-    title: '',
+    title: 'Trascina un documento per iniziare',
     // Files stay in your browser — choose what to do with them next.
-    intro: '',
+    intro: 'I file restano nel tuo browser — scegli poi cosa farne.',
     selected: {
       // one: {count} file selected
-      one: '',
+      one: '{count} file selezionato',
       // other: {count} files selected
-      other: '',
+      other: '{count} file selezionati',
     },
     // {size} • What would you like to do?
-    whatNext: '',
+    whatNext: '{size} • Cosa vuoi fare?',
     // Mixed PDFs and images can’t go to one tool — pick files of one type.
-    mixed: '',
+    mixed: 'PDF e immagini insieme non possono andare in uno stesso strumento: scegli file di un solo tipo.',
     // Choose different files
-    chooseOther: '',
+    chooseOther: 'Scegli altri file',
     // Browse files
-    browse: '',
+    browse: 'Sfoglia i file',
     // Please choose PDF or image files (JPG, PNG, WebP).
-    unsupported: '',
+    unsupported: 'Scegli file PDF o immagini (JPG, PNG, WebP).',
     // Files larger than {max} MB can’t be processed in the browser.
-    tooLarge: '',
+    tooLarge: 'I file più grandi di {max} MB non possono essere elaborati nel browser.',
   },
   memory: {
     // Files in this tab
-    title: '',
+    title: 'File in questa scheda',
     files: {
       // one: file
-      one: '',
+      one: 'file',
       // other: files
-      other: '',
+      other: 'file',
     },
     // {size} in memory
-    inMemory: '',
+    inMemory: '{size} in memoria',
     // Not uploaded
-    notUploaded: '',
+    notUploaded: 'Non caricato',
   },
   recent: {
     // Recently used tools
-    title: '',
+    title: 'Strumenti usati di recente',
     // On this device
-    onDevice: '',
+    onDevice: 'Su questo dispositivo',
     // No tools used yet
-    empty: '',
+    empty: 'Nessuno strumento usato finora',
     // History is turned off
-    off: '',
+    off: 'La cronologia è disattivata',
     // Tools you open will appear here. Only the tool name is remembered — never your files.
-    emptyHint: '',
+    emptyHint:
+      'Gli strumenti che apri compariranno qui. Viene ricordato solo il nome dello strumento, mai i tuoi file.',
     // Turn on “Remember recently used tools” in Settings to see them here.
-    offHint: '',
+    offHint: 'Attiva “Ricorda gli strumenti usati di recente” nelle Impostazioni per vederli qui.',
     remembered: {
       // one: {count} tool remembered in this browser
-      one: '',
+      one: '{count} strumento ricordato in questo browser',
       // other: {count} tools remembered in this browser
-      other: '',
+      other: '{count} strumenti ricordati in questo browser',
     },
     // Manage
-    manage: '',
+    manage: 'Gestisci',
   },
 };
 

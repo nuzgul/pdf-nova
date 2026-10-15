@@ -4,112 +4,115 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** it: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/translate.ts). Missing or '' keys fall back to English. */
 const translate: DeepPartial<WorkspaceMessages['translate']> = {
   // Choose a PDF
-  choose: '',
+  choose: 'Scegli un PDF',
   run: {
     translate: {
       // one: Translate {count} page into {language}
-      one: '',
+      one: 'Traduci {count} pagina in {language}',
       // other: Translate {count} pages into {language}
-      other: '',
+      other: 'Traduci {count} pagine in {language}',
     },
     // Translate again
-    again: '',
+    again: 'Traduci di nuovo',
     // Continue translating
-    continue: '',
+    continue: 'Continua la traduzione',
     progress: {
       // one: Translated {done} of {count} page…
-      one: '',
+      one: 'Pagine tradotte: {done} di {count}…',
       // other: Translated {done} of {count} pages…
-      other: '',
+      other: 'Pagine tradotte: {done} di {count}…',
     },
   },
   settings: {
     // Translation settings
-    title: '',
+    title: 'Impostazioni di traduzione',
     // Translate into
-    into: '',
+    into: 'Traduci in',
     // Translate from
-    from: '',
+    from: 'Traduci da',
     // Detect automatically
-    auto: '',
+    auto: 'Rileva automaticamente',
     // Pages
-    pages: '',
+    pages: 'Pagine',
     // Pages to translate
-    pagesToTranslate: '',
+    pagesToTranslate: 'Pagine da tradurre',
     // All pages ({count})
-    allPages: '',
+    allPages: 'Tutte le pagine ({count})',
     // All pages
-    allPagesNoCount: '',
+    allPagesNoCount: 'Tutte le pagine',
     // Custom range
-    range: '',
+    range: 'Intervallo personalizzato',
     // Page range
-    rangeLabel: '',
+    rangeLabel: 'Intervallo di pagine',
     // e.g. 1-{end}
-    rangeExample: '',
+    rangeExample: 'es. 1-{end}',
     // e.g. 1
-    rangeExampleOne: '',
+    rangeExampleOne: 'es. 1',
     // Pages {pages}
-    rangeHint: '',
+    rangeHint: 'Pagine {pages}',
     // {pages} with text • {characters}
-    withText: '',
+    withText: '{pages} con testo • {characters}',
     pagesWithText: {
       // one: {count} page
-      one: '',
+      one: '{count} pagina',
       // other: {count} pages
-      other: '',
+      other: '{count} pagine',
     },
     characters: {
       // one: {count} character
-      one: '',
+      one: '{count} carattere',
       // other: {count} characters
-      other: '',
+      other: '{count} caratteri',
     },
     // The text is read in your browser. Only that text — not the file — is sent to our AI provider (Anthropic) to translate it. Headings, paragraphs and lists are kept; the page layout, pictures and tables are not recreated. Machine translation can be wrong: have important documents checked by a qualified translator.
-    privacy: '',
+    privacy:
+      'Il testo viene letto nel tuo browser. Solo quel testo — non il file — viene inviato al nostro fornitore di IA (Anthropic) per tradurlo. Titoli, paragrafi ed elenchi vengono mantenuti; l’impaginazione, le immagini e le tabelle non vengono ricreate. La traduzione automatica può essere errata: fai verificare i documenti importanti da un traduttore qualificato.',
   },
   notices: {
     // {message} The pages already translated are kept — select “Continue translating” to finish.
-    partial: '',
+    partial:
+      '{message} Le pagine già tradotte vengono mantenute — seleziona “Continua la traduzione” per completare.',
     // The text of this PDF could not be read.
-    unreadable: '',
+    unreadable: 'Impossibile leggere il testo di questo PDF.',
     // No selectable text was found — these pages look like scans. Run {ocr} first, then translate the result.
-    scanned: '',
+    scanned:
+      'Non è stato trovato testo selezionabile: queste pagine sembrano scansioni. Esegui prima {ocr}, poi traduci il risultato.',
     // OCR PDF
-    scannedLink: '',
+    scannedLink: 'OCR PDF',
   },
   done: {
     // Translated into {language}
-    into: '',
+    into: 'Tradotto in {language}',
     // Translated from {source} into {language}
-    fromInto: '',
+    fromInto: 'Tradotto da {source} in {language}',
     // Download Word
-    downloadWord: '',
+    downloadWord: 'Scarica Word',
     // Download text
-    downloadText: '',
+    downloadText: 'Scarica il testo',
     // Copy
-    copy: '',
+    copy: 'Copia',
     // Copied
-    copied: '',
+    copied: 'Copiato',
     // Translation ({language})
-    docxTitle: '',
+    docxTitle: 'Traduzione ({language})',
   },
   review: {
     // Side-by-side review
-    title: '',
+    title: 'Revisione affiancata',
     // Reading the text on this device… {percent}%
-    reading: '',
+    reading: 'Lettura del testo su questo dispositivo… {percent}%',
     // Nothing to show.
-    nothing: '',
+    nothing: 'Niente da mostrare.',
     // Page {page}
-    page: '',
+    page: 'Pagina {page}',
     // Original
-    original: '',
+    original: 'Originale',
     // No text on this page.
-    noText: '',
+    noText: 'Nessun testo in questa pagina.',
     // Translating…
-    translating: '',
+    translating: 'Traduzione in corso…',
     // The translation appears here.
-    waiting: '',
+    waiting: 'La traduzione compare qui.',
   },
 };
 

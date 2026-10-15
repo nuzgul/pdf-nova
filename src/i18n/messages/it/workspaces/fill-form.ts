@@ -4,102 +4,105 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** it: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/fill-form.ts). Missing or '' keys fall back to English. */
 const fillForm: DeepPartial<WorkspaceMessages['fill-form']> = {
   // Choose a PDF form
-  chooseFile: '',
+  chooseFile: 'Scegli un modulo PDF',
   // Reading the form…
-  reading: '',
+  reading: 'Lettura del modulo in corso…',
   noFields: {
     // This is a dynamic (XFA) form
-    titleXfa: '',
+    titleXfa: 'Questo è un modulo dinamico (XFA)',
     // This PDF has no fillable fields
-    title: '',
+    title: 'Questo PDF non ha campi compilabili',
     // XFA forms need Adobe Acrobat or Reader to fill. They cannot be filled in the browser.
-    bodyXfa: '',
+    bodyXfa:
+      'I moduli XFA richiedono Adobe Acrobat o Reader per essere compilati. Non possono essere compilati nel browser.',
     // You can still type on it: add text boxes, check marks and a signature with Edit PDF.
-    body: '',
+    body: 'Puoi comunque scriverci sopra: aggiungi caselle di testo, segni di spunta e una firma con Modifica testo PDF.',
     // Open in Edit PDF
-    openEditor: '',
+    openEditor: 'Apri in Modifica testo PDF',
   },
   fields: {
     // Fields
-    title: '',
+    title: 'Campi',
     count: {
       // one: {count} field
-      one: '',
+      one: '{count} campo',
       // other: {count} fields
-      other: '',
+      other: '{count} campi',
     },
     // Form fields
-    label: '',
+    label: 'Campi del modulo',
     // Page {page}
-    page: '',
+    page: 'Pagina {page}',
     // Not placed on a page
-    unplaced: '',
+    unplaced: 'Non posizionato su una pagina',
     // (read-only)
-    readOnly: '',
+    readOnly: '(sola lettura)',
     // Clear
-    clear: '',
+    clear: 'Cancella',
     // {label}: signature field (use Sign PDF) — not filled here.
-    signature: '',
+    signature: '{label}: campo firma (usa Firma PDF) — non compilato qui.',
     // {label}: button — not filled here.
-    button: '',
+    button: '{label}: pulsante — non compilato qui.',
   },
   preview: {
     // Previous page
-    previous: '',
+    previous: 'Pagina precedente',
     // Next page
-    next: '',
+    next: 'Pagina successiva',
     // Page {page} of {count}
-    pageOf: '',
+    pageOf: 'Pagina {page} di {count}',
     // Click a field on the page to edit it
-    hint: '',
+    hint: 'Clicca su un campo nella pagina per modificarlo',
     // Page {page} with the current values
-    pageLabel: '',
+    pageLabel: 'Pagina {page} con i valori attuali',
     // Rendering the form…
-    rendering: '',
+    rendering: 'Rendering del modulo in corso…',
     // Preview unavailable.
-    unavailable: '',
+    unavailable: 'Anteprima non disponibile.',
   },
   save: {
     // Save
-    title: '',
+    title: 'Salva',
     // Save filled PDF
-    button: '',
+    button: 'Salva il PDF compilato',
     // Flatten the form
-    flatten: '',
+    flatten: 'Appiattisci il modulo',
     // Makes the answers part of the page so they can’t be changed. Fields are removed.
-    flattenHint: '',
+    flattenHint:
+      'Le risposte diventano parte della pagina e non possono più essere modificate. I campi vengono rimossi.',
     // This form also contains an XFA version. It is removed so every PDF app shows the values you enter.
-    xfaRemoved: '',
+    xfaRemoved:
+      'Questo modulo contiene anche una versione XFA. Viene rimossa in modo che ogni app PDF mostri i valori che inserisci.',
     missing: {
       // one: {count} required field still empty: {names}
-      one: '',
+      one: '{count} campo obbligatorio ancora vuoto: {names}',
       // other: {count} required fields still empty: {names}
-      other: '',
+      other: '{count} campi obbligatori ancora vuoti: {names}',
     },
     // Text is written in Helvetica (Latin characters). Signature fields: use Sign PDF.
-    note: '',
+    note: 'Il testo viene scritto in Helvetica (caratteri latini). Campi firma: usa Firma PDF.',
     // filled
-    suffix: '',
+    suffix: 'compilato',
   },
   steps: {
     // Filling the form…
-    filling: '',
+    filling: 'Compilazione del modulo in corso…',
     // Filling and flattening…
-    fillingFlatten: '',
+    fillingFlatten: 'Compilazione e appiattimento in corso…',
     // Checking the filled form…
-    checking: '',
+    checking: 'Verifica del modulo compilato in corso…',
     // The filled form could not be verified, so it was not saved.
-    unverified: '',
+    unverified: 'Non è stato possibile verificare il modulo compilato, quindi non è stato salvato.',
   },
   result: {
     filled: {
       // one: {count} field filled
-      one: '',
+      one: '{count} campo compilato',
       // other: {count} fields filled
-      other: '',
+      other: '{count} campi compilati',
     },
     // flattened
-    flattened: '',
+    flattened: 'appiattito',
   },
 };
 
