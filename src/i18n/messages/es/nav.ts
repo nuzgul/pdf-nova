@@ -1,125 +1,125 @@
 import type { DeepPartial } from '@/i18n/format';
 import type { Messages } from '../en';
 
-/** es: translate every '' — the English is in the comment above it (translator notes in ../en/nav.ts). Missing or '' keys fall back to English. */
 const nav: DeepPartial<Messages['nav']> = {
   items: {
     // Tools & Features
-    toolsFeatures: '',
+    toolsFeatures: 'Herramientas y funciones',
     // AI Copilot
-    aiCopilot: '',
+    aiCopilot: 'Copiloto de IA',
     // Convert
-    convert: '',
+    convert: 'Convertir',
     // Edit PDF
-    editPdf: '',
+    editPdf: 'Editar PDF',
     // Create PDF
-    createPdf: '',
+    createPdf: 'Crear PDF',
     // Pricing
-    pricing: '',
+    pricing: 'Precios',
     // Home Dashboard
-    homeDashboard: '',
+    homeDashboard: 'Panel de inicio',
     // Dashboard
-    dashboard: '',
+    dashboard: 'Panel',
     // PDF Studio
-    pdfStudio: '',
+    pdfStudio: 'Estudio PDF',
     // All Tools
-    allTools: '',
+    allTools: 'Todas las herramientas',
     // Files & Cloud
-    filesCloud: '',
+    filesCloud: 'Archivos y nube',
     // Merge PDF
-    mergePdf: '',
+    mergePdf: 'Unir PDF',
     // Split PDF
-    splitPdf: '',
+    splitPdf: 'Dividir PDF',
     // Compress PDF
-    compressPdf: '',
+    compressPdf: 'Comprimir PDF',
     // PDF to JPG
-    pdfToJpg: '',
+    pdfToJpg: 'PDF a JPG',
     // Image to PDF
-    imageToPdf: '',
+    imageToPdf: 'Imagen a PDF',
     // Organize Pages
-    organizePages: '',
+    organizePages: 'Organizar páginas',
     // Unlock PDF
-    unlockPdf: '',
+    unlockPdf: 'Desbloquear PDF',
     // Crop PDF
-    cropPdf: '',
+    cropPdf: 'Recortar PDF',
     // Account
-    account: '',
+    account: 'Cuenta',
     // Sign in or account
-    signInOrAccount: '',
+    signInOrAccount: 'Iniciar sesión o cuenta',
     // Subscription
-    subscription: '',
+    subscription: 'Suscripción',
     // Settings
-    settings: '',
+    settings: 'Ajustes',
     // PDF Editor
-    pdfEditor: '',
+    pdfEditor: 'Editor de PDF',
     // Ask PDF
-    askPdf: '',
+    askPdf: 'Preguntar al PDF',
     // AI Summarizer
-    aiSummarizer: '',
+    aiSummarizer: 'Resumen con IA',
     // PDF to Word
-    pdfToWord: '',
+    pdfToWord: 'PDF a Word',
     // Protect PDF
-    protectPdf: '',
+    protectPdf: 'Proteger PDF',
     // Redact PDF
-    redactPdf: '',
+    redactPdf: 'Censurar PDF',
     // Privacy & Files
-    privacyFiles: '',
+    privacyFiles: 'Privacidad y archivos',
     privacyPolicy: 'Política de privacidad',
     termsOfUse: 'Condiciones de uso',
     deleteAccount: 'Eliminar la cuenta',
   },
   // Primary
-  primary: '',
+  primary: 'Principal',
   // Try {brand}
-  tryBrand: '',
+  tryBrand: 'Probar {brand}',
   sections: {
     // Popular tools
-    popularTools: '',
+    popularTools: 'Herramientas populares',
     // Account
-    account: '',
+    account: 'Cuenta',
     // Workspace
-    workspace: '',
+    workspace: 'Espacio de trabajo',
     // Tools Studio
-    toolsStudio: '',
+    toolsStudio: 'Estudio de herramientas',
   },
   app: {
     // STUDIO
-    studio: '',
+    studio: 'ESTUDIO',
     // Workspace navigation
-    workspaceNav: '',
+    workspaceNav: 'Navegación del espacio de trabajo',
     // Core tools
-    coreTools: '',
+    coreTools: 'Herramientas principales',
     // Local
-    local: '',
+    local: 'Local',
     // Local tools keep files on this device
-    localNote: '',
+    localNote: 'Las herramientas locales mantienen los archivos en este dispositivo',
     // Search tools… (⌘K)
-    searchPlaceholder: '',
+    searchPlaceholder: 'Buscar herramientas… (⌘K)',
     // Local tools • Files stay on this device
-    localStatus: '',
+    localStatus: 'Herramientas locales • Los archivos permanecen en este dispositivo',
   },
   footer: {
     // Online PDF tools for editing, converting, organizing and understanding documents. Core tools run entirely in your browser.
-    about: '',
+    about:
+      'Herramientas PDF en línea para editar, convertir, organizar y comprender documentos. Las herramientas principales se ejecutan íntegramente en su navegador.',
     // Browser-based processing
-    browserProcessing: '',
+    browserProcessing: 'Procesamiento en el navegador',
     // No sign-up required
-    noSignUp: '',
+    noSignUp: 'No requiere registro',
     // © {year} {brand}. All rights reserved.
-    rights: '',
+    rights: '© {year} {brand}. Todos los derechos reservados.',
     // Core tools run locally in your browser
-    localNote: '',
+    localNote: 'Las herramientas principales se ejecutan localmente en su navegador',
     // Contact
-    contact: '',
+    contact: 'Contacto',
     // Support
-    support: '',
+    support: 'Soporte',
     columns: {
       // Workspace
-      workspace: '',
+      workspace: 'Espacio de trabajo',
       // Productivity
-      productivity: '',
+      productivity: 'Productividad',
       // Security & Legal
-      securityLegal: '',
+      securityLegal: 'Seguridad y legal',
     },
   },
 };

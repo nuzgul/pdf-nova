@@ -1,129 +1,128 @@
 import type { DeepPartial } from '@/i18n/format';
 import type { Messages } from '../../en';
 
-/** es: translate every '' — the English is in the comment above it (translator notes in ../en/client/workspace.ts). Missing or '' keys fall back to English. */
 const workspace: DeepPartial<Messages['client']['workspace']> = {
   skeleton: {
     // Loading tool
-    loading: '',
+    loading: 'Cargando la herramienta',
   },
   addFiles: {
     // Choose files
-    chooseFiles: '',
+    chooseFiles: 'Elegir archivos',
     // Choose a file
-    chooseFile: '',
+    chooseFile: 'Elegir un archivo',
     // or drop files here — up to {max} MB each
-    dropFilesHint: '',
+    dropFilesHint: 'o suelte los archivos aquí — hasta {max} MB cada uno',
     // or drop a file here — up to {max} MB each
-    dropFileHint: '',
+    dropFileHint: 'o suelte un archivo aquí — hasta {max} MB',
     // + Add Files from Computer
-    addFromComputer: '',
+    addFromComputer: '+ Añadir archivos desde el ordenador',
     // or drop files directly here
-    dropDirectlyHint: '',
+    dropDirectlyHint: 'o suelte los archivos directamente aquí',
   },
   processing: {
     // On this device
-    onDevice: '',
+    onDevice: 'En este dispositivo',
     // On our server
-    onServer: '',
+    onServer: 'En nuestro servidor',
     // Cancel
-    cancel: '',
+    cancel: 'Cancelar',
   },
   error: {
     // Dismiss
-    dismiss: '',
+    dismiss: 'Cerrar',
   },
   result: {
     // Your file is ready
-    title: '',
+    title: 'Su archivo está listo',
     // Download
-    download: '',
+    download: 'Descargar',
     // Download {name}
-    downloadFile: '',
+    downloadFile: 'Descargar {name}',
     // ({percent}% smaller)
-    smaller: '',
+    smaller: '({percent}% más pequeño)',
     // Use this file in another tool
-    useFileElsewhere: '',
+    useFileElsewhere: 'Usar este archivo en otra herramienta',
     // Use these files in another tool
-    useFilesElsewhere: '',
+    useFilesElsewhere: 'Usar estos archivos en otra herramienta',
     // SHA-256 checksum
-    checksumLabel: '',
+    checksumLabel: 'Suma de comprobación SHA-256',
     // Copy full checksum
-    copyChecksum: '',
+    copyChecksum: 'Copiar la suma de comprobación completa',
     // Copied
-    copied: '',
+    copied: 'Copiado',
     // Created on this device. Your files were not uploaded.
-    checksumNote: '',
+    checksumNote: 'Creado en este dispositivo. Sus archivos no se han subido.',
     // Start over
-    startOver: '',
+    startOver: 'Empezar de nuevo',
   },
   fileRow: {
     // Reading… • {size}
-    reading: '',
+    reading: 'Leyendo… • {size}',
     // Password-protected — unlock it first
-    encrypted: '',
+    encrypted: 'Protegido con contraseña: desbloquéelo primero',
     // Not a readable PDF
-    invalid: '',
+    invalid: 'No es un PDF legible',
     // {count} Page
-    pageOne: '',
+    pageOne: '{count} página',
     // {count} Pages
-    pageMany: '',
+    pageMany: '{count} páginas',
     // Reorder {name} (position {position}). Use arrow keys to move.
-    reorder: '',
+    reorder: 'Reordenar {name} (posición {position}). Use las teclas de flecha para moverlo.',
     // Remove {name}
-    removeLabel: '',
+    removeLabel: 'Quitar {name}',
     // Remove File
-    remove: '',
+    remove: 'Quitar archivo',
   },
   sourceFile: {
     // {count} Page
-    pageOne: '',
+    pageOne: '{count} página',
     // {count} Pages
-    pageMany: '',
+    pageMany: '{count} páginas',
     // Close Document: {name}
-    closeLabel: '',
+    closeLabel: 'Cerrar documento: {name}',
     // Close Document
-    close: '',
+    close: 'Cerrar documento',
     // This PDF is password-protected. Unlock it first, then open it here.
-    encrypted: '',
+    encrypted: 'Este PDF está protegido con contraseña. Desbloquéelo primero y luego ábralo aquí.',
     // This file could not be read as a PDF. It may be damaged.
-    invalid: '',
+    invalid: 'No se ha podido leer este archivo como PDF. Puede que esté dañado.',
   },
   pageGrid: {
     // Page {number}
-    page: '',
+    page: 'Página {number}',
     // p. {number}
-    pageShort: '',
+    pageShort: 'p. {number}',
     // Excluded
-    excluded: '',
+    excluded: 'Excluida',
   },
   pageThumbnail: {
     // Preview unavailable
-    previewUnavailable: '',
+    previewUnavailable: 'Vista previa no disponible',
   },
   stampPreview: {
     // Preview of page {number}
-    previewOf: '',
+    previewOf: 'Vista previa de la página {number}',
     // Previous page
-    previousPage: '',
+    previousPage: 'Página anterior',
     // Next page
-    nextPage: '',
+    nextPage: 'Página siguiente',
     // Page {page} of {total}
-    pageOf: '',
+    pageOf: 'Página {page} de {total}',
   },
   task: {
     // Preparing…
-    preparing: '',
+    preparing: 'Preparando…',
     // Something went wrong while processing your file. Please try again.
-    genericError: '',
+    genericError: 'Algo ha salido mal al procesar su archivo. Inténtelo de nuevo.',
   },
   files: {
     // Only PDF files can be added here.
-    onlyPdf: '',
+    onlyPdf: 'Aquí solo se pueden añadir archivos PDF.',
     // Only JPG, PNG, WebP, GIF and BMP images can be added here.
-    onlyImages: '',
+    onlyImages: 'Aquí solo se pueden añadir imágenes JPG, PNG, WebP, GIF y BMP.',
     // Files over {max} MB can't be processed in the browser.
-    tooLarge: '',
+    tooLarge: 'Los archivos de más de {max} MB no se pueden procesar en el navegador.',
   },
 };
 
