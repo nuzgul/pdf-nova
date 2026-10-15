@@ -23,10 +23,16 @@ import { useSortable } from '@/features/workspace/useSortable';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/merge';
+import { fmtNodes } from '@/i18n/nodes';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
 import { formatIndices } from '@/lib/pdf/ranges';
-import { baseName, formatBytes, pluralize } from '@/lib/utils/format';
+import { baseName, formatBytes } from '@/lib/utils/format';
 import { MergeCollation } from './MergeCollation';
 import { buildPlan } from './plan';
 
@@ -34,6 +40,9 @@ type PageSize = 'original' | 'a4' | 'letter';
 
 /** Merge PDF — Stitch "Merge & Collate Studio" (aec27eb65725490fad8d1e1feb8ec8c8). */
 export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('merge', en);
+  const count = (message: Parameters<typeof plural>[1], n: number) => plural(locale, message, n);
   const { files, add, remove, clear, move, sort, reverse, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -46,7 +55,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
   const [bookmarks, setBookmarks] = useState(true);
   const [pageNumbers, setPageNumbers] = useState(false);
   const [pageSize, setPageSize] = useState<PageSize>('original');
-  const [name, setName] = useState('merged');
+  const [name, setName] = useState(t.settings.defaultName);
   const task = useTask<{ files: ResultFile[]; checksum: string }>();
 
   const ready = files.filter((f) => f.status === 'ready');
@@ -71,8 +80,8 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
 
   async function merge() {
     await task.run(async (step, signal) => {
-      if (totalPages === 0) throw new UserFacingError('Add at least one PDF with pages to merge.');
-      step('Reading files…');
+      if (totalPages === 0) throw new UserFacingError(t.steps.noPages);
+      step(t.steps.reading);
       const inputs = await Promise.all(
         plans.map(async (plan) => ({
           bytes: await fileBytes(plan.file.file),
@@ -81,25 +90,25 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
           title: baseName(plan.file.file.name),
         })),
       );
-      step(`Merging ${pluralize(totalPages, 'page')}…`);
+      step(fmt(t.steps.merging, { pages: count(t.settings.pages, totalPages) }));
       let bytes = await runPdfTask('merge', inputs, { bookmarks });
       if (pageSize !== 'original') {
-        step('Standardising page size…');
+        step(t.steps.resizing);
         bytes = await runPdfTask('resize', bytes, { size: pageSize });
       }
       if (pageNumbers) {
-        step('Adding page numbers…');
+        step(t.steps.numbering);
         bytes = await runPdfTask('pageNumbers', bytes, {
           position: 'bottom-center',
-          format: 'Page {n} of {total}',
+          format: t.settings.stamp,
         });
       }
-      step('Finishing…');
+      step(t.steps.finishing);
       const checksum = await sha256Hex(bytes);
       const file = {
-        name: outputName(name, 'pdf', 'merged'),
+        name: outputName(name, 'pdf', t.settings.defaultName),
         blob: pdfBlob(bytes),
-        detail: pluralize(totalPages, 'page'),
+        detail: count(t.settings.pages, totalPages),
       };
       if (signal.aborted) return undefined as never;
       await commitActiveDocument(new File([file.blob], file.name, { type: 'application/pdf' }), slug);
@@ -122,18 +131,18 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
       <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
         <div className="flex items-center gap-3 rounded-xl bg-surface-container-low px-3 py-1.5 shadow-sm">
           <div className="flex flex-col">
-            <SectionLabel>Output file</SectionLabel>
+            <SectionLabel>{t.summary.outputFile}</SectionLabel>
             <span className="max-w-[280px] truncate text-title-sm text-on-surface">
-              {outputName(name, 'pdf', 'merged')}
+              {outputName(name, 'pdf', t.settings.defaultName)}
             </span>
           </div>
           <div className="h-8 w-px bg-surface-container-high" aria-hidden="true" />
-          <div className="text-right">
+          <div className="text-end">
             <span className="text-label-md font-semibold text-primary">
-              {pluralize(ready.length, 'File')} • {pluralize(totalPages, 'Page')}
+              {count(t.summary.files, ready.length)} • {count(t.summary.pages, totalPages)}
             </span>
             <span className="block text-label-sm text-on-surface-variant">
-              {formatBytes(totalBytes)} input
+              {fmt(t.summary.input, { size: formatBytes(totalBytes, locale) })}
             </span>
           </div>
         </div>
@@ -143,21 +152,21 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
         {/* Column 1 — Source files */}
         <div className="flex flex-col gap-3 lg:col-span-3">
           <StudioPanel
-            title="Source Files"
+            title={t.sources.title}
             icon={ic_folder_zip}
-            badge={<CountChip>{pluralize(files.length, 'item')}</CountChip>}
+            badge={<CountChip>{count(t.sources.items, files.length)}</CountChip>}
           >
             <AddFilesZone accept={accept} multiple onFiles={add} />
             {rejected && <ErrorNotice message={rejected} onDismiss={dismissRejected} />}
             {files.length > 0 && (
               <>
                 <div className="flex items-center justify-between gap-1.5 pt-1.5">
-                  <SectionLabel>Sort &amp; Organize</SectionLabel>
+                  <SectionLabel>{t.sources.sortHeading}</SectionLabel>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      title="Sort alphabetically"
-                      aria-label="Sort alphabetically"
+                      title={t.sources.sortByName}
+                      aria-label={t.sources.sortByName}
                       onClick={() =>
                         sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true }))
                       }
@@ -167,8 +176,8 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                     </button>
                     <button
                       type="button"
-                      title="Sort by date modified"
-                      aria-label="Sort by date modified"
+                      title={t.sources.sortByDate}
+                      aria-label={t.sources.sortByDate}
                       onClick={() => sort((a, b) => a.file.lastModified - b.file.lastModified)}
                       className="rounded p-1 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
                     >
@@ -176,8 +185,8 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                     </button>
                     <button
                       type="button"
-                      title="Reverse order"
-                      aria-label="Reverse order"
+                      title={t.sources.reverse}
+                      aria-label={t.sources.reverse}
                       onClick={reverse}
                       className="rounded p-1 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
                     >
@@ -185,8 +194,8 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                     </button>
                     <button
                       type="button"
-                      title="Remove all files"
-                      aria-label="Remove all files"
+                      title={t.sources.removeAll}
+                      aria-label={t.sources.removeAll}
                       onClick={startOver}
                       className="rounded p-1 text-error transition-colors hover:bg-surface-container-high hover:text-on-error-container"
                     >
@@ -194,7 +203,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                     </button>
                   </div>
                 </div>
-                <ul className="flex flex-col gap-1.5" aria-label="Files to merge, in order">
+                <ul className="flex flex-col gap-1.5" aria-label={t.sources.listLabel}>
                   {files.map((f, i) => (
                     <FileRow
                       key={f.id}
@@ -209,21 +218,21 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                 </ul>
                 {problems.length > 0 && (
                   <p className="text-body-sm text-amber-800">
-                    {pluralize(problems.length, 'file')} can&apos;t be merged and will be skipped.
+                    {count(t.sources.skipped, problems.length)}
                     {problems.some((p) => p.status === 'encrypted') && (
                       <>
                         {' '}
                         <Link href="/unlock-pdf" className="font-semibold underline">
-                          Unlock PDF
+                          {t.sources.unlockLink}
                         </Link>
                       </>
                     )}
                   </p>
                 )}
                 <div className="flex items-center justify-between rounded-lg bg-surface-container-low p-2">
-                  <span className="text-label-sm text-on-surface-variant">Memory footprint</span>
+                  <span className="text-label-sm text-on-surface-variant">{t.sources.memory}</span>
                   <span className="text-label-sm font-semibold text-on-surface">
-                    {formatBytes(totalBytes)} in this tab
+                    {fmt(t.sources.inThisTab, { size: formatBytes(totalBytes, locale) })}
                   </span>
                 </div>
               </>
@@ -240,8 +249,8 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple
                 onFiles={add}
-                label="Choose PDF files"
-                hint={loading ? 'Reading your files…' : 'or drop them here — they stay on your device'}
+                label={t.empty.choose}
+                hint={loading ? t.empty.reading : t.empty.hint}
               />
             </div>
           ) : (
@@ -275,15 +284,18 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
               <SvgIcon d={ic_layers} size={22} />
             </span>
             <p className="flex-1 text-body-sm text-on-surface-variant">
-              Merging scans? Clean them up first with{' '}
-              <Link href="/remove-blank-pages" className="font-semibold text-primary hover:underline">
-                Remove Blank Pages
-              </Link>{' '}
-              or fix sideways pages with{' '}
-              <Link href="/rotate-pdf" className="font-semibold text-primary hover:underline">
-                Rotate PDF
-              </Link>
-              .
+              {fmtNodes(t.tip, {
+                removeBlank: (
+                  <Link href="/remove-blank-pages" className="font-semibold text-primary hover:underline">
+                    {t.tipRemoveBlank}
+                  </Link>
+                ),
+                rotate: (
+                  <Link href="/rotate-pdf" className="font-semibold text-primary hover:underline">
+                    {t.tipRotate}
+                  </Link>
+                ),
+              })}
             </p>
           </div>
         </div>
@@ -291,50 +303,48 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
         {/* Column 3 — Assembly settings + export */}
         <div className="flex flex-col gap-3 lg:col-span-3">
           <StudioPanel
-            title="Assembly Settings"
+            title={t.settings.title}
             icon={ic_settings_suggest}
             badge={
               <span className="rounded bg-tertiary/10 px-2 py-0.5 text-label-sm font-semibold text-tertiary">
-                Local
+                {t.settings.local}
               </span>
             }
           >
             <div className="flex flex-col gap-2">
-              <SectionLabel>Navigation</SectionLabel>
+              <SectionLabel>{t.settings.navigation}</SectionLabel>
               <CheckboxSetting
                 checked={bookmarks}
                 onChange={setBookmarks}
-                title="Add bookmarks for each file"
-                description="Creates a clickable bookmark at the start of every merged document, named after the file."
+                title={t.settings.bookmarks}
+                description={t.settings.bookmarksHint}
               />
             </div>
             <div className="flex flex-col gap-2 pt-1.5">
-              <SectionLabel>Page normalization</SectionLabel>
+              <SectionLabel>{t.settings.normalization}</SectionLabel>
               <CheckboxSetting
                 checked={pageNumbers}
                 onChange={setPageNumbers}
-                title="Continuous page numbers"
-                description={`Stamps “Page X of ${totalPages || 'N'}” at the bottom centre of every page.`}
+                title={t.settings.pageNumbers}
+                description={fmt(t.settings.pageNumbersHint, { total: totalPages || 'N' })}
               />
               <SelectSetting<PageSize>
-                label="Page size"
+                label={t.settings.pageSize}
                 value={pageSize}
                 onChange={setPageSize}
                 options={[
-                  { value: 'original', label: 'Keep original page sizes' },
-                  { value: 'a4', label: 'Standardize to A4 (210 × 297 mm)' },
-                  { value: 'letter', label: 'Standardize to US Letter (8.5 × 11 in)' },
+                  { value: 'original', label: t.settings.sizeOriginal },
+                  { value: 'a4', label: t.settings.sizeA4 },
+                  { value: 'letter', label: t.settings.sizeLetter },
                 ]}
               />
             </div>
             <div className="flex flex-col gap-2 pt-1.5">
-              <SectionLabel>Output</SectionLabel>
-              <TextSetting label="File name" value={name} onChange={setName} suffix=".pdf" />
+              <SectionLabel>{t.settings.output}</SectionLabel>
+              <TextSetting label={t.settings.fileName} value={name} onChange={setName} suffix=".pdf" />
               <div className="flex flex-col gap-1 rounded-lg bg-surface-container-low p-2">
-                <span className="text-label-md font-semibold text-on-surface">Lossless page copy</span>
-                <p className="text-body-sm text-on-surface-variant">
-                  Pages are copied exactly — text stays selectable and images keep their quality.
-                </p>
+                <span className="text-label-md font-semibold text-on-surface">{t.settings.lossless}</span>
+                <p className="text-body-sm text-on-surface-variant">{t.settings.losslessHint}</p>
               </div>
             </div>
 
@@ -346,7 +356,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
             )}
             {task.state.status === 'done' ? (
               <ResultCard
-                title="Merged PDF downloaded"
+                title={t.settings.resultTitle}
                 files={task.state.result.files}
                 checksum={task.state.result.checksum}
                 onDownload={(f) => downloadBlob(f.blob, f.name)}
@@ -361,14 +371,17 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                   className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md transition-all hover:bg-on-primary-fixed-variant hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <SvgIcon d={ic_layers} size={20} />
-                  Merge &amp; Download PDF
+                  {t.settings.run}
                 </button>
                 <p className="text-center text-body-sm text-on-surface-variant">
                   {ready.length === 0
-                    ? 'Add PDF files to get started.'
+                    ? t.settings.addFiles
                     : ready.length === 1
-                      ? 'Add another PDF to combine, or export this one with your settings.'
-                      : `${pluralize(totalPages, 'page')} from ${pluralize(ready.length, 'file')} will be merged.`}
+                      ? t.settings.addAnother
+                      : fmt(t.settings.willMerge, {
+                          pages: count(t.settings.pages, totalPages),
+                          files: count(t.settings.files, ready.length),
+                        })}
                 </p>
               </div>
             )}

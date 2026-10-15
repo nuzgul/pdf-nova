@@ -2,6 +2,9 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ic_check } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/editor';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import type { EmbeddedFont, FontFamily } from '@/lib/pdf/editor-model';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
@@ -16,6 +19,7 @@ import {
   type PickerRow,
 } from './font-picker';
 import type { FontChoice } from './font-resolver';
+import { fontErrorText } from './messages';
 
 /** A font of the document picked in the list: the face it is written with (see documentFontChoice). */
 export interface DocumentFontPick {
@@ -77,7 +81,7 @@ function FontRow({
       aria-current={selected ? 'true' : undefined}
       onClick={() => onPick(row)}
       className={cn(
-        'block w-full rounded p-2 text-left outline-none hover:bg-primary-fixed focus-visible:ring-2 focus-visible:ring-primary-container',
+        'block w-full rounded p-2 text-start outline-none hover:bg-primary-fixed focus-visible:ring-2 focus-visible:ring-primary-container',
         selected && 'bg-surface-container-low',
       )}
     >
@@ -127,6 +131,7 @@ export function FontLibrary({
     onPick: (pick: DocumentFontPick) => void;
   };
 }) {
+  const t = useWorkspaceMessages('editor', en);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
@@ -146,6 +151,7 @@ export function FontLibrary({
         recent: recentFonts(),
         standard: !!standard,
         query: search,
+        messages: t.fonts,
       })
     : [];
   const selected = selectedKey(value, standard?.selected, documentFonts?.exactId);
@@ -161,7 +167,7 @@ export function FontLibrary({
       else if (row.kind === 'standard') standard?.onPick(row.name as FontFamily);
       else {
         const source = documentFonts?.fonts?.find((f) => `doc:${f.id}` === row.key);
-        if (!source || !documentFonts) throw new Error('This font is no longer in the document.');
+        if (!source || !documentFonts) throw new Error(en.fontErrors.notInDocument);
         const { font, choice } = documentFontChoice(source, documentFonts.text, uploadedFonts());
         const face =
           choice.source === 'library'
@@ -175,7 +181,7 @@ export function FontLibrary({
       rememberFont(key);
       setOpen(false);
     } catch (e) {
-      setError((e as Error).message);
+      setError(fontErrorText((e as Error).message, t.fontErrors));
     } finally {
       setBusy(false);
     }
@@ -207,9 +213,11 @@ export function FontLibrary({
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls={open ? `${id}-panel` : undefined}
-        className="flex w-full items-center justify-between gap-2 rounded-lg bg-surface-container-low px-3 py-2 text-left text-on-surface transition-colors hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:outline-none"
+        className="flex w-full items-center justify-between gap-2 rounded-lg bg-surface-container-low px-3 py-2 text-start text-on-surface transition-colors hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:outline-none"
       >
-        <span className="truncate">Font Library{label ? `: ${label}` : value ? `: ${value.name}` : ''}</span>
+        <span className="truncate">
+          {label || value ? fmt(t.fonts.libraryWith, { font: label || value!.name }) : t.fonts.library}
+        </span>
         <span
           aria-hidden="true"
           className={open ? 'rotate-180 transition-transform' : 'transition-transform'}
@@ -226,8 +234,8 @@ export function FontLibrary({
         >
           <input
             ref={searchBox}
-            aria-label="Search fonts"
-            placeholder="Search fonts…"
+            aria-label={t.fonts.searchLabel}
+            placeholder={t.fonts.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded bg-surface-container-low p-2 text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
@@ -251,17 +259,19 @@ export function FontLibrary({
               </div>
             ))}
             {!groups.length && (
-              <p className="p-2 text-body-sm text-on-surface-variant">No fonts match “{search.trim()}”.</p>
+              <p className="p-2 text-body-sm text-on-surface-variant">
+                {fmt(t.fonts.noMatch, { query: search.trim() })}
+              </p>
             )}
           </div>
           <label className="flex gap-2 text-[11px] text-on-surface">
-            <input type="checkbox" checked={licensed} onChange={(e) => setLicensed(e.target.checked)} />I have
-            permission to embed my uploaded font in PDFs.
+            <input type="checkbox" checked={licensed} onChange={(e) => setLicensed(e.target.checked)} />
+            {t.fonts.licensed}
           </label>
           <label className="mt-2 block text-on-surface">
-            Upload Font
+            {t.fonts.upload}
             <input
-              aria-label="Upload Font"
+              aria-label={t.fonts.upload}
               disabled={!licensed || busy}
               type="file"
               accept=".ttf,.otf,.woff,.woff2"
@@ -277,20 +287,17 @@ export function FontLibrary({
                   rememberFont(`up:${font.id}`);
                   setOpen(false);
                 } catch (e) {
-                  setError((e as Error).message);
+                  setError(fontErrorText((e as Error).message, t.fontErrors));
                 } finally {
                   setBusy(false);
                 }
               }}
             />
           </label>
-          <p className="mt-2 text-[11px] text-on-surface-variant">
-            TTF, OTF, WOFF or WOFF2, up to 5 MB. Fonts load on demand. Uploaded fonts stay on this device and
-            are embedded in exported PDFs.
-          </p>
+          <p className="mt-2 text-[11px] text-on-surface-variant">{t.fonts.uploadHint}</p>
         </div>
       )}
-      {busy && <p role="status">Loading font…</p>}
+      {busy && <p role="status">{t.fonts.loading}</p>}
       {error && (
         <p role="alert" className="text-error">
           {error}

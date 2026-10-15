@@ -34,7 +34,7 @@ export async function runProcessing<Op extends ProcessingOperation>(
 ): Promise<Uint8Array> {
   const env = getServerEnv();
   if (!env.PROCESSING_SERVICE_URL) {
-    throw new ApiError('NOT_CONFIGURED', 'This tool needs the processing service, which is not set up.');
+    throw new ApiError('NOT_CONFIGURED', 'api.processingNotConfigured');
   }
   const form = new FormData();
   form.append('file', new Blob([pdf as BlobPart], { type: 'application/pdf' }), 'document.pdf');
@@ -56,10 +56,11 @@ export async function runProcessing<Op extends ProcessingOperation>(
   // Pass through the worker's user-facing error for expected failures (wrong password, etc.).
   const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
   if (res.status === 400 || res.status === 422) {
-    throw new ApiError('BAD_REQUEST', body?.error?.message ?? 'The file could not be processed.');
+    throw body?.error?.message
+      ? new ApiError('BAD_REQUEST', { text: body.error.message })
+      : new ApiError('BAD_REQUEST', 'api.processingFailed');
   }
-  if (res.status === 429)
-    throw new ApiError('RATE_LIMITED', 'The processing service is busy. Try again shortly.');
+  if (res.status === 429) throw new ApiError('RATE_LIMITED', 'api.processingBusy');
   console.error(`[processing] ${operation} failed with HTTP ${res.status}`);
-  throw new ApiError('PROVIDER_ERROR', 'The processing service could not handle this file.');
+  throw new ApiError('PROVIDER_ERROR', 'api.processingError');
 }

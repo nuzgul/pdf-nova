@@ -154,17 +154,23 @@ export function pushRecent(list: readonly string[], hex: string, max = 8): strin
  * Theme swatches: the PDF NOVA design tokens (src/styles/tokens.css, kept in
  * sync by color.test.ts).
  */
-export const THEME_COLORS: readonly { name: string; token: string; hex: string }[] = [
-  { name: 'Obsidian', token: '--color-obsidian', hex: '#121114' },
-  { name: 'Ink', token: '--color-on-surface', hex: '#1b1c1a' },
-  { name: 'Graphite', token: '--color-secondary', hex: '#605d61' },
-  { name: 'Mineral', token: '--color-tertiary', hex: '#534e47' },
-  { name: 'Clay', token: '--color-outline', hex: '#906f6b' },
-  { name: 'Vermilion', token: '--color-primary', hex: '#a3000a' },
-  { name: 'Signal red', token: '--color-primary-container', hex: '#c9201d' },
-  { name: 'Blush', token: '--color-primary-fixed', hex: '#ffdad5' },
-  { name: 'Bone', token: '--color-tertiary-fixed', hex: '#e9e1d7' },
-  { name: 'Mist', token: '--color-secondary-container', hex: '#e3dee2' },
-  { name: 'Alabaster', token: '--color-background', hex: '#fbf9f6' },
-  { name: 'White', token: '--color-surface-container-lowest', hex: '#ffffff' },
+export const THEME_COLORS: readonly {
+  /** English name, and the key of the translated name (`colors.themeNames` of the editor strings). */
+  name: string;
+  key: string;
+  token: string;
+  hex: string;
+}[] = [
+  { name: 'Obsidian', key: 'obsidian', token: '--color-obsidian', hex: '#121114' },
+  { name: 'Ink', key: 'ink', token: '--color-on-surface', hex: '#1b1c1a' },
+  { name: 'Graphite', key: 'graphite', token: '--color-secondary', hex: '#605d61' },
+  { name: 'Mineral', key: 'mineral', token: '--color-tertiary', hex: '#534e47' },
+  { name: 'Clay', key: 'clay', token: '--color-outline', hex: '#906f6b' },
+  { name: 'Vermilion', key: 'vermilion', token: '--color-primary', hex: '#a3000a' },
+  { name: 'Signal red', key: 'signalRed', token: '--color-primary-container', hex: '#c9201d' },
+  { name: 'Blush', key: 'blush', token: '--color-primary-fixed', hex: '#ffdad5' },
+  { name: 'Bone', key: 'bone', token: '--color-tertiary-fixed', hex: '#e9e1d7' },
+  { name: 'Mist', key: 'mist', token: '--color-secondary-container', hex: '#e3dee2' },
+  { name: 'Alabaster', key: 'alabaster', token: '--color-background', hex: '#fbf9f6' },
+  { name: 'White', key: 'white', token: '--color-surface-container-lowest', hex: '#ffffff' },
 ];

@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { WorkspaceSkeleton } from '@/features/tools/components/WorkspaceSkeleton';
+import { useI18n } from '@/i18n/client';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { getActiveDocument, restoreDocumentSession } from '@/lib/files/document-session';
 import { handOffFiles, hasHandedOffFiles } from '@/lib/files/handoff';
@@ -18,6 +19,8 @@ const EditorWorkspace = dynamic(loadEditor, { loading: () => <WorkspaceSkeleton 
  * and pointing at the drop area starts the download early. Same markup as EditorWorkspace's empty state.
  */
 export default function EditorEntry(props: WorkspaceProps) {
+  // The shared label: the editor's own strings load with the editor, not with this empty state.
+  const { m } = useI18n();
   const [state, setState] = useState<'checking' | 'empty' | 'editor'>('checking');
 
   useEffect(() => {
@@ -43,7 +46,7 @@ export default function EditorEntry(props: WorkspaceProps) {
           variant="hero"
           accept={props.accept}
           multiple={false}
-          label="Choose a PDF"
+          label={m.ui.quickStart.choosePdf}
           onFiles={(files) => {
             if (!files?.length) return;
             handOffFiles(props.slug, Array.from(files));

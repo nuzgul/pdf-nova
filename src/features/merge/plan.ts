@@ -1,11 +1,12 @@
-import { parseRanges, rangesToIndices } from '@/lib/pdf/ranges';
+import { PageRangeError, parseRanges, rangesToIndices } from '@/lib/pdf/ranges';
 import type { WorkFile } from '@/features/workspace/useWorkFiles';
 
 /** Per-document merge plan derived from the user's range text and rotations. */
 export interface DocPlan {
   file: WorkFile;
   rangeText: string;
-  rangeError: string | null;
+  /** Shown with errorText(). */
+  rangeError: PageRangeError | null;
   /** 0-based page indices to include, in order. */
   pages: number[];
   /** Extra clockwise rotation per source page index. */
@@ -25,6 +26,7 @@ export function buildPlan(file: WorkFile, rangeText: string, rotations: Record<n
       rotations,
     };
   } catch (err) {
-    return { file, rangeText, rangeError: (err as Error).message, pages: all, rotations };
+    if (!(err instanceof PageRangeError)) throw err;
+    return { file, rangeText, rangeError: err, pages: all, rotations };
   }
 }

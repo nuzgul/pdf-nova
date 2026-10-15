@@ -151,7 +151,8 @@ export function ResultCard({
   /** Line under the checksum; override for cloud tools, where files were uploaded. */
   checksumNote?: string;
 }) {
-  const t = useI18n().m.workspace.result;
+  const { locale, m } = useI18n();
+  const t = m.workspace.result;
   const total = files.reduce((n, f) => n + f.blob.size, 0);
   const [copied, setCopied] = useState(false);
   const pathname = usePathname();
@@ -186,7 +187,7 @@ export function ResultCard({
                 {f.name}
               </span>
               <span className="text-label-sm text-on-surface-variant">
-                {formatBytes(f.blob.size)}
+                {formatBytes(f.blob.size, locale)}
                 {f.detail ? ` • ${f.detail}` : ''}
               </span>
             </span>
@@ -203,7 +204,8 @@ export function ResultCard({
       </ul>
       {originalSize !== undefined && (
         <p className="text-label-sm text-on-surface-variant">
-          {formatBytes(originalSize)} → <strong className="text-on-surface">{formatBytes(total)}</strong>
+          {formatBytes(originalSize, locale)} →{' '}
+          <strong className="text-on-surface">{formatBytes(total, locale)}</strong>
           {total < originalSize && (
             <span className="text-tertiary">
               {' '}

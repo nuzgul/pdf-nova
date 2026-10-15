@@ -44,16 +44,14 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
     reading: 'Lecture… • {size}',
     encrypted: 'Protégé par mot de passe — déverrouillez-le d’abord',
     invalid: 'PDF illisible',
-    pageOne: '{count} page',
-    pageMany: '{count} pages',
+    pages: { one: '{count} page', other: '{count} pages' },
     reorder: 'Réorganiser {name} (position {position}). Utilisez les flèches pour déplacer.',
     removeLabel: 'Retirer {name}',
     remove: 'Retirer le fichier',
   },
 
   sourceFile: {
-    pageOne: '{count} page',
-    pageMany: '{count} pages',
+    pages: { one: '{count} page', other: '{count} pages' },
     closeLabel: 'Fermer le document : {name}',
     close: 'Fermer le document',
     encrypted: 'Ce PDF est protégé par mot de passe. Déverrouillez-le d’abord, puis ouvrez-le ici.',

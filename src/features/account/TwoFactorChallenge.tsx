@@ -4,8 +4,8 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { withBasePath } from '@/config/base-path';
 import { authClient } from './auth-client';
-import { authErrorMessage } from './error-messages';
 import { FormMessage, TextField } from './fields';
+import { useAccountForms } from './useAccountForms';
 
 /** Codes after which this challenge cannot continue: the person has to give the password (or the provider) again. */
 const CHALLENGE_OVER = new Set([
@@ -32,6 +32,7 @@ export function TwoFactorChallenge({
   /** The plan's session limit refused the new session: show the "sign one out" panel. */
   onSessionLimit: (message: string) => void;
 }) {
+  const { t, authError } = useAccountForms();
   const [backup, setBackup] = useState(false);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -50,7 +51,7 @@ export function TwoFactorChallenge({
       return;
     }
     setPending(false);
-    const message = authErrorMessage(failure, 'Could not check that code. Please try again.');
+    const message = authError(failure, t.twoFactor.checkFailed);
     if (failure.code === 'SESSION_LIMIT_REACHED') onSessionLimit(message);
     else if (failure.code && CHALLENGE_OVER.has(failure.code)) onStartOver(message);
     else setError(message);
@@ -59,17 +60,15 @@ export function TwoFactorChallenge({
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" data-testid="two-factor-step">
       <div>
-        <h2 className="text-title-md text-on-surface">Two-step verification</h2>
+        <h2 className="text-title-md text-on-surface">{t.signInChallenge.title}</h2>
         <p className="text-body-sm text-on-surface-variant">
-          {backup
-            ? 'Enter one of your backup codes. Each code works once.'
-            : 'Open your authenticator app and enter the 6-digit code for PDF NOVA.'}
+          {backup ? t.signInChallenge.backupIntro : t.signInChallenge.totpIntro}
         </p>
       </div>
       {backup ? (
         <TextField
           key="backup"
-          label="Backup code"
+          label={t.signInChallenge.backupLabel}
           field="code"
           autoComplete="off"
           autoCapitalize="off"
@@ -82,7 +81,7 @@ export function TwoFactorChallenge({
       ) : (
         <TextField
           key="totp"
-          label="Authentication code"
+          label={t.signInChallenge.totpLabel}
           field="code"
           inputMode="numeric"
           autoComplete="one-time-code"
@@ -95,7 +94,7 @@ export function TwoFactorChallenge({
       )}
       <FormMessage tone="error">{error}</FormMessage>
       <Button type="submit" block size="lg" disabled={pending}>
-        {pending ? 'Checking…' : 'Verify and sign in'}
+        {pending ? t.common.checking : t.signInChallenge.submit}
       </Button>
       <div className="flex flex-col items-center gap-2 text-body-sm">
         <button
@@ -106,14 +105,14 @@ export function TwoFactorChallenge({
           }}
           className="text-primary underline underline-offset-2"
         >
-          {backup ? 'Use my authenticator app instead' : 'Use a backup code instead'}
+          {backup ? t.signInChallenge.useApp : t.signInChallenge.useBackup}
         </button>
         <button
           type="button"
           onClick={() => onStartOver('')}
           className="text-on-surface-variant underline underline-offset-2"
         >
-          Back to sign in
+          {t.common.backToSignIn}
         </button>
       </div>
     </form>

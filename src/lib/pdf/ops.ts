@@ -32,6 +32,8 @@ import {
   type Margins,
   type PageSizeId,
 } from './geometry';
+import { MessageError } from '@/i18n/english-errors';
+import type { ErrorKey, ErrorParams } from '@/i18n/errors';
 
 export type PdfErrorCode =
   | 'ENCRYPTED'
@@ -42,12 +44,14 @@ export type PdfErrorCode =
   /** A document-token task ran before the worker had the document's bytes (see scan-page.ts). */
   | 'NEED_BYTES';
 
-export class PdfOpError extends Error {
+/** An engine error with a code and a message key (text: src/i18n/messages/en/workspaces/errors.ts). */
+export class PdfOpError extends MessageError {
   constructor(
     readonly code: PdfErrorCode,
-    message: string,
+    key: ErrorKey,
+    params?: ErrorParams,
   ) {
-    super(message);
+    super(key, params);
     this.name = 'PdfOpError';
   }
 }
@@ -59,12 +63,9 @@ export async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
     return await PDFDocument.load(bytes, { updateMetadata: false });
   } catch (err) {
     if (err instanceof EncryptedPDFError) {
-      throw new PdfOpError('ENCRYPTED', 'This PDF is password-protected. Unlock it first, then try again.');
+      throw new PdfOpError('ENCRYPTED', 'pdf.encrypted');
     }
-    throw new PdfOpError(
-      'INVALID_PDF',
-      'This file could not be read as a PDF. It may be damaged or not a PDF.',
-    );
+    throw new PdfOpError('INVALID_PDF', 'pdf.invalidPdf');
   }
 }
 
@@ -85,7 +86,7 @@ function save(doc: PDFDocument): Promise<Uint8Array> {
 function assertIndices(indices: number[], pageCount: number) {
   for (const i of indices) {
     if (!Number.isInteger(i) || i < 0 || i >= pageCount) {
-      throw new PdfOpError('INVALID_INPUT', `Page ${i + 1} does not exist in this document.`);
+      throw new PdfOpError('INVALID_INPUT', 'pdf.pageMissing', { page: i + 1 });
     }
   }
 }
@@ -110,7 +111,7 @@ export interface MergeOptions {
 }
 
 export async function mergePdfs(inputs: MergeInput[], options: MergeOptions = {}): Promise<Uint8Array> {
-  if (inputs.length === 0) throw new PdfOpError('INVALID_INPUT', 'Add at least one PDF to merge.');
+  if (inputs.length === 0) throw new PdfOpError('INVALID_INPUT', 'pdf.mergeNoInput');
   const out = await newPdf();
   const starts: { title: string; pageIndex: number }[] = [];
   for (const [n, input] of inputs.entries()) {
@@ -126,7 +127,7 @@ export async function mergePdfs(inputs: MergeInput[], options: MergeOptions = {}
       out.addPage(page);
     });
   }
-  if (out.getPageCount() === 0) throw new PdfOpError('INVALID_INPUT', 'No pages were selected.');
+  if (out.getPageCount() === 0) throw new PdfOpError('INVALID_INPUT', 'pdf.noPagesSelected');
   if (options.bookmarks && starts.length > 0) addFlatOutline(out, starts);
   return save(out);
 }
@@ -167,7 +168,7 @@ function addFlatOutline(doc: PDFDocument, entries: { title: string; pageIndex: n
 /** Create one PDF per group of 0-based page indices. */
 export async function splitPdf(bytes: Uint8Array, groups: number[][]): Promise<Uint8Array[]> {
   const src = await loadPdf(bytes);
-  if (groups.length === 0) throw new PdfOpError('INVALID_INPUT', 'Choose at least one range to split.');
+  if (groups.length === 0) throw new PdfOpError('INVALID_INPUT', 'pdf.splitNoRange');
   const results: Uint8Array[] = [];
   for (const group of groups) {
     assertIndices(group, src.getPageCount());
@@ -187,7 +188,7 @@ export interface PagePlan {
 
 /** Rebuild the document with pages in the given order (omitted pages are deleted) and rotations applied. */
 export async function organizePages(bytes: Uint8Array, plan: PagePlan[]): Promise<Uint8Array> {
-  if (plan.length === 0) throw new PdfOpError('INVALID_INPUT', 'A PDF needs at least one page.');
+  if (plan.length === 0) throw new PdfOpError('INVALID_INPUT', 'pdf.needOnePage');
   const src = await loadPdf(bytes);
   assertIndices(
     plan.map((p) => p.index),
@@ -200,7 +201,7 @@ export async function organizePages(bytes: Uint8Array, plan: PagePlan[]): Promis
   );
   copied.forEach((page, i) => {
     const extra = plan[i].rotate ?? 0;
-    if (extra % 90 !== 0) throw new PdfOpError('INVALID_INPUT', 'Rotation must be a multiple of 90°.');
+    if (extra % 90 !== 0) throw new PdfOpError('INVALID_INPUT', 'pdf.rotationStep');
     page.setRotation(degrees(normalizeRotation(page.getRotation().angle + extra)));
     out.addPage(page);
   });
@@ -221,7 +222,7 @@ export interface AssembleEntry {
  * pages can be reordered, repeated, rotated or dropped. Used by Organize PDF.
  */
 export async function assemblePages(sources: Uint8Array[], plan: AssembleEntry[]): Promise<Uint8Array> {
-  if (plan.length === 0) throw new PdfOpError('INVALID_INPUT', 'A PDF needs at least one page.');
+  if (plan.length === 0) throw new PdfOpError('INVALID_INPUT', 'pdf.needOnePage');
   const docs = await Promise.all(sources.map((b) => loadPdf(b)));
   const out = await newPdf();
   // Copy each source's pages in one batch (preserves shared resources), then place them.
@@ -235,14 +236,14 @@ export async function assemblePages(sources: Uint8Array[], plan: AssembleEntry[]
   }
   const used = new Set<string>();
   for (const entry of plan) {
-    if (!docs[entry.source]) throw new PdfOpError('INVALID_INPUT', 'Unknown source document.');
+    if (!docs[entry.source]) throw new PdfOpError('INVALID_INPUT', 'pdf.unknownSource');
     const key = `${entry.source}:${entry.index}`;
     let page = copied.get(key)!;
     // A page placed twice needs its own copy.
     if (used.has(key)) [page] = await out.copyPages(docs[entry.source], [entry.index]);
     used.add(key);
     const extra = entry.rotate ?? 0;
-    if (extra % 90 !== 0) throw new PdfOpError('INVALID_INPUT', 'Rotation must be a multiple of 90°.');
+    if (extra % 90 !== 0) throw new PdfOpError('INVALID_INPUT', 'pdf.rotationStep');
     if (extra) page.setRotation(degrees(normalizeRotation(page.getRotation().angle + extra)));
     out.addPage(page);
   }
@@ -271,10 +272,7 @@ export async function cropPdf(bytes: Uint8Array, { margins, pages }: CropOptions
     const width = box.width - m.left - m.right;
     const height = box.height - m.top - m.bottom;
     if (width < 36 || height < 36) {
-      throw new PdfOpError(
-        'INVALID_INPUT',
-        `The margins are larger than page ${i + 1}. Reduce them and try again.`,
-      );
+      throw new PdfOpError('INVALID_INPUT', 'pdf.marginsTooLarge', { page: i + 1 });
     }
     page.setCropBox(box.x0 + m.left, box.y0 + m.bottom, width, height);
   }
@@ -296,7 +294,7 @@ export async function resizePdf(
   { size, orientation = 'auto' }: ResizeOptions,
 ): Promise<Uint8Array> {
   const target = PAGE_SIZES[size];
-  if (!target) throw new PdfOpError('INVALID_INPUT', 'Unknown page size.');
+  if (!target) throw new PdfOpError('INVALID_INPUT', 'pdf.unknownPageSize');
   const doc = await loadPdf(bytes);
   for (const page of doc.getPages()) {
     const box = visualBox(page);
@@ -384,7 +382,7 @@ function drawVisualText(
 
 export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptions): Promise<Uint8Array> {
   if (!options.format.includes('{n}')) {
-    throw new PdfOpError('INVALID_INPUT', 'The format must include {n} where the page number goes.');
+    throw new PdfOpError('INVALID_INPUT', 'pdf.numberFormat');
   }
   const doc = await loadPdf(bytes);
   const font = await doc.embedFont(StandardFonts.Helvetica);
@@ -447,7 +445,7 @@ export interface WatermarkOptions {
 export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions): Promise<Uint8Array> {
   const text = options.text?.trim() ?? '';
   const image = options.image;
-  if (!image && !text) throw new PdfOpError('INVALID_INPUT', 'Enter the watermark text.');
+  if (!image && !text) throw new PdfOpError('INVALID_INPUT', 'pdf.watermarkText');
   const doc = await loadPdf(bytes);
   let picture: Awaited<ReturnType<PDFDocument['embedPng']>> | undefined;
   if (image) {
@@ -455,7 +453,7 @@ export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions)
       picture =
         image.type === 'image/png' ? await doc.embedPng(image.bytes) : await doc.embedJpg(image.bytes);
     } catch {
-      throw new PdfOpError('UNSUPPORTED', 'The watermark image could not be read. Use a PNG or JPG file.');
+      throw new PdfOpError('UNSUPPORTED', 'pdf.watermarkImage');
     }
   }
   const font = picture ? undefined : await doc.embedFont(StandardFonts.HelveticaBold);
@@ -554,7 +552,7 @@ export interface ImagesToPdfOptions {
 }
 
 export async function imagesToPdf(images: ImageInput[], options: ImagesToPdfOptions): Promise<Uint8Array> {
-  if (images.length === 0) throw new PdfOpError('INVALID_INPUT', 'Add at least one image.');
+  if (images.length === 0) throw new PdfOpError('INVALID_INPUT', 'pdf.noImages');
   const doc = await newPdf();
   const margin = (options.marginMm ?? 0) * MM_TO_PT;
   for (const img of images) {
@@ -562,10 +560,7 @@ export async function imagesToPdf(images: ImageInput[], options: ImagesToPdfOpti
     try {
       embedded = img.type === 'image/png' ? await doc.embedPng(img.bytes) : await doc.embedJpg(img.bytes);
     } catch {
-      throw new PdfOpError(
-        'UNSUPPORTED',
-        'One of the images could not be read. Try re-saving it as JPG or PNG.',
-      );
+      throw new PdfOpError('UNSUPPORTED', 'pdf.imageUnreadable');
     }
     // 96 DPI → points. Rotated by 90/270 the image occupies a swapped box.
     const rotation = ((img.rotation ?? 0) % 360) as 0 | 90 | 180 | 270;

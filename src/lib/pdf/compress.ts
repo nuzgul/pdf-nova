@@ -138,7 +138,7 @@ export async function compressPdf(
   codec: ImageCodec,
 ): Promise<CompressResult> {
   const preset = LEVEL_PRESETS[options.level];
-  if (!preset) throw new PdfOpError('INVALID_INPUT', 'Unknown compression level.');
+  if (!preset) throw new PdfOpError('INVALID_INPUT', 'pdf.unknownCompression');
   const maxDimension = options.maxDimension ?? preset.maxDimension;
   const quality = options.quality ?? preset.quality;
   const originalSize = bytes.byteLength;

@@ -98,15 +98,15 @@ export function toSegments(content: Anthropic.Beta.BetaContentBlock[], documents
 /** Map SDK errors to the API error contract (status codes only are logged — never content). */
 function providerError(error: unknown): never {
   if (error instanceof Anthropic.RateLimitError) {
-    throw new ApiError('RATE_LIMITED', 'The AI service is busy. Please try again in a moment.');
+    throw new ApiError('RATE_LIMITED', 'api.aiBusy');
   }
   if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
     console.error('[ai] provider rejected the configured credentials');
-    throw new ApiError('PROVIDER_ERROR', 'The AI service is misconfigured.');
+    throw new ApiError('PROVIDER_ERROR', 'api.aiMisconfigured');
   }
   if (error instanceof Anthropic.APIError) {
     console.error(`[ai] provider error (HTTP ${error.status ?? 'n/a'})`);
-    throw new ApiError('PROVIDER_ERROR', 'The AI service could not answer right now.');
+    throw new ApiError('PROVIDER_ERROR', 'api.aiUnavailable');
   }
   throw error;
 }
@@ -130,8 +130,7 @@ export async function runDocumentTask(
   signal?: AbortSignal,
 ): Promise<AiResponseBody> {
   const env = getServerEnv();
-  if (!env.ANTHROPIC_API_KEY)
-    throw new ApiError('NOT_CONFIGURED', 'The AI assistant is not set up on this site.');
+  if (!env.ANTHROPIC_API_KEY) throw new ApiError('NOT_CONFIGURED', 'api.aiNotConfigured');
 
   let message: Anthropic.Beta.BetaMessage;
   try {
@@ -154,7 +153,7 @@ export async function runDocumentTask(
   }
 
   if (message.stop_reason === 'refusal') {
-    throw new ApiError('PROVIDER_REFUSED', 'The AI assistant declined to answer this request.');
+    throw new ApiError('PROVIDER_REFUSED', 'api.aiRefused');
   }
   return {
     segments: toSegments(message.content, documents),
@@ -211,24 +210,21 @@ export function readTranslation(
   message: { content: { type: string; text?: string }[]; stop_reason: string | null },
   ids: number[],
 ): TranslateResponseBody {
-  if (message.stop_reason === 'refusal')
-    throw new ApiError('PROVIDER_REFUSED', 'The AI assistant declined to translate this text.');
-  if (message.stop_reason === 'max_tokens')
-    throw new ApiError('PAYLOAD_TOO_LARGE', 'This part of the document is too long to translate in one go.');
+  if (message.stop_reason === 'refusal') throw new ApiError('PROVIDER_REFUSED', 'api.translateRefused');
+  if (message.stop_reason === 'max_tokens') throw new ApiError('PAYLOAD_TOO_LARGE', 'api.translateTooLong');
   const text = message.content.find((b) => b.type === 'text')?.text ?? '';
   let parsed: { sourceLanguage?: unknown; items?: unknown };
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new ApiError('PROVIDER_ERROR', 'The translation came back incomplete. Please try again.');
+    throw new ApiError('PROVIDER_ERROR', 'api.translationIncomplete');
   }
   const byId = new Map<number, string>();
   for (const it of Array.isArray(parsed.items) ? parsed.items : []) {
     if (it && Number.isInteger(it.id) && typeof it.text === 'string' && !byId.has(it.id))
       byId.set(it.id, it.text);
   }
-  if (!ids.every((id) => byId.has(id)))
-    throw new ApiError('PROVIDER_ERROR', 'The translation came back incomplete. Please try again.');
+  if (!ids.every((id) => byId.has(id))) throw new ApiError('PROVIDER_ERROR', 'api.translationIncomplete');
   return {
     sourceLanguage: typeof parsed.sourceLanguage === 'string' ? parsed.sourceLanguage.slice(0, 60) : '',
     items: ids.map((id) => ({ id, text: byId.get(id)! })),
@@ -245,8 +241,7 @@ export async function translateItems(
   signal?: AbortSignal,
 ): Promise<TranslateResponseBody> {
   const env = getServerEnv();
-  if (!env.ANTHROPIC_API_KEY)
-    throw new ApiError('NOT_CONFIGURED', 'The AI assistant is not set up on this site.');
+  if (!env.ANTHROPIC_API_KEY) throw new ApiError('NOT_CONFIGURED', 'api.aiNotConfigured');
   const work = items.filter((it) => it.text.trim());
   const { system, user } = translationPrompt(target, source, work);
   let message: Anthropic.Beta.BetaMessage;

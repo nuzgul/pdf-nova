@@ -7,12 +7,21 @@ import { ToolSeoContent } from '@/features/tools/components/ToolSeoContent';
 import { UnavailableWorkspace } from '@/features/tools/components/UnavailableWorkspace';
 import { setupSteps } from '@/services/setup-hints';
 import { getTool, TOOLS, toolTier } from '@/features/tools/registry';
+import type { WorkspaceKey } from '@/features/tools/types';
 import { ToolWorkspace } from '@/features/tools/ToolWorkspace';
+import { workspaceHeightStyle } from '@/features/tools/workspace-heights';
 import { fmt } from '@/i18n/format';
-import { getLocalizedTools, getT, pageLocales } from '@/i18n/server';
+import { getLocalizedTools, getT, getWorkspaceMessages, pageLocales } from '@/i18n/server';
 import { isConversionAvailable, isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
 import { breadcrumbJsonLd, faqJsonLd, toolJsonLd } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
+
+/** Sections of other workspaces' namespaces a workspace shows (components it borrows from them). */
+const BORROWED: Partial<Record<WorkspaceKey, string[]>> = {
+  create: ['editor.fonts', 'editor.fontErrors'],
+  'page-numbers': ['editor.fonts', 'editor.fontErrors', 'editor.signature'],
+  'form-builder': ['editor.stage', 'editor.pages'],
+};
 
 /** Every tool is statically generated in every locale; unknown slugs 404. */
 export const dynamicParams = false;
@@ -75,7 +84,11 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
         ]}
       />
       <ToolHero tool={tool} category={category} available={available} />
-      <section aria-label={fmt(m.toolPage.toolSection, { tool: tool.name })}>
+      <section
+        aria-label={fmt(m.toolPage.toolSection, { tool: tool.name })}
+        // The loading placeholder reserves the workspace's height (no layout shift when it loads).
+        style={available ? workspaceHeightStyle(tool.slug) : undefined}
+      >
         {available ? (
           <ToolWorkspace
             workspace={tool.workspace}
@@ -84,6 +97,16 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
             accept={tool.accept}
             multiple={Boolean(tool.multiple)}
             cloudProvider={isConversionAvailable(tool)}
+            // The workspace's own namespace (named after its workspace key) + engine errors, and the API
+            // errors for tools that call the server.
+            messages={await getWorkspaceMessages(locale, [
+              tool.workspace,
+              ...(BORROWED[tool.workspace] ?? []),
+              'errors.pdf',
+              'errors.ranges',
+              'errors.links',
+              ...(tool.processing === 'local' ? [] : ['errors.api']),
+            ])}
           />
         ) : (
           <UnavailableWorkspace

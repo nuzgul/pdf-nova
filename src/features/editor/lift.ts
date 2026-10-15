@@ -12,6 +12,7 @@ import {
   type TextObject,
   type WhiteoutObject,
 } from '@/lib/pdf/editor-model';
+import en from '@/i18n/messages/en/workspaces/editor';
 import { fontState, type FontChoice } from './font-resolver';
 import { textMeasure } from './fonts';
 import type { TextRun } from './text-runs';
@@ -105,9 +106,7 @@ export function liftRun(
     lineHeight: run.lineHeight,
     sourceFont: run.sourceFont,
     styleWarning:
-      [run.styleWarning, run.mixed ? 'This paragraph mixes styles; it is edited in its main style.' : '']
-        .filter(Boolean)
-        .join(' ') || undefined,
+      [run.styleWarning, run.mixed ? en.styleWarnings.mixed : ''].filter(Boolean).join(' ') || undefined,
     embeddedFont: loaded,
     // The detected original style, carried with the replacement (see TextObject).
     weight: run.weight ?? (run.bold ? 700 : 400),

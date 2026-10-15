@@ -219,7 +219,7 @@ async function cachedDoc(token: string, bytes: Uint8Array | null): Promise<PDFDo
     docs.set(token, entry);
     return entry;
   }
-  if (!bytes) throw new PdfOpError('NEED_BYTES', 'The document is not loaded in the engine.');
+  if (!bytes) throw new PdfOpError('NEED_BYTES', 'pdf.notLoaded');
   entry = (async () => {
     const doc = await PDFDocument.load(bytes, {
       ignoreEncryption: true,

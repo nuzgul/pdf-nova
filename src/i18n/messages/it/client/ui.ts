@@ -79,6 +79,12 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     discard: 'Scarta le modifiche',
     // Saving…
     saving: 'Salvataggio in corso…',
+    // Browser storage is unavailable or full. This document is available in this tab only; keep a downloaded copy before closing.
+    storageFull:
+      'L’archiviazione del browser non è disponibile o è piena. Questo documento è disponibile solo in questa scheda; conservane una copia scaricata prima di chiudere.',
+    // Document recovery is unavailable in this browser. Keep a downloaded copy before closing.
+    recoveryUnavailable:
+      'Il recupero dei documenti non è disponibile in questo browser. Conserva una copia scaricata prima di chiudere.',
     // Save & Continue
     saveAndContinue: 'Salva e continua',
   },

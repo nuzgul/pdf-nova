@@ -8,6 +8,7 @@ import { reusableGlyphs, type PdfFontDescriptor } from '@/lib/pdf/pdf-fonts';
 import { loadPdfJs, openPdf } from '@/lib/pdf/render';
 import { KEPT, onTarget } from '@/lib/pdf/remove-text';
 import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
+import en from '@/i18n/messages/en/workspaces/editor';
 import { standardFamily } from './font-resolver';
 import { saneMetrics, toParagraphs, type TextParagraph, type TextSegment } from './paragraphs';
 
@@ -227,9 +228,9 @@ function segmentOf(
   // The font itself is resolved when the text is lifted (font-resolver.ts), which discloses any fallback.
   const warnings = [
     !show?.fill.hex && !paint
-      ? 'Text color could not be matched reliably; check the replacement before saving.'
+      ? en.styleWarnings.colorUnmatched
       : show && !show.fill.hex
-        ? 'The original color uses a special color space; the replacement uses the closest screen color.'
+        ? en.styleWarnings.colorSpace
         : undefined,
   ].filter(Boolean);
   const [ascent, descent] = metricsOf(descriptor, style);

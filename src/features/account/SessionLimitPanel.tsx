@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { fmt } from '@/i18n/format';
+import { plural } from '@/i18n/intl';
 import { accountFetch } from './auth-client';
 import { FormMessage } from './fields';
-import { SessionList, type SessionItem } from './SessionList';
+import { deviceLabel, SessionList, type SessionItem } from './SessionList';
+import { useAccountForms } from './useAccountForms';
 
 /**
  * Shown on the sign-in page when the plan's session limit (Enterprise: 4) refused a sign-in. The
@@ -12,11 +15,13 @@ import { SessionList, type SessionItem } from './SessionList';
  * of their sessions out and then sign in again. See docs/ACCOUNTS.md.
  */
 export function SessionLimitPanel({ onFreed }: { onFreed: () => void }) {
+  const { t, locale, apiError } = useAccountForms();
   const [sessions, setSessions] = useState<SessionItem[] | null>(null);
   const [limit, setLimit] = useState<number | null>(null);
-  const [error, setError] = useState('');
+  const [failure, setFailure] = useState<unknown>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [freed, setFreed] = useState(false);
+  const error = failure ? apiError(failure) : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -26,8 +31,8 @@ export function SessionLimitPanel({ onFreed }: { onFreed: () => void }) {
         setSessions(result.sessions);
         setLimit(result.limit);
       })
-      .catch((e: Error) => {
-        if (!cancelled) setError(e.message);
+      .catch((e: unknown) => {
+        if (!cancelled) setFailure(e);
       });
     return () => {
       cancelled = true;
@@ -36,14 +41,14 @@ export function SessionLimitPanel({ onFreed }: { onFreed: () => void }) {
 
   async function revoke(id: string) {
     setBusy(id);
-    setError('');
+    setFailure(null);
     try {
       await accountFetch('/api/account/session-limit', { method: 'DELETE', body: JSON.stringify({ id }) });
       setFreed(true);
       setSessions((current) => current?.filter((session) => session.id !== id) ?? null);
       onFreed();
     } catch (e) {
-      setError((e as Error).message);
+      setFailure(e);
     } finally {
       setBusy(null);
     }
@@ -55,16 +60,16 @@ export function SessionLimitPanel({ onFreed }: { onFreed: () => void }) {
       className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-container-low p-4"
     >
       <h2 id="limit-heading" className="text-title-md text-on-surface">
-        You already have {limit ?? 'the maximum number of'} active sessions
+        {limit === null ? t.sessionLimit.titleUnknown : plural(locale, t.sessionLimit.title, limit)}
       </h2>
       <p className="text-body-sm text-on-surface-variant">
-        Your plan allows {limit ?? 'a limited number of'} devices at once. Sign one out to continue.
+        {limit === null ? t.sessionLimit.introUnknown : plural(locale, t.sessionLimit.intro, limit)}
       </p>
       <FormMessage tone="error">{error}</FormMessage>
       {freed ? (
-        <FormMessage tone="success">Signed out. Now sign in again.</FormMessage>
+        <FormMessage tone="success">{t.sessionLimit.freed}</FormMessage>
       ) : sessions === null ? (
-        !error && <p className="text-body-sm text-on-surface-variant">Loading your sessions…</p>
+        !error && <p className="text-body-sm text-on-surface-variant">{t.sessionLimit.loading}</p>
       ) : (
         <SessionList
           sessions={sessions}
@@ -74,9 +79,9 @@ export function SessionLimitPanel({ onFreed }: { onFreed: () => void }) {
               variant="neutral"
               disabled={busy !== null}
               onClick={() => void revoke(session.id)}
-              aria-label={`Sign out ${session.device}`}
+              aria-label={fmt(t.sessions.signOutDevice, { device: deviceLabel(session.device, t) })}
             >
-              {busy === session.id ? 'Signing out…' : 'Sign out'}
+              {busy === session.id ? t.common.signingOut : t.common.signOut}
             </Button>
           )}
         />

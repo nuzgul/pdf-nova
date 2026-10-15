@@ -64,10 +64,8 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
     encrypted: 'Passwortgeschützt – zuerst entsperren',
     // Not a readable PDF
     invalid: 'Kein lesbares PDF',
-    // {count} Page
-    pageOne: '{count} Seite',
-    // {count} Pages
-    pageMany: '{count} Seiten',
+    // one: {count} Page | other: {count} Pages
+    pages: { one: '{count} Seite', other: '{count} Seiten' },
     // Reorder {name} (position {position}). Use arrow keys to move.
     reorder: '{name} neu anordnen (Position {position}). Zum Verschieben die Pfeiltasten verwenden.',
     // Remove {name}
@@ -76,10 +74,8 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
     remove: 'Datei entfernen',
   },
   sourceFile: {
-    // {count} Page
-    pageOne: '{count} Seite',
-    // {count} Pages
-    pageMany: '{count} Seiten',
+    // one: {count} Page | other: {count} Pages
+    pages: { one: '{count} Seite', other: '{count} Seiten' },
     // Close Document: {name}
     closeLabel: 'Dokument schließen: {name}',
     // Close Document

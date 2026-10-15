@@ -7,6 +7,7 @@ import { ic_person } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { withBasePath } from '@/config/base-path';
 import { useI18n } from '@/i18n/client';
+import { localizePath, splitLocale } from '@/i18n/config';
 import { fmt } from '@/i18n/format';
 import { initialsOf } from '@/lib/auth/initials';
 import { cn } from '@/lib/utils/cn';
@@ -112,8 +113,13 @@ export function AccountMenu({ className }: { className?: string }) {
   const me = loaded?.me ?? null;
   const unavailable = loaded !== null && loaded.me === null;
   const user = me?.user ?? null;
-  const onAuthPage = /^\/(?:sign-in|sign-up|forgot-password|reset-password)(?:\/|$)/.test(pathname);
-  const next = pathname === '/' || onAuthPage ? '' : `?next=${encodeURIComponent(pathname)}`;
+  // The page to come back to, in the page's language (prerendered English pages report `/en/…`).
+  const here = splitLocale(pathname);
+  const onAuthPage = /^\/(?:sign-in|sign-up|forgot-password|reset-password)(?:\/|$)/.test(here.path);
+  const next =
+    here.path === '/' || onAuthPage
+      ? ''
+      : `?next=${encodeURIComponent(localizePath(here.locale, here.path))}`;
 
   return (
     <div

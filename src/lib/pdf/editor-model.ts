@@ -7,6 +7,7 @@
  * The export maps them onto the page's user space (see edit.ts).
  */
 
+import type { ErrorKey, ErrorParams } from '@/i18n/errors';
 import type { ColorSpaceKind } from './content-stream';
 
 export type FontFamily = 'Helvetica' | 'Times' | 'Courier';
@@ -373,27 +374,31 @@ export function hexToRgb(hex: string): { r: number; g: number; b: number } {
   return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255 };
 }
 
-/** Validates a link target; returns an error message or null. */
-export function linkError(target: LinkTarget, pageCount: number): string | null {
+/**
+ * Validates a link target; returns null or the problem as a message key of the errors namespace
+ * (show it with `errorText(problem, useWorkspaceMessages('errors', en), locale)`).
+ */
+export function linkError(
+  target: LinkTarget,
+  pageCount: number,
+): { key: ErrorKey; params?: ErrorParams } | null {
   switch (target.kind) {
     case 'url': {
       try {
         const u = new URL(target.url);
-        return u.protocol === 'https:' || u.protocol === 'http:'
-          ? null
-          : 'Use a web address starting with https://';
+        return u.protocol === 'https:' || u.protocol === 'http:' ? null : { key: 'links.httpsOnly' };
       } catch {
-        return 'Enter a full web address, e.g. https://example.com';
+        return { key: 'links.fullUrl' };
       }
     }
     case 'email':
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target.email) ? null : 'Enter a valid email address.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target.email) ? null : { key: 'links.email' };
     case 'phone':
-      return /^\+?[0-9 ()-]{5,20}$/.test(target.phone) ? null : 'Enter a phone number (digits, spaces, +).';
+      return /^\+?[0-9 ()-]{5,20}$/.test(target.phone) ? null : { key: 'links.phone' };
     case 'page':
       return Number.isInteger(target.page) && target.page >= 1 && target.page <= pageCount
         ? null
-        : `Choose a page between 1 and ${pageCount}.`;
+        : { key: 'links.page', params: { count: pageCount } };
   }
 }
 

@@ -82,4 +82,9 @@ export interface PdfTaskRequest<K extends PdfTaskName = PdfTaskName> {
 export type PdfTaskResponse =
   | { id: number; progress: { done: number; total: number } }
   | { id: number; ok: true; result: unknown }
-  | { id: number; ok: false; error: { code: string; message: string } };
+  | {
+      id: number;
+      ok: false;
+      /** `key`/`params`: the message key (errors namespace) the page translates; `message` is the English. */
+      error: { code: string; message: string; key?: string; params?: Record<string, string | number> };
+    };

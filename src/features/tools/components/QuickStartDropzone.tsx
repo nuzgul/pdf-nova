@@ -49,7 +49,8 @@ export function QuickStartDropzone({
   /** Homepage: animate the "Explore all tools" button (see `.explore-cta` in globals.css). */
   animatedExplore?: boolean;
 }) {
-  const t = useI18n().m.ui.quickStart;
+  const { locale, m } = useI18n();
+  const t = m.ui.quickStart;
   const inputId = useId();
   const statusId = useId();
   const router = useRouter();
@@ -167,7 +168,10 @@ export function QuickStartDropzone({
                 {files.length === 1 ? files[0].name : fmt(t.filesSelected, { count: files.length })}
               </span>
               <span className="shrink-0 text-body-sm text-on-surface-variant">
-                {formatBytes(files.reduce((n, f) => n + f.size, 0))}
+                {formatBytes(
+                  files.reduce((n, f) => n + f.size, 0),
+                  locale,
+                )}
               </span>
               <button
                 type="button"

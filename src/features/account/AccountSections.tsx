@@ -6,16 +6,18 @@ import { ic_delete, ic_devices, ic_link, ic_person, ic_shield_lock } from '@/com
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ACCOUNT_CHANGED_EVENT } from '@/components/layout/AccountMenu';
-import { withBasePath } from '@/config/base-path';
+import { fmt } from '@/i18n/format';
+import { fmtNodes } from '@/i18n/nodes';
 import { initialsOf } from '@/lib/auth/initials';
+import { MIN_PASSWORD_LENGTH } from '@/lib/auth/password-problems';
 import { SOCIAL_PROVIDERS, providerLabel, type SocialProviderId } from '@/lib/auth/providers';
 import { accountFetch, authClient } from './auth-client';
 import { Card } from './Card';
-import { authErrorMessage } from './error-messages';
 import { FormMessage, PasswordField, TextField } from './fields';
-import { SessionList, type SessionItem } from './SessionList';
+import { deviceLabel, SessionList, type SessionItem } from './SessionList';
 import { SetPasswordForm } from './SetPasswordForm';
 import { TwoFactorPanel } from './TwoFactorPanel';
+import { useAccountForms } from './useAccountForms';
 
 function notifyHeader() {
   window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT));
@@ -34,6 +36,7 @@ export function ProfileSection({
   canSendEmail: boolean;
 }) {
   const router = useRouter();
+  const { t, authError, appUrl } = useAccountForms();
   const [value, setValue] = useState(name);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
@@ -45,10 +48,10 @@ export function ProfileSection({
     const { error } = await authClient().updateUser({ name: value.trim() });
     setPending(false);
     if (error) {
-      setMessage({ tone: 'error', text: authErrorMessage(error, 'Could not save your name.') });
+      setMessage({ tone: 'error', text: authError(error, t.profile.saveFailed) });
       return;
     }
-    setMessage({ tone: 'success', text: 'Saved.' });
+    setMessage({ tone: 'success', text: t.profile.saved });
     notifyHeader();
     router.refresh();
   }
@@ -57,17 +60,17 @@ export function ProfileSection({
     setMessage(null);
     const { error } = await authClient().sendVerificationEmail({
       email,
-      callbackURL: withBasePath('/account'),
+      callbackURL: appUrl('/account'),
     });
     setMessage(
       error
-        ? { tone: 'error', text: authErrorMessage(error, 'Could not send the email.') }
-        : { tone: 'success', text: 'Verification email sent. Check your inbox.' },
+        ? { tone: 'error', text: authError(error, t.profile.resendFailed) }
+        : { tone: 'success', text: t.profile.resent },
     );
   }
 
   return (
-    <Card id="profile" title="Profile" description="How you appear in PDF NOVA." icon={ic_person}>
+    <Card id="profile" title={t.profile.title} description={t.profile.description} icon={ic_person}>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
         <span
           aria-hidden="true"
@@ -77,7 +80,7 @@ export function ProfileSection({
         </span>
         <form onSubmit={save} className="flex min-w-0 flex-1 flex-col gap-4">
           <TextField
-            label="Name"
+            label={t.common.name}
             field="name"
             value={value}
             onChange={(e) => setValue(e.target.value)}
@@ -86,13 +89,15 @@ export function ProfileSection({
             maxLength={100}
           />
           <div className="flex flex-col gap-1">
-            <p className="text-label-md text-on-surface">Email</p>
+            <p className="text-label-md text-on-surface">{t.common.email}</p>
             <p className="flex flex-wrap items-center gap-2 text-body-md text-on-surface">
-              <span className="break-all">{email}</span>
+              <span dir="ltr" className="break-all">
+                {email}
+              </span>
               {emailVerified ? (
-                <Badge tone="success">Verified</Badge>
+                <Badge tone="success">{t.profile.verified}</Badge>
               ) : (
-                <Badge tone="warning">Not verified</Badge>
+                <Badge tone="warning">{t.profile.notVerified}</Badge>
               )}
             </p>
             {!emailVerified &&
@@ -102,18 +107,16 @@ export function ProfileSection({
                   onClick={() => void resend()}
                   className="w-fit text-body-sm text-primary underline underline-offset-2"
                 >
-                  Send the verification email again
+                  {t.profile.resend}
                 </button>
               ) : (
-                <p className="text-body-sm text-on-surface-variant">
-                  Email verification is not available yet because this site cannot send email.
-                </p>
+                <p className="text-body-sm text-on-surface-variant">{t.profile.noMail}</p>
               ))}
           </div>
           <FormMessage tone={message?.tone ?? 'info'}>{message?.text}</FormMessage>
           <div>
             <Button type="submit" disabled={pending || value.trim() === name || value.trim() === ''}>
-              {pending ? 'Saving…' : 'Save name'}
+              {pending ? t.profile.saving : t.profile.save}
             </Button>
           </div>
         </form>
@@ -138,6 +141,7 @@ export function SignInMethodsSection({
   available: readonly SocialProviderId[];
 }) {
   const router = useRouter();
+  const { t, authError, appUrl } = useAccountForms();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const connectable = SOCIAL_PROVIDERS.filter(
@@ -149,12 +153,12 @@ export function SignInMethodsSection({
     setError('');
     const { error: failure } = await authClient().linkSocial({
       provider,
-      callbackURL: withBasePath('/account'),
-      errorCallbackURL: withBasePath('/account'),
+      callbackURL: appUrl('/account'),
+      errorCallbackURL: appUrl('/account'),
     });
     if (failure) {
       setBusy(null);
-      setError(authErrorMessage(failure, 'Could not connect that account.'));
+      setError(authError(failure, t.methods.connectFailed));
     }
   }
 
@@ -164,48 +168,45 @@ export function SignInMethodsSection({
     const { error: failure } = await authClient().unlinkAccount({ accountId: method.id });
     setBusy(null);
     if (failure) {
-      setError(authErrorMessage(failure, 'Could not disconnect that account.'));
+      setError(authError(failure, t.methods.disconnectFailed));
       return;
     }
     router.refresh();
   }
 
   return (
-    <Card
-      id="sign-in-methods"
-      title="Sign-in methods"
-      description="Ways you can sign in to this account."
-      icon={ic_link}
-    >
+    <Card id="sign-in-methods" title={t.methods.title} description={t.methods.description} icon={ic_link}>
       <ul className="flex flex-col gap-2">
-        {methods.map((method) => (
-          <li
-            key={method.id}
-            className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-container-low p-3"
-          >
-            <span className="min-w-0 flex-1 text-title-sm text-on-surface">
-              {providerLabel(method.providerId)}
-            </span>
-            {method.providerId === 'credential' ? (
-              <Badge tone="neutral">Password</Badge>
-            ) : (
-              <Button
-                size="sm"
-                variant="neutral"
-                disabled={busy !== null || methods.length <= 1}
-                title={methods.length <= 1 ? 'This is your only way to sign in' : undefined}
-                onClick={() => void disconnect(method)}
-                aria-label={`Disconnect ${providerLabel(method.providerId)}`}
-              >
-                {busy === method.id ? 'Disconnecting…' : 'Disconnect'}
-              </Button>
-            )}
-          </li>
-        ))}
+        {methods.map((method) => {
+          const label =
+            method.providerId === 'credential' ? t.methods.emailPassword : providerLabel(method.providerId);
+          return (
+            <li
+              key={method.id}
+              className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-container-low p-3"
+            >
+              <span className="min-w-0 flex-1 text-title-sm text-on-surface">{label}</span>
+              {method.providerId === 'credential' ? (
+                <Badge tone="neutral">{t.methods.passwordBadge}</Badge>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="neutral"
+                  disabled={busy !== null || methods.length <= 1}
+                  title={methods.length <= 1 ? t.methods.onlyOne : undefined}
+                  onClick={() => void disconnect(method)}
+                  aria-label={fmt(t.methods.disconnectLabel, { provider: label })}
+                >
+                  {busy === method.id ? t.methods.disconnecting : t.methods.disconnect}
+                </Button>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {connectable.length > 0 && (
         <div className="mt-4 flex flex-col gap-2">
-          <p className="text-label-md text-on-surface">Connect another account</p>
+          <p className="text-label-md text-on-surface">{t.methods.connectAnother}</p>
           <div className="flex flex-wrap gap-2">
             {connectable.map(({ id, label }) => (
               <Button
@@ -215,13 +216,11 @@ export function SignInMethodsSection({
                 disabled={busy !== null}
                 onClick={() => void connect(id)}
               >
-                {busy === id ? 'Opening…' : label}
+                {busy === id ? t.common.opening : label}
               </Button>
             ))}
           </div>
-          <p className="text-body-sm text-on-surface-variant">
-            Only an account with the same verified email address can be connected.
-          </p>
+          <p className="text-body-sm text-on-surface-variant">{t.methods.sameEmail}</p>
         </div>
       )}
       <div className="mt-3">
@@ -234,6 +233,7 @@ export function SignInMethodsSection({
 /** Where you are signed in, with sign-out for each other device. */
 export function SessionsSection({ sessions }: { sessions: SessionItem[] }) {
   const router = useRouter();
+  const { t, authError, apiError } = useAccountForms();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const others = sessions.filter((session) => !session.current);
@@ -245,7 +245,7 @@ export function SessionsSection({ sessions }: { sessions: SessionItem[] }) {
       await accountFetch('/api/account/sessions', { method: 'DELETE', body: JSON.stringify({ id }) });
       router.refresh();
     } catch (e) {
-      setError((e as Error).message);
+      setError(apiError(e));
     } finally {
       setBusy(null);
     }
@@ -257,19 +257,14 @@ export function SessionsSection({ sessions }: { sessions: SessionItem[] }) {
     const { error: failure } = await authClient().revokeOtherSessions();
     setBusy(null);
     if (failure) {
-      setError(authErrorMessage(failure, 'Could not sign out the other devices.'));
+      setError(authError(failure, t.sessions.signOutOthersFailed));
       return;
     }
     router.refresh();
   }
 
   return (
-    <Card
-      id="sessions"
-      title="Active sessions"
-      description="Browsers and devices that are signed in to your account."
-      icon={ic_devices}
-    >
+    <Card id="sessions" title={t.sessions.title} description={t.sessions.description} icon={ic_devices}>
       <SessionList
         sessions={sessions}
         renderAction={(session) =>
@@ -279,9 +274,9 @@ export function SessionsSection({ sessions }: { sessions: SessionItem[] }) {
               variant="neutral"
               disabled={busy !== null}
               onClick={() => void revoke(session.id)}
-              aria-label={`Sign out ${session.device}`}
+              aria-label={fmt(t.sessions.signOutDevice, { device: deviceLabel(session.device, t) })}
             >
-              {busy === session.id ? 'Signing out…' : 'Sign out'}
+              {busy === session.id ? t.common.signingOut : t.common.signOut}
             </Button>
           )
         }
@@ -291,11 +286,11 @@ export function SessionsSection({ sessions }: { sessions: SessionItem[] }) {
         {others.length > 0 && (
           <div>
             <Button variant="tonal" size="sm" disabled={busy !== null} onClick={() => void revokeAllOthers()}>
-              {busy === 'all' ? 'Signing out…' : 'Sign out all other devices'}
+              {busy === 'all' ? t.common.signingOut : t.sessions.signOutOthers}
             </Button>
           </div>
         )}
-        <p className="text-body-sm text-on-surface-variant">“Last active” is updated about once a day.</p>
+        <p className="text-body-sm text-on-surface-variant">{t.sessions.updateNote}</p>
       </div>
     </Card>
   );
@@ -321,6 +316,7 @@ export function SecuritySection({
   backupCodesLeft: number | null;
 }) {
   const router = useRouter();
+  const { t, authError } = useAccountForms();
   const [pending, setPending] = useState(false);
   const [revokeOthers, setRevokeOthers] = useState(true);
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
@@ -338,27 +334,32 @@ export function SecuritySection({
     });
     setPending(false);
     if (error) {
-      setMessage({ tone: 'error', text: authErrorMessage(error, 'Could not change the password.') });
+      setMessage({ tone: 'error', text: authError(error, t.security.changeFailed) });
       return;
     }
     formRef.current?.reset();
-    setMessage({ tone: 'success', text: 'Password changed.' });
+    setMessage({ tone: 'success', text: t.security.changed });
     router.refresh();
   }
 
   return (
-    <Card id="security" title="Security" description="Password and sign-in protection." icon={ic_shield_lock}>
+    <Card id="security" title={t.security.title} description={t.security.description} icon={ic_shield_lock}>
       {hasPassword ? (
         <form ref={formRef} onSubmit={change} className="flex flex-col gap-4">
-          <PasswordField label="Current password" field="current" autoComplete="current-password" required />
           <PasswordField
-            label="New password"
+            label={t.common.currentPassword}
+            field="current"
+            autoComplete="current-password"
+            required
+          />
+          <PasswordField
+            label={t.common.newPassword}
             field="new"
             autoComplete="new-password"
             required
-            minLength={10}
+            minLength={MIN_PASSWORD_LENGTH}
             maxLength={128}
-            hint="At least 10 characters. Avoid common passwords."
+            hint={fmt(t.security.passwordHint, { min: MIN_PASSWORD_LENGTH })}
           />
           <label className="flex items-center gap-2 text-body-md text-on-surface">
             <input
@@ -366,12 +367,12 @@ export function SecuritySection({
               checked={revokeOthers}
               onChange={(event) => setRevokeOthers(event.target.checked)}
             />
-            Sign out my other devices
+            {t.security.signOutOthers}
           </label>
           <FormMessage tone={message?.tone ?? 'info'}>{message?.text}</FormMessage>
           <div>
             <Button type="submit" disabled={pending}>
-              {pending ? 'Changing…' : 'Change password'}
+              {pending ? t.security.changing : t.common.changePassword}
             </Button>
           </div>
         </form>
@@ -394,15 +395,16 @@ export function SecuritySection({
 
 /** Sign out of this browser. */
 export function SignOutButton() {
+  const { t, appUrl } = useAccountForms();
   const [pending, setPending] = useState(false);
   async function signOut() {
     setPending(true);
     await authClient().signOut();
-    window.location.assign(withBasePath('/'));
+    window.location.assign(appUrl('/'));
   }
   return (
     <Button variant="neutral" block disabled={pending} onClick={() => void signOut()}>
-      {pending ? 'Signing out…' : 'Sign out'}
+      {pending ? t.common.signingOut : t.common.signOut}
     </Button>
   );
 }
@@ -418,6 +420,7 @@ export function DeleteAccountSection({
   /** Two-factor sign-in is on: deleting also asks for a code. */
   twoFactorEnabled: boolean;
 }) {
+  const { t, apiError, appUrl } = useAccountForms();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -438,17 +441,17 @@ export function DeleteAccountSection({
       });
     } catch (e) {
       setPending(false);
-      setError((e as Error).message);
+      setError(apiError(e));
       return;
     }
-    window.location.assign(withBasePath('/'));
+    window.location.assign(appUrl('/'));
   }
 
   return (
     <Card
       id="delete"
-      title="Delete account"
-      description="Permanently removes your account, sign-in methods and sessions. This cannot be undone."
+      title={t.deleteAccount.title}
+      description={t.deleteAccount.description}
       icon={ic_delete}
     >
       <Button
@@ -458,7 +461,7 @@ export function DeleteAccountSection({
           dialogRef.current?.showModal();
         }}
       >
-        Delete my account…
+        {t.deleteAccount.open}
       </Button>
       <dialog
         ref={dialogRef}
@@ -467,42 +470,44 @@ export function DeleteAccountSection({
       >
         <form onSubmit={remove} className="flex flex-col gap-4 p-5">
           <h2 id="delete-dialog-heading" className="text-headline-sm">
-            Delete this account?
+            {t.deleteAccount.dialogTitle}
           </h2>
           <p className="text-body-md text-on-surface-variant">
-            This permanently deletes the account for <strong className="break-all">{email}</strong>. You will
-            be signed out everywhere. Files in your browser are not affected.
+            {fmtNodes(t.deleteAccount.warning, {
+              email: (
+                <strong dir="ltr" className="break-all">
+                  {email}
+                </strong>
+              ),
+            })}
           </p>
           {hasPassword ? (
             <PasswordField
-              label="Confirm with your password"
+              label={t.common.confirmWithPassword}
               field="password"
               autoComplete="current-password"
               required
             />
           ) : (
-            <p className="text-body-sm text-on-surface-variant">
-              You signed in without a password. For your security this only works if you signed in within the
-              last 10 minutes.
-            </p>
+            <p className="text-body-sm text-on-surface-variant">{t.deleteAccount.noPassword}</p>
           )}
           {twoFactorEnabled && (
             <TextField
-              label="Authenticator or backup code"
+              label={t.common.authenticatorOrBackupCode}
               field="code"
               autoComplete="one-time-code"
               required
               maxLength={32}
-              hint="Two-factor sign-in is on: a 6-digit code from your app, or one of your backup codes."
+              hint={t.deleteAccount.codeHint}
             />
           )}
           <FormMessage tone="error">{error}</FormMessage>
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="neutral" onClick={() => dialogRef.current?.close()} disabled={pending}>
-              Cancel
+              {t.common.cancel}
             </Button>
             <Button type="submit" variant="danger" disabled={pending}>
-              {pending ? 'Deleting…' : 'Delete account'}
+              {pending ? t.deleteAccount.deleting : t.deleteAccount.confirm}
             </Button>
           </div>
         </form>

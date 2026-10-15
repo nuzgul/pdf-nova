@@ -34,8 +34,7 @@ const waiting: (() => void)[] = [];
 
 async function acquire(): Promise<() => void> {
   if (running >= MAX_RUNNING) {
-    if (waiting.length >= MAX_QUEUED)
-      throw new ApiError('RATE_LIMITED', 'The converter is busy right now. Please try again in a minute.');
+    if (waiting.length >= MAX_QUEUED) throw new ApiError('RATE_LIMITED', 'api.converterBusy');
     await new Promise<void>((resolve) => waiting.push(resolve));
   }
   running++;
@@ -165,19 +164,14 @@ export function libreOfficeProvider(
           console.error(`[conversion] libreoffice ${error.message}`);
           throw new ApiError(
             'PROVIDER_ERROR',
-            error.timedOut
-              ? 'This document took too long to convert. Try a smaller file.'
-              : 'This document could not be converted.',
+            error.timedOut ? 'api.conversionTimeout' : 'api.conversionError',
           );
         }
 
         const pdf = await readFile(path.join(out, 'input.pdf')).catch(() => null);
         if (!pdf || !new TextDecoder('latin1').decode(pdf.subarray(0, 1024)).includes('%PDF-')) {
           console.error('[conversion] libreoffice produced no PDF');
-          throw new ApiError(
-            'PROVIDER_REFUSED',
-            'This document could not be converted. It may be damaged or password-protected.',
-          );
+          throw new ApiError('PROVIDER_REFUSED', 'api.conversionRefused');
         }
         return { bytes: new Uint8Array(pdf), ...TARGET_TYPES[target] };
       } finally {

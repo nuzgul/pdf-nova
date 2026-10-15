@@ -53,6 +53,10 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     cancel: 'Annuler',
     discard: 'Abandonner les modifications',
     saving: 'Enregistrement…',
+    storageFull:
+      'Le stockage du navigateur est indisponible ou plein. Ce document n’est disponible que dans cet onglet ; gardez-en une copie téléchargée avant de fermer.',
+    recoveryUnavailable:
+      'La récupération de documents n’est pas disponible dans ce navigateur. Gardez une copie téléchargée avant de fermer.',
     saveAndContinue: 'Enregistrer et continuer',
   },
 

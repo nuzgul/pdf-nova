@@ -77,6 +77,11 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     discard: 'تجاهل التغييرات',
     // Saving…
     saving: 'جارٍ الحفظ…',
+    // Browser storage is unavailable or full. This document is available in this tab only; keep a downloaded copy before closing.
+    storageFull:
+      'مساحة تخزين المتصفح غير متاحة أو ممتلئة. هذا المستند متاح في علامة التبويب هذه فقط؛ احتفظ بنسخة منزّلة قبل الإغلاق.',
+    // Document recovery is unavailable in this browser. Keep a downloaded copy before closing.
+    recoveryUnavailable: 'استعادة المستندات غير متاحة في هذا المتصفح. احتفظ بنسخة منزّلة قبل الإغلاق.',
     // Save & Continue
     saveAndContinue: 'حفظ ومتابعة',
   },

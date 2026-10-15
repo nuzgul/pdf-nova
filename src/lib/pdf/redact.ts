@@ -30,12 +30,12 @@ export async function redactPdf(
   pages: FlattenedPage[],
   options: RedactOptions,
 ): Promise<Uint8Array> {
-  if (!pages.length) throw new PdfOpError('INVALID_INPUT', 'Mark at least one area to redact.');
+  if (!pages.length) throw new PdfOpError('INVALID_INPUT', 'pdf.redactNone');
   const source = await loadPdf(bytes);
   const count = source.getPageCount();
   const flattened = new Map(pages.map((p) => [p.index, p]));
   if ([...flattened.keys()].some((i) => i < 0 || i >= count))
-    throw new PdfOpError('INVALID_INPUT', 'A redacted page is outside the document.');
+    throw new PdfOpError('INVALID_INPUT', 'pdf.redactOutside');
 
   const out = await PDFDocument.create({ updateMetadata: false });
   const keep = source.getPageIndices().filter((i) => !flattened.has(i));

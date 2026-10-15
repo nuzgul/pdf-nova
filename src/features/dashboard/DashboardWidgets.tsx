@@ -4,7 +4,11 @@ import { withDocumentGuard } from '@/lib/files/document-session';
 
 import Link from '@/i18n/Link';
 import { useRouter } from 'next/navigation';
-import { useLocalePath } from '@/i18n/client';
+import { useI18n, useLocalePath } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/dashboard';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import {
   ic_arrow_forward,
@@ -23,10 +27,12 @@ import { recordSessionFiles, SESSION_LIMITS, useSessionFiles } from '@/lib/files
 import { usePreferences } from '@/lib/preferences/preferences';
 import { useRecentTools } from '@/lib/preferences/recent-tools';
 import { cn } from '@/lib/utils/cn';
-import { formatBytes, isImageFile, isPdfFile, pluralize, timeAgo } from '@/lib/utils/format';
+import { formatBytes, isImageFile, isPdfFile, timeAgo } from '@/lib/utils/format';
 
 /** Stitch dashboard drop card: pick files, then choose a tool. Nothing is uploaded. */
 export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]; children?: ReactNode }) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('dashboard', en).dropzone;
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -39,11 +45,11 @@ export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]
   function accept(list: FileList | null) {
     const picked = Array.from(list ?? []).filter((f) => isPdfFile(f) || isImageFile(f));
     if (!picked.length) {
-      setError('Please choose PDF or image files (JPG, PNG, WebP).');
+      setError(t.unsupported);
       return;
     }
     if (picked.some((f) => f.size > siteConfig.localMaxFileMb * 1024 * 1024)) {
-      setError(`Files larger than ${siteConfig.localMaxFileMb} MB can't be processed in the browser.`);
+      setError(fmt(t.tooLarge, { max: siteConfig.localMaxFileMb }));
       return;
     }
     setError(null);
@@ -65,10 +71,10 @@ export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]
       <div className="z-10 flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="rounded-lg bg-surface-container px-2 py-1 text-section-header tracking-wider text-primary uppercase">
-            In-browser engine
+            {t.engine}
           </span>
           <span className="text-label-sm text-on-surface-variant">
-            PDF, JPG, PNG, WebP up to {siteConfig.localMaxFileMb} MB
+            {fmt(t.accepted, { max: siteConfig.localMaxFileMb })}
           </span>
         </div>
         <div
@@ -95,18 +101,21 @@ export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]
           </span>
           {files.length === 0 ? (
             <>
-              <h2 className="text-title-md font-semibold text-on-surface">Drop a document to get started</h2>
-              <p className="mt-1 max-w-sm text-body-sm text-on-surface-variant">
-                Files stay in your browser — choose what to do with them next.
-              </p>
+              <h2 className="text-title-md font-semibold text-on-surface">{t.title}</h2>
+              <p className="mt-1 max-w-sm text-body-sm text-on-surface-variant">{t.intro}</p>
             </>
           ) : (
             <>
               <h2 className="max-w-full truncate text-title-md font-semibold text-on-surface">
-                {files.length === 1 ? files[0].name : `${files.length} files selected`}
+                {files.length === 1 ? files[0].name : plural(locale, t.selected, files.length)}
               </h2>
               <p className="mt-1 text-body-sm text-on-surface-variant">
-                {formatBytes(files.reduce((n, f) => n + f.size, 0))} • What would you like to do?
+                {fmt(t.whatNext, {
+                  size: formatBytes(
+                    files.reduce((n, f) => n + f.size, 0),
+                    locale,
+                  ),
+                })}
               </p>
               {options.length > 0 ? (
                 <ul className="mt-3 flex flex-wrap justify-center gap-2">
@@ -124,9 +133,7 @@ export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-body-sm text-on-surface-variant">
-                  Mixed PDFs and images can’t go to one tool — pick files of one type.
-                </p>
+                <p className="mt-2 text-body-sm text-on-surface-variant">{t.mixed}</p>
               )}
             </>
           )}
@@ -134,7 +141,7 @@ export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]
             htmlFor={inputId}
             className="mt-4 cursor-pointer rounded-xl bg-surface-container-lowest px-4 py-1.5 text-label-md text-primary shadow-sm transition-colors hover:bg-surface-container-high has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-container"
           >
-            {files.length ? 'Choose different files' : 'Browse files'}
+            {files.length ? t.chooseOther : t.browse}
             <input
               ref={inputRef}
               id={inputId}
@@ -160,6 +167,8 @@ export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]
 
 /** KPI card: files held in this tab's memory. */
 export function SessionMemoryCard() {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('dashboard', en).memory;
   const files = useSessionFiles();
   const bytes = files.reduce((n, f) => n + f.file.size, 0);
   const share = Math.min(100, (bytes / SESSION_LIMITS.bytes) * 100);
@@ -167,13 +176,11 @@ export function SessionMemoryCard() {
     <div className="flex flex-col justify-between gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
       <div className="flex items-start justify-between">
         <div className="flex flex-col">
-          <span className="text-label-sm tracking-wide text-on-surface-variant uppercase">
-            Files in this tab
-          </span>
+          <span className="text-label-sm tracking-wide text-on-surface-variant uppercase">{t.title}</span>
           <span className="mt-1 text-headline-md text-on-surface">
             {files.length}{' '}
             <span className="text-body-md font-normal text-on-surface-variant">
-              {files.length === 1 ? 'file' : 'files'}
+              {plural(locale, t.files, files.length)}
             </span>
           </span>
         </div>
@@ -183,8 +190,8 @@ export function SessionMemoryCard() {
       </div>
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between text-label-sm text-on-surface-variant">
-          <span>{formatBytes(bytes)} in memory</span>
-          <span className="font-semibold text-tertiary">Not uploaded</span>
+          <span>{fmt(t.inMemory, { size: formatBytes(bytes, locale) })}</span>
+          <span className="font-semibold text-tertiary">{t.notUploaded}</span>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container">
           <div
@@ -207,6 +214,8 @@ export interface RecentToolInfo {
 
 /** Replaces Stitch's "Pro Intelligence Feed": tools opened recently on this device. */
 export function RecentToolsCard({ tools }: { tools: RecentToolInfo[] }) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('dashboard', en).recent;
   const recent = useRecentTools();
   const { recentTools: enabled } = usePreferences();
   const bySlug = new Map(tools.map((t) => [t.slug, t]));
@@ -222,40 +231,36 @@ export function RecentToolsCard({ tools }: { tools: RecentToolInfo[] }) {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-container text-on-primary">
             <SvgIcon d={ic_history} size={18} />
           </span>
-          <h2 className="text-title-sm text-on-surface">Recently used tools</h2>
+          <h2 className="text-title-sm text-on-surface">{t.title}</h2>
         </div>
         <span className="rounded bg-tertiary-fixed px-1.5 py-0.5 text-label-sm font-semibold text-on-tertiary-fixed-variant">
-          On this device
+          {t.onDevice}
         </span>
       </div>
       {items.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-surface-container-low p-6 text-center">
-          <p className="text-title-sm text-on-surface">
-            {enabled ? 'No tools used yet' : 'History is turned off'}
-          </p>
-          <p className="text-body-sm text-on-surface-variant">
-            {enabled
-              ? 'Tools you open will appear here. Only the tool name is remembered — never your files.'
-              : 'Turn on “Remember recently used tools” in Settings to see them here.'}
-          </p>
+          <p className="text-title-sm text-on-surface">{enabled ? t.empty : t.off}</p>
+          <p className="text-body-sm text-on-surface-variant">{enabled ? t.emptyHint : t.offHint}</p>
         </div>
       ) : (
         <ul className="flex flex-col gap-2">
-          {items.slice(0, 4).map((t) => (
-            <li key={t.slug}>
+          {items.slice(0, 4).map((item) => (
+            <li key={item.slug}>
               <Link
-                href={`/${t.slug}`}
+                href={`/${item.slug}`}
                 className="flex items-center gap-3 rounded-xl bg-surface-container-low p-2.5 transition-colors hover:bg-surface-container"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-container-lowest text-primary">
-                  {t.icon}
+                  {item.icon}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex items-center justify-between gap-2">
-                    <span className="truncate text-label-md font-semibold text-on-surface">{t.name}</span>
-                    <span className="shrink-0 text-label-sm text-on-surface-variant">{timeAgo(t.at)}</span>
+                    <span className="truncate text-label-md font-semibold text-on-surface">{item.name}</span>
+                    <span className="shrink-0 text-label-sm text-on-surface-variant">
+                      {timeAgo(item.at, locale)}
+                    </span>
                   </span>
-                  <span className="truncate text-body-sm text-on-surface-variant">{t.summary}</span>
+                  <span className="truncate text-body-sm text-on-surface-variant">{item.summary}</span>
                 </span>
                 <SvgIcon d={ic_arrow_forward} size={16} className="shrink-0 text-primary rtl:-scale-x-100" />
               </Link>
@@ -264,9 +269,9 @@ export function RecentToolsCard({ tools }: { tools: RecentToolInfo[] }) {
         </ul>
       )}
       <div className="mt-auto flex items-center justify-between pt-1 text-label-sm text-on-surface-variant">
-        <span>{pluralize(items.length, 'tool')} remembered in this browser</span>
+        <span>{plural(locale, t.remembered, items.length)}</span>
         <Link href="/settings#privacy" className="flex items-center gap-1 text-on-surface hover:text-primary">
-          Manage <SvgIcon d={ic_settings} size={14} />
+          {t.manage} <SvgIcon d={ic_settings} size={14} />
         </Link>
       </div>
     </div>

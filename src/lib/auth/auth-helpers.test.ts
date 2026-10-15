@@ -3,7 +3,7 @@ import { hasSessionCookie } from './cookies';
 import { describeDevice, describeIp } from './devices';
 import { initialsOf } from './initials';
 import { safeNextPath } from './next-url';
-import { checkPassword } from './password-policy';
+import { checkPassword, passwordProblem, passwordProblemOf } from './password-policy';
 import { isSocialProviderId, providerLabel } from './providers';
 
 describe('safeNextPath (open-redirect guard)', () => {
@@ -60,6 +60,20 @@ describe('safeNextPath (open-redirect guard)', () => {
     expect(safeNextPath('/reset-password?token=abc')).toBe('/account');
     expect(safeNextPath('/signal')).toBe('/signal');
   });
+
+  it('also refuses the auth pages of every language, and keeps the fallback it is given', () => {
+    expect(safeNextPath('/fr/sign-in')).toBe('/account');
+    expect(safeNextPath('/ar/reset-password?token=abc', '/ar/account')).toBe('/ar/account');
+    expect(safeNextPath('/de/sign-up?next=/de/tools', '/de/account')).toBe('/de/account');
+    expect(safeNextPath('/en/forgot-password#x')).toBe('/account');
+    expect(safeNextPath('/it/sign-in/', '/it/account')).toBe('/it/account');
+    // Pages of other languages and look-alikes are fine.
+    expect(safeNextPath('/fr/merge-pdf?from=home')).toBe('/fr/merge-pdf?from=home');
+    expect(safeNextPath('/fr/account', '/fr/account')).toBe('/fr/account');
+    expect(safeNextPath('/xx/sign-in')).toBe('/xx/sign-in');
+    expect(safeNextPath('/fr/sign-inx')).toBe('/fr/sign-inx');
+    expect(safeNextPath('/fr/tools/sign-in')).toBe('/fr/tools/sign-in');
+  });
 });
 
 describe('checkPassword', () => {
@@ -104,6 +118,30 @@ describe('checkPassword', () => {
   it('rejects non-strings', () => {
     expect(checkPassword(undefined)).toMatch(/Enter a password/);
     expect(checkPassword(1234567890123)).toMatch(/Enter a password/);
+  });
+});
+
+describe('passwordProblem', () => {
+  it('names the reason, so the account forms can translate it', () => {
+    expect(passwordProblem(undefined)).toBe('required');
+    expect(passwordProblem('nine-char')).toBe('tooShort');
+    expect(passwordProblem('x'.repeat(129))).toBe('tooLong');
+    expect(passwordProblem('Password123')).toBe('common');
+    expect(passwordProblem('abababababab')).toBe('repetitive');
+    expect(passwordProblem('someone@example.com', { email: 'someone@example.com' })).toBe('personal');
+    expect(passwordProblem('correct horse battery staple')).toBeNull();
+  });
+
+  it('maps every English server sentence back to its reason', () => {
+    for (const password of [undefined, 'nine-char', 'x'.repeat(129), 'Password123', 'abababababab']) {
+      const reason = passwordProblem(password);
+      expect(passwordProblemOf(checkPassword(password)), String(password)).toBe(reason);
+    }
+    expect(passwordProblemOf(checkPassword('a@b.example.com', { email: 'a@b.example.com' }))).toBe(
+      'personal',
+    );
+    expect(passwordProblemOf('Something else')).toBeNull();
+    expect(passwordProblemOf(undefined)).toBeNull();
   });
 });
 

@@ -20,15 +20,15 @@ const MAX_BODY_BYTES = 8 * 1024 * 1024;
  */
 export const POST = apiRoute('ai', async (request: Request) => {
   assertRateLimit(request, 'ai');
-  if (!isAiConfigured()) throw new ApiError('NOT_CONFIGURED', 'The AI assistant is not set up on this site.');
+  if (!isAiConfigured()) throw new ApiError('NOT_CONFIGURED', 'api.aiNotConfigured');
   if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
-    throw new ApiError('PAYLOAD_TOO_LARGE', 'This document is too long for the AI assistant in one go.');
+    throw new ApiError('PAYLOAD_TOO_LARGE', 'api.aiTooLong');
   }
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    throw new ApiError('BAD_REQUEST', 'Expected a JSON body.');
+    throw new ApiError('BAD_REQUEST', 'api.expectedJson');
   }
   const { tool: slug, ...input } = parseAiRequest(body);
   const tool = getTool(slug)!;

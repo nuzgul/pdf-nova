@@ -1,14 +1,21 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import en from '@/i18n/messages/en/workspaces/editor';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 
 export function ToolStrip({ children }: { children: ReactNode }) {
+  const t = useWorkspaceMessages('editor', en);
   const ref = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ left: false, right: false });
+  // "start" is the side of the first tool: left in left-to-right languages, right in Arabic (where scrollLeft is <= 0).
+  const [edges, setEdges] = useState({ start: false, end: false });
   useEffect(() => {
     const el = ref.current!;
-    const update = () =>
-      setEdges({ left: el.scrollLeft > 1, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 });
+    const direction = () => (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
+    const update = () => {
+      const scrolled = Math.abs(el.scrollLeft);
+      setEdges({ start: scrolled > 1, end: scrolled + el.clientWidth < el.scrollWidth - 1 });
+    };
     const observer = new ResizeObserver(update);
     observer.observe(el);
     el.addEventListener('scroll', update, { passive: true });
@@ -16,7 +23,7 @@ export function ToolStrip({ children }: { children: ReactNode }) {
     let back: ReturnType<typeof setTimeout>;
     const peek = setTimeout(() => {
       if (el.scrollWidth <= el.clientWidth || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      el.scrollTo({ left: 5, behavior: 'smooth' });
+      el.scrollTo({ left: 5 * direction(), behavior: 'smooth' });
       back = setTimeout(() => el.scrollTo({ left: 0, behavior: 'smooth' }), 260);
     }, 350);
     return () => {
@@ -31,27 +38,31 @@ export function ToolStrip({ children }: { children: ReactNode }) {
       <div
         ref={ref}
         role="toolbar"
-        aria-label="Editing tools"
+        aria-label={t.toolbar.toolsLabel}
         className="flex scrollbar-none gap-1 overflow-x-auto p-1 px-8"
       >
         {children}
       </div>
-      {(['left', 'right'] as const).map(
+      {(['start', 'end'] as const).map(
         (side) =>
           edges[side] && (
             <button
               key={side}
               type="button"
-              aria-label={`Scroll tools ${side}`}
-              onClick={() =>
-                ref.current?.scrollBy({
-                  left: (side === 'right' ? 1 : -1) * ref.current.clientWidth * 0.7,
+              aria-label={side === 'start' ? t.toolbar.scrollBack : t.toolbar.scrollForward}
+              onClick={() => {
+                const el = ref.current;
+                if (!el) return;
+                const direction = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
+                el.scrollBy({
+                  left: (side === 'end' ? 1 : -1) * direction * el.clientWidth * 0.7,
                   behavior: 'smooth',
-                })
-              }
-              className={`absolute top-0 bottom-0 z-10 w-7 rounded-lg bg-surface-container-lowest text-xl shadow-sm ${side === 'left' ? 'left-0' : 'right-0'}`}
+                });
+              }}
+              className={`absolute top-0 bottom-0 z-10 w-7 rounded-lg bg-surface-container-lowest text-xl shadow-sm ${side === 'start' ? 'start-0' : 'end-0'}`}
             >
-              {side === 'left' ? '‹' : '›'}
+              {/* Mirrored by the browser in right-to-left text. */}
+              {side === 'start' ? '‹' : '›'}
             </button>
           ),
       )}

@@ -4,11 +4,15 @@ import { useId, useState, useSyncExternalStore } from 'react';
 import { ic_delete_sweep, ic_history, ic_memory, ic_restart_alt } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { siteConfig } from '@/config/site';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { formatNumber, plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/settings';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { clearSessionFiles, useSessionFiles } from '@/lib/files/session-files';
 import { resetPreferences, setPreference, usePreferences } from '@/lib/preferences/preferences';
 import { clearRecentTools, useRecentTools } from '@/lib/preferences/recent-tools';
 import { cn } from '@/lib/utils/cn';
-import { pluralize } from '@/lib/utils/format';
 
 function Switch({
   checked,
@@ -49,8 +53,8 @@ function Switch({
         >
           <span
             className={cn(
-              'absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform',
-              checked && 'translate-x-5',
+              'absolute start-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform',
+              checked && 'translate-x-5 rtl:-translate-x-5',
             )}
           />
         </button>
@@ -62,6 +66,10 @@ function Switch({
 
 /** Settings → Privacy & data. Both switches change real behaviour (see session-files.ts, recent-tools.ts). */
 export function PrivacySettings() {
+  const { locale } = useI18n();
+  const settings = useWorkspaceMessages('settings', en);
+  const t = settings.switches;
+  const kept = settings.kept;
   const prefs = usePreferences();
   const files = useSessionFiles();
   const recent = useRecentTools();
@@ -74,13 +82,9 @@ export function PrivacySettings() {
             setPreference('sessionFiles', v);
             if (!v) clearSessionFiles();
           }}
-          label="Reuse files across tools"
-          description="Keep files you open or create in this tab so you can send them to another tool. Memory only — never saved or uploaded."
-          status={
-            prefs.sessionFiles
-              ? `On • ${pluralize(files.length, 'file')} in this tab`
-              : 'Off • files are forgotten when you leave a tool'
-          }
+          label={t.files.label}
+          description={t.files.description}
+          status={prefs.sessionFiles ? plural(locale, t.files.on, files.length) : t.files.off}
         />
         <Switch
           checked={prefs.recentTools}
@@ -88,37 +92,25 @@ export function PrivacySettings() {
             setPreference('recentTools', v);
             if (!v) clearRecentTools();
           }}
-          label="Remember recently used tools"
-          description="Shows your recent tools on the dashboard. Only tool names and times are stored, in this browser."
-          status={
-            prefs.recentTools
-              ? `On • ${pluralize(recent.length, 'tool')} remembered`
-              : 'Off • nothing is recorded'
-          }
+          label={t.recent.label}
+          description={t.recent.description}
+          status={prefs.recentTools ? plural(locale, t.recent.on, recent.length) : t.recent.off}
         />
       </div>
-      <p className="text-section-header tracking-wider text-on-surface-variant uppercase">
-        What this site keeps in your browser
-      </p>
+      <p className="text-section-header tracking-wider text-on-surface-variant uppercase">{kept.heading}</p>
       <ul className="flex flex-col divide-y divide-surface-container rounded-xl bg-surface-container-lowest">
         <li className="flex items-start gap-3 py-2.5">
           <SvgIcon d={ic_memory} size={20} className="mt-0.5 text-primary" />
           <span className="flex flex-col">
-            <span className="text-label-md text-on-surface">Files in this tab — memory only</span>
-            <span className="text-body-sm text-on-surface-variant">
-              Released when you close or reload the tab.
-            </span>
+            <span className="text-label-md text-on-surface">{kept.files}</span>
+            <span className="text-body-sm text-on-surface-variant">{kept.filesHint}</span>
           </span>
         </li>
         <li className="flex items-start gap-3 py-2.5">
           <SvgIcon d={ic_history} size={20} className="mt-0.5 text-primary" />
           <span className="flex flex-col">
-            <span className="text-label-md text-on-surface">
-              Preferences and recent tool names — local storage
-            </span>
-            <span className="text-body-sm text-on-surface-variant">
-              Never file names or contents. No cookies or trackers are set by the in-browser tools.
-            </span>
+            <span className="text-label-md text-on-surface">{kept.prefs}</span>
+            <span className="text-body-sm text-on-surface-variant">{kept.prefsHint}</span>
           </span>
         </li>
       </ul>
@@ -128,44 +120,44 @@ export function PrivacySettings() {
 
 /** Danger zone: wipe everything this site stores locally. */
 export function LocalDataReset() {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('settings', en).reset;
   const [done, setDone] = useState<string | null>(null);
   const files = useSessionFiles();
   const recent = useRecentTools();
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
-        <p className="text-label-md font-semibold text-on-surface">Clear files from this tab</p>
+        <p className="text-label-md font-semibold text-on-surface">{t.clearFilesTitle}</p>
         <p className="text-body-sm text-on-surface-variant">
-          Releases {pluralize(files.length, 'file')} held in memory. Downloads you saved are not affected.
+          {plural(locale, t.clearFilesBody, files.length)}
         </p>
         <button
           type="button"
           disabled={files.length === 0}
           onClick={() => {
             clearSessionFiles();
-            setDone('Files cleared from this tab.');
+            setDone(t.filesCleared);
           }}
           className="flex items-center justify-center gap-1.5 rounded-lg bg-surface-container-lowest px-3 py-2 text-label-md font-semibold text-error hover:bg-error-container/40 disabled:opacity-50"
         >
-          <SvgIcon d={ic_delete_sweep} size={18} /> Clear {pluralize(files.length, 'file')}
+          <SvgIcon d={ic_delete_sweep} size={18} /> {plural(locale, t.clearFilesButton, files.length)}
         </button>
       </div>
       <div className="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
-        <p className="text-label-md font-semibold text-on-surface">Reset local data</p>
-        <p className="text-body-sm text-on-surface-variant">
-          Forgets {pluralize(recent.length, 'recent tool')} and restores default preferences in this browser.
-        </p>
+        <p className="text-label-md font-semibold text-on-surface">{t.resetTitle}</p>
+        <p className="text-body-sm text-on-surface-variant">{plural(locale, t.resetBody, recent.length)}</p>
         <button
           type="button"
           onClick={() => {
             clearRecentTools();
             resetPreferences();
             clearSessionFiles();
-            setDone('Local data reset.');
+            setDone(t.resetDone);
           }}
           className="flex items-center justify-center gap-1.5 rounded-lg bg-error px-3 py-2 text-label-md font-semibold text-on-error shadow-sm hover:opacity-90"
         >
-          <SvgIcon d={ic_restart_alt} size={18} /> Reset everything
+          <SvgIcon d={ic_restart_alt} size={18} /> {t.resetButton}
         </button>
       </div>
       <p className="text-label-sm text-tertiary" aria-live="polite">
@@ -200,37 +192,39 @@ function detect(): Diagnostics {
 
 /** Stitch "Node Telemetry" card — real capability detection for this browser. */
 export function BrowserDiagnostics() {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('settings', en).diagnostics;
   const d = useSyncExternalStore(noopSubscribe, detect, () => null);
   const rows: [string, string][] = d
     ? [
-        ['Web Workers', d.workers ? 'Available' : 'Missing'],
-        ['OffscreenCanvas', d.offscreen ? 'Available' : 'Fallback'],
-        ['WebAssembly', d.wasm ? 'Available' : 'Missing'],
-        ['Web Crypto', d.crypto ? 'SHA-256 ready' : 'Missing'],
-        ['CPU threads', d.threads ? String(d.threads) : 'Unknown'],
-        ['Device memory', d.memory ? `≥ ${d.memory} GB` : 'Not reported'],
-        ['Max local file', `${siteConfig.localMaxFileMb} MB`],
+        ['Web Workers', d.workers ? t.available : t.missing],
+        ['OffscreenCanvas', d.offscreen ? t.available : t.fallback],
+        ['WebAssembly', d.wasm ? t.available : t.missing],
+        ['Web Crypto', d.crypto ? t.sha256Ready : t.missing],
+        [t.cpuThreads, d.threads ? formatNumber(locale, d.threads) : t.unknown],
+        [t.deviceMemory, d.memory ? fmt(t.memory, { size: formatNumber(locale, d.memory) }) : t.notReported],
+        [t.maxFile, fmt(t.maxSize, { size: formatNumber(locale, siteConfig.localMaxFileMb) })],
       ]
     : [];
   const ok = d ? d.workers && d.wasm && d.crypto : null;
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
       <div className="flex items-center justify-between">
-        <h2 className="text-section-header tracking-wider text-on-surface uppercase">Browser diagnostics</h2>
+        <h2 className="text-section-header tracking-wider text-on-surface uppercase">{t.title}</h2>
         <span
           className={cn(
             'text-label-sm font-semibold',
             ok === null ? 'text-on-surface-variant' : ok ? 'text-tertiary' : 'text-error',
           )}
         >
-          {ok === null ? 'Checking…' : ok ? 'READY' : 'LIMITED'}
+          {ok === null ? t.checking : ok ? t.ready : t.limited}
         </span>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-[11px]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="text-on-surface-variant">{k}:</dt>
-            <dd className="text-right text-on-surface">{v}</dd>
+            <dd className="text-end text-on-surface">{v}</dd>
           </div>
         ))}
       </dl>

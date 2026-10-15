@@ -49,17 +49,16 @@ export function cloudConvertProvider(apiKey: string): ConversionProvider {
       const job = (await res.json().catch(() => ({}))) as CloudConvertJob;
       const jobId = job.data?.id;
       try {
-        if (res.status === 429)
-          throw new ApiError('RATE_LIMITED', 'The conversion service is busy. Try again shortly.');
+        if (res.status === 429) throw new ApiError('RATE_LIMITED', 'api.conversionBusy');
         const url = job.data?.tasks?.find((t) => t.name === 'export-file')?.result?.files?.[0]?.url;
         if (!res.ok || job.data?.status !== 'finished' || !url) {
           console.error(
             `[conversion] cloudconvert job failed (HTTP ${res.status}, status ${job.data?.status ?? 'n/a'})`,
           );
-          throw new ApiError('PROVIDER_ERROR', 'The conversion service could not convert this file.');
+          throw new ApiError('PROVIDER_ERROR', 'api.conversionFailed');
         }
         const file = await providerFetch('cloudconvert download', url, { signal });
-        if (!file.ok) throw new ApiError('PROVIDER_ERROR', 'The converted file could not be downloaded.');
+        if (!file.ok) throw new ApiError('PROVIDER_ERROR', 'api.conversionDownload');
         return { bytes: new Uint8Array(await file.arrayBuffer()), ...TARGET_TYPES[target] };
       } finally {
         if (jobId) {

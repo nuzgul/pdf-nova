@@ -1,6 +1,7 @@
 /**
  * `npm run i18n:check` — reports, per locale, missing / empty / extra / mismatched keys in the UI
- * dictionaries (src/i18n/messages/<locale>/*.ts, compared with en) and in the tool text
+ * dictionaries (src/i18n/messages/<locale>/*.ts, compared with en), in the workspace strings
+ * (src/i18n/messages/<locale>/workspaces/*, per namespace) and in the tool text
  * (src/i18n/messages/<locale>/tools/*, compared with the registry). Missing and empty keys fall back to
  * English and are only reported; extra keys and mismatches (wrong type, list length, {placeholders})
  * fail the check. Also warns when en/tools is out of date with the registry (run `npm run i18n:extract`).
@@ -9,8 +10,9 @@ import { expect, test } from 'vitest';
 import { TOOL_CATEGORIES, TOOLS } from '@/features/tools/registry';
 import { compareMessages, hasErrors, type KeyReport } from '@/i18n/check';
 import { LOCALE_READY, LOCALES } from '@/i18n/config';
-import { getToolDictionary, rawMessages } from '@/i18n/dictionaries';
+import { getToolDictionary, rawMessages, rawWorkspaceMessages } from '@/i18n/dictionaries';
 import en from '@/i18n/messages/en';
+import enWorkspaces from '@/i18n/messages/en/workspaces';
 import englishTools from '@/i18n/messages/en/tools';
 import { toolText } from '@/i18n/tools';
 
@@ -49,16 +51,19 @@ test('i18n dictionaries', async () => {
 
   let failed = false;
   for (const locale of LOCALES.filter((l) => l !== 'en')) {
-    const ui = compareMessages(en, await rawMessages(locale));
+    const ui = compareMessages(en, await rawMessages(locale), '', undefined, locale);
     const tools = compareMessages(englishToolSource, await getToolDictionary(locale));
-    failed ||= hasErrors(ui) || hasErrors(tools);
+    const translated = (await rawWorkspaceMessages(locale)) as Record<string, unknown>;
+    const workspaces = Object.entries(enWorkspaces).map(
+      ([ns, english]) =>
+        [`workspaces/${ns}`, compareMessages(english, translated[ns], ns, undefined, locale)] as const,
+    );
+    failed ||= hasErrors(ui) || hasErrors(tools) || workspaces.some(([, r]) => hasErrors(r));
     lines.push(`${locale}${LOCALE_READY[locale] ? ' (published)' : ' (not published: LOCALE_READY false)'}`);
     lines.push(`  UI:    ${summary(ui)}`);
+    for (const [name, report] of workspaces) lines.push(`  ${name}: ${summary(report)}`);
     lines.push(`  tools: ${summary(tools)}`);
-    for (const [name, report] of [
-      ['UI', ui],
-      ['tools', tools],
-    ] as const) {
+    for (const [name, report] of [['UI', ui] as const, ...workspaces, ['tools', tools] as const]) {
       // Gaps are listed once a translation has started (an untouched skeleton would list everything).
       const started = report.missing.length + report.empty.length < report.total;
       lines.push(

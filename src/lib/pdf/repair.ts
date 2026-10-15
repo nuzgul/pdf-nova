@@ -56,7 +56,7 @@ async function tryLoad(bytes: Uint8Array): Promise<PDFDocument | null> {
     return doc.getPageCount() > 0 ? doc : null;
   } catch (error) {
     if ((error as Error)?.message?.includes('is encrypted'))
-      throw new PdfOpError('ENCRYPTED', 'This PDF is password-protected. Unlock it first, then repair it.');
+      throw new PdfOpError('ENCRYPTED', 'pdf.encryptedRepair');
     return null;
   }
 }
@@ -157,10 +157,7 @@ export async function repairPdf(input: Uint8Array): Promise<{ bytes: Uint8Array;
     }
   }
   if (!doc) {
-    throw new PdfOpError(
-      'INVALID_PDF',
-      'No pages could be recovered from this file. It may not be a PDF, or too much of it is missing.',
-    );
+    throw new PdfOpError('INVALID_PDF', 'pdf.nothingRecovered');
   }
 
   let out = await doc.save({ useObjectStreams: false }).catch(() => null);

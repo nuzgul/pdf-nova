@@ -19,15 +19,15 @@ const MAX_BODY_BYTES = 512 * 1024;
  */
 export const POST = apiRoute('ai', async (request: Request) => {
   assertRateLimit(request, 'ai');
-  if (!isAiConfigured()) throw new ApiError('NOT_CONFIGURED', 'The AI assistant is not set up on this site.');
+  if (!isAiConfigured()) throw new ApiError('NOT_CONFIGURED', 'api.aiNotConfigured');
   if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
-    throw new ApiError('PAYLOAD_TOO_LARGE', 'This part of the document is too long to translate in one go.');
+    throw new ApiError('PAYLOAD_TOO_LARGE', 'api.translateTooLong');
   }
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    throw new ApiError('BAD_REQUEST', 'Expected a JSON body.');
+    throw new ApiError('BAD_REQUEST', 'api.expectedJson');
   }
   EntitlementService.assert(await resolveSubject(request), getTool('translate-pdf')!.feature);
   const input = parseTranslateRequest(body);

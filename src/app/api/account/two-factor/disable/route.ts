@@ -17,7 +17,7 @@ export const POST = apiRoute('account/two-factor/disable', async (request) => {
   assertRateLimit(request, 'auth');
   const session = await readSession(request.headers);
   const auth = await getAuth();
-  if (!session || !auth) throw new ApiError('UNAUTHORIZED', 'Sign in to change this setting.');
+  if (!session || !auth) throw new ApiError('UNAUTHORIZED', 'api.signInToChange');
   const body = (await request.json().catch(() => null)) as { password?: unknown; code?: unknown } | null;
   const authHeaders = await disableTwoFactorWithCode(auth, request.headers, session.user.id, {
     password: body?.password,

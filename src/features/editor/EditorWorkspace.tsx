@@ -38,6 +38,13 @@ import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
+import { intlLocale, plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/editor';
+import enErrors from '@/i18n/messages/en/workspaces/errors';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { commitActiveDocument, useDocumentChanges } from '@/lib/files/document-session';
 import { handOffFiles } from '@/lib/files/handoff';
@@ -56,11 +63,12 @@ import { closePdf, openPdf } from '@/lib/pdf/render';
 import { verifyTextExport } from './verify-export';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
-import { baseName, pluralize } from '@/lib/utils/format';
+import { baseName } from '@/lib/utils/format';
 import { unsupportedChars } from './fonts';
 import { libraryFont, uploadedFonts } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
 import { liftRun, normalizeObject as normalize, patchObject } from './lift';
+import { keptReason, type EditorMessages } from './messages';
 import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
@@ -84,63 +92,28 @@ const NO_PAGES = new Map<number, TextRun[]>();
 
 interface ToolDef {
   id: Tool | 'image' | 'signature' | 'date' | 'redact';
-  label: string;
+  /** Key of the tool's label and hint in the editor strings (`tools`). */
+  key: keyof EditorMessages['tools'];
   icon: string;
-  hint: string;
 }
 
 const ALL_TOOLS: Record<ToolDef['id'], ToolDef> = {
-  select: { id: 'select', label: 'Select & Move', icon: ic_near_me, hint: 'Select, move and resize objects' },
-  'edit-text': {
-    id: 'edit-text',
-    label: 'Edit Text',
-    icon: ic_edit_note,
-    hint: 'Click existing text to edit the paragraph, or drag it to move it',
-  },
-  text: {
-    id: 'text',
-    label: 'Add Text',
-    icon: ic_format_color_text,
-    hint: 'Click or drag to add a text box',
-  },
-  highlight: {
-    id: 'highlight',
-    label: 'Highlight',
-    icon: ic_ink_highlighter,
-    hint: 'Drag over text to highlight it',
-  },
-  note: { id: 'note', label: 'Comment', icon: ic_add_comment, hint: 'Click to place a comment' },
-  ink: { id: 'ink', label: 'Draw', icon: ic_draw, hint: 'Draw freehand' },
-  rect: {
-    id: 'rect',
-    label: 'Rectangle',
-    icon: ic_check_box_outline_blank,
-    hint: 'Drag to draw a rectangle',
-  },
-  ellipse: { id: 'ellipse', label: 'Ellipse', icon: ic_circle, hint: 'Drag to draw an ellipse' },
-  line: { id: 'line', label: 'Line', icon: ic_horizontal_rule, hint: 'Drag to draw a line' },
-  arrow: { id: 'arrow', label: 'Arrow', icon: ic_arrow_right_alt, hint: 'Drag to draw an arrow' },
-  image: { id: 'image', label: 'Image', icon: ic_image, hint: 'Insert a JPG or PNG image' },
-  whiteout: {
-    id: 'whiteout',
-    label: 'Whiteout',
-    icon: ic_border_color,
-    hint: 'Cover content with white (visual only)',
-  },
-  link: { id: 'link', label: 'Link', icon: ic_link, hint: 'Drag over an area to make it a link' },
-  signature: {
-    id: 'signature',
-    label: 'Signature',
-    icon: ic_signature,
-    hint: 'Draw, type or upload a signature',
-  },
-  redact: {
-    id: 'redact',
-    label: 'Redact',
-    icon: ic_shield,
-    hint: 'Keep your edits and open permanent redaction settings',
-  },
-  date: { id: 'date', label: 'Date', icon: ic_event, hint: "Insert today's date" },
+  select: { id: 'select', key: 'select', icon: ic_near_me },
+  'edit-text': { id: 'edit-text', key: 'editText', icon: ic_edit_note },
+  text: { id: 'text', key: 'text', icon: ic_format_color_text },
+  highlight: { id: 'highlight', key: 'highlight', icon: ic_ink_highlighter },
+  note: { id: 'note', key: 'note', icon: ic_add_comment },
+  ink: { id: 'ink', key: 'ink', icon: ic_draw },
+  rect: { id: 'rect', key: 'rect', icon: ic_check_box_outline_blank },
+  ellipse: { id: 'ellipse', key: 'ellipse', icon: ic_circle },
+  line: { id: 'line', key: 'line', icon: ic_horizontal_rule },
+  arrow: { id: 'arrow', key: 'arrow', icon: ic_arrow_right_alt },
+  image: { id: 'image', key: 'image', icon: ic_image },
+  whiteout: { id: 'whiteout', key: 'whiteout', icon: ic_border_color },
+  link: { id: 'link', key: 'link', icon: ic_link },
+  signature: { id: 'signature', key: 'signature', icon: ic_signature },
+  redact: { id: 'redact', key: 'redact', icon: ic_shield },
+  date: { id: 'date', key: 'date', icon: ic_event },
 };
 
 const MODE_TOOLS: Record<Mode, ToolDef['id'][]> = {
@@ -164,6 +137,14 @@ const MODE_TOOLS: Record<Mode, ToolDef['id'][]> = {
   annotate: ['select', 'highlight', 'note', 'ink', 'text', 'rect', 'ellipse', 'line', 'arrow'],
   sign: ['select', 'signature', 'date', 'text'],
 };
+
+/** Alignment buttons of the multi-selection panel: the key of their label in `inspector.multi`. */
+const ALIGN_LABEL = {
+  left: 'alignLeft',
+  center: 'alignCenter',
+  top: 'alignTop',
+  distribute: 'distribute',
+} as const;
 
 const SLUG_MODE: Record<string, { mode: Mode; start: Tool }> = {
   'edit-pdf': { mode: 'edit', start: 'edit-text' },
@@ -194,6 +175,9 @@ function isTyping(target: EventTarget | null) {
  */
 export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const router = useRouter();
+  const { locale, m } = useI18n();
+  const t = useWorkspaceMessages('editor', en);
+  const errors = useWorkspaceMessages('errors', enErrors);
   const { mode, start } = SLUG_MODE[slug] ?? SLUG_MODE['pdf-editor'];
   const toolIds = MODE_TOOLS[mode];
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
@@ -202,7 +186,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     multiple: false,
   });
   const file = files[0];
-  const problem = fileProblem(file);
+  const problem = fileProblem(file, m.workspace.sourceFile);
   const pageCount = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
 
   const [sizes, setSizes] = useState<{ w: number; h: number }[]>([]);
@@ -293,14 +277,12 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       .catch(() => {
         if (cancelled) return;
         store([]);
-        setNotice(
-          'The existing text on this page could not be read. You can still add text and other objects.',
-        );
+        setNotice(t.notices.textUnreadable);
       });
     return () => {
       cancelled = true;
     };
-  }, [tool, file, page, pageRuns]);
+  }, [tool, file, page, pageRuns, t.notices.textUnreadable]);
 
   const docSource = file?.status === 'ready' ? file.file : null;
   const textInspector = (selected ?? toolDefaults[tool])?.type === 'text';
@@ -525,8 +507,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   /** What saving will do to the original of a replaced paragraph (S26), said before it happens. */
   const replaceNotice = (text: TextObject) =>
     text.removal?.method === 'content'
-      ? 'Replacing text: when you save, the original text is removed from the file and your text takes its place.'
-      : `Covered, original kept underneath: ${text.removal?.reason ?? 'this text cannot be removed from the file.'} Use Redact PDF to remove it permanently.`;
+      ? t.notices.replacing
+      : fmt(t.notices.covered, {
+          reason: text.removal?.reason ? keptReason(text.removal.reason, t.kept) : t.notices.noReason,
+        });
 
   /** Click on existing text: replace it and start typing. */
   async function onPickRun(run: TextRun, background = '#ffffff') {
@@ -602,13 +586,16 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       );
       bmp.close();
     } catch {
-      setNotice('That image could not be read. Try a JPG or PNG.');
+      setNotice(t.notices.imageUnreadable);
     }
   }
 
   function insertDate() {
     if (!pageSize) return;
-    const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date());
+    // English pages keep the browser's own date format; other languages use the page language.
+    const date = new Intl.DateTimeFormat(locale === 'en' ? undefined : intlLocale(locale), {
+      dateStyle: 'long',
+    }).format(new Date());
     const o = textObject({ x: pageSize.w / 2 - 80, y: pageSize.h / 2, w: 160, h: 0 }, date, { size: 12 });
     insert([o], o.id);
     setTool('select');
@@ -679,27 +666,27 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     let keptNote: string | null = null;
     const result = await task.run(async (step, signal) => {
       const final = objects.filter((o) => !(o.type === 'text' && !o.text.trim()));
-      if (!final.length && !destination) throw new UserFacingError('Add something to the document first.');
+      if (!final.length && !destination) throw new UserFacingError(t.export.nothingToSave);
       for (const o of final) {
         if (o.type === 'link') {
           const err = linkError(o.target, pageCount);
           if (err) {
             setPage(o.page);
             setSelectedId(o.id);
-            throw new UserFacingError(`A link on page ${o.page + 1} needs attention: ${err}`);
+            throw new UserFacingError(
+              fmt(t.export.linkProblem, { page: o.page + 1, problem: errorText(err, errors, locale) }),
+            );
           }
         }
         if (o.type === 'text' && unsupportedChars(o).length) {
           setPage(o.page);
           setSelectedId(o.id);
-          throw new UserFacingError(
-            `Text on page ${o.page + 1} contains characters its font can’t show. Choose another font.`,
-          );
+          throw new UserFacingError(fmt(t.export.badChars, { page: o.page + 1 }));
         }
       }
-      step('Reading file…');
+      step(t.export.reading);
       const bytes = await fileBytes(file.file);
-      step(`Applying ${pluralize(final.length, 'change')}…`);
+      step(plural(locale, t.export.applying, final.length));
       // Copy image bytes: worker transfers detach buffers, and we keep editing afterwards.
       const fontCopies = new Map<string, Uint8Array>();
       const payload = final.map((o) => {
@@ -713,28 +700,33 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       });
       const { pdf: out, kept } = final.length
         ? await runPdfTaskWithProgress('edit', [bytes, payload], (done, total) =>
-            step(`Exporting PDF: ${done} / ${total} pages`),
+            step(fmt(t.export.exporting, { done, total })),
           )
         : { pdf: bytes, kept: [] };
       const checksum = await sha256Hex(out);
-      const suffix = mode === 'sign' ? 'signed' : mode === 'annotate' ? 'annotated' : 'edited';
+      const suffix =
+        mode === 'sign'
+          ? t.export.suffixSigned
+          : mode === 'annotate'
+            ? t.export.suffixAnnotated
+            : t.export.suffixEdited;
       const f = {
         name: outputName(`${baseName(file.file.name)}_${suffix}`, 'pdf'),
         blob: pdfBlob(out),
-        detail: pluralize(pageCount, 'page'),
+        detail: plural(locale, t.export.pages, pageCount),
       };
       if (!destination && !signal.aborted) downloadBlob(f.blob, f.name);
       if (kept.length)
-        keptNote = `${pluralize(kept.length, 'replaced paragraph')} could not be removed from the file: covered, original kept underneath. ${kept[0].reason}`;
+        keptNote = plural(locale, t.export.kept, kept.length, { reason: keptReason(kept[0].reason, t.kept) });
       if (out !== bytes && final.some((o) => o.type === 'text')) {
-        step('Checking the text in the saved PDF…');
+        step(t.export.checking);
         // What the export really did to each original, so the check discounts covered originals only.
         const done = final.map((o) =>
           o.type === 'text' && kept.some((k) => k.id === o.id)
             ? { ...o, removal: { ...o.removal!, method: 'cover' as const } }
             : o,
         );
-        checkNote = await checkSavedText(out, file.file, done);
+        checkNote = await checkSavedText(out, file.file, done, t, locale);
       }
       return { files: [f], checksum, snapshot: objects };
     });
@@ -777,7 +769,13 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     return (
       <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
         <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-          <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
+          <AddFilesZone
+            variant="hero"
+            accept={accept}
+            multiple={false}
+            onFiles={add}
+            label={m.ui.quickStart.choosePdf}
+          />
           {rejected && (
             <div className="mt-3">
               <ErrorNotice message={rejected} onDismiss={dismissRejected} />
@@ -792,7 +790,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     (acc, o) => ({ ...acc, [o.page]: (acc[o.page] ?? 0) + 1 }),
     {},
   );
-  const hint = ALL_TOOLS[tool]?.hint;
+  const hint = ALL_TOOLS[tool] ? t.tools[ALL_TOOLS[tool].key].hint : undefined;
 
   return (
     <div className="mx-auto flex w-full flex-col gap-3 px-4 py-4 sm:px-6">
@@ -805,8 +803,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             type="button"
             onClick={history.undo}
             disabled={!history.canUndo}
-            aria-label="Undo"
-            title="Undo (Ctrl+Z)"
+            aria-label={t.toolbar.undo}
+            title={t.toolbar.undoTitle}
             className="rounded-lg p-2 hover:bg-surface-container-high disabled:opacity-40"
           >
             <SvgIcon d={ic_undo} size={18} />
@@ -815,8 +813,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             type="button"
             onClick={history.redo}
             disabled={!history.canRedo}
-            aria-label="Redo"
-            title="Redo (Ctrl+Shift+Z)"
+            aria-label={t.toolbar.redo}
+            title={t.toolbar.redoTitle}
             className="rounded-lg p-2 hover:bg-surface-container-high disabled:opacity-40"
           >
             <SvgIcon d={ic_redo} size={18} />
@@ -824,18 +822,18 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
           <span className="mx-1 h-5 w-px bg-surface-container-high" aria-hidden="true" />
           <button
             type="button"
-            aria-label="Zoom out"
+            aria-label={t.toolbar.zoomOut}
             onClick={() => setZoom((z) => ZOOMS.filter((x) => x < z - 0.01).at(-1) ?? z)}
             className="rounded-lg p-2 hover:bg-surface-container-high"
           >
             <SvgIcon d={ic_zoom_out} size={18} />
           </button>
           <span className="w-12 text-center text-label-md tabular-nums" aria-live="polite">
-            {Math.round(zoom * 100)}%
+            {fmt(t.toolbar.zoomValue, { value: Math.round(zoom * 100) })}
           </span>
           <button
             type="button"
-            aria-label="Zoom in"
+            aria-label={t.toolbar.zoomIn}
             onClick={() => setZoom((z) => ZOOMS.find((x) => x > z + 0.01) ?? z)}
             className="rounded-lg p-2 hover:bg-surface-container-high"
           >
@@ -843,8 +841,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
           </button>
           <button
             type="button"
-            aria-label="Fit width"
-            title="Fit width"
+            aria-label={t.toolbar.fitWidth}
+            title={t.toolbar.fitWidth}
             onClick={fitWidth}
             className="rounded-lg p-2 hover:bg-surface-container-high"
           >
@@ -858,7 +856,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
           className="flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2.5 text-title-sm text-on-primary shadow-md hover:bg-primary disabled:opacity-50"
         >
           <SvgIcon d={ic_save} size={18} />
-          Save &amp; Download
+          {t.toolbar.save}
         </button>
       </div>
 
@@ -868,14 +866,15 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         <>
           <ToolStrip>
             {toolIds.map((id) => {
-              const t = ALL_TOOLS[id];
+              const def = ALL_TOOLS[id];
+              const text = t.tools[def.key];
               const active = tool === id;
               return (
                 <button
                   key={id}
                   type="button"
                   aria-pressed={active}
-                  title={t.hint}
+                  title={text.hint}
                   disabled={task.running}
                   onClick={() => chooseTool(id)}
                   className={cn(
@@ -886,8 +885,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     (id === 'whiteout' || id === 'signature') && !active && 'text-on-surface',
                   )}
                 >
-                  <SvgIcon d={t.icon} size={18} />
-                  {t.label}
+                  <SvgIcon d={def.icon} size={18} />
+                  {text.label}
                 </button>
               );
             })}
@@ -917,7 +916,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
               <button
                 type="button"
                 onClick={() => setNotice(null)}
-                aria-label="Dismiss"
+                aria-label={t.notices.dismiss}
                 className="rounded p-0.5 hover:bg-secondary-fixed"
               >
                 <SvgIcon d={ic_close} size={16} />
@@ -926,8 +925,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
           )}
 
           <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[92px_minmax(0,1fr)_244px] xl:grid-cols-[108px_minmax(0,1fr)_252px]">
-            <aside className="hidden flex-col gap-2 lg:flex" aria-label="Pages">
-              <StudioPanel title={`Pages (${pageCount})`}>
+            <aside className="hidden flex-col gap-2 lg:flex" aria-label={t.pages.label}>
+              <StudioPanel title={fmt(t.pages.title, { count: pageCount })}>
                 <VirtualPages
                   file={file.file}
                   count={pageCount}
@@ -953,16 +952,16 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     viewport.current?.querySelector<SVGSVGElement>('svg[role="application"]')?.focus();
                   }}
                 >
-                  Select All
+                  {t.hintBar.selectAll}
                 </button>
                 {selectedIds.length > 1 && (
                   <span>
-                    {selectedIds.length} selected{' '}
-                    <button type="button" className="ml-2 text-primary" onClick={duplicate}>
-                      Duplicate
+                    {plural(locale, t.hintBar.selected, selectedIds.length)}{' '}
+                    <button type="button" className="ms-2 text-primary" onClick={duplicate}>
+                      {t.hintBar.duplicate}
                     </button>
-                    <button type="button" className="ml-2 text-error" onClick={() => remove(selectedId!)}>
-                      Delete
+                    <button type="button" className="ms-2 text-error" onClick={() => remove(selectedId!)}>
+                      {t.hintBar.delete}
                     </button>
                   </span>
                 )}
@@ -973,16 +972,16 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     onClick={() => setPage((p) => p - 1)}
                     className="rounded px-2 py-1 font-semibold text-primary disabled:opacity-40"
                   >
-                    ‹ Prev
+                    {t.hintBar.prev}
                   </button>
-                  Page {page + 1} of {pageCount}
+                  {fmt(t.hintBar.pageOf, { page: page + 1, count: pageCount })}
                   <button
                     type="button"
                     disabled={page >= pageCount - 1}
                     onClick={() => setPage((p) => p + 1)}
                     className="rounded px-2 py-1 font-semibold text-primary disabled:opacity-40"
                   >
-                    Next ›
+                    {t.hintBar.next}
                   </button>
                 </span>
               </div>
@@ -1028,32 +1027,30 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     />
                   </div>
                 ) : (
-                  <ProcessingNotice step="Opening pages…" />
+                  <ProcessingNotice step={t.export.openingPages} />
                 )}
               </div>
             </div>
 
             <aside
               className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-100px)] lg:overflow-y-auto"
-              aria-label="Inspector"
+              aria-label={t.inspector.title}
             >
-              <StudioPanel title="Inspector" icon={ic_tune}>
+              <StudioPanel title={t.inspector.title} icon={ic_tune}>
                 {selectedIds.length > 1 ? (
                   <div className="space-y-2 text-label-md">
-                    <p>
-                      {selectedIds.length} objects selected. Drag any selected object to move them together.
-                    </p>
+                    <p>{plural(locale, t.inspector.multi.summary, selectedIds.length)}</p>
                     <button type="button" className="block text-primary" onClick={duplicate}>
-                      Duplicate selected objects
+                      {t.inspector.multi.duplicate}
                     </button>
                     <button type="button" className="block text-error" onClick={() => remove(selectedId!)}>
-                      Delete selected objects
+                      {t.inspector.multi.delete}
                     </button>
                     {(['left', 'center', 'top', 'distribute'] as const).map((alignment) => (
                       <button
                         key={alignment}
                         type="button"
-                        className="mr-2 rounded bg-surface-container-low px-2 py-1"
+                        className="me-2 rounded bg-surface-container-low px-2 py-1"
                         disabled={alignment === 'distribute' && selectedIds.length < 3}
                         onClick={() => {
                           const items = objects
@@ -1085,7 +1082,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                           history.set((list) => list.map((o) => moved.find((m) => m.id === o.id) ?? o));
                         }}
                       >
-                        {alignment === 'distribute' ? 'Distribute horizontally' : `Align ${alignment}`}
+                        {t.inspector.multi[ALIGN_LABEL[alignment]]}
                       </button>
                     ))}
                   </div>
@@ -1118,19 +1115,18 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                 ) : (
                   <div className="flex flex-col gap-2 text-body-sm text-on-surface-variant">
                     <p>
-                      {tool === 'edit-text'
-                        ? 'Click existing text to edit its paragraph. On save the original is removed from the file where possible, else covered; fonts the PDF lacks fall back to the closest available.'
-                        : 'Choose a tool for its defaults, or select an object to edit it.'}
+                      {tool === 'edit-text' ? t.inspector.empty.editTextHelp : t.inspector.empty.chooseTool}
                     </p>
                     <p>
-                      {pluralize(objects.length, 'change')} on {pluralize(Object.keys(counts).length, 'page')}
-                      . Shortcuts: Del delete · Ctrl+Z undo · Ctrl+D duplicate · arrows nudge · Enter edit
-                      text.
+                      {fmt(t.inspector.empty.summary, {
+                        changes: plural(locale, t.inspector.empty.changes, objects.length),
+                        pages: plural(locale, t.inspector.empty.pagesWithChanges, Object.keys(counts).length),
+                      })}
                     </p>
                   </div>
                 )}
               </StudioPanel>
-              <StudioPanel title="Export">
+              <StudioPanel title={t.export.title}>
                 {task.state.status === 'running' && (
                   <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
                 )}
@@ -1145,10 +1141,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     onReset={task.reset}
                   />
                 ) : (
-                  <p className="text-body-sm text-on-surface-variant">
-                    Your changes are written onto the original pages; replaced text is removed where possible
-                    and everything else in the PDF is kept. Edits happen on this device.
-                  </p>
+                  <p className="text-body-sm text-on-surface-variant">{t.export.note}</p>
                 )}
               </StudioPanel>
             </aside>
@@ -1174,16 +1167,23 @@ async function checkSavedText(
   out: Uint8Array,
   source: Blob,
   objects: EditorObject[],
+  t: EditorMessages,
+  locale: string,
 ): Promise<string | null> {
   const saved = pdfBlob(out);
   try {
     const [opened, original] = await Promise.all([openPdf(saved), openPdf(source)]);
     if (!opened.ok || !original.ok) return null;
-    const report = await verifyTextExport(opened.doc, objects, { original: original.doc });
+    const report = await verifyTextExport(opened.doc, objects, {
+      original: original.doc,
+      messages: t.verify,
+      locale,
+    });
     if (report.ok) return null;
     const shown = report.problems.slice(0, 3);
     const more = report.problems.length - shown.length;
-    return `The saved PDF may differ from what you see. ${shown.join(' ')}${more > 0 ? ` And ${more} more.` : ''}`;
+    const text = fmt(t.export.differs, { problems: shown.join(' ') });
+    return more > 0 ? `${text} ${fmt(t.export.more, { count: more })}` : text;
   } catch {
     return null;
   } finally {

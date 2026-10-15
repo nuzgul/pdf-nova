@@ -19,12 +19,12 @@ export const dynamic = 'force-dynamic';
  */
 function userFromTicket(request: Request): string {
   const status = getAuthStatus();
-  if (!status.configured) throw new ApiError('NOT_CONFIGURED', 'Accounts are not set up on this site yet.');
+  if (!status.configured) throw new ApiError('NOT_CONFIGURED', 'api.accountsNotConfigured');
   const userId = verifyLimitTicket(
     status.settings.secret,
     readCookie(request.headers.get('cookie'), LIMIT_COOKIE),
   );
-  if (!userId) throw new ApiError('UNAUTHORIZED', 'This step expired. Please sign in again.');
+  if (!userId) throw new ApiError('UNAUTHORIZED', 'api.stepExpired');
   return userId;
 }
 
@@ -43,7 +43,7 @@ export const DELETE = apiRoute('account/session-limit', async (request) => {
   const userId = userFromTicket(request);
   const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
   if (!body || typeof body.id !== 'string' || body.id.length === 0 || body.id.length > 128) {
-    throw new ApiError('BAD_REQUEST', 'Choose a session to sign out.');
+    throw new ApiError('BAD_REQUEST', 'api.chooseSession');
   }
   await revokeSessionById(userId, body.id);
   const status = getAuthStatus();

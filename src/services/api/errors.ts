@@ -1,11 +1,15 @@
 import 'server-only';
+import { englishError } from '@/i18n/english-errors';
+import type { ErrorKey, ErrorParams } from '@/i18n/errors';
 import { EntitlementError } from '@/lib/entitlements/service';
 import { PLANS } from '@/lib/entitlements/plans';
 
 /**
  * Error contract shared by every /api route. Responses are JSON:
- *   { "error": { "code": "NOT_CONFIGURED", "message": "…" } }
- * Clients branch on `code`; `message` is safe to show to users.
+ *   { "error": { "code": "NOT_CONFIGURED", "message": "…", "key": "api.toolUnavailable", "params": { … } } }
+ * Clients branch on `code`; `message` (English) is safe to show to users; `key` + `params` name the message in
+ * the errors namespace (src/i18n/messages/en/workspaces/errors.ts) so the page can show it in its language
+ * (`errorText()` in src/i18n/errors.ts).
  */
 export type ApiErrorCode =
   | 'NOT_CONFIGURED'
@@ -37,13 +41,21 @@ const STATUS: Record<ApiErrorCode, number> = {
 };
 
 export class ApiError extends Error {
+  /** Message key in the errors namespace; absent for `{ text }` messages passed through from another service. */
+  readonly key?: ErrorKey;
+
   constructor(
     readonly code: ApiErrorCode,
-    message: string,
+    /** A message key (`api.*`), or `{ text }`: already user-facing English from another service, shown as is. */
+    message: ErrorKey | { text: string },
+    /** Values for the message's {placeholders}. */
+    readonly params?: ErrorParams,
+    /** Extra machine-readable fields of the JSON error (e.g. `retryAfter`). */
     readonly details?: Record<string, string | number | boolean>,
     readonly headers?: Record<string, string>,
   ) {
-    super(message);
+    super(typeof message === 'string' ? englishError(message, params) : message.text);
+    if (typeof message === 'string') this.key = message;
     this.name = 'ApiError';
   }
 
@@ -61,16 +73,24 @@ function errorResponse(error: unknown, route: string): Response {
   } else if (error instanceof EntitlementError) {
     apiError = new ApiError(
       'UPGRADE_REQUIRED',
-      `This tool is part of the ${PLANS[error.requiredPlan].name} plan.`,
+      'api.upgradeRequired',
+      { plan: PLANS[error.requiredPlan].name },
       { requiredPlan: error.requiredPlan },
     );
   } else {
     // Never log request bodies, file names or document text — only what failed where.
     console.error(`[api] ${route}: unexpected ${error instanceof Error ? error.name : typeof error}`);
-    apiError = new ApiError('INTERNAL', 'Something went wrong. Please try again.');
+    apiError = new ApiError('INTERNAL', 'api.internal');
   }
   return Response.json(
-    { error: { code: apiError.code, message: apiError.message, ...(apiError.details ?? {}) } },
+    {
+      error: {
+        code: apiError.code,
+        message: apiError.message,
+        ...(apiError.key ? { key: apiError.key, params: apiError.params ?? {} } : {}),
+        ...(apiError.details ?? {}),
+      },
+    },
     { status: apiError.status, headers: { ...NO_STORE, ...apiError.headers } },
   );
 }
@@ -99,9 +119,6 @@ export async function providerFetch(label: string, url: string, init: RequestIni
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     console.error(`[provider] ${label} unreachable`);
-    throw new ApiError(
-      'PROVIDER_ERROR',
-      'The processing service is unavailable right now. Please try again later.',
-    );
+    throw new ApiError('PROVIDER_ERROR', 'api.serviceUnavailable');
   }
 }

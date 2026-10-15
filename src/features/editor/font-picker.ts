@@ -2,12 +2,18 @@
  * Pure logic of the font picker (FontLibrary.tsx) and the Inspector's font controls: the picker's groups and
  * search, recently used fonts, the weights a face really has, and the name of the font in use. Unit tested.
  */
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/editor';
 import type { EmbeddedFont, FontFamily, TextObject } from '@/lib/pdf/editor-model';
 import { textWeight } from '@/lib/pdf/editor-model';
 import { parseFontName, weightLabel } from '@/lib/pdf/font-names';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
-import { closestWeight, CSS_FONT, FONT_ALIASES, FONT_REGISTRY, libraryFont } from './font-library';
+import { closestWeight, CSS_FONT, FONT_REGISTRY, libraryFont } from './font-library';
 import { coversText, fontState, resolveFont, standardFamily, type FontChoice } from './font-resolver';
+import type { EditorMessages } from './messages';
+
+/** Messages of the font picker (`fonts` section of the editor namespace); English when none are passed. */
+type FontMessages = EditorMessages['fonts'];
 
 export type PickerGroupId = 'document' | 'recent' | 'uploaded' | 'standard' | 'library';
 
@@ -42,19 +48,19 @@ const compact = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 // Rows
 // ---------------------------------------------------------------------------
 
-export const STANDARD_FONTS: readonly { family: FontFamily; generic: string }[] = [
-  { family: 'Helvetica', generic: 'sans-serif' },
+export const STANDARD_FONTS: readonly { family: FontFamily; generic: keyof FontMessages['generic'] }[] = [
+  { family: 'Helvetica', generic: 'sans' },
   { family: 'Times', generic: 'serif' },
   { family: 'Courier', generic: 'monospace' },
 ];
 
-export function libraryRow(name: string): PickerRow {
+export function libraryRow(name: string, t: FontMessages = en.fonts): PickerRow {
   const entry = FONT_REGISTRY.find((f) => f.name === name);
   return {
     key: `lib:${name}`,
     kind: 'library',
     name,
-    note: FONT_ALIASES[name],
+    note: entry?.compatibleWith.length ? fmt(t.compatible, { font: entry.compatibleWith[0] }) : undefined,
     face: { family: name, weight: 400, italic: false },
     search: [name, entry?.category, ...(entry?.compatibleWith ?? []), ...(entry?.similarTo ?? [])]
       .join(' ')
@@ -62,16 +68,19 @@ export function libraryRow(name: string): PickerRow {
   };
 }
 
-export function standardRow(family: FontFamily): PickerRow | undefined {
+export function standardRow(family: FontFamily, t: FontMessages = en.fonts): PickerRow | undefined {
   const entry = STANDARD_FONTS.find((f) => f.family === family);
   return (
     entry && {
       key: `std:${family}`,
       kind: 'standard',
       name: family,
-      note: `Built into every PDF reader (${entry.generic})`,
+      note: fmt(t.builtIn, { generic: t.generic[entry.generic] }),
       css: CSS_FONT[family],
-      search: `${family} ${entry.generic}`.toLowerCase(),
+      // The English word too, so "serif" finds Times in any language.
+      search: [...new Set([family, en.fonts.generic[entry.generic], t.generic[entry.generic]])]
+        .join(' ')
+        .toLowerCase(),
     }
   );
 }
@@ -114,11 +123,12 @@ export function documentRow(
   text: string,
   uploads: readonly EmbeddedFont[],
   exact: boolean,
+  t: FontMessages = en.fonts,
 ): PickerRow {
   const { choice, font: family } = documentFontChoice(font, text, uploads);
   const note = exact
-    ? 'Original font of this text'
-    : `${choice.status === 'fallback' ? 'Closest available' : 'Uses'}: ${choice.label}`;
+    ? t.originalOfText
+    : fmt(choice.status === 'fallback' ? t.closestAvailable : t.uses, { font: choice.label });
   return {
     key: `doc:${font.id}`,
     kind: 'document',
@@ -208,6 +218,8 @@ export interface PickerInput {
   /** Offer the three standard PDF fonts. */
   standard: boolean;
   query: string;
+  /** The picker's strings in the page language (English when omitted). */
+  messages?: FontMessages;
 }
 
 /**
@@ -216,15 +228,16 @@ export interface PickerInput {
  */
 export function buildGroups(input: PickerInput): PickerGroup[] {
   const { documentFonts, uploads, query } = input;
+  const t = input.messages ?? en.fonts;
   const q = query.trim().toLowerCase();
   const text = input.documentText ?? '';
-  const standard = input.standard ? STANDARD_FONTS.map((f) => standardRow(f.family)!) : [];
+  const standard = input.standard ? STANDARD_FONTS.map((f) => standardRow(f.family, t)!) : [];
   const recentRows = input.recent
     .map((key): PickerRow | undefined => {
       const [kind, ...rest] = key.split(':');
       const id = rest.join(':');
-      if (kind === 'lib') return FONT_REGISTRY.some((f) => f.name === id) ? libraryRow(id) : undefined;
-      if (kind === 'std') return input.standard ? standardRow(id as FontFamily) : undefined;
+      if (kind === 'lib') return FONT_REGISTRY.some((f) => f.name === id) ? libraryRow(id, t) : undefined;
+      if (kind === 'std') return input.standard ? standardRow(id as FontFamily, t) : undefined;
       const upload = kind === 'up' ? uploads.find((u) => u.id === id) : undefined;
       return upload && uploadRow(upload);
     })
@@ -235,20 +248,17 @@ export function buildGroups(input: PickerInput): PickerGroup[] {
       : [
           {
             id: 'document' as const,
-            title: 'Document fonts',
+            title: t.groups.document,
             rows: (documentFonts ?? []).map((f) =>
-              documentRow(f, text, uploads, input.exactDocumentId === f.id),
+              documentRow(f, text, uploads, input.exactDocumentId === f.id, t),
             ),
-            empty:
-              documentFonts === null
-                ? 'Reading the fonts in this document…'
-                : 'No fonts found in this document.',
+            empty: documentFonts === null ? t.readingDocument : t.noDocumentFonts,
           },
         ]),
-    { id: 'recent', title: 'Recently used', rows: recentRows },
-    { id: 'uploaded', title: 'Uploaded', rows: uploads.map(uploadRow) },
-    { id: 'standard', title: 'PDF standard', rows: standard },
-    { id: 'library', title: 'PDF NOVA fonts', rows: FONT_REGISTRY.map((f) => libraryRow(f.name)) },
+    { id: 'recent', title: t.groups.recent, rows: recentRows },
+    { id: 'uploaded', title: t.groups.uploaded, rows: uploads.map(uploadRow) },
+    { id: 'standard', title: t.groups.standard, rows: standard },
+    { id: 'library', title: t.groups.library, rows: FONT_REGISTRY.map((f) => libraryRow(f.name, t)) },
   ];
   return groups
     .map((g) => (q ? { ...g, rows: g.rows.filter((r) => r.search.includes(q)) } : g))
@@ -299,15 +309,16 @@ export const weightOptionLabel = (weight: number) => `${weightLabel(weight)} (${
  */
 export function fontTriggerLabel(
   o: Pick<TextObject, 'fontStatus' | 'fontLabel' | 'embeddedFont' | 'sourceFont'>,
+  t: FontMessages = en.fonts,
 ): string | undefined {
   if (!o.fontLabel) return undefined;
-  if (o.fontStatus === 'exact') return `${o.fontLabel} (original)`;
+  if (o.fontStatus === 'exact') return fmt(t.original, { font: o.fontLabel });
   if (o.fontStatus !== 'matched') return undefined;
   const face = o.embeddedFont;
   const entry = face?.library ? FONT_REGISTRY.find((f) => f.name === face.name) : undefined;
   const original = compact(parseFontName(o.sourceFont ?? '').family);
   const compatible = entry?.compatibleWith.find((c) => compact(c) === original);
-  return compatible ? `${o.fontLabel}, ${compatible}-compatible` : o.fontLabel;
+  return compatible ? fmt(t.triggerCompatible, { font: o.fontLabel, compatible }) : o.fontLabel;
 }
 
 // ---------------------------------------------------------------------------
@@ -332,10 +343,7 @@ export async function styleChangePatch(
 ): Promise<Partial<TextObject>> {
   const face = o.embeddedFont;
   if (!face) return { bold, italic, weight: bold ? 700 : 400, ...PICKED };
-  if (!face.library)
-    throw new Error(
-      'Upload the matching bold or italic font file to use that style. Synthetic styles are not exported.',
-    );
+  if (!face.library) throw new Error(en.fontErrors.syntheticStyle);
   const next = await load(face.name, bold === o.bold ? (face.weight ?? bold) : bold, italic);
   return { bold, italic, embeddedFont: next, weight: next.weight, ...PICKED };
 }
@@ -348,10 +356,7 @@ export async function weightChangePatch(
 ): Promise<Partial<TextObject>> {
   const face = o.embeddedFont;
   if (!face) return { bold: weight >= 600, weight, ...PICKED };
-  if (!face.library)
-    throw new Error(
-      'An uploaded font has the weight of its own file. Upload another file for another weight.',
-    );
+  if (!face.library) throw new Error(en.fontErrors.uploadedWeight);
   const next = await load(face.name, weight, face.italic);
   return { bold: next.weight >= 600, embeddedFont: next, weight: next.weight, ...PICKED };
 }

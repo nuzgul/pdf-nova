@@ -2,9 +2,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getTool, TOOLS } from '@/features/tools/registry';
 import { compareMessages, hasErrors } from './check';
 import { isLocale, LOCALE_READY, LOCALES, localeDir, localizePath, splitLocale } from './config';
-import { getLocalizedTools, getToolDictionary, pageLocales, rawMessages } from './dictionaries';
-import { fmt, mergeMessages } from './format';
+import {
+  getLocalizedTools,
+  getToolDictionary,
+  getWorkspaceMessages,
+  pageLocales,
+  rawMessages,
+  rawWorkspaceMessages,
+} from './dictionaries';
+import { fmt, mergeMessages, type Plural } from './format';
+import { plural } from './intl';
 import en from './messages/en';
+import enWorkspaces from './messages/en/workspaces';
 import { isToolTranslated, localizeTool, toolText } from './tools';
 
 afterEach(() => {
@@ -100,17 +109,80 @@ describe('dictionaries', () => {
   });
 
   it('has a complete French UI dictionary and no structural errors in any locale', async () => {
-    const fr = compareMessages(en, await rawMessages('fr'));
+    const fr = compareMessages(en, await rawMessages('fr'), '', undefined, 'fr');
     expect(fr.missing).toEqual([]);
     expect(fr.empty).toEqual([]);
     for (const locale of LOCALES) {
-      const report = compareMessages(en, await rawMessages(locale));
+      const report = compareMessages(en, await rawMessages(locale), '', undefined, locale);
       expect({ locale, extra: report.extra, mismatched: report.mismatched }).toEqual({
         locale,
         extra: [],
         mismatched: [],
       });
     }
+  });
+
+  it('has valid workspace strings: no structural errors, and French complete once a namespace is started', async () => {
+    for (const locale of LOCALES) {
+      const translated = (await rawWorkspaceMessages(locale)) as Record<string, unknown>;
+      for (const [ns, english] of Object.entries(enWorkspaces)) {
+        const report = compareMessages(english, translated[ns], ns, undefined, locale);
+        expect({ locale, extra: report.extra, mismatched: report.mismatched }).toEqual({
+          locale,
+          extra: [],
+          mismatched: [],
+        });
+        // A namespace a translator has started must be finished (untouched skeletons fall back to English).
+        const started = report.missing.length + report.empty.length < report.total;
+        if (locale === 'fr' && started)
+          expect({ ns, gaps: [...report.missing, ...report.empty] }).toEqual({ ns, gaps: [] });
+      }
+    }
+  });
+
+  it('sends a page only the namespaces it asks for, merged over English (nothing on English pages)', async () => {
+    const names = Object.keys(enWorkspaces);
+    expect(await getWorkspaceMessages('en', names)).toBeUndefined();
+    const fr = (await getWorkspaceMessages('fr', ['merge', 'errors.ranges', 'no-such-namespace'])) as Record<
+      string,
+      Record<string, unknown>
+    >;
+    expect(Object.keys(fr)).toEqual(['merge', 'errors']);
+    expect(Object.keys(fr.errors)).toEqual(['ranges']);
+    // An untranslated skeleton is not sent: the page uses the English its components import.
+    expect(await getWorkspaceMessages('ar', ['merge'])).toEqual({});
+  });
+
+  it('formats plurals with the rules of each language', () => {
+    const pages = { one: '{count} page', other: '{count} pages' } as Plural;
+    expect(plural('en', pages, 1)).toBe('1 page');
+    expect(plural('en', pages, 1200)).toBe('1,200 pages');
+    expect(plural('fr', { one: '{count} page', other: '{count} pages' }, 0)).toBe('0 page');
+    const ar = { zero: 'z', one: 'o', two: 't', few: 'f{count}', many: 'm{count}', other: 'x{count}' };
+    expect([0, 1, 2, 3, 11, 100].map((n) => plural('ar', ar, n))).toEqual([
+      'z',
+      'o',
+      't',
+      'f3',
+      'm11',
+      'x100',
+    ]);
+    // A category the translation lacks uses `other`; a plural with an empty `other` keeps English entirely.
+    expect(plural('ar', { other: '{count} ص' }, 2)).toBe('2 ص');
+    expect(mergeMessages({ p: pages }, { p: { one: 'une', other: '' } })).toEqual({ p: pages });
+    expect(mergeMessages({ p: pages }, { p: { one: 'x', few: 'y', other: 'z' } })).toEqual({
+      p: { one: 'x', few: 'y', other: 'z' },
+    });
+    const report = compareMessages(
+      { p: pages },
+      { p: { one: 'a', other: 'b {n}', bad: 'c' } },
+      '',
+      undefined,
+      'ar',
+    );
+    expect(report.missing).toEqual(['p.zero', 'p.two', 'p.few', 'p.many']);
+    expect(report.extra).toEqual(['p.bad']);
+    expect(report.mismatched).toEqual(['p.other (placeholders {count} vs {n})']);
   });
 
   it('has structurally valid tool dictionaries (translations may lag behind new tools)', async () => {

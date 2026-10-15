@@ -1,3 +1,5 @@
+import type { Plural } from '@/i18n/format';
+
 /** Shared tool-workspace building blocks: file pickers, file rows, result card, notices, page previews. */
 const workspace = {
   /** Placeholder shown while a tool workspace loads. */
@@ -60,9 +62,8 @@ const workspace = {
     reading: 'Reading… • {size}',
     encrypted: 'Password-protected — unlock it first',
     invalid: 'Not a readable PDF',
-    /** Page count before the size ({count} pages); the size is appended in code after a bullet. */
-    pageOne: '{count} Page',
-    pageMany: '{count} Pages',
+    /** Page count before the size; the size is appended in code after a bullet. */
+    pages: { one: '{count} Page', other: '{count} Pages' } as Plural,
     /** aria-label of the drag handle. {name} is the file name, {position} its 1-based position. */
     reorder: 'Reorder {name} (position {position}). Use arrow keys to move.',
     /** aria-label of the remove button. {name} is the file name. */
@@ -72,8 +73,7 @@ const workspace = {
 
   /** Current-document chip at the top of a tool. */
   sourceFile: {
-    pageOne: '{count} Page',
-    pageMany: '{count} Pages',
+    pages: { one: '{count} Page', other: '{count} Pages' } as Plural,
     /** aria-label of the close button. {name} is the file name. */
     closeLabel: 'Close Document: {name}',
     close: 'Close Document',

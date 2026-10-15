@@ -1,6 +1,11 @@
 'use client';
 import { useRef, useState } from 'react';
 import { PageThumbnail } from '@/features/workspace/PageThumbnail';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/editor';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 
 /** A bounded thumbnail window: distant page canvases are unmounted, not hidden. */
 export function VirtualPages({
@@ -16,6 +21,8 @@ export function VirtualPages({
   onPage: (page: number) => void;
   counts: Record<number, number>;
 }) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('editor', en).pages;
   const [top, setTop] = useState(0);
   const scroll = useRef<HTMLDivElement>(null);
   const row = 152;
@@ -24,9 +31,9 @@ export function VirtualPages({
   return (
     <>
       <label className="mb-2 block text-label-sm">
-        Go to page
+        {t.goTo}
         <input
-          aria-label="Go to page"
+          aria-label={t.goTo}
           type="number"
           min={1}
           max={count}
@@ -53,17 +60,23 @@ export function VirtualPages({
                 key={i}
                 type="button"
                 onClick={() => onPage(i)}
-                aria-label={`Open page ${i + 1}`}
+                aria-label={fmt(t.open, { page: i + 1 })}
                 aria-current={i === page ? 'page' : undefined}
-                className={`absolute left-0 flex w-full flex-col rounded p-1 text-[11px] ${i === page ? 'bg-primary-fixed ring-2 ring-primary ring-inset' : 'hover:bg-surface-container-low'}`}
+                className={`absolute start-0 flex w-full flex-col rounded p-1 text-[11px] ${i === page ? 'bg-primary-fixed ring-2 ring-primary ring-inset' : 'hover:bg-surface-container-low'}`}
                 style={{ top: i * row, height: row - 4 }}
               >
                 <div className="h-[120px] w-full overflow-hidden">
-                  <PageThumbnail file={file} pageNumber={i + 1} width={80} label={`Page ${i + 1}`} />
+                  <PageThumbnail
+                    file={file}
+                    pageNumber={i + 1}
+                    width={80}
+                    label={fmt(t.thumbnail, { page: i + 1 })}
+                  />
                 </div>
                 <span>
-                  Pg {i + 1}
-                  {counts[i] ? ` · ${counts[i]} edits` : ''}
+                  {counts[i]
+                    ? fmt(t.shortWithEdits, { page: i + 1, edits: plural(locale, t.edits, counts[i]) })
+                    : fmt(t.short, { page: i + 1 })}
                 </span>
               </button>
             );

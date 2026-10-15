@@ -64,10 +64,15 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
     encrypted: 'محمي بكلمة مرور — افتح قفله أولًا',
     // Not a readable PDF
     invalid: 'ليس ملف PDF قابلًا للقراءة',
-    // {count} Page
-    pageOne: '{count} صفحة',
-    // {count} Pages
-    pageMany: '{count} صفحات',
+    // one: {count} Page | other: {count} Pages
+    pages: {
+      zero: '{count} صفحة',
+      one: 'صفحة واحدة',
+      two: 'صفحتان',
+      few: '{count} صفحات',
+      many: '{count} صفحة',
+      other: '{count} صفحة',
+    },
     // Reorder {name} (position {position}). Use arrow keys to move.
     reorder: 'إعادة ترتيب {name} (الموضع {position}). استخدم مفاتيح الأسهم للتحريك.',
     // Remove {name}
@@ -76,10 +81,15 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
     remove: 'إزالة الملف',
   },
   sourceFile: {
-    // {count} Page
-    pageOne: '{count} صفحة',
-    // {count} Pages
-    pageMany: '{count} صفحات',
+    // one: {count} Page | other: {count} Pages
+    pages: {
+      zero: '{count} صفحة',
+      one: 'صفحة واحدة',
+      two: 'صفحتان',
+      few: '{count} صفحات',
+      many: '{count} صفحة',
+      other: '{count} صفحة',
+    },
     // Close Document: {name}
     closeLabel: 'إغلاق المستند: {name}',
     // Close Document

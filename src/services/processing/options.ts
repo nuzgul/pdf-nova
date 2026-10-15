@@ -1,4 +1,5 @@
 import 'server-only';
+import type { ErrorKey } from '@/i18n/errors';
 import { ApiError } from '@/services/api/errors';
 import type { ProcessingOperation, ProcessingOptions } from './index';
 
@@ -28,17 +29,17 @@ const OCR_LANGUAGES = [
   'chi_sim',
 ] as const;
 
-const bad = (message: string) => new ApiError('BAD_REQUEST', message);
+const bad = (key: ErrorKey) => new ApiError('BAD_REQUEST', key);
 
 function parseJson(raw: FormDataEntryValue | null): Record<string, unknown> {
   if (raw === null) return {};
-  if (typeof raw !== 'string') throw bad('Invalid options.');
+  if (typeof raw !== 'string') throw bad('api.invalidOptions');
   try {
     const value: unknown = JSON.parse(raw);
     if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error();
     return value as Record<string, unknown>;
   } catch {
-    throw bad('Invalid options.');
+    throw bad('api.invalidOptions');
   }
 }
 
@@ -51,9 +52,9 @@ export function parseProcessingOptions<Op extends ProcessingOperation>(
   switch (operation) {
     case 'ocr': {
       const langs = Array.isArray(o.languages) ? o.languages : ['eng'];
-      if (langs.length === 0 || langs.length > 3) throw bad('Choose between one and three languages.');
+      if (langs.length === 0 || langs.length > 3) throw bad('api.languageCount');
       if (!langs.every((l) => (OCR_LANGUAGES as readonly unknown[]).includes(l)))
-        throw bad('Unsupported language.');
+        throw bad('api.unsupportedLanguage');
       return { languages: langs as string[], skipText: o.skipText !== false } as ProcessingOptions[Op];
     }
     default:
