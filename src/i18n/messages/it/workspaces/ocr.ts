@@ -5,151 +5,154 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const ocr: DeepPartial<WorkspaceMessages['ocr']> = {
   empty: {
     // Choose a scanned PDF or images
-    choose: '',
+    choose: 'Scegli un PDF scansionato o delle immagini',
     // PDF, JPG, PNG or WebP up to {max} MB — recognised on your device
-    hint: '',
+    hint: 'PDF, JPG, PNG o WebP fino a {max} MB — riconosciuti sul tuo dispositivo',
   },
   settings: {
     // Recognition engine
-    engine: '',
+    engine: 'Motore di riconoscimento',
     // Tesseract (LSTM) on this device
-    engineValue: '',
+    engineValue: 'Tesseract (LSTM) su questo dispositivo',
     // Pages are rendered at {dpi} DPI; nothing is uploaded.
-    engineHint: '',
+    engineHint: 'Le pagine vengono renderizzate a {dpi} DPI; non viene caricato nulla.',
     // Document languages
-    languagesLegend: '',
+    languagesLegend: 'Lingue del documento',
     // Document languages (up to 3)
-    languages: '',
+    languages: 'Lingue del documento (fino a 3)',
     // Pages to recognise
-    pages: '',
+    pages: 'Pagine da riconoscere',
     // Skip pages with text
-    skip: '',
+    skip: 'Salta le pagine con testo',
     // OCR every page
-    all: '',
+    all: 'Esegui l’OCR su ogni pagina',
   },
   add: {
     // This PDF is password-protected. Unlock it first.
-    encrypted: '',
+    encrypted: 'Questo PDF è protetto da password. Sbloccalo prima.',
     // This file could not be read as a PDF.
-    unreadable: '',
+    unreadable: 'Impossibile leggere questo file come PDF.',
     // OCR works on one PDF at a time — using the first one.
-    onePdf: '',
+    onePdf: 'L’OCR funziona su un PDF alla volta: viene usato il primo.',
     // Choose a PDF, or JPG/PNG/WebP images of documents.
-    nothingUsable: '',
+    nothingUsable: 'Scegli un PDF oppure immagini JPG/PNG/WebP di documenti.',
     // Some files were skipped — only PDFs and images are supported.
-    someSkipped: '',
+    someSkipped: 'Alcuni file sono stati saltati: sono supportati solo PDF e immagini.',
   },
   header: {
     images: {
       // one: {count} image
-      one: '',
+      one: '{count} immagine',
       // other: {count} images
-      other: '',
+      other: '{count} immagini',
     },
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} pagina',
       // other: {count} pages
-      other: '',
+      other: '{count} pagine',
     },
     words: {
       // one: {count} word
-      one: '',
+      one: '{count} parola',
       // other: {count} words
-      other: '',
+      other: '{count} parole',
     },
     // {pages} • {size}
-    summary: '',
+    summary: '{pages} • {size}',
     // {words} • {percent}% average confidence
-    stats: '',
+    stats: '{words} • {percent}% di affidabilità media',
     // Copy all text
-    copyAll: '',
+    copyAll: 'Copia tutto il testo',
     // Copied
-    copied: '',
+    copied: 'Copiato',
     // Run OCR again
-    runAgain: '',
+    runAgain: 'Esegui di nuovo l’OCR',
     // Run OCR ({pages})
-    run: '',
+    run: 'Esegui OCR ({pages})',
   },
   steps: {
     // Choose at least one language.
-    noLanguage: '',
+    noLanguage: 'Scegli almeno una lingua.',
     // “{name}” could not be read. Try re-saving it as JPG or PNG.
-    imageUnreadable: '',
+    imageUnreadable: 'Impossibile leggere “{name}”. Prova a salvarlo di nuovo come JPG o PNG.',
     // Preparing images…
-    preparing: '',
+    preparing: 'Preparazione delle immagini in corso…',
     // Loading the OCR engine…
-    loadingEngine: '',
+    loadingEngine: 'Caricamento del motore OCR in corso…',
     // Loading the OCR engine… {percent}%
-    loadingCore: '',
+    loadingCore: 'Caricamento del motore OCR in corso… {percent}%',
     // Loading the language model… {percent}%
-    loadingLanguage: '',
+    loadingLanguage: 'Caricamento del modello linguistico in corso… {percent}%',
     // Starting the OCR engine… {percent}%
-    startingEngine: '',
+    startingEngine: 'Avvio del motore OCR in corso… {percent}%',
     // Recognizing page {page} of {total}…
-    recognizing: '',
+    recognizing: 'Riconoscimento della pagina {page} di {total}…',
     // Every page already has text, so there was nothing to recognise. Choose “OCR every page” to redo it.
-    allHaveText: '',
+    allHaveText:
+      'Ogni pagina contiene già testo, quindi non c’era nulla da riconoscere. Scegli “Esegui l’OCR su ogni pagina” per rifarlo.',
     // No text could be recognised. Check the language selection, and that pages are upright and not too blurry.
-    noText: '',
+    noText:
+      'Non è stato possibile riconoscere alcun testo. Controlla la selezione delle lingue e che le pagine siano dritte e non troppo sfocate.',
     // Adding the searchable text layer…
-    addingLayer: '',
+    addingLayer: 'Aggiunta del livello di testo ricercabile in corso…',
     recognisedDetail: {
       // one: {count} page recognised
-      one: '',
+      one: '{count} pagina riconosciuta',
       // other: {count} pages recognised
-      other: '',
+      other: '{count} pagine riconosciute',
     },
   },
   pages: {
     // Pages
-    title: '',
+    title: 'Pagine',
     // Page {page}
-    page: '',
+    page: 'Pagina {page}',
     // no text
-    noText: '',
+    noText: 'nessun testo',
     // has text
-    hasText: '',
+    hasText: 'contiene testo',
     // failed
-    failed: '',
+    failed: 'non riuscita',
   },
   preview: {
     // The preview appears when recognition starts.
-    placeholder: '',
+    placeholder: 'L’anteprima compare quando inizia il riconoscimento.',
     // ≥ 90% confident
-    high: '',
+    high: 'affidabilità ≥ 90%',
     // 70–90%
-    medium: '',
+    medium: '70–90%',
     // < 70% — check
-    low: '',
+    low: '< 70% — da controllare',
     // {text} — {percent}%
-    word: '',
+    word: '{text} — {percent}%',
   },
   text: {
     // Recognised text
-    title: '',
+    title: 'Testo riconosciuto',
     // Text scope
-    scope: '',
+    scope: 'Ambito del testo',
     // Page {page}
-    thisPage: '',
+    thisPage: 'Pagina {page}',
     // All pages
-    allPages: '',
+    allPages: 'Tutte le pagine',
     // This page already has text.
-    skippedPlaceholder: '',
+    skippedPlaceholder: 'Questa pagina contiene già testo.',
     // Run OCR to see the text here.
-    emptyPlaceholder: '',
+    emptyPlaceholder: 'Esegui l’OCR per vedere qui il testo.',
     // Download text (.txt)
-    download: '',
+    download: 'Scarica il testo (.txt)',
     // --- Page {page} ---
-    pageMarker: '',
+    pageMarker: '--- Pagina {page} ---',
   },
   result: {
     // Searchable PDF
-    title: '',
+    title: 'PDF ricercabile',
     // Your searchable PDF is ready
-    ready: '',
+    ready: 'Il tuo PDF ricercabile è pronto',
     // {words} in {seconds} s. Pages look the same; the text can now be searched, selected and copied.
-    summary: '',
+    summary:
+      '{words} in {seconds} s. Le pagine hanno lo stesso aspetto; ora il testo può essere cercato, selezionato e copiato.',
   },
 };
 

@@ -5,183 +5,186 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const files: DeepPartial<WorkspaceMessages['files']> = {
   meta: {
     // Files
-    title: '',
+    title: 'File',
     // Files opened or created in this browser tab — reuse them in any in-browser PDF NOVA tool.
-    description: '',
+    description:
+      'File aperti o creati in questa scheda del browser — riutilizzali in qualsiasi strumento PDF NOVA nel browser.',
   },
   // Files
-  heading: '',
+  heading: 'File',
   // Local session
-  localSession: '',
+  localSession: 'Sessione locale',
   // Files you open or create in this tab, ready to use in another tool. They stay in your browser’s memory — nothing is uploaded, and the list clears when you close the tab.
-  intro: '',
+  intro:
+    'I file che apri o crei in questa scheda, pronti per essere usati in un altro strumento. Restano nella memoria del tuo browser — non viene caricato nulla e l’elenco si svuota quando chiudi la scheda.',
   // Storage
-  storage: '',
+  storage: 'Archiviazione',
   device: {
     // Your device
-    title: '',
+    title: 'Il tuo dispositivo',
     // Downloads folder
-    subtitle: '',
+    subtitle: 'Cartella Download',
     // Always
-    badge: '',
+    badge: 'Sempre',
     // Results are saved where your browser puts downloads. Keep anything you need before closing the tab.
-    body: '',
+    body: 'I risultati vengono salvati dove il tuo browser salva i download. Conserva ciò che ti serve prima di chiudere la scheda.',
     // SHA-256 checksum shown for each result
-    checksum: '',
+    checksum: 'Checksum SHA-256 mostrato per ogni risultato',
   },
   cloud: {
     // Cloud storage
-    title: '',
+    title: 'Archiviazione cloud',
     // Saved files & sync
-    subtitle: '',
+    subtitle: 'File salvati e sincronizzazione',
     // Not set up
-    badge: '',
+    badge: 'Non configurata',
     // Saving files to an account needs a storage service, which isn’t enabled in this deployment.
-    body: '',
+    body: 'Salvare i file in un account richiede un servizio di archiviazione, che non è attivo in questa installazione.',
     // See plans
-    plans: '',
+    plans: 'Vedi i piani',
   },
   local: {
     // In-browser processing
-    title: '',
+    title: 'Elaborazione nel browser',
     // Local tools only
-    subtitle: '',
+    subtitle: 'Solo strumenti locali',
     // On-device
-    badge: '',
+    badge: 'Sul dispositivo',
     // Tools marked “Runs in your browser” process files with your device’s CPU. Cloud tools say so before they upload anything.
-    body: '',
+    body: 'Gli strumenti contrassegnati con “Funziona nel tuo browser” elaborano i file con la CPU del tuo dispositivo. Gli strumenti cloud lo dichiarano prima di caricare qualsiasi cosa.',
     // Privacy details
-    privacy: '',
+    privacy: 'Dettagli sulla privacy',
   },
   // {several} — select them below and choose {openIn}, or start a tool:
-  batch: '',
+  batch: '{several} — selezionali qui sotto e scegli {openIn}, oppure avvia uno strumento:',
   // Work with several files
-  batchStrong: '',
+  batchStrong: 'Lavora con più file',
   tab: {
     // This tab
-    title: '',
+    title: 'Questa scheda',
     // Memory only
-    subtitle: '',
+    subtitle: 'Solo memoria',
     // Active
-    active: '',
+    active: 'Attiva',
     // {used} of {total}
-    usage: '',
+    usage: '{used} di {total}',
     // Cleared when the tab closes
-    cleared: '',
+    cleared: 'Si svuota alla chiusura della scheda',
     // Clear
-    clear: '',
+    clear: 'Svuota',
   },
   add: {
     // Add files
-    button: '',
+    button: 'Aggiungi file',
     skipped: {
       // one: Skipped {count} file: only PDFs and images up to {max} MB.
-      one: '',
+      one: '{count} file saltato: solo PDF e immagini fino a {max} MB.',
       // other: Skipped {count} files: only PDFs and images up to {max} MB.
-      other: '',
+      other: '{count} file saltati: solo PDF e immagini fino a {max} MB.',
     },
   },
   // Open in…
-  openIn: '',
+  openIn: 'Apri in…',
   // No in-browser tool accepts this selection
-  noTarget: '',
+  noTarget: 'Nessuno strumento nel browser accetta questa selezione',
   table: {
     // Files in this tab
-    heading: '',
+    heading: 'File in questa scheda',
     // Filter files
-    filterLabel: '',
+    filterLabel: 'Filtra i file',
     // All files ({count})
-    all: '',
+    all: 'Tutti i file ({count})',
     // Opened ({count})
-    opened: '',
+    opened: 'Aperti ({count})',
     // Created ({count})
-    created: '',
+    created: 'Creati ({count})',
     // Filter by name
-    nameFilter: '',
+    nameFilter: 'Filtra per nome',
     // Filter by name…
-    namePlaceholder: '',
+    namePlaceholder: 'Filtra per nome…',
     // Oldest
-    oldest: '',
+    oldest: 'Meno recenti',
     // Newest
-    newest: '',
+    newest: 'Più recenti',
     selected: {
       // one: {count} file selected
-      one: '',
+      one: '{count} file selezionato',
       // other: {count} files selected
-      other: '',
+      other: '{count} file selezionati',
     },
     // Download
-    download: '',
+    download: 'Scarica',
     // Remove from list
-    removeFromList: '',
+    removeFromList: 'Rimuovi dall’elenco',
     // Session file list is turned off
-    off: '',
+    off: 'L’elenco dei file della sessione è disattivato',
     // No files match this filter
-    noMatch: '',
+    noMatch: 'Nessun file corrisponde a questo filtro',
     // No files in this tab yet
-    empty: '',
+    empty: 'Nessun file in questa scheda per ora',
     // Turn it back on in {settings} to reuse files across tools.
-    offHint: '',
+    offHint: 'Riattivalo in {settings} per riutilizzare i file tra gli strumenti.',
     // Settings
-    settingsLink: '',
+    settingsLink: 'Impostazioni',
     // Files you open or create with in-browser tools appear here so you can use them in another tool. This recent-files list is kept in tab memory and cleared when you close the tab. Separately, your active PDF is saved locally for refresh recovery; use Close Document to remove it.
-    emptyHint: '',
+    emptyHint:
+      'I file che apri o crei con gli strumenti nel browser compaiono qui così puoi usarli in un altro strumento. Questo elenco dei file recenti è conservato nella memoria della scheda e si svuota quando la chiudi. Separatamente, il PDF attivo viene salvato in locale per il ripristino dopo un aggiornamento della pagina; usa Chiudi documento per rimuoverlo.',
     // Select all visible files
-    selectAll: '',
+    selectAll: 'Seleziona tutti i file visibili',
     // Document
-    document: '',
+    document: 'Documento',
     // Details
-    details: '',
+    details: 'Dettagli',
     // Added
-    added: '',
+    added: 'Aggiunto',
     // Source
-    source: '',
+    source: 'Origine',
     // Stored
-    stored: '',
+    stored: 'Memorizzato',
     // Actions
-    actions: '',
+    actions: 'Azioni',
     // Select {name}
-    select: '',
+    select: 'Seleziona {name}',
     // Created by {tool}
-    createdBy: '',
+    createdBy: 'Creato da {tool}',
     // Opened in {tool}
-    openedIn: '',
+    openedIn: 'Aperto in {tool}',
     places: {
       // Dashboard
-      dashboard: '',
+      dashboard: 'Dashboard',
       // Files
-      files: '',
+      files: 'File',
     },
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} pagina',
       // other: {count} pages
-      other: '',
+      other: '{count} pagine',
     },
     // File
-    file: '',
+    file: 'File',
     // Created
-    createdBadge: '',
+    createdBadge: 'Creato',
     // Opened
-    openedBadge: '',
+    openedBadge: 'Aperto',
     // This tab only
-    tabOnly: '',
+    tabOnly: 'Solo questa scheda',
     // Download {name}
-    downloadFile: '',
+    downloadFile: 'Scarica {name}',
     // Remove {name} from this list
-    removeFile: '',
+    removeFile: 'Rimuovi {name} da questo elenco',
     // {list} • {size} in this tab’s memory • nothing uploaded
-    footer: '',
+    footer: '{list} • {size} nella memoria di questa scheda • nulla caricato',
     // Showing {shown} of {total} files
-    showing: '',
+    showing: 'Mostrati {shown} file su {total}',
     count: {
       // one: {count} file
-      one: '',
+      one: '{count} file',
       // other: {count} files
-      other: '',
+      other: '{count} file',
     },
     // Manage files
-    manage: '',
+    manage: 'Gestisci i file',
   },
 };
 

@@ -5,247 +5,247 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const pageNumbers: DeepPartial<WorkspaceMessages['page-numbers']> = {
   empty: {
     // Choose a PDF
-    choose: '',
+    choose: 'Scegli un PDF',
   },
   modes: {
     // Page Numbers
-    pageNumbers: '',
+    pageNumbers: 'Numeri di pagina',
     // Header & Footer
-    headerFooter: '',
+    headerFooter: 'Intestazione e piè di pagina',
   },
   placement: {
     // Placement
-    title: '',
+    title: 'Posizione',
     // Position
-    label: '',
+    label: 'Posizione',
     // Top left
-    topLeft: '',
+    topLeft: 'In alto a sinistra',
     // Top centre
-    topCenter: '',
+    topCenter: 'In alto al centro',
     // Top right
-    topRight: '',
+    topRight: 'In alto a destra',
     // Bottom left
-    bottomLeft: '',
+    bottomLeft: 'In basso a sinistra',
     // Bottom centre
-    bottomCenter: '',
+    bottomCenter: 'In basso al centro',
     // Bottom right
-    bottomRight: '',
+    bottomRight: 'In basso a destra',
     // T left
-    shortTopLeft: '',
+    shortTopLeft: 'Alto sx',
     // T centre
-    shortTopCenter: '',
+    shortTopCenter: 'Alto centro',
     // T right
-    shortTopRight: '',
+    shortTopRight: 'Alto dx',
     // B left
-    shortBottomLeft: '',
+    shortBottomLeft: 'Basso sx',
     // B centre
-    shortBottomCenter: '',
+    shortBottomCenter: 'Basso centro',
     // B right
-    shortBottomRight: '',
+    shortBottomRight: 'Basso dx',
   },
   numbering: {
     // Numbering
-    title: '',
+    title: 'Numerazione',
     // Numbering pattern
-    label: '',
+    label: 'Modello di numerazione',
     // Pattern
-    pattern: '',
+    pattern: 'Modello',
     // Page {n} of {total}
-    patternPageOfTotal: '',
+    patternPageOfTotal: 'Pagina {n} di {total}',
     // {n} / {total}
-    patternSlash: '',
+    patternSlash: '{n} / {total}',
     // — {n} —
-    patternDashes: '',
+    patternDashes: '— {n} —',
     // Page {n}
-    patternPage: '',
+    patternPage: 'Pagina {n}',
     // {n}
-    patternPlain: '',
+    patternPlain: '{n}',
     // Custom pattern
-    custom: '',
+    custom: 'Modello personalizzato',
     // Tokens: {n}, {total}, {date}
-    customHint: '',
+    customHint: 'Segnaposto: {n}, {total}, {date}',
     // Start counter at
-    startAt: '',
+    startAt: 'Inizia il conteggio da',
     // Start on page
-    startOnPage: '',
+    startOnPage: 'Inizia dalla pagina',
     // Pages 1–{first} are left without numbers.
-    leftBlank: '',
+    leftBlank: 'Le pagine 1–{first} restano senza numeri.',
   },
   typography: {
     // Typography
-    title: '',
+    title: 'Tipografia',
     // Font size
-    fontSize: '',
+    fontSize: 'Dimensione font',
     // Margin
-    margin: '',
+    margin: 'Margine',
     // Colour
-    color: '',
+    color: 'Colore',
     // Graphite
-    graphite: '',
+    graphite: 'Grafite',
     // Black
-    black: '',
+    black: 'Nero',
     // Indigo
-    indigo: '',
+    indigo: 'Indaco',
     // Grey
-    grey: '',
+    grey: 'Grigio',
   },
   headerText: {
     // Header text
-    title: '',
+    title: 'Testo dell’intestazione',
     // Top left
-    topLeft: '',
+    topLeft: 'In alto a sinistra',
     // Top right
-    topRight: '',
+    topRight: 'In alto a destra',
     // e.g. Q4 Financial Report
-    topLeftPlaceholder: '',
+    topLeftPlaceholder: 'es. Relazione finanziaria Q4',
     // e.g. Confidential — {date}
-    topRightPlaceholder: '',
+    topRightPlaceholder: 'es. Riservato — {date}',
     // Also supports {n}, {total} and {date}.
-    topRightHint: '',
+    topRightHint: 'Supporta anche {n}, {total} e {date}.',
   },
   export: {
     // Export
-    title: '',
+    title: 'Esportazione',
     // Numbers are added as real text on top of your pages. The original content is not changed.
-    note: '',
+    note: 'I numeri vengono aggiunti come testo vero sopra le tue pagine. Il contenuto originale non viene modificato.',
     // Add Page Numbers & Download
-    run: '',
+    run: 'Aggiungi i numeri di pagina e scarica',
     // Apply Header & Footer & Download
-    runHeaderFooter: '',
+    runHeaderFooter: 'Applica intestazione e piè di pagina e scarica',
   },
   steps: {
     // The numbering pattern must include {n}.
-    needsToken: '',
+    needsToken: 'Il modello di numerazione deve includere {n}.',
     // Reading file…
-    reading: '',
+    reading: 'Lettura del file in corso…',
     // Adding page numbers…
-    numbering: '',
+    numbering: 'Aggiunta dei numeri di pagina in corso…',
     // Exporting PDF: {done} / {total} pages
-    exporting: '',
+    exporting: 'Esportazione del PDF: {done} / {total} pagine',
   },
   headerFooter: {
     // Layout preset
-    preset: '',
+    preset: 'Preimpostazione del layout',
     // Custom layout
-    presetCustom: '',
+    presetCustom: 'Layout personalizzato',
     // Simple Page Number
-    presetSimple: '',
+    presetSimple: 'Numero di pagina semplice',
     // Corporate
-    presetCorporate: '',
+    presetCorporate: 'Aziendale',
     // Confidential
-    presetConfidential: '',
+    presetConfidential: 'Confidenziale',
     // Report
-    presetReport: '',
+    presetReport: 'Relazione',
     // Signed Document
-    presetSigned: '',
+    presetSigned: 'Documento firmato',
     // CONFIDENTIAL
-    confidentialText: '',
+    confidentialText: 'CONFIDENZIALE',
     // Header
-    header: '',
+    header: 'Intestazione',
     // Footer
-    footer: '',
+    footer: 'Piè di pagina',
     // Left
-    left: '',
+    left: 'Sinistra',
     // Center
-    center: '',
+    center: 'Centro',
     // Right
-    right: '',
+    right: 'Destra',
     // Zone content
-    content: '',
+    content: 'Contenuto della zona',
     // Empty
-    contentEmpty: '',
+    contentEmpty: 'Vuoto',
     // Text
-    contentText: '',
+    contentText: 'Testo',
     // Page Number
-    contentPage: '',
+    contentPage: 'Numero di pagina',
     // Total Pages
-    contentTotal: '',
+    contentTotal: 'Pagine totali',
     // Date
-    contentDate: '',
+    contentDate: 'Data',
     // Time
-    contentTime: '',
+    contentTime: 'Ora',
     // Filename
-    contentFilename: '',
+    contentFilename: 'Nome del file',
     // Document title
-    contentTitle: '',
+    contentTitle: 'Titolo del documento',
     // Image
-    contentImage: '',
+    contentImage: 'Immagine',
     // Logo
-    contentLogo: '',
+    contentLogo: 'Logo',
     // Signature
-    contentSignature: '',
+    contentSignature: 'Firma',
     // Zone text
-    text: '',
+    text: 'Testo della zona',
     // Tokens: {n}, {total}, {date}, {filename}, {title}
-    textHint: '',
+    textHint: 'Segnaposto: {n}, {total}, {date}, {filename}, {title}',
     // Document title
-    title: '',
+    title: 'Titolo del documento',
     // Upload image
-    upload: '',
+    upload: 'Carica un’immagine',
     // Header/footer image
-    uploadLabel: '',
+    uploadLabel: 'Immagine di intestazione/piè di pagina',
     // This image could not be read. Try a PNG or JPEG.
-    imageError: '',
+    imageError: 'Impossibile leggere questa immagine. Prova con un PNG o un JPEG.',
     // Choose / Create Signature
-    signature: '',
+    signature: 'Scegli / crea firma',
     // Choose an image or signature to include this zone in the output.
-    imageHint: '',
+    imageHint: 'Scegli un’immagine o una firma per includere questa zona nel risultato.',
     // Image width (pt)
-    imageWidth: '',
+    imageWidth: 'Larghezza immagine (pt)',
     // Image width
-    imageWidthLabel: '',
+    imageWidthLabel: 'Larghezza immagine',
     // Font size
-    fontSize: '',
+    fontSize: 'Dimensione font',
     // Zone font size
-    fontSizeLabel: '',
+    fontSizeLabel: 'Dimensione font della zona',
     // Bold
-    bold: '',
+    bold: 'Grassetto',
     // Italic
-    italic: '',
+    italic: 'Corsivo',
     // Color
-    color: '',
+    color: 'Colore',
     // Zone color
-    colorLabel: '',
+    colorLabel: 'Colore della zona',
     // Upload the matching font style; synthetic styles are not exported.
-    syntheticStyle: '',
+    syntheticStyle: 'Carica lo stile di font corrispondente; gli stili sintetici non vengono esportati.',
     // Alignment
-    alignment: '',
+    alignment: 'Allineamento',
     // Zone alignment
-    alignmentLabel: '',
+    alignmentLabel: 'Allineamento della zona',
     // left
-    alignLeft: '',
+    alignLeft: 'a sinistra',
     // center
-    alignCenter: '',
+    alignCenter: 'al centro',
     // right
-    alignRight: '',
+    alignRight: 'a destra',
     // Opacity
-    opacity: '',
+    opacity: 'Opacità',
     // Zone opacity
-    opacityLabel: '',
+    opacityLabel: 'Opacità della zona',
     // Margin (pt)
-    margin: '',
+    margin: 'Margine (pt)',
     // Zone margin
-    marginLabel: '',
+    marginLabel: 'Margine della zona',
     // Page range
-    range: '',
+    range: 'Intervallo di pagine',
     // Header/footer page range
-    rangeLabel: '',
+    rangeLabel: 'Intervallo di pagine di intestazione/piè di pagina',
     // All pages, or 1-3, 5
-    rangePlaceholder: '',
+    rangePlaceholder: 'Tutte le pagine, oppure 1-3, 5',
     // Odd/even pages
-    parityLabel: '',
+    parityLabel: 'Pagine pari/dispari',
     // All pages
-    parityAll: '',
+    parityAll: 'Tutte le pagine',
     // Odd pages
-    parityOdd: '',
+    parityOdd: 'Pagine dispari',
     // Even pages
-    parityEven: '',
+    parityEven: 'Pagine pari',
     // Divider lines
-    divider: '',
+    divider: 'Linee di separazione',
     // Different first page
-    differentFirst: '',
+    differentFirst: 'Prima pagina diversa',
     // Edit first-page zones
-    editFirst: '',
+    editFirst: 'Modifica le zone della prima pagina',
   },
 };
 

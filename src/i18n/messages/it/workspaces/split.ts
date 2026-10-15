@@ -5,196 +5,198 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const split: DeepPartial<WorkspaceMessages['split']> = {
   header: {
     // Selected pages
-    selectedPages: '',
+    selectedPages: 'Pagine selezionate',
     // {selected} of {total}
-    selectedOfTotal: '',
+    selectedOfTotal: '{selected} di {total}',
     // Output files
-    outputFiles: '',
+    outputFiles: 'File di output',
     // Reset selection
-    resetSelection: '',
+    resetSelection: 'Reimposta la selezione',
   },
   strategy: {
     // Pages to Extract
-    titleExtract: '',
+    titleExtract: 'Pagine da estrarre',
     // Split Strategy
-    titleSplit: '',
+    titleSplit: 'Strategia di divisione',
     // Split mode
-    modeLabel: '',
+    modeLabel: 'Modalità di divisione',
     // Ranges
-    modeRanges: '',
+    modeRanges: 'Intervalli',
     // Every N
-    modeEvery: '',
+    modeEvery: 'Ogni N',
     // Burst
-    modeBurst: '',
+    modeBurst: 'Singole',
     // Odd / Even
-    modeOddEven: '',
+    modeOddEven: 'Pari / dispari',
     // Pages
-    pages: '',
+    pages: 'Pagine',
     // Ranges (one file per range)
-    ranges: '',
+    ranges: 'Intervalli (un file per intervallo)',
     // e.g. 1-3, 5, 8-{last}
-    placeholder: '',
+    placeholder: 'es. 1-3, 5, 8-{last}',
     // e.g. 1-3, 5, 8-10
-    placeholderEmpty: '',
+    placeholderEmpty: 'es. 1-3, 5, 8-10',
     // Selected pages are saved into one new PDF.
-    hintExtract: '',
+    hintExtract: 'Le pagine selezionate vengono salvate in un unico nuovo PDF.',
     // Separate ranges with commas.
-    hintSplit: '',
+    hintSplit: 'Separa gli intervalli con virgole.',
     // {documents} • {pages}.
-    summary: '',
+    summary: '{documents} • {pages}.',
     // {documents} • {pages} ({leftOut}).
-    summaryLeftOut: '',
+    summaryLeftOut: '{documents} • {pages} ({leftOut}).',
     documents: {
       // one: {count} output document
-      one: '',
+      one: '{count} documento di output',
       // other: {count} output documents
-      other: '',
+      other: '{count} documenti di output',
     },
     pagesSelected: {
       // one: {count} page selected
-      one: '',
+      one: '{count} pagina selezionata',
       // other: {count} pages selected
-      other: '',
+      other: '{count} pagine selezionate',
     },
     leftOut: {
       // one: {count} left out
-      one: '',
+      one: '{count} esclusa',
       // other: {count} left out
-      other: '',
+      other: '{count} escluse',
     },
     // Quick presets
-    presets: '',
+    presets: 'Preimpostazioni rapide',
     // All pages
-    presetAll: '',
+    presetAll: 'Tutte le pagine',
     // Odd pages
-    presetOdd: '',
+    presetOdd: 'Pagine dispari',
     // Even pages
-    presetEven: '',
+    presetEven: 'Pagine pari',
     // First page
-    presetFirst: '',
+    presetFirst: 'Prima pagina',
     // Last page
-    presetLast: '',
+    presetLast: 'Ultima pagina',
     // Pages per file
-    pagesPerFile: '',
+    pagesPerFile: 'Pagine per file',
     createsFiles: {
       // one: Creates {count} file.
-      one: '',
+      one: 'Crea {count} file.',
       // other: Creates {count} files.
-      other: '',
+      other: 'Crea {count} file.',
     },
     // Every page becomes its own PDF.
-    burst: '',
+    burst: 'Ogni pagina diventa un PDF a sé.',
     // Every page becomes its own PDF — {files}.
-    burstCount: '',
+    burstCount: 'Ogni pagina diventa un PDF a sé — {files}.',
     burstFiles: {
       // one: {count} file
-      one: '',
+      one: '{count} file',
       // other: {count} files
-      other: '',
+      other: '{count} file',
     },
     // Creates two PDFs: one with the odd pages and one with the even pages — handy for fixing duplex scans.
-    oddEven: '',
+    oddEven:
+      'Crea due PDF: uno con le pagine dispari e uno con le pagine pari — utile per correggere le scansioni fronte-retro.',
     // File naming
-    naming: '',
+    naming: 'Nome dei file',
     // Tokens: {tokens} — e.g. {example}
-    namingHint: '',
+    namingHint: 'Segnaposto: {tokens} — es. {example}',
     // {name}_part_{n}
-    patternSplit: '',
+    patternSplit: '{name}_parte_{n}',
     // {name}_pages_{pages}
-    patternExtract: '',
+    patternExtract: '{name}_pagine_{pages}',
     // document
-    defaultName: '',
+    defaultName: 'documento',
     // split
-    suffixZip: '',
+    suffixZip: 'diviso',
     // Lossless extraction
-    lossless: '',
+    lossless: 'Estrazione senza perdita',
     // Pages are copied as-is — fonts, images and colour profiles are preserved.
-    losslessHint: '',
+    losslessHint:
+      'Le pagine vengono copiate così come sono: font, immagini e profili colore vengono preservati.',
   },
   inspector: {
     // Choose a PDF
-    choose: '',
+    choose: 'Scegli un PDF',
     // Page Layout Inspector
-    title: '',
+    title: 'Ispettore del layout delle pagine',
     // Click pages to include or exclude them.
-    hintEditable: '',
+    hintEditable: 'Clicca sulle pagine per includerle o escluderle.',
     // Preview of the files that will be created.
-    hintPreview: '',
+    hintPreview: 'Anteprima dei file che verranno creati.',
     // Select all
-    selectAll: '',
+    selectAll: 'Seleziona tutte',
     // Invert
-    invert: '',
+    invert: 'Inverti',
     // Part {n} ({pages})
-    partRange: '',
+    partRange: 'Parte {n} ({pages})',
     // Part {n}
-    part: '',
+    part: 'Parte {n}',
     moreParts: {
       // one: +{count} more
-      one: '',
+      one: '+{count} altra',
       // other: +{count} more
-      other: '',
+      other: '+{count} altre',
     },
   },
   manifest: {
     // Output
-    titleExtract: '',
+    titleExtract: 'Output',
     // Extraction Manifest
-    titleSplit: '',
+    titleSplit: 'Riepilogo dell’estrazione',
     // Ready
-    ready: '',
+    ready: 'Pronto',
     // Choose pages to see the files that will be created.
-    emptyWithFile: '',
+    emptyWithFile: 'Scegli le pagine per vedere i file che verranno creati.',
     // Open a PDF to plan your split.
-    emptyNoFile: '',
+    emptyNoFile: 'Apri un PDF per pianificare la divisione.',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} pagina',
       // other: {count} pages
-      other: '',
+      other: '{count} pagine',
     },
     // {pages} ({list})
-    pagesList: '',
+    pagesList: '{pages} ({list})',
     moreFiles: {
       // one: …and {count} more file
-      one: '',
+      one: '…e {count} altro file',
       // other: …and {count} more files
-      other: '',
+      other: '…e altri {count} file',
     },
     // Split complete — ZIP downloaded
-    resultZip: '',
+    resultZip: 'Divisione completata — ZIP scaricato',
     // Your PDF is ready
-    resultPdf: '',
+    resultPdf: 'Il tuo PDF è pronto',
     runZip: {
       // one: Split & Download ZIP ({count} PDF)
-      one: '',
+      one: 'Dividi e scarica ZIP ({count} PDF)',
       // other: Split & Download ZIP ({count} PDFs)
-      other: '',
+      other: 'Dividi e scarica ZIP ({count} PDF)',
     },
     // Extract & Download PDF
-    runExtract: '',
+    runExtract: 'Estrai e scarica PDF',
     // Split & Download PDF
-    runSplit: '',
+    runSplit: 'Dividi e scarica PDF',
   },
   steps: {
     // Select at least one page.
-    noPages: '',
+    noPages: 'Seleziona almeno una pagina.',
     // Reading file…
-    reading: '',
+    reading: 'Lettura del file in corso…',
     // Extracting pages…
-    extracting: '',
+    extracting: 'Estrazione delle pagine in corso…',
     creating: {
       // one: Creating {count} document…
-      one: '',
+      one: 'Creazione di {count} documento in corso…',
       // other: Creating {count} documents…
-      other: '',
+      other: 'Creazione di {count} documenti in corso…',
     },
     // Packing ZIP…
-    packing: '',
+    packing: 'Creazione dello ZIP in corso…',
     zipDetail: {
       // one: {count} PDF
-      one: '',
+      one: '{count} PDF',
       // other: {count} PDFs
-      other: '',
+      other: '{count} PDF',
     },
   },
 };

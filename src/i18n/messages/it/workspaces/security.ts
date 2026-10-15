@@ -5,197 +5,211 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const security: DeepPartial<WorkspaceMessages['security']> = {
   passwords: {
     // Passwords
-    title: '',
+    title: 'Password',
     // Password to open
-    open: '',
+    open: 'Password di apertura',
     // Confirm password
-    confirm: '',
+    confirm: 'Conferma la password',
     // The passwords do not match.
-    mismatch: '',
+    mismatch: 'Le password non corrispondono.',
     // Permissions password
-    owner: '',
+    owner: 'Password delle autorizzazioni',
     // Permissions password (optional)
-    ownerOptional: '',
+    ownerOptional: 'Password delle autorizzazioni (facoltativa)',
     // Needed to change or remove the restrictions. Must differ from the open password.
-    ownerHint: '',
+    ownerHint:
+      'Necessaria per modificare o rimuovere le restrizioni. Deve essere diversa dalla password di apertura.',
     // We can’t recover a forgotten password — nothing is stored or sent anywhere.
-    noRecovery: '',
+    noRecovery:
+      'Non possiamo recuperare una password dimenticata: nulla viene memorizzato né inviato da nessuna parte.',
     // Show password to open
-    showOpen: '',
+    showOpen: 'Mostra la password di apertura',
     // Hide password to open
-    hideOpen: '',
+    hideOpen: 'Nascondi la password di apertura',
     // Show confirm password
-    showConfirm: '',
+    showConfirm: 'Mostra la conferma della password',
     // Hide confirm password
-    hideConfirm: '',
+    hideConfirm: 'Nascondi la conferma della password',
     // Show permissions password
-    showOwner: '',
+    showOwner: 'Mostra la password delle autorizzazioni',
     // Hide permissions password
-    hideOwner: '',
+    hideOwner: 'Nascondi la password delle autorizzazioni',
     // Show document password
-    showDocument: '',
+    showDocument: 'Mostra la password del documento',
     // Hide document password
-    hideDocument: '',
+    hideDocument: 'Nascondi la password del documento',
     // Estimated strength
-    strengthLabel: '',
+    strengthLabel: 'Robustezza stimata',
     // {label} (~{bits} bits)
-    strengthValue: '',
+    strengthValue: '{label} (~{bits} bit)',
     // Weak
-    weak: '',
+    weak: 'Debole',
     // Fair
-    fair: '',
+    fair: 'Discreta',
     // Strong
-    strong: '',
+    strong: 'Forte',
     // Very strong
-    veryStrong: '',
+    veryStrong: 'Molto forte',
     // Password
-    unlockTitle: '',
+    unlockTitle: 'Password',
     // Document password
-    document: '',
+    document: 'Password del documento',
     // This PDF opens freely but restricts some actions: enter its permissions (owner) password.
-    ownerOnlyHint: '',
+    ownerOnlyHint:
+      'Questo PDF si apre liberamente ma limita alcune azioni: inserisci la sua password delle autorizzazioni (del proprietario).',
     // The password that opens the PDF, or its permissions (owner) password.
-    documentHint: '',
+    documentHint:
+      'La password che apre il PDF, oppure la sua password delle autorizzazioni (del proprietario).',
     // Only unlock files you are allowed to. Forgotten passwords can’t be recovered or guessed here.
-    unlockNote: '',
+    unlockNote:
+      'Sblocca solo i file che sei autorizzato a sbloccare. Qui le password dimenticate non possono essere recuperate né indovinate.',
   },
   encryption: {
     // Encryption
-    title: '',
+    title: 'Cifratura',
     // AES-256 (PDF 2.0 standard). Opens in Adobe Acrobat X and later, browsers, and current PDF apps.
-    protect: '',
+    protect:
+      'AES-256 (standard PDF 2.0). Si apre in Adobe Acrobat X e versioni successive, nei browser e nelle app PDF attuali.',
     // Runs on this device with qpdf. The file and password never leave your browser.
-    unlock: '',
+    unlock:
+      'Viene eseguita su questo dispositivo con qpdf. Il file e la password non lasciano mai il tuo browser.',
   },
   file: {
     // Choose a PDF
-    choose: '',
+    choose: 'Scegli un PDF',
     // Preview
-    previewTitle: '',
+    previewTitle: 'Anteprima',
     // This PDF needs a password to open. It will be shown here once unlocked.
-    previewNeedsPassword: '',
+    previewNeedsPassword: 'Per aprire questo PDF serve una password. Verrà mostrato qui una volta sbloccato.',
     // Reading the file…
-    reading: '',
+    reading: 'Lettura del file in corso…',
     // This PDF isn’t password-protected
-    notProtectedTitle: '',
+    notProtectedTitle: 'Questo PDF non è protetto da password',
     // There is nothing to unlock.
-    notProtectedBody: '',
+    notProtectedBody: 'Non c’è nulla da sbloccare.',
     // Protect it instead
-    protectInstead: '',
+    protectInstead: 'Proteggilo invece',
     // This PDF could not be read.
-    unreadable: '',
+    unreadable: 'Impossibile leggere questo PDF.',
   },
   actions: {
     // Encrypt & Download
-    encrypt: '',
+    encrypt: 'Cifra e scarica',
     // Unlock & Download
-    unlock: '',
+    unlock: 'Sblocca e scarica',
   },
   steps: {
     // Enter a password to open the PDF.
-    needPassword: '',
+    needPassword: 'Inserisci una password per aprire il PDF.',
     // Encrypting with AES-256…
-    encrypting: '',
+    encrypting: 'Cifratura con AES-256 in corso…',
     // Checking the password and removing protection…
-    unlocking: '',
+    unlocking: 'Verifica della password e rimozione della protezione in corso…',
     // AES-256 encrypted
-    encryptedDetail: '',
+    encryptedDetail: 'Cifrato con AES-256',
     // No password
-    unlockedDetail: '',
+    unlockedDetail: 'Nessuna password',
     // Your PDF is protected
-    protectedTitle: '',
+    protectedTitle: 'Il tuo PDF è protetto',
     // Your PDF is unlocked
-    unlockedTitle: '',
+    unlockedTitle: 'Il tuo PDF è sbloccato',
     // Verified: the new file needs the password to open and has the permissions you chose.
-    protectedVerified: '',
+    protectedVerified:
+      'Verificato: il nuovo file richiede la password per essere aperto e ha le autorizzazioni che hai scelto.',
     // Verified: the new file opens without a password and has no restrictions.
-    unlockedVerified: '',
+    unlockedVerified: 'Verificato: il nuovo file si apre senza password e non ha restrizioni.',
   },
   permissions: {
     // Permissions
-    title: '',
+    title: 'Autorizzazioni',
     // Printing
-    printing: '',
+    printing: 'Stampa',
     // Allowed
-    allowed: '',
+    allowed: 'Consentita',
     // Low quality
-    lowQuality: '',
+    lowQuality: 'Bassa qualità',
     // Blocked
-    blocked: '',
+    blocked: 'Bloccata',
     // Allow copying text and images
-    allowCopying: '',
+    allowCopying: 'Consenti la copia di testo e immagini',
     // Allow editing, forms and comments
-    allowEditing: '',
+    allowEditing: 'Consenti modifica, moduli e commenti',
     // Restrictions need a permissions password. Most PDF apps honour them, but they are not a substitute for the open password.
-    restricted: '',
+    restricted:
+      'Le restrizioni richiedono una password delle autorizzazioni. La maggior parte delle app PDF le rispetta, ma non sostituiscono la password di apertura.',
     // No restrictions: anyone with the open password can print, copy and edit.
-    unrestricted: '',
+    unrestricted:
+      'Nessuna restrizione: chiunque abbia la password di apertura può stampare, copiare e modificare.',
   },
   found: {
     // Protection found
-    title: '',
+    title: 'Protezione rilevata',
     // Reading the file…
-    reading: '',
+    reading: 'Lettura del file in corso…',
     // Add a PDF to see how it is protected.
-    addFile: '',
+    addFile: 'Aggiungi un PDF per vedere come è protetto.',
     // Password to open
-    passwordToOpen: '',
+    passwordToOpen: 'Password di apertura',
     // Required
-    required: '',
+    required: 'Richiesta',
     // Not required
-    notRequired: '',
+    notRequired: 'Non richiesta',
     // Encryption
-    encryption: '',
+    encryption: 'Cifratura',
     // Hidden until unlocked
-    hidden: '',
+    hidden: 'Nascosta fino allo sblocco',
     // RC4 (weak)
-    rc4: '',
+    rc4: 'RC4 (debole)',
     // Restrictions
-    restrictions: '',
+    restrictions: 'Restrizioni',
     // Printing
-    printing: '',
+    printing: 'Stampa',
     // Copying
-    copying: '',
+    copying: 'Copia',
     // Editing
-    editing: '',
+    editing: 'Modifica',
     // Hidden
-    unknown: '',
+    unknown: 'Nascosta',
     // Not encrypted.
-    notEncrypted: '',
+    notEncrypted: 'Non cifrato.',
   },
   failures: {
     // This file could not be read as a PDF. Try Repair PDF first.
-    unreadable: '',
+    unreadable: 'Impossibile leggere questo file come PDF. Prova prima Ripara PDF.',
     // Enter a password.
-    enterPassword: '',
+    enterPassword: 'Inserisci una password.',
     // To restrict printing, copying or editing, set a permissions password that differs from the open password.
-    ownerPasswordNeeded: '',
+    ownerPasswordNeeded:
+      'Per limitare stampa, copia o modifica, imposta una password delle autorizzazioni diversa dalla password di apertura.',
     // This PDF is already password-protected. Unlock it first, then protect it again.
-    alreadyEncrypted: '',
+    alreadyEncrypted: 'Questo PDF è già protetto da password. Sbloccalo prima, poi proteggilo di nuovo.',
     // This PDF could not be encrypted. Try Repair PDF first.
-    encryptFailed: '',
+    encryptFailed: 'Impossibile cifrare questo PDF. Prova prima Ripara PDF.',
     // The protected file could not be verified, so it was not saved.
-    protectedNotVerified: '',
+    protectedNotVerified: 'Non è stato possibile verificare il file protetto, quindi non è stato salvato.',
     // This PDF isn’t password-protected, so there is nothing to unlock.
-    notEncrypted: '',
+    notEncrypted: 'Questo PDF non è protetto da password, quindi non c’è nulla da sbloccare.',
     // That password is not correct.
-    wrongPassword: '',
+    wrongPassword: 'Questa password non è corretta.',
     // Enter the permissions (owner) password to remove the restrictions.
-    enterOwnerPassword: '',
+    enterOwnerPassword:
+      'Inserisci la password delle autorizzazioni (del proprietario) per rimuovere le restrizioni.',
     // That password opens the PDF, but its author also restricted printing, copying or editing. Enter the permissions (owner) password to remove all protection.
-    userPasswordRestricted: '',
+    userPasswordRestricted:
+      'Questa password apre il PDF, ma il suo autore ha anche limitato stampa, copia o modifica. Inserisci la password delle autorizzazioni (del proprietario) per rimuovere tutta la protezione.',
     // This PDF opens without a password, but its author restricted printing, copying or editing. Enter the permissions (owner) password to remove the restrictions.
-    opensRestricted: '',
+    opensRestricted:
+      'Questo PDF si apre senza password, ma il suo autore ne ha limitato la stampa, la copia o la modifica. Inserisci la password delle autorizzazioni (del proprietario) per rimuovere le restrizioni.',
     // This PDF could not be decrypted. It may be damaged.
-    decryptFailed: '',
+    decryptFailed: 'Impossibile decifrare questo PDF. Potrebbe essere danneggiato.',
     // The unlocked file could not be verified, so it was not saved.
-    unlockedNotVerified: '',
+    unlockedNotVerified: 'Non è stato possibile verificare il file sbloccato, quindi non è stato salvato.',
     // The encryption engine stopped unexpectedly.
-    engineStopped: '',
+    engineStopped: 'Il motore di cifratura si è arrestato in modo imprevisto.',
     // The encryption engine stopped responding. Please try again.
-    engineNotResponding: '',
+    engineNotResponding: 'Il motore di cifratura ha smesso di rispondere. Riprova.',
     // The encryption engine could not start. Check your connection and try again.
-    engineNotStarted: '',
+    engineNotStarted: 'Impossibile avviare il motore di cifratura. Controlla la connessione e riprova.',
   },
 };
 
