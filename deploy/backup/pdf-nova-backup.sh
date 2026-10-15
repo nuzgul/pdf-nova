@@ -1,14 +1,14 @@
 #!/bin/bash
 # PDF NOVA backups on the VPS (run as root by the systemd timers next to this file).
-#   pdf-nova-backup.sh weekly   accounts database only            -> /root/backups/pdf-nova/weekly  (keeps 4)
-#   pdf-nova-backup.sh monthly  database + code, .env, Apache conf -> /root/backups/pdf-nova/monthly (keeps 3)
+#   pdf-nova-backup.sh weekly   accounts database only            -> /root/backups/pdf-nova/weekly  (keeps 3)
+#   pdf-nova-backup.sh monthly  database + code, .env, Apache conf -> /root/backups/pdf-nova/monthly (keeps 2)
 # Restore: docs/BACKUPS.md.
 set -euo pipefail
 
 kind=${1:?usage: pdf-nova-backup.sh weekly|monthly}
 case $kind in
-  weekly) keep=4 ;;
-  monthly) keep=3 ;;
+  weekly) keep=3 ;;
+  monthly) keep=2 ;;
   *) echo "unknown kind: $kind" >&2; exit 2 ;;
 esac
 

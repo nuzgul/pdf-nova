@@ -2014,3 +2014,8 @@ Done 2026-10-15: HTTP/2 + PHP-FPM on the VPS; project moved to C:\claude\pdf-nov
 > folder E:\BACKUP WEBSITES\WEB PDF NOVA)
 
 Done 2026-10-15: systemd timers on the VPS + daily Windows pull task; see docs/BACKUPS.md.
+
+> new rule backups now run on their own: a weekly database backup on Sunday at 02:00 and a full backup on the last
+> day of each month. The VPS keeps the latest 3 weekly and 2 monthly backups and always delete the older onces
+
+Done 2026-10-15: retention on the VPS changed to 3 weekly / 2 monthly (the PC copy still keeps everything).

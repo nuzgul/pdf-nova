@@ -4,8 +4,8 @@ Set up 2026-10-15 (owner request). Scope: PDF NOVA only (the other sites on the 
 
 | What | When | Contents | Kept on the VPS |
 | --- | --- | --- | --- |
-| Weekly | Sunday 02:00 Paris time | accounts database (`auth.sqlite`: users, sign-ins, sessions, two-factor) | newest 4 |
-| Monthly | last day of the month 02:30 Paris time | database + `/var/www/pdf-nova` (code **and `.env`**) + Apache vhosts / redirect conf | newest 3 |
+| Weekly | Sunday 02:00 Paris time | accounts database (`auth.sqlite`: users, sign-ins, sessions, two-factor) | newest 3 (older deleted) |
+| Monthly | last day of the month 02:30 Paris time | database + `/var/www/pdf-nova` (code **and `.env`**) + Apache vhosts / redirect conf | newest 2 (older deleted) |
 
 PDF NOVA has no uploads or themes: files are processed in the browser (or by Gotenberg in memory) and never stored.
 TLS certificates are not backed up; certbot reissues them.
