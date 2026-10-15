@@ -16,6 +16,7 @@ import {
   SignOutButton,
 } from '@/features/account/AccountSections';
 import { Card } from '@/features/account/Card';
+import { ConnectedDrives } from '@/features/cloud-drives/ConnectedDrives';
 import { first } from '@/features/account/page-helpers';
 import { localizePath } from '@/i18n/config';
 import { fmt } from '@/i18n/format';
@@ -155,9 +156,9 @@ export default async function AccountPage({
               title={t.cloudDrives.title}
               description={t.cloudDrives.description}
               icon={ic_cloud}
-              badge={t.notAvailable}
             >
-              <p className="text-body-md text-on-surface-variant">{t.cloudDrives.body}</p>
+              <p className="mb-3 text-body-md text-on-surface-variant">{t.cloudDrives.body}</p>
+              <ConnectedDrives notConfigured={t.cloudDrives.notConfigured} />
             </Card>
 
             <Card

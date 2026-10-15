@@ -10,6 +10,7 @@ import compress from './compress';
 import create from './create';
 import crop from './crop';
 import dashboard from './dashboard';
+import drives from './drives';
 import editor from './editor';
 import errors from './errors';
 import extractImages from './extract-images';
@@ -52,6 +53,7 @@ const workspaces: DeepPartial<WorkspaceMessages> = {
   create,
   crop,
   dashboard,
+  drives,
   editor,
   errors,
   'extract-images': extractImages,

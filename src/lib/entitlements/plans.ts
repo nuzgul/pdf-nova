@@ -59,6 +59,9 @@ const FREE_FEATURES = [
   'create.templates',
   'compare',
   'forms.build',
+  // Files move between the browser and the visitor's own drive; costs the server nothing (owner spec §7, §10:
+  // drive connections are separate from PDF NOVA storage).
+  'cloud.drives',
 ] as const satisfies readonly FeatureKey[];
 
 const PRO_FEATURES = [

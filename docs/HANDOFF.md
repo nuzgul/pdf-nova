@@ -1,6 +1,20 @@
 # Handoff — PDF NOVA web
 
 ## ▶ 2026-10-15 17:45: i18n PHASE 2 LIVE (`claude/inspiring-galileo-9g9wm8` @ `dd210e1`)
+## ▶ 2026-10-15 DONE (helper branch `worktree-agent-a44d2c7842798516b`, not merged/deployed): cloud drives
+
+Owner request §7 ("configure the cloud (google drive and other)"). Open from / save to Google Drive, Dropbox,
+OneDrive + SharePoint in every tool's file picker and shared result card; Connect/Disconnect card on `/account`.
+Browser ↔ drive only, tokens in tab memory, SDKs lazy (first click), Free (`cloud.drives`). Each drive shows only when
+its public ids are set; **none are set**, so merging changes nothing visible until the owner follows
+`docs/CLOUD_DRIVES.md` (Google Cloud, Dropbox App Console, Microsoft Entra; env names there). CSP/COOP widen only for
+configured drives. Tests: unit 22 new (1038 total), e2e `cloud-drives.spec` (stubbed providers: import → Merge →
+save ×3, size refusal, account connect/disconnect; default build: hidden + CSP unchanged), merge/editor/i18n/account/
+workspace/responsive specs pass (only the known `i18n.spec:48` local failure), check:bundles 33/33. **Next:** owner
+keys → rebuild → manual test per doc (watch the console for CSP refusals, especially OneDrive download hosts) →
+re-measure `WORKSPACE_HEIGHTS` with drives on.
+
+## ▶ 2026-10-15 IN PROGRESS: i18n phase 2 (owner: "do it")
 
 Every tool workspace, the editor, account area, dashboard/files/settings and engine/API errors are translated in all 6
 languages (39 `workspaces/*` namespaces per locale; `useWorkspaceMessages`, server sends only the page's namespaces;

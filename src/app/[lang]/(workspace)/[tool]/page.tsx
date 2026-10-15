@@ -5,6 +5,7 @@ import { absoluteUrl } from '@/config/site';
 import { ToolHero } from '@/features/tools/components/ToolHero';
 import { ToolSeoContent } from '@/features/tools/components/ToolSeoContent';
 import { UnavailableWorkspace } from '@/features/tools/components/UnavailableWorkspace';
+import { getCloudDriveConfig } from '@/services/cloud-drives';
 import { setupSteps } from '@/services/setup-hints';
 import { getTool, TOOLS, toolTier } from '@/features/tools/registry';
 import type { WorkspaceKey } from '@/features/tools/types';
@@ -119,6 +120,8 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
               'errors.ranges',
               'errors.links',
               ...(tool.processing === 'local' ? [] : ['errors.api']),
+              // "Open from" / "Save to" buttons of the configured cloud drives.
+              ...(Object.keys(getCloudDriveConfig()).length > 0 ? ['drives'] : []),
             ])}
           />
         ) : (

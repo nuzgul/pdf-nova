@@ -52,6 +52,13 @@ export interface ServerEnv {
   /** Contents of the Apple .p8 key (a literal "
 " is accepted for line breaks). */
   APPLE_PRIVATE_KEY?: string;
+  // Cloud drives (docs/CLOUD_DRIVES.md): public browser identifiers, no secrets. A drive appears only when all of
+  // its values are set; read at build time (static pages + CSP), so rebuild after changing them.
+  GOOGLE_DRIVE_CLIENT_ID?: string;
+  GOOGLE_PICKER_API_KEY?: string;
+  GOOGLE_CLOUD_PROJECT_NUMBER?: string;
+  DROPBOX_APP_KEY?: string;
+  MICROSOFT_DRIVE_CLIENT_ID?: string;
   // Outgoing mail for verification and password-reset emails (all of HOST, FROM required).
   SMTP_HOST?: string;
   SMTP_PORT?: string;
@@ -98,6 +105,11 @@ export function getServerEnv(): ServerEnv {
     APPLE_TEAM_ID: read('APPLE_TEAM_ID'),
     APPLE_KEY_ID: read('APPLE_KEY_ID'),
     APPLE_PRIVATE_KEY: read('APPLE_PRIVATE_KEY'),
+    GOOGLE_DRIVE_CLIENT_ID: read('GOOGLE_DRIVE_CLIENT_ID'),
+    GOOGLE_PICKER_API_KEY: read('GOOGLE_PICKER_API_KEY'),
+    GOOGLE_CLOUD_PROJECT_NUMBER: read('GOOGLE_CLOUD_PROJECT_NUMBER'),
+    DROPBOX_APP_KEY: read('DROPBOX_APP_KEY'),
+    MICROSOFT_DRIVE_CLIENT_ID: read('MICROSOFT_DRIVE_CLIENT_ID'),
     SMTP_HOST: read('SMTP_HOST'),
     SMTP_PORT: read('SMTP_PORT'),
     SMTP_USER: read('SMTP_USER'),

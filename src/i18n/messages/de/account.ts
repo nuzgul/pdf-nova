@@ -128,8 +128,10 @@ const account: DeepPartial<Messages['account']> = {
       title: 'Cloud-Laufwerke',
       // Google Drive, Dropbox, OneDrive and SharePoint.
       description: 'Google Drive, Dropbox, OneDrive und SharePoint.',
-      // Connecting a cloud drive to open and save files is not built yet. Nothing is connected to your account.
-      body: 'Das Verbinden eines Cloud-Laufwerks zum Öffnen und Speichern von Dateien ist noch nicht umgesetzt. Mit Ihrem Konto ist nichts verbunden.',
+      // Open files from your own drives and save results back to them. Files travel directly between this browser and the drive, never through PDF NOVA. A connection lasts until you disconnect or close the tab.
+      body: 'Öffnen Sie Dateien aus Ihren eigenen Laufwerken und speichern Sie Ergebnisse dort. Dateien gehen direkt zwischen diesem Browser und dem Laufwerk hin und her, nie über PDF NOVA. Eine Verbindung besteht, bis Sie sie trennen oder den Tab schließen.',
+      // No cloud drive is set up on this site yet.
+      notConfigured: 'Auf dieser Website ist noch kein Cloud-Laufwerk eingerichtet.',
     },
     storage: {
       // Storage usage

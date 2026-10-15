@@ -143,9 +143,13 @@ test('sign up, view the account, sign out, sign in, rename, delete — then the 
   await expect(profile.getByText('Not verified')).toBeVisible(); // no mail server: honest about it
   await expect(page.locator('#plan')).toContainText('Free Forever');
   await expect(page.locator('#plan')).toContainText('No subscription — payments are not enabled yet.');
-  for (const id of ['cloud-drives', 'storage', 'billing']) {
+  for (const id of ['storage', 'billing']) {
     await expect(page.locator(`#${id}`)).toContainText('Not available yet');
   }
+  // Cloud drives: the configured drives, or an honest "not set up" (tests/e2e/cloud-drives.spec.ts covers both).
+  await expect(page.locator('#cloud-drives')).toContainText(
+    /No cloud drive is set up on this site yet\.|Connect/,
+  );
   await expect(page.locator('#security')).toContainText('Two-factor sign-in');
 
   // The session list shows this device only.

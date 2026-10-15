@@ -90,7 +90,9 @@ const account = {
     cloudDrives: {
       title: 'Cloud drives',
       description: 'Google Drive, Dropbox, OneDrive and SharePoint.',
-      body: 'Connecting a cloud drive to open and save files is not built yet. Nothing is connected to your account.',
+      body: 'Open files from your own drives and save results back to them. Files travel directly between this browser and the drive, never through PDF NOVA. A connection lasts until you disconnect or close the tab.',
+      /** Shown instead of the drive list when no drive is configured on this deployment. */
+      notConfigured: 'No cloud drive is set up on this site yet.',
     },
     storage: {
       title: 'Storage usage',

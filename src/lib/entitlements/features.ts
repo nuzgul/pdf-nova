@@ -36,7 +36,8 @@ export const FEATURES = [
   'ai.translate',
   'ai.study',
   'batch',
-  'cloud.storage',
+  'cloud.storage', // PDF NOVA-hosted storage (not built)
+  'cloud.drives', // open from / save to the visitor's own Google Drive, Dropbox, OneDrive (browser ↔ drive)
 ] as const;
 
 export type FeatureKey = (typeof FEATURES)[number];

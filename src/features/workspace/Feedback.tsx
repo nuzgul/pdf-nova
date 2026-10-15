@@ -13,6 +13,7 @@ import {
   ic_verified_user,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { SaveToDrive } from '@/features/cloud-drives/SaveToDrive';
 import { useI18n } from '@/i18n/client';
 import { splitLocale } from '@/i18n/config';
 import { fmt } from '@/i18n/format';
@@ -202,6 +203,7 @@ export function ResultCard({
           </li>
         ))}
       </ul>
+      <SaveToDrive files={files} />
       {originalSize !== undefined && (
         <p className="text-label-sm text-on-surface-variant">
           {formatBytes(originalSize, locale)} →{' '}

@@ -125,8 +125,10 @@ const account: DeepPartial<Messages['account']> = {
       title: 'الأقراص السحابية',
       // Google Drive, Dropbox, OneDrive and SharePoint.
       description: 'Google Drive وDropbox وOneDrive وSharePoint.',
-      // Connecting a cloud drive to open and save files is not built yet. Nothing is connected to your account.
-      body: 'ربط قرص سحابي لفتح الملفات وحفظها غير متوفر بعد. لا يوجد أي شيء مرتبط بحسابك.',
+      // Open files from your own drives and save results back to them. Files travel directly between this browser and the drive, never through PDF NOVA. A connection lasts until you disconnect or close the tab.
+      body: 'افتح الملفات من أقراصك السحابية واحفظ النتائج فيها. تنتقل الملفات مباشرةً بين هذا المتصفح والقرص، ولا تمر أبدًا عبر PDF NOVA. يبقى الربط قائمًا حتى تلغيه أو تغلق علامة التبويب.',
+      // No cloud drive is set up on this site yet.
+      notConfigured: 'لم يتم إعداد أي قرص سحابي على هذا الموقع بعد.',
     },
     storage: {
       // Storage usage

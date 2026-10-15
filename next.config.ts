@@ -2,29 +2,37 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { NextConfig } from 'next';
 import { normalizeBasePath } from './src/config/base-path';
+import { configuredDrives, driveCspSources, needsPopupOpener } from './src/config/cloud-drives';
 
 const isProd = process.env.NODE_ENV === 'production';
 const basePath = normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
 
+/** Cloud drives configured for this build (docs/CLOUD_DRIVES.md): each adds only the origins its SDK needs. */
+const drives = configuredDrives(process.env);
+const driveSources = driveCspSources(drives);
+const directive = (name: keyof typeof driveSources, base: string) =>
+  [name, base, ...(driveSources[name] ?? [])].join(' ');
+
 /**
  * Content Security Policy. Static pages can't use per-request nonces without
  * giving up static generation (SEO/perf), so inline scripts are allowed but all
- * sources are same-origin only. 'wasm-unsafe-eval' is required by pdf.js image
+ * sources are same-origin only, plus the exact origins of configured cloud drives
+ * (src/config/cloud-drives.ts). 'wasm-unsafe-eval' is required by pdf.js image
  * decoders. Add analytics/AI origins here when they are introduced.
  */
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
+  directive('script-src', "'self' 'unsafe-inline' 'wasm-unsafe-eval'"),
+  directive('style-src', "'self' 'unsafe-inline'"),
   "img-src 'self' blob: data:",
   "font-src 'self' data:",
-  "connect-src 'self' blob: data:",
+  directive('connect-src', "'self' blob: data:"),
   "worker-src 'self' blob:",
   "media-src 'self' blob:",
-  "frame-src 'self' blob:",
+  directive('frame-src', "'self' blob:"),
   "frame-ancestors 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  directive('form-action', "'self'"),
   "object-src 'none'",
   'upgrade-insecure-requests',
 ].join('; ');
@@ -33,7 +41,11 @@ const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  // Google's and Dropbox's pickers need the link to the pop-up they open (see needsPopupOpener).
+  {
+    key: 'Cross-Origin-Opener-Policy',
+    value: needsPopupOpener(drives) ? 'same-origin-allow-popups' : 'same-origin',
+  },
   // Camera is used by Scan to PDF only; everything else is denied.
   { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()' },
   ...(isProd
