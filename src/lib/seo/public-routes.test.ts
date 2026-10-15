@@ -71,7 +71,7 @@ describe('deployment sitemap and metadata', () => {
     expect(
       buildMetadata({ title: 'Files', description: 'Tab files.', path: '/files', noindex: true }).robots,
     ).toMatchObject({ index: false, follow: true });
-  });
+  }, 30_000); // loads every published locale's tool dictionaries
 
   it.each([
     { origin: undefined, override: undefined },

@@ -139,7 +139,7 @@ describe('dictionaries', () => {
     expect(fr.require('merge-pdf').name).toBe('Fusionner des PDF');
     expect(fr.require('merge-pdf').slug).toBe('merge-pdf');
     expect(fr.translated('merge-pdf')).toBe(true);
-    expect((await getLocalizedTools('de')).require('merge-pdf').name).toBe('Merge PDF');
+    expect((await getLocalizedTools('de')).require('merge-pdf').name).toBe('PDF zusammenfügen');
   });
 
   it('publishes tool pages only in ready locales with a translation', async () => {

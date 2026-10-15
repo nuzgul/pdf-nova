@@ -39,10 +39,10 @@ export const OG_LOCALES: Record<Locale, string> = {
 export const LOCALE_READY: Record<Locale, boolean> = {
   en: true,
   fr: true,
-  es: false,
-  de: false,
-  it: false,
-  ar: false,
+  es: true,
+  de: true,
+  it: true,
+  ar: true,
 };
 
 export function isLocale(value: unknown): value is Locale {
