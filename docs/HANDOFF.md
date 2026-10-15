@@ -1,5 +1,15 @@
 # Handoff — PDF NOVA web
 
+## ▶ PROCEED HERE (paused 2026-10-15, usage limit): deploy the merged speed pass
+
+`perf/speed-pass` is MERGED into `claude/inspiring-galileo-9g9wm8` (typecheck clean, unit 981 pass) but NOT deployed.
+Gains measured (Lighthouse mobile, median of 3): home LCP 6.1→4.9 s, HTML 521→366 KB; /pdf-editor JS 778→180 KB,
+TBT 483→95 ms; CSS 169→102 KB; prefetch only on hover/focus; /vendor URLs versioned + cached 1 year; images/fonts
+1 day + 30 days stale-while-revalidate. Next: production build + e2e (`i18n seo home-design theme merge editor`), then
+deploy (owner: no permission needed) with backups + stale-file diff (`LC_ALL=C sort` both lists!) as in the entry below;
+live check that /vendor tessdata URLs work (OCR) and pages look the same. Server ideas not applied: Apache HTTP/2 needs
+mpm_event + php-fpm (prefork today, affects WordPress sites), brotli, ProxyPass keepalive.
+
 ## ▶ 2026-10-15 04:30: ALL SIX LANGUAGES LIVE (`claude/inspiring-galileo-9g9wm8` @ `ecde897`)
 
 Owner rule (2026-10-15): deploy tested work without asking. es/de/it/ar translated by helper agents (i18n:check clean for
