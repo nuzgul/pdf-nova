@@ -1993,3 +1993,8 @@ Deploy the full main web branch with the account system to https://pdf-nova.com 
 `claude/inspiring-galileo-9g9wm8` with the legal pages merged). Answers in chat: keep the already-merged dead-code cleanup
 ("Keep it"); deploy approved ("Yes, deploy now"); sign-up test: the confirmation mail "Arrived in Inbox".
 Done the same day (see HANDOFF top).
+
+### 2026-10-15
+
+> do it   (i18n phase 2 inside the tools + loading layout-shift fix)
+> also configure the cloud ( google drive and other ) after u finish this batch

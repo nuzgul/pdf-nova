@@ -6,6 +6,9 @@ Step 1 (Opus helper worktree): per-workspace lazy message modules + shared works
 the PDF editor in en+fr + loading-placeholder CLS fix. Then: parallel helpers extract the remaining workspaces (groups
 from its report), translators fill es/de/it/ar (+fr), merge, full e2e, deploy (no OK needed). Apache HTTP/2 not done:
 needs mpm_event + php-fpm for ALL sites on the VPS (owner rule: don't touch the other sites) — ask first.
+QUEUED NEXT (owner, 2026-10-15): "configure the cloud (google drive and other) after u finish this batch" — Google Drive,
+Dropbox, OneDrive/SharePoint import + save (owner request §7 in docs/history/owner-requests.md); needs the owner's
+Google Cloud / Dropbox / Microsoft Entra app keys — build with honest not-configured states + setup steps.
 
 ## ▶ 2026-10-15 14:10: SPEED PASS LIVE (`claude/inspiring-galileo-9g9wm8` @ `efb92f4`)
 
