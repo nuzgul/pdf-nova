@@ -8,6 +8,9 @@
  * and may quote the object's own short text.
  */
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { fmt } from '@/i18n/format';
+import { formatNumber } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/editor';
 import {
   BASELINE,
   LINE_HEIGHT,
@@ -20,6 +23,7 @@ import {
   type TextObject,
 } from '@/lib/pdf/editor-model';
 import { fittedText, textMeasure } from './fonts';
+import type { EditorMessages } from './messages';
 
 /** What the check needs of a pdf.js document: a real PDFDocumentProxy satisfies it. */
 export type PdfSource = Pick<PDFDocumentProxy, 'getPage'>;
@@ -36,6 +40,15 @@ export interface VerifyOptions {
   positionTolerance?: number;
   /** Largest size difference in points. Default 0.01. */
   sizeTolerance?: number;
+  /** The messages in the page language (`verify` of the editor strings) and its locale; English by default. */
+  messages?: EditorMessages['verify'];
+  locale?: string;
+}
+
+/** The language of the messages one check writes. */
+interface Words {
+  t: EditorMessages['verify'];
+  locale: string;
 }
 
 interface TextCheck {
@@ -212,18 +225,22 @@ function expectedFont(o: TextObject): { name: string; exact: boolean } | undefin
 const sameFont = (found: string, want: { name: string; exact: boolean }) =>
   want.exact ? untagged(found) === untagged(want.name) : alnum(found).includes(alnum(want.name));
 
-const quote = (text: string) => {
+const quote = ({ t }: Words, text: string) => {
   const flat = text.replace(/\s+/g, ' ').trim();
-  return `“${flat.length > 24 ? `${flat.slice(0, 23)}…` : flat}”`;
+  return fmt(t.quote, { text: flat.length > 24 ? `${flat.slice(0, 23)}…` : flat });
 };
-const pt = (n: number) => `${round(n, 10)} pt`;
+// "+ 0" turns -0 into 0.
+const pt = ({ t, locale }: Words, n: number) =>
+  fmt(t.points, { n: formatNumber(locale, round(n, 10) + 0, { useGrouping: false }) });
 
 async function checkObject(
   set: TextObject,
   out: PageText,
   before: PageText | undefined,
   tolerance: { position: number; size: number },
+  words: Words,
 ): Promise<TextCheck> {
+  const { t } = words;
   const result: TextCheck = { id: set.id, page: set.page, status: 'ok', ok: true, problems: [], notes: [] };
   let lines: Line[];
   // The text as written: at the size its overflow mode fits it to.
@@ -232,28 +249,33 @@ async function checkObject(
     o = fittedText(set);
     lines = expectedLines(o);
   } catch {
-    return { ...result, status: 'not-checked', ok: false, notes: ['Its layout could not be worked out.'] };
+    return { ...result, status: 'not-checked', ok: false, notes: [t.noLayout] };
   }
   // One message per kind of problem, from the first line that has it.
-  const where = `Page ${o.page + 1}, ${quote(o.text)}`;
+  const text = quote(words, o.text);
   const found = new Map<string, string>();
   const problem = (kind: string, line: Line, message: string) => {
-    if (!found.has(kind))
-      found.set(kind, `${where}${lines.length > 1 ? `, line ${line.index + 1}` : ''}: ${message}`);
+    if (!found.has(kind)) {
+      const where =
+        lines.length > 1
+          ? fmt(t.whereLine, { page: o.page + 1, text, line: line.index + 1 })
+          : fmt(t.where, { page: o.page + 1, text });
+      found.set(kind, fmt(t.problem, { where, message }));
+    }
   };
   const font = expectedFont(o);
   let verified = 0;
   let fontUnread = false;
   for (const line of lines) {
     if (isRtlText(line.text)) {
-      if (!result.notes.length) result.notes.push('Right-to-left text is not checked yet.');
+      if (!result.notes.length) result.notes.push(t.rtl);
       continue;
     }
     verified++;
     const was = before ? spelling(before.items, line.text) : [];
     const now = fresh(spelling(out.items, line.text), was);
     if (!now.length) {
-      problem('missing', line, 'this text is not in the exported PDF.');
+      problem('missing', line, t.missing);
       continue;
     }
     // ponytail: nearest new run wins; two objects with the same line at the same place stand in for each other.
@@ -263,19 +285,23 @@ async function checkObject(
       problem(
         'moved',
         line,
-        `the text starts ${pt(off)} from where it was placed (${pt(best[0].x - line.x)} across, ${pt(best[0].y - line.y)} down).`,
+        fmt(t.moved, {
+          distance: pt(words, off),
+          across: pt(words, best[0].x - line.x),
+          down: pt(words, best[0].y - line.y),
+        }),
       );
     if (Math.abs(best[0].size - o.size) > tolerance.size)
-      problem('size', line, `the size is ${pt(best[0].size)} instead of ${pt(o.size)}.`);
+      problem('size', line, fmt(t.size, { actual: pt(words, best[0].size), expected: pt(words, o.size) }));
     if (font) {
       const name = await fontName(out.page, best[0].fontId);
       if (name === undefined) fontUnread = true;
       else if (!sameFont(name, font))
-        problem('font', line, `the font is ${untagged(name)} instead of ${untagged(font.name)}.`);
+        problem('font', line, fmt(t.font, { actual: untagged(name), expected: untagged(font.name) }));
     }
   }
-  if (!font) result.notes.push('The original font name is unknown, so the font is not checked.');
-  if (fontUnread) result.notes.push('The font name could not be read, so the font is not checked.');
+  if (!font) result.notes.push(t.noFontName);
+  if (fontUnread) result.notes.push(t.fontUnread);
   result.problems = [...found.values()];
   if (result.problems.length) return { ...result, status: 'problem', ok: false };
   if (!verified) return { ...result, status: 'not-checked', ok: false };
@@ -295,6 +321,7 @@ export async function verifyTextExport(
 ): Promise<TextExportReport> {
   const texts = objects.filter((o): o is TextObject => o.type === 'text' && o.text.trim() !== '');
   const tolerance = { position: options.positionTolerance ?? 1, size: options.sizeTolerance ?? 0.01 };
+  const words: Words = { t: options.messages ?? en.verify, locale: options.locale ?? 'en' };
   const outPages = new Map<number, Promise<PageText>>();
   const beforePages = new Map<number, Promise<PageText>>();
   const page = (cache: typeof outPages, doc: PdfSource, index: number, fonts: boolean) => {
@@ -310,14 +337,19 @@ export async function verifyTextExport(
       const covered = o.removal?.method !== 'content';
       const before =
         options.original && covered ? await page(beforePages, options.original, o.page, false) : undefined;
-      results.push(await checkObject(o, out, before, tolerance));
+      results.push(await checkObject(o, out, before, tolerance, words));
     } catch {
       results.push({
         id: o.id,
         page: o.page,
         status: 'problem',
         ok: false,
-        problems: [`Page ${o.page + 1}, ${quote(o.text)}: the exported PDF could not be read back.`],
+        problems: [
+          fmt(words.t.problem, {
+            where: fmt(words.t.where, { page: o.page + 1, text: quote(words, o.text) }),
+            message: words.t.unreadable,
+          }),
+        ],
         notes: [],
       });
     }

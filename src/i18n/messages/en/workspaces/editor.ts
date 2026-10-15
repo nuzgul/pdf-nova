@@ -1,0 +1,502 @@
+import type { Plural } from '@/i18n/format';
+
+/**
+ * PDF editor workspace (src/features/editor): Edit PDF, PDF Editor, Annotate PDF and Sign PDF share it.
+ * The sections `fonts`, `signature`, `stage` and `pages` belong to components that other tools reuse
+ * (Create PDF, header/footer, form builder). Tool names in sentences ("Redact PDF") should match the tool
+ * names of the language (src/i18n/messages/<locale>/tools). Font family names (Arial, Noto Sans…) and font
+ * style names (Regular, Bold, Light, Italic) are typographic terms and stay as they are in font menus.
+ */
+const editor = {
+  /** Tool buttons above the page: `label` on the button, `hint` as its tooltip and the line above the page. */
+  tools: {
+    select: { label: 'Select & Move', hint: 'Select, move and resize objects' },
+    editText: {
+      label: 'Edit Text',
+      hint: 'Click existing text to edit the paragraph, or drag it to move it',
+    },
+    text: { label: 'Add Text', hint: 'Click or drag to add a text box' },
+    highlight: { label: 'Highlight', hint: 'Drag over text to highlight it' },
+    note: { label: 'Comment', hint: 'Click to place a comment' },
+    ink: { label: 'Draw', hint: 'Draw freehand' },
+    rect: { label: 'Rectangle', hint: 'Drag to draw a rectangle' },
+    ellipse: { label: 'Ellipse', hint: 'Drag to draw an ellipse' },
+    line: { label: 'Line', hint: 'Drag to draw a line' },
+    arrow: { label: 'Arrow', hint: 'Drag to draw an arrow' },
+    image: { label: 'Image', hint: 'Insert a JPG or PNG image' },
+    /** Whiteout only paints over content; "Redact" removes it for good. */
+    whiteout: { label: 'Whiteout', hint: 'Cover content with white (visual only)' },
+    link: { label: 'Link', hint: 'Drag over an area to make it a link' },
+    signature: { label: 'Signature', hint: 'Draw, type or upload a signature' },
+    redact: { label: 'Redact', hint: 'Keep your edits and open permanent redaction settings' },
+    date: { label: 'Date', hint: "Insert today's date" },
+  },
+
+  /** Top bar: undo/redo, zoom, save. */
+  toolbar: {
+    undo: 'Undo',
+    /** Tooltip. Keep the shortcut. */
+    undoTitle: 'Undo (Ctrl+Z)',
+    redo: 'Redo',
+    redoTitle: 'Redo (Ctrl+Shift+Z)',
+    zoomOut: 'Zoom out',
+    zoomIn: 'Zoom in',
+    /** {value} is the zoom in percent, e.g. "100%". */
+    zoomValue: '{value}%',
+    fitWidth: 'Fit width',
+    /** Main button: exports the PDF and downloads it. */
+    save: 'Save & Download',
+    /** aria-label of the row of tool buttons. */
+    toolsLabel: 'Editing tools',
+    /** Arrow buttons at the ends of the tool row: scroll towards the first / the last tool. */
+    scrollBack: 'Scroll tools left',
+    scrollForward: 'Scroll tools right',
+  },
+
+  /** Line above the page: selection actions and, on phones, the page switcher. */
+  hintBar: {
+    selectAll: 'Select All',
+    /** Shown when several objects are selected (2 or more). */
+    selected: { one: '{count} selected', other: '{count} selected' } as Plural,
+    duplicate: 'Duplicate',
+    delete: 'Delete',
+    /** Phone page switcher. Short: it sits next to the hint. */
+    prev: '‹ Prev',
+    next: 'Next ›',
+    /** {page} is the current page, {count} the number of pages. */
+    pageOf: 'Page {page} of {count}',
+  },
+
+  /** Page list on the left (and the "Go to page" field). */
+  pages: {
+    /** Panel title. {count} is the number of pages. */
+    title: 'Pages ({count})',
+    /** aria-label of the panel. */
+    label: 'Pages',
+    goTo: 'Go to page',
+    /** aria-label of a thumbnail button. {page} is the page number. */
+    open: 'Open page {page}',
+    thumbnail: 'Page {page}',
+    /** Under a thumbnail (very narrow column). */
+    short: 'Pg {page}',
+    /** Same with the number of edits; {edits} is the plural text `edits`. */
+    shortWithEdits: 'Pg {page} · {edits}',
+    edits: { one: '{count} edit', other: '{count} edits' } as Plural,
+  },
+
+  /** Right panel. */
+  inspector: {
+    /** Panel title and aria-label. */
+    title: 'Inspector',
+    defaults: 'Settings for the next object.',
+    /** Badge with the kind of the selected object. */
+    types: {
+      text: 'Text',
+      image: 'Image',
+      rect: 'Rectangle',
+      ellipse: 'Ellipse',
+      line: 'Line',
+      ink: 'Drawing',
+      whiteout: 'Whiteout',
+      highlight: 'Highlight',
+      link: 'Link',
+      note: 'Comment',
+      signature: 'Signature',
+    },
+    bringForward: 'Bring forward',
+    sendBackward: 'Send backward',
+    duplicate: 'Duplicate',
+    duplicateTitle: 'Duplicate (Ctrl+D)',
+    delete: 'Delete',
+    deleteTitle: 'Delete (Del)',
+
+    /** Several objects selected (2 or more). */
+    multi: {
+      summary: {
+        one: '{count} object selected. Drag it to move it.',
+        other: '{count} objects selected. Drag any selected object to move them together.',
+      } as Plural,
+      duplicate: 'Duplicate selected objects',
+      delete: 'Delete selected objects',
+      alignLeft: 'Align left',
+      alignCenter: 'Align center',
+      alignTop: 'Align top',
+      distribute: 'Distribute horizontally',
+    },
+
+    /** Nothing selected and no tool defaults. */
+    empty: {
+      editTextHelp:
+        'Click existing text to edit its paragraph. On save the original is removed from the file where possible, else covered; fonts the PDF lacks fall back to the closest available.',
+      chooseTool: 'Choose a tool for its defaults, or select an object to edit it.',
+      /** {changes} and {pages} are the plural texts below. */
+      summary:
+        '{changes} on {pages}. Shortcuts: Del delete · Ctrl+Z undo · Ctrl+D duplicate · arrows nudge · Enter edit text.',
+      changes: { one: '{count} change', other: '{count} changes' } as Plural,
+      pagesWithChanges: { one: '{count} page', other: '{count} pages' } as Plural,
+    },
+
+    sections: {
+      geometry: 'Transform & geometry',
+      typography: 'Typography',
+      fillStroke: 'Fill, stroke & effects',
+      stroke: 'Stroke',
+      whiteout: 'Whiteout',
+      highlight: 'Highlight',
+      appearance: 'Appearance',
+      linkTarget: 'Link target',
+      comment: 'Comment',
+    },
+
+    /** Geometry fields. `w` and `h` are one-letter labels (width, height) — keep them to one or two letters. */
+    x: 'X',
+    y: 'Y',
+    w: 'W',
+    h: 'H',
+    rotation: 'Rotation',
+    opacity: 'Opacity',
+
+    /** Text object. */
+    text: {
+      /** Label and aria-label of the text area. */
+      content: 'Text content',
+      /** {font} is the name of the font the text came from. */
+      originalFont: 'Original font: {font}',
+      /** {font} is the face used instead of the original font. */
+      closestFont: 'Closest available font: {font}',
+      removedOnSave: 'Original text: removed from the file when you save.',
+      /** {reason} is a sentence from `kept` (may be empty). */
+      covered: 'Covered, original kept underneath. {reason}',
+      font: 'Font',
+      /** Option of the font select. {family} is Helvetica, Times or Courier; {generic} one of `fonts.generic`. */
+      standardOption: '{family} ({generic})',
+      useStandard: 'Use standard PDF fonts',
+      weight: 'Weight',
+      size: 'Size',
+      bold: 'Bold',
+      italic: 'Italic',
+      underline: 'Underline',
+      alignment: 'Alignment',
+      /** Physical alignment of the text inside its box (not start/end). */
+      alignLeft: 'Left',
+      alignCenter: 'Center',
+      alignRight: 'Right',
+      alignJustify: 'Justify',
+      /** What happens when the text does not fit its box. */
+      overflow: 'When text is longer',
+      overflowAuto: 'Auto',
+      overflowFit: 'Fit',
+      overflowExpand: 'Expand',
+      overflowWrap: 'Wrap',
+      /** {size} is the font size in points. */
+      fitted: 'Fitted to the box: {size} pt.',
+      /** {size} in points, {percent} the horizontal scale in percent. */
+      fittedWidth: 'Fitted to the box: {size} pt at {percent} % width.',
+      color: 'Color',
+      letterSpacing: 'Letter spacing',
+      lineSpacing: 'Line spacing',
+      wordSpacing: 'Word spacing',
+      horizontalScale: 'Horizontal scale',
+      /** {chars} are up to 8 characters, separated by spaces. */
+      badChars: 'This font can’t show these characters: {chars}',
+    },
+
+    fill: 'Fill',
+    stroke: 'Stroke',
+    strokeWidth: 'Stroke width',
+    width: 'Width',
+    color: 'Color',
+    arrowHead: 'Arrow head',
+    coverColor: 'Cover color',
+    whiteoutNote:
+      'Whiteout only covers content visually. The text underneath can still be selected or extracted — use Redact PDF to remove it permanently.',
+    highlightColor: 'Highlight color',
+    imageResize: 'Drag a corner to resize — the aspect ratio is kept.',
+    commentText: 'Comment text',
+
+    link: {
+      opens: 'Opens',
+      web: 'Web address',
+      email: 'Email',
+      phone: 'Phone number',
+      page: 'Page in this PDF',
+      pageField: 'Page',
+      /** Suffix of the page field. {count} is the page count of the document. */
+      pageOf: 'of {count}',
+      emailAddress: 'Email address',
+    },
+  },
+
+  /** Colour picker (Inspector colour rows). */
+  colors: {
+    saturation: 'Saturation and brightness',
+    /** Spoken value of the saturation/brightness square. */
+    saturationValue: 'Saturation {saturation}%, brightness {brightness}%',
+    eyedropper: 'Pick a color from the screen',
+    hue: 'Hue',
+    opacity: 'Color opacity',
+    /** Label of the hexadecimal colour field (#rrggbb). */
+    hex: 'Hex',
+    red: 'Red',
+    green: 'Green',
+    blue: 'Blue',
+    recent: 'Recent',
+    document: 'Document colors',
+    theme: 'Theme',
+    /** aria-label of the colour button and of its pop-up. {label} is the row name, e.g. "Color". */
+    picker: '{label} picker',
+    /** Toggle for "no colour" (fill or stroke) and placeholder of the empty colour field. */
+    none: 'None',
+    /** Names of the PDF NOVA theme swatches. */
+    themeNames: {
+      obsidian: 'Obsidian',
+      ink: 'Ink',
+      graphite: 'Graphite',
+      mineral: 'Mineral',
+      clay: 'Clay',
+      vermilion: 'Vermilion',
+      signalRed: 'Signal red',
+      blush: 'Blush',
+      bone: 'Bone',
+      mist: 'Mist',
+      alabaster: 'Alabaster',
+      white: 'White',
+    },
+  },
+
+  /** Number field with [−]/[+] buttons. */
+  numberField: {
+    /** aria-label of the buttons. {label} is the lower-case field name, e.g. "size". */
+    increase: 'Increase {label}',
+    decrease: 'Decrease {label}',
+  },
+
+  /** Font picker (also used by Create PDF and header/footer) and the font controls of the Inspector. */
+  fonts: {
+    /** Button that opens the list. */
+    library: 'Font Library',
+    /** Same with the font in use. {font} is a font name, e.g. "Arial Bold (original)". */
+    libraryWith: 'Font Library: {font}',
+    searchLabel: 'Search fonts',
+    searchPlaceholder: 'Search fonts…',
+    /** {query} is what was typed. */
+    noMatch: 'No fonts match “{query}”.',
+    licensed: 'I have permission to embed my uploaded font in PDFs.',
+    upload: 'Upload Font',
+    uploadHint:
+      'TTF, OTF, WOFF or WOFF2, up to 5 MB. Fonts load on demand. Uploaded fonts stay on this device and are embedded in exported PDFs.',
+    loading: 'Loading font…',
+    groups: {
+      document: 'Document fonts',
+      recent: 'Recently used',
+      uploaded: 'Uploaded',
+      standard: 'PDF standard',
+      library: 'PDF NOVA fonts',
+    },
+    readingDocument: 'Reading the fonts in this document…',
+    noDocumentFonts: 'No fonts found in this document.',
+    /** Under Helvetica, Times, Courier. {generic} is one of `generic`. */
+    builtIn: 'Built into every PDF reader ({generic})',
+    generic: { sans: 'sans-serif', serif: 'serif', monospace: 'monospace' },
+    /** Under a library font that stands in for a common one: {font} is e.g. "Arial" (Arimo is Arial-compatible). */
+    compatible: '{font}-compatible',
+    /** Under a document font. */
+    originalOfText: 'Original font of this text',
+    /** {font} is the face used instead of the original. */
+    closestAvailable: 'Closest available: {font}',
+    uses: 'Uses: {font}',
+    /** Font button label for the PDF’s own font. {font} is its name. */
+    original: '{font} (original)',
+    /** Font button label for a metric-compatible stand-in: {font} is the face, {compatible} the original family. */
+    triggerCompatible: '{font}, {compatible}-compatible',
+  },
+
+  /** Why saving cannot remove an original text (shown after "Covered, original kept underneath"). */
+  kept: {
+    form: 'Part of this text is inside a shared page object (a form XObject), which is not rewritten.',
+    clip: 'This text also clips other content, so removing it could change the page.',
+    font: 'The font of this text cannot be read well enough to rewrite it safely.',
+    vertical: 'Vertical text is not rewritten.',
+    notFound: 'The original text was not found in the page content.',
+    page: 'This page’s content could not be read completely.',
+    check: 'Removing it would have moved other content, so it was not rewritten.',
+    noScan: 'This file could not be read in detail.',
+  },
+
+  /** Warnings about the style of replaced text. */
+  styleWarnings: {
+    colorUnmatched: 'Text color could not be matched reliably; check the replacement before saving.',
+    colorSpace:
+      'The original color uses a special color space; the replacement uses the closest screen color.',
+    mixed: 'This paragraph mixes styles; it is edited in its main style.',
+  },
+
+  /** Errors about fonts shown under the font controls. */
+  fontErrors: {
+    noWeights: 'No weights available.',
+    unknownFont: 'Unknown font.',
+    invalidWeight: 'Invalid font weight.',
+    noStyle: 'This family does not include that style. Choose another family or regular style.',
+    loadFailed: 'This font could not be loaded.',
+    tooMany: 'Ten custom fonts are already loaded. Close the document to release them before uploading more.',
+    badFile: 'Choose a TTF, OTF, WOFF or WOFF2 font smaller than 5 MB.',
+    timeout: 'Font validation timed out.',
+    notValidated: 'The font could not be validated.',
+    collections: 'Font collections are not supported.',
+    structure: 'Unsupported font structure.',
+    unreadable: 'The font could not be read.',
+    notInDocument: 'This font is no longer in the document.',
+    syntheticStyle:
+      'Upload the matching bold or italic font file to use that style. Synthetic styles are not exported.',
+    uploadedWeight:
+      'An uploaded font has the weight of its own file. Upload another file for another weight.',
+    noEmbedding: 'This font prohibits outline embedding. Choose a font licensed for PDF embedding.',
+    previewOnly: 'This font permits preview/print embedding only, not editable PDF embedding.',
+    tableDirectory: 'The font table directory is invalid.',
+    woffDecode: 'This WOFF or WOFF2 font could not be decoded.',
+    tooBigDecoded: 'This font is larger than 5 MB once decoded. Use a smaller font file.',
+    noPermissions: 'This font has no readable embedding permissions.',
+    fileSize: 'Use a TTF, OTF, WOFF or WOFF2 font smaller than 5 MB.',
+    woff2NotConverted:
+      'This WOFF2 font was not converted to a font program, so it cannot be embedded. Upload a TTF, OTF or WOFF file instead.',
+    woffNoSubset:
+      'This WOFF font cannot be subset, so it cannot be embedded. Upload its TTF or OTF file instead.',
+    unsupportedType: 'This is not a supported TTF, OTF, WOFF or WOFF2 font.',
+    invalidTable: 'The font contains an invalid table.',
+    permissionsTable: 'The font permissions table is invalid.',
+    woff2Damaged: 'This WOFF2 font is damaged and could not be decoded.',
+  },
+
+  /** Editing surface (also used by the form builder). */
+  stage: {
+    /** aria-label of the page surface. {page} is the page number. */
+    surface: 'Page {page} editing surface',
+    /** Handle above a text box being typed in. */
+    moveBox: 'Move text box',
+    moveBoxTitle: 'Drag to move this text box',
+    /** aria-label of the text area on the page. */
+    textBox: 'Text',
+    /** aria-label of the rotation handle. */
+    rotate: 'Rotate',
+    /** Tooltips on existing text. */
+    editParagraph: 'Edit this paragraph — click to edit, drag to move',
+    editLine: 'Edit this text — click to edit, drag to move',
+    dragToMove: 'Drag to move this text — double-click to edit it',
+  },
+
+  /** Notices in the floating message and the replaced-text disclosures. */
+  notices: {
+    textUnreadable:
+      'The existing text on this page could not be read. You can still add text and other objects.',
+    imageUnreadable: 'That image could not be read. Try a JPG or PNG.',
+    replacing:
+      'Replacing text: when you save, the original text is removed from the file and your text takes its place.',
+    /** {reason} is a sentence from `kept`, or `noReason`. */
+    covered: 'Covered, original kept underneath: {reason} Use Redact PDF to remove it permanently.',
+    noReason: 'this text cannot be removed from the file.',
+    dismiss: 'Dismiss',
+  },
+
+  /** Export panel and the save flow. */
+  export: {
+    title: 'Export',
+    note: 'Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.',
+    openingPages: 'Opening pages…',
+    nothingToSave: 'Add something to the document first.',
+    /** {page} is the page number, {problem} a sentence from the errors namespace (links.*). */
+    linkProblem: 'A link on page {page} needs attention: {problem}',
+    /** {page} is the page number. */
+    badChars: 'Text on page {page} contains characters its font can’t show. Choose another font.',
+    reading: 'Reading file…',
+    applying: { one: 'Applying {count} change…', other: 'Applying {count} changes…' } as Plural,
+    /** {done} and {total} are page numbers. */
+    exporting: 'Exporting PDF: {done} / {total} pages',
+    checking: 'Checking the text in the saved PDF…',
+    /** Under the file in the result card. */
+    pages: { one: '{count} page', other: '{count} pages' } as Plural,
+    /** Added to the file name: "report_edited.pdf". Use letters without spaces. */
+    suffixEdited: 'edited',
+    suffixAnnotated: 'annotated',
+    suffixSigned: 'signed',
+    /** {count} paragraphs; {reason} is a sentence from `kept`. */
+    kept: {
+      one: '{count} replaced paragraph could not be removed from the file: covered, original kept underneath. {reason}',
+      other:
+        '{count} replaced paragraphs could not be removed from the file: covered, original kept underneath. {reason}',
+    } as Plural,
+    /** Opens the check of the saved file. {problems} are the first problems, separated by spaces. */
+    differs: 'The saved PDF may differ from what you see. {problems}',
+    /** {count} more problems were left out. */
+    more: 'And {count} more.',
+  },
+
+  /** Check of the saved PDF (what the export really wrote). Quoted text is the start of the user’s own text. */
+  verify: {
+    /** {page}: page number, {text}: the quoted start of the text. */
+    where: 'Page {page}, {text}',
+    whereLine: 'Page {page}, {text}, line {line}',
+    /** {where} is one of the two above, {message} one of the sentences below. */
+    problem: '{where}: {message}',
+    /** Quotation marks around the start of the user’s text. */
+    quote: '“{text}”',
+    /** {n} is a size or distance in points. */
+    points: '{n} pt',
+    missing: 'this text is not in the exported PDF.',
+    /** {distance}, {across}, {down} are distances in points. */
+    moved: 'the text starts {distance} from where it was placed ({across} across, {down} down).',
+    /** {actual} and {expected} are font sizes in points. */
+    size: 'the size is {actual} instead of {expected}.',
+    /** {actual} and {expected} are font names. */
+    font: 'the font is {actual} instead of {expected}.',
+    unreadable: 'the exported PDF could not be read back.',
+    noLayout: 'Its layout could not be worked out.',
+    rtl: 'Right-to-left text is not checked yet.',
+    noFontName: 'The original font name is unknown, so the font is not checked.',
+    fontUnread: 'The font name could not be read, so the font is not checked.',
+  },
+
+  /** Signature dialog (also used by header/footer). */
+  signature: {
+    title: 'Add your signature',
+    close: 'Close',
+    vault: 'Signature Vault — saved in this browser',
+    /** {number} is the position in the vault (1 to 5). */
+    useSaved: 'Use saved signature {number}',
+    deleteSaved: 'Delete saved signature {number}',
+    method: 'Signature method',
+    draw: 'Draw',
+    type: 'Type',
+    upload: 'Upload',
+    inkGroup: 'Ink colour',
+    ink: 'Ink',
+    inkBlack: 'Black',
+    inkBlue: 'Blue',
+    inkNavy: 'Navy',
+    pad: 'Signature drawing pad',
+    padHint: 'Sign with your mouse, finger or pen.',
+    clear: 'Clear',
+    yourName: 'Your name',
+    /** Example name in the empty field. */
+    namePlaceholder: 'Jane Doe',
+    style: 'Signature style',
+    /** Names of the three handwriting styles, shown in the buttons before a name is typed. */
+    styleFlowing: 'Flowing',
+    styleElegant: 'Elegant',
+    styleHandwritten: 'Handwritten',
+    choosePhoto: 'Choose a photo or scan of your signature',
+    /** alt text of the preview. */
+    uploaded: 'Uploaded signature',
+    chooseAnother: 'Choose another',
+    chooseImage: 'Choose image',
+    removeBackground: 'Remove white background (applies to the next image you choose)',
+    save: 'Save for next time (stored only in this browser)',
+    cancel: 'Cancel',
+    use: 'Use signature',
+    imageUnusable: 'This image could not be used. Try a PNG or JPG photo of your signature.',
+    drawFirst: 'Draw your signature first.',
+    typeFirst: 'Type your name first.',
+    chooseFirst: 'Choose an image first.',
+  },
+};
+
+export default editor;

@@ -1,6 +1,7 @@
 import type { Font } from '@pdf-lib/fontkit';
 import type { EmbeddedFont, FontFamily } from '@/lib/pdf/editor-model';
 import { withBasePath } from '@/config/base-path';
+import en from '@/i18n/messages/en/workspaces/editor';
 
 type FontCategory = 'document' | 'sans' | 'serif' | 'mono' | 'arabic' | 'display' | 'script';
 /** Coverage verified by scripts/fonts/build-library.py (public/fonts/library/manifest.json). */
@@ -127,7 +128,7 @@ export const FONT_ALIASES: Record<string, string> = Object.fromEntries(
  * then up; below 400 look down, then up; above 500 look up, then down.
  */
 export function closestWeight(available: readonly number[], desired: number): number {
-  if (!available.length) throw new Error('No weights available.');
+  if (!available.length) throw new Error(en.fontErrors.noWeights);
   if (available.includes(desired)) return desired;
   const up = available.filter((w) => w > desired).sort((a, b) => a - b);
   const down = available.filter((w) => w < desired).sort((a, b) => b - a);
@@ -169,7 +170,7 @@ export function fontCss(font?: EmbeddedFont) {
 async function prepare<T extends EmbeddedFont>(asset: T, weight = asset.bold ? 700 : 400): Promise<T> {
   const { default: fontkit } = await import('@pdf-lib/fontkit');
   const font = fontkit.create(asset.bytes);
-  if (!('layout' in font)) throw new Error('Font collections are not supported.');
+  if (!('layout' in font)) throw new Error(en.fontErrors.collections);
   const face = new FontFace(`NovaFont-${asset.id}`, asset.bytes.slice().buffer, {
     weight: String(weight),
     style: asset.italic ? 'italic' : 'normal',
@@ -191,12 +192,13 @@ export async function libraryFont(
   italic = false,
 ): Promise<EmbeddedFont & { weight: number }> {
   const entry = FONT_REGISTRY.find((f) => f.name === name);
-  if (!entry) throw new Error('Unknown font.');
+  if (!entry) throw new Error(en.fontErrors.unknownFont);
   const desired = typeof weight === 'number' ? weight : weight ? 700 : 400;
-  if (!Number.isFinite(desired) || desired < 1 || desired > 1000) throw new Error('Invalid font weight.');
+  if (!Number.isFinite(desired) || desired < 1 || desired > 1000)
+    throw new Error(en.fontErrors.invalidWeight);
   const available = italic ? entry.italicWeights : entry.weights;
   if (!available.length || (weight === true && Math.max(...available) < 600))
-    throw new Error('This family does not include that style. Choose another family or regular style.');
+    throw new Error(en.fontErrors.noStyle);
   const w = closestWeight(available, desired);
   const id = `${name.toLowerCase().replaceAll(' ', '-')}-${w}-${italic ? 'italic' : 'normal'}`;
   if (!loaded.has(id))
@@ -204,7 +206,7 @@ export async function libraryFont(
       id,
       (async () => {
         const response = await fetch(libraryFontUrl(entry, w, italic));
-        if (!response.ok) throw new Error('This font could not be loaded.');
+        if (!response.ok) throw new Error(en.fontErrors.loadFailed);
         return prepare(
           {
             id,
@@ -226,12 +228,9 @@ export async function libraryFont(
   return loaded.get(id)!;
 }
 export async function uploadFont(file: File): Promise<EmbeddedFont> {
-  if (uploadedFaces.size >= 10)
-    throw new Error(
-      'Ten custom fonts are already loaded. Close the document to release them before uploading more.',
-    );
+  if (uploadedFaces.size >= 10) throw new Error(en.fontErrors.tooMany);
   if (!/\.(ttf|otf|woff2?)$/i.test(file.name) || file.size > 5 * 1024 * 1024)
-    throw new Error('Choose a TTF, OTF, WOFF or WOFF2 font smaller than 5 MB.');
+    throw new Error(en.fontErrors.badFile);
   const bytes = new Uint8Array(await file.arrayBuffer());
   const metadata = await new Promise<{
     name: string;
@@ -245,7 +244,7 @@ export async function uploadFont(file: File): Promise<EmbeddedFont> {
     const worker = new Worker(new URL('./font.worker.ts', import.meta.url));
     const timeout = setTimeout(() => {
       worker.terminate();
-      reject(new Error('Font validation timed out.'));
+      reject(new Error(en.fontErrors.timeout));
     }, 10000);
     worker.onmessage = (e) => {
       clearTimeout(timeout);
@@ -256,7 +255,7 @@ export async function uploadFont(file: File): Promise<EmbeddedFont> {
     worker.onerror = () => {
       clearTimeout(timeout);
       worker.terminate();
-      reject(new Error('The font could not be validated.'));
+      reject(new Error(en.fontErrors.notValidated));
     };
     worker.postMessage(bytes);
   });

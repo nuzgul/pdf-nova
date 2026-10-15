@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/editor';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { inkBounds, type Box, type EditorObject } from '@/lib/pdf/editor-model';
 import { openPdf } from '@/lib/pdf/render';
 import { fittedText, textCss } from './fonts';
@@ -199,6 +202,7 @@ function backgroundAround(canvas: HTMLCanvasElement | null, box: Box, scale: num
 }
 
 export function PageStage(props: StageProps) {
+  const t = useWorkspaceMessages('editor', en).stage;
   const { file, pageIndex, pageSize, zoom, objects, selectedId, editingId, tool, textRuns, onCancel } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -467,11 +471,7 @@ export function PageStage(props: StageProps) {
           setGesture({ kind: 'lift', run, start: point(e), background: sample(run), editOnClick: editMode });
         }}
       >
-        <title>
-          {editMode
-            ? `${run.lines.length > 1 ? 'Edit this paragraph' : 'Edit this text'} — click to edit, drag to move`
-            : 'Drag to move this text — double-click to edit it'}
-        </title>
+        <title>{editMode ? (run.lines.length > 1 ? t.editParagraph : t.editLine) : t.dragToMove}</title>
       </rect>
     );
   });
@@ -486,7 +486,9 @@ export function PageStage(props: StageProps) {
           : 'crosshair';
 
   return (
+    // The page is laid out in left-to-right geometry (x grows to the right) in every language.
     <div
+      dir="ltr"
       className="relative bg-white shadow-lg ring-1 ring-surface-container-high"
       style={{ width: pageSize.w * zoom, height: pageSize.h * zoom }}
     >
@@ -500,7 +502,7 @@ export function PageStage(props: StageProps) {
         ref={svgRef}
         tabIndex={0}
         role="application"
-        aria-label={`Page ${pageIndex + 1} editing surface`}
+        aria-label={fmt(t.surface, { page: pageIndex + 1 })}
         viewBox={`0 0 ${pageSize.w} ${pageSize.h}`}
         className="absolute inset-0 h-full w-full select-none"
         style={{ cursor, touchAction: tool === 'select' && !gesture ? 'pan-x pan-y' : 'none' }}
@@ -609,8 +611,8 @@ export function PageStage(props: StageProps) {
       {editing && editing.type === 'text' && !editing.rotation && (
         <button
           type="button"
-          aria-label="Move text box"
-          title="Drag to move this text box"
+          aria-label={t.moveBox}
+          title={t.moveBoxTitle}
           className="absolute z-10 flex h-6 w-6 cursor-move items-center justify-center rounded-md bg-primary-container text-on-primary shadow-md"
           style={{ left: editing.x * zoom, top: Math.max(0, editing.y * zoom - 28), touchAction: 'none' }}
           onPointerDown={(e) => {
@@ -633,7 +635,7 @@ export function PageStage(props: StageProps) {
       {editing && editing.type === 'text' && (
         <textarea
           autoFocus
-          aria-label="Text"
+          aria-label={t.textBox}
           dir="auto"
           value={editing.text}
           onChange={(e) => props.onEditText(editing.id, e.target.value)}
@@ -678,6 +680,7 @@ function SelectionFrame({
   zoom: number;
   onHandleDown: (e: ReactPointerEvent, h: Handle) => void;
 }) {
+  const t = useWorkspaceMessages('editor', en).stage;
   const handleProps = (h: Handle) => ({
     'data-handle': h,
     onPointerDown: (e: ReactPointerEvent) => onHandleDown(e, h),
@@ -755,7 +758,7 @@ function SelectionFrame({
             stroke="#c9201d"
             strokeWidth={1.5 / zoom}
             className="cursor-grab"
-            aria-label="Rotate"
+            aria-label={t.rotate}
             {...handleProps('rotate')}
           />
         </>

@@ -1,4 +1,5 @@
 import fontkit, { type Font } from '@pdf-lib/fontkit';
+import en from '@/i18n/messages/en/workspaces/editor';
 import { CSS_FONT, fontCss, fontMetrics } from './font-library';
 import {
   fitText,
@@ -21,7 +22,7 @@ function metricsOf(asset: EmbeddedFont): Font {
   let font = parsed.get(asset.id);
   if (!font) {
     const created = fontkit.create(asset.bytes);
-    if (!('layout' in created)) throw new Error('Font collections are not supported.');
+    if (!('layout' in created)) throw new Error(en.fontErrors.collections);
     parsed.set(asset.id, (font = created));
   }
   return font;

@@ -3,6 +3,9 @@
 import { useId, useRef, useState } from 'react';
 import { ic_add, ic_remove } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/editor';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { cn } from '@/lib/utils/cn';
 
 /** The number in a typed draft, or null while it is empty or incomplete ("", "-", "1e"). */
@@ -77,6 +80,7 @@ export function NumberField({
   /** Show [−]/[+] buttons around the value. */
   stepper?: boolean;
 }) {
+  const t = useWorkspaceMessages('editor', en);
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const atFocus = useRef(value);
@@ -96,7 +100,9 @@ export function NumberField({
   const stepButton = (dir: 1 | -1) => (
     <button
       type="button"
-      aria-label={`${dir > 0 ? 'Increase' : 'Decrease'} ${label.toLowerCase()}`}
+      aria-label={fmt(dir > 0 ? t.numberField.increase : t.numberField.decrease, {
+        label: label.toLowerCase(),
+      })}
       onClick={() => nudge(dir)}
       onKeyDown={(e) => {
         // Enter/Space press the button; the editor's Enter shortcut must not start inline editing.
@@ -115,7 +121,7 @@ export function NumberField({
       <div
         className={cn(
           'flex items-center rounded-lg bg-surface-container-low focus-within:ring-2 focus-within:ring-primary-container',
-          suffix && !stepper && 'pr-2',
+          suffix && !stepper && 'pe-2',
         )}
       >
         {stepper && stepButton(-1)}
@@ -151,7 +157,7 @@ export function NumberField({
           )}
         />
         {suffix && (
-          <span className={cn('text-[11px] text-on-surface-variant', stepper && 'pr-1')}>{suffix}</span>
+          <span className={cn('text-[11px] text-on-surface-variant', stepper && 'pe-1')}>{suffix}</span>
         )}
         {stepper && stepButton(1)}
       </div>

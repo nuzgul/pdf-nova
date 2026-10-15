@@ -3,6 +3,9 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ic_check, ic_colorize } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/editor';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { cn } from '@/lib/utils/cn';
 import {
   cssColor,
@@ -64,6 +67,7 @@ function HexInput({
   disabled?: boolean;
   className?: string;
 }) {
+  const t = useWorkspaceMessages('editor', en);
   const [draft, setDraft] = useState<string | null>(null);
   const atFocus = useRef(value);
   const invalid = draft !== null && !normalizeHex(draft);
@@ -82,7 +86,7 @@ function HexInput({
       spellCheck={false}
       autoComplete="off"
       maxLength={7}
-      placeholder={value === null ? 'None' : undefined}
+      placeholder={value === null ? t.colors.none : undefined}
       disabled={disabled}
       aria-invalid={invalid || undefined}
       value={draft ?? value ?? ''}
@@ -166,6 +170,7 @@ export function ColorPicker({
   documentColors?: readonly string[];
   recent?: readonly string[];
 }) {
+  const t = useWorkspaceMessages('editor', en);
   const hexId = useId();
   const hex = normalizeHex(value) ?? '#000000';
   const rgb = hexToRgb(hex)!;
@@ -200,11 +205,14 @@ export function ColorPicker({
       <div
         role="slider"
         tabIndex={0}
-        aria-label="Saturation and brightness"
+        aria-label={t.colors.saturation}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent(hsv.s)}
-        aria-valuetext={`Saturation ${percent(hsv.s)}%, brightness ${percent(hsv.v)}%`}
+        aria-valuetext={fmt(t.colors.saturationValue, {
+          saturation: percent(hsv.s),
+          brightness: percent(hsv.v),
+        })}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           pickArea(e);
@@ -241,8 +249,8 @@ export function ColorPicker({
         {eyeDropper && (
           <button
             type="button"
-            aria-label="Pick a color from the screen"
-            title="Pick a color from the screen"
+            aria-label={t.colors.eyedropper}
+            title={t.colors.eyedropper}
             onClick={async () => {
               try {
                 const picked = normalizeHex((await new eyeDropper().open()).sRGBHex);
@@ -259,7 +267,7 @@ export function ColorPicker({
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <input
             type="range"
-            aria-label="Hue"
+            aria-label={t.colors.hue}
             min={0}
             max={359}
             value={Math.round(hsv.h) % 360}
@@ -271,7 +279,7 @@ export function ColorPicker({
             <div className="flex items-center gap-2">
               <input
                 type="range"
-                aria-label="Color opacity"
+                aria-label={t.colors.opacity}
                 min={0}
                 max={100}
                 value={percent(alpha)}
@@ -279,7 +287,7 @@ export function ColorPicker({
                 className={RANGE}
                 style={{ background: `linear-gradient(to right, transparent, ${hex}), ${CHECKER}` }}
               />
-              <span className="w-9 shrink-0 text-right text-[11px] text-on-surface-variant tabular-nums">
+              <span className="w-9 shrink-0 text-end text-[11px] text-on-surface-variant tabular-nums">
                 {percent(alpha)}%
               </span>
             </div>
@@ -290,14 +298,14 @@ export function ColorPicker({
       <div className="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] gap-1.5">
         <div className="flex flex-col gap-0.5">
           <label htmlFor={hexId} className={FIELD_LABEL}>
-            Hex
+            {t.colors.hex}
           </label>
           <HexInput id={hexId} value={hex} onChange={onChange} className="w-full" />
         </div>
         {(['r', 'g', 'b'] as const).map((c) => (
           <NumberField
             key={c}
-            label={{ r: 'Red', g: 'Green', b: 'Blue' }[c]}
+            label={{ r: t.colors.red, g: t.colors.green, b: t.colors.blue }[c]}
             suffix=""
             value={rgb[c]}
             min={0}
@@ -308,9 +316,14 @@ export function ColorPicker({
         ))}
       </div>
 
-      <Swatches title="Recent" colors={recent.map((c) => ({ hex: c }))} value={hex} onPick={onChange} />
       <Swatches
-        title="Document colors"
+        title={t.colors.recent}
+        colors={recent.map((c) => ({ hex: c }))}
+        value={hex}
+        onPick={onChange}
+      />
+      <Swatches
+        title={t.colors.document}
         colors={documentColors.flatMap((c) => {
           const h = normalizeHex(c);
           return h ? [{ hex: h }] : [];
@@ -318,7 +331,15 @@ export function ColorPicker({
         value={hex}
         onPick={onChange}
       />
-      <Swatches title="Theme" colors={THEME_COLORS} value={hex} onPick={onChange} />
+      <Swatches
+        title={t.colors.theme}
+        colors={THEME_COLORS.map((c) => ({
+          hex: c.hex,
+          name: t.colors.themeNames[c.key as keyof typeof t.colors.themeNames] ?? c.name,
+        }))}
+        value={hex}
+        onPick={onChange}
+      />
     </div>
   );
 }
@@ -362,6 +383,7 @@ export function ColorField({
   onOpacity?: (opacity: number) => void;
   documentColors?: readonly string[];
 }) {
+  const t = useWorkspaceMessages('editor', en);
   const hexId = useId();
   const popId = useId();
   const anchor = useRef<HTMLDivElement>(null);
@@ -402,7 +424,7 @@ export function ColorField({
                 : 'bg-surface-container-low text-on-surface-variant',
             )}
           >
-            None
+            {t.colors.none}
           </button>
         )}
         {POPOVER ? (
@@ -410,7 +432,7 @@ export function ColorField({
             type="button"
             popoverTarget={popId}
             disabled={value === null}
-            aria-label={`${label} picker`}
+            aria-label={fmt(t.colors.picker, { label })}
             aria-haspopup="dialog"
             aria-expanded={open}
             onKeyDown={(e) => {
@@ -446,7 +468,7 @@ export function ColorField({
           id={popId}
           popover="auto"
           role="dialog"
-          aria-label={`${label} picker`}
+          aria-label={fmt(t.colors.picker, { label })}
           onBeforeToggle={(e) => {
             if (e.newState !== 'open' || !anchor.current) return;
             place(e.currentTarget, anchor.current);

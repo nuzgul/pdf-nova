@@ -3,6 +3,9 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ic_close, ic_delete, ic_draw, ic_image, ic_keyboard } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/editor';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { prepareImage } from '@/lib/files/images';
 import { signatureVault as savedStore } from '@/lib/files/signature-vault';
 import { cn } from '@/lib/utils/cn';
@@ -21,12 +24,17 @@ type Tab = 'draw' | 'type' | 'upload';
 const FONTS = [
   {
     id: 'dancing',
-    label: 'Flowing',
+    label: 'styleFlowing',
     family: 'PdfNowSigDancing',
     url: '/fonts/signature/dancing-script.woff2',
   },
-  { id: 'vibes', label: 'Elegant', family: 'PdfNowSigVibes', url: '/fonts/signature/great-vibes.woff2' },
-  { id: 'caveat', label: 'Handwritten', family: 'PdfNowSigCaveat', url: '/fonts/signature/caveat.woff2' },
+  { id: 'vibes', label: 'styleElegant', family: 'PdfNowSigVibes', url: '/fonts/signature/great-vibes.woff2' },
+  {
+    id: 'caveat',
+    label: 'styleHandwritten',
+    family: 'PdfNowSigCaveat',
+    url: '/fonts/signature/caveat.woff2',
+  },
 ] as const;
 
 const INKS = ['#111827', '#1d4ed8', '#1e3a8a'];
@@ -104,13 +112,16 @@ export function SignatureDialog({
   open,
   onClose,
   onPick,
-  title = 'Add your signature',
+  title: customTitle,
 }: {
   open: boolean;
   onClose: () => void;
   onPick: (sig: SignatureImage) => void;
+  /** Dialog heading (default: "Add your signature"). */
   title?: string;
 }) {
+  const t = useWorkspaceMessages('editor', en).signature;
+  const title = customTitle ?? t.title;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const padRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef<{ x: number; y: number } | null>(null);
@@ -247,7 +258,7 @@ export function SignatureDialog({
       if (!trimmed) throw new Error('empty');
       setUpload(trimmed);
     } catch {
-      setError('This image could not be used. Try a PNG or JPG photo of your signature.');
+      setError(t.imageUnusable);
     }
   }
 
@@ -258,13 +269,7 @@ export function SignatureDialog({
     else if (tab === 'type') sig = typed.trim() ? await fromTyped() : null;
     else sig = upload;
     if (!sig) {
-      setError(
-        tab === 'draw'
-          ? 'Draw your signature first.'
-          : tab === 'type'
-            ? 'Type your name first.'
-            : 'Choose an image first.',
-      );
+      setError(tab === 'draw' ? t.drawFirst : tab === 'type' ? t.typeFirst : t.chooseFirst);
       return;
     }
     if (save) {
@@ -288,9 +293,9 @@ export function SignatureDialog({
   }
 
   const TABS: { id: Tab; label: string; icon: string }[] = [
-    { id: 'draw', label: 'Draw', icon: ic_draw },
-    { id: 'type', label: 'Type', icon: ic_keyboard },
-    { id: 'upload', label: 'Upload', icon: ic_image },
+    { id: 'draw', label: t.draw, icon: ic_draw },
+    { id: 'type', label: t.type, icon: ic_keyboard },
+    { id: 'upload', label: t.upload, icon: ic_image },
   ];
 
   return (
@@ -306,7 +311,7 @@ export function SignatureDialog({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t.close}
             className="rounded-lg p-1.5 hover:bg-surface-container-high"
           >
             <SvgIcon d={ic_close} size={20} />
@@ -316,7 +321,7 @@ export function SignatureDialog({
         {saved.length > 0 && (
           <div className="flex flex-col gap-1.5">
             <span className="text-section-header tracking-wider text-on-surface-variant uppercase">
-              Signature Vault — saved in this browser
+              {t.vault}
             </span>
             <ul className="flex flex-wrap gap-2">
               {saved.map((url, i) => (
@@ -324,7 +329,7 @@ export function SignatureDialog({
                   <button
                     type="button"
                     onClick={() => void pickSaved(url)}
-                    aria-label={`Use saved signature ${i + 1}`}
+                    aria-label={fmt(t.useSaved, { number: i + 1 })}
                     className="flex h-16 w-40 items-center justify-center rounded-lg bg-surface-container-low p-2 ring-1 ring-surface-container-high hover:ring-primary-container"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
@@ -333,8 +338,8 @@ export function SignatureDialog({
                   <button
                     type="button"
                     onClick={() => forget(url)}
-                    aria-label={`Delete saved signature ${i + 1}`}
-                    className="absolute -top-2 -right-2 rounded-full bg-surface-container-lowest p-0.5 text-error shadow"
+                    aria-label={fmt(t.deleteSaved, { number: i + 1 })}
+                    className="absolute -end-2 -top-2 rounded-full bg-surface-container-lowest p-0.5 text-error shadow"
                   >
                     <SvgIcon d={ic_delete} size={14} />
                   </button>
@@ -346,38 +351,38 @@ export function SignatureDialog({
 
         <div
           role="tablist"
-          aria-label="Signature method"
+          aria-label={t.method}
           className="flex gap-1 rounded-xl bg-surface-container-low p-1"
         >
-          {TABS.map((t) => (
+          {TABS.map((item) => (
             <button
-              key={t.id}
+              key={item.id}
               type="button"
               role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
+              aria-selected={tab === item.id}
+              onClick={() => setTab(item.id)}
               className={cn(
                 'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-label-md font-semibold',
-                tab === t.id
+                tab === item.id
                   ? 'bg-surface-container-lowest text-primary shadow-sm'
                   : 'text-on-surface-variant',
               )}
             >
-              <SvgIcon d={t.icon} size={18} /> {t.label}
+              <SvgIcon d={item.icon} size={18} /> {item.label}
             </button>
           ))}
         </div>
 
         {tab !== 'upload' && (
-          <div className="flex items-center gap-2" role="radiogroup" aria-label="Ink colour">
-            <span className="text-label-md text-on-surface-variant">Ink</span>
+          <div className="flex items-center gap-2" role="radiogroup" aria-label={t.inkGroup}>
+            <span className="text-label-md text-on-surface-variant">{t.ink}</span>
             {INKS.map((c) => (
               <button
                 key={c}
                 type="button"
                 role="radio"
                 aria-checked={ink === c}
-                aria-label={c === '#111827' ? 'Black' : c === '#1d4ed8' ? 'Blue' : 'Navy'}
+                aria-label={c === '#111827' ? t.inkBlack : c === '#1d4ed8' ? t.inkBlue : t.inkNavy}
                 onClick={() => setInk(c)}
                 className={cn(
                   'h-6 w-6 rounded-full ring-offset-2',
@@ -393,7 +398,7 @@ export function SignatureDialog({
           <div className="flex flex-col gap-2">
             <canvas
               ref={padRef}
-              aria-label="Signature drawing pad"
+              aria-label={t.pad}
               onPointerDown={padDown}
               onPointerMove={padMove}
               onPointerUp={() => (drawing.current = null)}
@@ -402,9 +407,9 @@ export function SignatureDialog({
               style={{ touchAction: 'none' }}
             />
             <div className="flex items-center justify-between text-body-sm text-on-surface-variant">
-              <span>Sign with your mouse, finger or pen.</span>
+              <span>{t.padHint}</span>
               <button type="button" onClick={clearPad} className="font-semibold text-primary hover:underline">
-                Clear
+                {t.clear}
               </button>
             </div>
           </div>
@@ -413,7 +418,7 @@ export function SignatureDialog({
         {tab === 'type' && (
           <div className="flex flex-col gap-3">
             <label htmlFor={nameId} className="text-label-md font-medium text-on-surface">
-              Your name
+              {t.yourName}
             </label>
             <input
               id={nameId}
@@ -421,13 +426,9 @@ export function SignatureDialog({
               maxLength={60}
               onChange={(e) => setTyped(e.target.value)}
               className="h-11 rounded-lg bg-surface-container-low px-3 text-body-lg outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
-              placeholder="Jane Doe"
+              placeholder={t.namePlaceholder}
             />
-            <div
-              role="radiogroup"
-              aria-label="Signature style"
-              className="grid grid-cols-1 gap-2 sm:grid-cols-3"
-            >
+            <div role="radiogroup" aria-label={t.style} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {FONTS.map((f) => (
                 <button
                   key={f.id}
@@ -441,7 +442,7 @@ export function SignatureDialog({
                   )}
                   style={{ fontFamily: f.family, color: ink }}
                 >
-                  <span className="truncate">{typed || f.label}</span>
+                  <span className="truncate">{typed || t[f.label]}</span>
                 </button>
               ))}
             </div>
@@ -453,14 +454,12 @@ export function SignatureDialog({
             <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl bg-surface-container-low p-6 text-center ring-1 ring-surface-container-high has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-container">
               {upload ? (
                 // eslint-disable-next-line @next/next/no-img-element -- local preview
-                <img src={toDataUrl(upload)} alt="Uploaded signature" className="max-h-28 object-contain" />
+                <img src={toDataUrl(upload)} alt={t.uploaded} className="max-h-28 object-contain" />
               ) : (
-                <span className="text-body-md text-on-surface-variant">
-                  Choose a photo or scan of your signature
-                </span>
+                <span className="text-body-md text-on-surface-variant">{t.choosePhoto}</span>
               )}
               <span className="text-label-md font-semibold text-primary">
-                {upload ? 'Choose another' : 'Choose image'}
+                {upload ? t.chooseAnother : t.chooseImage}
               </span>
               <input
                 type="file"
@@ -476,7 +475,7 @@ export function SignatureDialog({
                 onChange={(e) => setRemoveBg(e.target.checked)}
                 className="h-4 w-4 accent-primary"
               />
-              Remove white background (applies to the next image you choose)
+              {t.removeBackground}
             </label>
           </div>
         )}
@@ -488,7 +487,7 @@ export function SignatureDialog({
             onChange={(e) => setSave(e.target.checked)}
             className="h-4 w-4 accent-primary"
           />
-          Save for next time (stored only in this browser)
+          {t.save}
         </label>
         {error && <p className="text-body-sm text-error">{error}</p>}
         <div className="flex justify-end gap-2">
@@ -497,14 +496,14 @@ export function SignatureDialog({
             onClick={onClose}
             className="rounded-xl px-4 py-2.5 text-label-md font-semibold text-on-surface-variant hover:bg-surface-container-high"
           >
-            Cancel
+            {t.cancel}
           </button>
           <button
             type="button"
             onClick={() => void confirm()}
             className="rounded-xl bg-primary px-5 py-2.5 text-label-md font-semibold text-on-primary shadow-sm hover:bg-on-primary-fixed-variant"
           >
-            Use signature
+            {t.use}
           </button>
         </div>
       </div>
