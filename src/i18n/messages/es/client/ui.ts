@@ -1,167 +1,170 @@
 import type { DeepPartial } from '@/i18n/format';
 import type { Messages } from '../../en';
 
-/** es: translate every '' — the English is in the comment above it (translator notes in ../en/client/ui.ts). Missing or '' keys fall back to English. */
 const ui: DeepPartial<Messages['client']['ui']> = {
   account: {
     // Account menu
-    menuLabel: '',
+    menuLabel: 'Menú de la cuenta',
     // Account menu for {name}
-    menuLabelFor: '',
+    menuLabelFor: 'Menú de la cuenta de {name}',
     // Account
-    menu: '',
+    menu: 'Cuenta',
     // Account
-    account: '',
+    account: 'Cuenta',
     // Sign out
-    signOut: '',
+    signOut: 'Cerrar sesión',
     // Accounts are not set up on this site yet. Every free tool works without one.
-    notConfigured: '',
+    notConfigured:
+      'Las cuentas aún no están configuradas en este sitio. Todas las herramientas gratuitas funcionan sin una.',
     // Accounts are unavailable right now. The free tools still work.
-    unavailable: '',
+    unavailable:
+      'Las cuentas no están disponibles en este momento. Las herramientas gratuitas siguen funcionando.',
     // Continue as guest
-    continueAsGuest: '',
+    continueAsGuest: 'Continuar como invitado',
     // Sign in
-    signIn: '',
+    signIn: 'Iniciar sesión',
     // Create account
-    createAccount: '',
+    createAccount: 'Crear cuenta',
     // Free tools work without an account.
-    freeWithoutAccount: '',
+    freeWithoutAccount: 'Las herramientas gratuitas funcionan sin cuenta.',
   },
   finder: {
     // Find a tool
-    dialogLabel: '',
+    dialogLabel: 'Buscar una herramienta',
     // Search tools
-    searchLabel: '',
+    searchLabel: 'Buscar herramientas',
     // Search tools, e.g. merge, compress, OCR
-    searchPlaceholder: '',
+    searchPlaceholder: 'Buscar herramientas, p. ej. unir, comprimir, OCR',
     // Tools
-    resultsLabel: '',
+    resultsLabel: 'Herramientas',
     // Could not load tools. Please try again.
-    loadFailed: '',
+    loadFailed: 'No se han podido cargar las herramientas. Inténtelo de nuevo.',
     // Loading…
-    loading: '',
+    loading: 'Cargando…',
     // No tools match “{query}”.
-    noMatch: '',
+    noMatch: 'Ninguna herramienta coincide con «{query}».',
   },
   quickOpen: {
     // New / Upload
-    newUpload: '',
+    newUpload: 'Nuevo / Subir',
     // Open a file
-    dialogLabel: '',
+    dialogLabel: 'Abrir un archivo',
     // Close
-    close: '',
+    close: 'Cerrar',
   },
   sidebar: {
     // Show sidebar
-    show: '',
+    show: 'Mostrar la barra lateral',
     // Hide sidebar
-    hide: '',
+    hide: 'Ocultar la barra lateral',
   },
   theme: {
     // Switch light or dark theme
-    toggle: '',
+    toggle: 'Cambiar entre el tema claro y el oscuro',
   },
   documentGuard: {
     // Unsaved changes
-    title: '',
+    title: 'Cambios sin guardar',
     // Close this document and remove its local recovery data? You have changes that have not been saved.
-    closeAndRemove: '',
+    closeAndRemove:
+      '¿Cerrar este documento y eliminar sus datos de recuperación locales? Tiene cambios que no se han guardado.',
     // Save your changes before leaving this tool?
-    saveBeforeLeaving: '',
+    saveBeforeLeaving: '¿Guardar los cambios antes de salir de esta herramienta?',
     // The document could not be saved. Stay here to resolve the error, or discard your changes.
-    saveFailed: '',
+    saveFailed:
+      'No se ha podido guardar el documento. Permanezca aquí para resolver el error o descarte los cambios.',
     // Cancel
-    cancel: '',
+    cancel: 'Cancelar',
     // Discard Changes
-    discard: '',
+    discard: 'Descartar cambios',
     // Saving…
-    saving: '',
+    saving: 'Guardando…',
     // Save & Continue
-    saveAndContinue: '',
+    saveAndContinue: 'Guardar y continuar',
   },
   quickStart: {
     // Please choose a PDF or an image file (JPG, PNG, WebP).
-    unsupported: '',
+    unsupported: 'Elija un archivo PDF o una imagen (JPG, PNG, WebP).',
     // Files larger than {max} MB are not supported in the browser.
-    tooLarge: '',
+    tooLarge: 'Los archivos de más de {max} MB no se admiten en el navegador.',
     // Choose Local File
-    chooseLocalFile: '',
+    chooseLocalFile: 'Elegir archivo local',
     // Choose a PDF
-    choosePdf: '',
+    choosePdf: 'Elegir un PDF',
     // Explore all {count} tools
-    exploreAll: '',
+    exploreAll: 'Explorar las {count} herramientas',
     // or drop files here (max {max} MB)
-    dropHint: '',
+    dropHint: 'o suelte los archivos aquí (máx. {max} MB)',
     // {count} files selected
-    filesSelected: '',
+    filesSelected: '{count} archivos seleccionados',
     // Clear selection
-    clearSelection: '',
+    clearSelection: 'Borrar selección',
     // What would you like to do?
-    whatToDo: '',
+    whatToDo: '¿Qué desea hacer?',
     // Pick a tool from the {directory} to continue.
-    pickFromDirectory: '',
+    pickFromDirectory: 'Elija una herramienta del {directory} para continuar.',
     // tools directory
-    toolsDirectory: '',
+    toolsDirectory: 'directorio de herramientas',
     // Instant in-browser processing
-    instantInBrowser: '',
+    instantInBrowser: 'Procesamiento instantáneo en el navegador',
     // Files stay on your device
-    staysOnDevice: '',
+    staysOnDevice: 'Los archivos permanecen en su dispositivo',
     // Multi-file support
-    multiFile: '',
+    multiFile: 'Compatible con varios archivos',
   },
   directory: {
     // Search tools
-    searchLabel: '',
+    searchLabel: 'Buscar herramientas',
     // Search {count} tools, e.g. OCR, merge, redact
-    searchPlaceholder: '',
+    searchPlaceholder: 'Buscar entre {count} herramientas, p. ej. OCR, unir, censurar',
     // Filter by plan
-    filterLabel: '',
+    filterLabel: 'Filtrar por plan',
     // All ({count})
-    filterAll: '',
+    filterAll: 'Todas ({count})',
     // Free ({count})
-    filterFree: '',
+    filterFree: 'Gratis ({count})',
     // Pro Features ({count})
-    filterPro: '',
+    filterPro: 'Funciones Pro ({count})',
     // Layout
-    layoutLabel: '',
+    layoutLabel: 'Diseño',
     // Grid view
-    gridView: '',
+    gridView: 'Vista de cuadrícula',
     // List view
-    listView: '',
+    listView: 'Vista de lista',
   },
   toolList: {
     // Could not load the list view.
-    loadFailed: '',
+    loadFailed: 'No se ha podido cargar la vista de lista.',
     // No tools match your search.
-    noMatch: '',
+    noMatch: 'Ninguna herramienta coincide con su búsqueda.',
     // Tool & function
-    columnTool: '',
+    columnTool: 'Herramienta y función',
     // Category
-    columnCategory: '',
+    columnCategory: 'Categoría',
     // Processing
-    columnProcessing: '',
+    columnProcessing: 'Procesamiento',
     // Tier
-    columnTier: '',
+    columnTier: 'Nivel',
     // Action
-    columnAction: '',
+    columnAction: 'Acción',
     // Runs in your browser
-    processingLocal: '',
+    processingLocal: 'Se ejecuta en su navegador',
     // Browser + secure cloud
-    processingHybrid: '',
+    processingHybrid: 'Navegador + nube segura',
     // Secure cloud processing
-    processingCloud: '',
+    processingCloud: 'Procesamiento seguro en la nube',
     // Available now
-    available: '',
+    available: 'Disponible ahora',
     // Coming soon
-    comingSoon: '',
+    comingSoon: 'Próximamente',
     // Free
-    free: '',
+    free: 'Gratis',
     // Pro
-    pro: '',
+    pro: 'Pro',
     // Run
-    run: '',
+    run: 'Ejecutar',
     // Launch
-    launch: '',
+    launch: 'Abrir',
   },
 };
 

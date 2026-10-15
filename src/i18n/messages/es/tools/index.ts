@@ -14,45 +14,47 @@ const dictionary: ToolDictionary = {
   categories: {
     edit: {
       // Edit & Markup
-      name: '',
+      name: 'Editar y anotar',
       // Edit text, annotate pages, and add page numbers, headers and footers.
-      description: '',
+      description: 'Edite texto, anote páginas y añada números de página, encabezados y pies de página.',
     },
     organize: {
       // Organize & Pages
-      name: '',
+      name: 'Organizar y páginas',
       // Reorder, split, merge, compress and restructure multi-page documents.
-      description: '',
+      description: 'Reordene, divida, combine, comprima y reestructure documentos de varias páginas.',
     },
     ai: {
       // AI & Document Intelligence
-      name: '',
+      name: 'IA e inteligencia documental',
       // Ask questions, summarize, translate, study and compare documents with cited answers.
-      description: '',
+      description: 'Haga preguntas, resuma, traduzca, estudie y compare documentos con respuestas citadas.',
     },
     convert: {
       // Convert & Export
-      name: '',
+      name: 'Convertir y exportar',
       // Convert PDFs to and from Office formats, images and text, and recognise scanned text.
-      description: '',
+      description:
+        'Convierta PDF a formatos de Office, imágenes y texto, y viceversa, y reconozca texto escaneado.',
     },
     security: {
       // Security & Privacy
-      name: '',
+      name: 'Seguridad y privacidad',
       // Protect, unlock, redact, watermark, repair and clean up documents before sharing.
-      description: '',
+      description:
+        'Proteja, desbloquee, censure, añada marcas de agua, repare y limpie documentos antes de compartirlos.',
     },
     'sign-forms': {
       // Sign & Forms
-      name: '',
+      name: 'Firma y formularios',
       // Sign documents, fill in forms and build fillable PDF forms.
-      description: '',
+      description: 'Firme documentos, rellene formularios y cree formularios PDF rellenables.',
     },
     create: {
       // Templates & Create
-      name: '',
+      name: 'Plantillas y creación',
       // Create new PDFs from professionally designed templates.
-      description: '',
+      description: 'Cree PDF nuevos a partir de plantillas de diseño profesional.',
     },
   },
   tools: { ...edit, ...organize, ...ai, ...convert, ...security, ...signForms, ...create },

@@ -1,40 +1,39 @@
 import type { DeepPartial } from '@/i18n/format';
 import type { Messages } from '../en';
 
-/** es: translate every '' — the English is in the comment above it (translator notes in ../en/common.ts). Missing or '' keys fall back to English. */
 const common: DeepPartial<Messages['common']> = {
   // Free online PDF tools that run in your browser
-  shortDescription: '',
+  shortDescription: 'Herramientas PDF gratuitas en línea que se ejecutan en su navegador',
   // Edit, convert, merge, split, compress, sign and organize PDFs online. Core tools run entirely in your browser, so your files stay on your device.
-  description: '',
+  description:
+    'Edite, combine, divida, comprima, convierta y firme PDF en línea. Las herramientas principales funcionan en el navegador: sus archivos no salen del dispositivo.',
   // Skip to content
-  skipToContent: '',
+  skipToContent: 'Saltar al contenido',
   // {brand} home
-  homeLink: '',
+  homeLink: 'Inicio de {brand}',
   // Home
-  breadcrumbHome: '',
+  breadcrumbHome: 'Inicio',
   // Tools
-  breadcrumbTools: '',
+  breadcrumbTools: 'Herramientas',
   // All Tools
-  breadcrumbAllTools: '',
+  breadcrumbAllTools: 'Todas las herramientas',
   // Pricing
-  breadcrumbPricing: '',
-  // Privacy
+  breadcrumbPricing: 'Precios',
   // FREE
-  badgeFree: '',
+  badgeFree: 'GRATIS',
   // PRO
-  badgePro: '',
+  badgePro: 'PRO',
   // Soon
-  badgeSoon: '',
+  badgeSoon: 'Próximamente',
   notFound: {
     // Page not found
-    title: '',
+    title: 'Página no encontrada',
     // We couldn’t find that page
-    heading: '',
+    heading: 'No hemos encontrado esa página',
     // The link may be broken or the page may have moved. Try one of our most popular tools instead.
-    body: '',
+    body: 'Puede que el enlace esté roto o que la página se haya movido. Pruebe mejor con una de nuestras herramientas más populares.',
     // Browse all tools
-    browseAll: '',
+    browseAll: 'Ver todas las herramientas',
   },
 };
 
