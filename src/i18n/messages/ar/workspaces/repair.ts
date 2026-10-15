@@ -4,136 +4,137 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/repair.ts). Missing or '' keys fall back to English. */
 const repair: DeepPartial<WorkspaceMessages['repair']> = {
   // Choose a damaged PDF
-  choose: '',
+  choose: 'اختيار ملف PDF تالف',
   // Repair PDF
-  button: '',
+  button: 'إصلاح ملف PDF',
   steps: {
     // Reading the file and rebuilding its structure…
-    repairing: '',
+    repairing: 'جارٍ قراءة الملف وإعادة بناء بنيته…',
   },
   status: {
     // This file can’t be opened as it is.
-    invalid: '',
+    invalid: 'لا يمكن فتح هذا الملف كما هو.',
     // This PDF is password-protected.
-    encrypted: '',
+    encrypted: 'ملف PDF هذا محمي بكلمة مرور.',
     // This PDF opens, but it may still have structural problems.
-    ready: '',
+    ready: 'يُفتح ملف PDF هذا، لكن قد تكون به مشكلات في البنية.',
     // Checking the file…
-    checking: '',
+    checking: 'جارٍ فحص الملف…',
     // Unlock it first with its password, then repair the unlocked copy.
-    encryptedHint: '',
+    encryptedHint: 'افتح قفله أولًا بكلمة المرور، ثم أصلح النسخة المفتوحة القفل.',
     // Repair rebuilds the file’s structure and tells you what it found. Nothing is uploaded.
-    hint: '',
+    hint: 'يعيد الإصلاح بناء بنية الملف ويخبرك بما وجده. لا يتم رفع أي شيء.',
   },
   // Recovered pages
-  recovered: '',
+  recovered: 'الصفحات المستردة',
   panel: {
     // Repair report
-    title: '',
+    title: 'تقرير الإصلاح',
     // Found
-    found: '',
+    found: 'ما تم العثور عليه',
     // No structural problems. The file was rewritten cleanly.
-    noProblems: '',
+    noProblems: 'لا توجد مشكلات في البنية. أُعيدت كتابة الملف بشكل سليم.',
     // Problems found
-    problemsLabel: '',
+    problemsLabel: 'المشكلات المكتشفة',
     // Done
-    done: '',
+    done: 'تم',
     // Repairs made
-    repairsLabel: '',
+    repairsLabel: 'الإصلاحات المنفّذة',
     resultTitle: {
       // zero: {count} pages recovered
-      zero: '',
+      zero: 'تم استرداد {count} صفحة',
       // one: {count} page recovered
-      one: '',
+      one: 'تم استرداد صفحة واحدة',
       // two: {count} pages recovered
-      two: '',
+      two: 'تم استرداد صفحتين',
       // few: {count} pages recovered
-      few: '',
+      few: 'تم استرداد {count} صفحات',
       // many: {count} pages recovered
-      many: '',
+      many: 'تم استرداد {count} صفحة',
       // other: {count} pages recovered
-      other: '',
+      other: 'تم استرداد {count} صفحة',
     },
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     // Fixes wrong or missing cross-reference data, cut-off endings, junk before the header and lost page lists. Content that is missing from the file can’t be brought back.
-    hint: '',
+    hint: 'يصلح بيانات الإسناد المرجعي الخاطئة أو المفقودة، والنهايات المقطوعة، والبيانات الزائدة قبل الترويسة، وقوائم الصفحات المفقودة. لا يمكن استعادة المحتوى المفقود من الملف.',
   },
   report: {
     // The PDF header is missing.
-    headerMissing: '',
+    headerMissing: 'ترويسة PDF مفقودة.',
     headerJunk: {
       // zero: There are {count} bytes of unexpected data before the PDF header.
-      zero: '',
+      zero: 'هناك {count} بايت من البيانات غير المتوقعة قبل ترويسة PDF.',
       // one: There are {count} bytes of unexpected data before the PDF header.
-      one: '',
+      one: 'هناك بايت واحد من البيانات غير المتوقعة قبل ترويسة PDF.',
       // two: There are {count} bytes of unexpected data before the PDF header.
-      two: '',
+      two: 'هناك بايتان من البيانات غير المتوقعة قبل ترويسة PDF.',
       // few: There are {count} bytes of unexpected data before the PDF header.
-      few: '',
+      few: 'هناك {count} بايتات من البيانات غير المتوقعة قبل ترويسة PDF.',
       // many: There are {count} bytes of unexpected data before the PDF header.
-      many: '',
+      many: 'هناك {count} بايتًا من البيانات غير المتوقعة قبل ترويسة PDF.',
       // other: There are {count} bytes of unexpected data before the PDF header.
-      other: '',
+      other: 'هناك {count} بايت من البيانات غير المتوقعة قبل ترويسة PDF.',
     },
     // The end of the file is missing (it may have been cut off).
-    endMissing: '',
+    endMissing: 'نهاية الملف مفقودة (ربما قُطعت).',
     // The cross-reference pointer is missing.
-    xrefPointerMissing: '',
+    xrefPointerMissing: 'مؤشر الإسناد المرجعي مفقود.',
     // The cross-reference table points to the wrong place, so readers cannot find the objects.
-    xrefWrongPlace: '',
+    xrefWrongPlace:
+      'يشير جدول الإسناد المرجعي إلى موضع خاطئ، لذلك لا تستطيع برامج القراءة العثور على الكائنات.',
     // Some cross-reference entries point to the wrong place.
-    xrefEntriesWrong: '',
+    xrefEntriesWrong: 'تشير بعض مدخلات الإسناد المرجعي إلى موضع خاطئ.',
     // The end of the file is damaged.
-    endDamaged: '',
+    endDamaged: 'نهاية الملف تالفة.',
     // The list of pages is missing.
-    pageListMissing: '',
+    pageListMissing: 'قائمة الصفحات مفقودة.',
     // Removed the data before the header.
-    removedHeaderData: '',
+    removedHeaderData: 'أُزيلت البيانات الموجودة قبل الترويسة.',
     removedEndData: {
       // zero: Removed {count} bytes of damaged data at the end.
-      zero: '',
+      zero: 'تمت إزالة {count} بايت من البيانات التالفة في النهاية.',
       // one: Removed {count} bytes of damaged data at the end.
-      one: '',
+      one: 'تمت إزالة بايت واحد من البيانات التالفة في النهاية.',
       // two: Removed {count} bytes of damaged data at the end.
-      two: '',
+      two: 'تمت إزالة بايتين من البيانات التالفة في النهاية.',
       // few: Removed {count} bytes of damaged data at the end.
-      few: '',
+      few: 'تمت إزالة {count} بايتات من البيانات التالفة في النهاية.',
       // many: Removed {count} bytes of damaged data at the end.
-      many: '',
+      many: 'تمت إزالة {count} بايتًا من البيانات التالفة في النهاية.',
       // other: Removed {count} bytes of damaged data at the end.
-      other: '',
+      other: 'تمت إزالة {count} بايت من البيانات التالفة في النهاية.',
     },
     foundPages: {
       // zero: Found {count} pages and put them back in file order (check the order).
-      zero: '',
+      zero: 'عُثر على {count} صفحة وأُعيدت بترتيب الملف (تحقق من الترتيب).',
       // one: Found {count} page and put them back in file order (check the order).
-      one: '',
+      one: 'عُثر على صفحة واحدة وأُعيدت بترتيب الملف (تحقق من الترتيب).',
       // two: Found {count} pages and put them back in file order (check the order).
-      two: '',
+      two: 'عُثر على صفحتين وأُعيدتا بترتيب الملف (تحقق من الترتيب).',
       // few: Found {count} pages and put them back in file order (check the order).
-      few: '',
+      few: 'عُثر على {count} صفحات وأُعيدت بترتيب الملف (تحقق من الترتيب).',
       // many: Found {count} pages and put them back in file order (check the order).
-      many: '',
+      many: 'عُثر على {count} صفحة وأُعيدت بترتيب الملف (تحقق من الترتيب).',
       // other: Found {count} pages and put them back in file order (check the order).
-      other: '',
+      other: 'عُثر على {count} صفحة وأُعيدت بترتيب الملف (تحقق من الترتيب).',
     },
     // Copied the pages into a new file (bookmarks and form fields could not be kept).
-    copiedPages: '',
+    copiedPages: 'نُسخت الصفحات إلى ملف جديد (تعذّر الإبقاء على الإشارات المرجعية وحقول النماذج).',
     // Wrote a new cross-reference table and file trailer.
-    newXref: '',
+    newXref: 'كُتب جدول إسناد مرجعي جديد وذيل جديد للملف.',
   },
 };
 

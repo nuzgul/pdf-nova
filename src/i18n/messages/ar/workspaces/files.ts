@@ -5,215 +5,218 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const files: DeepPartial<WorkspaceMessages['files']> = {
   meta: {
     // Files
-    title: '',
+    title: 'الملفات',
     // Files opened or created in this browser tab — reuse them in any in-browser PDF NOVA tool.
-    description: '',
+    description:
+      'الملفات المفتوحة أو المنشأة في علامة تبويب المتصفح هذه — أعد استخدامها في أي أداة من أدوات PDF NOVA داخل المتصفح.',
   },
   // Files
-  heading: '',
+  heading: 'الملفات',
   // Local session
-  localSession: '',
+  localSession: 'جلسة محلية',
   // Files you open or create in this tab, ready to use in another tool. They stay in your browser’s memory — nothing is uploaded, and the list clears when you close the tab.
-  intro: '',
+  intro:
+    'الملفات التي تفتحها أو تنشئها في علامة التبويب هذه جاهزة للاستخدام في أداة أخرى. تبقى في ذاكرة متصفحك — لا يُرفع أي شيء، وتُمسح القائمة عند إغلاق علامة التبويب.',
   // Storage
-  storage: '',
+  storage: 'التخزين',
   device: {
     // Your device
-    title: '',
+    title: 'جهازك',
     // Downloads folder
-    subtitle: '',
+    subtitle: 'مجلد التنزيلات',
     // Always
-    badge: '',
+    badge: 'دائمًا',
     // Results are saved where your browser puts downloads. Keep anything you need before closing the tab.
-    body: '',
+    body: 'تُحفظ النتائج في المكان الذي يضع فيه متصفحك التنزيلات. احتفظ بكل ما تحتاجه قبل إغلاق علامة التبويب.',
     // SHA-256 checksum shown for each result
-    checksum: '',
+    checksum: 'يظهر المجموع الاختباري SHA-256 لكل نتيجة',
   },
   cloud: {
     // Cloud storage
-    title: '',
+    title: 'التخزين السحابي',
     // Saved files & sync
-    subtitle: '',
+    subtitle: 'الملفات المحفوظة والمزامنة',
     // Not set up
-    badge: '',
+    badge: 'غير مُعدّ',
     // Saving files to an account needs a storage service, which isn’t enabled in this deployment.
-    body: '',
+    body: 'يتطلب حفظ الملفات في حساب خدمة تخزين، وهي غير مفعّلة في هذا النشر.',
     // See plans
-    plans: '',
+    plans: 'عرض الخطط',
   },
   local: {
     // In-browser processing
-    title: '',
+    title: 'المعالجة داخل المتصفح',
     // Local tools only
-    subtitle: '',
+    subtitle: 'الأدوات المحلية فقط',
     // On-device
-    badge: '',
+    badge: 'على الجهاز',
     // Tools marked “Runs in your browser” process files with your device’s CPU. Cloud tools say so before they upload anything.
-    body: '',
+    body: 'تعالج الأدوات الموسومة بعبارة «يعمل في متصفحك» الملفات بمعالج جهازك. وتذكر الأدوات السحابية ذلك قبل أن ترفع أي شيء.',
     // Privacy details
-    privacy: '',
+    privacy: 'تفاصيل الخصوصية',
   },
   // {several} — select them below and choose {openIn}, or start a tool:
-  batch: '',
+  batch: '{several} — حدّدها أدناه واختر {openIn}، أو ابدأ أداة:',
   // Work with several files
-  batchStrong: '',
+  batchStrong: 'العمل مع عدة ملفات',
   tab: {
     // This tab
-    title: '',
+    title: 'علامة التبويب هذه',
     // Memory only
-    subtitle: '',
+    subtitle: 'الذاكرة فقط',
     // Active
-    active: '',
+    active: 'نشطة',
     // {used} of {total}
-    usage: '',
+    usage: '{used} من {total}',
     // Cleared when the tab closes
-    cleared: '',
+    cleared: 'تُمسح عند إغلاق علامة التبويب',
     // Clear
-    clear: '',
+    clear: 'مسح',
   },
   add: {
     // Add files
-    button: '',
+    button: 'إضافة ملفات',
     skipped: {
       // zero: Skipped {count} files: only PDFs and images up to {max} MB.
-      zero: '',
+      zero: 'تم تخطّي {count} ملف: لا يُقبل سوى ملفات PDF والصور التي لا يزيد حجمها على {max} MB.',
       // one: Skipped {count} file: only PDFs and images up to {max} MB.
-      one: '',
+      one: 'تم تخطّي ملف واحد: لا يُقبل سوى ملفات PDF والصور التي لا يزيد حجمها على {max} MB.',
       // two: Skipped {count} files: only PDFs and images up to {max} MB.
-      two: '',
+      two: 'تم تخطّي ملفين: لا يُقبل سوى ملفات PDF والصور التي لا يزيد حجمها على {max} MB.',
       // few: Skipped {count} files: only PDFs and images up to {max} MB.
-      few: '',
+      few: 'تم تخطّي {count} ملفات: لا يُقبل سوى ملفات PDF والصور التي لا يزيد حجمها على {max} MB.',
       // many: Skipped {count} files: only PDFs and images up to {max} MB.
-      many: '',
+      many: 'تم تخطّي {count} ملفًا: لا يُقبل سوى ملفات PDF والصور التي لا يزيد حجمها على {max} MB.',
       // other: Skipped {count} files: only PDFs and images up to {max} MB.
-      other: '',
+      other: 'تم تخطّي {count} ملف: لا يُقبل سوى ملفات PDF والصور التي لا يزيد حجمها على {max} MB.',
     },
   },
   // Open in…
-  openIn: '',
+  openIn: 'فتح في…',
   // No in-browser tool accepts this selection
-  noTarget: '',
+  noTarget: 'لا توجد أداة داخل المتصفح تقبل هذا التحديد',
   table: {
     // Files in this tab
-    heading: '',
+    heading: 'الملفات في علامة التبويب هذه',
     // Filter files
-    filterLabel: '',
+    filterLabel: 'تصفية الملفات',
     // All files ({count})
-    all: '',
+    all: 'جميع الملفات ({count})',
     // Opened ({count})
-    opened: '',
+    opened: 'المفتوحة ({count})',
     // Created ({count})
-    created: '',
+    created: 'المنشأة ({count})',
     // Filter by name
-    nameFilter: '',
+    nameFilter: 'التصفية حسب الاسم',
     // Filter by name…
-    namePlaceholder: '',
+    namePlaceholder: 'التصفية حسب الاسم…',
     // Oldest
-    oldest: '',
+    oldest: 'الأقدم',
     // Newest
-    newest: '',
+    newest: 'الأحدث',
     selected: {
       // zero: {count} files selected
-      zero: '',
+      zero: '{count} ملف محدد',
       // one: {count} file selected
-      one: '',
+      one: 'ملف واحد محدد',
       // two: {count} files selected
-      two: '',
+      two: 'ملفان محددان',
       // few: {count} files selected
-      few: '',
+      few: '{count} ملفات محددة',
       // many: {count} files selected
-      many: '',
+      many: '{count} ملفًا محددًا',
       // other: {count} files selected
-      other: '',
+      other: '{count} ملف محدد',
     },
     // Download
-    download: '',
+    download: 'تنزيل',
     // Remove from list
-    removeFromList: '',
+    removeFromList: 'إزالة من القائمة',
     // Session file list is turned off
-    off: '',
+    off: 'قائمة ملفات الجلسة متوقفة',
     // No files match this filter
-    noMatch: '',
+    noMatch: 'لا توجد ملفات تطابق هذه التصفية',
     // No files in this tab yet
-    empty: '',
+    empty: 'لا توجد ملفات في علامة التبويب هذه بعد',
     // Turn it back on in {settings} to reuse files across tools.
-    offHint: '',
+    offHint: 'أعد تفعيلها من {settings} لإعادة استخدام الملفات بين الأدوات.',
     // Settings
-    settingsLink: '',
+    settingsLink: 'الإعدادات',
     // Files you open or create with in-browser tools appear here so you can use them in another tool. This recent-files list is kept in tab memory and cleared when you close the tab. Separately, your active PDF is saved locally for refresh recovery; use Close Document to remove it.
-    emptyHint: '',
+    emptyHint:
+      'تظهر هنا الملفات التي تفتحها أو تنشئها بأدوات المتصفح لتتمكن من استخدامها في أداة أخرى. تُحفظ قائمة الملفات الأخيرة هذه في ذاكرة علامة التبويب وتُمسح عند إغلاقها. وبشكل منفصل، يُحفظ ملف PDF النشط محليًا للاسترداد بعد تحديث الصفحة؛ استخدم «إغلاق المستند» لإزالته.',
     // Select all visible files
-    selectAll: '',
+    selectAll: 'تحديد كل الملفات المعروضة',
     // Document
-    document: '',
+    document: 'المستند',
     // Details
-    details: '',
+    details: 'التفاصيل',
     // Added
-    added: '',
+    added: 'تاريخ الإضافة',
     // Source
-    source: '',
+    source: 'المصدر',
     // Stored
-    stored: '',
+    stored: 'التخزين',
     // Actions
-    actions: '',
+    actions: 'الإجراءات',
     // Select {name}
-    select: '',
+    select: 'تحديد {name}',
     // Created by {tool}
-    createdBy: '',
+    createdBy: 'أُنشئ بواسطة {tool}',
     // Opened in {tool}
-    openedIn: '',
+    openedIn: 'فُتح في {tool}',
     places: {
       // Dashboard
-      dashboard: '',
+      dashboard: 'لوحة التحكم',
       // Files
-      files: '',
+      files: 'الملفات',
     },
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     // File
-    file: '',
+    file: 'ملف',
     // Created
-    createdBadge: '',
+    createdBadge: 'منشأ',
     // Opened
-    openedBadge: '',
+    openedBadge: 'مفتوح',
     // This tab only
-    tabOnly: '',
+    tabOnly: 'هذه العلامة فقط',
     // Download {name}
-    downloadFile: '',
+    downloadFile: 'تنزيل {name}',
     // Remove {name} from this list
-    removeFile: '',
+    removeFile: 'إزالة {name} من هذه القائمة',
     // {list} • {size} in this tab’s memory • nothing uploaded
-    footer: '',
+    footer: '{list} • {size} في ذاكرة علامة التبويب هذه • لم يُرفع شيء',
     // Showing {shown} of {total} files
-    showing: '',
+    showing: 'عرض {shown} من {total} ملف',
     count: {
       // zero: {count} files
-      zero: '',
+      zero: '{count} ملف',
       // one: {count} file
-      one: '',
+      one: 'ملف واحد',
       // two: {count} files
-      two: '',
+      two: 'ملفان',
       // few: {count} files
-      few: '',
+      few: '{count} ملفات',
       // many: {count} files
-      many: '',
+      many: '{count} ملفًا',
       // other: {count} files
-      other: '',
+      other: '{count} ملف',
     },
     // Manage files
-    manage: '',
+    manage: 'إدارة الملفات',
   },
 };
 

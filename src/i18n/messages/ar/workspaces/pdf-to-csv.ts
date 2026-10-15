@@ -5,137 +5,140 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const pdfToCsv: DeepPartial<WorkspaceMessages['pdf-to-csv']> = {
   settings: {
     // CSV settings
-    title: '',
+    title: 'إعدادات CSV',
     // One CSV file per
-    mode: '',
+    mode: 'ملف CSV واحد لكل',
     // Table
-    table: '',
+    table: 'جدول',
     // Page
-    page: '',
+    page: 'صفحة',
     // Only the detected tables are exported; text around them is left out.
-    tableHint: '',
+    tableHint: 'تُصدَّر الجداول المكتشفة فقط؛ ويُستبعد النص المحيط بها.',
     // Every line of the page is exported, tables in columns and other text in the first column.
-    pageHint: '',
+    pageHint: 'يُصدَّر كل سطر في الصفحة، فتكون الجداول في أعمدة وبقية النص في العمود الأول.',
     // Delimiter
-    delimiter: '',
+    delimiter: 'الفاصل',
     // Comma ( , )
-    comma: '',
+    comma: 'فاصلة ( , )',
     // Semicolon ( ; )
-    semicolon: '',
+    semicolon: 'فاصلة منقوطة ( ; )',
     // UTF-8 byte order mark
-    bom: '',
+    bom: 'علامة ترتيب البايت UTF-8',
     // Lets Excel show accented and non-Latin letters correctly. Turn off for tools that dislike it.
-    bomHint: '',
+    bomHint:
+      'تتيح لـ Excel عرض الأحرف ذات العلامات الإضافية والأحرف غير اللاتينية بشكل صحيح. أوقفها مع الأدوات التي لا تتقبّلها.',
     // Write numbers as plain numbers
-    numbers: '',
+    numbers: 'كتابة الأرقام كأرقام عادية',
     // 1,250.00 becomes 1250, (84.20) becomes -84.2 and $1,200 becomes 1200 in table rows. Turn off to keep the text as printed.
-    numbersHint: '',
+    numbersHint:
+      'يصبح 1,250.00 هو 1250، ويصبح (84.20) هو -84.2، ويصبح $1,200 هو 1200 في صفوف الجداول. أوقف الخيار للإبقاء على النص كما هو مطبوع.',
     // Decimal mark
-    decimal: '',
+    decimal: 'العلامة العشرية',
     // Point ( 1250.5 )
-    decimalPoint: '',
+    decimalPoint: 'نقطة ( 1250.5 )',
     // Comma ( 1250,5 )
-    decimalComma: '',
+    decimalComma: 'فاصلة ( 1250,5 )',
     // Columns are found from how the text lines up. Cells that start with = + - or @ and are not numbers get a leading apostrophe so spreadsheets do not run them as formulas. Scanned pages need {ocr} first.
-    info: '',
+    info: "يتم تحديد الأعمدة من محاذاة النص. الخلايا التي تبدأ بـ = أو + أو - أو @ وليست أرقامًا تُسبق بعلامة اقتباس مفردة (') حتى لا تنفّذها جداول البيانات كصيغ. تحتاج الصفحات الممسوحة ضوئيًا إلى {ocr} أولًا.",
   },
   // The tables could not be read from this PDF.
-  failed: '',
+  failed: 'تعذّرت قراءة الجداول من ملف PDF هذا.',
   // This PDF looks like a scan or a photo — its pages are images. Run OCR PDF first so the numbers can be read, then open the result here.
-  noText: '',
+  noText:
+    'يبدو أن ملف PDF هذا مسح ضوئي أو صورة — صفحاته عبارة عن صور. شغّل «OCR لملف PDF» أولًا حتى يمكن قراءة الأرقام، ثم افتح النتيجة هنا.',
   emptyPages: {
     // zero: Pages {pages} had no selectable text. {ocr} to include them.
-    zero: '',
+    zero: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. {ocr} لتضمينها.',
     // one: Page {pages} had no selectable text. {ocr} to include them.
-    one: '',
+    one: 'لا تحتوي الصفحة {pages} على نص قابل للتحديد. {ocr} لتضمينها.',
     // two: Pages {pages} had no selectable text. {ocr} to include them.
-    two: '',
+    two: 'لا تحتوي الصفحتان {pages} على نص قابل للتحديد. {ocr} لتضمينهما.',
     // few: Pages {pages} had no selectable text. {ocr} to include them.
-    few: '',
+    few: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. {ocr} لتضمينها.',
     // many: Pages {pages} had no selectable text. {ocr} to include them.
-    many: '',
+    many: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. {ocr} لتضمينها.',
     // other: Pages {pages} had no selectable text. {ocr} to include them.
-    other: '',
+    other: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. {ocr} لتضمينها.',
   },
   // Run OCR PDF
-  emptyPagesOcr: '',
+  emptyPagesOcr: 'شغّل OCR لملف PDF',
   noTables: {
     // No tables found
-    title: '',
+    title: 'لم يُعثر على جداول',
     // No lines with two or more aligned columns were detected. Choose “Page” to export every line of each page instead.
-    body: '',
+    body: 'لم يُكتشف أي سطر يحتوي على عمودين محاذيين أو أكثر. اختر «صفحة» لتصدير كل سطر من كل صفحة بدلًا من ذلك.',
     // One CSV per page
-    action: '',
+    action: 'ملف CSV لكل صفحة',
   },
   list: {
     // Tables found
-    tables: '',
+    tables: 'الجداول المكتشفة',
     // Pages
-    pages: '',
+    pages: 'الصفحات',
     // {chosen} of {total} selected
-    selectedOf: '',
+    selectedOf: 'تم تحديد {chosen} من {total}',
     // Page {page}, table {index}
-    tableLabel: '',
+    tableLabel: 'الصفحة {page}، الجدول {index}',
     // Page {page}
-    pageLabel: '',
+    pageLabel: 'الصفحة {page}',
     // {rows} × {columns}
-    tableDetail: '',
+    tableDetail: '{rows} × {columns}',
     rows: {
       // zero: {count} rows
-      zero: '',
+      zero: '{count} صف',
       // one: {count} row
-      one: '',
+      one: 'صف واحد',
       // two: {count} rows
-      two: '',
+      two: 'صفان',
       // few: {count} rows
-      few: '',
+      few: '{count} صفوف',
       // many: {count} rows
-      many: '',
+      many: '{count} صفًا',
       // other: {count} rows
-      other: '',
+      other: '{count} صف',
     },
     columns: {
       // zero: {count} columns
-      zero: '',
+      zero: '{count} عمود',
       // one: {count} column
-      one: '',
+      one: 'عمود واحد',
       // two: {count} columns
-      two: '',
+      two: 'عمودان',
       // few: {count} columns
-      few: '',
+      few: '{count} أعمدة',
       // many: {count} columns
-      many: '',
+      many: '{count} عمودًا',
       // other: {count} columns
-      other: '',
+      other: '{count} عمود',
     },
     lines: {
       // zero: {count} lines
-      zero: '',
+      zero: '{count} سطر',
       // one: {count} line
-      one: '',
+      one: 'سطر واحد',
       // two: {count} lines
-      two: '',
+      two: 'سطران',
       // few: {count} lines
-      few: '',
+      few: '{count} أسطر',
       // many: {count} lines
-      many: '',
+      many: '{count} سطرًا',
       // other: {count} lines
-      other: '',
+      other: '{count} سطر',
     },
     // Include {label}
-    include: '',
+    include: 'تضمين {label}',
     // Download {name}
-    download: '',
+    download: 'تنزيل {name}',
     // Download {count} CSV files (ZIP)
-    downloadMany: '',
+    downloadMany: 'تنزيل {count} ملف CSV (ZIP)',
     // Download CSV
-    downloadOne: '',
+    downloadOne: 'تنزيل CSV',
   },
   preview: {
     // CSV preview
-    title: '',
+    title: 'معاينة CSV',
     // Showing the first {shown} of {rows}; the file has all of them.
-    truncated: '',
+    truncated: 'عرض أول {shown} من {rows}؛ ويحتوي الملف على جميعها.',
   },
 };
 

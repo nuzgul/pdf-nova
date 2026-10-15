@@ -5,153 +5,153 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const removeBlank: DeepPartial<WorkspaceMessages['remove-blank']> = {
   detection: {
     // Detection settings
-    title: '',
+    title: 'إعدادات الاكتشاف',
     // Pages whose ink coverage is at or below the threshold are marked as blank. Review before removing.
-    intro: '',
+    intro: 'تُعلَّم الصفحات التي تكون نسبة الحبر فيها عند الحد أو دونه بأنها فارغة. راجعها قبل الإزالة.',
     // Ink coverage threshold
-    threshold: '',
+    threshold: 'حد تغطية الحبر',
     // Strict
-    strict: '',
+    strict: 'صارم',
     // Permissive
-    permissive: '',
+    permissive: 'متساهل',
     // Ignore page edges
-    ignoreEdges: '',
+    ignoreEdges: 'تجاهل حواف الصفحة',
     // Skips scanner borders, hole punches and edge shadows.
-    ignoreEdgesHint: '',
+    ignoreEdgesHint: 'يتخطى حدود الماسح الضوئي وثقوب التثقيب وظلال الحواف.',
     // Detection result
-    resultTitle: '',
+    resultTitle: 'نتيجة الاكتشاف',
     blank: {
       // zero: {count} blanks
-      zero: '',
+      zero: '{count} صفحة فارغة',
       // one: {count} blank
-      one: '',
+      one: 'صفحة فارغة واحدة',
       // two: {count} blanks
-      two: '',
+      two: 'صفحتان فارغتان',
       // few: {count} blanks
-      few: '',
+      few: '{count} صفحات فارغة',
       // many: {count} blanks
-      many: '',
+      many: '{count} صفحة فارغة',
       // other: {count} blanks
-      other: '',
+      other: '{count} صفحة فارغة',
     },
     // Analysing pages… {done} of {total}
-    analysing: '',
+    analysing: 'جارٍ تحليل الصفحات… {done} من {total}',
     analysed: {
       // zero: {count} pages analysed on this device.
-      zero: '',
+      zero: 'تم تحليل {count} صفحة على هذا الجهاز.',
       // one: {count} page analysed on this device.
-      one: '',
+      one: 'تم تحليل صفحة واحدة على هذا الجهاز.',
       // two: {count} pages analysed on this device.
-      two: '',
+      two: 'تم تحليل صفحتين على هذا الجهاز.',
       // few: {count} pages analysed on this device.
-      few: '',
+      few: 'تم تحليل {count} صفحات على هذا الجهاز.',
       // many: {count} pages analysed on this device.
-      many: '',
+      many: 'تم تحليل {count} صفحة على هذا الجهاز.',
       // other: {count} pages analysed on this device.
-      other: '',
+      other: 'تم تحليل {count} صفحة على هذا الجهاز.',
     },
   },
   triage: {
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
     // Page triage
-    title: '',
+    title: 'فرز الصفحات',
     // Click a page to keep or remove it
-    hint: '',
+    hint: 'انقر على صفحة للإبقاء عليها أو إزالتها',
     // Remove
-    remove: '',
+    remove: 'إزالة',
     // Remove · {coverage}
-    removeCoverage: '',
+    removeCoverage: 'إزالة · {coverage}',
     // {coverage} ink
-    ink: '',
+    ink: 'حبر {coverage}',
   },
   summary: {
     // Summary
-    title: '',
+    title: 'الملخص',
     // Original
-    original: '',
+    original: 'الأصلي',
     // Cleaned
-    cleaned: '',
+    cleaned: 'بعد التنظيف',
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     // Pages to remove
-    toRemove: '',
+    toRemove: 'الصفحات المراد إزالتها',
     run: {
       // zero: Remove {count} blank pages & Download
-      zero: '',
+      zero: 'إزالة {count} صفحة فارغة والتنزيل',
       // one: Remove {count} blank page & Download
-      one: '',
+      one: 'إزالة صفحة فارغة واحدة والتنزيل',
       // two: Remove {count} blank pages & Download
-      two: '',
+      two: 'إزالة صفحتين فارغتين والتنزيل',
       // few: Remove {count} blank pages & Download
-      few: '',
+      few: 'إزالة {count} صفحات فارغة والتنزيل',
       // many: Remove {count} blank pages & Download
-      many: '',
+      many: 'إزالة {count} صفحة فارغة والتنزيل',
       // other: Remove {count} blank pages & Download
-      other: '',
+      other: 'إزالة {count} صفحة فارغة والتنزيل',
     },
     // Download removal log
-    downloadLog: '',
+    downloadLog: 'تنزيل سجل الإزالة',
   },
   steps: {
     // No pages are marked for removal.
-    noneMarked: '',
+    noneMarked: 'لم يتم تحديد أي صفحات للإزالة.',
     // Every page is marked blank — keep at least one page.
-    allBlank: '',
+    allBlank: 'جميع الصفحات معلَّمة كفارغة — أبقِ صفحة واحدة على الأقل.',
     // Reading file…
-    reading: '',
+    reading: 'جارٍ قراءة الملف…',
     removing: {
       // zero: Removing {count} pages…
-      zero: '',
+      zero: 'جارٍ إزالة {count} صفحة…',
       // one: Removing {count} page…
-      one: '',
+      one: 'جارٍ إزالة صفحة واحدة…',
       // two: Removing {count} pages…
-      two: '',
+      two: 'جارٍ إزالة صفحتين…',
       // few: Removing {count} pages…
-      few: '',
+      few: 'جارٍ إزالة {count} صفحات…',
       // many: Removing {count} pages…
-      many: '',
+      many: 'جارٍ إزالة {count} صفحة…',
       // other: Removing {count} pages…
-      other: '',
+      other: 'جارٍ إزالة {count} صفحة…',
     },
     // cleaned
-    suffixCleaned: '',
+    suffixCleaned: 'منظف',
     // blank_pages_log
-    suffixLog: '',
+    suffixLog: 'سجل_الصفحات_الفارغة',
     // document
-    defaultName: '',
+    defaultName: 'مستند',
   },
   log: {
     // Blank page removal log — {name}
-    title: '',
+    title: 'سجل إزالة الصفحات الفارغة — {name}',
     // Threshold: ink coverage <= {threshold}
-    threshold: '',
+    threshold: 'الحد: تغطية الحبر <= {threshold}',
     // Threshold: ink coverage <= {threshold} (page edges ignored)
-    thresholdEdges: '',
+    thresholdEdges: 'الحد: تغطية الحبر <= {threshold} (مع تجاهل حواف الصفحة)',
     // Page
-    columnPage: '',
+    columnPage: 'الصفحة',
     // Ink coverage
-    columnInk: '',
+    columnInk: 'تغطية الحبر',
     // Action
-    columnAction: '',
+    columnAction: 'الإجراء',
     // n/a
-    notAvailable: '',
+    notAvailable: 'غير متاح',
     // REMOVED
-    removed: '',
+    removed: 'أُزيلت',
     // kept
-    kept: '',
+    kept: 'أُبقيت',
   },
 };
 

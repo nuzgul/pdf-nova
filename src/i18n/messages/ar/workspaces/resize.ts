@@ -5,49 +5,49 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const resize: DeepPartial<WorkspaceMessages['resize']> = {
   size: {
     // Target page size
-    title: '',
+    title: 'حجم الصفحة المستهدف',
     // Page size
-    label: '',
+    label: 'حجم الصفحة',
     // A4 (210 × 297 mm)
-    a4: '',
+    a4: 'A4 (210 × 297 mm)',
     // US Letter (8.5 × 11 in)
-    letter: '',
+    letter: 'US Letter (8.5 × 11 in)',
     // US Legal (8.5 × 14 in)
-    legal: '',
+    legal: 'US Legal (8.5 × 14 in)',
     // A3 (297 × 420 mm)
-    a3: '',
+    a3: 'A3 (297 × 420 mm)',
     // A5 (148 × 210 mm)
-    a5: '',
+    a5: 'A5 (148 × 210 mm)',
     // Tabloid (11 × 17 in)
-    tabloid: '',
+    tabloid: 'Tabloid (11 × 17 in)',
     // Orientation
-    orientation: '',
+    orientation: 'الاتجاه',
     // Match page
-    auto: '',
+    auto: 'مطابقة الصفحة',
     // Portrait
-    portrait: '',
+    portrait: 'عمودي',
     // Landscape
-    landscape: '',
+    landscape: 'أفقي',
   },
   preview: {
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
     // Now {width} × {height} mm
-    now: '',
+    now: 'الحجم الحالي {width} × {height} mm',
   },
   export: {
     // Export
-    title: '',
+    title: 'التصدير',
     // Each page is scaled proportionally and centred on the new size. Text stays sharp and selectable.
-    note: '',
+    note: 'يتم تغيير مقياس كل صفحة بشكل متناسب وتوسيطها على الحجم الجديد. يبقى النص حادًا وقابلًا للتحديد.',
     // Resize & Download
-    run: '',
+    run: 'تغيير الحجم والتنزيل',
   },
   steps: {
     // Reading file…
-    reading: '',
+    reading: 'جارٍ قراءة الملف…',
     // Resizing pages…
-    resizing: '',
+    resizing: 'جارٍ تغيير حجم الصفحات…',
   },
 };
 

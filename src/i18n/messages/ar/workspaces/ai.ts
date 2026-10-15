@@ -5,119 +5,121 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const ai: DeepPartial<WorkspaceMessages['ai']> = {
   documents: {
     // Document
-    titleOne: '',
+    titleOne: 'المستند',
     // Documents
-    titleMany: '',
+    titleMany: 'المستندات',
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
     // Add another PDF
-    addAnother: '',
+    addAnother: 'إضافة ملف PDF آخر',
     // Reading text… {percent}%
-    reading: '',
+    reading: 'جارٍ قراءة النص… {percent}%',
     // Could not read this PDF
-    failed: '',
+    failed: 'تعذّرت قراءة ملف PDF هذا',
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     // Remove {name}
-    remove: '',
+    remove: 'إزالة {name}',
     limit: {
       // zero: This tool accepts up to {count} PDFs.
-      zero: '',
+      zero: 'تقبل هذه الأداة حتى {count} ملف PDF.',
       // one: This tool accepts up to {count} PDF.
-      one: '',
+      one: 'تقبل هذه الأداة حتى ملف PDF واحد.',
       // two: This tool accepts up to {count} PDFs.
-      two: '',
+      two: 'تقبل هذه الأداة حتى ملفي PDF.',
       // few: This tool accepts up to {count} PDFs.
-      few: '',
+      few: 'تقبل هذه الأداة حتى {count} ملفات PDF.',
       // many: This tool accepts up to {count} PDFs.
-      many: '',
+      many: 'تقبل هذه الأداة حتى {count} ملف PDF.',
       // other: This tool accepts up to {count} PDFs.
-      other: '',
+      other: 'تقبل هذه الأداة حتى {count} ملف PDF.',
     },
     // The text is extracted in your browser. Only that text — not the file — is sent to our AI provider (Anthropic) to answer your request.
-    privacy: '',
+    privacy:
+      'يُستخرج النص في متصفحك. لا يُرسل إلى مزوّد الذكاء الاصطناعي لدينا (Anthropic) إلا ذلك النص — وليس الملف — للإجابة عن طلبك.',
   },
   notices: {
     // No text was found in this PDF. If it is a scan, run OCR PDF first.
-    noText: '',
+    noText: 'لم يُعثر على نص في ملف PDF هذا. إذا كان ممسوحًا ضوئيًا، فشغّل «OCR لملف PDF» أولًا.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.
-    tooLong: '',
+    tooLong:
+      'هذا المستند أطول من أن يعالجه مساعد الذكاء الاصطناعي دفعة واحدة. قسّمه إلى أجزاء أصغر وأعد المحاولة.',
   },
   chat: {
     // Ask anything about the document. Answers link to the pages they come from.
-    emptyReady: '',
+    emptyReady: 'اسأل أي شيء عن المستند. ترتبط الإجابات بالصفحات التي أتت منها.',
     // Add a PDF to start.
-    emptyWaiting: '',
+    emptyWaiting: 'أضف ملف PDF للبدء.',
     // Your question
-    questionLabel: '',
+    questionLabel: 'سؤالك',
     // Ask a question about the document…
-    placeholder: '',
+    placeholder: 'اطرح سؤالًا عن المستند…',
     // Ask
-    ask: '',
+    ask: 'اسأل',
     // Reading the document…
-    reading: '',
+    reading: 'جارٍ قراءة المستند…',
   },
   result: {
     // Writing…
-    writing: '',
+    writing: 'جارٍ الكتابة…',
     // Get an overview and the key points, each linked to its page.
-    summarizeHint: '',
+    summarizeHint: 'احصل على نظرة عامة والنقاط الرئيسية، مرتبطة كل منها بصفحتها.',
     // Get key concepts, definitions and review questions, each linked to its page.
-    studyHint: '',
+    studyHint: 'احصل على المفاهيم الرئيسية والتعريفات وأسئلة المراجعة، مرتبطة كل منها بصفحتها.',
     // Summarize
-    summarize: '',
+    summarize: 'تلخيص',
     // Create study guide
-    studyGuide: '',
+    studyGuide: 'إنشاء دليل دراسة',
     // Regenerate
-    regenerate: '',
+    regenerate: 'إعادة الإنشاء',
     // Copy
-    copy: '',
+    copy: 'نسخ',
     // Copied
-    copied: '',
+    copied: 'تم النسخ',
     // Download .md
-    downloadMd: '',
+    downloadMd: 'تنزيل .md',
     // summary
-    nameSummary: '',
+    nameSummary: 'ملخص',
     // study_guide
-    nameStudyGuide: '',
+    nameStudyGuide: 'دليل_الدراسة',
     // document
-    nameDocument: '',
+    nameDocument: 'مستند',
   },
   answer: {
     // The answer was cut short because it reached the length limit.
-    truncated: '',
+    truncated: 'قُطعت الإجابة لأنها بلغت حد الطول.',
     // p. {page}
-    page: '',
+    page: 'ص. {page}',
     // pp. {start}–{end}
-    pages: '',
+    pages: 'ص. {start}–{end}',
     // {name}, {pages}
-    inDocument: '',
+    inDocument: '{name}، {pages}',
     // Document
-    document: '',
+    document: 'المستند',
   },
   source: {
     // Source
-    title: '',
+    title: 'المصدر',
     // Select a page reference in an answer to see the quoted passage and the page it comes from.
-    hint: '',
+    hint: 'اختر مرجع صفحة في إجابة لرؤية المقطع المقتبس والصفحة التي أتى منها.',
     // {name} • {pages}
-    inDocument: '',
+    inDocument: '{name} • {pages}',
     // Page {page}
-    page: '',
+    page: 'الصفحة {page}',
     // Pages {start}–{end}
-    pages: '',
+    pages: 'الصفحات {start}–{end}',
   },
 };
 

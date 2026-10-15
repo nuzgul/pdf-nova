@@ -4,92 +4,94 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/pdf-to-powerpoint.ts). Missing or '' keys fall back to English. */
 const pdfToPowerpoint: DeepPartial<WorkspaceMessages['pdf-to-powerpoint']> = {
   // Convert {pages} to PowerPoint
-  convert: '',
+  convert: 'تحويل {pages} إلى PowerPoint',
   settings: {
     // Slides
-    slides: '',
+    slides: 'الشرائح',
     // Slide content
-    content: '',
+    content: 'محتوى الشريحة',
     // Editable text
-    editable: '',
+    editable: 'نص قابل للتحرير',
     // Exact look
-    exact: '',
+    exact: 'المظهر الدقيق',
     // Text becomes text boxes you can edit, in the original size, weight and colour. Pictures, shapes and backgrounds stay as one picture behind them.
-    editableHint: '',
+    editableHint:
+      'يتحول النص إلى مربعات نص يمكنك تحريرها، بالحجم والسماكة واللون الأصليين. تبقى الصور والأشكال والخلفيات صورة واحدة خلفها.',
     // Each page becomes a picture on its slide. It looks exactly like the PDF but the text cannot be edited.
-    exactHint: '',
+    exactHint: 'تتحول كل صفحة إلى صورة على شريحتها. تبدو مطابقة تمامًا لملف PDF لكن لا يمكن تحرير النص.',
     // Slides take the size of the first page. Fonts the PDF embeds are replaced by the closest font installed with PowerPoint, so line widths can differ slightly. Charts and tables are not rebuilt as PowerPoint objects. Scanned pages need {ocr} before their text can be edited.
-    info: '',
+    info: 'تأخذ الشرائح حجم الصفحة الأولى. تُستبدل الخطوط المضمّنة في PDF بأقرب خط مثبّت مع PowerPoint، لذلك قد تختلف عروض الأسطر قليلًا. لا تُعاد بناء المخططات والجداول ككائنات PowerPoint. تحتاج الصفحات الممسوحة ضوئيًا إلى {ocr} قبل أن يمكن تحرير نصها.',
   },
   errors: {
     // The presentation could not be verified, so it was not saved.
-    outputInvalid: '',
+    outputInvalid: 'تعذّر التحقق من العرض التقديمي، لذلك لم يُحفظ.',
   },
   steps: {
     // Building slide {slide} of {total}…
-    building: '',
+    building: 'جارٍ إنشاء الشريحة {slide} من {total}…',
   },
   result: {
     // {slides} • {textBoxes}
-    detail: '',
+    detail: '{slides} • {textBoxes}',
     slides: {
       // zero: {count} slides
-      zero: '',
+      zero: '{count} شريحة',
       // one: {count} slide
-      one: '',
+      one: 'شريحة واحدة',
       // two: {count} slides
-      two: '',
+      two: 'شريحتان',
       // few: {count} slides
-      few: '',
+      few: '{count} شرائح',
       // many: {count} slides
-      many: '',
+      many: '{count} شريحة',
       // other: {count} slides
-      other: '',
+      other: '{count} شريحة',
     },
     textBoxes: {
       // zero: {count} text boxes
-      zero: '',
+      zero: '{count} مربع نص',
       // one: {count} text box
-      one: '',
+      one: 'مربع نص واحد',
       // two: {count} text boxes
-      two: '',
+      two: 'مربعا نص',
       // few: {count} text boxes
-      few: '',
+      few: '{count} مربعات نص',
       // many: {count} text boxes
-      many: '',
+      many: '{count} مربع نص',
       // other: {count} text boxes
-      other: '',
+      other: '{count} مربع نص',
     },
     imageOnly: {
       // zero: Pages {pages} had no editable text and are kept as pictures. For scans, run {ocr} first.
-      zero: '',
+      zero: 'لا تحتوي الصفحات {pages} على نص قابل للتحرير وتم الاحتفاظ بها كصور. للصفحات الممسوحة ضوئيًا، شغّل {ocr} أولًا.',
       // one: Page {pages} had no editable text and is kept as a picture. For scans, run {ocr} first.
-      one: '',
+      one: 'لا تحتوي الصفحة {pages} على نص قابل للتحرير وتم الاحتفاظ بها كصورة. للصفحات الممسوحة ضوئيًا، شغّل {ocr} أولًا.',
       // two: Pages {pages} had no editable text and are kept as pictures. For scans, run {ocr} first.
-      two: '',
+      two: 'لا تحتوي الصفحتان {pages} على نص قابل للتحرير وتم الاحتفاظ بهما كصورتين. للصفحات الممسوحة ضوئيًا، شغّل {ocr} أولًا.',
       // few: Pages {pages} had no editable text and are kept as pictures. For scans, run {ocr} first.
-      few: '',
+      few: 'لا تحتوي الصفحات {pages} على نص قابل للتحرير وتم الاحتفاظ بها كصور. للصفحات الممسوحة ضوئيًا، شغّل {ocr} أولًا.',
       // many: Pages {pages} had no editable text and are kept as pictures. For scans, run {ocr} first.
-      many: '',
+      many: 'لا تحتوي الصفحات {pages} على نص قابل للتحرير وتم الاحتفاظ بها كصور. للصفحات الممسوحة ضوئيًا، شغّل {ocr} أولًا.',
       // other: Pages {pages} had no editable text and are kept as pictures. For scans, run {ocr} first.
-      other: '',
+      other:
+        'لا تحتوي الصفحات {pages} على نص قابل للتحرير وتم الاحتفاظ بها كصور. للصفحات الممسوحة ضوئيًا، شغّل {ocr} أولًا.',
     },
   },
   outline: {
     // Slide outline
-    title: '',
+    title: 'مخطط الشرائح',
     // {width} × {height} slides
-    size: '',
+    size: 'شرائح {width} × {height}',
     // Slide {slide}
-    slide: '',
+    slide: 'الشريحة {slide}',
     // Picture only
-    pictureOnly: '',
+    pictureOnly: 'صورة فقط',
     // Converted by the server; open the presentation to review it.
-    server: '',
+    server: 'حوّله الخادم؛ افتح العرض التقديمي لمراجعته.',
     // Every slide is a picture of its page.
-    exactDone: '',
+    exactDone: 'كل شريحة هي صورة لصفحتها.',
     // After conversion, the text boxes on the first slides are listed here so you can check them.
-    empty: '',
+    empty: 'بعد التحويل، تُعرض هنا مربعات النص في الشرائح الأولى لتتحقق منها.',
   },
 };
 

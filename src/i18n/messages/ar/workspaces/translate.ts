@@ -4,144 +4,146 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/translate.ts). Missing or '' keys fall back to English. */
 const translate: DeepPartial<WorkspaceMessages['translate']> = {
   // Choose a PDF
-  choose: '',
+  choose: 'اختيار ملف PDF',
   run: {
     translate: {
       // zero: Translate {count} pages into {language}
-      zero: '',
+      zero: 'ترجمة {count} صفحة إلى {language}',
       // one: Translate {count} page into {language}
-      one: '',
+      one: 'ترجمة صفحة واحدة إلى {language}',
       // two: Translate {count} pages into {language}
-      two: '',
+      two: 'ترجمة صفحتين إلى {language}',
       // few: Translate {count} pages into {language}
-      few: '',
+      few: 'ترجمة {count} صفحات إلى {language}',
       // many: Translate {count} pages into {language}
-      many: '',
+      many: 'ترجمة {count} صفحة إلى {language}',
       // other: Translate {count} pages into {language}
-      other: '',
+      other: 'ترجمة {count} صفحة إلى {language}',
     },
     // Translate again
-    again: '',
+    again: 'ترجمة مرة أخرى',
     // Continue translating
-    continue: '',
+    continue: 'متابعة الترجمة',
     progress: {
       // zero: Translated {done} of {count} pages…
-      zero: '',
+      zero: 'تمت ترجمة {done} من {count} صفحة…',
       // one: Translated {done} of {count} page…
-      one: '',
+      one: 'تمت ترجمة {done} من صفحة واحدة…',
       // two: Translated {done} of {count} pages…
-      two: '',
+      two: 'تمت ترجمة {done} من صفحتين…',
       // few: Translated {done} of {count} pages…
-      few: '',
+      few: 'تمت ترجمة {done} من {count} صفحات…',
       // many: Translated {done} of {count} pages…
-      many: '',
+      many: 'تمت ترجمة {done} من {count} صفحة…',
       // other: Translated {done} of {count} pages…
-      other: '',
+      other: 'تمت ترجمة {done} من {count} صفحة…',
     },
   },
   settings: {
     // Translation settings
-    title: '',
+    title: 'إعدادات الترجمة',
     // Translate into
-    into: '',
+    into: 'الترجمة إلى',
     // Translate from
-    from: '',
+    from: 'الترجمة من',
     // Detect automatically
-    auto: '',
+    auto: 'اكتشاف تلقائي',
     // Pages
-    pages: '',
+    pages: 'الصفحات',
     // Pages to translate
-    pagesToTranslate: '',
+    pagesToTranslate: 'الصفحات المراد ترجمتها',
     // All pages ({count})
-    allPages: '',
+    allPages: 'جميع الصفحات ({count})',
     // All pages
-    allPagesNoCount: '',
+    allPagesNoCount: 'جميع الصفحات',
     // Custom range
-    range: '',
+    range: 'نطاق مخصص',
     // Page range
-    rangeLabel: '',
+    rangeLabel: 'نطاق الصفحات',
     // e.g. 1-{end}
-    rangeExample: '',
+    rangeExample: 'مثل 1-{end}',
     // e.g. 1
-    rangeExampleOne: '',
+    rangeExampleOne: 'مثل 1',
     // Pages {pages}
-    rangeHint: '',
+    rangeHint: 'الصفحات {pages}',
     // {pages} with text • {characters}
-    withText: '',
+    withText: '{pages} تحتوي على نص • {characters}',
     pagesWithText: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     characters: {
       // zero: {count} characters
-      zero: '',
+      zero: '{count} حرف',
       // one: {count} character
-      one: '',
+      one: 'حرف واحد',
       // two: {count} characters
-      two: '',
+      two: 'حرفان',
       // few: {count} characters
-      few: '',
+      few: '{count} أحرف',
       // many: {count} characters
-      many: '',
+      many: '{count} حرفًا',
       // other: {count} characters
-      other: '',
+      other: '{count} حرف',
     },
     // The text is read in your browser. Only that text — not the file — is sent to our AI provider (Anthropic) to translate it. Headings, paragraphs and lists are kept; the page layout, pictures and tables are not recreated. Machine translation can be wrong: have important documents checked by a qualified translator.
-    privacy: '',
+    privacy:
+      'يُقرأ النص في متصفحك. لا يُرسل إلى مزوّد الذكاء الاصطناعي لدينا (Anthropic) إلا ذلك النص — وليس الملف — لترجمته. تُحفظ العناوين والفقرات والقوائم؛ ولا يُعاد إنشاء تخطيط الصفحة والصور والجداول. قد تكون الترجمة الآلية خاطئة: اعرض المستندات المهمة على مترجم مؤهل لمراجعتها.',
   },
   notices: {
     // {message} The pages already translated are kept — select “Continue translating” to finish.
-    partial: '',
+    partial: '{message} تم الاحتفاظ بالصفحات المترجمة بالفعل — اختر «متابعة الترجمة» للإنهاء.',
     // The text of this PDF could not be read.
-    unreadable: '',
+    unreadable: 'تعذّرت قراءة نص ملف PDF هذا.',
     // No selectable text was found — these pages look like scans. Run {ocr} first, then translate the result.
-    scanned: '',
+    scanned:
+      'لم يُعثر على نص قابل للتحديد — تبدو هذه الصفحات ممسوحة ضوئيًا. شغّل {ocr} أولًا، ثم ترجم النتيجة.',
     // OCR PDF
-    scannedLink: '',
+    scannedLink: 'OCR لملف PDF',
   },
   done: {
     // Translated into {language}
-    into: '',
+    into: 'تمت الترجمة إلى {language}',
     // Translated from {source} into {language}
-    fromInto: '',
+    fromInto: 'تمت الترجمة من {source} إلى {language}',
     // Download Word
-    downloadWord: '',
+    downloadWord: 'تنزيل ملف Word',
     // Download text
-    downloadText: '',
+    downloadText: 'تنزيل النص',
     // Copy
-    copy: '',
+    copy: 'نسخ',
     // Copied
-    copied: '',
+    copied: 'تم النسخ',
     // Translation ({language})
-    docxTitle: '',
+    docxTitle: 'الترجمة ({language})',
   },
   review: {
     // Side-by-side review
-    title: '',
+    title: 'مراجعة جنبًا إلى جنب',
     // Reading the text on this device… {percent}%
-    reading: '',
+    reading: 'جارٍ قراءة النص على هذا الجهاز… {percent}%',
     // Nothing to show.
-    nothing: '',
+    nothing: 'لا يوجد ما يُعرض.',
     // Page {page}
-    page: '',
+    page: 'الصفحة {page}',
     // Original
-    original: '',
+    original: 'الأصل',
     // No text on this page.
-    noText: '',
+    noText: 'لا يوجد نص في هذه الصفحة.',
     // Translating…
-    translating: '',
+    translating: 'جارٍ الترجمة…',
     // The translation appears here.
-    waiting: '',
+    waiting: 'تظهر الترجمة هنا.',
   },
 };
 

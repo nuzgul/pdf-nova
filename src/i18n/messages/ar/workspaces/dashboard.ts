@@ -5,197 +5,198 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const dashboard: DeepPartial<WorkspaceMessages['dashboard']> = {
   meta: {
     // Dashboard
-    title: '',
+    title: 'لوحة التحكم',
     // Your PDF NOVA workspace: recent tools, files open in this tab and quick actions.
-    description: '',
+    description:
+      'مساحة عمل PDF NOVA الخاصة بك: الأدوات المستخدمة مؤخرًا والملفات المفتوحة في علامة التبويب هذه والإجراءات السريعة.',
   },
   // Workspace • This device
-  eyebrow: '',
+  eyebrow: 'مساحة العمل • هذا الجهاز',
   // Your PDF workspace
-  heading: '',
+  heading: 'مساحة عمل PDF الخاصة بك',
   toolsReady: {
     // zero: {count} in-browser tools ready • {zero} of your files uploaded by them
-    zero: '',
+    zero: '{count} أداة جاهزة في المتصفح • {zero} من ملفاتك مرفوعة بواسطتها',
     // one: {count} in-browser tool ready • {zero} of your files uploaded by it
-    one: '',
+    one: 'أداة واحدة جاهزة في المتصفح • {zero} من ملفاتك مرفوعة بواسطتها',
     // two: {count} in-browser tools ready • {zero} of your files uploaded by them
-    two: '',
+    two: 'أداتان جاهزتان في المتصفح • {zero} من ملفاتك مرفوعة بواسطتهما',
     // few: {count} in-browser tools ready • {zero} of your files uploaded by them
-    few: '',
+    few: '{count} أدوات جاهزة في المتصفح • {zero} من ملفاتك مرفوعة بواسطتها',
     // many: {count} in-browser tools ready • {zero} of your files uploaded by them
-    many: '',
+    many: '{count} أداة جاهزة في المتصفح • {zero} من ملفاتك مرفوعة بواسطتها',
     // other: {count} in-browser tools ready • {zero} of your files uploaded by them
-    other: '',
+    other: '{count} أداة جاهزة في المتصفح • {zero} من ملفاتك مرفوعة بواسطتها',
   },
   // 0 bytes
-  zeroBytes: '',
+  zeroBytes: '0 بايت',
   // How files are handled
-  howFilesAreHandled: '',
+  howFilesAreHandled: 'كيف تُعالَج الملفات',
   // Settings
-  settings: '',
+  settings: 'الإعدادات',
   // Workspace status
-  status: '',
+  status: 'حالة مساحة العمل',
   // Browser tools
-  browserTools: '',
+  browserTools: 'أدوات المتصفح',
   // ready
-  ready: '',
+  ready: 'جاهزة',
   // Run on this device
-  runOnDevice: '',
+  runOnDevice: 'تعمل على هذا الجهاز',
   // • no upload
-  noUpload: '',
+  noUpload: '• بلا رفع',
   // Cloud services
-  cloudServices: '',
+  cloudServices: 'الخدمات السحابية',
   // of {total} on
-  servicesOn: '',
+  servicesOn: 'من {total} مفعّلة',
   // Cloud service status
-  serviceStatus: '',
+  serviceStatus: 'حالة الخدمات السحابية',
   capabilities: {
     // Office
-    conversion: '',
+    conversion: 'Office',
     // OCR
-    ocr: '',
+    ocr: 'OCR',
     // AI
-    ai: '',
+    ai: 'الذكاء الاصطناعي',
     // Security
-    'pdf-security': '',
+    'pdf-security': 'الأمان',
     // Repair
-    repair: '',
+    repair: 'الإصلاح',
     // Signing
-    signing: '',
+    signing: 'التوقيع',
   },
   // (configured)
-  configured: '',
+  configured: '(مُعدّة)',
   // (not configured)
-  notConfigured: '',
+  notConfigured: '(غير مُعدّة)',
   // Plan
-  plan: '',
+  plan: 'الخطة',
   // Free
-  free: '',
+  free: 'مجانية',
   // No account needed •
-  noAccountNeeded: '',
+  noAccountNeeded: 'لا حاجة إلى حساب •',
   // Compare plans
-  comparePlans: '',
+  comparePlans: 'مقارنة الخطط',
   // Quick actions:
-  quickActions: '',
+  quickActions: 'إجراءات سريعة:',
   actions: {
     // Images to PDF
-    imagesToPdf: '',
+    imagesToPdf: 'تحويل الصور إلى PDF',
     // Combine files
-    combine: '',
+    combine: 'دمج الملفات',
     // Shrink a PDF
-    shrink: '',
+    shrink: 'تصغير حجم ملف PDF',
     // Clean metadata
-    cleanMetadata: '',
+    cleanMetadata: 'تنظيف البيانات الوصفية',
   },
   // Popular tools
-  popularTools: '',
+  popularTools: 'الأدوات الشائعة',
   // • All run in your browser
-  allInBrowser: '',
+  allInBrowser: '• كلها تعمل في متصفحك',
   // Explore all {count} tools
-  exploreAll: '',
+  exploreAll: 'استكشاف جميع الأدوات ({count})',
   // Tool categories
-  categoriesLabel: '',
+  categoriesLabel: 'فئات الأدوات',
   categoryTools: {
     // zero: {count} tools • {ready} ready
-    zero: '',
+    zero: '{count} أداة • {ready} جاهزة',
     // one: {count} tool • {ready} ready
-    one: '',
+    one: 'أداة واحدة • {ready} جاهزة',
     // two: {count} tools • {ready} ready
-    two: '',
+    two: 'أداتان • {ready} جاهزة',
     // few: {count} tools • {ready} ready
-    few: '',
+    few: '{count} أدوات • {ready} جاهزة',
     // many: {count} tools • {ready} ready
-    many: '',
+    many: '{count} أداة • {ready} جاهزة',
     // other: {count} tools • {ready} ready
-    other: '',
+    other: '{count} أداة • {ready} جاهزة',
   },
   dropzone: {
     // In-browser engine
-    engine: '',
+    engine: 'المحرّك داخل المتصفح',
     // PDF, JPG, PNG, WebP up to {max} MB
-    accepted: '',
+    accepted: 'PDF أو JPG أو PNG أو WebP حتى {max} MB',
     // Drop a document to get started
-    title: '',
+    title: 'أفلت مستندًا للبدء',
     // Files stay in your browser — choose what to do with them next.
-    intro: '',
+    intro: 'تبقى الملفات في متصفحك — اختر ما تريد فعله بها بعد ذلك.',
     selected: {
       // zero: {count} files selected
-      zero: '',
+      zero: '{count} ملف محدد',
       // one: {count} file selected
-      one: '',
+      one: 'ملف واحد محدد',
       // two: {count} files selected
-      two: '',
+      two: 'ملفان محددان',
       // few: {count} files selected
-      few: '',
+      few: '{count} ملفات محددة',
       // many: {count} files selected
-      many: '',
+      many: '{count} ملفًا محددًا',
       // other: {count} files selected
-      other: '',
+      other: '{count} ملف محدد',
     },
     // {size} • What would you like to do?
-    whatNext: '',
+    whatNext: '{size} • ماذا تريد أن تفعل؟',
     // Mixed PDFs and images can’t go to one tool — pick files of one type.
-    mixed: '',
+    mixed: 'لا يمكن إرسال ملفات PDF وصور مختلطة إلى أداة واحدة — اختر ملفات من نوع واحد.',
     // Choose different files
-    chooseOther: '',
+    chooseOther: 'اختيار ملفات مختلفة',
     // Browse files
-    browse: '',
+    browse: 'تصفّح الملفات',
     // Please choose PDF or image files (JPG, PNG, WebP).
-    unsupported: '',
+    unsupported: 'يُرجى اختيار ملفات PDF أو صور (JPG أو PNG أو WebP).',
     // Files larger than {max} MB can’t be processed in the browser.
-    tooLarge: '',
+    tooLarge: 'لا يمكن معالجة الملفات التي يزيد حجمها على {max} MB في المتصفح.',
   },
   memory: {
     // Files in this tab
-    title: '',
+    title: 'الملفات في علامة التبويب هذه',
     files: {
       // zero: files
-      zero: '',
+      zero: 'ملف',
       // one: file
-      one: '',
+      one: 'ملف',
       // two: files
-      two: '',
+      two: 'ملفان',
       // few: files
-      few: '',
+      few: 'ملفات',
       // many: files
-      many: '',
+      many: 'ملفًا',
       // other: files
-      other: '',
+      other: 'ملف',
     },
     // {size} in memory
-    inMemory: '',
+    inMemory: '{size} في الذاكرة',
     // Not uploaded
-    notUploaded: '',
+    notUploaded: 'لم يُرفع',
   },
   recent: {
     // Recently used tools
-    title: '',
+    title: 'الأدوات المستخدمة مؤخرًا',
     // On this device
-    onDevice: '',
+    onDevice: 'على هذا الجهاز',
     // No tools used yet
-    empty: '',
+    empty: 'لم تُستخدم أي أداة بعد',
     // History is turned off
-    off: '',
+    off: 'السجل متوقف',
     // Tools you open will appear here. Only the tool name is remembered — never your files.
-    emptyHint: '',
+    emptyHint: 'تظهر هنا الأدوات التي تفتحها. يُحفظ اسم الأداة فقط — ولا تُحفظ ملفاتك أبدًا.',
     // Turn on “Remember recently used tools” in Settings to see them here.
-    offHint: '',
+    offHint: 'فعّل «تذكّر الأدوات المستخدمة مؤخرًا» في الإعدادات لعرضها هنا.',
     remembered: {
       // zero: {count} tools remembered in this browser
-      zero: '',
+      zero: '{count} أداة محفوظة في هذا المتصفح',
       // one: {count} tool remembered in this browser
-      one: '',
+      one: 'أداة واحدة محفوظة في هذا المتصفح',
       // two: {count} tools remembered in this browser
-      two: '',
+      two: 'أداتان محفوظتان في هذا المتصفح',
       // few: {count} tools remembered in this browser
-      few: '',
+      few: '{count} أدوات محفوظة في هذا المتصفح',
       // many: {count} tools remembered in this browser
-      many: '',
+      many: '{count} أداة محفوظة في هذا المتصفح',
       // other: {count} tools remembered in this browser
-      other: '',
+      other: '{count} أداة محفوظة في هذا المتصفح',
     },
     // Manage
-    manage: '',
+    manage: 'إدارة',
   },
 };
 

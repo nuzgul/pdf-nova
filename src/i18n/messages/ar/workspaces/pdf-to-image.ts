@@ -4,132 +4,132 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/pdf-to-image.ts). Missing or '' keys fall back to English. */
 const pdfToImage: DeepPartial<WorkspaceMessages['pdf-to-image']> = {
   // Select all ({count})
-  selectAll: '',
+  selectAll: 'تحديد الكل ({count})',
   // Convert {pages} to {format}
-  convert: '',
+  convert: 'تحويل {pages} إلى {format}',
   settings: {
     // Image settings
-    title: '',
+    title: 'إعدادات الصور',
     // Image format
-    formatLabel: '',
+    formatLabel: 'صيغة الصورة',
     // Target image format
-    formatHeading: '',
+    formatHeading: 'صيغة الصورة المستهدفة',
     png: {
       // PNG Lossless
-      title: '',
+      title: 'PNG بلا فقد',
       // Sharp text and line art
-      body: '',
+      body: 'نص ورسومات خطية حادة',
       // LOSSLESS
-      badge: '',
+      badge: 'بلا فقد',
     },
     jpeg: {
       // JPEG
-      title: '',
+      title: 'JPEG',
       // Smallest files for photos (quality 92%)
-      body: '',
+      body: 'أصغر الملفات للصور الفوتوغرافية (الجودة 92%)',
     },
     webp: {
       // WebP
-      title: '',
+      title: 'WebP',
       // Modern format, small and sharp
-      body: '',
+      body: 'صيغة حديثة، صغيرة وحادة',
       // ECO
-      badge: '',
+      badge: 'اقتصادي',
     },
     // Resolution
-    resolution: '',
+    resolution: 'الدقة',
     // {dpi} DPI
-    dpi: '',
+    dpi: '{dpi} DPI',
     // Screen
-    screen: '',
+    screen: 'الشاشة',
     // Documents
-    documents: '',
+    documents: 'المستندات',
     // Print
-    print: '',
+    print: 'الطباعة',
     // High detail
-    highDetail: '',
+    highDetail: 'تفاصيل عالية',
     // Pixel output (page {page})
-    pixelOutput: '',
+    pixelOutput: 'ناتج البكسل (الصفحة {page})',
     // {width} × {height} px
-    pixels: '',
+    pixels: '{width} × {height} px',
     // Very large pages are capped at about 36 megapixels to stay within browser limits.
-    capped: '',
+    capped: 'تُحدَّد الصفحات الكبيرة جدًا بنحو 36 ميغابكسل للبقاء ضمن حدود المتصفح.',
     // Transparent background
-    transparent: '',
+    transparent: 'خلفية شفافة',
     // Leave the page background transparent instead of white.
-    transparentHint: '',
+    transparentHint: 'اترك خلفية الصفحة شفافة بدلًا من البيضاء.',
     // Not available for JPEG.
-    transparentJpeg: '',
+    transparentJpeg: 'غير متاحة لصيغة JPEG.',
   },
   preview: {
     // Preview: Page {page}
-    title: '',
+    title: 'المعاينة: الصفحة {page}',
     // Click a page below to preview it
-    hint: '',
+    hint: 'انقر على صفحة أدناه لمعاينتها',
     // Preview of page {page}
-    alt: '',
+    alt: 'معاينة الصفحة {page}',
     // Select pages to convert
-    selectPages: '',
+    selectPages: 'حدّد الصفحات المراد تحويلها',
     // {selected} of {total} selected
-    selectedOf: '',
+    selectedOf: 'تم تحديد {selected} من {total}',
   },
   export: {
     // Export
-    title: '',
+    title: 'التصدير',
     // Pages to export
-    scopeLabel: '',
+    scopeLabel: 'الصفحات المراد تصديرها',
     // Export scope
-    scopeHeading: '',
+    scopeHeading: 'نطاق التصدير',
     // Selected pages ({count})
-    selected: '',
+    selected: 'الصفحات المحددة ({count})',
     // Selected pages
-    selectedNoCount: '',
+    selectedNoCount: 'الصفحات المحددة',
     // Custom page range
-    custom: '',
+    custom: 'نطاق صفحات مخصص',
     // Pages
-    rangeLabel: '',
+    rangeLabel: 'الصفحات',
     // e.g. 1-3, 5
-    rangePlaceholder: '',
+    rangePlaceholder: 'مثل 1-3, 5',
     // File naming
-    namingLabel: '',
+    namingLabel: 'تسمية الملفات',
     // Tokens {tokenName} and {tokenN} — e.g. {example}
-    namingHint: '',
+    namingHint: 'الرموز {tokenName} و{tokenN} — مثل {example}',
     // Download as one ZIP
-    zip: '',
+    zip: 'تنزيل كملف ZIP واحد',
     // Recommended for more than one page. Otherwise each image downloads separately.
-    zipHint: '',
+    zipHint: 'موصى به لأكثر من صفحة. وإلا تُنزَّل كل صورة على حدة.',
     // Images ready
-    resultTitle: '',
+    resultTitle: 'الصور جاهزة',
     // Total {size} • {images}
-    total: '',
+    total: 'الإجمالي {size} • {images}',
     images: {
       // zero: {count} images
-      zero: '',
+      zero: '{count} صورة',
       // one: {count} image
-      one: '',
+      one: 'صورة واحدة',
       // two: {count} images
-      two: '',
+      two: 'صورتان',
       // few: {count} images
-      few: '',
+      few: '{count} صور',
       // many: {count} images
-      many: '',
+      many: '{count} صورة',
       // other: {count} images
-      other: '',
+      other: '{count} صورة',
     },
     // Convert & Download ZIP ({count})
-    runZip: '',
+    runZip: 'تحويل وتنزيل ZIP ({count})',
     // Convert & Download {format}
-    run: '',
+    run: 'تحويل وتنزيل {format}',
   },
   steps: {
     // Choose at least one page to convert.
-    noPages: '',
+    noPages: 'اختر صفحة واحدة على الأقل للتحويل.',
     // Rendering page {page} ({n} of {total})…
-    rendering: '',
+    rendering: 'جارٍ تحويل الصفحة {page} إلى صورة ({n} من {total})…',
     // Packing ZIP…
-    packing: '',
+    packing: 'جارٍ تجميع ملف ZIP…',
     // Your browser could not create an image this large. Try a lower DPI.
-    tooLarge: '',
+    tooLarge: 'تعذّر على متصفحك إنشاء صورة بهذا الحجم الكبير. جرّب قيمة DPI أقل.',
   },
 };
 

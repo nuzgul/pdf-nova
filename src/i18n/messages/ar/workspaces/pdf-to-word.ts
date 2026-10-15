@@ -4,124 +4,127 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/pdf-to-word.ts). Missing or '' keys fall back to English. */
 const pdfToWord: DeepPartial<WorkspaceMessages['pdf-to-word']> = {
   // Convert {pages} to Word
-  convert: '',
+  convert: 'تحويل {pages} إلى Word',
   settings: {
     // Nothing is uploaded. Best for text documents.
-    deviceNote: '',
+    deviceNote: 'لا يُرفع أي شيء. الأفضل للمستندات النصية.',
     // Uploads the PDF to our conversion server for tables, columns and exact layout. The whole document is converted.
-    cloudNote: '',
+    cloudNote:
+      'يرفع ملف PDF إلى خادم التحويل لدينا للحصول على الجداول والأعمدة والتخطيط الدقيق. يتم تحويل المستند بأكمله.',
     // e.g. 1-{last}, {end}
-    example: '',
+    example: 'مثل 1-{last}, {end}',
     // Include images
-    images: '',
+    images: 'تضمين الصور',
     // Pictures embedded in the PDF are copied into the document in reading order.
-    imagesHint: '',
+    imagesHint: 'تُنسخ الصور المضمّنة في PDF إلى المستند بترتيب القراءة.',
     // On this device, text is rebuilt as editable paragraphs, headings, lists and bold/italic text. Tables, text colours, multi-column layouts and exact positions are not reproduced. Scanned pages need {ocr} first.
-    info: '',
+    info: 'على هذا الجهاز، يُعاد بناء النص كفقرات وعناوين وقوائم ونص غامق/مائل قابلة للتحرير. لا يتم إعادة إنتاج الجداول وألوان النصوص والتخطيطات متعددة الأعمدة والمواضع الدقيقة. تحتاج الصفحات الممسوحة ضوئيًا إلى {ocr} أولًا.',
   },
   errors: {
     // No selectable text was found — these pages look like scans. Run OCR PDF first, then convert the result to Word.
-    noText: '',
+    noText:
+      'لم يُعثر على نص قابل للتحديد — تبدو هذه الصفحات ممسوحة ضوئيًا. شغّل «OCR لملف PDF» أولًا، ثم حوّل النتيجة إلى Word.',
     // The Word file could not be verified, so it was not saved. Please try again.
-    outputInvalid: '',
+    outputInvalid: 'تعذّر التحقق من ملف Word، لذلك لم يُحفظ. يُرجى المحاولة مرة أخرى.',
   },
   steps: {
     // Rebuilding page {page} of {total}…
-    rebuilding: '',
+    rebuilding: 'جارٍ إعادة بناء الصفحة {page} من {total}…',
     // Checking the Word file…
-    checking: '',
+    checking: 'جارٍ فحص ملف Word…',
   },
   result: {
     // {pages} • {paragraphs}
-    detail: '',
+    detail: '{pages} • {paragraphs}',
     // {pages} • {paragraphs} • {images}
-    detailImages: '',
+    detailImages: '{pages} • {paragraphs} • {images}',
     paragraphs: {
       // zero: {count} paragraphs
-      zero: '',
+      zero: '{count} فقرة',
       // one: {count} paragraph
-      one: '',
+      one: 'فقرة واحدة',
       // two: {count} paragraphs
-      two: '',
+      two: 'فقرتان',
       // few: {count} paragraphs
-      few: '',
+      few: '{count} فقرات',
       // many: {count} paragraphs
-      many: '',
+      many: '{count} فقرة',
       // other: {count} paragraphs
-      other: '',
+      other: '{count} فقرة',
     },
     images: {
       // zero: {count} images
-      zero: '',
+      zero: '{count} صورة',
       // one: {count} image
-      one: '',
+      one: 'صورة واحدة',
       // two: {count} images
-      two: '',
+      two: 'صورتان',
       // few: {count} images
-      few: '',
+      few: '{count} صور',
       // many: {count} images
-      many: '',
+      many: '{count} صورة',
       // other: {count} images
-      other: '',
+      other: '{count} صورة',
     },
     scanned: {
       // zero: Pages {pages} had no selectable text. Run {ocr} first to make them editable.
-      zero: '',
+      zero: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
       // one: Page {pages} had no selectable text. Run {ocr} first to make them editable.
-      one: '',
+      one: 'لا تحتوي الصفحة {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
       // two: Pages {pages} had no selectable text. Run {ocr} first to make them editable.
-      two: '',
+      two: 'لا تحتوي الصفحتان {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لجعلهما قابلتين للتحرير.',
       // few: Pages {pages} had no selectable text. Run {ocr} first to make them editable.
-      few: '',
+      few: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
       // many: Pages {pages} had no selectable text. Run {ocr} first to make them editable.
-      many: '',
+      many: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
       // other: Pages {pages} had no selectable text. Run {ocr} first to make them editable.
-      other: '',
+      other: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
     },
     scannedPictures: {
       // zero: Pages {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
-      zero: '',
+      zero: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد (نُسخت صورها فقط). شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
       // one: Page {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
-      one: '',
+      one: 'لا تحتوي الصفحة {pages} على نص قابل للتحديد (نُسخت صورتها فقط). شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
       // two: Pages {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
-      two: '',
+      two: 'لا تحتوي الصفحتان {pages} على نص قابل للتحديد (نُسخت صورتاهما فقط). شغّل {ocr} أولًا لجعلهما قابلتين للتحرير.',
       // few: Pages {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
-      few: '',
+      few: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد (نُسخت صورها فقط). شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
       // many: Pages {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
-      many: '',
+      many: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد (نُسخت صورها فقط). شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
       // other: Pages {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
-      other: '',
+      other:
+        'لا تحتوي الصفحات {pages} على نص قابل للتحديد (نُسخت صورها فقط). شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
     },
   },
   source: {
     // Source
-    title: '',
+    title: 'المصدر',
     // Preview of page {page}
-    alt: '',
+    alt: 'معاينة الصفحة {page}',
   },
   outline: {
     // Document structure
-    title: '',
+    title: 'بنية المستند',
     // Rebuilt document structure
-    list: '',
+    list: 'بنية المستند المُعاد بناؤه',
     // H1
-    heading1: '',
+    heading1: 'H1',
     // H2
-    heading2: '',
+    heading2: 'H2',
     // ¶
-    paragraph: '',
+    paragraph: '¶',
     // •
-    bullet: '',
+    bullet: '•',
     // IMG
-    imageTag: '',
+    imageTag: 'IMG',
     // Image
-    image: '',
+    image: 'صورة',
     // … and {count} more
-    more: '',
+    more: '… و{count} أخرى',
     // Converted by the server; open the DOCX to review it.
-    server: '',
+    server: 'حوّله الخادم؛ افتح ملف DOCX لمراجعته.',
     // After conversion, the headings, paragraphs, list items and images found in the PDF are listed here.
-    empty: '',
+    empty: 'بعد التحويل، تُعرض هنا العناوين والفقرات وعناصر القوائم والصور الموجودة في ملف PDF.',
   },
 };
 

@@ -5,160 +5,160 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const watermark: DeepPartial<WorkspaceMessages['watermark']> = {
   empty: {
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
   },
   mark: {
     // Mark configuration
-    title: '',
+    title: 'إعداد العلامة',
     // Watermark type
-    type: '',
+    type: 'نوع العلامة المائية',
     // Text
-    text: '',
+    text: 'نص',
     // Image
-    image: '',
+    image: 'صورة',
   },
   text: {
     // Watermark text
-    label: '',
+    label: 'نص العلامة المائية',
     // Tokens: {n} (page number), {date}
-    hint: '',
+    hint: 'الرموز: {n} (رقم الصفحة)، {date}',
     // Ink colour
-    ink: '',
+    ink: 'لون الحبر',
     // Indigo
-    indigo: '',
+    indigo: 'نيلي',
     // Red
-    red: '',
+    red: 'أحمر',
     // Graphite
-    graphite: '',
+    graphite: 'رمادي فحمي',
     // Green
-    green: '',
+    green: 'أخضر',
   },
   presets: {
     // CONFIDENTIAL
-    confidential: '',
+    confidential: 'CONFIDENTIAL',
     // DRAFT
-    draft: '',
+    draft: 'DRAFT',
     // DO NOT COPY
-    doNotCopy: '',
+    doNotCopy: 'DO NOT COPY',
     // APPROVED
-    approved: '',
+    approved: 'APPROVED',
     // SAMPLE
-    sample: '',
+    sample: 'SAMPLE',
   },
   logo: {
     // Watermark image
-    label: '',
+    label: 'صورة العلامة المائية',
     // Chosen watermark image
-    alt: '',
+    alt: 'صورة العلامة المائية المختارة',
     // Remove watermark image
-    remove: '',
+    remove: 'إزالة صورة العلامة المائية',
     // Choose another image
-    chooseAnother: '',
+    chooseAnother: 'اختيار صورة أخرى',
     // Choose image (PNG or JPG)
-    choose: '',
+    choose: 'اختيار صورة (PNG أو JPG)',
     // Watermark image file
-    file: '',
+    file: 'ملف صورة العلامة المائية',
     // This image could not be read. Use a PNG or JPG file.
-    error: '',
+    error: 'تعذّرت قراءة هذه الصورة. استخدم ملف PNG أو JPG.',
     // PNG transparency is kept. The picture is embedded in the PDF; it is not uploaded anywhere.
-    note: '',
+    note: 'تُحفظ شفافية PNG. تُضمَّن الصورة في ملف PDF؛ ولا تُرفع إلى أي مكان.',
   },
   settings: {
     // Transparency
-    transparency: '',
+    transparency: 'الشفافية',
     // Size
-    size: '',
+    size: 'الحجم',
     // {value} pt
-    points: '',
+    points: '{value} pt',
     // {percent} of page width
-    ofPageWidth: '',
+    ofPageWidth: '{percent} من عرض الصفحة',
     // Image size
-    imageSize: '',
+    imageSize: 'حجم الصورة',
     // Angle
-    angle: '',
+    angle: 'الزاوية',
     // {label} ({angle}°)
-    anglePreset: '',
+    anglePreset: '{label} ({angle}°)',
     // Horizontal
-    horizontal: '',
+    horizontal: 'أفقي',
     // Diagonal
-    diagonal: '',
+    diagonal: 'قطري',
     // Subtle
-    subtle: '',
+    subtle: 'طفيف',
   },
   layout: {
     // Layout
-    title: '',
+    title: 'التخطيط',
     // Full repeat
-    tile: '',
+    tile: 'تكرار كامل',
     // Center
-    center: '',
+    center: 'الوسط',
     // Footer band
-    footer: '',
+    footer: 'شريط التذييل',
     // Top left
-    topLeft: '',
+    topLeft: 'أعلى اليسار',
     // Top right
-    topRight: '',
+    topRight: 'أعلى اليمين',
     // Bottom left
-    bottomLeft: '',
+    bottomLeft: 'أسفل اليسار',
     // Bottom right
-    bottomRight: '',
+    bottomRight: 'أسفل اليمين',
   },
   scope: {
     // Application scope
-    title: '',
+    title: 'نطاق التطبيق',
     // Pages
-    label: '',
+    label: 'الصفحات',
     // All pages
-    all: '',
+    all: 'جميع الصفحات',
     // All pages ({count})
-    allWithCount: '',
+    allWithCount: 'جميع الصفحات ({count})',
     // Same watermark on every page
-    allBody: '',
+    allBody: 'العلامة المائية نفسها على كل صفحة',
     // First page only
-    first: '',
+    first: 'الصفحة الأولى فقط',
     // Cover page
-    firstBody: '',
+    firstBody: 'صفحة الغلاف',
     // Custom pages
-    custom: '',
+    custom: 'صفحات مخصصة',
     // e.g. 2-17
-    customBody: '',
+    customBody: 'مثل 2-17',
     // Pages
-    pages: '',
+    pages: 'الصفحات',
     // e.g. 1-5, 8
-    pagesPlaceholder: '',
+    pagesPlaceholder: 'مثل 1-5, 8',
   },
   export: {
     // Export
-    title: '',
+    title: 'التصدير',
     // The watermark is drawn into each page's content, so it prints and appears in every PDF reader.
-    note: '',
+    note: 'تُرسم العلامة المائية داخل محتوى كل صفحة، لذلك تُطبع وتظهر في كل برامج عرض PDF.',
     // A picture is stored once in the file and reused on every page.
-    noteImage: '',
+    noteImage: 'تُخزَّن الصورة مرة واحدة في الملف وتُعاد استخدامها في كل صفحة.',
     // Add Watermark & Download
-    run: '',
+    run: 'إضافة علامة مائية والتنزيل',
   },
   steps: {
     // Enter the watermark text.
-    needsText: '',
+    needsText: 'أدخل نص العلامة المائية.',
     // Choose the watermark image.
-    needsImage: '',
+    needsImage: 'اختر صورة العلامة المائية.',
     // Reading file…
-    reading: '',
+    reading: 'جارٍ قراءة الملف…',
     // Stamping {pages}…
-    stamping: '',
+    stamping: 'جارٍ وضع العلامة المائية على {pages}…',
     pages: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتين',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
   },
 };

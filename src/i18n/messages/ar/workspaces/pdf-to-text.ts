@@ -5,49 +5,49 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const pdfToText: DeepPartial<WorkspaceMessages['pdf-to-text']> = {
   format: {
     // Output format
-    title: '',
+    title: 'صيغة المخرجات',
     // Format
-    label: '',
+    label: 'الصيغة',
     // Plain text
-    plain: '',
+    plain: 'نص عادي',
     // Markdown
-    markdown: '',
+    markdown: 'Markdown',
     // Mark page breaks
-    pageBreaks: '',
+    pageBreaks: 'تمييز فواصل الصفحات',
     // Adds a separator before each page.
-    pageBreaksHint: '',
+    pageBreaksHint: 'يضيف فاصلًا قبل كل صفحة.',
     // Headings are detected from larger font sizes; bullets are converted to lists.
-    markdownHint: '',
+    markdownHint: 'تُكتشف العناوين من أحجام الخطوط الأكبر؛ وتتحول النقاط إلى قوائم.',
   },
   // The text could not be extracted from this PDF.
-  failed: '',
+  failed: 'تعذّر استخراج النص من ملف PDF هذا.',
   // This PDF looks like a scan — its pages are images. Use OCR PDF to recognise the text first.
-  noText: '',
+  noText: 'يبدو أن ملف PDF هذا مسح ضوئي — صفحاته عبارة عن صور. استخدم «OCR لملف PDF» للتعرّف على النص أولًا.',
   result: {
     // Extracted text
-    title: '',
+    title: 'النص المستخرج',
     // {pages} • {words}
-    summary: '',
+    summary: '{pages} • {words}',
     words: {
       // zero: {count} words
-      zero: '',
+      zero: '{count} كلمة',
       // one: {count} word
-      one: '',
+      one: 'كلمة واحدة',
       // two: {count} words
-      two: '',
+      two: 'كلمتان',
       // few: {count} words
-      few: '',
+      few: '{count} كلمات',
       // many: {count} words
-      many: '',
+      many: '{count} كلمة',
       // other: {count} words
-      other: '',
+      other: '{count} كلمة',
     },
     // Copy text
-    copy: '',
+    copy: 'نسخ النص',
     // Copied
-    copied: '',
+    copied: 'تم النسخ',
     // Download .{ext}
-    download: '',
+    download: 'تنزيل .{ext}',
   },
 };
 

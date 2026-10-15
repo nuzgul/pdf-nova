@@ -5,195 +5,196 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const compress: DeepPartial<WorkspaceMessages['compress']> = {
   empty: {
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
   },
   // Compress & Download
-  run: '',
+  run: 'ضغط وتنزيل',
   // Compress PDF
-  runPanel: '',
+  runPanel: 'ضغط ملف PDF',
   presets: {
     // Target optimization presets
-    heading: '',
+    heading: 'إعدادات مسبقة لهدف التحسين',
     // Compression level
-    label: '',
+    label: 'مستوى الضغط',
     // Image size cap
-    imageCap: '',
+    imageCap: 'الحد الأقصى لحجم الصورة',
     // JPEG quality
-    jpegQuality: '',
+    jpegQuality: 'جودة JPEG',
     // {value} px
-    px: '',
+    px: '{value} px',
     max: {
       // Maximum Compression
-      title: '',
+      title: 'أقصى ضغط',
       // Smallest file for email and web uploads.
-      body: '',
+      body: 'أصغر ملف للبريد الإلكتروني ورفع الملفات على الويب.',
       // SMALLEST
-      badge: '',
+      badge: 'الأصغر',
     },
     balanced: {
       // Recommended Balance
-      title: '',
+      title: 'التوازن الموصى به',
       // Clear text and good-looking images for sharing.
-      body: '',
+      body: 'نص واضح وصور جيدة المظهر للمشاركة.',
       // RECOMMENDED
-      badge: '',
+      badge: 'موصى به',
     },
     high: {
       // High Quality (Print)
-      title: '',
+      title: 'جودة عالية (للطباعة)',
       // Keeps images crisp for printing.
-      body: '',
+      body: 'يحافظ على حدة الصور للطباعة.',
       // PRINT
-      badge: '',
+      badge: 'للطباعة',
     },
     custom: {
       // Custom Fine-Tuning
-      title: '',
+      title: 'ضبط دقيق مخصص',
       // Choose image resolution and JPEG quality.
-      body: '',
+      body: 'اختر دقة الصور وجودة JPEG.',
       // EXPERT
-      badge: '',
+      badge: 'للخبراء',
     },
   },
   images: {
     // Image optimisation
-    title: '',
+    title: 'تحسين الصور',
     // In browser
-    local: '',
+    local: 'في المتصفح',
     // Image resolution cap
-    cap: '',
+    cap: 'الحد الأقصى لدقة الصورة',
     // 800 (smaller)
-    capMin: '',
+    capMin: '800 (أصغر)',
     // 4000 (sharper)
-    capMax: '',
+    capMax: '4000 (أوضح)',
     // Text and vector graphics are never rasterised.
-    note: '',
+    note: 'لا يتم تحويل النص والرسومات المتجهة إلى صور نقطية أبدًا.',
   },
   cleanup: {
     // Structural clean-up
-    title: '',
+    title: 'تنظيف البنية',
     // Remove embedded thumbnails
-    thumbnails: '',
+    thumbnails: 'إزالة الصور المصغّرة المضمّنة',
     // Readers generate previews on the fly.
-    thumbnailsHint: '',
+    thumbnailsHint: 'تنشئ برامج العرض المعاينات عند الحاجة.',
     // Remove editor data
-    editorData: '',
+    editorData: 'إزالة بيانات المحرّر',
     // Drops private application data (PieceInfo) left by design tools.
-    editorDataHint: '',
+    editorDataHint: 'يحذف بيانات التطبيق الخاصة (PieceInfo) التي تتركها أدوات التصميم.',
     // Remove metadata
-    metadata: '',
+    metadata: 'إزالة البيانات الوصفية',
     // Clears author, title and dates.
-    metadataHint: '',
+    metadataHint: 'يمسح المؤلف والعنوان والتواريخ.',
   },
   comparison: {
     // Visual comparison
-    title: '',
+    title: 'مقارنة مرئية',
     // Page {page}
-    page: '',
+    page: 'الصفحة {page}',
     // Compress to compare the result with the original.
-    hint: '',
+    hint: 'اضغط الملف لمقارنة النتيجة بالأصل.',
     // Original page
-    originalPage: '',
+    originalPage: 'الصفحة الأصلية',
     // Compressed page
-    compressedPage: '',
+    compressedPage: 'الصفحة المضغوطة',
     // Original
-    original: '',
+    original: 'الأصلي',
     // Compressed
-    compressed: '',
+    compressed: 'المضغوط',
     // Compare original and compressed
-    slider: '',
+    slider: 'قارن بين الأصلي والمضغوط',
   },
   breakdown: {
     // Size breakdown
-    title: '',
+    title: 'تفصيل الحجم',
     // Before → after
-    after: '',
+    after: 'قبل ← بعد',
     // Current
-    current: '',
+    current: 'الحالي',
     // Analysing…
-    analysing: '',
+    analysing: 'جارٍ التحليل…',
     // Open a PDF to see what takes up space.
-    empty: '',
+    empty: 'افتح ملف PDF لمعرفة ما الذي يشغل المساحة.',
     // Images
-    images: '',
+    images: 'الصور',
     // Fonts
-    fonts: '',
+    fonts: 'الخطوط',
     // Text, vectors & structure
-    other: '',
+    other: 'النص والمتجهات والبنية',
     // {label} ({percent})
-    row: '',
+    row: '{label} ({percent})',
     // {images} across {pages}.
-    contents: '',
+    contents: '{images} في {pages}.',
     imageCount: {
       // zero: {count} images
-      zero: '',
+      zero: '{count} صورة',
       // one: {count} image
-      one: '',
+      one: 'صورة واحدة',
       // two: {count} images
-      two: '',
+      two: 'صورتين',
       // few: {count} images
-      few: '',
+      few: '{count} صور',
       // many: {count} images
-      many: '',
+      many: '{count} صورة',
       // other: {count} images
-      other: '',
+      other: '{count} صورة',
     },
     pageCount: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتين',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
   },
   result: {
     // Result
-    title: '',
+    title: 'النتيجة',
     // {percent} smaller
-    smaller: '',
+    smaller: 'أصغر بنسبة {percent}',
     optimised: {
       // zero: {done} of {count} images optimised.
-      zero: '',
+      zero: 'تم تحسين {done} من أصل {count} صورة.',
       // one: {done} of {count} image optimised.
-      one: '',
+      one: 'تم تحسين {done} من أصل صورة واحدة.',
       // two: {done} of {count} images optimised.
-      two: '',
+      two: 'تم تحسين {done} من أصل صورتين.',
       // few: {done} of {count} images optimised.
-      few: '',
+      few: 'تم تحسين {done} من أصل {count} صور.',
       // many: {done} of {count} images optimised.
-      many: '',
+      many: 'تم تحسين {done} من أصل {count} صورة.',
       // other: {done} of {count} images optimised.
-      other: '',
+      other: 'تم تحسين {done} من أصل {count} صورة.',
     },
     // This PDF is already well optimised
-    notSmaller: '',
+    notSmaller: 'ملف PDF هذا محسَّن بشكل جيد بالفعل',
     // We couldn't make it smaller with these settings, so we didn't create a new file. Try {max} or a lower resolution cap.
-    notSmallerBody: '',
+    notSmallerBody:
+      'لم نتمكن من تصغيره بهذه الإعدادات، لذلك لم ننشئ ملفًا جديدًا. جرّب {max} أو خفّض حد دقة الصور.',
     // Try other settings
-    tryOther: '',
+    tryOther: 'جرّب إعدادات أخرى',
     // Size reduction
-    sizeReduction: '',
+    sizeReduction: 'مقدار التصغير',
     // Original {size}
-    original: '',
+    original: 'الأصلي {size}',
     // Result {size}
-    resultSize: '',
+    resultSize: 'النتيجة {size}',
     // unchanged
-    unchanged: '',
+    unchanged: 'دون تغيير',
   },
   steps: {
     // Reading file…
-    reading: '',
+    reading: 'جارٍ قراءة الملف…',
     // Optimising images and structure…
-    optimising: '',
+    optimising: 'جارٍ تحسين الصور والبنية…',
     // Checking result…
-    checking: '',
+    checking: 'جارٍ فحص النتيجة…',
   },
 };
 

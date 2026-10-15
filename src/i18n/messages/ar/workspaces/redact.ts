@@ -5,199 +5,201 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const redact: DeepPartial<WorkspaceMessages['redact']> = {
   toolbar: {
     // Clear all marks
-    clearAll: '',
+    clearAll: 'مسح جميع العلامات',
     // Redact & Download
-    apply: '',
+    apply: 'تنقيح وتنزيل',
     applyPages: {
       // zero: Redact {count} pages & Download
-      zero: '',
+      zero: 'تنقيح {count} صفحة والتنزيل',
       // one: Redact {count} page & Download
-      one: '',
+      one: 'تنقيح صفحة واحدة والتنزيل',
       // two: Redact {count} pages & Download
-      two: '',
+      two: 'تنقيح صفحتين والتنزيل',
       // few: Redact {count} pages & Download
-      few: '',
+      few: 'تنقيح {count} صفحات والتنزيل',
       // many: Redact {count} pages & Download
-      many: '',
+      many: 'تنقيح {count} صفحة والتنزيل',
       // other: Redact {count} pages & Download
-      other: '',
+      other: 'تنقيح {count} صفحة والتنزيل',
     },
   },
   find: {
     // Find & mark
-    title: '',
+    title: 'بحث ووضع علامات',
     // Text to find
-    label: '',
+    label: 'النص المراد البحث عنه',
     // Name, number, phrase…
-    placeholder: '',
+    placeholder: 'اسم أو رقم أو عبارة…',
     // Find
-    button: '',
+    button: 'بحث',
     // Detect
-    detect: '',
+    detect: 'اكتشاف',
     presets: {
       // Email addresses
-      email: '',
+      email: 'عناوين البريد الإلكتروني',
       // Phone numbers
-      phone: '',
+      phone: 'أرقام الهواتف',
       // Card numbers
-      card: '',
+      card: 'أرقام البطاقات',
     },
     // “{text}”
-    quoted: '',
+    quoted: '«{text}»',
     // {label}: page {page} of {total}…
-    searching: '',
+    searching: '{label}: الصفحة {page} من {total}…',
     matches: {
       // zero: {count} matches
-      zero: '',
+      zero: '{count} تطابق',
       // one: {count} match
-      one: '',
+      one: 'تطابق واحد',
       // two: {count} matches
-      two: '',
+      two: 'تطابقان',
       // few: {count} matches
-      few: '',
+      few: '{count} تطابقات',
       // many: {count} matches
-      many: '',
+      many: '{count} تطابقًا',
       // other: {count} matches
-      other: '',
+      other: '{count} تطابق',
     },
     // Matches
-    listLabel: '',
+    listLabel: 'التطابقات',
     // Select none
-    selectNone: '',
+    selectNone: 'إلغاء تحديد الكل',
     // Select all
-    selectAll: '',
+    selectAll: 'تحديد الكل',
     // Nothing found in the PDF’s text. Scanned pages have no text: draw boxes on them instead.
-    nothingFound: '',
+    nothingFound:
+      'لم يُعثر على شيء في نص ملف PDF. لا تحتوي الصفحات الممسوحة ضوئيًا على نص: ارسم مربعات عليها بدلًا من ذلك.',
     // Page {page}
-    matchPage: '',
+    matchPage: 'الصفحة {page}',
     markMatches: {
       // zero: Mark {count} matches
-      zero: '',
+      zero: 'وضع علامة على {count} تطابق',
       // one: Mark {count} match
-      one: '',
+      one: 'وضع علامة على تطابق واحد',
       // two: Mark {count} matches
-      two: '',
+      two: 'وضع علامة على تطابقين',
       // few: Mark {count} matches
-      few: '',
+      few: 'وضع علامة على {count} تطابقات',
       // many: Mark {count} matches
-      many: '',
+      many: 'وضع علامة على {count} تطابقًا',
       // other: Mark {count} matches
-      other: '',
+      other: 'وضع علامة على {count} تطابق',
     },
     // Mark selected
-    markSelected: '',
+    markSelected: 'وضع علامة على المحدد',
     // Dismiss
-    dismiss: '',
+    dismiss: 'إغلاق',
     // Check every match on the page before redacting. You can also drag on the page to mark any area.
-    hint: '',
+    hint: 'تحقق من كل تطابق في الصفحة قبل التنقيح. يمكنك أيضًا السحب على الصفحة لتحديد أي منطقة.',
   },
   page: {
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
     // Opening PDF…
-    opening: '',
+    opening: 'جارٍ فتح PDF…',
     // Drag on the page to mark an area
-    dragHint: '',
+    dragHint: 'اسحب على الصفحة لتحديد منطقة',
     // Page {page}: drag to mark an area for redaction
-    stage: '',
+    stage: 'الصفحة {page}: اسحب لتحديد منطقة للتنقيح',
     // Remove mark {number}
-    removeMark: '',
+    removeMark: 'إزالة العلامة {number}',
     // Remove mark {number} ({label})
-    removeMarkNamed: '',
+    removeMarkNamed: 'إزالة العلامة {number} ({label})',
   },
   apply: {
     // Apply
-    title: '',
+    title: 'تطبيق',
     // Pages with marks are rebuilt as images with the marked areas painted black, so the text, images and drawings under them are deleted from the file. Their remaining text stops being selectable (run OCR PDF afterwards if you need it searchable). Other pages are not changed.
-    explain: '',
+    explain:
+      'تُعاد بنية الصفحات التي عليها علامات كصور تُطلى فيها المناطق المحددة باللون الأسود، وبذلك تُحذف النصوص والصور والرسومات الموجودة تحتها من الملف. ويصبح النص المتبقي فيها غير قابل للتحديد (شغّل «OCR لملف PDF» بعد ذلك إذا احتجت إلى جعله قابلًا للبحث). أما الصفحات الأخرى فلا تتغير.',
     // Quality of redacted pages
-    quality: '',
+    quality: 'جودة الصفحات المنقّحة',
     // Resolution
-    resolution: '',
+    resolution: 'الدقة',
     // {value} DPI
-    dpi: '',
+    dpi: '{value} DPI',
     // Remove title, author and other properties
-    removeMetadata: '',
+    removeMetadata: 'إزالة العنوان والمؤلف وسائر الخصائص',
     // Bookmarks, attachments, form fields and scripts are always removed.
-    removeMetadataHint: '',
+    removeMetadataHint: 'تُزال دائمًا الإشارات المرجعية والمرفقات وحقول النماذج والنصوص البرمجية.',
   },
   steps: {
     // Mark at least one area to redact.
-    noMarks: '',
+    noMarks: 'حدّد منطقة واحدة على الأقل للتنقيح.',
     // Flattening page {page} ({index} of {total})…
-    flattening: '',
+    flattening: 'جارٍ تسطيح الصفحة {page} ({index} من {total})…',
     // Rebuilding the document…
-    rebuilding: '',
+    rebuilding: 'جارٍ إعادة بناء المستند…',
     // Checking that nothing is left…
-    checking: '',
+    checking: 'جارٍ التحقق من عدم بقاء أي شيء…',
     // The redacted file could not be verified, so it was not saved.
-    verifyFailed: '',
+    verifyFailed: 'تعذّر التحقق من الملف المنقّح، لذلك لم يُحفظ.',
     // Text was still found on a redacted page, so the file was not saved.
-    textLeft: '',
+    textLeft: 'ما زال النص موجودًا في إحدى الصفحات المنقّحة، لذلك لم يُحفظ الملف.',
     redactedDetail: {
       // zero: {count} pages redacted
-      zero: '',
+      zero: '{count} صفحة منقّحة',
       // one: {count} page redacted
-      one: '',
+      one: 'صفحة واحدة منقّحة',
       // two: {count} pages redacted
-      two: '',
+      two: 'صفحتان منقّحتان',
       // few: {count} pages redacted
-      few: '',
+      few: '{count} صفحات منقّحة',
       // many: {count} pages redacted
-      many: '',
+      many: '{count} صفحة منقّحة',
       // other: {count} pages redacted
-      other: '',
+      other: '{count} صفحة منقّحة',
     },
   },
   result: {
     // Redacted and verified
-    title: '',
+    title: 'تم التنقيح والتحقق',
     verified: {
       // zero: No text remains on the redacted {count} pages.
-      zero: '',
+      zero: 'لا يتبقى أي نص في {count} صفحة منقّحة.',
       // one: No text remains on the redacted {count} page.
-      one: '',
+      one: 'لا يتبقى أي نص في الصفحة المنقّحة.',
       // two: No text remains on the redacted {count} pages.
-      two: '',
+      two: 'لا يتبقى أي نص في الصفحتين المنقّحتين.',
       // few: No text remains on the redacted {count} pages.
-      few: '',
+      few: 'لا يتبقى أي نص في {count} صفحات منقّحة.',
       // many: No text remains on the redacted {count} pages.
-      many: '',
+      many: 'لا يتبقى أي نص في {count} صفحة منقّحة.',
       // other: No text remains on the redacted {count} pages.
-      other: '',
+      other: 'لا يتبقى أي نص في {count} صفحة منقّحة.',
     },
     leftover: {
       // zero: “{value}” still appears on pages {pages} (not marked).
-      zero: '',
+      zero: 'ما زالت العبارة «{value}» تظهر في الصفحات {pages} (بلا علامات).',
       // one: “{value}” still appears on page {pages} (not marked).
-      one: '',
+      one: 'ما زالت العبارة «{value}» تظهر في الصفحة {pages} (بلا علامات).',
       // two: “{value}” still appears on pages {pages} (not marked).
-      two: '',
+      two: 'ما زالت العبارة «{value}» تظهر في الصفحتين {pages} (بلا علامات).',
       // few: “{value}” still appears on pages {pages} (not marked).
-      few: '',
+      few: 'ما زالت العبارة «{value}» تظهر في الصفحات {pages} (بلا علامات).',
       // many: “{value}” still appears on pages {pages} (not marked).
-      many: '',
+      many: 'ما زالت العبارة «{value}» تظهر في الصفحات {pages} (بلا علامات).',
       // other: “{value}” still appears on pages {pages} (not marked).
-      other: '',
+      other: 'ما زالت العبارة «{value}» تظهر في الصفحات {pages} (بلا علامات).',
     },
   },
   marks: {
     // Marks ({count})
-    title: '',
+    title: 'العلامات ({count})',
     // No areas marked yet.
-    empty: '',
+    empty: 'لم يتم تحديد أي مناطق بعد.',
     // Marked areas
-    listLabel: '',
+    listLabel: 'المناطق المحددة',
     // Area {number}
-    area: '',
+    area: 'المنطقة {number}',
     // Page {page} · {label}
-    row: '',
+    row: 'الصفحة {page} · {label}',
     // Remove
-    remove: '',
+    remove: 'إزالة',
     // Remove mark on page {page}
-    removeOnPage: '',
+    removeOnPage: 'إزالة العلامة في الصفحة {page}',
     // Remove mark on page {page} ({label})
-    removeOnPageNamed: '',
+    removeOnPageNamed: 'إزالة العلامة في الصفحة {page} ({label})',
   },
 };
 

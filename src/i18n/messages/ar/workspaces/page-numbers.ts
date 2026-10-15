@@ -5,247 +5,247 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const pageNumbers: DeepPartial<WorkspaceMessages['page-numbers']> = {
   empty: {
     // Choose a PDF
-    choose: '',
+    choose: 'اختيار ملف PDF',
   },
   modes: {
     // Page Numbers
-    pageNumbers: '',
+    pageNumbers: 'ترقيم الصفحات',
     // Header & Footer
-    headerFooter: '',
+    headerFooter: 'الرأس والتذييل',
   },
   placement: {
     // Placement
-    title: '',
+    title: 'الموضع',
     // Position
-    label: '',
+    label: 'المكان',
     // Top left
-    topLeft: '',
+    topLeft: 'أعلى اليسار',
     // Top centre
-    topCenter: '',
+    topCenter: 'أعلى الوسط',
     // Top right
-    topRight: '',
+    topRight: 'أعلى اليمين',
     // Bottom left
-    bottomLeft: '',
+    bottomLeft: 'أسفل اليسار',
     // Bottom centre
-    bottomCenter: '',
+    bottomCenter: 'أسفل الوسط',
     // Bottom right
-    bottomRight: '',
+    bottomRight: 'أسفل اليمين',
     // T left
-    shortTopLeft: '',
+    shortTopLeft: 'أعلى يسار',
     // T centre
-    shortTopCenter: '',
+    shortTopCenter: 'أعلى وسط',
     // T right
-    shortTopRight: '',
+    shortTopRight: 'أعلى يمين',
     // B left
-    shortBottomLeft: '',
+    shortBottomLeft: 'أسفل يسار',
     // B centre
-    shortBottomCenter: '',
+    shortBottomCenter: 'أسفل وسط',
     // B right
-    shortBottomRight: '',
+    shortBottomRight: 'أسفل يمين',
   },
   numbering: {
     // Numbering
-    title: '',
+    title: 'الترقيم',
     // Numbering pattern
-    label: '',
+    label: 'نمط الترقيم',
     // Pattern
-    pattern: '',
+    pattern: 'النمط',
     // Page {n} of {total}
-    patternPageOfTotal: '',
+    patternPageOfTotal: 'Page {n} of {total}',
     // {n} / {total}
-    patternSlash: '',
+    patternSlash: '{n} / {total}',
     // — {n} —
-    patternDashes: '',
+    patternDashes: '— {n} —',
     // Page {n}
-    patternPage: '',
+    patternPage: 'Page {n}',
     // {n}
-    patternPlain: '',
+    patternPlain: '{n}',
     // Custom pattern
-    custom: '',
+    custom: 'نمط مخصص',
     // Tokens: {n}, {total}, {date}
-    customHint: '',
+    customHint: 'الرموز: {n}, {total}, {date}',
     // Start counter at
-    startAt: '',
+    startAt: 'بدء العدّاد من',
     // Start on page
-    startOnPage: '',
+    startOnPage: 'البدء من الصفحة',
     // Pages 1–{first} are left without numbers.
-    leftBlank: '',
+    leftBlank: 'تُترك الصفحات 1–{first} بلا أرقام.',
   },
   typography: {
     // Typography
-    title: '',
+    title: 'تنسيق النص',
     // Font size
-    fontSize: '',
+    fontSize: 'حجم الخط',
     // Margin
-    margin: '',
+    margin: 'الهامش',
     // Colour
-    color: '',
+    color: 'اللون',
     // Graphite
-    graphite: '',
+    graphite: 'رمادي فحمي',
     // Black
-    black: '',
+    black: 'أسود',
     // Indigo
-    indigo: '',
+    indigo: 'نيلي',
     // Grey
-    grey: '',
+    grey: 'رمادي',
   },
   headerText: {
     // Header text
-    title: '',
+    title: 'نص الرأس',
     // Top left
-    topLeft: '',
+    topLeft: 'أعلى اليسار',
     // Top right
-    topRight: '',
+    topRight: 'أعلى اليمين',
     // e.g. Q4 Financial Report
-    topLeftPlaceholder: '',
+    topLeftPlaceholder: 'مثل Q4 Financial Report',
     // e.g. Confidential — {date}
-    topRightPlaceholder: '',
+    topRightPlaceholder: 'مثل Confidential — {date}',
     // Also supports {n}, {total} and {date}.
-    topRightHint: '',
+    topRightHint: 'يدعم أيضًا {n} و{total} و{date}.',
   },
   export: {
     // Export
-    title: '',
+    title: 'التصدير',
     // Numbers are added as real text on top of your pages. The original content is not changed.
-    note: '',
+    note: 'تُضاف الأرقام كنص حقيقي فوق صفحاتك. لا يتغيّر المحتوى الأصلي.',
     // Add Page Numbers & Download
-    run: '',
+    run: 'إضافة أرقام الصفحات والتنزيل',
     // Apply Header & Footer & Download
-    runHeaderFooter: '',
+    runHeaderFooter: 'تطبيق الرأس والتذييل والتنزيل',
   },
   steps: {
     // The numbering pattern must include {n}.
-    needsToken: '',
+    needsToken: 'يجب أن يتضمّن نمط الترقيم {n}.',
     // Reading file…
-    reading: '',
+    reading: 'جارٍ قراءة الملف…',
     // Adding page numbers…
-    numbering: '',
+    numbering: 'جارٍ إضافة أرقام الصفحات…',
     // Exporting PDF: {done} / {total} pages
-    exporting: '',
+    exporting: 'جارٍ تصدير PDF: {done} / {total} صفحة',
   },
   headerFooter: {
     // Layout preset
-    preset: '',
+    preset: 'قالب التخطيط',
     // Custom layout
-    presetCustom: '',
+    presetCustom: 'تخطيط مخصص',
     // Simple Page Number
-    presetSimple: '',
+    presetSimple: 'رقم صفحة بسيط',
     // Corporate
-    presetCorporate: '',
+    presetCorporate: 'مؤسسي',
     // Confidential
-    presetConfidential: '',
+    presetConfidential: 'سري',
     // Report
-    presetReport: '',
+    presetReport: 'تقرير',
     // Signed Document
-    presetSigned: '',
+    presetSigned: 'مستند موقّع',
     // CONFIDENTIAL
-    confidentialText: '',
+    confidentialText: 'CONFIDENTIAL',
     // Header
-    header: '',
+    header: 'الرأس',
     // Footer
-    footer: '',
+    footer: 'التذييل',
     // Left
-    left: '',
+    left: 'اليسار',
     // Center
-    center: '',
+    center: 'الوسط',
     // Right
-    right: '',
+    right: 'اليمين',
     // Zone content
-    content: '',
+    content: 'محتوى المنطقة',
     // Empty
-    contentEmpty: '',
+    contentEmpty: 'فارغ',
     // Text
-    contentText: '',
+    contentText: 'نص',
     // Page Number
-    contentPage: '',
+    contentPage: 'رقم الصفحة',
     // Total Pages
-    contentTotal: '',
+    contentTotal: 'إجمالي الصفحات',
     // Date
-    contentDate: '',
+    contentDate: 'التاريخ',
     // Time
-    contentTime: '',
+    contentTime: 'الوقت',
     // Filename
-    contentFilename: '',
+    contentFilename: 'اسم الملف',
     // Document title
-    contentTitle: '',
+    contentTitle: 'عنوان المستند',
     // Image
-    contentImage: '',
+    contentImage: 'صورة',
     // Logo
-    contentLogo: '',
+    contentLogo: 'شعار',
     // Signature
-    contentSignature: '',
+    contentSignature: 'توقيع',
     // Zone text
-    text: '',
+    text: 'نص المنطقة',
     // Tokens: {n}, {total}, {date}, {filename}, {title}
-    textHint: '',
+    textHint: 'الرموز: {n}, {total}, {date}, {filename}, {title}',
     // Document title
-    title: '',
+    title: 'عنوان المستند',
     // Upload image
-    upload: '',
+    upload: 'رفع صورة',
     // Header/footer image
-    uploadLabel: '',
+    uploadLabel: 'صورة الرأس/التذييل',
     // This image could not be read. Try a PNG or JPEG.
-    imageError: '',
+    imageError: 'تعذّرت قراءة هذه الصورة. جرّب PNG أو JPEG.',
     // Choose / Create Signature
-    signature: '',
+    signature: 'اختيار / إنشاء توقيع',
     // Choose an image or signature to include this zone in the output.
-    imageHint: '',
+    imageHint: 'اختر صورة أو توقيعًا لتضمين هذه المنطقة في المخرجات.',
     // Image width (pt)
-    imageWidth: '',
+    imageWidth: 'عرض الصورة (pt)',
     // Image width
-    imageWidthLabel: '',
+    imageWidthLabel: 'عرض الصورة',
     // Font size
-    fontSize: '',
+    fontSize: 'حجم الخط',
     // Zone font size
-    fontSizeLabel: '',
+    fontSizeLabel: 'حجم خط المنطقة',
     // Bold
-    bold: '',
+    bold: 'غامق',
     // Italic
-    italic: '',
+    italic: 'مائل',
     // Color
-    color: '',
+    color: 'اللون',
     // Zone color
-    colorLabel: '',
+    colorLabel: 'لون المنطقة',
     // Upload the matching font style; synthetic styles are not exported.
-    syntheticStyle: '',
+    syntheticStyle: 'ارفع نمط الخط المطابق؛ لا تُصدَّر الأنماط الاصطناعية.',
     // Alignment
-    alignment: '',
+    alignment: 'المحاذاة',
     // Zone alignment
-    alignmentLabel: '',
+    alignmentLabel: 'محاذاة المنطقة',
     // left
-    alignLeft: '',
+    alignLeft: 'يسار',
     // center
-    alignCenter: '',
+    alignCenter: 'وسط',
     // right
-    alignRight: '',
+    alignRight: 'يمين',
     // Opacity
-    opacity: '',
+    opacity: 'العتامة',
     // Zone opacity
-    opacityLabel: '',
+    opacityLabel: 'عتامة المنطقة',
     // Margin (pt)
-    margin: '',
+    margin: 'الهامش (pt)',
     // Zone margin
-    marginLabel: '',
+    marginLabel: 'هامش المنطقة',
     // Page range
-    range: '',
+    range: 'نطاق الصفحات',
     // Header/footer page range
-    rangeLabel: '',
+    rangeLabel: 'نطاق صفحات الرأس/التذييل',
     // All pages, or 1-3, 5
-    rangePlaceholder: '',
+    rangePlaceholder: 'جميع الصفحات، أو 1-3, 5',
     // Odd/even pages
-    parityLabel: '',
+    parityLabel: 'الصفحات الفردية/الزوجية',
     // All pages
-    parityAll: '',
+    parityAll: 'جميع الصفحات',
     // Odd pages
-    parityOdd: '',
+    parityOdd: 'الصفحات الفردية',
     // Even pages
-    parityEven: '',
+    parityEven: 'الصفحات الزوجية',
     // Divider lines
-    divider: '',
+    divider: 'خطوط فاصلة',
     // Different first page
-    differentFirst: '',
+    differentFirst: 'صفحة أولى مختلفة',
     // Edit first-page zones
-    editFirst: '',
+    editFirst: 'تعديل مناطق الصفحة الأولى',
   },
 };
 

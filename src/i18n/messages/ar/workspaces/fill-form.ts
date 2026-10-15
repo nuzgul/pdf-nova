@@ -4,126 +4,126 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/fill-form.ts). Missing or '' keys fall back to English. */
 const fillForm: DeepPartial<WorkspaceMessages['fill-form']> = {
   // Choose a PDF form
-  chooseFile: '',
+  chooseFile: 'اختيار نموذج PDF',
   // Reading the form…
-  reading: '',
+  reading: 'جارٍ قراءة النموذج…',
   noFields: {
     // This is a dynamic (XFA) form
-    titleXfa: '',
+    titleXfa: 'هذا نموذج ديناميكي (XFA)',
     // This PDF has no fillable fields
-    title: '',
+    title: 'لا يحتوي ملف PDF هذا على حقول قابلة للتعبئة',
     // XFA forms need Adobe Acrobat or Reader to fill. They cannot be filled in the browser.
-    bodyXfa: '',
+    bodyXfa: 'تحتاج نماذج XFA إلى Adobe Acrobat أو Reader لتعبئتها. لا يمكن تعبئتها في المتصفح.',
     // You can still type on it: add text boxes, check marks and a signature with Edit PDF.
-    body: '',
+    body: 'لا يزال بإمكانك الكتابة عليه: أضف مربعات نص وعلامات صح وتوقيعًا باستخدام «محرر PDF».',
     // Open in Edit PDF
-    openEditor: '',
+    openEditor: 'فتح في محرر PDF',
   },
   fields: {
     // Fields
-    title: '',
+    title: 'الحقول',
     count: {
       // zero: {count} fields
-      zero: '',
+      zero: '{count} حقل',
       // one: {count} field
-      one: '',
+      one: 'حقل واحد',
       // two: {count} fields
-      two: '',
+      two: 'حقلان',
       // few: {count} fields
-      few: '',
+      few: '{count} حقول',
       // many: {count} fields
-      many: '',
+      many: '{count} حقلًا',
       // other: {count} fields
-      other: '',
+      other: '{count} حقل',
     },
     // Form fields
-    label: '',
+    label: 'حقول النموذج',
     // Page {page}
-    page: '',
+    page: 'الصفحة {page}',
     // Not placed on a page
-    unplaced: '',
+    unplaced: 'غير موضوع على صفحة',
     // (read-only)
-    readOnly: '',
+    readOnly: '(للقراءة فقط)',
     // Clear
-    clear: '',
+    clear: 'مسح',
     // {label}: signature field (use Sign PDF) — not filled here.
-    signature: '',
+    signature: '{label}: حقل توقيع (استخدم «توقيع ملف PDF») — لا يُعبَّأ هنا.',
     // {label}: button — not filled here.
-    button: '',
+    button: '{label}: زر — لا يُعبَّأ هنا.',
   },
   preview: {
     // Previous page
-    previous: '',
+    previous: 'الصفحة السابقة',
     // Next page
-    next: '',
+    next: 'الصفحة التالية',
     // Page {page} of {count}
-    pageOf: '',
+    pageOf: 'الصفحة {page} من {count}',
     // Click a field on the page to edit it
-    hint: '',
+    hint: 'انقر على حقل في الصفحة لتحريره',
     // Page {page} with the current values
-    pageLabel: '',
+    pageLabel: 'الصفحة {page} بالقيم الحالية',
     // Rendering the form…
-    rendering: '',
+    rendering: 'جارٍ عرض النموذج…',
     // Preview unavailable.
-    unavailable: '',
+    unavailable: 'المعاينة غير متاحة.',
   },
   save: {
     // Save
-    title: '',
+    title: 'حفظ',
     // Save filled PDF
-    button: '',
+    button: 'حفظ ملف PDF المعبّأ',
     // Flatten the form
-    flatten: '',
+    flatten: 'تسطيح النموذج',
     // Makes the answers part of the page so they can’t be changed. Fields are removed.
-    flattenHint: '',
+    flattenHint: 'يجعل الإجابات جزءًا من الصفحة فلا يمكن تغييرها. تُزال الحقول.',
     // This form also contains an XFA version. It is removed so every PDF app shows the values you enter.
-    xfaRemoved: '',
+    xfaRemoved: 'يحتوي هذا النموذج أيضًا على إصدار XFA. يُزال حتى يعرض كل تطبيق PDF القيم التي تدخلها.',
     missing: {
       // zero: {count} required fields still empty: {names}
-      zero: '',
+      zero: '{count} حقل مطلوب ما زال فارغًا: {names}',
       // one: {count} required field still empty: {names}
-      one: '',
+      one: 'حقل مطلوب واحد ما زال فارغًا: {names}',
       // two: {count} required fields still empty: {names}
-      two: '',
+      two: 'حقلان مطلوبان ما زالا فارغين: {names}',
       // few: {count} required fields still empty: {names}
-      few: '',
+      few: '{count} حقول مطلوبة ما زالت فارغة: {names}',
       // many: {count} required fields still empty: {names}
-      many: '',
+      many: '{count} حقلًا مطلوبًا ما زال فارغًا: {names}',
       // other: {count} required fields still empty: {names}
-      other: '',
+      other: '{count} حقل مطلوب ما زال فارغًا: {names}',
     },
     // Text is written in Helvetica (Latin characters). Signature fields: use Sign PDF.
-    note: '',
+    note: 'يُكتب النص بخط Helvetica (أحرف لاتينية). حقول التوقيع: استخدم «توقيع ملف PDF».',
     // filled
-    suffix: '',
+    suffix: 'معبأ',
   },
   steps: {
     // Filling the form…
-    filling: '',
+    filling: 'جارٍ تعبئة النموذج…',
     // Filling and flattening…
-    fillingFlatten: '',
+    fillingFlatten: 'جارٍ التعبئة والتسطيح…',
     // Checking the filled form…
-    checking: '',
+    checking: 'جارٍ فحص النموذج المعبّأ…',
     // The filled form could not be verified, so it was not saved.
-    unverified: '',
+    unverified: 'تعذّر التحقق من النموذج المعبّأ، لذلك لم يُحفظ.',
   },
   result: {
     filled: {
       // zero: {count} fields filled
-      zero: '',
+      zero: 'تمت تعبئة {count} حقل',
       // one: {count} field filled
-      one: '',
+      one: 'تمت تعبئة حقل واحد',
       // two: {count} fields filled
-      two: '',
+      two: 'تمت تعبئة حقلين',
       // few: {count} fields filled
-      few: '',
+      few: 'تمت تعبئة {count} حقول',
       // many: {count} fields filled
-      many: '',
+      many: 'تمت تعبئة {count} حقلًا',
       // other: {count} fields filled
-      other: '',
+      other: 'تمت تعبئة {count} حقل',
     },
     // flattened
-    flattened: '',
+    flattened: 'مُسطَّح',
   },
 };
 
