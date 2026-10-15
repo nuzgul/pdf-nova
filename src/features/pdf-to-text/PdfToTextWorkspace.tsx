@@ -17,15 +17,24 @@ import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { formatNumber, plural } from '@/i18n/intl';
+import enConvert from '@/i18n/messages/en/workspaces/pdf-convert';
+import en from '@/i18n/messages/en/workspaces/pdf-to-text';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName } from '@/lib/files/download';
 import { extractPageTexts } from '@/lib/pdf/render';
 import { toMarkdown, toPlainText, type PageText } from '@/lib/pdf/text';
-import { baseName, pluralize } from '@/lib/utils/format';
+import { baseName } from '@/lib/utils/format';
 
 type Format = 'text' | 'markdown';
 
 /** PDF to Text / Markdown — local text extraction with pdf.js. */
 export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('pdf-to-text', en);
+  const c = useWorkspaceMessages('pdf-convert', enConvert);
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -76,26 +85,26 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
       )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Output format" icon={ic_notes}>
+          <StudioPanel title={t.format.title} icon={ic_notes}>
             <Segmented<Format>
-              label="Format"
+              label={t.format.label}
               value={format}
               onChange={setFormat}
               options={[
-                { value: 'text', label: 'Plain text' },
-                { value: 'markdown', label: 'Markdown' },
+                { value: 'text', label: t.format.plain },
+                { value: 'markdown', label: t.format.markdown },
               ]}
             />
             <CheckboxSetting
               checked={separators}
               onChange={setSeparators}
-              title="Mark page breaks"
-              description="Adds a separator before each page."
+              title={t.format.pageBreaks}
+              description={t.format.pageBreaksHint}
             />
             {format === 'markdown' && (
               <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
                 <SvgIcon d={ic_markdown} size={18} className="text-primary" />
-                Headings are detected from larger font sizes; bullets are converted to lists.
+                {t.format.markdownHint}
               </p>
             )}
           </StudioPanel>
@@ -108,7 +117,7 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={c.choosePdf}
               />
               {rejected && (
                 <div className="mt-3">
@@ -119,36 +128,44 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
           ) : problem ? (
             <ErrorNotice message={problem} />
           ) : failed ? (
-            <ErrorNotice message="The text could not be extracted from this PDF." />
+            <ErrorNotice message={t.failed} />
           ) : !pages ? (
             <ProcessingNotice
-              step={progress ? `Reading page ${progress.done} of ${progress.total}…` : 'Opening PDF…'}
+              step={
+                progress
+                  ? fmt(c.steps.readingPage, {
+                      done: formatNumber(locale, progress.done),
+                      total: formatNumber(locale, progress.total),
+                    })
+                  : c.steps.opening
+              }
             />
           ) : empty ? (
             <div className="flex flex-col items-start gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
-              <p className="text-title-sm text-on-surface">No text found</p>
-              <p className="text-body-md text-on-surface-variant">
-                This PDF looks like a scan — its pages are images. Use OCR PDF to recognise the text first.
-              </p>
+              <p className="text-title-sm text-on-surface">{c.noTextTitle}</p>
+              <p className="text-body-md text-on-surface-variant">{t.noText}</p>
               <Link
                 href="/ocr-pdf"
                 className="rounded-lg bg-surface-container-low px-3 py-1.5 text-label-md font-semibold text-primary"
               >
-                Go to OCR PDF
+                {c.goToOcr}
               </Link>
             </div>
           ) : (
             <StudioPanel
-              title="Extracted text"
+              title={t.result.title}
               icon={ic_find_in_page}
               badge={
                 <span className="text-label-sm text-on-surface-variant">
-                  {pluralize(pages.length, 'page')} • {words.toLocaleString('en-US')} words
+                  {fmt(t.result.summary, {
+                    pages: plural(locale, c.pageCount, pages.length),
+                    words: plural(locale, t.result.words, words),
+                  })}
                 </span>
               }
             >
               <label htmlFor="extracted-text" className="sr-only">
-                Extracted text
+                {t.result.title}
               </label>
               <textarea
                 id="extracted-text"
@@ -167,7 +184,7 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
                   }
                   className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-4 py-2 text-label-md font-semibold text-primary hover:bg-surface-container-high"
                 >
-                  <SvgIcon d={ic_content_copy} size={18} /> {copied ? 'Copied' : 'Copy text'}
+                  <SvgIcon d={ic_content_copy} size={18} /> {copied ? t.result.copied : t.result.copy}
                 </button>
                 <button
                   type="button"
@@ -179,7 +196,7 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
                   }
                   className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-label-md font-semibold text-on-primary hover:bg-on-primary-fixed-variant"
                 >
-                  <SvgIcon d={ic_download} size={18} /> Download .{ext}
+                  <SvgIcon d={ic_download} size={18} /> {fmt(t.result.download, { ext })}
                 </button>
               </div>
             </StudioPanel>

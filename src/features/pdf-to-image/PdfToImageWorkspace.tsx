@@ -19,33 +19,46 @@ import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
+import { formatNumber, plural } from '@/i18n/intl';
+import enConvert from '@/i18n/messages/en/workspaces/pdf-convert';
+import en from '@/i18n/messages/en/workspaces/pdf-to-image';
+import { fmtNodes } from '@/i18n/nodes';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, zipFiles } from '@/lib/files/download';
-import { formatIndices, parsePageSelection } from '@/lib/pdf/ranges';
+import { formatIndices, parsePageSelection, type PageRangeError } from '@/lib/pdf/ranges';
 import { openPdf, renderPage, renderPageToBlob } from '@/lib/pdf/render';
 import { cn } from '@/lib/utils/cn';
-import { baseName, formatBytes, pluralize } from '@/lib/utils/format';
+import { baseName, formatBytes } from '@/lib/utils/format';
 
 type Format = 'image/png' | 'image/jpeg' | 'image/webp';
 type Scope = 'all' | 'selected' | 'range';
 
-const FORMATS: { id: Format; title: string; body: string; badge?: string; ext: string }[] = [
-  { id: 'image/png', title: 'PNG Lossless', body: 'Sharp text and line art', badge: 'LOSSLESS', ext: 'png' },
-  { id: 'image/jpeg', title: 'JPEG', body: 'Smallest files for photos (quality 92%)', ext: 'jpg' },
-  { id: 'image/webp', title: 'WebP', body: 'Modern format, small and sharp', badge: 'ECO', ext: 'webp' },
+const FORMATS: { id: Format; key: 'png' | 'jpeg' | 'webp'; ext: string }[] = [
+  { id: 'image/png', key: 'png', ext: 'png' },
+  { id: 'image/jpeg', key: 'jpeg', ext: 'jpg' },
+  { id: 'image/webp', key: 'webp', ext: 'webp' },
 ];
 
 const DPIS = [
-  { dpi: 72, label: 'Screen' },
-  { dpi: 150, label: 'Documents' },
-  { dpi: 300, label: 'Print' },
-  { dpi: 600, label: 'High detail' },
-];
+  { dpi: 72, key: 'screen' },
+  { dpi: 150, key: 'documents' },
+  { dpi: 300, key: 'print' },
+  { dpi: 600, key: 'highDetail' },
+] as const;
 
 /** Browsers cap canvas area; stay well inside the common limits. */
 const MAX_PIXELS = 36_000_000;
 
 /** PDF to JPG / PNG — Stitch "PDF to Image & High-Res Raster Studio" (c34ceae4a8b24dfb9b1a6c2661c54847). */
 export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('pdf-to-image', en);
+  const c = useWorkspaceMessages('pdf-convert', enConvert);
+  const errors = useScopedMessages('errors');
+  const pageCount = (n: number) => plural(locale, c.pageCount, n);
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -88,9 +101,9 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
     try {
       return { pages: parsePageSelection(range, count), error: null };
     } catch (err) {
-      return { pages: [], error: (err as Error).message };
+      return { pages: [], error: errorText(err as PageRangeError, errors, locale) };
     }
-  }, [scope, range, count]);
+  }, [scope, range, count, errors, locale]);
 
   const pages =
     scope === 'all'
@@ -106,14 +119,14 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
   async function convert() {
     if (!file) return;
     await task.run(async (step) => {
-      if (pages.length === 0) throw new UserFacingError('Choose at least one page to convert.');
+      if (pages.length === 0) throw new UserFacingError(t.steps.noPages);
       const opened = await openPdf(file.file);
-      if (!opened.ok) throw new UserFacingError(problem ?? 'This PDF could not be opened.');
+      if (!opened.ok) throw new UserFacingError(problem ?? c.unreadable);
       const base = baseName(file.file.name);
       const width = String(count).length;
       const outputs: { name: string; bytes: Uint8Array; blob: Blob }[] = [];
       for (const [k, index] of pages.entries()) {
-        step(`Rendering page ${index + 1} (${k + 1} of ${pages.length})…`);
+        step(fmt(t.steps.rendering, { page: index + 1, n: k + 1, total: pages.length }));
         const page = await opened.doc.getPage(index + 1);
         const vp = page.getViewport({ scale: 1 });
         let s = scale;
@@ -129,7 +142,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
             transparent && format !== 'image/jpeg',
           );
         } catch {
-          throw new UserFacingError('Your browser could not create an image this large. Try a lower DPI.');
+          throw new UserFacingError(t.steps.tooLarge);
         }
         const name = outputName(
           pattern.replaceAll('{name}', base).replaceAll('{n}', String(index + 1).padStart(width, '0')),
@@ -144,13 +157,13 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
         outputs.forEach((o) => downloadBlob(o.blob, o.name));
         return { files: outputs.map((o) => ({ name: o.name, blob: o.blob })) };
       }
-      step('Packing ZIP…');
+      step(t.steps.packing);
       const archive = await zipFiles(outputs.map((o) => ({ name: o.name, bytes: o.bytes })));
       const zipName = outputName(`${base}_${ext}`, 'zip');
       downloadBlob(archive, zipName);
       return {
         files: [
-          { name: zipName, blob: archive, detail: pluralize(outputs.length, 'image') },
+          { name: zipName, blob: archive, detail: plural(locale, t.export.images, outputs.length) },
           ...outputs.map((o) => ({ name: o.name, blob: o.blob })),
         ],
       };
@@ -182,7 +195,8 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-on-surface hover:bg-surface-container-high"
               >
-                <SvgIcon d={ic_check_box} size={18} /> Select all ({count})
+                <SvgIcon d={ic_check_box} size={18} />{' '}
+                {fmt(t.selectAll, { count: formatNumber(locale, count) })}
               </button>
               <button
                 type="button"
@@ -190,8 +204,8 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 disabled={!pages.length || task.running}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-primary disabled:opacity-50"
               >
-                <SvgIcon d={ic_photo_library} size={18} /> Convert {pluralize(pages.length, 'page')} to{' '}
-                {ext.toUpperCase()}
+                <SvgIcon d={ic_photo_library} size={18} />{' '}
+                {fmt(t.convert, { pages: pageCount(pages.length), format: ext.toUpperCase() })}
               </button>
             </div>
           )}
@@ -201,9 +215,9 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         {/* Engine settings */}
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Image settings" icon={ic_image}>
-            <div role="radiogroup" aria-label="Image format" className="flex flex-col gap-2">
-              <SectionLabel>Target image format</SectionLabel>
+          <StudioPanel title={t.settings.title} icon={ic_image}>
+            <div role="radiogroup" aria-label={t.settings.formatLabel} className="flex flex-col gap-2">
+              <SectionLabel>{t.settings.formatHeading}</SectionLabel>
               {FORMATS.map((f) => (
                 <label
                   key={f.id}
@@ -222,12 +236,14 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                     className="mt-1 accent-primary"
                   />
                   <span className="flex flex-1 flex-col">
-                    <span className="text-label-md font-semibold text-on-surface">{f.title}</span>
-                    <span className="text-body-sm text-on-surface-variant">{f.body}</span>
+                    <span className="text-label-md font-semibold text-on-surface">
+                      {t.settings[f.key].title}
+                    </span>
+                    <span className="text-body-sm text-on-surface-variant">{t.settings[f.key].body}</span>
                   </span>
-                  {f.badge && (
+                  {(t.settings[f.key] as { badge?: string }).badge && (
                     <span className="rounded bg-surface-container-high px-1.5 py-0.5 text-[10px] font-semibold text-on-surface-variant">
-                      {f.badge}
+                      {(t.settings[f.key] as { badge?: string }).badge}
                     </span>
                   )}
                 </label>
@@ -235,10 +251,12 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
             </div>
             <div className="flex flex-col gap-2 pt-1">
               <div className="flex items-center justify-between">
-                <SectionLabel>Resolution</SectionLabel>
-                <span className="text-label-sm font-semibold text-primary">{dpi} DPI</span>
+                <SectionLabel>{t.settings.resolution}</SectionLabel>
+                <span className="text-label-sm font-semibold text-primary">
+                  {fmt(t.settings.dpi, { dpi })}
+                </span>
               </div>
-              <div role="radiogroup" aria-label="Resolution" className="grid grid-cols-2 gap-2">
+              <div role="radiogroup" aria-label={t.settings.resolution} className="grid grid-cols-2 gap-2">
                 {DPIS.map((d) => (
                   <button
                     key={d.dpi}
@@ -253,14 +271,14 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                         : 'bg-surface-container-low text-on-surface hover:bg-surface-container',
                     )}
                   >
-                    <span className="text-label-md font-semibold">{d.dpi} DPI</span>
+                    <span className="text-label-md font-semibold">{fmt(t.settings.dpi, { dpi: d.dpi })}</span>
                     <span
                       className={cn(
                         'text-label-sm',
                         dpi === d.dpi ? 'text-on-primary-container' : 'text-on-surface-variant',
                       )}
                     >
-                      {d.label}
+                      {t.settings[d.key]}
                     </span>
                   </button>
                 ))}
@@ -268,30 +286,27 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
               <div className="flex items-center justify-between rounded-xl bg-surface-container-low px-3 py-2">
                 <span className="flex flex-col">
                   <span className="text-label-sm text-on-surface-variant">
-                    Pixel output (page {active + 1})
+                    {fmt(t.settings.pixelOutput, { page: active + 1 })}
                   </span>
                   <span className="text-title-sm text-on-surface">
-                    {px ? `${px.w.toLocaleString('en-US')} × ${px.h.toLocaleString('en-US')} px` : '—'}
+                    {px
+                      ? fmt(t.settings.pixels, {
+                          width: formatNumber(locale, px.w),
+                          height: formatNumber(locale, px.h),
+                        })
+                      : '—'}
                   </span>
                 </span>
                 <SvgIcon d={ic_aspect_ratio} size={20} className="text-on-surface-variant" />
               </div>
-              {clamped && (
-                <p className="text-body-sm text-amber-800">
-                  Very large pages are capped at about 36 megapixels to stay within browser limits.
-                </p>
-              )}
+              {clamped && <p className="text-body-sm text-amber-800">{t.settings.capped}</p>}
             </div>
             <CheckboxSetting
               checked={transparent}
               onChange={setTransparent}
               disabled={format === 'image/jpeg'}
-              title="Transparent background"
-              description={
-                format === 'image/jpeg'
-                  ? 'Not available for JPEG.'
-                  : 'Leave the page background transparent instead of white.'
-              }
+              title={t.settings.transparent}
+              description={format === 'image/jpeg' ? t.settings.transparentJpeg : t.settings.transparentHint}
             />
           </StudioPanel>
         </div>
@@ -305,7 +320,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={c.choosePdf}
               />
               {rejected && (
                 <div className="mt-3">
@@ -319,11 +334,9 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                 <div className="flex items-center justify-between">
                   <h2 className="flex items-center gap-2 text-title-md text-on-surface">
                     <span className="h-2 w-2 rounded-full bg-primary-container" aria-hidden="true" />
-                    Preview: Page {active + 1}
+                    {fmt(t.preview.title, { page: active + 1 })}
                   </h2>
-                  <span className="text-label-sm text-on-surface-variant">
-                    Click a page below to preview it
-                  </span>
+                  <span className="text-label-sm text-on-surface-variant">{t.preview.hint}</span>
                 </div>
                 {problem ? (
                   <ErrorNotice message={problem} />
@@ -332,7 +345,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                     <canvas
                       ref={previewRef}
                       className="h-auto max-w-full bg-white shadow-md"
-                      aria-label={`Preview of page ${active + 1}`}
+                      aria-label={fmt(t.preview.alt, { page: active + 1 })}
                       role="img"
                     />
                   </div>
@@ -341,9 +354,12 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
               {count > 0 && (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <SectionLabel>Select pages to convert</SectionLabel>
+                    <SectionLabel>{t.preview.selectPages}</SectionLabel>
                     <span className="text-label-sm text-on-surface-variant">
-                      {pages.length} of {count} selected
+                      {fmt(t.preview.selectedOf, {
+                        selected: formatNumber(locale, pages.length),
+                        total: formatNumber(locale, count),
+                      })}
                     </span>
                   </div>
                   <div className="max-h-[520px] overflow-y-auto pr-1">
@@ -372,14 +388,24 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
 
         {/* Batch packaging */}
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Export" icon={ic_inventory_2}>
-            <div role="radiogroup" aria-label="Pages to export" className="flex flex-col gap-2">
-              <SectionLabel>Export scope</SectionLabel>
+          <StudioPanel title={t.export.title} icon={ic_inventory_2}>
+            <div role="radiogroup" aria-label={t.export.scopeLabel} className="flex flex-col gap-2">
+              <SectionLabel>{t.export.scopeHeading}</SectionLabel>
               {(
                 [
-                  { id: 'all', label: `All pages${count ? ` (${count})` : ''}` },
-                  { id: 'selected', label: `Selected pages${selected.size ? ` (${selected.size})` : ''}` },
-                  { id: 'range', label: 'Custom page range' },
+                  {
+                    id: 'all',
+                    label: count
+                      ? fmt(c.pages.allCount, { count: formatNumber(locale, count) })
+                      : c.pages.all,
+                  },
+                  {
+                    id: 'selected',
+                    label: selected.size
+                      ? fmt(t.export.selected, { count: formatNumber(locale, selected.size) })
+                      : t.export.selectedNoCount,
+                  },
+                  { id: 'range', label: t.export.custom },
                 ] as const
               ).map((o) => (
                 <label
@@ -401,42 +427,43 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                   </span>
                   {o.id === 'selected' && scope === 'selected' && selected.size > 0 && (
                     <span className="pl-6 text-label-sm text-primary">
-                      Pages {formatIndices([...selected])}
+                      {fmt(c.pages.selected, { pages: formatIndices([...selected]) })}
                     </span>
                   )}
                 </label>
               ))}
               {scope === 'range' && (
                 <TextSetting
-                  label="Pages"
+                  label={t.export.rangeLabel}
                   value={range}
                   onChange={setRange}
-                  placeholder="e.g. 1-3, 5"
+                  placeholder={t.export.rangePlaceholder}
                   error={rangeResult.error}
                 />
               )}
             </div>
             <TextSetting
-              label="File naming"
+              label={t.export.namingLabel}
               value={pattern}
               onChange={setPattern}
-              hint={
-                <>
-                  Tokens {'{name}'} and {'{n}'} — e.g.{' '}
+              hint={fmtNodes(t.export.namingHint, {
+                tokenName: '{name}',
+                tokenN: '{n}',
+                example: (
                   <span className="font-mono">
                     {pattern
                       .replaceAll('{name}', file ? baseName(file.file.name) : 'document')
                       .replaceAll('{n}', '1')}
                     .{ext}
                   </span>
-                </>
-              }
+                ),
+              })}
             />
             <CheckboxSetting
               checked={zip}
               onChange={setZip}
-              title="Download as one ZIP"
-              description="Recommended for more than one page. Otherwise each image downloads separately."
+              title={t.export.zip}
+              description={t.export.zipHint}
             />
             {task.state.status === 'running' && (
               <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
@@ -446,15 +473,17 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
             )}
             {task.state.status === 'done' ? (
               <ResultCard
-                title="Images ready"
+                title={t.export.resultTitle}
                 files={task.state.result.files.slice(0, 12)}
                 onDownload={(f) => downloadBlob(f.blob, f.name)}
                 onReset={reset}
                 extra={
                   task.state.result.files.length > 12 ? (
                     <p className="text-label-sm text-on-surface-variant">
-                      Total {formatBytes(task.state.result.files[0].blob.size)} •{' '}
-                      {task.state.result.files.length - 1} images
+                      {fmt(t.export.total, {
+                        size: formatBytes(task.state.result.files[0].blob.size, locale),
+                        images: plural(locale, t.export.images, task.state.result.files.length - 1),
+                      })}
                     </p>
                   ) : undefined
                 }
@@ -468,8 +497,8 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
               >
                 <SvgIcon d={ic_folder_zip} size={20} />
                 {pages.length > 1 && zip
-                  ? `Convert & Download ZIP (${pages.length})`
-                  : `Convert & Download ${ext.toUpperCase()}`}
+                  ? fmt(t.export.runZip, { count: formatNumber(locale, pages.length) })
+                  : fmt(t.export.run, { format: ext.toUpperCase() })}
               </button>
             )}
           </StudioPanel>
