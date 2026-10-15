@@ -11,16 +11,24 @@ import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/fe
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { useTask } from '@/features/workspace/useTask';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import enShared from '@/i18n/messages/en/workspaces/cloud-shared';
+import en from '@/i18n/messages/en/workspaces/cloud-convert';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, sha256Hex } from '@/lib/files/download';
 import { baseName } from '@/lib/utils/format';
-import { CloudApiError, postForFile } from './api-client';
-import { FileSummary, UploadNotice, UpgradeNotice, useCloudFile } from './CloudShared';
+import { postForFile } from './api-client';
+import { FileSummary, UploadNotice, UpgradeNotice, useCloudFile, useUpgradeMessage } from './CloudShared';
 
 /**
  * Office ↔ PDF conversions via /api/convert (Gotenberg or CloudConvert on the
  * server). Rendered only when the provider for this tool is configured.
  */
 export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceProps) {
+  const { m } = useI18n();
+  const t = useWorkspaceMessages('cloud-convert', en);
+  const shared = useWorkspaceMessages('cloud-shared', enShared);
+  const upgradeMessage = useUpgradeMessage();
   const { file, add, clear, rejected, dismissRejected } = useCloudFile(accept, slug);
   const task = useTask<{ files: ResultFile[]; checksum: string }>();
   const [upgrade, setUpgrade] = useState<string | null>(null);
@@ -29,7 +37,7 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
     if (!file) return;
     setUpgrade(null);
     await task.run(async (step, signal) => {
-      step('Uploading and converting…');
+      step(t.uploading);
       const form = new FormData();
       form.append('file', file);
       try {
@@ -48,7 +56,8 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
         if (!signal.aborted) downloadBlob(blob, outName);
         return { files: [{ name: outName, blob }], checksum };
       } catch (error) {
-        if (error instanceof CloudApiError && error.code === 'UPGRADE_REQUIRED') setUpgrade(error.message);
+        const message = upgradeMessage(error);
+        if (message) setUpgrade(message);
         throw error;
       }
     });
@@ -71,7 +80,7 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a file"
+                label={m.workspace.addFiles.chooseFile}
               />
               {rejected && (
                 <div className="mt-3">
@@ -80,7 +89,7 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
               )}
             </div>
           ) : (
-            <StudioPanel title="Source document" icon={ic_description}>
+            <StudioPanel title={t.source.title} icon={ic_description}>
               <div className="flex items-center gap-3 rounded-xl bg-surface-container-low p-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container-high text-primary">
                   <SvgIcon d={ic_description} size={22} />
@@ -94,11 +103,11 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
                 <button
                   type="button"
                   onClick={reset}
-                  aria-label="Close Document"
+                  aria-label={m.workspace.sourceFile.close}
                   className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
                 >
                   <SvgIcon d={ic_close} size={18} />
-                  <span>Close Document</span>
+                  <span>{m.workspace.sourceFile.close}</span>
                 </button>
               </div>
             </StudioPanel>
@@ -118,7 +127,7 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
               <ResultCard
                 files={task.state.result.files}
                 checksum={task.state.result.checksum}
-                checksumNote="Checksum computed on this device for the file you received."
+                checksumNote={shared.checksumNote}
                 onDownload={(f) => downloadBlob(f.blob, f.name)}
                 onReset={reset}
               />
@@ -129,7 +138,7 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
                 disabled={!file || task.running}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
-                <SvgIcon d={ic_transform} size={20} /> Convert &amp; Download
+                <SvgIcon d={ic_transform} size={20} /> {t.run}
               </button>
             )}
           </StudioPanel>

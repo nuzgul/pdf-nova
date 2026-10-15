@@ -1,0 +1,30 @@
+import type { DeepPartial } from '@/i18n/format';
+import type { WorkspaceMessages } from '../../en/workspaces';
+
+/** fr: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/cloud-shared.ts). Missing or '' keys fall back to English. */
+const cloudShared: DeepPartial<WorkspaceMessages['cloud-shared']> = {
+  upload: {
+    // This tool runs on our server: your file is sent over an encrypted connection, processed, and returned to you. PDF NOVA does not keep it after the request.
+    file: 'Cet outil s’exécute sur notre serveur : votre fichier est envoyé via une connexion chiffrée, traité, puis renvoyé. PDF NOVA ne le conserve pas une fois la requête terminée.',
+    // This tool runs on our server: your PDF is sent over an encrypted connection, processed, and returned to you. PDF NOVA does not keep it after the request.
+    pdf: 'Cet outil s’exécute sur notre serveur : votre PDF est envoyé via une connexion chiffrée, traité, puis renvoyé. PDF NOVA ne le conserve pas une fois la requête terminée.',
+    // Privacy details
+    privacy: 'Détails sur la confidentialité',
+  },
+  upgrade: {
+    // See plans
+    seePlans: 'Voir les offres',
+  },
+  // {size} • uploaded only when you start
+  fileSummary: '{size} • envoyé uniquement au lancement du traitement',
+  rejected: {
+    // This file type is not supported by this tool.
+    type: 'Ce type de fichier n’est pas pris en charge par cet outil.',
+    // Files up to {max} MB are supported.
+    size: 'Les fichiers jusqu’à {max} Mo sont pris en charge.',
+  },
+  // Checksum computed on this device for the file you received.
+  checksumNote: 'Somme de contrôle calculée sur cet appareil pour le fichier que vous avez reçu.',
+};
+
+export default cloudShared;

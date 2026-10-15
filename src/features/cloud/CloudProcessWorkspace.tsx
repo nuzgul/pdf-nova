@@ -18,43 +18,42 @@ import { CheckboxSetting } from '@/features/workspace/Settings';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { useTask } from '@/features/workspace/useTask';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import en from '@/i18n/messages/en/workspaces/cloud-process';
+import enShared from '@/i18n/messages/en/workspaces/cloud-shared';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, sha256Hex } from '@/lib/files/download';
 import { cn } from '@/lib/utils/cn';
 import { baseName } from '@/lib/utils/format';
-import { CloudApiError, postForFile } from './api-client';
-import { FileSummary, UploadNotice, UpgradeNotice, useCloudFile } from './CloudShared';
+import { postForFile } from './api-client';
+import { FileSummary, UploadNotice, UpgradeNotice, useCloudFile, useUpgradeMessage } from './CloudShared';
 
 type Operation = 'ocr' | 'repair';
 
-const OPERATIONS: Record<string, { op: Operation; icon: string; action: string; step: string }> = {
-  'ocr-pdf': {
-    op: 'ocr',
-    icon: ic_document_scanner,
-    action: 'Recognize Text & Download',
-    step: 'Recognizing text…',
-  },
-  'repair-pdf': { op: 'repair', icon: ic_build, action: 'Repair & Download', step: 'Rebuilding the file…' },
+const OPERATIONS: Record<string, { op: Operation; icon: string }> = {
+  'ocr-pdf': { op: 'ocr', icon: ic_document_scanner },
+  'repair-pdf': { op: 'repair', icon: ic_build },
 };
 
-/** Must match OCR_LANGUAGES in services/processing/options.ts. */
-const LANGUAGES: [string, string][] = [
-  ['eng', 'English'],
-  ['deu', 'German'],
-  ['fra', 'French'],
-  ['spa', 'Spanish'],
-  ['ita', 'Italian'],
-  ['por', 'Portuguese'],
-  ['nld', 'Dutch'],
-  ['pol', 'Polish'],
-  ['tur', 'Turkish'],
-  ['rus', 'Russian'],
-  ['ukr', 'Ukrainian'],
-  ['ara', 'Arabic'],
-  ['hin', 'Hindi'],
-  ['jpn', 'Japanese'],
-  ['kor', 'Korean'],
-  ['chi_sim', 'Chinese (Simplified)'],
-];
+/** Must match OCR_LANGUAGES in services/processing/options.ts (names: `languages` in the messages). */
+const LANGUAGES = [
+  'eng',
+  'deu',
+  'fra',
+  'spa',
+  'ita',
+  'por',
+  'nld',
+  'pol',
+  'tur',
+  'rus',
+  'ukr',
+  'ara',
+  'hin',
+  'jpn',
+  'kor',
+  'chi_sim',
+] as const;
 
 /**
  * Server OCR and Repair via /api/process/* (processing worker with OCRmyPDF +
@@ -62,6 +61,10 @@ const LANGUAGES: [string, string][] = [
  * Unlock run in the browser (features/security).
  */
 export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceProps) {
+  const { m } = useI18n();
+  const t = useWorkspaceMessages('cloud-process', en);
+  const shared = useWorkspaceMessages('cloud-shared', enShared);
+  const upgradeMessage = useUpgradeMessage();
   const config = OPERATIONS[slug];
   const { file, add, clear, rejected, dismissRejected } = useCloudFile(accept, slug);
   const task = useTask<{ files: ResultFile[]; checksum: string }>();
@@ -85,7 +88,7 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
       const form = new FormData();
       form.append('options', JSON.stringify(options()));
       form.append('file', file);
-      step(config.step);
+      step(t[config.op].step);
       try {
         const { blob, name: outName } = await postForFile(
           `/api/process/${config.op}`,
@@ -102,7 +105,8 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
         if (!signal.aborted) downloadBlob(blob, outName);
         return { files: [{ name: outName, blob }], checksum };
       } catch (error) {
-        if (error instanceof CloudApiError && error.code === 'UPGRADE_REQUIRED') setUpgrade(error.message);
+        const message = upgradeMessage(error);
+        if (message) setUpgrade(message);
         throw error;
       }
     });
@@ -125,7 +129,7 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={t.source.choose}
               />
               {rejected && (
                 <div className="mt-3">
@@ -134,7 +138,7 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
               )}
             </div>
           ) : (
-            <StudioPanel title="Source PDF" icon={ic_picture_as_pdf}>
+            <StudioPanel title={t.source.title} icon={ic_picture_as_pdf}>
               <div className="flex items-center gap-3 rounded-xl bg-surface-container-low p-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-error-container text-error">
                   <SvgIcon d={ic_picture_as_pdf} size={22} />
@@ -148,26 +152,26 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
                 <button
                   type="button"
                   onClick={reset}
-                  aria-label="Close Document"
+                  aria-label={m.workspace.sourceFile.close}
                   className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
                 >
                   <SvgIcon d={ic_close} size={18} />
-                  <span>Close Document</span>
+                  <span>{m.workspace.sourceFile.close}</span>
                 </button>
               </div>
             </StudioPanel>
           )}
 
           {config.op !== 'repair' && (
-            <StudioPanel title="Options" icon={ic_tune}>
+            <StudioPanel title={t.ocr.options} icon={ic_tune}>
               {config.op === 'ocr' && (
                 <>
                   <fieldset className="flex flex-col gap-2">
                     <legend className="mb-1 text-label-md font-medium text-on-surface">
-                      Document languages (up to 3)
+                      {t.ocr.languages}
                     </legend>
                     <div className="flex flex-wrap gap-1.5">
-                      {LANGUAGES.map(([code, label]) => {
+                      {LANGUAGES.map((code) => {
                         const on = languages.includes(code);
                         return (
                           <button
@@ -187,7 +191,7 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
                                 : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high',
                             )}
                           >
-                            {label}
+                            {t.languages[code]}
                           </button>
                         );
                       })}
@@ -196,8 +200,8 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
                   <CheckboxSetting
                     checked={skipText}
                     onChange={setSkipText}
-                    title="Skip pages that already have text"
-                    description="Only scanned pages are recognized; digital text is left untouched."
+                    title={t.ocr.skipText}
+                    description={t.ocr.skipTextHint}
                   />
                 </>
               )}
@@ -207,7 +211,7 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
 
         <div className="flex flex-col gap-4 lg:col-span-5">
           <StudioPanel title={name} icon={config.icon}>
-            <UploadNotice what="your PDF" />
+            <UploadNotice what="pdf" />
             {upgrade && <UpgradeNotice message={upgrade} />}
             {task.state.status === 'running' && (
               <ProcessingNotice step={task.state.step} onCancel={task.cancel} onDevice={false} />
@@ -219,7 +223,7 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
               <ResultCard
                 files={task.state.result.files}
                 checksum={task.state.result.checksum}
-                checksumNote="Checksum computed on this device for the file you received."
+                checksumNote={shared.checksumNote}
                 onDownload={(f) => downloadBlob(f.blob, f.name)}
                 onReset={reset}
               />
@@ -230,7 +234,7 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
                 disabled={!file || task.running}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
-                <SvgIcon d={config.icon} size={20} /> {config.action}
+                <SvgIcon d={config.icon} size={20} /> {t[config.op].run}
               </button>
             )}
           </StudioPanel>

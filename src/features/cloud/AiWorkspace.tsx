@@ -18,6 +18,11 @@ import { PageThumbnail } from '@/features/workspace/PageThumbnail';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { useTask } from '@/features/workspace/useTask';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { formatNumber, plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/ai';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName } from '@/lib/files/download';
 import {
   restoreDocumentSession,
@@ -28,7 +33,7 @@ import {
 import { recordSessionFiles } from '@/lib/files/session-files';
 import { extractPageTexts } from '@/lib/pdf/render';
 import { cn } from '@/lib/utils/cn';
-import { baseName, isPdfFile, pluralize } from '@/lib/utils/format';
+import { baseName, isPdfFile } from '@/lib/utils/format';
 import {
   AI_LIMITS,
   AI_TOOLS,
@@ -38,8 +43,8 @@ import {
   type AiResponseBody,
   type AiSegment,
 } from '@/services/ai/types';
-import { CloudApiError, postJson } from './api-client';
-import { UpgradeNotice } from './CloudShared';
+import { postJson } from './api-client';
+import { UpgradeNotice, useUpgradeMessage } from './CloudShared';
 
 interface Doc {
   id: string;
@@ -54,20 +59,25 @@ interface Turn {
   answer: AiResponseBody;
 }
 
+type Texts = typeof en;
+
 const plainText = (segments: AiSegment[]) => segments.map((s) => s.text).join('');
 
-function toMarkdown(segments: AiSegment[], docs: Doc[]): string {
+function toMarkdown(segments: AiSegment[], docs: Doc[], t: Texts['answer']): string {
   return segments
     .map((s) => {
-      const refs = [...new Set(s.citations.map((c) => citationLabel(c, docs)))];
+      const refs = [...new Set(s.citations.map((c) => citationLabel(c, docs, t)))];
       return s.text + (refs.length ? ` [${refs.join('; ')}]` : '');
     })
     .join('');
 }
 
-function citationLabel(c: AiCitation, docs: Doc[]): string {
-  const pages = c.endPage > c.page ? `pp. ${c.page}–${c.endPage}` : `p. ${c.page}`;
-  return docs.length > 1 ? `${baseName(docs[c.document]?.file.name ?? 'Document')}, ${pages}` : pages;
+function citationLabel(c: AiCitation, docs: Doc[], t: Texts['answer']): string {
+  const pages =
+    c.endPage > c.page ? fmt(t.pages, { start: c.page, end: c.endPage }) : fmt(t.page, { page: c.page });
+  return docs.length > 1
+    ? fmt(t.inDocument, { name: baseName(docs[c.document]?.file.name ?? t.document), pages })
+    : pages;
 }
 
 function Answer({
@@ -79,6 +89,7 @@ function Answer({
   docs: Doc[];
   onCite: (c: AiCitation) => void;
 }) {
+  const t = useWorkspaceMessages('ai', en).answer;
   return (
     <div className="text-body-md whitespace-pre-wrap text-on-surface">
       {body.segments.map((s, i) => {
@@ -96,17 +107,13 @@ function Answer({
                 title={c.quote}
                 className="mx-0.5 inline-flex items-center rounded-md bg-primary-fixed px-1.5 py-px align-baseline text-label-sm font-semibold text-primary hover:bg-primary-container hover:text-on-primary"
               >
-                {citationLabel(c, docs)}
+                {citationLabel(c, docs, t)}
               </button>
             ))}
           </span>
         );
       })}
-      {body.truncated && (
-        <p className="mt-2 text-body-sm text-on-surface-variant">
-          The answer was cut short because it reached the length limit.
-        </p>
-      )}
+      {body.truncated && <p className="mt-2 text-body-sm text-on-surface-variant">{t.truncated}</p>}
     </div>
   );
 }
@@ -117,6 +124,9 @@ function Answer({
  * the AI provider and returns answers with page citations.
  */
 export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
+  const { locale, m } = useI18n();
+  const t = useWorkspaceMessages('ai', en);
+  const upgradeMessage = useUpgradeMessage();
   const { task: mode, maxDocuments } = AI_TOOLS[slug] ?? { task: 'ask' as const, maxDocuments: 1 };
   const [docs, setDocs] = useState<Doc[]>([]);
   const [question, setQuestion] = useState('');
@@ -173,14 +183,12 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
   function add(list: FileList | File[] | null) {
     const picked = Array.from(list ?? []).filter(isPdfFile);
     if (!picked.length) {
-      setRejected('Only PDF files can be added here.');
+      setRejected(m.workspace.files.onlyPdf);
       return;
     }
     const room = maxDocuments - (maxDocuments === 1 ? 0 : docs.length);
     const incoming = picked.slice(0, Math.max(0, room));
-    setRejected(
-      picked.length > incoming.length ? `This tool accepts up to ${pluralize(maxDocuments, 'PDF')}.` : null,
-    );
+    setRejected(picked.length > incoming.length ? plural(locale, t.documents.limit, maxDocuments) : null);
     if (!incoming.length) return;
     recordSessionFiles(incoming, 'opened', slug);
     if (maxDocuments === 1 || !getActiveDocument()) openActiveDocument(incoming[0], slug);
@@ -240,11 +248,12 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
         : {}),
     };
     const answer = await task.run(async (step, signal) => {
-      step(mode === 'ask' ? 'Reading the document…' : 'Writing…');
+      step(mode === 'ask' ? t.chat.reading : t.result.writing);
       try {
         return await postJson<AiResponseBody>('/api/ai', body, signal);
       } catch (error) {
-        if (error instanceof CloudApiError && error.code === 'UPGRADE_REQUIRED') setUpgrade(error.message);
+        const message = upgradeMessage(error);
+        if (message) setUpgrade(message);
         throw error;
       }
     });
@@ -258,14 +267,22 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
   }
 
   const activeDoc = active ? usable[active.document] : undefined;
-  const exportMd = result ? toMarkdown(result.segments, usable) : '';
+  const sourcePages = active
+    ? active.endPage > active.page
+      ? fmt(t.source.pages, { start: active.page, end: active.endPage })
+      : fmt(t.source.page, { page: active.page })
+    : '';
+  const exportMd = result ? toMarkdown(result.segments, usable, t.answer) : '';
 
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         {/* Documents */}
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title={maxDocuments > 1 ? 'Documents' : 'Document'} icon={ic_description}>
+          <StudioPanel
+            title={maxDocuments > 1 ? t.documents.titleMany : t.documents.titleOne}
+            icon={ic_description}
+          >
             {docs.map((d) => (
               <div key={d.id} className="flex items-center gap-2 rounded-xl bg-surface-container-low p-2.5">
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -274,16 +291,18 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                   </span>
                   <span className="text-label-sm text-on-surface-variant">
                     {d.status === 'reading'
-                      ? `Reading text… ${Math.round(d.progress * 100)}%`
+                      ? fmt(t.documents.reading, {
+                          percent: formatNumber(locale, Math.round(d.progress * 100)),
+                        })
                       : d.status === 'failed'
-                        ? 'Could not read this PDF'
-                        : pluralize(d.pages.length, 'page')}
+                        ? t.documents.failed
+                        : plural(locale, t.documents.pages, d.pages.length)}
                   </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => removeDoc(d.id)}
-                  aria-label={`Remove ${d.file.name}`}
+                  aria-label={fmt(t.documents.remove, { name: d.file.name })}
                   className="rounded-lg p-1 text-on-surface-variant hover:bg-surface-container-high"
                 >
                   <SvgIcon d={ic_close} size={16} />
@@ -296,26 +315,19 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple={maxDocuments > 1}
                 onFiles={add}
-                label={docs.length ? 'Add another PDF' : 'Choose a PDF'}
+                label={docs.length ? t.documents.addAnother : t.documents.choose}
               />
             )}
             {rejected && <ErrorNotice message={rejected} onDismiss={() => setRejected(null)} />}
-            <p className="text-body-sm text-on-surface-variant">
-              The text is extracted in your browser. Only that text — not the file — is sent to our AI
-              provider (Anthropic) to answer your request.
-            </p>
+            <p className="text-body-sm text-on-surface-variant">{t.documents.privacy}</p>
           </StudioPanel>
         </div>
 
         {/* Conversation / result */}
         <div className="flex flex-col gap-4 lg:col-span-6">
           <StudioPanel title={name} icon={ic_psychology}>
-            {noText && (
-              <ErrorNotice message="No text was found in this PDF. If it is a scan, run OCR PDF first." />
-            )}
-            {tooLong && (
-              <ErrorNotice message="This document is too long for the AI assistant in one go. Split it into smaller parts and try again." />
-            )}
+            {noText && <ErrorNotice message={t.notices.noText} />}
+            {tooLong && <ErrorNotice message={t.notices.tooLong} />}
             {upgrade && <UpgradeNotice message={upgrade} />}
 
             {mode === 'ask' ? (
@@ -323,9 +335,7 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                 <div className="flex max-h-[620px] min-h-[280px] flex-col gap-4 overflow-y-auto rounded-xl bg-surface-container-low p-3">
                   {turns.length === 0 && (
                     <p className="m-auto max-w-sm text-center text-body-sm text-on-surface-variant">
-                      {ready
-                        ? 'Ask anything about the document. Answers link to the pages they come from.'
-                        : 'Add a PDF to start.'}
+                      {ready ? t.chat.emptyReady : t.chat.emptyWaiting}
                     </p>
                   )}
                   {turns.map((t, i) => (
@@ -354,7 +364,7 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                   className="flex items-end gap-2"
                 >
                   <label htmlFor="ai-question" className="sr-only">
-                    Your question
+                    {t.chat.questionLabel}
                   </label>
                   <textarea
                     id="ai-question"
@@ -368,7 +378,7 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                         void submit();
                       }
                     }}
-                    placeholder="Ask a question about the document…"
+                    placeholder={t.chat.placeholder}
                     className="min-h-11 flex-1 resize-y rounded-xl bg-surface-container-low px-3 py-2 text-body-md text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                   />
                   <button
@@ -376,7 +386,7 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                     disabled={
                       !ready || !usable.length || noText || tooLong || task.running || !question.trim()
                     }
-                    aria-label="Ask"
+                    aria-label={t.chat.ask}
                     className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm hover:bg-on-primary-fixed-variant disabled:opacity-50"
                   >
                     <SvgIcon d={ic_send} size={20} />
@@ -392,9 +402,7 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                 ) : (
                   task.state.status !== 'running' && (
                     <p className="rounded-xl bg-surface-container-low p-6 text-center text-body-sm text-on-surface-variant">
-                      {mode === 'summarize'
-                        ? 'Get an overview and the key points, each linked to its page.'
-                        : 'Get key concepts, definitions and review questions, each linked to its page.'}
+                      {mode === 'summarize' ? t.result.summarizeHint : t.result.studyHint}
                     </p>
                   )
                 )}
@@ -412,7 +420,11 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                     className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
                   >
                     <SvgIcon d={ic_auto_awesome} size={20} />
-                    {result ? 'Regenerate' : mode === 'summarize' ? 'Summarize' : 'Create study guide'}
+                    {result
+                      ? t.result.regenerate
+                      : mode === 'summarize'
+                        ? t.result.summarize
+                        : t.result.studyGuide}
                   </button>
                   {result && (
                     <>
@@ -426,7 +438,7 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                         }
                         className="flex items-center gap-1.5 rounded-xl bg-surface-container-low px-4 py-2.5 text-label-md font-semibold text-primary hover:bg-surface-container-high"
                       >
-                        <SvgIcon d={ic_content_copy} size={18} /> {copied ? 'Copied' : 'Copy'}
+                        <SvgIcon d={ic_content_copy} size={18} /> {copied ? t.result.copied : t.result.copy}
                       </button>
                       <button
                         type="button"
@@ -434,14 +446,14 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                           downloadBlob(
                             new Blob([exportMd], { type: 'text/markdown' }),
                             outputName(
-                              `${baseName(usable[0]?.file.name ?? 'document')}_${mode === 'summarize' ? 'summary' : 'study_guide'}`,
+                              `${baseName(usable[0]?.file.name ?? t.result.nameDocument)}_${mode === 'summarize' ? t.result.nameSummary : t.result.nameStudyGuide}`,
                               'md',
                             ),
                           )
                         }
                         className="flex items-center gap-1.5 rounded-xl bg-surface-container-low px-4 py-2.5 text-label-md font-semibold text-primary hover:bg-surface-container-high"
                       >
-                        <SvgIcon d={ic_download} size={18} /> Download .md
+                        <SvgIcon d={ic_download} size={18} /> {t.result.downloadMd}
                       </button>
                     </>
                   )}
@@ -453,14 +465,13 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
 
         {/* Source viewer */}
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <StudioPanel title="Source" icon={ic_format_quote}>
+          <StudioPanel title={t.source.title} icon={ic_format_quote}>
             {active && activeDoc ? (
               <div className="flex flex-col gap-3">
                 <p className="text-label-md font-semibold text-on-surface">
-                  {usable.length > 1 ? `${activeDoc.file.name} • ` : ''}
-                  {active.endPage > active.page
-                    ? `Pages ${active.page}–${active.endPage}`
-                    : `Page ${active.page}`}
+                  {usable.length > 1
+                    ? fmt(t.source.inDocument, { name: activeDoc.file.name, pages: sourcePages })
+                    : sourcePages}
                 </p>
                 <blockquote className="rounded-lg border-l-4 border-primary-container bg-surface-container-low p-2.5 text-body-sm text-on-surface">
                   {active.quote}
@@ -470,14 +481,12 @@ export default function AiWorkspace({ slug, name, accept }: WorkspaceProps) {
                     file={activeDoc.file}
                     pageNumber={active.page}
                     width={260}
-                    label={`Page ${active.page}`}
+                    label={fmt(t.source.page, { page: active.page })}
                   />
                 </div>
               </div>
             ) : (
-              <p className="text-body-sm text-on-surface-variant">
-                Select a page reference in an answer to see the quoted passage and the page it comes from.
-              </p>
+              <p className="text-body-sm text-on-surface-variant">{t.source.hint}</p>
             )}
           </StudioPanel>
         </div>
