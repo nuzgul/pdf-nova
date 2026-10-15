@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import en from '@/i18n/messages/en/workspaces/compress';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { openPdf, renderPage } from '@/lib/pdf/render';
 
 /**
@@ -18,6 +20,7 @@ export function BeforeAfter({
   page?: number;
 }) {
   const id = useId();
+  const t = useWorkspaceMessages('compress', en).comparison;
   const box = useRef<HTMLDivElement>(null);
   const beforeRef = useRef<HTMLCanvasElement>(null);
   const afterRef = useRef<HTMLCanvasElement>(null);
@@ -50,20 +53,21 @@ export function BeforeAfter({
     };
   }, [before, after, page, width]);
 
+  // The slider reveals the compressed render from the right: the stage stays left-to-right in every language.
   return (
-    <div ref={box} className="flex w-full flex-col items-center gap-2">
+    <div ref={box} dir="ltr" className="flex w-full flex-col items-center gap-2">
       <div
         className="relative overflow-hidden rounded-xl bg-white shadow-lg"
         style={{ width: width || undefined }}
       >
-        <canvas ref={beforeRef} className="block h-auto w-full" role="img" aria-label="Original page" />
+        <canvas ref={beforeRef} className="block h-auto w-full" role="img" aria-label={t.originalPage} />
         {after && (
           <canvas
             ref={afterRef}
             className="absolute inset-0 block h-auto w-full"
             style={{ clipPath: `inset(0 0 0 ${split}%)` }}
             role="img"
-            aria-label="Compressed page"
+            aria-label={t.compressedPage}
           />
         )}
         {after && (
@@ -74,10 +78,10 @@ export function BeforeAfter({
               aria-hidden="true"
             />
             <span className="absolute top-2 left-2 rounded-full bg-on-surface/70 px-2 py-0.5 text-[11px] text-white">
-              Original
+              {t.original}
             </span>
             <span className="absolute top-2 right-2 rounded-full bg-primary-container px-2 py-0.5 text-[11px] text-on-primary">
-              Compressed
+              {t.compressed}
             </span>
           </>
         )}
@@ -87,7 +91,7 @@ export function BeforeAfter({
           htmlFor={id}
           className="flex w-full max-w-md items-center gap-2 text-label-sm text-on-surface-variant"
         >
-          Original
+          {t.original}
           <input
             id={id}
             type="range"
@@ -96,9 +100,9 @@ export function BeforeAfter({
             value={split}
             onChange={(e) => setSplit(Number(e.target.value))}
             className="flex-1 accent-primary"
-            aria-label="Compare original and compressed"
+            aria-label={t.slider}
           />
-          Compressed
+          {t.compressed}
         </label>
       )}
     </div>

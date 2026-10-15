@@ -28,6 +28,9 @@ import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/page-numbers';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { fileBytes, runPdfTask, runPdfTaskWithProgress } from '@/lib/pdf/client';
 import { MM_TO_PT } from '@/lib/pdf/geometry';
@@ -35,23 +38,13 @@ import type { Position } from '@/lib/pdf/ops';
 import { cn } from '@/lib/utils/cn';
 import { baseName } from '@/lib/utils/format';
 
-const ANCHORS: { id: Position; label: string; d: string }[] = [
-  { id: 'top-left', label: 'Top left', d: ic_north_west },
-  { id: 'top-center', label: 'Top centre', d: ic_north },
-  { id: 'top-right', label: 'Top right', d: ic_north_east },
-  { id: 'bottom-left', label: 'Bottom left', d: ic_south_west },
-  { id: 'bottom-center', label: 'Bottom centre', d: ic_south },
-  { id: 'bottom-right', label: 'Bottom right', d: ic_south_east },
-];
-
-const PATTERNS = ['Page {n} of {total}', '{n} / {total}', '— {n} —', 'Page {n}', '{n}'];
-
-const COLORS: { label: string; rgb: [number, number, number]; css: string }[] = [
-  { label: 'Graphite', rgb: [0.2, 0.2, 0.25], css: 'rgb(51,51,64)' },
-  { label: 'Black', rgb: [0, 0, 0], css: '#000' },
-  { label: 'Indigo', rgb: [0.31, 0.27, 0.9], css: '#4f46e5' },
-  { label: 'Grey', rgb: [0.47, 0.46, 0.53], css: '#777587' },
-];
+const COLORS: { id: 'graphite' | 'black' | 'indigo' | 'grey'; rgb: [number, number, number]; css: string }[] =
+  [
+    { id: 'graphite', rgb: [0.2, 0.2, 0.25], css: 'rgb(51,51,64)' },
+    { id: 'black', rgb: [0, 0, 0], css: '#000' },
+    { id: 'indigo', rgb: [0.31, 0.27, 0.9], css: '#4f46e5' },
+    { id: 'grey', rgb: [0.47, 0.46, 0.53], css: '#777587' },
+  ];
 
 function fill(template: string, n: number, total: number) {
   return template
@@ -62,6 +55,37 @@ function fill(template: string, n: number, total: number) {
 
 /** Add Page Numbers — Stitch "Page Numbers & Header/Footer Studio" (b5581365d7fe4d1696c307b6ede0e247). */
 export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
+  const t = useWorkspaceMessages('page-numbers', en);
+  const anchors: { id: Position; label: string; short: string; d: string }[] = [
+    { id: 'top-left', label: t.placement.topLeft, short: t.placement.shortTopLeft, d: ic_north_west },
+    { id: 'top-center', label: t.placement.topCenter, short: t.placement.shortTopCenter, d: ic_north },
+    { id: 'top-right', label: t.placement.topRight, short: t.placement.shortTopRight, d: ic_north_east },
+    {
+      id: 'bottom-left',
+      label: t.placement.bottomLeft,
+      short: t.placement.shortBottomLeft,
+      d: ic_south_west,
+    },
+    {
+      id: 'bottom-center',
+      label: t.placement.bottomCenter,
+      short: t.placement.shortBottomCenter,
+      d: ic_south,
+    },
+    {
+      id: 'bottom-right',
+      label: t.placement.bottomRight,
+      short: t.placement.shortBottomRight,
+      d: ic_south_east,
+    },
+  ];
+  const patterns = [
+    t.numbering.patternPageOfTotal,
+    t.numbering.patternSlash,
+    t.numbering.patternDashes,
+    t.numbering.patternPage,
+    t.numbering.patternPlain,
+  ];
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -70,7 +94,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
   const file = files[0];
   const count = file?.status === 'ready' ? (file.pageCount ?? 0) : 0;
   const [position, setPosition] = useState<Position>('bottom-center');
-  const [pattern, setPattern] = useState(PATTERNS[0]);
+  const [pattern, setPattern] = useState(t.numbering.patternPageOfTotal);
   const [startAt, setStartAt] = useState('1');
   const [firstPage, setFirstPage] = useState('1');
   const [fontSize, setFontSize] = useState('11');
@@ -139,16 +163,15 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
   async function apply(continueOnly = false) {
     if (!file) return;
     const result = await task.run(async (step, signal) => {
-      if (!advanced && !pattern.includes('{n}'))
-        throw new UserFacingError('The numbering pattern must include {n}.');
-      step('Reading file…');
+      if (!advanced && !pattern.includes('{n}')) throw new UserFacingError(t.steps.needsToken);
+      step(t.steps.reading);
       const bytes = await fileBytes(file.file);
-      step('Adding page numbers…');
+      step(t.steps.numbering);
       const out = advanced
         ? await runPdfTaskWithProgress(
             'headerFooter',
             [bytes, structuredClone({ ...settings, filename: file.file.name })],
-            (done, total) => step(`Exporting PDF: ${done} / ${total} pages`),
+            (done, total) => step(fmt(t.steps.exporting, { done, total })),
           )
         : await runPdfTask('pageNumbers', bytes, {
             position,
@@ -224,7 +247,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
           className="rounded-lg bg-surface-container-lowest px-3 py-2"
           onClick={() => setAdvanced(false)}
         >
-          Page Numbers
+          {t.modes.pageNumbers}
         </button>
         <button
           type="button"
@@ -232,7 +255,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
           className="rounded-lg bg-surface-container-lowest px-3 py-2"
           onClick={() => setAdvanced(true)}
         >
-          Header &amp; Footer
+          {t.modes.headerFooter}
         </button>
       </div>
       {file && (
@@ -243,7 +266,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-3">
           {advanced ? (
-            <StudioPanel title="Header & Footer">
+            <StudioPanel title={t.modes.headerFooter}>
               <HeaderFooterControls
                 settings={settings}
                 onChange={(next) => {
@@ -259,20 +282,20 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
           ) : (
             <>
               <StudioPanel
-                title="Placement"
+                title={t.placement.title}
                 icon={ic_grid_view}
                 badge={
                   <span className="rounded bg-primary-fixed px-2 py-0.5 text-label-sm text-primary">
-                    {ANCHORS.find((a) => a.id === position)?.label}
+                    {anchors.find((a) => a.id === position)?.label}
                   </span>
                 }
               >
                 <div
                   role="radiogroup"
-                  aria-label="Position"
+                  aria-label={t.placement.label}
                   className="grid grid-cols-3 gap-2 rounded-xl bg-surface-container-low p-2"
                 >
-                  {ANCHORS.map((a) => (
+                  {anchors.map((a) => (
                     <button
                       key={a.id}
                       type="button"
@@ -288,15 +311,15 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                       )}
                     >
                       <SvgIcon d={a.d} size={18} />
-                      {a.label.replace('Top ', 'T ').replace('Bottom ', 'B ')}
+                      {a.short}
                     </button>
                   ))}
                 </div>
               </StudioPanel>
-              <StudioPanel title="Numbering" icon={ic_format_list_numbered}>
-                <div role="radiogroup" aria-label="Numbering pattern" className="flex flex-col gap-1.5">
-                  <SectionLabel>Pattern</SectionLabel>
-                  {PATTERNS.map((p) => (
+              <StudioPanel title={t.numbering.title} icon={ic_format_list_numbered}>
+                <div role="radiogroup" aria-label={t.numbering.label} className="flex flex-col gap-1.5">
+                  <SectionLabel>{t.numbering.pattern}</SectionLabel>
+                  {patterns.map((p) => (
                     <label
                       key={p}
                       className={cn(
@@ -321,16 +344,21 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                   ))}
                 </div>
                 <TextSetting
-                  label="Custom pattern"
+                  label={t.numbering.custom}
                   value={pattern}
                   onChange={setPattern}
-                  hint="Tokens: {n}, {total}, {date}"
+                  hint={t.numbering.customHint}
                 />
                 <div className="grid grid-cols-2 gap-2">
-                  <TextSetting type="number" label="Start counter at" value={startAt} onChange={setStartAt} />
                   <TextSetting
                     type="number"
-                    label="Start on page"
+                    label={t.numbering.startAt}
+                    value={startAt}
+                    onChange={setStartAt}
+                  />
+                  <TextSetting
+                    type="number"
+                    label={t.numbering.startOnPage}
                     value={firstPage}
                     onChange={setFirstPage}
                     min={1}
@@ -338,14 +366,14 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                   />
                 </div>
                 {first > 0 && (
-                  <p className="text-body-sm text-tertiary">Pages 1–{first} are left without numbers.</p>
+                  <p className="text-body-sm text-tertiary">{fmt(t.numbering.leftBlank, { first })}</p>
                 )}
               </StudioPanel>
-              <StudioPanel title="Typography" icon={ic_title}>
+              <StudioPanel title={t.typography.title} icon={ic_title}>
                 <div className="grid grid-cols-2 gap-2">
                   <TextSetting
                     type="number"
-                    label="Font size"
+                    label={t.typography.fontSize}
                     value={fontSize}
                     onChange={setFontSize}
                     suffix="pt"
@@ -354,7 +382,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                   />
                   <TextSetting
                     type="number"
-                    label="Margin"
+                    label={t.typography.margin}
                     value={marginMm}
                     onChange={setMarginMm}
                     suffix="mm"
@@ -363,15 +391,15 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-label-md font-medium text-on-surface">Colour</span>
-                  <div role="radiogroup" aria-label="Colour" className="flex gap-2">
+                  <span className="text-label-md font-medium text-on-surface">{t.typography.color}</span>
+                  <div role="radiogroup" aria-label={t.typography.color} className="flex gap-2">
                     {COLORS.map((c, i) => (
                       <button
-                        key={c.label}
+                        key={c.id}
                         type="button"
                         role="radio"
                         aria-checked={color === i}
-                        aria-label={c.label}
+                        aria-label={t.typography[c.id]}
                         onClick={() => setColor(i)}
                         className={cn(
                           'h-8 w-8 rounded-full ring-offset-2',
@@ -395,7 +423,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={t.empty.choose}
               />
               {rejected && (
                 <div className="mt-3">
@@ -451,25 +479,25 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
 
         <div className="flex flex-col gap-4 lg:col-span-3">
           {!advanced && (
-            <StudioPanel title="Header text" icon={ic_text_fields}>
+            <StudioPanel title={t.headerText.title} icon={ic_text_fields}>
               <TextSetting
-                label="Top left"
+                label={t.headerText.topLeft}
                 value={headerLeft}
                 onChange={setHeaderLeft}
-                placeholder="e.g. Q4 Financial Report"
+                placeholder={t.headerText.topLeftPlaceholder}
               />
               <TextSetting
-                label="Top right"
+                label={t.headerText.topRight}
                 value={headerRight}
                 onChange={setHeaderRight}
-                placeholder="e.g. Confidential — {date}"
-                hint="Also supports {n}, {total} and {date}."
+                placeholder={t.headerText.topRightPlaceholder}
+                hint={t.headerText.topRightHint}
               />
             </StudioPanel>
           )}
-          <StudioPanel title="Export">
+          <StudioPanel title={t.export.title}>
             <p className="rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
-              Numbers are added as real text on top of your pages. The original content is not changed.
+              {t.export.note}
             </p>
             {task.state.status === 'running' && (
               <ProcessingNotice step={task.state.step} onCancel={task.cancel} />
@@ -492,7 +520,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
                 <SvgIcon d={ic_format_list_numbered} size={20} />
-                {advanced ? 'Apply Header & Footer & Download' : 'Add Page Numbers & Download'}
+                {advanced ? t.export.runHeaderFooter : t.export.run}
               </button>
             )}
           </StudioPanel>

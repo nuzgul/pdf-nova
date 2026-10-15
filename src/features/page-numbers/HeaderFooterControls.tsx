@@ -2,7 +2,11 @@
 import { useState } from 'react';
 import { FontLibrary } from '@/features/editor/FontLibrary';
 import { libraryFont } from '@/features/editor/font-library';
+import { fontErrorText } from '@/features/editor/messages';
 import { SignatureDialog } from '@/features/editor/SignatureDialog';
+import enEditor from '@/i18n/messages/en/workspaces/editor';
+import en from '@/i18n/messages/en/workspaces/page-numbers';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { prepareImage } from '@/lib/files/images';
 import {
   emptyZones,
@@ -20,6 +24,8 @@ export function HeaderFooterControls({
   onChange: (settings: HeaderFooterSettings) => void;
   onFocus: (side: 'top' | 'bottom') => void;
 }) {
+  const t = useWorkspaceMessages('page-numbers', en).headerFooter;
+  const editor = useWorkspaceMessages('editor', enEditor);
   const [index, setIndex] = useState(0);
   const [first, setFirst] = useState(false);
   const [signature, setSignature] = useState(false);
@@ -40,39 +46,39 @@ export function HeaderFooterControls({
       return;
     }
     if (!zone.font.library) {
-      setError('Upload the matching font style; synthetic styles are not exported.');
+      setError(t.syntheticStyle);
       return;
     }
     try {
       set({ bold, italic, font: await libraryFont(zone.font.name, bold, italic) });
       setError('');
     } catch (e) {
-      setError((e as Error).message);
+      setError(fontErrorText((e as Error).message, editor.fontErrors));
     }
   }
   return (
     <div className="space-y-3 text-label-md">
       <label className="block">
-        Layout preset
+        {t.preset}
         <select
-          aria-label="Layout preset"
+          aria-label={t.preset}
           defaultValue=""
           className={inputClass}
           onChange={(e) => {
             const zones = emptyZones();
             zones[4] = { ...zones[4], content: 'page' };
-            if (e.target.value === 'Corporate') {
+            if (e.target.value === 'corporate') {
               zones[0].content = 'logo';
-              zones[1] = { ...zones[1], content: 'text', text: 'CONFIDENTIAL' };
+              zones[1] = { ...zones[1], content: 'text', text: t.confidentialText };
               zones[2].content = 'title';
             }
-            if (e.target.value === 'Confidential')
-              zones[1] = { ...zones[1], content: 'text', text: 'CONFIDENTIAL', bold: true };
-            if (e.target.value === 'Report') {
+            if (e.target.value === 'confidential')
+              zones[1] = { ...zones[1], content: 'text', text: t.confidentialText, bold: true };
+            if (e.target.value === 'report') {
               zones[0].content = 'title';
               zones[5].content = 'date';
             }
-            if (e.target.value === 'Signed Document') {
+            if (e.target.value === 'signed') {
               zones[3].content = 'signature';
               zones[5].content = 'date';
             }
@@ -80,15 +86,25 @@ export function HeaderFooterControls({
           }}
         >
           <option value="" disabled>
-            Custom layout
+            {t.presetCustom}
           </option>
-          {['Simple Page Number', 'Corporate', 'Confidential', 'Report', 'Signed Document'].map((name) => (
-            <option key={name}>{name}</option>
+          {(
+            [
+              ['simple', t.presetSimple],
+              ['corporate', t.presetCorporate],
+              ['confidential', t.presetConfidential],
+              ['report', t.presetReport],
+              ['signed', t.presetSigned],
+            ] as const
+          ).map(([id, name]) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
           ))}
         </select>
       </label>
       <div className="grid grid-cols-2 gap-2">
-        {['Header', 'Footer'].map((name, row) => (
+        {[t.header, t.footer].map((name, row) => (
           <button
             key={name}
             type="button"
@@ -104,7 +120,7 @@ export function HeaderFooterControls({
         ))}
       </div>
       <div className="grid grid-cols-3 gap-1">
-        {['Left', 'Center', 'Right'].map((name, col) => (
+        {[t.left, t.center, t.right].map((name, col) => (
           <button
             key={name}
             type="button"
@@ -117,56 +133,51 @@ export function HeaderFooterControls({
         ))}
       </div>
       <label className="block">
-        Zone content
+        {t.content}
         <select
-          aria-label="Zone content"
+          aria-label={t.content}
           className={inputClass}
           value={zone.content}
           onChange={(e) => set({ content: e.target.value as ZoneContent })}
         >
           {(
             [
-              'empty',
-              'text',
-              'page',
-              'total',
-              'date',
-              'time',
-              'filename',
-              'title',
-              'image',
-              'logo',
-              'signature',
+              ['empty', t.contentEmpty],
+              ['text', t.contentText],
+              ['page', t.contentPage],
+              ['total', t.contentTotal],
+              ['date', t.contentDate],
+              ['time', t.contentTime],
+              ['filename', t.contentFilename],
+              ['title', t.contentTitle],
+              ['image', t.contentImage],
+              ['logo', t.contentLogo],
+              ['signature', t.contentSignature],
             ] as const
-          ).map((type) => (
+          ).map(([type, name]) => (
             <option key={type} value={type}>
-              {(
-                { page: 'Page Number', total: 'Total Pages', title: 'Document title' } as Record<
-                  string,
-                  string
-                >
-              )[type] ?? type[0].toUpperCase() + type.slice(1)}
+              {name}
             </option>
           ))}
         </select>
       </label>
       {zone.content === 'text' && (
         <label className="block">
-          Zone text
+          {t.text}
           <textarea
-            aria-label="Zone text"
+            aria-label={t.text}
             className={inputClass}
             value={zone.text}
             onChange={(e) => set({ text: e.target.value })}
           />
-          <span className="text-[11px]">Tokens: {'{n}, {total}, {date}, {filename}, {title}'}</span>
+          <span className="text-[11px]">{t.textHint}</span>
         </label>
       )}
       {zone.content === 'title' && (
         <label className="block">
-          Document title
+          {t.title}
           <input
-            aria-label="Document title"
+            aria-label={t.title}
             className={inputClass}
             value={settings.title}
             onChange={(e) => onChange({ ...settings, title: e.target.value })}
@@ -176,9 +187,9 @@ export function HeaderFooterControls({
       {['image', 'logo', 'signature'].includes(zone.content) ? (
         <>
           <label className="block">
-            Upload image
+            {t.upload}
             <input
-              aria-label="Header/footer image"
+              aria-label={t.uploadLabel}
               type="file"
               accept="image/png,image/jpeg"
               className="w-full text-[11px]"
@@ -201,7 +212,7 @@ export function HeaderFooterControls({
                   bitmap.close();
                   setError('');
                 } catch {
-                  setError('This image could not be read. Try a PNG or JPEG.');
+                  setError(t.imageError);
                 }
               }}
             />
@@ -212,16 +223,14 @@ export function HeaderFooterControls({
               className="w-full rounded border border-outline-variant p-2"
               onClick={() => setSignature(true)}
             >
-              Choose / Create Signature
+              {t.signature}
             </button>
           )}
-          {!zone.image && (
-            <p className="text-[11px]">Choose an image or signature to include this zone in the output.</p>
-          )}
+          {!zone.image && <p className="text-[11px]">{t.imageHint}</p>}
           <label className="block">
-            Image width (pt)
+            {t.imageWidth}
             <input
-              aria-label="Image width"
+              aria-label={t.imageWidthLabel}
               type="number"
               min={12}
               max={300}
@@ -241,9 +250,9 @@ export function HeaderFooterControls({
               onChange={(font) => set({ font, bold: font.bold, italic: font.italic })}
             />
             <label className="block">
-              Font size
+              {t.fontSize}
               <input
-                aria-label="Zone font size"
+                aria-label={t.fontSizeLabel}
                 className={inputClass}
                 type="number"
                 min={6}
@@ -258,19 +267,19 @@ export function HeaderFooterControls({
                 aria-pressed={zone.bold}
                 onClick={() => void style(!zone.bold, zone.italic)}
               >
-                Bold
+                {t.bold}
               </button>
               <button
                 type="button"
                 aria-pressed={zone.italic}
                 onClick={() => void style(zone.bold, !zone.italic)}
               >
-                Italic
+                {t.italic}
               </button>
               <label>
-                Color
+                {t.color}
                 <input
-                  aria-label="Zone color"
+                  aria-label={t.colorLabel}
                   type="color"
                   value={zone.color}
                   onChange={(e) => set({ color: e.target.value })}
@@ -281,22 +290,30 @@ export function HeaderFooterControls({
         )
       )}
       <label className="block">
-        Alignment
+        {t.alignment}
         <select
-          aria-label="Zone alignment"
+          aria-label={t.alignmentLabel}
           className={inputClass}
           value={zone.align}
           onChange={(e) => set({ align: e.target.value as HeaderZone['align'] })}
         >
-          {['left', 'center', 'right'].map((v) => (
-            <option key={v}>{v}</option>
+          {(
+            [
+              ['left', t.alignLeft],
+              ['center', t.alignCenter],
+              ['right', t.alignRight],
+            ] as const
+          ).map(([v, name]) => (
+            <option key={v} value={v}>
+              {name}
+            </option>
           ))}
         </select>
       </label>
       <label className="block">
-        Opacity
+        {t.opacity}
         <input
-          aria-label="Zone opacity"
+          aria-label={t.opacityLabel}
           className="w-full"
           type="range"
           min={0.1}
@@ -307,9 +324,9 @@ export function HeaderFooterControls({
         />
       </label>
       <label className="block">
-        Margin (pt)
+        {t.margin}
         <input
-          aria-label="Zone margin"
+          aria-label={t.marginLabel}
           type="number"
           min={0}
           max={150}
@@ -319,24 +336,24 @@ export function HeaderFooterControls({
         />
       </label>
       <label className="block">
-        Page range
+        {t.range}
         <input
-          aria-label="Header/footer page range"
-          placeholder="All pages, or 1-3, 5"
+          aria-label={t.rangeLabel}
+          placeholder={t.rangePlaceholder}
           className={inputClass}
           value={settings.range}
           onChange={(e) => onChange({ ...settings, range: e.target.value })}
         />
       </label>
       <select
-        aria-label="Odd/even pages"
+        aria-label={t.parityLabel}
         className={inputClass}
         value={settings.parity}
         onChange={(e) => onChange({ ...settings, parity: e.target.value as HeaderFooterSettings['parity'] })}
       >
-        <option value="all">All pages</option>
-        <option value="odd">Odd pages</option>
-        <option value="even">Even pages</option>
+        <option value="all">{t.parityAll}</option>
+        <option value="odd">{t.parityOdd}</option>
+        <option value="even">{t.parityEven}</option>
       </select>
       <label className="flex gap-2">
         <input
@@ -344,7 +361,7 @@ export function HeaderFooterControls({
           checked={settings.divider}
           onChange={(e) => onChange({ ...settings, divider: e.target.checked })}
         />
-        Divider lines
+        {t.divider}
       </label>
       <label className="flex gap-2">
         <input
@@ -352,12 +369,12 @@ export function HeaderFooterControls({
           checked={settings.differentFirst}
           onChange={(e) => onChange({ ...settings, differentFirst: e.target.checked })}
         />
-        Different first page
+        {t.differentFirst}
       </label>
       {settings.differentFirst && (
         <label className="flex gap-2">
           <input type="checkbox" checked={first} onChange={(e) => setFirst(e.target.checked)} />
-          Edit first-page zones
+          {t.editFirst}
         </label>
       )}
       {error && (
