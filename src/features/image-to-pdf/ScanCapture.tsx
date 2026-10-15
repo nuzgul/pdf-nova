@@ -5,7 +5,18 @@ import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { ErrorNotice } from '@/features/workspace/Feedback';
 import { useHydrated } from '@/hooks/useHydrated';
 import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { formatNumber } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/image-to-pdf';
+import { fmtNodes } from '@/i18n/nodes';
+import { useWorkspaceMessages } from '@/i18n/workspace';
+
+const CROP_LABELS = { top: 'cropTop', right: 'cropRight', bottom: 'cropBottom', left: 'cropLeft' } as const;
+
 export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void }) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('image-to-pdf', en).scan;
   const video = useRef<HTMLVideoElement>(null),
     photo = useRef<HTMLImageElement>(null),
     stream = useRef<MediaStream | null>(null),
@@ -14,7 +25,7 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
   const [source, setSource] = useState<string | null>(null),
     [camera, setCamera] = useState(false),
     [ready, setReady] = useState(false),
-    [error, setError] = useState(''),
+    [error, setError] = useState<'' | 'cameraUnavailable' | 'captureFailed' | 'photoUnreadable'>(''),
     [busy, setBusy] = useState(false),
     hydrated = useHydrated();
   const [crop, setCrop] = useState({ top: 0, right: 0, bottom: 0, left: 0 }),
@@ -70,7 +81,7 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
         await video.current.play();
       }
     } catch {
-      setError('Camera access is unavailable. Allow camera access or import a photo below.');
+      setError('cameraUnavailable');
     } finally {
       if (mounted.current) setBusy(false);
     }
@@ -101,13 +112,13 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
       if (!blob) throw new Error();
       if (mounted.current) onCapture([new File([blob], `scan-${Date.now()}.jpg`, { type: 'image/jpeg' })]);
     } catch {
-      setError('The page could not be captured. Try another image.');
+      setError('captureFailed');
     } finally {
       if (mounted.current) setBusy(false);
     }
   }
   return (
-    <StudioPanel title="Capture and review">
+    <StudioPanel title={t.title}>
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_240px]">
         <div className="rounded-xl bg-surface-container-low p-3">
           <video
@@ -122,16 +133,14 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
             /* Local image cannot be handled by next/image. */ <img
               ref={photo}
               src={source}
-              alt="Scan crop preview"
+              alt={t.previewAlt}
               onLoad={() => setReady(true)}
-              onError={() => setError('This photo could not be decoded. Choose a JPG or PNG.')}
+              onError={() => setError('photoUnreadable')}
               className="mx-auto h-auto max-h-96 w-auto max-w-full"
               style={{ filter, clipPath: `inset(${crop.top}% ${crop.right}% ${crop.bottom}% ${crop.left}%)` }}
             />
           )}
-          {!camera && !source && (
-            <p className="p-8 text-center">Start your camera or import a photo. Pages stay on your device.</p>
-          )}
+          {!camera && !source && <p className="p-8 text-center">{t.idle}</p>}
         </div>
         <div className="space-y-3 text-label-md">
           <div className="flex flex-wrap gap-2">
@@ -140,22 +149,22 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
               className="rounded-lg bg-primary-container px-3 py-2 font-semibold text-on-primary hover:bg-primary disabled:opacity-50"
               onClick={() => void start()}
             >
-              Start camera
+              {t.start}
             </button>
             {camera && (
               <button
                 className="rounded-lg bg-surface-container-high px-3 py-2 font-semibold text-on-surface hover:bg-surface-container-highest"
                 onClick={stop}
               >
-                Stop camera
+                {t.stop}
               </button>
             )}
           </div>
           <label className="flex cursor-pointer flex-col gap-1">
-            <span className="font-semibold text-on-surface">Import photo</span>
+            <span className="font-semibold text-on-surface">{t.importPhoto}</span>
             <input
-              aria-label="Import scan photo"
-              className="text-body-sm text-on-surface-variant file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-surface-container-high file:px-3 file:py-2 file:font-semibold file:text-on-surface hover:file:bg-surface-container-highest"
+              aria-label={t.importLabel}
+              className="text-body-sm text-on-surface-variant file:me-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-surface-container-high file:px-3 file:py-2 file:font-semibold file:text-on-surface hover:file:bg-surface-container-highest"
               type="file"
               accept="image/jpeg,image/png,image/webp"
               capture="environment"
@@ -167,10 +176,17 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
             />
           </label>
           {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
-            <label key={side} className="block text-on-surface capitalize">
-              Crop {side}: <span className="text-on-surface-variant tabular-nums">{crop[side]}%</span>
+            <label key={side} className="block text-on-surface">
+              {fmtNodes(t.labelValue, {
+                label: t[CROP_LABELS[side]],
+                value: (
+                  <span className="text-on-surface-variant tabular-nums">
+                    {fmt(t.percent, { value: formatNumber(locale, crop[side]) })}
+                  </span>
+                ),
+              })}
               <input
-                aria-label={`Crop ${side}`}
+                aria-label={t[CROP_LABELS[side]]}
                 type="range"
                 min={0}
                 max={40}
@@ -181,9 +197,21 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
             </label>
           ))}
           <label className="block text-on-surface">
-            Contrast: <span className="text-on-surface-variant tabular-nums">{contrast.toFixed(1)}×</span>
+            {fmtNodes(t.labelValue, {
+              label: t.contrast,
+              value: (
+                <span className="text-on-surface-variant tabular-nums">
+                  {fmt(t.times, {
+                    value: formatNumber(locale, contrast, {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    }),
+                  })}
+                </span>
+              ),
+            })}
             <input
-              aria-label="Scan contrast"
+              aria-label={t.contrastLabel}
               className="block w-full"
               type="range"
               min={0.5}
@@ -200,22 +228,19 @@ export function ScanCapture({ onCapture }: { onCapture: (files: File[]) => void 
               checked={gray}
               onChange={(e) => setGray(e.target.checked)}
             />
-            Grayscale scan
+            {t.grayscale}
           </label>
           <button
             disabled={!ready || busy}
             className="w-full rounded-lg bg-primary-container px-3 py-2.5 font-semibold text-on-primary hover:bg-primary disabled:opacity-40"
             onClick={() => void capture()}
           >
-            Add scanned page
+            {t.capture}
           </button>
-          <p className="text-body-sm text-on-surface-variant">
-            Manual edge crop and contrast. Perspective correction is not applied. Rotate and reorder captured
-            pages below.
-          </p>
+          <p className="text-body-sm text-on-surface-variant">{t.note}</p>
         </div>
       </div>
-      {error && <ErrorNotice message={error} />}
+      {error && <ErrorNotice message={t[error]} />}
     </StudioPanel>
   );
 }

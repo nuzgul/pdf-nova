@@ -5,15 +5,21 @@ import ai from './ai';
 import cloudConvert from './cloud-convert';
 import cloudProcess from './cloud-process';
 import cloudShared from './cloud-shared';
+import compare from './compare';
 import compress from './compress';
+import create from './create';
 import crop from './crop';
 import dashboard from './dashboard';
 import editor from './editor';
 import errors from './errors';
 import files from './files';
+import fillForm from './fill-form';
+import formBuilder from './form-builder';
+import imageToPdf from './image-to-pdf';
 import merge from './merge';
 import organize from './organize';
 import pageNumbers from './page-numbers';
+import readAloud from './read-aloud';
 import removeBlank from './remove-blank';
 import resize from './resize';
 import settings from './settings';
@@ -28,15 +34,21 @@ const workspaces: DeepPartial<WorkspaceMessages> = {
   'cloud-convert': cloudConvert,
   'cloud-process': cloudProcess,
   'cloud-shared': cloudShared,
+  compare,
   compress,
+  create,
   crop,
   dashboard,
   editor,
   errors,
   files,
+  'fill-form': fillForm,
+  'form-builder': formBuilder,
+  'image-to-pdf': imageToPdf,
   merge,
   organize,
   'page-numbers': pageNumbers,
+  'read-aloud': readAloud,
   'remove-blank': removeBlank,
   resize,
   settings,

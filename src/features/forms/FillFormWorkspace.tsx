@@ -4,7 +4,13 @@ import { useOperationSession } from '@/features/workspace/useOperationSession';
 
 import { commitActiveDocument } from '@/lib/files/document-session';
 
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
 import Link from '@/i18n/Link';
+import { plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/fill-form';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {
@@ -29,7 +35,7 @@ import { PdfTaskError, runPdfTask } from '@/lib/pdf/client';
 import type { FormFieldInfo, FormInfo, FormValue, FormValues } from '@/lib/pdf/forms';
 import { openPdf } from '@/lib/pdf/render';
 import { cn } from '@/lib/utils/cn';
-import { baseName, pluralize } from '@/lib/utils/format';
+import { baseName } from '@/lib/utils/format';
 
 const inputClass =
   'w-full rounded-lg bg-surface-container-low px-3 py-2 text-label-md text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40 disabled:opacity-60';
@@ -53,6 +59,7 @@ function FormPage({
   active: string | null;
   onPick: (name: string) => void;
 }) {
+  const t = useWorkspaceMessages('fill-form', en).preview;
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -98,7 +105,7 @@ function FormPage({
           ref={canvasRef}
           className="block h-auto w-full"
           role="img"
-          aria-label={`Page ${pageIndex + 1} with the current values`}
+          aria-label={fmt(t.pageLabel, { page: pageIndex + 1 })}
         />
         {size && (
           <svg
@@ -145,6 +152,7 @@ function FieldInput({
   onChange: (value: FormValue) => void;
   onFocus: () => void;
 }) {
+  const t = useWorkspaceMessages('fill-form', en).fields;
   const id = fieldId(field.name);
   const label = (
     <span className="text-label-md font-medium text-on-surface">
@@ -155,7 +163,7 @@ function FieldInput({
           *
         </span>
       )}
-      {field.readOnly && <span className="text-label-sm text-on-surface-variant"> (read-only)</span>}
+      {field.readOnly && <span className="text-label-sm text-on-surface-variant"> {t.readOnly}</span>}
     </span>
   );
   const common = { id, onFocus, disabled: field.readOnly, 'aria-required': field.required || undefined };
@@ -222,7 +230,7 @@ function FieldInput({
                 onClick={() => onChange('')}
                 className="text-label-sm font-semibold text-primary"
               >
-                Clear
+                {t.clear}
               </button>
             )}
           </div>
@@ -296,8 +304,7 @@ function FieldInput({
     default:
       return (
         <p className="text-body-sm text-on-surface-variant">
-          {field.label}: {field.kind === 'signature' ? 'signature field (use Sign PDF)' : 'button'} — not
-          filled here.
+          {fmt(field.kind === 'signature' ? t.signature : t.button, { label: field.label })}
         </p>
       );
   }
@@ -309,6 +316,9 @@ function FieldInput({
  * file, regenerated as you type.
  */
 export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('fill-form', en);
+  const errors = useScopedMessages('errors');
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -316,14 +326,14 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
   });
   const file = files[0];
   const problem = fileProblem(file);
-  const [form, setForm] = useState<{ file: File; info?: FormInfo; error?: string } | null>(null);
+  const [form, setForm] = useState<{ file: File; info?: FormInfo; error?: PdfTaskError } | null>(null);
   const [values, setValues] = useState<FormValues>({});
   const [flatten, setFlatten] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const [preview, setPreview] = useState<PDFDocumentProxy | null>(null);
   const previewRef = useRef<PDFDocumentProxy | null>(null);
-  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<Error | null>(null);
   const sourceBytes = useRef<Uint8Array | null>(null);
   const task = useTask<{ files: ResultFile[]; checksum: string }>();
   const current = form && form.file === file?.file ? form : null;
@@ -345,7 +355,10 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
         if (!cancelled)
           setForm({
             file: file.file,
-            error: error instanceof PdfTaskError ? error.message : 'The form in this PDF could not be read.',
+            error:
+              error instanceof PdfTaskError
+                ? error
+                : PdfTaskError.of('FORM_UNREADABLE', 'pdf.formUnreadable'),
           });
       }
     });
@@ -385,7 +398,7 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
         if (old && old !== opened.doc) void old.loadingTask.destroy();
       } catch (error) {
         if (!cancelled)
-          setPreviewError(error instanceof PdfTaskError ? error.message : 'Preview unavailable.');
+          setPreviewError(error instanceof PdfTaskError ? error : new Error('Preview unavailable'));
       }
     }, 400);
     return () => {
@@ -408,9 +421,9 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
   async function save() {
     if (!file || !sourceBytes.current) return;
     await task.run(async (step, signal) => {
-      step(flatten ? 'Filling and flattening…' : 'Filling the form…');
+      step(flatten ? t.steps.fillingFlatten : t.steps.filling);
       const out = await runPdfTask('fillForm', sourceBytes.current!.slice(), changed, { flatten });
-      step('Checking the filled form…');
+      step(t.steps.checking);
       const check = await runPdfTask('readForm', out.slice());
       if (
         flatten
@@ -420,8 +433,8 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
               return !f || !same(f.value, v);
             })
       )
-        throw new UserFacingError('The filled form could not be verified, so it was not saved.');
-      const name = outputName(`${baseName(file.file.name)}_filled`, 'pdf');
+        throw new UserFacingError(t.steps.unverified);
+      const name = outputName(`${baseName(file.file.name)}_${t.save.suffix}`, 'pdf');
       const blob = pdfBlob(out);
       if (signal.aborted) return undefined as never;
       await commitActiveDocument(new File([blob], name, { type: 'application/pdf' }), slug);
@@ -432,7 +445,7 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
           {
             name,
             blob,
-            detail: `${pluralize(Object.keys(changed).length, 'field')} filled${flatten ? ' • flattened' : ''}`,
+            detail: `${plural(locale, t.result.filled, Object.keys(changed).length)}${flatten ? ` • ${t.result.flattened}` : ''}`,
           },
         ],
         checksum: await sha256Hex(out),
@@ -474,7 +487,7 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
               disabled={task.running}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-primary disabled:opacity-50"
             >
-              <SvgIcon d={ic_task_alt} size={18} /> Save filled PDF
+              <SvgIcon d={ic_task_alt} size={18} /> {t.save.button}
             </button>
           )}
         </div>
@@ -482,13 +495,7 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
 
       {!file ? (
         <div className="mx-auto max-w-3xl rounded-xl bg-surface-container-lowest p-3 shadow-sm">
-          <AddFilesZone
-            variant="hero"
-            accept={accept}
-            multiple={false}
-            onFiles={add}
-            label="Choose a PDF form"
-          />
+          <AddFilesZone variant="hero" accept={accept} multiple={false} onFiles={add} label={t.chooseFile} />
           {rejected && (
             <div className="mt-3">
               <ErrorNotice message={rejected} onDismiss={dismissRejected} />
@@ -498,25 +505,21 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
       ) : problem ? (
         <ErrorNotice message={problem} />
       ) : current?.error ? (
-        <ErrorNotice message={current.error} />
+        <ErrorNotice message={errorText(current.error, errors, locale)} />
       ) : !info ? (
-        <ProcessingNotice step="Reading the form…" />
+        <ProcessingNotice step={t.reading} />
       ) : info.fields.length === 0 ? (
         <div className="flex max-w-2xl flex-col items-start gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
-          <p className="text-title-sm text-on-surface">
-            {info.xfa ? 'This is a dynamic (XFA) form' : 'This PDF has no fillable fields'}
-          </p>
+          <p className="text-title-sm text-on-surface">{info.xfa ? t.noFields.titleXfa : t.noFields.title}</p>
           <p className="text-body-md text-on-surface-variant">
-            {info.xfa
-              ? 'XFA forms need Adobe Acrobat or Reader to fill. They cannot be filled in the browser.'
-              : 'You can still type on it: add text boxes, check marks and a signature with Edit PDF.'}
+            {info.xfa ? t.noFields.bodyXfa : t.noFields.body}
           </p>
           {!info.xfa && (
             <Link
               href="/edit-pdf"
               className="rounded-lg bg-surface-container-low px-3 py-1.5 text-label-md font-semibold text-primary"
             >
-              Open in Edit PDF
+              {t.noFields.openEditor}
             </Link>
           )}
         </div>
@@ -524,23 +527,23 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
           <div className="flex flex-col gap-4 lg:col-span-4">
             <StudioPanel
-              title="Fields"
+              title={t.fields.title}
               icon={ic_dynamic_form}
               badge={
                 <span className="text-label-sm text-on-surface-variant">
-                  {pluralize(info.fields.length, 'field')}
+                  {plural(locale, t.fields.count, info.fields.length)}
                 </span>
               }
             >
               <form
-                className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto pr-1"
+                className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto pe-1"
                 onSubmit={(e) => e.preventDefault()}
-                aria-label="Form fields"
+                aria-label={t.fields.label}
               >
                 {byPage.map(([page, fields]) => (
                   <div key={page} className="flex flex-col gap-3">
                     <p className="text-label-sm font-semibold tracking-wide text-on-surface-variant uppercase">
-                      {page >= 0 ? `Page ${page + 1}` : 'Not placed on a page'}
+                      {page >= 0 ? fmt(t.fields.page, { page: page + 1 }) : t.fields.unplaced}
                     </p>
                     {fields.map((f) => (
                       <div
@@ -569,31 +572,37 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  aria-label="Previous page"
+                  aria-label={t.preview.previous}
                   disabled={pageIndex === 0}
                   onClick={() => setPageIndex((p) => p - 1)}
                   className="rounded-lg p-1.5 hover:bg-surface-container-high disabled:opacity-40"
                 >
-                  <SvgIcon d={ic_chevron_left} size={20} />
+                  <SvgIcon d={ic_chevron_left} size={20} className="rtl:-scale-x-100" />
                 </button>
                 <span className="text-label-md text-on-surface">
-                  Page {pageIndex + 1} of {pageCount}
+                  {fmt(t.preview.pageOf, { page: pageIndex + 1, count: pageCount })}
                 </span>
                 <button
                   type="button"
-                  aria-label="Next page"
+                  aria-label={t.preview.next}
                   disabled={pageIndex >= pageCount - 1}
                   onClick={() => setPageIndex((p) => p + 1)}
                   className="rounded-lg p-1.5 hover:bg-surface-container-high disabled:opacity-40"
                 >
-                  <SvgIcon d={ic_chevron_right} size={20} />
+                  <SvgIcon d={ic_chevron_right} size={20} className="rtl:-scale-x-100" />
                 </button>
               </div>
-              <span className="text-label-sm text-on-surface-variant">
-                Click a field on the page to edit it
-              </span>
+              <span className="text-label-sm text-on-surface-variant">{t.preview.hint}</span>
             </div>
-            {previewError && <ErrorNotice message={previewError} />}
+            {previewError && (
+              <ErrorNotice
+                message={
+                  previewError instanceof PdfTaskError
+                    ? errorText(previewError, errors, locale)
+                    : t.preview.unavailable
+                }
+              />
+            )}
             <div className="max-h-[78vh] overflow-auto rounded-xl bg-surface-container-low p-3">
               {preview ? (
                 <FormPage
@@ -604,40 +613,40 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
                   onPick={focusField}
                 />
               ) : (
-                <ProcessingNotice step="Rendering the form…" />
+                <ProcessingNotice step={t.preview.rendering} />
               )}
             </div>
           </div>
 
           <div className="flex flex-col gap-4 lg:col-span-3">
-            <StudioPanel title="Save" icon={ic_task_alt}>
+            <StudioPanel title={t.save.title} icon={ic_task_alt}>
               <CheckboxSetting
                 checked={flatten}
                 onChange={setFlatten}
-                title="Flatten the form"
-                description="Makes the answers part of the page so they can’t be changed. Fields are removed."
+                title={t.save.flatten}
+                description={t.save.flattenHint}
               />
               {info.xfa && (
                 <p className="flex items-start gap-1.5 text-body-sm text-amber-800">
                   <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0" />
-                  This form also contains an XFA version. It is removed so every PDF app shows the values you
-                  enter.
+                  {t.save.xfaRemoved}
                 </p>
               )}
               {missing.length > 0 && (
                 <p className="flex items-start gap-1.5 text-body-sm text-amber-800" role="status">
                   <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0" />
-                  {pluralize(missing.length, 'required field')} still empty:{' '}
-                  {missing
-                    .slice(0, 3)
-                    .map((f) => f.label)
-                    .join(', ')}
-                  {missing.length > 3 ? '…' : ''}
+                  {plural(locale, t.save.missing, missing.length, {
+                    names:
+                      missing
+                        .slice(0, 3)
+                        .map((f) => f.label)
+                        .join(', ') + (missing.length > 3 ? '…' : ''),
+                  })}
                 </p>
               )}
               <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
                 <SvgIcon d={ic_info} size={16} className="mt-0.5 shrink-0 text-primary" />
-                Text is written in Helvetica (Latin characters). Signature fields: use Sign PDF.
+                {t.save.note}
               </p>
               {task.state.status === 'running' && (
                 <ProcessingNotice step={task.state.step} onCancel={task.cancel} />

@@ -1,5 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { fmt } from '@/i18n/format';
+import enEditor from '@/i18n/messages/en/workspaces/editor';
+import en from '@/i18n/messages/en/workspaces/form-builder';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { PageStage } from '@/features/editor/PageStage';
 import { VirtualPages } from '@/features/editor/VirtualPages';
 import { useHistory } from '@/features/editor/useHistory';
@@ -16,14 +20,14 @@ import { commitActiveDocument, useDocumentChanges } from '@/lib/files/document-s
 import { downloadBlob, pdfBlob } from '@/lib/files/download';
 import type { FormObject, FieldProperties } from '@/lib/pdf/form-builder';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
-const defaults: FieldProperties = {
+const defaultsFor = (options: string): FieldProperties => ({
   kind: 'text',
   name: '',
   value: '',
-  options: 'Option 1\nOption 2',
+  options,
   required: false,
   multiline: false,
-};
+});
 const noop = () => {};
 
 /** Tool-strip button (matches the PDF editor's toolbar). */
@@ -31,6 +35,11 @@ const TOOL_BUTTON =
   'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-label-md font-semibold text-on-surface transition-colors hover:bg-surface-container-high disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-primary-fixed aria-pressed:text-primary';
 
 export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
+  const t = useWorkspaceMessages('form-builder', en);
+  const editor = useWorkspaceMessages('editor', enEditor);
+  const [defaults] = useState(() =>
+    defaultsFor([1, 2].map((n) => fmt(t.properties.defaultOption, { n })).join('\n')),
+  );
   const { files, add, clear, rejected } = useWorkFiles({ slug, kind: 'pdf', multiple: false });
   const file = files[0];
   const history = useHistory<FormObject[]>([]);
@@ -72,10 +81,10 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
     if (!file) return false;
     return Boolean(
       await task.run(async (step, signal) => {
-        step('Building fillable form…');
+        step(t.building);
         const bytes = await runPdfTask('buildForm', await fileBytes(file.file), history.value);
         if (signal.aborted) return false;
-        const out = new File([pdfBlob(bytes)], 'fillable-form.pdf', { type: 'application/pdf' });
+        const out = new File([pdfBlob(bytes)], `${t.defaultName}.pdf`, { type: 'application/pdf' });
         await commitActiveDocument(out, slug);
         setSaved(history.value);
         if (download && !signal.aborted) downloadBlob(out, out.name);
@@ -119,7 +128,7 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
       {file ? (
         <SourceFileCard file={file} onRemove={reset} />
       ) : (
-        <AddFilesZone accept={accept} multiple={false} onFiles={add} label="Choose a PDF" />
+        <AddFilesZone accept={accept} multiple={false} onFiles={add} label={t.chooseFile} />
       )}
       {(rejected || fileProblem(file)) && <ErrorNotice message={rejected ?? fileProblem(file)!} />}
       <div className="flex flex-wrap items-center gap-1 rounded-xl border border-hairline bg-surface-container-lowest p-2">
@@ -131,12 +140,12 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
             setSelected(null);
           }}
         >
-          Select & Move
+          {editor.tools.select.label}
         </button>
         {(['text', 'checkbox', 'dropdown', 'radio'] as const).map((kind) => (
           <button
             key={kind}
-            className={`${TOOL_BUTTON} capitalize`}
+            className={TOOL_BUTTON}
             aria-pressed={mode === 'rect' && settings.kind === kind}
             onClick={() => {
               setMode('rect');
@@ -144,30 +153,30 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
               setSettings({ ...defaults, kind });
             }}
           >
-            {kind} field
+            <span className="inline-block first-letter:uppercase">{t.kinds[kind]}</span>
           </button>
         ))}
         <span className="mx-1 h-6 w-px bg-hairline" aria-hidden="true" />
         <button className={TOOL_BUTTON} disabled={!history.canUndo} onClick={history.undo}>
-          Undo
+          {editor.toolbar.undo}
         </button>
         <button className={TOOL_BUTTON} disabled={!history.canRedo} onClick={history.redo}>
-          Redo
+          {editor.toolbar.redo}
         </button>
         <span className="mx-1 h-6 w-px bg-hairline" aria-hidden="true" />
         <button
           className={TOOL_BUTTON}
-          aria-label="Zoom out"
+          aria-label={editor.toolbar.zoomOut}
           onClick={() => setZoom((z) => Math.max(0.25, z - 0.1))}
         >
           −
         </button>
         <span className="min-w-12 text-center text-label-md text-on-surface tabular-nums">
-          {Math.round(zoom * 100)}%
+          {fmt(editor.toolbar.zoomValue, { value: Math.round(zoom * 100) })}
         </span>
         <button
           className={TOOL_BUTTON}
-          aria-label="Zoom in"
+          aria-label={editor.toolbar.zoomIn}
           onClick={() => setZoom((z) => Math.min(2, z + 0.1))}
         >
           +
@@ -236,55 +245,56 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
             />
           )}
         </div>
-        <StudioPanel title={active ? 'Field properties' : 'New field defaults'}>
+        <StudioPanel title={active ? t.properties.titleSelected : t.properties.titleDefaults}>
           <TextSetting
-            label="Field name"
+            label={t.properties.name}
             value={props.name}
             onChange={(name) => update({ name })}
-            placeholder="Automatic unique name"
+            placeholder={t.properties.namePlaceholder}
           />
           <CheckboxSetting
-            title="Required field"
+            title={t.properties.required}
             checked={props.required}
             onChange={(required) => update({ required })}
           />
           {props.kind === 'checkbox' ? (
             <CheckboxSetting
-              title="Checked by default"
+              title={t.properties.checkedByDefault}
               checked={props.value === 'true'}
               onChange={(checked) => update({ value: String(checked) })}
             />
           ) : (
-            <TextSetting label="Default value" value={props.value} onChange={(value) => update({ value })} />
+            <TextSetting
+              label={t.properties.defaultValue}
+              value={props.value}
+              onChange={(value) => update({ value })}
+            />
           )}{' '}
           {props.kind === 'text' && (
             <CheckboxSetting
-              title="Multiline text"
+              title={t.properties.multiline}
               checked={props.multiline}
               onChange={(multiline) => update({ multiline })}
             />
           )}{' '}
           {(props.kind === 'dropdown' || props.kind === 'radio') && (
             <label className="text-label-md">
-              Options (one per line)
+              {t.properties.options}
               <textarea
-                aria-label="Field options"
+                aria-label={t.properties.optionsLabel}
                 className="mt-1 min-h-24 w-full rounded-lg bg-surface-container-low p-2"
                 value={props.options}
                 onChange={(e) => update({ options: e.target.value })}
               />
             </label>
           )}
-          <p className="text-body-sm text-on-surface-variant">
-            Drag on the PDF to place a field. Drag an existing field to move it. Form values use
-            Latin-compatible text. Radio options appear from top to bottom; place them beside existing labels.
-          </p>
+          <p className="text-body-sm text-on-surface-variant">{t.properties.help}</p>
           {active && (
             <button className="text-error" onClick={remove}>
-              Delete field
+              {t.properties.delete}
             </button>
           )}
-          <ul aria-label="Form fields">
+          <ul aria-label={t.list.label}>
             {history.value.map((o) => (
               <li key={o.id}>
                 <button
@@ -294,7 +304,7 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
                     setMode('select');
                   }}
                 >
-                  {o.field.name} — page {o.page + 1}
+                  {fmt(t.list.item, { name: o.field.name, page: o.page + 1 })}
                 </button>
               </li>
             ))}
@@ -311,7 +321,7 @@ export default function FormBuilderWorkspace({ slug, accept }: WorkspaceProps) {
               className="rounded-xl bg-primary p-3 text-on-primary disabled:opacity-40"
               onClick={() => void save()}
             >
-              Save fillable PDF
+              {t.save}
             </button>
           )}
         </StudioPanel>

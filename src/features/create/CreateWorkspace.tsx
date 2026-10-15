@@ -1,5 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/create';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { TextSetting, SelectSetting } from '@/features/workspace/Settings';
 import { ErrorNotice, ProcessingNotice } from '@/features/workspace/Feedback';
@@ -14,16 +17,18 @@ import type { CreateDocumentOptions } from '@/lib/pdf/create';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 
 const TEMPLATES = ['blank', 'letter', 'resume', 'report', 'invoice'] as const;
-const initial: CreateDocumentOptions = {
+const initialOptions = (title: string): CreateDocumentOptions => ({
   template: 'letter',
-  title: 'Your letter',
+  title,
   subtitle: '',
   body: '',
   pageSize: 'A4',
   accent: '#c9201d',
   invoice: { number: '001', currency: 'USD', items: [{ description: '', quantity: 1, price: 0 }] },
-};
+});
 export default function CreateWorkspace({ slug }: WorkspaceProps) {
+  const t = useWorkspaceMessages('create', en);
+  const [initial] = useState(() => initialOptions(t.settings.defaultTitle));
   const [options, setOptions] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [preview, setPreview] = useState<{
@@ -43,14 +48,14 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
   async function generate(save: boolean) {
     return Boolean(
       await task.run(async (step, signal) => {
-        step('Creating your PDF…');
+        step(t.steps.creating);
         const payload = {
           ...options,
           font: options.font ? { ...options.font, bytes: options.font.bytes.slice() } : undefined,
         };
         const bytes = await runPdfTask('createDocument', payload);
         if (signal.aborted) return false;
-        const file = new File([pdfBlob(bytes)], 'document.pdf', { type: 'application/pdf' });
+        const file = new File([pdfBlob(bytes)], `${t.settings.defaultName}.pdf`, { type: 'application/pdf' });
         const opened = await openPdf(file);
         if (!opened.ok || signal.aborted) {
           void closePdf(file);
@@ -74,34 +79,30 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
   });
   return (
     <div className="mx-auto grid max-w-[1720px] gap-4 px-4 py-4 lg:grid-cols-[180px_minmax(0,1fr)_300px]">
-      <StudioPanel title="Template library">
+      <StudioPanel title={t.templates.title}>
         {TEMPLATES.map((template) => (
           <button
             key={template}
             type="button"
             aria-pressed={options.template === template}
             onClick={() => set({ template })}
-            className={`rounded-xl p-3 text-left capitalize ${options.template === template ? 'bg-primary text-on-primary' : 'bg-surface-container-low'}`}
+            className={`rounded-xl p-3 text-start capitalize ${options.template === template ? 'bg-primary text-on-primary' : 'bg-surface-container-low'}`}
           >
-            {template}
+            {t.templates[template]}
           </button>
         ))}
-        <p className="text-body-sm text-on-surface-variant">
-          Five local starting layouts. No account or cloud storage required.
-        </p>
+        <p className="text-body-sm text-on-surface-variant">{t.templates.note}</p>
       </StudioPanel>
-      <StudioPanel title="Document preview">
+      <StudioPanel title={t.preview.title}>
         {preview ? (
           <>
             <div className="flex items-center justify-between">
               <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-                Previous page
+                {t.preview.previous}
               </button>
-              <span>
-                Page {page} of {preview.pages}
-              </span>
+              <span>{fmt(t.preview.pageOf, { page, count: preview.pages })}</span>
               <button disabled={page >= preview.pages} onClick={() => setPage((p) => p + 1)}>
-                Next page
+                {t.preview.next}
               </button>
             </div>
             <div className="max-h-[75vh] overflow-auto">
@@ -109,39 +110,41 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
                 file={preview.file}
                 pageNumber={page}
                 width={650}
-                label={`Created PDF page ${page}`}
+                label={fmt(t.preview.thumbnail, { page })}
               />
             </div>
-            {preview.settings !== options && (
-              <p role="status">Settings changed. Update preview to see the new PDF.</p>
-            )}
+            {preview.settings !== options && <p role="status">{t.preview.stale}</p>}
           </>
         ) : (
           <div className="grid min-h-80 place-items-center rounded-xl bg-surface-container-low p-6 text-center text-on-surface-variant">
-            Choose a template, enter your details and preview your PDF.
+            {t.preview.empty}
           </div>
         )}
       </StudioPanel>
-      <StudioPanel title="Document settings">
-        <TextSetting label="Document title" value={options.title} onChange={(title) => set({ title })} />
+      <StudioPanel title={t.settings.title}>
         <TextSetting
-          label="Subtitle / contact details"
+          label={t.settings.documentTitle}
+          value={options.title}
+          onChange={(title) => set({ title })}
+        />
+        <TextSetting
+          label={t.settings.subtitle}
           value={options.subtitle}
           onChange={(subtitle) => set({ subtitle })}
         />
         <SelectSetting
-          label="Page size"
+          label={t.settings.pageSize}
           value={options.pageSize}
           onChange={(pageSize) => set({ pageSize })}
           options={[
-            { value: 'A4', label: 'A4' },
-            { value: 'Letter', label: 'US Letter' },
+            { value: 'A4', label: t.settings.sizeA4 },
+            { value: 'Letter', label: t.settings.sizeLetter },
           ]}
         />
         <label className="text-label-md">
-          Accent color{' '}
+          {t.settings.accent}{' '}
           <input
-            aria-label="Accent color"
+            aria-label={t.settings.accent}
             type="color"
             value={options.accent}
             onChange={(e) => set({ accent: e.target.value })}
@@ -150,28 +153,26 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
         <FontLibrary bold={false} italic={false} value={options.font} onChange={(font) => set({ font })} />
         {options.template !== 'blank' && (
           <label className="text-label-md">
-            {options.template === 'invoice' ? 'Seller, recipient and payment details' : 'Document content'}
+            {options.template === 'invoice' ? t.settings.contentInvoice : t.settings.content}
             <textarea
-              aria-label="Document content"
+              aria-label={t.settings.content}
               className="mt-1 min-h-48 w-full rounded-lg bg-surface-container-low p-2"
               value={options.body}
               maxLength={200000}
               onChange={(e) => set({ body: e.target.value })}
             />
-            <span className="text-body-sm text-on-surface-variant">
-              Start a line with # for a section heading. Long documents paginate automatically.
-            </span>
+            <span className="text-body-sm text-on-surface-variant">{t.settings.contentHint}</span>
           </label>
         )}
         {options.template === 'invoice' && (
           <>
             <TextSetting
-              label="Invoice number"
+              label={t.invoice.number}
               value={options.invoice.number}
               onChange={(number) => set({ invoice: { ...options.invoice, number } })}
             />
             <TextSetting
-              label="Currency code"
+              label={t.invoice.currency}
               value={options.invoice.currency}
               onChange={(currency) =>
                 set({ invoice: { ...options.invoice, currency: currency.toUpperCase() } })
@@ -179,11 +180,11 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
             />
             {options.invoice.items.map((item, i) => (
               <fieldset key={i} className="space-y-2 rounded-lg bg-surface-container-low p-2">
-                <legend>Item {i + 1}</legend>
+                <legend>{fmt(t.invoice.item, { n: i + 1 })}</legend>
                 {(['description', 'quantity', 'price'] as const).map((key) => (
                   <TextSetting
                     key={key}
-                    label={`${key} ${i + 1}`}
+                    label={fmt(t.invoice[key], { n: i + 1 })}
                     type={key === 'description' ? 'text' : 'number'}
                     min={0}
                     step={0.01}
@@ -207,7 +208,7 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
                     })
                   }
                 >
-                  Remove item {i + 1}
+                  {fmt(t.invoice.remove, { n: i + 1 })}
                 </button>
               </fieldset>
             ))}
@@ -222,7 +223,7 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
                 })
               }
             >
-              Add invoice item
+              {t.invoice.add}
             </button>
           </>
         )}
@@ -238,10 +239,10 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
               className="rounded-xl border border-outline-variant p-3"
               onClick={() => void generate(false)}
             >
-              Update preview
+              {t.settings.update}
             </button>
             <button className="rounded-xl bg-primary p-3 text-on-primary" onClick={() => void generate(true)}>
-              Create & Download PDF
+              {t.settings.create}
             </button>
           </>
         )}
