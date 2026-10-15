@@ -21,11 +21,19 @@ import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
+import { formatNumber, plural } from '@/i18n/intl';
+import enConvert from '@/i18n/messages/en/workspaces/pdf-convert';
+import en from '@/i18n/messages/en/workspaces/pdf-to-excel';
+import { fmtNodes } from '@/i18n/nodes';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { columnName } from '@/lib/convert/xlsx';
 import { pdfToXlsx, XlsxConversionError, type SheetLayout, type XlsxResult } from '@/lib/convert/pdf-to-xlsx';
 import { downloadBlob, outputName, sha256Hex } from '@/lib/files/download';
-import { formatIndices, parsePageSelection } from '@/lib/pdf/ranges';
-import { baseName, pluralize } from '@/lib/utils/format';
+import { formatIndices, parsePageSelection, type PageRangeError } from '@/lib/pdf/ranges';
+import { baseName } from '@/lib/utils/format';
 
 type Scope = 'all' | 'range';
 type Engine = 'device' | 'cloud';
@@ -45,6 +53,10 @@ const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
  * A configured server provider can be offered as a high-fidelity option.
  */
 export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: WorkspaceProps) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('pdf-to-excel', en);
+  const c = useWorkspaceMessages('pdf-convert', enConvert);
+  const errors = useScopedMessages('errors');
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -58,6 +70,8 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
   const [layout, setLayout] = useState<SheetLayout>('per-page');
   const [engine, setEngine] = useState<Engine>('device');
   const [progress, setProgress] = useState<number | undefined>(undefined);
+  /** The last conversion failed for lack of text: offer the OCR PDF tool. */
+  const [needsOcr, setNeedsOcr] = useState(false);
   const task = useTask<Outcome>();
 
   const selection = useMemo(() => {
@@ -67,19 +81,20 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
     try {
       return { pages: parsePageSelection(range, count), error: null };
     } catch (err) {
-      return { pages: [], error: (err as Error).message };
+      return { pages: [], error: errorText(err as PageRangeError, errors, locale) };
     }
-  }, [scope, range, count]);
+  }, [scope, range, count, errors, locale]);
   const pageTotal = selection.pages ? selection.pages.length : count;
   const canRun = Boolean(file && !problem && count > 0 && pageTotal > 0 && !selection.error);
 
   async function convert() {
     if (!file) return;
     setProgress(undefined);
+    setNeedsOcr(false);
     const name = outputName(baseName(file.file.name), 'xlsx');
     await task.run(async (step, signal) => {
       if (engine === 'cloud') {
-        step('Uploading and converting…');
+        step(c.steps.uploading);
         const form = new FormData();
         form.append('file', file.file);
         const { blob, name: outName } = await postForFile(
@@ -92,7 +107,7 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
         downloadBlob(blob, outName);
         return { files: [{ name: outName, blob }], checksum, engine };
       }
-      step('Reading the PDF…');
+      step(c.steps.readingPdf);
       let result: XlsxResult;
       try {
         result = await pdfToXlsx(file.file, {
@@ -101,11 +116,23 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
           signal,
           onProgress: (done, total) => {
             setProgress(done / total);
-            step(`Reading tables on page ${Math.min(done + 1, total)} of ${total}…`);
+            step(
+              fmt(t.steps.reading, {
+                page: formatNumber(locale, Math.min(done + 1, total)),
+                total: formatNumber(locale, total),
+              }),
+            );
           },
         });
       } catch (err) {
-        if (err instanceof XlsxConversionError) throw new UserFacingError(err.message);
+        if (err instanceof XlsxConversionError) {
+          setNeedsOcr(err.code === 'NO_TEXT');
+          throw new UserFacingError(
+            { NO_TEXT: t.errors.noText, OUTPUT_INVALID: t.errors.outputInvalid, UNREADABLE: c.unreadable }[
+              err.code
+            ],
+          );
+        }
         throw err;
       }
       const { bytes, ...summary } = result;
@@ -116,7 +143,10 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
           {
             name,
             blob,
-            detail: `${pluralize(result.sheets, 'sheet')} • ${pluralize(result.rows, 'row')}`,
+            detail: fmt(t.result.detail, {
+              sheets: plural(locale, t.result.sheets, result.sheets),
+              rows: plural(locale, t.result.rows, result.rows),
+            }),
           },
         ],
         checksum: await sha256Hex(bytes),
@@ -153,7 +183,8 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
               disabled={!canRun || task.running}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-primary disabled:opacity-50"
             >
-              <SvgIcon d={ic_table_chart} size={18} /> Convert {pluralize(pageTotal, 'page')} to Excel
+              <SvgIcon d={ic_table_chart} size={18} />{' '}
+              {fmt(t.convert, { pages: plural(locale, c.pageCount, pageTotal) })}
             </button>
           )}
         </div>
@@ -161,12 +192,12 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-4 xl:col-span-3">
-          <StudioPanel title="Conversion settings" icon={ic_tune}>
+          <StudioPanel title={c.settingsTitle} icon={ic_tune}>
             {cloudProvider && (
               <div className="flex flex-col gap-2">
-                <SectionLabel>Engine</SectionLabel>
+                <SectionLabel>{c.engine.heading}</SectionLabel>
                 <Segmented<Engine>
-                  label="Conversion engine"
+                  label={c.engine.label}
                   value={engine}
                   onChange={setEngine}
                   options={[
@@ -174,7 +205,7 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
                       value: 'device',
                       label: (
                         <>
-                          <SvgIcon d={ic_devices} size={16} /> This device
+                          <SvgIcon d={ic_devices} size={16} /> {c.engine.device}
                         </>
                       ),
                     },
@@ -182,7 +213,7 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
                       value: 'cloud',
                       label: (
                         <>
-                          <SvgIcon d={ic_cloud} size={16} /> High fidelity
+                          <SvgIcon d={ic_cloud} size={16} /> {c.engine.cloud}
                         </>
                       ),
                     },
@@ -193,38 +224,45 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
             {engine === 'device' && (
               <>
                 <div className="flex flex-col gap-2">
-                  <SectionLabel>Workbook layout</SectionLabel>
+                  <SectionLabel>{t.settings.layout}</SectionLabel>
                   <Segmented<SheetLayout>
-                    label="Workbook layout"
+                    label={t.settings.layout}
                     value={layout}
                     onChange={setLayout}
                     options={[
-                      { value: 'per-page', label: 'Sheet per page' },
-                      { value: 'single', label: 'One sheet' },
+                      { value: 'per-page', label: t.settings.perPage },
+                      { value: 'single', label: t.settings.single },
                     ]}
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <SectionLabel>Pages</SectionLabel>
+                  <SectionLabel>{c.pages.heading}</SectionLabel>
                   <Segmented<Scope>
-                    label="Pages to convert"
+                    label={c.pages.convertLabel}
                     value={scope}
                     onChange={setScope}
                     options={[
-                      { value: 'all', label: `All pages${count ? ` (${count})` : ''}` },
-                      { value: 'range', label: 'Custom range' },
+                      {
+                        value: 'all',
+                        label: count
+                          ? fmt(c.pages.allCount, { count: formatNumber(locale, count) })
+                          : c.pages.all,
+                      },
+                      { value: 'range', label: c.pages.custom },
                     ]}
                   />
                   {scope === 'range' && (
                     <TextSetting
-                      label="Page range"
+                      label={c.pages.pageRange}
                       value={range}
                       onChange={setRange}
-                      placeholder={count > 1 ? `e.g. 1-${Math.min(3, count)}` : 'e.g. 1'}
+                      placeholder={
+                        count > 1 ? fmt(c.pages.example, { last: Math.min(3, count) }) : c.pages.exampleOne
+                      }
                       error={selection.error ?? undefined}
                       hint={
                         selection.pages?.length && !selection.error
-                          ? `Pages ${formatIndices(selection.pages)}`
+                          ? fmt(c.pages.selected, { pages: formatIndices(selection.pages) })
                           : undefined
                       }
                     />
@@ -236,12 +274,13 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
           <div className="flex items-start gap-2 rounded-xl bg-surface-container-low p-3 text-body-sm text-on-surface-variant">
             <SvgIcon d={ic_info} size={18} className="mt-0.5 shrink-0 text-primary" />
             <p>
-              Columns are found from how the text lines up, and numbers such as 1,250.00, (300) or 12% become
-              real numbers. Merged cells, borders and colours are not copied. Scanned pages need{' '}
-              <Link href="/ocr-pdf" className="font-semibold text-primary underline">
-                OCR PDF
-              </Link>{' '}
-              first.
+              {fmtNodes(t.settings.info, {
+                ocr: (
+                  <Link href="/ocr-pdf" className="font-semibold text-primary underline">
+                    {c.ocrPdf}
+                  </Link>
+                ),
+              })}
             </p>
           </div>
         </div>
@@ -254,7 +293,7 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={c.choosePdf}
               />
               {rejected && (
                 <div className="mt-3">
@@ -275,12 +314,12 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
                 />
               )}
               {task.state.status === 'error' && <ErrorNotice message={task.state.message} />}
-              {task.state.status === 'error' && /OCR PDF/.test(task.state.message) && (
+              {task.state.status === 'error' && needsOcr && (
                 <Link
                   href="/ocr-pdf"
                   className="self-start rounded-lg bg-surface-container-low px-3 py-1.5 text-label-md font-semibold text-primary"
                 >
-                  Go to OCR PDF
+                  {c.goToOcr}
                 </Link>
               )}
               {done && (
@@ -289,22 +328,24 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
                   checksum={done.checksum}
                   onDownload={(f) => downloadBlob(f.blob, f.name)}
                   onReset={reset}
-                  checksumNote={
-                    done.engine === 'cloud'
-                      ? 'Converted on our server. The upload is deleted after conversion.'
-                      : undefined
-                  }
+                  checksumNote={done.engine === 'cloud' ? c.engine.convertedOnServer : undefined}
                   extra={
                     empty.length > 0 ? (
                       <p className="flex items-start gap-1.5 text-body-sm text-amber-800">
                         <SvgIcon d={ic_warning} size={18} className="mt-0.5 shrink-0" />
                         <span>
-                          {empty.length === 1 ? 'Page' : 'Pages'} {formatIndices(empty)} had no selectable
-                          text. Run{' '}
-                          <Link href="/ocr-pdf" className="font-semibold underline">
-                            OCR PDF
-                          </Link>{' '}
-                          first to include them.
+                          {fmtNodes(
+                            plural(locale, t.result.emptyPages, empty.length, {
+                              pages: formatIndices(empty),
+                            }),
+                            {
+                              ocr: (
+                                <Link href="/ocr-pdf" className="font-semibold underline">
+                                  {c.ocrPdf}
+                                </Link>
+                              ),
+                            },
+                          )}
                         </span>
                       </p>
                     ) : undefined
@@ -312,22 +353,19 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
                 />
               )}
               <StudioPanel
-                title="Spreadsheet preview"
+                title={t.preview.title}
                 icon={ic_grid_on}
                 badge={
                   done?.summary ? (
                     <span className="text-label-sm text-on-surface-variant">
-                      {pluralize(done.summary.tableRows, 'table row')} split into columns
+                      {plural(locale, t.preview.split, done.summary.tableRows)}
                     </span>
                   ) : undefined
                 }
               >
                 {preview.length ? (
                   <div className="max-h-[520px] overflow-auto rounded-lg border border-hairline">
-                    <table
-                      aria-label="First sheet preview"
-                      className="min-w-full border-collapse text-body-sm"
-                    >
+                    <table aria-label={t.preview.table} className="min-w-full border-collapse text-body-sm">
                       <thead>
                         <tr className="bg-surface-container text-label-sm text-on-surface-variant">
                           <th className="sticky top-0 w-10 border-b border-hairline bg-surface-container px-2 py-1" />
@@ -370,9 +408,7 @@ export default function PdfToExcelWorkspace({ slug, accept, cloudProvider }: Wor
                   </div>
                 ) : (
                   <p className="text-body-sm text-on-surface-variant">
-                    {done?.engine === 'cloud'
-                      ? 'Converted by the server; open the workbook to review it.'
-                      : 'After conversion, the first rows of the workbook are shown here so you can check the columns.'}
+                    {done?.engine === 'cloud' ? t.preview.server : t.preview.empty}
                   </p>
                 )}
               </StudioPanel>

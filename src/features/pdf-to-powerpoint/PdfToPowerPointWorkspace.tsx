@@ -23,10 +23,18 @@ import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
+import { formatNumber, plural } from '@/i18n/intl';
+import enConvert from '@/i18n/messages/en/workspaces/pdf-convert';
+import en from '@/i18n/messages/en/workspaces/pdf-to-powerpoint';
+import { fmtNodes } from '@/i18n/nodes';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { pdfToPptx, PptxConversionError, type PptxResult, type SlideMode } from '@/lib/convert/pdf-to-pptx';
 import { downloadBlob, outputName, sha256Hex } from '@/lib/files/download';
-import { formatIndices, parsePageSelection } from '@/lib/pdf/ranges';
-import { baseName, pluralize } from '@/lib/utils/format';
+import { formatIndices, parsePageSelection, type PageRangeError } from '@/lib/pdf/ranges';
+import { baseName } from '@/lib/utils/format';
 
 type Scope = 'all' | 'range';
 type Engine = 'device' | 'cloud';
@@ -41,8 +49,6 @@ interface Outcome {
 
 const PPTX_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 
-const inches = (pt: number) => `${+(pt / 72).toFixed(2)}″`;
-
 /**
  * PDF to PowerPoint. On this device each page becomes a slide: the text is
  * lifted off a picture of the page and put back as editable text boxes, or
@@ -50,6 +56,11 @@ const inches = (pt: number) => `${+(pt / 72).toFixed(2)}″`;
  * offered as a high-fidelity option.
  */
 export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }: WorkspaceProps) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('pdf-to-powerpoint', en);
+  const c = useWorkspaceMessages('pdf-convert', enConvert);
+  const errors = useScopedMessages('errors');
+  const inches = (pt: number) => `${formatNumber(locale, +(pt / 72).toFixed(2))}″`;
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -72,9 +83,9 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
     try {
       return { pages: parsePageSelection(range, count), error: null };
     } catch (err) {
-      return { pages: [], error: (err as Error).message };
+      return { pages: [], error: errorText(err as PageRangeError, errors, locale) };
     }
-  }, [scope, range, count]);
+  }, [scope, range, count, errors, locale]);
   const pageTotal = selection.pages ? selection.pages.length : count;
   const canRun = Boolean(file && !problem && count > 0 && pageTotal > 0 && !selection.error);
 
@@ -84,7 +95,7 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
     const name = outputName(baseName(file.file.name), 'pptx');
     await task.run(async (step, signal) => {
       if (engine === 'cloud') {
-        step('Uploading and converting…');
+        step(c.steps.uploading);
         const form = new FormData();
         form.append('file', file.file);
         const { blob, name: outName } = await postForFile(
@@ -97,7 +108,7 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
         downloadBlob(blob, outName);
         return { files: [{ name: outName, blob }], checksum, engine, mode };
       }
-      step('Reading the PDF…');
+      step(c.steps.readingPdf);
       let result: PptxResult;
       try {
         result = await pdfToPptx(file.file, {
@@ -106,11 +117,19 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
           signal,
           onProgress: (done, total) => {
             setProgress(done / total);
-            step(`Building slide ${Math.min(done + 1, total)} of ${total}…`);
+            step(
+              fmt(t.steps.building, {
+                slide: formatNumber(locale, Math.min(done + 1, total)),
+                total: formatNumber(locale, total),
+              }),
+            );
           },
         });
       } catch (err) {
-        if (err instanceof PptxConversionError) throw new UserFacingError(err.message);
+        if (err instanceof PptxConversionError)
+          throw new UserFacingError(
+            { UNREADABLE: c.unreadable, OUTPUT_INVALID: t.errors.outputInvalid }[err.code],
+          );
         throw err;
       }
       const { bytes, ...summary } = result;
@@ -123,8 +142,11 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
             blob,
             detail:
               mode === 'editable'
-                ? `${pluralize(result.slides, 'slide')} • ${pluralize(result.textBoxes, 'text box', 'text boxes')}`
-                : pluralize(result.slides, 'slide'),
+                ? fmt(t.result.detail, {
+                    slides: plural(locale, t.result.slides, result.slides),
+                    textBoxes: plural(locale, t.result.textBoxes, result.textBoxes),
+                  })
+                : plural(locale, t.result.slides, result.slides),
           },
         ],
         checksum: await sha256Hex(bytes),
@@ -161,7 +183,8 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
               disabled={!canRun || task.running}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-primary disabled:opacity-50"
             >
-              <SvgIcon d={ic_slideshow} size={18} /> Convert {pluralize(pageTotal, 'page')} to PowerPoint
+              <SvgIcon d={ic_slideshow} size={18} />{' '}
+              {fmt(t.convert, { pages: plural(locale, c.pageCount, pageTotal) })}
             </button>
           )}
         </div>
@@ -169,12 +192,12 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-4 xl:col-span-3">
-          <StudioPanel title="Conversion settings" icon={ic_tune}>
+          <StudioPanel title={c.settingsTitle} icon={ic_tune}>
             {cloudProvider && (
               <div className="flex flex-col gap-2">
-                <SectionLabel>Engine</SectionLabel>
+                <SectionLabel>{c.engine.heading}</SectionLabel>
                 <Segmented<Engine>
-                  label="Conversion engine"
+                  label={c.engine.label}
                   value={engine}
                   onChange={setEngine}
                   options={[
@@ -182,7 +205,7 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
                       value: 'device',
                       label: (
                         <>
-                          <SvgIcon d={ic_devices} size={16} /> This device
+                          <SvgIcon d={ic_devices} size={16} /> {c.engine.device}
                         </>
                       ),
                     },
@@ -190,7 +213,7 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
                       value: 'cloud',
                       label: (
                         <>
-                          <SvgIcon d={ic_cloud} size={16} /> High fidelity
+                          <SvgIcon d={ic_cloud} size={16} /> {c.engine.cloud}
                         </>
                       ),
                     },
@@ -201,9 +224,9 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
             {engine === 'device' && (
               <>
                 <div className="flex flex-col gap-2">
-                  <SectionLabel>Slides</SectionLabel>
+                  <SectionLabel>{t.settings.slides}</SectionLabel>
                   <Segmented<SlideMode>
-                    label="Slide content"
+                    label={t.settings.content}
                     value={mode}
                     onChange={setMode}
                     options={[
@@ -211,7 +234,7 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
                         value: 'editable',
                         label: (
                           <>
-                            <SvgIcon d={ic_text_fields} size={16} /> Editable text
+                            <SvgIcon d={ic_text_fields} size={16} /> {t.settings.editable}
                           </>
                         ),
                       },
@@ -219,39 +242,44 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
                         value: 'image',
                         label: (
                           <>
-                            <SvgIcon d={ic_image} size={16} /> Exact look
+                            <SvgIcon d={ic_image} size={16} /> {t.settings.exact}
                           </>
                         ),
                       },
                     ]}
                   />
                   <p className="text-body-sm text-on-surface-variant">
-                    {mode === 'editable'
-                      ? 'Text becomes text boxes you can edit, in the original size, weight and colour. Pictures, shapes and backgrounds stay as one picture behind them.'
-                      : 'Each page becomes a picture on its slide. It looks exactly like the PDF but the text cannot be edited.'}
+                    {mode === 'editable' ? t.settings.editableHint : t.settings.exactHint}
                   </p>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <SectionLabel>Pages</SectionLabel>
+                  <SectionLabel>{c.pages.heading}</SectionLabel>
                   <Segmented<Scope>
-                    label="Pages to convert"
+                    label={c.pages.convertLabel}
                     value={scope}
                     onChange={setScope}
                     options={[
-                      { value: 'all', label: `All pages${count ? ` (${count})` : ''}` },
-                      { value: 'range', label: 'Custom range' },
+                      {
+                        value: 'all',
+                        label: count
+                          ? fmt(c.pages.allCount, { count: formatNumber(locale, count) })
+                          : c.pages.all,
+                      },
+                      { value: 'range', label: c.pages.custom },
                     ]}
                   />
                   {scope === 'range' && (
                     <TextSetting
-                      label="Page range"
+                      label={c.pages.pageRange}
                       value={range}
                       onChange={setRange}
-                      placeholder={count > 1 ? `e.g. 1-${Math.min(3, count)}` : 'e.g. 1'}
+                      placeholder={
+                        count > 1 ? fmt(c.pages.example, { last: Math.min(3, count) }) : c.pages.exampleOne
+                      }
                       error={selection.error ?? undefined}
                       hint={
                         selection.pages?.length && !selection.error
-                          ? `Pages ${formatIndices(selection.pages)}`
+                          ? fmt(c.pages.selected, { pages: formatIndices(selection.pages) })
                           : undefined
                       }
                     />
@@ -263,13 +291,13 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
           <div className="flex items-start gap-2 rounded-xl bg-surface-container-low p-3 text-body-sm text-on-surface-variant">
             <SvgIcon d={ic_info} size={18} className="mt-0.5 shrink-0 text-primary" />
             <p>
-              Slides take the size of the first page. Fonts the PDF embeds are replaced by the closest font
-              installed with PowerPoint, so line widths can differ slightly. Charts and tables are not rebuilt
-              as PowerPoint objects. Scanned pages need{' '}
-              <Link href="/ocr-pdf" className="font-semibold text-primary underline">
-                OCR PDF
-              </Link>{' '}
-              before their text can be edited.
+              {fmtNodes(t.settings.info, {
+                ocr: (
+                  <Link href="/ocr-pdf" className="font-semibold text-primary underline">
+                    {c.ocrPdf}
+                  </Link>
+                ),
+              })}
             </p>
           </div>
         </div>
@@ -282,7 +310,7 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={c.choosePdf}
               />
               {rejected && (
                 <div className="mt-3">
@@ -309,23 +337,24 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
                   checksum={done.checksum}
                   onDownload={(f) => downloadBlob(f.blob, f.name)}
                   onReset={reset}
-                  checksumNote={
-                    done.engine === 'cloud'
-                      ? 'Converted on our server. The upload is deleted after conversion.'
-                      : undefined
-                  }
+                  checksumNote={done.engine === 'cloud' ? c.engine.convertedOnServer : undefined}
                   extra={
                     imageOnly.length > 0 ? (
                       <p className="flex items-start gap-1.5 text-body-sm text-amber-800">
                         <SvgIcon d={ic_warning} size={18} className="mt-0.5 shrink-0" />
                         <span>
-                          {imageOnly.length === 1 ? 'Page' : 'Pages'} {formatIndices(imageOnly)} had no
-                          editable text and {imageOnly.length === 1 ? 'is' : 'are'} kept as{' '}
-                          {imageOnly.length === 1 ? 'a picture' : 'pictures'}. For scans, run{' '}
-                          <Link href="/ocr-pdf" className="font-semibold underline">
-                            OCR PDF
-                          </Link>{' '}
-                          first.
+                          {fmtNodes(
+                            plural(locale, t.result.imageOnly, imageOnly.length, {
+                              pages: formatIndices(imageOnly),
+                            }),
+                            {
+                              ocr: (
+                                <Link href="/ocr-pdf" className="font-semibold underline">
+                                  {c.ocrPdf}
+                                </Link>
+                              ),
+                            },
+                          )}
                         </span>
                       </p>
                     ) : undefined
@@ -333,31 +362,36 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
                 />
               )}
               <StudioPanel
-                title="Slide outline"
+                title={t.outline.title}
                 icon={ic_view_agenda}
                 badge={
                   done?.summary ? (
                     <span className="text-label-sm text-on-surface-variant">
-                      {inches(done.summary.width)} × {inches(done.summary.height)} slides
+                      {fmt(t.outline.size, {
+                        width: inches(done.summary.width),
+                        height: inches(done.summary.height),
+                      })}
                     </span>
                   ) : undefined
                 }
               >
                 {outline.length && done?.mode === 'editable' ? (
-                  <ol aria-label="Slide outline" className="flex flex-col gap-3">
+                  <ol aria-label={t.outline.title} className="flex flex-col gap-3">
                     {outline.map((s) => (
                       <li key={s.slide} className="rounded-lg border border-hairline p-3">
-                        <p className="text-label-sm font-semibold text-on-surface-variant">Slide {s.slide}</p>
+                        <p className="text-label-sm font-semibold text-on-surface-variant">
+                          {fmt(t.outline.slide, { slide: s.slide })}
+                        </p>
                         {s.texts.length ? (
                           <ul className="mt-1 flex flex-col gap-0.5 text-body-sm text-on-surface">
-                            {s.texts.map((t, i) => (
+                            {s.texts.map((text, i) => (
                               <li key={i} className="truncate">
-                                {t}
+                                {text}
                               </li>
                             ))}
                           </ul>
                         ) : (
-                          <p className="mt-1 text-body-sm text-on-surface-variant">Picture only</p>
+                          <p className="mt-1 text-body-sm text-on-surface-variant">{t.outline.pictureOnly}</p>
                         )}
                       </li>
                     ))}
@@ -365,10 +399,10 @@ export default function PdfToPowerPointWorkspace({ slug, accept, cloudProvider }
                 ) : (
                   <p className="text-body-sm text-on-surface-variant">
                     {done?.engine === 'cloud'
-                      ? 'Converted by the server; open the presentation to review it.'
+                      ? t.outline.server
                       : done
-                        ? 'Every slide is a picture of its page.'
-                        : 'After conversion, the text boxes on the first slides are listed here so you can check them.'}
+                        ? t.outline.exactDone
+                        : t.outline.empty}
                   </p>
                 )}
               </StudioPanel>

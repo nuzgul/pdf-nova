@@ -12,6 +12,7 @@ import crop from './crop';
 import dashboard from './dashboard';
 import editor from './editor';
 import errors from './errors';
+import extractImages from './extract-images';
 import files from './files';
 import fillForm from './fill-form';
 import formBuilder from './form-builder';
@@ -21,6 +22,13 @@ import metadata from './metadata';
 import ocr from './ocr';
 import organize from './organize';
 import pageNumbers from './page-numbers';
+import pdfConvert from './pdf-convert';
+import pdfToCsv from './pdf-to-csv';
+import pdfToExcel from './pdf-to-excel';
+import pdfToImage from './pdf-to-image';
+import pdfToPowerpoint from './pdf-to-powerpoint';
+import pdfToText from './pdf-to-text';
+import pdfToWord from './pdf-to-word';
 import readAloud from './read-aloud';
 import redact from './redact';
 import removeBlank from './remove-blank';
@@ -46,6 +54,7 @@ const workspaces: DeepPartial<WorkspaceMessages> = {
   dashboard,
   editor,
   errors,
+  'extract-images': extractImages,
   files,
   'fill-form': fillForm,
   'form-builder': formBuilder,
@@ -55,6 +64,13 @@ const workspaces: DeepPartial<WorkspaceMessages> = {
   ocr,
   organize,
   'page-numbers': pageNumbers,
+  'pdf-convert': pdfConvert,
+  'pdf-to-csv': pdfToCsv,
+  'pdf-to-excel': pdfToExcel,
+  'pdf-to-image': pdfToImage,
+  'pdf-to-powerpoint': pdfToPowerpoint,
+  'pdf-to-text': pdfToText,
+  'pdf-to-word': pdfToWord,
   'read-aloud': readAloud,
   redact,
   'remove-blank': removeBlank,

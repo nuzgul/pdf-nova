@@ -26,6 +26,14 @@ const BORROWED: Partial<Record<WorkspaceKey, string[]>> = {
   'cloud-process': ['cloud-shared'],
   ai: ['cloud-shared'],
   translate: ['cloud-shared'],
+  // The PDF converters share the strings of the `pdf-convert` namespace.
+  'pdf-to-image': ['pdf-convert'],
+  'pdf-to-text': ['pdf-convert'],
+  'extract-images': ['pdf-convert'],
+  'pdf-to-csv': ['pdf-convert'],
+  'pdf-to-excel': ['pdf-convert'],
+  'pdf-to-word': ['pdf-convert'],
+  'pdf-to-powerpoint': ['pdf-convert'],
 };
 
 /** Every tool is statically generated in every locale; unknown slugs 404. */

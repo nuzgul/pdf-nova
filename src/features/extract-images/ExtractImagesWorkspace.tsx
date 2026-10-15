@@ -21,6 +21,14 @@ import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
+import { formatNumber, plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/extract-images';
+import enConvert from '@/i18n/messages/en/workspaces/pdf-convert';
+import { fmtNodes } from '@/i18n/nodes';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, zipFiles } from '@/lib/files/download';
 import {
   extractImages,
@@ -30,10 +38,10 @@ import {
 } from '@/lib/pdf/extract-images';
 import { fileBytes, PdfTaskError, runPdfTask } from '@/lib/pdf/client';
 import type { ImageScan } from '@/lib/pdf/images';
-import { formatIndices, parsePageSelection } from '@/lib/pdf/ranges';
+import { formatIndices, parsePageSelection, type PageRangeError } from '@/lib/pdf/ranges';
 import { openPdfForImages } from '@/lib/pdf/render';
 import { cn } from '@/lib/utils/cn';
-import { baseName, formatBytes, pluralize } from '@/lib/utils/format';
+import { baseName, formatBytes } from '@/lib/utils/format';
 
 type Scope = 'all' | 'range';
 
@@ -44,6 +52,32 @@ interface Outcome extends ExtractionResult {
 
 /** Cards drawn at once; more are added on request so a PDF with thousands of pictures stays usable. */
 const PAGE_SIZE = 60;
+
+/**
+ * The extraction code (src/lib/pdf/extract-images.ts) describes pictures in English; these tables map its
+ * wording to messages. Anything not listed (codec names such as "Flate") is shown as it is.
+ */
+const COLOR_KEYS: Record<string, keyof typeof en.colors> = {
+  RGB: 'rgb',
+  'Black and white': 'blackWhite',
+  Grayscale: 'grayscale',
+  'CMYK → RGB': 'cmyk',
+  'Indexed colours → RGB': 'indexed',
+  'Spot colours → RGB': 'spot',
+};
+const SOURCE_KEYS: Record<string, keyof typeof en.sources> = {
+  'Stencil mask': 'stencil',
+  Uncompressed: 'uncompressed',
+  Image: 'image',
+};
+const NOTE_KEYS: Record<string, keyof typeof en.notes> = {
+  'Stencil mask: painted in the page colour, saved as black on white.': 'stencil',
+  'Transparency is kept.': 'transparency',
+};
+const REASON_KEYS: Record<string, keyof typeof en.reasons> = {
+  'This picture could not be decoded.': 'decode',
+  'This picture format is not supported.': 'unsupported',
+};
 
 /** An object URL for the lifetime of a card. */
 function useBlobUrl(bytes: Uint8Array, type: string): string {
@@ -67,7 +101,13 @@ function ImageCard({
   onToggle: () => void;
   onDownload: () => void;
 }) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('extract-images', en);
   const url = useBlobUrl(image.bytes, image.mime);
+  const size = { width: formatNumber(locale, image.width), height: formatNumber(locale, image.height) };
+  const source = SOURCE_KEYS[image.source] ? t.sources[SOURCE_KEYS[image.source]] : image.source;
+  const colors = COLOR_KEYS[image.colors] ? t.colors[COLOR_KEYS[image.colors]] : image.colors;
+  const note = image.note && NOTE_KEYS[image.note] ? t.notes[NOTE_KEYS[image.note]] : image.note;
   return (
     <li
       className={cn(
@@ -79,7 +119,7 @@ function ImageCard({
         {/* eslint-disable-next-line @next/next/no-img-element -- a local blob: URL */}
         <img
           src={url}
-          alt={`Image ${number}, ${image.width} by ${image.height} pixels`}
+          alt={fmt(t.card.alt, { number, ...size })}
           loading="lazy"
           decoding="async"
           className="max-h-full max-w-full object-contain"
@@ -89,7 +129,7 @@ function ImageCard({
             type="checkbox"
             checked={selected}
             onChange={onToggle}
-            aria-label={`Select image ${number}`}
+            aria-label={fmt(t.card.select, { number })}
             className="h-4 w-4 accent-primary"
           />
         </label>
@@ -97,24 +137,25 @@ function ImageCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-label-md font-semibold text-on-surface" title={name}>
-            Image {number}
+            {fmt(t.card.title, { number })}
           </p>
           <p className="text-label-sm text-on-surface-variant">
-            {image.width.toLocaleString('en-US')} × {image.height.toLocaleString('en-US')} px •{' '}
-            {formatBytes(image.bytes.length)}
+            {fmt(t.card.size, { ...size, size: formatBytes(image.bytes.length, locale) })}
           </p>
           <p className="text-label-sm text-on-surface-variant">
-            {pluralize(image.pages.length, 'Page')} {formatIndices(image.pages.map((p) => p - 1))}
+            {plural(locale, t.card.pages, image.pages.length, {
+              list: formatIndices(image.pages.map((p) => p - 1)),
+            })}
           </p>
           <p className="text-label-sm text-on-surface-variant">
-            {image.original ? 'JPG, as stored in the PDF' : `PNG from ${image.source}`} • {image.colors}
+            {image.original ? t.card.original : fmt(t.card.converted, { source })} • {colors}
           </p>
-          {image.note && <p className="text-label-sm text-on-surface-variant">{image.note}</p>}
+          {note && <p className="text-label-sm text-on-surface-variant">{note}</p>}
         </div>
         <button
           type="button"
           onClick={onDownload}
-          aria-label={`Download ${name}`}
+          aria-label={fmt(t.card.download, { name })}
           className="shrink-0 rounded-lg p-1.5 text-primary hover:bg-surface-container-high"
         >
           <SvgIcon d={ic_download} size={18} />
@@ -129,6 +170,10 @@ function ImageCard({
  * the PDF holds one, or as PNG (with transparency) for everything else. All on this device.
  */
 export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('extract-images', en);
+  const c = useWorkspaceMessages('pdf-convert', enConvert);
+  const errors = useScopedMessages('errors');
   const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
@@ -152,9 +197,9 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
     try {
       return { pages: parsePageSelection(range, count), error: null };
     } catch (err) {
-      return { pages: [] as number[], error: (err as Error).message };
+      return { pages: [] as number[], error: errorText(err as PageRangeError, errors, locale) };
     }
-  }, [scope, range, count]);
+  }, [scope, range, count, errors, locale]);
   const canRun = Boolean(file && !problem && count > 0 && !selection.error && selection.pages?.length !== 0);
 
   async function run() {
@@ -163,7 +208,7 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
     setUnselected(new Set());
     setVisible(PAGE_SIZE);
     await task.run(async (step, signal) => {
-      step('Looking for pictures…');
+      step(t.steps.looking);
       let scan: ImageScan | null = null;
       try {
         scan = await runPdfTask('scanImages', await fileBytes(file.file));
@@ -175,7 +220,7 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
       }
       signal.throwIfAborted();
       const opened = await openPdfForImages(file.file, MAX_PIXELS);
-      if (!opened.ok) throw new UserFacingError(problem ?? 'This PDF could not be opened.');
+      if (!opened.ok) throw new UserFacingError(problem ?? c.unreadable);
       try {
         const result = await extractImages(opened.doc, scan, opened.pdfjs, {
           pages: selection.pages?.map((i) => i + 1),
@@ -184,8 +229,11 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
             setProgress(total ? done / total : undefined);
             step(
               total
-                ? `Decoding pictures on page ${Math.min(done + 1, total)} of ${total}…`
-                : 'Saving pictures…',
+                ? fmt(t.steps.decoding, {
+                    page: formatNumber(locale, Math.min(done + 1, total)),
+                    total: formatNumber(locale, total),
+                  })
+                : t.steps.saving,
             );
           },
         });
@@ -258,7 +306,7 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
               disabled={!canRun || task.running}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary shadow-sm hover:bg-primary disabled:opacity-50"
             >
-              <SvgIcon d={ic_photo_library} size={18} /> Extract images
+              <SvgIcon d={ic_photo_library} size={18} /> {t.run}
             </button>
           )}
         </div>
@@ -266,51 +314,53 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-4 xl:col-span-3">
-          <StudioPanel title="Extraction settings" icon={ic_tune}>
+          <StudioPanel title={t.settings.title} icon={ic_tune}>
             <div className="flex flex-col gap-2">
-              <SectionLabel>Pages</SectionLabel>
+              <SectionLabel>{c.pages.heading}</SectionLabel>
               <Segmented<Scope>
-                label="Pages to read"
+                label={t.settings.pagesLabel}
                 value={scope}
                 onChange={setScope}
                 options={[
-                  { value: 'all', label: `All pages${count ? ` (${count})` : ''}` },
-                  { value: 'range', label: 'Custom range' },
+                  {
+                    value: 'all',
+                    label: count
+                      ? fmt(c.pages.allCount, { count: formatNumber(locale, count) })
+                      : c.pages.all,
+                  },
+                  { value: 'range', label: c.pages.custom },
                 ]}
               />
               {scope === 'range' && (
                 <TextSetting
-                  label="Page range"
+                  label={c.pages.pageRange}
                   value={range}
                   onChange={setRange}
-                  placeholder={count > 1 ? `e.g. 1-${Math.min(3, count)}` : 'e.g. 1'}
+                  placeholder={
+                    count > 1 ? fmt(c.pages.example, { last: Math.min(3, count) }) : c.pages.exampleOne
+                  }
                   error={selection.error ?? undefined}
                   hint={
                     selection.pages?.length && !selection.error
-                      ? `Pages ${formatIndices(selection.pages)}`
+                      ? fmt(c.pages.selected, { pages: formatIndices(selection.pages) })
                       : undefined
                   }
                 />
               )}
             </div>
             <TextSetting
-              label="Hide pictures smaller than"
+              label={t.settings.minSize}
               value={minSize}
               onChange={setMinSize}
               type="number"
               min={0}
-              suffix="px"
-              hint="Applies to the shorter side. Icons and bullets are often tiny pictures."
+              suffix={t.settings.minSizeUnit}
+              hint={t.settings.minSizeHint}
             />
           </StudioPanel>
           <div className="flex items-start gap-2 rounded-xl bg-surface-container-low p-3 text-body-sm text-on-surface-variant">
             <SvgIcon d={ic_info} size={18} className="mt-0.5 shrink-0 text-primary" />
-            <p>
-              JPEG pictures are saved exactly as they are stored in the PDF — no re-encoding, no quality loss.
-              Everything else (scans, graphics, CMYK, indexed colours, masked pictures) is decoded and saved
-              as PNG; transparency is kept. Pictures drawn inline in a page&apos;s content, and vector
-              graphics, are not extracted.
-            </p>
+            <p>{t.settings.info}</p>
           </div>
         </div>
 
@@ -322,7 +372,7 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
                 accept={accept}
                 multiple={false}
                 onFiles={add}
-                label="Choose a PDF"
+                label={c.choosePdf}
               />
               {rejected && (
                 <div className="mt-3">
@@ -344,63 +394,73 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
                 <div className="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
                   <SvgIcon d={ic_image} size={28} className="shrink-0 text-primary" />
                   <p className="text-body-md text-on-surface-variant">
-                    Choose the pages and select <strong className="text-on-surface">Extract images</strong>.
-                    Every picture stored in the PDF is listed here to preview and download.
+                    {fmtNodes(t.intro, { run: <strong className="text-on-surface">{t.run}</strong> })}
                   </p>
                 </div>
               )}
               {done && (
                 <StudioPanel
-                  title="Images found"
+                  title={t.found.title}
                   icon={ic_photo_library}
                   badge={
                     <span className="text-label-sm text-on-surface-variant" aria-live="polite">
-                      {pluralize(shown.length, 'image')}
-                      {hidden > 0 ? ` (${hidden} smaller than ${min} px hidden)` : ''}
+                      {hidden > 0
+                        ? plural(locale, t.found.withHidden, hidden, {
+                            images: plural(locale, t.found.images, shown.length),
+                            min,
+                          })
+                        : plural(locale, t.found.images, shown.length)}
                     </span>
                   }
                 >
                   {done.reencoded && (
                     <p className="flex items-start gap-1.5 text-body-sm text-amber-800">
                       <SvgIcon d={ic_warning} size={18} className="mt-0.5 shrink-0" />
-                      <span>
-                        The pictures of this PDF could not be copied as they are stored (the file is encrypted
-                        without an open password, or its structure is unusual). They were decoded and saved as
-                        PNG instead, so JPEGs are no longer byte for byte the originals.
-                      </span>
+                      <span>{t.found.reencoded}</span>
                     </p>
                   )}
                   {done.truncated && (
                     <p className="flex items-start gap-1.5 text-body-sm text-amber-800">
                       <SvgIcon d={ic_warning} size={18} className="mt-0.5 shrink-0" />
-                      <span>
-                        Reading stopped early to stay within your browser&apos;s memory. Run it again for the
-                        remaining pages with a custom page range.
-                      </span>
+                      <span>{t.found.truncated}</span>
                     </p>
                   )}
                   {done.skipped.length > 0 && (
                     <div className="flex items-start gap-1.5 text-body-sm text-amber-800">
                       <SvgIcon d={ic_warning} size={18} className="mt-0.5 shrink-0" />
                       <div>
-                        <p>{pluralize(done.skipped.length, 'picture')} could not be extracted:</p>
+                        <p>{plural(locale, t.found.skipped, done.skipped.length)}</p>
                         <ul className="list-disc pl-5">
-                          {done.skipped.slice(0, 5).map((s, k) => (
-                            <li key={k}>
-                              {s.width && s.height ? `${s.width} × ${s.height} px, ` : ''}
-                              {pluralize(s.pages.length, 'page')} {formatIndices(s.pages.map((p) => p - 1))}:{' '}
-                              {s.reason}
-                            </li>
-                          ))}
+                          {done.skipped.slice(0, 5).map((s, k) => {
+                            const pages = plural(locale, t.found.pages, s.pages.length, {
+                              list: formatIndices(s.pages.map((p) => p - 1)),
+                            });
+                            const limit = /^Larger than (\d+) megapixels/.exec(s.reason)?.[1];
+                            const reason = limit
+                              ? fmt(t.reasons.tooLarge, { limit })
+                              : REASON_KEYS[s.reason]
+                                ? t.reasons[REASON_KEYS[s.reason]]
+                                : s.reason;
+                            return (
+                              <li key={k}>
+                                {s.width && s.height
+                                  ? fmt(t.found.skippedSized, {
+                                      width: formatNumber(locale, s.width),
+                                      height: formatNumber(locale, s.height),
+                                      pages,
+                                      reason,
+                                    })
+                                  : fmt(t.found.skippedUnsized, { pages, reason })}
+                              </li>
+                            );
+                          })}
                         </ul>
                       </div>
                     </div>
                   )}
                   {shown.length === 0 ? (
                     <p className="text-body-md text-on-surface-variant">
-                      {done.images.length === 0
-                        ? 'No pictures were found on these pages. Pages made only of text and vector graphics contain none; a scanned page holds one picture of the whole page.'
-                        : `Every picture found is smaller than ${min} px. Lower the size limit to see them.`}
+                      {done.images.length === 0 ? t.found.none : fmt(t.found.allSmall, { min })}
                     </p>
                   ) : (
                     <>
@@ -410,14 +470,14 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
                           onClick={() => setUnselected(new Set())}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-on-surface hover:bg-surface-container-high"
                         >
-                          <SvgIcon d={ic_check_box} size={18} /> Select all
+                          <SvgIcon d={ic_check_box} size={18} /> {t.found.selectAll}
                         </button>
                         <button
                           type="button"
                           onClick={() => setUnselected(new Set(shown.map((n) => n.image.id)))}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-on-surface hover:bg-surface-container-high"
                         >
-                          <SvgIcon d={ic_check_box_outline_blank} size={18} /> Select none
+                          <SvgIcon d={ic_check_box_outline_blank} size={18} /> {t.found.selectNone}
                         </button>
                         <button
                           type="button"
@@ -426,8 +486,10 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
                           className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-label-md font-semibold text-on-primary hover:bg-on-primary-fixed-variant disabled:opacity-50"
                         >
                           <SvgIcon d={chosen.length === 1 ? ic_download : ic_folder_zip} size={18} />
-                          {chosen.length === 1 ? 'Download image' : `Download ${chosen.length} images (ZIP)`}
-                          <span className="font-normal opacity-80">{formatBytes(chosenBytes)}</span>
+                          {chosen.length === 1
+                            ? t.found.downloadOne
+                            : plural(locale, t.found.downloadMany, chosen.length)}
+                          <span className="font-normal opacity-80">{formatBytes(chosenBytes, locale)}</span>
                         </button>
                       </div>
                       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
@@ -449,7 +511,7 @@ export default function ExtractImagesWorkspace({ slug, accept }: WorkspaceProps)
                           onClick={() => setVisible((v) => v + PAGE_SIZE)}
                           className="self-center rounded-xl bg-surface-container-low px-4 py-2 text-label-md font-semibold text-primary hover:bg-surface-container-high"
                         >
-                          Show more ({shown.length - visible} left)
+                          {fmt(t.found.showMore, { count: formatNumber(locale, shown.length - visible) })}
                         </button>
                       )}
                     </>
