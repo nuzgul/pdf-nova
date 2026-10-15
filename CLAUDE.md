@@ -73,3 +73,11 @@ Context and token optimization
 
 Every session: follow this file automatically; read docs/HANDOFF.md when resuming unfinished work; update HANDOFF.md
 only when meaningful project state changes; give one concise final report after the task.
+
+## Commands for the owner
+
+Commands for the owner (owner rule, 2026-10-15): every command given to the owner must work as-is in HIS terminal
+— Windows PowerShell 5.1 (French), usually the Claude app's Terminal panel. No bash syntax (no `&&`, `~`, heredocs,
+`$VAR`); one command per code block tagged `powershell`; full paths for tools not on PATH (ssh is
+`& 'C:\Program Files\Git\usr\bin\ssh.exe' -i $HOME\.ssh\saber_vps ...`); start with `Set-Location` when the folder
+matters; run the command (or its harmless part) in PowerShell yourself first when possible.

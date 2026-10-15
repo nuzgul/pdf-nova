@@ -2,6 +2,12 @@
 
 ## ▶ 2026-10-15 20:00: PROJECT MOVED to `C:\claude\pdf-nova` (owner request) — START HERE
 
+Commands for the owner (owner rule, 2026-10-15): every command given to the owner must work as-is in HIS terminal
+— Windows PowerShell 5.1 (French), usually the Claude app's Terminal panel. No bash syntax (no `&&`, `~`, heredocs,
+`$VAR`); one command per code block tagged `powershell`; full paths for tools not on PATH (ssh is
+`& 'C:\Program Files\Git\usr\bin\ssh.exe' -i $HOME\.ssh\saber_vps ...`); start with `Set-Location` when the folder
+matters; run the command (or its harmless part) in PowerShell yourself first when possible.
+
 Work only in `C:\claude\pdf-nova` from now on (fresh `npm ci`, typecheck clean, unit 1038 pass). The old folders
 `C:\Users\NazGouL\dev\pdf-nova` and `C:\Users\NazGouL\dev\wt` were sent to the Recycle Bin; the obsolete remote `local-f`
 (F: disk) was removed; merged helper branches deleted. Claude memory for this folder:
