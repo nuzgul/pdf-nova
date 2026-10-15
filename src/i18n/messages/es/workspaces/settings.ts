@@ -5,247 +5,254 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const settings: DeepPartial<WorkspaceMessages['settings']> = {
   meta: {
     // Settings
-    title: '',
+    title: 'Ajustes',
     // Privacy, processing and cloud service settings for PDF NOVA in this browser.
-    description: '',
+    description: 'Ajustes de privacidad, procesamiento y servicios en la nube de PDF NOVA en este navegador.',
   },
   // Workspace settings
-  eyebrow: '',
+  eyebrow: 'Ajustes del espacio de trabajo',
   // Settings
-  heading: '',
+  heading: 'Ajustes',
   // Control what PDF NOVA remembers in this browser, and see how files are processed.
-  intro: '',
+  intro: 'Controle lo que PDF NOVA recuerda en este navegador y vea cómo se procesan los archivos.',
   // Engine: in-browser
-  engineStatus: '',
+  engineStatus: 'Motor: en el navegador',
   // Cloud: {count} of {total} services
-  cloudStatus: '',
+  cloudStatus: 'Nube: {count} de {total} servicios',
   // Settings sections
-  sectionsLabel: '',
+  sectionsLabel: 'Secciones de ajustes',
   sections: {
     // Privacy & data
-    privacy: '',
+    privacy: 'Privacidad y datos',
     // Processing engine
-    engine: '',
+    engine: 'Motor de procesamiento',
     // Cloud services
-    cloud: '',
+    cloud: 'Servicios en la nube',
     // Account
-    account: '',
+    account: 'Cuenta',
   },
   privacy: {
     // Privacy & data
-    title: '',
+    title: 'Privacidad y datos',
     // Stored in this browser only. Nothing here is sent to a server.
-    intro: '',
+    intro: 'Se almacena solo en este navegador. Nada de esto se envía a un servidor.',
   },
   engine: {
     // Processing engine
-    title: '',
+    title: 'Motor de procesamiento',
     // How in-browser tools work. There is nothing to configure — they run on your device automatically.
-    intro: '',
+    intro:
+      'Cómo funcionan las herramientas del navegador. No hay nada que configurar: se ejecutan automáticamente en su dispositivo.',
     items: {
       pdf: {
         // PDF engine
-        title: '',
+        title: 'Motor de PDF',
         // pdf-lib in a Web Worker — merge, split, edit and compress without freezing the page.
-        body: '',
+        body: 'pdf-lib en un Web Worker: unir, dividir, editar y comprimir sin bloquear la página.',
       },
       rendering: {
         // Rendering & text
-        title: '',
+        title: 'Renderizado y texto',
         // pdf.js renders previews and extracts text, loaded only when a tool needs it.
-        body: '',
+        body: 'pdf.js genera las vistas previas y extrae el texto, y solo se carga cuando una herramienta lo necesita.',
       },
       images: {
         // Images
-        title: '',
+        title: 'Imágenes',
         // Your browser’s canvas encodes JPG, PNG and WebP — no image service involved.
-        body: '',
+        body: 'El lienzo (canvas) de su navegador codifica JPG, PNG y WebP: no interviene ningún servicio de imágenes.',
       },
       checksums: {
         // Checksums
-        title: '',
+        title: 'Sumas de comprobación',
         // Web Crypto computes a SHA-256 checksum for every result, on your device.
-        body: '',
+        body: 'Web Crypto calcula una suma de comprobación SHA-256 para cada resultado, en su dispositivo.',
       },
     },
   },
   account: {
     // Account & billing
-    title: '',
+    title: 'Cuenta y facturación',
     // Sign in, manage your devices or delete your account on the Account page. Every free tool works without signing in.
-    intro: '',
+    intro:
+      'Inicie sesión, gestione sus dispositivos o elimine su cuenta en la página Cuenta. Todas las herramientas gratuitas funcionan sin iniciar sesión.',
     // Current plan: {plan}
-    currentPlan: '',
+    currentPlan: 'Plan actual: {plan}',
     // Free
-    free: '',
+    free: 'Gratis',
     // Account
-    account: '',
+    account: 'Cuenta',
     // Compare plans
-    comparePlans: '',
+    comparePlans: 'Comparar planes',
   },
   cloud: {
     // Cloud services
-    title: '',
+    title: 'Servicios en la nube',
     // Set by the site operator, not per user.
-    intro: '',
+    intro: 'Los define el operador del sitio, no cada usuario.',
     services: {
       conversion: {
         // Office conversion
-        name: '',
+        name: 'Conversión de Office',
         // Word, Excel, PowerPoint ↔ PDF
-        detail: '',
+        detail: 'Word, Excel, PowerPoint ↔ PDF',
       },
       ocr: {
         // OCR
-        name: '',
+        name: 'OCR',
         // Text recognition for scans
-        detail: '',
+        detail: 'Reconocimiento de texto para escaneos',
       },
       ai: {
         // AI assistant
-        name: '',
+        name: 'Asistente de IA',
         // Ask, summarize and translate with citations
-        detail: '',
+        detail: 'Pregunte, resuma y traduzca con citas',
       },
       'pdf-security': {
         // Encryption
-        name: '',
+        name: 'Cifrado',
         // Protect and unlock PDFs
-        detail: '',
+        detail: 'Proteja y desbloquee PDF',
       },
       repair: {
         // Repair
-        name: '',
+        name: 'Reparación',
         // Rebuild damaged PDFs
-        detail: '',
+        detail: 'Reconstruya PDF dañados',
       },
       signing: {
         // Digital signatures
-        name: '',
+        name: 'Firmas digitales',
         // Certificate-based signing
-        detail: '',
+        detail: 'Firma basada en certificados',
       },
     },
     tools: {
       // one: {count} tool
-      one: '',
+      one: '{count} herramienta',
       // other: {count} tools
-      other: '',
+      other: '{count} herramientas',
     },
     // Active
-    active: '',
+    active: 'Activo',
     // Not set up
-    notSetUp: '',
+    notSetUp: 'Sin configurar',
   },
   localData: {
     // Local data
-    title: '',
+    title: 'Datos locales',
     // Clear what this browser holds for PDF NOVA.
-    intro: '',
+    intro: 'Borre lo que este navegador conserva de PDF NOVA.',
   },
   switches: {
     files: {
       // Reuse files across tools
-      label: '',
+      label: 'Reutilizar archivos entre herramientas',
       // Keep files you open or create in this tab so you can send them to another tool. Memory only — never saved or uploaded.
-      description: '',
+      description:
+        'Conserve los archivos que abre o crea en esta pestaña para poder enviarlos a otra herramienta. Solo en memoria: nunca se guardan ni se suben.',
       on: {
         // one: On • {count} file in this tab
-        one: '',
+        one: 'Activado • {count} archivo en esta pestaña',
         // other: On • {count} files in this tab
-        other: '',
+        other: 'Activado • {count} archivos en esta pestaña',
       },
       // Off • files are forgotten when you leave a tool
-      off: '',
+      off: 'Desactivado • los archivos se olvidan al salir de una herramienta',
     },
     recent: {
       // Remember recently used tools
-      label: '',
+      label: 'Recordar las herramientas usadas recientemente',
       // Shows your recent tools on the dashboard. Only tool names and times are stored, in this browser.
-      description: '',
+      description:
+        'Muestra sus herramientas recientes en el panel. Solo se almacenan los nombres de las herramientas y las horas, en este navegador.',
       on: {
         // one: On • {count} tool remembered
-        one: '',
+        one: 'Activado • {count} herramienta recordada',
         // other: On • {count} tools remembered
-        other: '',
+        other: 'Activado • {count} herramientas recordadas',
       },
       // Off • nothing is recorded
-      off: '',
+      off: 'Desactivado • no se registra nada',
     },
   },
   kept: {
     // What this site keeps in your browser
-    heading: '',
+    heading: 'Lo que este sitio conserva en su navegador',
     // Files in this tab — memory only
-    files: '',
+    files: 'Archivos de esta pestaña: solo en memoria',
     // Released when you close or reload the tab.
-    filesHint: '',
+    filesHint: 'Se liberan al cerrar o recargar la pestaña.',
     // Preferences and recent tool names — local storage
-    prefs: '',
+    prefs: 'Preferencias y nombres de herramientas recientes: almacenamiento local',
     // Never file names or contents. No cookies or trackers are set by the in-browser tools.
-    prefsHint: '',
+    prefsHint:
+      'Nunca nombres de archivo ni contenidos. Las herramientas del navegador no establecen cookies ni rastreadores.',
   },
   reset: {
     // Clear files from this tab
-    clearFilesTitle: '',
+    clearFilesTitle: 'Borrar los archivos de esta pestaña',
     clearFilesBody: {
       // one: Releases {count} file held in memory. Downloads you saved are not affected.
-      one: '',
+      one: 'Libera {count} archivo conservado en memoria. Las descargas que haya guardado no se ven afectadas.',
       // other: Releases {count} files held in memory. Downloads you saved are not affected.
-      other: '',
+      other:
+        'Libera {count} archivos conservados en memoria. Las descargas que haya guardado no se ven afectadas.',
     },
     clearFilesButton: {
       // one: Clear {count} file
-      one: '',
+      one: 'Borrar {count} archivo',
       // other: Clear {count} files
-      other: '',
+      other: 'Borrar {count} archivos',
     },
     // Files cleared from this tab.
-    filesCleared: '',
+    filesCleared: 'Archivos borrados de esta pestaña.',
     // Reset local data
-    resetTitle: '',
+    resetTitle: 'Restablecer los datos locales',
     resetBody: {
       // one: Forgets {count} recent tool and restores default preferences in this browser.
-      one: '',
+      one: 'Olvida {count} herramienta reciente y restablece las preferencias predeterminadas en este navegador.',
       // other: Forgets {count} recent tools and restores default preferences in this browser.
-      other: '',
+      other:
+        'Olvida {count} herramientas recientes y restablece las preferencias predeterminadas en este navegador.',
     },
     // Reset everything
-    resetButton: '',
+    resetButton: 'Restablecer todo',
     // Local data reset.
-    resetDone: '',
+    resetDone: 'Datos locales restablecidos.',
   },
   diagnostics: {
     // Browser diagnostics
-    title: '',
+    title: 'Diagnóstico del navegador',
     // Checking…
-    checking: '',
+    checking: 'Comprobando…',
     // READY
-    ready: '',
+    ready: 'LISTO',
     // LIMITED
-    limited: '',
+    limited: 'LIMITADO',
     // CPU threads
-    cpuThreads: '',
+    cpuThreads: 'Hilos de CPU',
     // Device memory
-    deviceMemory: '',
+    deviceMemory: 'Memoria del dispositivo',
     // Max local file
-    maxFile: '',
+    maxFile: 'Tamaño máx. de archivo local',
     // Available
-    available: '',
+    available: 'Disponible',
     // Missing
-    missing: '',
+    missing: 'No disponible',
     // Fallback
-    fallback: '',
+    fallback: 'Alternativa',
     // SHA-256 ready
-    sha256Ready: '',
+    sha256Ready: 'SHA-256 listo',
     // Unknown
-    unknown: '',
+    unknown: 'Desconocido',
     // Not reported
-    notReported: '',
+    notReported: 'No indicado',
     // ≥ {size} GB
-    memory: '',
+    memory: '≥ {size} GB',
     // {size} MB
-    maxSize: '',
+    maxSize: '{size} MB',
   },
 };
 

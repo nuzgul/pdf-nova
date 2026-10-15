@@ -4,102 +4,105 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** es: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/fill-form.ts). Missing or '' keys fall back to English. */
 const fillForm: DeepPartial<WorkspaceMessages['fill-form']> = {
   // Choose a PDF form
-  chooseFile: '',
+  chooseFile: 'Elegir un formulario PDF',
   // Reading the form…
-  reading: '',
+  reading: 'Leyendo el formulario…',
   noFields: {
     // This is a dynamic (XFA) form
-    titleXfa: '',
+    titleXfa: 'Este es un formulario dinámico (XFA)',
     // This PDF has no fillable fields
-    title: '',
+    title: 'Este PDF no tiene campos rellenables',
     // XFA forms need Adobe Acrobat or Reader to fill. They cannot be filled in the browser.
-    bodyXfa: '',
+    bodyXfa:
+      'Los formularios XFA necesitan Adobe Acrobat o Reader para rellenarse. No se pueden rellenar en el navegador.',
     // You can still type on it: add text boxes, check marks and a signature with Edit PDF.
-    body: '',
+    body: 'Aun así puede escribir en él: añada cuadros de texto, marcas de verificación y una firma con el editor de PDF.',
     // Open in Edit PDF
-    openEditor: '',
+    openEditor: 'Abrir en el editor de PDF',
   },
   fields: {
     // Fields
-    title: '',
+    title: 'Campos',
     count: {
       // one: {count} field
-      one: '',
+      one: '{count} campo',
       // other: {count} fields
-      other: '',
+      other: '{count} campos',
     },
     // Form fields
-    label: '',
+    label: 'Campos del formulario',
     // Page {page}
-    page: '',
+    page: 'Página {page}',
     // Not placed on a page
-    unplaced: '',
+    unplaced: 'Sin colocar en una página',
     // (read-only)
-    readOnly: '',
+    readOnly: '(solo lectura)',
     // Clear
-    clear: '',
+    clear: 'Borrar',
     // {label}: signature field (use Sign PDF) — not filled here.
-    signature: '',
+    signature: '{label}: campo de firma (use Firmar PDF); no se rellena aquí.',
     // {label}: button — not filled here.
-    button: '',
+    button: '{label}: botón; no se rellena aquí.',
   },
   preview: {
     // Previous page
-    previous: '',
+    previous: 'Página anterior',
     // Next page
-    next: '',
+    next: 'Página siguiente',
     // Page {page} of {count}
-    pageOf: '',
+    pageOf: 'Página {page} de {count}',
     // Click a field on the page to edit it
-    hint: '',
+    hint: 'Haga clic en un campo de la página para editarlo',
     // Page {page} with the current values
-    pageLabel: '',
+    pageLabel: 'Página {page} con los valores actuales',
     // Rendering the form…
-    rendering: '',
+    rendering: 'Renderizando el formulario…',
     // Preview unavailable.
-    unavailable: '',
+    unavailable: 'Vista previa no disponible.',
   },
   save: {
     // Save
-    title: '',
+    title: 'Guardar',
     // Save filled PDF
-    button: '',
+    button: 'Guardar PDF rellenado',
     // Flatten the form
-    flatten: '',
+    flatten: 'Aplanar el formulario',
     // Makes the answers part of the page so they can’t be changed. Fields are removed.
-    flattenHint: '',
+    flattenHint:
+      'Hace que las respuestas pasen a formar parte de la página para que no puedan modificarse. Se eliminan los campos.',
     // This form also contains an XFA version. It is removed so every PDF app shows the values you enter.
-    xfaRemoved: '',
+    xfaRemoved:
+      'Este formulario también contiene una versión XFA. Se elimina para que todas las aplicaciones de PDF muestren los valores que introduzca.',
     missing: {
       // one: {count} required field still empty: {names}
-      one: '',
+      one: 'Aún hay {count} campo obligatorio vacío: {names}',
       // other: {count} required fields still empty: {names}
-      other: '',
+      other: 'Aún hay {count} campos obligatorios vacíos: {names}',
     },
     // Text is written in Helvetica (Latin characters). Signature fields: use Sign PDF.
-    note: '',
+    note: 'El texto se escribe en Helvetica (caracteres latinos). Campos de firma: use Firmar PDF.',
     // filled
-    suffix: '',
+    suffix: 'rellenado',
   },
   steps: {
     // Filling the form…
-    filling: '',
+    filling: 'Rellenando el formulario…',
     // Filling and flattening…
-    fillingFlatten: '',
+    fillingFlatten: 'Rellenando y aplanando…',
     // Checking the filled form…
-    checking: '',
+    checking: 'Comprobando el formulario rellenado…',
     // The filled form could not be verified, so it was not saved.
-    unverified: '',
+    unverified: 'No se ha podido verificar el formulario rellenado, así que no se ha guardado.',
   },
   result: {
     filled: {
       // one: {count} field filled
-      one: '',
+      one: '{count} campo rellenado',
       // other: {count} fields filled
-      other: '',
+      other: '{count} campos rellenados',
     },
     // flattened
-    flattened: '',
+    flattened: 'aplanado',
   },
 };
 

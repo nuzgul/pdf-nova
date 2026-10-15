@@ -4,112 +4,115 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** es: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/translate.ts). Missing or '' keys fall back to English. */
 const translate: DeepPartial<WorkspaceMessages['translate']> = {
   // Choose a PDF
-  choose: '',
+  choose: 'Elegir un PDF',
   run: {
     translate: {
       // one: Translate {count} page into {language}
-      one: '',
+      one: 'Traducir {count} página a {language}',
       // other: Translate {count} pages into {language}
-      other: '',
+      other: 'Traducir {count} páginas a {language}',
     },
     // Translate again
-    again: '',
+    again: 'Traducir de nuevo',
     // Continue translating
-    continue: '',
+    continue: 'Continuar la traducción',
     progress: {
       // one: Translated {done} of {count} page…
-      one: '',
+      one: 'Traducida {done} de {count} página…',
       // other: Translated {done} of {count} pages…
-      other: '',
+      other: 'Traducidas {done} de {count} páginas…',
     },
   },
   settings: {
     // Translation settings
-    title: '',
+    title: 'Ajustes de traducción',
     // Translate into
-    into: '',
+    into: 'Traducir a',
     // Translate from
-    from: '',
+    from: 'Traducir desde',
     // Detect automatically
-    auto: '',
+    auto: 'Detectar automáticamente',
     // Pages
-    pages: '',
+    pages: 'Páginas',
     // Pages to translate
-    pagesToTranslate: '',
+    pagesToTranslate: 'Páginas que traducir',
     // All pages ({count})
-    allPages: '',
+    allPages: 'Todas las páginas ({count})',
     // All pages
-    allPagesNoCount: '',
+    allPagesNoCount: 'Todas las páginas',
     // Custom range
-    range: '',
+    range: 'Intervalo personalizado',
     // Page range
-    rangeLabel: '',
+    rangeLabel: 'Intervalo de páginas',
     // e.g. 1-{end}
-    rangeExample: '',
+    rangeExample: 'p. ej., 1-{end}',
     // e.g. 1
-    rangeExampleOne: '',
+    rangeExampleOne: 'p. ej., 1',
     // Pages {pages}
-    rangeHint: '',
+    rangeHint: 'Páginas {pages}',
     // {pages} with text • {characters}
-    withText: '',
+    withText: '{pages} con texto • {characters}',
     pagesWithText: {
       // one: {count} page
-      one: '',
+      one: '{count} página',
       // other: {count} pages
-      other: '',
+      other: '{count} páginas',
     },
     characters: {
       // one: {count} character
-      one: '',
+      one: '{count} carácter',
       // other: {count} characters
-      other: '',
+      other: '{count} caracteres',
     },
     // The text is read in your browser. Only that text — not the file — is sent to our AI provider (Anthropic) to translate it. Headings, paragraphs and lists are kept; the page layout, pictures and tables are not recreated. Machine translation can be wrong: have important documents checked by a qualified translator.
-    privacy: '',
+    privacy:
+      'El texto se lee en su navegador. Solo ese texto —no el archivo— se envía a nuestro proveedor de IA (Anthropic) para traducirlo. Se conservan los encabezados, los párrafos y las listas; no se recrean el diseño de página, las imágenes ni las tablas. La traducción automática puede contener errores: haga revisar los documentos importantes por un traductor cualificado.',
   },
   notices: {
     // {message} The pages already translated are kept — select “Continue translating” to finish.
-    partial: '',
+    partial:
+      '{message} Se conservan las páginas ya traducidas: seleccione «Continuar la traducción» para terminar.',
     // The text of this PDF could not be read.
-    unreadable: '',
+    unreadable: 'No se ha podido leer el texto de este PDF.',
     // No selectable text was found — these pages look like scans. Run {ocr} first, then translate the result.
-    scanned: '',
+    scanned:
+      'No se ha encontrado texto seleccionable: estas páginas parecen escaneos. Ejecute antes {ocr} y luego traduzca el resultado.',
     // OCR PDF
-    scannedLink: '',
+    scannedLink: 'OCR de PDF',
   },
   done: {
     // Translated into {language}
-    into: '',
+    into: 'Traducido a {language}',
     // Translated from {source} into {language}
-    fromInto: '',
+    fromInto: 'Traducido de {source} a {language}',
     // Download Word
-    downloadWord: '',
+    downloadWord: 'Descargar Word',
     // Download text
-    downloadText: '',
+    downloadText: 'Descargar texto',
     // Copy
-    copy: '',
+    copy: 'Copiar',
     // Copied
-    copied: '',
+    copied: 'Copiado',
     // Translation ({language})
-    docxTitle: '',
+    docxTitle: 'Traducción ({language})',
   },
   review: {
     // Side-by-side review
-    title: '',
+    title: 'Revisión en paralelo',
     // Reading the text on this device… {percent}%
-    reading: '',
+    reading: 'Leyendo el texto en este dispositivo… {percent}%',
     // Nothing to show.
-    nothing: '',
+    nothing: 'No hay nada que mostrar.',
     // Page {page}
-    page: '',
+    page: 'Página {page}',
     // Original
-    original: '',
+    original: 'Original',
     // No text on this page.
-    noText: '',
+    noText: 'No hay texto en esta página.',
     // Translating…
-    translating: '',
+    translating: 'Traduciendo…',
     // The translation appears here.
-    waiting: '',
+    waiting: 'La traducción aparece aquí.',
   },
 };
 

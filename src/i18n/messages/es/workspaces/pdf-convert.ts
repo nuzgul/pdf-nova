@@ -4,64 +4,64 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** es: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/pdf-convert.ts). Missing or '' keys fall back to English. */
 const pdfConvert: DeepPartial<WorkspaceMessages['pdf-convert']> = {
   // Choose a PDF
-  choosePdf: '',
+  choosePdf: 'Elegir un PDF',
   // OCR PDF
-  ocrPdf: '',
+  ocrPdf: 'OCR de PDF',
   // Go to OCR PDF
-  goToOcr: '',
+  goToOcr: 'Ir a OCR de PDF',
   // This PDF could not be opened.
-  unreadable: '',
+  unreadable: 'No se ha podido abrir este PDF.',
   pageCount: {
     // one: {count} page
-    one: '',
+    one: '{count} página',
     // other: {count} pages
-    other: '',
+    other: '{count} páginas',
   },
   // No text found
-  noTextTitle: '',
+  noTextTitle: 'No se ha encontrado texto',
   // Conversion settings
-  settingsTitle: '',
+  settingsTitle: 'Ajustes de conversión',
   steps: {
     // Opening PDF…
-    opening: '',
+    opening: 'Abriendo el PDF…',
     // Reading page {done} of {total}…
-    readingPage: '',
+    readingPage: 'Leyendo la página {done} de {total}…',
     // Reading the PDF…
-    readingPdf: '',
+    readingPdf: 'Leyendo el PDF…',
     // Uploading and converting…
-    uploading: '',
+    uploading: 'Subiendo y convirtiendo…',
   },
   engine: {
     // Engine
-    heading: '',
+    heading: 'Motor',
     // Conversion engine
-    label: '',
+    label: 'Motor de conversión',
     // This device
-    device: '',
+    device: 'Este dispositivo',
     // High fidelity
-    cloud: '',
+    cloud: 'Alta fidelidad',
     // Converted on our server. The upload is deleted after conversion.
-    convertedOnServer: '',
+    convertedOnServer: 'Convertido en nuestro servidor. El archivo subido se elimina tras la conversión.',
   },
   pages: {
     // Pages
-    heading: '',
+    heading: 'Páginas',
     // Pages to convert
-    convertLabel: '',
+    convertLabel: 'Páginas que convertir',
     // All pages
-    all: '',
+    all: 'Todas las páginas',
     // All pages ({count})
-    allCount: '',
+    allCount: 'Todas las páginas ({count})',
     // Custom range
-    custom: '',
+    custom: 'Intervalo personalizado',
     // Page range
-    pageRange: '',
+    pageRange: 'Intervalo de páginas',
     // Pages {pages}
-    selected: '',
+    selected: 'Páginas {pages}',
     // e.g. 1-{last}
-    example: '',
+    example: 'p. ej., 1-{last}',
     // e.g. 1
-    exampleOne: '',
+    exampleOne: 'p. ej., 1',
   },
 };
 

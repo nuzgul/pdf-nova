@@ -5,87 +5,88 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const create: DeepPartial<WorkspaceMessages['create']> = {
   templates: {
     // Template library
-    title: '',
+    title: 'Biblioteca de plantillas',
     // blank
-    blank: '',
+    blank: 'en blanco',
     // letter
-    letter: '',
+    letter: 'carta',
     // resume
-    resume: '',
+    resume: 'currículum',
     // report
-    report: '',
+    report: 'informe',
     // invoice
-    invoice: '',
+    invoice: 'factura',
     // Five local starting layouts. No account or cloud storage required.
-    note: '',
+    note: 'Cinco diseños iniciales locales. No requiere cuenta ni almacenamiento en la nube.',
   },
   preview: {
     // Document preview
-    title: '',
+    title: 'Vista previa del documento',
     // Choose a template, enter your details and preview your PDF.
-    empty: '',
+    empty: 'Elija una plantilla, introduzca sus datos y previsualice su PDF.',
     // Previous page
-    previous: '',
+    previous: 'Página anterior',
     // Next page
-    next: '',
+    next: 'Página siguiente',
     // Page {page} of {count}
-    pageOf: '',
+    pageOf: 'Página {page} de {count}',
     // Created PDF page {page}
-    thumbnail: '',
+    thumbnail: 'Página {page} del PDF creado',
     // Settings changed. Update preview to see the new PDF.
-    stale: '',
+    stale: 'Los ajustes han cambiado. Actualice la vista previa para ver el nuevo PDF.',
   },
   settings: {
     // Document settings
-    title: '',
+    title: 'Ajustes del documento',
     // Document title
-    documentTitle: '',
+    documentTitle: 'Título del documento',
     // Subtitle / contact details
-    subtitle: '',
+    subtitle: 'Subtítulo / datos de contacto',
     // Page size
-    pageSize: '',
+    pageSize: 'Tamaño de página',
     // A4
-    sizeA4: '',
+    sizeA4: 'A4',
     // US Letter
-    sizeLetter: '',
+    sizeLetter: 'Carta de EE. UU.',
     // Accent color
-    accent: '',
+    accent: 'Color de énfasis',
     // Document content
-    content: '',
+    content: 'Contenido del documento',
     // Seller, recipient and payment details
-    contentInvoice: '',
+    contentInvoice: 'Datos del vendedor, del destinatario y del pago',
     // Start a line with # for a section heading. Long documents paginate automatically.
-    contentHint: '',
+    contentHint:
+      'Empiece una línea con # para crear un encabezado de sección. Los documentos largos se paginan automáticamente.',
     // Your letter
-    defaultTitle: '',
+    defaultTitle: 'Su carta',
     // document
-    defaultName: '',
+    defaultName: 'documento',
     // Update preview
-    update: '',
+    update: 'Actualizar la vista previa',
     // Create & Download PDF
-    create: '',
+    create: 'Crear y descargar PDF',
   },
   invoice: {
     // Invoice number
-    number: '',
+    number: 'Número de factura',
     // Currency code
-    currency: '',
+    currency: 'Código de moneda',
     // Item {n}
-    item: '',
+    item: 'Concepto {n}',
     // description {n}
-    description: '',
+    description: 'descripción {n}',
     // quantity {n}
-    quantity: '',
+    quantity: 'cantidad {n}',
     // price {n}
-    price: '',
+    price: 'precio {n}',
     // Remove item {n}
-    remove: '',
+    remove: 'Quitar el concepto {n}',
     // Add invoice item
-    add: '',
+    add: 'Añadir un concepto a la factura',
   },
   steps: {
     // Creating your PDF…
-    creating: '',
+    creating: 'Creando su PDF…',
   },
 };
 

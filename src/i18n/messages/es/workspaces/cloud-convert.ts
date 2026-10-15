@@ -5,12 +5,12 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const cloudConvert: DeepPartial<WorkspaceMessages['cloud-convert']> = {
   source: {
     // Source document
-    title: '',
+    title: 'Documento de origen',
   },
   // Uploading and converting…
-  uploading: '',
+  uploading: 'Subiendo y convirtiendo…',
   // Convert & Download
-  run: '',
+  run: 'Convertir y descargar',
 };
 
 export default cloudConvert;

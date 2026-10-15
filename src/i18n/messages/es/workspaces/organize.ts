@@ -4,204 +4,204 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** es: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/organize.ts). Missing or '' keys fall back to English. */
 const organize: DeepPartial<WorkspaceMessages['organize']> = {
   // Choose a PDF
-  choose: '',
+  choose: 'Elegir un PDF',
   header: {
     // {pages} • {files} • {size}
-    summary: '',
+    summary: '{pages} • {files} • {size}',
     pages: {
       // one: {count} page in output
-      one: '',
+      one: '{count} página en la salida',
       // other: {count} pages in output
-      other: '',
+      other: '{count} páginas en la salida',
     },
     files: {
       // one: {count} source file
-      one: '',
+      one: '{count} archivo de origen',
       // other: {count} source files
-      other: '',
+      other: '{count} archivos de origen',
     },
     // Start over
-    startOver: '',
+    startOver: 'Empezar de nuevo',
     // Save PDF
-    save: '',
+    save: 'Guardar PDF',
   },
   toolbar: {
     // Page actions
-    label: '',
+    label: 'Acciones de página',
     // Select all ({count})
-    selectAll: '',
+    selectAll: 'Seleccionar todas ({count})',
     // Clear
-    clear: '',
+    clear: 'Ninguna',
     // Invert
-    invert: '',
+    invert: 'Invertir',
     // Rotate selected pages left
-    rotateLeftSelected: '',
+    rotateLeftSelected: 'Girar a la izquierda las páginas seleccionadas',
     // Rotate all pages left
-    rotateLeftAll: '',
+    rotateLeftAll: 'Girar a la izquierda todas las páginas',
     // Rotate selected pages right
-    rotateRightSelected: '',
+    rotateRightSelected: 'Girar a la derecha las páginas seleccionadas',
     // Rotate all pages right
-    rotateRightAll: '',
+    rotateRightAll: 'Girar a la derecha todas las páginas',
     // Rotate left
-    rotateLeftTitle: '',
+    rotateLeftTitle: 'Girar a la izquierda',
     // Rotate right
-    rotateRightTitle: '',
+    rotateRightTitle: 'Girar a la derecha',
     // Duplicate selected pages
-    duplicate: '',
+    duplicate: 'Duplicar las páginas seleccionadas',
     // Duplicate
-    duplicateTitle: '',
+    duplicateTitle: 'Duplicar',
     // Delete ({count})
-    delete: '',
+    delete: 'Eliminar ({count})',
     // Extract selected
-    extractSelected: '',
+    extractSelected: 'Extraer la selección',
     // Insert PDF
-    insert: '',
+    insert: 'Insertar PDF',
     // Density:
-    density: '',
+    density: 'Densidad:',
     // Thumbnail size
-    thumbnailSize: '',
+    thumbnailSize: 'Tamaño de las miniaturas',
     // Large
-    large: '',
+    large: 'Grande',
     // Medium
-    medium: '',
+    medium: 'Mediano',
     // Small
-    small: '',
+    small: 'Pequeño',
   },
   grid: {
     // Drag the handle on a page to reorder it (or focus it and use the arrow keys). Shift-click to select a range.
-    hint: '',
+    hint: 'Arrastre el tirador de una página para reordenarla (o enfóquela y use las teclas de flecha). Haga clic con la tecla Mayús pulsada para seleccionar un intervalo.',
     // Pages in output order
-    listLabel: '',
+    listLabel: 'Páginas en el orden de salida',
     // Select page {n}
-    select: '',
+    select: 'Seleccionar la página {n}',
     // P. {n}
-    position: '',
+    position: 'P. {n}',
     // Move page {n}. Use arrow keys to reorder.
-    move: '',
+    move: 'Mover la página {n}. Use las teclas de flecha para reordenar.',
     // Page {n} (source page {source})
-    thumbnail: '',
+    thumbnail: 'Página {n} (página {source} del archivo de origen)',
     // Rotate page {n} left
-    rotateLeft: '',
+    rotateLeft: 'Girar la página {n} a la izquierda',
     // Rotate page {n} right
-    rotateRight: '',
+    rotateRight: 'Girar la página {n} a la derecha',
     // Delete page {n}
-    delete: '',
+    delete: 'Eliminar la página {n}',
     // p. {page}
-    sourcePage: '',
+    sourcePage: 'p. {page}',
     // {degrees}°
-    rotation: '',
+    rotation: '{degrees}°',
     // Append pages
-    appendLabel: '',
+    appendLabel: 'Anexar páginas',
     // Add another PDF
-    appendHint: '',
+    appendHint: 'Añadir otro PDF',
   },
   rotate: {
     // Rotate
-    title: '',
+    title: 'Girar',
     appliesSelected: {
       // one: Applies to {count} selected page.
-      one: '',
+      one: 'Se aplica a {count} página seleccionada.',
       // other: Applies to {count} selected pages.
-      other: '',
+      other: 'Se aplica a {count} páginas seleccionadas.',
     },
     // Applies to all pages.
-    appliesAll: '',
+    appliesAll: 'Se aplica a todas las páginas.',
     // Left
-    left: '',
+    left: 'Izquierda',
     // 180°
-    half: '',
+    half: '180°',
     // Right
-    right: '',
+    right: 'Derecha',
   },
   deletePages: {
     // Delete pages
-    title: '',
+    title: 'Eliminar páginas',
     // Pages to delete
-    label: '',
+    label: 'Páginas que eliminar',
     // e.g. 2, 5-7
-    placeholder: '',
+    placeholder: 'p. ej., 2, 5-7',
     // Uses the page numbers of the original file.
-    hint: '',
+    hint: 'Se usan los números de página del archivo original.',
     // Delete these pages
-    run: '',
+    run: 'Eliminar estas páginas',
   },
   settings: {
     // Assembly Settings
-    title: '',
+    title: 'Ajustes de ensamblado',
     selected: {
       // one: {count} selected
-      one: '',
+      one: '{count} seleccionada',
       // other: {count} selected
-      other: '',
+      other: '{count} seleccionadas',
     },
     // Pages: {list}
-    pages: '',
+    pages: 'Páginas: {list}',
     // To first
-    toFirst: '',
+    toFirst: 'Al principio',
     // To last
-    toLast: '',
+    toLast: 'Al final',
     // Reverse selected
-    reverseSelected: '',
+    reverseSelected: 'Invertir las seleccionadas',
     // Reverse all
-    reverseAll: '',
+    reverseAll: 'Invertir todas',
     // Page size
-    pageSize: '',
+    pageSize: 'Tamaño de página',
     // Page standard
-    pageStandard: '',
+    pageStandard: 'Estándar de página',
     // Keep original sizes
-    sizeOriginal: '',
+    sizeOriginal: 'Conservar los tamaños originales',
     // ISO A4 (210 × 297 mm)
-    sizeA4: '',
+    sizeA4: 'ISO A4 (210 × 297 mm)',
     // US Letter (8.5 × 11 in)
-    sizeLetter: '',
+    sizeLetter: 'Carta de EE. UU. (8,5 × 11 pulg.)',
     // Export
-    export: '',
+    export: 'Exportar',
     // Remove metadata
-    removeMetadata: '',
+    removeMetadata: 'Eliminar metadatos',
     // Clear author, title, software and dates from the saved file.
-    removeMetadataHint: '',
+    removeMetadataHint: 'Borra el autor, el título, el software y las fechas del archivo guardado.',
     // Source files
-    sourceFiles: '',
+    sourceFiles: 'Archivos de origen',
     // Remove
-    removeSource: '',
+    removeSource: 'Quitar',
     save: {
       // one: Save {count} page as PDF
-      one: '',
+      one: 'Guardar {count} página como PDF',
       // other: Save {count} pages as PDF
-      other: '',
+      other: 'Guardar {count} páginas como PDF',
     },
   },
   steps: {
     // There are no pages to save.
-    noPages: '',
+    noPages: 'No hay páginas que guardar.',
     // Reading files…
-    reading: '',
+    reading: 'Leyendo los archivos…',
     assembling: {
       // one: Assembling {count} page…
-      one: '',
+      one: 'Ensamblando {count} página…',
       // other: Assembling {count} pages…
-      other: '',
+      other: 'Ensamblando {count} páginas…',
     },
     // Standardising page size…
-    resizing: '',
+    resizing: 'Unificando el tamaño de página…',
     // Removing metadata…
-    removingMetadata: '',
+    removingMetadata: 'Eliminando los metadatos…',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} página',
       // other: {count} pages
-      other: '',
+      other: '{count} páginas',
     },
     // extract
-    suffixExtract: '',
+    suffixExtract: 'extracto',
     // rotated
-    suffixRotated: '',
+    suffixRotated: 'girado',
     // edited
-    suffixEdited: '',
+    suffixEdited: 'editado',
     // organized
-    suffixOrganized: '',
+    suffixOrganized: 'organizado',
     // document
-    defaultName: '',
+    defaultName: 'documento',
   },
 };
 

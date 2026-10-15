@@ -4,57 +4,57 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** es: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/form-builder.ts). Missing or '' keys fall back to English. */
 const formBuilder: DeepPartial<WorkspaceMessages['form-builder']> = {
   // Choose a PDF
-  chooseFile: '',
+  chooseFile: 'Elegir un PDF',
   kinds: {
     // text field
-    text: '',
+    text: 'campo de texto',
     // checkbox field
-    checkbox: '',
+    checkbox: 'campo de casilla de verificación',
     // dropdown field
-    dropdown: '',
+    dropdown: 'campo de lista desplegable',
     // radio field
-    radio: '',
+    radio: 'campo de botón de opción',
   },
   properties: {
     // Field properties
-    titleSelected: '',
+    titleSelected: 'Propiedades del campo',
     // New field defaults
-    titleDefaults: '',
+    titleDefaults: 'Valores predeterminados de los campos nuevos',
     // Field name
-    name: '',
+    name: 'Nombre del campo',
     // Automatic unique name
-    namePlaceholder: '',
+    namePlaceholder: 'Nombre único automático',
     // Required field
-    required: '',
+    required: 'Campo obligatorio',
     // Checked by default
-    checkedByDefault: '',
+    checkedByDefault: 'Marcada de forma predeterminada',
     // Default value
-    defaultValue: '',
+    defaultValue: 'Valor predeterminado',
     // Multiline text
-    multiline: '',
+    multiline: 'Texto de varias líneas',
     // Options (one per line)
-    options: '',
+    options: 'Opciones (una por línea)',
     // Field options
-    optionsLabel: '',
+    optionsLabel: 'Opciones del campo',
     // Option {n}
-    defaultOption: '',
+    defaultOption: 'Opción {n}',
     // Drag on the PDF to place a field. Drag an existing field to move it. Form values use Latin-compatible text. Radio options appear from top to bottom; place them beside existing labels.
-    help: '',
+    help: 'Arrastre sobre el PDF para colocar un campo. Arrastre un campo existente para moverlo. Los valores del formulario usan texto compatible con el alfabeto latino. Las opciones de botón de opción aparecen de arriba abajo; colóquelas junto a las etiquetas existentes.',
     // Delete field
-    delete: '',
+    delete: 'Eliminar el campo',
   },
   list: {
     // Form fields
-    label: '',
+    label: 'Campos del formulario',
     // {name} — page {page}
-    item: '',
+    item: '{name} — página {page}',
   },
   // Save fillable PDF
-  save: '',
+  save: 'Guardar PDF rellenable',
   // fillable-form
-  defaultName: '',
+  defaultName: 'formulario-rellenable',
   // Building fillable form…
-  building: '',
+  building: 'Creando el formulario rellenable…',
 };
 
 export default formBuilder;

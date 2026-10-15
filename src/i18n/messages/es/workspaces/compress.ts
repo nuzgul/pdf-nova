@@ -5,171 +5,173 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const compress: DeepPartial<WorkspaceMessages['compress']> = {
   empty: {
     // Choose a PDF
-    choose: '',
+    choose: 'Elegir un PDF',
   },
   // Compress & Download
-  run: '',
+  run: 'Comprimir y descargar',
   // Compress PDF
-  runPanel: '',
+  runPanel: 'Comprimir PDF',
   presets: {
     // Target optimization presets
-    heading: '',
+    heading: 'Ajustes preestablecidos de optimización',
     // Compression level
-    label: '',
+    label: 'Nivel de compresión',
     // Image size cap
-    imageCap: '',
+    imageCap: 'Límite de tamaño de imagen',
     // JPEG quality
-    jpegQuality: '',
+    jpegQuality: 'Calidad JPEG',
     // {value} px
-    px: '',
+    px: '{value} px',
     max: {
       // Maximum Compression
-      title: '',
+      title: 'Compresión máxima',
       // Smallest file for email and web uploads.
-      body: '',
+      body: 'El archivo más pequeño para correo electrónico y subidas web.',
       // SMALLEST
-      badge: '',
+      badge: 'MÁS PEQUEÑO',
     },
     balanced: {
       // Recommended Balance
-      title: '',
+      title: 'Equilibrio recomendado',
       // Clear text and good-looking images for sharing.
-      body: '',
+      body: 'Texto nítido e imágenes de buen aspecto para compartir.',
       // RECOMMENDED
-      badge: '',
+      badge: 'RECOMENDADO',
     },
     high: {
       // High Quality (Print)
-      title: '',
+      title: 'Alta calidad (impresión)',
       // Keeps images crisp for printing.
-      body: '',
+      body: 'Mantiene las imágenes nítidas para imprimir.',
       // PRINT
-      badge: '',
+      badge: 'IMPRESIÓN',
     },
     custom: {
       // Custom Fine-Tuning
-      title: '',
+      title: 'Ajuste personalizado',
       // Choose image resolution and JPEG quality.
-      body: '',
+      body: 'Elija la resolución de las imágenes y la calidad JPEG.',
       // EXPERT
-      badge: '',
+      badge: 'EXPERTO',
     },
   },
   images: {
     // Image optimisation
-    title: '',
+    title: 'Optimización de imágenes',
     // In browser
-    local: '',
+    local: 'En el navegador',
     // Image resolution cap
-    cap: '',
+    cap: 'Límite de resolución de las imágenes',
     // 800 (smaller)
-    capMin: '',
+    capMin: '800 (más pequeño)',
     // 4000 (sharper)
-    capMax: '',
+    capMax: '4000 (más nítido)',
     // Text and vector graphics are never rasterised.
-    note: '',
+    note: 'El texto y los gráficos vectoriales nunca se rasterizan.',
   },
   cleanup: {
     // Structural clean-up
-    title: '',
+    title: 'Limpieza estructural',
     // Remove embedded thumbnails
-    thumbnails: '',
+    thumbnails: 'Quitar las miniaturas incrustadas',
     // Readers generate previews on the fly.
-    thumbnailsHint: '',
+    thumbnailsHint: 'Los lectores generan las vistas previas al vuelo.',
     // Remove editor data
-    editorData: '',
+    editorData: 'Quitar los datos del editor',
     // Drops private application data (PieceInfo) left by design tools.
-    editorDataHint: '',
+    editorDataHint:
+      'Elimina los datos privados de aplicación (PieceInfo) que dejan las herramientas de diseño.',
     // Remove metadata
-    metadata: '',
+    metadata: 'Quitar los metadatos',
     // Clears author, title and dates.
-    metadataHint: '',
+    metadataHint: 'Borra el autor, el título y las fechas.',
   },
   comparison: {
     // Visual comparison
-    title: '',
+    title: 'Comparación visual',
     // Page {page}
-    page: '',
+    page: 'Página {page}',
     // Compress to compare the result with the original.
-    hint: '',
+    hint: 'Comprima para comparar el resultado con el original.',
     // Original page
-    originalPage: '',
+    originalPage: 'Página original',
     // Compressed page
-    compressedPage: '',
+    compressedPage: 'Página comprimida',
     // Original
-    original: '',
+    original: 'Original',
     // Compressed
-    compressed: '',
+    compressed: 'Comprimido',
     // Compare original and compressed
-    slider: '',
+    slider: 'Comparar el original y el comprimido',
   },
   breakdown: {
     // Size breakdown
-    title: '',
+    title: 'Desglose del tamaño',
     // Before → after
-    after: '',
+    after: 'Antes → después',
     // Current
-    current: '',
+    current: 'Actual',
     // Analysing…
-    analysing: '',
+    analysing: 'Analizando…',
     // Open a PDF to see what takes up space.
-    empty: '',
+    empty: 'Abra un PDF para ver qué ocupa espacio.',
     // Images
-    images: '',
+    images: 'Imágenes',
     // Fonts
-    fonts: '',
+    fonts: 'Fuentes',
     // Text, vectors & structure
-    other: '',
+    other: 'Texto, vectores y estructura',
     // {label} ({percent})
-    row: '',
+    row: '{label} ({percent})',
     // {images} across {pages}.
-    contents: '',
+    contents: '{images} en {pages}.',
     imageCount: {
       // one: {count} image
-      one: '',
+      one: '{count} imagen',
       // other: {count} images
-      other: '',
+      other: '{count} imágenes',
     },
     pageCount: {
       // one: {count} page
-      one: '',
+      one: '{count} página',
       // other: {count} pages
-      other: '',
+      other: '{count} páginas',
     },
   },
   result: {
     // Result
-    title: '',
+    title: 'Resultado',
     // {percent} smaller
-    smaller: '',
+    smaller: '{percent} más pequeño',
     optimised: {
       // one: {done} of {count} image optimised.
-      one: '',
+      one: '{done} de {count} imagen optimizada.',
       // other: {done} of {count} images optimised.
-      other: '',
+      other: '{done} de {count} imágenes optimizadas.',
     },
     // This PDF is already well optimised
-    notSmaller: '',
+    notSmaller: 'Este PDF ya está bien optimizado',
     // We couldn't make it smaller with these settings, so we didn't create a new file. Try {max} or a lower resolution cap.
-    notSmallerBody: '',
+    notSmallerBody:
+      'No hemos podido reducirlo con estos ajustes, así que no hemos creado un archivo nuevo. Pruebe {max} o un límite de resolución más bajo.',
     // Try other settings
-    tryOther: '',
+    tryOther: 'Probar otros ajustes',
     // Size reduction
-    sizeReduction: '',
+    sizeReduction: 'Reducción de tamaño',
     // Original {size}
-    original: '',
+    original: 'Original: {size}',
     // Result {size}
-    resultSize: '',
+    resultSize: 'Resultado: {size}',
     // unchanged
-    unchanged: '',
+    unchanged: 'sin cambios',
   },
   steps: {
     // Reading file…
-    reading: '',
+    reading: 'Leyendo el archivo…',
     // Optimising images and structure…
-    optimising: '',
+    optimising: 'Optimizando las imágenes y la estructura…',
     // Checking result…
-    checking: '',
+    checking: 'Comprobando el resultado…',
   },
 };
 

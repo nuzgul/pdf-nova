@@ -5,113 +5,114 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const removeBlank: DeepPartial<WorkspaceMessages['remove-blank']> = {
   detection: {
     // Detection settings
-    title: '',
+    title: 'Ajustes de detección',
     // Pages whose ink coverage is at or below the threshold are marked as blank. Review before removing.
-    intro: '',
+    intro:
+      'Las páginas cuya cobertura de tinta sea igual o inferior al umbral se marcan como en blanco. Revíselas antes de eliminarlas.',
     // Ink coverage threshold
-    threshold: '',
+    threshold: 'Umbral de cobertura de tinta',
     // Strict
-    strict: '',
+    strict: 'Estricto',
     // Permissive
-    permissive: '',
+    permissive: 'Permisivo',
     // Ignore page edges
-    ignoreEdges: '',
+    ignoreEdges: 'Ignorar los bordes de la página',
     // Skips scanner borders, hole punches and edge shadows.
-    ignoreEdgesHint: '',
+    ignoreEdgesHint: 'Omite los bordes del escáner, los agujeros de perforación y las sombras de los bordes.',
     // Detection result
-    resultTitle: '',
+    resultTitle: 'Resultado de la detección',
     blank: {
       // one: {count} blank
-      one: '',
+      one: '{count} en blanco',
       // other: {count} blanks
-      other: '',
+      other: '{count} en blanco',
     },
     // Analysing pages… {done} of {total}
-    analysing: '',
+    analysing: 'Analizando las páginas… {done} de {total}',
     analysed: {
       // one: {count} page analysed on this device.
-      one: '',
+      one: '{count} página analizada en este dispositivo.',
       // other: {count} pages analysed on this device.
-      other: '',
+      other: '{count} páginas analizadas en este dispositivo.',
     },
   },
   triage: {
     // Choose a PDF
-    choose: '',
+    choose: 'Elegir un PDF',
     // Page triage
-    title: '',
+    title: 'Clasificación de páginas',
     // Click a page to keep or remove it
-    hint: '',
+    hint: 'Haga clic en una página para conservarla o eliminarla',
     // Remove
-    remove: '',
+    remove: 'Eliminar',
     // Remove · {coverage}
-    removeCoverage: '',
+    removeCoverage: 'Eliminar · {coverage}',
     // {coverage} ink
-    ink: '',
+    ink: '{coverage} de tinta',
   },
   summary: {
     // Summary
-    title: '',
+    title: 'Resumen',
     // Original
-    original: '',
+    original: 'Original',
     // Cleaned
-    cleaned: '',
+    cleaned: 'Limpio',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} página',
       // other: {count} pages
-      other: '',
+      other: '{count} páginas',
     },
     // Pages to remove
-    toRemove: '',
+    toRemove: 'Páginas que eliminar',
     run: {
       // one: Remove {count} blank page & Download
-      one: '',
+      one: 'Eliminar {count} página en blanco y descargar',
       // other: Remove {count} blank pages & Download
-      other: '',
+      other: 'Eliminar {count} páginas en blanco y descargar',
     },
     // Download removal log
-    downloadLog: '',
+    downloadLog: 'Descargar el registro de eliminación',
   },
   steps: {
     // No pages are marked for removal.
-    noneMarked: '',
+    noneMarked: 'No hay páginas marcadas para eliminar.',
     // Every page is marked blank — keep at least one page.
-    allBlank: '',
+    allBlank: 'Todas las páginas están marcadas como en blanco: conserve al menos una página.',
     // Reading file…
-    reading: '',
+    reading: 'Leyendo el archivo…',
     removing: {
       // one: Removing {count} page…
-      one: '',
+      one: 'Eliminando {count} página…',
       // other: Removing {count} pages…
-      other: '',
+      other: 'Eliminando {count} páginas…',
     },
     // cleaned
-    suffixCleaned: '',
+    suffixCleaned: 'limpio',
     // blank_pages_log
-    suffixLog: '',
+    suffixLog: 'registro_paginas_en_blanco',
     // document
-    defaultName: '',
+    defaultName: 'documento',
   },
   log: {
     // Blank page removal log — {name}
-    title: '',
+    title: 'Registro de eliminación de páginas en blanco — {name}',
     // Threshold: ink coverage <= {threshold}
-    threshold: '',
+    threshold: 'Umbral: cobertura de tinta <= {threshold}',
     // Threshold: ink coverage <= {threshold} (page edges ignored)
-    thresholdEdges: '',
+    thresholdEdges: 'Umbral: cobertura de tinta <= {threshold} (se ignoran los bordes de la página)',
     // Page
-    columnPage: '',
+    columnPage: 'Página',
     // Ink coverage
-    columnInk: '',
+    columnInk: 'Cobertura de tinta',
     // Action
-    columnAction: '',
+    columnAction: 'Acción',
     // n/a
-    notAvailable: '',
+    notAvailable: 'n/d',
     // REMOVED
-    removed: '',
+    removed: 'ELIMINADA',
     // kept
-    kept: '',
+    kept: 'conservada',
   },
 };
 

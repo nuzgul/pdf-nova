@@ -6,772 +6,791 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
   tools: {
     select: {
       // Select & Move
-      label: '',
+      label: 'Seleccionar y mover',
       // Select, move and resize objects
-      hint: '',
+      hint: 'Seleccionar, mover y cambiar el tamaño de objetos',
     },
     editText: {
       // Edit Text
-      label: '',
+      label: 'Editar texto',
       // Click existing text to edit the paragraph, or drag it to move it
-      hint: '',
+      hint: 'Haga clic en un texto existente para editar el párrafo, o arrástrelo para moverlo',
     },
     text: {
       // Add Text
-      label: '',
+      label: 'Añadir texto',
       // Click or drag to add a text box
-      hint: '',
+      hint: 'Haga clic o arrastre para añadir un cuadro de texto',
     },
     highlight: {
       // Highlight
-      label: '',
+      label: 'Resaltar',
       // Drag over text to highlight it
-      hint: '',
+      hint: 'Arrastre sobre el texto para resaltarlo',
     },
     note: {
       // Comment
-      label: '',
+      label: 'Comentario',
       // Click to place a comment
-      hint: '',
+      hint: 'Haga clic para colocar un comentario',
     },
     ink: {
       // Draw
-      label: '',
+      label: 'Dibujar',
       // Draw freehand
-      hint: '',
+      hint: 'Dibujar a mano alzada',
     },
     rect: {
       // Rectangle
-      label: '',
+      label: 'Rectángulo',
       // Drag to draw a rectangle
-      hint: '',
+      hint: 'Arrastre para dibujar un rectángulo',
     },
     ellipse: {
       // Ellipse
-      label: '',
+      label: 'Elipse',
       // Drag to draw an ellipse
-      hint: '',
+      hint: 'Arrastre para dibujar una elipse',
     },
     line: {
       // Line
-      label: '',
+      label: 'Línea',
       // Drag to draw a line
-      hint: '',
+      hint: 'Arrastre para dibujar una línea',
     },
     arrow: {
       // Arrow
-      label: '',
+      label: 'Flecha',
       // Drag to draw an arrow
-      hint: '',
+      hint: 'Arrastre para dibujar una flecha',
     },
     image: {
       // Image
-      label: '',
+      label: 'Imagen',
       // Insert a JPG or PNG image
-      hint: '',
+      hint: 'Insertar una imagen JPG o PNG',
     },
     whiteout: {
       // Whiteout
-      label: '',
+      label: 'Corrector blanco',
       // Cover content with white (visual only)
-      hint: '',
+      hint: 'Cubre el contenido con blanco (solo visual)',
     },
     link: {
       // Link
-      label: '',
+      label: 'Enlace',
       // Drag over an area to make it a link
-      hint: '',
+      hint: 'Arrastre sobre un área para convertirla en un enlace',
     },
     signature: {
       // Signature
-      label: '',
+      label: 'Firma',
       // Draw, type or upload a signature
-      hint: '',
+      hint: 'Dibujar, escribir o subir una firma',
     },
     redact: {
       // Redact
-      label: '',
+      label: 'Censurar',
       // Keep your edits and open permanent redaction settings
-      hint: '',
+      hint: 'Conserva sus ediciones y abre los ajustes de censura permanente',
     },
     date: {
       // Date
-      label: '',
+      label: 'Fecha',
       // Insert today's date
-      hint: '',
+      hint: 'Insertar la fecha de hoy',
     },
   },
   toolbar: {
     // Undo
-    undo: '',
+    undo: 'Deshacer',
     // Undo (Ctrl+Z)
-    undoTitle: '',
+    undoTitle: 'Deshacer (Ctrl+Z)',
     // Redo
-    redo: '',
+    redo: 'Rehacer',
     // Redo (Ctrl+Shift+Z)
-    redoTitle: '',
+    redoTitle: 'Rehacer (Ctrl+Mayús+Z)',
     // Zoom out
-    zoomOut: '',
+    zoomOut: 'Alejar',
     // Zoom in
-    zoomIn: '',
+    zoomIn: 'Acercar',
     // {value}%
-    zoomValue: '',
+    zoomValue: '{value}%',
     // Fit width
-    fitWidth: '',
+    fitWidth: 'Ajustar al ancho',
     // Save & Download
-    save: '',
+    save: 'Guardar y descargar',
     // Editing tools
-    toolsLabel: '',
+    toolsLabel: 'Herramientas de edición',
     // Scroll tools left
-    scrollBack: '',
+    scrollBack: 'Desplazar las herramientas a la izquierda',
     // Scroll tools right
-    scrollForward: '',
+    scrollForward: 'Desplazar las herramientas a la derecha',
   },
   hintBar: {
     // Select All
-    selectAll: '',
+    selectAll: 'Seleccionar todo',
     selected: {
       // one: {count} selected
-      one: '',
+      one: '{count} seleccionado',
       // other: {count} selected
-      other: '',
+      other: '{count} seleccionados',
     },
     // Duplicate
-    duplicate: '',
+    duplicate: 'Duplicar',
     // Delete
-    delete: '',
+    delete: 'Eliminar',
     // ‹ Prev
-    prev: '',
+    prev: '‹ Ant.',
     // Next ›
-    next: '',
+    next: 'Sig. ›',
     // Page {page} of {count}
-    pageOf: '',
+    pageOf: 'Página {page} de {count}',
   },
   pages: {
     // Pages ({count})
-    title: '',
+    title: 'Páginas ({count})',
     // Pages
-    label: '',
+    label: 'Páginas',
     // Go to page
-    goTo: '',
+    goTo: 'Ir a la página',
     // Open page {page}
-    open: '',
+    open: 'Abrir la página {page}',
     // Page {page}
-    thumbnail: '',
+    thumbnail: 'Página {page}',
     // Pg {page}
-    short: '',
+    short: 'Pág. {page}',
     // Pg {page} · {edits}
-    shortWithEdits: '',
+    shortWithEdits: 'Pág. {page} · {edits}',
     edits: {
       // one: {count} edit
-      one: '',
+      one: '{count} edición',
       // other: {count} edits
-      other: '',
+      other: '{count} ediciones',
     },
   },
   inspector: {
     // Inspector
-    title: '',
+    title: 'Inspector',
     // Settings for the next object.
-    defaults: '',
+    defaults: 'Ajustes del próximo objeto.',
     types: {
       // Text
-      text: '',
+      text: 'Texto',
       // Image
-      image: '',
+      image: 'Imagen',
       // Rectangle
-      rect: '',
+      rect: 'Rectángulo',
       // Ellipse
-      ellipse: '',
+      ellipse: 'Elipse',
       // Line
-      line: '',
+      line: 'Línea',
       // Drawing
-      ink: '',
+      ink: 'Dibujo',
       // Whiteout
-      whiteout: '',
+      whiteout: 'Corrector blanco',
       // Highlight
-      highlight: '',
+      highlight: 'Resaltado',
       // Link
-      link: '',
+      link: 'Enlace',
       // Comment
-      note: '',
+      note: 'Comentario',
       // Signature
-      signature: '',
+      signature: 'Firma',
     },
     // Bring forward
-    bringForward: '',
+    bringForward: 'Traer adelante',
     // Send backward
-    sendBackward: '',
+    sendBackward: 'Enviar atrás',
     // Duplicate
-    duplicate: '',
+    duplicate: 'Duplicar',
     // Duplicate (Ctrl+D)
-    duplicateTitle: '',
+    duplicateTitle: 'Duplicar (Ctrl+D)',
     // Delete
-    delete: '',
+    delete: 'Eliminar',
     // Delete (Del)
-    deleteTitle: '',
+    deleteTitle: 'Eliminar (Supr)',
     multi: {
       summary: {
         // one: {count} object selected. Drag it to move it.
-        one: '',
+        one: '{count} objeto seleccionado. Arrástrelo para moverlo.',
         // other: {count} objects selected. Drag any selected object to move them together.
-        other: '',
+        other: '{count} objetos seleccionados. Arrastre cualquiera de ellos para moverlos juntos.',
       },
       // Duplicate selected objects
-      duplicate: '',
+      duplicate: 'Duplicar los objetos seleccionados',
       // Delete selected objects
-      delete: '',
+      delete: 'Eliminar los objetos seleccionados',
       // Align left
-      alignLeft: '',
+      alignLeft: 'Alinear a la izquierda',
       // Align center
-      alignCenter: '',
+      alignCenter: 'Alinear al centro',
       // Align top
-      alignTop: '',
+      alignTop: 'Alinear arriba',
       // Distribute horizontally
-      distribute: '',
+      distribute: 'Distribuir horizontalmente',
     },
     empty: {
       // Click existing text to edit its paragraph. On save the original is removed from the file where possible, else covered; fonts the PDF lacks fall back to the closest available.
-      editTextHelp: '',
+      editTextHelp:
+        'Haga clic en un texto existente para editar su párrafo. Al guardar, el original se elimina del archivo cuando es posible; si no, se cubre. Las fuentes que le faltan al PDF se sustituyen por la más cercana disponible.',
       // Choose a tool for its defaults, or select an object to edit it.
-      chooseTool: '',
+      chooseTool:
+        'Elija una herramienta para ver sus valores predeterminados, o seleccione un objeto para editarlo.',
       // {changes} on {pages}. Shortcuts: Del delete · Ctrl+Z undo · Ctrl+D duplicate · arrows nudge · Enter edit text.
-      summary: '',
+      summary:
+        '{changes} en {pages}. Atajos: Supr eliminar · Ctrl+Z deshacer · Ctrl+D duplicar · flechas para mover · Intro para editar el texto.',
       changes: {
         // one: {count} change
-        one: '',
+        one: '{count} cambio',
         // other: {count} changes
-        other: '',
+        other: '{count} cambios',
       },
       pagesWithChanges: {
         // one: {count} page
-        one: '',
+        one: '{count} página',
         // other: {count} pages
-        other: '',
+        other: '{count} páginas',
       },
     },
     sections: {
       // Transform & geometry
-      geometry: '',
+      geometry: 'Transformación y geometría',
       // Typography
-      typography: '',
+      typography: 'Tipografía',
       // Fill, stroke & effects
-      fillStroke: '',
+      fillStroke: 'Relleno, trazo y efectos',
       // Stroke
-      stroke: '',
+      stroke: 'Trazo',
       // Whiteout
-      whiteout: '',
+      whiteout: 'Corrector blanco',
       // Highlight
-      highlight: '',
+      highlight: 'Resaltado',
       // Appearance
-      appearance: '',
+      appearance: 'Apariencia',
       // Link target
-      linkTarget: '',
+      linkTarget: 'Destino del enlace',
       // Comment
-      comment: '',
+      comment: 'Comentario',
     },
     // X
-    x: '',
+    x: 'X',
     // Y
-    y: '',
+    y: 'Y',
     // W
-    w: '',
+    w: 'An',
     // H
-    h: '',
+    h: 'Al',
     // Rotation
-    rotation: '',
+    rotation: 'Rotación',
     // Opacity
-    opacity: '',
+    opacity: 'Opacidad',
     text: {
       // Text content
-      content: '',
+      content: 'Contenido del texto',
       // Original font: {font}
-      originalFont: '',
+      originalFont: 'Fuente original: {font}',
       // Closest available font: {font}
-      closestFont: '',
+      closestFont: 'Fuente disponible más cercana: {font}',
       // Original text: removed from the file when you save.
-      removedOnSave: '',
+      removedOnSave: 'Texto original: se elimina del archivo al guardar.',
       // Covered, original kept underneath. {reason}
-      covered: '',
+      covered: 'Cubierto, original conservado debajo. {reason}',
       // Font
-      font: '',
+      font: 'Fuente',
       // {family} ({generic})
-      standardOption: '',
+      standardOption: '{family} ({generic})',
       // Use standard PDF fonts
-      useStandard: '',
+      useStandard: 'Usar fuentes PDF estándar',
       // Weight
-      weight: '',
+      weight: 'Grosor',
       // Size
-      size: '',
+      size: 'Tamaño',
       // Bold
-      bold: '',
+      bold: 'Negrita',
       // Italic
-      italic: '',
+      italic: 'Cursiva',
       // Underline
-      underline: '',
+      underline: 'Subrayado',
       // Alignment
-      alignment: '',
+      alignment: 'Alineación',
       // Left
-      alignLeft: '',
+      alignLeft: 'Izquierda',
       // Center
-      alignCenter: '',
+      alignCenter: 'Centro',
       // Right
-      alignRight: '',
+      alignRight: 'Derecha',
       // Justify
-      alignJustify: '',
+      alignJustify: 'Justificado',
       // When text is longer
-      overflow: '',
+      overflow: 'Si el texto es más largo',
       // Auto
-      overflowAuto: '',
+      overflowAuto: 'Auto',
       // Fit
-      overflowFit: '',
+      overflowFit: 'Ajustar',
       // Expand
-      overflowExpand: '',
+      overflowExpand: 'Expandir',
       // Wrap
-      overflowWrap: '',
+      overflowWrap: 'Saltos de línea',
       // Fitted to the box: {size} pt.
-      fitted: '',
+      fitted: 'Ajustado al cuadro: {size} pt.',
       // Fitted to the box: {size} pt at {percent} % width.
-      fittedWidth: '',
+      fittedWidth: 'Ajustado al cuadro: {size} pt con un ancho del {percent} %.',
       // Color
-      color: '',
+      color: 'Color',
       // Letter spacing
-      letterSpacing: '',
+      letterSpacing: 'Espaciado entre letras',
       // Line spacing
-      lineSpacing: '',
+      lineSpacing: 'Interlineado',
       // Word spacing
-      wordSpacing: '',
+      wordSpacing: 'Espaciado entre palabras',
       // Horizontal scale
-      horizontalScale: '',
+      horizontalScale: 'Escala horizontal',
       // This font can’t show these characters: {chars}
-      badChars: '',
+      badChars: 'Esta fuente no puede mostrar estos caracteres: {chars}',
     },
     // Fill
-    fill: '',
+    fill: 'Relleno',
     // Stroke
-    stroke: '',
+    stroke: 'Trazo',
     // Stroke width
-    strokeWidth: '',
+    strokeWidth: 'Grosor del trazo',
     // Width
-    width: '',
+    width: 'Ancho',
     // Color
-    color: '',
+    color: 'Color',
     // Arrow head
-    arrowHead: '',
+    arrowHead: 'Punta de flecha',
     // Cover color
-    coverColor: '',
+    coverColor: 'Color de cobertura',
     // Whiteout only covers content visually. The text underneath can still be selected or extracted — use Redact PDF to remove it permanently.
-    whiteoutNote: '',
+    whiteoutNote:
+      'El corrector blanco solo cubre el contenido visualmente. El texto de debajo aún se puede seleccionar o extraer: use Censurar PDF para eliminarlo de forma permanente.',
     // Highlight color
-    highlightColor: '',
+    highlightColor: 'Color del resaltado',
     // Drag a corner to resize — the aspect ratio is kept.
-    imageResize: '',
+    imageResize: 'Arrastre una esquina para cambiar el tamaño: se mantiene la proporción.',
     // Comment text
-    commentText: '',
+    commentText: 'Texto del comentario',
     link: {
       // Opens
-      opens: '',
+      opens: 'Abre',
       // Web address
-      web: '',
+      web: 'Dirección web',
       // Email
-      email: '',
+      email: 'Correo electrónico',
       // Phone number
-      phone: '',
+      phone: 'Número de teléfono',
       // Page in this PDF
-      page: '',
+      page: 'Página de este PDF',
       // Page
-      pageField: '',
+      pageField: 'Página',
       // of {count}
-      pageOf: '',
+      pageOf: 'de {count}',
       // Email address
-      emailAddress: '',
+      emailAddress: 'Dirección de correo electrónico',
     },
   },
   colors: {
     // Saturation and brightness
-    saturation: '',
+    saturation: 'Saturación y brillo',
     // Saturation {saturation}%, brightness {brightness}%
-    saturationValue: '',
+    saturationValue: 'Saturación {saturation}%, brillo {brightness}%',
     // Pick a color from the screen
-    eyedropper: '',
+    eyedropper: 'Tomar un color de la pantalla',
     // Hue
-    hue: '',
+    hue: 'Tono',
     // Color opacity
-    opacity: '',
+    opacity: 'Opacidad del color',
     // Hex
-    hex: '',
+    hex: 'Hex.',
     // Red
-    red: '',
+    red: 'Rojo',
     // Green
-    green: '',
+    green: 'Verde',
     // Blue
-    blue: '',
+    blue: 'Azul',
     // Recent
-    recent: '',
+    recent: 'Recientes',
     // Document colors
-    document: '',
+    document: 'Colores del documento',
     // Theme
-    theme: '',
+    theme: 'Tema',
     // {label} picker
-    picker: '',
+    picker: 'Selector de {label}',
     // None
-    none: '',
+    none: 'Ninguno',
     themeNames: {
       // Obsidian
-      obsidian: '',
+      obsidian: 'Obsidiana',
       // Ink
-      ink: '',
+      ink: 'Tinta',
       // Graphite
-      graphite: '',
+      graphite: 'Grafito',
       // Mineral
-      mineral: '',
+      mineral: 'Mineral',
       // Clay
-      clay: '',
+      clay: 'Arcilla',
       // Vermilion
-      vermilion: '',
+      vermilion: 'Bermellón',
       // Signal red
-      signalRed: '',
+      signalRed: 'Rojo señal',
       // Blush
-      blush: '',
+      blush: 'Rubor',
       // Bone
-      bone: '',
+      bone: 'Hueso',
       // Mist
-      mist: '',
+      mist: 'Bruma',
       // Alabaster
-      alabaster: '',
+      alabaster: 'Alabastro',
       // White
-      white: '',
+      white: 'Blanco',
     },
   },
   numberField: {
     // Increase {label}
-    increase: '',
+    increase: 'Aumentar {label}',
     // Decrease {label}
-    decrease: '',
+    decrease: 'Disminuir {label}',
   },
   fonts: {
     // Font Library
-    library: '',
+    library: 'Biblioteca de fuentes',
     // Font Library: {font}
-    libraryWith: '',
+    libraryWith: 'Biblioteca de fuentes: {font}',
     // Search fonts
-    searchLabel: '',
+    searchLabel: 'Buscar fuentes',
     // Search fonts…
-    searchPlaceholder: '',
+    searchPlaceholder: 'Buscar fuentes…',
     // No fonts match “{query}”.
-    noMatch: '',
+    noMatch: 'Ninguna fuente coincide con «{query}».',
     // I have permission to embed my uploaded font in PDFs.
-    licensed: '',
+    licensed: 'Tengo permiso para incrustar en PDF la fuente que he subido.',
     // Upload Font
-    upload: '',
+    upload: 'Subir fuente',
     // TTF, OTF, WOFF or WOFF2, up to 5 MB. Fonts load on demand. Uploaded fonts stay on this device and are embedded in exported PDFs.
-    uploadHint: '',
+    uploadHint:
+      'TTF, OTF, WOFF o WOFF2, de hasta 5 MB. Las fuentes se cargan bajo demanda. Las fuentes subidas permanecen en este dispositivo y se incrustan en los PDF exportados.',
     // Loading font…
-    loading: '',
+    loading: 'Cargando la fuente…',
     groups: {
       // Document fonts
-      document: '',
+      document: 'Fuentes del documento',
       // Recently used
-      recent: '',
+      recent: 'Usadas recientemente',
       // Uploaded
-      uploaded: '',
+      uploaded: 'Subidas',
       // PDF standard
-      standard: '',
+      standard: 'Estándar de PDF',
       // PDF NOVA fonts
-      library: '',
+      library: 'Fuentes de PDF NOVA',
     },
     // Reading the fonts in this document…
-    readingDocument: '',
+    readingDocument: 'Leyendo las fuentes de este documento…',
     // No fonts found in this document.
-    noDocumentFonts: '',
+    noDocumentFonts: 'No se han encontrado fuentes en este documento.',
     // Built into every PDF reader ({generic})
-    builtIn: '',
+    builtIn: 'Integrada en todos los lectores de PDF ({generic})',
     generic: {
       // sans-serif
-      sans: '',
+      sans: 'sin serifa',
       // serif
-      serif: '',
+      serif: 'con serifa',
       // monospace
-      monospace: '',
+      monospace: 'monoespaciada',
     },
     // {font}-compatible
-    compatible: '',
+    compatible: 'Compatible con {font}',
     // Original font of this text
-    originalOfText: '',
+    originalOfText: 'Fuente original de este texto',
     // Closest available: {font}
-    closestAvailable: '',
+    closestAvailable: 'La más cercana disponible: {font}',
     // Uses: {font}
-    uses: '',
+    uses: 'Usa: {font}',
     // {font} (original)
-    original: '',
+    original: '{font} (original)',
     // {font}, {compatible}-compatible
-    triggerCompatible: '',
+    triggerCompatible: '{font}, compatible con {compatible}',
   },
   kept: {
     // Part of this text is inside a shared page object (a form XObject), which is not rewritten.
-    form: '',
+    form: 'Parte de este texto está dentro de un objeto de página compartido (un XObject de formulario), que no se reescribe.',
     // This text also clips other content, so removing it could change the page.
-    clip: '',
+    clip: 'Este texto también recorta otro contenido, así que eliminarlo podría cambiar la página.',
     // The font of this text cannot be read well enough to rewrite it safely.
-    font: '',
+    font: 'La fuente de este texto no se puede leer lo bastante bien como para reescribirlo con seguridad.',
     // Vertical text is not rewritten.
-    vertical: '',
+    vertical: 'El texto vertical no se reescribe.',
     // The original text was not found in the page content.
-    notFound: '',
+    notFound: 'No se ha encontrado el texto original en el contenido de la página.',
     // This page’s content could not be read completely.
-    page: '',
+    page: 'No se ha podido leer por completo el contenido de esta página.',
     // Removing it would have moved other content, so it was not rewritten.
-    check: '',
+    check: 'Eliminarlo habría desplazado otro contenido, así que no se ha reescrito.',
     // This file could not be read in detail.
-    noScan: '',
+    noScan: 'No se ha podido leer este archivo en detalle.',
   },
   styleWarnings: {
     // Text color could not be matched reliably; check the replacement before saving.
-    colorUnmatched: '',
+    colorUnmatched:
+      'No se ha podido igualar con fiabilidad el color del texto; compruebe el reemplazo antes de guardar.',
     // The original color uses a special color space; the replacement uses the closest screen color.
-    colorSpace: '',
+    colorSpace:
+      'El color original usa un espacio de color especial; el reemplazo usa el color de pantalla más cercano.',
     // This paragraph mixes styles; it is edited in its main style.
-    mixed: '',
+    mixed: 'Este párrafo mezcla estilos; se edita con su estilo principal.',
   },
   fontErrors: {
     // No weights available.
-    noWeights: '',
+    noWeights: 'No hay grosores disponibles.',
     // Unknown font.
-    unknownFont: '',
+    unknownFont: 'Fuente desconocida.',
     // Invalid font weight.
-    invalidWeight: '',
+    invalidWeight: 'Grosor de fuente no válido.',
     // This family does not include that style. Choose another family or regular style.
-    noStyle: '',
+    noStyle: 'Esta familia no incluye ese estilo. Elija otra familia o el estilo normal.',
     // This font could not be loaded.
-    loadFailed: '',
+    loadFailed: 'No se ha podido cargar esta fuente.',
     // Ten custom fonts are already loaded. Close the document to release them before uploading more.
-    tooMany: '',
+    tooMany:
+      'Ya hay diez fuentes personalizadas cargadas. Cierre el documento para liberarlas antes de subir más.',
     // Choose a TTF, OTF, WOFF or WOFF2 font smaller than 5 MB.
-    badFile: '',
+    badFile: 'Elija una fuente TTF, OTF, WOFF o WOFF2 de menos de 5 MB.',
     // Font validation timed out.
-    timeout: '',
+    timeout: 'Se ha agotado el tiempo de validación de la fuente.',
     // The font could not be validated.
-    notValidated: '',
+    notValidated: 'No se ha podido validar la fuente.',
     // Font collections are not supported.
-    collections: '',
+    collections: 'Las colecciones de fuentes no son compatibles.',
     // Unsupported font structure.
-    structure: '',
+    structure: 'Estructura de fuente no compatible.',
     // The font could not be read.
-    unreadable: '',
+    unreadable: 'No se ha podido leer la fuente.',
     // This font is no longer in the document.
-    notInDocument: '',
+    notInDocument: 'Esta fuente ya no está en el documento.',
     // Upload the matching bold or italic font file to use that style. Synthetic styles are not exported.
-    syntheticStyle: '',
+    syntheticStyle:
+      'Suba el archivo de fuente en negrita o cursiva correspondiente para usar ese estilo. Los estilos sintéticos no se exportan.',
     // An uploaded font has the weight of its own file. Upload another file for another weight.
-    uploadedWeight: '',
+    uploadedWeight:
+      'Una fuente subida tiene el grosor de su propio archivo. Suba otro archivo para otro grosor.',
     // This font prohibits outline embedding. Choose a font licensed for PDF embedding.
-    noEmbedding: '',
+    noEmbedding:
+      'Esta fuente prohíbe la incrustación de contornos. Elija una fuente con licencia para incrustarse en PDF.',
     // This font permits preview/print embedding only, not editable PDF embedding.
-    previewOnly: '',
+    previewOnly:
+      'Esta fuente solo permite la incrustación para vista previa o impresión, no la incrustación editable en PDF.',
     // The font table directory is invalid.
-    tableDirectory: '',
+    tableDirectory: 'El directorio de tablas de la fuente no es válido.',
     // This WOFF or WOFF2 font could not be decoded.
-    woffDecode: '',
+    woffDecode: 'No se ha podido decodificar esta fuente WOFF o WOFF2.',
     // This font is larger than 5 MB once decoded. Use a smaller font file.
-    tooBigDecoded: '',
+    tooBigDecoded: 'Esta fuente supera los 5 MB una vez decodificada. Use un archivo de fuente más pequeño.',
     // This font has no readable embedding permissions.
-    noPermissions: '',
+    noPermissions: 'Esta fuente no tiene permisos de incrustación legibles.',
     // Use a TTF, OTF, WOFF or WOFF2 font smaller than 5 MB.
-    fileSize: '',
+    fileSize: 'Use una fuente TTF, OTF, WOFF o WOFF2 de menos de 5 MB.',
     // This WOFF2 font was not converted to a font program, so it cannot be embedded. Upload a TTF, OTF or WOFF file instead.
-    woff2NotConverted: '',
+    woff2NotConverted:
+      'Esta fuente WOFF2 no se ha convertido en un programa de fuente, por lo que no se puede incrustar. Suba en su lugar un archivo TTF, OTF o WOFF.',
     // This WOFF font cannot be subset, so it cannot be embedded. Upload its TTF or OTF file instead.
-    woffNoSubset: '',
+    woffNoSubset:
+      'Esta fuente WOFF no se puede reducir a un subconjunto, por lo que no se puede incrustar. Suba en su lugar su archivo TTF u OTF.',
     // This is not a supported TTF, OTF, WOFF or WOFF2 font.
-    unsupportedType: '',
+    unsupportedType: 'No es una fuente TTF, OTF, WOFF o WOFF2 compatible.',
     // The font contains an invalid table.
-    invalidTable: '',
+    invalidTable: 'La fuente contiene una tabla no válida.',
     // The font permissions table is invalid.
-    permissionsTable: '',
+    permissionsTable: 'La tabla de permisos de la fuente no es válida.',
     // This WOFF2 font is damaged and could not be decoded.
-    woff2Damaged: '',
+    woff2Damaged: 'Esta fuente WOFF2 está dañada y no se ha podido decodificar.',
   },
   stage: {
     // Page {page} editing surface
-    surface: '',
+    surface: 'Superficie de edición de la página {page}',
     // Move text box
-    moveBox: '',
+    moveBox: 'Mover el cuadro de texto',
     // Drag to move this text box
-    moveBoxTitle: '',
+    moveBoxTitle: 'Arrastre para mover este cuadro de texto',
     // Text
-    textBox: '',
+    textBox: 'Texto',
     // Rotate
-    rotate: '',
+    rotate: 'Girar',
     // Edit this paragraph — click to edit, drag to move
-    editParagraph: '',
+    editParagraph: 'Editar este párrafo: haga clic para editar, arrastre para mover',
     // Edit this text — click to edit, drag to move
-    editLine: '',
+    editLine: 'Editar este texto: haga clic para editar, arrastre para mover',
     // Drag to move this text — double-click to edit it
-    dragToMove: '',
+    dragToMove: 'Arrastre para mover este texto; haga doble clic para editarlo',
   },
   notices: {
     // The existing text on this page could not be read. You can still add text and other objects.
-    textUnreadable: '',
+    textUnreadable:
+      'No se ha podido leer el texto existente de esta página. Aun así puede añadir texto y otros objetos.',
     // That image could not be read. Try a JPG or PNG.
-    imageUnreadable: '',
+    imageUnreadable: 'No se ha podido leer esa imagen. Pruebe con un JPG o PNG.',
     // Replacing text: when you save, the original text is removed from the file and your text takes its place.
-    replacing: '',
+    replacing:
+      'Reemplazo de texto: al guardar, el texto original se elimina del archivo y su texto ocupa su lugar.',
     // Covered, original kept underneath: {reason} Use Redact PDF to remove it permanently.
-    covered: '',
+    covered:
+      'Cubierto, original conservado debajo: {reason} Use Censurar PDF para eliminarlo de forma permanente.',
     // this text cannot be removed from the file.
-    noReason: '',
+    noReason: 'este texto no se puede eliminar del archivo.',
     // Dismiss
-    dismiss: '',
+    dismiss: 'Descartar',
   },
   export: {
     // Export
-    title: '',
+    title: 'Exportar',
     // Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.
-    note: '',
+    note: 'Sus cambios se escriben sobre las páginas originales; el texto reemplazado se elimina cuando es posible y todo lo demás del PDF se conserva. Las ediciones se realizan en este dispositivo.',
     // Opening pages…
-    openingPages: '',
+    openingPages: 'Abriendo las páginas…',
     // Add something to the document first.
-    nothingToSave: '',
+    nothingToSave: 'Añada primero algo al documento.',
     // A link on page {page} needs attention: {problem}
-    linkProblem: '',
+    linkProblem: 'Un enlace de la página {page} requiere atención: {problem}',
     // Text on page {page} contains characters its font can’t show. Choose another font.
-    badChars: '',
+    badChars:
+      'El texto de la página {page} contiene caracteres que su fuente no puede mostrar. Elija otra fuente.',
     // Reading file…
-    reading: '',
+    reading: 'Leyendo el archivo…',
     applying: {
       // one: Applying {count} change…
-      one: '',
+      one: 'Aplicando {count} cambio…',
       // other: Applying {count} changes…
-      other: '',
+      other: 'Aplicando {count} cambios…',
     },
     // Exporting PDF: {done} / {total} pages
-    exporting: '',
+    exporting: 'Exportando el PDF: {done} / {total} páginas',
     // Checking the text in the saved PDF…
-    checking: '',
+    checking: 'Comprobando el texto del PDF guardado…',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} página',
       // other: {count} pages
-      other: '',
+      other: '{count} páginas',
     },
     // edited
-    suffixEdited: '',
+    suffixEdited: 'editado',
     // annotated
-    suffixAnnotated: '',
+    suffixAnnotated: 'anotado',
     // signed
-    suffixSigned: '',
+    suffixSigned: 'firmado',
     kept: {
       // one: {count} replaced paragraph could not be removed from the file: covered, original kept underneath. {reason}
-      one: '',
+      one: '{count} párrafo reemplazado no se ha podido eliminar del archivo: cubierto, original conservado debajo. {reason}',
       // other: {count} replaced paragraphs could not be removed from the file: covered, original kept underneath. {reason}
-      other: '',
+      other:
+        '{count} párrafos reemplazados no se han podido eliminar del archivo: cubiertos, con los originales conservados debajo. {reason}',
     },
     // The saved PDF may differ from what you see. {problems}
-    differs: '',
+    differs: 'Es posible que el PDF guardado difiera de lo que ve. {problems}',
     // And {count} more.
-    more: '',
+    more: 'Y {count} más.',
   },
   verify: {
     // Page {page}, {text}
-    where: '',
+    where: 'Página {page}, {text}',
     // Page {page}, {text}, line {line}
-    whereLine: '',
+    whereLine: 'Página {page}, {text}, línea {line}',
     // {where}: {message}
-    problem: '',
+    problem: '{where}: {message}',
     // “{text}”
-    quote: '',
+    quote: '«{text}»',
     // {n} pt
-    points: '',
+    points: '{n} pt',
     // this text is not in the exported PDF.
-    missing: '',
+    missing: 'este texto no está en el PDF exportado.',
     // the text starts {distance} from where it was placed ({across} across, {down} down).
-    moved: '',
+    moved: 'el texto empieza a {distance} de donde se colocó ({across} en horizontal, {down} en vertical).',
     // the size is {actual} instead of {expected}.
-    size: '',
+    size: 'el tamaño es {actual} en lugar de {expected}.',
     // the font is {actual} instead of {expected}.
-    font: '',
+    font: 'la fuente es {actual} en lugar de {expected}.',
     // the exported PDF could not be read back.
-    unreadable: '',
+    unreadable: 'no se ha podido volver a leer el PDF exportado.',
     // Its layout could not be worked out.
-    noLayout: '',
+    noLayout: 'No se ha podido determinar su diseño.',
     // Right-to-left text is not checked yet.
-    rtl: '',
+    rtl: 'El texto de derecha a izquierda aún no se comprueba.',
     // The original font name is unknown, so the font is not checked.
-    noFontName: '',
+    noFontName: 'Se desconoce el nombre de la fuente original, por lo que no se comprueba la fuente.',
     // The font name could not be read, so the font is not checked.
-    fontUnread: '',
+    fontUnread: 'No se ha podido leer el nombre de la fuente, por lo que no se comprueba la fuente.',
   },
   signature: {
     // Add your signature
-    title: '',
+    title: 'Añada su firma',
     // Close
-    close: '',
+    close: 'Cerrar',
     // Signature Vault — saved in this browser
-    vault: '',
+    vault: 'Almacén de firmas: guardadas en este navegador',
     // Use saved signature {number}
-    useSaved: '',
+    useSaved: 'Usar la firma guardada {number}',
     // Delete saved signature {number}
-    deleteSaved: '',
+    deleteSaved: 'Eliminar la firma guardada {number}',
     // Signature method
-    method: '',
+    method: 'Método de firma',
     // Draw
-    draw: '',
+    draw: 'Dibujar',
     // Type
-    type: '',
+    type: 'Escribir',
     // Upload
-    upload: '',
+    upload: 'Subir',
     // Ink colour
-    inkGroup: '',
+    inkGroup: 'Color de la tinta',
     // Ink
-    ink: '',
+    ink: 'Tinta',
     // Black
-    inkBlack: '',
+    inkBlack: 'Negro',
     // Blue
-    inkBlue: '',
+    inkBlue: 'Azul',
     // Navy
-    inkNavy: '',
+    inkNavy: 'Azul marino',
     // Signature drawing pad
-    pad: '',
+    pad: 'Panel de dibujo de la firma',
     // Sign with your mouse, finger or pen.
-    padHint: '',
+    padHint: 'Firme con el ratón, el dedo o un lápiz óptico.',
     // Clear
-    clear: '',
+    clear: 'Borrar',
     // Your name
-    yourName: '',
+    yourName: 'Su nombre',
     // Jane Doe
-    namePlaceholder: '',
+    namePlaceholder: 'Ana García',
     // Signature style
-    style: '',
+    style: 'Estilo de firma',
     // Flowing
-    styleFlowing: '',
+    styleFlowing: 'Fluido',
     // Elegant
-    styleElegant: '',
+    styleElegant: 'Elegante',
     // Handwritten
-    styleHandwritten: '',
+    styleHandwritten: 'Manuscrito',
     // Choose a photo or scan of your signature
-    choosePhoto: '',
+    choosePhoto: 'Elija una foto o un escaneo de su firma',
     // Uploaded signature
-    uploaded: '',
+    uploaded: 'Firma subida',
     // Choose another
-    chooseAnother: '',
+    chooseAnother: 'Elegir otra',
     // Choose image
-    chooseImage: '',
+    chooseImage: 'Elegir imagen',
     // Remove white background (applies to the next image you choose)
-    removeBackground: '',
+    removeBackground: 'Quitar el fondo blanco (se aplica a la próxima imagen que elija)',
     // Save for next time (stored only in this browser)
-    save: '',
+    save: 'Guardar para la próxima vez (se almacena solo en este navegador)',
     // Cancel
-    cancel: '',
+    cancel: 'Cancelar',
     // Use signature
-    use: '',
+    use: 'Usar la firma',
     // This image could not be used. Try a PNG or JPG photo of your signature.
-    imageUnusable: '',
+    imageUnusable: 'No se ha podido usar esta imagen. Pruebe con una foto en PNG o JPG de su firma.',
     // Draw your signature first.
-    drawFirst: '',
+    drawFirst: 'Dibuje primero su firma.',
     // Type your name first.
-    typeFirst: '',
+    typeFirst: 'Escriba primero su nombre.',
     // Choose an image first.
-    chooseFirst: '',
+    chooseFirst: 'Elija primero una imagen.',
   },
 };
 

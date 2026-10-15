@@ -5,63 +5,63 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const cloudProcess: DeepPartial<WorkspaceMessages['cloud-process']> = {
   source: {
     // Source PDF
-    title: '',
+    title: 'PDF de origen',
     // Choose a PDF
-    choose: '',
+    choose: 'Elegir un PDF',
   },
   ocr: {
     // Recognize Text & Download
-    run: '',
+    run: 'Reconocer texto y descargar',
     // Recognizing text…
-    step: '',
+    step: 'Reconociendo el texto…',
     // Options
-    options: '',
+    options: 'Opciones',
     // Document languages (up to 3)
-    languages: '',
+    languages: 'Idiomas del documento (hasta 3)',
     // Skip pages that already have text
-    skipText: '',
+    skipText: 'Omitir las páginas que ya tienen texto',
     // Only scanned pages are recognized; digital text is left untouched.
-    skipTextHint: '',
+    skipTextHint: 'Solo se reconocen las páginas escaneadas; el texto digital no se modifica.',
   },
   repair: {
     // Repair & Download
-    run: '',
+    run: 'Reparar y descargar',
     // Rebuilding the file…
-    step: '',
+    step: 'Reconstruyendo el archivo…',
   },
   languages: {
     // English
-    eng: '',
+    eng: 'Inglés',
     // German
-    deu: '',
+    deu: 'Alemán',
     // French
-    fra: '',
+    fra: 'Francés',
     // Spanish
-    spa: '',
+    spa: 'Español',
     // Italian
-    ita: '',
+    ita: 'Italiano',
     // Portuguese
-    por: '',
+    por: 'Portugués',
     // Dutch
-    nld: '',
+    nld: 'Neerlandés',
     // Polish
-    pol: '',
+    pol: 'Polaco',
     // Turkish
-    tur: '',
+    tur: 'Turco',
     // Russian
-    rus: '',
+    rus: 'Ruso',
     // Ukrainian
-    ukr: '',
+    ukr: 'Ucraniano',
     // Arabic
-    ara: '',
+    ara: 'Árabe',
     // Hindi
-    hin: '',
+    hin: 'Hindi',
     // Japanese
-    jpn: '',
+    jpn: 'Japonés',
     // Korean
-    kor: '',
+    kor: 'Coreano',
     // Chinese (Simplified)
-    chi_sim: '',
+    chi_sim: 'Chino (simplificado)',
   },
 };
 

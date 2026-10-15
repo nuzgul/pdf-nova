@@ -5,205 +5,207 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const merge: DeepPartial<WorkspaceMessages['merge']> = {
   summary: {
     // Output file
-    outputFile: '',
+    outputFile: 'Archivo de salida',
     files: {
       // one: {count} File
-      one: '',
+      one: '{count} archivo',
       // other: {count} Files
-      other: '',
+      other: '{count} archivos',
     },
     pages: {
       // one: {count} Page
-      one: '',
+      one: '{count} página',
       // other: {count} Pages
-      other: '',
+      other: '{count} páginas',
     },
     // {size} input
-    input: '',
+    input: '{size} de entrada',
   },
   sources: {
     // Source Files
-    title: '',
+    title: 'Archivos de origen',
     items: {
       // one: {count} item
-      one: '',
+      one: '{count} elemento',
       // other: {count} items
-      other: '',
+      other: '{count} elementos',
     },
     // Sort & Organize
-    sortHeading: '',
+    sortHeading: 'Ordenar y organizar',
     // Sort alphabetically
-    sortByName: '',
+    sortByName: 'Ordenar alfabéticamente',
     // Sort by date modified
-    sortByDate: '',
+    sortByDate: 'Ordenar por fecha de modificación',
     // Reverse order
-    reverse: '',
+    reverse: 'Invertir el orden',
     // Remove all files
-    removeAll: '',
+    removeAll: 'Quitar todos los archivos',
     // Files to merge, in order
-    listLabel: '',
+    listLabel: 'Archivos que se van a unir, en orden',
     skipped: {
       // one: {count} file can’t be merged and will be skipped.
-      one: '',
+      one: '{count} archivo no se puede unir y se omitirá.',
       // other: {count} files can’t be merged and will be skipped.
-      other: '',
+      other: '{count} archivos no se pueden unir y se omitirán.',
     },
     // Unlock PDF
-    unlockLink: '',
+    unlockLink: 'Desbloquear PDF',
     // Memory footprint
-    memory: '',
+    memory: 'Memoria utilizada',
     // {size} in this tab
-    inThisTab: '',
+    inThisTab: '{size} en esta pestaña',
   },
   empty: {
     // Choose PDF files
-    choose: '',
+    choose: 'Elegir archivos PDF',
     // Reading your files…
-    reading: '',
+    reading: 'Leyendo sus archivos…',
     // or drop them here — they stay on your device
-    hint: '',
+    hint: 'o suéltelos aquí: permanecen en su dispositivo',
   },
   // Merging scans? Clean them up first with {removeBlank} or fix sideways pages with {rotate}.
-  tip: '',
+  tip: '¿Va a unir escaneos? Límpielos antes con {removeBlank} o corrija las páginas giradas con {rotate}.',
   // Remove Blank Pages
-  tipRemoveBlank: '',
+  tipRemoveBlank: 'Eliminar páginas en blanco',
   // Rotate PDF
-  tipRotate: '',
+  tipRotate: 'Girar PDF',
   collation: {
     // Visual Collation & Page Flow
-    title: '',
+    title: 'Intercalado visual y orden de páginas',
     // Preview the merged order, fine-tune page ranges, rotate or leave out pages.
-    intro: '',
+    intro: 'Previsualice el orden final, ajuste los intervalos de páginas, gire páginas o déjelas fuera.',
     // Merge mode
-    mode: '',
+    mode: 'Modo de unión',
     // Sequential
-    sequential: '',
+    sequential: 'Secuencial',
     // Duplex Interleave
-    duplex: '',
+    duplex: 'Intercalado a doble cara',
     // PRO
-    pro: '',
+    pro: 'PRO',
     // Displaying {pages} across {documents}
-    displaying: '',
+    displaying: 'Mostrando {pages} en {documents}',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} página',
       // other: {count} pages
-      other: '',
+      other: '{count} páginas',
     },
     documents: {
       // one: {count} document
-      one: '',
+      one: '{count} documento',
       // other: {count} documents
-      other: '',
+      other: '{count} documentos',
     },
     // Page {page} of {name}
-    thumbnail: '',
+    thumbnail: 'Página {page} de {name}',
     // Rotate page {page} of document {doc}
-    rotate: '',
+    rotate: 'Girar la página {page} del documento {doc}',
     // Leave out page {page} of document {doc}
-    leaveOut: '',
+    leaveOut: 'Dejar fuera la página {page} del documento {doc}',
     // Page {page}
-    outputPage: '',
+    outputPage: 'Página {page}',
     // Doc {doc} • P{page}
-    source: '',
+    source: 'Doc. {doc} • p. {page}',
     // More pages in Doc {doc}
-    morePages: '',
+    morePages: 'Más páginas del doc. {doc}',
     // Expand all
-    expand: '',
+    expand: 'Mostrar todo',
     // Collapse
-    collapse: '',
+    collapse: 'Contraer',
     // Page {end} → Page {next} (Doc {doc} → Doc {nextDoc})
-    boundary: '',
+    boundary: 'Página {end} → página {next} (doc. {doc} → doc. {nextDoc})',
     // Document {doc}: {name}
-    document: '',
+    document: 'Documento {doc}: {name}',
     pageCount: {
       // one: ({count} page)
-      one: '',
+      one: '({count} página)',
       // other: ({count} pages)
-      other: '',
+      other: '({count} páginas)',
     },
     // Range:
-    range: '',
+    range: 'Intervalo:',
     // Reset document {doc}
-    reset: '',
+    reset: 'Restablecer el documento {doc}',
     // Reset range and rotation
-    resetTitle: '',
+    resetTitle: 'Restablecer el intervalo y el giro',
     // All pages of this document are left out.
-    allLeftOut: '',
+    allLeftOut: 'Todas las páginas de este documento se han dejado fuera.',
   },
   settings: {
     // Assembly Settings
-    title: '',
+    title: 'Ajustes de ensamblado',
     // Local
-    local: '',
+    local: 'Local',
     // Navigation
-    navigation: '',
+    navigation: 'Navegación',
     // Add bookmarks for each file
-    bookmarks: '',
+    bookmarks: 'Añadir marcadores para cada archivo',
     // Creates a clickable bookmark at the start of every merged document, named after the file.
-    bookmarksHint: '',
+    bookmarksHint:
+      'Crea un marcador en el que se puede hacer clic al principio de cada documento unido, con el nombre del archivo.',
     // Page normalization
-    normalization: '',
+    normalization: 'Normalización de páginas',
     // Continuous page numbers
-    pageNumbers: '',
+    pageNumbers: 'Numeración de páginas continua',
     // Stamps “Page X of {total}” at the bottom centre of every page.
-    pageNumbersHint: '',
+    pageNumbersHint: 'Estampa «Página X de {total}» en la parte inferior central de cada página.',
     // Page {n} of {total}
-    stamp: '',
+    stamp: 'Página {n} de {total}',
     // Page size
-    pageSize: '',
+    pageSize: 'Tamaño de página',
     // Keep original page sizes
-    sizeOriginal: '',
+    sizeOriginal: 'Conservar los tamaños de página originales',
     // Standardize to A4 (210 × 297 mm)
-    sizeA4: '',
+    sizeA4: 'Unificar a A4 (210 × 297 mm)',
     // Standardize to US Letter (8.5 × 11 in)
-    sizeLetter: '',
+    sizeLetter: 'Unificar a Carta de EE. UU. (8,5 × 11 pulg.)',
     // Output
-    output: '',
+    output: 'Salida',
     // File name
-    fileName: '',
+    fileName: 'Nombre del archivo',
     // merged
-    defaultName: '',
+    defaultName: 'unido',
     // Lossless page copy
-    lossless: '',
+    lossless: 'Copia de páginas sin pérdida',
     // Pages are copied exactly — text stays selectable and images keep their quality.
-    losslessHint: '',
+    losslessHint:
+      'Las páginas se copian tal cual: el texto sigue siendo seleccionable y las imágenes conservan su calidad.',
     // Merge & Download PDF
-    run: '',
+    run: 'Unir y descargar PDF',
     // Merged PDF downloaded
-    resultTitle: '',
+    resultTitle: 'PDF unido descargado',
     // Add PDF files to get started.
-    addFiles: '',
+    addFiles: 'Añada archivos PDF para empezar.',
     // Add another PDF to combine, or export this one with your settings.
-    addAnother: '',
+    addAnother: 'Añada otro PDF para combinarlo, o exporte este con sus ajustes.',
     // {pages} from {files} will be merged.
-    willMerge: '',
+    willMerge: 'Se unirán {pages} de {files}.',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} página',
       // other: {count} pages
-      other: '',
+      other: '{count} páginas',
     },
     files: {
       // one: {count} file
-      one: '',
+      one: '{count} archivo',
       // other: {count} files
-      other: '',
+      other: '{count} archivos',
     },
   },
   steps: {
     // Add at least one PDF with pages to merge.
-    noPages: '',
+    noPages: 'Añada al menos un PDF con páginas para unir.',
     // Reading files…
-    reading: '',
+    reading: 'Leyendo los archivos…',
     // Merging {pages}…
-    merging: '',
+    merging: 'Uniendo {pages}…',
     // Standardising page size…
-    resizing: '',
+    resizing: 'Unificando el tamaño de página…',
     // Adding page numbers…
-    numbering: '',
+    numbering: 'Añadiendo números de página…',
     // Finishing…
-    finishing: '',
+    finishing: 'Finalizando…',
   },
 };
 

@@ -5,103 +5,107 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const ai: DeepPartial<WorkspaceMessages['ai']> = {
   documents: {
     // Document
-    titleOne: '',
+    titleOne: 'Documento',
     // Documents
-    titleMany: '',
+    titleMany: 'Documentos',
     // Choose a PDF
-    choose: '',
+    choose: 'Elegir un PDF',
     // Add another PDF
-    addAnother: '',
+    addAnother: 'Añadir otro PDF',
     // Reading text… {percent}%
-    reading: '',
+    reading: 'Leyendo el texto… {percent}%',
     // Could not read this PDF
-    failed: '',
+    failed: 'No se ha podido leer este PDF',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} página',
       // other: {count} pages
-      other: '',
+      other: '{count} páginas',
     },
     // Remove {name}
-    remove: '',
+    remove: 'Quitar {name}',
     limit: {
       // one: This tool accepts up to {count} PDF.
-      one: '',
+      one: 'Esta herramienta admite hasta {count} PDF.',
       // other: This tool accepts up to {count} PDFs.
-      other: '',
+      other: 'Esta herramienta admite hasta {count} PDF.',
     },
     // The text is extracted in your browser. Only that text — not the file — is sent to our AI provider (Anthropic) to answer your request.
-    privacy: '',
+    privacy:
+      'El texto se extrae en su navegador. Solo ese texto —no el archivo— se envía a nuestro proveedor de IA (Anthropic) para responder a su solicitud.',
   },
   notices: {
     // No text was found in this PDF. If it is a scan, run OCR PDF first.
-    noText: '',
+    noText: 'No se ha encontrado texto en este PDF. Si es un escaneo, ejecute antes OCR de PDF.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.
-    tooLong: '',
+    tooLong:
+      'Este documento es demasiado largo para que el asistente de IA lo procese de una vez. Divídalo en partes más pequeñas e inténtelo de nuevo.',
   },
   chat: {
     // Ask anything about the document. Answers link to the pages they come from.
-    emptyReady: '',
+    emptyReady:
+      'Pregunte lo que quiera sobre el documento. Las respuestas enlazan a las páginas de las que proceden.',
     // Add a PDF to start.
-    emptyWaiting: '',
+    emptyWaiting: 'Añada un PDF para empezar.',
     // Your question
-    questionLabel: '',
+    questionLabel: 'Su pregunta',
     // Ask a question about the document…
-    placeholder: '',
+    placeholder: 'Haga una pregunta sobre el documento…',
     // Ask
-    ask: '',
+    ask: 'Preguntar',
     // Reading the document…
-    reading: '',
+    reading: 'Leyendo el documento…',
   },
   result: {
     // Writing…
-    writing: '',
+    writing: 'Escribiendo…',
     // Get an overview and the key points, each linked to its page.
-    summarizeHint: '',
+    summarizeHint: 'Obtenga una visión general y los puntos clave, cada uno enlazado con su página.',
     // Get key concepts, definitions and review questions, each linked to its page.
-    studyHint: '',
+    studyHint:
+      'Obtenga conceptos clave, definiciones y preguntas de repaso, cada uno enlazado con su página.',
     // Summarize
-    summarize: '',
+    summarize: 'Resumir',
     // Create study guide
-    studyGuide: '',
+    studyGuide: 'Crear guía de estudio',
     // Regenerate
-    regenerate: '',
+    regenerate: 'Volver a generar',
     // Copy
-    copy: '',
+    copy: 'Copiar',
     // Copied
-    copied: '',
+    copied: 'Copiado',
     // Download .md
-    downloadMd: '',
+    downloadMd: 'Descargar .md',
     // summary
-    nameSummary: '',
+    nameSummary: 'resumen',
     // study_guide
-    nameStudyGuide: '',
+    nameStudyGuide: 'guia_de_estudio',
     // document
-    nameDocument: '',
+    nameDocument: 'documento',
   },
   answer: {
     // The answer was cut short because it reached the length limit.
-    truncated: '',
+    truncated: 'La respuesta se ha cortado porque ha alcanzado el límite de longitud.',
     // p. {page}
-    page: '',
+    page: 'p. {page}',
     // pp. {start}–{end}
-    pages: '',
+    pages: 'pp. {start}–{end}',
     // {name}, {pages}
-    inDocument: '',
+    inDocument: '{name}, {pages}',
     // Document
-    document: '',
+    document: 'Documento',
   },
   source: {
     // Source
-    title: '',
+    title: 'Fuente',
     // Select a page reference in an answer to see the quoted passage and the page it comes from.
-    hint: '',
+    hint: 'Seleccione una referencia de página en una respuesta para ver el pasaje citado y la página de la que procede.',
     // {name} • {pages}
-    inDocument: '',
+    inDocument: '{name} • {pages}',
     // Page {page}
-    page: '',
+    page: 'Página {page}',
     // Pages {start}–{end}
-    pages: '',
+    pages: 'Páginas {start}–{end}',
   },
 };
 

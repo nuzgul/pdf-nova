@@ -5,152 +5,152 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 const watermark: DeepPartial<WorkspaceMessages['watermark']> = {
   empty: {
     // Choose a PDF
-    choose: '',
+    choose: 'Elegir un PDF',
   },
   mark: {
     // Mark configuration
-    title: '',
+    title: 'Configuración de la marca',
     // Watermark type
-    type: '',
+    type: 'Tipo de marca de agua',
     // Text
-    text: '',
+    text: 'Texto',
     // Image
-    image: '',
+    image: 'Imagen',
   },
   text: {
     // Watermark text
-    label: '',
+    label: 'Texto de la marca de agua',
     // Tokens: {n} (page number), {date}
-    hint: '',
+    hint: 'Variables: {n} (número de página), {date}',
     // Ink colour
-    ink: '',
+    ink: 'Color de la tinta',
     // Indigo
-    indigo: '',
+    indigo: 'Índigo',
     // Red
-    red: '',
+    red: 'Rojo',
     // Graphite
-    graphite: '',
+    graphite: 'Grafito',
     // Green
-    green: '',
+    green: 'Verde',
   },
   presets: {
     // CONFIDENTIAL
-    confidential: '',
+    confidential: 'CONFIDENCIAL',
     // DRAFT
-    draft: '',
+    draft: 'BORRADOR',
     // DO NOT COPY
-    doNotCopy: '',
+    doNotCopy: 'NO COPIAR',
     // APPROVED
-    approved: '',
+    approved: 'APROBADO',
     // SAMPLE
-    sample: '',
+    sample: 'MUESTRA',
   },
   logo: {
     // Watermark image
-    label: '',
+    label: 'Imagen de la marca de agua',
     // Chosen watermark image
-    alt: '',
+    alt: 'Imagen de marca de agua elegida',
     // Remove watermark image
-    remove: '',
+    remove: 'Quitar la imagen de la marca de agua',
     // Choose another image
-    chooseAnother: '',
+    chooseAnother: 'Elegir otra imagen',
     // Choose image (PNG or JPG)
-    choose: '',
+    choose: 'Elegir una imagen (PNG o JPG)',
     // Watermark image file
-    file: '',
+    file: 'Archivo de imagen de la marca de agua',
     // This image could not be read. Use a PNG or JPG file.
-    error: '',
+    error: 'No se ha podido leer esta imagen. Use un archivo PNG o JPG.',
     // PNG transparency is kept. The picture is embedded in the PDF; it is not uploaded anywhere.
-    note: '',
+    note: 'Se conserva la transparencia de los PNG. La imagen se incrusta en el PDF; no se sube a ningún sitio.',
   },
   settings: {
     // Transparency
-    transparency: '',
+    transparency: 'Transparencia',
     // Size
-    size: '',
+    size: 'Tamaño',
     // {value} pt
-    points: '',
+    points: '{value} pt',
     // {percent} of page width
-    ofPageWidth: '',
+    ofPageWidth: '{percent} del ancho de la página',
     // Image size
-    imageSize: '',
+    imageSize: 'Tamaño de la imagen',
     // Angle
-    angle: '',
+    angle: 'Ángulo',
     // {label} ({angle}°)
-    anglePreset: '',
+    anglePreset: '{label} ({angle}°)',
     // Horizontal
-    horizontal: '',
+    horizontal: 'Horizontal',
     // Diagonal
-    diagonal: '',
+    diagonal: 'Diagonal',
     // Subtle
-    subtle: '',
+    subtle: 'Sutil',
   },
   layout: {
     // Layout
-    title: '',
+    title: 'Disposición',
     // Full repeat
-    tile: '',
+    tile: 'Repetición completa',
     // Center
-    center: '',
+    center: 'Centrada',
     // Footer band
-    footer: '',
+    footer: 'Banda de pie de página',
     // Top left
-    topLeft: '',
+    topLeft: 'Arriba a la izquierda',
     // Top right
-    topRight: '',
+    topRight: 'Arriba a la derecha',
     // Bottom left
-    bottomLeft: '',
+    bottomLeft: 'Abajo a la izquierda',
     // Bottom right
-    bottomRight: '',
+    bottomRight: 'Abajo a la derecha',
   },
   scope: {
     // Application scope
-    title: '',
+    title: 'Ámbito de aplicación',
     // Pages
-    label: '',
+    label: 'Páginas',
     // All pages
-    all: '',
+    all: 'Todas las páginas',
     // All pages ({count})
-    allWithCount: '',
+    allWithCount: 'Todas las páginas ({count})',
     // Same watermark on every page
-    allBody: '',
+    allBody: 'La misma marca de agua en todas las páginas',
     // First page only
-    first: '',
+    first: 'Solo la primera página',
     // Cover page
-    firstBody: '',
+    firstBody: 'Portada',
     // Custom pages
-    custom: '',
+    custom: 'Páginas personalizadas',
     // e.g. 2-17
-    customBody: '',
+    customBody: 'p. ej., 2-17',
     // Pages
-    pages: '',
+    pages: 'Páginas',
     // e.g. 1-5, 8
-    pagesPlaceholder: '',
+    pagesPlaceholder: 'p. ej., 1-5, 8',
   },
   export: {
     // Export
-    title: '',
+    title: 'Exportar',
     // The watermark is drawn into each page's content, so it prints and appears in every PDF reader.
-    note: '',
+    note: 'La marca de agua se dibuja en el contenido de cada página, por lo que se imprime y aparece en cualquier lector de PDF.',
     // A picture is stored once in the file and reused on every page.
-    noteImage: '',
+    noteImage: 'La imagen se almacena una sola vez en el archivo y se reutiliza en todas las páginas.',
     // Add Watermark & Download
-    run: '',
+    run: 'Añadir marca de agua y descargar',
   },
   steps: {
     // Enter the watermark text.
-    needsText: '',
+    needsText: 'Introduzca el texto de la marca de agua.',
     // Choose the watermark image.
-    needsImage: '',
+    needsImage: 'Elija la imagen de la marca de agua.',
     // Reading file…
-    reading: '',
+    reading: 'Leyendo el archivo…',
     // Stamping {pages}…
-    stamping: '',
+    stamping: 'Estampando {pages}…',
     pages: {
       // one: {count} page
-      one: '',
+      one: '{count} página',
       // other: {count} pages
-      other: '',
+      other: '{count} páginas',
     },
   },
 };
