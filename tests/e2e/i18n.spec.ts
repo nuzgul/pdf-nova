@@ -149,7 +149,7 @@ test('the language switcher keeps the page, and links stay in the chosen languag
   await expect(page).toHaveURL(new RegExp(`${BASE}/ar/merge-pdf$`));
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page
-    .getByRole('button', { name: /^Language: العربية/ })
+    .getByRole('button', { name: /العربية/ })
     .first()
     .click();
   await page.getByRole('link', { name: 'English' }).first().click();
