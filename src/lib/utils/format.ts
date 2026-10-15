@@ -1,14 +1,26 @@
-export function formatBytes(bytes: number, fractionDigits = 1): string {
+import { intlLocale } from '@/i18n/intl';
+
+const UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;
+const EN_UNITS = ['B', 'KB', 'MB', 'GB'];
+
+/** "1.5 MB" (en), "1,5 Mo" (fr), "1,5 MB" (de)… — sizes in the page language (`locale` from useI18n). */
+export function formatBytes(bytes: number, locale = 'en', fractionDigits = 1): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '—';
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ['KB', 'MB', 'GB'];
-  let value = bytes / 1024;
+  let value = bytes;
   let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
+  while (value >= 1024 && unit < UNITS.length - 1) {
     value /= 1024;
     unit++;
   }
-  return `${value.toFixed(value >= 100 ? 0 : fractionDigits)} ${units[unit]}`;
+  const digits = unit === 0 || value >= 100 ? 0 : fractionDigits;
+  if (locale === 'en') return `${value.toFixed(digits)} ${EN_UNITS[unit]}`;
+  return new Intl.NumberFormat(intlLocale(locale), {
+    style: 'unit',
+    unit: UNITS[unit],
+    unitDisplay: 'short',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
 }
 
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
@@ -28,12 +40,11 @@ export function baseName(fileName: string): string {
   return fileName.replace(/\.[^.]+$/, '');
 }
 
-const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-
-/** "just now", "5 minutes ago", "yesterday", "3 days ago" (client-side display only). */
-export function timeAgo(then: number, now = Date.now()): string {
+/** "just now", "5 minutes ago", "yesterday", "3 days ago" in the page language (client-side display only). */
+export function timeAgo(then: number, locale = 'en', now = Date.now()): string {
+  const relative = new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' });
   const seconds = Math.round((then - now) / 1000);
-  if (seconds > -45) return 'just now';
+  if (seconds > -45) return locale === 'en' ? 'just now' : relative.format(0, 'second');
   const minutes = Math.round(seconds / 60);
   if (minutes > -60) return relative.format(minutes, 'minute');
   const hours = Math.round(minutes / 60);

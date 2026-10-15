@@ -22,9 +22,8 @@ export const POST = apiRoute('convert', async (request: Request) => {
   const slug = new URL(request.url).searchParams.get('tool') ?? '';
   const spec = CONVERSION_TOOLS[slug];
   const tool = getTool(slug);
-  if (!spec || !tool) throw new ApiError('BAD_REQUEST', 'Unknown conversion tool.');
-  if (!canConvert(slug))
-    throw new ApiError('NOT_CONFIGURED', `${tool.name} is not available on this site yet.`);
+  if (!spec || !tool) throw new ApiError('BAD_REQUEST', 'api.unknownConversion');
+  if (!canConvert(slug)) throw new ApiError('NOT_CONFIGURED', 'api.toolUnavailable', { tool: tool.name });
 
   const subject = await resolveSubject(request);
   EntitlementService.assert(subject, spec.feature ?? tool.feature);
@@ -32,7 +31,7 @@ export const POST = apiRoute('convert', async (request: Request) => {
   const { upload } = await readUpload(request, { kinds: spec.inputs, maxBytes });
 
   const provider = conversionProviderFor(upload.kind, spec.target);
-  if (!provider) throw new ApiError('NOT_CONFIGURED', `${tool.name} is not available on this site yet.`);
+  if (!provider) throw new ApiError('NOT_CONFIGURED', 'api.toolUnavailable', { tool: tool.name });
   const result = await provider.convert({ ...upload, target: spec.target }, request.signal);
 
   const base = upload.name.replace(/\.[^.]+$/, '');

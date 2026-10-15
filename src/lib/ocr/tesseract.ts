@@ -68,25 +68,10 @@ export async function createOcrEngine(
     pending.clear();
   }
   const abort = () => stop();
-  const failure = () =>
-    stop(
-      new PdfTaskError(
-        'OCR_ENGINE',
-        'The OCR engine or language model could not load or process this page. Check your connection and try again.',
-      ),
-    );
+  const failure = () => stop(PdfTaskError.of('OCR_ENGINE', 'pdf.ocrEngine'));
   function watch() {
     clearTimeout(timer);
-    timer = setTimeout(
-      () =>
-        stop(
-          new PdfTaskError(
-            'OCR_TIMEOUT',
-            'OCR stopped responding. Try again with fewer pages or a smaller scan.',
-          ),
-        ),
-      120_000,
-    );
+    timer = setTimeout(() => stop(PdfTaskError.of('OCR_TIMEOUT', 'pdf.ocrTimeout')), 120_000);
   }
   worker.onmessage = ({ data }) => {
     if (stopped) return;

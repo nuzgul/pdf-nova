@@ -76,10 +76,6 @@ export function getCategory(id: ToolCategoryId): ToolCategory {
   return category;
 }
 
-export function toolsInCategory(id: ToolCategoryId): ToolDefinition[] {
-  return TOOLS.filter((t) => t.category === id);
-}
-
 /** Homepage "Featured Document Utilities" in Stitch order. */
 export function featuredTools(): ToolDefinition[] {
   return TOOLS.filter((t) => t.featured !== undefined).sort((a, b) => a.featured! - b.featured!);

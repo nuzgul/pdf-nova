@@ -157,7 +157,7 @@ export async function readForm(bytes: Uint8Array): Promise<FormInfo> {
   try {
     return { fields: describe(doc), xfa };
   } catch {
-    throw new PdfOpError('UNSUPPORTED', 'The form in this PDF could not be read.');
+    throw new PdfOpError('UNSUPPORTED', 'pdf.formUnreadable');
   }
 }
 
@@ -179,20 +179,17 @@ export async function fillForm(
 
   for (const [name, value] of Object.entries(values)) {
     const field = form.getFields().find((f) => f.getName() === name);
-    if (!field) throw new PdfOpError('INVALID_INPUT', `The field “${name}” does not exist in this form.`);
+    if (!field) throw new PdfOpError('INVALID_INPUT', 'pdf.fieldMissing', { name });
     if (field.isReadOnly()) continue;
     if (field instanceof PDFTextField) {
       const text = String(value);
       const max = field.getMaxLength();
       if (max !== undefined && text.length > max)
-        throw new PdfOpError('INVALID_INPUT', `“${name}” allows at most ${max} characters.`);
+        throw new PdfOpError('INVALID_INPUT', 'pdf.fieldMaxLength', { name, max });
       try {
         for (const line of text.split(/\r\n|\r|\n/)) font.encodeText(line);
       } catch {
-        throw new PdfOpError(
-          'UNSUPPORTED',
-          `“${name}” contains characters this form’s font can’t write (only Latin letters, digits and common symbols).`,
-        );
+        throw new PdfOpError('UNSUPPORTED', 'pdf.fieldChars', { name });
       }
       field.setText(text || undefined);
     } else if (field instanceof PDFCheckBox) {

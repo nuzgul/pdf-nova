@@ -1,5 +1,6 @@
 import fontkit from '@pdf-lib/fontkit';
 import type { Bidi } from 'bidi-js';
+import type { ErrorKey, ErrorParams } from '@/i18n/errors';
 import { validateUploadedFont } from './font-validation';
 import {
   beginText,
@@ -168,7 +169,7 @@ interface WriterFont {
   /** False when the font has no space glyph: spaces are then written as TJ gaps of SPACE_GAP. */
   hasSpace: boolean;
   /** Message when text has characters the font cannot write. */
-  error: string;
+  error: { key: ErrorKey; params?: ErrorParams };
 }
 
 const chars = (text: string) => [...new Set(text.replace(/\n/g, ''))];
@@ -188,8 +189,7 @@ function standardWriter(font: PDFFont, name: StandardFonts): WriterFont {
         }
       }),
     hasSpace: true,
-    error:
-      'Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only for now).',
+    error: { key: 'pdf.standardFontChars' },
   };
 }
 
@@ -203,7 +203,7 @@ function customWriter(font: PDFFont, parsed: ReturnType<typeof fontkit.create>):
         ? chars(text).filter((ch) => !parsed.hasGlyphForCodePoint(ch.codePointAt(0)!))
         : chars(text),
     hasSpace: true,
-    error: 'The selected font does not contain all characters in this text. Choose another font.',
+    error: { key: 'pdf.customFontChars' },
   };
 }
 
@@ -224,7 +224,9 @@ function originalWriter(dict: PDFDict, ref: PDFRef, resourceName: string): Write
     },
     missing: (text) => missingExactChars(text, (ch) => glyphs.has(ch)),
     hasSpace: glyphs.has(' '),
-    error: `The original font${d.baseFont.display ? ` (${d.baseFont.display})` : ''} cannot show some characters of this text. Choose another font.`,
+    error: d.baseFont.display
+      ? { key: 'pdf.originalFontCharsNamed', params: { font: d.baseFont.display } }
+      : { key: 'pdf.originalFontChars' },
   };
 }
 
@@ -393,10 +395,9 @@ export async function exportEdits(
         const font =
           ref && dict instanceof PDFDict ? originalWriter(dict, ref, o.pdfFont.resourceName) : null;
         if (!font)
-          throw new PdfOpError(
-            'UNSUPPORTED',
-            `The original font${o.pdfFont.label ? ` (${o.pdfFont.label})` : ''} cannot be reused for this text. Choose another font.`,
-          );
+          throw o.pdfFont.label
+            ? new PdfOpError('UNSUPPORTED', 'pdf.originalFontUnusableNamed', { font: o.pdfFont.label })
+            : new PdfOpError('UNSUPPORTED', 'pdf.originalFontUnusable');
         writers.set(id, font);
       }
       return writers.get(id)!;
@@ -428,8 +429,7 @@ export async function exportEdits(
 
   const byPage = new Map<number, EditorObject[]>();
   for (const o of objects) {
-    if (o.page < 0 || o.page >= pages.length)
-      throw new PdfOpError('INVALID_INPUT', 'An edit refers to a missing page.');
+    if (o.page < 0 || o.page >= pages.length) throw new PdfOpError('INVALID_INPUT', 'pdf.editMissingPage');
     byPage.set(o.page, [...(byPage.get(o.page) ?? []), o]);
   }
 
@@ -437,11 +437,11 @@ export async function exportEdits(
   for (const o of objects) {
     if (o.type === 'text' && o.text.trim()) {
       const font = await textFont(o);
-      if (font.missing(o.text).length) throw new PdfOpError('UNSUPPORTED', font.error);
+      if (font.missing(o.text).length) throw new PdfOpError('UNSUPPORTED', font.error.key, font.error.params);
     }
     if (o.type === 'link') {
       const err = linkError(o.target, pages.length);
-      if (err) throw new PdfOpError('INVALID_INPUT', err);
+      if (err) throw new PdfOpError('INVALID_INPUT', err.key, err.params);
     }
   }
 
@@ -508,7 +508,7 @@ export async function exportEdits(
             try {
               img = o.mime === 'image/png' ? await doc.embedPng(o.bytes) : await doc.embedJpg(o.bytes);
             } catch {
-              throw new PdfOpError('UNSUPPORTED', 'One of the images could not be embedded.');
+              throw new PdfOpError('UNSUPPORTED', 'pdf.imageEmbed');
             }
             images.set(o.bytes, img);
           }

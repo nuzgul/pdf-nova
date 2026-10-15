@@ -47,7 +47,7 @@ export function gotenbergProvider(baseUrl: string): ConversionProvider {
       const res = await providerFetch('gotenberg', url(endpoint), { method: 'POST', body: form, signal });
       if (!res.ok) {
         console.error(`[conversion] gotenberg ${endpoint} failed with HTTP ${res.status}`);
-        throw new ApiError('PROVIDER_ERROR', 'The conversion service could not convert this file.');
+        throw new ApiError('PROVIDER_ERROR', 'api.conversionFailed');
       }
       return { bytes: new Uint8Array(await res.arrayBuffer()), ...TARGET_TYPES[target] };
     },

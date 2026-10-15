@@ -9,7 +9,7 @@ import { setupSteps } from '@/services/setup-hints';
 import { getTool, TOOLS, toolTier } from '@/features/tools/registry';
 import { ToolWorkspace } from '@/features/tools/ToolWorkspace';
 import { fmt } from '@/i18n/format';
-import { getLocalizedTools, getT, pageLocales } from '@/i18n/server';
+import { getLocalizedTools, getT, getWorkspaceMessages, pageLocales } from '@/i18n/server';
 import { isConversionAvailable, isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
 import { breadcrumbJsonLd, faqJsonLd, toolJsonLd } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -84,6 +84,15 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
             accept={tool.accept}
             multiple={Boolean(tool.multiple)}
             cloudProvider={isConversionAvailable(tool)}
+            // The workspace's own namespace (named after its workspace key) + engine errors, and the API
+            // errors for tools that call the server.
+            messages={await getWorkspaceMessages(locale, [
+              tool.workspace,
+              'errors.pdf',
+              'errors.ranges',
+              'errors.links',
+              ...(tool.processing === 'local' ? [] : ['errors.api']),
+            ])}
           />
         ) : (
           <UnavailableWorkspace

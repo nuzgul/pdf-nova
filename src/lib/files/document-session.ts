@@ -13,7 +13,13 @@ export interface ActiveDocument {
   expiresAt: number;
 }
 const TTL = 24 * 60 * 60 * 1000;
-const EMPTY = { document: null as ActiveDocument | null, ready: false, error: null as string | null };
+/** Storage problem, shown by DocumentSessionGuard (text: `ui.documentGuard.<code>` in the client dictionary). */
+type DocumentSessionError = 'storageFull' | 'recoveryUnavailable';
+const EMPTY = {
+  document: null as ActiveDocument | null,
+  ready: false,
+  error: null as DocumentSessionError | null,
+};
 let state = EMPTY;
 const listeners = new Set<() => void>();
 let loading: Promise<void> | undefined;
@@ -57,10 +63,7 @@ function persist(document: ActiveDocument | null) {
       await transaction('readwrite', document);
       emit({ error: null });
     } catch {
-      emit({
-        error:
-          'Browser storage is unavailable or full. This document is available in this tab only; keep a downloaded copy before closing.',
-      });
+      emit({ error: 'storageFull' });
     }
   });
   return writes;
@@ -76,9 +79,7 @@ export function restoreDocumentSession() {
           emit({ document: saved });
         } else if (saved) await transaction('readwrite', null);
       } catch {
-        emit({
-          error: 'Document recovery is unavailable in this browser. Keep a downloaded copy before closing.',
-        });
+        emit({ error: 'recoveryUnavailable' });
       } finally {
         emit({ ready: true });
       }

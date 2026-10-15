@@ -4,6 +4,7 @@ import { ic_close, ic_lock, ic_picture_as_pdf, ic_warning } from '@/components/i
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
+import { plural } from '@/i18n/intl';
 import enClient from '@/i18n/messages/en/client';
 import { withDocumentGuard } from '@/lib/files/document-session';
 import { formatBytes } from '@/lib/utils/format';
@@ -13,7 +14,8 @@ import type { WorkFile } from './useWorkFiles';
  * Current document chip (Stitch split/compress header: "name.pdf | 64 Pages | 48.2 MB").
  */
 export function SourceFileCard({ file, onRemove }: { file: WorkFile; onRemove: () => void }) {
-  const t = useI18n().m.workspace.sourceFile;
+  const { locale, m } = useI18n();
+  const t = m.workspace.sourceFile;
   const problem = file.status === 'encrypted' || file.status === 'invalid';
   return (
     <div className="flex min-w-0 items-center gap-2 rounded-xl bg-surface-container-lowest px-3 py-2 shadow-sm">
@@ -27,11 +29,11 @@ export function SourceFileCard({ file, onRemove }: { file: WorkFile; onRemove: (
       </span>
       {file.pageCount !== undefined && (
         <span className="shrink-0 rounded bg-primary-fixed px-2 py-0.5 text-label-sm font-medium text-on-primary-fixed">
-          {fmt(file.pageCount === 1 ? t.pageOne : t.pageMany, { count: file.pageCount })}
+          {plural(locale, t.pages, file.pageCount)}
         </span>
       )}
       <span className="hidden shrink-0 text-body-sm text-on-surface-variant sm:inline">
-        {formatBytes(file.file.size)}
+        {formatBytes(file.file.size, locale)}
       </span>
       <button
         type="button"

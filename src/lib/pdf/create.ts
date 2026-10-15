@@ -19,7 +19,7 @@ export interface CreateDocumentOptions {
 }
 export async function createDocument(options: CreateDocumentOptions) {
   if (options.body.length + options.title.length + options.subtitle.length > 200_000)
-    throw new PdfOpError('INVALID_INPUT', 'Keep the document under 200,000 characters.');
+    throw new PdfOpError('INVALID_INPUT', 'pdf.createTooLong');
   const doc = await PDFDocument.create();
   doc.setProducer('PDF NOVA');
   doc.setTitle(options.title);
@@ -42,8 +42,7 @@ export async function createDocument(options: CreateDocumentOptions) {
     y = size[1] - 56;
   const width = size[0] - 112;
   function nextPage() {
-    if (doc.getPageCount() >= 300)
-      throw new PdfOpError('INVALID_INPUT', 'This template is limited to 300 pages.');
+    if (doc.getPageCount() >= 300) throw new PdfOpError('INVALID_INPUT', 'pdf.createTooManyPages');
     page = doc.addPage(size);
     y = size[1] - 56;
   }
@@ -62,10 +61,7 @@ export async function createDocument(options: CreateDocumentOptions) {
     text = text.replace(/\t/g, '    ').replace(/\r/g, '');
     for (const char of text)
       if (char !== '\n' && !available.has(char.codePointAt(0)!))
-        throw new PdfOpError(
-          'UNSUPPORTED',
-          'The selected font cannot display every character. Choose a compatible font in Font Library.',
-        );
+        throw new PdfOpError('UNSUPPORTED', 'pdf.createFontChars');
     for (const raw of text.split('\n')) {
       let current = '';
       // Character-aware wrapping also handles long URLs without painting outside the page.
@@ -97,17 +93,11 @@ export async function createDocument(options: CreateDocumentOptions) {
       paragraph(`Invoice ${options.invoice.number}`, 14, true);
       paragraph(options.body);
       if (!/^[A-Z]{3}$/.test(options.invoice.currency) || options.invoice.items.length > 200)
-        throw new PdfOpError(
-          'INVALID_INPUT',
-          'Use a three-letter currency code and no more than 200 invoice items.',
-        );
+        throw new PdfOpError('INVALID_INPUT', 'pdf.invoiceItems');
       let total = 0;
       for (const item of options.invoice.items) {
         if (![item.quantity, item.price].every((n) => Number.isFinite(n) && n >= 0 && n <= 1e9))
-          throw new PdfOpError(
-            'INVALID_INPUT',
-            'Invoice quantities and prices must be valid non-negative numbers.',
-          );
+          throw new PdfOpError('INVALID_INPUT', 'pdf.invoiceNumbers');
         const amount = Math.round(item.quantity * item.price * 100) / 100;
         total += amount;
         paragraph(

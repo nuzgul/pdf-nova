@@ -14,6 +14,7 @@ import {
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
+import { plural } from '@/i18n/intl';
 import { cn } from '@/lib/utils/cn';
 import { formatBytes } from '@/lib/utils/format';
 import type { WorkFile } from './useWorkFiles';
@@ -37,19 +38,20 @@ export function FileRow({
   /** Override the secondary line. */
   meta?: string;
 }) {
-  const t = useI18n().m.workspace.fileRow;
+  const { locale, m } = useI18n();
+  const t = m.workspace.fileRow;
   const problem = file.status === 'encrypted' || file.status === 'invalid';
   const secondary =
     meta ??
     (file.status === 'loading'
-      ? fmt(t.reading, { size: formatBytes(file.file.size) })
+      ? fmt(t.reading, { size: formatBytes(file.file.size, locale) })
       : file.status === 'encrypted'
         ? t.encrypted
         : file.status === 'invalid'
           ? t.invalid
           : file.pageCount !== undefined
-            ? `${fmt(file.pageCount === 1 ? t.pageOne : t.pageMany, { count: file.pageCount })} • ${formatBytes(file.file.size)}`
-            : formatBytes(file.file.size));
+            ? `${plural(locale, t.pages, file.pageCount)} • ${formatBytes(file.file.size, locale)}`
+            : formatBytes(file.file.size, locale));
   return (
     <li
       ref={itemRef}

@@ -64,10 +64,8 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
     encrypted: 'Protetto da password — sbloccalo prima',
     // Not a readable PDF
     invalid: 'Non è un PDF leggibile',
-    // {count} Page
-    pageOne: '{count} pagina',
-    // {count} Pages
-    pageMany: '{count} pagine',
+    // one: {count} Page | other: {count} Pages
+    pages: { one: '{count} pagina', other: '{count} pagine' },
     // Reorder {name} (position {position}). Use arrow keys to move.
     reorder: 'Riordina {name} (posizione {position}). Usa i tasti freccia per spostare.',
     // Remove {name}
@@ -76,10 +74,8 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
     remove: 'Rimuovi file',
   },
   sourceFile: {
-    // {count} Page
-    pageOne: '{count} pagina',
-    // {count} Pages
-    pageMany: '{count} pagine',
+    // one: {count} Page | other: {count} Pages
+    pages: { one: '{count} pagina', other: '{count} pagine' },
     // Close Document: {name}
     closeLabel: 'Chiudi documento: {name}',
     // Close Document

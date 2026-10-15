@@ -3,9 +3,13 @@
  * Page numbers in user input are 1-based; returned indices are 0-based.
  */
 
-export class PageRangeError extends Error {
-  constructor(message: string) {
-    super(message);
+import { MessageError } from '@/i18n/english-errors';
+import type { ErrorKey, ErrorParams } from '@/i18n/errors';
+
+/** Invalid range input; show it with `errorText()` (the text is in the errors namespace, `ranges.*`). */
+export class PageRangeError extends MessageError {
+  constructor(key: ErrorKey, params?: ErrorParams) {
+    super(key, params);
     this.name = 'PageRangeError';
   }
 }
@@ -25,25 +29,23 @@ const TOKEN = /^(\d+)?\s*(?:(-)\s*(\d+)?)?$/;
  * user-friendly message on invalid input.
  */
 export function parseRanges(input: string, pageCount: number): ParsedRange[] {
-  if (pageCount < 1) throw new PageRangeError('The document has no pages.');
+  if (pageCount < 1) throw new PageRangeError('ranges.noPages');
   const normalized = input.replace(/\b(last|end)\b/gi, String(pageCount)).replace(/[–—]/g, '-');
   const parts = normalized
     .split(/[,;]/)
     .map((p) => p.trim())
     .filter(Boolean);
-  if (parts.length === 0) throw new PageRangeError('Enter at least one page or range, e.g. 1-3, 5.');
+  if (parts.length === 0) throw new PageRangeError('ranges.empty');
   return parts.map((part) => {
     const m = TOKEN.exec(part);
-    if (!m || (!m[1] && !m[3] && !m[2])) throw new PageRangeError(`“${part}” is not a valid page or range.`);
+    if (!m || (!m[1] && !m[3] && !m[2])) throw new PageRangeError('ranges.invalidPart', { part });
     const from = m[1] ? Number(m[1]) : 1;
     const to = m[2] ? (m[3] ? Number(m[3]) : pageCount) : from;
-    if (from < 1 || to < 1) throw new PageRangeError('Page numbers start at 1.');
+    if (from < 1 || to < 1) throw new PageRangeError('ranges.startAtOne');
     if (from > pageCount || to > pageCount) {
-      throw new PageRangeError(
-        `Page ${Math.max(from, to)} does not exist — the document has ${pageCount} pages.`,
-      );
+      throw new PageRangeError('ranges.pageMissing', { page: Math.max(from, to), count: pageCount });
     }
-    if (from > to) throw new PageRangeError(`“${part}” goes backwards. Use ${to}-${from} instead.`);
+    if (from > to) throw new PageRangeError('ranges.backwards', { part, to, from });
     return { start: from - 1, end: to - 1 };
   });
 }
@@ -75,8 +77,7 @@ export function formatIndices(indices: number[]): string {
 
 /** Split [0..pageCount) into consecutive chunks of `size` pages. */
 export function chunkPages(pageCount: number, size: number): number[][] {
-  if (!Number.isInteger(size) || size < 1)
-    throw new PageRangeError('Chunk size must be a whole number of at least 1.');
+  if (!Number.isInteger(size) || size < 1) throw new PageRangeError('ranges.chunkSize');
   const groups: number[][] = [];
   for (let start = 0; start < pageCount; start += size) {
     groups.push(Array.from({ length: Math.min(size, pageCount - start) }, (_, i) => start + i));

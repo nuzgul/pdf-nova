@@ -1,5 +1,6 @@
 'use client';
 
+import { englishError } from '@/i18n/english-errors';
 import { ColorField } from './ColorField';
 import { FontLibrary } from './FontLibrary';
 import {
@@ -636,7 +637,9 @@ export function Inspector({
           ) : (
             <LinkValue o={o} onChange={(target) => set({ target })} />
           )}
-          {linkErr && <p className="text-body-sm text-error">{linkErr}</p>}
+          {linkErr && (
+            <p className="text-body-sm text-error">{englishError(linkErr.key, linkErr.params)}</p>
+          )}
         </Section>
       )}
 

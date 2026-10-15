@@ -4,6 +4,8 @@ import { withDocumentGuard } from '@/lib/files/document-session';
 
 import { useRouter } from 'next/navigation';
 import { useLocalePath } from '@/i18n/client';
+import en from '@/i18n/messages/en/workspaces/files';
+import { useWorkspaceMessages } from '@/i18n/workspace';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ic_expand_more, ic_open_in_new } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -27,16 +29,17 @@ export function compatibleTargets(files: File[], targets: OpenTarget[]): OpenTar
 export function OpenInMenu({
   files,
   targets,
-  label = 'Open in…',
+  label,
   variant = 'secondary',
-  align = 'right',
+  align = 'end',
 }: {
   files: File[];
   targets: OpenTarget[];
   label?: string;
   variant?: 'primary' | 'secondary';
-  align?: 'left' | 'right';
+  align?: 'start' | 'end';
 }) {
+  const t = useWorkspaceMessages('files', en);
   const router = useRouter();
   const localePath = useLocalePath();
   const menuId = useId();
@@ -77,7 +80,7 @@ export function OpenInMenu({
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        title={disabled ? 'No in-browser tool accepts this selection' : undefined}
+        title={disabled ? t.noTarget : undefined}
         onClick={() => setOpen((o) => !o)}
         className={cn(
           'inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-label-md font-semibold whitespace-nowrap transition-colors disabled:opacity-50',
@@ -87,7 +90,7 @@ export function OpenInMenu({
         )}
       >
         <SvgIcon d={ic_open_in_new} size={16} />
-        {label}
+        {label ?? t.openIn}
         <SvgIcon d={ic_expand_more} size={16} />
       </button>
       {open && (
@@ -95,7 +98,7 @@ export function OpenInMenu({
           id={menuId}
           className={cn(
             'absolute top-full z-30 mt-1 max-h-80 w-60 overflow-y-auto rounded-xl bg-surface-container-lowest p-1 shadow-xl ring-1 ring-outline-variant/40',
-            align === 'right' ? 'right-0' : 'left-0',
+            align === 'end' ? 'end-0' : 'start-0',
           )}
         >
           {options.map((t) => (
@@ -103,7 +106,7 @@ export function OpenInMenu({
               <button
                 type="button"
                 onClick={() => choose(t.slug)}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-label-md text-on-surface hover:bg-surface-container-low focus-visible:bg-surface-container-low"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-label-md text-on-surface hover:bg-surface-container-low focus-visible:bg-surface-container-low"
               >
                 <span className="text-primary">{t.icon}</span>
                 {t.name}

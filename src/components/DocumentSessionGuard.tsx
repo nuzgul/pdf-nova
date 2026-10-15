@@ -140,7 +140,7 @@ export function DocumentSessionGuard() {
           role="status"
           className="fixed start-3 bottom-3 z-50 max-w-sm rounded-xl bg-amber-50 p-3 text-sm text-amber-900 shadow"
         >
-          {error}
+          {t[error]}
         </div>
       )}
       <dialog

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { englishError } from '@/i18n/english-errors';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ic_add_comment,
@@ -686,7 +687,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
           if (err) {
             setPage(o.page);
             setSelectedId(o.id);
-            throw new UserFacingError(`A link on page ${o.page + 1} needs attention: ${err}`);
+            throw new UserFacingError(
+              `A link on page ${o.page + 1} needs attention: ${englishError(err.key, err.params)}`,
+            );
           }
         }
         if (o.type === 'text' && unsupportedChars(o).length) {

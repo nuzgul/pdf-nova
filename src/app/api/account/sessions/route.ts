@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 async function requireSession(request: Request) {
   const session = await readSession(request.headers);
-  if (!session) throw new ApiError('UNAUTHORIZED', 'Sign in to see your sessions.');
+  if (!session) throw new ApiError('UNAUTHORIZED', 'api.signInToSeeSessions');
   return session;
 }
 
@@ -23,7 +23,7 @@ export const DELETE = apiRoute('account/sessions', async (request) => {
   const session = await requireSession(request);
   const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
   if (!body || typeof body.id !== 'string' || body.id.length === 0 || body.id.length > 128) {
-    throw new ApiError('BAD_REQUEST', 'Choose a session to sign out.');
+    throw new ApiError('BAD_REQUEST', 'api.chooseSession');
   }
   await revokeSessionById(session.user.id, body.id, session.sessionId);
   return Response.json({ ok: true }, { headers: NO_STORE });

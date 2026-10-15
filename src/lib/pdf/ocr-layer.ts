@@ -31,12 +31,12 @@ export async function addTextLayers(bytes: Uint8Array, layers: TextLayer[]): Pro
   const pages = doc.getPages();
   for (const layer of layers) {
     const page = pages[layer.page];
-    if (!page) throw new PdfOpError('INVALID_INPUT', 'OCR result refers to a missing page.');
+    if (!page) throw new PdfOpError('INVALID_INPUT', 'pdf.ocrMissingPage');
     let embedded;
     try {
       [embedded] = await doc.embedPdf(await normalizedLayer(layer.pdf), [0]);
     } catch {
-      throw new PdfOpError('INVALID_INPUT', `The text layer for page ${layer.page + 1} could not be read.`);
+      throw new PdfOpError('INVALID_INPUT', 'pdf.ocrLayer', { page: layer.page + 1 });
     }
     const box = visualBox(page);
     isolatePageContent(doc, page);

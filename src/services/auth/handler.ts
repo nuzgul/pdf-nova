@@ -13,7 +13,7 @@ export const MAX_AUTH_BODY_BYTES = 16 * 1024;
 /** The request body, read once and capped at MAX_AUTH_BODY_BYTES (also when the size is not announced). */
 export async function readBoundedBody(request: Request): Promise<Uint8Array | undefined> {
   if (request.method === 'GET' || request.method === 'HEAD' || !request.body) return undefined;
-  const tooLarge = () => new ApiError('PAYLOAD_TOO_LARGE', 'That request is too large.');
+  const tooLarge = () => new ApiError('PAYLOAD_TOO_LARGE', 'api.requestTooLarge');
   if (Number(request.headers.get('content-length') ?? 0) > MAX_AUTH_BODY_BYTES) throw tooLarge();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -85,8 +85,7 @@ export function withBasePathInUrl(requestUrl: string, basePath: string, authPath
 export async function handleAuthRequest(request: Request): Promise<Response> {
   const status = getAuthStatus();
   const auth = status.configured ? await getAuth() : null;
-  if (!status.configured || !auth)
-    throw new ApiError('NOT_CONFIGURED', 'Accounts are not set up on this site yet.');
+  if (!status.configured || !auth) throw new ApiError('NOT_CONFIGURED', 'api.accountsNotConfigured');
   const { settings } = status;
   assertRateLimit(request, 'auth');
 

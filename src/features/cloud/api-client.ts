@@ -1,30 +1,44 @@
 import { UserFacingError } from '@/features/workspace/useTask';
 import { withBasePath } from '@/config/base-path';
+import { englishError } from '@/i18n/english-errors';
+import type { ErrorKey, ErrorParams } from '@/i18n/errors';
 
 /**
  * Browser client for the PDF NOVA API (/api/*). Errors follow the JSON contract
  * in services/api/errors.ts; `message` is written for end users.
  */
-/** Shown to users as-is by useTask (messages come from the API's error contract). */
+/**
+ * Shown to users by useTask: `key`/`params` (the API's error contract) translated with errorText(), else the
+ * English `message`.
+ */
 export class CloudApiError extends UserFacingError {
   constructor(
     readonly code: string,
     message: string,
     readonly requiredPlan?: string,
+    readonly key?: string,
+    readonly params?: ErrorParams,
   ) {
     super(message);
     this.name = 'CloudApiError';
   }
 }
 
+const keyed = (code: string, key: ErrorKey, params?: ErrorParams) =>
+  new CloudApiError(code, englishError(key, params), undefined, key, params);
+
 async function toError(res: Response): Promise<CloudApiError> {
   const body = (await res.json().catch(() => null)) as {
-    error?: { code?: string; message?: string; requiredPlan?: string };
+    error?: { code?: string; message?: string; requiredPlan?: string; key?: string; params?: ErrorParams };
   } | null;
+  if (!body?.error?.message)
+    return keyed(body?.error?.code ?? 'INTERNAL', 'api.httpFailed', { status: res.status });
   return new CloudApiError(
-    body?.error?.code ?? 'INTERNAL',
-    body?.error?.message ?? `The request failed (HTTP ${res.status}).`,
-    body?.error?.requiredPlan,
+    body.error.code ?? 'INTERNAL',
+    body.error.message,
+    body.error.requiredPlan,
+    body.error.key,
+    body.error.params,
   );
 }
 
@@ -46,7 +60,7 @@ async function send(input: string, init: RequestInit): Promise<Response> {
     res = await fetch(input.startsWith('/') ? withBasePath(input) : input, init);
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new CloudApiError('NETWORK', 'Could not reach the server. Check your connection and try again.');
+    throw keyed('NETWORK', 'api.network');
   }
   if (!res.ok) throw await toError(res);
   return res;

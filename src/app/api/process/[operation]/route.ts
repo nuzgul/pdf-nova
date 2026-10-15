@@ -32,12 +32,12 @@ export const POST = apiRoute(
     assertRateLimit(request, 'convert');
     const { operation } = await params;
     if (!(PROCESSING_OPERATIONS as readonly string[]).includes(operation)) {
-      throw new ApiError('BAD_REQUEST', 'Unknown operation.');
+      throw new ApiError('BAD_REQUEST', 'api.unknownOperation');
     }
     const op = operation as ProcessingOperation;
     const tool = getTool(PROCESSING_TOOLS[op])!;
     if (!isProcessingConfigured())
-      throw new ApiError('NOT_CONFIGURED', `${tool.name} is not available on this site yet.`);
+      throw new ApiError('NOT_CONFIGURED', 'api.toolUnavailable', { tool: tool.name });
 
     const subject = await resolveSubject(request);
     EntitlementService.assert(subject, tool.feature);

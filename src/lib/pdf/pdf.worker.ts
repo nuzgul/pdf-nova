@@ -6,6 +6,7 @@
 import { exportEdits } from './edit';
 import { addHeaderFooter } from './header-footer';
 import { PDFDocument } from 'pdf-lib';
+import { englishError } from '@/i18n/english-errors';
 import { PdfOpError } from './ops';
 import {
   PDF_TASKS,
@@ -41,10 +42,7 @@ async function validateOutputs(value: unknown): Promise<void> {
     } catch {
       // fall through
     }
-    throw new PdfOpError(
-      'OUTPUT_INVALID',
-      'The result could not be verified, so it was not saved. Please try again.',
-    );
+    throw new PdfOpError('OUTPUT_INVALID', 'pdf.outputInvalid');
   }
   if (Array.isArray(value)) for (const v of value) await validateOutputs(v);
   else if (value && typeof value === 'object') for (const v of Object.values(value)) await validateOutputs(v);
@@ -54,7 +52,7 @@ self.onmessage = async (event: MessageEvent<PdfTaskRequest>) => {
   const { id, task, args } = event.data;
   try {
     const fn = PDF_TASKS[task as PdfTaskName] as (...a: unknown[]) => Promise<unknown>;
-    if (!fn) throw new PdfOpError('UNSUPPORTED', `Unknown task: ${String(task)}`);
+    if (!fn) throw new PdfOpError('UNSUPPORTED', 'pdf.unknownTask', { task: String(task) });
     const progress = (done: number, total: number) => self.postMessage({ id, progress: { done, total } });
     const result =
       task === 'edit'
@@ -72,8 +70,8 @@ self.onmessage = async (event: MessageEvent<PdfTaskRequest>) => {
   } catch (err) {
     const error =
       err instanceof PdfOpError
-        ? { code: err.code, message: err.message }
-        : { code: 'INTERNAL', message: 'Something went wrong while processing the PDF. Please try again.' };
+        ? { code: err.code, message: err.message, key: err.key, params: err.params }
+        : { code: 'INTERNAL', message: englishError('pdf.internal'), key: 'pdf.internal' };
     // Log the error type only — never document contents or file names.
     if (!(err instanceof PdfOpError)) console.error('[pdf-worker] task failed:', task, (err as Error)?.name);
     const message: PdfTaskResponse = { id, ok: false, error };

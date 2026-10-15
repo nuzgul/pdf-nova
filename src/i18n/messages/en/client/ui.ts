@@ -74,6 +74,11 @@ const ui = {
     /** Button label while saving. */
     saving: 'Saving…',
     saveAndContinue: 'Save & Continue',
+    /** Banner when the browser cannot keep a recovery copy of the open document. */
+    storageFull:
+      'Browser storage is unavailable or full. This document is available in this tab only; keep a downloaded copy before closing.',
+    recoveryUnavailable:
+      'Document recovery is unavailable in this browser. Keep a downloaded copy before closing.',
   },
 
   /** Drop card on the homepage and in the "New / Upload" dialog: pick files, then a matching tool. */

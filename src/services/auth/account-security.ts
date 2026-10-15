@@ -13,50 +13,47 @@ import { twoFactorThrottle } from './signin-throttle';
  * two-factor sign-in off. Both take the browser's headers, so the person must be signed in.
  */
 
-const TOO_MANY = 'Too many attempts. Please try again later.';
-
 /** A Better Auth refusal as the answer this site gives; anything unexpected is rethrown (and logged by the route). */
 function describe(error: unknown): ApiError | null {
   if (!isAPIError(error)) return null;
   const body = error.body as { code?: string; message?: string } | undefined;
   switch (body?.code) {
     case 'INVALID_PASSWORD':
-      return new ApiError('BAD_REQUEST', 'That password is not correct.');
+      return new ApiError('BAD_REQUEST', 'api.wrongPassword');
     case 'INVALID_CODE':
     case 'INVALID_BACKUP_CODE':
-      return new ApiError('BAD_REQUEST', 'That code is not correct.');
+      return new ApiError('BAD_REQUEST', 'api.wrongCode');
     case 'TOO_MANY_ATTEMPTS':
     case 'ACCOUNT_TEMPORARILY_LOCKED':
-      return new ApiError('RATE_LIMITED', TOO_MANY);
+      return new ApiError('RATE_LIMITED', 'api.tooManyAttempts');
     case 'PASSWORD_TOO_WEAK':
     case 'PASSWORD_TOO_SHORT':
     case 'PASSWORD_TOO_LONG':
-      return new ApiError('BAD_REQUEST', body.message ?? 'Choose a different password.');
+      // The text is the site's own password policy (src/lib/auth/password-policy.ts), in English.
+      return body.message
+        ? new ApiError('BAD_REQUEST', { text: body.message })
+        : new ApiError('BAD_REQUEST', 'api.choosePassword');
     case 'PASSWORD_ALREADY_SET':
-      return new ApiError(
-        'BAD_REQUEST',
-        'This account already has a password. Use “Change password” instead.',
-      );
+      return new ApiError('BAD_REQUEST', 'api.passwordAlreadySet');
     case 'SESSION_LIMIT_REACHED':
-      return new ApiError('FORBIDDEN', body.message ?? 'You already have the maximum number of sessions.');
+      return body.message
+        ? new ApiError('FORBIDDEN', { text: body.message })
+        : new ApiError('FORBIDDEN', 'api.maxSessions');
     case 'UNAUTHORIZED':
-      return new ApiError('UNAUTHORIZED', 'Sign in again to continue.');
+      return new ApiError('UNAUTHORIZED', 'api.signInAgain');
     case 'PASSWORD_REQUIRED':
-      return new ApiError('BAD_REQUEST', 'Enter your password to delete your account.');
+      return new ApiError('BAD_REQUEST', 'api.passwordToDelete');
     case 'SESSION_EXPIRED':
     case 'SESSION_NOT_FRESH':
-      return new ApiError(
-        'FORBIDDEN',
-        `For your security, sign in again and retry within ${FRESH_SESSION_MINUTES} minutes.`,
-      );
+      return new ApiError('FORBIDDEN', 'api.freshSession', { minutes: FRESH_SESSION_MINUTES });
     case 'TOTP_NOT_ENABLED':
     case 'TWO_FACTOR_NOT_ENABLED':
     case 'BACKUP_CODES_NOT_ENABLED':
-      return new ApiError('BAD_REQUEST', 'Two-factor sign-in is not turned on for this account.');
+      return new ApiError('BAD_REQUEST', 'api.twoFactorOff');
     default:
       // Any other refusal is a client error (status below 500) and not worth a 500 page.
       return error.statusCode >= 400 && error.statusCode < 500
-        ? new ApiError('BAD_REQUEST', 'That request could not be completed.')
+        ? new ApiError('BAD_REQUEST', 'api.requestFailed')
         : null;
   }
 }
@@ -88,16 +85,13 @@ export async function setAccountPassword(
   newPassword: unknown,
 ): Promise<void> {
   if (!isFreshSession(session)) {
-    throw new ApiError(
-      'FORBIDDEN',
-      `For your security, sign in again and then add the password within ${FRESH_SESSION_MINUTES} minutes.`,
-    );
+    throw new ApiError('FORBIDDEN', 'api.freshSessionPassword', { minutes: FRESH_SESSION_MINUTES });
   }
   if (!session.user.emailVerified) {
-    throw new ApiError('FORBIDDEN', 'Verify your email address first, then add a password.');
+    throw new ApiError('FORBIDDEN', 'api.verifyEmailFirst');
   }
   const problem = checkPassword(newPassword, { email: session.user.email, name: session.user.name });
-  if (problem) throw new ApiError('BAD_REQUEST', problem);
+  if (problem) throw new ApiError('BAD_REQUEST', { text: problem });
   await attempt(() => auth.api.setPassword({ headers, body: { newPassword: newPassword as string } }));
 }
 
@@ -105,8 +99,6 @@ export async function setAccountPassword(
 function looksLikeTotp(code: string): boolean {
   return /^\d{6}$/.test(code.replace(/\s+/g, ''));
 }
-
-const NEED_CODE = 'Enter a code from your authenticator app, or a backup code.';
 
 /** The password of the signed-in person. A wrong one counts against the account's hourly allowance (`twoFactorThrottle`). */
 async function verifyOwnPassword(
@@ -130,7 +122,7 @@ async function verifyOwnPassword(
  */
 async function checkSecondFactor(auth: Auth, headers: Headers, code: unknown): Promise<void> {
   if (typeof code !== 'string' || code.trim().length === 0 || code.length > 64)
-    throw new ApiError('BAD_REQUEST', NEED_CODE);
+    throw new ApiError('BAD_REQUEST', 'api.enterCode');
   const cleaned = code.trim();
   if (looksLikeTotp(cleaned)) {
     await attempt(() => auth.api.verifyTOTP({ headers, body: { code: cleaned.replace(/\s+/g, '') } }));
@@ -152,10 +144,10 @@ export async function disableTwoFactorWithCode(
 ): Promise<Headers> {
   const { password, code } = input;
   if (typeof password !== 'string' || password.length === 0 || password.length > 128)
-    throw new ApiError('BAD_REQUEST', 'Enter your password.');
+    throw new ApiError('BAD_REQUEST', 'api.enterPassword');
   if (typeof code !== 'string' || code.trim().length === 0 || code.length > 64)
-    throw new ApiError('BAD_REQUEST', NEED_CODE);
-  if (twoFactorThrottle.retryAfter(userId) > 0) throw new ApiError('RATE_LIMITED', TOO_MANY);
+    throw new ApiError('BAD_REQUEST', 'api.enterCode');
+  if (twoFactorThrottle.retryAfter(userId) > 0) throw new ApiError('RATE_LIMITED', 'api.tooManyAttempts');
   // Password first, so a wrong one never uses up a backup code.
   await verifyOwnPassword(auth, headers, userId, password);
   await checkSecondFactor(auth, headers, code);
@@ -183,10 +175,10 @@ export async function deleteAccountWithChecks(
     (account) => account.providerId === 'credential',
   );
   if (hasPassword && (typeof password !== 'string' || password.length === 0 || password.length > 128))
-    throw new ApiError('BAD_REQUEST', 'Enter your password to delete your account.');
+    throw new ApiError('BAD_REQUEST', 'api.passwordToDelete');
   if (twoFactorEnabled && (typeof code !== 'string' || code.trim().length === 0 || code.length > 64))
-    throw new ApiError('BAD_REQUEST', NEED_CODE);
-  if (twoFactorThrottle.retryAfter(userId) > 0) throw new ApiError('RATE_LIMITED', TOO_MANY);
+    throw new ApiError('BAD_REQUEST', 'api.enterCode');
+  if (twoFactorThrottle.retryAfter(userId) > 0) throw new ApiError('RATE_LIMITED', 'api.tooManyAttempts');
 
   if (hasPassword) await verifyOwnPassword(auth, headers, userId, password as string);
   if (twoFactorEnabled) await checkSecondFactor(auth, headers, code);

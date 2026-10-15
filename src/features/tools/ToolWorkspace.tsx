@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, type ComponentType } from 'react';
+import type { WorkspaceMessages } from '@/i18n/messages/en/workspaces';
+import { WorkspaceMessagesProvider } from '@/i18n/workspace';
 import { recordToolVisit } from '@/lib/preferences/recent-tools';
 import type { WorkspaceKey } from './types';
 import type { WorkspaceProps } from './workspace-props';
@@ -78,12 +80,24 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
   ai: dynamic(() => import('@/features/cloud/AiWorkspace'), { loading, ssr: false }),
 };
 
-export function ToolWorkspace({ workspace, ...props }: WorkspaceProps & { workspace: WorkspaceKey }) {
+export function ToolWorkspace({
+  workspace,
+  messages,
+  ...props
+}: WorkspaceProps & {
+  workspace: WorkspaceKey;
+  /** This workspace's strings in the page language (undefined on English pages); see i18n/workspace.tsx. */
+  messages?: Partial<WorkspaceMessages>;
+}) {
   const Workspace = WORKSPACES[workspace];
   // "Recently used" on the dashboard — slug + time only, in this browser (see Settings).
   useEffect(() => recordToolVisit(props.slug), [props.slug]);
   if (!Workspace) return null;
-  return <Workspace {...props} />;
+  return (
+    <WorkspaceMessagesProvider messages={messages}>
+      <Workspace {...props} />
+    </WorkspaceMessagesProvider>
+  );
 }
 
 export function hasClientWorkspace(workspace: WorkspaceKey): boolean {

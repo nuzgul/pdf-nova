@@ -14,17 +14,21 @@ import {
   ic_swap_vert,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/format';
+import { plural } from '@/i18n/intl';
+import en from '@/i18n/messages/en/workspaces/files';
+import { useWorkspaceMessages } from '@/i18n/workspace';
+import { fmtNodes } from '@/i18n/nodes';
 import { downloadBlob } from '@/lib/files/download';
 import { removeSessionFiles, useSessionFiles, type SessionFile } from '@/lib/files/session-files';
 import { usePreferences } from '@/lib/preferences/preferences';
 import { cn } from '@/lib/utils/cn';
-import { formatBytes, isImageFile, isPdfFile, pluralize, timeAgo } from '@/lib/utils/format';
+import { formatBytes, isImageFile, isPdfFile, timeAgo } from '@/lib/utils/format';
 import { OpenInMenu } from './OpenInMenu';
 import type { OpenTarget } from './types';
 
 type Filter = 'all' | 'opened' | 'created';
-
-const PLACES: Record<string, string> = { dashboard: 'Dashboard', files: 'Files' };
 
 function fileIcon(file: File) {
   if (isPdfFile(file)) return { d: ic_picture_as_pdf, tile: 'bg-error-container text-error' };
@@ -45,6 +49,8 @@ export function SessionFilesTable({
   toolNames: Record<string, string>;
   variant: 'compact' | 'full';
 }) {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('files', en).table;
   const all = useSessionFiles();
   const { sessionFiles: enabled } = usePreferences();
   const [filter, setFilter] = useState<Filter>('all');
@@ -69,7 +75,8 @@ export function SessionFilesTable({
   const selectedFiles = all.filter((f) => selected.has(f.id));
   const totalBytes = all.reduce((n, f) => n + f.file.size, 0);
 
-  const where = (f: SessionFile) => toolNames[f.tool] ?? PLACES[f.tool] ?? 'PDF NOVA';
+  const places: Record<string, string> = t.places;
+  const where = (f: SessionFile) => toolNames[f.tool] ?? places[f.tool] ?? 'PDF NOVA';
   const toggle = (id: string) =>
     setSelected((s) => {
       const next = new Set(s);
@@ -83,9 +90,9 @@ export function SessionFilesTable({
   };
 
   const tabs: { id: Filter; label: string }[] = [
-    { id: 'all', label: `All files (${counts.all})` },
-    { id: 'opened', label: `Opened (${counts.opened})` },
-    { id: 'created', label: `Created (${counts.created})` },
+    { id: 'all', label: fmt(t.all, { count: counts.all }) },
+    { id: 'opened', label: fmt(t.opened, { count: counts.opened }) },
+    { id: 'created', label: fmt(t.created, { count: counts.created }) },
   ];
 
   return (
@@ -94,10 +101,10 @@ export function SessionFilesTable({
       className="flex flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm"
     >
       <h2 id="session-files-heading" className="sr-only">
-        Files in this tab
+        {t.heading}
       </h2>
       <div className="flex flex-col justify-between gap-3 p-4 md:flex-row md:items-center">
-        <div role="group" aria-label="Filter files" className="flex flex-wrap items-center gap-1">
+        <div role="group" aria-label={t.filterLabel} className="flex flex-wrap items-center gap-1">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -117,18 +124,18 @@ export function SessionFilesTable({
         </div>
         <div className="flex items-center gap-2">
           <label className="relative w-full sm:w-64">
-            <span className="sr-only">Filter by name</span>
+            <span className="sr-only">{t.nameFilter}</span>
             <SvgIcon
               d={ic_filter_list}
               size={16}
-              className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-on-surface-variant"
+              className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant"
             />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter by name…"
-              className="h-8 w-full rounded-lg bg-surface-container pr-3 pl-8 text-body-sm text-on-surface outline-none placeholder:text-on-surface-variant focus:bg-surface-container-high"
+              placeholder={t.namePlaceholder}
+              className="h-8 w-full rounded-lg bg-surface-container ps-8 pe-3 text-body-sm text-on-surface outline-none placeholder:text-on-surface-variant focus:bg-surface-container-high"
             />
           </label>
           <button
@@ -137,7 +144,7 @@ export function SessionFilesTable({
             className="flex h-8 shrink-0 items-center gap-1 rounded-lg bg-surface-container px-2.5 text-label-sm text-on-surface-variant hover:bg-surface-container-high"
           >
             <SvgIcon d={ic_swap_vert} size={16} />
-            {oldestFirst ? 'Oldest' : 'Newest'}
+            {oldestFirst ? t.oldest : t.newest}
           </button>
         </div>
       </div>
@@ -145,27 +152,27 @@ export function SessionFilesTable({
       {full && selectedFiles.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 bg-primary-fixed/40 px-4 py-2">
           <span className="text-label-md font-semibold text-on-primary-fixed">
-            {pluralize(selectedFiles.length, 'file')} selected
+            {plural(locale, t.selected, selectedFiles.length)}
           </span>
           <OpenInMenu
             files={selectedFiles.map((f) => f.file)}
             targets={targets}
             variant="primary"
-            align="left"
+            align="start"
           />
           <button
             type="button"
             onClick={() => selectedFiles.forEach((f) => downloadBlob(f.file, f.file.name))}
             className="inline-flex items-center gap-1 rounded-lg bg-surface-container-lowest px-2.5 py-1.5 text-label-md font-semibold text-on-surface hover:bg-surface-container-high"
           >
-            <SvgIcon d={ic_download} size={16} /> Download
+            <SvgIcon d={ic_download} size={16} /> {t.download}
           </button>
           <button
             type="button"
             onClick={() => remove(selectedFiles.map((f) => f.id))}
             className="inline-flex items-center gap-1 rounded-lg bg-surface-container-lowest px-2.5 py-1.5 text-label-md font-semibold text-error hover:bg-error-container/40"
           >
-            <SvgIcon d={ic_delete} size={16} /> Remove from list
+            <SvgIcon d={ic_delete} size={16} /> {t.removeFromList}
           </button>
         </div>
       )}
@@ -176,36 +183,30 @@ export function SessionFilesTable({
             <SvgIcon d={ic_memory} size={24} />
           </span>
           <p className="text-title-sm text-on-surface">
-            {!enabled
-              ? 'Session file list is turned off'
-              : all.length
-                ? 'No files match this filter'
-                : 'No files in this tab yet'}
+            {!enabled ? t.off : all.length ? t.noMatch : t.empty}
           </p>
           <p className="max-w-md text-body-sm text-on-surface-variant">
-            {!enabled ? (
-              <>
-                Turn it back on in{' '}
-                <Link href="/settings#privacy" className="font-semibold text-primary">
-                  Settings
-                </Link>{' '}
-                to reuse files across tools.
-              </>
-            ) : (
-              'Files you open or create with in-browser tools appear here so you can use them in another tool. This recent-files list is kept in tab memory and cleared when you close the tab. Separately, your active PDF is saved locally for refresh recovery; use Close Document to remove it.'
-            )}
+            {!enabled
+              ? fmtNodes(t.offHint, {
+                  settings: (
+                    <Link href="/settings#privacy" className="font-semibold text-primary">
+                      {t.settingsLink}
+                    </Link>
+                  ),
+                })
+              : t.emptyHint}
           </p>
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
+          <table className="w-full border-collapse text-start">
             <thead>
               <tr className="bg-surface-container-low text-label-sm text-on-surface-variant">
                 {full && (
-                  <th scope="col" className="w-10 py-2 pl-4">
+                  <th scope="col" className="w-10 py-2 ps-4">
                     <input
                       type="checkbox"
-                      aria-label="Select all visible files"
+                      aria-label={t.selectAll}
                       checked={rows.length > 0 && rows.every((r) => selected.has(r.id))}
                       onChange={(e) =>
                         setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())
@@ -215,22 +216,22 @@ export function SessionFilesTable({
                   </th>
                 )}
                 <th scope="col" className="px-4 py-2 font-semibold">
-                  Document
+                  {t.document}
                 </th>
                 <th scope="col" className="px-3 py-2 font-semibold">
-                  Details
+                  {t.details}
                 </th>
                 <th scope="col" className="px-3 py-2 font-semibold">
-                  Added
+                  {t.added}
                 </th>
                 <th scope="col" className="px-3 py-2 font-semibold">
-                  Source
+                  {t.source}
                 </th>
                 <th scope="col" className="px-3 py-2 font-semibold">
-                  Stored
+                  {t.stored}
                 </th>
-                <th scope="col" className="px-4 py-2 text-right font-semibold">
-                  Actions
+                <th scope="col" className="px-4 py-2 text-end font-semibold">
+                  {t.actions}
                 </th>
               </tr>
             </thead>
@@ -240,10 +241,10 @@ export function SessionFilesTable({
                 return (
                   <tr key={f.id} className="group transition-colors hover:bg-surface-container-low">
                     {full && (
-                      <td className="py-3 pl-4">
+                      <td className="py-3 ps-4">
                         <input
                           type="checkbox"
-                          aria-label={`Select ${f.file.name}`}
+                          aria-label={fmt(t.select, { name: f.file.name })}
                           checked={selected.has(f.id)}
                           onChange={() => toggle(f.id)}
                           className="h-4 w-4 accent-primary"
@@ -265,7 +266,7 @@ export function SessionFilesTable({
                             {f.file.name}
                           </span>
                           <span className="text-[11px] text-on-surface-variant">
-                            {f.origin === 'created' ? 'Created by' : 'Opened in'} {where(f)}
+                            {fmt(f.origin === 'created' ? t.createdBy : t.openedIn, { tool: where(f) })}
                           </span>
                         </span>
                       </div>
@@ -274,16 +275,16 @@ export function SessionFilesTable({
                       <span className="flex flex-col text-label-sm">
                         <span className="font-medium text-on-surface">
                           {f.pageCount
-                            ? pluralize(f.pageCount, 'page')
+                            ? plural(locale, t.pages, f.pageCount)
                             : isPdfFile(f.file)
                               ? 'PDF'
-                              : f.file.type || 'File'}
+                              : f.file.type || t.file}
                         </span>
-                        <span className="text-on-surface-variant">{formatBytes(f.file.size)}</span>
+                        <span className="text-on-surface-variant">{formatBytes(f.file.size, locale)}</span>
                       </span>
                     </td>
                     <td className="px-3 py-3 text-label-sm whitespace-nowrap text-on-surface">
-                      {timeAgo(f.addedAt)}
+                      {timeAgo(f.addedAt, locale)}
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
                       <span
@@ -294,12 +295,12 @@ export function SessionFilesTable({
                             : 'bg-secondary-fixed text-on-secondary-fixed-variant',
                         )}
                       >
-                        {f.origin === 'created' ? 'Created' : 'Opened'}
+                        {f.origin === 'created' ? t.createdBadge : t.openedBadge}
                       </span>
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
                       <span className="flex items-center gap-1 text-label-sm text-tertiary">
-                        <SvgIcon d={ic_memory} size={16} /> This tab only
+                        <SvgIcon d={ic_memory} size={16} /> {t.tabOnly}
                       </span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
@@ -308,7 +309,7 @@ export function SessionFilesTable({
                         <button
                           type="button"
                           onClick={() => downloadBlob(f.file, f.file.name)}
-                          aria-label={`Download ${f.file.name}`}
+                          aria-label={fmt(t.downloadFile, { name: f.file.name })}
                           className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
                         >
                           <SvgIcon d={ic_download} size={18} />
@@ -316,7 +317,7 @@ export function SessionFilesTable({
                         <button
                           type="button"
                           onClick={() => remove([f.id])}
-                          aria-label={`Remove ${f.file.name} from this list`}
+                          aria-label={fmt(t.removeFile, { name: f.file.name })}
                           className="rounded-lg p-1.5 text-on-surface-variant hover:bg-error-container/40 hover:text-error"
                         >
                           <SvgIcon d={ic_delete} size={18} />
@@ -333,17 +334,20 @@ export function SessionFilesTable({
 
       <div className="flex flex-wrap items-center justify-between gap-2 bg-surface-container-low px-4 py-3 text-label-sm text-on-surface-variant">
         <span>
-          {rows.length < visible.length
-            ? `Showing ${rows.length} of ${visible.length} files`
-            : pluralize(visible.length, 'file')}{' '}
-          • {formatBytes(totalBytes)} in this tab’s memory • nothing uploaded
+          {fmt(t.footer, {
+            list:
+              rows.length < visible.length
+                ? fmt(t.showing, { shown: rows.length, total: visible.length })
+                : plural(locale, t.count, visible.length),
+            size: formatBytes(totalBytes, locale),
+          })}
         </span>
         {!full && (
           <Link
             href="/files"
             className="flex items-center gap-0.5 font-semibold text-primary hover:underline"
           >
-            Manage files <SvgIcon d={ic_chevron_right} size={16} className="rtl:-scale-x-100" />
+            {t.manage} <SvgIcon d={ic_chevron_right} size={16} className="rtl:-scale-x-100" />
           </Link>
         )}
       </div>

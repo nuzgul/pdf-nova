@@ -17,7 +17,7 @@ export const POST = apiRoute('account/password', async (request) => {
   assertRateLimit(request, 'auth');
   const session = await readSession(request.headers);
   const auth = await getAuth();
-  if (!session || !auth) throw new ApiError('UNAUTHORIZED', 'Sign in to add a password.');
+  if (!session || !auth) throw new ApiError('UNAUTHORIZED', 'api.signInToAddPassword');
   const body = (await request.json().catch(() => null)) as { newPassword?: unknown } | null;
   await setAccountPassword(auth, request.headers, session, body?.newPassword);
   return Response.json({ ok: true }, { headers: NO_STORE });

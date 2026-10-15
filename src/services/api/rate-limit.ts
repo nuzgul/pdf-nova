@@ -85,7 +85,8 @@ export function assertRateLimit(request: Request, bucket: RateLimitBucket, now =
   const seconds = Math.ceil((window.resetAt - now) / 1000);
   throw new ApiError(
     'RATE_LIMITED',
-    `Too many requests from your connection. Please try again in ${seconds} second${seconds === 1 ? '' : 's'}.`,
+    'api.rateLimited',
+    { count: seconds },
     { retryAfter: seconds },
     { 'Retry-After': String(seconds) },
   );

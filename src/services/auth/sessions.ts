@@ -16,7 +16,7 @@ export interface SessionSummary {
 
 async function internalAdapter() {
   const auth = await getAuth();
-  if (!auth) throw new ApiError('NOT_CONFIGURED', 'Accounts are not set up on this site yet.');
+  if (!auth) throw new ApiError('NOT_CONFIGURED', 'api.accountsNotConfigured');
   return (await auth.$context).internalAdapter;
 }
 
@@ -53,8 +53,8 @@ export async function revokeSessionById(
 ): Promise<void> {
   const adapter = await internalAdapter();
   const target = (await adapter.listSessions(userId)).find((session) => session.id === sessionId);
-  if (!target) throw new ApiError('NOT_FOUND', 'That session no longer exists.');
-  if (target.id === exceptSessionId) throw new ApiError('BAD_REQUEST', 'Use Sign out to end this session.');
+  if (!target) throw new ApiError('NOT_FOUND', 'api.sessionGone');
+  if (target.id === exceptSessionId) throw new ApiError('BAD_REQUEST', 'api.useSignOut');
   await adapter.deleteSession(target.token);
 }
 
@@ -72,13 +72,13 @@ export async function findUserPlan(userId: string): Promise<unknown> {
  */
 export function assertSameOrigin(request: Request): void {
   const status = getAuthStatus();
-  if (!status.configured) throw new ApiError('NOT_CONFIGURED', 'Accounts are not set up on this site yet.');
+  if (!status.configured) throw new ApiError('NOT_CONFIGURED', 'api.accountsNotConfigured');
   const origin = request.headers.get('origin');
   if (
     !origin ||
     !trustedOriginsFor(status.settings, request).includes(origin) ||
     refererOutsideApp(request.headers.get('referer'), status.settings)
   ) {
-    throw new ApiError('FORBIDDEN', 'This request did not come from the site.');
+    throw new ApiError('FORBIDDEN', 'api.foreignOrigin');
   }
 }

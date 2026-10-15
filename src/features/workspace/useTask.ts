@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { useScopedMessages } from '@/i18n/workspace';
 import { cancelPdfTasks, PdfTaskError } from '@/lib/pdf/client';
 import { PageRangeError } from '@/lib/pdf/ranges';
 
@@ -14,10 +16,13 @@ export type TaskState<R> =
 /**
  * Runs a local processing job with step messages and user-safe errors.
  * Only errors we created (PdfTaskError / PageRangeError / UserFacingError)
- * are shown verbatim; anything else gets a generic message.
+ * are shown (translated when they carry a message key); anything else gets a generic message.
  */
 export function useTask<R>() {
-  const { preparing, genericError } = useI18n().m.workspace.task;
+  const { locale, m } = useI18n();
+  const { preparing, genericError } = m.workspace.task;
+  // Errors shown here carry their English message: no English dictionary needed as a fallback.
+  const errors = useScopedMessages('errors');
   const [state, setState] = useState<TaskState<R>>({ status: 'idle' });
   const runId = useRef(0);
 
@@ -53,7 +58,7 @@ export function useTask<R>() {
           return undefined;
         const message =
           err instanceof PdfTaskError || err instanceof PageRangeError || err instanceof UserFacingError
-            ? err.message
+            ? errorText(err, errors, locale)
             : genericError;
         if (runId.current === id) setState({ status: 'error', message });
         return undefined;
@@ -61,7 +66,7 @@ export function useTask<R>() {
         if (controller.current === abort) controller.current = null;
       }
     },
-    [preparing, genericError],
+    [preparing, genericError, errors, locale],
   );
 
   const reset = useCallback(() => {
@@ -86,5 +91,5 @@ export function useTask<R>() {
   return { state, run, reset, cancel, running: state.status === 'running' };
 }
 
-/** Throw this from a job for a message that is safe to show as-is. */
+/** Throw this from a job for a message that is safe to show as-is (already in the page language). */
 export class UserFacingError extends Error {}

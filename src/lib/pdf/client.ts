@@ -1,15 +1,25 @@
 'use client';
 
+import { englishError } from '@/i18n/english-errors';
+import type { ErrorKey } from '@/i18n/errors';
 import type { PdfTaskArgs, PdfTaskName, PdfTaskRequest, PdfTaskResponse, PdfTaskResult } from './tasks';
 
 /** Error surfaced to the UI. `message` is safe to show to users. */
+/** A failed engine task. `key`/`params` name its text in the errors namespace (show it with `errorText()`). */
 export class PdfTaskError extends Error {
   constructor(
     readonly code: string,
     message: string,
+    readonly key?: string,
+    readonly params?: Record<string, string | number>,
   ) {
     super(message);
     this.name = 'PdfTaskError';
+  }
+
+  /** An error raised here, in the page, from a key of the errors namespace. */
+  static of(code: string, key: ErrorKey): PdfTaskError {
+    return new PdfTaskError(code, englishError(key), key);
   }
 }
 
@@ -40,17 +50,12 @@ function getWorker(): Worker {
     }
     pending.delete(msg.id);
     if (msg.ok) entry.resolve(msg.result);
-    else entry.reject(new PdfTaskError(msg.error.code, msg.error.message));
+    else entry.reject(new PdfTaskError(msg.error.code, msg.error.message, msg.error.key, msg.error.params));
   };
   worker.onerror = () => {
     // Worker crashed (e.g. out of memory): fail everything in flight and start fresh next time.
     for (const entry of pending.values()) {
-      entry.reject(
-        new PdfTaskError(
-          'WORKER_CRASHED',
-          'Your browser ran out of memory processing this file. Try fewer or smaller files.',
-        ),
-      );
+      entry.reject(PdfTaskError.of('WORKER_CRASHED', 'pdf.workerCrashed'));
     }
     pending.clear();
     worker?.terminate();
@@ -103,7 +108,7 @@ export function cancelPdfTasks(): void {
   if (!worker) return;
   worker.terminate();
   worker = null;
-  for (const entry of pending.values()) entry.reject(new PdfTaskError('CANCELLED', 'Cancelled.'));
+  for (const entry of pending.values()) entry.reject(PdfTaskError.of('CANCELLED', 'pdf.cancelled'));
   pending.clear();
 }
 
