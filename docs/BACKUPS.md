@@ -17,7 +17,8 @@ TLS certificates are not backed up; certbot reissues them.
   (`Persistent=true`: a run missed while the server was off happens at boot). Sources: `deploy/backup/`.
 - **Owner's PC (off-site):** `E:\BACKUP WEBSITES\WEB PDF NOVA\{weekly,monthly}`. Windows task **"PDF NOVA backup pull"**
   runs `pull-backups.sh` (same folder) daily at 12:00, or at the next start if the PC was off. It copies only new
-  archives, checks each one (`gzip -t`) and never deletes, so the PC keeps the full history. Log: `pull.log`.
+  archives, checks each one (`gzip -t`) and keeps the same counts as the VPS (newest 3 weekly, 2 monthly; counted on
+  the PC, so a lost VPS never empties it). Log: `pull.log`.
   The PC copy contains `.env` (AUTH_SECRET, SMTP password): keep that drive private.
 
 ## Check

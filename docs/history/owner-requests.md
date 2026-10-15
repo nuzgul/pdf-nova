@@ -2019,3 +2019,7 @@ Done 2026-10-15: systemd timers on the VPS + daily Windows pull task; see docs/B
 > day of each month. The VPS keeps the latest 3 weekly and 2 monthly backups and always delete the older onces
 
 Done 2026-10-15: retention on the VPS changed to 3 weekly / 2 monthly (the PC copy still keeps everything).
+
+> Yes, apply the same rule on the PC: keep 3 weekly and 2 monthly in E:\BACKUP WEBSITES\WEB PDF NOVA and delete older ones.
+
+Done 2026-10-15: pull-backups.sh prunes the PC folder to 3 weekly / 2 monthly.
