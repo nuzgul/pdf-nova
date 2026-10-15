@@ -5,125 +5,125 @@ import type { Messages } from '../../en';
 const workspace: DeepPartial<Messages['client']['workspace']> = {
   skeleton: {
     // Loading tool
-    loading: '',
+    loading: 'Caricamento dello strumento',
   },
   addFiles: {
     // Choose files
-    chooseFiles: '',
+    chooseFiles: 'Scegli i file',
     // Choose a file
-    chooseFile: '',
+    chooseFile: 'Scegli un file',
     // or drop files here — up to {max} MB each
-    dropFilesHint: '',
+    dropFilesHint: 'oppure trascina qui i file — fino a {max} MB ciascuno',
     // or drop a file here — up to {max} MB each
-    dropFileHint: '',
+    dropFileHint: 'oppure trascina qui un file — fino a {max} MB',
     // + Add Files from Computer
-    addFromComputer: '',
+    addFromComputer: '+ Aggiungi file dal computer',
     // or drop files directly here
-    dropDirectlyHint: '',
+    dropDirectlyHint: 'oppure trascina i file direttamente qui',
   },
   processing: {
     // On this device
-    onDevice: '',
+    onDevice: 'Su questo dispositivo',
     // On our server
-    onServer: '',
+    onServer: 'Sul nostro server',
     // Cancel
-    cancel: '',
+    cancel: 'Annulla',
   },
   error: {
     // Dismiss
-    dismiss: '',
+    dismiss: 'Chiudi',
   },
   result: {
     // Your file is ready
-    title: '',
+    title: 'Il tuo file è pronto',
     // Download
-    download: '',
+    download: 'Scarica',
     // Download {name}
-    downloadFile: '',
+    downloadFile: 'Scarica {name}',
     // ({percent}% smaller)
-    smaller: '',
+    smaller: '({percent}% più piccolo)',
     // Use this file in another tool
-    useFileElsewhere: '',
+    useFileElsewhere: 'Usa questo file in un altro strumento',
     // Use these files in another tool
-    useFilesElsewhere: '',
+    useFilesElsewhere: 'Usa questi file in un altro strumento',
     // SHA-256 checksum
-    checksumLabel: '',
+    checksumLabel: 'Checksum SHA-256',
     // Copy full checksum
-    copyChecksum: '',
+    copyChecksum: 'Copia il checksum completo',
     // Copied
-    copied: '',
+    copied: 'Copiato',
     // Created on this device. Your files were not uploaded.
-    checksumNote: '',
+    checksumNote: 'Creato su questo dispositivo. I tuoi file non sono stati caricati.',
     // Start over
-    startOver: '',
+    startOver: 'Ricomincia',
   },
   fileRow: {
     // Reading… • {size}
-    reading: '',
+    reading: 'Lettura in corso… • {size}',
     // Password-protected — unlock it first
-    encrypted: '',
+    encrypted: 'Protetto da password — sbloccalo prima',
     // Not a readable PDF
-    invalid: '',
+    invalid: 'Non è un PDF leggibile',
     // {count} Page
-    pageOne: '',
+    pageOne: '{count} pagina',
     // {count} Pages
-    pageMany: '',
+    pageMany: '{count} pagine',
     // Reorder {name} (position {position}). Use arrow keys to move.
-    reorder: '',
+    reorder: 'Riordina {name} (posizione {position}). Usa i tasti freccia per spostare.',
     // Remove {name}
-    removeLabel: '',
+    removeLabel: 'Rimuovi {name}',
     // Remove File
-    remove: '',
+    remove: 'Rimuovi file',
   },
   sourceFile: {
     // {count} Page
-    pageOne: '',
+    pageOne: '{count} pagina',
     // {count} Pages
-    pageMany: '',
+    pageMany: '{count} pagine',
     // Close Document: {name}
-    closeLabel: '',
+    closeLabel: 'Chiudi documento: {name}',
     // Close Document
-    close: '',
+    close: 'Chiudi documento',
     // This PDF is password-protected. Unlock it first, then open it here.
-    encrypted: '',
+    encrypted: 'Questo PDF è protetto da password. Sbloccalo prima, poi aprilo qui.',
     // This file could not be read as a PDF. It may be damaged.
-    invalid: '',
+    invalid: 'Impossibile leggere questo file come PDF. Potrebbe essere danneggiato.',
   },
   pageGrid: {
     // Page {number}
-    page: '',
+    page: 'Pagina {number}',
     // p. {number}
-    pageShort: '',
+    pageShort: 'p. {number}',
     // Excluded
-    excluded: '',
+    excluded: 'Escluso',
   },
   pageThumbnail: {
     // Preview unavailable
-    previewUnavailable: '',
+    previewUnavailable: 'Anteprima non disponibile',
   },
   stampPreview: {
     // Preview of page {number}
-    previewOf: '',
+    previewOf: 'Anteprima della pagina {number}',
     // Previous page
-    previousPage: '',
+    previousPage: 'Pagina precedente',
     // Next page
-    nextPage: '',
+    nextPage: 'Pagina successiva',
     // Page {page} of {total}
-    pageOf: '',
+    pageOf: 'Pagina {page} di {total}',
   },
   task: {
     // Preparing…
-    preparing: '',
+    preparing: 'Preparazione in corso…',
     // Something went wrong while processing your file. Please try again.
-    genericError: '',
+    genericError: 'Si è verificato un problema durante l’elaborazione del file. Riprova.',
   },
   files: {
     // Only PDF files can be added here.
-    onlyPdf: '',
+    onlyPdf: 'Qui si possono aggiungere solo file PDF.',
     // Only JPG, PNG, WebP, GIF and BMP images can be added here.
-    onlyImages: '',
+    onlyImages: 'Qui si possono aggiungere solo immagini JPG, PNG, WebP, GIF e BMP.',
     // Files over {max} MB can't be processed in the browser.
-    tooLarge: '',
+    tooLarge: 'I file oltre {max} MB non possono essere elaborati nel browser.',
   },
 };
 

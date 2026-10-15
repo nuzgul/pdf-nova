@@ -5,163 +5,166 @@ import type { Messages } from '../../en';
 const ui: DeepPartial<Messages['client']['ui']> = {
   account: {
     // Account menu
-    menuLabel: '',
+    menuLabel: 'Menu dell’account',
     // Account menu for {name}
-    menuLabelFor: '',
+    menuLabelFor: 'Menu dell’account di {name}',
     // Account
-    menu: '',
+    menu: 'Account',
     // Account
-    account: '',
+    account: 'Account',
     // Sign out
-    signOut: '',
+    signOut: 'Esci',
     // Accounts are not set up on this site yet. Every free tool works without one.
-    notConfigured: '',
+    notConfigured:
+      'Gli account non sono ancora configurati su questo sito. Ogni strumento gratuito funziona senza account.',
     // Accounts are unavailable right now. The free tools still work.
-    unavailable: '',
+    unavailable: 'Gli account non sono disponibili al momento. Gli strumenti gratuiti funzionano comunque.',
     // Continue as guest
-    continueAsGuest: '',
+    continueAsGuest: 'Continua come ospite',
     // Sign in
-    signIn: '',
+    signIn: 'Accedi',
     // Create account
-    createAccount: '',
+    createAccount: 'Crea account',
     // Free tools work without an account.
-    freeWithoutAccount: '',
+    freeWithoutAccount: 'Gli strumenti gratuiti funzionano senza account.',
   },
   finder: {
     // Find a tool
-    dialogLabel: '',
+    dialogLabel: 'Trova uno strumento',
     // Search tools
-    searchLabel: '',
+    searchLabel: 'Cerca strumenti',
     // Search tools, e.g. merge, compress, OCR
-    searchPlaceholder: '',
+    searchPlaceholder: 'Cerca strumenti, ad es. unisci, comprimi, OCR',
     // Tools
-    resultsLabel: '',
+    resultsLabel: 'Strumenti',
     // Could not load tools. Please try again.
-    loadFailed: '',
+    loadFailed: 'Impossibile caricare gli strumenti. Riprova.',
     // Loading…
-    loading: '',
+    loading: 'Caricamento…',
     // No tools match “{query}”.
-    noMatch: '',
+    noMatch: 'Nessuno strumento corrisponde a “{query}”.',
   },
   quickOpen: {
     // New / Upload
-    newUpload: '',
+    newUpload: 'Nuovo / Carica',
     // Open a file
-    dialogLabel: '',
+    dialogLabel: 'Apri un file',
     // Close
-    close: '',
+    close: 'Chiudi',
   },
   sidebar: {
     // Show sidebar
-    show: '',
+    show: 'Mostra la barra laterale',
     // Hide sidebar
-    hide: '',
+    hide: 'Nascondi la barra laterale',
   },
   theme: {
     // Switch light or dark theme
-    toggle: '',
+    toggle: 'Passa al tema chiaro o scuro',
   },
   documentGuard: {
     // Unsaved changes
-    title: '',
+    title: 'Modifiche non salvate',
     // Close this document and remove its local recovery data? You have changes that have not been saved.
-    closeAndRemove: '',
+    closeAndRemove:
+      'Vuoi chiudere questo documento e rimuovere i relativi dati di ripristino locali? Hai modifiche non ancora salvate.',
     // Save your changes before leaving this tool?
-    saveBeforeLeaving: '',
+    saveBeforeLeaving: 'Vuoi salvare le modifiche prima di lasciare questo strumento?',
     // The document could not be saved. Stay here to resolve the error, or discard your changes.
-    saveFailed: '',
+    saveFailed:
+      'Non è stato possibile salvare il documento. Resta qui per risolvere l’errore, oppure scarta le modifiche.',
     // Cancel
-    cancel: '',
+    cancel: 'Annulla',
     // Discard Changes
-    discard: '',
+    discard: 'Scarta le modifiche',
     // Saving…
-    saving: '',
+    saving: 'Salvataggio in corso…',
     // Save & Continue
-    saveAndContinue: '',
+    saveAndContinue: 'Salva e continua',
   },
   quickStart: {
     // Please choose a PDF or an image file (JPG, PNG, WebP).
-    unsupported: '',
+    unsupported: 'Scegli un file PDF o un’immagine (JPG, PNG, WebP).',
     // Files larger than {max} MB are not supported in the browser.
-    tooLarge: '',
+    tooLarge: 'I file più grandi di {max} MB non sono supportati nel browser.',
     // Choose Local File
-    chooseLocalFile: '',
+    chooseLocalFile: 'Scegli un file locale',
     // Choose a PDF
-    choosePdf: '',
+    choosePdf: 'Scegli un PDF',
     // Explore all {count} tools
-    exploreAll: '',
+    exploreAll: 'Esplora tutti i {count} strumenti',
     // or drop files here (max {max} MB)
-    dropHint: '',
+    dropHint: 'oppure trascina qui i file (max {max} MB)',
     // {count} files selected
-    filesSelected: '',
+    filesSelected: '{count} file selezionati',
     // Clear selection
-    clearSelection: '',
+    clearSelection: 'Cancella la selezione',
     // What would you like to do?
-    whatToDo: '',
+    whatToDo: 'Cosa vuoi fare?',
     // Pick a tool from the {directory} to continue.
-    pickFromDirectory: '',
+    pickFromDirectory: 'Per continuare, scegli uno strumento dalla {directory}.',
     // tools directory
-    toolsDirectory: '',
+    toolsDirectory: 'directory degli strumenti',
     // Instant in-browser processing
-    instantInBrowser: '',
+    instantInBrowser: 'Elaborazione immediata nel browser',
     // Files stay on your device
-    staysOnDevice: '',
+    staysOnDevice: 'I file restano sul tuo dispositivo',
     // Multi-file support
-    multiFile: '',
+    multiFile: 'Supporto di più file',
   },
   directory: {
     // Search tools
-    searchLabel: '',
+    searchLabel: 'Cerca strumenti',
     // Search {count} tools, e.g. OCR, merge, redact
-    searchPlaceholder: '',
+    searchPlaceholder: 'Cerca tra {count} strumenti, ad es. OCR, unisci, oscura',
     // Filter by plan
-    filterLabel: '',
+    filterLabel: 'Filtra per piano',
     // All ({count})
-    filterAll: '',
+    filterAll: 'Tutti ({count})',
     // Free ({count})
-    filterFree: '',
+    filterFree: 'Gratuiti ({count})',
     // Pro Features ({count})
-    filterPro: '',
+    filterPro: 'Funzioni Pro ({count})',
     // Layout
-    layoutLabel: '',
+    layoutLabel: 'Layout',
     // Grid view
-    gridView: '',
+    gridView: 'Vista a griglia',
     // List view
-    listView: '',
+    listView: 'Vista a elenco',
   },
   toolList: {
     // Could not load the list view.
-    loadFailed: '',
+    loadFailed: 'Impossibile caricare la vista a elenco.',
     // No tools match your search.
-    noMatch: '',
+    noMatch: 'Nessuno strumento corrisponde alla ricerca.',
     // Tool & function
-    columnTool: '',
+    columnTool: 'Strumento e funzione',
     // Category
-    columnCategory: '',
+    columnCategory: 'Categoria',
     // Processing
-    columnProcessing: '',
+    columnProcessing: 'Elaborazione',
     // Tier
-    columnTier: '',
+    columnTier: 'Piano',
     // Action
-    columnAction: '',
+    columnAction: 'Azione',
     // Runs in your browser
-    processingLocal: '',
+    processingLocal: 'Funziona nel tuo browser',
     // Browser + secure cloud
-    processingHybrid: '',
+    processingHybrid: 'Browser + cloud sicuro',
     // Secure cloud processing
-    processingCloud: '',
+    processingCloud: 'Elaborazione nel cloud sicuro',
     // Available now
-    available: '',
+    available: 'Disponibile ora',
     // Coming soon
-    comingSoon: '',
+    comingSoon: 'In arrivo',
     // Free
-    free: '',
+    free: 'Gratis',
     // Pro
-    pro: '',
+    pro: 'Pro',
     // Run
-    run: '',
+    run: 'Esegui',
     // Launch
-    launch: '',
+    launch: 'Avvia',
   },
 };
 

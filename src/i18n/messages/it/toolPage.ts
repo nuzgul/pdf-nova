@@ -4,66 +4,72 @@ import type { Messages } from '../en';
 /** it: translate every '' — the English is in the comment above it (translator notes in ../en/toolPage.ts). Missing or '' keys fall back to English. */
 const toolPage: DeepPartial<Messages['toolPage']> = {
   // Breadcrumb
-  breadcrumb: '',
+  breadcrumb: 'Percorso di navigazione',
   // {tool} tool
-  toolSection: '',
+  toolSection: 'Strumento {tool}',
   chips: {
     // Runs in your browser — no upload
-    local: '',
+    local: 'Funziona nel tuo browser — senza caricamento',
     // Browser + secure cloud processing
-    hybrid: '',
+    hybrid: 'Elaborazione nel browser e nel cloud sicuro',
     // Secure cloud processing
-    cloud: '',
+    cloud: 'Elaborazione nel cloud sicuro',
     // PDF NOVA Pro
-    pro: '',
+    pro: 'PDF NOVA Pro',
     // Free — no sign-up
-    free: '',
+    free: 'Gratis — senza registrazione',
     // Not available yet
-    notAvailable: '',
+    notAvailable: 'Non ancora disponibile',
   },
   // {tool} is not available on this site yet. Explore the working alternatives below.
-  unavailableIntro: '',
+  unavailableIntro:
+    '{tool} non è ancora disponibile su questo sito. Scopri le alternative funzionanti qui sotto.',
   // How to use {tool}
-  howToTitle: '',
+  howToTitle: 'Come usare {tool}',
   // Why use {tool} on {brand}
-  whyTitle: '',
+  whyTitle: 'Perché usare {tool} su {brand}',
   // Processing on your device
-  privacyLocalTitle: '',
+  privacyLocalTitle: 'Elaborazione sul tuo dispositivo',
   // How your files are handled
-  privacyOtherTitle: '',
+  privacyOtherTitle: 'Come vengono gestiti i tuoi file',
   privacy: {
     // Document text, the file name and your questions are sent through PDF NOVA to Anthropic to generate the response. The original PDF stays in your browser. PDF NOVA does not save this content to a database or application logs; the provider has its own retention and data-use terms.
-    ai: '',
+    ai: 'Il testo del documento, il nome del file e le tue domande vengono inviati tramite PDF NOVA ad Anthropic per generare la risposta. Il PDF originale resta nel tuo browser. PDF NOVA non salva questo contenuto in un database né nei log dell’applicazione; il fornitore ha propri termini di conservazione e di utilizzo dei dati.',
     // The in-browser converter processes your PDF on your device without uploading it. If the optional cloud engine is available and you choose it, your file is sent to the configured conversion provider, which has its own retention terms.
-    pdfToWord: '',
+    pdfToWord:
+      'Il convertitore nel browser elabora il tuo PDF sul tuo dispositivo senza caricarlo. Se il motore cloud opzionale è disponibile e lo scegli, il file viene inviato al fornitore di conversione configurato, che ha propri termini di conservazione.',
     // {tool} processes your file in your browser on your device. The file is not uploaded for processing. Download the result to keep a permanent copy. Your active PDF is saved locally in this browser for recovery across refreshes. Close Document removes it; recovery expires after 24 hours and is cleaned up when PDF NOVA next opens. Unsaved changes are not restored.
-    local: '',
+    local:
+      '{tool} elabora il tuo file nel browser, sul tuo dispositivo. Il file non viene caricato per l’elaborazione. Scarica il risultato per conservarne una copia permanente. Il PDF attivo viene salvato localmente in questo browser per il ripristino dopo un aggiornamento della pagina. Chiudi documento lo rimuove; il ripristino scade dopo 24 ore e viene ripulito alla successiva apertura di PDF NOVA. Le modifiche non salvate non vengono ripristinate.',
     // Your file is sent to the configured conversion service to produce the result. PDF NOVA does not keep a document history or log document contents. Its local converter removes temporary files after each request; external providers have their own retention terms.
-    cloud: '',
+    cloud:
+      'Il tuo file viene inviato al servizio di conversione configurato per produrre il risultato. PDF NOVA non conserva una cronologia dei documenti né registra il contenuto dei documenti. Il suo convertitore locale elimina i file temporanei dopo ogni richiesta; i fornitori esterni hanno propri termini di conservazione.',
   },
   // Related PDF tools
-  relatedTitle: '',
+  relatedTitle: 'Strumenti PDF correlati',
   // Frequently asked questions
-  faqTitle: '',
+  faqTitle: 'Domande frequenti',
   unavailable: {
     // {tool} is not available yet
-    notAvailableTitle: '',
+    notAvailableTitle: '{tool} non è ancora disponibile',
     // {tool} is coming soon
-    comingSoonTitle: '',
+    comingSoonTitle: '{tool} arriverà presto',
     // {tool} is not open for use on this site yet. Try one of the available tools below while access to this service is being prepared.
-    notAvailableBody: '',
+    notAvailableBody:
+      '{tool} non è ancora aperto all’uso su questo sito. Prova uno degli strumenti disponibili qui sotto mentre l’accesso a questo servizio è in preparazione.',
     // {tool} is planned but not implemented yet. You can use the available tools below today.
-    comingSoonBody: '',
+    comingSoonBody:
+      '{tool} è previsto ma non ancora implementato. Puoi usare oggi gli strumenti disponibili qui sotto.',
     // Available today
-    availableToday: '',
+    availableToday: 'Disponibili oggi',
     // Browse all tools
-    browseAll: '',
+    browseAll: 'Sfoglia tutti gli strumenti',
   },
   card: {
     // Launch
-    launch: '',
+    launch: 'Avvia',
     // Coming soon
-    comingSoon: '',
+    comingSoon: 'In arrivo',
   },
 };
 

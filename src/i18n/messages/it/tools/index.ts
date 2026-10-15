@@ -14,45 +14,49 @@ const dictionary: ToolDictionary = {
   categories: {
     edit: {
       // Edit & Markup
-      name: '',
+      name: 'Modifica e annotazione',
       // Edit text, annotate pages, and add page numbers, headers and footers.
-      description: '',
+      description:
+        'Modifica il testo, annota le pagine e aggiungi numeri di pagina, intestazioni e piè di pagina.',
     },
     organize: {
       // Organize & Pages
-      name: '',
+      name: 'Organizzazione e pagine',
       // Reorder, split, merge, compress and restructure multi-page documents.
-      description: '',
+      description: 'Riordina, dividi, unisci, comprimi e ristruttura documenti di più pagine.',
     },
     ai: {
       // AI & Document Intelligence
-      name: '',
+      name: 'IA e intelligenza documentale',
       // Ask questions, summarize, translate, study and compare documents with cited answers.
-      description: '',
+      description:
+        'Fai domande, riassumi, traduci, studia e confronta documenti con risposte corredate di citazioni.',
     },
     convert: {
       // Convert & Export
-      name: '',
+      name: 'Converti ed esporta',
       // Convert PDFs to and from Office formats, images and text, and recognise scanned text.
-      description: '',
+      description:
+        'Converti PDF da e verso formati Office, immagini e testo, e riconosci il testo scansionato.',
     },
     security: {
       // Security & Privacy
-      name: '',
+      name: 'Sicurezza e privacy',
       // Protect, unlock, redact, watermark, repair and clean up documents before sharing.
-      description: '',
+      description:
+        'Proteggi, sblocca, oscura, aggiungi filigrane, ripara e ripulisci i documenti prima di condividerli.',
     },
     'sign-forms': {
       // Sign & Forms
-      name: '',
+      name: 'Firma e moduli',
       // Sign documents, fill in forms and build fillable PDF forms.
-      description: '',
+      description: 'Firma documenti, compila moduli e crea moduli PDF compilabili.',
     },
     create: {
       // Templates & Create
-      name: '',
+      name: 'Modelli e creazione',
       // Create new PDFs from professionally designed templates.
-      description: '',
+      description: 'Crea nuovi PDF da modelli progettati da professionisti.',
     },
   },
   tools: { ...edit, ...organize, ...ai, ...convert, ...security, ...signForms, ...create },

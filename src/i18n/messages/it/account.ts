@@ -6,147 +6,150 @@ const account: DeepPartial<Messages['account']> = {
   signIn: {
     meta: {
       // Sign in
-      title: '',
+      title: 'Accedi',
       // Sign in to your PDF NOVA account.
-      description: '',
+      description: 'Accedi al tuo account PDF NOVA.',
     },
     // Sign in
-    title: '',
+    title: 'Accedi',
     // Welcome back. Your files stay in your browser either way.
-    intro: '',
+    intro: 'Bentornato. I tuoi file restano comunque nel tuo browser.',
     // Your email is verified. Sign in to continue.
-    verified: '',
+    verified: 'Il tuo indirizzo email è stato verificato. Accedi per continuare.',
     // Your password was changed. Sign in with the new one.
-    passwordChanged: '',
+    passwordChanged: 'La tua password è stata modificata. Accedi con la nuova password.',
     // New to PDF NOVA?
-    footer: '',
+    footer: 'Non hai ancora un account PDF NOVA?',
     // Create an account
-    footerLink: '',
+    footerLink: 'Crea un account',
   },
   signUp: {
     meta: {
       // Create account
-      title: '',
+      title: 'Crea account',
       // Create a free PDF NOVA account.
-      description: '',
+      description: 'Crea un account PDF NOVA gratuito.',
     },
     // Create account
-    title: '',
+    title: 'Crea account',
     // Free, with any email address. Every free tool also works without one.
-    intro: '',
+    intro: 'Gratuito, con qualsiasi indirizzo email. Ogni strumento gratuito funziona anche senza.',
     // Already have an account?
-    footer: '',
+    footer: 'Hai già un account?',
     // Sign in
-    footerLink: '',
+    footerLink: 'Accedi',
   },
   forgotPassword: {
     meta: {
       // Reset password
-      title: '',
+      title: 'Reimposta password',
       // Reset the password of your PDF NOVA account.
-      description: '',
+      description: 'Reimposta la password del tuo account PDF NOVA.',
     },
     // Reset password
-    title: '',
+    title: 'Reimposta password',
     // Enter your email and we will send you a link to choose a new password.
-    intro: '',
+    intro: 'Inserisci la tua email e ti invieremo un link per scegliere una nuova password.',
     // Password reset by email is not available yet on this site, because it cannot send email.
-    unavailableIntro: '',
+    unavailableIntro:
+      'La reimpostazione della password via email non è ancora disponibile su questo sito, perché non può inviare email.',
     // If you cannot sign in, you can create a new account with a different email address. The free tools keep working without an account.
-    unavailableBody: '',
+    unavailableBody:
+      'Se non riesci ad accedere, puoi creare un nuovo account con un altro indirizzo email. Gli strumenti gratuiti continuano a funzionare senza account.',
     // Back to sign in
-    backToSignIn: '',
+    backToSignIn: 'Torna all’accesso',
   },
   resetPassword: {
     meta: {
       // Choose a new password
-      title: '',
+      title: 'Scegli una nuova password',
       // Choose a new password for your PDF NOVA account.
-      description: '',
+      description: 'Scegli una nuova password per il tuo account PDF NOVA.',
     },
     // Choose a new password
-    title: '',
+    title: 'Scegli una nuova password',
     // Pick a password you do not use anywhere else.
-    intro: '',
+    intro: 'Scegli una password che non usi altrove.',
     // This link has expired or was already used.
-    linkExpired: '',
+    linkExpired: 'Questo link è scaduto o è già stato utilizzato.',
     // Password reset by email is not available yet on this site.
-    unavailableIntro: '',
+    unavailableIntro: 'La reimpostazione della password via email non è ancora disponibile su questo sito.',
     // Request a new link
-    requestNewLink: '',
+    requestNewLink: 'Richiedi un nuovo link',
     // Back to sign in
-    backToSignIn: '',
+    backToSignIn: 'Torna all’accesso',
   },
   page: {
     meta: {
       // Account
-      title: '',
+      title: 'Account',
       // Your PDF NOVA account: profile, plan, sign-in methods, sessions and security.
-      description: '',
+      description: 'Il tuo account PDF NOVA: profilo, piano, metodi di accesso, sessioni e sicurezza.',
     },
     notConfigured: {
       // Account
-      title: '',
+      title: 'Account',
       // Accounts are not set up on this site yet. Every free tool works without one, and your files stay in your browser.
-      body: '',
+      body: 'Gli account non sono ancora configurati su questo sito. Ogni strumento gratuito funziona senza account e i tuoi file restano nel tuo browser.',
       // Browse tools
-      browseTools: '',
+      browseTools: 'Sfoglia gli strumenti',
     },
     // Account
-    eyebrow: '',
+    eyebrow: 'Account',
     // Your account
-    heading: '',
+    heading: 'Il tuo account',
     // Manage your profile, sign-in methods and devices. The free tools keep working without signing in.
-    intro: '',
+    intro:
+      'Gestisci il tuo profilo, i metodi di accesso e i dispositivi. Gli strumenti gratuiti continuano a funzionare senza accedere.',
     plan: {
       // Plan
-      title: '',
+      title: 'Piano',
       // What your account includes.
-      description: '',
+      description: 'Cosa include il tuo account.',
       // Current plan
-      current: '',
+      current: 'Piano attuale',
       // Subscription
-      subscription: '',
+      subscription: 'Abbonamento',
       // No subscription — payments are not enabled yet.
-      noSubscription: '',
+      noSubscription: 'Nessun abbonamento — i pagamenti non sono ancora attivi.',
       // Devices
-      devices: '',
+      devices: 'Dispositivi',
       // Up to {count} devices can be signed in at once.
-      devicesLimit: '',
+      devicesLimit: 'Possono essere connessi contemporaneamente fino a {count} dispositivi.',
       // Compare plans
-      compare: '',
+      compare: 'Confronta i piani',
     },
     // Not available yet
-    notAvailable: '',
+    notAvailable: 'Non ancora disponibile',
     cloudDrives: {
       // Cloud drives
-      title: '',
+      title: 'Cloud drive',
       // Google Drive, Dropbox, OneDrive and SharePoint.
-      description: '',
+      description: 'Google Drive, Dropbox, OneDrive e SharePoint.',
       // Connecting a cloud drive to open and save files is not built yet. Nothing is connected to your account.
-      body: '',
+      body: 'Il collegamento di un cloud drive per aprire e salvare file non è ancora stato realizzato. Nessun servizio è collegato al tuo account.',
     },
     storage: {
       // Storage usage
-      title: '',
+      title: 'Spazio di archiviazione utilizzato',
       // Cloud storage for your documents.
-      description: '',
+      description: 'Archiviazione cloud per i tuoi documenti.',
       // PDF NOVA does not store documents for accounts yet, so there is nothing to measure. Your files stay in this browser unless you use a cloud tool, which deletes them shortly after processing.
-      body: '',
+      body: 'PDF NOVA non archivia ancora documenti per gli account, quindi non c’è nulla da misurare. I tuoi file restano in questo browser, a meno che tu non usi uno strumento cloud, che li elimina poco dopo l’elaborazione.',
     },
     billing: {
       // Billing
-      title: '',
+      title: 'Fatturazione',
       // Invoices and payment method.
-      description: '',
+      description: 'Fatture e metodo di pagamento.',
       // Payments are not enabled yet. You are not being charged and no payment details are stored.
-      body: '',
+      body: 'I pagamenti non sono ancora attivi. Non ti viene addebitato nulla e nessun dato di pagamento viene memorizzato.',
     },
     signOut: {
       // Sign out
-      title: '',
+      title: 'Esci',
       // Ends the session in this browser only.
-      body: '',
+      body: 'Termina la sessione solo in questo browser.',
     },
   },
 };
