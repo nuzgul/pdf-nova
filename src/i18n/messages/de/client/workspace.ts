@@ -5,125 +5,126 @@ import type { Messages } from '../../en';
 const workspace: DeepPartial<Messages['client']['workspace']> = {
   skeleton: {
     // Loading tool
-    loading: '',
+    loading: 'Werkzeug wird geladen',
   },
   addFiles: {
     // Choose files
-    chooseFiles: '',
+    chooseFiles: 'Dateien auswählen',
     // Choose a file
-    chooseFile: '',
+    chooseFile: 'Datei auswählen',
     // or drop files here — up to {max} MB each
-    dropFilesHint: '',
+    dropFilesHint: 'oder Dateien hier ablegen – bis zu {max} MB pro Datei',
     // or drop a file here — up to {max} MB each
-    dropFileHint: '',
+    dropFileHint: 'oder eine Datei hier ablegen – bis zu {max} MB pro Datei',
     // + Add Files from Computer
-    addFromComputer: '',
+    addFromComputer: '+ Dateien vom Computer hinzufügen',
     // or drop files directly here
-    dropDirectlyHint: '',
+    dropDirectlyHint: 'oder Dateien direkt hier ablegen',
   },
   processing: {
     // On this device
-    onDevice: '',
+    onDevice: 'Auf diesem Gerät',
     // On our server
-    onServer: '',
+    onServer: 'Auf unserem Server',
     // Cancel
-    cancel: '',
+    cancel: 'Abbrechen',
   },
   error: {
     // Dismiss
-    dismiss: '',
+    dismiss: 'Ausblenden',
   },
   result: {
     // Your file is ready
-    title: '',
+    title: 'Ihre Datei ist fertig',
     // Download
-    download: '',
+    download: 'Herunterladen',
     // Download {name}
-    downloadFile: '',
+    downloadFile: '{name} herunterladen',
     // ({percent}% smaller)
-    smaller: '',
+    smaller: '({percent} % kleiner)',
     // Use this file in another tool
-    useFileElsewhere: '',
+    useFileElsewhere: 'Diese Datei in einem anderen Werkzeug verwenden',
     // Use these files in another tool
-    useFilesElsewhere: '',
+    useFilesElsewhere: 'Diese Dateien in einem anderen Werkzeug verwenden',
     // SHA-256 checksum
-    checksumLabel: '',
+    checksumLabel: 'SHA-256-Prüfsumme',
     // Copy full checksum
-    copyChecksum: '',
+    copyChecksum: 'Vollständige Prüfsumme kopieren',
     // Copied
-    copied: '',
+    copied: 'Kopiert',
     // Created on this device. Your files were not uploaded.
-    checksumNote: '',
+    checksumNote: 'Auf diesem Gerät erstellt. Ihre Dateien wurden nicht hochgeladen.',
     // Start over
-    startOver: '',
+    startOver: 'Neu beginnen',
   },
   fileRow: {
     // Reading… • {size}
-    reading: '',
+    reading: 'Wird gelesen … • {size}',
     // Password-protected — unlock it first
-    encrypted: '',
+    encrypted: 'Passwortgeschützt – zuerst entsperren',
     // Not a readable PDF
-    invalid: '',
+    invalid: 'Kein lesbares PDF',
     // {count} Page
-    pageOne: '',
+    pageOne: '{count} Seite',
     // {count} Pages
-    pageMany: '',
+    pageMany: '{count} Seiten',
     // Reorder {name} (position {position}). Use arrow keys to move.
-    reorder: '',
+    reorder: '{name} neu anordnen (Position {position}). Zum Verschieben die Pfeiltasten verwenden.',
     // Remove {name}
-    removeLabel: '',
+    removeLabel: '{name} entfernen',
     // Remove File
-    remove: '',
+    remove: 'Datei entfernen',
   },
   sourceFile: {
     // {count} Page
-    pageOne: '',
+    pageOne: '{count} Seite',
     // {count} Pages
-    pageMany: '',
+    pageMany: '{count} Seiten',
     // Close Document: {name}
-    closeLabel: '',
+    closeLabel: 'Dokument schließen: {name}',
     // Close Document
-    close: '',
+    close: 'Dokument schließen',
     // This PDF is password-protected. Unlock it first, then open it here.
-    encrypted: '',
+    encrypted: 'Dieses PDF ist passwortgeschützt. Entsperren Sie es zuerst und öffnen Sie es dann hier.',
     // This file could not be read as a PDF. It may be damaged.
-    invalid: '',
+    invalid: 'Diese Datei konnte nicht als PDF gelesen werden. Sie ist möglicherweise beschädigt.',
   },
   pageGrid: {
     // Page {number}
-    page: '',
+    page: 'Seite {number}',
     // p. {number}
-    pageShort: '',
+    pageShort: 'S. {number}',
     // Excluded
-    excluded: '',
+    excluded: 'Ausgeschlossen',
   },
   pageThumbnail: {
     // Preview unavailable
-    previewUnavailable: '',
+    previewUnavailable: 'Vorschau nicht verfügbar',
   },
   stampPreview: {
     // Preview of page {number}
-    previewOf: '',
+    previewOf: 'Vorschau von Seite {number}',
     // Previous page
-    previousPage: '',
+    previousPage: 'Vorherige Seite',
     // Next page
-    nextPage: '',
+    nextPage: 'Nächste Seite',
     // Page {page} of {total}
-    pageOf: '',
+    pageOf: 'Seite {page} von {total}',
   },
   task: {
     // Preparing…
-    preparing: '',
+    preparing: 'Wird vorbereitet …',
     // Something went wrong while processing your file. Please try again.
-    genericError: '',
+    genericError:
+      'Bei der Verarbeitung Ihrer Datei ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.',
   },
   files: {
     // Only PDF files can be added here.
-    onlyPdf: '',
+    onlyPdf: 'Hier können nur PDF-Dateien hinzugefügt werden.',
     // Only JPG, PNG, WebP, GIF and BMP images can be added here.
-    onlyImages: '',
+    onlyImages: 'Hier können nur Bilder im Format JPG, PNG, WebP, GIF und BMP hinzugefügt werden.',
     // Files over {max} MB can't be processed in the browser.
-    tooLarge: '',
+    tooLarge: 'Dateien über {max} MB können im Browser nicht verarbeitet werden.',
   },
 };
 

@@ -5,375 +5,383 @@ import type { Messages } from '../en';
 const home: DeepPartial<Messages['home']> = {
   meta: {
     // PDF NOVA — Free Online PDF Tools: Edit, Convert, Merge & Sign
-    title: '',
+    title: 'PDF NOVA – Kostenlose PDF-Tools: Bearbeiten, Konvertieren',
     // Free online PDF tools to merge, split, compress, convert, edit and sign PDFs. Core tools run in your browser, so your files stay on your device.
-    description: '',
+    description:
+      'Gratis-PDF-Tools: Zusammenfügen, Teilen, Komprimieren, Konvertieren, Bearbeiten, Signieren. Kernwerkzeuge laufen im Browser, Dateien bleiben auf Ihrem Gerät.',
   },
   hero: {
     // All-in-one PDF workspace • Core tools run in your browser
-    eyebrow: '',
+    eyebrow: 'Komplett-Arbeitsbereich für PDFs • Kernwerkzeuge laufen in Ihrem Browser',
     // Everything you need for PDFs.
-    titleLine1: '',
+    titleLine1: 'Alles, was Sie für PDFs brauchen.',
     // In one place.
-    titleLine2: '',
+    titleLine2: 'An einem Ort.',
     // Edit, merge, convert, sign and organize PDFs with free browser tools, including OCR and password protection. Explore the full directory to find the right tool for the job.
-    intro: '',
+    intro:
+      'Bearbeiten, zusammenfügen, konvertieren, signieren und organisieren Sie PDFs mit kostenlosen Browser-Werkzeugen, darunter OCR und Passwortschutz. Entdecken Sie das gesamte Verzeichnis und finden Sie das passende Werkzeug für Ihre Aufgabe.',
     // No upload for local tools
-    noUpload: '',
+    noUpload: 'Kein Upload bei lokalen Werkzeugen',
     // No sign-up required
-    noSignUp: '',
+    noSignUp: 'Keine Anmeldung erforderlich',
     // No watermarks
-    noWatermarks: '',
+    noWatermarks: 'Keine Wasserzeichen',
     // Illustrative studio preview. AI features require a configured provider and are not currently available.
-    previewNote: '',
+    previewNote:
+      'Illustrative Studio-Vorschau. KI-Funktionen erfordern einen konfigurierten Anbieter und sind derzeit nicht verfügbar.',
   },
   // All {count} tools
-  marquee: '',
+  marquee: 'Alle {count} Werkzeuge',
   preview: {
     // SAVED LOCALLY
-    savedLocally: '',
+    savedLocally: 'LOKAL GESPEICHERT',
     // Page 1 of 8
-    pageOf: '',
+    pageOf: 'Seite 1 von 8',
     // Export
-    export: '',
+    export: 'Exportieren',
     // Pages (8)
-    pages: '',
+    pages: 'Seiten (8)',
     // Edit mode
-    editMode: '',
+    editMode: 'Bearbeitungsmodus',
     // Text edit
-    textEdit: '',
+    textEdit: 'Textbearbeitung',
     // “Section 4.1: The liability limitation clause applies to all parties…”
-    quote: '',
+    quote: '„Abschnitt 4.1: Die Haftungsbeschränkungsklausel gilt für alle Parteien…“',
     // Font: Inter Bold (embedded)
-    font: '',
+    font: 'Schriftart: Inter Bold (eingebettet)',
     // ✓ Saved
-    saved: '',
+    saved: '✓ Gespeichert',
     // Signed electronically
-    signedElectronically: '',
+    signedElectronically: 'Elektronisch signiert',
     // AI Copilot
-    aiCopilot: '',
+    aiCopilot: 'KI-Copilot',
     // PLANNED
-    planned: '',
+    planned: 'GEPLANT',
     // Executive Summary
-    summaryTitle: '',
+    summaryTitle: 'Management-Zusammenfassung',
     // Key risk: Section 4.1 caps indemnity liability at 30 days of fees.
-    summaryText: '',
+    summaryText: 'Hauptrisiko: Abschnitt 4.1 begrenzt die Freistellungshaftung auf Gebühren für 30 Tage.',
     // Jump to Page 1, §4.1
-    jumpTo: '',
+    jumpTo: 'Zu Seite 1, §4.1 springen',
     // Language
-    language: '',
+    language: 'Sprache',
     // English
-    languageValue: '',
+    languageValue: 'Englisch',
     // Translation is planned and requires a provider.
-    translationPlanned: '',
+    translationPlanned: 'Die Übersetzung ist geplant und erfordert einen Anbieter.',
     // Ask anything about this PDF…
-    askPlaceholder: '',
+    askPlaceholder: 'Fragen Sie alles zu diesem PDF…',
   },
   // Document Engine
-  brandTagline: '',
+  brandTagline: 'Dokumenten-Engine',
   catalog: {
     // Architectural dock // document tools
-    eyebrow: '',
+    eyebrow: 'Architektur-Dock // Dokumentwerkzeuge',
     // Precision Instruments Catalog
-    title: '',
+    title: 'Katalog der Präzisionsinstrumente',
     // Focused tools for everyday document work. Choose an instrument and get started.
-    intro: '',
+    intro:
+      'Gezielte Werkzeuge für die tägliche Dokumentenarbeit. Wählen Sie ein Instrument und legen Sie los.',
     // Filter tools
-    filterLabel: '',
+    filterLabel: 'Werkzeuge filtern',
     // Popular tools
-    popular: '',
+    popular: 'Beliebte Werkzeuge',
     groups: {
       edit: {
         // Edit & Markup
-        label: '',
+        label: 'Bearbeiten & Markieren',
         // Edit & document markup
-        title: '',
+        title: 'Bearbeiten & Dokumentmarkierung',
       },
       convert: {
         // Convert
-        label: '',
+        label: 'Konvertieren',
         // Convert, collate & text extraction
-        title: '',
+        title: 'Konvertieren, Zusammenstellen & Textextraktion',
       },
       organize: {
         // Organize
-        label: '',
+        label: 'Organisieren',
         // Pages & document structure
-        title: '',
+        title: 'Seiten & Dokumentstruktur',
       },
       security: {
         // Security
-        label: '',
+        label: 'Sicherheit',
         // Security & privacy
-        title: '',
+        title: 'Sicherheit & Datenschutz',
       },
       sign: {
         // Sign & Forms
-        label: '',
+        label: 'Signieren & Formulare',
         // Signatures & interactive forms
-        title: '',
+        title: 'Signaturen & interaktive Formulare',
       },
       ai: {
         // Intelligence
-        label: '',
+        label: 'Intelligenz',
         // Compare & document intelligence
-        title: '',
+        title: 'Vergleichen & Dokumentenintelligenz',
       },
     },
     // ■ Category {number}: {title}
-    groupHeading: '',
+    groupHeading: '■ Kategorie {number}: {title}',
     // {count} instruments // suite {suite}
-    groupMeta: '',
+    groupMeta: '{count} Instrumente // Suite {suite}',
     // Flagship instrument
-    flagshipEyebrow: '',
+    flagshipEyebrow: 'Flaggschiff-Instrument',
     // {tool} & Document Markup
-    flagshipTitle: '',
+    flagshipTitle: '{tool} & Dokumentmarkierung',
     // Add text, images and annotations. Match detected text styles with visual replacement overlays.
-    flagshipBody: '',
+    flagshipBody:
+      'Fügen Sie Text, Bilder und Anmerkungen hinzu. Erkannte Textstile werden mit visuellen Ersatz-Overlays abgeglichen.',
     // Direct object manipulation
-    flagshipDetail: '',
+    flagshipDetail: 'Direkte Objektmanipulation',
     // In your browser
-    inBrowser: '',
+    inBrowser: 'In Ihrem Browser',
     // Not available yet
-    notAvailable: '',
+    notAvailable: 'Noch nicht verfügbar',
     // Open {tool}
-    openTool: '',
+    openTool: '{tool} öffnen',
     // Launch Editor
-    launchEditor: '',
+    launchEditor: 'Editor starten',
     // Explore
-    explore: '',
+    explore: 'Entdecken',
     // Explore all {count} tools in the directory
-    allTools: '',
+    allTools: 'Alle {count} Werkzeuge im Verzeichnis entdecken',
   },
   workflows: {
     // Document workflow suites // 5 starting points
-    eyebrow: '',
+    eyebrow: 'Dokument-Workflow-Suiten // 5 Startpunkte',
     // Engineered Document Workflows // 5
-    titleLine1: '',
+    titleLine1: 'Konstruierte Dokument-Workflows // 5',
     // Purposeful Pipelines
-    titleLine2: '',
+    titleLine2: 'Zielgerichtete Pipelines',
     // A practical route from source file to finished document. Open each stage as needed; compatible tools share your active PDF. These are guided workflows, not automatic batch jobs.
-    intro: '',
+    intro:
+      'Ein praktischer Weg von der Quelldatei zum fertigen Dokument. Öffnen Sie jede Stufe nach Bedarf; kompatible Werkzeuge teilen sich Ihr aktives PDF. Dies sind geführte Workflows, keine automatischen Stapelaufträge.',
     // Start workflow
-    start: '',
+    start: 'Workflow starten',
     // Stage {number}
-    stage: '',
+    stage: 'Stufe {number}',
     // Local tool
-    localTool: '',
+    localTool: 'Lokales Werkzeug',
     // Provider required
-    providerRequired: '',
+    providerRequired: 'Anbieter erforderlich',
     // Open tool
-    openTool: '',
+    openTool: 'Werkzeug öffnen',
     // View availability
-    viewAvailability: '',
+    viewAvailability: 'Verfügbarkeit ansehen',
     items: [
       {
         // Legal & Document Sanitization
-        name: '',
+        name: 'Recht & Dokumentenbereinigung',
         // Review / Redact / Protect
-        tag: '',
+        tag: 'Prüfen / Schwärzen / Schützen',
         notes: [
           // Review text and mark the areas you want to change.
-          '',
+          'Prüfen Sie den Text und markieren Sie die Bereiche, die Sie ändern möchten.',
           // Permanently remove marked content by rebuilding affected pages.
-          '',
+          'Entfernen Sie markierte Inhalte dauerhaft, indem betroffene Seiten neu aufgebaut werden.',
           // Remove supported document information and metadata.
-          '',
+          'Entfernen Sie unterstützte Dokumentinformationen und Metadaten.',
           // Save a password-protected copy with AES-256 encryption.
-          '',
+          'Speichern Sie eine passwortgeschützte Kopie mit AES-256-Verschlüsselung.',
         ],
       },
       {
         // Architectural & Blueprint Collation
-        name: '',
+        name: 'Zusammenstellung von Architektur- & Bauplänen',
         // PDF sheets / Page layout
-        tag: '',
+        tag: 'PDF-Blätter / Seitenlayout',
         notes: [
           // Combine your existing PDF sheets into one document.
-          '',
+          'Führen Sie Ihre vorhandenen PDF-Blätter in einem Dokument zusammen.',
           // Reorder, rotate and remove pages from your drawing set.
-          '',
+          'Ordnen Sie die Seiten Ihres Zeichnungssatzes neu, drehen Sie sie oder entfernen Sie sie.',
           // Trim page margins with visual crop controls.
-          '',
+          'Schneiden Sie Seitenränder mit visuellen Zuschneide-Steuerelementen ab.',
           // Fit the assembled document to your chosen page size.
-          '',
+          'Passen Sie das zusammengestellte Dokument an das gewählte Seitenformat an.',
         ],
       },
       {
         // Financial Reports & Text Extraction
-        name: '',
+        name: 'Finanzberichte & Textextraktion',
         // Reports / Scans / Documents
-        tag: '',
+        tag: 'Berichte / Scans / Dokumente',
         notes: [
           // Capture paper statements or import existing photos.
-          '',
+          'Erfassen Sie Papierauszüge oder importieren Sie vorhandene Fotos.',
           // Recognize printed text in six supported languages.
-          '',
+          'Erkennen Sie gedruckten Text in sechs unterstützten Sprachen.',
           // Extract selectable text as plain text or Markdown.
-          '',
+          'Extrahieren Sie markierbaren Text als reinen Text oder Markdown.',
           // Reconstruct an editable Word document from PDF content.
-          '',
+          'Rekonstruieren Sie aus dem PDF-Inhalt ein bearbeitbares Word-Dokument.',
         ],
       },
       {
         // Forms, Signatures & Secure Sharing
-        name: '',
+        name: 'Formulare, Signaturen & sicheres Teilen',
         // AcroForms / Simple signatures
-        tag: '',
+        tag: 'AcroForms / Einfache Signaturen',
         notes: [
           // Add text fields, checkboxes, dropdowns and radio groups.
-          '',
+          'Fügen Sie Textfelder, Kontrollkästchen, Dropdowns und Optionsgruppen hinzu.',
           // Complete form fields and keep them editable or flatten them.
-          '',
+          'Füllen Sie Formularfelder aus und lassen Sie sie bearbeitbar oder reduzieren Sie sie auf eine Ebene.',
           // Draw, type or reuse a saved signature image.
-          '',
+          'Zeichnen oder tippen Sie eine Signatur oder verwenden Sie ein gespeichertes Signaturbild erneut.',
           // Encrypt the finished PDF before sharing it yourself.
-          '',
+          'Verschlüsseln Sie das fertige PDF, bevor Sie es selbst weitergeben.',
         ],
       },
       {
         // Research & Document Intelligence
-        name: '',
+        name: 'Recherche & Dokumentenintelligenz',
         // Text / Compare / AI options
-        tag: '',
+        tag: 'Text / Vergleich / KI-Optionen',
         notes: [
           // Make scanned pages searchable before reviewing them.
-          '',
+          'Machen Sie gescannte Seiten durchsuchbar, bevor Sie sie prüfen.',
           // Read and export the document’s existing text layer.
-          '',
+          'Lesen und exportieren Sie die vorhandene Textebene des Dokuments.',
           // Compare extracted text between two document versions.
-          '',
+          'Vergleichen Sie extrahierten Text zwischen zwei Dokumentversionen.',
           // AI summaries require a configured provider and visitor access.
-          '',
+          'KI-Zusammenfassungen erfordern einen konfigurierten Anbieter und Zugriff für Besucher.',
         ],
       },
     ],
   },
   security: {
     // Document architecture // Privacy & performance
-    eyebrow: '',
+    eyebrow: 'Dokumentarchitektur // Datenschutz & Leistung',
     // A Lighter Way to Work with PDFs.
-    title: '',
+    title: 'Eine leichtere Art, mit PDFs zu arbeiten.',
     // Start in your browser. Choose local tools for everyday work, with clear boundaries around server-dependent features.
-    intro: '',
+    intro:
+      'Beginnen Sie in Ihrem Browser. Wählen Sie lokale Werkzeuge für die tägliche Arbeit – mit klaren Grenzen bei Funktionen, die von einem Server abhängen.',
     light: {
       // Know your processing route
-      eyebrow: '',
+      eyebrow: 'Kennen Sie Ihren Verarbeitungsweg',
       // Choose the right tool for the job
-      title: '',
+      title: 'Wählen Sie das richtige Werkzeug für die Aufgabe',
       items: [
         {
           // Provider-dependent conversions
-          title: '',
+          title: 'Anbieterabhängige Konvertierungen',
           // Office conversions need an available server engine. Availability is shown before you begin.
-          body: '',
+          body: 'Office-Konvertierungen benötigen eine verfügbare Server-Engine. Die Verfügbarkeit wird vor dem Start angezeigt.',
         },
         {
           // AI is an optional service
-          title: '',
+          title: 'KI ist ein optionaler Dienst',
           // AI tools require a configured provider. Their data handling differs from local PDF processing.
-          body: '',
+          body: 'KI-Werkzeuge erfordern einen konfigurierten Anbieter. Ihre Datenverarbeitung unterscheidet sich von der lokalen PDF-Verarbeitung.',
         },
         {
           // Understand editing limits
-          title: '',
+          title: 'Grenzen der Bearbeitung verstehen',
           // Text replacement uses a visual overlay. Permanent redaction is a separate tool that rebuilds affected pages.
-          body: '',
+          body: 'Der Textersatz nutzt ein visuelles Overlay. Dauerhaftes Schwärzen ist ein separates Werkzeug, das betroffene Seiten neu aufbaut.',
         },
       ],
       // Check tool availability
-      link: '',
+      link: 'Verfügbarkeit der Werkzeuge prüfen',
     },
     dark: {
       // Browser-based document workspace
-      eyebrow: '',
+      eyebrow: 'Browserbasierter Dokumenten-Arbeitsbereich',
       // Local core tools
-      tag: '',
+      tag: 'Lokale Kernwerkzeuge',
       // PDF NOVA Browser Runtime
-      title: '',
+      title: 'PDF NOVA Browser-Laufzeit',
       items: [
         {
           // No desktop installation
-          title: '',
+          title: 'Keine Desktop-Installation',
           // Open a tool and work in your browser. PDF engines load when you need them.
-          body: '',
+          body: 'Öffnen Sie ein Werkzeug und arbeiten Sie in Ihrem Browser. PDF-Engines werden geladen, wenn Sie sie brauchen.',
         },
         {
           // Your files stay on your device
-          title: '',
+          title: 'Ihre Dateien bleiben auf Ihrem Gerät',
           // Local tools process documents in browser workers. Files are not uploaded for those operations.
-          body: '',
+          body: 'Lokale Werkzeuge verarbeiten Dokumente in Browser-Workern. Für diese Vorgänge werden keine Dateien hochgeladen.',
         },
         {
           // Continue where you left off
-          title: '',
+          title: 'Machen Sie dort weiter, wo Sie aufgehört haben',
           // The active PDF carries between compatible tools. Local recovery restores the committed file after a refresh.
-          body: '',
+          body: 'Das aktive PDF wird zwischen kompatiblen Werkzeugen mitgenommen. Die lokale Wiederherstellung stellt nach einem Neuladen die zuletzt übernommene Datei wieder her.',
         },
       ],
       // Read our privacy approach
-      link: '',
+      link: 'Unseren Datenschutzansatz lesen',
     },
   },
   metrics: {
     // Workspace capabilities
-    label: '',
+    label: 'Funktionen des Arbeitsbereichs',
     // 01 // Local tools
-    localLabel: '',
+    localLabel: '01 // Lokale Werkzeuge',
     // Implemented browser tools
-    localNote: '',
+    localNote: 'Umgesetzte Browser-Werkzeuge',
     // 02 // Access
-    accessLabel: '',
+    accessLabel: '02 // Zugang',
     // No sign-up
-    accessValue: '',
+    accessValue: 'Ohne Anmeldung',
     // Start with free local tools
-    accessNote: '',
+    accessNote: 'Starten Sie mit kostenlosen lokalen Werkzeugen',
     // 03 // Documents
-    documentsLabel: '',
+    documentsLabel: '03 // Dokumente',
     // One session
-    documentsValue: '',
+    documentsValue: 'Eine Sitzung',
     // Reuse your PDF across compatible tools
-    documentsNote: '',
+    documentsNote: 'Verwenden Sie Ihr PDF in kompatiblen Werkzeugen weiter',
     // 04 // Privacy
-    privacyLabel: '',
+    privacyLabel: '04 // Datenschutz',
     // Your device
-    privacyValue: '',
+    privacyValue: 'Ihr Gerät',
     // Local processing for core tools
-    privacyNote: '',
+    privacyNote: 'Lokale Verarbeitung für Kernwerkzeuge',
   },
   footer: {
     // A focused document workspace. Core PDF tools run locally, with clear availability for provider-dependent features.
-    about: '',
+    about:
+      'Ein fokussierter Dokumenten-Arbeitsbereich. Zentrale PDF-Werkzeuge laufen lokal, mit klarer Angabe der Verfügbarkeit für anbieterabhängige Funktionen.',
     // Read our privacy policy
-    privacyLink: '',
+    privacyLink: 'Unsere Datenschutzerklärung lesen',
     columns: {
       // Editing & composing
-      editing: '',
+      editing: 'Bearbeiten & Gestalten',
       // Convert & organize
-      convert: '',
+      convert: 'Konvertieren & Organisieren',
       // Sign & protect
-      sign: '',
+      sign: 'Signieren & Schützen',
       // Workspace
-      workspace: '',
+      workspace: 'Arbeitsbereich',
     },
     links: {
       // Add Header & Footer
-      addHeaderFooter: '',
+      addHeaderFooter: 'Kopf- & Fußzeile hinzufügen',
       // Form Builder
-      formBuilder: '',
+      formBuilder: 'Formularersteller',
       // All tools
-      allTools: '',
+      allTools: 'Alle Werkzeuge',
       // Dashboard
-      dashboard: '',
+      dashboard: 'Dashboard',
       // Files
-      files: '',
+      files: 'Dateien',
       // Pricing
-      pricing: '',
+      pricing: 'Preise',
     },
     // © {year} {brand}. All rights reserved.
-    rights: '',
+    rights: '© {year} {brand}. Alle Rechte vorbehalten.',
     // Built for focused document work
-    tagline: '',
+    tagline: 'Für konzentrierte Dokumentenarbeit gebaut',
   },
 };
 

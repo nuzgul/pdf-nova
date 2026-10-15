@@ -4,37 +4,38 @@ import type { Messages } from '../en';
 /** de: translate every '' — the English is in the comment above it (translator notes in ../en/common.ts). Missing or '' keys fall back to English. */
 const common: DeepPartial<Messages['common']> = {
   // Free online PDF tools that run in your browser
-  shortDescription: '',
+  shortDescription: 'Kostenlose Online-PDF-Tools, die in Ihrem Browser laufen',
   // Edit, convert, merge, split, compress, sign and organize PDFs online. Core tools run entirely in your browser, so your files stay on your device.
-  description: '',
+  description:
+    'PDFs bearbeiten, konvertieren, zusammenfügen, teilen, komprimieren, signieren, ordnen. Kernwerkzeuge laufen komplett im Browser, Dateien bleiben auf dem Gerät.',
   // Skip to content
-  skipToContent: '',
+  skipToContent: 'Zum Inhalt springen',
   // {brand} home
-  homeLink: '',
+  homeLink: '{brand} Startseite',
   // Home
-  breadcrumbHome: '',
+  breadcrumbHome: 'Startseite',
   // Tools
-  breadcrumbTools: '',
+  breadcrumbTools: 'Werkzeuge',
   // All Tools
-  breadcrumbAllTools: '',
+  breadcrumbAllTools: 'Alle Werkzeuge',
   // Pricing
-  breadcrumbPricing: '',
+  breadcrumbPricing: 'Preise',
   // Privacy
   // FREE
-  badgeFree: '',
+  badgeFree: 'KOSTENLOS',
   // PRO
-  badgePro: '',
+  badgePro: 'PRO',
   // Soon
-  badgeSoon: '',
+  badgeSoon: 'Bald',
   notFound: {
     // Page not found
-    title: '',
+    title: 'Seite nicht gefunden',
     // We couldn’t find that page
-    heading: '',
+    heading: 'Wir konnten diese Seite nicht finden',
     // The link may be broken or the page may have moved. Try one of our most popular tools instead.
-    body: '',
+    body: 'Der Link ist möglicherweise defekt oder die Seite wurde verschoben. Probieren Sie stattdessen eines unserer beliebtesten Werkzeuge aus.',
     // Browse all tools
-    browseAll: '',
+    browseAll: 'Alle Werkzeuge ansehen',
   },
 };
 

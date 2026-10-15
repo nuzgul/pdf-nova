@@ -5,121 +5,122 @@ import type { Messages } from '../en';
 const nav: DeepPartial<Messages['nav']> = {
   items: {
     // Tools & Features
-    toolsFeatures: '',
+    toolsFeatures: 'Werkzeuge & Funktionen',
     // AI Copilot
-    aiCopilot: '',
+    aiCopilot: 'KI-Copilot',
     // Convert
-    convert: '',
+    convert: 'Konvertieren',
     // Edit PDF
-    editPdf: '',
+    editPdf: 'PDF bearbeiten',
     // Create PDF
-    createPdf: '',
+    createPdf: 'PDF erstellen',
     // Pricing
-    pricing: '',
+    pricing: 'Preise',
     // Home Dashboard
-    homeDashboard: '',
+    homeDashboard: 'Start-Dashboard',
     // Dashboard
-    dashboard: '',
+    dashboard: 'Dashboard',
     // PDF Studio
-    pdfStudio: '',
+    pdfStudio: 'PDF Studio',
     // All Tools
-    allTools: '',
+    allTools: 'Alle Werkzeuge',
     // Files & Cloud
-    filesCloud: '',
+    filesCloud: 'Dateien & Cloud',
     // Merge PDF
-    mergePdf: '',
+    mergePdf: 'PDF zusammenfügen',
     // Split PDF
-    splitPdf: '',
+    splitPdf: 'PDF teilen',
     // Compress PDF
-    compressPdf: '',
+    compressPdf: 'PDF komprimieren',
     // PDF to JPG
-    pdfToJpg: '',
+    pdfToJpg: 'PDF in JPG',
     // Image to PDF
-    imageToPdf: '',
+    imageToPdf: 'Bild in PDF',
     // Organize Pages
-    organizePages: '',
+    organizePages: 'Seiten organisieren',
     // Unlock PDF
-    unlockPdf: '',
+    unlockPdf: 'PDF entsperren',
     // Crop PDF
-    cropPdf: '',
+    cropPdf: 'PDF zuschneiden',
     // Account
-    account: '',
+    account: 'Konto',
     // Sign in or account
-    signInOrAccount: '',
+    signInOrAccount: 'Anmelden oder Konto',
     // Subscription
-    subscription: '',
+    subscription: 'Abonnement',
     // Settings
-    settings: '',
+    settings: 'Einstellungen',
     // PDF Editor
-    pdfEditor: '',
+    pdfEditor: 'PDF-Editor',
     // Ask PDF
-    askPdf: '',
+    askPdf: 'PDF befragen',
     // AI Summarizer
-    aiSummarizer: '',
+    aiSummarizer: 'KI-Zusammenfassung',
     // PDF to Word
-    pdfToWord: '',
+    pdfToWord: 'PDF in Word',
     // Protect PDF
-    protectPdf: '',
+    protectPdf: 'PDF schützen',
     // Redact PDF
-    redactPdf: '',
+    redactPdf: 'PDF schwärzen',
     // Privacy & Files
-    privacyFiles: '',
+    privacyFiles: 'Datenschutz & Dateien',
     privacyPolicy: 'Datenschutzerklärung',
     termsOfUse: 'Nutzungsbedingungen',
     deleteAccount: 'Konto löschen',
   },
   // Primary
-  primary: '',
+  primary: 'Hauptmenü',
   // Try {brand}
-  tryBrand: '',
+  tryBrand: '{brand} testen',
   sections: {
     // Popular tools
-    popularTools: '',
+    popularTools: 'Beliebte Werkzeuge',
     // Account
-    account: '',
+    account: 'Konto',
     // Workspace
-    workspace: '',
+    workspace: 'Arbeitsbereich',
     // Tools Studio
-    toolsStudio: '',
+    toolsStudio: 'Werkzeug-Studio',
   },
   app: {
     // STUDIO
-    studio: '',
+    studio: 'STUDIO',
     // Workspace navigation
-    workspaceNav: '',
+    workspaceNav: 'Navigation des Arbeitsbereichs',
     // Core tools
-    coreTools: '',
+    coreTools: 'Kernwerkzeuge',
     // Local
-    local: '',
+    local: 'Lokal',
     // Local tools keep files on this device
-    localNote: '',
+    localNote: 'Lokale Werkzeuge belassen Dateien auf diesem Gerät',
     // Search tools… (⌘K)
-    searchPlaceholder: '',
+    searchPlaceholder: 'Werkzeuge suchen… (⌘K)',
     // Local tools • Files stay on this device
-    localStatus: '',
+    localStatus: 'Lokale Werkzeuge • Dateien bleiben auf diesem Gerät',
   },
   footer: {
     // Online PDF tools for editing, converting, organizing and understanding documents. Core tools run entirely in your browser.
-    about: '',
+    about:
+      'Online-PDF-Tools zum Bearbeiten, Konvertieren, Organisieren und Verstehen von Dokumenten. Die zentralen Werkzeuge laufen vollständig in Ihrem Browser.',
     // Browser-based processing
-    browserProcessing: '',
+    browserProcessing: 'Verarbeitung im Browser',
     // No sign-up required
-    noSignUp: '',
+    noSignUp: 'Keine Anmeldung erforderlich',
     // © {year} {brand}. All rights reserved.
-    rights: '',
+    rights: '© {year} {brand}. Alle Rechte vorbehalten.',
     // Core tools run locally in your browser
-    localNote: '',
+    localNote: 'Zentrale Werkzeuge laufen lokal in Ihrem Browser',
     // Contact
-    contact: '',
+    contact: 'Kontakt',
     // Support
-    support: '',
+    support: 'Support',
     columns: {
       // Workspace
-      workspace: '',
+      workspace: 'Arbeitsbereich',
       // Productivity
-      productivity: '',
+      productivity: 'Produktivität',
       // Security & Legal
-      securityLegal: '',
+      securityLegal: 'Sicherheit & Recht',
     },
   },
 };
