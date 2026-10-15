@@ -18,6 +18,25 @@ unavailable when all visitors are Free; setting a key alone does not enable acco
 Cloud workspaces now forward cancellation to requests, but live provider cancellation and non-PDF outputs
 remain unverified. OCR startup failure/cancellation recovery passes production browser tests.
 
+## Cloud drives: open from / save to Google Drive, Dropbox, OneDrive + SharePoint — 2026-10-15
+
+☁ **Provider dependent, not verified with real accounts.** "Or open from" under every tool's file picker, "Save to"
+on every shared result card, Connect/Disconnect on `/account`. Browser ↔ drive only (nothing reaches our server),
+tokens in tab memory only, provider code and SDKs load on first click. Each drive appears only when its public ids
+are set (`GOOGLE_DRIVE_CLIENT_ID` + `GOOGLE_PICKER_API_KEY` + `GOOGLE_CLOUD_PROJECT_NUMBER`, `DROPBOX_APP_KEY`,
+`MICROSOFT_DRIVE_CLIENT_ID`); none are set yet, so the live site shows nothing. Owner setup and limits:
+`docs/CLOUD_DRIVES.md`.
+
+| Drive                                  | Status | Import                                                  | Save                                                  | Tests                                                                                                                                                 |
+| -------------------------------------- | ------ | ------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Google Drive                           | ☁      | Identity Services token (`drive.file`) + Google Picker  | Drive API multipart (≤ 5 MB) / resumable              | Unit (multipart, resumable, revoke); e2e with the GIS + Picker scripts and Drive API stubbed: import → Merge → save, uploaded bytes and token checked |
+| Dropbox                                | ☁      | Chooser (direct links)                                  | PKCE token → `/2/files/upload`, sessions above 150 MB | Unit (header escaping, 64 MB session chunks, blocked pop-up); e2e with the Chooser, OAuth and upload stubbed; account Connect/Disconnect (revoke)     |
+| OneDrive (personal, work) + SharePoint | ☁      | PKCE sign-in + File Picker v8 (iframe) + Graph download | Graph PUT (≤ 4 MB) / upload session (10 MiB chunks)   | Unit (refresh tokens per resource, 320 KiB-aligned chunks, no token on upload URL); e2e with sign-in, picker protocol and Graph stubbed               |
+
+Unconfigured build: no buttons, CSP and `Cross-Origin-Opener-Policy: same-origin` unchanged (e2e). Not done: save
+from the non-`ResultCard` outputs (AI, Compare, Extract images, PDF to CSV/Text, Read aloud, Translate, Form builder),
+folder choice when saving.
+
 ## Four more local tools — 2026-10-14
 
 Extract Images from PDF, PDF to CSV, Read PDF Aloud and the image option of Watermark PDF. All Free and in the
@@ -347,7 +366,7 @@ unverified without a configured, entitled provider; fixed-format routes do not i
 | Tables / receipts to CSV   | 🔴     | Not started.                                                                                      |
 | Read aloud                 | 🔴     | Not started (Web Speech API would keep it local).                                                 |
 | Web page to PDF            | 🔴     | Needs a sandboxed server renderer (SSRF-safe); not started.                                       |
-| Cloud storage integrations | 🔴     | Not started. The Files page shows "not set up" honestly; no OAuth code exists.                    |
+| Cloud drives (import/save) | ☁      | Built 2026-10-15: see the section at the top and `docs/CLOUD_DRIVES.md`. Needs the owner's keys. |
 
 ## Earlier test inventory — 2026-09-30
 

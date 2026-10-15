@@ -101,7 +101,9 @@ const sections: LegalSection[] = [
             <strong>Cloud drives</strong> (Google Drive, OneDrive, SharePoint, Dropbox): files move directly
             between your device and the drive you connected; they do not pass through our servers. Access
             tokens are kept in the app&rsquo;s encrypted storage and deleted when you disconnect. The app
-            opens only the files you choose and saves only where you ask.
+            opens only the files you choose and saves only where you ask. On pdf-nova.com you sign in on the
+            drive&rsquo;s own Google, Dropbox or Microsoft page; the access it grants is kept only in the open
+            browser tab&rsquo;s memory and is forgotten when you disconnect or close the tab.
           </li>
           <li>
             <strong>Vault Sync</strong> (app, with an account): documents are encrypted on your device before
