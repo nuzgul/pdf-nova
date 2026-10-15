@@ -6,15 +6,20 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ic_check, ic_language } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useI18n } from '@/i18n/client';
-import { LOCALE_NAMES, LOCALES, localizePath, splitLocale, type Locale } from '@/i18n/config';
+import { LOCALE_NAMES, LOCALE_READY, LOCALES, localizePath, splitLocale, type Locale } from '@/i18n/config';
 import { fmt } from '@/i18n/format';
 import { cn } from '@/lib/utils/cn';
 
 /** The current page in every language (same path, other locale prefix). */
 function useTargets(): { locale: Locale; href: string; name: string }[] {
   // While prerendering, English pages see their internal /en/… path; splitLocale strips it either way.
-  const { path } = splitLocale(usePathname() ?? '/');
-  return LOCALES.map((locale) => ({ locale, href: localizePath(locale, path), name: LOCALE_NAMES[locale] }));
+  const { locale: current, path } = splitLocale(usePathname() ?? '/');
+  // Only finished translations are offered (an unfinished one would show English text).
+  return LOCALES.filter((locale) => LOCALE_READY[locale] || locale === current).map((locale) => ({
+    locale,
+    href: localizePath(locale, path),
+    name: LOCALE_NAMES[locale],
+  }));
 }
 
 function LanguageLink({
