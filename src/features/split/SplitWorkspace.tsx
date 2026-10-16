@@ -151,7 +151,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       <div className="mb-4 flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
-        <div className="max-w-xl min-w-0 flex-1">
+        <div className="max-w-3xl min-w-0 flex-1">
           {file && <SourceFileCard file={file} onRemove={reset} />}
         </div>
         <div className="flex items-center gap-2 self-start xl:self-center">

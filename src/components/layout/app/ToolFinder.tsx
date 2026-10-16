@@ -21,10 +21,10 @@ function score(entry: ToolIndexEntry, q: string): number {
 
 /**
  * Stitch top-bar search ("Search documents, OCR text, or commands… ⌘K"),
- * implemented as a keyboard-accessible tool finder (⌘K / Ctrl+K).
+ * implemented as a keyboard-accessible tool finder (⌘K / Ctrl+K; no visible shortcut badge).
  */
 export function ToolFinder({
-  placeholder = 'Search tools… (⌘K)',
+  placeholder = 'Search tools…',
   compact = false,
 }: {
   placeholder?: string;
@@ -85,18 +85,14 @@ export function ToolFinder({
       <button
         type="button"
         onClick={open}
+        aria-keyshortcuts="Control+K Meta+K"
         className={cn(
           'relative flex h-10 items-center rounded-xl bg-surface-container-lowest text-start text-body-sm text-on-surface-variant shadow-sm hover:ring-1 hover:ring-surface-container-high',
-          compact ? 'w-10 shrink-0' : 'w-full ps-10 pe-12',
+          compact ? 'w-10 shrink-0' : 'w-full ps-10 pe-3',
         )}
       >
         <SvgIcon d={ic_search} size={18} className="absolute start-3 top-1/2 -translate-y-1/2" />
         <span className={compact ? 'sr-only' : 'truncate'}>{placeholder}</span>
-        {!compact && (
-          <kbd className="absolute end-3 top-1/2 hidden -translate-y-1/2 rounded bg-surface-container-high px-1.5 py-0.5 font-sans text-label-sm text-on-surface-variant sm:block">
-            ⌘K
-          </kbd>
-        )}
       </button>
       <dialog
         ref={dialogRef}

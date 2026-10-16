@@ -259,7 +259,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
         </button>
       </div>
       {file && (
-        <div className="mb-4 max-w-xl">
+        <div className="mb-4 max-w-3xl">
           <SourceFileCard file={file} onRemove={reset} />
         </div>
       )}

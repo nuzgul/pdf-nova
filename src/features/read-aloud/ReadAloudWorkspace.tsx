@@ -235,7 +235,7 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       {file && (
-        <div className="mb-4 max-w-xl">
+        <div className="mb-4 max-w-3xl">
           <SourceFileCard file={file} onRemove={reset} />
         </div>
       )}

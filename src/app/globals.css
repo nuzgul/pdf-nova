@@ -126,18 +126,16 @@
   }
 }
 
-/* Preserve the server-rendered workspace layout while a small client island controls it. */
+/* Preserve the server-rendered workspace layout while a small client island controls it. The top bar (with
+   the logo) spans the full width; only the sidebar slides away and the content takes its space. */
 @media (min-width: 64rem) {
   .workspace-shell > aside {
     transition:
-      transform 250ms ease,
-      visibility 250ms;
-  }
-  .workspace-shell > header {
-    transition: inset-inline-start 250ms ease;
+      transform 280ms cubic-bezier(0.2, 0, 0, 1),
+      visibility 280ms;
   }
   .workspace-shell > div {
-    transition: padding-inline-start 250ms ease;
+    transition: padding-inline-start 280ms cubic-bezier(0.2, 0, 0, 1);
   }
   .workspace-shell[data-sidebar-collapsed='true'] > aside {
     transform: translateX(-100%);
@@ -146,19 +144,70 @@
   [dir='rtl'] .workspace-shell[data-sidebar-collapsed='true'] > aside {
     transform: translateX(100%);
   }
-  .workspace-shell[data-sidebar-collapsed='true'] > header {
-    inset-inline-start: 0;
-  }
   .workspace-shell[data-sidebar-collapsed='true'] > div {
     padding-inline-start: 0;
   }
 }
+
+/* After a tool page collapses the sidebar, its toggle pulses three times (SidebarControls). */
+@keyframes sidebar-toggle-hint {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary-container) 0%, transparent);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary-container) 22%, transparent);
+  }
+}
+.sidebar-toggle-hint {
+  animation: sidebar-toggle-hint 1.4s ease-in-out 0.4s 3;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .workspace-shell > aside,
-  .workspace-shell > header,
   .workspace-shell > div {
     transition: none;
   }
+  .sidebar-toggle-hint {
+    animation: none;
+  }
+}
+
+/* Tool pages: once a document is open, the file toolbar carries the tool identity, so the header row above
+   it is only kept for screen readers (it holds the H1). Phones keep the header (no identity in the toolbar). */
+@media (min-width: 48rem) {
+  .tool-page:has([data-tool-identity]) .tool-header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* "Close Document" in the file toolbars (SourceFileCard): the same tinted pill as the editor's active
+   Select & Move button, plus a close icon, so it reads as an action rather than a mode. */
+@layer components {
+  .close-document {
+    @apply flex shrink-0 items-center gap-1.5 rounded-lg bg-primary-fixed px-3 py-1.5 text-label-md whitespace-nowrap text-primary transition-colors hover:bg-primary-fixed-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container;
+  }
+}
+
+/* PDF Editor Inspector column (EditorWorkspace). `data-inspector` matches it in every language; the panels
+   inside drop their own shadow so the column reads as one card. */
+aside[aria-label='Inspector'],
+aside[data-inspector] {
+  box-shadow:
+    rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
+    rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
+}
+aside[data-inspector] > div {
+  box-shadow: none;
 }
 
 /* Homepage "Explore all tools" button: a red light runs around its border and the arrow nudges
@@ -235,7 +284,10 @@
    lists on every card, which the directory repeats 48 times in its HTML and again in its RSC payload. */
 @layer components {
   .tool-card {
-    @apply relative flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-3 shadow-sm transition-all focus-within:shadow-md hover:shadow-md;
+    @apply relative flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-3 transition-all focus-within:shadow-md hover:shadow-md;
+    box-shadow:
+      rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
+      rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
   }
   .tool-card-icon {
     @apply flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-105;

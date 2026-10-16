@@ -2049,3 +2049,16 @@ deployed; sign-in buttons and drive buttons live in 6 languages. Waiting for the
 > in https://pdf-nova.com/files cloud storage doesnt work , only way to connect to cloud through https://pdf-nova.com/account fix it
 
 Done 2026-10-16: /files has a Cloud drives card (connect, open into the list) and Save to drive for selected files.
+
+## 2026-10-16 — workspace shell & sidebar refinement
+> PDF NOVA — Global Workspace & Sidebar UX Refinement: sidebar Home / PDF Tools / AI Workspace (PRO) / Create PDF /
+> Files & Cloud, Core Tools kept (collapsible), Account/Subscription/Settings at the bottom; auto-collapse the sidebar
+> on every tool with a subtle toggle pulse; logo always visible; remove the big tool intro (breadcrumb, heading,
+> paragraph, badges) from the workspace and put a compact tool identity left of the file name in the file toolbar for
+> all tools; Close Document styled like Select & Move; no ⌘K badge in search; new `.shadow-sm`, Inspector, `.tool-card`
+> and `.nh-stages li` shadows; responsive 1920→390; keep every editor function; lint/typecheck/tests/build; deploy.
+
+> tool name should be full shown and more espace between it and the file name , reduce file name mooore up to 35%
+
+Done 2026-10-16 on branch `claude/pdf-nova-sidebar-workspace-10196d` (docs/HANDOFF.md top). Not deployed yet.
+

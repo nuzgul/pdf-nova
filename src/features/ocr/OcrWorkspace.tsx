@@ -11,7 +11,6 @@ import {
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ic_close,
   ic_content_copy,
   ic_description,
   ic_document_scanner,
@@ -43,6 +42,7 @@ import { closePdf, openPdf, renderPage } from '@/lib/pdf/render';
 import { createOcrEngine, OCR_LANGUAGES, type OcrLanguage, type OcrPageResult } from '@/lib/ocr/tesseract';
 import { cn } from '@/lib/utils/cn';
 import { baseName, formatBytes, isImageFile, isPdfFile } from '@/lib/utils/format';
+import { CloseDocumentButton } from '@/features/workspace/SourceFileCard';
 
 /** Render resolution for recognition (scanner standard). */
 const OCR_DPI = 300;
@@ -504,15 +504,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
                 })}`}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => withDocumentGuard(clear, true)}
-            aria-label={m.workspace.sourceFile.close}
-            className="flex items-center gap-1 rounded-lg p-1.5 text-label-sm text-on-surface-variant hover:bg-surface-container-high"
-          >
-            <SvgIcon d={ic_close} size={18} />
-            <span>{m.workspace.sourceFile.close}</span>
-          </button>
+          <CloseDocumentButton onClick={() => withDocumentGuard(clear, true)} />
         </div>
         <div className="flex flex-wrap gap-2">
           {outcome && (

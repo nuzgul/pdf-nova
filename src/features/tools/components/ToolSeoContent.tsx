@@ -1,23 +1,28 @@
+import Link from '@/i18n/Link';
 import { Icon } from '@/components/icons/Icon';
 import { siteConfig } from '@/config/site';
 import { fmt } from '@/i18n/format';
 import { getT } from '@/i18n/server';
-import type { ToolDefinition } from '../types';
+import { toolTier } from '../registry';
+import type { ToolCategory, ToolDefinition } from '../types';
 import { ToolCard } from './ToolCard';
 
 /**
- * Explanatory content rendered below the tool: how it works, benefits,
+ * Explanatory content rendered below the tool: breadcrumb, intro and processing chips (formerly the hero above
+ * the tool), how it works, benefits,
  * privacy, related tools (contextual internal links) and FAQs.
  * Uses native <details> for the FAQ accordion — accessible with zero JS.
  * `tool` and `related` are localized registry entries.
  */
 export async function ToolSeoContent({
   tool,
+  category,
   related,
   available,
   availability,
 }: {
   tool: ToolDefinition;
+  category: ToolCategory;
   related: ToolDefinition[];
   /** Hide usage claims until this tool can be used in this deployment. */
   available: boolean;
@@ -26,6 +31,7 @@ export async function ToolSeoContent({
 }) {
   const { m } = await getT();
   const t = m.toolPage;
+  const pro = toolTier(tool) === 'pro';
   const privacy =
     tool.backend === 'ai'
       ? t.privacy.ai
@@ -36,6 +42,67 @@ export async function ToolSeoContent({
           : t.privacy.cloud;
   return (
     <div className="mx-auto flex max-w-[1720px] flex-col gap-12 px-4 pt-4 pb-16 sm:px-6">
+      <div className="flex flex-col gap-2">
+        <nav aria-label={t.breadcrumb}>
+          <ol className="flex flex-wrap items-center gap-1.5 text-label-sm text-on-surface-variant">
+            <li>
+              <Link href="/" prefetch="intent" className="transition-colors hover:text-primary">
+                {m.common.breadcrumbHome}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <Icon name="chevron_right" size={14} className="rtl:-scale-x-100" />
+            </li>
+            <li>
+              <Link href="/tools" className="transition-colors hover:text-primary">
+                {m.common.breadcrumbTools}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <Icon name="chevron_right" size={14} className="rtl:-scale-x-100" />
+            </li>
+            <li>
+              <Link href={`/tools#${category.id}`} className="transition-colors hover:text-primary">
+                {category.name}
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <Icon name="chevron_right" size={14} className="rtl:-scale-x-100" />
+            </li>
+            <li aria-current="page" className="font-semibold text-on-surface">
+              {tool.name}
+            </li>
+          </ol>
+        </nav>
+        <p className="max-w-3xl text-body-md text-on-surface-variant">
+          {available ? tool.seo.intro : fmt(t.unavailableIntro, { tool: tool.name })}
+        </p>
+        {available && (
+          <ul className="flex flex-wrap items-center gap-1.5">
+            <li className="flex items-center gap-1.5 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
+              {tool.processing === 'local' ? (
+                <Icon name="shield_lock" size={14} className="text-tertiary" />
+              ) : (
+                <Icon name="cloud_upload" size={14} className="text-primary" />
+              )}
+              {tool.processing === 'local'
+                ? t.chips.local
+                : tool.processing === 'hybrid'
+                  ? t.chips.hybrid
+                  : t.chips.cloud}
+            </li>
+            <li className="flex items-center gap-1.5 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
+              <span
+                className={
+                  pro ? 'h-1.5 w-1.5 rounded-full bg-primary' : 'h-1.5 w-1.5 rounded-full bg-tertiary'
+                }
+                aria-hidden="true"
+              />
+              {pro ? t.chips.pro : t.chips.free}
+            </li>
+          </ul>
+        )}
+      </div>
       {available && (
         <>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

@@ -4,13 +4,7 @@ import { commitActiveDocument } from '@/lib/files/document-session';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
 
 import { useState } from 'react';
-import {
-  ic_build,
-  ic_close,
-  ic_document_scanner,
-  ic_picture_as_pdf,
-  ic_tune,
-} from '@/components/icons/paths';
+import { ic_build, ic_document_scanner, ic_picture_as_pdf, ic_tune } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
@@ -18,7 +12,6 @@ import { CheckboxSetting } from '@/features/workspace/Settings';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { useTask } from '@/features/workspace/useTask';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
-import { useI18n } from '@/i18n/client';
 import en from '@/i18n/messages/en/workspaces/cloud-process';
 import enShared from '@/i18n/messages/en/workspaces/cloud-shared';
 import { useWorkspaceMessages } from '@/i18n/workspace';
@@ -27,6 +20,7 @@ import { cn } from '@/lib/utils/cn';
 import { baseName } from '@/lib/utils/format';
 import { postForFile } from './api-client';
 import { FileSummary, UploadNotice, UpgradeNotice, useCloudFile, useUpgradeMessage } from './CloudShared';
+import { CloseDocumentButton } from '@/features/workspace/SourceFileCard';
 
 type Operation = 'ocr' | 'repair';
 
@@ -61,7 +55,6 @@ const LANGUAGES = [
  * Unlock run in the browser (features/security).
  */
 export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceProps) {
-  const { m } = useI18n();
   const t = useWorkspaceMessages('cloud-process', en);
   const shared = useWorkspaceMessages('cloud-shared', enShared);
   const upgradeMessage = useUpgradeMessage();
@@ -149,15 +142,7 @@ export default function CloudProcessWorkspace({ slug, name, accept }: WorkspaceP
                   </span>
                   <FileSummary file={file} />
                 </span>
-                <button
-                  type="button"
-                  onClick={reset}
-                  aria-label={m.workspace.sourceFile.close}
-                  className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
-                >
-                  <SvgIcon d={ic_close} size={18} />
-                  <span>{m.workspace.sourceFile.close}</span>
-                </button>
+                <CloseDocumentButton onClick={reset} />
               </div>
             </StudioPanel>
           )}

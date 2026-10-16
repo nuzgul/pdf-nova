@@ -300,7 +300,7 @@ export default function TranslateWorkspace({ slug, accept, feature }: WorkspaceP
       )}
       {file && (
         <div className="mb-4 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-          <div className="max-w-xl min-w-0 flex-1">
+          <div className="max-w-3xl min-w-0 flex-1">
             <SourceFileCard file={file} onRemove={reset} />
           </div>
           {text?.pages && (

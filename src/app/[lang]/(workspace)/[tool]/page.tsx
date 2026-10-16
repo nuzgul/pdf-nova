@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { absoluteUrl } from '@/config/site';
-import { ToolHero } from '@/features/tools/components/ToolHero';
+import { ToolHeader, ToolIdentity } from '@/features/tools/components/ToolHeader';
 import { ToolSeoContent } from '@/features/tools/components/ToolSeoContent';
 import { UnavailableWorkspace } from '@/features/tools/components/UnavailableWorkspace';
 import { getCloudDriveConfig } from '@/services/cloud-drives';
@@ -81,7 +81,7 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
   const category = tools.category(tool.category);
 
   return (
-    <>
+    <div className="tool-page">
       <JsonLd
         data={[
           available ? toolJsonLd(tool, toolTier(tool) === 'free', locale) : null,
@@ -97,7 +97,7 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
           available ? faqJsonLd(tool.faqs, locale) : null,
         ]}
       />
-      <ToolHero tool={tool} category={category} available={available} />
+      <ToolHeader tool={tool} category={category} available={available} />
       <section
         aria-label={fmt(m.toolPage.toolSection, { tool: tool.name })}
         // The loading placeholder reserves the workspace's height (no layout shift when it loads).
@@ -111,6 +111,7 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
             accept={tool.accept}
             multiple={Boolean(tool.multiple)}
             cloudProvider={isConversionAvailable(tool)}
+            identity={<ToolIdentity tool={tool} category={category} />}
             feature={tool.feature}
             // The workspace's own namespace (named after its workspace key) + engine errors, and the API
             // errors for tools that call the server.
@@ -133,7 +134,13 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
           />
         )}
       </section>
-      <ToolSeoContent tool={tool} related={related} available={available} availability={availability} />
-    </>
+      <ToolSeoContent
+        tool={tool}
+        category={category}
+        related={related}
+        available={available}
+        availability={availability}
+      />
+    </div>
   );
 }

@@ -11,9 +11,10 @@ const nav = {
     editPdf: 'Edit PDF',
     createPdf: 'Create PDF',
     pricing: 'Pricing',
-    homeDashboard: 'Home Dashboard',
+    home: 'Home',
+    pdfTools: 'PDF Tools',
+    aiWorkspace: 'AI Workspace',
     dashboard: 'Dashboard',
-    pdfStudio: 'PDF Studio',
     allTools: 'All Tools',
     filesCloud: 'Files & Cloud',
     mergePdf: 'Merge PDF',
@@ -48,17 +49,12 @@ const nav = {
     popularTools: 'Popular tools',
     account: 'Account',
     workspace: 'Workspace',
-    toolsStudio: 'Tools Studio',
   },
   /** Workspace (app) shell: sidebar and top bar. */
   app: {
-    /** Small label under the logo in the sidebar. */
-    studio: 'STUDIO',
     workspaceNav: 'Workspace navigation',
     coreTools: 'Core tools',
-    local: 'Local',
-    localNote: 'Local tools keep files on this device',
-    searchPlaceholder: 'Search tools… (⌘K)',
+    searchPlaceholder: 'Search tools…',
     localStatus: 'Local tools • Files stay on this device',
   },
   footer: {

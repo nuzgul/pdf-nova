@@ -61,7 +61,7 @@ async function textIn(bytes: Uint8Array, pageNumber = 1) {
 }
 async function navigate(page: Page, path: string) {
   // The real directory link, clicked through the app's delegated navigation guard.
-  const link = page.locator(`a[href="${path}"]`).first();
+  const link = page.locator(`a[href="${path}"]:visible`).first();
   if (await link.count()) await link.click();
   else {
     await page.keyboard.press('Control+k');
@@ -286,7 +286,9 @@ test('dirty close can be cancelled; confirmed close removes originals and saved 
 
 test('browser Back protects dirty work, and expired recovery is removed on reload', async ({ page }) => {
   await page.goto('/tools');
-  await page.getByRole('link', { name: 'PDF Studio', exact: true }).click();
+  const sidebar = page.getByRole('complementary', { name: 'Workspace', exact: true });
+  await sidebar.getByText('Core tools', { exact: true }).click();
+  await sidebar.getByRole('link', { name: 'PDF Editor', exact: true }).click();
   await page
     .getByRole('region', { name: 'PDF Editor tool' })
     .locator('input[type=file]')

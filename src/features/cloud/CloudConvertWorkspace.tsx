@@ -4,7 +4,7 @@ import { commitActiveDocument } from '@/lib/files/document-session';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
 
 import { useState } from 'react';
-import { ic_close, ic_description, ic_transform } from '@/components/icons/paths';
+import { ic_description, ic_transform } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
@@ -19,6 +19,7 @@ import { downloadBlob, sha256Hex } from '@/lib/files/download';
 import { baseName } from '@/lib/utils/format';
 import { postForFile } from './api-client';
 import { FileSummary, UploadNotice, UpgradeNotice, useCloudFile, useUpgradeMessage } from './CloudShared';
+import { CloseDocumentButton } from '@/features/workspace/SourceFileCard';
 
 /**
  * Office ↔ PDF conversions via /api/convert (Gotenberg or CloudConvert on the
@@ -100,15 +101,7 @@ export default function CloudConvertWorkspace({ slug, name, accept }: WorkspaceP
                   </span>
                   <FileSummary file={file} />
                 </span>
-                <button
-                  type="button"
-                  onClick={reset}
-                  aria-label={m.workspace.sourceFile.close}
-                  className="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
-                >
-                  <SvgIcon d={ic_close} size={18} />
-                  <span>{m.workspace.sourceFile.close}</span>
-                </button>
+                <CloseDocumentButton onClick={reset} />
               </div>
             </StudioPanel>
           )}

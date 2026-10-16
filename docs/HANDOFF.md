@@ -1,5 +1,32 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-16 17:30: WORKSPACE SHELL + COMPACT TOOL HEADER (branch `claude/pdf-nova-sidebar-workspace-10196d`)
+
+Owner request: global workspace & sidebar refinement (full text in docs/history/owner-requests.md). Shared-layout changes:
+- **AppShell**: the top bar now spans the full width and carries the logo + sidebar toggle; the sidebar sits under it
+  (fixed `top-16`), so collapsing only slides the navigation away. Sidebar = primary nav (Home, PDF Tools, AI Workspace
+  PRO, Create PDF, Files & Cloud) + collapsible `<details>` "Core tools" in a scrolling middle + Subscription/Account/
+  Settings pinned at the bottom (`src/config/navigation.ts`).
+- **Auto-collapse** (`SidebarControls.tsx`): `SidebarLayout` gets every tool path from the registry; on a tool path the
+  sidebar is collapsed (also in the server HTML). A toggle on a tool page applies to that page only; on ordinary pages
+  the old sessionStorage preference still applies. After an auto-collapse the toggle pulses 3× (`.sidebar-toggle-hint`)
+  until the user uses it once per session (sessionStorage `pdfnow-sidebar-hint`); off for reduced motion.
+- **Tool page**: `ToolHero` → `ToolHeader.tsx` (one compact row with the H1). Breadcrumb, intro and chips moved to the
+  top of `ToolSeoContent` (still server-rendered/indexable). The page passes a server-rendered `ToolIdentity` to
+  `ToolWorkspace` → `ToolIdentityContext` → shared `SourceFileCard`, which shows it left of the file name; CSS
+  `.tool-page:has([data-tool-identity])` then keeps the header row for screen readers only (md+). Tools without a
+  SourceFileCard (merge, image-to-pdf, create, compare, cloud, OCR…) keep the compact header row.
+- `CloseDocumentButton` (+ `.close-document` class) is shared by SourceFileCard, cloud convert/process and OCR.
+- Shadows: `--shadow-sm` token = owner's layered value (both themes); `.tool-card`, `.nh-stages li` and the editor
+  Inspector column (`aside[aria-label="Inspector"], aside[data-inspector]`) use the owner's Google-style shadow.
+
+Tests: typecheck, lint, unit (i18n tests need `--testTimeout=60000` under load), i18n:check, build, e2e subset — see
+the session report. Not deployed yet.
+
+**When the owner says proceed:** review on the preview, then merge this branch into `claude/inspiring-galileo-9g9wm8`
+and deploy with the usual steps (memory file pdf-nova-web.md). Open point: the Inspector column always shows (it holds
+the change summary and Export); hiding it when nothing is selected was not done.
+
 ## ▶ 2026-10-16 14:30: SOCIAL SIGN-IN + CLOUD DRIVES LIVE (`claude/inspiring-galileo-9g9wm8` @ `39c3224` + docs)
 
 Owner request: "make sign in / register easy with Gmail, Microsoft or Facebook; also fix the cloud drive". Code was

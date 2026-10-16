@@ -182,7 +182,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       {file && (
         <div className="mb-4 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-          <div className="max-w-xl min-w-0 flex-1">
+          <div className="max-w-3xl min-w-0 flex-1">
             <SourceFileCard file={file} onRemove={reset} />
           </div>
           {count > 0 && (

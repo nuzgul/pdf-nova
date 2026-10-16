@@ -16,12 +16,12 @@ const nav: DeepPartial<Messages['nav']> = {
     createPdf: 'PDF erstellen',
     // Pricing
     pricing: 'Preise',
-    // Home Dashboard
-    homeDashboard: 'Start-Dashboard',
+    // Home, PDF Tools, AI Workspace
+    home: 'Startseite',
+    pdfTools: 'PDF-Werkzeuge',
+    aiWorkspace: 'KI-Arbeitsbereich',
     // Dashboard
     dashboard: 'Dashboard',
-    // PDF Studio
-    pdfStudio: 'PDF Studio',
     // All Tools
     allTools: 'Alle Werkzeuge',
     // Files & Cloud
@@ -79,22 +79,14 @@ const nav: DeepPartial<Messages['nav']> = {
     account: 'Konto',
     // Workspace
     workspace: 'Arbeitsbereich',
-    // Tools Studio
-    toolsStudio: 'Werkzeug-Studio',
   },
   app: {
-    // STUDIO
-    studio: 'STUDIO',
     // Workspace navigation
     workspaceNav: 'Navigation des Arbeitsbereichs',
     // Core tools
     coreTools: 'Kernwerkzeuge',
-    // Local
-    local: 'Lokal',
-    // Local tools keep files on this device
-    localNote: 'Lokale Werkzeuge belassen Dateien auf diesem Gerät',
-    // Search tools… (⌘K)
-    searchPlaceholder: 'Werkzeuge suchen… (⌘K)',
+    // Search tools…
+    searchPlaceholder: 'Werkzeuge suchen…',
     // Local tools • Files stay on this device
     localStatus: 'Lokale Werkzeuge • Dateien bleiben auf diesem Gerät',
   },

@@ -1,10 +1,11 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, type ComponentType } from 'react';
+import { useEffect, type ComponentType, type ReactNode } from 'react';
 import type { WorkspaceMessages } from '@/i18n/messages/en/workspaces';
 import { WorkspaceMessagesProvider } from '@/i18n/workspace';
 import { recordToolVisit } from '@/lib/preferences/recent-tools';
+import { ToolIdentityContext } from '@/features/workspace/tool-identity';
 import type { WorkspaceKey } from './types';
 import type { WorkspaceProps } from './workspace-props';
 import { WorkspaceSkeleton } from './components/WorkspaceSkeleton';
@@ -83,9 +84,12 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
 export function ToolWorkspace({
   workspace,
   messages,
+  identity,
   ...props
 }: WorkspaceProps & {
   workspace: WorkspaceKey;
+  /** Compact tool identity (server-rendered) for the file toolbar; see features/workspace/tool-identity. */
+  identity?: ReactNode;
   /** This workspace's strings in the page language (undefined on English pages); see i18n/workspace.tsx. */
   messages?: Partial<WorkspaceMessages>;
 }) {
@@ -95,7 +99,9 @@ export function ToolWorkspace({
   if (!Workspace) return null;
   return (
     <WorkspaceMessagesProvider messages={messages}>
-      <Workspace {...props} />
+      <ToolIdentityContext value={identity}>
+        <Workspace {...props} />
+      </ToolIdentityContext>
     </WorkspaceMessagesProvider>
   );
 }

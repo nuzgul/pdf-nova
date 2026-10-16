@@ -795,7 +795,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   return (
     <div className="mx-auto flex w-full flex-col gap-3 px-4 py-4 sm:px-6">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1">
+        {/* Wraps onto its own row before the file bar gets too narrow for the tool name and actions. */}
+        <div className="min-w-[min(100%,30rem)] flex-1">
           <SourceFileCard file={file} onRemove={reset} />
         </div>
         <div className="flex items-center gap-1 rounded-xl bg-surface-container-lowest p-1 shadow-sm">
@@ -1032,8 +1033,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
               </div>
             </div>
 
+            {/* One elevated card holding the Inspector and Export panels (shadow: globals.css). */}
             <aside
-              className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-100px)] lg:overflow-y-auto"
+              data-inspector
+              className="flex min-w-0 flex-col divide-y divide-surface-container rounded-xl bg-surface-container-lowest lg:sticky lg:top-20 lg:max-h-[calc(100dvh-100px)] lg:overflow-y-auto"
               aria-label={t.inspector.title}
             >
               <StudioPanel title={t.inspector.title} icon={ic_tune}>

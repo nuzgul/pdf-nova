@@ -11,7 +11,6 @@ import { ic_add_comment } from './ic/add_comment';
 import { ic_add_to_drive } from './ic/add_to_drive';
 import { ic_admin_panel_settings } from './ic/admin_panel_settings';
 import { ic_analytics } from './ic/analytics';
-import { ic_apps } from './ic/apps';
 import { ic_arrow_downward } from './ic/arrow_downward';
 import { ic_arrow_forward } from './ic/arrow_forward';
 import { ic_arrow_right_alt } from './ic/arrow_right_alt';
@@ -42,7 +41,6 @@ import { ic_circle } from './ic/circle';
 import { ic_cleaning_services } from './ic/cleaning_services';
 import { ic_close } from './ic/close';
 import { ic_cloud } from './ic/cloud';
-import { ic_cloud_done } from './ic/cloud_done';
 import { ic_cloud_off } from './ic/cloud_off';
 import { ic_cloud_sync } from './ic/cloud_sync';
 import { ic_cloud_upload } from './ic/cloud_upload';
@@ -54,6 +52,7 @@ import { ic_compress } from './ic/compress';
 import { ic_construction } from './ic/construction';
 import { ic_content_copy } from './ic/content_copy';
 import { ic_content_cut } from './ic/content_cut';
+import { ic_credit_card } from './ic/credit_card';
 import { ic_crop } from './ic/crop';
 import { ic_csv } from './ic/csv';
 import { ic_dark_mode } from './ic/dark_mode';
@@ -92,6 +91,7 @@ import { ic_fit_screen } from './ic/fit_screen';
 import { ic_fit_width } from './ic/fit_width';
 import { ic_flip_to_back } from './ic/flip_to_back';
 import { ic_flip_to_front } from './ic/flip_to_front';
+import { ic_folder } from './ic/folder';
 import { ic_folder_open } from './ic/folder_open';
 import { ic_folder_zip } from './ic/folder_zip';
 import { ic_format_bold } from './ic/format_bold';
@@ -108,6 +108,7 @@ import { ic_grid_view } from './ic/grid_view';
 import { ic_healing } from './ic/healing';
 import { ic_high_quality } from './ic/high_quality';
 import { ic_history } from './ic/history';
+import { ic_home } from './ic/home';
 import { ic_horizontal_rule } from './ic/horizontal_rule';
 import { ic_image } from './ic/image';
 import { ic_image_search } from './ic/image_search';
@@ -134,7 +135,6 @@ import { ic_memory } from './ic/memory';
 import { ic_menu } from './ic/menu';
 import { ic_menu_book } from './ic/menu_book';
 import { ic_near_me } from './ic/near_me';
-import { ic_neurology } from './ic/neurology';
 import { ic_north } from './ic/north';
 import { ic_north_east } from './ic/north_east';
 import { ic_north_west } from './ic/north_west';
@@ -221,7 +221,6 @@ export const ICON_PATHS = {
   "add_to_drive": ic_add_to_drive,
   "admin_panel_settings": ic_admin_panel_settings,
   "analytics": ic_analytics,
-  "apps": ic_apps,
   "arrow_downward": ic_arrow_downward,
   "arrow_forward": ic_arrow_forward,
   "arrow_right_alt": ic_arrow_right_alt,
@@ -252,7 +251,6 @@ export const ICON_PATHS = {
   "cleaning_services": ic_cleaning_services,
   "close": ic_close,
   "cloud": ic_cloud,
-  "cloud_done": ic_cloud_done,
   "cloud_off": ic_cloud_off,
   "cloud_sync": ic_cloud_sync,
   "cloud_upload": ic_cloud_upload,
@@ -264,6 +262,7 @@ export const ICON_PATHS = {
   "construction": ic_construction,
   "content_copy": ic_content_copy,
   "content_cut": ic_content_cut,
+  "credit_card": ic_credit_card,
   "crop": ic_crop,
   "csv": ic_csv,
   "dark_mode": ic_dark_mode,
@@ -302,6 +301,7 @@ export const ICON_PATHS = {
   "fit_width": ic_fit_width,
   "flip_to_back": ic_flip_to_back,
   "flip_to_front": ic_flip_to_front,
+  "folder": ic_folder,
   "folder_open": ic_folder_open,
   "folder_zip": ic_folder_zip,
   "format_bold": ic_format_bold,
@@ -318,6 +318,7 @@ export const ICON_PATHS = {
   "healing": ic_healing,
   "high_quality": ic_high_quality,
   "history": ic_history,
+  "home": ic_home,
   "horizontal_rule": ic_horizontal_rule,
   "image": ic_image,
   "image_search": ic_image_search,
@@ -344,7 +345,6 @@ export const ICON_PATHS = {
   "menu": ic_menu,
   "menu_book": ic_menu_book,
   "near_me": ic_near_me,
-  "neurology": ic_neurology,
   "north": ic_north,
   "north_east": ic_north_east,
   "north_west": ic_north_west,

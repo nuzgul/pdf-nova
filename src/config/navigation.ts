@@ -36,18 +36,18 @@ export const POPULAR_NAV: NavItem[] = [
   { id: 'imageToPdf', href: '/image-to-pdf' },
 ];
 
-/** App sidebar — "Workspace" section. */
+/** App sidebar — primary navigation (owner's order). */
 export const APP_WORKSPACE_NAV: NavItem[] = [
-  { id: 'homeDashboard', href: '/dashboard', icon: 'grid_view' },
-  { id: 'pdfStudio', href: '/pdf-editor', icon: 'edit_document' },
-  { id: 'aiCopilot', href: '/ask-pdf', icon: 'neurology', pro: true },
-  { id: 'createPdf', href: '/create-pdf', icon: 'dashboard_customize' },
-  { id: 'allTools', href: '/tools', icon: 'apps' },
-  { id: 'filesCloud', href: '/files', icon: 'cloud_done' },
+  { id: 'home', href: '/dashboard', icon: 'home' },
+  { id: 'pdfTools', href: '/tools', icon: 'grid_view' },
+  { id: 'aiWorkspace', href: '/ask-pdf', icon: 'auto_awesome', pro: true },
+  { id: 'createPdf', href: '/create-pdf', icon: 'note_add' },
+  { id: 'filesCloud', href: '/files', icon: 'folder' },
 ];
 
-/** App sidebar — "Tools Studio" quick links (popular tools; internal linking). */
+/** App sidebar — collapsible "Core tools" shortcuts (popular tools; internal linking). */
 export const APP_TOOLS_NAV: NavItem[] = [
+  { id: 'pdfEditor', href: '/pdf-editor', icon: 'edit_document' },
   { id: 'mergePdf', href: '/merge-pdf', icon: 'call_merge' },
   { id: 'splitPdf', href: '/split-pdf', icon: 'call_split' },
   { id: 'compressPdf', href: '/compress-pdf', icon: 'compress' },
@@ -57,10 +57,10 @@ export const APP_TOOLS_NAV: NavItem[] = [
   { id: 'cropPdf', href: '/crop-pdf', icon: 'crop' },
 ];
 
-/** App sidebar — "Account" section. */
+/** App sidebar — bottom section, always visible. */
 export const APP_ACCOUNT_NAV: NavItem[] = [
+  { id: 'subscription', href: '/pricing', icon: 'credit_card' },
   { id: 'account', href: '/account', icon: 'account_circle' },
-  { id: 'subscription', href: '/pricing', icon: 'workspace_premium' },
   { id: 'settings', href: '/settings', icon: 'settings' },
 ];
 
