@@ -83,7 +83,7 @@ const sections: LegalSection[] = [
             the PDF NOVA server, which forwards them to an AI model provider (Cloudflare Workers AI, or Groq
             when enabled). The whole file is not sent. The app asks for your consent first; you can withdraw
             it in Settings. We do not keep the text, questions or answers. On the website, AI features (when
-            available) send extracted text, the file name and your question to Anthropic.
+            available) send extracted text, the file name and your question to our AI provider, Groq.
           </li>
           <li>
             <strong>Cloud conversion</strong> (for example Word, Excel or PowerPoint to and from PDF when the

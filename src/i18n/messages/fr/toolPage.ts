@@ -19,7 +19,7 @@ const toolPage: DeepPartial<Messages['toolPage']> = {
   privacyLocalTitle: 'Traitement sur votre appareil',
   privacyOtherTitle: 'Comment vos fichiers sont traités',
   privacy: {
-    ai: 'Le texte du document, le nom du fichier et vos questions sont transmis par PDF NOVA à Anthropic pour générer la réponse. Le PDF d’origine reste dans votre navigateur. PDF NOVA n’enregistre pas ce contenu dans une base de données ni dans les journaux de l’application ; le prestataire applique ses propres conditions de conservation et d’utilisation des données.',
+    ai: 'Le texte du document, le nom du fichier et vos questions sont transmis par PDF NOVA à Groq pour générer la réponse. Le PDF d’origine reste dans votre navigateur. PDF NOVA n’enregistre pas ce contenu dans une base de données ni dans les journaux de l’application ; le prestataire applique ses propres conditions de conservation et d’utilisation des données.',
     pdfToWord:
       'Le convertisseur intégré au navigateur traite votre PDF sur votre appareil, sans l’envoyer. Si le moteur cloud optionnel est disponible et que vous le choisissez, votre fichier est envoyé au prestataire de conversion configuré, qui applique ses propres conditions de conservation.',
     local:

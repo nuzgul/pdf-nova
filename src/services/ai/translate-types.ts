@@ -90,7 +90,7 @@ export interface TranslateResponseBody {
 export const TRANSLATE_LIMITS = {
   /** Characters per request, so one answer fits the output limit; the client batches below this. */
   requestChars: 16_000,
-  /** The client's batch size. */
-  batchChars: 12_000,
+  /** The client's batch size (small enough for Groq's per-minute token limit on its free plan). */
+  batchChars: 6_000,
   items: 40,
 } as const;

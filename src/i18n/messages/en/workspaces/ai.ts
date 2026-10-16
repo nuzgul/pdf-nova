@@ -27,7 +27,7 @@ const ai = {
     } as Plural,
     /** Disclosure under the list: what is sent to the AI provider. Keep exact. */
     privacy:
-      'The text is extracted in your browser. Only that text — not the file — is sent to our AI provider (Anthropic) to answer your request.',
+      'The text is extracted in your browser. Only that text — not the file — is sent to our AI provider (Groq) to answer your request.',
   },
 
   /** Notices above the conversation. */

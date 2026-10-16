@@ -42,8 +42,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Your document stays yours
         title: 'Ihr Dokument bleibt Ihres',
-        // Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
-        body: 'Der Text wird in Ihrem Browser extrahiert und über PDF NOVA an Anthropic gesendet, um Ihre Anfrage zu beantworten. Das ursprüngliche PDF wird nicht an den KI-Dienst hochgeladen.',
+        // Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
+        body: 'Der Text wird in Ihrem Browser extrahiert und über PDF NOVA an Groq gesendet, um Ihre Anfrage zu beantworten. Das ursprüngliche PDF wird nicht an den KI-Dienst hochgeladen.',
       },
       {
         // Faster than scrolling
@@ -56,8 +56,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // What happens to my document?
         q: 'Was geschieht mit meinem Dokument?',
-        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
-        a: 'Der Text Ihres PDFs, sein Dateiname und Ihre Fragen werden über PDF NOVA an Anthropic gesendet, um eine Antwort zu erzeugen. PDF NOVA speichert diese Inhalte weder in einer Datenbank noch in Anwendungsprotokollen. Der Anbieter verarbeitet übermittelte Daten gemäß seinen eigenen Bedingungen zu Aufbewahrung und Datennutzung.',
+        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
+        a: 'Der Text Ihres PDFs, sein Dateiname und Ihre Fragen werden über PDF NOVA an Groq gesendet, um eine Antwort zu erzeugen. PDF NOVA speichert diese Inhalte weder in einer Datenbank noch in Anwendungsprotokollen. Der Anbieter verarbeitet übermittelte Daten gemäß seinen eigenen Bedingungen zu Aufbewahrung und Datennutzung.',
       },
       {
         // Can the AI make mistakes?
@@ -110,8 +110,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Your document stays yours
         title: 'Ihr Dokument bleibt Ihres',
-        // Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
-        body: 'Der Text wird in Ihrem Browser extrahiert und über PDF NOVA an Anthropic gesendet, um Ihre Anfrage zu beantworten. Das ursprüngliche PDF wird nicht an den KI-Dienst hochgeladen.',
+        // Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
+        body: 'Der Text wird in Ihrem Browser extrahiert und über PDF NOVA an Groq gesendet, um Ihre Anfrage zu beantworten. Das ursprüngliche PDF wird nicht an den KI-Dienst hochgeladen.',
       },
       {
         // Compare at a glance
@@ -124,8 +124,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // What happens to my document?
         q: 'Was geschieht mit meinem Dokument?',
-        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
-        a: 'Der Text Ihres PDFs, sein Dateiname und Ihre Fragen werden über PDF NOVA an Anthropic gesendet, um eine Antwort zu erzeugen. PDF NOVA speichert diese Inhalte weder in einer Datenbank noch in Anwendungsprotokollen. Der Anbieter verarbeitet übermittelte Daten gemäß seinen eigenen Bedingungen zu Aufbewahrung und Datennutzung.',
+        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
+        a: 'Der Text Ihres PDFs, sein Dateiname und Ihre Fragen werden über PDF NOVA an Groq gesendet, um eine Antwort zu erzeugen. PDF NOVA speichert diese Inhalte weder in einer Datenbank noch in Anwendungsprotokollen. Der Anbieter verarbeitet übermittelte Daten gemäß seinen eigenen Bedingungen zu Aufbewahrung und Datennutzung.',
       },
       {
         // Can the AI make mistakes?
@@ -172,8 +172,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Your document stays yours
         title: 'Ihr Dokument bleibt Ihres',
-        // Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
-        body: 'Der Text wird in Ihrem Browser extrahiert und über PDF NOVA an Anthropic gesendet, um Ihre Anfrage zu beantworten. Das ursprüngliche PDF wird nicht an den KI-Dienst hochgeladen.',
+        // Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
+        body: 'Der Text wird in Ihrem Browser extrahiert und über PDF NOVA an Groq gesendet, um Ihre Anfrage zu beantworten. Das ursprüngliche PDF wird nicht an den KI-Dienst hochgeladen.',
       },
       {
         // Overview and key details
@@ -186,8 +186,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // What happens to my document?
         q: 'Was geschieht mit meinem Dokument?',
-        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
-        a: 'Der Text Ihres PDFs, sein Dateiname und Ihre Fragen werden über PDF NOVA an Anthropic gesendet, um eine Antwort zu erzeugen. PDF NOVA speichert diese Inhalte weder in einer Datenbank noch in Anwendungsprotokollen. Der Anbieter verarbeitet übermittelte Daten gemäß seinen eigenen Bedingungen zu Aufbewahrung und Datennutzung.',
+        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
+        a: 'Der Text Ihres PDFs, sein Dateiname und Ihre Fragen werden über PDF NOVA an Groq gesendet, um eine Antwort zu erzeugen. PDF NOVA speichert diese Inhalte weder in einer Datenbank noch in Anwendungsprotokollen. Der Anbieter verarbeitet übermittelte Daten gemäß seinen eigenen Bedingungen zu Aufbewahrung und Datennutzung.',
       },
       {
         // Can the AI make mistakes?
@@ -234,8 +234,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Your document stays yours
         title: 'Ihr Dokument bleibt Ihres',
-        // Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
-        body: 'Der Text wird in Ihrem Browser extrahiert und über PDF NOVA an Anthropic gesendet, um Ihre Anfrage zu beantworten. Das ursprüngliche PDF wird nicht an den KI-Dienst hochgeladen.',
+        // Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
+        body: 'Der Text wird in Ihrem Browser extrahiert und über PDF NOVA an Groq gesendet, um Ihre Anfrage zu beantworten. Das ursprüngliche PDF wird nicht an den KI-Dienst hochgeladen.',
       },
       {
         // Side-by-side review
@@ -254,8 +254,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // What happens to my document?
         q: 'Was geschieht mit meinem Dokument?',
-        // The text of your PDF is read in your browser and sent in parts through PDF NOVA to Anthropic to translate it; the file itself and its name are not sent. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
-        a: 'Der Text Ihres PDFs wird in Ihrem Browser gelesen und in Teilen über PDF NOVA an Anthropic gesendet, um ihn zu übersetzen; die Datei selbst und ihr Name werden nicht gesendet. PDF NOVA speichert diese Inhalte weder in einer Datenbank noch in Anwendungsprotokollen. Der Anbieter verarbeitet übermittelte Daten gemäß seinen eigenen Bedingungen zu Aufbewahrung und Datennutzung.',
+        // The text of your PDF is read in your browser and sent in parts through PDF NOVA to Groq to translate it; the file itself and its name are not sent. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
+        a: 'Der Text Ihres PDFs wird in Ihrem Browser gelesen und in Teilen über PDF NOVA an Groq gesendet, um ihn zu übersetzen; die Datei selbst und ihr Name werden nicht gesendet. PDF NOVA speichert diese Inhalte weder in einer Datenbank noch in Anwendungsprotokollen. Der Anbieter verarbeitet übermittelte Daten gemäß seinen eigenen Bedingungen zu Aufbewahrung und Datennutzung.',
       },
       {
         // Is the page layout kept?
@@ -308,8 +308,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Your document stays yours
         title: 'Ihr Dokument bleibt Ihres',
-        // Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
-        body: 'Der Text wird in Ihrem Browser extrahiert und über PDF NOVA an Anthropic gesendet, um Ihre Anfrage zu beantworten. Das ursprüngliche PDF wird nicht an den KI-Dienst hochgeladen.',
+        // Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
+        body: 'Der Text wird in Ihrem Browser extrahiert und über PDF NOVA an Groq gesendet, um Ihre Anfrage zu beantworten. Das ursprüngliche PDF wird nicht an den KI-Dienst hochgeladen.',
       },
       {
         // Questions for review
@@ -322,8 +322,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // What happens to my document?
         q: 'Was geschieht mit meinem Dokument?',
-        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
-        a: 'Der Text Ihres PDFs, sein Dateiname und Ihre Fragen werden über PDF NOVA an Anthropic gesendet, um eine Antwort zu erzeugen. PDF NOVA speichert diese Inhalte weder in einer Datenbank noch in Anwendungsprotokollen. Der Anbieter verarbeitet übermittelte Daten gemäß seinen eigenen Bedingungen zu Aufbewahrung und Datennutzung.',
+        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
+        a: 'Der Text Ihres PDFs, sein Dateiname und Ihre Fragen werden über PDF NOVA an Groq gesendet, um eine Antwort zu erzeugen. PDF NOVA speichert diese Inhalte weder in einer Datenbank noch in Anwendungsprotokollen. Der Anbieter verarbeitet übermittelte Daten gemäß seinen eigenen Bedingungen zu Aufbewahrung und Datennutzung.',
       },
       {
         // Can the AI make mistakes?

@@ -1,6 +1,6 @@
 import { getTool } from '@/features/tools/registry';
 import { EntitlementService } from '@/lib/entitlements/service';
-import { isAiConfigured, runDocumentTask } from '@/services/ai/anthropic';
+import { isAiConfigured, runDocumentTask } from '@/services/ai/provider';
 import type { AiResponseBody } from '@/services/ai/types';
 import { parseAiRequest } from '@/services/ai/validate';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';

@@ -42,8 +42,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Your document stays yours
         title: 'يبقى مستندك ملكك',
-        // Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
-        body: 'يُستخرَج النص في متصفحك ويُرسَل إلى Anthropic عبر PDF NOVA للرد على طلبك. لا يتم رفع ملف PDF الأصلي إلى خدمة الذكاء الاصطناعي.',
+        // Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
+        body: 'يُستخرَج النص في متصفحك ويُرسَل إلى Groq عبر PDF NOVA للرد على طلبك. لا يتم رفع ملف PDF الأصلي إلى خدمة الذكاء الاصطناعي.',
       },
       {
         // Faster than scrolling
@@ -56,8 +56,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // What happens to my document?
         q: 'ماذا يحدث لمستندي؟',
-        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
-        a: 'يُرسَل نص ملف PDF واسم الملف وأسئلتك عبر PDF NOVA إلى Anthropic لإنشاء الرد. لا يحفظ PDF NOVA هذا المحتوى في قاعدة بيانات أو في سجلات التطبيق. ويتعامل المزوّد مع البيانات المرسَلة وفق شروطه الخاصة للاحتفاظ بالبيانات واستخدامها.',
+        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
+        a: 'يُرسَل نص ملف PDF واسم الملف وأسئلتك عبر PDF NOVA إلى Groq لإنشاء الرد. لا يحفظ PDF NOVA هذا المحتوى في قاعدة بيانات أو في سجلات التطبيق. ويتعامل المزوّد مع البيانات المرسَلة وفق شروطه الخاصة للاحتفاظ بالبيانات واستخدامها.',
       },
       {
         // Can the AI make mistakes?
@@ -110,8 +110,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Your document stays yours
         title: 'يبقى مستندك ملكك',
-        // Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
-        body: 'يُستخرَج النص في متصفحك ويُرسَل إلى Anthropic عبر PDF NOVA للرد على طلبك. لا يتم رفع ملف PDF الأصلي إلى خدمة الذكاء الاصطناعي.',
+        // Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
+        body: 'يُستخرَج النص في متصفحك ويُرسَل إلى Groq عبر PDF NOVA للرد على طلبك. لا يتم رفع ملف PDF الأصلي إلى خدمة الذكاء الاصطناعي.',
       },
       {
         // Compare at a glance
@@ -124,8 +124,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // What happens to my document?
         q: 'ماذا يحدث لمستندي؟',
-        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
-        a: 'يُرسَل نص ملف PDF واسم الملف وأسئلتك عبر PDF NOVA إلى Anthropic لإنشاء الرد. لا يحفظ PDF NOVA هذا المحتوى في قاعدة بيانات أو في سجلات التطبيق. ويتعامل المزوّد مع البيانات المرسَلة وفق شروطه الخاصة للاحتفاظ بالبيانات واستخدامها.',
+        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
+        a: 'يُرسَل نص ملف PDF واسم الملف وأسئلتك عبر PDF NOVA إلى Groq لإنشاء الرد. لا يحفظ PDF NOVA هذا المحتوى في قاعدة بيانات أو في سجلات التطبيق. ويتعامل المزوّد مع البيانات المرسَلة وفق شروطه الخاصة للاحتفاظ بالبيانات واستخدامها.',
       },
       {
         // Can the AI make mistakes?
@@ -172,8 +172,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Your document stays yours
         title: 'يبقى مستندك ملكك',
-        // Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
-        body: 'يُستخرَج النص في متصفحك ويُرسَل إلى Anthropic عبر PDF NOVA للرد على طلبك. لا يتم رفع ملف PDF الأصلي إلى خدمة الذكاء الاصطناعي.',
+        // Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
+        body: 'يُستخرَج النص في متصفحك ويُرسَل إلى Groq عبر PDF NOVA للرد على طلبك. لا يتم رفع ملف PDF الأصلي إلى خدمة الذكاء الاصطناعي.',
       },
       {
         // Overview and key details
@@ -186,8 +186,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // What happens to my document?
         q: 'ماذا يحدث لمستندي؟',
-        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
-        a: 'يُرسَل نص ملف PDF واسم الملف وأسئلتك عبر PDF NOVA إلى Anthropic لإنشاء الرد. لا يحفظ PDF NOVA هذا المحتوى في قاعدة بيانات أو في سجلات التطبيق. ويتعامل المزوّد مع البيانات المرسَلة وفق شروطه الخاصة للاحتفاظ بالبيانات واستخدامها.',
+        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
+        a: 'يُرسَل نص ملف PDF واسم الملف وأسئلتك عبر PDF NOVA إلى Groq لإنشاء الرد. لا يحفظ PDF NOVA هذا المحتوى في قاعدة بيانات أو في سجلات التطبيق. ويتعامل المزوّد مع البيانات المرسَلة وفق شروطه الخاصة للاحتفاظ بالبيانات واستخدامها.',
       },
       {
         // Can the AI make mistakes?
@@ -234,8 +234,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Your document stays yours
         title: 'يبقى مستندك ملكك',
-        // Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
-        body: 'يُستخرَج النص في متصفحك ويُرسَل إلى Anthropic عبر PDF NOVA للرد على طلبك. لا يتم رفع ملف PDF الأصلي إلى خدمة الذكاء الاصطناعي.',
+        // Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
+        body: 'يُستخرَج النص في متصفحك ويُرسَل إلى Groq عبر PDF NOVA للرد على طلبك. لا يتم رفع ملف PDF الأصلي إلى خدمة الذكاء الاصطناعي.',
       },
       {
         // Side-by-side review
@@ -254,8 +254,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // What happens to my document?
         q: 'ماذا يحدث لمستندي؟',
-        // The text of your PDF is read in your browser and sent in parts through PDF NOVA to Anthropic to translate it; the file itself and its name are not sent. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
-        a: 'تُقرأ نصوص ملف PDF في متصفحك وتُرسَل على أجزاء عبر PDF NOVA إلى Anthropic لترجمتها؛ أما الملف نفسه واسمه فلا يُرسَلان. لا يحفظ PDF NOVA هذا المحتوى في قاعدة بيانات أو في سجلات التطبيق. ويتعامل المزوّد مع البيانات المرسَلة وفق شروطه الخاصة للاحتفاظ بالبيانات واستخدامها.',
+        // The text of your PDF is read in your browser and sent in parts through PDF NOVA to Groq to translate it; the file itself and its name are not sent. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
+        a: 'تُقرأ نصوص ملف PDF في متصفحك وتُرسَل على أجزاء عبر PDF NOVA إلى Groq لترجمتها؛ أما الملف نفسه واسمه فلا يُرسَلان. لا يحفظ PDF NOVA هذا المحتوى في قاعدة بيانات أو في سجلات التطبيق. ويتعامل المزوّد مع البيانات المرسَلة وفق شروطه الخاصة للاحتفاظ بالبيانات واستخدامها.',
       },
       {
         // Is the page layout kept?
@@ -308,8 +308,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Your document stays yours
         title: 'يبقى مستندك ملكك',
-        // Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
-        body: 'يُستخرَج النص في متصفحك ويُرسَل إلى Anthropic عبر PDF NOVA للرد على طلبك. لا يتم رفع ملف PDF الأصلي إلى خدمة الذكاء الاصطناعي.',
+        // Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.
+        body: 'يُستخرَج النص في متصفحك ويُرسَل إلى Groq عبر PDF NOVA للرد على طلبك. لا يتم رفع ملف PDF الأصلي إلى خدمة الذكاء الاصطناعي.',
       },
       {
         // Questions for review
@@ -322,8 +322,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // What happens to my document?
         q: 'ماذا يحدث لمستندي؟',
-        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
-        a: 'يُرسَل نص ملف PDF واسم الملف وأسئلتك عبر PDF NOVA إلى Anthropic لإنشاء الرد. لا يحفظ PDF NOVA هذا المحتوى في قاعدة بيانات أو في سجلات التطبيق. ويتعامل المزوّد مع البيانات المرسَلة وفق شروطه الخاصة للاحتفاظ بالبيانات واستخدامها.',
+        // The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.
+        a: 'يُرسَل نص ملف PDF واسم الملف وأسئلتك عبر PDF NOVA إلى Groq لإنشاء الرد. لا يحفظ PDF NOVA هذا المحتوى في قاعدة بيانات أو في سجلات التطبيق. ويتعامل المزوّد مع البيانات المرسَلة وفق شروطه الخاصة للاحتفاظ بالبيانات واستخدامها.',
       },
       {
         // Can the AI make mistakes?

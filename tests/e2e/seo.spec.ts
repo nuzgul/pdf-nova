@@ -187,7 +187,8 @@ for (const path of ['/translate-pdf', '/pdf-to-pdfa']) {
     );
     // With an AI key the page is available to Pro visitors, or to Pro accounts when accounts are on.
     test.skip(
-      path === '/translate-pdf' && Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
+      path === '/translate-pdf' &&
+        Boolean((process.env.ANTHROPIC_API_KEY || process.env.GROQ_API_KEY)?.trim()),
       'AI provider configured',
     );
     const result = await readPage(request, page, path);

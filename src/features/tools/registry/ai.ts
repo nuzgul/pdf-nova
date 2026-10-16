@@ -10,12 +10,12 @@ const benefitCitations: ToolBenefit = {
 const benefitAiPrivacy: ToolBenefit = {
   icon: 'shield_lock',
   title: 'Your document stays yours',
-  body: 'Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
+  body: 'Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
 };
 
 const faqAiData: ToolFaq = {
   q: 'What happens to my document?',
-  a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
+  a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
 };
 
 const faqAiAccuracy: ToolFaq = {
@@ -202,7 +202,7 @@ export const aiTools: ToolDefinition[] = [
     faqs: [
       {
         q: 'What happens to my document?',
-        a: 'The text of your PDF is read in your browser and sent in parts through PDF NOVA to Anthropic to translate it; the file itself and its name are not sent. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
+        a: 'The text of your PDF is read in your browser and sent in parts through PDF NOVA to Groq to translate it; the file itself and its name are not sent. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
       },
       {
         q: 'Is the page layout kept?',

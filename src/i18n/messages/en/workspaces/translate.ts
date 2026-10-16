@@ -53,7 +53,7 @@ const translate = {
     characters: { one: '{count} character', other: '{count} characters' } as Plural,
     /** Disclosure under the settings: what is sent to the AI provider, and the limits. Keep exact. */
     privacy:
-      'The text is read in your browser. Only that text — not the file — is sent to our AI provider (Anthropic) to translate it. Headings, paragraphs and lists are kept; the page layout, pictures and tables are not recreated. Machine translation can be wrong: have important documents checked by a qualified translator.',
+      'The text is read in your browser. Only that text — not the file — is sent to our AI provider (Groq) to translate it. Headings, paragraphs and lists are kept; the page layout, pictures and tables are not recreated. Machine translation can be wrong: have important documents checked by a qualified translator.',
   },
 
   /** Notices above the review. */

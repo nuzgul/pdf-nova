@@ -64,9 +64,9 @@ const translate: DeepPartial<WorkspaceMessages['translate']> = {
       // other: {count} characters
       other: '{count} caracteres',
     },
-    // The text is read in your browser. Only that text — not the file — is sent to our AI provider (Anthropic) to translate it. Headings, paragraphs and lists are kept; the page layout, pictures and tables are not recreated. Machine translation can be wrong: have important documents checked by a qualified translator.
+    // The text is read in your browser. Only that text — not the file — is sent to our AI provider (Groq) to translate it. Headings, paragraphs and lists are kept; the page layout, pictures and tables are not recreated. Machine translation can be wrong: have important documents checked by a qualified translator.
     privacy:
-      'El texto se lee en su navegador. Solo ese texto —no el archivo— se envía a nuestro proveedor de IA (Anthropic) para traducirlo. Se conservan los encabezados, los párrafos y las listas; no se recrean el diseño de página, las imágenes ni las tablas. La traducción automática puede contener errores: haga revisar los documentos importantes por un traductor cualificado.',
+      'El texto se lee en su navegador. Solo ese texto —no el archivo— se envía a nuestro proveedor de IA (Groq) para traducirlo. Se conservan los encabezados, los párrafos y las listas; no se recrean el diseño de página, las imágenes ni las tablas. La traducción automática puede contener errores: haga revisar los documentos importantes por un traductor cualificado.',
   },
   notices: {
     // {message} The pages already translated are kept — select “Continue translating” to finish.

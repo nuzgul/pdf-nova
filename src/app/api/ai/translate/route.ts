@@ -1,6 +1,6 @@
 import { getTool } from '@/features/tools/registry';
 import { EntitlementService } from '@/lib/entitlements/service';
-import { isAiConfigured, translateItems } from '@/services/ai/anthropic';
+import { isAiConfigured, translateItems } from '@/services/ai/provider';
 import { parseTranslateRequest } from '@/services/ai/validate';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';

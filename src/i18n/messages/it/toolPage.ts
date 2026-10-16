@@ -33,8 +33,8 @@ const toolPage: DeepPartial<Messages['toolPage']> = {
   // How your files are handled
   privacyOtherTitle: 'Come vengono gestiti i tuoi file',
   privacy: {
-    // Document text, the file name and your questions are sent through PDF NOVA to Anthropic to generate the response. The original PDF stays in your browser. PDF NOVA does not save this content to a database or application logs; the provider has its own retention and data-use terms.
-    ai: 'Il testo del documento, il nome del file e le tue domande vengono inviati tramite PDF NOVA ad Anthropic per generare la risposta. Il PDF originale resta nel tuo browser. PDF NOVA non salva questo contenuto in un database né nei log dell’applicazione; il fornitore ha propri termini di conservazione e di utilizzo dei dati.',
+    // Document text, the file name and your questions are sent through PDF NOVA to Groq to generate the response. The original PDF stays in your browser. PDF NOVA does not save this content to a database or application logs; the provider has its own retention and data-use terms.
+    ai: 'Il testo del documento, il nome del file e le tue domande vengono inviati tramite PDF NOVA ad Groq per generare la risposta. Il PDF originale resta nel tuo browser. PDF NOVA non salva questo contenuto in un database né nei log dell’applicazione; il fornitore ha propri termini di conservazione e di utilizzo dei dati.',
     // The in-browser converter processes your PDF on your device without uploading it. If the optional cloud engine is available and you choose it, your file is sent to the configured conversion provider, which has its own retention terms.
     pdfToWord:
       'Il convertitore nel browser elabora il tuo PDF sul tuo dispositivo senza caricarlo. Se il motore cloud opzionale è disponibile e lo scegli, il file viene inviato al fornitore di conversione configurato, che ha propri termini di conservazione.',

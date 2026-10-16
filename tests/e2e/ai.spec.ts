@@ -4,9 +4,12 @@ import type { AiRequestBody, AiResponseBody } from '../../src/services/ai/types'
 
 // Ask PDF, Ask Across PDFs, Summarize and Study guide. The pages show these tools when the AI provider is
 // configured and either the visitor plan includes them or accounts exist (a Pro account unlocks them).
-// Build AND run with ANTHROPIC_API_KEY (any value) and AUTH_SECRET (the Playwright config sets one for the
+// Build AND run with ANTHROPIC_API_KEY or GROQ_API_KEY (any value) and AUTH_SECRET (the Playwright config sets one for the
 // server; the build needs it too). The provider is replaced at the network boundary: no key is used.
-test.skip(!process.env.ANTHROPIC_API_KEY, 'AI tools need a build with ANTHROPIC_API_KEY');
+test.skip(
+  !(process.env.ANTHROPIC_API_KEY || process.env.GROQ_API_KEY),
+  'AI tools need a build with an AI key',
+);
 
 const anonymousPlan = process.env.ANONYMOUS_PLAN ?? 'free';
 

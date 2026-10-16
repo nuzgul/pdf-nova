@@ -346,21 +346,26 @@ unverified without a configured, entitled provider; fixed-format routes do not i
 | Repair PDF  | 🟡     | Local       | pdf-lib (sequential object parser), own diagnosis  | Unit `pdf/repair.test` (6: wrong offsets, cut-off classic + object-stream files, junk header, lost page list, unrecoverable); e2e `repair.spec` (2, output re-read by strict pdf-lib and pdf.js). Also beat native qpdf on 90–97 % truncations of a LibreOffice PDF | Missing content can’t be recreated. If the page list is lost, pages are recovered in file order and bookmarks/forms are dropped. Damaged content streams inside a page are not rewritten.                                                 |
 | Redact PDF  | ✅     | Local       | pdf.js (render + text geometry), pdf-lib (rebuild) | Unit `redact/find.test` (6), `pdf/redact.test` (3); e2e `redact.spec` (2): text gone from redacted page and file bytes, pixels black under marks, untouched pages keep text, leftover-term warning                                                                  | Redacted pages become images (their other text is no longer selectable; OCR PDF can restore searchability). Search needs a text layer (draw boxes on scans). Bookmarks, attachments, forms and scripts are dropped from the whole output. |
 
-## AI (need `ANTHROPIC_API_KEY`; Pro accounts only — owner, 2026-10-16)
+## AI (need `GROQ_API_KEY` or `ANTHROPIC_API_KEY`; Pro accounts only — owner, 2026-10-16)
 
-Pages show these tools when the key is set and accounts are on (or the visitor plan includes them); a visitor
-without Pro sees "This tool is part of the PDF NOVA Pro plan" + See plans / Sign in before choosing a file, and
-`/api/ai*` answers 402. Models: `claude-sonnet-5-5` (Ask, Ask Across, Summarize, Study guide; server-side refusal
-fallback) and `claude-haiku-5-5` (Translate; no fallback on Haiku); `AI_MODEL` overrides both. Rebuild after
-setting the key (pages are pre-rendered). Unit `requests.test` checks the model and parameters per tool.
+Engine: Claude when `ANTHROPIC_API_KEY` is set (`claude-sonnet-5-5` for Ask/Ask Across/Summarize/Study guide with
+native page citations and refusal fallback, `claude-haiku-5-5` for Translate; `AI_MODEL` overrides), otherwise
+Groq (`openai/gpt-oss-120b`, strict JSON output; page citations come back in the JSON and are kept only when the
+cited page was sent; `GROQ_MODEL` overrides) — owner's choice while AI has no paying users
+(`src/services/ai/provider.ts`). Groq's free plan limits tokens per minute: requests above the limit fail as "too
+long", short limits are waited out up to twice, so only short documents work on that plan; Translate sends 6,000-
+character batches. Pages show these tools when a key is set and accounts are on (or the visitor plan includes them); a
+visitor without Pro sees "This tool is part of the PDF NOVA Pro plan" + See plans / Sign in before choosing a file,
+and `/api/ai*` answers 402. Rebuild after setting a key (pages are pre-rendered). Unit `requests.test` (Claude
+parameters) and `groq.test` (request, citations, limits, engine choice).
 
-| Tool            | Status | Local/Cloud      | Library/Provider                      | Tests                                                                                                                        | Known limitation                                                                        |
-| --------------- | ------ | ---------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Ask PDF         | ☁      | Text sent to API | Claude Sonnet 5.5, per-page citations | Unit `ai`, `requests`; e2e `ai.spec` (question, citation → quoted source, follow-up with history; Free visitor notice + 402) | Scans need OCR first (only extracted text is sent).                                     |
-| Ask Across PDFs | ☁      | Text sent to API | Claude Sonnet 5.5                     | e2e `ai.spec` (two documents sent, citation names the document)                                                              | Up to 5 PDFs.                                                                           |
-| Summarize PDF   | ☁      | Text sent to API | Claude Sonnet 5.5                     | e2e `ai.spec` (result, citation, `.md` download)                                                                             | Long documents are rejected rather than silently truncated.                             |
-| AI Study Guide  | ☁      | Text sent to API | Claude Sonnet 5.5                     | e2e `ai.spec` (as Summarize)                                                                                                 | —                                                                                       |
-| Translate PDF   | ☁      | Text sent to API | Claude Haiku 5.5, structured JSON     | Unit `translate` (5), `markup` (3), `requests`; e2e `translate.spec` (2) with the provider replaced at the network boundary  | Layout, pictures and tables are not recreated (Word/text export). Scans need OCR first. |
+| Tool            | Status | Local/Cloud      | Library/Provider                   | Tests                                                                                                                        | Known limitation                                                                        |
+| --------------- | ------ | ---------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Ask PDF         | ☁      | Text sent to API | Groq or Claude, per-page citations | Unit `ai`, `requests`; e2e `ai.spec` (question, citation → quoted source, follow-up with history; Free visitor notice + 402) | Scans need OCR first (only extracted text is sent).                                     |
+| Ask Across PDFs | ☁      | Text sent to API | Groq or Claude                     | e2e `ai.spec` (two documents sent, citation names the document)                                                              | Up to 5 PDFs.                                                                           |
+| Summarize PDF   | ☁      | Text sent to API | Groq or Claude                     | e2e `ai.spec` (result, citation, `.md` download)                                                                             | Long documents are rejected rather than silently truncated.                             |
+| AI Study Guide  | ☁      | Text sent to API | Groq or Claude                     | e2e `ai.spec` (as Summarize)                                                                                                 | —                                                                                       |
+| Translate PDF   | ☁      | Text sent to API | Groq or Claude, structured JSON    | Unit `translate` (5), `markup` (3), `requests`; e2e `translate.spec` (2) with the provider replaced at the network boundary  | Layout, pictures and tables are not recreated (Word/text export). Scans need OCR first. |
 
 ## Other requested tools
 

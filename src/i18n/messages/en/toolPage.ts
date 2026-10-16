@@ -26,7 +26,7 @@ const toolPage = {
   privacyOtherTitle: 'How your files are handled',
   /** Privacy box text by processing route. Keep every caveat — this is what users rely on. */
   privacy: {
-    ai: 'Document text, the file name and your questions are sent through PDF NOVA to Anthropic to generate the response. The original PDF stays in your browser. PDF NOVA does not save this content to a database or application logs; the provider has its own retention and data-use terms.',
+    ai: 'Document text, the file name and your questions are sent through PDF NOVA to Groq to generate the response. The original PDF stays in your browser. PDF NOVA does not save this content to a database or application logs; the provider has its own retention and data-use terms.',
     pdfToWord:
       'The in-browser converter processes your PDF on your device without uploading it. If the optional cloud engine is available and you choose it, your file is sent to the configured conversion provider, which has its own retention terms.',
     local:

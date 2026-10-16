@@ -46,9 +46,9 @@ const ai: DeepPartial<WorkspaceMessages['ai']> = {
       // other: This tool accepts up to {count} PDFs.
       other: 'تقبل هذه الأداة حتى {count} ملف PDF.',
     },
-    // The text is extracted in your browser. Only that text — not the file — is sent to our AI provider (Anthropic) to answer your request.
+    // The text is extracted in your browser. Only that text — not the file — is sent to our AI provider (Groq) to answer your request.
     privacy:
-      'يُستخرج النص في متصفحك. لا يُرسل إلى مزوّد الذكاء الاصطناعي لدينا (Anthropic) إلا ذلك النص — وليس الملف — للإجابة عن طلبك.',
+      'يُستخرج النص في متصفحك. لا يُرسل إلى مزوّد الذكاء الاصطناعي لدينا (Groq) إلا ذلك النص — وليس الملف — للإجابة عن طلبك.',
   },
   notices: {
     // No text was found in this PDF. If it is a scan, run OCR PDF first.

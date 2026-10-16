@@ -14,7 +14,7 @@ export function getCapabilities(): Record<BackendCapability, boolean> {
     conversion: Boolean(
       env.GOTENBERG_URL || resolveSoffice(env.LIBREOFFICE_PATH) || env.CLOUDCONVERT_API_KEY,
     ),
-    ai: Boolean(env.ANTHROPIC_API_KEY),
+    ai: Boolean(env.ANTHROPIC_API_KEY || env.GROQ_API_KEY),
     ocr: Boolean(env.PROCESSING_SERVICE_URL),
     'pdf-security': Boolean(env.PROCESSING_SERVICE_URL),
     repair: Boolean(env.PROCESSING_SERVICE_URL),

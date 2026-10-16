@@ -22,6 +22,9 @@ export interface ServerEnv {
   // AI
   ANTHROPIC_API_KEY?: string;
   AI_MODEL?: string;
+  /** Used when ANTHROPIC_API_KEY is not set (src/services/ai/groq.ts). */
+  GROQ_API_KEY?: string;
+  GROQ_MODEL?: string;
   // Temporary file storage for cloud jobs
   TEMP_STORAGE_TTL_MINUTES?: string;
   // Plan applied to visitors without an account ("free" unless set).
@@ -87,6 +90,8 @@ export function getServerEnv(): ServerEnv {
     SIGNING_SERVICE_URL: read('SIGNING_SERVICE_URL'),
     ANTHROPIC_API_KEY: read('ANTHROPIC_API_KEY'),
     AI_MODEL: read('AI_MODEL'),
+    GROQ_API_KEY: read('GROQ_API_KEY'),
+    GROQ_MODEL: read('GROQ_MODEL'),
     TEMP_STORAGE_TTL_MINUTES: read('TEMP_STORAGE_TTL_MINUTES'),
     ANONYMOUS_PLAN: read('ANONYMOUS_PLAN'),
     RATE_LIMIT_CONVERT_PER_MINUTE: read('RATE_LIMIT_CONVERT_PER_MINUTE'),

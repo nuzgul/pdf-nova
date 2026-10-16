@@ -29,7 +29,7 @@ const tools: Record<string, ToolText> = {
       },
       {
         title: 'Your document stays yours',
-        body: 'Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
+        body: 'Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
       },
       {
         title: 'Faster than scrolling',
@@ -39,7 +39,7 @@ const tools: Record<string, ToolText> = {
     faqs: [
       {
         q: 'What happens to my document?',
-        a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
+        a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
       },
       {
         q: 'Can the AI make mistakes?',
@@ -75,7 +75,7 @@ const tools: Record<string, ToolText> = {
       },
       {
         title: 'Your document stays yours',
-        body: 'Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
+        body: 'Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
       },
       {
         title: 'Compare at a glance',
@@ -85,7 +85,7 @@ const tools: Record<string, ToolText> = {
     faqs: [
       {
         q: 'What happens to my document?',
-        a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
+        a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
       },
       {
         q: 'Can the AI make mistakes?',
@@ -117,7 +117,7 @@ const tools: Record<string, ToolText> = {
       },
       {
         title: 'Your document stays yours',
-        body: 'Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
+        body: 'Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
       },
       {
         title: 'Overview and key details',
@@ -127,7 +127,7 @@ const tools: Record<string, ToolText> = {
     faqs: [
       {
         q: 'What happens to my document?',
-        a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
+        a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
       },
       {
         q: 'Can the AI make mistakes?',
@@ -159,7 +159,7 @@ const tools: Record<string, ToolText> = {
     benefits: [
       {
         title: 'Your document stays yours',
-        body: 'Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
+        body: 'Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
       },
       {
         title: 'Side-by-side review',
@@ -173,7 +173,7 @@ const tools: Record<string, ToolText> = {
     faqs: [
       {
         q: 'What happens to my document?',
-        a: 'The text of your PDF is read in your browser and sent in parts through PDF NOVA to Anthropic to translate it; the file itself and its name are not sent. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
+        a: 'The text of your PDF is read in your browser and sent in parts through PDF NOVA to Groq to translate it; the file itself and its name are not sent. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
       },
       {
         q: 'Is the page layout kept?',
@@ -209,7 +209,7 @@ const tools: Record<string, ToolText> = {
       },
       {
         title: 'Your document stays yours',
-        body: 'Text is extracted in your browser and sent to Anthropic through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
+        body: 'Text is extracted in your browser and sent to Groq through PDF NOVA to answer your request. The original PDF is not uploaded to the AI service.',
       },
       {
         title: 'Questions for review',
@@ -219,7 +219,7 @@ const tools: Record<string, ToolText> = {
     faqs: [
       {
         q: 'What happens to my document?',
-        a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Anthropic to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
+        a: 'The text of your PDF, its file name and your questions are sent through PDF NOVA to Groq to generate a response. PDF NOVA does not save this content to a database or application logs. The provider handles submitted data under its own retention and data-use terms.',
       },
       {
         q: 'Can the AI make mistakes?',

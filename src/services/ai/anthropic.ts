@@ -11,7 +11,7 @@ const DOCUMENT_MODEL = 'claude-sonnet-5-5';
 const TRANSLATE_MODEL = 'claude-haiku-5-5';
 
 // Frozen so the system prompt + documents prefix stays cacheable across questions.
-const SYSTEM = [
+export const SYSTEM = [
   'You are the document assistant in PDF NOVA, a PDF toolkit.',
   'Answer only from the documents provided. If they do not contain the answer, say so plainly instead of guessing.',
   'Ground every factual statement in the documents so it can be cited.',
@@ -114,10 +114,6 @@ function providerError(error: unknown): never {
   throw error;
 }
 
-export function isAiConfigured(): boolean {
-  return Boolean(getServerEnv().ANTHROPIC_API_KEY);
-}
-
 /**
  * Runs one assistant turn over the documents with Claude, returning the answer
  * with page citations. Streams server-side (long documents) and returns the
@@ -164,7 +160,7 @@ export async function runDocumentTask(
   };
 }
 
-const TRANSLATION_SCHEMA = {
+export const TRANSLATION_SCHEMA = {
   type: 'object',
   properties: {
     sourceLanguage: { type: 'string', description: 'English name of the language the text is written in.' },

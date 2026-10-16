@@ -4,11 +4,12 @@ import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 // Translate PDF needs the AI provider and a plan that includes it. Build and run with
-// ANTHROPIC_API_KEY (any value) and ANONYMOUS_PLAN=pro; the provider call is replaced
+// ANTHROPIC_API_KEY or GROQ_API_KEY (any value) and ANONYMOUS_PLAN=pro; the provider call is replaced
 // below by a stand-in translator at the network boundary, so no key is used.
 const enabled =
-  Boolean(process.env.ANTHROPIC_API_KEY) && ['pro', 'enterprise'].includes(process.env.ANONYMOUS_PLAN ?? '');
-test.skip(!enabled, 'Translate PDF needs ANTHROPIC_API_KEY and ANONYMOUS_PLAN=pro');
+  Boolean(process.env.ANTHROPIC_API_KEY || process.env.GROQ_API_KEY) &&
+  ['pro', 'enterprise'].includes(process.env.ANONYMOUS_PLAN ?? '');
+test.skip(!enabled, 'Translate PDF needs an AI key and ANONYMOUS_PLAN=pro');
 test.describe.configure({ timeout: 90_000 });
 
 interface Item {
