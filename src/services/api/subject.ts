@@ -13,20 +13,30 @@ import { getServerEnv } from '@/lib/env';
  * anonymous visitor, so a staging server with ANONYMOUS_PLAN=pro does not downgrade accounts.
  */
 export async function resolveSubject(request: Request): Promise<EntitlementSubject> {
+  return (await resolveRequester(request)).subject;
+}
+
+/** resolveSubject plus the signed-in account id (null for visitors), for usage telemetry and fair-use caps. */
+export async function resolveRequester(
+  request: Request,
+): Promise<{ subject: EntitlementSubject; userId: string | null }> {
   const anonymous = getAnonymousSubject();
   // Almost every request is anonymous: skip the account module (and its database) entirely for them.
-  if (!hasSessionCookie(request.headers.get('cookie'))) return anonymous;
+  if (!hasSessionCookie(request.headers.get('cookie'))) return { subject: anonymous, userId: null };
   try {
     const { readSession } = await import('@/services/auth/session');
     const session = await readSession(request.headers);
-    if (!session) return anonymous;
+    if (!session) return { subject: anonymous, userId: null };
     const rank = (id: EntitlementSubject['planId']) => PLAN_ORDER.indexOf(id);
     return {
-      planId: rank(session.user.planId) >= rank(anonymous.planId) ? session.user.planId : anonymous.planId,
+      subject: {
+        planId: rank(session.user.planId) >= rank(anonymous.planId) ? session.user.planId : anonymous.planId,
+      },
+      userId: session.user.id,
     };
   } catch {
     // An unreadable account database must not take the free tools down: fall back to the visitor plan.
-    return anonymous;
+    return { subject: anonymous, userId: null };
   }
 }
 

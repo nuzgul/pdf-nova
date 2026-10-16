@@ -19,3 +19,23 @@ export const runDocumentTask: typeof claude.runDocumentTask = (input, signal) =>
 
 export const translateItems: typeof claude.translateItems = (input, signal) =>
   engine().translateItems(input, signal);
+
+/** Which engine and models answer, for the admin AI page (names only — keys never leave the server). */
+export function aiEngineInfo(): {
+  provider: 'anthropic' | 'groq' | null;
+  documentModel: string;
+  translateModel: string;
+} {
+  const env = getServerEnv();
+  if (env.ANTHROPIC_API_KEY)
+    return {
+      provider: 'anthropic',
+      documentModel: env.AI_MODEL ?? claude.DOCUMENT_MODEL,
+      translateModel: env.AI_MODEL ?? claude.TRANSLATE_MODEL,
+    };
+  if (env.GROQ_API_KEY) {
+    const model = env.GROQ_MODEL ?? groq.DEFAULT_MODEL;
+    return { provider: 'groq', documentModel: model, translateModel: model };
+  }
+  return { provider: null, documentModel: '', translateModel: '' };
+}

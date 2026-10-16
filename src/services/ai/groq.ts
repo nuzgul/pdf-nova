@@ -1,5 +1,6 @@
 import 'server-only';
 import { getServerEnv } from '@/lib/env';
+import { noteModelUsage } from '@/services/admin/usage';
 import { ApiError } from '@/services/api/errors';
 import { readTranslation, SYSTEM, TRANSLATION_SCHEMA, translationPrompt } from './anthropic';
 import type { Language, TranslateItem, TranslateResponseBody } from './translate-types';
@@ -8,7 +9,7 @@ import type { AiCitation, AiDocument, AiResponseBody, AiSegment, AiTask, AiTurn 
 // Groq's OpenAI-compatible API (https://console.groq.com/docs). Plain fetch: no SDK needed for one endpoint.
 const URL = 'https://api.groq.com/openai/v1/chat/completions';
 // Supports strict JSON-schema output; 131k-token context. GROQ_MODEL overrides it.
-const DEFAULT_MODEL = 'openai/gpt-oss-120b';
+export const DEFAULT_MODEL = 'openai/gpt-oss-120b';
 
 const TASK_PROMPTS: Record<Exclude<AiTask, 'ask'>, string> = {
   summarize:
@@ -160,8 +161,15 @@ async function complete(
     }
     if (res.ok) {
       const data = (await res.json()) as {
+        usage?: { prompt_tokens?: number; completion_tokens?: number };
         choices?: { message?: { content?: string }; finish_reason?: string }[];
       };
+      noteModelUsage(
+        'groq',
+        env.GROQ_MODEL ?? DEFAULT_MODEL,
+        data.usage?.prompt_tokens,
+        data.usage?.completion_tokens,
+      );
       return {
         content: data.choices?.[0]?.message?.content ?? '',
         finish: data.choices?.[0]?.finish_reason ?? '',

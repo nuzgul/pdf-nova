@@ -8,6 +8,7 @@ import { twoFactor } from 'better-auth/plugins/two-factor';
 import type { DatabaseSync } from 'node:sqlite';
 import { EntitlementService } from '@/lib/entitlements/service';
 import { parsePlanId } from '@/lib/entitlements/plans';
+import { readSettings } from '../admin/settings';
 import { checkPassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@/lib/auth/password-policy';
 import { type AuthSettings, appPathOf, isAppRedirect, refererOutsideApp, trustedOriginsFor } from './config';
 import { type SendMail, existingAccountMail, passwordResetMail, verificationMail } from './mailer';
@@ -296,6 +297,8 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
       additionalFields: {
         // Billing does not exist yet, so everyone is on Free; EntitlementService reads this field.
         plan: { type: 'string', required: false, defaultValue: 'free', input: false },
+        // Set by an admin (Users page). A suspended account cannot start a session (hook below).
+        suspended: { type: 'boolean', required: false, defaultValue: false, input: false },
       },
       deleteUser: { enabled: true },
     },
@@ -519,6 +522,18 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
     },
 
     databaseHooks: {
+      user: {
+        create: {
+          // Admin switch (Settings): new accounts paused. Existing accounts still sign in.
+          before: async () => {
+            if (!readSettings(db).registrationsOpen)
+              throw new APIError('FORBIDDEN', {
+                code: 'REGISTRATIONS_CLOSED',
+                message: 'New sign-ups are paused for now. Please try again later.',
+              });
+          },
+        },
+      },
       session: {
         create: {
           // The only place a session is born (password, social, and after verification), so the
@@ -529,6 +544,12 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
             const internal = ctx?.context.internalAdapter;
             if (!internal)
               throw new APIError('INTERNAL_SERVER_ERROR', { message: 'Could not start a session.' });
+            const owner = (await internal.findUserById(session.userId)) as { suspended?: unknown } | null;
+            if (owner?.suspended === true || owner?.suspended === 1)
+              throw new APIError('FORBIDDEN', {
+                code: 'ACCOUNT_SUSPENDED',
+                message: 'This account is suspended. Contact support.',
+              });
             const { subject, max, active } = await sessionsOf(
               internal,
               session.userId,

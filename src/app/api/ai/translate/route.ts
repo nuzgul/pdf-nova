@@ -4,7 +4,9 @@ import { isAiConfigured, translateItems } from '@/services/ai/provider';
 import { parseTranslateRequest } from '@/services/ai/validate';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
-import { resolveSubject } from '@/services/api/subject';
+import { resolveRequester } from '@/services/api/subject';
+import { assertAiCap, assertToolOpen } from '@/services/admin/enforce';
+import { trackUsage } from '@/services/admin/usage';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,7 +31,13 @@ export const POST = apiRoute('ai', async (request: Request) => {
   } catch {
     throw new ApiError('BAD_REQUEST', 'api.expectedJson');
   }
-  EntitlementService.assert(await resolveSubject(request), getTool('translate-pdf')!.feature);
+  const { subject, userId } = await resolveRequester(request);
+  EntitlementService.assert(subject, getTool('translate-pdf')!.feature);
+  await assertToolOpen('translate-pdf', 'ai');
+  await assertAiCap(userId);
   const input = parseTranslateRequest(body);
-  return Response.json(await translateItems(input, request.signal), { headers: NO_STORE });
+  const result = await trackUsage({ kind: 'ai', tool: 'translate-pdf', userId, plan: subject.planId }, () =>
+    translateItems(input, request.signal),
+  );
+  return Response.json(result, { headers: NO_STORE });
 });

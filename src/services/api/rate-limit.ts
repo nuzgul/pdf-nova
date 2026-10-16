@@ -15,10 +15,10 @@ import { ApiError } from './errors';
  * ponytail: counters live in this process's memory, so they reset on restart and are per instance.
  * Fine for the single app container; move them to Redis (or the proxy) before running several.
  */
-export type RateLimitBucket = 'convert' | 'ai' | 'auth';
+export type RateLimitBucket = 'convert' | 'ai' | 'auth' | 'admin';
 
 /** `auth` is the coarse per-IP cap on /api/auth; Better Auth adds finer per-endpoint limits (sign-in, sign-up…). */
-const DEFAULT_PER_MINUTE: Record<RateLimitBucket, number> = { convert: 6, ai: 30, auth: 120 };
+const DEFAULT_PER_MINUTE: Record<RateLimitBucket, number> = { convert: 6, ai: 30, auth: 120, admin: 120 };
 const WINDOW_MS = 60_000;
 /** Bounds memory when very many addresses arrive within one minute (the oldest window goes first). */
 const MAX_CLIENTS = 10_000;
@@ -32,7 +32,9 @@ function perMinute(bucket: RateLimitBucket): number {
       ? env.RATE_LIMIT_CONVERT_PER_MINUTE
       : bucket === 'ai'
         ? env.RATE_LIMIT_AI_PER_MINUTE
-        : env.RATE_LIMIT_AUTH_PER_MINUTE;
+        : bucket === 'auth'
+          ? env.RATE_LIMIT_AUTH_PER_MINUTE
+          : undefined;
   const value = Number(raw);
   return raw !== undefined && Number.isInteger(value) && value >= 0 ? value : DEFAULT_PER_MINUTE[bucket];
 }

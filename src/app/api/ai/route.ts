@@ -5,7 +5,9 @@ import type { AiResponseBody } from '@/services/ai/types';
 import { parseAiRequest } from '@/services/ai/validate';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
-import { resolveSubject } from '@/services/api/subject';
+import { resolveRequester } from '@/services/api/subject';
+import { assertAiCap, assertToolOpen } from '@/services/admin/enforce';
+import { trackUsage } from '@/services/admin/usage';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,8 +34,14 @@ export const POST = apiRoute('ai', async (request: Request) => {
   }
   const { tool: slug, ...input } = parseAiRequest(body);
   const tool = getTool(slug)!;
-  EntitlementService.assert(await resolveSubject(request), tool.feature);
+  const { subject, userId } = await resolveRequester(request);
+  EntitlementService.assert(subject, tool.feature);
+  await assertToolOpen(slug, 'ai');
+  await assertAiCap(userId);
 
-  const result: AiResponseBody = await runDocumentTask(input, request.signal);
+  const result: AiResponseBody = await trackUsage(
+    { kind: 'ai', tool: slug, userId, plan: subject.planId },
+    () => runDocumentTask(input, request.signal),
+  );
   return Response.json(result, { headers: NO_STORE });
 });

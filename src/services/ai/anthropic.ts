@@ -1,14 +1,15 @@
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import { getServerEnv } from '@/lib/env';
+import { noteModelUsage } from '@/services/admin/usage';
 import { ApiError } from '@/services/api/errors';
 import type { Language, TranslateItem, TranslateResponseBody } from './translate-types';
 import type { AiCitation, AiDocument, AiResponseBody, AiSegment, AiTask, AiTurn } from './types';
 
 // Owner's choice (2026-10-16): Sonnet for answers, summaries and study guides; Haiku (much cheaper) for translation.
 // AI_MODEL in the server .env overrides both.
-const DOCUMENT_MODEL = 'claude-sonnet-5-5';
-const TRANSLATE_MODEL = 'claude-haiku-5-5';
+export const DOCUMENT_MODEL = 'claude-sonnet-5-5';
+export const TRANSLATE_MODEL = 'claude-haiku-5-5';
 
 // Frozen so the system prompt + documents prefix stays cacheable across questions.
 export const SYSTEM = [
@@ -147,6 +148,7 @@ export async function runDocumentTask(
       { signal },
     );
     message = await stream.finalMessage();
+    noteModelUsage('anthropic', message.model, message.usage.input_tokens, message.usage.output_tokens);
   } catch (error) {
     providerError(error);
   }
@@ -257,6 +259,7 @@ export async function translateItems(
       { signal },
     );
     message = await stream.finalMessage();
+    noteModelUsage('anthropic', message.model, message.usage.input_tokens, message.usage.output_tokens);
   } catch (error) {
     providerError(error);
   }

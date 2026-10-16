@@ -3,7 +3,9 @@ import { EntitlementService } from '@/lib/entitlements/service';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
 import { attachmentHeader } from '@/services/api/response';
-import { resolveSubject } from '@/services/api/subject';
+import { resolveRequester } from '@/services/api/subject';
+import { assertToolOpen } from '@/services/admin/enforce';
+import { trackUsage } from '@/services/admin/usage';
 import { readUpload, uploadLimitBytes } from '@/services/api/upload';
 import { canConvert, CONVERSION_TOOLS, conversionProviderFor } from '@/services/conversion';
 
@@ -25,14 +27,18 @@ export const POST = apiRoute('convert', async (request: Request) => {
   if (!spec || !tool) throw new ApiError('BAD_REQUEST', 'api.unknownConversion');
   if (!canConvert(slug)) throw new ApiError('NOT_CONFIGURED', 'api.toolUnavailable', { tool: tool.name });
 
-  const subject = await resolveSubject(request);
+  const { subject, userId } = await resolveRequester(request);
   EntitlementService.assert(subject, spec.feature ?? tool.feature);
+  await assertToolOpen(slug, 'server');
   const maxBytes = uploadLimitBytes(EntitlementService.limit(subject, 'cloudFileMb'));
   const { upload } = await readUpload(request, { kinds: spec.inputs, maxBytes });
 
   const provider = conversionProviderFor(upload.kind, spec.target);
   if (!provider) throw new ApiError('NOT_CONFIGURED', 'api.toolUnavailable', { tool: tool.name });
-  const result = await provider.convert({ ...upload, target: spec.target }, request.signal);
+  const result = await trackUsage(
+    { kind: 'convert', tool: slug, provider: provider.id, userId, plan: subject.planId },
+    () => provider.convert({ ...upload, target: spec.target }, request.signal),
+  );
 
   const base = upload.name.replace(/\.[^.]+$/, '');
   const name = `${base}${spec.target === 'pdfa' ? '_pdfa' : ''}.${result.extension}`;

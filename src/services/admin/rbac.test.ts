@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { ADMIN_ROLES, can, isAdminRole, PERMISSIONS } from './rbac';
+
+describe('admin RBAC', () => {
+  it('gives every permission to Super Admin only', () => {
+    for (const p of PERMISSIONS) expect(can('SUPER_ADMIN', p)).toBe(true);
+    for (const role of ADMIN_ROLES.filter((r) => r !== 'SUPER_ADMIN'))
+      expect(PERMISSIONS.every((p) => can(role, p))).toBe(false);
+  });
+  it('keeps team management and plan grants with Super Admin', () => {
+    for (const role of ADMIN_ROLES.filter((r) => r !== 'SUPER_ADMIN')) {
+      expect(can(role, 'team.write')).toBe(false);
+      expect(can(role, 'users.plan.grant')).toBe(false);
+    }
+  });
+  it('keeps support away from billing, settings and infrastructure', () => {
+    for (const p of ['billing.read', 'settings.write', 'tools.write', 'ai.write', 'audit.read'] as const)
+      expect(can('SUPPORT_AGENT', p)).toBe(false);
+    expect(can('BILLING_MANAGER', 'settings.write')).toBe(false);
+    expect(can('BILLING_MANAGER', 'team.read')).toBe(false);
+  });
+  it('lets read-only analysts read but never write', () => {
+    expect(PERMISSIONS.filter((p) => !p.endsWith('.read')).some((p) => can('READ_ONLY_ANALYST', p))).toBe(
+      false,
+    );
+  });
+  it('denies unknown roles and nobody', () => {
+    expect(can(null, 'overview.read')).toBe(false);
+    expect(can('ROOT' as never, 'overview.read')).toBe(false);
+    expect(isAdminRole('SUPER_ADMIN')).toBe(true);
+    expect(isAdminRole('super_admin')).toBe(false);
+  });
+});

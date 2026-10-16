@@ -35,6 +35,8 @@ export interface ServerEnv {
   RATE_LIMIT_AI_PER_MINUTE?: string;
   /** Requests per client IP per minute to /api/auth (sign-in, sign-up, …); see docs/ACCOUNTS.md. */
   RATE_LIMIT_AUTH_PER_MINUTE?: string;
+  /** One-time bootstrap: this verified account becomes Super Admin while no Super Admin exists (docs/ADMIN_DASHBOARD_REPORT.md). */
+  ADMIN_BOOTSTRAP_EMAIL?: string;
   // Accounts (docs/ACCOUNTS.md). Accounts are on when AUTH_SECRET is set.
   /** Signs and encrypts sessions and tokens. 32+ random characters; changing it signs everyone out. */
   AUTH_SECRET?: string;
@@ -97,6 +99,7 @@ export function getServerEnv(): ServerEnv {
     RATE_LIMIT_CONVERT_PER_MINUTE: read('RATE_LIMIT_CONVERT_PER_MINUTE'),
     RATE_LIMIT_AI_PER_MINUTE: read('RATE_LIMIT_AI_PER_MINUTE'),
     RATE_LIMIT_AUTH_PER_MINUTE: read('RATE_LIMIT_AUTH_PER_MINUTE'),
+    ADMIN_BOOTSTRAP_EMAIL: read('ADMIN_BOOTSTRAP_EMAIL'),
     AUTH_SECRET: read('AUTH_SECRET'),
     AUTH_DB_PATH: read('AUTH_DB_PATH'),
     GOOGLE_CLIENT_ID: read('GOOGLE_CLIENT_ID'),

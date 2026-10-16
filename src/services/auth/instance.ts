@@ -9,6 +9,7 @@ import { type Auth, buildAuthOptions } from './auth';
 import { type AuthSettings, type AuthStatus, publicAuthInfo, resolveAuthSettings } from './config';
 import { openAuthDatabase } from './database';
 import { type SendMail, createSmtpSender } from './mailer';
+import { ensureAdminSchema } from '../admin/schema';
 
 /** Whether accounts are on in this deployment, and why not. Cheap; reads environment variables only. */
 export function getAuthStatus(): AuthStatus {
@@ -32,12 +33,16 @@ export async function createMigratedAuth(
 ): Promise<Auth> {
   const options = buildAuthOptions(settings, db, send);
   await (await getMigrations(options)).runMigrations();
+  ensureAdminSchema(db);
   return betterAuth(options);
 }
 
 // One instance per process, shared by the route handlers and Server Components (which Next may load
 // as separate module copies, hence globalThis).
-const globalState = globalThis as typeof globalThis & { __pdfNovaAuth?: Promise<Auth | null> };
+const globalState = globalThis as typeof globalThis & {
+  __pdfNovaAuth?: Promise<Auth | null>;
+  __pdfNovaDb?: DatabaseSync;
+};
 
 async function create(): Promise<Auth | null> {
   const status = getAuthStatus();
@@ -48,11 +53,10 @@ async function create(): Promise<Auth | null> {
     return null;
   }
   const { settings } = status;
-  return createMigratedAuth(
-    settings,
-    openAuthDatabase(settings.dbPath),
-    settings.smtp && createSmtpSender(settings.smtp),
-  );
+  const db = openAuthDatabase(settings.dbPath);
+  const auth = await createMigratedAuth(settings, db, settings.smtp && createSmtpSender(settings.smtp));
+  globalState.__pdfNovaDb = db;
+  return auth;
 }
 
 /** The shared Better Auth instance (created and migrated on first use), or null when accounts are off. */
@@ -67,4 +71,13 @@ export function getAuth(): Promise<Auth | null> {
     globalState.__pdfNovaAuth = pending;
   }
   return globalState.__pdfNovaAuth;
+}
+
+/**
+ * The accounts database (with the admin tables) once accounts are on and migrated, or null. Server code only:
+ * admin services, usage telemetry and site settings use it; nothing reaches the browser.
+ */
+export async function getAppDatabase(): Promise<DatabaseSync | null> {
+  if (!(await getAuth())) return null;
+  return globalState.__pdfNovaDb ?? null;
 }
