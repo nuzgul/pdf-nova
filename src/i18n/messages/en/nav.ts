@@ -29,6 +29,7 @@ const nav = {
     signInOrAccount: 'Sign in or account',
     subscription: 'Subscription',
     settings: 'Settings',
+    helpSupport: 'Help & Support',
     pdfEditor: 'PDF Editor',
     askPdf: 'Ask PDF',
     aiSummarizer: 'AI Summarizer',

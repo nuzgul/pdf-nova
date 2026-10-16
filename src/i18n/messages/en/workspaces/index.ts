@@ -36,6 +36,7 @@ import resize from './resize';
 import security from './security';
 import settings from './settings';
 import split from './split';
+import support from './support';
 import translate from './translate';
 import watermark from './watermark';
 
@@ -82,6 +83,7 @@ const workspaces = {
   security,
   settings,
   split,
+  support,
   translate,
   watermark,
 };

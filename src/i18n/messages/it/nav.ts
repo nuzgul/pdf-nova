@@ -50,6 +50,8 @@ const nav: DeepPartial<Messages['nav']> = {
     subscription: 'Abbonamento',
     // Settings
     settings: 'Impostazioni',
+    // Help & Support
+    helpSupport: 'Aiuto e assistenza',
     // PDF Editor
     pdfEditor: 'Editor PDF',
     // Ask PDF

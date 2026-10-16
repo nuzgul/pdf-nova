@@ -17,6 +17,8 @@ import {
 import { parseRange, RANGES, usageMetrics, userMetrics } from '@/services/admin/metrics';
 import { readSettings } from '@/services/admin/settings';
 import { isBillingConfigured } from '@/services/billing';
+import { can } from '@/services/admin/rbac';
+import { countWaiting } from '@/services/support/tickets';
 
 export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const admin = await adminPage('overview.read');
@@ -27,7 +29,10 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
   const ai = usageMetrics(admin.db, days, ['ai']);
   const jobs = usageMetrics(admin.db, days, ['convert', 'process']);
   const settings = readSettings(admin.db);
+  const waiting = can(admin.role, 'support.read') ? countWaiting(admin.db) : 0;
   const alerts = [
+    waiting > 0 &&
+      `${fmtNum(waiting)} support ticket${waiting === 1 ? '' : 's'} waiting for a reply (Support).`,
     !settings.aiEnabled && 'AI tools are switched off (Settings).',
     !settings.serverProcessingEnabled && 'Server processing is switched off (Settings).',
     !settings.registrationsOpen && 'New sign-ups are paused (Settings).',

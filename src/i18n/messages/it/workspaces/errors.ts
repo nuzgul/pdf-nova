@@ -320,6 +320,26 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     twoFactorOff: 'L’accesso a due fattori non è attivo per questo account.',
     // That request could not be completed.
     requestFailed: 'Impossibile completare la richiesta.',
+    // Enter your name (up to {max} characters).
+    supportInvalidName: '',
+    // Enter a valid email address.
+    supportInvalidEmail: '',
+    // Enter a subject of {min} to {max} characters.
+    supportInvalidSubject: '',
+    // Choose a topic.
+    supportInvalidCategory: '',
+    // Write a message of {min} to {max} characters.
+    supportInvalidMessage: '',
+    // Your request could not be sent. Please check it and try again in a moment.
+    supportRejected: '',
+    // You have sent several requests in a short time. Please try again in a few minutes.
+    supportTooMany: '',
+    // This ticket does not exist, or the link is not valid.
+    supportNotFound: '',
+    // Attach a PDF, PNG, JPEG or plain-text (.txt) file.
+    supportAttachmentType: '',
+    // Attachments can be up to {size} MB.
+    supportAttachmentSize: '',
   },
   links: {
     // Use a web address starting with https://

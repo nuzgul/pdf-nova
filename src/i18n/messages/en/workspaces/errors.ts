@@ -202,6 +202,17 @@ const errors = {
     verifyEmailFirst: 'Verify your email address first, then add a password.',
     twoFactorOff: 'Two-factor sign-in is not turned on for this account.',
     requestFailed: 'That request could not be completed.',
+    /** Support form and tickets. {min}/{max} are numbers of characters, {size} a number of megabytes. */
+    supportInvalidName: 'Enter your name (up to {max} characters).',
+    supportInvalidEmail: 'Enter a valid email address.',
+    supportInvalidSubject: 'Enter a subject of {min} to {max} characters.',
+    supportInvalidCategory: 'Choose a topic.',
+    supportInvalidMessage: 'Write a message of {min} to {max} characters.',
+    supportRejected: 'Your request could not be sent. Please check it and try again in a moment.',
+    supportTooMany: 'You have sent several requests in a short time. Please try again in a few minutes.',
+    supportNotFound: 'This ticket does not exist, or the link is not valid.',
+    supportAttachmentType: 'Attach a PDF, PNG, JPEG or plain-text (.txt) file.',
+    supportAttachmentSize: 'Attachments can be up to {size} MB.',
   },
 
   /** Link targets in the editor. Keep "https://" and the example address. */

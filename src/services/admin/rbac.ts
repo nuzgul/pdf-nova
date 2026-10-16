@@ -31,6 +31,8 @@ export const PERMISSIONS = [
   'team.write',
   'settings.read',
   'settings.write',
+  'support.read',
+  'support.write',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -41,6 +43,7 @@ const READ_ONLY: Permission[] = [
   'jobs.read',
   'storage.read',
   'health.read',
+  'support.read',
 ];
 
 export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
@@ -48,8 +51,8 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
   // Everything except the team (who is an admin) and manual plan grants.
   ADMIN: PERMISSIONS.filter((p) => p !== 'team.write' && p !== 'users.plan.grant'),
   BILLING_MANAGER: ['overview.read', 'billing.read', 'users.read'],
-  // Helps people sign in again; no billing, infrastructure or settings.
-  SUPPORT_AGENT: ['overview.read', 'users.read', 'users.sessions.revoke'],
+  // Answers support tickets and helps people sign in again; no billing, infrastructure or settings.
+  SUPPORT_AGENT: ['overview.read', 'users.read', 'users.sessions.revoke', 'support.read', 'support.write'],
   // Content & SEO tools are not built yet: reads the tool registry only.
   CONTENT_EDITOR: ['overview.read', 'tools.read'],
   READ_ONLY_ANALYST: READ_ONLY,

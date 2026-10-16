@@ -86,12 +86,18 @@ export function ProcessingNotice({
 export function ErrorNotice({ message, onDismiss }: { message: string; onDismiss?: () => void }) {
   const t = useI18n().m.workspace.error;
   return (
-    <div
-      role="alert"
-      className="flex items-start gap-2 rounded-lg bg-error-container/60 p-3 text-body-sm text-on-error-container"
-    >
+    // The alert is the message alone (announced, and matched by tests); the help link sits beside it.
+    <div className="flex items-start gap-2 rounded-lg bg-error-container/60 p-3 text-body-sm text-on-error-container">
       <SvgIcon d={ic_error} size={18} className="mt-0.5" />
-      <span className="flex-1">{message}</span>
+      <span className="flex flex-1 flex-wrap items-baseline gap-x-2">
+        <span role="alert">{message}</span>
+        <Link
+          href="/support"
+          className="whitespace-nowrap underline underline-offset-2 opacity-80 hover:opacity-100"
+        >
+          {t.getHelp}
+        </Link>
+      </span>
       {onDismiss && (
         <button
           type="button"
