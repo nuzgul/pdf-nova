@@ -15,10 +15,10 @@ import { ApiError } from './errors';
  * ponytail: counters live in this process's memory, so they reset on restart and are per instance.
  * Fine for the single app container; move them to Redis (or the proxy) before running several.
  */
-export type RateLimitBucket = 'convert' | 'ai' | 'auth' | 'admin';
+export type RateLimitBucket = 'convert' | 'ai' | 'auth' | 'admin' | 'billing';
 
 /** `auth` is the coarse per-IP cap on /api/auth; Better Auth adds finer per-endpoint limits (sign-in, sign-up…). */
-const DEFAULT_PER_MINUTE: Record<RateLimitBucket, number> = { convert: 6, ai: 30, auth: 120, admin: 120 };
+const DEFAULT_PER_MINUTE: Record<RateLimitBucket, number> = { convert: 6, ai: 30, auth: 120, admin: 120, billing: 20 };
 const WINDOW_MS = 60_000;
 /** Bounds memory when very many addresses arrive within one minute (the oldest window goes first). */
 const MAX_CLIENTS = 10_000;

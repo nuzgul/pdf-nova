@@ -17,7 +17,7 @@ const ABOUT_WEBSITE = `This e-mail is about your account on the ${siteConfig.nam
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-function layout(
+export function layout(
   heading: string,
   body: string,
   actionLabel: string,

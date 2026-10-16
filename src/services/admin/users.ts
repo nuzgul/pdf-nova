@@ -160,14 +160,3 @@ export function revokeSessions(db: DatabaseSync, userId: string, sessionId?: str
       : db.prepare('DELETE FROM session WHERE userId = ?').run(userId).changes,
   );
 }
-
-/**
- * Complimentary plan change (Super Admin only, audited). There is no billing provider yet, so the stored
- * plan IS the entitlement; once billing exists, paid plans must come from provider-confirmed state instead.
- */
-export function setPlan(db: DatabaseSync, id: string, plan: PlanId): { before: PlanId } | null {
-  const row = db.prepare('SELECT plan FROM user WHERE id = ?').get(id) as { plan: unknown } | undefined;
-  if (!row) return null;
-  db.prepare('UPDATE user SET plan = ?, updatedAt = ? WHERE id = ?').run(plan, new Date().toISOString(), id);
-  return { before: parsePlanId(row.plan) };
-}

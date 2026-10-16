@@ -74,6 +74,12 @@ export interface ServerEnv {
   DATABASE_URL?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
+  /** Stripe Price ids (docs/BILLING.md): Pro monthly, Lifetime one-time, Enterprise monthly. */
+  STRIPE_PRICE_PRO_MONTHLY?: string;
+  STRIPE_PRICE_LIFETIME?: string;
+  STRIPE_PRICE_ENTERPRISE_MONTHLY?: string;
+  /** '1' turns on Stripe Tax in Checkout (needs Stripe Tax set up in the dashboard). */
+  STRIPE_AUTOMATIC_TAX?: string;
 }
 
 function read(name: keyof ServerEnv): string | undefined {
@@ -126,5 +132,9 @@ export function getServerEnv(): ServerEnv {
     DATABASE_URL: read('DATABASE_URL'),
     STRIPE_SECRET_KEY: read('STRIPE_SECRET_KEY'),
     STRIPE_WEBHOOK_SECRET: read('STRIPE_WEBHOOK_SECRET'),
+    STRIPE_PRICE_PRO_MONTHLY: read('STRIPE_PRICE_PRO_MONTHLY'),
+    STRIPE_PRICE_LIFETIME: read('STRIPE_PRICE_LIFETIME'),
+    STRIPE_PRICE_ENTERPRISE_MONTHLY: read('STRIPE_PRICE_ENTERPRISE_MONTHLY'),
+    STRIPE_AUTOMATIC_TAX: read('STRIPE_AUTOMATIC_TAX'),
   };
 }

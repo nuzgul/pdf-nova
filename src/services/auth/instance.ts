@@ -10,6 +10,7 @@ import { type AuthSettings, type AuthStatus, publicAuthInfo, resolveAuthSettings
 import { openAuthDatabase } from './database';
 import { type SendMail, createSmtpSender } from './mailer';
 import { ensureAdminSchema } from '../admin/schema';
+import { ensureBillingSchema } from '../billing/schema';
 
 /** Whether accounts are on in this deployment, and why not. Cheap; reads environment variables only. */
 export function getAuthStatus(): AuthStatus {
@@ -34,6 +35,7 @@ export async function createMigratedAuth(
   const options = buildAuthOptions(settings, db, send);
   await (await getMigrations(options)).runMigrations();
   ensureAdminSchema(db);
+  ensureBillingSchema(db);
   return betterAuth(options);
 }
 

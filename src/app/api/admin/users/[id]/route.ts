@@ -1,6 +1,7 @@
 import { parsePlanId, PLAN_ORDER } from '@/lib/entitlements/plans';
 import { adminRoute, audit, badRequest, readJson, requirePermission } from '@/services/admin/guard';
-import { getUser, revokeSessions, setPlan, setSuspended } from '@/services/admin/users';
+import { getUser, revokeSessions, setSuspended } from '@/services/admin/users';
+import { setGrant } from '@/services/billing/entitlements';
 import { ApiError, NO_STORE } from '@/services/api/errors';
 
 export const runtime = 'nodejs';
@@ -52,12 +53,12 @@ export const POST = adminRoute(
         if (!(PLAN_ORDER as readonly unknown[]).includes(body.plan)) badRequest('Unknown plan.');
         if (!reason) badRequest('Give a reason for the plan change.');
         const plan = parsePlanId(body.plan);
-        const changed = setPlan(admin.db, id, plan);
+        const changed = setGrant(admin.db, id, plan, admin.userId, reason);
         audit(
           admin,
           'user.plan.set',
           ref,
-          `${target.email}: ${changed?.before} → ${plan} (complimentary) — ${reason}`,
+          `${target.email}: complimentary ${plan}; effective ${changed?.before} → ${changed?.after} — ${reason}`,
         );
         break;
       }

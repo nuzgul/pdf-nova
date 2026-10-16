@@ -7,7 +7,8 @@ import { blockedReason, underAiCap } from './enforce';
 import { estimateCost, fillDays, usageMetrics, userMetrics } from './metrics';
 import { DEFAULT_SETTINGS, readSettings, validateSetting, writeSetting } from './settings';
 import { changeMember, grantRole, listMembers, TeamError } from './team';
-import { getUser, revokeSessions, searchUsers, setPlan, setSuspended } from './users';
+import { getUser, revokeSessions, searchUsers, setSuspended } from './users';
+import { setGrant } from '../billing/entitlements';
 
 const PASSWORD = 'a long enough passphrase';
 
@@ -140,7 +141,7 @@ describe('user administration', () => {
     setSuspended(db, alice, false);
     await auth.api.signInEmail({ body: { email: 'alice@x.test', password: PASSWORD } });
 
-    expect(setPlan(db, alice, 'pro')).toEqual({ before: 'free' });
+    expect(setGrant(db, alice, 'pro', 'admin', 'test')).toEqual({ before: 'free', after: 'pro' });
     expect(searchUsers(db, { plan: 'pro', page: 1, pageSize: 10 }).rows[0].email).toBe('alice@x.test');
     expect(searchUsers(db, { plan: 'free', page: 1, pageSize: 10 }).total).toBe(1);
   });
