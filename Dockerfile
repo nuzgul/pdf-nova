@@ -38,6 +38,8 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+# Stripe setup helper (docs/BILLING.md), run with `docker compose exec app node scripts/stripe-setup.mjs <site>`.
+COPY --from=build --chown=node:node /app/scripts/stripe-setup.mjs ./scripts/stripe-setup.mjs
 
 # Accounts (docs/ACCOUNTS.md): the SQLite database lives in a named volume mounted here. Creating the
 # folder in the image, owned by `node`, is what makes a fresh volume writable for the non-root user.

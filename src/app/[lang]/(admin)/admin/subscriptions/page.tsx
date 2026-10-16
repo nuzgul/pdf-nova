@@ -26,7 +26,14 @@ import {
 } from '@/services/admin/billing';
 import { userMetrics } from '@/services/admin/metrics';
 import { can } from '@/services/admin/rbac';
-import { billingEnv, billingMode, getStripe, isBillingConfigured } from '@/services/billing';
+import {
+  availableProducts,
+  billingEnv,
+  billingMode,
+  getStripe,
+  isBillingConfigured,
+} from '@/services/billing';
+import { TestCheckout } from '@/features/admin/TestCheckout';
 import { formatAmount, PRODUCT_KEYS, PRODUCTS } from '@/services/billing/catalog';
 
 const PAGE_SIZE = 25;
@@ -108,6 +115,20 @@ export default async function AdminPayments({
           Stripe key found, but checkout stays off until STRIPE_WEBHOOK_SECRET and at least one Price id are
           set.
         </p>
+      )}
+      {mode === 'test' && configured && (
+        <Card title="Sandbox checkout (test mode — admins only)" className="mb-4">
+          <p className="mb-3 text-body-sm text-on-surface-variant">
+            Buys for your own account with Stripe test cards (4242 4242 4242 4242, any future date, any CVC;
+            4000 0000 0000 0341 fails). Visitors cannot check out while the keys are test keys.
+          </p>
+          <TestCheckout
+            products={availableProducts().map((k) => ({
+              key: k,
+              label: `${k} (${formatAmount(PRODUCTS[k].amount, 'usd')}${PRODUCTS[k].interval ? '/mo' : ''})`,
+            }))}
+          />
+        </Card>
       )}
       {stripeError && (
         <p role="alert" className="mb-4 rounded-xl bg-error/10 p-3 text-body-sm text-error">

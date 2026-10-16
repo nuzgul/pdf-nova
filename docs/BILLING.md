@@ -1,0 +1,69 @@
+# Billing (Stripe)
+
+PDF NOVA sells three products through **Stripe Checkout + Stripe Billing** (owner's choice 2026-10-16: EU merchant,
+Stripe account). Prices are in `src/services/billing/catalog.ts` and must match the Stripe Prices:
+
+| Product              | Price          | Grants                                                             |
+| -------------------- | -------------- | ------------------------------------------------------------------ |
+| `pro-monthly`        | $2.99 / month  | Pro                                                                |
+| `lifetime`           | $199 once      | Pro, permanently (unless fully refunded or a dispute is open/lost) |
+| `enterprise-monthly` | $19.99 / month | Enterprise (4 devices)                                             |
+
+## How it works
+
+1. Pricing / account → `POST /api/billing/checkout {product}` (signed-in, verified email). The server picks the Price
+   id from the .env, checks its amount/currency/interval against the catalogue, creates (once) the Stripe customer for
+   the account and a Checkout Session with `client_reference_id = account id`. The browser only names a product.
+2. Stripe hosts the payment page (cards, wallets, local methods). No card data reaches PDF NOVA.
+3. Stripe sends signed events to `POST /api/billing/webhook`. The route verifies the signature on the raw body
+   (`STRIPE_WEBHOOK_SECRET`), records the event id (idempotent; duplicates are skipped, failures answer 500 so Stripe
+   retries) and re-reads the subscription / payment from the Stripe API (out-of-order safe).
+4. `services/billing/entitlements.ts` recomputes `user.plan` from verified rows: subscription `active`/`trialing`/
+   `past_due` (Stripe's retry window = grace period), a paid Lifetime purchase, or an admin's complimentary grant.
+5. The success page calls `POST /api/billing/reconcile {sessionId}` — the server fetches that session from Stripe
+   (it must belong to the signed-in account) and applies the same logic, so access starts without waiting for the
+   webhook. The `?checkout=success` URL itself grants nothing.
+6. Customers manage everything in the **Stripe Customer Portal** (`POST /api/billing/portal`): payment method,
+   invoices, cancel at period end, resume, switch Pro ↔ Enterprise.
+7. Emails: Stripe sends receipts/invoices (turn on in Stripe → Settings → Emails). PDF NOVA sends: plan active,
+   Lifetime confirmed, renewal failed, cancellation scheduled, subscription ended, refund issued.
+8. Admin → Subscriptions & billing: revenue (today/7 d/30 d/month/custom; gross, refunds, Stripe fees, net), payments
+   with filters, subscriptions, Lifetime customers, webhook log, catalogue check, and live Stripe merchant status,
+   balance (pending/available) and payouts. Refunds (`billing.refund`: Super Admin, Billing manager) go through the
+   Stripe API with confirmation, reason and audit entry.
+
+**Test keys on the real site are safe:** with `sk_test_…` checkout is open to active admins only (server-enforced),
+public pages keep "launching soon", and the admin page offers a sandbox checkout for the admin's own account.
+
+## Owner setup (once)
+
+1. Stripe account in the name of the EU business: Stripe dashboard → **Activate payments**: business details, legal
+   representative identity, **bank account (IBAN) for payouts**, public business name and support email, statement
+   descriptor (e.g. `PDF NOVA`). Stripe verifies identity and the bank account — do this yourself in Stripe; never
+   send these details in chat.
+2. Settings → Emails: turn on "Successful payments" and "Refunds" receipts. Optional: **Stripe Tax** (EU VAT OSS
+   for digital services sold to consumers) — then set `STRIPE_AUTOMATIC_TAX=1`.
+3. Developers → API keys: copy the **test** secret key (`sk_test_…`). It goes into the server `.env` as
+   `STRIPE_SECRET_KEY` from your clipboard (same method as the other keys; never typed into chat).
+4. Run on the server (creates Prices, webhook endpoint and portal settings; prints the Price ids; the webhook secret
+   is written to the data volume, not printed):
+   `sudo docker compose -f compose.shared.yml exec app node scripts/stripe-setup.mjs https://pdf-nova.com`
+   then move the secret into `.env` (command printed by the script header) and add the three `STRIPE_PRICE_*` lines.
+   Rebuild (`up -d --build`) — the pricing page reads billing state at build time.
+5. Sandbox test from Admin → Subscriptions & billing → Sandbox checkout (card 4242 4242 4242 4242): plan turns Pro,
+   payment and webhook rows appear; refund it from the payments table; cancel in the portal.
+6. Go live: switch Stripe to live mode, copy the **live** secret key into `.env`, run the setup script again (live
+   Prices and a live webhook endpoint are separate from test ones), replace the Price ids and webhook secret,
+   rebuild. Only then do public buy buttons appear.
+
+## Environment
+
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_LIFETIME`,
+`STRIPE_PRICE_ENTERPRISE_MONTHLY`, optional `STRIPE_AUTOMATIC_TAX=1`. Server-only (`src/lib/env.ts`); none is ever
+sent to the browser.
+
+## Before live payments
+
+The Terms page must state the purchase, renewal, cancellation and refund terms (EU consumer rules: for immediately
+supplied digital services the customer must expressly agree to start before the 14-day withdrawal period ends).
+This is a legal text for the owner to approve — it is not written automatically.

@@ -7,7 +7,7 @@ import { readSession } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
 import { isProductKey, PRODUCTS, priceMatches } from '@/services/billing/catalog';
 import { planSources } from '@/services/billing/entitlements';
-import { billingEnv, getStripe, isBillingConfigured } from '@/services/billing';
+import { billingEnv, billingMode, getStripe, isBillingConfigured } from '@/services/billing';
 import { customerForUser, linkCustomer } from '@/services/billing/sync';
 
 export const runtime = 'nodejs';
@@ -40,6 +40,12 @@ export const POST = apiRoute('billing', async (request: Request) => {
   if (!session.user.emailVerified) throw new ApiError('FORBIDDEN', 'api.verifyEmailToBuy');
   const db = await getAppDatabase();
   if (!db) throw new ApiError('NOT_CONFIGURED', 'api.accountsNotConfigured');
+  // Stripe TEST keys on a real site: only active admins may run a sandbox checkout (see services/billing/open.ts).
+  if (
+    billingMode() !== 'live' &&
+    !db.prepare("SELECT 1 FROM admin_member WHERE user_id = ? AND status = 'active'").get(session.user.id)
+  )
+    throw new ApiError('NOT_CONFIGURED', 'api.billingNotConfigured');
 
   // No second subscription while one is running (change plans in the Stripe portal), no second Lifetime.
   const owned = planSources(db, session.user.id);
