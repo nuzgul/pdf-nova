@@ -3,7 +3,7 @@
 ## Continue the existing product
 
 - The product name is PDF NOVA. Preserve historical transcripts and internal storage keys; do not change routes to rename the brand.
-- Use the shared active document session for compatible tools. Preserve original/committed revisions, protect dirty work, and clear local document data on Close Document.
+- Every tool opens empty and asks for a file (owner rule, 2026-10-16): the active document session only restores a document in the tool that opened it (reload recovery, `getActiveDocumentFor`); moving to another tool needs an explicit hand-off. Preserve original/committed revisions, protect dirty work (Save & Continue downloads it), and clear local document data on Close Document.
 - Local Compare PDF and PDF Form Builder are Free, as explicitly requested. Keep EntitlementService as the source of plan decisions.
 - Target self-hosted LibreOffice/Gotenberg for server conversion; AI configuration is deferred by request. See `docs/SELF_HOSTED_CONVERSION.md`. Do not advertise a provider as working until its real output is verified.
 

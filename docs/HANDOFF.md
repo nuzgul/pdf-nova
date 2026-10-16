@@ -1,5 +1,15 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-16 18:30: EVERY TOOL STARTS EMPTY (owner rule)
+
+Owner: "when I open Edit PDF, choose a file, then click another tool, it opens with the same file — I want every
+tool to ask for a file every time." `getActiveDocumentFor(slug)` (src/lib/files/document-session.ts) is now the only
+way a workspace reopens the active document: it restores only a document opened in the same tool (reload recovery) and
+drops one left by another tool. Used by useWorkFiles, EditorEntry, CloudShared, AiWorkspace, OCR. Explicit hand-offs
+(homepage/dashboard drop zone, editor → Redact, Files page "send to tool") still carry files. Leaving dirty work:
+"Save & Continue" now downloads the result (the editor's 'continue' save downloads too), then the next tool opens empty.
+AGENTS.md rule updated. e2e document-session + new-tools updated (12/12 + suite).
+
 ## ▶ 2026-10-16 17:30: WORKSPACE SHELL + COMPACT TOOL HEADER — LIVE (`claude/inspiring-galileo-9g9wm8` @ `87d0de8`)
 
 Owner request: global workspace & sidebar refinement (full text in docs/history/owner-requests.md). Shared-layout changes:

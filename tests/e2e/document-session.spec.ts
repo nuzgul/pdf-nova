@@ -19,6 +19,17 @@ async function open(page: Page, pages = 2) {
     .setInputFiles({ name: 'session.pdf', mimeType: 'application/pdf', buffer: await fixture(pages) });
   await expect(page.getByRole('application')).toBeVisible({ timeout: 20000 });
 }
+/** Opens the fixture directly in another tool (every tool starts empty: nothing is carried over). */
+async function openIn(page: Page, slug: string) {
+  await page.goto(`/${slug}`);
+  await page
+    .locator('main input[type=file][accept*="pdf"]')
+    .first()
+    .setInputFiles({ name: 'session.pdf', mimeType: 'application/pdf', buffer: await fixture() });
+  await expect(page.getByRole('button', { name: /Close Document:/ })).toBeVisible({ timeout: 20000 });
+  // Page count read: page-scoped settings (watermark, header/footer) now cover every page.
+  await expect(page.getByText('2 Pages', { exact: true }).first()).toBeVisible();
+}
 async function addText(page: Page, text: string) {
   await page.getByRole('button', { name: 'Add Text', exact: true }).click();
   await page
@@ -89,7 +100,7 @@ test('refresh warns about dirty edits and restores the original without another 
   expect(await textIn(new Uint8Array(session.bytes))).not.toContain('UNSAVED');
 });
 
-test('Save & Continue carries edited bytes; discard keeps the committed revision; Close clears recovery', async ({
+test('leaving dirty edits: Cancel stays, Save & Continue downloads them, and the next tool asks for a file', async ({
   page,
 }) => {
   await open(page);
@@ -99,20 +110,18 @@ test('Save & Continue carries edited bytes; discard keeps the committed revision
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page).toHaveURL(/pdf-editor/);
   await navigate(page, '/add-page-numbers');
+  const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save & Continue', exact: true }).click();
+  const saved = new Uint8Array(await readFile((await (await downloading).path())!));
+  expect(await textIn(saved)).toContain('COMMITTED REVISION');
   await expect(page).toHaveURL(/add-page-numbers/);
-  await expect(page.getByRole('button', { name: /Close Document:/ })).toBeVisible();
-  expect(await textIn(new Uint8Array((await active(page))!.bytes))).toContain('COMMITTED REVISION');
-  await navigate(page, '/pdf-editor');
-  await expect(page.getByRole('application')).toBeVisible({ timeout: 20000 });
+  await expect.poll(() => active(page)).toBeNull();
+  await expect(page.getByRole('button', { name: /Close Document:/ })).toHaveCount(0);
+  await open(page);
   await addText(page, 'DISCARDED REVISION');
   await navigate(page, '/compress-pdf');
   await page.getByRole('button', { name: 'Discard Changes', exact: true }).click();
   await expect(page).toHaveURL(/compress-pdf/);
-  const text = await textIn(new Uint8Array((await active(page))!.bytes));
-  expect(text).toContain('COMMITTED REVISION');
-  expect(text).not.toContain('DISCARDED REVISION');
-  await page.getByRole('button', { name: /Close Document:/ }).click();
   await expect.poll(() => active(page)).toBeNull();
   await page.reload();
   await expect(page.getByRole('button', { name: /Close Document:/ })).toHaveCount(0);
@@ -220,12 +229,11 @@ test('header/footer logo, center text and saved signature survive export and ref
   ctx.fillStyle = '#ff0000';
   ctx.fillRect(0, 0, 120, 60);
   const png = logo.toBuffer('image/png');
-  await open(page);
+  await openIn(page, 'add-page-numbers');
   await page.evaluate(
     (url) => localStorage.setItem('pdfnow:signatures', JSON.stringify([url])),
     `data:image/png;base64,${png.toString('base64')}`,
   );
-  await navigate(page, '/add-page-numbers');
   await page.getByRole('button', { name: 'Header & Footer', exact: true }).click();
   await page.getByLabel('Zone content', { exact: true }).selectOption('logo');
   await page
@@ -321,12 +329,14 @@ test('browser Back protects dirty work, and expired recovery is removed on reloa
   await expect.poll(() => active(page)).toBeNull();
 });
 
-test('compatible tools restore one active PDF without uploading it to a server', async ({ page }) => {
+test('every tool opens empty and asks for a file, even after another tool had a PDF open', async ({
+  page,
+}) => {
+  test.setTimeout(180000);
   let uploads = 0;
   page.on('request', (request) => {
     if (request.method() === 'POST' && request.url().includes('/api/')) uploads++;
   });
-  await open(page);
   for (const slug of [
     'merge-pdf',
     'split-pdf',
@@ -343,20 +353,28 @@ test('compatible tools restore one active PDF without uploading it to a server',
     'pdf-to-text',
     'pdf-to-word',
   ]) {
+    await open(page);
     await page.goto(`/${slug}`);
-    await expect(page.getByText('session.pdf', { exact: true }).first()).toBeVisible();
+    // The tool dropped the editor's document instead of reopening it.
+    await expect.poll(() => active(page), { message: slug }).toBeNull();
+    await expect(page.getByText('session.pdf', { exact: true })).toHaveCount(0);
+    await expect(page.locator('main input[type=file]').first()).toBeAttached();
   }
   expect(uploads).toBe(0);
 });
 
-test('watermark settings are protected and Save & Continue commits actual PDF text', async ({ page }) => {
-  await open(page);
-  await navigate(page, '/watermark-pdf');
+test('watermark settings are protected and Save & Continue downloads the watermarked PDF', async ({
+  page,
+}) => {
+  await openIn(page, 'watermark-pdf');
   await page.getByLabel('Watermark text', { exact: true }).fill('SAVED WATERMARK');
   await navigate(page, '/compress-pdf');
+  const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save & Continue', exact: true }).click();
+  const saved = new Uint8Array(await readFile((await (await downloading).path())!));
+  expect(await textIn(saved)).toContain('SAVED WATERMARK');
   await expect(page).toHaveURL(/compress-pdf/);
-  expect(await textIn(new Uint8Array((await active(page))!.bytes))).toContain('SAVED WATERMARK');
+  await expect(page.getByRole('button', { name: /Close Document:/ })).toHaveCount(0);
 });
 
 test('Close Document cancels an in-flight export without restoring the removed file', async ({ page }) => {

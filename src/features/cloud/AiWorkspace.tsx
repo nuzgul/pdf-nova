@@ -27,6 +27,7 @@ import { downloadBlob, outputName } from '@/lib/files/download';
 import {
   restoreDocumentSession,
   getActiveDocument,
+  getActiveDocumentFor,
   openActiveDocument,
   closeActiveDocument,
 } from '@/lib/files/document-session';
@@ -153,7 +154,7 @@ export default function AiWorkspace({ slug, name, accept, feature }: WorkspacePr
   useEffect(() => {
     let active = true;
     void restoreDocumentSession().then(async () => {
-      const document = getActiveDocument();
+      const document = getActiveDocumentFor(slug);
       if (!document || !active) return;
       const file = document.committedDocument;
       const entry: Doc = { id: document.id, file, status: 'reading', progress: 0, pages: [] };
@@ -182,7 +183,7 @@ export default function AiWorkspace({ slug, name, accept, feature }: WorkspacePr
     return () => {
       active = false;
     };
-  }, []);
+  }, [slug]);
 
   function add(list: FileList | File[] | null) {
     const picked = Array.from(list ?? []).filter(isPdfFile);

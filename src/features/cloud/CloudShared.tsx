@@ -8,7 +8,7 @@ import en from '@/i18n/messages/en/workspaces/cloud-shared';
 import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import {
   restoreDocumentSession,
-  getActiveDocument,
+  getActiveDocumentFor,
   openActiveDocument,
   closeActiveDocument,
   withDocumentGuard,
@@ -47,7 +47,7 @@ export function useCloudFile(accept: string, slug: string) {
   useEffect(() => {
     let active = true;
     void restoreDocumentSession().then(() => {
-      const document = getActiveDocument();
+      const document = getActiveDocumentFor(slug);
       if (
         active &&
         document &&
@@ -59,7 +59,7 @@ export function useCloudFile(accept: string, slug: string) {
     return () => {
       active = false;
     };
-  }, [accept]);
+  }, [accept, slug]);
   return {
     file,
     rejected,

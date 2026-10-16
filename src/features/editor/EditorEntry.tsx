@@ -6,7 +6,7 @@ import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { WorkspaceSkeleton } from '@/features/tools/components/WorkspaceSkeleton';
 import { useI18n } from '@/i18n/client';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
-import { getActiveDocument, restoreDocumentSession } from '@/lib/files/document-session';
+import { getActiveDocumentFor, restoreDocumentSession } from '@/lib/files/document-session';
 import { handOffFiles, hasHandedOffFiles } from '@/lib/files/handoff';
 
 const loadEditor = () => import('./EditorWorkspace');
@@ -26,7 +26,8 @@ export default function EditorEntry(props: WorkspaceProps) {
   useEffect(() => {
     let cancelled = false;
     void restoreDocumentSession().then(() => {
-      if (!cancelled) setState(hasHandedOffFiles(props.slug) || getActiveDocument() ? 'editor' : 'empty');
+      if (!cancelled)
+        setState(hasHandedOffFiles(props.slug) || getActiveDocumentFor(props.slug) ? 'editor' : 'empty');
     });
     return () => {
       cancelled = true;

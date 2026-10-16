@@ -715,7 +715,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         blob: pdfBlob(out),
         detail: plural(locale, t.export.pages, pageCount),
       };
-      if (!destination && !signal.aborted) downloadBlob(f.blob, f.name);
+      // "Save & Continue" (leaving the editor) downloads too: the next tool starts empty.
+      if (destination !== 'redact' && !signal.aborted) downloadBlob(f.blob, f.name);
       if (kept.length)
         keptNote = plural(locale, t.export.kept, kept.length, { reason: keptReason(kept[0].reason, t.kept) });
       if (out !== bytes && final.some((o) => o.type === 'text')) {

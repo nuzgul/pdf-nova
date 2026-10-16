@@ -2062,3 +2062,8 @@ Done 2026-10-16: /files has a Cloud drives card (connect, open into the list) an
 
 Done and deployed 2026-10-16 17:17 (`87d0de8`, docs/HANDOFF.md top).
 
+## 2026-10-16 — every tool asks for a file
+> when click on edit pdf and choose file then click other tool , it will be with same file open which i wanna always evry time i open tool to ask upload file
+
+Done 2026-10-16: tools no longer reopen another tool's document (docs/HANDOFF.md top).
+

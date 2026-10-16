@@ -47,9 +47,7 @@ async function drag(page: Page, surface: Locator, a: number[], b: number[]) {
   await page.mouse.up();
 }
 
-test('Create PDF exports paginated content, invoice totals and a recoverable active document', async ({
-  page,
-}) => {
+test('Create PDF exports paginated content and invoice totals', async ({ page }) => {
   await page.goto('/create-pdf');
   const tool = page.getByRole('region', { name: 'Create PDF tool' });
   await tool.getByRole('button', { name: 'report', exact: true }).click();
@@ -75,8 +73,10 @@ test('Create PDF exports paginated content, invoice totals and a recoverable act
   expect(output.text).toContain('Consulting');
   expect(output.text).toContain('31.10');
   expect(output.pixels.some((v, i) => i % 4 !== 3 && v < 100)).toBe(true);
+  // Other tools start empty: the created PDF is not carried over (owner rule).
   await page.goto('/compress-pdf');
-  await expect(page.getByRole('button', { name: 'Close Document: document.pdf' })).toBeVisible();
+  await expect(page.locator('main input[type=file]').first()).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Close Document: document.pdf' })).toHaveCount(0);
 });
 
 test('Compare PDF produces real word changes and a downloadable report without Pro gating', async ({
@@ -105,7 +105,7 @@ test('Compare PDF produces real word changes and a downloadable report without P
   );
 });
 
-test('Form Builder creates all four real fields, transforms with history and hands off to Fill Form', async ({
+test('Form Builder creates all four real fields, transforms with history, and Fill Form fills the result', async ({
   page,
 }) => {
   await page.goto('/pdf-form-builder');
@@ -145,7 +145,12 @@ test('Form Builder creates all four real fields, transforms with history and han
   expect(rect.x).toBeCloseTo(100, 0);
   expect(rect.width).toBeGreaterThan(190);
   expect((await inspect(bytes)).annotations).toHaveLength(5);
+  // Fill Form starts empty (no carry-over between tools): open the saved fillable PDF there.
   await page.goto('/fill-pdf-form');
+  await page
+    .locator('main input[type=file]')
+    .first()
+    .setInputFiles({ name: 'fillable.pdf', mimeType: 'application/pdf', buffer: Buffer.from(bytes) });
   const fill = page.getByRole('form', { name: 'Form fields' });
   await fill.getByLabel('Text', { exact: true }).fill('Bob');
   const filled = await downloaded(page, page.getByRole('button', { name: 'Save filled PDF', exact: true }));

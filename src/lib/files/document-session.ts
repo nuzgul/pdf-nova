@@ -90,6 +90,19 @@ export function restoreDocumentSession() {
 export function getActiveDocument() {
   return state.document;
 }
+/**
+ * The active document for `tool`'s workspace to reopen (after a reload). Owner rule (2026-10-16): every tool opens
+ * empty and asks for a file - a document is never carried into another tool; only an explicit hand-off
+ * (handoff.ts) does that. A document left by another tool is dropped here.
+ */
+export function getActiveDocumentFor(tool: string) {
+  const document = state.document;
+  if (!document || document.tool === tool) return document;
+  generation++;
+  emit({ document: null });
+  void persist(null);
+  return null;
+}
 export function openActiveDocument(file: File, tool: string) {
   const current = state.document;
   if (current && (current.committedDocument === file || current.originalDocument === file)) {

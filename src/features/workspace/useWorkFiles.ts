@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   restoreDocumentSession,
   getActiveDocument,
+  getActiveDocumentFor,
   openActiveDocument,
   closeActiveDocument,
 } from '@/lib/files/document-session';
@@ -162,7 +163,7 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
       const handed = takeHandedOffFiles(slug);
       if (handed.length) add(handed);
       else if (kind === 'pdf') {
-        const active = getActiveDocument();
+        const active = getActiveDocumentFor(slug);
         if (active) add([active.committedDocument]);
       }
     });

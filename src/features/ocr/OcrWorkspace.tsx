@@ -2,7 +2,7 @@
 
 import {
   restoreDocumentSession,
-  getActiveDocument,
+  getActiveDocumentFor,
   openActiveDocument,
   closeActiveDocument,
   withDocumentGuard,
@@ -178,7 +178,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
   useEffect(() => {
     let active = true;
     void restoreDocumentSession().then(async () => {
-      const document = getActiveDocument();
+      const document = getActiveDocumentFor(slug);
       if (!document) return;
       const result = await openPdf(document.committedDocument);
       if (active && result.ok)
@@ -190,7 +190,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [slug]);
 
   async function add(list: FileList | File[] | null) {
     const picked = Array.from(list ?? []);
