@@ -35,7 +35,7 @@ function userExists(db: DatabaseSync, userId: string | null | undefined): userId
   return Boolean(userId && db.prepare('SELECT 1 FROM user WHERE id = ?').get(userId));
 }
 
-export function userForCustomer(db: DatabaseSync, customerId: string): string | null {
+function userForCustomer(db: DatabaseSync, customerId: string): string | null {
   const row = db
     .prepare('SELECT user_id FROM billing_customer WHERE stripe_customer_id = ?')
     .get(customerId) as { user_id: string } | undefined;
@@ -70,7 +70,7 @@ function resolveUser(
   return null;
 }
 
-export async function syncSubscription(deps: BillingDeps, subscriptionId: string): Promise<string> {
+async function syncSubscription(deps: BillingDeps, subscriptionId: string): Promise<string> {
   const { db, stripe } = deps;
   const sub = await stripe.subscriptions.retrieve(subscriptionId);
   const customerId = id(sub.customer)!;
@@ -197,7 +197,7 @@ export async function syncPaymentIntent(
   return `payment ${pi.id} ${pi.status}${refunded ? ` (refunded ${refunded})` : ''}; plan ${plan?.before} → ${plan?.after}`;
 }
 
-export async function syncInvoice(deps: BillingDeps, invoiceId: string, failed = false): Promise<string> {
+async function syncInvoice(deps: BillingDeps, invoiceId: string, failed = false): Promise<string> {
   const { db, stripe } = deps;
   const invoice = await stripe.invoices.retrieve(invoiceId, { expand: ['payments'] });
   const subscriptionId = id(invoice.parent?.subscription_details?.subscription ?? null);

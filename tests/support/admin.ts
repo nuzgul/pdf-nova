@@ -7,7 +7,7 @@ import { totpCode } from './totp';
 /** Shared helpers for the admin e2e specs (accounts on, no mail server, throwaway SQLite file). */
 export const BASE = process.env.NEXT_PUBLIC_BASE_PATH?.trim().replace(/\/+$/, '') ?? '';
 export const PASSWORD = 'correct horse battery staple';
-export const dbPath =
+const dbPath =
   process.env.AUTH_DB_PATH ?? join(tmpdir(), `pdfnova-e2e-auth-${Number(process.env.PORT || 3100)}.sqlite`);
 
 export const unique = (label: string) =>
@@ -39,7 +39,7 @@ export async function signUpAndSignIn(page: Page, email: string, name = 'Admin T
   await expect(page).toHaveURL(/\/account$/);
 }
 
-export async function turnOnTwoFactor(page: Page) {
+async function turnOnTwoFactor(page: Page) {
   await page.goto(BASE + '/account');
   const panel = page.getByTestId('two-factor');
   await panel.getByRole('button', { name: 'Set up two-factor sign-in' }).click();

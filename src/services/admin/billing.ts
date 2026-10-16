@@ -19,7 +19,7 @@ export interface RevenueSummary {
   failed: number;
 }
 
-export function revenue(
+function revenue(
   db: DatabaseSync,
   label: string,
   from: number,
@@ -137,14 +137,6 @@ export function listPayments(
       createdAt: Number(r.created_at),
     })),
   };
-}
-
-export function subscriptionCounts(db: DatabaseSync) {
-  return db
-    .prepare(
-      'SELECT product, status, cancel_at_period_end AS canceling, COUNT(*) AS n FROM billing_subscription GROUP BY 1, 2, 3',
-    )
-    .all() as { product: string; status: string; canceling: number; n: number }[];
 }
 
 export function listSubscriptions(db: DatabaseSync, limit = 50) {

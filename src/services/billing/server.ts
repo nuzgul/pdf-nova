@@ -98,7 +98,7 @@ function mailFor(notice: BillingNotice, to: string): Mail {
   }
 }
 
-export function sendBillingNotice(db: DatabaseSync, notice: BillingNotice): void {
+function sendBillingNotice(db: DatabaseSync, notice: BillingNotice): void {
   const status = getAuthStatus();
   const smtp = status.configured ? status.settings.smtp : undefined;
   if (!smtp) return;
