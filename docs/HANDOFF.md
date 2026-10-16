@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-16 20:00: ADMIN DASHBOARD /admin (built + tested; deploy pending owner OK)
+## ▶ 2026-10-16 20:40: ADMIN DASHBOARD /admin — LIVE (`claude/inspiring-galileo-9g9wm8` @ `17da420`)
 
 Owner request: secure admin dashboard (full text in docs/history/owner-requests.md). Report and architecture:
 **docs/ADMIN_DASHBOARD_REPORT.md**. Principal decisions: admin lives in `src/app/[lang]/(admin)/admin` (English only,
@@ -13,10 +13,15 @@ tickets, content/SEO editor, ads, PDF NOVA storage, Lifetime plan.
 Tests: unit 12 admin + suite; e2e admin.spec 2/2; regression 51 pass (account.spec:724 fails on a refresh race in the
 add-password message — the code is unchanged; seen before as an account flake).
 
-**When the owner says proceed:** 1) owner confirms the Super Admin email; 2) add `ADMIN_BOOTSTRAP_EMAIL=<email>` to
-`/var/www/pdf-nova/.env` (AskUserQuestion OK first); 3) deploy as usual (backups, stale diff, rebuild); 4) owner turns on
-2FA on that account (Account page) and opens https://pdf-nova.com/admin; 5) check a customer account gets "Access
-denied" and `/api/admin/settings` answers 401/403 without a session.
+Deployed 18:40 UTC (owner OK in chat): backups `/root/pdf-nova-code-before-admin-20261016-183935.tgz`, image
+`pdf-nova-app:before-admin-20261016-183935`, accounts DB `/root/auth-before-admin-20261016-183935.sqlite` (VACUUM INTO),
+.env `/home/debian/env-before-admin-20261016-183935.bak`; `.env` now has `ADMIN_BOOTSTRAP_EMAIL=kamar.benarbia@gmail.com`
+(owner's choice). Stale diff 0. Live: admin tables + `user.suspended` created; public pages 200; /admin → 307 sign-in;
+`/api/admin/settings` 403 without Origin, 401 without session; nothing admin in sitemap/home.
+
+**When the owner says proceed / Next (owner):** sign in as kamar.benarbia@gmail.com → Account → turn on two-factor
+sign-in → open https://pdf-nova.com/admin (the first visit makes this account Super Admin; audit `team.bootstrap`).
+Then optionally enter AI prices on AI & APIs. Later phases: Stripe billing, support tickets, content editor.
 
 ## ▶ 2026-10-16 18:30: EVERY TOOL STARTS EMPTY (owner rule) — LIVE (`f3c111c`)
 

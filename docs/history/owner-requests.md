@@ -2073,5 +2073,5 @@ Done 2026-10-16: tools no longer reopen another tool's document (docs/HANDOFF.md
 > billing, AI usage/cost, tools, jobs, storage, ads, support, content/SEO, settings, health, team), no fake numbers,
 > server-side authorization everywhere, privacy (no document access), tests, deploy, docs/ADMIN_DASHBOARD_REPORT.md.
 
-Built 2026-10-16 (P0 + most P1; see docs/ADMIN_DASHBOARD_REPORT.md). Deploy waiting for the owner's OK and Super Admin email.
+Built and deployed 2026-10-16 (P0 + most P1; see docs/ADMIN_DASHBOARD_REPORT.md). Super Admin bootstrap: kamar.benarbia@gmail.com (needs 2FA).
 
