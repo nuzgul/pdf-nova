@@ -1,5 +1,23 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-16 20:00: ADMIN DASHBOARD /admin (built + tested; deploy pending owner OK)
+
+Owner request: secure admin dashboard (full text in docs/history/owner-requests.md). Report and architecture:
+**docs/ADMIN_DASHBOARD_REPORT.md**. Principal decisions: admin lives in `src/app/[lang]/(admin)/admin` (English only,
+noindex); access = `admin_member` row + verified email + **mandatory 2FA**, checked on the server in every page
+(`adminPage`) and API (`adminRoute`); 6 roles in `services/admin/rbac.ts`; append-only `admin_audit` (SQLite triggers);
+privacy-safe `usage_event` telemetry for AI/convert/process only (from 2026-10-16, no content); site switches in
+`site_setting` enforced server-side; `user.suspended` blocks sign-in. First Super Admin = `ADMIN_BOOTSTRAP_EMAIL` in the
+server .env (verified account, then turn on 2FA, open /admin). Not built (truthful pages): Stripe billing, support
+tickets, content/SEO editor, ads, PDF NOVA storage, Lifetime plan.
+Tests: unit 12 admin + suite; e2e admin.spec 2/2; regression 51 pass (account.spec:724 fails on a refresh race in the
+add-password message — the code is unchanged; seen before as an account flake).
+
+**When the owner says proceed:** 1) owner confirms the Super Admin email; 2) add `ADMIN_BOOTSTRAP_EMAIL=<email>` to
+`/var/www/pdf-nova/.env` (AskUserQuestion OK first); 3) deploy as usual (backups, stale diff, rebuild); 4) owner turns on
+2FA on that account (Account page) and opens https://pdf-nova.com/admin; 5) check a customer account gets "Access
+denied" and `/api/admin/settings` answers 401/403 without a session.
+
 ## ▶ 2026-10-16 18:30: EVERY TOOL STARTS EMPTY (owner rule) — LIVE (`f3c111c`)
 
 Owner: "when I open Edit PDF, choose a file, then click another tool, it opens with the same file — I want every

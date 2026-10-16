@@ -29,7 +29,7 @@ export function fillDays(
 }
 
 /** Start of the range in ms: midnight UTC `days - 1` days ago (so the range is `days` whole calendar days). */
-export function rangeStart(days: number, now = Date.now()): number {
+function rangeStart(days: number, now = Date.now()): number {
   return Date.parse(`${isoDay(now - (days - 1) * DAY)}T00:00:00.000Z`);
 }
 

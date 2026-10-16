@@ -381,6 +381,13 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
             message: 'This request did not come from the site.',
           });
         }
+        // Admin switch (Settings): say so up front, before the sign-up's "same answer for everyone" path runs.
+        // (The user-create hook below also stops first social sign-ins.)
+        if (ctx.path === '/sign-up/email' && !readSettings(db).registrationsOpen)
+          throw new APIError('FORBIDDEN', {
+            code: 'REGISTRATIONS_CLOSED',
+            message: 'New sign-ups are paused for now. Please try again later.',
+          });
         const body = (ctx.body ?? {}) as Record<string, unknown>;
         // Where a link or a sign-in leads must be a page of THIS app, not just this origin: a reset link that
         // redirects to /another-app/?token=… would hand the token to that app. Checked in the body and the

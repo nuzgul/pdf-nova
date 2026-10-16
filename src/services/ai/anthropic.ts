@@ -148,7 +148,7 @@ export async function runDocumentTask(
       { signal },
     );
     message = await stream.finalMessage();
-    noteModelUsage('anthropic', message.model, message.usage.input_tokens, message.usage.output_tokens);
+    noteModelUsage('anthropic', message.model, message.usage?.input_tokens, message.usage?.output_tokens);
   } catch (error) {
     providerError(error);
   }
@@ -259,7 +259,7 @@ export async function translateItems(
       { signal },
     );
     message = await stream.finalMessage();
-    noteModelUsage('anthropic', message.model, message.usage.input_tokens, message.usage.output_tokens);
+    noteModelUsage('anthropic', message.model, message.usage?.input_tokens, message.usage?.output_tokens);
   } catch (error) {
     providerError(error);
   }
