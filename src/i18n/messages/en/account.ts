@@ -99,10 +99,70 @@ const account = {
       description: 'Cloud storage for your documents.',
       body: 'PDF NOVA does not store documents for accounts yet, so there is nothing to measure. Your files stay in this browser unless you use a cloud tool, which deletes them shortly after processing.',
     },
+    /** Billing section. Payments are processed by Stripe; only what Stripe confirmed is shown. */
     billing: {
-      title: 'Billing',
-      description: 'Invoices and payment method.',
+      title: 'Billing & subscription',
+      description: 'Your plan, payments and invoices.',
+      /** Shown when payments are not enabled on the site. */
       body: 'Payments are not enabled yet. You are not being charged and no payment details are stored.',
+      status: 'Status',
+      price: 'Price',
+      /** {amount} = a price such as "$2.99". */
+      perMonth: '{amount} / month',
+      renewal: 'Next renewal',
+      /** {date} = a date. */
+      ends: 'Ends on {date}',
+      /** Subscription states reported by Stripe. */
+      statuses: {
+        active: 'Active',
+        trialing: 'Trial',
+        past_due: 'Payment failed — Stripe is retrying. Update your card.',
+        unpaid: 'Unpaid — the paid features have ended',
+        canceled: 'Canceled',
+        incomplete: 'Waiting for payment',
+        incomplete_expired: 'Expired',
+        paused: 'Paused',
+      },
+      lifetime: 'Lifetime — no renewals',
+      grant: 'Granted by PDF NOVA',
+      none: 'No subscription',
+      upgrade: 'Upgrade to Pro',
+      manage: 'Manage billing',
+      manageHint: 'Change your card, cancel or resume, and download invoices on Stripe’s secure page.',
+      /** Button text while the Stripe page is being opened. */
+      opening: 'Opening…',
+      history: 'Payment history',
+      noPayments: 'No payments yet.',
+      columns: {
+        date: 'Date',
+        product: 'Product',
+        amount: 'Amount',
+        status: 'Status',
+        documents: 'Documents',
+      },
+      products: {
+        'pro-monthly': 'Pro (monthly)',
+        lifetime: 'Pro Lifetime',
+        'enterprise-monthly': 'Enterprise (monthly)',
+      },
+      paymentStatuses: {
+        paid: 'Paid',
+        refunded: 'Refunded',
+        partlyRefunded: 'Partly refunded',
+        processing: 'Processing',
+        notCompleted: 'Not completed',
+      },
+      receipt: 'Receipt',
+      invoice: 'Invoice',
+      /** After coming back from the Stripe checkout page. */
+      checkout: {
+        confirming: 'Confirming your payment…',
+        /** {name} = the plan name. */
+        active: '{name} is active. Thank you!',
+        processing: 'Your payment is processing; activation can take a minute.',
+        notConfirmed:
+          'Payment not confirmed yet. Your plan changes as soon as Stripe confirms it — refresh this page in a few minutes.',
+      },
     },
     signOut: {
       title: 'Sign out',

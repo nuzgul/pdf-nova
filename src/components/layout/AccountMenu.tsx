@@ -161,6 +161,14 @@ export function AccountMenu({ className }: { className?: string }) {
               <Link href="/account" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
                 {t.account}
               </Link>
+              <Link
+                href="/account#billing"
+                role="menuitem"
+                className={itemClasses}
+                onClick={() => setOpen(false)}
+              >
+                {t.billing}
+              </Link>
               <button type="button" role="menuitem" className={itemClasses} onClick={() => void signOut()}>
                 {t.signOut}
               </button>

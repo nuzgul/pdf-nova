@@ -3,7 +3,8 @@
  * locale. `{name}` placeholders are filled in by the code and must be kept as is. Prices and limits are
  * numbers from the plan config (src/lib/entitlements/plans.ts) and are never part of these strings,
  * except in the plan highlights, which a unit test keeps equal to the English plan config.
- * Paid subscriptions are NOT open yet: keep every "planned" / "not available yet" caveat.
+ * The default text is for a site without payments: keep every "planned" / "not available yet" caveat. The `live`
+ * group replaces some of it only when Stripe billing is configured on the server.
  */
 const pricing = {
   meta: {
@@ -19,13 +20,11 @@ const pricing = {
     intro:
       'Use free browser tools, including OCR and PDF to Word. Pro and Enterprise are planned offers; subscriptions, batch processing and cloud storage are not available yet.',
   },
-  /** Price block under each plan name. `{seats}` and `{price}` (already with the $ sign) are filled in. */
+  /** Price block under each plan name (the price itself comes from the plan config). */
   price: {
-    perSeatMonth: '/ seat / mo',
     perMonth: '/ month',
     freeForever: 'Free forever — no card needed',
-    perSeatBilled: 'Billed annually (minimum {seats} seats)',
-    billedAnnually: 'Billed annually at {price} / year',
+    billedMonthly: 'Billed monthly, cancel anytime',
   },
   /** Display text of the three plans (the plan config in plans.ts decides what each plan unlocks). */
   plans: {
@@ -198,6 +197,51 @@ const pricing = {
     readyBody: 'Private, fast PDF tools that work right in your browser — no installation and no sign-up.',
     /** {name} = PDF NOVA. */
     getStarted: 'Get Started with {name}',
+  },
+  /**
+   * Used instead of the matching text above ONLY when Stripe billing is configured on the server (buying works).
+   * Keep the caveats that stay true: batch processing, cloud storage, team administration and SSO are planned.
+   */
+  live: {
+    metaDescription:
+      'Use free PDF tools, OCR and PDF to Word without an account. Upgrade to PDF NOVA Pro monthly or with a one-time Lifetime purchase, paid securely through Stripe.',
+    heroBadge: 'Free core tools • Pro available',
+    heroIntro:
+      'Use free browser tools, including OCR and PDF to Word. Pro and Enterprise are available now; batch processing, cloud storage and team administration are still planned.',
+    proTagline: 'Paid plan for AI tools; batch processing and cloud storage are planned.',
+    /** Small tag at the top right of the Pro card. */
+    proBadge: 'Available',
+    enterpriseTagline: 'Business plan; team administration, SSO and audit logging are not available yet.',
+    /** Buy button while the secure Stripe checkout page is being opened. */
+    busy: 'Opening secure checkout…',
+    /** Shown on the pricing page when the visitor comes back from Stripe without paying. */
+    cancelled: 'Checkout cancelled — you were not charged.',
+    /** Under the plan cards. */
+    paymentNote: 'Secure payment by Stripe. Prices in US dollars; taxes may apply.',
+    /** One-time purchase of every Pro feature. The price comes from the billing catalogue. */
+    lifetime: {
+      name: 'Pro Lifetime',
+      body: 'Every Pro feature, forever, for one payment. No renewals.',
+      /** After the price, e.g. "$199 once". */
+      once: 'once',
+      buy: 'Buy Lifetime',
+    },
+    /** Replace the last two FAQ entries above. */
+    faqPro: {
+      q: 'What does Pro add?',
+      a: 'Pro unlocks the paid tools, such as AI chat, summaries and some conversion tools; they need a configured provider. Translation, batch processing, cloud storage and version history are not available yet. Browser OCR and PDF to Word stay free.',
+    },
+    faqSubscribe: {
+      q: 'How do I subscribe or cancel?',
+      a: 'Choose Pro (monthly or Lifetime) or Enterprise on this page and pay on a secure Stripe checkout page. Monthly plans renew every month until you cancel; you can cancel, change your card and download invoices under Billing on your account page. Lifetime is one payment with no renewals.',
+    },
+    /** Homepage pricing section. */
+    snapshotIntro:
+      'Everyday PDF tools, OCR and PDF to Word are free. Pro adds AI tools for a small monthly price or one Lifetime payment; batch processing and cloud storage are still planned.',
+    /** Corner ribbon of the Pro card (shown in capitals). */
+    snapshotRibbon: 'Pro plan',
+    /** {name} = the plan name. */
+    snapshotCta: 'Get {name}',
   },
 };
 

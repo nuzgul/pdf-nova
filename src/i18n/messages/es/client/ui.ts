@@ -11,6 +11,8 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     menu: 'Cuenta',
     // Account
     account: 'Cuenta',
+    // Billing & subscription
+    billing: 'Facturación y suscripción',
     // Sign out
     signOut: 'Cerrar sesión',
     // Accounts are not set up on this site yet. Every free tool works without one.

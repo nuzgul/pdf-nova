@@ -141,11 +141,63 @@ const account: DeepPartial<Messages['account']> = {
     },
     billing: {
       // Billing
-      title: 'Fatturazione',
-      // Invoices and payment method.
-      description: 'Fatture e metodo di pagamento.',
+      title: 'Fatturazione e abbonamento',
+      description: 'Il tuo piano, i pagamenti e le fatture.',
       // Payments are not enabled yet. You are not being charged and no payment details are stored.
       body: 'I pagamenti non sono ancora attivi. Non ti viene addebitato nulla e nessun dato di pagamento viene memorizzato.',
+      status: 'Stato',
+      price: 'Prezzo',
+      perMonth: '{amount} / mese',
+      renewal: 'Prossimo rinnovo',
+      ends: 'Termina il {date}',
+      statuses: {
+        active: 'Attivo',
+        trialing: 'Prova',
+        past_due: 'Pagamento non riuscito: Stripe sta riprovando. Aggiorna la carta.',
+        unpaid: 'Non pagato: le funzioni a pagamento sono terminate',
+        canceled: 'Annullato',
+        incomplete: 'In attesa di pagamento',
+        incomplete_expired: 'Scaduto',
+        paused: 'In pausa',
+      },
+      lifetime: 'A vita — nessun rinnovo',
+      grant: 'Concesso da PDF NOVA',
+      none: 'Nessun abbonamento',
+      upgrade: 'Passa a Pro',
+      manage: 'Gestisci fatturazione',
+      manageHint:
+        'Cambia carta, disdici o riprendi l’abbonamento e scarica le fatture sulla pagina sicura di Stripe.',
+      opening: 'Apertura…',
+      history: 'Cronologia pagamenti',
+      noPayments: 'Nessun pagamento finora.',
+      columns: {
+        date: 'Data',
+        product: 'Prodotto',
+        amount: 'Importo',
+        status: 'Stato',
+        documents: 'Documenti',
+      },
+      products: {
+        'pro-monthly': 'Pro (mensile)',
+        lifetime: 'Pro a vita',
+        'enterprise-monthly': 'Enterprise (mensile)',
+      },
+      paymentStatuses: {
+        paid: 'Pagato',
+        refunded: 'Rimborsato',
+        partlyRefunded: 'Rimborsato in parte',
+        processing: 'In elaborazione',
+        notCompleted: 'Non completato',
+      },
+      receipt: 'Ricevuta',
+      invoice: 'Fattura',
+      checkout: {
+        confirming: 'Conferma del pagamento in corso…',
+        active: '{name} è attivo. Grazie!',
+        processing: 'Il pagamento è in elaborazione; l’attivazione può richiedere un minuto.',
+        notConfirmed:
+          'Pagamento non ancora confermato. Il tuo piano cambia non appena Stripe lo conferma: aggiorna questa pagina tra qualche minuto.',
+      },
     },
     signOut: {
       // Sign out

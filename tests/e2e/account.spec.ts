@@ -170,7 +170,7 @@ test('sign up, view the account, sign out, sign in, rename, delete — then the 
   const menu = page.getByRole('menu', { name: 'Account' });
   await expect(menu).toContainText('Ada Lovelace');
   await expect(menu).toContainText(email);
-  await expect(menu.getByRole('menuitem')).toHaveText(['Account', 'Sign out']);
+  await expect(menu.getByRole('menuitem')).toHaveText(['Account', 'Billing & subscription', 'Sign out']);
 
   // Sign out, then the account page asks for a sign-in again.
   await menu.getByRole('menuitem', { name: 'Sign out' }).click();

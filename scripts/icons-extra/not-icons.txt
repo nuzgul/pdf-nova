@@ -2,6 +2,7 @@ access_token
 action
 actor
 answer
+auto
 format
 from
 kind
@@ -18,4 +19,5 @@ scope
 size
 slug
 status
+unknown
 value

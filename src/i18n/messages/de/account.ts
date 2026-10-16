@@ -143,11 +143,63 @@ const account: DeepPartial<Messages['account']> = {
     },
     billing: {
       // Billing
-      title: 'Abrechnung',
-      // Invoices and payment method.
-      description: 'Rechnungen und Zahlungsmethode.',
+      title: 'Abrechnung & Abonnement',
+      description: 'Ihr Tarif, Ihre Zahlungen und Rechnungen.',
       // Payments are not enabled yet. You are not being charged and no payment details are stored.
       body: 'Zahlungen sind noch nicht aktiviert. Ihnen wird nichts berechnet, und es werden keine Zahlungsdaten gespeichert.',
+      status: 'Status',
+      price: 'Preis',
+      perMonth: '{amount} / Monat',
+      renewal: 'Nächste Verlängerung',
+      ends: 'Endet am {date}',
+      statuses: {
+        active: 'Aktiv',
+        trialing: 'Testphase',
+        past_due: 'Zahlung fehlgeschlagen – Stripe versucht es erneut. Aktualisieren Sie Ihre Karte.',
+        unpaid: 'Unbezahlt – die kostenpflichtigen Funktionen sind beendet',
+        canceled: 'Gekündigt',
+        incomplete: 'Zahlung ausstehend',
+        incomplete_expired: 'Abgelaufen',
+        paused: 'Pausiert',
+      },
+      lifetime: 'Lifetime – keine Verlängerungen',
+      grant: 'Von PDF NOVA gewährt',
+      none: 'Kein Abonnement',
+      upgrade: 'Auf Pro upgraden',
+      manage: 'Abrechnung verwalten',
+      manageHint:
+        'Karte ändern, kündigen oder fortsetzen und Rechnungen herunterladen – auf der sicheren Seite von Stripe.',
+      opening: 'Wird geöffnet …',
+      history: 'Zahlungsverlauf',
+      noPayments: 'Noch keine Zahlungen.',
+      columns: {
+        date: 'Datum',
+        product: 'Produkt',
+        amount: 'Betrag',
+        status: 'Status',
+        documents: 'Belege',
+      },
+      products: {
+        'pro-monthly': 'Pro (monatlich)',
+        lifetime: 'Pro Lifetime',
+        'enterprise-monthly': 'Enterprise (monatlich)',
+      },
+      paymentStatuses: {
+        paid: 'Bezahlt',
+        refunded: 'Erstattet',
+        partlyRefunded: 'Teilweise erstattet',
+        processing: 'In Bearbeitung',
+        notCompleted: 'Nicht abgeschlossen',
+      },
+      receipt: 'Beleg',
+      invoice: 'Rechnung',
+      checkout: {
+        confirming: 'Ihre Zahlung wird bestätigt …',
+        active: '{name} ist aktiv. Vielen Dank!',
+        processing: 'Ihre Zahlung wird verarbeitet; die Aktivierung kann eine Minute dauern.',
+        notConfirmed:
+          'Zahlung noch nicht bestätigt. Ihr Tarif ändert sich, sobald Stripe sie bestätigt – laden Sie diese Seite in einigen Minuten neu.',
+      },
     },
     signOut: {
       // Sign out

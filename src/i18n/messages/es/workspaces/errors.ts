@@ -294,6 +294,13 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     useSignOut: 'Use Cerrar sesión para finalizar esta sesión.',
     // This request did not come from the site.
     foreignOrigin: 'Esta solicitud no procede del sitio.',
+    billingNotConfigured: 'Los pagos aún no están disponibles en este sitio.',
+    billingUnavailable: 'El servicio de pago no responde. Vuelva a intentarlo dentro de unos minutos.',
+    signInToBuy: 'Inicie sesión o cree una cuenta para comprar un plan.',
+    verifyEmailToBuy: 'Confirme su dirección de correo electrónico antes de comprar un plan.',
+    alreadySubscribed: 'Ya tiene este plan. Gestiónelo desde su cuenta.',
+    noBillingAccount: 'Todavía no hay una cuenta de facturación para este inicio de sesión.',
+    checkoutNotFound: 'No se ha encontrado ese pago.',
     // That password is not correct.
     wrongPassword: 'Esa contraseña no es correcta.',
     // That code is not correct.

@@ -19,16 +19,11 @@ const pricing: DeepPartial<Messages['pricing']> = {
       'Use herramientas gratuitas en el navegador, incluidos OCR y PDF a Word. Pro y Enterprise son ofertas previstas; las suscripciones, el procesamiento por lotes y el almacenamiento en la nube aún no están disponibles.',
   },
   price: {
-    // / seat / mo
-    perSeatMonth: '/ usuario / mes',
     // / month
     perMonth: '/ mes',
     // Free forever — no card needed
     freeForever: 'Gratis para siempre: sin tarjeta',
-    // Billed annually (minimum {seats} seats)
-    perSeatBilled: 'Facturación anual (mínimo {seats} usuarios)',
-    // Billed annually at {price} / year
-    billedAnnually: 'Facturado anualmente a {price} / año',
+    billedMonthly: 'Facturación mensual, cancele cuando quiera',
   },
   plans: {
     free: {
@@ -313,6 +308,39 @@ const pricing: DeepPartial<Messages['pricing']> = {
       'Herramientas PDF privadas y rápidas que funcionan directamente en su navegador: sin instalación y sin registro.',
     // Get Started with {name}
     getStarted: 'Empezar con {name}',
+  },
+  live: {
+    metaDescription:
+      'Use herramientas PDF gratuitas, OCR y PDF a Word sin cuenta. Pase a PDF NOVA Pro de forma mensual o con una compra única de por vida, con pago seguro a través de Stripe.',
+    heroBadge: 'Herramientas básicas gratis • Pro disponible',
+    heroIntro:
+      'Use gratis las herramientas del navegador, incluidos OCR y PDF a Word. Pro y Enterprise ya están disponibles; el procesamiento por lotes, el almacenamiento en la nube y la administración de equipos siguen previstos.',
+    proTagline:
+      'Plan de pago para las herramientas de IA; el procesamiento por lotes y el almacenamiento en la nube están previstos.',
+    proBadge: 'Disponible',
+    enterpriseTagline:
+      'Plan para empresas; la administración de equipos, el SSO y el registro de auditoría aún no están disponibles.',
+    busy: 'Abriendo el pago seguro…',
+    cancelled: 'Pago cancelado: no se le ha cobrado nada.',
+    paymentNote: 'Pago seguro con Stripe. Precios en dólares estadounidenses; pueden aplicarse impuestos.',
+    lifetime: {
+      name: 'Pro de por vida',
+      body: 'Todas las funciones de Pro, para siempre, con un solo pago. Sin renovaciones.',
+      once: 'una vez',
+      buy: 'Comprar de por vida',
+    },
+    faqPro: {
+      q: '¿Qué añade Pro?',
+      a: 'Pro desbloquea las herramientas de pago, como el chat con IA, los resúmenes y algunas conversiones; necesitan un proveedor configurado. La traducción, el procesamiento por lotes, el almacenamiento en la nube y el historial de versiones aún no están disponibles. El OCR en el navegador y PDF a Word siguen siendo gratuitos.',
+    },
+    faqSubscribe: {
+      q: '¿Cómo me suscribo o cancelo?',
+      a: 'Elija Pro (mensual o de por vida) o Enterprise en esta página y pague en una página de pago segura de Stripe. Los planes mensuales se renuevan cada mes hasta que los cancele; puede cancelar, cambiar la tarjeta y descargar facturas en Facturación, en la página de su cuenta. El plan de por vida es un único pago sin renovaciones.',
+    },
+    snapshotIntro:
+      'Las herramientas PDF de uso diario, el OCR y PDF a Word son gratuitos. Pro añade herramientas de IA por un pequeño precio mensual o un único pago de por vida; el procesamiento por lotes y el almacenamiento en la nube siguen previstos.',
+    snapshotRibbon: 'Plan Pro',
+    snapshotCta: 'Obtener {name}',
   },
 };
 
