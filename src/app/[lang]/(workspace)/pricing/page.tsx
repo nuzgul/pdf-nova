@@ -11,7 +11,11 @@ import { PLANS, type PlanDefinition } from '@/lib/entitlements/plans';
 import { breadcrumbJsonLd, faqJsonLd } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { cn } from '@/lib/utils/cn';
-import { isBillingConfigured, salesContactEmail } from '@/services/billing';
+import { availableProducts, salesContactEmail } from '@/services/billing';
+import { PRODUCTS, type ProductKey } from '@/services/billing/catalog';
+import { isCheckoutOpen } from '@/services/billing/open';
+import { CheckoutButton, CheckoutCancelledNotice } from '@/features/pricing/CheckoutButton';
+import { billingErrorTexts } from '@/features/pricing/billing-texts';
 import { websiteMailto } from '@/lib/contact';
 import { siteConfig } from '@/config/site';
 
@@ -19,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { locale, m } = await getT();
   return buildMetadata({
     title: m.pricing.meta.title,
-    description: m.pricing.meta.description,
+    description: isCheckoutOpen() ? m.pricing.live.metaDescription : m.pricing.meta.description,
     path: '/pricing',
     locale,
   });
@@ -38,18 +42,12 @@ function Price({ plan, t }: { plan: PlanDefinition; t: Messages['pricing']['pric
     <div>
       <p className="flex items-baseline gap-1">
         <span className="text-[40px] leading-none font-semibold tracking-tight text-on-surface">
-          ${plan.annualMonthlyPrice}
+          ${plan.monthlyPrice}
         </span>
-        <span className="text-body-md text-on-surface-variant">
-          {plan.perSeat ? t.perSeatMonth : t.perMonth}
-        </span>
+        <span className="text-body-md text-on-surface-variant">{t.perMonth}</span>
       </p>
       <p className="mt-1 text-label-sm text-on-surface-variant">
-        {plan.annualMonthlyPrice === 0
-          ? t.freeForever
-          : plan.perSeat
-            ? fmt(t.perSeatBilled, { seats: plan.minimumSeats ?? 0 })
-            : fmt(t.billedAnnually, { price: `$${(plan.annualMonthlyPrice ?? 0) * 12}` })}
+        {plan.monthlyPrice === 0 ? t.freeForever : t.billedMonthly}
       </p>
     </div>
   );
@@ -84,7 +82,13 @@ export default async function PricingPage() {
   const { locale, m } = await getT();
   const p = m.pricing;
   const plans = p.plans;
-  const billing = isBillingConfigured();
+  // Buy buttons and the "available now" text only when visitors can really buy (live Stripe keys).
+  const open = isCheckoutOpen();
+  const live = p.live;
+  const products = open ? availableProducts() : [];
+  const canBuy = (key: ProductKey) => products.includes(key);
+  const errors = open ? await billingErrorTexts(locale) : null;
+  const faqs = open ? [p.faqs[0], p.faqs[1], live.faqPro, live.faqSubscribe] : p.faqs;
   // Enterprise enquiries: SALES_CONTACT_EMAIL when set, else the public contact mailbox.
   const sales = salesContactEmail() ?? siteConfig.contactEmail;
   const { free, pro, enterprise } = PLANS;
@@ -102,7 +106,7 @@ export default async function PricingPage() {
             ],
             locale,
           ),
-          faqJsonLd(p.faqs, locale),
+          faqJsonLd(faqs, locale),
         ]}
       />
       <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 pt-3 pb-8">
@@ -113,13 +117,17 @@ export default async function PricingPage() {
           />
           <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-3 py-1 text-label-sm text-primary">
             <Icon name="verified_user" size={15} />
-            {p.hero.badge}
+            {open ? live.heroBadge : p.hero.badge}
           </span>
           <h1 className="max-w-3xl text-headline-xl-mobile tracking-tight text-on-surface sm:text-headline-xl">
             {p.hero.heading}
           </h1>
-          <p className="mt-1.5 max-w-2xl text-body-lg text-on-surface-variant">{p.hero.intro}</p>
+          <p className="mt-1.5 max-w-2xl text-body-lg text-on-surface-variant">
+            {open ? live.heroIntro : p.hero.intro}
+          </p>
         </header>
+
+        {open && <CheckoutCancelledNotice text={live.cancelled} />}
 
         <div className="grid grid-cols-1 items-stretch gap-4 pt-4 lg:grid-cols-3">
           {/* Free */}
@@ -168,14 +176,16 @@ export default async function PricingPage() {
                   {plans.pro.eyebrow}
                 </span>
                 <span className="rounded-md bg-secondary-fixed px-2.5 py-1 text-label-sm font-semibold text-on-secondary-fixed-variant">
-                  {plans.pro.badge}
+                  {open ? live.proBadge : plans.pro.badge}
                 </span>
               </div>
               <div>
                 <h2 className="flex items-center gap-1 text-headline-md text-on-surface">
                   {plans.pro.name} <Icon name="bolt" size={22} className="text-primary" />
                 </h2>
-                <p className="text-body-sm text-on-surface-variant">{plans.pro.tagline}</p>
+                <p className="text-body-sm text-on-surface-variant">
+                  {open ? live.proTagline : plans.pro.tagline}
+                </p>
               </div>
               <Price plan={pro} t={p.price} />
               <ul className="flex flex-col gap-2 border-t border-surface-container pt-4">
@@ -188,13 +198,15 @@ export default async function PricingPage() {
               </ul>
             </div>
             <div className="mt-3 pt-6">
-              {billing ? (
-                <Link
-                  href="/api/billing/checkout?plan=pro"
-                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container text-label-md text-on-primary shadow-md transition-all hover:bg-primary"
+              {errors && canBuy('pro-monthly') ? (
+                <CheckoutButton
+                  product="pro-monthly"
+                  busyLabel={live.busy}
+                  errors={errors}
+                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container text-label-md text-on-primary shadow-md transition-all hover:bg-primary disabled:opacity-60"
                 >
                   <Icon name="verified" size={18} /> {fmt(plans.pro.upgrade, { name: plans.pro.name })}
-                </Link>
+                </CheckoutButton>
               ) : (
                 <>
                   <button
@@ -208,6 +220,28 @@ export default async function PricingPage() {
                     {plans.pro.paymentsOff}
                   </p>
                 </>
+              )}
+              {errors && canBuy('lifetime') && (
+                <div className="mt-4 flex flex-col gap-2 rounded-xl bg-surface-container-low p-4">
+                  <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-title-sm text-on-surface">
+                    {live.lifetime.name}
+                    <span>
+                      <span className="text-headline-sm font-semibold">
+                        ${PRODUCTS.lifetime.amount / 100}
+                      </span>{' '}
+                      <span className="text-body-sm text-on-surface-variant">{live.lifetime.once}</span>
+                    </span>
+                  </p>
+                  <p className="text-body-sm text-on-surface-variant">{live.lifetime.body}</p>
+                  <CheckoutButton
+                    product="lifetime"
+                    busyLabel={live.busy}
+                    errors={errors}
+                    className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-surface-container-high text-label-md text-on-surface transition-colors hover:bg-surface-container-highest disabled:opacity-60"
+                  >
+                    <Icon name="all_inclusive" size={18} /> {live.lifetime.buy}
+                  </CheckoutButton>
+                </div>
               )}
             </div>
           </article>
@@ -225,7 +259,9 @@ export default async function PricingPage() {
               </div>
               <div>
                 <h2 className="text-headline-md text-on-surface">{plans.enterprise.name}</h2>
-                <p className="text-body-sm text-on-surface-variant">{plans.enterprise.tagline}</p>
+                <p className="text-body-sm text-on-surface-variant">
+                  {open ? live.enterpriseTagline : plans.enterprise.tagline}
+                </p>
               </div>
               <Price plan={enterprise} t={p.price} />
               <ul className="flex flex-col gap-2 border-t border-surface-container pt-4">
@@ -238,7 +274,27 @@ export default async function PricingPage() {
               </ul>
             </div>
             <div className="mt-3 pt-6">
-              {sales ? (
+              {errors && canBuy('enterprise-monthly') ? (
+                <>
+                  <CheckoutButton
+                    product="enterprise-monthly"
+                    busyLabel={live.busy}
+                    errors={errors}
+                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-inverse-surface text-label-md text-inverse-on-surface shadow-sm transition-all hover:opacity-90 disabled:opacity-60"
+                  >
+                    <Icon name="business_center" size={18} />{' '}
+                    {fmt(plans.pro.upgrade, { name: plans.enterprise.name })}
+                  </CheckoutButton>
+                  {sales && (
+                    <a
+                      href={websiteMailto(sales, 'Enterprise enquiry')}
+                      className="mt-2 block text-center text-label-md text-primary underline underline-offset-2"
+                    >
+                      {plans.enterprise.contactSales}
+                    </a>
+                  )}
+                </>
+              ) : sales ? (
                 <a
                   href={websiteMailto(sales, 'Enterprise enquiry')}
                   className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-inverse-surface text-label-md text-inverse-on-surface shadow-sm transition-all hover:opacity-90"
@@ -257,6 +313,8 @@ export default async function PricingPage() {
             </div>
           </article>
         </div>
+
+        {open && <p className="text-center text-body-sm text-on-surface-variant">{live.paymentNote}</p>}
 
         <ul className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-2 md:grid-cols-4">
           {p.highlights.map((h, i) => (
@@ -363,7 +421,7 @@ export default async function PricingPage() {
             <p className="mt-1 text-body-md text-on-surface-variant">{p.faqIntro}</p>
           </div>
           <div className="flex w-full flex-col gap-2">
-            {p.faqs.map((f) => (
+            {faqs.map((f) => (
               <details
                 key={f.q}
                 className="group rounded-xl bg-surface-container-lowest p-4 shadow-sm [&_summary::-webkit-details-marker]:hidden"

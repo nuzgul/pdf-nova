@@ -10,6 +10,7 @@ import { ic_add_circle } from './ic/add_circle';
 import { ic_add_comment } from './ic/add_comment';
 import { ic_add_to_drive } from './ic/add_to_drive';
 import { ic_admin_panel_settings } from './ic/admin_panel_settings';
+import { ic_all_inclusive } from './ic/all_inclusive';
 import { ic_analytics } from './ic/analytics';
 import { ic_arrow_downward } from './ic/arrow_downward';
 import { ic_arrow_forward } from './ic/arrow_forward';
@@ -163,6 +164,7 @@ import { ic_policy } from './ic/policy';
 import { ic_print } from './ic/print';
 import { ic_psychology } from './ic/psychology';
 import { ic_public } from './ic/public';
+import { ic_receipt_long } from './ic/receipt_long';
 import { ic_record_voice_over } from './ic/record_voice_over';
 import { ic_redo } from './ic/redo';
 import { ic_remove } from './ic/remove';
@@ -232,6 +234,7 @@ export const ICON_PATHS = {
   "add_comment": ic_add_comment,
   "add_to_drive": ic_add_to_drive,
   "admin_panel_settings": ic_admin_panel_settings,
+  "all_inclusive": ic_all_inclusive,
   "analytics": ic_analytics,
   "arrow_downward": ic_arrow_downward,
   "arrow_forward": ic_arrow_forward,
@@ -385,6 +388,7 @@ export const ICON_PATHS = {
   "print": ic_print,
   "psychology": ic_psychology,
   "public": ic_public,
+  "receipt_long": ic_receipt_long,
   "record_voice_over": ic_record_voice_over,
   "redo": ic_redo,
   "remove": ic_remove,

@@ -5,6 +5,7 @@ import { siteConfig } from '@/config/site';
 import { fmt } from '@/i18n/format';
 import { getT } from '@/i18n/server';
 import { PLANS } from '@/lib/entitlements/plans';
+import { isCheckoutOpen } from '@/services/billing/open';
 
 /** Stitch "PRICING CALLOUT BANNER & QUICK COMPARISON". Prices come from lib/entitlements/plans, text from messages. */
 export async function PricingSnapshot() {
@@ -12,6 +13,8 @@ export async function PricingSnapshot() {
   const p = m.pricing;
   const free = p.plans.free;
   const pro = p.plans.pro;
+  // "Available now" text only when visitors can really buy (live Stripe keys).
+  const open = isCheckoutOpen();
   return (
     <section
       id="pricing"
@@ -23,7 +26,9 @@ export async function PricingSnapshot() {
           <h2 id="pricing-heading" className="text-headline-lg text-on-surface">
             {p.snapshot.heading}
           </h2>
-          <p className="mt-2 text-body-md text-on-surface-variant">{p.snapshot.intro}</p>
+          <p className="mt-2 text-body-md text-on-surface-variant">
+            {open ? p.live.snapshotIntro : p.snapshot.intro}
+          </p>
         </div>
 
         <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2">
@@ -61,19 +66,21 @@ export async function PricingSnapshot() {
 
           <article className="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-b from-surface-container-lowest to-surface-container-low p-8 shadow-xl">
             <div className="absolute end-0 top-0 rounded-es-xl bg-primary px-4 py-1 text-[10px] font-bold tracking-wider text-on-primary uppercase shadow-sm">
-              {p.snapshot.plannedOffer}
+              {open ? p.live.snapshotRibbon : p.snapshot.plannedOffer}
             </div>
             <div>
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-headline-sm text-primary">{pro.name}</h3>
                 <p className="text-end">
                   <span className="text-headline-sm font-bold text-on-surface">
-                    ${PLANS.pro.annualMonthlyPrice}
+                    ${PLANS.pro.monthlyPrice}
                   </span>
                   <span className="text-label-sm text-on-surface-variant"> {p.snapshot.perMonth}</span>
                 </p>
               </div>
-              <p className="mb-6 text-body-md text-on-surface-variant">{pro.tagline}</p>
+              <p className="mb-6 text-body-md text-on-surface-variant">
+                {open ? p.live.proTagline : pro.tagline}
+              </p>
               <ul className="space-y-3 text-body-sm text-on-surface">
                 {pro.highlights.map((h, i) => (
                   <li key={h} className="flex items-center gap-2">
@@ -85,7 +92,7 @@ export async function PricingSnapshot() {
             </div>
             <div className="pt-8">
               <Link href="/pricing" className={buttonClasses({ block: true, className: 'py-3.5' })}>
-                {fmt(p.snapshot.preview, { name: pro.name })}
+                {fmt(open ? p.live.snapshotCta : p.snapshot.preview, { name: pro.name })}
               </Link>
             </div>
           </article>

@@ -303,6 +303,13 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     useSignOut: 'استخدم «تسجيل الخروج» لإنهاء هذه الجلسة.',
     // This request did not come from the site.
     foreignOrigin: 'لم يصدر هذا الطلب من الموقع.',
+    billingNotConfigured: 'الدفع غير متاح على هذا الموقع بعد.',
+    billingUnavailable: 'خدمة الدفع لا تستجيب. يُرجى المحاولة مرة أخرى بعد بضع دقائق.',
+    signInToBuy: 'سجّل الدخول أو أنشئ حسابًا لشراء خطة.',
+    verifyEmailToBuy: 'أكّد عنوان بريدك الإلكتروني قبل شراء خطة.',
+    alreadySubscribed: 'لديك هذه الخطة بالفعل. يمكنك إدارتها من حسابك.',
+    noBillingAccount: 'لا يوجد حساب فوترة لهذا الحساب بعد.',
+    checkoutNotFound: 'تعذّر العثور على عملية الدفع هذه.',
     // That password is not correct.
     wrongPassword: 'كلمة المرور غير صحيحة.',
     // That code is not correct.

@@ -15,7 +15,9 @@ import {
   SignInMethodsSection,
   SignOutButton,
 } from '@/features/account/AccountSections';
+import { BillingSection, planSourceText } from '@/features/account/BillingSection';
 import { Card } from '@/features/account/Card';
+import { billingErrorTexts } from '@/features/pricing/billing-texts';
 import { ConnectedDrives } from '@/features/cloud-drives/ConnectedDrives';
 import { first } from '@/features/account/page-helpers';
 import { localizePath } from '@/i18n/config';
@@ -25,7 +27,10 @@ import { EntitlementService } from '@/lib/entitlements/service';
 import { providerLabel } from '@/lib/auth/providers';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { countBackupCodes } from '@/services/auth/account-security';
-import { getAuth, getPublicAuthInfo } from '@/services/auth/instance';
+import { getAppDatabase, getAuth, getPublicAuthInfo } from '@/services/auth/instance';
+import { isBillingConfigured } from '@/services/billing';
+import { isCheckoutOpen } from '@/services/billing/open';
+import { billingSummary } from '@/services/billing/summary';
 import { readSession } from '@/services/auth/session';
 import { listSessionSummaries } from '@/services/auth/sessions';
 
@@ -70,10 +75,12 @@ export default async function AccountPage({
     redirect(localizePath(locale, `/sign-in?next=${next}`));
   }
   const auth = (await getAuth())!;
-  const [accounts, sessions, search] = await Promise.all([
+  const [accounts, sessions, search, db, billingErrors] = await Promise.all([
     auth.api.listUserAccounts({ headers: requestHeaders }),
     listSessionSummaries(session.user.id, session.sessionId),
     searchParams,
+    getAppDatabase(),
+    billingErrorTexts(locale),
   ]);
 
   const { user } = session;
@@ -86,6 +93,14 @@ export default async function AccountPage({
   const hasPassword = methods.some((method) => method.providerId === 'credential');
   // Only how many are left; the codes themselves are shown once, when they are made.
   const backupCodesLeft = user.twoFactorEnabled ? await countBackupCodes(auth, user.id) : null;
+  // Billing rows are shown whenever they exist; the Stripe buttons only when Stripe is configured.
+  const billing = db ? billingSummary(db, user.id) : null;
+  const billingOn = isBillingConfigured();
+  const planNames = {
+    free: m.pricing.plans.free.name,
+    pro: m.pricing.plans.pro.name,
+    enterprise: m.pricing.plans.enterprise.name,
+  };
 
   return (
     <AccountMessages>
@@ -105,6 +120,17 @@ export default async function AccountPage({
               email={user.email}
               emailVerified={user.emailVerified}
               canSendEmail={info.canSendEmail}
+            />
+            <BillingSection
+              summary={billing}
+              planId={user.planId}
+              billingOn={billingOn}
+              checkoutOpen={isCheckoutOpen()}
+              locale={locale}
+              t={t}
+              planNames={planNames}
+              planBadges={m.pricing.plans.badges}
+              errors={billingErrors}
             />
             <SignInMethodsSection methods={methods} available={info.providers} />
             <SessionsSection sessions={sessions} />
@@ -135,7 +161,7 @@ export default async function AccountPage({
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <dt className="text-label-md text-on-surface-variant">{t.plan.subscription}</dt>
-                  <dd className="text-on-surface">{t.plan.noSubscription}</dd>
+                  <dd className="text-on-surface">{planSourceText(billing, billingOn, t)}</dd>
                 </div>
                 {sessionLimit !== null && (
                   <div className="flex flex-col gap-0.5">
@@ -169,16 +195,6 @@ export default async function AccountPage({
               badge={t.notAvailable}
             >
               <p className="text-body-md text-on-surface-variant">{t.storage.body}</p>
-            </Card>
-
-            <Card
-              id="billing"
-              title={t.billing.title}
-              description={t.billing.description}
-              icon={ic_workspace_premium}
-              badge={t.notAvailable}
-            >
-              <p className="text-body-md text-on-surface-variant">{t.billing.body}</p>
             </Card>
 
             <section className="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-5 shadow-sm">

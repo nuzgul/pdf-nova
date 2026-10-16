@@ -10,6 +10,8 @@ const ui = {
     menu: 'Account',
     /** Menu link to the account page (signed in). */
     account: 'Account',
+    /** Menu link to the billing section of the account page (signed in). */
+    billing: 'Billing & subscription',
     signOut: 'Sign out',
     /** Shown when the server has no accounts backend configured. */
     notConfigured: 'Accounts are not set up on this site yet. Every free tool works without one.',

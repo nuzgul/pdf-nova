@@ -298,6 +298,14 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     useSignOut: 'Verwenden Sie „Abmelden“, um diese Sitzung zu beenden.',
     // This request did not come from the site.
     foreignOrigin: 'Diese Anfrage stammt nicht von der Website.',
+    billingNotConfigured: 'Zahlungen sind auf dieser Website noch nicht verfügbar.',
+    billingUnavailable:
+      'Der Zahlungsdienst antwortet nicht. Bitte versuchen Sie es in einigen Minuten erneut.',
+    signInToBuy: 'Melden Sie sich an oder erstellen Sie ein Konto, um einen Tarif zu kaufen.',
+    verifyEmailToBuy: 'Bestätigen Sie Ihre E-Mail-Adresse, bevor Sie einen Tarif kaufen.',
+    alreadySubscribed: 'Sie haben diesen Tarif bereits. Verwalten Sie ihn in Ihrem Konto.',
+    noBillingAccount: 'Für diese Anmeldung gibt es noch kein Abrechnungskonto.',
+    checkoutNotFound: 'Diese Zahlung wurde nicht gefunden.',
     // That password is not correct.
     wrongPassword: 'Dieses Passwort ist nicht korrekt.',
     // That code is not correct.

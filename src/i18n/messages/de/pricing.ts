@@ -20,16 +20,11 @@ const pricing: DeepPartial<Messages['pricing']> = {
       'Nutzen Sie kostenlose Browser-Werkzeuge, darunter OCR und PDF in Word. Pro und Enterprise sind geplante Angebote; Abonnements, Stapelverarbeitung und Cloud-Speicher sind noch nicht verfügbar.',
   },
   price: {
-    // / seat / mo
-    perSeatMonth: '/ Lizenz / Monat',
     // / month
     perMonth: '/ Monat',
     // Free forever — no card needed
     freeForever: 'Dauerhaft kostenlos – keine Karte nötig',
-    // Billed annually (minimum {seats} seats)
-    perSeatBilled: 'Jährliche Abrechnung (mindestens {seats} Lizenzen)',
-    // Billed annually at {price} / year
-    billedAnnually: 'Jährliche Abrechnung: {price} / Jahr',
+    billedMonthly: 'Monatliche Abrechnung, jederzeit kündbar',
   },
   plans: {
     free: {
@@ -315,6 +310,37 @@ const pricing: DeepPartial<Messages['pricing']> = {
       'Private, schnelle PDF-Tools, die direkt in Ihrem Browser funktionieren – ohne Installation und ohne Anmeldung.',
     // Get Started with {name}
     getStarted: 'Mit {name} loslegen',
+  },
+  live: {
+    metaDescription:
+      'Nutzen Sie kostenlose PDF-Werkzeuge, OCR und PDF in Word ohne Konto. Wechseln Sie zu PDF NOVA Pro – monatlich oder mit einem einmaligen Lifetime-Kauf, sicher bezahlt über Stripe.',
+    heroBadge: 'Kostenlose Kernwerkzeuge • Pro verfügbar',
+    heroIntro:
+      'Nutzen Sie kostenlose Browser-Werkzeuge, darunter OCR und PDF in Word. Pro und Enterprise sind jetzt verfügbar; Stapelverarbeitung, Cloud-Speicher und Teamverwaltung sind noch geplant.',
+    proTagline: 'Bezahltarif für KI-Werkzeuge; Stapelverarbeitung und Cloud-Speicher sind geplant.',
+    proBadge: 'Verfügbar',
+    enterpriseTagline: 'Business-Tarif; Teamverwaltung, SSO und Audit-Protokolle sind noch nicht verfügbar.',
+    busy: 'Sicherer Bezahlvorgang wird geöffnet …',
+    cancelled: 'Bezahlvorgang abgebrochen – Ihnen wurde nichts berechnet.',
+    paymentNote: 'Sichere Zahlung über Stripe. Preise in US-Dollar; ggf. zuzüglich Steuern.',
+    lifetime: {
+      name: 'Pro Lifetime',
+      body: 'Alle Pro-Funktionen für immer mit einer einzigen Zahlung. Keine Verlängerungen.',
+      once: 'einmalig',
+      buy: 'Lifetime kaufen',
+    },
+    faqPro: {
+      q: 'Was bietet Pro zusätzlich?',
+      a: 'Pro schaltet die kostenpflichtigen Werkzeuge frei, etwa KI-Chat, Zusammenfassungen und einige Konvertierungen; sie benötigen einen konfigurierten Anbieter. Übersetzung, Stapelverarbeitung, Cloud-Speicher und Versionsverlauf sind noch nicht verfügbar. OCR im Browser und PDF in Word bleiben kostenlos.',
+    },
+    faqSubscribe: {
+      q: 'Wie schließe ich ein Abonnement ab oder kündige es?',
+      a: 'Wählen Sie auf dieser Seite Pro (monatlich oder Lifetime) oder Enterprise und bezahlen Sie auf einer sicheren Stripe-Bezahlseite. Monatstarife verlängern sich jeden Monat, bis Sie kündigen; kündigen, die Karte ändern und Rechnungen herunterladen können Sie unter „Abrechnung“ auf Ihrer Kontoseite. Lifetime ist eine einmalige Zahlung ohne Verlängerung.',
+    },
+    snapshotIntro:
+      'Alltägliche PDF-Werkzeuge, OCR und PDF in Word sind kostenlos. Pro ergänzt KI-Werkzeuge für einen kleinen Monatspreis oder eine einmalige Lifetime-Zahlung; Stapelverarbeitung und Cloud-Speicher sind noch geplant.',
+    snapshotRibbon: 'Pro-Tarif',
+    snapshotCta: '{name} holen',
   },
 };
 

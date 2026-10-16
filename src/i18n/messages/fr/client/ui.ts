@@ -8,6 +8,8 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     menuLabelFor: 'Menu du compte de {name}',
     menu: 'Compte',
     account: 'Compte',
+    // Billing & subscription
+    billing: 'Facturation et abonnement',
     signOut: 'Se déconnecter',
     notConfigured:
       'Les comptes ne sont pas encore disponibles sur ce site. Tous les outils gratuits fonctionnent sans compte.',

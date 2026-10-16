@@ -14,11 +14,9 @@ const pricing: DeepPartial<Messages['pricing']> = {
       'Utilisez gratuitement les outils du navigateur, dont l’OCR et PDF en Word. Pro et Entreprise sont des offres prévues ; les abonnements, le traitement par lots et le stockage dans le cloud ne sont pas encore disponibles.',
   },
   price: {
-    perSeatMonth: '/ utilisateur / mois',
     perMonth: '/ mois',
     freeForever: 'Gratuit à vie — aucune carte bancaire requise',
-    perSeatBilled: 'Facturé annuellement (minimum {seats} utilisateurs)',
-    billedAnnually: 'Facturé annuellement : {price} par an',
+    billedMonthly: 'Facturé mensuellement, résiliable à tout moment',
   },
   plans: {
     free: {
@@ -169,6 +167,39 @@ const pricing: DeepPartial<Messages['pricing']> = {
     readyBody:
       'Des outils PDF privés et rapides, directement dans votre navigateur : sans installation et sans inscription.',
     getStarted: 'Commencer avec {name}',
+  },
+  live: {
+    metaDescription:
+      'Utilisez des outils PDF gratuits, l’OCR et PDF en Word sans compte. Passez à PDF NOVA Pro au mois ou avec un achat unique à vie, payé en toute sécurité via Stripe.',
+    heroBadge: 'Outils essentiels gratuits • Pro disponible',
+    heroIntro:
+      'Utilisez gratuitement les outils du navigateur, dont l’OCR et PDF en Word. Pro et Entreprise sont disponibles dès maintenant ; le traitement par lots, le stockage dans le cloud et l’administration d’équipe sont encore prévus.',
+    proTagline:
+      'Formule payante pour les outils d’IA ; le traitement par lots et le stockage dans le cloud sont prévus.',
+    proBadge: 'Disponible',
+    enterpriseTagline:
+      'Formule professionnelle ; l’administration d’équipe, le SSO et le journal d’audit ne sont pas encore disponibles.',
+    busy: 'Ouverture du paiement sécurisé…',
+    cancelled: 'Paiement annulé — vous n’avez pas été débité.',
+    paymentNote: 'Paiement sécurisé par Stripe. Prix en dollars américains ; des taxes peuvent s’appliquer.',
+    lifetime: {
+      name: 'Pro à vie',
+      body: 'Toutes les fonctionnalités Pro, pour toujours, en un seul paiement. Aucun renouvellement.',
+      once: 'une fois',
+      buy: 'Acheter l’accès à vie',
+    },
+    faqPro: {
+      q: 'Qu’apporte Pro ?',
+      a: 'Pro débloque les outils payants, comme le chat IA, les résumés et certains outils de conversion ; ils nécessitent un fournisseur configuré. La traduction, le traitement par lots, le stockage dans le cloud et l’historique des versions ne sont pas encore disponibles. L’OCR dans le navigateur et PDF en Word restent gratuits.',
+    },
+    faqSubscribe: {
+      q: 'Comment m’abonner ou résilier ?',
+      a: 'Choisissez Pro (mensuel ou à vie) ou Entreprise sur cette page et payez sur une page de paiement Stripe sécurisée. Les formules mensuelles se renouvellent chaque mois jusqu’à leur résiliation ; vous pouvez résilier, changer de carte et télécharger vos factures dans la rubrique Facturation de votre compte. L’accès à vie est un paiement unique, sans renouvellement.',
+    },
+    snapshotIntro:
+      'Les outils PDF du quotidien, l’OCR et PDF en Word sont gratuits. Pro ajoute les outils d’IA pour un petit prix mensuel ou un paiement unique à vie ; le traitement par lots et le stockage dans le cloud sont encore prévus.',
+    snapshotRibbon: 'Formule Pro',
+    snapshotCta: 'Obtenir {name}',
   },
 };
 

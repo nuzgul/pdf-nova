@@ -140,11 +140,62 @@ const account: DeepPartial<Messages['account']> = {
     },
     billing: {
       // Billing
-      title: 'الفوترة',
-      // Invoices and payment method.
-      description: 'الفواتير وطريقة الدفع.',
+      title: 'الفوترة والاشتراك',
+      description: 'خطتك ومدفوعاتك وفواتيرك.',
       // Payments are not enabled yet. You are not being charged and no payment details are stored.
       body: 'المدفوعات غير مفعّلة بعد. لا يتم تحصيل أي مبلغ منك ولا يتم تخزين أي بيانات دفع.',
+      status: 'الحالة',
+      price: 'السعر',
+      perMonth: '{amount} / شهر',
+      renewal: 'التجديد القادم',
+      ends: 'ينتهي في {date}',
+      statuses: {
+        active: 'نشط',
+        trialing: 'فترة تجريبية',
+        past_due: 'فشل الدفع — يعيد Stripe المحاولة. حدّث بطاقتك.',
+        unpaid: 'غير مدفوع — انتهت الميزات المدفوعة',
+        canceled: 'ملغى',
+        incomplete: 'بانتظار الدفع',
+        incomplete_expired: 'منتهي الصلاحية',
+        paused: 'متوقف مؤقتًا',
+      },
+      lifetime: 'مدى الحياة — دون تجديد',
+      grant: 'ممنوحة من PDF NOVA',
+      none: 'لا يوجد اشتراك',
+      upgrade: 'الترقية إلى Pro',
+      manage: 'إدارة الفوترة',
+      manageHint: 'غيّر بطاقتك أو ألغِ اشتراكك أو استأنفه ونزّل الفواتير عبر صفحة Stripe الآمنة.',
+      opening: 'جارٍ الفتح…',
+      history: 'سجل المدفوعات',
+      noPayments: 'لا توجد مدفوعات بعد.',
+      columns: {
+        date: 'التاريخ',
+        product: 'المنتج',
+        amount: 'المبلغ',
+        status: 'الحالة',
+        documents: 'المستندات',
+      },
+      products: {
+        'pro-monthly': 'Pro (شهري)',
+        lifetime: 'Pro مدى الحياة',
+        'enterprise-monthly': 'Enterprise (شهري)',
+      },
+      paymentStatuses: {
+        paid: 'مدفوع',
+        refunded: 'مسترد',
+        partlyRefunded: 'مسترد جزئيًا',
+        processing: 'قيد المعالجة',
+        notCompleted: 'غير مكتمل',
+      },
+      receipt: 'الإيصال',
+      invoice: 'الفاتورة',
+      checkout: {
+        confirming: 'جارٍ تأكيد عملية الدفع…',
+        active: '{name} مفعّل الآن. شكرًا لك!',
+        processing: 'عملية الدفع قيد المعالجة؛ قد يستغرق التفعيل دقيقة.',
+        notConfirmed:
+          'لم يتم تأكيد الدفع بعد. تتغير خطتك فور تأكيد Stripe له — حدّث هذه الصفحة بعد بضع دقائق.',
+      },
     },
     signOut: {
       // Sign out
