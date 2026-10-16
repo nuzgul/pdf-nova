@@ -132,10 +132,22 @@ const sections: LegalSection[] = [
           <Link href="/delete-account">Delete your account</Link>.
         </p>
         <p>
-          <strong>Website account.</strong> Website accounts are not open yet. When they open, we will store
-          your email address, name, a hashed password (never the password itself) or the sign-in provider you
-          used, and your active sessions (with the IP address and browser type, so you can see and sign out
-          your devices).
+          <strong>Website account (optional).</strong> On pdf-nova.com you can sign up with an email and
+          password, or continue with Google, Microsoft or Facebook. We store your email address, name, a hashed
+          password (never the password itself) or the sign-in provider you used, your plan, and your active
+          sessions (with the IP address and browser type, so you can see and sign out your devices). When you
+          continue with Google, Microsoft or Facebook, that provider shares only your name, email address and
+          profile picture link; we ask for nothing else and never post or read anything in that account. You
+          can disconnect a provider or delete your account on your Account page at any time.
+        </p>
+        <p>
+          PDF NOVA&rsquo;s use of information received from Google APIs (sign-in and Google Drive) adheres to
+          the{' '}
+          <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer">
+            Google API Services User Data Policy
+          </a>
+          , including the Limited Use requirements. Google Drive files you open or save are never sent to our
+          server, used for advertising, or used to train AI models.
         </p>
       </>
     ),
