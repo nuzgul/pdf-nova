@@ -25,6 +25,13 @@ Live: /api/health providers google/microsoft/facebook; sign-in buttons in all 6 
 URL accepted (client id + redirect correct); drive buttons on tool pages, CSP/COOP widened, no console errors; live
 e2e merge/i18n/theme 11/11.
 
+**14:50 owner: "in /files cloud storage doesn't work, only /account connects" → fixed (`fef12d9`):** /files now
+shows a **Cloud drives** card when drives are configured (Connect/Disconnect per drive + "Or open from" that adds the
+picked files to the tab's list) and the selection bar has **Save to** each drive; 6 languages; e2e
+`cloud-drives.spec` "the Files page opens a drive file…" (stubbed). Backups `/root/pdf-nova-code-before-files-drives-20261016-144729.tgz`,
+image `pdf-nova-app:before-files-drives-20261016-144729`. Upload gotcha: a backgrounded `git archive | ssh` got cut
+off → make the archive file first (`git archive -o x.tgz`, `gzip -t`), then `ssh … < x.tgz`.
+
 **When the owner says proceed / Next (owner tests):**
 1. Sign in with Google (kamar.benarbia@gmail.com → joins the existing account), Microsoft, Facebook. Facebook and
    Microsoft personal accounts do not vouch for the email: with an address that already has an account they show

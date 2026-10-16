@@ -2045,3 +2045,7 @@ command, deployed; AI tools live for Pro accounts.
 
 Done 2026-10-16: Google, Microsoft, Facebook and Dropbox apps created in the owner's accounts, secrets via clipboard,
 deployed; sign-in buttons and drive buttons live in 6 languages. Waiting for the owner's real tests (docs/HANDOFF.md top).
+
+> in https://pdf-nova.com/files cloud storage doesnt work , only way to connect to cloud through https://pdf-nova.com/account fix it
+
+Done 2026-10-16: /files has a Cloud drives card (connect, open into the list) and Save to drive for selected files.
