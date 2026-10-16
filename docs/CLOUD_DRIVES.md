@@ -4,6 +4,17 @@ Visitors can **open** files from their own cloud drive in any tool and **save** 
 `docs/history/owner-requests.md` §7 (Connect, Browse, Import, Save/export, Disconnect; official OAuth; no secrets
 in the browser).
 
+**Live setup (2026-10-16):** the owner's apps exist and their public ids are in the server `.env`:
+Google Cloud project "PDF NOVA" (`tribal-jigsaw-511809-d9`, number 1005572827857, account kamar.benarbia@gmail.com) —
+one Web client "PDF NOVA web" used for both sign-in and Drive, Picker key "PDF NOVA Picker" (Picker API only, sites
+pdf-nova.com/*, docs.google.com/*, localhost:3000/*), consent screen in production with openid/email/profile/drive.file;
+Dropbox app "PDF NOVA web" (key `bp3wql0r7435w8d`, App folder → saves go to `Apps/PDF NOVA web`, Development status:
+apply for production after 50 users); Microsoft Entra app "PDF NOVA" (nazgoulmt@outlook.fr, client id
+`b372e663-ff70-4ed1-b927-f7913c4365d6`, used for both sign-in and OneDrive, SPA redirect drive-auth.html). Microsoft
+work/school accounts: Entra says users cannot consent to new multitenant apps without a **verified publisher** (owner
+TODO: Microsoft AI Cloud Partner Program id + publisher domain pdf-nova.com); personal accounts work.
+Dropbox's site loops on "session expired" in the owner's Chrome; the Claude app's built-in browser works.
+
 **Status (2026-10-15):** built and tested against stubbed providers (unit tests + a Playwright test that replays
 each provider's documented protocol). **Not yet tried with real Google, Dropbox or Microsoft accounts**, because
 the site has no keys yet. Until the owner adds them (below), no drive button is shown anywhere.

@@ -65,6 +65,17 @@ them needs a rebuild; everything else in this document only needs a restart.
 
 ### 3. Social sign-in apps (optional, each one separately)
 
+**Live 2026-10-16:** Google, Microsoft and Facebook are set up (Apple is not: it needs the paid Apple Developer
+membership). Google = Cloud project "PDF NOVA" (kamar.benarbia@gmail.com), web client
+`1005572827857-bn31ntnvnv3oe6f42gl6sd0shnvnoufa…`, consent screen in production. Microsoft = Entra app "PDF NOVA"
+(nazgoulmt@outlook.fr) `b372e663-ff70-4ed1-b927-f7913c4365d6`, secret "pdf-nova.com sign-in" **expires 2028-10-15**
+(make a new one before then). Facebook = Meta app "PDF NOVA" `1089798457158868`, published, Facebook Login + email.
+The same Google client and Microsoft app also serve the cloud drives (docs/CLOUD_DRIVES.md). Secrets were put in the
+server `.env` from the owner's clipboard (never written by hand). Linking: a Google sign-in with
+kamar.benarbia@gmail.com joins the existing verified account; Facebook and most Microsoft personal sign-ins do not
+vouch for the email, so with an address that already has an account they show "An account with this email already
+exists…" — sign in as before and connect them on the Account page.
+
 The redirect addresses are always `https://pdf-nova.com/api/auth/callback/<provider>`, typed exactly like this:
 
 | Provider  | Redirect URI                                       |

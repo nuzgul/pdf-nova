@@ -2038,3 +2038,10 @@ e2e ai.spec; deployed. Waiting for the owner's Anthropic key in the server .env 
 owner's Groq key before deploy (docs/HANDOFF.md top).
 2026-10-16 09:30: Groq key created in the owner's GroqCloud (Chrome), put on the server by the owner's clipboard
 command, deployed; AI tools live for Pro accounts.
+
+## 2026-10-16 — easy sign-in + cloud drives
+> make sign in / register easy with the popular mails like Gmail, Microsoft or Facebook; also fix the cloud drive
+> (Dropbox, OneDrive and Google Drive)
+
+Done 2026-10-16: Google, Microsoft, Facebook and Dropbox apps created in the owner's accounts, secrets via clipboard,
+deployed; sign-in buttons and drive buttons live in 6 languages. Waiting for the owner's real tests (docs/HANDOFF.md top).

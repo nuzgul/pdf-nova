@@ -1,5 +1,40 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-16 14:30: SOCIAL SIGN-IN + CLOUD DRIVES LIVE (`claude/inspiring-galileo-9g9wm8` @ `39c3224` + docs)
+
+Owner request: "make sign in / register easy with Gmail, Microsoft or Facebook; also fix the cloud drive". Code was
+already complete; the missing part was the provider apps. Created in the owner's own accounts (Chrome / built-in
+browser; the owner accepted every terms page and published the apps himself):
+- **Google** Cloud project "PDF NOVA" (`tribal-jigsaw-511809-d9`, kamar.benarbia@gmail.com): Drive + Picker APIs,
+  consent screen External + **in production**, scopes openid/email/profile/drive.file, one Web client for sign-in AND
+  Drive, Picker API key restricted to the site.
+- **Microsoft** Entra app "PDF NOVA" (nazgoulmt@outlook.fr): any tenant + personal, Web redirect (sign-in) + SPA
+  redirect drive-auth.html (OneDrive), Graph Files.ReadWrite.All + SharePoint AllSites.Read/MyFiles.Read, secret
+  **expires 2028-10-15**.
+- **Facebook** Meta app "PDF NOVA" (1089798457158868): Facebook Login + email, **published**.
+- **Dropbox** app "PDF NOVA web" (bp3wql0r7435w8d): App folder, PKCE, Chooser domain. Dropbox login loops in the
+  owner's Chrome ("session expired"); it worked in the Claude app's built-in browser.
+Secrets went from the owner's clipboard to the server .env (script: Get-Clipboard | ssh, prints only the length; run with
+`powershell -NoProfile -ExecutionPolicy Bypass -File …` because script execution is disabled). Public ids written by us.
+Also: privacy page now describes website accounts + Google API Limited Use (Google checks it).
+Deployed: backups `/root/pdf-nova-code-before-oauth-20261016-121414.tgz`, image `pdf-nova-app:before-oauth-20261016-121414`,
+.env backups `/home/debian/env-before-*.bak`; stale diff 0. Gotchas: server files are root-owned → upload with
+`sudo tar -xzf - --no-same-owner`, and run the detached build as `sudo nohup setsid bash -c "docker compose … > deploy.log …"`;
+PowerShell 5.1 corrupts binary pipes (use Git Bash for `git archive | ssh`).
+Live: /api/health providers google/microsoft/facebook; sign-in buttons in all 6 languages; each provider's authorize
+URL accepted (client id + redirect correct); drive buttons on tool pages, CSP/COOP widened, no console errors; live
+e2e merge/i18n/theme 11/11.
+
+**When the owner says proceed / Next (owner tests):**
+1. Sign in with Google (kamar.benarbia@gmail.com → joins the existing account), Microsoft, Facebook. Facebook and
+   Microsoft personal accounts do not vouch for the email: with an address that already has an account they show
+   "An account with this email already exists" — sign in as before, then connect them on Account.
+2. On /merge-pdf open a file from Google Drive, Dropbox, OneDrive, merge, Save to each. Watch the console (F12) for
+   "Refused to connect" (OneDrive download hosts are the unverified ones → add to src/config/cloud-drives.ts).
+3. Owner-only later: Microsoft **publisher verification** (Partner Program id + publisher domain pdf-nova.com) — without
+   it many work/school accounts cannot consent; Dropbox **Apply for production** after 50 users; Apple sign-in needs
+   the paid Apple Developer membership; new Microsoft secret before 2028-10-15.
+
 ## ▶ 2026-10-16 09:30: AI TOOLS LIVE WITH GROQ (`claude/inspiring-galileo-9g9wm8` @ `2d4ae65`)
 
 Owner chose Groq (free) and Pro-only access. The owner's Groq key "pdf-nova" (free plan: 8,000 tokens/min, 1,000
