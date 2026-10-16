@@ -2,6 +2,7 @@ access_token
 action
 actor
 answer
+auto
 format
 from
 kind
@@ -10,6 +11,7 @@ outcome
 p
 pdfjs
 plan
+product
 q
 qpdf
 reason
@@ -18,4 +20,6 @@ scope
 size
 slug
 status
+to
+unknown
 value

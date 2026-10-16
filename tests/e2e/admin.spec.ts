@@ -139,7 +139,7 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
   // Overview: real counts from the database.
   await page.goto(BASE + '/admin');
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
-  await expect(page.getByText('Revenue, MRR, ARR and subscriptions: configuration required')).toBeVisible();
+  await expect(page.getByText('MRR', { exact: true })).toBeVisible();
   let total = 0;
   sql((db) => (total = (db.prepare('SELECT COUNT(*) AS n FROM user').get() as { n: number }).n));
   await expect(page.getByText('Registered', { exact: true }).locator('..')).toContainText(
