@@ -5,11 +5,13 @@ import { fmtNodes } from '@/i18n/nodes';
 import { WorkspaceMessagesProvider } from '@/i18n/workspace';
 import { Icon } from '@/components/icons/Icon';
 import { AddSessionFilesButton } from '@/features/files/AddSessionFilesButton';
+import { CloudDrivesCard } from '@/features/files/CloudDrivesCard';
 import { openTargets, toolNames } from '@/features/files/open-targets';
 import { SessionFilesTable } from '@/features/files/SessionFilesTable';
 import { TabStorageCard } from '@/features/files/TabStorageCard';
 import { isToolAvailable } from '@/lib/seo/indexing';
 import { buildMetadata } from '@/lib/seo/metadata';
+import { getCloudDriveConfig } from '@/services/cloud-drives';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -26,16 +28,17 @@ export async function generateMetadata(): Promise<Metadata> {
 const BATCH = ['merge-pdf', 'image-to-pdf', 'compress-pdf', 'remove-pdf-metadata'];
 
 /**
- * Files — Stitch "Files & Cloud Storage Explorer". Cloud storage needs accounts
- * and a storage backend (docs/BACKEND_REQUIRED.md), so this shows what exists
- * today: the files held in this tab's memory, and an honest cloud status.
+ * Files — Stitch "Files & Cloud Storage Explorer": the files held in this tab's memory, plus the configured
+ * cloud drives (open into the list, save the selection). PDF NOVA's own cloud storage needs a storage backend
+ * (docs/BACKEND_REQUIRED.md), so without drives the card shows an honest "not set up".
  */
 export default async function FilesPage() {
   const locale = await getLocale();
+  const hasDrives = Object.keys(getCloudDriveConfig()).length > 0;
   const [t, tools, messages] = await Promise.all([
     getWorkspaceText(locale, 'files'),
     getLocalizedTools(locale),
-    getWorkspaceMessages(locale, ['files']),
+    getWorkspaceMessages(locale, hasDrives ? ['files', 'drives'] : ['files']),
   ]);
   const targets = openTargets(tools.list);
   const batch = BATCH.map(tools.get).filter((tool) => tool && isToolAvailable(tool));
@@ -76,27 +79,31 @@ export default async function FilesPage() {
               <Icon name="verified_user" size={16} /> {t.device.checksum}
             </p>
           </div>
-          <div className="flex flex-col justify-between gap-4 rounded-2xl bg-surface-container-lowest p-4 shadow-sm">
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-container-high text-on-surface-variant">
-                <Icon name="cloud_off" size={24} />
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="text-title-md text-on-surface">{t.cloud.title}</span>
-                <span className="text-label-sm text-on-surface-variant">{t.cloud.subtitle}</span>
+          {hasDrives ? (
+            <CloudDrivesCard />
+          ) : (
+            <div className="flex flex-col justify-between gap-4 rounded-2xl bg-surface-container-lowest p-4 shadow-sm">
+              <div className="flex items-start gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-container-high text-on-surface-variant">
+                  <Icon name="cloud_off" size={24} />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-title-md text-on-surface">{t.cloud.title}</span>
+                  <span className="text-label-sm text-on-surface-variant">{t.cloud.subtitle}</span>
+                </div>
+                <span className="rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
+                  {t.cloud.badge}
+                </span>
               </div>
-              <span className="rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
-                {t.cloud.badge}
-              </span>
+              <p className="text-body-sm text-on-surface-variant">{t.cloud.body}</p>
+              <Link
+                href="/pricing"
+                className="flex items-center gap-1 text-label-sm font-semibold text-primary hover:underline"
+              >
+                {t.cloud.plans} <Icon name="arrow_forward" size={14} className="rtl:-scale-x-100" />
+              </Link>
             </div>
-            <p className="text-body-sm text-on-surface-variant">{t.cloud.body}</p>
-            <Link
-              href="/pricing"
-              className="flex items-center gap-1 text-label-sm font-semibold text-primary hover:underline"
-            >
-              {t.cloud.plans} <Icon name="arrow_forward" size={14} className="rtl:-scale-x-100" />
-            </Link>
-          </div>
+          )}
           <div className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-primary-fixed/60 to-surface-container-lowest p-4 shadow-sm">
             <div className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary">

@@ -20,6 +20,7 @@ import { plural } from '@/i18n/intl';
 import en from '@/i18n/messages/en/workspaces/files';
 import { useWorkspaceMessages } from '@/i18n/workspace';
 import { fmtNodes } from '@/i18n/nodes';
+import { SaveToDrive } from '@/features/cloud-drives/SaveToDrive';
 import { downloadBlob } from '@/lib/files/download';
 import { removeSessionFiles, useSessionFiles, type SessionFile } from '@/lib/files/session-files';
 import { usePreferences } from '@/lib/preferences/preferences';
@@ -174,6 +175,7 @@ export function SessionFilesTable({
           >
             <SvgIcon d={ic_delete} size={16} /> {t.removeFromList}
           </button>
+          <SaveToDrive files={selectedFiles.map((f) => ({ name: f.file.name, blob: f.file }))} />
         </div>
       )}
 

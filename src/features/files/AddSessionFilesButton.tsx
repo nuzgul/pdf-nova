@@ -12,6 +12,17 @@ import { recordSessionFiles } from '@/lib/files/session-files';
 import { usePreferences } from '@/lib/preferences/preferences';
 import { isImageFile, isPdfFile } from '@/lib/utils/format';
 
+/** File types the Files page accepts (device and cloud drives). */
+export const SESSION_ACCEPT = 'application/pdf,.pdf,image/jpeg,image/png,image/webp';
+
+/** Adds PDFs and images within the size limit to this tab's file list; returns how many were skipped. */
+export function addSessionFiles(picked: File[]): number {
+  const max = siteConfig.localMaxFileMb * 1024 * 1024;
+  const ok = picked.filter((f) => (isPdfFile(f) || isImageFile(f)) && f.size <= max);
+  recordSessionFiles(ok, 'opened', 'files');
+  return picked.length - ok.length;
+}
+
 /** Adds local files to this tab's file list (memory only — nothing is uploaded). */
 export function AddSessionFilesButton() {
   const { locale } = useI18n();
@@ -34,18 +45,14 @@ export function AddSessionFilesButton() {
           type="file"
           multiple
           disabled={!sessionFiles}
-          accept="application/pdf,.pdf,image/jpeg,image/png,image/webp"
+          accept={SESSION_ACCEPT}
           className="sr-only"
           onChange={(e) => {
             const picked = Array.from(e.currentTarget.files ?? []);
             e.currentTarget.value = '';
-            const max = siteConfig.localMaxFileMb * 1024 * 1024;
-            const ok = picked.filter((f) => (isPdfFile(f) || isImageFile(f)) && f.size <= max);
-            recordSessionFiles(ok, 'opened', 'files');
+            const skipped = addSessionFiles(picked);
             setNote(
-              ok.length < picked.length
-                ? plural(locale, t.skipped, picked.length - ok.length, { max: siteConfig.localMaxFileMb })
-                : null,
+              skipped > 0 ? plural(locale, t.skipped, skipped, { max: siteConfig.localMaxFileMb }) : null,
             );
           }}
         />

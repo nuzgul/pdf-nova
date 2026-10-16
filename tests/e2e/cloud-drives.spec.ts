@@ -345,6 +345,31 @@ test.describe('Cloud drives, configured (stubbed providers)', () => {
     expect(problems.filter((p) => /Content Security Policy|Refused to/i.test(p))).toEqual([]);
   });
 
+  test('the Files page opens a drive file into the list and saves the selection to a drive', async ({
+    page,
+    context,
+  }) => {
+    const pdfs = {
+      google: await makePdf(1, 'G'),
+      dropbox: await makePdf(2, 'D'),
+      microsoft: await makePdf(3, 'M'),
+    };
+    const recorded = await stubDrives(context, pdfs);
+    await page.goto('/files');
+    const own = watchOwnUploads(page);
+
+    await expect(page.getByText('Cloud drives', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Connect Google Drive' })).toBeVisible();
+    await page.getByRole('button', { name: 'Open files from Dropbox' }).click();
+    await page.getByRole('checkbox', { name: 'Select from-dropbox.pdf' }).check();
+
+    await page.getByRole('button', { name: 'Save to Google Drive' }).click();
+    await expect(page.getByText('Saved to Google Drive as merged.pdf')).toBeVisible();
+    const upload = recorded.uploads.find((u) => u.drive === 'google')!;
+    expect(upload.body.includes(pdfs.dropbox)).toBe(true);
+    expect(own).toEqual([]);
+  });
+
   test('a file above the size limit is refused before it downloads', async ({ page, context }) => {
     await context.route('https://www.dropbox.com/static/api/2/dropins.js', (route) =>
       route.fulfill({

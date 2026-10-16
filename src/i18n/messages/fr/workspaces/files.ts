@@ -43,6 +43,16 @@ const files: DeepPartial<WorkspaceMessages['files']> = {
     // See plans
     plans: 'Voir les offres',
   },
+  drives: {
+    // Cloud drives
+    title: 'Drives cloud',
+    // Google Drive, Dropbox, OneDrive
+    subtitle: 'Google Drive, Dropbox, OneDrive',
+    // Connected per tab
+    badge: 'Connecté par onglet',
+    // Open files from your drive into this list, or select files below and save them to your drive. Files go straight between this tab and your drive.
+    body: 'Ouvrez des fichiers de votre drive dans cette liste, ou sélectionnez des fichiers ci-dessous et enregistrez-les dans votre drive. Les fichiers passent directement entre cet onglet et votre drive.',
+  },
   local: {
     // In-browser processing
     title: 'Traitement dans le navigateur',

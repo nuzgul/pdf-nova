@@ -29,6 +29,13 @@ const files = {
     body: 'Saving files to an account needs a storage service, which isn’t enabled in this deployment.',
     plans: 'See plans',
   },
+  /** Card shown instead of "cloud" when Google Drive, Dropbox or OneDrive is set up on the site. */
+  drives: {
+    title: 'Cloud drives',
+    subtitle: 'Google Drive, Dropbox, OneDrive',
+    badge: 'Connected per tab',
+    body: 'Open files from your drive into this list, or select files below and save them to your drive. Files go straight between this tab and your drive.',
+  },
   local: {
     title: 'In-browser processing',
     subtitle: 'Local tools only',

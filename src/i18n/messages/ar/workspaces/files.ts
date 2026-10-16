@@ -43,6 +43,16 @@ const files: DeepPartial<WorkspaceMessages['files']> = {
     // See plans
     plans: 'عرض الخطط',
   },
+  drives: {
+    // Cloud drives
+    title: 'التخزين السحابي',
+    // Google Drive, Dropbox, OneDrive
+    subtitle: 'Google Drive وDropbox وOneDrive',
+    // Connected per tab
+    badge: 'متصل لكل علامة تبويب',
+    // Open files from your drive into this list, or select files below and save them to your drive. Files go straight between this tab and your drive.
+    body: 'افتح ملفات من حسابك السحابي في هذه القائمة، أو حدّد ملفات أدناه واحفظها فيه. تنتقل الملفات مباشرة بين علامة التبويب هذه وحسابك السحابي.',
+  },
   local: {
     // In-browser processing
     title: 'المعالجة داخل المتصفح',
