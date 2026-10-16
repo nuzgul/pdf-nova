@@ -15,6 +15,7 @@ import { ic_arrow_downward } from './ic/arrow_downward';
 import { ic_arrow_forward } from './ic/arrow_forward';
 import { ic_arrow_right_alt } from './ic/arrow_right_alt';
 import { ic_arrow_upward } from './ic/arrow_upward';
+import { ic_article } from './ic/article';
 import { ic_aspect_ratio } from './ic/aspect_ratio';
 import { ic_auto_awesome } from './ic/auto_awesome';
 import { ic_auto_fix_high } from './ic/auto_fix_high';
@@ -29,6 +30,7 @@ import { ic_build } from './ic/build';
 import { ic_business_center } from './ic/business_center';
 import { ic_call_merge } from './ic/call_merge';
 import { ic_call_split } from './ic/call_split';
+import { ic_campaign } from './ic/campaign';
 import { ic_center_focus_strong } from './ic/center_focus_strong';
 import { ic_chat } from './ic/chat';
 import { ic_check } from './ic/check';
@@ -76,6 +78,7 @@ import { ic_dynamic_form } from './ic/dynamic_form';
 import { ic_edit_document } from './ic/edit_document';
 import { ic_edit_note } from './ic/edit_note';
 import { ic_electric_bolt } from './ic/electric_bolt';
+import { ic_email } from './ic/email';
 import { ic_encrypted } from './ic/encrypted';
 import { ic_enhanced_encryption } from './ic/enhanced_encryption';
 import { ic_error } from './ic/error';
@@ -105,6 +108,7 @@ import { ic_gesture } from './ic/gesture';
 import { ic_grid_4x4 } from './ic/grid_4x4';
 import { ic_grid_on } from './ic/grid_on';
 import { ic_grid_view } from './ic/grid_view';
+import { ic_group } from './ic/group';
 import { ic_healing } from './ic/healing';
 import { ic_high_quality } from './ic/high_quality';
 import { ic_history } from './ic/history';
@@ -115,6 +119,7 @@ import { ic_image_search } from './ic/image_search';
 import { ic_indeterminate_check_box } from './ic/indeterminate_check_box';
 import { ic_info } from './ic/info';
 import { ic_ink_highlighter } from './ic/ink_highlighter';
+import { ic_input } from './ic/input';
 import { ic_inventory_2 } from './ic/inventory_2';
 import { ic_key } from './ic/key';
 import { ic_keyboard } from './ic/keyboard';
@@ -134,6 +139,9 @@ import { ic_markdown } from './ic/markdown';
 import { ic_memory } from './ic/memory';
 import { ic_menu } from './ic/menu';
 import { ic_menu_book } from './ic/menu_book';
+import { ic_message } from './ic/message';
+import { ic_monitor_heart } from './ic/monitor_heart';
+import { ic_monitoring } from './ic/monitoring';
 import { ic_near_me } from './ic/near_me';
 import { ic_north } from './ic/north';
 import { ic_north_east } from './ic/north_east';
@@ -142,6 +150,7 @@ import { ic_note_add } from './ic/note_add';
 import { ic_notes } from './ic/notes';
 import { ic_opacity } from './ic/opacity';
 import { ic_open_in_new } from './ic/open_in_new';
+import { ic_output } from './ic/output';
 import { ic_pan_tool } from './ic/pan_tool';
 import { ic_pattern } from './ic/pattern';
 import { ic_pause } from './ic/pause';
@@ -181,12 +190,14 @@ import { ic_sort_by_alpha } from './ic/sort_by_alpha';
 import { ic_south } from './ic/south';
 import { ic_south_east } from './ic/south_east';
 import { ic_south_west } from './ic/south_west';
+import { ic_space_dashboard } from './ic/space_dashboard';
 import { ic_speed } from './ic/speed';
 import { ic_star } from './ic/star';
 import { ic_stop } from './ic/stop';
 import { ic_straighten } from './ic/straighten';
 import { ic_style } from './ic/style';
 import { ic_summarize } from './ic/summarize';
+import { ic_support_agent } from './ic/support_agent';
 import { ic_swap_vert } from './ic/swap_vert';
 import { ic_sync_alt } from './ic/sync_alt';
 import { ic_table_chart } from './ic/table_chart';
@@ -208,6 +219,7 @@ import { ic_visibility } from './ic/visibility';
 import { ic_visibility_off } from './ic/visibility_off';
 import { ic_volume_up } from './ic/volume_up';
 import { ic_warning } from './ic/warning';
+import { ic_work_history } from './ic/work_history';
 import { ic_workspace_premium } from './ic/workspace_premium';
 import { ic_zoom_in } from './ic/zoom_in';
 import { ic_zoom_out } from './ic/zoom_out';
@@ -225,6 +237,7 @@ export const ICON_PATHS = {
   "arrow_forward": ic_arrow_forward,
   "arrow_right_alt": ic_arrow_right_alt,
   "arrow_upward": ic_arrow_upward,
+  "article": ic_article,
   "aspect_ratio": ic_aspect_ratio,
   "auto_awesome": ic_auto_awesome,
   "auto_fix_high": ic_auto_fix_high,
@@ -239,6 +252,7 @@ export const ICON_PATHS = {
   "business_center": ic_business_center,
   "call_merge": ic_call_merge,
   "call_split": ic_call_split,
+  "campaign": ic_campaign,
   "center_focus_strong": ic_center_focus_strong,
   "chat": ic_chat,
   "check": ic_check,
@@ -286,6 +300,7 @@ export const ICON_PATHS = {
   "edit_document": ic_edit_document,
   "edit_note": ic_edit_note,
   "electric_bolt": ic_electric_bolt,
+  "email": ic_email,
   "encrypted": ic_encrypted,
   "enhanced_encryption": ic_enhanced_encryption,
   "error": ic_error,
@@ -315,6 +330,7 @@ export const ICON_PATHS = {
   "grid_4x4": ic_grid_4x4,
   "grid_on": ic_grid_on,
   "grid_view": ic_grid_view,
+  "group": ic_group,
   "healing": ic_healing,
   "high_quality": ic_high_quality,
   "history": ic_history,
@@ -325,6 +341,7 @@ export const ICON_PATHS = {
   "indeterminate_check_box": ic_indeterminate_check_box,
   "info": ic_info,
   "ink_highlighter": ic_ink_highlighter,
+  "input": ic_input,
   "inventory_2": ic_inventory_2,
   "key": ic_key,
   "keyboard": ic_keyboard,
@@ -344,6 +361,9 @@ export const ICON_PATHS = {
   "memory": ic_memory,
   "menu": ic_menu,
   "menu_book": ic_menu_book,
+  "message": ic_message,
+  "monitor_heart": ic_monitor_heart,
+  "monitoring": ic_monitoring,
   "near_me": ic_near_me,
   "north": ic_north,
   "north_east": ic_north_east,
@@ -352,6 +372,7 @@ export const ICON_PATHS = {
   "notes": ic_notes,
   "opacity": ic_opacity,
   "open_in_new": ic_open_in_new,
+  "output": ic_output,
   "pan_tool": ic_pan_tool,
   "pattern": ic_pattern,
   "pause": ic_pause,
@@ -391,12 +412,14 @@ export const ICON_PATHS = {
   "south": ic_south,
   "south_east": ic_south_east,
   "south_west": ic_south_west,
+  "space_dashboard": ic_space_dashboard,
   "speed": ic_speed,
   "star": ic_star,
   "stop": ic_stop,
   "straighten": ic_straighten,
   "style": ic_style,
   "summarize": ic_summarize,
+  "support_agent": ic_support_agent,
   "swap_vert": ic_swap_vert,
   "sync_alt": ic_sync_alt,
   "table_chart": ic_table_chart,
@@ -418,6 +441,7 @@ export const ICON_PATHS = {
   "visibility_off": ic_visibility_off,
   "volume_up": ic_volume_up,
   "warning": ic_warning,
+  "work_history": ic_work_history,
   "workspace_premium": ic_workspace_premium,
   "zoom_in": ic_zoom_in,
   "zoom_out": ic_zoom_out,

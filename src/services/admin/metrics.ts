@@ -184,3 +184,13 @@ export function listJobs(
     .all(...args, pageSize, (page - 1) * pageSize) as unknown as JobRow[];
   return { rows, total };
 }
+
+/** Server requests by the requester's plan ('visitor' when the plan was not recorded). */
+export function usageByPlan(db: DatabaseSync, days: number) {
+  return db
+    .prepare(
+      `SELECT COALESCE(plan, 'visitor') AS plan, COUNT(*) AS n FROM usage_event
+       WHERE at >= ? GROUP BY plan ORDER BY n DESC`,
+    )
+    .all(rangeStart(days)) as { plan: string; n: number }[];
+}

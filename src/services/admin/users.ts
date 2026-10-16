@@ -62,8 +62,8 @@ export function searchUsers(db: DatabaseSync, query: UserQuery): { rows: UserRow
   const q = query.q?.trim().slice(0, 100);
   if (q) {
     // LIKE with escaped wildcards: the search text is data, never pattern syntax.
-    const pattern = `%${q.replace(/[\%_]/g, (c) => `\${c}`)}%`;
-    where.push("(u.email LIKE ? ESCAPE '\' OR u.name LIKE ? ESCAPE '\' OR u.id = ?)");
+    const pattern = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    where.push("(u.email LIKE ? ESCAPE '\\' OR u.name LIKE ? ESCAPE '\\' OR u.id = ?)");
     args.push(pattern, pattern, q);
   }
   if (query.plan === 'free') {

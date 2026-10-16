@@ -1,7 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { withBasePath } from '@/config/base-path';
 import type { WorkspaceMessages } from '@/i18n/messages/en/workspaces';
 import { WorkspaceMessagesProvider } from '@/i18n/workspace';
 import { recordToolVisit } from '@/lib/preferences/recent-tools';
@@ -96,12 +97,43 @@ export function ToolWorkspace({
   const Workspace = WORKSPACES[workspace];
   // "Recently used" on the dashboard — slug + time only, in this browser (see Settings).
   useEffect(() => recordToolVisit(props.slug), [props.slug]);
+  // Admin switches (maintenance, operational notice): tool pages are static, so they are read at runtime.
+  // The workspace shows meanwhile; the server APIs enforce the same switches on their own.
+  const [status, setStatus] = useState<{ disabled: string | null; notice: string | null } | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch(withBasePath(`/api/tool-status?slug=${encodeURIComponent(props.slug)}`))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => active && data && setStatus(data))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [props.slug]);
   if (!Workspace) return null;
   return (
     <WorkspaceMessagesProvider messages={messages}>
-      <ToolIdentityContext value={identity}>
-        <Workspace {...props} />
-      </ToolIdentityContext>
+      {status?.notice && (
+        <p role="status" className="mx-auto mt-3 max-w-[1720px] px-4 sm:px-6">
+          <span className="block rounded-xl bg-secondary-fixed px-3 py-2 text-body-sm text-on-secondary-fixed">
+            {status.notice}
+          </span>
+        </p>
+      )}
+      {status?.disabled ? (
+        <div className="mx-auto max-w-[1720px] px-4 py-6 sm:px-6">
+          <p
+            role="alert"
+            className="rounded-xl border border-hairline bg-surface-container-lowest p-6 text-body-md shadow-sm"
+          >
+            {status.disabled}
+          </p>
+        </div>
+      ) : (
+        <ToolIdentityContext value={identity}>
+          <Workspace {...props} />
+        </ToolIdentityContext>
+      )}
     </WorkspaceMessagesProvider>
   );
 }
