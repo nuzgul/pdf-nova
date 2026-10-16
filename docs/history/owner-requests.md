@@ -2030,3 +2030,9 @@ Done 2026-10-15: pull-backups.sh prunes the PC folder to 3 weekly / 2 monthly.
 
 Done 2026-10-16: AI pages reachable for Pro accounts, up-front Pro notice, Sonnet 5.5 / Haiku 5.5, Ask PDF crash fix,
 e2e ai.spec; deployed. Waiting for the owner's Anthropic key in the server .env (docs/HANDOFF.md top).
+
+> i wanna free alternative · i got gemini pro · do it urself on chrome · lets use Groq insteed then
+> (answers: AI stays Pro accounts only)
+
+2026-10-16: Gemini free key created but not usable (EEA rule); Groq engine built and pushed (df4e20d); waiting for the
+owner's Groq key before deploy (docs/HANDOFF.md top).

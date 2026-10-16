@@ -1,5 +1,21 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-16 02:30: AI ENGINE = GROQ (owner), code pushed (`df4e20d`), NOT deployed — waiting for the owner's Groq key
+
+Owner tried Gemini (free key "pdf-nova" created in his AI Studio, `GEMINI_API_KEY` now in the server .env but UNUSED:
+Google's terms allow only paid keys for apps used in the EEA/CH/UK), then chose **Groq**. AI stays Pro-only.
+`src/services/ai/provider.ts`: Claude when `ANTHROPIC_API_KEY` is set, else Groq (`openai/gpt-oss-120b`, strict JSON,
+citations validated against the sent pages). Free Groq plan ≈ 8K tokens/min → short documents only (~10 pages);
+over-limit requests show "too long". Translate batches 6,000 chars. Privacy texts name Groq (6 languages + privacy
+page). Tests: unit 1047 pass; e2e ai/api/seo 16 + translate 2 pass on a GROQ build.
+
+**When the owner says proceed / "key is in":**
+1. Check the server line `GROQ_API_KEY=` (one key, starts `gsk_`, no `< >`): GET https://api.groq.com/openai/v1/models
+   with `Authorization: Bearer` from the server → 200 (print nothing secret). The .env has CRLF lines; the app trims.
+2. Deploy `claude/inspiring-galileo-9g9wm8` as usual (backup tgz + image tag, stale-file diff, detached build).
+3. `/api/health` → `ai: true`; with the owner's OK back up auth.sqlite and set his account `plan='pro'`; he tests the
+   5 tools signed in. Then mark the AI rows verified in docs/TOOL_STATUS.md and add a done line here.
+
 ## ▶ 2026-10-16 01:00: AI TOOLS FINISHED + LIVE, waiting for the owner's Anthropic key (`claude/inspiring-galileo-9g9wm8` @ `0f38f29`)
 
 Owner request "finish the ai tools". Owner decisions (2026-10-16): **AI stays Pro-only** (no free allowance; ANONYMOUS_PLAN
