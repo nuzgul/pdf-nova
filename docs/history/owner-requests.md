@@ -2060,5 +2060,5 @@ Done 2026-10-16: /files has a Cloud drives card (connect, open into the list) an
 
 > tool name should be full shown and more espace between it and the file name , reduce file name mooore up to 35%
 
-Done 2026-10-16 on branch `claude/pdf-nova-sidebar-workspace-10196d` (docs/HANDOFF.md top). Not deployed yet.
+Done and deployed 2026-10-16 17:17 (`87d0de8`, docs/HANDOFF.md top).
 

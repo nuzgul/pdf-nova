@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-16 17:30: WORKSPACE SHELL + COMPACT TOOL HEADER (branch `claude/pdf-nova-sidebar-workspace-10196d`)
+## ▶ 2026-10-16 17:30: WORKSPACE SHELL + COMPACT TOOL HEADER — LIVE (`claude/inspiring-galileo-9g9wm8` @ `87d0de8`)
 
 Owner request: global workspace & sidebar refinement (full text in docs/history/owner-requests.md). Shared-layout changes:
 - **AppShell**: the top bar now spans the full width and carries the logo + sidebar toggle; the sidebar sits under it
@@ -20,12 +20,14 @@ Owner request: global workspace & sidebar refinement (full text in docs/history/
 - Shadows: `--shadow-sm` token = owner's layered value (both themes); `.tool-card`, `.nh-stages li` and the editor
   Inspector column (`aside[aria-label="Inspector"], aside[data-inspector]`) use the owner's Google-style shadow.
 
-Tests: typecheck, lint, unit (i18n tests need `--testTimeout=60000` under load), i18n:check, build, e2e subset — see
-the session report. Not deployed yet.
+Tests: typecheck, lint, unit (i18n tests need `--testTimeout=60000` under load), i18n:check, build, e2e subset 60/63
+(3 = load flakes passing alone + the known i18n:48 SITE_URL one). e2e `navigate()` helpers must click `:visible` links:
+on tool pages the sidebar (and its links) is hidden.
+Deployed 17:17 (owner OK in chat): backups `/root/pdf-nova-code-before-shell-20261016-171708.tgz`, image
+`pdf-nova-app:before-shell-20261016-171708`; 4 stale files removed; live pages 200, live e2e merge/split/theme/sidebar 8/8.
 
-**When the owner says proceed:** review on the preview, then merge this branch into `claude/inspiring-galileo-9g9wm8`
-and deploy with the usual steps (memory file pdf-nova-web.md). Open point: the Inspector column always shows (it holds
-the change summary and Export); hiding it when nothing is selected was not done.
+**When the owner says proceed / Next:** owner checks the new shell on pdf-nova.com. Open point: the editor Inspector
+column always shows (it holds the change summary and Export); hiding it when nothing is selected was not done.
 
 ## ▶ 2026-10-16 14:30: SOCIAL SIGN-IN + CLOUD DRIVES LIVE (`claude/inspiring-galileo-9g9wm8` @ `39c3224` + docs)
 
