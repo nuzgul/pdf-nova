@@ -30,8 +30,8 @@ export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
 /** What happened to the emails a message triggered (none: no email was due, e.g. an internal note). */
 export type EmailStatus = 'none' | 'sent' | 'failed' | 'not_configured';
 
-export const LIMITS = { name: 100, email: 254, subjectMin: 3, subject: 150, messageMin: 10, message: 10_000 };
-export const REF_PATTERN = /^PN-\d{4}-\d{6,}$/;
+const LIMITS = { name: 100, email: 254, subjectMin: 3, subject: 150, messageMin: 10, message: 10_000 };
+const REF_PATTERN = /^PN-\d{4}-\d{6,}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 export interface Ticket {
@@ -55,7 +55,7 @@ export interface Ticket {
   closedAt: number | null;
 }
 
-export interface Attachment {
+interface Attachment {
   id: number;
   name: string;
   mime: string;
@@ -152,7 +152,7 @@ export function validateTicketInput(raw: Record<string, unknown>): TicketInput {
   return { name, email, subject, category: raw.category as TicketCategory, message };
 }
 
-export const formatRef = (year: number, seq: number) => `PN-${year}-${String(seq).padStart(6, '0')}`;
+const formatRef = (year: number, seq: number) => `PN-${year}-${String(seq).padStart(6, '0')}`;
 const sha256 = (value: string) => createHash('sha256').update(value).digest();
 
 /** Runs `work` in one write transaction (BEGIN IMMEDIATE takes the write lock up front). */

@@ -321,25 +321,25 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // That request could not be completed.
     requestFailed: 'Impossibile completare la richiesta.',
     // Enter your name (up to {max} characters).
-    supportInvalidName: '',
+    supportInvalidName: 'Inserisci il tuo nome (fino a {max} caratteri).',
     // Enter a valid email address.
-    supportInvalidEmail: '',
+    supportInvalidEmail: 'Inserisci un indirizzo email valido.',
     // Enter a subject of {min} to {max} characters.
-    supportInvalidSubject: '',
+    supportInvalidSubject: 'Inserisci un oggetto da {min} a {max} caratteri.',
     // Choose a topic.
-    supportInvalidCategory: '',
+    supportInvalidCategory: 'Scegli un argomento.',
     // Write a message of {min} to {max} characters.
-    supportInvalidMessage: '',
+    supportInvalidMessage: 'Scrivi un messaggio da {min} a {max} caratteri.',
     // Your request could not be sent. Please check it and try again in a moment.
-    supportRejected: '',
+    supportRejected: 'Non è stato possibile inviare la richiesta. Controllala e riprova tra un momento.',
     // You have sent several requests in a short time. Please try again in a few minutes.
-    supportTooMany: '',
+    supportTooMany: 'Hai inviato diverse richieste in poco tempo. Riprova tra qualche minuto.',
     // This ticket does not exist, or the link is not valid.
-    supportNotFound: '',
+    supportNotFound: 'Questa richiesta non esiste oppure il link non è valido.',
     // Attach a PDF, PNG, JPEG or plain-text (.txt) file.
-    supportAttachmentType: '',
+    supportAttachmentType: 'Allega un file PDF, PNG, JPEG o di solo testo (.txt).',
     // Attachments can be up to {size} MB.
-    supportAttachmentSize: '',
+    supportAttachmentSize: 'Gli allegati possono pesare fino a {size} MB.',
   },
   links: {
     // Use a web address starting with https://

@@ -332,25 +332,25 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // That request could not be completed.
     requestFailed: 'تعذّر إكمال هذا الطلب.',
     // Enter your name (up to {max} characters).
-    supportInvalidName: '',
+    supportInvalidName: 'أدخل اسمك (حتى {max} حرف).',
     // Enter a valid email address.
-    supportInvalidEmail: '',
+    supportInvalidEmail: 'أدخل عنوان بريد إلكتروني صالحًا.',
     // Enter a subject of {min} to {max} characters.
-    supportInvalidSubject: '',
+    supportInvalidSubject: 'أدخل عنوانًا من {min} إلى {max} حرف.',
     // Choose a topic.
-    supportInvalidCategory: '',
+    supportInvalidCategory: 'اختر موضوعًا.',
     // Write a message of {min} to {max} characters.
-    supportInvalidMessage: '',
+    supportInvalidMessage: 'اكتب رسالة من {min} إلى {max} حرف.',
     // Your request could not be sent. Please check it and try again in a moment.
-    supportRejected: '',
+    supportRejected: 'تعذّر إرسال طلبك. يُرجى مراجعته والمحاولة مرة أخرى بعد قليل.',
     // You have sent several requests in a short time. Please try again in a few minutes.
-    supportTooMany: '',
+    supportTooMany: 'أرسلت عدة طلبات خلال وقت قصير. يُرجى المحاولة مرة أخرى بعد بضع دقائق.',
     // This ticket does not exist, or the link is not valid.
-    supportNotFound: '',
+    supportNotFound: 'هذا الطلب غير موجود، أو الرابط غير صالح.',
     // Attach a PDF, PNG, JPEG or plain-text (.txt) file.
-    supportAttachmentType: '',
+    supportAttachmentType: 'أرفق ملفًا بصيغة PDF أو PNG أو JPEG أو نص عادي (.txt).',
     // Attachments can be up to {size} MB.
-    supportAttachmentSize: '',
+    supportAttachmentSize: 'يمكن أن يصل حجم المرفقات إلى {size} ميغابايت.',
   },
   links: {
     // Use a web address starting with https://

@@ -80,11 +80,6 @@ const support = {
   list: {
     title: 'My support tickets',
     empty: 'You have not opened any support tickets yet.',
-    /** Column headings. */
-    ref: 'Ticket',
-    subject: 'Subject',
-    status: 'Status',
-    updated: 'Last update',
     /** {signIn} is the link "Sign in" (key `signInLink`). */
     signIn: '{signIn} to see the support tickets of your account.',
     signInLink: 'Sign in',
