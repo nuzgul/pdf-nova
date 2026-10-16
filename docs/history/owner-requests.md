@@ -2075,3 +2075,14 @@ Done 2026-10-16: tools no longer reopen another tool's document (docs/HANDOFF.md
 
 Built and deployed 2026-10-16 (P0 + most P1; see docs/ADMIN_DASHBOARD_REPORT.md). Super Admin bootstrap: kamar.benarbia@gmail.com (needs 2FA).
 
+## 2026-10-16 — complete admin, support tickets & real payments
+> PDF NOVA — Complete Admin Dashboard, Support Tickets & Real Payments: audit and fix every admin control; real
+> support ticket system (public form, ticket numbers, guest secure access, My tickets, admin module, emails); real
+> Stripe-class payments for Pro/Lifetime/Enterprise with verified webhooks, automatic entitlements, customer billing,
+> admin payments/revenue/payouts, refunds; security tests; safe deploy; docs/ADMIN_BUSINESS_COMPLETION_REPORT.md.
+
+> admin in open in chrome if u wanna test it
+
+Owner answers 2026-10-16: merchant in another EU country; has/opens Stripe and Paddle → Stripe chosen; prices Pro
+$2.99/month, Lifetime $199, Enterprise $19.99/month. Built and tested (see docs/HANDOFF.md top).
+

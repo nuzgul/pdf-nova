@@ -1,5 +1,21 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-16 23:00: SUPPORT TICKETS + STRIPE BILLING (built + tested; deploy pending owner OK)
+
+Owner request "complete admin, support tickets & real payments" (full text: docs/history/owner-requests.md). Report:
+**docs/ADMIN_BUSINESS_COMPLETION_REPORT.md**; details docs/SUPPORT_TICKETS.md, docs/BILLING.md. Decisions: owner is
+an EU merchant → **Stripe** Checkout + Billing; prices Pro $2.99/month, Lifetime $199 once, Enterprise $19.99/month
+(4 devices, 5 GB) in services/billing/catalog.ts + plans.ts. Plan = recomputed from verified Stripe state + admin
+grants (`entitlement_grant`; existing manual plans were seeded as grants once). With Stripe TEST keys checkout is
+admin-only (sandbox on the live site); public buy buttons only with LIVE keys. Support at /support (guest private
+links, My tickets, admin module, SMTP emails). Tests: unit 1076; e2e 70/72 (known account.spec:724, i18n.spec:48) +
+billing-webhook 2/2 (run with dummy STRIPE_* env).
+
+**When the owner says proceed:** 1) deploy (backups incl. DB); 2) owner activates Stripe + runs
+`scripts/owner/set-stripe-key.ps1` with the TEST key; 3) run `scripts/stripe-setup.mjs` in the container (docs/BILLING.md
+step 4), add Price ids + webhook secret, rebuild; 4) sandbox purchase/refund/cancel from Admin → Subscriptions;
+5) owner approves Terms (purchase/refund); 6) live key + setup again → public checkout.
+
 ## ▶ 2026-10-16 20:40: ADMIN DASHBOARD /admin — LIVE (`claude/inspiring-galileo-9g9wm8` @ `17da420`)
 
 Owner request: secure admin dashboard (full text in docs/history/owner-requests.md). Report and architecture:
