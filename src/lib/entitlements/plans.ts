@@ -116,8 +116,9 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     name: 'PDF NOVA Pro',
     eyebrow: 'Individual & Pro',
     tagline: 'Planned paid offer for AI, batch processing and cloud storage.',
-    annualMonthlyPrice: 9,
-    monthlyPrice: null,
+    // Owner's prices (2026-10-16): $2.99 per month, or Lifetime $199 once (services/billing/catalog.ts).
+    annualMonthlyPrice: null,
+    monthlyPrice: 2.99,
     features: PRO_FEATURES,
     limits: {
       cloudFileMb: 2048,
@@ -140,15 +141,14 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     name: 'Enterprise',
     eyebrow: 'Teams & Legal',
     tagline: 'Planned team offer; administration and SSO are not available yet.',
-    annualMonthlyPrice: 24,
-    monthlyPrice: null,
-    perSeat: true,
-    minimumSeats: 5,
+    // Owner's price (2026-10-16): $19.99 per month per account, up to 4 devices.
+    annualMonthlyPrice: null,
+    monthlyPrice: 19.99,
     features: PRO_FEATURES,
     limits: {
       cloudFileMb: 10240,
       batchFiles: 1000,
-      storageGb: 1024,
+      storageGb: 5,
       aiDailyRequests: null,
       historyDays: 365,
       // Owner's rule: at most four simultaneous sessions/devices per Enterprise user.

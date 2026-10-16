@@ -32,7 +32,7 @@ describe('pricing messages', () => {
       '2 GB per file planned',
       '10 GB per file planned',
     ]);
-    expect(cell(rows, en.pricing.matrix.storage.cloudStorage).enterprise).toBe('1 TB planned');
+    expect(cell(rows, en.pricing.matrix.storage.cloudStorage).enterprise).toBe('5 GB planned');
 
     const frRows = pricingMatrix(frPricing, 'fr');
     const frBatch = cell(frRows, frPricing.matrix.processing.batch);
