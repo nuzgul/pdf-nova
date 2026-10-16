@@ -8,7 +8,6 @@ import {
   fmtMs,
   fmtNum,
   NoAccess,
-  NotAvailable,
   PageHeader,
   RangeTabs,
   Stat,
@@ -17,6 +16,8 @@ import {
 import { parseRange, RANGES, usageMetrics, userMetrics } from '@/services/admin/metrics';
 import { readSettings } from '@/services/admin/settings';
 import { isBillingConfigured } from '@/services/billing';
+import { formatAmount } from '@/services/billing/catalog';
+import { businessMetrics } from '@/services/admin/billing';
 
 export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const admin = await adminPage('overview.read');
@@ -24,6 +25,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
   const range = parseRange((await searchParams).range);
   const days = RANGES[range];
   const users = userMetrics(admin.db, days);
+  const business = businessMetrics(admin.db, days);
   const ai = usageMetrics(admin.db, days, ['ai']);
   const jobs = usageMetrics(admin.db, days, ['convert', 'process']);
   const settings = readSettings(admin.db);
@@ -109,21 +111,38 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
       </div>
 
       <h2 className="mb-2 text-title-sm text-on-surface-variant">Business</h2>
-      <div className="mb-6">
-        {isBillingConfigured() ? null : (
-          <NotAvailable title="Revenue, MRR, ARR and subscriptions: configuration required">
-            <p>
-              No payment provider is connected (Stripe checkout, subscriptions and webhooks are not built
-              yet), so there is no revenue to show. These numbers will come from Stripe once billing exists —
-              they are never estimated here. See{' '}
-              <Link href="/admin/subscriptions" className="text-primary underline">
-                Subscriptions
-              </Link>
-              .
-            </p>
-          </NotAvailable>
-        )}
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">
+        <Stat
+          label={`Revenue (${range})`}
+          value={formatAmount(business.revenue.gross, 'usd')}
+          hint={`net ${formatAmount(business.revenue.net, 'usd')} · ${fmtNum(business.revenue.failed)} failed`}
+        />
+        <Stat
+          label="MRR"
+          value={formatAmount(business.mrr, 'usd')}
+          hint={`ARR ${formatAmount(business.mrr * 12, 'usd')}`}
+        />
+        <Stat
+          label="Active subscriptions"
+          value={fmtNum(business.active)}
+          hint={`${fmtNum(business.canceling)} cancelling · ${fmtNum(business.canceled)} ended`}
+        />
+        <Stat label="Lifetime customers" value={fmtNum(business.lifetime)} />
+        <Stat
+          label="Paying accounts"
+          value={users.total ? `${((business.paying / users.total) * 100).toFixed(1)}%` : '—'}
+          hint={`${fmtNum(business.paying)} of ${fmtNum(users.total)} accounts`}
+        />
       </div>
+      {!isBillingConfigured() && (
+        <p className="-mt-4 mb-6 text-label-sm text-on-surface-variant">
+          Stripe is not configured yet, so these stay at zero. See{' '}
+          <Link href="/admin/subscriptions" className="text-primary underline">
+            Subscriptions & billing
+          </Link>
+          .
+        </p>
+      )}
 
       <h2 className="mb-2 text-title-sm text-on-surface-variant">Operations & AI</h2>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">

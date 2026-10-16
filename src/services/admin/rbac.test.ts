@@ -18,6 +18,9 @@ describe('admin RBAC', () => {
       expect(can('SUPPORT_AGENT', p)).toBe(false);
     expect(can('BILLING_MANAGER', 'settings.write')).toBe(false);
     expect(can('BILLING_MANAGER', 'team.read')).toBe(false);
+    expect(can('BILLING_MANAGER', 'billing.refund')).toBe(true);
+    for (const role of ['ADMIN', 'SUPPORT_AGENT', 'CONTENT_EDITOR', 'READ_ONLY_ANALYST'] as const)
+      expect(can(role, 'billing.refund')).toBe(false);
   });
   it('lets read-only analysts read but never write', () => {
     expect(PERMISSIONS.filter((p) => !p.endsWith('.read')).some((p) => can('READ_ONLY_ANALYST', p))).toBe(

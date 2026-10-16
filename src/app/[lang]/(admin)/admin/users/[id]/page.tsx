@@ -6,6 +6,8 @@ import { adminPage } from '@/features/admin/server';
 import { Badge, Card, fmtDate, fmtNum, NoAccess, PageHeader, Table, Td } from '@/features/admin/ui';
 import { can, ROLE_LABELS } from '@/services/admin/rbac';
 import { getUser } from '@/services/admin/users';
+import { formatAmount } from '@/services/billing/catalog';
+import { billingSummary } from '@/services/billing/summary';
 
 export default async function AdminUser({ params }: { params: Promise<{ id: string }> }) {
   const admin = await adminPage('users.read');
@@ -16,6 +18,7 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
   const endpoint = `/api/admin/users/${encodeURIComponent(user.id)}`;
   const self = user.id === admin.userId;
   const limits = user.limits;
+  const billing = billingSummary(admin.db, user.id);
   return (
     <>
       <p className="mb-2 text-label-md">
@@ -81,8 +84,15 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
         <Card title="Plan & quotas">
           <p className="text-body-md">{PLANS[user.plan].name}</p>
           <p className="mb-2 text-label-sm text-on-surface-variant">
-            No payment provider is connected: there are no subscriptions, invoices or payments for this
-            account.
+            {billing.source === 'subscription' && billing.subscription
+              ? `Subscription ${billing.subscription.product}: ${billing.subscription.status}${billing.subscription.cancelAtPeriodEnd ? ' (cancels at period end)' : ''}${billing.subscription.currentPeriodEnd ? `, period ends ${fmtDate(billing.subscription.currentPeriodEnd).slice(0, 10)}` : ''}`
+              : billing.source === 'lifetime'
+                ? 'Lifetime purchase (paid through Stripe)'
+                : billing.source === 'grant'
+                  ? 'Complimentary plan granted by an admin'
+                  : 'No paid plan'}
+            {billing.payments.length > 0 &&
+              ` · ${billing.payments.length} payment(s), last ${formatAmount(billing.payments[0].amount, billing.payments[0].currency)} ${billing.payments[0].status}`}
           </p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-sm">
             <dt className="text-on-surface-variant">AI requests / day</dt>

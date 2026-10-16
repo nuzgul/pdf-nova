@@ -19,6 +19,7 @@ export const PERMISSIONS = [
   'users.sessions.revoke',
   'users.plan.grant',
   'billing.read',
+  'billing.refund',
   'ai.read',
   'ai.write',
   'tools.read',
@@ -45,9 +46,9 @@ const READ_ONLY: Permission[] = [
 
 export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
   SUPER_ADMIN: PERMISSIONS,
-  // Everything except the team (who is an admin) and manual plan grants.
-  ADMIN: PERMISSIONS.filter((p) => p !== 'team.write' && p !== 'users.plan.grant'),
-  BILLING_MANAGER: ['overview.read', 'billing.read', 'users.read'],
+  // Everything except the team (who is an admin), manual plan grants and refunds.
+  ADMIN: PERMISSIONS.filter((p) => p !== 'team.write' && p !== 'users.plan.grant' && p !== 'billing.refund'),
+  BILLING_MANAGER: ['overview.read', 'billing.read', 'billing.refund', 'users.read'],
   // Helps people sign in again; no billing, infrastructure or settings.
   SUPPORT_AGENT: ['overview.read', 'users.read', 'users.sessions.revoke'],
   // Content & SEO tools are not built yet: reads the tool registry only.
