@@ -22,6 +22,15 @@ describe('admin RBAC', () => {
     for (const role of ['ADMIN', 'SUPPORT_AGENT', 'CONTENT_EDITOR', 'READ_ONLY_ANALYST'] as const)
       expect(can(role, 'billing.refund')).toBe(false);
   });
+  it('lets admins and support agents answer tickets, analysts only read them', () => {
+    for (const role of ['SUPER_ADMIN', 'ADMIN', 'SUPPORT_AGENT'] as const) {
+      expect(can(role, 'support.read')).toBe(true);
+      expect(can(role, 'support.write')).toBe(true);
+    }
+    expect(can('READ_ONLY_ANALYST', 'support.read')).toBe(true);
+    for (const role of ['READ_ONLY_ANALYST', 'BILLING_MANAGER', 'CONTENT_EDITOR'] as const)
+      expect(can(role, 'support.write')).toBe(false);
+  });
   it('lets read-only analysts read but never write', () => {
     expect(PERMISSIONS.filter((p) => !p.endsWith('.read')).some((p) => can('READ_ONLY_ANALYST', p))).toBe(
       false,

@@ -27,6 +27,13 @@ export async function SiteFooter() {
             </div>
             <p className="max-w-sm text-body-sm text-on-surface-variant">{f.about}</p>
             <p className="flex flex-col gap-0.5 text-body-sm text-on-surface-variant">
+              <Link
+                href="/support"
+                prefetch="intent"
+                className="font-medium text-on-surface hover:text-primary"
+              >
+                {m.nav.items.helpSupport}
+              </Link>
               <a className="hover:text-on-surface" href={websiteMailto(siteConfig.contactEmail, 'Question')}>
                 {f.contact}: {siteConfig.contactEmail}
               </a>

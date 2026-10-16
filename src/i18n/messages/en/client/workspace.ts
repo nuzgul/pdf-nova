@@ -33,6 +33,8 @@ const workspace = {
   error: {
     /** aria-label of the close button. */
     dismiss: 'Dismiss',
+    /** Link to the Help & Support page under an error message. */
+    getHelp: 'Get help',
   },
 
   /** Result card shown when a tool has produced its output. */

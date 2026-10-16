@@ -331,6 +331,26 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     twoFactorOff: 'La validation en deux étapes n’est pas activée pour ce compte.',
     // That request could not be completed.
     requestFailed: 'Cette requête n’a pas pu aboutir.',
+    // Enter your name (up to {max} characters).
+    supportInvalidName: 'Indiquez votre nom (jusqu’à {max} caractères).',
+    // Enter a valid email address.
+    supportInvalidEmail: 'Saisissez une adresse e-mail valide.',
+    // Enter a subject of {min} to {max} characters.
+    supportInvalidSubject: 'Indiquez un objet de {min} à {max} caractères.',
+    // Choose a topic.
+    supportInvalidCategory: 'Choisissez un sujet.',
+    // Write a message of {min} to {max} characters.
+    supportInvalidMessage: 'Écrivez un message de {min} à {max} caractères.',
+    // Your request could not be sent. Please check it and try again in a moment.
+    supportRejected: 'Votre demande n’a pas pu être envoyée. Vérifiez-la et réessayez dans un instant.',
+    // You have sent several requests in a short time. Please try again in a few minutes.
+    supportTooMany: 'Vous avez envoyé plusieurs demandes en peu de temps. Réessayez dans quelques minutes.',
+    // This ticket does not exist, or the link is not valid.
+    supportNotFound: 'Cette demande n’existe pas, ou le lien n’est pas valide.',
+    // Attach a PDF, PNG, JPEG or plain-text (.txt) file.
+    supportAttachmentType: 'Joignez un fichier PDF, PNG, JPEG ou texte brut (.txt).',
+    // Attachments can be up to {size} MB.
+    supportAttachmentSize: 'Les pièces jointes peuvent faire jusqu’à {size} Mo.',
   },
   links: {
     // Use a web address starting with https://

@@ -10,12 +10,12 @@ export interface Mail {
 }
 
 /** Sends one message. Failures are logged without the recipient or content and never thrown to callers. */
-export type SendMail = (mail: Mail) => Promise<void>;
+export type SendMail = (mail: Mail) => Promise<unknown>;
 
 /** Every account e-mail says it is about the website (PDF NOVA also has a mobile app) and where to get help. */
 const ABOUT_WEBSITE = `This e-mail is about your account on the ${siteConfig.name} website (${siteConfig.url}), not the ${siteConfig.name} mobile app. Questions: ${siteConfig.supportEmail}`;
 
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 export function layout(
   heading: string,
@@ -80,8 +80,8 @@ export function existingAccountMail(to: string, signInUrl: string): Mail {
   };
 }
 
-/** SMTP sender via nodemailer, loaded only when mail is actually sent. */
-export function createSmtpSender(smtp: SmtpSettings): SendMail {
+/** SMTP sender via nodemailer, loaded only when mail is actually sent. Resolves true once the server accepted it. */
+export function createSmtpSender(smtp: SmtpSettings): (mail: Mail) => Promise<boolean> {
   return async (mail) => {
     try {
       const { createTransport } = await import('nodemailer');
@@ -96,9 +96,11 @@ export function createSmtpSender(smtp: SmtpSettings): SendMail {
         socketTimeout: 20_000,
       });
       await transport.sendMail({ from: smtp.from, replyTo: siteConfig.supportEmail, ...mail });
+      return true;
     } catch (error) {
       // No recipient, subject or body in the log: only that sending failed and why in general.
       console.error(`[auth] email could not be sent: ${error instanceof Error ? error.name : typeof error}`);
+      return false;
     }
   };
 }

@@ -11,6 +11,7 @@ import { openAuthDatabase } from './database';
 import { type SendMail, createSmtpSender } from './mailer';
 import { ensureAdminSchema } from '../admin/schema';
 import { ensureBillingSchema } from '../billing/schema';
+import { ensureSupportSchema } from '../support/schema';
 
 /** Whether accounts are on in this deployment, and why not. Cheap; reads environment variables only. */
 export function getAuthStatus(): AuthStatus {
@@ -36,6 +37,7 @@ export async function createMigratedAuth(
   await (await getMigrations(options)).runMigrations();
   ensureAdminSchema(db);
   ensureBillingSchema(db);
+  ensureSupportSchema(db);
   return betterAuth(options);
 }
 

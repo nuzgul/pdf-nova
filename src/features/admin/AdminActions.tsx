@@ -146,6 +146,8 @@ export interface FormField {
   defaultValue?: string;
   placeholder?: string;
   step?: string;
+  /** Textareas: longest accepted text (default 300). */
+  maxLength?: number;
 }
 
 /** A small form posting `{ ...base, ...fields }` (numbers sent as numbers, empty optional numbers as null). */
@@ -155,12 +157,15 @@ export function ActionForm({
   fields,
   submit,
   confirm,
+  resetOnSuccess,
 }: {
   endpoint: string;
   base: Record<string, unknown>;
   fields: FormField[];
   submit: string;
   confirm?: string;
+  /** Empty the form after a successful post (e.g. a reply box). */
+  resetOnSuccess?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -170,7 +175,8 @@ export function ActionForm({
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (confirm && !window.confirm(confirm)) return;
-    const form = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const form = new FormData(element);
     const body: Record<string, unknown> = { ...base };
     for (const f of fields) {
       const raw = String(form.get(f.name) ?? '').trim();
@@ -182,6 +188,7 @@ export function ActionForm({
     const failure = await post(endpoint, body);
     setBusy(false);
     if (failure) return setError(failure);
+    if (resetOnSuccess) element.reset();
     setDone(true);
     router.refresh();
   }
@@ -209,9 +216,9 @@ export function ActionForm({
               name={f.name}
               defaultValue={f.defaultValue}
               required={f.required}
-              maxLength={300}
+              maxLength={f.maxLength ?? 300}
               placeholder={f.placeholder}
-              className={cn(input, 'h-20')}
+              className={cn(input, (f.maxLength ?? 300) > 300 ? 'h-40' : 'h-20')}
             />
           ) : (
             <input

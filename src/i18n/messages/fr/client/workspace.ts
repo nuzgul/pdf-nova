@@ -24,6 +24,8 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
 
   error: {
     dismiss: 'Fermer',
+    // Get help
+    getHelp: 'Obtenir de l’aide',
   },
 
   result: {

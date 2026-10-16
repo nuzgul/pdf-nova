@@ -1,71 +1,28 @@
 import { existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { expect, test, type Page } from '@playwright/test';
-import { totpCode } from '../support/totp';
+import {
+  BASE,
+  dbPath,
+  PASSWORD,
+  signUpAndSignIn,
+  sql,
+  turnOnTwoFactor,
+  unique as uniqueEmail,
+  userId,
+} from '../support/accounts';
 
 /**
  * Admin dashboard end to end against a production build with accounts on (throwaway AUTH_SECRET and SQLite
  * file from playwright.config.ts). Admin rows are written straight into that database, as the server-side
  * bootstrap would: there is no way to become an admin from the website itself.
  */
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH?.trim().replace(/\/+$/, '') ?? '';
-const PASSWORD = 'correct horse battery staple';
-const dbPath =
-  process.env.AUTH_DB_PATH ?? join(tmpdir(), `pdfnova-e2e-auth-${Number(process.env.PORT || 3100)}.sqlite`);
+const unique = (label: string) => uniqueEmail(`admin-${label}`);
 
 test.beforeAll(async ({ request }) => {
   const health = await (await request.get(`${BASE}/api/health`)).json();
   test.skip(!health.accounts?.configured, 'Accounts are not configured on this server');
   test.skip(health.accounts.canSendEmail, 'Assumes no mail server (sign in right after sign-up)');
 });
-
-const unique = (label: string) =>
-  `e2e-admin-${label}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
-
-async function signUpAndSignIn(page: Page, email: string) {
-  await page.goto(BASE + '/sign-up');
-  await page.getByLabel('Name').fill('Admin Test');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('link', { name: 'Go to sign in' }).click();
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page).toHaveURL(/\/account$/);
-}
-
-function sql(run: (db: DatabaseSync) => void) {
-  const db = new DatabaseSync(dbPath);
-  db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
-  try {
-    run(db);
-  } finally {
-    db.close();
-  }
-}
-
-const userId = (email: string) => {
-  let id = '';
-  sql((db) => (id = (db.prepare('SELECT id FROM user WHERE email = ?').get(email) as { id: string }).id));
-  return id;
-};
-
-async function turnOnTwoFactor(page: Page) {
-  await page.goto(BASE + '/account');
-  const panel = page.getByTestId('two-factor');
-  await panel.getByRole('button', { name: 'Set up two-factor sign-in' }).click();
-  await panel.getByLabel('Confirm with your password').fill(PASSWORD);
-  await panel.getByRole('button', { name: 'Continue' }).click();
-  const secret = ((await panel.getByTestId('totp-key').textContent()) ?? '').replace(/\s+/g, '');
-  await panel.getByLabel('6-digit code').fill(totpCode(secret));
-  await panel.getByRole('button', { name: 'Turn on' }).click();
-  await panel.getByLabel('I have saved my backup codes').check();
-  await panel.getByRole('button', { name: 'Done' }).click();
-  await expect(panel.getByText('On', { exact: true })).toBeVisible();
-}
 
 const post = (page: Page, path: string, data: unknown) =>
   page.request.post(BASE + path, { data, headers: { origin: new URL(page.url()).origin } });

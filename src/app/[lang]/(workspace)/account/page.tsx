@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Link from '@/i18n/Link';
 import { redirect } from 'next/navigation';
-import { ic_cloud, ic_data_usage, ic_workspace_premium } from '@/components/icons/paths';
+import { ic_cloud, ic_data_usage, ic_help, ic_workspace_premium } from '@/components/icons/paths';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { AccountMessages } from '@/features/account/AccountMessages';
@@ -22,7 +22,7 @@ import { ConnectedDrives } from '@/features/cloud-drives/ConnectedDrives';
 import { first } from '@/features/account/page-helpers';
 import { localizePath } from '@/i18n/config';
 import { fmt } from '@/i18n/format';
-import { getT } from '@/i18n/server';
+import { getT, getWorkspaceText } from '@/i18n/server';
 import { EntitlementService } from '@/lib/entitlements/service';
 import { providerLabel } from '@/lib/auth/providers';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -101,6 +101,7 @@ export default async function AccountPage({
     pro: m.pricing.plans.pro.name,
     enterprise: m.pricing.plans.enterprise.name,
   };
+  const help = (await getWorkspaceText(locale, 'support')).accountCard;
 
   return (
     <AccountMessages>
@@ -195,6 +196,15 @@ export default async function AccountPage({
               badge={t.notAvailable}
             >
               <p className="text-body-md text-on-surface-variant">{t.storage.body}</p>
+            </Card>
+
+            <Card id="support" title={help.title} description={help.description} icon={ic_help}>
+              <p className="text-body-md text-on-surface-variant">{help.body}</p>
+              <p className="mt-3">
+                <Link href="/support" className="text-label-md text-primary underline underline-offset-2">
+                  {help.link}
+                </Link>
+              </p>
             </Card>
 
             <section className="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-5 shadow-sm">

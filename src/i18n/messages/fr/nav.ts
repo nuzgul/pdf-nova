@@ -27,6 +27,8 @@ const nav: DeepPartial<Messages['nav']> = {
     signInOrAccount: 'Connexion ou compte',
     subscription: 'Abonnement',
     settings: 'Paramètres',
+    // Help & Support
+    helpSupport: 'Aide et assistance',
     pdfEditor: 'Éditeur PDF',
     askPdf: 'Interroger un PDF',
     aiSummarizer: 'Résumé par IA',

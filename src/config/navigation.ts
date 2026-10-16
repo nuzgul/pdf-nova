@@ -62,6 +62,7 @@ export const APP_ACCOUNT_NAV: NavItem[] = [
   { id: 'subscription', href: '/pricing', icon: 'credit_card' },
   { id: 'account', href: '/account', icon: 'account_circle' },
   { id: 'settings', href: '/settings', icon: 'settings' },
+  { id: 'helpSupport', href: '/support', icon: 'help' },
 ];
 
 export interface FooterColumn {

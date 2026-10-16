@@ -3,10 +3,13 @@ action
 actor
 answer
 auto
+body
+file
 format
 from
 kind
 model
+name
 outcome
 p
 pdfjs
@@ -23,3 +26,4 @@ status
 to
 unknown
 value
+x

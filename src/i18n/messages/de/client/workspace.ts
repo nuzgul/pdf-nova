@@ -32,6 +32,8 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
   error: {
     // Dismiss
     dismiss: 'Ausblenden',
+    // Get help
+    getHelp: 'Hilfe erhalten',
   },
   result: {
     // Your file is ready

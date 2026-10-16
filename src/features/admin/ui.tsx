@@ -1,6 +1,7 @@
 import Link from '@/i18n/Link';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
+import type { TicketStatus } from '@/services/support/tickets';
 
 /** Small server-rendered building blocks of the admin dashboard (English-only internal tool). */
 
@@ -292,4 +293,16 @@ export function Pager({
 export const pageParam = (value: unknown) => {
   const n = Number(value);
   return Number.isInteger(n) && n > 0 && n < 100_000 ? n : 1;
+};
+
+/** Support ticket statuses as the team sees them. */
+export const TICKET_STATUS: Record<
+  TicketStatus,
+  { label: string; tone: 'ok' | 'warn' | 'bad' | 'neutral' | 'brand' }
+> = {
+  open: { label: 'Open', tone: 'bad' },
+  in_progress: { label: 'In progress', tone: 'brand' },
+  waiting_customer: { label: 'Waiting for customer', tone: 'warn' },
+  resolved: { label: 'Resolved', tone: 'ok' },
+  closed: { label: 'Closed', tone: 'neutral' },
 };

@@ -32,7 +32,7 @@ customer navigation.
   same-Origin check on non-GET, the gate, the permission, then `requirePermission()` for per-action rights. Refusals of
   signed-in admins are written to the audit log.
 - **RBAC** (`src/services/admin/rbac.ts`, pure, unit-tested): SUPER_ADMIN (all), ADMIN (all but team.write and
-  users.plan.grant), BILLING_MANAGER (overview, billing, users.read), SUPPORT_AGENT (overview, users.read,
+  users.plan.grant), BILLING_MANAGER (overview, billing, users.read), SUPPORT_AGENT (overview, users.read, support.read/write,
   users.sessions.revoke), CONTENT_EDITOR (overview, tools.read), READ_ONLY_ANALYST (read-only operational modules).
   Roles live only in the database; the browser never supplies one.
 - **Bootstrap** of the first Super Admin: `ADMIN_BOOTSTRAP_EMAIL` in the server `.env`. While no active Super Admin
@@ -77,7 +77,7 @@ customer navigation.
 | Cloud Storage   | truthful "does not exist yet" + quota table from entitlements                                                                                                                                                                                                   | `plans.ts`                              |
 | Advertising     | truthful "no provider on the website" (AdMob ≠ web)                                                                                                                                                                                                             | —                                       |
 | Content & SEO   | not built (content lives in code; Draft→Preview→Publish needs a content store)                                                                                                                                                                                  | —                                       |
-| Support         | not built (email only)                                                                                                                                                                                                                                          | —                                       |
+| Support         | working: tickets from /support, internal notes, email replies, status/priority/assignee (docs/SUPPORT_TICKETS.md)                                                                                                                                               | `support_*` tables                      |
 
 ## 5. Security tests
 
@@ -96,7 +96,8 @@ customer navigation.
 1. **Stripe billing** (checkout, subscriptions, invoices, webhooks, refunds): not built; needs the owner's Stripe account.
    Revenue/MRR/ARR stay "configuration required" until then.
 2. **Lifetime plan**: not in the plan catalogue.
-3. **Support tickets, Content & SEO editor, Advertising, PDF NOVA cloud storage**: not built (truthful placeholder pages).
+3. **Content & SEO editor, Advertising, PDF NOVA cloud storage**: not built (truthful placeholder pages). Support
+   tickets: built (docs/SUPPORT_TICKETS.md).
 4. Plan prices/limits are edited in code (shipped by deploy) — no live price editing by design.
 5. Bootstrap: set `ADMIN_BOOTSTRAP_EMAIL` to the owner's verified account email in the server `.env`, turn on two-factor
    on that account, open /admin.
@@ -108,4 +109,3 @@ stale-file check (0) and rebuild. Verified live: all public pages 200; `/admin` 
 `/sign-in?next=%2Fadmin`; `/api/admin/*` 403 without Origin and 401 without a session; `/api/tool-status` public and
 harmless; admin tables and `user.suspended` present; no admin URL in the sitemap or homepage; client bundles contain no
 secret values. Rollback: retag `pdf-nova-app:before-admin-20261016-183935` to `latest` and `up -d --no-build`.
-

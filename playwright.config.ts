@@ -42,6 +42,9 @@ export default defineConfig({
       AUTH_DB_PATH: process.env.AUTH_DB_PATH ?? join(tmpdir(), `pdfnova-e2e-auth-${PORT}.sqlite`),
       // Every test shares one loopback address; sign-in and sign-up attempts must not trip the per-IP caps.
       RATE_LIMIT_AUTH_PER_MINUTE: process.env.RATE_LIMIT_AUTH_PER_MINUTE ?? '0',
+      // Support emails are written here as JSON (no SMTP in the tests; honoured for localhost sites only), so
+      // support.spec.ts can open the guest's private link. See docs/SUPPORT_TICKETS.md.
+      E2E_MAIL_OUTBOX: process.env.E2E_MAIL_OUTBOX ?? join(tmpdir(), `pdfnova-e2e-mail-${PORT}`),
     },
   },
 });

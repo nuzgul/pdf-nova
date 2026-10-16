@@ -12,12 +12,14 @@ import { ic_add_to_drive } from './ic/add_to_drive';
 import { ic_admin_panel_settings } from './ic/admin_panel_settings';
 import { ic_all_inclusive } from './ic/all_inclusive';
 import { ic_analytics } from './ic/analytics';
+import { ic_arrow_back } from './ic/arrow_back';
 import { ic_arrow_downward } from './ic/arrow_downward';
 import { ic_arrow_forward } from './ic/arrow_forward';
 import { ic_arrow_right_alt } from './ic/arrow_right_alt';
 import { ic_arrow_upward } from './ic/arrow_upward';
 import { ic_article } from './ic/article';
 import { ic_aspect_ratio } from './ic/aspect_ratio';
+import { ic_attach_file } from './ic/attach_file';
 import { ic_auto_awesome } from './ic/auto_awesome';
 import { ic_auto_fix_high } from './ic/auto_fix_high';
 import { ic_auto_stories } from './ic/auto_stories';
@@ -111,6 +113,7 @@ import { ic_grid_on } from './ic/grid_on';
 import { ic_grid_view } from './ic/grid_view';
 import { ic_group } from './ic/group';
 import { ic_healing } from './ic/healing';
+import { ic_help } from './ic/help';
 import { ic_high_quality } from './ic/high_quality';
 import { ic_history } from './ic/history';
 import { ic_home } from './ic/home';
@@ -236,12 +239,14 @@ export const ICON_PATHS = {
   "admin_panel_settings": ic_admin_panel_settings,
   "all_inclusive": ic_all_inclusive,
   "analytics": ic_analytics,
+  "arrow_back": ic_arrow_back,
   "arrow_downward": ic_arrow_downward,
   "arrow_forward": ic_arrow_forward,
   "arrow_right_alt": ic_arrow_right_alt,
   "arrow_upward": ic_arrow_upward,
   "article": ic_article,
   "aspect_ratio": ic_aspect_ratio,
+  "attach_file": ic_attach_file,
   "auto_awesome": ic_auto_awesome,
   "auto_fix_high": ic_auto_fix_high,
   "auto_stories": ic_auto_stories,
@@ -335,6 +340,7 @@ export const ICON_PATHS = {
   "grid_view": ic_grid_view,
   "group": ic_group,
   "healing": ic_healing,
+  "help": ic_help,
   "high_quality": ic_high_quality,
   "history": ic_history,
   "home": ic_home,

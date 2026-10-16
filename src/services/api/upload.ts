@@ -49,7 +49,8 @@ function contentMatches(kind: UploadKind, ext: string, bytes: Uint8Array): boole
   }
 }
 
-function sanitizeFileName(name: string): string {
+/** Base name without path, control or reserved characters, at most 120 characters. */
+export function sanitizeFileName(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? 'document';
   const clean = base.replace(/[\u0000-\u001f\u007f"<>|:*?]/g, '').trim();
   return (clean || 'document').slice(0, 120);
