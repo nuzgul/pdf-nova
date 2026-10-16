@@ -2036,3 +2036,5 @@ e2e ai.spec; deployed. Waiting for the owner's Anthropic key in the server .env 
 
 2026-10-16: Gemini free key created but not usable (EEA rule); Groq engine built and pushed (df4e20d); waiting for the
 owner's Groq key before deploy (docs/HANDOFF.md top).
+2026-10-16 09:30: Groq key created in the owner's GroqCloud (Chrome), put on the server by the owner's clipboard
+command, deployed; AI tools live for Pro accounts.
