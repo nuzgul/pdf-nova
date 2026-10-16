@@ -12,7 +12,8 @@ Deployed: backups `/root/pdf-nova-code-before-groq-20261016-091446.tgz`, image `
 Live: `/api/health` ai:true; AI pages 200 with the workspace; anonymous `/api/ai` 402; real Groq calls from the server
 with the app's request shape: French answer citing page 2 + German translation, valid JSON; live e2e (ai, merge,
 i18n, theme) 16/16.
-**Next:** with the owner's OK, back up auth.sqlite and set his account `plan='pro'` (1 account), then he tests the 5
+**Done 09:25 (owner's OK):** auth DB backup `/root/auth-before-pro-20261016-092201.sqlite` (integrity ok), the only
+account set to `plan='pro'` (no session cookie cache: takes effect on the next request). **Next:** the owner tests the 5
 tools signed in; mark the AI rows verified in docs/TOOL_STATUS.md. Later: Stripe so people can buy Pro; a paid Groq
 plan or a Claude key for long documents.
 
