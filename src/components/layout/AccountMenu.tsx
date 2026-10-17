@@ -1,7 +1,7 @@
 'use client';
 
 import Link from '@/i18n/Link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ic_person } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -27,7 +27,7 @@ type Me = {
  * (e.g. the first sign-in on a new phone). A choice made on this device always wins: it is saved locally
  * and to the account at the same time (LanguageSwitcher, ThemeToggle).
  */
-function applyAccountPreferences(prefs: Preferences, pathname: string, replace: (href: string) => void) {
+function applyAccountPreferences(prefs: Preferences, pathname: string) {
   if (prefs.theme) {
     try {
       if (!localStorage.getItem(THEME_STORAGE_KEY)) {
@@ -42,7 +42,10 @@ function applyAccountPreferences(prefs: Preferences, pathname: string, replace: 
     rememberLocale(prefs.locale);
     const here = splitLocale(pathname);
     if (here.locale !== prefs.locale)
-      replace(localizePath(prefs.locale, here.path) + window.location.search + window.location.hash);
+      // A full load: another language is another root layout (and the theme script must run again).
+      window.location.replace(
+        withBasePath(localizePath(prefs.locale, here.path)) + window.location.search + window.location.hash,
+      );
   }
 }
 
@@ -79,17 +82,15 @@ export function AccountMenu({ className }: { className?: string }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
   const pathname = usePathname();
-  const router = useRouter();
   const open = openFor === pathname;
   const setOpen = (value: boolean) => setOpenFor(value ? pathname : null);
 
   const refresh = useCallback(() => {
     void loadMe().then((me) => {
       setLoaded({ me });
-      if (me?.preferences)
-        applyAccountPreferences(me.preferences, stripBasePath(window.location.pathname), router.replace);
+      if (me?.preferences) applyAccountPreferences(me.preferences, stripBasePath(window.location.pathname));
     });
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     refresh();

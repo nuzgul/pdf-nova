@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayoutEffect } from 'react';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { ic_dark_mode, ic_light_mode } from '@/components/icons/paths';
 import { useI18n } from '@/i18n/client';
@@ -33,4 +34,28 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       <SvgIcon d={ic_light_mode} size={18} className="hidden dark:block" />
     </button>
   );
+}
+
+/**
+ * Moving to another language is another root layout: React re-creates <html> without the data-theme the inline
+ * script set at page load. This puts it back before the browser paints (same rule as the script).
+ */
+export function ThemeSync() {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (root.dataset.theme) return;
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(THEME_STORAGE_KEY);
+    } catch {
+      // Storage blocked: follow the system.
+    }
+    root.dataset.theme =
+      saved === 'light' || saved === 'dark'
+        ? saved
+        : matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+  }, []);
+  return null;
 }

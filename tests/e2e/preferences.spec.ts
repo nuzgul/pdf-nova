@@ -63,6 +63,11 @@ test.describe('system theme', () => {
     // The system changing again no longer overrides the manual choice.
     await page.emulateMedia({ colorScheme: 'dark' });
     await expect(html).toHaveAttribute('data-theme', 'light');
+    // Another language is another root layout (<html> re-created): the theme must survive it.
+    await page.getByRole('button', { name: 'Language: English' }).first().click();
+    await page.getByRole('link', { name: 'Français' }).first().click();
+    await expect(page).toHaveURL(new RegExp(`${BASE}/fr$`));
+    await expect(html).toHaveAttribute('data-theme', 'light');
   });
 });
 

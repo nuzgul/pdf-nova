@@ -26,7 +26,7 @@ export const GET = apiRoute('account/me', async (request) => {
       configured: true,
       user: session ? { name: session.user.name, email: session.user.email } : null,
       plan: (await resolveSubject(request)).planId,
-      preferences: session?.user.preferences ?? null,
+      ...(session ? { preferences: session.user.preferences } : {}),
     },
     { headers },
   );
