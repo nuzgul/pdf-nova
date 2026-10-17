@@ -4,12 +4,15 @@ actor
 answer
 auto
 body
+country
+dir
 enabled
 file
 format
 from
 h1
 intro
+ip
 kind
 locale
 model
@@ -33,6 +36,7 @@ slug
 status
 to
 tool
+type
 unknown
 value
 x
