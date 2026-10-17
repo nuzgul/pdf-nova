@@ -188,11 +188,47 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'website-ads',
+    title: 'Advertising (website)',
+    body: (
+      <>
+        <p>
+          Visitors on the free plan of pdf-nova.com may see ads from <strong>Google AdSense</strong> below
+          tools and between page sections. Paid plans (Pro, Lifetime, Enterprise) see no ads. To show and
+          measure ads and to prevent fraud, Google and its partners may use cookies or similar technologies
+          and receive your IP address and browser information, and &mdash; with your consent where the law
+          requires it (European Economic Area, United Kingdom, Switzerland) &mdash; use them to personalise
+          ads. You can give, refuse or change your consent at any time in Google&rsquo;s consent message. Ad
+          requests never include your documents or their content.
+        </p>
+        <p>
+          For each ad slot we count, per day, how many ads were requested and whether one was shown. These
+          counters contain no identifier, IP address, account or page address.
+        </p>
+        <p>
+          Learn more:{' '}
+          <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">
+            how Google uses information from sites that use its services
+          </a>
+          . You can turn off personalised ads at{' '}
+          <a href="https://adssettings.google.com" rel="noopener noreferrer">
+            adssettings.google.com
+          </a>
+          .
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'cookies',
     title: 'Website cookies and browser storage',
     body: (
       <>
-        <p>The website uses no advertising or analytics cookies and no third-party trackers. It uses only:</p>
+        <p>
+          Apart from the advertising cookies Google may set for free-plan visitors (see &ldquo;Advertising
+          (website)&rdquo;, with consent where required), the website uses no analytics cookies and no other
+          third-party trackers. It uses only:
+        </p>
         <ul>
           <li>
             your browser&rsquo;s local storage for preferences such as the light or dark theme and recent
@@ -204,7 +240,10 @@ const sections: LegalSection[] = [
             that keeps you signed in.
           </li>
         </ul>
-        <p>These are strictly necessary for the features you use, so no consent banner is needed.</p>
+        <p>
+          These are strictly necessary for the features you use and need no consent. Advertising cookies are
+          covered by Google&rsquo;s consent message.
+        </p>
       </>
     ),
   },

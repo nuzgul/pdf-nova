@@ -13,6 +13,32 @@ clean, unit pass (i18n.test + i18n:check hit the 5 s timeout under load only; pa
 
 **When the owner says proceed:** merge this branch into `claude/inspiring-galileo-9g9wm8` and deploy (usual steps).
 
+## ▶ 2026-10-17 18:40: ADSENSE SITE ADDED + REVIEW REQUESTED; PRIVACY AD SECTION LIVE (`7f0f0e4`)
+
+Done in the owner's Chrome (hanoonlabs@gmail.com, owner OK): AdSense for websites added to pub-5253905403745879
+(personal account, France, EUR), site pdf-nova.com added, ownership verified (meta tag), review requested — status
+"En préparation / Examen demandé". Privacy page: new "Advertising (website)" section + cookies wording, last updated
+17 October 2026 (owner-approved), deployed 18:20 (image backup `pdf-nova-app:before-privacy-20261017-182020`, stale
+diff 0, health ok). Live /ads.txt 200 with the Google line (AdSense still shows "Introuvable" until it recrawls).
+No ads shown yet.
+
+**Next (owner/when the owner says proceed):** wait for the AdSense review email (days–weeks). Then: AdSense → Privacy &
+messaging → EU consent message (publish needs owner OK); create display ad units → enter their ids in Admin →
+Advertising → switch on; check the browser console for CSP errors after going live. Check: privacy "Who we are" says
+the publisher is in Tunisia while the AdSense account is personal/France — owner to confirm which is right.
+Payments still on hold (docs/BILLING.md).
+
+## ▶ 2026-10-17 18:15: ADSENSE PUBLISHER ID LIVE, NO ADS SHOWN (`e6b90a9`)
+
+Owner's Google account hanoonlabs@gmail.com: AdMob account (not approved, no apps) + AdSense publisher
+pub-5253905403745879 with only the AdMob product (no website "Sites" yet). Owner OK → server .env
+`ADSENSE_PUBLISHER_ID=ca-pub-5253905403745879` (backup `/home/debian/env-before-adsense-20261017-180436.bak`, image
+`pdf-nova-app:before-adsense-20261017-180436`), rebuilt. Live: /ads.txt has the Google line, every page has the
+`google-adsense-account` meta tag, CSP allows the AdSense hosts, /api/ads/config → client null (no placements), no ad
+script loaded. **Next (owner):** adsense.google.com/start as hanoonlabs@gmail.com → add AdSense for websites → add site
+pdf-nova.com → verify (ads.txt / meta tag already there) → review; approve the privacy text (docs/ADVERTISING.md),
+publish the EU consent message; then create ad units and enter their ids in Admin → Advertising.
+
 ## ▶ 2026-10-17 14:30: CONTENT & SEO CMS + BLOG LIVE; ADSENSE CODE LIVE BUT OFF (`1c2602a`)
 
 Content & SEO (docs/CONTENT_CMS.md): per-page SEO, tool texts/FAQ, homepage text, blog (/blog), draft → preview

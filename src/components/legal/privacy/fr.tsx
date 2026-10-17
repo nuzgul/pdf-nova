@@ -220,13 +220,49 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'website-ads',
+    title: 'Publicité (site web)',
+    body: (
+      <>
+        <p>
+          Les visiteurs du forfait gratuit de pdf-nova.com peuvent voir des annonces{' '}
+          <strong>Google AdSense</strong>
+          sous les outils et entre les sections des pages. Les forfaits payants (Pro, À vie, Enterprise) ne
+          voient aucune annonce. Pour afficher et mesurer les annonces et prévenir la fraude, Google et ses
+          partenaires peuvent utiliser des cookies ou des technologies similaires et recevoir votre adresse IP
+          et des informations sur votre navigateur, et &mdash; avec votre consentement lorsque la loi l’exige
+          (Espace économique européen, Royaume-Uni, Suisse) &mdash; les utiliser pour personnaliser les
+          annonces. Vous pouvez donner, refuser ou modifier votre consentement à tout moment dans le message
+          de consentement de Google. Les demandes d’annonces n’incluent jamais vos documents ni leur contenu.
+        </p>
+        <p>
+          Pour chaque emplacement publicitaire, nous comptons, par jour, combien d’annonces ont été demandées
+          et si une annonce a été affichée. Ces compteurs ne contiennent aucun identifiant, adresse IP, compte
+          ni adresse de page.
+        </p>
+        <p>
+          En savoir plus&nbsp;:{' '}
+          <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">
+            comment Google utilise les informations des sites qui utilisent ses services
+          </a>
+          . Vous pouvez désactiver les annonces personnalisées sur{' '}
+          <a href="https://adssettings.google.com" rel="noopener noreferrer">
+            adssettings.google.com
+          </a>
+          .
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'cookies',
     title: 'Cookies du site web et stockage du navigateur',
     body: (
       <>
         <p>
-          Le site web n’utilise aucun cookie publicitaire ou d’analyse et aucun traceur tiers. Il utilise
-          uniquement :
+          En dehors des cookies publicitaires que Google peut déposer pour les visiteurs du forfait gratuit
+          (voir «&nbsp;Publicité (site web)&nbsp;», avec consentement lorsque requis), le site web n’utilise
+          aucun cookie d’analyse et aucun autre traceur tiers. Il utilise uniquement&nbsp;:
         </p>
         <ul>
           <li>
@@ -240,8 +276,8 @@ const sections: LegalSection[] = [
           </li>
         </ul>
         <p>
-          Ils sont strictement nécessaires aux fonctionnalités que vous utilisez ; aucune bannière de
-          consentement n’est donc nécessaire.
+          Ils sont strictement nécessaires aux fonctionnalités que vous utilisez et ne demandent aucun
+          consentement. Les cookies publicitaires relèvent du message de consentement de Google.
         </p>
       </>
     ),

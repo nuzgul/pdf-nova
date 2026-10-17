@@ -210,11 +210,50 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'website-ads',
+    title: 'Publicidad (sitio web)',
+    body: (
+      <>
+        <p>
+          Los visitantes del plan gratuito de pdf-nova.com pueden ver anuncios de{' '}
+          <strong>Google AdSense</strong>
+          debajo de las herramientas y entre las secciones de las páginas. Los planes de pago (Pro, De por
+          vida, Enterprise) no ven anuncios. Para mostrar y medir los anuncios y prevenir el fraude, Google y
+          sus socios pueden usar cookies o tecnologías similares y recibir su dirección IP e información del
+          navegador, y &mdash; con su consentimiento cuando la ley lo exija (Espacio Económico Europeo, Reino
+          Unido, Suiza) &mdash; usarlas para personalizar los anuncios. Puede dar, rechazar o cambiar su
+          consentimiento en cualquier momento en el mensaje de consentimiento de Google. Las solicitudes de
+          anuncios nunca incluyen sus documentos ni su contenido.
+        </p>
+        <p>
+          Para cada espacio publicitario contamos, por día, cuántos anuncios se solicitaron y si se mostró
+          alguno. Estos contadores no contienen ningún identificador, dirección IP, cuenta ni dirección de
+          página.
+        </p>
+        <p>
+          Más información:{' '}
+          <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">
+            cómo utiliza Google la información de los sitios que usan sus servicios
+          </a>
+          . Puede desactivar los anuncios personalizados en{' '}
+          <a href="https://adssettings.google.com" rel="noopener noreferrer">
+            adssettings.google.com
+          </a>
+          .
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'cookies',
     title: 'Cookies del sitio web y almacenamiento del navegador',
     body: (
       <>
-        <p>El sitio web no usa cookies publicitarias ni analíticas ni rastreadores de terceros. Usa solo:</p>
+        <p>
+          Aparte de las cookies publicitarias que Google puede instalar a los visitantes del plan gratuito
+          (vea «Publicidad (sitio web)», con consentimiento cuando se requiera), el sitio web no usa cookies
+          analíticas ni otros rastreadores de terceros. Usa solo:
+        </p>
         <ul>
           <li>
             el almacenamiento local de su navegador para preferencias como el tema claro u oscuro y las
@@ -227,8 +266,8 @@ const sections: LegalSection[] = [
           </li>
         </ul>
         <p>
-          Son estrictamente necesarias para las funciones que usa, por lo que no hace falta un banner de
-          consentimiento.
+          Son estrictamente necesarios para las funciones que usted utiliza y no requieren consentimiento. Las
+          cookies publicitarias se rigen por el mensaje de consentimiento de Google.
         </p>
       </>
     ),

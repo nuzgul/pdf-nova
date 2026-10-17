@@ -211,13 +211,49 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'website-ads',
+    title: 'Werbung (Website)',
+    body: (
+      <>
+        <p>
+          Besucher im kostenlosen Tarif von pdf-nova.com sehen möglicherweise Anzeigen von
+          <strong>Google AdSense</strong> unter den Tools und zwischen Seitenabschnitten. Bezahlte Tarife
+          (Pro, Lifetime, Enterprise) sehen keine Anzeigen. Um Anzeigen auszuliefern und zu messen und Betrug
+          zu verhindern, können Google und seine Partner Cookies oder ähnliche Technologien verwenden und Ihre
+          IP-Adresse sowie Browserinformationen erhalten und &mdash; mit Ihrer Einwilligung, wo das Gesetz sie
+          verlangt (Europäischer Wirtschaftsraum, Vereinigtes Königreich, Schweiz) &mdash; diese zur
+          Personalisierung von Anzeigen nutzen. Sie können Ihre Einwilligung jederzeit in der
+          Einwilligungsmeldung von Google erteilen, verweigern oder ändern. Anzeigenanfragen enthalten nie
+          Ihre Dokumente oder deren Inhalt.
+        </p>
+        <p>
+          Für jeden Anzeigenplatz zählen wir pro Tag, wie viele Anzeigen angefordert wurden und ob eine
+          angezeigt wurde. Diese Zähler enthalten keine Kennung, IP-Adresse, kein Konto und keine
+          Seitenadresse.
+        </p>
+        <p>
+          Mehr erfahren:{' '}
+          <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">
+            wie Google Informationen von Websites nutzt, die seine Dienste verwenden
+          </a>
+          . Personalisierte Anzeigen können Sie unter{' '}
+          <a href="https://adssettings.google.com" rel="noopener noreferrer">
+            adssettings.google.com
+          </a>{' '}
+          deaktivieren.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'cookies',
     title: 'Website-Cookies und Browser-Speicher',
     body: (
       <>
         <p>
-          Die Website verwendet keine Werbe- oder Analyse-Cookies und keine Tracker von Drittanbietern. Sie
-          nutzt nur:
+          Abgesehen von den Werbe-Cookies, die Google für Besucher im kostenlosen Tarif setzen kann (siehe
+          „Werbung (Website)“, mit Einwilligung, wo erforderlich), verwendet die Website keine Analyse-Cookies
+          und keine anderen Tracker von Drittanbietern. Sie verwendet nur:
         </p>
         <ul>
           <li>
@@ -231,8 +267,8 @@ const sections: LegalSection[] = [
           </li>
         </ul>
         <p>
-          Diese sind für die von Ihnen genutzten Funktionen unbedingt erforderlich, daher ist kein
-          Einwilligungsbanner nötig.
+          Diese sind für die von Ihnen genutzten Funktionen unbedingt erforderlich und benötigen keine
+          Einwilligung. Werbe-Cookies werden über die Einwilligungsmeldung von Google geregelt.
         </p>
       </>
     ),
