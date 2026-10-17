@@ -20,9 +20,9 @@ date on System Health, Search Console).
   `pdf-nova-app:before-insights-20261017-185631`, DB `/root/auth-before-insights-20261017-185631.sqlite`; server tree
   was unchanged since `a23afdc`. Live: pages 200, privacy text in all languages, `visitor_day.pricing` migrated, page/
   locale/source counters filling. Watchdog installed (`/usr/local/sbin/pdf-nova-watchdog.sh`, timer enabled, first run
-  all 6 checks ok). **Not done:** a real test mail — the owner can run `sudo /usr/local/sbin/pdf-nova-watchdog.sh
-  test-mail`. Test mail sent 2026-10-17 19:05 UTC (SMTP accepted) after a fix: the server .env has CRLF line endings,
-  so `env_value` strips .
+  all 6 checks ok). Test mail (`sudo /usr/local/sbin/pdf-nova-watchdog.sh test-mail`) sent 2026-10-17 19:05 UTC to
+  kamar.benarbia@gmail.com, SMTP accepted, after a fix: the server .env has CRLF line endings, so `env_value` strips
+  the carriage returns.
 
 ## ▶ 2026-10-17 20:05 (Paris): ADMIN ANALYTICS DASHBOARD — LIVE (`a23afdc`)
 
