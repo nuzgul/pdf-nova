@@ -3,11 +3,11 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { ArchitecturalHome } from '@/features/home/architectural/ArchitecturalHome';
 import { getT } from '@/i18n/server';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/seo/jsonld';
-import { buildMetadata } from '@/lib/seo/metadata';
+import { pageMetadata } from '@/services/content/read';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, m } = await getT();
-  return buildMetadata({
+  return pageMetadata({
     title: m.home.meta.title,
     absoluteTitle: true,
     description: m.home.meta.description,
@@ -15,6 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
     locale,
   });
 }
+
+/** Regenerated at most every 5 minutes, and at once when Content & SEO publishes (revalidatePath). */
+export const revalidate = 300;
 
 /** Homepage — Stitch b6143c7c27ed4bec90bb438a219e2f62. Public URL remains / (and /fr, /es …). */
 export default async function HomePage() {

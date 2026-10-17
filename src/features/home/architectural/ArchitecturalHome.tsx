@@ -3,7 +3,7 @@ import { Icon } from '@/components/icons/Icon';
 import { siteConfig } from '@/config/site';
 import { TOOLS } from '@/features/tools/registry';
 import { fmt } from '@/i18n/format';
-import { getLocalizedTools, getT } from '@/i18n/server';
+import { getHomeT, getLocalizedTools } from '@/i18n/server';
 import { isToolAvailable } from '@/lib/seo/indexing';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { HomeHero } from '@/features/home/HomeHero';
@@ -73,7 +73,7 @@ function Arrow() {
 }
 
 export async function ArchitecturalHome() {
-  const { locale, m } = await getT();
+  const { locale, m } = await getHomeT();
   const h = m.home;
   const tools = await getLocalizedTools(locale);
   const name = (slug: string) => tools.require(slug).name;

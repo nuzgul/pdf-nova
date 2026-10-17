@@ -32,7 +32,7 @@ export const ADMIN_NAV: { href: string; label: string; icon: IconName; permissio
   { href: '/admin/jobs', label: 'Processing Jobs', icon: 'work_history', permission: 'jobs.read' },
   { href: '/admin/storage', label: 'Cloud Storage', icon: 'cloud', permission: 'storage.read' },
   { href: '/admin/advertising', label: 'Advertising', icon: 'campaign', permission: 'ads.read' },
-  { href: '/admin/content', label: 'Content & SEO', icon: 'article', permission: 'tools.read' },
+  { href: '/admin/content', label: 'Content & SEO', icon: 'article', permission: 'content.read' },
   { href: '/admin/support', label: 'Support', icon: 'support_agent', permission: 'support.read' },
   { href: '/admin/analytics', label: 'Analytics', icon: 'monitoring', permission: 'jobs.read' },
   { href: '/admin/health', label: 'System Health', icon: 'monitor_heart', permission: 'health.read' },

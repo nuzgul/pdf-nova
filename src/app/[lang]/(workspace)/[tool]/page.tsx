@@ -16,7 +16,7 @@ import { fmt } from '@/i18n/format';
 import { getLocalizedTools, getT, getWorkspaceMessages, pageLocales } from '@/i18n/server';
 import { isConversionAvailable, isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
 import { breadcrumbJsonLd, faqJsonLd, toolJsonLd } from '@/lib/seo/jsonld';
-import { buildMetadata } from '@/lib/seo/metadata';
+import { pageMetadata } from '@/services/content/read';
 
 /** Sections of other workspaces' namespaces a workspace shows (components it borrows from them). */
 const BORROWED: Partial<Record<WorkspaceKey, string[]>> = {
@@ -38,8 +38,12 @@ const BORROWED: Partial<Record<WorkspaceKey, string[]>> = {
   'pdf-to-powerpoint': ['pdf-convert'],
 };
 
-/** Every tool is statically generated in every locale; unknown slugs 404. */
-export const dynamicParams = false;
+/**
+ * Every tool is statically generated in every locale; unknown slugs 404 (notFound() in the page). Not
+ * `dynamicParams = false`: it turns a revalidated (Content & SEO) page into a 404 instead of regenerating it.
+ */
+/** Regenerated at most every 5 minutes, and at once when Content & SEO publishes (revalidatePath). */
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return TOOLS.map((t) => ({ tool: t.slug }));
@@ -51,7 +55,7 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/[tool]'>):
   if (!english) return {};
   const { locale } = await getT();
   const tool = (await getLocalizedTools(locale)).require(slug);
-  return buildMetadata({
+  return pageMetadata({
     title: tool.seo.title,
     description: tool.seo.description,
     path: `/${tool.slug}`,

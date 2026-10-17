@@ -88,6 +88,10 @@ const nextConfig: NextConfig = {
   // The Docker image runs the minimal standalone server (see Dockerfile); `npm start` stays as is.
   ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
   basePath,
+  // Content & SEO regenerates pages at runtime (ISR). The production container is read-only (only /tmp is
+  // writable), so regenerated pages live in memory only; after a restart the first request regenerates them.
+  experimental: { isrFlushToDisk: false },
+  cacheMaxMemorySize: 256 * 1024 * 1024,
   reactStrictMode: true,
   poweredByHeader: false,
   turbopack: {

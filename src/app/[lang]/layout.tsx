@@ -7,6 +7,7 @@ import { I18nProvider } from '@/i18n/client';
 import { getMessages } from '@/i18n/server';
 import '../globals.css';
 import { DocumentSessionGuard } from '@/components/DocumentSessionGuard';
+import { PreviewBar } from '@/features/content/PreviewBar';
 
 /**
  * Site typefaces (self-hosted from src/styles/fonts/home, latin subset, OFL):
@@ -31,8 +32,11 @@ const spaceGrotesk = localFont({
   adjustFontFallback: 'Arial',
 });
 
-/** One static copy of every page per locale; any other first segment is not a locale → 404. */
-export const dynamicParams = false;
+/**
+ * One static copy of every page per locale; any other first segment is not a locale → 404 (notFound() below).
+ * No `dynamicParams = false`: with it, Next answers 404 for a page whose cache entry was invalidated by
+ * revalidatePath (Content & SEO publish) instead of regenerating it.
+ */
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -93,6 +97,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
         <I18nProvider locale={lang} messages={lang === 'en' ? undefined : m.client}>
           <DocumentSessionGuard />
           {children}
+          <PreviewBar />
         </I18nProvider>
       </body>
     </html>
