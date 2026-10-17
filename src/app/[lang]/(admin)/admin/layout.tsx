@@ -83,7 +83,13 @@ export default async function AdminLayout({
   const { admin } = gate;
   const nav = ADMIN_NAV.filter((item) => can(admin.role, item.permission));
   // Admin client components (AdminActions) get the shared strings and the admin API error texts.
-  const messages = await getWorkspaceMessages(lang, ['admin', 'admin-errors', 'errors.api']);
+  const messages = await getWorkspaceMessages(lang, [
+    'admin',
+    'admin-errors',
+    'errors.api',
+    'admin-billing', // TestCheckout
+    'admin-analytics', // analytics/error.tsx
+  ]);
   return (
     <WorkspaceMessagesProvider messages={messages}>
       <div className="min-h-screen bg-surface lg:flex">
