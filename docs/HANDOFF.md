@@ -11,6 +11,10 @@ Tests: unit 1120 pass, e2e analytics+admin 4/4. Deployed 21:13 UTC: backups
 `/root/pdf-nova-code-before-exclude-20261017-211326.tgz`, image `pdf-nova-app:before-exclude-20261017-211326`, DB
 `/root/auth-before-exclude-20261017-211326.sqlite` (integrity ok), stale 0. Live: pages 200, flagged browser sends no
 `/api/analytics` request.
+Then (owner OK) deleted the owner's earlier rows on the live DB (backup
+`/root/auth-before-owner-purge-20261017-213503.sqlite`): 12 visitor-log rows (home IP 197.17.35.228), 3 visitor-days
+(account + 2 TN guests), 1 limit row, and the matching page/language/Google-landing/device counters of 2026-10-17.
+Kept: 4 guest visitor-days from before countries (11 views) and the 13 "direct" landings (not attributable).
 
 ## ▶ 2026-10-17 21:45 (Paris): VISITOR LOGS (IP + COUNTRY), SESSIONS, COUNTRIES — LIVE
 
