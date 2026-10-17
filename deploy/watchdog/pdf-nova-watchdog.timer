@@ -1,0 +1,10 @@
+[Unit]
+Description=PDF NOVA watchdog every 5 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+Unit=pdf-nova-watchdog.service
+
+[Install]
+WantedBy=timers.target

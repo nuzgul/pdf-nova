@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import type { Locale } from '@/i18n/config';
 import { resolveAuthSettings } from '@/services/auth/config';
 import { openAuthDatabase } from '@/services/auth/database';
 import { createMigratedAuth } from '@/services/auth/instance';
 import {
+  audienceReport,
   countryReport,
   dayOf,
   ensureAnalyticsSchema,
-  pageOf,
+  deviceOf,
+  limitReport,
+  normalizePage,
   parseHit,
+  sourceOf,
   previousPeriod,
   recordHit,
   resolvePeriod,
@@ -15,8 +20,8 @@ import {
   toolReport,
   topTool,
   visitorReport,
-  weeklyTrend,
   visitorLog,
+  weeklyTrend,
   type LogFilter,
   type Requester,
 } from './analytics';
@@ -56,17 +61,20 @@ const member = (userId: string, plan: 'free' | 'pro', address = '198.51.100.7'):
 });
 let n = 0;
 const runId = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
+/** A page view; `id` null = a beacon from before view ids (always counted). */
+const view = (path = '/', locale: Locale = 'en', source: string | null = null, id: string | null = null) =>
+  ({ kind: 'view', id, path, locale, source }) as const;
 const run = (tool: string, outcome: 'ok' | 'error' = 'ok', id = runId()) =>
   ({ kind: 'run', id, tool, outcome }) as const;
 const day = { from: '2026-10-17', to: '2026-10-17' };
-/** A page view; `id` null = a beacon from before view ids (always counted). */
-const view = (page = '/', id: string | null = null) => ({ kind: 'view', id, page }) as const;
 
 describe('beacon validation', () => {
   const isTool = (s: string) => s === 'merge-pdf';
   it('accepts only known shapes and tools', () => {
-    expect(parseHit({ kind: 'view' }, isTool)).toEqual({ kind: 'view', id: null, page: '(other)' });
-    expect(parseHit({ kind: 'view', id: 'nope', path: '/fr/merge-pdf' }, isTool)).toEqual(view('/merge-pdf'));
+    expect(parseHit({ kind: 'view' }, isTool)).toBeNull(); // no path
+    expect(parseHit({ kind: 'view', path: '/fr/merge-pdf?file=secret.pdf' }, isTool)).toEqual(
+      view('/merge-pdf', 'fr'),
+    );
     const id = runId();
     expect(parseHit({ kind: 'run', id, tool: 'merge-pdf', outcome: 'ok' }, isTool)).toEqual(
       run('merge-pdf', 'ok', id),
@@ -133,7 +141,7 @@ describe('visitors', () => {
     expect(r.now).toEqual({ views: 5, sessions: 4, visitors: 4, guests: 2, members: 2 });
     expect(r.activeByPlan).toEqual({ free: 1, pro: 1, enterprise: 0 });
     expect(r.dailyVisitors).toEqual([{ day: '2026-10-17', value: 4 }]);
-    // The statistics hold nothing that identifies the browser: no address, no user agent, only a 32-char hash.
+    // Nothing stored that identifies the browser: no address, no user agent, only a 32-char hash.
     const rows = db.prepare('SELECT * FROM visitor_day').all() as Record<string, unknown>[];
     expect(JSON.stringify(rows)).not.toMatch(/203\.0|Firefox|Safari/);
     expect(rows.every((row) => /^[0-9a-f]{32}$/.test(String(row.visitor)))).toBe(true);
@@ -249,22 +257,111 @@ describe('tool runs', () => {
   });
 });
 
-describe('pages, sessions and countries', () => {
+describe('pages, sources, languages and devices', () => {
   const isTool = (s: string) => s === 'merge-pdf';
-  it('reduces page paths to known routes without locale, query or ids', () => {
-    expect(pageOf('/', isTool)).toBe('/');
-    expect(pageOf('/fr', isTool)).toBe('/');
-    expect(pageOf('/ar/merge-pdf?x=1#y', isTool)).toBe('/merge-pdf');
-    expect(pageOf('/pricing/', isTool)).toBe('/pricing');
-    expect(pageOf('/blog/how-to-merge', isTool)).toBe('/blog/how-to-merge');
-    expect(pageOf('/support/ticket/PN-12345', isTool)).toBe('/support/ticket/*');
-    expect(pageOf('/reset-password/secret-token', isTool)).toBe('/reset-password/*');
-    expect(pageOf('/wp-login.php', isTool)).toBe('(other)');
-    expect(pageOf('/merge-pdf/extra', isTool)).toBe('(other)');
-    expect(pageOf('https://evil.test/', isTool)).toBe('(other)');
-    expect(pageOf(42, isTool)).toBe('(other)');
+  it('keeps only known routes, never ids, tokens or query strings', () => {
+    expect(normalizePage('/', isTool)).toEqual({ path: '/', locale: 'en' });
+    expect(normalizePage('/ar', isTool)).toEqual({ path: '/', locale: 'ar' });
+    expect(normalizePage('/merge-pdf', isTool)).toEqual({ path: '/merge-pdf', locale: 'en' });
+    expect(normalizePage('/de/pricing#faq', isTool)).toEqual({ path: '/pricing', locale: 'de' });
+    expect(normalizePage('/blog/how-to-merge', isTool).path).toBe('/blog/how-to-merge');
+    expect(normalizePage('/support/T-123456?token=abc', isTool).path).toBe('/support/…');
+    expect(normalizePage('/reset-password?token=secret', isTool).path).toBe('/reset-password');
+    expect(normalizePage('/wp-admin/install.php', isTool).path).toBe('(other)');
+    expect(normalizePage('/Blog/Bad_Slug!', isTool).path).toBe('(other)');
   });
 
+  it('reduces the referrer to a host name and recognises devices', () => {
+    expect(sourceOf('https://www.google.com/search?q=private+words', 'pdf-nova.com')).toBe('google.com');
+    expect(sourceOf('https://pdf-nova.com/tools', 'pdf-nova.com')).toBeNull();
+    expect(sourceOf('android-app://com.google.android.gm/', 'pdf-nova.com')).toBe('com.google.android.gm');
+    expect(sourceOf('not a url', 'pdf-nova.com')).toBeNull();
+    expect(sourceOf('', 'pdf-nova.com')).toBeNull();
+    const landing = { kind: 'view', path: '/', landing: true };
+    expect(parseHit({ ...landing, ref: '' }, isTool, 'pdf-nova.com')).toMatchObject({ source: 'direct' });
+    expect(parseHit({ ...landing, ref: 'https://bing.com/x' }, isTool, 'pdf-nova.com')).toMatchObject({
+      source: 'bing.com',
+    });
+    expect(parseHit({ kind: 'view', path: '/', ref: 'https://bing.com/x' }, isTool)).toMatchObject({
+      source: null,
+    });
+    expect(deviceOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/141')).toBe('desktop');
+    expect(deviceOf('Mozilla/5.0 (Linux; Android 14; Pixel 7) Chrome/141 Mobile Safari')).toBe('mobile');
+    expect(deviceOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/15E148')).toBe('mobile');
+    expect(deviceOf('Mozilla/5.0 (iPad; CPU OS 18_0)')).toBe('tablet');
+    expect(deviceOf('Mozilla/5.0 (Linux; Android 14; SM-X710) Chrome/141 Safari')).toBe('tablet');
+  });
+
+  it('counts page views per page and language, landings per source, devices per visitor', async () => {
+    const db = await setup();
+    const phone = guest('203.0.113.5', 'Mozilla/5.0 (iPhone) Mobile');
+    recordHit(db, view('/merge-pdf', 'fr', 'google.com'), phone, T);
+    recordHit(db, view('/pricing', 'fr'), phone, T + MIN);
+    recordHit(db, view('/merge-pdf', 'en', 'direct'), guest(), T);
+    recordHit(db, run('merge-pdf'), guest(), T + MIN);
+    const a = audienceReport(db, day);
+    expect(a.pages).toEqual([
+      { key: '/merge-pdf', n: 2 },
+      { key: '/pricing', n: 1 },
+    ]);
+    expect(a.locales).toEqual([
+      { key: 'fr', n: 2 },
+      { key: 'en', n: 1 },
+    ]);
+    expect(a.sources).toEqual([
+      { key: 'direct', n: 1 },
+      { key: 'google.com', n: 1 },
+    ]);
+    expect(a.devices).toEqual([
+      { key: 'desktop', n: 1 },
+      { key: 'mobile', n: 1 },
+    ]);
+  });
+});
+
+describe('Pro limits', () => {
+  it('accepts only known limits and tools', () => {
+    const isTool = (s: string) => s === 'ask-pdf';
+    expect(parseHit({ kind: 'limit', limit: 'upgrade', tool: 'ask-pdf' }, isTool)).toEqual({
+      kind: 'limit',
+      limit: 'upgrade',
+      tool: 'ask-pdf',
+    });
+    expect(parseHit({ kind: 'limit', limit: 'free-money', tool: 'ask-pdf' }, isTool)).toBeNull();
+    expect(parseHit({ kind: 'limit', limit: 'upgrade', tool: 'nope' }, isTool)).toBeNull();
+  });
+
+  it('counts visitors per limit and tool, and who opened Pricing the same day', async () => {
+    const db = await setup();
+    const a = guest('203.0.113.7');
+    const b = member('u1', 'free');
+    const limit = (tool: string, kind: 'upgrade' | 'file-size' | 'ai-daily' = 'upgrade') =>
+      ({ kind: 'limit', limit: kind, tool }) as const;
+    recordHit(db, limit('ask-pdf'), a, T);
+    recordHit(db, limit('ask-pdf'), a, T + MIN); // same visitor again: one visitor, two refusals
+    recordHit(db, view('/pricing'), a, T + 2 * MIN);
+    recordHit(db, limit('ask-pdf'), b, T);
+    recordHit(db, limit('word-to-pdf', 'file-size'), b, T);
+    recordHit(db, view('/pricing'), member('u2', 'free', '192.0.2.1'), T); // pricing without a limit
+    const r = limitReport(db, day);
+    expect(r.rows).toEqual([
+      { kind: 'upgrade', tool: 'ask-pdf', hits: 3, visitors: 2, guests: 1, pricing: 1 },
+      { kind: 'file-size', tool: 'word-to-pdf', hits: 1, visitors: 1, guests: 0, pricing: 0 },
+    ]);
+    expect(r).toMatchObject({ visitors: 2, toPricing: 1, pricingVisitors: 2 });
+    // A refusal is not a failed run.
+    expect(toolReport(db, day).failed).toBe(0);
+  });
+
+  it('adds the pricing column to a visitor_day table from the first release', async () => {
+    const db = await setup();
+    expect(
+      (db.prepare('PRAGMA table_info(visitor_day)').all() as { name: string }[]).map((c) => c.name),
+    ).toContain('pricing');
+  });
+});
+
+describe('pages, sessions and countries', () => {
   it('counts sessions with a 30-minute gap; a tool run keeps a session alive', async () => {
     const db = await setup();
     const g = guest();
@@ -326,8 +423,8 @@ describe('visitor log', () => {
       "INSERT INTO user (id, name, email, emailVerified, createdAt, updatedAt, plan) VALUES ('u1', 'n', 'u1@x.test', 1, ?, ?, 'free')",
     ).run(iso, iso);
     const id = runId();
-    recordHit(db, view('/merge-pdf', id), guest('203.0.113.5', 'Firefox/140', 'DE'), T);
-    recordHit(db, view('/merge-pdf', id), guest('203.0.113.5', 'Firefox/140', 'DE'), T + 1000); // resent
+    recordHit(db, view('/merge-pdf', 'en', null, id), guest('203.0.113.5', 'Firefox/140', 'DE'), T);
+    recordHit(db, view('/merge-pdf', 'en', null, id), guest('203.0.113.5', 'Firefox/140', 'DE'), T + 1000); // resent
     const r = run('merge-pdf', 'error');
     recordHit(db, r, member('u1', 'free'), T + MIN);
     recordHit(db, r, member('u1', 'free'), T + MIN + 1000); // resent

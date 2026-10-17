@@ -13,10 +13,11 @@ country release have no country ("Unknown") and no sessions.
 
 ## What is collected
 
-| Beacon (browser → `POST /api/analytics`) | When                                                                                                                | Body                                                                                  |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| page view                                | every client-side navigation, except `/admin` pages (`PageViewBeacon` in `app/[lang]/layout.tsx`)                   | `{ kind: 'view', id: <random UUID>, path: <pathname, no query> }`                     |
-| tool run                                 | a tool finishes a processing job (`useTask` success / error; on upload for PDF to Text, PDF to CSV, Read PDF Aloud) | `{ kind: 'run', id: <random UUID>, tool: <registry slug>, outcome: 'ok' \| 'error' }` |
+| Beacon (browser → `POST /api/analytics`) | When                                                                                                                                                                                                                           | Body                                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| page view                                | every client-side navigation, except `/admin` pages (`PageViewBeacon` in `app/[lang]/layout.tsx`)                                                                                                                              | `{ kind: 'view', id: <random UUID>, path }` + on the first page of a visit `landing: true, ref: document.referrer` |
+| tool run                                 | a tool finishes a processing job (`useTask` success / error; on upload for PDF to Text, PDF to CSV, Read PDF Aloud)                                                                                                            | `{ kind: 'run', id: <random UUID>, tool: <registry slug>, outcome: 'ok' \| 'error' }`                              |
+| Pro limit                                | `useTask` gets a plan refusal from the API instead of a failure (`reportLimit`): `UPGRADE_REQUIRED` → `upgrade`, `PAYLOAD_TOO_LARGE` + `api.fileTooLarge` → `file-size`, `RATE_LIMITED` without `api.rateLimited` → `ai-daily` | `{ kind: 'limit', limit, tool }` (not in the visitor log)                                                          |
 
 The server (`app/api/analytics/route.ts` → `services/analytics/analytics.ts`) adds, from the request itself:
 
@@ -34,17 +35,23 @@ The server (`app/api/analytics/route.ts` → `services/analytics/analytics.ts`) 
   sha256(salt | account id). The salt lives in `analytics_salt` and is deleted at the end of the day.
 - **account id + plan** (`free` / `pro` / `enterprise`) at the time of the event, from the session (never from the
   browser). Guests have neither.
-- **page**: the path reduced by `pageOf()` to a known route without locale or query: tool slugs, the site pages,
-  `/blog/<slug>`; `/support/ticket/<ref>` → `/support/ticket/*`, other sub-paths → `/<page>/*`, unknown → `(other)`.
+- **page** = a known route only (`normalizePage`: `/`, tool slugs, top-level pages, `/blog/<slug>`; deeper paths →
+  `/page/…`, unknown → `(other)`; query strings and hashes dropped) + **language** from the locale prefix;
+  **source** = the referrer's host name only (`sourceOf`; our own site / none → `direct`); **device** =
+  mobile / tablet / desktop from the User-Agent (`deviceOf`), once per visitor-day.
 
-Never collected: file names, contents, extracted text, sizes, page counts, options, prompts, query strings, the
-User-Agent (only hashed). Dropped: crawlers/headless/preview user agents, `Sec-GPC: 1`, `DNT: 1`, requests without
+Never collected: file names, contents, extracted text, sizes, page counts, options, prompts, query strings, full
+referrer URLs, the User-Agent (only hashed / device type). Dropped: crawlers/headless/preview user agents, `Sec-GPC: 1`, `DNT: 1`, requests without
 our Origin (403), unknown tool slugs (400). Rate limit 120/min per IP. Nothing is recorded while accounts are off.
 
 ## Tables (created / migrated at start-up by `ensureAnalyticsSchema`, same SQLite file as accounts)
 
 - `analytics_salt(day PK, salt)` — today's key only.
-- `visitor_day(day, visitor, user_id, plan, views, country, sessions, last_at)` — PK (day, visitor). No IP.
+- `visitor_day(day, visitor, user_id, plan, views, pricing, country, sessions, last_at)` — PK (day, visitor). No IP.
+- `analytics_daily(day, dim, key, n)` — PK (day, dim, key): counters for `page` (views), `locale` (views), `source`
+  (landings), `device` (new visitor-days).
+- `limit_hit(day, visitor, kind, tool, user_id, plan, n)` — PK (day, visitor, kind, tool): one row per visitor and day,
+  `n` = refusals. `visitor_day.pricing` = the visitor opened /pricing that day.
 - `tool_run(id PK, at, day, tool, outcome, retry, visitor, user_id, plan, country)` — indexes `(day, tool)`,
   `(visitor, tool, at)`. No IP.
 - `visitor_log(id, event UNIQUE, at, day, ip, country, user_id, plan, page, tool, status)` — one row per page view
@@ -70,6 +77,8 @@ The new columns are added with `ALTER TABLE … ADD COLUMN` when missing (existi
   the same visitor. Cancelled jobs are not counted; opening a tool or clicking is not a run.
 - **Change**: successful runs vs the previous period of the same length.
 - **Visitors by country**: unique visitors, page views, successful/failed runs and the most used tool per country.
+- **Pro limits**: visitors refused by the plan (per limit and tool), and how many of them opened /pricing the same day
+  (before or after). Refusals are not counted as failed runs.
 
 Filters (Analytics): Today, Last 7 days, Last 30 days, custom From/To (swapped dates fixed, end capped at today, at
 most 366 days). Weekly charts: last 8 weeks (Monday start). Visitor Logs: date range, IP (prefix), country (incl.
@@ -79,13 +88,15 @@ Unknown), user type, plan, tool, status; sortable date/IP/country/plan/page/stat
 
 - Blocked requests (ad blockers, GPC/DNT, no JavaScript) are not counted, so numbers are a lower bound.
 - Guests behind one IP with the same browser version on the same day count as one visitor.
+- A guest who signs up becomes a different visitor (account-keyed), so "limit → paid" cannot be followed through a
+  sign-up; the funnel stops at "opened Pricing". Only the cloud/AI tools are plan-gated today (local tools are not).
 - Server-side processing times and errors stay in `usage_event` (admin → PDF Tools / Processing Jobs / AI & APIs).
 - The privacy page (`src/components/legal/privacy/<locale>.tsx`: Technical data and logs, legal bases, retention;
   English + 5 translations) describes the visitor log, DB-IP lookup, 30-day and 13-month retention.
 
 ## Tests
 
-`src/services/analytics/analytics.test.ts` (validation, page reduction, bot/GPC filter, Paris days incl. DST,
+`src/services/analytics/analytics.test.ts` (validation, page normalization, sources, devices, limits, bot/GPC filter, Paris days incl. DST,
 periods, unique visitors, sessions, guest/member/plan, countries + top tool, schema migration of first-release
 tables, visitor log fields, dedupe of resent view/run beacons, log filters/sort/paging/LIKE escaping, 30-day log
 purge vs 13-month stats, index use and 60k-row timing); `src/services/analytics/geoip.test.ts` (IPv4/IPv6 ranges and
@@ -93,4 +104,5 @@ edges, reserved/unknown/junk → null, download failure → null without retry s
 `src/services/admin/rbac.test.ts` (visitors.read only for Super Admin/Admin); `tests/e2e/analytics.spec.ts` (real
 merge run → stats + log row, beacon bodies carry no file data, last XFF hop + DB-IP country, resent beacons once,
 foreign/unknown/bot beacons refused, customer and read-only analyst cannot open the log, country table, log filters
-and sorting, 375 px layout).
+and sorting, 375 px layout, limit → pricing row, top pages). Pages/sources/devices/limits: also in
+analytics.test.ts; refusal mapping: `src/features/analytics/beacon.test.ts`. Email alerts are separate: docs/ALERTS.md.

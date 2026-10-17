@@ -301,20 +301,23 @@ const sections: LegalSection[] = [
         <p>
           <strong>Statistiques de fréquentation du site web.</strong> Pour savoir combien de personnes
           visitent pdf-nova.com et quels outils sont utilisés, le site envoie à notre propre serveur une brève
-          notification lorsqu’une page est ouverte et lorsqu’un outil termine une tâche (le nom de l’outil et
-          si elle a réussi). Elle ne contient rien sur vos fichiers : ni noms, ni contenus, ni textes, ni
-          tailles, ni réglages. Aucun cookie ni stockage du navigateur n’est utilisé et aucun tiers n’est
-          impliqué. Chaque notification est aussi conservée dans un journal des visites avec votre adresse IP,
-          le pays auquel elle correspond (recherché sur notre propre serveur dans une copie de la base DB-IP :
-          l’adresse n’est donc envoyée à personne), l’heure, la page ou l’outil, la réussite ou l’échec de
-          l’outil et, si vous êtes connecté, votre compte et votre formule. Ce journal sert à la sécurité, à
-          la prévention des abus et à savoir de quels pays viennent nos visiteurs ; seuls nos Super Admins et
-          Admins peuvent le consulter, et chaque entrée est supprimée au bout de 30 jours. Les statistiques
-          conservées plus longtemps contiennent le pays mais jamais l’adresse : pour les visiteurs sans
-          compte, le serveur transforme l’adresse IP et la version du navigateur en un code aléatoire qui
-          change chaque jour (la clé est supprimée à minuit) ; pour les utilisateurs connectés, la statistique
-          est liée au compte et à sa formule. Si votre navigateur envoie Global Privacy Control ou Do Not
-          Track, rien n’est enregistré.
+          notification lorsqu’une page est ouverte (quelle page, sans rien de ce qui suit son adresse et, pour
+          la première page d’une visite, le nom du site web d’où vous venez, par exemple google.com),
+          lorsqu’un outil termine une tâche (le nom de l’outil et si elle a réussi) et lorsqu’une requête est
+          refusée parce qu’elle nécessite une formule payante. Le serveur note également si l’appareil est un
+          téléphone, une tablette ou un ordinateur, d’après la version du navigateur. Elle ne contient rien
+          sur vos fichiers : ni noms, ni contenus, ni textes, ni tailles, ni réglages. Aucun cookie ni
+          stockage du navigateur n’est utilisé et aucun tiers n’est impliqué. Chaque notification est aussi
+          conservée dans un journal des visites avec votre adresse IP, le pays auquel elle correspond
+          (recherché sur notre propre serveur dans une copie de la base DB-IP : l’adresse n’est donc envoyée à
+          personne), l’heure, la page ou l’outil, la réussite ou l’échec de l’outil et, si vous êtes connecté,
+          votre compte et votre formule. Ce journal sert à la sécurité, à la prévention des abus et à savoir
+          de quels pays viennent nos visiteurs ; seuls nos Super Admins et Admins peuvent le consulter, et
+          chaque entrée est supprimée au bout de 30 jours. Les statistiques conservées plus longtemps
+          contiennent le pays mais jamais l’adresse : pour les visiteurs sans compte, le serveur transforme
+          l’adresse IP et la version du navigateur en un code aléatoire qui change chaque jour (la clé est
+          supprimée à minuit) ; pour les utilisateurs connectés, la statistique est liée au compte et à sa
+          formule. Si votre navigateur envoie Global Privacy Control ou Do Not Track, rien n’est enregistré.
         </p>
       </>
     ),

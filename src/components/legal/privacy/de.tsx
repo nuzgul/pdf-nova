@@ -290,20 +290,24 @@ const sections: LegalSection[] = [
         <p>
           <strong>Website-Nutzungsstatistiken.</strong> Um zu wissen, wie viele Personen pdf-nova.com besuchen
           und welche Tools genutzt werden, sendet die Website an unseren eigenen Server eine kurze Meldung,
-          wenn eine Seite geöffnet wird und wenn ein Tool eine Aufgabe beendet (der Name des Tools und ob es
-          funktioniert hat). Sie enthält nichts über Ihre Dateien: keine Namen, Inhalte, Texte, Größen oder
-          Einstellungen. Es werden weder Cookies noch Browser-Speicher verwendet, und es ist kein Dritter
-          beteiligt. Jede Meldung wird außerdem in einem Besucherprotokoll gespeichert, mit Ihrer IP-Adresse,
-          dem zugehörigen Land (auf unserem eigenen Server in einer Kopie der DB-IP-Datenbank ermittelt, die
-          Adresse wird also an niemanden gesendet), der Uhrzeit, der Seite oder dem Tool, ob das Tool
-          funktioniert hat und, wenn Sie angemeldet sind, Ihrem Konto und Tarif. Wir nutzen dieses Protokoll
-          für die Sicherheit, zur Verhinderung von Missbrauch und um zu sehen, aus welchen Ländern unsere
-          Besucher kommen; nur unsere Super Admins und Admins können es einsehen, und jeder Eintrag wird nach
-          30 Tagen gelöscht. Die länger aufbewahrten Statistiken enthalten das Land, aber nie die Adresse: Bei
-          Besuchern ohne Konto macht der Server aus IP-Adresse und Browser-Version einen zufälligen Code, der
-          sich jeden Tag ändert (der Schlüssel wird um Mitternacht gelöscht); bei angemeldeten Nutzern wird
-          die Statistik mit dem Konto und seinem Tarif verknüpft. Wenn Ihr Browser Global Privacy Control oder
-          Do Not Track sendet, wird nichts aufgezeichnet.
+          wenn eine Seite geöffnet wird (welche Seite, ohne alles, was nach ihrer Adresse folgt, und bei der
+          ersten Seite eines Besuchs der Name der Website, von der Sie kommen, z. B. google.com), wenn ein
+          Tool eine Aufgabe beendet (der Name des Tools und ob es funktioniert hat) und wenn eine Anfrage
+          abgelehnt wird, weil sie einen kostenpflichtigen Tarif erfordert. Der Server vermerkt außerdem
+          anhand der Browser-Version, ob das Gerät ein Smartphone, ein Tablet oder ein Computer ist. Sie
+          enthält nichts über Ihre Dateien: keine Namen, Inhalte, Texte, Größen oder Einstellungen. Es werden
+          weder Cookies noch Browser-Speicher verwendet, und es ist kein Dritter beteiligt. Jede Meldung wird
+          außerdem in einem Besucherprotokoll gespeichert, mit Ihrer IP-Adresse, dem zugehörigen Land (auf
+          unserem eigenen Server in einer Kopie der DB-IP-Datenbank ermittelt, die Adresse wird also an
+          niemanden gesendet), der Uhrzeit, der Seite oder dem Tool, ob das Tool funktioniert hat und, wenn
+          Sie angemeldet sind, Ihrem Konto und Tarif. Wir nutzen dieses Protokoll für die Sicherheit, zur
+          Verhinderung von Missbrauch und um zu sehen, aus welchen Ländern unsere Besucher kommen; nur unsere
+          Super Admins und Admins können es einsehen, und jeder Eintrag wird nach 30 Tagen gelöscht. Die
+          länger aufbewahrten Statistiken enthalten das Land, aber nie die Adresse: Bei Besuchern ohne Konto
+          macht der Server aus IP-Adresse und Browser-Version einen zufälligen Code, der sich jeden Tag ändert
+          (der Schlüssel wird um Mitternacht gelöscht); bei angemeldeten Nutzern wird die Statistik mit dem
+          Konto und seinem Tarif verknüpft. Wenn Ihr Browser Global Privacy Control oder Do Not Track sendet,
+          wird nichts aufgezeichnet.
         </p>
       </>
     ),

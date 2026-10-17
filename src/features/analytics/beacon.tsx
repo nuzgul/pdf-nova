@@ -6,8 +6,9 @@ import { withBasePath } from '@/config/base-path';
 
 /**
  * Cookieless first-party analytics beacons (docs/ANALYTICS.md). Nothing is stored in the browser; the body is
- * only "page /x was viewed" (path without query) or "tool X finished ok/with an error" — never files, names,
- * text or options. Each beacon has a random id so a resent one is counted once.
+ * only the page path, where the visit came from (first page only), "tool X finished ok/with an error" or "tool X
+ * was refused by the plan" — never files, names, text or options. Views and runs carry a random id so a resent
+ * beacon is counted once.
  */
 function send(body: object) {
   void fetch(withBasePath('/api/analytics'), {
@@ -26,11 +27,38 @@ export function reportToolRun(tool: string | null, outcome: 'ok' | 'error') {
   if (tool) send({ kind: 'run', id: crypto.randomUUID(), tool, outcome });
 }
 
-/** One page view per client-side navigation. Admin pages are not counted. */
+/**
+ * If `error` is an API refusal because of the plan (see services/api/errors.ts and admin/enforce.ts), reports it
+ * and returns true: a Pro tool for a Free user or guest, a file over the plan's size, the daily AI cap.
+ */
+export function reportLimit(tool: string | null, error: unknown): boolean {
+  const { code, key } = (error ?? {}) as { code?: unknown; key?: unknown };
+  const limit =
+    code === 'UPGRADE_REQUIRED'
+      ? 'upgrade'
+      : code === 'PAYLOAD_TOO_LARGE' && key === 'api.fileTooLarge'
+        ? 'file-size'
+        : code === 'RATE_LIMITED' && key !== 'api.rateLimited'
+          ? 'ai-daily'
+          : null;
+  if (!limit) return false;
+  if (tool) send({ kind: 'limit', limit, tool });
+  return true;
+}
+
+let landed = false;
+
+/** One page view per client-side navigation; the first one also says where the visit came from. No admin pages. */
 export function PageViewBeacon() {
   const pathname = usePathname();
   useEffect(() => {
-    if (!/\/admin(\/|$)/.test(pathname)) send({ kind: 'view', id: crypto.randomUUID(), path: pathname });
+    if (/\/admin(\/|$)/.test(pathname)) return;
+    send(
+      landed
+        ? { kind: 'view', id: crypto.randomUUID(), path: pathname }
+        : { kind: 'view', id: crypto.randomUUID(), path: pathname, landing: true, ref: document.referrer },
+    );
+    landed = true;
   }, [pathname]);
   return null;
 }

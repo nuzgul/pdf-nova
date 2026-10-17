@@ -290,19 +290,23 @@ const sections: LegalSection[] = [
         <p>
           <strong>Estadísticas de uso del sitio web.</strong> Para saber cuántas personas visitan pdf-nova.com
           y qué herramientas se usan, el sitio web envía a nuestro propio servidor un breve aviso cuando se
-          abre una página y cuando una herramienta termina una tarea (el nombre de la herramienta y si
-          funcionó). No contiene nada sobre sus archivos: ni nombres, ni contenidos, ni textos, ni tamaños, ni
-          ajustes. No se usa ninguna cookie ni almacenamiento del navegador y no interviene ningún tercero.
-          Cada aviso también se guarda en un registro de visitas con su dirección IP, el país al que
-          corresponde (consultado en nuestro propio servidor en una copia de la base de datos DB-IP, por lo
-          que la dirección no se envía a nadie), la hora, la página o herramienta, si la herramienta funcionó
-          y, si ha iniciado sesión, su cuenta y su plan. Usamos este registro para la seguridad, para prevenir
-          abusos y para saber de qué países vienen nuestros visitantes; solo nuestros Super Admins y Admins
-          pueden verlo, y cada entrada se elimina a los 30 días. Las estadísticas que conservamos más tiempo
-          contienen el país, pero nunca la dirección: para los visitantes sin cuenta, el servidor convierte la
-          dirección IP y la versión del navegador en un código aleatorio que cambia cada día (la clave se
-          elimina a medianoche); para los usuarios con sesión iniciada, la estadística se vincula a la cuenta
-          y a su plan. Si su navegador envía Global Privacy Control o Do Not Track, no se registra nada.
+          abre una página (qué página, sin nada de lo que sigue a su dirección y, para la primera página de
+          una visita, el nombre del sitio web del que viene, por ejemplo google.com), cuando una herramienta
+          termina una tarea (el nombre de la herramienta y si funcionó) y cuando se rechaza una solicitud
+          porque requiere un plan de pago. El servidor también anota si el dispositivo es un teléfono, una
+          tableta o un ordenador, a partir de la versión del navegador. No contiene nada sobre sus archivos:
+          ni nombres, ni contenidos, ni textos, ni tamaños, ni ajustes. No se usa ninguna cookie ni
+          almacenamiento del navegador y no interviene ningún tercero. Cada aviso también se guarda en un
+          registro de visitas con su dirección IP, el país al que corresponde (consultado en nuestro propio
+          servidor en una copia de la base de datos DB-IP, por lo que la dirección no se envía a nadie), la
+          hora, la página o herramienta, si la herramienta funcionó y, si ha iniciado sesión, su cuenta y su
+          plan. Usamos este registro para la seguridad, para prevenir abusos y para saber de qué países vienen
+          nuestros visitantes; solo nuestros Super Admins y Admins pueden verlo, y cada entrada se elimina a
+          los 30 días. Las estadísticas que conservamos más tiempo contienen el país, pero nunca la dirección:
+          para los visitantes sin cuenta, el servidor convierte la dirección IP y la versión del navegador en
+          un código aleatorio que cambia cada día (la clave se elimina a medianoche); para los usuarios con
+          sesión iniciada, la estadística se vincula a la cuenta y a su plan. Si su navegador envía Global
+          Privacy Control o Do Not Track, no se registra nada.
         </p>
       </>
     ),

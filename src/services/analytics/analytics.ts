@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { LOCALES } from '@/i18n/config';
+import { isLocale, type Locale } from '@/i18n/config';
 import { parsePlanId, PLAN_ORDER, type PlanId } from '@/lib/entitlements/plans';
 
 /**
@@ -14,9 +14,15 @@ import { parsePlanId, PLAN_ORDER, type PlanId } from '@/lib/entitlements/plans';
  *   so guest ids cannot be linked across days or reversed.
  * - Tool runs: one beacon per finished processing job (useTask) with the tool slug, ok/error and a random run id
  *   (a resent beacon is ignored). Never file names, contents, text, page counts or options.
+ * - Page views also carry the page (normalized to a known route, never a query string), the language and, on the
+ *   first page of a visit, the referring site's host name; the device type comes from the User-Agent. These are
+ *   kept only as daily counters (analytics_daily).
+ * - Pro limits: when a Free user or guest is refused by a plan (a Pro tool, the plan's file size, the daily AI cap),
+ *   useTask sends a limit beacon instead of a failed run (limit_hit: one row per visitor, day, limit and tool), so
+ *   "hit a limit → opened Pricing that day" can be counted (visitor_day.pricing).
  * - Country (services/analytics/geoip.ts, local DB-IP database) is stored with each visitor-day and run.
  * - Visitor log: one row per page view / run with the full IP address, country, account, plan and page or tool,
- *   for admins with `visitors.read`. Kept LOG_RETENTION_DAYS only; the aggregates above never hold an IP.
+ *   for admins with `visitors.read`. Kept LOG_RETENTION_DAYS only; the statistics above never hold an IP.
  * - Days are calendar days in REPORT_TZ. Rows older than RETENTION_DAYS are deleted.
  */
 export const REPORT_TZ = 'Europe/Paris';
@@ -66,6 +72,23 @@ export function ensureAnalyticsSchema(db: DatabaseSync): void {
     );
     CREATE INDEX IF NOT EXISTS tool_run_day ON tool_run(day, tool);
     CREATE INDEX IF NOT EXISTS tool_run_visitor ON tool_run(visitor, tool, at);
+    CREATE TABLE IF NOT EXISTS analytics_daily (
+      day TEXT NOT NULL,
+      dim TEXT NOT NULL,
+      key TEXT NOT NULL,
+      n INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (day, dim, key)
+    ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS limit_hit (
+      day TEXT NOT NULL,
+      visitor TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      tool TEXT NOT NULL,
+      user_id TEXT,
+      plan TEXT,
+      n INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (day, visitor, kind, tool)
+    ) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS visitor_log (
       id INTEGER PRIMARY KEY,
       event TEXT UNIQUE,
@@ -83,8 +106,10 @@ export function ensureAnalyticsSchema(db: DatabaseSync): void {
     CREATE INDEX IF NOT EXISTS visitor_log_ip ON visitor_log(ip);
     CREATE INDEX IF NOT EXISTS visitor_log_country ON visitor_log(country, day);
   `);
-  // Columns added after the first release (2026-10-17); older rows have none.
+  // Columns added after the first release; older rows keep the defaults. visitor_day.pricing = this visitor opened
+  // the Pricing page that day.
   addColumns(db, 'visitor_day', {
+    pricing: 'INTEGER NOT NULL DEFAULT 0',
     country: 'TEXT',
     sessions: 'INTEGER NOT NULL DEFAULT 0',
     last_at: 'INTEGER',
@@ -102,21 +127,92 @@ function addColumns(db: DatabaseSync, table: string, columns: Record<string, str
 
 /** `id`: random per beacon so a resent one is ignored (view beacons from pages loaded before 2026-10-18 have none). */
 export type Hit =
-  | { kind: 'view'; id: string | null; page: string }
-  | { kind: 'run'; id: string; tool: string; outcome: 'ok' | 'error' };
+  | { kind: 'view'; id: string | null; path: string; locale: Locale; source: string | null }
+  | { kind: 'run'; id: string; tool: string; outcome: 'ok' | 'error' }
+  | { kind: 'limit'; limit: LimitKind; tool: string };
+
+/** Plan refusals (features/analytics/beacon.tsx decides which API errors are which). */
+const LIMIT_KINDS = ['upgrade', 'file-size', 'ai-daily'] as const;
+export type LimitKind = (typeof LIMIT_KINDS)[number];
 
 const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** Top-level pages besides tools (app/[lang]); anything deeper than one level is cut to "/page/…". */
+const PAGES = new Set([
+  'tools',
+  'pricing',
+  'blog',
+  'account',
+  'dashboard',
+  'files',
+  'settings',
+  'support',
+  'privacy',
+  'terms',
+  'delete-account',
+  'sign-in',
+  'sign-up',
+  'forgot-password',
+  'reset-password',
+]);
+
+/**
+ * The page as a known route: "/", "/merge-pdf", "/blog/<article>", "/support/…" (ids, tokens and query strings are
+ * never kept); anything unknown is "(other)". The language comes from the locale prefix.
+ */
+export function normalizePage(
+  pathname: string,
+  isTool: (slug: string) => boolean,
+): { path: string; locale: Locale } {
+  const parts = pathname.slice(0, 300).split(/[?#]/)[0].split('/').filter(Boolean);
+  const locale: Locale = isLocale(parts[0]) ? (parts.shift() as Locale) : 'en';
+  const [first, second] = parts;
+  if (!first) return { path: '/', locale };
+  if (first === 'blog' && parts.length === 2 && /^[a-z0-9-]{1,100}$/.test(second))
+    return { path: `/blog/${second}`, locale };
+  if (parts.length === 1 && (PAGES.has(first) || isTool(first))) return { path: `/${first}`, locale };
+  if (PAGES.has(first)) return { path: `/${first}/…`, locale };
+  return { path: '(other)', locale };
+}
+
+/** The referring site's host name ("google.com"); null for none, our own site or anything unparseable. */
+export function sourceOf(referrer: unknown, ownHost: string): string | null {
+  if (typeof referrer !== 'string' || !referrer) return null;
+  try {
+    const url = new URL(referrer.slice(0, 500));
+    const host = (url.protocol === 'android-app:' ? url.host : url.hostname)
+      .toLowerCase()
+      .replace(/^www\./, '');
+    return host && host !== ownHost.toLowerCase().replace(/^www\./, '') ? host.slice(0, 100) : null;
+  } catch {
+    return null;
+  }
+}
+
+export const deviceOf = (userAgent: string) =>
+  /iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(userAgent)
+    ? 'tablet'
+    : /Mobi|iPhone|iPod/i.test(userAgent)
+      ? 'mobile'
+      : 'desktop';
 
 /** The beacon body, or null when it is malformed or names a tool `isTool` does not know. */
-export function parseHit(body: unknown, isTool: (slug: string) => boolean): Hit | null {
+export function parseHit(body: unknown, isTool: (slug: string) => boolean, ownHost = ''): Hit | null {
   if (!body || typeof body !== 'object') return null;
   const b = body as Record<string, unknown>;
-  if (b.kind === 'view')
+  if (b.kind === 'view' && typeof b.path === 'string')
     return {
       kind: 'view',
       id: typeof b.id === 'string' && RUN_ID.test(b.id) ? b.id : null,
-      page: pageOf(b.path, isTool),
+      ...normalizePage(b.path, isTool),
+      source: b.landing === true ? (sourceOf(b.ref, ownHost) ?? 'direct') : null,
     };
+  if (
+    b.kind === 'limit' &&
+    LIMIT_KINDS.includes(b.limit as LimitKind) &&
+    typeof b.tool === 'string' &&
+    isTool(b.tool)
+  )
+    return { kind: 'limit', limit: b.limit as LimitKind, tool: b.tool };
   if (
     b.kind === 'run' &&
     typeof b.id === 'string' &&
@@ -127,41 +223,6 @@ export function parseHit(body: unknown, isTool: (slug: string) => boolean): Hit 
   )
     return { kind: 'run', id: b.id, tool: b.tool, outcome: b.outcome };
   return null;
-}
-
-const PAGES = new Set([
-  'account',
-  'blog',
-  'dashboard',
-  'delete-account',
-  'files',
-  'forgot-password',
-  'pricing',
-  'privacy',
-  'reset-password',
-  'settings',
-  'sign-in',
-  'sign-up',
-  'support',
-  'terms',
-  'tools',
-]);
-
-/**
- * The page a view beacon names, reduced to a known route without locale, query or ids: `/fr/merge-pdf` →
- * `/merge-pdf`, `/blog/<slug>` kept, `/support/ticket/<ref>` → `/support/ticket/*`, anything unknown → `(other)`.
- */
-export function pageOf(path: unknown, isTool: (slug: string) => boolean): string {
-  if (typeof path !== 'string' || !path.startsWith('/') || path.length > 300) return '(other)';
-  const parts = path.split(/[?#]/)[0].split('/').filter(Boolean);
-  if ((LOCALES as readonly string[]).includes(parts[0])) parts.shift();
-  const [first, second, ...rest] = parts;
-  if (!first) return '/';
-  if (!second && isTool(first)) return `/${first}`;
-  if (!PAGES.has(first)) return '(other)';
-  if (!second) return `/${first}`;
-  if (first === 'blog' && !rest.length && /^[a-z0-9-]{1,100}$/.test(second)) return `/blog/${second}`;
-  return `/${first}/${first === 'support' && second === 'ticket' ? 'ticket/*' : '*'}`;
 }
 
 /** Crawlers, previews and monitors; also requests that ask not to be tracked (GPC / Do Not Track). */
@@ -196,6 +257,8 @@ export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date
     const cutoff = addDays(day, -RETENTION_DAYS);
     db.prepare('DELETE FROM visitor_day WHERE day < ?').run(cutoff);
     db.prepare('DELETE FROM tool_run WHERE day < ?').run(cutoff);
+    db.prepare('DELETE FROM analytics_daily WHERE day < ?').run(cutoff);
+    db.prepare('DELETE FROM limit_hit WHERE day < ?').run(cutoff);
     db.prepare('DELETE FROM visitor_log WHERE day < ?').run(addDays(day, -LOG_RETENTION_DAYS));
     purgedOn = day;
   }
@@ -209,35 +272,69 @@ export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date
     .update(who.userId ? `${salt}|user|${who.userId}` : `${salt}|${who.address}|${who.userAgent}`)
     .digest('hex')
     .slice(0, 32);
-  // The log row goes first: a resent beacon (same id) is ignored here and then changes nothing else.
-  const logged = db
-    .prepare(
-      `INSERT OR IGNORE INTO visitor_log (event, at, day, ip, country, user_id, plan, page, tool, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
-      hit.kind === 'run' ? `run:${hit.id}` : hit.id && `view:${hit.id}`,
-      now,
-      day,
-      who.ip,
-      who.country,
-      who.userId,
-      who.plan,
-      hit.kind === 'view' ? hit.page : null,
-      hit.kind === 'run' ? hit.tool : null,
-      hit.kind === 'run' ? hit.outcome : 'view',
-    );
-  if (!logged.changes) return;
-  const view = hit.kind === 'view' ? 1 : 0;
+  // Views and runs go to the visitor log first: a resent beacon (same id) is ignored there and changes nothing else.
+  if (hit.kind !== 'limit') {
+    const logged = db
+      .prepare(
+        `INSERT OR IGNORE INTO visitor_log (event, at, day, ip, country, user_id, plan, page, tool, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        hit.kind === 'run' ? `run:${hit.id}` : hit.id && `view:${hit.id}`,
+        now,
+        day,
+        who.ip,
+        who.country,
+        who.userId,
+        who.plan,
+        hit.kind === 'view' ? hit.path : null,
+        hit.kind === 'run' ? hit.tool : null,
+        hit.kind === 'run' ? hit.outcome : 'view',
+      );
+    if (!logged.changes) return;
+  }
+  const count = (dim: string, key: string) =>
+    db
+      .prepare(
+        `INSERT INTO analytics_daily (day, dim, key, n) VALUES (?, ?, ?, 1)
+         ON CONFLICT(day, dim, key) DO UPDATE SET n = n + 1`,
+      )
+      .run(day, dim, key);
+  if (!db.prepare('SELECT 1 FROM visitor_day WHERE day = ? AND visitor = ?').get(day, visitor))
+    count('device', deviceOf(who.userAgent));
+  const view = hit.kind === 'view';
   db.prepare(
-    `INSERT INTO visitor_day (day, visitor, user_id, plan, views, country, sessions, last_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO visitor_day (day, visitor, user_id, plan, views, pricing, country, sessions, last_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(day, visitor) DO UPDATE SET views = views + excluded.views, plan = excluded.plan,
-       country = COALESCE(country, excluded.country),
+       pricing = MAX(pricing, excluded.pricing), country = COALESCE(country, excluded.country),
        sessions = sessions + (excluded.sessions AND (last_at IS NULL OR excluded.last_at - last_at > ?)),
        last_at = excluded.last_at`,
-  ).run(day, visitor, who.userId, who.plan, view, who.country, view, now, SESSION_GAP_MS);
-  if (hit.kind !== 'run') return;
+  ).run(
+    day,
+    visitor,
+    who.userId,
+    who.plan,
+    view ? 1 : 0,
+    view && hit.path === '/pricing' ? 1 : 0,
+    who.country,
+    view ? 1 : 0,
+    now,
+    SESSION_GAP_MS,
+  );
+  if (hit.kind === 'view') {
+    count('page', hit.path);
+    count('locale', hit.locale);
+    if (hit.source) count('source', hit.source);
+    return;
+  }
+  if (hit.kind === 'limit') {
+    db.prepare(
+      `INSERT INTO limit_hit (day, visitor, kind, tool, user_id, plan, n) VALUES (?, ?, ?, ?, ?, ?, 1)
+       ON CONFLICT(day, visitor, kind, tool) DO UPDATE SET n = n + 1, plan = excluded.plan`,
+    ).run(day, visitor, hit.limit, hit.tool, who.userId, who.plan);
+    return;
+  }
   const retry = db
     .prepare(
       "SELECT 1 FROM tool_run WHERE visitor = ? AND tool = ? AND outcome = 'error' AND at >= ? LIMIT 1",
@@ -622,4 +719,56 @@ export const logCountries = (db: DatabaseSync) =>
 /** First day with any analytics row, or null before the first beacon. */
 export function collectingSince(db: DatabaseSync): string | null {
   return (db.prepare('SELECT MIN(day) AS d FROM visitor_day').get() as { d: string | null }).d;
+}
+
+/** Daily counters summed over `p`, biggest first. */
+function topCounts(db: DatabaseSync, p: Period, dim: string, limit: number) {
+  return db
+    .prepare(
+      `SELECT key, SUM(n) AS n FROM analytics_daily WHERE day BETWEEN ? AND ? AND dim = ?
+       GROUP BY key ORDER BY n DESC, key LIMIT ?`,
+    )
+    .all(p.from, p.to, dim, limit) as { key: string; n: number }[];
+}
+
+/** Top pages (views), traffic sources (visits that started there), languages (views), devices (visitors). */
+export function audienceReport(db: DatabaseSync, p: Period) {
+  return {
+    pages: topCounts(db, p, 'page', 20),
+    sources: topCounts(db, p, 'source', 15),
+    locales: topCounts(db, p, 'locale', 10),
+    devices: topCounts(db, p, 'device', 5),
+  };
+}
+
+/** Plan refusals per limit and tool, and how many of those visitors opened Pricing the same day. */
+export function limitReport(db: DatabaseSync, p: Period) {
+  const rows = db
+    .prepare(
+      `SELECT l.kind AS kind, l.tool AS tool, SUM(l.n) AS hits, COUNT(*) AS visitors,
+         SUM(l.user_id IS NULL) AS guests, SUM(COALESCE(v.pricing, 0)) AS pricing
+       FROM limit_hit l LEFT JOIN visitor_day v ON v.day = l.day AND v.visitor = l.visitor
+       WHERE l.day BETWEEN ? AND ? GROUP BY l.kind, l.tool ORDER BY visitors DESC, hits DESC`,
+    )
+    .all(p.from, p.to) as {
+    kind: LimitKind;
+    tool: string;
+    hits: number;
+    visitors: number;
+    guests: number;
+    pricing: number;
+  }[];
+  const total = db
+    .prepare(
+      `SELECT COUNT(*) AS visitors, SUM(COALESCE(v.pricing, 0)) AS pricing FROM
+         (SELECT DISTINCT day, visitor FROM limit_hit WHERE day BETWEEN ? AND ?) l
+       LEFT JOIN visitor_day v ON v.day = l.day AND v.visitor = l.visitor`,
+    )
+    .get(p.from, p.to) as { visitors: number; pricing: number | null };
+  const pricingVisitors = (
+    db
+      .prepare('SELECT COUNT(*) AS n FROM visitor_day WHERE day BETWEEN ? AND ? AND pricing = 1')
+      .get(p.from, p.to) as { n: number }
+  ).n;
+  return { rows, visitors: total.visitors, toPricing: total.pricing ?? 0, pricingVisitors };
 }

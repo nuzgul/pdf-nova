@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { reportToolRun, ToolRunContext } from '@/features/analytics/beacon';
+import { reportLimit, reportToolRun, ToolRunContext } from '@/features/analytics/beacon';
 import { useI18n } from '@/i18n/client';
 import { errorText } from '@/i18n/errors';
 import { useScopedMessages } from '@/i18n/workspace';
@@ -67,7 +67,8 @@ export function useTask<R>() {
             : genericError;
         if (runId.current === id) {
           setState({ status: 'error', message });
-          reportToolRun(tool, 'error');
+          // A plan refusal (Pro tool, plan file size, daily AI cap) is counted as a limit, not a failed run.
+          if (!reportLimit(tool, err)) reportToolRun(tool, 'error');
         }
         return undefined;
       } finally {

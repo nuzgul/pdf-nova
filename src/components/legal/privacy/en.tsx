@@ -262,8 +262,11 @@ const sections: LegalSection[] = [
         </p>
         <p>
           <strong>Website usage statistics.</strong> To know how many people visit pdf-nova.com and which
-          tools are used, the website sends our own server a short notice when a page is opened and when a
-          tool finishes a task (the tool&rsquo;s name and whether it worked). It contains nothing about your
+          tools are used, the website sends our own server a short notice when a page is opened (which page,
+          without anything after its address, and, for the first page of a visit, the name of the website you
+          came from, such as google.com), when a tool finishes a task (the tool&rsquo;s name and whether it
+          worked) and when a request is refused because it needs a paid plan. The server also notes whether
+          the device is a phone, tablet or computer, from the browser version. It contains nothing about your
           files: no names, contents, text, sizes or settings. No cookie or browser storage is used and no
           third party is involved. Each notice is also kept in a visitor log with your IP address, the country
           it belongs to (looked up on our own server in a copy of the DB-IP database, so the address is sent
