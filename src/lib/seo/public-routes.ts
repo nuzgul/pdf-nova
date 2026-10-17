@@ -10,7 +10,7 @@ export interface PublicRoute {
   changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
   /** Tool slug for tool pages (their languages depend on the tool's translations). */
   tool?: string;
-  /** Languages the page is published in, when not every ready one (legal pages: English only). */
+  /** Languages the page is published in, when not every ready one. */
   locales?: Locale[];
 }
 
@@ -19,9 +19,9 @@ const STATIC_ROUTES: PublicRoute[] = [
   { path: '/', priority: 1, changeFrequency: 'weekly' },
   { path: '/tools', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/pricing', priority: 0.6, changeFrequency: 'monthly' },
-  { path: '/privacy', priority: 0.4, changeFrequency: 'yearly', locales: ['en'] },
-  { path: '/terms', priority: 0.3, changeFrequency: 'yearly', locales: ['en'] },
-  { path: '/delete-account', priority: 0.2, changeFrequency: 'yearly', locales: ['en'] },
+  { path: '/privacy', priority: 0.4, changeFrequency: 'yearly' },
+  { path: '/terms', priority: 0.3, changeFrequency: 'yearly' },
+  { path: '/delete-account', priority: 0.2, changeFrequency: 'yearly' },
 ];
 
 /**

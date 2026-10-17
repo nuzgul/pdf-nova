@@ -53,8 +53,8 @@ today, at most 366 days). Weekly charts: the last 8 weeks (Monday start).
 - Blocked requests (ad blockers, GPC/DNT, no JavaScript) are not counted, so numbers are a lower bound.
 - Guests behind one IP with the same browser version on the same day count as one visitor.
 - Server-side processing times and errors stay in `usage_event` (admin → PDF Tools / Processing Jobs / AI & APIs).
-- The privacy page (Technical data and logs, legal bases, retention, cookies) describes this; owner approval of that
-  text is required before deploying.
+- The privacy page (`src/components/legal/privacy/<locale>.tsx`: Technical data and logs, legal bases, retention,
+  cookies; English + 5 translations) describes this; owner approval of that text is required before deploying.
 
 ## Tests
 

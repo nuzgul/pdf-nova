@@ -10,8 +10,10 @@ calendar days; 13-month retention; GPC/DNT/bots dropped. New tables `analytics_s
 registered, Free/Pro/Enterprise, ranked tool table with failures/retries/change); `usageByPlan` removed (server ops
 stay on PDF Tools/Jobs). Admin `Card` got `min-w-0` and the header email truncates (phone overflow). Privacy page:
 usage-statistics paragraph, legal basis, retention — **needs owner approval before deploy**. e2e merge/document-session/
-cloud-drives ignore the beacon in their "no upload" checks. Restore point: tag `restore/before-analytics-20261017`
-(= `2957c9c`, the live code).
+cloud-drives ignore the beacon in their "no upload" checks. Restore points: tag `restore/before-analytics-20261017`
+(= `2957c9c`, where this work started) and `08cf30d` (main web branch merged in, = live code + docs).
+Privacy text is in `src/components/legal/privacy/<locale>.tsx` (en + the 5 translations); bump `LEGAL_UPDATED` to the
+deploy date if it is not 17 October 2026.
 Tests: unit 1101 pass (analytics 10); e2e analytics 2/2 + admin/admin-audit 3/3; full e2e 180 pass / 18 fail — all
 explained: OCR ×10 (Kaspersky blocks tessdata locally), i18n:48 + account:724 (known), account:519 / editor-paragraphs
 ×2 / new-tools:50 pass alone (load), convert-stamp:87 + editor-exact-font:64 also fail on the untouched baseline.
@@ -20,6 +22,33 @@ explained: OCR ×10 (Kaspersky blocks tessdata locally), i18n:48 + account:724 (
 2) merge `claude/analytics-dashboard` into `claude/inspiring-galileo-9g9wm8`; 3) deploy with the usual backups (code
 tgz, image tag, `VACUUM INTO` DB copy); 4) check live: a page view and a tool run appear in /admin/analytics, `POST
 /api/analytics` without Origin → 403. Numbers start from the deploy day.
+
+## ▶ 2026-10-17 19:05: PUBLISHER LOCATION = FRANCE IN ALL LEGAL PAGES — LIVE (`5355788`)
+
+Owner: "if not change to france". Privacy + Terms in all 6 languages: publisher "individual developer based in
+France", French law and French courts (consumer protections kept), complaint authority the CNIL. Live = `5355788`
+(this + the 6-language legal pages below). Rollback image
+`pdf-nova-app:before-france-20261017-185249`. Live check: privacy/terms in en/fr/de/ar 200, no Tunisia left.
+Ads: still waiting for the AdSense review (see below); nothing shows until Google approves.
+
+## ▶ 2026-10-17 18:50: LEGAL PAGES IN ALL 6 LANGUAGES — LIVE (`0aed758`)
+
+Owner: "all legal pages are just in english which i want it in all our languages". Privacy, Terms and Delete account
+now have one content file per language: `src/components/legal/<page>/<locale>.tsx` (en = source of truth);
+`LegalDocument` picks the page language (lang/dir, translated "Last updated"/"Contents", localized date) and shows
+on translations a note that the English version prevails (link to English). Legal routes are indexable with
+hreflang in every language (`public-routes.ts`). The owner-approved "Advertising (website)" privacy section
+(7f0f0e4) is translated too. Translations by AI (not lawyer-reviewed); app menu names in the text are translated
+freely, not checked against the Android app's strings. Tests: build OK, tsc/lint clean, unit pass
+(i18n.test + i18n:check only time out at 5 s under load; pass alone), e2e i18n+seo 13/14 (known i18n.spec:48).
+Deployed 18:44 (owner OK): image `pdf-nova-app:before-legal-i18n-20261017-184350`, code
+`/root/pdf-nova-code-before-legal-i18n-20261017-184350.tgz`, DB `/root/auth-before-legal-i18n-20261017-184350.sqlite`;
+stale diff 0. Live: all 18 legal URLs 200 with the right lang/dir, h1, 7 hreflang, index.
+19:02 another session deployed 5355788 (publisher in France, French law, CNIL — all 6 languages) on top; live
+verified again (all languages, ad section, France). Server source = `2cd4179` (same code + docs). Spare rollback tag
+`pdf-nova-app:before-legal-merge-20261017-190524`. Never upload an older tree over a newer one: `tar -x` keeps
+new files, so the mix fails to build (happened once at 18:53, live was unaffected).
+**Rule:** change the English legal text first, then all 5 translations, and bump `LEGAL_UPDATED`.
 
 ## ▶ 2026-10-17 18:40: ADSENSE SITE ADDED + REVIEW REQUESTED; PRIVACY AD SECTION LIVE (`7f0f0e4`)
 
@@ -32,9 +61,7 @@ No ads shown yet.
 
 **Next (owner/when the owner says proceed):** wait for the AdSense review email (days–weeks). Then: AdSense → Privacy &
 messaging → EU consent message (publish needs owner OK); create display ad units → enter their ids in Admin →
-Advertising → switch on; check the browser console for CSP errors after going live. Check: privacy "Who we are" says
-the publisher is in Tunisia while the AdSense account is personal/France — owner to confirm which is right.
-Payments still on hold (docs/BILLING.md).
+Advertising → switch on; check the browser console for CSP errors after going live. Payments still on hold (docs/BILLING.md).
 
 ## ▶ 2026-10-17 18:15: ADSENSE PUBLISHER ID LIVE, NO ADS SHOWN (`e6b90a9`)
 
