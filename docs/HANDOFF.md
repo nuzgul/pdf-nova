@@ -1,5 +1,13 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-17 19:05: PUBLISHER LOCATION = FRANCE IN ALL LEGAL PAGES — LIVE (`5355788`)
+
+Owner: "if not change to france". Privacy + Terms in all 6 languages: publisher "individual developer based in
+France", French law and French courts (consumer protections kept), complaint authority the CNIL. Live = `5355788`
+(this + the 6-language legal pages below). Rollback image
+`pdf-nova-app:before-france-20261017-185249`. Live check: privacy/terms in en/fr/de/ar 200, no Tunisia left.
+Ads: still waiting for the AdSense review (see below); nothing shows until Google approves.
+
 ## ▶ 2026-10-17 18:50: LEGAL PAGES IN ALL 6 LANGUAGES — LIVE (`0aed758`)
 
 Owner: "all legal pages are just in english which i want it in all our languages". Privacy, Terms and Delete account
@@ -30,9 +38,7 @@ No ads shown yet.
 
 **Next (owner/when the owner says proceed):** wait for the AdSense review email (days–weeks). Then: AdSense → Privacy &
 messaging → EU consent message (publish needs owner OK); create display ad units → enter their ids in Admin →
-Advertising → switch on; check the browser console for CSP errors after going live. Check: privacy "Who we are" says
-the publisher is in Tunisia while the AdSense account is personal/France — owner to confirm which is right.
-Payments still on hold (docs/BILLING.md).
+Advertising → switch on; check the browser console for CSP errors after going live. Payments still on hold (docs/BILLING.md).
 
 ## ▶ 2026-10-17 18:15: ADSENSE PUBLISHER ID LIVE, NO ADS SHOWN (`e6b90a9`)
 

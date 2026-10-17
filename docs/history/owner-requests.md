@@ -2106,3 +2106,9 @@ review requested; privacy ad section live.
 
 Done (live 2026-10-17 18:44): privacy, terms and delete-account translated into fr/es/de/it/ar (one file per language in
 src/components/legal/<page>/), translations say the English version prevails; published in the sitemap with hreflang.
+
+## 2026-10-17 — publisher address
+> cant keep both adresses like that ? if not change to freance
+> can run ads on my website now ?
+
+Changed to France in all legal pages (French law, CNIL). Ads: not until the AdSense review approves the site.
