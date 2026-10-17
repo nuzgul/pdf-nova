@@ -44,6 +44,15 @@ Never collected: file names, contents, extracted text, sizes, page counts, optio
 referrer URLs, the User-Agent (only hashed / device type). Dropped: crawlers/headless/preview user agents, `Sec-GPC: 1`, `DNT: 1`, requests without
 our Origin (403), unknown tool slugs (400). Rate limit 120/min per IP. Nothing is recorded while accounts are off.
 
+**The owner's / admins' own visits are never recorded** (owner rule 2026-10-17):
+
+- Server: any request signed in as an admin team account (a row in `admin_member`, e.g. kamar.benarbia@gmail.com)
+  is dropped (`isAdminAccount`), on every device.
+- Browser: every admin page sets `localStorage['pdfnova:analytics-excluded'] = '1'` (`ExcludeThisBrowser` in the
+  admin layout); from then on that browser sends no beacon at all, even signed out. So each device/browser is
+  excluded after its first visit to /admin (owner's PC browsers and Galaxy S24 FE). Clearing site data, a private
+  window, or a new browser removes the flag until /admin is opened there again.
+
 ## Tables (created / migrated at start-up by `ensureAnalyticsSchema`, same SQLite file as accounts)
 
 - `analytics_salt(day PK, salt)` — today's key only.

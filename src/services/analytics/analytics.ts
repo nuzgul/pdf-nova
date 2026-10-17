@@ -225,6 +225,10 @@ export function parseHit(body: unknown, isTool: (slug: string) => boolean, ownHo
   return null;
 }
 
+/** Admin team accounts (owner rule 2026-10-17): their visits and runs are never recorded, on any device. */
+export const isAdminAccount = (db: DatabaseSync, userId: string | null) =>
+  !!userId && !!db.prepare('SELECT 1 FROM admin_member WHERE user_id = ?').get(userId);
+
 /** Crawlers, previews and monitors; also requests that ask not to be tracked (GPC / Do Not Track). */
 export function skipRequest(headers: Headers): boolean {
   const ua = headers.get('user-agent') ?? '';

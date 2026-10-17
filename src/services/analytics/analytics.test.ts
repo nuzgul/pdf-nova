@@ -8,6 +8,7 @@ import {
   countryReport,
   dayOf,
   ensureAnalyticsSchema,
+  isAdminAccount,
   deviceOf,
   limitReport,
   normalizePage,
@@ -410,6 +411,24 @@ describe('pages, sessions and countries', () => {
       (db.prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]).map((c) => c.name);
     expect(cols('tool_run')).toContain('country');
     expect(cols('visitor_log')).toEqual(expect.arrayContaining(['ip', 'country', 'event', 'status']));
+  });
+});
+
+describe('admin accounts', () => {
+  it('are recognised so their visits are never recorded', async () => {
+    const db = await setup();
+    const iso = new Date(T).toISOString();
+    const insert = db.prepare(
+      "INSERT INTO user (id, name, email, emailVerified, createdAt, updatedAt, plan) VALUES (?, 'n', ?, 1, ?, ?, 'pro')",
+    );
+    insert.run('owner', 'owner@x.test', iso, iso);
+    insert.run('customer', 'c@x.test', iso, iso);
+    db.prepare(
+      "INSERT INTO admin_member (user_id, role, status, created_at, updated_at) VALUES ('owner', 'SUPER_ADMIN', 'active', 0, 0)",
+    ).run();
+    expect(isAdminAccount(db, 'owner')).toBe(true);
+    expect(isAdminAccount(db, 'customer')).toBe(false);
+    expect(isAdminAccount(db, null)).toBe(false);
   });
 });
 

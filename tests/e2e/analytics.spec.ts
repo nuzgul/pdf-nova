@@ -256,5 +256,24 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
     ).toBeLessThanOrEqual(0);
   }
 
+  // The admin's own visits are never recorded: the account on the server, and this browser (flagged by the admin
+  // pages) sends nothing at all, even signed out.
+  expect(await page.evaluate(() => localStorage.getItem('pdfnova:analytics-excluded'))).toBe('1');
+  const adminRows = () => count('SELECT COUNT(*) AS n FROM visitor_log WHERE user_id = ?', id);
+  const before = adminRows();
+  expect((await beacon(page, { kind: 'view', id: randomUUID(), path: '/' })).status()).toBe(204);
+  expect(
+    (await beacon(page, { kind: 'run', id: randomUUID(), tool: 'merge-pdf', outcome: 'ok' })).status(),
+  ).toBe(204);
+  expect(adminRows()).toBe(before);
+  const sent: string[] = [];
+  page.on('request', (req) => {
+    if (new URL(req.url()).pathname.endsWith('/api/analytics')) sent.push(req.url());
+  });
+  await page.goto(BASE + '/merge-pdf');
+  await page.goto(BASE + '/pricing');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(sent).toEqual([]);
+
   sql((db) => db.prepare('DELETE FROM user WHERE id = ?').run(id));
 });

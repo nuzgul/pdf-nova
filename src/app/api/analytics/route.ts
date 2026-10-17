@@ -1,7 +1,7 @@
 import { dirname } from 'node:path';
 import { siteConfig } from '@/config/site';
 import { getTool } from '@/features/tools/registry';
-import { parseHit, recordHit, skipRequest } from '@/services/analytics/analytics';
+import { isAdminAccount, parseHit, recordHit, skipRequest } from '@/services/analytics/analytics';
 import { countryOf } from '@/services/analytics/geoip';
 import { ApiError, apiRoute } from '@/services/api/errors';
 import { assertRateLimit, clientAddress, clientIp } from '@/services/api/rate-limit';
@@ -34,6 +34,7 @@ export const POST = apiRoute('analytics', async (request) => {
   if (!hit) throw new ApiError('BAD_REQUEST', { text: 'Unknown analytics event.' });
   if (skipRequest(request.headers)) return noContent();
   const { subject, userId } = await resolveRequester(request);
+  if (isAdminAccount(db, userId)) return noContent();
   const ip = clientIp(request);
   const status = getAuthStatus();
   recordHit(db, hit, {

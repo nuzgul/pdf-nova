@@ -8,6 +8,7 @@ import { AppNavLink } from '@/components/layout/app/AppNavLink';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ADMIN_NAV, currentGate } from '@/features/admin/server';
 import { NotAvailable } from '@/features/admin/ui';
+import { ExcludeThisBrowser } from '@/features/analytics/ExcludeThisBrowser';
 import { can, ROLE_LABELS } from '@/services/admin/rbac';
 
 export const dynamic = 'force-dynamic';
@@ -75,6 +76,8 @@ export default async function AdminLayout({
   const nav = ADMIN_NAV.filter((item) => can(admin.role, item.permission));
   return (
     <div className="min-h-screen bg-surface lg:flex">
+      {/* Owner rule 2026-10-17: an admin's own devices are never counted (docs/ANALYTICS.md). */}
+      <ExcludeThisBrowser />
       <aside
         aria-label="Admin"
         className="border-b border-hairline bg-surface-container-low lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-e lg:border-b-0"
