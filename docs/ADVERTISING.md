@@ -66,7 +66,7 @@ open a tool page as a Free visitor, check the browser console for CSP violations
 Android: the app's AdMob ad units are app-only; AdMob does not serve the website, and these settings don't touch
 the app.
 
-## OWNER APPROVAL TODO — privacy-page wording (draft, not published)
+## Privacy-page wording — APPROVED by the owner and published 2026-10-17 (section "Advertising (website)")
 
 Replace the first paragraph of "Website cookies and browser storage" and add a section; translate after approval.
 
@@ -95,3 +95,6 @@ Also: remove "no consent banner is needed" from the cookies section, and add a "
   .env and rebuild: the site then serves /ads.txt and the `google-adsense-account` meta tag, which AdSense accepts for
   site verification. No ad shows until placements and ad unit ids are set in Admin → Advertising.
 
+- 2026-10-17 (owner: "do it urself"): AdSense for websites added to pub-5253905403745879 (marketing emails declined),
+  site pdf-nova.com added and **verified** with the meta tag; privacy page updated (owner-approved) before requesting
+  the review.
