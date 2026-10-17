@@ -1,5 +1,16 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-17 18:15: ADSENSE PUBLISHER ID LIVE, NO ADS SHOWN (`e6b90a9`)
+
+Owner's Google account hanoonlabs@gmail.com: AdMob account (not approved, no apps) + AdSense publisher
+pub-5253905403745879 with only the AdMob product (no website "Sites" yet). Owner OK → server .env
+`ADSENSE_PUBLISHER_ID=ca-pub-5253905403745879` (backup `/home/debian/env-before-adsense-20261017-180436.bak`, image
+`pdf-nova-app:before-adsense-20261017-180436`), rebuilt. Live: /ads.txt has the Google line, every page has the
+`google-adsense-account` meta tag, CSP allows the AdSense hosts, /api/ads/config → client null (no placements), no ad
+script loaded. **Next (owner):** adsense.google.com/start as hanoonlabs@gmail.com → add AdSense for websites → add site
+pdf-nova.com → verify (ads.txt / meta tag already there) → review; approve the privacy text (docs/ADVERTISING.md),
+publish the EU consent message; then create ad units and enter their ids in Admin → Advertising.
+
 ## ▶ 2026-10-17 14:30: CONTENT & SEO CMS + BLOG LIVE; ADSENSE CODE LIVE BUT OFF (`1c2602a`)
 
 Content & SEO (docs/CONTENT_CMS.md): per-page SEO, tool texts/FAQ, homepage text, blog (/blog), draft → preview
