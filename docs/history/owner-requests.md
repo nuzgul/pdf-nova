@@ -2092,3 +2092,11 @@ $2.99/month, Lifetime $199, Enterprise $19.99/month. Built and tested (see docs/
 
 Answers: AdSense; Content & SEO = SEO per page, tool texts & FAQs, blog/articles, homepage blocks.
 
+
+## 2026-10-17 — AdSense in the owner's Chrome
+> check chrome and admob with account  hanoonlabs@gmail.com
+> Yes: put ADSENSE_PUBLISHER_ID=ca-pub-5253905403745879 in the server .env and deploy, with no ads switched on yet.
+> do it urself
+
+Answers: "Yes, click it" (AdSense for websites sign-up); "Update privacy, then review". Done: site added, verified,
+review requested; privacy ad section live.
