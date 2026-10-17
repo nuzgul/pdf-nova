@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import Link from '@/i18n/Link';
 import { BrandLogo } from '@/components/brand/BrandLogo';
@@ -43,8 +43,8 @@ export default async function AdminLayout({
         <p>The admin dashboard needs accounts (AUTH_SECRET in the server .env).</p>
       </NotAvailable>,
     );
-  // Pages redirect signed-out visitors to sign-in; this is only reached while that redirect renders.
-  if (gate.state === 'signed-out') return frame(children);
+  // Redirect here too (pages also do): a page's loading.tsx would otherwise stream a 200 before its redirect runs.
+  if (gate.state === 'signed-out') redirect('/sign-in?next=%2Fadmin');
   if (gate.state === 'denied')
     return frame(
       <NotAvailable title="Access denied">
