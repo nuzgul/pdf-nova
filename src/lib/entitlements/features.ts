@@ -38,6 +38,7 @@ export const FEATURES = [
   'batch',
   'cloud.storage', // PDF NOVA-hosted storage (not built)
   'cloud.drives', // open from / save to the visitor's own Google Drive, Dropbox, OneDrive (browser ↔ drive)
+  'ads.none', // no advertising on the website (paid benefit; decided per request by /api/ads/config)
 ] as const;
 
 export type FeatureKey = (typeof FEATURES)[number];

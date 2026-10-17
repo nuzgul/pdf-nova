@@ -14,6 +14,7 @@ import './home.css';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { websiteMailto } from '@/lib/contact';
 import { LEGAL_LINKS } from '@/config/navigation';
+import { AdSlot } from '@/features/ads/AdSlot';
 
 /** Tools behind each workflow's four stages (copy in messages home.workflows.items, same order). */
 const WORKFLOW_SLUGS = [
@@ -217,6 +218,10 @@ export async function ArchitecturalHome() {
             </Link>
           </div>
         </section>
+        {/* Free-plan visitors only, decided by the server at runtime (renders nothing otherwise). */}
+        <div className="nh-container">
+          <AdSlot placement="home-mid" className="py-8" />
+        </div>
         <section id="workflows" className="nh-workflows nh-section">
           <Geometry className="nh-workflow-compass" />
           <div className="nh-container nh-relative">

@@ -1,6 +1,7 @@
 import { adminRoute, audit, badRequest, readJson, requirePermission } from '@/services/admin/guard';
 import type { Permission } from '@/services/admin/rbac';
 import { getTool } from '@/features/tools/registry';
+import { AD_PLACEMENTS, type AdPlacement } from '@/config/ads';
 import {
   readSettings,
   SETTING_KEYS,
@@ -22,12 +23,14 @@ const NEEDS: Record<SettingKey, Permission> = {
   aiDailyCapPerUser: 'ai.write',
   aiPrices: 'ai.write',
   disabledTools: 'tools.write',
+  ads: 'ads.write',
 };
 
 /**
  * The new value for a map setting from a one-entry operation, so forms never resend the whole map:
  * disabledTools { op: 'set', slug, message } | { op: 'clear', slug };
- * aiPrices { op: 'set', model, input, output } | { op: 'clear', model }.
+ * aiPrices { op: 'set', model, input, output } | { op: 'clear', model };
+ * ads { op: 'set', enabled } (global switch) | { op: 'set', placement, enabled, slot } (one placement).
  */
 function mapValue(key: SettingKey, body: Record<string, unknown>, current: SiteSettings): unknown {
   if (key === 'disabledTools') {
@@ -43,6 +46,18 @@ function mapValue(key: SettingKey, body: Record<string, unknown>, current: SiteS
     const model = String(body.model ?? '').trim();
     if (body.op === 'clear') delete next[model];
     else next[model] = { input: body.input as number, output: body.output as number };
+    return next;
+  }
+  if (key === 'ads') {
+    const next = structuredClone(current.ads);
+    // ActionForm sends select values as text.
+    const enabled = body.enabled === true || body.enabled === 'true';
+    if (body.placement === undefined) next.enabled = enabled;
+    else {
+      const placement = String(body.placement) as AdPlacement;
+      if (!AD_PLACEMENTS.includes(placement)) badRequest('Unknown placement.');
+      next.placements[placement] = { enabled, slot: String(body.slot ?? '').trim() || null };
+    }
     return next;
   }
   return badRequest('This setting has no operations.');

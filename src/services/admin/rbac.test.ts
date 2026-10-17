@@ -31,6 +31,15 @@ describe('admin RBAC', () => {
     for (const role of ['READ_ONLY_ANALYST', 'BILLING_MANAGER', 'CONTENT_EDITOR'] as const)
       expect(can(role, 'support.write')).toBe(false);
   });
+  it('lets admins change advertising, analysts only read it', () => {
+    for (const role of ['SUPER_ADMIN', 'ADMIN'] as const) {
+      expect(can(role, 'ads.read')).toBe(true);
+      expect(can(role, 'ads.write')).toBe(true);
+    }
+    expect(can('READ_ONLY_ANALYST', 'ads.read')).toBe(true);
+    for (const role of ['READ_ONLY_ANALYST', 'BILLING_MANAGER', 'SUPPORT_AGENT', 'CONTENT_EDITOR'] as const)
+      expect(can(role, 'ads.write')).toBe(false);
+  });
   it('lets read-only analysts read but never write', () => {
     expect(PERMISSIONS.filter((p) => !p.endsWith('.read')).some((p) => can('READ_ONLY_ANALYST', p))).toBe(
       false,

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { Fragment } from 'react';
 import Link from '@/i18n/Link';
 import { Icon } from '@/components/icons/Icon';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { AdSlot } from '@/features/ads/AdSlot';
 import { buttonClasses } from '@/components/ui/Button';
 import { DirectoryControls } from '@/features/tools/components/DirectoryControls';
 import { ToolCard } from '@/features/tools/components/ToolCard';
@@ -162,52 +164,55 @@ export default async function ToolsPage() {
 
           {/* Catalog */}
           <div className="flex w-full min-w-0 flex-1 flex-col gap-8">
-            {tools.categories.map((c) => {
+            {tools.categories.map((c, index) => {
               const inCategory = tools.inCategory(c.id);
               return (
-                <section
-                  key={c.id}
-                  id={c.id}
-                  data-tool-section
-                  data-mode="grid"
-                  aria-labelledby={`${c.id}-heading`}
-                  className="flex scroll-mt-20 flex-col gap-3"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-1.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-fixed-dim/30 text-primary">
-                        <Icon name={c.icon} size={20} />
-                      </span>
-                      <div>
-                        <h2 id={`${c.id}-heading`} className="text-headline-sm text-on-surface">
-                          {c.name}
-                        </h2>
-                        <p className="text-body-sm text-on-surface-variant">{c.description}</p>
+                <Fragment key={c.id}>
+                  <section
+                    id={c.id}
+                    data-tool-section
+                    data-mode="grid"
+                    aria-labelledby={`${c.id}-heading`}
+                    className="flex scroll-mt-20 flex-col gap-3"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-1.5">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-fixed-dim/30 text-primary">
+                          <Icon name={c.icon} size={20} />
+                        </span>
+                        <div>
+                          <h2 id={`${c.id}-heading`} className="text-headline-sm text-on-surface">
+                            {c.name}
+                          </h2>
+                          <p className="text-body-sm text-on-surface-variant">{c.description}</p>
+                        </div>
                       </div>
+                      <span className="shrink-0 rounded-full bg-surface-container px-2.5 py-1 text-label-sm text-on-surface-variant">
+                        {fmt(d.categoryCount, { count: inCategory.length })}
+                      </span>
                     </div>
-                    <span className="shrink-0 rounded-full bg-surface-container px-2.5 py-1 text-label-sm text-on-surface-variant">
-                      {fmt(d.categoryCount, { count: inCategory.length })}
-                    </span>
-                  </div>
-                  <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {inCategory.map((tool) => (
-                      <li
-                        key={tool.slug}
-                        className="flex"
-                        data-tool-item
-                        data-tier={toolTier(tool)}
-                        data-search={searchText(tool, english.require(tool.slug))}
-                      >
-                        <ToolCard
-                          tool={tool}
-                          available={isToolAvailable(tool)}
-                          variant="compact"
-                          className="w-full"
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+                    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {inCategory.map((tool) => (
+                        <li
+                          key={tool.slug}
+                          className="flex"
+                          data-tool-item
+                          data-tier={toolTier(tool)}
+                          data-search={searchText(tool, english.require(tool.slug))}
+                        >
+                          <ToolCard
+                            tool={tool}
+                            available={isToolAvailable(tool)}
+                            variant="compact"
+                            className="w-full"
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                  {/* After the first rows; Free-plan visitors only (decided by the server at runtime). */}
+                  {index === 0 && <AdSlot placement="tools-directory" />}
+                </Fragment>
               );
             })}
             <div id="tool-list-view" data-mode="list" />

@@ -17,6 +17,8 @@ const chrome: DeepPartial<Messages['client']['chrome']> = {
   siteNavigation: 'Navigazione del sito',
   // Mobile
   mobileNavigation: 'Mobile',
+  // Advertisement
+  advertisement: 'Pubblicità',
 };
 
 export default chrome;

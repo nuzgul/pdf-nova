@@ -87,6 +87,11 @@ export interface ServerEnv {
   STRIPE_PRICE_ENTERPRISE_MONTHLY?: string;
   /** '1' turns on Stripe Tax in Checkout (needs Stripe Tax set up in the dashboard). */
   STRIPE_AUTOMATIC_TAX?: string;
+  /**
+   * Google AdSense publisher id, ca-pub-<16 digits> (docs/ADVERTISING.md). Public by design. Also read at build
+   * time by next.config.ts (CSP), so rebuild after setting it. Ads stay off until the admin enables placements.
+   */
+  ADSENSE_PUBLISHER_ID?: string;
 }
 
 function read(name: keyof ServerEnv): string | undefined {
@@ -145,5 +150,6 @@ export function getServerEnv(): ServerEnv {
     STRIPE_PRICE_LIFETIME: read('STRIPE_PRICE_LIFETIME'),
     STRIPE_PRICE_ENTERPRISE_MONTHLY: read('STRIPE_PRICE_ENTERPRISE_MONTHLY'),
     STRIPE_AUTOMATIC_TAX: read('STRIPE_AUTOMATIC_TAX'),
+    ADSENSE_PUBLISHER_ID: read('ADSENSE_PUBLISHER_ID'),
   };
 }

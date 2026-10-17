@@ -12,6 +12,8 @@ const chrome = {
   siteNavigation: 'Site navigation',
   /** aria-label of the drawer's <nav>. */
   mobileNavigation: 'Mobile',
+  /** Small label above an ad slot (Google AdSense) shown to Free-plan visitors. */
+  advertisement: 'Advertisement',
 };
 
 export default chrome;
