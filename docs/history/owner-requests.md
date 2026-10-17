@@ -2086,3 +2086,9 @@ Built and deployed 2026-10-16 (P0 + most P1; see docs/ADMIN_DASHBOARD_REPORT.md)
 Owner answers 2026-10-16: merchant in another EU country; has/opens Stripe and Paddle → Stripe chosen; prices Pro
 $2.99/month, Lifetime $199, Enterprise $19.99/month. Built and tested (see docs/HANDOFF.md top).
 
+## 2026-10-17 — payments on hold; finish Content & SEO and Advertising
+> lets put that to hold
+> u still didnt fix rest like seo and adver
+
+Answers: AdSense; Content & SEO = SEO per page, tool texts & FAQs, blog/articles, homepage blocks.
+

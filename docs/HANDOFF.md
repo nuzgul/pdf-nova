@@ -1,5 +1,11 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-17 11:00: PAYMENTS ON HOLD (owner) — now building Content & SEO CMS + AdSense advertising
+
+Owner: "lets put that to hold" (Stripe go-live steps in the entry below wait until the owner resumes). Owner answers:
+Ads = Google AdSense (Free plan only); Content & SEO admin = SEO per page, tool texts & FAQs, blog/articles,
+homepage blocks (draft → preview → publish). Built by two parallel agents in worktrees off `368df6b`, then merged here.
+
 ## ▶ 2026-10-17 10:30: SUPPORT TICKETS + STRIPE BILLING — LIVE (`a01b4cb`); payments OFF until Stripe keys
 
 Owner request "complete admin, support tickets & real payments" (full text: docs/history/owner-requests.md). Report:
