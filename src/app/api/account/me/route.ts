@@ -1,7 +1,9 @@
-import { apiRoute, NO_STORE } from '@/services/api/errors';
+import { isLocale } from '@/i18n/config';
+import { apiRoute, ApiError, NO_STORE } from '@/services/api/errors';
 import { getAnonymousSubject, resolveSubject } from '@/services/api/subject';
-import { getAuthStatus } from '@/services/auth/instance';
-import { readSessionWithCookies } from '@/services/auth/session';
+import { getAuth, getAuthStatus } from '@/services/auth/instance';
+import { readSession, readSessionWithCookies } from '@/services/auth/session';
+import { assertSameOrigin } from '@/services/auth/sessions';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +26,34 @@ export const GET = apiRoute('account/me', async (request) => {
       configured: true,
       user: session ? { name: session.user.name, email: session.user.email } : null,
       plan: (await resolveSubject(request)).planId,
+      preferences: session?.user.preferences ?? null,
     },
     { headers },
   );
+});
+
+/**
+ * PATCH /api/account/me { locale?, theme? } — saves the signed-in person's language/theme choice so their
+ * other devices use it. Only known values are accepted.
+ */
+export const PATCH = apiRoute('account/me', async (request) => {
+  assertSameOrigin(request);
+  const session = await readSession(request.headers);
+  if (!session) throw new ApiError('UNAUTHORIZED', 'api.signInToChange');
+  const body = (await request.json().catch(() => null)) as { locale?: unknown; theme?: unknown } | null;
+  const update: { locale?: string; theme?: string } = {};
+  if (body && 'locale' in body) {
+    if (!isLocale(body.locale)) throw new ApiError('BAD_REQUEST', 'api.invalidOptions');
+    update.locale = body.locale;
+  }
+  if (body && 'theme' in body) {
+    if (body.theme !== 'light' && body.theme !== 'dark')
+      throw new ApiError('BAD_REQUEST', 'api.invalidOptions');
+    update.theme = body.theme;
+  }
+  if (!update.locale && !update.theme) throw new ApiError('BAD_REQUEST', 'api.invalidOptions');
+  const auth = await getAuth();
+  if (!auth) throw new ApiError('NOT_CONFIGURED', 'api.accountsNotConfigured');
+  await (await auth.$context).internalAdapter.updateUser(session.user.id, update);
+  return Response.json({ ok: true }, { headers: NO_STORE });
 });

@@ -167,6 +167,12 @@ const account: DeepPartial<Messages['account']> = {
       manage: 'Gestisci fatturazione',
       manageHint:
         'Cambia carta, disdici o riprendi l’abbonamento e scarica le fatture sulla pagina sicura di Stripe.',
+      paymentProblem: {
+        pastDue:
+          'L’ultimo pagamento non è andato a buon fine. Stripe riproverà ad addebitare la carta nei prossimi giorni; aggiorna il metodo di pagamento con Gestisci fatturazione per mantenere il piano.',
+        unpaid:
+          'L’abbonamento non è stato pagato, quindi il piano a pagamento è disattivato. Aggiorna il metodo di pagamento con Gestisci fatturazione per riattivarlo.',
+      },
       opening: 'Apertura…',
       history: 'Cronologia pagamenti',
       noPayments: 'Nessun pagamento finora.',

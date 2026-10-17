@@ -77,6 +77,14 @@ export function BillingSection({
     >
       {/* Also without Stripe: a forged return URL then gets an honest error. */}
       <CheckoutReturn text={b.checkout} planNames={planNames} errors={errors} />
+      {(sub?.status === 'past_due' || sub?.status === 'unpaid') && (
+        <p
+          role="alert"
+          className="mb-4 rounded-lg bg-error-container px-4 py-3 text-body-md text-on-error-container"
+        >
+          {sub.status === 'past_due' ? b.paymentProblem.pastDue : b.paymentProblem.unpaid}
+        </p>
+      )}
       <dl className="grid grid-cols-1 gap-3 text-body-md sm:grid-cols-2">
         <div className="flex flex-col gap-0.5">
           <dt className="text-label-md text-on-surface-variant">{t.plan.current}</dt>

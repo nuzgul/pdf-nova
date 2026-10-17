@@ -45,6 +45,36 @@ export const LOCALE_READY: Record<Locale, boolean> = {
   ar: true,
 };
 
+/**
+ * The visitor's chosen language: set by the language switcher (and by the account's saved language on a
+ * new device). On unprefixed (English) URLs `src/proxy.ts` sends a visitor with this cookie to their language;
+ * without it, to the browser's language. Never set automatically from Accept-Language.
+ */
+export const LANG_COOKIE = 'pdfnova-lang';
+
+/** Remembers a manual language choice for a year (read by src/proxy.ts). Browser only. */
+export function rememberLocale(locale: Locale): void {
+  document.cookie = `${LANG_COOKIE}=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
+
+/**
+ * The best published locale for an Accept-Language header, or null when none matches. Honours q-values
+ * (q=0 means "not this one"); `fr-CA` matches `fr`; the first listed wins on equal q.
+ */
+export function pickLocale(acceptLanguage: string | null): Locale | null {
+  if (!acceptLanguage) return null;
+  let best: { locale: Locale; q: number } | null = null;
+  for (const part of acceptLanguage.split(',')) {
+    const [tag = '', ...params] = part.trim().split(';');
+    const base = tag.trim().toLowerCase().split('-')[0];
+    const qParam = params.map((p) => p.trim()).find((p) => p.startsWith('q='));
+    const q = qParam ? Number(qParam.slice(2)) : 1;
+    if (!isLocale(base) || !LOCALE_READY[base] || !(q > 0)) continue;
+    if (!best || q > best.q) best = { locale: base, q };
+  }
+  return best?.locale ?? null;
+}
+
 export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 }

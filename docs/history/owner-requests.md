@@ -2123,3 +2123,18 @@ Changed to France in all legal pages (French law, CNIL). Ads: not until the AdSe
 > the server; no document data; indexed queries; restore point first; tests; final report.
 
 Built on branch `claude/analytics-dashboard` (docs/ANALYTICS.md). Not deployed (needs owner OK + privacy text OK).
+
+---
+### 2026-10-17 21:00 — language, theme & subscription system
+
+> Expert prompt (pasted, 6 phases): 1) default language follows the browser on the first visit, a manual choice is
+> remembered and beats detection, saved for signed-in users across devices, no flicker, SEO/hreflang kept, no
+> duplicate indexed pages; 2) light/dark follows the OS on the first visit, manual toggle wins, synced for signed-in
+> users, no flash, follows live system changes; 3) make Subscription & Plans fully functional (real provider, signed
+> idempotent webhooks, server-verified Pro activation, lifecycle, account management, server-side limits) without
+> inventing prices or claiming live payments work; 4) admin subscription views; 5) restore point first, tests incl.
+> forged success URLs and duplicate webhooks; 6) final report (provider, plans, files/tables/endpoints, tests,
+> owner steps to go live, backup/restore, open issues).
+
+Built on branch `claude/pdf-nova-lang-theme-subs-b3b5dc` (restore tag `restore/before-lang-theme-subs-20261017`).
+Stripe billing already existed (2026-10-17 morning); only small gaps fixed. Not deployed.

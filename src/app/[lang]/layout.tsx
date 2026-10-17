@@ -75,8 +75,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-/** Runs before first paint: the saved theme (ThemeToggle), else the system setting. */
-const THEME_SCRIPT = `try{var t=localStorage.getItem('pdfnova-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}`;
+/**
+ * Runs before first paint: the saved theme (ThemeToggle, key THEME_STORAGE_KEY), else the system setting.
+ * Until the visitor picks a theme it also follows live system changes (e.g. the OS switching to dark at night).
+ */
+const THEME_SCRIPT = `try{var q=matchMedia('(prefers-color-scheme: dark)'),s=function(){var t=null;try{t=localStorage.getItem('pdfnova-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=q.matches?'dark':'light';document.documentElement.dataset.theme=t};s();q.addEventListener('change',s)}catch(e){}`;
 
 export default async function RootLayout({ children, params }: LayoutProps<'/[lang]'>) {
   const { lang } = await params;

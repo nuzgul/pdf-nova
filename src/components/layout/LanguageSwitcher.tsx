@@ -6,8 +6,17 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ic_check, ic_language } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useI18n } from '@/i18n/client';
-import { LOCALE_NAMES, LOCALE_READY, LOCALES, localizePath, splitLocale, type Locale } from '@/i18n/config';
+import {
+  LOCALE_NAMES,
+  LOCALE_READY,
+  LOCALES,
+  localizePath,
+  rememberLocale,
+  splitLocale,
+  type Locale,
+} from '@/i18n/config';
 import { fmt } from '@/i18n/format';
+import { savePreferences } from '@/lib/preferences';
 import { cn } from '@/lib/utils/cn';
 
 /** The current page in every language (same path, other locale prefix). */
@@ -42,7 +51,12 @@ function LanguageLink({
       prefetch={false}
       aria-current={current ? 'true' : undefined}
       className={className}
-      onClick={onClick}
+      onClick={() => {
+        // A manual choice beats the browser language from now on (src/proxy.ts), here and on the account.
+        rememberLocale(target.locale);
+        savePreferences({ locale: target.locale });
+        onClick?.();
+      }}
     >
       <span className="flex-1">{target.name}</span>
       {current && <SvgIcon d={ic_check} size={16} className="text-primary" />}
@@ -53,7 +67,8 @@ function LanguageLink({
 /**
  * Language switcher: a globe + the current code that opens a list of the six languages, each in its own
  * name, linking to the same page in that language. `variant="list"` renders the list inline (mobile
- * drawer). It never redirects on its own; there is no language cookie.
+ * drawer). A click remembers the choice (LANG_COOKIE + the signed-in account), which then beats the
+ * browser language on unprefixed URLs.
  */
 export function LanguageSwitcher({
   variant = 'menu',

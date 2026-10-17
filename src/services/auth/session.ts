@@ -1,6 +1,8 @@
 import 'server-only';
 import { parsePlanId, type PlanId } from '@/lib/entitlements/plans';
 import { hasSessionCookie } from '@/lib/auth/cookies';
+import { isLocale } from '@/i18n/config';
+import type { Preferences } from '@/lib/preferences';
 import { getAuth } from './instance';
 
 /** What the site needs to know about the signed-in person. Never contains the session token. */
@@ -16,6 +18,8 @@ export interface AccountSession {
     /** Whether signing in asks for a code from the authenticator app (or a backup code). */
     twoFactorEnabled: boolean;
     planId: PlanId;
+    /** Saved language/theme choice (null = never chosen while signed in). */
+    preferences: Preferences;
   };
 }
 
@@ -28,8 +32,18 @@ type RawSession = {
     emailVerified: boolean;
     twoFactorEnabled?: boolean | null;
     plan?: unknown;
+    locale?: unknown;
+    theme?: unknown;
   };
 };
+
+/** Stored text is parsed so an unknown value is simply "not chosen". */
+export function parsePreferences(user: { locale?: unknown; theme?: unknown }): Preferences {
+  return {
+    locale: isLocale(user.locale) ? user.locale : null,
+    theme: user.theme === 'light' || user.theme === 'dark' ? user.theme : null,
+  };
+}
 
 function toAccountSession(raw: RawSession | null | undefined): AccountSession | null {
   if (!raw) return null;
@@ -44,6 +58,7 @@ function toAccountSession(raw: RawSession | null | undefined): AccountSession | 
       twoFactorEnabled: raw.user.twoFactorEnabled === true,
       // The stored plan is parsed against the catalogue so unknown text can never grant anything.
       planId: parsePlanId(raw.user.plan),
+      preferences: parsePreferences(raw.user),
     },
   };
 }

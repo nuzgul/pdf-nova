@@ -35,6 +35,15 @@ Stripe account). Prices are in `src/services/billing/catalog.ts` and must match 
 **Test keys on the real site are safe:** with `sk_test_…` checkout is open to active admins only (server-enforced),
 public pages keep "launching soon", and the admin page offers a sandbox checkout for the admin's own account.
 
+Account page: a red notice when the subscription is `past_due` (Stripe retrying — access kept) or `unpaid` (access
+off), pointing to Manage billing. `invoice.payment_action_required` (3-D Secure on a renewal) is handled like a
+failed payment (email). After adding an event to `scripts/stripe-setup.mjs`, run the script again so the existing
+webhook endpoint subscribes to it.
+
+**Policy decisions still open (owner):** a dispute (chargeback) on a *subscription* payment does not end access today
+(only Lifetime is revoked); refunds of a subscription payment do not cancel the subscription; cancellation is always
+at period end (Stripe portal setting). Terms page purchase/withdrawal text is not written yet (see below).
+
 ## Owner setup (once)
 
 1. Stripe account in the name of the EU business: Stripe dashboard → **Activate payments**: business details, legal

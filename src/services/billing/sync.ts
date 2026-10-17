@@ -302,6 +302,8 @@ export async function handleEvent(deps: BillingDeps, event: Stripe.Event): Promi
     case 'invoice.payment_succeeded':
       return syncInvoice(deps, object.id);
     case 'invoice.payment_failed':
+    // A renewal that needs the card holder's authentication (3-D Secure): same notice as a failure.
+    case 'invoice.payment_action_required':
       return syncInvoice(deps, object.id, true);
     case 'charge.refunded':
     case 'charge.succeeded':

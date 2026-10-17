@@ -1,12 +1,30 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
+import { DEFAULT_LOCALE, isLocale, LANG_COOKIE, localizePath, pickLocale, type Locale } from '@/i18n/config';
+
+const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless/i;
+
+/**
+ * The language a person opening an unprefixed (English) URL should see: their saved choice (LANG_COOKIE),
+ * else their browser's language. Only full page loads by people: crawlers, prefetches and in-app (RSC)
+ * navigations always get the URL as it is, so every URL stays crawlable and indexable once.
+ */
+function preferredLocale(request: NextRequest): Locale | null {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  const h = request.headers;
+  if (h.has('rsc') || h.has('next-router-prefetch') || h.get('purpose') === 'prefetch') return null;
+  if (BOT.test(h.get('user-agent') ?? '')) return null;
+  const saved = request.cookies.get(LANG_COOKIE)?.value;
+  if (isLocale(saved)) return saved;
+  return pickLocale(h.get('accept-language'));
+}
 
 /**
  * Locale routing. Every page lives under `app/[lang]/`; English keeps its unprefixed URLs.
  * - `/en` and `/en/…` → 308 to the unprefixed URL (one canonical English URL).
- * - `/fr/…` (any other locale prefix) → served as is.
+ * - `/fr/…` (any other locale prefix) → served as is (shared and search links are never redirected).
+ * - unprefixed URL opened by a person whose saved or browser language is another published locale →
+ *   307 to that locale (temporary, so nothing is cached); see `preferredLocale`.
  * - anything else → rewritten internally to `/en/…` (the browser URL does not change).
- * No Accept-Language or cookie redirects: crawlers and people see each URL as it is.
  * Unknown prefixes such as `/xx/merge-pdf` become `/en/xx/merge-pdf`, which does not exist → 404.
  */
 export function proxy(request: NextRequest) {
@@ -19,6 +37,16 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
   if (isLocale(first)) return NextResponse.next();
+
+  const preferred = preferredLocale(request);
+  if (preferred && preferred !== DEFAULT_LOCALE) {
+    const url = request.nextUrl.clone();
+    url.pathname = localizePath(preferred, pathname);
+    const response = NextResponse.redirect(url, 307);
+    response.headers.set('Vary', 'Accept-Language, Cookie');
+    response.headers.set('Cache-Control', 'private, no-store');
+    return response;
+  }
 
   const url = request.nextUrl.clone();
   url.pathname = `/${DEFAULT_LOCALE}${pathname === '/' ? '' : pathname}`;

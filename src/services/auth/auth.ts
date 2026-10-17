@@ -299,6 +299,9 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
         plan: { type: 'string', required: false, defaultValue: 'free', input: false },
         // Set by an admin (Users page). A suspended account cannot start a session (hook below).
         suspended: { type: 'boolean', required: false, defaultValue: false, input: false },
+        // Saved language/theme choice, synced across devices (validated by PATCH /api/account/me).
+        locale: { type: 'string', required: false, input: false },
+        theme: { type: 'string', required: false, input: false },
       },
       deleteUser: { enabled: true },
     },

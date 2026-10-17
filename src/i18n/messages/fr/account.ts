@@ -114,6 +114,12 @@ const account: DeepPartial<Messages['account']> = {
       manage: 'Gérer la facturation',
       manageHint:
         'Changez de carte, résiliez ou réactivez votre abonnement et téléchargez vos factures sur la page sécurisée de Stripe.',
+      paymentProblem: {
+        pastDue:
+          'Votre dernier paiement n’a pas abouti. Stripe réessaiera votre carte dans les prochains jours ; mettez à jour votre moyen de paiement via Gérer la facturation pour conserver votre formule.',
+        unpaid:
+          'Votre abonnement est impayé, la formule payante est donc désactivée. Mettez à jour votre moyen de paiement via Gérer la facturation pour la réactiver.',
+      },
       opening: 'Ouverture…',
       history: 'Historique des paiements',
       noPayments: 'Aucun paiement pour le moment.',

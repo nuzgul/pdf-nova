@@ -1,5 +1,25 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-17 21:30 (Paris): BROWSER LANGUAGE + SYSTEM THEME + BILLING GAPS — built, NOT deployed
+
+Owner request (full text: docs/history/owner-requests.md, "language, theme & subscription system"). Branch
+`claude/pdf-nova-lang-theme-subs-b3b5dc` (off `7dd2ffd`); restore tag `restore/before-lang-theme-subs-20261017`.
+- Language (docs/I18N.md "Browser language"): unprefixed URLs 307 to the saved choice (cookie `pdfnova-lang`, set
+  by the switcher) or the browser's Accept-Language; prefixed URLs, bots, prefetch/RSC never redirected. Signed-in
+  choice saved in `user.locale` and applied once on a new device (AccountMenu).
+- Theme (docs/DESIGN_SYSTEM.md): inline script now follows live OS changes until a manual choice; signed-in choice
+  saved in `user.theme`. DB: two nullable columns on `user`, added automatically by Better Auth's start-up migration.
+- New `PATCH /api/account/me {locale?, theme?}` (same-origin, signed-in, whitelist); GET returns `preferences`.
+- Billing (docs/BILLING.md): failed-payment/unpaid notice on the account page (6 languages);
+  `invoice.payment_action_required` handled + added to `scripts/stripe-setup.mjs` (re-run the script when keys exist).
+  Open owner decisions listed there (subscription disputes, refunds, Terms purchase text).
+- Tests: unit 1115 pass (new `src/i18n/negotiate.test.ts`); e2e `tests/e2e/preferences.spec.ts` (see final report).
+
+**When the owner says proceed:** 1) merge the branch into `claude/inspiring-galileo-9g9wm8`; 2) deploy with the usual
+backups (code tgz, image tag, `VACUUM INTO` DB copy) — the start-up migration adds `user.locale`/`user.theme`;
+3) live check: `curl -sI -H 'Accept-Language: fr' https://pdf-nova.com/merge-pdf` → 307 `/fr/merge-pdf`; with
+`-A Googlebot` → 200; 4) payments stay on hold until the owner sets Stripe keys (BILLING.md "Owner setup").
+
 ## ▶ 2026-10-17 21:00 (Paris): ANALYTICS — PAGES, SOURCES, LANGUAGES, DEVICES, PRO-LIMIT FUNNEL + EMAIL ALERTS
 
 Owner: "what do u think i need to add to admin dashboard?" → "do whatever u recommand" (recommended: 1 pages/sources/

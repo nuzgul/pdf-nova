@@ -168,6 +168,12 @@ const account: DeepPartial<Messages['account']> = {
       manage: 'Gestionar la facturación',
       manageHint:
         'Cambie la tarjeta, cancele o reanude la suscripción y descargue facturas en la página segura de Stripe.',
+      paymentProblem: {
+        pastDue:
+          'Su último pago no se ha completado. Stripe volverá a intentar cobrar su tarjeta en los próximos días; actualice su método de pago en Gestionar la facturación para conservar su plan.',
+        unpaid:
+          'Su suscripción está impagada, por lo que el plan de pago está desactivado. Actualice su método de pago en Gestionar la facturación para reactivarlo.',
+      },
       opening: 'Abriendo…',
       history: 'Historial de pagos',
       noPayments: 'Todavía no hay pagos.',
