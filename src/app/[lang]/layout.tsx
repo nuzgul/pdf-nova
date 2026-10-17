@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import { adsensePublisherId } from '@/config/ads';
+import { getServerEnv } from '@/lib/env';
 import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import { siteConfig } from '@/config/site';
@@ -46,6 +48,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const { common } = await getMessages(lang);
+  const adsense = adsensePublisherId(getServerEnv().ADSENSE_PUBLISHER_ID);
   return {
     metadataBase: new URL(siteConfig.url),
     title: {
@@ -57,6 +60,8 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
     ...(!siteConfig.allowIndexing ? { robots: { index: false, follow: true } } : {}),
     formatDetection: { telephone: false, email: false, address: false },
     appleWebApp: { title: siteConfig.name, capable: true, statusBarStyle: 'default' },
+    // AdSense site verification (docs/ADVERTISING.md): only when the publisher id is configured.
+    ...(adsense ? { other: { 'google-adsense-account': adsense } } : {}),
   };
 }
 

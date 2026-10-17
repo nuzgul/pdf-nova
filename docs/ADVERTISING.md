@@ -83,3 +83,15 @@ Replace the first paragraph of "Website cookies and browser storage" and add a s
 
 Also: remove "no consent banner is needed" from the cookies section, and add a "Privacy and cookie settings" link
 (Google's `googlefc.showRevocationMessage()`) to the footer once the consent message is live.
+
+## Owner's Google account (checked 2026-10-17 in Chrome)
+
+- hanoonlabs@gmail.com has an **AdMob** account (not yet approved, no app added) and the linked AdSense publisher
+  account **pub-5253905403745879** (status Open, balance €0). Its only active product is **AdMob**: there is no
+  "Sites" / "Ads" section, so it cannot serve website ads yet.
+- To use it for pdf-nova.com: signed in as hanoonlabs@gmail.com, sign up for AdSense for websites at
+  https://adsense.google.com/start with the same account (this adds AdSense for content to the same publisher id),
+  add the site pdf-nova.com, and request review. Then set `ADSENSE_PUBLISHER_ID=ca-pub-5253905403745879` in the server
+  .env and rebuild: the site then serves /ads.txt and the `google-adsense-account` meta tag, which AdSense accepts for
+  site verification. No ad shows until placements and ad unit ids are set in Admin → Advertising.
+
