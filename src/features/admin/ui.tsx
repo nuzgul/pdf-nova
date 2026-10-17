@@ -99,7 +99,8 @@ export async function BarChart({
   const total = data.reduce((sum, d) => sum + d.value, 0);
   const w = 100 / data.length;
   return (
-    <figure>
+    // Time runs left to right in every language (the caption's first/last day must sit under the bars).
+    <figure dir="ltr">
       <svg
         viewBox="0 0 100 40"
         preserveAspectRatio="none"
