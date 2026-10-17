@@ -1,5 +1,26 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-17 20:00: ADMIN ANALYTICS DASHBOARD — built on branch `claude/analytics-dashboard`, NOT deployed
+
+Owner request (full text: docs/history/owner-requests.md). Details: **docs/ANALYTICS.md**. Cookieless first-party
+beacons (`POST /api/analytics`): page views + finished tool runs (`useTask` ok/error; PDF to Text/CSV/Read Aloud on
+upload), random run id (dedupe), daily-salted visitor hash for guests, account id + plan for signed-in users; Paris
+calendar days; 13-month retention; GPC/DNT/bots dropped. New tables `analytics_salt`, `visitor_day`, `tool_run`
+(created at start). /admin/analytics rewritten (filters Today/7/30/custom, cards, daily + 8-week charts, guest vs
+registered, Free/Pro/Enterprise, ranked tool table with failures/retries/change); `usageByPlan` removed (server ops
+stay on PDF Tools/Jobs). Admin `Card` got `min-w-0` and the header email truncates (phone overflow). Privacy page:
+usage-statistics paragraph, legal basis, retention — **needs owner approval before deploy**. e2e merge/document-session/
+cloud-drives ignore the beacon in their "no upload" checks. Restore point: tag `restore/before-analytics-20261017`
+(= `2957c9c`, the live code).
+Tests: unit 1101 pass (analytics 10); e2e analytics 2/2 + admin/admin-audit 3/3; full e2e 180 pass / 18 fail — all
+explained: OCR ×10 (Kaspersky blocks tessdata locally), i18n:48 + account:724 (known), account:519 / editor-paragraphs
+×2 / new-tools:50 pass alone (load), convert-stamp:87 + editor-exact-font:64 also fail on the untouched baseline.
+
+**When the owner says proceed:** 1) owner approves the privacy wording (privacy page, "Technical data and logs");
+2) merge `claude/analytics-dashboard` into `claude/inspiring-galileo-9g9wm8`; 3) deploy with the usual backups (code
+tgz, image tag, `VACUUM INTO` DB copy); 4) check live: a page view and a tool run appear in /admin/analytics, `POST
+/api/analytics` without Origin → 403. Numbers start from the deploy day.
+
 ## ▶ 2026-10-17 18:40: ADSENSE SITE ADDED + REVIEW REQUESTED; PRIVACY AD SECTION LIVE (`7f0f0e4`)
 
 Done in the owner's Chrome (hanoonlabs@gmail.com, owner OK): AdSense for websites added to pub-5253905403745879

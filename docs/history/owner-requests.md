@@ -2100,3 +2100,14 @@ Answers: AdSense; Content & SEO = SEO per page, tool texts & FAQs, blog/articles
 
 Answers: "Yes, click it" (AdSense for websites sign-up); "Update privacy, then review". Done: site added, verified,
 review requested; privacy ad section live.
+
+## 2026-10-17 — Analytics dashboard (admin → Analytics)
+> Claude Code Prompt — Analytics Dashboard for PDF-Nova.com: user statistics for today / last 7 days (total and
+> unique visitors, anonymous, registered, Free, Pro, new registrations, active users) with Today / 7 / 30 days /
+> custom filters; PDF tool usage (most used today and 7 days, successful uses, unique users, anonymous vs registered,
+> Free vs Pro, daily and weekly trends, ranking, growth vs previous period) with real tool names; integrated admin
+> section with cards, charts, breakdowns, ranked table, loading/empty/error states; reliable privacy-conscious
+> tracking of real tool executions (ok / failed / retries, plan at time of use), no fabricated history; admin-only on
+> the server; no document data; indexed queries; restore point first; tests; final report.
+
+Built on branch `claude/analytics-dashboard` (docs/ANALYTICS.md). Not deployed (needs owner OK + privacy text OK).

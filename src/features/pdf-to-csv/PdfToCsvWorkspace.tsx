@@ -18,6 +18,7 @@ import { CheckboxSetting, SelectSetting, Segmented } from '@/features/workspace/
 import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard';
 import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
+import { reportToolRun } from '@/features/analytics/beacon';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
@@ -80,10 +81,15 @@ export default function PdfToCsvWorkspace({ slug, accept }: WorkspaceProps) {
         setAnalysis(result);
         setActiveId(null);
         setUnselected(new Set());
+        reportToolRun(slug, 'ok');
       })
-      .catch(() => !abort.signal.aborted && setFailed(true));
+      .catch(() => {
+        if (abort.signal.aborted) return;
+        setFailed(true);
+        reportToolRun(slug, 'error');
+      });
     return () => abort.abort();
-  }, [file]);
+  }, [file, slug]);
 
   const base = file ? baseName(file.file.name) : 'document';
   const items = useMemo<Item[]>(() => {

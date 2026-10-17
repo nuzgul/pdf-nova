@@ -1,0 +1,234 @@
+import { describe, expect, it } from 'vitest';
+import { resolveAuthSettings } from '@/services/auth/config';
+import { openAuthDatabase } from '@/services/auth/database';
+import { createMigratedAuth } from '@/services/auth/instance';
+import {
+  dayOf,
+  parseHit,
+  previousPeriod,
+  recordHit,
+  resolvePeriod,
+  skipRequest,
+  toolReport,
+  topTool,
+  visitorReport,
+  weeklyTrend,
+  type Requester,
+} from './analytics';
+
+async function setup() {
+  const status = resolveAuthSettings(
+    { NODE_ENV: 'production', AUTH_SECRET: 'analytics-test-secret-'.padEnd(48, 'x') },
+    { url: 'http://localhost:3000', basePath: '' },
+  );
+  if (!status.configured) throw new Error('not configured');
+  const db = openAuthDatabase(':memory:');
+  await createMigratedAuth(status.settings, db);
+  return db;
+}
+
+const T = Date.parse('2026-10-17T10:00:00Z'); // Saturday, 12:00 in Paris
+const MIN = 60_000;
+const guest = (address = '203.0.113.1', userAgent = 'Firefox/140'): Requester => ({
+  address,
+  userAgent,
+  userId: null,
+  plan: null,
+});
+const member = (userId: string, plan: 'free' | 'pro', address = '198.51.100.7'): Requester => ({
+  address,
+  userAgent: 'Chrome/141',
+  userId,
+  plan,
+});
+let n = 0;
+const runId = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
+const run = (tool: string, outcome: 'ok' | 'error' = 'ok', id = runId()) =>
+  ({ kind: 'run', id, tool, outcome }) as const;
+const day = { from: '2026-10-17', to: '2026-10-17' };
+
+describe('beacon validation', () => {
+  const isTool = (s: string) => s === 'merge-pdf';
+  it('accepts only known shapes and tools', () => {
+    expect(parseHit({ kind: 'view' }, isTool)).toEqual({ kind: 'view' });
+    const id = runId();
+    expect(parseHit({ kind: 'run', id, tool: 'merge-pdf', outcome: 'ok' }, isTool)).toEqual(
+      run('merge-pdf', 'ok', id),
+    );
+    expect(parseHit({ kind: 'run', id, tool: 'made-up-tool', outcome: 'ok' }, isTool)).toBeNull();
+    expect(parseHit({ kind: 'run', id: 'x', tool: 'merge-pdf', outcome: 'ok' }, isTool)).toBeNull();
+    expect(parseHit({ kind: 'run', id, tool: 'merge-pdf', outcome: 'maybe' }, isTool)).toBeNull();
+    expect(parseHit({ kind: 'click' }, isTool)).toBeNull();
+    expect(parseHit(null, isTool)).toBeNull();
+  });
+
+  it('drops bots and opted-out browsers', () => {
+    const h = (o: Record<string, string>) => new Headers(o);
+    expect(skipRequest(h({ 'user-agent': 'Mozilla/5.0 Firefox/140' }))).toBe(false);
+    expect(skipRequest(h({ 'user-agent': 'Googlebot/2.1' }))).toBe(true);
+    expect(skipRequest(h({ 'user-agent': 'HeadlessChrome/141' }))).toBe(true);
+    expect(skipRequest(h({}))).toBe(true);
+    expect(skipRequest(h({ 'user-agent': 'Firefox/140', 'sec-gpc': '1' }))).toBe(true);
+    expect(skipRequest(h({ 'user-agent': 'Firefox/140', dnt: '1' }))).toBe(true);
+  });
+});
+
+describe('reporting days', () => {
+  it('uses calendar days in Europe/Paris (summer, winter, DST change)', () => {
+    expect(dayOf(Date.parse('2026-10-17T21:59:59Z'))).toBe('2026-10-17'); // 23:59:59 CEST
+    expect(dayOf(Date.parse('2026-10-17T22:00:00Z'))).toBe('2026-10-18'); // 00:00 CEST
+    expect(dayOf(Date.parse('2026-12-31T22:59:59Z'))).toBe('2026-12-31'); // 23:59:59 CET
+    expect(dayOf(Date.parse('2026-12-31T23:00:00Z'))).toBe('2027-01-01');
+    expect(dayOf(Date.parse('2026-10-25T22:59:00Z'))).toBe('2026-10-25'); // the 25-hour day
+  });
+
+  it('resolves presets, custom ranges and the previous period', () => {
+    expect(resolvePeriod({ range: 'today' }, T)).toEqual({ key: 'today', ...day });
+    expect(resolvePeriod({}, T)).toEqual({ key: '7d', from: '2026-10-11', to: '2026-10-17' });
+    expect(resolvePeriod({ range: '30d' }, T)).toEqual({ key: '30d', from: '2026-09-18', to: '2026-10-17' });
+    // Swapped, future end clamped to today.
+    expect(resolvePeriod({ range: 'custom', from: '2026-12-01', to: '2026-10-01' }, T)).toEqual({
+      key: 'custom',
+      from: '2026-10-01',
+      to: '2026-10-17',
+    });
+    // Invalid dates fall back to 7 days; spans over 366 days are cut.
+    expect(resolvePeriod({ range: 'custom', from: '2026-02-30', to: '2026-10-01' }, T).key).toBe('7d');
+    expect(resolvePeriod({ range: 'custom', from: '2020-01-01', to: '2026-10-17' }, T).from).toBe(
+      '2025-10-17',
+    );
+    expect(previousPeriod({ from: '2026-10-11', to: '2026-10-17' })).toEqual({
+      from: '2026-10-04',
+      to: '2026-10-10',
+    });
+    expect(previousPeriod(day)).toEqual({ from: '2026-10-16', to: '2026-10-16' });
+  });
+});
+
+describe('visitors', () => {
+  it('counts unique visitors per day, guests and members by plan', async () => {
+    const db = await setup();
+    recordHit(db, { kind: 'view' }, guest(), T);
+    recordHit(db, { kind: 'view' }, guest(), T + MIN); // same browser, same day
+    recordHit(db, { kind: 'view' }, guest('203.0.113.1', 'Safari/18'), T); // other browser behind the same IP
+    recordHit(db, { kind: 'view' }, member('u1', 'free'), T);
+    recordHit(db, { kind: 'view' }, member('u2', 'pro', '192.0.2.9'), T);
+    const r = visitorReport(db, day);
+    expect(r.now).toEqual({ views: 5, visitors: 4, guests: 2, members: 2 });
+    expect(r.activeByPlan).toEqual({ free: 1, pro: 1, enterprise: 0 });
+    expect(r.dailyVisitors).toEqual([{ day: '2026-10-17', value: 4 }]);
+    // Nothing stored that identifies the browser: no address, no user agent, only a 32-char hash.
+    const rows = db.prepare('SELECT * FROM visitor_day').all() as Record<string, unknown>[];
+    expect(JSON.stringify(rows)).not.toMatch(/203\.0|Firefox|Safari/);
+    expect(rows.every((row) => /^[0-9a-f]{32}$/.test(String(row.visitor)))).toBe(true);
+  });
+
+  it('keys accounts by id (shared IP + browser stays separate); the daily key is deleted the next day', async () => {
+    const db = await setup();
+    const who = { ...guest(), userAgent: 'Chrome/141' };
+    recordHit(db, { kind: 'view' }, who, T);
+    recordHit(db, { kind: 'view' }, { ...who, userId: 'u9', plan: 'free' }, T + MIN);
+    recordHit(db, { kind: 'view' }, { ...who, userId: 'u8', plan: 'pro' }, T + MIN); // same IP and browser
+    recordHit(db, { kind: 'view' }, { ...who, userId: 'u9', plan: 'pro' }, T + 2 * MIN); // upgraded today
+    expect(visitorReport(db, day).now).toEqual({ views: 4, visitors: 3, guests: 1, members: 2 });
+    expect(visitorReport(db, day).activeByPlan).toEqual({ free: 0, pro: 2, enterprise: 0 });
+    recordHit(db, { kind: 'view' }, who, T + 86_400_000);
+    recordHit(db, { kind: 'view' }, { ...who, userId: 'u9', plan: 'pro' }, T + 86_400_000);
+    const salts = db.prepare('SELECT day FROM analytics_salt').all() as { day: string }[];
+    expect(salts.map((s) => s.day)).toEqual(['2026-10-18']);
+    // A guest gets a new key each day; an account is still one member over both days.
+    const both = visitorReport(db, { from: '2026-10-17', to: '2026-10-18' }).now;
+    expect(both).toMatchObject({ guests: 2, members: 2 });
+  });
+
+  it('counts registrations per Paris day', async () => {
+    const db = await setup();
+    const insert = db.prepare(
+      "INSERT INTO user (id, name, email, emailVerified, createdAt, updatedAt, plan) VALUES (?, 'n', ?, 1, ?, ?, ?)",
+    );
+    const add = (id: string, iso: string, plan = 'free') => insert.run(id, `${id}@x.test`, iso, iso, plan);
+    add('a', '2026-10-16T21:59:00.000Z'); // 23:59 on the 16th in Paris
+    add('b', '2026-10-16T22:00:00.000Z'); // 00:00 on the 17th in Paris
+    add('c', '2026-10-17T08:00:00.000Z', 'pro');
+    const r = visitorReport(db, day);
+    expect(r.newAccounts).toBe(2);
+    expect(r.newAccountsPrev).toBe(1);
+    expect(r.accounts).toBe(3);
+    expect(r.accountsByPlan).toEqual({ free: 2, pro: 1, enterprise: 0 });
+  });
+});
+
+describe('tool runs', () => {
+  it('separates ok, failed and retries, ignores resent beacons and segments by plan', async () => {
+    const db = await setup();
+    const g = guest();
+    recordHit(db, run('compress-pdf', 'error'), g, T);
+    recordHit(db, run('compress-pdf', 'ok'), g, T + 2 * MIN); // retry after a failure
+    recordHit(db, run('compress-pdf', 'ok'), g, T + 20 * MIN); // not a retry: last failure > 10 min ago
+    const resent = run('merge-pdf');
+    recordHit(db, resent, member('u1', 'free'), T);
+    recordHit(db, resent, member('u1', 'free'), T + 1000); // same id → ignored
+    recordHit(db, run('merge-pdf'), member('u2', 'pro', '192.0.2.9'), T);
+    recordHit(db, run('merge-pdf'), member('u2', 'pro', '192.0.2.9'), T + MIN);
+    const r = toolReport(db, day);
+    expect(r.ok).toBe(5);
+    expect(r.failed).toBe(1);
+    expect(r.retries).toBe(1);
+    expect(r.bySegment).toEqual({ guest: 2, free: 1, pro: 2, enterprise: 0 });
+    expect(r.tools.map((t) => t.tool)).toEqual(['merge-pdf', 'compress-pdf']);
+    expect(r.tools[0]).toMatchObject({ ok: 3, failed: 0, visitors: 2, members: 2, prevOk: 0 });
+    expect(r.tools[1]).toMatchObject({ ok: 2, failed: 1, retries: 1, visitors: 1, members: 0 });
+    expect(r.daily.ok).toEqual([{ day: '2026-10-17', value: 5 }]);
+    expect(r.daily.failed).toEqual([{ day: '2026-10-17', value: 1 }]);
+    expect(topTool(db, day)).toEqual({ tool: 'merge-pdf', ok: 3 });
+    // A run counts the visitor (tab left open) but is not a page view.
+    expect(visitorReport(db, day).now.views).toBe(0);
+  });
+
+  it('compares with the previous period and builds weekly trends', async () => {
+    const db = await setup();
+    const D = 86_400_000;
+    recordHit(db, run('split-pdf'), guest(), T - D);
+    recordHit(db, run('split-pdf'), guest(), T - D + MIN);
+    recordHit(db, run('split-pdf'), guest(), T);
+    const r = toolReport(db, day);
+    expect(r.tools[0]).toMatchObject({ tool: 'split-pdf', ok: 1, prevOk: 2 });
+    expect(r.prevOk).toBe(2);
+    expect(topTool(db, { from: '2026-10-18', to: '2026-10-18' })).toBeNull();
+    // 2026-10-17 is a Saturday: its week starts Monday 2026-10-12.
+    const weekly = weeklyTrend(db, '2026-10-17', 2);
+    expect(weekly.runs).toEqual([
+      { day: '2026-10-05', value: 0 },
+      { day: '2026-10-12', value: 3 },
+    ]);
+    expect(weekly.visitors.at(-1)?.value).toBe(2); // one browser, two days → two visitor-days
+  });
+
+  it('reports from indexes and stays fast with many rows', async () => {
+    const db = await setup();
+    const insert = db.prepare(
+      "INSERT INTO tool_run (id, at, day, tool, outcome, retry, visitor, user_id, plan) VALUES (?, 0, ?, ?, 'ok', 0, ?, NULL, NULL)",
+    );
+    const tools = ['merge-pdf', 'split-pdf', 'compress-pdf', 'ocr-pdf', 'pdf-to-word'];
+    db.exec('BEGIN');
+    for (let i = 0; i < 60_000; i++)
+      insert.run(
+        `r${i}`,
+        `2026-${String(1 + (i % 9)).padStart(2, '0')}-1${i % 10}`,
+        tools[i % 5],
+        `v${i % 3000}`,
+      );
+    db.exec('COMMIT');
+    const plan = (sql: string) =>
+      (db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all('2026-10-11', '2026-10-17') as { detail: string }[])
+        .map((r) => r.detail)
+        .join(' | ');
+    expect(
+      plan("SELECT tool, SUM(outcome = 'ok') FROM tool_run WHERE day BETWEEN ? AND ? GROUP BY tool"),
+    ).toMatch(/tool_run_day/);
+    expect(plan('SELECT COUNT(*) FROM visitor_day WHERE day BETWEEN ? AND ?')).toMatch(/PRIMARY KEY|USING/);
+    const started = performance.now();
+    toolReport(db, { from: '2026-01-01', to: '2026-09-30' });
+    expect(performance.now() - started).toBeLessThan(1500);
+  });
+});

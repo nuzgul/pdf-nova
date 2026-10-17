@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { reportToolRun, ToolRunContext } from '@/features/analytics/beacon';
 import { useI18n } from '@/i18n/client';
 import { errorText } from '@/i18n/errors';
 import { useScopedMessages } from '@/i18n/workspace';
@@ -25,6 +26,7 @@ export function useTask<R>() {
   const errors = useScopedMessages('errors');
   const [state, setState] = useState<TaskState<R>>({ status: 'idle' });
   const runId = useRef(0);
+  const tool = useContext(ToolRunContext);
 
   const controller = useRef<AbortController | null>(null);
 
@@ -51,7 +53,10 @@ export function useTask<R>() {
       try {
         const result = await job(step, abort.signal);
         if (abort.signal.aborted) return undefined;
-        if (runId.current === id) setState({ status: 'done', result });
+        if (runId.current === id) {
+          setState({ status: 'done', result });
+          reportToolRun(tool, 'ok');
+        }
         return result;
       } catch (err) {
         if (abort.signal.aborted || (err instanceof PdfTaskError && err.code === 'CANCELLED'))
@@ -60,13 +65,16 @@ export function useTask<R>() {
           err instanceof PdfTaskError || err instanceof PageRangeError || err instanceof UserFacingError
             ? errorText(err, errors, locale)
             : genericError;
-        if (runId.current === id) setState({ status: 'error', message });
+        if (runId.current === id) {
+          setState({ status: 'error', message });
+          reportToolRun(tool, 'error');
+        }
         return undefined;
       } finally {
         if (controller.current === abort) controller.current = null;
       }
     },
-    [preparing, genericError, errors, locale],
+    [preparing, genericError, errors, locale, tool],
   );
 
   const reset = useCallback(() => {

@@ -16,6 +16,7 @@ import { CheckboxSetting, Segmented } from '@/features/workspace/Settings';
 import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
+import { reportToolRun } from '@/features/analytics/beacon';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
@@ -53,12 +54,20 @@ export default function PdfToTextWorkspace({ slug, accept }: WorkspaceProps) {
     if (!file || file.status !== 'ready') return;
     let cancelled = false;
     extractPageTexts(file.file, (done, total) => !cancelled && setProgress({ done, total }))
-      .then((p) => !cancelled && setPages(p))
-      .catch(() => !cancelled && setFailed(true));
+      .then((p) => {
+        if (cancelled) return;
+        setPages(p);
+        reportToolRun(slug, 'ok');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setFailed(true);
+        reportToolRun(slug, 'error');
+      });
     return () => {
       cancelled = true;
     };
-  }, [file]);
+  }, [file, slug]);
 
   const output = useMemo(
     () =>

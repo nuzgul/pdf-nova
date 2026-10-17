@@ -10,6 +10,7 @@ import { getMessages } from '@/i18n/server';
 import '../globals.css';
 import { DocumentSessionGuard } from '@/components/DocumentSessionGuard';
 import { PreviewBar } from '@/features/content/PreviewBar';
+import { PageViewBeacon } from '@/features/analytics/beacon';
 
 /**
  * Site typefaces (self-hosted from src/styles/fonts/home, latin subset, OFL):
@@ -101,6 +102,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
         {/* English strings ship with the client components; other locales send their client namespace. */}
         <I18nProvider locale={lang} messages={lang === 'en' ? undefined : m.client}>
           <DocumentSessionGuard />
+          <PageViewBeacon />
           {children}
           <PreviewBar />
         </I18nProvider>

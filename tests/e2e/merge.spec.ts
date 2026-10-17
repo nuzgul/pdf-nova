@@ -8,6 +8,8 @@ test.describe('Merge PDF', () => {
     page.on('request', (req) => {
       // Antivirus web filters (Kaspersky) inject a page script that posts to their own host.
       if (new URL(req.url()).hostname.endsWith('kaspersky-labs.com')) return;
+      // The analytics beacon carries no file data (analytics.spec.ts checks its body).
+      if (new URL(req.url()).pathname.endsWith('/api/analytics')) return;
       if (req.method() === 'POST' || req.method() === 'PUT') uploads.push(req.url());
     });
 

@@ -14,6 +14,7 @@ import { ensureBillingSchema } from '../billing/schema';
 import { ensureSupportSchema } from '../support/schema';
 import { ensureAdsSchema } from '../ads/ads';
 import { ensureContentSchema } from '../content/schema';
+import { ensureAnalyticsSchema } from '../analytics/analytics';
 
 /** Whether accounts are on in this deployment, and why not. Cheap; reads environment variables only. */
 export function getAuthStatus(): AuthStatus {
@@ -42,6 +43,7 @@ export async function createMigratedAuth(
   ensureSupportSchema(db);
   ensureAdsSchema(db);
   ensureContentSchema(db);
+  ensureAnalyticsSchema(db);
   return betterAuth(options);
 }
 

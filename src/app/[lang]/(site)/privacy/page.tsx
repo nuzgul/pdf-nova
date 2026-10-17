@@ -237,7 +237,8 @@ const sections: LegalSection[] = [
         <p>
           Apart from the advertising cookies Google may set for free-plan visitors (see &ldquo;Advertising
           (website)&rdquo;, with consent where required), the website uses no analytics cookies and no other
-          third-party trackers. It uses only:
+          third-party trackers (its own usage statistics are cookieless, see &ldquo;Technical data and
+          logs&rdquo;). It uses only:
         </p>
         <ul>
           <li>
@@ -261,13 +262,26 @@ const sections: LegalSection[] = [
     id: 'technical',
     title: 'Technical data and logs',
     body: (
-      <p>
-        Like any online service, our servers receive your IP address and basic request information (time,
-        address requested, browser or app version, result). We use it to deliver the service, limit abuse (for
-        example per-IP rate limits) and fix errors, and keep it only for a short time. We never log document
-        contents, extracted text, file names, passwords or AI questions and answers. The Android app contains
-        no analytics or crash-reporting SDK.
-      </p>
+      <>
+        <p>
+          Like any online service, our servers receive your IP address and basic request information (time,
+          address requested, browser or app version, result). We use it to deliver the service, limit abuse
+          (for example per-IP rate limits) and fix errors, and keep it only for a short time. We never log
+          document contents, extracted text, file names, passwords or AI questions and answers. The Android app
+          contains no analytics or crash-reporting SDK.
+        </p>
+        <p>
+          <strong>Website usage statistics.</strong> To know how many people visit pdf-nova.com and which tools
+          are used, the website sends our own server a short notice when a page is opened and when a tool
+          finishes a task (the tool&rsquo;s name and whether it worked). It contains nothing about your files: no
+          names, contents, text, sizes or settings. No cookie or browser storage is used and no third party is
+          involved. For visitors without an account, the server turns the IP address and browser version into a
+          random code that changes every day (the key is deleted at midnight) and does not store the address
+          itself; for signed-in users the statistic is linked to the account and its plan. Only aggregated
+          figures are shown to our administrators. If your browser sends Global Privacy Control or Do Not Track,
+          nothing is recorded.
+        </p>
+      </>
     ),
   },
   {
@@ -335,7 +349,10 @@ const sections: LegalSection[] = [
         <li>
           To send content to cloud AI or conversion, and for personalised ads where required (your consent).
         </li>
-        <li>For security, fraud prevention and fixing errors (our legitimate interests).</li>
+        <li>
+          For security, fraud prevention, fixing errors and aggregated website usage statistics (our legitimate
+          interests).
+        </li>
         <li>To keep records the law requires (legal obligation).</li>
       </ul>
     ),
@@ -353,6 +370,7 @@ const sections: LegalSection[] = [
         </li>
         <li>Rewarded-ad confirmations: as long as needed to prevent reward fraud.</li>
         <li>Server logs: a short time, for security and troubleshooting.</li>
+        <li>Website usage statistics: up to 13 months, then deleted.</li>
       </ul>
     ),
   },

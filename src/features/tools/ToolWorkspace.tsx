@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { withBasePath } from '@/config/base-path';
+import { ToolRunContext } from '@/features/analytics/beacon';
 import type { WorkspaceMessages } from '@/i18n/messages/en/workspaces';
 import { WorkspaceMessagesProvider } from '@/i18n/workspace';
 import { recordToolVisit } from '@/lib/preferences/recent-tools';
@@ -130,9 +131,11 @@ export function ToolWorkspace({
           </p>
         </div>
       ) : (
-        <ToolIdentityContext value={identity}>
-          <Workspace {...props} />
-        </ToolIdentityContext>
+        <ToolRunContext value={props.slug}>
+          <ToolIdentityContext value={identity}>
+            <Workspace {...props} />
+          </ToolIdentityContext>
+        </ToolRunContext>
       )}
     </WorkspaceMessagesProvider>
   );

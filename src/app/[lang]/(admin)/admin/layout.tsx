@@ -109,10 +109,10 @@ export default async function AdminLayout({
             </span>
             <span className="hidden sm:inline">Changes here affect the live site and are audited.</span>
           </span>
-          <span className="flex items-center gap-3">
+          <span className="flex min-w-0 items-center gap-3">
             <ThemeToggle />
-            <span className="text-end text-label-md">
-              <span className="block text-on-surface">{admin.email}</span>
+            <span className="min-w-0 text-end text-label-md">
+              <span className="block truncate text-on-surface">{admin.email}</span>
               <span className="block text-label-sm text-on-surface-variant">{ROLE_LABELS[admin.role]}</span>
             </span>
             <Link

@@ -208,7 +208,11 @@ function watchOwnUploads(page: Page) {
   const own: string[] = [];
   page.on('request', (request) => {
     const url = new URL(request.url());
-    if (url.host === new URL(page.url() || 'http://x').host && ['POST', 'PUT'].includes(request.method()))
+    if (
+      url.host === new URL(page.url() || 'http://x').host &&
+      ['POST', 'PUT'].includes(request.method()) &&
+      !url.pathname.endsWith('/api/analytics') // no file data (analytics.spec.ts checks its body)
+    )
       own.push(`${request.method()} ${url.pathname}`);
   });
   return own;

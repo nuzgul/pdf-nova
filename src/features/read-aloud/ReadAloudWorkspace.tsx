@@ -21,6 +21,7 @@ import { SelectSetting } from '@/features/workspace/Settings';
 import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
+import { reportToolRun } from '@/features/analytics/beacon';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
@@ -119,12 +120,20 @@ export default function ReadAloudWorkspace({ slug, accept }: WorkspaceProps) {
     let cancelled = false;
     const source = file.file;
     extractPageTexts(source, (done, total) => !cancelled && setProgress({ done, total }))
-      .then((pages) => !cancelled && setLoaded({ source, plan: readingPlan(pages) }))
-      .catch(() => !cancelled && setFailedFor(source));
+      .then((pages) => {
+        if (cancelled) return;
+        setLoaded({ source, plan: readingPlan(pages) });
+        reportToolRun(slug, 'ok');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setFailedFor(source);
+        reportToolRun(slug, 'error');
+      });
     return () => {
       cancelled = true;
     };
-  }, [file]);
+  }, [file, slug]);
 
   // Voice choices: languages first, then the voices of that language (local voices before online ones).
   const languages = useMemo(

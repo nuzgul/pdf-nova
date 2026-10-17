@@ -48,7 +48,11 @@ export function Card({
 }) {
   return (
     <section
-      className={cn('rounded-xl border border-hairline bg-surface-container-lowest p-4 shadow-sm', className)}
+      className={cn(
+        // min-w-0: inside a grid, a wide table scrolls in its own box instead of widening the page.
+        'min-w-0 rounded-xl border border-hairline bg-surface-container-lowest p-4 shadow-sm',
+        className,
+      )}
     >
       {(title || actions) && (
         <div className="mb-3 flex items-center justify-between gap-2">

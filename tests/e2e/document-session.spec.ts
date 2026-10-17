@@ -335,7 +335,13 @@ test('every tool opens empty and asks for a file, even after another tool had a 
   test.setTimeout(180000);
   let uploads = 0;
   page.on('request', (request) => {
-    if (request.method() === 'POST' && request.url().includes('/api/')) uploads++;
+    // The analytics beacon carries no file data (analytics.spec.ts checks its body).
+    if (
+      request.method() === 'POST' &&
+      request.url().includes('/api/') &&
+      !request.url().includes('/api/analytics')
+    )
+      uploads++;
   });
   for (const slug of [
     'merge-pdf',
