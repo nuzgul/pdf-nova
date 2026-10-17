@@ -1,8 +1,11 @@
+import { getAdminText } from '@/features/admin/i18n';
+
 /** Shown while the analytics queries run (date filters re-render the page on the server). */
-export default function Loading() {
+export default async function Loading() {
+  const { t } = await getAdminText('admin-analytics');
   return (
     <div role="status" aria-live="polite" className="animate-pulse">
-      <span className="sr-only">Loading analytics…</span>
+      <span className="sr-only">{t.loading}</span>
       <div className="mb-5 h-8 w-48 rounded-md bg-surface-container-high" />
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }, (_, i) => (

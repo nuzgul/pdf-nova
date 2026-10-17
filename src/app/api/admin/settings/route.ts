@@ -1,3 +1,4 @@
+import { adminError, AdminMessageError } from '@/services/admin/errors';
 import { adminRoute, audit, badRequest, readJson, requirePermission } from '@/services/admin/guard';
 import type { Permission } from '@/services/admin/rbac';
 import { getTool } from '@/features/tools/registry';
@@ -36,7 +37,7 @@ function mapValue(key: SettingKey, body: Record<string, unknown>, current: SiteS
   if (key === 'disabledTools') {
     const next = { ...current.disabledTools };
     const slug = String(body.slug ?? '');
-    if (!getTool(slug)) badRequest('Unknown tool.');
+    if (!getTool(slug)) badRequest('unknownTool');
     if (body.op === 'clear') delete next[slug];
     else next[slug] = String(body.message ?? '');
     return next;
@@ -55,19 +56,19 @@ function mapValue(key: SettingKey, body: Record<string, unknown>, current: SiteS
     if (body.placement === undefined) next.enabled = enabled;
     else {
       const placement = String(body.placement) as AdPlacement;
-      if (!AD_PLACEMENTS.includes(placement)) badRequest('Unknown placement.');
+      if (!AD_PLACEMENTS.includes(placement)) badRequest('unknownPlacement');
       next.placements[placement] = { enabled, slot: String(body.slot ?? '').trim() || null };
     }
     return next;
   }
-  return badRequest('This setting has no operations.');
+  return badRequest('noOperations');
 }
 
 /** POST /api/admin/settings  { key, value } or { key, op, … } — validated, audited with a before/after summary. */
 export const POST = adminRoute('overview.read', async (request, admin) => {
   const body = await readJson(request);
   const key = body.key as SettingKey;
-  if (!SETTING_KEYS.includes(key)) badRequest('Unknown setting.');
+  if (!SETTING_KEYS.includes(key)) badRequest('unknownSetting');
   requirePermission(admin, NEEDS[key], key);
   const value =
     body.op === 'set' || body.op === 'clear' ? mapValue(key, body, readSettings(admin.db)) : body.value;
@@ -75,7 +76,8 @@ export const POST = adminRoute('overview.read', async (request, admin) => {
   try {
     change = writeSetting(admin.db, key, value, admin.userId);
   } catch (error) {
-    return badRequest(error instanceof Error ? error.message : 'Invalid value.');
+    if (error instanceof AdminMessageError) throw adminError('BAD_REQUEST', error.key, error.params);
+    return badRequest('invalidValue');
   }
   const show = (v: unknown) => JSON.stringify(v).slice(0, 400);
   audit(

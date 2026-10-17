@@ -134,14 +134,17 @@ const admin: DeepPartial<WorkspaceMessages['admin']> = {
     // {total} total · peak {peak}/day
     chartTotal: '{total} إجمالًا · الذروة {peak} في اليوم',
     results: {
-      // {count} results
+      // zero: {count} results
       zero: '{count} نتيجة',
-      // {count} result
+      // one: {count} result
       one: 'نتيجة واحدة',
+      // two: {count} results
       two: 'نتيجتان',
+      // few: {count} results
       few: '{count} نتائج',
+      // many: {count} results
       many: '{count} نتيجة',
-      // {count} results
+      // other: {count} results
       other: '{count} نتيجة',
     },
     // page {page} of {pages}

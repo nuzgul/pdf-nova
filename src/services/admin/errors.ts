@@ -10,7 +10,7 @@ import { ApiError, type ApiErrorCode } from '@/services/api/errors';
  */
 export type AdminErrorKey = keyof (typeof en)['admin'];
 
-export const englishAdminError = (key: AdminErrorKey, params?: ErrorParams): string =>
+const englishAdminError = (key: AdminErrorKey, params?: ErrorParams): string =>
   renderError(en, `admin.${key}`, params, 'en') ?? key;
 
 export function adminError(code: ApiErrorCode, key: AdminErrorKey, params?: ErrorParams): ApiError {

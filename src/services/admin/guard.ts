@@ -1,12 +1,14 @@
 import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
 import { getServerEnv } from '@/lib/env';
-import { ApiError, apiRoute } from '@/services/api/errors';
+import { apiRoute } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
 import { getAppDatabase } from '@/services/auth/instance';
 import { readSession, type AccountSession } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
 import { writeAudit } from './audit';
+import { adminError, type AdminErrorKey } from './errors';
+import type { ErrorParams } from '@/i18n/errors';
 import { can, isAdminRole, type AdminRole, type Permission } from './rbac';
 
 /** A signed-in, authorized administrator for one request. */
@@ -85,8 +87,6 @@ export async function getAdminGate(headers: Headers): Promise<AdminGate> {
   };
 }
 
-const text = (message: string) => ({ text: message });
-
 /**
  * Wraps an /api/admin route: rate limit, same-origin check on every state-changing method, authenticated
  * admin with MFA, and the route's permission. Refusals of a signed-in admin are written to the audit log.
@@ -99,11 +99,10 @@ export function adminRoute<Args extends unknown[]>(
     assertRateLimit(request, 'admin');
     if (request.method !== 'GET' && request.method !== 'HEAD') assertSameOrigin(request);
     const gate = await getAdminGate(request.headers);
-    if (gate.state === 'accounts-off') throw new ApiError('NOT_CONFIGURED', text('Accounts are not set up.'));
-    if (gate.state === 'signed-out') throw new ApiError('UNAUTHORIZED', text('Sign in first.'));
-    if (gate.state === 'needs-2fa')
-      throw new ApiError('FORBIDDEN', text('Turn on two-factor sign-in to use the admin dashboard.'));
-    if (gate.state === 'denied') throw new ApiError('FORBIDDEN', text('Access denied.'));
+    if (gate.state === 'accounts-off') throw adminError('NOT_CONFIGURED', 'accountsOff');
+    if (gate.state === 'signed-out') throw adminError('UNAUTHORIZED', 'signIn');
+    if (gate.state === 'needs-2fa') throw adminError('FORBIDDEN', 'needs2fa');
+    if (gate.state === 'denied') throw adminError('FORBIDDEN', 'denied');
     const { admin } = gate;
     if (!can(admin.role, permission)) {
       writeAudit(admin.db, {
@@ -113,7 +112,7 @@ export function adminRoute<Args extends unknown[]>(
         result: 'denied',
         summary: `${request.method} ${new URL(request.url).pathname}`,
       });
-      throw new ApiError('FORBIDDEN', text('Your admin role does not allow this.'));
+      throw adminError('FORBIDDEN', 'roleNotAllowed');
     }
     return handler(request, admin, ...args);
   });
@@ -122,20 +121,20 @@ export function adminRoute<Args extends unknown[]>(
 /** Reads a JSON object body (admin routes take small JSON bodies only). */
 export async function readJson(request: Request, maxBytes = 64 * 1024): Promise<Record<string, unknown>> {
   if (Number(request.headers.get('content-length') ?? 0) > maxBytes)
-    throw new ApiError('PAYLOAD_TOO_LARGE', text('Request too large.'));
+    throw adminError('PAYLOAD_TOO_LARGE', 'tooLarge');
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    throw new ApiError('BAD_REQUEST', text('Expected JSON.'));
+    throw adminError('BAD_REQUEST', 'expectedJson');
   }
   if (!body || typeof body !== 'object' || Array.isArray(body))
-    throw new ApiError('BAD_REQUEST', text('Expected a JSON object.'));
+    throw adminError('BAD_REQUEST', 'expectedObject');
   return body as Record<string, unknown>;
 }
 
-export function badRequest(message: string): never {
-  throw new ApiError('BAD_REQUEST', text(message));
+export function badRequest(key: AdminErrorKey, params?: ErrorParams): never {
+  throw adminError('BAD_REQUEST', key, params);
 }
 
 /** A second permission check inside a route (for routes whose actions need different permissions). */
@@ -148,7 +147,7 @@ export function requirePermission(admin: AdminContext, permission: Permission, t
     targetId: target,
     result: 'denied',
   });
-  throw new ApiError('FORBIDDEN', text('Your admin role does not allow this.'));
+  throw adminError('FORBIDDEN', 'roleNotAllowed');
 }
 
 /** Writes an audit entry for a successful admin action by `admin`. */

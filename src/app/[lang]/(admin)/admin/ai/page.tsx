@@ -1,22 +1,11 @@
 import Link from '@/i18n/Link';
+import { getLocalizedTools } from '@/i18n/dictionaries';
+import { fmt } from '@/i18n/format';
 import { PLAN_ORDER, PLANS } from '@/lib/entitlements/plans';
-import { getTool } from '@/features/tools/registry';
 import { ActionButton, ActionForm } from '@/features/admin/AdminActions';
+import { getAdminText } from '@/features/admin/i18n';
 import { adminPage } from '@/features/admin/server';
-import {
-  Badge,
-  BarChart,
-  Card,
-  fmtMs,
-  fmtNum,
-  fmtUsd,
-  NoAccess,
-  PageHeader,
-  RangeTabs,
-  Stat,
-  Table,
-  Td,
-} from '@/features/admin/ui';
+import { Badge, BarChart, Card, NoAccess, PageHeader, RangeTabs, Stat, Table, Td } from '@/features/admin/ui';
 import { estimateCost, parseRange, RANGES, topAiUsers, usageMetrics } from '@/services/admin/metrics';
 import { can } from '@/services/admin/rbac';
 import { readSettings } from '@/services/admin/settings';
@@ -27,6 +16,8 @@ const SETTINGS = '/api/admin/settings';
 export default async function AdminAi({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const admin = await adminPage('ai.read');
   if (!admin) return <NoAccess />;
+  const { t, f, locale } = await getAdminText('admin-ops');
+  const tools = await getLocalizedTools(locale);
   const range = parseRange((await searchParams).range);
   const days = RANGES[range];
   const usage = usageMetrics(admin.db, days, ['ai']);
@@ -45,65 +36,64 @@ export default async function AdminAi({ searchParams }: { searchParams: Promise<
   return (
     <>
       <PageHeader
-        title="AI & APIs"
-        intro="Requests and tokens are measured on every AI call (provider-reported token counts). Costs are estimates from the prices you set below; the provider's invoice is the authority."
+        title={t.ai.title}
+        intro={t.ai.intro}
         actions={<RangeTabs path="/admin/ai" current={range} />}
       />
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Requests" value={fmtNum(usage.requests)} hint={`${fmtNum(usage.errors)} failed`} />
         <Stat
-          label="Tokens in / out"
-          value={`${fmtNum(usage.inputTokens)} / ${fmtNum(usage.outputTokens)}`}
+          label={t.ai.stats.requests}
+          value={f.num(usage.requests)}
+          hint={fmt(t.ai.stats.failed, { count: f.num(usage.errors) })}
         />
-        <Stat label="Avg duration" value={fmtMs(usage.avgMs)} />
         <Stat
-          label="Estimated cost"
-          value={fmtUsd(totalCost)}
-          hint={priced.length < costs.length ? 'Some models have no price set' : 'From your price table'}
+          label={t.ai.stats.tokens}
+          value={<bdi>{`${f.num(usage.inputTokens)} / ${f.num(usage.outputTokens)}`}</bdi>}
+        />
+        <Stat label={t.ai.stats.avgDuration} value={f.ms(usage.avgMs)} />
+        <Stat
+          label={t.ai.stats.estimatedCost}
+          value={f.usd(totalCost)}
+          hint={priced.length < costs.length ? t.ai.stats.someUnpriced : t.ai.stats.fromPriceTable}
         />
       </div>
       <div className="mb-4 grid gap-3 lg:grid-cols-3">
-        <Card title="Requests per day (errors in red)" className="lg:col-span-2">
-          <BarChart data={usage.daily} secondary={usage.dailyErrors} label="AI requests" />
+        <Card title={t.ai.daily.title} className="lg:col-span-2">
+          <BarChart data={usage.daily} secondary={usage.dailyErrors} label={t.ai.daily.chartLabel} />
         </Card>
-        <Card title="Engine">
+        <Card title={t.ai.engine.title}>
           {engine.provider ? (
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-sm">
-              <dt className="text-on-surface-variant">Provider</dt>
+              <dt className="text-on-surface-variant">{t.ai.engine.provider}</dt>
               <dd>{engine.provider === 'groq' ? 'Groq' : 'Anthropic (Claude)'}</dd>
-              <dt className="text-on-surface-variant">Document tools</dt>
-              <dd className="break-all">{engine.documentModel}</dd>
-              <dt className="text-on-surface-variant">Translate</dt>
-              <dd className="break-all">{engine.translateModel}</dd>
-              <dt className="text-on-surface-variant">Status</dt>
+              <dt className="text-on-surface-variant">{t.ai.engine.documentTools}</dt>
+              <dd className="break-all">
+                <bdi>{engine.documentModel}</bdi>
+              </dd>
+              <dt className="text-on-surface-variant">{t.ai.engine.translate}</dt>
+              <dd className="break-all">
+                <bdi>{engine.translateModel}</bdi>
+              </dd>
+              <dt className="text-on-surface-variant">{t.ai.engine.status}</dt>
               <dd>
                 {settings.aiEnabled ? (
-                  <Badge tone="ok">Enabled</Badge>
+                  <Badge tone="ok">{t.ai.engine.enabled}</Badge>
                 ) : (
-                  <Badge tone="bad">Switched off</Badge>
+                  <Badge tone="bad">{t.ai.engine.switchedOff}</Badge>
                 )}
               </dd>
             </dl>
           ) : (
-            <p className="text-body-sm">
-              No AI key is configured on the server (ANTHROPIC_API_KEY or GROQ_API_KEY).
-            </p>
+            <p className="text-body-sm">{t.ai.engine.noKey}</p>
           )}
-          <p className="mt-2 text-label-sm text-on-surface-variant">
-            Provider and model come from the server .env (Claude when ANTHROPIC_API_KEY is set, otherwise
-            Groq). Keys are never shown or sent to the browser; changing them is a server change.
-          </p>
+          <p className="mt-2 text-label-sm text-on-surface-variant">{t.ai.engine.note}</p>
           {write && (
             <div className="mt-3">
               <ActionButton
                 endpoint={SETTINGS}
                 body={{ key: 'aiEnabled', value: !settings.aiEnabled }}
-                label={settings.aiEnabled ? 'Emergency: switch AI off' : 'Switch AI back on'}
-                confirm={
-                  settings.aiEnabled
-                    ? 'Switch every AI tool off now? Visitors see "temporarily unavailable" until you switch it back on.'
-                    : 'Switch the AI tools back on?'
-                }
+                label={settings.aiEnabled ? t.ai.engine.switchOff : t.ai.engine.switchOn}
+                confirm={settings.aiEnabled ? t.ai.engine.confirmOff : t.ai.engine.confirmOn}
                 tone={settings.aiEnabled ? 'danger' : 'primary'}
               />
             </div>
@@ -111,89 +101,110 @@ export default async function AdminAi({ searchParams }: { searchParams: Promise<
         </Card>
       </div>
       <div className="mb-4 grid gap-3 lg:grid-cols-2">
-        <Card title="By model">
+        <Card title={t.ai.byModel.title}>
           <Table
-            head={['Model', 'Requests', 'Errors', 'Tokens in', 'Tokens out', 'Est. cost']}
-            empty="No AI requests in this range."
+            head={[
+              t.ai.byModel.head.model,
+              t.ai.byModel.head.requests,
+              t.ai.byModel.head.errors,
+              t.ai.byModel.head.tokensIn,
+              t.ai.byModel.head.tokensOut,
+              t.ai.byModel.head.cost,
+            ]}
+            empty={t.ai.byModel.empty}
           >
             {costs.map((m) => (
               <tr key={`${m.provider}/${m.model}`}>
                 <Td className="break-all">
-                  {m.model || '—'}
+                  <bdi>{m.model || '—'}</bdi>
                   <span className="block text-label-sm text-on-surface-variant">{m.provider}</span>
                 </Td>
-                <Td>{fmtNum(m.n)}</Td>
-                <Td>{fmtNum(m.errors)}</Td>
-                <Td>{fmtNum(m.inTok)}</Td>
-                <Td>{fmtNum(m.outTok)}</Td>
-                <Td>{fmtUsd(m.cost)}</Td>
+                <Td>{f.num(m.n)}</Td>
+                <Td>{f.num(m.errors)}</Td>
+                <Td>{f.num(m.inTok)}</Td>
+                <Td>{f.num(m.outTok)}</Td>
+                <Td>{f.usd(m.cost)}</Td>
               </tr>
             ))}
           </Table>
         </Card>
-        <Card title="By tool">
-          <Table head={['Tool', 'Requests', 'Errors', 'Avg']} empty="No AI requests in this range.">
-            {usage.byTool.map((t) => (
-              <tr key={t.tool}>
-                <Td>{getTool(t.tool)?.name ?? t.tool}</Td>
-                <Td>{fmtNum(t.n)}</Td>
-                <Td>{fmtNum(t.errors)}</Td>
-                <Td>{fmtMs(t.avgMs)}</Td>
+        <Card title={t.ai.byTool.title}>
+          <Table
+            head={[
+              t.ai.byTool.head.tool,
+              t.ai.byTool.head.requests,
+              t.ai.byTool.head.errors,
+              t.ai.byTool.head.avg,
+            ]}
+            empty={t.ai.byTool.empty}
+          >
+            {usage.byTool.map((row) => (
+              <tr key={row.tool}>
+                <Td>{tools.get(row.tool)?.name ?? row.tool}</Td>
+                <Td>{f.num(row.n)}</Td>
+                <Td>{f.num(row.errors)}</Td>
+                <Td>{f.ms(row.avgMs)}</Td>
               </tr>
             ))}
           </Table>
           {usage.errorCodes.length > 0 && (
             <p className="mt-2 text-label-sm text-on-surface-variant">
-              Errors: {usage.errorCodes.map((e) => `${e.code} ${e.n}`).join(' · ')}
+              {fmt(t.ai.byTool.errors, {
+                codes: usage.errorCodes.map((e) => `${e.code} ${f.num(e.n)}`).join(' · '),
+              })}
             </p>
           )}
         </Card>
       </div>
       <div className="mb-4 grid gap-3 lg:grid-cols-2">
-        <Card title="Top accounts by AI requests">
-          <Table head={['Account', 'Requests', 'Tokens']} empty="No signed-in AI usage in this range.">
+        <Card title={t.ai.topAccounts.title}>
+          <Table
+            head={[
+              t.ai.topAccounts.head.account,
+              t.ai.topAccounts.head.requests,
+              t.ai.topAccounts.head.tokens,
+            ]}
+            empty={t.ai.topAccounts.empty}
+          >
             {topAiUsers(admin.db, days).map((u) => (
               <tr key={u.userId}>
                 <Td>
                   <Link href={`/admin/users/${u.userId}`} className="text-primary hover:underline">
-                    {u.email ?? 'deleted account'}
+                    {u.email ? <bdi>{u.email}</bdi> : t.ai.topAccounts.deleted}
                   </Link>
                 </Td>
-                <Td>{fmtNum(u.n)}</Td>
-                <Td>{fmtNum(u.tokens)}</Td>
+                <Td>{f.num(u.n)}</Td>
+                <Td>{f.num(u.tokens)}</Td>
               </tr>
             ))}
           </Table>
         </Card>
-        <Card title="Quotas">
-          <Table head={['Plan', 'AI requests per day']}>
+        <Card title={t.ai.quotas.title}>
+          <Table head={[t.ai.quotas.head.plan, t.ai.quotas.head.requests]}>
             {PLAN_ORDER.map((p) => (
               <tr key={p}>
-                <Td>{PLANS[p].name}</Td>
+                <Td>{t.plans[p]}</Td>
                 <Td>
                   {PLANS[p].limits.aiDailyRequests === null
-                    ? 'Fair use'
+                    ? t.ai.quotas.fairUse
                     : PLANS[p].limits.aiDailyRequests === 0
-                      ? 'No AI (Pro feature)'
-                      : fmtNum(PLANS[p].limits.aiDailyRequests)}
+                      ? t.ai.quotas.noAi
+                      : f.num(PLANS[p].limits.aiDailyRequests)}
                 </Td>
               </tr>
             ))}
           </Table>
-          <p className="mt-2 text-label-sm text-on-surface-variant">
-            Plan quotas are part of the plan catalogue (code). The fair-use cap below applies to every
-            signed-in account on top of it, enforced by /api/ai on the server.
-          </p>
+          <p className="mt-2 text-label-sm text-on-surface-variant">{t.ai.quotas.note}</p>
           {write && (
             <div className="mt-3">
               <ActionForm
                 endpoint={SETTINGS}
                 base={{ key: 'aiDailyCapPerUser' }}
-                submit="Save cap"
+                submit={t.ai.quotas.saveCap}
                 fields={[
                   {
                     name: 'value',
-                    label: 'Fair-use cap: AI requests per account per day (empty = none)',
+                    label: t.ai.quotas.capLabel,
                     type: 'number',
                     defaultValue:
                       settings.aiDailyCapPerUser === null ? '' : String(settings.aiDailyCapPerUser),
@@ -204,19 +215,24 @@ export default async function AdminAi({ searchParams }: { searchParams: Promise<
           )}
         </Card>
       </div>
-      <Card title="Price table for cost estimates (USD per 1M tokens)">
-        <Table head={['Model', 'Input', 'Output', '']} empty="No prices set: costs are not estimated.">
+      <Card title={t.ai.prices.title}>
+        <Table
+          head={[t.ai.prices.head.model, t.ai.prices.head.input, t.ai.prices.head.output, '']}
+          empty={t.ai.prices.empty}
+        >
           {Object.entries(settings.aiPrices).map(([model, p]) => (
             <tr key={model}>
-              <Td className="break-all">{model}</Td>
-              <Td>${p.input}</Td>
-              <Td>${p.output}</Td>
+              <Td className="break-all">
+                <bdi>{model}</bdi>
+              </Td>
+              <Td>${f.num(p.input, { maximumFractionDigits: 6 })}</Td>
+              <Td>${f.num(p.output, { maximumFractionDigits: 6 })}</Td>
               <Td>
                 {write && (
                   <ActionButton
                     endpoint={SETTINGS}
                     body={{ key: 'aiPrices', op: 'clear', model }}
-                    label="Remove"
+                    label={t.ai.prices.remove}
                   />
                 )}
               </Td>
@@ -228,24 +244,33 @@ export default async function AdminAi({ searchParams }: { searchParams: Promise<
             <ActionForm
               endpoint={SETTINGS}
               base={{ key: 'aiPrices', op: 'set' }}
-              submit="Save price"
+              submit={t.ai.prices.save}
               fields={[
                 {
                   name: 'model',
-                  label: 'Model',
+                  label: t.ai.prices.model,
                   type: 'select',
                   options: models.map((m) => ({ value: m, label: m })),
                 },
-                { name: 'input', label: 'Input $/1M', type: 'number', step: '0.0001', required: true },
-                { name: 'output', label: 'Output $/1M', type: 'number', step: '0.0001', required: true },
+                {
+                  name: 'input',
+                  label: t.ai.prices.inputLabel,
+                  type: 'number',
+                  step: '0.0001',
+                  required: true,
+                },
+                {
+                  name: 'output',
+                  label: t.ai.prices.outputLabel,
+                  type: 'number',
+                  step: '0.0001',
+                  required: true,
+                },
               ]}
             />
           </div>
         )}
-        <p className="mt-2 text-label-sm text-on-surface-variant">
-          Copy prices from the provider&apos;s pricing page. A free plan (Groq free tier) costs $0 — enter 0
-          to say so.
-        </p>
+        <p className="mt-2 text-label-sm text-on-surface-variant">{t.ai.prices.note}</p>
       </Card>
     </>
   );

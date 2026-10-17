@@ -1,6 +1,8 @@
 import { ActionButton, ActionForm } from '@/features/admin/AdminActions';
+import { getAdminText } from '@/features/admin/i18n';
 import { adminPage } from '@/features/admin/server';
 import { Badge, Card, NoAccess, PageHeader } from '@/features/admin/ui';
+import { fmt } from '@/i18n/format';
 import { can } from '@/services/admin/rbac';
 import { readSettings } from '@/services/admin/settings';
 
@@ -9,71 +11,67 @@ const ENDPOINT = '/api/admin/settings';
 export default async function AdminSettings() {
   const admin = await adminPage('settings.read');
   if (!admin) return <NoAccess />;
+  const { t } = await getAdminText('admin-system');
   const settings = readSettings(admin.db);
   const write = can(admin.role, 'settings.write');
   const switches = [
     {
       key: 'registrationsOpen',
-      title: 'New sign-ups',
+      title: t.settings.signups.title,
       on: settings.registrationsOpen,
-      describe: 'New accounts (email sign-up and first social sign-in). Existing accounts always sign in.',
+      describe: t.settings.signups.describe,
     },
     {
       key: 'serverProcessingEnabled',
-      title: 'Server processing',
+      title: t.settings.serverProcessing.title,
       on: settings.serverProcessingEnabled,
-      describe:
-        'Conversions and processing that run on the server. Browser tools keep working when this is off.',
+      describe: t.settings.serverProcessing.describe,
     },
   ] as const;
   return (
     <>
-      <PageHeader
-        title="Settings"
-        intro="Site switches stored in the database and enforced by the server. Secrets (API keys, passwords) are not here: they live only in the server .env."
-      />
+      <PageHeader title={t.settings.title} intro={t.settings.intro} />
       <div className="grid gap-3 lg:grid-cols-2">
         {switches.map((s) => (
           <Card key={s.key} title={s.title}>
             <p className="mb-3 text-body-sm text-on-surface-variant">{s.describe}</p>
             <div className="flex items-center gap-3">
-              {s.on ? <Badge tone="ok">On</Badge> : <Badge tone="bad">Off</Badge>}
+              {s.on ? <Badge tone="ok">{t.settings.on}</Badge> : <Badge tone="bad">{t.settings.off}</Badge>}
               {write && (
                 <ActionButton
                   endpoint={ENDPOINT}
                   body={{ key: s.key, value: !s.on }}
-                  label={s.on ? 'Switch off' : 'Switch on'}
-                  confirm={`${s.on ? 'Switch off' : 'Switch on'} “${s.title}” on the live site?`}
+                  label={s.on ? t.settings.switchOff : t.settings.switchOn}
+                  confirm={fmt(s.on ? t.settings.confirmOff : t.settings.confirmOn, { title: s.title })}
                   tone={s.on ? 'danger' : 'primary'}
                 />
               )}
             </div>
           </Card>
         ))}
-        <Card title="Operational notice" className="lg:col-span-2">
-          <p className="mb-3 text-body-sm text-on-surface-variant">
-            A short message shown at the top of every tool page (for example planned maintenance). Leave empty
-            to hide it.
-          </p>
+        <Card title={t.settings.notice.title} className="lg:col-span-2">
+          <p className="mb-3 text-body-sm text-on-surface-variant">{t.settings.notice.describe}</p>
           {write ? (
             <ActionForm
               endpoint={ENDPOINT}
               base={{ key: 'notice' }}
-              submit="Save notice"
-              confirm="Publish this notice on every tool page?"
+              submit={t.settings.notice.submit}
+              confirm={t.settings.notice.confirm}
               fields={[
-                { name: 'value', label: 'Notice', type: 'textarea', defaultValue: settings.notice ?? '' },
+                {
+                  name: 'value',
+                  label: t.settings.notice.label,
+                  type: 'textarea',
+                  defaultValue: settings.notice ?? '',
+                },
               ]}
             />
           ) : (
-            <p className="text-body-sm">{settings.notice ?? 'No notice.'}</p>
+            <p className="text-body-sm">{settings.notice ?? t.settings.notice.none}</p>
           )}
         </Card>
       </div>
-      <p className="mt-4 text-label-sm text-on-surface-variant">
-        AI switches and the AI fair-use cap are on the AI &amp; APIs page; tool maintenance is on the PDF
-        Tools page.
-      </p>
+      <p className="mt-4 text-label-sm text-on-surface-variant">{t.settings.footer}</p>
     </>
   );
 }

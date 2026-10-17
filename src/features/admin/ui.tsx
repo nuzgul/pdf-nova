@@ -10,27 +10,6 @@ import { getAdminText } from './i18n';
  * their text and formatters from `getAdminText()` (./i18n.ts); the components here read the shared strings.
  */
 
-/** @deprecated English only — use `f.num` from getAdminText(). */
-export const fmtNum = (n: number | null | undefined) =>
-  n === null || n === undefined ? '—' : new Intl.NumberFormat('en-US').format(n);
-/** @deprecated English only — use `f.date`. */
-export const fmtDate = (value: string | number | null | undefined) =>
-  value === null || value === undefined || value === ''
-    ? '—'
-    : new Date(value).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-/** @deprecated English only — use `f.usd`. */
-export const fmtUsd = (n: number | null) => (n === null ? '—' : `$${n < 1 ? n.toFixed(4) : n.toFixed(2)}`);
-const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
-/** @deprecated English only — use `f.country`. */
-export const countryLabel = (code: string | null | undefined) => {
-  if (!code || !/^[A-Z]{2}$/.test(code)) return 'Unknown';
-  const flag = String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0)));
-  return `${flag} ${regionNames.of(code) ?? code}`;
-};
-/** @deprecated English only — use `f.ms`. */
-export const fmtMs = (ms: number | null | undefined) =>
-  ms === null || ms === undefined ? '—' : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
-
 export function PageHeader({
   title,
   intro,
@@ -343,16 +322,4 @@ export const TICKET_TONE: Record<TicketStatus, 'ok' | 'warn' | 'bad' | 'neutral'
   waiting_customer: 'warn',
   resolved: 'ok',
   closed: 'neutral',
-};
-
-/** @deprecated English labels — use TICKET_TONE + `a.ticketStatus`. */
-export const TICKET_STATUS: Record<
-  TicketStatus,
-  { label: string; tone: 'ok' | 'warn' | 'bad' | 'neutral' | 'brand' }
-> = {
-  open: { label: 'Open', tone: 'bad' },
-  in_progress: { label: 'In progress', tone: 'brand' },
-  waiting_customer: { label: 'Waiting for customer', tone: 'warn' },
-  resolved: { label: 'Resolved', tone: 'ok' },
-  closed: { label: 'Closed', tone: 'neutral' },
 };

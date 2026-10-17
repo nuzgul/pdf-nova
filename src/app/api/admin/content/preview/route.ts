@@ -7,10 +7,10 @@ export const dynamic = 'force-dynamic';
 
 /** A public page path on this site (`/fr/merge-pdf`, `/blog/x`); never another host, the API or the admin. */
 function previewPath(value: string | null): string {
-  if (!value || value.length > 300 || !/^\/(?!\/)[^\s\\]*$/.test(value)) return badRequest('Invalid path.');
+  if (!value || value.length > 300 || !/^\/(?!\/)[^\s\\]*$/.test(value)) return badRequest('invalidPath');
   const url = new URL(value, 'http://site.invalid');
   if (url.origin !== 'http://site.invalid' || /^\/(?:api|admin|[a-z]{2}\/admin)(?:\/|$)/.test(url.pathname))
-    return badRequest('Invalid path.');
+    return badRequest('invalidPath');
   return url.pathname + url.search;
 }
 

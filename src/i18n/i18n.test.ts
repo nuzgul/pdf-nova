@@ -139,7 +139,8 @@ describe('dictionaries', () => {
           expect({ ns, gaps: [...report.missing, ...report.empty] }).toEqual({ ns, gaps: [] });
       }
     }
-  });
+    // Loads every locale's dictionaries: slow on a busy machine.
+  }, 30_000);
 
   it('has the admin dashboard complete in French and Arabic, and no admin files in other languages', async () => {
     for (const locale of LOCALES.filter((l) => l !== 'en')) {
@@ -153,7 +154,8 @@ describe('dictionaries', () => {
         expect({ locale, ns, gaps: [...report.missing, ...report.empty] }).toEqual({ locale, ns, gaps: [] });
       }
     }
-  });
+    // Loads every locale's dictionaries: slow on a busy machine.
+  }, 30_000);
 
   it('sends a page only the namespaces it asks for, merged over English (nothing on English pages)', async () => {
     const names = Object.keys(enWorkspaces);

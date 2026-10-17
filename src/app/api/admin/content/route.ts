@@ -1,3 +1,4 @@
+import { adminError } from '@/services/admin/errors';
 import type { DatabaseSync } from 'node:sqlite';
 import { revalidatePath } from 'next/cache';
 import { getTool } from '@/features/tools/registry';
@@ -96,12 +97,7 @@ async function checkKey(kind: ContentKind, key: string, locale: Locale): Promise
         : kind === 'home'
           ? key === 'home'
           : SLUG.test(key);
-  if (!ok)
-    badRequest(
-      kind === 'article'
-        ? 'Slug: lowercase letters, digits and hyphens only (at most 80).'
-        : 'This page is not editable here.',
-    );
+  if (!ok) badRequest(kind === 'article' ? 'slugInvalid' : 'pageNotEditable');
 }
 
 /** The internal routes (app/[lang]/…) whose cached HTML shows this entry. */
@@ -130,8 +126,8 @@ export const POST = adminRoute('content.read', async (request, admin) => {
   const kind = body.kind as ContentKind;
   const locale = body.locale;
   const key = String(body.key ?? '').trim();
-  if (!CONTENT_KINDS.includes(kind)) badRequest('Unknown content type.');
-  if (!isLocale(locale)) return badRequest('Unknown language.');
+  if (!CONTENT_KINDS.includes(kind)) badRequest('unknownContentType');
+  if (!isLocale(locale)) return badRequest('unknownLanguage');
   await checkKey(kind, key, locale);
   const target = { type: `content.${kind}`, id: `${key} [${locale}]` };
 
@@ -144,7 +140,7 @@ export const POST = adminRoute('content.read', async (request, admin) => {
         new Set(Object.keys(homeKeys((await getMessages(locale)).home))),
       );
     } catch (error) {
-      if (error instanceof ContentError) return badRequest(error.message);
+      if (error instanceof ContentError) throw adminError('BAD_REQUEST', error.key, error.params);
       throw error;
     }
     const status = saveDraft(admin.db, kind, key, locale, saved.data as never, admin.userId);
@@ -155,12 +151,12 @@ export const POST = adminRoute('content.read', async (request, admin) => {
 
   const actions = { publish: publishEntry, unpublish: unpublishEntry, delete: deleteEntry } as const;
   const action = body.action as keyof typeof actions;
-  if (!Object.hasOwn(actions, action)) return badRequest('Unknown action.');
+  if (!Object.hasOwn(actions, action)) return badRequest('unknownAction');
   const done =
     action === 'publish'
       ? publishEntry(admin.db, kind, key, locale, admin.userId)
       : actions[action](admin.db, kind, key, locale);
-  if (!done) return badRequest(action === 'publish' ? 'Save a draft first.' : 'Nothing to change.');
+  if (!done) return badRequest(action === 'publish' ? 'saveDraftFirst' : 'nothingToChange');
   for (const path of affectedPaths(kind, key, locale)) revalidatePath(path);
   audit(admin, `content.${action}`, target);
   return Response.json({ ok: true }, { headers: NO_STORE });

@@ -1,20 +1,25 @@
 import { withBasePath } from '@/config/base-path';
 import { ActionButton, ActionForm, type FormField } from '@/features/admin/AdminActions';
 import { adminPage } from '@/features/admin/server';
-import { Badge, Card, fmtDate, NoAccess, NotAvailable, PageHeader, Table, Td } from '@/features/admin/ui';
+import type { AdminFormat } from '@/features/admin/format';
+import { getAdminText } from '@/features/admin/i18n';
+import { Badge, Card, NoAccess, NotAvailable, PageHeader, Table, Td } from '@/features/admin/ui';
 import { TOOLS } from '@/features/tools/registry';
 import { isLocale, LOCALE_NAMES, LOCALES, localizePath, type Locale } from '@/i18n/config';
 import { getLocalizedTools, getMessages } from '@/i18n/dictionaries';
+import { fmt } from '@/i18n/format';
 import Link from '@/i18n/Link';
+import type { WorkspaceMessages } from '@/i18n/messages/en/workspaces';
 import { cn } from '@/lib/utils/cn';
 import { can } from '@/services/admin/rbac';
 import { homeKeys, LIMITS, SLUG, type SeoData, type ToolData } from '@/services/content/model';
-import { LEGAL_PATHS, seoPages } from '@/services/content/pages';
+import { LEGAL_PATHS, seoPages, type SeoPage } from '@/services/content/pages';
 import { getEntry, listEntries, type ContentEntry, type ContentStatus } from '@/services/content/store';
 
 const API = '/api/admin/content';
-const TABS = { seo: 'Pages SEO', tools: 'Tools', home: 'Homepage', blog: 'Blog' } as const;
-type Tab = keyof typeof TABS;
+const TAB_KEYS = ['seo', 'tools', 'home', 'blog'] as const;
+type Tab = (typeof TAB_KEYS)[number];
+type T = WorkspaceMessages['admin-content'];
 
 type Search = {
   tab?: string;
@@ -28,11 +33,11 @@ type Search = {
 const href = (params: Search) =>
   `/admin/content?${new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][])}`;
 
-function StatusBadge({ status }: { status?: ContentStatus }) {
-  if (!status) return <Badge>Default</Badge>;
-  if (status === 'draft') return <Badge tone="warn">Draft, not published</Badge>;
-  if (status === 'changed') return <Badge tone="brand">Published · newer draft</Badge>;
-  return <Badge tone="ok">Published</Badge>;
+function StatusBadge({ status, t }: { status?: ContentStatus; t: T }) {
+  if (!status) return <Badge>{t.status.default}</Badge>;
+  if (status === 'draft') return <Badge tone="warn">{t.status.draft}</Badge>;
+  if (status === 'changed') return <Badge tone="brand">{t.status.changed}</Badge>;
+  return <Badge tone="ok">{t.status.published}</Badge>;
 }
 
 function Length({ text, warn }: { text: string; warn: number }) {
@@ -55,7 +60,9 @@ function EntryActions({
   locale,
   entry,
   previewPath,
-  removeLabel = 'Revert to default',
+  removeLabel,
+  t,
+  f,
 }: {
   kind: string;
   entryKey: string;
@@ -63,11 +70,13 @@ function EntryActions({
   entry: ContentEntry | null;
   previewPath: string;
   removeLabel?: string;
+  t: T;
+  f: AdminFormat;
 }) {
   const body = { kind, key: entryKey, locale };
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
-      <StatusBadge status={entry?.status} />
+      <StatusBadge status={entry?.status} t={t} />
       {entry && (
         <a
           href={withBasePath(`${API}/preview?path=${encodeURIComponent(localizePath(locale, previewPath))}`)}
@@ -75,39 +84,39 @@ function EntryActions({
           rel="noopener"
           className="inline-flex items-center rounded-lg border border-outline-variant px-3 py-1.5 text-label-md hover:bg-surface-container"
         >
-          Preview draft
+          {t.entry.previewDraft}
         </a>
       )}
       {entry && entry.status !== 'published' && (
         <ActionButton
           endpoint={API}
           body={{ ...body, action: 'publish' }}
-          label="Publish"
+          label={t.entry.publish}
           tone="primary"
-          confirm="Publish this draft to visitors now? The live page is regenerated within seconds."
+          confirm={t.entry.publishConfirm}
         />
       )}
       {entry?.published && (
         <ActionButton
           endpoint={API}
           body={{ ...body, action: 'unpublish' }}
-          label="Unpublish"
-          confirm="Visitors see the default text again (the draft is kept)."
+          label={t.entry.unpublish}
+          confirm={t.entry.unpublishConfirm}
         />
       )}
       {entry && (
         <ActionButton
           endpoint={API}
           body={{ ...body, action: 'delete' }}
-          label={removeLabel}
+          label={removeLabel ?? t.entry.revert}
           tone="danger"
-          confirm="Delete the draft and the published version of this entry?"
+          confirm={t.entry.deleteConfirm}
         />
       )}
       {entry && (
         <span className="text-label-sm text-on-surface-variant">
-          Updated {fmtDate(entry.updatedAt)}
-          {entry.publishedAt ? ` · first published ${fmtDate(entry.publishedAt)}` : ''}
+          {fmt(t.entry.updated, { date: f.date(entry.updatedAt) })}
+          {entry.publishedAt ? ` · ${fmt(t.entry.firstPublished, { date: f.date(entry.publishedAt) })}` : ''}
         </span>
       )}
     </div>
@@ -117,37 +126,35 @@ function EntryActions({
 export default async function AdminContent({ searchParams }: { searchParams: Promise<Search> }) {
   const admin = await adminPage('content.read');
   if (!admin) return <NoAccess />;
+  const { t, f, locale: adminLocale } = await getAdminText('admin-content');
   const sp = await searchParams;
-  const tab: Tab = sp.tab && sp.tab in TABS ? (sp.tab as Tab) : 'seo';
+  const tab: Tab = sp.tab && (TAB_KEYS as readonly string[]).includes(sp.tab) ? (sp.tab as Tab) : 'seo';
   const locale: Locale = isLocale(sp.locale) ? sp.locale : 'en';
   const write = can(admin.role, 'content.write');
 
   return (
     <>
-      <PageHeader
-        title="Content & SEO"
-        intro="Overrides on top of the texts in the code and translation files, per language. Save a draft, preview it on the real page, then publish: the live page is regenerated without a deploy. Unpublish or revert to go back to the default."
-      />
+      <PageHeader title={t.title} intro={t.intro} />
       <nav
-        aria-label="Content sections"
+        aria-label={t.sectionsLabel}
         className="mb-3 flex flex-wrap gap-1 rounded-lg bg-surface-container p-1"
       >
-        {(Object.keys(TABS) as Tab[]).map((t) => (
+        {TAB_KEYS.map((k) => (
           <Link
-            key={t}
-            href={href({ tab: t, locale })}
-            aria-current={t === tab ? 'page' : undefined}
+            key={k}
+            href={href({ tab: k, locale })}
+            aria-current={k === tab ? 'page' : undefined}
             className={cn(
               'rounded-md px-3 py-1 text-label-md',
-              t === tab ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant',
+              k === tab ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-on-surface-variant',
             )}
           >
-            {TABS[t]}
+            {t.tabs[k]}
           </Link>
         ))}
       </nav>
       {tab !== 'blog' && (
-        <nav aria-label="Language" className="mb-4 flex flex-wrap gap-2 text-label-md">
+        <nav aria-label={t.languageLabel} className="mb-4 flex flex-wrap gap-2 text-label-md">
           {LOCALES.map((l) => (
             <Link
               key={l}
@@ -163,15 +170,17 @@ export default async function AdminContent({ searchParams }: { searchParams: Pro
           ))}
         </nav>
       )}
-      {!write && (
-        <p className="mb-4 text-body-sm text-on-surface-variant">
-          Your role can read content but not change it.
-        </p>
+      {!write && <p className="mb-4 text-body-sm text-on-surface-variant">{t.readOnlyRole}</p>}
+      {tab === 'seo' && (
+        <SeoTab admin={admin} locale={locale} sp={sp} write={write} t={t} f={f} adminLocale={adminLocale} />
       )}
-      {tab === 'seo' && <SeoTab admin={admin} locale={locale} sp={sp} write={write} />}
-      {tab === 'tools' && <ToolsTab admin={admin} locale={locale} sp={sp} write={write} />}
-      {tab === 'home' && <HomeTab admin={admin} locale={locale} sp={sp} write={write} />}
-      {tab === 'blog' && <BlogTab admin={admin} sp={sp} write={write} />}
+      {tab === 'tools' && (
+        <ToolsTab admin={admin} locale={locale} sp={sp} write={write} t={t} f={f} adminLocale={adminLocale} />
+      )}
+      {tab === 'home' && (
+        <HomeTab admin={admin} locale={locale} sp={sp} write={write} t={t} f={f} adminLocale={adminLocale} />
+      )}
+      {tab === 'blog' && <BlogTab admin={admin} sp={sp} write={write} t={t} f={f} />}
     </>
   );
 }
@@ -181,10 +190,23 @@ type TabProps = {
   locale: Locale;
   sp: Search;
   write: boolean;
+  t: T;
+  f: AdminFormat;
+  /** The admin UI language (page and tool names), not the content language. */
+  adminLocale: Locale;
 };
 
-async function SeoTab({ admin, locale, sp, write }: TabProps) {
-  const pages = await seoPages(locale);
+async function SeoTab({ admin, locale, sp, write, t, f, adminLocale }: TabProps) {
+  const [pages, adminTools] = await Promise.all([seoPages(locale), getLocalizedTools(adminLocale)]);
+  const pageKeys: Record<string, keyof T['pages']> = {
+    '/': 'home',
+    '/tools': 'tools',
+    '/pricing': 'pricing',
+    '/blog': 'blog',
+  };
+  /** Page name in the admin language: fixed pages by path, tool pages by the tool's own name. */
+  const label = (p: SeoPage) =>
+    pageKeys[p.path] ? t.pages[pageKeys[p.path]] : (adminTools.get(p.path.slice(1))?.name ?? p.label);
   const entries = new Map(listEntries(admin.db, 'seo', locale).map((e) => [e.key, e]));
   const selected = pages.find((p) => p.path === sp.path);
   const entry = selected ? (entries.get(selected.path) ?? null) : null;
@@ -192,58 +214,54 @@ async function SeoTab({ admin, locale, sp, write }: TabProps) {
   return (
     <>
       {selected && (
-        <Card title={`${selected.label} (${selected.path}) — ${LOCALE_NAMES[locale]}`} className="mb-4">
+        <Card title={`${label(selected)} (${selected.path}) — ${LOCALE_NAMES[locale]}`} className="mb-4">
           <p className="mb-3 text-body-sm text-on-surface-variant">
-            Empty or unchanged fields keep the default.{' '}
-            {selected.absoluteTitle
-              ? 'The homepage title is used as is.'
-              : 'Titles get " | PDF NOVA" appended.'}{' '}
-            Aim for a title up to {LIMITS.titleWarn} and a description up to {LIMITS.descriptionWarn}{' '}
-            characters.
+            {t.seo.keepDefault} {selected.absoluteTitle ? t.seo.homeTitleAsIs : t.seo.titleSuffix}{' '}
+            {fmt(t.seo.aim, { title: LIMITS.titleWarn, description: LIMITS.descriptionWarn })}
           </p>
           {write ? (
             <ActionForm
               endpoint={API}
               base={{ action: 'save', kind: 'seo', key: selected.path, locale }}
-              submit="Save draft"
+              submit={t.entry.saveDraft}
               fields={[
                 {
                   name: 'title',
-                  label: `Meta title (max ${LIMITS.titleMax})`,
+                  label: fmt(t.seo.metaTitle, { max: LIMITS.titleMax }),
                   type: 'text',
                   defaultValue: draft.title ?? selected.title,
                 },
                 {
                   name: 'description',
-                  label: `Meta description (max ${LIMITS.descriptionMax})`,
+                  label: fmt(t.seo.metaDescription, { max: LIMITS.descriptionMax }),
                   type: 'textarea',
                   maxLength: LIMITS.descriptionMax,
                   defaultValue: draft.description ?? selected.description,
                 },
                 {
                   name: 'image',
-                  label: 'Social image URL (https:// or /path; empty = default card)',
+                  label: t.seo.image,
                   type: 'text',
                   defaultValue: draft.image ?? '',
                 },
                 {
                   name: 'noindex',
-                  label: 'Search engines',
+                  label: t.seo.searchEngines,
                   type: 'select',
                   defaultValue: draft.noindex ? 'yes' : '',
                   options: [
-                    { value: '', label: 'Default (indexing policy)' },
-                    { value: 'yes', label: 'noindex in this language' },
+                    { value: '', label: t.seo.indexDefault },
+                    { value: 'yes', label: t.seo.noindex },
                   ],
                 },
                 {
                   name: 'sitemap',
-                  label: 'Sitemap',
+                  label: t.seo.sitemap,
                   type: 'select',
                   defaultValue: draft.sitemap === false ? 'exclude' : '',
                   options: [
-                    { value: '', label: 'Include (default)' },
-                    { value: 'exclude', label: 'Exclude from sitemap.xml' },
+                    { value: '', label: t.seo.sitemapInclude },
+                    { value: 'exclude', label: t.seo.sitemapExclude },
                   ],
                 },
               ]}
@@ -258,12 +276,14 @@ async function SeoTab({ admin, locale, sp, write }: TabProps) {
               locale={locale}
               entry={entry}
               previewPath={selected.path}
+              t={t}
+              f={f}
             />
           )}
         </Card>
       )}
       <Card>
-        <Table head={['Page', 'Effective title', 'Title', 'Description', 'Flags', 'Status', '']}>
+        <Table head={t.seo.head}>
           {pages.map((p) => {
             const e = entries.get(p.path);
             const live = (e?.published ?? {}) as SeoData;
@@ -272,7 +292,7 @@ async function SeoTab({ admin, locale, sp, write }: TabProps) {
             return (
               <tr key={p.path}>
                 <Td>
-                  {p.label}
+                  {label(p)}
                   <span className="block text-label-sm text-on-surface-variant">{p.path}</span>
                 </Td>
                 <Td className="max-w-80">{title}</Td>
@@ -284,17 +304,17 @@ async function SeoTab({ admin, locale, sp, write }: TabProps) {
                 </Td>
                 <Td>
                   {live.noindex && <Badge tone="warn">noindex</Badge>}{' '}
-                  {live.sitemap === false && <Badge tone="warn">not in sitemap</Badge>}
+                  {live.sitemap === false && <Badge tone="warn">{t.seo.notInSitemap}</Badge>}
                 </Td>
                 <Td>
-                  <StatusBadge status={e?.status} />
+                  <StatusBadge status={e?.status} t={t} />
                 </Td>
                 <Td>
                   <Link
                     href={href({ tab: 'seo', locale, path: p.path })}
                     className="text-primary hover:underline"
                   >
-                    {write ? 'Edit' : 'View'}
+                    {write ? t.actions.edit : t.actions.view}
                   </Link>
                 </Td>
               </tr>
@@ -304,10 +324,10 @@ async function SeoTab({ admin, locale, sp, write }: TabProps) {
             <tr key={path}>
               <Td>
                 {path}
-                <span className="block text-label-sm text-on-surface-variant">Legal page</span>
+                <span className="block text-label-sm text-on-surface-variant">{t.seo.legalPage}</span>
               </Td>
               <Td colSpan={6} className="text-on-surface-variant">
-                Read-only: legal text needs the owner&apos;s approval and ships with a deploy (src/components/legal, one file per language).
+                {t.seo.legalReadOnly}
               </Td>
             </tr>
           ))}
@@ -317,37 +337,45 @@ async function SeoTab({ admin, locale, sp, write }: TabProps) {
   );
 }
 
-async function ToolsTab({ admin, locale, sp, write }: TabProps) {
-  const tools = await getLocalizedTools(locale);
+async function ToolsTab({ admin, locale, sp, write, t, f, adminLocale }: TabProps) {
+  const [tools, adminTools] = await Promise.all([getLocalizedTools(locale), getLocalizedTools(adminLocale)]);
   const tool = sp.tool ? tools.get(sp.tool) : undefined;
   const entries = new Map(listEntries(admin.db, 'tool', locale).map((e) => [e.key, e]));
   return (
     <>
-      <Card title="Choose a tool" className="mb-4">
+      <Card title={t.tools.choose} className="mb-4">
         <ul className="flex flex-wrap gap-2 text-label-md">
-          {TOOLS.map((t) => (
-            <li key={t.slug}>
+          {TOOLS.map((tl) => (
+            <li key={tl.slug}>
               <Link
-                href={href({ tab: 'tools', locale, tool: t.slug })}
-                aria-current={t.slug === tool?.slug ? 'true' : undefined}
+                href={href({ tab: 'tools', locale, tool: tl.slug })}
+                aria-current={tl.slug === tool?.slug ? 'true' : undefined}
                 className={cn(
                   'inline-block rounded-md border px-2 py-0.5',
-                  t.slug === tool?.slug
+                  tl.slug === tool?.slug
                     ? 'border-primary text-primary'
                     : 'border-hairline text-on-surface-variant hover:text-on-surface',
                 )}
               >
-                {t.name}
-                {entries.has(t.slug) ? ' •' : ''}
+                {adminTools.get(tl.slug)?.name ?? tl.name}
+                {entries.has(tl.slug) ? ' •' : ''}
               </Link>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-label-sm text-on-surface-variant">
-          • = has a draft or published text in this language.
-        </p>
+        <p className="mt-2 text-label-sm text-on-surface-variant">{t.tools.legend}</p>
       </Card>
-      {tool && <ToolEditor admin={admin} locale={locale} slug={tool.slug} write={write} />}
+      {tool && (
+        <ToolEditor
+          admin={admin}
+          locale={locale}
+          slug={tool.slug}
+          write={write}
+          t={t}
+          f={f}
+          toolName={adminTools.get(tool.slug)?.name ?? tool.name}
+        />
+      )}
     </>
   );
 }
@@ -357,38 +385,54 @@ async function ToolEditor({
   locale,
   slug,
   write,
+  t,
+  f,
+  toolName,
 }: {
   admin: TabProps['admin'];
   locale: Locale;
   slug: string;
   write: boolean;
+  t: T;
+  f: AdminFormat;
+  toolName: string;
 }) {
   const tool = (await getLocalizedTools(locale)).require(slug);
   const entry = getEntry(admin.db, 'tool', slug, locale);
   const draft: ToolData = entry?.draft ?? {};
   const faqs = draft.faqs ?? tool.faqs;
   const fields: FormField[] = [
-    { name: 'h1', label: `H1 (max ${LIMITS.titleMax})`, type: 'text', defaultValue: draft.h1 ?? tool.seo.h1 },
+    {
+      name: 'h1',
+      label: fmt(t.tools.h1, { max: LIMITS.titleMax }),
+      type: 'text',
+      defaultValue: draft.h1 ?? tool.seo.h1,
+    },
     {
       name: 'intro',
-      label: 'Intro',
+      label: t.tools.introField,
       type: 'textarea',
       maxLength: LIMITS.text,
       defaultValue: draft.intro ?? tool.seo.intro,
     },
     {
       name: 'howTo',
-      label: 'How-to steps (one per line, at most 12)',
+      label: t.tools.howTo,
       type: 'textarea',
       maxLength: 4000,
       defaultValue: (draft.howTo ?? tool.howTo).join('\n'),
     },
     // Existing questions plus two empty slots; a question with both fields emptied is removed.
     ...Array.from({ length: Math.min(20, faqs.length + 2) }, (_, i): FormField[] => [
-      { name: `faq${i}q`, label: `FAQ ${i + 1} — question`, type: 'text', defaultValue: faqs[i]?.q ?? '' },
+      {
+        name: `faq${i}q`,
+        label: fmt(t.tools.faqQuestion, { n: i + 1 }),
+        type: 'text',
+        defaultValue: faqs[i]?.q ?? '',
+      },
       {
         name: `faq${i}a`,
-        label: `FAQ ${i + 1} — answer`,
+        label: fmt(t.tools.faqAnswer, { n: i + 1 }),
         type: 'textarea',
         maxLength: LIMITS.text,
         defaultValue: faqs[i]?.a ?? '',
@@ -396,29 +440,34 @@ async function ToolEditor({
     ]).flat(),
   ];
   return (
-    <Card title={`${tool.name} (/${slug}) — ${LOCALE_NAMES[locale]}`}>
-      <p className="mb-3 text-body-sm text-on-surface-variant">
-        Shown on the tool page; the FAQ also feeds its FAQPage structured data. Keep every answer true for
-        what the tool actually does. Unchanged fields keep the default text.
-      </p>
+    <Card title={`${toolName} (/${slug}) — ${LOCALE_NAMES[locale]}`}>
+      <p className="mb-3 text-body-sm text-on-surface-variant">{t.tools.intro}</p>
       {write ? (
         <ActionForm
           endpoint={API}
           base={{ action: 'save', kind: 'tool', key: slug, locale }}
-          submit="Save draft"
+          submit={t.entry.saveDraft}
           fields={fields}
         />
       ) : (
         <p className="text-body-sm">{draft.h1 ?? tool.seo.h1}</p>
       )}
       {write && (
-        <EntryActions kind="tool" entryKey={slug} locale={locale} entry={entry} previewPath={`/${slug}`} />
+        <EntryActions
+          kind="tool"
+          entryKey={slug}
+          locale={locale}
+          entry={entry}
+          previewPath={`/${slug}`}
+          t={t}
+          f={f}
+        />
       )}
     </Card>
   );
 }
 
-async function HomeTab({ admin, locale, sp, write }: TabProps) {
+async function HomeTab({ admin, locale, sp, write, t, f }: TabProps) {
   const defaults = homeKeys((await getMessages(locale)).home);
   const sections = [...new Set(Object.keys(defaults).map((k) => k.split('.')[0]))];
   const section = sp.section && sections.includes(sp.section) ? sp.section : sections[0];
@@ -426,14 +475,11 @@ async function HomeTab({ admin, locale, sp, write }: TabProps) {
   const draft = (entry?.draft ?? {}) as Record<string, string>;
   const keys = Object.keys(defaults).filter((k) => k === section || k.startsWith(`${section}.`));
   return (
-    <Card title={`Homepage text — ${LOCALE_NAMES[locale]}`}>
+    <Card title={fmt(t.home.title, { name: LOCALE_NAMES[locale] })}>
       <p className="mb-3 text-body-sm text-on-surface-variant">
-        Every text of the homepage, by section. {'{placeholders}'} such as {'{count}'} are filled in by the
-        page; keep them. The homepage title and description are on the Pages SEO tab.{' '}
-        {Object.keys(draft).length} text
-        {Object.keys(draft).length === 1 ? '' : 's'} changed in the draft.
+        {t.home.intro} {f.plural(t.home.changed, Object.keys(draft).length)}
       </p>
-      <nav aria-label="Homepage sections" className="mb-4 flex flex-wrap gap-2 text-label-md">
+      <nav aria-label={t.home.sectionsLabel} className="mb-4 flex flex-wrap gap-2 text-label-md">
         {sections.map((s) => (
           <Link
             key={s}
@@ -452,7 +498,7 @@ async function HomeTab({ admin, locale, sp, write }: TabProps) {
         <ActionForm
           endpoint={API}
           base={{ action: 'save', kind: 'home', key: 'home', locale }}
-          submit="Save draft"
+          submit={t.entry.saveDraft}
           fields={keys.map((k) => ({
             name: `h.${k}`,
             label: k,
@@ -470,27 +516,32 @@ async function HomeTab({ admin, locale, sp, write }: TabProps) {
           ))}
         </ul>
       )}
-      {write && <EntryActions kind="home" entryKey="home" locale={locale} entry={entry} previewPath="/" />}
+      {write && (
+        <EntryActions kind="home" entryKey="home" locale={locale} entry={entry} previewPath="/" t={t} f={f} />
+      )}
     </Card>
   );
 }
 
-const articleFields = (draft?: {
-  title?: string;
-  description?: string;
-  image?: string;
-  body?: string;
-}): FormField[] => [
+const articleFields = (
+  t: T,
+  draft?: {
+    title?: string;
+    description?: string;
+    image?: string;
+    body?: string;
+  },
+): FormField[] => [
   {
     name: 'title',
-    label: `Title / H1 (max ${LIMITS.titleMax})`,
+    label: fmt(t.blog.fieldTitle, { max: LIMITS.titleMax }),
     type: 'text',
     required: true,
     defaultValue: draft?.title,
   },
   {
     name: 'description',
-    label: `Description (meta and list, max ${LIMITS.descriptionMax})`,
+    label: fmt(t.blog.fieldDescription, { max: LIMITS.descriptionMax }),
     type: 'textarea',
     required: true,
     maxLength: LIMITS.descriptionMax,
@@ -498,14 +549,13 @@ const articleFields = (draft?: {
   },
   {
     name: 'image',
-    label: 'Social image URL (optional, https:// or /path)',
+    label: t.blog.fieldImage,
     type: 'text',
     defaultValue: draft?.image,
   },
   {
     name: 'body',
-    label:
-      'Body — ## heading, ### subheading, - list, 1. list, **bold**, *italic*, [text](https://… or /path). No HTML.',
+    label: t.blog.fieldBody,
     type: 'textarea',
     required: true,
     maxLength: LIMITS.body,
@@ -513,7 +563,7 @@ const articleFields = (draft?: {
   },
 ];
 
-function BlogTab({ admin, sp, write }: Omit<TabProps, 'locale'>) {
+function BlogTab({ admin, sp, write, t, f }: Omit<TabProps, 'locale' | 'adminLocale'>) {
   const articles = listEntries(admin.db, 'article');
   const locale: Locale = isLocale(sp.locale) ? sp.locale : 'en';
   const entry = sp.slug && SLUG.test(sp.slug) ? getEntry(admin.db, 'article', sp.slug, locale) : null;
@@ -525,8 +575,8 @@ function BlogTab({ admin, sp, write }: Omit<TabProps, 'locale'>) {
             <ActionForm
               endpoint={API}
               base={{ action: 'save', kind: 'article', key: entry.key, locale }}
-              submit="Save draft"
-              fields={articleFields(entry.draft)}
+              submit={t.entry.saveDraft}
+              fields={articleFields(t, entry.draft)}
             />
           ) : (
             <p className="text-body-sm">{entry.draft.title}</p>
@@ -538,13 +588,15 @@ function BlogTab({ admin, sp, write }: Omit<TabProps, 'locale'>) {
               locale={locale}
               entry={entry}
               previewPath={`/blog/${entry.key}`}
-              removeLabel="Delete article"
+              removeLabel={t.blog.deleteArticle}
+              t={t}
+              f={f}
             />
           )}
         </Card>
       )}
-      <Card title="Articles" className="mb-4">
-        <Table head={['Article', 'Language', 'Status', 'Updated', '']} empty="No articles yet.">
+      <Card title={t.blog.articles} className="mb-4">
+        <Table head={t.blog.head} empty={t.blog.empty}>
           {articles.map((a) => (
             <tr key={`${a.key}-${a.locale}`}>
               <Td>
@@ -553,15 +605,15 @@ function BlogTab({ admin, sp, write }: Omit<TabProps, 'locale'>) {
               </Td>
               <Td>{isLocale(a.locale) ? LOCALE_NAMES[a.locale] : a.locale}</Td>
               <Td>
-                <StatusBadge status={a.status} />
+                <StatusBadge status={a.status} t={t} />
               </Td>
-              <Td>{fmtDate(a.updatedAt)}</Td>
+              <Td>{f.date(a.updatedAt)}</Td>
               <Td>
                 <Link
                   href={href({ tab: 'blog', locale: a.locale, slug: a.key })}
                   className="text-primary hover:underline"
                 >
-                  {write ? 'Edit' : 'View'}
+                  {write ? t.actions.edit : t.actions.view}
                 </Link>
               </Td>
             </tr>
@@ -569,37 +621,34 @@ function BlogTab({ admin, sp, write }: Omit<TabProps, 'locale'>) {
         </Table>
       </Card>
       {write ? (
-        <Card title="New article">
-          <p className="mb-3 text-body-sm text-on-surface-variant">
-            One article per language: use the same slug to publish a translation (hreflang links only the
-            languages it is published in). Saving creates a draft; visitors see nothing until you publish.
-          </p>
+        <Card title={t.blog.newArticle}>
+          <p className="mb-3 text-body-sm text-on-surface-variant">{t.blog.newIntro}</p>
           <ActionForm
             endpoint={API}
             base={{ action: 'save', kind: 'article' }}
-            submit="Create draft"
+            submit={t.blog.createDraft}
             resetOnSuccess
             fields={[
               {
                 name: 'key',
-                label: 'Slug (a-z, 0-9, -)',
+                label: t.blog.slug,
                 type: 'text',
                 required: true,
                 placeholder: 'how-to-merge-pdfs',
               },
               {
                 name: 'locale',
-                label: 'Language',
+                label: t.blog.language,
                 type: 'select',
                 options: LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] })),
               },
-              ...articleFields(),
+              ...articleFields(t),
             ]}
           />
         </Card>
       ) : (
-        <NotAvailable title="Read-only">
-          <p>Your role can read articles but not write them.</p>
+        <NotAvailable title={t.blog.readOnlyTitle}>
+          <p>{t.blog.readOnlyBody}</p>
         </NotAvailable>
       )}
     </>

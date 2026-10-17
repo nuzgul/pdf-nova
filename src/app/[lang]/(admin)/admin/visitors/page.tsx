@@ -1,9 +1,13 @@
 import Link from '@/i18n/Link';
 import { withBasePath } from '@/config/base-path';
-import { getTool, TOOLS } from '@/features/tools/registry';
+import { getTool } from '@/features/tools/registry';
 import { adminPage } from '@/features/admin/server';
-import { Badge, Card, countryLabel, NoAccess, PageHeader, Pager, pageParam, Td } from '@/features/admin/ui';
-import { PLAN_ORDER, type PlanId } from '@/lib/entitlements/plans';
+import { getAdminText } from '@/features/admin/i18n';
+import { getLocalizedTools } from '@/i18n/dictionaries';
+import { localizePath } from '@/i18n/config';
+import { fmt } from '@/i18n/format';
+import { Badge, Card, NoAccess, PageHeader, Pager, pageParam, Td } from '@/features/admin/ui';
+import { PLAN_ORDER } from '@/lib/entitlements/plans';
 import {
   LOG_RETENTION_DAYS,
   LOG_SORTS,
@@ -18,8 +22,6 @@ import { cn } from '@/lib/utils/cn';
 
 const PAGE_SIZE = 50;
 const PATH = '/admin/visitors';
-const STATUS = { view: 'Page view', ok: 'Success', error: 'Failure' } as const;
-const PLAN_LABEL: Record<PlanId, string> = { free: 'Free', pro: 'Pro', enterprise: 'Enterprise' };
 
 const timeFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: REPORT_TZ,
@@ -47,6 +49,11 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
   // IP addresses are personal data: Super Admin and Admin only, checked here on the server. There is no API.
   const admin = await adminPage('visitors.read');
   if (!admin) return <NoAccess />;
+  const { t: m, f, locale } = await getAdminText('admin-analytics');
+  const tools = await getLocalizedTools(locale);
+  const text = m.logs;
+  const STATUS = { view: text.statusView, ok: text.statusOk, error: text.statusError } as const;
+  const PLAN_LABEL = { free: m.segment.free, pro: m.segment.pro, enterprise: m.segment.enterprise } as const;
   const sp = await searchParams;
   const period = resolvePeriod(sp);
   const country = sp.country === 'unknown' || /^[A-Z]{2}$/.test(sp.country ?? '') ? sp.country : undefined;
@@ -91,68 +98,68 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
     return `${PATH}?${q}`;
   };
   const head: [string, LogSort | null][] = [
-    [`Date & time (${REPORT_TZ})`, 'at'],
-    ['IP address', 'ip'],
-    ['Country', 'country'],
-    ['User type', null],
-    ['Account', null],
-    ['Plan', 'plan'],
-    ['Page / tool', 'page'],
-    ['Status', 'status'],
+    [fmt(text.colDate, { tz: REPORT_TZ }), 'at'],
+    [text.colIp, 'ip'],
+    [text.colCountry, 'country'],
+    [text.colUserType, null],
+    [text.colAccount, null],
+    [text.colPlan, 'plan'],
+    [text.colPage, 'page'],
+    [text.colStatus, 'status'],
   ];
   const input = 'rounded-lg border border-outline-variant bg-surface px-2 py-1.5 text-body-sm';
 
   return (
     <>
-      <PageHeader
-        title="Visitor logs"
-        intro={`One row per page view and per finished tool run, with the visitor's public IP address and its country. Kept ${LOG_RETENTION_DAYS} days, then deleted. Visitors with Global Privacy Control or Do Not Track and blocked requests are not logged. A country comes from the IP address and can be wrong (VPNs, proxies, mobile networks, shared addresses).`}
-      />
+      <PageHeader title={text.title} intro={fmt(text.intro, { days: f.num(LOG_RETENTION_DAYS) })} />
       <Card>
-        <form className="mb-3 flex flex-wrap items-end gap-2" action={withBasePath(PATH)}>
+        <form
+          className="mb-3 flex flex-wrap items-end gap-2"
+          action={withBasePath(localizePath(locale, PATH))}
+        >
           <input type="hidden" name="range" value="custom" />
           <label className="text-label-md">
-            From
+            {text.from}
             <input type="date" name="from" defaultValue={period.from} className={`${input} mt-1 block`} />
           </label>
           <label className="text-label-md">
-            To
+            {text.to}
             <input type="date" name="to" defaultValue={period.to} className={`${input} mt-1 block`} />
           </label>
           <label className="text-label-md">
-            IP address
+            {text.ip}
             <input
               name="ip"
               defaultValue={filter.ip ?? ''}
-              placeholder="e.g. 203.0.113."
+              placeholder={text.ipPlaceholder}
               inputMode="text"
               className={`${input} mt-1 block w-40`}
             />
           </label>
           <label className="text-label-md">
-            Country
+            {text.country}
             <select name="country" defaultValue={filter.country ?? ''} className={`${input} mt-1 block`}>
-              <option value="">All</option>
+              <option value="">{text.all}</option>
               {countries.map((c) => (
                 <option key={c} value={c}>
-                  {countryLabel(c)}
+                  {f.country(c)}
                 </option>
               ))}
-              <option value="unknown">Unknown</option>
+              <option value="unknown">{text.unknown}</option>
             </select>
           </label>
           <label className="text-label-md">
-            User type
+            {text.userType}
             <select name="type" defaultValue={filter.type ?? ''} className={`${input} mt-1 block`}>
-              <option value="">All</option>
-              <option value="guest">Guest</option>
-              <option value="registered">Registered</option>
+              <option value="">{text.all}</option>
+              <option value="guest">{text.guest}</option>
+              <option value="registered">{text.registered}</option>
             </select>
           </label>
           <label className="text-label-md">
-            Plan
+            {text.plan}
             <select name="plan" defaultValue={filter.plan ?? ''} className={`${input} mt-1 block`}>
-              <option value="">All</option>
+              <option value="">{text.all}</option>
               {PLAN_ORDER.map((p) => (
                 <option key={p} value={p}>
                   {PLAN_LABEL[p]}
@@ -161,11 +168,11 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
             </select>
           </label>
           <label className="text-label-md">
-            Tool
+            {text.tool}
             <select name="tool" defaultValue={filter.tool ?? ''} className={`${input} mt-1 block max-w-48`}>
-              <option value="">All</option>
-              {[...TOOLS]
-                .sort((a, b) => a.name.localeCompare(b.name))
+              <option value="">{text.all}</option>
+              {[...tools.list]
+                .sort((a, b) => a.name.localeCompare(b.name, locale))
                 .map((t) => (
                   <option key={t.slug} value={t.slug}>
                     {t.name}
@@ -174,12 +181,12 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
             </select>
           </label>
           <label className="text-label-md">
-            Status
+            {text.status}
             <select name="status" defaultValue={filter.status ?? ''} className={`${input} mt-1 block`}>
-              <option value="">All</option>
-              <option value="view">Page view</option>
-              <option value="ok">Success</option>
-              <option value="error">Failure</option>
+              <option value="">{text.all}</option>
+              <option value="view">{text.statusView}</option>
+              <option value="ok">{text.statusOk}</option>
+              <option value="error">{text.statusError}</option>
             </select>
           </label>
           <input type="hidden" name="sort" value={filter.sort} />
@@ -188,10 +195,10 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
             type="submit"
             className="rounded-lg bg-primary-container px-3 py-1.5 text-label-md text-on-primary"
           >
-            Apply
+            {text.apply}
           </button>
           <Link href={PATH} className="px-2 py-1.5 text-label-md text-primary hover:underline">
-            Reset
+            {text.reset}
           </Link>
         </form>
 
@@ -227,14 +234,20 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
               {rows.length ? (
                 rows.map((r) => (
                   <tr key={r.id}>
-                    <Td className="whitespace-nowrap tabular-nums">{fmtTime(r.at)}</Td>
-                    <Td className="font-mono text-label-md break-all">{r.ip ?? 'Unknown'}</Td>
-                    <Td className="whitespace-nowrap">{countryLabel(r.country)}</Td>
-                    <Td>{r.userId ? 'Registered' : 'Guest'}</Td>
+                    <Td className="whitespace-nowrap tabular-nums">
+                      <bdi dir="ltr">{fmtTime(r.at)}</bdi>
+                    </Td>
+                    <Td className="font-mono text-label-md break-all">
+                      {r.ip ? <bdi dir="ltr">{r.ip}</bdi> : text.unknown}
+                    </Td>
+                    <Td className="whitespace-nowrap">{f.country(r.country)}</Td>
+                    <Td>{r.userId ? text.registered : text.guest}</Td>
                     <Td className="break-all">
                       {r.userId ? (
                         <Link href={`/admin/users/${r.userId}`} className="text-primary hover:underline">
-                          {r.email ?? `deleted account (${r.userId.slice(0, 8)}…)`}
+                          <bdi dir="ltr">
+                            {r.email ?? fmt(text.deletedAccount, { id: r.userId.slice(0, 8) })}
+                          </bdi>
                         </Link>
                       ) : (
                         '—'
@@ -242,7 +255,7 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
                     </Td>
                     <Td>{r.userId ? PLAN_LABEL[PLAN_ORDER.find((p) => p === r.plan) ?? 'free'] : '—'}</Td>
                     <Td className="whitespace-nowrap">
-                      {r.tool ? (getTool(r.tool)?.name ?? r.tool) : r.page}
+                      {r.tool ? (tools.get(r.tool)?.name ?? r.tool) : <bdi dir="ltr">{r.page}</bdi>}
                     </Td>
                     <Td>
                       <Badge tone={r.status === 'ok' ? 'ok' : r.status === 'error' ? 'bad' : 'neutral'}>
@@ -254,7 +267,7 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
               ) : (
                 <tr>
                   <td colSpan={head.length} className="px-2 py-6 text-center text-on-surface-variant">
-                    No visitor activity matches these filters.
+                    {text.empty}
                   </td>
                 </tr>
               )}
@@ -263,9 +276,9 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
         </div>
         <Pager path={PATH} page={filter.page} pageSize={PAGE_SIZE} total={total} params={params} />
         <p className="mt-3 text-label-sm text-on-surface-variant">
-          Only the IP address Apache received the request from is used (never a header the browser can set).{' '}
+          {text.footer}{' '}
           <a href="https://db-ip.com" className="text-primary hover:underline" rel="noopener" target="_blank">
-            IP Geolocation by DB-IP
+            {m.geo.attribution}
           </a>
           .
         </p>

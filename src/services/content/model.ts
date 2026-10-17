@@ -1,4 +1,6 @@
 import type { ToolDefinition } from '@/features/tools/types';
+import type { ErrorParams } from '@/i18n/errors';
+import { AdminMessageError, type AdminErrorKey } from '@/services/admin/errors';
 
 /**
  * Content & SEO overrides (docs/CONTENT_CMS.md): what an editor may change, validated on the server. Pure module
@@ -57,27 +59,67 @@ export const LIMITS = {
 
 export const SLUG = /^[a-z0-9-]{1,80}$/;
 
-export class ContentError extends Error {}
+export class ContentError extends AdminMessageError {}
 
-const fail = (message: string): never => {
-  throw new ContentError(message);
+const fail = (key: AdminErrorKey, params?: ErrorParams): never => {
+  throw new ContentError(key, params);
 };
 
+/** The field of a text check: its name in the messages (`<id>Invalid`, `<id>TooLong`) and its params (`n`, `field`). */
+type Field = {
+  id:
+    | 'title'
+    | 'description'
+    | 'imageUrl'
+    | 'h1'
+    | 'intro'
+    | 'body'
+    | 'howToStep'
+    | 'faqQuestion'
+    | 'faqAnswer'
+    | 'homeText';
+  params?: ErrorParams;
+};
+const INVALID = {
+  title: 'titleInvalid',
+  description: 'descriptionInvalid',
+  imageUrl: 'imageUrlInvalid',
+  h1: 'h1Invalid',
+  intro: 'introInvalid',
+  body: 'bodyInvalid',
+  howToStep: 'howToStepInvalid',
+  faqQuestion: 'faqQuestionInvalid',
+  faqAnswer: 'faqAnswerInvalid',
+  homeText: 'homeTextInvalid',
+} as const;
+const TOO_LONG = {
+  title: 'titleTooLong',
+  description: 'descriptionTooLong',
+  imageUrl: 'imageUrlTooLong',
+  h1: 'h1TooLong',
+  intro: 'introTooLong',
+  body: 'bodyTooLong',
+  howToStep: 'howToStepTooLong',
+  faqQuestion: 'faqQuestionTooLong',
+  faqAnswer: 'faqAnswerTooLong',
+  homeText: 'homeTextTooLong',
+} as const;
+
 /** Plain text: control characters removed (newlines kept when `multiline`), trimmed, length-checked. */
-function text(value: unknown, field: string, max: number, options: { multiline?: boolean } = {}): string {
+function text(value: unknown, field: Field, max: number, options: { multiline?: boolean } = {}): string {
   if (value === undefined || value === null) return '';
-  if (typeof value !== 'string') return fail(`${field}: expected text.`);
+  if (typeof value !== 'string') return fail(INVALID[field.id], field.params);
   const cleaned = value
     .replace(/\r\n?/g, '\n')
     .replace(options.multiline ? /[\u0000-\u0008\u000b-\u001f\u007f]/g : /[\u0000-\u001f\u007f]/g, ' ')
     .trim();
-  if (cleaned.length > max) fail(`${field}: at most ${max} characters (now ${cleaned.length}).`);
+  if (cleaned.length > max) fail(TOO_LONG[field.id], { ...field.params, max, length: cleaned.length });
   return cleaned;
 }
 
 /** https URL (no credentials) or a same-site root-relative path. */
 function validImage(value: unknown): string | undefined {
-  const url = text(value, 'Image URL', 500);
+  const url = text(value, { id: 'imageUrl' }, 500);
   if (!url) return undefined;
   if (/^\/(?!\/)[^\s\\]*$/.test(url)) return url;
   try {
@@ -86,19 +128,19 @@ function validImage(value: unknown): string | undefined {
   } catch {
     // fall through
   }
-  return fail('Image URL: use an https:// address or a path on this site starting with "/".');
+  return fail('imageUrlBad');
 }
 
 const optional = <T>(value: T | '' | undefined): T | undefined => (value === '' ? undefined : value);
 
-function bool(value: unknown, field: string): boolean | undefined {
+function bool(value: unknown, field: 'noindex' | 'sitemap'): boolean | undefined {
   if (value === undefined || value === null) return undefined;
-  if (typeof value !== 'boolean') return fail(`${field}: expected true or false.`);
+  if (typeof value !== 'boolean') return fail('contentBool', { field });
   return value;
 }
 
 function object(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return fail('Expected an object.');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return fail('contentObject');
   return value as Record<string, unknown>;
 }
 
@@ -130,8 +172,8 @@ export function validateContent<K extends ContentKind>(
   switch (kind) {
     case 'seo': {
       const seo: SeoData = {
-        title: optional(text(input.title, 'Title', LIMITS.titleMax)),
-        description: optional(text(input.description, 'Description', LIMITS.descriptionMax)),
+        title: optional(text(input.title, { id: 'title' }, LIMITS.titleMax)),
+        description: optional(text(input.description, { id: 'description' }, LIMITS.descriptionMax)),
         image: validImage(input.image),
         noindex: bool(input.noindex, 'noindex') || undefined,
         sitemap: bool(input.sitemap, 'sitemap') === false ? false : undefined,
@@ -144,24 +186,24 @@ export function validateContent<K extends ContentKind>(
       const howTo =
         input.howTo === undefined
           ? undefined
-          : (Array.isArray(input.howTo) ? input.howTo : fail('How-to: expected a list.'))
-              .map((s, i) => text(s, `How-to step ${i + 1}`, 300))
+          : (Array.isArray(input.howTo) ? input.howTo : fail('howToList'))
+              .map((s, i) => text(s, { id: 'howToStep', params: { n: i + 1 } }, 300))
               .filter(Boolean);
-      if (howTo && howTo.length > 12) fail('How-to: at most 12 steps.');
+      if (howTo && howTo.length > 12) fail('howToTooMany');
       const faqs =
         input.faqs === undefined
           ? undefined
-          : (Array.isArray(input.faqs) ? input.faqs : fail('FAQ: expected a list.')).map((f, i) => {
+          : (Array.isArray(input.faqs) ? input.faqs : fail('faqList')).map((f, i) => {
               const item = object(f);
-              const q = text(item.q, `FAQ ${i + 1} question`, 200);
-              const a = text(item.a, `FAQ ${i + 1} answer`, LIMITS.text);
-              if (!q || !a) fail(`FAQ ${i + 1}: both the question and the answer are required.`);
+              const q = text(item.q, { id: 'faqQuestion', params: { n: i + 1 } }, 200);
+              const a = text(item.a, { id: 'faqAnswer', params: { n: i + 1 } }, LIMITS.text);
+              if (!q || !a) fail('faqBoth', { n: i + 1 });
               return { q, a };
             });
-      if (faqs && faqs.length > 20) fail('FAQ: at most 20 questions.');
+      if (faqs && faqs.length > 20) fail('faqTooMany');
       const tool: ToolData = {
-        h1: optional(text(input.h1, 'H1', LIMITS.titleMax)),
-        intro: optional(text(input.intro, 'Intro', LIMITS.text)),
+        h1: optional(text(input.h1, { id: 'h1' }, LIMITS.titleMax)),
+        intro: optional(text(input.intro, { id: 'intro' }, LIMITS.text)),
         howTo: howTo?.length ? howTo : undefined,
         faqs: faqs?.length ? faqs : undefined,
       };
@@ -171,8 +213,8 @@ export function validateContent<K extends ContentKind>(
     case 'home': {
       const home: HomeData = {};
       for (const [key, value] of Object.entries(input)) {
-        if (!homeKeys.has(key)) fail(`Unknown homepage text "${key.slice(0, 60)}".`);
-        const v = text(value, key, LIMITS.text);
+        if (!homeKeys.has(key)) fail('homeUnknown', { key: key.slice(0, 60) });
+        const v = text(value, { id: 'homeText', params: { field: key } }, LIMITS.text);
         if (v) home[key] = v;
       }
       data = home;
@@ -180,10 +222,11 @@ export function validateContent<K extends ContentKind>(
     }
     case 'article': {
       const article: ArticleData = {
-        title: text(input.title, 'Title', LIMITS.titleMax) || fail('Title is required.'),
+        title: text(input.title, { id: 'title' }, LIMITS.titleMax) || fail('titleRequired'),
         description:
-          text(input.description, 'Description', LIMITS.descriptionMax) || fail('Description is required.'),
-        body: text(input.body, 'Body', LIMITS.body, { multiline: true }) || fail('Body is required.'),
+          text(input.description, { id: 'description' }, LIMITS.descriptionMax) ||
+          fail('descriptionRequired'),
+        body: text(input.body, { id: 'body' }, LIMITS.body, { multiline: true }) || fail('bodyRequired'),
         image: validImage(input.image),
       };
       lengthWarnings(article.title, article.description);
@@ -191,7 +234,7 @@ export function validateContent<K extends ContentKind>(
       break;
     }
     default:
-      fail('Unknown content type.');
+      fail('unknownContentType');
   }
   return { data: data as ContentData[K], warnings };
 }

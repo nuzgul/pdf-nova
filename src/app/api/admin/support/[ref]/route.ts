@@ -1,5 +1,6 @@
+import { adminError } from '@/services/admin/errors';
 import { adminRoute, audit, badRequest, readJson, requirePermission } from '@/services/admin/guard';
-import { ApiError, NO_STORE } from '@/services/api/errors';
+import { NO_STORE } from '@/services/api/errors';
 import { sendStaffReplyMail } from '@/services/support/mail';
 import {
   addMessage,
@@ -16,9 +17,16 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const pick = <T extends string>(list: readonly T[], value: unknown, label: string): T | undefined => {
+const pick = <T extends string>(
+  list: readonly T[],
+  value: unknown,
+  label: 'status' | 'priority' | 'category',
+): T | undefined => {
   if (value === undefined || value === '') return undefined;
-  if (!(list as readonly unknown[]).includes(value)) badRequest(`Unknown ${label}.`);
+  if (!(list as readonly unknown[]).includes(value))
+    badRequest(
+      label === 'status' ? 'unknownStatus' : label === 'priority' ? 'unknownPriority' : 'unknownCategory',
+    );
   return value as T;
 };
 
@@ -35,7 +43,7 @@ export const POST = adminRoute(
     requirePermission(admin, 'support.write', ref);
     const body = await readJson(request, 64 * 1024);
     const ticket = getTicket(admin.db, ref);
-    if (!ticket) throw new ApiError('NOT_FOUND', { text: 'No such ticket.' });
+    if (!ticket) throw adminError('NOT_FOUND', 'noSuchTicket');
     const target = { type: 'support_ticket', id: ref };
     switch (body.action) {
       case 'reply':
@@ -69,14 +77,14 @@ export const POST = adminRoute(
           if (body.assigneeId === '' || body.assigneeId === null) changes.assigneeId = null;
           else if (supportStaff(admin.db).some((s) => s.id === body.assigneeId))
             changes.assigneeId = body.assigneeId as string;
-          else badRequest('Choose an active admin who can answer tickets.');
+          else badRequest('chooseAssignee');
         }
         const summary = updateTicket(admin.db, ticket, changes);
         if (summary.length) audit(admin, 'support.update', target, summary.join('; '));
         break;
       }
       default:
-        badRequest('Unknown action.');
+        badRequest('unknownAction');
     }
     return Response.json({ ok: true }, { headers: NO_STORE });
   },

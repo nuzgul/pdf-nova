@@ -1,17 +1,19 @@
 import { notFound } from 'next/navigation';
 import Link from '@/i18n/Link';
+import { fmt } from '@/i18n/format';
 import { PLAN_ORDER, PLANS } from '@/lib/entitlements/plans';
 import { ActionButton, ActionForm } from '@/features/admin/AdminActions';
+import { getAdminText } from '@/features/admin/i18n';
 import { adminPage } from '@/features/admin/server';
-import { Badge, Card, fmtDate, fmtNum, NoAccess, PageHeader, Table, Td } from '@/features/admin/ui';
-import { can, ROLE_LABELS } from '@/services/admin/rbac';
+import { Badge, Card, NoAccess, PageHeader, Table, Td } from '@/features/admin/ui';
+import { can } from '@/services/admin/rbac';
 import { getUser } from '@/services/admin/users';
-import { formatAmount } from '@/services/billing/catalog';
 import { billingSummary } from '@/services/billing/summary';
 
 export default async function AdminUser({ params }: { params: Promise<{ id: string }> }) {
   const admin = await adminPage('users.read');
   if (!admin) return <NoAccess />;
+  const { t, a, f } = await getAdminText('admin-overview');
   const { id } = await params;
   const user = getUser(admin.db, decodeURIComponent(id));
   if (!user) notFound();
@@ -19,24 +21,45 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
   const self = user.id === admin.userId;
   const limits = user.limits;
   const billing = billingSummary(admin.db, user.id);
+  const money = (cents: number, currency: string) =>
+    f.num(cents / 100, { style: 'currency', currency: currency.toUpperCase() });
+  const sub = billing.subscription;
+  const planLine =
+    billing.source === 'subscription' && sub
+      ? [
+          fmt(t.user.plan.subscription, { product: sub.product, status: sub.status }),
+          sub.cancelAtPeriodEnd ? ` ${t.user.plan.cancelsAtEnd}` : '',
+          sub.currentPeriodEnd
+            ? `${t.user.plan.comma}${fmt(t.user.plan.periodEnds, { date: f.day(sub.currentPeriodEnd) })}`
+            : '',
+        ].join('')
+      : billing.source === 'lifetime'
+        ? t.user.plan.lifetime
+        : billing.source === 'grant'
+          ? t.user.plan.grant
+          : t.user.plan.none;
+  const lastPayment = billing.payments[0];
   return (
     <>
       <p className="mb-2 text-label-md">
         <Link href="/admin/users" className="text-primary hover:underline">
-          ← Users
+          <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+            ←
+          </span>{' '}
+          {t.user.back}
         </Link>
       </p>
       <PageHeader
         title={user.email}
-        intro={`${user.name || 'No name'} · user id ${user.id}`}
+        intro={fmt(t.user.intro, { name: user.name || t.user.noName, id: user.id })}
         actions={
           <div className="flex flex-wrap gap-2">
             {can(admin.role, 'users.sessions.revoke') && user.sessions.length > 0 && (
               <ActionButton
                 endpoint={endpoint}
                 body={{ action: 'revoke-sessions' }}
-                label="Sign out everywhere"
-                confirm={`End all ${user.sessions.length} active session(s) of ${user.email}?`}
+                label={t.user.signOutAll}
+                confirm={f.plural(t.user.signOutAllConfirm, user.sessions.length, { email: user.email })}
               />
             )}
             {can(admin.role, 'users.suspend') &&
@@ -45,17 +68,17 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
                 <ActionButton
                   endpoint={endpoint}
                   body={{ action: 'reactivate' }}
-                  label="Reactivate"
-                  confirm={`Allow ${user.email} to sign in again?`}
+                  label={t.user.reactivate}
+                  confirm={fmt(t.user.reactivateConfirm, { email: user.email })}
                   tone="primary"
                 />
               ) : (
                 <ActionButton
                   endpoint={endpoint}
                   body={{ action: 'suspend' }}
-                  label="Suspend"
-                  confirm={`Suspend ${user.email}? They are signed out everywhere and cannot sign in until reactivated.`}
-                  reason="Reason (kept in the audit log)"
+                  label={t.user.suspend}
+                  confirm={fmt(t.user.suspendConfirm, { email: user.email })}
+                  reason={t.user.suspendReason}
                   tone="danger"
                 />
               ))}
@@ -63,89 +86,102 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
         }
       />
       <div className="grid gap-3 lg:grid-cols-3">
-        <Card title="Account">
+        <Card title={t.user.account.title}>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-sm">
-            <dt className="text-on-surface-variant">Status</dt>
-            <dd>{user.suspended ? <Badge tone="bad">Suspended</Badge> : <Badge tone="ok">Active</Badge>}</dd>
-            <dt className="text-on-surface-variant">Email</dt>
-            <dd>{user.emailVerified ? 'Verified' : <Badge tone="warn">Not verified</Badge>}</dd>
-            <dt className="text-on-surface-variant">Sign-in methods</dt>
-            <dd>{user.providers.join(', ') || '—'}</dd>
-            <dt className="text-on-surface-variant">Two-factor</dt>
-            <dd>{user.twoFactorEnabled ? 'On' : 'Off'}</dd>
-            <dt className="text-on-surface-variant">Registered</dt>
-            <dd>{fmtDate(user.createdAt)}</dd>
-            <dt className="text-on-surface-variant">Last activity</dt>
-            <dd>{fmtDate(user.lastActiveAt)}</dd>
-            <dt className="text-on-surface-variant">Admin role</dt>
-            <dd>{user.adminRole ? ROLE_LABELS[user.adminRole] : '—'}</dd>
+            <dt className="text-on-surface-variant">{t.user.account.status}</dt>
+            <dd>
+              {user.suspended ? (
+                <Badge tone="bad">{t.user.account.suspended}</Badge>
+              ) : (
+                <Badge tone="ok">{t.user.account.active}</Badge>
+              )}
+            </dd>
+            <dt className="text-on-surface-variant">{t.user.account.email}</dt>
+            <dd>
+              {user.emailVerified ? (
+                t.user.account.verified
+              ) : (
+                <Badge tone="warn">{t.user.account.notVerified}</Badge>
+              )}
+            </dd>
+            <dt className="text-on-surface-variant">{t.user.account.signInMethods}</dt>
+            <dd>{user.providers.join(', ') || a.ui.none}</dd>
+            <dt className="text-on-surface-variant">{t.user.account.twoFactor}</dt>
+            <dd>{user.twoFactorEnabled ? t.user.account.on : t.user.account.off}</dd>
+            <dt className="text-on-surface-variant">{t.user.account.registered}</dt>
+            <dd>{f.date(user.createdAt)}</dd>
+            <dt className="text-on-surface-variant">{t.user.account.lastActivity}</dt>
+            <dd>{f.date(user.lastActiveAt)}</dd>
+            <dt className="text-on-surface-variant">{t.user.account.adminRole}</dt>
+            <dd>{user.adminRole ? a.roles[user.adminRole] : a.ui.none}</dd>
           </dl>
         </Card>
-        <Card title="Plan & quotas">
+        <Card title={t.user.plan.title}>
           <p className="text-body-md">{PLANS[user.plan].name}</p>
           <p className="mb-2 text-label-sm text-on-surface-variant">
-            {billing.source === 'subscription' && billing.subscription
-              ? `Subscription ${billing.subscription.product}: ${billing.subscription.status}${billing.subscription.cancelAtPeriodEnd ? ' (cancels at period end)' : ''}${billing.subscription.currentPeriodEnd ? `, period ends ${fmtDate(billing.subscription.currentPeriodEnd).slice(0, 10)}` : ''}`
-              : billing.source === 'lifetime'
-                ? 'Lifetime purchase (paid through Stripe)'
-                : billing.source === 'grant'
-                  ? 'Complimentary plan granted by an admin'
-                  : 'No paid plan'}
-            {billing.payments.length > 0 &&
-              ` · ${billing.payments.length} payment(s), last ${formatAmount(billing.payments[0].amount, billing.payments[0].currency)} ${billing.payments[0].status}`}
+            {planLine}
+            {lastPayment &&
+              ` · ${fmt(t.user.plan.payments, {
+                payments: f.plural(t.user.plan.paymentCount, billing.payments.length),
+                amount: money(lastPayment.amount, lastPayment.currency),
+                status: lastPayment.status,
+              })}`}
           </p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-sm">
-            <dt className="text-on-surface-variant">AI requests / day</dt>
-            <dd>{limits.aiDailyRequests === null ? 'Fair use' : fmtNum(limits.aiDailyRequests)}</dd>
-            <dt className="text-on-surface-variant">Server file size</dt>
-            <dd>{fmtNum(limits.cloudFileMb)} MB</dd>
-            <dt className="text-on-surface-variant">Sessions</dt>
-            <dd>{limits.maxSessions ?? 'Unlimited'}</dd>
-            <dt className="text-on-surface-variant">AI requests (30 d)</dt>
-            <dd>{fmtNum(user.aiRequests30d)}</dd>
-            <dt className="text-on-surface-variant">Server jobs (30 d)</dt>
-            <dd>{fmtNum(user.serverJobs30d)}</dd>
+            <dt className="text-on-surface-variant">{t.user.plan.aiPerDay}</dt>
+            <dd>{limits.aiDailyRequests === null ? t.user.plan.fairUse : f.num(limits.aiDailyRequests)}</dd>
+            <dt className="text-on-surface-variant">{t.user.plan.fileSize}</dt>
+            <dd>{fmt(t.user.plan.fileSizeValue, { mb: f.num(limits.cloudFileMb) })}</dd>
+            <dt className="text-on-surface-variant">{t.user.plan.sessions}</dt>
+            <dd>{limits.maxSessions === null ? t.user.plan.unlimited : f.num(limits.maxSessions)}</dd>
+            <dt className="text-on-surface-variant">{t.user.plan.ai30d}</dt>
+            <dd>{f.num(user.aiRequests30d)}</dd>
+            <dt className="text-on-surface-variant">{t.user.plan.jobs30d}</dt>
+            <dd>{f.num(user.serverJobs30d)}</dd>
           </dl>
           {can(admin.role, 'users.plan.grant') && (
             <div className="mt-3 border-t border-hairline pt-3">
-              <p className="mb-2 text-label-md">Complimentary plan (Super Admin, audited)</p>
+              <p className="mb-2 text-label-md">{t.user.plan.grantTitle}</p>
               <ActionForm
                 endpoint={endpoint}
                 base={{ action: 'set-plan' }}
-                submit="Set plan"
-                confirm="Change this account's plan? This is a manual grant, not a payment."
+                submit={t.user.plan.setPlan}
+                confirm={t.user.plan.setPlanConfirm}
                 fields={[
                   {
                     name: 'plan',
-                    label: 'Plan',
+                    label: t.user.plan.planField,
                     type: 'select',
                     defaultValue: user.plan,
                     options: PLAN_ORDER.map((p) => ({ value: p, label: PLANS[p].name })),
                   },
-                  { name: 'reason', label: 'Reason', type: 'text', required: true },
+                  { name: 'reason', label: t.user.plan.reasonField, type: 'text', required: true },
                 ]}
               />
             </div>
           )}
         </Card>
-        <Card title={`Active sessions (${user.sessions.length})`}>
-          <Table head={['Device', 'Last active', '']} empty="No active sessions.">
+        <Card title={fmt(t.user.sessions.title, { count: f.num(user.sessions.length) })}>
+          <Table
+            head={[t.user.sessions.head.device, t.user.sessions.head.lastActive, '']}
+            empty={t.user.sessions.empty}
+          >
             {user.sessions.map((s) => (
               <tr key={s.id}>
                 <Td>
                   {s.device}
                   <span className="block text-label-sm text-on-surface-variant">
-                    {s.ipAddress ?? 'IP hidden'}
+                    <bdi>{s.ipAddress ?? t.user.sessions.ipHidden}</bdi>
                   </span>
                 </Td>
-                <Td className="whitespace-nowrap">{fmtDate(s.lastActiveAt)}</Td>
+                <Td className="whitespace-nowrap">{f.date(s.lastActiveAt)}</Td>
                 <Td>
                   {can(admin.role, 'users.sessions.revoke') && (
                     <ActionButton
                       endpoint={endpoint}
                       body={{ action: 'revoke-session', sessionId: s.id }}
-                      label="End"
-                      confirm="End this session?"
+                      label={t.user.sessions.end}
+                      confirm={t.user.sessions.endConfirm}
                     />
                   )}
                 </Td>
@@ -154,10 +190,7 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
           </Table>
         </Card>
       </div>
-      <p className="mt-4 text-label-sm text-on-surface-variant">
-        Admins cannot open a user&apos;s documents, drives or account (no impersonation). PDF NOVA does not
-        store documents: browser tools never upload them and server tools delete them after each request.
-      </p>
+      <p className="mt-4 text-label-sm text-on-surface-variant">{t.user.footnote}</p>
     </>
   );
 }

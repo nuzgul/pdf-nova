@@ -1,6 +1,7 @@
 import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
 import { AD_PLACEMENTS, type AdPlacement } from '@/config/ads';
+import { AdminMessageError, type AdminErrorKey } from './errors';
 
 /**
  * Typed site switches the admin dashboard edits (Settings, AI and PDF Tools pages). Stored as JSON in
@@ -69,72 +70,71 @@ const clean = (text: string, max: number) =>
 
 /** Validates one value for `key`; returns the normalized value or throws with a short English reason. */
 export function validateSetting<K extends SettingKey>(key: K, value: unknown): SiteSettings[K] {
-  const fail = (why: string): never => {
-    throw new Error(`${key}: ${why}`);
+  const fail = (why: AdminErrorKey, params: Record<string, string> = {}): never => {
+    throw new AdminMessageError(why, { key, ...params });
   };
   switch (key) {
     case 'registrationsOpen':
     case 'aiEnabled':
     case 'serverProcessingEnabled':
-      if (typeof value !== 'boolean') fail('expected true or false');
+      if (typeof value !== 'boolean') fail('settingBool');
       return value as SiteSettings[K];
     case 'aiDailyCapPerUser':
       if (value === null) return null as SiteSettings[K];
       if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 100_000)
-        fail('expected a whole number from 0 to 100000, or empty');
+        fail('settingCap');
       return value as SiteSettings[K];
     case 'notice': {
       if (value === null || value === '') return null as SiteSettings[K];
-      if (typeof value !== 'string') fail('expected text');
+      if (typeof value !== 'string') fail('settingText');
       return (clean(value as string, 300) || null) as SiteSettings[K];
     }
     case 'disabledTools': {
-      if (!value || typeof value !== 'object' || Array.isArray(value)) fail('expected an object');
+      if (!value || typeof value !== 'object' || Array.isArray(value)) fail('settingObject');
       const out: Record<string, string> = {};
       for (const [slug, message] of Object.entries(value as Record<string, unknown>)) {
-        if (!SLUG.test(slug)) fail(`bad tool id "${slug.slice(0, 40)}"`);
-        if (typeof message !== 'string') return fail('expected a message per tool');
+        if (!SLUG.test(slug)) fail('settingToolId', { id: slug.slice(0, 40) });
+        if (typeof message !== 'string') return fail('settingToolMessage');
         out[slug] = clean(message, 300) || 'This tool is temporarily unavailable for maintenance.';
       }
       return out as SiteSettings[K];
     }
     case 'aiPrices': {
-      if (!value || typeof value !== 'object' || Array.isArray(value)) fail('expected an object');
+      if (!value || typeof value !== 'object' || Array.isArray(value)) fail('settingObject');
       const out: Record<string, { input: number; output: number }> = {};
       const ok = (n: unknown): n is number =>
         typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1000;
       for (const [model, price] of Object.entries(value as Record<string, unknown>)) {
-        if (!/^[A-Za-z0-9._:/-]{1,80}$/.test(model)) fail(`bad model id "${model.slice(0, 40)}"`);
+        if (!/^[A-Za-z0-9._:/-]{1,80}$/.test(model)) fail('settingModelId', { id: model.slice(0, 40) });
         const p = price as { input?: unknown; output?: unknown } | null;
-        if (!p || !ok(p.input) || !ok(p.output))
-          return fail(`${model}: prices must be numbers from 0 to 1000`);
+        if (!p || !ok(p.input) || !ok(p.output)) return fail('settingPrices', { model });
         out[model] = { input: p.input, output: p.output };
       }
       return out as SiteSettings[K];
     }
     case 'ads': {
       const v = value as { enabled?: unknown; placements?: unknown } | null;
-      if (!v || typeof v !== 'object' || Array.isArray(v)) return fail('expected an object');
-      if (typeof v.enabled !== 'boolean') return fail('enabled: expected true or false');
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return fail('settingObject');
+      if (typeof v.enabled !== 'boolean') return fail('settingAdsEnabled');
       const given = (v.placements ?? {}) as Record<string, unknown>;
-      if (!given || typeof given !== 'object' || Array.isArray(given)) fail('placements: expected an object');
+      if (!given || typeof given !== 'object' || Array.isArray(given)) fail('settingPlacements');
       const out = defaultAds();
       out.enabled = v.enabled;
       for (const [name, raw] of Object.entries(given)) {
         if (!(AD_PLACEMENTS as readonly string[]).includes(name))
-          fail(`unknown placement "${name.slice(0, 40)}"`);
+          fail('settingPlacement', { name: name.slice(0, 40) });
         const p = raw as { enabled?: unknown; slot?: unknown } | null;
-        if (!p || typeof p.enabled !== 'boolean') return fail(`${name}: enabled must be true or false`);
+        if (!p || typeof p.enabled !== 'boolean') return fail('settingPlacementEnabled', { name });
         const slot = p.slot === null || p.slot === undefined || p.slot === '' ? null : p.slot;
         if (slot !== null && (typeof slot !== 'string' || !/^\d{6,20}$/.test(slot)))
-          fail(`${name}: the ad unit id is the number from AdSense (data-ad-slot, digits only)`);
-        if (p.enabled && slot === null) fail(`${name}: enter the ad unit id before switching it on`);
+          fail('settingSlot', { name });
+        if (p.enabled && slot === null) fail('settingSlotNeeded', { name });
         out.placements[name as AdPlacement] = { enabled: p.enabled, slot: slot as string | null };
       }
       return out as SiteSettings[K];
     }
   }
-  return fail('unknown setting');
+  return fail('settingUnknown');
 }
 
 export function readSettings(db: DatabaseSync | null): SiteSettings {

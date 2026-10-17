@@ -67,15 +67,6 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
   READ_ONLY_ANALYST: READ_ONLY,
 };
 
-export const ROLE_LABELS: Record<AdminRole, string> = {
-  SUPER_ADMIN: 'Super Admin',
-  ADMIN: 'Admin',
-  BILLING_MANAGER: 'Billing manager',
-  SUPPORT_AGENT: 'Support agent',
-  CONTENT_EDITOR: 'Content editor',
-  READ_ONLY_ANALYST: 'Read-only analyst',
-};
-
 export function isAdminRole(value: unknown): value is AdminRole {
   return typeof value === 'string' && (ADMIN_ROLES as readonly string[]).includes(value);
 }

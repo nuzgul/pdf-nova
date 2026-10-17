@@ -6,7 +6,7 @@ import { adminFormat, type AdminFormat } from './format';
 import { isAdminLocale, type AdminLocale } from './locales';
 
 /** The admin language of this request: the site language when the admin has it, else English. */
-export async function getAdminLocale(): Promise<AdminLocale> {
+async function getAdminLocale(): Promise<AdminLocale> {
   const locale = await getLocale();
   return isAdminLocale(locale) ? locale : 'en';
 }

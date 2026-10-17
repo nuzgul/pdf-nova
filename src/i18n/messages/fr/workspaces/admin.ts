@@ -136,9 +136,9 @@ const admin: DeepPartial<WorkspaceMessages['admin']> = {
     // {total} total · peak {peak}/day
     chartTotal: '{total} au total · pic {peak}/jour',
     results: {
-      // {count} result
+      // one: {count} result
       one: '{count} résultat',
-      // {count} results
+      // other: {count} results
       other: '{count} résultats',
     },
     // page {page} of {pages}
