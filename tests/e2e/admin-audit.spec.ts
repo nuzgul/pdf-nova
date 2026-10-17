@@ -63,7 +63,7 @@ test('every admin module renders and every control persists its change', async (
     ['/admin/tools', 'PDF Tools'],
     ['/admin/jobs', 'Processing jobs'],
     ['/admin/storage', 'Cloud storage'],
-    ['/admin/advertising', 'Advertising & rewards'],
+    ['/admin/advertising', 'Advertising'],
     ['/admin/content', 'Content & SEO'],
     ['/admin/support', /Support/],
     ['/admin/analytics', 'Analytics'],

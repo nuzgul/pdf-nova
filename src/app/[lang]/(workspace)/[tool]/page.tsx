@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { AdSlot } from '@/features/ads/AdSlot';
 import { absoluteUrl } from '@/config/site';
 import { ToolHeader, ToolIdentity } from '@/features/tools/components/ToolHeader';
 import { ToolSeoContent } from '@/features/tools/components/ToolSeoContent';
@@ -134,6 +135,8 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
           />
         )}
       </section>
+      {/* Below the workspace, never inside it; Free-plan visitors only (decided by the server at runtime). */}
+      <AdSlot placement="tool-below" className="px-4 py-6" />
       <ToolSeoContent
         tool={tool}
         category={category}

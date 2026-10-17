@@ -3,15 +3,20 @@ import { readFileSync } from 'node:fs';
 import type { NextConfig } from 'next';
 import { normalizeBasePath } from './src/config/base-path';
 import { configuredDrives, driveCspSources, needsPopupOpener } from './src/config/cloud-drives';
+import { ADSENSE_CSP, adsensePublisherId } from './src/config/ads';
 
 const isProd = process.env.NODE_ENV === 'production';
 const basePath = normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
 
 /** Cloud drives configured for this build (docs/CLOUD_DRIVES.md): each adds only the origins its SDK needs. */
 const drives = configuredDrives(process.env);
-const driveSources = driveCspSources(drives);
-const directive = (name: keyof typeof driveSources, base: string) =>
-  [name, base, ...(driveSources[name] ?? [])].join(' ');
+const driveSources: Partial<Record<string, string[]>> = driveCspSources(drives);
+/** Google AdSense (docs/ADVERTISING.md): its origins are added only when the publisher id is set for the build. */
+const adSources: Partial<Record<string, string[]>> = adsensePublisherId(process.env.ADSENSE_PUBLISHER_ID)
+  ? ADSENSE_CSP
+  : {};
+const directive = (name: string, base: string) =>
+  [...new Set([name, base, ...(driveSources[name] ?? []), ...(adSources[name] ?? [])])].join(' ');
 
 /**
  * Content Security Policy. Static pages can't use per-request nonces without
@@ -24,8 +29,8 @@ const csp = [
   "default-src 'self'",
   directive('script-src', "'self' 'unsafe-inline' 'wasm-unsafe-eval'"),
   directive('style-src', "'self' 'unsafe-inline'"),
-  "img-src 'self' blob: data:",
-  "font-src 'self' data:",
+  directive('img-src', "'self' blob: data:"),
+  directive('font-src', "'self' data:"),
   directive('connect-src', "'self' blob: data:"),
   "worker-src 'self' blob:",
   "media-src 'self' blob:",

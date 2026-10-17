@@ -78,6 +78,7 @@ const PRO_FEATURES = [
   'ai.study',
   'batch',
   'cloud.storage',
+  'ads.none',
 ] as const satisfies readonly FeatureKey[];
 
 /**

@@ -5,6 +5,20 @@
 Owner: "lets put that to hold" (Stripe go-live steps in the entry below wait until the owner resumes). Owner answers:
 Ads = Google AdSense (Free plan only); Content & SEO admin = SEO per page, tool texts & FAQs, blog/articles,
 homepage blocks (draft → preview → publish). Built by two parallel agents in worktrees off `368df6b`, then merged here.
+## ▶ 2026-10-17: WEBSITE ADS (Google AdSense) — built, INACTIVE until the publisher id (not deployed)
+
+Owner decisions: AdSense; ads **only for Free-plan visitors** (Pro/Lifetime/Enterprise: paid feature `ads.none`,
+decided per request by `GET /api/ads/config`). Everything in **docs/ADVERTISING.md** (owner steps, CSP caveat, CLS
+rule, privacy-text draft). Admin → Advertising: publisher id/ads.txt status, global switch, per-placement ad unit ids,
+own request/fill counters (`ad_daily`), revenue = AdSense account only, launch checklist. Placements: below tool
+workspaces, /tools after the first category, mid-homepage, `article` (for blog pages: `<AdSlot placement="article" />`).
+Tests: unit (settings, Free-only decision, counters, RBAC), e2e `tests/e2e/ads.spec.ts` (run twice: without and with
+`ADSENSE_PUBLISHER_ID=ca-pub-0000000000000000`).
+
+**When the owner says proceed:** 1) merge + deploy; 2) owner applies to AdSense, sets `ADSENSE_PUBLISHER_ID`, rebuilds;
+3) verifies the site via ads.txt, publishes the European-regulations consent message; 4) **approves the privacy text**
+(docs/ADVERTISING.md — the current privacy page says "no advertising cookies") → translate + publish; 5) ad unit ids
+in Admin → Advertising, switch on; 6) check the console for CSP violations as a Free visitor.
 
 ## ▶ 2026-10-17 10:30: SUPPORT TICKETS + STRIPE BILLING — LIVE (`a01b4cb`); payments OFF until Stripe keys
 

@@ -1,5 +1,6 @@
 import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
+import { AD_PLACEMENTS, type AdPlacement } from '@/config/ads';
 
 /**
  * Typed site switches the admin dashboard edits (Settings, AI and PDF Tools pages). Stored as JSON in
@@ -26,7 +27,24 @@ export interface SiteSettings {
    * prices are never assumed. Provider invoices stay the authority.
    */
   aiPrices: Record<string, { input: number; output: number }>;
+  /**
+   * Google AdSense (docs/ADVERTISING.md): global switch + one ad unit (slot id, digits) per placement. Ads are
+   * served only when this is on, ADSENSE_PUBLISHER_ID is set and the visitor is on the Free plan (/api/ads/config).
+   */
+  ads: AdsSettings;
 }
+
+export interface AdsSettings {
+  enabled: boolean;
+  placements: Record<AdPlacement, { enabled: boolean; slot: string | null }>;
+}
+
+const defaultAds = (): AdsSettings => ({
+  enabled: false,
+  placements: Object.fromEntries(
+    AD_PLACEMENTS.map((p) => [p, { enabled: false, slot: null }]),
+  ) as AdsSettings['placements'],
+});
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   registrationsOpen: true,
@@ -36,6 +54,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   notice: null,
   disabledTools: {},
   aiPrices: {},
+  ads: defaultAds(),
 };
 
 export type SettingKey = keyof SiteSettings;
@@ -93,12 +112,38 @@ export function validateSetting<K extends SettingKey>(key: K, value: unknown): S
       }
       return out as SiteSettings[K];
     }
+    case 'ads': {
+      const v = value as { enabled?: unknown; placements?: unknown } | null;
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return fail('expected an object');
+      if (typeof v.enabled !== 'boolean') return fail('enabled: expected true or false');
+      const given = (v.placements ?? {}) as Record<string, unknown>;
+      if (!given || typeof given !== 'object' || Array.isArray(given)) fail('placements: expected an object');
+      const out = defaultAds();
+      out.enabled = v.enabled;
+      for (const [name, raw] of Object.entries(given)) {
+        if (!(AD_PLACEMENTS as readonly string[]).includes(name))
+          fail(`unknown placement "${name.slice(0, 40)}"`);
+        const p = raw as { enabled?: unknown; slot?: unknown } | null;
+        if (!p || typeof p.enabled !== 'boolean') return fail(`${name}: enabled must be true or false`);
+        const slot = p.slot === null || p.slot === undefined || p.slot === '' ? null : p.slot;
+        if (slot !== null && (typeof slot !== 'string' || !/^\d{6,20}$/.test(slot)))
+          fail(`${name}: the ad unit id is the number from AdSense (data-ad-slot, digits only)`);
+        if (p.enabled && slot === null) fail(`${name}: enter the ad unit id before switching it on`);
+        out.placements[name as AdPlacement] = { enabled: p.enabled, slot: slot as string | null };
+      }
+      return out as SiteSettings[K];
+    }
   }
   return fail('unknown setting');
 }
 
 export function readSettings(db: DatabaseSync | null): SiteSettings {
-  const settings: SiteSettings = { ...DEFAULT_SETTINGS, disabledTools: {}, aiPrices: {} };
+  const settings: SiteSettings = {
+    ...DEFAULT_SETTINGS,
+    disabledTools: {},
+    aiPrices: {},
+    ads: defaultAds(),
+  };
   if (!db) return settings;
   let rows: { key: string; value: string }[];
   try {

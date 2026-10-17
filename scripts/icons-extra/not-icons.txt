@@ -4,6 +4,7 @@ actor
 answer
 auto
 body
+enabled
 file
 format
 from
@@ -21,6 +22,7 @@ reason
 role
 scope
 size
+slot
 slug
 status
 to

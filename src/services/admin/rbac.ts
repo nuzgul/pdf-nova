@@ -34,6 +34,8 @@ export const PERMISSIONS = [
   'settings.write',
   'support.read',
   'support.write',
+  'ads.read',
+  'ads.write',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -45,6 +47,7 @@ const READ_ONLY: Permission[] = [
   'storage.read',
   'health.read',
   'support.read',
+  'ads.read',
 ];
 
 export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {

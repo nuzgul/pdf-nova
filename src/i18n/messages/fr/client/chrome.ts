@@ -9,6 +9,7 @@ const chrome: DeepPartial<Messages['client']['chrome']> = {
   closeMenu: 'Fermer le menu',
   siteNavigation: 'Navigation du site',
   mobileNavigation: 'Mobile',
+  advertisement: 'Publicité',
 };
 
 export default chrome;
