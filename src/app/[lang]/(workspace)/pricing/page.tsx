@@ -9,7 +9,7 @@ import type { Messages } from '@/i18n/messages/en';
 import { getT } from '@/i18n/server';
 import { PLANS, type PlanDefinition } from '@/lib/entitlements/plans';
 import { breadcrumbJsonLd, faqJsonLd } from '@/lib/seo/jsonld';
-import { buildMetadata } from '@/lib/seo/metadata';
+import { pageMetadata } from '@/services/content/read';
 import { cn } from '@/lib/utils/cn';
 import { availableProducts, salesContactEmail } from '@/services/billing';
 import { PRODUCTS, type ProductKey } from '@/services/billing/catalog';
@@ -19,9 +19,12 @@ import { billingErrorTexts } from '@/features/pricing/billing-texts';
 import { websiteMailto } from '@/lib/contact';
 import { siteConfig } from '@/config/site';
 
+/** Content & SEO overrides: regenerated on publish (revalidatePath) and at most every 5 minutes. */
+export const revalidate = 300;
+
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, m } = await getT();
-  return buildMetadata({
+  return pageMetadata({
     title: m.pricing.meta.title,
     description: isCheckoutOpen() ? m.pricing.live.metaDescription : m.pricing.meta.description,
     path: '/pricing',

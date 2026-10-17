@@ -34,6 +34,8 @@ export const PERMISSIONS = [
   'settings.write',
   'support.read',
   'support.write',
+  'content.read',
+  'content.write',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -45,6 +47,7 @@ const READ_ONLY: Permission[] = [
   'storage.read',
   'health.read',
   'support.read',
+  'content.read',
 ];
 
 export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
@@ -54,8 +57,8 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
   BILLING_MANAGER: ['overview.read', 'billing.read', 'billing.refund', 'users.read'],
   // Answers support tickets and helps people sign in again; no billing, infrastructure or settings.
   SUPPORT_AGENT: ['overview.read', 'users.read', 'users.sessions.revoke', 'support.read', 'support.write'],
-  // Content & SEO tools are not built yet: reads the tool registry only.
-  CONTENT_EDITOR: ['overview.read', 'tools.read'],
+  // Edits page SEO, tool texts, homepage text and the blog (Content & SEO); reads the tool registry.
+  CONTENT_EDITOR: ['overview.read', 'tools.read', 'content.read', 'content.write'],
   READ_ONLY_ANALYST: READ_ONLY,
 };
 

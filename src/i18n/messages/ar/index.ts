@@ -8,6 +8,7 @@ import directory from './directory';
 import toolPage from './toolPage';
 import pricing from './pricing';
 import account from './account';
+import blog from './blog';
 
 /** ar UI dictionary (same files and keys as ../en; missing or '' keys fall back to English). */
 const ar: DeepPartial<Messages> = {
@@ -19,6 +20,7 @@ const ar: DeepPartial<Messages> = {
   pricing,
   account,
   client,
+  blog,
 };
 
 export default ar;

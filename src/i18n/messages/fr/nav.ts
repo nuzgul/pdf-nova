@@ -29,6 +29,7 @@ const nav: DeepPartial<Messages['nav']> = {
     settings: 'Paramètres',
     // Help & Support
     helpSupport: 'Aide et assistance',
+    blog: 'Blog',
     pdfEditor: 'Éditeur PDF',
     askPdf: 'Interroger un PDF',
     aiSummarizer: 'Résumé par IA',

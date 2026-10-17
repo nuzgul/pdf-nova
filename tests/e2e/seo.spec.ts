@@ -160,7 +160,8 @@ test('sitemap and robots advertise only crawlable, canonical, usable pages', asy
     descriptions.add(result.description);
     // Localized copies (/fr/tools …) are the same kind of page as their English URL.
     const unprefixed = target.pathname.replace(/^\/(?:fr|es|de|it|ar)(?=\/|$)/, '') || '/';
-    if (!PUBLIC_PAGES.includes(unprefixed)) {
+    // Blog pages (Content & SEO articles) carry Article/breadcrumb data, not WebApplication.
+    if (!PUBLIC_PAGES.includes(unprefixed) && !/^\/blog(?:\/|$)/.test(unprefixed)) {
       expect(result.schemaTypes, url).toContain('WebApplication');
     }
   }

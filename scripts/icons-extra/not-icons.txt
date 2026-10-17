@@ -7,9 +7,13 @@ body
 file
 format
 from
+h1
+intro
 kind
+locale
 model
 name
+noindex
 outcome
 p
 pdfjs
@@ -20,10 +24,12 @@ qpdf
 reason
 role
 scope
+sitemap
 size
 slug
 status
 to
+tool
 unknown
 value
 x

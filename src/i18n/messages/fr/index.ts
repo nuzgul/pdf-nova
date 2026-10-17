@@ -1,6 +1,7 @@
 import type { DeepPartial } from '@/i18n/format';
 import type { Messages } from '../en';
 import account from './account';
+import blog from './blog';
 import client from './client';
 import common from './common';
 import directory from './directory';
@@ -19,6 +20,7 @@ const fr: DeepPartial<Messages> = {
   pricing,
   account,
   client,
+  blog,
 };
 
 export default fr;

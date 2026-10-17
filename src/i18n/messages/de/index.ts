@@ -8,6 +8,7 @@ import directory from './directory';
 import toolPage from './toolPage';
 import pricing from './pricing';
 import account from './account';
+import blog from './blog';
 
 /** de UI dictionary (same files and keys as ../en; missing or '' keys fall back to English). */
 const de: DeepPartial<Messages> = {
@@ -19,6 +20,7 @@ const de: DeepPartial<Messages> = {
   pricing,
   account,
   client,
+  blog,
 };
 
 export default de;

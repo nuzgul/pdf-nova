@@ -1,27 +1,42 @@
 import type { MetadataRoute } from 'next';
-import { absoluteUrl } from '@/config/site';
-import { localizePath } from '@/i18n/config';
+import { siteConfig } from '@/config/site';
+import { LOCALE_READY, LOCALES, type Locale } from '@/i18n/config';
 import { pageLocales } from '@/i18n/dictionaries';
 import { publicRoutes } from '@/lib/seo/public-routes';
-import { languageAlternates } from '@/lib/seo/metadata';
+import type { SeoData } from '@/services/content/model';
+import { getPublished } from '@/services/content/read';
+import { sitemapEntries, type SitemapPage } from '@/services/content/sitemap';
+
+/** Content & SEO publishes regenerate it at once (revalidatePath); otherwise at most every 5 minutes. */
+export const revalidate = 300;
 
 /**
- * Generated at build time from the tool registry + indexing policy: every indexable page in every language
- * it is published in, each entry listing its hreflang alternates (including x-default = English).
+ * Every indexable page in every language it is published in, each entry listing its hreflang alternates
+ * (including x-default = English): the registry + indexing policy, the published SEO entries (noindex,
+ * sitemap exclusions) and the published blog articles.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries: MetadataRoute.Sitemap = [];
+  if (!siteConfig.allowIndexing) return [];
+  const ready = LOCALES.filter((l) => LOCALE_READY[l]);
+  const [seoMaps, articleMaps] = await Promise.all([
+    Promise.all(ready.map((l) => getPublished('seo', l))),
+    Promise.all(ready.map((l) => getPublished('article', l))),
+  ]);
+  const seo = new Map(
+    ready.map((l, i) => [l, new Map([...seoMaps[i]].map(([path, entry]) => [path, entry.data as SeoData]))]),
+  );
+
+  const pages: SitemapPage[] = [];
   for (const route of publicRoutes()) {
-    const locales = route.locales ?? (await pageLocales(route.tool));
-    const languages = languageAlternates(route.path, locales);
-    for (const locale of locales) {
-      entries.push({
-        url: absoluteUrl(localizePath(locale, route.path)),
-        changeFrequency: route.changeFrequency,
-        priority: route.priority,
-        alternates: { languages },
-      });
-    }
+    pages.push({ ...route, locales: route.locales ?? (await pageLocales(route.tool)) });
   }
-  return entries;
+  const withArticles = ready.filter((_, i) => articleMaps[i].size > 0);
+  if (withArticles.length > 0)
+    pages.push({ path: '/blog', locales: withArticles, priority: 0.5, changeFrequency: 'weekly' });
+  const slugs = new Set(articleMaps.flatMap((map) => [...map.keys()]));
+  for (const slug of slugs) {
+    const locales = ready.filter((_, i) => articleMaps[i].has(slug));
+    pages.push({ path: `/blog/${slug}`, locales, priority: 0.5, changeFrequency: 'monthly' });
+  }
+  return sitemapEntries(pages, (l: Locale) => seo.get(l) ?? new Map());
 }

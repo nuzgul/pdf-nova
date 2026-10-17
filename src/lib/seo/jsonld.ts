@@ -103,6 +103,27 @@ export function toolJsonLd(
   };
 }
 
+/** A published blog article: visible headline, description and date; the organization as author/publisher. */
+export function articleJsonLd(
+  article: { slug: string; title: string; description: string; image?: string; publishedAt: number | null },
+  locale: Locale = DEFAULT_LOCALE,
+): JsonLdObject {
+  const url = absoluteUrl(localizePath(locale, `/blog/${article.slug}`));
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: locale,
+    ...(article.publishedAt ? { datePublished: new Date(article.publishedAt).toISOString() } : {}),
+    ...(article.image ? { image: absoluteUrl(article.image) } : {}),
+    author: { '@id': ORG_ID },
+    publisher: { '@id': ORG_ID },
+  };
+}
+
 /** Serialise for a <script type="application/ld+json"> tag, escaping "<" to prevent tag injection. */
 export function serializeJsonLd(data: JsonLdObject | JsonLdObject[]): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');

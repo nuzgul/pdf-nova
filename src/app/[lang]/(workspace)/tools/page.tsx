@@ -11,11 +11,14 @@ import { fmt } from '@/i18n/format';
 import { getLocalizedTools, getT } from '@/i18n/server';
 import { isToolAvailable } from '@/lib/seo/indexing';
 import { breadcrumbJsonLd } from '@/lib/seo/jsonld';
-import { buildMetadata } from '@/lib/seo/metadata';
+import { pageMetadata } from '@/services/content/read';
+
+/** Content & SEO overrides: regenerated on publish (revalidatePath) and at most every 5 minutes. */
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, m } = await getT();
-  return buildMetadata({
+  return pageMetadata({
     title: m.directory.meta.title,
     description: fmt(m.directory.meta.description, { count: TOOLS.length }),
     path: '/tools',

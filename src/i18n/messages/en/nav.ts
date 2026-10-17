@@ -30,6 +30,7 @@ const nav = {
     subscription: 'Subscription',
     settings: 'Settings',
     helpSupport: 'Help & Support',
+    blog: 'Blog',
     pdfEditor: 'PDF Editor',
     askPdf: 'Ask PDF',
     aiSummarizer: 'AI Summarizer',
