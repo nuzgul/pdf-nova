@@ -307,7 +307,7 @@ async function SeoTab({ admin, locale, sp, write }: TabProps) {
                 <span className="block text-label-sm text-on-surface-variant">Legal page</span>
               </Td>
               <Td colSpan={6} className="text-on-surface-variant">
-                Read-only: legal text needs the owner&apos;s approval and ships with a deploy (English only).
+                Read-only: legal text needs the owner&apos;s approval and ships with a deploy (src/components/legal, one file per language).
               </Td>
             </tr>
           ))}

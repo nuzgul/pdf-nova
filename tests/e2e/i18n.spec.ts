@@ -118,10 +118,8 @@ test('private pages stay noindex in French and out of the sitemap', async ({ req
     expect(locs).toEqual([]);
     return;
   }
-  for (const path of ['', '/fr', '/merge-pdf', '/fr/merge-pdf', '/fr/tools', '/fr/pricing', '/privacy'])
+  for (const path of ['', '/fr', '/merge-pdf', '/fr/merge-pdf', '/fr/tools', '/fr/pricing', '/privacy', '/fr/privacy'])
     expect(locs).toContain(url(path));
-  // Legal pages are English-only (PublicRoute.locales).
-  expect(locs).not.toContain(url('/fr/privacy'));
   expect(sitemap).toContain(`<xhtml:link rel="alternate" hreflang="fr" href="${origin}/fr/merge-pdf" />`);
   expect(sitemap).toContain(`<xhtml:link rel="alternate" hreflang="x-default" href="${origin}/merge-pdf" />`);
 });

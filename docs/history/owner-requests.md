@@ -2100,3 +2100,9 @@ Answers: AdSense; Content & SEO = SEO per page, tool texts & FAQs, blog/articles
 
 Answers: "Yes, click it" (AdSense for websites sign-up); "Update privacy, then review". Done: site added, verified,
 review requested; privacy ad section live.
+
+## 2026-10-17 — legal pages in every language
+> all legal pages are just in english which  i want it in all our languages
+
+Done: privacy, terms and delete-account translated into fr/es/de/it/ar (one file per language in
+src/components/legal/<page>/), translations say the English version prevails; published in the sitemap with hreflang.
