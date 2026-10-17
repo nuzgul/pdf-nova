@@ -1,6 +1,17 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-17 20:00: ADMIN ANALYTICS DASHBOARD — built on branch `claude/analytics-dashboard`, NOT deployed
+## ▶ 2026-10-17 20:05 (Paris): ADMIN ANALYTICS DASHBOARD — LIVE (`a23afdc`)
+
+Owner approved the privacy wording → fast-forwarded `claude/inspiring-galileo-9g9wm8` to `b18acc6`, deployed 17:45 UTC.
+Backups: code `/root/pdf-nova-code-before-analytics-20261017-174542.tgz`, image
+`pdf-nova-app:before-analytics-20261017-174542`, DB `/root/auth-before-analytics-20261017-174542.sqlite` (VACUUM INTO,
+integrity ok). Server tree = commit (md5 diff 0, no stale files). Then `a23afdc`: the admin layout redirects signed-out
+visitors itself (with loading.tsx the page answered 200 + meta refresh, no data); redeployed 18:05 UTC, rollback image
+`pdf-nova-app:before-admin-redirect-20261017-180507`. Live: pages 200, /admin + /admin/analytics 307 → sign-in,
+`POST /api/analytics` 403 without Origin, 400 unknown tool; tables created; one test page view from the deploy check
+(guest, 2026-10-17). Privacy text live in 6 languages. **Collection starts 2026-10-17.**
+
+### (entry written before deploy)
 
 Owner request (full text: docs/history/owner-requests.md). Details: **docs/ANALYTICS.md**. Cookieless first-party
 beacons (`POST /api/analytics`): page views + finished tool runs (`useTask` ok/error; PDF to Text/CSV/Read Aloud on
