@@ -109,7 +109,7 @@ export default async function AdminAnalytics({
       />
       <div className="mb-4">
         <div className="flex flex-wrap items-end gap-3">
-          <nav aria-label={m.range.label} className="flex gap-1 rounded-lg bg-surface-container p-1">
+          <nav aria-label={m.range.label} className="flex flex-wrap gap-1 rounded-lg bg-surface-container p-1">
             {presets.map(([key, label]) => (
               <Link
                 key={key}

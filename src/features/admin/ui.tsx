@@ -242,7 +242,7 @@ export async function RangeTabs({ path, current }: { path: string; current: stri
   const { a } = await getAdminText('admin');
   const labels = { '7d': a.ui.range7, '30d': a.ui.range30, '90d': a.ui.range90 };
   return (
-    <nav aria-label={a.ui.dateRange} className="flex gap-1 rounded-lg bg-surface-container p-1">
+    <nav aria-label={a.ui.dateRange} className="flex flex-wrap gap-1 rounded-lg bg-surface-container p-1">
       {(['7d', '30d', '90d'] as const).map((r) => (
         <Link
           key={r}

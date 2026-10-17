@@ -14,7 +14,8 @@ import { SOCIAL_PROVIDERS, providerLabel, type SocialProviderId } from '@/lib/au
 import { accountFetch, authClient } from './auth-client';
 import { Card } from './Card';
 import { FormMessage, PasswordField, TextField } from './fields';
-import { deviceLabel, SessionList, type SessionItem } from './SessionList';
+import { deviceLabel } from '@/lib/auth/devices';
+import { SessionList, type SessionItem } from './SessionList';
 import { SetPasswordForm } from './SetPasswordForm';
 import { TwoFactorPanel } from './TwoFactorPanel';
 import { useAccountForms } from './useAccountForms';

@@ -4,10 +4,9 @@ import type { ReactNode } from 'react';
 import { ic_devices } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { Badge } from '@/components/ui/Badge';
-import { fmt } from '@/i18n/format';
 import { intlLocale } from '@/i18n/intl';
 import { fmtNodes } from '@/i18n/nodes';
-import type { AccountFormsMessages } from './error-messages';
+import { deviceLabel } from '@/lib/auth/devices';
 import { useAccountForms } from './useAccountForms';
 
 export interface SessionItem {
@@ -18,13 +17,6 @@ export interface SessionItem {
   signedInAt: string;
   lastActiveAt: string;
   current: boolean;
-}
-
-/** The device name in the page language: the server writes "Chrome on Windows" / "Unknown device" in English. */
-export function deviceLabel(device: string, t: AccountFormsMessages): string {
-  if (device === 'Unknown device') return t.sessions.unknownDevice;
-  const match = /^(.+) on (.+)$/.exec(device);
-  return match ? fmt(t.sessions.deviceOn, { browser: match[1]!, os: match[2]! }) : device;
 }
 
 const formats = new Map<string, Intl.DateTimeFormat>();

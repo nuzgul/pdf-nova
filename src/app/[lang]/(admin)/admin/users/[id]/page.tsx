@@ -4,6 +4,8 @@ import { fmt } from '@/i18n/format';
 import { PLAN_ORDER, PLANS } from '@/lib/entitlements/plans';
 import { ActionButton, ActionForm } from '@/features/admin/AdminActions';
 import { getAdminText } from '@/features/admin/i18n';
+import { getWorkspaceText } from '@/i18n/server';
+import { deviceLabel } from '@/lib/auth/devices';
 import { adminPage } from '@/features/admin/server';
 import { Badge, Card, NoAccess, PageHeader, Table, Td } from '@/features/admin/ui';
 import { can } from '@/services/admin/rbac';
@@ -13,7 +15,8 @@ import { billingSummary } from '@/services/billing/summary';
 export default async function AdminUser({ params }: { params: Promise<{ id: string }> }) {
   const admin = await adminPage('users.read');
   if (!admin) return <NoAccess />;
-  const { t, a, f } = await getAdminText('admin-overview');
+  const { t, a, f, locale } = await getAdminText('admin-overview');
+  const accountText = await getWorkspaceText(locale, 'account-forms');
   const { id } = await params;
   const user = getUser(admin.db, decodeURIComponent(id));
   if (!user) notFound();
@@ -169,7 +172,7 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
             {user.sessions.map((s) => (
               <tr key={s.id}>
                 <Td>
-                  {s.device}
+                  {deviceLabel(s.device, accountText)}
                   <span className="block text-label-sm text-on-surface-variant">
                     <bdi>{s.ipAddress ?? t.user.sessions.ipHidden}</bdi>
                   </span>

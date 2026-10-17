@@ -41,7 +41,7 @@ test('guests, customers and admins without 2FA are kept out of /admin and its AP
   // Languages without an admin translation go to the English admin (query kept).
   const de = await request.get(BASE + '/de/admin/users?q=x', { maxRedirects: 0 });
   expect(de.status()).toBe(307);
-  const target = new URL(de.headers().location, BASE);
+  const target = new URL(de.headers().location, 'http://localhost');
   expect(target.pathname + target.search).toMatch(/\/admin\/users\?q=x$/);
   expect((await request.post(BASE + '/api/admin/settings', { data: {} })).status()).toBe(403); // no Origin
   const origin = new URL(page.url()).origin;
