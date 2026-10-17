@@ -4,22 +4,24 @@
 
 Owner: "if not change to france". Privacy + Terms in all 6 languages: publisher "individual developer based in
 France", French law and French courts (consumer protections kept), complaint authority the CNIL. Live = `5355788`
-(this + the 6-language legal pages, which the legal session had already deployed at 18:43). Rollback image
+(this + the 6-language legal pages below). Rollback image
 `pdf-nova-app:before-france-20261017-185249`. Live check: privacy/terms in en/fr/de/ar 200, no Tunisia left.
 Ads: still waiting for the AdSense review (see below); nothing shows until Google approves.
 
-## ▶ 2026-10-17 18:30: LEGAL PAGES IN ALL 6 LANGUAGES — branch `claude/legal-pages-multilingual-cb0562` (deployed 18:43, merged)
+## ▶ 2026-10-17 18:50: LEGAL PAGES IN ALL 6 LANGUAGES — LIVE (`0aed758`)
 
 Owner: "all legal pages are just in english which i want it in all our languages". Privacy, Terms and Delete account
 now have one content file per language: `src/components/legal/<page>/<locale>.tsx` (en = source of truth);
 `LegalDocument` picks the page language (lang/dir, translated "Last updated"/"Contents", localized date) and shows
-on translations a note that the English version prevails (link to English). Legal routes are no longer
-English-only in the sitemap/hreflang (`public-routes.ts`). Translations by AI (not lawyer-reviewed); app menu
-names in the text are translated freely, not checked against the Android app's strings. Tests: build OK, tsc/lint
-clean, unit pass (i18n.test + i18n:check hit the 5 s timeout under load only; pass alone), e2e i18n+seo 13/14
-(known i18n.spec:48). When the AdSense privacy text is approved, add it to every language file.
-
-**When the owner says proceed:** merge this branch into `claude/inspiring-galileo-9g9wm8` and deploy (usual steps).
+on translations a note that the English version prevails (link to English). Legal routes are indexable with
+hreflang in every language (`public-routes.ts`). The owner-approved "Advertising (website)" privacy section
+(7f0f0e4) is translated too. Translations by AI (not lawyer-reviewed); app menu names in the text are translated
+freely, not checked against the Android app's strings. Tests: build OK, tsc/lint clean, unit pass
+(i18n.test + i18n:check only time out at 5 s under load; pass alone), e2e i18n+seo 13/14 (known i18n.spec:48).
+Deployed 18:44 (owner OK): image `pdf-nova-app:before-legal-i18n-20261017-184350`, code
+`/root/pdf-nova-code-before-legal-i18n-20261017-184350.tgz`, DB `/root/auth-before-legal-i18n-20261017-184350.sqlite`;
+stale diff 0. Live: all 18 legal URLs 200 with the right lang/dir, h1, 7 hreflang, index.
+**Rule:** change the English legal text first, then all 5 translations, and bump `LEGAL_UPDATED`.
 
 ## ▶ 2026-10-17 18:40: ADSENSE SITE ADDED + REVIEW REQUESTED; PRIVACY AD SECTION LIVE (`7f0f0e4`)
 
