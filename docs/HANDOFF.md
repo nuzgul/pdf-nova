@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-17 13:30: CONTENT & SEO CMS + ADSENSE MERGED (tested; deploy pending OK)
+## ▶ 2026-10-17 14:30: CONTENT & SEO CMS + BLOG LIVE; ADSENSE CODE LIVE BUT OFF (`1c2602a`)
 
 Content & SEO (docs/CONTENT_CMS.md): per-page SEO, tool texts/FAQ, homepage text, blog (/blog), draft → preview
 (draftMode, admins only) → publish; overrides applied centrally (pageMetadata, getLocalizedTools, getHomeT, sitemap);
@@ -9,6 +9,13 @@ pages `revalidate = 300` + revalidatePath on publish; read-only container → `e
 removed from [lang]/[tool] (Next 16 404'd revalidated pages); unknown slugs still notFound(). Ads (docs/ADVERTISING.md):
 inactive until `ADSENSE_PUBLISHER_ID`; privacy text for ads awaits owner approval. Tests: unit 1091, e2e 77/78
 (known i18n.spec:48).
+Deployed 14:17 (owner OK): backups `/root/pdf-nova-code-before-cms-20261017-141742.tgz`, image
+`pdf-nova-app:before-cms-20261017-141742`, DB `/root/auth-before-cms-20261017-141742.sqlite`; stale diff 0. Live: all
+pages 200, unknown tool/locale/article 404, /blog noindex while empty, /ads.txt 404, ads config client null, CSP
+without ad hosts, content/ad tables created.
+
+**Next (owner):** apply for AdSense → publisher id + EU consent message + approve the privacy text in
+docs/ADVERTISING.md; write first blog articles in Admin → Content & SEO. Payments still on hold.
 
 ## ▶ 2026-10-17 11:00: PAYMENTS ON HOLD (owner) — now building Content & SEO CMS + AdSense advertising
 
