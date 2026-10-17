@@ -1,5 +1,15 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-17 13:30: CONTENT & SEO CMS + ADSENSE MERGED (tested; deploy pending OK)
+
+Content & SEO (docs/CONTENT_CMS.md): per-page SEO, tool texts/FAQ, homepage text, blog (/blog), draft → preview
+(draftMode, admins only) → publish; overrides applied centrally (pageMetadata, getLocalizedTools, getHomeT, sitemap);
+pages `revalidate = 300` + revalidatePath on publish; read-only container → `experimental.isrFlushToDisk: false`,
+`cacheMaxMemorySize` 256 MB (after a restart a page serves build HTML once, then regenerates). `dynamicParams = false`
+removed from [lang]/[tool] (Next 16 404'd revalidated pages); unknown slugs still notFound(). Ads (docs/ADVERTISING.md):
+inactive until `ADSENSE_PUBLISHER_ID`; privacy text for ads awaits owner approval. Tests: unit 1091, e2e 77/78
+(known i18n.spec:48).
+
 ## ▶ 2026-10-17 11:00: PAYMENTS ON HOLD (owner) — now building Content & SEO CMS + AdSense advertising
 
 Owner: "lets put that to hold" (Stripe go-live steps in the entry below wait until the owner resumes). Owner answers:
