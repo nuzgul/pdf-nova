@@ -1,5 +1,12 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-17 23:45 (Paris): ANALYTICS RESET TO ZERO (owner request)
+
+Owner: "delete all visitores count for now and page views". Emptied `visitor_day`, `analytics_daily`, `visitor_log`,
+`tool_run`, `limit_hit` on the live DB (4 visitor-days + 6 counters; the rest was already empty); accounts untouched
+(1 user). Backup `/root/auth-before-analytics-reset-20261017-214237.sqlite`. Counting restarts from now; admin
+devices stay excluded. Admin in en/fr/ar + language switch: separate session (branch claude/fervent-murdock-738656).
+
 ## ▶ 2026-10-17 23:15 (Paris): OWNER'S OWN VISITS NEVER RECORDED — LIVE (`2aab22c`)
 
 Owner: "never log visit my this pc and my phone s24fe and account admin". Server drops every beacon from an admin
