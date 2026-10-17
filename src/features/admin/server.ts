@@ -35,6 +35,7 @@ export const ADMIN_NAV: { href: string; label: string; icon: IconName; permissio
   { href: '/admin/content', label: 'Content & SEO', icon: 'article', permission: 'content.read' },
   { href: '/admin/support', label: 'Support', icon: 'support_agent', permission: 'support.read' },
   { href: '/admin/analytics', label: 'Analytics', icon: 'monitoring', permission: 'jobs.read' },
+  { href: '/admin/visitors', label: 'Visitor Logs', icon: 'public', permission: 'visitors.read' },
   { href: '/admin/health', label: 'System Health', icon: 'monitor_heart', permission: 'health.read' },
   { href: '/admin/audit', label: 'Audit Logs', icon: 'history', permission: 'audit.read' },
   { href: '/admin/team', label: 'Admin Team', icon: 'admin_panel_settings', permission: 'team.read' },

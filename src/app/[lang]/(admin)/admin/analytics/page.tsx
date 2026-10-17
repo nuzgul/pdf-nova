@@ -1,10 +1,23 @@
 import Link from '@/i18n/Link';
 import { getTool } from '@/features/tools/registry';
 import { adminPage } from '@/features/admin/server';
-import { BarChart, Card, fmtNum, NoAccess, PageHeader, Stat, Table, Td, Trend } from '@/features/admin/ui';
+import {
+  BarChart,
+  Card,
+  countryLabel,
+  fmtNum,
+  NoAccess,
+  PageHeader,
+  Stat,
+  Table,
+  Td,
+  Trend,
+} from '@/features/admin/ui';
+import { can } from '@/services/admin/rbac';
 import {
   addDays,
   collectingSince,
+  countryReport,
   REPORT_TZ,
   resolvePeriod,
   SEGMENTS,
@@ -31,10 +44,24 @@ function Change({ now, before }: { now: number; before: number }) {
   if (!now && !before) return <span className="text-on-surface-variant">—</span>;
   if (!before) return <span className="text-tertiary">new</span>;
   const pct = Math.round(((now - before) / before) * 100);
-  return <span className={pct >= 0 ? 'text-tertiary' : 'text-error'}>{`${pct >= 0 ? '+' : '−'}${Math.abs(pct)}%`}</span>;
+  return (
+    <span
+      className={pct >= 0 ? 'text-tertiary' : 'text-error'}
+    >{`${pct >= 0 ? '+' : '−'}${Math.abs(pct)}%`}</span>
+  );
 }
 
-function RangeFilter({ current, from, to, today }: { current: RangeKey; from: string; to: string; today: string }) {
+function RangeFilter({
+  current,
+  from,
+  to,
+  today,
+}: {
+  current: RangeKey;
+  from: string;
+  to: string;
+  today: string;
+}) {
   const presets: [RangeKey, string][] = [
     ['today', 'Today'],
     ['7d', 'Last 7 days'],
@@ -114,6 +141,8 @@ export default async function AdminAnalytics({
   const topToday = topTool(db, { from: today, to: today });
   const top7 = topTool(db, { from: addDays(today, -6), to: today });
   const since = collectingSince(db);
+  const countries = countryReport(db, period);
+  const seeLogs = can(admin.role, 'visitors.read');
   const single = period.from === period.to;
   const rangeText = single ? period.from : `${period.from} → ${period.to}`;
   const memberRuns = t.bySegment.free + t.bySegment.pro + t.bySegment.enterprise;
@@ -124,8 +153,8 @@ export default async function AdminAnalytics({
         title="Analytics"
         intro={
           <>
-            Visitors, accounts and PDF tool runs from PDF NOVA&rsquo;s own cookieless analytics. Days are calendar
-            days in {REPORT_TZ}.{' '}
+            Visitors, accounts and PDF tool runs from PDF NOVA&rsquo;s own cookieless analytics. Days are
+            calendar days in {REPORT_TZ}.{' '}
             {since
               ? `Collected since ${since}; there is no earlier history.`
               : 'Nothing collected yet: numbers start with the first visit after this release.'}{' '}
@@ -141,15 +170,24 @@ export default async function AdminAnalytics({
       </div>
 
       <h2 className="mb-2 text-title-sm text-on-surface">Visitors and accounts</h2>
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Stat label="Page views" value={fmtNum(v.now.views)} hint={<Trend now={v.now.views} before={v.prev.views} />} />
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+        <Stat
+          label="Page views"
+          value={fmtNum(v.now.views)}
+          hint={<Trend now={v.now.views} before={v.prev.views} />}
+        />
+        <Stat
+          label="Sessions"
+          value={fmtNum(v.now.sessions)}
+          hint={<Trend now={v.now.sessions} before={v.prev.sessions} />}
+        />
         <Stat
           label="Unique visitors"
           value={fmtNum(v.now.visitors)}
           hint={<Trend now={v.now.visitors} before={v.prev.visitors} />}
         />
         <Stat
-          label="Guest visitors"
+          label="Anonymous visitors"
           value={fmtNum(v.now.guests)}
           hint={`${share(v.now.guests, v.now.visitors)} of visitors`}
         />
@@ -209,6 +247,51 @@ export default async function AdminAnalytics({
         </Card>
       </div>
 
+      <Card title={`Visitors by country — ${rangeText}`} className="mb-6">
+        <Table
+          head={[
+            'Country',
+            'Unique visitors',
+            'Page views',
+            'Successful runs',
+            'Failed runs',
+            'Most used tool',
+          ]}
+          empty="No visits in this range."
+        >
+          {countries.map((c) => (
+            <tr key={c.country ?? 'unknown'}>
+              <Td className="whitespace-nowrap">
+                {seeLogs ? (
+                  <Link
+                    href={`/admin/visitors?range=custom&from=${period.from}&to=${period.to}&country=${c.country ?? 'unknown'}`}
+                    className="text-primary hover:underline"
+                  >
+                    {countryLabel(c.country)}
+                  </Link>
+                ) : (
+                  countryLabel(c.country)
+                )}
+              </Td>
+              <Td>{fmtNum(c.visitors)}</Td>
+              <Td>{fmtNum(c.views)}</Td>
+              <Td>{fmtNum(c.ok)}</Td>
+              <Td className={c.failed ? 'text-error' : undefined}>{fmtNum(c.failed)}</Td>
+              <Td className="whitespace-nowrap">{c.top ? toolName(c.top) : '—'}</Td>
+            </tr>
+          ))}
+        </Table>
+        <p className="mt-2 text-label-sm text-on-surface-variant">
+          Country of the visitor&rsquo;s IP address at the time of the visit (VPNs, proxies and mobile
+          networks can show another country). &ldquo;Unknown&rdquo;: reserved addresses, addresses not in the
+          database, and visits recorded before country detection was switched on (October 2026).{' '}
+          <a href="https://db-ip.com" className="text-primary hover:underline" rel="noopener" target="_blank">
+            IP Geolocation by DB-IP
+          </a>
+          .
+        </p>
+      </Card>
+
       <h2 className="mb-2 text-title-sm text-on-surface">PDF tools</h2>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Stat
@@ -222,7 +305,11 @@ export default async function AdminAnalytics({
           hint={top7 ? `${fmtNum(top7.ok)} successful runs` : 'No runs in the last 7 days'}
         />
         <Stat label="Successful runs" value={fmtNum(t.ok)} hint={<Trend now={t.ok} before={t.prevOk} />} />
-        <Stat label="Failed runs" value={fmtNum(t.failed)} hint={`${share(t.failed, t.ok + t.failed)} of all runs`} />
+        <Stat
+          label="Failed runs"
+          value={fmtNum(t.failed)}
+          hint={`${share(t.failed, t.ok + t.failed)} of all runs`}
+        />
         <Stat label="Retries" value={fmtNum(t.retries)} hint="run again within 10 min of a failure" />
       </div>
 
@@ -273,28 +360,42 @@ export default async function AdminAnalytics({
       <Card title="How these numbers are counted">
         <ul className="list-disc space-y-1 ps-5 text-body-sm text-on-surface-variant">
           <li>
-            <strong>Page view</strong>: one page opened in a browser with JavaScript (crawlers, link previews and
-            admin pages are not counted).
+            <strong>Page view</strong>: one page opened in a browser with JavaScript (crawlers, link previews
+            and admin pages are not counted).
           </li>
           <li>
-            <strong>Unique visitor</strong>: a guest is one browser (IP address + browser version) on one day; a
-            signed-in user is one account. No cookie is used and the guests&rsquo; daily key is deleted at midnight,
-            so a guest who returns on another day counts again (over several days the guest figure is visitor-days),
-            and a guest who signs in counts once as a guest and once as a user that day.
+            <strong>Session</strong>: a series of page views by one visitor with less than 30 minutes between
+            them (a session crossing midnight counts on both days).
+          </li>
+          <li>
+            <strong>Unique visitor</strong>: a guest is one browser (IP address + browser version) on one day;
+            a signed-in user is one account. No cookie is used and the guests&rsquo; daily key is deleted at
+            midnight, so a guest who returns on another day counts again (over several days the guest figure
+            is visitor-days), and a guest who signs in counts once as a guest and once as a user that day.
+          </li>
+          <li>
+            <strong>Anonymous visitor</strong>: a visitor who was not signed in.{' '}
+            <strong>Authenticated users</strong> (&ldquo;Active users&rdquo;) are counted by account.
           </li>
           <li>
             <strong>Active user</strong>: a registered account that opened the site while signed in during the
             range. <strong>Registered users</strong>: all accounts that exist today.
           </li>
           <li>
-            <strong>Tool run</strong>: one finished processing job in a tool (e.g. a merge, a compression, an OCR
-            pass, an AI answer), reported once with a random id so it is never counted twice. Opening a tool page
-            or clicking a button is not a run; cancelled jobs are not counted. Failed runs are counted separately; a
-            run within 10 minutes after a failure of the same tool by the same visitor is a retry.
+            <strong>Tool run</strong>: one finished processing job in a tool (e.g. a merge, a compression, an
+            OCR pass, an AI answer), reported once with a random id so it is never counted twice. Opening a
+            tool page or clicking a button is not a run; cancelled jobs are not counted. Failed runs are
+            counted separately; a run within 10 minutes after a failure of the same tool by the same visitor
+            is a retry.
           </li>
           <li>
-            Visitors with Global Privacy Control or Do Not Track, and visitors whose browser blocks the request, are
-            not counted. Nothing about files is collected: no names, contents, text, sizes or options.
+            Visitors with Global Privacy Control or Do Not Track, and visitors whose browser blocks the
+            request, are not counted. Nothing about files is collected: no names, contents, text, sizes or
+            options.
+          </li>
+          <li>
+            IP addresses are kept only in the Visitor Logs (Super Admin and Admin), for 30 days; the
+            statistics on this page keep the country, never the address.
           </li>
         </ul>
       </Card>

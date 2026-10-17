@@ -288,11 +288,17 @@ const sections: LegalSection[] = [
           pagina e quando uno strumento termina un’operazione (il nome dello strumento e se è andata a buon
           fine). Non contiene nulla sui tuoi file: né nomi, né contenuti, né testi, né dimensioni, né
           impostazioni. Non viene usato alcun cookie né archivio del browser e non è coinvolta alcuna terza
-          parte. Per i visitatori senza account, il server trasforma l’indirizzo IP e la versione del browser
-          in un codice casuale che cambia ogni giorno (la chiave viene eliminata a mezzanotte) e non conserva
-          l’indirizzo stesso; per gli utenti connessi la statistica è collegata all’account e al suo piano. Ai
-          nostri amministratori vengono mostrati solo dati aggregati. Se il tuo browser invia Global Privacy
-          Control o Do Not Track, non viene registrato nulla.
+          parte. Ogni notifica viene inoltre conservata in un registro delle visite con il tuo indirizzo IP,
+          il paese a cui corrisponde (cercato sul nostro server in una copia del database DB-IP, quindi
+          l’indirizzo non viene inviato a nessuno), l’ora, la pagina o lo strumento, l’esito dello strumento
+          e, se hai effettuato l’accesso, il tuo account e il tuo piano. Usiamo questo registro per la
+          sicurezza, per prevenire gli abusi e per sapere da quali paesi provengono i visitatori; solo i
+          nostri Super Admin e Admin possono consultarlo, e ogni voce viene eliminata dopo 30 giorni. Le
+          statistiche conservate più a lungo contengono il paese ma mai l’indirizzo: per i visitatori senza
+          account, il server trasforma l’indirizzo IP e la versione del browser in un codice casuale che
+          cambia ogni giorno (la chiave viene eliminata a mezzanotte); per gli utenti connessi la statistica è
+          collegata all’account e al suo piano. Se il tuo browser invia Global Privacy Control o Do Not Track,
+          non viene registrato nulla.
         </p>
       </>
     ),
@@ -367,7 +373,7 @@ const sections: LegalSection[] = [
         </li>
         <li>
           Per la sicurezza, la prevenzione delle frodi, la correzione degli errori e le statistiche aggregate
-          di utilizzo del sito (i nostri legittimi interessi).
+          di utilizzo del sito e il registro delle visite (i nostri legittimi interessi).
         </li>
         <li>Per conservare i registri richiesti dalla legge (obbligo legale).</li>
       </ul>
@@ -389,7 +395,11 @@ const sections: LegalSection[] = [
           ricompense.
         </li>
         <li>Log del server: per poco tempo, per sicurezza e risoluzione dei problemi.</li>
-        <li>Statistiche di utilizzo del sito: fino a 13 mesi, poi vengono eliminate.</li>
+        <li>
+          Registro delle visite al sito (indirizzo IP, paese, pagina o strumento): 30 giorni, poi viene
+          eliminato.
+        </li>
+        <li>Statistiche di utilizzo del sito (senza indirizzi IP): fino a 13 mesi, poi vengono eliminate.</li>
       </ul>
     ),
   },

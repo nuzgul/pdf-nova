@@ -1,64 +1,96 @@
-# Website analytics (admin → Analytics)
+# Website analytics (admin → Analytics, admin → Visitor Logs)
 
-First-party, cookieless usage statistics for pdf-nova.com, shown at **/admin/analytics** (admin roles with the
-`jobs.read` permission, services/admin/rbac.ts; checked on the server by `adminPage`; 2FA required like every admin
-page). Built 2026-10-17.
-**Data starts on the day this is deployed — there is no earlier history, and none is invented.**
+First-party, cookieless usage statistics for pdf-nova.com:
+
+- **/admin/analytics** — aggregated statistics (admin roles with `jobs.read`, incl. Read-only analyst).
+- **/admin/visitors** — Visitor Logs with IP addresses and countries (`visitors.read`: **Super Admin and Admin
+  only**). Server component only; there is no API that returns visitor logs.
+
+Both are checked on the server by `adminPage` (services/admin/rbac.ts); 2FA is required like every admin page.
+Built 2026-10-17 (statistics), extended 2026-10-17 evening (IP + country visitor log, sessions, countries).
+**Data starts when each part was deployed — there is no earlier history, and none is invented.** Rows from before the
+country release have no country ("Unknown") and no sessions.
 
 ## What is collected
 
 | Beacon (browser → `POST /api/analytics`) | When                                                                                                                | Body                                                                                  |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| page view                                | every client-side navigation, except `/admin` pages (`PageViewBeacon` in `app/[lang]/layout.tsx`)                   | `{ kind: 'view' }`                                                                    |
+| page view                                | every client-side navigation, except `/admin` pages (`PageViewBeacon` in `app/[lang]/layout.tsx`)                   | `{ kind: 'view', id: <random UUID>, path: <pathname, no query> }`                     |
 | tool run                                 | a tool finishes a processing job (`useTask` success / error; on upload for PDF to Text, PDF to CSV, Read PDF Aloud) | `{ kind: 'run', id: <random UUID>, tool: <registry slug>, outcome: 'ok' \| 'error' }` |
 
 The server (`app/api/analytics/route.ts` → `services/analytics/analytics.ts`) adds, from the request itself:
 
-- **visitor id**: guests = sha256(daily random salt | IP (/64 for IPv6) | User-Agent); signed-in = sha256(salt |
-  account id). The salt lives in `analytics_salt` and is deleted at the end of the day. IP and User-Agent are never
-  stored.
+- **IP address**: `clientIp()` (services/api/rate-limit.ts) = the **last** `X-Forwarded-For` hop, i.e. the address
+  Apache appends for the TCP peer. Earlier hops (which a browser can send) are ignored; no other client header is
+  trusted. Without a proxy (local runs) Next fills in the socket address (loopback → country Unknown).
+- **country**: `services/analytics/geoip.ts` looks the IP up in DB-IP's free **IP to Country Lite** database
+  (CC BY 4.0, attribution "IP Geolocation by DB-IP" on both admin pages). The file
+  `dbip-country-lite.csv.gz` (~4.5 MB) is downloaded from download.db-ip.com into the data folder next to the
+  accounts DB (`/app/data` volume on the server) and refreshed when older than 32 days; lookups are in memory
+  (binary search, ~2 s to load once, ~15 MB RAM). **No visitor IP is ever sent to a third party.** Reserved/private
+  addresses, addresses not in the file, or no file (download failed, retried hourly / every minute at start) →
+  null = "Unknown". A country is where the IP is registered, not where the person is (VPN, proxy, mobile carrier).
+- **visitor id** (statistics only): guests = sha256(daily random salt | IP (/64 for IPv6) | User-Agent); signed-in =
+  sha256(salt | account id). The salt lives in `analytics_salt` and is deleted at the end of the day.
 - **account id + plan** (`free` / `pro` / `enterprise`) at the time of the event, from the session (never from the
   browser). Guests have neither.
+- **page**: the path reduced by `pageOf()` to a known route without locale or query: tool slugs, the site pages,
+  `/blog/<slug>`; `/support/ticket/<ref>` → `/support/ticket/*`, other sub-paths → `/<page>/*`, unknown → `(other)`.
 
-Never collected: file names, contents, extracted text, sizes, page counts, options, prompts, page URLs.
-Dropped: crawlers/headless/preview user agents, `Sec-GPC: 1`, `DNT: 1`, requests without our Origin (403),
-unknown tool slugs (400). Rate limit 120/min per IP. Nothing is recorded while accounts (the database) are off.
+Never collected: file names, contents, extracted text, sizes, page counts, options, prompts, query strings, the
+User-Agent (only hashed). Dropped: crawlers/headless/preview user agents, `Sec-GPC: 1`, `DNT: 1`, requests without
+our Origin (403), unknown tool slugs (400). Rate limit 120/min per IP. Nothing is recorded while accounts are off.
 
-## Tables (created at start-up by `ensureAnalyticsSchema`, same SQLite file as accounts)
+## Tables (created / migrated at start-up by `ensureAnalyticsSchema`, same SQLite file as accounts)
 
 - `analytics_salt(day PK, salt)` — today's key only.
-- `visitor_day(day, visitor, user_id, plan, views)` — PK (day, visitor): one row per visitor per day.
-- `tool_run(id PK, at, day, tool, outcome, retry, visitor, user_id, plan)` — indexes `(day, tool)` and
-  `(visitor, tool, at)`. `id` = the browser's random run id, so a resent beacon is ignored (`INSERT OR IGNORE`).
+- `visitor_day(day, visitor, user_id, plan, views, country, sessions, last_at)` — PK (day, visitor). No IP.
+- `tool_run(id PK, at, day, tool, outcome, retry, visitor, user_id, plan, country)` — indexes `(day, tool)`,
+  `(visitor, tool, at)`. No IP.
+- `visitor_log(id, event UNIQUE, at, day, ip, country, user_id, plan, page, tool, status)` — one row per page view
+  (`status = 'view'`) or run (`'ok'` / `'error'`); indexes `(day, at)`, `(ip)`, `(country, day)`. `event` =
+  `view:<id>` / `run:<id>`: a resent beacon is ignored here **and everywhere else** (`INSERT OR IGNORE`, then
+  nothing more is written). View beacons from pages loaded before this release have no id and are always counted.
 
-Days are calendar days in **Europe/Paris** (`REPORT_TZ`), computed when the row is written. Rows older than 400 days
-(~13 months) are deleted once a day by the first beacon.
+The new columns are added with `ALTER TABLE … ADD COLUMN` when missing (existing rows kept).
+
+**Retention:** `visitor_log` (identifiable: IP + account) **30 days** (`LOG_RETENTION_DAYS`); `visitor_day` and
+`tool_run` (no IP) 400 days (~13 months). Rows are purged once a day by the first beacon. Days are calendar days in
+**Europe/Paris** (`REPORT_TZ`); the log shows Paris time.
 
 ## Definitions (also shown on the page)
 
-- **Page views**: beacons of kind view. **Unique visitors**: distinct visitor ids — a guest is one browser per day
-  (over several days the guest part counts visitor-days), a signed-in user is one account. A guest who signs in counts
-  once as a guest and once as a user that day.
-- **Guest visitors**: visitor ids without an account. **Active users**: accounts that opened the site signed in during
-  the range. **Registered users**: all accounts today. **New registrations**: `user.createdAt` in the range (Paris days).
+- **Page views**: view beacons. **Sessions**: page views by one visitor with < 30 min between hits (a tool run keeps
+  a session alive; a session crossing midnight counts on both days). **Unique visitors**: distinct visitor ids (a
+  guest is one browser per day; over several days the guest part counts visitor-days; an account is one visitor).
+- **Anonymous visitors**: visitor ids without an account. **Active users** (authenticated): accounts that opened the
+  site signed in during the range. **Registered users**: all accounts today. **New registrations**: `user.createdAt`
+  in the range (Paris days).
 - **Successful / failed runs**: `outcome`. **Retry**: a run within 10 minutes after a failed run of the same tool by
   the same visitor. Cancelled jobs are not counted; opening a tool or clicking is not a run.
 - **Change**: successful runs vs the previous period of the same length.
+- **Visitors by country**: unique visitors, page views, successful/failed runs and the most used tool per country.
 
-Filters: Today, Last 7 days, Last 30 days, custom From/To (GET form; swapped dates are fixed, the end is capped at
-today, at most 366 days). Weekly charts: the last 8 weeks (Monday start).
+Filters (Analytics): Today, Last 7 days, Last 30 days, custom From/To (swapped dates fixed, end capped at today, at
+most 366 days). Weekly charts: last 8 weeks (Monday start). Visitor Logs: date range, IP (prefix), country (incl.
+Unknown), user type, plan, tool, status; sortable date/IP/country/plan/page/status; 50 rows per page.
 
 ## Limits
 
 - Blocked requests (ad blockers, GPC/DNT, no JavaScript) are not counted, so numbers are a lower bound.
 - Guests behind one IP with the same browser version on the same day count as one visitor.
 - Server-side processing times and errors stay in `usage_event` (admin → PDF Tools / Processing Jobs / AI & APIs).
-- The privacy page (`src/components/legal/privacy/<locale>.tsx`: Technical data and logs, legal bases, retention,
-  cookies; English + 5 translations) describes this; owner approval of that text is required before deploying.
+- The privacy page (`src/components/legal/privacy/<locale>.tsx`: Technical data and logs, legal bases, retention;
+  English + 5 translations) describes the visitor log, DB-IP lookup, 30-day and 13-month retention.
 
 ## Tests
 
-`src/services/analytics/analytics.test.ts` (validation, bot/GPC filter, Paris day boundaries incl. DST, periods,
-unique visitors, guest/member/plan classification, dedupe, ok/failed/retry, previous period, weekly buckets, index use
-and 60k-row timing); `tests/e2e/analytics.spec.ts` (real merge run → one run row, beacon bodies carry no file data,
-foreign/unknown/bot beacons refused, admin-only page, filters, 375 px layout).
+`src/services/analytics/analytics.test.ts` (validation, page reduction, bot/GPC filter, Paris days incl. DST,
+periods, unique visitors, sessions, guest/member/plan, countries + top tool, schema migration of first-release
+tables, visitor log fields, dedupe of resent view/run beacons, log filters/sort/paging/LIKE escaping, 30-day log
+purge vs 13-month stats, index use and 60k-row timing); `src/services/analytics/geoip.test.ts` (IPv4/IPv6 ranges and
+edges, reserved/unknown/junk → null, download failure → null without retry storm);
+`src/services/admin/rbac.test.ts` (visitors.read only for Super Admin/Admin); `tests/e2e/analytics.spec.ts` (real
+merge run → stats + log row, beacon bodies carry no file data, last XFF hop + DB-IP country, resent beacons once,
+foreign/unknown/bot beacons refused, customer and read-only analyst cannot open the log, country table, log filters
+and sorting, 375 px layout).

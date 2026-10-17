@@ -191,6 +191,7 @@ import { ic_skip_next } from './ic/skip_next';
 import { ic_skip_previous } from './ic/skip_previous';
 import { ic_slideshow } from './ic/slideshow';
 import { ic_smart_toy } from './ic/smart_toy';
+import { ic_sort } from './ic/sort';
 import { ic_sort_by_alpha } from './ic/sort_by_alpha';
 import { ic_south } from './ic/south';
 import { ic_south_east } from './ic/south_east';
@@ -418,6 +419,7 @@ export const ICON_PATHS = {
   "skip_previous": ic_skip_previous,
   "slideshow": ic_slideshow,
   "smart_toy": ic_smart_toy,
+  "sort": ic_sort,
   "sort_by_alpha": ic_sort_by_alpha,
   "south": ic_south,
   "south_east": ic_south_east,

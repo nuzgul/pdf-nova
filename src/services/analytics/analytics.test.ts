@@ -3,7 +3,10 @@ import { resolveAuthSettings } from '@/services/auth/config';
 import { openAuthDatabase } from '@/services/auth/database';
 import { createMigratedAuth } from '@/services/auth/instance';
 import {
+  countryReport,
   dayOf,
+  ensureAnalyticsSchema,
+  pageOf,
   parseHit,
   previousPeriod,
   recordHit,
@@ -13,6 +16,8 @@ import {
   topTool,
   visitorReport,
   weeklyTrend,
+  visitorLog,
+  type LogFilter,
   type Requester,
 } from './analytics';
 
@@ -29,14 +34,22 @@ async function setup() {
 
 const T = Date.parse('2026-10-17T10:00:00Z'); // Saturday, 12:00 in Paris
 const MIN = 60_000;
-const guest = (address = '203.0.113.1', userAgent = 'Firefox/140'): Requester => ({
+const guest = (
+  address = '203.0.113.1',
+  userAgent = 'Firefox/140',
+  country: string | null = null,
+): Requester => ({
   address,
+  ip: address,
+  country,
   userAgent,
   userId: null,
   plan: null,
 });
 const member = (userId: string, plan: 'free' | 'pro', address = '198.51.100.7'): Requester => ({
   address,
+  ip: address,
+  country: 'FR',
   userAgent: 'Chrome/141',
   userId,
   plan,
@@ -46,11 +59,14 @@ const runId = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
 const run = (tool: string, outcome: 'ok' | 'error' = 'ok', id = runId()) =>
   ({ kind: 'run', id, tool, outcome }) as const;
 const day = { from: '2026-10-17', to: '2026-10-17' };
+/** A page view; `id` null = a beacon from before view ids (always counted). */
+const view = (page = '/', id: string | null = null) => ({ kind: 'view', id, page }) as const;
 
 describe('beacon validation', () => {
   const isTool = (s: string) => s === 'merge-pdf';
   it('accepts only known shapes and tools', () => {
-    expect(parseHit({ kind: 'view' }, isTool)).toEqual({ kind: 'view' });
+    expect(parseHit({ kind: 'view' }, isTool)).toEqual({ kind: 'view', id: null, page: '(other)' });
+    expect(parseHit({ kind: 'view', id: 'nope', path: '/fr/merge-pdf' }, isTool)).toEqual(view('/merge-pdf'));
     const id = runId();
     expect(parseHit({ kind: 'run', id, tool: 'merge-pdf', outcome: 'ok' }, isTool)).toEqual(
       run('merge-pdf', 'ok', id),
@@ -108,16 +124,16 @@ describe('reporting days', () => {
 describe('visitors', () => {
   it('counts unique visitors per day, guests and members by plan', async () => {
     const db = await setup();
-    recordHit(db, { kind: 'view' }, guest(), T);
-    recordHit(db, { kind: 'view' }, guest(), T + MIN); // same browser, same day
-    recordHit(db, { kind: 'view' }, guest('203.0.113.1', 'Safari/18'), T); // other browser behind the same IP
-    recordHit(db, { kind: 'view' }, member('u1', 'free'), T);
-    recordHit(db, { kind: 'view' }, member('u2', 'pro', '192.0.2.9'), T);
+    recordHit(db, view(), guest(), T);
+    recordHit(db, view(), guest(), T + MIN); // same browser, same day
+    recordHit(db, view(), guest('203.0.113.1', 'Safari/18'), T); // other browser behind the same IP
+    recordHit(db, view(), member('u1', 'free'), T);
+    recordHit(db, view(), member('u2', 'pro', '192.0.2.9'), T);
     const r = visitorReport(db, day);
-    expect(r.now).toEqual({ views: 5, visitors: 4, guests: 2, members: 2 });
+    expect(r.now).toEqual({ views: 5, sessions: 4, visitors: 4, guests: 2, members: 2 });
     expect(r.activeByPlan).toEqual({ free: 1, pro: 1, enterprise: 0 });
     expect(r.dailyVisitors).toEqual([{ day: '2026-10-17', value: 4 }]);
-    // Nothing stored that identifies the browser: no address, no user agent, only a 32-char hash.
+    // The statistics hold nothing that identifies the browser: no address, no user agent, only a 32-char hash.
     const rows = db.prepare('SELECT * FROM visitor_day').all() as Record<string, unknown>[];
     expect(JSON.stringify(rows)).not.toMatch(/203\.0|Firefox|Safari/);
     expect(rows.every((row) => /^[0-9a-f]{32}$/.test(String(row.visitor)))).toBe(true);
@@ -126,14 +142,14 @@ describe('visitors', () => {
   it('keys accounts by id (shared IP + browser stays separate); the daily key is deleted the next day', async () => {
     const db = await setup();
     const who = { ...guest(), userAgent: 'Chrome/141' };
-    recordHit(db, { kind: 'view' }, who, T);
-    recordHit(db, { kind: 'view' }, { ...who, userId: 'u9', plan: 'free' }, T + MIN);
-    recordHit(db, { kind: 'view' }, { ...who, userId: 'u8', plan: 'pro' }, T + MIN); // same IP and browser
-    recordHit(db, { kind: 'view' }, { ...who, userId: 'u9', plan: 'pro' }, T + 2 * MIN); // upgraded today
-    expect(visitorReport(db, day).now).toEqual({ views: 4, visitors: 3, guests: 1, members: 2 });
+    recordHit(db, view(), who, T);
+    recordHit(db, view(), { ...who, userId: 'u9', plan: 'free' }, T + MIN);
+    recordHit(db, view(), { ...who, userId: 'u8', plan: 'pro' }, T + MIN); // same IP and browser
+    recordHit(db, view(), { ...who, userId: 'u9', plan: 'pro' }, T + 2 * MIN); // upgraded today
+    expect(visitorReport(db, day).now).toEqual({ views: 4, sessions: 3, visitors: 3, guests: 1, members: 2 });
     expect(visitorReport(db, day).activeByPlan).toEqual({ free: 0, pro: 2, enterprise: 0 });
-    recordHit(db, { kind: 'view' }, who, T + 86_400_000);
-    recordHit(db, { kind: 'view' }, { ...who, userId: 'u9', plan: 'pro' }, T + 86_400_000);
+    recordHit(db, view(), who, T + 86_400_000);
+    recordHit(db, view(), { ...who, userId: 'u9', plan: 'pro' }, T + 86_400_000);
     const salts = db.prepare('SELECT day FROM analytics_salt').all() as { day: string }[];
     expect(salts.map((s) => s.day)).toEqual(['2026-10-18']);
     // A guest gets a new key each day; an account is still one member over both days.
@@ -230,5 +246,145 @@ describe('tool runs', () => {
     const started = performance.now();
     toolReport(db, { from: '2026-01-01', to: '2026-09-30' });
     expect(performance.now() - started).toBeLessThan(1500);
+  });
+});
+
+describe('pages, sessions and countries', () => {
+  const isTool = (s: string) => s === 'merge-pdf';
+  it('reduces page paths to known routes without locale, query or ids', () => {
+    expect(pageOf('/', isTool)).toBe('/');
+    expect(pageOf('/fr', isTool)).toBe('/');
+    expect(pageOf('/ar/merge-pdf?x=1#y', isTool)).toBe('/merge-pdf');
+    expect(pageOf('/pricing/', isTool)).toBe('/pricing');
+    expect(pageOf('/blog/how-to-merge', isTool)).toBe('/blog/how-to-merge');
+    expect(pageOf('/support/ticket/PN-12345', isTool)).toBe('/support/ticket/*');
+    expect(pageOf('/reset-password/secret-token', isTool)).toBe('/reset-password/*');
+    expect(pageOf('/wp-login.php', isTool)).toBe('(other)');
+    expect(pageOf('/merge-pdf/extra', isTool)).toBe('(other)');
+    expect(pageOf('https://evil.test/', isTool)).toBe('(other)');
+    expect(pageOf(42, isTool)).toBe('(other)');
+  });
+
+  it('counts sessions with a 30-minute gap; a tool run keeps a session alive', async () => {
+    const db = await setup();
+    const g = guest();
+    recordHit(db, view(), g, T);
+    recordHit(db, view(), g, T + 10 * MIN);
+    recordHit(db, run('merge-pdf'), g, T + 35 * MIN);
+    recordHit(db, view(), g, T + 60 * MIN); // 25 min after the run: same session
+    recordHit(db, view(), g, T + 120 * MIN); // new session
+    expect(visitorReport(db, day).now).toMatchObject({ views: 4, sessions: 2, visitors: 1 });
+  });
+
+  it('groups visitors and runs by country with the top tool of each', async () => {
+    const db = await setup();
+    const de = guest('203.0.113.1', 'Firefox/140', 'DE');
+    recordHit(db, view(), de, T);
+    recordHit(db, run('split-pdf'), de, T);
+    recordHit(db, run('merge-pdf'), de, T);
+    recordHit(db, run('merge-pdf'), de, T);
+    recordHit(db, view(), guest('203.0.113.2', 'Firefox/140', 'DE'), T);
+    recordHit(db, view(), member('u1', 'free'), T); // FR
+    recordHit(db, run('ocr-pdf', 'error'), member('u1', 'free'), T);
+    recordHit(db, view(), guest('10.0.0.1'), T); // unknown
+    expect(countryReport(db, day)).toEqual([
+      { country: 'DE', visitors: 2, views: 2, ok: 3, failed: 0, top: 'merge-pdf' },
+      { country: 'FR', visitors: 1, views: 1, ok: 0, failed: 1, top: null },
+      { country: null, visitors: 1, views: 1, ok: 0, failed: 0, top: null },
+    ]);
+  });
+
+  it('adds the new columns to tables from the first release without losing rows', async () => {
+    const { DatabaseSync } = await import('node:sqlite');
+    const db = new DatabaseSync(':memory:');
+    db.exec(`CREATE TABLE visitor_day (day TEXT NOT NULL, visitor TEXT NOT NULL, user_id TEXT, plan TEXT,
+      views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, visitor)) WITHOUT ROWID;
+      INSERT INTO visitor_day VALUES ('2026-10-17', 'v1', NULL, NULL, 3);
+      CREATE TABLE tool_run (id TEXT PRIMARY KEY, at INTEGER NOT NULL, day TEXT NOT NULL, tool TEXT NOT NULL,
+      outcome TEXT NOT NULL, retry INTEGER NOT NULL DEFAULT 0, visitor TEXT NOT NULL, user_id TEXT, plan TEXT);`);
+    ensureAnalyticsSchema(db);
+    ensureAnalyticsSchema(db); // idempotent
+    expect(db.prepare('SELECT * FROM visitor_day').get()).toMatchObject({
+      views: 3,
+      sessions: 0,
+      country: null,
+    });
+    const cols = (t: string) =>
+      (db.prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]).map((c) => c.name);
+    expect(cols('tool_run')).toContain('country');
+    expect(cols('visitor_log')).toEqual(expect.arrayContaining(['ip', 'country', 'event', 'status']));
+  });
+});
+
+describe('visitor log', () => {
+  const base: LogFilter = { ...day, sort: 'at', desc: true, page: 1, pageSize: 50 };
+
+  it('records IP, country, account, plan, page or tool and status; resent beacons once', async () => {
+    const db = await setup();
+    const iso = new Date(T).toISOString();
+    db.prepare(
+      "INSERT INTO user (id, name, email, emailVerified, createdAt, updatedAt, plan) VALUES ('u1', 'n', 'u1@x.test', 1, ?, ?, 'free')",
+    ).run(iso, iso);
+    const id = runId();
+    recordHit(db, view('/merge-pdf', id), guest('203.0.113.5', 'Firefox/140', 'DE'), T);
+    recordHit(db, view('/merge-pdf', id), guest('203.0.113.5', 'Firefox/140', 'DE'), T + 1000); // resent
+    const r = run('merge-pdf', 'error');
+    recordHit(db, r, member('u1', 'free'), T + MIN);
+    recordHit(db, r, member('u1', 'free'), T + MIN + 1000); // resent
+    const { rows, total } = visitorLog(db, base);
+    expect(total).toBe(2);
+    expect(rows[0]).toMatchObject({
+      ip: '198.51.100.7',
+      country: 'FR',
+      userId: 'u1',
+      email: 'u1@x.test',
+      plan: 'free',
+      tool: 'merge-pdf',
+      page: null,
+      status: 'error',
+    });
+    expect(rows[1]).toMatchObject({
+      ip: '203.0.113.5',
+      country: 'DE',
+      userId: null,
+      email: null,
+      page: '/merge-pdf',
+      tool: null,
+      status: 'view',
+    });
+    expect(visitorReport(db, day).now.views).toBe(1);
+    expect(toolReport(db, day).failed).toBe(1);
+  });
+
+  it('filters by IP prefix, country, user type, plan, tool, status; sorts and pages', async () => {
+    const db = await setup();
+    recordHit(db, view('/'), guest('203.0.113.5', 'A', 'DE'), T);
+    recordHit(db, view('/'), guest('203.0.113.50', 'A', 'US'), T + 1);
+    recordHit(db, view('/'), guest('2001:db8::1', 'A'), T + 2);
+    recordHit(db, run('merge-pdf'), member('u1', 'free'), T + 3);
+    recordHit(db, run('split-pdf', 'error'), member('u2', 'pro'), T + 4);
+    const ips = (f: Partial<LogFilter>) => visitorLog(db, { ...base, ...f }).rows.map((r) => r.ip);
+    expect(ips({ ip: '203.0.113.5' })).toEqual(['203.0.113.50', '203.0.113.5']);
+    expect(ips({ ip: '203.0.113.5%' })).toEqual([]); // LIKE wildcards are literal
+    expect(ips({ country: 'US' })).toEqual(['203.0.113.50']);
+    expect(ips({ country: 'unknown' })).toEqual(['2001:db8::1']);
+    expect(ips({ type: 'guest' })).toHaveLength(3);
+    expect(ips({ type: 'registered' })).toHaveLength(2);
+    expect(visitorLog(db, { ...base, plan: 'pro' }).rows.map((r) => r.tool)).toEqual(['split-pdf']);
+    expect(visitorLog(db, { ...base, plan: 'free' }).rows.map((r) => r.tool)).toEqual(['merge-pdf']);
+    expect(visitorLog(db, { ...base, tool: 'merge-pdf' }).total).toBe(1);
+    expect(visitorLog(db, { ...base, status: 'view' }).total).toBe(3);
+    expect(ips({ sort: 'ip', desc: false })[0]).toBe('198.51.100.7');
+    expect(visitorLog(db, { ...base, pageSize: 2, page: 3 }).rows).toHaveLength(1);
+    expect(visitorLog(db, { ...base, from: '2026-10-18', to: '2026-10-18' }).total).toBe(0);
+  });
+
+  it('deletes IP rows after 30 days but keeps the anonymous statistics', async () => {
+    const db = await setup();
+    recordHit(db, run('merge-pdf'), guest(), T);
+    recordHit(db, view(), guest(), T + 31 * 86_400_000);
+    const all = { ...base, from: '2026-01-01', to: '2026-12-31' };
+    expect(visitorLog(db, all).rows.map((r) => r.status)).toEqual(['view']);
+    expect(toolReport(db, day).ok).toBe(1);
   });
 });

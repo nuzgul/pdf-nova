@@ -60,13 +60,23 @@ test('counts page views and finished tool runs, never file data; refuses foreign
   ]);
   await expect.poll(() => count(RUNS, 'merge-pdf')).toBe(runsBefore + 1);
 
-  // Beacons carry only the event kind (and for runs: random id, tool slug, outcome).
+  // Beacons carry only the event kind and a random id (views: the path; runs: tool slug, outcome).
   for (const body of bodies) {
     expect(body).not.toMatch(/secret-contract|second\.pdf/);
     expect(Object.keys(JSON.parse(body)).sort()).toEqual(
-      JSON.parse(body).kind === 'view' ? ['kind'] : ['id', 'kind', 'outcome', 'tool'],
+      JSON.parse(body).kind === 'view' ? ['id', 'kind', 'path'] : ['id', 'kind', 'outcome', 'tool'],
     );
   }
+  // The visitor log has the run. No proxy in front of this test server: Next itself fills in the loopback
+  // address, which is reserved, so the country is Unknown.
+  expect(
+    count(
+      "SELECT COUNT(*) AS n FROM visitor_log WHERE tool = 'merge-pdf' AND status = 'ok' AND country IS NULL",
+    ),
+  ).toBeGreaterThan(0);
+  expect(
+    count("SELECT COUNT(*) AS n FROM visitor_log WHERE page = '/merge-pdf' AND status = 'view'"),
+  ).toBeGreaterThan(0);
   // A guest run: no account, no plan.
   const last = sql(
     (db) =>
@@ -79,12 +89,29 @@ test('counts page views and finished tool runs, never file data; refuses foreign
   );
   expect(last).toEqual({ user_id: null, plan: null });
 
-  // A resent beacon (same id) is counted once.
+  // A resent beacon (same id) is counted once. Behind Apache the IP is the last X-Forwarded-For hop (the one the
+  // proxy appends); earlier hops come from the browser and are ignored. Its country comes from DB-IP.
   const id = randomUUID();
   const splitBefore = count(RUNS, 'split-pdf');
+  const proxied = { 'x-forwarded-for': '203.0.113.9, 8.8.8.8' };
   for (let i = 0; i < 2; i++)
-    expect((await beacon(page, { kind: 'run', id, tool: 'split-pdf', outcome: 'ok' })).status()).toBe(204);
+    expect(
+      (await beacon(page, { kind: 'run', id, tool: 'split-pdf', outcome: 'ok' }, proxied)).status(),
+    ).toBe(204);
   expect(count(RUNS, 'split-pdf')).toBe(splitBefore + 1);
+  expect(count('SELECT COUNT(*) AS n FROM visitor_log WHERE event = ?', `run:${id}`)).toBe(1);
+  expect(
+    sql((db) => db.prepare('SELECT ip, country FROM visitor_log WHERE event = ?').get(`run:${id}`)),
+  ).toEqual({
+    ip: '8.8.8.8',
+    country: 'US',
+  });
+  const viewId = randomUUID();
+  for (let i = 0; i < 2; i++)
+    await beacon(page, { kind: 'view', id: viewId, path: '/fr/pricing?x=1' }, proxied);
+  expect(
+    sql((db) => db.prepare('SELECT page FROM visitor_log WHERE event = ?').all(`view:${viewId}`)),
+  ).toEqual([{ page: '/pricing' }]);
 
   // Other sites, made-up tools and crawlers are refused or dropped.
   expect((await request.post(BASE + '/api/analytics', { data: { kind: 'view' } })).status()).toBe(403);
@@ -129,13 +156,28 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
     ),
   ).toBe(2);
 
+  // A member page view from a (simulated) proxy, for the visitor log below (8.8.4.0/24 is in the US; random so
+  // rows from earlier runs on the same test database do not match).
+  const ip = `8.8.4.${1 + Math.floor(Math.random() * 254)}`;
+  await beacon(page, { kind: 'view', id: randomUUID(), path: '/compress-pdf' }, { 'x-forwarded-for': ip });
+
   // A customer gets no data.
   await page.goto(BASE + '/admin/analytics');
   await expect(page.getByText('Access denied')).toBeVisible();
   await expect(page.getByText('Most used PDF tools')).toHaveCount(0);
+  await page.goto(BASE + '/admin/visitors');
+  await expect(page.getByText('Access denied')).toBeVisible();
+  await expect(page.getByText(ip)).toHaveCount(0);
 
-  makeAdmin(email);
+  // A read-only analyst sees the statistics but not the IP log.
+  makeAdmin(email, 'READ_ONLY_ANALYST');
   await turnOnTwoFactor(page);
+  await page.goto(BASE + '/admin/visitors');
+  await expect(page.getByText('No access')).toBeVisible();
+  await expect(page.getByText(ip)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Visitor Logs' })).toHaveCount(0);
+  sql((db) => db.prepare("UPDATE admin_member SET role = 'SUPER_ADMIN' WHERE user_id = ?").run(id));
+
   await page.goto(BASE + '/admin/analytics?range=today');
   await expect(page.getByRole('heading', { level: 1, name: 'Analytics' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Analytics' })).toBeVisible(); // admin navigation entry
@@ -153,12 +195,48 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
   await expect(page.getByText('Showing 2026-01-01 → 2026-01-31')).toBeVisible();
   await expect(page.getByText('No tool runs in this range.')).toBeVisible();
 
+  // Visitors by country (the proxied view → United States).
+  await page.goto(BASE + '/admin/analytics?range=today');
+  await expect(page.getByRole('cell', { name: /United States/ })).toBeVisible();
+
+  // Visitor logs: IP with its country, account, plan, page; filters, sorting.
+  await page.getByRole('link', { name: 'Visitor Logs' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Visitor logs' })).toBeVisible();
+  const ipCell = page.getByRole('cell', { name: ip, exact: true });
+  const logRow = page.getByRole('row').filter({ has: ipCell });
+  await expect(logRow).toContainText('United States');
+  await expect(logRow).toContainText('Registered');
+  await expect(logRow).toContainText(email);
+  await expect(logRow).toContainText('Free');
+  await expect(logRow).toContainText('/compress-pdf');
+  await expect(logRow).toContainText('Page view');
+  await page.getByLabel('IP address').fill(ip);
+  await page.getByLabel('Country').selectOption('US');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page).toHaveURL(/country=US/);
+  expect(new URL(page.url()).searchParams.get('ip')).toBe(ip);
+  await expect(ipCell).toHaveCount(1);
+  // Every row left is from the US and starts with the searched IP (earlier test runs may add 8.8.4.1x rows).
+  await expect(page.getByRole('row').filter({ hasNotText: 'United States' })).toHaveCount(1); // the header
+  await page.getByLabel('Country').selectOption('unknown');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText('No visitor activity matches these filters.')).toBeVisible();
+  await page.getByRole('link', { name: 'Reset' }).click();
+  await page.getByRole('link', { name: /^IP address/ }).click();
+  await expect(page).toHaveURL(/sort=ip&dir=desc/);
+  await expect(page.getByRole('columnheader', { name: /IP address/ })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  );
+
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto(BASE + '/admin/analytics?range=7d');
-  await expect(page.getByRole('heading', { level: 1, name: 'Analytics' })).toBeVisible();
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-  ).toBeLessThanOrEqual(0);
+  for (const path of ['/admin/analytics?range=7d', '/admin/visitors']) {
+    await page.goto(BASE + path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBeLessThanOrEqual(0);
+  }
 
   sql((db) => db.prepare('DELETE FROM user WHERE id = ?').run(id));
 });

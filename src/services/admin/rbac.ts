@@ -25,6 +25,8 @@ export const PERMISSIONS = [
   'tools.read',
   'tools.write',
   'jobs.read',
+  // Visitor log with IP addresses (personal data): Super Admin and Admin only.
+  'visitors.read',
   'storage.read',
   'health.read',
   'audit.read',

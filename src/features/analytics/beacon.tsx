@@ -6,7 +6,8 @@ import { withBasePath } from '@/config/base-path';
 
 /**
  * Cookieless first-party analytics beacons (docs/ANALYTICS.md). Nothing is stored in the browser; the body is
- * only "a page was viewed" or "tool X finished ok/with an error" — never files, names, text or options.
+ * only "page /x was viewed" (path without query) or "tool X finished ok/with an error" — never files, names,
+ * text or options. Each beacon has a random id so a resent one is counted once.
  */
 function send(body: object) {
   void fetch(withBasePath('/api/analytics'), {
@@ -29,7 +30,7 @@ export function reportToolRun(tool: string | null, outcome: 'ok' | 'error') {
 export function PageViewBeacon() {
   const pathname = usePathname();
   useEffect(() => {
-    if (!/\/admin(\/|$)/.test(pathname)) send({ kind: 'view' });
+    if (!/\/admin(\/|$)/.test(pathname)) send({ kind: 'view', id: crypto.randomUUID(), path: pathname });
   }, [pathname]);
   return null;
 }
