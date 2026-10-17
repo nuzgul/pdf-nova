@@ -48,8 +48,8 @@ describe('deployment sitemap and metadata', () => {
     expect(urls.filter((u) => !/^https:\/\/pdf\.example\.org\/(?:fr|es|de|it|ar)(?:\/|$)/.test(u))).toEqual(
       paths.map((path) => `https://pdf.example.org${path}`),
     );
-    // Legal pages are published in English only.
-    expect(urls).not.toContain('https://pdf.example.org/fr/terms');
+    // Legal pages are translated too.
+    expect(urls).toContain('https://pdf.example.org/fr/terms');
     expect(urls).toContain('https://pdf.example.org/fr');
     expect(urls).toContain('https://pdf.example.org/fr/merge-pdf');
     expect(new Set(urls).size).toBe(urls.length);

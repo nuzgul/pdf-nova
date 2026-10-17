@@ -1,5 +1,18 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-17 18:30: LEGAL PAGES IN ALL 6 LANGUAGES — branch `claude/legal-pages-multilingual-cb0562` (NOT deployed)
+
+Owner: "all legal pages are just in english which i want it in all our languages". Privacy, Terms and Delete account
+now have one content file per language: `src/components/legal/<page>/<locale>.tsx` (en = source of truth);
+`LegalDocument` picks the page language (lang/dir, translated "Last updated"/"Contents", localized date) and shows
+on translations a note that the English version prevails (link to English). Legal routes are no longer
+English-only in the sitemap/hreflang (`public-routes.ts`). Translations by AI (not lawyer-reviewed); app menu
+names in the text are translated freely, not checked against the Android app's strings. Tests: build OK, tsc/lint
+clean, unit pass (i18n.test + i18n:check hit the 5 s timeout under load only; pass alone), e2e i18n+seo 13/14
+(known i18n.spec:48). When the AdSense privacy text is approved, add it to every language file.
+
+**When the owner says proceed:** merge this branch into `claude/inspiring-galileo-9g9wm8` and deploy (usual steps).
+
 ## ▶ 2026-10-17 14:30: CONTENT & SEO CMS + BLOG LIVE; ADSENSE CODE LIVE BUT OFF (`1c2602a`)
 
 Content & SEO (docs/CONTENT_CMS.md): per-page SEO, tool texts/FAQ, homepage text, blog (/blog), draft → preview
