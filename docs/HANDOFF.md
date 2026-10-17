@@ -14,6 +14,14 @@ date on System Health, Search Console).
   container, Gotenberg, disk ≥ 85 %, backups (failed run / weekly ≥ 8 days), tool failure spike; mails via the site's
   SMTP to ALERT_EMAIL or ADMIN_BOOTSTRAP_EMAIL after 2 failed runs, daily reminder, "OK again". Dry-run tested on the
   server (all paths); failure-spike SQL tested on a fixture DB.
+- Tests: unit 1108 pass; e2e analytics/admin/admin-audit/merge/ai/word-to-pdf/seo 14 pass, 7 skipped (no AI/convert
+  keys locally); typecheck, lint, knip clean (only the old groq exports).
+- **LIVE** `7dd2ffd`, deployed 18:56 UTC: backups `/root/pdf-nova-code-before-insights-20261017-185631.tgz`, image
+  `pdf-nova-app:before-insights-20261017-185631`, DB `/root/auth-before-insights-20261017-185631.sqlite`; server tree
+  was unchanged since `a23afdc`. Live: pages 200, privacy text in all languages, `visitor_day.pricing` migrated, page/
+  locale/source counters filling. Watchdog installed (`/usr/local/sbin/pdf-nova-watchdog.sh`, timer enabled, first run
+  all 6 checks ok). **Not done:** a real test mail — the owner can run `sudo /usr/local/sbin/pdf-nova-watchdog.sh
+  test-mail` or ask for it (recipient kamar.benarbia@gmail.com unless ALERT_EMAIL is set in the server .env).
 
 ## ▶ 2026-10-17 20:05 (Paris): ADMIN ANALYTICS DASHBOARD — LIVE (`a23afdc`)
 
