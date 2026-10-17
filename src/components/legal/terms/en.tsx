@@ -8,7 +8,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         These terms apply to the PDF NOVA Android app and the website pdf-nova.com (together, &ldquo;PDF
-        NOVA&rdquo;), published by an individual developer based in Tunisia (&ldquo;we&rdquo;,
+        NOVA&rdquo;), published by an individual developer based in France (&ldquo;we&rdquo;,
         &ldquo;us&rdquo;). By using PDF NOVA you accept these terms and our{' '}
         <Link href="/privacy">Privacy Policy</Link>. If you do not accept them, do not use PDF NOVA.
       </p>
@@ -226,10 +226,9 @@ const sections: LegalSection[] = [
     title: 'Applicable law',
     body: (
       <p>
-        These terms are governed by the law of Tunisia, and the courts of Tunis have jurisdiction. If you are
-        a consumer, you keep the protection of the mandatory rules of the country where you live and may bring
-        a claim before its courts. Before going to court, please contact us so we can try to solve the
-        problem.
+        These terms are governed by French law, and the French courts have jurisdiction. If you are a
+        consumer, you keep the protection of the mandatory rules of the country where you live and may bring a
+        claim before its courts. Before going to court, please contact us so we can try to solve the problem.
       </p>
     ),
   },

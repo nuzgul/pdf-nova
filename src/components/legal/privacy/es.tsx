@@ -9,8 +9,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {siteConfig.name} es publicado por un desarrollador individual con sede en Túnez («nosotros»). Esta
-          política abarca la <strong>aplicación Android PDF NOVA</strong> (paquete{' '}
+          {siteConfig.name} es publicado por un desarrollador individual con sede en Francia («nosotros»).
+          Esta política abarca la <strong>aplicación Android PDF NOVA</strong> (paquete{' '}
           <code>com.pdfnova.app</code>) y el sitio web <strong>pdf-nova.com</strong>. Somos el responsable del
           tratamiento de los datos personales descritos aquí.
         </p>
@@ -408,7 +408,7 @@ const sections: LegalSection[] = [
         <p>
           Para cualquier otra cosa, escriba a <Mail subject="Solicitud de privacidad" />. Respondemos en un
           plazo de 30 días. También puede presentar una reclamación ante su autoridad de protección de datos
-          (en Túnez, el INPDP; en la UE, la autoridad de su país).
+          (en Francia, la CNIL; en otros países, la autoridad de su país).
         </p>
       </>
     ),

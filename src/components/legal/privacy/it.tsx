@@ -9,7 +9,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {siteConfig.name} è pubblicato da uno sviluppatore individuale con sede in Tunisia («noi»). Questa
+          {siteConfig.name} è pubblicato da uno sviluppatore individuale con sede in Francia («noi»). Questa
           informativa riguarda l’<strong>app Android PDF NOVA</strong> (pacchetto <code>com.pdfnova.app</code>
           ) e il sito <strong>pdf-nova.com</strong>. Siamo il titolare del trattamento dei dati personali qui
           descritti.
@@ -214,11 +214,11 @@ const sections: LegalSection[] = [
         <p>
           I visitatori del piano gratuito di pdf-nova.com possono vedere annunci di{' '}
           <strong>Google AdSense</strong>
-          sotto gli strumenti e tra le sezioni delle pagine. I piani a pagamento (Pro, Lifetime, Enterprise) non
-          vedono annunci. Per mostrare e misurare gli annunci e prevenire le frodi, Google e i suoi partner
-          possono usare cookie o tecnologie simili e ricevere il tuo indirizzo IP e informazioni sul browser,
-          e &mdash; con il tuo consenso dove la legge lo richiede (Spazio economico europeo, Regno Unito,
-          Svizzera) &mdash; usarli per personalizzare gli annunci. Puoi dare, rifiutare o modificare il
+          sotto gli strumenti e tra le sezioni delle pagine. I piani a pagamento (Pro, Lifetime, Enterprise)
+          non vedono annunci. Per mostrare e misurare gli annunci e prevenire le frodi, Google e i suoi
+          partner possono usare cookie o tecnologie simili e ricevere il tuo indirizzo IP e informazioni sul
+          browser, e &mdash; con il tuo consenso dove la legge lo richiede (Spazio economico europeo, Regno
+          Unito, Svizzera) &mdash; usarli per personalizzare gli annunci. Puoi dare, rifiutare o modificare il
           consenso in qualsiasi momento nel messaggio di consenso di Google. Le richieste di annunci non
           includono mai i tuoi documenti né il loro contenuto.
         </p>
@@ -402,8 +402,8 @@ const sections: LegalSection[] = [
         </p>
         <p>
           Per qualsiasi altra cosa, scrivi a <Mail subject="Richiesta sulla privacy" />. Rispondiamo entro 30
-          giorni. Puoi anche presentare un reclamo alla tua autorità per la protezione dei dati (in Tunisia
-          l’INPDP; nell’UE, l’autorità del tuo paese).
+          giorni. Puoi anche presentare un reclamo alla tua autorità per la protezione dei dati (in Francia la
+          CNIL; altrove, l’autorità del tuo paese).
         </p>
       </>
     ),

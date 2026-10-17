@@ -9,7 +9,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {siteConfig.name} wird von einem einzelnen Entwickler mit Sitz in Tunesien herausgegeben („wir“,
+          {siteConfig.name} wird von einem einzelnen Entwickler mit Sitz in Frankreich herausgegeben („wir“,
           „uns“). Diese Erklärung gilt für die <strong>PDF NOVA Android-App</strong> (Paket{' '}
           <code>com.pdfnova.app</code>) und die Website <strong>pdf-nova.com</strong>. Wir sind der
           Verantwortliche für die hier beschriebenen personenbezogenen Daten.
@@ -404,8 +404,8 @@ const sections: LegalSection[] = [
         </p>
         <p>
           Für alles Weitere schreiben Sie an <Mail subject="Datenschutzanfrage" />. Wir antworten innerhalb
-          von 30 Tagen. Sie können sich auch bei Ihrer Datenschutzbehörde beschweren (in Tunesien die INPDP;
-          in der EU die Behörde Ihres Landes).
+          von 30 Tagen. Sie können sich auch bei Ihrer Datenschutzbehörde beschweren (in Frankreich die CNIL;
+          anderswo die Behörde Ihres Landes).
         </p>
       </>
     ),

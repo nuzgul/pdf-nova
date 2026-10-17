@@ -8,7 +8,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Ces conditions s’appliquent à l’application Android PDF NOVA et au site web pdf-nova.com (ensemble,
-        «&nbsp;PDF NOVA&nbsp;»), édités par un développeur indépendant établi en Tunisie («&nbsp;nous&nbsp;»).
+        «&nbsp;PDF NOVA&nbsp;»), édités par un développeur indépendant établi en France («&nbsp;nous&nbsp;»).
         En utilisant PDF NOVA, vous acceptez ces conditions et notre{' '}
         <Link href="/privacy">Politique de confidentialité</Link>. Si vous ne les acceptez pas, n’utilisez pas
         PDF NOVA.
@@ -248,7 +248,7 @@ const sections: LegalSection[] = [
     title: 'Loi applicable',
     body: (
       <p>
-        Ces conditions sont régies par la loi tunisienne, et les tribunaux de Tunis sont compétents. Si vous
+        Ces conditions sont régies par la loi française, et les tribunaux français sont compétents. Si vous
         êtes un consommateur, vous conservez la protection des règles impératives du pays où vous vivez et
         pouvez saisir ses tribunaux. Avant d’aller en justice, merci de nous contacter afin que nous essayions
         de résoudre le problème.

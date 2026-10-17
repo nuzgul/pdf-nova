@@ -9,7 +9,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {siteConfig.name} is published by an individual developer based in Tunisia (&ldquo;we&rdquo;,
+          {siteConfig.name} is published by an individual developer based in France (&ldquo;we&rdquo;,
           &ldquo;us&rdquo;). This policy covers the <strong>PDF NOVA Android app</strong> (package{' '}
           <code>com.pdfnova.app</code>) and the website <strong>pdf-nova.com</strong>. We are the controller
           of the personal data described here.
@@ -371,7 +371,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           For anything else, write to <Mail subject="Privacy request" />. We answer within 30 days. You may
-          also complain to your data protection authority (in Tunisia the INPDP; in the EU, the authority of
+          also complain to your data protection authority (in France the CNIL; elsewhere, the authority of
           your country).
         </p>
       </>
