@@ -11,15 +11,20 @@ import { fmt } from '@/i18n/format';
 import { cn } from '@/lib/utils/cn';
 
 /** The current page in every language (same path, other locale prefix). */
-function useTargets(): { locale: Locale; href: string; name: string }[] {
+function useTargets(
+  locales: readonly Locale[],
+  query: string,
+): { locale: Locale; href: string; name: string }[] {
   // While prerendering, English pages see their internal /en/… path; splitLocale strips it either way.
   const { locale: current, path } = splitLocale(usePathname() ?? '/');
   // Only finished translations are offered (an unfinished one would show English text).
-  return LOCALES.filter((locale) => LOCALE_READY[locale] || locale === current).map((locale) => ({
-    locale,
-    href: localizePath(locale, path),
-    name: LOCALE_NAMES[locale],
-  }));
+  return locales
+    .filter((locale) => LOCALE_READY[locale] || locale === current)
+    .map((locale) => ({
+      locale,
+      href: localizePath(locale, path + query),
+      name: LOCALE_NAMES[locale],
+    }));
 }
 
 function LanguageLink({
@@ -59,14 +64,23 @@ export function LanguageSwitcher({
   variant = 'menu',
   up = false,
   className,
+  locales = LOCALES,
+  query = '',
+  label,
 }: {
   variant?: 'menu' | 'list';
   /** Open the menu above the button (footer). */
   up?: boolean;
   className?: string;
+  /** Languages offered (the admin dashboard has fewer than the site). */
+  locales?: readonly Locale[];
+  /** `?a=b` kept on every target (private pages whose state is in the query, e.g. admin filters). */
+  query?: string;
+  /** Accessible name of the list (default: "Language" in the page language). */
+  label?: string;
 }) {
   const { locale, m } = useI18n();
-  const targets = useTargets();
+  const targets = useTargets(locales, query);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -120,7 +134,7 @@ export function LanguageSwitcher({
         aria-expanded={open}
         aria-controls={listId}
         aria-label={fmt(m.chrome.currentLanguage, { language: LOCALE_NAMES[locale] })}
-        title={m.chrome.changeLanguage}
+        title={label ?? m.chrome.changeLanguage}
         onClick={() => setOpen((value) => !value)}
         className="flex h-8 items-center gap-1 rounded-full px-2 text-label-md font-semibold text-on-surface-variant uppercase transition-colors hover:bg-surface-container-high hover:text-on-surface"
       >
@@ -129,6 +143,7 @@ export function LanguageSwitcher({
       </button>
       <ul
         id={listId}
+        aria-label={label}
         hidden={!open}
         className={cn(
           'absolute end-0 z-[60] w-44 rounded-xl border border-hairline bg-surface-container-lowest p-1 shadow-xl',

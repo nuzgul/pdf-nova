@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isAdminLocale } from '@/features/admin/locales';
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
 
 /**
@@ -8,6 +9,7 @@ import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
  * - anything else → rewritten internally to `/en/…` (the browser URL does not change).
  * No Accept-Language or cookie redirects: crawlers and people see each URL as it is.
  * Unknown prefixes such as `/xx/merge-pdf` become `/en/xx/merge-pdf`, which does not exist → 404.
+ * - `/es|de|it/admin…` → 307 to the English `/admin…` (query kept): the admin dashboard is en/fr/ar only.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -18,7 +20,15 @@ export function proxy(request: NextRequest) {
     url.pathname = pathname.slice(DEFAULT_LOCALE.length + 1) || '/';
     return NextResponse.redirect(url, 308);
   }
-  if (isLocale(first)) return NextResponse.next();
+  if (isLocale(first)) {
+    const rest = pathname.slice(first.length + 1);
+    if (!isAdminLocale(first) && /^\/admin(\/|$)/.test(rest)) {
+      const url = request.nextUrl.clone();
+      url.pathname = rest;
+      return NextResponse.redirect(url, 307);
+    }
+    return NextResponse.next();
+  }
 
   const url = request.nextUrl.clone();
   url.pathname = `/${DEFAULT_LOCALE}${pathname === '/' ? '' : pathname}`;

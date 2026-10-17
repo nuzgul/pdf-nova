@@ -1,4 +1,13 @@
 import accountForms from './account-forms';
+import admin from './admin';
+import adminAnalytics from './admin-analytics';
+import adminBilling from './admin-billing';
+import adminContent from './admin-content';
+import adminErrors from './admin-errors';
+import adminOps from './admin-ops';
+import adminOverview from './admin-overview';
+import adminSupport from './admin-support';
+import adminSystem from './admin-system';
 import ai from './ai';
 import cloudConvert from './cloud-convert';
 import cloudProcess from './cloud-process';
@@ -46,6 +55,15 @@ import watermark from './watermark';
  */
 const workspaces = {
   'account-forms': accountForms,
+  admin,
+  'admin-analytics': adminAnalytics,
+  'admin-billing': adminBilling,
+  'admin-content': adminContent,
+  'admin-errors': adminErrors,
+  'admin-ops': adminOps,
+  'admin-overview': adminOverview,
+  'admin-support': adminSupport,
+  'admin-system': adminSystem,
   ai,
   'cloud-convert': cloudConvert,
   'cloud-process': cloudProcess,
