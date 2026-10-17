@@ -285,14 +285,18 @@ const sections: LegalSection[] = [
         <p>
           <strong>Statistiche di utilizzo del sito.</strong> Per sapere quante persone visitano pdf-nova.com e
           quali strumenti vengono usati, il sito invia al nostro server una breve notifica quando si apre una
-          pagina e quando uno strumento termina un’operazione (il nome dello strumento e se è andata a buon
-          fine). Non contiene nulla sui tuoi file: né nomi, né contenuti, né testi, né dimensioni, né
-          impostazioni. Non viene usato alcun cookie né archivio del browser e non è coinvolta alcuna terza
-          parte. Per i visitatori senza account, il server trasforma l’indirizzo IP e la versione del browser
-          in un codice casuale che cambia ogni giorno (la chiave viene eliminata a mezzanotte) e non conserva
-          l’indirizzo stesso; per gli utenti connessi la statistica è collegata all’account e al suo piano. Ai
-          nostri amministratori vengono mostrati solo dati aggregati. Se il tuo browser invia Global Privacy
-          Control o Do Not Track, non viene registrato nulla.
+          pagina (quale pagina, senza nulla di ciò che segue il suo indirizzo e, per la prima pagina di una
+          visita, il nome del sito web da cui provieni, ad esempio google.com), quando uno strumento termina
+          un’operazione (il nome dello strumento e se è andata a buon fine) e quando una richiesta viene
+          rifiutata perché richiede un piano a pagamento. Il server annota inoltre se il dispositivo è uno
+          smartphone, un tablet o un computer, in base alla versione del browser. Non contiene nulla sui tuoi
+          file: né nomi, né contenuti, né testi, né dimensioni, né impostazioni. Non viene usato alcun cookie
+          né archivio del browser e non è coinvolta alcuna terza parte. Per i visitatori senza account, il
+          server trasforma l’indirizzo IP e la versione del browser in un codice casuale che cambia ogni
+          giorno (la chiave viene eliminata a mezzanotte) e non conserva l’indirizzo stesso; per gli utenti
+          connessi la statistica è collegata all’account e al suo piano. Ai nostri amministratori vengono
+          mostrati solo dati aggregati. Se il tuo browser invia Global Privacy Control o Do Not Track, non
+          viene registrato nulla.
         </p>
       </>
     ),

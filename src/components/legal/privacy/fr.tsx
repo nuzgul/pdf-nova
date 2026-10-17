@@ -301,14 +301,18 @@ const sections: LegalSection[] = [
         <p>
           <strong>Statistiques de fréquentation du site web.</strong> Pour savoir combien de personnes
           visitent pdf-nova.com et quels outils sont utilisés, le site envoie à notre propre serveur une brève
-          notification lorsqu’une page est ouverte et lorsqu’un outil termine une tâche (le nom de l’outil et
-          si elle a réussi). Elle ne contient rien sur vos fichiers : ni noms, ni contenus, ni textes, ni
-          tailles, ni réglages. Aucun cookie ni stockage du navigateur n’est utilisé et aucun tiers n’est
-          impliqué. Pour les visiteurs sans compte, le serveur transforme l’adresse IP et la version du
-          navigateur en un code aléatoire qui change chaque jour (la clé est supprimée à minuit) et ne stocke
-          pas l’adresse elle-même ; pour les utilisateurs connectés, la statistique est liée au compte et à sa
-          formule. Seuls des chiffres agrégés sont présentés à nos administrateurs. Si votre navigateur envoie
-          Global Privacy Control ou Do Not Track, rien n’est enregistré.
+          notification lorsqu’une page est ouverte (quelle page, sans rien de ce qui suit son adresse et, pour
+          la première page d’une visite, le nom du site web d’où vous venez, par exemple google.com),
+          lorsqu’un outil termine une tâche (le nom de l’outil et si elle a réussi) et lorsqu’une requête est
+          refusée parce qu’elle nécessite une formule payante. Le serveur note également si l’appareil est un
+          téléphone, une tablette ou un ordinateur, d’après la version du navigateur. Elle ne contient rien
+          sur vos fichiers : ni noms, ni contenus, ni textes, ni tailles, ni réglages. Aucun cookie ni
+          stockage du navigateur n’est utilisé et aucun tiers n’est impliqué. Pour les visiteurs sans compte,
+          le serveur transforme l’adresse IP et la version du navigateur en un code aléatoire qui change
+          chaque jour (la clé est supprimée à minuit) et ne stocke pas l’adresse elle-même ; pour les
+          utilisateurs connectés, la statistique est liée au compte et à sa formule. Seuls des chiffres
+          agrégés sont présentés à nos administrateurs. Si votre navigateur envoie Global Privacy Control ou
+          Do Not Track, rien n’est enregistré.
         </p>
       </>
     ),

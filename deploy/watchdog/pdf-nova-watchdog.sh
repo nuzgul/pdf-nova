@@ -1,0 +1,169 @@
+#!/bin/bash
+# PDF NOVA watchdog (docs/ALERTS.md). Runs every 5 minutes from pdf-nova-watchdog.timer, as root, on the VPS.
+# Checks the live site, the app container, the conversion server, disk space, backups and tool failure spikes,
+# and emails the owner when a check starts failing (after 2 failed runs in a row), every 24 h while it keeps
+# failing, and once when it is fixed. Mail goes through the site's own SMTP account (SMTP_* in the app's .env);
+# the recipient is ALERT_EMAIL, else ADMIN_BOOTSTRAP_EMAIL, from that .env.
+# Every path can be overridden for tests; DRY_RUN=1 prints the email instead of sending it.
+set -uo pipefail
+
+SITE_URL=${SITE_URL:-https://pdf-nova.com}
+APP_URL=${APP_URL:-http://127.0.0.1:3107}
+ENV_FILE=${ENV_FILE:-/var/www/pdf-nova/.env}
+BACKUP_DIR=${BACKUP_DIR:-/root/backups/pdf-nova}
+STATE_DIR=${STATE_DIR:-/var/lib/pdf-nova-watchdog}
+APP_CONTAINER=${APP_CONTAINER:-pdf-nova-app-1}
+GOTENBERG_CONTAINER=${GOTENBERG_CONTAINER:-pdf-nova-gotenberg-1}
+DISK_PATH=${DISK_PATH:-/}
+DISK_MAX_PERCENT=${DISK_MAX_PERCENT:-85}
+BACKUP_MAX_DAYS=${BACKUP_MAX_DAYS:-8}
+DRY_RUN=${DRY_RUN:-0}
+NOW=${NOW:-$(date +%s)}
+REMIND_SECONDS=86400
+
+mkdir -p "$STATE_DIR"
+chmod 700 "$STATE_DIR"
+
+env_value() { grep -E "^$1=" "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"; }
+
+# ---------------------------------------------------------------------------------------------- checks
+# Each check prints a one-line problem and returns 1, or prints nothing and returns 0.
+
+check_site() {
+  local body
+  body=$(curl -fsS --max-time 20 "$SITE_URL/api/health" 2>&1) || { echo "$SITE_URL/api/health does not answer: ${body:0:200}"; return 1; }
+  grep -q '"status":"ok"' <<<"$body" || { echo "$SITE_URL/api/health answered without status ok"; return 1; }
+}
+
+check_app() {
+  curl -fsS --max-time 20 -o /dev/null "$APP_URL/api/health" 2>/dev/null && return 0
+  echo "The app container does not answer on $APP_URL ($(docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$APP_CONTAINER" 2>/dev/null || echo 'container missing'))"
+  return 1
+}
+
+check_conversion() {
+  local health
+  health=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$GOTENBERG_CONTAINER" 2>/dev/null) || health='missing'
+  [ "$health" = healthy ] && return 0
+  echo "Conversion server ($GOTENBERG_CONTAINER) is $health: Word/Excel/PowerPoint/HTML to PDF fail meanwhile"
+  return 1
+}
+
+check_disk() {
+  local used
+  used=$(df -P "$DISK_PATH" | awk 'NR == 2 { gsub("%", "", $5); print $5 }')
+  [ "${used:-0}" -lt "$DISK_MAX_PERCENT" ] && return 0
+  echo "Disk $DISK_PATH is ${used}% full (alert at ${DISK_MAX_PERCENT}%)"
+  return 1
+}
+
+check_backups() {
+  local problems=() kind newest age result
+  for kind in weekly monthly; do
+    result=$(systemctl show "pdf-nova-backup@$kind.service" -p Result --value 2>/dev/null || true)
+    [ -n "$result" ] && [ "$result" != success ] && problems+=("the last $kind backup run failed ($result)")
+  done
+  newest=$(find "$BACKUP_DIR/weekly" -maxdepth 1 -name '*.tgz' -printf '%T@\n' 2>/dev/null | sort -n | tail -1)
+  if [ -n "$newest" ]; then
+    age=$(( (NOW - ${newest%.*}) / 86400 ))
+    [ "$age" -ge "$BACKUP_MAX_DAYS" ] && problems+=("the newest weekly backup is $age days old")
+  fi
+  [ ${#problems[@]} -eq 0 ] && return 0
+  local IFS=';'
+  echo "Backups: ${problems[*]}"
+  return 1
+}
+
+# Tools whose runs failed at least half the time in the last hour (5 runs minimum, failures from 3+ different
+# visitors so one person retrying a damaged file is not an alert), from the analytics table.
+check_failures() {
+  local out
+  out=$(docker exec "$APP_CONTAINER" node --no-warnings -e '
+    const { DatabaseSync } = require("node:sqlite");
+    const db = new DatabaseSync("/app/data/auth.sqlite", { readOnly: true });
+    let rows = [];
+    try {
+      rows = db.prepare(`SELECT tool, COUNT(*) AS n, SUM(outcome = ?) AS e,
+          COUNT(DISTINCT CASE WHEN outcome = ? THEN visitor END) AS who FROM tool_run
+        WHERE at >= ? GROUP BY tool HAVING n >= 5 AND e * 2 >= n AND who >= 3 ORDER BY e DESC`)
+        .all("error", "error", Date.now() - 3600000);
+    } catch {}
+    console.log(rows.map((r) => `${r.tool} ${r.e}/${r.n} failed`).join(", "));
+  ' 2>/dev/null) || return 0 # the app check reports a missing container
+  [ -z "$out" ] && return 0
+  echo "Tool failure spike in the last hour: $out"
+  return 1
+}
+
+# ---------------------------------------------------------------------------------------------- mail
+
+send_mail() {
+  local subject=$1 text=$2 to from host port user pass addr url
+  to=$(env_value ALERT_EMAIL); [ -n "$to" ] || to=$(env_value ADMIN_BOOTSTRAP_EMAIL)
+  from=$(env_value SMTP_FROM); host=$(env_value SMTP_HOST); port=$(env_value SMTP_PORT)
+  user=$(env_value SMTP_USER); pass=$(env_value SMTP_PASS)
+  addr=$(sed -n 's/.*<\(.*\)>.*/\1/p' <<<"$from"); [ -n "$addr" ] || addr=$from
+  local message
+  message=$(printf 'From: %s\r\nTo: %s\r\nSubject: [PDF NOVA] %s\r\nDate: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s\r\n\r\n-- \r\nPDF NOVA watchdog on %s. Admin: %s/admin/health\r\n' \
+    "$from" "$to" "$subject" "$(date -R)" "${text//$'\n'/$'\r\n'}" "$(hostname)" "$SITE_URL")
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '=== DRY RUN mail to %s ===\n%s\n' "${to:-<no recipient>}" "$message"
+    return 0
+  fi
+  if [ -z "$to" ] || [ -z "$host" ] || [ -z "$addr" ]; then
+    logger -t pdf-nova-watchdog "cannot mail (ALERT_EMAIL/ADMIN_BOOTSTRAP_EMAIL or SMTP_HOST/SMTP_FROM missing): $subject"
+    return 1
+  fi
+  [ "${port:-465}" = 465 ] && url="smtps://$host:465" || url="smtp://$host:${port} --ssl-reqd"
+  # Credentials go through a private curl config file, never the command line.
+  local config
+  config=$(mktemp)
+  chmod 600 "$config"
+  esc() { sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' <<<"$1"; }
+  [ -n "$user" ] && printf 'user = "%s:%s"\n' "$(esc "$user")" "$(esc "$pass")" >"$config"
+  # shellcheck disable=SC2086 # $url may carry --ssl-reqd
+  curl -sS --max-time 60 -K "$config" --url $url --mail-from "$addr" --mail-rcpt "$to" -T - <<<"$message" >/dev/null
+  local status=$?
+  rm -f "$config"
+  [ $status -eq 0 ] || logger -t pdf-nova-watchdog "mail failed (curl $status): $subject"
+  return $status
+}
+
+# ---------------------------------------------------------------------------------------------- run
+
+# State per check: "<consecutive failures> <time of last mail, 0 = none>".
+run_check() {
+  local name=$1 label=$2 problem state fails mailed
+  problem=$("check_$name")
+  local ok=$?
+  state=$(cat "$STATE_DIR/$name" 2>/dev/null || echo '0 0')
+  read -r fails mailed <<<"$state"
+  if [ $ok -eq 0 ]; then
+    if [ "$mailed" != 0 ]; then
+      send_mail "OK again: $label" "$label is working again (checked $(date -d "@$NOW" '+%Y-%m-%d %H:%M %Z'))." || true
+    fi
+    echo '0 0' >"$STATE_DIR/$name"
+    return
+  fi
+  fails=$((fails + 1))
+  if [ "$fails" -ge 2 ] && { [ "$mailed" = 0 ] || [ $((NOW - mailed)) -ge $REMIND_SECONDS ]; }; then
+    local first=''
+    [ "$mailed" = 0 ] || first=' (still failing, daily reminder)'
+    send_mail "PROBLEM: $label$first" "$problem"$'\n\n'"First seen about $((fails * 5)) minutes ago." && mailed=$NOW
+  fi
+  echo "$fails $mailed" >"$STATE_DIR/$name"
+  logger -t pdf-nova-watchdog "$label: $problem" 2>/dev/null || true
+}
+
+if [ "${1:-}" = test-mail ]; then
+  send_mail 'Test alert' "This is a test of the PDF NOVA watchdog. If you can read it, alerts reach you."
+  exit $?
+fi
+
+run_check site 'Website pdf-nova.com'
+run_check app 'App container'
+run_check conversion 'Conversion server'
+run_check disk 'Server disk space'
+run_check backups 'Backups'
+run_check failures 'PDF tools'
+exit 0

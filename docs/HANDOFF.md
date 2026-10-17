@@ -1,5 +1,20 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-17 21:00 (Paris): ANALYTICS — PAGES, SOURCES, LANGUAGES, DEVICES, PRO-LIMIT FUNNEL + EMAIL ALERTS
+
+Owner: "what do u think i need to add to admin dashboard?" → "do whatever u recommand" (recommended: 1 pages/sources/
+languages/devices, 2 Pro-limit funnel, 4 email alerts; not done: 3 failure reasons per tool, 5 CSV export, backup
+date on System Health, Search Console).
+- Analytics (docs/ANALYTICS.md): view beacon now sends the path (+ referrer on the first page); server keeps a known
+  route, the language, the referrer host and the device type as daily counters (`analytics_daily`). Plan refusals
+  (`UPGRADE_REQUIRED`, plan file size, daily AI cap) are reported by `useTask` as `limit` beacons (`limit_hit`), not
+  as failed runs; `visitor_day.pricing` (ALTER TABLE migration) gives "hit a limit → opened Pricing the same day".
+  New dashboard sections "Where visitors come from" and "Pro limits". Privacy paragraph extended (6 languages).
+- Alerts (docs/ALERTS.md): `deploy/watchdog/pdf-nova-watchdog.sh` + systemd timer every 5 min on the VPS: site, app
+  container, Gotenberg, disk ≥ 85 %, backups (failed run / weekly ≥ 8 days), tool failure spike; mails via the site's
+  SMTP to ALERT_EMAIL or ADMIN_BOOTSTRAP_EMAIL after 2 failed runs, daily reminder, "OK again". Dry-run tested on the
+  server (all paths); failure-spike SQL tested on a fixture DB.
+
 ## ▶ 2026-10-17 20:05 (Paris): ADMIN ANALYTICS DASHBOARD — LIVE (`a23afdc`)
 
 Owner approved the privacy wording → fast-forwarded `claude/inspiring-galileo-9g9wm8` to `b18acc6`, deployed 17:45 UTC.

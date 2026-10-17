@@ -290,14 +290,18 @@ const sections: LegalSection[] = [
         <p>
           <strong>Website-Nutzungsstatistiken.</strong> Um zu wissen, wie viele Personen pdf-nova.com besuchen
           und welche Tools genutzt werden, sendet die Website an unseren eigenen Server eine kurze Meldung,
-          wenn eine Seite geöffnet wird und wenn ein Tool eine Aufgabe beendet (der Name des Tools und ob es
-          funktioniert hat). Sie enthält nichts über Ihre Dateien: keine Namen, Inhalte, Texte, Größen oder
-          Einstellungen. Es werden weder Cookies noch Browser-Speicher verwendet, und es ist kein Dritter
-          beteiligt. Bei Besuchern ohne Konto macht der Server aus IP-Adresse und Browser-Version einen
-          zufälligen Code, der sich jeden Tag ändert (der Schlüssel wird um Mitternacht gelöscht), und
-          speichert die Adresse selbst nicht; bei angemeldeten Nutzern wird die Statistik mit dem Konto und
-          seinem Tarif verknüpft. Unseren Administratoren werden nur aggregierte Zahlen angezeigt. Wenn Ihr
-          Browser Global Privacy Control oder Do Not Track sendet, wird nichts aufgezeichnet.
+          wenn eine Seite geöffnet wird (welche Seite, ohne alles, was nach ihrer Adresse folgt, und bei der
+          ersten Seite eines Besuchs der Name der Website, von der Sie kommen, z. B. google.com), wenn ein
+          Tool eine Aufgabe beendet (der Name des Tools und ob es funktioniert hat) und wenn eine Anfrage
+          abgelehnt wird, weil sie einen kostenpflichtigen Tarif erfordert. Der Server vermerkt außerdem
+          anhand der Browser-Version, ob das Gerät ein Smartphone, ein Tablet oder ein Computer ist. Sie
+          enthält nichts über Ihre Dateien: keine Namen, Inhalte, Texte, Größen oder Einstellungen. Es werden
+          weder Cookies noch Browser-Speicher verwendet, und es ist kein Dritter beteiligt. Bei Besuchern ohne
+          Konto macht der Server aus IP-Adresse und Browser-Version einen zufälligen Code, der sich jeden Tag
+          ändert (der Schlüssel wird um Mitternacht gelöscht), und speichert die Adresse selbst nicht; bei
+          angemeldeten Nutzern wird die Statistik mit dem Konto und seinem Tarif verknüpft. Unseren
+          Administratoren werden nur aggregierte Zahlen angezeigt. Wenn Ihr Browser Global Privacy Control
+          oder Do Not Track sendet, wird nichts aufgezeichnet.
         </p>
       </>
     ),

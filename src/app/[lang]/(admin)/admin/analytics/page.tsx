@@ -2,9 +2,13 @@ import Link from '@/i18n/Link';
 import { getTool } from '@/features/tools/registry';
 import { adminPage } from '@/features/admin/server';
 import { BarChart, Card, fmtNum, NoAccess, PageHeader, Stat, Table, Td, Trend } from '@/features/admin/ui';
+import { isLocale, LOCALE_NAMES } from '@/i18n/config';
 import {
   addDays,
+  audienceReport,
   collectingSince,
+  limitReport,
+  type LimitKind,
   REPORT_TZ,
   resolvePeriod,
   SEGMENTS,
@@ -24,17 +28,41 @@ const SEGMENT_LABEL: Record<Segment, string> = {
   pro: 'Pro',
   enterprise: 'Enterprise',
 };
+const LIMIT_LABEL: Record<LimitKind, string> = {
+  upgrade: 'Pro-only tool',
+  'file-size': 'File over plan size',
+  'ai-daily': 'Daily AI limit',
+};
 const toolName = (slug: string) => getTool(slug)?.name ?? slug;
+/** "/merge-pdf" → "Merge PDF (/merge-pdf)"; other routes as they are. */
+const pageLabel = (path: string) => {
+  const tool = getTool(path.slice(1));
+  return tool ? `${tool.name} (${path})` : path === '/' ? 'Home (/)' : path;
+};
 const share = (n: number, total: number) => (total ? `${Math.round((n / total) * 100)}%` : '—');
 
 function Change({ now, before }: { now: number; before: number }) {
   if (!now && !before) return <span className="text-on-surface-variant">—</span>;
   if (!before) return <span className="text-tertiary">new</span>;
   const pct = Math.round(((now - before) / before) * 100);
-  return <span className={pct >= 0 ? 'text-tertiary' : 'text-error'}>{`${pct >= 0 ? '+' : '−'}${Math.abs(pct)}%`}</span>;
+  return (
+    <span
+      className={pct >= 0 ? 'text-tertiary' : 'text-error'}
+    >{`${pct >= 0 ? '+' : '−'}${Math.abs(pct)}%`}</span>
+  );
 }
 
-function RangeFilter({ current, from, to, today }: { current: RangeKey; from: string; to: string; today: string }) {
+function RangeFilter({
+  current,
+  from,
+  to,
+  today,
+}: {
+  current: RangeKey;
+  from: string;
+  to: string;
+  today: string;
+}) {
   const presets: [RangeKey, string][] = [
     ['today', 'Today'],
     ['7d', 'Last 7 days'],
@@ -117,6 +145,10 @@ export default async function AdminAnalytics({
   const single = period.from === period.to;
   const rangeText = single ? period.from : `${period.from} → ${period.to}`;
   const memberRuns = t.bySegment.free + t.bySegment.pro + t.bySegment.enterprise;
+  const audience = audienceReport(db, period);
+  const limits = limitReport(db, period);
+  const landings = audience.sources.reduce((n, r) => n + r.n, 0);
+  const devices = audience.devices.reduce((n, r) => n + r.n, 0);
 
   return (
     <>
@@ -124,8 +156,8 @@ export default async function AdminAnalytics({
         title="Analytics"
         intro={
           <>
-            Visitors, accounts and PDF tool runs from PDF NOVA&rsquo;s own cookieless analytics. Days are calendar
-            days in {REPORT_TZ}.{' '}
+            Visitors, accounts and PDF tool runs from PDF NOVA&rsquo;s own cookieless analytics. Days are
+            calendar days in {REPORT_TZ}.{' '}
             {since
               ? `Collected since ${since}; there is no earlier history.`
               : 'Nothing collected yet: numbers start with the first visit after this release.'}{' '}
@@ -142,7 +174,11 @@ export default async function AdminAnalytics({
 
       <h2 className="mb-2 text-title-sm text-on-surface">Visitors and accounts</h2>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Stat label="Page views" value={fmtNum(v.now.views)} hint={<Trend now={v.now.views} before={v.prev.views} />} />
+        <Stat
+          label="Page views"
+          value={fmtNum(v.now.views)}
+          hint={<Trend now={v.now.views} before={v.prev.views} />}
+        />
         <Stat
           label="Unique visitors"
           value={fmtNum(v.now.visitors)}
@@ -222,7 +258,11 @@ export default async function AdminAnalytics({
           hint={top7 ? `${fmtNum(top7.ok)} successful runs` : 'No runs in the last 7 days'}
         />
         <Stat label="Successful runs" value={fmtNum(t.ok)} hint={<Trend now={t.ok} before={t.prevOk} />} />
-        <Stat label="Failed runs" value={fmtNum(t.failed)} hint={`${share(t.failed, t.ok + t.failed)} of all runs`} />
+        <Stat
+          label="Failed runs"
+          value={fmtNum(t.failed)}
+          hint={`${share(t.failed, t.ok + t.failed)} of all runs`}
+        />
         <Stat label="Retries" value={fmtNum(t.retries)} hint="run again within 10 min of a failure" />
       </div>
 
@@ -270,31 +310,124 @@ export default async function AdminAnalytics({
         </Table>
       </Card>
 
+      <h2 className="mb-2 text-title-sm text-on-surface">Where visitors come from</h2>
+      <div className="mb-4 grid gap-3 lg:grid-cols-2">
+        <Card title="Top pages">
+          <Table head={['Page', 'Views', 'Share']} empty="No page views in this range.">
+            {audience.pages.map((r) => (
+              <tr key={r.key}>
+                <Td className="break-all">{pageLabel(r.key)}</Td>
+                <Td>{fmtNum(r.n)}</Td>
+                <Td>{share(r.n, v.now.views)}</Td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
+        <Card title="Traffic sources (first page of a visit)">
+          <Table head={['Source', 'Visits', 'Share']} empty="No visits in this range.">
+            {audience.sources.map((r) => (
+              <tr key={r.key}>
+                <Td className="break-all">{r.key === 'direct' ? 'Direct / unknown' : r.key}</Td>
+                <Td>{fmtNum(r.n)}</Td>
+                <Td>{share(r.n, landings)}</Td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
+        <Card title="Languages (page views)">
+          <Table head={['Language', 'Views', 'Share']} empty="No page views in this range.">
+            {audience.locales.map((r) => (
+              <tr key={r.key}>
+                <Td>{isLocale(r.key) ? LOCALE_NAMES[r.key] : r.key}</Td>
+                <Td>{fmtNum(r.n)}</Td>
+                <Td>{share(r.n, v.now.views)}</Td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
+        <Card title="Devices (visitors)">
+          <Table head={['Device', 'Visitors', 'Share']} empty="No visitors in this range.">
+            {audience.devices.map((r) => (
+              <tr key={r.key}>
+                <Td className="capitalize">{r.key}</Td>
+                <Td>{fmtNum(r.n)}</Td>
+                <Td>{share(r.n, devices)}</Td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
+      </div>
+
+      <h2 className="mb-2 text-title-sm text-on-surface">Pro limits</h2>
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+        <Stat label="Visitors who hit a limit" value={fmtNum(limits.visitors)} hint="Free users and guests" />
+        <Stat
+          label="…then opened Pricing"
+          value={fmtNum(limits.toPricing)}
+          hint={`${share(limits.toPricing, limits.visitors)} of them, same day`}
+        />
+        <Stat label="Visitors on Pricing" value={fmtNum(limits.pricingVisitors)} hint="for any reason" />
+      </div>
+      <Card title="What made people want Pro" className="mb-4">
+        <Table
+          head={['Limit', 'Tool', 'Visitors', 'Guests', 'Times refused', 'Opened Pricing']}
+          empty="No plan limits were hit in this range."
+        >
+          {limits.rows.map((r) => (
+            <tr key={`${r.kind} ${r.tool}`}>
+              <Td>{LIMIT_LABEL[r.kind]}</Td>
+              <Td className="whitespace-nowrap">{toolName(r.tool)}</Td>
+              <Td>{fmtNum(r.visitors)}</Td>
+              <Td>{fmtNum(r.guests)}</Td>
+              <Td>{fmtNum(r.hits)}</Td>
+              <Td>
+                {fmtNum(r.pricing)} ({share(r.pricing, r.visitors)})
+              </Td>
+            </tr>
+          ))}
+        </Table>
+      </Card>
+
       <Card title="How these numbers are counted">
         <ul className="list-disc space-y-1 ps-5 text-body-sm text-on-surface-variant">
           <li>
-            <strong>Page view</strong>: one page opened in a browser with JavaScript (crawlers, link previews and
-            admin pages are not counted).
+            <strong>Page view</strong>: one page opened in a browser with JavaScript (crawlers, link previews
+            and admin pages are not counted).
           </li>
           <li>
-            <strong>Unique visitor</strong>: a guest is one browser (IP address + browser version) on one day; a
-            signed-in user is one account. No cookie is used and the guests&rsquo; daily key is deleted at midnight,
-            so a guest who returns on another day counts again (over several days the guest figure is visitor-days),
-            and a guest who signs in counts once as a guest and once as a user that day.
+            <strong>Unique visitor</strong>: a guest is one browser (IP address + browser version) on one day;
+            a signed-in user is one account. No cookie is used and the guests&rsquo; daily key is deleted at
+            midnight, so a guest who returns on another day counts again (over several days the guest figure
+            is visitor-days), and a guest who signs in counts once as a guest and once as a user that day.
           </li>
           <li>
             <strong>Active user</strong>: a registered account that opened the site while signed in during the
             range. <strong>Registered users</strong>: all accounts that exist today.
           </li>
           <li>
-            <strong>Tool run</strong>: one finished processing job in a tool (e.g. a merge, a compression, an OCR
-            pass, an AI answer), reported once with a random id so it is never counted twice. Opening a tool page
-            or clicking a button is not a run; cancelled jobs are not counted. Failed runs are counted separately; a
-            run within 10 minutes after a failure of the same tool by the same visitor is a retry.
+            <strong>Tool run</strong>: one finished processing job in a tool (e.g. a merge, a compression, an
+            OCR pass, an AI answer), reported once with a random id so it is never counted twice. Opening a
+            tool page or clicking a button is not a run; cancelled jobs are not counted. Failed runs are
+            counted separately; a run within 10 minutes after a failure of the same tool by the same visitor
+            is a retry.
           </li>
           <li>
-            Visitors with Global Privacy Control or Do Not Track, and visitors whose browser blocks the request, are
-            not counted. Nothing about files is collected: no names, contents, text, sizes or options.
+            <strong>Pages</strong> are known routes only (ids, tokens and query strings are dropped).{' '}
+            <strong>Source</strong>: the referring site of the first page of a visit (&ldquo;Direct /
+            unknown&rdquo; when the browser sends none). <strong>Device</strong>: from the browser&rsquo;s
+            User-Agent, once per visitor per day.
+          </li>
+          <li>
+            <strong>Pro limits</strong>: a Free user or guest refused by the server — a Pro-only tool, a file
+            over the plan&rsquo;s size, or the daily AI cap — counted once per visitor, day, limit and tool
+            (&ldquo;Times refused&rdquo; counts every attempt). These are not counted as failed runs.
+            &ldquo;Opened Pricing&rdquo; means the same visitor viewed /pricing the same day (before or
+            after).
+          </li>
+          <li>
+            Visitors with Global Privacy Control or Do Not Track, and visitors whose browser blocks the
+            request, are not counted. Nothing about files is collected: no names, contents, text, sizes or
+            options.
           </li>
         </ul>
       </Card>

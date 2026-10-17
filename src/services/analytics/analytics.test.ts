@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import type { Locale } from '@/i18n/config';
 import { resolveAuthSettings } from '@/services/auth/config';
 import { openAuthDatabase } from '@/services/auth/database';
 import { createMigratedAuth } from '@/services/auth/instance';
 import {
+  audienceReport,
   dayOf,
+  deviceOf,
+  limitReport,
+  normalizePage,
   parseHit,
+  sourceOf,
   previousPeriod,
   recordHit,
   resolvePeriod,
@@ -43,6 +49,8 @@ const member = (userId: string, plan: 'free' | 'pro', address = '198.51.100.7'):
 });
 let n = 0;
 const runId = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
+const view = (path = '/', locale: Locale = 'en', source: string | null = null) =>
+  ({ kind: 'view', path, locale, source }) as const;
 const run = (tool: string, outcome: 'ok' | 'error' = 'ok', id = runId()) =>
   ({ kind: 'run', id, tool, outcome }) as const;
 const day = { from: '2026-10-17', to: '2026-10-17' };
@@ -50,7 +58,10 @@ const day = { from: '2026-10-17', to: '2026-10-17' };
 describe('beacon validation', () => {
   const isTool = (s: string) => s === 'merge-pdf';
   it('accepts only known shapes and tools', () => {
-    expect(parseHit({ kind: 'view' }, isTool)).toEqual({ kind: 'view' });
+    expect(parseHit({ kind: 'view' }, isTool)).toBeNull(); // no path
+    expect(parseHit({ kind: 'view', path: '/fr/merge-pdf?file=secret.pdf' }, isTool)).toEqual(
+      view('/merge-pdf', 'fr'),
+    );
     const id = runId();
     expect(parseHit({ kind: 'run', id, tool: 'merge-pdf', outcome: 'ok' }, isTool)).toEqual(
       run('merge-pdf', 'ok', id),
@@ -108,11 +119,11 @@ describe('reporting days', () => {
 describe('visitors', () => {
   it('counts unique visitors per day, guests and members by plan', async () => {
     const db = await setup();
-    recordHit(db, { kind: 'view' }, guest(), T);
-    recordHit(db, { kind: 'view' }, guest(), T + MIN); // same browser, same day
-    recordHit(db, { kind: 'view' }, guest('203.0.113.1', 'Safari/18'), T); // other browser behind the same IP
-    recordHit(db, { kind: 'view' }, member('u1', 'free'), T);
-    recordHit(db, { kind: 'view' }, member('u2', 'pro', '192.0.2.9'), T);
+    recordHit(db, view(), guest(), T);
+    recordHit(db, view(), guest(), T + MIN); // same browser, same day
+    recordHit(db, view(), guest('203.0.113.1', 'Safari/18'), T); // other browser behind the same IP
+    recordHit(db, view(), member('u1', 'free'), T);
+    recordHit(db, view(), member('u2', 'pro', '192.0.2.9'), T);
     const r = visitorReport(db, day);
     expect(r.now).toEqual({ views: 5, visitors: 4, guests: 2, members: 2 });
     expect(r.activeByPlan).toEqual({ free: 1, pro: 1, enterprise: 0 });
@@ -126,14 +137,14 @@ describe('visitors', () => {
   it('keys accounts by id (shared IP + browser stays separate); the daily key is deleted the next day', async () => {
     const db = await setup();
     const who = { ...guest(), userAgent: 'Chrome/141' };
-    recordHit(db, { kind: 'view' }, who, T);
-    recordHit(db, { kind: 'view' }, { ...who, userId: 'u9', plan: 'free' }, T + MIN);
-    recordHit(db, { kind: 'view' }, { ...who, userId: 'u8', plan: 'pro' }, T + MIN); // same IP and browser
-    recordHit(db, { kind: 'view' }, { ...who, userId: 'u9', plan: 'pro' }, T + 2 * MIN); // upgraded today
+    recordHit(db, view(), who, T);
+    recordHit(db, view(), { ...who, userId: 'u9', plan: 'free' }, T + MIN);
+    recordHit(db, view(), { ...who, userId: 'u8', plan: 'pro' }, T + MIN); // same IP and browser
+    recordHit(db, view(), { ...who, userId: 'u9', plan: 'pro' }, T + 2 * MIN); // upgraded today
     expect(visitorReport(db, day).now).toEqual({ views: 4, visitors: 3, guests: 1, members: 2 });
     expect(visitorReport(db, day).activeByPlan).toEqual({ free: 0, pro: 2, enterprise: 0 });
-    recordHit(db, { kind: 'view' }, who, T + 86_400_000);
-    recordHit(db, { kind: 'view' }, { ...who, userId: 'u9', plan: 'pro' }, T + 86_400_000);
+    recordHit(db, view(), who, T + 86_400_000);
+    recordHit(db, view(), { ...who, userId: 'u9', plan: 'pro' }, T + 86_400_000);
     const salts = db.prepare('SELECT day FROM analytics_salt').all() as { day: string }[];
     expect(salts.map((s) => s.day)).toEqual(['2026-10-18']);
     // A guest gets a new key each day; an account is still one member over both days.
@@ -230,5 +241,109 @@ describe('tool runs', () => {
     const started = performance.now();
     toolReport(db, { from: '2026-01-01', to: '2026-09-30' });
     expect(performance.now() - started).toBeLessThan(1500);
+  });
+});
+
+describe('pages, sources, languages and devices', () => {
+  const isTool = (s: string) => s === 'merge-pdf';
+  it('keeps only known routes, never ids, tokens or query strings', () => {
+    expect(normalizePage('/', isTool)).toEqual({ path: '/', locale: 'en' });
+    expect(normalizePage('/ar', isTool)).toEqual({ path: '/', locale: 'ar' });
+    expect(normalizePage('/merge-pdf', isTool)).toEqual({ path: '/merge-pdf', locale: 'en' });
+    expect(normalizePage('/de/pricing#faq', isTool)).toEqual({ path: '/pricing', locale: 'de' });
+    expect(normalizePage('/blog/how-to-merge', isTool).path).toBe('/blog/how-to-merge');
+    expect(normalizePage('/support/T-123456?token=abc', isTool).path).toBe('/support/…');
+    expect(normalizePage('/reset-password?token=secret', isTool).path).toBe('/reset-password');
+    expect(normalizePage('/wp-admin/install.php', isTool).path).toBe('(other)');
+    expect(normalizePage('/Blog/Bad_Slug!', isTool).path).toBe('(other)');
+  });
+
+  it('reduces the referrer to a host name and recognises devices', () => {
+    expect(sourceOf('https://www.google.com/search?q=private+words', 'pdf-nova.com')).toBe('google.com');
+    expect(sourceOf('https://pdf-nova.com/tools', 'pdf-nova.com')).toBeNull();
+    expect(sourceOf('android-app://com.google.android.gm/', 'pdf-nova.com')).toBe('com.google.android.gm');
+    expect(sourceOf('not a url', 'pdf-nova.com')).toBeNull();
+    expect(sourceOf('', 'pdf-nova.com')).toBeNull();
+    const landing = { kind: 'view', path: '/', landing: true };
+    expect(parseHit({ ...landing, ref: '' }, isTool, 'pdf-nova.com')).toMatchObject({ source: 'direct' });
+    expect(parseHit({ ...landing, ref: 'https://bing.com/x' }, isTool, 'pdf-nova.com')).toMatchObject({
+      source: 'bing.com',
+    });
+    expect(parseHit({ kind: 'view', path: '/', ref: 'https://bing.com/x' }, isTool)).toMatchObject({
+      source: null,
+    });
+    expect(deviceOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/141')).toBe('desktop');
+    expect(deviceOf('Mozilla/5.0 (Linux; Android 14; Pixel 7) Chrome/141 Mobile Safari')).toBe('mobile');
+    expect(deviceOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/15E148')).toBe('mobile');
+    expect(deviceOf('Mozilla/5.0 (iPad; CPU OS 18_0)')).toBe('tablet');
+    expect(deviceOf('Mozilla/5.0 (Linux; Android 14; SM-X710) Chrome/141 Safari')).toBe('tablet');
+  });
+
+  it('counts page views per page and language, landings per source, devices per visitor', async () => {
+    const db = await setup();
+    const phone = guest('203.0.113.5', 'Mozilla/5.0 (iPhone) Mobile');
+    recordHit(db, view('/merge-pdf', 'fr', 'google.com'), phone, T);
+    recordHit(db, view('/pricing', 'fr'), phone, T + MIN);
+    recordHit(db, view('/merge-pdf', 'en', 'direct'), guest(), T);
+    recordHit(db, run('merge-pdf'), guest(), T + MIN);
+    const a = audienceReport(db, day);
+    expect(a.pages).toEqual([
+      { key: '/merge-pdf', n: 2 },
+      { key: '/pricing', n: 1 },
+    ]);
+    expect(a.locales).toEqual([
+      { key: 'fr', n: 2 },
+      { key: 'en', n: 1 },
+    ]);
+    expect(a.sources).toEqual([
+      { key: 'direct', n: 1 },
+      { key: 'google.com', n: 1 },
+    ]);
+    expect(a.devices).toEqual([
+      { key: 'desktop', n: 1 },
+      { key: 'mobile', n: 1 },
+    ]);
+  });
+});
+
+describe('Pro limits', () => {
+  it('accepts only known limits and tools', () => {
+    const isTool = (s: string) => s === 'ask-pdf';
+    expect(parseHit({ kind: 'limit', limit: 'upgrade', tool: 'ask-pdf' }, isTool)).toEqual({
+      kind: 'limit',
+      limit: 'upgrade',
+      tool: 'ask-pdf',
+    });
+    expect(parseHit({ kind: 'limit', limit: 'free-money', tool: 'ask-pdf' }, isTool)).toBeNull();
+    expect(parseHit({ kind: 'limit', limit: 'upgrade', tool: 'nope' }, isTool)).toBeNull();
+  });
+
+  it('counts visitors per limit and tool, and who opened Pricing the same day', async () => {
+    const db = await setup();
+    const a = guest('203.0.113.7');
+    const b = member('u1', 'free');
+    const limit = (tool: string, kind: 'upgrade' | 'file-size' | 'ai-daily' = 'upgrade') =>
+      ({ kind: 'limit', limit: kind, tool }) as const;
+    recordHit(db, limit('ask-pdf'), a, T);
+    recordHit(db, limit('ask-pdf'), a, T + MIN); // same visitor again: one visitor, two refusals
+    recordHit(db, view('/pricing'), a, T + 2 * MIN);
+    recordHit(db, limit('ask-pdf'), b, T);
+    recordHit(db, limit('word-to-pdf', 'file-size'), b, T);
+    recordHit(db, view('/pricing'), member('u2', 'free', '192.0.2.1'), T); // pricing without a limit
+    const r = limitReport(db, day);
+    expect(r.rows).toEqual([
+      { kind: 'upgrade', tool: 'ask-pdf', hits: 3, visitors: 2, guests: 1, pricing: 1 },
+      { kind: 'file-size', tool: 'word-to-pdf', hits: 1, visitors: 1, guests: 0, pricing: 0 },
+    ]);
+    expect(r).toMatchObject({ visitors: 2, toPricing: 1, pricingVisitors: 2 });
+    // A refusal is not a failed run.
+    expect(toolReport(db, day).failed).toBe(0);
+  });
+
+  it('adds the pricing column to a visitor_day table from the first release', async () => {
+    const db = await setup();
+    expect(
+      (db.prepare('PRAGMA table_info(visitor_day)').all() as { name: string }[]).map((c) => c.name),
+    ).toContain('pricing');
   });
 });

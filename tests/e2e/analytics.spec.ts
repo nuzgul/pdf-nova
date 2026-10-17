@@ -60,13 +60,19 @@ test('counts page views and finished tool runs, never file data; refuses foreign
   ]);
   await expect.poll(() => count(RUNS, 'merge-pdf')).toBe(runsBefore + 1);
 
-  // Beacons carry only the event kind (and for runs: random id, tool slug, outcome).
+  // Beacons carry only the page path (+ referrer on landing) or the run's random id, tool slug and outcome.
   for (const body of bodies) {
     expect(body).not.toMatch(/secret-contract|second\.pdf/);
-    expect(Object.keys(JSON.parse(body)).sort()).toEqual(
-      JSON.parse(body).kind === 'view' ? ['kind'] : ['id', 'kind', 'outcome', 'tool'],
-    );
+    const keys = Object.keys(JSON.parse(body));
+    const allowed =
+      JSON.parse(body).kind === 'view'
+        ? ['kind', 'path', 'landing', 'ref']
+        : ['id', 'kind', 'outcome', 'tool'];
+    expect(keys.every((k) => allowed.includes(k))).toBe(true);
   }
+  await expect
+    .poll(() => count("SELECT COUNT(*) AS n FROM analytics_daily WHERE dim = 'page' AND key = '/merge-pdf'"))
+    .toBeGreaterThan(0);
   // A guest run: no account, no plan.
   const last = sql(
     (db) =>
@@ -129,6 +135,14 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
     ),
   ).toBe(2);
 
+  // A Free user refused a Pro tool, who then opens Pricing.
+  expect((await beacon(page, { kind: 'limit', limit: 'upgrade', tool: 'ask-pdf' })).status()).toBe(204);
+  expect((await beacon(page, { kind: 'limit', limit: 'made-up', tool: 'ask-pdf' })).status()).toBe(400);
+  await page.goto(BASE + '/pricing');
+  await expect
+    .poll(() => count('SELECT COUNT(*) AS n FROM visitor_day WHERE user_id = ? AND pricing = 1', id))
+    .toBe(1);
+
   // A customer gets no data.
   await page.goto(BASE + '/admin/analytics');
   await expect(page.getByText('Access denied')).toBeVisible();
@@ -142,6 +156,10 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
   const row = page.getByRole('row').filter({ hasText: 'Watermark PDF' });
   await expect(row).toBeVisible();
   await expect(row.getByRole('cell').nth(3)).not.toHaveText('0'); // failed runs column
+  const limitRow = page.getByRole('row').filter({ hasText: 'Pro-only tool' }).filter({ hasText: 'Ask PDF' });
+  await expect(limitRow).toBeVisible();
+  await expect(limitRow.getByRole('cell').last()).not.toHaveText(/^0/); // opened Pricing
+  await expect(page.getByRole('row').filter({ hasText: '/pricing' }).first()).toBeVisible(); // top pages
 
   await page.getByRole('link', { name: 'Last 30 days' }).click();
   await expect(page).toHaveURL(/range=30d/);
