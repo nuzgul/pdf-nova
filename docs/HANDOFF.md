@@ -13,6 +13,10 @@ freely, not checked against the Android app's strings. Tests: build OK, tsc/lint
 Deployed 18:44 (owner OK): image `pdf-nova-app:before-legal-i18n-20261017-184350`, code
 `/root/pdf-nova-code-before-legal-i18n-20261017-184350.tgz`, DB `/root/auth-before-legal-i18n-20261017-184350.sqlite`;
 stale diff 0. Live: all 18 legal URLs 200 with the right lang/dir, h1, 7 hreflang, index.
+19:02 another session deployed 5355788 (publisher in France, French law, CNIL — all 6 languages) on top; live
+verified again (all languages, ad section, France). Server source = `2cd4179` (same code + docs). Spare rollback tag
+`pdf-nova-app:before-legal-merge-20261017-190524`. Never upload an older tree over a newer one: `tar -x` keeps
+new files, so the mix fails to build (happened once at 18:53, live was unaffected).
 **Rule:** change the English legal text first, then all 5 translations, and bump `LEGAL_UPDATED`.
 
 ## ▶ 2026-10-17 18:40: ADSENSE SITE ADDED + REVIEW REQUESTED; PRIVACY AD SECTION LIVE (`7f0f0e4`)
