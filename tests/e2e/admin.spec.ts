@@ -33,6 +33,16 @@ test('guests, customers and admins without 2FA are kept out of /admin and its AP
 }) => {
   await page.goto(BASE + '/admin');
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin$/);
+  // The admin follows the site language: French/Arabic sign-in, back to the same-language admin.
+  await page.goto(BASE + '/fr/admin/users');
+  await expect(page).toHaveURL(/\/fr\/sign-in\?next=%2Ffr%2Fadmin$/);
+  await page.goto(BASE + '/ar/admin');
+  await expect(page).toHaveURL(/\/ar\/sign-in\?next=%2Far%2Fadmin$/);
+  // Languages without an admin translation go to the English admin (query kept).
+  const de = await request.get(BASE + '/de/admin/users?q=x', { maxRedirects: 0 });
+  expect(de.status()).toBe(307);
+  const target = new URL(de.headers().location, BASE);
+  expect(target.pathname + target.search).toMatch(/\/admin\/users\?q=x$/);
   expect((await request.post(BASE + '/api/admin/settings', { data: {} })).status()).toBe(403); // no Origin
   const origin = new URL(page.url()).origin;
   expect(
@@ -103,6 +113,28 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
     new Intl.NumberFormat('en-US').format(total),
   );
   expect(await page.locator('meta[name="robots"]').getAttribute('content')).toMatch(/noindex/);
+
+  // French and Arabic (right-to-left) admin; the header switch keeps the page and its query string.
+  await page.goto(BASE + `/admin/users?q=${encodeURIComponent(customerEmail)}`);
+  await page.getByRole('button', { name: /English/ }).click();
+  await page.getByRole('link', { name: 'Français' }).click();
+  await page.waitForURL(/\/fr\/admin\/users\?/);
+  expect(new URL(page.url()).searchParams.get('q')).toBe(customerEmail);
+  await expect(page.getByRole('heading', { level: 1, name: 'Utilisateurs' })).toBeVisible();
+  await expect(page.getByRole('link', { name: customerEmail })).toHaveAttribute(
+    'href',
+    /\/fr\/admin\/users\//,
+  );
+  await page.goto(BASE + '/ar/admin');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('heading', { level: 1, name: 'لوحة التحكم' })).toBeVisible();
+  for (const path of ['/ar/admin', '/ar/admin/analytics', '/fr/admin/content']) {
+    await page.goto(BASE + path);
+    // No horizontal page scroll (phones included): wide tables scroll inside their card.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBeLessThanOrEqual(1);
+  }
 
   // Users: server-side search, then suspend with a reason → the customer is signed out and cannot sign in.
   await page.goto(BASE + `/admin/users?q=${encodeURIComponent(customerEmail)}`);
