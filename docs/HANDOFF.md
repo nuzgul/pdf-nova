@@ -1,5 +1,17 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-17 23:15 (Paris): OWNER'S OWN VISITS NEVER RECORDED — LIVE (`2aab22c`)
+
+Owner: "never log visit my this pc and my phone s24fe and account admin". Server drops every beacon from an admin
+team account (`isAdminAccount`, any `admin_member` row); every admin page sets `localStorage
+['pdfnova:analytics-excluded']` so that browser sends nothing, even signed out (`ExcludeThisBrowser`). Each
+browser/device is excluded once /admin has been opened in it (the owner must do this once on the S24 FE and each
+PC browser); the Claude app's built-in browser was flagged by hand. Older rows are kept (not asked to delete).
+Tests: unit 1120 pass, e2e analytics+admin 4/4. Deployed 21:13 UTC: backups
+`/root/pdf-nova-code-before-exclude-20261017-211326.tgz`, image `pdf-nova-app:before-exclude-20261017-211326`, DB
+`/root/auth-before-exclude-20261017-211326.sqlite` (integrity ok), stale 0. Live: pages 200, flagged browser sends no
+`/api/analytics` request.
+
 ## ▶ 2026-10-17 21:45 (Paris): VISITOR LOGS (IP + COUNTRY), SESSIONS, COUNTRIES — LIVE
 
 Owner request (docs/history/owner-requests.md, "Install analytics"). Built on the live analytics (docs/ANALYTICS.md):
