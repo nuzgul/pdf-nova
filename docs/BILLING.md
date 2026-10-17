@@ -47,7 +47,7 @@ public pages keep "launching soon", and the admin page offers a sandbox checkout
    `STRIPE_SECRET_KEY` from your clipboard (same method as the other keys; never typed into chat).
 4. Run on the server (creates Prices, webhook endpoint and portal settings; prints the Price ids; the webhook secret
    is written to the data volume, not printed):
-   `sudo docker compose -f compose.shared.yml exec app node scripts/stripe-setup.mjs https://pdf-nova.com`
+   `cd /var/www/pdf-nova && sudo docker exec -i pdf-nova-app-1 node --input-type=module - https://pdf-nova.com < scripts/stripe-setup.mjs`
    then move the secret into `.env` (command printed by the script header) and add the three `STRIPE_PRICE_*` lines.
    Rebuild (`up -d --build`) — the pricing page reads billing state at build time.
 5. Sandbox test from Admin → Subscriptions & billing → Sandbox checkout (card 4242 4242 4242 4242): plan turns Pro,

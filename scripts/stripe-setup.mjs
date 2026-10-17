@@ -2,7 +2,8 @@
 /**
  * One-time (re-runnable) Stripe setup for PDF NOVA, run on the server INSIDE the app container so the secret key
  * never leaves it:
- *   docker compose -f compose.shared.yml exec app node scripts/stripe-setup.mjs https://pdf-nova.com
+ *   sudo docker exec -i pdf-nova-app-1 node --input-type=module - https://pdf-nova.com < scripts/stripe-setup.mjs
+ * (or, once the image contains it: docker compose -f compose.shared.yml exec app node scripts/stripe-setup.mjs <site>)
  *
  * Uses STRIPE_SECRET_KEY from the container environment (test or live key). Creates or reuses:
  *   - the three Prices (lookup keys pdfnova-pro-monthly-v1, pdfnova-lifetime-v1, pdfnova-enterprise-monthly-v1),
@@ -14,7 +15,6 @@
  *   sudo docker exec pdf-nova-app-1 rm /app/data/stripe-webhook-secret
  */
 import { writeFileSync } from 'node:fs';
-import Stripe from 'stripe';
 
 const site = (process.argv[2] ?? '').replace(/\/+$/, '');
 const key = process.env.STRIPE_SECRET_KEY;
@@ -22,14 +22,78 @@ if (!/^https:\/\/[^/]+/.test(site) || !key) {
   console.error('Usage: STRIPE_SECRET_KEY=… node scripts/stripe-setup.mjs https://your-site');
   process.exit(1);
 }
-const stripe = new Stripe(key);
+// Dependency-free Stripe REST client (the app image bundles the SDK into Next.js chunks, so `stripe` is not
+// importable here). Form-encodes nested params the way the Stripe API expects.
+function encode(params, prefix = '', out = new URLSearchParams()) {
+  for (const [k, v] of Object.entries(params ?? {})) {
+    const name = prefix ? `${prefix}[${k}]` : k;
+    if (v === undefined || v === null) continue;
+    if (Array.isArray(v))
+      v.forEach((item, i) =>
+        typeof item === 'object' ? encode(item, `${name}[${i}]`, out) : out.append(`${name}[]`, String(item)),
+      );
+    else if (typeof v === 'object') encode(v, name, out);
+    else out.append(name, String(v));
+  }
+  return out;
+}
+async function api(method, path, params) {
+  const query = method === 'GET' && params ? `?${encode(params)}` : '';
+  const res = await fetch(`https://api.stripe.com/v1/${path}${query}`, {
+    method,
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/x-www-form-urlencoded' },
+    body: method === 'GET' ? undefined : encode(params),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(`Stripe ${method} ${path}: ${data.error?.message ?? res.status}`);
+  return data;
+}
+const stripe = {
+  prices: {
+    list: (p) => api('GET', 'prices', p),
+    create: (p) => api('POST', 'prices', p),
+    retrieve: (id) => api('GET', `prices/${id}`),
+  },
+  products: { create: (p) => api('POST', 'products', p) },
+  webhookEndpoints: {
+    list: (p) => api('GET', 'webhook_endpoints', p),
+    update: (id, p) => api('POST', `webhook_endpoints/${id}`, p),
+    del: (id) => api('DELETE', `webhook_endpoints/${id}`),
+    create: (p) => api('POST', 'webhook_endpoints', p),
+  },
+  billingPortal: {
+    configurations: {
+      list: (p) => api('GET', 'billing_portal/configurations', p),
+      update: (id, p) => api('POST', `billing_portal/configurations/${id}`, p),
+      create: (p) => api('POST', 'billing_portal/configurations', p),
+    },
+  },
+};
 const live = /^(sk|rk)_live_/.test(key);
 console.log(`Stripe ${live ? 'LIVE' : 'TEST'} mode`);
 
 const PRODUCTS = [
-  { env: 'STRIPE_PRICE_PRO_MONTHLY', lookup: 'pdfnova-pro-monthly-v1', name: 'PDF NOVA Pro', amount: 299, recurring: { interval: 'month' } },
-  { env: 'STRIPE_PRICE_LIFETIME', lookup: 'pdfnova-lifetime-v1', name: 'PDF NOVA Pro Lifetime', amount: 19900, recurring: null },
-  { env: 'STRIPE_PRICE_ENTERPRISE_MONTHLY', lookup: 'pdfnova-enterprise-monthly-v1', name: 'PDF NOVA Enterprise', amount: 1999, recurring: { interval: 'month' } },
+  {
+    env: 'STRIPE_PRICE_PRO_MONTHLY',
+    lookup: 'pdfnova-pro-monthly-v1',
+    name: 'PDF NOVA Pro',
+    amount: 299,
+    recurring: { interval: 'month' },
+  },
+  {
+    env: 'STRIPE_PRICE_LIFETIME',
+    lookup: 'pdfnova-lifetime-v1',
+    name: 'PDF NOVA Pro Lifetime',
+    amount: 19900,
+    recurring: null,
+  },
+  {
+    env: 'STRIPE_PRICE_ENTERPRISE_MONTHLY',
+    lookup: 'pdfnova-enterprise-monthly-v1',
+    name: 'PDF NOVA Enterprise',
+    amount: 1999,
+    recurring: { interval: 'month' },
+  },
 ];
 const EVENTS = [
   'checkout.session.completed',
@@ -83,9 +147,15 @@ if (endpoints.length && process.env.STRIPE_WEBHOOK_SECRET) {
   console.log(`Webhook endpoint kept: ${endpoints[0].id} (events updated)`);
 } else {
   for (const old of endpoints) await stripe.webhookEndpoints.del(old.id);
-  const created = await stripe.webhookEndpoints.create({ url, enabled_events: EVENTS, description: 'PDF NOVA billing' });
+  const created = await stripe.webhookEndpoints.create({
+    url,
+    enabled_events: EVENTS,
+    description: 'PDF NOVA billing',
+  });
   writeFileSync('/app/data/stripe-webhook-secret', created.secret, { mode: 0o600 });
-  console.log(`Webhook endpoint created: ${created.id} — secret saved to /app/data/stripe-webhook-secret (not printed)`);
+  console.log(
+    `Webhook endpoint created: ${created.id} — secret saved to /app/data/stripe-webhook-secret (not printed)`,
+  );
 }
 
 const portal = {
@@ -107,7 +177,10 @@ const portal = {
       products: await Promise.all(
         ['STRIPE_PRICE_PRO_MONTHLY', 'STRIPE_PRICE_ENTERPRISE_MONTHLY'].map(async (env) => {
           const price = await stripe.prices.retrieve(ids[env]);
-          return { product: typeof price.product === 'string' ? price.product : price.product.id, prices: [price.id] };
+          return {
+            product: typeof price.product === 'string' ? price.product : price.product.id,
+            prices: [price.id],
+          };
         }),
       ),
     },
