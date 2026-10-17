@@ -13,6 +13,8 @@ Owner request (full text: docs/history/owner-requests.md, "language, theme & sub
 - Billing (docs/BILLING.md): failed-payment/unpaid notice on the account page (6 languages);
   `invoice.payment_action_required` handled + added to `scripts/stripe-setup.mjs` (re-run the script when keys exist).
   Open owner decisions listed there (subscription disputes, refunds, Terms purchase text).
+- 2026-10-18: account + billing emails in the account's language (6 languages; docs/I18N.md "Email language");
+  `user.locale` is now set at sign-up from the page/browser language.
 - Also fixed: switching language lost the dark theme (root `<html>` re-created) → `ThemeSync` (ThemeToggle.tsx).
 - Tests: unit 1115 pass (new `src/i18n/negotiate.test.ts`); e2e preferences 4/4, theme, account, admin-audit,
   security, billing-ui 3/3 (no keys), billing-webhook 2/2 (dummy keys) pass; only OCR ×10 (Kaspersky) + known

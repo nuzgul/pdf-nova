@@ -122,3 +122,21 @@ test.describe('signed-in preferences follow the account to a new device', () => 
     await guest.close();
   });
 });
+
+test('signing up from a French page gives the account French (emails, other devices)', async ({
+  request,
+  baseURL,
+}) => {
+  const health = await (await request.get(`${BASE}/api/health`)).json();
+  test.skip(!health.accounts?.configured, 'Accounts are not configured on this server');
+  const origin = new URL(baseURL!).origin;
+  const email = unique('prefs-fr');
+  const response = await request.post(`${BASE}/api/auth/sign-up/email`, {
+    data: { name: 'Fr Test', email, password: PASSWORD },
+    headers: { origin, referer: `${origin}${BASE}/fr/sign-up`, 'accept-language': 'de' },
+  });
+  expect(response.ok()).toBe(true);
+  expect(sql((db) => db.prepare('SELECT locale FROM user WHERE email = ?').get(email))).toEqual({
+    locale: 'fr',
+  });
+});

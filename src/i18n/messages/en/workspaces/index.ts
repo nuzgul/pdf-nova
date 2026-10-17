@@ -10,6 +10,7 @@ import crop from './crop';
 import dashboard from './dashboard';
 import drives from './drives';
 import editor from './editor';
+import emails from './emails';
 import errors from './errors';
 import extractImages from './extract-images';
 import files from './files';
@@ -57,6 +58,7 @@ const workspaces = {
   dashboard,
   drives,
   editor,
+  emails,
   errors,
   'extract-images': extractImages,
   files,

@@ -1,7 +1,7 @@
 import { withBasePath } from '@/config/base-path';
 import type { Locale } from '@/i18n/config';
 
-export type ThemeChoice = 'light' | 'dark';
+type ThemeChoice = 'light' | 'dark';
 export interface Preferences {
   locale: Locale | null;
   theme: ThemeChoice | null;

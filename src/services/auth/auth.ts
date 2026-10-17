@@ -11,7 +11,9 @@ import { parsePlanId } from '@/lib/entitlements/plans';
 import { readSettings } from '../admin/settings';
 import { checkPassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@/lib/auth/password-policy';
 import { type AuthSettings, appPathOf, isAppRedirect, refererOutsideApp, trustedOriginsFor } from './config';
-import { type SendMail, existingAccountMail, passwordResetMail, verificationMail } from './mailer';
+import { localizePath } from '@/i18n/config';
+import { mailLocale, requestLocale } from './mail-locale';
+import { type Mail, type SendMail, existingAccountMail, passwordResetMail, verificationMail } from './mailer';
 import { authRequestState } from './request-context';
 import { twoFactorThrottle } from './signin-throttle';
 import { claimTotpStep, matchingTotpStep, totpReplayColumn } from './totp-replay';
@@ -154,7 +156,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
   };
   // Not awaited: the response must not take longer when an email is sent (that would reveal whether
   // an address has an account). Senders never throw.
-  const fireAndForget = (mail: Parameters<SendMail>[0]) => void sendMail(mail);
+  const fireAndForget = (mail: Promise<Mail>) => void mail.then(sendMail).catch(() => {});
   // Whose second-factor attempt a request is, remembered from the `before` hook to the `after` hook of the same call.
   const twoFactorAttempts = new WeakMap<object, string>();
 
@@ -189,12 +191,21 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
       },
       ...(mailEnabled
         ? {
-            sendResetPassword: async ({ user, url }: { user: { email: string }; url: string }) => {
-              fireAndForget(passwordResetMail(user.email, url));
+            // Account emails go out in the account's language, else the language of the page / browser.
+            sendResetPassword: async (
+              { user, url }: { user: { email: string }; url: string },
+              request?: Request,
+            ) => {
+              fireAndForget(passwordResetMail(mailLocale(user, request?.headers), user.email, url));
             },
-            onExistingUserSignUp: async ({ user }: { user: { email: string } }) => {
+            onExistingUserSignUp: async ({ user }: { user: { email: string } }, request?: Request) => {
+              const locale = mailLocale(user, request?.headers);
               fireAndForget(
-                existingAccountMail(user.email, `${settings.origin}${settings.basePath}/sign-in`),
+                existingAccountMail(
+                  locale,
+                  user.email,
+                  `${settings.origin}${settings.basePath}${localizePath(locale, '/sign-in')}`,
+                ),
               );
             },
           }
@@ -208,8 +219,8 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
           expiresIn: 60 * 60 * 24,
           // Only called for an address that was not verified yet.
           beforeEmailVerification: async (user: { id: string }) => dropUnprovenAccess(user.id),
-          sendVerificationEmail: async ({ user, url }) => {
-            fireAndForget(verificationMail(user.email, url));
+          sendVerificationEmail: async ({ user, url }, request) => {
+            fireAndForget(verificationMail(mailLocale(user, request?.headers), user.email, url));
           },
         }
       : undefined,
@@ -535,12 +546,16 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
       user: {
         create: {
           // Admin switch (Settings): new accounts paused. Existing accounts still sign in.
-          before: async () => {
+          before: async (user, ctx) => {
             if (!readSettings(db).registrationsOpen)
               throw new APIError('FORBIDDEN', {
                 code: 'REGISTRATIONS_CLOSED',
                 message: 'New sign-ups are paused for now. Please try again later.',
               });
+            // The account's language starts as the one the person signed up in (page, saved choice or browser),
+            // so emails and their other devices use it; the language switcher changes it later.
+            const locale = requestLocale(ctx?.headers ?? ctx?.request?.headers);
+            if (locale) return { data: { ...user, locale } };
           },
         },
       },

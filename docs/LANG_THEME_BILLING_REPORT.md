@@ -177,5 +177,4 @@ Follow docs/BILLING.md "Owner setup" steps 4–6:
 - The language cookie is per browser. Clearing cookies falls back to the account (if signed in), then to the browser
   language.
 - Not enforced anywhere because the features are not built: batch, cloud storage, history, certified signing.
-- Billing emails are in English only.
 - There is no subscription-history table: current state plus the webhook log only.
