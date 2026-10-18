@@ -1,5 +1,31 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-18 04:00 (Paris): ANALYTICS — DATA-CENTER / CRAWLER NETWORKS NOT COUNTED — LIVE
+
+Owner wanted honest numbers after unknown guest rows in Visitor Logs (e.g. `2607:f8b0:400d:c05::11`, a Google mail
+link scanner that opened /sign-in and /tools a minute after a sign-up mail, and `34.123.170.104`, Google Cloud).
+Details: docs/ANALYTICS.md "Data-center networks".
+
+- `src/services/analytics/datacenter.ts`: guest beacons from Google (goog.json, incl. Cloud + crawlers), Bingbot,
+  AWS and Azure (`AzureCloud` service tag) ranges are **dropped** in `/api/analytics` like bot User-Agents. Range
+  files are downloaded into the data folder (`/app/data/ipranges-*.txt`, next to the DB-IP file), refreshed weekly,
+  failures keep the old file and retry hourly; a built-in Google/Bing list always applies. No visitor IP leaves the
+  server. **Signed-in accounts are never dropped** by this rule.
+- Decision **drop, not flag** ("Show bots" filter rejected): same as the existing bot rule, all counters stay
+  consistent, no IP rows kept for non-human traffic, no schema/UI change. Cost: a real guest on a cloud VPN /
+  virtual desktop / Google or Microsoft corporate network is not counted.
+- Existing analytics rows untouched (applies from the deploy on).
+- Tests: unit 1141 pass (new `datacenter.test.ts`), typecheck + lint clean, e2e analytics.spec 2/2 (guest beacons
+  from both live-log IPs leave no row; e2e guest IP changed from 8.8.8.8 → 73.0.0.9 because 8.8.8.8 is Google).
+- Deploy (commit `68f936c`): backups `/root/pdf-nova-code-before-dcfilter-20261018-014856.tgz`, image
+  `pdf-nova-app:before-dcfilter-20261018-014856`, DB `/root/auth-before-dcfilter-20261018-014856.sqlite` (integrity ok).
+  Stale files 0. Deployed 01:55 UTC. Live: container healthy, pages 200, /admin → 307 sign-in; guest view beacons
+  with X-Forwarded-For `34.123.170.104` and `2607:f8b0:400d:c05::11` (normal Chrome UA) → 204 and no visitor_log
+  row; the 4 provider files were downloaded in the container (20,953 ranges). Rollback: `sudo docker tag pdf-nova-app:before-dcfilter-20261018-014856 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app`.
+- **Next:** none required. If other automated rows still show up (home/mobile IPs, small hosters), add their
+  provider file to `SOURCES` in datacenter.ts.
+
 ## ▶ 2026-10-18 03:15 (Paris): ADMIN — DELETE ACCOUNT, BLOCK EMAIL, MAKE PRO / FREE — LIVE
 
 Owner: "add to admin option which can delete user account and block mail or account or can turn acount not pro or make
