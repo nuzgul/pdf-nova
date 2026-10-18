@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-18 04:20 (Paris): ADMIN — ACTIONS COLUMN ON EVERY TABLE — BUILT, NOT DEPLOYED
+## ▶ 2026-10-18 04:20 (Paris): ADMIN — ACTIONS COLUMN ON EVERY TABLE — LIVE
 
 Owner (screenshots of PDF Tools + Users): per-row buttons, old controls kept. Branch `claude/elegant-lewin-6c8a80`
 (merged with live `192ecf1`).
@@ -25,8 +25,14 @@ Owner (screenshots of PDF Tools + Users): per-row buttons, old controls kept. Br
   Known flakes (not fixed): support.test.ts key-tamper test fails 1/64 (key already ends in 'A'); "database is
   locked" on sign-up under parallel e2e load.
 
-**When the owner says proceed / deploy:** `git fetch`, merge `origin/claude/inspiring-galileo-9g9wm8`, message the
-active sessions (ListAgents), usual backups (code, image, DB), upload, rebuild. No DB change. Rollback = retag image.
+- **Deployed 02:20 UTC** (owner OK): backups `/root/pdf-nova-code-before-rowactions-20261018-021700.tgz`, image
+  `pdf-nova-app:before-rowactions-20261018-021700`, DB `/root/auth-before-rowactions-20261018-021700.sqlite` (integrity
+  ok). Server tree = live 192ecf1 before upload, no stale files, `.env` untouched. Live: pages 200, /admin → sign-in,
+  admin API 403 without Origin / 401 signed out, no tool in maintenance, container healthy. Signed-in buttons not
+  tried live (needs the owner's 2FA). Rollback: `sudo docker tag pdf-nova-app:before-rowactions-20261018-021700
+  pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no DB change).
+
+**Next (owner):** open Admin → PDF Tools and Users once; try Deactivate/Activate on a tool.
 
 ## ▶ 2026-10-18 04:00 (Paris): ANALYTICS — DATA-CENTER / CRAWLER NETWORKS NOT COUNTED — LIVE
 

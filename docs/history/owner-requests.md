@@ -2178,4 +2178,4 @@ cloud headless browsers) are now dropped like bots (docs/ANALYTICS.md "Data-cent
 > every other admin table; keep the old controls.
 
 Actions column on Tools, Users, Support, Payments, Subscriptions, Blog, SEO pages, Team, Blocked emails, AI prices.
-Deactivated tool: server-rendered message in 6 languages, APIs refuse. Not deployed yet (waiting for the owner).
+Deactivated tool: server-rendered message in 6 languages, APIs refuse. Live 2026-10-18.
