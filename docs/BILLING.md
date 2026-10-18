@@ -48,7 +48,10 @@ public pages keep "launching soon", and the admin page offers a sandbox checkout
 4. Run on the server (creates Prices, webhook endpoint and portal settings; prints the Price ids; the webhook secret
    is written to the data volume, not printed):
    `cd /var/www/pdf-nova && sudo docker exec -i pdf-nova-app-1 node --input-type=module - https://pdf-nova.com < scripts/stripe-setup.mjs`
-   then move the secret into `.env` (command printed by the script header) and add the three `STRIPE_PRICE_*` lines.
+   The running container only sees a key that was in `.env` when it started; right after step 3, pass it in:
+   `sudo sh -c "umask 077; grep ^STRIPE_SECRET_KEY= .env > /root/stripe-key.env"`, add
+   `--env-file /root/stripe-key.env` after `exec -i`, then `sudo rm /root/stripe-key.env`.
+   Then move the secret into `.env` (command printed by the script header) and add the three `STRIPE_PRICE_*` lines.
    Rebuild (`up -d --build`) — the pricing page reads billing state at build time.
 5. Sandbox test from Admin → Subscriptions & billing → Sandbox checkout (card 4242 4242 4242 4242): plan turns Pro,
    payment and webhook rows appear; refund it from the payments table; cancel in the portal.
