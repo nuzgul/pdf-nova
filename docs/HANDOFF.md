@@ -1,5 +1,14 @@
 # Handoff — PDF NOVA web
 
+
+## ▶ 2026-10-18 (Paris): MOBILE FULL LOGO — COMMITTED, NOT DEPLOYED
+
+Owner: "in mobile version, keep logo full not just logo". Branch `claude/mobile-logo-display-3df543` (on top of live
+`2f5410b`). Phones show the full wordmark (`BrandLogo` 24px in SiteHeader, 22px in AppShell); `BrandSymbol` removed
+(public/images/brand/mark.webp kept, now unused). SiteHeader: "Try PDF NOVA" button `max-sm:hidden`, Dashboard link
+`lg:inline-flex` (fixes an old search/logo overlap at 640-1000px), logo link `shrink-0`. Checked in the browser:
+no header overlap or page overflow at 320/360/640/700/1000/1100 px (home) and 320/360 px (tool page).
+Next step: merge into the live branch and deploy.
 ## ▶ 2026-10-18 04:20 (Paris): ADMIN — ACTIONS COLUMN ON EVERY TABLE — LIVE
 
 Owner (screenshots of PDF Tools + Users): per-row buttons, old controls kept. Branch `claude/elegant-lewin-6c8a80`

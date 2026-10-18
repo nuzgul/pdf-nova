@@ -2179,3 +2179,10 @@ cloud headless browsers) are now dropped like bots (docs/ANALYTICS.md "Data-cent
 
 Actions column on Tools, Users, Support, Payments, Subscriptions, Blog, SEO pages, Team, Blocked emails, AI prices.
 Deactivated tool: server-rendered message in 6 languages, APIs refuse. Live 2026-10-18.
+
+## 2026-10-18 — Mobile: full logo in the top bar
+> in mobile version , keep logo full not just logo
+
+Phones now show the full "PDF NOVA" wordmark instead of the folded-pages symbol (site header + tool workspace).
+To make room, the home header's "Try PDF NOVA" button hides on phones (menu + hero link to the tools) and the
+"Dashboard" link shows from 1024px (it is in the menu drawer below that). Not deployed yet.
