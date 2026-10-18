@@ -1,5 +1,16 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-18 18:45 (Paris): PROCESSING WORKER REMOVED + HEALTH BILLING TEXT — LIVE (`5114aa1`)
+
+Owner: "so no need for it? if not then delete it". The never-deployed server worker (`/api/process`,
+`services/processing`, `CloudProcessWorkspace`, `cloud-process` texts, `PROCESSING_SERVICE_*`, capabilities
+ocr/pdf-security/repair, Health row) is gone; OCR PDF and Repair PDF stay browser tools (unchanged). Admin → Health
+billing row now says "Stripe connected in test mode" (was a stale "not built yet"). Security counters were reset to
+zero at the owner's request (only test rows). Tests: typecheck, lint, knip (old exports only), unit 1175, i18n 0
+missing, e2e api/admin/repair/workspace 13/13 (ocr.spec fails locally = known Kaspersky artefact; OCR code untouched).
+Live: /ocr-pdf, /repair-pdf, /settings 200; /api/process/ocr 404; /api/health capabilities = conversion, ai, signing.
+Rollback image `pdf-nova-app:before-noprocessing-20261018-164117`.
+
 ## ▶ 2026-10-18 17:45 (Paris): SECURITY HARDENING — LIVE (`cdc4945`, deployed 03:33 UTC)
 
 Deployed 2026-10-18 03:33 UTC (the deploying session was cut off before writing this; checked and documented at
