@@ -49,9 +49,8 @@ export function proxy(request: NextRequest) {
   }
 
   const preferred = preferredLocale(request);
-  // The admin dashboard has fewer languages; /es/admin would bounce straight back here (rule above).
-  const adminOnly = /^\/admin(\/|$)/.test(pathname) && preferred && !isAdminLocale(preferred);
-  if (preferred && preferred !== DEFAULT_LOCALE && !adminOnly) {
+  // Admin pages (private) keep their own language switch, which links to /admin for English: never redirected.
+  if (preferred && preferred !== DEFAULT_LOCALE && !/^\/admin(\/|$)/.test(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = localizePath(preferred, pathname);
     const response = NextResponse.redirect(url, 307);

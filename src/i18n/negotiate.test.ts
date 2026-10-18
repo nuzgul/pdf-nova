@@ -51,10 +51,10 @@ describe('proxy language redirect', () => {
     expect(visit('/merge-pdf', { 'accept-language': 'fr', 'next-router-prefetch': '1' }).status).toBe(200);
     expect(visit('/merge-pdf').status).toBe(200);
   });
-  it('never sends a visitor to an admin language that does not exist (no redirect loop)', () => {
+  it('leaves admin pages to their own language switch (no loop with /de/admin → /admin)', () => {
     expect(visit('/admin/users', { 'accept-language': 'de' }).status).toBe(200);
+    expect(visit('/admin', { 'accept-language': 'fr', cookie: 'pdfnova-lang=fr' }).status).toBe(200);
     expect(visit('/de/admin/users').location).toBe('https://pdf-nova.com/admin/users');
-    expect(visit('/admin', { 'accept-language': 'fr' }).location).toBe('https://pdf-nova.com/fr/admin');
   });
   it('keeps the canonical English redirect', () => {
     expect(visit('/en/merge-pdf', { 'accept-language': 'fr' })).toEqual({
