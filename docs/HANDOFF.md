@@ -1,5 +1,23 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-19 02:00 (Paris): HOME RUNTIME CARD + "TRY PREMIUM" HEADER CTA + WORKFLOWS H2 REMOVED — ON BRANCH, NOT DEPLOYED
+
+Owner (two screenshots: tools-page "Batch processing" promo card + homepage Browser Runtime panel). Branch
+`claude/vigilant-kalam-6f1268` (based on live `0f59675`), commit `0ac6df3`.
+- Homepage Browser Runtime panel (`.nh-comparison-dark`, `home.css`): rounded 16px card, vermilion → burgundy →
+  charcoal layered gradient, light rim, pill badge, restrained hover; fixed colors (dark in both themes). Text and
+  /privacy link unchanged.
+- Header CTA (`SiteHeader.tsx`, `.premium-cta` in `globals.css`): `nav.tryBrand` → `nav.tryPremium` "Try Premium"
+  (6 locales), href `/pricing`; slow CSS sheen, hover lift, pressed state; off under prefers-reduced-motion.
+- Homepage H2 "Engineered Document Workflows // 5 Purposeful Pipelines" removed (`workflows.titleLine1/2` in all
+  locales); the eyebrow is now the section's h2 (same look). Old CMS overrides for those keys are ignored.
+- Tests: typecheck, lint, unit 1175, i18n 0 missing; e2e home-design/home-marquee/i18n/theme/responsive/seo 24/25
+  (only the known local `i18n.spec.ts:48` hreflang). Browser: 1280/800/375 px, light + dark, ar RTL, CLS 0, no
+  console errors, CTA → /pricing and privacy link → /privacy.
+
+**When the owner says proceed:** merge `origin/claude/inspiring-galileo-9g9wm8` (another session deployed pricing/home
+text changes on 2026-10-19), re-run checks, then deploy with the owner's OK.
+
 ## ▶ 2026-10-19 01:10 (Paris): ADSENSE AD UNITS CREATED + SAVED IN ADMIN (all Off) — waiting for Google review
 
 Owner: "do all that urself". AdSense (hanoonlabs@gmail.com, pub-5253905403745879): site pdf-nova.com still
