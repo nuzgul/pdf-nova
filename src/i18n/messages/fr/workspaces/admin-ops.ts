@@ -441,7 +441,9 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       // PROCESSING_SERVICE_URL not set
       processingNotSet: 'PROCESSING_SERVICE_URL non défini',
       // Checkout, subscriptions and webhooks are not built yet
-      billingNotBuilt: 'Le paiement, les abonnements et les webhooks ne sont pas encore développés',
+      billingTest: 'Stripe connecté en mode test (aucun vrai paiement)',
+      billingLive: 'Stripe connecté en mode réel (vrais paiements)',
+      billingNotSet: 'STRIPE_SECRET_KEY, secret du webhook ou prix non définis',
       // {requests} requests, {errors} errors ({rate}%)
       jobsSummary: '{requests} requêtes, {errors} erreurs ({rate} %)',
       // No server jobs recorded

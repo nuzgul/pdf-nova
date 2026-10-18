@@ -5,7 +5,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { getServerEnv } from '@/lib/env';
 import { aiEngineInfo } from '@/services/ai/provider';
 import { getPublicAuthInfo } from '@/services/auth/instance';
-import { isBillingConfigured } from '@/services/billing';
+import { billingMode, isBillingConfigured } from '@/services/billing';
 
 /**
  * Real checks for the System Health page. Each check reports what it actually measured; a service that is not
@@ -31,7 +31,9 @@ type DetailKey =
   | 'gotenbergNotSet'
   | 'processingConfigured'
   | 'processingNotSet'
-  | 'billingNotBuilt'
+  | 'billingTest'
+  | 'billingLive'
+  | 'billingNotSet'
   | 'jobsSummary'
   | 'jobsNone';
 
@@ -138,7 +140,13 @@ export async function runHealthChecks(
   checks.push({
     id: 'billing',
     state: isBillingConfigured() ? 'ok' : 'not-configured',
-    detail: { key: 'billingNotBuilt' },
+    detail: {
+      key: !isBillingConfigured()
+        ? 'billingNotSet'
+        : billingMode() === 'live'
+          ? 'billingLive'
+          : 'billingTest',
+    },
   });
 
   // Server work errors in the last 24 h (usage_event), as an error rate.
