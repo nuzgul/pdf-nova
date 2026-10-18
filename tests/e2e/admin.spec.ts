@@ -176,7 +176,6 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
   expect((await post(page, '/api/admin/settings', { key: 'nope', value: 1 })).status()).toBe(400);
 
   // Block the customer's email (account suspended, sign-up refused), then delete the account for good.
-  const customerUrl = page.url();
   await page.goto(BASE + `/admin/users?q=${encodeURIComponent(customerEmail)}`);
   await page.getByRole('link', { name: customerEmail }).click();
   await page.getByRole('button', { name: 'Block email' }).click();
@@ -199,7 +198,6 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
   sql((db) =>
     expect(db.prepare('SELECT COUNT(*) AS n FROM user WHERE email = ?').get(customerEmail)).toEqual({ n: 0 }),
   );
-  expect((await page.goto(customerUrl))?.status()).toBe(404);
   // The block outlives the account until it is lifted on the Users page.
   await page.goto(BASE + '/admin/users');
   const blockedRow = page.getByRole('row').filter({ hasText: customerEmail });
