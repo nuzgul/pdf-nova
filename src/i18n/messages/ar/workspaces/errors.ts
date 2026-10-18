@@ -222,6 +222,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     unsupportedLanguage: 'لغة غير مدعومة.',
     // The AI assistant is not set up on this site.
     aiNotConfigured: 'مساعد الذكاء الاصطناعي غير مُعدّ على هذا الموقع.',
+    // You have used this month’s AI allowance. It renews on {date}.
+    aiAllowanceUsed: 'لقد استخدمت رصيد الذكاء الاصطناعي لهذا الشهر. يتجدد في {date}.',
     // This document is too long for the AI assistant in one go.
     aiTooLong: 'هذا المستند أطول من أن يعالجه مساعد الذكاء الاصطناعي دفعة واحدة.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.

@@ -128,15 +128,12 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       head: {
         // Plan
         plan: 'الباقة',
-        // AI requests per day
-        requests: 'طلبات الذكاء الاصطناعي يوميًا',
+        // AI tokens per month
+        tokens: 'رموز الذكاء الاصطناعي شهريًا',
       },
-      // Fair use
-      fairUse: 'استخدام عادل',
       // No AI (Pro feature)
       noAi: 'بلا ذكاء اصطناعي (ميزة Pro)',
-      // Plan quotas are part of the plan catalogue (code). The fair-use cap below applies to every signed-in account on top of it, enforced by /api/ai on the server.
-      note: 'حصص الباقات جزء من كتالوج الباقات (في الشيفرة). ويُضاف إليها سقف الاستخدام العادل أدناه على كل حساب مسجّل، ويفرضه /api/ai على الخادم.',
+      note: 'رصيد الذكاء الاصطناعي الشهري (الرموز المقروءة والمكتوبة، يتجدد في اليوم الأول من كل شهر بتوقيت UTC) جزء من كتالوج الباقات (في الشيفرة). ويُضاف إليه سقف الاستخدام العادل أدناه على كل حساب مسجّل، ويفرضهما /api/ai على الخادم.',
       // Save cap
       saveCap: 'حفظ السقف',
       // Fair-use cap: AI requests per account per day (empty = none)

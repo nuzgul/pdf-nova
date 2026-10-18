@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { PlanId } from '@/lib/entitlements/plans';
 import { isProductKey, type ProductKey } from './catalog';
 import { ENTITLED_SUBSCRIPTION_STATUSES, planSources } from './entitlements';
+import { currentLivemode } from './index';
 
 /**
  * What the account page shows about one account's billing — only rows written from verified Stripe state.
@@ -37,17 +38,20 @@ export interface BillingSummary {
 
 export function billingSummary(db: DatabaseSync, userId: string): BillingSummary {
   const sources = planSources(db, userId);
+  // Rows of the configured Stripe mode only (a test purchase is not shown once live keys are set).
+  const livemode = currentLivemode();
+  const mode = livemode === null ? '' : ` AND livemode = ${livemode}`;
   const sub = db
     .prepare(
       `SELECT product, status, amount, currency, current_period_end, cancel_at_period_end FROM billing_subscription
-       WHERE user_id = ? ORDER BY (status IN (${ENTITLED_SUBSCRIPTION_STATUSES.map(() => '?').join(',')})) DESC, updated_at DESC LIMIT 1`,
+       WHERE user_id = ?${mode} ORDER BY (status IN (${ENTITLED_SUBSCRIPTION_STATUSES.map(() => '?').join(',')})) DESC, updated_at DESC LIMIT 1`,
     )
     .get(userId, ...ENTITLED_SUBSCRIPTION_STATUSES) as Record<string, unknown> | undefined;
   const payments = (
     db
       .prepare(
         `SELECT id, product, amount, currency, status, amount_refunded, created_at, receipt_url, invoice_url
-         FROM billing_payment WHERE user_id = ? ORDER BY created_at DESC LIMIT 24`,
+         FROM billing_payment WHERE user_id = ?${mode} ORDER BY created_at DESC LIMIT 24`,
       )
       .all(userId) as Record<string, unknown>[]
   )

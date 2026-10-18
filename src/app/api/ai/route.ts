@@ -8,7 +8,7 @@ import { readLimitedJson } from '@/services/api/body';
 import { withCapacity } from '@/services/api/capacity';
 import { assertAccountRateLimit, assertRateLimit } from '@/services/api/rate-limit';
 import { resolveRequester } from '@/services/api/subject';
-import { assertAiCap, assertToolOpen } from '@/services/admin/enforce';
+import { assertAiAllowance, assertAiCap, assertToolOpen } from '@/services/admin/enforce';
 import { trackUsage } from '@/services/admin/usage';
 
 export const runtime = 'nodejs';
@@ -27,11 +27,12 @@ export const POST = apiRoute('ai', async (request: Request) => {
   if (!isAiConfigured()) throw new ApiError('NOT_CONFIGURED', 'api.aiNotConfigured');
   // Who is asking is checked before the (up to 8 MB) body is read: plans without AI are refused for free.
   const { subject, userId } = await resolveRequester(request);
-  if (EntitlementService.limit(subject, 'aiDailyRequests') === 0) {
+  if (EntitlementService.limit(subject, 'aiMonthlyTokens') === 0) {
     EntitlementService.assert(subject, getTool('ask-pdf')!.feature);
   }
   if (userId) assertAccountRateLimit(userId, 'ai');
   await assertAiCap(userId);
+  await assertAiAllowance(subject, userId);
   const body = await readLimitedJson(request, MAX_BODY_BYTES, 'api.aiTooLong');
   const { tool: slug, ...input } = parseAiRequest(body);
   const tool = getTool(slug)!;

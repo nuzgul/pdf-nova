@@ -145,6 +145,8 @@ const errors = {
     unsupportedLanguage: 'Unsupported language.',
     /** AI tools. */
     aiNotConfigured: 'The AI assistant is not set up on this site.',
+    /** The plan's monthly AI allowance is used up. {date} is the renewal date (YYYY-MM-DD). */
+    aiAllowanceUsed: 'You have used this month’s AI allowance. It renews on {date}.',
     aiTooLong: 'This document is too long for the AI assistant in one go.',
     aiTooLongSplit:
       'This document is too long for the AI assistant in one go. Split it into smaller parts and try again.',

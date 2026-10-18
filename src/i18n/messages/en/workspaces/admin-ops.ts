@@ -74,10 +74,9 @@ const adminOps = {
     },
     quotas: {
       title: 'Quotas',
-      head: { plan: 'Plan', requests: 'AI requests per day' },
-      fairUse: 'Fair use',
+      head: { plan: 'Plan', tokens: 'AI tokens per month' },
       noAi: 'No AI (Pro feature)',
-      note: 'Plan quotas are part of the plan catalogue (code). The fair-use cap below applies to every signed-in account on top of it, enforced by /api/ai on the server.',
+      note: 'The monthly AI allowance (tokens read + written, renews on the 1st, UTC) is part of the plan catalogue (code). The fair-use cap below applies to every signed-in account on top of it. Both are enforced by /api/ai on the server.',
       saveCap: 'Save cap',
       capLabel: 'Fair-use cap: AI requests per account per day (empty = none)',
     },

@@ -13,6 +13,7 @@ import { can } from '@/services/admin/rbac';
 import { isEmailBlocked } from '@/services/admin/blocklist';
 import { getUser } from '@/services/admin/users';
 import { billingSummary } from '@/services/billing/summary';
+import { aiTokensThisMonth } from '@/services/admin/usage';
 
 export default async function AdminUser({ params }: { params: Promise<{ id: string }> }) {
   const admin = await adminPage('users.read');
@@ -65,6 +66,14 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
                 body={{ action: 'revoke-sessions' }}
                 label={t.user.signOutAll}
                 confirm={f.plural(t.user.signOutAllConfirm, user.sessions.length, { email: user.email })}
+              />
+            )}
+            {can(admin.role, 'billing.read') && billing.hasBillingAccount && (
+              <ActionButton
+                endpoint="/api/admin/billing/reconcile"
+                body={{ userId: user.id }}
+                label={t.user.resyncStripe}
+                confirm={fmt(t.user.resyncConfirm, { email: user.email })}
               />
             )}
             <UserActions
@@ -122,8 +131,15 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
               })}`}
           </p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-sm">
-            <dt className="text-on-surface-variant">{t.user.plan.aiPerDay}</dt>
-            <dd>{limits.aiDailyRequests === null ? t.user.plan.fairUse : f.num(limits.aiDailyRequests)}</dd>
+            <dt className="text-on-surface-variant">{t.user.plan.aiMonth}</dt>
+            <dd>
+              {limits.aiMonthlyTokens === 0
+                ? a.ui.none
+                : fmt(t.user.plan.aiMonthValue, {
+                    used: f.num(await aiTokensThisMonth(user.id)),
+                    limit: f.num(limits.aiMonthlyTokens),
+                  })}
+            </dd>
             <dt className="text-on-surface-variant">{t.user.plan.fileSize}</dt>
             <dd>{fmt(t.user.plan.fileSizeValue, { mb: f.num(limits.cloudFileMb) })}</dd>
             <dt className="text-on-surface-variant">{t.user.plan.sessions}</dt>

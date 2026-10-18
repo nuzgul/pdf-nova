@@ -56,7 +56,7 @@ const home: DeepPartial<Messages['home']> = {
     // AI Copilot
     aiCopilot: 'مساعد الذكاء الاصطناعي',
     // PLANNED
-    planned: 'مخطط له',
+    planned: 'PRO',
     // Executive Summary
     summaryTitle: 'ملخص تنفيذي',
     // Key risk: Section 4.1 caps indemnity liability at 30 days of fees.
@@ -67,8 +67,8 @@ const home: DeepPartial<Messages['home']> = {
     language: 'اللغة',
     // English
     languageValue: 'الإنجليزية',
-    // Translation is planned and requires a provider.
-    translationPlanned: 'الترجمة مخطط لها وتتطلب مزوّدًا.',
+    // Translation is part of Pro.
+    translationPlanned: 'الترجمة جزء من خطة Pro.',
     // Ask anything about this PDF…
     askPlaceholder: 'اسأل أي شيء عن ملف PDF هذا…',
   },

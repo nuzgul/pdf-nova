@@ -39,14 +39,14 @@ const home = {
     saved: '✓ Saved',
     signedElectronically: 'Signed electronically',
     aiCopilot: 'AI Copilot',
-    planned: 'PLANNED',
+    planned: 'PRO',
     summaryTitle: 'Executive Summary',
     summaryText: 'Key risk: Section 4.1 caps indemnity liability at 30 days of fees.',
     jumpTo: 'Jump to Page 1, §4.1',
     language: 'Language',
     /** The sample document's language. */
     languageValue: 'English',
-    translationPlanned: 'Translation is planned and requires a provider.',
+    translationPlanned: 'Translation is part of Pro.',
     askPlaceholder: 'Ask anything about this PDF…',
   },
   /** Small text under the logo in the homepage footer brand. */

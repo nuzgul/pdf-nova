@@ -221,6 +221,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     unsupportedLanguage: 'Idioma no admitido.',
     // The AI assistant is not set up on this site.
     aiNotConfigured: 'El asistente de IA no está configurado en este sitio.',
+    // You have used this month’s AI allowance. It renews on {date}.
+    aiAllowanceUsed: 'Ha usado la asignación de IA de este mes. Se renueva el {date}.',
     // This document is too long for the AI assistant in one go.
     aiTooLong: 'Este documento es demasiado largo para que el asistente de IA lo procese de una vez.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.

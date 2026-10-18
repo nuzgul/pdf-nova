@@ -2,13 +2,24 @@ import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
 import type Stripe from 'stripe';
 import { PRODUCT_KEYS, PRODUCTS, priceMatches } from '@/services/billing/catalog';
-import { billingEnv } from '@/services/billing';
+import { billingEnv, currentLivemode } from '@/services/billing';
+import { planSources } from '@/services/billing/entitlements';
+import { lastReconcile } from '@/services/billing/reconcile';
 
 /**
  * Admin billing numbers. Payments, subscriptions and webhook history come from billing_* rows (written only from
  * verified Stripe state). Merchant status, balance and payouts are read live from Stripe on each page load —
  * a payment received is NOT money in the bank: Stripe balance (pending → available) → payout (in transit → paid).
  */
+/**
+ * SQL condition keeping only rows of the configured Stripe mode (test payments never mix into live revenue).
+ * The value is a constant 0/1, never user input.
+ */
+const mode = (alias = '') => {
+  const live = currentLivemode();
+  return live === null ? '' : ` AND ${alias}livemode = ${live}`;
+};
+
 export interface RevenueSummary {
   label: string;
   payments: number;
@@ -34,7 +45,7 @@ function revenue(
         SUM(CASE WHEN status = 'succeeded' THEN COALESCE(fee, 0) ELSE 0 END) AS fees,
         SUM(CASE WHEN status = 'succeeded' THEN COALESCE(net, amount) - amount_refunded ELSE 0 END) AS net,
         SUM(status IN ('requires_payment_method', 'canceled')) AS failed
-       FROM billing_payment WHERE created_at >= ? AND created_at < ? AND currency = ?`,
+       FROM billing_payment WHERE created_at >= ? AND created_at < ? AND currency = ?${mode()}`,
     )
     .get(from, to, currency) as Record<string, number | null>;
   return {
@@ -105,6 +116,7 @@ export function listPayments(
   if (q.status === 'pending')
     where.push("p.status IN ('processing', 'requires_action', 'requires_confirmation')");
   if (q.status === 'disputed') where.push('p.disputed = 1');
+  if (currentLivemode() !== null) where.push(`p.livemode = ${currentLivemode()}`);
   const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const total = (
     db.prepare(`SELECT COUNT(*) AS n FROM billing_payment p ${clause}`).get(...args) as { n: number }
@@ -144,7 +156,8 @@ export function listSubscriptions(db: DatabaseSync, limit = 50) {
     .prepare(
       `SELECT s.id, s.user_id AS userId, u.email, s.product, s.status, s.amount, s.currency, s.current_period_end AS periodEnd,
          s.cancel_at_period_end AS canceling, s.created_at AS createdAt
-       FROM billing_subscription s LEFT JOIN user u ON u.id = s.user_id ORDER BY s.updated_at DESC LIMIT ?`,
+       FROM billing_subscription s LEFT JOIN user u ON u.id = s.user_id WHERE 1 = 1${mode('s.')}
+       ORDER BY s.updated_at DESC LIMIT ?`,
     )
     .all(limit) as {
     id: string;
@@ -164,7 +177,7 @@ export function lifetimeCount(db: DatabaseSync): number {
   return (
     db
       .prepare(
-        "SELECT COUNT(DISTINCT user_id) AS n FROM billing_payment WHERE product = 'lifetime' AND status = 'succeeded' AND amount_refunded < amount AND disputed = 0",
+        `SELECT COUNT(DISTINCT user_id) AS n FROM billing_payment WHERE product = 'lifetime' AND status = 'succeeded' AND amount_refunded < amount AND disputed = 0${mode()}`,
       )
       .get() as { n: number }
   ).n;
@@ -176,6 +189,41 @@ export function recentEvents(db: DatabaseSync, limit = 15) {
       'SELECT id, type, created, processed_at AS processedAt, result FROM billing_event ORDER BY processed_at DESC LIMIT ?',
     )
     .all(limit) as { id: string; type: string; created: number; processedAt: number; result: string }[];
+}
+
+/**
+ * Billing health for the Payments page: webhook deliveries that still fail, deliveries stuck mid-way, accounts whose
+ * stored plan differs from what their billing rows give (fixed by the next daily check or "Resync"), past-due
+ * subscriptions, and the last daily check against Stripe.
+ */
+export function billingHealth(db: DatabaseSync, now = Date.now()) {
+  const webhookErrors = (
+    db
+      .prepare("SELECT COUNT(*) AS n FROM billing_event WHERE result LIKE 'error%' AND processed_at >= ?")
+      .get(now - 86_400_000) as { n: number }
+  ).n;
+  const stuck = (
+    db
+      .prepare("SELECT COUNT(*) AS n FROM billing_event WHERE result = 'processing' AND processed_at < ?")
+      .get(now - 15 * 60_000) as { n: number }
+  ).n;
+  const accounts = db
+    .prepare(
+      `SELECT u.id, u.email, u.plan FROM user u WHERE u.plan != 'free'
+         OR u.id IN (SELECT user_id FROM billing_subscription UNION SELECT user_id FROM billing_payment
+                     UNION SELECT user_id FROM entitlement_grant)`,
+    )
+    .all() as { id: string; email: string; plan: string }[];
+  const mismatches = accounts
+    .map((a) => ({ ...a, expected: planSources(db, a.id, now).plan }))
+    .filter((a) => a.expected !== a.plan);
+  const pastDue = db
+    .prepare(
+      `SELECT s.user_id AS userId, u.email, s.product, s.updated_at AS since FROM billing_subscription s
+       LEFT JOIN user u ON u.id = s.user_id WHERE s.status = 'past_due'${mode('s.')} ORDER BY s.updated_at`,
+    )
+    .all() as { userId: string | null; email: string | null; product: string; since: number }[];
+  return { webhookErrors, stuck, mismatches, pastDue, last: lastReconcile(db) };
 }
 
 /** Live Stripe state: merchant account, balance, payouts and whether each configured Price matches the catalogue. */
@@ -244,23 +292,23 @@ export function businessMetrics(db: DatabaseSync, days: number) {
   return {
     revenue: revenue(db, `${days}d`, from, now + 1),
     mrr: one(
-      "SELECT SUM(amount) AS n FROM billing_subscription WHERE status IN ('active', 'past_due') AND currency = 'usd'",
+      `SELECT SUM(amount) AS n FROM billing_subscription WHERE status IN ('active', 'past_due') AND currency = 'usd'${mode()}`,
     ),
     active: one(
-      "SELECT COUNT(*) AS n FROM billing_subscription WHERE status IN ('active', 'trialing', 'past_due')",
+      `SELECT COUNT(*) AS n FROM billing_subscription WHERE status IN ('active', 'trialing', 'past_due')${mode()}`,
     ),
     canceling: one(
-      "SELECT COUNT(*) AS n FROM billing_subscription WHERE status IN ('active', 'trialing', 'past_due') AND cancel_at_period_end = 1",
+      `SELECT COUNT(*) AS n FROM billing_subscription WHERE status IN ('active', 'trialing', 'past_due') AND cancel_at_period_end = 1${mode()}`,
     ),
     canceled: one(
-      "SELECT COUNT(*) AS n FROM billing_subscription WHERE status = 'canceled' AND canceled_at >= ?",
+      `SELECT COUNT(*) AS n FROM billing_subscription WHERE status = 'canceled' AND canceled_at >= ?${mode()}`,
       from,
     ),
     lifetime: lifetimeCount(db),
     paying: one(
       `SELECT COUNT(*) AS n FROM user WHERE id IN (
-         SELECT user_id FROM billing_subscription WHERE status IN ('active', 'trialing', 'past_due')
-         UNION SELECT user_id FROM billing_payment WHERE product = 'lifetime' AND status = 'succeeded' AND amount_refunded < amount)`,
+         SELECT user_id FROM billing_subscription WHERE status IN ('active', 'trialing', 'past_due')${mode()}
+         UNION SELECT user_id FROM billing_payment WHERE product = 'lifetime' AND status = 'succeeded' AND amount_refunded < amount${mode()})`,
     ),
   };
 }

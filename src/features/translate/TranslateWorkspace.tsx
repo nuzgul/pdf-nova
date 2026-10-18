@@ -14,7 +14,12 @@ import {
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { CloudApiError, postJson } from '@/features/cloud/api-client';
-import { UpgradeNotice, usePlanNotice, useUpgradeMessage } from '@/features/cloud/CloudShared';
+import {
+  AiAllowanceNote,
+  UpgradeNotice,
+  usePlanNotice,
+  useUpgradeMessage,
+} from '@/features/cloud/CloudShared';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice } from '@/features/workspace/Feedback';
@@ -392,6 +397,7 @@ export default function TranslateWorkspace({ slug, accept, feature }: WorkspaceP
             <SvgIcon d={ic_info} size={18} className="mt-0.5 shrink-0 text-primary" />
             <p>{t.settings.privacy}</p>
           </div>
+          <AiAllowanceNote />
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-8 xl:col-span-9">

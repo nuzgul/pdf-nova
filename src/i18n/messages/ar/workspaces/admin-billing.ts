@@ -220,6 +220,23 @@ const adminBilling: DeepPartial<WorkspaceMessages['admin-billing']> = {
     // {amount}/mo
     perMonth: '{amount}/شهر',
   },
+  health: {
+    title: 'سلامة الفوترة',
+    intro:
+      'يُفحص يوميًا مقابل Stripe بعد الساعة 03:00 بتوقيت UTC: تُضاف عمليات الدفع الفائتة، ويُعاد قراءة كل اشتراك، وتُعاد حساب كل باقة. تُحتسب صفوف الوضع الحالي فقط (تجريبي أو حقيقي).',
+    webhookErrors: 'أخطاء Webhook (24 ساعة)',
+    stuck: 'عمليات تسليم عالقة',
+    mismatches: 'باقات غير متطابقة',
+    pastDue: 'متأخرة السداد',
+    lastRun: 'آخر فحص لـ Stripe',
+    never: 'لم يُشغَّل بعد',
+    lastRunValue: '{date}: فُحص {checked}، تغيّر {changed}، أخطاء {errors}',
+    runNow: 'تشغيل فحص Stripe الآن',
+    runConfirm: 'إعادة قراءة كل الاشتراكات من Stripe وإعادة حساب كل الباقات الآن؟',
+    mismatch: '{email}: المخزَّن {plan}، والفوترة تعطي {expected}',
+    pastDueRow: '{email}: {product}، منذ {date}',
+    details: 'تغييرات وأخطاء آخر فحص',
+  },
   events: {
     // Webhook deliveries (latest)
     title: 'عمليات تسليم Webhook (الأحدث)',

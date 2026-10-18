@@ -70,7 +70,7 @@ function resolveUser(
   return null;
 }
 
-async function syncSubscription(deps: BillingDeps, subscriptionId: string): Promise<string> {
+export async function syncSubscription(deps: BillingDeps, subscriptionId: string): Promise<string> {
   const { db, stripe } = deps;
   const sub = await stripe.subscriptions.retrieve(subscriptionId);
   const customerId = id(sub.customer)!;
@@ -83,12 +83,12 @@ async function syncSubscription(deps: BillingDeps, subscriptionId: string): Prom
     .get(sub.id) as { status: string; cancel_at_period_end: number } | undefined;
   db.prepare(
     `INSERT INTO billing_subscription (id, user_id, stripe_customer_id, product, price_id, status, amount, currency,
-       current_period_end, cancel_at_period_end, canceled_at, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       current_period_end, cancel_at_period_end, canceled_at, created_at, updated_at, livemode)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, product = excluded.product, price_id = excluded.price_id,
        status = excluded.status, amount = excluded.amount, currency = excluded.currency,
        current_period_end = excluded.current_period_end, cancel_at_period_end = excluded.cancel_at_period_end,
-       canceled_at = excluded.canceled_at, updated_at = excluded.updated_at`,
+       canceled_at = excluded.canceled_at, updated_at = excluded.updated_at, livemode = excluded.livemode`,
   ).run(
     sub.id,
     userId,
@@ -103,6 +103,7 @@ async function syncSubscription(deps: BillingDeps, subscriptionId: string): Prom
     sub.canceled_at ? sub.canceled_at * 1000 : null,
     sub.created * 1000,
     now(),
+    sub.livemode ? 1 : 0,
   );
   if (!userId) return `stored: subscription ${sub.id} (no account linked)`;
   const entitled = (s?: string) => (ENTITLED_SUBSCRIPTION_STATUSES as readonly string[]).includes(s ?? '');

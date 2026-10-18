@@ -5,6 +5,7 @@ import { getAuth, getAuthStatus } from '@/services/auth/instance';
 import { readSession, readSessionWithCookies } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
 import { readJsonBody } from '@/services/auth/handler';
+import { aiAllowance } from '@/services/admin/enforce';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,12 +23,18 @@ export const GET = apiRoute('account/me', async (request) => {
   const headers = new Headers(NO_STORE);
   // A session that was just refreshed comes with a renewed cookie.
   for (const cookie of responseHeaders?.getSetCookie() ?? []) headers.append('set-cookie', cookie);
+  const subject = await resolveSubject(request);
   return Response.json(
     {
       configured: true,
       user: session ? { name: session.user.name, email: session.user.email } : null,
-      plan: (await resolveSubject(request)).planId,
-      ...(session ? { preferences: session.user.preferences } : {}),
+      plan: subject.planId,
+      ...(session
+        ? {
+            preferences: session.user.preferences,
+            aiAllowance: await aiAllowance(subject, session.user.id),
+          }
+        : {}),
     },
     { headers },
   );

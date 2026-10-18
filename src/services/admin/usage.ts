@@ -1,5 +1,6 @@
 import 'server-only';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import type { DatabaseSync } from 'node:sqlite';
 import { getAppDatabase } from '@/services/auth/instance';
 import { ApiError } from '@/services/api/errors';
 import { recordSecurityEvent } from '@/services/security/events';
@@ -78,6 +79,30 @@ export async function trackUsage<T>(
       // Telemetry must never break a user's request.
     }
   }
+}
+
+/** Start of the calendar month (UTC) containing `now`, and of the next one: the AI allowance period. */
+export function monthBounds(now = Date.now()): { start: number; next: number } {
+  const d = new Date(now);
+  return {
+    start: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1),
+    next: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1),
+  };
+}
+
+/** AI tokens (read + written) this account used this calendar month (UTC), for the plan's allowance. */
+export async function aiTokensThisMonth(userId: string, now = Date.now()): Promise<number> {
+  const db = await getAppDatabase();
+  return db ? aiTokensInMonth(db, userId, now) : 0;
+}
+
+export function aiTokensInMonth(db: DatabaseSync, userId: string, now = Date.now()): number {
+  const row = db
+    .prepare(
+      "SELECT SUM(input_tokens + output_tokens) AS n FROM usage_event WHERE user_id = ? AND kind = 'ai' AND at >= ?",
+    )
+    .get(userId, monthBounds(now).start) as { n: number | null };
+  return row.n ?? 0;
 }
 
 /** AI requests this account made today (UTC), for the fair-use cap. */

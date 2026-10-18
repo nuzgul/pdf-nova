@@ -219,6 +219,8 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
     intro: '{name} · identifiant {id}',
     // Sign out everywhere
     signOutAll: 'Déconnecter partout',
+    resyncStripe: 'Resynchroniser depuis Stripe',
+    resyncConfirm: 'Relire les abonnements de {email} depuis Stripe et recalculer la formule ?',
     signOutAllConfirm: {
       // one: End all {count} active session of {email}?
       one: 'Terminer la {count} session active de {email} ?',
@@ -309,10 +311,10 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
         // other: {count} payments
         other: '{count} paiements',
       },
-      // AI requests / day
-      aiPerDay: 'Requêtes IA / jour',
-      // Fair use
-      fairUse: 'Usage raisonnable',
+      // AI tokens this month
+      aiMonth: 'Jetons IA ce mois-ci',
+      // {used} of {limit}
+      aiMonthValue: '{used} sur {limit}',
       // Server file size
       fileSize: 'Taille de fichier serveur',
       // {mb} MB
