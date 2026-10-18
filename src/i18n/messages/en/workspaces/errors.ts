@@ -221,6 +221,11 @@ const errors = {
     supportNotFound: 'This ticket does not exist, or the link is not valid.',
     supportAttachmentType: 'Attach a PDF, PNG, JPEG or plain-text (.txt) file.',
     supportAttachmentSize: 'Attachments can be up to {size} MB.',
+    serverBusy: 'The server is busy with other documents right now. Please try again in a minute.',
+    outputTooLarge: 'The converted file is too large. Please try a smaller document.',
+    captchaRequired: 'Please complete the security check, then try again. If it does not appear, allow content from challenges.cloudflare.com for this site, or email support@pdf-nova.com.',
+    captchaFailed: 'The security check failed or expired. Please try it again.',
+    supportTicketFull: 'This ticket has reached its limit of messages or attachments. Please open a new ticket.',
   },
 
   /** Link targets in the editor. Keep "https://" and the example address. */

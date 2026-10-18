@@ -365,6 +365,11 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'أرفق ملفًا بصيغة PDF أو PNG أو JPEG أو نص عادي (.txt).',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'يمكن أن يصل حجم المرفقات إلى {size} ميغابايت.',
+    serverBusy: 'الخادم مشغول بمعالجة مستندات أخرى الآن. يُرجى المحاولة مرة أخرى بعد دقيقة.',
+    outputTooLarge: 'الملف المحوَّل كبير جدًا. يُرجى تجربة مستند أصغر.',
+    captchaRequired: 'يُرجى إكمال التحقق الأمني ثم المحاولة مرة أخرى. إذا لم يظهر، فاسمح بـ challenges.cloudflare.com لهذا الموقع أو راسلنا على support@pdf-nova.com.',
+    captchaFailed: 'فشل التحقق الأمني أو انتهت صلاحيته. يُرجى إعادة المحاولة.',
+    supportTicketFull: 'وصلت هذه التذكرة إلى الحد الأقصى من الرسائل أو المرفقات. يُرجى فتح تذكرة جديدة.',
   },
   links: {
     // Use a web address starting with https://

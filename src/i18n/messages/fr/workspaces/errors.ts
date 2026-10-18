@@ -358,6 +358,11 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'Joignez un fichier PDF, PNG, JPEG ou texte brut (.txt).',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'Les pièces jointes peuvent faire jusqu’à {size} Mo.',
+    serverBusy: 'Le serveur traite d’autres documents en ce moment. Réessayez dans une minute.',
+    outputTooLarge: 'Le fichier converti est trop volumineux. Essayez avec un document plus petit.',
+    captchaRequired: 'Veuillez effectuer la vérification de sécurité, puis réessayez. Si elle ne s’affiche pas, autorisez challenges.cloudflare.com pour ce site ou écrivez à support@pdf-nova.com.',
+    captchaFailed: 'La vérification de sécurité a échoué ou a expiré. Veuillez la refaire.',
+    supportTicketFull: 'Ce ticket a atteint sa limite de messages ou de pièces jointes. Veuillez ouvrir un nouveau ticket.',
   },
   links: {
     // Use a web address starting with https://

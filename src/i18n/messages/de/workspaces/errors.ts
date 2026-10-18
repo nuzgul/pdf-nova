@@ -365,6 +365,11 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'Hängen Sie eine PDF-, PNG-, JPEG- oder Textdatei (.txt) an.',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'Anhänge dürfen bis zu {size} MB groß sein.',
+    serverBusy: 'Der Server verarbeitet gerade andere Dokumente. Bitte versuche es in einer Minute erneut.',
+    outputTooLarge: 'Die konvertierte Datei ist zu groß. Bitte versuche es mit einem kleineren Dokument.',
+    captchaRequired: 'Bitte schließe die Sicherheitsprüfung ab und versuche es erneut. Wenn sie nicht erscheint, erlaube challenges.cloudflare.com für diese Website oder schreibe an support@pdf-nova.com.',
+    captchaFailed: 'Die Sicherheitsprüfung ist fehlgeschlagen oder abgelaufen. Bitte versuche es erneut.',
+    supportTicketFull: 'Dieses Ticket hat sein Limit an Nachrichten oder Anhängen erreicht. Bitte eröffne ein neues Ticket.',
   },
   links: {
     // Use a web address starting with https://
