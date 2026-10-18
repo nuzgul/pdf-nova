@@ -9,10 +9,12 @@ import { aiRequestsToday } from './usage';
  * hidden button is never the only barrier. Without accounts (no database) the defaults apply: all open.
  */
 
+/** English refusal of a deactivated tool's API (the tool page shows the translated text). */
+export const TOOL_MAINTENANCE = 'Under maintenance — we’ll be back soon with cooler features.';
+
 /** Why a request to this tool must be refused, or null. Pure (unit-tested). */
 export function blockedReason(settings: SiteSettings, slug: string, kind: 'ai' | 'server'): string | null {
-  const message = settings.disabledTools[slug];
-  if (message) return message;
+  if (Object.hasOwn(settings.disabledTools, slug)) return settings.disabledTools[slug] || TOOL_MAINTENANCE;
   if (kind === 'ai' && !settings.aiEnabled)
     return 'AI tools are temporarily unavailable. Please try again later.';
   if (kind === 'server' && !settings.serverProcessingEnabled)

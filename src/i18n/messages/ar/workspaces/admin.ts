@@ -158,6 +158,10 @@ const admin: DeepPartial<WorkspaceMessages['admin']> = {
     unknownCountry: 'غير معروف',
     // —
     none: '—',
+    // Actions
+    actions: 'الإجراءات',
+    // Open
+    open: 'فتح',
   },
   actions: {
     // Cancel

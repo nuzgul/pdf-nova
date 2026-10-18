@@ -64,7 +64,7 @@ const adminSystem = {
       'Access is granted to an existing account with a confirmed email. Every admin must turn on two-factor sign-in before the dashboard opens for them. Nobody can change their own access, and the last Super Admin cannot be removed.',
     members: 'Members',
     /** Column headings of the members table; the last one (actions) has no heading. "2FA" = two-factor sign-in. */
-    head: ['Account', 'Role', 'Status', '2FA', 'Since', 'Last activity', ''],
+    head: ['Account', 'Role', 'Status', '2FA', 'Since', 'Last activity', 'Actions'],
     active: 'Active',
     disabledStatus: 'Disabled',
     twoFactorOn: 'On',

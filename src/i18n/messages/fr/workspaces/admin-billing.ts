@@ -159,8 +159,8 @@ const adminBilling: DeepPartial<WorkspaceMessages['admin-billing']> = {
       'Abonnement',
       // Stripe
       'Stripe',
-      //
-      '',
+      // Actions
+      'Actions',
     ],
     // No payments recorded yet.
     empty: 'Aucun paiement enregistré pour l’instant.',

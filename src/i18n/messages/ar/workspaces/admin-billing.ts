@@ -158,8 +158,8 @@ const adminBilling: DeepPartial<WorkspaceMessages['admin-billing']> = {
       'الاشتراك',
       // Stripe
       'Stripe',
-      //
-      '',
+      // Actions
+      'الإجراءات',
     ],
     // No payments recorded yet.
     empty: 'لا توجد مدفوعات مسجّلة بعد.',

@@ -99,13 +99,13 @@ const adminOps = {
       "Every tool in the registry. Executions are counted for server tools (AI, conversion, processing); browser tools run on the visitor's device and are not tracked.",
     maintenance: {
       title: 'Maintenance',
-      body: 'A tool in maintenance shows your message instead of its workspace, and its server API (if any) refuses requests. Browser tools already loaded in an open tab keep working until the page is reloaded.',
+      body: 'A tool in maintenance shows “Under maintenance — we’ll be back soon with cooler features” (in the visitor’s language) and your note, if any, instead of its workspace; its server API (if any) refuses requests. Browser tools already loaded in an open tab keep working until the page is reloaded.',
       submit: 'Put in maintenance',
       confirm: 'Take this tool offline for visitors now?',
       tool: 'Tool',
-      message: 'Message shown to visitors (operational reason)',
+      message: 'Note for visitors, shown under the message (optional, not translated)',
       /** Example text in the message field. */
-      placeholder: 'This tool is temporarily unavailable for maintenance.',
+      placeholder: 'Back on Monday.',
       badge: 'Maintenance',
       backOnline: 'Bring back online',
       /** {slug} is the tool path, like "merge-pdf". */
@@ -120,6 +120,16 @@ const adminOps = {
       runs: 'Runs',
       failures: 'Failures',
       avgTime: 'Avg time',
+    },
+    /** Per-row buttons of the tools table. */
+    rowActions: {
+      deactivate: 'Deactivate',
+      activate: 'Activate',
+      /** {slug} is the tool path, like "merge-pdf". */
+      deactivateConfirm:
+        'Turn off /{slug} for visitors? Its page will show “Under maintenance — we’ll be back soon with cooler features” and its server API will refuse requests.',
+      /** {slug} is the tool path, like "merge-pdf". */
+      activateConfirm: 'Turn /{slug} back on for visitors?',
     },
     live: 'Live',
     /** {status} is the tool's implementation status (see toolStatus). */

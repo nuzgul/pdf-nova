@@ -13,6 +13,7 @@ import {
   PageHeader,
   Pager,
   pageParam,
+  ROW_LINK,
   Stat,
   Table,
   Td,
@@ -50,7 +51,7 @@ export default async function AdminPayments({
 }) {
   const admin = await adminPage('billing.read');
   if (!admin) return <NoAccess />;
-  const { t, f, locale } = await getAdminText('admin-billing');
+  const { t, a, f, locale } = await getAdminText('admin-billing');
   const money = (cents: number, currency = 'usd') =>
     f.num(cents / 100, { style: 'currency', currency: currency.toUpperCase() });
   const st = (status: string) => t.state[status] ?? status.replaceAll('_', ' ');
@@ -389,7 +390,7 @@ export default async function AdminPayments({
 
       <div className="mb-4 grid gap-3 lg:grid-cols-2">
         <Card title={t.subscriptions.title}>
-          <Table head={t.subscriptions.head} empty={t.subscriptions.empty}>
+          <Table head={[...t.subscriptions.head, a.ui.actions]} empty={t.subscriptions.empty}>
             {subscriptions.map((s) => (
               <tr key={s.id}>
                 <Td>
@@ -414,6 +415,15 @@ export default async function AdminPayments({
                 </Td>
                 <Td className="whitespace-nowrap">{s.periodEnd ? f.day(s.periodEnd) : '—'}</Td>
                 <Td>{fmt(t.subscriptions.perMonth, { amount: money(s.amount, s.currency) })}</Td>
+                <Td>
+                  {s.userId ? (
+                    <Link href={`/admin/users/${s.userId}`} className={ROW_LINK}>
+                      {a.ui.open}
+                    </Link>
+                  ) : (
+                    a.ui.none
+                  )}
+                </Td>
               </tr>
             ))}
           </Table>

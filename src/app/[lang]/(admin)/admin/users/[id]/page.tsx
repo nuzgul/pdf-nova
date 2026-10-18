@@ -4,6 +4,7 @@ import { fmt } from '@/i18n/format';
 import { PLAN_ORDER, PLANS } from '@/lib/entitlements/plans';
 import { ActionButton, ActionForm } from '@/features/admin/AdminActions';
 import { getAdminText } from '@/features/admin/i18n';
+import { UserActions } from '@/features/admin/UserActions';
 import { getWorkspaceText } from '@/i18n/server';
 import { deviceLabel } from '@/lib/auth/devices';
 import { adminPage } from '@/features/admin/server';
@@ -22,10 +23,7 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
   const user = getUser(admin.db, decodeURIComponent(id));
   if (!user) notFound();
   const endpoint = `/api/admin/users/${encodeURIComponent(user.id)}`;
-  const self = user.id === admin.userId;
   const blocked = isEmailBlocked(admin.db, user.email);
-  // Admin team members are removed from the team first (Admin Team page); nobody acts on their own account here.
-  const protectedAccount = self || Boolean(user.adminRole);
   const limits = user.limits;
   const billing = billingSummary(admin.db, user.id);
   const money = (cents: number, currency: string) =>
@@ -69,56 +67,14 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
                 confirm={f.plural(t.user.signOutAllConfirm, user.sessions.length, { email: user.email })}
               />
             )}
-            {can(admin.role, 'users.suspend') &&
-              !self &&
-              (user.suspended ? (
-                <ActionButton
-                  endpoint={endpoint}
-                  body={{ action: 'reactivate' }}
-                  label={t.user.reactivate}
-                  confirm={fmt(t.user.reactivateConfirm, { email: user.email })}
-                  tone="primary"
-                />
-              ) : (
-                <ActionButton
-                  endpoint={endpoint}
-                  body={{ action: 'suspend' }}
-                  label={t.user.suspend}
-                  confirm={fmt(t.user.suspendConfirm, { email: user.email })}
-                  reason={t.user.suspendReason}
-                  tone="danger"
-                />
-              ))}
-            {can(admin.role, 'users.suspend') &&
-              !protectedAccount &&
-              (blocked ? (
-                <ActionButton
-                  endpoint="/api/admin/blocklist"
-                  body={{ action: 'unblock', email: user.email }}
-                  label={t.user.unblockEmail}
-                  confirm={fmt(t.user.unblockEmailConfirm, { email: user.email })}
-                />
-              ) : (
-                <ActionButton
-                  endpoint="/api/admin/blocklist"
-                  body={{ action: 'block', email: user.email }}
-                  label={t.user.blockEmail}
-                  confirm={fmt(t.user.blockEmailConfirm, { email: user.email })}
-                  reason={t.user.suspendReason}
-                  tone="danger"
-                />
-              ))}
-            {can(admin.role, 'users.delete') && !protectedAccount && (
-              <ActionButton
-                endpoint={endpoint}
-                body={{ action: 'delete' }}
-                label={t.user.delete}
-                confirm={fmt(t.user.deleteConfirm, { email: user.email })}
-                reason={t.user.deleteReason}
-                tone="danger"
-                redirectTo="/admin/users"
-              />
-            )}
+            <UserActions
+              role={admin.role}
+              adminUserId={admin.userId}
+              user={user}
+              blocked={blocked}
+              t={t.user}
+              afterDelete="/admin/users"
+            />
           </div>
         }
       />

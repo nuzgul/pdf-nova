@@ -166,7 +166,7 @@ test('every admin module renders and every control persists its change', async (
   await page.getByLabel('Output $/1M').fill('0.6');
   await page.getByRole('button', { name: 'Save price' }).click();
   await expect(page.getByRole('cell', { name: 'e2e-model' }).first()).toBeVisible();
-  expect(setting('aiPrices')).toEqual({ 'e2e-model': { input: 0.15, output: 0.6 } });
+  await expect.poll(() => setting('aiPrices')).toEqual({ 'e2e-model': { input: 0.15, output: 0.6 } });
   await page.getByRole('button', { name: 'Remove' }).click();
   await expect.poll(() => setting('aiPrices')).toEqual({});
 

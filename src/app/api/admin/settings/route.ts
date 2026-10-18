@@ -1,3 +1,5 @@
+import { revalidatePath } from 'next/cache';
+import { LOCALES } from '@/i18n/config';
 import { adminError, AdminMessageError } from '@/services/admin/errors';
 import { adminRoute, audit, badRequest, readJson, requirePermission } from '@/services/admin/guard';
 import type { Permission } from '@/services/admin/rbac';
@@ -78,6 +80,13 @@ export const POST = adminRoute('overview.read', async (request, admin) => {
   } catch (error) {
     if (error instanceof AdminMessageError) throw adminError('BAD_REQUEST', error.key, error.params);
     return badRequest('invalidValue');
+  }
+  // Tool pages are statically generated: regenerate each switched tool's page in every language.
+  if (key === 'disabledTools') {
+    const before = change.before as Record<string, string>;
+    const after = change.after as Record<string, string>;
+    for (const slug of new Set([...Object.keys(before), ...Object.keys(after)]))
+      if (before[slug] !== after[slug]) for (const l of LOCALES) revalidatePath(`/${l}/${slug}`);
   }
   const show = (v: unknown) => JSON.stringify(v).slice(0, 400);
   audit(

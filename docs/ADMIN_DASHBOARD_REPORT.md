@@ -79,6 +79,13 @@ customer navigation.
 | Content & SEO   | working: per-page SEO, tool texts/FAQ, homepage text, blog; Draft → Preview → Publish per language (docs/CONTENT_CMS.md)                                                                                                                                        | `content_entry`                         |
 | Support         | working: tickets from /support, internal notes, email replies, status/priority/assignee (docs/SUPPORT_TICKETS.md)                                                                                                                                               | `support_*` tables                      |
 
+## 4b. Actions column (2026-10-18)
+
+Every admin table with per-row operations ends with an **Actions** column: tools Deactivate/Activate (server-rendered
+maintenance message, APIs refuse), users Suspend/Block email/Delete (`UserActions`), tickets Open/Close/Reopen,
+subscriptions Open, blog Publish/Unpublish, plus the existing team, refund, unblock and price buttons. Each button
+posts to the same `/api/admin/*` route as before (RBAC, Origin check, audit). See docs/HANDOFF.md 2026-10-18 04:20.
+
 ## 5. Security tests
 
 - Unit (`src/services/admin/*.test.ts`, 12): RBAC matrix; audit append-only; settings validation and corrupted-row

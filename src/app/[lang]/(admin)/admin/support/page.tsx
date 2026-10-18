@@ -1,7 +1,9 @@
 import { withBasePath } from '@/config/base-path';
 import Link from '@/i18n/Link';
 import { getAdminText } from '@/features/admin/i18n';
+import { ActionButton } from '@/features/admin/AdminActions';
 import { adminPage } from '@/features/admin/server';
+import { can } from '@/services/admin/rbac';
 import {
   Badge,
   Card,
@@ -9,6 +11,7 @@ import {
   PageHeader,
   Pager,
   pageParam,
+  ROW_LINK,
   Table,
   Td,
   TICKET_TONE,
@@ -47,6 +50,7 @@ export default async function AdminSupport({
   const { t, a, f, locale } = await getAdminText('admin-support');
   const topics = await getWorkspaceText(locale, 'support');
   const l = t.list;
+  const write = can(admin.role, 'support.write');
   const sp = await searchParams;
   const staff = supportStaff(admin.db);
   const filters = {
@@ -120,7 +124,7 @@ export default async function AdminSupport({
             {l.apply}
           </button>
         </form>
-        <Table head={l.head} empty={l.empty}>
+        <Table head={[...l.head, a.ui.actions]} empty={l.empty}>
           {rows.map((tk) => (
             <tr key={tk.id}>
               <Td>
@@ -161,6 +165,28 @@ export default async function AdminSupport({
               <Td>{tk.assigneeName ?? a.ui.none}</Td>
               <Td className="whitespace-nowrap">{f.date(tk.createdAt)}</Td>
               <Td className="whitespace-nowrap">{f.date(tk.updatedAt)}</Td>
+              <Td>
+                <div className="flex flex-wrap gap-1">
+                  <Link href={`/admin/support/${tk.ref}`} className={ROW_LINK}>
+                    {a.ui.open}
+                  </Link>
+                  {write &&
+                    (tk.status === 'closed' ? (
+                      <ActionButton
+                        endpoint={`/api/admin/support/${tk.ref}`}
+                        body={{ action: 'update', status: 'open' }}
+                        label={t.ticket.reopen}
+                      />
+                    ) : (
+                      <ActionButton
+                        endpoint={`/api/admin/support/${tk.ref}`}
+                        body={{ action: 'update', status: 'closed' }}
+                        label={t.ticket.closeTicket}
+                        confirm={t.ticket.closeConfirm}
+                      />
+                    ))}
+                </div>
+              </Td>
             </tr>
           ))}
         </Table>

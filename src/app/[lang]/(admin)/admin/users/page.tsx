@@ -7,7 +7,8 @@ import { getAdminText } from '@/features/admin/i18n';
 import { adminPage } from '@/features/admin/server';
 import { Badge, Card, NoAccess, PageHeader, Pager, pageParam, Table, Td } from '@/features/admin/ui';
 import { ActionButton, ActionForm } from '@/features/admin/AdminActions';
-import { listBlockedEmails } from '@/services/admin/blocklist';
+import { UserActions } from '@/features/admin/UserActions';
+import { isEmailBlocked, listBlockedEmails } from '@/services/admin/blocklist';
 import { can } from '@/services/admin/rbac';
 import { searchUsers, USER_STATUSES, type UserStatus } from '@/services/admin/users';
 
@@ -94,6 +95,7 @@ export default async function AdminUsers({
             t.users.head.security,
             t.users.head.registered,
             t.users.head.lastActivity,
+            a.ui.actions,
           ]}
           empty={t.users.empty}
         >
@@ -122,6 +124,17 @@ export default async function AdminUsers({
               </Td>
               <Td className="whitespace-nowrap">{f.date(u.createdAt)}</Td>
               <Td className="whitespace-nowrap">{f.date(u.lastActiveAt)}</Td>
+              <Td>
+                <div className="flex flex-wrap gap-1">
+                  <UserActions
+                    role={admin.role}
+                    adminUserId={admin.userId}
+                    user={u}
+                    blocked={isEmailBlocked(admin.db, u.email)}
+                    t={t.user}
+                  />
+                </div>
+              </Td>
             </tr>
           ))}
         </Table>

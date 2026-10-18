@@ -112,8 +112,8 @@ const adminContent: DeepPartial<WorkspaceMessages['admin-content']> = {
       'العلامات',
       // Status
       'الحالة',
-      //
-      '',
+      // Actions
+      'الإجراءات',
     ],
     // not in sitemap
     notInSitemap: 'خارج خريطة الموقع',
@@ -179,8 +179,8 @@ const adminContent: DeepPartial<WorkspaceMessages['admin-content']> = {
       'الحالة',
       // Updated
       'آخر تحديث',
-      //
-      '',
+      // Actions
+      'الإجراءات',
     ],
     // No articles yet.
     empty: 'لا توجد مقالات بعد.',

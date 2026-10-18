@@ -10,6 +10,10 @@ import { getAdminText } from './i18n';
  * their text and formatters from `getAdminText()` (./i18n.ts); the components here read the shared strings.
  */
 
+/** A link styled like the neutral action buttons, for the Actions column of the tables ("Open"). */
+export const ROW_LINK =
+  'inline-flex items-center justify-center rounded-lg border border-outline-variant px-3 py-1.5 text-label-md text-on-surface transition-colors hover:bg-surface-container';
+
 export function PageHeader({
   title,
   intro,

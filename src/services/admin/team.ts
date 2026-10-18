@@ -61,6 +61,19 @@ function current(db: DatabaseSync, userId: string) {
     { role: string; status: string } | undefined;
 }
 
+/** Whether this account is the only active Super Admin whose account is not suspended (it must stay usable). */
+export function isLastSuperAdmin(db: DatabaseSync, userId: string): boolean {
+  const self = current(db, userId);
+  if (self?.role !== 'SUPER_ADMIN' || self.status !== 'active') return false;
+  const others = db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM admin_member m JOIN user u ON u.id = m.user_id
+        WHERE m.role = 'SUPER_ADMIN' AND m.status = 'active' AND COALESCE(u.suspended, 0) = 0 AND m.user_id <> ?`,
+    )
+    .get(userId) as { n: number };
+  return others.n === 0;
+}
+
 /** Fails when the change would leave no active Super Admin. */
 function keepLastSuperAdmin(db: DatabaseSync, userId: string, next: { role?: AdminRole; active: boolean }) {
   const now = current(db, userId);

@@ -16,7 +16,7 @@ const SETTINGS = '/api/admin/settings';
 export default async function AdminAi({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const admin = await adminPage('ai.read');
   if (!admin) return <NoAccess />;
-  const { t, f, locale } = await getAdminText('admin-ops');
+  const { t, a, f, locale } = await getAdminText('admin-ops');
   const tools = await getLocalizedTools(locale);
   const range = parseRange((await searchParams).range);
   const days = RANGES[range];
@@ -217,7 +217,7 @@ export default async function AdminAi({ searchParams }: { searchParams: Promise<
       </div>
       <Card title={t.ai.prices.title}>
         <Table
-          head={[t.ai.prices.head.model, t.ai.prices.head.input, t.ai.prices.head.output, '']}
+          head={[t.ai.prices.head.model, t.ai.prices.head.input, t.ai.prices.head.output, a.ui.actions]}
           empty={t.ai.prices.empty}
         >
           {Object.entries(settings.aiPrices).map(([model, p]) => (

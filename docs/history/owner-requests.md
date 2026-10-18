@@ -2155,6 +2155,14 @@ User page: Delete account (Super Admin, reason, refused for admins/yourself/rene
 Most rows were the owner and Google systems. Guest beacons from Google/Bing/AWS/Azure networks (mail link scanners,
 cloud headless browsers) are now dropped like bots (docs/ANALYTICS.md "Data-center networks"). Live 2026-10-18.
 
+## 2026-10-18 — Admin: Actions column on every table
+> (screenshots of PDF Tools and Users tables) simple per-row buttons: tools Deactivate/Activate with an "under
+> maintenance, we'll be back soon with cooler features" message for visitors; users suspend/block/delete; same for
+> every other admin table; keep the old controls.
+
+Actions column on Tools, Users, Support, Payments, Subscriptions, Blog, SEO pages, Team, Blocked emails, AI prices.
+Deactivated tool: server-rendered message in 6 languages, APIs refuse. Live 2026-10-18.
+
 ## 2026-10-18 — Master security hardening (audit, CAPTCHA/anti-spam, auth, uploads, API, headers, rate limits, admin monitoring)
 
 > "MASTER SECURITY HARDENING PROMPT — PDF-NOVA.COM": act as a senior AppSec engineer; back up first, audit (OWASP

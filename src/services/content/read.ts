@@ -27,7 +27,7 @@ export const isPreview = cache(async (): Promise<boolean> => {
 });
 
 /** The accounts database, or null (accounts off, or `next build`: builds bake in the defaults). */
-async function contentDatabase() {
+export async function contentDatabase() {
   if (process.env.NEXT_PHASE === 'phase-production-build') return null;
   try {
     return await getAppDatabase();

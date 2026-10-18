@@ -198,8 +198,8 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
         'Bloqué par',
         // Date
         'Date',
-        //
-        '',
+        // Actions
+        'Actions',
       ],
       // Unblock
       unblock: 'Débloquer',
