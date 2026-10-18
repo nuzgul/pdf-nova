@@ -171,6 +171,7 @@ function session(ctx: Ctx, email: string, extra: Partial<AccountSession> = {}): 
       emailVerified: row.emailVerified === 1,
       twoFactorEnabled: row.twoFactorEnabled === 1,
       planId: 'free',
+      preferences: { locale: null, theme: null },
     },
     ...extra,
   };

@@ -369,6 +369,7 @@ test('token-carrying endpoints are closed and /api/account/me never exposes a to
     configured: true,
     user: { name: 'Me Test', email },
     plan: process.env.ANONYMOUS_PLAN?.trim() || 'free',
+    preferences: { locale: 'en', theme: null }, // the language it signed up in
   });
   expect(JSON.stringify(body)).not.toMatch(/token/i);
   expect(response.headers()['cache-control']).toContain('no-store');

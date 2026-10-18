@@ -169,6 +169,12 @@ const account: DeepPartial<Messages['account']> = {
       manage: 'Abrechnung verwalten',
       manageHint:
         'Karte ändern, kündigen oder fortsetzen und Rechnungen herunterladen – auf der sicheren Seite von Stripe.',
+      paymentProblem: {
+        pastDue:
+          'Ihre letzte Zahlung ist fehlgeschlagen. Stripe versucht es in den nächsten Tagen erneut; aktualisieren Sie Ihre Zahlungsmethode über „Abrechnung verwalten“, um Ihren Tarif zu behalten.',
+        unpaid:
+          'Ihr Abonnement ist unbezahlt, daher ist der kostenpflichtige Tarif deaktiviert. Aktualisieren Sie Ihre Zahlungsmethode über „Abrechnung verwalten“, um ihn wieder zu aktivieren.',
+      },
       opening: 'Wird geöffnet …',
       history: 'Zahlungsverlauf',
       noPayments: 'Noch keine Zahlungen.',

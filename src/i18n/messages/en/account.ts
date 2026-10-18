@@ -129,6 +129,13 @@ const account = {
       upgrade: 'Upgrade to Pro',
       manage: 'Manage billing',
       manageHint: 'Change your card, cancel or resume, and download invoices on Stripe’s secure page.',
+      /** Shown above the billing details when a payment failed (past_due) or the subscription is unpaid. */
+      paymentProblem: {
+        pastDue:
+          'Your last payment did not go through. Stripe will try your card again over the next few days; update your payment method with Manage billing to keep your plan.',
+        unpaid:
+          'Your subscription is unpaid, so the paid plan is switched off. Update your payment method with Manage billing to restart it.',
+      },
       /** Button text while the Stripe page is being opened. */
       opening: 'Opening…',
       history: 'Payment history',

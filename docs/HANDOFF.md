@@ -1,5 +1,44 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-18 02:50 (Paris): BROWSER LANGUAGE + SYSTEM THEME + EMAILS IN 6 LANGUAGES — LIVE (`8b167bf`)
+
+Owner: "merge … and deploy with the usual backups". Merged into `claude/inspiring-galileo-9g9wm8` together with the
+parallel admin-i18n (`ea9ecb7`) and Stripe-test (`29b933b`) work; proxy: no browser-language redirect on `/admin`
+(the admin switch links to `/admin` for English; `/de/admin` → `/admin` would otherwise loop). Deployed 00:50 UTC.
+Backups (00:40 UTC): code `/root/pdf-nova-code-before-langtheme-20261018-004002.tgz`, image
+`pdf-nova-app:before-langtheme-20261018-004002` (= admin-i18n + Stripe-test build), DB
+`/root/auth-before-langtheme-20261018-004002.sqlite` (integrity ok). Stale files 0; `.env` untouched (5 STRIPE_* kept).
+Live: FR browser `/merge-pdf` → 307 `/fr/merge-pdf`; EN browser, Googlebot, cookie `pdfnova-lang=en`, `/de/…` → 200;
+`/admin` (de browser) → sign-in, no redirect; guest `PATCH /api/account/me` without Origin → 403; `user.locale` /
+`user.theme` columns created; container healthy, no errors. Rollback: `sudo docker tag
+pdf-nova-app:before-langtheme-20261018-004002 pdf-nova-app:latest` + `docker compose -f compose.shared.yml up -d
+--no-build app` (new columns are harmless to the old code). Collision lesson: at 00:41 two sessions uploaded within
+minutes — before every upload, `git fetch` and confirm `origin` has not moved, and message the other active sessions.
+The Stripe session re-runs `stripe-setup.mjs` to add `invoice.payment_action_required` to the webhook.
+
+### (entry written before deploy) BROWSER LANGUAGE + SYSTEM THEME + BILLING GAPS
+
+Owner request (full text: docs/history/owner-requests.md, "language, theme & subscription system"). Branch
+`claude/pdf-nova-lang-theme-subs-b3b5dc` (off `7dd2ffd`); restore tag `restore/before-lang-theme-subs-20261017`.
+- Language (docs/I18N.md "Browser language"): unprefixed URLs 307 to the saved choice (cookie `pdfnova-lang`, set
+  by the switcher) or the browser's Accept-Language; prefixed URLs, bots, prefetch/RSC never redirected. Signed-in
+  choice saved in `user.locale` and applied once on a new device (AccountMenu).
+- Theme (docs/DESIGN_SYSTEM.md): inline script now follows live OS changes until a manual choice; signed-in choice
+  saved in `user.theme`. DB: two nullable columns on `user`, added automatically by Better Auth's start-up migration.
+- New `PATCH /api/account/me {locale?, theme?}` (same-origin, signed-in, whitelist); GET returns `preferences`.
+- Billing (docs/BILLING.md): failed-payment/unpaid notice on the account page (6 languages);
+  `invoice.payment_action_required` handled + added to `scripts/stripe-setup.mjs` (re-run the script when keys exist).
+  Open owner decisions listed there (subscription disputes, refunds, Terms purchase text).
+- 2026-10-18: account + billing emails in the account's language (6 languages; docs/I18N.md "Email language");
+  `user.locale` is now set at sign-up from the page/browser language.
+- Also fixed: switching language lost the dark theme (root `<html>` re-created) → `ThemeSync` (ThemeToggle.tsx).
+- Tests: unit 1115 pass (new `src/i18n/negotiate.test.ts`); e2e preferences 4/4, theme, account, admin-audit,
+  security, billing-ui 3/3 (no keys), billing-webhook 2/2 (dummy keys) pass; only OCR ×10 (Kaspersky) + known
+  i18n.spec:48 fail. Full report: **docs/LANG_THEME_BILLING_REPORT.md**. Gotcha: build with `npm run build` (the
+  prebuild copies `public/vendor`); `npx next build` alone breaks qpdf/OCR/JPEG 2000 tests.
+
+**Next (owner):** Terms purchase text + the open billing decisions (docs/BILLING.md); Stripe live activation.
+
 ## ▶ 2026-10-18 00:45 (Paris): ADMIN DASHBOARD IN ENGLISH, FRENCH AND ARABIC — LIVE
 
 Owner: "admin page will follow the website language and add also french and arabic and switch". Details:

@@ -11,6 +11,7 @@ import '../globals.css';
 import { DocumentSessionGuard } from '@/components/DocumentSessionGuard';
 import { PreviewBar } from '@/features/content/PreviewBar';
 import { PageViewBeacon } from '@/features/analytics/beacon';
+import { ThemeSync } from '@/components/ui/ThemeToggle';
 
 /**
  * Site typefaces (self-hosted from src/styles/fonts/home, latin subset, OFL):
@@ -75,8 +76,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-/** Runs before first paint: the saved theme (ThemeToggle), else the system setting. */
-const THEME_SCRIPT = `try{var t=localStorage.getItem('pdfnova-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}`;
+/**
+ * Runs before first paint: the saved theme (ThemeToggle, key THEME_STORAGE_KEY), else the system setting.
+ * Until the visitor picks a theme it also follows live system changes (e.g. the OS switching to dark at night).
+ */
+const THEME_SCRIPT = `try{var q=matchMedia('(prefers-color-scheme: dark)'),s=function(){var t=null;try{t=localStorage.getItem('pdfnova-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=q.matches?'dark':'light';document.documentElement.dataset.theme=t};s();q.addEventListener('change',s)}catch(e){}`;
 
 export default async function RootLayout({ children, params }: LayoutProps<'/[lang]'>) {
   const { lang } = await params;
@@ -101,6 +105,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
         </a>
         {/* English strings ship with the client components; other locales send their client namespace. */}
         <I18nProvider locale={lang} messages={lang === 'en' ? undefined : m.client}>
+          <ThemeSync />
           <DocumentSessionGuard />
           <PageViewBeacon />
           {children}

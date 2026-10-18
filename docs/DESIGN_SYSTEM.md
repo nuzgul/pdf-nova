@@ -21,6 +21,12 @@ Tailwind v4 `@theme` tokens are copied 1:1 from the Stitch Tailwind config, so S
 Font: Inter (variable, latin subset) is self-hosted via `next/font/local` with `adjustFontFallback`, which avoids
 layout shift and third-party font requests.
 
+**Theme (light/dark):** the inline script in `src/app/[lang]/layout.tsx` sets `<html data-theme>` before first paint
+(no flash): a manual choice (`localStorage['pdfnova-theme']`, ThemeToggle) wins; otherwise the system setting, which
+it keeps following live until the visitor chooses. `dark:` utilities follow `data-theme` (globals.css). Signed-in
+choices are also saved to the account (`user.theme`, `PATCH /api/account/me`) and applied on a device that has no
+choice yet (AccountMenu). Tests: `tests/e2e/theme.spec.ts`, `tests/e2e/preferences.spec.ts`.
+
 Prettier sorts classes with `prettier-plugin-tailwindcss`, using `globals.css` as the theme (`.prettierrc.json`), so
 token classes are ordered canonically. `cn()` is a plain joiner (no tailwind-merge), so avoid conflicting classes.
 

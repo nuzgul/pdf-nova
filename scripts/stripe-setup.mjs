@@ -106,6 +106,7 @@ const EVENTS = [
   'customer.subscription.resumed',
   'invoice.paid',
   'invoice.payment_failed',
+  'invoice.payment_action_required',
   'charge.refunded',
   'refund.created',
   'refund.updated',

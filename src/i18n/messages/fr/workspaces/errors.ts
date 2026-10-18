@@ -295,12 +295,19 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     useSignOut: 'Utilisez « Se déconnecter » pour mettre fin à cette session.',
     // This request did not come from the site.
     foreignOrigin: 'Cette requête ne provient pas du site.',
+    // Payments are not available on this site yet.
     billingNotConfigured: 'Les paiements ne sont pas encore disponibles sur ce site.',
+    // The payment service is not responding. Please try again in a few minutes.
     billingUnavailable: 'Le service de paiement ne répond pas. Réessayez dans quelques minutes.',
+    // Sign in or create an account to buy a plan.
     signInToBuy: 'Connectez-vous ou créez un compte pour acheter une formule.',
+    // Confirm your email address before buying a plan.
     verifyEmailToBuy: 'Confirmez votre adresse e-mail avant d’acheter une formule.',
+    // You already have this plan. Manage it from your account.
     alreadySubscribed: 'Vous avez déjà cette formule. Gérez-la depuis votre compte.',
+    // There is no billing account for this sign-in yet.
     noBillingAccount: 'Aucun compte de facturation n’existe encore pour cette connexion.',
+    // That payment could not be found.
     checkoutNotFound: 'Ce paiement est introuvable.',
     // That password is not correct.
     wrongPassword: 'Ce mot de passe est incorrect.',
