@@ -120,7 +120,7 @@ const adminOverview = {
       email: 'Email to block',
       reason: 'Reason (kept in the audit log)',
       submit: 'Block email',
-      head: ['Email', 'Reason', 'Blocked by', 'Date', ''],
+      head: ['Email', 'Reason', 'Blocked by', 'Date', 'Actions'],
       unblock: 'Unblock',
       unblockConfirm:
         'Unblock {email}? It can be used to sign up again (a suspended account stays suspended).',

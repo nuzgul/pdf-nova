@@ -113,8 +113,8 @@ const adminContent: DeepPartial<WorkspaceMessages['admin-content']> = {
       'Indicateurs',
       // Status
       'Statut',
-      //
-      '',
+      // Actions
+      'Actions',
     ],
     // not in sitemap
     notInSitemap: 'hors plan du site',
@@ -172,8 +172,8 @@ const adminContent: DeepPartial<WorkspaceMessages['admin-content']> = {
       'Statut',
       // Updated
       'Mis à jour',
-      //
-      '',
+      // Actions
+      'Actions',
     ],
     // No articles yet.
     empty: 'Aucun article pour le moment.',

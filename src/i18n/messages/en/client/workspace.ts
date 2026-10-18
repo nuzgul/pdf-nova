@@ -9,6 +9,11 @@ const workspace = {
   },
 
   /** File picker and drop target. */
+  /** Shown instead of the tool while an admin has switched it off (any admin note follows below it). */
+  maintenance: {
+    title: 'Under maintenance — we’ll be back soon with cooler features',
+  },
+
   addFiles: {
     /** Large (empty-state) variant: button label. */
     chooseFiles: 'Choose files',

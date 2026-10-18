@@ -205,8 +205,8 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
         'حظره',
         // Date
         'التاريخ',
-        //
-        '',
+        // Actions
+        'الإجراءات',
       ],
       // Unblock
       unblock: 'إلغاء الحظر',

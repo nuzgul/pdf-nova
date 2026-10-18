@@ -178,18 +178,18 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
     maintenance: {
       // Maintenance
       title: 'الصيانة',
-      // A tool in maintenance shows your message instead of its workspace, and its server API (if any) refuses requests. Browser tools already loaded in an open tab keep working until the page is reloaded.
-      body: 'تعرض الأداة الموضوعة في الصيانة رسالتك بدل مساحة عملها، وترفض واجهة الخادم الخاصة بها (إن وجدت) الطلبات. أما أدوات المتصفح المحمّلة مسبقًا في علامة تبويب مفتوحة فتواصل العمل إلى حين إعادة تحميل الصفحة.',
+      // A tool in maintenance shows “Under maintenance — we’ll be back soon with cooler features” (in the visitor’s language) and your note, if any, instead of its workspace; its server API (if any) refuses requests. Browser tools already loaded in an open tab keep working until the page is reloaded.
+      body: 'تعرض الأداة الموضوعة في الصيانة عبارة «قيد الصيانة — سنعود قريبًا بميزات أروع» (بلغة الزائر) وملاحظتك إن وُجدت بدل مساحة عملها، وترفض واجهة الخادم الخاصة بها (إن وجدت) الطلبات. أما أدوات المتصفح المحمّلة مسبقًا في علامة تبويب مفتوحة فتواصل العمل إلى حين إعادة تحميل الصفحة.',
       // Put in maintenance
       submit: 'وضع في الصيانة',
       // Take this tool offline for visitors now?
       confirm: 'إيقاف هذه الأداة عن الزوار الآن؟',
       // Tool
       tool: 'الأداة',
-      // Message shown to visitors (operational reason)
-      message: 'الرسالة المعروضة للزوار (السبب التشغيلي)',
-      // This tool is temporarily unavailable for maintenance.
-      placeholder: 'هذه الأداة غير متاحة مؤقتًا بسبب الصيانة.',
+      // Note for visitors, shown under the message (optional, not translated)
+      message: 'ملاحظة للزوار تظهر تحت الرسالة (اختيارية، غير مترجمة)',
+      // Back on Monday.
+      placeholder: 'نعود يوم الاثنين.',
       // Maintenance
       badge: 'صيانة',
       // Bring back online
@@ -214,6 +214,17 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       failures: 'حالات الفشل',
       // Avg time
       avgTime: 'متوسط الزمن',
+    },
+    rowActions: {
+      // Deactivate
+      deactivate: 'تعطيل',
+      // Activate
+      activate: 'تفعيل',
+      // Turn off /{slug} for visitors? Its page will show “Under maintenance — we’ll be back soon with cooler features” and its server API will refuse requests.
+      deactivateConfirm:
+        'تعطيل ‎/{slug} للزوار؟ ستعرض صفحتها «قيد الصيانة — سنعود قريبًا بميزات أروع» وسترفض واجهة الخادم الخاصة بها الطلبات.',
+      // Turn /{slug} back on for visitors?
+      activateConfirm: 'إعادة تفعيل ‎/{slug} للزوار؟',
     },
     // Live
     live: 'يعمل',

@@ -5,11 +5,13 @@ import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { withBasePath } from '@/config/base-path';
 import { ToolRunContext } from '@/features/analytics/beacon';
 import type { WorkspaceMessages } from '@/i18n/messages/en/workspaces';
+import { useI18n } from '@/i18n/client';
 import { WorkspaceMessagesProvider } from '@/i18n/workspace';
 import { recordToolVisit } from '@/lib/preferences/recent-tools';
 import { ToolIdentityContext } from '@/features/workspace/tool-identity';
 import type { WorkspaceKey } from './types';
 import type { WorkspaceProps } from './workspace-props';
+import { ToolMaintenance } from './components/ToolMaintenance';
 import { WorkspaceSkeleton } from './components/WorkspaceSkeleton';
 
 /**
@@ -96,10 +98,11 @@ export function ToolWorkspace({
   messages?: Partial<WorkspaceMessages>;
 }) {
   const Workspace = WORKSPACES[workspace];
+  const { m } = useI18n();
   // "Recently used" on the dashboard — slug + time only, in this browser (see Settings).
   useEffect(() => recordToolVisit(props.slug), [props.slug]);
-  // Admin switches (maintenance, operational notice): tool pages are static, so they are read at runtime.
-  // The workspace shows meanwhile; the server APIs enforce the same switches on their own.
+  // Admin switches (maintenance, operational notice): the page is regenerated when a tool is switched off,
+  // and this runtime check covers a page cached before that. The server APIs enforce the same switches.
   const [status, setStatus] = useState<{ disabled: string | null; notice: string | null } | null>(null);
   useEffect(() => {
     let active = true;
@@ -121,15 +124,8 @@ export function ToolWorkspace({
           </span>
         </p>
       )}
-      {status?.disabled ? (
-        <div className="mx-auto max-w-[1720px] px-4 py-6 sm:px-6">
-          <p
-            role="alert"
-            className="rounded-xl border border-hairline bg-surface-container-lowest p-6 text-body-md shadow-sm"
-          >
-            {status.disabled}
-          </p>
-        </div>
+      {status && status.disabled !== null ? (
+        <ToolMaintenance title={m.workspace.maintenance.title} note={status.disabled} />
       ) : (
         <ToolRunContext value={props.slug}>
           <ToolIdentityContext value={identity}>

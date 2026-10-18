@@ -119,8 +119,8 @@ const adminSystem: DeepPartial<WorkspaceMessages['admin-system']> = {
       'Depuis',
       // Last activity
       'Dernière activité',
-      //
-      '',
+      // Actions
+      'Actions',
     ],
     // Active
     active: 'Actif',

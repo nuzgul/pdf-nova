@@ -102,6 +102,10 @@ const admin = {
     unknownCountry: 'Unknown',
     /** "—" for "no value". */
     none: '—',
+    /** Header of the last table column (per-row buttons). */
+    actions: 'Actions',
+    /** Row button/link that opens the item's own page. */
+    open: 'Open',
   },
   actions: {
     cancel: 'Cancel',

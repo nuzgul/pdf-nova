@@ -7,6 +7,11 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
     // Loading tool
     loading: 'Caricamento dello strumento',
   },
+  maintenance: {
+    // Under maintenance — we’ll be back soon with cooler features
+    title: 'In manutenzione: torneremo presto con funzioni ancora più belle',
+  },
+
   addFiles: {
     // Choose files
     chooseFiles: 'Scegli i file',

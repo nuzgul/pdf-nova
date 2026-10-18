@@ -21,7 +21,10 @@ export interface SiteSettings {
   aiDailyCapPerUser: number | null;
   /** Short operational notice shown on tool pages, or null. */
   notice: string | null;
-  /** Tools switched off for maintenance: slug → message shown instead of the tool. */
+  /**
+   * Tools switched off for maintenance: slug → the admin's own note, shown under the translated "Under
+   * maintenance" message ('' = no note). A slug present here is off, whatever its note.
+   */
   disabledTools: Record<string, string>;
   /**
    * Model prices the admin entered (USD per 1M tokens) for cost ESTIMATES on the AI page. Empty = no estimate:
@@ -95,7 +98,7 @@ export function validateSetting<K extends SettingKey>(key: K, value: unknown): S
       for (const [slug, message] of Object.entries(value as Record<string, unknown>)) {
         if (!SLUG.test(slug)) fail('settingToolId', { id: slug.slice(0, 40) });
         if (typeof message !== 'string') return fail('settingToolMessage');
-        out[slug] = clean(message, 300) || 'This tool is temporarily unavailable for maintenance.';
+        out[slug] = clean(message, 300);
       }
       return out as SiteSettings[K];
     }

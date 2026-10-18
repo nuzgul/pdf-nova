@@ -8,6 +8,7 @@ import {
   revokeSessions,
   setSuspended,
 } from '@/services/admin/users';
+import { isLastSuperAdmin } from '@/services/admin/team';
 import { setGrant } from '@/services/billing/entitlements';
 import { NO_STORE } from '@/services/api/errors';
 import { getAuth } from '@/services/auth/instance';
@@ -40,6 +41,7 @@ export const POST = adminRoute(
         if (target.adminRole && admin.role !== 'SUPER_ADMIN')
           throw adminError('FORBIDDEN', 'onlySuperSuspendAdmin');
         if (body.action === 'suspend' && !reason) badRequest('suspendReason');
+        if (body.action === 'suspend' && isLastSuperAdmin(admin.db, id)) badRequest('lastSuperAdmin');
         setSuspended(admin.db, id, body.action === 'suspend');
         audit(admin, `user.${body.action}`, ref, `${target.email}${reason ? ` — ${reason}` : ''}`);
         break;

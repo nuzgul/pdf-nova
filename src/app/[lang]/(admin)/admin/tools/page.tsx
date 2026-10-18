@@ -15,7 +15,7 @@ const SETTINGS = '/api/admin/settings';
 export default async function AdminTools({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const admin = await adminPage('tools.read');
   if (!admin) return <NoAccess />;
-  const { t, f, locale } = await getAdminText('admin-ops');
+  const { t, a, f, locale } = await getAdminText('admin-ops');
   const tools = await getLocalizedTools(locale);
   const range = parseRange((await searchParams).range);
   const usage = usageMetrics(admin.db, RANGES[range], ['ai', 'convert', 'process']);
@@ -52,7 +52,6 @@ export default async function AdminTools({ searchParams }: { searchParams: Promi
                 name: 'message',
                 label: t.tools.maintenance.message,
                 type: 'text',
-                required: true,
                 placeholder: t.tools.maintenance.placeholder,
               },
             ]}
@@ -61,8 +60,8 @@ export default async function AdminTools({ searchParams }: { searchParams: Promi
             <ul className="mt-3 space-y-2">
               {disabled.map(([slug, message]) => (
                 <li key={slug} className="flex flex-wrap items-center gap-2 text-body-sm">
-                  <Badge tone="bad">{t.tools.maintenance.badge}</Badge> <strong dir="ltr">/{slug}</strong> —{' '}
-                  {message}
+                  <Badge tone="bad">{t.tools.maintenance.badge}</Badge> <strong dir="ltr">/{slug}</strong>
+                  {message && <> — {message}</>}
                   <ActionButton
                     endpoint={SETTINGS}
                     body={{ key: 'disabledTools', op: 'clear', slug }}
@@ -86,11 +85,14 @@ export default async function AdminTools({ searchParams }: { searchParams: Promi
             t.tools.head.runs,
             t.tools.head.failures,
             t.tools.head.avgTime,
+            a.ui.actions,
           ]}
         >
           {tools.list.map((tool) => {
             const s = stats.get(tool.slug);
-            const off = settings.disabledTools[tool.slug];
+            const off = Object.hasOwn(settings.disabledTools, tool.slug)
+              ? settings.disabledTools[tool.slug]
+              : undefined;
             return (
               <tr key={tool.slug}>
                 <Td>
@@ -101,7 +103,7 @@ export default async function AdminTools({ searchParams }: { searchParams: Promi
                 </Td>
                 <Td>{tools.category(tool.category).name}</Td>
                 <Td>
-                  {off ? (
+                  {off !== undefined ? (
                     <Badge tone="bad">{t.tools.maintenance.badge}</Badge>
                   ) : isToolAvailable(tool) ? (
                     <Badge tone="ok">{t.tools.live}</Badge>
@@ -129,6 +131,27 @@ export default async function AdminTools({ searchParams }: { searchParams: Promi
                       : f.num(0)}
                 </Td>
                 <Td>{s ? f.ms(s.avgMs) : '—'}</Td>
+                <Td>
+                  {!write ? (
+                    a.ui.none
+                  ) : off === undefined ? (
+                    <ActionButton
+                      endpoint={SETTINGS}
+                      body={{ key: 'disabledTools', op: 'set', slug: tool.slug, message: '' }}
+                      label={t.tools.rowActions.deactivate}
+                      confirm={fmt(t.tools.rowActions.deactivateConfirm, { slug: tool.slug })}
+                      tone="danger"
+                    />
+                  ) : (
+                    <ActionButton
+                      endpoint={SETTINGS}
+                      body={{ key: 'disabledTools', op: 'clear', slug: tool.slug }}
+                      label={t.tools.rowActions.activate}
+                      confirm={fmt(t.tools.rowActions.activateConfirm, { slug: tool.slug })}
+                      tone="primary"
+                    />
+                  )}
+                </Td>
               </tr>
             );
           })}

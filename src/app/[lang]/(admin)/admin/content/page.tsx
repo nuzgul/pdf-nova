@@ -609,12 +609,31 @@ function BlogTab({ admin, sp, write, t, f }: Omit<TabProps, 'locale' | 'adminLoc
               </Td>
               <Td>{f.date(a.updatedAt)}</Td>
               <Td>
-                <Link
-                  href={href({ tab: 'blog', locale: a.locale, slug: a.key })}
-                  className="text-primary hover:underline"
-                >
-                  {write ? t.actions.edit : t.actions.view}
-                </Link>
+                <div className="flex flex-wrap items-center gap-1">
+                  <Link
+                    href={href({ tab: 'blog', locale: a.locale, slug: a.key })}
+                    className="text-primary hover:underline"
+                  >
+                    {write ? t.actions.edit : t.actions.view}
+                  </Link>
+                  {write && a.status !== 'published' && (
+                    <ActionButton
+                      endpoint={API}
+                      body={{ kind: 'article', key: a.key, locale: a.locale, action: 'publish' }}
+                      label={t.entry.publish}
+                      tone="primary"
+                      confirm={t.entry.publishConfirm}
+                    />
+                  )}
+                  {write && a.published && (
+                    <ActionButton
+                      endpoint={API}
+                      body={{ kind: 'article', key: a.key, locale: a.locale, action: 'unpublish' }}
+                      label={t.entry.unpublish}
+                      confirm={t.entry.unpublishConfirm}
+                    />
+                  )}
+                </div>
               </Td>
             </tr>
           ))}

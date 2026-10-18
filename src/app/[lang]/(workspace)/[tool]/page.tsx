@@ -5,6 +5,7 @@ import { AdSlot } from '@/features/ads/AdSlot';
 import { absoluteUrl } from '@/config/site';
 import { ToolHeader, ToolIdentity } from '@/features/tools/components/ToolHeader';
 import { ToolSeoContent } from '@/features/tools/components/ToolSeoContent';
+import { ToolMaintenance } from '@/features/tools/components/ToolMaintenance';
 import { UnavailableWorkspace } from '@/features/tools/components/UnavailableWorkspace';
 import { getCloudDriveConfig } from '@/services/cloud-drives';
 import { setupSteps } from '@/services/setup-hints';
@@ -16,7 +17,8 @@ import { fmt } from '@/i18n/format';
 import { getLocalizedTools, getT, getWorkspaceMessages, pageLocales } from '@/i18n/server';
 import { isConversionAvailable, isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
 import { breadcrumbJsonLd, faqJsonLd, toolJsonLd } from '@/lib/seo/jsonld';
-import { pageMetadata } from '@/services/content/read';
+import { contentDatabase, pageMetadata } from '@/services/content/read';
+import { readSettings } from '@/services/admin/settings';
 
 /** Sections of other workspaces' namespaces a workspace shows (components it borrows from them). */
 const BORROWED: Partial<Record<WorkspaceKey, string[]>> = {
@@ -75,6 +77,10 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
   const tool = tools.require(slug);
 
   const available = isToolAvailable(tool);
+  // Deactivated in Admin → PDF Tools: the page stays (indexable, same text) but the workspace is replaced.
+  // The admin route regenerates this page when the switch changes (revalidatePath).
+  const disabledTools = readSettings(await contentDatabase()).disabledTools;
+  const maintenance = Object.hasOwn(disabledTools, slug) ? disabledTools[slug] : null;
   const related = tools.related(tool);
   const availability = Object.fromEntries(related.map((r) => [r.slug, isToolAvailable(r)]));
   const alternatives = [...related, ...tools.inCategory(tool.category)]
@@ -106,9 +112,11 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
       <section
         aria-label={fmt(m.toolPage.toolSection, { tool: tool.name })}
         // The loading placeholder reserves the workspace's height (no layout shift when it loads).
-        style={available ? workspaceHeightStyle(tool.slug) : undefined}
+        style={available && maintenance === null ? workspaceHeightStyle(tool.slug) : undefined}
       >
-        {available ? (
+        {available && maintenance !== null ? (
+          <ToolMaintenance title={m.client.workspace.maintenance.title} note={maintenance} />
+        ) : available ? (
           <ToolWorkspace
             workspace={tool.workspace}
             slug={tool.slug}

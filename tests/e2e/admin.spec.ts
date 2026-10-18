@@ -158,7 +158,7 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
   await page.goto(BASE + '/admin/tools');
   page.once('dialog', (d) => void d.accept());
   await page.getByLabel('Tool').selectOption('merge-pdf');
-  await page.getByLabel(/Message shown to visitors/).fill('Merge is down for e2e maintenance.');
+  await page.getByLabel(/Note for visitors/).fill('Merge is down for e2e maintenance.');
   await page.getByRole('button', { name: 'Put in maintenance' }).click();
   await expect(page.getByText('Merge is down for e2e maintenance.')).toBeVisible();
   await customer.goto(BASE + '/merge-pdf');

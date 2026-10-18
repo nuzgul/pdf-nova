@@ -82,7 +82,7 @@ const adminBilling = {
     status: 'Status',
     all: 'All',
     apply: 'Apply',
-    head: ['Date', 'Customer', 'Product', 'Amount', 'Status', 'Fee', 'Subscription', 'Stripe', ''],
+    head: ['Date', 'Customer', 'Product', 'Amount', 'Status', 'Fee', 'Subscription', 'Stripe', 'Actions'],
     empty: 'No payments recorded yet.',
     filter: {
       succeeded: 'Paid',

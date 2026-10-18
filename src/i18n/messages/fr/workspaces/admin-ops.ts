@@ -178,18 +178,18 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
     maintenance: {
       // Maintenance
       title: 'Maintenance',
-      // A tool in maintenance shows your message instead of its workspace, and its server API (if any) refuses requests. Browser tools already loaded in an open tab keep working until the page is reloaded.
-      body: 'Un outil en maintenance affiche votre message à la place de son espace de travail, et son API serveur (le cas échéant) refuse les requêtes. Les outils du navigateur déjà chargés dans un onglet ouvert continuent de fonctionner jusqu’au rechargement de la page.',
+      // A tool in maintenance shows “Under maintenance — we’ll be back soon with cooler features” (in the visitor’s language) and your note, if any, instead of its workspace; its server API (if any) refuses requests. Browser tools already loaded in an open tab keep working until the page is reloaded.
+      body: 'Un outil en maintenance affiche « En maintenance — nous revenons bientôt avec des fonctionnalités encore plus cool » (dans la langue du visiteur) et votre note éventuelle à la place de son espace de travail ; son API serveur (le cas échéant) refuse les requêtes. Les outils du navigateur déjà chargés dans un onglet ouvert continuent de fonctionner jusqu’au rechargement de la page.',
       // Put in maintenance
       submit: 'Mettre en maintenance',
       // Take this tool offline for visitors now?
       confirm: 'Mettre cet outil hors ligne pour les visiteurs maintenant ?',
       // Tool
       tool: 'Outil',
-      // Message shown to visitors (operational reason)
-      message: 'Message affiché aux visiteurs (raison opérationnelle)',
-      // This tool is temporarily unavailable for maintenance.
-      placeholder: 'Cet outil est temporairement indisponible pour cause de maintenance.',
+      // Note for visitors, shown under the message (optional, not translated)
+      message: 'Note pour les visiteurs, affichée sous le message (facultative, non traduite)',
+      // Back on Monday.
+      placeholder: 'De retour lundi.',
       // Maintenance
       badge: 'Maintenance',
       // Bring back online
@@ -214,6 +214,17 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       failures: 'Échecs',
       // Avg time
       avgTime: 'Durée moy.',
+    },
+    rowActions: {
+      // Deactivate
+      deactivate: 'Désactiver',
+      // Activate
+      activate: 'Activer',
+      // Turn off /{slug} for visitors? Its page will show “Under maintenance — we’ll be back soon with cooler features” and its server API will refuse requests.
+      deactivateConfirm:
+        'Désactiver /{slug} pour les visiteurs ? Sa page affichera « En maintenance — nous revenons bientôt avec des fonctionnalités encore plus cool » et son API serveur refusera les requêtes.',
+      // Turn /{slug} back on for visitors?
+      activateConfirm: 'Réactiver /{slug} pour les visiteurs ?',
     },
     // Live
     live: 'En ligne',

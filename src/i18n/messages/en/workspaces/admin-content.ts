@@ -54,7 +54,7 @@ const adminContent = {
     sitemap: 'Sitemap',
     sitemapInclude: 'Include (default)',
     sitemapExclude: 'Exclude from sitemap.xml',
-    head: ['Page', 'Effective title', 'Title', 'Description', 'Flags', 'Status', ''],
+    head: ['Page', 'Effective title', 'Title', 'Description', 'Flags', 'Status', 'Actions'],
     notInSitemap: 'not in sitemap',
     legalPage: 'Legal page',
     legalReadOnly:
@@ -89,7 +89,7 @@ const adminContent = {
   blog: {
     deleteArticle: 'Delete article',
     articles: 'Articles',
-    head: ['Article', 'Language', 'Status', 'Updated', ''],
+    head: ['Article', 'Language', 'Status', 'Updated', 'Actions'],
     empty: 'No articles yet.',
     newArticle: 'New article',
     newIntro:
