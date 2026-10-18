@@ -2184,6 +2184,13 @@ Full report and status per finding: docs/SECURITY.md.
 Read-only. Report: docs/audit/2026-10-18-product-security-growth-audit.md (branch
 `claude/pdf-nova-audit-strategy-254478`). No P0; first build = Pro offer + AI budget, with billing reliability.
 
+## 2026-10-19 — Build P1-1 (Pro offer and AI quotas) together with P1-2 (billing reliability)
+
+> "Build P1-1 (Pro offer and AI quotas) together with P1-2 (billing reliability)." Answers: AI allowance "2M tokens"
+> (Pro + Lifetime; Enterprise 10M), provider "Keep Groq free for now", usage stop "Stop at 95%".
+
+Live 2026-10-19 (`4c76456`). Details: docs/HANDOFF.md top, docs/BILLING.md "Reliability".
+
 ## 2026-10-19 — Website ads: "do all that urself"
 
 > "does my website run ads, i wanna rund ads on my website and ern , what do i need ?" → "do all that urself"
