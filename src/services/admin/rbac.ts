@@ -18,6 +18,8 @@ export const PERMISSIONS = [
   'users.suspend',
   'users.sessions.revoke',
   'users.plan.grant',
+  // Deletes an account for good: Super Admin only.
+  'users.delete',
   'billing.read',
   'billing.refund',
   'ai.read',
@@ -57,8 +59,10 @@ const READ_ONLY: Permission[] = [
 
 export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
   SUPER_ADMIN: PERMISSIONS,
-  // Everything except the team (who is an admin), manual plan grants and refunds.
-  ADMIN: PERMISSIONS.filter((p) => p !== 'team.write' && p !== 'users.plan.grant' && p !== 'billing.refund'),
+  // Everything except the team (who is an admin), manual plan grants, refunds and deleting accounts.
+  ADMIN: PERMISSIONS.filter(
+    (p) => p !== 'team.write' && p !== 'users.plan.grant' && p !== 'billing.refund' && p !== 'users.delete',
+  ),
   BILLING_MANAGER: ['overview.read', 'billing.read', 'billing.refund', 'users.read'],
   // Answers support tickets and helps people sign in again; no billing, infrastructure or settings.
   SUPPORT_AGENT: ['overview.read', 'users.read', 'users.sessions.revoke', 'support.read', 'support.write'],

@@ -7,7 +7,15 @@ import { blockedReason, underAiCap } from './enforce';
 import { estimateCost, fillDays, usageMetrics, userMetrics } from './metrics';
 import { DEFAULT_SETTINGS, readSettings, validateSetting, writeSetting } from './settings';
 import { changeMember, grantRole, listMembers, TeamError } from './team';
-import { getUser, revokeSessions, searchUsers, setSuspended } from './users';
+import { blockEmail, isEmailBlocked, listBlockedEmails, unblockEmail } from './blocklist';
+import {
+  deleteUser,
+  getUser,
+  hasRunningSubscription,
+  revokeSessions,
+  searchUsers,
+  setSuspended,
+} from './users';
 import { setGrant } from '../billing/entitlements';
 
 const PASSWORD = 'a long enough passphrase';
@@ -154,6 +162,42 @@ describe('user administration', () => {
     await add('late@x.test');
     expect(searchUsers(db, { page: 1, pageSize: 10 }).total).toBe(1);
     void auth;
+  });
+});
+
+describe('blocked emails and account deletion', () => {
+  it('blocks sign-up (any letter case) and email changes to a blocked address; unblocking lifts it', async () => {
+    const { auth, db, add } = await setup();
+    const id = await add('bad@x.test');
+    expect(blockEmail(db, ' Bad@X.test ', 'admin', 'spam')).toBe(id);
+    expect(isEmailBlocked(db, 'BAD@x.test')).toBe(true);
+    expect(listBlockedEmails(db).map((b) => b.email)).toEqual(['bad@x.test']);
+    blockEmail(db, 'new@x.test', 'admin', 'spam');
+    await expect(add('NEW@x.test')).rejects.toMatchObject({ body: { code: 'EMAIL_BLOCKED' } });
+    expect(unblockEmail(db, 'new@x.test')).toBe(true);
+    await add('new@x.test');
+    expect(unblockEmail(db, 'new@x.test')).toBe(false);
+    void auth;
+  });
+
+  it('deletes an account with its sessions and sign-in methods, keeping payments anonymised', async () => {
+    const { auth, db, add } = await setup();
+    const id = await add('gone@x.test');
+    await auth.api.signInEmail({ body: { email: 'gone@x.test', password: PASSWORD } });
+    db.prepare(
+      `INSERT INTO billing_subscription (id, user_id, stripe_customer_id, product, price_id, status, amount, currency,
+       cancel_at_period_end, created_at, updated_at) VALUES ('sub_1', ?, 'cus_1', 'pro', 'price', 'active', 299, 'usd', 0, 0, 0)`,
+    ).run(id);
+    expect(hasRunningSubscription(db, id)).toBe(true);
+    db.prepare("UPDATE billing_subscription SET cancel_at_period_end = 1 WHERE id = 'sub_1'").run();
+    expect(hasRunningSubscription(db, id)).toBe(false);
+    await deleteUser(auth, id);
+    const count = (table: string, column: string) =>
+      (db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${column} = ?`).get(id) as { n: number }).n;
+    expect([count('user', 'id'), count('session', 'userId'), count('account', 'userId')]).toEqual([0, 0, 0]);
+    expect(db.prepare("SELECT user_id FROM billing_subscription WHERE id = 'sub_1'").get()).toEqual({
+      user_id: null,
+    });
   });
 });
 

@@ -140,7 +140,8 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
   await page.goto(BASE + `/admin/users?q=${encodeURIComponent(customerEmail)}`);
   await page.getByRole('link', { name: customerEmail }).click();
   await page.getByRole('button', { name: 'Suspend' }).click();
-  await page.getByLabel('Reason (kept in the audit log)').fill('e2e test');
+  const reasonBox = page.getByRole('textbox', { name: 'Reason (kept in the audit log)' });
+  await reasonBox.fill('e2e test');
   await page.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.getByRole('button', { name: 'Reactivate' })).toBeVisible();
   await customer.goto(BASE + '/account');
@@ -174,9 +175,48 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
   );
   expect((await post(page, '/api/admin/settings', { key: 'nope', value: 1 })).status()).toBe(400);
 
+  // Block the customer's email (account suspended, sign-up refused), then delete the account for good.
+  const customerUrl = page.url();
+  await page.goto(BASE + `/admin/users?q=${encodeURIComponent(customerEmail)}`);
+  await page.getByRole('link', { name: customerEmail }).click();
+  await page.getByRole('button', { name: 'Block email' }).click();
+  await reasonBox.fill('e2e block');
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByText('Email blocked', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reactivate' })).toBeVisible();
+  expect(
+    (
+      await customer.request.post(BASE + '/api/auth/sign-up/email', {
+        data: { name: 'Again', email: customerEmail.toUpperCase(), password: PASSWORD },
+        headers: { origin: new URL(customer.url()).origin },
+      })
+    ).status(),
+  ).toBe(403);
+  await page.getByRole('button', { name: 'Delete account' }).click();
+  await reasonBox.fill('e2e delete');
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await page.waitForURL(/\/admin\/users$/);
+  sql((db) =>
+    expect(db.prepare('SELECT COUNT(*) AS n FROM user WHERE email = ?').get(customerEmail)).toEqual({ n: 0 }),
+  );
+  expect((await page.goto(customerUrl))?.status()).toBe(404);
+  // The block outlives the account until it is lifted on the Users page.
+  await page.goto(BASE + '/admin/users');
+  const blockedRow = page.getByRole('row').filter({ hasText: customerEmail });
+  await blockedRow.getByRole('button', { name: 'Unblock' }).click();
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(blockedRow).toHaveCount(0);
+
   // Audit log lists what happened.
   await page.goto(BASE + '/admin/audit');
-  for (const action of ['user.suspend', 'user.reactivate', 'setting.disabledTools'])
+  for (const action of [
+    'user.suspend',
+    'user.reactivate',
+    'setting.disabledTools',
+    'email.block',
+    'user.delete',
+    'email.unblock',
+  ])
     await expect(page.getByRole('cell', { name: action, exact: true }).first()).toBeVisible();
 
   // A read-only analyst (role changed on the server) loses write access everywhere, and the refusal is audited.

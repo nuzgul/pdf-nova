@@ -11,6 +11,7 @@ import type { DatabaseSync } from 'node:sqlite';
  * - usage_event: privacy-safe operational metadata of server work (AI calls, conversions, processing):
  *   tool, provider, outcome, duration, token counts. Never file names, contents, text or prompts.
  * - site_setting: typed site switches (settings.ts), JSON values.
+ * - blocked_email: addresses that may not create an account or switch to (blocklist.ts), lower-case.
  */
 export function ensureAdminSchema(db: DatabaseSync): void {
   db.exec(`
@@ -60,6 +61,12 @@ export function ensureAdminSchema(db: DatabaseSync): void {
       value TEXT NOT NULL,
       updated_at INTEGER NOT NULL,
       updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS blocked_email (
+      email TEXT PRIMARY KEY,
+      reason TEXT,
+      blocked_by TEXT,
+      created_at INTEGER NOT NULL
     );
   `);
 }

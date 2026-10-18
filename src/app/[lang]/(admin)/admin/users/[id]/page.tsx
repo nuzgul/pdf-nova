@@ -9,6 +9,7 @@ import { deviceLabel } from '@/lib/auth/devices';
 import { adminPage } from '@/features/admin/server';
 import { Badge, Card, NoAccess, PageHeader, Table, Td } from '@/features/admin/ui';
 import { can } from '@/services/admin/rbac';
+import { isEmailBlocked } from '@/services/admin/blocklist';
 import { getUser } from '@/services/admin/users';
 import { billingSummary } from '@/services/billing/summary';
 
@@ -22,6 +23,9 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
   if (!user) notFound();
   const endpoint = `/api/admin/users/${encodeURIComponent(user.id)}`;
   const self = user.id === admin.userId;
+  const blocked = isEmailBlocked(admin.db, user.email);
+  // Admin team members are removed from the team first (Admin Team page); nobody acts on their own account here.
+  const protectedAccount = self || Boolean(user.adminRole);
   const limits = user.limits;
   const billing = billingSummary(admin.db, user.id);
   const money = (cents: number, currency: string) =>
@@ -85,6 +89,36 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
                   tone="danger"
                 />
               ))}
+            {can(admin.role, 'users.suspend') &&
+              !protectedAccount &&
+              (blocked ? (
+                <ActionButton
+                  endpoint="/api/admin/blocklist"
+                  body={{ action: 'unblock', email: user.email }}
+                  label={t.user.unblockEmail}
+                  confirm={fmt(t.user.unblockEmailConfirm, { email: user.email })}
+                />
+              ) : (
+                <ActionButton
+                  endpoint="/api/admin/blocklist"
+                  body={{ action: 'block', email: user.email }}
+                  label={t.user.blockEmail}
+                  confirm={fmt(t.user.blockEmailConfirm, { email: user.email })}
+                  reason={t.user.suspendReason}
+                  tone="danger"
+                />
+              ))}
+            {can(admin.role, 'users.delete') && !protectedAccount && (
+              <ActionButton
+                endpoint={endpoint}
+                body={{ action: 'delete' }}
+                label={t.user.delete}
+                confirm={fmt(t.user.deleteConfirm, { email: user.email })}
+                reason={t.user.deleteReason}
+                tone="danger"
+                redirectTo="/admin/users"
+              />
+            )}
           </div>
         }
       />
@@ -97,7 +131,8 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
                 <Badge tone="bad">{t.user.account.suspended}</Badge>
               ) : (
                 <Badge tone="ok">{t.user.account.active}</Badge>
-              )}
+              )}{' '}
+              {blocked && <Badge tone="bad">{t.user.emailBlocked}</Badge>}
             </dd>
             <dt className="text-on-surface-variant">{t.user.account.email}</dt>
             <dd>
@@ -144,7 +179,8 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
           </dl>
           {can(admin.role, 'users.plan.grant') && (
             <div className="mt-3 border-t border-hairline pt-3">
-              <p className="mb-2 text-label-md">{t.user.plan.grantTitle}</p>
+              <p className="text-label-md">{t.user.plan.grantTitle}</p>
+              <p className="mb-2 text-label-sm text-on-surface-variant">{t.user.plan.grantHint}</p>
               <ActionForm
                 endpoint={endpoint}
                 base={{ action: 'set-plan' }}

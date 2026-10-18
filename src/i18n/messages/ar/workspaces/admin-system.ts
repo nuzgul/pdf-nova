@@ -52,6 +52,12 @@ const adminSystem: DeepPartial<WorkspaceMessages['admin-system']> = {
       'user.sessions.revoke-all': 'تسجيل الخروج من كل الجلسات',
       // Change plan
       'user.plan.set': 'تغيير الخطة',
+      // Delete account
+      'user.delete': 'حذف الحساب',
+      // Block email
+      'email.block': 'حظر بريد إلكتروني',
+      // Unblock email
+      'email.unblock': 'إلغاء حظر بريد إلكتروني',
       // First Super Admin created
       'team.bootstrap': 'إنشاء أول مشرف عام',
       // Grant admin role

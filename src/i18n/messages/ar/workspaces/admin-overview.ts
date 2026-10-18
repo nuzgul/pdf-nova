@@ -181,8 +181,40 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
     unverified: 'غير موثّق',
     // 2FA on
     twoFactorOn: 'مصادقة 2FA مفعّلة',
-    // Account deletion is self-service and immediate (Account page → Delete account), so there is no queue of deletion requests to review.
-    footnote: 'حذف الحساب ذاتي وفوري (صفحة الحساب ← حذف الحساب)، لذلك لا توجد قائمة طلبات حذف لمراجعتها.',
+    // People can delete their own account (Account page → Delete account). A Super Admin can also delete an account from its page.
+    footnote:
+      'يمكن لأي شخص حذف حسابه بنفسه (صفحة الحساب ← حذف الحساب). ويمكن للمدير الأعلى أيضًا حذف حساب من صفحته.',
+    blocked: {
+      // Blocked emails
+      title: 'عناوين البريد المحظورة',
+      // A blocked address cannot sign up (email or Google/Microsoft/Facebook) and no account can switch to it. Blocking also suspends the account that uses it; unblocking does not reactivate it.
+      intro:
+        'لا يمكن لعنوان محظور إنشاء حساب (بالبريد الإلكتروني أو Google/Microsoft/Facebook)، ولا يمكن لأي حساب التحويل إليه. الحظر يوقف أيضًا الحساب الذي يستخدمه؛ وإلغاء الحظر لا يعيد تفعيله.',
+      // Email to block
+      email: 'البريد الإلكتروني المراد حظره',
+      // Reason (kept in the audit log)
+      reason: 'السبب (يُحفظ في سجل التدقيق)',
+      // Block email
+      submit: 'حظر البريد الإلكتروني',
+      head: [
+        // Email
+        'البريد الإلكتروني',
+        // Reason
+        'السبب',
+        // Blocked by
+        'حظره',
+        // Date
+        'التاريخ',
+        //
+        '',
+      ],
+      // Unblock
+      unblock: 'إلغاء الحظر',
+      // Unblock {email}? It can be used to sign up again (a suspended account stays suspended).
+      unblockConfirm: 'إلغاء حظر {email}؟ يمكن استخدامه لإنشاء حساب من جديد (يبقى الحساب الموقوف موقوفًا).',
+      // No blocked emails.
+      empty: 'لا توجد عناوين محظورة.',
+    },
   },
   user: {
     // Users
@@ -218,6 +250,23 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
       'إيقاف {email}؟ سيُسجَّل خروجه من كل مكان ولن يتمكن من تسجيل الدخول حتى تتم إعادة تفعيله.',
     // Reason (kept in the audit log)
     suspendReason: 'السبب (يُحفظ في سجل التدقيق)',
+    // Block email
+    blockEmail: 'حظر البريد الإلكتروني',
+    // Block {email}? The account is suspended and this address can never sign up again until unblocked.
+    blockEmailConfirm: 'حظر {email}؟ يُوقف الحساب ولن يتمكن هذا العنوان من إنشاء حساب أبدًا حتى يُلغى الحظر.',
+    // Unblock email
+    unblockEmail: 'إلغاء حظر البريد الإلكتروني',
+    // Unblock {email}? The account stays suspended until you reactivate it.
+    unblockEmailConfirm: 'إلغاء حظر {email}؟ يبقى الحساب موقوفًا حتى تعيد تفعيله.',
+    // Email blocked
+    emailBlocked: 'البريد الإلكتروني محظور',
+    // Delete account
+    delete: 'حذف الحساب',
+    // Delete {email} for good? The account, its sessions and sign-in methods are erased; payments stay in Subscriptions for accounting. This cannot be undone.
+    deleteConfirm:
+      'حذف {email} نهائيًا؟ يُمحى الحساب وجلساته وطرق تسجيل دخوله؛ وتبقى المدفوعات في الاشتراكات لأغراض المحاسبة. لا يمكن التراجع عن ذلك.',
+    // Reason (kept in the audit log)
+    deleteReason: 'السبب (يُحفظ في سجل التدقيق)',
     account: {
       // Account
       title: 'الحساب',
@@ -297,8 +346,11 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
       ai30d: 'طلبات الذكاء الاصطناعي (30 يومًا)',
       // Server jobs (30 d)
       jobs30d: 'مهام الخادم (30 يومًا)',
-      // Complimentary plan (Super Admin, audited)
-      grantTitle: 'خطة مجانية (مسؤول أعلى، مع تدقيق)',
+      // Plan: make Pro / Enterprise or back to Free (Super Admin, audited)
+      grantTitle: 'الخطة: الترقية إلى Pro / Enterprise أو العودة إلى Free (مدير أعلى، مُسجَّل في التدقيق)',
+      // This is a free grant, not a payment. Free removes the grant only: a paid Stripe subscription keeps its plan until it is cancelled.
+      grantHint:
+        'هذه منحة مجانية وليست دفعة. اختيار Free يزيل المنحة فقط: يحتفظ اشتراك Stripe المدفوع بخطته حتى يُلغى.',
       // Set plan
       setPlan: 'تعيين الخطة',
       // Change this account's plan? This is a manual grant, not a payment.

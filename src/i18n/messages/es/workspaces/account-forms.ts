@@ -109,6 +109,11 @@ const accountForms: DeepPartial<WorkspaceMessages['account-forms']> = {
     twoFactorNotOn: 'El inicio de sesión de dos factores no está activado.',
     // This account already has a password. Use “{action}” instead.
     passwordAlreadySet: 'Esta cuenta ya tiene una contraseña. Use «{action}» en su lugar.',
+    // This email address cannot be used on PDF NOVA. Contact support if you think this is a mistake.
+    emailBlocked:
+      'Esta dirección de correo electrónico no se puede usar en PDF NOVA. Contacte con el soporte si cree que se trata de un error.',
+    // This account is suspended. Contact support.
+    accountSuspended: 'Esta cuenta está suspendida. Contacte con el soporte.',
     // This request did not come from the site. Reload the page and try again.
     wrongOrigin: 'Esta solicitud no procede del sitio. Recargue la página e inténtelo de nuevo.',
     sessionLimit: {

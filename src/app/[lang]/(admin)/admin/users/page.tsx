@@ -1,10 +1,14 @@
 import { withBasePath } from '@/config/base-path';
 import { localizePath } from '@/i18n/config';
+import { fmt } from '@/i18n/format';
 import Link from '@/i18n/Link';
 import { PLAN_ORDER, PLANS, parsePlanId } from '@/lib/entitlements/plans';
 import { getAdminText } from '@/features/admin/i18n';
 import { adminPage } from '@/features/admin/server';
 import { Badge, Card, NoAccess, PageHeader, Pager, pageParam, Table, Td } from '@/features/admin/ui';
+import { ActionButton, ActionForm } from '@/features/admin/AdminActions';
+import { listBlockedEmails } from '@/services/admin/blocklist';
+import { can } from '@/services/admin/rbac';
 import { searchUsers, USER_STATUSES, type UserStatus } from '@/services/admin/users';
 
 const PAGE_SIZE = 25;
@@ -31,6 +35,8 @@ export default async function AdminUsers({
     page,
     pageSize: PAGE_SIZE,
   });
+  const blocked = listBlockedEmails(admin.db);
+  const canBlock = can(admin.role, 'users.suspend');
   const input = 'rounded-lg border border-outline-variant bg-surface px-2 py-1.5 text-body-sm';
   return (
     <>
@@ -126,6 +132,49 @@ export default async function AdminUsers({
           total={total}
           params={{ q: sp.q, plan, status, from: sp.from }}
         />
+      </Card>
+      <Card title={t.users.blocked.title} className="mt-4">
+        <p className="mb-3 max-w-3xl text-body-sm text-on-surface-variant">{t.users.blocked.intro}</p>
+        {canBlock && (
+          <div className="mb-3">
+            <ActionForm
+              endpoint="/api/admin/blocklist"
+              base={{ action: 'block' }}
+              submit={t.users.blocked.submit}
+              resetOnSuccess
+              fields={[
+                { name: 'email', label: t.users.blocked.email, type: 'email', required: true },
+                { name: 'reason', label: t.users.blocked.reason, type: 'text', required: true },
+              ]}
+            />
+          </div>
+        )}
+        <Table head={t.users.blocked.head} empty={t.users.blocked.empty}>
+          {blocked.map((b) => (
+            <tr key={b.email}>
+              <Td>
+                <bdi>{b.email}</bdi>
+              </Td>
+              <Td className="max-w-80 break-words">
+                <span dir="auto">{b.reason ?? a.ui.none}</span>
+              </Td>
+              <Td>
+                <bdi>{b.blockedBy ?? a.ui.none}</bdi>
+              </Td>
+              <Td className="whitespace-nowrap">{f.date(b.createdAt)}</Td>
+              <Td>
+                {canBlock && (
+                  <ActionButton
+                    endpoint="/api/admin/blocklist"
+                    body={{ action: 'unblock', email: b.email }}
+                    label={t.users.blocked.unblock}
+                    confirm={fmt(t.users.blocked.unblockConfirm, { email: b.email })}
+                  />
+                )}
+              </Td>
+            </tr>
+          ))}
+        </Table>
       </Card>
       <p className="mt-3 text-label-sm text-on-surface-variant">{t.users.footnote}</p>
     </>

@@ -8,6 +8,7 @@ import { twoFactor } from 'better-auth/plugins/two-factor';
 import type { DatabaseSync } from 'node:sqlite';
 import { EntitlementService } from '@/lib/entitlements/service';
 import { parsePlanId } from '@/lib/entitlements/plans';
+import { isEmailBlocked } from '../admin/blocklist';
 import { readSettings } from '../admin/settings';
 import { checkPassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@/lib/auth/password-policy';
 import { type AuthSettings, appPathOf, isAppRedirect, refererOutsideApp, trustedOriginsFor } from './config';
@@ -389,6 +390,13 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
             message: 'New sign-ups are paused for now. Please try again later.',
           });
         const body = (ctx.body ?? {}) as Record<string, unknown>;
+        // Admin blocklist (Users page): a blocked address cannot sign up or become an account's new email. Said up
+        // front for the same reason as above (the user-create hook below also stops first social sign-ins).
+        if (
+          (ctx.path === '/sign-up/email' && isEmailBlocked(db, body.email)) ||
+          (ctx.path === '/change-email' && isEmailBlocked(db, body.newEmail))
+        )
+          throw emailBlocked();
         // Where a link or a sign-in leads must be a page of THIS app, not just this origin: a reset link that
         // redirects to /another-app/?token=… would hand the token to that app. Checked in the body and the
         // query (also every value of a repeated parameter), before Better Auth looks at them.
@@ -532,7 +540,8 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
       user: {
         create: {
           // Admin switch (Settings): new accounts paused. Existing accounts still sign in.
-          before: async () => {
+          before: async (user) => {
+            if (isEmailBlocked(db, user.email)) throw emailBlocked();
             if (!readSettings(db).registrationsOpen)
               throw new APIError('FORBIDDEN', {
                 code: 'REGISTRATIONS_CLOSED',
@@ -588,6 +597,12 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
     },
   } satisfies BetterAuthOptions;
 }
+
+const emailBlocked = () =>
+  new APIError('FORBIDDEN', {
+    code: 'EMAIL_BLOCKED',
+    message: 'This email address cannot be used on PDF NOVA. Contact support if you think this is a mistake.',
+  });
 
 /** @public Exported so the `Auth` type below is not lint-flagged as a type-only use. */
 export function createAuth(settings: AuthSettings, db: DatabaseSync, send?: SendMail) {

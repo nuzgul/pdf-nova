@@ -194,6 +194,22 @@ const adminErrors: DeepPartial<WorkspaceMessages['admin-errors']> = {
     descriptionRequired: 'La description est obligatoire.',
     // Body is required.
     bodyRequired: 'Le corps du texte est obligatoire.',
+    // You cannot delete your own account here. Use Account → Delete account.
+    cannotDeleteSelf:
+      'Vous ne pouvez pas supprimer votre propre compte ici. Utilisez Compte → Supprimer le compte.',
+    // Remove this person from the admin team first.
+    deleteAdminFirst: 'Retirez d’abord cette personne de l’équipe d’administration.',
+    // Give a reason for deleting the account.
+    deleteReason: 'Indiquez un motif pour la suppression du compte.',
+    // This account has a running subscription. Cancel it in Stripe first, then delete the account.
+    deleteHasSubscription:
+      'Ce compte a un abonnement en cours. Annulez-le d’abord dans Stripe, puis supprimez le compte.',
+    // Enter a valid email address.
+    emailInvalid: 'Saisissez une adresse e-mail valide.',
+    // Give a reason for blocking the email.
+    blockReason: 'Indiquez un motif pour le blocage de l’e-mail.',
+    // This email is not blocked.
+    notBlocked: 'Cet e-mail n’est pas bloqué.',
   },
 };
 

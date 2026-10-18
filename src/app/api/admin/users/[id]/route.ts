@@ -1,9 +1,16 @@
 import { adminError } from '@/services/admin/errors';
 import { parsePlanId, PLAN_ORDER } from '@/lib/entitlements/plans';
 import { adminRoute, audit, badRequest, readJson, requirePermission } from '@/services/admin/guard';
-import { getUser, revokeSessions, setSuspended } from '@/services/admin/users';
+import {
+  deleteUser,
+  getUser,
+  hasRunningSubscription,
+  revokeSessions,
+  setSuspended,
+} from '@/services/admin/users';
 import { setGrant } from '@/services/billing/entitlements';
 import { NO_STORE } from '@/services/api/errors';
+import { getAuth } from '@/services/auth/instance';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,7 +18,9 @@ export const dynamic = 'force-dynamic';
 /**
  * POST /api/admin/users/:id  { action, reason?, sessionId?, plan? }
  * suspend / reactivate (users.suspend), revoke-sessions / revoke-session (users.sessions.revoke),
- * set-plan (users.plan.grant — Super Admin, complimentary plan; there is no billing provider yet).
+ * set-plan (users.plan.grant — Super Admin, complimentary plan on top of any paid one),
+ * delete (users.delete — Super Admin: the account, its sessions and sign-in methods, like a self-service deletion;
+ * refused for admins, for yourself and while a Stripe subscription still renews; payments stay for accounting).
  * Every success is audited; refusals by role are audited by the guard.
  */
 export const POST = adminRoute(
@@ -61,6 +70,18 @@ export const POST = adminRoute(
           ref,
           `${target.email}: complimentary ${plan}; effective ${changed?.before} → ${changed?.after} — ${reason}`,
         );
+        break;
+      }
+      case 'delete': {
+        requirePermission(admin, 'users.delete', id);
+        if (id === admin.userId) badRequest('cannotDeleteSelf');
+        if (target.adminRole) badRequest('deleteAdminFirst');
+        if (!reason) badRequest('deleteReason');
+        if (hasRunningSubscription(admin.db, id)) badRequest('deleteHasSubscription');
+        const auth = await getAuth();
+        if (!auth) throw adminError('NOT_CONFIGURED', 'accountsOff');
+        await deleteUser(auth, id);
+        audit(admin, 'user.delete', ref, `${target.email} — ${reason}`);
         break;
       }
       default:

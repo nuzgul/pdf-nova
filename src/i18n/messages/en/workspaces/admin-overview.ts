@@ -112,7 +112,20 @@ const adminOverview = {
     unverified: 'Unverified',
     twoFactorOn: '2FA on',
     footnote:
-      'Account deletion is self-service and immediate (Account page → Delete account), so there is no queue of deletion requests to review.',
+      'People can delete their own account (Account page → Delete account). A Super Admin can also delete an account from its page.',
+    blocked: {
+      title: 'Blocked emails',
+      intro:
+        'A blocked address cannot sign up (email or Google/Microsoft/Facebook) and no account can switch to it. Blocking also suspends the account that uses it; unblocking does not reactivate it.',
+      email: 'Email to block',
+      reason: 'Reason (kept in the audit log)',
+      submit: 'Block email',
+      head: ['Email', 'Reason', 'Blocked by', 'Date', ''],
+      unblock: 'Unblock',
+      unblockConfirm:
+        'Unblock {email}? It can be used to sign up again (a suspended account stays suspended).',
+      empty: 'No blocked emails.',
+    },
   },
   user: {
     back: 'Users',
@@ -131,6 +144,16 @@ const adminOverview = {
     suspend: 'Suspend',
     suspendConfirm: 'Suspend {email}? They are signed out everywhere and cannot sign in until reactivated.',
     suspendReason: 'Reason (kept in the audit log)',
+    blockEmail: 'Block email',
+    blockEmailConfirm:
+      'Block {email}? The account is suspended and this address can never sign up again until unblocked.',
+    unblockEmail: 'Unblock email',
+    unblockEmailConfirm: 'Unblock {email}? The account stays suspended until you reactivate it.',
+    emailBlocked: 'Email blocked',
+    delete: 'Delete account',
+    deleteConfirm:
+      'Delete {email} for good? The account, its sessions and sign-in methods are erased; payments stay in Subscriptions for accounting. This cannot be undone.',
+    deleteReason: 'Reason (kept in the audit log)',
     account: {
       title: 'Account',
       status: 'Status',
@@ -171,7 +194,9 @@ const adminOverview = {
       unlimited: 'Unlimited',
       ai30d: 'AI requests (30 d)',
       jobs30d: 'Server jobs (30 d)',
-      grantTitle: 'Complimentary plan (Super Admin, audited)',
+      grantTitle: 'Plan: make Pro / Enterprise or back to Free (Super Admin, audited)',
+      grantHint:
+        'This is a free grant, not a payment. Free removes the grant only: a paid Stripe subscription keeps its plan until it is cancelled.',
       setPlan: 'Set plan',
       setPlanConfirm: "Change this account's plan? This is a manual grant, not a payment.",
       planField: 'Plan',

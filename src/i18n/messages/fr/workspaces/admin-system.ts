@@ -52,6 +52,12 @@ const adminSystem: DeepPartial<WorkspaceMessages['admin-system']> = {
       'user.sessions.revoke-all': 'Déconnexion de toutes les sessions',
       // Change plan
       'user.plan.set': 'Changement de formule',
+      // Delete account
+      'user.delete': 'Suppression du compte',
+      // Block email
+      'email.block': 'Blocage d’e-mail',
+      // Unblock email
+      'email.unblock': 'Déblocage d’e-mail',
       // First Super Admin created
       'team.bootstrap': 'Premier Super Admin créé',
       // Grant admin role

@@ -2,6 +2,7 @@ import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
 import { parsePlanId, PLAN_ORDER, PLANS, type PlanId } from '@/lib/entitlements/plans';
 import { describeDevice, describeIp } from '@/lib/auth/devices';
+import type { Auth } from '@/services/auth/auth';
 import { isAdminRole, type AdminRole } from './rbac';
 
 /**
@@ -150,6 +151,30 @@ export function setSuspended(db: DatabaseSync, id: string, suspended: boolean): 
     .run(suspended ? 1 : 0, new Date().toISOString(), id);
   if (suspended) db.prepare('DELETE FROM session WHERE userId = ?').run(id);
   return done.changes > 0;
+}
+
+/** Whether a Stripe subscription of this user will still renew (deleting the account would not stop it). */
+export function hasRunningSubscription(db: DatabaseSync, userId: string): boolean {
+  try {
+    return !!db
+      .prepare(
+        `SELECT 1 FROM billing_subscription WHERE user_id = ? AND cancel_at_period_end = 0
+         AND status IN ('active', 'trialing', 'past_due', 'unpaid', 'incomplete')`,
+      )
+      .get(userId);
+  } catch {
+    return false; // billing tables not created
+  }
+}
+
+/**
+ * Deletes an account the way a self-service deletion does (Better Auth's internal adapter: sessions, sign-in
+ * methods, the user row; app tables cascade or keep anonymised rows — payments, tickets — by foreign key).
+ */
+export async function deleteUser(auth: Auth, userId: string): Promise<void> {
+  const internal = (await auth.$context).internalAdapter;
+  await internal.deleteUser(userId);
+  await internal.deleteUserSessions(userId);
 }
 
 /** Ends one session of this user (IDOR-safe: the session must belong to `userId`), or all of them. */

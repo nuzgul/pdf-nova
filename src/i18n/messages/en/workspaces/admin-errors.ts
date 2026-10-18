@@ -99,6 +99,14 @@ const adminErrors = {
     titleRequired: 'Title is required.',
     descriptionRequired: 'Description is required.',
     bodyRequired: 'Body is required.',
+    cannotDeleteSelf: 'You cannot delete your own account here. Use Account → Delete account.',
+    deleteAdminFirst: 'Remove this person from the admin team first.',
+    deleteReason: 'Give a reason for deleting the account.',
+    deleteHasSubscription:
+      'This account has a running subscription. Cancel it in Stripe first, then delete the account.',
+    emailInvalid: 'Enter a valid email address.',
+    blockReason: 'Give a reason for blocking the email.',
+    notBlocked: 'This email is not blocked.',
   },
 };
 

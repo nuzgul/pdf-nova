@@ -174,9 +174,41 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
     unverified: 'Non vérifié',
     // 2FA on
     twoFactorOn: '2FA activée',
-    // Account deletion is self-service and immediate (Account page → Delete account), so there is no queue of deletion requests to review.
+    // People can delete their own account (Account page → Delete account). A Super Admin can also delete an account from its page.
     footnote:
-      'La suppression de compte est en libre-service et immédiate (page Compte → Supprimer le compte) : il n’y a donc aucune file de demandes de suppression à examiner.',
+      'Chacun peut supprimer son propre compte (page Compte → Supprimer le compte). Un super administrateur peut aussi supprimer un compte depuis sa page.',
+    blocked: {
+      // Blocked emails
+      title: 'E-mails bloqués',
+      // A blocked address cannot sign up (email or Google/Microsoft/Facebook) and no account can switch to it. Blocking also suspends the account that uses it; unblocking does not reactivate it.
+      intro:
+        'Une adresse bloquée ne peut pas s’inscrire (par e-mail ou Google/Microsoft/Facebook) et aucun compte ne peut passer à cette adresse. Le blocage suspend aussi le compte qui l’utilise ; le déblocage ne le réactive pas.',
+      // Email to block
+      email: 'E-mail à bloquer',
+      // Reason (kept in the audit log)
+      reason: 'Motif (conservé dans le journal d’audit)',
+      // Block email
+      submit: 'Bloquer l’e-mail',
+      head: [
+        // Email
+        'E-mail',
+        // Reason
+        'Motif',
+        // Blocked by
+        'Bloqué par',
+        // Date
+        'Date',
+        //
+        '',
+      ],
+      // Unblock
+      unblock: 'Débloquer',
+      // Unblock {email}? It can be used to sign up again (a suspended account stays suspended).
+      unblockConfirm:
+        'Débloquer {email} ? Cette adresse pourra de nouveau servir à s’inscrire (un compte suspendu reste suspendu).',
+      // No blocked emails.
+      empty: 'Aucun e-mail bloqué.',
+    },
   },
   user: {
     // Users
@@ -204,6 +236,24 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
       'Suspendre {email} ? Le compte est déconnecté partout et ne peut plus se connecter tant qu’il n’est pas réactivé.',
     // Reason (kept in the audit log)
     suspendReason: 'Motif (conservé dans le journal d’audit)',
+    // Block email
+    blockEmail: 'Bloquer l’e-mail',
+    // Block {email}? The account is suspended and this address can never sign up again until unblocked.
+    blockEmailConfirm:
+      'Bloquer {email} ? Le compte est suspendu et cette adresse ne pourra plus jamais s’inscrire tant qu’elle n’est pas débloquée.',
+    // Unblock email
+    unblockEmail: 'Débloquer l’e-mail',
+    // Unblock {email}? The account stays suspended until you reactivate it.
+    unblockEmailConfirm: 'Débloquer {email} ? Le compte reste suspendu jusqu’à ce que vous le réactiviez.',
+    // Email blocked
+    emailBlocked: 'E-mail bloqué',
+    // Delete account
+    delete: 'Supprimer le compte',
+    // Delete {email} for good? The account, its sessions and sign-in methods are erased; payments stay in Subscriptions for accounting. This cannot be undone.
+    deleteConfirm:
+      'Supprimer définitivement {email} ? Le compte, ses sessions et ses moyens de connexion sont effacés ; les paiements restent dans Abonnements pour la comptabilité. Cette action est irréversible.',
+    // Reason (kept in the audit log)
+    deleteReason: 'Motif (conservé dans le journal d’audit)',
     account: {
       // Account
       title: 'Compte',
@@ -275,8 +325,11 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
       ai30d: 'Requêtes IA (30 j)',
       // Server jobs (30 d)
       jobs30d: 'Tâches serveur (30 j)',
-      // Complimentary plan (Super Admin, audited)
-      grantTitle: 'Offre gratuite (Super Admin, auditée)',
+      // Plan: make Pro / Enterprise or back to Free (Super Admin, audited)
+      grantTitle: 'Offre : passer en Pro / Enterprise ou revenir à Free (super administrateur, audité)',
+      // This is a free grant, not a payment. Free removes the grant only: a paid Stripe subscription keeps its plan until it is cancelled.
+      grantHint:
+        'Il s’agit d’une offre gratuite, pas d’un paiement. Free retire seulement l’offre gratuite : un abonnement Stripe payé garde son offre jusqu’à son annulation.',
       // Set plan
       setPlan: 'Définir l’offre',
       // Change this account's plan? This is a manual grant, not a payment.

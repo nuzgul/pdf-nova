@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
 import { withBasePath } from '@/config/base-path';
-import { useI18n } from '@/i18n/client';
+import { useI18n, useLocalePath } from '@/i18n/client';
 import { errorText, type ErrorParams } from '@/i18n/errors';
 import { fmt } from '@/i18n/format';
 import en from '@/i18n/messages/en/workspaces/admin';
@@ -61,6 +61,7 @@ export function ActionButton({
   confirm,
   reason,
   tone = 'neutral',
+  redirectTo,
 }: {
   endpoint: string;
   body: Record<string, unknown>;
@@ -70,8 +71,11 @@ export function ActionButton({
   /** Ask for a reason (sent as `reason`). */
   reason?: string;
   tone?: 'danger' | 'primary' | 'neutral';
+  /** Locale-free page to open after success (e.g. the list, once the item is deleted) instead of refreshing. */
+  redirectTo?: string;
 }) {
   const router = useRouter();
+  const localePath = useLocalePath();
   const t = useWorkspaceMessages('admin', en).actions;
   const failureText = useFailureText();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -87,6 +91,7 @@ export function ActionButton({
     if (failure) return setError(failureText(failure));
     dialog.current?.close();
     setWhy('');
+    if (redirectTo) router.push(localePath(redirectTo));
     router.refresh();
   }
 

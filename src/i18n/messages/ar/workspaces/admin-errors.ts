@@ -192,6 +192,20 @@ const adminErrors: DeepPartial<WorkspaceMessages['admin-errors']> = {
     descriptionRequired: 'الوصف مطلوب.',
     // Body is required.
     bodyRequired: 'النص مطلوب.',
+    // You cannot delete your own account here. Use Account → Delete account.
+    cannotDeleteSelf: 'لا يمكنك حذف حسابك من هنا. استخدم الحساب ← حذف الحساب.',
+    // Remove this person from the admin team first.
+    deleteAdminFirst: 'أزل هذا الشخص من فريق الإدارة أولًا.',
+    // Give a reason for deleting the account.
+    deleteReason: 'اذكر سبب حذف الحساب.',
+    // This account has a running subscription. Cancel it in Stripe first, then delete the account.
+    deleteHasSubscription: 'لدى هذا الحساب اشتراك جارٍ. ألغِه في Stripe أولًا، ثم احذف الحساب.',
+    // Enter a valid email address.
+    emailInvalid: 'أدخل عنوان بريد إلكتروني صالحًا.',
+    // Give a reason for blocking the email.
+    blockReason: 'اذكر سبب حظر البريد الإلكتروني.',
+    // This email is not blocked.
+    notBlocked: 'هذا البريد الإلكتروني غير محظور.',
   },
 };
 

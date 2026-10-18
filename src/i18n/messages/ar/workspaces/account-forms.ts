@@ -108,6 +108,11 @@ const accountForms: DeepPartial<WorkspaceMessages['account-forms']> = {
     twoFactorNotOn: 'تسجيل الدخول بخطوتين غير مفعّل.',
     // This account already has a password. Use “{action}” instead.
     passwordAlreadySet: 'لهذا الحساب كلمة مرور بالفعل. استخدم «{action}» بدلًا من ذلك.',
+    // This email address cannot be used on PDF NOVA. Contact support if you think this is a mistake.
+    emailBlocked:
+      'لا يمكن استخدام عنوان البريد الإلكتروني هذا على PDF NOVA. تواصل مع الدعم إذا كنت تعتقد أن هذا خطأ.',
+    // This account is suspended. Contact support.
+    accountSuspended: 'هذا الحساب موقوف. تواصل مع الدعم.',
     // This request did not come from the site. Reload the page and try again.
     wrongOrigin: 'لم يصدر هذا الطلب من الموقع. أعد تحميل الصفحة وحاول مرة أخرى.',
     sessionLimit: {

@@ -85,6 +85,11 @@ const accountForms = {
     twoFactorNotOn: 'Two-factor sign-in is not on.',
     /** {action} is the name of the "Change password" button. */
     passwordAlreadySet: 'This account already has a password. Use “{action}” instead.',
+    /** Sign-up or email change with an address an admin blocked. */
+    emailBlocked:
+      'This email address cannot be used on PDF NOVA. Contact support if you think this is a mistake.',
+    /** Sign-in to an account an admin suspended. */
+    accountSuspended: 'This account is suspended. Contact support.',
     wrongOrigin: 'This request did not come from the site. Reload the page and try again.',
     /** {count} is the number of active sessions the plan allows. */
     sessionLimit: {
