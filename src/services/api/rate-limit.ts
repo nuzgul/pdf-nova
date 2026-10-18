@@ -1,6 +1,7 @@
 import 'server-only';
 import { isIP } from 'node:net';
 import { getServerEnv } from '@/lib/env';
+import { recordSecurityEvent } from '@/services/security/events';
 import { ApiError } from './errors';
 
 /**
@@ -20,7 +21,7 @@ export type RateLimitBucket =
 
 /**
  * `auth` is the coarse per-IP cap on /api/auth; Better Auth adds finer per-endpoint limits (sign-in, sign-up…).
- * `support` covers every /api/support call; new tickets have a stricter 10-minute limit (services/support/spam.ts).
+ * `support` covers every /api/support call; new tickets have a stricter 10-minute limit (services/support/request.ts).
  */
 const DEFAULT_PER_MINUTE: Record<RateLimitBucket, number> = {
   convert: 6,
@@ -100,6 +101,8 @@ export function assertRateLimit(request: Request, bucket: RateLimitBucket, now =
     return;
   }
   const seconds = Math.ceil((window.resetAt - now) / 1000);
+  // Once per client and window, so a flood counts as one event rather than thousands.
+  if (window.count++ === limit) recordSecurityEvent('rate_limited');
   throw new ApiError(
     'RATE_LIMITED',
     'api.rateLimited',

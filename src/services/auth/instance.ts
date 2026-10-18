@@ -10,6 +10,7 @@ import { type AuthSettings, type AuthStatus, publicAuthInfo, resolveAuthSettings
 import { openAuthDatabase } from './database';
 import { type SendMail, createSmtpSender } from './mailer';
 import { ensureAdminSchema } from '../admin/schema';
+import { ensureSecurityEventSchema } from '../security/schema';
 import { ensureBillingSchema } from '../billing/schema';
 import { ensureSupportSchema } from '../support/schema';
 import { ensureAdsSchema } from '../ads/ads';
@@ -44,6 +45,7 @@ export async function createMigratedAuth(
   ensureAdsSchema(db);
   ensureContentSchema(db);
   ensureAnalyticsSchema(db);
+  ensureSecurityEventSchema(db);
   return betterAuth(options);
 }
 
