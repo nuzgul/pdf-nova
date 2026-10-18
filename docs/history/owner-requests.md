@@ -2183,3 +2183,11 @@ Full report and status per finding: docs/SECURITY.md.
 
 Read-only. Report: docs/audit/2026-10-18-product-security-growth-audit.md (branch
 `claude/pdf-nova-audit-strategy-254478`). No P0; first build = Pro offer + AI budget, with billing reliability.
+
+## 2026-10-19 — Website ads: "do all that urself"
+
+> "does my website run ads, i wanna rund ads on my website and ern , what do i need ?" → "do all that urself"
+
+AdSense review still pending. Created the 4 display ad units, saved them in Admin → Advertising (Off), switched
+AdSense auto ads off (owner OK). Consent message waits for approval; payment details are owner-only.
+See docs/HANDOFF.md top.
