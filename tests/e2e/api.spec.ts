@@ -19,11 +19,6 @@ test('cloud routes answer NOT_CONFIGURED without credentials', async ({ request 
   });
   expect(convert.status()).toBe(503);
   expect((await convert.json()).error.code).toBe('NOT_CONFIGURED');
-
-  const ocr = await request.post('/api/process/ocr', {
-    multipart: { file: { name: 'a.pdf', mimeType: 'application/pdf', buffer: pdf } },
-  });
-  expect(ocr.status()).toBe(503);
 });
 
 test('AI routes answer NOT_CONFIGURED without a key', async ({ request }) => {
@@ -46,13 +41,13 @@ test('invalid requests get a typed 400', async ({ request }) => {
   const res = await request.post('/api/convert?tool=merge-pdf', { multipart: { file: 'x' } });
   expect(res.status()).toBe(400);
   expect((await res.json()).error.code).toBe('BAD_REQUEST');
-  expect((await request.post('/api/process/format-disk')).status()).toBe(400);
+  expect((await request.post('/api/convert?tool=format-disk')).status()).toBe(400);
 });
 
 test('conversion routes limit each client address with 429 and Retry-After', async ({ request }) => {
   // The proxy appends the client address as the last X-Forwarded-For entry; earlier ones are ignored.
   const post = (ip: string) =>
-    request.post('/api/process/ocr', { headers: { 'X-Forwarded-For': `198.51.100.1, ${ip}` } });
+    request.post('/api/convert?tool=word-to-pdf', { headers: { 'X-Forwarded-For': `198.51.100.1, ${ip}` } });
   let res = await post('203.0.113.50');
   for (let i = 0; i < 100 && res.status() !== 429; i++) res = await post('203.0.113.50');
   expect(res.status()).toBe(429);

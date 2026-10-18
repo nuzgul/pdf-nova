@@ -14,9 +14,6 @@ export interface ServerEnv {
   CLOUDCONVERT_API_KEY?: string;
   /** Path to a LibreOffice `soffice` binary on this server (Office → PDF). */
   LIBREOFFICE_PATH?: string;
-  // OCR / encryption / repair worker (qpdf, ocrmypdf, …)
-  PROCESSING_SERVICE_URL?: string;
-  PROCESSING_SERVICE_TOKEN?: string;
   // Certificate-based signing
   SIGNING_SERVICE_URL?: string;
   // AI
@@ -111,8 +108,6 @@ export function getServerEnv(): ServerEnv {
     GOTENBERG_URL: read('GOTENBERG_URL'),
     CLOUDCONVERT_API_KEY: read('CLOUDCONVERT_API_KEY'),
     LIBREOFFICE_PATH: read('LIBREOFFICE_PATH'),
-    PROCESSING_SERVICE_URL: read('PROCESSING_SERVICE_URL'),
-    PROCESSING_SERVICE_TOKEN: read('PROCESSING_SERVICE_TOKEN'),
     SIGNING_SERVICE_URL: read('SIGNING_SERVICE_URL'),
     ANTHROPIC_API_KEY: read('ANTHROPIC_API_KEY'),
     AI_MODEL: read('AI_MODEL'),

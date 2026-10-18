@@ -21,7 +21,7 @@ export type ProcessingMode = 'local' | 'cloud' | 'hybrid';
 type ToolStatus = 'live' | 'needs-backend' | 'planned';
 
 /** Backend capability a cloud/hybrid tool depends on (matches services/* providers). */
-export type BackendCapability = 'conversion' | 'ai' | 'ocr' | 'pdf-security' | 'repair' | 'signing';
+export type BackendCapability = 'conversion' | 'ai' | 'signing';
 
 /** Client workspace component that renders the tool (see features/tools/workspaces.tsx). */
 export type WorkspaceKey =
@@ -55,7 +55,6 @@ export type WorkspaceKey =
   | 'fill-form'
   | 'repair'
   | 'cloud-convert'
-  | 'cloud-process'
   | 'ai'
   | 'unavailable';
 

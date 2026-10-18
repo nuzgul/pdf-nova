@@ -27,7 +27,6 @@ const BORROWED: Partial<Record<WorkspaceKey, string[]>> = {
   'form-builder': ['editor.stage', 'editor.pages', 'editor.tools', 'editor.toolbar'],
   // The cloud tools share the upload notice, the "plan needed" notice and the file summary (CloudShared).
   'cloud-convert': ['cloud-shared'],
-  'cloud-process': ['cloud-shared'],
   ai: ['cloud-shared'],
   translate: ['cloud-shared'],
   // The PDF converters share the strings of the `pdf-convert` namespace.

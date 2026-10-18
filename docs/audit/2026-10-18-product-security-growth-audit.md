@@ -11,8 +11,8 @@ Read-only audit. No code, database, server or configuration was changed.
 | Competitors | Public pages of iLovePDF, PDF24, Adobe Acrobat online, plus secondary sources for Smallpdf (its own pages did not render) |
 | **Not accessed** | Server `.env`, live database, real usage/revenue numbers, Stripe dashboard, Apache/Docker logs, Search Console. `npm audit` was not run (no packages installed in the audit worktree). Nothing was tested at runtime |
 
-After the snapshot another session deployed `5114aa1`, which removes the unused `/api/process` route. Findings
-below that mention it are therefore already obsolete.
+After the snapshot another session deployed `5114aa1`, which removes the unused `/api/process` route and the
+Health "processing" row. Findings below that mention either are therefore already obsolete.
 
 **Classification used:** CONFIRMED = seen in code with a clear path; LIKELY = code points to it, needs a runtime
 check; MISSING = a capability that does not exist; VERIFIED = an existing control that works as intended in code.

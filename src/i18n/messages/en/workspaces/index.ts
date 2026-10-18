@@ -11,7 +11,6 @@ import adminSupport from './admin-support';
 import adminSystem from './admin-system';
 import ai from './ai';
 import cloudConvert from './cloud-convert';
-import cloudProcess from './cloud-process';
 import cloudShared from './cloud-shared';
 import compare from './compare';
 import compress from './compress';
@@ -69,7 +68,6 @@ const workspaces = {
   'admin-system': adminSystem,
   ai,
   'cloud-convert': cloudConvert,
-  'cloud-process': cloudProcess,
   'cloud-shared': cloudShared,
   compare,
   compress,

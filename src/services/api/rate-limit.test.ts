@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { POST as aiPost } from '@/app/api/ai/route';
 import { POST as translatePost } from '@/app/api/ai/translate/route';
 import { POST as convertPost } from '@/app/api/convert/route';
-import { POST as processPost } from '@/app/api/process/[operation]/route';
 import { ApiError } from './errors';
 import { assertRateLimit, clientAddress } from './rate-limit';
 
@@ -117,7 +116,6 @@ describe('API routes', () => {
     vi.stubEnv('RATE_LIMIT_AI_PER_MINUTE', '1');
     const routes: [string, (request: Request) => Promise<Response>][] = [
       ['/api/convert?tool=word-to-pdf', (r) => convertPost(r)],
-      ['/api/process/ocr', (r) => processPost(r, { params: Promise.resolve({ operation: 'ocr' }) })],
       ['/api/ai', (r) => aiPost(r)],
       ['/api/ai/translate', (r) => translatePost(r)],
     ];

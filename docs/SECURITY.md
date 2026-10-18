@@ -23,7 +23,7 @@ not yet checked on the live site), **Not fixed**, **Needs external configuration
 Next.js 16 app (standalone, non-root, read-only container on 127.0.0.1:3107) behind Apache (TLS, HTTP/2) on the
 shared OVH VPS, plus a Gotenberg container on an internal network without internet. Accounts: Better Auth 1.7 on
 node:sqlite (`auth_data` volume). Most PDF tools run in the browser; only these routes take user content on the
-server: `/api/convert` (Gotenberg), `/api/process` (worker, not deployed), `/api/ai`, `/api/ai/translate`, support
+server: `/api/convert` (Gotenberg), `/api/ai`, `/api/ai/translate`, support
 tickets/attachments, Better Auth `/api/auth/*`, account/admin/billing JSON routes, analytics/ads beacons.
 
 ## 3. Findings and status
@@ -52,7 +52,7 @@ against a production build or dev server; "verified live" means checked on pdf-n
 | 17  | Preview-exit redirect built from a `//…` Referer path                                                                                                   | Low                | Fixed                                                                                                                                                                                                                                                  |
 | 18  | Webhook duplicate deliveries could both send "subscription started" mails                                                                               | Low                | Fixed and verified (unit): atomic event claim                                                                                                                                                                                                          |
 | 19  | Client-sent `X-Forwarded-Host` passes through Apache (redirects checked live: all relative, not exploitable)                                            | Low                | Fixed live (2026-10-18 15:57 UTC): `RequestHeader unset X-Forwarded-Host/-Server early` in the vhost                                                                                                                                                   |
-| 20  | One 110 MB body cap for every route                                                                                                                     | Low                | Implemented live: 10 MB default, 110 MB on `/api/convert                                                                                                                                                                                               | process` (config valid; the app refuses oversized bodies first on every route tried, so the Apache cap is a backstop not observed directly) |
+| 20  | One 110 MB body cap for every route                                                                                                                     | Low                | Implemented live: 10 MB default, 110 MB on `/api/convert` (config valid; the app refuses oversized bodies first on every route tried, so the Apache cap is a backstop not observed directly)                                                           |
 | 21  | `Server: Apache/2.4.68 (Debian)` banner                                                                                                                 | Low                | Fixed live: `ServerTokens Prod`, `ServerSignature Off` (server-wide; header now `Server: Apache`)                                                                                                                                                      |
 | 22  | CSP `script-src 'unsafe-inline'` (static pages cannot use nonces)                                                                                       | Low                | Not fixed (documented trade-off)                                                                                                                                                                                                                       |
 | 23  | Dev-only advisories (braces/micromatch via tailwindcss-v3 and eslint-config-next; postcss-selector-parser)                                              | Low                | Not fixed (not in the production image; `npm audit fix --force` would break the design tooling)                                                                                                                                                        |
@@ -104,8 +104,8 @@ object; support attachments without IDOR; secrets only in the server `.env`, non
 
 - One shared reader (`readUpload`): byte-counted while reading (chunked uploads without Content-Length are capped
   too), plan limit capped at 100 MB in memory, extension + magic-byte check, sanitized names never sent to the
-  converter or written to disk. Apache caps bodies at 10 MB everywhere and 110 MB on `/api/convert|process`.
-- Concurrency (`src/services/api/capacity.ts`): at most 3 conversions, 2 processing jobs, 4 AI calls at a time per
+  converter or written to disk. Apache caps bodies at 10 MB everywhere and 110 MB on `/api/convert`.
+- Concurrency (`src/services/api/capacity.ts`): at most 3 conversions and 4 AI calls at a time per
   app process; more → 503 `SERVER_BUSY` + `Retry-After: 30`, counted as `capacity_full`.
 - Gotenberg: no network (internal Docker network + deny list for http/ws/ftp), no local files outside its own
   `/tmp` job folder, JavaScript off, 90 s timeout, queue 8, 2 GB / 1 CPU / 256 pids, all capabilities dropped.

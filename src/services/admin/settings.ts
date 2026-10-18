@@ -15,7 +15,7 @@ export interface SiteSettings {
   registrationsOpen: boolean;
   /** Emergency switch for every AI tool (the /api/ai routes answer "temporarily unavailable"). */
   aiEnabled: boolean;
-  /** Server conversions and processing (/api/convert, /api/process). Browser tools are not affected. */
+  /** Server conversions (/api/convert). Browser tools are not affected. */
   serverProcessingEnabled: boolean;
   /** Fair-use cap: AI requests per signed-in user per UTC day, on top of the plan. null = plan only. */
   aiDailyCapPerUser: number | null;
