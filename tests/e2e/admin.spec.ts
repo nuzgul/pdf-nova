@@ -139,8 +139,10 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
   // Users: server-side search, then suspend with a reason → the customer is signed out and cannot sign in.
   await page.goto(BASE + `/admin/users?q=${encodeURIComponent(customerEmail)}`);
   await page.getByRole('link', { name: customerEmail }).click();
+  // The list rows have the same buttons: wait for the user page.
+  await page.waitForURL(/\/admin\/users\/[^/?]+$/);
   await page.getByRole('button', { name: 'Suspend' }).click();
-  const reasonBox = page.getByRole('textbox', { name: 'Reason (kept in the audit log)' });
+  const reasonBox = page.getByRole('dialog').getByRole('textbox', { name: 'Reason (kept in the audit log)' });
   await reasonBox.fill('e2e test');
   await page.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.getByRole('button', { name: 'Reactivate' })).toBeVisible();
@@ -165,7 +167,11 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
   await expect(
     customer.getByRole('alert').filter({ hasText: 'Merge is down for e2e maintenance.' }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Bring back online' }).click();
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: '/merge-pdf' })
+    .getByRole('button', { name: 'Bring back online' })
+    .click();
   await page.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.getByText('Merge is down for e2e maintenance.')).toHaveCount(0);
 
@@ -178,6 +184,8 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
   // Block the customer's email (account suspended, sign-up refused), then delete the account for good.
   await page.goto(BASE + `/admin/users?q=${encodeURIComponent(customerEmail)}`);
   await page.getByRole('link', { name: customerEmail }).click();
+  // The list rows have the same buttons: wait for the user page.
+  await page.waitForURL(/\/admin\/users\/[^/?]+$/);
   await page.getByRole('button', { name: 'Block email' }).click();
   await reasonBox.fill('e2e block');
   await page.getByRole('button', { name: 'Confirm' }).click();

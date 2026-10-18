@@ -18,19 +18,29 @@ const MAINTENANCE = 'Under maintenance — we’ll be back soon with cooler feat
 test('tool rows deactivate and activate a tool for visitors', async ({ page, browser }) => {
   test.setTimeout(150_000);
   await becomeAdmin(page, unique('admin-rows-tools'));
+  // Start from an active tool even if an earlier run stopped half-way (the e2e database is reused).
+  sql((db) =>
+    db
+      .prepare(
+        `UPDATE site_setting SET value = json_remove(value, '$."rotate-pdf"') WHERE key = 'disabledTools'`,
+      )
+      .run(),
+  );
   const visitor = await (await browser.newContext()).newPage();
   const html = async (path: string) => (await visitor.request.get(BASE + path)).text();
 
+  const robots = async (path: string) => (await html(path)).match(/<meta name="robots"[^>]*>/)?.[0] ?? null;
+  const robotsBefore = await robots('/rotate-pdf');
   await page.goto(BASE + '/admin/tools');
   const row = page.getByRole('row').filter({ hasText: '/rotate-pdf' });
   await confirmAction(page, 'Deactivate', { within: row });
   await expect(row.getByRole('button', { name: 'Activate', exact: true })).toBeVisible();
-  expect(setting('disabledTools')).toEqual({ 'rotate-pdf': '' });
+  expect(setting('disabledTools')).toHaveProperty(['rotate-pdf'], '');
 
   // Server-rendered: the HTML itself carries the message (no workspace), in the page language; still indexable.
   await expect.poll(() => html('/rotate-pdf'), { timeout: 20_000 }).toContain(MAINTENANCE);
   await expect.poll(() => html('/fr/rotate-pdf')).toContain('En maintenance — nous revenons bientôt');
-  expect(await html('/rotate-pdf')).not.toMatch(/<meta name="robots" content="noindex/);
+  expect(await robots('/rotate-pdf')).toBe(robotsBefore);
   await visitor.goto(BASE + '/rotate-pdf');
   await expect(visitor.getByTestId('tool-maintenance')).toContainText(MAINTENANCE);
   await expect(visitor.getByRole('button', { name: /Choose (a )?files?/ })).toHaveCount(0);
@@ -40,7 +50,7 @@ test('tool rows deactivate and activate a tool for visitors', async ({ page, bro
 
   await confirmAction(page, 'Activate', { within: row });
   await expect(row.getByRole('button', { name: 'Deactivate', exact: true })).toBeVisible();
-  expect(setting('disabledTools')).toEqual({});
+  expect(setting('disabledTools')).not.toHaveProperty(['rotate-pdf']);
   await expect.poll(() => html('/rotate-pdf'), { timeout: 20_000 }).not.toContain(MAINTENANCE);
 
   await page.goto(BASE + '/admin/audit');
@@ -64,7 +74,8 @@ test('user rows suspend, block and delete; never your own row', async ({ page, b
   await expect(own.getByRole('button')).toHaveCount(0);
 
   await page.goto(BASE + `/admin/users?q=${encodeURIComponent(customerEmail)}`);
-  const row = page.getByRole('row').filter({ hasText: customerEmail });
+  // The first table lists accounts (the Blocked emails table below may list the same address).
+  const row = page.getByRole('table').first().getByRole('row').filter({ hasText: customerEmail });
   await confirmAction(page, 'Suspend', { within: row, reason: 'e2e row suspend' });
   await expect(row.getByText('Suspended', { exact: true })).toBeVisible();
   await confirmAction(page, 'Reactivate', { within: row });

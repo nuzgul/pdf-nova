@@ -1,5 +1,33 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-18 04:20 (Paris): ADMIN — ACTIONS COLUMN ON EVERY TABLE — BUILT, NOT DEPLOYED
+
+Owner (screenshots of PDF Tools + Users): per-row buttons, old controls kept. Branch `claude/elegant-lewin-6c8a80`
+(merged with live `192ecf1`).
+- **PDF Tools**: Actions → **Deactivate / Activate** (`tools.write` = Super Admin + Admin; audited
+  `setting.disabledTools`). Stored as `disabledTools[slug] = ''` (empty note = default text). Visitors: the tool
+  page (ISR) is **regenerated on toggle** (`revalidatePath` for the 6 languages in /api/admin/settings) and renders
+  `ToolMaintenance` instead of the workspace — "Under maintenance — we’ll be back soon with cooler features" in
+  en/fr/es/de/it/ar (`client.workspace.maintenance.title`) + the admin's optional note; page stays 200, indexable,
+  same text/FAQ. APIs refuse via `assertToolOpen` (English text `TOOL_MAINTENANCE`). Runtime `/api/tool-status`
+  check kept for pages cached before a toggle. The old "Maintenance" card stays (note now optional).
+- **Users**: Actions → Suspend/Reactivate, Block/Unblock email, Delete account — the user page's buttons, now one
+  component `features/admin/UserActions.tsx` (same RBAC, confirmation + reason dialogs). Hidden on your own row and
+  on admin-team rows; the API also refuses suspending the **last usable Super Admin** (`isLastSuperAdmin`, team.ts).
+- **Other tables**: Support (Open, Close/Reopen), Subscriptions (Open customer), Blog (Edit + Publish/Unpublish),
+  SEO pages / Team / Payments (Refund) / Blocked emails / AI prices: existing last column now titled "Actions".
+  Read-only report tables (analytics, audit, jobs, health, events, payouts, catalogue) have no row actions: none added.
+- Texts en/fr/ar (`admin.ui.actions/open`, `admin-ops.tools.rowActions`). Tests: unit `row-actions.test.ts` (API
+  refusal via assertToolOpen, RBAC, last Super Admin); e2e `admin-row-actions.spec.ts` 2/2, admin.spec 2/2,
+  admin-audit 1/1, merge 2/2; typecheck, lint, unit 1146 pass; `npm run build` ok (tool pages still ISR).
+  E2E fixes: admin.spec waits for the user page (list rows now have the same buttons), scopes the reason box to
+  the open dialog and the "Bring back online" button to its tool; admin-audit polls the AI price setting.
+  Known flakes (not fixed): support.test.ts key-tamper test fails 1/64 (key already ends in 'A'); "database is
+  locked" on sign-up under parallel e2e load.
+
+**When the owner says proceed / deploy:** `git fetch`, merge `origin/claude/inspiring-galileo-9g9wm8`, message the
+active sessions (ListAgents), usual backups (code, image, DB), upload, rebuild. No DB change. Rollback = retag image.
+
 ## ▶ 2026-10-18 04:00 (Paris): ANALYTICS — DATA-CENTER / CRAWLER NETWORKS NOT COUNTED — LIVE
 
 Owner wanted honest numbers after unknown guest rows in Visitor Logs (e.g. `2607:f8b0:400d:c05::11`, a Google mail
