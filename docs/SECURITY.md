@@ -10,7 +10,7 @@ not yet checked on the live site), **Not fixed**, **Needs external configuration
 ## 1. Restore point and rollback
 
 - Git: tag `restore/before-security-hardening-20261018` = `c7877c8` (the live branch before this round; live was
-  later moved to `68f936c` by the analytics session, which this branch has merged).
+  later moved to `2f5410b` by other sessions; this branch has merged it).
 - Server (taken at deploy time, same convention as every release): code tarball
   `/root/pdf-nova-code-before-security-<stamp>.tgz`, image `pdf-nova-app:before-security-<stamp>`, accounts DB
   `/root/auth-before-security-<stamp>.sqlite` (`VACUUM INTO`, integrity checked).
@@ -29,31 +29,62 @@ tickets/attachments, Better Auth `/api/auth/*`, account/admin/billing JSON route
 
 ## 3. Findings and status
 
-See section 9 for the full table. Summary of what this round changed:
+Statuses as of 2026-10-18, branch `claude/pdf-nova-security-hardening-474126` (**not deployed yet**: "verified"
+means unit/e2e tests or a local run against a production build or dev server, not the live site).
 
-| #   | Finding                                                                                                                                                                                | Severity                                                  | Status                                            |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
-| 1   | Next.js 16.3.6: ISR/SSG cache poisoning (self-hosted), image-optimizer SSRF, draft-mode leak (GHSA-4jqv-mc3x-m676, -mcj8-r9mp-w47p, -cjq9-62q9-8jv4, -3w37-wq28-93x7, -f87g-xv8r-7p7x) | High                                                      | Fixed (16.3.8), not yet deployed                  |
-| 2   | Gotenberg `CHROMIUM_DENY_LIST='^https?://.*'` replaced Gotenberg's default `file:` block → uploaded HTML could embed `file:///etc/...` or other jobs' files under `/tmp`               | High (potential; runtime probe on live was not permitted) | Fixed in compose, verify after deploy             |
-| 3   | App container without memory/CPU/pids limits; no cap on concurrent conversions → many large uploads could exhaust the shared server                                                    | High                                                      | Fixed (limits + in-flight caps)                   |
-| 4   | Guest ticket replies: unlimited 5 MB attachments + one staff mail per reply (disk fill, mail flood)                                                                                    | High                                                      | Fixed                                             |
-| 5   | No bot check anywhere; junk sign-ups mail any address and are never cleaned                                                                                                            | High                                                      | Implemented (Turnstile, off until keys) + cleanup |
-| 6   | AI: no per-account limit, Pro fair-use cap `null` by default                                                                                                                           | High                                                      | Fixed (per-account rate limit, default 200/day)   |
-| 7   | Admin 2FA gate trusted the account flag: sessions created before 2FA was turned on became admin sessions                                                                               | Medium                                                    | see §4                                            |
-| 8   | Session-limit ticket issued after the password, before 2FA                                                                                                                             | Medium                                                    | see §4                                            |
-| 9   | Bodies read before entitlement checks / sizes trusted from Content-Length (chunked bypass)                                                                                             | Medium                                                    | Fixed                                             |
-| 10  | Mail counter / ticket counter fill → all auth mail dropped                                                                                                                             | Medium                                                    | see §4                                            |
-| 11  | Blocked e-mails could still open tickets; ticket confirmation mailed attacker text                                                                                                     | Medium                                                    | Fixed                                             |
-| 12  | Converter output unbounded                                                                                                                                                             | Medium                                                    | Fixed (200 MB)                                    |
-| 13  | Webhook duplicate deliveries could both send e-mails                                                                                                                                   | Low                                                       | Fixed (atomic claim)                              |
-| 14  | Low auth items (password guessing behind a session, revokeOtherSessions optional, rank check, preview `//` redirect, admin re-auth)                                                    | Low                                                       | see §4                                            |
-| 15  | `Server: Apache/2.4.68 (Debian)` banner                                                                                                                                                | Low                                                       | Needs owner (server-wide `ServerTokens Prod`)     |
-| 16  | CSP `script-src 'unsafe-inline'` (static pages, no nonces)                                                                                                                             | Low                                                       | Not fixed (documented trade-off)                  |
-| 17  | Dev-only advisories (braces/micromatch via tailwindcss-v3, eslint plugin; postcss-selector-parser)                                                                                     | Low                                                       | Not fixed (not in the production image)           |
+| #   | Finding                                                                                                                                                 | Severity           | Status                                                                                                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Next.js 16.3.6: ISR/SSG cache poisoning (self-hosted), image-optimizer SSRF, draft-mode leak (GHSA-4jqv-mc3x-m676, -mcj8-r9mp-w47p, -cjq9-62q9-8jv4, …) | High               | Fixed and verified (16.3.8; `npm audit --omit=dev` = 0; build + e2e pass)                                                                                                                                                         |
+| 2   | No bot check anywhere; junk sign-ups mail any address and are never cleaned                                                                             | High               | Implemented + verified locally with Cloudflare test keys; **requires external configuration** (keys)                                                                                                                              |
+| 3   | App container without memory/CPU/pids limits; no cap on concurrent conversions (many large uploads could exhaust the shared server)                     | High               | In-flight caps fixed and verified (unit); compose limits implemented, verify on deploy                                                                                                                                            |
+| 4   | Guest ticket replies: unlimited 5 MB attachments + one staff mail per reply (disk fill, mail flood)                                                     | High               | Fixed and verified (unit + support e2e)                                                                                                                                                                                           |
+| 5   | AI: no per-account limit; Pro fair-use cap `null` by default                                                                                            | High               | Fixed and verified (unit): per-account 30/min, default 200/day (admin can change/clear)                                                                                                                                           |
+| 6   | Admin 2FA gate trusted the account flag: sessions created before 2FA was turned on became admin-capable                                                 | Medium             | Fixed and verified (unit): turning 2FA on deletes the account's other sessions                                                                                                                                                    |
+| 7   | Session-limit ticket (lists sessions + addresses, can revoke them) issued after the password, before 2FA                                                | Medium             | Fixed and verified (unit): limit enforced after the second factor                                                                                                                                                                 |
+| 8   | Bodies read before entitlement checks; sizes trusted from Content-Length (chunked bypass)                                                               | Medium             | Fixed and verified (unit): byte-counted readers, AI entitlement before the body                                                                                                                                                   |
+| 9   | Auth mail counter (10k recipients) could be filled so every verification/reset mail is dropped                                                          | Medium             | Fixed and verified (unit): oldest recipient evicted                                                                                                                                                                               |
+| 10  | Blocked e-mails could open tickets; guest confirmation mail carried the attacker's subject to any inbox                                                 | Medium             | Fixed and verified (unit)                                                                                                                                                                                                         |
+| 11  | Converter output unbounded                                                                                                                              | Medium             | Fixed (200 MB cap, shared reader unit-tested); not exercised against Gotenberg here                                                                                                                                               |
+| 12  | Gotenberg `CHROMIUM_DENY_LIST='^https?://.*'` replaced Gotenberg's default `file:` block                                                                | Medium (potential) | Implemented, not verified: tighter list in all compose files. The 2026-10-03 Docker run showed an `<iframe src=file:///etc/passwd>` was NOT rendered; a live probe was not permitted this round, so exploitability is unconfirmed |
+| 13  | Password guessing behind a stolen session (change password / 2FA enable / backup codes limited per IP only)                                             | Low                | Fixed and verified (unit): wrong passwords counted per account                                                                                                                                                                    |
+| 14  | Change password: signing out other devices was optional                                                                                                 | Low                | Fixed and verified (unit): always on                                                                                                                                                                                              |
+| 15  | High-impact admin actions on 7-day-old sessions                                                                                                         | Low                | Fixed and verified (unit): team changes, user delete, refunds need a sign-in < 60 min old                                                                                                                                         |
+| 16  | Support agent could sign out Super Admins (no rank check on revoke)                                                                                     | Low                | Fixed and verified (unit)                                                                                                                                                                                                         |
+| 17  | Preview-exit redirect built from a `//…` Referer path                                                                                                   | Low                | Fixed                                                                                                                                                                                                                             |
+| 18  | Webhook duplicate deliveries could both send "subscription started" mails                                                                               | Low                | Fixed and verified (unit): atomic event claim                                                                                                                                                                                     |
+| 19  | Client-sent `X-Forwarded-Host` passes through Apache (redirects checked live: all relative, not exploitable)                                            | Low                | Requires external configuration (Apache line in `deploy/apache-pdf-nova.com.conf`)                                                                                                                                                |
+| 20  | One 110 MB body cap for every route                                                                                                                     | Low                | Requires external configuration (per-route caps in the vhost file)                                                                                                                                                                |
+| 21  | `Server: Apache/2.4.68 (Debian)` banner                                                                                                                 | Low                | Requires external configuration (`ServerTokens Prod`, server-wide)                                                                                                                                                                |
+| 22  | CSP `script-src 'unsafe-inline'` (static pages cannot use nonces)                                                                                       | Low                | Not fixed (documented trade-off)                                                                                                                                                                                                  |
+| 23  | Dev-only advisories (braces/micromatch via tailwindcss-v3 and eslint-config-next; postcss-selector-parser)                                              | Low                | Not fixed (not in the production image; `npm audit fix --force` would break the design tooling)                                                                                                                                   |
+| 24  | Rate limits group IPv6 by /64: one /48 holder gets many buckets                                                                                         | Low                | Not fixed (residual; Turnstile and per-account limits cover the costly paths)                                                                                                                                                     |
+| 25  | Rate-limit and throttle counters live in process memory (reset on restart)                                                                              | Low                | Not fixed (single container; documented `ponytail:` ceilings)                                                                                                                                                                     |
+
+Already sound before this round (audited, unchanged): scrypt passwords + policy; per-email sign-in lockout;
+anti-enumeration on sign-in, sign-up and reset; `__Secure-` HttpOnly SameSite=Lax cookies; Better Auth
+origin/CSRF checks + `assertSameOrigin` on custom routes; redirect allow-lists; 2FA required for every admin role,
+TOTP replay protection, no "trust this device"; OAuth account-linking rules; plan/suspended not user-settable;
+RBAC on every admin route + audit log; parameterized SQL everywhere; Markdown rendered without raw HTML; JSON-LD
+escaped; no CORS; errors without stack traces; Stripe signature on the raw body + server-side re-read of every
+object; support attachments without IDOR; secrets only in the server `.env`, none in git.
 
 ## 4. Authentication and accounts
 
-(filled in below after the auth work landed)
+- Turning 2FA **on** ends every other session of the account (the new one is kept).
+- 2FA accounts: the session limit is checked after the code, so the "sign one out" ticket never goes to someone
+  who only knows the password.
+- Wrong current-password attempts (change password, 2FA enable, backup codes) count per account in the same
+  hourly allowance as wrong codes; while locked: 429 even with the right password.
+- Changing the password always signs out other devices (the checkbox became a note).
+- Admin: team changes, user deletion and refunds need a sign-in younger than 60 minutes (`signInAgain` message);
+  only a Super Admin can sign out admin accounts; admin JSON bodies are byte-capped.
+- Account JSON routes are byte-capped (`readJsonBody`).
+- Unconfirmed e-mail sign-ups older than 7 days, never signed in and referenced nowhere (admin, audit, billing,
+  support, analytics) are deleted once a day (only when mail is configured).
+- Turnstile on sign-up, password reset and verification resend; on sign-in only after 3 recent failures for the
+  e-mail or the address (`CAPTCHA_REQUIRED` / `CAPTCHA_FAILED` messages in 6 languages).
+- Events counted: failed/locked sign-ins, wrong 2FA codes, rejected origins, admin denials (API), security
+  changes, blocked e-mails.
 
 ## 5. Bot and spam protection
 
@@ -65,6 +96,8 @@ See section 9 for the full table. Summary of what this round changed:
   the request is let through** (rate limits and mail caps still apply) and counted as `captcha_unavailable`.
 - Where: new support tickets; sign-up, password reset, verification resend; sign-in only after repeated failures
   (escalation) — see §4.
+- Support replies (no CAPTCHA): 10 per 10 min per address and per ticket; a ticket holds at most 100 messages and
+  10 attachments / 25 MB; the staff notification for customer replies goes out at most once per ticket per 10 min.
 - Honeypot + minimum fill time on support tickets (existing), now counted (`spam_blocked`).
 - Rate limits (per client IP, IPv6 per /64; `src/services/api/rate-limit.ts`) and per account for AI.
 
@@ -101,7 +134,22 @@ CORS headers. Turnstile adds `https://challenges.cloudflare.com` to `script-src`
 Apache vhost (repo copy `deploy/apache-pdf-nova.com.conf`): now also drops client-sent `X-Forwarded-Host`/`-Server`
 and sets per-route body caps — **apply on the server** (owner OK needed for Apache changes).
 
-## 9. Owner actions (external configuration)
+## 9. Tests run (2026-10-18)
+
+- `npm run typecheck`, `npm run lint`: clean. `npm audit --omit=dev`: 0 vulnerabilities.
+- Unit: 98 files, **1175 passed**, 8 skipped (new: turnstile, hardening (bounded bodies, capacity, per-account
+  limit), billing claim, auth 2FA/session/password/cleanup/captcha, admin guard, support caps, security report).
+- Production build + e2e (desktop, local build, no Gotenberg/Stripe keys): api, admin, admin-audit, account,
+  support, preferences, security (Protect/Unlock), merge, billing-ui, analytics — **44/44 passed**.
+- Turnstile against Cloudflare's real siteverify with its test keys (dev server): sign-up without token → 400
+  `CAPTCHA_REQUIRED`; always-pass key + token → account created; always-fail key → 403 `CAPTCHA_FAILED` (sign-up
+  and support ticket); sign-in → 401 ×3 then 400 `CAPTCHA_REQUIRED` (escalation). In the browser the widget
+  loaded, produced a token and the French sign-up form completed. `security_event` held only day/type/count rows.
+- Live (read-only): headers, HTTP→HTTPS and www redirects, sensitive paths (`.git` 403, `.env`/DB 404), no CORS,
+  typed JSON errors, forged `X-Forwarded-Host` not reflected in redirects.
+- Not run: OCR/Gotenberg e2e (no Docker on this PC), load tests (not allowed against production), mobile project.
+
+## 10. Owner actions (external configuration)
 
 1. Turnstile: Cloudflare dashboard → Turnstile → Add widget (hostname `pdf-nova.com`, mode **Managed**) → put the
    site key and secret key in the server `.env` (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) → rebuild.
@@ -111,7 +159,7 @@ and sets per-route body caps — **apply on the server** (owner OK needed for Ap
 3. After deploy: confirm the Gotenberg deny list (an HTML file with `<iframe src="file:///etc/passwd">` must
    convert to a PDF without that content).
 
-## 10. Maintenance
+## 11. Maintenance
 
 - Monthly: `npm audit --omit=dev` (production dependencies must show 0); patch Next.js / Better Auth / Stripe
   minor releases promptly; re-check `gotenberg/gotenberg` releases (pinned tag in all three compose files).

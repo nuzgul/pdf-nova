@@ -1,5 +1,40 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-18 05:00 (Paris): SECURITY HARDENING — DONE ON BRANCH, NOT DEPLOYED
+
+Owner: "MASTER SECURITY HARDENING PROMPT" (full text: docs/history/owner-requests.md). Branch
+`claude/pdf-nova-security-hardening-474126` (merged with live `2f5410b`); restore tag
+`restore/before-security-hardening-20261018`. **Full report, statuses and owner steps: docs/SECURITY.md.**
+
+- Next.js 16.3.6 → 16.3.8 (ISR cache-poisoning / image SSRF advisories); prod `npm audit` = 0.
+- Cloudflare Turnstile (server-verified, fails open on a Cloudflare outage) on sign-up, reset, resend, sign-in after
+  3 failures, new support tickets — OFF until `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` (site key read at build).
+- Auth: 2FA-on ends other sessions; session-limit ticket only after 2FA; per-account password-guess throttle;
+  password change always signs out others; admin re-sign-in (< 60 min) for team / delete user / refund; unconfirmed
+  sign-ups > 7 days deleted daily; mail cap evicts oldest.
+- Support: per-ticket caps (100 messages, 10 files / 25 MB), reply rate limit, staff-mail throttle, blocked-email
+  check, no attacker subject in confirmation mails.
+- Server load: byte-counted bodies (chunked), in-flight caps (3 conversions / 2 jobs / 4 AI → 503 SERVER_BUSY),
+  Gotenberg output ≤ 200 MB, AI entitlement before the body + per-account 30/min + default 200/day.
+- Compose: app `mem_limit 1536m`, `cpus 1.5`, `pids 512`, `cap_drop ALL`, `/tmp` 256 MB; Gotenberg deny list now
+  blocks local files outside /tmp (old value had replaced Gotenberg's default `file:` block).
+- Webhook: atomic event claim. Monitoring: `security_event` daily counters (no personal data, 90 days) +
+  `/admin/security` (`security.read`).
+- Tests: typecheck, lint clean; unit 1175 pass; build + e2e 44/44 (api, admin, admin-audit, account, support,
+  preferences, security, merge, billing-ui, analytics); Turnstile checked against Cloudflare's test keys (pass,
+  fail, escalation, browser widget).
+
+**When the owner says proceed:**
+1. Deploy this branch (usual backups: code tgz, image `pdf-nova-app:before-security-<stamp>`, DB VACUUM INTO;
+   stale-file diff; `git fetch` + merge live first; message active sessions). The compose change recreates BOTH
+   containers (`docker compose -f compose.shared.yml up -d --build`). Live checks: pages 200, /api/health,
+   html-to-pdf still converts, an HTML file with `<iframe src="file:///etc/passwd">` converts without that text,
+   `docker stats` shows the app limit, /admin/security opens for the owner.
+2. Owner: create the Turnstile widget (Cloudflare → Turnstile, hostname pdf-nova.com, Managed), keys into the server
+   `.env` via the clipboard pattern, rebuild; then sign up once to confirm.
+3. Owner OK for Apache: add the new lines of `deploy/apache-pdf-nova.com.conf` (unset X-Forwarded-Host/-Server,
+   10 MB / 110 MB body caps) to the live vhost; optionally `ServerTokens Prod` + `ServerSignature Off`.
+
 ## ▶ 2026-10-18 04:20 (Paris): ADMIN — ACTIONS COLUMN ON EVERY TABLE — LIVE
 
 Owner (screenshots of PDF Tools + Users): per-row buttons, old controls kept. Branch `claude/elegant-lewin-6c8a80`
