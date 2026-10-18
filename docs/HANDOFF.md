@@ -38,12 +38,14 @@ Owner: "MASTER SECURITY HARDENING PROMPT" (full text: docs/history/owner-request
   preferences, security, merge, billing-ui, analytics); Turnstile checked against Cloudflare's test keys (pass,
   fail, escalation, browser widget).
 
-**When the owner says proceed:** (deploy is DONE — remaining owner steps)
+**Turnstile ON since 2026-10-18 15:54 UTC** (widget "PDF NOVA", hanoonlabs Cloudflare account; keys via
+`scripts/owner/set-turnstile-keys.ps1`; rollback image `pdf-nova-app:before-turnstile-*`). Live: sign-up without
+token 400, fake token 403, real token 200; CSP lists challenges.cloudflare.com.
+
+**When the owner says proceed:** (deploy and Turnstile are DONE — remaining owner steps)
 
 1. Owner: open /admin/security once (needs 2FA) and check it loads.
-2. Owner: create the Turnstile widget (Cloudflare → Turnstile, hostname pdf-nova.com, Managed), keys into the server
-   `.env` via the clipboard pattern, rebuild; then sign up once to confirm.
-3. Owner OK for Apache: add the new lines of `deploy/apache-pdf-nova.com.conf` (unset X-Forwarded-Host/-Server,
+2. Owner OK for Apache: add the new lines of `deploy/apache-pdf-nova.com.conf` (unset X-Forwarded-Host/-Server,
    10 MB / 110 MB body caps) to the live vhost; optionally `ServerTokens Prod` + `ServerSignature Off`.
 
 ## ▶ 2026-10-18 04:20 (Paris): ADMIN — ACTIONS COLUMN ON EVERY TABLE — LIVE
