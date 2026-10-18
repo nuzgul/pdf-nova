@@ -414,8 +414,6 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       ai: 'مزوّد الذكاء الاصطناعي',
       // Document conversion (Gotenberg)
       gotenberg: 'تحويل المستندات (Gotenberg)',
-      // Processing service
-      processing: 'خدمة المعالجة',
       // Billing (Stripe)
       billing: 'الفوترة (Stripe)',
       // Server jobs, last 24 h
@@ -452,10 +450,6 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       noAiKey: 'لا ANTHROPIC_API_KEY ولا GROQ_API_KEY',
       // GOTENBERG_URL not set
       gotenbergNotSet: 'GOTENBERG_URL غير معيَّن',
-      // Configured (no health endpoint to call)
-      processingConfigured: 'مضبوط (لا توجد نقطة فحص للاستعلام عنها)',
-      // PROCESSING_SERVICE_URL not set
-      processingNotSet: 'PROCESSING_SERVICE_URL غير معيَّن',
       // Checkout, subscriptions and webhooks are not built yet
       billingTest: 'Stripe متصل في وضع الاختبار (لا مدفوعات حقيقية)',
       billingLive: 'Stripe متصل في الوضع الفعلي (مدفوعات حقيقية)',

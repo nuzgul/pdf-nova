@@ -78,8 +78,8 @@ describe('withCapacity', () => {
 
   it('frees the slot when the work throws', async () => {
     for (let i = 0; i < 5; i++)
-      await withCapacity('process', () => Promise.reject(new Error('boom'))).catch(() => {});
-    expect(await withCapacity('process', async () => 'ok')).toBe('ok');
+      await withCapacity('ai', () => Promise.reject(new Error('boom'))).catch(() => {});
+    expect(await withCapacity('ai', async () => 'ok')).toBe('ok');
   });
 });
 

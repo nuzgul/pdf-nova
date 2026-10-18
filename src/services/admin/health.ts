@@ -15,8 +15,7 @@ import { billingMode, isBillingConfigured } from '@/services/billing';
  */
 export type CheckState = 'ok' | 'degraded' | 'down' | 'not-configured';
 
-type CheckId =
-  'db' | 'auth' | 'aiGroq' | 'aiAnthropic' | 'ai' | 'gotenberg' | 'processing' | 'billing' | 'jobs';
+type CheckId = 'db' | 'auth' | 'aiGroq' | 'aiAnthropic' | 'ai' | 'gotenberg' | 'billing' | 'jobs';
 
 type DetailKey =
   | 'httpStatus'
@@ -29,8 +28,6 @@ type DetailKey =
   | 'authNotSet'
   | 'noAiKey'
   | 'gotenbergNotSet'
-  | 'processingConfigured'
-  | 'processingNotSet'
   | 'billingTest'
   | 'billingLive'
   | 'billingNotSet'
@@ -132,11 +129,6 @@ export async function runHealthChecks(
     checks.push(await timed('gotenberg', `${env.GOTENBERG_URL.replace(/\/$/, '')}/health`));
   else checks.push({ id: 'gotenberg', state: 'not-configured', detail: { key: 'gotenbergNotSet' } });
 
-  checks.push(
-    env.PROCESSING_SERVICE_URL
-      ? { id: 'processing', state: 'ok', detail: { key: 'processingConfigured' } }
-      : { id: 'processing', state: 'not-configured', detail: { key: 'processingNotSet' } },
-  );
   checks.push({
     id: 'billing',
     state: isBillingConfigured() ? 'ok' : 'not-configured',

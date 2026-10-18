@@ -81,7 +81,6 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
   repair: dynamic(() => import('@/features/repair/RepairWorkspace'), { loading, ssr: false }),
   // Cloud tools: only reachable when their provider is configured (see lib/seo/indexing.ts).
   'cloud-convert': dynamic(() => import('@/features/cloud/CloudConvertWorkspace'), { loading, ssr: false }),
-  'cloud-process': dynamic(() => import('@/features/cloud/CloudProcessWorkspace'), { loading, ssr: false }),
   ai: dynamic(() => import('@/features/cloud/AiWorkspace'), { loading, ssr: false }),
 };
 

@@ -9,13 +9,13 @@ import { ApiError } from './errors';
  *
  * ponytail: per-process counters (one app container). Use a shared queue if several instances ever run.
  */
-export type CapacityPool = 'convert' | 'process' | 'ai';
+export type CapacityPool = 'convert' | 'ai';
 
 /** Defaults sized for the 2 vCPU / 3.7 GB VPS: uploads up to 100 MB are held ~3x in memory while converting. */
-const MAX_IN_FLIGHT: Record<CapacityPool, number> = { convert: 3, process: 2, ai: 4 };
+const MAX_IN_FLIGHT: Record<CapacityPool, number> = { convert: 3, ai: 4 };
 const RETRY_AFTER_SECONDS = 30;
 
-const inFlight: Record<CapacityPool, number> = { convert: 0, process: 0, ai: 0 };
+const inFlight: Record<CapacityPool, number> = { convert: 0, ai: 0 };
 
 export async function withCapacity<T>(pool: CapacityPool, work: () => Promise<T>): Promise<T> {
   if (inFlight[pool] >= MAX_IN_FLIGHT[pool]) {

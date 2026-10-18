@@ -28,10 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const SERVICE_ICONS: Record<BackendCapability, IconName> = {
   conversion: 'transform',
-  ocr: 'document_scanner',
   ai: 'psychology',
-  'pdf-security': 'encrypted',
-  repair: 'build',
   signing: 'signature',
 };
 

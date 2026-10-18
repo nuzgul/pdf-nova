@@ -3,7 +3,6 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 import accountForms from './account-forms';
 import ai from './ai';
 import cloudConvert from './cloud-convert';
-import cloudProcess from './cloud-process';
 import cloudShared from './cloud-shared';
 import compare from './compare';
 import compress from './compress';
@@ -48,7 +47,6 @@ const workspaces: DeepPartial<WorkspaceMessages> = {
   'account-forms': accountForms,
   ai,
   'cloud-convert': cloudConvert,
-  'cloud-process': cloudProcess,
   'cloud-shared': cloudShared,
   compare,
   compress,
