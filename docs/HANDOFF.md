@@ -1,6 +1,22 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-17 21:30 (Paris): BROWSER LANGUAGE + SYSTEM THEME + BILLING GAPS — built, NOT deployed
+## ▶ 2026-10-18 02:50 (Paris): BROWSER LANGUAGE + SYSTEM THEME + EMAILS IN 6 LANGUAGES — LIVE (`8b167bf`)
+
+Owner: "merge … and deploy with the usual backups". Merged into `claude/inspiring-galileo-9g9wm8` together with the
+parallel admin-i18n (`ea9ecb7`) and Stripe-test (`29b933b`) work; proxy: no browser-language redirect on `/admin`
+(the admin switch links to `/admin` for English; `/de/admin` → `/admin` would otherwise loop). Deployed 00:50 UTC.
+Backups (00:40 UTC): code `/root/pdf-nova-code-before-langtheme-20261018-004002.tgz`, image
+`pdf-nova-app:before-langtheme-20261018-004002` (= admin-i18n + Stripe-test build), DB
+`/root/auth-before-langtheme-20261018-004002.sqlite` (integrity ok). Stale files 0; `.env` untouched (5 STRIPE_* kept).
+Live: FR browser `/merge-pdf` → 307 `/fr/merge-pdf`; EN browser, Googlebot, cookie `pdfnova-lang=en`, `/de/…` → 200;
+`/admin` (de browser) → sign-in, no redirect; guest `PATCH /api/account/me` without Origin → 403; `user.locale` /
+`user.theme` columns created; container healthy, no errors. Rollback: `sudo docker tag
+pdf-nova-app:before-langtheme-20261018-004002 pdf-nova-app:latest` + `docker compose -f compose.shared.yml up -d
+--no-build app` (new columns are harmless to the old code). Collision lesson: at 00:41 two sessions uploaded within
+minutes — before every upload, `git fetch` and confirm `origin` has not moved, and message the other active sessions.
+The Stripe session re-runs `stripe-setup.mjs` to add `invoice.payment_action_required` to the webhook.
+
+### (entry written before deploy) BROWSER LANGUAGE + SYSTEM THEME + BILLING GAPS
 
 Owner request (full text: docs/history/owner-requests.md, "language, theme & subscription system"). Branch
 `claude/pdf-nova-lang-theme-subs-b3b5dc` (off `7dd2ffd`); restore tag `restore/before-lang-theme-subs-20261017`.
@@ -21,10 +37,7 @@ Owner request (full text: docs/history/owner-requests.md, "language, theme & sub
   i18n.spec:48 fail. Full report: **docs/LANG_THEME_BILLING_REPORT.md**. Gotcha: build with `npm run build` (the
   prebuild copies `public/vendor`); `npx next build` alone breaks qpdf/OCR/JPEG 2000 tests.
 
-**When the owner says proceed:** 1) merge the branch into `claude/inspiring-galileo-9g9wm8`; 2) deploy with the usual
-backups (code tgz, image tag, `VACUUM INTO` DB copy) — the start-up migration adds `user.locale`/`user.theme`;
-3) live check: `curl -sI -H 'Accept-Language: fr' https://pdf-nova.com/merge-pdf` → 307 `/fr/merge-pdf`; with
-`-A Googlebot` → 200; 4) payments stay on hold until the owner sets Stripe keys (BILLING.md "Owner setup").
+**Next (owner):** Terms purchase text + the open billing decisions (docs/BILLING.md); Stripe live activation.
 
 ## ▶ 2026-10-18 00:45 (Paris): ADMIN DASHBOARD IN ENGLISH, FRENCH AND ARABIC — LIVE
 
