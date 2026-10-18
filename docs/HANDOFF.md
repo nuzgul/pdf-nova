@@ -45,8 +45,7 @@ token 400, fake token 403, real token 200; CSP lists challenges.cloudflare.com.
 **When the owner says proceed:** (deploy and Turnstile are DONE — remaining owner steps)
 
 1. Owner: open /admin/security once (needs 2FA) and check it loads.
-2. Owner OK for Apache: add the new lines of `deploy/apache-pdf-nova.com.conf` (unset X-Forwarded-Host/-Server,
-   10 MB / 110 MB body caps) to the live vhost; optionally `ServerTokens Prod` + `ServerSignature Off`.
+2. Apache lines + `ServerTokens Prod` applied 2026-10-18 15:57 UTC (backups in /root/*bak-security-20261018-155655).
 
 ## ▶ 2026-10-18 04:20 (Paris): ADMIN — ACTIONS COLUMN ON EVERY TABLE — LIVE
 
