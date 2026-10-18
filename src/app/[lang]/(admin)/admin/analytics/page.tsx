@@ -1,11 +1,24 @@
 import Link from '@/i18n/Link';
 import { getTool } from '@/features/tools/registry';
 import { adminPage } from '@/features/admin/server';
-import { BarChart, Card, fmtNum, NoAccess, PageHeader, Stat, Table, Td, Trend } from '@/features/admin/ui';
+import {
+  BarChart,
+  Card,
+  countryLabel,
+  fmtNum,
+  NoAccess,
+  PageHeader,
+  Stat,
+  Table,
+  Td,
+  Trend,
+} from '@/features/admin/ui';
+import { can } from '@/services/admin/rbac';
 import { isLocale, LOCALE_NAMES } from '@/i18n/config';
 import {
   addDays,
   audienceReport,
+  countryReport,
   collectingSince,
   limitReport,
   type LimitKind,
@@ -142,6 +155,8 @@ export default async function AdminAnalytics({
   const topToday = topTool(db, { from: today, to: today });
   const top7 = topTool(db, { from: addDays(today, -6), to: today });
   const since = collectingSince(db);
+  const countries = countryReport(db, period);
+  const seeLogs = can(admin.role, 'visitors.read');
   const single = period.from === period.to;
   const rangeText = single ? period.from : `${period.from} → ${period.to}`;
   const memberRuns = t.bySegment.free + t.bySegment.pro + t.bySegment.enterprise;
@@ -173,11 +188,16 @@ export default async function AdminAnalytics({
       </div>
 
       <h2 className="mb-2 text-title-sm text-on-surface">Visitors and accounts</h2>
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         <Stat
           label="Page views"
           value={fmtNum(v.now.views)}
           hint={<Trend now={v.now.views} before={v.prev.views} />}
+        />
+        <Stat
+          label="Sessions"
+          value={fmtNum(v.now.sessions)}
+          hint={<Trend now={v.now.sessions} before={v.prev.sessions} />}
         />
         <Stat
           label="Unique visitors"
@@ -185,7 +205,7 @@ export default async function AdminAnalytics({
           hint={<Trend now={v.now.visitors} before={v.prev.visitors} />}
         />
         <Stat
-          label="Guest visitors"
+          label="Anonymous visitors"
           value={fmtNum(v.now.guests)}
           hint={`${share(v.now.guests, v.now.visitors)} of visitors`}
         />
@@ -311,6 +331,51 @@ export default async function AdminAnalytics({
       </Card>
 
       <h2 className="mb-2 text-title-sm text-on-surface">Where visitors come from</h2>
+      <Card title={`Visitors by country — ${rangeText}`} className="mb-4">
+        <Table
+          head={[
+            'Country',
+            'Unique visitors',
+            'Page views',
+            'Successful runs',
+            'Failed runs',
+            'Most used tool',
+          ]}
+          empty="No visits in this range."
+        >
+          {countries.map((c) => (
+            <tr key={c.country ?? 'unknown'}>
+              <Td className="whitespace-nowrap">
+                {seeLogs ? (
+                  <Link
+                    href={`/admin/visitors?range=custom&from=${period.from}&to=${period.to}&country=${c.country ?? 'unknown'}`}
+                    className="text-primary hover:underline"
+                  >
+                    {countryLabel(c.country)}
+                  </Link>
+                ) : (
+                  countryLabel(c.country)
+                )}
+              </Td>
+              <Td>{fmtNum(c.visitors)}</Td>
+              <Td>{fmtNum(c.views)}</Td>
+              <Td>{fmtNum(c.ok)}</Td>
+              <Td className={c.failed ? 'text-error' : undefined}>{fmtNum(c.failed)}</Td>
+              <Td className="whitespace-nowrap">{c.top ? toolName(c.top) : '—'}</Td>
+            </tr>
+          ))}
+        </Table>
+        <p className="mt-2 text-label-sm text-on-surface-variant">
+          Country of the visitor&rsquo;s IP address at the time of the visit (VPNs, proxies and mobile
+          networks can show another country). &ldquo;Unknown&rdquo;: reserved addresses, addresses not in the
+          database, and visits recorded before country detection was switched on (October 2026).{' '}
+          <a href="https://db-ip.com" className="text-primary hover:underline" rel="noopener" target="_blank">
+            IP Geolocation by DB-IP
+          </a>
+          .
+        </p>
+      </Card>
+
       <div className="mb-4 grid gap-3 lg:grid-cols-2">
         <Card title="Top pages">
           <Table head={['Page', 'Views', 'Share']} empty="No page views in this range.">
@@ -395,10 +460,18 @@ export default async function AdminAnalytics({
             and admin pages are not counted).
           </li>
           <li>
+            <strong>Session</strong>: a series of page views by one visitor with less than 30 minutes between
+            them (a session crossing midnight counts on both days).
+          </li>
+          <li>
             <strong>Unique visitor</strong>: a guest is one browser (IP address + browser version) on one day;
             a signed-in user is one account. No cookie is used and the guests&rsquo; daily key is deleted at
             midnight, so a guest who returns on another day counts again (over several days the guest figure
             is visitor-days), and a guest who signs in counts once as a guest and once as a user that day.
+          </li>
+          <li>
+            <strong>Anonymous visitor</strong>: a visitor who was not signed in.{' '}
+            <strong>Authenticated users</strong> (&ldquo;Active users&rdquo;) are counted by account.
           </li>
           <li>
             <strong>Active user</strong>: a registered account that opened the site while signed in during the
@@ -428,6 +501,10 @@ export default async function AdminAnalytics({
             Visitors with Global Privacy Control or Do Not Track, and visitors whose browser blocks the
             request, are not counted. Nothing about files is collected: no names, contents, text, sizes or
             options.
+          </li>
+          <li>
+            IP addresses are kept only in the Visitor Logs (Super Admin and Admin), for 30 days; the
+            statistics on this page keep the country, never the address.
           </li>
         </ul>
       </Card>

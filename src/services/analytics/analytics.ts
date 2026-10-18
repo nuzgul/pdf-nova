@@ -20,10 +20,17 @@ import { parsePlanId, PLAN_ORDER, type PlanId } from '@/lib/entitlements/plans';
  * - Pro limits: when a Free user or guest is refused by a plan (a Pro tool, the plan's file size, the daily AI cap),
  *   useTask sends a limit beacon instead of a failed run (limit_hit: one row per visitor, day, limit and tool), so
  *   "hit a limit → opened Pricing that day" can be counted (visitor_day.pricing).
+ * - Country (services/analytics/geoip.ts, local DB-IP database) is stored with each visitor-day and run.
+ * - Visitor log: one row per page view / run with the full IP address, country, account, plan and page or tool,
+ *   for admins with `visitors.read`. Kept LOG_RETENTION_DAYS only; the statistics above never hold an IP.
  * - Days are calendar days in REPORT_TZ. Rows older than RETENTION_DAYS are deleted.
  */
 export const REPORT_TZ = 'Europe/Paris';
 const RETENTION_DAYS = 400;
+/** Identifiable visitor log (IP addresses): 30 days. */
+export const LOG_RETENTION_DAYS = 30;
+/** A page view more than this after the visitor's previous hit starts a new session. */
+const SESSION_GAP_MS = 30 * 60_000;
 /** A run that follows a failed run of the same tool by the same visitor within this window is a retry. */
 const RETRY_WINDOW_MS = 10 * 60_000;
 const DAY_MS = 86_400_000;
@@ -82,15 +89,45 @@ export function ensureAnalyticsSchema(db: DatabaseSync): void {
       n INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY (day, visitor, kind, tool)
     ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS visitor_log (
+      id INTEGER PRIMARY KEY,
+      event TEXT UNIQUE,
+      at INTEGER NOT NULL,
+      day TEXT NOT NULL,
+      ip TEXT,
+      country TEXT,
+      user_id TEXT,
+      plan TEXT,
+      page TEXT,
+      tool TEXT,
+      status TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS visitor_log_day ON visitor_log(day, at);
+    CREATE INDEX IF NOT EXISTS visitor_log_ip ON visitor_log(ip);
+    CREATE INDEX IF NOT EXISTS visitor_log_country ON visitor_log(country, day);
   `);
-  // Added after the first release: visitor_day.pricing = this visitor opened the Pricing page that day.
-  const columns = db.prepare('PRAGMA table_info(visitor_day)').all() as { name: string }[];
-  if (!columns.some((c) => c.name === 'pricing'))
-    db.exec('ALTER TABLE visitor_day ADD COLUMN pricing INTEGER NOT NULL DEFAULT 0');
+  // Columns added after the first release; older rows keep the defaults. visitor_day.pricing = this visitor opened
+  // the Pricing page that day.
+  addColumns(db, 'visitor_day', {
+    pricing: 'INTEGER NOT NULL DEFAULT 0',
+    country: 'TEXT',
+    sessions: 'INTEGER NOT NULL DEFAULT 0',
+    last_at: 'INTEGER',
+  });
+  addColumns(db, 'tool_run', { country: 'TEXT' });
 }
 
+function addColumns(db: DatabaseSync, table: string, columns: Record<string, string>) {
+  const have = new Set(
+    (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name),
+  );
+  for (const [name, type] of Object.entries(columns))
+    if (!have.has(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
+}
+
+/** `id`: random per beacon so a resent one is ignored (view beacons from pages loaded before 2026-10-18 have none). */
 export type Hit =
-  | { kind: 'view'; path: string; locale: Locale; source: string | null }
+  | { kind: 'view'; id: string | null; path: string; locale: Locale; source: string | null }
   | { kind: 'run'; id: string; tool: string; outcome: 'ok' | 'error' }
   | { kind: 'limit'; limit: LimitKind; tool: string };
 
@@ -165,6 +202,7 @@ export function parseHit(body: unknown, isTool: (slug: string) => boolean, ownHo
   if (b.kind === 'view' && typeof b.path === 'string')
     return {
       kind: 'view',
+      id: typeof b.id === 'string' && RUN_ID.test(b.id) ? b.id : null,
       ...normalizePage(b.path, isTool),
       source: b.landing === true ? (sourceOf(b.ref, ownHost) ?? 'direct') : null,
     };
@@ -187,6 +225,10 @@ export function parseHit(body: unknown, isTool: (slug: string) => boolean, ownHo
   return null;
 }
 
+/** Admin team accounts (owner rule 2026-10-17): their visits and runs are never recorded, on any device. */
+export const isAdminAccount = (db: DatabaseSync, userId: string | null) =>
+  !!userId && !!db.prepare('SELECT 1 FROM admin_member WHERE user_id = ?').get(userId);
+
 /** Crawlers, previews and monitors; also requests that ask not to be tracked (GPC / Do Not Track). */
 export function skipRequest(headers: Headers): boolean {
   const ua = headers.get('user-agent') ?? '';
@@ -201,6 +243,10 @@ export function skipRequest(headers: Headers): boolean {
 export interface Requester {
   /** Client address as rate-limit.ts groups it (IPv6 /64). Only ever hashed, never stored. */
   address: string;
+  /** Full client IP from the proxy (visitor log only), or null. */
+  ip: string | null;
+  /** ISO country of `ip`, or null when unknown. */
+  country: string | null;
   userAgent: string;
   userId: string | null;
   plan: PlanId | null;
@@ -217,6 +263,7 @@ export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date
     db.prepare('DELETE FROM tool_run WHERE day < ?').run(cutoff);
     db.prepare('DELETE FROM analytics_daily WHERE day < ?').run(cutoff);
     db.prepare('DELETE FROM limit_hit WHERE day < ?').run(cutoff);
+    db.prepare('DELETE FROM visitor_log WHERE day < ?').run(addDays(day, -LOG_RETENTION_DAYS));
     purgedOn = day;
   }
   db.prepare('INSERT OR IGNORE INTO analytics_salt (day, salt) VALUES (?, ?)').run(
@@ -229,6 +276,27 @@ export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date
     .update(who.userId ? `${salt}|user|${who.userId}` : `${salt}|${who.address}|${who.userAgent}`)
     .digest('hex')
     .slice(0, 32);
+  // Views and runs go to the visitor log first: a resent beacon (same id) is ignored there and changes nothing else.
+  if (hit.kind !== 'limit') {
+    const logged = db
+      .prepare(
+        `INSERT OR IGNORE INTO visitor_log (event, at, day, ip, country, user_id, plan, page, tool, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        hit.kind === 'run' ? `run:${hit.id}` : hit.id && `view:${hit.id}`,
+        now,
+        day,
+        who.ip,
+        who.country,
+        who.userId,
+        who.plan,
+        hit.kind === 'view' ? hit.path : null,
+        hit.kind === 'run' ? hit.tool : null,
+        hit.kind === 'run' ? hit.outcome : 'view',
+      );
+    if (!logged.changes) return;
+  }
   const count = (dim: string, key: string) =>
     db
       .prepare(
@@ -240,10 +308,24 @@ export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date
     count('device', deviceOf(who.userAgent));
   const view = hit.kind === 'view';
   db.prepare(
-    `INSERT INTO visitor_day (day, visitor, user_id, plan, views, pricing) VALUES (?, ?, ?, ?, ?, ?)
+    `INSERT INTO visitor_day (day, visitor, user_id, plan, views, pricing, country, sessions, last_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(day, visitor) DO UPDATE SET views = views + excluded.views, plan = excluded.plan,
-       pricing = MAX(pricing, excluded.pricing)`,
-  ).run(day, visitor, who.userId, who.plan, view ? 1 : 0, view && hit.path === '/pricing' ? 1 : 0);
+       pricing = MAX(pricing, excluded.pricing), country = COALESCE(country, excluded.country),
+       sessions = sessions + (excluded.sessions AND (last_at IS NULL OR excluded.last_at - last_at > ?)),
+       last_at = excluded.last_at`,
+  ).run(
+    day,
+    visitor,
+    who.userId,
+    who.plan,
+    view ? 1 : 0,
+    view && hit.path === '/pricing' ? 1 : 0,
+    who.country,
+    view ? 1 : 0,
+    now,
+    SESSION_GAP_MS,
+  );
   if (hit.kind === 'view') {
     count('page', hit.path);
     count('locale', hit.locale);
@@ -265,9 +347,9 @@ export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date
     ? 1
     : 0;
   db.prepare(
-    `INSERT OR IGNORE INTO tool_run (id, at, day, tool, outcome, retry, visitor, user_id, plan)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(hit.id, now, day, hit.tool, hit.outcome, retry, visitor, who.userId, who.plan);
+    `INSERT OR IGNORE INTO tool_run (id, at, day, tool, outcome, retry, visitor, user_id, plan, country)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(hit.id, now, day, hit.tool, hit.outcome, retry, visitor, who.userId, who.plan, who.country);
 }
 
 // ---------------------------------------------------------------------------------------------- reporting
@@ -323,12 +405,19 @@ export const SEGMENTS: readonly Segment[] = ['guest', ...PLAN_ORDER];
 function visitorTotals(db: DatabaseSync, p: Period) {
   const row = db
     .prepare(
-      `SELECT COALESCE(SUM(views), 0) AS views, COUNT(DISTINCT visitor) AS visitors,
+      `SELECT COALESCE(SUM(views), 0) AS views, COALESCE(SUM(sessions), 0) AS sessions,
+         COUNT(DISTINCT visitor) AS visitors,
          COUNT(DISTINCT CASE WHEN user_id IS NULL THEN visitor END) AS guests,
          COUNT(DISTINCT user_id) AS members
        FROM visitor_day WHERE day BETWEEN ? AND ?`,
     )
-    .get(p.from, p.to) as { views: number; visitors: number; guests: number; members: number };
+    .get(p.from, p.to) as {
+    views: number;
+    sessions: number;
+    visitors: number;
+    guests: number;
+    members: number;
+  };
   return { ...row };
 }
 
@@ -487,6 +576,149 @@ export function weeklyTrend(db: DatabaseSync, today: string, weeks = 8) {
     .all(starts[0], today) as { day: string; n: number }[];
   return { visitors: fill(starts, visitors), runs: fill(starts, runs) };
 }
+
+/**
+ * Visitors, page views and tool runs per country (null = unknown; rows from before countries were recorded are
+ * unknown too), with each country's most used tool. Most visitors first, Unknown last among equals.
+ */
+export function countryReport(db: DatabaseSync, p: Period) {
+  const out = new Map<
+    string | null,
+    {
+      country: string | null;
+      visitors: number;
+      views: number;
+      ok: number;
+      failed: number;
+      top: string | null;
+    }
+  >();
+  const row = (country: string | null) => {
+    let r = out.get(country);
+    if (!r) out.set(country, (r = { country, visitors: 0, views: 0, ok: 0, failed: 0, top: null }));
+    return r;
+  };
+  for (const r of db
+    .prepare(
+      `SELECT country, COUNT(DISTINCT visitor) AS visitors, SUM(views) AS views FROM visitor_day
+       WHERE day BETWEEN ? AND ? GROUP BY country`,
+    )
+    .all(p.from, p.to) as { country: string | null; visitors: number; views: number }[])
+    Object.assign(row(r.country), { visitors: r.visitors, views: r.views });
+  const best = new Map<string | null, number>();
+  for (const r of db
+    .prepare(
+      `SELECT country, tool, SUM(outcome = 'ok') AS ok, SUM(outcome = 'error') AS failed FROM tool_run
+       WHERE day BETWEEN ? AND ? GROUP BY country, tool ORDER BY ok DESC, tool`,
+    )
+    .all(p.from, p.to) as { country: string | null; tool: string; ok: number; failed: number }[]) {
+    const c = row(r.country);
+    c.ok += r.ok;
+    c.failed += r.failed;
+    if (r.ok > (best.get(r.country) ?? 0)) {
+      best.set(r.country, r.ok);
+      c.top = r.tool;
+    }
+  }
+  return [...out.values()].sort(
+    (a, b) =>
+      b.visitors - a.visitors ||
+      b.ok + b.failed - (a.ok + a.failed) ||
+      Number(a.country === null) - Number(b.country === null),
+  );
+}
+
+export const LOG_SORTS = ['at', 'ip', 'country', 'plan', 'page', 'status'] as const;
+export type LogSort = (typeof LOG_SORTS)[number];
+export interface LogFilter {
+  from: string;
+  to: string;
+  /** IP address or its beginning (e.g. `203.0.113.`). */
+  ip?: string;
+  /** ISO code, or `unknown`. */
+  country?: string;
+  type?: 'guest' | 'registered';
+  plan?: PlanId;
+  tool?: string;
+  status?: 'view' | 'ok' | 'error';
+  sort: LogSort;
+  desc: boolean;
+  page: number;
+  pageSize: number;
+}
+
+/** One page of the visitor log, newest first by default. Admin-only (`visitors.read`). */
+export function visitorLog(db: DatabaseSync, f: LogFilter) {
+  const where = ['l.day BETWEEN ? AND ?'];
+  const args: (string | number)[] = [f.from, f.to];
+  if (f.ip) {
+    where.push("l.ip LIKE ? ESCAPE '\\'");
+    args.push(`${f.ip.replace(/[\\%_]/g, '\\$&')}%`);
+  }
+  if (f.country === 'unknown') where.push('l.country IS NULL');
+  else if (f.country) {
+    where.push('l.country = ?');
+    args.push(f.country);
+  }
+  if (f.type === 'guest') where.push('l.user_id IS NULL');
+  if (f.type === 'registered') where.push('l.user_id IS NOT NULL');
+  if (f.plan === 'free')
+    where.push("l.user_id IS NOT NULL AND COALESCE(l.plan, 'free') NOT IN ('pro', 'enterprise')");
+  else if (f.plan) {
+    where.push('l.user_id IS NOT NULL AND l.plan = ?');
+    args.push(f.plan);
+  }
+  if (f.tool) {
+    where.push('l.tool = ?');
+    args.push(f.tool);
+  }
+  if (f.status) {
+    where.push('l.status = ?');
+    args.push(f.status);
+  }
+  const sql = where.join(' AND ');
+  const order = {
+    at: 'l.at',
+    ip: 'l.ip',
+    country: 'l.country',
+    plan: 'l.plan',
+    page: 'COALESCE(l.tool, l.page)',
+    status: 'l.status',
+  }[f.sort];
+  const dir = f.desc ? 'DESC' : 'ASC';
+  const total = (
+    db.prepare(`SELECT COUNT(*) AS n FROM visitor_log l WHERE ${sql}`).get(...args) as { n: number }
+  ).n;
+  const rows = db
+    .prepare(
+      `SELECT l.id, l.at, l.ip, l.country, l.user_id AS userId, u.email, l.plan, l.page, l.tool, l.status
+       FROM visitor_log l LEFT JOIN user u ON u.id = l.user_id
+       WHERE ${sql} ORDER BY ${order} ${dir}, l.id ${dir} LIMIT ? OFFSET ?`,
+    )
+    .all(...args, f.pageSize, (f.page - 1) * f.pageSize) as {
+    id: number;
+    at: number;
+    ip: string | null;
+    country: string | null;
+    userId: string | null;
+    email: string | null;
+    plan: string | null;
+    page: string | null;
+    tool: string | null;
+    status: 'view' | 'ok' | 'error';
+  }[];
+  return { rows, total };
+}
+
+/** Countries present in the visitor log (for the filter). */
+export const logCountries = (db: DatabaseSync) =>
+  (
+    db
+      .prepare('SELECT DISTINCT country FROM visitor_log WHERE country IS NOT NULL ORDER BY country')
+      .all() as {
+      country: string;
+    }[]
+  ).map((r) => r.country);
 
 /** First day with any analytics row, or null before the first beacon. */
 export function collectingSince(db: DatabaseSync): string | null {

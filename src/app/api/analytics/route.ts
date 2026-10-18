@@ -1,10 +1,12 @@
+import { dirname } from 'node:path';
 import { siteConfig } from '@/config/site';
 import { getTool } from '@/features/tools/registry';
-import { parseHit, recordHit, skipRequest } from '@/services/analytics/analytics';
+import { isAdminAccount, parseHit, recordHit, skipRequest } from '@/services/analytics/analytics';
+import { countryOf } from '@/services/analytics/geoip';
 import { ApiError, apiRoute } from '@/services/api/errors';
-import { assertRateLimit, clientAddress } from '@/services/api/rate-limit';
+import { assertRateLimit, clientAddress, clientIp } from '@/services/api/rate-limit';
 import { resolveRequester } from '@/services/api/subject';
-import { getAppDatabase } from '@/services/auth/instance';
+import { getAppDatabase, getAuthStatus } from '@/services/auth/instance';
 import { assertSameOrigin } from '@/services/auth/sessions';
 
 export const runtime = 'nodejs';
@@ -13,10 +15,11 @@ export const dynamic = 'force-dynamic';
 const noContent = () => new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 
 /**
- * POST /api/analytics → 204, body one of: { kind: 'view', path, landing?, ref? } |
+ * POST /api/analytics → 204, body one of: { kind: 'view', id, path, landing?, ref? } |
  * { kind: 'run', id, tool, outcome: 'ok' | 'error' } | { kind: 'limit', limit, tool }.
  * Cookieless first-party analytics (services/analytics/analytics.ts, docs/ANALYTICS.md). Bots and requests with
  * Global Privacy Control / Do Not Track are dropped; nothing is recorded while accounts (the database) are off.
+ * The IP is the one Apache appended to X-Forwarded-For (clientIp), never a header the browser chose.
  */
 export const POST = apiRoute('analytics', async (request) => {
   assertRateLimit(request, 'analytics');
@@ -31,8 +34,13 @@ export const POST = apiRoute('analytics', async (request) => {
   if (!hit) throw new ApiError('BAD_REQUEST', { text: 'Unknown analytics event.' });
   if (skipRequest(request.headers)) return noContent();
   const { subject, userId } = await resolveRequester(request);
+  if (isAdminAccount(db, userId)) return noContent();
+  const ip = clientIp(request);
+  const status = getAuthStatus();
   recordHit(db, hit, {
     address: clientAddress(request),
+    ip,
+    country: status.configured ? await countryOf(ip, dirname(status.settings.dbPath)) : null,
     userAgent: request.headers.get('user-agent') ?? '',
     userId,
     plan: userId ? subject.planId : null,

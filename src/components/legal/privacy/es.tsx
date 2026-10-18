@@ -296,12 +296,17 @@ const sections: LegalSection[] = [
           porque requiere un plan de pago. El servidor también anota si el dispositivo es un teléfono, una
           tableta o un ordenador, a partir de la versión del navegador. No contiene nada sobre sus archivos:
           ni nombres, ni contenidos, ni textos, ni tamaños, ni ajustes. No se usa ninguna cookie ni
-          almacenamiento del navegador y no interviene ningún tercero. Para los visitantes sin cuenta, el
-          servidor convierte la dirección IP y la versión del navegador en un código aleatorio que cambia cada
-          día (la clave se elimina a medianoche) y no almacena la dirección en sí; para los usuarios con
-          sesión iniciada, la estadística se vincula a la cuenta y a su plan. Solo se muestran cifras
-          agregadas a nuestros administradores. Si su navegador envía Global Privacy Control o Do Not Track,
-          no se registra nada.
+          almacenamiento del navegador y no interviene ningún tercero. Cada aviso también se guarda en un
+          registro de visitas con su dirección IP, el país al que corresponde (consultado en nuestro propio
+          servidor en una copia de la base de datos DB-IP, por lo que la dirección no se envía a nadie), la
+          hora, la página o herramienta, si la herramienta funcionó y, si ha iniciado sesión, su cuenta y su
+          plan. Usamos este registro para la seguridad, para prevenir abusos y para saber de qué países vienen
+          nuestros visitantes; solo nuestros Super Admins y Admins pueden verlo, y cada entrada se elimina a
+          los 30 días. Las estadísticas que conservamos más tiempo contienen el país, pero nunca la dirección:
+          para los visitantes sin cuenta, el servidor convierte la dirección IP y la versión del navegador en
+          un código aleatorio que cambia cada día (la clave se elimina a medianoche); para los usuarios con
+          sesión iniciada, la estadística se vincula a la cuenta y a su plan. Si su navegador envía Global
+          Privacy Control o Do Not Track, no se registra nada.
         </p>
       </>
     ),
@@ -376,7 +381,7 @@ const sections: LegalSection[] = [
         </li>
         <li>
           Para la seguridad, la prevención del fraude, la corrección de errores y las estadísticas agregadas
-          de uso del sitio web (nuestros intereses legítimos).
+          de uso del sitio web y el registro de visitas (nuestros intereses legítimos).
         </li>
         <li>Para conservar los registros que exige la ley (obligación legal).</li>
       </ul>
@@ -398,7 +403,13 @@ const sections: LegalSection[] = [
           recompensas.
         </li>
         <li>Registros del servidor: un breve tiempo, por seguridad y para resolver problemas.</li>
-        <li>Estadísticas de uso del sitio web: hasta 13 meses, y después se eliminan.</li>
+        <li>
+          Registro de visitas del sitio web (dirección IP, país, página o herramienta): 30 días, y después se
+          elimina.
+        </li>
+        <li>
+          Estadísticas de uso del sitio web (sin direcciones IP): hasta 13 meses, y después se eliminan.
+        </li>
       </ul>
     ),
   },

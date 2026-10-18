@@ -24,7 +24,8 @@ REMIND_SECONDS=86400
 mkdir -p "$STATE_DIR"
 chmod 700 "$STATE_DIR"
 
-env_value() { grep -E "^$1=" "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"; }
+# The .env may have Windows line endings (edited on a PC): drop the \r before unquoting.
+env_value() { grep -E "^$1=" "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"; }
 
 # ---------------------------------------------------------------------------------------------- checks
 # Each check prints a one-line problem and returns 1, or prints nothing and returns 0.

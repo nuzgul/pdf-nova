@@ -195,6 +195,7 @@ export { ic_skip_next } from './ic/skip_next';
 export { ic_skip_previous } from './ic/skip_previous';
 export { ic_slideshow } from './ic/slideshow';
 export { ic_smart_toy } from './ic/smart_toy';
+export { ic_sort } from './ic/sort';
 export { ic_sort_by_alpha } from './ic/sort_by_alpha';
 export { ic_south } from './ic/south';
 export { ic_south_east } from './ic/south_east';

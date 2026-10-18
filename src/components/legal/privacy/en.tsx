@@ -268,11 +268,16 @@ const sections: LegalSection[] = [
           worked) and when a request is refused because it needs a paid plan. The server also notes whether
           the device is a phone, tablet or computer, from the browser version. It contains nothing about your
           files: no names, contents, text, sizes or settings. No cookie or browser storage is used and no
-          third party is involved. For visitors without an account, the server turns the IP address and
-          browser version into a random code that changes every day (the key is deleted at midnight) and does
-          not store the address itself; for signed-in users the statistic is linked to the account and its
-          plan. Only aggregated figures are shown to our administrators. If your browser sends Global Privacy
-          Control or Do Not Track, nothing is recorded.
+          third party is involved. Each notice is also kept in a visitor log with your IP address, the country
+          it belongs to (looked up on our own server in a copy of the DB-IP database, so the address is sent
+          to no one), the time, the page or tool, whether the tool worked and, if you are signed in, your
+          account and plan. We use this log for security, to prevent abuse and to see which countries our
+          visitors come from; only our Super Admins and Admins can see it, and each entry is deleted after 30
+          days. The statistics we keep longer contain the country but never the address: for visitors without
+          an account, the server turns the IP address and browser version into a random code that changes
+          every day (the key is deleted at midnight); for signed-in users the statistic is linked to the
+          account and its plan. If your browser sends Global Privacy Control or Do Not Track, nothing is
+          recorded.
         </p>
       </>
     ),
@@ -343,8 +348,8 @@ const sections: LegalSection[] = [
           To send content to cloud AI or conversion, and for personalised ads where required (your consent).
         </li>
         <li>
-          For security, fraud prevention, fixing errors and aggregated website usage statistics (our
-          legitimate interests).
+          For security, fraud prevention, fixing errors and aggregated website usage statistics and the
+          website visitor log (our legitimate interests).
         </li>
         <li>To keep records the law requires (legal obligation).</li>
       </ul>
@@ -363,7 +368,8 @@ const sections: LegalSection[] = [
         </li>
         <li>Rewarded-ad confirmations: as long as needed to prevent reward fraud.</li>
         <li>Server logs: a short time, for security and troubleshooting.</li>
-        <li>Website usage statistics: up to 13 months, then deleted.</li>
+        <li>Website visitor log (IP address, country, page or tool): 30 days, then deleted.</li>
+        <li>Website usage statistics (without IP addresses): up to 13 months, then deleted.</li>
       </ul>
     ),
   },

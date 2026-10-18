@@ -1,5 +1,36 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { reportLimit } from './beacon';
+import { excludeThisBrowser, reportLimit, reportToolRun } from './beacon';
+
+describe("excluded browsers (admins' own devices)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('send nothing once flagged; blocked storage still sends', () => {
+    const fetch = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+    vi.stubGlobal('fetch', fetch);
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    });
+    reportToolRun('merge-pdf', 'ok');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    excludeThisBrowser();
+    reportToolRun('merge-pdf', 'ok');
+    expect(reportLimit('ask-pdf', { code: 'UPGRADE_REQUIRED' })).toBe(true);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    });
+    expect(() => excludeThisBrowser()).not.toThrow();
+    reportToolRun('merge-pdf', 'ok');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe('reportLimit', () => {
   afterEach(() => vi.unstubAllGlobals());

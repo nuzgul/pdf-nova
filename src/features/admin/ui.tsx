@@ -12,6 +12,13 @@ export const fmtDate = (value: string | number | null | undefined) =>
     ? '—'
     : new Date(value).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 export const fmtUsd = (n: number | null) => (n === null ? '—' : `$${n < 1 ? n.toFixed(4) : n.toFixed(2)}`);
+const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+/** "🇫🇷 France" for an ISO country code; "Unknown" when there is none. */
+export const countryLabel = (code: string | null | undefined) => {
+  if (!code || !/^[A-Z]{2}$/.test(code)) return 'Unknown';
+  const flag = String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0)));
+  return `${flag} ${regionNames.of(code) ?? code}`;
+};
 export const fmtMs = (ms: number | null | undefined) =>
   ms === null || ms === undefined ? '—' : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
 

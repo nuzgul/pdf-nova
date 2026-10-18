@@ -307,12 +307,17 @@ const sections: LegalSection[] = [
           refusée parce qu’elle nécessite une formule payante. Le serveur note également si l’appareil est un
           téléphone, une tablette ou un ordinateur, d’après la version du navigateur. Elle ne contient rien
           sur vos fichiers : ni noms, ni contenus, ni textes, ni tailles, ni réglages. Aucun cookie ni
-          stockage du navigateur n’est utilisé et aucun tiers n’est impliqué. Pour les visiteurs sans compte,
-          le serveur transforme l’adresse IP et la version du navigateur en un code aléatoire qui change
-          chaque jour (la clé est supprimée à minuit) et ne stocke pas l’adresse elle-même ; pour les
-          utilisateurs connectés, la statistique est liée au compte et à sa formule. Seuls des chiffres
-          agrégés sont présentés à nos administrateurs. Si votre navigateur envoie Global Privacy Control ou
-          Do Not Track, rien n’est enregistré.
+          stockage du navigateur n’est utilisé et aucun tiers n’est impliqué. Chaque notification est aussi
+          conservée dans un journal des visites avec votre adresse IP, le pays auquel elle correspond
+          (recherché sur notre propre serveur dans une copie de la base DB-IP : l’adresse n’est donc envoyée à
+          personne), l’heure, la page ou l’outil, la réussite ou l’échec de l’outil et, si vous êtes connecté,
+          votre compte et votre formule. Ce journal sert à la sécurité, à la prévention des abus et à savoir
+          de quels pays viennent nos visiteurs ; seuls nos Super Admins et Admins peuvent le consulter, et
+          chaque entrée est supprimée au bout de 30 jours. Les statistiques conservées plus longtemps
+          contiennent le pays mais jamais l’adresse : pour les visiteurs sans compte, le serveur transforme
+          l’adresse IP et la version du navigateur en un code aléatoire qui change chaque jour (la clé est
+          supprimée à minuit) ; pour les utilisateurs connectés, la statistique est liée au compte et à sa
+          formule. Si votre navigateur envoie Global Privacy Control ou Do Not Track, rien n’est enregistré.
         </p>
       </>
     ),
@@ -390,7 +395,7 @@ const sections: LegalSection[] = [
         </li>
         <li>
           Pour la sécurité, la prévention de la fraude, la correction des erreurs et les statistiques agrégées
-          de fréquentation du site web (nos intérêts légitimes).
+          de fréquentation du site web et le journal des visites (nos intérêts légitimes).
         </li>
         <li>Pour conserver les enregistrements exigés par la loi (obligation légale).</li>
       </ul>
@@ -414,7 +419,10 @@ const sections: LegalSection[] = [
           aux récompenses.
         </li>
         <li>Journaux du serveur : peu de temps, pour la sécurité et le dépannage.</li>
-        <li>Statistiques de fréquentation du site web : jusqu’à 13 mois, puis supprimées.</li>
+        <li>Journal des visites du site web (adresse IP, pays, page ou outil) : 30 jours, puis supprimé.</li>
+        <li>
+          Statistiques de fréquentation du site web (sans adresse IP) : jusqu’à 13 mois, puis supprimées.
+        </li>
       </ul>
     ),
   },

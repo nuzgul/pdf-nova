@@ -53,6 +53,11 @@ describe('admin RBAC', () => {
       expect(can(role, 'content.read')).toBe(false);
     expect(can('CONTENT_EDITOR', 'settings.write')).toBe(false);
   });
+  it('shows visitor IP logs to Super Admins and Admins only', () => {
+    for (const role of ['SUPER_ADMIN', 'ADMIN'] as const) expect(can(role, 'visitors.read')).toBe(true);
+    for (const role of ['READ_ONLY_ANALYST', 'BILLING_MANAGER', 'SUPPORT_AGENT', 'CONTENT_EDITOR'] as const)
+      expect(can(role, 'visitors.read')).toBe(false);
+  });
   it('lets read-only analysts read but never write', () => {
     expect(PERMISSIONS.filter((p) => !p.endsWith('.read')).some((p) => can('READ_ONLY_ANALYST', p))).toBe(
       false,

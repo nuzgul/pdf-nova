@@ -2124,6 +2124,19 @@ Changed to France in all legal pages (French law, CNIL). Ads: not until the AdSe
 
 Built on branch `claude/analytics-dashboard` (docs/ANALYTICS.md). Not deployed (needs owner OK + privacy text OK).
 
+## 2026-10-17 — Install analytics: visitor IP logs with countries
+> Claude Code — Install Analytics Immediately on PDF-Nova.com: working analytics in the admin dashboard (Today / 7 /
+> 30 days / custom); totals, unique visitors, anonymous, registered, Free, Pro, new registrations, active users,
+> visitors by country, daily and weekly trends; page views vs sessions vs unique visitors vs authenticated users;
+> a Visitor Logs table (date & time, IP, country beside it, user type, account, plan, page / tool, status) with
+> search, filters (IP, country, date, user type, plan, tool), pagination, sortable columns, "Unknown" fallback, no
+> duplicates; IP geolocation database with caching; most-used tools (today, 7 days, per tool, unique users, by
+> country, guest vs registered, Free vs Pro, success vs failure, vs previous period); privacy: admin-only on the
+> server, no public API, no document data, retention policy, no spoofable IP headers, documented; restore point;
+> tests; final report.
+
+Built on the live analytics (docs/ANALYTICS.md): DB-IP country database, visitor log (30 days, Super Admin/Admin
+only), sessions, countries; privacy text updated in 6 languages (needs owner OK before deploy).
 ---
 ### 2026-10-17 21:00 — language, theme & subscription system
 

@@ -26,11 +26,63 @@ backups (code tgz, image tag, `VACUUM INTO` DB copy) — the start-up migration 
 3) live check: `curl -sI -H 'Accept-Language: fr' https://pdf-nova.com/merge-pdf` → 307 `/fr/merge-pdf`; with
 `-A Googlebot` → 200; 4) payments stay on hold until the owner sets Stripe keys (BILLING.md "Owner setup").
 
+## ▶ 2026-10-17 23:45 (Paris): ANALYTICS RESET TO ZERO (owner request)
+
+Owner: "delete all visitores count for now and page views". Emptied `visitor_day`, `analytics_daily`, `visitor_log`,
+`tool_run`, `limit_hit` on the live DB (4 visitor-days + 6 counters; the rest was already empty); accounts untouched
+(1 user). Backup `/root/auth-before-analytics-reset-20261017-214237.sqlite`. Counting restarts from now; admin
+devices stay excluded. Admin in en/fr/ar + language switch: separate session (branch claude/fervent-murdock-738656).
+
+## ▶ 2026-10-17 23:15 (Paris): OWNER'S OWN VISITS NEVER RECORDED — LIVE (`2aab22c`)
+
+Owner: "never log visit my this pc and my phone s24fe and account admin". Server drops every beacon from an admin
+team account (`isAdminAccount`, any `admin_member` row); every admin page sets `localStorage
+['pdfnova:analytics-excluded']` so that browser sends nothing, even signed out (`ExcludeThisBrowser`). Each
+browser/device is excluded once /admin has been opened in it (the owner must do this once on the S24 FE and each
+PC browser); the Claude app's built-in browser was flagged by hand. Older rows are kept (not asked to delete).
+Tests: unit 1120 pass, e2e analytics+admin 4/4. Deployed 21:13 UTC: backups
+`/root/pdf-nova-code-before-exclude-20261017-211326.tgz`, image `pdf-nova-app:before-exclude-20261017-211326`, DB
+`/root/auth-before-exclude-20261017-211326.sqlite` (integrity ok), stale 0. Live: pages 200, flagged browser sends no
+`/api/analytics` request.
+Then (owner OK) deleted the owner's earlier rows on the live DB (backup
+`/root/auth-before-owner-purge-20261017-213503.sqlite`): 12 visitor-log rows (home IP 197.17.35.228), 3 visitor-days
+(account + 2 TN guests), 1 limit row, and the matching page/language/Google-landing/device counters of 2026-10-17.
+Kept: 4 guest visitor-days from before countries (11 views) and the 13 "direct" landings (not attributable).
+
+## ▶ 2026-10-17 21:45 (Paris): VISITOR LOGS (IP + COUNTRY), SESSIONS, COUNTRIES — LIVE
+
+Owner request (docs/history/owner-requests.md, "Install analytics"). Built on the live analytics (docs/ANALYTICS.md):
+
+- **Country**: DB-IP "IP to Country Lite" (CC BY 4.0) downloaded by the app into `/app/data/dbip-country-lite.csv.gz`
+  (refresh > 32 days), in-memory lookup (`services/analytics/geoip.ts`); IPs never leave the server. IP =
+  last X-Forwarded-For hop (Apache). Unknown → "Unknown".
+- **Visitor log** `visitor_log` (IP, country, account, plan, page/tool, view/ok/error; event id → resent beacons
+  ignored everywhere), **30-day retention**; page **/admin/visitors** ("Visitor Logs") for the new permission
+  `visitors.read` = Super Admin + Admin only (read-only analysts: no). Filters date/IP/country/type/plan/tool/status,
+  sortable columns, 50 per page. No API returns it.
+- Analytics page: Sessions (30-min gap), "Anonymous visitors", "Visitors by country" (visitors, views, runs, top
+  tool; links into the log). `visitor_day` + `tool_run` got `country` (+ `sessions`, `last_at`) by ALTER TABLE.
+- Privacy text (6 languages, owner-approved in chat 2026-10-17): visitor log, DB-IP, 30 days / 13 months, legal basis.
+- Merged the parallel "pages/sources/devices/Pro limits/watchdog" work (`ad99ec4`) first; branch = superset.
+- Tests: unit 1117 pass (support.test flaky under load, passes alone); e2e analytics/admin/admin-audit/merge/seo 13/14
+  (admin-audit AI-price flake, passes alone); typecheck + lint clean; real DB-IP file: 8.8.8.8 → US, ~2 s load.
+- **Deployed 19:37 UTC**: backups `/root/pdf-nova-code-before-visitors-20261017-193700.tgz`, image
+  `pdf-nova-app:before-visitors-20261017-193700`, DB `/root/auth-before-visitors-20261017-193700.sqlite` (integrity ok);
+  no stale files. Local tag `restore/before-visitor-logs-20261017` = `46ed4fa`. Live: pages 200, privacy has the new
+  text (en/fr), /admin/visitors → 307 sign-in, beacon without Origin 403, columns migrated, first real visit logged
+  with IP + country TN + `/merge-pdf`, DB-IP file downloaded on the server.
+- **Rollback**: `sudo docker tag pdf-nova-app:before-visitors-20261017-193700 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app` (new columns/table are harmless to the old code; to
+  drop the IP log: `DELETE FROM visitor_log`), and restore code from the tgz if the tree must match.
+- Not done / next: owner opens Admin → Visitor Logs to look (needs 2FA); limit refusals are not in the visitor log
+  (statistics only); a live tool-run row is checked by e2e only (no live tool run made).
+
 ## ▶ 2026-10-17 21:00 (Paris): ANALYTICS — PAGES, SOURCES, LANGUAGES, DEVICES, PRO-LIMIT FUNNEL + EMAIL ALERTS
 
 Owner: "what do u think i need to add to admin dashboard?" → "do whatever u recommand" (recommended: 1 pages/sources/
 languages/devices, 2 Pro-limit funnel, 4 email alerts; not done: 3 failure reasons per tool, 5 CSV export, backup
 date on System Health, Search Console).
+
 - Analytics (docs/ANALYTICS.md): view beacon now sends the path (+ referrer on the first page); server keeps a known
   route, the language, the referrer host and the device type as daily counters (`analytics_daily`). Plan refusals
   (`UPGRADE_REQUIRED`, plan file size, daily AI cap) are reported by `useTask` as `limit` beacons (`limit_hit`), not
@@ -40,6 +92,15 @@ date on System Health, Search Console).
   container, Gotenberg, disk ≥ 85 %, backups (failed run / weekly ≥ 8 days), tool failure spike; mails via the site's
   SMTP to ALERT_EMAIL or ADMIN_BOOTSTRAP_EMAIL after 2 failed runs, daily reminder, "OK again". Dry-run tested on the
   server (all paths); failure-spike SQL tested on a fixture DB.
+- Tests: unit 1108 pass; e2e analytics/admin/admin-audit/merge/ai/word-to-pdf/seo 14 pass, 7 skipped (no AI/convert
+  keys locally); typecheck, lint, knip clean (only the old groq exports).
+- **LIVE** `7dd2ffd`, deployed 18:56 UTC: backups `/root/pdf-nova-code-before-insights-20261017-185631.tgz`, image
+  `pdf-nova-app:before-insights-20261017-185631`, DB `/root/auth-before-insights-20261017-185631.sqlite`; server tree
+  was unchanged since `a23afdc`. Live: pages 200, privacy text in all languages, `visitor_day.pricing` migrated, page/
+  locale/source counters filling. Watchdog installed (`/usr/local/sbin/pdf-nova-watchdog.sh`, timer enabled, first run
+  all 6 checks ok). Test mail (`sudo /usr/local/sbin/pdf-nova-watchdog.sh test-mail`) sent 2026-10-17 19:05 UTC to
+  kamar.benarbia@gmail.com, SMTP accepted, after a fix: the server .env has CRLF line endings, so `env_value` strips
+  the carriage returns.
 
 ## ▶ 2026-10-17 20:05 (Paris): ADMIN ANALYTICS DASHBOARD — LIVE (`a23afdc`)
 
@@ -70,8 +131,7 @@ Tests: unit 1101 pass (analytics 10); e2e analytics 2/2 + admin/admin-audit 3/3;
 explained: OCR ×10 (Kaspersky blocks tessdata locally), i18n:48 + account:724 (known), account:519 / editor-paragraphs
 ×2 / new-tools:50 pass alone (load), convert-stamp:87 + editor-exact-font:64 also fail on the untouched baseline.
 
-**When the owner says proceed:** 1) owner approves the privacy wording (privacy page, "Technical data and logs");
-2) merge `claude/analytics-dashboard` into `claude/inspiring-galileo-9g9wm8`; 3) deploy with the usual backups (code
+**When the owner says proceed:** 1) owner approves the privacy wording (privacy page, "Technical data and logs"); 2) merge `claude/analytics-dashboard` into `claude/inspiring-galileo-9g9wm8`; 3) deploy with the usual backups (code
 tgz, image tag, `VACUUM INTO` DB copy); 4) check live: a page view and a tool run appear in /admin/analytics, `POST
 /api/analytics` without Origin → 403. Numbers start from the deploy day.
 
@@ -148,6 +208,7 @@ docs/ADVERTISING.md; write first blog articles in Admin → Content & SEO. Payme
 Owner: "lets put that to hold" (Stripe go-live steps in the entry below wait until the owner resumes). Owner answers:
 Ads = Google AdSense (Free plan only); Content & SEO admin = SEO per page, tool texts & FAQs, blog/articles,
 homepage blocks (draft → preview → publish). Built by two parallel agents in worktrees off `368df6b`, then merged here.
+
 ## ▶ 2026-10-17: WEBSITE ADS (Google AdSense) — built, INACTIVE until the publisher id (not deployed)
 
 Owner decisions: AdSense; ads **only for Free-plan visitors** (Pro/Lifetime/Enterprise: paid feature `ads.none`,
@@ -158,8 +219,7 @@ workspaces, /tools after the first category, mid-homepage, `article` (for blog p
 Tests: unit (settings, Free-only decision, counters, RBAC), e2e `tests/e2e/ads.spec.ts` (run twice: without and with
 `ADSENSE_PUBLISHER_ID=ca-pub-0000000000000000`).
 
-**When the owner says proceed:** 1) merge + deploy; 2) owner applies to AdSense, sets `ADSENSE_PUBLISHER_ID`, rebuilds;
-3) verifies the site via ads.txt, publishes the European-regulations consent message; 4) **approves the privacy text**
+**When the owner says proceed:** 1) merge + deploy; 2) owner applies to AdSense, sets `ADSENSE_PUBLISHER_ID`, rebuilds; 3) verifies the site via ads.txt, publishes the European-regulations consent message; 4) **approves the privacy text**
 (docs/ADVERTISING.md — the current privacy page says "no advertising cookies") → translate + publish; 5) ad unit ids
 in Admin → Advertising, switch on; 6) check the console for CSP violations as a Free visitor.
 
@@ -183,8 +243,7 @@ The image bundles the Stripe SDK, so `scripts/stripe-setup.mjs` is dependency-fr
 
 **When the owner says proceed:** 1) (done) deploy; 2) owner activates Stripe + runs
 `scripts/owner/set-stripe-key.ps1` with the TEST key; 3) run `scripts/stripe-setup.mjs` in the container (docs/BILLING.md
-step 4), add Price ids + webhook secret, rebuild; 4) sandbox purchase/refund/cancel from Admin → Subscriptions;
-5) owner approves Terms (purchase/refund); 6) live key + setup again → public checkout.
+step 4), add Price ids + webhook secret, rebuild; 4) sandbox purchase/refund/cancel from Admin → Subscriptions; 5) owner approves Terms (purchase/refund); 6) live key + setup again → public checkout.
 
 ## ▶ 2026-10-16 20:40: ADMIN DASHBOARD /admin — LIVE (`claude/inspiring-galileo-9g9wm8` @ `17da420`)
 
@@ -224,6 +283,7 @@ Deployed 18:00 (owner OK): backups `/root/pdf-nova-code-before-fresh-tools-20261
 ## ▶ 2026-10-16 17:30: WORKSPACE SHELL + COMPACT TOOL HEADER — LIVE (`claude/inspiring-galileo-9g9wm8` @ `87d0de8`)
 
 Owner request: global workspace & sidebar refinement (full text in docs/history/owner-requests.md). Shared-layout changes:
+
 - **AppShell**: the top bar now spans the full width and carries the logo + sidebar toggle; the sidebar sits under it
   (fixed `top-16`), so collapsing only slides the navigation away. Sidebar = primary nav (Home, PDF Tools, AI Workspace
   PRO, Create PDF, Files & Cloud) + collapsible `<details>` "Core tools" in a scrolling middle + Subscription/Account/
@@ -255,6 +315,7 @@ column always shows (it holds the change summary and Export); hiding it when not
 Owner request: "make sign in / register easy with Gmail, Microsoft or Facebook; also fix the cloud drive". Code was
 already complete; the missing part was the provider apps. Created in the owner's own accounts (Chrome / built-in
 browser; the owner accepted every terms page and published the apps himself):
+
 - **Google** Cloud project "PDF NOVA" (`tribal-jigsaw-511809-d9`, kamar.benarbia@gmail.com): Drive + Picker APIs,
   consent screen External + **in production**, scopes openid/email/profile/drive.file, one Web client for sign-in AND
   Drive, Picker API key restricted to the site.
@@ -264,16 +325,16 @@ browser; the owner accepted every terms page and published the apps himself):
 - **Facebook** Meta app "PDF NOVA" (1089798457158868): Facebook Login + email, **published**.
 - **Dropbox** app "PDF NOVA web" (bp3wql0r7435w8d): App folder, PKCE, Chooser domain. Dropbox login loops in the
   owner's Chrome ("session expired"); it worked in the Claude app's built-in browser.
-Secrets went from the owner's clipboard to the server .env (script: Get-Clipboard | ssh, prints only the length; run with
-`powershell -NoProfile -ExecutionPolicy Bypass -File …` because script execution is disabled). Public ids written by us.
-Also: privacy page now describes website accounts + Google API Limited Use (Google checks it).
-Deployed: backups `/root/pdf-nova-code-before-oauth-20261016-121414.tgz`, image `pdf-nova-app:before-oauth-20261016-121414`,
-.env backups `/home/debian/env-before-*.bak`; stale diff 0. Gotchas: server files are root-owned → upload with
-`sudo tar -xzf - --no-same-owner`, and run the detached build as `sudo nohup setsid bash -c "docker compose … > deploy.log …"`;
-PowerShell 5.1 corrupts binary pipes (use Git Bash for `git archive | ssh`).
-Live: /api/health providers google/microsoft/facebook; sign-in buttons in all 6 languages; each provider's authorize
-URL accepted (client id + redirect correct); drive buttons on tool pages, CSP/COOP widened, no console errors; live
-e2e merge/i18n/theme 11/11.
+  Secrets went from the owner's clipboard to the server .env (script: Get-Clipboard | ssh, prints only the length; run with
+  `powershell -NoProfile -ExecutionPolicy Bypass -File …` because script execution is disabled). Public ids written by us.
+  Also: privacy page now describes website accounts + Google API Limited Use (Google checks it).
+  Deployed: backups `/root/pdf-nova-code-before-oauth-20261016-121414.tgz`, image `pdf-nova-app:before-oauth-20261016-121414`,
+  .env backups `/home/debian/env-before-*.bak`; stale diff 0. Gotchas: server files are root-owned → upload with
+  `sudo tar -xzf - --no-same-owner`, and run the detached build as `sudo nohup setsid bash -c "docker compose … > deploy.log …"`;
+  PowerShell 5.1 corrupts binary pipes (use Git Bash for `git archive | ssh`).
+  Live: /api/health providers google/microsoft/facebook; sign-in buttons in all 6 languages; each provider's authorize
+  URL accepted (client id + redirect correct); drive buttons on tool pages, CSP/COOP widened, no console errors; live
+  e2e merge/i18n/theme 11/11.
 
 **14:50 owner: "in /files cloud storage doesn't work, only /account connects" → fixed (`fef12d9`):** /files now
 shows a **Cloud drives** card when drives are configured (Connect/Disconnect per drive + "Or open from" that adds the
@@ -283,6 +344,7 @@ image `pdf-nova-app:before-files-drives-20261016-144729`. Upload gotcha: a backg
 off → make the archive file first (`git archive -o x.tgz`, `gzip -t`), then `ssh … < x.tgz`.
 
 **When the owner says proceed / Next (owner tests):**
+
 1. Sign in with Google (kamar.benarbia@gmail.com → joins the existing account), Microsoft, Facebook. Facebook and
    Microsoft personal accounts do not vouch for the email: with an address that already has an account they show
    "An account with this email already exists" — sign in as before, then connect them on Account.
@@ -324,6 +386,7 @@ e2e `ai.spec` (6) + `translate.spec` (2, as Pro) + api/seo/i18n/merge/account pa
 live e2e (merge, i18n, theme, compress, split) 15/15. Not verified yet: a real Claude call (no key anywhere).
 
 **When the owner says proceed** (or says the key is in):
+
 1. Owner puts the key in the server .env himself (never write it ourselves). Today the line `ANTHROPIC_API_KEY=` holds
    1 stray character (not a key) — he replaces the whole line. PowerShell command for him:
    `& 'C:\Program Files\Git\usr\bin\ssh.exe' -t -i $HOME\.ssh\saber_vps debian@vps-f0163614.vps.ovh.net "sudo nano /var/www/pdf-nova/.env"`
@@ -333,7 +396,7 @@ live e2e (merge, i18n, theme, compress, split) 15/15. Not verified yet: a real C
    node:sqlite `UPDATE user SET plan='pro' WHERE email=?` on /app/data/auth.sqlite (back up the DB first).
 4. Owner tests each tool signed in (Ask, Ask Across, Summarize, Study guide, Translate). Then mark the AI rows in
    docs/TOOL_STATUS.md as verified against the live API.
-Later (owner): Stripe billing so people can buy Pro; until then only hand-set Pro accounts can use AI.
+   Later (owner): Stripe billing so people can buy Pro; until then only hand-set Pro accounts can use AI.
 
 ## ▶ 2026-10-15 22:30: BACKUPS ON for PDF NOVA (owner request) — docs/BACKUPS.md
 
@@ -380,6 +443,7 @@ re-measure `WORKSPACE_HEIGHTS` once drives show. Backups `/root/pdf-nova-code-be
 `pdf-nova-app:before-drives-20261015-183250`. Live: pages 200, COOP unchanged (no drive configured), live e2e 35/35.
 
 ## ▶ 2026-10-15 17:45: i18n PHASE 2 LIVE (`claude/inspiring-galileo-9g9wm8` @ `dd210e1`)
+
 ## ▶ 2026-10-15 DONE (helper branch `worktree-agent-a44d2c7842798516b`, not merged/deployed): cloud drives
 
 Owner request §7 ("configure the cloud (google drive and other)"). Open from / save to Google Drive, Dropbox,
@@ -432,6 +496,7 @@ workspace controls, account forms still English); `perf/speed-pass` helper still
 Owner's OK in chat (one OK for the whole deploy). Deployed everything on the main web branch: accounts + 2FA, i18n phase 1
 (6 languages), 4 new tools, Edit Text R2, legal pages (`legal-pages-i18n` was already merged at bc89d98) and the dead-code
 cleanup (already merged at 9f5e69a; owner chose to keep it). `perf/speed-pass` (other worktree) is NOT included.
+
 - **Before deploy, local:** typecheck, lint, unit 981 passed / 8 skipped, production build OK. Full e2e (root build, PORT
   3101, system Chrome): 172/187 ran before the session restarted, the remaining 18 re-run separately → failures only the
   known local ones: 10 OCR (Kaspersky blocks tessdata) + `i18n.spec.ts:48` hreflang (needs a public SITE_URL); one
@@ -439,7 +504,7 @@ cleanup (already merged at 9f5e69a; owner chose to keep it). `perf/speed-pass` (
   `NEXT_PUBLIC_SITE_URL=https://pdf-nova.com`: i18n + seo specs 14/14.
 - **Server:** backups `/root/pdf-nova-code-before-accounts-20261015-004221.tgz`, `/root/pdf-nova.env.before-accounts-20261015-004221`;
   previous image kept as `pdf-nova-app:before-accounts-20261015` (rollback: `docker tag pdf-nova-app:before-accounts-20261015
-  pdf-nova-app:latest` + `docker compose -f compose.shared.yml up -d --no-build`, or restore the tgz and rebuild). 80 stale
+pdf-nova-app:latest` + `docker compose -f compose.shared.yml up -d --no-build`, or restore the tgz and rebuild). 80 stale
   files deleted before upload (old `src/app/(site|workspace|home)` pages from before `[lang]`, root `layout.tsx`/`not-found.tsx`,
   old `*-latin-*.woff` fonts, 3 dead home components) — **a plain `tar -x` never deletes, so diff the server file list against
   `git ls-tree -r --name-only HEAD` on every deploy.** Server tree now = HEAD + `.env`, `deploy.log`, `build.log`. Build ~5 min,
@@ -464,6 +529,7 @@ cleanup (already merged at 9f5e69a; owner chose to keep it). `perf/speed-pass` (
 Owner request: remove what is dead, keep everything that works. Method: `npx knip` (config `knip.json`, `npm run knip`, now
 clean), TypeScript find-all-references for the i18n keys, a class-name scan for the CSS, and pixel-comparing 30 full-page
 screenshots (10 pages × desktop light / desktop dark / mobile) of the build before and after.
+
 - Removed: 3 unused home components (`FeaturedTools`, `FeaturedFilter`, `PrivacySection`) + their CSS rule + the 3 icons only
   they used; 9 dead functions/types (`relatedTools`, `requireTool`, `spacedMeasure`, `PdfTextStyle`, `EditorObjectType`,
   `getPageCount`, `TierBadge`, `isFeatureKey`, `DRAG_TOOLS`) and 3 dead re-exports; the `export` keyword on 89 symbols that
@@ -484,12 +550,14 @@ screenshots (10 pages × desktop light / desktop dark / mobile) of the build bef
   times with different meanings (0–255 / 0–1 / tuple) and `multiply` five times (matrix helpers).
 - Next: run `npm run knip` after removing or moving code; merge with the performance helper's branch (it touches layouts,
   home, next.config, fonts; this branch only removes lines in `home.css` and three files under `features/home/`).
+
 ## ▶ 2026-10-14 (evening): legal pages — LIVE (deploy branch `deploy-legal`), merge branch `legal-pages-i18n`
 
 Owner (from the Android-app chat): "continue working on all the legal pages of the app". Decisions asked in chat:
 publisher = "PDF NOVA, individual developer based in Tunisia" (no name shown); contact `contact@pdf-nova.com` (owner
 creates the mailbox/alias in OVH mail); pages Privacy + Terms + Delete account + app-ads.txt; **deploy only after the
 owner's OK**.
+
 - `/privacy` rewritten as one Privacy Policy for the Android app (`com.pdfnova.app`) and the website (Firebase Auth,
   AdMob + UMP, Play Billing, Cloudflare Worker / Workers AI / Groq, Adobe PDF Services, CloudConvert, Anthropic, OVH,
   cloud drives, Vault Sync E2EE, cookies/local storage, rights, INPDP/EU authority). New `/terms` (Pro via Google Play,
@@ -514,6 +582,7 @@ owner's OK**.
   on the base branch too (no file of this branch touches tool metadata).
 - Next (owner): Play Console privacy URL + account-deletion URL `https://pdf-nova.com/delete-account` + Data safety;
   AdMob GDPR message with `https://pdf-nova.com/privacy`.
+
 ## ▶ CURRENT STATE (2026-10-15) — read first
 
 Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md` (silent work, one short final report).

@@ -7,9 +7,31 @@ import { withBasePath } from '@/config/base-path';
 /**
  * Cookieless first-party analytics beacons (docs/ANALYTICS.md). Nothing is stored in the browser; the body is
  * only the page path, where the visit came from (first page only), "tool X finished ok/with an error" or "tool X
- * was refused by the plan" — never files, names, text or options.
+ * was refused by the plan" — never files, names, text or options. Views and runs carry a random id so a resent
+ * beacon is counted once.
  */
+/** Set in the owner's/admins' own browsers (by any admin page): their visits are never sent. */
+const EXCLUDED = 'pdfnova:analytics-excluded';
+
+/** Marks this browser as an admin's own device; from then on it sends no analytics at all. */
+export function excludeThisBrowser() {
+  try {
+    localStorage.setItem(EXCLUDED, '1');
+  } catch {
+    // Storage blocked (private mode): the server still skips signed-in admin accounts.
+  }
+}
+
+function excluded() {
+  try {
+    return localStorage.getItem(EXCLUDED) === '1';
+  } catch {
+    return false;
+  }
+}
+
 function send(body: object) {
+  if (excluded()) return;
   void fetch(withBasePath('/api/analytics'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -54,8 +76,8 @@ export function PageViewBeacon() {
     if (/\/admin(\/|$)/.test(pathname)) return;
     send(
       landed
-        ? { kind: 'view', path: pathname }
-        : { kind: 'view', path: pathname, landing: true, ref: document.referrer },
+        ? { kind: 'view', id: crypto.randomUUID(), path: pathname }
+        : { kind: 'view', id: crypto.randomUUID(), path: pathname, landing: true, ref: document.referrer },
     );
     landed = true;
   }, [pathname]);
