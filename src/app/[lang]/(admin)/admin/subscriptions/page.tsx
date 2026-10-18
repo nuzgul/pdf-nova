@@ -1,12 +1,13 @@
 import { withBasePath } from '@/config/base-path';
+import { localizePath } from '@/i18n/config';
+import { fmt } from '@/i18n/format';
+import { getAdminText } from '@/features/admin/i18n';
 import Link from '@/i18n/Link';
 import { ActionButton } from '@/features/admin/AdminActions';
 import { adminPage } from '@/features/admin/server';
 import {
   Badge,
   Card,
-  fmtDate,
-  fmtNum,
   NoAccess,
   NotAvailable,
   PageHeader,
@@ -34,10 +35,9 @@ import {
   isBillingConfigured,
 } from '@/services/billing';
 import { TestCheckout } from '@/features/admin/TestCheckout';
-import { formatAmount, PRODUCT_KEYS, PRODUCTS } from '@/services/billing/catalog';
+import { PRODUCT_KEYS, PRODUCTS } from '@/services/billing/catalog';
 
 const PAGE_SIZE = 25;
-const money = (cents: number, currency = 'usd') => formatAmount(cents, currency);
 const dayStart = (value?: string) =>
   value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(`${value}T00:00:00Z`) : undefined;
 const stripeLink = (id: string, live: boolean) =>
@@ -50,6 +50,10 @@ export default async function AdminPayments({
 }) {
   const admin = await adminPage('billing.read');
   if (!admin) return <NoAccess />;
+  const { t, f, locale } = await getAdminText('admin-billing');
+  const money = (cents: number, currency = 'usd') =>
+    f.num(cents / 100, { style: 'currency', currency: currency.toUpperCase() });
+  const st = (status: string) => t.state[status] ?? status.replaceAll('_', ' ');
   const sp = await searchParams;
   const page = pageParam(sp.page);
   const from = dayStart(sp.from);
@@ -64,7 +68,7 @@ export default async function AdminPayments({
     try {
       overview = await stripeOverview(stripe);
     } catch (error) {
-      stripeError = error instanceof Error ? error.message.slice(0, 200) : 'Stripe did not answer.';
+      stripeError = error instanceof Error ? error.message.slice(0, 200) : t.stripeNoAnswer;
     }
   }
   const periods = revenuePeriods(admin.db, from && to ? { from, to } : undefined);
@@ -87,119 +91,115 @@ export default async function AdminPayments({
   return (
     <>
       <PageHeader
-        title="Subscriptions & billing"
-        intro="Payments and subscriptions come from verified Stripe events. Merchant status, balance and payouts are read live from Stripe."
+        title={t.title}
+        intro={t.intro}
         actions={
           mode ? (
-            <Badge tone={mode === 'live' ? 'bad' : 'warn'}>
-              {mode === 'live' ? 'Stripe LIVE mode' : 'Stripe TEST mode'}
-            </Badge>
+            <Badge tone={mode === 'live' ? 'bad' : 'warn'}>{mode === 'live' ? t.modeLive : t.modeTest}</Badge>
           ) : undefined
         }
       />
 
       {!stripe && (
         <div className="mb-4">
-          <NotAvailable title="Stripe: configuration required">
-            <p>Add these to the server .env, then rebuild (docs/BILLING.md explains each step):</p>
+          <NotAvailable title={t.setup.title}>
+            <p>{t.setup.intro}</p>
             <ul className="list-inside list-disc font-mono text-label-sm">
-              <li>STRIPE_SECRET_KEY (sk_test_… first, sk_live_… after verification)</li>
-              <li>STRIPE_WEBHOOK_SECRET (endpoint https://pdf-nova.com/api/billing/webhook)</li>
-              <li>STRIPE_PRICE_PRO_MONTHLY · STRIPE_PRICE_LIFETIME · STRIPE_PRICE_ENTERPRISE_MONTHLY</li>
+              <li>{t.setup.secretKey}</li>
+              <li>{t.setup.webhook}</li>
+              <li>{t.setup.prices}</li>
             </ul>
           </NotAvailable>
         </div>
       )}
       {stripe && !configured && (
         <p className="mb-4 rounded-xl bg-amber-50 p-3 text-body-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-          Stripe key found, but checkout stays off until STRIPE_WEBHOOK_SECRET and at least one Price id are
-          set.
+          {t.setup.partial}
         </p>
       )}
       {mode === 'test' && configured && (
-        <Card title="Sandbox checkout (test mode — admins only)" className="mb-4">
-          <p className="mb-3 text-body-sm text-on-surface-variant">
-            Buys for your own account with Stripe test cards (4242 4242 4242 4242, any future date, any CVC;
-            4000 0000 0000 0341 fails). Visitors cannot check out while the keys are test keys.
-          </p>
+        <Card title={t.sandbox.title} className="mb-4">
+          <p className="mb-3 text-body-sm text-on-surface-variant">{t.sandbox.intro}</p>
           <TestCheckout
             products={availableProducts().map((k) => ({
               key: k,
-              label: `${k} (${formatAmount(PRODUCTS[k].amount, 'usd')}${PRODUCTS[k].interval ? '/mo' : ''})`,
+              label: fmt(t.sandbox.option, {
+                product: k,
+                price: `${money(PRODUCTS[k].amount)}${PRODUCTS[k].interval ? t.sandbox.perMonthShort : ''}`,
+              }),
             }))}
           />
         </Card>
       )}
       {stripeError && (
         <p role="alert" className="mb-4 rounded-xl bg-error/10 p-3 text-body-sm text-error">
-          Stripe API error: {stripeError}
+          {fmt(t.stripeError, { message: stripeError })}
         </p>
       )}
 
       {overview && (
         <div className="mb-4 grid gap-3 lg:grid-cols-3">
-          <Card title="Merchant account (Stripe)">
+          <Card title={t.account.title}>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-sm">
-              <dt className="text-on-surface-variant">Account</dt>
+              <dt className="text-on-surface-variant">{t.account.account}</dt>
               <dd>
                 {overview.account.name ?? '—'}{' '}
                 <span className="text-label-sm text-on-surface-variant">{overview.account.id}</span>
               </dd>
-              <dt className="text-on-surface-variant">Country / currency</dt>
+              <dt className="text-on-surface-variant">{t.account.countryCurrency}</dt>
               <dd>
                 {overview.account.country ?? '—'} / {overview.account.currency?.toUpperCase() ?? '—'}
               </dd>
-              <dt className="text-on-surface-variant">Details submitted</dt>
+              <dt className="text-on-surface-variant">{t.account.detailsSubmitted}</dt>
               <dd>
                 {overview.account.detailsSubmitted ? (
-                  <Badge tone="ok">Yes</Badge>
+                  <Badge tone="ok">{t.account.yes}</Badge>
                 ) : (
-                  <Badge tone="bad">No</Badge>
+                  <Badge tone="bad">{t.account.no}</Badge>
                 )}
               </dd>
-              <dt className="text-on-surface-variant">Can accept payments</dt>
+              <dt className="text-on-surface-variant">{t.account.chargesEnabled}</dt>
               <dd>
                 {overview.account.chargesEnabled ? (
-                  <Badge tone="ok">Yes</Badge>
+                  <Badge tone="ok">{t.account.yes}</Badge>
                 ) : (
-                  <Badge tone="bad">No</Badge>
+                  <Badge tone="bad">{t.account.no}</Badge>
                 )}
               </dd>
-              <dt className="text-on-surface-variant">Payouts enabled</dt>
+              <dt className="text-on-surface-variant">{t.account.payoutsEnabled}</dt>
               <dd>
                 {overview.account.payoutsEnabled ? (
-                  <Badge tone="ok">Yes</Badge>
+                  <Badge tone="ok">{t.account.yes}</Badge>
                 ) : (
-                  <Badge tone="bad">No</Badge>
+                  <Badge tone="bad">{t.account.no}</Badge>
                 )}
               </dd>
-              <dt className="text-on-surface-variant">Payout schedule</dt>
+              <dt className="text-on-surface-variant">{t.account.payoutSchedule}</dt>
               <dd>{overview.account.payoutSchedule ?? '—'}</dd>
             </dl>
             {overview.account.currentlyDue.length > 0 && (
               <p className="mt-2 text-label-sm text-error">
-                Stripe still needs: {overview.account.currentlyDue.join(', ')}
-                {overview.account.disabledReason ? ` (${overview.account.disabledReason})` : ''}. Complete
-                them in the Stripe dashboard.
+                {fmt(t.account.stillNeeds, {
+                  due: overview.account.currentlyDue.join(', '),
+                  reason: overview.account.disabledReason ? ` (${overview.account.disabledReason})` : '',
+                })}
               </p>
             )}
           </Card>
-          <Card title="Stripe balance (not yet in your bank)">
+          <Card title={t.balance.title}>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-sm">
-              <dt className="text-on-surface-variant">Pending</dt>
+              <dt className="text-on-surface-variant">{t.balance.pending}</dt>
               <dd>{overview.balance.pending.map((b) => money(b.amount, b.currency)).join(' · ') || '—'}</dd>
-              <dt className="text-on-surface-variant">Available</dt>
+              <dt className="text-on-surface-variant">{t.balance.available}</dt>
               <dd>{overview.balance.available.map((b) => money(b.amount, b.currency)).join(' · ') || '—'}</dd>
             </dl>
-            <p className="mt-2 text-label-sm text-on-surface-variant">
-              Payment received → pending → available → payout initiated → paid to your bank.
-            </p>
+            <p className="mt-2 text-label-sm text-on-surface-variant">{t.balance.flow}</p>
           </Card>
-          <Card title="Recent payouts">
-            <Table head={['Created', 'Amount', 'Status', 'Arrives']} empty="No payouts yet.">
+          <Card title={t.payouts.title}>
+            <Table head={t.payouts.head} empty={t.payouts.empty}>
               {overview.payouts.map((p) => (
                 <tr key={p.id}>
-                  <Td className="whitespace-nowrap">{fmtDate(p.created).slice(0, 10)}</Td>
+                  <Td className="whitespace-nowrap">{f.day(p.created)}</Td>
                   <Td>{money(p.amount, p.currency)}</Td>
                   <Td>
                     <Badge
@@ -211,10 +211,10 @@ export default async function AdminPayments({
                             : 'neutral'
                       }
                     >
-                      {p.status}
+                      {st(p.status)}
                     </Badge>
                   </Td>
-                  <Td className="whitespace-nowrap">{fmtDate(p.arrivalDate).slice(0, 10)}</Td>
+                  <Td className="whitespace-nowrap">{f.day(p.arrivalDate)}</Td>
                 </tr>
               ))}
             </Table>
@@ -222,49 +222,58 @@ export default async function AdminPayments({
         </div>
       )}
 
-      <h2 className="mb-2 text-title-sm text-on-surface-variant">Revenue (USD, from verified payments)</h2>
+      <h2 className="mb-2 text-title-sm text-on-surface-variant">{t.revenue.title}</h2>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
         {periods.map((p) => (
           <Stat
             key={p.label}
-            label={p.label}
+            label={t.revenue.periods[p.label as keyof typeof t.revenue.periods]}
             value={money(p.gross)}
-            hint={`${fmtNum(p.payments)} paid · refunds ${money(p.refunded)} · fees ${money(p.fees)} · net ${money(p.net)} · ${fmtNum(p.failed)} failed`}
+            hint={fmt(t.revenue.hint, {
+              paid: f.num(p.payments),
+              refunds: money(p.refunded),
+              fees: money(p.fees),
+              net: money(p.net),
+              failed: f.num(p.failed),
+            })}
           />
         ))}
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
         <Stat
-          label="Active Pro subscriptions"
-          value={fmtNum(activeSubs.filter((s) => s.product === 'pro-monthly').length)}
+          label={t.stats.activePro}
+          value={f.num(activeSubs.filter((s) => s.product === 'pro-monthly').length)}
         />
         <Stat
-          label="Active Enterprise"
-          value={fmtNum(activeSubs.filter((s) => s.product === 'enterprise-monthly').length)}
+          label={t.stats.activeEnterprise}
+          value={f.num(activeSubs.filter((s) => s.product === 'enterprise-monthly').length)}
         />
-        <Stat label="Lifetime customers" value={fmtNum(lifetimeCount(admin.db))} />
+        <Stat label={t.stats.lifetime} value={f.num(lifetimeCount(admin.db))} />
         <Stat
-          label="Cancelling / past due"
-          value={`${fmtNum(activeSubs.filter((s) => s.canceling).length)} / ${fmtNum(activeSubs.filter((s) => s.status === 'past_due').length)}`}
+          label={t.stats.cancelingPastDue}
+          value={`${f.num(activeSubs.filter((s) => s.canceling).length)} / ${f.num(activeSubs.filter((s) => s.status === 'past_due').length)}`}
         />
-        <Stat label="Free accounts" value={fmtNum(users.byPlan.free)} />
+        <Stat label={t.stats.free} value={f.num(users.byPlan.free)} />
       </div>
 
-      <Card title="Payments" className="mb-4">
-        <form className="mb-3 flex flex-wrap items-end gap-2" action={withBasePath('/admin/subscriptions')}>
+      <Card title={t.payments.title} className="mb-4">
+        <form
+          className="mb-3 flex flex-wrap items-end gap-2"
+          action={withBasePath(localizePath(locale, '/admin/subscriptions'))}
+        >
           <label className="text-label-md">
-            From
+            {t.payments.from}
             <input type="date" name="from" defaultValue={sp.from} className={`${input} mt-1 block`} />
           </label>
           <label className="text-label-md">
-            To
+            {t.payments.to}
             <input type="date" name="to" defaultValue={sp.to} className={`${input} mt-1 block`} />
           </label>
           <label className="text-label-md">
-            Product
+            {t.payments.product}
             <select name="product" defaultValue={sp.product ?? ''} className={`${input} mt-1 block`}>
-              <option value="">All</option>
+              <option value="">{t.payments.all}</option>
               {PRODUCT_KEYS.map((k) => (
                 <option key={k} value={k}>
                   {k}
@@ -273,36 +282,33 @@ export default async function AdminPayments({
             </select>
           </label>
           <label className="text-label-md">
-            Status
+            {t.payments.status}
             <select name="status" defaultValue={sp.status ?? ''} className={`${input} mt-1 block`}>
-              <option value="">All</option>
-              <option value="succeeded">Paid</option>
-              <option value="refunded">Refunded</option>
-              <option value="failed">Failed</option>
-              <option value="pending">Pending</option>
-              <option value="disputed">Disputed</option>
+              <option value="">{t.payments.all}</option>
+              <option value="succeeded">{t.payments.filter.succeeded}</option>
+              <option value="refunded">{t.payments.filter.refunded}</option>
+              <option value="failed">{t.payments.filter.failed}</option>
+              <option value="pending">{t.payments.filter.pending}</option>
+              <option value="disputed">{t.payments.filter.disputed}</option>
             </select>
           </label>
           <button
             type="submit"
             className="rounded-lg bg-primary-container px-3 py-1.5 text-label-md text-on-primary"
           >
-            Apply
+            {t.payments.apply}
           </button>
         </form>
-        <Table
-          head={['Date', 'Customer', 'Product', 'Amount', 'Status', 'Fee', 'Subscription', 'Stripe', '']}
-          empty="No payments recorded yet."
-        >
+        <Table head={t.payments.head} empty={t.payments.empty}>
           {rows.map((p) => {
             const paid = p.status === 'succeeded';
             return (
               <tr key={p.id}>
-                <Td className="whitespace-nowrap">{fmtDate(p.createdAt)}</Td>
+                <Td className="whitespace-nowrap">{f.date(p.createdAt)}</Td>
                 <Td>
                   {p.userId ? (
                     <Link href={`/admin/users/${p.userId}`} className="text-primary hover:underline">
-                      {p.email ?? p.userId}
+                      <bdi>{p.email ?? p.userId}</bdi>
                     </Link>
                   ) : (
                     '—'
@@ -312,19 +318,27 @@ export default async function AdminPayments({
                 <Td className="whitespace-nowrap">{money(p.amount, p.currency)}</Td>
                 <Td>
                   {p.disputed ? (
-                    <Badge tone="bad">disputed</Badge>
+                    <Badge tone="bad">{t.payments.disputed}</Badge>
                   ) : p.amountRefunded >= p.amount && paid ? (
-                    <Badge tone="warn">refunded</Badge>
+                    <Badge tone="warn">{t.payments.refunded}</Badge>
                   ) : p.amountRefunded > 0 ? (
-                    <Badge tone="warn">partly refunded {money(p.amountRefunded, p.currency)}</Badge>
+                    <Badge tone="warn">
+                      {fmt(t.payments.partlyRefunded, { amount: money(p.amountRefunded, p.currency) })}
+                    </Badge>
                   ) : (
                     <Badge tone={paid ? 'ok' : p.status === 'processing' ? 'neutral' : 'bad'}>
-                      {paid ? 'paid' : p.status.replaceAll('_', ' ')}
+                      {paid ? t.payments.paid : st(p.status)}
                     </Badge>
                   )}
                 </Td>
                 <Td>{p.fee === null ? '—' : money(p.fee, p.currency)}</Td>
-                <Td>{p.subscriptionStatus ?? (p.kind === 'one_time' ? 'one-time' : '—')}</Td>
+                <Td>
+                  {p.subscriptionStatus
+                    ? st(p.subscriptionStatus)
+                    : p.kind === 'one_time'
+                      ? t.payments.oneTime
+                      : '—'}
+                </Td>
                 <Td className="text-label-sm">
                   <a
                     href={stripeLink(p.id, p.livemode)}
@@ -341,7 +355,7 @@ export default async function AdminPayments({
                       rel="noreferrer"
                       className="ms-2 underline"
                     >
-                      {p.invoiceUrl ? 'invoice' : 'receipt'}
+                      {p.invoiceUrl ? t.payments.invoice : t.payments.receipt}
                     </a>
                   )}
                 </Td>
@@ -350,9 +364,12 @@ export default async function AdminPayments({
                     <ActionButton
                       endpoint="/api/admin/billing/refund"
                       body={{ paymentId: p.id }}
-                      label="Refund"
-                      confirm={`Refund ${money(p.amount - p.amountRefunded, p.currency)} to ${p.email ?? 'this customer'} through Stripe? This cannot be undone.`}
-                      reason="Reason (kept in the audit log)"
+                      label={t.payments.refund}
+                      confirm={fmt(t.payments.refundConfirm, {
+                        amount: money(p.amount - p.amountRefunded, p.currency),
+                        customer: p.email ?? t.payments.thisCustomer,
+                      })}
+                      reason={t.payments.refundReason}
                       tone="danger"
                     />
                   )}
@@ -371,17 +388,14 @@ export default async function AdminPayments({
       </Card>
 
       <div className="mb-4 grid gap-3 lg:grid-cols-2">
-        <Card title="Subscriptions">
-          <Table
-            head={['Customer', 'Product', 'Status', 'Renews / ends', 'Amount']}
-            empty="No subscriptions yet."
-          >
+        <Card title={t.subscriptions.title}>
+          <Table head={t.subscriptions.head} empty={t.subscriptions.empty}>
             {subscriptions.map((s) => (
               <tr key={s.id}>
                 <Td>
                   {s.userId ? (
                     <Link href={`/admin/users/${s.userId}`} className="text-primary hover:underline">
-                      {s.email ?? s.userId}
+                      <bdi>{s.email ?? s.userId}</bdi>
                     </Link>
                   ) : (
                     '—'
@@ -390,23 +404,25 @@ export default async function AdminPayments({
                 <Td>{s.product}</Td>
                 <Td>
                   <Badge tone={s.status === 'active' ? 'ok' : s.status === 'past_due' ? 'warn' : 'neutral'}>
-                    {s.status}
+                    {st(s.status)}
                   </Badge>
                   {s.canceling ? (
-                    <span className="ms-1 text-label-sm text-on-surface-variant">cancels at period end</span>
+                    <span className="ms-1 text-label-sm text-on-surface-variant">
+                      {t.subscriptions.cancelsAtEnd}
+                    </span>
                   ) : null}
                 </Td>
-                <Td className="whitespace-nowrap">{s.periodEnd ? fmtDate(s.periodEnd).slice(0, 10) : '—'}</Td>
-                <Td>{money(s.amount, s.currency)}/mo</Td>
+                <Td className="whitespace-nowrap">{s.periodEnd ? f.day(s.periodEnd) : '—'}</Td>
+                <Td>{fmt(t.subscriptions.perMonth, { amount: money(s.amount, s.currency) })}</Td>
               </tr>
             ))}
           </Table>
         </Card>
-        <Card title="Webhook deliveries (latest)">
-          <Table head={['Received', 'Event', 'Result']} empty="No Stripe events received yet.">
+        <Card title={t.events.title}>
+          <Table head={t.events.head} empty={t.events.empty}>
             {events.map((e) => (
               <tr key={e.id}>
-                <Td className="whitespace-nowrap">{fmtDate(e.processedAt)}</Td>
+                <Td className="whitespace-nowrap">{f.date(e.processedAt)}</Td>
                 <Td className="font-mono text-label-sm">{e.type}</Td>
                 <Td
                   className={
@@ -421,8 +437,8 @@ export default async function AdminPayments({
         </Card>
       </div>
 
-      <Card title="Plan catalogue (code + Stripe Price ids)">
-        <Table head={['Product', 'Grants', 'Price', 'Stripe Price id', 'Check']}>
+      <Card title={t.catalog.title}>
+        <Table head={t.catalog.head}>
           {PRODUCT_KEYS.map((k) => {
             const product = PRODUCTS[k];
             const check = overview?.catalog.find((c) => c.key === k);
@@ -431,16 +447,17 @@ export default async function AdminPayments({
                 <Td>{k}</Td>
                 <Td>{product.plan}</Td>
                 <Td>
-                  {money(product.amount)}
-                  {product.interval ? ' / month' : ' once'}
+                  {fmt(product.interval ? t.catalog.perMonth : t.catalog.once, {
+                    amount: money(product.amount),
+                  })}
                 </Td>
                 <Td className="font-mono text-label-sm break-all">
-                  {env.prices[product.priceEnv] ?? `${product.priceEnv} not set`}
+                  {env.prices[product.priceEnv] ?? fmt(t.catalog.notSet, { env: product.priceEnv })}
                 </Td>
                 <Td>
                   {check ? (
                     <Badge tone={check.state === 'ok' ? 'ok' : check.state === 'not set' ? 'neutral' : 'bad'}>
-                      {check.state}
+                      {t.catalog.check[check.state]}
                     </Badge>
                   ) : (
                     '—'
@@ -450,12 +467,7 @@ export default async function AdminPayments({
             );
           })}
         </Table>
-        <p className="mt-2 text-label-sm text-on-surface-variant">
-          Prices are versioned in Stripe: to change a price, create a new Price in Stripe, update the Price id
-          in the server .env and the amount in src/services/billing/catalog.ts, then deploy. Existing
-          subscribers keep their price until moved in Stripe. Checkout refuses a Price whose amount does not
-          match the catalogue.
-        </p>
+        <p className="mt-2 text-label-sm text-on-surface-variant">{t.catalog.note}</p>
       </Card>
     </>
   );

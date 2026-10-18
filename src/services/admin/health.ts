@@ -10,42 +10,77 @@ import { isBillingConfigured } from '@/services/billing';
 /**
  * Real checks for the System Health page. Each check reports what it actually measured; a service that is not
  * configured says so instead of "operational". Provider checks call free metadata endpoints only (no model calls,
- * no cost) and report the HTTP status — never keys or response bodies.
+ * no cost) and report the HTTP status — never keys or response bodies. Checks carry stable ids and detail keys
+ * (+ numbers/ids as params); the page translates them (admin-ops `health.checks` / `health.detail`).
  */
 export type CheckState = 'ok' | 'degraded' | 'down' | 'not-configured';
 
+type CheckId =
+  'db' | 'auth' | 'aiGroq' | 'aiAnthropic' | 'ai' | 'gotenberg' | 'processing' | 'billing' | 'jobs';
+
+type DetailKey =
+  | 'httpStatus'
+  | 'noAnswer'
+  | 'unreachable'
+  | 'dbSize'
+  | 'queryFailed'
+  | 'authEmailOn'
+  | 'authEmailOff'
+  | 'authNotSet'
+  | 'noAiKey'
+  | 'gotenbergNotSet'
+  | 'processingConfigured'
+  | 'processingNotSet'
+  | 'billingNotBuilt'
+  | 'jobsSummary'
+  | 'jobsNone';
+
+export interface CheckDetail {
+  key: DetailKey;
+  params?: Record<string, string | number>;
+}
+
 export interface HealthCheck {
-  name: string;
+  id: CheckId;
   state: CheckState;
-  detail: string;
+  detail: CheckDetail;
   ms?: number;
 }
 
-async function timed(name: string, url: string, init: RequestInit = {}): Promise<HealthCheck> {
+async function timed(id: CheckId, url: string, init: RequestInit = {}): Promise<HealthCheck> {
   const started = Date.now();
   try {
     const res = await fetch(url, { ...init, signal: AbortSignal.timeout(5000), cache: 'no-store' });
     const ms = Date.now() - started;
     return {
-      name,
+      id,
       state: res.ok ? (ms > 3000 ? 'degraded' : 'ok') : 'down',
-      detail: `HTTP ${res.status}`,
+      detail: { key: 'httpStatus', params: { status: res.status } },
       ms,
     };
   } catch (error) {
     return {
-      name,
+      id,
       state: 'down',
-      detail:
-        error instanceof Error && error.name === 'TimeoutError' ? 'No answer within 5 s' : 'Unreachable',
+      detail: {
+        key: error instanceof Error && error.name === 'TimeoutError' ? 'noAnswer' : 'unreachable',
+      },
       ms: Date.now() - started,
     };
   }
 }
 
+export interface BuildInfo {
+  buildId: string;
+  node: string;
+  /** ISO time. */
+  startedAt: string;
+  environment: string;
+}
+
 export async function runHealthChecks(
   db: DatabaseSync,
-): Promise<{ checks: HealthCheck[]; build: Record<string, string> }> {
+): Promise<{ checks: HealthCheck[]; build: BuildInfo }> {
   const env = getServerEnv();
   const checks: HealthCheck[] = [];
 
@@ -55,64 +90,55 @@ export async function runHealthChecks(
     const pages = db.prepare('PRAGMA page_count').get() as { page_count: number };
     const size = db.prepare('PRAGMA page_size').get() as { page_size: number };
     checks.push({
-      name: 'Accounts database (SQLite)',
+      id: 'db',
       state: 'ok',
-      detail: `${((pages.page_count * size.page_size) / 1024 / 1024).toFixed(1)} MB`,
+      detail: { key: 'dbSize', params: { mb: (pages.page_count * size.page_size) / 1024 / 1024 } },
       ms: Date.now() - started,
     });
   } catch {
-    checks.push({ name: 'Accounts database (SQLite)', state: 'down', detail: 'Query failed' });
+    checks.push({ id: 'db', state: 'down', detail: { key: 'queryFailed' } });
   }
 
   const auth = getPublicAuthInfo();
   checks.push({
-    name: 'Sign-in & email',
+    id: 'auth',
     state: auth.configured ? (auth.canSendEmail ? 'ok' : 'degraded') : 'not-configured',
     detail: auth.configured
-      ? `Providers: ${['email', ...auth.providers].join(', ')} · email ${auth.canSendEmail ? 'configured' : 'NOT configured'}`
-      : 'AUTH_SECRET not set',
+      ? {
+          key: auth.canSendEmail ? 'authEmailOn' : 'authEmailOff',
+          params: { providers: ['email', ...auth.providers].join(', ') },
+        }
+      : { key: 'authNotSet' },
   });
 
   const ai = aiEngineInfo();
   if (ai.provider === 'groq' && env.GROQ_API_KEY)
     checks.push(
-      await timed('AI provider (Groq)', 'https://api.groq.com/openai/v1/models', {
+      await timed('aiGroq', 'https://api.groq.com/openai/v1/models', {
         headers: { authorization: `Bearer ${env.GROQ_API_KEY}` },
       }),
     );
   else if (ai.provider === 'anthropic' && env.ANTHROPIC_API_KEY)
     checks.push(
-      await timed('AI provider (Anthropic)', 'https://api.anthropic.com/v1/models?limit=1', {
+      await timed('aiAnthropic', 'https://api.anthropic.com/v1/models?limit=1', {
         headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
       }),
     );
-  else
-    checks.push({
-      name: 'AI provider',
-      state: 'not-configured',
-      detail: 'No ANTHROPIC_API_KEY or GROQ_API_KEY',
-    });
+  else checks.push({ id: 'ai', state: 'not-configured', detail: { key: 'noAiKey' } });
 
   if (env.GOTENBERG_URL)
-    checks.push(
-      await timed('Document conversion (Gotenberg)', `${env.GOTENBERG_URL.replace(/\/$/, '')}/health`),
-    );
-  else
-    checks.push({
-      name: 'Document conversion (Gotenberg)',
-      state: 'not-configured',
-      detail: 'GOTENBERG_URL not set',
-    });
+    checks.push(await timed('gotenberg', `${env.GOTENBERG_URL.replace(/\/$/, '')}/health`));
+  else checks.push({ id: 'gotenberg', state: 'not-configured', detail: { key: 'gotenbergNotSet' } });
 
   checks.push(
     env.PROCESSING_SERVICE_URL
-      ? { name: 'Processing service', state: 'ok', detail: 'Configured (no health endpoint to call)' }
-      : { name: 'Processing service', state: 'not-configured', detail: 'PROCESSING_SERVICE_URL not set' },
+      ? { id: 'processing', state: 'ok', detail: { key: 'processingConfigured' } }
+      : { id: 'processing', state: 'not-configured', detail: { key: 'processingNotSet' } },
   );
   checks.push({
-    name: 'Billing (Stripe)',
+    id: 'billing',
     state: isBillingConfigured() ? 'ok' : 'not-configured',
-    detail: 'Checkout, subscriptions and webhooks are not built yet',
+    detail: { key: 'billingNotBuilt' },
   });
 
   // Server work errors in the last 24 h (usage_event), as an error rate.
@@ -122,11 +148,11 @@ export async function runHealthChecks(
     .get(since) as { n: number; e: number | null };
   const rate = r.n ? (r.e ?? 0) / r.n : 0;
   checks.push({
-    name: 'Server jobs, last 24 h',
+    id: 'jobs',
     state: r.n === 0 ? 'ok' : rate > 0.2 ? 'down' : rate > 0.05 ? 'degraded' : 'ok',
     detail: r.n
-      ? `${r.n} requests, ${r.e ?? 0} errors (${(rate * 100).toFixed(1)}%)`
-      : 'No server jobs recorded',
+      ? { key: 'jobsSummary', params: { requests: r.n, errors: r.e ?? 0, rate: rate * 100 } }
+      : { key: 'jobsNone' },
   });
 
   let buildId = 'unknown';
@@ -138,10 +164,10 @@ export async function runHealthChecks(
   return {
     checks,
     build: {
-      'Build ID': buildId,
-      Node: process.version,
-      'Started at': new Date(Date.now() - process.uptime() * 1000).toISOString(),
-      Environment: env.NODE_ENV,
+      buildId,
+      node: process.version,
+      startedAt: new Date(Date.now() - process.uptime() * 1000).toISOString(),
+      environment: env.NODE_ENV,
     },
   };
 }

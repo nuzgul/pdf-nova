@@ -1,0 +1,335 @@
+import type { DeepPartial } from '@/i18n/format';
+import type { WorkspaceMessages } from '../../en/workspaces';
+
+/** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/admin-overview.ts). Missing or '' keys fall back to English. */
+const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
+  dashboard: {
+    // Dashboard
+    title: 'لوحة التحكم',
+    // Live numbers from the accounts database and server telemetry. Usage telemetry started {since}; earlier history was never collected.
+    intro:
+      'أرقام مباشرة من قاعدة بيانات الحسابات وقياسات الخادم. بدأ قياس الاستخدام {since}؛ ولم يُجمع أي سجل سابق.',
+    // with this release (no data yet)
+    sinceNone: 'مع هذا الإصدار (لا توجد بيانات بعد)',
+    range: {
+      // 7d
+      '7d': '7 أيام',
+      // 30d
+      '30d': '30 يومًا',
+      // 90d
+      '90d': '90 يومًا',
+    },
+    alerts: {
+      waiting: {
+        // zero: {count} support tickets waiting for a reply (Support).
+        zero: 'لا توجد تذاكر دعم تنتظر الرد (الدعم).',
+        // one: {count} support ticket waiting for a reply (Support).
+        one: 'تذكرة دعم واحدة تنتظر الرد (الدعم).',
+        // two: {count} support tickets waiting for a reply (Support).
+        two: 'تذكرتا دعم تنتظران الرد (الدعم).',
+        // few: {count} support tickets waiting for a reply (Support).
+        few: '{count} تذاكر دعم تنتظر الرد (الدعم).',
+        // many: {count} support tickets waiting for a reply (Support).
+        many: '{count} تذكرة دعم تنتظر الرد (الدعم).',
+        // other: {count} support tickets waiting for a reply (Support).
+        other: '{count} تذكرة دعم تنتظر الرد (الدعم).',
+      },
+      // AI tools are switched off (Settings).
+      aiOff: 'أدوات الذكاء الاصطناعي متوقفة (الإعدادات).',
+      // Server processing is switched off (Settings).
+      processingOff: 'المعالجة على الخادم متوقفة (الإعدادات).',
+      // New sign-ups are paused (Settings).
+      signupsPaused: 'التسجيلات الجديدة متوقفة مؤقتًا (الإعدادات).',
+      // {count} tool(s) in maintenance (PDF Tools).
+      toolsMaintenance: '{count} أداة قيد الصيانة (أدوات PDF).',
+      // Server job error rate {pct}.
+      jobsErrorRate: 'معدل أخطاء مهام الخادم {pct}.',
+      // AI error rate {pct}.
+      aiErrorRate: 'معدل أخطاء الذكاء الاصطناعي {pct}.',
+    },
+    users: {
+      // Users
+      heading: 'المستخدمون',
+      // Registered
+      registered: 'المسجّلون',
+      // {verified} verified · {twoFactor} with 2FA
+      registeredHint: '{verified} موثّق · {twoFactor} بمصادقة 2FA',
+      // New ({range})
+      newInRange: 'الجدد ({range})',
+      // Signed in ({range})
+      signedIn: 'سجّلوا الدخول ({range})',
+      // Accounts with a session used in the range
+      signedInHint: 'حسابات استُخدمت لها جلسة خلال الفترة',
+      // Suspended
+      suspended: 'الموقوفون',
+      // New registrations per day
+      registrationsTitle: 'التسجيلات الجديدة يوميًا',
+      // Registrations
+      registrationsChart: 'التسجيلات',
+      // Accounts by plan
+      byPlanTitle: 'الحسابات حسب الخطة',
+      // Lifetime
+      lifetime: 'مدى الحياة',
+      // not offered yet
+      notOffered: 'غير متاحة بعد',
+      // Plans are the stored account plan. No payment provider is connected, so paid plans here were granted manually.
+      plansNote:
+        'الخطط هي الخطة المخزّنة في الحساب. لا يوجد مزوّد دفع متصل، لذا مُنحت الخطط المدفوعة هنا يدويًا.',
+    },
+    business: {
+      // Business
+      heading: 'الأعمال',
+      // Revenue ({range})
+      revenue: 'الإيرادات ({range})',
+      // net {net} · {failed} failed
+      revenueHint: 'الصافي {net} · {failed} فاشلة',
+      // MRR
+      mrr: 'MRR',
+      // ARR {arr}
+      mrrHint: 'ARR {arr}',
+      // Active subscriptions
+      activeSubs: 'الاشتراكات النشطة',
+      // {canceling} cancelling · {canceled} ended
+      activeSubsHint: '{canceling} قيد الإلغاء · {canceled} منتهية',
+      // Lifetime customers
+      lifetimeCustomers: 'عملاء مدى الحياة',
+      // Paying accounts
+      paying: 'الحسابات المدفوعة',
+      // {paying} of {total} accounts
+      payingHint: '{paying} من أصل {total} حساب',
+      // Stripe is not configured yet, so these stay at zero. See {link}.
+      stripeOff: 'لم يُعدّ Stripe بعد، لذا تبقى هذه القيم صفرًا. انظر {link}.',
+      // Subscriptions & billing
+      stripeLink: 'الاشتراكات والفوترة',
+    },
+    ops: {
+      // Operations & AI
+      heading: 'العمليات والذكاء الاصطناعي',
+      // Server jobs ({range})
+      serverJobs: 'مهام الخادم ({range})',
+      // {failed} failed · avg {avg}
+      jobsHint: '{failed} فاشلة · المتوسط {avg}',
+      // AI requests ({range})
+      aiRequests: 'طلبات الذكاء الاصطناعي ({range})',
+      // AI tokens
+      aiTokens: 'رموز الذكاء الاصطناعي',
+      // {input} in · {output} out
+      aiTokensHint: '{input} مدخلة · {output} مخرجة',
+      // AI cost
+      aiCost: 'تكلفة الذكاء الاصطناعي',
+      // see AI & APIs
+      aiCostValue: 'انظر الذكاء الاصطناعي وAPI',
+      // Estimates use the prices you enter
+      aiCostHint: 'التقديرات تعتمد الأسعار التي تدخلها',
+      // Server jobs per day (errors in red)
+      jobsChartTitle: 'مهام الخادم يوميًا (الأخطاء بالأحمر)',
+      // Server jobs
+      jobsChart: 'مهام الخادم',
+      // AI requests per day (errors in red)
+      aiChartTitle: 'طلبات الذكاء الاصطناعي يوميًا (الأخطاء بالأحمر)',
+      // AI requests
+      aiChart: 'طلبات الذكاء الاصطناعي',
+      // Browser tools (merge, split, edit…) run on the visitor's device and send no telemetry, so they are not counted here.
+      footnote:
+        'أدوات المتصفح (الدمج والتقسيم والتحرير…) تعمل على جهاز الزائر ولا ترسل أي قياسات، لذلك لا تُحتسب هنا.',
+    },
+  },
+  users: {
+    // Users
+    title: 'المستخدمون',
+    // Search runs on the server; passwords, OAuth tokens and documents are never shown.
+    intro: 'يجري البحث على الخادم؛ ولا تُعرض كلمات المرور ورموز OAuth والمستندات أبدًا.',
+    // Search
+    search: 'بحث',
+    // Email, name or user id
+    searchPlaceholder: 'البريد الإلكتروني أو الاسم أو معرّف المستخدم',
+    // Plan
+    plan: 'الخطة',
+    // All
+    all: 'الكل',
+    // Status
+    status: 'الحالة',
+    // Active
+    statusActive: 'نشط',
+    // Suspended
+    statusSuspended: 'موقوف',
+    // Email not verified
+    statusUnverified: 'البريد غير موثّق',
+    // Registered since
+    since: 'مسجّل منذ',
+    // Apply
+    apply: 'تطبيق',
+    head: {
+      // User
+      user: 'المستخدم',
+      // Plan
+      plan: 'الخطة',
+      // Status
+      status: 'الحالة',
+      // Security
+      security: 'الأمان',
+      // Registered
+      registered: 'التسجيل',
+      // Last activity
+      lastActivity: 'آخر نشاط',
+    },
+    // No users match.
+    empty: 'لا يوجد مستخدمون مطابقون.',
+    // Verified
+    verified: 'موثّق',
+    // Unverified
+    unverified: 'غير موثّق',
+    // 2FA on
+    twoFactorOn: 'مصادقة 2FA مفعّلة',
+    // Account deletion is self-service and immediate (Account page → Delete account), so there is no queue of deletion requests to review.
+    footnote: 'حذف الحساب ذاتي وفوري (صفحة الحساب ← حذف الحساب)، لذلك لا توجد قائمة طلبات حذف لمراجعتها.',
+  },
+  user: {
+    // Users
+    back: 'المستخدمون',
+    // No name
+    noName: 'بلا اسم',
+    // {name} · user id {id}
+    intro: '{name} · معرّف المستخدم {id}',
+    // Sign out everywhere
+    signOutAll: 'تسجيل الخروج من كل مكان',
+    signOutAllConfirm: {
+      // zero: End all {count} active sessions of {email}?
+      zero: 'إنهاء جميع الجلسات النشطة لـ {email}؟',
+      // one: End all {count} active session of {email}?
+      one: 'إنهاء الجلسة النشطة الواحدة لـ {email}؟',
+      // two: End all {count} active sessions of {email}?
+      two: 'إنهاء جلستَي {email} النشطتين؟',
+      // few: End all {count} active sessions of {email}?
+      few: 'إنهاء جميع الجلسات النشطة ({count}) لـ {email}؟',
+      // many: End all {count} active sessions of {email}?
+      many: 'إنهاء جميع الجلسات النشطة ({count}) لـ {email}؟',
+      // other: End all {count} active sessions of {email}?
+      other: 'إنهاء جميع الجلسات النشطة ({count}) لـ {email}؟',
+    },
+    // Reactivate
+    reactivate: 'إعادة التفعيل',
+    // Allow {email} to sign in again?
+    reactivateConfirm: 'السماح لـ {email} بتسجيل الدخول مجددًا؟',
+    // Suspend
+    suspend: 'إيقاف',
+    // Suspend {email}? They are signed out everywhere and cannot sign in until reactivated.
+    suspendConfirm:
+      'إيقاف {email}؟ سيُسجَّل خروجه من كل مكان ولن يتمكن من تسجيل الدخول حتى تتم إعادة تفعيله.',
+    // Reason (kept in the audit log)
+    suspendReason: 'السبب (يُحفظ في سجل التدقيق)',
+    account: {
+      // Account
+      title: 'الحساب',
+      // Status
+      status: 'الحالة',
+      // Active
+      active: 'نشط',
+      // Suspended
+      suspended: 'موقوف',
+      // Email
+      email: 'البريد الإلكتروني',
+      // Verified
+      verified: 'موثّق',
+      // Not verified
+      notVerified: 'غير موثّق',
+      // Sign-in methods
+      signInMethods: 'طرق تسجيل الدخول',
+      // Two-factor
+      twoFactor: 'المصادقة الثنائية',
+      // On
+      on: 'مفعّلة',
+      // Off
+      off: 'غير مفعّلة',
+      // Registered
+      registered: 'التسجيل',
+      // Last activity
+      lastActivity: 'آخر نشاط',
+      // Admin role
+      adminRole: 'دور الإدارة',
+    },
+    plan: {
+      // Plan & quotas
+      title: 'الخطة والحصص',
+      // Subscription {product}: {status}
+      subscription: 'اشتراك {product}: {status}',
+      // (cancels at period end)
+      cancelsAtEnd: '(يُلغى عند نهاية الفترة)',
+      // period ends {date}
+      periodEnds: 'تنتهي الفترة في {date}',
+      // ,
+      comma: '، ',
+      // Lifetime purchase (paid through Stripe)
+      lifetime: 'شراء مدى الحياة (مدفوع عبر Stripe)',
+      // Complimentary plan granted by an admin
+      grant: 'خطة مجانية منحها مسؤول',
+      // No paid plan
+      none: 'لا توجد خطة مدفوعة',
+      // {payments}, last {amount} {status}
+      payments: '{payments}، آخرها {amount} {status}',
+      paymentCount: {
+        // zero: {count} payments
+        zero: 'لا توجد دفعات',
+        // one: {count} payment
+        one: 'دفعة واحدة',
+        // two: {count} payments
+        two: 'دفعتان',
+        // few: {count} payments
+        few: '{count} دفعات',
+        // many: {count} payments
+        many: '{count} دفعة',
+        // other: {count} payments
+        other: '{count} دفعة',
+      },
+      // AI requests / day
+      aiPerDay: 'طلبات الذكاء الاصطناعي / يوم',
+      // Fair use
+      fairUse: 'استخدام عادل',
+      // Server file size
+      fileSize: 'حجم الملف على الخادم',
+      // {mb} MB
+      fileSizeValue: '{mb} ميغابايت',
+      // Sessions
+      sessions: 'الجلسات',
+      // Unlimited
+      unlimited: 'غير محدود',
+      // AI requests (30 d)
+      ai30d: 'طلبات الذكاء الاصطناعي (30 يومًا)',
+      // Server jobs (30 d)
+      jobs30d: 'مهام الخادم (30 يومًا)',
+      // Complimentary plan (Super Admin, audited)
+      grantTitle: 'خطة مجانية (مسؤول أعلى، مع تدقيق)',
+      // Set plan
+      setPlan: 'تعيين الخطة',
+      // Change this account's plan? This is a manual grant, not a payment.
+      setPlanConfirm: 'تغيير خطة هذا الحساب؟ هذا منح يدوي وليس دفعة.',
+      // Plan
+      planField: 'الخطة',
+      // Reason
+      reasonField: 'السبب',
+    },
+    sessions: {
+      // Active sessions ({count})
+      title: 'الجلسات النشطة ({count})',
+      head: {
+        // Device
+        device: 'الجهاز',
+        // Last active
+        lastActive: 'آخر نشاط',
+      },
+      // No active sessions.
+      empty: 'لا توجد جلسات نشطة.',
+      // IP hidden
+      ipHidden: 'عنوان IP مخفي',
+      // End
+      end: 'إنهاء',
+      // End this session?
+      endConfirm: 'إنهاء هذه الجلسة؟',
+    },
+    // Admins cannot open a user's documents, drives or account (no impersonation). PDF NOVA does not store documents: browser tools never upload them and server tools delete them after each request.
+    footnote:
+      'لا يستطيع المسؤولون فتح مستندات المستخدم أو محركاته أو حسابه (لا انتحال للهوية). لا يخزّن PDF NOVA المستندات: أدوات المتصفح لا ترفعها أبدًا، وأدوات الخادم تحذفها بعد كل طلب.',
+  },
+};
+
+export default adminOverview;

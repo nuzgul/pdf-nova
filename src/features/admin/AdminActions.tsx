@@ -3,6 +3,11 @@
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
 import { withBasePath } from '@/config/base-path';
+import { useI18n } from '@/i18n/client';
+import { errorText, type ErrorParams } from '@/i18n/errors';
+import { fmt } from '@/i18n/format';
+import en from '@/i18n/messages/en/workspaces/admin';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { cn } from '@/lib/utils/cn';
 
 /**
@@ -10,7 +15,9 @@ import { cn } from '@/lib/utils/cn';
  * admin's role on the server), then the server-rendered page refreshes. Sensitive actions ask for
  * confirmation (and a reason when the server requires one) in a native <dialog>.
  */
-async function post(endpoint: string, body: Record<string, unknown>): Promise<string | null> {
+type Failure = { key?: string; params?: ErrorParams; message?: string; status?: number };
+
+async function post(endpoint: string, body: Record<string, unknown>): Promise<Failure | null> {
   try {
     const res = await fetch(withBasePath(endpoint), {
       method: 'POST',
@@ -18,11 +25,25 @@ async function post(endpoint: string, body: Record<string, unknown>): Promise<st
       body: JSON.stringify(body),
     });
     if (res.ok) return null;
-    const data = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
-    return data?.error?.message ?? `Request failed (${res.status}).`;
+    const data = (await res.json().catch(() => null)) as { error?: Failure } | null;
+    return { ...data?.error, status: res.status };
   } catch {
-    return 'Network error. Nothing was changed.';
+    return {};
   }
+}
+
+/** A failed post in the admin language: its message key translated (admin-errors / errors.api), else its English. */
+function useFailureText(): (failure: Failure) => string {
+  const t = useWorkspaceMessages('admin', en).actions;
+  const { locale } = useI18n();
+  const messages = {
+    ...(useScopedMessages('errors') as object | undefined),
+    ...(useScopedMessages('admin-errors') as object | undefined),
+  };
+  return (failure) =>
+    failure.status === undefined
+      ? t.networkError
+      : errorText(failure, messages, locale) || fmt(t.requestFailed, { status: failure.status });
 }
 
 const buttonClass = (tone: 'danger' | 'primary' | 'neutral') =>
@@ -51,6 +72,8 @@ export function ActionButton({
   tone?: 'danger' | 'primary' | 'neutral';
 }) {
   const router = useRouter();
+  const t = useWorkspaceMessages('admin', en).actions;
+  const failureText = useFailureText();
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +84,7 @@ export function ActionButton({
     setError(null);
     const failure = await post(endpoint, reason ? { ...body, reason: why } : body);
     setBusy(false);
-    if (failure) return setError(failure);
+    if (failure) return setError(failureText(failure));
     dialog.current?.close();
     setWhy('');
     router.refresh();
@@ -120,14 +143,14 @@ export function ActionButton({
                 className={buttonClass('neutral')}
                 onClick={() => dialog.current?.close()}
               >
-                Cancel
+                {t.cancel}
               </button>
               <button
                 type="submit"
                 disabled={busy}
                 className={buttonClass(tone === 'neutral' ? 'primary' : tone)}
               >
-                {busy ? 'Working…' : 'Confirm'}
+                {busy ? t.working : t.confirm}
               </button>
             </div>
           </form>
@@ -168,6 +191,8 @@ export function ActionForm({
   resetOnSuccess?: boolean;
 }) {
   const router = useRouter();
+  const t = useWorkspaceMessages('admin', en).actions;
+  const failureText = useFailureText();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -187,7 +212,7 @@ export function ActionForm({
     setDone(false);
     const failure = await post(endpoint, body);
     setBusy(false);
-    if (failure) return setError(failure);
+    if (failure) return setError(failureText(failure));
     if (resetOnSuccess) element.reset();
     setDone(true);
     router.refresh();
@@ -234,7 +259,7 @@ export function ActionForm({
         </label>
       ))}
       <button type="submit" disabled={busy} className={buttonClass('primary')}>
-        {busy ? 'Saving…' : submit}
+        {busy ? t.saving : submit}
       </button>
       {error && (
         <p role="alert" className="w-full text-body-sm text-error">
@@ -243,7 +268,7 @@ export function ActionForm({
       )}
       {done && !error && (
         <p role="status" className="w-full text-body-sm text-tertiary">
-          Saved.
+          {t.saved}
         </p>
       )}
     </form>

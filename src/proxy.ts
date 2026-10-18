@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isAdminLocale } from '@/features/admin/locales';
 import { DEFAULT_LOCALE, isLocale, LANG_COOKIE, localizePath, pickLocale, type Locale } from '@/i18n/config';
 
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless/i;
@@ -26,6 +27,7 @@ function preferredLocale(request: NextRequest): Locale | null {
  *   307 to that locale (temporary, so nothing is cached); see `preferredLocale`.
  * - anything else → rewritten internally to `/en/…` (the browser URL does not change).
  * Unknown prefixes such as `/xx/merge-pdf` become `/en/xx/merge-pdf`, which does not exist → 404.
+ * - `/es|de|it/admin…` → 307 to the English `/admin…` (query kept): the admin dashboard is en/fr/ar only.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -36,10 +38,20 @@ export function proxy(request: NextRequest) {
     url.pathname = pathname.slice(DEFAULT_LOCALE.length + 1) || '/';
     return NextResponse.redirect(url, 308);
   }
-  if (isLocale(first)) return NextResponse.next();
+  if (isLocale(first)) {
+    const rest = pathname.slice(first.length + 1);
+    if (!isAdminLocale(first) && /^\/admin(\/|$)/.test(rest)) {
+      const url = request.nextUrl.clone();
+      url.pathname = rest;
+      return NextResponse.redirect(url, 307);
+    }
+    return NextResponse.next();
+  }
 
   const preferred = preferredLocale(request);
-  if (preferred && preferred !== DEFAULT_LOCALE) {
+  // The admin dashboard has fewer languages; /es/admin would bounce straight back here (rule above).
+  const adminOnly = /^\/admin(\/|$)/.test(pathname) && preferred && !isAdminLocale(preferred);
+  if (preferred && preferred !== DEFAULT_LOCALE && !adminOnly) {
     const url = request.nextUrl.clone();
     url.pathname = localizePath(preferred, pathname);
     const response = NextResponse.redirect(url, 307);

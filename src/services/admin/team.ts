@@ -1,5 +1,6 @@
 import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
+import { AdminMessageError } from './errors';
 import { isAdminRole, type AdminRole } from './rbac';
 
 /**
@@ -19,7 +20,7 @@ export interface MemberRow {
   lastActiveAt: string | null;
 }
 
-export class TeamError extends Error {}
+export class TeamError extends AdminMessageError {}
 
 export function listMembers(db: DatabaseSync): MemberRow[] {
   return (
@@ -66,7 +67,7 @@ function keepLastSuperAdmin(db: DatabaseSync, userId: string, next: { role?: Adm
   const wasActiveSuper = now?.role === 'SUPER_ADMIN' && now.status === 'active';
   const staysActiveSuper = next.active && (next.role ?? now?.role) === 'SUPER_ADMIN';
   if (wasActiveSuper && !staysActiveSuper && activeSuperAdmins(db) <= 1)
-    throw new TeamError('The last active Super Admin cannot be removed, disabled or demoted.');
+    throw new TeamError('lastSuperAdmin');
 }
 
 /** Grants (or changes) a role for the account with this email. Returns the user id and the previous role. */
@@ -79,9 +80,9 @@ export function grantRole(
   const user = db
     .prepare('SELECT id, emailVerified FROM user WHERE lower(email) = lower(?)')
     .get(email.trim().slice(0, 254)) as { id: string; emailVerified: number } | undefined;
-  if (!user) throw new TeamError('No account uses this email. The person must sign up first.');
-  if (user.emailVerified !== 1) throw new TeamError('This account has not confirmed its email address yet.');
-  if (user.id === actorId) throw new TeamError('You cannot change your own access.');
+  if (!user) throw new TeamError('noAccountEmail');
+  if (user.emailVerified !== 1) throw new TeamError('emailUnconfirmed');
+  if (user.id === actorId) throw new TeamError('cannotChangeOwn');
   keepLastSuperAdmin(db, user.id, { role, active: true });
   const before = current(db, user.id);
   const now = Date.now();
@@ -99,9 +100,9 @@ export function changeMember(
   userId: string,
   action: 'disable' | 'enable' | 'remove',
 ): { before: string } {
-  if (userId === actorId) throw new TeamError('You cannot change your own access.');
+  if (userId === actorId) throw new TeamError('cannotChangeOwn');
   const before = current(db, userId);
-  if (!before) throw new TeamError('This person is not on the admin team.');
+  if (!before) throw new TeamError('notOnTeam');
   keepLastSuperAdmin(db, userId, { active: action === 'enable' });
   if (action === 'remove') db.prepare('DELETE FROM admin_member WHERE user_id = ?').run(userId);
   else

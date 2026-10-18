@@ -1,7 +1,10 @@
-import { toolTier, TOOLS } from '@/features/tools/registry';
+import { toolTier } from '@/features/tools/registry';
+import { getLocalizedTools } from '@/i18n/dictionaries';
+import { fmt } from '@/i18n/format';
 import { ActionButton, ActionForm } from '@/features/admin/AdminActions';
+import { getAdminText } from '@/features/admin/i18n';
 import { adminPage } from '@/features/admin/server';
-import { Badge, Card, fmtMs, fmtNum, NoAccess, PageHeader, RangeTabs, Table, Td } from '@/features/admin/ui';
+import { Badge, Card, NoAccess, PageHeader, RangeTabs, Table, Td } from '@/features/admin/ui';
 import { parseRange, RANGES, usageMetrics } from '@/services/admin/metrics';
 import { can } from '@/services/admin/rbac';
 import { readSettings } from '@/services/admin/settings';
@@ -12,44 +15,45 @@ const SETTINGS = '/api/admin/settings';
 export default async function AdminTools({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const admin = await adminPage('tools.read');
   if (!admin) return <NoAccess />;
+  const { t, f, locale } = await getAdminText('admin-ops');
+  const tools = await getLocalizedTools(locale);
   const range = parseRange((await searchParams).range);
   const usage = usageMetrics(admin.db, RANGES[range], ['ai', 'convert', 'process']);
-  const stats = new Map(usage.byTool.map((t) => [t.tool, t]));
+  const stats = new Map(usage.byTool.map((row) => [row.tool, row]));
   const settings = readSettings(admin.db);
   const write = can(admin.role, 'tools.write');
   const disabled = Object.entries(settings.disabledTools);
   return (
     <>
       <PageHeader
-        title="PDF Tools"
-        intro="Every tool in the registry. Executions are counted for server tools (AI, conversion, processing); browser tools run on the visitor's device and are not tracked."
+        title={t.tools.title}
+        intro={t.tools.intro}
         actions={<RangeTabs path="/admin/tools" current={range} />}
       />
       {write && (
-        <Card title="Maintenance" className="mb-4">
-          <p className="mb-3 text-body-sm text-on-surface-variant">
-            A tool in maintenance shows your message instead of its workspace, and its server API (if any)
-            refuses requests. Browser tools already loaded in an open tab keep working until the page is
-            reloaded.
-          </p>
+        <Card title={t.tools.maintenance.title} className="mb-4">
+          <p className="mb-3 text-body-sm text-on-surface-variant">{t.tools.maintenance.body}</p>
           <ActionForm
             endpoint={SETTINGS}
             base={{ key: 'disabledTools', op: 'set' }}
-            submit="Put in maintenance"
-            confirm="Take this tool offline for visitors now?"
+            submit={t.tools.maintenance.submit}
+            confirm={t.tools.maintenance.confirm}
             fields={[
               {
                 name: 'slug',
-                label: 'Tool',
+                label: t.tools.maintenance.tool,
                 type: 'select',
-                options: TOOLS.map((t) => ({ value: t.slug, label: `${t.name} (/${t.slug})` })),
+                options: tools.list.map((tool) => ({
+                  value: tool.slug,
+                  label: `${tool.name} (/${tool.slug})`,
+                })),
               },
               {
                 name: 'message',
-                label: 'Message shown to visitors (operational reason)',
+                label: t.tools.maintenance.message,
                 type: 'text',
                 required: true,
-                placeholder: 'This tool is temporarily unavailable for maintenance.',
+                placeholder: t.tools.maintenance.placeholder,
               },
             ]}
           />
@@ -57,12 +61,13 @@ export default async function AdminTools({ searchParams }: { searchParams: Promi
             <ul className="mt-3 space-y-2">
               {disabled.map(([slug, message]) => (
                 <li key={slug} className="flex flex-wrap items-center gap-2 text-body-sm">
-                  <Badge tone="bad">Maintenance</Badge> <strong>/{slug}</strong> — {message}
+                  <Badge tone="bad">{t.tools.maintenance.badge}</Badge> <strong dir="ltr">/{slug}</strong> —{' '}
+                  {message}
                   <ActionButton
                     endpoint={SETTINGS}
                     body={{ key: 'disabledTools', op: 'clear', slug }}
-                    label="Bring back online"
-                    confirm={`Bring /${slug} back online?`}
+                    label={t.tools.maintenance.backOnline}
+                    confirm={fmt(t.tools.maintenance.confirmOnline, { slug })}
                   />
                 </li>
               ))}
@@ -71,42 +76,59 @@ export default async function AdminTools({ searchParams }: { searchParams: Promi
         </Card>
       )}
       <Card>
-        <Table head={['Tool', 'Category', 'Status', 'Plan', 'Processing', 'Runs', 'Failures', 'Avg time']}>
-          {TOOLS.map((t) => {
-            const s = stats.get(t.slug);
-            const off = settings.disabledTools[t.slug];
+        <Table
+          head={[
+            t.tools.head.tool,
+            t.tools.head.category,
+            t.tools.head.status,
+            t.tools.head.plan,
+            t.tools.head.processing,
+            t.tools.head.runs,
+            t.tools.head.failures,
+            t.tools.head.avgTime,
+          ]}
+        >
+          {tools.list.map((tool) => {
+            const s = stats.get(tool.slug);
+            const off = settings.disabledTools[tool.slug];
             return (
-              <tr key={t.slug}>
+              <tr key={tool.slug}>
                 <Td>
-                  {t.name}
-                  <span className="block text-label-sm text-on-surface-variant">/{t.slug}</span>
+                  {tool.name}
+                  <span dir="ltr" className="block text-start text-label-sm text-on-surface-variant">
+                    /{tool.slug}
+                  </span>
                 </Td>
-                <Td>{t.category}</Td>
+                <Td>{tools.category(tool.category).name}</Td>
                 <Td>
                   {off ? (
-                    <Badge tone="bad">Maintenance</Badge>
-                  ) : isToolAvailable(t) ? (
-                    <Badge tone="ok">Live</Badge>
+                    <Badge tone="bad">{t.tools.maintenance.badge}</Badge>
+                  ) : isToolAvailable(tool) ? (
+                    <Badge tone="ok">{t.tools.live}</Badge>
                   ) : (
-                    <Badge tone="warn">Not available ({t.status})</Badge>
+                    <Badge tone="warn">
+                      {fmt(t.tools.notAvailable, { status: t.tools.toolStatus[tool.status] })}
+                    </Badge>
                   )}
                 </Td>
-                <Td>{toolTier(t) === 'pro' ? <Badge tone="brand">Pro</Badge> : 'Free'}</Td>
+                <Td>{toolTier(tool) === 'pro' ? <Badge tone="brand">{t.tools.pro}</Badge> : t.tools.free}</Td>
                 <Td>
-                  {t.processing}
-                  {t.backend && (
-                    <span className="block text-label-sm text-on-surface-variant">needs {t.backend}</span>
+                  {t.tools.processingMode[tool.processing]}
+                  {tool.backend && (
+                    <span className="block text-label-sm text-on-surface-variant">
+                      {fmt(t.tools.needs, { backend: t.tools.backend[tool.backend] })}
+                    </span>
                   )}
                 </Td>
-                <Td>{t.processing === 'local' ? '—' : fmtNum(s?.n ?? 0)}</Td>
+                <Td>{tool.processing === 'local' ? '—' : f.num(s?.n ?? 0)}</Td>
                 <Td>
-                  {t.processing === 'local'
+                  {tool.processing === 'local'
                     ? '—'
                     : s?.n
-                      ? `${fmtNum(s.errors)} (${Math.round((s.errors / s.n) * 100)}%)`
-                      : '0'}
+                      ? fmt(t.tools.failures, { count: f.num(s.errors), pct: f.pct(s.errors / s.n) })
+                      : f.num(0)}
                 </Td>
-                <Td>{s ? fmtMs(s.avgMs) : '—'}</Td>
+                <Td>{s ? f.ms(s.avgMs) : '—'}</Td>
               </tr>
             );
           })}

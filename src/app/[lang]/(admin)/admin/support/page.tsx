@@ -1,19 +1,20 @@
 import { withBasePath } from '@/config/base-path';
 import Link from '@/i18n/Link';
+import { getAdminText } from '@/features/admin/i18n';
 import { adminPage } from '@/features/admin/server';
 import {
   Badge,
   Card,
-  fmtDate,
   NoAccess,
   PageHeader,
   Pager,
   pageParam,
   Table,
   Td,
-  TICKET_STATUS,
+  TICKET_TONE,
 } from '@/features/admin/ui';
-import en from '@/i18n/messages/en/workspaces/support';
+import { localizePath } from '@/i18n/config';
+import { getWorkspaceText } from '@/i18n/server';
 import {
   searchTickets,
   supportStaff,
@@ -43,6 +44,9 @@ export default async function AdminSupport({
 }) {
   const admin = await adminPage('support.read');
   if (!admin) return <NoAccess />;
+  const { t, a, f, locale } = await getAdminText('admin-support');
+  const topics = await getWorkspaceText(locale, 'support');
+  const l = t.list;
   const sp = await searchParams;
   const staff = supportStaff(admin.db);
   const filters = {
@@ -59,10 +63,10 @@ export default async function AdminSupport({
     <label className="text-label-md">
       {label}
       <select name={name} defaultValue={value ?? ''} className={`${input} mt-1 block`}>
-        <option value="">All</option>
-        {options.map(([v, l]) => (
+        <option value="">{l.all}</option>
+        {options.map(([v, o]) => (
           <option key={v} value={v}>
-            {l}
+            {o}
           </option>
         ))}
       </select>
@@ -71,92 +75,92 @@ export default async function AdminSupport({
 
   return (
     <>
-      <PageHeader
-        title="Support"
-        intro="Tickets from the Help & Support form. Customers never see internal notes; message text is not written to the audit log."
-      />
+      <PageHeader title={l.title} intro={l.intro} />
       <Card>
-        <form className="mb-3 flex flex-wrap items-end gap-2" action={withBasePath('/admin/support')}>
+        <form
+          className="mb-3 flex flex-wrap items-end gap-2"
+          action={withBasePath(localizePath(locale, '/admin/support'))}
+        >
           <label className="min-w-48 flex-1 text-label-md">
-            Search
+            {l.search}
             <input
               name="q"
               defaultValue={sp.q}
-              placeholder="Reference, email or subject"
+              placeholder={l.searchPlaceholder}
+              dir="auto"
               className={`${input} mt-1 block w-full`}
             />
           </label>
           {select(
             'status',
-            'Status',
+            l.status,
             filters.status,
-            TICKET_STATUSES.map((s) => [s, TICKET_STATUS[s].label]),
+            TICKET_STATUSES.map((s) => [s, a.ticketStatus[s]]),
           )}
           {select(
             'priority',
-            'Priority',
+            l.priority,
             filters.priority,
-            TICKET_PRIORITIES.map((p) => [p, p]),
+            TICKET_PRIORITIES.map((p) => [p, t.priorities[p]]),
           )}
           {select(
             'category',
-            'Category',
+            l.category,
             filters.category,
-            TICKET_CATEGORIES.map((c) => [c, en.categories[c]]),
+            TICKET_CATEGORIES.map((c) => [c, topics.categories[c]]),
           )}
-          {select('assignee', 'Assignee', filters.assignee, [
-            ['none', 'Unassigned'],
+          {select('assignee', l.assignee, filters.assignee, [
+            ['none', l.unassigned],
             ...staff.map((s): [string, string] => [s.id, s.name || s.email]),
           ])}
           <button
             type="submit"
             className="rounded-lg bg-primary-container px-3 py-1.5 text-label-md text-on-primary"
           >
-            Apply
+            {l.apply}
           </button>
         </form>
-        <Table
-          head={['Ticket', 'Customer', 'Status', 'Priority', 'Category', 'Assignee', 'Created', 'Updated']}
-          empty="No tickets match."
-        >
-          {rows.map((t) => (
-            <tr key={t.id}>
+        <Table head={l.head} empty={l.empty}>
+          {rows.map((tk) => (
+            <tr key={tk.id}>
               <Td>
                 <Link
-                  href={`/admin/support/${t.ref}`}
+                  href={`/admin/support/${tk.ref}`}
                   className="font-mono font-medium text-primary hover:underline"
                 >
-                  {t.ref}
+                  {tk.ref}
                 </Link>
-                <span className="block max-w-xs truncate text-label-sm text-on-surface">{t.subject}</span>
-              </Td>
-              <Td>
-                {t.userId ? (
-                  <Link href={`/admin/users/${t.userId}`} className="text-primary hover:underline">
-                    {t.email}
-                  </Link>
-                ) : (
-                  t.email
-                )}
-                <span className="block text-label-sm text-on-surface-variant">
-                  {t.name}
-                  {t.userId ? '' : ' · guest'}
+                <span dir="auto" className="block max-w-xs truncate text-label-sm text-on-surface">
+                  {tk.subject}
                 </span>
               </Td>
               <Td>
-                <Badge tone={TICKET_STATUS[t.status].tone}>{TICKET_STATUS[t.status].label}</Badge>
+                {tk.userId ? (
+                  <Link href={`/admin/users/${tk.userId}`} className="text-primary hover:underline">
+                    <bdi>{tk.email}</bdi>
+                  </Link>
+                ) : (
+                  <bdi>{tk.email}</bdi>
+                )}
+                <span className="block text-label-sm text-on-surface-variant">
+                  <bdi>{tk.name}</bdi>
+                  {tk.userId ? '' : l.guestSuffix}
+                </span>
               </Td>
               <Td>
-                {t.priority === 'urgent' || t.priority === 'high' ? (
-                  <Badge tone="bad">{t.priority}</Badge>
+                <Badge tone={TICKET_TONE[tk.status]}>{a.ticketStatus[tk.status]}</Badge>
+              </Td>
+              <Td>
+                {tk.priority === 'urgent' || tk.priority === 'high' ? (
+                  <Badge tone="bad">{t.priorities[tk.priority]}</Badge>
                 ) : (
-                  t.priority
+                  t.priorities[tk.priority]
                 )}
               </Td>
-              <Td>{en.categories[t.category]}</Td>
-              <Td>{t.assigneeName ?? '—'}</Td>
-              <Td className="whitespace-nowrap">{fmtDate(t.createdAt)}</Td>
-              <Td className="whitespace-nowrap">{fmtDate(t.updatedAt)}</Td>
+              <Td>{topics.categories[tk.category]}</Td>
+              <Td>{tk.assigneeName ?? a.ui.none}</Td>
+              <Td className="whitespace-nowrap">{f.date(tk.createdAt)}</Td>
+              <Td className="whitespace-nowrap">{f.date(tk.updatedAt)}</Td>
             </tr>
           ))}
         </Table>

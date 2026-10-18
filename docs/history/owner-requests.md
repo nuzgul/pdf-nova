@@ -2137,6 +2137,13 @@ Built on branch `claude/analytics-dashboard` (docs/ANALYTICS.md). Not deployed (
 
 Built on the live analytics (docs/ANALYTICS.md): DB-IP country database, visitor log (30 days, Super Admin/Admin
 only), sessions, countries; privacy text updated in 6 languages (needs owner OK before deploy).
+
+## 2026-10-18 — Admin dashboard in French and Arabic
+> admin page will follow the website language and add also french and arabic and switch
+
+Admin follows the URL language: /admin (en), /fr/admin, /ar/admin (right-to-left); /es|de|it/admin → 307 to /admin.
+en/fr/ar switch in the admin header (keeps page + filters). Every module, API errors, dates/numbers translated
+(docs/I18N.md "Admin dashboard"). Live 2026-10-18.
 ---
 ### 2026-10-17 21:00 — language, theme & subscription system
 

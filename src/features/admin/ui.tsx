@@ -1,26 +1,14 @@
 import Link from '@/i18n/Link';
 import type { ReactNode } from 'react';
+import { fmt } from '@/i18n/format';
 import { cn } from '@/lib/utils/cn';
 import type { TicketStatus } from '@/services/support/tickets';
+import { getAdminText } from './i18n';
 
-/** Small server-rendered building blocks of the admin dashboard (English-only internal tool). */
-
-export const fmtNum = (n: number | null | undefined) =>
-  n === null || n === undefined ? '—' : new Intl.NumberFormat('en-US').format(n);
-export const fmtDate = (value: string | number | null | undefined) =>
-  value === null || value === undefined || value === ''
-    ? '—'
-    : new Date(value).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-export const fmtUsd = (n: number | null) => (n === null ? '—' : `$${n < 1 ? n.toFixed(4) : n.toFixed(2)}`);
-const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
-/** "🇫🇷 France" for an ISO country code; "Unknown" when there is none. */
-export const countryLabel = (code: string | null | undefined) => {
-  if (!code || !/^[A-Z]{2}$/.test(code)) return 'Unknown';
-  const flag = String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0)));
-  return `${flag} ${regionNames.of(code) ?? code}`;
-};
-export const fmtMs = (ms: number | null | undefined) =>
-  ms === null || ms === undefined ? '—' : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+/**
+ * Small server-rendered building blocks of the admin dashboard, in the admin language (en/fr/ar): pages get
+ * their text and formatters from `getAdminText()` (./i18n.ts); the components here read the shared strings.
+ */
 
 export function PageHeader({
   title,
@@ -83,19 +71,20 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 }
 
 /** Change against the previous period, or nothing when there is no previous value. */
-export function Trend({ now, before }: { now: number; before: number }) {
+export async function Trend({ now, before }: { now: number; before: number }) {
   if (!before && !now) return null;
-  if (!before) return <span className="text-tertiary">new this period</span>;
+  const { a, f } = await getAdminText('admin');
+  if (!before) return <span className="text-tertiary">{a.ui.newThisPeriod}</span>;
   const pct = Math.round(((now - before) / before) * 100);
   return (
     <span className={pct >= 0 ? 'text-tertiary' : 'text-error'}>
-      {pct >= 0 ? '▲' : '▼'} {Math.abs(pct)}% vs previous period
+      {pct >= 0 ? '▲' : '▼'} {fmt(a.ui.vsPrevious, { pct: f.num(Math.abs(pct)) })}
     </span>
   );
 }
 
 /** Daily bars (inline SVG, no chart library). Values are real counts; an all-zero series says so. */
-export function BarChart({
+export async function BarChart({
   data,
   label,
   secondary,
@@ -105,24 +94,32 @@ export function BarChart({
   /** Optional overlay (e.g. errors) drawn in the error colour. */
   secondary?: { day: string; value: number }[];
 }) {
+  const { a, f } = await getAdminText('admin');
   const max = Math.max(1, ...data.map((d) => d.value));
   const total = data.reduce((sum, d) => sum + d.value, 0);
   const w = 100 / data.length;
   return (
-    <figure>
+    // Time runs left to right in every language (the caption's first/last day must sit under the bars).
+    <figure dir="ltr">
       <svg
         viewBox="0 0 100 40"
         preserveAspectRatio="none"
         className="h-36 w-full"
         role="img"
-        aria-label={`${label}: ${total} in total`}
+        aria-label={fmt(a.ui.chartLabel, { label, total: f.num(total) })}
       >
         {data.map((d, i) => {
           const h = (d.value / max) * 38;
           const e = secondary ? ((secondary[i]?.value ?? 0) / max) * 38 : 0;
           return (
             <g key={d.day}>
-              <title>{`${d.day}: ${d.value}${secondary ? ` (${secondary[i]?.value ?? 0} errors)` : ''}`}</title>
+              <title>
+                {fmt(secondary ? a.ui.barTitleErrors : a.ui.barTitle, {
+                  day: f.day(d.day),
+                  value: f.num(d.value),
+                  errors: f.num(secondary?.[i]?.value ?? 0),
+                })}
+              </title>
               <rect
                 x={i * w + w * 0.15}
                 y={40 - h}
@@ -138,17 +135,26 @@ export function BarChart({
         })}
       </svg>
       <figcaption className="mt-1 flex justify-between text-label-sm text-on-surface-variant">
-        <span>{data[0]?.day}</span>
+        <span>{data[0] && f.day(data[0].day)}</span>
         <span>
-          {total === 0 ? 'No data in this range' : `${fmtNum(total)} total · peak ${fmtNum(max)}/day`}
+          {total === 0 ? a.ui.chartEmpty : fmt(a.ui.chartTotal, { total: f.num(total), peak: f.num(max) })}
         </span>
-        <span>{data.at(-1)?.day}</span>
+        <span>{data.length > 0 && f.day(data.at(-1)!.day)}</span>
       </figcaption>
     </figure>
   );
 }
 
-export function Table({ head, children, empty }: { head: string[]; children: ReactNode; empty?: string }) {
+export async function Table({
+  head,
+  children,
+  empty,
+}: {
+  head: string[];
+  children: ReactNode;
+  empty?: string;
+}) {
+  const { a } = await getAdminText('admin');
   const hasRows = Array.isArray(children) ? children.length > 0 : Boolean(children);
   return (
     <div className="overflow-x-auto">
@@ -168,7 +174,7 @@ export function Table({ head, children, empty }: { head: string[]; children: Rea
           ) : (
             <tr>
               <td colSpan={head.length} className="px-2 py-6 text-center text-on-surface-variant">
-                {empty ?? 'Nothing yet.'}
+                {empty ?? a.ui.nothingYet}
               </td>
             </tr>
           )}
@@ -223,18 +229,21 @@ export function NotAvailable({ title, children }: { title: string; children: Rea
   );
 }
 
-export function NoAccess() {
+export async function NoAccess() {
+  const { a } = await getAdminText('admin');
   return (
-    <NotAvailable title="No access">
-      <p>Your admin role does not include this module. Ask a Super Admin if you need it.</p>
+    <NotAvailable title={a.ui.noAccessTitle}>
+      <p>{a.ui.noAccessBody}</p>
     </NotAvailable>
   );
 }
 
 /** Range tabs (7/30/90 days) as plain links, so the page stays server-rendered. */
-export function RangeTabs({ path, current }: { path: string; current: string }) {
+export async function RangeTabs({ path, current }: { path: string; current: string }) {
+  const { a } = await getAdminText('admin');
+  const labels = { '7d': a.ui.range7, '30d': a.ui.range30, '90d': a.ui.range90 };
   return (
-    <nav aria-label="Date range" className="flex gap-1 rounded-lg bg-surface-container p-1">
+    <nav aria-label={a.ui.dateRange} className="flex flex-wrap gap-1 rounded-lg bg-surface-container p-1">
       {(['7d', '30d', '90d'] as const).map((r) => (
         <Link
           key={r}
@@ -247,14 +256,14 @@ export function RangeTabs({ path, current }: { path: string; current: string }) 
               : 'text-on-surface-variant hover:text-on-surface',
           )}
         >
-          {r === '7d' ? '7 days' : r === '30d' ? '30 days' : '90 days'}
+          {labels[r]}
         </Link>
       ))}
     </nav>
   );
 }
 
-export function Pager({
+export async function Pager({
   path,
   page,
   pageSize,
@@ -267,6 +276,7 @@ export function Pager({
   total: number;
   params: Record<string, string | undefined>;
 }) {
+  const { a, f } = await getAdminText('admin');
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const href = (p: number) => {
     const q = new URLSearchParams(
@@ -277,7 +287,7 @@ export function Pager({
   return (
     <div className="mt-3 flex items-center justify-between text-label-md text-on-surface-variant">
       <span>
-        {fmtNum(total)} result{total === 1 ? '' : 's'} · page {page} of {pages}
+        {f.plural(a.ui.results, total)} · {fmt(a.ui.pageOf, { page: f.num(page), pages: f.num(pages) })}
       </span>
       <span className="flex gap-2">
         {page > 1 && (
@@ -285,7 +295,7 @@ export function Pager({
             href={href(page - 1)}
             className="rounded-md border border-hairline px-3 py-1 hover:bg-surface-container"
           >
-            Previous
+            {a.ui.previous}
           </Link>
         )}
         {page < pages && (
@@ -293,7 +303,7 @@ export function Pager({
             href={href(page + 1)}
             className="rounded-md border border-hairline px-3 py-1 hover:bg-surface-container"
           >
-            Next
+            {a.ui.next}
           </Link>
         )}
       </span>
@@ -306,14 +316,11 @@ export const pageParam = (value: unknown) => {
   return Number.isInteger(n) && n > 0 && n < 100_000 ? n : 1;
 };
 
-/** Support ticket statuses as the team sees them. */
-export const TICKET_STATUS: Record<
-  TicketStatus,
-  { label: string; tone: 'ok' | 'warn' | 'bad' | 'neutral' | 'brand' }
-> = {
-  open: { label: 'Open', tone: 'bad' },
-  in_progress: { label: 'In progress', tone: 'brand' },
-  waiting_customer: { label: 'Waiting for customer', tone: 'warn' },
-  resolved: { label: 'Resolved', tone: 'ok' },
-  closed: { label: 'Closed', tone: 'neutral' },
+/** Badge tone of each support ticket status (labels: `a.ticketStatus[status]`). */
+export const TICKET_TONE: Record<TicketStatus, 'ok' | 'warn' | 'bad' | 'neutral' | 'brand'> = {
+  open: 'bad',
+  in_progress: 'brand',
+  waiting_customer: 'warn',
+  resolved: 'ok',
+  closed: 'neutral',
 };

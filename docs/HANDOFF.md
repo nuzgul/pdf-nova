@@ -26,6 +26,54 @@ backups (code tgz, image tag, `VACUUM INTO` DB copy) — the start-up migration 
 3) live check: `curl -sI -H 'Accept-Language: fr' https://pdf-nova.com/merge-pdf` → 307 `/fr/merge-pdf`; with
 `-A Googlebot` → 200; 4) payments stay on hold until the owner sets Stripe keys (BILLING.md "Owner setup").
 
+## ▶ 2026-10-18 00:45 (Paris): ADMIN DASHBOARD IN ENGLISH, FRENCH AND ARABIC — LIVE
+
+Owner: "admin page will follow the website language and add also french and arabic and switch". Details:
+docs/I18N.md "Admin dashboard (en / fr / ar)".
+
+- URLs: `/admin…` English, `/fr/admin…` French, `/ar/admin…` Arabic (RTL). `/es|de|it/admin…` → **307 to `/admin…`**
+  (query kept; `src/proxy.ts`). Header switch en/fr/ar keeps the page and the query string. Signed-out → sign-in in
+  the same language with `next=/fr/admin` etc. Permission checks, 2FA gate, noindex, ExcludeThisBrowser unchanged.
+- Text: workspace namespaces `admin` (shell, nav, roles, table/pager/chart) + `admin-overview/-billing/-ops/
+  -content/-support/-analytics/-system` + `admin-errors` (every /api/admin error has a key `admin.*`; English text
+  identical). Only en/fr/ar have admin files (extract/check skip es/de/it; unit test requires fr+ar complete).
+  `getAdminText()` gives `t`, `a`, `f` (Intl formatters: numbers, %, dates in UTC, USD, ms, countries, plurals).
+  Tool names come from the localized registry; health checks, revenue periods, device names are ids translated
+  in the page. Data stays as stored (ticket subjects, audit summaries, Stripe statuses, ids, content texts).
+- Tests: typecheck, lint, knip (only the old groq exports) clean; unit 1121 pass; e2e admin, admin-audit, analytics
+  5/5 + account 16/17 (account:724 known failure); a temporary scan of every fr/ar admin page found no UI English
+  left (only data/proper names) and no horizontal scroll at 375 px.
+- **Deployed 22:40 UTC** (`67337f7` + docs merges): backups `/root/pdf-nova-code-before-admin-i18n-20261017-223703.tgz`,
+  image `pdf-nova-app:before-admin-i18n-20261017-223703`, DB `/root/auth-before-admin-i18n-20261017-223703.sqlite`
+  (integrity ok). Server tree = live branch before upload (only HANDOFF differed), no deleted files. Live: pages 200,
+  /fr/admin and /ar/admin → localized sign-in, /de/admin/visitors?x=1 → /admin/visitors?x=1. Signed-in views not
+  checked live (needs the owner's 2FA) — owner: open /fr/admin and /ar/admin once.
+- Rollback: `sudo docker tag pdf-nova-app:before-admin-i18n-20261017-223703 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app` (no data change in this release).
+
+## ▶ 2026-10-18 02:30 (Paris): STRIPE TEST MODE ON THE LIVE SITE (owner: "continue configuration")
+
+Stripe account "Hanoon LABS" (acct_1URfI6JqFmHGoJ7W, settles EUR; prices stay USD — owner choice). Done:
+- Stripe payout schedule → **Manual** (owner keeps money in Stripe ≥ 6 months). Receipt emails NOT turned on (owner
+  did not pick it).
+- Server .env: `STRIPE_SECRET_KEY` (sk_test, via the owner's clipboard script), `STRIPE_WEBHOOK_SECRET`,
+  `STRIPE_PRICE_PRO_MONTHLY=price_1URhnBJqFmHGoJ7WRsvVdYJq`, `STRIPE_PRICE_LIFETIME=price_1URhnCJqFmHGoJ7WjpiUM49g`,
+  `STRIPE_PRICE_ENTERPRISE_MONTHLY=price_1URhnDJqFmHGoJ7WaT5HXuz2`; test webhook `we_1URhnDJqFmHGoJ7WGIccQyMm`
+  → https://pdf-nova.com/api/billing/webhook; portal configured. Rebuilt 00:29 UTC; rollback image
+  `pdf-nova-app:before-stripe-test-20261018-001806`; .env backup `/root/env-before-stripe-fix-*.bak`.
+- Live checks: / and /pricing 200, webhook without signature 400, checkout signed out 401. Public pages still
+  "launching soon" (test key = admin-only checkout).
+- Fixed `scripts/owner/set-stripe-key.ps1` (Git ssh.exe ate the `\n` → key saved with a stray "n").
+- The language/theme session adds `invoice.payment_action_required`: re-run stripe-setup.mjs after its deploy
+  (BILLING.md step 4, with the `--env-file` note) to add it to the existing endpoint.
+
+**When the owner says proceed:** (1) owner runs the sandbox checkout: Admin → Subscriptions & billing → Sandbox
+checkout, test card 4242 4242 4242 4242 (owner types it — not Claude); check plan → Pro, payment + webhook rows,
+refund, cancel in portal. (2) Owner completes Stripe activation (business info, representative ID, statement
+descriptor, IBAN — all "Incomplete" now; owner only). (3) Owner approves purchase/renewal/refund terms text (BILLING.md
+"Before live payments"). (4) Live key: same script with the sk_live key, re-run setup, replace price ids + webhook
+secret, rebuild.
+
 ## ▶ 2026-10-17 23:45 (Paris): ANALYTICS RESET TO ZERO (owner request)
 
 Owner: "delete all visitores count for now and page views". Emptied `visitor_day`, `analytics_daily`, `visitor_log`,

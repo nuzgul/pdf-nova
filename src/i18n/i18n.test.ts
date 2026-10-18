@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isAdminLocale, isAdminNamespace } from '@/features/admin/locales';
 import { getTool, TOOLS } from '@/features/tools/registry';
 import { compareMessages, hasErrors } from './check';
 import { isLocale, LOCALE_READY, LOCALES, localeDir, localizePath, splitLocale } from './config';
@@ -138,7 +139,23 @@ describe('dictionaries', () => {
           expect({ ns, gaps: [...report.missing, ...report.empty] }).toEqual({ ns, gaps: [] });
       }
     }
-  });
+    // Loads every locale's dictionaries: slow on a busy machine.
+  }, 30_000);
+
+  it('has the admin dashboard complete in French and Arabic, and no admin files in other languages', async () => {
+    for (const locale of LOCALES.filter((l) => l !== 'en')) {
+      const translated = (await rawWorkspaceMessages(locale)) as Record<string, unknown>;
+      for (const [ns, english] of Object.entries(enWorkspaces).filter(([ns]) => isAdminNamespace(ns))) {
+        if (!isAdminLocale(locale)) {
+          expect({ locale, ns, file: translated[ns] }).toEqual({ locale, ns, file: undefined });
+          continue;
+        }
+        const report = compareMessages(english, translated[ns], ns, undefined, locale);
+        expect({ locale, ns, gaps: [...report.missing, ...report.empty] }).toEqual({ locale, ns, gaps: [] });
+      }
+    }
+    // Loads every locale's dictionaries: slow on a busy machine.
+  }, 30_000);
 
   it('sends a page only the namespaces it asks for, merged over English (nothing on English pages)', async () => {
     const names = Object.keys(enWorkspaces);

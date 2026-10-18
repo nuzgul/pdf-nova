@@ -6,7 +6,8 @@ import { fmt } from '@/i18n/format';
 import { plural } from '@/i18n/intl';
 import { accountFetch } from './auth-client';
 import { FormMessage } from './fields';
-import { deviceLabel, SessionList, type SessionItem } from './SessionList';
+import { deviceLabel } from '@/lib/auth/devices';
+import { SessionList, type SessionItem } from './SessionList';
 import { useAccountForms } from './useAccountForms';
 
 /**

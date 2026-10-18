@@ -54,11 +54,11 @@ export function revenuePeriods(db: DatabaseSync, custom?: { from: number; to: nu
   const month = Date.parse(new Date(now).toISOString().slice(0, 7) + '-01T00:00:00Z');
   const day = 86_400_000;
   return [
-    revenue(db, 'Today', today, now + 1),
-    revenue(db, 'Last 7 days', now - 7 * day, now + 1),
-    revenue(db, 'Last 30 days', now - 30 * day, now + 1),
-    revenue(db, 'This month', month, now + 1),
-    ...(custom ? [revenue(db, 'Custom range', custom.from, custom.to)] : []),
+    revenue(db, 'today', today, now + 1),
+    revenue(db, 'last7', now - 7 * day, now + 1),
+    revenue(db, 'last30', now - 30 * day, now + 1),
+    revenue(db, 'month', month, now + 1),
+    ...(custom ? [revenue(db, 'custom', custom.from, custom.to)] : []),
   ];
 }
 

@@ -41,13 +41,19 @@ const STATUS: Record<ApiErrorCode, number> = {
 };
 
 export class ApiError extends Error {
-  /** Message key in the errors namespace; absent for `{ text }` messages passed through from another service. */
-  readonly key?: ErrorKey;
+  /**
+   * Message key in the errors namespace (or `admin.*` in the admin-errors namespace, see
+   * src/services/admin/errors.ts); absent for `{ text }` messages passed through from another service.
+   */
+  readonly key?: string;
 
   constructor(
     readonly code: ApiErrorCode,
-    /** A message key (`api.*`), or `{ text }`: already user-facing English from another service, shown as is. */
-    message: ErrorKey | { text: string },
+    /**
+     * A message key (`api.*`), or `{ text }`: already user-facing English from another service, shown as is
+     * (`{ text, key }`: English built elsewhere for a key of another namespace).
+     */
+    message: ErrorKey | { text: string; key?: string },
     /** Values for the message's {placeholders}. */
     readonly params?: ErrorParams,
     /** Extra machine-readable fields of the JSON error (e.g. `retryAfter`). */
@@ -55,7 +61,7 @@ export class ApiError extends Error {
     readonly headers?: Record<string, string>,
   ) {
     super(typeof message === 'string' ? englishError(message, params) : message.text);
-    if (typeof message === 'string') this.key = message;
+    this.key = typeof message === 'string' ? message : message.key;
     this.name = 'ApiError';
   }
 

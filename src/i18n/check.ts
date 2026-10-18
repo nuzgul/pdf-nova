@@ -70,8 +70,10 @@ export function compareMessages(
     report.total++;
     if (target === undefined) report.missing.push(path);
     else if (typeof target !== 'string') report.mismatched.push(`${path} (not text)`);
-    else if (!target.trim()) report.empty.push(path);
-    else if (placeholders(source) !== placeholders(target))
+    // An empty English text (e.g. a table's action column) needs no translation.
+    else if (!target.trim()) {
+      if (source.trim()) report.empty.push(path);
+    } else if (placeholders(source) !== placeholders(target))
       report.mismatched.push(`${path} (placeholders {${placeholders(source)}} vs {${placeholders(target)}})`);
     return report;
   }

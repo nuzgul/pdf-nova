@@ -1,8 +1,9 @@
+import { adminError } from '@/services/admin/errors';
 import { parsePlanId, PLAN_ORDER } from '@/lib/entitlements/plans';
 import { adminRoute, audit, badRequest, readJson, requirePermission } from '@/services/admin/guard';
 import { getUser, revokeSessions, setSuspended } from '@/services/admin/users';
 import { setGrant } from '@/services/billing/entitlements';
-import { ApiError, NO_STORE } from '@/services/api/errors';
+import { NO_STORE } from '@/services/api/errors';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,17 +20,17 @@ export const POST = adminRoute(
     const { id } = await params;
     const body = await readJson(request);
     const target = getUser(admin.db, id);
-    if (!target) throw new ApiError('NOT_FOUND', { text: 'No such user.' });
+    if (!target) throw adminError('NOT_FOUND', 'noSuchUser');
     const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 300) : '';
     const ref = { type: 'user', id };
     switch (body.action) {
       case 'suspend':
       case 'reactivate': {
         requirePermission(admin, 'users.suspend', id);
-        if (id === admin.userId) badRequest('You cannot suspend your own account.');
+        if (id === admin.userId) badRequest('cannotSuspendSelf');
         if (target.adminRole && admin.role !== 'SUPER_ADMIN')
-          throw new ApiError('FORBIDDEN', { text: 'Only a Super Admin can suspend an admin.' });
-        if (body.action === 'suspend' && !reason) badRequest('Give a reason for the suspension.');
+          throw adminError('FORBIDDEN', 'onlySuperSuspendAdmin');
+        if (body.action === 'suspend' && !reason) badRequest('suspendReason');
         setSuspended(admin.db, id, body.action === 'suspend');
         audit(admin, `user.${body.action}`, ref, `${target.email}${reason ? ` — ${reason}` : ''}`);
         break;
@@ -42,16 +43,16 @@ export const POST = adminRoute(
       }
       case 'revoke-session': {
         requirePermission(admin, 'users.sessions.revoke', id);
-        if (typeof body.sessionId !== 'string') badRequest('Missing session.');
+        if (typeof body.sessionId !== 'string') badRequest('missingSession');
         const n = revokeSessions(admin.db, id, body.sessionId as string);
-        if (!n) throw new ApiError('NOT_FOUND', { text: 'That session has already ended.' });
+        if (!n) throw adminError('NOT_FOUND', 'sessionEnded');
         audit(admin, 'user.sessions.revoke', ref, `${target.email}: 1 session`);
         break;
       }
       case 'set-plan': {
         requirePermission(admin, 'users.plan.grant', id);
-        if (!(PLAN_ORDER as readonly unknown[]).includes(body.plan)) badRequest('Unknown plan.');
-        if (!reason) badRequest('Give a reason for the plan change.');
+        if (!(PLAN_ORDER as readonly unknown[]).includes(body.plan)) badRequest('unknownPlan');
+        if (!reason) badRequest('planReason');
         const plan = parsePlanId(body.plan);
         const changed = setGrant(admin.db, id, plan, admin.userId, reason);
         audit(
@@ -63,7 +64,7 @@ export const POST = adminRoute(
         break;
       }
       default:
-        badRequest('Unknown action.');
+        badRequest('unknownAction');
     }
     return Response.json({ ok: true }, { headers: NO_STORE });
   },

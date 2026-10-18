@@ -6,6 +6,7 @@
  * English and are only reported; extra keys and mismatches (wrong type, list length, {placeholders})
  * fail the check. Also warns when en/tools is out of date with the registry (run `npm run i18n:extract`).
  */
+import { isAdminLocale, isAdminNamespace } from '@/features/admin/locales';
 import { expect, test } from 'vitest';
 import { TOOL_CATEGORIES, TOOLS } from '@/features/tools/registry';
 import { compareMessages, hasErrors, type KeyReport } from '@/i18n/check';
@@ -54,10 +55,13 @@ test('i18n dictionaries', async () => {
     const ui = compareMessages(en, await rawMessages(locale), '', undefined, locale);
     const tools = compareMessages(englishToolSource, await getToolDictionary(locale));
     const translated = (await rawWorkspaceMessages(locale)) as Record<string, unknown>;
-    const workspaces = Object.entries(enWorkspaces).map(
-      ([ns, english]) =>
-        [`workspaces/${ns}`, compareMessages(english, translated[ns], ns, undefined, locale)] as const,
-    );
+    const workspaces = Object.entries(enWorkspaces)
+      // Admin namespaces exist only in the admin languages (src/features/admin/locales.ts).
+      .filter(([ns]) => !isAdminNamespace(ns) || isAdminLocale(locale))
+      .map(
+        ([ns, english]) =>
+          [`workspaces/${ns}`, compareMessages(english, translated[ns], ns, undefined, locale)] as const,
+      );
     failed ||= hasErrors(ui) || hasErrors(tools) || workspaces.some(([, r]) => hasErrors(r));
     lines.push(`${locale}${LOCALE_READY[locale] ? ' (published)' : ' (not published: LOCALE_READY false)'}`);
     lines.push(`  UI:    ${summary(ui)}`);

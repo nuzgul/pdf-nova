@@ -1,8 +1,10 @@
 import Link from '@/i18n/Link';
 import { ActionButton, ActionForm } from '@/features/admin/AdminActions';
+import { getAdminText } from '@/features/admin/i18n';
 import { adminPage } from '@/features/admin/server';
-import { Badge, Card, fmtDate, NoAccess, PageHeader, Table, Td } from '@/features/admin/ui';
-import { ADMIN_ROLES, can, ROLE_LABELS, ROLE_PERMISSIONS } from '@/services/admin/rbac';
+import { Badge, Card, NoAccess, PageHeader, Table, Td } from '@/features/admin/ui';
+import { fmt } from '@/i18n/format';
+import { ADMIN_ROLES, can, ROLE_PERMISSIONS } from '@/services/admin/rbac';
 import { listMembers } from '@/services/admin/team';
 
 const ENDPOINT = '/api/admin/team';
@@ -10,30 +12,34 @@ const ENDPOINT = '/api/admin/team';
 export default async function AdminTeam() {
   const admin = await adminPage('team.read');
   if (!admin) return <NoAccess />;
+  const { t, a, f } = await getAdminText('admin-system');
   const members = listMembers(admin.db);
   const write = can(admin.role, 'team.write');
   return (
     <>
-      <PageHeader
-        title="Admin team"
-        intro="Access is granted to an existing account with a confirmed email. Every admin must turn on two-factor sign-in before the dashboard opens for them. Nobody can change their own access, and the last Super Admin cannot be removed."
-      />
-      <Card title="Members" className="mb-4">
-        <Table head={['Account', 'Role', 'Status', '2FA', 'Since', 'Last activity', '']}>
+      <PageHeader title={t.team.title} intro={t.team.intro} />
+      <Card title={t.team.members} className="mb-4">
+        <Table head={t.team.head}>
           {members.map((m) => (
             <tr key={m.userId}>
               <Td>
                 <Link href={`/admin/users/${m.userId}`} className="text-primary hover:underline">
-                  {m.email}
+                  <bdi>{m.email}</bdi>
                 </Link>
               </Td>
-              <Td>{ROLE_LABELS[m.role]}</Td>
+              <Td>{a.roles[m.role]}</Td>
               <Td>
-                {m.status === 'active' ? <Badge tone="ok">Active</Badge> : <Badge tone="bad">Disabled</Badge>}
+                {m.status === 'active' ? (
+                  <Badge tone="ok">{t.team.active}</Badge>
+                ) : (
+                  <Badge tone="bad">{t.team.disabledStatus}</Badge>
+                )}
               </Td>
-              <Td>{m.twoFactorEnabled ? 'On' : <Badge tone="warn">Off — no access</Badge>}</Td>
-              <Td className="whitespace-nowrap">{fmtDate(m.createdAt)}</Td>
-              <Td className="whitespace-nowrap">{fmtDate(m.lastActiveAt)}</Td>
+              <Td>
+                {m.twoFactorEnabled ? t.team.twoFactorOn : <Badge tone="warn">{t.team.twoFactorOff}</Badge>}
+              </Td>
+              <Td className="whitespace-nowrap">{f.date(m.createdAt)}</Td>
+              <Td className="whitespace-nowrap">{f.date(m.lastActiveAt)}</Td>
               <Td>
                 {write && m.userId !== admin.userId && (
                   <span className="flex flex-wrap gap-1">
@@ -41,23 +47,23 @@ export default async function AdminTeam() {
                       <ActionButton
                         endpoint={ENDPOINT}
                         body={{ action: 'disable', userId: m.userId }}
-                        label="Disable"
-                        confirm={`Disable admin access for ${m.email} and sign them out everywhere?`}
+                        label={t.team.disable}
+                        confirm={fmt(t.team.confirmDisable, { email: m.email })}
                         tone="danger"
                       />
                     ) : (
                       <ActionButton
                         endpoint={ENDPOINT}
                         body={{ action: 'enable', userId: m.userId }}
-                        label="Enable"
-                        confirm={`Give ${m.email} admin access again?`}
+                        label={t.team.enable}
+                        confirm={fmt(t.team.confirmEnable, { email: m.email })}
                       />
                     )}
                     <ActionButton
                       endpoint={ENDPOINT}
                       body={{ action: 'remove', userId: m.userId }}
-                      label="Remove"
-                      confirm={`Remove ${m.email} from the admin team? Their customer account stays.`}
+                      label={t.team.remove}
+                      confirm={fmt(t.team.confirmRemove, { email: m.email })}
                       tone="danger"
                     />
                   </span>
@@ -68,31 +74,33 @@ export default async function AdminTeam() {
         </Table>
       </Card>
       {write && (
-        <Card title="Grant or change a role" className="mb-4">
+        <Card title={t.team.grantTitle} className="mb-4">
           <ActionForm
             endpoint={ENDPOINT}
             base={{ action: 'grant' }}
-            submit="Grant role"
-            confirm="Give this account admin access with the selected role?"
+            submit={t.team.grantSubmit}
+            confirm={t.team.grantConfirm}
             fields={[
-              { name: 'email', label: 'Account email', type: 'email', required: true },
+              { name: 'email', label: t.team.accountEmail, type: 'email', required: true },
               {
                 name: 'role',
-                label: 'Role',
+                label: t.team.role,
                 type: 'select',
                 defaultValue: 'READ_ONLY_ANALYST',
-                options: ADMIN_ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r] })),
+                options: ADMIN_ROLES.map((r) => ({ value: r, label: a.roles[r] })),
               },
             ]}
           />
         </Card>
       )}
-      <Card title="What each role can do">
-        <Table head={['Role', 'Permissions']}>
+      <Card title={t.team.rolesTitle}>
+        <Table head={t.team.rolesHead}>
           {ADMIN_ROLES.map((r) => (
             <tr key={r}>
-              <Td className="whitespace-nowrap">{ROLE_LABELS[r]}</Td>
-              <Td className="font-mono text-label-sm">{ROLE_PERMISSIONS[r].join(' · ')}</Td>
+              <Td className="whitespace-nowrap">{a.roles[r]}</Td>
+              <Td className="font-mono text-label-sm">
+                <bdi>{ROLE_PERMISSIONS[r].join(' · ')}</bdi>
+              </Td>
             </tr>
           ))}
         </Table>

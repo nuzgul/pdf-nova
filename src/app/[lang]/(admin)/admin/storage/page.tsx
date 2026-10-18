@@ -1,43 +1,42 @@
 import { PLAN_ORDER, PLANS } from '@/lib/entitlements/plans';
+import { fmt } from '@/i18n/format';
+import { getAdminText } from '@/features/admin/i18n';
 import { adminPage } from '@/features/admin/server';
-import { Card, fmtNum, NoAccess, NotAvailable, PageHeader, Table, Td } from '@/features/admin/ui';
+import { Card, NoAccess, NotAvailable, PageHeader, Table, Td } from '@/features/admin/ui';
 import { getServerEnv } from '@/lib/env';
 import { userMetrics } from '@/services/admin/metrics';
 
 export default async function AdminStorage() {
   const admin = await adminPage('storage.read');
   if (!admin) return <NoAccess />;
+  const { t, f } = await getAdminText('admin-ops');
   const users = userMetrics(admin.db, 30);
   const ttl = Number(getServerEnv().TEMP_STORAGE_TTL_MINUTES) || 30;
+  const gb = (n: number) => fmt(t.storage.quota.gb, { n: f.num(n) });
   return (
     <>
-      <PageHeader
-        title="Cloud storage"
-        intro="PDF NOVA-managed storage only. Users' own Google Drive, Dropbox and OneDrive are never accessible here."
-      />
+      <PageHeader title={t.storage.title} intro={t.storage.intro} />
       <div className="mb-4">
-        <NotAvailable title="PDF NOVA cloud storage does not exist yet">
-          <p>
-            No document is stored by PDF NOVA: browser tools never upload files, and server tools keep an
-            upload only in a private temporary folder during the request (deleted right after, and swept after{' '}
-            {ttl} minutes at the latest). There is therefore no used capacity, no orphaned files and no sync
-            jobs to show.
-          </p>
-          <p>
-            The plan catalogue already reserves storage quotas (below). Building PDF NOVA storage needs a
-            storage provider (e.g. S3-compatible object storage), per-account accounting and a retention
-            policy first.
-          </p>
+        <NotAvailable title={t.storage.none.title}>
+          <p>{fmt(t.storage.none.body1, { minutes: f.num(ttl) })}</p>
+          <p>{t.storage.none.body2}</p>
         </NotAvailable>
       </div>
-      <Card title="Storage quota by plan (entitlement configuration)">
-        <Table head={['Plan', 'Quota', 'Accounts', 'Allocated if built']}>
+      <Card title={t.storage.quota.title}>
+        <Table
+          head={[
+            t.storage.quota.head.plan,
+            t.storage.quota.head.quota,
+            t.storage.quota.head.accounts,
+            t.storage.quota.head.allocated,
+          ]}
+        >
           {PLAN_ORDER.map((p) => (
             <tr key={p}>
-              <Td>{PLANS[p].name}</Td>
-              <Td>{PLANS[p].limits.storageGb ? `${fmtNum(PLANS[p].limits.storageGb)} GB` : '—'}</Td>
-              <Td>{fmtNum(users.byPlan[p])}</Td>
-              <Td>{fmtNum(PLANS[p].limits.storageGb * users.byPlan[p])} GB</Td>
+              <Td>{t.plans[p]}</Td>
+              <Td>{PLANS[p].limits.storageGb ? gb(PLANS[p].limits.storageGb) : '—'}</Td>
+              <Td>{f.num(users.byPlan[p])}</Td>
+              <Td>{gb(PLANS[p].limits.storageGb * users.byPlan[p])}</Td>
             </tr>
           ))}
         </Table>
