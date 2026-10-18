@@ -3,6 +3,9 @@ action
 actor
 answer
 auto
+aws
+azure
+bing
 body
 country
 dir
@@ -10,6 +13,7 @@ enabled
 file
 format
 from
+google
 h1
 intro
 ip
