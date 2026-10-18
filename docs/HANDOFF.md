@@ -1,6 +1,20 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-18 05:00 (Paris): SECURITY HARDENING — DONE ON BRANCH, NOT DEPLOYED
+## ▶ 2026-10-18 17:45 (Paris): SECURITY HARDENING — LIVE (`cdc4945`, deployed 03:33 UTC)
+
+Deployed 2026-10-18 03:33 UTC (the deploying session was cut off before writing this; checked and documented at
+15:40 UTC). Backups before the deploy: code `/root/pdf-nova-code-before-security-20261018-032651.tgz`, image
+`pdf-nova-app:before-security-20261018-032651`, DB `/root/auth-before-security-20261018-032651.sqlite`. (A second
+code tgz + image tag `…-20261018-153621` = the deployed state, taken during the check.)
+Rollback: `sudo docker tag pdf-nova-app:before-security-20261018-032651 pdf-nova-app:latest`, restore the old
+`compose.shared.yml` from that tgz, then `docker compose -f compose.shared.yml up -d --no-build` (new table
+`security_event` is harmless to old code).
+Live checks 15:40 UTC: pages + /api/health 200; /admin/security → sign-in; webhook without signature 400; app
+container limits active (1.5 GiB, pids 512, cap_drop ALL, read-only; using ~470 MiB); Gotenberg deny list active —
+an HTML job with `<iframe src="file:///etc/passwd">` converts (200) and Gotenberg logs the file URL as denied; one
+failed sign-in shows up as `signin_failed` in `security_event` (table was empty for the first 12 h: no events).
+
+### (entry written before deploy) SECURITY HARDENING — DONE ON BRANCH
 
 Owner: "MASTER SECURITY HARDENING PROMPT" (full text: docs/history/owner-requests.md). Branch
 `claude/pdf-nova-security-hardening-474126` (merged with live `2f5410b`); restore tag
@@ -24,12 +38,9 @@ Owner: "MASTER SECURITY HARDENING PROMPT" (full text: docs/history/owner-request
   preferences, security, merge, billing-ui, analytics); Turnstile checked against Cloudflare's test keys (pass,
   fail, escalation, browser widget).
 
-**When the owner says proceed:**
-1. Deploy this branch (usual backups: code tgz, image `pdf-nova-app:before-security-<stamp>`, DB VACUUM INTO;
-   stale-file diff; `git fetch` + merge live first; message active sessions). The compose change recreates BOTH
-   containers (`docker compose -f compose.shared.yml up -d --build`). Live checks: pages 200, /api/health,
-   html-to-pdf still converts, an HTML file with `<iframe src="file:///etc/passwd">` converts without that text,
-   `docker stats` shows the app limit, /admin/security opens for the owner.
+**When the owner says proceed:** (deploy is DONE — remaining owner steps)
+
+1. Owner: open /admin/security once (needs 2FA) and check it loads.
 2. Owner: create the Turnstile widget (Cloudflare → Turnstile, hostname pdf-nova.com, Managed), keys into the server
    `.env` via the clipboard pattern, rebuild; then sign up once to confirm.
 3. Owner OK for Apache: add the new lines of `deploy/apache-pdf-nova.com.conf` (unset X-Forwarded-Host/-Server,
@@ -39,6 +50,7 @@ Owner: "MASTER SECURITY HARDENING PROMPT" (full text: docs/history/owner-request
 
 Owner (screenshots of PDF Tools + Users): per-row buttons, old controls kept. Branch `claude/elegant-lewin-6c8a80`
 (merged with live `192ecf1`).
+
 - **PDF Tools**: Actions → **Deactivate / Activate** (`tools.write` = Super Admin + Admin; audited
   `setting.disabledTools`). Stored as `disabledTools[slug] = ''` (empty note = default text). Visitors: the tool
   page (ISR) is **regenerated on toggle** (`revalidatePath` for the 6 languages in /api/admin/settings) and renders
@@ -65,7 +77,7 @@ Owner (screenshots of PDF Tools + Users): per-row buttons, old controls kept. Br
   ok). Server tree = live 192ecf1 before upload, no stale files, `.env` untouched. Live: pages 200, /admin → sign-in,
   admin API 403 without Origin / 401 signed out, no tool in maintenance, container healthy. Signed-in buttons not
   tried live (needs the owner's 2FA). Rollback: `sudo docker tag pdf-nova-app:before-rowactions-20261018-021700
-  pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no DB change).
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no DB change).
 
 **Next (owner):** open Admin → PDF Tools and Users once; try Deactivate/Activate on a tool.
 
@@ -140,6 +152,7 @@ The Stripe session re-runs `stripe-setup.mjs` to add `invoice.payment_action_req
 
 Owner request (full text: docs/history/owner-requests.md, "language, theme & subscription system"). Branch
 `claude/pdf-nova-lang-theme-subs-b3b5dc` (off `7dd2ffd`); restore tag `restore/before-lang-theme-subs-20261017`.
+
 - Language (docs/I18N.md "Browser language"): unprefixed URLs 307 to the saved choice (cookie `pdfnova-lang`, set
   by the switcher) or the browser's Accept-Language; prefixed URLs, bots, prefetch/RSC never redirected. Signed-in
   choice saved in `user.locale` and applied once on a new device (AccountMenu).
@@ -168,7 +181,7 @@ docs/I18N.md "Admin dashboard (en / fr / ar)".
   (query kept; `src/proxy.ts`). Header switch en/fr/ar keeps the page and the query string. Signed-out → sign-in in
   the same language with `next=/fr/admin` etc. Permission checks, 2FA gate, noindex, ExcludeThisBrowser unchanged.
 - Text: workspace namespaces `admin` (shell, nav, roles, table/pager/chart) + `admin-overview/-billing/-ops/
-  -content/-support/-analytics/-system` + `admin-errors` (every /api/admin error has a key `admin.*`; English text
+-content/-support/-analytics/-system` + `admin-errors` (every /api/admin error has a key `admin.*`; English text
   identical). Only en/fr/ar have admin files (extract/check skip es/de/it; unit test requires fr+ar complete).
   `getAdminText()` gives `t`, `a`, `f` (Intl formatters: numbers, %, dates in UTC, USD, ms, countries, plurals).
   Tool names come from the localized registry; health checks, revenue periods, device names are ids translated
@@ -187,6 +200,7 @@ docs/I18N.md "Admin dashboard (en / fr / ar)".
 ## ▶ 2026-10-18 02:30 (Paris): STRIPE TEST MODE ON THE LIVE SITE (owner: "continue configuration")
 
 Stripe account "Hanoon LABS" (acct_1URfI6JqFmHGoJ7W, settles EUR; prices stay USD — owner choice). Done:
+
 - Stripe payout schedule → **Manual** (owner keeps money in Stripe ≥ 6 months). Receipt emails NOT turned on (owner
   did not pick it).
 - Server .env: `STRIPE_SECRET_KEY` (sk_test, via the owner's clipboard script), `STRIPE_WEBHOOK_SECRET`,
