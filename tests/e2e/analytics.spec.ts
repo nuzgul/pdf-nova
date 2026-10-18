@@ -99,7 +99,7 @@ test('counts page views and finished tool runs, never file data; refuses foreign
   // proxy appends); earlier hops come from the browser and are ignored. Its country comes from DB-IP.
   const id = randomUUID();
   const splitBefore = count(RUNS, 'split-pdf');
-  const proxied = { 'x-forwarded-for': '203.0.113.9, 8.8.8.8' };
+  const proxied = { 'x-forwarded-for': '203.0.113.9, 73.0.0.9' }; // Comcast (US), not a data center
   for (let i = 0; i < 2; i++)
     expect(
       (await beacon(page, { kind: 'run', id, tool: 'split-pdf', outcome: 'ok' }, proxied)).status(),
@@ -109,7 +109,7 @@ test('counts page views and finished tool runs, never file data; refuses foreign
   expect(
     sql((db) => db.prepare('SELECT ip, country FROM visitor_log WHERE event = ?').get(`run:${id}`)),
   ).toEqual({
-    ip: '8.8.8.8',
+    ip: '73.0.0.9',
     country: 'US',
   });
   const viewId = randomUUID();
@@ -133,6 +133,18 @@ test('counts page views and finished tool runs, never file data; refuses foreign
   await beacon(page, { kind: 'run', id: randomUUID(), tool: 'split-pdf', outcome: 'ok' }, { 'sec-gpc': '1' });
   expect(count(RUNS, 'split-pdf')).toBe(splitBefore + 1);
   expect(count('SELECT COUNT(*) AS n FROM tool_run WHERE id = ?', botId)).toBe(0);
+
+  // Guests from data-center / crawler networks (a Google mail link scanner, a Google Cloud VM) run JavaScript with a
+  // normal browser User-Agent; they are dropped too and never reach the visitor log.
+  for (const ip of ['2607:f8b0:400d:c05::11', '34.123.170.104']) {
+    const dcId = randomUUID();
+    expect(
+      (await beacon(page, { kind: 'view', id: dcId, path: '/sign-in' }, { 'x-forwarded-for': ip })).status(),
+    ).toBe(204);
+    expect(count('SELECT COUNT(*) AS n FROM visitor_log WHERE event = ? OR ip = ?', `view:${dcId}`, ip)).toBe(
+      0,
+    );
+  }
 });
 
 test('only admins open the dashboard; it shows member runs by plan, filters work, and it fits a phone', async ({
@@ -171,7 +183,8 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
     .toBe(1);
 
   // A member page view from a (simulated) proxy, for the visitor log below (8.8.4.0/24 is in the US; random so
-  // rows from earlier runs on the same test database do not match).
+  // rows from earlier runs on the same test database do not match). It is a Google address: signed-in accounts are
+  // real people and are counted from data-center networks too (only guests are dropped).
   const ip = `8.8.4.${1 + Math.floor(Math.random() * 254)}`;
   await beacon(page, { kind: 'view', id: randomUUID(), path: '/compress-pdf' }, { 'x-forwarded-for': ip });
 

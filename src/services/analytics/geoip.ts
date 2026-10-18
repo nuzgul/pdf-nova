@@ -21,9 +21,10 @@ export interface GeoTable {
   v6Cc: string[];
 }
 
-const ipv4 = (ip: string) => ip.split('.').reduce((n, part) => n * 256 + Number(part), 0);
+export const ipv4 = (ip: string) => ip.split('.').reduce((n, part) => n * 256 + Number(part), 0);
 
-function ipv6High(ip: string): bigint {
+/** The first 64 bits of an IPv6 address. */
+export function ipv6High(ip: string): bigint {
   const [head, tail] = ip.split('::');
   const left = head ? head.split(':') : [];
   const right = tail ? tail.split(':') : [];
@@ -75,7 +76,7 @@ export function parseGeoCsv(csv: string): GeoTable {
 }
 
 /** Last index whose start ≤ key, or -1. */
-function floor<T extends number | bigint>(starts: ArrayLike<T>, key: T): number {
+export function floor<T extends number | bigint>(starts: ArrayLike<T>, key: T): number {
   let lo = 0;
   let hi = starts.length - 1;
   let found = -1;

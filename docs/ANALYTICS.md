@@ -42,7 +42,35 @@ The server (`app/api/analytics/route.ts` → `services/analytics/analytics.ts`) 
 
 Never collected: file names, contents, extracted text, sizes, page counts, options, prompts, query strings, full
 referrer URLs, the User-Agent (only hashed / device type). Dropped: crawlers/headless/preview user agents, `Sec-GPC: 1`, `DNT: 1`, requests without
-our Origin (403), unknown tool slugs (400). Rate limit 120/min per IP. Nothing is recorded while accounts are off.
+our Origin (403), unknown tool slugs (400), **guests from data-center / crawler networks** (below). Rate limit 120/min
+per IP. Nothing is recorded while accounts are off.
+
+### Data-center networks (added 2026-10-18)
+
+Some automated visitors run our JavaScript with a normal browser User-Agent, so the User-Agent filter misses them:
+mail link scanners (e.g. `2607:f8b0:400d:c05::11`, Google, which opened /sign-in and /tools a minute after a sign-up
+mail went out), link previews and headless browsers on cloud VMs (e.g. `34.123.170.104`, Google Cloud).
+`services/analytics/datacenter.ts` checks the visitor IP against:
+
+| Provider                       | File (downloaded into the data folder, refreshed weekly)                                   | Cached as             |
+| ------------------------------ | ------------------------------------------------------------------------------------------ | --------------------- |
+| Google (incl. Cloud, crawlers) | `https://www.gstatic.com/ipranges/goog.json` (all Google ranges; `cloud.json` is a subset) | `ipranges-google.txt` |
+| Bing                           | `https://www.bing.com/toolbox/bingbot.json`                                                | `ipranges-bing.txt`   |
+| AWS                            | `https://ip-ranges.amazonaws.com/ip-ranges.json` (IPv4 + IPv6)                             | `ipranges-aws.txt`    |
+| Azure / Microsoft cloud        | Service Tags `AzureCloud` (weekly file name, found on download page id=56519)              | `ipranges-azure.txt`  |
+
+A built-in list (`BUILT_IN`: 2607:f8b0::/32, 2001:4860::/32, 66.249.64.0/19, 34.64.0.0/10, 35.184.0.0/13, three
+Bingbot /24s) always applies, also before the first download. A broken or failed download keeps the previous file
+(retried hourly); lookups are in memory (binary search over merged ranges; IPv6 by its first 64 bits). Like DB-IP,
+only the lists are fetched — **no visitor IP is sent anywhere**.
+
+**Decision: drop, not flag.** Such beacons are dropped before anything is written (same as bot User-Agents), instead
+of being stored as "bot" rows behind a "Show bots" filter, because: (1) it matches the existing bot rule, so all
+counters, sessions, countries and the log stay consistent without a `bot` condition in every query; (2) storing IP
+rows of non-human traffic would keep personal data for no statistical use (data minimization); (3) no schema or UI
+change. The cost: a real guest on a cloud VPN / virtual desktop / Google or Microsoft corporate network is not
+counted (numbers stay a lower bound). **Signed-in accounts are never dropped by this rule** (a verified account is
+a person, even behind a cloud IP). Existing rows are not changed; the rule applies from the deploy on.
 
 **The owner's / admins' own visits are never recorded** (owner rule 2026-10-17):
 
@@ -95,7 +123,8 @@ Unknown), user type, plan, tool, status; sortable date/IP/country/plan/page/stat
 
 ## Limits
 
-- Blocked requests (ad blockers, GPC/DNT, no JavaScript) are not counted, so numbers are a lower bound.
+- Blocked requests (ad blockers, GPC/DNT, no JavaScript, guests on data-center networks) are not counted, so numbers
+  are a lower bound. Automated visitors on other networks (home/mobile IPs, small hosters) can still be counted.
 - Guests behind one IP with the same browser version on the same day count as one visitor.
 - A guest who signs up becomes a different visitor (account-keyed), so "limit → paid" cannot be followed through a
   sign-up; the funnel stops at "opened Pricing". Only the cloud/AI tools are plan-gated today (local tools are not).
@@ -110,8 +139,9 @@ periods, unique visitors, sessions, guest/member/plan, countries + top tool, sch
 tables, visitor log fields, dedupe of resent view/run beacons, log filters/sort/paging/LIKE escaping, 30-day log
 purge vs 13-month stats, index use and 60k-row timing); `src/services/analytics/geoip.test.ts` (IPv4/IPv6 ranges and
 edges, reserved/unknown/junk → null, download failure → null without retry storm);
-`src/services/admin/rbac.test.ts` (visitors.read only for Super Admin/Admin); `tests/e2e/analytics.spec.ts` (real
+`src/services/analytics/datacenter.test.ts` (live-log Google addresses, range edges, merging, provider formats,
+download/cache/built-in fallback without a retry storm); `src/services/admin/rbac.test.ts` (visitors.read only for Super Admin/Admin); `tests/e2e/analytics.spec.ts` (real
 merge run → stats + log row, beacon bodies carry no file data, last XFF hop + DB-IP country, resent beacons once,
-foreign/unknown/bot beacons refused, customer and read-only analyst cannot open the log, country table, log filters
+foreign/unknown/bot and data-center guest beacons refused, customer and read-only analyst cannot open the log, country table, log filters
 and sorting, 375 px layout, limit → pricing row, top pages). Pages/sources/devices/limits: also in
 analytics.test.ts; refusal mapping: `src/features/analytics/beacon.test.ts`. Email alerts are separate: docs/ALERTS.md.
