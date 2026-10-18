@@ -1,5 +1,20 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-19 01:10 (Paris): ADSENSE AD UNITS CREATED + SAVED IN ADMIN (all Off) — waiting for Google review
+
+Owner: "do all that urself". AdSense (hanoonlabs@gmail.com, pub-5253905403745879): site pdf-nova.com still
+"En préparation" (review pending), ads.txt still "Introuvable" on their side (live /ads.txt is correct). Privacy &
+messaging page is empty until approval, so the EU consent message can't be made yet. Done (owner OK): 4 responsive
+display units — tool-below `8689370114`, tools-directory `1716767655`, home-mid `7376288440`, article `5077428162` —
+saved in Admin → Advertising with every placement **Off** (global switch is On, so one placement On = live ads);
+AdSense **auto ads switched OFF** for pdf-nova.com (they'd place ads inside tool workspaces). Live /api/ads/config
+still `{"client":null}`.
+
+**When the owner says proceed / approval email arrives:** AdSense → Sites shows "Prêt" → Privacy & messaging →
+European regulations message (docs/ADVERTISING.md step 5, publish needs owner OK) → Admin → Advertising set the 4
+placements On → check a tool page signed out (ad below workspace, no CSP errors in console) and as Pro (no ad) →
+footer "Privacy and cookie settings" link. Payments (IBAN + tax info in AdSense) = owner only, never Claude.
+
 ## ▶ 2026-10-18 18:45 (Paris): PROCESSING WORKER REMOVED + HEALTH BILLING TEXT — LIVE (`5114aa1`)
 
 Owner: "so no need for it? if not then delete it". The never-deployed server worker (`/api/process`,

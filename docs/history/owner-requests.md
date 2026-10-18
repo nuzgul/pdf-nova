@@ -2173,3 +2173,11 @@ Deactivated tool: server-rendered message in 6 languages, APIs refuse. Live 2026
 
 Branch `claude/pdf-nova-security-hardening-474126`, restore tag `restore/before-security-hardening-20261018`.
 Full report and status per finding: docs/SECURITY.md.
+
+## 2026-10-19 — Website ads: "do all that urself"
+
+> "does my website run ads, i wanna rund ads on my website and ern , what do i need ?" → "do all that urself"
+
+AdSense review still pending. Created the 4 display ad units, saved them in Admin → Advertising (Off), switched
+AdSense auto ads off (owner OK). Consent message waits for approval; payment details are owner-only.
+See docs/HANDOFF.md top.
