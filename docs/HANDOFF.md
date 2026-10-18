@@ -77,8 +77,10 @@ Stripe account "Hanoon LABS" (acct_1URfI6JqFmHGoJ7W, settles EUR; prices stay US
 - Live checks: / and /pricing 200, webhook without signature 400, checkout signed out 401. Public pages still
   "launching soon" (test key = admin-only checkout).
 - Fixed `scripts/owner/set-stripe-key.ps1` (Git ssh.exe ate the `\n` → key saved with a stray "n").
-- The language/theme session adds `invoice.payment_action_required`: re-run stripe-setup.mjs after its deploy
-  (BILLING.md step 4, with the `--env-file` note) to add it to the existing endpoint.
+- After the language/theme deploy (8b167bf) stripe-setup.mjs was re-run: endpoint kept, events now include
+  `invoice.payment_action_required`; price ids unchanged.
+- Owner tests with balrogmt@gmail.com (Google sign-in, so no confirmation mail — expected): owner adds it as
+  Billing manager in Admin → Team (Claude was blocked from writing the live accounts DB), then 2FA → Sandbox checkout.
 
 **When the owner says proceed:** (1) owner runs the sandbox checkout: Admin → Subscriptions & billing → Sandbox
 checkout, test card 4242 4242 4242 4242 (owner types it — not Claude); check plan → Pro, payment + webhook rows,
