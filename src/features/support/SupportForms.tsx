@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { buttonClasses } from '@/components/ui/Button';
+import { Turnstile } from '@/components/ui/Turnstile';
 import { withBasePath } from '@/config/base-path';
 import { useI18n } from '@/i18n/client';
 import { errorText } from '@/i18n/errors';
@@ -86,17 +87,22 @@ export function SupportForm({
   name,
   email,
   supportEmail,
+  captchaSiteKey,
 }: {
   signedIn: boolean;
   name: string;
   email: string;
   supportEmail: string;
+  captchaSiteKey: string | null;
 }) {
   const { locale } = useI18n();
   const t = useWorkspaceMessages('support', en);
   const post = usePost();
   const router = useRouter();
   const openedAt = useRef(0);
+  const errors = useScopedMessages('errors');
+  const captchaToken = useRef<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ ref: string; emailSent: boolean; email: string } | null>(null);
@@ -110,6 +116,7 @@ export function SupportForm({
     const form = new FormData(event.currentTarget);
     form.set('elapsed', String(Date.now() - openedAt.current));
     form.set('locale', locale);
+    if (captchaToken.current) form.set('captchaToken', captchaToken.current);
     setBusy(true);
     setError(null);
     try {
@@ -124,6 +131,7 @@ export function SupportForm({
       setError((e as Error).message);
     } finally {
       setBusy(false);
+      setCaptchaReset((n) => n + 1); // a token works once
     }
   }
 
@@ -247,6 +255,13 @@ export function SupportForm({
           <input name={HONEYPOT} tabIndex={-1} autoComplete="off" defaultValue="" />
         </label>
       </div>
+      <Turnstile
+        siteKey={captchaSiteKey}
+        action="support_ticket"
+        resetKey={captchaReset}
+        onToken={(token) => (captchaToken.current = token)}
+        onError={() => setError(errorText({ key: 'api.captchaRequired' }, errors, locale))}
+      />
       <ErrorText>{error}</ErrorText>
       <div>
         <button type="submit" disabled={busy} className={buttonClasses()}>

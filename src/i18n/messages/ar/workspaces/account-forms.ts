@@ -115,6 +115,11 @@ const accountForms: DeepPartial<WorkspaceMessages['account-forms']> = {
     accountSuspended: 'هذا الحساب موقوف. تواصل مع الدعم.',
     // This request did not come from the site. Reload the page and try again.
     wrongOrigin: 'لم يصدر هذا الطلب من الموقع. أعد تحميل الصفحة وحاول مرة أخرى.',
+    // Please complete the security check, then try again. If it does not appear, allow content from challenges.cloudflare.com for this site, or email support@pdf-nova.com.
+    captchaRequired:
+      'يُرجى إكمال التحقق الأمني ثم المحاولة مرة أخرى. إذا لم يظهر، فاسمح بـ challenges.cloudflare.com لهذا الموقع أو راسلنا على support@pdf-nova.com.',
+    // The security check failed or expired. Please try it again.
+    captchaFailed: 'فشل التحقق الأمني أو انتهت صلاحيته. يُرجى إعادة المحاولة.',
     sessionLimit: {
       // zero: You already have {count} active sessions.
       zero: 'لديك بالفعل {count} جلسة نشطة.',
@@ -455,8 +460,8 @@ const accountForms: DeepPartial<WorkspaceMessages['account-forms']> = {
     changed: 'تم تغيير كلمة المرور.',
     // At least {min} characters. Avoid common passwords.
     passwordHint: '{min} من الأحرف على الأقل. تجنّب كلمات المرور الشائعة.',
-    // Sign out my other devices
-    signOutOthers: 'تسجيل الخروج من أجهزتي الأخرى',
+    // Changing the password also signs out your other devices.
+    othersSignedOut: 'يؤدي تغيير كلمة المرور أيضًا إلى تسجيل الخروج من أجهزتك الأخرى.',
     // Changing…
     changing: 'جارٍ التغيير…',
   },

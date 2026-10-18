@@ -1,6 +1,7 @@
 import 'server-only';
 import { describeDevice, describeIp } from '@/lib/auth/devices';
 import { ApiError } from '@/services/api/errors';
+import { recordSecurityEvent } from '@/services/security/events';
 import { getAuth, getAuthStatus } from './instance';
 import { refererOutsideApp, trustedOriginsFor } from './config';
 
@@ -56,6 +57,7 @@ export async function revokeSessionById(
   if (!target) throw new ApiError('NOT_FOUND', 'api.sessionGone');
   if (target.id === exceptSessionId) throw new ApiError('BAD_REQUEST', 'api.useSignOut');
   await adapter.deleteSession(target.token);
+  recordSecurityEvent('account_security_change');
 }
 
 /** The plan stored on the account, for session-limit decisions outside Better Auth's own hooks. */
@@ -79,6 +81,7 @@ export function assertSameOrigin(request: Request): void {
     !trustedOriginsFor(status.settings, request).includes(origin) ||
     refererOutsideApp(request.headers.get('referer'), status.settings)
   ) {
+    recordSecurityEvent('origin_rejected');
     throw new ApiError('FORBIDDEN', 'api.foreignOrigin');
   }
 }

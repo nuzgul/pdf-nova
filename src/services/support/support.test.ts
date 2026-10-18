@@ -5,6 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { resolveAuthSettings } from '@/services/auth/config';
 import { openAuthDatabase } from '@/services/auth/database';
 import { createMigratedAuth } from '@/services/auth/instance';
+import { assertReplyAllowed } from './request';
 import { readAttachment, sniffAttachment, storeAttachment } from './files';
 import {
   addMessage,
@@ -16,6 +17,7 @@ import {
   listUserTickets,
   searchTickets,
   supportStaff,
+  ticketUsage,
   updateTicket,
   validateTicketInput,
   type TicketInput,
@@ -124,7 +126,11 @@ describe('ticket access', () => {
     const guest = createTicket(db, { ...input, userId: null, locale: 'de' });
     expect(guest.key).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(findTicketForViewer(db, guest.ticket.ref, { key: guest.key })?.id).toBe(guest.ticket.id);
-    expect(findTicketForViewer(db, guest.ticket.ref, { key: guest.key!.slice(0, -1) + 'A' })).toBeNull();
+    expect(
+      findTicketForViewer(db, guest.ticket.ref, {
+        key: guest.key!.slice(0, -1) + (guest.key!.endsWith('A') ? 'B' : 'A'),
+      }),
+    ).toBeNull();
     expect(findTicketForViewer(db, guest.ticket.ref, { key: '' })).toBeNull();
     expect(findTicketForViewer(db, guest.ticket.ref, { userId: alice })).toBeNull();
     expect(findTicketForViewer(db, 'PN-2099-000001', { key: guest.key })).toBeNull();
@@ -228,5 +234,35 @@ describe('attachments', () => {
       storeAttachment(dir, { name: 'big.txt', bytes: new Uint8Array(5 * 1024 * 1024 + 1) }),
     ).toThrow(/5 MB/);
     expect(() => storeAttachment(dir, { name: 'x.exe', bytes: bytes(0x4d, 0x5a) })).toThrow(/PDF, PNG/);
+  });
+});
+
+describe('customer reply caps', () => {
+  const att = { storedName: 'a'.repeat(32), originalName: 'a.txt', mime: 'text/plain', size: 1024 * 1024 };
+  const req = (ip: string) => new Request('http://localhost/x', { headers: { 'x-forwarded-for': ip } });
+
+  it('counts messages and attachments, refuses past the limits', async () => {
+    const { db } = await setup();
+    const { ticket } = createTicket(db, { ...input, userId: null, locale: 'en' });
+    for (let i = 0; i < 10; i++)
+      addMessage(
+        db,
+        ticket,
+        { authorType: 'customer', authorId: null, body: 'hi' },
+        {
+          ...att,
+          storedName: String(i).padStart(32, '0'),
+        },
+      );
+    expect(ticketUsage(db, ticket.id)).toEqual({ messages: 11, attachments: 10, bytes: 10 * att.size });
+    expect(() => assertReplyAllowed(db, req('9.9.9.1'), ticket, true)).toThrow(/limit/);
+    expect(() => assertReplyAllowed(db, req('9.9.9.2'), ticket, false)).not.toThrow();
+  });
+
+  it('limits replies per ticket to 10 per window', async () => {
+    const { db } = await setup();
+    const { ticket } = createTicket(db, { ...input, userId: null, locale: 'en' }, at('2031-01-01'));
+    for (let i = 0; i < 10; i++) assertReplyAllowed(db, req(`8.8.8.${i}`), ticket, false);
+    expect(() => assertReplyAllowed(db, req('8.8.8.99'), ticket, false)).toThrow(/several requests/);
   });
 });

@@ -1,6 +1,7 @@
 import { getTool } from '@/features/tools/registry';
 import { EntitlementService } from '@/lib/entitlements/service';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
+import { withCapacity } from '@/services/api/capacity';
 import { assertRateLimit } from '@/services/api/rate-limit';
 import { attachmentHeader } from '@/services/api/response';
 import { resolveRequester } from '@/services/api/subject';
@@ -45,13 +46,15 @@ export const POST = apiRoute(
     EntitlementService.assert(subject, tool.feature);
     await assertToolOpen(tool.slug, 'server');
     const maxBytes = uploadLimitBytes(EntitlementService.limit(subject, 'cloudFileMb'));
-    const { upload, form } = await readUpload(request, { kinds: ['pdf'], maxBytes });
-    const options = parseProcessingOptions(op, form.get('options'));
-
-    const out = await trackUsage(
-      { kind: 'process', tool: tool.slug, provider: 'processing-service', userId, plan: subject.planId },
-      () => runProcessing(op, upload.bytes, options, request.signal),
-    );
+    const { upload, out } = await withCapacity('process', async () => {
+      const { upload, form } = await readUpload(request, { kinds: ['pdf'], maxBytes });
+      const options = parseProcessingOptions(op, form.get('options'));
+      const out = await trackUsage(
+        { kind: 'process', tool: tool.slug, provider: 'processing-service', userId, plan: subject.planId },
+        () => runProcessing(op, upload.bytes, options, request.signal),
+      );
+      return { upload, out };
+    });
     const name = `${upload.name.replace(/\.[^.]+$/, '')}_${SUFFIX[op]}.pdf`;
     return new Response(out as BodyInit, {
       headers: {

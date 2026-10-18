@@ -373,3 +373,120 @@ describe('session limit flow (Enterprise)', () => {
     expect(retry.status).toBe(200);
   });
 });
+
+describe('bot check (Turnstile) on the auth forms', () => {
+  const TURNSTILE = {
+    AUTH_SECRET: SECRET,
+    TURNSTILE_SITE_KEY: 'site-key',
+    TURNSTILE_SECRET_KEY: 'secret-key',
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** Stands in for Cloudflare's siteverify; returns the tokens it was asked about. */
+  function cloudflare(answer: () => Promise<Response>) {
+    const tokens: (string | null)[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: unknown, init?: RequestInit) => {
+        tokens.push((init?.body as URLSearchParams).get('response'));
+        return answer();
+      }),
+    );
+    return tokens;
+  }
+  const valid = async () => Response.json({ success: true, hostname: 'example.test' });
+  const withToken = (token: string, ip = '203.0.113.7') => ({
+    'x-captcha-response': token,
+    'x-forwarded-for': ip,
+  });
+  const users = (h: { dbPath: string }) =>
+    (new DatabaseSync(h.dbPath).prepare('SELECT COUNT(*) AS n FROM user').get() as { n: number }).n;
+
+  it('decides per endpoint: sign-up, reset and verification mails always; sign-in from 3 failures on', async () => {
+    const { captchaActionFor } = await import('./handler');
+    expect(captchaActionFor('/sign-up/email', 0)).toBe('signup');
+    expect(captchaActionFor('/request-password-reset', 0)).toBe('password_reset');
+    expect(captchaActionFor('/send-verification-email', 0)).toBe('verify_email');
+    expect(captchaActionFor('/sign-in/email', 2)).toBeNull();
+    expect(captchaActionFor('/sign-in/email', 3)).toBe('signin');
+    expect(captchaActionFor('/sign-in/social', 99)).toBeNull();
+    expect(captchaActionFor('/reset-password', 99)).toBeNull();
+  });
+
+  it('refuses a sign-up without a token (400) or with a rejected one (403), and lets a valid one through', async () => {
+    const h = await load(TURNSTILE);
+    const signUpWith = (headers: Record<string, string>) =>
+      h.handleAuthRequest(
+        nextRequest('/api/auth/sign-up/email', {
+          body: { name: 'Test', email: 'jane@example.com', password: PASSWORD },
+          headers,
+        }),
+      );
+    const tokens = cloudflare(async () =>
+      Response.json({ success: false, 'error-codes': ['invalid-input-response'] }),
+    );
+    const missing = await signUpWith({});
+    expect(missing.status).toBe(400);
+    expect(await missing.json()).toMatchObject({ code: 'CAPTCHA_REQUIRED' });
+    const rejected = await signUpWith(withToken('bad-token'));
+    expect(rejected.status).toBe(403);
+    expect(await rejected.json()).toMatchObject({ code: 'CAPTCHA_FAILED' });
+    expect(tokens).toEqual(['bad-token']);
+    expect(users(h)).toBe(0);
+
+    cloudflare(valid);
+    expect((await signUpWith(withToken('good-token'))).status).toBe(200);
+    expect(users(h)).toBe(1);
+  });
+
+  it('lets the request through when Cloudflare cannot be reached', async () => {
+    const h = await load(TURNSTILE);
+    cloudflare(async () => {
+      throw new Error('network down');
+    });
+    const signUp = await h.handleAuthRequest(
+      nextRequest('/api/auth/sign-up/email', {
+        body: { name: 'Test', email: 'jane@example.com', password: PASSWORD },
+        headers: withToken('any-token'),
+      }),
+    );
+    expect(signUp.status).toBe(200);
+    expect(users(h)).toBe(1);
+  });
+
+  it('asks nothing of a normal sign-in, then a token once the email or the address has 3 failures', async () => {
+    const h = await load(TURNSTILE);
+    const tokens = cloudflare(valid);
+    for (const email of ['jane@example.com', 'max@example.com']) {
+      await h.handleAuthRequest(
+        nextRequest('/api/auth/sign-up/email', {
+          body: { name: 'Test', email, password: PASSWORD },
+          headers: withToken('signup'),
+        }),
+      );
+    }
+    const signIn = (email: string, password: string, headers: Record<string, string>) =>
+      h.handleAuthRequest(
+        nextRequest('/api/auth/sign-in/email', { ...signInBody(email, password), headers }),
+      );
+    const from = (ip: string) => ({ 'x-forwarded-for': ip });
+
+    expect((await signIn('jane@example.com', PASSWORD, from('198.51.100.1'))).status).toBe(200);
+    expect(tokens).toEqual(['signup', 'signup']); // no check for an ordinary sign-in
+    for (let i = 0; i < 3; i++)
+      expect(
+        (await signIn('jane@example.com', `wrong ${i} guess`, from(`198.51.100.${10 + i}`))).status,
+      ).toBe(401);
+    const asked = await signIn('jane@example.com', PASSWORD, from('198.51.100.20'));
+    expect(asked.status).toBe(400);
+    expect(await asked.json()).toMatchObject({ code: 'CAPTCHA_REQUIRED' });
+    expect((await signIn('jane@example.com', PASSWORD, withToken('signin', '198.51.100.20'))).status).toBe(
+      200,
+    );
+
+    // Three failures from one address (for other emails) escalate that address too.
+    for (let i = 0; i < 3; i++) await signIn(`nobody${i}@example.com`, 'wrong guess', from('192.0.2.50'));
+    expect((await signIn('max@example.com', PASSWORD, from('192.0.2.50'))).status).toBe(400);
+    expect((await signIn('max@example.com', PASSWORD, from('192.0.2.51'))).status).toBe(200);
+  });
+});

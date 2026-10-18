@@ -4,6 +4,7 @@ import { getAnonymousSubject, resolveSubject } from '@/services/api/subject';
 import { getAuth, getAuthStatus } from '@/services/auth/instance';
 import { readSession, readSessionWithCookies } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
+import { readJsonBody } from '@/services/auth/handler';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,7 +41,7 @@ export const PATCH = apiRoute('account/me', async (request) => {
   assertSameOrigin(request);
   const session = await readSession(request.headers);
   if (!session) throw new ApiError('UNAUTHORIZED', 'api.signInToChange');
-  const body = (await request.json().catch(() => null)) as { locale?: unknown; theme?: unknown } | null;
+  const body = (await readJsonBody(request)) as { locale?: unknown; theme?: unknown } | null;
   const update: { locale?: string; theme?: string } = {};
   if (body && 'locale' in body) {
     if (!isLocale(body.locale)) throw new ApiError('BAD_REQUEST', 'api.invalidOptions');

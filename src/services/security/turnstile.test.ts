@@ -42,9 +42,14 @@ describe('verifyCaptcha', () => {
   });
 
   it('refuses a rejected token, another hostname or another action', async () => {
-    expect(await verifyCaptcha('t', { action: 'signup', fetchImpl: reply({ success: false }) })).toBe('invalid');
+    expect(await verifyCaptcha('t', { action: 'signup', fetchImpl: reply({ success: false }) })).toBe(
+      'invalid',
+    );
     expect(
-      await verifyCaptcha('t', { action: 'signup', fetchImpl: reply({ success: true, hostname: 'evil.test' }) }),
+      await verifyCaptcha('t', {
+        action: 'signup',
+        fetchImpl: reply({ success: true, hostname: 'evil.test' }),
+      }),
     ).toBe('invalid');
     expect(
       await verifyCaptcha('t', {

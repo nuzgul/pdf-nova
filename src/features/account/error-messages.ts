@@ -54,6 +54,8 @@ const BY_CODE: Record<string, Exclude<ErrorKey, 'sessionLimit'>> = {
   CROSS_SITE_NAVIGATION_LOGIN_BLOCKED: 'wrongOrigin',
   EMAIL_BLOCKED: 'emailBlocked',
   ACCOUNT_SUSPENDED: 'accountSuspended',
+  CAPTCHA_REQUIRED: 'captchaRequired',
+  CAPTCHA_FAILED: 'captchaFailed',
 };
 
 /** A password rule's text in the page language ({min}/{max} filled in). */

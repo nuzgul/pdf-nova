@@ -1,4 +1,6 @@
 import 'server-only';
+import { recordSecurityEvent } from '@/services/security/events';
+import { readLimitedBytes } from './body';
 import { ApiError } from './errors';
 
 /**
@@ -64,26 +66,32 @@ export async function readUpload(
   request: Request,
   { kinds, maxBytes, field = 'file' }: { kinds: readonly UploadKind[]; maxBytes: number; field?: string },
 ): Promise<{ upload: Upload; form: FormData }> {
-  const declared = Number(request.headers.get('content-length') ?? 0);
-  if (declared > maxBytes + 64 * 1024) {
-    throw new ApiError('PAYLOAD_TOO_LARGE', 'api.fileTooLarge', { size: Math.floor(maxBytes / 1024 / 1024) });
-  }
+  const tooLarge = () => {
+    recordSecurityEvent('upload_rejected');
+    return new ApiError('PAYLOAD_TOO_LARGE', 'api.fileTooLarge', {
+      size: Math.floor(maxBytes / 1024 / 1024),
+    });
+  };
+  // Counted while reading, so a chunked upload without Content-Length is capped too (64 KB for the form fields).
+  const body = await readLimitedBytes(request, maxBytes + 64 * 1024, tooLarge);
   let form: FormData;
   try {
-    form = await request.formData();
+    // A view, not a copy, of the bytes read.
+    form = await new Response(new Uint8Array(body.buffer, body.byteOffset, body.byteLength) as BodyInit, {
+      headers: { 'content-type': request.headers.get('content-type') ?? '' },
+    }).formData();
   } catch {
     throw new ApiError('BAD_REQUEST', 'api.expectedUpload');
   }
   const file = form.get(field);
   if (!(file instanceof File) || file.size === 0) throw new ApiError('BAD_REQUEST', 'api.noFile');
-  if (file.size > maxBytes) {
-    throw new ApiError('PAYLOAD_TOO_LARGE', 'api.fileTooLarge', { size: Math.floor(maxBytes / 1024 / 1024) });
-  }
+  if (file.size > maxBytes) throw tooLarge();
   const name = sanitizeFileName(file.name);
   const extension = (name.match(/\.([a-z0-9]+)$/i)?.[1] ?? '').toLowerCase();
   const kind = kinds.find((k) => EXTENSIONS[k].includes(extension));
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!kind || !contentMatches(kind, extension, bytes)) {
+    recordSecurityEvent('upload_rejected');
     throw new ApiError('UNSUPPORTED_MEDIA_TYPE', 'api.unsupportedType');
   }
   return { upload: { bytes, name, extension, kind }, form };

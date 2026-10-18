@@ -40,9 +40,16 @@ services:
       - converter
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp:size=256m
+    # Ceilings so a burst of large uploads restarts this container instead of starving the other sites on the
+    # server (services/api/capacity.ts also caps concurrent conversions and AI calls).
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 512
     volumes:
       - auth_data:/app/data
     logging: *logging
@@ -55,8 +62,9 @@ services:
       API_BODY_LIMIT: 100MB
       API_DISABLE_DOWNLOAD_FROM: 'true'
       WEBHOOK_DISABLE: 'true'
-      # Documents may not fetch anything: no remote resources, no JavaScript.
-      CHROMIUM_DENY_LIST: '^https?://.*'
+      # Documents may load only their own files: no network, no other local files (the default deny list,
+      # replaced by this setting, only blocked file:// outside /tmp). Regex with look-ahead (Gotenberg's syntax).
+      CHROMIUM_DENY_LIST: '(?i)^(?:https?:|wss?:|ftp:|file:(?!///tmp/)|file:.*/\.\./).*'
       CHROMIUM_DENY_PRIVATE_IPS: 'true'
       CHROMIUM_DENY_PUBLIC_IPS: 'true'
       CHROMIUM_DISABLE_JAVASCRIPT: 'true'

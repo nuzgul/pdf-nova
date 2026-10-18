@@ -7,6 +7,7 @@ import { PRODUCTS, priceMatches, productForPrice } from './catalog';
 import { planSources, setGrant } from './entitlements';
 import {
   alreadyProcessed,
+  claimEvent,
   handleEvent,
   recordEvent,
   syncCheckoutSession,
@@ -142,6 +143,12 @@ describe('subscriptions', () => {
     expect(plan(user)).toBe('pro');
     expect(notices.map((n) => n.type)).toEqual(['subscription-started']);
     expect(alreadyProcessed(db, 'evt_paid')).toBe(true);
+    // A redelivery of a done event is not claimed again; two simultaneous new deliveries: only one wins.
+    expect(claimEvent(db, paid)).toBe(false);
+    const fresh = event('customer.subscription.updated', { id: 'sub_1', status: 'active' }, 'evt_twice');
+    expect([claimEvent(db, fresh), claimEvent(db, fresh)]).toEqual([true, false]);
+    recordEvent(db, fresh, 'error: TypeError');
+    expect(claimEvent(db, fresh)).toBe(true);
 
     // A stale event (payload says incomplete) arriving late changes nothing: Stripe's current state is re-read.
     await handleEvent(deps, event('customer.subscription.updated', { id: 'sub_1', status: 'incomplete' }));

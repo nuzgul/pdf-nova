@@ -38,6 +38,11 @@ export class SignInThrottle {
     return this.counter.retryAfter(this.key(email), this.maxFailures, now);
   }
 
+  /** Failures counted for this email in the current window. */
+  failures(email: string, now = Date.now()): number {
+    return this.counter.count(this.key(email), now);
+  }
+
   recordFailure(email: string, now = Date.now()): void {
     this.counter.hit(this.key(email), now);
   }
@@ -48,6 +53,12 @@ export class SignInThrottle {
 }
 
 export const signInThrottle = new SignInThrottle();
+
+/**
+ * Failed sign-ins per client address (same window). Never refuses anything by itself: from a few failures on, a
+ * sign-in from that address (or for that email) must pass the bot check (`signInNeedsCaptcha` in handler.ts).
+ */
+export const signInAddressFailures = new SignInThrottle(MAX_ENTRIES, Infinity);
 
 /**
  * Wrong two-factor codes per account (keyed by user id): 10 an hour, on top of Better Auth's own limits

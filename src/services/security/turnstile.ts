@@ -61,7 +61,11 @@ export async function verifyCaptcha(
   if (ip) body.set('remoteip', ip);
   let data: SiteverifyResponse;
   try {
-    const res = await fetchImpl(VERIFY_URL, { method: 'POST', body, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const res = await fetchImpl(VERIFY_URL, {
+      method: 'POST',
+      body,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
     if (res.status >= 500) return record('unavailable');
     data = (await res.json()) as SiteverifyResponse;
   } catch {

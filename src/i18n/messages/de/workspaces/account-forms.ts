@@ -122,6 +122,12 @@ const accountForms: DeepPartial<WorkspaceMessages['account-forms']> = {
     // This request did not come from the site. Reload the page and try again.
     wrongOrigin:
       'Diese Anfrage stammt nicht von der Website. Laden Sie die Seite neu und versuchen Sie es erneut.',
+    // Please complete the security check, then try again. If it does not appear, allow content from challenges.cloudflare.com for this site, or email support@pdf-nova.com.
+    captchaRequired:
+      'Bitte schließen Sie die Sicherheitsprüfung ab und versuchen Sie es erneut. Wenn sie nicht erscheint, erlauben Sie challenges.cloudflare.com für diese Website oder schreiben Sie an support@pdf-nova.com.',
+    // The security check failed or expired. Please try it again.
+    captchaFailed:
+      'Die Sicherheitsprüfung ist fehlgeschlagen oder abgelaufen. Bitte versuchen Sie es erneut.',
     sessionLimit: {
       // one: You already have {count} active session.
       one: 'Sie haben bereits {count} aktive Sitzung.',
@@ -438,8 +444,8 @@ const accountForms: DeepPartial<WorkspaceMessages['account-forms']> = {
     changed: 'Passwort geändert.',
     // At least {min} characters. Avoid common passwords.
     passwordHint: 'Mindestens {min} Zeichen. Vermeiden Sie gängige Passwörter.',
-    // Sign out my other devices
-    signOutOthers: 'Meine anderen Geräte abmelden',
+    // Changing the password also signs out your other devices.
+    othersSignedOut: 'Wenn Sie das Passwort ändern, werden auch Ihre anderen Geräte abgemeldet.',
     // Changing…
     changing: 'Wird geändert …',
   },

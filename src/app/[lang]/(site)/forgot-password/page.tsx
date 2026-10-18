@@ -6,6 +6,7 @@ import { authPageContext } from '@/features/account/page-helpers';
 import { ForgotPasswordForm } from '@/features/account/PasswordResetForms';
 import { ButtonLink } from '@/components/ui/Button';
 import { getT } from '@/i18n/server';
+import { captchaSiteKey } from '@/services/security/turnstile';
 import { buildMetadata } from '@/lib/seo/metadata';
 
 // Read per request: which sign-in methods exist and who is signed in are not known at build time.
@@ -51,7 +52,7 @@ export default async function ForgotPasswordPage({
   return (
     <AccountMessages>
       <AuthCard title={t.title} intro={t.intro}>
-        <ForgotPasswordForm />
+        <ForgotPasswordForm captchaSiteKey={captchaSiteKey()} />
       </AuthCard>
     </AccountMessages>
   );

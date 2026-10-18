@@ -1,6 +1,7 @@
 import { apiRoute, ApiError, NO_STORE } from '@/services/api/errors';
 import { readSession } from '@/services/auth/session';
 import { assertSameOrigin, listSessionSummaries, revokeSessionById } from '@/services/auth/sessions';
+import { readJsonBody } from '@/services/auth/handler';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,7 @@ export const GET = apiRoute('account/sessions', async (request) => {
 export const DELETE = apiRoute('account/sessions', async (request) => {
   assertSameOrigin(request);
   const session = await requireSession(request);
-  const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
+  const body = (await readJsonBody(request)) as { id?: unknown } | null;
   if (!body || typeof body.id !== 'string' || body.id.length === 0 || body.id.length > 128) {
     throw new ApiError('BAD_REQUEST', 'api.chooseSession');
   }

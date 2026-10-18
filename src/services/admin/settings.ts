@@ -51,7 +51,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   registrationsOpen: true,
   aiEnabled: true,
   serverProcessingEnabled: true,
-  aiDailyCapPerUser: null,
+  // Fair-use default so one (shared or stolen) account can't run up the AI bill; the admin can raise or clear it.
+  aiDailyCapPerUser: 200,
   notice: null,
   disabledTools: {},
   aiPrices: {},

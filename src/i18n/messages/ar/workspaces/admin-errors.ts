@@ -8,6 +8,8 @@ const adminErrors: DeepPartial<WorkspaceMessages['admin-errors']> = {
     accountsOff: 'الحسابات غير مفعّلة.',
     // Sign in first.
     signIn: 'سجّل الدخول أولاً.',
+    signInAgain:
+      'يتطلب هذا الإجراء تسجيل دخول لا يتجاوز عمره {minutes} دقيقة. سجّل الخروج ثم سجّل الدخول من جديد وأعد المحاولة.',
     // Turn on two-factor sign-in to use the admin dashboard.
     needs2fa: 'فعّل تسجيل الدخول بخطوتين لاستخدام لوحة الإدارة.',
     // Access denied.
@@ -88,6 +90,7 @@ const adminErrors: DeepPartial<WorkspaceMessages['admin-errors']> = {
     cannotSuspendSelf: 'لا يمكنك تعليق حسابك بنفسك.',
     // Only a Super Admin can suspend an admin.
     onlySuperSuspendAdmin: 'وحده المشرف الأعلى يمكنه تعليق مشرف.',
+    onlySuperRevokeAdmin: 'وحده المشرف الأعلى يمكنه تسجيل خروج مشرف.',
     // Give a reason for the suspension.
     suspendReason: 'اذكر سبب التعليق.',
     // Missing session.

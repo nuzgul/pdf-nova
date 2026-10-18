@@ -3,9 +3,11 @@ import type { DatabaseSync } from 'node:sqlite';
 import { getServerEnv } from '@/lib/env';
 import { apiRoute } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
+import { readBoundedBody } from '@/services/auth/handler';
 import { getAppDatabase } from '@/services/auth/instance';
 import { readSession, type AccountSession } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
+import { recordSecurityEvent } from '@/services/security/events';
 import { writeAudit } from './audit';
 import { adminError, type AdminErrorKey } from './errors';
 import type { ErrorParams } from '@/i18n/errors';
@@ -18,7 +20,18 @@ export interface AdminContext {
   name: string;
   role: AdminRole;
   sessionId: string;
+  /** When this session's sign-in happened (ms since epoch). */
+  signedInAt: number;
   db: DatabaseSync;
+}
+
+/** High-impact admin actions (team roles, deleting accounts, refunds) need a sign-in younger than this. */
+export const ADMIN_RECENT_SIGN_IN_MINUTES = 60;
+
+/** Refuses a high-impact action on a session older than ADMIN_RECENT_SIGN_IN_MINUTES (sign out and in again). */
+export function requireRecentSignIn(admin: Pick<AdminContext, 'signedInAt'>, now = Date.now()): void {
+  if (now - admin.signedInAt <= ADMIN_RECENT_SIGN_IN_MINUTES * 60_000) return;
+  throw adminError('FORBIDDEN', 'signInAgain', { minutes: ADMIN_RECENT_SIGN_IN_MINUTES });
 }
 
 export type AdminGate =
@@ -82,6 +95,7 @@ export async function getAdminGate(headers: Headers): Promise<AdminGate> {
       name: session.user.name,
       role: member.role,
       sessionId: session.sessionId,
+      signedInAt: session.signedInAt,
       db,
     },
   };
@@ -90,21 +104,25 @@ export async function getAdminGate(headers: Headers): Promise<AdminGate> {
 /**
  * Wraps an /api/admin route: rate limit, same-origin check on every state-changing method, authenticated
  * admin with MFA, and the route's permission. Refusals of a signed-in admin are written to the audit log.
+ * `recentSignIn`: the action also needs a sign-in from the last ADMIN_RECENT_SIGN_IN_MINUTES.
  */
 export function adminRoute<Args extends unknown[]>(
   permission: Permission,
   handler: (request: Request, admin: AdminContext, ...args: Args) => Promise<Response>,
+  { recentSignIn = false }: { recentSignIn?: boolean } = {},
 ): (request: Request, ...args: Args) => Promise<Response> {
   return apiRoute('admin', async (request: Request, ...args: Args) => {
     assertRateLimit(request, 'admin');
     if (request.method !== 'GET' && request.method !== 'HEAD') assertSameOrigin(request);
     const gate = await getAdminGate(request.headers);
     if (gate.state === 'accounts-off') throw adminError('NOT_CONFIGURED', 'accountsOff');
+    if (gate.state !== 'ok') recordSecurityEvent('admin_denied');
     if (gate.state === 'signed-out') throw adminError('UNAUTHORIZED', 'signIn');
     if (gate.state === 'needs-2fa') throw adminError('FORBIDDEN', 'needs2fa');
     if (gate.state === 'denied') throw adminError('FORBIDDEN', 'denied');
     const { admin } = gate;
     if (!can(admin.role, permission)) {
+      recordSecurityEvent('admin_denied');
       writeAudit(admin.db, {
         actorId: admin.userId,
         actorEmail: admin.email,
@@ -114,17 +132,22 @@ export function adminRoute<Args extends unknown[]>(
       });
       throw adminError('FORBIDDEN', 'roleNotAllowed');
     }
+    if (recentSignIn) requireRecentSignIn(admin);
     return handler(request, admin, ...args);
   });
 }
 
-/** Reads a JSON object body (admin routes take small JSON bodies only). */
+/** Reads a JSON object body (admin routes take small JSON bodies only; the cap counts the bytes actually sent). */
 export async function readJson(request: Request, maxBytes = 64 * 1024): Promise<Record<string, unknown>> {
-  if (Number(request.headers.get('content-length') ?? 0) > maxBytes)
+  let bytes: Uint8Array | undefined;
+  try {
+    bytes = await readBoundedBody(request, maxBytes);
+  } catch {
     throw adminError('PAYLOAD_TOO_LARGE', 'tooLarge');
+  }
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     throw adminError('BAD_REQUEST', 'expectedJson');
   }
@@ -140,6 +163,7 @@ export function badRequest(key: AdminErrorKey, params?: ErrorParams): never {
 /** A second permission check inside a route (for routes whose actions need different permissions). */
 export function requirePermission(admin: AdminContext, permission: Permission, target?: string): void {
   if (can(admin.role, permission)) return;
+  recordSecurityEvent('admin_denied');
   writeAudit(admin.db, {
     actorId: admin.userId,
     actorEmail: admin.email,

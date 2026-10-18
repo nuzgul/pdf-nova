@@ -58,7 +58,7 @@ export function recordSecurityEvent(type: SecurityEventType, now = Date.now()): 
     });
 }
 
-export function writeSecurityEvent(db: DatabaseSync, type: SecurityEventType, now = Date.now()): void {
+function writeSecurityEvent(db: DatabaseSync, type: SecurityEventType, now = Date.now()): void {
   const day = utcDay(now);
   db.prepare(
     `INSERT INTO security_event (day, type, count, last_at) VALUES (?, ?, 1, ?)

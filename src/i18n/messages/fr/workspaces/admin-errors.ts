@@ -8,6 +8,8 @@ const adminErrors: DeepPartial<WorkspaceMessages['admin-errors']> = {
     accountsOff: 'Les comptes ne sont pas configurés.',
     // Sign in first.
     signIn: "Connectez-vous d'abord.",
+    signInAgain:
+      'Pour cette action, votre connexion doit dater de moins de {minutes} minutes. Déconnectez-vous, reconnectez-vous, puis réessayez.',
     // Turn on two-factor sign-in to use the admin dashboard.
     needs2fa: "Activez la connexion à deux facteurs pour utiliser le tableau de bord d'administration.",
     // Access denied.
@@ -88,6 +90,7 @@ const adminErrors: DeepPartial<WorkspaceMessages['admin-errors']> = {
     cannotSuspendSelf: 'Vous ne pouvez pas suspendre votre propre compte.',
     // Only a Super Admin can suspend an admin.
     onlySuperSuspendAdmin: 'Seul un Super Admin peut suspendre un administrateur.',
+    onlySuperRevokeAdmin: 'Seul un Super Admin peut déconnecter un administrateur.',
     // Give a reason for the suspension.
     suspendReason: 'Indiquez un motif pour la suspension.',
     // Missing session.

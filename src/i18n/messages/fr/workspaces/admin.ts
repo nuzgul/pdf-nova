@@ -72,6 +72,7 @@ const admin: DeepPartial<WorkspaceMessages['admin']> = {
     visitors: 'Journal des visiteurs',
     // System Health
     health: 'État du système',
+    security: 'Sécurité',
     // Audit Logs
     audit: 'Journal d’audit',
     // Admin Team

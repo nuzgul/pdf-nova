@@ -129,7 +129,7 @@ export async function sendNewTicketMails(
 ): Promise<boolean> {
   const locale = customerLocale(ticket);
   const t = (await getWorkspaceText(locale, 'support')).email;
-  const values = { ref: ticket.ref, subject: ticket.subject };
+  const values = { ref: ticket.ref };
   const confirmation: Mail = {
     to: ticket.email,
     subject: fmt(t.confirmSubject, values),
@@ -170,7 +170,15 @@ export async function sendStaffReplyMail(db: DatabaseSync, ticket: Ticket, messa
   setEmailStatus(db, messageId, status);
 }
 
-/** A customer reply: tells the team. */
+// ponytail: in-memory (reset on restart); one staff notification per ticket per 10 minutes.
+const notified = new Map<string, number>();
+const NOTIFY_EVERY_MS = 10 * 60_000;
+
+/** A customer reply: tells the team (at most once per ticket per 10 minutes; the dashboard shows every reply). */
 export async function sendCustomerReplyMail(db: DatabaseSync, ticket: Ticket, messageId: number) {
+  const now = Date.now();
+  if ((notified.get(ticket.ref) ?? 0) + NOTIFY_EVERY_MS > now) return;
+  for (const [ref, at] of notified) if (at + NOTIFY_EVERY_MS <= now) notified.delete(ref);
+  notified.set(ticket.ref, now);
   setEmailStatus(db, messageId, await deliver(staffMail(db, ticket, 'Customer replied')));
 }

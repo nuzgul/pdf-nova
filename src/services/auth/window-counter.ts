@@ -5,7 +5,9 @@ import 'server-only';
  *
  * When the cap is reached only EXPIRED keys are dropped. If every key is still live, new keys are
  * refused (`retryAfter` > 0) instead of evicting a live one: otherwise someone could flood the table
- * with throw-away keys to reset the counter of the key they are really attacking.
+ * with throw-away keys to reset the counter of the key they are really attacking. With `evictOldest` the
+ * oldest live key is dropped instead, for a counter where a refused new key is worse than a reset old one
+ * (the auth mail cap: refusing would silence every new recipient).
  *
  * ponytail: in this process's memory (reset on restart); move to the database before running several instances.
  */
@@ -15,6 +17,7 @@ export class WindowCounter {
   constructor(
     private readonly windowMs: number,
     private readonly maxKeys: number,
+    private readonly evictOldest = false,
   ) {}
 
   /** Live count of a key (0 when unknown or expired). */
@@ -37,7 +40,13 @@ export class WindowCounter {
       if (old.resetAt <= now) this.entries.delete(oldKey);
       else soonest = Math.min(soonest, old.resetAt);
     }
-    return this.entries.size < this.maxKeys ? 0 : seconds(soonest - now);
+    if (this.entries.size < this.maxKeys) return 0;
+    if (this.evictOldest) {
+      // Insertion order is window-end order (see `hit`), so the first key is the oldest.
+      this.entries.delete(this.entries.keys().next().value!);
+      return 0;
+    }
+    return seconds(soonest - now);
   }
 
   /** Counts one event. Returns false (and counts nothing) when the key is new and there is no room. */

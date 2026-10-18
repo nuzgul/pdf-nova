@@ -4,7 +4,9 @@ import { isAiConfigured, runDocumentTask } from '@/services/ai/provider';
 import type { AiResponseBody } from '@/services/ai/types';
 import { parseAiRequest } from '@/services/ai/validate';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
-import { assertRateLimit } from '@/services/api/rate-limit';
+import { readLimitedJson } from '@/services/api/body';
+import { withCapacity } from '@/services/api/capacity';
+import { assertAccountRateLimit, assertRateLimit } from '@/services/api/rate-limit';
 import { resolveRequester } from '@/services/api/subject';
 import { assertAiCap, assertToolOpen } from '@/services/admin/enforce';
 import { trackUsage } from '@/services/admin/usage';
@@ -23,25 +25,23 @@ const MAX_BODY_BYTES = 8 * 1024 * 1024;
 export const POST = apiRoute('ai', async (request: Request) => {
   assertRateLimit(request, 'ai');
   if (!isAiConfigured()) throw new ApiError('NOT_CONFIGURED', 'api.aiNotConfigured');
-  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
-    throw new ApiError('PAYLOAD_TOO_LARGE', 'api.aiTooLong');
+  // Who is asking is checked before the (up to 8 MB) body is read: plans without AI are refused for free.
+  const { subject, userId } = await resolveRequester(request);
+  if (EntitlementService.limit(subject, 'aiDailyRequests') === 0) {
+    EntitlementService.assert(subject, getTool('ask-pdf')!.feature);
   }
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    throw new ApiError('BAD_REQUEST', 'api.expectedJson');
-  }
+  if (userId) assertAccountRateLimit(userId, 'ai');
+  await assertAiCap(userId);
+  const body = await readLimitedJson(request, MAX_BODY_BYTES, 'api.aiTooLong');
   const { tool: slug, ...input } = parseAiRequest(body);
   const tool = getTool(slug)!;
-  const { subject, userId } = await resolveRequester(request);
   EntitlementService.assert(subject, tool.feature);
   await assertToolOpen(slug, 'ai');
-  await assertAiCap(userId);
 
-  const result: AiResponseBody = await trackUsage(
-    { kind: 'ai', tool: slug, userId, plan: subject.planId },
-    () => runDocumentTask(input, request.signal),
+  const result: AiResponseBody = await withCapacity('ai', () =>
+    trackUsage({ kind: 'ai', tool: slug, userId, plan: subject.planId }, () =>
+      runDocumentTask(input, request.signal),
+    ),
   );
   return Response.json(result, { headers: NO_STORE });
 });

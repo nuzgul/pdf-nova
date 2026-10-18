@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { ic_delete, ic_devices, ic_link, ic_person, ic_shield_lock } from '@/components/icons/paths';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Turnstile } from '@/components/ui/Turnstile';
 import { ACCOUNT_CHANGED_EVENT } from '@/components/layout/AccountMenu';
 import { fmt } from '@/i18n/format';
 import { fmtNodes } from '@/i18n/nodes';
@@ -19,6 +20,7 @@ import { SessionList, type SessionItem } from './SessionList';
 import { SetPasswordForm } from './SetPasswordForm';
 import { TwoFactorPanel } from './TwoFactorPanel';
 import { useAccountForms } from './useAccountForms';
+import { useCaptchaToken } from './useCaptchaToken';
 
 function notifyHeader() {
   window.dispatchEvent(new Event(ACCOUNT_CHANGED_EVENT));
@@ -30,14 +32,18 @@ export function ProfileSection({
   email,
   emailVerified,
   canSendEmail,
+  captchaSiteKey,
 }: {
   name: string;
   email: string;
   emailVerified: boolean;
   canSendEmail: boolean;
+  /** Turnstile site key when the bot check is on (resending the verification mail needs it), else null. */
+  captchaSiteKey: string | null;
 }) {
   const router = useRouter();
   const { t, authError, appUrl } = useAccountForms();
+  const captcha = useCaptchaToken();
   const [value, setValue] = useState(name);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
@@ -62,7 +68,9 @@ export function ProfileSection({
     const { error } = await authClient().sendVerificationEmail({
       email,
       callbackURL: appUrl('/account'),
+      fetchOptions: captcha.fetchOptions,
     });
+    captcha.renew();
     setMessage(
       error
         ? { tone: 'error', text: authError(error, t.profile.resendFailed) }
@@ -103,13 +111,21 @@ export function ProfileSection({
             </p>
             {!emailVerified &&
               (canSendEmail ? (
-                <button
-                  type="button"
-                  onClick={() => void resend()}
-                  className="w-fit text-body-sm text-primary underline underline-offset-2"
-                >
-                  {t.profile.resend}
-                </button>
+                <>
+                  <Turnstile
+                    siteKey={captchaSiteKey}
+                    action="verify_email"
+                    onToken={captcha.setToken}
+                    resetKey={captcha.resetKey}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void resend()}
+                    className="w-fit text-body-sm text-primary underline underline-offset-2"
+                  >
+                    {t.profile.resend}
+                  </button>
+                </>
               ) : (
                 <p className="text-body-sm text-on-surface-variant">{t.profile.noMail}</p>
               ))}
@@ -319,7 +335,6 @@ export function SecuritySection({
   const router = useRouter();
   const { t, authError } = useAccountForms();
   const [pending, setPending] = useState(false);
-  const [revokeOthers, setRevokeOthers] = useState(true);
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -331,7 +346,8 @@ export function SecuritySection({
     const { error } = await authClient().changePassword({
       currentPassword: String(form.get('current') ?? ''),
       newPassword: String(form.get('new') ?? ''),
-      revokeOtherSessions: revokeOthers,
+      // The server signs the other devices out in any case.
+      revokeOtherSessions: true,
     });
     setPending(false);
     if (error) {
@@ -362,14 +378,7 @@ export function SecuritySection({
             maxLength={128}
             hint={fmt(t.security.passwordHint, { min: MIN_PASSWORD_LENGTH })}
           />
-          <label className="flex items-center gap-2 text-body-md text-on-surface">
-            <input
-              type="checkbox"
-              checked={revokeOthers}
-              onChange={(event) => setRevokeOthers(event.target.checked)}
-            />
-            {t.security.signOutOthers}
-          </label>
+          <p className="text-body-sm text-on-surface-variant">{t.security.othersSignedOut}</p>
           <FormMessage tone={message?.tone ?? 'info'}>{message?.text}</FormMessage>
           <div>
             <Button type="submit" disabled={pending}>

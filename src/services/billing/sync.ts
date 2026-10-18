@@ -332,6 +332,27 @@ export function alreadyProcessed(db: DatabaseSync, eventId: string): boolean {
   );
 }
 
+/** A delivery stuck in 'processing' this long (crashed mid-way) may be claimed again. */
+const CLAIM_STALE_MS = 5 * 60_000;
+
+/**
+ * Atomically claims an event for processing: true for exactly one of several simultaneous deliveries of the same
+ * id (Stripe may send one twice), false when it is done or another delivery is working on it. Failed events
+ * (result 'error…') and stale claims can be claimed again, so Stripe's retries still get through.
+ */
+export function claimEvent(db: DatabaseSync, event: Stripe.Event): boolean {
+  const at = now();
+  const { changes } = db
+    .prepare(
+      `INSERT INTO billing_event (id, type, created, processed_at, result) VALUES (?, ?, ?, ?, 'processing')
+       ON CONFLICT(id) DO UPDATE SET processed_at = excluded.processed_at, result = 'processing'
+       WHERE billing_event.result LIKE 'error%'
+          OR (billing_event.result = 'processing' AND billing_event.processed_at < ?)`,
+    )
+    .run(event.id, event.type, event.created * 1000, at, at - CLAIM_STALE_MS);
+  return Number(changes) > 0;
+}
+
 export function recordEvent(db: DatabaseSync, event: Stripe.Event, result: string): void {
   db.prepare(
     `INSERT INTO billing_event (id, type, created, processed_at, result) VALUES (?, ?, ?, ?, ?)

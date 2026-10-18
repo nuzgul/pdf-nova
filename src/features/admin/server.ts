@@ -44,6 +44,7 @@ export const ADMIN_NAV: {
   { href: '/admin/analytics', key: 'analytics', icon: 'monitoring', permission: 'jobs.read' },
   { href: '/admin/visitors', key: 'visitors', icon: 'public', permission: 'visitors.read' },
   { href: '/admin/health', key: 'health', icon: 'monitor_heart', permission: 'health.read' },
+  { href: '/admin/security', key: 'security', icon: 'shield_lock', permission: 'security.read' },
   { href: '/admin/audit', key: 'audit', icon: 'history', permission: 'audit.read' },
   { href: '/admin/team', key: 'team', icon: 'admin_panel_settings', permission: 'team.read' },
   { href: '/admin/settings', key: 'settings', icon: 'settings', permission: 'settings.read' },

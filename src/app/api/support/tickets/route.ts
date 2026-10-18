@@ -1,8 +1,11 @@
 import { isLocale } from '@/i18n/config';
-import { apiRoute, NO_STORE } from '@/services/api/errors';
+import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
+import { isEmailBlocked } from '@/services/admin/blocklist';
+import { recordSecurityEvent } from '@/services/security/events';
 import { discardAttachment, storeAttachment } from '@/services/support/files';
 import { sendNewTicketMails } from '@/services/support/mail';
 import {
+  assertCaptcha,
   assertHuman,
   assertSubmissionLimit,
   field,
@@ -25,6 +28,7 @@ export const POST = apiRoute('support', async (request) => {
   const { db, session, filesDir } = await openSupportRequest(request);
   const form = await readSupportForm(request);
   assertHuman(form);
+  await assertCaptcha(request, form);
   const input = validateTicketInput({
     name: field(form, 'name'),
     email: session ? session.user.email : field(form, 'email'),
@@ -32,6 +36,10 @@ export const POST = apiRoute('support', async (request) => {
     category: field(form, 'category'),
     message: field(form, 'message'),
   });
+  if (isEmailBlocked(db, input.email)) {
+    recordSecurityEvent('blocked_email');
+    throw new ApiError('BAD_REQUEST', 'api.supportRejected');
+  }
   const file = await formFile(form);
   assertSubmissionLimit(request, input.email);
   const attachment = file ? storeAttachment(filesDir, file) : null;

@@ -7,6 +7,7 @@ import { betterAuth } from 'better-auth';
 import type { DatabaseSync } from 'node:sqlite';
 import { type Auth, buildAuthOptions } from './auth';
 import { type AuthSettings, type AuthStatus, publicAuthInfo, resolveAuthSettings } from './config';
+import { purgeUnverifiedAccountsDaily } from './cleanup';
 import { openAuthDatabase } from './database';
 import { type SendMail, createSmtpSender } from './mailer';
 import { ensureAdminSchema } from '../admin/schema';
@@ -46,6 +47,8 @@ export async function createMigratedAuth(
   ensureContentSchema(db);
   ensureAnalyticsSchema(db);
   ensureSecurityEventSchema(db);
+  // Junk sign-ups: once at start-up, then from the sign-up path once a day (only meaningful with mail).
+  if (settings.smtp && send) purgeUnverifiedAccountsDaily(db);
   return betterAuth(options);
 }
 

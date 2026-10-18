@@ -6,6 +6,7 @@ import adminContent from './admin-content';
 import adminErrors from './admin-errors';
 import adminOps from './admin-ops';
 import adminOverview from './admin-overview';
+import adminSecurity from './admin-security';
 import adminSupport from './admin-support';
 import adminSystem from './admin-system';
 import ai from './ai';
@@ -63,6 +64,7 @@ const workspaces = {
   'admin-errors': adminErrors,
   'admin-ops': adminOps,
   'admin-overview': adminOverview,
+  'admin-security': adminSecurity,
   'admin-support': adminSupport,
   'admin-system': adminSystem,
   ai,

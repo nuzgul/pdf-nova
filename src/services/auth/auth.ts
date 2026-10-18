@@ -10,11 +10,13 @@ import { EntitlementService } from '@/lib/entitlements/service';
 import { parsePlanId } from '@/lib/entitlements/plans';
 import { isEmailBlocked } from '../admin/blocklist';
 import { readSettings } from '../admin/settings';
+import { recordSecurityEvent } from '../security/events';
 import { checkPassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@/lib/auth/password-policy';
 import { type AuthSettings, appPathOf, isAppRedirect, refererOutsideApp, trustedOriginsFor } from './config';
 import { localizePath } from '@/i18n/config';
 import { mailLocale, requestLocale } from './mail-locale';
 import { type Mail, type SendMail, existingAccountMail, passwordResetMail, verificationMail } from './mailer';
+import { purgeUnverifiedAccountsDaily } from './cleanup';
 import { authRequestState } from './request-context';
 import { twoFactorThrottle } from './signin-throttle';
 import { claimTotpStep, matchingTotpStep, totpReplayColumn } from './totp-replay';
@@ -54,6 +56,23 @@ const TWO_FACTOR_VERIFY_PATHS = new Set(['/two-factor/verify-totp', '/two-factor
 const TWO_FACTOR_FAILURE_CODES = new Set(['INVALID_CODE', 'INVALID_BACKUP_CODE']);
 /** Endpoints that turn a provider's answer into a session. Better Auth's two-factor plugin only guards the email sign-in. */
 const SOCIAL_SIGN_IN_PATHS = new Set(['/callback/:id', '/sign-in/social']);
+/** First-factor sign-ins. For an account with two-factor on, the session they make is deleted right away (second step). */
+const FIRST_FACTOR_PATHS = new Set(['/sign-in/email', ...SOCIAL_SIGN_IN_PATHS]);
+/** Endpoints that check the signed-in person's current password: wrong ones count per account (`twoFactorThrottle`). */
+const PASSWORD_CHECK_PATHS = new Set([
+  '/change-password',
+  '/two-factor/enable',
+  '/two-factor/generate-backup-codes',
+]);
+/** Successful calls of these change how the account is protected (counted as a security event, nothing else stored). */
+const SECURITY_CHANGE_PATHS = new Set([
+  '/change-password',
+  '/reset-password',
+  '/set-password',
+  '/two-factor/disable',
+  '/revoke-other-sessions',
+  '/revoke-sessions',
+]);
 /** These replace the caller's current session with a new one (the old one is deleted right after). */
 const SESSION_REPLACING_PATHS = new Set([
   '/two-factor/verify-totp',
@@ -113,7 +132,9 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
   const mailEnabled = Boolean(smtp && send);
   // Nobody can be mail-bombed through the reset / verification forms: past the cap the message is dropped
   // silently (the page answers the same either way, so this leaks nothing about the address).
-  const mailCount = new WindowCounter(MAIL_WINDOW_MS, MAIL_TRACKED_RECIPIENTS);
+  // When the table is full the oldest recipient is forgotten: refusing new ones instead would let somebody silence
+  // every verification and reset mail for an hour by asking for mails to thousands of throw-away addresses.
+  const mailCount = new WindowCounter(MAIL_WINDOW_MS, MAIL_TRACKED_RECIPIENTS, true);
   const sendMail: SendMail = async (mail) => {
     if (!send) return;
     const to = mail.to.trim().toLowerCase();
@@ -160,6 +181,19 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
   const fireAndForget = (mail: Promise<Mail>) => void mail.then(sendMail).catch(() => {});
   // Whose second-factor attempt a request is, remembered from the `before` hook to the `after` hook of the same call.
   const twoFactorAttempts = new WeakMap<object, string>();
+  // A signed-in code check of an account whose two-factor is still off: a right code turns it on.
+  const twoFactorEnabling = new WeakMap<object, string>();
+  // Whose current password a request checks (PASSWORD_CHECK_PATHS).
+  const passwordChecks = new WeakMap<object, string>();
+  /**
+   * A first-factor sign-in of an account with two-factor on: its session is deleted right after (the second step
+   * follows), so the plan's session limit is checked when the real session is made, after the code. Checking it
+   * here would hand the "sign one out" ticket (which lists sessions and their addresses) to whoever has the password.
+   */
+  const beforeSecondFactor = (ctx: { path?: string } | null | undefined, user: unknown) => {
+    const enabled = (user as { twoFactorEnabled?: unknown } | null)?.twoFactorEnabled;
+    return FIRST_FACTOR_PATHS.has(ctx?.path ?? '') && (enabled === true || enabled === 1);
+  };
 
   return {
     appName: 'PDF NOVA',
@@ -391,6 +425,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
           method !== 'OPTIONS' &&
           refererOutsideApp(ctx.request.headers.get('referer'), settings)
         ) {
+          recordSecurityEvent('origin_rejected');
           throw new APIError('FORBIDDEN', {
             code: 'INVALID_ORIGIN',
             message: 'This request did not come from the site.',
@@ -403,6 +438,8 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
             code: 'REGISTRATIONS_CLOSED',
             message: 'New sign-ups are paused for now. Please try again later.',
           });
+        // Junk sign-ups (never confirmed) are cleaned up once a day, after this request.
+        if (ctx.path === '/sign-up/email' && mailEnabled) purgeUnverifiedAccountsDaily(db);
         const body = (ctx.body ?? {}) as Record<string, unknown>;
         // Admin blocklist (Users page): a blocked address cannot sign up or become an account's new email. Said up
         // front for the same reason as above (the user-create hook below also stops first social sign-ins).
@@ -444,7 +481,10 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
         if (TWO_FACTOR_VERIFY_PATHS.has(ctx.path)) {
           // Whose code this is: the signed-in user (setting up), or the person who just gave a correct password
           // or came back from a provider (the signed challenge cookie). Failures are counted per account.
-          const userId = (await getSessionFromCtx(ctx))?.user.id ?? (await pendingTwoFactorUserId(ctx));
+          const signedIn = await getSessionFromCtx(ctx);
+          const userId = signedIn?.user.id ?? (await pendingTwoFactorUserId(ctx));
+          if (signedIn && !signedIn.user.twoFactorEnabled && ctx.path === '/two-factor/verify-totp')
+            twoFactorEnabling.set(ctx.context, signedIn.user.id);
           if (userId) {
             const wait = twoFactorThrottle.retryAfter(userId);
             if (wait > 0) {
@@ -470,9 +510,23 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
                 : null;
               if (step !== null && !claimTotpStep(db, userId, step)) {
                 twoFactorThrottle.recordFailure(userId);
+                recordSecurityEvent('twofactor_failed');
                 throw new APIError('UNAUTHORIZED', { code: 'INVALID_CODE', message: 'Invalid code' });
               }
             }
+          }
+        }
+        if (PASSWORD_CHECK_PATHS.has(ctx.path)) {
+          // A stolen session must not be enough to guess the password from many addresses: wrong passwords count
+          // per account, in the same hourly allowance as wrong codes.
+          const userId = (await getSessionFromCtx(ctx))?.user.id;
+          if (userId) {
+            if (twoFactorThrottle.retryAfter(userId) > 0)
+              throw new APIError('TOO_MANY_REQUESTS', {
+                code: 'TOO_MANY_ATTEMPTS',
+                message: 'Too many attempts. Please try again later.',
+              });
+            passwordChecks.set(ctx.context, userId);
           }
         }
         // Password policy beyond length: common passwords, repeated characters, name/email.
@@ -502,16 +556,33 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
             }
           }
         }
+        // A new password always signs out every other session, whatever the browser asked for.
+        if (ctx.path === '/change-password')
+          return { context: { body: { ...body, revokeOtherSessions: true } } };
       }),
 
       after: createAuthMiddleware(async (ctx) => {
+        const returned = ctx.context.returned as unknown;
+        const failed = isAPIError(returned);
+        if (!failed && SECURITY_CHANGE_PATHS.has(ctx.path)) recordSecurityEvent('account_security_change');
+        const checkedPasswordOf = passwordChecks.get(ctx.context);
+        if (checkedPasswordOf && failed && returned.body?.code === 'INVALID_PASSWORD')
+          twoFactorThrottle.recordFailure(checkedPasswordOf);
         // Count wrong second-factor codes per account (and forget the count after a right one).
         const attemptedBy = twoFactorAttempts.get(ctx.context);
         if (attemptedBy) {
-          const returned = ctx.context.returned as unknown;
-          if (!isAPIError(returned)) twoFactorThrottle.recordSuccess(attemptedBy);
+          if (!failed) twoFactorThrottle.recordSuccess(attemptedBy);
           else if (TWO_FACTOR_FAILURE_CODES.has(String(returned.body?.code))) {
             twoFactorThrottle.recordFailure(attemptedBy);
+            recordSecurityEvent('twofactor_failed');
+          }
+          // Two-factor just went on: sessions made earlier with the password alone end, except the new one that
+          // Better Auth just swapped in (otherwise an old session would pass for a two-factor sign-in, e.g. as admin).
+          const enabledFor = twoFactorEnabling.get(ctx.context);
+          const kept = ctx.context.newSession?.session.id;
+          if (!failed && enabledFor && kept) {
+            db.prepare('DELETE FROM session WHERE userId = ? AND id <> ?').run(enabledFor, kept);
+            recordSecurityEvent('account_security_change');
           }
           return;
         }
@@ -539,8 +610,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
           expiresAt,
         });
         await ctx.setSignedCookie(cookie.name, identifier, ctx.context.secret, cookie.attributes);
-        const returned = ctx.context.returned as unknown;
-        const location = isAPIError(returned) ? new Headers(returned.headers).get('location') : null;
+        const location = failed ? new Headers(returned.headers).get('location') : null;
         if (!location) return ctx.json({ twoFactorRedirect: true, twoFactorMethods: ['totp'] });
         // Back to the sign-in page, on its second step, remembering where the person was going.
         const next = appPathOf(location, settings);
@@ -584,6 +654,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
                 code: 'ACCOUNT_SUSPENDED',
                 message: 'This account is suspended. Contact support.',
               });
+            if (beforeSecondFactor(ctx, owner)) return { data: { createdAt: new Date() } };
             const { subject, max, active } = await sessionsOf(
               internal,
               session.userId,
@@ -601,6 +672,7 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
           after: async (session, ctx) => {
             const internal = ctx?.context.internalAdapter;
             if (!internal) return;
+            if (beforeSecondFactor(ctx, await internal.findUserById(session.userId))) return;
             const { max, active } = await sessionsOf(internal, session.userId, replacedSessionId(ctx));
             if (max === null) return;
             for (const extra of active.slice(max))
@@ -616,11 +688,13 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
   } satisfies BetterAuthOptions;
 }
 
-const emailBlocked = () =>
-  new APIError('FORBIDDEN', {
+const emailBlocked = () => {
+  recordSecurityEvent('blocked_email');
+  return new APIError('FORBIDDEN', {
     code: 'EMAIL_BLOCKED',
     message: 'This email address cannot be used on PDF NOVA. Contact support if you think this is a mistake.',
   });
+};
 
 /** @public Exported so the `Auth` type below is not lint-flagged as a type-only use. */
 export function createAuth(settings: AuthSettings, db: DatabaseSync, send?: SendMail) {

@@ -81,7 +81,10 @@ describe('site settings', () => {
     ).toBeNull();
     expect(underAiCap({ ...DEFAULT_SETTINGS, aiDailyCapPerUser: 3 }, 2)).toBe(true);
     expect(underAiCap({ ...DEFAULT_SETTINGS, aiDailyCapPerUser: 3 }, 3)).toBe(false);
-    expect(underAiCap(DEFAULT_SETTINGS, 10_000)).toBe(true);
+    // Fair-use default (200/day); the admin can clear it (null = no cap).
+    expect(underAiCap(DEFAULT_SETTINGS, 199)).toBe(true);
+    expect(underAiCap(DEFAULT_SETTINGS, 200)).toBe(false);
+    expect(underAiCap({ ...DEFAULT_SETTINGS, aiDailyCapPerUser: null }, 10_000)).toBe(true);
   });
 });
 

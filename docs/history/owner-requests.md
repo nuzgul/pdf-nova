@@ -3,8 +3,8 @@
 From the local chat transcripts of 2026-10-03, API keys masked. Earlier history: docs/conversation.md.
 
 ---
-### 2026-10-03 01:24
 
+### 2026-10-03 01:24
 
 Continue the PDF NOVA work from my previous cloud session.
 
@@ -18,12 +18,13 @@ Continue the PDF NOVA work from my previous cloud session.
    test it), then help me with the server steps.
 
 Rules:
+
 - My server has many other websites: never touch them, and ask me before every command on the server.
 - Explain everything to me in simple English, step by step.
 - Ask me the open questions from the summary (PDF/A Free or Pro, install folder) when you need the answers.
 
-
 ---
+
 ### 2026-10-03 11:13
 
 <task-notification>
@@ -35,16 +36,19 @@ Rules:
 </task-notification>
 
 ---
+
 ### 2026-10-03 11:13
 
 proceed
 
 ---
+
 ### 2026-10-03 11:45
 
 i wanna the link to pdf nova after u finish
 
 ---
+
 ### 2026-10-03 12:14
 
 <task-notification>
@@ -57,6 +61,7 @@ i wanna the link to pdf nova after u finish
 </task-notification>
 
 ---
+
 ### 2026-10-03 12:22
 
 Project: PDF NOVA website, local repo F:\claude\pdf-nova (Next.js 16, Tailwind v4, branch claude/inspiring-galileo-9g9wm8). Read CLAUDE.md, AGENTS.md and docs/HANDOFF.md first.
@@ -68,6 +73,7 @@ Task: find that element (src/app/(workspace)/pricing/page.tsx or the pricing fea
 Do NOT deploy: the owner approves every server command. Commit locally and ask the owner before pushing or redeploying.
 
 ---
+
 ### 2026-10-03 12:22
 
 Project: PDF NOVA website, local repo F:\claude\pdf-nova (Next.js 16, branch claude/inspiring-galileo-9g9wm8, private GitHub repo nuzgul/pdf-nova). Read CLAUDE.md, AGENTS.md and docs/HANDOFF.md first.
@@ -79,6 +85,7 @@ Task: add a simple, well-tested per-IP rate limit to the server conversion route
 Do NOT deploy to the server: the owner approves every server command personally. Commit locally and ask the owner before pushing or redeploying (redeploy steps are in docs/HANDOFF.md 'Live since 2026-10-03').
 
 ---
+
 ### 2026-10-03 12:23
 
 <task-notification>
@@ -90,30 +97,31 @@ Do NOT deploy to the server: the owner approves every server command personally.
 </task-notification>
 
 ---
+
 ### 2026-10-03 12:29
 
-fix those prob 
+fix those prob
 u can see in claude navigator ovh looged in so do what u think is best
-
 
 Older problems I noticed but didn't touch (your call when you want them fixed):
 
-* `www.mwt-services.fr` has no valid HTTPS certificate; the certificate only covers `mwt-services.fr`.
-* The MySQL database port (3306) is open to the internet, and the server has no firewall of its own.
-* Folder listings are switched on, so for example `/kachouri/wp-content/uploads/` shows a list of files.
-* Two outdated package sources (MySQL and MariaDB) make server updates fail.
-* Your F: drive disconnected again today. Everything was safe on GitHub, but that disk may need checking.
-
+- `www.mwt-services.fr` has no valid HTTPS certificate; the certificate only covers `mwt-services.fr`.
+- The MySQL database port (3306) is open to the internet, and the server has no firewall of its own.
+- Folder listings are switched on, so for example `/kachouri/wp-content/uploads/` shows a list of files.
+- Two outdated package sources (MySQL and MariaDB) make server updates fail.
+- Your F: drive disconnected again today. Everything was safe on GitHub, but that disk may need checking.
 
 ---
+
 ### 2026-10-03 13:00
 
-Continue developing the EXISTING PDF NOVA WEBSITE. after u finish curent task then do this 
-only after u finish the curent tasks 
+Continue developing the EXISTING PDF NOVA WEBSITE. after u finish curent task then do this
+only after u finish the curent tasks
 
 This is a PRODUCTION / LIVE-WEBSITE phase.
 
 IMPORTANT:
+
 - Keep the same tools/features as the PDF NOVA mobile app.
 - Do NOT rebuild the project.
 - Preserve existing Stitch design/routes/SEO work.
@@ -123,8 +131,9 @@ IMPORTANT:
 - Do not mark a feature complete unless tested.
 
 ==================================================
+
 1. ACCOUNT SYSTEM — IMPLEMENT FOR REAL
-==================================================
+   \==================================================
 
 Currently clicking the account/profile icon goes to the dashboard.
 
@@ -154,8 +163,7 @@ Do NOT create fake social-login buttons.
 
 Use a mature production authentication provider/architecture.
 
-==================================================
-2. ACCOUNT DASHBOARD
+================================================== 2. ACCOUNT DASHBOARD
 ==================================================
 
 After login, account/dashboard should show:
@@ -177,8 +185,7 @@ Users should be able to update profile information where appropriate.
 
 Core public/local tools should remain usable without account where the business rules allow it.
 
-==================================================
-3. SECURITY — TOP PRIORITY
+================================================== 3. SECURITY — TOP PRIORITY
 ==================================================
 
 This website will be LIVE.
@@ -235,8 +242,7 @@ Use:
 
 Never trust client-side entitlement checks.
 
-==================================================
-4. PASSWORD SECURITY
+================================================== 4. PASSWORD SECURITY
 ==================================================
 
 Never store plaintext passwords.
@@ -254,8 +260,7 @@ Implement:
 - failed-login throttling
 - optional MFA architecture
 
-==================================================
-5. SESSION SECURITY
+================================================== 5. SESSION SECURITY
 ==================================================
 
 Implement proper session management.
@@ -283,13 +288,13 @@ show something like:
 "You already have 4 active sessions."
 
 Allow user to:
+
 - sign out an old session
 - then continue.
 
 Do NOT enforce this only in browser JavaScript.
 
-==================================================
-6. ACCOUNT PROVIDER LINKING
+================================================== 6. ACCOUNT PROVIDER LINKING
 ==================================================
 
 Allow one PDF NOVA account to link multiple identity providers safely.
@@ -297,8 +302,7 @@ Allow one PDF NOVA account to link multiple identity providers safely.
 Example:
 
 same verified email:
-Google
-+
+Google +
 Microsoft
 
 should not accidentally create conflicting accounts.
@@ -307,8 +311,7 @@ Use secure verified-email/provider linking.
 
 Prevent account takeover through unsafe automatic linking.
 
-==================================================
-7. CLOUD STORAGE
+================================================== 7. CLOUD STORAGE
 ==================================================
 
 Implement working cloud storage integrations:
@@ -330,8 +333,7 @@ Use official OAuth.
 
 Never expose provider client secrets in frontend code.
 
-==================================================
-8. PLAN STRUCTURE
+================================================== 8. PLAN STRUCTURE
 ==================================================
 
 Centralize pricing and entitlements.
@@ -348,8 +350,7 @@ FREE
 PRO
 ENTERPRISE
 
-==================================================
-9. FREE PLAN
+================================================== 9. FREE PLAN
 ==================================================
 
 Free user:
@@ -363,8 +364,7 @@ Free user:
 
 Keep existing files safe.
 
-==================================================
-10. PRO PLAN
+================================================== 10. PRO PLAN
 ==================================================
 
 PRO:
@@ -388,8 +388,7 @@ PRO does NOT include PDF NOVA cloud storage allocation unless explicitly added l
 
 Keep storage entitlement separate.
 
-==================================================
-11. LIFETIME LAUNCH OFFER
+================================================== 11. LIFETIME LAUNCH OFFER
 ==================================================
 
 Add:
@@ -412,8 +411,7 @@ and use the payment provider's localized price as source of truth once billing i
 
 Lifetime should unlock the same feature entitlement as Pro unless configured otherwise.
 
-==================================================
-12. ENTERPRISE
+================================================== 12. ENTERPRISE
 ==================================================
 
 Enterprise:
@@ -443,8 +441,7 @@ and
 
 Do not rely on frontend labels only.
 
-==================================================
-13. STORAGE QUOTA
+================================================== 13. STORAGE QUOTA
 ==================================================
 
 Enterprise cloud storage quota:
@@ -467,8 +464,7 @@ Prevent uploads that would exceed quota.
 
 Use atomic/server-safe quota checks to avoid race-condition bypass.
 
-==================================================
-14. BILLING
+================================================== 14. BILLING
 ==================================================
 
 Implement real subscription architecture.
@@ -499,8 +495,7 @@ or client-side plan flags.
 
 Use signed webhooks and idempotency.
 
-==================================================
-15. ADS — REAL WEB AD SYSTEM
+================================================== 15. ADS — REAL WEB AD SYSTEM
 ==================================================
 
 Implement a policy-compliant website advertising system for FREE users.
@@ -515,8 +510,7 @@ Use a legitimate ad provider.
 
 Do NOT build fake advertiser content.
 
-==================================================
-16. FREE DOCUMENT CREDIT FLOW
+================================================== 16. FREE DOCUMENT CREDIT FLOW
 ==================================================
 
 Implement this FREE-user workflow:
@@ -553,8 +547,7 @@ use 2 operations
 
 then require next reward.
 
-==================================================
-17. CREDIT RULES
+================================================== 17. CREDIT RULES
 ==================================================
 
 Credits are consumed ONLY after:
@@ -579,8 +572,7 @@ use appropriate signed/session architecture to reduce trivial manipulation.
 
 Do not rely solely on editable localStorage counters.
 
-==================================================
-18. AD EXPERIENCE
+================================================== 18. AD EXPERIENCE
 ==================================================
 
 Ads must not make PDF NOVA unusable.
@@ -609,8 +601,7 @@ or
 
 "2 operations unlocked"
 
-==================================================
-19. CARD / SURFACE DEPTH
+================================================== 19. CARD / SURFACE DEPTH
 ==================================================
 
 Many website cards/boxes currently blend into the background.
@@ -640,8 +631,7 @@ Do NOT make everything look heavy/floating.
 
 Create reusable design tokens/classes instead of custom shadows everywhere.
 
-==================================================
-20. MODERN ANIMATED DETAILS
+================================================== 20. MODERN ANIMATED DETAILS
 ==================================================
 
 Add elegant modern micro-interactions throughout the site.
@@ -668,8 +658,7 @@ Avoid:
 
 Animations should feel premium and intentional.
 
-==================================================
-21. PERFORMANCE — MAXIMUM OPTIMIZATION
+================================================== 21. PERFORMANCE — MAXIMUM OPTIMIZATION
 ==================================================
 
 Optimize the website aggressively.
@@ -706,8 +695,7 @@ Office converter
 
 on pages that do not need them.
 
-==================================================
-22. CORE WEB VITALS
+================================================== 22. CORE WEB VITALS
 ==================================================
 
 Aim for:
@@ -732,8 +720,7 @@ Ads must be loaded in a way that minimizes CLS.
 
 Reserve ad dimensions before loading.
 
-==================================================
-23. PDF TOOL PERFORMANCE
+================================================== 23. PDF TOOL PERFORMANCE
 ==================================================
 
 For large PDFs:
@@ -747,8 +734,7 @@ For large PDFs:
 
 Support 100+ page documents efficiently.
 
-==================================================
-24. FILE PROCESSING SECURITY
+================================================== 24. FILE PROCESSING SECURITY
 ==================================================
 
 Treat every uploaded PDF/document as hostile.
@@ -770,8 +756,7 @@ Use temporary isolated storage.
 
 Delete temporary files automatically according to retention policy.
 
-==================================================
-25. AI SECURITY
+================================================== 25. AI SECURITY
 ==================================================
 
 Architecture:
@@ -793,8 +778,7 @@ Implement:
 
 AI access must follow user plan entitlement.
 
-==================================================
-26. SAME TOOL SET AS MOBILE APP
+================================================== 26. SAME TOOL SET AS MOBILE APP
 ==================================================
 
 Website must expose the same PDF NOVA tool ecosystem as mobile.
@@ -822,8 +806,7 @@ Do not silently remove mobile features.
 If a mobile-only feature cannot work in browser:
 provide the appropriate web alternative or document limitation.
 
-==================================================
-27. ACCOUNT ICON FLOW
+================================================== 27. ACCOUNT ICON FLOW
 ==================================================
 
 Fix top-right account icon behavior.
@@ -854,8 +837,7 @@ Sign Out
 
 Do not always redirect immediately to Dashboard.
 
-==================================================
-28. SECURITY HEADERS
+================================================== 28. SECURITY HEADERS
 ==================================================
 
 Configure production headers appropriately:
@@ -869,8 +851,7 @@ Configure production headers appropriately:
 
 Remove unnecessary browser permissions.
 
-==================================================
-29. LOGGING / PRIVACY
+================================================== 29. LOGGING / PRIVACY
 ==================================================
 
 Do not log:
@@ -886,8 +867,7 @@ Use privacy-safe operational logging.
 
 Add audit logs for important account/security actions where appropriate.
 
-==================================================
-30. RATE LIMITS
+================================================== 30. RATE LIMITS
 ==================================================
 
 Apply server-side rate limits to:
@@ -904,8 +884,7 @@ Apply server-side rate limits to:
 
 Use plan-aware limits where appropriate.
 
-==================================================
-31. DATABASE SECURITY
+================================================== 31. DATABASE SECURITY
 ==================================================
 
 If database exists:
@@ -924,8 +903,7 @@ Add:
 
 Never expose DB directly to browser.
 
-==================================================
-32. PRODUCTION ERROR HANDLING
+================================================== 32. PRODUCTION ERROR HANDLING
 ==================================================
 
 Do not expose stack traces/internal secrets to users.
@@ -936,8 +914,7 @@ Log detailed server diagnostics securely.
 
 Add error boundaries and monitoring.
 
-==================================================
-33. MONITORING
+================================================== 33. MONITORING
 ==================================================
 
 Add production-ready monitoring architecture for:
@@ -953,13 +930,13 @@ Add production-ready monitoring architecture for:
 
 Never include document content in telemetry.
 
-==================================================
-34. TESTING
+================================================== 34. TESTING
 ==================================================
 
 Add/update tests for:
 
 AUTH:
+
 - email registration
 - login/logout
 - Google
@@ -971,6 +948,7 @@ AUTH:
 - 4-session Enterprise limit
 
 BILLING:
+
 - Free
 - Pro
 - Lifetime
@@ -979,17 +957,20 @@ BILLING:
 - webhook verification
 
 STORAGE:
+
 - 5 GB Enterprise quota
 - quota exceeded
 - concurrent upload safety
 
 ADS:
+
 - first ad → +1
 - second ad → +2
 - credit only consumed on success
 - Pro/Enterprise sees no ads
 
 SECURITY:
+
 - unauthorized API calls
 - IDOR attempts
 - invalid uploads
@@ -997,12 +978,12 @@ SECURITY:
 - CSRF/XSS protections
 
 PERFORMANCE:
+
 - major public pages
 - editor loading
 - 100+ page PDF
 
-==================================================
-35. SECURITY AUDIT BEFORE LIVE RELEASE
+================================================== 35. SECURITY AUDIT BEFORE LIVE RELEASE
 ==================================================
 
 Before marking production-ready:
@@ -1027,8 +1008,7 @@ Review:
 
 Remove/disable unsafe dev behavior from production.
 
-==================================================
-36. DO NOT SHIP TEST BYPASSES
+================================================== 36. DO NOT SHIP TEST BYPASSES
 ==================================================
 
 Ensure production cannot use:
@@ -1069,6 +1049,7 @@ Report:
 Do NOT claim the website is secure or production-ready without actual tests.
 
 ---
+
 ### 2026-10-03 13:04
 
 <task-notification>
@@ -1087,10 +1068,10 @@ To re-run with edited post-processing: Workflow({scriptPath: 'C:\Users\NazGouL\.
 </task-notification>
 
 ---
+
 ### 2026-10-03 13:35
 
-after finish current tasks , do this 
-
+after finish current tasks , do this
 
 Continue modifying the EXISTING PDF NOVA website.
 
@@ -1119,8 +1100,9 @@ This means automatically preserving:
 Also improve the font/color controls available to the user.
 
 ==================================================
+
 1. AUDIT EXISTING TEXT EDITING FIRST
-==================================================
+   \==================================================
 
 Before changing code, inspect exactly how Edit Text currently works.
 
@@ -1136,8 +1118,7 @@ Do NOT pretend these are equivalent.
 
 Document the current limitation internally and improve the implementation as far as technically possible.
 
-==================================================
-2. DETECT ORIGINAL TEXT STYLE
+================================================== 2. DETECT ORIGINAL TEXT STYLE
 ==================================================
 
 When user clicks existing PDF text, extract its actual properties.
@@ -1183,8 +1164,7 @@ Light
 
 Do not simply default everything to Inter, Roboto or Arial.
 
-==================================================
-3. AUTO-POPULATE INSPECTOR
+================================================== 3. AUTO-POPULATE INSPECTOR
 ==================================================
 
 Immediately after selecting existing text, populate the Inspector with the detected values.
@@ -1207,8 +1187,7 @@ The controls must represent the ACTUAL selected text.
 
 User should not have to manually recreate the original style.
 
-==================================================
-4. EDIT USING SAME STYLE
+================================================== 4. EDIT USING SAME STYLE
 ==================================================
 
 If user changes:
@@ -1233,8 +1212,7 @@ same alignment
 
 Visually it should look like it was originally part of the PDF.
 
-==================================================
-5. EMBEDDED FONT HANDLING
+================================================== 5. EMBEDDED FONT HANDLING
 ==================================================
 
 PDFs often contain embedded or subset fonts.
@@ -1273,8 +1251,7 @@ Show a subtle status if fallback was necessary:
 
 "Closest available font: Arial"
 
-==================================================
-6. FONT LIBRARY
+================================================== 6. FONT LIBRARY
 ==================================================
 
 Expand the font selector significantly.
@@ -1335,12 +1312,12 @@ Only use fonts with suitable licensing.
 Do not globally download every font on startup.
 
 Lazy-load fonts only when:
+
 - displayed in font picker preview
 - selected
 - required by current PDF.
 
-==================================================
-7. SEARCHABLE FONT PICKER
+================================================== 7. SEARCHABLE FONT PICKER
 ==================================================
 
 Font selector should open a professional searchable panel:
@@ -1366,8 +1343,7 @@ Show:
 
 for selected one.
 
-==================================================
-8. DOCUMENT FONTS FIRST
+================================================== 8. DOCUMENT FONTS FIRST
 ==================================================
 
 When opening a PDF, identify fonts already used by that document.
@@ -1391,8 +1367,7 @@ All Fonts
 
 This makes matching original PDF typography easier.
 
-==================================================
-9. CUSTOM FONT UPLOAD
+================================================== 9. CUSTOM FONT UPLOAD
 ==================================================
 
 Also allow:
@@ -1414,8 +1389,7 @@ Allow uploaded fonts to be used for the current editing session/document.
 
 If persistence is supported for logged-in users, store them securely according to licensing/privacy constraints.
 
-==================================================
-10. FONT WEIGHT
+================================================== 10. FONT WEIGHT
 ==================================================
 
 Font weight must actually work.
@@ -1434,8 +1408,7 @@ Do not simulate Bold with CSS if the correct font face exists.
 When selecting existing PDF text:
 automatically detect the closest weight.
 
-==================================================
-11. FONT SIZE
+================================================== 11. FONT SIZE
 ==================================================
 
 Font size must preserve the original exact/equivalent PDF size.
@@ -1456,8 +1429,7 @@ Support reasonable decimal values when useful:
 
 Do not round detected 10.5 pt text to 12 pt.
 
-==================================================
-12. TEXT COLOR — EXPAND OPTIONS
+================================================== 12. TEXT COLOR — EXPAND OPTIONS
 ==================================================
 
 Improve Text Color significantly.
@@ -1483,8 +1455,7 @@ Example:
 
 Allow direct HEX input.
 
-==================================================
-13. DETECT ORIGINAL COLOR
+================================================== 13. DETECT ORIGINAL COLOR
 ==================================================
 
 When selecting existing text:
@@ -1499,8 +1470,7 @@ Grayscale
 
 Convert appropriately for web editor display while preserving the closest possible exported PDF value.
 
-==================================================
-14. DOCUMENT COLOR PALETTE
+================================================== 14. DOCUMENT COLOR PALETTE
 ==================================================
 
 Automatically extract commonly used colors from the PDF.
@@ -1520,8 +1490,7 @@ Example:
 ■ #C92032
 ■ #707070
 
-==================================================
-15. EYEDROPPER
+================================================== 15. EYEDROPPER
 ==================================================
 
 Where browser support allows, add:
@@ -1533,8 +1502,7 @@ so user can pick a color directly from the rendered document.
 If native browser EyeDropper API is unavailable:
 hide/disable it gracefully.
 
-==================================================
-16. LIVE UPDATE
+================================================== 16. LIVE UPDATE
 ==================================================
 
 ALL Inspector controls must genuinely work.
@@ -1561,8 +1529,7 @@ export engine.
 
 Avoid the current situation where changing a control updates UI state but not the PDF object.
 
-==================================================
-17. TEXT BOX / LAYOUT
+================================================== 17. TEXT BOX / LAYOUT
 ==================================================
 
 Preserve original text box geometry.
@@ -1583,8 +1550,7 @@ Default should minimize visual changes to document layout.
 
 Do NOT arbitrarily move surrounding PDF content.
 
-==================================================
-18. ARABIC / RTL
+================================================== 18. ARABIC / RTL
 ==================================================
 
 Ensure Edit Text properly supports:
@@ -1603,8 +1569,7 @@ glyph ordering
 
 Use appropriate Arabic font fallback when original font is unavailable.
 
-==================================================
-19. ROTATED / TRANSFORMED TEXT
+================================================== 19. ROTATED / TRANSFORMED TEXT
 ==================================================
 
 If original text is:
@@ -1617,8 +1582,7 @@ preserve its transform when editing.
 
 Do not reset all edited text to horizontal orientation.
 
-==================================================
-20. SELECT & MOVE
+================================================== 20. SELECT & MOVE
 ==================================================
 
 Existing text should remain selectable using:
@@ -1635,8 +1599,7 @@ Allow:
 
 Coordinate mapping must remain correct under zoom.
 
-==================================================
-21. UNDO / REDO
+================================================== 21. UNDO / REDO
 ==================================================
 
 Formatting changes must participate in Undo/Redo.
@@ -1653,8 +1616,7 @@ resize text box
 
 Each meaningful editing operation should be reversible.
 
-==================================================
-22. PDF EXPORT — CRITICAL
+================================================== 22. PDF EXPORT — CRITICAL
 ==================================================
 
 Do not only make the browser preview correct.
@@ -1673,8 +1635,7 @@ reopen generated PDF and verify:
 - correct location
 - document remains valid
 
-==================================================
-23. TEST DOCUMENTS
+================================================== 23. TEST DOCUMENTS
 ==================================================
 
 Create real tests with PDFs containing:
@@ -1698,8 +1659,7 @@ select existing text
 → reopen
 → compare original vs modified styling.
 
-==================================================
-24. VISUAL REGRESSION TEST
+================================================== 24. VISUAL REGRESSION TEST
 ==================================================
 
 For text editing QA:
@@ -1718,8 +1678,7 @@ Except for the changed characters, the typography/layout should remain visually 
 
 Use image-diff measurements where useful.
 
-==================================================
-25. PERFORMANCE
+================================================== 25. PERFORMANCE
 ==================================================
 
 Do NOT load dozens of font files on application startup.
@@ -1735,8 +1694,7 @@ Font Library should not hurt Core Web Vitals or editor startup.
 
 Heavy PDF/font parsing should be isolated where possible.
 
-==================================================
-26. NO FAKE "SAME FONT"
+================================================== 26. NO FAKE "SAME FONT"
 ==================================================
 
 Do not claim:
@@ -1753,8 +1711,7 @@ FALLBACK FONT
 
 Expose a subtle indicator only when fallback is used.
 
-==================================================
-27. KEEP EXISTING UI
+================================================== 27. KEEP EXISTING UI
 ==================================================
 
 Do NOT redesign the Edit PDF workspace.
@@ -1762,6 +1719,7 @@ Do NOT redesign the Edit PDF workspace.
 Improve the Inspector/font/color controls inside the existing PDF NOVA design.
 
 Keep:
+
 - large PDF canvas
 - compact inspector
 - collapsible sidebar
@@ -1808,8 +1766,8 @@ Tell me:
 
 Do NOT say text editing is fixed unless the EXPORTED PDF was reopened and verified.
 
-
 ---
+
 ### 2026-10-03 15:10
 
 <task-notification>
@@ -1822,17 +1780,20 @@ Do NOT say text editing is fixed unless the EXPORTED PDF was reopened and verifi
 </task-notification>
 
 ---
+
 ### 2026-10-03 16:04
 
 cant do the rest while Rescue copy in progress ? like itts been 48 min in coying , waste of time
 
 ---
+
 ### 2026-10-03 16:06
 
-just to get things clear, all i care now is the online version ! dont work on local version 
+just to get things clear, all i care now is the online version ! dont work on local version
 explain what u r opying to F and why ? and what u r working on now need C
 
 ---
+
 ### 2026-10-03 16:10
 
 <task-notification>
@@ -1844,12 +1805,14 @@ explain what u r opying to F and why ? and what u r working on now need C
 </task-notification>
 
 ---
+
 ### 2026-10-03 16:14
 
 our 3 server security fixes: still waiting for you to run them.
 what u mean what should i do ?
 
 ---
+
 ### 2026-10-03 16:16
 
 <task-notification>
@@ -1861,11 +1824,13 @@ what u mean what should i do ?
 </task-notification>
 
 ---
+
 ### 2026-10-03 16:20
 
 just do The pending server restart
 
 ---
+
 ### 2026-10-03 16:34
 
 <task-notification>
@@ -1883,16 +1848,19 @@ To re-run with edited post-processing: Workflow({scriptPath: 'C:\Users\NazGouL\.
 </task-notification>
 
 ---
+
 ### 2026-10-03 16:55
 
-estimate how much time until all finish  ?
+estimate how much time until all finish ?
 
 ---
+
 ### 2026-10-03 18:41
 
 Pause for now
 
 ---
+
 ### 2026-10-03 18:55
 
 <task-notification>
@@ -1968,7 +1936,7 @@ Done the same day (see HANDOFF top).
 
 ### 2026-10-14 (evening, from the Android-app chat)
 
-"https://pdf-nova.com/  so contunie working on all the legal pages of the app". Answers in chat: publisher "PDF NOVA,
+"https://pdf-nova.com/ so contunie working on all the legal pages of the app". Answers in chat: publisher "PDF NOVA,
 individual"; contact contact@pdf-nova.com; pages Privacy Policy (app + web), Terms of Use, Account & data deletion,
 app-ads.txt; "Build, then ask me" before deploying. Built on branch `legal-pages` (see HANDOFF top).
 
@@ -1996,7 +1964,7 @@ Done the same day (see HANDOFF top).
 
 ### 2026-10-15
 
-> do it   (i18n phase 2 inside the tools + loading layout-shift fix)
+> do it (i18n phase 2 inside the tools + loading layout-shift fix)
 > also configure the cloud ( google drive and other ) after u finish this batch
 
 > do do HTTP/2
@@ -2025,6 +1993,7 @@ Done 2026-10-15: retention on the VPS changed to 3 weekly / 2 monthly (the PC co
 Done 2026-10-15: pull-backups.sh prunes the PC folder to 3 weekly / 2 monthly.
 
 ## 2026-10-16 — finish the AI tools
+
 > finish the ai tools
 > (answers: AI access = Pro accounts only; models = Sonnet 5.5 + Haiku 5.5)
 
@@ -2040,6 +2009,7 @@ owner's Groq key before deploy (docs/HANDOFF.md top).
 command, deployed; AI tools live for Pro accounts.
 
 ## 2026-10-16 — easy sign-in + cloud drives
+
 > make sign in / register easy with the popular mails like Gmail, Microsoft or Facebook; also fix the cloud drive
 > (Dropbox, OneDrive and Google Drive)
 
@@ -2051,6 +2021,7 @@ deployed; sign-in buttons and drive buttons live in 6 languages. Waiting for the
 Done 2026-10-16: /files has a Cloud drives card (connect, open into the list) and Save to drive for selected files.
 
 ## 2026-10-16 — workspace shell & sidebar refinement
+
 > PDF NOVA — Global Workspace & Sidebar UX Refinement: sidebar Home / PDF Tools / AI Workspace (PRO) / Create PDF /
 > Files & Cloud, Core Tools kept (collapsible), Account/Subscription/Settings at the bottom; auto-collapse the sidebar
 > on every tool with a subtle toggle pulse; logo always visible; remove the big tool intro (breadcrumb, heading,
@@ -2063,11 +2034,13 @@ Done 2026-10-16: /files has a Cloud drives card (connect, open into the list) an
 Done and deployed 2026-10-16 17:17 (`87d0de8`, docs/HANDOFF.md top).
 
 ## 2026-10-16 — every tool asks for a file
+
 > when click on edit pdf and choose file then click other tool , it will be with same file open which i wanna always evry time i open tool to ask upload file
 
 Done 2026-10-16: tools no longer reopen another tool's document (docs/HANDOFF.md top).
 
 ## 2026-10-16 — secure admin dashboard
+
 > PDF NOVA admin dashboard: audit the live project, then build a real, secure /admin (RBAC with SUPER_ADMIN, ADMIN,
 > BILLING_MANAGER, SUPPORT_AGENT, CONTENT_EDITOR, READ_ONLY_ANALYST; MFA; audit log; real metrics only — users,
 > billing, AI usage/cost, tools, jobs, storage, ads, support, content/SEO, settings, health, team), no fake numbers,
@@ -2076,6 +2049,7 @@ Done 2026-10-16: tools no longer reopen another tool's document (docs/HANDOFF.md
 Built and deployed 2026-10-16 (P0 + most P1; see docs/ADMIN_DASHBOARD_REPORT.md). Super Admin bootstrap: kamar.benarbia@gmail.com (needs 2FA).
 
 ## 2026-10-16 — complete admin, support tickets & real payments
+
 > PDF NOVA — Complete Admin Dashboard, Support Tickets & Real Payments: audit and fix every admin control; real
 > support ticket system (public form, ticket numbers, guest secure access, My tickets, admin module, emails); real
 > Stripe-class payments for Pro/Lifetime/Enterprise with verified webhooks, automatic entitlements, customer billing,
@@ -2087,14 +2061,15 @@ Owner answers 2026-10-16: merchant in another EU country; has/opens Stripe and P
 $2.99/month, Lifetime $199, Enterprise $19.99/month. Built and tested (see docs/HANDOFF.md top).
 
 ## 2026-10-17 — payments on hold; finish Content & SEO and Advertising
+
 > lets put that to hold
 > u still didnt fix rest like seo and adver
 
 Answers: AdSense; Content & SEO = SEO per page, tool texts & FAQs, blog/articles, homepage blocks.
 
-
 ## 2026-10-17 — AdSense in the owner's Chrome
-> check chrome and admob with account  hanoonlabs@gmail.com
+
+> check chrome and admob with account hanoonlabs@gmail.com
 > Yes: put ADSENSE_PUBLISHER_ID=ca-pub-5253905403745879 in the server .env and deploy, with no ads switched on yet.
 > do it urself
 
@@ -2102,18 +2077,21 @@ Answers: "Yes, click it" (AdSense for websites sign-up); "Update privacy, then r
 review requested; privacy ad section live.
 
 ## 2026-10-17 — legal pages in every language
-> all legal pages are just in english which  i want it in all our languages
+
+> all legal pages are just in english which i want it in all our languages
 
 Done (live 2026-10-17 18:44): privacy, terms and delete-account translated into fr/es/de/it/ar (one file per language in
 src/components/legal/<page>/), translations say the English version prevails; published in the sitemap with hreflang.
 
 ## 2026-10-17 — publisher address
+
 > cant keep both adresses like that ? if not change to freance
 > can run ads on my website now ?
 
 Changed to France in all legal pages (French law, CNIL). Ads: not until the AdSense review approves the site.
 
 ## 2026-10-17 — Analytics dashboard (admin → Analytics)
+
 > Claude Code Prompt — Analytics Dashboard for PDF-Nova.com: user statistics for today / last 7 days (total and
 > unique visitors, anonymous, registered, Free, Pro, new registrations, active users) with Today / 7 / 30 days /
 > custom filters; PDF tool usage (most used today and 7 days, successful uses, unique users, anonymous vs registered,
@@ -2125,6 +2103,7 @@ Changed to France in all legal pages (French law, CNIL). Ads: not until the AdSe
 Built on branch `claude/analytics-dashboard` (docs/ANALYTICS.md). Not deployed (needs owner OK + privacy text OK).
 
 ## 2026-10-17 — Install analytics: visitor IP logs with countries
+
 > Claude Code — Install Analytics Immediately on PDF-Nova.com: working analytics in the admin dashboard (Today / 7 /
 > 30 days / custom); totals, unique visitors, anonymous, registered, Free, Pro, new registrations, active users,
 > visitors by country, daily and weekly trends; page views vs sessions vs unique visitors vs authenticated users;
@@ -2139,12 +2118,14 @@ Built on the live analytics (docs/ANALYTICS.md): DB-IP country database, visitor
 only), sessions, countries; privacy text updated in 6 languages (needs owner OK before deploy).
 
 ## 2026-10-18 — Admin dashboard in French and Arabic
+
 > admin page will follow the website language and add also french and arabic and switch
 
 Admin follows the URL language: /admin (en), /fr/admin, /ar/admin (right-to-left); /es|de|it/admin → 307 to /admin.
 en/fr/ar switch in the admin header (keeps page + filters). Every module, API errors, dates/numbers translated
 (docs/I18N.md "Admin dashboard"). Live 2026-10-18.
 ---
+
 ### 2026-10-17 21:00 — language, theme & subscription system
 
 > Expert prompt (pasted, 6 phases): 1) default language follows the browser on the first visit, a manual choice is
@@ -2160,6 +2141,7 @@ Built on branch `claude/pdf-nova-lang-theme-subs-b3b5dc` (restore tag `restore/b
 Stripe billing already existed (2026-10-17 morning); only small gaps fixed. Not deployed.
 
 ## 2026-10-18 — Admin: delete account, block email/account, make Pro / not Pro
+
 > add to admin option which can delete user account and block mail or account or can turn acount not pro or make account pro
 
 User page: Delete account (Super Admin, reason, refused for admins/yourself/renewing Stripe subscription), Block email
@@ -2167,7 +2149,19 @@ User page: Delete account (Super Admin, reason, refused for admins/yourself/rene
 (existing, clearer label). Users page: "Blocked emails" list (block any address, unblock). Live 2026-10-18.
 
 ## 2026-10-18 — Analytics: are the unknown guest rows spam or bots?
+
 > (asked via the analytics session) a few unknown guest rows in Visitor Logs — spam or bots? wants honest numbers
 
 Most rows were the owner and Google systems. Guest beacons from Google/Bing/AWS/Azure networks (mail link scanners,
 cloud headless browsers) are now dropped like bots (docs/ANALYTICS.md "Data-center networks"). Live 2026-10-18.
+
+## 2026-10-18 — Master security hardening (audit, CAPTCHA/anti-spam, auth, uploads, API, headers, rate limits, admin monitoring)
+
+> "MASTER SECURITY HARDENING PROMPT — PDF-NOVA.COM": act as a senior AppSec engineer; back up first, audit (OWASP
+> ASVS + File Upload Cheat Sheet), add server-verified CAPTCHA + layered anti-spam, harden auth/sessions/admin
+> (2FA), PDF upload and processing limits, API/authorization, security headers and deployment, rate limiting and
+> resource abuse, an admin Security section, test everything, and report honestly (Fixed and verified /
+> Implemented but not fully verified / Not fixed / Requires external configuration).
+
+Branch `claude/pdf-nova-security-hardening-474126`, restore tag `restore/before-security-hardening-20261018`.
+Full report and status per finding: docs/SECURITY.md.

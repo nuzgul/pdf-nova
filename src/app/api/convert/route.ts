@@ -1,6 +1,7 @@
 import { getTool } from '@/features/tools/registry';
 import { EntitlementService } from '@/lib/entitlements/service';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
+import { withCapacity } from '@/services/api/capacity';
 import { assertRateLimit } from '@/services/api/rate-limit';
 import { attachmentHeader } from '@/services/api/response';
 import { resolveRequester } from '@/services/api/subject';
@@ -31,14 +32,17 @@ export const POST = apiRoute('convert', async (request: Request) => {
   EntitlementService.assert(subject, spec.feature ?? tool.feature);
   await assertToolOpen(slug, 'server');
   const maxBytes = uploadLimitBytes(EntitlementService.limit(subject, 'cloudFileMb'));
-  const { upload } = await readUpload(request, { kinds: spec.inputs, maxBytes });
-
-  const provider = conversionProviderFor(upload.kind, spec.target);
-  if (!provider) throw new ApiError('NOT_CONFIGURED', 'api.toolUnavailable', { tool: tool.name });
-  const result = await trackUsage(
-    { kind: 'convert', tool: slug, provider: provider.id, userId, plan: subject.planId },
-    () => provider.convert({ ...upload, target: spec.target }, request.signal),
-  );
+  // The upload is read inside the cap too: it is what fills the memory.
+  const { upload, result } = await withCapacity('convert', async () => {
+    const { upload } = await readUpload(request, { kinds: spec.inputs, maxBytes });
+    const provider = conversionProviderFor(upload.kind, spec.target);
+    if (!provider) throw new ApiError('NOT_CONFIGURED', 'api.toolUnavailable', { tool: tool.name });
+    const result = await trackUsage(
+      { kind: 'convert', tool: slug, provider: provider.id, userId, plan: subject.planId },
+      () => provider.convert({ ...upload, target: spec.target }, request.signal),
+    );
+    return { upload, result };
+  });
 
   const base = upload.name.replace(/\.[^.]+$/, '');
   const name = `${base}${spec.target === 'pdfa' ? '_pdfa' : ''}.${result.extension}`;

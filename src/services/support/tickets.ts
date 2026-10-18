@@ -334,6 +334,21 @@ export function addMessage(
   });
 }
 
+/** Messages, attachments and attachment bytes of a ticket (for the customer-side caps). */
+export function ticketUsage(
+  db: DatabaseSync,
+  ticketId: number,
+): { messages: number; attachments: number; bytes: number } {
+  const row = db
+    .prepare(
+      `SELECT (SELECT COUNT(*) FROM support_message WHERE ticket_id = ?) AS messages,
+              COUNT(a.id) AS attachments, COALESCE(SUM(a.size), 0) AS bytes
+       FROM support_attachment a JOIN support_message m ON m.id = a.message_id WHERE m.ticket_id = ?`,
+    )
+    .get(ticketId, ticketId) as { messages: number; attachments: number; bytes: number };
+  return row;
+}
+
 export function setEmailStatus(db: DatabaseSync, messageId: number, status: EmailStatus): void {
   db.prepare('UPDATE support_message SET email_status = ? WHERE id = ?').run(status, messageId);
 }

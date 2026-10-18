@@ -11,6 +11,7 @@ import { websiteMailto } from '@/lib/contact';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { getAppDatabase } from '@/services/auth/instance';
 import { readSession } from '@/services/auth/session';
+import { captchaSiteKey } from '@/services/security/turnstile';
 import { listUserTickets } from '@/services/support/tickets';
 
 // Who is signed in (prefilled form, "My support tickets") is known per request only.
@@ -61,6 +62,7 @@ export default async function SupportPage() {
                 name={session?.user.name ?? ''}
                 email={session?.user.email ?? ''}
                 supportEmail={siteConfig.supportEmail}
+                captchaSiteKey={captchaSiteKey()}
               />
             ) : (
               <p role="status" className="rounded-2xl bg-surface-container-lowest p-5 text-body-md shadow-sm">

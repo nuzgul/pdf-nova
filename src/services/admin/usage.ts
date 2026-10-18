@@ -2,6 +2,7 @@ import 'server-only';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { getAppDatabase } from '@/services/auth/instance';
 import { ApiError } from '@/services/api/errors';
+import { recordSecurityEvent } from '@/services/security/events';
 
 /**
  * Privacy-safe usage telemetry for server work (admin dashboard: AI, jobs, tools). One row per request:
@@ -49,6 +50,9 @@ export async function trackUsage<T>(
         : error instanceof Error && error.name === 'AbortError'
           ? 'ABORTED'
           : 'INTERNAL';
+    if (errorCode === 'INTERNAL' || errorCode === 'PROVIDER_ERROR' || errorCode === 'PROVIDER_REFUSED') {
+      recordSecurityEvent('processing_error');
+    }
     throw error;
   } finally {
     try {

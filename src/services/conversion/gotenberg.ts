@@ -1,4 +1,5 @@
 import 'server-only';
+import { readLimitedBytes } from '@/services/api/body';
 import { ApiError, providerFetch } from '@/services/api/errors';
 import type { UploadKind } from '@/services/api/upload';
 import { TARGET_TYPES, type ConversionProvider } from './types';
@@ -9,6 +10,9 @@ const DEFAULT_EXTENSION: Partial<Record<UploadKind, string>> = {
   excel: 'xlsx',
   powerpoint: 'pptx',
 };
+
+/** A small spreadsheet with a huge print range can render to an enormous PDF: refuse results above this. */
+const MAX_OUTPUT_BYTES = 200 * 1024 * 1024;
 
 /**
  * Gotenberg (https://gotenberg.dev) — self-hosted LibreOffice + Chromium in Docker.
@@ -49,7 +53,12 @@ export function gotenbergProvider(baseUrl: string): ConversionProvider {
         console.error(`[conversion] gotenberg ${endpoint} failed with HTTP ${res.status}`);
         throw new ApiError('PROVIDER_ERROR', 'api.conversionFailed');
       }
-      return { bytes: new Uint8Array(await res.arrayBuffer()), ...TARGET_TYPES[target] };
+      const out = await readLimitedBytes(
+        res,
+        MAX_OUTPUT_BYTES,
+        () => new ApiError('PROVIDER_REFUSED', 'api.outputTooLarge'),
+      );
+      return { bytes: new Uint8Array(out.buffer, out.byteOffset, out.byteLength), ...TARGET_TYPES[target] };
     },
   };
 }

@@ -1,7 +1,13 @@
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { discardAttachment, storeAttachment } from '@/services/support/files';
 import { sendCustomerReplyMail } from '@/services/support/mail';
-import { field, formFile, openSupportRequest, readSupportForm } from '@/services/support/request';
+import {
+  assertReplyAllowed,
+  field,
+  formFile,
+  openSupportRequest,
+  readSupportForm,
+} from '@/services/support/request';
 import { addMessage, findTicketForViewer, updateTicket, validateMessage } from '@/services/support/tickets';
 
 export const runtime = 'nodejs';
@@ -25,6 +31,7 @@ export const POST = apiRoute('support', async (request, { params }: { params: Pr
   }
   const body = validateMessage(field(form, 'message'));
   const file = await formFile(form);
+  assertReplyAllowed(db, request, ticket, Boolean(file));
   const attachment = file ? storeAttachment(filesDir, file) : null;
   let messageId: number;
   try {

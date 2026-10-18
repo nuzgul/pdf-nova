@@ -17,7 +17,10 @@ const adSources: Partial<Record<string, string[]>> = adsensePublisherId(process.
   : {};
 /** Cloudflare Turnstile (docs/SECURITY.md): its script and iframe origin, only when the site key is set for the build. */
 const captchaSources: Partial<Record<string, string[]>> = process.env.TURNSTILE_SITE_KEY?.trim()
-  ? { 'script-src': ['https://challenges.cloudflare.com'], 'frame-src': ['https://challenges.cloudflare.com'] }
+  ? {
+      'script-src': ['https://challenges.cloudflare.com'],
+      'frame-src': ['https://challenges.cloudflare.com'],
+    }
   : {};
 const directive = (name: string, base: string) =>
   [

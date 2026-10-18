@@ -217,6 +217,11 @@ test('a Super Admin with 2FA manages users, tools and settings; every change is 
   ])
     await expect(page.getByRole('cell', { name: action, exact: true }).first()).toBeVisible();
 
+  // Security page: counters and the privacy note, in the admin's role as Super Admin.
+  await page.goto(BASE + '/admin/security');
+  await expect(page.getByRole('heading', { name: 'Security', level: 1 })).toBeVisible();
+  await expect(page.getByText('Counts only: no IP addresses')).toBeVisible();
+
   // A read-only analyst (role changed on the server) loses write access everywhere, and the refusal is audited.
   sql((db) =>
     db.prepare("UPDATE admin_member SET role = 'READ_ONLY_ANALYST' WHERE user_id = ?").run(adminId),

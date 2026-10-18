@@ -91,6 +91,10 @@ const accountForms = {
     /** Sign-in to an account an admin suspended. */
     accountSuspended: 'This account is suspended. Contact support.',
     wrongOrigin: 'This request did not come from the site. Reload the page and try again.',
+    /** The bot check (Cloudflare Turnstile) is needed, or failed. */
+    captchaRequired:
+      'Please complete the security check, then try again. If it does not appear, allow content from challenges.cloudflare.com for this site, or email support@pdf-nova.com.',
+    captchaFailed: 'The security check failed or expired. Please try it again.',
     /** {count} is the number of active sessions the plan allows. */
     sessionLimit: {
       one: 'You already have {count} active session.',
@@ -310,7 +314,7 @@ const accountForms = {
     changed: 'Password changed.',
     /** {min} is a number of characters (10). */
     passwordHint: 'At least {min} characters. Avoid common passwords.',
-    signOutOthers: 'Sign out my other devices',
+    othersSignedOut: 'Changing the password also signs out your other devices.',
     changing: 'Changing…',
   },
 

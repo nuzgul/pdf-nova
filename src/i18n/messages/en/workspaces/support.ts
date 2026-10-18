@@ -119,7 +119,7 @@ const support = {
     confirmSubject: 'We received your request {ref}',
     confirmHeading: 'We received your request',
     confirmBody:
-      'Thank you for contacting PDF NOVA. Your ticket number is {ref} (“{subject}”). We will reply by email and on the ticket page.',
+      'Thank you for contacting PDF NOVA. Your ticket number is {ref}. We will reply by email and on the ticket page.',
     confirmGuest:
       'The button below is your private link to this ticket. Keep this email and do not forward it: anyone with the link can read and answer the ticket.',
     open: 'Open your ticket',
