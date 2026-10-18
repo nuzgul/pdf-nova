@@ -25,6 +25,29 @@ docs/I18N.md "Admin dashboard (en / fr / ar)".
 - Rollback: `sudo docker tag pdf-nova-app:before-admin-i18n-20261017-223703 pdf-nova-app:latest` then
   `docker compose -f compose.shared.yml up -d --no-build app` (no data change in this release).
 
+## ▶ 2026-10-18 02:30 (Paris): STRIPE TEST MODE ON THE LIVE SITE (owner: "continue configuration")
+
+Stripe account "Hanoon LABS" (acct_1URfI6JqFmHGoJ7W, settles EUR; prices stay USD — owner choice). Done:
+- Stripe payout schedule → **Manual** (owner keeps money in Stripe ≥ 6 months). Receipt emails NOT turned on (owner
+  did not pick it).
+- Server .env: `STRIPE_SECRET_KEY` (sk_test, via the owner's clipboard script), `STRIPE_WEBHOOK_SECRET`,
+  `STRIPE_PRICE_PRO_MONTHLY=price_1URhnBJqFmHGoJ7WRsvVdYJq`, `STRIPE_PRICE_LIFETIME=price_1URhnCJqFmHGoJ7WjpiUM49g`,
+  `STRIPE_PRICE_ENTERPRISE_MONTHLY=price_1URhnDJqFmHGoJ7WaT5HXuz2`; test webhook `we_1URhnDJqFmHGoJ7WGIccQyMm`
+  → https://pdf-nova.com/api/billing/webhook; portal configured. Rebuilt 00:29 UTC; rollback image
+  `pdf-nova-app:before-stripe-test-20261018-001806`; .env backup `/root/env-before-stripe-fix-*.bak`.
+- Live checks: / and /pricing 200, webhook without signature 400, checkout signed out 401. Public pages still
+  "launching soon" (test key = admin-only checkout).
+- Fixed `scripts/owner/set-stripe-key.ps1` (Git ssh.exe ate the `\n` → key saved with a stray "n").
+- The language/theme session adds `invoice.payment_action_required`: re-run stripe-setup.mjs after its deploy
+  (BILLING.md step 4, with the `--env-file` note) to add it to the existing endpoint.
+
+**When the owner says proceed:** (1) owner runs the sandbox checkout: Admin → Subscriptions & billing → Sandbox
+checkout, test card 4242 4242 4242 4242 (owner types it — not Claude); check plan → Pro, payment + webhook rows,
+refund, cancel in portal. (2) Owner completes Stripe activation (business info, representative ID, statement
+descriptor, IBAN — all "Incomplete" now; owner only). (3) Owner approves purchase/renewal/refund terms text (BILLING.md
+"Before live payments"). (4) Live key: same script with the sk_live key, re-run setup, replace price ids + webhook
+secret, rebuild.
+
 ## ▶ 2026-10-17 23:45 (Paris): ANALYTICS RESET TO ZERO (owner request)
 
 Owner: "delete all visitores count for now and page views". Emptied `visitor_day`, `analytics_daily`, `visitor_log`,
