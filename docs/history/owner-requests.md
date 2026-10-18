@@ -2165,3 +2165,9 @@ Stripe billing already existed (2026-10-17 morning); only small gaps fixed. Not 
 User page: Delete account (Super Admin, reason, refused for admins/yourself/renewing Stripe subscription), Block email
 (account suspended + address can't sign up or be switched to), Suspend (existing), plan grant Pro/Enterprise/Free
 (existing, clearer label). Users page: "Blocked emails" list (block any address, unblock). Live 2026-10-18.
+
+## 2026-10-18 — Analytics: are the unknown guest rows spam or bots?
+> (asked via the analytics session) a few unknown guest rows in Visitor Logs — spam or bots? wants honest numbers
+
+Most rows were the owner and Google systems. Guest beacons from Google/Bing/AWS/Azure networks (mail link scanners,
+cloud headless browsers) are now dropped like bots (docs/ANALYTICS.md "Data-center networks"). Live 2026-10-18.
