@@ -37,7 +37,8 @@ const pricing: DeepPartial<Messages['pricing']> = {
     pro: {
       name: 'PDF NOVA Pro',
       eyebrow: 'Particuliers et Pro',
-      tagline: 'Outils d’IA avec une allocation mensuelle, conversions serveur plus grandes et aucune publicité.',
+      tagline:
+        'Outils d’IA avec une allocation mensuelle, conversions serveur plus grandes et aucune publicité.',
       highlights: [
         'Tout ce qui est inclus dans Gratuit',
         'Chat IA, résumés, guides d’étude et traduction de PDF',
@@ -160,7 +161,8 @@ const pricing: DeepPartial<Messages['pricing']> = {
     heroBadge: 'Outils essentiels gratuits • Pro disponible',
     heroIntro:
       'Utilisez gratuitement les outils du navigateur, dont l’OCR et PDF en Word. Pro ajoute des outils d’IA avec une allocation mensuelle, pour un petit prix mensuel ou un paiement unique à vie.',
-    proTagline: 'Outils d’IA avec une allocation mensuelle, conversions serveur plus grandes et aucune publicité.',
+    proTagline:
+      'Outils d’IA avec une allocation mensuelle, conversions serveur plus grandes et aucune publicité.',
     proBadge: 'Disponible',
     enterpriseTagline:
       'Pour un usage intensif de l’IA ; l’administration d’équipe et le SSO ne sont pas encore disponibles.',

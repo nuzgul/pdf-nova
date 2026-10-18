@@ -358,7 +358,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentSize: 'Gli allegati possono pesare fino a {size} MB.',
     serverBusy: 'Il server sta elaborando altri documenti in questo momento. Riprova tra un minuto.',
     outputTooLarge: 'Il file convertito è troppo grande. Prova con un documento più piccolo.',
-    captchaRequired: 'Completa il controllo di sicurezza, poi riprova. Se non compare, consenti challenges.cloudflare.com per questo sito o scrivi a support@pdf-nova.com.',
+    captchaRequired:
+      'Completa il controllo di sicurezza, poi riprova. Se non compare, consenti challenges.cloudflare.com per questo sito o scrivi a support@pdf-nova.com.',
     captchaFailed: 'Il controllo di sicurezza non è riuscito o è scaduto. Riprova.',
     supportTicketFull: 'Questo ticket ha raggiunto il limite di messaggi o allegati. Apri un nuovo ticket.',
   },

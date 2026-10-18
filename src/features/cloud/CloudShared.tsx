@@ -153,9 +153,7 @@ export function usePlanNotice(feature: FeatureKey | undefined) {
 export function AiAllowanceNote() {
   const { locale } = useI18n();
   const t = useWorkspaceMessages('cloud-shared', en).allowance;
-  const [allowance, setAllowance] = useState<{ used: number; limit: number; resetsAt: number } | null>(
-    null,
-  );
+  const [allowance, setAllowance] = useState<{ used: number; limit: number; resetsAt: number } | null>(null);
   useEffect(() => {
     let active = true;
     fetch(withBasePath('/api/account/me'), { credentials: 'same-origin', cache: 'no-store' })

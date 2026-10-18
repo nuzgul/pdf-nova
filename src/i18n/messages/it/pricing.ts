@@ -39,7 +39,8 @@ const pricing: DeepPartial<Messages['pricing']> = {
     pro: {
       name: 'PDF NOVA Pro',
       eyebrow: 'Individuale e Pro',
-      tagline: 'Strumenti IA con un’assegnazione mensile, conversioni sul server più grandi e nessuna pubblicità.',
+      tagline:
+        'Strumenti IA con un’assegnazione mensile, conversioni sul server più grandi e nessuna pubblicità.',
       highlights: [
         'Tutto ciò che è incluso in Free',
         'Chat IA, riepiloghi, guide di studio e traduzione di PDF',
@@ -57,7 +58,10 @@ const pricing: DeepPartial<Messages['pricing']> = {
       name: 'Enterprise',
       eyebrow: 'Team e area legale',
       tagline: 'Per un uso intensivo dell’IA; amministrazione del team e SSO non sono ancora disponibili.',
-      highlights: ['Tutto ciò che è incluso in Pro', '10 milioni di token IA al mese (circa 7.500 pagine di testo)'],
+      highlights: [
+        'Tutto ciò che è incluso in Pro',
+        '10 milioni di token IA al mese (circa 7.500 pagine di testo)',
+      ],
       badge: 'Team',
       contactSales: 'Contatta le vendite',
       soon: 'Enterprise in arrivo',
@@ -157,7 +161,8 @@ const pricing: DeepPartial<Messages['pricing']> = {
     heroBadge: 'Strumenti di base gratuiti • Pro disponibile',
     heroIntro:
       'Usa gratuitamente gli strumenti nel browser, inclusi OCR e PDF in Word. Pro aggiunge strumenti IA con un’assegnazione mensile, a un piccolo prezzo mensile o con un unico pagamento a vita.',
-    proTagline: 'Strumenti IA con un’assegnazione mensile, conversioni sul server più grandi e nessuna pubblicità.',
+    proTagline:
+      'Strumenti IA con un’assegnazione mensile, conversioni sul server più grandi e nessuna pubblicità.',
     proBadge: 'Disponibile',
     enterpriseTagline:
       'Per un uso intensivo dell’IA; amministrazione del team e SSO non sono ancora disponibili.',

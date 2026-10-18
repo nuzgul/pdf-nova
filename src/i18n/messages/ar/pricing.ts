@@ -56,7 +56,10 @@ const pricing: DeepPartial<Messages['pricing']> = {
       name: 'Enterprise',
       eyebrow: 'الفرق والشؤون القانونية',
       tagline: 'للاستخدام المكثف للذكاء الاصطناعي؛ إدارة الفرق وSSO غير متاحتين بعد.',
-      highlights: ['كل ما في Pro', '10 ملايين رمز (token) من الذكاء الاصطناعي شهريًا (نحو 7,500 صفحة من النص)'],
+      highlights: [
+        'كل ما في Pro',
+        '10 ملايين رمز (token) من الذكاء الاصطناعي شهريًا (نحو 7,500 صفحة من النص)',
+      ],
       badge: 'الفرق',
       contactSales: 'التواصل مع المبيعات',
       soon: 'Enterprise قريبًا',

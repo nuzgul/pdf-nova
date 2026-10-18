@@ -160,10 +160,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       // Owner's rule: at most four simultaneous sessions/devices per Enterprise user.
       maxSessions: 4,
     },
-    highlights: [
-      'Everything in Pro',
-      '10 million AI tokens a month (about 7,500 pages of text)',
-    ],
+    highlights: ['Everything in Pro', '10 million AI tokens a month (about 7,500 pages of text)'],
   },
 };
 

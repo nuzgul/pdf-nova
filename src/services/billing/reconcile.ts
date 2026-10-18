@@ -51,7 +51,8 @@ export async function reconcileBilling(deps: BillingDeps, now = Date.now()): Pro
     })) {
       const sub = ref(session.subscription);
       const pi = ref(session.payment_intent);
-      if (!session.metadata?.product || (sub ? knownSubs.has(sub) : pi ? knownPayments.has(pi) : true)) continue;
+      if (!session.metadata?.product || (sub ? knownSubs.has(sub) : pi ? knownPayments.has(pi) : true))
+        continue;
       checked++;
       try {
         const { result } = await syncCheckoutSession(deps, session.id);
@@ -117,9 +118,9 @@ function recordRun(db: DatabaseSync, r: ReconcileResult): void {
 export async function resyncUser(deps: BillingDeps, userId: string): Promise<string[]> {
   const { db, stripe } = deps;
   const out: string[] = [];
-  const customer = db.prepare('SELECT stripe_customer_id AS id FROM billing_customer WHERE user_id = ?').get(
-    userId,
-  ) as { id: string } | undefined;
+  const customer = db
+    .prepare('SELECT stripe_customer_id AS id FROM billing_customer WHERE user_id = ?')
+    .get(userId) as { id: string } | undefined;
   const ids = new Set(
     (db.prepare('SELECT id FROM billing_subscription WHERE user_id = ?').all(userId) as { id: string }[]).map(
       (r) => r.id,
@@ -136,8 +137,7 @@ export async function resyncUser(deps: BillingDeps, userId: string): Promise<str
 
 export function lastReconcile(db: DatabaseSync): ReconcileResult | null {
   const row = db.prepare('SELECT * FROM billing_reconcile ORDER BY at DESC LIMIT 1').get() as
-    | (Omit<ReconcileResult, 'detail'> & { detail: string })
-    | undefined;
+    (Omit<ReconcileResult, 'detail'> & { detail: string }) | undefined;
   return row ? { ...row, detail: row.detail ? row.detail.split('\n') : [] } : null;
 }
 

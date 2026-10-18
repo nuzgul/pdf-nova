@@ -37,7 +37,8 @@ const pricing: DeepPartial<Messages['pricing']> = {
     pro: {
       name: 'PDF NOVA Pro',
       eyebrow: 'Particulares y profesionales',
-      tagline: 'Herramientas de IA con una asignación mensual, conversiones en el servidor más grandes y sin anuncios.',
+      tagline:
+        'Herramientas de IA con una asignación mensual, conversiones en el servidor más grandes y sin anuncios.',
       highlights: [
         'Todo lo del plan Gratis',
         'Chat con IA, resúmenes, guías de estudio y traducción de PDF',
@@ -54,8 +55,12 @@ const pricing: DeepPartial<Messages['pricing']> = {
     enterprise: {
       name: 'Enterprise',
       eyebrow: 'Equipos y departamentos jurídicos',
-      tagline: 'Para un uso intensivo de la IA; la administración de equipos y el SSO aún no están disponibles.',
-      highlights: ['Todo lo del plan Pro', '10 millones de tokens de IA al mes (unas 7.500 páginas de texto)'],
+      tagline:
+        'Para un uso intensivo de la IA; la administración de equipos y el SSO aún no están disponibles.',
+      highlights: [
+        'Todo lo del plan Pro',
+        '10 millones de tokens de IA al mes (unas 7.500 páginas de texto)',
+      ],
       badge: 'Equipos',
       contactSales: 'Contactar con ventas',
       soon: 'Enterprise llegará pronto',
@@ -155,7 +160,8 @@ const pricing: DeepPartial<Messages['pricing']> = {
     heroBadge: 'Herramientas básicas gratis • Pro disponible',
     heroIntro:
       'Use gratis las herramientas del navegador, incluidos OCR y PDF a Word. Pro añade herramientas de IA con una asignación mensual, por un pequeño precio mensual o un único pago de por vida.',
-    proTagline: 'Herramientas de IA con una asignación mensual, conversiones en el servidor más grandes y sin anuncios.',
+    proTagline:
+      'Herramientas de IA con una asignación mensual, conversiones en el servidor más grandes y sin anuncios.',
     proBadge: 'Disponible',
     enterpriseTagline:
       'Para un uso intensivo de la IA; la administración de equipos y el SSO aún no están disponibles.',

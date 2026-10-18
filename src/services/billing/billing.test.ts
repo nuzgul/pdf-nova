@@ -37,11 +37,13 @@ function fakeStripe() {
     return structuredClone(value);
   };
   // list() results are async-iterated (auto-pagination), like the real SDK.
-  const list = (map: Map<string, Record<string, unknown>>) => (filter: Record<string, unknown> = {}) =>
-    (async function* () {
-      for (const value of map.values())
-        if (!filter.customer || value.customer === filter.customer) yield structuredClone(value);
-    })();
+  const list =
+    (map: Map<string, Record<string, unknown>>) =>
+    (filter: Record<string, unknown> = {}) =>
+      (async function* () {
+        for (const value of map.values())
+          if (!filter.customer || value.customer === filter.customer) yield structuredClone(value);
+      })();
   const stripe = {
     checkout: { sessions: { retrieve: get(state.sessions), list: list(state.sessions) } },
     subscriptions: { retrieve: get(state.subscriptions), list: list(state.subscriptions) },
@@ -373,9 +375,9 @@ describe('daily reconcile and Stripe mode', () => {
     vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_x');
     const { db, deps, state, add, plan } = await setup();
     const user = await add('resync@x.test');
-    db.prepare("INSERT INTO billing_customer (user_id, stripe_customer_id, created_at) VALUES (?, 'cus_1', 0)").run(
-      user,
-    );
+    db.prepare(
+      "INSERT INTO billing_customer (user_id, stripe_customer_id, created_at) VALUES (?, 'cus_1', 0)",
+    ).run(user);
     state.subscriptions.set('sub_new', sub('sub_new', 'active', 'price_ent'));
     const result = await resyncUser(deps, user);
     expect(plan(user)).toBe('enterprise');
