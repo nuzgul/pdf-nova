@@ -146,6 +146,42 @@ export function usePlanNotice(feature: FeatureKey | undefined) {
   };
 }
 
+/**
+ * For signed-in plans with AI: how much of this month's AI allowance is used (from /api/account/me).
+ * Read once when the tool opens; the server refuses the request itself when the allowance is used up.
+ */
+export function AiAllowanceNote() {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('cloud-shared', en).allowance;
+  const [allowance, setAllowance] = useState<{ used: number; limit: number; resetsAt: number } | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch(withBasePath('/api/account/me'), { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { aiAllowance?: typeof allowance } | null) => {
+        if (active && body?.aiAllowance?.limit) setAllowance(body.aiAllowance);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (!allowance) return null;
+  const date = new Date(allowance.resetsAt).toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+  const percent = Math.min(100, Math.round((allowance.used / allowance.limit) * 100));
+  return (
+    <p className="text-label-sm text-on-surface-variant">
+      {allowance.used >= allowance.limit
+        ? fmt(t.usedUp, { date })
+        : fmt(t.used, { percent: percent.toLocaleString(locale), date })}
+    </p>
+  );
+}
+
 export function UpgradeNotice({ message, signIn = false }: { message: string; signIn?: boolean }) {
   const t = useWorkspaceMessages('cloud-shared', en).upgrade;
   return (

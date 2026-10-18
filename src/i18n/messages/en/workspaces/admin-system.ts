@@ -43,6 +43,8 @@ const adminSystem = {
       'team.enable': 'Re-enable admin access',
       'team.remove': 'Remove from admin team',
       'billing.refund': 'Refund',
+      'billing.reconcile': 'Stripe check (run now)',
+      'billing.resync': 'Resync from Stripe',
       'content.save': 'Save content draft',
       'content.publish': 'Publish content',
       'support.reply': 'Reply to ticket',

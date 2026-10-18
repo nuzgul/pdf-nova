@@ -45,7 +45,7 @@ const adminAnalytics = {
   limit: {
     upgrade: 'Pro-only tool',
     fileSize: 'File over plan size',
-    aiDaily: 'Daily AI limit',
+    aiDaily: 'AI limit (daily cap or monthly allowance)',
   },
   /** Device types. */
   device: {

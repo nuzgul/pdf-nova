@@ -45,7 +45,7 @@ import {
   type AiSegment,
 } from '@/services/ai/types';
 import { postJson } from './api-client';
-import { UpgradeNotice, usePlanNotice, useUpgradeMessage } from './CloudShared';
+import { AiAllowanceNote, UpgradeNotice, usePlanNotice, useUpgradeMessage } from './CloudShared';
 
 interface Doc {
   id: string;
@@ -330,6 +330,7 @@ export default function AiWorkspace({ slug, name, accept, feature }: WorkspacePr
             )}
             {rejected && <ErrorNotice message={rejected} onDismiss={() => setRejected(null)} />}
             <p className="text-body-sm text-on-surface-variant">{t.documents.privacy}</p>
+            <AiAllowanceNote />
           </StudioPanel>
         </div>
 

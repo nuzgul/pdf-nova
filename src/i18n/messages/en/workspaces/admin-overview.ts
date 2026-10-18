@@ -134,6 +134,9 @@ const adminOverview = {
     intro: '{name} · user id {id}',
     signOutAll: 'Sign out everywhere',
     /** {count} is a number, {email} an address. */
+    resyncStripe: 'Resync from Stripe',
+    /** {email} is the account. */
+    resyncConfirm: 'Re-read the subscriptions of {email} from Stripe and recompute the plan?',
     signOutAllConfirm: {
       one: 'End all {count} active session of {email}?',
       other: 'End all {count} active sessions of {email}?',
@@ -185,8 +188,9 @@ const adminOverview = {
       /** {payments} is "3 payments"; {amount} is money; {status} a payment status (not translated). */
       payments: '{payments}, last {amount} {status}',
       paymentCount: { one: '{count} payment', other: '{count} payments' } as Plural,
-      aiPerDay: 'AI requests / day',
-      fairUse: 'Fair use',
+      aiMonth: 'AI tokens this month',
+      /** {used} and {limit} are numbers of tokens. */
+      aiMonthValue: '{used} of {limit}',
       fileSize: 'Server file size',
       /** {mb} is a number of megabytes. */
       fileSizeValue: '{mb} MB',

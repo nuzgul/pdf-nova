@@ -21,23 +21,29 @@ describe('pricing messages', () => {
 
   it('matrix limits come from the plan config, in the page language', () => {
     const rows = pricingMatrix(en.pricing, 'en');
-    const batch = cell(rows, en.pricing.matrix.processing.batch);
-    expect([batch.pro, batch.enterprise]).toEqual([
-      '100 files per job planned',
-      '1,000 files per job planned',
-    ]);
     const cloud = cell(rows, en.pricing.matrix.processing.cloudFile);
     expect([cloud.free, cloud.pro, cloud.enterprise]).toEqual([
       '50 MB per file',
-      '2 GB per file planned',
-      '10 GB per file planned',
+      '100 MB per file',
+      '100 MB per file',
     ]);
-    expect(cell(rows, en.pricing.matrix.storage.cloudStorage).enterprise).toBe('5 GB planned');
+    const ai = cell(rows, en.pricing.matrix.ai.allowance);
+    expect([ai.free, ai.pro, ai.enterprise]).toEqual([
+      false,
+      '2 million tokens (about 1,500 pages)',
+      '10 million tokens (about 7,500 pages)',
+    ]);
 
     const frRows = pricingMatrix(frPricing, 'fr');
-    const frBatch = cell(frRows, frPricing.matrix.processing.batch);
     // Thousands separator is a (narrow) no-break space in French.
-    expect(String(frBatch.enterprise).replace(/\s/g, ' ')).toBe('1 000 fichiers par lot (prévu)');
+    expect(String(cell(frRows, frPricing.matrix.ai.allowance).enterprise).replace(/\s/g, ' ')).toBe(
+      '10 millions de jetons (environ 7 500 pages)',
+    );
     expect(cell(frRows, frPricing.matrix.processing.cloudFile).free).toBe('50 Mo par fichier');
+  });
+
+  it('never advertises planned features', () => {
+    for (const id of PLAN_ORDER) expect(JSON.stringify(PLANS[id])).not.toMatch(/planned/i);
+    expect(JSON.stringify(pricingMatrix(en.pricing, 'en'))).not.toMatch(/planned/i);
   });
 });

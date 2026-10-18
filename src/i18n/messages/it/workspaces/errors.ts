@@ -218,6 +218,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     unsupportedLanguage: 'Lingua non supportata.',
     // The AI assistant is not set up on this site.
     aiNotConfigured: 'L’assistente IA non è configurato su questo sito.',
+    // You have used this month’s AI allowance. It renews on {date}.
+    aiAllowanceUsed: 'Hai usato l’assegnazione IA di questo mese. Si rinnova il {date}.',
     // This document is too long for the AI assistant in one go.
     aiTooLong: 'Questo documento è troppo lungo per l’assistente IA in una sola volta.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.
@@ -356,7 +358,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentSize: 'Gli allegati possono pesare fino a {size} MB.',
     serverBusy: 'Il server sta elaborando altri documenti in questo momento. Riprova tra un minuto.',
     outputTooLarge: 'Il file convertito è troppo grande. Prova con un documento più piccolo.',
-    captchaRequired: 'Completa il controllo di sicurezza, poi riprova. Se non compare, consenti challenges.cloudflare.com per questo sito o scrivi a support@pdf-nova.com.',
+    captchaRequired:
+      'Completa il controllo di sicurezza, poi riprova. Se non compare, consenti challenges.cloudflare.com per questo sito o scrivi a support@pdf-nova.com.',
     captchaFailed: 'Il controllo di sicurezza non è riuscito o è scaduto. Riprova.',
     supportTicketFull: 'Questo ticket ha raggiunto il limite di messaggi o allegati. Apri un nuovo ticket.',
   },

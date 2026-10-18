@@ -1,10 +1,12 @@
 import Stripe from 'stripe';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resolveAuthSettings } from '@/services/auth/config';
 import { openAuthDatabase } from '@/services/auth/database';
 import { createMigratedAuth } from '@/services/auth/instance';
 import { PRODUCTS, priceMatches, productForPrice } from './catalog';
 import { planSources, setGrant } from './entitlements';
+import { lastReconcile, reconcileBilling, resyncUser } from './reconcile';
+import { billingSummary } from './summary';
 import {
   alreadyProcessed,
   claimEvent,
@@ -34,9 +36,17 @@ function fakeStripe() {
     if (!value) throw new Error(`no such object ${id}`);
     return structuredClone(value);
   };
+  // list() results are async-iterated (auto-pagination), like the real SDK.
+  const list =
+    (map: Map<string, Record<string, unknown>>) =>
+    (filter: Record<string, unknown> = {}) =>
+      (async function* () {
+        for (const value of map.values())
+          if (!filter.customer || value.customer === filter.customer) yield structuredClone(value);
+      })();
   const stripe = {
-    checkout: { sessions: { retrieve: get(state.sessions) } },
-    subscriptions: { retrieve: get(state.subscriptions) },
+    checkout: { sessions: { retrieve: get(state.sessions), list: list(state.sessions) } },
+    subscriptions: { retrieve: get(state.subscriptions), list: list(state.subscriptions) },
     paymentIntents: { retrieve: get(state.paymentIntents) },
     invoices: { retrieve: get(state.invoices) },
   } as unknown as Stripe;
@@ -54,8 +64,10 @@ const sub = (id: string, status: string, price = 'price_pro', extra: Record<stri
   created: 1_790_000_000,
   metadata: {},
   items: {
-    data: [{ price: { id: price, unit_amount: 299, currency: 'usd' }, current_period_end: 1_793_000_000 }],
+    // Far in the future: a period that has ended no longer grants access (entitlements.ts PERIOD_GRACE_MS).
+    data: [{ price: { id: price, unit_amount: 299, currency: 'usd' }, current_period_end: 4_000_000_000 }],
   },
+  livemode: false,
   ...extra,
 });
 
@@ -289,6 +301,87 @@ describe('lifetime', () => {
     setGrant(db, user, 'pro', 'admin', 'goodwill');
     expect(plan(user)).toBe('pro');
     expect(planSources(db, user)).toMatchObject({ lifetime: false, grant: 'pro' });
+  });
+});
+
+describe('daily reconcile and Stripe mode', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  const session = (id: string, user: string, subscription: string) => ({
+    id,
+    mode: 'subscription',
+    client_reference_id: user,
+    customer: 'cus_1',
+    subscription,
+    invoice: null,
+    payment_status: 'paid',
+    status: 'complete',
+    metadata: { product: 'pro-monthly', userId: user },
+  });
+
+  it('adds a checkout whose webhook was lost, re-reads subscriptions and records the run', async () => {
+    vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_x');
+    const { db, deps, state, add, plan } = await setup();
+    const user = await add('lost@x.test');
+    state.subscriptions.set('sub_r', sub('sub_r', 'active'));
+    state.sessions.set('cs_r', session('cs_r', user, 'sub_r'));
+    // No webhook ever arrived: the account is still Free until the daily check.
+    expect(plan(user)).toBe('free');
+    const first = await reconcileBilling(deps);
+    expect(plan(user)).toBe('pro');
+    expect(first).toMatchObject({ mode: 'test', errors: 0 });
+    expect(first.changed).toBeGreaterThan(0);
+
+    // Canceled in Stripe, cancellation webhook lost too: the next check ends access.
+    state.subscriptions.set('sub_r', sub('sub_r', 'canceled', 'price_pro', { canceled_at: 1_793_000_000 }));
+    await reconcileBilling(deps);
+    expect(plan(user)).toBe('free');
+    expect(lastReconcile(db)).toMatchObject({ mode: 'test', errors: 0 });
+
+    // A subscription Stripe cannot find is reported as an error, not silently dropped.
+    db.prepare("UPDATE billing_subscription SET id = 'sub_gone' WHERE id = 'sub_r'").run();
+    expect((await reconcileBilling(deps)).errors).toBe(1);
+  });
+
+  it('counts only rows of the configured mode, and not a subscription whose period ended long ago', async () => {
+    vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_x');
+    const { db, deps, state, add } = await setup();
+    const user = await add('mode@x.test');
+    state.subscriptions.set('sub_m', sub('sub_m', 'active'));
+    await handleEvent(deps, event('customer.subscription.created', { id: 'sub_m' }));
+    // No account link from a checkout here, so link it like checkout would.
+    db.prepare("UPDATE billing_subscription SET user_id = ? WHERE id = 'sub_m'").run(user);
+    expect(planSources(db, user).subscription).toBe('pro');
+
+    // Live keys set: the test-mode subscription no longer grants anything.
+    vi.stubEnv('STRIPE_SECRET_KEY', 'sk_live_x');
+    expect(planSources(db, user).subscription).toBeNull();
+    expect(billingSummary(db, user).subscription).toBeNull();
+
+    // Back in test mode, but the stored period ended 4 days ago (missed renewal events): not counted.
+    vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_x');
+    const now = Date.now();
+    db.prepare("UPDATE billing_subscription SET current_period_end = ? WHERE id = 'sub_m'").run(
+      now - 4 * 86_400_000,
+    );
+    expect(planSources(db, user, now).subscription).toBeNull();
+    db.prepare("UPDATE billing_subscription SET current_period_end = ? WHERE id = 'sub_m'").run(
+      now - 2 * 86_400_000,
+    );
+    expect(planSources(db, user, now).subscription).toBe('pro');
+  });
+
+  it('resyncs one account from Stripe, including a subscription we never stored', async () => {
+    vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_x');
+    const { db, deps, state, add, plan } = await setup();
+    const user = await add('resync@x.test');
+    db.prepare(
+      "INSERT INTO billing_customer (user_id, stripe_customer_id, created_at) VALUES (?, 'cus_1', 0)",
+    ).run(user);
+    state.subscriptions.set('sub_new', sub('sub_new', 'active', 'price_ent'));
+    const result = await resyncUser(deps, user);
+    expect(plan(user)).toBe('enterprise');
+    expect(result[0]).toContain('plan free → enterprise');
   });
 });
 

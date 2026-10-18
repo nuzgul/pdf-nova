@@ -15,8 +15,19 @@ Owner (two screenshots: tools-page "Batch processing" promo card + homepage Brow
   (only the known local `i18n.spec.ts:48` hreflang). Browser: 1280/800/375 px, light + dark, ar RTL, CLS 0, no
   console errors, CTA → /pricing and privacy link → /privacy.
 
-**When the owner says proceed:** merge `origin/claude/inspiring-galileo-9g9wm8` (another session deployed pricing/home
-text changes on 2026-10-19), re-run checks, then deploy with the owner's OK.
+Merged with live `4c76456` (Pro AI allowance + billing deploy) after the checks; typecheck/lint/i18n/home e2e re-run.
+**When the owner says proceed:** deploy this branch with the owner's OK (memory file pdf-nova-web.md has the steps).
+
+## ▶ 2026-10-18 19:00 (Paris): PRODUCT / SECURITY / GROWTH AUDIT — REPORT ONLY, NOTHING CHANGED
+
+Owner request (full text: docs/history/owner-requests.md). Read-only audit of code `46a9b32` + public GETs of the
+live site. **Report: docs/audit/2026-10-18-product-security-growth-audit.md.** No P0. P1: Pro offer + AI budget,
+billing reliability (reconcile, livemode filter, webhook alerts), sign-in throttle lockout (M1), conversion
+slots held by slow uploads (M2), support-data retention/erasure (M3), truthful /api/health, Free cloud-size guard.
+(`/api/process` mentioned in the report was removed afterwards in `5114aa1`.)
+
+**When the owner says proceed:** ask which roadmap items to build (owner reviews first — rule of this request);
+recommended first: P1-1 (Pro offer + AI quotas) together with P1-2 (billing reliability).
 
 ## ▶ 2026-10-19 01:10 (Paris): ADSENSE AD UNITS CREATED + SAVED IN ADMIN (all Off) — waiting for Google review
 

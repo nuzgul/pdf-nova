@@ -7,7 +7,7 @@ import { readLimitedJson } from '@/services/api/body';
 import { withCapacity } from '@/services/api/capacity';
 import { assertAccountRateLimit, assertRateLimit } from '@/services/api/rate-limit';
 import { resolveRequester } from '@/services/api/subject';
-import { assertAiCap, assertToolOpen } from '@/services/admin/enforce';
+import { assertAiAllowance, assertAiCap, assertToolOpen } from '@/services/admin/enforce';
 import { trackUsage } from '@/services/admin/usage';
 
 export const runtime = 'nodejs';
@@ -30,6 +30,7 @@ export const POST = apiRoute('ai', async (request: Request) => {
   await assertToolOpen('translate-pdf', 'ai');
   if (userId) assertAccountRateLimit(userId, 'ai');
   await assertAiCap(userId);
+  await assertAiAllowance(subject, userId);
   const input = parseTranslateRequest(await readLimitedJson(request, MAX_BODY_BYTES, 'api.translateTooLong'));
   const result = await withCapacity('ai', () =>
     trackUsage({ kind: 'ai', tool: 'translate-pdf', userId, plan: subject.planId }, () =>

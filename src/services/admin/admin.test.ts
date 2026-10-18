@@ -3,7 +3,9 @@ import { resolveAuthSettings } from '@/services/auth/config';
 import { openAuthDatabase } from '@/services/auth/database';
 import { createMigratedAuth } from '@/services/auth/instance';
 import { listAudit, writeAudit } from './audit';
-import { blockedReason, underAiCap } from './enforce';
+import { allowanceUsedUp, blockedReason, underAiCap } from './enforce';
+import { aiTokensInMonth, monthBounds } from './usage';
+import { PLANS } from '@/lib/entitlements/plans';
 import { estimateCost, fillDays, usageMetrics, userMetrics } from './metrics';
 import { DEFAULT_SETTINGS, readSettings, validateSetting, writeSetting } from './settings';
 import { changeMember, grantRole, listMembers, TeamError } from './team';
@@ -85,6 +87,31 @@ describe('site settings', () => {
     expect(underAiCap(DEFAULT_SETTINGS, 199)).toBe(true);
     expect(underAiCap(DEFAULT_SETTINGS, 200)).toBe(false);
     expect(underAiCap({ ...DEFAULT_SETTINGS, aiDailyCapPerUser: null }, 10_000)).toBe(true);
+  });
+
+  it('counts AI tokens per calendar month (UTC) for the plan allowance', async () => {
+    const { db, add } = await setup();
+    const id = await add('ai@x.test');
+    const now = Date.UTC(2026, 9, 19, 12);
+    const { start, next } = monthBounds(now);
+    expect([start, next]).toEqual([Date.UTC(2026, 9, 1), Date.UTC(2026, 10, 1)]);
+    expect(monthBounds(Date.UTC(2026, 11, 31, 23)).next).toBe(Date.UTC(2027, 0, 1));
+    const insert = db.prepare(
+      `INSERT INTO usage_event (at, kind, tool, outcome, duration_ms, input_tokens, output_tokens, user_id)
+       VALUES (?, ?, 'ask-pdf', 'ok', 1, ?, ?, ?)`,
+    );
+    insert.run(start - 1, 'ai', 900_000, 0, id); // last month: not counted
+    insert.run(start, 'ai', 1_500_000, 400_000, id);
+    insert.run(now, 'convert', 5_000_000, 0, id); // not AI
+    insert.run(now, 'ai', 50_000, 50_000, 'someone-else');
+    expect(aiTokensInMonth(db, id, now)).toBe(1_900_000);
+    const pro = PLANS.pro.limits.aiMonthlyTokens;
+    expect(allowanceUsedUp({ used: 1_900_000, limit: pro, resetsAt: next })).toBe(false);
+    expect(allowanceUsedUp({ used: pro, limit: pro, resetsAt: next })).toBe(true);
+    expect(allowanceUsedUp(null)).toBe(false);
+    expect([PLANS.free.limits.aiMonthlyTokens, pro, PLANS.enterprise.limits.aiMonthlyTokens]).toEqual([
+      0, 2_000_000, 10_000_000,
+    ]);
   });
 });
 

@@ -180,16 +180,14 @@ export default async function AdminAi({ searchParams }: { searchParams: Promise<
           </Table>
         </Card>
         <Card title={t.ai.quotas.title}>
-          <Table head={[t.ai.quotas.head.plan, t.ai.quotas.head.requests]}>
+          <Table head={[t.ai.quotas.head.plan, t.ai.quotas.head.tokens]}>
             {PLAN_ORDER.map((p) => (
               <tr key={p}>
                 <Td>{t.plans[p]}</Td>
                 <Td>
-                  {PLANS[p].limits.aiDailyRequests === null
-                    ? t.ai.quotas.fairUse
-                    : PLANS[p].limits.aiDailyRequests === 0
-                      ? t.ai.quotas.noAi
-                      : f.num(PLANS[p].limits.aiDailyRequests)}
+                  {PLANS[p].limits.aiMonthlyTokens === 0
+                    ? t.ai.quotas.noAi
+                    : f.num(PLANS[p].limits.aiMonthlyTokens)}
                 </Td>
               </tr>
             ))}

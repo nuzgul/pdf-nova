@@ -20,6 +20,10 @@ const cloudShared: DeepPartial<WorkspaceMessages['cloud-shared']> = {
     required: 'Esta herramienta forma parte del plan {plan}.',
   },
   // {size} • uploaded only when you start
+  allowance: {
+    used: 'Asignación de IA: {percent} % usado este mes · se renueva el {date}',
+    usedUp: 'La asignación de IA de este mes se ha agotado · se renueva el {date}',
+  },
   fileSummary: '{size} • solo se sube cuando usted empieza',
   rejected: {
     // This file type is not supported by this tool.

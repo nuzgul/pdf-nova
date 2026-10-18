@@ -145,6 +145,8 @@ const errors = {
     unsupportedLanguage: 'Unsupported language.',
     /** AI tools. */
     aiNotConfigured: 'The AI assistant is not set up on this site.',
+    /** The plan's monthly AI allowance is used up. {date} is the renewal date (YYYY-MM-DD). */
+    aiAllowanceUsed: 'You have used this month’s AI allowance. It renews on {date}.',
     aiTooLong: 'This document is too long for the AI assistant in one go.',
     aiTooLongSplit:
       'This document is too long for the AI assistant in one go. Split it into smaller parts and try again.',
@@ -223,9 +225,11 @@ const errors = {
     supportAttachmentSize: 'Attachments can be up to {size} MB.',
     serverBusy: 'The server is busy with other documents right now. Please try again in a minute.',
     outputTooLarge: 'The converted file is too large. Please try a smaller document.',
-    captchaRequired: 'Please complete the security check, then try again. If it does not appear, allow content from challenges.cloudflare.com for this site, or email support@pdf-nova.com.',
+    captchaRequired:
+      'Please complete the security check, then try again. If it does not appear, allow content from challenges.cloudflare.com for this site, or email support@pdf-nova.com.',
     captchaFailed: 'The security check failed or expired. Please try it again.',
-    supportTicketFull: 'This ticket has reached its limit of messages or attachments. Please open a new ticket.',
+    supportTicketFull:
+      'This ticket has reached its limit of messages or attachments. Please open a new ticket.',
   },
 
   /** Link targets in the editor. Keep "https://" and the example address. */

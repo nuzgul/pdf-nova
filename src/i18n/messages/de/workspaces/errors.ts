@@ -225,6 +225,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     unsupportedLanguage: 'Nicht unterstützte Sprache.',
     // The AI assistant is not set up on this site.
     aiNotConfigured: 'Der KI-Assistent ist auf dieser Website nicht eingerichtet.',
+    // You have used this month’s AI allowance. It renews on {date}.
+    aiAllowanceUsed: 'Sie haben das KI-Kontingent dieses Monats aufgebraucht. Es erneuert sich am {date}.',
     // This document is too long for the AI assistant in one go.
     aiTooLong: 'Dieses Dokument ist zu lang, als dass der KI-Assistent es auf einmal verarbeiten könnte.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.
@@ -367,9 +369,11 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentSize: 'Anhänge dürfen bis zu {size} MB groß sein.',
     serverBusy: 'Der Server verarbeitet gerade andere Dokumente. Bitte versuche es in einer Minute erneut.',
     outputTooLarge: 'Die konvertierte Datei ist zu groß. Bitte versuche es mit einem kleineren Dokument.',
-    captchaRequired: 'Bitte schließe die Sicherheitsprüfung ab und versuche es erneut. Wenn sie nicht erscheint, erlaube challenges.cloudflare.com für diese Website oder schreibe an support@pdf-nova.com.',
+    captchaRequired:
+      'Bitte schließe die Sicherheitsprüfung ab und versuche es erneut. Wenn sie nicht erscheint, erlaube challenges.cloudflare.com für diese Website oder schreibe an support@pdf-nova.com.',
     captchaFailed: 'Die Sicherheitsprüfung ist fehlgeschlagen oder abgelaufen. Bitte versuche es erneut.',
-    supportTicketFull: 'Dieses Ticket hat sein Limit an Nachrichten oder Anhängen erreicht. Bitte eröffne ein neues Ticket.',
+    supportTicketFull:
+      'Dieses Ticket hat sein Limit an Nachrichten oder Anhängen erreicht. Bitte eröffne ein neues Ticket.',
   },
   links: {
     // Use a web address starting with https://

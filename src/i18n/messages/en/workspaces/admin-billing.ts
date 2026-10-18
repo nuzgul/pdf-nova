@@ -112,6 +112,27 @@ const adminBilling = {
     /** {amount} formatted price of one month. */
     perMonth: '{amount}/mo',
   },
+  /** Billing health card (services/admin/billing.ts billingHealth, services/billing/reconcile.ts). */
+  health: {
+    title: 'Billing health',
+    intro:
+      'Checked against Stripe every day after 03:00 UTC: missed checkouts are added, every subscription is re-read and every plan recomputed. Only rows of the current mode (test or live) count.',
+    webhookErrors: 'Webhook errors (24 h)',
+    stuck: 'Deliveries stuck',
+    mismatches: 'Plan mismatches',
+    pastDue: 'Past due',
+    lastRun: 'Last Stripe check',
+    never: 'Not run yet',
+    /** {date} is a date and time; {checked}, {changed}, {errors} are numbers. */
+    lastRunValue: '{date}: {checked} checked, {changed} changed, {errors} errors',
+    runNow: 'Run Stripe check now',
+    runConfirm: 'Re-read all subscriptions from Stripe and recompute every plan now?',
+    /** {email} is an account; {plan} and {expected} are plan ids. */
+    mismatch: '{email}: stored {plan}, billing gives {expected}',
+    /** {email} is an account, {product} a product id, {date} a date. */
+    pastDueRow: '{email}: {product}, since {date}',
+    details: 'Changes and errors of the last check',
+  },
   events: {
     title: 'Webhook deliveries (latest)',
     head: ['Received', 'Event', 'Result'],

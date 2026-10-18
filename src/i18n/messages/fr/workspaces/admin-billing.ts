@@ -221,6 +221,23 @@ const adminBilling: DeepPartial<WorkspaceMessages['admin-billing']> = {
     // {amount}/mo
     perMonth: '{amount}/mois',
   },
+  health: {
+    title: 'Santé de la facturation',
+    intro:
+      'Vérifiée auprès de Stripe chaque jour après 03:00 UTC : les paiements manqués sont ajoutés, chaque abonnement est relu et chaque formule recalculée. Seules les lignes du mode actuel (test ou réel) comptent.',
+    webhookErrors: 'Erreurs de webhook (24 h)',
+    stuck: 'Livraisons bloquées',
+    mismatches: 'Formules incohérentes',
+    pastDue: 'En retard de paiement',
+    lastRun: 'Dernière vérification Stripe',
+    never: 'Pas encore lancée',
+    lastRunValue: '{date} : {checked} vérifiés, {changed} modifiés, {errors} erreurs',
+    runNow: 'Lancer la vérification Stripe',
+    runConfirm: 'Relire tous les abonnements depuis Stripe et recalculer toutes les formules maintenant ?',
+    mismatch: '{email} : enregistré {plan}, la facturation donne {expected}',
+    pastDueRow: '{email} : {product}, depuis le {date}',
+    details: 'Modifications et erreurs de la dernière vérification',
+  },
   events: {
     // Webhook deliveries (latest)
     title: 'Envois de webhooks (derniers)',

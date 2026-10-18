@@ -128,15 +128,12 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       head: {
         // Plan
         plan: 'Formule',
-        // AI requests per day
-        requests: 'Requêtes IA par jour',
+        // AI tokens per month
+        tokens: 'Jetons IA par mois',
       },
-      // Fair use
-      fairUse: 'Usage raisonnable',
       // No AI (Pro feature)
       noAi: 'Pas d’IA (fonction Pro)',
-      // Plan quotas are part of the plan catalogue (code). The fair-use cap below applies to every signed-in account on top of it, enforced by /api/ai on the server.
-      note: 'Les quotas des formules font partie du catalogue des formules (code). Le plafond d’usage raisonnable ci-dessous s’y ajoute pour chaque compte connecté, appliqué par /api/ai côté serveur.',
+      note: 'L’allocation d’IA mensuelle (jetons lus + écrits, renouvelée le 1er, UTC) fait partie du catalogue des formules (code). Le plafond d’usage raisonnable ci-dessous s’y ajoute pour chaque compte connecté. Les deux sont appliqués par /api/ai côté serveur.',
       // Save cap
       saveCap: 'Enregistrer le plafond',
       // Fair-use cap: AI requests per account per day (empty = none)
