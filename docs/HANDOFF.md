@@ -1,5 +1,30 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-18 00:45 (Paris): ADMIN DASHBOARD IN ENGLISH, FRENCH AND ARABIC — LIVE
+
+Owner: "admin page will follow the website language and add also french and arabic and switch". Details:
+docs/I18N.md "Admin dashboard (en / fr / ar)".
+
+- URLs: `/admin…` English, `/fr/admin…` French, `/ar/admin…` Arabic (RTL). `/es|de|it/admin…` → **307 to `/admin…`**
+  (query kept; `src/proxy.ts`). Header switch en/fr/ar keeps the page and the query string. Signed-out → sign-in in
+  the same language with `next=/fr/admin` etc. Permission checks, 2FA gate, noindex, ExcludeThisBrowser unchanged.
+- Text: workspace namespaces `admin` (shell, nav, roles, table/pager/chart) + `admin-overview/-billing/-ops/
+  -content/-support/-analytics/-system` + `admin-errors` (every /api/admin error has a key `admin.*`; English text
+  identical). Only en/fr/ar have admin files (extract/check skip es/de/it; unit test requires fr+ar complete).
+  `getAdminText()` gives `t`, `a`, `f` (Intl formatters: numbers, %, dates in UTC, USD, ms, countries, plurals).
+  Tool names come from the localized registry; health checks, revenue periods, device names are ids translated
+  in the page. Data stays as stored (ticket subjects, audit summaries, Stripe statuses, ids, content texts).
+- Tests: typecheck, lint, knip (only the old groq exports) clean; unit 1121 pass; e2e admin, admin-audit, analytics
+  5/5 + account 16/17 (account:724 known failure); a temporary scan of every fr/ar admin page found no UI English
+  left (only data/proper names) and no horizontal scroll at 375 px.
+- **Deployed 22:40 UTC** (`67337f7` + docs merges): backups `/root/pdf-nova-code-before-admin-i18n-20261017-223703.tgz`,
+  image `pdf-nova-app:before-admin-i18n-20261017-223703`, DB `/root/auth-before-admin-i18n-20261017-223703.sqlite`
+  (integrity ok). Server tree = live branch before upload (only HANDOFF differed), no deleted files. Live: pages 200,
+  /fr/admin and /ar/admin → localized sign-in, /de/admin/visitors?x=1 → /admin/visitors?x=1. Signed-in views not
+  checked live (needs the owner's 2FA) — owner: open /fr/admin and /ar/admin once.
+- Rollback: `sudo docker tag pdf-nova-app:before-admin-i18n-20261017-223703 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app` (no data change in this release).
+
 ## ▶ 2026-10-17 23:45 (Paris): ANALYTICS RESET TO ZERO (owner request)
 
 Owner: "delete all visitores count for now and page views". Emptied `visitor_day`, `analytics_daily`, `visitor_log`,
