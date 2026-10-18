@@ -2158,3 +2158,10 @@ en/fr/ar switch in the admin header (keeps page + filters). Every module, API er
 
 Built on branch `claude/pdf-nova-lang-theme-subs-b3b5dc` (restore tag `restore/before-lang-theme-subs-20261017`).
 Stripe billing already existed (2026-10-17 morning); only small gaps fixed. Not deployed.
+
+## 2026-10-18 — Admin: delete account, block email/account, make Pro / not Pro
+> add to admin option which can delete user account and block mail or account or can turn acount not pro or make account pro
+
+User page: Delete account (Super Admin, reason, refused for admins/yourself/renewing Stripe subscription), Block email
+(account suspended + address can't sign up or be switched to), Suspend (existing), plan grant Pro/Enterprise/Free
+(existing, clearer label). Users page: "Blocked emails" list (block any address, unblock). Live 2026-10-18.

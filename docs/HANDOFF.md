@@ -1,5 +1,30 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-18 03:15 (Paris): ADMIN — DELETE ACCOUNT, BLOCK EMAIL, MAKE PRO / FREE — LIVE
+
+Owner: "add to admin option which can delete user account and block mail or account or can turn acount not pro or make
+account pro".
+
+- **Delete account** (user page, new permission `users.delete` = Super Admin only): reason required, audited
+  `user.delete`; refused for yourself, admin team members (remove from the team first) and while a Stripe subscription
+  still renews (`hasRunningSubscription`; cancel it in Stripe first). Same deletion as self-service (Better Auth internal
+  adapter: user, sessions, sign-in methods); payments/tickets stay with user_id NULL. Then back to the Users list.
+- **Block email** (`users.suspend`): table `blocked_email` (src/services/admin/blocklist.ts). A blocked address cannot
+  sign up (email: auth before-hook `EMAIL_BLOCKED`; social: user-create hook) nor be the target of `/change-email`; the
+  account using it is suspended. Unblock lifts the block only. User page button + "Blocked emails" card on /admin/users
+  (block any address, unblock). Sign-in/sign-up forms now show `emailBlocked` / `accountSuspended` in 6 languages.
+- **Block account** = Suspend (existing). **Make Pro / Free** = existing plan grant (Super Admin), now titled "Plan: make
+  Pro / Enterprise or back to Free" with a hint that Free removes only the free grant (a paid subscription keeps its plan).
+- Texts en/fr/ar (admin-overview, admin-errors, admin-system audit labels). Tests: unit 1135 pass (blocklist + delete
+  tests), e2e admin/admin-audit 3/3 (block → sign-up 403 → delete → unblock), analytics passes alone (load flake in a
+  full run), account:725 known failure.
+- **Deployed 01:12 UTC** (merged with the language/theme/emails release `8b167bf` first; server tree matched it):
+  backups `/root/pdf-nova-code-before-admin-delete-20261018-011031.tgz`, image `pdf-nova-app:before-admin-delete-20261018-011031`, DB
+  `/root/auth-before-admin-delete-20261018-011031.sqlite` (integrity ok). Live: pages 200, admin → sign-in, blocklist API 403
+  without Origin / 401 signed out, `blocked_email` table created. Not tried live on a real account (needs the owner).
+- Rollback: `sudo docker tag pdf-nova-app:before-admin-delete-20261018-011031 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app` (the new table is harmless to the old code).
+
 ## ▶ 2026-10-18 02:50 (Paris): BROWSER LANGUAGE + SYSTEM THEME + EMAILS IN 6 LANGUAGES — LIVE (`8b167bf`)
 
 Owner: "merge … and deploy with the usual backups". Merged into `claude/inspiring-galileo-9g9wm8` together with the
