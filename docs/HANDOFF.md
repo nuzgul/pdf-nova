@@ -1,5 +1,16 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-18 19:00 (Paris): PRODUCT / SECURITY / GROWTH AUDIT — REPORT ONLY, NOTHING CHANGED
+
+Owner request (full text: docs/history/owner-requests.md). Read-only audit of code `46a9b32` + public GETs of the
+live site. **Report: docs/audit/2026-10-18-product-security-growth-audit.md.** No P0. P1: Pro offer + AI budget,
+billing reliability (reconcile, livemode filter, webhook alerts), sign-in throttle lockout (M1), conversion
+slots held by slow uploads (M2), support-data retention/erasure (M3), truthful /api/health, Free cloud-size guard.
+(`/api/process` mentioned in the report was removed afterwards in `5114aa1`.)
+
+**When the owner says proceed:** ask which roadmap items to build (owner reviews first — rule of this request);
+recommended first: P1-1 (Pro offer + AI quotas) together with P1-2 (billing reliability).
+
 ## ▶ 2026-10-18 17:45 (Paris): SECURITY HARDENING — LIVE (`cdc4945`, deployed 03:33 UTC)
 
 Deployed 2026-10-18 03:33 UTC (the deploying session was cut off before writing this; checked and documented at

@@ -2173,3 +2173,13 @@ Deactivated tool: server-rendered message in 6 languages, APIs refuse. Live 2026
 
 Branch `claude/pdf-nova-security-hardening-474126`, restore tag `restore/before-security-hardening-20261018`.
 Full report and status per finding: docs/SECURITY.md.
+
+## 2026-10-18 — Expert product audit, security review & growth strategy
+
+> "PDF-NOVA.COM — EXPERT PRODUCT AUDIT, SECURITY REVIEW & GROWTH STRATEGY": evidence-based audit of tools, UX,
+> admin dashboard (as a SaaS operator), OWASP Top 10 / ASVS security review, competitors (iLovePDF, Smallpdf,
+> Adobe, PDF24), existing-tool improvements, business model, SEO; prioritised P0–P3 roadmap with top-5 lists and
+> the single best first step. Inspect only — no changes until the owner has reviewed the findings.
+
+Read-only. Report: docs/audit/2026-10-18-product-security-growth-audit.md (branch
+`claude/pdf-nova-audit-strategy-254478`). No P0; first build = Pro offer + AI budget, with billing reliability.
