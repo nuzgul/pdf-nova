@@ -74,8 +74,6 @@ const home: DeepPartial<Messages['home']> = {
   },
   workflows: {
     eyebrow: 'Parcours documentaires // 5 points de départ',
-    titleLine1: 'Parcours documentaires conçus // 5',
-    titleLine2: 'chaînes de travail ciblées',
     intro:
       'Un chemin concret du fichier source au document final. Ouvrez chaque étape quand vous en avez besoin ; les outils compatibles partagent votre PDF actif. Ce sont des parcours guidés, pas des traitements par lots automatiques.',
     start: 'Commencer le parcours',

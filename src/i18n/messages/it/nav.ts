@@ -73,8 +73,8 @@ const nav: DeepPartial<Messages['nav']> = {
   },
   // Primary
   primary: 'Principale',
-  // Try {brand}
-  tryBrand: 'Prova {brand}',
+  // Try Premium
+  tryPremium: 'Prova Premium',
   sections: {
     // Popular tools
     popularTools: 'Strumenti più usati',

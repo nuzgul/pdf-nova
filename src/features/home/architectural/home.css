@@ -257,6 +257,12 @@
   background: color-mix(in srgb, var(--color-surface-container-low) 87%, transparent);
   overflow: hidden;
 }
+/* The section's only heading is its eyebrow: keep the eyebrow look over `.nova-home h2`. */
+.nova-home .nh-workflows h2.nh-eyebrow {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+}
 .nh-workflow-compass {
   width: 420px;
   height: 420px;
@@ -529,13 +535,59 @@
   background: var(--color-surface-container);
   border: 1px solid color-mix(in srgb, var(--color-outline-variant) 38%, transparent);
 }
-.nh-comparison-dark {
-  background: #121114;
+/* Browser Runtime card: same family as the tools page "Batch processing" promo (vermilion → charcoal), but
+   darker so long body text stays readable. Fixed colors: the card is dark in both themes. */
+.nh-comparison .nh-comparison-dark {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
   color: #fbf9f6;
-  box-shadow: 0 6px 12px #1b1c1a20;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(201 32 29 / 0.38), transparent 60%),
+    linear-gradient(140deg, #6e0a12 0%, #3d1218 42%, #1f1b1f 72%, #151316 100%);
+  border: 1px solid rgb(255 218 213 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 10px 24px rgb(27 28 26 / 0.18);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.nh-comparison .nh-comparison-dark:hover {
+  border-color: rgb(255 218 213 / 0.24);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 12px 28px rgb(110 10 18 / 0.22);
 }
 .nh-comparison-dark .nh-eyebrow {
   color: #ffdad5;
+}
+.nh-comparison-dark .nh-pipe {
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 218 213 / 0.28);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.nh-comparison-dark li > svg {
+  color: #ffb4a9;
+}
+.nh-comparison-dark li p {
+  opacity: 0.82;
+}
+.nh-comparison .nh-comparison-dark > a {
+  border-top-color: rgb(255 218 213 / 0.16);
+  color: #ffdad5;
+  transition: color 0.2s ease;
+}
+.nh-comparison .nh-comparison-dark > a:hover {
+  color: #fff;
+}
+.nh-comparison-dark > a svg {
+  transition: transform 0.2s ease;
+}
+.nh-comparison-dark > a:hover svg {
+  transform: translateX(3px); /* the icon's own rtl scale(-1) flips this in Arabic */
 }
 .nh-comparison h3 {
   margin-top: 20px;
@@ -772,9 +824,6 @@
   .nh-stages p {
     font-size: 11px;
   }
-  .nh-desktop-break {
-    display: none;
-  }
   .nh-card-grid {
     grid-template-columns: 1fr;
   }
@@ -812,9 +861,9 @@
   display: none;
 }
 
-/* Dark theme: lift the obsidian panels off the obsidian page. */
-:root[data-theme='dark'] .nh-comparison-dark {
-  background: #1f1d22;
+/* Dark theme: a lighter rim separates the card from the obsidian page. */
+:root[data-theme='dark'] .nh-comparison .nh-comparison-dark {
+  border-color: rgb(255 218 213 / 0.2);
 }
 .nh-footer-contact {
   display: flex;

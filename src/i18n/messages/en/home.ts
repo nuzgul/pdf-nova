@@ -88,9 +88,6 @@ const home = {
   },
   workflows: {
     eyebrow: 'Document workflow suites // 5 starting points',
-    /** H2 on two lines. */
-    titleLine1: 'Engineered Document Workflows // 5',
-    titleLine2: 'Purposeful Pipelines',
     intro:
       'A practical route from source file to finished document. Open each stage as needed; compatible tools share your active PDF. These are guided workflows, not automatic batch jobs.',
     start: 'Start workflow',

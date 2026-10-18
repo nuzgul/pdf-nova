@@ -152,10 +152,6 @@ const home: DeepPartial<Messages['home']> = {
   workflows: {
     // Document workflow suites // 5 starting points
     eyebrow: 'مجموعات سير عمل المستندات // 5 نقاط انطلاق',
-    // Engineered Document Workflows // 5
-    titleLine1: 'سير عمل مستندات مصمَّم بعناية // 5',
-    // Purposeful Pipelines
-    titleLine2: 'مسارات هادفة',
     // A practical route from source file to finished document. Open each stage as needed; compatible tools share your active PDF. These are guided workflows, not automatic batch jobs.
     intro:
       'مسار عملي من الملف المصدر إلى المستند النهائي. افتح كل مرحلة عند الحاجة؛ وتتشارك الأدوات المتوافقة ملف PDF النشط الخاص بك. هذه مسارات عمل موجَّهة وليست مهام دفعية تلقائية.',
