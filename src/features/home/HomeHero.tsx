@@ -32,7 +32,9 @@ export async function HomeHero() {
         </p>
         <h1 className="mb-5 max-w-4xl text-headline-xl-mobile tracking-tight text-on-surface sm:text-headline-xl lg:text-[54px] lg:leading-[62px]">
           {/* Brand in the H1 so "PDF NOVA" searches match the homepage's main heading. */}
-          <span className="mb-3 block text-title-sm tracking-[0.2em] text-primary uppercase">{siteConfig.name}</span>
+          <span className="mb-3 block text-title-sm tracking-[0.2em] text-primary uppercase">
+            {siteConfig.name}
+          </span>
           {h.titleLine1} <br className="hidden sm:inline" />
           <span className="text-primary-container">{h.titleLine2}</span>
         </h1>
@@ -69,7 +71,7 @@ export async function HomeHero() {
           </li>
         </ul>
 
-        <PromoVideo label={h.previewNote} />
+        <PromoVideo locale={locale} label={h.previewNote} />
         <p className="nh-promo-note text-body-sm text-on-surface-variant">{h.previewNote}</p>
       </div>
     </section>

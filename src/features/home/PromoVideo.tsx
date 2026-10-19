@@ -2,13 +2,15 @@
 
 import { useEffect, useRef } from 'react';
 import { withBasePath } from '@/config/base-path';
+import type { Locale } from '@/i18n/config';
 
 /**
  * The 30-second promo under the hero: a real session in the editor, recorded in the browser
- * (marketing/promo-video). Silent, looping, decorative (the caption under it carries the meaning).
- * Phones get the vertical edition. Visitors who prefer reduced motion see the poster frame only.
+ * (marketing/promo-video), with the captions in the page's language. Silent, looping, decorative (the caption
+ * under it carries the meaning). Phones get the vertical edition. Visitors who prefer reduced motion see the
+ * poster frame only.
  */
-export function PromoVideo({ label }: { label: string }) {
+export function PromoVideo({ locale, label }: { locale: Locale; label: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = ref.current;
@@ -22,9 +24,12 @@ export function PromoVideo({ label }: { label: string }) {
     reduce.addEventListener('change', apply);
     return () => reduce.removeEventListener('change', apply);
   }, []);
+  const file = (edition: '16x9' | '9x16', ext: 'mp4' | 'jpg') =>
+    withBasePath(`/videos/pdf-nova-promo-${edition}-${locale}${ext === 'jpg' ? '-poster.jpg' : '.mp4'}`);
   return (
     <div className="nh-promo-video">
       <video
+        key={locale}
         ref={ref}
         autoPlay
         muted
@@ -33,14 +38,10 @@ export function PromoVideo({ label }: { label: string }) {
         preload="metadata"
         disablePictureInPicture
         aria-label={label}
-        poster={withBasePath('/videos/pdf-nova-promo-16x9-poster.jpg')}
+        poster={file('16x9', 'jpg')}
       >
-        <source
-          src={withBasePath('/videos/pdf-nova-promo-9x16.mp4')}
-          type="video/mp4"
-          media="(max-width: 640px)"
-        />
-        <source src={withBasePath('/videos/pdf-nova-promo-16x9.mp4')} type="video/mp4" />
+        <source src={file('9x16', 'mp4')} type="video/mp4" media="(max-width: 640px)" />
+        <source src={file('16x9', 'mp4')} type="video/mp4" />
       </video>
     </div>
   );
