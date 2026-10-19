@@ -32,6 +32,17 @@ vermilion button with a light rim), the section is back on the page background. 
 (no stale files, build EXIT=0); backups image `pdf-nova-app:before-flagship-20261019-140215`, code
 `/root/pdf-nova-code-before-flagship-20261019-140215.tgz` (no DB change). Live checked in a real browser.
 
+Owner: "i wanna same exact first video u gave in all 6 languages … implement each video in its language" → `70c5053`:
+`compose.py --lang xx` renders the same cut with translated captions (fr/es/de/it/ar; Arabic shaped with
+arabic-reshaper + python-bidi in Noto Sans Arabic; long lines shrink to fit); masters `marketing/promo-video/out/
+PDF_NOVA_Promo_30s_{1920x1080,1080x1920}_<lang>.mp4`; web editions `public/videos/pdf-nova-promo-{16x9,9x16}-<locale>.mp4`
++ posters via `marketing/promo-video/encode-web.sh` (33 MB total); `PromoVideo.tsx` takes the page locale. Deployed
+2026-10-19 14:56 UTC (4 stale un-suffixed video files deleted on the server; build EXIT=0). Backups image
+`pdf-nova-app:before-langvideo-20261019-145109`, code `/root/pdf-nova-code-before-langvideo-20261019-145109.tgz`.
+Live: /, /fr, /es, /de, /it, /ar 200; every `/videos/pdf-nova-promo-16x9-<locale>.mp4` 206; /ar page references the
+`-ar` sources. Gotcha: never launch two renders of the same output file (a lost `$VAR` in a background subshell
+started a second run → corrupt 16:9 masters, re-rendered).
+
 **When the owner says proceed:** nothing left for this task. Masters: `marketing/promo-video/out/` (entry below).
 
 ## ▶ 2026-10-19 (Paris): 30-SECOND PROMO VIDEO — DONE (branch `claude/pdf-nova-promo-video-b3768b`)
