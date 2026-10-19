@@ -291,63 +291,6 @@
   border-radius: 2px;
   white-space: nowrap;
 }
-/* Instruments catalog: the same vermilion → charcoal band as the Browser Runtime card (fixed colors in both
-   themes). Tool cards keep their own surfaces on top of it. */
-.nh-instruments {
-  isolation: isolate;
-  color: #fbf9f6;
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgb(201 32 29 / 0.38), transparent 60%),
-    linear-gradient(140deg, #6e0a12 0%, #3d1218 42%, #1f1b1f 72%, #151316 100%);
-  border-top: 1px solid rgb(255 218 213 / 0.12);
-  border-bottom: 1px solid rgb(255 218 213 / 0.12);
-  padding-block: 64px;
-}
-.nh-instruments .nh-catalog-compass {
-  opacity: 0.1;
-  color: #ffdad5;
-}
-.nh-instruments .nh-catalog-top .nh-eyebrow,
-.nh-instruments .nh-all-tools {
-  color: #ffdad5;
-}
-/* Cards keep the page's own text colors on their surfaces. */
-.nh-instruments .nh-tool-card {
-  color: var(--color-on-surface);
-}
-.nh-instruments .nh-tool-card .nh-eyebrow {
-  color: var(--color-primary);
-}
-.nh-instruments .nh-catalog-top h2,
-.nh-instruments .nh-group-title h3 {
-  color: #fbf9f6;
-}
-.nh-instruments .nh-catalog-top p:not(.nh-eyebrow) {
-  color: rgb(251 249 246 / 0.78);
-}
-.nh-instruments .nh-group-title > span {
-  color: rgb(255 218 213 / 0.6);
-}
-.nh-instruments .nh-filters button {
-  color: #fbf9f6;
-  background: rgb(255 255 255 / 0.08);
-  border-color: rgb(255 218 213 / 0.22);
-}
-.nh-instruments .nh-filters button:hover {
-  background: rgb(255 255 255 / 0.14);
-}
-.nh-instruments .nh-filters button[aria-pressed='true'] {
-  background: var(--color-primary-container);
-  border-color: #ffb4a9;
-}
-.nh-instruments .nh-tool-card {
-  background: var(--color-surface-container-lowest);
-  border-color: color-mix(in srgb, var(--color-outline-variant) 60%, transparent);
-  box-shadow: 0 8px 20px rgb(0 0 0 / 0.22);
-}
-.nh-instruments .nh-flagship {
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);
-}
 .nh-catalog-compass {
   inset-inline-end: -80px;
   top: 160px;
@@ -449,6 +392,44 @@
 .nh-flagship h4 {
   font-size: 23px;
   margin-top: 12px;
+}
+/* Flagship card: the same vermilion → charcoal band as the Browser Runtime card (fixed colors in both themes). */
+.nh-tool-card.nh-flagship {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fbf9f6;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(201 32 29 / 0.38), transparent 60%),
+    linear-gradient(140deg, #6e0a12 0%, #3d1218 42%, #1f1b1f 72%, #151316 100%);
+  border-color: rgb(255 218 213 / 0.18);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 10px 24px rgb(27 28 26 / 0.18);
+}
+.nh-flagship .nh-eyebrow {
+  color: #ffdad5;
+}
+.nh-flagship h4 {
+  color: #fbf9f6;
+}
+.nh-tool-card.nh-flagship p:not(.nh-eyebrow) {
+  color: rgb(251 249 246 / 0.82);
+}
+.nh-flagship .nh-tool-detail {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 218 213 / 0.18);
+  border-radius: 4px;
+  color: #ffdad5;
+}
+.nh-flagship .nh-card-bottom > span {
+  color: rgb(255 218 213 / 0.7);
+}
+.nh-flagship .nh-button {
+  border: 1px solid rgb(255 180 169 / 0.6);
+}
+:root[data-theme='dark'] .nh-tool-card.nh-flagship {
+  border-color: rgb(255 218 213 / 0.26);
 }
 .nh-tool-detail {
   display: flex;
