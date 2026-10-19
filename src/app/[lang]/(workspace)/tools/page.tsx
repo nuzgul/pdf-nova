@@ -194,7 +194,7 @@ export default async function ToolsPage() {
                         {fmt(d.categoryCount, { count: inCategory.length })}
                       </span>
                     </div>
-                    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                       {inCategory.map((tool) => (
                         <li
                           key={tool.slug}
@@ -203,12 +203,7 @@ export default async function ToolsPage() {
                           data-tier={toolTier(tool)}
                           data-search={searchText(tool, english.require(tool.slug))}
                         >
-                          <ToolCard
-                            tool={tool}
-                            available={isToolAvailable(tool)}
-                            variant="compact"
-                            className="w-full"
-                          />
+                          <ToolCard tool={tool} available={isToolAvailable(tool)} className="w-full" />
                         </li>
                       ))}
                     </ul>

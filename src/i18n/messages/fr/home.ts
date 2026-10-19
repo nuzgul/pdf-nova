@@ -72,69 +72,6 @@ const home: DeepPartial<Messages['home']> = {
     explore: 'Découvrir',
     allTools: 'Découvrir les {count} outils de l’annuaire',
   },
-  workflows: {
-    eyebrow: 'Parcours documentaires // 5 points de départ',
-    intro:
-      'Un chemin concret du fichier source au document final. Ouvrez chaque étape quand vous en avez besoin ; les outils compatibles partagent votre PDF actif. Ce sont des parcours guidés, pas des traitements par lots automatiques.',
-    start: 'Commencer le parcours',
-    stage: 'Étape {number}',
-    localTool: 'Outil local',
-    providerRequired: 'Prestataire requis',
-    openTool: 'Ouvrir l’outil',
-    viewAvailability: 'Voir la disponibilité',
-    items: [
-      {
-        name: 'Juridique et assainissement de documents',
-        tag: 'Relire / Caviarder / Protéger',
-        notes: [
-          'Relisez le texte et marquez les zones à modifier.',
-          'Supprimez définitivement le contenu marqué en reconstruisant les pages concernées.',
-          'Supprimez les informations et métadonnées du document prises en charge.',
-          'Enregistrez une copie protégée par mot de passe, avec chiffrement AES-256.',
-        ],
-      },
-      {
-        name: 'Assemblage de plans et dossiers d’architecture',
-        tag: 'Planches PDF / Mise en page',
-        notes: [
-          'Rassemblez vos planches PDF existantes en un seul document.',
-          'Réorganisez, faites pivoter et supprimez les pages de votre jeu de plans.',
-          'Rognez les marges des pages avec des réglages visuels.',
-          'Adaptez le document assemblé au format de page choisi.',
-        ],
-      },
-      {
-        name: 'Rapports financiers et extraction de texte',
-        tag: 'Rapports / Numérisations / Documents',
-        notes: [
-          'Numérisez vos relevés papier ou importez des photos existantes.',
-          'Reconnaissez le texte imprimé dans six langues prises en charge.',
-          'Extrayez le texte sélectionnable en texte brut ou en Markdown.',
-          'Reconstituez un document Word modifiable à partir du contenu du PDF.',
-        ],
-      },
-      {
-        name: 'Formulaires, signatures et partage sécurisé',
-        tag: 'AcroForms / Signatures simples',
-        notes: [
-          'Ajoutez des champs de texte, des cases à cocher, des listes déroulantes et des boutons radio.',
-          'Remplissez les champs, puis gardez-les modifiables ou aplatissez-les.',
-          'Dessinez, tapez ou réutilisez une image de signature enregistrée.',
-          'Chiffrez le PDF final avant de le partager vous-même.',
-        ],
-      },
-      {
-        name: 'Recherche et analyse de documents',
-        tag: 'Texte / Comparaison / Options IA',
-        notes: [
-          'Rendez les pages numérisées interrogeables avant de les relire.',
-          'Lisez et exportez la couche de texte existante du document.',
-          'Comparez le texte extrait de deux versions d’un document.',
-          'Les résumés par IA nécessitent un prestataire configuré et un accès visiteur.',
-        ],
-      },
-    ],
-  },
   security: {
     eyebrow: 'Architecture documentaire // Confidentialité et performances',
     title: 'Une façon plus légère de travailler vos PDF.',

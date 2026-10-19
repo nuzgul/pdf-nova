@@ -114,17 +114,6 @@
 .nova-home .nh-eyebrow + h2 {
   margin-top: 8px;
 }
-.nh-tag {
-  background: var(--color-surface-container);
-  padding: 3px 7px;
-  border: 1px solid color-mix(in srgb, var(--color-outline-variant) 25%, transparent);
-  border-radius: 3px;
-  font:
-    400 10px/1.5 var(--font-heading),
-    sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
 .nh-button {
   display: inline-flex;
   justify-content: center;
@@ -253,59 +242,10 @@
 .nova-home [data-upload-variant='architectural'] > div > ul {
   display: none;
 }
-.nh-workflows {
-  background: color-mix(in srgb, var(--color-surface-container-low) 87%, transparent);
-  overflow: hidden;
-}
-/* The section's only heading is its eyebrow: keep the eyebrow look over `.nova-home h2`. */
-.nova-home .nh-workflows h2.nh-eyebrow {
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.08em;
-}
-.nh-workflow-compass {
-  width: 420px;
-  height: 420px;
-  top: -12px;
-  inset-inline-end: -140px;
-  opacity: 0.18;
-}
 .nh-section-intro {
   color: var(--color-on-surface-variant);
   max-width: 680px;
   margin-top: 12px !important;
-}
-.nh-workflow-list {
-  display: grid;
-  gap: 20px;
-  margin-top: 28px;
-}
-.nh-workflow {
-  background: var(--color-surface-container-lowest);
-  border: 1px solid color-mix(in srgb, var(--color-outline-variant) 44%, transparent);
-  padding: 20px;
-  border-radius: 5px;
-  box-shadow: 0 2px 4px #1b1c1a08;
-}
-.nh-workflow-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-.nh-workflow-heading > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.nh-workflow-heading h3 {
-  font-size: 21px;
-}
-.nh-workflow-heading .nh-button {
-  font-size: 11px;
-  padding: 7px 10px;
 }
 .nh-pipe {
   display: inline-block;
@@ -315,57 +255,6 @@
   padding: 4px 6px;
   border-radius: 2px;
   white-space: nowrap;
-}
-.nh-stages {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-}
-.nh-stages li {
-  min-width: 0;
-  background: var(--color-surface-container-low);
-  border-inline-start: 2px solid var(--color-outline-variant);
-  box-shadow:
-    rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
-    rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-}
-.nh-stages li > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font: 8px var(--font-heading);
-  color: var(--color-outline);
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-.nh-stages li > div span:last-child {
-  color: var(--color-primary);
-}
-.nh-stages li > a:not(.nh-stage-open) {
-  font: 500 14px var(--font-heading);
-}
-.nh-stages p {
-  color: var(--color-on-surface-variant);
-  font-size: 12px;
-  line-height: 1.65;
-  padding: 9px 0 18px;
-}
-.nh-stage-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 10px;
-  margin-top: auto;
-  color: var(--color-primary);
-}
-.nh-stage-open svg {
-  width: 12px;
 }
 .nh-catalog-compass {
   inset-inline-end: -80px;
@@ -709,18 +598,6 @@
     align-self: flex-start;
     max-width: 100%;
   }
-  .nh-workflow-heading h3 {
-    font-size: 18px;
-  }
-  .nh-workflow-heading .nh-tag {
-    display: none;
-  }
-  .nh-stages {
-    gap: 8px;
-  }
-  .nh-stages li {
-    padding: 12px;
-  }
 }
 @media (max-width: 800px) {
   .nh-container {
@@ -742,9 +619,6 @@
   }
   .nh-section {
     padding-block: 36px;
-  }
-  .nh-stages {
-    grid-template-columns: 1fr 1fr;
   }
   .nh-card-grid {
     grid-template-columns: 1fr 1fr;
@@ -787,42 +661,6 @@
   }
   .nh-panel-heading .nh-eyebrow {
     font-size: 9px;
-  }
-  .nh-workflow {
-    padding: 14px;
-  }
-  .nh-workflow-heading {
-    align-items: flex-start;
-  }
-  .nh-workflow-heading > div {
-    gap: 7px;
-  }
-  .nh-workflow-heading h3 {
-    font-size: 16px;
-    width: 100%;
-  }
-  .nh-workflow-heading .nh-button {
-    font-size: 9px;
-    padding: 7px;
-  }
-  .nh-workflow-heading .nh-button svg {
-    width: 12px;
-  }
-  .nh-stages {
-    gap: 8px;
-  }
-  .nh-stages li {
-    padding: 10px;
-  }
-  .nh-stages li > div {
-    flex-direction: column;
-    gap: 5px;
-  }
-  .nh-stages li > a:not(.nh-stage-open) {
-    font-size: 12px;
-  }
-  .nh-stages p {
-    font-size: 11px;
   }
   .nh-card-grid {
     grid-template-columns: 1fr;

@@ -6,7 +6,7 @@ test('Stitch homepage keeps real workflows, filters, search and upload handoff',
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Everything you need for PDFs. In one place.',
   );
-  await expect(page.locator('.nh-workflow')).toHaveCount(5);
+  await expect(page.locator('#workflows')).toHaveCount(0);
   await expect(page.getByText(/Purposeful Pipelines/)).toHaveCount(0);
   await expect(page.getByRole('banner').getByRole('link', { name: 'Try Premium' })).toHaveAttribute(
     'href',

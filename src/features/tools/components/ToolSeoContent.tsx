@@ -165,15 +165,10 @@ export async function ToolSeoContent({
           <h2 id="related-heading" className="mb-4 text-headline-sm text-on-surface">
             {t.relatedTitle}
           </h2>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {related.map((r) => (
               <li key={r.slug} className="flex">
-                <ToolCard
-                  tool={r}
-                  available={availability[r.slug] ?? false}
-                  variant="compact"
-                  className="w-full"
-                />
+                <ToolCard tool={r} available={availability[r.slug] ?? false} className="w-full" />
               </li>
             ))}
           </ul>
