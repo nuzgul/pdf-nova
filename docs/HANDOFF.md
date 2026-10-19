@@ -31,6 +31,29 @@ start; the lift cover captures drags). No site code changed; nothing deployed.
 
 **When the owner says proceed:** nothing left — the videos are on this branch (not pushed). Re-render:
 `python marketing/promo-video/compose.py <cap> out.mp4` after re-recording with `record-editor.cjs` / `record-tools.cjs`.
+## ▶ 2026-10-19 13:30 (Paris): SEO PHASE 1 (indexing audit + brand/editor SEO) — LIVE (`a0b0eba`)
+
+Owner: long "Complete SEO Strategy" brief (docs/history/owner-requests.md). Branch `claude/gracious-gagarin-f419df`
+(on live `4d93857`), commit `0531b87`. Full results: **docs/PDF_NOVA_SEO_STRATEGY_AND_RESULTS.md**.
+- Audit: no technical blocker (330 sitemap URLs: 200, self-canonical, index). Site absent from Google because the
+  domain is 5 days old, has **no Search Console property** and no links; "novaPDF" owns the brand SERP.
+- Code: brand line "PDF NOVA" in the homepage H1; Organization/WebSite `alternateName` + ImageObject logo;
+  `/pdf-editor` title/description + "Is PDF Editor free?" FAQ (6 languages); FR: "Modifier un PDF en ligne" moved
+  from /fr/edit-pdf to /fr/pdf-editor (cannibalisation fix).
+- Tests: typecheck, lint, unit 1187/8 skipped, i18n 1082/1082, production build + rendered HTML checked. No e2e run.
+- Stopped at ~88 % weekly usage (owner limit 95 %).
+
+Owner: "Yes, merge the SEO changes into the live branch and deploy them". Live branch fast-forwarded to `a0b0eba`,
+deployed 2026-10-19 ~12:05 UTC (no stale server files; build EXIT=0). Backups: image
+`pdf-nova-app:before-seo-20261019-115922`, code `/root/pdf-nova-code-before-seo-20261019-115922.tgz`, DB
+`/root/auth-before-seo-20261019-115922.sqlite` (integrity ok). Live: /, /fr, /ar, /pdf-editor, /fr/pdf-editor,
+/fr/edit-pdf, /edit-pdf, /tools, /merge-pdf, /pricing, robots, sitemap (330 URLs), /api/health 200 (database ok);
+brand H1, alternateName, new en/fr titles and free FAQ present. Rollback: `sudo docker tag
+pdf-nova-app:before-seo-20261019-115922 pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app`.
+
+**When the owner says proceed:** (1) done. (2) Owner does
+Search Console steps in the strategy doc §3 (DNS TXT at OVH). (3) Then build Admin → SEO Search Console integration
++ technical monitor (strategy doc §8 medium term), then guides + About page.
 
 ## ▶ 2026-10-19 10:10 (Paris): NEW TOOL "ADD HEADER & FOOTER" (/add-header-footer) — LIVE (`cf9d539`)
 

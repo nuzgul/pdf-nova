@@ -13,11 +13,11 @@ const tools: ToolDictionary['tools'] = {
     // Open Editor
     cta: 'Ouvrir l’éditeur',
     seo: {
-      // Online PDF Editor — Annotate, Add Text & Sign
-      title: 'Éditeur PDF en ligne — Annoter, ajouter du texte, signer',
-      // A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.
+      // Free Online PDF Editor — Edit PDF, Add Text & Sign
+      title: 'Modifier un PDF en ligne gratuitement — Éditeur PDF',
+      // Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.
       description:
-        'Éditeur PDF dans votre navigateur : texte, images, formes, surlignages, commentaires, liens, signatures. Miniatures, zoom, annulation, sans installation.',
+        'Modifiez un PDF en ligne gratuitement : texte existant, ajout de texte, images, formes, surlignages, signatures. Dans le navigateur, sans installation.',
       // Online PDF Editor
       h1: 'Éditeur PDF en ligne',
       // Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, then download the edited PDF — all on your device.
@@ -65,6 +65,12 @@ const tools: ToolDictionary['tools'] = {
         // Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.
         a: 'Oui. Cliquez sur un texte pour modifier tout son paragraphe. Votre nouveau texte utilise la police du PDF lorsqu’elle contient tous les caractères, sinon une police équivalente ou la plus proche disponible (l’éditeur indique laquelle). À l’enregistrement, le texte d’origine est supprimé de la page ; lorsque ce n’est pas sûr (par exemple un texte dans un objet de page partagé), il est recouvert à la place et reste dans le fichier en dessous, et l’éditeur vous le signale.',
       },
+      {
+        // Is PDF Editor free?
+        q: 'L’éditeur PDF est-il gratuit ?',
+        // Yes. PDF Editor is free to use without an account and does not add a watermark to your file.
+        a: 'Oui. L’éditeur PDF est gratuit, sans compte, et n’ajoute aucun filigrane à votre fichier.',
+      },
     ],
   },
   'edit-pdf': {
@@ -77,7 +83,7 @@ const tools: ToolDictionary['tools'] = {
     cta: 'Lancer l’éditeur',
     seo: {
       // Edit PDF Text Online — Change Words & Fonts
-      title: 'Modifier un PDF en ligne — Changer mots et polices',
+      title: 'Modifier le texte d’un PDF en ligne — Mots et polices',
       // Fix typos, update dates, names and prices in a PDF. Click text to edit the whole paragraph, drag it to move it, add new text, and adjust font, size and colour. Runs in your browser.
       description:
         'Corrigez fautes, dates, noms et prix dans un PDF. Cliquez pour modifier un paragraphe, déplacez-le, ajoutez du texte, ajustez police, taille et couleur.',

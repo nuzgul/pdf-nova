@@ -13,9 +13,9 @@ const tools: ToolDictionary['tools'] = {
     // Open Editor
     cta: 'Apri l’editor',
     seo: {
-      // Online PDF Editor — Annotate, Add Text & Sign
+      // Free Online PDF Editor — Edit PDF, Add Text & Sign
       title: 'Editor PDF online — Annota, aggiungi testo e firma',
-      // A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.
+      // Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.
       description:
         'Un editor PDF completo nel browser: testo, immagini, forme, evidenziazioni, commenti, link e firme. Miniature, zoom e annulla — niente da installare.',
       // Online PDF Editor
@@ -64,6 +64,12 @@ const tools: ToolDictionary['tools'] = {
         q: 'Posso modificare il testo già presente in un PDF?',
         // Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.
         a: 'Sì. Clicca sul testo per modificare l’intero paragrafo. Il nuovo testo usa il font del PDF quando contiene tutti i caratteri, altrimenti un font corrispondente o il più simile disponibile (l’editor indica quale). Al salvataggio il testo originale viene rimosso dalla pagina; dove ciò non è sicuro (ad esempio testo all’interno di un oggetto di pagina condiviso) viene invece coperto e resta nel file sotto la copertura, e l’editor te lo segnala.',
+      },
+      {
+        // Is PDF Editor free?
+        q: 'L’editor PDF è gratuito?',
+        // Yes. PDF Editor is free to use without an account and does not add a watermark to your file.
+        a: 'Sì. L’editor PDF è gratuito, senza account, e non aggiunge filigrane al tuo file.',
       },
     ],
   },

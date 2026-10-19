@@ -10,9 +10,9 @@ const tools: Record<string, ToolText> = {
     summary: 'Full workspace to annotate, add text, images, shapes and signatures.',
     cta: 'Open Editor',
     seo: {
-      title: 'Online PDF Editor — Annotate, Add Text & Sign',
+      title: 'Free Online PDF Editor — Edit PDF, Add Text & Sign',
       description:
-        'A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.',
+        'Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.',
       h1: 'Online PDF Editor',
       intro:
         'Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, then download the edited PDF — all on your device.',
@@ -44,6 +44,10 @@ const tools: Record<string, ToolText> = {
       {
         q: 'Can I edit the existing text in a PDF?',
         a: 'Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.',
+      },
+      {
+        q: 'Is PDF Editor free?',
+        a: 'Yes. PDF Editor is free to use without an account and does not add a watermark to your file.',
       },
     ],
   },

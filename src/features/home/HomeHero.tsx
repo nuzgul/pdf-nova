@@ -1,5 +1,6 @@
 import { Icon } from '@/components/icons/Icon';
 import { ICON_PATHS } from '@/components/icons/icon-map';
+import { siteConfig } from '@/config/site';
 import { TOOLS } from '@/features/tools/registry';
 import { QuickStartDropzone } from '@/features/tools/components/QuickStartDropzone';
 import { quickStartSuggestions } from '@/features/tools/quick-start';
@@ -30,6 +31,8 @@ export async function HomeHero() {
           <span className="text-section-header tracking-wider text-on-surface uppercase">{h.eyebrow}</span>
         </p>
         <h1 className="mb-5 max-w-4xl text-headline-xl-mobile tracking-tight text-on-surface sm:text-headline-xl lg:text-[54px] lg:leading-[62px]">
+          {/* Brand in the H1 so "PDF NOVA" searches match the homepage's main heading. */}
+          <span className="mb-3 block text-title-sm tracking-[0.2em] text-primary uppercase">{siteConfig.name}</span>
           {h.titleLine1} <br className="hidden sm:inline" />
           <span className="text-primary-container">{h.titleLine2}</span>
         </h1>
