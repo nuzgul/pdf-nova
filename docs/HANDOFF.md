@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-19 04:55 (Paris): NEW TOOL "ADD HEADER & FOOTER" (/add-header-footer) — ON BRANCH, NOT DEPLOYED
+## ▶ 2026-10-19 10:10 (Paris): NEW TOOL "ADD HEADER & FOOTER" (/add-header-footer) — LIVE (`cf9d539`)
 
 Owner: "add header adn footer tool". Branch `claude/header-footer-tool-322bc5` (on live branch `07ede11`).
 - New registry entry `add-header-footer` (Edit category, icon `view_agenda`, free, local) reusing the
@@ -9,9 +9,23 @@ Owner: "add header adn footer tool". Branch `claude/header-footer-tool-322bc5` (
 - Tool text (SEO, how-to, benefits, FAQ) in all 6 languages; homepage footer link "Add header & footer" now points
   to /add-header-footer. Sitemap/tools directory pick it up from the registry.
 - Tests: typecheck, lint, i18n (tools 1080/1080), unit 1187 pass / 8 skipped. Browser (dev :3117): page loads,
-  "Report" preset preview shows "Page 1 of 3" + date, export works; /fr and /ar titles translated. e2e not run.
+  "Report" preset preview shows "Page 1 of 3" + date, export works; /fr and /ar titles translated.
+- e2e: new `convert-stamp.spec.ts` test (Report preset → download `doc_header_footer.pdf`, 3 pages, pdf.js finds
+  "Page 2 of 3"); removed a stale "Close Document" click from the page-numbers/watermark test (tools open empty).
+  convert-stamp, seo, workspace, document-session, home, i18n, tools, ads: all pass except the known local
+  `i18n.spec.ts:48` hreflang.
 
-**When the owner says proceed:** merge into `claude/inspiring-galileo-9g9wm8` and deploy (usual steps below).
+Owner: "Yes, merge the Add Header & Footer tool into the live branch and deploy it to pdf-nova.com." Fast-forwarded
+the live branch to `cf9d539` (merged with `f52c83b`), deployed 2026-10-19 08:05 UTC (no stale server files; build
+EXIT=0). Backups: image `pdf-nova-app:before-headerfooter-20261019-080343`, code
+`/root/pdf-nova-code-before-headerfooter-20261019-080343.tgz`, DB `/root/auth-before-headerfooter-20261019-080343.sqlite`
+(integrity ok). Live: /, /tools, /add-header-footer (en/fr/ar), /add-page-numbers, /pricing, /api/health 200
+(database ok); sitemap lists it; homepage footer link → /add-header-footer; /fr tool in the browser: mode switch
+hidden, preset preview, export "Votre fichier est prêt". Rollback: `sudo docker tag
+pdf-nova-app:before-headerfooter-20261019-080343 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+
+**When the owner says proceed:** nothing left for this task.
 
 ## ▶ 2026-10-19 02:50 (Paris): TOOL TILES WITH (i) INFO + HOMEPAGE WORKFLOWS SECTION REMOVED — LIVE (`07ede11`)
 
