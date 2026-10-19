@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-19 02:00 (Paris): HOME RUNTIME CARD + "TRY PREMIUM" HEADER CTA + WORKFLOWS H2 REMOVED — ON BRANCH, NOT DEPLOYED
+## ▶ 2026-10-19 02:30 (Paris): HOME RUNTIME CARD + "TRY PREMIUM" HEADER CTA + WORKFLOWS H2 REMOVED — LIVE (`ff06508`)
 
 Owner (two screenshots: tools-page "Batch processing" promo card + homepage Browser Runtime panel). Branch
 `claude/vigilant-kalam-6f1268` (based on live `0f59675`), commit `0ac6df3`.
@@ -16,7 +16,14 @@ Owner (two screenshots: tools-page "Batch processing" promo card + homepage Brow
   console errors, CTA → /pricing and privacy link → /privacy.
 
 Merged with live `4c76456` (Pro AI allowance + billing deploy) after the checks; typecheck/lint/i18n/home e2e re-run.
-**When the owner says proceed:** deploy this branch with the owner's OK (memory file pdf-nova-web.md has the steps).
+Owner OK ("Yes, merge the homepage redesign into the live branch and deploy it to pdf-nova.com"): merged into
+`claude/inspiring-galileo-9g9wm8` = `ff06508`, deployed 2026-10-19 00:10 UTC (no stale server files; build EXIT=0).
+Backups: image `pdf-nova-app:before-homeredesign-20261019-000949`, code
+`/root/pdf-nova-code-before-homeredesign-20261019-000949.tgz`. Live: /, /ar, /fr, /pricing, /privacy, /api/health 200
+(status ok); en + ar at desktop and 375 px (no overflow, CLS 0, no console errors); "Try Premium" → /pricing,
+privacy link → /privacy; old H2 gone. Rollback: `sudo docker tag pdf-nova-app:before-homeredesign-20261019-000949
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app`.
+**When the owner says proceed:** nothing left for this task.
 
 ## ▶ 2026-10-19 01:50 (Paris): PRO OFFER + MONTHLY AI ALLOWANCE + BILLING RELIABILITY — LIVE (`4c76456`)
 
