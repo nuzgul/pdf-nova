@@ -153,10 +153,6 @@ const home: DeepPartial<Messages['home']> = {
   workflows: {
     // Document workflow suites // 5 starting points
     eyebrow: 'Suite di flussi di lavoro documentali // 5 punti di partenza',
-    // Engineered Document Workflows // 5
-    titleLine1: 'Flussi di lavoro documentali progettati // 5',
-    // Purposeful Pipelines
-    titleLine2: 'Processi mirati',
     // A practical route from source file to finished document. Open each stage as needed; compatible tools share your active PDF. These are guided workflows, not automatic batch jobs.
     intro:
       'Un percorso pratico dal file di partenza al documento finito. Apri ogni fase quando serve; gli strumenti compatibili condividono il tuo PDF attivo. Sono flussi di lavoro guidati, non operazioni batch automatiche.',

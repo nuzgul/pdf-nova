@@ -7,6 +7,15 @@ test('Stitch homepage keeps real workflows, filters, search and upload handoff',
     'Everything you need for PDFs. In one place.',
   );
   await expect(page.locator('.nh-workflow')).toHaveCount(5);
+  await expect(page.getByText(/Purposeful Pipelines/)).toHaveCount(0);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Try Premium' })).toHaveAttribute(
+    'href',
+    '/pricing',
+  );
+  await expect(page.getByRole('link', { name: /Read our privacy approach/i })).toHaveAttribute(
+    'href',
+    '/privacy',
+  );
   await expect(page.locator('.nh-tool-card:visible')).toHaveCount(7);
   await page
     .getByRole('group', { name: 'Filter tools' })

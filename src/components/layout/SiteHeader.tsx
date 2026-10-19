@@ -53,13 +53,13 @@ export async function SiteHeader({ showSearch = false }: { showSearch?: boolean 
             {items.dashboard}
           </Link>
           <Link
-            href="/tools"
+            href="/pricing"
             className={buttonClasses({
               size: 'sm',
-              className: 'px-4 text-label-md font-medium whitespace-nowrap shadow-sm',
+              className: 'premium-cta px-4 text-label-md font-medium whitespace-nowrap',
             })}
           >
-            {fmt(m.nav.tryBrand, { brand: siteConfig.name })}
+            {m.nav.tryPremium}
           </Link>
           <AccountMenu className="hidden sm:block" />
           <MobileNavDrawer

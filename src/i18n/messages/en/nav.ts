@@ -44,8 +44,8 @@ const nav = {
   },
   /** aria-label of the header's main navigation. */
   primary: 'Primary',
-  /** Header button that opens the tools directory. {brand} = PDF NOVA. */
-  tryBrand: 'Try {brand}',
+  /** Header button that opens the pricing page (Pro plans). */
+  tryPremium: 'Try Premium',
   /** Section headings in the mobile drawer and the app sidebar. */
   sections: {
     popularTools: 'Popular tools',

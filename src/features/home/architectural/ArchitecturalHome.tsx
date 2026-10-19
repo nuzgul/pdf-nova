@@ -225,11 +225,7 @@ export async function ArchitecturalHome() {
         <section id="workflows" className="nh-workflows nh-section">
           <Geometry className="nh-workflow-compass" />
           <div className="nh-container nh-relative">
-            <p className="nh-eyebrow">{h.workflows.eyebrow}</p>
-            <h2>
-              {h.workflows.titleLine1}
-              <br className="nh-desktop-break" /> {h.workflows.titleLine2}
-            </h2>
+            <h2 className="nh-eyebrow">{h.workflows.eyebrow}</h2>
             <p className="nh-section-intro">{h.workflows.intro}</p>
             <div className="nh-workflow-list">
               {h.workflows.items.map((w, i) => (

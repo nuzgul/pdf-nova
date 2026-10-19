@@ -2199,6 +2199,15 @@ AdSense review still pending. Created the 4 display ad units, saved them in Admi
 AdSense auto ads off (owner OK). Consent message waits for approval; payment details are owner-only.
 See docs/HANDOFF.md top.
 
+## 2026-10-19 — Homepage Runtime card restyle, "Try Premium" header CTA, remove workflows heading
+
+> (Two screenshots: the tools page "Batch processing" promo card and the homepage Browser Runtime section.)
+> Restyle the "PDF NOVA Browser Runtime" section like the rounded promo card (dark burgundy / muted red / charcoal
+> gradient, subtle border, restrained hover), relabel the header "Try PDF Nova" button to "Try Premium" pointing to
+> the premium/upgrade route with a light CSS-only animation (reduced-motion safe), and remove the homepage heading
+> "Engineered Document Workflows // 5 Purposeful Pipelines".
+
+Branch `claude/vigilant-kalam-6f1268`, not deployed. See docs/HANDOFF.md top.
 ## 2026-10-19 — Audit P1-3 … P1-7 (sign-in lockout, conversion slots, retention, health, cloud size)
 
 > Task from the audit session: implement the remaining P1 items (M1, M2, M3, P1-6, P1-7) of
