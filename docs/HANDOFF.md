@@ -1,5 +1,22 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-19 13:30 (Paris): SEO PHASE 1 (indexing audit + brand/editor SEO) — COMMITTED, NOT DEPLOYED
+
+Owner: long "Complete SEO Strategy" brief (docs/history/owner-requests.md). Branch `claude/gracious-gagarin-f419df`
+(on live `4d93857`), commit `0531b87`. Full results: **docs/PDF_NOVA_SEO_STRATEGY_AND_RESULTS.md**.
+- Audit: no technical blocker (330 sitemap URLs: 200, self-canonical, index). Site absent from Google because the
+  domain is 5 days old, has **no Search Console property** and no links; "novaPDF" owns the brand SERP.
+- Code: brand line "PDF NOVA" in the homepage H1; Organization/WebSite `alternateName` + ImageObject logo;
+  `/pdf-editor` title/description + "Is PDF Editor free?" FAQ (6 languages); FR: "Modifier un PDF en ligne" moved
+  from /fr/edit-pdf to /fr/pdf-editor (cannibalisation fix).
+- Tests: typecheck, lint, unit 1187/8 skipped, i18n 1082/1082, production build + rendered HTML checked. No e2e run.
+- Stopped at ~88 % weekly usage (owner limit 95 %).
+
+**When the owner says proceed:** (1) owner approval → merge into `claude/inspiring-galileo-9g9wm8` and deploy as
+usual (backup image/code first); verify /, /fr, /pdf-editor, /fr/pdf-editor, /fr/edit-pdf, sitemap. (2) Owner does
+Search Console steps in the strategy doc §3 (DNS TXT at OVH). (3) Then build Admin → SEO Search Console integration
++ technical monitor (strategy doc §8 medium term), then guides + About page.
+
 ## ▶ 2026-10-19 10:10 (Paris): NEW TOOL "ADD HEADER & FOOTER" (/add-header-footer) — LIVE (`cf9d539`)
 
 Owner: "add header adn footer tool". Branch `claude/header-footer-tool-322bc5` (on live branch `07ede11`).

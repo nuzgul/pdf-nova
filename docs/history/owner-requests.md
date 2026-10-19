@@ -2231,3 +2231,11 @@ Branch `claude/vigilant-kalam-6f1268`. See docs/HANDOFF.md top.
 > "add header adn footer tool"
 
 Branch `claude/header-footer-tool-322bc5`. See docs/HANDOFF.md top.
+
+## 2026-10-19 — Complete SEO strategy, Google rankings & SEO Admin
+
+> "PDF NOVA — Complete SEO Strategy, Google Rankings & Advanced SEO Admin … BEGIN NOW WITH PHASE 1: GOOGLE INDEXING
+> AND PDF NOVA BRAND DISCOVERABILITY." (long brief: P0 indexing + Search Console + brand SEO; P1 keyword map, editor
+> en/fr, tool pages, content; P2 Search Console Admin integration, monitoring, CWV; strategy doc required)
+
+Branch `claude/gracious-gagarin-f419df`. See docs/PDF_NOVA_SEO_STRATEGY_AND_RESULTS.md and docs/HANDOFF.md top.
