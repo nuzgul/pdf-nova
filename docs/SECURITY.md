@@ -113,10 +113,12 @@ object; support attachments without IDOR; secrets only in the server `.env`, non
   `Retry-After: 30`, counted as `capacity_full`.
 - Minimum upload speed (2026-10-19, audit M2): the upload is read inside the conversion slot, so it must arrive
   within 20 s + 1 s per 50 KB received, 5 min at most; slower → 400 `uploadTooSlow` (6 languages), counted as
-  `upload_rejected`. **Proposed Apache line (owner OK needed, not applied)** for the `pdf-nova.com-le-ssl.conf`
-  vhost, so trickling clients are cut by the proxy before they reach the app:
+  `upload_rejected`. The same rule in Apache (**applied 2026-10-19 00:35 UTC**, owner OK) in the
+  `pdf-nova.com-le-ssl.conf` vhost, so trickling clients are cut before they reach the app:
   `RequestReadTimeout header=20-40,MinRate=500 body=20-300,MinRate=50000` (mod_reqtimeout is per vhost, not per
-  Location; normal bodies arrive far faster). Then `apache2ctl configtest` + `systemctl reload apache2`.
+  Location; the server-wide default stays `body=10,minrate=500` for the other sites). Backup
+  `/root/pdf-nova.com-le-ssl.conf.bak-reqtimeout-20261019-003551`; restore = copy back + `apache2ctl configtest` +
+  `systemctl reload apache2`.
 - Support data retention (audit M3): see docs/SUPPORT_TICKETS.md "Retention and erasure".
 - `/api/health` reads the accounts database; when it fails the answer is 503 `status: "error"` (`database`
   field), which the watchdog reports.

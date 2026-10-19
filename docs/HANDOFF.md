@@ -18,6 +18,40 @@ description and remove free keep only pro" + "in home page delete … the whole 
 
 **When the owner says proceed:** deploy with the owner's OK (same steps as the entry below).
 
+## ▶ 2026-10-19 02:35 (Paris): AUDIT P1-3 … P1-7 — LIVE (`2453bc8`)
+
+Task from the audit session (owner answers: support files kept 90 days after close, closed tickets 2 years, privacy
+line yes). Items from docs/audit/2026-10-18-product-security-growth-audit.md §4/§9:
+
+- **M1 sign-in lockout**: a full failed-sign-in table now asks for Turnstile (`untracked`) instead of 429; per-address
+  counters by IPv6 /64 (`clientAddress`); 200,000 keys (16-byte hashes, ~30 MB full); expired keys popped from the
+  front instead of a full scan (`window-counter.ts`).
+- **M2 conversion slots**: minimum upload speed in `readUpload` (20 s + 1 s per 50 KB, 5 min max → 400
+  `api.uploadTooSlow`, 6 languages); one conversion at a time per client address (`withCapacity(..., client)`).
+  Apache vhost line `RequestReadTimeout header=20-40,MinRate=500 body=20-300,MinRate=50000` **applied 00:35 UTC**
+  (owner: "do ur recommendation"); backup `/root/pdf-nova.com-le-ssl.conf.bak-reqtimeout-20261019-003551`; configtest
+  OK, reload; pdf-nova (pages, health, POSTs), www/http redirects, mwt-services, /pdf-nova redirect, Kachouri,
+  arti-habitat all answer as before.
+- **M3 retention**: account deletion (account page + admin, Better Auth `databaseHooks.user.delete.before`) deletes
+  the account's tickets, messages, files, unsets it as staff author, nulls `user_id` in usage/analytics tables;
+  daily job (`support/retention.ts`): files 90 days, tickets 2 years after close. Privacy "How long we keep data"
+  line in 6 languages; legal "Last updated" = 19 Oct 2026. docs/SUPPORT_TICKETS.md "Retention and erasure".
+- **P1-6**: `/api/health` reads the accounts DB; failure → 503 `status:"error"`, `database` field (watchdog curl -f
+  then mails). Watchdog script unchanged.
+- **P1-7**: cloud tools check the plan's limit before upload (`cloudLimitMb`, Free 50 MB); "Compress or split the
+  file first" added to `api.fileTooLarge` + `cloud-shared rejected.size` (6 languages).
+- Also fixed: e2e account.spec expected `/api/account/me` without the new `aiAllowance` field.
+- Tests: typecheck, lint, i18n 0 missing, unit 1195 (1187 pass, 8 skipped; new: throttle full table + IPv6,
+  slow body, per-client slot, erasure via deleteUser, retention periods, health, cloud limit), knip (old exports
+  only), build, e2e 38 pass / 6 skipped (api, account, support, security, server-convert, word-to-pdf, admin, seo).
+- Deployed 00:28 UTC after the homepage session's deploy (merged `ca15d2d`). Backups: code
+  `/root/pdf-nova-code-before-p1batch-20261019-002617.tgz`, image `pdf-nova-app:before-p1batch-20261019-002617`, DB
+  `/root/auth-before-p1batch-20261019-002617.sqlite` (integrity ok). Live: pages 200, /api/health `database:"ok"`,
+  privacy line en/fr visible. Rollback: `sudo docker tag pdf-nova-app:before-p1batch-20261019-002617
+  pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+
+**When the owner says proceed:** remaining audit items: L1–L5 / I1–I3 (docs/audit/…), then the P2 roadmap.
+
 ## ▶ 2026-10-19 02:30 (Paris): HOME RUNTIME CARD + "TRY PREMIUM" HEADER CTA + WORKFLOWS H2 REMOVED — LIVE (`ff06508`)
 
 Owner (two screenshots: tools-page "Batch processing" promo card + homepage Browser Runtime panel). Branch
