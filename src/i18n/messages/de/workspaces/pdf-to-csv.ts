@@ -48,7 +48,7 @@ const pdfToCsv: DeepPartial<WorkspaceMessages['pdf-to-csv']> = {
   noText:
     'Dieses PDF sieht nach einem Scan oder Foto aus – seine Seiten sind Bilder. Führen Sie zuerst OCR PDF aus, damit die Zahlen gelesen werden können, und öffnen Sie dann das Ergebnis hier.',
   emptyPages: {
-    // one: Page {pages} had no selectable text. {ocr} to include them.
+    // one: Page {pages} had no selectable text. {ocr} to include it.
     one: 'Seite {pages} enthielt keinen auswählbaren Text. {ocr}, um sie einzubeziehen.',
     // other: Pages {pages} had no selectable text. {ocr} to include them.
     other: 'Die Seiten {pages} enthielten keinen auswählbaren Text. {ocr}, um sie einzubeziehen.',

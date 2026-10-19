@@ -172,7 +172,22 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
     if (!file) return;
     setDetecting(true);
     setNotice(null);
-    const found = await detectContent(file.file, page).catch(() => null);
+    // Union of the content on every page the crop applies to, so no page loses content
+    // (detecting only the previewed page cut pictures off the other pages).
+    // ponytail: renders each page in scope; sample pages if very long documents get slow.
+    let found: Margins | null = null;
+    for (const i of scoped.pages.length ? scoped.pages : [page]) {
+      const m = await detectContent(file.file, i).catch(() => null);
+      if (!m) continue;
+      found = found
+        ? {
+            top: Math.min(found.top, m.top),
+            right: Math.min(found.right, m.right),
+            bottom: Math.min(found.bottom, m.bottom),
+            left: Math.min(found.left, m.left),
+          }
+        : m;
+    }
     setDetecting(false);
     if (found) {
       setLinked(false);

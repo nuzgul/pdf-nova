@@ -2253,3 +2253,9 @@ Branch `claude/pdf-nova-promo-video-b3768b`. See docs/HANDOFF.md top.
 > en/fr, tool pages, content; P2 Search Console Admin integration, monitoring, CWV; strategy doc required)
 
 Branch `claude/gracious-gagarin-f419df`. See docs/PDF_NOVA_SEO_STRATEGY_AND_RESULTS.md and docs/HANDOFF.md top.
+
+## 2026-10-19 — Full browser test of every tool
+
+> "do full test in browser built in to test evry tool and fix any bug"
+
+Branch `claude/browser-tool-testing-fixes-97e367`. Results and fixes: docs/HANDOFF.md top.

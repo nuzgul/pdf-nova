@@ -56,7 +56,7 @@ const pdfToExcel: DeepPartial<WorkspaceMessages['pdf-to-excel']> = {
     emptyPages: {
       // zero: Pages {pages} had no selectable text. Run {ocr} first to include them.
       zero: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لتضمينها.',
-      // one: Page {pages} had no selectable text. Run {ocr} first to include them.
+      // one: Page {pages} had no selectable text. Run {ocr} first to include it.
       one: 'لا تحتوي الصفحة {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لتضمينها.',
       // two: Pages {pages} had no selectable text. Run {ocr} first to include them.
       two: 'لا تحتوي الصفحتان {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لتضمينهما.',

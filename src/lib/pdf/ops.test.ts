@@ -212,6 +212,14 @@ describe('stamping', () => {
     expect((await PDFDocument.load(out)).getPageCount()).toBe(2);
     await expect(addWatermark(await makePdf(1), { text: '  ' })).rejects.toThrow(/watermark text/);
   });
+
+  it('explains non-Latin text instead of failing generically', async () => {
+    await expect(addWatermark(await makePdf(1), { text: 'سري' })).rejects.toThrow(/Latin alphabets/);
+    await expect(
+      addPageNumbers(await makePdf(1), { position: 'bottom-center', format: 'صفحة {n}' }),
+    ).rejects.toThrow(/Latin alphabets/);
+    await expect(addWatermark(await makePdf(1), { text: 'Été — ÇA' })).resolves.toBeInstanceOf(Uint8Array);
+  });
 });
 
 describe('imagesToPdf', () => {

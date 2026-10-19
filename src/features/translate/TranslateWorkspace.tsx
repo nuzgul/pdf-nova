@@ -216,7 +216,8 @@ export default function TranslateWorkspace({ slug, accept, feature }: WorkspaceP
   );
   const complete = Boolean(current && current.pieces.every((p) => current.done.has(p.id)));
   const partial = Boolean(current && current.done.size > 0 && !complete);
-  const canRun = Boolean(text?.pages && withText.length && !selection.error && !task.running);
+  // The plan notice above already says why: a click would only get the same refusal back, silently.
+  const canRun = Boolean(text?.pages && withText.length && !selection.error && !task.running && !planNotice);
 
   async function translate(restart = false) {
     const pieces = !restart && current ? current.pieces : toPieces(withText, TRANSLATE_LIMITS.batchChars);

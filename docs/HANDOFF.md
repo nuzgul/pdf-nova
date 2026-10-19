@@ -1,5 +1,30 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-19 17:00 (Paris): FULL BROWSER TEST OF ALL 48 TOOLS + 5 FIXES — NOT DEPLOYED
+
+Owner: "do full test in browser built in to test evry tool and fix any bug". Branch
+`claude/browser-tool-testing-fixes-97e367` (on live branch `c252ee4`).
+- Tested in the Claude app's built-in browser: all 38 local tools on `next dev` (real files in, outputs re-opened
+  with pdf.js: pages, rotation, text, crop boxes, encryption, form values); the 5 server conversions (Word/Excel/
+  PowerPoint/HTML → PDF, PDF → PDF/A) on live pdf-nova.com; the 5 AI tools on dev with a dummy key (Pro gate).
+- Fixes: (1) Crop auto-detect measured only the previewed page, so "all pages" cropped content off other pages →
+  now the union of every page in scope. (2) Watermark / Add Page Numbers with non-Latin text (e.g. Arabic) failed with
+  "Something went wrong" → clear `pdf.standardFontChars` message (built-in fonts are Latin only). (3) AI tools for a
+  visitor without Pro: the run button clicked into a silent 402 → disabled while the Pro notice shows (Ask, Summarize,
+  Study guide, Ask across, Translate). (4) Create PDF: an untouched default title follows the template (an invoice
+  was titled "Your letter"). (5) English singular "Page 4 … to include them" → "it" (CSV/Excel/Word notices).
+- Tests: typecheck, lint, unit 1188 (note: a local `.env.local` with AI/auth keys makes 6 unit tests fail — run
+  them without one), e2e page-tools (new crop test), ai (new disabled-button check, needs a build with
+  GROQ_API_KEY), new-tools, convert-stamp: all pass.
+- Test gotchas: the hidden browser pane never fires requestAnimationFrame, so pdf.js renders hang (Remove Blank
+  Pages, PDF → PowerPoint looked stuck) — polyfill rAF with setTimeout in the page before testing; not a site bug.
+- Not fixed (small, noted): a blank page in PDF → Word says "only its pictures were copied"; Compare PDF lists an
+  added blank page as "unchanged"; form-builder default field names are random ids.
+
+**When the owner says proceed:** ask whether to merge this branch into the live branch and deploy (normal deploy
+steps, rollback image first). Unicode text for watermarks/page numbers (Font Library like Header & Footer) is a
+possible follow-up.
+
 ## ▶ 2026-10-19 15:50 (Paris): HOMEPAGE — PROMO VIDEO UNDER THE HERO + DARK CATALOG BAND — LIVE (`347114e`)
 
 Owner: "change background of section Precision Instruments Catalog to match the PDF NOVA Browser Runtime section;
