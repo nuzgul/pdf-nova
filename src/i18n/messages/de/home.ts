@@ -26,52 +26,10 @@ const home: DeepPartial<Messages['home']> = {
     noSignUp: 'Keine Anmeldung erforderlich',
     // No watermarks
     noWatermarks: 'Keine Wasserzeichen',
-    // Illustrative studio preview. AI features require a configured provider and are not currently available.
-    previewNote:
-      'Illustrative Studio-Vorschau. KI-Funktionen erfordern einen konfigurierten Anbieter und sind derzeit nicht verfügbar.',
+    previewNote: 'Eine echte Sitzung im PDF NOVA-Editor, im Browser aufgezeichnet.',
   },
   // All {count} tools
   marquee: 'Alle {count} Werkzeuge',
-  preview: {
-    // SAVED LOCALLY
-    savedLocally: 'LOKAL GESPEICHERT',
-    // Page 1 of 8
-    pageOf: 'Seite 1 von 8',
-    // Export
-    export: 'Exportieren',
-    // Pages (8)
-    pages: 'Seiten (8)',
-    // Edit mode
-    editMode: 'Bearbeitungsmodus',
-    // Text edit
-    textEdit: 'Textbearbeitung',
-    // “Section 4.1: The liability limitation clause applies to all parties…”
-    quote: '„Abschnitt 4.1: Die Haftungsbeschränkungsklausel gilt für alle Parteien…“',
-    // Font: Inter Bold (embedded)
-    font: 'Schriftart: Inter Bold (eingebettet)',
-    // ✓ Saved
-    saved: '✓ Gespeichert',
-    // Signed electronically
-    signedElectronically: 'Elektronisch signiert',
-    // AI Copilot
-    aiCopilot: 'KI-Copilot',
-    // PLANNED
-    planned: 'PRO',
-    // Executive Summary
-    summaryTitle: 'Management-Zusammenfassung',
-    // Key risk: Section 4.1 caps indemnity liability at 30 days of fees.
-    summaryText: 'Hauptrisiko: Abschnitt 4.1 begrenzt die Freistellungshaftung auf Gebühren für 30 Tage.',
-    // Jump to Page 1, §4.1
-    jumpTo: 'Zu Seite 1, §4.1 springen',
-    // Language
-    language: 'Sprache',
-    // English
-    languageValue: 'Englisch',
-    // Translation is part of Pro.
-    translationPlanned: 'Die Übersetzung ist Teil von Pro.',
-    // Ask anything about this PDF…
-    askPlaceholder: 'Fragen Sie alles zu diesem PDF…',
-  },
   // Document Engine
   brandTagline: 'Dokumenten-Engine',
   catalog: {

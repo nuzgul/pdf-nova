@@ -26,52 +26,10 @@ const home: DeepPartial<Messages['home']> = {
     noSignUp: 'لا يلزم التسجيل',
     // No watermarks
     noWatermarks: 'بلا علامات مائية',
-    // Illustrative studio preview. AI features require a configured provider and are not currently available.
-    previewNote:
-      'معاينة توضيحية للاستوديو. تتطلب ميزات الذكاء الاصطناعي مزوّدًا مُعدًّا وهي غير متاحة حاليًا.',
+    previewNote: 'جلسة حقيقية في محرر PDF NOVA، مسجَّلة في المتصفح.',
   },
   // All {count} tools
   marquee: 'جميع الأدوات ({count})',
-  preview: {
-    // SAVED LOCALLY
-    savedLocally: 'تم الحفظ محليًا',
-    // Page 1 of 8
-    pageOf: 'صفحة 1 من 8',
-    // Export
-    export: 'تصدير',
-    // Pages (8)
-    pages: 'الصفحات (8)',
-    // Edit mode
-    editMode: 'وضع التحرير',
-    // Text edit
-    textEdit: 'تحرير النص',
-    // “Section 4.1: The liability limitation clause applies to all parties…”
-    quote: '«البند 4.1: يسري شرط تحديد المسؤولية على جميع الأطراف…»',
-    // Font: Inter Bold (embedded)
-    font: 'الخط: Inter Bold (مضمَّن)',
-    // ✓ Saved
-    saved: '✓ تم الحفظ',
-    // Signed electronically
-    signedElectronically: 'موقّع إلكترونيًا',
-    // AI Copilot
-    aiCopilot: 'مساعد الذكاء الاصطناعي',
-    // PLANNED
-    planned: 'PRO',
-    // Executive Summary
-    summaryTitle: 'ملخص تنفيذي',
-    // Key risk: Section 4.1 caps indemnity liability at 30 days of fees.
-    summaryText: 'أبرز المخاطر: يحدّد البند 4.1 سقف مسؤولية التعويض بأتعاب 30 يومًا.',
-    // Jump to Page 1, §4.1
-    jumpTo: 'انتقل إلى الصفحة 1، البند 4.1',
-    // Language
-    language: 'اللغة',
-    // English
-    languageValue: 'الإنجليزية',
-    // Translation is part of Pro.
-    translationPlanned: 'الترجمة جزء من خطة Pro.',
-    // Ask anything about this PDF…
-    askPlaceholder: 'اسأل أي شيء عن ملف PDF هذا…',
-  },
   // Document Engine
   brandTagline: 'محرك المستندات',
   catalog: {

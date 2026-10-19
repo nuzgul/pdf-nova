@@ -83,10 +83,45 @@
 .nova-home .nh-restored-hero p.mb-10 {
   margin-bottom: 40px;
 }
-.nh-restored-hero [data-upload-variant],
-.nh-restored-hero [aria-hidden='true'].max-w-6xl {
+.nh-restored-hero [data-upload-variant] {
   box-shadow: 0 5px 10px #1b1c1a91;
   border: 1px solid color-mix(in srgb, var(--color-outline-variant) 38%, transparent);
+}
+/* Promo video under the hero. The footage carries the page's own alabaster background, so in the light theme
+   its edges are feathered into the page instead of framed; the dark theme frames it like a window. */
+.nh-promo-video {
+  width: 100%;
+  max-width: 1152px;
+  margin-top: 40px;
+  position: relative;
+}
+.nh-promo-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+.nh-promo-note {
+  margin-top: 4px;
+}
+:root[data-theme='dark'] .nh-promo-video video {
+  mask-image: none;
+  border-radius: 16px;
+  border: 1px solid rgb(255 218 213 / 0.14);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+}
+:root[data-theme='dark'] .nh-promo-note {
+  margin-top: 20px;
+}
+@media (max-width: 640px) {
+  .nh-promo-video {
+    max-width: 420px;
+    margin-top: 32px;
+  }
 }
 .nh-restored-header header {
   background-color: color-mix(in srgb, var(--color-surface) 93%, transparent);
@@ -255,6 +290,63 @@
   padding: 4px 6px;
   border-radius: 2px;
   white-space: nowrap;
+}
+/* Instruments catalog: the same vermilion → charcoal band as the Browser Runtime card (fixed colors in both
+   themes). Tool cards keep their own surfaces on top of it. */
+.nh-instruments {
+  isolation: isolate;
+  color: #fbf9f6;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(201 32 29 / 0.38), transparent 60%),
+    linear-gradient(140deg, #6e0a12 0%, #3d1218 42%, #1f1b1f 72%, #151316 100%);
+  border-top: 1px solid rgb(255 218 213 / 0.12);
+  border-bottom: 1px solid rgb(255 218 213 / 0.12);
+  padding-block: 64px;
+}
+.nh-instruments .nh-catalog-compass {
+  opacity: 0.1;
+  color: #ffdad5;
+}
+.nh-instruments .nh-catalog-top .nh-eyebrow,
+.nh-instruments .nh-all-tools {
+  color: #ffdad5;
+}
+/* Cards keep the page's own text colors on their surfaces. */
+.nh-instruments .nh-tool-card {
+  color: var(--color-on-surface);
+}
+.nh-instruments .nh-tool-card .nh-eyebrow {
+  color: var(--color-primary);
+}
+.nh-instruments .nh-catalog-top h2,
+.nh-instruments .nh-group-title h3 {
+  color: #fbf9f6;
+}
+.nh-instruments .nh-catalog-top p:not(.nh-eyebrow) {
+  color: rgb(251 249 246 / 0.78);
+}
+.nh-instruments .nh-group-title > span {
+  color: rgb(255 218 213 / 0.6);
+}
+.nh-instruments .nh-filters button {
+  color: #fbf9f6;
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 218 213 / 0.22);
+}
+.nh-instruments .nh-filters button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.nh-instruments .nh-filters button[aria-pressed='true'] {
+  background: var(--color-primary-container);
+  border-color: #ffb4a9;
+}
+.nh-instruments .nh-tool-card {
+  background: var(--color-surface-container-lowest);
+  border-color: color-mix(in srgb, var(--color-outline-variant) 60%, transparent);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.22);
+}
+.nh-instruments .nh-flagship {
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);
 }
 .nh-catalog-compass {
   inset-inline-end: -80px;

@@ -1,5 +1,24 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-19 (Paris): HOMEPAGE — PROMO VIDEO UNDER THE HERO + DARK CATALOG BAND (branch `claude/pdf-nova-promo-video-b3768b`)
+
+Owner: "change background of section Precision Instruments Catalog to match the PDF NOVA Browser Runtime section;
+add the video you just created in place of the studio mock-up, blended with the background".
+- `.nh-instruments` (home.css) is now the same vermilion → charcoal band as the Browser Runtime card (fixed colors
+  in both themes): light headings/filters/links on the band, tool cards keep their own surfaces and text colors.
+- `StudioPreview` (HTML mock-up) deleted with its `home.preview` strings in 6 locales; `PromoVideo.tsx` plays
+  `public/videos/pdf-nova-promo-16x9.mp4` (1280×720, 3.0 MB; phones get `…-9x16.mp4`, 2.5 MB; JPEG posters),
+  silent/looping/decorative, paused under `prefers-reduced-motion`. Light theme: edges feathered into the page with
+  a CSS mask (the footage carries the site's own alabaster background); dark theme: framed window with border and
+  shadow. `home.hero.previewNote` now reads "A real session in the PDF NOVA editor, recorded in the browser." (6 languages).
+  Icons `arrow_upward` / `view_module` dropped by the icon generator (only the mock-up used them).
+- Checks: lint, i18n:check (0 extra/mismatched), knip (3 pre-existing), home unit tests 36 pass; dev server
+  (`.claude/launch.json` → `pdf-nova-promo`, port 3123) screenshots light/dark/390 px: no overflow, no console errors,
+  video autoplays (16:9 on desktop, 9:16 on the phone). e2e not run. NOT deployed.
+
+**When the owner says proceed:** review the homepage, then merge into the live branch and deploy (standard steps:
+backups, stale-file diff, build, live checks). Masters: `marketing/promo-video/out/` (see the entry below).
+
 ## ▶ 2026-10-19 (Paris): 30-SECOND PROMO VIDEO — DONE (branch `claude/pdf-nova-promo-video-b3768b`)
 
 Owner: "PDF NOVA — 30-Second Cinematic Website Promotional Video" (full brief in docs/history/owner-requests.md).

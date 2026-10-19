@@ -16,7 +16,6 @@ import { ic_arrow_back } from './ic/arrow_back';
 import { ic_arrow_downward } from './ic/arrow_downward';
 import { ic_arrow_forward } from './ic/arrow_forward';
 import { ic_arrow_right_alt } from './ic/arrow_right_alt';
-import { ic_arrow_upward } from './ic/arrow_upward';
 import { ic_article } from './ic/article';
 import { ic_aspect_ratio } from './ic/aspect_ratio';
 import { ic_attach_file } from './ic/attach_file';
@@ -219,7 +218,6 @@ import { ic_verified } from './ic/verified';
 import { ic_verified_user } from './ic/verified_user';
 import { ic_view_agenda } from './ic/view_agenda';
 import { ic_view_column } from './ic/view_column';
-import { ic_view_module } from './ic/view_module';
 import { ic_view_stream } from './ic/view_stream';
 import { ic_visibility } from './ic/visibility';
 import { ic_visibility_off } from './ic/visibility_off';
@@ -244,7 +242,6 @@ export const ICON_PATHS = {
   "arrow_downward": ic_arrow_downward,
   "arrow_forward": ic_arrow_forward,
   "arrow_right_alt": ic_arrow_right_alt,
-  "arrow_upward": ic_arrow_upward,
   "article": ic_article,
   "aspect_ratio": ic_aspect_ratio,
   "attach_file": ic_attach_file,
@@ -447,7 +444,6 @@ export const ICON_PATHS = {
   "verified_user": ic_verified_user,
   "view_agenda": ic_view_agenda,
   "view_column": ic_view_column,
-  "view_module": ic_view_module,
   "view_stream": ic_view_stream,
   "visibility": ic_visibility,
   "visibility_off": ic_visibility_off,

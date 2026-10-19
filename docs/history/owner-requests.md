@@ -2238,3 +2238,11 @@ Branch `claude/header-footer-tool-322bc5`. See docs/HANDOFF.md top.
 > exactly 30 seconds, 1920×1080, 30 FPS, silent … also 1080×1920 … contact sheet … Begin now."
 
 Branch `claude/pdf-nova-promo-video-b3768b`, outputs in `marketing/promo-video/out/`. See docs/HANDOFF.md top.
+
+## 2026-10-19 — Homepage: catalog band + promo video
+
+> "first change background of section first screenshot [Precision Instruments Catalog] to match background of section
+> PDF NOVA Browser Runtime … second add video u just created in place of section [studio mock-up], make it blend in
+> with background like the present section now, do whatever u recommend and think is best"
+
+Branch `claude/pdf-nova-promo-video-b3768b`. See docs/HANDOFF.md top.
