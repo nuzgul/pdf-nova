@@ -102,7 +102,6 @@ test('Add page numbers and watermark keep page count', async ({ page }) => {
 
   await page.goto('/watermark-pdf');
   tool = page.getByRole('region', { name: 'Watermark PDF tool' });
-  await tool.getByRole('button', { name: /Close Document:/ }).click();
   await tool
     .locator('input[type="file"]')
     .first()
@@ -114,4 +113,29 @@ test('Add page numbers and watermark keep page count', async ({ page }) => {
   ]);
   expect(download.suggestedFilename()).toBe('doc_watermarked.pdf');
   expect((await PDFDocument.load(await readFile((await download.path())!))).getPageCount()).toBe(2);
+});
+
+test('Add header & footer writes the zones as real text', async ({ page }) => {
+  await page.goto('/add-header-footer');
+  const tool = page.getByRole('region', { name: 'Add Header & Footer tool' });
+  await expect(tool.getByRole('button', { name: 'Page Numbers', exact: true })).toBeHidden();
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: 'doc.pdf', mimeType: 'application/pdf', buffer: await makePdf(3) });
+  await tool.getByLabel('Layout preset').selectOption('report');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    tool.getByRole('button', { name: /Apply Header & Footer & Download/ }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('doc_header_footer.pdf');
+  const bytes = new Uint8Array(await readFile((await download.path())!));
+  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(3);
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+  const text = (await (await pdf.getPage(2)).getTextContent()).items
+    .map((i) => ('str' in i ? i.str : ''))
+    .join(' ');
+  expect(text).toContain('Page 2 of 3');
+  await pdf.loadingTask.destroy();
 });
