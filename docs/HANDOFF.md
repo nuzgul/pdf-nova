@@ -1,5 +1,18 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-19 04:55 (Paris): NEW TOOL "ADD HEADER & FOOTER" (/add-header-footer) — ON BRANCH, NOT DEPLOYED
+
+Owner: "add header adn footer tool". Branch `claude/header-footer-tool-322bc5` (on live branch `07ede11`).
+- New registry entry `add-header-footer` (Edit category, icon `view_agenda`, free, local) reusing the
+  `page-numbers` workspace: on this slug it opens straight in Header & Footer mode (mode switch hidden) and saves
+  `<name>_header_footer.pdf`. Add Page Numbers is unchanged; the two tools link to each other (related).
+- Tool text (SEO, how-to, benefits, FAQ) in all 6 languages; homepage footer link "Add header & footer" now points
+  to /add-header-footer. Sitemap/tools directory pick it up from the registry.
+- Tests: typecheck, lint, i18n (tools 1080/1080), unit 1187 pass / 8 skipped. Browser (dev :3117): page loads,
+  "Report" preset preview shows "Page 1 of 3" + date, export works; /fr and /ar titles translated. e2e not run.
+
+**When the owner says proceed:** merge into `claude/inspiring-galileo-9g9wm8` and deploy (usual steps below).
+
 ## ▶ 2026-10-19 03:15 (Paris): TOOL TILES WITH (i) INFO + HOMEPAGE WORKFLOWS SECTION REMOVED — ON BRANCH, NOT DEPLOYED
 
 Owner (screenshot of square icon tiles): "change tools cards to be like first screenshot and add (i) so show

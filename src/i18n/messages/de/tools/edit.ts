@@ -255,6 +255,74 @@ const tools: ToolDictionary['tools'] = {
       },
     ],
   },
+  'add-header-footer': {
+    // Add Header & Footer
+    name: 'Kopf- & Fußzeile hinzufügen',
+    // Add headers and footers with text, page numbers, dates or a logo.
+    summary: 'Kopf- und Fußzeilen mit Text, Seitenzahlen, Datum oder Logo hinzufügen.',
+    // Add Header & Footer
+    cta: 'Kopf- & Fußzeile hinzufügen',
+    seo: {
+      // Add Header and Footer to PDF — Free & Private
+      title: 'Kopf- und Fußzeile zu PDF hinzufügen — kostenlos & privat',
+      // Add headers and footers to a PDF: text, page numbers, title, date, file name or a logo in six positions. Skip the first page or pick a page range. Free.
+      description:
+        'Fügen Sie einem PDF Kopf- und Fußzeilen hinzu: Text, Seitenzahlen, Titel, Datum, Dateiname oder Logo an sechs Positionen. Erste Seite auslassen oder Seitenbereich wählen. Kostenlos.',
+      // Add a Header and Footer to a PDF
+      h1: 'Kopf- und Fußzeile zu einem PDF hinzufügen',
+      // Put a title, company name, confidentiality notice, date or logo at the top or bottom of every page. Choose left, centre or right, a different first page, and which pages get it.
+      intro:
+        'Setzen Sie einen Titel, Firmennamen, Vertraulichkeitshinweis, ein Datum oder Logo oben oder unten auf jede Seite. Wählen Sie links, Mitte oder rechts, eine abweichende erste Seite und welche Seiten sie erhalten.',
+    },
+    howTo: [
+      // Open the PDF you want to add a header or footer to.
+      'Öffnen Sie das PDF, das eine Kopf- oder Fußzeile erhalten soll.',
+      // Fill the header and footer zones with text, page numbers, the date or a logo, or start from a preset.
+      'Füllen Sie die Kopf- und Fußzeilenbereiche mit Text, Seitenzahlen, Datum oder Logo, oder beginnen Sie mit einer Vorlage.',
+      // Select “Apply header & footer” and download the result.
+      'Wählen Sie „Kopf- & Fußzeile anwenden“ und laden Sie das Ergebnis herunter.',
+    ],
+    benefits: [
+      {
+        // Files stay on your device
+        title: 'Ihre Dateien bleiben auf Ihrem Gerät',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: 'Die Verarbeitung erfolgt in Ihrem Browser. Ihr Dokument wird nie auf einen Server hochgeladen, sodass Sie danach nichts löschen müssen.',
+      },
+      {
+        // Six zones, full control
+        title: 'Sechs Bereiche, volle Kontrolle',
+        // Left, centre and right in the header and footer, each with its own text, font, size and colour, plus a different first page and page ranges.
+        body: 'Links, Mitte und rechts in Kopf- und Fußzeile, jeweils mit eigenem Text, eigener Schrift, Größe und Farbe, dazu eine abweichende erste Seite und Seitenbereiche.',
+      },
+      {
+        // No sign-up, no watermark
+        title: 'Ohne Anmeldung, ohne Wasserzeichen',
+        // Open the page and start working. Results are clean PDFs with no branding added.
+        body: 'Öffnen Sie die Seite und legen Sie los. Sie erhalten saubere PDFs, denen kein Branding hinzugefügt wird.',
+      },
+    ],
+    faqs: [
+      {
+        // Is Add Header & Footer free?
+        q: 'Ist Kopf- & Fußzeile hinzufügen kostenlos?',
+        // Yes. Add Header & Footer is free to use without an account and does not add a watermark to your file.
+        a: 'Ja. Kopf- & Fußzeile hinzufügen ist ohne Konto kostenlos nutzbar und fügt Ihrer Datei kein Wasserzeichen hinzu.',
+      },
+      {
+        // Are my files uploaded anywhere?
+        q: 'Werden meine Dateien irgendwohin hochgeladen?',
+        // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
+        a: 'Nein. Dieses Werkzeug läuft vollständig in Ihrem Webbrowser mit JavaScript und Web Workers. Die Datei wird von Ihrem Gerät gelesen, im Arbeitsspeicher verarbeitet und wieder auf Ihrem Gerät gespeichert.',
+      },
+      {
+        // Can I leave the cover page without a header?
+        q: 'Kann ich das Deckblatt ohne Kopfzeile lassen?',
+        // Yes. Turn on a different first page and leave its zones empty, or choose a page range so only some pages get the header and footer.
+        a: 'Ja. Aktivieren Sie eine abweichende erste Seite und lassen Sie deren Bereiche leer, oder wählen Sie einen Seitenbereich, damit nur bestimmte Seiten Kopf- und Fußzeile erhalten.',
+      },
+    ],
+  },
 };
 
 export default tools;

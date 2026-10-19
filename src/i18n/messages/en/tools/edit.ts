@@ -173,6 +173,52 @@ const tools: Record<string, ToolText> = {
       },
     ],
   },
+  'add-header-footer': {
+    name: 'Add Header & Footer',
+    summary: 'Add headers and footers with text, page numbers, dates or a logo.',
+    cta: 'Add Header & Footer',
+    seo: {
+      title: 'Add Header and Footer to PDF — Free & Private',
+      description:
+        'Add headers and footers to a PDF: text, page numbers, title, date, file name or a logo in six positions. Skip the first page or pick a page range. Free.',
+      h1: 'Add a Header and Footer to a PDF',
+      intro:
+        'Put a title, company name, confidentiality notice, date or logo at the top or bottom of every page. Choose left, centre or right, a different first page, and which pages get it.',
+    },
+    howTo: [
+      'Open the PDF you want to add a header or footer to.',
+      'Fill the header and footer zones with text, page numbers, the date or a logo, or start from a preset.',
+      'Select “Apply header & footer” and download the result.',
+    ],
+    benefits: [
+      {
+        title: 'Files stay on your device',
+        body: 'Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.',
+      },
+      {
+        title: 'Six zones, full control',
+        body: 'Left, centre and right in the header and footer, each with its own text, font, size and colour, plus a different first page and page ranges.',
+      },
+      {
+        title: 'No sign-up, no watermark',
+        body: 'Open the page and start working. Results are clean PDFs with no branding added.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is Add Header & Footer free?',
+        a: 'Yes. Add Header & Footer is free to use without an account and does not add a watermark to your file.',
+      },
+      {
+        q: 'Are my files uploaded anywhere?',
+        a: 'No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.',
+      },
+      {
+        q: 'Can I leave the cover page without a header?',
+        a: 'Yes. Turn on a different first page and leave its zones empty, or choose a page range so only some pages get the header and footer.',
+      },
+    ],
+  },
 };
 
 export default tools;

@@ -76,7 +76,7 @@ export async function ArchitecturalHome() {
       links: [
         [m.nav.items.editPdf, '/edit-pdf'],
         [m.nav.items.createPdf, '/create-pdf'],
-        [h.footer.links.addHeaderFooter, '/add-page-numbers'],
+        [h.footer.links.addHeaderFooter, '/add-header-footer'],
         [name('annotate-pdf'), '/annotate-pdf'],
       ],
     },

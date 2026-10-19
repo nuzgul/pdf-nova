@@ -2225,3 +2225,9 @@ Details: docs/HANDOFF.md top.
 > workflow suites // 5 starting points which i mean the whole section#workflows"
 
 Branch `claude/vigilant-kalam-6f1268`. See docs/HANDOFF.md top.
+
+## 2026-10-19 — Standalone "Add Header & Footer" tool
+
+> "add header adn footer tool"
+
+Branch `claude/header-footer-tool-322bc5`. See docs/HANDOFF.md top.
