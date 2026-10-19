@@ -88,6 +88,17 @@ Live: /, /fr, /es, /de, /it, /ar 200; every `/videos/pdf-nova-promo-16x9-<locale
 `-ar` sources. Gotcha: never launch two renders of the same output file (a lost `$VAR` in a background subshell
 started a second run → corrupt 16:9 masters, re-rendered).
 
+Owner: "in dark mode not so good, so create also dark mode videos" → `080296e`: the site was re-recorded in the dark
+theme (`THEME=dark node record-*.cjs`, captures in the session scratchpad), `compose.py --theme dark` uses the
+obsidian page background with the vermilion glow, light captions, `logo-dark.webp`, dark chrome bar and a faint rim;
+12 dark masters in `marketing/promo-video/out/dark/` (`…_<lang>_dark.mp4`), web editions `public/videos/
+pdf-nova-promo-{16x9,9x16}-<locale>-dark.mp4` + posters (`encode-web.sh dark`; 48 files, 64 MB). `PromoVideo.tsx`
+reads `<html data-theme>` (MutationObserver follows the toggle) and renders a same-size placeholder until the theme
+is known; the light-theme CSS mask now applies in both themes. Deployed 2026-10-19 15:48 UTC on top of the other
+session's 7e09669 (no stale files, build EXIT=0). Backups image `pdf-nova-app:before-darkvideo-20261019-154212`, code
+`/root/pdf-nova-code-before-darkvideo-20261019-154212.tgz`. Live in a real browser: dark/en → `-en-dark.mp4`,
+light/fr → `-fr.mp4`, dark/ar → `-ar-dark.mp4`, all playing, no console errors.
+
 **When the owner says proceed:** nothing left for this task. Masters: `marketing/promo-video/out/` (entry below).
 
 ## ▶ 2026-10-19 (Paris): 30-SECOND PROMO VIDEO — DONE (branch `claude/pdf-nova-promo-video-b3768b`)
