@@ -1,5 +1,23 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-19 03:15 (Paris): TOOL TILES WITH (i) INFO + HOMEPAGE WORKFLOWS SECTION REMOVED — ON BRANCH, NOT DEPLOYED
+
+Owner (screenshot of square icon tiles): "change tools cards to be like first screenshot and add (i) so show
+description and remove free keep only pro" + "in home page delete … the whole section#workflows". Branch
+`claude/vigilant-kalam-6f1268` (merged with live `2453bc8`), commit `4ee7b54`.
+- `ToolCard` (All Tools directory + related tools on tool pages) = one tile: centred icon + name, whole tile links to
+  the tool, (i) button opens the summary in a native `popover` (no JS; Esc / outside click closes). FREE badge gone,
+  PRO and Soon kept. Grids: directory 2/3/4/5 columns, related tools 2/4. Unused feature/wide variants deleted.
+  Homepage catalog cards (`.nh-tool-card`) are a different component and were NOT changed.
+- Homepage `#workflows` section deleted (markup, `home.workflows` strings in 6 locales, CSS). Old CMS overrides for
+  those keys are ignored by `applyStrings`.
+- Tests: typecheck, lint, unit 1187, i18n 0 missing, knip (only 3 pre-existing items from other work); e2e home,
+  marquee, i18n, theme, responsive, seo, document-session, editor-practical, workspace 65/66 (only the known local
+  `i18n.spec.ts:48` hreflang). Browser: /tools 1280 + 375 px, light + dark, ar RTL, popover open/close, home 375 px,
+  no overflow, no console errors.
+
+**When the owner says proceed:** deploy with the owner's OK (same steps as the entry below).
+
 ## ▶ 2026-10-19 02:30 (Paris): HOME RUNTIME CARD + "TRY PREMIUM" HEADER CTA + WORKFLOWS H2 REMOVED — LIVE (`ff06508`)
 
 Owner (two screenshots: tools-page "Batch processing" promo card + homepage Browser Runtime panel). Branch

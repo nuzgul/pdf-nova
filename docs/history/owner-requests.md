@@ -2217,3 +2217,11 @@ Branch `claude/vigilant-kalam-6f1268`, not deployed. See docs/HANDOFF.md top.
 > exactly did u add".
 
 Details: docs/HANDOFF.md top.
+
+## 2026-10-19 — Tool tiles with (i) info, homepage workflows section removed
+
+> (Screenshot of square icon tiles + screenshot of the current tool cards.) "change tools cards to be like first
+> screenshot and add (i) so show description and remove free keep only pro" / "in home page delete all after Document
+> workflow suites // 5 starting points which i mean the whole section#workflows"
+
+Branch `claude/vigilant-kalam-6f1268`. See docs/HANDOFF.md top.
