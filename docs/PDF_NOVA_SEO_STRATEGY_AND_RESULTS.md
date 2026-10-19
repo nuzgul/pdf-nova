@@ -91,7 +91,8 @@ Difficulty is qualitative (who ranks today), not a measured score; verify with S
 ## 7. Deployment verification
 
 Local production build (`NEXT_PUBLIC_SITE_URL=https://pdf-nova.com`): typecheck, lint, 1187 unit tests, i18n 0
-missing, build OK; rendered HTML checked for the new H1, JSON-LD and FR/EN titles. Production deploy: see HANDOFF.
+missing, build OK; rendered HTML checked for the new H1, JSON-LD and FR/EN titles. **Deployed 2026-10-19 ~12:05 UTC** (`a0b0eba`):
+live pages, robots, sitemap (330 URLs) and /api/health 200; new H1, JSON-LD, titles and FAQ verified in the live HTML.
 
 ## 8. Roadmap
 
