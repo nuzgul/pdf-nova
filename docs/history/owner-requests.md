@@ -2231,3 +2231,10 @@ Branch `claude/vigilant-kalam-6f1268`. See docs/HANDOFF.md top.
 > "add header adn footer tool"
 
 Branch `claude/header-footer-tool-322bc5`. See docs/HANDOFF.md top.
+
+## 2026-10-19 — 30-second cinematic promo video
+
+> "PDF NOVA — 30-Second Cinematic Website Promotional Video … Main focus: EDIT PDF … seamless blended background …
+> exactly 30 seconds, 1920×1080, 30 FPS, silent … also 1080×1920 … contact sheet … Begin now."
+
+Branch `claude/pdf-nova-promo-video-b3768b`, outputs in `marketing/promo-video/out/`. See docs/HANDOFF.md top.

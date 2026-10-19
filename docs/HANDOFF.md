@@ -1,5 +1,18 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-19 (Paris): 30-SECOND PROMO VIDEO — DONE (branch `claude/pdf-nova-promo-video-b3768b`)
+
+Owner: "PDF NOVA — 30-Second Cinematic Website Promotional Video" (full brief in docs/history/owner-requests.md).
+Deliverables in `marketing/promo-video/out/`: `PDF_NOVA_Promo_30s_1920x1080.mp4` (main), `PDF_NOVA_Promo_30s_1080x1920.mp4`
+(vertical, recomposed), two contact sheets. Pipeline + storyboard in `marketing/promo-video/README.md`
+(Playwright + CDP screencast of the LIVE site → Python/Pillow compositor → ffmpeg). Verified: 900 frames / 30.000 s,
+30 fps, H.264 CRF 18 yuv420p, no audio stream, faststart; captions spelled from one list; Edit PDF = 0:03–0:22.5.
+Not shown: AI tools (Pro-only on the live site). Two live-editor quirks noted in the README (lifted text hops on drag
+start; the lift cover captures drags). No site code changed; nothing deployed.
+
+**When the owner says proceed:** nothing left — the videos are on this branch (not pushed). Re-render:
+`python marketing/promo-video/compose.py <cap> out.mp4` after re-recording with `record-editor.cjs` / `record-tools.cjs`.
+
 ## ▶ 2026-10-19 10:10 (Paris): NEW TOOL "ADD HEADER & FOOTER" (/add-header-footer) — LIVE (`cf9d539`)
 
 Owner: "add header adn footer tool". Branch `claude/header-footer-tool-322bc5` (on live branch `07ede11`).
