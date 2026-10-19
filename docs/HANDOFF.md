@@ -18,6 +18,39 @@ Owner (two screenshots: tools-page "Batch processing" promo card + homepage Brow
 Merged with live `4c76456` (Pro AI allowance + billing deploy) after the checks; typecheck/lint/i18n/home e2e re-run.
 **When the owner says proceed:** deploy this branch with the owner's OK (memory file pdf-nova-web.md has the steps).
 
+## ▶ 2026-10-19 01:50 (Paris): PRO OFFER + MONTHLY AI ALLOWANCE + BILLING RELIABILITY — LIVE (`4c76456`)
+
+Owner: "Build P1-1 (Pro offer and AI quotas) together with P1-2 (billing reliability)" from
+docs/audit/2026-10-18-product-security-growth-audit.md. Owner decisions: **2M AI tokens/month for Pro and Lifetime,
+10M for Enterprise**; keep the **free Groq key** for now (reported 8K tokens/min + 200K/day for the whole site —
+paying users may get "try again" until the owner adds billing in the Groq console).
+
+- AI: `PlanLimits.aiMonthlyTokens` replaces `aiDailyRequests` ("unlimited"); `/api/ai` + `/api/ai/translate` refuse
+  with `api.aiAllowanceUsed` (429, 6 languages) once this UTC month's tokens (usage_event) reach it; the admin
+  200/day cap stays. AI tools show "AI allowance: N% used · renews on …" (`AiAllowanceNote`, from
+  `/api/account/me` `aiAllowance`). Admin AI quotas table and user page show tokens.
+- Pricing (6 languages): only shipped Pro benefits (AI tools, 2M tokens ≈ 1,500 pages, Office→PDF up to 100 MB vs
+  50 MB, no ads); all "planned" items removed (batch, storage, history, SSO, certificate signatures, 2 GB); Pro and
+  Enterprise `cloudFileMb` = 100 (the real cap). Home preview "PLANNED" → "PRO". Unit test forbids "planned" in plans.
+- Billing: see docs/BILLING.md "Reliability" — livemode separation, 3-day period-end safety net, daily Stripe check
+  (`billing_reconcile`), Admin → Payments "Billing health" + Run check, user "Resync from Stripe", watchdog
+  `billing` check (installed in /usr/local/sbin, backup /root/pdf-nova-watchdog.sh.bak-aiquota-*).
+- Tests: typecheck, lint, i18n 0 missing, unit 1180 pass (new reconcile/mode/period/allowance tests), build, e2e 21
+  pass / 9 skipped (billing-ui, billing-webhook, admin, admin-audit, ai, translate, api, seo, home-design). AI e2e
+  tests skip without a key, so the allowance note was not seen in a browser.
+- Deployed 23:47 UTC (first build hit a Docker Hub 502, retried OK). Backups: code
+  `/root/pdf-nova-code-before-aiquota-20261018-233907.tgz`, image `pdf-nova-app:before-aiquota-20261018-233907`, DB
+  `/root/auth-before-aiquota-20261018-233907.sqlite` (integrity ok). Pre-check: no account would lose its plan (owner
+  = grant). Live: pages 200, pricing shows "2 million AI tokens", no "2 GB … planned", reconcile API 401 signed out,
+  `livemode` column + `billing_reconcile` table created, first daily check ran (test mode, 0 checked, 0 errors).
+  Rollback: `sudo docker tag pdf-nova-app:before-aiquota-20261018-233907 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app` (new column/table are harmless to old code).
+
+**When the owner says proceed:** owner checks Admin → Payments "Billing health" and an AI tool's allowance line once
+(needs 2FA). Before live payments: owner upgrades Groq (or sets ANTHROPIC_API_KEY) and writes the Terms purchase
+text. Next audit items (docs/audit/…): P1-3 sign-in throttle (M1), P1-4 conversion slots (M2), P1-5 retention (M3),
+P1-6 truthful /api/health, P1-7 Free cloud-size guard (`CloudShared.tsx` still hard-codes 100 MB).
+
 ## ▶ 2026-10-18 19:00 (Paris): PRODUCT / SECURITY / GROWTH AUDIT — REPORT ONLY, NOTHING CHANGED
 
 Owner request (full text: docs/history/owner-requests.md). Read-only audit of code `46a9b32` + public GETs of the

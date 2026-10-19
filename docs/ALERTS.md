@@ -11,6 +11,7 @@
 | Server disk space | `/` is 85 % full or more |
 | Backups | the last `pdf-nova-backup@weekly/monthly` run failed, or the newest weekly backup is 8+ days old |
 | PDF tools | in the last hour a tool failed in at least half of 5+ runs, with failures from 3+ different visitors (analytics `tool_run`) |
+| Payments (Stripe) | a Stripe webhook event still failed in the last 24 h, a delivery is stuck in "processing" > 15 min, or the last daily Stripe check (`billing_reconcile`) had errors (since 2026-10-19) |
 
 Mail: after **2 failed runs in a row** (~10 min), then a reminder every 24 h while it keeps failing, and one
 "OK again" mail when it is fixed. Sent with the site's SMTP account (`SMTP_*` in `/var/www/pdf-nova/.env`, through

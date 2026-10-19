@@ -44,6 +44,24 @@ webhook endpoint subscribes to it.
 (only Lifetime is revoked); refunds of a subscription payment do not cancel the subscription; cancellation is always
 at period end (Stripe portal setting). Terms page purchase/withdrawal text is not written yet (see below).
 
+## Reliability (2026-10-19)
+
+- **Mode separation:** `billing_subscription.livemode` (added; old rows = test) and `billing_payment.livemode`.
+  Entitlements (`planSources`), the account billing summary and every admin revenue/MRR query count only rows of
+  the mode of `STRIPE_SECRET_KEY` (`currentLivemode()`), so test purchases never grant access or show as revenue once
+  live keys are set. No key = no filter.
+- **Period-end safety net:** a subscription whose stored `current_period_end` is more than 3 days in the past stops
+  counting (missed renewal/cancel webhooks).
+- **Daily Stripe check** (`services/billing/reconcile.ts`, in-process timer, first hourly tick after 03:00 UTC and
+  60 s after start): syncs completed Checkout Sessions of the last 35 days that are not stored (lost
+  `checkout.session.completed`), re-reads every stored subscription of the current mode, recomputes the plan of every
+  account with billing rows, a grant or a paid plan. Result rows in `billing_reconcile` (last 60).
+- **Admin → Payments → Billing health:** webhook errors (24 h), stuck deliveries, plan mismatches, past-due list, last
+  check with details, "Run Stripe check now"; user page "Resync from Stripe" (both `billing.read`, audited
+  `billing.reconcile` / `billing.resync`; they only converge on Stripe's state).
+- **Watchdog** check `billing` (docs/ALERTS.md): mails when webhook events failed in 24 h, deliveries are stuck > 15 min
+  or the last daily check had errors.
+
 ## Owner setup (once)
 
 1. Stripe account in the name of the EU business: Stripe dashboard → **Activate payments**: business details, legal
