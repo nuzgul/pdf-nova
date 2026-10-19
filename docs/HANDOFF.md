@@ -1,5 +1,14 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-19 17:15 (Paris): LEGAL PAGES NEVER FOLLOW THE BROWSER LANGUAGE — LIVE (`7c1bccc`, in `7e09669`)
+
+Android round 19 phone test: the app in English opened /terms, but a French phone got 307 → /fr/terms. `src/proxy.ts`
+`NO_LANGUAGE_REDIRECT`: /admin, /privacy, /terms, /delete-account are never redirected by cookie/Accept-Language (the
+English text is binding; the app links each language itself). Other pages keep the 307. e2e: preferences.spec.ts
+"browser language" 3/3. Went live with the browser-test-fixes deploy (7e09669). Live: fr browser /terms, /privacy,
+/delete-account 200 `lang="en"`, /merge-pdf still 307 /fr. The "broken /fr header logo" finding did not reproduce
+(assets 200, logo renders at 412 px and 1280 px in Chrome): no change.
+
 ## ▶ 2026-10-19 17:00 (Paris): FULL BROWSER TEST OF ALL 48 TOOLS + 5 FIXES — LIVE (`7e09669`)
 
 Owner: "do full test in browser built in to test evry tool and fix any bug". Branch
