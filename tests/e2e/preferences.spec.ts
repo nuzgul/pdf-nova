@@ -40,6 +40,14 @@ test.describe('browser language', () => {
     });
     expect(bot.status()).toBe(200);
   });
+
+  test('the English legal pages stay English for a French browser (linked by the Android app)', async ({ page }) => {
+    for (const path of ['/privacy', '/terms']) {
+      await page.goto(`${BASE}${path}`);
+      await expect(page).toHaveURL(new RegExp(`${BASE}${path}$`));
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    }
+  });
 });
 
 test.describe('system theme', () => {
