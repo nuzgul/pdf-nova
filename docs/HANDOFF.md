@@ -1,5 +1,22 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-19 17:40 (Paris): UNICODE WATERMARK + PAGE NUMBERS (FONT LIBRARY) — NOT DEPLOYED
+
+Follow-up of the full browser test (session started by that test). Branch `claude/practical-hermann-fb25cb`, built
+on `claude/browser-tool-testing-fixes-97e367` (merge that one first, or this branch carries it).
+- Watermark PDF (text mode) and Add Page Numbers (numbering mode) now have the Font Library picker (same component
+  as Header & Footer / Create PDF): PDF standard fonts (Helvetica, Times, Courier — Latin only) or any library /
+  uploaded face for any script. `stampFont()` in `src/lib/pdf/ops.ts` embeds the face with fontkit (shaping
+  features from bidi.ts) and writes right-to-left lines as bidi runs in visual order, so "صفحة 12 من 12" keeps
+  its digits left to right. Missing glyphs → `pdf.customFontChars`; Helvetica output unchanged.
+- `pdf.standardFontChars` now tells the user to pick a library font such as Noto Sans Arabic (6 languages).
+- Tests: typecheck, unit (new Arabic/Polish case in ops.test.ts, pdf.js extraction), i18n:check, e2e
+  convert-stamp (new Arabic case, x2 repeat) pass. Pre-existing, also on the base branch: 8 AI-service unit tests
+  fail locally (env/timeouts), lint errors in marketing/promo-video/*.cjs, knip 3 unused exports.
+
+**When the owner says proceed:** ask whether to merge both branches into the live branch and deploy (normal
+deploy steps, rollback image first).
+
 ## ▶ 2026-10-19 17:00 (Paris): FULL BROWSER TEST OF ALL 48 TOOLS + 5 FIXES — NOT DEPLOYED
 
 Owner: "do full test in browser built in to test evry tool and fix any bug". Branch

@@ -66,9 +66,9 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     editMissingPage: 'Une modification fait référence à une page inexistante.',
     // One of the images could not be embedded.
     imageEmbed: 'Une des images n’a pas pu être intégrée.',
-    // Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only for now).
+    // Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only). Choose a font from the font library, such as Noto Sans Arabic.
     standardFontChars:
-      'Certains caractères de votre texte ne sont pas pris en charge par les polices PDF intégrées (alphabets latins uniquement pour l’instant).',
+      'Certains caractères de votre texte ne sont pas pris en charge par les polices PDF intégrées (alphabets latins uniquement). Choisissez une police de la bibliothèque de polices, par exemple Noto Sans Arabic.',
     // The selected font does not contain all characters in this text. Choose another font.
     customFontChars:
       'La police choisie ne contient pas tous les caractères de ce texte. Choisissez une autre police.',

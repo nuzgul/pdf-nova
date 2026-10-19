@@ -46,7 +46,7 @@ const errors = {
     editMissingPage: 'An edit refers to a missing page.',
     imageEmbed: 'One of the images could not be embedded.',
     standardFontChars:
-      'Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only for now).',
+      'Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only). Choose a font from the font library, such as Noto Sans Arabic.',
     customFontChars: 'The selected font does not contain all characters in this text. Choose another font.',
     originalFontChars: 'The original font cannot show some characters of this text. Choose another font.',
     /** {font} is the font's name. */

@@ -19,8 +19,11 @@ import {
   PDFHexString,
   rgb,
   StandardFonts,
+  type PDFFont,
   type PDFPage,
 } from 'pdf-lib';
+import { loadBidi, shapingFeatures, visualRuns } from './bidi';
+import { isRtlText, type EmbeddedFont, type FontFamily } from './editor-model';
 import {
   IMAGE_WATERMARK_MARGIN,
   MM_TO_PT,
@@ -340,6 +343,8 @@ export interface PageNumberOptions {
   color?: [number, number, number];
   /** Value for the {date} token (defaults to today, ISO yyyy-mm-dd). */
   date?: string;
+  /** A standard font (Latin only) or a Font Library / uploaded face for any script; Helvetica when omitted. */
+  font?: EmbeddedFont | FontFamily;
 }
 
 function hexToRgb(color: [number, number, number] | undefined) {
@@ -348,12 +353,56 @@ function hexToRgb(color: [number, number, number] | undefined) {
 }
 
 /** The built-in fonts only encode Latin text (WinAnsi): say so instead of failing with a generic error. */
-function assertStandardFontText(font: { encodeText(text: string): unknown }, text: string) {
+function assertFontText(font: { encodeText(text: string): unknown }, text: string) {
   try {
     font.encodeText(text.replace(/\n/g, ''));
-  } catch {
-    throw new PdfOpError('INVALID_INPUT', 'pdf.standardFontChars');
+  } catch (e) {
+    throw e instanceof PdfOpError ? e : new PdfOpError('INVALID_INPUT', 'pdf.standardFontChars');
   }
+}
+
+const STANDARD_FONTS: Record<FontFamily, [StandardFonts, StandardFonts]> = {
+  Helvetica: [StandardFonts.Helvetica, StandardFonts.HelveticaBold],
+  Times: [StandardFonts.TimesRoman, StandardFonts.TimesRomanBold],
+  Courier: [StandardFonts.Courier, StandardFonts.CourierBold],
+};
+
+/**
+ * The stamp font: a standard font (Latin only), or a picked Font Library / uploaded face for any script.
+ * `sample` is all the text to be drawn; a picked face must have its characters. Its encodeText writes
+ * right-to-left lines as bidi runs in visual order (bidi.ts), as the editor's writer does, so page.drawText
+ * can draw Arabic.
+ */
+async function stampFont(
+  doc: PDFDocument,
+  bold: boolean,
+  sample: string,
+  face: EmbeddedFont | FontFamily = 'Helvetica',
+): Promise<PDFFont> {
+  if (typeof face === 'string') return doc.embedFont(STANDARD_FONTS[face][bold ? 1 : 0]);
+  const [{ default: fontkit }, { validateUploadedFont }] = await Promise.all([
+    import('@pdf-lib/fontkit'),
+    import('./font-validation'),
+  ]);
+  if (!face.library) validateUploadedFont(face.bytes);
+  const parsed = fontkit.create(face.bytes);
+  if (!('hasGlyphForCodePoint' in parsed)) throw new PdfOpError('UNSUPPORTED', 'pdf.customFontChars');
+  doc.registerFontkit(fontkit);
+  const font = await doc.embedFont(face.bytes, { subset: face.subset, features: shapingFeatures(parsed) });
+  const bidi = isRtlText(sample) ? await loadBidi() : null;
+  const encode = font.encodeText.bind(font);
+  return Object.assign(Object.create(font) as PDFFont, {
+    encodeText(text: string) {
+      if ([...text].some((ch) => !/\s/.test(ch) && !parsed.hasGlyphForCodePoint(ch.codePointAt(0)!)))
+        throw new PdfOpError('INVALID_INPUT', 'pdf.customFontChars');
+      if (!bidi || !isRtlText(text)) return encode(text);
+      return PDFHexString.of(
+        visualRuns(bidi, text)
+          .map((run) => encode(run).asString())
+          .join(''),
+      );
+    },
+  });
 }
 
 /** Draw text on a page using visual coordinates and alignment. */
@@ -368,7 +417,7 @@ function drawVisualText(
     color: ReturnType<typeof rgb>;
   },
 ) {
-  assertStandardFontText(opts.font, text);
+  assertFontText(opts.font, text);
   const box = visualBox(page);
   const textWidth = opts.font.widthOfTextAtSize(text, opts.size);
   const [vertical, horizontal] = opts.position.split('-') as ['top' | 'bottom', 'left' | 'center' | 'right'];
@@ -395,7 +444,8 @@ export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptio
     throw new PdfOpError('INVALID_INPUT', 'pdf.numberFormat');
   }
   const doc = await loadPdf(bytes);
-  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const sample = [options.format, options.text, ...(options.extraTexts ?? []).map((e) => e.text)].join(' ');
+  const font = await stampFont(doc, false, sample, options.font);
   const pages = doc.getPages();
   const first = options.firstPage ?? 0;
   const startAt = options.startAt ?? 1;
@@ -450,6 +500,8 @@ export interface WatermarkOptions {
   pages?: number[];
   /** Value for the {date} token (defaults to today, ISO yyyy-mm-dd). */
   date?: string;
+  /** A standard font (Latin only, bold) or a Font Library / uploaded face for any script; Helvetica Bold when omitted. */
+  font?: EmbeddedFont | FontFamily;
 }
 
 export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions): Promise<Uint8Array> {
@@ -466,8 +518,8 @@ export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions)
       throw new PdfOpError('UNSUPPORTED', 'pdf.watermarkImage');
     }
   }
-  const font = picture ? undefined : await doc.embedFont(StandardFonts.HelveticaBold);
-  if (font) assertStandardFontText(font, text);
+  const font = picture ? undefined : await stampFont(doc, true, text, options.font);
+  if (font) assertFontText(font, text);
   const size = options.fontSize ?? 48;
   const opacity = Math.min(1, Math.max(0.05, options.opacity ?? 0.2));
   const angle = options.angle ?? 45;

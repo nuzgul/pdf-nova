@@ -60,8 +60,9 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     editMissingPage: 'يشير أحد التعديلات إلى صفحة غير موجودة.',
     // One of the images could not be embedded.
     imageEmbed: 'تعذّر تضمين إحدى الصور.',
-    // Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only for now).
-    standardFontChars: 'بعض الأحرف في نصك غير مدعومة في خطوط PDF المدمجة (الأبجديات اللاتينية فقط حاليًا).',
+    // Some characters in your text are not supported by the built-in PDF fonts (Latin alphabets only). Choose a font from the font library, such as Noto Sans Arabic.
+    standardFontChars:
+      'بعض الأحرف في نصك غير مدعومة في خطوط PDF المدمجة (الأبجديات اللاتينية فقط). اختر خطًا من مكتبة الخطوط، مثل Noto Sans Arabic.',
     // The selected font does not contain all characters in this text. Choose another font.
     customFontChars: 'الخط المحدد لا يحتوي على كل الأحرف الموجودة في هذا النص. اختر خطًا آخر.',
     // The original font cannot show some characters of this text. Choose another font.

@@ -115,6 +115,54 @@ test('Add page numbers and watermark keep page count', async ({ page }) => {
   expect((await PDFDocument.load(await readFile((await download.path())!))).getPageCount()).toBe(2);
 });
 
+test('Page numbers and watermark write Arabic with a library font', async ({ page }) => {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const textOf = async (bytes: Uint8Array, pageNumber: number) => {
+    const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+    const items = (await (await pdf.getPage(pageNumber)).getTextContent()).items;
+    await pdf.loadingTask.destroy();
+    return items.map((i) => ('str' in i ? i.str : '')).join('');
+  };
+  const pickArabicFont = async (tool: ReturnType<typeof page.getByRole>) => {
+    await tool.getByRole('button', { name: 'Font Library', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Search fonts' }).fill('Noto Sans Arabic');
+    // The second time it is also under Recently used.
+    await page.getByRole('button', { name: 'Noto Sans Arabic', exact: true }).first().click();
+    await expect(tool.getByRole('button', { name: 'Font Library: Noto Sans Arabic' })).toBeVisible();
+  };
+
+  await page.goto('/add-page-numbers');
+  let tool = page.getByRole('region', { name: 'Add Page Numbers tool' });
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: 'doc.pdf', mimeType: 'application/pdf', buffer: await makePdf(12) });
+  await tool.getByLabel('Custom pattern').fill('صفحة {n} من {total}');
+  await pickArabicFont(tool);
+  let [download] = await Promise.all([
+    page.waitForEvent('download'),
+    tool.getByRole('button', { name: /Add Page Numbers & Download/ }).click(),
+  ]);
+  // Digits stay left to right inside the Arabic line.
+  expect(await textOf(new Uint8Array(await readFile((await download.path())!)), 12)).toContain(
+    'صفحة 12 من 12',
+  );
+
+  await page.goto('/watermark-pdf');
+  tool = page.getByRole('region', { name: 'Watermark PDF tool' });
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: 'doc.pdf', mimeType: 'application/pdf', buffer: await makePdf(1) });
+  await tool.getByLabel('Watermark text').fill('سري للغاية');
+  await pickArabicFont(tool);
+  [download] = await Promise.all([
+    page.waitForEvent('download'),
+    tool.getByRole('button', { name: /Add Watermark & Download/ }).click(),
+  ]);
+  expect(await textOf(new Uint8Array(await readFile((await download.path())!)), 1)).toContain('سري للغاية');
+});
+
 test('Add header & footer writes the zones as real text', async ({ page }) => {
   await page.goto('/add-header-footer');
   const tool = page.getByRole('region', { name: 'Add Header & Footer tool' });

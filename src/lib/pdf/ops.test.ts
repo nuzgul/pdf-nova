@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
   decodePDFRawStream,
   degrees,
@@ -22,6 +23,7 @@ import {
   splitPdf,
   updateMetadata,
 } from './ops';
+import { inspectPdf } from '../../../tests/support/pdf-inspect';
 
 /** Build a test PDF whose pages are labelled "<label>-<n>" (visible via widths). */
 async function makePdf(
@@ -219,6 +221,39 @@ describe('stamping', () => {
       addPageNumbers(await makePdf(1), { position: 'bottom-center', format: 'صفحة {n}' }),
     ).rejects.toThrow(/Latin alphabets/);
     await expect(addWatermark(await makePdf(1), { text: 'Été — ÇA' })).resolves.toBeInstanceOf(Uint8Array);
+  });
+
+  it('writes Arabic and Latin-extended text with a library font', async () => {
+    const face = (dir: string, file: string) => ({
+      id: file,
+      name: dir,
+      bytes: new Uint8Array(readFileSync(`public/fonts/library/${dir}/${file}`)),
+      subset: true,
+      bold: false,
+      italic: false,
+      library: true,
+    });
+    const arabic = face('noto-sans-arabic', 'noto-sans-arabic-400-normal.woff');
+    const latin = face('noto-sans', 'noto-sans-400-normal.woff');
+    const text = async (bytes: Uint8Array, page = 1) =>
+      (await inspectPdf(bytes, page))
+        .map((i) => i.str)
+        .join(' ')
+        .replace(/\s+/g, '');
+    // Digits inside Arabic stay left to right: without the bidi runs "12" would come out as "21".
+    const rtl = await addPageNumbers(await makePdf(12), {
+      position: 'bottom-center',
+      format: 'صفحة {n} من {total}',
+      font: arabic,
+    });
+    expect(await text(rtl, 12)).toContain('صفحة12من12');
+    const mark = await addWatermark(await makePdf(1), { text: 'سري للغاية', font: arabic });
+    expect(await text(mark)).toContain('سريللغاية');
+    const polish = await addWatermark(await makePdf(1), { text: 'Łódź — źródło', font: latin });
+    expect(await text(polish)).toContain('Łódź—źródło');
+    await expect(addWatermark(await makePdf(1), { text: 'ł', font: arabic })).rejects.toThrow(
+      /does not contain all characters/,
+    );
   });
 });
 

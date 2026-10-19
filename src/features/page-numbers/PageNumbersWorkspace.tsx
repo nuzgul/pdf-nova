@@ -1,6 +1,8 @@
 'use client';
 
 import { HeaderFooterControls } from './HeaderFooterControls';
+import { FontLibrary } from '@/features/editor/FontLibrary';
+import { CSS_FONT, fontCss } from '@/features/editor/font-library';
 import { ObjectShape } from '@/features/editor/ObjectShape';
 import { emptyZones, headerFooterObjects, type HeaderFooterSettings } from '@/lib/pdf/header-footer';
 import { commitActiveDocument, useDocumentChanges } from '@/lib/files/document-session';
@@ -23,7 +25,7 @@ import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
 import { TextSetting } from '@/features/workspace/Settings';
 import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard';
-import { STAMP_FONT, StampPreview } from '@/features/workspace/StampPreview';
+import { StampPreview } from '@/features/workspace/StampPreview';
 import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
@@ -34,6 +36,7 @@ import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { fileBytes, runPdfTask, runPdfTaskWithProgress } from '@/lib/pdf/client';
 import { MM_TO_PT } from '@/lib/pdf/geometry';
+import type { EmbeddedFont, FontFamily } from '@/lib/pdf/editor-model';
 import type { Position } from '@/lib/pdf/ops';
 import { cn } from '@/lib/utils/cn';
 import { baseName } from '@/lib/utils/format';
@@ -100,6 +103,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
   const [fontSize, setFontSize] = useState('11');
   const [marginMm, setMarginMm] = useState('10');
   const [color, setColor] = useState(0);
+  const [font, setFont] = useState<EmbeddedFont | FontFamily>('Helvetica');
   const [headerLeft, setHeaderLeft] = useState('');
   const [headerRight, setHeaderRight] = useState('');
   const [page, setPage] = useState(0);
@@ -147,6 +151,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
       fontSize,
       marginMm,
       color,
+      font: typeof font === 'string' ? font : font.id,
       headerLeft,
       headerRight,
     },
@@ -182,6 +187,8 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
             fontSize: size,
             margin,
             color: COLORS[color].rgb,
+            // The worker takes ownership of the bytes it is sent: hand over a copy.
+            font: typeof font === 'string' ? font : { ...font, bytes: font.bytes.slice() },
             extraTexts: [
               { text: headerLeft, position: 'top-left' },
               { text: headerRight, position: 'top-right' },
@@ -220,7 +227,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
         key={pos + text}
         className="absolute whitespace-nowrap"
         style={{
-          fontFamily: STAMP_FONT,
+          fontFamily: typeof font === 'string' ? CSS_FONT[font] : fontCss(font),
           fontSize: size * scale,
           lineHeight: 1,
           color: COLORS[color].css,
@@ -374,6 +381,13 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                 )}
               </StudioPanel>
               <StudioPanel title={t.typography.title} icon={ic_title}>
+                <FontLibrary
+                  bold={false}
+                  italic={false}
+                  value={typeof font === 'string' ? undefined : font}
+                  onChange={setFont}
+                  standard={{ selected: typeof font === 'string' ? font : undefined, onPick: setFont }}
+                />
                 <div className="grid grid-cols-2 gap-2">
                   <TextSetting
                     type="number"

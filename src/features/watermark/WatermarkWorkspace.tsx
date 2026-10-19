@@ -20,11 +20,13 @@ import {
   ic_verified,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { FontLibrary } from '@/features/editor/FontLibrary';
+import { CSS_FONT, fontCss } from '@/features/editor/font-library';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
 import { Segmented, TextSetting } from '@/features/workspace/Settings';
 import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard';
-import { measureText, STAMP_FONT, StampPreview } from '@/features/workspace/StampPreview';
+import { measureText, StampPreview } from '@/features/workspace/StampPreview';
 import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
@@ -39,6 +41,7 @@ import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/downlo
 import { prepareImage, type PreparedImage } from '@/lib/files/images';
 import { fileBytes, runPdfTask } from '@/lib/pdf/client';
 import { IMAGE_WATERMARK_MARGIN } from '@/lib/pdf/geometry';
+import type { EmbeddedFont, FontFamily } from '@/lib/pdf/editor-model';
 import type { Position } from '@/lib/pdf/ops';
 import { PageRangeError, parsePageSelection } from '@/lib/pdf/ranges';
 import { cn } from '@/lib/utils/cn';
@@ -87,6 +90,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
   const [logoSize, setLogoSize] = useState(40);
   const [text, setText] = useState(t.presets.confidential);
   const [ink, setInk] = useState(0);
+  const [font, setFont] = useState<EmbeddedFont | FontFamily>('Helvetica');
   const [opacity, setOpacity] = useState(22);
   const [size, setSize] = useState(44);
   const [angle, setAngle] = useState(45);
@@ -118,6 +122,7 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
       logo: logo && [logo.name, logo.bytes.length],
       logoSize,
       text,
+      font: typeof font === 'string' ? font : font.id,
       ink,
       opacity,
       size,
@@ -166,7 +171,11 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
               image: { bytes: logo.bytes.slice(), type: logo.type },
               imageScale: logoSize / 100,
             }
-          : { text }),
+          : {
+              text,
+              // The worker takes ownership of the bytes it is sent: hand over a copy.
+              font: typeof font === 'string' ? font : { ...font, bytes: font.bytes.slice() },
+            }),
         fontSize: size,
         opacity: opacity / 100,
         angle,
@@ -198,8 +207,8 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
     const stamp = label(page + 1);
     const w = measureText(stamp, size, true);
     const style = {
-      fontFamily: STAMP_FONT,
-      fontWeight: 700,
+      fontFamily: typeof font === 'string' ? CSS_FONT[font] : fontCss(font),
+      fontWeight: typeof font === 'string' ? 700 : undefined,
       fontSize: size * scale,
       lineHeight: 1,
       color: INKS[ink].css,
@@ -325,6 +334,13 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
             {mode === 'text' ? (
               <>
                 <TextSetting label={t.text.label} value={text} onChange={setText} hint={t.text.hint} />
+                <FontLibrary
+                  bold={false}
+                  italic={false}
+                  value={typeof font === 'string' ? undefined : font}
+                  onChange={setFont}
+                  standard={{ selected: typeof font === 'string' ? font : undefined, onPick: setFont }}
+                />
                 <div className="flex flex-wrap gap-1.5">
                   {PRESET_IDS.map((id) => (
                     <button

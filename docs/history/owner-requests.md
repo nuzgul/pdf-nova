@@ -2259,3 +2259,9 @@ Branch `claude/gracious-gagarin-f419df`. See docs/PDF_NOVA_SEO_STRATEGY_AND_RESU
 > "do full test in browser built in to test evry tool and fix any bug"
 
 Branch `claude/browser-tool-testing-fixes-97e367`. Results and fixes: docs/HANDOFF.md top.
+
+## 2026-10-19 — Unicode text for watermarks and page numbers
+
+Follow-up requested through the full-browser-test session: let Watermark PDF and Add Page Numbers draw Arabic,
+Polish ł and symbols with the Font Library, like Header & Footer. Branch `claude/practical-hermann-fb25cb`. See
+docs/HANDOFF.md top.
