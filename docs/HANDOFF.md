@@ -51,6 +51,12 @@ server: StudioPreview.tsx, icons arrow_upward/view_module; build EXIT=0). Backup
 errors, no overflow; catalog band visible. Rollback: `sudo docker tag pdf-nova-app:before-promo-20261019-134017
 pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
 
+Owner (screenshot of the flagship card): "i want background change for only this card not whole section" → `a4a8b24`:
+the band moved from `.nh-instruments` to `.nh-tool-card.nh-flagship` (light eyebrow/title/body, translucent detail pill,
+vermilion button with a light rim), the section is back on the page background. Deployed 2026-10-19 14:05 UTC
+(no stale files, build EXIT=0); backups image `pdf-nova-app:before-flagship-20261019-140215`, code
+`/root/pdf-nova-code-before-flagship-20261019-140215.tgz` (no DB change). Live checked in a real browser.
+
 **When the owner says proceed:** nothing left for this task. Masters: `marketing/promo-video/out/` (entry below).
 
 ## ▶ 2026-10-19 (Paris): 30-SECOND PROMO VIDEO — DONE (branch `claude/pdf-nova-promo-video-b3768b`)
