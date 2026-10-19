@@ -2,6 +2,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { isAdminLocale } from '@/features/admin/locales';
 import { DEFAULT_LOCALE, isLocale, LANG_COOKIE, localizePath, pickLocale, type Locale } from '@/i18n/config';
 
+// Never sent to the browser language: admin pages (their own switch links to /admin for English) and the legal
+// pages (the English text is the binding version, and the Android app links /privacy|/terms for English on purpose).
+const NO_LANGUAGE_REDIRECT = /^\/(admin|privacy|terms|delete-account)(\/|$)/;
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless/i;
 
 /**
@@ -25,6 +28,7 @@ function preferredLocale(request: NextRequest): Locale | null {
  * - `/fr/…` (any other locale prefix) → served as is (shared and search links are never redirected).
  * - unprefixed URL opened by a person whose saved or browser language is another published locale →
  *   307 to that locale (temporary, so nothing is cached); see `preferredLocale`.
+ *   Never for `/admin…` and the legal pages (`NO_LANGUAGE_REDIRECT`).
  * - anything else → rewritten internally to `/en/…` (the browser URL does not change).
  * Unknown prefixes such as `/xx/merge-pdf` become `/en/xx/merge-pdf`, which does not exist → 404.
  * - `/es|de|it/admin…` → 307 to the English `/admin…` (query kept): the admin dashboard is en/fr/ar only.
@@ -49,8 +53,7 @@ export function proxy(request: NextRequest) {
   }
 
   const preferred = preferredLocale(request);
-  // Admin pages (private) keep their own language switch, which links to /admin for English: never redirected.
-  if (preferred && preferred !== DEFAULT_LOCALE && !/^\/admin(\/|$)/.test(pathname)) {
+  if (preferred && preferred !== DEFAULT_LOCALE && !NO_LANGUAGE_REDIRECT.test(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = localizePath(preferred, pathname);
     const response = NextResponse.redirect(url, 307);
