@@ -13,7 +13,7 @@ Owner: "add header adn footer tool". Branch `claude/header-footer-tool-322bc5` (
 
 **When the owner says proceed:** merge into `claude/inspiring-galileo-9g9wm8` and deploy (usual steps below).
 
-## ▶ 2026-10-19 03:15 (Paris): TOOL TILES WITH (i) INFO + HOMEPAGE WORKFLOWS SECTION REMOVED — ON BRANCH, NOT DEPLOYED
+## ▶ 2026-10-19 02:50 (Paris): TOOL TILES WITH (i) INFO + HOMEPAGE WORKFLOWS SECTION REMOVED — LIVE (`07ede11`)
 
 Owner (screenshot of square icon tiles): "change tools cards to be like first screenshot and add (i) so show
 description and remove free keep only pro" + "in home page delete … the whole section#workflows". Branch
@@ -29,7 +29,14 @@ description and remove free keep only pro" + "in home page delete … the whole 
   `i18n.spec.ts:48` hreflang). Browser: /tools 1280 + 375 px, light + dark, ar RTL, popover open/close, home 375 px,
   no overflow, no console errors.
 
-**When the owner says proceed:** deploy with the owner's OK (same steps as the entry below).
+Owner: "Yes, deploy the tool tiles and workflows removal to pdf-nova.com." Merged with live `e627f38` → live branch
+`07ede11`, deployed 2026-10-19 00:45 UTC (no stale server files; build EXIT=0). Backups: image
+`pdf-nova-app:before-tooltiles-20261019-004404`, code `/root/pdf-nova-code-before-tooltiles-20261019-004404.tgz`.
+Live: /, /ar, /tools, /ar/tools, /merge-pdf, /pricing, /privacy, /api/health 200; /tools has 48 tiles + 48 popovers,
+no FREE badge, 5 PRO; (i) opens the description; ar 375 px RTL ok; home has no #workflows; no console errors.
+Rollback: `sudo docker tag pdf-nova-app:before-tooltiles-20261019-004404 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app`.
+**When the owner says proceed:** nothing left for this task.
 
 ## ▶ 2026-10-19 02:35 (Paris): AUDIT P1-3 … P1-7 — LIVE (`2453bc8`)
 
