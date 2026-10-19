@@ -108,19 +108,17 @@
 .nh-promo-note {
   margin-top: 4px;
 }
-:root[data-theme='dark'] .nh-promo-video video {
-  mask-image: none;
-  border-radius: 16px;
-  border: 1px solid rgb(255 218 213 / 0.14);
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
-}
-:root[data-theme='dark'] .nh-promo-note {
-  margin-top: 20px;
+/* Same feathering in the dark theme: the dark edition carries the obsidian page background. */
+.nh-promo-placeholder {
+  aspect-ratio: 16 / 9;
 }
 @media (max-width: 640px) {
   .nh-promo-video {
     max-width: 420px;
     margin-top: 32px;
+  }
+  .nh-promo-placeholder {
+    aspect-ratio: 9 / 16;
   }
 }
 .nh-restored-header header {
