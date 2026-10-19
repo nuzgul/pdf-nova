@@ -9,8 +9,8 @@ import type { DatabaseSync } from 'node:sqlite';
  * everything of an account at once when the account is deleted. A reopened ticket starts again (closed_at = null).
  */
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const ATTACHMENT_DAYS_AFTER_CLOSE = 90;
-export const TICKET_DAYS_AFTER_CLOSE = 730;
+const ATTACHMENT_DAYS_AFTER_CLOSE = 90;
+const TICKET_DAYS_AFTER_CLOSE = 730;
 
 /** Tables that record activity by account; the rows stay (counts), the link to the account goes. */
 const USAGE_TABLES = ['usage_event', 'visitor_day', 'visitor_log', 'tool_run', 'limit_hit'] as const;
