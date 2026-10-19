@@ -14,3 +14,5 @@ design/.renders
 .env
 .env.*
 !.env.example
+# Marketing masters (promo video sources) are not part of the site build.
+marketing
