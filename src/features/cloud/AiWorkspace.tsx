@@ -240,7 +240,8 @@ export default function AiWorkspace({ slug, name, accept, feature }: WorkspacePr
 
   async function submit() {
     const q = question.trim();
-    if (mode === 'ask' && !q) return;
+    // The plan notice already explains why; the refused request would show nothing more.
+    if ((mode === 'ask' && !q) || planNotice) return;
     setUpgrade(null);
     const body: AiRequestBody = {
       tool: slug,
@@ -395,7 +396,13 @@ export default function AiWorkspace({ slug, name, accept, feature }: WorkspacePr
                   <button
                     type="submit"
                     disabled={
-                      !ready || !usable.length || noText || tooLong || task.running || !question.trim()
+                      !ready ||
+                      !usable.length ||
+                      noText ||
+                      tooLong ||
+                      task.running ||
+                      !question.trim() ||
+                      !!planNotice
                     }
                     aria-label={t.chat.ask}
                     className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm hover:bg-on-primary-fixed-variant disabled:opacity-50"
@@ -427,7 +434,7 @@ export default function AiWorkspace({ slug, name, accept, feature }: WorkspacePr
                   <button
                     type="button"
                     onClick={() => void submit()}
-                    disabled={!ready || !usable.length || noText || tooLong || task.running}
+                    disabled={!ready || !usable.length || noText || tooLong || task.running || !!planNotice}
                     className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
                   >
                     <SvgIcon d={ic_auto_awesome} size={20} />

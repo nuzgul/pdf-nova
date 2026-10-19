@@ -38,7 +38,7 @@ const pdfToExcel: DeepPartial<WorkspaceMessages['pdf-to-excel']> = {
       other: '{count} Zeilen',
     },
     emptyPages: {
-      // one: Page {pages} had no selectable text. Run {ocr} first to include them.
+      // one: Page {pages} had no selectable text. Run {ocr} first to include it.
       one: 'Seite {pages} enthielt keinen auswählbaren Text. Führen Sie zuerst {ocr} aus, um sie einzubeziehen.',
       // other: Pages {pages} had no selectable text. Run {ocr} first to include them.
       other:

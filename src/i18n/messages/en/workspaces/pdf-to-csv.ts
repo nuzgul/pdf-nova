@@ -37,7 +37,7 @@ const pdfToCsv = {
    * Pages without text. {pages} is a list such as "3" or "2-4"; {ocr} becomes a link whose text is `emptyPagesOcr`.
    */
   emptyPages: {
-    one: 'Page {pages} had no selectable text. {ocr} to include them.',
+    one: 'Page {pages} had no selectable text. {ocr} to include it.',
     other: 'Pages {pages} had no selectable text. {ocr} to include them.',
   } as Plural,
   emptyPagesOcr: 'Run OCR PDF',

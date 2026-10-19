@@ -85,7 +85,16 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
             key={template}
             type="button"
             aria-pressed={options.template === template}
-            onClick={() => set({ template })}
+            onClick={() => {
+              // An untouched default title follows the template (an invoice was titled "Your letter").
+              const label = (x: (typeof TEMPLATES)[number]) =>
+                t.templates[x].charAt(0).toLocaleUpperCase() + t.templates[x].slice(1);
+              const defaults = [t.settings.defaultTitle, ...TEMPLATES.map(label)];
+              const title = template === 'letter' ? t.settings.defaultTitle : label(template);
+              set(
+                template !== 'blank' && defaults.includes(options.title) ? { template, title } : { template },
+              );
+            }}
             className={`rounded-xl p-3 text-start capitalize ${options.template === template ? 'bg-primary text-on-primary' : 'bg-surface-container-low'}`}
           >
             {t.templates[template]}

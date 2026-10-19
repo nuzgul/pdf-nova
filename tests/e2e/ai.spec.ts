@@ -50,6 +50,13 @@ test('a visitor without Pro is told up front, and the API refuses them', async (
   await expect(tool.getByText('This tool is part of the PDF NOVA Pro plan.')).toBeVisible();
   await expect(tool.getByRole('link', { name: 'See plans' })).toBeVisible();
   await expect(tool.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  // Asking would only get the same refusal back, with nothing shown: the button stays disabled.
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: 'a.pdf', mimeType: 'application/pdf', buffer: await textPdf([['Hello']]) });
+  await tool.locator('textarea').fill('Hi?');
+  await expect(tool.getByRole('button', { name: 'Ask' })).toBeDisabled();
 
   const res = await request.post('/api/ai', {
     data: {
