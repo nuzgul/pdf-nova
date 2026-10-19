@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-19 (Paris): HOMEPAGE — PROMO VIDEO UNDER THE HERO + DARK CATALOG BAND (branch `claude/pdf-nova-promo-video-b3768b`)
+## ▶ 2026-10-19 15:50 (Paris): HOMEPAGE — PROMO VIDEO UNDER THE HERO + DARK CATALOG BAND — LIVE (`347114e`)
 
 Owner: "change background of section Precision Instruments Catalog to match the PDF NOVA Browser Runtime section;
 add the video you just created in place of the studio mock-up, blended with the background".
@@ -16,8 +16,17 @@ add the video you just created in place of the studio mock-up, blended with the 
   (`.claude/launch.json` → `pdf-nova-promo`, port 3123) screenshots light/dark/390 px: no overflow, no console errors,
   video autoplays (16:9 on desktop, 9:16 on the phone). e2e not run. NOT deployed.
 
-**When the owner says proceed:** review the homepage, then merge into the live branch and deploy (standard steps:
-backups, stale-file diff, build, live checks). Masters: `marketing/promo-video/out/` (see the entry below).
+Owner: "Yes, merge the promo video and catalog band into the live branch and deploy to pdf-nova.com." Merged the
+live branch (`c252ee4`, SEO phase 1) into this one → `dd424c4` (+ `347114e` .dockerignore `marketing`), fast-forwarded
+`claude/inspiring-galileo-9g9wm8` to `347114e` and pushed, deployed 2026-10-19 13:49 UTC (3 stale files deleted on the
+server: StudioPreview.tsx, icons arrow_upward/view_module; build EXIT=0). Backups: image
+`pdf-nova-app:before-promo-20261019-134017`, code `/root/pdf-nova-code-before-promo-20261019-134017.tgz`, DB
+`/root/auth-before-promo-20261019-134017.sqlite` (integrity ok). Live: /, /fr, /ar, /tools, /edit-pdf, /api/health
+200; `/videos/*.mp4` 206 video/mp4; real browser: 16:9 video plays on desktop, 9:16 on a 390 px phone, no console
+errors, no overflow; catalog band visible. Rollback: `sudo docker tag pdf-nova-app:before-promo-20261019-134017
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+
+**When the owner says proceed:** nothing left for this task. Masters: `marketing/promo-video/out/` (entry below).
 
 ## ▶ 2026-10-19 (Paris): 30-SECOND PROMO VIDEO — DONE (branch `claude/pdf-nova-promo-video-b3768b`)
 
