@@ -17,6 +17,8 @@ import { localizePath } from '@/i18n/config';
 import { mailLocale, requestLocale } from './mail-locale';
 import { type Mail, type SendMail, existingAccountMail, passwordResetMail, verificationMail } from './mailer';
 import { purgeUnverifiedAccountsDaily } from './cleanup';
+import { supportFilesDir } from '../support/files';
+import { eraseUserData } from '../support/retention';
 import { authRequestState } from './request-context';
 import { twoFactorThrottle } from './signin-throttle';
 import { claimTotpStep, matchingTotpStep, totpReplayColumn } from './totp-replay';
@@ -635,6 +637,14 @@ export function buildAuthOptions(settings: AuthSettings, db: DatabaseSync, send?
             // so emails and their other devices use it; the language switcher changes it later.
             const locale = requestLocale(ctx?.headers ?? ctx?.request?.headers);
             if (locale) return { data: { ...user, locale } };
+          },
+        },
+        // Both deletions (the account page and the admin) go through the adapter's user delete, so this is the
+        // one place the account's support tickets, files and usage links are erased (the unconfirmed sign-ups
+        // cleanup only deletes accounts no table refers to). Before, not after: the delete would already have unlinked the tickets (ON DELETE SET NULL).
+        delete: {
+          before: async (user) => {
+            eraseUserData(db, supportFilesDir(settings.dbPath), user.id);
           },
         },
       },

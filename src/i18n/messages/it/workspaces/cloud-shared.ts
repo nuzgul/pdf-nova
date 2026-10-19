@@ -29,7 +29,7 @@ const cloudShared: DeepPartial<WorkspaceMessages['cloud-shared']> = {
     // This file type is not supported by this tool.
     type: 'Questo tipo di file non è supportato da questo strumento.',
     // Files up to {max} MB are supported.
-    size: 'Sono supportati file fino a {max} MB.',
+    size: 'Sono supportati file fino a {max} MB. Comprimi o dividi prima il file, poi riprova.',
   },
   // Checksum computed on this device for the file you received.
   checksumNote: 'Checksum calcolato su questo dispositivo per il file che hai ricevuto.',

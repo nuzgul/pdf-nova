@@ -24,8 +24,15 @@ import { recordSessionFiles } from '@/lib/files/session-files';
 import { formatBytes } from '@/lib/utils/format';
 import { CloudApiError } from './api-client';
 
-/** Client-side guard; mirrors IN_MEMORY_UPLOAD_MB (the server enforces min(plan limit, 100 MB)). */
+/** Mirrors IN_MEMORY_UPLOAD_MB: the server enforces min(plan limit, 100 MB). */
 const CLOUD_MAX_MB = 100;
+
+/** The visitor's upload limit in MB (from /api/account/me), so a too-large file is refused before it is sent. */
+export function cloudLimitMb(plan: unknown): number {
+  return typeof plan === 'string' && Object.hasOwn(PLANS, plan)
+    ? Math.min(EntitlementService.limit({ planId: plan as PlanId }, 'cloudFileMb'), CLOUD_MAX_MB)
+    : CLOUD_MAX_MB;
+}
 
 function acceptsFile(accept: string, file: File): boolean {
   const name = file.name.toLowerCase();
@@ -44,6 +51,20 @@ export function useCloudFile(accept: string, slug: string) {
   const t = useWorkspaceMessages('cloud-shared', en);
   const [file, setFile] = useState<File | null>(null);
   const [rejected, setRejected] = useState<string | null>(null);
+  // Until the plan is known the largest limit applies; the server checks the real one either way.
+  const [maxMb, setMaxMb] = useState(CLOUD_MAX_MB);
+  useEffect(() => {
+    let active = true;
+    fetch(withBasePath('/api/account/me'), { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { plan?: unknown } | null) => {
+        if (active && body) setMaxMb(cloudLimitMb(body.plan));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   useEffect(() => {
     let active = true;
     void restoreDocumentSession().then(() => {
@@ -76,8 +97,8 @@ export function useCloudFile(accept: string, slug: string) {
         setRejected(t.rejected.type);
         return;
       }
-      if (picked.size > CLOUD_MAX_MB * 1024 * 1024) {
-        setRejected(fmt(t.rejected.size, { max: CLOUD_MAX_MB }));
+      if (picked.size > maxMb * 1024 * 1024) {
+        setRejected(fmt(t.rejected.size, { max: maxMb }));
         return;
       }
       setRejected(null);

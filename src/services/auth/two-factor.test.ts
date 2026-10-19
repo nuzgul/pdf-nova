@@ -8,6 +8,9 @@ import { type Auth, buildAuthOptions } from './auth';
 import { resolveAuthSettings } from './config';
 import { openAuthDatabase } from './database';
 import { createMigratedAuth } from './instance';
+import { ensureAdminSchema } from '../admin/schema';
+import { ensureAnalyticsSchema } from '../analytics/analytics';
+import { ensureSupportSchema } from '../support/schema';
 import { authRequestState, type AuthRequestState } from './request-context';
 import type { AccountSession } from './session';
 import { twoFactorThrottle } from './signin-throttle';
@@ -64,6 +67,10 @@ async function setupWithGoogle(profile: { email: string; name: string; sub: stri
     },
   };
   await (await getMigrations(options)).runMigrations();
+  // The site's own tables, which deleting an account erases from (support/retention.ts).
+  ensureAdminSchema(db);
+  ensureSupportSchema(db);
+  ensureAnalyticsSchema(db);
   return { auth: betterAuth(options) as unknown as Auth, db, settings };
 }
 

@@ -181,7 +181,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // No file was uploaded.
     noFile: 'لم يتم رفع أي ملف.',
     // Files up to {size} MB are supported.
-    fileTooLarge: 'الملفات المدعومة بحجم يصل إلى {size} MB.',
+    fileTooLarge: 'الملفات المدعومة بحجم يصل إلى {size} MB. اضغط الملف أو قسّمه أولًا، ثم حاول مرة أخرى.',
     // This file type is not supported by this tool.
     unsupportedType: 'نوع الملف هذا غير مدعوم في هذه الأداة.',
     // That request is too large.
@@ -367,6 +367,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'أرفق ملفًا بصيغة PDF أو PNG أو JPEG أو نص عادي (.txt).',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'يمكن أن يصل حجم المرفقات إلى {size} ميغابايت.',
+    uploadTooSlow: 'كان الرفع بطيئًا جدًا فتم إيقافه. تحقّق من اتصالك ثم حاول مرة أخرى.',
     serverBusy: 'الخادم مشغول بمعالجة مستندات أخرى الآن. يُرجى المحاولة مرة أخرى بعد دقيقة.',
     outputTooLarge: 'الملف المحوَّل كبير جدًا. يُرجى تجربة مستند أصغر.',
     captchaRequired:

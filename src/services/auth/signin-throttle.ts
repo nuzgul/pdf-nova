@@ -9,14 +9,14 @@ import { WindowCounter } from './window-counter';
  * The tradeoff is that someone can briefly lock out a known address; it clears by itself, and
  * password reset (when mail is configured) still works. Keys are hashes, never logged.
  *
- * The table holds at most MAX_ENTRIES addresses. When it is full of live counters it fails CLOSED:
- * addresses nobody has tried yet are refused until the oldest window ends, rather than evicting a
- * counter someone is hammering (see WindowCounter). Flooding it takes thousands of failed sign-ins, and
- * the cost is a few minutes without sign-in for addresses that are not already being counted.
+ * The table holds at most MAX_ENTRIES addresses (keys are 16-byte hashes, ~150 bytes per entry, so a full
+ * table is ~30 MB). When it is full of live counters a live counter is never evicted (that would reset the
+ * address someone is hammering, see WindowCounter) and nobody is refused either: an address that cannot be
+ * counted must pass the bot check instead (`untracked`, used by handler.ts).
  */
 const MAX_FAILURES = 10;
 const WINDOW_MS = 15 * 60 * 1000;
-const MAX_ENTRIES = 20_000;
+const MAX_ENTRIES = 200_000;
 
 export class SignInThrottle {
   private readonly counter: WindowCounter;
@@ -30,12 +30,19 @@ export class SignInThrottle {
   }
 
   private key(email: string): string {
-    return createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
+    return createHash('sha256').update(email.trim().toLowerCase()).digest('base64url').slice(0, 22);
   }
 
-  /** Seconds to wait before this email may try again, or 0 when it may. */
+  /** Seconds to wait before this email may try again (it has reached the failure limit), or 0 when it may. */
   retryAfter(email: string, now = Date.now()): number {
-    return this.counter.retryAfter(this.key(email), this.maxFailures, now);
+    const key = this.key(email);
+    return this.counter.count(key, now) > 0 ? this.counter.retryAfter(key, this.maxFailures, now) : 0;
+  }
+
+  /** True when this email is not counted yet and the table is full, so a failure would not be counted. */
+  untracked(email: string, now = Date.now()): boolean {
+    const key = this.key(email);
+    return this.counter.count(key, now) === 0 && this.counter.retryAfter(key, Infinity, now) > 0;
   }
 
   /** Failures counted for this email in the current window. */
@@ -55,8 +62,8 @@ export class SignInThrottle {
 export const signInThrottle = new SignInThrottle();
 
 /**
- * Failed sign-ins per client address (same window). Never refuses anything by itself: from a few failures on, a
- * sign-in from that address (or for that email) must pass the bot check (`signInNeedsCaptcha` in handler.ts).
+ * Failed sign-ins per client address (same window; IPv6 by /64, see `clientAddress`). Never refuses anything by
+ * itself: from a few failures on, a sign-in from that address (or for that email) must pass the bot check.
  */
 export const signInAddressFailures = new SignInThrottle(MAX_ENTRIES, Infinity);
 

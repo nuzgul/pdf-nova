@@ -34,11 +34,15 @@ export class WindowCounter {
     const entry = this.entries.get(key);
     if (entry && entry.resetAt > now) return entry.count >= max ? seconds(entry.resetAt - now) : 0;
     if (this.entries.size < this.maxKeys) return 0;
-    // Full: drop what has expired; if nothing has, wait for the first window to end.
+    // Full: drop what has expired; if nothing has, wait for the first window to end. Insertion order is
+    // window-end order (see `hit`), so expired keys are at the front and the first live key ends soonest.
     let soonest = Infinity;
     for (const [oldKey, old] of this.entries) {
-      if (old.resetAt <= now) this.entries.delete(oldKey);
-      else soonest = Math.min(soonest, old.resetAt);
+      if (old.resetAt > now) {
+        soonest = old.resetAt;
+        break;
+      }
+      this.entries.delete(oldKey);
     }
     if (this.entries.size < this.maxKeys) return 0;
     if (this.evictOldest) {

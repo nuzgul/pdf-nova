@@ -370,6 +370,10 @@ const sections: LegalSection[] = [
         <li>Server logs: a short time, for security and troubleshooting.</li>
         <li>Website visitor log (IP address, country, page or tool): 30 days, then deleted.</li>
         <li>Website usage statistics (without IP addresses): up to 13 months, then deleted.</li>
+        <li>
+          Support requests (website): attached files 90 days after the request is closed, the request itself 2
+          years after it is closed; both at once when you delete your account.
+        </li>
       </ul>
     ),
   },

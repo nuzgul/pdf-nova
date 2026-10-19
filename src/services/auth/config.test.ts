@@ -272,7 +272,7 @@ describe('SignInThrottle', () => {
     expect(throttle.retryAfter('a@example.com', 5001)).toBe(0);
   });
 
-  it('never drops a live counter when flooded with other addresses: it refuses new addresses instead', () => {
+  it('never drops a live counter when flooded with other addresses, and never refuses new ones either', () => {
     const throttle = new SignInThrottle(50); // small cap to keep the test fast
     const t0 = 1_000_000;
     for (let i = 0; i < 10; i++) throttle.recordFailure('victim@example.com', t0);
@@ -281,12 +281,15 @@ describe('SignInThrottle', () => {
     for (let i = 0; i < 500; i++) throttle.recordFailure(`flood-${i}@example.com`, t0 + 2 + i);
     // The victim is still blocked (their counter was not evicted to make room)...
     expect(throttle.retryAfter('victim@example.com', t0 + 600)).toBeGreaterThan(0);
-    // ...and while the table is full of live counters, an address nobody has tried yet is refused (fail closed).
-    expect(throttle.retryAfter('stranger@example.com', t0 + 600)).toBeGreaterThan(0);
+    // ...and while the table is full of live counters, an address nobody has tried yet is not refused but
+    // flagged as untracked (handler.ts then asks for the bot check).
+    expect(throttle.retryAfter('stranger@example.com', t0 + 600)).toBe(0);
+    expect(throttle.untracked('stranger@example.com', t0 + 600)).toBe(true);
+    expect(throttle.untracked('flood-0@example.com', t0 + 600)).toBe(false);
     // An address that is already being counted can still sign in (below the threshold).
     expect(throttle.retryAfter('flood-0@example.com', t0 + 600)).toBe(0);
     // Once the window has passed, the table empties itself and everybody is welcome again.
-    expect(throttle.retryAfter('stranger@example.com', t0 + 16 * 60 * 1000)).toBe(0);
+    expect(throttle.untracked('stranger@example.com', t0 + 16 * 60 * 1000)).toBe(false);
     expect(throttle.retryAfter('victim@example.com', t0 + 16 * 60 * 1000)).toBe(0);
   });
 });

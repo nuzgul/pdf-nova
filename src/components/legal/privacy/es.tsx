@@ -410,6 +410,10 @@ const sections: LegalSection[] = [
         <li>
           Estadísticas de uso del sitio web (sin direcciones IP): hasta 13 meses, y después se eliminan.
         </li>
+        <li>
+          Solicitudes de soporte (sitio web): los archivos adjuntos, 90 días después de cerrarse la solicitud;
+          la solicitud, 2 años después de cerrarse; ambos de inmediato si elimina su cuenta.
+        </li>
       </ul>
     ),
   },

@@ -1,6 +1,6 @@
 import 'server-only';
 import { recordSecurityEvent } from '@/services/security/events';
-import { readLimitedBytes } from './body';
+import { readLimitedBytes, type MinReadRate } from './body';
 import { ApiError } from './errors';
 
 /**
@@ -14,6 +14,17 @@ const IN_MEMORY_UPLOAD_MB = 100;
 export function uploadLimitBytes(planLimitMb: number): number {
   return Math.min(planLimitMb, IN_MEMORY_UPLOAD_MB) * 1024 * 1024;
 }
+
+/**
+ * Uploads are read inside a conversion slot (they are what fills the memory), so a client sending a few bytes a
+ * second must not keep one: 20 s, plus 1 s per 50 KB received (≈ 400 kbit/s), 5 minutes at most. Same rule as the
+ * Apache `RequestReadTimeout body=20,MinRate=50000` line proposed for the proxy (docs/SECURITY.md).
+ */
+const UPLOAD_MIN_RATE: Omit<MinReadRate, 'tooSlow'> = {
+  graceMs: 20_000,
+  bytesPerSecond: 50_000,
+  maxMs: 5 * 60_000,
+};
 
 export type UploadKind = 'pdf' | 'word' | 'excel' | 'powerpoint' | 'html';
 
@@ -73,7 +84,13 @@ export async function readUpload(
     });
   };
   // Counted while reading, so a chunked upload without Content-Length is capped too (64 KB for the form fields).
-  const body = await readLimitedBytes(request, maxBytes + 64 * 1024, tooLarge);
+  const body = await readLimitedBytes(request, maxBytes + 64 * 1024, tooLarge, {
+    ...UPLOAD_MIN_RATE,
+    tooSlow: () => {
+      recordSecurityEvent('upload_rejected');
+      return new ApiError('BAD_REQUEST', 'api.uploadTooSlow');
+    },
+  });
   let form: FormData;
   try {
     // A view, not a copy, of the bytes read.

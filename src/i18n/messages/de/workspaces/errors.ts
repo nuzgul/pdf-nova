@@ -182,7 +182,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // No file was uploaded.
     noFile: 'Es wurde keine Datei hochgeladen.',
     // Files up to {size} MB are supported.
-    fileTooLarge: 'Dateien bis {size} MB werden unterstützt.',
+    fileTooLarge:
+      'Dateien bis {size} MB werden unterstützt. Komprimiere oder teile die Datei zuerst und versuche es dann erneut.',
     // This file type is not supported by this tool.
     unsupportedType: 'Dieser Dateityp wird von diesem Werkzeug nicht unterstützt.',
     // That request is too large.
@@ -367,6 +368,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'Hängen Sie eine PDF-, PNG-, JPEG- oder Textdatei (.txt) an.',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'Anhänge dürfen bis zu {size} MB groß sein.',
+    uploadTooSlow:
+      'Der Upload war zu langsam und wurde abgebrochen. Prüfe deine Verbindung und versuche es erneut.',
     serverBusy: 'Der Server verarbeitet gerade andere Dokumente. Bitte versuche es in einer Minute erneut.',
     outputTooLarge: 'Die konvertierte Datei ist zu groß. Bitte versuche es mit einem kleineren Dokument.',
     captchaRequired:

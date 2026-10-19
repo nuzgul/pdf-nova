@@ -82,6 +82,9 @@ object; support attachments without IDOR; secrets only in the server `.env`, non
   support, analytics) are deleted once a day (only when mail is configured).
 - Turnstile on sign-up, password reset and verification resend; on sign-in only after 3 recent failures for the
   e-mail or the address (`CAPTCHA_REQUIRED` / `CAPTCHA_FAILED` messages in 6 languages).
+- Failed-sign-in counters (2026-10-19, audit M1): per e-mail and per address (IPv6 per /64), 200,000 keys each
+  (16-byte hashes, ~30 MB when full). A full table never refuses anyone and never evicts a live counter: an
+  e-mail or address it cannot count must pass Turnstile instead (`untracked` in `signin-throttle.ts`).
 - Events counted: failed/locked sign-ins, wrong 2FA codes, rejected origins, admin denials (API), security
   changes, blocked e-mails.
 
@@ -106,7 +109,17 @@ object; support attachments without IDOR; secrets only in the server `.env`, non
   too), plan limit capped at 100 MB in memory, extension + magic-byte check, sanitized names never sent to the
   converter or written to disk. Apache caps bodies at 10 MB everywhere and 110 MB on `/api/convert`.
 - Concurrency (`src/services/api/capacity.ts`): at most 3 conversions and 4 AI calls at a time per
-  app process; more → 503 `SERVER_BUSY` + `Retry-After: 30`, counted as `capacity_full`.
+  app process, and one conversion at a time per client address (IPv6 per /64); more → 503 `SERVER_BUSY` +
+  `Retry-After: 30`, counted as `capacity_full`.
+- Minimum upload speed (2026-10-19, audit M2): the upload is read inside the conversion slot, so it must arrive
+  within 20 s + 1 s per 50 KB received, 5 min at most; slower → 400 `uploadTooSlow` (6 languages), counted as
+  `upload_rejected`. **Proposed Apache line (owner OK needed, not applied)** for the `pdf-nova.com-le-ssl.conf`
+  vhost, so trickling clients are cut by the proxy before they reach the app:
+  `RequestReadTimeout header=20-40,MinRate=500 body=20-300,MinRate=50000` (mod_reqtimeout is per vhost, not per
+  Location; normal bodies arrive far faster). Then `apache2ctl configtest` + `systemctl reload apache2`.
+- Support data retention (audit M3): see docs/SUPPORT_TICKETS.md "Retention and erasure".
+- `/api/health` reads the accounts database; when it fails the answer is 503 `status: "error"` (`database`
+  field), which the watchdog reports.
 - Gotenberg: no network (internal Docker network + deny list for http/ws/ftp), no local files outside its own
   `/tmp` job folder, JavaScript off, 90 s timeout, queue 8, 2 GB / 1 CPU / 256 pids, all capabilities dropped.
   Results above 200 MB are refused.

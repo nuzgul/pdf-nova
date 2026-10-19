@@ -2198,3 +2198,12 @@ Live 2026-10-19 (`4c76456`). Details: docs/HANDOFF.md top, docs/BILLING.md "Reli
 AdSense review still pending. Created the 4 display ad units, saved them in Admin → Advertising (Off), switched
 AdSense auto ads off (owner OK). Consent message waits for approval; payment details are owner-only.
 See docs/HANDOFF.md top.
+
+## 2026-10-19 — Audit P1-3 … P1-7 (sign-in lockout, conversion slots, retention, health, cloud size)
+
+> Task from the audit session: implement the remaining P1 items (M1, M2, M3, P1-6, P1-7) of
+> docs/audit/2026-10-18-product-security-growth-audit.md, test and deploy. Owner answers: attachments kept
+> "90 days" after close, closed tickets "2 years", privacy line "Yes, add it". Mid-task: "give me rapport whats
+> exactly did u add".
+
+Details: docs/HANDOFF.md top.

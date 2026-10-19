@@ -409,6 +409,8 @@ describe('bot check (Turnstile) on the auth forms', () => {
     expect(captchaActionFor('/send-verification-email', 0)).toBe('verify_email');
     expect(captchaActionFor('/sign-in/email', 2)).toBeNull();
     expect(captchaActionFor('/sign-in/email', 3)).toBe('signin');
+    expect(captchaActionFor('/sign-in/email', 0, true)).toBe('signin'); // throttle table full
+    expect(captchaActionFor('/sign-up/email', 0, true)).toBe('signup');
     expect(captchaActionFor('/sign-in/social', 99)).toBeNull();
     expect(captchaActionFor('/reset-password', 99)).toBeNull();
   });
@@ -488,5 +490,11 @@ describe('bot check (Turnstile) on the auth forms', () => {
     for (let i = 0; i < 3; i++) await signIn(`nobody${i}@example.com`, 'wrong guess', from('192.0.2.50'));
     expect((await signIn('max@example.com', PASSWORD, from('192.0.2.50'))).status).toBe(400);
     expect((await signIn('max@example.com', PASSWORD, from('192.0.2.51'))).status).toBe(200);
+
+    // IPv6 addresses count per /64: rotating the last 64 bits does not dodge the check.
+    for (let i = 0; i < 3; i++)
+      await signIn(`v6-${i}@example.com`, 'wrong guess', from(`2001:db8:1:2::${i + 1}`));
+    expect((await signIn('max@example.com', PASSWORD, from('2001:db8:1:2:ffff::9'))).status).toBe(400);
+    expect((await signIn('max@example.com', PASSWORD, from('2001:db8:1:3::1'))).status).toBe(200);
   });
 });

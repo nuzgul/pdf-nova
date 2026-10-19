@@ -403,6 +403,10 @@ const sections: LegalSection[] = [
           eliminato.
         </li>
         <li>Statistiche di utilizzo del sito (senza indirizzi IP): fino a 13 mesi, poi vengono eliminate.</li>
+        <li>
+          Richieste di assistenza (sito web): i file allegati 90 giorni dopo la chiusura della richiesta, la
+          richiesta stessa 2 anni dopo la chiusura; entrambi subito se elimini il tuo account.
+        </li>
       </ul>
     ),
   },

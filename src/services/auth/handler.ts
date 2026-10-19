@@ -1,6 +1,6 @@
 import 'server-only';
 import { ApiError } from '@/services/api/errors';
-import { assertRateLimit, clientIp } from '@/services/api/rate-limit';
+import { assertRateLimit, clientAddress, clientIp } from '@/services/api/rate-limit';
 import { CLIENT_IP_HEADER } from './auth';
 import { getAuth, getAuthStatus } from './instance';
 import { LIMIT_COOKIE, LIMIT_TICKET_TTL_MS, signLimitTicket } from './limit-ticket';
@@ -57,9 +57,18 @@ const CAPTCHA_ACTIONS: Record<string, string> = {
   '/send-verification-email': 'verify_email',
 };
 
-/** The Turnstile action a POST to this auth endpoint needs a token for, or null when it needs none. */
-export function captchaActionFor(path: string, recentSignInFailures: number): string | null {
-  if (path === '/sign-in/email') return recentSignInFailures >= CAPTCHA_AFTER_FAILURES ? 'signin' : null;
+/**
+ * The Turnstile action a POST to this auth endpoint needs a token for, or null when it needs none. A sign-in
+ * needs it after a few recent failures, or when its failures could not be counted (`untracked`: the throttle
+ * table is full), so filling the table buys a bot check, not a lockout.
+ */
+export function captchaActionFor(
+  path: string,
+  recentSignInFailures: number,
+  untracked = false,
+): string | null {
+  if (path === '/sign-in/email')
+    return untracked || recentSignInFailures >= CAPTCHA_AFTER_FAILURES ? 'signin' : null;
   return CAPTCHA_ACTIONS[path] ?? null;
 }
 
@@ -133,6 +142,8 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
   if (isSignIn && !email)
     return json(400, { code: 'INVALID_EMAIL', message: 'Enter a valid email address.' });
   const ip = clientIp(request);
+  // Per-address failures: IPv6 by /64 (one host can hold a whole /64), none counted without an address.
+  const address = ip ? clientAddress(request) : null;
   if (email) {
     const wait = signInThrottle.retryAfter(email);
     if (wait > 0) {
@@ -149,7 +160,11 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
     request.method === 'POST'
       ? captchaActionFor(
           route,
-          email ? Math.max(signInThrottle.failures(email), ip ? signInAddressFailures.failures(ip) : 0) : 0,
+          email
+            ? Math.max(signInThrottle.failures(email), address ? signInAddressFailures.failures(address) : 0)
+            : 0,
+          !!email &&
+            (signInThrottle.untracked(email) || (!!address && signInAddressFailures.untracked(address))),
         )
       : null;
   if (captchaAction) {
@@ -179,7 +194,7 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
     if (response.ok || state.limitedUserId) signInThrottle.recordSuccess(email);
     else if (response.status !== 429) {
       signInThrottle.recordFailure(email);
-      if (ip) signInAddressFailures.recordFailure(ip);
+      if (address) signInAddressFailures.recordFailure(address);
       recordSecurityEvent('signin_failed');
     }
   }

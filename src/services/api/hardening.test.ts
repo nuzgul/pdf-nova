@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/services/security/events', () => ({ recordSecurityEvent: vi.fn() }));
 
-import { readLimitedJson } from './body';
+import { readLimitedBytes, readLimitedJson } from './body';
 import { withCapacity } from './capacity';
 import { ApiError } from './errors';
 import { assertAccountRateLimit } from './rate-limit';
@@ -80,6 +80,55 @@ describe('withCapacity', () => {
     for (let i = 0; i < 5; i++)
       await withCapacity('ai', () => Promise.reject(new Error('boom'))).catch(() => {});
     expect(await withCapacity('ai', async () => 'ok')).toBe('ok');
+  });
+});
+
+describe('slow uploads (conversion slots)', () => {
+  it('lets one client hold one slot of a pool, and frees it afterwards', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const first = withCapacity('convert', () => gate, '203.0.113.1');
+    expect(await codeOf(() => withCapacity('convert', async () => 'x', '203.0.113.1'))).toBe('SERVER_BUSY');
+    expect(await withCapacity('convert', async () => 'other', '203.0.113.2')).toBe('other');
+    release();
+    await first;
+    expect(await withCapacity('convert', async () => 'again', '203.0.113.1')).toBe('again');
+  });
+
+  it('stops a body that trickles in below the minimum rate', async () => {
+    vi.useFakeTimers();
+    try {
+      let push!: (chunk: Uint8Array) => void;
+      const body = new ReadableStream<Uint8Array>({
+        start: (c) => void (push = (chunk) => c.enqueue(chunk)),
+      });
+      const request = { headers: new Headers(), body } as Pick<Request, 'headers' | 'body'>;
+      const tooSlow = () => new ApiError('BAD_REQUEST', 'api.uploadTooSlow');
+      const reading = readLimitedBytes(request, 10_000_000, () => new Error('big'), {
+        graceMs: 20_000,
+        bytesPerSecond: 50_000,
+        maxMs: 300_000,
+        tooSlow,
+      }).catch((e: ApiError) => e.key);
+      push(new Uint8Array(100_000)); // earns 2 more seconds: deadline 22 s
+      await vi.advanceTimersByTimeAsync(21_000);
+      push(new Uint8Array(10));
+      await vi.advanceTimersByTimeAsync(1_500);
+      expect(await reading).toBe('api.uploadTooSlow');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('accepts a body that keeps up with the minimum rate', async () => {
+    const parts = [new Uint8Array(1000), new Uint8Array(1000)];
+    const bytes = await readLimitedBytes(chunked(parts), 5000, () => new Error('big'), {
+      graceMs: 1000,
+      bytesPerSecond: 1,
+      maxMs: 1000,
+      tooSlow: () => new Error('slow'),
+    });
+    expect(bytes.byteLength).toBe(2000);
   });
 });
 

@@ -179,7 +179,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // No file was uploaded.
     noFile: 'Aucun fichier n’a été envoyé.',
     // Files up to {size} MB are supported.
-    fileTooLarge: 'Les fichiers jusqu’à {size} Mo sont pris en charge.',
+    fileTooLarge:
+      'Les fichiers jusqu’à {size} Mo sont pris en charge. Compressez ou divisez d’abord le fichier, puis réessayez.',
     // This file type is not supported by this tool.
     unsupportedType: 'Ce type de fichier n’est pas pris en charge par cet outil.',
     // That request is too large.
@@ -360,6 +361,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'Joignez un fichier PDF, PNG, JPEG ou texte brut (.txt).',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'Les pièces jointes peuvent faire jusqu’à {size} Mo.',
+    uploadTooSlow: 'L’envoi était trop lent et a été interrompu. Vérifiez votre connexion et réessayez.',
     serverBusy: 'Le serveur traite d’autres documents en ce moment. Réessayez dans une minute.',
     outputTooLarge: 'Le fichier converti est trop volumineux. Essayez avec un document plus petit.',
     captchaRequired:
