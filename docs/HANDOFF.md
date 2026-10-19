@@ -25,6 +25,46 @@ Owner: "do full test in browser built in to test evry tool and fix any bug". Bra
 steps, rollback image first). Unicode text for watermarks/page numbers (Font Library like Header & Footer) is a
 possible follow-up.
 
+## ▶ 2026-10-19 15:50 (Paris): HOMEPAGE — PROMO VIDEO UNDER THE HERO + DARK CATALOG BAND — LIVE (`347114e`)
+
+Owner: "change background of section Precision Instruments Catalog to match the PDF NOVA Browser Runtime section;
+add the video you just created in place of the studio mock-up, blended with the background".
+- `.nh-instruments` (home.css) is now the same vermilion → charcoal band as the Browser Runtime card (fixed colors
+  in both themes): light headings/filters/links on the band, tool cards keep their own surfaces and text colors.
+- `StudioPreview` (HTML mock-up) deleted with its `home.preview` strings in 6 locales; `PromoVideo.tsx` plays
+  `public/videos/pdf-nova-promo-16x9.mp4` (1280×720, 3.0 MB; phones get `…-9x16.mp4`, 2.5 MB; JPEG posters),
+  silent/looping/decorative, paused under `prefers-reduced-motion`. Light theme: edges feathered into the page with
+  a CSS mask (the footage carries the site's own alabaster background); dark theme: framed window with border and
+  shadow. `home.hero.previewNote` now reads "A real session in the PDF NOVA editor, recorded in the browser." (6 languages).
+  Icons `arrow_upward` / `view_module` dropped by the icon generator (only the mock-up used them).
+- Checks: lint, i18n:check (0 extra/mismatched), knip (3 pre-existing), home unit tests 36 pass; dev server
+  (`.claude/launch.json` → `pdf-nova-promo`, port 3123) screenshots light/dark/390 px: no overflow, no console errors,
+  video autoplays (16:9 on desktop, 9:16 on the phone). e2e not run. NOT deployed.
+
+Owner: "Yes, merge the promo video and catalog band into the live branch and deploy to pdf-nova.com." Merged the
+live branch (`c252ee4`, SEO phase 1) into this one → `dd424c4` (+ `347114e` .dockerignore `marketing`), fast-forwarded
+`claude/inspiring-galileo-9g9wm8` to `347114e` and pushed, deployed 2026-10-19 13:49 UTC (3 stale files deleted on the
+server: StudioPreview.tsx, icons arrow_upward/view_module; build EXIT=0). Backups: image
+`pdf-nova-app:before-promo-20261019-134017`, code `/root/pdf-nova-code-before-promo-20261019-134017.tgz`, DB
+`/root/auth-before-promo-20261019-134017.sqlite` (integrity ok). Live: /, /fr, /ar, /tools, /edit-pdf, /api/health
+200; `/videos/*.mp4` 206 video/mp4; real browser: 16:9 video plays on desktop, 9:16 on a 390 px phone, no console
+errors, no overflow; catalog band visible. Rollback: `sudo docker tag pdf-nova-app:before-promo-20261019-134017
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+
+**When the owner says proceed:** nothing left for this task. Masters: `marketing/promo-video/out/` (entry below).
+
+## ▶ 2026-10-19 (Paris): 30-SECOND PROMO VIDEO — DONE (branch `claude/pdf-nova-promo-video-b3768b`)
+
+Owner: "PDF NOVA — 30-Second Cinematic Website Promotional Video" (full brief in docs/history/owner-requests.md).
+Deliverables in `marketing/promo-video/out/`: `PDF_NOVA_Promo_30s_1920x1080.mp4` (main), `PDF_NOVA_Promo_30s_1080x1920.mp4`
+(vertical, recomposed), two contact sheets. Pipeline + storyboard in `marketing/promo-video/README.md`
+(Playwright + CDP screencast of the LIVE site → Python/Pillow compositor → ffmpeg). Verified: 900 frames / 30.000 s,
+30 fps, H.264 CRF 18 yuv420p, no audio stream, faststart; captions spelled from one list; Edit PDF = 0:03–0:22.5.
+Not shown: AI tools (Pro-only on the live site). Two live-editor quirks noted in the README (lifted text hops on drag
+start; the lift cover captures drags). No site code changed; nothing deployed.
+
+**When the owner says proceed:** nothing left — the videos are on this branch (not pushed). Re-render:
+`python marketing/promo-video/compose.py <cap> out.mp4` after re-recording with `record-editor.cjs` / `record-tools.cjs`.
 ## ▶ 2026-10-19 13:30 (Paris): SEO PHASE 1 (indexing audit + brand/editor SEO) — LIVE (`a0b0eba`)
 
 Owner: long "Complete SEO Strategy" brief (docs/history/owner-requests.md). Branch `claude/gracious-gagarin-f419df`

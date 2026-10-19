@@ -26,53 +26,10 @@ const home: DeepPartial<Messages['home']> = {
     noSignUp: 'Nessuna registrazione necessaria',
     // No watermarks
     noWatermarks: 'Nessuna filigrana',
-    // Illustrative studio preview. AI features require a configured provider and are not currently available.
-    previewNote:
-      'Anteprima illustrativa dello studio. Le funzioni IA richiedono un fornitore configurato e al momento non sono disponibili.',
+    previewNote: 'Una sessione reale nell’editor PDF NOVA, registrata nel browser.',
   },
   // All {count} tools
   marquee: 'Tutti i {count} strumenti',
-  preview: {
-    // SAVED LOCALLY
-    savedLocally: 'SALVATO IN LOCALE',
-    // Page 1 of 8
-    pageOf: 'Pagina 1 di 8',
-    // Export
-    export: 'Esporta',
-    // Pages (8)
-    pages: 'Pagine (8)',
-    // Edit mode
-    editMode: 'Modalità modifica',
-    // Text edit
-    textEdit: 'Modifica testo',
-    // “Section 4.1: The liability limitation clause applies to all parties…”
-    quote: '“Sezione 4.1: La clausola di limitazione di responsabilità si applica a tutte le parti…”',
-    // Font: Inter Bold (embedded)
-    font: 'Carattere: Inter Bold (incorporato)',
-    // ✓ Saved
-    saved: '✓ Salvato',
-    // Signed electronically
-    signedElectronically: 'Firmato elettronicamente',
-    // AI Copilot
-    aiCopilot: 'Copilota IA',
-    // PLANNED
-    planned: 'PRO',
-    // Executive Summary
-    summaryTitle: 'Riepilogo esecutivo',
-    // Key risk: Section 4.1 caps indemnity liability at 30 days of fees.
-    summaryText:
-      'Rischio principale: la Sezione 4.1 limita la responsabilità per indennizzo a 30 giorni di compensi.',
-    // Jump to Page 1, §4.1
-    jumpTo: 'Vai a pagina 1, §4.1',
-    // Language
-    language: 'Lingua',
-    // English
-    languageValue: 'Inglese',
-    // Translation is part of Pro.
-    translationPlanned: 'La traduzione fa parte di Pro.',
-    // Ask anything about this PDF…
-    askPlaceholder: 'Chiedi qualsiasi cosa su questo PDF…',
-  },
   // Document Engine
   brandTagline: 'Motore documentale',
   catalog: {

@@ -6,7 +6,7 @@ import { QuickStartDropzone } from '@/features/tools/components/QuickStartDropzo
 import { quickStartSuggestions } from '@/features/tools/quick-start';
 import { fmt } from '@/i18n/format';
 import { getHomeT, getLocalizedTools } from '@/i18n/server';
-import { StudioPreview } from './StudioPreview';
+import { PromoVideo } from './PromoVideo';
 import { ToolMarquee } from './ToolMarquee';
 
 /** Homepage hero — Stitch "HERO SECTION". */
@@ -69,8 +69,8 @@ export async function HomeHero() {
           </li>
         </ul>
 
-        <StudioPreview t={m.home.preview} />
-        <p className="mt-4 text-body-sm text-on-surface-variant">{h.previewNote}</p>
+        <PromoVideo label={h.previewNote} />
+        <p className="nh-promo-note text-body-sm text-on-surface-variant">{h.previewNote}</p>
       </div>
     </section>
   );

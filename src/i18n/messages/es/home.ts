@@ -25,53 +25,10 @@ const home: DeepPartial<Messages['home']> = {
     noSignUp: 'No requiere registro',
     // No watermarks
     noWatermarks: 'Sin marcas de agua',
-    // Illustrative studio preview. AI features require a configured provider and are not currently available.
-    previewNote:
-      'Vista previa ilustrativa del estudio. Las funciones de IA requieren un proveedor configurado y actualmente no están disponibles.',
+    previewNote: 'Una sesión real en el editor de PDF NOVA, grabada en el navegador.',
   },
   // All {count} tools
   marquee: 'Las {count} herramientas',
-  preview: {
-    // SAVED LOCALLY
-    savedLocally: 'GUARDADO LOCALMENTE',
-    // Page 1 of 8
-    pageOf: 'Página 1 de 8',
-    // Export
-    export: 'Exportar',
-    // Pages (8)
-    pages: 'Páginas (8)',
-    // Edit mode
-    editMode: 'Modo de edición',
-    // Text edit
-    textEdit: 'Edición de texto',
-    // “Section 4.1: The liability limitation clause applies to all parties…”
-    quote: '«Sección 4.1: La cláusula de limitación de responsabilidad se aplica a todas las partes…»',
-    // Font: Inter Bold (embedded)
-    font: 'Fuente: Inter Bold (incrustada)',
-    // ✓ Saved
-    saved: '✓ Guardado',
-    // Signed electronically
-    signedElectronically: 'Firmado electrónicamente',
-    // AI Copilot
-    aiCopilot: 'Copiloto de IA',
-    // PLANNED
-    planned: 'PRO',
-    // Executive Summary
-    summaryTitle: 'Resumen ejecutivo',
-    // Key risk: Section 4.1 caps indemnity liability at 30 days of fees.
-    summaryText:
-      'Riesgo clave: la sección 4.1 limita la responsabilidad por indemnización a 30 días de honorarios.',
-    // Jump to Page 1, §4.1
-    jumpTo: 'Ir a la página 1, §4.1',
-    // Language
-    language: 'Idioma',
-    // English
-    languageValue: 'Inglés',
-    // Translation is part of Pro.
-    translationPlanned: 'La traducción forma parte de Pro.',
-    // Ask anything about this PDF…
-    askPlaceholder: 'Pregunte lo que quiera sobre este PDF…',
-  },
   // Document Engine
   brandTagline: 'Motor documental',
   catalog: {
