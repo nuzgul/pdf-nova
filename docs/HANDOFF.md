@@ -1,6 +1,15 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-19 17:00 (Paris): FULL BROWSER TEST OF ALL 48 TOOLS + 5 FIXES — NOT DEPLOYED
+## ▶ 2026-10-19 17:15 (Paris): LEGAL PAGES NEVER FOLLOW THE BROWSER LANGUAGE — LIVE (`7c1bccc`, in `7e09669`)
+
+Android round 19 phone test: the app in English opened /terms, but a French phone got 307 → /fr/terms. `src/proxy.ts`
+`NO_LANGUAGE_REDIRECT`: /admin, /privacy, /terms, /delete-account are never redirected by cookie/Accept-Language (the
+English text is binding; the app links each language itself). Other pages keep the 307. e2e: preferences.spec.ts
+"browser language" 3/3. Went live with the browser-test-fixes deploy (7e09669). Live: fr browser /terms, /privacy,
+/delete-account 200 `lang="en"`, /merge-pdf still 307 /fr. The "broken /fr header logo" finding did not reproduce
+(assets 200, logo renders at 412 px and 1280 px in Chrome): no change.
+
+## ▶ 2026-10-19 17:00 (Paris): FULL BROWSER TEST OF ALL 48 TOOLS + 5 FIXES — LIVE (`7e09669`)
 
 Owner: "do full test in browser built in to test evry tool and fix any bug". Branch
 `claude/browser-tool-testing-fixes-97e367` (on live branch `c252ee4`).
@@ -21,9 +30,20 @@ Owner: "do full test in browser built in to test evry tool and fix any bug". Bra
 - Not fixed (small, noted): a blank page in PDF → Word says "only its pictures were copied"; Compare PDF lists an
   added blank page as "unchanged"; form-builder default field names are random ids.
 
-**When the owner says proceed:** ask whether to merge this branch into the live branch and deploy (normal deploy
-steps, rollback image first). Unicode text for watermarks/page numbers (Font Library like Header & Footer) is a
-possible follow-up.
+Owner: "Yes, merge the browser-test fixes into the live branch and deploy them to pdf-nova.com." Merged with the live
+branch (promo video per language 70c5053, legal-redirect 3a0e6bb from other sessions, both coordinated by message;
+waited for the promo session's own build to finish first) → live branch `7e09669`, deployed 2026-10-19 15:08 UTC (no
+stale server files; build EXIT=0). Backups: image `pdf-nova-app:before-browserfix-20261019-145825`, code
+`/root/pdf-nova-code-before-browserfix-20261019-145825.tgz`, DB `/root/auth-before-browserfix-20261019-145825.sqlite`
+(integrity ok). Live: /, /fr, /ar, /tools, crop/watermark/create/summarize pages, /fr/privacy, /api/health 200; real
+browser: crop auto-detect keeps page 2's low line, Arabic watermark shows the Latin-only message, Summarize disabled
+for a visitor. Rollback: `sudo docker tag pdf-nova-app:before-browserfix-20261019-145825 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app` (no schema change). Gotcha: in a `bash -s` script,
+`docker compose exec -T` eats the rest of stdin (the script) — add `< /dev/null` to every exec line.
+Note: `npm run lint` now reports 13 errors in marketing/promo-video/*.cjs (require imports, promo session's files).
+
+**When the owner says proceed:** nothing left. Unicode watermark/page-number text runs in session
+"Unicode text for watermarks and page numbers" (branch claude/practical-hermann-fb25cb).
 
 ## ▶ 2026-10-19 15:50 (Paris): HOMEPAGE — PROMO VIDEO UNDER THE HERO + DARK CATALOG BAND — LIVE (`347114e`)
 
