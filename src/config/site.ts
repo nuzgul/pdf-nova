@@ -12,6 +12,8 @@ const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL, process.env.NEX
 export const siteConfig = {
   name: 'PDF NOVA',
   legalName: 'PDF NOVA',
+  /** Other spellings people search for (schema.org alternateName). Not "novaPDF", which is another product. */
+  alternateNames: ['PDF-Nova', 'PDFNova', 'pdf-nova.com'],
   shortDescription: 'Free online PDF tools that run in your browser',
   description:
     'Edit, convert, merge, split, compress, sign and organize PDFs online. Core tools run entirely in your browser, so your files stay on your device.',

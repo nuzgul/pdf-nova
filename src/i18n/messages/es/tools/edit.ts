@@ -13,9 +13,9 @@ const tools: ToolDictionary['tools'] = {
     // Open Editor
     cta: 'Abrir el editor',
     seo: {
-      // Online PDF Editor — Annotate, Add Text & Sign
+      // Free Online PDF Editor — Edit PDF, Add Text & Sign
       title: 'Editor de PDF en línea: anotar, añadir texto y firmar',
-      // A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.
+      // Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.
       description:
         'Editor de PDF en su navegador: añada texto, imágenes, formas, resaltados, comentarios, enlaces y firmas. Miniaturas, zoom y deshacer, sin instalar nada.',
       // Online PDF Editor
@@ -64,6 +64,12 @@ const tools: ToolDictionary['tools'] = {
         q: '¿Puedo editar el texto que ya existe en un PDF?',
         // Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.
         a: 'Sí. Haga clic en el texto para editar todo su párrafo. El texto nuevo usa la fuente del propio PDF cuando contiene todos los caracteres; si no, una fuente equivalente o la más parecida disponible (el editor indica cuál). Al guardar, el texto original se elimina de la página; cuando eso no es seguro (por ejemplo, texto dentro de un objeto de página compartido), se cubre en su lugar y permanece en el archivo por debajo, y el editor se lo indica.',
+      },
+      {
+        // Is PDF Editor free?
+        q: '¿El Editor PDF es gratuito?',
+        // Yes. PDF Editor is free to use without an account and does not add a watermark to your file.
+        a: 'Sí. El Editor PDF es gratuito, no requiere cuenta y no añade ninguna marca de agua a su archivo.',
       },
     ],
   },

@@ -13,9 +13,9 @@ const tools: ToolDictionary['tools'] = {
     // Open Editor
     cta: 'فتح المحرر',
     seo: {
-      // Online PDF Editor — Annotate, Add Text & Sign
+      // Free Online PDF Editor — Edit PDF, Add Text & Sign
       title: 'محرر PDF عبر الإنترنت — تعليقات ونصوص وتوقيع',
-      // A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.
+      // Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.
       description:
         'محرر PDF كامل في متصفحك: أضف نصوصًا وصورًا وأشكالًا وتمييزًا وتعليقات وروابط وتوقيعات. مصغّرات للصفحات وتكبير وتراجع — دون تثبيت أي برنامج.',
       // Online PDF Editor
@@ -64,6 +64,12 @@ const tools: ToolDictionary['tools'] = {
         q: 'هل يمكنني تحرير النص الموجود في ملف PDF؟',
         // Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.
         a: 'نعم. انقر على نص لتحرير فقرته بالكامل. يستخدم نصك الجديد خط ملف PDF نفسه إذا كان يتضمن كل الأحرف، وإلا فخطًا مطابقًا أو أقرب خط متاح (ويذكر المحرر أيهما). عند الحفظ يُزال النص الأصلي من الصفحة؛ وحيثما لا يكون ذلك آمنًا (مثل النص داخل عنصر صفحة مشترك) يُغطَّى بدلًا من ذلك ويبقى في الملف تحته، ويخبرك المحرر بذلك.',
+      },
+      {
+        // Is PDF Editor free?
+        q: 'هل محرر PDF مجاني؟',
+        // Yes. PDF Editor is free to use without an account and does not add a watermark to your file.
+        a: 'نعم. محرر PDF مجاني للاستخدام دون حساب ولا يضيف أي علامة مائية إلى ملفك.',
       },
     ],
   },
