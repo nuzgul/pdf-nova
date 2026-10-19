@@ -10,8 +10,10 @@ line yes). Items from docs/audit/2026-10-18-product-security-growth-audit.md §4
   front instead of a full scan (`window-counter.ts`).
 - **M2 conversion slots**: minimum upload speed in `readUpload` (20 s + 1 s per 50 KB, 5 min max → 400
   `api.uploadTooSlow`, 6 languages); one conversion at a time per client address (`withCapacity(..., client)`).
-  **Proposed, NOT applied (owner OK needed):** Apache vhost line `RequestReadTimeout header=20-40,MinRate=500
-  body=20-300,MinRate=50000` (docs/SECURITY.md §6).
+  Apache vhost line `RequestReadTimeout header=20-40,MinRate=500 body=20-300,MinRate=50000` **applied 00:35 UTC**
+  (owner: "do ur recommendation"); backup `/root/pdf-nova.com-le-ssl.conf.bak-reqtimeout-20261019-003551`; configtest
+  OK, reload; pdf-nova (pages, health, POSTs), www/http redirects, mwt-services, /pdf-nova redirect, Kachouri,
+  arti-habitat all answer as before.
 - **M3 retention**: account deletion (account page + admin, Better Auth `databaseHooks.user.delete.before`) deletes
   the account's tickets, messages, files, unsets it as staff author, nulls `user_id` in usage/analytics tables;
   daily job (`support/retention.ts`): files 90 days, tickets 2 years after close. Privacy "How long we keep data"
@@ -30,8 +32,7 @@ line yes). Items from docs/audit/2026-10-18-product-security-growth-audit.md §4
   privacy line en/fr visible. Rollback: `sudo docker tag pdf-nova-app:before-p1batch-20261019-002617
   pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
 
-**When the owner says proceed:** owner decides on the Apache `RequestReadTimeout` line (then apply with backup +
-configtest + reload, check all sites). Remaining audit items: L1–L5 / I1–I3 (docs/audit/…), P2 roadmap.
+**When the owner says proceed:** remaining audit items: L1–L5 / I1–I3 (docs/audit/…), then the P2 roadmap.
 
 ## ▶ 2026-10-19 02:30 (Paris): HOME RUNTIME CARD + "TRY PREMIUM" HEADER CTA + WORKFLOWS H2 REMOVED — LIVE (`ff06508`)
 
