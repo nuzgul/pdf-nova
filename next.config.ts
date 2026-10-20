@@ -126,7 +126,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
-      { source: '/:dir(images|fonts)/:path*', headers: revalidatingCache },
+      { source: '/:dir(images|fonts|videos)/:path*', headers: revalidatingCache },
       { source: '/icon-:size(\\d+).png', headers: revalidatingCache },
       {
         source: '/vendor/:dir/v/:version/:path*',

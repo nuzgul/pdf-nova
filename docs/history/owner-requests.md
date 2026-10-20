@@ -2259,3 +2259,9 @@ Branch `claude/gracious-gagarin-f419df`. See docs/PDF_NOVA_SEO_STRATEGY_AND_RESU
 > "do full test in browser built in to test evry tool and fix any bug"
 
 Branch `claude/browser-tool-testing-fixes-97e367`. Results and fixes: docs/HANDOFF.md top.
+
+## 2026-10-20 — Cleanup and optimisation
+
+> "do cleanup , cache , code , leftovers, ineccery files and optimisation"
+
+Branch `claude/website-cleanup-optimization-b049f5`. Details: docs/HANDOFF.md top.
