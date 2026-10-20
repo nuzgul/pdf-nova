@@ -17,8 +17,16 @@ Owner: "do cleanup, cache, code, leftovers, unnecessary files and optimisation".
   `.claude/worktrees/` and the main checkout to the Recycle Bin. Kept untouched: unmerged/dirty worktrees
   (mobile-logo-display, practical-hermann, legal-pages-multilingual, stoic-tharp).
 
-**When the owner says proceed:** deploy this branch (merge into the live branch, normal deploy) and remove
-`/var/www/pdf-nova/marketing` + `/var/www/pdf-nova/design` on the server.
+**LIVE 2026-10-20 15:02 UTC** (`53af5f4`, owner OK): server `marketing/` + `design/` removed, build EXIT=0, /, /fr,
+/tools, /merge-pdf, /pricing, /api/health 200, videos send `Cache-Control: public, max-age=86400…`. Backups: image
+`pdf-nova-app:before-cleanup-20261020-145546`, code `/root/pdf-nova-code-before-cleanup-20261020-145546.tgz`, DB
+`/root/auth-before-cleanup-20261020-145546.sqlite`.
+**Server disk (owner OK):** was 85% full. Deleted all rollback images except the newest 3 (before-cleanup,
+before-darkvideo, before-browserfix) and the whole Docker build cache → 39% used, 47 GB free. Rule from now on: keep
+only the newest 3 `before-*` images (`docker rmi` older ones after each deploy), `docker builder prune -af` when the
+build cache grows. The /root code/DB backups (1.7 GB) were kept.
+
+**When the owner says proceed:** nothing left.
 
 ## ▶ 2026-10-19 17:15 (Paris): LEGAL PAGES NEVER FOLLOW THE BROWSER LANGUAGE — LIVE (`7c1bccc`, in `7e09669`)
 
