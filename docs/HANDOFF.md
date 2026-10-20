@@ -1,5 +1,25 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-20 (Paris): CLEANUP + OPTIMISATION (branch `claude/website-cleanup-optimization-b049f5`)
+
+Owner: "do cleanup, cache, code, leftovers, unnecessary files and optimisation".
+- Deploy upload: new `.gitattributes` marks `marketing/` and `design/` `export-ignore`, so `git archive HEAD` drops
+  from 353 MB to 89 MB (the promo masters and Stitch references were uploaded to the server on every deploy).
+  The stale-file diff before a deploy must now use `git archive HEAD | tar -t` (not `git ls-tree`), or it will
+  list the server's old marketing/design folders as extras — delete them once on the server.
+- `/videos/*` now get the same day-long cache header as images/fonts (`next.config.ts`); before, every homepage
+  visit revalidated the 3 MB promo video.
+- Code: removed unused `formatAmount` (billing/catalog.ts), un-exported two internal Groq helpers; eslint/prettier
+  ignore `marketing/**` (the 13 lint errors in the promo scripts are gone). typecheck, lint, knip (0 issues),
+  unit 1188 pass.
+- Local disk (PC only): deleted node_modules/.next/test-results in the 25 merged, clean worktrees and
+  `C:\Users\NazGouL\dev\wt\legal-fix`; sent 43 scratch files (screenshots, logs, .py helpers) from
+  `.claude/worktrees/` and the main checkout to the Recycle Bin. Kept untouched: unmerged/dirty worktrees
+  (mobile-logo-display, practical-hermann, legal-pages-multilingual, stoic-tharp).
+
+**When the owner says proceed:** deploy this branch (merge into the live branch, normal deploy) and remove
+`/var/www/pdf-nova/marketing` + `/var/www/pdf-nova/design` on the server.
+
 ## ▶ 2026-10-19 17:15 (Paris): LEGAL PAGES NEVER FOLLOW THE BROWSER LANGUAGE — LIVE (`7c1bccc`, in `7e09669`)
 
 Android round 19 phone test: the app in English opened /terms, but a French phone got 307 → /fr/terms. `src/proxy.ts`
