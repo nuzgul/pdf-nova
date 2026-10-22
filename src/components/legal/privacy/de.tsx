@@ -9,7 +9,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {siteConfig.name} wird von einem einzelnen Entwickler mit Sitz in Frankreich herausgegeben („wir“,
+          {siteConfig.name} wird von Innova Mobile &amp; Web mit Sitz in Frankreich herausgegeben („wir“,
           „uns“). Diese Erklärung gilt für die <strong>PDF NOVA Android-App</strong> (Paket{' '}
           <code>com.pdfnova.app</code>) und die Website <strong>pdf-nova.com</strong>. Wir sind der
           Verantwortliche für die hier beschriebenen personenbezogenen Daten.

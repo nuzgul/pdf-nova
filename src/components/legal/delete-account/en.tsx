@@ -101,7 +101,7 @@ const doc: LegalDoc = {
   intro: (
     <p>
       You can delete your PDF NOVA account and its data at any time, from the app or by email. The PDF NOVA
-      app is published by an individual developer; contact <Mail /> for any question.
+      app is published by Innova Mobile &amp; Web (France); contact <Mail /> for any question.
     </p>
   ),
   sections,

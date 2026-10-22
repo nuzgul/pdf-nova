@@ -8,7 +8,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         تنطبق هذه الشروط على تطبيق PDF NOVA لنظام Android وموقع pdf-nova.com (معًا «PDF NOVA»)، الذي ينشره
-        مطوّر فرد مقيم في فرنسا («نحن»). باستخدامك PDF NOVA فإنك تقبل هذه الشروط و
+        Innova Mobile &amp; Web ومقرّها في فرنسا («نحن»). باستخدامك PDF NOVA فإنك تقبل هذه الشروط و
         <Link href="/privacy">سياسة الخصوصية</Link> الخاصة بنا. وإذا لم تقبلها، فلا تستخدم PDF NOVA.
       </p>
     ),

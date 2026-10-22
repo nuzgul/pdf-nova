@@ -105,7 +105,7 @@ const doc: LegalDoc = {
   intro: (
     <p>
       Vous pouvez supprimer votre compte PDF NOVA et ses données à tout moment, depuis l’application ou par
-      e-mail. L’application PDF NOVA est publiée par un développeur indépendant ; contactez <Mail /> pour
+      e-mail. L’application PDF NOVA est publiée par Innova Mobile &amp; Web (France) ; contactez <Mail /> pour
       toute question.
     </p>
   ),
