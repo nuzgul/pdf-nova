@@ -25,13 +25,11 @@ pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build
 Upload gotcha: backgrounding the `ssh … tar -x < archive` command (`… & echo started`) closes the session mid-read
 → partial extraction. Upload in the foreground, check with `tar -dzf - < archive` (diff mode), then start the build
 in a separate ssh call.
-Open: 5 `before-*` images on the server (rule: keep 3) — removing `before-darkvideo-20261019-154212` and
-`before-cleanup-20261020-145546` needs the owner's OK.
+Rollback images: owner OK → `before-darkvideo-*` and `before-cleanup-*` deleted; 3 `before-*` kept (disk 49%).
 
 **When the owner says proceed:** owner runs Admin → Subscriptions & billing → Sandbox checkout (card 4242…, owner
 types it) and confirms the consent checkbox shows and is required; Stripe activation (business, ID, IBAN,
-descriptor); receipts on (Settings → Emails); live key + re-run stripe-setup.mjs (BILLING.md "Owner setup" step 6);
-OK to delete the 2 oldest rollback images.
+descriptor); receipts on (Settings → Emails); live key + re-run stripe-setup.mjs (BILLING.md "Owner setup" step 6).
 
 ## ▶ 2026-10-22 (Paris): MOBILE FULL LOGO — LIVE (`7be39f5`)
 
@@ -49,7 +47,7 @@ Rollback: `sudo docker tag pdf-nova-app:before-mobilelogo-20261022-141327 pdf-no
 Open: 4 `before-*` images on the server (rule: keep 3) — `docker rmi pdf-nova-app:before-darkvideo-20261019-154212`
 was blocked by the auto-mode classifier; needs the owner's OK. Disk 45%.
 
-**When the owner says proceed:** nothing left here except that image cleanup.
+**When the owner says proceed:** nothing left here (image cleanup done 2026-10-22).
 ## ▶ 2026-10-22 (Paris): app-ads.txt → pub-5253905403745879 — LIVE (`7c8fb7d`)
 
 Owner: AdMob moved from mobilenweb (pub-3889070640803851, rejected) to hanoonlabs, which shares the website AdSense
