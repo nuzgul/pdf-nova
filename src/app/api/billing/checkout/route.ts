@@ -5,7 +5,7 @@ import { assertRateLimit } from '@/services/api/rate-limit';
 import { getAppDatabase } from '@/services/auth/instance';
 import { readSession } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
-import { isProductKey, PRODUCTS, priceMatches } from '@/services/billing/catalog';
+import { checkoutConsent, isProductKey, PRODUCTS, priceMatches } from '@/services/billing/catalog';
 import { planSources } from '@/services/billing/entitlements';
 import { billingEnv, billingMode, getStripe, isBillingConfigured } from '@/services/billing';
 import { customerForUser, linkCustomer } from '@/services/billing/sync';
@@ -85,6 +85,17 @@ export const POST = apiRoute('billing', async (request: Request) => {
         ? { subscription_data: { metadata } }
         : { payment_intent_data: { metadata }, invoice_creation: { enabled: true } }),
       allow_promotion_codes: true,
+      // Required checkbox; Stripe refuses the session unless the Terms URL is set in Settings → Public details.
+      consent_collection: { terms_of_service: 'required' },
+      custom_text: {
+        terms_of_service_acceptance: {
+          message: checkoutConsent(
+            product,
+            locale,
+            absoluteUrl(`${localizePath(locale, '/terms')}#web-purchases`),
+          ),
+        },
+      },
       ...(tax
         ? { automatic_tax: { enabled: true }, customer_update: { address: 'auto', name: 'auto' } }
         : {}),

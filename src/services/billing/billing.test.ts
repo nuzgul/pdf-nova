@@ -1,9 +1,10 @@
 import Stripe from 'stripe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LOCALES } from '@/i18n/config';
 import { resolveAuthSettings } from '@/services/auth/config';
 import { openAuthDatabase } from '@/services/auth/database';
 import { createMigratedAuth } from '@/services/auth/instance';
-import { PRODUCTS, priceMatches, productForPrice } from './catalog';
+import { checkoutConsent, PRODUCTS, priceMatches, productForPrice } from './catalog';
 import { planSources, setGrant } from './entitlements';
 import { lastReconcile, reconcileBilling, resyncUser } from './reconcile';
 import { billingSummary } from './summary';
@@ -126,6 +127,16 @@ describe('catalogue', () => {
     expect(
       priceMatches(PRODUCTS.lifetime, { ...monthly, unit_amount: 19900, recurring: null, active: false }),
     ).toBe(false);
+  });
+
+  it('has the checkout consent text in every language, linked to the Terms and within Stripe’s limit', () => {
+    for (const locale of LOCALES)
+      for (const product of Object.values(PRODUCTS)) {
+        const text = checkoutConsent(product, locale, 'https://pdf-nova.com/terms#web-purchases');
+        expect(text).toMatch(/\]\(https:\/\/pdf-nova\.com\/terms#web-purchases\)/);
+        expect(text).toContain('14');
+        expect(text.length).toBeLessThanOrEqual(1200);
+      }
   });
 });
 

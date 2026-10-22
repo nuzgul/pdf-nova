@@ -1,6 +1,21 @@
 # Handoff — PDF NOVA web
 
 
+## ▶ 2026-10-22 (Paris): STRIPE — EU CHECKOUT CONSENT + TERMS DRAFT (branch, NOT deployed)
+
+Owner: "finish the configuration of stripe as u see fit and tell me what's missing". Live state checked: test mode
+works (webhook unsigned 400, checkout signed-out 401, public pricing "launching soon"). Done on branch
+`claude/stripe-configuration-setup-fb094f`: required consent checkbox on Stripe Checkout in 6 languages (EU
+immediate-start + withdrawal wording, `checkoutConsent` in catalog.ts) and an English draft Terms section
+"Buying on pdf-nova.com" (`#web-purchases`). Details + owner steps: docs/BILLING.md "Before live payments".
+Tests: typecheck, eslint, billing unit 11/11 (new consent test). Not run: build, e2e, full unit suite.
+
+**When the owner says proceed:** (1) owner sets Stripe → Settings → Business → Public details → Terms of service URL
+`https://pdf-nova.com/terms` (without it every checkout fails once this branch is live); (2) owner approves/edits the
+English Terms section; (3) translate it to fr/es/de/it/ar, bump `LEGAL_UPDATED`, full tests, merge into the live
+branch and deploy with the usual backups; (4) owner: sandbox checkout test, Stripe activation (business, ID, IBAN,
+statement descriptor), receipts on, live key + re-run stripe-setup.mjs (BILLING.md "Owner setup" step 6).
+
 ## ▶ 2026-10-22 (Paris): MOBILE FULL LOGO — LIVE (`7be39f5`)
 
 Owner: "in mobile version, keep logo full not just logo". Phones show the full PDF NOVA wordmark (`BrandLogo` 24px in

@@ -113,6 +113,61 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'web-purchases',
+    title: 'Buying on pdf-nova.com',
+    body: (
+      <>
+        <p>
+          On the website, PDF NOVA Pro, Pro Lifetime and Enterprise are sold by us. Payments are processed by
+          Stripe; we never see or store your card details. You need an account with a verified email address.
+          The price, currency and any tax are shown on the <Link href="/pricing">Pricing</Link> page and again
+          on the payment page before you pay.
+        </p>
+        <ul>
+          <li>
+            <strong>Monthly plans</strong> (Pro, Enterprise) renew automatically every month and are charged
+            to your payment method until you cancel. You can cancel at any time in Account &rarr; Manage
+            billing; your plan stays active until the end of the month already paid, and no refund is given
+            for the rest of that month. You can also switch between Pro and Enterprise there.
+          </li>
+          <li>
+            If a renewal payment fails, Stripe retries it for a short period and your plan stays active
+            meanwhile. If it still fails, the subscription ends and your account returns to the Free plan.
+          </li>
+          <li>
+            <strong>Lifetime</strong> is a one-time payment that unlocks Pro on pdf-nova.com for your account
+            for as long as PDF NOVA Pro is offered. It is personal and cannot be transferred.
+          </li>
+          <li>
+            If we change the price of a monthly plan, we tell you by email at least 30 days before the new
+            price applies, and you can cancel before then.
+          </li>
+        </ul>
+        <p>
+          <strong>Right of withdrawal (EU and UK consumers).</strong> You normally have 14 days to withdraw
+          from a purchase. Because PDF NOVA is supplied online immediately, the payment page asks you to
+          request that it starts right away:
+        </p>
+        <ul>
+          <li>
+            for a <strong>monthly plan</strong>, you can still withdraw within 14 days of your first payment
+            by writing to us; we refund you within 14 days, minus the part of the month you have already used;
+          </li>
+          <li>
+            for <strong>Lifetime</strong>, you expressly agree that access starts immediately and acknowledge
+            that you lose your right of withdrawal once it starts.
+          </li>
+        </ul>
+        <p>
+          A payment that is fully refunded or reversed (chargeback) may end the access it paid for. Outside
+          these cases, payments are not refundable unless the law requires it; if something does not work as
+          described, contact us first and we will try to fix it or refund you. Receipts and invoices are sent
+          by email and are available in Account &rarr; Manage billing.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'ads',
     title: 'Ads and rewards',
     body: (
@@ -205,8 +260,9 @@ const sections: LegalSection[] = [
       <p>
         You can stop using PDF NOVA at any time by uninstalling the app and deleting your account. We may
         suspend or end access if you seriously or repeatedly break these terms, or if we stop offering PDF
-        NOVA; in that case we will give reasonable notice where possible. Paid subscriptions are then handled
-        under the Google Play refund policy.
+        NOVA; in that case we will give reasonable notice where possible. App subscriptions are then handled
+        under the Google Play refund policy; if we stop offering PDF NOVA Pro on the website, we refund the
+        unused part of a monthly plan already paid.
       </p>
     ),
   },

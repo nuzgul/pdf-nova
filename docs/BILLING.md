@@ -94,6 +94,16 @@ sent to the browser.
 
 ## Before live payments
 
-The Terms page must state the purchase, renewal, cancellation and refund terms (EU consumer rules: for immediately
-supplied digital services the customer must expressly agree to start before the 14-day withdrawal period ends).
-This is a legal text for the owner to approve — it is not written automatically.
+- **Checkout consent (done in code, branch `claude/stripe-configuration-setup-fb094f`, 2026-10-22):** every Checkout
+  Session has a required checkbox (`consent_collection.terms_of_service`) whose text (`checkoutConsent` in
+  `catalog.ts`, 6 languages) says the buyer asks for immediate start, that monthly plans renew, and the effect on
+  the 14-day withdrawal right (monthly: pay only the days used; Lifetime: right lost once access starts). It links
+  to `/<lang>/terms#web-purchases`. **Stripe refuses every Checkout Session until a Terms of Service URL is set in
+  Stripe → Settings → Business → Public details** (`https://pdf-nova.com/terms`) — set it before deploying this.
+- **Terms text (draft, English only):** new section "Buying on pdf-nova.com" (`id="web-purchases"`) in
+  `src/components/legal/terms/en.tsx` + one sentence in "Ending the agreement". Owner must approve it (ideally
+  checked by a lawyer); then translate to fr/es/de/it/ar, bump `LEGAL_UPDATED` in `LegalDocument.tsx`, deploy.
+- **Receipts:** the Terms say receipts are emailed → turn on Stripe → Settings → Emails → "Successful payments" and
+  "Refunds" (also the durable-medium confirmation EU law wants for the Lifetime withdrawal waiver).
+- Withdrawal refunds: Admin refund is full-amount only; a pro-rata refund (monthly plan withdrawn within 14 days)
+  is done in the Stripe dashboard, or simply refund in full from Admin.
