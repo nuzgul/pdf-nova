@@ -1,5 +1,17 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-22 (Paris): LEGAL PUBLISHER WORDING — CHANGED, THEN UNDONE (live = same as 53af5f4)
+
+From the app session (AdMob account rejected 2026-10-15): legal pages briefly said "Innova Mobile & Web, based in
+France" (`e4e1cc6`, live ~10:00 UTC) to match the AdMob payment profile; the owner asked to undo it → revert `d0755b6`,
+code re-uploaded and the pre-change image restored (no rebuild; duplicate backup tag removed, 3 `before-*` images kept).
+Live again: "individual developer based in France" on /privacy, /terms, /delete-account (checked en/fr/ar). Why it
+stays individual: the AdMob payment profile is an Organisation and would need a registered company (Kbis) at identity
+verification; the website AdSense (hanoonlabs, pub-5253905403745879) is personal. Owner decision pending in the app
+repo's HANDOFF (keep one publisher account).
+
+**When the owner says proceed:** nothing left here.
+
 ## ▶ 2026-10-20 (Paris): CLEANUP + OPTIMISATION (branch `claude/website-cleanup-optimization-b049f5`)
 
 Owner: "do cleanup, cache, code, leftovers, unnecessary files and optimisation".
