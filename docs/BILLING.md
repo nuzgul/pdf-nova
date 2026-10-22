@@ -86,6 +86,17 @@ at period end (Stripe portal setting). Terms page purchase/withdrawal text is no
    Prices and a live webhook endpoint are separate from test ones), replace the Price ids and webhook secret,
    rebuild. Only then do public buy buttons appear.
 
+## Stripe account facts (2026-10-22)
+
+- The site uses **Hanoon LABS `acct_1URfI6JqFmHGoJ7W`** (test mode now). "Hanoon LABS sandbox"
+  (`acct_1URfIMR7dTIdlAG0`, with a Connect test account `testaccount@example.com`) is NOT used by the site — its setup
+  guide can be ignored.
+- Set by Claude with the owner's OK: business website `https://pdf-nova.com`, product description (PDF tools, prices),
+  public name `PDF NOVA`, support email `support@pdf-nova.com`, **Terms of service URL `https://pdf-nova.com/terms`
+  (was empty on this account — required by the Checkout consent checkbox)**, statement descriptor `PDF NOVA`. Support
+  address left empty on purpose (it would show the owner's home address to customers). Industry category is "Apps".
+- Owner only: two-step authentication, "Service agreement: Incomplete → Review", Review and submit; optional VAT number.
+
 ## Environment
 
 `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_LIFETIME`,
