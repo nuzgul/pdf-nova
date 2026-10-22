@@ -1,5 +1,13 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-22 (Paris): app-ads.txt → pub-5253905403745879 — LIVE (`7c8fb7d`)
+
+Owner: AdMob moved from mobilenweb (pub-3889070640803851, rejected) to hanoonlabs, which shares the website AdSense
+publisher pub-5253905403745879 → `public/app-ads.txt` now lists the same line as /ads.txt. Backups: image
+`pdf-nova-app:before-appads-20261022-101357`, code `/root/pdf-nova-code-before-appads-20261022-101357.tgz`. Rollback:
+`sudo docker tag pdf-nova-app:before-appads-20261022-101357 pdf-nova-app:latest` then `docker compose -f
+compose.shared.yml up -d --no-build app`.
+
 ## ▶ 2026-10-22 (Paris): LEGAL PUBLISHER WORDING — CHANGED, THEN UNDONE (live = same as 53af5f4)
 
 From the app session (AdMob account rejected 2026-10-15): legal pages briefly said "Innova Mobile & Web, based in
