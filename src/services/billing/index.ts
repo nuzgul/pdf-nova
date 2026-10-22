@@ -28,6 +28,12 @@ export function billingMode(): 'live' | 'test' | null {
   return /^(sk|rk)_live_/.test(key) ? 'live' : 'test';
 }
 
+/** `livemode` value of the rows that count for the configured key (1 live, 0 test), or null without a key. */
+export function currentLivemode(): 0 | 1 | null {
+  const mode = billingMode();
+  return mode === null ? null : mode === 'live' ? 1 : 0;
+}
+
 /** Products whose Stripe Price id is configured. */
 export function availableProducts(): ProductKey[] {
   const { prices } = billingEnv();

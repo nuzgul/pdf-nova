@@ -15,8 +15,23 @@ const driveSources: Partial<Record<string, string[]>> = driveCspSources(drives);
 const adSources: Partial<Record<string, string[]>> = adsensePublisherId(process.env.ADSENSE_PUBLISHER_ID)
   ? ADSENSE_CSP
   : {};
+/** Cloudflare Turnstile (docs/SECURITY.md): its script and iframe origin, only when the site key is set for the build. */
+const captchaSources: Partial<Record<string, string[]>> = process.env.TURNSTILE_SITE_KEY?.trim()
+  ? {
+      'script-src': ['https://challenges.cloudflare.com'],
+      'frame-src': ['https://challenges.cloudflare.com'],
+    }
+  : {};
 const directive = (name: string, base: string) =>
-  [...new Set([name, base, ...(driveSources[name] ?? []), ...(adSources[name] ?? [])])].join(' ');
+  [
+    ...new Set([
+      name,
+      base,
+      ...(driveSources[name] ?? []),
+      ...(adSources[name] ?? []),
+      ...(captchaSources[name] ?? []),
+    ]),
+  ].join(' ');
 
 /**
  * Content Security Policy. Static pages can't use per-request nonces without
@@ -111,7 +126,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
-      { source: '/:dir(images|fonts)/:path*', headers: revalidatingCache },
+      { source: '/:dir(images|fonts|videos)/:path*', headers: revalidatingCache },
       { source: '/icon-:size(\\d+).png', headers: revalidatingCache },
       {
         source: '/vendor/:dir/v/:version/:path*',

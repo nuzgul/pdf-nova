@@ -20,35 +20,10 @@ const home = {
     noUpload: 'No upload for local tools',
     noSignUp: 'No sign-up required',
     noWatermarks: 'No watermarks',
-    previewNote:
-      'Illustrative studio preview. AI features require a configured provider and are not currently available.',
+    previewNote: 'A real session in the PDF NOVA editor, recorded in the browser.',
   },
   /** aria-label of the scrolling strip of every tool. {count} = number of tools. */
   marquee: 'All {count} tools',
-  /** Decorative product mock-up under the hero (hidden from screen readers). */
-  preview: {
-    savedLocally: 'SAVED LOCALLY',
-    pageOf: 'Page 1 of 8',
-    export: 'Export',
-    pages: 'Pages (8)',
-    editMode: 'Edit mode',
-    textEdit: 'Text edit',
-    /** A sample contract sentence being edited. */
-    quote: '“Section 4.1: The liability limitation clause applies to all parties…”',
-    font: 'Font: Inter Bold (embedded)',
-    saved: '✓ Saved',
-    signedElectronically: 'Signed electronically',
-    aiCopilot: 'AI Copilot',
-    planned: 'PLANNED',
-    summaryTitle: 'Executive Summary',
-    summaryText: 'Key risk: Section 4.1 caps indemnity liability at 30 days of fees.',
-    jumpTo: 'Jump to Page 1, §4.1',
-    language: 'Language',
-    /** The sample document's language. */
-    languageValue: 'English',
-    translationPlanned: 'Translation is planned and requires a provider.',
-    askPlaceholder: 'Ask anything about this PDF…',
-  },
   /** Small text under the logo in the homepage footer brand. */
   brandTagline: 'Document Engine',
   catalog: {
@@ -85,74 +60,6 @@ const home = {
     explore: 'Explore',
     /** {count} = number of tools. */
     allTools: 'Explore all {count} tools in the directory',
-  },
-  workflows: {
-    eyebrow: 'Document workflow suites // 5 starting points',
-    /** H2 on two lines. */
-    titleLine1: 'Engineered Document Workflows // 5',
-    titleLine2: 'Purposeful Pipelines',
-    intro:
-      'A practical route from source file to finished document. Open each stage as needed; compatible tools share your active PDF. These are guided workflows, not automatic batch jobs.',
-    start: 'Start workflow',
-    /** {number} = 01…04 */
-    stage: 'Stage {number}',
-    localTool: 'Local tool',
-    providerRequired: 'Provider required',
-    openTool: 'Open tool',
-    viewAvailability: 'View availability',
-    /** Five workflows; each has 4 stage notes, in order (the stages link to real tools). */
-    items: [
-      {
-        name: 'Legal & Document Sanitization',
-        tag: 'Review / Redact / Protect',
-        notes: [
-          'Review text and mark the areas you want to change.',
-          'Permanently remove marked content by rebuilding affected pages.',
-          'Remove supported document information and metadata.',
-          'Save a password-protected copy with AES-256 encryption.',
-        ],
-      },
-      {
-        name: 'Architectural & Blueprint Collation',
-        tag: 'PDF sheets / Page layout',
-        notes: [
-          'Combine your existing PDF sheets into one document.',
-          'Reorder, rotate and remove pages from your drawing set.',
-          'Trim page margins with visual crop controls.',
-          'Fit the assembled document to your chosen page size.',
-        ],
-      },
-      {
-        name: 'Financial Reports & Text Extraction',
-        tag: 'Reports / Scans / Documents',
-        notes: [
-          'Capture paper statements or import existing photos.',
-          'Recognize printed text in six supported languages.',
-          'Extract selectable text as plain text or Markdown.',
-          'Reconstruct an editable Word document from PDF content.',
-        ],
-      },
-      {
-        name: 'Forms, Signatures & Secure Sharing',
-        tag: 'AcroForms / Simple signatures',
-        notes: [
-          'Add text fields, checkboxes, dropdowns and radio groups.',
-          'Complete form fields and keep them editable or flatten them.',
-          'Draw, type or reuse a saved signature image.',
-          'Encrypt the finished PDF before sharing it yourself.',
-        ],
-      },
-      {
-        name: 'Research & Document Intelligence',
-        tag: 'Text / Compare / AI options',
-        notes: [
-          'Make scanned pages searchable before reviewing them.',
-          'Read and export the document’s existing text layer.',
-          'Compare extracted text between two document versions.',
-          'AI summaries require a configured provider and visitor access.',
-        ],
-      },
-    ],
   },
   security: {
     eyebrow: 'Document architecture // Privacy & performance',

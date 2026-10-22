@@ -2,16 +2,19 @@
 
 import { useState, type FormEvent } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { Turnstile } from '@/components/ui/Turnstile';
 import Link from '@/i18n/Link';
 import { fmt } from '@/i18n/format';
 import { MIN_PASSWORD_LENGTH } from '@/lib/auth/password-problems';
 import { authClient } from './auth-client';
 import { FormMessage, PasswordField, TextField } from './fields';
 import { useAccountForms } from './useAccountForms';
+import { useCaptchaToken } from './useCaptchaToken';
 
 /** Asks for a reset link. The answer is the same whether or not the address has an account. */
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ captchaSiteKey }: { captchaSiteKey: string | null }) {
   const { t, authError, appUrl } = useAccountForms();
+  const captcha = useCaptchaToken();
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
@@ -24,10 +27,15 @@ export function ForgotPasswordForm() {
     const { error: failure } = await authClient().requestPasswordReset({
       email,
       redirectTo: appUrl('/reset-password'),
+      fetchOptions: captcha.fetchOptions,
     });
+    captcha.renew();
     setPending(false);
-    // Only rate limits and outages are reported; "no such account" never is.
-    if (failure && (failure.status === 429 || failure.status >= 500)) {
+    // Only rate limits, the bot check and outages are reported; "no such account" never is.
+    if (
+      failure &&
+      (failure.status === 429 || failure.status >= 500 || failure.code?.startsWith('CAPTCHA_'))
+    ) {
       setError(authError(failure, t.reset.sendFailed));
       return;
     }
@@ -53,6 +61,12 @@ export function ForgotPasswordForm() {
         autoComplete="email"
         required
         maxLength={254}
+      />
+      <Turnstile
+        siteKey={captchaSiteKey}
+        action="password_reset"
+        onToken={captcha.setToken}
+        resetKey={captcha.resetKey}
       />
       <FormMessage tone="error">{error}</FormMessage>
       <Button type="submit" block size="lg" disabled={pending}>

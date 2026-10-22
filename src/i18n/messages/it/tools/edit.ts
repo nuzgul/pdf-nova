@@ -13,9 +13,9 @@ const tools: ToolDictionary['tools'] = {
     // Open Editor
     cta: 'Apri l’editor',
     seo: {
-      // Online PDF Editor — Annotate, Add Text & Sign
+      // Free Online PDF Editor — Edit PDF, Add Text & Sign
       title: 'Editor PDF online — Annota, aggiungi testo e firma',
-      // A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.
+      // Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.
       description:
         'Un editor PDF completo nel browser: testo, immagini, forme, evidenziazioni, commenti, link e firme. Miniature, zoom e annulla — niente da installare.',
       // Online PDF Editor
@@ -64,6 +64,12 @@ const tools: ToolDictionary['tools'] = {
         q: 'Posso modificare il testo già presente in un PDF?',
         // Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.
         a: 'Sì. Clicca sul testo per modificare l’intero paragrafo. Il nuovo testo usa il font del PDF quando contiene tutti i caratteri, altrimenti un font corrispondente o il più simile disponibile (l’editor indica quale). Al salvataggio il testo originale viene rimosso dalla pagina; dove ciò non è sicuro (ad esempio testo all’interno di un oggetto di pagina condiviso) viene invece coperto e resta nel file sotto la copertura, e l’editor te lo segnala.',
+      },
+      {
+        // Is PDF Editor free?
+        q: 'L’editor PDF è gratuito?',
+        // Yes. PDF Editor is free to use without an account and does not add a watermark to your file.
+        a: 'Sì. L’editor PDF è gratuito, senza account, e non aggiunge filigrane al tuo file.',
       },
     ],
   },
@@ -251,6 +257,74 @@ const tools: ToolDictionary['tools'] = {
         q: 'Posso iniziare la numerazione da una pagina diversa dalla 1?',
         // Yes. Choose the first page to number and the number to start counting from — useful when a document has a cover or table of contents.
         a: 'Sì. Scegli la prima pagina da numerare e il numero da cui iniziare il conteggio: utile quando un documento ha una copertina o un indice.',
+      },
+    ],
+  },
+  'add-header-footer': {
+    // Add Header & Footer
+    name: 'Aggiungi intestazione e piè di pagina',
+    // Add headers and footers with text, page numbers, dates or a logo.
+    summary: 'Aggiungi intestazioni e piè di pagina con testo, numeri di pagina, date o un logo.',
+    // Add Header & Footer
+    cta: 'Aggiungi intestazione e piè',
+    seo: {
+      // Add Header and Footer to PDF — Free & Private
+      title: 'Aggiungere intestazione e piè di pagina a un PDF — Gratis e privato',
+      // Add headers and footers to a PDF: text, page numbers, title, date, file name or a logo in six positions. Skip the first page or pick a page range. Free.
+      description:
+        'Aggiungi intestazioni e piè di pagina a un PDF: testo, numeri di pagina, titolo, data, nome del file o logo in sei posizioni. Salta la prima pagina o scegli un intervallo. Gratis.',
+      // Add a Header and Footer to a PDF
+      h1: 'Aggiungere intestazione e piè di pagina a un PDF',
+      // Put a title, company name, confidentiality notice, date or logo at the top or bottom of every page. Choose left, centre or right, a different first page, and which pages get it.
+      intro:
+        'Inserisci un titolo, il nome dell’azienda, un avviso di riservatezza, la data o un logo in alto o in basso su ogni pagina. Scegli sinistra, centro o destra, una prima pagina diversa e quali pagine li ricevono.',
+    },
+    howTo: [
+      // Open the PDF you want to add a header or footer to.
+      'Apri il PDF a cui aggiungere intestazione o piè di pagina.',
+      // Fill the header and footer zones with text, page numbers, the date or a logo, or start from a preset.
+      'Compila le zone di intestazione e piè di pagina con testo, numeri di pagina, data o un logo, oppure parti da un modello.',
+      // Select “Apply header & footer” and download the result.
+      'Seleziona «Applica intestazione e piè di pagina» e scarica il risultato.',
+    ],
+    benefits: [
+      {
+        // Files stay on your device
+        title: 'I file restano sul tuo dispositivo',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: 'L’elaborazione avviene nel tuo browser. Il documento non viene mai caricato su un server, quindi non c’è nulla da eliminare in seguito.',
+      },
+      {
+        // Six zones, full control
+        title: 'Sei zone, controllo totale',
+        // Left, centre and right in the header and footer, each with its own text, font, size and colour, plus a different first page and page ranges.
+        body: 'Sinistra, centro e destra in intestazione e piè di pagina, ognuna con testo, carattere, dimensione e colore propri, più una prima pagina diversa e intervalli di pagine.',
+      },
+      {
+        // No sign-up, no watermark
+        title: 'Nessuna registrazione, nessuna filigrana',
+        // Open the page and start working. Results are clean PDFs with no branding added.
+        body: 'Apri la pagina e inizia a lavorare. I risultati sono PDF puliti, senza alcun marchio aggiunto.',
+      },
+    ],
+    faqs: [
+      {
+        // Is Add Header & Footer free?
+        q: 'Aggiungi intestazione e piè di pagina è gratuito?',
+        // Yes. Add Header & Footer is free to use without an account and does not add a watermark to your file.
+        a: 'Sì. Aggiungi intestazione e piè di pagina è gratuito, senza account, e non aggiunge filigrane al tuo file.',
+      },
+      {
+        // Are my files uploaded anywhere?
+        q: 'I miei file vengono caricati da qualche parte?',
+        // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
+        a: 'No. Questo strumento funziona interamente nel tuo browser web usando JavaScript e Web Worker. Il file viene letto dal tuo dispositivo, elaborato in memoria e salvato di nuovo sul tuo dispositivo.',
+      },
+      {
+        // Can I leave the cover page without a header?
+        q: 'Posso lasciare la copertina senza intestazione?',
+        // Yes. Turn on a different first page and leave its zones empty, or choose a page range so only some pages get the header and footer.
+        a: 'Sì. Attiva una prima pagina diversa e lascia vuote le sue zone, oppure scegli un intervallo di pagine in modo che solo alcune ricevano intestazione e piè di pagina.',
       },
     ],
   },

@@ -1,10 +1,13 @@
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { resolveAuthSettings } from '@/services/auth/config';
 import { openAuthDatabase } from '@/services/auth/database';
 import { createMigratedAuth } from '@/services/auth/instance';
+import { deleteUser } from '@/services/admin/users';
+import { assertReplyAllowed } from './request';
+import { eraseUserData, purgeExpiredSupportData } from './retention';
 import { readAttachment, sniffAttachment, storeAttachment } from './files';
 import {
   addMessage,
@@ -16,6 +19,7 @@ import {
   listUserTickets,
   searchTickets,
   supportStaff,
+  ticketUsage,
   updateTicket,
   validateTicketInput,
   type TicketInput,
@@ -35,7 +39,7 @@ async function setup() {
     });
     return (db.prepare('SELECT id FROM user WHERE email = ?').get(email) as { id: string }).id;
   };
-  return { db, add };
+  return { db, add, auth };
 }
 
 const input: TicketInput = {
@@ -124,7 +128,11 @@ describe('ticket access', () => {
     const guest = createTicket(db, { ...input, userId: null, locale: 'de' });
     expect(guest.key).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(findTicketForViewer(db, guest.ticket.ref, { key: guest.key })?.id).toBe(guest.ticket.id);
-    expect(findTicketForViewer(db, guest.ticket.ref, { key: guest.key!.slice(0, -1) + 'A' })).toBeNull();
+    expect(
+      findTicketForViewer(db, guest.ticket.ref, {
+        key: guest.key!.slice(0, -1) + (guest.key!.endsWith('A') ? 'B' : 'A'),
+      }),
+    ).toBeNull();
     expect(findTicketForViewer(db, guest.ticket.ref, { key: '' })).toBeNull();
     expect(findTicketForViewer(db, guest.ticket.ref, { userId: alice })).toBeNull();
     expect(findTicketForViewer(db, 'PN-2099-000001', { key: guest.key })).toBeNull();
@@ -228,5 +236,100 @@ describe('attachments', () => {
       storeAttachment(dir, { name: 'big.txt', bytes: new Uint8Array(5 * 1024 * 1024 + 1) }),
     ).toThrow(/5 MB/);
     expect(() => storeAttachment(dir, { name: 'x.exe', bytes: bytes(0x4d, 0x5a) })).toThrow(/PDF, PNG/);
+  });
+});
+
+describe('customer reply caps', () => {
+  const att = { storedName: 'a'.repeat(32), originalName: 'a.txt', mime: 'text/plain', size: 1024 * 1024 };
+  const req = (ip: string) => new Request('http://localhost/x', { headers: { 'x-forwarded-for': ip } });
+
+  it('counts messages and attachments, refuses past the limits', async () => {
+    const { db } = await setup();
+    const { ticket } = createTicket(db, { ...input, userId: null, locale: 'en' });
+    for (let i = 0; i < 10; i++)
+      addMessage(
+        db,
+        ticket,
+        { authorType: 'customer', authorId: null, body: 'hi' },
+        {
+          ...att,
+          storedName: String(i).padStart(32, '0'),
+        },
+      );
+    expect(ticketUsage(db, ticket.id)).toEqual({ messages: 11, attachments: 10, bytes: 10 * att.size });
+    expect(() => assertReplyAllowed(db, req('9.9.9.1'), ticket, true)).toThrow(/limit/);
+    expect(() => assertReplyAllowed(db, req('9.9.9.2'), ticket, false)).not.toThrow();
+  });
+
+  it('limits replies per ticket to 10 per window', async () => {
+    const { db } = await setup();
+    const { ticket } = createTicket(db, { ...input, userId: null, locale: 'en' }, at('2031-01-01'));
+    for (let i = 0; i < 10; i++) assertReplyAllowed(db, req(`8.8.8.${i}`), ticket, false);
+    expect(() => assertReplyAllowed(db, req('8.8.8.99'), ticket, false)).toThrow(/several requests/);
+  });
+});
+
+describe('retention and erasure', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pdfnova-retention-'));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const pdf = new TextEncoder().encode('%PDF-1.7\n%…');
+  const count = (db: Awaited<ReturnType<typeof setup>>['db'], sql: string, ...args: string[]) =>
+    (db.prepare(`SELECT COUNT(*) AS n FROM ${sql}`).get(...args) as { n: number }).n;
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it('deleting an account removes its tickets and files and unlinks its usage rows', async () => {
+    const { db, add, auth } = await setup();
+    const ada = await add('ada@example.test');
+    const agent = await add('agent@example.test');
+    const file = storeAttachment(dir, { name: 'a.pdf', bytes: pdf });
+    const { ticket } = createTicket(db, { ...input, userId: ada, locale: 'en', attachment: file });
+    addMessage(db, ticket, { authorType: 'staff', authorId: agent, body: 'Looking into it.' });
+    const other = createTicket(db, { ...input, userId: agent, locale: 'en' }).ticket;
+    db.prepare(
+      `INSERT INTO usage_event (at, kind, tool, outcome, duration_ms, user_id) VALUES (0, 'ai', 'x', 'ok', 1, ?)`,
+    ).run(ada);
+    db.prepare(
+      `INSERT INTO tool_run (id, at, day, tool, outcome, visitor, user_id) VALUES ('r', 0, 'd', 't', 'ok', 'v', ?)`,
+    ).run(ada);
+
+    // The Better Auth delete hook erases (same path as the account page and the admin).
+    await deleteUser(auth, ada);
+    expect(getTicket(db, ticket.ref)).toBeNull();
+    expect(getTicket(db, other.ref)).not.toBeNull();
+    expect(count(db, 'support_message WHERE ticket_id = ?', String(ticket.id))).toBe(0);
+    expect(count(db, 'usage_event WHERE user_id IS NOT NULL')).toBe(0);
+    expect(count(db, 'usage_event')).toBe(1); // the count stays, the account link goes
+    expect(count(db, 'tool_run WHERE user_id IS NOT NULL')).toBe(0);
+
+    // The files go with the ticket (the hook uses the data folder; here the same function with a test folder).
+    const second = storeAttachment(dir, { name: 'b.pdf', bytes: pdf });
+    createTicket(db, { ...input, userId: agent, locale: 'en', attachment: second });
+    eraseUserData(db, dir, agent);
+    expect(existsSync(join(dir, second.storedName))).toBe(false);
+    expect(count(db, 'support_ticket')).toBe(0);
+    expect(count(db, 'support_message WHERE author_id IS NOT NULL')).toBe(0);
+  });
+
+  it('drops files 90 days after closing and whole tickets after 2 years, never open ones', async () => {
+    const { db } = await setup();
+    const t0 = at('2026-01-01');
+    const make = (closedDaysAgo: number | null) => {
+      const file = storeAttachment(dir, { name: 'a.pdf', bytes: pdf });
+      const { ticket } = createTicket(db, { ...input, userId: null, locale: 'en', attachment: file }, t0);
+      if (closedDaysAgo !== null) updateTicket(db, ticket, { status: 'closed' }, t0 - closedDaysAgo * DAY);
+      return { ref: ticket.ref, file: join(dir, file.storedName) };
+    };
+    const open = make(null);
+    const recent = make(89);
+    const old = make(91);
+    const ancient = make(731);
+
+    expect(purgeExpiredSupportData(db, dir, t0)).toEqual({ tickets: 1, attachments: 1 });
+    expect(getTicket(db, ancient.ref)).toBeNull();
+    expect(existsSync(ancient.file)).toBe(false);
+    expect(getTicket(db, old.ref)).not.toBeNull(); // the text stays
+    expect(existsSync(old.file)).toBe(false);
+    expect(count(db, 'support_attachment')).toBe(2);
+    for (const kept of [open, recent]) expect(existsSync(kept.file)).toBe(true);
   });
 });

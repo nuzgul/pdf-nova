@@ -9,6 +9,7 @@ import {
   listSessionSummaries,
   revokeSessionById,
 } from '@/services/auth/sessions';
+import { readJsonBody } from '@/services/auth/handler';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +42,7 @@ export const GET = apiRoute('account/session-limit', async (request) => {
 export const DELETE = apiRoute('account/session-limit', async (request) => {
   assertSameOrigin(request);
   const userId = userFromTicket(request);
-  const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
+  const body = (await readJsonBody(request)) as { id?: unknown } | null;
   if (!body || typeof body.id !== 'string' || body.id.length === 0 || body.id.length > 128) {
     throw new ApiError('BAD_REQUEST', 'api.chooseSession');
   }

@@ -1,7 +1,7 @@
 import { getAppDatabase } from '@/services/auth/instance';
 import { billingEnv } from '@/services/billing';
 import { billingDeps } from '@/services/billing/server';
-import { alreadyProcessed, handleEvent, recordEvent } from '@/services/billing/sync';
+import { claimEvent, handleEvent, recordEvent } from '@/services/billing/sync';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,7 +31,8 @@ export async function POST(request: Request) {
   } catch {
     return answer(400, { error: 'invalid signature' });
   }
-  if (alreadyProcessed(db, event.id)) return answer(200, { received: true, duplicate: true });
+  // One delivery per event id does the work (and sends its e-mails); simultaneous duplicates just acknowledge.
+  if (!claimEvent(db, event)) return answer(200, { received: true, duplicate: true });
   try {
     const result = await handleEvent(deps, event);
     recordEvent(db, event, result);

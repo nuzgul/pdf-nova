@@ -10,9 +10,9 @@ const tools: Record<string, ToolText> = {
     summary: 'Full workspace to annotate, add text, images, shapes and signatures.',
     cta: 'Open Editor',
     seo: {
-      title: 'Online PDF Editor — Annotate, Add Text & Sign',
+      title: 'Free Online PDF Editor — Edit PDF, Add Text & Sign',
       description:
-        'A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.',
+        'Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.',
       h1: 'Online PDF Editor',
       intro:
         'Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, then download the edited PDF — all on your device.',
@@ -44,6 +44,10 @@ const tools: Record<string, ToolText> = {
       {
         q: 'Can I edit the existing text in a PDF?',
         a: 'Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.',
+      },
+      {
+        q: 'Is PDF Editor free?',
+        a: 'Yes. PDF Editor is free to use without an account and does not add a watermark to your file.',
       },
     ],
   },
@@ -170,6 +174,52 @@ const tools: Record<string, ToolText> = {
       {
         q: 'Can I start numbering from a page other than 1?',
         a: 'Yes. Choose the first page to number and the number to start counting from — useful when a document has a cover or table of contents.',
+      },
+    ],
+  },
+  'add-header-footer': {
+    name: 'Add Header & Footer',
+    summary: 'Add headers and footers with text, page numbers, dates or a logo.',
+    cta: 'Add Header & Footer',
+    seo: {
+      title: 'Add Header and Footer to PDF — Free & Private',
+      description:
+        'Add headers and footers to a PDF: text, page numbers, title, date, file name or a logo in six positions. Skip the first page or pick a page range. Free.',
+      h1: 'Add a Header and Footer to a PDF',
+      intro:
+        'Put a title, company name, confidentiality notice, date or logo at the top or bottom of every page. Choose left, centre or right, a different first page, and which pages get it.',
+    },
+    howTo: [
+      'Open the PDF you want to add a header or footer to.',
+      'Fill the header and footer zones with text, page numbers, the date or a logo, or start from a preset.',
+      'Select “Apply header & footer” and download the result.',
+    ],
+    benefits: [
+      {
+        title: 'Files stay on your device',
+        body: 'Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.',
+      },
+      {
+        title: 'Six zones, full control',
+        body: 'Left, centre and right in the header and footer, each with its own text, font, size and colour, plus a different first page and page ranges.',
+      },
+      {
+        title: 'No sign-up, no watermark',
+        body: 'Open the page and start working. Results are clean PDFs with no branding added.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is Add Header & Footer free?',
+        a: 'Yes. Add Header & Footer is free to use without an account and does not add a watermark to your file.',
+      },
+      {
+        q: 'Are my files uploaded anywhere?',
+        a: 'No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.',
+      },
+      {
+        q: 'Can I leave the cover page without a header?',
+        a: 'Yes. Turn on a different first page and leave its zones empty, or choose a page range so only some pages get the header and footer.',
       },
     ],
   },

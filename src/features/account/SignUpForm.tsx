@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { Turnstile } from '@/components/ui/Turnstile';
 import Link from '@/i18n/Link';
 import { fmt } from '@/i18n/format';
 import { fmtNodes } from '@/i18n/nodes';
@@ -12,18 +13,23 @@ import { authClient } from './auth-client';
 import { FormMessage, PasswordField, TextField } from './fields';
 import { ProviderButtons } from './ProviderButtons';
 import { useAccountForms } from './useAccountForms';
+import { useCaptchaToken } from './useCaptchaToken';
 
 export function SignUpForm({
   providers,
   next,
   canSendEmail,
+  captchaSiteKey,
 }: {
   providers: readonly SocialProviderId[];
   next: string;
   /** Mail is configured: new accounts must confirm their address before the first sign-in. */
   canSendEmail: boolean;
+  /** Turnstile site key when the bot check is on (every sign-up needs it), else null. */
+  captchaSiteKey: string | null;
 }) {
   const { t, authError, appUrl } = useAccountForms();
+  const captcha = useCaptchaToken();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
@@ -39,7 +45,9 @@ export function SignUpForm({
       email,
       password: String(form.get('password') ?? ''),
       callbackURL: appUrl('/sign-in?verified=1'),
+      fetchOptions: captcha.fetchOptions,
     });
+    captcha.renew();
     if (failure) {
       setPending(false);
       setError(authError(failure, t.signUp.failed));
@@ -94,6 +102,12 @@ export function SignUpForm({
           minLength={MIN_PASSWORD_LENGTH}
           maxLength={128}
           hint={fmt(t.signUp.passwordHint, { min: MIN_PASSWORD_LENGTH })}
+        />
+        <Turnstile
+          siteKey={captchaSiteKey}
+          action="signup"
+          onToken={captcha.setToken}
+          resetKey={captcha.resetKey}
         />
         <FormMessage tone="error">{error}</FormMessage>
         {!canSendEmail && <FormMessage tone="info">{t.signUp.noEmail}</FormMessage>}

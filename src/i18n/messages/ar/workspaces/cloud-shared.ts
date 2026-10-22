@@ -20,12 +20,16 @@ const cloudShared: DeepPartial<WorkspaceMessages['cloud-shared']> = {
     required: 'هذه الأداة جزء من خطة {plan}.',
   },
   // {size} • uploaded only when you start
+  allowance: {
+    used: 'رصيد الذكاء الاصطناعي: استُخدم {percent}٪ هذا الشهر · يتجدد في {date}',
+    usedUp: 'نفد رصيد الذكاء الاصطناعي لهذا الشهر · يتجدد في {date}',
+  },
   fileSummary: '{size} • يُرفع فقط عند بدء العملية',
   rejected: {
     // This file type is not supported by this tool.
     type: 'نوع الملف هذا غير مدعوم في هذه الأداة.',
     // Files up to {max} MB are supported.
-    size: 'الملفات المدعومة بحجم يصل إلى {max} MB.',
+    size: 'الملفات المدعومة بحجم يصل إلى {max} MB. اضغط الملف أو قسّمه أولًا، ثم حاول مرة أخرى.',
   },
   // Checksum computed on this device for the file you received.
   checksumNote: 'المجموع الاختباري محسوب على هذا الجهاز للملف الذي تلقّيته.',

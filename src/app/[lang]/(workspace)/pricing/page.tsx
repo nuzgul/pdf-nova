@@ -37,7 +37,7 @@ const HIGHLIGHT_STYLES: { icon: IconName; tone: string }[] = [
   { icon: 'speed', tone: 'text-primary' },
   { icon: 'lock', tone: 'text-tertiary' },
   { icon: 'psychology', tone: 'text-secondary' },
-  { icon: 'cloud_sync', tone: 'text-primary' },
+  { icon: 'workspace_premium', tone: 'text-primary' },
 ];
 
 function Price({ plan, t }: { plan: PlanDefinition; t: Messages['pricing']['price'] }) {

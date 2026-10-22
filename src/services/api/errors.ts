@@ -23,6 +23,7 @@ export type ApiErrorCode =
   | 'RATE_LIMITED'
   | 'PROVIDER_REFUSED'
   | 'PROVIDER_ERROR'
+  | 'SERVER_BUSY'
   | 'INTERNAL';
 
 const STATUS: Record<ApiErrorCode, number> = {
@@ -37,6 +38,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   RATE_LIMITED: 429,
   PROVIDER_REFUSED: 422,
   PROVIDER_ERROR: 502,
+  SERVER_BUSY: 503,
   INTERNAL: 500,
 };
 

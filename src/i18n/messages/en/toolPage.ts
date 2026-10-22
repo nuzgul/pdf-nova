@@ -48,8 +48,8 @@ const toolPage = {
   },
   /** Tool cards (directory, related tools). */
   card: {
-    launch: 'Launch',
-    comingSoon: 'Coming soon',
+    /** aria-label of the (i) button that shows a tool's description. {tool} = tool name. */
+    info: 'About {tool}',
   },
 };
 

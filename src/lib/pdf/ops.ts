@@ -347,6 +347,15 @@ function hexToRgb(color: [number, number, number] | undefined) {
   return rgb(r, g, b);
 }
 
+/** The built-in fonts only encode Latin text (WinAnsi): say so instead of failing with a generic error. */
+function assertStandardFontText(font: { encodeText(text: string): unknown }, text: string) {
+  try {
+    font.encodeText(text.replace(/\n/g, ''));
+  } catch {
+    throw new PdfOpError('INVALID_INPUT', 'pdf.standardFontChars');
+  }
+}
+
 /** Draw text on a page using visual coordinates and alignment. */
 function drawVisualText(
   page: PDFPage,
@@ -359,6 +368,7 @@ function drawVisualText(
     color: ReturnType<typeof rgb>;
   },
 ) {
+  assertStandardFontText(opts.font, text);
   const box = visualBox(page);
   const textWidth = opts.font.widthOfTextAtSize(text, opts.size);
   const [vertical, horizontal] = opts.position.split('-') as ['top' | 'bottom', 'left' | 'center' | 'right'];
@@ -457,6 +467,7 @@ export async function addWatermark(bytes: Uint8Array, options: WatermarkOptions)
     }
   }
   const font = picture ? undefined : await doc.embedFont(StandardFonts.HelveticaBold);
+  if (font) assertStandardFontText(font, text);
   const size = options.fontSize ?? 48;
   const opacity = Math.min(1, Math.max(0.05, options.opacity ?? 0.2));
   const angle = options.angle ?? 45;

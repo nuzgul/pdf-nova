@@ -177,7 +177,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // No file was uploaded.
     noFile: 'No se ha subido ningún archivo.',
     // Files up to {size} MB are supported.
-    fileTooLarge: 'Se admiten archivos de hasta {size} MB.',
+    fileTooLarge:
+      'Se admiten archivos de hasta {size} MB. Comprime o divide primero el archivo y vuelve a intentarlo.',
     // This file type is not supported by this tool.
     unsupportedType: 'Esta herramienta no admite este tipo de archivo.',
     // That request is too large.
@@ -221,6 +222,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     unsupportedLanguage: 'Idioma no admitido.',
     // The AI assistant is not set up on this site.
     aiNotConfigured: 'El asistente de IA no está configurado en este sitio.',
+    // You have used this month’s AI allowance. It renews on {date}.
+    aiAllowanceUsed: 'Ha usado la asignación de IA de este mes. Se renueva el {date}.',
     // This document is too long for the AI assistant in one go.
     aiTooLong: 'Este documento es demasiado largo para que el asistente de IA lo procese de una vez.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.
@@ -359,6 +362,15 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'Adjunta un archivo PDF, PNG, JPEG o de texto sin formato (.txt).',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'Los archivos adjuntos pueden ocupar hasta {size} MB.',
+    uploadTooSlow: 'La subida era demasiado lenta y se detuvo. Comprueba tu conexión y vuelve a intentarlo.',
+    serverBusy:
+      'El servidor está procesando otros documentos en este momento. Inténtalo de nuevo en un minuto.',
+    outputTooLarge: 'El archivo convertido es demasiado grande. Prueba con un documento más pequeño.',
+    captchaRequired:
+      'Completa la verificación de seguridad y vuelve a intentarlo. Si no aparece, permite challenges.cloudflare.com en este sitio o escribe a support@pdf-nova.com.',
+    captchaFailed: 'La verificación de seguridad falló o caducó. Vuelve a intentarlo.',
+    supportTicketFull:
+      'Este ticket ha alcanzado su límite de mensajes o archivos adjuntos. Abre un ticket nuevo.',
   },
   links: {
     // Use a web address starting with https://

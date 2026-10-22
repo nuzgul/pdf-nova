@@ -66,7 +66,7 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     // File over plan size
     fileSize: 'ملف يتجاوز حجم الخطة',
     // Daily AI limit
-    aiDaily: 'الحد اليومي للذكاء الاصطناعي',
+    aiDaily: 'حد الذكاء الاصطناعي (السقف اليومي أو الرصيد الشهري)',
   },
   device: {
     // Desktop

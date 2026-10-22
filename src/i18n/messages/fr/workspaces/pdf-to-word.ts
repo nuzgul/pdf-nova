@@ -52,14 +52,14 @@ const pdfToWord: DeepPartial<WorkspaceMessages['pdf-to-word']> = {
       other: '{count} images',
     },
     scanned: {
-      // one: Page {pages} had no selectable text. Run {ocr} first to make them editable.
+      // one: Page {pages} had no selectable text. Run {ocr} first to make it editable.
       one: 'La page {pages} ne contenait aucun texte sélectionnable. Lancez d’abord {ocr} pour la rendre modifiable.',
       // other: Pages {pages} had no selectable text. Run {ocr} first to make them editable.
       other:
         'Les pages {pages} ne contenaient aucun texte sélectionnable. Lancez d’abord {ocr} pour les rendre modifiables.',
     },
     scannedPictures: {
-      // one: Page {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
+      // one: Page {pages} had no selectable text (only its pictures were copied). Run {ocr} first to make it editable.
       one: 'La page {pages} ne contenait aucun texte sélectionnable (seules ses images ont été copiées). Lancez d’abord {ocr} pour la rendre modifiable.',
       // other: Pages {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
       other:

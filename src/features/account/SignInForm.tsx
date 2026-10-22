@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { Turnstile } from '@/components/ui/Turnstile';
 import { withBasePath } from '@/config/base-path';
 import Link from '@/i18n/Link';
 import type { SocialProviderId } from '@/lib/auth/providers';
@@ -13,6 +14,7 @@ import { ProviderButtons } from './ProviderButtons';
 import { SessionLimitPanel } from './SessionLimitPanel';
 import { TwoFactorChallenge } from './TwoFactorChallenge';
 import { useAccountForms } from './useAccountForms';
+import { useCaptchaToken } from './useCaptchaToken';
 
 export function SignInForm({
   providers,
@@ -21,6 +23,7 @@ export function SignInForm({
   initialErrorCode,
   limitReached,
   secondStep,
+  captchaSiteKey,
 }: {
   providers: readonly SocialProviderId[];
   next: string;
@@ -32,6 +35,8 @@ export function SignInForm({
   limitReached?: boolean;
   /** A provider sign-in came back and the account has two-factor on: ask for the code straight away. */
   secondStep?: boolean;
+  /** Turnstile site key when the bot check is on, else null. Shown only once the server asks for it (failed sign-ins). */
+  captchaSiteKey: string | null;
 }) {
   const { t, locale, authError } = useAccountForms();
   const [error, setError] = useState(socialErrorMessage(initialErrorCode, t, locale) ?? '');
@@ -39,6 +44,8 @@ export function SignInForm({
   const [showLimit, setShowLimit] = useState(Boolean(limitReached));
   // The email + password sign-in of an account with two-factor on answers "now the code" instead of a session.
   const [asksForCode, setAsksForCode] = useState(Boolean(secondStep));
+  const captcha = useCaptchaToken();
+  const [showCaptcha, setShowCaptcha] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,7 +56,9 @@ export function SignInForm({
       email: String(form.get('email') ?? '').trim(),
       password: String(form.get('password') ?? ''),
       callbackURL: withBasePath(next),
+      fetchOptions: captcha.fetchOptions,
     });
+    if (showCaptcha) captcha.renew();
     if (!failure && (data as { twoFactorRedirect?: boolean } | null)?.twoFactorRedirect) {
       setPending(false);
       setAsksForCode(true);
@@ -62,6 +71,7 @@ export function SignInForm({
       return;
     }
     setPending(false);
+    if (failure.code === 'CAPTCHA_REQUIRED' || failure.code === 'CAPTCHA_FAILED') setShowCaptcha(true);
     if (failure.code === 'SESSION_LIMIT_REACHED') {
       setShowLimit(true);
       setError(authError(failure));
@@ -110,6 +120,14 @@ export function SignInForm({
           required
           maxLength={128}
         />
+        {showCaptcha && (
+          <Turnstile
+            siteKey={captchaSiteKey}
+            action="signin"
+            onToken={captcha.setToken}
+            resetKey={captcha.resetKey}
+          />
+        )}
         <FormMessage tone="error">{error}</FormMessage>
         {showLimit && <SessionLimitPanel onFreed={() => setError('')} />}
         <Button type="submit" block size="lg" disabled={pending}>

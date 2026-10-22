@@ -16,9 +16,9 @@ export const editTools: ToolDefinition[] = [
     accept: ACCEPT_PDF,
     stitchScreen: 'pdf_now_desktop_pdf_editor_workspace',
     seo: {
-      title: 'Online PDF Editor — Annotate, Add Text & Sign',
+      title: 'Free Online PDF Editor — Edit PDF, Add Text & Sign',
       description:
-        'A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.',
+        'Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.',
       h1: 'Online PDF Editor',
       intro:
         'Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, then download the edited PDF — all on your device.',
@@ -46,6 +46,7 @@ export const editTools: ToolDefinition[] = [
         q: 'Can I edit the existing text in a PDF?',
         a: 'Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.',
       },
+      faqFree('PDF Editor'),
     ],
     related: ['edit-pdf', 'annotate-pdf', 'sign-pdf', 'fill-pdf-form'],
   },
@@ -231,6 +232,51 @@ export const editTools: ToolDefinition[] = [
         a: 'Yes. Choose the first page to number and the number to start counting from — useful when a document has a cover or table of contents.',
       },
     ],
-    related: ['watermark-pdf', 'merge-pdf', 'organize-pdf', 'resize-pdf'],
+    related: ['add-header-footer', 'watermark-pdf', 'merge-pdf', 'organize-pdf'],
+  },
+  {
+    slug: 'add-header-footer',
+    name: 'Add Header & Footer',
+    icon: 'view_agenda',
+    category: 'edit',
+    feature: 'stamp.basic',
+    processing: 'local',
+    status: 'live',
+    workspace: 'page-numbers',
+    summary: 'Add headers and footers with text, page numbers, dates or a logo.',
+    cta: 'Add Header & Footer',
+    accept: ACCEPT_PDF,
+    stitchScreen: 'pdf_now_page_numbers_header_footer_studio',
+    seo: {
+      title: 'Add Header and Footer to PDF — Free & Private',
+      description:
+        'Add headers and footers to a PDF: text, page numbers, title, date, file name or a logo in six positions. Skip the first page or pick a page range. Free.',
+      h1: 'Add a Header and Footer to a PDF',
+      intro:
+        'Put a title, company name, confidentiality notice, date or logo at the top or bottom of every page. Choose left, centre or right, a different first page, and which pages get it.',
+    },
+    howTo: [
+      'Open the PDF you want to add a header or footer to.',
+      'Fill the header and footer zones with text, page numbers, the date or a logo, or start from a preset.',
+      'Select “Apply header & footer” and download the result.',
+    ],
+    benefits: [
+      benefitLocal,
+      {
+        icon: 'tune',
+        title: 'Six zones, full control',
+        body: 'Left, centre and right in the header and footer, each with its own text, font, size and colour, plus a different first page and page ranges.',
+      },
+      benefitNoAccount,
+    ],
+    faqs: [
+      faqFree('Add Header & Footer'),
+      faqLocalPrivacy,
+      {
+        q: 'Can I leave the cover page without a header?',
+        a: 'Yes. Turn on a different first page and leave its zones empty, or choose a page range so only some pages get the header and footer.',
+      },
+    ],
+    related: ['add-page-numbers', 'watermark-pdf', 'merge-pdf', 'organize-pdf'],
   },
 ];

@@ -407,6 +407,10 @@ const sections: LegalSection[] = [
           Besucherprotokoll der Website (IP-Adresse, Land, Seite oder Tool): 30 Tage, danach wird es gelöscht.
         </li>
         <li>Website-Nutzungsstatistiken (ohne IP-Adressen): bis zu 13 Monate, danach werden sie gelöscht.</li>
+        <li>
+          Support-Anfragen (Website): angehängte Dateien 90 Tage nach Abschluss der Anfrage, die Anfrage
+          selbst 2 Jahre nach Abschluss; beides sofort, wenn Sie Ihr Konto löschen.
+        </li>
       </ul>
     ),
   },

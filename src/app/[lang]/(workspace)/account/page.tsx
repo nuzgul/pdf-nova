@@ -33,6 +33,7 @@ import { isCheckoutOpen } from '@/services/billing/open';
 import { billingSummary } from '@/services/billing/summary';
 import { readSession } from '@/services/auth/session';
 import { listSessionSummaries } from '@/services/auth/sessions';
+import { captchaSiteKey } from '@/services/security/turnstile';
 
 // Read per request: which sign-in methods exist and who is signed in are not known at build time.
 export const dynamic = 'force-dynamic';
@@ -121,6 +122,7 @@ export default async function AccountPage({
               email={user.email}
               emailVerified={user.emailVerified}
               canSendEmail={info.canSendEmail}
+              captchaSiteKey={captchaSiteKey()}
             />
             <BillingSection
               summary={billing}

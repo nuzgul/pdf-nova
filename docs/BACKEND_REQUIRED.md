@@ -44,41 +44,11 @@ local-machine options.
 - CloudConvert jobs are deleted right after the result is downloaded (best effort; failures are logged without
   file details). Confirm CloudConvert's data-processing terms before launch.
 
-## 2. Processing worker (server OCR, repair)
+## 2. Processing worker — removed (2026-10-18)
 
-| Variable                   | Purpose                                  |
-| -------------------------- | ---------------------------------------- |
-| `PROCESSING_SERVICE_URL`   | Base URL of the worker (private network) |
-| `PROCESSING_SERVICE_TOKEN` | Shared bearer token the worker requires  |
-
-The worker is **not in this repository**. It is a small HTTP service wrapping
-[OCRmyPDF](https://ocrmypdf.readthedocs.io) and [qpdf](https://qpdf.readthedocs.io). Contract (client:
-`src/services/processing/index.ts`):
-
-```
-POST {PROCESSING_SERVICE_URL}/v1/{operation}        operation ∈ ocr | repair
-Authorization: Bearer {PROCESSING_SERVICE_TOKEN}
-Content-Type: multipart/form-data
-  file     the PDF
-  options  JSON, per operation:
-    ocr      { "languages": ["eng", ...≤3 Tesseract codes], "skipText": true }
-    repair   {}
-
-200 → application/pdf (the result)
-400/422 → { "error": { "code": "…", "message": "<user-facing>" } }
-429 → busy          other → treated as provider failure
-```
-
-Worker requirements:
-
-- Protect and Unlock are **not** worker operations any more: they run in the browser with qpdf compiled to
-  WebAssembly (`src/lib/qpdf/`), so passwords never reach a server. OCR also runs in the browser; the worker's
-  `ocr` operation is only an optional server path (not used by the current UI).
-- Map `skipText` to `ocrmypdf --skip-text`. Install the Tesseract language packs listed in
-  `OCR_LANGUAGES` (`src/services/processing/options.ts`).
-- Process each request in its own temp directory and delete it before responding, including on error.
-  Never log file names or content.
-- Enforce its own size and time limits (OCR on 500 pages can take minutes; the route allows 300 s).
+The optional server worker for OCR and repair (`PROCESSING_SERVICE_URL`, `/api/process`) was never deployed and has
+been removed at the owner's request: OCR PDF and Repair PDF run entirely in the browser (docs/TOOL_STATUS.md). The
+code is in git history before `restore/before-security-hardening-20261018`… `46a9b32` if it is ever needed again.
 
 ## 3. AI (Ask PDF, Ask Across PDFs, Summarize, Study guide)
 

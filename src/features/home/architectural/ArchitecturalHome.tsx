@@ -16,14 +16,6 @@ import { websiteMailto } from '@/lib/contact';
 import { LEGAL_LINKS } from '@/config/navigation';
 import { AdSlot } from '@/features/ads/AdSlot';
 
-/** Tools behind each workflow's four stages (copy in messages home.workflows.items, same order). */
-const WORKFLOW_SLUGS = [
-  ['pdf-editor', 'redact-pdf', 'remove-pdf-metadata', 'protect-pdf'],
-  ['merge-pdf', 'organize-pdf', 'crop-pdf', 'resize-pdf'],
-  ['scan-to-pdf', 'ocr-pdf', 'pdf-to-text', 'pdf-to-word'],
-  ['pdf-form-builder', 'fill-pdf-form', 'sign-pdf', 'protect-pdf'],
-  ['ocr-pdf', 'pdf-to-text', 'compare-pdf', 'summarize-pdf'],
-];
 const featured = new Set([
   'edit-pdf',
   'redact-pdf',
@@ -84,7 +76,7 @@ export async function ArchitecturalHome() {
       links: [
         [m.nav.items.editPdf, '/edit-pdf'],
         [m.nav.items.createPdf, '/create-pdf'],
-        [h.footer.links.addHeaderFooter, '/add-page-numbers'],
+        [h.footer.links.addHeaderFooter, '/add-header-footer'],
         [name('annotate-pdf'), '/annotate-pdf'],
       ],
     },
@@ -222,54 +214,6 @@ export async function ArchitecturalHome() {
         <div className="nh-container">
           <AdSlot placement="home-mid" className="py-8" />
         </div>
-        <section id="workflows" className="nh-workflows nh-section">
-          <Geometry className="nh-workflow-compass" />
-          <div className="nh-container nh-relative">
-            <p className="nh-eyebrow">{h.workflows.eyebrow}</p>
-            <h2>
-              {h.workflows.titleLine1}
-              <br className="nh-desktop-break" /> {h.workflows.titleLine2}
-            </h2>
-            <p className="nh-section-intro">{h.workflows.intro}</p>
-            <div className="nh-workflow-list">
-              {h.workflows.items.map((w, i) => (
-                <article className="nh-workflow" key={WORKFLOW_SLUGS[i].join()}>
-                  <div className="nh-workflow-heading">
-                    <div>
-                      <span className="nh-pipe">PIPE-0{i + 1}</span>
-                      <h3>{w.name}</h3>
-                      <span className="nh-tag">{w.tag}</span>
-                    </div>
-                    <Link className="nh-button" href={`/${WORKFLOW_SLUGS[i][0]}`} prefetch="intent">
-                      {h.workflows.start} <Arrow />
-                    </Link>
-                  </div>
-                  <ol className="nh-stages">
-                    {WORKFLOW_SLUGS[i].map((slug, n) => {
-                      const t = tools.require(slug);
-                      const available = isToolAvailable(t);
-                      return (
-                        <li key={slug}>
-                          <div>
-                            <span>{fmt(h.workflows.stage, { number: `0${n + 1}` })}</span>
-                            <span>{available ? h.workflows.localTool : h.workflows.providerRequired}</span>
-                          </div>
-                          <Link href={`/${slug}`} prefetch="intent">
-                            {t.name}
-                          </Link>
-                          <p>{w.notes[n]}</p>
-                          <Link className="nh-stage-open" href={`/${slug}`} prefetch="intent">
-                            {available ? h.workflows.openTool : h.workflows.viewAvailability} <Arrow />
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
         <section id="security" className="nh-section">
           <div className="nh-container">
             <p className="nh-eyebrow">{h.security.eyebrow}</p>

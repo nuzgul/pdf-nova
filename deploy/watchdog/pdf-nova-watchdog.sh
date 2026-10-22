@@ -96,6 +96,32 @@ check_failures() {
   return 1
 }
 
+# Stripe webhooks still failing after their retries (result 'error…'), deliveries stuck in 'processing', and errors
+# in the last daily billing check against Stripe (services/billing/reconcile.ts).
+check_billing() {
+  local out
+  out=$(docker exec "$APP_CONTAINER" node --no-warnings -e '
+    const { DatabaseSync } = require("node:sqlite");
+    const db = new DatabaseSync("/app/data/auth.sqlite", { readOnly: true });
+    const now = Date.now(), problems = [];
+    try {
+      const e = db.prepare("SELECT COUNT(*) AS n FROM billing_event WHERE result LIKE ? AND processed_at >= ?")
+        .get("error%", now - 86400000).n;
+      if (e) problems.push(`${e} Stripe webhook event(s) failed in the last 24 h`);
+      const s = db.prepare("SELECT COUNT(*) AS n FROM billing_event WHERE result = ? AND processed_at < ?")
+        .get("processing", now - 900000).n;
+      if (s) problems.push(`${s} Stripe webhook event(s) stuck in processing`);
+      const r = db.prepare("SELECT errors FROM billing_reconcile WHERE at >= ? ORDER BY at DESC LIMIT 1")
+        .get(now - 26 * 3600000);
+      if (r && r.errors) problems.push(`the daily Stripe check had ${r.errors} error(s)`);
+    } catch {}
+    console.log(problems.join("; "));
+  ' 2>/dev/null) || return 0 # the app check reports a missing container
+  [ -z "$out" ] && return 0
+  echo "Billing: $out (see Admin → Payments)"
+  return 1
+}
+
 # ---------------------------------------------------------------------------------------------- mail
 
 send_mail() {
@@ -167,4 +193,5 @@ run_check conversion 'Conversion server'
 run_check disk 'Server disk space'
 run_check backups 'Backups'
 run_check failures 'PDF tools'
+run_check billing 'Payments (Stripe)'
 exit 0

@@ -93,14 +93,14 @@ describe('override merging', () => {
   it('replaces only existing string leaves of the homepage messages', () => {
     const out = applyStrings(en.home, {
       'hero.titleLine1': 'Hello',
-      'workflows.items.0.name': 'First',
+      'security.dark.items.0.title': 'First',
       'hero.nope': 'x',
       'hero.__proto__.polluted': 'x',
       catalog: 'not a leaf',
     });
     expect(out.hero.titleLine1).toBe('Hello');
-    expect(out.workflows.items[0].name).toBe('First');
-    expect(out.workflows.items[1].name).toBe(en.home.workflows.items[1].name);
+    expect(out.security.dark.items[0].title).toBe('First');
+    expect(out.security.dark.items[1].title).toBe(en.home.security.dark.items[1].title);
     expect('nope' in out.hero).toBe(false);
     expect(out.catalog).toEqual(en.home.catalog);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();

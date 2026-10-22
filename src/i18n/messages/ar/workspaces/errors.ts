@@ -181,7 +181,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // No file was uploaded.
     noFile: 'لم يتم رفع أي ملف.',
     // Files up to {size} MB are supported.
-    fileTooLarge: 'الملفات المدعومة بحجم يصل إلى {size} MB.',
+    fileTooLarge: 'الملفات المدعومة بحجم يصل إلى {size} MB. اضغط الملف أو قسّمه أولًا، ثم حاول مرة أخرى.',
     // This file type is not supported by this tool.
     unsupportedType: 'نوع الملف هذا غير مدعوم في هذه الأداة.',
     // That request is too large.
@@ -222,6 +222,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     unsupportedLanguage: 'لغة غير مدعومة.',
     // The AI assistant is not set up on this site.
     aiNotConfigured: 'مساعد الذكاء الاصطناعي غير مُعدّ على هذا الموقع.',
+    // You have used this month’s AI allowance. It renews on {date}.
+    aiAllowanceUsed: 'لقد استخدمت رصيد الذكاء الاصطناعي لهذا الشهر. يتجدد في {date}.',
     // This document is too long for the AI assistant in one go.
     aiTooLong: 'هذا المستند أطول من أن يعالجه مساعد الذكاء الاصطناعي دفعة واحدة.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.
@@ -365,6 +367,13 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'أرفق ملفًا بصيغة PDF أو PNG أو JPEG أو نص عادي (.txt).',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'يمكن أن يصل حجم المرفقات إلى {size} ميغابايت.',
+    uploadTooSlow: 'كان الرفع بطيئًا جدًا فتم إيقافه. تحقّق من اتصالك ثم حاول مرة أخرى.',
+    serverBusy: 'الخادم مشغول بمعالجة مستندات أخرى الآن. يُرجى المحاولة مرة أخرى بعد دقيقة.',
+    outputTooLarge: 'الملف المحوَّل كبير جدًا. يُرجى تجربة مستند أصغر.',
+    captchaRequired:
+      'يُرجى إكمال التحقق الأمني ثم المحاولة مرة أخرى. إذا لم يظهر، فاسمح بـ challenges.cloudflare.com لهذا الموقع أو راسلنا على support@pdf-nova.com.',
+    captchaFailed: 'فشل التحقق الأمني أو انتهت صلاحيته. يُرجى إعادة المحاولة.',
+    supportTicketFull: 'وصلت هذه التذكرة إلى الحد الأقصى من الرسائل أو المرفقات. يُرجى فتح تذكرة جديدة.',
   },
   links: {
     // Use a web address starting with https://

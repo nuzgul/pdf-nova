@@ -7,11 +7,15 @@ import { betterAuth } from 'better-auth';
 import type { DatabaseSync } from 'node:sqlite';
 import { type Auth, buildAuthOptions } from './auth';
 import { type AuthSettings, type AuthStatus, publicAuthInfo, resolveAuthSettings } from './config';
+import { purgeUnverifiedAccountsDaily } from './cleanup';
 import { openAuthDatabase } from './database';
 import { type SendMail, createSmtpSender } from './mailer';
 import { ensureAdminSchema } from '../admin/schema';
+import { ensureSecurityEventSchema } from '../security/schema';
 import { ensureBillingSchema } from '../billing/schema';
 import { ensureSupportSchema } from '../support/schema';
+import { supportFilesDir } from '../support/files';
+import { scheduleSupportRetention } from '../support/retention';
 import { ensureAdsSchema } from '../ads/ads';
 import { ensureContentSchema } from '../content/schema';
 import { ensureAnalyticsSchema } from '../analytics/analytics';
@@ -44,6 +48,15 @@ export async function createMigratedAuth(
   ensureAdsSchema(db);
   ensureContentSchema(db);
   ensureAnalyticsSchema(db);
+  ensureSecurityEventSchema(db);
+  // Junk sign-ups: once at start-up, then from the sign-up path once a day (only meaningful with mail).
+  if (settings.smtp && send) purgeUnverifiedAccountsDaily(db);
+  // Support retention (closed tickets' files after 90 days, tickets after 2 years): a minute after start, then daily.
+  scheduleSupportRetention(db, supportFilesDir(settings.dbPath));
+  // Daily Stripe check (does nothing while billing is off). Loaded lazily: billing code imports this module.
+  void Promise.all([import('../billing/reconcile'), import('../billing/server')])
+    .then(([reconcile, server]) => reconcile.scheduleBillingReconcile(db, () => server.billingDeps(db)))
+    .catch(() => {});
   return betterAuth(options);
 }
 

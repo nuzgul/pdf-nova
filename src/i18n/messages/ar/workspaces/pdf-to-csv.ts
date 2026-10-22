@@ -49,7 +49,7 @@ const pdfToCsv: DeepPartial<WorkspaceMessages['pdf-to-csv']> = {
   emptyPages: {
     // zero: Pages {pages} had no selectable text. {ocr} to include them.
     zero: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. {ocr} لتضمينها.',
-    // one: Page {pages} had no selectable text. {ocr} to include them.
+    // one: Page {pages} had no selectable text. {ocr} to include it.
     one: 'لا تحتوي الصفحة {pages} على نص قابل للتحديد. {ocr} لتضمينها.',
     // two: Pages {pages} had no selectable text. {ocr} to include them.
     two: 'لا تحتوي الصفحتان {pages} على نص قابل للتحديد. {ocr} لتضمينهما.',

@@ -13,11 +13,11 @@ const tools: ToolDictionary['tools'] = {
     // Open Editor
     cta: 'Ouvrir l’éditeur',
     seo: {
-      // Online PDF Editor — Annotate, Add Text & Sign
-      title: 'Éditeur PDF en ligne — Annoter, ajouter du texte, signer',
-      // A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.
+      // Free Online PDF Editor — Edit PDF, Add Text & Sign
+      title: 'Modifier un PDF en ligne gratuitement — Éditeur PDF',
+      // Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.
       description:
-        'Éditeur PDF dans votre navigateur : texte, images, formes, surlignages, commentaires, liens, signatures. Miniatures, zoom, annulation, sans installation.',
+        'Modifiez un PDF en ligne gratuitement : texte existant, ajout de texte, images, formes, surlignages, signatures. Dans le navigateur, sans installation.',
       // Online PDF Editor
       h1: 'Éditeur PDF en ligne',
       // Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, then download the edited PDF — all on your device.
@@ -65,6 +65,12 @@ const tools: ToolDictionary['tools'] = {
         // Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.
         a: 'Oui. Cliquez sur un texte pour modifier tout son paragraphe. Votre nouveau texte utilise la police du PDF lorsqu’elle contient tous les caractères, sinon une police équivalente ou la plus proche disponible (l’éditeur indique laquelle). À l’enregistrement, le texte d’origine est supprimé de la page ; lorsque ce n’est pas sûr (par exemple un texte dans un objet de page partagé), il est recouvert à la place et reste dans le fichier en dessous, et l’éditeur vous le signale.',
       },
+      {
+        // Is PDF Editor free?
+        q: 'L’éditeur PDF est-il gratuit ?',
+        // Yes. PDF Editor is free to use without an account and does not add a watermark to your file.
+        a: 'Oui. L’éditeur PDF est gratuit, sans compte, et n’ajoute aucun filigrane à votre fichier.',
+      },
     ],
   },
   'edit-pdf': {
@@ -77,7 +83,7 @@ const tools: ToolDictionary['tools'] = {
     cta: 'Lancer l’éditeur',
     seo: {
       // Edit PDF Text Online — Change Words & Fonts
-      title: 'Modifier un PDF en ligne — Changer mots et polices',
+      title: 'Modifier le texte d’un PDF en ligne — Mots et polices',
       // Fix typos, update dates, names and prices in a PDF. Click text to edit the whole paragraph, drag it to move it, add new text, and adjust font, size and colour. Runs in your browser.
       description:
         'Corrigez fautes, dates, noms et prix dans un PDF. Cliquez pour modifier un paragraphe, déplacez-le, ajoutez du texte, ajustez police, taille et couleur.',
@@ -251,6 +257,74 @@ const tools: ToolDictionary['tools'] = {
         q: 'Puis-je commencer la numérotation à une autre page que la 1 ?',
         // Yes. Choose the first page to number and the number to start counting from — useful when a document has a cover or table of contents.
         a: 'Oui. Choisissez la première page à numéroter et le numéro de départ du compteur, ce qui est pratique lorsqu’un document comporte une couverture ou une table des matières.',
+      },
+    ],
+  },
+  'add-header-footer': {
+    // Add Header & Footer
+    name: 'Ajouter en-tête et pied de page',
+    // Add headers and footers with text, page numbers, dates or a logo.
+    summary: 'Ajoutez des en-têtes et pieds de page : texte, numéros de page, dates ou logo.',
+    // Add Header & Footer
+    cta: 'Ajouter en-tête et pied',
+    seo: {
+      // Add Header and Footer to PDF — Free & Private
+      title: 'Ajouter un en-tête et un pied de page à un PDF — Gratuit et privé',
+      // Add headers and footers to a PDF: text, page numbers, title, date, file name or a logo in six positions. Skip the first page or pick a page range. Free.
+      description:
+        'Ajoutez un en-tête et un pied de page à un PDF : texte, numéros de page, titre, date, nom du fichier ou logo, en six positions. Sans la première page ou sur une plage. Gratuit.',
+      // Add a Header and Footer to a PDF
+      h1: 'Ajouter un en-tête et un pied de page à un PDF',
+      // Put a title, company name, confidentiality notice, date or logo at the top or bottom of every page. Choose left, centre or right, a different first page, and which pages get it.
+      intro:
+        'Placez un titre, un nom d’entreprise, une mention de confidentialité, une date ou un logo en haut ou en bas de chaque page. Choisissez gauche, centre ou droite, une première page différente et les pages concernées.',
+    },
+    howTo: [
+      // Open the PDF you want to add a header or footer to.
+      'Ouvrez le PDF auquel ajouter un en-tête ou un pied de page.',
+      // Fill the header and footer zones with text, page numbers, the date or a logo, or start from a preset.
+      'Remplissez les zones d’en-tête et de pied de page avec du texte, les numéros de page, la date ou un logo, ou partez d’un modèle.',
+      // Select “Apply header & footer” and download the result.
+      'Sélectionnez « Appliquer l’en-tête et le pied de page » et téléchargez le résultat.',
+    ],
+    benefits: [
+      {
+        // Files stay on your device
+        title: 'Vos fichiers restent sur votre appareil',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: 'Le traitement se fait dans votre navigateur. Votre document n’est jamais envoyé sur un serveur : il n’y a donc rien à supprimer ensuite.',
+      },
+      {
+        // Six zones, full control
+        title: 'Six zones, contrôle total',
+        // Left, centre and right in the header and footer, each with its own text, font, size and colour, plus a different first page and page ranges.
+        body: 'Gauche, centre et droite en en-tête et en pied de page, chacune avec son texte, sa police, sa taille et sa couleur, plus une première page différente et des plages de pages.',
+      },
+      {
+        // No sign-up, no watermark
+        title: 'Sans inscription ni filigrane',
+        // Open the page and start working. Results are clean PDFs with no branding added.
+        body: 'Ouvrez la page et commencez. Vous obtenez des PDF propres, sans aucune marque ajoutée.',
+      },
+    ],
+    faqs: [
+      {
+        // Is Add Header & Footer free?
+        q: 'L’outil Ajouter en-tête et pied de page est-il gratuit ?',
+        // Yes. Add Header & Footer is free to use without an account and does not add a watermark to your file.
+        a: 'Oui. Ajouter en-tête et pied de page est gratuit, sans compte, et n’ajoute aucun filigrane à votre fichier.',
+      },
+      {
+        // Are my files uploaded anywhere?
+        q: 'Mes fichiers sont-ils envoyés quelque part ?',
+        // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
+        a: 'Non. Cet outil fonctionne entièrement dans votre navigateur, grâce à JavaScript et aux Web Workers. Le fichier est lu depuis votre appareil, traité en mémoire puis enregistré sur votre appareil.',
+      },
+      {
+        // Can I leave the cover page without a header?
+        q: 'Puis-je laisser la page de couverture sans en-tête ?',
+        // Yes. Turn on a different first page and leave its zones empty, or choose a page range so only some pages get the header and footer.
+        a: 'Oui. Activez une première page différente et laissez ses zones vides, ou choisissez une plage de pages pour que seules certaines pages reçoivent l’en-tête et le pied de page.',
       },
     ],
   },

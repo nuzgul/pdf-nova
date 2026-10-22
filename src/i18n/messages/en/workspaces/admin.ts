@@ -50,6 +50,7 @@ const admin = {
     analytics: 'Analytics',
     visitors: 'Visitor Logs',
     health: 'System Health',
+    security: 'Security',
     audit: 'Audit Logs',
     team: 'Admin Team',
     settings: 'Settings',

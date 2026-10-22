@@ -42,7 +42,7 @@ const nav: DeepPartial<Messages['nav']> = {
     deleteAccount: 'Supprimer le compte',
   },
   primary: 'Navigation principale',
-  tryBrand: 'Essayer {brand}',
+  tryPremium: 'Essayer Premium',
   sections: {
     popularTools: 'Outils populaires',
     account: 'Compte',

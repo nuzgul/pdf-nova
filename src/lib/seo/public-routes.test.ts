@@ -10,7 +10,6 @@ beforeEach(() => {
     'LIBREOFFICE_PATH',
     'CLOUDCONVERT_API_KEY',
     'ANTHROPIC_API_KEY',
-    'PROCESSING_SERVICE_URL',
     'SIGNING_SERVICE_URL',
   ])
     vi.stubEnv(name, undefined);

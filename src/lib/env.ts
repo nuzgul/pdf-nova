@@ -14,9 +14,6 @@ export interface ServerEnv {
   CLOUDCONVERT_API_KEY?: string;
   /** Path to a LibreOffice `soffice` binary on this server (Office → PDF). */
   LIBREOFFICE_PATH?: string;
-  // OCR / encryption / repair worker (qpdf, ocrmypdf, …)
-  PROCESSING_SERVICE_URL?: string;
-  PROCESSING_SERVICE_TOKEN?: string;
   // Certificate-based signing
   SIGNING_SERVICE_URL?: string;
   // AI
@@ -92,6 +89,12 @@ export interface ServerEnv {
    * time by next.config.ts (CSP), so rebuild after setting it. Ads stay off until the admin enables placements.
    */
   ADSENSE_PUBLISHER_ID?: string;
+  /**
+   * Cloudflare Turnstile bot check (docs/SECURITY.md). The site key is public (sent to the browser and read at
+   * build time for the CSP); the secret key stays here. Both must be set, otherwise no check is shown or required.
+   */
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
 }
 
 function read(name: keyof ServerEnv): string | undefined {
@@ -105,8 +108,6 @@ export function getServerEnv(): ServerEnv {
     GOTENBERG_URL: read('GOTENBERG_URL'),
     CLOUDCONVERT_API_KEY: read('CLOUDCONVERT_API_KEY'),
     LIBREOFFICE_PATH: read('LIBREOFFICE_PATH'),
-    PROCESSING_SERVICE_URL: read('PROCESSING_SERVICE_URL'),
-    PROCESSING_SERVICE_TOKEN: read('PROCESSING_SERVICE_TOKEN'),
     SIGNING_SERVICE_URL: read('SIGNING_SERVICE_URL'),
     ANTHROPIC_API_KEY: read('ANTHROPIC_API_KEY'),
     AI_MODEL: read('AI_MODEL'),
@@ -151,5 +152,7 @@ export function getServerEnv(): ServerEnv {
     STRIPE_PRICE_ENTERPRISE_MONTHLY: read('STRIPE_PRICE_ENTERPRISE_MONTHLY'),
     STRIPE_AUTOMATIC_TAX: read('STRIPE_AUTOMATIC_TAX'),
     ADSENSE_PUBLISHER_ID: read('ADSENSE_PUBLISHER_ID'),
+    TURNSTILE_SITE_KEY: read('TURNSTILE_SITE_KEY'),
+    TURNSTILE_SECRET_KEY: read('TURNSTILE_SECRET_KEY'),
   };
 }

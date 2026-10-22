@@ -26,52 +26,10 @@ const home: DeepPartial<Messages['home']> = {
     noSignUp: 'لا يلزم التسجيل',
     // No watermarks
     noWatermarks: 'بلا علامات مائية',
-    // Illustrative studio preview. AI features require a configured provider and are not currently available.
-    previewNote:
-      'معاينة توضيحية للاستوديو. تتطلب ميزات الذكاء الاصطناعي مزوّدًا مُعدًّا وهي غير متاحة حاليًا.',
+    previewNote: 'جلسة حقيقية في محرر PDF NOVA، مسجَّلة في المتصفح.',
   },
   // All {count} tools
   marquee: 'جميع الأدوات ({count})',
-  preview: {
-    // SAVED LOCALLY
-    savedLocally: 'تم الحفظ محليًا',
-    // Page 1 of 8
-    pageOf: 'صفحة 1 من 8',
-    // Export
-    export: 'تصدير',
-    // Pages (8)
-    pages: 'الصفحات (8)',
-    // Edit mode
-    editMode: 'وضع التحرير',
-    // Text edit
-    textEdit: 'تحرير النص',
-    // “Section 4.1: The liability limitation clause applies to all parties…”
-    quote: '«البند 4.1: يسري شرط تحديد المسؤولية على جميع الأطراف…»',
-    // Font: Inter Bold (embedded)
-    font: 'الخط: Inter Bold (مضمَّن)',
-    // ✓ Saved
-    saved: '✓ تم الحفظ',
-    // Signed electronically
-    signedElectronically: 'موقّع إلكترونيًا',
-    // AI Copilot
-    aiCopilot: 'مساعد الذكاء الاصطناعي',
-    // PLANNED
-    planned: 'مخطط له',
-    // Executive Summary
-    summaryTitle: 'ملخص تنفيذي',
-    // Key risk: Section 4.1 caps indemnity liability at 30 days of fees.
-    summaryText: 'أبرز المخاطر: يحدّد البند 4.1 سقف مسؤولية التعويض بأتعاب 30 يومًا.',
-    // Jump to Page 1, §4.1
-    jumpTo: 'انتقل إلى الصفحة 1، البند 4.1',
-    // Language
-    language: 'اللغة',
-    // English
-    languageValue: 'الإنجليزية',
-    // Translation is planned and requires a provider.
-    translationPlanned: 'الترجمة مخطط لها وتتطلب مزوّدًا.',
-    // Ask anything about this PDF…
-    askPlaceholder: 'اسأل أي شيء عن ملف PDF هذا…',
-  },
   // Document Engine
   brandTagline: 'محرك المستندات',
   catalog: {
@@ -148,111 +106,6 @@ const home: DeepPartial<Messages['home']> = {
     explore: 'استكشاف',
     // Explore all {count} tools in the directory
     allTools: 'استكشف جميع الأدوات ({count}) في الدليل',
-  },
-  workflows: {
-    // Document workflow suites // 5 starting points
-    eyebrow: 'مجموعات سير عمل المستندات // 5 نقاط انطلاق',
-    // Engineered Document Workflows // 5
-    titleLine1: 'سير عمل مستندات مصمَّم بعناية // 5',
-    // Purposeful Pipelines
-    titleLine2: 'مسارات هادفة',
-    // A practical route from source file to finished document. Open each stage as needed; compatible tools share your active PDF. These are guided workflows, not automatic batch jobs.
-    intro:
-      'مسار عملي من الملف المصدر إلى المستند النهائي. افتح كل مرحلة عند الحاجة؛ وتتشارك الأدوات المتوافقة ملف PDF النشط الخاص بك. هذه مسارات عمل موجَّهة وليست مهام دفعية تلقائية.',
-    // Start workflow
-    start: 'بدء سير العمل',
-    // Stage {number}
-    stage: 'المرحلة {number}',
-    // Local tool
-    localTool: 'أداة محلية',
-    // Provider required
-    providerRequired: 'يتطلب مزوّدًا',
-    // Open tool
-    openTool: 'فتح الأداة',
-    // View availability
-    viewAvailability: 'عرض حالة التوفر',
-    items: [
-      {
-        // Legal & Document Sanitization
-        name: 'الشؤون القانونية وتنقية المستندات',
-        // Review / Redact / Protect
-        tag: 'مراجعة / تنقيح / حماية',
-        notes: [
-          // Review text and mark the areas you want to change.
-          'راجع النص وحدّد المناطق التي تريد تغييرها.',
-          // Permanently remove marked content by rebuilding affected pages.
-          'أزل المحتوى المحدد نهائيًا عبر إعادة بناء الصفحات المتأثرة.',
-          // Remove supported document information and metadata.
-          'أزل معلومات المستند والبيانات الوصفية المدعومة.',
-          // Save a password-protected copy with AES-256 encryption.
-          'احفظ نسخة محمية بكلمة مرور بتشفير AES-256.',
-        ],
-      },
-      {
-        // Architectural & Blueprint Collation
-        name: 'تجميع المخططات والرسومات المعمارية',
-        // PDF sheets / Page layout
-        tag: 'أوراق PDF / تخطيط الصفحة',
-        notes: [
-          // Combine your existing PDF sheets into one document.
-          'ادمج أوراق PDF الحالية لديك في مستند واحد.',
-          // Reorder, rotate and remove pages from your drawing set.
-          'أعد ترتيب الصفحات في مجموعة رسوماتك، وأدِرها، واحذف منها.',
-          // Trim page margins with visual crop controls.
-          'قصّ هوامش الصفحات بأدوات اقتصاص مرئية.',
-          // Fit the assembled document to your chosen page size.
-          'اضبط المستند المجمَّع على حجم الصفحة الذي تختاره.',
-        ],
-      },
-      {
-        // Financial Reports & Text Extraction
-        name: 'التقارير المالية واستخراج النص',
-        // Reports / Scans / Documents
-        tag: 'تقارير / مسح ضوئي / مستندات',
-        notes: [
-          // Capture paper statements or import existing photos.
-          'التقط كشوفات ورقية أو استورد صورًا موجودة.',
-          // Recognize printed text in six supported languages.
-          'تعرّف على النص المطبوع بست لغات مدعومة.',
-          // Extract selectable text as plain text or Markdown.
-          'استخرج النص القابل للتحديد كنص عادي أو بصيغة Markdown.',
-          // Reconstruct an editable Word document from PDF content.
-          'أعد بناء مستند Word قابل للتحرير من محتوى PDF.',
-        ],
-      },
-      {
-        // Forms, Signatures & Secure Sharing
-        name: 'النماذج والتوقيعات والمشاركة الآمنة',
-        // AcroForms / Simple signatures
-        tag: 'AcroForms / توقيعات بسيطة',
-        notes: [
-          // Add text fields, checkboxes, dropdowns and radio groups.
-          'أضف حقولًا نصية ومربعات اختيار وقوائم منسدلة ومجموعات أزرار اختيار.',
-          // Complete form fields and keep them editable or flatten them.
-          'أكمل حقول النموذج واتركها قابلة للتحرير أو سطّحها.',
-          // Draw, type or reuse a saved signature image.
-          'ارسم توقيعك أو اكتبه أو أعد استخدام صورة توقيع محفوظة.',
-          // Encrypt the finished PDF before sharing it yourself.
-          'شفّر ملف PDF النهائي قبل أن تشاركه بنفسك.',
-        ],
-      },
-      {
-        // Research & Document Intelligence
-        name: 'البحث وذكاء المستندات',
-        // Text / Compare / AI options
-        tag: 'النص / المقارنة / خيارات الذكاء الاصطناعي',
-        notes: [
-          // Make scanned pages searchable before reviewing them.
-          'اجعل الصفحات الممسوحة ضوئيًا قابلة للبحث قبل مراجعتها.',
-          // Read and export the document’s existing text layer.
-          'اقرأ طبقة النص الموجودة في المستند وصدّرها.',
-          // Compare extracted text between two document versions.
-          'قارن النص المستخرج بين نسختين من المستند.',
-          // AI summaries require a configured provider and visitor access.
-          'تتطلب ملخصات الذكاء الاصطناعي مزوّدًا مُعدًّا وإتاحة الوصول للزائر.',
-        ],
-      },
-    ],
   },
   security: {
     // Document architecture // Privacy & performance

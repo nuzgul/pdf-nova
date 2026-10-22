@@ -423,6 +423,10 @@ const sections: LegalSection[] = [
         <li>
           Statistiques de fréquentation du site web (sans adresse IP) : jusqu’à 13 mois, puis supprimées.
         </li>
+        <li>
+          Demandes d’assistance (site web) : les fichiers joints 90 jours après la clôture de la demande, la
+          demande elle-même 2 ans après sa clôture ; les deux immédiatement si vous supprimez votre compte.
+        </li>
       </ul>
     ),
   },

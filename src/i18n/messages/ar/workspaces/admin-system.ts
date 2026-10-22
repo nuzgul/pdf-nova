@@ -70,6 +70,8 @@ const adminSystem: DeepPartial<WorkspaceMessages['admin-system']> = {
       'team.remove': 'الإزالة من فريق الإدارة',
       // Refund
       'billing.refund': 'استرداد المبلغ',
+      'billing.reconcile': 'فحص Stripe (تشغيل يدوي)',
+      'billing.resync': 'إعادة المزامنة من Stripe',
       // Save content draft
       'content.save': 'حفظ مسودة المحتوى',
       // Publish content

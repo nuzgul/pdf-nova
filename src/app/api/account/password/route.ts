@@ -4,6 +4,7 @@ import { setAccountPassword } from '@/services/auth/account-security';
 import { getAuth } from '@/services/auth/instance';
 import { readSession } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
+import { readJsonBody } from '@/services/auth/handler';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,7 @@ export const POST = apiRoute('account/password', async (request) => {
   const session = await readSession(request.headers);
   const auth = await getAuth();
   if (!session || !auth) throw new ApiError('UNAUTHORIZED', 'api.signInToAddPassword');
-  const body = (await request.json().catch(() => null)) as { newPassword?: unknown } | null;
+  const body = (await readJsonBody(request)) as { newPassword?: unknown } | null;
   await setAccountPassword(auth, request.headers, session, body?.newPassword);
   return Response.json({ ok: true }, { headers: NO_STORE });
 });

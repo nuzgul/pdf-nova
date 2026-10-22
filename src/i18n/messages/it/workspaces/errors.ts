@@ -175,7 +175,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // No file was uploaded.
     noFile: 'Non è stato caricato alcun file.',
     // Files up to {size} MB are supported.
-    fileTooLarge: 'Sono supportati file fino a {size} MB.',
+    fileTooLarge: 'Sono supportati file fino a {size} MB. Comprimi o dividi prima il file, poi riprova.',
     // This file type is not supported by this tool.
     unsupportedType: 'Questo tipo di file non è supportato da questo strumento.',
     // That request is too large.
@@ -218,6 +218,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     unsupportedLanguage: 'Lingua non supportata.',
     // The AI assistant is not set up on this site.
     aiNotConfigured: 'L’assistente IA non è configurato su questo sito.',
+    // You have used this month’s AI allowance. It renews on {date}.
+    aiAllowanceUsed: 'Hai usato l’assegnazione IA di questo mese. Si rinnova il {date}.',
     // This document is too long for the AI assistant in one go.
     aiTooLong: 'Questo documento è troppo lungo per l’assistente IA in una sola volta.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.
@@ -354,6 +356,14 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'Allega un file PDF, PNG, JPEG o di solo testo (.txt).',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'Gli allegati possono pesare fino a {size} MB.',
+    uploadTooSlow:
+      'Il caricamento era troppo lento ed è stato interrotto. Controlla la connessione e riprova.',
+    serverBusy: 'Il server sta elaborando altri documenti in questo momento. Riprova tra un minuto.',
+    outputTooLarge: 'Il file convertito è troppo grande. Prova con un documento più piccolo.',
+    captchaRequired:
+      'Completa il controllo di sicurezza, poi riprova. Se non compare, consenti challenges.cloudflare.com per questo sito o scrivi a support@pdf-nova.com.',
+    captchaFailed: 'Il controllo di sicurezza non è riuscito o è scaduto. Riprova.',
+    supportTicketFull: 'Questo ticket ha raggiunto il limite di messaggi o allegati. Apri un nuovo ticket.',
   },
   links: {
     // Use a web address starting with https://

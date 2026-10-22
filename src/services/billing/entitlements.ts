@@ -2,6 +2,7 @@ import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
 import { parsePlanId, PLAN_ORDER, type PlanId } from '@/lib/entitlements/plans';
 import { isProductKey, PRODUCTS } from './catalog';
+import { currentLivemode } from './index';
 
 /**
  * The account's effective plan, from verified state only:
@@ -11,8 +12,13 @@ import { isProductKey, PRODUCTS } from './catalog';
  * - a paid Lifetime purchase that is not fully refunded and not under a lost/open dispute;
  * - a complimentary grant by a Super Admin.
  * The highest wins. Written to `user.plan`, which every entitlement check reads on the server.
+ * Only rows of the configured Stripe mode count (test purchases never grant access once live keys are set),
+ * and a subscription whose stored period ended more than PERIOD_GRACE_MS ago no longer counts: a safety net for
+ * missed webhooks, applied by the daily reconcile (reconcile.ts), which also re-reads every subscription.
  */
 export const ENTITLED_SUBSCRIPTION_STATUSES = ['active', 'trialing', 'past_due'] as const;
+
+const PERIOD_GRACE_MS = 3 * 86_400_000;
 
 const rank = (plan: PlanId) => PLAN_ORDER.indexOf(plan);
 const best = (plans: PlanId[]) => plans.reduce<PlanId>((a, b) => (rank(b) > rank(a) ? b : a), 'free');
@@ -24,12 +30,15 @@ export interface PlanSources {
   grant: PlanId | null;
 }
 
-export function planSources(db: DatabaseSync, userId: string): PlanSources {
+export function planSources(db: DatabaseSync, userId: string, now = Date.now()): PlanSources {
+  const livemode = currentLivemode();
+  const mode = livemode === null ? '' : ` AND livemode = ${livemode}`;
   const subs = db
     .prepare(
-      `SELECT product FROM billing_subscription WHERE user_id = ? AND status IN (${ENTITLED_SUBSCRIPTION_STATUSES.map(() => '?').join(',')})`,
+      `SELECT product FROM billing_subscription WHERE user_id = ? AND status IN (${ENTITLED_SUBSCRIPTION_STATUSES.map(() => '?').join(',')})
+       AND (current_period_end IS NULL OR current_period_end > ?)${mode}`,
     )
-    .all(userId, ...ENTITLED_SUBSCRIPTION_STATUSES) as { product: string }[];
+    .all(userId, ...ENTITLED_SUBSCRIPTION_STATUSES, now - PERIOD_GRACE_MS) as { product: string }[];
   const subscription = subs.length
     ? best(subs.map((s) => (isProductKey(s.product) ? PRODUCTS[s.product].plan : 'free')))
     : null;
@@ -37,7 +46,7 @@ export function planSources(db: DatabaseSync, userId: string): PlanSources {
     db
       .prepare(
         `SELECT 1 FROM billing_payment WHERE user_id = ? AND product = 'lifetime' AND status = 'succeeded'
-         AND amount_refunded < amount AND disputed = 0 LIMIT 1`,
+         AND amount_refunded < amount AND disputed = 0${mode} LIMIT 1`,
       )
       .get(userId),
   );
@@ -53,11 +62,15 @@ export function planSources(db: DatabaseSync, userId: string): PlanSources {
 }
 
 /** Recomputes and stores the effective plan. Returns { before, after }. */
-export function recomputePlan(db: DatabaseSync, userId: string): { before: PlanId; after: PlanId } | null {
+export function recomputePlan(
+  db: DatabaseSync,
+  userId: string,
+  now = Date.now(),
+): { before: PlanId; after: PlanId } | null {
   const row = db.prepare('SELECT plan FROM user WHERE id = ?').get(userId) as { plan: unknown } | undefined;
   if (!row) return null;
   const before = parsePlanId(row.plan);
-  const after = planSources(db, userId).plan;
+  const after = planSources(db, userId, now).plan;
   if (after !== before)
     db.prepare('UPDATE user SET plan = ?, updatedAt = ? WHERE id = ?').run(
       after,

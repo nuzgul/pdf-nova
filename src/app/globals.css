@@ -280,34 +280,71 @@ aside[data-inspector] > div {
   }
 }
 
-/* Compact tool card (All Tools directory, related tools): one class per element instead of the same utility
-   lists on every card, which the directory repeats 48 times in its HTML and again in its RSC payload. */
+/* Header "Try Premium" link: a slow vermilion sheen drifts across it, lifts on hover, sinks when pressed.
+   Fixed hexes (primary/primary-container of the light theme) keep white text ≥ 4.5:1 in both themes. */
+@keyframes premium-cta-sheen {
+  to {
+    background-position: 0% 50%;
+  }
+}
+.premium-cta {
+  background-image: linear-gradient(110deg, #a3000a 0%, #c9201d 35%, #d9372f 50%, #c9201d 65%, #a3000a 100%);
+  background-size: 250% 100%;
+  background-position: 100% 50%;
+  box-shadow: 0 1px 2px rgb(27 28 26 / 0.18);
+  transition:
+    transform 0.18s ease-out,
+    box-shadow 0.18s ease-out;
+  animation: premium-cta-sheen 7s ease-in-out infinite alternate;
+}
+.premium-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgb(201 32 29 / 0.32);
+}
+.premium-cta:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 1px 2px rgb(27 28 26 / 0.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  .premium-cta,
+  .premium-cta:hover,
+  .premium-cta:active {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Tool tile (All Tools directory, related tools): one class per element instead of the same utility lists on
+   every tile, which the directory repeats 48 times in its HTML and again in its RSC payload. */
 @layer components {
   .tool-card {
-    @apply relative flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-3 transition-all focus-within:shadow-md hover:shadow-md;
+    @apply relative flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl bg-surface-container-lowest px-3 pt-7 pb-4 text-center transition-all duration-200 focus-within:shadow-md hover:-translate-y-0.5 hover:shadow-md;
     box-shadow:
       rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
       rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
   }
+  .tool-card-badges {
+    @apply absolute start-2.5 top-2.5 flex items-center gap-1;
+  }
+  .tool-card-info {
+    @apply absolute end-1.5 top-1.5 z-10 flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary;
+  }
   .tool-card-icon {
-    @apply flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-105;
+    @apply flex text-primary transition-transform group-hover:scale-110;
   }
   .tool-card-title {
-    @apply text-title-sm text-on-surface transition-colors group-hover:text-primary;
+    @apply text-title-sm leading-snug text-on-surface transition-colors group-hover:text-primary;
     font-family: var(--font-display);
   }
   .tool-card-link {
     @apply after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary-container;
   }
-  .tool-card-summary {
-    @apply line-clamp-2 text-body-sm text-on-surface-variant;
+  /* Native popover: centred in the viewport by the browser, light-dismissed by a click outside or Esc. */
+  .tool-card-popover {
+    @apply m-auto w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-hairline bg-surface-container-lowest p-4 text-start shadow-xl;
   }
-  .tool-card-footer {
-    @apply mt-3 flex items-center justify-between pt-1.5 text-label-md text-primary;
-    font-family: var(--font-display);
-  }
-  .tool-card-arrow {
-    @apply transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1;
+  .tool-card-popover::backdrop {
+    background: rgb(27 28 26 / 0.25);
   }
 }
 

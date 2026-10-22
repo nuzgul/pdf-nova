@@ -8,11 +8,11 @@ import adminContent from './admin-content';
 import adminErrors from './admin-errors';
 import adminOps from './admin-ops';
 import adminOverview from './admin-overview';
+import adminSecurity from './admin-security';
 import adminSupport from './admin-support';
 import adminSystem from './admin-system';
 import ai from './ai';
 import cloudConvert from './cloud-convert';
-import cloudProcess from './cloud-process';
 import cloudShared from './cloud-shared';
 import compare from './compare';
 import compress from './compress';
@@ -62,11 +62,11 @@ const workspaces: DeepPartial<WorkspaceMessages> = {
   'admin-errors': adminErrors,
   'admin-ops': adminOps,
   'admin-overview': adminOverview,
+  'admin-security': adminSecurity,
   'admin-support': adminSupport,
   'admin-system': adminSystem,
   ai,
   'cloud-convert': cloudConvert,
-  'cloud-process': cloudProcess,
   'cloud-shared': cloudShared,
   compare,
   compress,

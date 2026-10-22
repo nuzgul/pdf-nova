@@ -21,8 +21,6 @@ const common: DeepPartial<Messages['common']> = {
   // Pricing
   breadcrumbPricing: 'Preise',
   // Privacy
-  // FREE
-  badgeFree: 'KOSTENLOS',
   // PRO
   badgePro: 'PRO',
   // Soon

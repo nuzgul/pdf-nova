@@ -24,6 +24,12 @@ const cloudShared = {
     required: 'This tool is part of the {plan} plan.',
   },
 
+  /** AI tools, signed-in plans with AI: this month's AI allowance. {percent} is a number, {date} e.g. "1 November". */
+  allowance: {
+    used: 'AI allowance: {percent}% used this month · renews on {date}',
+    usedUp: 'This month’s AI allowance is used up · renews on {date}',
+  },
+
   /** Under the chosen file's name. {size} is a formatted size, e.g. "1.2 MB". */
   fileSummary: '{size} • uploaded only when you start',
 
@@ -31,7 +37,7 @@ const cloudShared = {
   rejected: {
     type: 'This file type is not supported by this tool.',
     /** {max} is a whole number of megabytes. */
-    size: 'Files up to {max} MB are supported.',
+    size: 'Files up to {max} MB are supported. Compress or split the file first, then try again.',
   },
 
   /** Result card of Convert and OCR / Repair. */

@@ -1,6 +1,7 @@
 import 'server-only';
 import { isIP } from 'node:net';
 import { getServerEnv } from '@/lib/env';
+import { recordSecurityEvent } from '@/services/security/events';
 import { ApiError } from './errors';
 
 /**
@@ -20,7 +21,7 @@ export type RateLimitBucket =
 
 /**
  * `auth` is the coarse per-IP cap on /api/auth; Better Auth adds finer per-endpoint limits (sign-in, sign-up…).
- * `support` covers every /api/support call; new tickets have a stricter 10-minute limit (services/support/spam.ts).
+ * `support` covers every /api/support call; new tickets have a stricter 10-minute limit (services/support/request.ts).
  */
 const DEFAULT_PER_MINUTE: Record<RateLimitBucket, number> = {
   convert: 6,
@@ -36,7 +37,7 @@ const DEFAULT_PER_MINUTE: Record<RateLimitBucket, number> = {
 };
 const WINDOW_MS = 60_000;
 /** Bounds memory when very many addresses arrive within one minute (the oldest window goes first). */
-const MAX_CLIENTS = 10_000;
+const MAX_CLIENTS = 50_000;
 
 const windows = new Map<string, { count: number; resetAt: number }>();
 
@@ -81,9 +82,20 @@ export function clientAddress(request: Request): string {
 
 /** Counts this request for its client; throws RATE_LIMITED (429 + Retry-After) once the minute's allowance is used. */
 export function assertRateLimit(request: Request, bucket: RateLimitBucket, now = Date.now()): void {
+  countHit(`${bucket} ${clientAddress(request)}`, bucket, now);
+}
+
+/**
+ * The same allowance per signed-in account, whatever address it comes from: one account spread over many
+ * addresses (shared, stolen or scripted) is still limited.
+ */
+export function assertAccountRateLimit(userId: string, bucket: RateLimitBucket, now = Date.now()): void {
+  countHit(`${bucket} user:${userId}`, bucket, now);
+}
+
+function countHit(key: string, bucket: RateLimitBucket, now: number): void {
   const limit = perMinute(bucket);
   if (limit === 0) return;
-  const key = `${bucket} ${clientAddress(request)}`;
   let window = windows.get(key);
   if (!window || window.resetAt <= now) {
     // Every window lasts one minute, so insertion order is expiry order: expired ones are at the front.
@@ -100,6 +112,8 @@ export function assertRateLimit(request: Request, bucket: RateLimitBucket, now =
     return;
   }
   const seconds = Math.ceil((window.resetAt - now) / 1000);
+  // Once per client and window, so a flood counts as one event rather than thousands.
+  if (window.count++ === limit) recordSecurityEvent('rate_limited');
   throw new ApiError(
     'RATE_LIMITED',
     'api.rateLimited',

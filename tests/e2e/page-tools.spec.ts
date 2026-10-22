@@ -24,6 +24,28 @@ test('Crop PDF trims a preset margin from every page', async ({ page }) => {
   expect(Math.round(box.width)).toBe(Math.round(595 - 2 * 10 * (72 / 25.4)));
 });
 
+test('Crop PDF auto-detect keeps the content of every page, not only the previewed one', async ({ page }) => {
+  const src = await PDFDocument.create();
+  const font = await src.embedFont(StandardFonts.Helvetica);
+  src.addPage([595, 842]).drawText('Top line', { x: 60, y: 760, size: 24, font });
+  src.addPage([595, 842]).drawText('Low line', { x: 60, y: 100, size: 24, font });
+  await page.goto('/crop-pdf');
+  const tool = page.getByRole('region', { name: 'Crop PDF tool' });
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles(await pdfFile('two.pdf', Buffer.from(await src.save())));
+  await tool.getByRole('button', { name: 'Auto-detect content' }).click();
+  await expect(tool.getByRole('spinbutton').first()).not.toHaveValue('0.0');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    tool.getByRole('button', { name: /Apply Crop & Download/ }).click(),
+  ]);
+  const box = (await PDFDocument.load(await readFile((await download.path())!))).getPage(1).getCropBox();
+  expect(box.y).toBeLessThan(100); // page 2's low line is still inside the crop
+  expect(box.y + box.height).toBeGreaterThan(760); // and so is page 1's top line
+});
+
 test('Resize PDF scales pages to US Letter', async ({ page }) => {
   await page.goto('/resize-pdf');
   const tool = page.getByRole('region', { name: 'Resize PDF Pages tool' });

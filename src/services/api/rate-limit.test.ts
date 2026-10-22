@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { POST as aiPost } from '@/app/api/ai/route';
 import { POST as translatePost } from '@/app/api/ai/translate/route';
 import { POST as convertPost } from '@/app/api/convert/route';
-import { POST as processPost } from '@/app/api/process/[operation]/route';
 import { ApiError } from './errors';
 import { assertRateLimit, clientAddress } from './rate-limit';
 
@@ -93,12 +92,13 @@ describe('assertRateLimit', () => {
     expect(rejection(() => assertRateLimit(from('203.0.113.6'), 'convert', t))?.code).toBe('RATE_LIMITED');
   });
 
-  it('keeps at most 10,000 clients in memory, dropping the oldest window first', () => {
+  it('keeps at most 50,000 clients in memory, dropping the oldest window first', () => {
     const t = 5_000_000;
     vi.stubEnv('RATE_LIMIT_CONVERT_PER_MINUTE', '1');
     assertRateLimit(from('203.0.113.7'), 'convert', t);
     expect(rejection(() => assertRateLimit(from('203.0.113.7'), 'convert', t))?.code).toBe('RATE_LIMITED');
-    for (let i = 0; i < 10_000; i++) assertRateLimit(from(`10.1.${i >> 8}.${i & 255}`), 'convert', t + 1);
+    for (let i = 0; i < 50_000; i++)
+      assertRateLimit(from(`10.${i >> 16}.${(i >> 8) & 255}.${i & 255}`), 'convert', t + 1);
     expect(rejection(() => assertRateLimit(from('203.0.113.7'), 'convert', t + 2))).toBeUndefined();
   });
 });
@@ -116,7 +116,6 @@ describe('API routes', () => {
     vi.stubEnv('RATE_LIMIT_AI_PER_MINUTE', '1');
     const routes: [string, (request: Request) => Promise<Response>][] = [
       ['/api/convert?tool=word-to-pdf', (r) => convertPost(r)],
-      ['/api/process/ocr', (r) => processPost(r, { params: Promise.resolve({ operation: 'ocr' }) })],
       ['/api/ai', (r) => aiPost(r)],
       ['/api/ai/translate', (r) => translatePost(r)],
     ];

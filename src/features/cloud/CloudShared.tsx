@@ -24,8 +24,15 @@ import { recordSessionFiles } from '@/lib/files/session-files';
 import { formatBytes } from '@/lib/utils/format';
 import { CloudApiError } from './api-client';
 
-/** Client-side guard; mirrors IN_MEMORY_UPLOAD_MB (the server enforces min(plan limit, 100 MB)). */
+/** Mirrors IN_MEMORY_UPLOAD_MB: the server enforces min(plan limit, 100 MB). */
 const CLOUD_MAX_MB = 100;
+
+/** The visitor's upload limit in MB (from /api/account/me), so a too-large file is refused before it is sent. */
+export function cloudLimitMb(plan: unknown): number {
+  return typeof plan === 'string' && Object.hasOwn(PLANS, plan)
+    ? Math.min(EntitlementService.limit({ planId: plan as PlanId }, 'cloudFileMb'), CLOUD_MAX_MB)
+    : CLOUD_MAX_MB;
+}
 
 function acceptsFile(accept: string, file: File): boolean {
   const name = file.name.toLowerCase();
@@ -44,6 +51,20 @@ export function useCloudFile(accept: string, slug: string) {
   const t = useWorkspaceMessages('cloud-shared', en);
   const [file, setFile] = useState<File | null>(null);
   const [rejected, setRejected] = useState<string | null>(null);
+  // Until the plan is known the largest limit applies; the server checks the real one either way.
+  const [maxMb, setMaxMb] = useState(CLOUD_MAX_MB);
+  useEffect(() => {
+    let active = true;
+    fetch(withBasePath('/api/account/me'), { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { plan?: unknown } | null) => {
+        if (active && body) setMaxMb(cloudLimitMb(body.plan));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   useEffect(() => {
     let active = true;
     void restoreDocumentSession().then(() => {
@@ -76,8 +97,8 @@ export function useCloudFile(accept: string, slug: string) {
         setRejected(t.rejected.type);
         return;
       }
-      if (picked.size > CLOUD_MAX_MB * 1024 * 1024) {
-        setRejected(fmt(t.rejected.size, { max: CLOUD_MAX_MB }));
+      if (picked.size > maxMb * 1024 * 1024) {
+        setRejected(fmt(t.rejected.size, { max: maxMb }));
         return;
       }
       setRejected(null);
@@ -144,6 +165,42 @@ export function usePlanNotice(feature: FeatureKey | undefined) {
     message: fmt(t.required, { plan }),
     signedIn: me.signedIn,
   };
+}
+
+/**
+ * For signed-in plans with AI: how much of this month's AI allowance is used (from /api/account/me).
+ * Read once when the tool opens; the server refuses the request itself when the allowance is used up.
+ */
+export function AiAllowanceNote() {
+  const { locale } = useI18n();
+  const t = useWorkspaceMessages('cloud-shared', en).allowance;
+  const [allowance, setAllowance] = useState<{ used: number; limit: number; resetsAt: number } | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch(withBasePath('/api/account/me'), { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { aiAllowance?: typeof allowance } | null) => {
+        if (active && body?.aiAllowance?.limit) setAllowance(body.aiAllowance);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (!allowance) return null;
+  const date = new Date(allowance.resetsAt).toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+  const percent = Math.min(100, Math.round((allowance.used / allowance.limit) * 100));
+  return (
+    <p className="text-label-sm text-on-surface-variant">
+      {allowance.used >= allowance.limit
+        ? fmt(t.usedUp, { date })
+        : fmt(t.used, { percent: percent.toLocaleString(locale), date })}
+    </p>
+  );
 }
 
 export function UpgradeNotice({ message, signIn = false }: { message: string; signIn?: boolean }) {

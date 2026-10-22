@@ -13,9 +13,9 @@ const tools: ToolDictionary['tools'] = {
     // Open Editor
     cta: 'Abrir el editor',
     seo: {
-      // Online PDF Editor — Annotate, Add Text & Sign
+      // Free Online PDF Editor — Edit PDF, Add Text & Sign
       title: 'Editor de PDF en línea: anotar, añadir texto y firmar',
-      // A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.
+      // Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.
       description:
         'Editor de PDF en su navegador: añada texto, imágenes, formas, resaltados, comentarios, enlaces y firmas. Miniaturas, zoom y deshacer, sin instalar nada.',
       // Online PDF Editor
@@ -64,6 +64,12 @@ const tools: ToolDictionary['tools'] = {
         q: '¿Puedo editar el texto que ya existe en un PDF?',
         // Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.
         a: 'Sí. Haga clic en el texto para editar todo su párrafo. El texto nuevo usa la fuente del propio PDF cuando contiene todos los caracteres; si no, una fuente equivalente o la más parecida disponible (el editor indica cuál). Al guardar, el texto original se elimina de la página; cuando eso no es seguro (por ejemplo, texto dentro de un objeto de página compartido), se cubre en su lugar y permanece en el archivo por debajo, y el editor se lo indica.',
+      },
+      {
+        // Is PDF Editor free?
+        q: '¿El Editor PDF es gratuito?',
+        // Yes. PDF Editor is free to use without an account and does not add a watermark to your file.
+        a: 'Sí. El Editor PDF es gratuito, no requiere cuenta y no añade ninguna marca de agua a su archivo.',
       },
     ],
   },
@@ -250,6 +256,74 @@ const tools: ToolDictionary['tools'] = {
         q: '¿Puedo empezar a numerar desde una página distinta de la 1?',
         // Yes. Choose the first page to number and the number to start counting from — useful when a document has a cover or table of contents.
         a: 'Sí. Elija la primera página que numerar y el número desde el que empezar a contar; resulta útil cuando un documento tiene portada o índice.',
+      },
+    ],
+  },
+  'add-header-footer': {
+    // Add Header & Footer
+    name: 'Añadir encabezado y pie de página',
+    // Add headers and footers with text, page numbers, dates or a logo.
+    summary: 'Añada encabezados y pies de página con texto, números de página, fechas o un logotipo.',
+    // Add Header & Footer
+    cta: 'Añadir encabezado y pie',
+    seo: {
+      // Add Header and Footer to PDF — Free & Private
+      title: 'Añadir encabezado y pie de página a un PDF — Gratis y privado',
+      // Add headers and footers to a PDF: text, page numbers, title, date, file name or a logo in six positions. Skip the first page or pick a page range. Free.
+      description:
+        'Añada encabezados y pies de página a un PDF: texto, números de página, título, fecha, nombre de archivo o logotipo en seis posiciones. Omita la primera página o elija un rango. Gratis.',
+      // Add a Header and Footer to a PDF
+      h1: 'Añadir encabezado y pie de página a un PDF',
+      // Put a title, company name, confidentiality notice, date or logo at the top or bottom of every page. Choose left, centre or right, a different first page, and which pages get it.
+      intro:
+        'Ponga un título, el nombre de la empresa, un aviso de confidencialidad, la fecha o un logotipo en la parte superior o inferior de cada página. Elija izquierda, centro o derecha, una primera página distinta y qué páginas lo llevan.',
+    },
+    howTo: [
+      // Open the PDF you want to add a header or footer to.
+      'Abra el PDF al que quiere añadir un encabezado o pie de página.',
+      // Fill the header and footer zones with text, page numbers, the date or a logo, or start from a preset.
+      'Rellene las zonas del encabezado y del pie con texto, números de página, la fecha o un logotipo, o empiece con una plantilla.',
+      // Select “Apply header & footer” and download the result.
+      'Seleccione «Aplicar encabezado y pie de página» y descargue el resultado.',
+    ],
+    benefits: [
+      {
+        // Files stay on your device
+        title: 'Los archivos permanecen en su dispositivo',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: 'El procesamiento se realiza en su navegador. Su documento nunca se sube a un servidor, así que después no hay nada que borrar.',
+      },
+      {
+        // Six zones, full control
+        title: 'Seis zonas, control total',
+        // Left, centre and right in the header and footer, each with its own text, font, size and colour, plus a different first page and page ranges.
+        body: 'Izquierda, centro y derecha en el encabezado y el pie, cada una con su texto, fuente, tamaño y color, además de una primera página distinta y rangos de páginas.',
+      },
+      {
+        // No sign-up, no watermark
+        title: 'Sin registro y sin marcas de agua',
+        // Open the page and start working. Results are clean PDFs with no branding added.
+        body: 'Abra la página y empiece a trabajar. Los resultados son PDF limpios, sin ninguna marca añadida.',
+      },
+    ],
+    faqs: [
+      {
+        // Is Add Header & Footer free?
+        q: '¿Añadir encabezado y pie de página es gratis?',
+        // Yes. Add Header & Footer is free to use without an account and does not add a watermark to your file.
+        a: 'Sí. Añadir encabezado y pie de página es gratis, sin cuenta, y no añade ninguna marca de agua a su archivo.',
+      },
+      {
+        // Are my files uploaded anywhere?
+        q: '¿Mis archivos se suben a algún sitio?',
+        // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
+        a: 'No. Esta herramienta se ejecuta íntegramente en su navegador web mediante JavaScript y Web Workers. El archivo se lee desde su dispositivo, se procesa en memoria y se guarda de nuevo en su dispositivo.',
+      },
+      {
+        // Can I leave the cover page without a header?
+        q: '¿Puedo dejar la portada sin encabezado?',
+        // Yes. Turn on a different first page and leave its zones empty, or choose a page range so only some pages get the header and footer.
+        a: 'Sí. Active una primera página distinta y deje sus zonas vacías, o elija un rango de páginas para que solo algunas lleven el encabezado y el pie.',
       },
     ],
   },

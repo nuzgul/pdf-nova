@@ -41,12 +41,12 @@ const pdfToWord = {
     images: { one: '{count} image', other: '{count} images' } as Plural,
     /** Pages without text. {pages} is a list such as "3" or "2-4"; {ocr} becomes a link to the OCR PDF tool. */
     scanned: {
-      one: 'Page {pages} had no selectable text. Run {ocr} first to make them editable.',
+      one: 'Page {pages} had no selectable text. Run {ocr} first to make it editable.',
       other: 'Pages {pages} had no selectable text. Run {ocr} first to make them editable.',
     } as Plural,
     /** The same when the pictures of those pages were copied. */
     scannedPictures: {
-      one: 'Page {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.',
+      one: 'Page {pages} had no selectable text (only its pictures were copied). Run {ocr} first to make it editable.',
       other:
         'Pages {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.',
     } as Plural,

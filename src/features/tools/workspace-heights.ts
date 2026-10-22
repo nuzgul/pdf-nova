@@ -32,6 +32,7 @@ const WORKSPACE_HEIGHTS: Record<string, readonly [number, number]> = {
   'sign-pdf': [376, 376],
   'fill-pdf-form': [376, 376],
   'add-page-numbers': [1720, 950],
+  'add-header-footer': [1720, 950],
   'pdf-form-builder': [725, 637],
   'compare-pdf': [401, 229],
   'create-pdf': [1528, 761],

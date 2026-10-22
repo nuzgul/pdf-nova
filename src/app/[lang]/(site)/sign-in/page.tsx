@@ -7,6 +7,7 @@ import { authPageContext, first } from '@/features/account/page-helpers';
 import { SignInForm } from '@/features/account/SignInForm';
 import { localizePath } from '@/i18n/config';
 import { getT } from '@/i18n/server';
+import { captchaSiteKey } from '@/services/security/turnstile';
 import { buildMetadata } from '@/lib/seo/metadata';
 
 // Read per request: which sign-in methods exist and who is signed in are not known at build time.
@@ -69,6 +70,7 @@ export default async function SignInPage({
           initialErrorCode={errorCode}
           limitReached={errorCode === 'SESSION_LIMIT_REACHED'}
           secondStep={first(search.twoFactor) === '1'}
+          captchaSiteKey={captchaSiteKey()}
         />
       </AuthCard>
     </AccountMessages>

@@ -9,8 +9,11 @@ export interface PlanLimits {
   batchFiles: number;
   /** Cloud storage quota in GB (0 = no cloud storage). */
   storageGb: number;
-  /** AI requests per day. null = unlimited (subject to fair use). */
-  aiDailyRequests: number | null;
+  /**
+   * AI tokens (read + written, as reported by the provider) per account per calendar month (UTC). 0 = no AI.
+   * The admin's daily request cap (Admin → AI) applies on top as an abuse guard.
+   */
+  aiMonthlyTokens: number;
   /** Days of file/version history kept for signed-in users. */
   historyDays: number;
   /** Max simultaneously signed-in sessions/devices (enforced server-side when a session is created). null = unlimited. */
@@ -99,7 +102,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       cloudFileMb: 50,
       batchFiles: 3,
       storageGb: 0,
-      aiDailyRequests: 0,
+      aiMonthlyTokens: 0,
       historyDays: 0,
       maxSessions: null,
     },
@@ -116,52 +119,48 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     id: 'pro',
     name: 'PDF NOVA Pro',
     eyebrow: 'Individual & Pro',
-    tagline: 'Planned paid offer for AI, batch processing and cloud storage.',
+    tagline: 'AI tools with a monthly allowance, larger server conversions and no ads.',
     // Owner's prices (2026-10-16): $2.99 per month, or Lifetime $199 once (services/billing/catalog.ts).
     annualMonthlyPrice: null,
     monthlyPrice: 2.99,
     features: PRO_FEATURES,
     limits: {
-      cloudFileMb: 2048,
+      // The server's in-memory upload cap (IN_MEMORY_UPLOAD_MB); larger files need a storage backend first.
+      cloudFileMb: 100,
       batchFiles: 100,
       storageGb: 50,
-      aiDailyRequests: null,
+      // Owner's decision (2026-10-19), also for Lifetime (= the Pro plan).
+      aiMonthlyTokens: 2_000_000,
       historyDays: 90,
       maxSessions: null,
     },
     highlights: [
       'Everything in Free',
       'AI chat, summaries, study guides and PDF translation',
-      '2 GB cloud conversions planned (current server upload cap: 100 MB)',
-      'Batch processing planned (up to 100 files per job)',
-      '50 GB cloud storage with 90-day history planned',
+      '2 million AI tokens a month (about 1,500 pages of text)',
+      'Office-to-PDF conversions up to 100 MB per file (Free: 50 MB)',
+      'No ads',
     ],
   },
   enterprise: {
     id: 'enterprise',
     name: 'Enterprise',
     eyebrow: 'Teams & Legal',
-    tagline: 'Planned team offer; administration and SSO are not available yet.',
+    tagline: 'For heavy AI use; team administration and SSO are not available yet.',
     // Owner's price (2026-10-16): $19.99 per month per account, up to 4 devices.
     annualMonthlyPrice: null,
     monthlyPrice: 19.99,
     features: PRO_FEATURES,
     limits: {
-      cloudFileMb: 10240,
+      cloudFileMb: 100,
       batchFiles: 1000,
       storageGb: 5,
-      aiDailyRequests: null,
+      aiMonthlyTokens: 10_000_000,
       historyDays: 365,
       // Owner's rule: at most four simultaneous sessions/devices per Enterprise user.
       maxSessions: 4,
     },
-    highlights: [
-      'Everything in Pro',
-      'Centralized team administration planned',
-      'SSO / SAML integration planned',
-      'Audit logging planned',
-      'Priority support planned',
-    ],
+    highlights: ['Everything in Pro', '10 million AI tokens a month (about 7,500 pages of text)'],
   },
 };
 

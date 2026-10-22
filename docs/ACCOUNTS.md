@@ -102,6 +102,14 @@ For each provider you finish, copy its two values into `.env` and restart.
    with a code, sign in with a backup code, turn it off). OAuth round trips cannot be tested without your keys.
 4. Back up the `auth_data` volume once before and once after the first real users sign up (see [Backup](#backup-and-restore)).
 
+## Security hardening (2026-10-18)
+
+See docs/SECURITY.md §4: turning 2FA on ends the account's other sessions; the session limit is checked after the
+second factor; wrong current passwords count per account; changing the password always signs out other devices;
+admin team changes / user deletion / refunds need a sign-in younger than 60 minutes; Cloudflare Turnstile on
+sign-up, password reset, verification resend and (after 3 failures) sign-in when `TURNSTILE_*` is set;
+unconfirmed sign-ups older than 7 days are deleted daily.
+
 ## Architecture
 
 | Piece                                                                                            | What it does                                                                                                                                                                                 |

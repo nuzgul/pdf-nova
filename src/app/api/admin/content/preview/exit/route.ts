@@ -10,8 +10,10 @@ export async function POST(request: Request) {
   let back = withBasePath('/');
   try {
     const referer = new URL(request.headers.get('referer') ?? '');
-    // Same host only (the referer path already carries the base path).
-    if (referer.host === request.headers.get('host')) back = referer.pathname + referer.search;
+    // Same host only (the referer path already carries the base path). A path starting with "//" would be read
+    // by the browser as another host.
+    if (referer.host === request.headers.get('host') && !referer.pathname.startsWith('//'))
+      back = referer.pathname + referer.search;
   } catch {
     // no or invalid referer: home
   }

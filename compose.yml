@@ -18,7 +18,7 @@ services:
         # Rebuilds the site when a build-relevant setting in .env changes. Secrets only appear as names
         # (cloud-drive ids are public browser identifiers, so their values are used).
         BUILD_SETTINGS: >-
-          ${NEXT_PUBLIC_SITE_URL:-}|${NEXT_PUBLIC_BASE_PATH:-}|${NEXT_PUBLIC_ALLOW_INDEXING:-}|${NEXT_PUBLIC_TWITTER_HANDLE:-}|${ANONYMOUS_PLAN:-}|${GOTENBERG_URL:+gotenberg}|${LIBREOFFICE_PATH:+libreoffice}|${CLOUDCONVERT_API_KEY:+cloudconvert}|${ANTHROPIC_API_KEY:+ai}|${GROQ_API_KEY:+groq}|${PROCESSING_SERVICE_URL:+processing}|${SIGNING_SERVICE_URL:+signing}|${GOOGLE_DRIVE_CLIENT_ID:-}|${GOOGLE_PICKER_API_KEY:-}|${GOOGLE_CLOUD_PROJECT_NUMBER:-}|${DROPBOX_APP_KEY:-}|${MICROSOFT_DRIVE_CLIENT_ID:-}|${STRIPE_SECRET_KEY:+billing}|${STRIPE_WEBHOOK_SECRET:+webhook}|${STRIPE_PRICE_PRO_MONTHLY:-}|${STRIPE_PRICE_LIFETIME:-}|${STRIPE_PRICE_ENTERPRISE_MONTHLY:-}|${ADSENSE_PUBLISHER_ID:-}
+          ${NEXT_PUBLIC_SITE_URL:-}|${NEXT_PUBLIC_BASE_PATH:-}|${NEXT_PUBLIC_ALLOW_INDEXING:-}|${NEXT_PUBLIC_TWITTER_HANDLE:-}|${ANONYMOUS_PLAN:-}|${GOTENBERG_URL:+gotenberg}|${LIBREOFFICE_PATH:+libreoffice}|${CLOUDCONVERT_API_KEY:+cloudconvert}|${ANTHROPIC_API_KEY:+ai}|${GROQ_API_KEY:+groq}|${SIGNING_SERVICE_URL:+signing}|${GOOGLE_DRIVE_CLIENT_ID:-}|${GOOGLE_PICKER_API_KEY:-}|${GOOGLE_CLOUD_PROJECT_NUMBER:-}|${DROPBOX_APP_KEY:-}|${MICROSOFT_DRIVE_CLIENT_ID:-}|${STRIPE_SECRET_KEY:+billing}|${STRIPE_WEBHOOK_SECRET:+webhook}|${STRIPE_PRICE_PRO_MONTHLY:-}|${STRIPE_PRICE_LIFETIME:-}|${STRIPE_PRICE_ENTERPRISE_MONTHLY:-}|${ADSENSE_PUBLISHER_ID:-}|${TURNSTILE_SITE_KEY:-}|${TURNSTILE_SECRET_KEY:+turnstile}
     env_file: .env
     environment:
       # Accounts: the SQLite file sits on the auth_data volume (back it up; see docs/ACCOUNTS.md).
@@ -32,9 +32,16 @@ services:
       - converter
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp:size=256m
+    # Ceilings so a burst of large uploads restarts this container instead of starving the other sites on the
+    # server (services/api/capacity.ts also caps concurrent conversions and AI calls).
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 512
     volumes:
       - auth_data:/app/data
 
@@ -46,8 +53,9 @@ services:
       API_BODY_LIMIT: 100MB
       API_DISABLE_DOWNLOAD_FROM: 'true'
       WEBHOOK_DISABLE: 'true'
-      # Documents may not fetch anything: no remote resources, no JavaScript.
-      CHROMIUM_DENY_LIST: '^https?://.*'
+      # Documents may load only their own files: no network, no other local files (the default deny list,
+      # replaced by this setting, only blocked file:// outside /tmp). Regex with look-ahead (Gotenberg's syntax).
+      CHROMIUM_DENY_LIST: '(?i)^(?:https?:|wss?:|ftp:|file:(?!///tmp/)|file:.*/\.\./).*'
       CHROMIUM_DENY_PRIVATE_IPS: 'true'
       CHROMIUM_DENY_PUBLIC_IPS: 'true'
       CHROMIUM_DISABLE_JAVASCRIPT: 'true'

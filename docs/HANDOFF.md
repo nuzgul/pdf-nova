@@ -1,18 +1,423 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-22 (Paris): app-ads.txt → pub-5253905403745879 — LIVE (`7c8fb7d`)
 
-## ▶ 2026-10-18 (Paris): MOBILE FULL LOGO — COMMITTED, NOT DEPLOYED
+Owner: AdMob moved from mobilenweb (pub-3889070640803851, rejected) to hanoonlabs, which shares the website AdSense
+publisher pub-5253905403745879 → `public/app-ads.txt` now lists the same line as /ads.txt. Backups: image
+`pdf-nova-app:before-appads-20261022-101357`, code `/root/pdf-nova-code-before-appads-20261022-101357.tgz`. Rollback:
+`sudo docker tag pdf-nova-app:before-appads-20261022-101357 pdf-nova-app:latest` then `docker compose -f
+compose.shared.yml up -d --no-build app`.
 
-Owner: "in mobile version, keep logo full not just logo". Branch `claude/mobile-logo-display-3df543` (on top of live
-`2f5410b`). Phones show the full wordmark (`BrandLogo` 24px in SiteHeader, 22px in AppShell); `BrandSymbol` removed
-(public/images/brand/mark.webp kept, now unused). SiteHeader: "Try PDF NOVA" button `max-sm:hidden`, Dashboard link
-`lg:inline-flex` (fixes an old search/logo overlap at 640-1000px), logo link `shrink-0`. Checked in the browser:
-no header overlap or page overflow at 320/360/640/700/1000/1100 px (home) and 320/360 px (tool page).
-Next step: merge into the live branch and deploy.
+## ▶ 2026-10-22 (Paris): LEGAL PUBLISHER WORDING — CHANGED, THEN UNDONE (live = same as 53af5f4)
+
+From the app session (AdMob account rejected 2026-10-15): legal pages briefly said "Innova Mobile & Web, based in
+France" (`e4e1cc6`, live ~10:00 UTC) to match the AdMob payment profile; the owner asked to undo it → revert `d0755b6`,
+code re-uploaded and the pre-change image restored (no rebuild; duplicate backup tag removed, 3 `before-*` images kept).
+Live again: "individual developer based in France" on /privacy, /terms, /delete-account (checked en/fr/ar). Why it
+stays individual: the AdMob payment profile is an Organisation and would need a registered company (Kbis) at identity
+verification; the website AdSense (hanoonlabs, pub-5253905403745879) is personal. Owner decision pending in the app
+repo's HANDOFF (keep one publisher account).
+
+**When the owner says proceed:** nothing left here.
+
+## ▶ 2026-10-20 (Paris): CLEANUP + OPTIMISATION (branch `claude/website-cleanup-optimization-b049f5`)
+
+Owner: "do cleanup, cache, code, leftovers, unnecessary files and optimisation".
+- Deploy upload: new `.gitattributes` marks `marketing/` and `design/` `export-ignore`, so `git archive HEAD` drops
+  from 353 MB to 89 MB (the promo masters and Stitch references were uploaded to the server on every deploy).
+  The stale-file diff before a deploy must now use `git archive HEAD | tar -t` (not `git ls-tree`), or it will
+  list the server's old marketing/design folders as extras — delete them once on the server.
+- `/videos/*` now get the same day-long cache header as images/fonts (`next.config.ts`); before, every homepage
+  visit revalidated the 3 MB promo video.
+- Code: removed unused `formatAmount` (billing/catalog.ts), un-exported two internal Groq helpers; eslint/prettier
+  ignore `marketing/**` (the 13 lint errors in the promo scripts are gone). typecheck, lint, knip (0 issues),
+  unit 1188 pass.
+- Local disk (PC only): deleted node_modules/.next/test-results in the 25 merged, clean worktrees and
+  `C:\Users\NazGouL\dev\wt\legal-fix`; sent 43 scratch files (screenshots, logs, .py helpers) from
+  `.claude/worktrees/` and the main checkout to the Recycle Bin. Kept untouched: unmerged/dirty worktrees
+  (mobile-logo-display, practical-hermann, legal-pages-multilingual, stoic-tharp).
+
+**LIVE 2026-10-20 15:02 UTC** (`53af5f4`, owner OK): server `marketing/` + `design/` removed, build EXIT=0, /, /fr,
+/tools, /merge-pdf, /pricing, /api/health 200, videos send `Cache-Control: public, max-age=86400…`. Backups: image
+`pdf-nova-app:before-cleanup-20261020-145546`, code `/root/pdf-nova-code-before-cleanup-20261020-145546.tgz`, DB
+`/root/auth-before-cleanup-20261020-145546.sqlite`.
+**Server disk (owner OK):** was 85% full. Deleted all rollback images except the newest 3 (before-cleanup,
+before-darkvideo, before-browserfix) and the whole Docker build cache → 39% used, 47 GB free. Rule from now on: keep
+only the newest 3 `before-*` images (`docker rmi` older ones after each deploy), `docker builder prune -af` when the
+build cache grows. The /root code/DB backups (1.7 GB) were kept.
+
+**When the owner says proceed:** nothing left.
+
+## ▶ 2026-10-19 17:15 (Paris): LEGAL PAGES NEVER FOLLOW THE BROWSER LANGUAGE — LIVE (`7c1bccc`, in `7e09669`)
+
+Android round 19 phone test: the app in English opened /terms, but a French phone got 307 → /fr/terms. `src/proxy.ts`
+`NO_LANGUAGE_REDIRECT`: /admin, /privacy, /terms, /delete-account are never redirected by cookie/Accept-Language (the
+English text is binding; the app links each language itself). Other pages keep the 307. e2e: preferences.spec.ts
+"browser language" 3/3. Went live with the browser-test-fixes deploy (7e09669). Live: fr browser /terms, /privacy,
+/delete-account 200 `lang="en"`, /merge-pdf still 307 /fr. The "broken /fr header logo" finding did not reproduce
+(assets 200, logo renders at 412 px and 1280 px in Chrome): no change.
+
+## ▶ 2026-10-19 17:00 (Paris): FULL BROWSER TEST OF ALL 48 TOOLS + 5 FIXES — LIVE (`7e09669`)
+
+Owner: "do full test in browser built in to test evry tool and fix any bug". Branch
+`claude/browser-tool-testing-fixes-97e367` (on live branch `c252ee4`).
+- Tested in the Claude app's built-in browser: all 38 local tools on `next dev` (real files in, outputs re-opened
+  with pdf.js: pages, rotation, text, crop boxes, encryption, form values); the 5 server conversions (Word/Excel/
+  PowerPoint/HTML → PDF, PDF → PDF/A) on live pdf-nova.com; the 5 AI tools on dev with a dummy key (Pro gate).
+- Fixes: (1) Crop auto-detect measured only the previewed page, so "all pages" cropped content off other pages →
+  now the union of every page in scope. (2) Watermark / Add Page Numbers with non-Latin text (e.g. Arabic) failed with
+  "Something went wrong" → clear `pdf.standardFontChars` message (built-in fonts are Latin only). (3) AI tools for a
+  visitor without Pro: the run button clicked into a silent 402 → disabled while the Pro notice shows (Ask, Summarize,
+  Study guide, Ask across, Translate). (4) Create PDF: an untouched default title follows the template (an invoice
+  was titled "Your letter"). (5) English singular "Page 4 … to include them" → "it" (CSV/Excel/Word notices).
+- Tests: typecheck, lint, unit 1188 (note: a local `.env.local` with AI/auth keys makes 6 unit tests fail — run
+  them without one), e2e page-tools (new crop test), ai (new disabled-button check, needs a build with
+  GROQ_API_KEY), new-tools, convert-stamp: all pass.
+- Test gotchas: the hidden browser pane never fires requestAnimationFrame, so pdf.js renders hang (Remove Blank
+  Pages, PDF → PowerPoint looked stuck) — polyfill rAF with setTimeout in the page before testing; not a site bug.
+- Not fixed (small, noted): a blank page in PDF → Word says "only its pictures were copied"; Compare PDF lists an
+  added blank page as "unchanged"; form-builder default field names are random ids.
+
+Owner: "Yes, merge the browser-test fixes into the live branch and deploy them to pdf-nova.com." Merged with the live
+branch (promo video per language 70c5053, legal-redirect 3a0e6bb from other sessions, both coordinated by message;
+waited for the promo session's own build to finish first) → live branch `7e09669`, deployed 2026-10-19 15:08 UTC (no
+stale server files; build EXIT=0). Backups: image `pdf-nova-app:before-browserfix-20261019-145825`, code
+`/root/pdf-nova-code-before-browserfix-20261019-145825.tgz`, DB `/root/auth-before-browserfix-20261019-145825.sqlite`
+(integrity ok). Live: /, /fr, /ar, /tools, crop/watermark/create/summarize pages, /fr/privacy, /api/health 200; real
+browser: crop auto-detect keeps page 2's low line, Arabic watermark shows the Latin-only message, Summarize disabled
+for a visitor. Rollback: `sudo docker tag pdf-nova-app:before-browserfix-20261019-145825 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app` (no schema change). Gotcha: in a `bash -s` script,
+`docker compose exec -T` eats the rest of stdin (the script) — add `< /dev/null` to every exec line.
+Note: `npm run lint` now reports 13 errors in marketing/promo-video/*.cjs (require imports, promo session's files).
+
+**When the owner says proceed:** nothing left. Unicode watermark/page-number text runs in session
+"Unicode text for watermarks and page numbers" (branch claude/practical-hermann-fb25cb).
+
+## ▶ 2026-10-19 15:50 (Paris): HOMEPAGE — PROMO VIDEO UNDER THE HERO + DARK CATALOG BAND — LIVE (`347114e`)
+
+Owner: "change background of section Precision Instruments Catalog to match the PDF NOVA Browser Runtime section;
+add the video you just created in place of the studio mock-up, blended with the background".
+- `.nh-instruments` (home.css) is now the same vermilion → charcoal band as the Browser Runtime card (fixed colors
+  in both themes): light headings/filters/links on the band, tool cards keep their own surfaces and text colors.
+- `StudioPreview` (HTML mock-up) deleted with its `home.preview` strings in 6 locales; `PromoVideo.tsx` plays
+  `public/videos/pdf-nova-promo-16x9.mp4` (1280×720, 3.0 MB; phones get `…-9x16.mp4`, 2.5 MB; JPEG posters),
+  silent/looping/decorative, paused under `prefers-reduced-motion`. Light theme: edges feathered into the page with
+  a CSS mask (the footage carries the site's own alabaster background); dark theme: framed window with border and
+  shadow. `home.hero.previewNote` now reads "A real session in the PDF NOVA editor, recorded in the browser." (6 languages).
+  Icons `arrow_upward` / `view_module` dropped by the icon generator (only the mock-up used them).
+- Checks: lint, i18n:check (0 extra/mismatched), knip (3 pre-existing), home unit tests 36 pass; dev server
+  (`.claude/launch.json` → `pdf-nova-promo`, port 3123) screenshots light/dark/390 px: no overflow, no console errors,
+  video autoplays (16:9 on desktop, 9:16 on the phone). e2e not run. NOT deployed.
+
+Owner: "Yes, merge the promo video and catalog band into the live branch and deploy to pdf-nova.com." Merged the
+live branch (`c252ee4`, SEO phase 1) into this one → `dd424c4` (+ `347114e` .dockerignore `marketing`), fast-forwarded
+`claude/inspiring-galileo-9g9wm8` to `347114e` and pushed, deployed 2026-10-19 13:49 UTC (3 stale files deleted on the
+server: StudioPreview.tsx, icons arrow_upward/view_module; build EXIT=0). Backups: image
+`pdf-nova-app:before-promo-20261019-134017`, code `/root/pdf-nova-code-before-promo-20261019-134017.tgz`, DB
+`/root/auth-before-promo-20261019-134017.sqlite` (integrity ok). Live: /, /fr, /ar, /tools, /edit-pdf, /api/health
+200; `/videos/*.mp4` 206 video/mp4; real browser: 16:9 video plays on desktop, 9:16 on a 390 px phone, no console
+errors, no overflow; catalog band visible. Rollback: `sudo docker tag pdf-nova-app:before-promo-20261019-134017
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+
+Owner (screenshot of the flagship card): "i want background change for only this card not whole section" → `a4a8b24`:
+the band moved from `.nh-instruments` to `.nh-tool-card.nh-flagship` (light eyebrow/title/body, translucent detail pill,
+vermilion button with a light rim), the section is back on the page background. Deployed 2026-10-19 14:05 UTC
+(no stale files, build EXIT=0); backups image `pdf-nova-app:before-flagship-20261019-140215`, code
+`/root/pdf-nova-code-before-flagship-20261019-140215.tgz` (no DB change). Live checked in a real browser.
+
+Owner: "i wanna same exact first video u gave in all 6 languages … implement each video in its language" → `70c5053`:
+`compose.py --lang xx` renders the same cut with translated captions (fr/es/de/it/ar; Arabic shaped with
+arabic-reshaper + python-bidi in Noto Sans Arabic; long lines shrink to fit); masters `marketing/promo-video/out/
+PDF_NOVA_Promo_30s_{1920x1080,1080x1920}_<lang>.mp4`; web editions `public/videos/pdf-nova-promo-{16x9,9x16}-<locale>.mp4`
++ posters via `marketing/promo-video/encode-web.sh` (33 MB total); `PromoVideo.tsx` takes the page locale. Deployed
+2026-10-19 14:56 UTC (4 stale un-suffixed video files deleted on the server; build EXIT=0). Backups image
+`pdf-nova-app:before-langvideo-20261019-145109`, code `/root/pdf-nova-code-before-langvideo-20261019-145109.tgz`.
+Live: /, /fr, /es, /de, /it, /ar 200; every `/videos/pdf-nova-promo-16x9-<locale>.mp4` 206; /ar page references the
+`-ar` sources. Gotcha: never launch two renders of the same output file (a lost `$VAR` in a background subshell
+started a second run → corrupt 16:9 masters, re-rendered).
+
+Owner: "in dark mode not so good, so create also dark mode videos" → `080296e`: the site was re-recorded in the dark
+theme (`THEME=dark node record-*.cjs`, captures in the session scratchpad), `compose.py --theme dark` uses the
+obsidian page background with the vermilion glow, light captions, `logo-dark.webp`, dark chrome bar and a faint rim;
+12 dark masters in `marketing/promo-video/out/dark/` (`…_<lang>_dark.mp4`), web editions `public/videos/
+pdf-nova-promo-{16x9,9x16}-<locale>-dark.mp4` + posters (`encode-web.sh dark`; 48 files, 64 MB). `PromoVideo.tsx`
+reads `<html data-theme>` (MutationObserver follows the toggle) and renders a same-size placeholder until the theme
+is known; the light-theme CSS mask now applies in both themes. Deployed 2026-10-19 15:48 UTC on top of the other
+session's 7e09669 (no stale files, build EXIT=0). Backups image `pdf-nova-app:before-darkvideo-20261019-154212`, code
+`/root/pdf-nova-code-before-darkvideo-20261019-154212.tgz`. Live in a real browser: dark/en → `-en-dark.mp4`,
+light/fr → `-fr.mp4`, dark/ar → `-ar-dark.mp4`, all playing, no console errors.
+
+**When the owner says proceed:** nothing left for this task. Masters: `marketing/promo-video/out/` (entry below).
+
+## ▶ 2026-10-19 (Paris): 30-SECOND PROMO VIDEO — DONE (branch `claude/pdf-nova-promo-video-b3768b`)
+
+Owner: "PDF NOVA — 30-Second Cinematic Website Promotional Video" (full brief in docs/history/owner-requests.md).
+Deliverables in `marketing/promo-video/out/`: `PDF_NOVA_Promo_30s_1920x1080.mp4` (main), `PDF_NOVA_Promo_30s_1080x1920.mp4`
+(vertical, recomposed), two contact sheets. Pipeline + storyboard in `marketing/promo-video/README.md`
+(Playwright + CDP screencast of the LIVE site → Python/Pillow compositor → ffmpeg). Verified: 900 frames / 30.000 s,
+30 fps, H.264 CRF 18 yuv420p, no audio stream, faststart; captions spelled from one list; Edit PDF = 0:03–0:22.5.
+Not shown: AI tools (Pro-only on the live site). Two live-editor quirks noted in the README (lifted text hops on drag
+start; the lift cover captures drags). No site code changed; nothing deployed.
+
+**When the owner says proceed:** nothing left — the videos are on this branch (not pushed). Re-render:
+`python marketing/promo-video/compose.py <cap> out.mp4` after re-recording with `record-editor.cjs` / `record-tools.cjs`.
+## ▶ 2026-10-19 13:30 (Paris): SEO PHASE 1 (indexing audit + brand/editor SEO) — LIVE (`a0b0eba`)
+
+Owner: long "Complete SEO Strategy" brief (docs/history/owner-requests.md). Branch `claude/gracious-gagarin-f419df`
+(on live `4d93857`), commit `0531b87`. Full results: **docs/PDF_NOVA_SEO_STRATEGY_AND_RESULTS.md**.
+- Audit: no technical blocker (330 sitemap URLs: 200, self-canonical, index). Site absent from Google because the
+  domain is 5 days old, has **no Search Console property** and no links; "novaPDF" owns the brand SERP.
+- Code: brand line "PDF NOVA" in the homepage H1; Organization/WebSite `alternateName` + ImageObject logo;
+  `/pdf-editor` title/description + "Is PDF Editor free?" FAQ (6 languages); FR: "Modifier un PDF en ligne" moved
+  from /fr/edit-pdf to /fr/pdf-editor (cannibalisation fix).
+- Tests: typecheck, lint, unit 1187/8 skipped, i18n 1082/1082, production build + rendered HTML checked. No e2e run.
+- Stopped at ~88 % weekly usage (owner limit 95 %).
+
+Owner: "Yes, merge the SEO changes into the live branch and deploy them". Live branch fast-forwarded to `a0b0eba`,
+deployed 2026-10-19 ~12:05 UTC (no stale server files; build EXIT=0). Backups: image
+`pdf-nova-app:before-seo-20261019-115922`, code `/root/pdf-nova-code-before-seo-20261019-115922.tgz`, DB
+`/root/auth-before-seo-20261019-115922.sqlite` (integrity ok). Live: /, /fr, /ar, /pdf-editor, /fr/pdf-editor,
+/fr/edit-pdf, /edit-pdf, /tools, /merge-pdf, /pricing, robots, sitemap (330 URLs), /api/health 200 (database ok);
+brand H1, alternateName, new en/fr titles and free FAQ present. Rollback: `sudo docker tag
+pdf-nova-app:before-seo-20261019-115922 pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app`.
+
+**When the owner says proceed:** (1) done. (2) Owner does
+Search Console steps in the strategy doc §3 (DNS TXT at OVH). (3) Then build Admin → SEO Search Console integration
++ technical monitor (strategy doc §8 medium term), then guides + About page.
+
+## ▶ 2026-10-19 10:10 (Paris): NEW TOOL "ADD HEADER & FOOTER" (/add-header-footer) — LIVE (`cf9d539`)
+
+Owner: "add header adn footer tool". Branch `claude/header-footer-tool-322bc5` (on live branch `07ede11`).
+- New registry entry `add-header-footer` (Edit category, icon `view_agenda`, free, local) reusing the
+  `page-numbers` workspace: on this slug it opens straight in Header & Footer mode (mode switch hidden) and saves
+  `<name>_header_footer.pdf`. Add Page Numbers is unchanged; the two tools link to each other (related).
+- Tool text (SEO, how-to, benefits, FAQ) in all 6 languages; homepage footer link "Add header & footer" now points
+  to /add-header-footer. Sitemap/tools directory pick it up from the registry.
+- Tests: typecheck, lint, i18n (tools 1080/1080), unit 1187 pass / 8 skipped. Browser (dev :3117): page loads,
+  "Report" preset preview shows "Page 1 of 3" + date, export works; /fr and /ar titles translated.
+- e2e: new `convert-stamp.spec.ts` test (Report preset → download `doc_header_footer.pdf`, 3 pages, pdf.js finds
+  "Page 2 of 3"); removed a stale "Close Document" click from the page-numbers/watermark test (tools open empty).
+  convert-stamp, seo, workspace, document-session, home, i18n, tools, ads: all pass except the known local
+  `i18n.spec.ts:48` hreflang.
+
+Owner: "Yes, merge the Add Header & Footer tool into the live branch and deploy it to pdf-nova.com." Fast-forwarded
+the live branch to `cf9d539` (merged with `f52c83b`), deployed 2026-10-19 08:05 UTC (no stale server files; build
+EXIT=0). Backups: image `pdf-nova-app:before-headerfooter-20261019-080343`, code
+`/root/pdf-nova-code-before-headerfooter-20261019-080343.tgz`, DB `/root/auth-before-headerfooter-20261019-080343.sqlite`
+(integrity ok). Live: /, /tools, /add-header-footer (en/fr/ar), /add-page-numbers, /pricing, /api/health 200
+(database ok); sitemap lists it; homepage footer link → /add-header-footer; /fr tool in the browser: mode switch
+hidden, preset preview, export "Votre fichier est prêt". Rollback: `sudo docker tag
+pdf-nova-app:before-headerfooter-20261019-080343 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+
+**When the owner says proceed:** nothing left for this task.
+
+## ▶ 2026-10-19 02:50 (Paris): TOOL TILES WITH (i) INFO + HOMEPAGE WORKFLOWS SECTION REMOVED — LIVE (`07ede11`)
+
+Owner (screenshot of square icon tiles): "change tools cards to be like first screenshot and add (i) so show
+description and remove free keep only pro" + "in home page delete … the whole section#workflows". Branch
+`claude/vigilant-kalam-6f1268` (merged with live `2453bc8`), commit `4ee7b54`.
+- `ToolCard` (All Tools directory + related tools on tool pages) = one tile: centred icon + name, whole tile links to
+  the tool, (i) button opens the summary in a native `popover` (no JS; Esc / outside click closes). FREE badge gone,
+  PRO and Soon kept. Grids: directory 2/3/4/5 columns, related tools 2/4. Unused feature/wide variants deleted.
+  Homepage catalog cards (`.nh-tool-card`) are a different component and were NOT changed.
+- Homepage `#workflows` section deleted (markup, `home.workflows` strings in 6 locales, CSS). Old CMS overrides for
+  those keys are ignored by `applyStrings`.
+- Tests: typecheck, lint, unit 1187, i18n 0 missing, knip (only 3 pre-existing items from other work); e2e home,
+  marquee, i18n, theme, responsive, seo, document-session, editor-practical, workspace 65/66 (only the known local
+  `i18n.spec.ts:48` hreflang). Browser: /tools 1280 + 375 px, light + dark, ar RTL, popover open/close, home 375 px,
+  no overflow, no console errors.
+
+Owner: "Yes, deploy the tool tiles and workflows removal to pdf-nova.com." Merged with live `e627f38` → live branch
+`07ede11`, deployed 2026-10-19 00:45 UTC (no stale server files; build EXIT=0). Backups: image
+`pdf-nova-app:before-tooltiles-20261019-004404`, code `/root/pdf-nova-code-before-tooltiles-20261019-004404.tgz`.
+Live: /, /ar, /tools, /ar/tools, /merge-pdf, /pricing, /privacy, /api/health 200; /tools has 48 tiles + 48 popovers,
+no FREE badge, 5 PRO; (i) opens the description; ar 375 px RTL ok; home has no #workflows; no console errors.
+Rollback: `sudo docker tag pdf-nova-app:before-tooltiles-20261019-004404 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app`.
+**When the owner says proceed:** nothing left for this task.
+
+## ▶ 2026-10-19 02:35 (Paris): AUDIT P1-3 … P1-7 — LIVE (`2453bc8`)
+
+Task from the audit session (owner answers: support files kept 90 days after close, closed tickets 2 years, privacy
+line yes). Items from docs/audit/2026-10-18-product-security-growth-audit.md §4/§9:
+
+- **M1 sign-in lockout**: a full failed-sign-in table now asks for Turnstile (`untracked`) instead of 429; per-address
+  counters by IPv6 /64 (`clientAddress`); 200,000 keys (16-byte hashes, ~30 MB full); expired keys popped from the
+  front instead of a full scan (`window-counter.ts`).
+- **M2 conversion slots**: minimum upload speed in `readUpload` (20 s + 1 s per 50 KB, 5 min max → 400
+  `api.uploadTooSlow`, 6 languages); one conversion at a time per client address (`withCapacity(..., client)`).
+  Apache vhost line `RequestReadTimeout header=20-40,MinRate=500 body=20-300,MinRate=50000` **applied 00:35 UTC**
+  (owner: "do ur recommendation"); backup `/root/pdf-nova.com-le-ssl.conf.bak-reqtimeout-20261019-003551`; configtest
+  OK, reload; pdf-nova (pages, health, POSTs), www/http redirects, mwt-services, /pdf-nova redirect, Kachouri,
+  arti-habitat all answer as before.
+- **M3 retention**: account deletion (account page + admin, Better Auth `databaseHooks.user.delete.before`) deletes
+  the account's tickets, messages, files, unsets it as staff author, nulls `user_id` in usage/analytics tables;
+  daily job (`support/retention.ts`): files 90 days, tickets 2 years after close. Privacy "How long we keep data"
+  line in 6 languages; legal "Last updated" = 19 Oct 2026. docs/SUPPORT_TICKETS.md "Retention and erasure".
+- **P1-6**: `/api/health` reads the accounts DB; failure → 503 `status:"error"`, `database` field (watchdog curl -f
+  then mails). Watchdog script unchanged.
+- **P1-7**: cloud tools check the plan's limit before upload (`cloudLimitMb`, Free 50 MB); "Compress or split the
+  file first" added to `api.fileTooLarge` + `cloud-shared rejected.size` (6 languages).
+- Also fixed: e2e account.spec expected `/api/account/me` without the new `aiAllowance` field.
+- Tests: typecheck, lint, i18n 0 missing, unit 1195 (1187 pass, 8 skipped; new: throttle full table + IPv6,
+  slow body, per-client slot, erasure via deleteUser, retention periods, health, cloud limit), knip (old exports
+  only), build, e2e 38 pass / 6 skipped (api, account, support, security, server-convert, word-to-pdf, admin, seo).
+- Deployed 00:28 UTC after the homepage session's deploy (merged `ca15d2d`). Backups: code
+  `/root/pdf-nova-code-before-p1batch-20261019-002617.tgz`, image `pdf-nova-app:before-p1batch-20261019-002617`, DB
+  `/root/auth-before-p1batch-20261019-002617.sqlite` (integrity ok). Live: pages 200, /api/health `database:"ok"`,
+  privacy line en/fr visible. Rollback: `sudo docker tag pdf-nova-app:before-p1batch-20261019-002617
+  pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+
+**When the owner says proceed:** remaining audit items: L1–L5 / I1–I3 (docs/audit/…), then the P2 roadmap.
+
+## ▶ 2026-10-19 02:30 (Paris): HOME RUNTIME CARD + "TRY PREMIUM" HEADER CTA + WORKFLOWS H2 REMOVED — LIVE (`ff06508`)
+
+Owner (two screenshots: tools-page "Batch processing" promo card + homepage Browser Runtime panel). Branch
+`claude/vigilant-kalam-6f1268` (based on live `0f59675`), commit `0ac6df3`.
+- Homepage Browser Runtime panel (`.nh-comparison-dark`, `home.css`): rounded 16px card, vermilion → burgundy →
+  charcoal layered gradient, light rim, pill badge, restrained hover; fixed colors (dark in both themes). Text and
+  /privacy link unchanged.
+- Header CTA (`SiteHeader.tsx`, `.premium-cta` in `globals.css`): `nav.tryBrand` → `nav.tryPremium` "Try Premium"
+  (6 locales), href `/pricing`; slow CSS sheen, hover lift, pressed state; off under prefers-reduced-motion.
+- Homepage H2 "Engineered Document Workflows // 5 Purposeful Pipelines" removed (`workflows.titleLine1/2` in all
+  locales); the eyebrow is now the section's h2 (same look). Old CMS overrides for those keys are ignored.
+- Tests: typecheck, lint, unit 1175, i18n 0 missing; e2e home-design/home-marquee/i18n/theme/responsive/seo 24/25
+  (only the known local `i18n.spec.ts:48` hreflang). Browser: 1280/800/375 px, light + dark, ar RTL, CLS 0, no
+  console errors, CTA → /pricing and privacy link → /privacy.
+
+Merged with live `4c76456` (Pro AI allowance + billing deploy) after the checks; typecheck/lint/i18n/home e2e re-run.
+Owner OK ("Yes, merge the homepage redesign into the live branch and deploy it to pdf-nova.com"): merged into
+`claude/inspiring-galileo-9g9wm8` = `ff06508`, deployed 2026-10-19 00:10 UTC (no stale server files; build EXIT=0).
+Backups: image `pdf-nova-app:before-homeredesign-20261019-000949`, code
+`/root/pdf-nova-code-before-homeredesign-20261019-000949.tgz`. Live: /, /ar, /fr, /pricing, /privacy, /api/health 200
+(status ok); en + ar at desktop and 375 px (no overflow, CLS 0, no console errors); "Try Premium" → /pricing,
+privacy link → /privacy; old H2 gone. Rollback: `sudo docker tag pdf-nova-app:before-homeredesign-20261019-000949
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app`.
+**When the owner says proceed:** nothing left for this task.
+
+## ▶ 2026-10-19 01:50 (Paris): PRO OFFER + MONTHLY AI ALLOWANCE + BILLING RELIABILITY — LIVE (`4c76456`)
+
+Owner: "Build P1-1 (Pro offer and AI quotas) together with P1-2 (billing reliability)" from
+docs/audit/2026-10-18-product-security-growth-audit.md. Owner decisions: **2M AI tokens/month for Pro and Lifetime,
+10M for Enterprise**; keep the **free Groq key** for now (reported 8K tokens/min + 200K/day for the whole site —
+paying users may get "try again" until the owner adds billing in the Groq console).
+
+- AI: `PlanLimits.aiMonthlyTokens` replaces `aiDailyRequests` ("unlimited"); `/api/ai` + `/api/ai/translate` refuse
+  with `api.aiAllowanceUsed` (429, 6 languages) once this UTC month's tokens (usage_event) reach it; the admin
+  200/day cap stays. AI tools show "AI allowance: N% used · renews on …" (`AiAllowanceNote`, from
+  `/api/account/me` `aiAllowance`). Admin AI quotas table and user page show tokens.
+- Pricing (6 languages): only shipped Pro benefits (AI tools, 2M tokens ≈ 1,500 pages, Office→PDF up to 100 MB vs
+  50 MB, no ads); all "planned" items removed (batch, storage, history, SSO, certificate signatures, 2 GB); Pro and
+  Enterprise `cloudFileMb` = 100 (the real cap). Home preview "PLANNED" → "PRO". Unit test forbids "planned" in plans.
+- Billing: see docs/BILLING.md "Reliability" — livemode separation, 3-day period-end safety net, daily Stripe check
+  (`billing_reconcile`), Admin → Payments "Billing health" + Run check, user "Resync from Stripe", watchdog
+  `billing` check (installed in /usr/local/sbin, backup /root/pdf-nova-watchdog.sh.bak-aiquota-*).
+- Tests: typecheck, lint, i18n 0 missing, unit 1180 pass (new reconcile/mode/period/allowance tests), build, e2e 21
+  pass / 9 skipped (billing-ui, billing-webhook, admin, admin-audit, ai, translate, api, seo, home-design). AI e2e
+  tests skip without a key, so the allowance note was not seen in a browser.
+- Deployed 23:47 UTC (first build hit a Docker Hub 502, retried OK). Backups: code
+  `/root/pdf-nova-code-before-aiquota-20261018-233907.tgz`, image `pdf-nova-app:before-aiquota-20261018-233907`, DB
+  `/root/auth-before-aiquota-20261018-233907.sqlite` (integrity ok). Pre-check: no account would lose its plan (owner
+  = grant). Live: pages 200, pricing shows "2 million AI tokens", no "2 GB … planned", reconcile API 401 signed out,
+  `livemode` column + `billing_reconcile` table created, first daily check ran (test mode, 0 checked, 0 errors).
+  Rollback: `sudo docker tag pdf-nova-app:before-aiquota-20261018-233907 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app` (new column/table are harmless to old code).
+
+**When the owner says proceed:** owner checks Admin → Payments "Billing health" and an AI tool's allowance line once
+(needs 2FA). Before live payments: owner upgrades Groq (or sets ANTHROPIC_API_KEY) and writes the Terms purchase
+text. Next audit items (docs/audit/…): P1-3 sign-in throttle (M1), P1-4 conversion slots (M2), P1-5 retention (M3),
+P1-6 truthful /api/health, P1-7 Free cloud-size guard (`CloudShared.tsx` still hard-codes 100 MB).
+
+## ▶ 2026-10-18 19:00 (Paris): PRODUCT / SECURITY / GROWTH AUDIT — REPORT ONLY, NOTHING CHANGED
+
+Owner request (full text: docs/history/owner-requests.md). Read-only audit of code `46a9b32` + public GETs of the
+live site. **Report: docs/audit/2026-10-18-product-security-growth-audit.md.** No P0. P1: Pro offer + AI budget,
+billing reliability (reconcile, livemode filter, webhook alerts), sign-in throttle lockout (M1), conversion
+slots held by slow uploads (M2), support-data retention/erasure (M3), truthful /api/health, Free cloud-size guard.
+(`/api/process` mentioned in the report was removed afterwards in `5114aa1`.)
+
+**When the owner says proceed:** ask which roadmap items to build (owner reviews first — rule of this request);
+recommended first: P1-1 (Pro offer + AI quotas) together with P1-2 (billing reliability).
+
+## ▶ 2026-10-19 01:10 (Paris): ADSENSE AD UNITS CREATED + SAVED IN ADMIN (all Off) — waiting for Google review
+
+Owner: "do all that urself". AdSense (hanoonlabs@gmail.com, pub-5253905403745879): site pdf-nova.com still
+"En préparation" (review pending), ads.txt still "Introuvable" on their side (live /ads.txt is correct). Privacy &
+messaging page is empty until approval, so the EU consent message can't be made yet. Done (owner OK): 4 responsive
+display units — tool-below `8689370114`, tools-directory `1716767655`, home-mid `7376288440`, article `5077428162` —
+saved in Admin → Advertising with every placement **Off** (global switch is On, so one placement On = live ads);
+AdSense **auto ads switched OFF** for pdf-nova.com (they'd place ads inside tool workspaces). Live /api/ads/config
+still `{"client":null}`.
+
+**When the owner says proceed / approval email arrives:** AdSense → Sites shows "Prêt" → Privacy & messaging →
+European regulations message (docs/ADVERTISING.md step 5, publish needs owner OK) → Admin → Advertising set the 4
+placements On → check a tool page signed out (ad below workspace, no CSP errors in console) and as Pro (no ad) →
+footer "Privacy and cookie settings" link. Payments (IBAN + tax info in AdSense) = owner only, never Claude.
+
+## ▶ 2026-10-18 18:45 (Paris): PROCESSING WORKER REMOVED + HEALTH BILLING TEXT — LIVE (`5114aa1`)
+
+Owner: "so no need for it? if not then delete it". The never-deployed server worker (`/api/process`,
+`services/processing`, `CloudProcessWorkspace`, `cloud-process` texts, `PROCESSING_SERVICE_*`, capabilities
+ocr/pdf-security/repair, Health row) is gone; OCR PDF and Repair PDF stay browser tools (unchanged). Admin → Health
+billing row now says "Stripe connected in test mode" (was a stale "not built yet"). Security counters were reset to
+zero at the owner's request (only test rows). Tests: typecheck, lint, knip (old exports only), unit 1175, i18n 0
+missing, e2e api/admin/repair/workspace 13/13 (ocr.spec fails locally = known Kaspersky artefact; OCR code untouched).
+Live: /ocr-pdf, /repair-pdf, /settings 200; /api/process/ocr 404; /api/health capabilities = conversion, ai, signing.
+Rollback image `pdf-nova-app:before-noprocessing-20261018-164117`.
+
+## ▶ 2026-10-18 17:45 (Paris): SECURITY HARDENING — LIVE (`cdc4945`, deployed 03:33 UTC)
+
+Deployed 2026-10-18 03:33 UTC (the deploying session was cut off before writing this; checked and documented at
+15:40 UTC). Backups before the deploy: code `/root/pdf-nova-code-before-security-20261018-032651.tgz`, image
+`pdf-nova-app:before-security-20261018-032651`, DB `/root/auth-before-security-20261018-032651.sqlite`. (A second
+code tgz + image tag `…-20261018-153621` = the deployed state, taken during the check.)
+Rollback: `sudo docker tag pdf-nova-app:before-security-20261018-032651 pdf-nova-app:latest`, restore the old
+`compose.shared.yml` from that tgz, then `docker compose -f compose.shared.yml up -d --no-build` (new table
+`security_event` is harmless to old code).
+Live checks 15:40 UTC: pages + /api/health 200; /admin/security → sign-in; webhook without signature 400; app
+container limits active (1.5 GiB, pids 512, cap_drop ALL, read-only; using ~470 MiB); Gotenberg deny list active —
+an HTML job with `<iframe src="file:///etc/passwd">` converts (200) and Gotenberg logs the file URL as denied; one
+failed sign-in shows up as `signin_failed` in `security_event` (table was empty for the first 12 h: no events).
+
+### (entry written before deploy) SECURITY HARDENING — DONE ON BRANCH
+
+Owner: "MASTER SECURITY HARDENING PROMPT" (full text: docs/history/owner-requests.md). Branch
+`claude/pdf-nova-security-hardening-474126` (merged with live `2f5410b`); restore tag
+`restore/before-security-hardening-20261018`. **Full report, statuses and owner steps: docs/SECURITY.md.**
+
+- Next.js 16.3.6 → 16.3.8 (ISR cache-poisoning / image SSRF advisories); prod `npm audit` = 0.
+- Cloudflare Turnstile (server-verified, fails open on a Cloudflare outage) on sign-up, reset, resend, sign-in after
+  3 failures, new support tickets — OFF until `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` (site key read at build).
+- Auth: 2FA-on ends other sessions; session-limit ticket only after 2FA; per-account password-guess throttle;
+  password change always signs out others; admin re-sign-in (< 60 min) for team / delete user / refund; unconfirmed
+  sign-ups > 7 days deleted daily; mail cap evicts oldest.
+- Support: per-ticket caps (100 messages, 10 files / 25 MB), reply rate limit, staff-mail throttle, blocked-email
+  check, no attacker subject in confirmation mails.
+- Server load: byte-counted bodies (chunked), in-flight caps (3 conversions / 2 jobs / 4 AI → 503 SERVER_BUSY),
+  Gotenberg output ≤ 200 MB, AI entitlement before the body + per-account 30/min + default 200/day.
+- Compose: app `mem_limit 1536m`, `cpus 1.5`, `pids 512`, `cap_drop ALL`, `/tmp` 256 MB; Gotenberg deny list now
+  blocks local files outside /tmp (old value had replaced Gotenberg's default `file:` block).
+- Webhook: atomic event claim. Monitoring: `security_event` daily counters (no personal data, 90 days) +
+  `/admin/security` (`security.read`).
+- Tests: typecheck, lint clean; unit 1175 pass; build + e2e 44/44 (api, admin, admin-audit, account, support,
+  preferences, security, merge, billing-ui, analytics); Turnstile checked against Cloudflare's test keys (pass,
+  fail, escalation, browser widget).
+
+**Turnstile ON since 2026-10-18 15:54 UTC** (widget "PDF NOVA", hanoonlabs Cloudflare account; keys via
+`scripts/owner/set-turnstile-keys.ps1`; rollback image `pdf-nova-app:before-turnstile-*`). Live: sign-up without
+token 400, fake token 403, real token 200; CSP lists challenges.cloudflare.com.
+
+**When the owner says proceed:** (deploy and Turnstile are DONE — remaining owner steps)
+
+1. Owner: open /admin/security once (needs 2FA) and check it loads.
+2. Apache lines + `ServerTokens Prod` applied 2026-10-18 15:57 UTC (backups in /root/*bak-security-20261018-155655).
+
 ## ▶ 2026-10-18 04:20 (Paris): ADMIN — ACTIONS COLUMN ON EVERY TABLE — LIVE
 
 Owner (screenshots of PDF Tools + Users): per-row buttons, old controls kept. Branch `claude/elegant-lewin-6c8a80`
 (merged with live `192ecf1`).
+
 - **PDF Tools**: Actions → **Deactivate / Activate** (`tools.write` = Super Admin + Admin; audited
   `setting.disabledTools`). Stored as `disabledTools[slug] = ''` (empty note = default text). Visitors: the tool
   page (ISR) is **regenerated on toggle** (`revalidatePath` for the 6 languages in /api/admin/settings) and renders
@@ -39,7 +444,7 @@ Owner (screenshots of PDF Tools + Users): per-row buttons, old controls kept. Br
   ok). Server tree = live 192ecf1 before upload, no stale files, `.env` untouched. Live: pages 200, /admin → sign-in,
   admin API 403 without Origin / 401 signed out, no tool in maintenance, container healthy. Signed-in buttons not
   tried live (needs the owner's 2FA). Rollback: `sudo docker tag pdf-nova-app:before-rowactions-20261018-021700
-  pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no DB change).
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no DB change).
 
 **Next (owner):** open Admin → PDF Tools and Users once; try Deactivate/Activate on a tool.
 
@@ -114,6 +519,7 @@ The Stripe session re-runs `stripe-setup.mjs` to add `invoice.payment_action_req
 
 Owner request (full text: docs/history/owner-requests.md, "language, theme & subscription system"). Branch
 `claude/pdf-nova-lang-theme-subs-b3b5dc` (off `7dd2ffd`); restore tag `restore/before-lang-theme-subs-20261017`.
+
 - Language (docs/I18N.md "Browser language"): unprefixed URLs 307 to the saved choice (cookie `pdfnova-lang`, set
   by the switcher) or the browser's Accept-Language; prefixed URLs, bots, prefetch/RSC never redirected. Signed-in
   choice saved in `user.locale` and applied once on a new device (AccountMenu).
@@ -142,7 +548,7 @@ docs/I18N.md "Admin dashboard (en / fr / ar)".
   (query kept; `src/proxy.ts`). Header switch en/fr/ar keeps the page and the query string. Signed-out → sign-in in
   the same language with `next=/fr/admin` etc. Permission checks, 2FA gate, noindex, ExcludeThisBrowser unchanged.
 - Text: workspace namespaces `admin` (shell, nav, roles, table/pager/chart) + `admin-overview/-billing/-ops/
-  -content/-support/-analytics/-system` + `admin-errors` (every /api/admin error has a key `admin.*`; English text
+-content/-support/-analytics/-system` + `admin-errors` (every /api/admin error has a key `admin.*`; English text
   identical). Only en/fr/ar have admin files (extract/check skip es/de/it; unit test requires fr+ar complete).
   `getAdminText()` gives `t`, `a`, `f` (Intl formatters: numbers, %, dates in UTC, USD, ms, countries, plurals).
   Tool names come from the localized registry; health checks, revenue periods, device names are ids translated
@@ -161,6 +567,7 @@ docs/I18N.md "Admin dashboard (en / fr / ar)".
 ## ▶ 2026-10-18 02:30 (Paris): STRIPE TEST MODE ON THE LIVE SITE (owner: "continue configuration")
 
 Stripe account "Hanoon LABS" (acct_1URfI6JqFmHGoJ7W, settles EUR; prices stay USD — owner choice). Done:
+
 - Stripe payout schedule → **Manual** (owner keeps money in Stripe ≥ 6 months). Receipt emails NOT turned on (owner
   did not pick it).
 - Server .env: `STRIPE_SECRET_KEY` (sk_test, via the owner's clipboard script), `STRIPE_WEBHOOK_SECRET`,

@@ -32,7 +32,7 @@ const pdfToExcel = {
     rows: { one: '{count} row', other: '{count} rows' } as Plural,
     /** Pages without text. {pages} is a list such as "3" or "2-4"; {ocr} becomes a link to the OCR PDF tool. */
     emptyPages: {
-      one: 'Page {pages} had no selectable text. Run {ocr} first to include them.',
+      one: 'Page {pages} had no selectable text. Run {ocr} first to include it.',
       other: 'Pages {pages} had no selectable text. Run {ocr} first to include them.',
     } as Plural,
   },

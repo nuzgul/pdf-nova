@@ -179,7 +179,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // No file was uploaded.
     noFile: 'Aucun fichier n’a été envoyé.',
     // Files up to {size} MB are supported.
-    fileTooLarge: 'Les fichiers jusqu’à {size} Mo sont pris en charge.',
+    fileTooLarge:
+      'Les fichiers jusqu’à {size} Mo sont pris en charge. Compressez ou divisez d’abord le fichier, puis réessayez.',
     // This file type is not supported by this tool.
     unsupportedType: 'Ce type de fichier n’est pas pris en charge par cet outil.',
     // That request is too large.
@@ -222,6 +223,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     unsupportedLanguage: 'Langue non prise en charge.',
     // The AI assistant is not set up on this site.
     aiNotConfigured: 'L’assistant IA n’est pas configuré sur ce site.',
+    // You have used this month’s AI allowance. It renews on {date}.
+    aiAllowanceUsed: 'Vous avez utilisé l’allocation d’IA de ce mois. Elle se renouvelle le {date}.',
     // This document is too long for the AI assistant in one go.
     aiTooLong: 'Ce document est trop long pour être traité en une seule fois par l’assistant IA.',
     // This document is too long for the AI assistant in one go. Split it into smaller parts and try again.
@@ -358,6 +361,14 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'Joignez un fichier PDF, PNG, JPEG ou texte brut (.txt).',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'Les pièces jointes peuvent faire jusqu’à {size} Mo.',
+    uploadTooSlow: 'L’envoi était trop lent et a été interrompu. Vérifiez votre connexion et réessayez.',
+    serverBusy: 'Le serveur traite d’autres documents en ce moment. Réessayez dans une minute.',
+    outputTooLarge: 'Le fichier converti est trop volumineux. Essayez avec un document plus petit.',
+    captchaRequired:
+      'Veuillez effectuer la vérification de sécurité, puis réessayez. Si elle ne s’affiche pas, autorisez challenges.cloudflare.com pour ce site ou écrivez à support@pdf-nova.com.',
+    captchaFailed: 'La vérification de sécurité a échoué ou a expiré. Veuillez la refaire.',
+    supportTicketFull:
+      'Ce ticket a atteint sa limite de messages ou de pièces jointes. Veuillez ouvrir un nouveau ticket.',
   },
   links: {
     // Use a web address starting with https://

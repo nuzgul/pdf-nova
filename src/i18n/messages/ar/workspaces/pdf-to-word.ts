@@ -69,7 +69,7 @@ const pdfToWord: DeepPartial<WorkspaceMessages['pdf-to-word']> = {
     scanned: {
       // zero: Pages {pages} had no selectable text. Run {ocr} first to make them editable.
       zero: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
-      // one: Page {pages} had no selectable text. Run {ocr} first to make them editable.
+      // one: Page {pages} had no selectable text. Run {ocr} first to make it editable.
       one: 'لا تحتوي الصفحة {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
       // two: Pages {pages} had no selectable text. Run {ocr} first to make them editable.
       two: 'لا تحتوي الصفحتان {pages} على نص قابل للتحديد. شغّل {ocr} أولًا لجعلهما قابلتين للتحرير.',
@@ -83,7 +83,7 @@ const pdfToWord: DeepPartial<WorkspaceMessages['pdf-to-word']> = {
     scannedPictures: {
       // zero: Pages {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
       zero: 'لا تحتوي الصفحات {pages} على نص قابل للتحديد (نُسخت صورها فقط). شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
-      // one: Page {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
+      // one: Page {pages} had no selectable text (only its pictures were copied). Run {ocr} first to make it editable.
       one: 'لا تحتوي الصفحة {pages} على نص قابل للتحديد (نُسخت صورتها فقط). شغّل {ocr} أولًا لجعلها قابلة للتحرير.',
       // two: Pages {pages} had no selectable text (only their pictures were copied). Run {ocr} first to make them editable.
       two: 'لا تحتوي الصفحتان {pages} على نص قابل للتحديد (نُسخت صورتاهما فقط). شغّل {ocr} أولًا لجعلهما قابلتين للتحرير.',

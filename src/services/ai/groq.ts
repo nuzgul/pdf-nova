@@ -63,7 +63,7 @@ type Message = { role: 'system' | 'user' | 'assistant'; content: string };
 const escape = (s: string) => s.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** @internal exported for tests */
-export function documentMessages(
+function documentMessages(
   documents: AiDocument[],
   task: AiTask,
   question: string | undefined,
@@ -96,7 +96,7 @@ export function documentMessages(
 }
 
 /** @internal exported for tests — keeps only citations that point at a page that was sent. */
-export function readAnswer(content: string, documents: AiDocument[]): AiSegment[] {
+function readAnswer(content: string, documents: AiDocument[]): AiSegment[] {
   let parsed: { segments?: unknown };
   try {
     parsed = JSON.parse(content);

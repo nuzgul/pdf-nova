@@ -25,53 +25,10 @@ const home: DeepPartial<Messages['home']> = {
     noSignUp: 'No requiere registro',
     // No watermarks
     noWatermarks: 'Sin marcas de agua',
-    // Illustrative studio preview. AI features require a configured provider and are not currently available.
-    previewNote:
-      'Vista previa ilustrativa del estudio. Las funciones de IA requieren un proveedor configurado y actualmente no están disponibles.',
+    previewNote: 'Una sesión real en el editor de PDF NOVA, grabada en el navegador.',
   },
   // All {count} tools
   marquee: 'Las {count} herramientas',
-  preview: {
-    // SAVED LOCALLY
-    savedLocally: 'GUARDADO LOCALMENTE',
-    // Page 1 of 8
-    pageOf: 'Página 1 de 8',
-    // Export
-    export: 'Exportar',
-    // Pages (8)
-    pages: 'Páginas (8)',
-    // Edit mode
-    editMode: 'Modo de edición',
-    // Text edit
-    textEdit: 'Edición de texto',
-    // “Section 4.1: The liability limitation clause applies to all parties…”
-    quote: '«Sección 4.1: La cláusula de limitación de responsabilidad se aplica a todas las partes…»',
-    // Font: Inter Bold (embedded)
-    font: 'Fuente: Inter Bold (incrustada)',
-    // ✓ Saved
-    saved: '✓ Guardado',
-    // Signed electronically
-    signedElectronically: 'Firmado electrónicamente',
-    // AI Copilot
-    aiCopilot: 'Copiloto de IA',
-    // PLANNED
-    planned: 'PREVISTO',
-    // Executive Summary
-    summaryTitle: 'Resumen ejecutivo',
-    // Key risk: Section 4.1 caps indemnity liability at 30 days of fees.
-    summaryText:
-      'Riesgo clave: la sección 4.1 limita la responsabilidad por indemnización a 30 días de honorarios.',
-    // Jump to Page 1, §4.1
-    jumpTo: 'Ir a la página 1, §4.1',
-    // Language
-    language: 'Idioma',
-    // English
-    languageValue: 'Inglés',
-    // Translation is planned and requires a provider.
-    translationPlanned: 'La traducción está prevista y requiere un proveedor.',
-    // Ask anything about this PDF…
-    askPlaceholder: 'Pregunte lo que quiera sobre este PDF…',
-  },
   // Document Engine
   brandTagline: 'Motor documental',
   catalog: {
@@ -148,111 +105,6 @@ const home: DeepPartial<Messages['home']> = {
     explore: 'Explorar',
     // Explore all {count} tools in the directory
     allTools: 'Explore las {count} herramientas del directorio',
-  },
-  workflows: {
-    // Document workflow suites // 5 starting points
-    eyebrow: 'Conjuntos de flujos de trabajo documentales // 5 puntos de partida',
-    // Engineered Document Workflows // 5
-    titleLine1: 'Flujos de trabajo documentales diseñados // 5',
-    // Purposeful Pipelines
-    titleLine2: 'Canalizaciones con propósito',
-    // A practical route from source file to finished document. Open each stage as needed; compatible tools share your active PDF. These are guided workflows, not automatic batch jobs.
-    intro:
-      'Un camino práctico del archivo de origen al documento terminado. Abra cada etapa cuando la necesite; las herramientas compatibles comparten su PDF activo. Son flujos de trabajo guiados, no procesos por lotes automáticos.',
-    // Start workflow
-    start: 'Iniciar flujo de trabajo',
-    // Stage {number}
-    stage: 'Etapa {number}',
-    // Local tool
-    localTool: 'Herramienta local',
-    // Provider required
-    providerRequired: 'Requiere proveedor',
-    // Open tool
-    openTool: 'Abrir herramienta',
-    // View availability
-    viewAvailability: 'Ver disponibilidad',
-    items: [
-      {
-        // Legal & Document Sanitization
-        name: 'Revisión legal y saneamiento de documentos',
-        // Review / Redact / Protect
-        tag: 'Revisar / Censurar / Proteger',
-        notes: [
-          // Review text and mark the areas you want to change.
-          'Revise el texto y marque las zonas que desea cambiar.',
-          // Permanently remove marked content by rebuilding affected pages.
-          'Elimine de forma permanente el contenido marcado reconstruyendo las páginas afectadas.',
-          // Remove supported document information and metadata.
-          'Elimine la información del documento y los metadatos admitidos.',
-          // Save a password-protected copy with AES-256 encryption.
-          'Guarde una copia protegida con contraseña y cifrado AES-256.',
-        ],
-      },
-      {
-        // Architectural & Blueprint Collation
-        name: 'Compaginación arquitectónica y de planos',
-        // PDF sheets / Page layout
-        tag: 'Hojas PDF / Maquetación de páginas',
-        notes: [
-          // Combine your existing PDF sheets into one document.
-          'Combine sus hojas PDF existentes en un solo documento.',
-          // Reorder, rotate and remove pages from your drawing set.
-          'Reordene, gire y elimine páginas de su conjunto de planos.',
-          // Trim page margins with visual crop controls.
-          'Recorte los márgenes de las páginas con controles visuales.',
-          // Fit the assembled document to your chosen page size.
-          'Ajuste el documento ensamblado al tamaño de página que elija.',
-        ],
-      },
-      {
-        // Financial Reports & Text Extraction
-        name: 'Informes financieros y extracción de texto',
-        // Reports / Scans / Documents
-        tag: 'Informes / Escaneos / Documentos',
-        notes: [
-          // Capture paper statements or import existing photos.
-          'Capture extractos en papel o importe fotos existentes.',
-          // Recognize printed text in six supported languages.
-          'Reconozca texto impreso en seis idiomas admitidos.',
-          // Extract selectable text as plain text or Markdown.
-          'Extraiga texto seleccionable como texto sin formato o Markdown.',
-          // Reconstruct an editable Word document from PDF content.
-          'Reconstruya un documento de Word editable a partir del contenido del PDF.',
-        ],
-      },
-      {
-        // Forms, Signatures & Secure Sharing
-        name: 'Formularios, firmas e intercambio seguro',
-        // AcroForms / Simple signatures
-        tag: 'AcroForms / Firmas simples',
-        notes: [
-          // Add text fields, checkboxes, dropdowns and radio groups.
-          'Añada campos de texto, casillas de verificación, listas desplegables y grupos de botones de opción.',
-          // Complete form fields and keep them editable or flatten them.
-          'Complete los campos del formulario y manténgalos editables o aplánelos.',
-          // Draw, type or reuse a saved signature image.
-          'Dibuje, escriba o reutilice una imagen de firma guardada.',
-          // Encrypt the finished PDF before sharing it yourself.
-          'Cifre el PDF terminado antes de compartirlo por su cuenta.',
-        ],
-      },
-      {
-        // Research & Document Intelligence
-        name: 'Investigación e inteligencia documental',
-        // Text / Compare / AI options
-        tag: 'Texto / Comparar / Opciones de IA',
-        notes: [
-          // Make scanned pages searchable before reviewing them.
-          'Haga que las páginas escaneadas admitan búsquedas antes de revisarlas.',
-          // Read and export the document’s existing text layer.
-          'Lea y exporte la capa de texto existente del documento.',
-          // Compare extracted text between two document versions.
-          'Compare el texto extraído de dos versiones de un documento.',
-          // AI summaries require a configured provider and visitor access.
-          'Los resúmenes con IA requieren un proveedor configurado y acceso para visitantes.',
-        ],
-      },
-    ],
   },
   security: {
     // Document architecture // Privacy & performance

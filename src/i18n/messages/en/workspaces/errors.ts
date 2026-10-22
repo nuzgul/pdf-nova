@@ -120,7 +120,7 @@ const errors = {
     expectedUpload: 'Expected a multipart form upload.',
     noFile: 'No file was uploaded.',
     /** {size} is a whole number of megabytes. */
-    fileTooLarge: 'Files up to {size} MB are supported.',
+    fileTooLarge: 'Files up to {size} MB are supported. Compress or split the file first, then try again.',
     unsupportedType: 'This file type is not supported by this tool.',
     requestTooLarge: 'That request is too large.',
     /** {tool} is a tool name. */
@@ -145,6 +145,8 @@ const errors = {
     unsupportedLanguage: 'Unsupported language.',
     /** AI tools. */
     aiNotConfigured: 'The AI assistant is not set up on this site.',
+    /** The plan's monthly AI allowance is used up. {date} is the renewal date (YYYY-MM-DD). */
+    aiAllowanceUsed: 'You have used this month’s AI allowance. It renews on {date}.',
     aiTooLong: 'This document is too long for the AI assistant in one go.',
     aiTooLongSplit:
       'This document is too long for the AI assistant in one go. Split it into smaller parts and try again.',
@@ -221,6 +223,14 @@ const errors = {
     supportNotFound: 'This ticket does not exist, or the link is not valid.',
     supportAttachmentType: 'Attach a PDF, PNG, JPEG or plain-text (.txt) file.',
     supportAttachmentSize: 'Attachments can be up to {size} MB.',
+    uploadTooSlow: 'The upload was too slow and was stopped. Check your connection and try again.',
+    serverBusy: 'The server is busy with other documents right now. Please try again in a minute.',
+    outputTooLarge: 'The converted file is too large. Please try a smaller document.',
+    captchaRequired:
+      'Please complete the security check, then try again. If it does not appear, allow content from challenges.cloudflare.com for this site, or email support@pdf-nova.com.',
+    captchaFailed: 'The security check failed or expired. Please try it again.',
+    supportTicketFull:
+      'This ticket has reached its limit of messages or attachments. Please open a new ticket.',
   },
 
   /** Link targets in the editor. Keep "https://" and the example address. */

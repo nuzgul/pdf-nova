@@ -19,6 +19,7 @@ import {
   Td,
 } from '@/features/admin/ui';
 import {
+  billingHealth,
   lifetimeCount,
   listPayments,
   listSubscriptions,
@@ -83,6 +84,7 @@ export default async function AdminPayments({
   });
   const subscriptions = listSubscriptions(admin.db);
   const events = recentEvents(admin.db);
+  const health = billingHealth(admin.db);
   const users = userMetrics(admin.db, 30);
   const refund = can(admin.role, 'billing.refund');
   const env = billingEnv();
@@ -257,6 +259,63 @@ export default async function AdminPayments({
         />
         <Stat label={t.stats.free} value={f.num(users.byPlan.free)} />
       </div>
+
+      <Card title={t.health.title} className="mb-4">
+        <p className="mb-3 text-body-sm text-on-surface-variant">{t.health.intro}</p>
+        <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat label={t.health.webhookErrors} value={f.num(health.webhookErrors)} />
+          <Stat label={t.health.stuck} value={f.num(health.stuck)} />
+          <Stat label={t.health.mismatches} value={f.num(health.mismatches.length)} />
+          <Stat label={t.health.pastDue} value={f.num(health.pastDue.length)} />
+        </div>
+        <p className="text-body-sm">
+          <span className="text-on-surface-variant">{t.health.lastRun}: </span>
+          {health.last
+            ? fmt(t.health.lastRunValue, {
+                date: f.date(health.last.at),
+                checked: f.num(health.last.checked),
+                changed: f.num(health.last.changed),
+                errors: f.num(health.last.errors),
+              })
+            : t.health.never}
+        </p>
+        {[
+          ...health.mismatches.map((m) =>
+            fmt(t.health.mismatch, { email: m.email, plan: m.plan, expected: m.expected }),
+          ),
+          ...health.pastDue.map((p) =>
+            fmt(t.health.pastDueRow, {
+              email: p.email ?? p.userId ?? '—',
+              product: p.product,
+              date: f.day(p.since),
+            }),
+          ),
+        ].map((line) => (
+          <p key={line} className="mt-1 text-label-sm text-error">
+            <bdi>{line}</bdi>
+          </p>
+        ))}
+        {health.last && health.last.detail.length > 0 && (
+          <details className="mt-2 text-label-sm">
+            <summary className="cursor-pointer text-on-surface-variant">{t.health.details}</summary>
+            <ul className="mt-1 list-inside list-disc font-mono break-all">
+              {health.last.detail.map((d) => (
+                <li key={d}>{d}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {stripe && (
+          <div className="mt-3">
+            <ActionButton
+              endpoint="/api/admin/billing/reconcile"
+              body={{}}
+              label={t.health.runNow}
+              confirm={t.health.runConfirm}
+            />
+          </div>
+        )}
+      </Card>
 
       <Card title={t.payments.title} className="mb-4">
         <form

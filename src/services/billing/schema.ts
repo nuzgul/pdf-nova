@@ -12,6 +12,7 @@ import type { DatabaseSync } from 'node:sqlite';
  * - billing_payment: one row per PaymentIntent (subscription invoices and one-time purchases), with Stripe's
  *   fee/net and refunds.
  * - billing_event: processed webhook event ids (idempotency).
+ * - billing_reconcile: one row per daily check against Stripe (reconcile.ts), the last 60 kept.
  * - entitlement_grant: complimentary plans given by a Super Admin (separate from paid state).
  * The account's effective plan (`user.plan`, read by EntitlementService) is recomputed from these
  * (entitlements.ts).
@@ -78,7 +79,20 @@ export function ensureBillingSchema(db: DatabaseSync): void {
       created_at INTEGER NOT NULL
     );
     CREATE TABLE IF NOT EXISTS billing_migration (name TEXT PRIMARY KEY, at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS billing_reconcile (
+      at INTEGER PRIMARY KEY,
+      mode TEXT NOT NULL,
+      checked INTEGER NOT NULL,
+      changed INTEGER NOT NULL,
+      errors INTEGER NOT NULL,
+      detail TEXT NOT NULL
+    );
   `);
+  // Test-mode and live-mode subscriptions share the table: the mode decides which rows count (entitlements.ts,
+  // admin revenue). Rows from before this column were all test mode (live keys were never set before it).
+  const columns = db.prepare('PRAGMA table_info(billing_subscription)').all() as { name: string }[];
+  if (!columns.some((c) => c.name === 'livemode'))
+    db.exec('ALTER TABLE billing_subscription ADD COLUMN livemode INTEGER NOT NULL DEFAULT 0');
   // Once: plans set by hand before billing existed become complimentary grants, so recomputing from billing
   // state never takes them away.
   const done = db.prepare("SELECT 1 FROM billing_migration WHERE name = 'seed-grants'").get();

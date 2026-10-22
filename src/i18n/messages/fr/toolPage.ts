@@ -40,8 +40,7 @@ const toolPage: DeepPartial<Messages['toolPage']> = {
     browseAll: 'Voir tous les outils',
   },
   card: {
-    launch: 'Ouvrir',
-    comingSoon: 'Bientôt disponible',
+    info: 'À propos de {tool}',
   },
 };
 

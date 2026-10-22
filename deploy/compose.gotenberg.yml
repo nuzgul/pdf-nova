@@ -15,7 +15,9 @@ services:
       API_BODY_LIMIT: 100MB
       API_DISABLE_DOWNLOAD_FROM: 'true'
       WEBHOOK_DISABLE: 'true'
-      CHROMIUM_DENY_LIST: '^https?://.*'
+      # Documents may load only their own files: no network, no other local files (the default deny list,
+      # replaced by this setting, only blocked file:// outside /tmp). Regex with look-ahead (Gotenberg's syntax).
+      CHROMIUM_DENY_LIST: '(?i)^(?:https?:|wss?:|ftp:|file:(?!///tmp/)|file:.*/\.\./).*'
       CHROMIUM_DENY_PRIVATE_IPS: 'true'
       CHROMIUM_DENY_PUBLIC_IPS: 'true'
       CHROMIUM_DISABLE_JAVASCRIPT: 'true'

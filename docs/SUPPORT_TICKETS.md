@@ -47,6 +47,17 @@ Admin, Admin, Support agent, Read-only analyst), `support.write` (Super Admin, A
   `/api/support/attachments/:id` after the same access check (or an admin with `support.read`), with
   `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox`.
 
+## Retention and erasure
+
+Owner decision 2026-10-19 (privacy policy "How long we keep data", 6 languages), `src/services/support/retention.ts`:
+
+- Attachment files are deleted **90 days** after the ticket was closed (the text stays); whole tickets (messages,
+  name, email) **2 years** after they were closed. A reopened ticket starts again. The job runs a minute after
+  start-up, then every 24 h.
+- Deleting an account (account page or admin; Better Auth `databaseHooks.user.delete.before`) deletes its tickets,
+  messages and files at once, removes it as author of staff messages, and clears `user_id` in `usage_event`,
+  `visitor_day`, `visitor_log`, `tool_run` and `limit_hit` (counts stay). Billing records stay (legal obligation).
+
 ## Email
 
 Uses the account SMTP settings (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`; see `docs/ACCOUNTS.md`).

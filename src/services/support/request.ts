@@ -1,12 +1,15 @@
 import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
 import { ApiError } from '@/services/api/errors';
-import { assertRateLimit, clientAddress } from '@/services/api/rate-limit';
+import { assertRateLimit, clientAddress, clientIp } from '@/services/api/rate-limit';
 import { getAppDatabase, getAuthStatus } from '@/services/auth/instance';
 import { readSession, type AccountSession } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
 import { WindowCounter } from '@/services/auth/window-counter';
+import { recordSecurityEvent } from '@/services/security/events';
+import { verifyCaptcha } from '@/services/security/turnstile';
 import { MAX_ATTACHMENT_MB, supportFilesDir } from './files';
+import { ticketUsage, type Ticket } from './tickets';
 
 /** Shared checks of the /api/support routes. */
 export async function openSupportRequest(
@@ -57,8 +60,20 @@ const MIN_FILL_MS = 3000;
  */
 export function assertHuman(form: FormData): void {
   const elapsed = Number(field(form, 'elapsed'));
-  if (field(form, 'website') !== '' || !Number.isFinite(elapsed) || elapsed < MIN_FILL_MS)
+  if (field(form, 'website') !== '' || !Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) {
+    recordSecurityEvent('spam_blocked');
     throw new ApiError('BAD_REQUEST', 'api.supportRejected');
+  }
+}
+
+/** Bot check of a new ticket (Turnstile). A Cloudflare outage lets the request through. */
+export async function assertCaptcha(request: Request, form: FormData): Promise<void> {
+  const result = await verifyCaptcha(field(form, 'captchaToken'), {
+    action: 'support_ticket',
+    ip: clientIp(request),
+  });
+  if (result === 'missing') throw new ApiError('BAD_REQUEST', 'api.captchaRequired');
+  if (result === 'invalid') throw new ApiError('FORBIDDEN', 'api.captchaFailed');
 }
 
 // ponytail: in-memory like the other limits (reset on restart, per instance).
@@ -78,4 +93,41 @@ export function assertSubmissionLimit(request: Request, email: string): void {
       { 'Retry-After': String(wait) },
     );
   for (const key of keys) submissions.hit(key);
+}
+
+const replies = new WindowCounter(10 * 60_000, 10_000);
+const MAX_MESSAGES = 100;
+const MAX_ATTACHMENTS = 10;
+const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+
+/**
+ * Customer-side caps of one ticket (staff replies are not limited): 10 replies per 10 minutes per client
+ * address and per ticket, at most 100 messages, and 10 attachments / 25 MB of attachments in total.
+ * Counts the attempt, so refused ones also use up the allowance.
+ */
+export function assertReplyAllowed(
+  db: DatabaseSync,
+  request: Request,
+  ticket: Ticket,
+  hasFile: boolean,
+): void {
+  const keys = [`ip ${clientAddress(request)}`, `ticket ${ticket.ref}`];
+  const wait = Math.max(...keys.map((key) => replies.retryAfter(key, 10)));
+  if (wait > 0) {
+    recordSecurityEvent('rate_limited');
+    throw new ApiError(
+      'RATE_LIMITED',
+      'api.supportTooMany',
+      undefined,
+      { retryAfter: wait },
+      { 'Retry-After': String(wait) },
+    );
+  }
+  for (const key of keys) replies.hit(key);
+  const used = ticketUsage(db, ticket.id);
+  if (
+    used.messages >= MAX_MESSAGES ||
+    (hasFile && (used.attachments >= MAX_ATTACHMENTS || used.bytes >= MAX_ATTACHMENT_BYTES))
+  )
+    throw new ApiError('BAD_REQUEST', 'api.supportTicketFull');
 }

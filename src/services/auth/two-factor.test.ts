@@ -8,6 +8,10 @@ import { type Auth, buildAuthOptions } from './auth';
 import { resolveAuthSettings } from './config';
 import { openAuthDatabase } from './database';
 import { createMigratedAuth } from './instance';
+import { ensureAdminSchema } from '../admin/schema';
+import { ensureAnalyticsSchema } from '../analytics/analytics';
+import { ensureSupportSchema } from '../support/schema';
+import { authRequestState, type AuthRequestState } from './request-context';
 import type { AccountSession } from './session';
 import { twoFactorThrottle } from './signin-throttle';
 
@@ -63,6 +67,10 @@ async function setupWithGoogle(profile: { email: string; name: string; sub: stri
     },
   };
   await (await getMigrations(options)).runMigrations();
+  // The site's own tables, which deleting an account erases from (support/retention.ts).
+  ensureAdminSchema(db);
+  ensureSupportSchema(db);
+  ensureAnalyticsSchema(db);
   return { auth: betterAuth(options) as unknown as Auth, db, settings };
 }
 
@@ -636,14 +644,104 @@ describe('two-factor and the plan’s session limit', () => {
     const secret = secretFromUri(enabled.totpURI as string);
     const verified = await device.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } });
     expect(verified.status).toBe(200);
-    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(4);
+    // Turning two-factor on ends the three sessions made with the password alone; the swapped one is not refused.
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(1);
 
     await disableTwoFactorWithCode(ctx.auth, device.headers, userId(ctx, email), {
       password: PASSWORD,
       code: freshCode(secret),
     });
-    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(4);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(1);
     expect(twoFactorEnabled(ctx, email)).toBe(false);
+  });
+
+  it('checks the limit after the code, not after the password: the password alone gets no "sign one out" ticket', async () => {
+    const ctx = await setup();
+    const { email, secret } = await accountWithTwoFactor(ctx);
+    ctx.db.prepare('UPDATE user SET plan = ? WHERE email = ?').run('enterprise', email);
+    for (let i = 0; i < 3; i++) {
+      const { device } = await startSignIn(ctx, email);
+      expect(
+        (await device.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } })).status,
+      ).toBe(200);
+    }
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(4);
+
+    const state: AuthRequestState = {};
+    const fifth = new Device(ctx.auth);
+    const password = await authRequestState.run(state, () => fifth.signIn(email));
+    expect(password.status).toBe(200);
+    expect((await body(password)).twoFactorRedirect).toBe(true);
+    expect(state.limitedUserId).toBeUndefined();
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(4);
+
+    const code = await authRequestState.run(state, () =>
+      fifth.fetch('/two-factor/verify-totp', { body: { code: freshCode(secret) } }),
+    );
+    expect(code.status).toBe(403);
+    expect((await body(code)).code).toBe('SESSION_LIMIT_REACHED');
+    expect(state.limitedUserId).toBe(userId(ctx, email));
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(4);
+  });
+});
+
+describe('two-factor going on ends older sessions', () => {
+  it('signs out every other device (they signed in with the password alone) and keeps this one', async () => {
+    const ctx = await setup();
+    const email = await register(ctx);
+    const other = new Device(ctx.auth);
+    expect((await other.signIn(email)).status).toBe(200);
+    const device = new Device(ctx.auth);
+    expect((await device.signIn(email)).status).toBe(200);
+    const enabled = await body(await device.fetch('/two-factor/enable', { body: { password: PASSWORD } }));
+    // Before the code is checked, nothing changes.
+    expect(await ctx.auth.api.getSession({ headers: other.headers })).not.toBeNull();
+    const secret = secretFromUri(enabled.totpURI as string);
+    expect((await device.fetch('/two-factor/verify-totp', { body: { code: totpCode(secret) } })).status).toBe(
+      200,
+    );
+    expect(await ctx.auth.api.getSession({ headers: other.headers })).toBeNull();
+    expect((await ctx.auth.api.getSession({ headers: device.headers }))?.user.email).toBe(email);
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM session')).toBe(1);
+  });
+});
+
+describe('password checks of a signed-in person', () => {
+  it('count wrong passwords per account and refuse even the right one once locked', async () => {
+    const ctx = await setup();
+    const email = await register(ctx);
+    const device = new Device(ctx.auth);
+    await device.signIn(email);
+    for (let i = 0; i < 10; i++) {
+      const wrong = await device.fetch('/change-password', {
+        body: { currentPassword: `wrong guess ${i} xx`, newPassword: NEW_PASSWORD },
+      });
+      expect((await body(wrong)).code).toBe('INVALID_PASSWORD');
+    }
+    for (const [path, request] of [
+      ['/change-password', { currentPassword: PASSWORD, newPassword: NEW_PASSWORD }],
+      ['/two-factor/enable', { password: PASSWORD }],
+    ] as const) {
+      const locked = await device.fetch(path, { body: request });
+      expect(locked.status).toBe(429);
+      expect((await body(locked)).code).toBe('TOO_MANY_ATTEMPTS');
+    }
+    expect(count(ctx, 'SELECT COUNT(*) AS n FROM twoFactor')).toBe(0);
+  });
+
+  it('a new password always signs out the other devices, even when the browser asks not to', async () => {
+    const ctx = await setup();
+    const email = await register(ctx);
+    const other = new Device(ctx.auth);
+    await other.signIn(email);
+    const device = new Device(ctx.auth);
+    await device.signIn(email);
+    const changed = await device.fetch('/change-password', {
+      body: { currentPassword: PASSWORD, newPassword: NEW_PASSWORD, revokeOtherSessions: false },
+    });
+    expect(changed.status).toBe(200);
+    expect(await ctx.auth.api.getSession({ headers: other.headers })).toBeNull();
+    expect((await ctx.auth.api.getSession({ headers: device.headers }))?.user.email).toBe(email);
   });
 });
 

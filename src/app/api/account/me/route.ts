@@ -4,6 +4,8 @@ import { getAnonymousSubject, resolveSubject } from '@/services/api/subject';
 import { getAuth, getAuthStatus } from '@/services/auth/instance';
 import { readSession, readSessionWithCookies } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
+import { readJsonBody } from '@/services/auth/handler';
+import { aiAllowance } from '@/services/admin/enforce';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,12 +23,18 @@ export const GET = apiRoute('account/me', async (request) => {
   const headers = new Headers(NO_STORE);
   // A session that was just refreshed comes with a renewed cookie.
   for (const cookie of responseHeaders?.getSetCookie() ?? []) headers.append('set-cookie', cookie);
+  const subject = await resolveSubject(request);
   return Response.json(
     {
       configured: true,
       user: session ? { name: session.user.name, email: session.user.email } : null,
-      plan: (await resolveSubject(request)).planId,
-      ...(session ? { preferences: session.user.preferences } : {}),
+      plan: subject.planId,
+      ...(session
+        ? {
+            preferences: session.user.preferences,
+            aiAllowance: await aiAllowance(subject, session.user.id),
+          }
+        : {}),
     },
     { headers },
   );
@@ -40,7 +48,7 @@ export const PATCH = apiRoute('account/me', async (request) => {
   assertSameOrigin(request);
   const session = await readSession(request.headers);
   if (!session) throw new ApiError('UNAUTHORIZED', 'api.signInToChange');
-  const body = (await request.json().catch(() => null)) as { locale?: unknown; theme?: unknown } | null;
+  const body = (await readJsonBody(request)) as { locale?: unknown; theme?: unknown } | null;
   const update: { locale?: string; theme?: string } = {};
   if (body && 'locale' in body) {
     if (!isLocale(body.locale)) throw new ApiError('BAD_REQUEST', 'api.invalidOptions');

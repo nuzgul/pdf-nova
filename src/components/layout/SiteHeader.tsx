@@ -51,14 +51,14 @@ export async function SiteHeader({ showSearch = false }: { showSearch?: boolean 
             {items.dashboard}
           </Link>
           <Link
-            href="/tools"
+            href="/pricing"
             className={buttonClasses({
               size: 'sm',
-              // Phones: room goes to the full logo; the menu drawer and the hero link to the tools.
-              className: 'px-4 text-label-md font-medium whitespace-nowrap shadow-sm max-sm:hidden',
+              // Phones: room goes to the full logo; Pricing stays in the menu drawer.
+              className: 'premium-cta px-4 text-label-md font-medium whitespace-nowrap max-sm:hidden',
             })}
           >
-            {fmt(m.nav.tryBrand, { brand: siteConfig.name })}
+            {m.nav.tryPremium}
           </Link>
           <AccountMenu className="hidden sm:block" />
           <MobileNavDrawer

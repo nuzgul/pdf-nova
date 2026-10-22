@@ -7,6 +7,7 @@ import { authPageContext } from '@/features/account/page-helpers';
 import { SignUpForm } from '@/features/account/SignUpForm';
 import { localizePath } from '@/i18n/config';
 import { getT } from '@/i18n/server';
+import { captchaSiteKey } from '@/services/security/turnstile';
 import { buildMetadata } from '@/lib/seo/metadata';
 
 // Read per request: which sign-in methods exist and who is signed in are not known at build time.
@@ -60,7 +61,12 @@ export default async function SignUpPage({
           </>
         }
       >
-        <SignUpForm providers={info.providers} next={next} canSendEmail={info.canSendEmail} />
+        <SignUpForm
+          providers={info.providers}
+          next={next}
+          canSendEmail={info.canSendEmail}
+          captchaSiteKey={captchaSiteKey()}
+        />
       </AuthCard>
     </AccountMessages>
   );

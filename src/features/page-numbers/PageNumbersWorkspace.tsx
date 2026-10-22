@@ -103,7 +103,8 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
   const [headerLeft, setHeaderLeft] = useState('');
   const [headerRight, setHeaderRight] = useState('');
   const [page, setPage] = useState(0);
-  const [advanced, setAdvanced] = useState(false);
+  const headerFooterTool = slug === 'add-header-footer';
+  const [advanced, setAdvanced] = useState(headerFooterTool);
   const previewArea = useRef<HTMLDivElement>(null);
   const [settings, setSettings] = useState<HeaderFooterSettings>(() => ({
     zones: emptyZones(),
@@ -187,7 +188,10 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
             ],
           });
       const checksum = await sha256Hex(out);
-      const f = { name: outputName(`${baseName(file.file.name)}_numbered`, 'pdf'), blob: pdfBlob(out) };
+      const f = {
+        name: outputName(`${baseName(file.file.name)}${advanced ? '_header_footer' : '_numbered'}`, 'pdf'),
+        blob: pdfBlob(out),
+      };
       if (!signal.aborted) {
         await commitActiveDocument(new File([f.blob], f.name, { type: 'application/pdf' }), slug);
         if (!continueOnly) downloadBlob(f.blob, f.name);
@@ -240,7 +244,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
         if (file) setChanged(true);
       }}
     >
-      <div className="mb-3 flex gap-2">
+      <div className={cn('mb-3 flex gap-2', headerFooterTool && 'hidden')}>
         <button
           type="button"
           aria-pressed={!advanced}

@@ -81,6 +81,3 @@ export function priceMatches(
     (product.interval === null ? price.recurring === null : price.recurring?.interval === product.interval)
   );
 }
-
-export const formatAmount = (cents: number, currency: string) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);

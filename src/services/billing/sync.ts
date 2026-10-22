@@ -70,7 +70,7 @@ function resolveUser(
   return null;
 }
 
-async function syncSubscription(deps: BillingDeps, subscriptionId: string): Promise<string> {
+export async function syncSubscription(deps: BillingDeps, subscriptionId: string): Promise<string> {
   const { db, stripe } = deps;
   const sub = await stripe.subscriptions.retrieve(subscriptionId);
   const customerId = id(sub.customer)!;
@@ -83,12 +83,12 @@ async function syncSubscription(deps: BillingDeps, subscriptionId: string): Prom
     .get(sub.id) as { status: string; cancel_at_period_end: number } | undefined;
   db.prepare(
     `INSERT INTO billing_subscription (id, user_id, stripe_customer_id, product, price_id, status, amount, currency,
-       current_period_end, cancel_at_period_end, canceled_at, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       current_period_end, cancel_at_period_end, canceled_at, created_at, updated_at, livemode)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, product = excluded.product, price_id = excluded.price_id,
        status = excluded.status, amount = excluded.amount, currency = excluded.currency,
        current_period_end = excluded.current_period_end, cancel_at_period_end = excluded.cancel_at_period_end,
-       canceled_at = excluded.canceled_at, updated_at = excluded.updated_at`,
+       canceled_at = excluded.canceled_at, updated_at = excluded.updated_at, livemode = excluded.livemode`,
   ).run(
     sub.id,
     userId,
@@ -103,6 +103,7 @@ async function syncSubscription(deps: BillingDeps, subscriptionId: string): Prom
     sub.canceled_at ? sub.canceled_at * 1000 : null,
     sub.created * 1000,
     now(),
+    sub.livemode ? 1 : 0,
   );
   if (!userId) return `stored: subscription ${sub.id} (no account linked)`;
   const entitled = (s?: string) => (ENTITLED_SUBSCRIPTION_STATUSES as readonly string[]).includes(s ?? '');
@@ -330,6 +331,27 @@ export function alreadyProcessed(db: DatabaseSync, eventId: string): boolean {
   return Boolean(
     db.prepare("SELECT 1 FROM billing_event WHERE id = ? AND result NOT LIKE 'error%'").get(eventId),
   );
+}
+
+/** A delivery stuck in 'processing' this long (crashed mid-way) may be claimed again. */
+const CLAIM_STALE_MS = 5 * 60_000;
+
+/**
+ * Atomically claims an event for processing: true for exactly one of several simultaneous deliveries of the same
+ * id (Stripe may send one twice), false when it is done or another delivery is working on it. Failed events
+ * (result 'error…') and stale claims can be claimed again, so Stripe's retries still get through.
+ */
+export function claimEvent(db: DatabaseSync, event: Stripe.Event): boolean {
+  const at = now();
+  const { changes } = db
+    .prepare(
+      `INSERT INTO billing_event (id, type, created, processed_at, result) VALUES (?, ?, ?, ?, 'processing')
+       ON CONFLICT(id) DO UPDATE SET processed_at = excluded.processed_at, result = 'processing'
+       WHERE billing_event.result LIKE 'error%'
+          OR (billing_event.result = 'processing' AND billing_event.processed_at < ?)`,
+    )
+    .run(event.id, event.type, event.created * 1000, at, at - CLAIM_STALE_MS);
+  return Number(changes) > 0;
 }
 
 export function recordEvent(db: DatabaseSync, event: Stripe.Event, result: string): void {

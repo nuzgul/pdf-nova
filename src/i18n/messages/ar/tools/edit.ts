@@ -13,9 +13,9 @@ const tools: ToolDictionary['tools'] = {
     // Open Editor
     cta: 'فتح المحرر',
     seo: {
-      // Online PDF Editor — Annotate, Add Text & Sign
+      // Free Online PDF Editor — Edit PDF, Add Text & Sign
       title: 'محرر PDF عبر الإنترنت — تعليقات ونصوص وتوقيع',
-      // A full PDF editor in your browser: add text, images, shapes, highlights, comments, links and signatures. Page thumbnails, zoom and undo — nothing to install.
+      // Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.
       description:
         'محرر PDF كامل في متصفحك: أضف نصوصًا وصورًا وأشكالًا وتمييزًا وتعليقات وروابط وتوقيعات. مصغّرات للصفحات وتكبير وتراجع — دون تثبيت أي برنامج.',
       // Online PDF Editor
@@ -64,6 +64,12 @@ const tools: ToolDictionary['tools'] = {
         q: 'هل يمكنني تحرير النص الموجود في ملف PDF؟',
         // Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.
         a: 'نعم. انقر على نص لتحرير فقرته بالكامل. يستخدم نصك الجديد خط ملف PDF نفسه إذا كان يتضمن كل الأحرف، وإلا فخطًا مطابقًا أو أقرب خط متاح (ويذكر المحرر أيهما). عند الحفظ يُزال النص الأصلي من الصفحة؛ وحيثما لا يكون ذلك آمنًا (مثل النص داخل عنصر صفحة مشترك) يُغطَّى بدلًا من ذلك ويبقى في الملف تحته، ويخبرك المحرر بذلك.',
+      },
+      {
+        // Is PDF Editor free?
+        q: 'هل محرر PDF مجاني؟',
+        // Yes. PDF Editor is free to use without an account and does not add a watermark to your file.
+        a: 'نعم. محرر PDF مجاني للاستخدام دون حساب ولا يضيف أي علامة مائية إلى ملفك.',
       },
     ],
   },
@@ -250,6 +256,74 @@ const tools: ToolDictionary['tools'] = {
         q: 'هل يمكنني بدء الترقيم من صفحة غير الأولى؟',
         // Yes. Choose the first page to number and the number to start counting from — useful when a document has a cover or table of contents.
         a: 'نعم. اختر أول صفحة تريد ترقيمها والرقم الذي يبدأ منه العد — وهذا مفيد عندما يتضمن المستند غلافًا أو جدول محتويات.',
+      },
+    ],
+  },
+  'add-header-footer': {
+    // Add Header & Footer
+    name: 'إضافة رأس وتذييل',
+    // Add headers and footers with text, page numbers, dates or a logo.
+    summary: 'أضف رؤوسًا وتذييلات تتضمن نصًا أو أرقام صفحات أو تواريخ أو شعارًا.',
+    // Add Header & Footer
+    cta: 'إضافة رأس وتذييل',
+    seo: {
+      // Add Header and Footer to PDF — Free & Private
+      title: 'إضافة رأس وتذييل إلى PDF — مجانًا وبخصوصية',
+      // Add headers and footers to a PDF: text, page numbers, title, date, file name or a logo in six positions. Skip the first page or pick a page range. Free.
+      description:
+        'أضف رأسًا وتذييلًا إلى ملف PDF: نص أو أرقام صفحات أو عنوان أو تاريخ أو اسم الملف أو شعار في ستة مواضع. تخطَّ الصفحة الأولى أو اختر نطاق صفحات. مجانًا.',
+      // Add a Header and Footer to a PDF
+      h1: 'إضافة رأس وتذييل إلى ملف PDF',
+      // Put a title, company name, confidentiality notice, date or logo at the top or bottom of every page. Choose left, centre or right, a different first page, and which pages get it.
+      intro:
+        'ضع عنوانًا أو اسم شركة أو تنبيه سرية أو تاريخًا أو شعارًا أعلى كل صفحة أو أسفلها. اختر اليسار أو الوسط أو اليمين، وصفحة أولى مختلفة، والصفحات التي تحصل عليه.',
+    },
+    howTo: [
+      // Open the PDF you want to add a header or footer to.
+      'افتح ملف PDF الذي تريد إضافة رأس أو تذييل إليه.',
+      // Fill the header and footer zones with text, page numbers, the date or a logo, or start from a preset.
+      'املأ مناطق الرأس والتذييل بنص أو أرقام الصفحات أو التاريخ أو شعار، أو ابدأ من قالب جاهز.',
+      // Select “Apply header & footer” and download the result.
+      'اختر «تطبيق الرأس والتذييل» ونزّل النتيجة.',
+    ],
+    benefits: [
+      {
+        // Files stay on your device
+        title: 'تبقى الملفات على جهازك',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: 'تتم المعالجة في متصفحك. لا يتم رفع مستندك إلى أي خادم أبدًا، لذا لا يوجد ما يلزم حذفه بعد ذلك.',
+      },
+      {
+        // Six zones, full control
+        title: 'ست مناطق وتحكم كامل',
+        // Left, centre and right in the header and footer, each with its own text, font, size and colour, plus a different first page and page ranges.
+        body: 'اليسار والوسط واليمين في الرأس والتذييل، لكل منها نصه وخطه وحجمه ولونه، إضافة إلى صفحة أولى مختلفة ونطاقات صفحات.',
+      },
+      {
+        // No sign-up, no watermark
+        title: 'بلا تسجيل وبلا علامة مائية',
+        // Open the page and start working. Results are clean PDFs with no branding added.
+        body: 'افتح الصفحة وابدأ العمل. النتائج ملفات PDF نظيفة بلا أي علامة تجارية مضافة.',
+      },
+    ],
+    faqs: [
+      {
+        // Is Add Header & Footer free?
+        q: 'هل أداة إضافة رأس وتذييل مجانية؟',
+        // Yes. Add Header & Footer is free to use without an account and does not add a watermark to your file.
+        a: 'نعم. أداة إضافة رأس وتذييل مجانية دون حساب ولا تضيف أي علامة مائية إلى ملفك.',
+      },
+      {
+        // Are my files uploaded anywhere?
+        q: 'هل يتم رفع ملفاتي إلى أي مكان؟',
+        // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
+        a: 'لا. تعمل هذه الأداة بالكامل داخل متصفح الويب باستخدام JavaScript وWeb Workers. يُقرأ الملف من جهازك ويُعالَج في الذاكرة ويُحفَظ على جهازك مرة أخرى.',
+      },
+      {
+        // Can I leave the cover page without a header?
+        q: 'هل يمكنني ترك صفحة الغلاف بلا رأس؟',
+        // Yes. Turn on a different first page and leave its zones empty, or choose a page range so only some pages get the header and footer.
+        a: 'نعم. فعّل صفحة أولى مختلفة واترك مناطقها فارغة، أو اختر نطاق صفحات حتى تحصل بعض الصفحات فقط على الرأس والتذييل.',
       },
     ],
   },

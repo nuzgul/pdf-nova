@@ -5,7 +5,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { getServerEnv } from '@/lib/env';
 import { aiEngineInfo } from '@/services/ai/provider';
 import { getPublicAuthInfo } from '@/services/auth/instance';
-import { isBillingConfigured } from '@/services/billing';
+import { billingMode, isBillingConfigured } from '@/services/billing';
 
 /**
  * Real checks for the System Health page. Each check reports what it actually measured; a service that is not
@@ -15,8 +15,7 @@ import { isBillingConfigured } from '@/services/billing';
  */
 export type CheckState = 'ok' | 'degraded' | 'down' | 'not-configured';
 
-type CheckId =
-  'db' | 'auth' | 'aiGroq' | 'aiAnthropic' | 'ai' | 'gotenberg' | 'processing' | 'billing' | 'jobs';
+type CheckId = 'db' | 'auth' | 'aiGroq' | 'aiAnthropic' | 'ai' | 'gotenberg' | 'billing' | 'jobs';
 
 type DetailKey =
   | 'httpStatus'
@@ -29,9 +28,9 @@ type DetailKey =
   | 'authNotSet'
   | 'noAiKey'
   | 'gotenbergNotSet'
-  | 'processingConfigured'
-  | 'processingNotSet'
-  | 'billingNotBuilt'
+  | 'billingTest'
+  | 'billingLive'
+  | 'billingNotSet'
   | 'jobsSummary'
   | 'jobsNone';
 
@@ -130,15 +129,16 @@ export async function runHealthChecks(
     checks.push(await timed('gotenberg', `${env.GOTENBERG_URL.replace(/\/$/, '')}/health`));
   else checks.push({ id: 'gotenberg', state: 'not-configured', detail: { key: 'gotenbergNotSet' } });
 
-  checks.push(
-    env.PROCESSING_SERVICE_URL
-      ? { id: 'processing', state: 'ok', detail: { key: 'processingConfigured' } }
-      : { id: 'processing', state: 'not-configured', detail: { key: 'processingNotSet' } },
-  );
   checks.push({
     id: 'billing',
     state: isBillingConfigured() ? 'ok' : 'not-configured',
-    detail: { key: 'billingNotBuilt' },
+    detail: {
+      key: !isBillingConfigured()
+        ? 'billingNotSet'
+        : billingMode() === 'live'
+          ? 'billingLive'
+          : 'billingTest',
+    },
   });
 
   // Server work errors in the last 24 h (usage_event), as an error rate.

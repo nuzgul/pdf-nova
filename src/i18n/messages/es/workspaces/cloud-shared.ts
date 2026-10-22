@@ -20,12 +20,16 @@ const cloudShared: DeepPartial<WorkspaceMessages['cloud-shared']> = {
     required: 'Esta herramienta forma parte del plan {plan}.',
   },
   // {size} • uploaded only when you start
+  allowance: {
+    used: 'Asignación de IA: {percent} % usado este mes · se renueva el {date}',
+    usedUp: 'La asignación de IA de este mes se ha agotado · se renueva el {date}',
+  },
   fileSummary: '{size} • solo se sube cuando usted empieza',
   rejected: {
     // This file type is not supported by this tool.
     type: 'Esta herramienta no admite este tipo de archivo.',
     // Files up to {max} MB are supported.
-    size: 'Se admiten archivos de hasta {max} MB.',
+    size: 'Se admiten archivos de hasta {max} MB. Comprime o divide primero el archivo y vuelve a intentarlo.',
   },
   // Checksum computed on this device for the file you received.
   checksumNote: 'Suma de comprobación calculada en este dispositivo para el archivo que ha recibido.',
