@@ -106,7 +106,7 @@ const doc: LegalDoc = {
   intro: (
     <p>
       Sie können Ihr PDF NOVA-Konto und seine Daten jederzeit löschen, über die App oder per E-Mail. Die PDF
-      NOVA-App wird von Innova Mobile &amp; Web (Frankreich) herausgegeben; bei Fragen kontaktieren Sie <Mail />.
+      NOVA-App wird von einem einzelnen Entwickler herausgegeben; bei Fragen kontaktieren Sie <Mail />.
     </p>
   ),
   sections,

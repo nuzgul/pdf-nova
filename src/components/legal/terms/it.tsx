@@ -8,7 +8,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Queste condizioni si applicano all’app Android PDF NOVA e al sito pdf-nova.com (insieme, «PDF NOVA»),
-        pubblicati da Innova Mobile &amp; Web, con sede in Francia («noi»). Usando PDF NOVA accetti queste
+        pubblicati da uno sviluppatore individuale con sede in Francia («noi»). Usando PDF NOVA accetti queste
         condizioni e la nostra <Link href="/privacy">Informativa sulla privacy</Link>. Se non le accetti, non
         usare PDF NOVA.
       </p>

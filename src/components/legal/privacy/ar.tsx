@@ -9,7 +9,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          يُنشر {siteConfig.name} بواسطة Innova Mobile &amp; Web ومقرّها في فرنسا («نحن»). تغطي هذه السياسة{' '}
+          يُنشر {siteConfig.name} بواسطة مطوّر فرد مقيم في فرنسا («نحن»). تغطي هذه السياسة{' '}
           <strong>تطبيق PDF NOVA لنظام Android</strong> (اسم الحزمة <code>com.pdfnova.app</code>) والموقع{' '}
           <strong>pdf-nova.com</strong>. نحن المسؤول عن معالجة البيانات الشخصية الموضّحة هنا.
         </p>

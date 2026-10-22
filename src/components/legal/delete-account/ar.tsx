@@ -98,7 +98,7 @@ const doc: LegalDoc = {
   intro: (
     <p>
       يمكنك حذف حسابك في PDF NOVA وبياناته في أي وقت، من التطبيق أو بالبريد الإلكتروني. تطبيق PDF NOVA ينشره
-      Innova Mobile &amp; Web (فرنسا)؛ راسل <Mail /> لأي سؤال.
+      مطوّر فرد؛ راسل <Mail /> لأي سؤال.
     </p>
   ),
   sections,

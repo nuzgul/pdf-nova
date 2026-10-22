@@ -9,7 +9,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          {siteConfig.name} est édité par Innova Mobile &amp; Web, établi en France («&nbsp;nous&nbsp;»).
+          {siteConfig.name} est édité par un développeur indépendant établi en France («&nbsp;nous&nbsp;»).
           Cette politique couvre l’<strong>application Android PDF NOVA</strong> (package{' '}
           <code>com.pdfnova.app</code>) et le site web <strong>pdf-nova.com</strong>. Nous sommes le
           responsable du traitement des données personnelles décrites ici.
