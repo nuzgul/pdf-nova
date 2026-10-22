@@ -127,6 +127,65 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'web-purchases',
+    title: 'Kaufen auf pdf-nova.com',
+    body: (
+      <>
+        <p>
+          Auf der Website werden PDF NOVA Pro, Pro Lifetime und Enterprise von uns verkauft. Zahlungen werden
+          von Stripe abgewickelt; wir sehen oder speichern Ihre Kartendaten nie. Sie benötigen ein Konto mit
+          bestätigter E-Mail-Adresse. Preis, Währung und etwaige Steuern werden auf der Seite{' '}
+          <Link href="/pricing">Preise</Link> und vor der Zahlung erneut auf der Zahlungsseite angezeigt.
+        </p>
+        <ul>
+          <li>
+            <strong>Monatspläne</strong> (Pro, Enterprise) verlängern sich jeden Monat automatisch und werden
+            Ihrem Zahlungsmittel belastet, bis Sie kündigen. Sie können jederzeit unter Konto &rarr;
+            Abrechnung verwalten kündigen; Ihr Plan bleibt bis zum Ende des bereits bezahlten Monats aktiv,
+            und der Rest dieses Monats wird nicht erstattet. Dort können Sie auch zwischen Pro und Enterprise
+            wechseln.
+          </li>
+          <li>
+            Schlägt eine Verlängerungszahlung fehl, versucht Stripe sie für kurze Zeit erneut, und Ihr Plan
+            bleibt in dieser Zeit aktiv. Schlägt sie weiterhin fehl, endet das Abonnement und Ihr Konto
+            wechselt zurück zum kostenlosen Plan.
+          </li>
+          <li>
+            <strong>Lifetime</strong> ist eine Einmalzahlung, die Pro auf pdf-nova.com für Ihr Konto
+            freischaltet, solange PDF NOVA Pro angeboten wird. Sie ist persönlich und nicht übertragbar.
+          </li>
+          <li>
+            Wenn wir den Preis eines Monatsplans ändern, informieren wir Sie mindestens 30 Tage vor Geltung
+            des neuen Preises per E-Mail, und Sie können vorher kündigen.
+          </li>
+        </ul>
+        <p>
+          <strong>Widerrufsrecht (Verbraucher in der EU und im Vereinigten Königreich).</strong> Normalerweise
+          haben Sie 14 Tage Zeit, einen Kauf zu widerrufen. Da PDF NOVA sofort online bereitgestellt wird,
+          bittet Sie die Zahlungsseite, den sofortigen Beginn zu verlangen:
+        </p>
+        <ul>
+          <li>
+            bei einem <strong>Monatsplan</strong> können Sie trotzdem innerhalb von 14 Tagen nach Ihrer ersten
+            Zahlung durch eine Nachricht an uns widerrufen; wir erstatten Ihnen den Betrag innerhalb von 14
+            Tagen, abzüglich des bereits genutzten Teils des Monats;
+          </li>
+          <li>
+            bei <strong>Lifetime</strong> stimmen Sie ausdrücklich zu, dass der Zugang sofort beginnt, und
+            bestätigen, dass Sie Ihr Widerrufsrecht mit Beginn des Zugangs verlieren.
+          </li>
+        </ul>
+        <p>
+          Eine vollständig erstattete oder zurückgebuchte Zahlung (Chargeback) kann den damit bezahlten Zugang
+          beenden. Außerhalb dieser Fälle sind Zahlungen nicht erstattungsfähig, sofern das Gesetz nichts
+          anderes verlangt; wenn etwas nicht wie beschrieben funktioniert, kontaktieren Sie uns zuerst, und
+          wir versuchen, es zu beheben oder Ihnen den Betrag zu erstatten. Quittungen und Rechnungen werden
+          per E-Mail gesendet und sind unter Konto &rarr; Abrechnung verwalten verfügbar.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'ads',
     title: 'Werbung und Belohnungen',
     body: (
@@ -224,8 +283,9 @@ const sections: LegalSection[] = [
         Sie können PDF NOVA jederzeit nicht mehr nutzen, indem Sie die App deinstallieren und Ihr Konto
         löschen. Wir können den Zugang sperren oder beenden, wenn Sie schwer oder wiederholt gegen diese
         Bedingungen verstoßen oder wenn wir PDF NOVA nicht mehr anbieten; in diesem Fall kündigen wir, wo
-        möglich, mit angemessener Frist an. Bezahlte Abonnements werden dann nach der
-        Google-Play-Erstattungsrichtlinie behandelt.
+        möglich, mit angemessener Frist an. App-Abonnements werden dann nach der
+        Google-Play-Erstattungsrichtlinie behandelt; wenn wir PDF NOVA Pro auf der Website nicht mehr
+        anbieten, erstatten wir den ungenutzten Teil eines bereits bezahlten Monatsplans.
       </p>
     ),
   },
