@@ -2272,3 +2272,12 @@ Branch `claude/website-cleanup-optimization-b049f5`. Details: docs/HANDOFF.md to
 Phones now show the full "PDF NOVA" wordmark instead of the folded-pages symbol (site header + tool workspace).
 To make room, the home header's "Try Premium" button hides on phones (Pricing is in the menu drawer) and the
 "Dashboard" link shows from 1024px (it is in the menu drawer below that). Live 2026-10-22.
+
+## 2026-10-22 — Finish the Stripe configuration
+
+> "so finish the configuration os stripe as u see fit and teell me whats missing and what u need from me ?"
+> then: "I set the Terms URL in Stripe and approve the English Terms text. Translate it to the other 5 languages,
+> run the full tests and get it ready to deploy."
+
+Branch `claude/stripe-configuration-setup-fb094f`: required EU consent checkbox on Stripe Checkout + Terms section
+"Buying on pdf-nova.com" in 6 languages. Details: docs/BILLING.md "Before live payments", docs/HANDOFF.md top.

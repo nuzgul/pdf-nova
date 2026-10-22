@@ -100,9 +100,9 @@ sent to the browser.
   the 14-day withdrawal right (monthly: pay only the days used; Lifetime: right lost once access starts). It links
   to `/<lang>/terms#web-purchases`. **Stripe refuses every Checkout Session until a Terms of Service URL is set in
   Stripe → Settings → Business → Public details** (`https://pdf-nova.com/terms`) — set it before deploying this.
-- **Terms text (draft, English only):** new section "Buying on pdf-nova.com" (`id="web-purchases"`) in
-  `src/components/legal/terms/en.tsx` + one sentence in "Ending the agreement". Owner must approve it (ideally
-  checked by a lawyer); then translate to fr/es/de/it/ar, bump `LEGAL_UPDATED` in `LegalDocument.tsx`, deploy.
+- **Terms text (owner-approved 2026-10-22):** section "Buying on pdf-nova.com" (`id="web-purchases"`) in all 6
+  `src/components/legal/terms/*.tsx` + one sentence in "Ending the agreement"; `LEGAL_UPDATED` = 2026-10-22. The owner
+  set the Terms of Service URL in Stripe (Public details) the same day.
 - **Receipts:** the Terms say receipts are emailed → turn on Stripe → Settings → Emails → "Successful payments" and
   "Refunds" (also the durable-medium confirmation EU law wants for the Lifetime withdrawal waiver).
 - Withdrawal refunds: Admin refund is full-amount only; a pro-rata refund (monthly plan withdrawn within 14 days)
