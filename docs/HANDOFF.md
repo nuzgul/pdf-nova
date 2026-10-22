@@ -1,5 +1,23 @@
 # Handoff — PDF NOVA web
 
+
+## ▶ 2026-10-22 (Paris): MOBILE FULL LOGO — LIVE (`7be39f5`)
+
+Owner: "in mobile version, keep logo full not just logo". Phones show the full PDF NOVA wordmark (`BrandLogo` 24px in
+SiteHeader, 22px in AppShell) instead of the folded-pages symbol; `BrandSymbol` removed (`mark.webp` kept, unused).
+SiteHeader: "Try Premium" button `max-sm:hidden` (Pricing stays in the menu drawer), Dashboard link `lg:inline-flex`
+(fixes the search overlapping the logo at 640-1000px), logo link `shrink-0`. home-design e2e: h1 now starts with the
+brand (SEO), so it asserts the slogan with `toContainText`.
+Checks: typecheck, lint, knip clean; unit 1187/1188 (pdf-fonts timeout under load, passes alone); build OK;
+home-design e2e 2/2; live / /fr /tools /merge-pdf /pricing /api/health 200; header at 360px on live: no overlap, no
+page overflow. Backups: image `pdf-nova-app:before-mobilelogo-20261022-141327`, code
+`/root/pdf-nova-code-before-mobilelogo-20261022-141327.tgz`, DB `/root/auth-before-mobilelogo-20261022-141327.sqlite`.
+Rollback: `sudo docker tag pdf-nova-app:before-mobilelogo-20261022-141327 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app`.
+Open: 4 `before-*` images on the server (rule: keep 3) — `docker rmi pdf-nova-app:before-darkvideo-20261019-154212`
+was blocked by the auto-mode classifier; needs the owner's OK. Disk 45%.
+
+**When the owner says proceed:** nothing left here except that image cleanup.
 ## ▶ 2026-10-22 (Paris): app-ads.txt → pub-5253905403745879 — LIVE (`7c8fb7d`)
 
 Owner: AdMob moved from mobilenweb (pub-3889070640803851, rejected) to hanoonlabs, which shares the website AdSense

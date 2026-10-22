@@ -2271,4 +2271,4 @@ Branch `claude/website-cleanup-optimization-b049f5`. Details: docs/HANDOFF.md to
 
 Phones now show the full "PDF NOVA" wordmark instead of the folded-pages symbol (site header + tool workspace).
 To make room, the home header's "Try Premium" button hides on phones (Pricing is in the menu drawer) and the
-"Dashboard" link shows from 1024px (it is in the menu drawer below that). Not deployed yet.
+"Dashboard" link shows from 1024px (it is in the menu drawer below that). Live 2026-10-22.
