@@ -1,7 +1,7 @@
 # Handoff — PDF NOVA web
 
 
-## ▶ 2026-10-22 (Paris): STRIPE — EU CHECKOUT CONSENT + TERMS IN 6 LANGUAGES — READY TO DEPLOY (not live)
+## ▶ 2026-10-22 (Paris): STRIPE — EU CHECKOUT CONSENT + TERMS IN 6 LANGUAGES — LIVE (`0e5aac9`)
 
 Owner: "finish the configuration of stripe as u see fit", then approved the English Terms text and set the Terms of
 Service URL in Stripe → Public details. Branch `claude/stripe-configuration-setup-fb094f` = live branch `c08aa7b` +
@@ -15,12 +15,23 @@ run); build OK; e2e billing-ui, billing-webhook, seo, home-design, i18n 15 pass 
 (i18n.spec:48 hreflang base URL, pre-existing); built /terms in all 6 languages show the section and the new date.
 Not tested: a real Checkout page with the checkbox (needs the owner's admin sandbox checkout after deploy).
 
-**When the owner says proceed (deploy):** fast-forward `claude/inspiring-galileo-9g9wm8` to this branch, push, then
-the usual deploy (git fetch + check other sessions, backups: image/code/DB, `git archive HEAD | ssh … tar -x`,
-detached `up -d --build`, wait for EXIT, live checks: /terms + /fr/terms show `web-purchases`, webhook unsigned 400,
-checkout signed-out 401). Then owner: Admin → Subscriptions & billing → Sandbox checkout (card 4242…, owner types it)
-and confirm the consent checkbox shows and is required; Stripe activation (business, ID, IBAN, descriptor);
-receipts on (Settings → Emails); live key + re-run stripe-setup.mjs (BILLING.md "Owner setup" step 6).
+**LIVE 2026-10-22 ~16:00 UTC** (owner: "deploy it with the usual backups"): live branch fast-forwarded to `0e5aac9`.
+Backups: image `pdf-nova-app:before-stripeconsent-20261022-154954`, code
+`/root/pdf-nova-code-before-stripeconsent-20261022-154954.tgz`, DB `/root/auth-before-stripeconsent-20261022-154954.sqlite`.
+Build EXIT=0, container healthy, no errors in the log. Live: / /fr /pricing /merge-pdf /api/health 200; /terms in all
+6 languages show `web-purchases` + "22 October 2026"; webhook unsigned 400; checkout signed-out 401; public pricing
+still "launching soon" (test key). Rollback: `sudo docker tag pdf-nova-app:before-stripeconsent-20261022-154954
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no data change).
+Upload gotcha: backgrounding the `ssh … tar -x < archive` command (`… & echo started`) closes the session mid-read
+→ partial extraction. Upload in the foreground, check with `tar -dzf - < archive` (diff mode), then start the build
+in a separate ssh call.
+Open: 5 `before-*` images on the server (rule: keep 3) — removing `before-darkvideo-20261019-154212` and
+`before-cleanup-20261020-145546` needs the owner's OK.
+
+**When the owner says proceed:** owner runs Admin → Subscriptions & billing → Sandbox checkout (card 4242…, owner
+types it) and confirms the consent checkbox shows and is required; Stripe activation (business, ID, IBAN,
+descriptor); receipts on (Settings → Emails); live key + re-run stripe-setup.mjs (BILLING.md "Owner setup" step 6);
+OK to delete the 2 oldest rollback images.
 
 ## ▶ 2026-10-22 (Paris): MOBILE FULL LOGO — LIVE (`7be39f5`)
 
