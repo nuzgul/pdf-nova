@@ -2281,3 +2281,12 @@ To make room, the home header's "Try Premium" button hides on phones (Pricing is
 
 Branch `claude/stripe-configuration-setup-fb094f`: required EU consent checkbox on Stripe Checkout + Terms section
 "Buying on pdf-nova.com" in 6 languages. Details: docs/BILLING.md "Before live payments", docs/HANDOFF.md top.
+
+## 2026-10-25 — Full application audit (architecture, security, APIs, build, production readiness)
+
+> "FULL APPLICATION AUDIT — ARCHITECTURE, SECURITY, APIS, FEATURES, BUILD & PRODUCTION READINESS … I want the best
+> practical solution for this specific application, not the most complicated one." (long brief: evidence-based audit,
+> report in the docs folder, then reversible low-risk fixes after a checkpoint; no production changes or releases.)
+
+Branch `claude/full-application-audit-8f7752`: report `docs/APP_AUDIT_REPORT.md`; Next 16.3.8 → 16.4.3 and patched
+nodemailer/zod (npm audit), audit fixes I1, L1, L2, N1, N2, N4 and a provider timeout. Not deployed.

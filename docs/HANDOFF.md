@@ -1,5 +1,28 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-25 (Paris): FULL APPLICATION AUDIT + SECURITY UPDATE — ON BRANCH, NOT DEPLOYED
+
+Owner asked for a full architecture/security/API/build/production-readiness audit. Report: **`docs/APP_AUDIT_REPORT.md`**
+(builds on docs/audit/2026-10-18-…). Branch `claude/full-application-audit-8f7752` = live `c2933a3` + these changes:
+- **Next 16.3.8 → 16.4.3** (npm audit: 1 critical + 2 high in 16.3.8; none exploitable here — sharp 0.35.5 already
+  pinned, no Server Actions, no `'use cache'` — but the mitigation is incidental), nodemailer 10.2.1, zod 4.6.7,
+  vite/vitest. `npm audit --omit=dev` = 0.
+- Audit fixes: I1 (`Object.hasOwn` AI tool check), L1 (bodies capped while reading on analytics/ads/checkout/
+  portal/reconcile/webhook, `readOptionalJson`), L2 (Turnstile token must carry the form's action), N1 (Anthropic
+  tokens counted on abort), N2 (max 2 AI slots per account), 115 s timeout on Gotenberg/CloudConvert fetches, N4
+  (repo vhost copy gets the live `RequestReadTimeout`). Stale e2e tests theme.spec / content.spec updated.
+Tests: typecheck, lint, knip clean; unit 1190 pass / 1 known timing flake (font-library, passes alone); build OK;
+`check:bundles` OK; e2e desktop 182/16/26 at 4 workers → after serial re-run and the 2 stale-test fixes only the
+2 known baseline failures remain (i18n.spec:48, editor-exact-font:64); mobile 10/10. AI/translate/billing
+webhook/analytics/ads specs with dummy keys 11 pass (2 billing-ui "not configured" tests fail as expected when Stripe is set). Gotenberg path not run locally.
+
+**When the owner says proceed:** deploy this branch with the usual backups (rollback image, code tgz, DB) and the
+stale-file diff (`git archive HEAD | tar -t`); live checks `/`, `/fr`, `/merge-pdf`, `/pricing`, `/api/health`, one
+browser tool, webhook unsigned → 400. Then the P1 roadmap in the report §13 (CI, scripted deploy, restore drill,
+daily DB backup, external uptime monitor, exception reporting, GDPR export). Owner items: clear
+`ADMIN_BOOTSTRAP_EMAIL` (I2), decide I3 (past_due / refunded Lifetime / promo codes) and N5 (erase guest tickets
+with the same e-mail on account deletion).
+
 
 ## ▶ 2026-10-22 (Paris): STRIPE — EU CHECKOUT CONSENT + TERMS IN 6 LANGUAGES — LIVE (`0e5aac9`)
 
