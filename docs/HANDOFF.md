@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-10-25 (Paris): FULL APPLICATION AUDIT + SECURITY UPDATE — ON BRANCH, NOT DEPLOYED
+## ▶ 2026-10-25 (Paris): FULL APPLICATION AUDIT + SECURITY UPDATE — LIVE (`78ecd7b`)
 
 Owner asked for a full architecture/security/API/build/production-readiness audit. Report: **`docs/APP_AUDIT_REPORT.md`**
 (builds on docs/audit/2026-10-18-…). Branch `claude/full-application-audit-8f7752` = live `c2933a3` + these changes:
@@ -16,9 +16,17 @@ Tests: typecheck, lint, knip clean; unit 1190 pass / 1 known timing flake (font-
 2 known baseline failures remain (i18n.spec:48, editor-exact-font:64); mobile 10/10. AI/translate/billing
 webhook/analytics/ads specs with dummy keys 11 pass (2 billing-ui "not configured" tests fail as expected when Stripe is set). Gotenberg path not run locally.
 
-**When the owner says proceed:** deploy this branch with the usual backups (rollback image, code tgz, DB) and the
-stale-file diff (`git archive HEAD | tar -t`); live checks `/`, `/fr`, `/merge-pdf`, `/pricing`, `/api/health`, one
-browser tool, webhook unsigned → 400. Then the P1 roadmap in the report §13 (CI, scripted deploy, restore drill,
+**LIVE 2026-10-25 23:30 UTC** (owner: "deploy the audit branch … with the usual backups and live checks"): live
+branch fast-forwarded c2933a3 → `78ecd7b`. Backups: image `pdf-nova-app:before-audit-20261025-232120`, code
+`/root/pdf-nova-code-before-audit-20261025-232120.tgz`, DB `/root/auth-before-audit-20261025-232120.sqlite`
+(integrity ok). No stale files; upload verified with `tar -dzf`; build EXIT=0, container healthy, Next 16.4.3 inside.
+Live: / /fr /merge-pdf /pricing /tools /terms /blog /sitemap.xml /robots.txt /api/health 200 (DB ok); webhook
+unsigned 400; checkout signed-out 401, 20 KB body 413; Merge PDF loads 2 files and renders pages, no console errors.
+Rollback: `sudo docker tag pdf-nova-app:before-audit-20261025-232120 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app` (no data change). Oldest image `before-appads-*` removed
+(3 `before-*` kept, disk 51%).
+
+**When the owner says proceed:** the P1 roadmap in the report §13 (CI, scripted deploy, restore drill,
 daily DB backup, external uptime monitor, exception reporting, GDPR export). Owner items: clear
 `ADMIN_BOOTSTRAP_EMAIL` (I2), decide I3 (past_due / refunded Lifetime / promo codes) and N5 (erase guest tickets
 with the same e-mail on account deletion).
