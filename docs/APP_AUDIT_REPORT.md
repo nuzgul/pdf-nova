@@ -22,9 +22,9 @@ accessed); low for real-traffic behaviour (no load, no live sign-in/upload tests
   and social sign-in, Stripe billing in **test mode**, support tickets, CMS/blog, an unusually complete admin, 6
   languages including RTL Arabic.
 - **The most important finding is a dependency one:** the live site runs **Next.js 16.3.8**, which `npm audit`
-  marks with one critical and one high advisory. After checking each advisory against this code, **none is
+  marks with two critical and one high advisory. After checking each advisory against this code, **none is
   exploitable here today** (image-optimizer RCE is mitigated because the lockfile already pins the fixed `sharp
-0.35.5`; the DoS needs Server Actions and the other RCE needs `'use cache'`, and the app uses neither). It is still
+  0.35.5`; the DoS needs Server Actions and the other RCE needs `'use cache'`, and the app uses neither). It is still
   the top fix, because the mitigation is incidental: **fixed on this branch (Next 16.4.3), not deployed.**
 - Security is solid. No Critical or High issue in the code. Of the 11 items in the 18 October audit, 3 are fixed,
   1 is partly fixed, and the rest are Low or owner decisions. This audit fixed 6 more on this branch (§6).
