@@ -133,8 +133,9 @@ export async function runDocumentTask(
   if (!env.ANTHROPIC_API_KEY) throw new ApiError('NOT_CONFIGURED', 'api.aiNotConfigured');
 
   let message: Anthropic.Beta.BetaMessage;
+  let stream: ReturnType<Anthropic['beta']['messages']['stream']> | undefined;
   try {
-    const stream = getClient(env.ANTHROPIC_API_KEY).beta.messages.stream(
+    stream = getClient(env.ANTHROPIC_API_KEY).beta.messages.stream(
       {
         model: env.AI_MODEL ?? DOCUMENT_MODEL,
         max_tokens: 16000,
@@ -150,6 +151,7 @@ export async function runDocumentTask(
     message = await stream.finalMessage();
     noteModelUsage('anthropic', message.model, message.usage?.input_tokens, message.usage?.output_tokens);
   } catch (error) {
+    noteAbortedUsage(stream);
     providerError(error);
   }
 
@@ -246,8 +248,9 @@ export async function translateItems(
   const work = items.filter((it) => it.text.trim());
   const { system, user } = translationPrompt(target, source, work);
   let message: Anthropic.Beta.BetaMessage;
+  let stream: ReturnType<Anthropic['beta']['messages']['stream']> | undefined;
   try {
-    const stream = getClient(env.ANTHROPIC_API_KEY).beta.messages.stream(
+    stream = getClient(env.ANTHROPIC_API_KEY).beta.messages.stream(
       {
         model: env.AI_MODEL ?? TRANSLATE_MODEL,
         max_tokens: 32000,
@@ -261,6 +264,7 @@ export async function translateItems(
     message = await stream.finalMessage();
     noteModelUsage('anthropic', message.model, message.usage?.input_tokens, message.usage?.output_tokens);
   } catch (error) {
+    noteAbortedUsage(stream);
     providerError(error);
   }
   const done = readTranslation(
@@ -272,4 +276,14 @@ export async function translateItems(
     sourceLanguage: source?.name ?? done.sourceLanguage,
     items: items.map((it) => ({ id: it.id, text: translated.get(it.id) ?? it.text })),
   };
+}
+
+/**
+ * A stream that was aborted or failed mid-answer has still used tokens: count what it reported so far
+ * (input tokens arrive with the first event), so cancelling a request does not dodge the monthly allowance.
+ */
+function noteAbortedUsage(stream: { currentMessage?: Anthropic.Beta.BetaMessage } | undefined): void {
+  const partial = stream?.currentMessage;
+  if (partial)
+    noteModelUsage('anthropic', partial.model, partial.usage?.input_tokens, partial.usage?.output_tokens);
 }

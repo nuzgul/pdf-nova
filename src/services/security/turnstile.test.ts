@@ -57,6 +57,18 @@ describe('verifyCaptcha', () => {
         fetchImpl: reply({ success: true, hostname: 'localhost', action: 'ticket' }),
       }),
     ).toBe('invalid');
+    // Our widget always sends an action: a token without one is not for this form.
+    expect(
+      await verifyCaptcha('t', {
+        action: 'signup',
+        fetchImpl: reply({ success: true, hostname: 'localhost' }),
+      }),
+    ).toBe('invalid');
+  });
+
+  it("accepts Cloudflare's test keys, which report example.com and no action", async () => {
+    const fetchImpl = reply({ success: true, hostname: 'example.com' });
+    expect(await verifyCaptcha('t', { action: 'signup', fetchImpl })).toBe('ok');
   });
 
   it('reports an outage as unavailable (callers let the request through)', async () => {

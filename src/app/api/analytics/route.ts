@@ -4,6 +4,7 @@ import { getTool } from '@/features/tools/registry';
 import { isAdminAccount, parseHit, recordHit, skipRequest } from '@/services/analytics/analytics';
 import { isDataCenterIp } from '@/services/analytics/datacenter';
 import { countryOf } from '@/services/analytics/geoip';
+import { readOptionalJson } from '@/services/api/body';
 import { ApiError, apiRoute } from '@/services/api/errors';
 import { assertRateLimit, clientAddress, clientIp } from '@/services/api/rate-limit';
 import { resolveRequester } from '@/services/api/subject';
@@ -29,7 +30,7 @@ export const POST = apiRoute('analytics', async (request) => {
   if (!db) return noContent();
   assertSameOrigin(request);
   const hit = parseHit(
-    await request.json().catch(() => null),
+    await readOptionalJson(request),
     (slug) => !!getTool(slug),
     new URL(siteConfig.url).hostname,
   );

@@ -1,3 +1,4 @@
+import { readLimitedBytes } from '@/services/api/body';
 import { getAppDatabase } from '@/services/auth/instance';
 import { billingEnv } from '@/services/billing';
 import { billingDeps } from '@/services/billing/server';
@@ -20,11 +21,11 @@ export async function POST(request: Request) {
   const deps = db ? billingDeps(db) : null;
   const secret = billingEnv().webhookSecret;
   if (!db || !deps || !secret) return answer(503, { error: 'billing not configured' });
-  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY)
-    return answer(413, { error: 'too large' });
+  // Counted while reading, so a chunked body without Content-Length is capped too.
+  const raw = await readLimitedBytes(request, MAX_BODY, () => new Error('too large')).catch(() => null);
+  if (!raw) return answer(413, { error: 'too large' });
   const signature = request.headers.get('stripe-signature');
-  const raw = await request.text();
-  if (!signature || raw.length > MAX_BODY) return answer(400, { error: 'invalid signature' });
+  if (!signature) return answer(400, { error: 'invalid signature' });
   let event;
   try {
     event = deps.stripe.webhooks.constructEvent(raw, signature, secret);

@@ -8,6 +8,7 @@ import {
 import { getServerEnv } from '@/lib/env';
 import { readSettings } from '@/services/admin/settings';
 import { recordAdEvent } from '@/services/ads/ads';
+import { readOptionalJson } from '@/services/api/body';
 import { ApiError, apiRoute } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
 import { getAppDatabase } from '@/services/auth/instance';
@@ -24,7 +25,7 @@ export const dynamic = 'force-dynamic';
 export const POST = apiRoute('ads-event', async (request) => {
   assertRateLimit(request, 'ads');
   assertSameOrigin(request);
-  const body = (await request.json().catch(() => null)) as { placement?: unknown; status?: unknown } | null;
+  const body = (await readOptionalJson(request)) as { placement?: unknown; status?: unknown } | null;
   const placement = body?.placement as AdPlacement;
   const status = body?.status as AdStatus;
   if (!AD_PLACEMENTS.includes(placement) || !AD_STATUSES.includes(status))

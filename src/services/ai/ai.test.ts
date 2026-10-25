@@ -23,6 +23,9 @@ describe('parseAiRequest', () => {
 
   it('rejects unknown tools, too many documents and missing questions', () => {
     expect(() => parseAiRequest({ tool: 'merge-pdf', documents: [doc(['x'])] })).toThrow(ApiError);
+    // Inherited object keys are not tools (they used to pass the check and end in a 500).
+    for (const tool of ['constructor', '__proto__', 'toString'])
+      expect(() => parseAiRequest({ tool, documents: [doc(['x'])] })).toThrow(ApiError);
     expect(() =>
       parseAiRequest({ tool: 'ask-pdf', documents: [doc(['a']), doc(['b'])], question: 'q' }),
     ).toThrow(/up to 1/);

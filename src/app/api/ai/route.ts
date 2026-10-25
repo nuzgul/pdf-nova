@@ -5,7 +5,7 @@ import type { AiResponseBody } from '@/services/ai/types';
 import { parseAiRequest } from '@/services/ai/validate';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { readLimitedJson } from '@/services/api/body';
-import { withCapacity } from '@/services/api/capacity';
+import { AI_SLOTS_PER_CLIENT, aiClient, withCapacity } from '@/services/api/capacity';
 import { assertAccountRateLimit, assertRateLimit } from '@/services/api/rate-limit';
 import { resolveRequester } from '@/services/api/subject';
 import { assertAiAllowance, assertAiCap, assertToolOpen } from '@/services/admin/enforce';
@@ -39,10 +39,14 @@ export const POST = apiRoute('ai', async (request: Request) => {
   EntitlementService.assert(subject, tool.feature);
   await assertToolOpen(slug, 'ai');
 
-  const result: AiResponseBody = await withCapacity('ai', () =>
-    trackUsage({ kind: 'ai', tool: slug, userId, plan: subject.planId }, () =>
-      runDocumentTask(input, request.signal),
-    ),
+  const result: AiResponseBody = await withCapacity(
+    'ai',
+    () =>
+      trackUsage({ kind: 'ai', tool: slug, userId, plan: subject.planId }, () =>
+        runDocumentTask(input, request.signal),
+      ),
+    aiClient(request, userId),
+    AI_SLOTS_PER_CLIENT,
   );
   return Response.json(result, { headers: NO_STORE });
 });

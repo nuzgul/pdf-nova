@@ -383,18 +383,21 @@ describe('bot check (Turnstile) on the auth forms', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   /** Stands in for Cloudflare's siteverify; returns the tokens it was asked about. */
-  function cloudflare(answer: () => Promise<Response>) {
+  function cloudflare(answer: (token: string | null) => Promise<Response>) {
     const tokens: (string | null)[] = [];
     vi.stubGlobal(
       'fetch',
       vi.fn(async (_url: unknown, init?: RequestInit) => {
-        tokens.push((init?.body as URLSearchParams).get('response'));
-        return answer();
+        const token = (init?.body as URLSearchParams).get('response');
+        tokens.push(token);
+        return answer(token);
       }),
     );
     return tokens;
   }
-  const valid = async () => Response.json({ success: true, hostname: 'example.test' });
+  /** A genuine token, issued for the form its text names (e.g. 'signup'), as Cloudflare reports it. */
+  const valid = async (token: string | null) =>
+    Response.json({ success: true, hostname: 'example.test', action: token });
   const withToken = (token: string, ip = '203.0.113.7') => ({
     'x-captcha-response': token,
     'x-forwarded-for': ip,
@@ -437,7 +440,8 @@ describe('bot check (Turnstile) on the auth forms', () => {
     expect(users(h)).toBe(0);
 
     cloudflare(valid);
-    expect((await signUpWith(withToken('good-token'))).status).toBe(200);
+    expect((await signUpWith(withToken('signin'))).status).toBe(403); // a token for another form
+    expect((await signUpWith(withToken('signup'))).status).toBe(200);
     expect(users(h)).toBe(1);
   });
 

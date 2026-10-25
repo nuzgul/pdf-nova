@@ -1,5 +1,6 @@
 import { absoluteUrl } from '@/config/site';
 import { isLocale, localizePath } from '@/i18n/config';
+import { readLimitedJson } from '@/services/api/body';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
 import { getAppDatabase } from '@/services/auth/instance';
@@ -24,12 +25,10 @@ export const POST = apiRoute('billing', async (request: Request) => {
   assertSameOrigin(request);
   const stripe = getStripe();
   if (!stripe || !isBillingConfigured()) throw new ApiError('NOT_CONFIGURED', 'api.billingNotConfigured');
-  let body: { product?: unknown; locale?: unknown };
-  try {
-    body = await request.json();
-  } catch {
-    throw new ApiError('BAD_REQUEST', 'api.expectedJson');
-  }
+  const body = ((await readLimitedJson(request, 16 * 1024, 'api.requestTooLarge')) ?? {}) as {
+    product?: unknown;
+    locale?: unknown;
+  };
   if (!isProductKey(body.product)) throw new ApiError('BAD_REQUEST', 'api.billingNotConfigured');
   const product = PRODUCTS[body.product];
   const priceId = billingEnv().prices[product.priceEnv];
