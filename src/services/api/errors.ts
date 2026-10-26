@@ -87,7 +87,7 @@ function errorResponse(error: unknown, route: string): Response {
     );
   } else {
     // Never log request bodies, file names or document text — only what failed where.
-    console.error(`[api] ${route}: unexpected ${error instanceof Error ? error.name : typeof error}`);
+    console.error(`[api] ${route}: unexpected ${errorTrace(error)}`);
     apiError = new ApiError('INTERNAL', 'api.internal');
   }
   return Response.json(
@@ -101,6 +101,20 @@ function errorResponse(error: unknown, route: string): Response {
     },
     { status: apiError.status, headers: { ...NO_STORE, ...apiError.headers } },
   );
+}
+
+/**
+ * An error's name and where it was thrown (the first stack frames), without its message: messages can quote
+ * user input or file names, which must never reach the logs.
+ */
+export function errorTrace(error: unknown): string {
+  if (!(error instanceof Error)) return typeof error;
+  const frames = (error.stack ?? '')
+    .split('\n')
+    .filter((line) => line.trimStart().startsWith('at '))
+    .slice(0, 4)
+    .map((line) => line.trim());
+  return [error.name, ...frames].join(' | ');
 }
 
 /** Wraps a route handler so every failure becomes a typed JSON error. */

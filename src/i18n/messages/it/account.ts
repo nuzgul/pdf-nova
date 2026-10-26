@@ -211,6 +211,11 @@ const account: DeepPartial<Messages['account']> = {
       // Ends the session in this browser only.
       body: 'Termina la sessione solo in questo browser.',
     },
+    exportData: {
+      title: 'Scarica i miei dati',
+      body: 'Una copia in JSON di ciò che conserviamo su di te: profilo, metodi di accesso, sessioni, fatturazione, ticket di assistenza e utilizzo. Password e segreti non sono mai inclusi.',
+      button: 'Scarica i miei dati',
+    },
   },
 };
 

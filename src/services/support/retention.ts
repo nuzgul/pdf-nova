@@ -39,9 +39,15 @@ function deleteTickets(db: DatabaseSync, dir: string, where: string, ...args: (s
  * Everything the site keeps about an account it is deleting (called by the Better Auth user-delete hook, so
  * self-service and admin deletion both erase): its support tickets and files are deleted, its staff messages
  * lose their author, and usage/visit statistics lose the account id. Billing records stay (legal obligation).
+ * Guest tickets (no account) sent from the account's email address go too, but only when that address is
+ * verified: an unverified sign-up with someone else's address must not be able to wipe their tickets.
  */
 export function eraseUserData(db: DatabaseSync, dir: string, userId: string): void {
   deleteTickets(db, dir, 't.user_id = ?', userId);
+  const owner = db.prepare('SELECT email, emailVerified FROM user WHERE id = ?').get(userId) as
+    { email: string; emailVerified: number } | undefined;
+  if (owner?.emailVerified)
+    deleteTickets(db, dir, 't.user_id IS NULL AND lower(t.email) = lower(?)', owner.email);
   db.prepare('UPDATE support_message SET author_id = NULL WHERE author_id = ?').run(userId);
   for (const table of USAGE_TABLES)
     db.prepare(`UPDATE ${table} SET user_id = NULL WHERE user_id = ?`).run(userId);

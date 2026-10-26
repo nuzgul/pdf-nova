@@ -17,6 +17,7 @@ GOTENBERG_CONTAINER=${GOTENBERG_CONTAINER:-pdf-nova-gotenberg-1}
 DISK_PATH=${DISK_PATH:-/}
 DISK_MAX_PERCENT=${DISK_MAX_PERCENT:-85}
 BACKUP_MAX_DAYS=${BACKUP_MAX_DAYS:-8}
+DAILY_BACKUP_MAX_DAYS=${DAILY_BACKUP_MAX_DAYS:-2}
 DRY_RUN=${DRY_RUN:-0}
 NOW=${NOW:-$(date +%s)}
 REMIND_SECONDS=86400
@@ -38,7 +39,13 @@ check_site() {
 
 check_app() {
   curl -fsS --max-time 20 -o /dev/null "$APP_URL/api/health" 2>/dev/null && return 0
-  echo "The app container does not answer on $APP_URL ($(docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$APP_CONTAINER" 2>/dev/null || echo 'container missing'))"
+  local state
+  state=$(docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$APP_CONTAINER" 2>/dev/null || echo 'container missing')
+  # Docker only marks the container "unhealthy" (3 failed health checks); it never restarts it by itself.
+  if [[ $state == *unhealthy* ]] && docker restart "$APP_CONTAINER" >/dev/null 2>&1; then
+    state="$state, restarted by the watchdog"
+  fi
+  echo "The app container does not answer on $APP_URL ($state)"
   return 1
 }
 
@@ -60,15 +67,17 @@ check_disk() {
 
 check_backups() {
   local problems=() kind newest age result
-  for kind in weekly monthly; do
+  for kind in daily weekly monthly; do
     result=$(systemctl show "pdf-nova-backup@$kind.service" -p Result --value 2>/dev/null || true)
     [ -n "$result" ] && [ "$result" != success ] && problems+=("the last $kind backup run failed ($result)")
   done
-  newest=$(find "$BACKUP_DIR/weekly" -maxdepth 1 -name '*.tgz' -printf '%T@\n' 2>/dev/null | sort -n | tail -1)
-  if [ -n "$newest" ]; then
+  for kind_max in "daily:$DAILY_BACKUP_MAX_DAYS" "weekly:$BACKUP_MAX_DAYS"; do
+    kind=${kind_max%:*}
+    newest=$(find "$BACKUP_DIR/$kind" -maxdepth 1 -name '*.tgz' -printf '%T@\n' 2>/dev/null | sort -n | tail -1)
+    [ -n "$newest" ] || continue
     age=$(( (NOW - ${newest%.*}) / 86400 ))
-    [ "$age" -ge "$BACKUP_MAX_DAYS" ] && problems+=("the newest weekly backup is $age days old")
-  fi
+    [ "$age" -ge "${kind_max#*:}" ] && problems+=("the newest $kind backup is $age days old")
+  done
   [ ${#problems[@]} -eq 0 ] && return 0
   local IFS=';'
   echo "Backups: ${problems[*]}"

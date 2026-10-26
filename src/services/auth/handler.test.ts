@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { withTrustedClientIp } from './auth';
 import { LIMIT_COOKIE, verifyLimitTicket } from './limit-ticket';
 import { MAX_AUTH_BODY_BYTES, readBoundedBody, withBasePathInUrl } from './handler';
 
@@ -500,5 +501,18 @@ describe('bot check (Turnstile) on the auth forms', () => {
       await signIn(`v6-${i}@example.com`, 'wrong guess', from(`2001:db8:1:2::${i + 1}`));
     expect((await signIn('max@example.com', PASSWORD, from('2001:db8:1:2:ffff::9'))).status).toBe(400);
     expect((await signIn('max@example.com', PASSWORD, from('2001:db8:1:3::1'))).status).toBe(200);
+  });
+});
+
+describe('withTrustedClientIp', () => {
+  it('replaces a client-sent x-pdfnova-client-ip with the proxy-reported address', () => {
+    const headers = new Headers({
+      'x-pdfnova-client-ip': '6.6.6.6',
+      'x-forwarded-for': '6.6.6.6, 203.0.113.9',
+    });
+    expect(withTrustedClientIp(headers).get('x-pdfnova-client-ip')).toBe('203.0.113.9');
+    expect(
+      withTrustedClientIp(new Headers({ 'x-pdfnova-client-ip': '6.6.6.6' })).has('x-pdfnova-client-ip'),
+    ).toBe(false);
   });
 });

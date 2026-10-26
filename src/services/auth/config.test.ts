@@ -169,6 +169,11 @@ describe('trustedOriginsFor', () => {
       'https://appleid.apple.com',
     );
   });
+
+  it('leaves Apple out for the own routes of the site (ownOnly)', () => {
+    const withApple = settingsFor({ AUTH_SECRET: SECRET, APPLE_CLIENT_ID: 'a', APPLE_CLIENT_SECRET: 's' });
+    expect(trustedOriginsFor(withApple, undefined, true)).not.toContain('https://appleid.apple.com');
+  });
 });
 
 describe('Apple client secret', () => {

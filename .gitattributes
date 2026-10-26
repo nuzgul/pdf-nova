@@ -1,3 +1,4 @@
 # Not needed on the server: `git archive HEAD` (the deploy upload) skips these.
 /marketing export-ignore
 /design export-ignore
+/.github export-ignore

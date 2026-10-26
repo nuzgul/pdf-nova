@@ -23,13 +23,23 @@ import { authRequestState } from './request-context';
 import { twoFactorThrottle } from './signin-throttle';
 import { claimTotpStep, matchingTotpStep, totpReplayColumn } from './totp-replay';
 import { WindowCounter } from './window-counter';
+import { clientIp } from '@/services/api/rate-limit';
 
 /**
  * The header the auth route overwrites with the address it derived itself (the last X-Forwarded-For
  * hop added by our reverse proxy). Better Auth's rate limiter and session records read the client
  * address from it, so a visitor cannot pick their own bucket by sending a fake X-Forwarded-For.
  */
-export const CLIENT_IP_HEADER = 'x-pdfnova-client-ip';
+const CLIENT_IP_HEADER = 'x-pdfnova-client-ip';
+
+/** A copy of the request headers whose client-IP header is the one derived from X-Forwarded-For, never the client's own. */
+export function withTrustedClientIp(source: Headers): Headers {
+  const headers = new Headers(source);
+  headers.delete(CLIENT_IP_HEADER);
+  const ip = clientIp({ headers: source });
+  if (ip) headers.set(CLIENT_IP_HEADER, ip);
+  return headers;
+}
 
 const MAX_NAME_LENGTH = 100;
 

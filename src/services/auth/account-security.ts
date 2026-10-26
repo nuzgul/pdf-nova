@@ -3,7 +3,7 @@ import { isAPIError } from 'better-auth/api';
 import { checkPassword } from '@/lib/auth/password-policy';
 import { ApiError } from '@/services/api/errors';
 import type { Auth } from './auth';
-import { FRESH_SESSION_MINUTES } from './auth';
+import { FRESH_SESSION_MINUTES, withTrustedClientIp } from './auth';
 import type { AccountSession } from './session';
 import { twoFactorThrottle } from './signin-throttle';
 
@@ -84,6 +84,7 @@ export async function setAccountPassword(
   session: AccountSession,
   newPassword: unknown,
 ): Promise<void> {
+  headers = withTrustedClientIp(headers); // a client-sent x-pdfnova-client-ip must not become the session IP
   if (!isFreshSession(session)) {
     throw new ApiError('FORBIDDEN', 'api.freshSessionPassword', { minutes: FRESH_SESSION_MINUTES });
   }
@@ -142,6 +143,7 @@ export async function disableTwoFactorWithCode(
   userId: string,
   input: { password: unknown; code: unknown },
 ): Promise<Headers> {
+  headers = withTrustedClientIp(headers); // a client-sent x-pdfnova-client-ip must not become the session IP
   const { password, code } = input;
   if (typeof password !== 'string' || password.length === 0 || password.length > 128)
     throw new ApiError('BAD_REQUEST', 'api.enterPassword');
@@ -169,6 +171,7 @@ export async function deleteAccountWithChecks(
   session: Pick<AccountSession, 'user'>,
   input: { password: unknown; code: unknown },
 ): Promise<Headers> {
+  headers = withTrustedClientIp(headers); // a client-sent x-pdfnova-client-ip must not become the session IP
   const { id: userId, twoFactorEnabled } = session.user;
   const { password, code } = input;
   const hasPassword = (await attempt(() => auth.api.listUserAccounts({ headers }))).some(

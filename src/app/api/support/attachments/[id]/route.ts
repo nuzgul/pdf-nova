@@ -1,6 +1,8 @@
 import { getAdminGate } from '@/services/admin/guard';
 import { can } from '@/services/admin/rbac';
+import { guestKeyCookie } from '@/lib/support-guest-key';
 import { ApiError, apiRoute } from '@/services/api/errors';
+import { readCookie } from '@/services/auth/limit-ticket';
 import { readAttachment } from '@/services/support/files';
 import { openSupportRequest } from '@/services/support/request';
 import { findTicketForViewer, getAttachment, getTicketById } from '@/services/support/tickets';
@@ -20,7 +22,10 @@ export const GET = apiRoute('support', async (request, { params }: { params: Pro
   const attachment = /^\d{1,12}$/.test(id) ? getAttachment(db, Number(id)) : null;
   const ticket = attachment && getTicketById(db, attachment.ticketId);
   if (!attachment || !ticket) throw notFound;
-  const key = new URL(request.url).searchParams.get('key');
+  // A guest's key: the ticket cookie set by proxy.ts, or `?key=` from links made before it existed.
+  const key =
+    new URL(request.url).searchParams.get('key') ??
+    readCookie(request.headers.get('cookie'), guestKeyCookie(ticket.ref));
   const customer =
     !attachment.internal && findTicketForViewer(db, ticket.ref, { userId: session?.user.id, key }) !== null;
   if (!customer) {

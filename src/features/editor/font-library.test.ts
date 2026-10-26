@@ -154,7 +154,7 @@ describe('font registry', () => {
     expect(manifest.flatMap((m) => m.faces).reduce((sum, face) => sum + face.bytes, 0)).toBeLessThan(
       12_000_000,
     );
-  });
+  }, 30_000); // reads every font file in the library (12 MB): over 5 s under a parallel run
 
   it('has real glyph coverage for the scripts it claims', () => {
     for (const f of FONT_REGISTRY)

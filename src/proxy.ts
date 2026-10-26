@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { isAdminLocale } from '@/features/admin/locales';
 import { DEFAULT_LOCALE, isLocale, LANG_COOKIE, localizePath, pickLocale, type Locale } from '@/i18n/config';
+import { GUEST_KEY_MAX_AGE, GUEST_TICKET_PATH, guestKeyCookie } from '@/lib/support-guest-key';
 
 // Never sent to the browser language: admin pages (their own switch links to /admin for English) and the legal
 // pages (the English text is the binding version, and the Android app links /privacy|/terms for English on purpose).
@@ -36,6 +37,25 @@ function preferredLocale(request: NextRequest): Locale | null {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const first = pathname.split('/')[1] ?? '';
+
+  // A guest ticket link: keep its key in a cookie, not in the address bar (lib/support-guest-key.ts).
+  const ticketRef = request.method === 'GET' && GUEST_TICKET_PATH.exec(pathname)?.[1];
+  const guestKey = request.nextUrl.searchParams.get('key');
+  if (ticketRef && guestKey) {
+    const url = request.nextUrl.clone();
+    url.searchParams.delete('key');
+    const response = NextResponse.redirect(url, 303);
+    response.cookies.set(guestKeyCookie(ticketRef), guestKey.slice(0, 200), {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: GUEST_KEY_MAX_AGE,
+    });
+    response.headers.set('Cache-Control', 'private, no-store');
+    response.headers.set('Referrer-Policy', 'no-referrer');
+    return response;
+  }
 
   if (first === DEFAULT_LOCALE) {
     const url = request.nextUrl.clone();

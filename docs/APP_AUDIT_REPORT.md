@@ -425,7 +425,7 @@ tables, guides for the blog. Plus a status page, a help centre and a pdf-lib for
 
 ## 15. Changes made on this branch (`claude/full-application-audit-8f7752`)
 
-Rollback point: `c2933a3` (branch start). Nothing was deployed and the server was not touched.
+Rollback point: `c2933a3` (branch start). Round 1 went live on 2026-10-25 23:30 UTC as `78ecd7b` (HANDOFF.md). Round 2 is in §17.
 
 | Change                                                                                                                                                                         | Why                                       | Files                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ---------------------------------------------------------------- |
@@ -449,3 +449,66 @@ Rollback point: `c2933a3` (branch start). Nothing was deployed and the server wa
 - Gotenberg `file:///tmp` (L3), Apache disconnect propagation (N1 on Groq), and N3's IPv6 exposure need runtime
   checks.
 - Competitor, pricing and SEO analysis was not redone; see the 18 October audit.
+
+## 17. Round 2 — "fix everything else" (2026-10-26)
+
+The owner asked, after the round-1 deploy, to fix everything else. The owner decided four questions:
+- **N5:** erase guest tickets that share the account's email.
+- **Backups:** add daily backups.
+- **I3 `past_due`:** keep Pro while Stripe retries the payment.
+- **I3 partly refunded Lifetime:** keep Pro.
+
+Status of every item from §6 and §13 after this round:
+
+| Item | Status | What changed / why not |
+|---|---|---|
+| P0-1 deploy Next 16.4.3 | **DONE, live** | `78ecd7b`, 2026-10-25 |
+| P1-1 CI | **DONE** (runs on GitHub once pushed) | `.github/workflows/ci.yml`: `npm ci`, `npm audit --omit=dev --audit-level=high`, lint, typecheck, unit, build. e2e stays local (needs Gotenberg and ~15 min). Dependabot: `.github/dependabot.yml` (npm grouped minor/patch, Docker, Actions → live branch) |
+| P1-2 scripted deploy | **DONE** | `scripts/deploy.sh <label>` runs the checks, backups, stale-file check, verified upload, build tagged with the commit, health/revision and smoke checks, keeps the newest 3 rollback images, and adds a `deploy-<stamp>` git tag. `/api/health` now reports `revision` |
+| P1-3 restore drill | **DONE** | `deploy/backup/restore-drill.sh` opens the newest daily backup in a no-network container. Run on 2026-10-26: integrity ok, 31 tables, 1 s. Logged in BACKUPS.md |
+| P1-4 daily backups | **DONE, live** | `pdf-nova-backup-daily.timer` (03:15 Paris, keeps 7). The first backup ran and the PC pull copied it (pull script keeps 7 daily). Watchdog alerts if the newest daily is 2+ days old. Encrypting the `.env` copy on the PC and a second off-site copy are still to do (owner choice of storage) |
+| P1-5 external uptime monitor | **OWNER** | Needs an account (UptimeRobot or Better Stack, free) checking `https://pdf-nova.com/api/health` |
+| P1-6 exception reporting | **DONE** (logs, no external service) | `onRequestError` in `instrumentation.ts` and `apiRoute` now log the route, error name and the first stack frames, never the message or body (`errorTrace`). Sentry/GlitchTip is optional later |
+| P1-7 live payments | **OWNER** | Stripe activation and live key, sandbox checkout check, paid AI provider |
+| P1-8 GDPR export | **DONE** | `GET /api/account/export` and "Download my data" on the account page (6 languages). Excluded: password hashes, TOTP secrets, backup codes, OAuth/session tokens, ticket key hashes, staff notes, other people's rows. Unit test and e2e |
+| N1 aborted AI usage | DONE (round 1) | Anthropic only; Groq has no partial usage to count |
+| N2 AI slots per account | DONE (round 1) | |
+| N3 rate-limit table flood | **DONE** | When full, only expired windows are evicted; new clients get 429 (existing clients keep their counters) and a `rate_limited` event |
+| N4 vhost copy | DONE (round 1) | |
+| N5 guest tickets on erasure | **DONE** | Deleted with the account when its email is verified (an unverified sign-up cannot wipe someone else's tickets) |
+| N6 image pinning | **PARTLY DONE** | Gotenberg pinned by digest (`8.37.0@sha256:f29984bd…`) in all three compose files. `node:22-bookworm-slim` stays on its tag on purpose, so each build picks up Node security patches; Dependabot's Docker updates cover the pinned image |
+| N7 spoofable session IP | **DONE** | `withTrustedClientIp()` used by the auth handler and the account-security routes |
+| N8 Apple origin | **DONE** | `assertSameOrigin` accepts only the site's own origin; Better Auth keeps Apple's for its callback |
+| N9 `x-middleware-rewrite` header | **DONE, live** | `Header unset x-middleware-rewrite` in the live vhost (backup `/root/pdf-nova.com-le-ssl.conf.bak-hdr-20261026`, configtest ok) and in the repo copy |
+| L1 body caps | **DONE** | The support form now reads at most its cap while reading (it used to trust Content-Length) |
+| L2 Turnstile action | DONE (round 1) | Fail-open on a Cloudflare outage kept (documented trade-off) |
+| L3 Gotenberg `file:///tmp` | **CLOSED (verified safe)** | Runtime probe in the live stack: an `<iframe src="file:///tmp/">` renders empty (the directory listing needs JavaScript, which is off) and `file:///etc/hostname` is blocked. Reading another job's file would need its random folder name |
+| L4 CSP `'unsafe-inline'` | **NOT DONE (justified)** | Nonces force every page to render dynamically, which loses the ISR cache that serves most pages. The XSS sinks are already closed (§6.3). Revisit if a page ever renders untrusted HTML |
+| L5 guest key in the URL | **DONE** | `proxy.ts` moves `?key=` into an HttpOnly, Secure, SameSite=Lax cookie for that ticket and redirects to the clean URL. The page and attachment downloads read the cookie, and old links still work. e2e asserts the key leaves the URL, `document.cookie` and download links |
+| I1 | DONE (round 1) | |
+| I2 bootstrap email | **OWNER** | Clear `ADMIN_BOOTSTRAP_EMAIL` in the server `.env` (left as is: clearing it changes who can claim admin if the only admin is lost) |
+| I3 business rules | **DECIDED, no change** | Owner: keep Pro during `past_due` retries; partly refunded Lifetime keeps Pro; promotion codes stay allowed |
+| A1 migration versioning | **NOT DONE (YAGNI)** | Additive column checks work; add `schema_migrations` before the first column rename or drop |
+| A2 split EditorWorkspace | **NOT DONE** | Large refactor of the most complex screen with no measured defect; do it together with the next editor feature |
+| A3 logging | DONE (P1-6) | |
+| A5 client imports from `services/` | **NOT DONE (low value)** | Type-only and pure imports; the build's `server-only` guard already blocks real server code |
+| A6 dead plan limits | **NOT DONE (owner numbers)** | `batchFiles`, `historyDays` and `storageGb` are not shown to customers. Remove them, or have the owner confirm Enterprise 5 GB vs Pro 50 GB, when batch or storage is built |
+| Node heap cap | **DONE** | `NODE_OPTIONS=--max-old-space-size=1100` in the image |
+| Watchdog auto-restart | **DONE, live** | Restarts the app container when Docker marks it `unhealthy`, and says so in the mail |
+| `compose.yml` drift | **DONE** | Log rotation added, revision arg in both files |
+| `/og/*` cache | **DONE** | 1 day + stale-while-revalidate (was `max-age=0`) |
+| Brotli | **NOT DONE (shared server)** | `a2enmod brotli` changes every site on the VPS; needs the owner's OK for the other sites |
+| Videos in the image | **NOT DONE** | Works today; moving 64 MB out of the image needs a second upload path to keep in sync |
+| Tests | **DONE** | Direct `EntitlementService` tests; the flaky analytics timing bound and the font-library timeout made load-tolerant; route tests for N3, N5, N7, N8 and L1. Webhook replay is covered by `billing-webhook.spec` |
+| Package name | **DONE** | `pdf-now-web` → `pdf-nova-web` |
+| pdf-lib fork evaluation | **NOT DONE (P3)** | No current defect |
+
+**Round 2 verification (2026-10-26, this PC):**
+- typecheck, lint and knip: clean.
+- Unit tests: 1,193 pass, 16 skipped. Two tests hit the 5 s default timeout under load and pass alone. The Vitest defaults are now 30 s per test and 60 s per hook.
+- Production build: OK.
+- e2e (desktop + mobile, 2 workers, while an Android emulator and Gradle were using the CPU): 195 pass, 14 fail, 26 skipped.
+  - The 12 failures not known from the baseline (accounts ×5, admin ×2, sign, extract-images, security ×2, plus account:121) all pass in a serial re-run on a fresh test database: 13/13 including both support tests.
+  - The 2 left are the known baseline failures (i18n.spec:48, editor-exact-font.spec:64).
+  - The new "Download my data" e2e and the guest-key cookie assertions in support.spec pass.
+- Server: daily backup ran, the restore drill passed, the watchdog dry run was clean, the Apache config test passed, and the L3 probe was run.

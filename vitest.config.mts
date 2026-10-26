@@ -15,5 +15,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
+    // The 5 s / 10 s defaults failed tests that load pdf.js, fonts or the Anthropic SDK whenever the machine was busy.
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
   },
 });

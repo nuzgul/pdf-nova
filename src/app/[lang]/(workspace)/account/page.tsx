@@ -2,9 +2,15 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Link from '@/i18n/Link';
 import { redirect } from 'next/navigation';
-import { ic_cloud, ic_data_usage, ic_help, ic_workspace_premium } from '@/components/icons/paths';
+import {
+  ic_cloud,
+  ic_data_usage,
+  ic_download,
+  ic_help,
+  ic_workspace_premium,
+} from '@/components/icons/paths';
 import { Badge } from '@/components/ui/Badge';
-import { ButtonLink } from '@/components/ui/Button';
+import { ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { AccountMessages } from '@/features/account/AccountMessages';
 import { AccountNotices } from '@/features/account/AccountNotices';
 import {
@@ -20,6 +26,7 @@ import { Card } from '@/features/account/Card';
 import { billingErrorTexts } from '@/features/pricing/billing-texts';
 import { ConnectedDrives } from '@/features/cloud-drives/ConnectedDrives';
 import { first } from '@/features/account/page-helpers';
+import { withBasePath } from '@/config/base-path';
 import { localizePath } from '@/i18n/config';
 import { fmt } from '@/i18n/format';
 import { getT, getWorkspaceText } from '@/i18n/server';
@@ -214,6 +221,12 @@ export default async function AccountPage({
               <p className="text-body-sm text-on-surface-variant">{t.signOut.body}</p>
               <SignOutButton />
             </section>
+
+            <Card id="export" title={t.exportData.title} description={t.exportData.body} icon={ic_download}>
+              <a href={withBasePath('/api/account/export')} className={buttonClasses({ variant: 'neutral' })}>
+                {t.exportData.button}
+              </a>
+            </Card>
 
             <DeleteAccountSection
               hasPassword={hasPassword}

@@ -181,6 +181,7 @@ const errors = {
     signInToDelete: 'Sign in to delete your account.',
     signInToAddPassword: 'Sign in to add a password.',
     signInToSeeSessions: 'Sign in to see your sessions.',
+    signInToExport: 'Sign in to download your data.',
     signInToChange: 'Sign in to change this setting.',
     signInAgain: 'Sign in again to continue.',
     stepExpired: 'This step expired. Please sign in again.',

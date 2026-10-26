@@ -168,7 +168,13 @@ test('a guest opens a ticket, the team answers, the guest replies through the pr
 
   // The guest: status and reply visible, internal note not, then answers.
   await page.goto(BASE + link);
+  // The key moves into an HttpOnly cookie: it leaves the address bar (history, logs) and the download links.
+  await expect(page).not.toHaveURL(/key=/);
+  expect(await page.evaluate(() => document.cookie)).not.toContain('pdfnova_ticket_');
   await expect(page.getByTestId('ticket-status')).toHaveText('Waiting for your reply');
+  expect(await page.getByRole('link', { name: /Attachment: steps\.txt/ }).getAttribute('href')).not.toContain(
+    'key=',
+  );
   await expect(page.getByText('Thanks! Please try again with version 2.')).toBeVisible();
   await expect(page.getByText('probably the font subset bug')).toHaveCount(0);
   const guestFile = await page.request.get(
