@@ -1,5 +1,33 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-26 (Paris): AUDIT ROUND 2 ("fix everything else") — LIVE (`29c259a`, tag `deploy-20261026-014451`)
+
+Owner: "after this task, fix everything else". Full status table: **docs/APP_AUDIT_REPORT.md §17**. Owner decisions: erase
+guest tickets with a verified account's email (N5); daily DB backups; keep Pro during `past_due` retries and for a
+partly refunded Lifetime (I3 unchanged).
+- Code: GDPR "Download my data" (`/api/account/export`, account page, 6 languages); N3, N5, N7, N8, L1, L5 (guest
+  ticket key → HttpOnly cookie via proxy.ts); error logs with stack frames; `/api/health` `revision`; CI
+  (`.github/workflows/ci.yml`) + Dependabot (live branch); **`scripts/deploy.sh <label>`** (used for this deploy);
+  Gotenberg pinned by digest; Node heap cap; `/og` cache; Vitest timeouts 30 s / 60 s; package `pdf-nova-web`.
+- Server (live): daily backup timer (03:15 Paris, keep 7) + PC pull keeps 7 daily (old PC script backed up as
+  `pull-backups.sh.bak-20261026`); watchdog restarts an `unhealthy` app container and checks daily backups (old
+  scripts `/root/pdf-nova-{backup,watchdog}.sh.bak-20261026`); Apache `Header unset x-middleware-rewrite` (backup
+  `/root/pdf-nova.com-le-ssl.conf.bak-hdr-20261026`); restore drill passed (`deploy/backup/restore-drill.sh`); L3
+  probe: Gotenberg shows no `/tmp` listing (closed).
+Tests: typecheck/lint/knip clean; unit 1193 pass; build OK; e2e 195 pass, failures all pass serially except the 2
+known baseline ones (i18n.spec:48, editor-exact-font:64). Live: health revision 29c259a, export 401 signed out,
+guest-key 303 + HttpOnly cookie, `/og` cached, both containers healthy.
+Backups of this deploy: image `pdf-nova-app:before-audit-round2-20261026-014451`, code + DB in /root (same stamp).
+Rollback: `sudo docker tag pdf-nova-app:before-audit-round2-20261026-014451 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app`.
+Not verified: whether GitHub Actions ran the first CI job (`gh` not logged in) — owner: GitHub → Actions tab.
+
+**When the owner says proceed (owner items, not code):** (1) free external uptime monitor (UptimeRobot/Better
+Stack) on `https://pdf-nova.com/api/health`; (2) Stripe live steps (below, 2026-10-22) + paid AI provider; (3)
+clear `ADMIN_BOOTSTRAP_EMAIL` in the server `.env`; (4) OK to enable Brotli on the shared Apache (affects every
+site); (5) choose an encrypted second off-site backup location. Code left by choice (report §17): CSP nonces,
+EditorWorkspace split, migration versioning, videos out of the image, dead plan limits.
+
 ## ▶ 2026-10-25 (Paris): FULL APPLICATION AUDIT + SECURITY UPDATE — LIVE (`78ecd7b`)
 
 Owner asked for a full architecture/security/API/build/production-readiness audit. Report: **`docs/APP_AUDIT_REPORT.md`**

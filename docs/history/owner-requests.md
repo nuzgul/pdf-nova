@@ -2290,3 +2290,12 @@ Branch `claude/stripe-configuration-setup-fb094f`: required EU consent checkbox 
 
 Branch `claude/full-application-audit-8f7752`: report `docs/APP_AUDIT_REPORT.md`; Next 16.3.8 → 16.4.3 and patched
 nodemailer/zod (npm audit), audit fixes I1, L1, L2, N1, N2, N4 and a provider timeout. Not deployed.
+
+## 2026-10-26 — "after this task, fix everything else"
+
+> "afte rthis task , fixevrything else" (after approving the round-1 deploy: "Yes, deploy the audit branch to
+> pdf-nova.com with the usual backups and live checks.")
+
+Decisions asked and answered: erase guest tickets on account deletion (verified email); daily backups (keep 7);
+keep Pro during past_due retries; partly refunded Lifetime keeps Pro. Live `29c259a`; status table in
+docs/APP_AUDIT_REPORT.md §17.
