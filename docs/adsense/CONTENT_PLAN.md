@@ -1,4 +1,14 @@
-# AdSense content plan: pdf-nova.com (draft for the owner, 2026-10-28)
+# AdSense content plan: pdf-nova.com (2026-10-28)
+
+## Status (2026-10-28 evening)
+- Step 1 DONE: /about and /contact (6 languages, footer + homepage footer links, sitemap). The blog was already
+  noindex and out of the sitemap while empty, so nothing else was needed there.
+- Step 2 DONE: 12 English + 6 French guides with 36 real screenshots (owner: "do all the steps … dont wait my
+  approuvel", so no per-article review). Files: content/articles, public/blog; published with scripts/articles.mjs.
+- Step 3 SKIPPED (recommendation): tool pages already have intro + how-to + 4 benefits + FAQ; a Content & SEO
+  override would freeze the English FAQ against future registry changes. The guides link to the tools instead.
+- Step 4 NEXT (owner, about 2026-11-04): AdSense → Sites → pdf-nova.com → "Demander un examen".
+
 
 ## Why AdSense said no
 

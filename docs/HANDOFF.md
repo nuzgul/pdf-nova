@@ -1,5 +1,23 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-28 (Paris): ADSENSE CONTENT — LIVE (`93261bd`, tag `deploy-20261028-212707`)
+
+AdSense (pub-5253905403745879, account hanoonlabs@gmail.com, opens at `/adsense/u/2/` in Chrome) e-mailed "Action
+requise" on 22 and 27 Oct; pdf-nova.com is "Examen requis" with no stated reason (Policy center clean, ads.txt
+correct live). Likely cause: thin content. Done (plan + status: docs/adsense/CONTENT_PLAN.md):
+- `/about` + `/contact` in 6 languages ("Hanoon LABS, France"; contact@ + support form), linked from both footers,
+  in the sitemap; `LegalDocument info` variant.
+- 18 guides (12 en + 6 fr) in `content/articles`, 36 screenshots in `public/blog` (`scripts/blog-screenshots.mjs`),
+  article Markdown now renders images; published with `node scripts/articles.mjs | ssh … docker exec -i … node`
+  ("published 18 articles"). Edit the files, not Admin → Content (the script overwrites). docs/CONTENT_CMS.md.
+Tests: typecheck, lint clean; unit 1222 pass; i18n:check pass; e2e seo/content/home-design/preferences 17 pass.
+Live: /about /contact /fr/about /ar/contact /blog (12) /fr/blog (6) articles with images, sitemap lists them,
+health revision 93261bd, no horizontal overflow at 375 px. Backups: image
+`pdf-nova-app:before-adsense-content-20261028-212707`, code + DB in /root (same stamp).
+
+**When the owner says proceed:** around 2026-11-04 (after Googlebot has crawled the guides) the owner clicks AdSense →
+Sites → pdf-nova.com → "Demander un examen". Optional next content: French versions of the other 6 guides.
+
 ## ▶ 2026-10-28 (Paris): PRIVACY — Android app usage statistics disclosed — LIVE (`d9313a5`, tag `deploy-20261028-205647`)
 
 Owner approved ("Approve both", Android chat): disclose the Android app's anonymous usage counters before the app turns
