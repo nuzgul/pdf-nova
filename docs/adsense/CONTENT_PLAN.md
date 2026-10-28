@@ -59,8 +59,9 @@ After steps 1–2 are live (at least 8–10 articles published), wait about 1 we
 the owner clicks **AdSense → Sites → pdf-nova.com → "Demander un examen"**. A review usually takes from a few days
 up to 2–4 weeks.
 
-## Questions for the owner
-1. About page: what should it say about who runs the site (business name "Hanoon LABS"? your name? country)?
-2. Contact page: show contact@pdf-nova.com, support@pdf-nova.com, or both?
-3. Articles: English first then French (recommended), or both from the start?
-4. OK with Claude drafting and you approving each article before it is published?
+## Owner decisions (2026-10-28)
+1. About page: "Hanoon LABS, France" (business name and country only, no personal name).
+2. Contact page: contact@pdf-nova.com for general questions + the /support form for help with the tools.
+3. Articles: English first, then French versions of the best 6.
+4. Claude saves each article as a draft in Admin → Content; the owner reads the preview and approves it before
+   it is published.
