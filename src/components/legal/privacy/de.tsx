@@ -288,6 +288,14 @@ const sections: LegalSection[] = [
           Absturzberichts-SDK.
         </p>
         <p>
+          <strong>Nutzungsstatistiken der Android-App.</strong> Sofern Sie dies nicht in der App ausschalten
+          (Einstellungen &rarr; „Anonyme Nutzungsstatistiken teilen“), sendet die Android-App unserem Server
+          anonyme Zählungen, welche Funktionen genutzt wurden (zum Beispiel „Zusammenführen 2-mal genutzt“),
+          zusammen mit der App-Version, wenn die App in den Hintergrund wechselt. Sie enthalten keine Nutzer-,
+          Geräte-, Installations- oder Werbe-ID, keine IP-Adresse, kein Dokument, keinen Dateinamen und keinen
+          Text und können Ihnen nicht zugeordnet werden. Im Offline-Modus wird nichts gesendet.
+        </p>
+        <p>
           <strong>Website-Nutzungsstatistiken.</strong> Um zu wissen, wie viele Personen pdf-nova.com besuchen
           und welche Tools genutzt werden, sendet die Website an unseren eigenen Server eine kurze Meldung,
           wenn eine Seite geöffnet wird (welche Seite, ohne alles, was nach ihrer Adresse folgt, und bei der
@@ -383,8 +391,8 @@ const sections: LegalSection[] = [
           Werbung (Ihre Einwilligung).
         </li>
         <li>
-          Für Sicherheit, Betrugsprävention, Fehlerbehebung und aggregierte Website-Nutzungsstatistiken und
-          das Besucherprotokoll der Website (unsere berechtigten Interessen).
+          Für Sicherheit, Betrugsprävention, Fehlerbehebung, aggregierte Nutzungsstatistiken der Website und
+          der Android-App und das Besucherprotokoll der Website (unsere berechtigten Interessen).
         </li>
         <li>Um Aufzeichnungen zu führen, die das Gesetz verlangt (rechtliche Verpflichtung).</li>
       </ul>
@@ -407,6 +415,7 @@ const sections: LegalSection[] = [
           Besucherprotokoll der Website (IP-Adresse, Land, Seite oder Tool): 30 Tage, danach wird es gelöscht.
         </li>
         <li>Website-Nutzungsstatistiken (ohne IP-Adressen): bis zu 13 Monate, danach werden sie gelöscht.</li>
+        <li>Nutzungszählungen der Android-App: bis zu 3 Monate, danach werden sie gelöscht.</li>
         <li>
           Support-Anfragen (Website): angehängte Dateien 90 Tage nach Abschluss der Anfrage, die Anfrage
           selbst 2 Jahre nach Abschluss; beides sofort, wenn Sie Ihr Konto löschen.

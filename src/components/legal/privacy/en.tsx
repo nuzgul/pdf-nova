@@ -261,6 +261,14 @@ const sections: LegalSection[] = [
           app contains no analytics or crash-reporting SDK.
         </p>
         <p>
+          <strong>Android app usage statistics.</strong> Unless you turn it off in the app (Settings &rarr;
+          &ldquo;Share anonymous usage statistics&rdquo;), the Android app sends our server anonymous counts
+          of which features were used (for example &ldquo;merge used 2 times&rdquo;) with the app version,
+          when the app goes to the background. They contain no user, device, install or advertising
+          identifier, no IP address, no document, file name or text, and cannot be linked to you. Nothing is
+          sent in Offline mode.
+        </p>
+        <p>
           <strong>Website usage statistics.</strong> To know how many people visit pdf-nova.com and which
           tools are used, the website sends our own server a short notice when a page is opened (which page,
           without anything after its address, and, for the first page of a visit, the name of the website you
@@ -348,8 +356,8 @@ const sections: LegalSection[] = [
           To send content to cloud AI or conversion, and for personalised ads where required (your consent).
         </li>
         <li>
-          For security, fraud prevention, fixing errors and aggregated website usage statistics and the
-          website visitor log (our legitimate interests).
+          For security, fraud prevention, fixing errors, aggregated website and Android app usage statistics
+          and the website visitor log (our legitimate interests).
         </li>
         <li>To keep records the law requires (legal obligation).</li>
       </ul>
@@ -370,6 +378,7 @@ const sections: LegalSection[] = [
         <li>Server logs: a short time, for security and troubleshooting.</li>
         <li>Website visitor log (IP address, country, page or tool): 30 days, then deleted.</li>
         <li>Website usage statistics (without IP addresses): up to 13 months, then deleted.</li>
+        <li>Android app usage counts: up to 3 months, then deleted.</li>
         <li>
           Support requests (website): attached files 90 days after the request is closed, the request itself 2
           years after it is closed; both at once when you delete your account.
