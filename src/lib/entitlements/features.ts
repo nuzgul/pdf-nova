@@ -1,0 +1,44 @@
+/**
+ * Every gated capability in the product. Tools, API routes and UI reference
+ * these keys; which plan includes them is decided in ./plans.ts only.
+ * @public Exported so the list stays a value (only its FeatureKey type is imported).
+ */
+export const FEATURES = [
+  // Local, in-browser tools
+  'pages.basic', // merge, split, organize, rotate, crop, resize, remove blank pages
+  'pages.advanced', // duplex collation, split by bookmarks
+  'stamp.basic', // page numbers, watermark
+  'convert.image', // PDF ↔ image, PDF → text
+  'compress.local',
+  'metadata.local',
+  'ocr.local', // OCR in the browser (tesseract.js)
+  'convert.word-local', // PDF → Word in the browser
+  'convert.office-local', // PDF → Excel / PowerPoint in the browser
+  'redact.local', // redaction in the browser (pages flattened)
+  // Backend-dependent
+  'convert.to-pdf', // Word/Excel/PowerPoint/HTML → PDF
+  'convert.from-pdf', // PDF → Word/Excel/PowerPoint
+  'convert.pdfa',
+  'ocr',
+  'security.protect',
+  'security.redact',
+  'repair',
+  'compare',
+  'edit.text',
+  'forms.fill',
+  'forms.build',
+  'sign.simple',
+  'sign.certified',
+  'create.templates',
+  'ai.chat',
+  'ai.multi-document',
+  'ai.summarize',
+  'ai.translate',
+  'ai.study',
+  'batch',
+  'cloud.storage', // PDF NOVA-hosted storage (not built)
+  'cloud.drives', // open from / save to the visitor's own Google Drive, Dropbox, OneDrive (browser ↔ drive)
+  'ads.none', // no advertising on the website (paid benefit; decided per request by /api/ads/config)
+] as const;
+
+export type FeatureKey = (typeof FEATURES)[number];

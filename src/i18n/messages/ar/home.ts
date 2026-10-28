@@ -1,0 +1,239 @@
+import type { DeepPartial } from '@/i18n/format';
+import type { Messages } from '../en';
+
+/** ar: translate every '' — the English is in the comment above it (translator notes in ../en/home.ts). Missing or '' keys fall back to English. */
+const home: DeepPartial<Messages['home']> = {
+  meta: {
+    // PDF NOVA — Free Online PDF Tools: Edit, Convert, Merge & Sign
+    title: 'PDF NOVA — أدوات PDF مجانية: تحرير وتحويل ودمج وتوقيع',
+    // Free online PDF tools to merge, split, compress, convert, edit and sign PDFs. Core tools run in your browser, so your files stay on your device.
+    description:
+      'أدوات PDF مجانية عبر الإنترنت لدمج الملفات وتقسيمها وضغطها وتحويلها وتحريرها وتوقيعها. تعمل الأدوات الأساسية في متصفحك، فتبقى ملفاتك على جهازك.',
+  },
+  hero: {
+    // All-in-one PDF workspace • Core tools run in your browser
+    eyebrow: 'مساحة عمل PDF متكاملة • تعمل الأدوات الأساسية في متصفحك',
+    // Everything you need for PDFs.
+    titleLine1: 'كل ما تحتاجه لملفات PDF.',
+    // In one place.
+    titleLine2: 'في مكان واحد.',
+    // Edit, merge, convert, sign and organize PDFs with free browser tools, including OCR and password protection. Explore the full directory to find the right tool for the job.
+    intro:
+      'حرّر ملفات PDF وادمجها وحوّلها ووقّعها ونظّمها بأدوات مجانية تعمل في المتصفح، بما في ذلك التعرف الضوئي على الحروف (OCR) والحماية بكلمة مرور. استكشف الدليل الكامل لتجد الأداة المناسبة للمهمة.',
+    // No upload for local tools
+    noUpload: 'لا رفع للملفات في الأدوات المحلية',
+    // No sign-up required
+    noSignUp: 'لا يلزم التسجيل',
+    // No watermarks
+    noWatermarks: 'بلا علامات مائية',
+    previewNote: 'جلسة حقيقية في محرر PDF NOVA، مسجَّلة في المتصفح.',
+  },
+  // All {count} tools
+  marquee: 'جميع الأدوات ({count})',
+  // Document Engine
+  brandTagline: 'محرك المستندات',
+  catalog: {
+    // Architectural dock // document tools
+    eyebrow: 'الرصيف المعماري // أدوات المستندات',
+    // Precision Instruments Catalog
+    title: 'كتالوج أدوات الدقة',
+    // Focused tools for everyday document work. Choose an instrument and get started.
+    intro: 'أدوات مركّزة للعمل اليومي على المستندات. اختر أداة وابدأ.',
+    // Filter tools
+    filterLabel: 'تصفية الأدوات',
+    // Popular tools
+    popular: 'الأدوات الشائعة',
+    groups: {
+      edit: {
+        // Edit & Markup
+        label: 'التحرير والتعليق التوضيحي',
+        // Edit & document markup
+        title: 'تحرير المستندات والتعليق التوضيحي عليها',
+      },
+      convert: {
+        // Convert
+        label: 'تحويل',
+        // Convert, collate & text extraction
+        title: 'التحويل والتجميع واستخراج النص',
+      },
+      organize: {
+        // Organize
+        label: 'تنظيم',
+        // Pages & document structure
+        title: 'الصفحات وبنية المستند',
+      },
+      security: {
+        // Security
+        label: 'الأمان',
+        // Security & privacy
+        title: 'الأمان والخصوصية',
+      },
+      sign: {
+        // Sign & Forms
+        label: 'التوقيع والنماذج',
+        // Signatures & interactive forms
+        title: 'التوقيعات والنماذج التفاعلية',
+      },
+      ai: {
+        // Intelligence
+        label: 'الذكاء',
+        // Compare & document intelligence
+        title: 'المقارنة وذكاء المستندات',
+      },
+    },
+    // ■ Category {number}: {title}
+    groupHeading: '■ الفئة {number}: {title}',
+    // {count} instruments // suite {suite}
+    groupMeta: 'الأدوات: {count} // المجموعة {suite}',
+    // Flagship instrument
+    flagshipEyebrow: 'الأداة الرئيسية',
+    // {tool} & Document Markup
+    flagshipTitle: '{tool} والتعليق التوضيحي على المستندات',
+    // Add text, images and annotations. Match detected text styles with visual replacement overlays.
+    flagshipBody:
+      'أضف نصوصًا وصورًا وتعليقات توضيحية. طابِق أنماط النص المكتشفة باستخدام طبقات استبدال مرئية.',
+    // Direct object manipulation
+    flagshipDetail: 'التعامل المباشر مع العناصر',
+    // In your browser
+    inBrowser: 'في متصفحك',
+    // Not available yet
+    notAvailable: 'غير متاح بعد',
+    // Open {tool}
+    openTool: 'فتح {tool}',
+    // Launch Editor
+    launchEditor: 'فتح المحرر',
+    // Explore
+    explore: 'استكشاف',
+    // Explore all {count} tools in the directory
+    allTools: 'استكشف جميع الأدوات ({count}) في الدليل',
+  },
+  security: {
+    // Document architecture // Privacy & performance
+    eyebrow: 'بنية المستندات // الخصوصية والأداء',
+    // A Lighter Way to Work with PDFs.
+    title: 'طريقة أخف للعمل مع ملفات PDF.',
+    // Start in your browser. Choose local tools for everyday work, with clear boundaries around server-dependent features.
+    intro: 'ابدأ في متصفحك. اختر الأدوات المحلية للعمل اليومي، مع حدود واضحة للميزات التي تعتمد على الخادم.',
+    light: {
+      // Know your processing route
+      eyebrow: 'اعرف مسار المعالجة',
+      // Choose the right tool for the job
+      title: 'اختر الأداة المناسبة للمهمة',
+      items: [
+        {
+          // Provider-dependent conversions
+          title: 'تحويلات تعتمد على مزوّد',
+          // Office conversions need an available server engine. Availability is shown before you begin.
+          body: 'تحتاج تحويلات Office إلى محرك خادم متاح. تُعرض حالة التوفر قبل أن تبدأ.',
+        },
+        {
+          // AI is an optional service
+          title: 'الذكاء الاصطناعي خدمة اختيارية',
+          // AI tools require a configured provider. Their data handling differs from local PDF processing.
+          body: 'تتطلب أدوات الذكاء الاصطناعي مزوّدًا مُعدًّا. ويختلف تعاملها مع البيانات عن معالجة PDF المحلية.',
+        },
+        {
+          // Understand editing limits
+          title: 'افهم حدود التحرير',
+          // Text replacement uses a visual overlay. Permanent redaction is a separate tool that rebuilds affected pages.
+          body: 'يستخدم استبدال النص طبقة مرئية. أما التنقيح الدائم فهو أداة منفصلة تعيد بناء الصفحات المتأثرة.',
+        },
+      ],
+      // Check tool availability
+      link: 'تحقق من توفر الأداة',
+    },
+    dark: {
+      // Browser-based document workspace
+      eyebrow: 'مساحة عمل للمستندات داخل المتصفح',
+      // Local core tools
+      tag: 'أدوات أساسية محلية',
+      // PDF NOVA Browser Runtime
+      title: 'بيئة تشغيل PDF NOVA في المتصفح',
+      items: [
+        {
+          // No desktop installation
+          title: 'لا حاجة إلى تثبيت على سطح المكتب',
+          // Open a tool and work in your browser. PDF engines load when you need them.
+          body: 'افتح أداة واعمل في متصفحك. تُحمَّل محركات PDF عند الحاجة إليها.',
+        },
+        {
+          // Your files stay on your device
+          title: 'تبقى ملفاتك على جهازك',
+          // Local tools process documents in browser workers. Files are not uploaded for those operations.
+          body: 'تعالج الأدوات المحلية المستندات في عمليات خلفية داخل المتصفح. لا يتم رفع الملفات في هذه العمليات.',
+        },
+        {
+          // Continue where you left off
+          title: 'تابع من حيث توقفت',
+          // The active PDF carries between compatible tools. Local recovery restores the committed file after a refresh.
+          body: 'ينتقل ملف PDF النشط بين الأدوات المتوافقة. ويستعيد الاسترداد المحلي النسخة المعتمدة من الملف بعد تحديث الصفحة.',
+        },
+      ],
+      // Read our privacy approach
+      link: 'اطّلع على نهجنا في الخصوصية',
+    },
+  },
+  metrics: {
+    // Workspace capabilities
+    label: 'قدرات مساحة العمل',
+    // 01 // Local tools
+    localLabel: '01 // الأدوات المحلية',
+    // Implemented browser tools
+    localNote: 'أدوات المتصفح المنفَّذة',
+    // 02 // Access
+    accessLabel: '02 // الوصول',
+    // No sign-up
+    accessValue: 'دون تسجيل',
+    // Start with free local tools
+    accessNote: 'ابدأ بالأدوات المحلية المجانية',
+    // 03 // Documents
+    documentsLabel: '03 // المستندات',
+    // One session
+    documentsValue: 'جلسة واحدة',
+    // Reuse your PDF across compatible tools
+    documentsNote: 'أعد استخدام ملف PDF نفسه في الأدوات المتوافقة',
+    // 04 // Privacy
+    privacyLabel: '04 // الخصوصية',
+    // Your device
+    privacyValue: 'جهازك',
+    // Local processing for core tools
+    privacyNote: 'معالجة محلية للأدوات الأساسية',
+  },
+  footer: {
+    // A focused document workspace. Core PDF tools run locally, with clear availability for provider-dependent features.
+    about:
+      'مساحة عمل مركّزة للمستندات. تعمل أدوات PDF الأساسية محليًا، مع بيان واضح لتوفر الميزات التي تعتمد على مزوّد.',
+    // Read our privacy policy
+    privacyLink: 'اقرأ سياسة الخصوصية',
+    columns: {
+      // Editing & composing
+      editing: 'التحرير والإنشاء',
+      // Convert & organize
+      convert: 'التحويل والتنظيم',
+      // Sign & protect
+      sign: 'التوقيع والحماية',
+      // Workspace
+      workspace: 'مساحة العمل',
+    },
+    links: {
+      // Add Header & Footer
+      addHeaderFooter: 'إضافة رأس وتذييل',
+      // Form Builder
+      formBuilder: 'منشئ النماذج',
+      // All tools
+      allTools: 'جميع الأدوات',
+      // Dashboard
+      dashboard: 'لوحة التحكم',
+      // Files
+      files: 'الملفات',
+      // Pricing
+      pricing: 'الأسعار',
+    },
+    // © {year} {brand}. All rights reserved.
+    rights: '© {year} {brand}. جميع الحقوق محفوظة.',
+    // Built for focused document work
+    tagline: 'مصمّم للعمل المركّز على المستندات',
+  },
+};
+
+export default home;

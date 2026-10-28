@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed-variant": "#005137", "surface-dim": "#d2d9f4", "on-primary-fixed": "#0f0069", "surface-container-high": "#e2e7ff", "error": "#ba1a1a", "on-tertiary": "#ffffff", "secondary-fixed-dim": "#c3c0ff", "primary-fixed-dim": "#c3c0ff", "surface-container": "#eaedff", "primary-container": "#4f46e5", "tertiary-container": "#006e4c", "surface-bright": "#faf8ff", "background": "#faf8ff", "on-tertiary-fixed": "#002114", "inverse-primary": "#c3c0ff", "tertiary-fixed": "#85f8c4", "primary-fixed": "#e2dfff", "on-error-container": "#93000a", "secondary-fixed": "#e3dfff", "tertiary": "#005338", "tertiary-fixed-dim": "#68dba9", "on-surface-variant": "#464555", "inverse-surface": "#283044", "on-primary": "#ffffff", "surface-variant": "#dae2fd", "surface-container-lowest": "#ffffff", "on-secondary-fixed-variant": "#372abf", "on-secondary-container": "#fffbff", "outline-variant": "#c7c4d8", "outline": "#777587", "surface": "#faf8ff", "on-surface": "#131b2e", "inverse-on-surface": "#eef0ff", "on-secondary": "#ffffff", "secondary": "#4e45d5", "on-tertiary-container": "#7df1bd", "surface-container-highest": "#dae2fd", "error-container": "#ffdad6", "on-secondary-fixed": "#100069", "surface-tint": "#4d44e3", "on-primary-container": "#dad7ff", "on-background": "#131b2e", "on-error": "#ffffff", "on-primary-fixed-variant": "#3323cc", "surface-container-low": "#f2f3ff", "primary": "#3525cd", "secondary-container": "#6860ef" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter-desktop": "1.5rem", "margin": "1rem", "space-xs": "0.375rem", "space-lg": "1rem", "space-2xs": "0.25rem", "space-sm": "0.5rem", "gutter-tablet": "1.5rem", "margin-desktop": "2rem", "gutter": "1rem", "margin-tablet": "1.5rem", "space-xl": "1.5rem", "space-2xl": "2rem", "space-md": "0.75rem" }, "fontFamily": { "headline-xl": ["Inter"], "body-sm": ["Inter"], "title-sm": ["Inter"], "section-header": ["Inter"], "label-md": ["Inter"], "label-sm": ["Inter"], "headline-md": ["Inter"], "body-lg": ["Inter"], "headline-lg": ["Inter"], "headline-xl-mobile": ["Inter"], "body-md": ["Inter"], "title-md": ["Inter"], "headline-sm": ["Inter"] }, "fontSize": { "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)] overflow-y-auto"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center gap-space-sm"><img alt="Brand logo. - Primary color: #4f46e5 - Font: inter - Mode: light - Roundness: rounded-md" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="flex flex-col"><div class="flex items-center gap-space-2xs"><span class="font-title-sm text-title-sm tracking-tight text-on-surface font-bold">PDF NOW</span><span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-1.5 py-0.5 rounded">PRO</span></div><span class="font-label-sm text-label-sm text-on-surface-variant font-medium tracking-wider uppercase">STUDIO</span></div></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Workspace</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary shadow-sm font-semibold"><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="home-dashboard" href="#">Home Dashboard</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="pdf-studio" href="#">PDF Studio</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="ai-copilot" href="#">AI Copilot</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="create-pdf" href="#">Create PDF</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="all-tools" href="#">All Tools</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="files-and-cloud" href="#">Files &amp; Cloud</a></nav></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Tools Studio</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary shadow-sm font-semibold"><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="merge-pdf" href="#">Merge PDF</a><a aria-current="page" class="flex items-center px-space-md py-space-sm rounded-lg transition-colors bg-primary-container text-on-primary shadow-sm font-semibold" data-path="scanner" href="#">Scanner &amp; Capture Enclave</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="remove-blank-pages" href="#">Remove Blank Pages Studio</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="page-numbers" href="#">Page Numbers &amp; Header/Footer</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="office-to-pdf" href="#">Office to PDF Engine</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="unlock-pdf" href="#">Unlock PDF</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="split-pdf" href="#">Split PDF</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="crop-pdf" href="#">Crop PDF</a></nav></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Account</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary font-semibold"><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="subscription" href="#">Subscription</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="settings" href="#">Settings</a></nav></div></div><div class="px-space-md pt-space-lg"><div class="bg-surface-container-lowest p-space-md rounded-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface font-semibold">Cloud Storage</span><span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[14px]">lock</span>Encrypted</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"><div class="bg-primary h-full w-[8.4%] rounded-full"></div></div><div class="flex items-center justify-between pt-space-2xs"><span class="font-body-sm text-body-sm text-on-surface-variant">4.2 / 50 GB</span><a class="font-label-sm text-label-sm text-primary hover:text-on-primary-fixed-variant font-semibold transition-colors" data-path="subscription" href="#">Upgrade</a></div></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-space-md text-[20px] text-on-surface-variant">search</span><input class="w-full bg-surface-container-low pl-10 pr-12 py-space-xs rounded-xl font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="Search documents, tools, actions..." type="text"/><div class="absolute right-space-md flex items-center gap-0.5 bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm"><span>⌘</span><span>K</span></div></div><div class="hidden xl:flex items-center gap-space-xs whitespace-nowrap bg-surface-container-low px-space-md py-space-xs rounded-full"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-fixed-dim opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span></span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Sync: Google Drive • E2EE Active</span></div></div><div class="flex items-center gap-space-md"><button class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-md text-label-md font-semibold px-space-md py-space-xs rounded-xl flex items-center gap-space-2xs transition-colors"><span class="material-symbols-outlined text-[18px]">add</span><span>New / Upload</span></button><button class="relative p-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors flex items-center justify-center"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface"><div class="flex flex-col w-full">
+<div class="w-full bg-surface-container-low px-space-xl py-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Workspace</span>
+<span class="material-symbols-outlined text-outline text-[14px]">chevron_right</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Tools</span>
+<span class="material-symbols-outlined text-outline text-[14px]">chevron_right</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Scanner &amp; Capture Enclave</span>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-lowest px-space-md py-space-xs rounded-full shadow-sm">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-fixed-dim opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span>
+</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold tracking-tight">TWAIN &amp; WIA Active</span>
+<span class="text-outline-variant font-body-sm text-body-sm">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Client WASM OpenCV v4.9</span>
+<span class="text-outline-variant font-body-sm text-body-sm">•</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant bg-tertiary-fixed/40 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">shield</span>Zero Cloud Egress
+        </span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex flex-wrap items-center gap-space-md">
+<div class="flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-xs rounded-xl shadow-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">scanner</span>
+<div class="flex flex-col">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Connected Feeder</span>
+<div class="flex items-center gap-1.5 cursor-pointer">
+<span class="font-label-md text-label-md font-bold text-on-surface">Fujitsu fi-7160 ADF</span>
+<span class="font-label-sm text-label-sm text-tertiary font-medium">(Duplex 60 PPM • Online)</span>
+<span class="material-symbols-outlined text-outline text-[16px]">arrow_drop_down</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-2xs bg-surface-container p-1 rounded-xl">
+<button class="bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold px-space-md py-space-xs rounded-lg shadow-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">palette</span>Color Doc 300 DPI
+          </button>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium px-space-md py-space-xs rounded-lg transition-colors">
+            B&amp;W High-Contrast 600 DPI
+          </button>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium px-space-md py-space-xs rounded-lg transition-colors">
+            Grayscale Photo
+          </button>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium px-space-md py-space-xs rounded-lg transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">badge</span>ID / Receipt Card
+          </button>
+</div>
+</div>
+<div class="flex items-center gap-space-xs flex-wrap">
+<label class="flex items-center gap-1.5 bg-surface-container-lowest px-2.5 py-1.5 rounded-lg shadow-sm cursor-pointer hover:bg-surface-container transition-colors">
+<input checked="" class="w-3.5 h-3.5 accent-primary-container rounded cursor-pointer" type="checkbox"/>
+<span class="font-label-sm text-label-sm font-medium text-on-surface">Auto-Deskew</span>
+</label>
+<label class="flex items-center gap-1.5 bg-surface-container-lowest px-2.5 py-1.5 rounded-lg shadow-sm cursor-pointer hover:bg-surface-container transition-colors">
+<input checked="" class="w-3.5 h-3.5 accent-primary-container rounded cursor-pointer" type="checkbox"/>
+<span class="font-label-sm text-label-sm font-medium text-on-surface">Smart Crop Margins</span>
+</label>
+<label class="flex items-center gap-1.5 bg-surface-container-lowest px-2.5 py-1.5 rounded-lg shadow-sm cursor-pointer hover:bg-surface-container transition-colors">
+<input checked="" class="w-3.5 h-3.5 accent-primary-container rounded cursor-pointer" type="checkbox"/>
+<span class="font-label-sm text-label-sm font-medium text-on-surface">Blank Skip</span>
+</label>
+<label class="flex items-center gap-1.5 bg-surface-container-lowest px-2.5 py-1.5 rounded-lg shadow-sm cursor-pointer hover:bg-surface-container transition-colors">
+<input checked="" class="w-3.5 h-3.5 accent-primary-container rounded cursor-pointer" type="checkbox"/>
+<span class="font-label-sm text-label-sm font-medium text-on-surface">Hole-Punch Erasure</span>
+</label>
+</div>
+</div>
+</div>
+<div class="w-full px-space-xl py-space-lg grid grid-cols-12 gap-space-lg items-start">
+<div class="col-span-12 lg:col-span-3 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface font-bold">Ingestion Batch Triage</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Batch ID #SCAN-8842-X</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="bg-tertiary-fixed/30 text-on-tertiary-fixed-variant px-2 py-0.5 rounded-md font-label-sm text-label-sm font-bold">12 Verified</span>
+<span class="bg-error-container text-on-error-container px-2 py-0.5 rounded-md font-label-sm text-label-sm font-bold">2 Flagged</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary py-2 px-3 rounded-xl font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+<span>+ Feeder</span>
+</button>
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface py-2 px-3 rounded-xl font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[18px]">crop_free</span>
+<span>Flatbed</span>
+</button>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">14 Pages Processed</span>
+<button class="text-error font-label-sm text-label-sm font-semibold hover:underline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">delete_sweep</span>Clear Queue
+          </button>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col gap-space-sm max-h-[720px] overflow-y-auto">
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-space-sm">
+<div class="relative w-12 h-16 bg-surface-container-highest rounded-lg overflow-hidden flex-shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Scanned master contract agreement title page on clean legal letterhead with official corporate seal and signatures" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCu4W7TxrsYmXZNPsvvV0Il4g8jhAEjsYPDrsdYLj5G1YyPOV-L-4yI4_x48iyLd1T2wTdvEqz_cTVs2dj5fwVvHER5C-shkQFUb6d4wfwXByqcU1iS4R9MxeEsrsv1WwuzKKkEKnNxFtkIYX3t9ZlNsyNPD3ViCHlOwzpjzgth0dl-XUJ01VbOgMPVbQ0G5CRAvslZDM9Lt58oXP_1jy5C0GVDxRig4gosM7R3Afp-tHUYXSWm_4Tb"/>
+<span class="absolute bottom-1 left-1 bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[9px] px-1 rounded">P.01</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Master_Svc_Agreement.pdf</span>
+<span class="material-symbols-outlined text-tertiary text-[18px]">check_circle</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">300 DPI</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2.1 MB</span>
+<span class="bg-surface-container text-on-surface-variant px-1.5 py-0.2 rounded font-label-sm text-[10px]">Verified</span>
+</div>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-space-sm">
+<div class="relative w-12 h-16 bg-surface-container-highest rounded-lg overflow-hidden flex-shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Scanned schedule of fees legal document with dense numeric tables and line-item terms" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEj04GiPjyZevhtcApgy5Q7J4bKzIzM-T2gBf8ilOvJmOrJ9AVGukzhqcQecM6c0B9bxP4e4UGl2FtqwTr0CQyhDBxvZI58A8rqYfg0NbSrkyHCz6U9pwQBDHmDz4BF-ENIVih3MDdHVH0s8qvXsUiQNtQ9Ln1nYQz5ccpjco7jWo7E50u_s65OXKP5ZPp4K7BF0zaScyXQbxInxWV8WAe8hjo7XEoTAF2cH6lLAtGFqRwbCS1So82"/>
+<span class="absolute bottom-1 left-1 bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[9px] px-1 rounded">P.02</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Schedule_Exhibit_A.pdf</span>
+<span class="material-symbols-outlined text-tertiary text-[18px]">check_circle</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">300 DPI</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">1.8 MB</span>
+<span class="bg-surface-container text-on-surface-variant px-1.5 py-0.2 rounded font-label-sm text-[10px]">Verified</span>
+</div>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-space-sm">
+<div class="relative w-12 h-16 bg-surface-container-highest rounded-lg overflow-hidden flex-shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Technical specifications page of corporate cloud services scanned with high dynamic range and crisp text" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNN2aRsz5jjVLT4HBLWZENKiNapPWT-Tk4EhJOnFYDGpXfm7q_R5OrnxLwEqy4pDkCyMFSn38NiEnOc9YIzEYIteB_kz0z-6Cg05Hm_qrS38MzPrga76O7gosdBr_aUSnVdQmS8vhocVqqpsTSpt5D7RHF0Rl-_feKWvw1ndQmw0FHtRnCRjM3V6JpkfQMYxHy2Wh10eT9qRhEH8VmwCEPGHgAKCiFburEroTvj5FzvkgsD1xQ6SNl"/>
+<span class="absolute bottom-1 left-1 bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[9px] px-1 rounded">P.03</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Tech_SLA_Terms.pdf</span>
+<span class="material-symbols-outlined text-tertiary text-[18px]">check_circle</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">300 DPI</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">1.4 MB</span>
+<span class="bg-surface-container text-on-surface-variant px-1.5 py-0.2 rounded font-label-sm text-[10px]">Verified</span>
+</div>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-error-container/40 flex flex-col gap-space-xs shadow-sm">
+<div class="flex items-center gap-space-sm">
+<div class="relative w-12 h-16 bg-surface-container-highest rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-error text-[24px]">draft_orders</span>
+<span class="absolute bottom-1 left-1 bg-error text-on-error font-label-sm text-[9px] px-1 rounded font-bold">P.04</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-error">Blank 0 KB Detected</span>
+<span class="material-symbols-outlined text-error text-[18px]">warning</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-error-container mt-0.5">Threshold: 99.8% White Space</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<button class="bg-error hover:bg-on-error-container text-on-error font-label-sm text-label-sm font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[14px]">delete</span>Quick Purge
+            </button>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium px-2 py-1">Keep Page</button>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-space-sm">
+<div class="relative w-12 h-16 bg-surface-container-highest rounded-lg overflow-hidden flex-shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Scanned indemnification clause document with numbered paragraphs and standard legal footnotes" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCntp0uZfDgaenTDnY1GP1xf6fg0rheMb1LNX92nrjdIA_o57euapJU4QpgpwCD6g7u859r0VETAJxh0sDFxEg9pneMW-tP0hvi-S37p9e-zDdwQ9JIaMC8PhC4j1iOeU_QW3ccDMMxNrS0wfshs8uldS_XUsqXtTzRnvEYqpjtByUrRfvDhUoAQWoh7thRkLO8pCw1CxOi_1dbQBLZdzaRj1uLKBoup35cWxQDDOKgiBtKtruCbLle"/>
+<span class="absolute bottom-1 left-1 bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[9px] px-1 rounded">P.05</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Indemnification_Cl.pdf</span>
+<span class="material-symbols-outlined text-tertiary text-[18px]">check_circle</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">300 DPI</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">1.9 MB</span>
+<span class="bg-surface-container text-on-surface-variant px-1.5 py-0.2 rounded font-label-sm text-[10px]">Verified</span>
+</div>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-secondary-fixed/50 shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<div class="relative w-12 h-16 bg-surface-container-highest rounded-lg overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Scanned legal document with visible slight rotation and misaligned feeder skew angle" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA41hLJ95EBahjNaZbeytdd3d9fEnSJ0axvYfxP1ilWizj-gl516w0TBacLrXsV7tzh6B1LU104u_y9u73NnN0oy-j2bsE0zJoKNTusLVQTn9z2fXs6rX8571n1C_gQ6c1OR8pbVp5aKgfyr4yFce9m1JeIPuhtDtcFGAQfHD0T_-WHbbk-garxEPlHzZcOsxUx9KpxIWAe1ETL2n_Bp3_IiJAKlBKi4hjdcwAFppadpQC0TtJjN3yH"/>
+<span class="absolute bottom-1 left-1 bg-primary text-on-primary font-label-sm text-[9px] px-1 rounded font-bold">P.09</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-primary truncate">Skewed +4.2° Angle</span>
+<span class="material-symbols-outlined text-primary text-[18px]">rotate_right</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-secondary-fixed-variant mt-0.5">Active on Canvas</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<button class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-sm text-label-sm font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[14px]">auto_fix_high</span>Auto-Align
+            </button>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Hough Line Conf: 98%</span>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-space-sm">
+<div class="relative w-12 h-16 bg-surface-container-highest rounded-lg overflow-hidden flex-shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Final signature notary certificate scanned with embossed company stamp and two blue ink signatures" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBilUy8ZJyGVG-KCP8DcOs4hFA9aiFGFCSI7xnoEjzi5KD3_5L6EOMdTui_-uasc3ADMWC3o9eGgsaRhwcJLiejzEUR5eRKkGmRisr4QDIVouGduezOlO8O6W0othGpTTpweimiO_55vNWJ3EA1NAhdhz7ScqS1qbqJlwtY0QUFCVGDHSgU9gEQ4SOk7ca8Qib_VHbTL2oeC_gL3b539Zhi4RZP67WknuoqeHCDSQ3zK690uvwVKPID"/>
+<span class="absolute bottom-1 left-1 bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[9px] px-1 rounded">P.14</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Notary_Addendum_14.pdf</span>
+<span class="material-symbols-outlined text-tertiary text-[18px]">check_circle</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">300 DPI</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2.8 MB</span>
+<span class="bg-surface-container text-on-surface-variant px-1.5 py-0.2 rounded font-label-sm text-[10px]">Verified</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-6 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest p-space-sm rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-1 bg-surface-container p-1 rounded-xl">
+<button class="bg-primary text-on-primary font-label-sm text-label-sm font-semibold px-2.5 py-1 rounded-lg">Raw Feed</button>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium px-2.5 py-1 rounded-lg">Otsu B&amp;W</button>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium px-2.5 py-1 rounded-lg">Color Enhance</button>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium px-2.5 py-1 rounded-lg">De-Shadow</button>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium px-2.5 py-1 rounded-lg">Clean White</button>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant" title="Zoom In">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</button>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">100%</span>
+<button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant" title="Zoom Out">
+<span class="material-symbols-outlined text-[18px]">zoom_out</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant" title="Fit to Screen">
+<span class="material-symbols-outlined text-[18px]">fit_screen</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant" title="Rotate Counter-Clockwise">
+<span class="material-symbols-outlined text-[18px]">rotate_left</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant" title="Rotate Clockwise">
+<span class="material-symbols-outlined text-[18px]">rotate_right</span>
+</button>
+</div>
+</div>
+<div class="relative bg-inverse-surface rounded-2xl shadow-xl overflow-hidden min-h-[640px] flex items-center justify-center p-space-xl select-none">
+<div class="absolute inset-0 bg-radial from-transparent to-black/60 pointer-events-none z-10"></div>
+<div class="relative z-20 w-[420px] h-[594px] bg-white rounded-sm shadow-2xl p-6 flex flex-col justify-between transform rotate-2 transition-transform duration-200" id="scan-preview-paper">
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between pb-3 border-b-0">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded bg-primary-container flex items-center justify-center text-on-primary font-bold text-xs">§</div>
+<span class="font-bold text-xs tracking-wider text-slate-800 uppercase">AERO-GLOBAL ENTERPRISE SA</span>
+</div>
+<span class="font-mono text-[10px] text-slate-400">DOC_REF: #9902-841</span>
+</div>
+<div class="text-center py-2">
+<h4 class="font-bold text-xs uppercase tracking-tight text-slate-900">MASTER SERVICES &amp; LICENSING AGREEMENT</h4>
+<p class="text-[9px] text-slate-500 mt-0.5">Execution Copy — Hardware Ingest Verified</p>
+</div>
+<div class="flex flex-col gap-1.5 text-[9px] leading-relaxed text-slate-700 text-justify">
+<p>1. <span class="font-semibold">GRANT OF RIGHTS &amp; TELEMETRY:</span> Subject to the terms and stipulations of this Agreement, Licensor hereby grants unto Licensee a non-exclusive, non-transferable right to deploy scanning endpoints and biometric capture devices across verified corporate physical clusters.</p>
+<p>2. <span class="font-semibold">ENCRYPTED ENCLAVE RESTRICTIONS:</span> All Optical Character Recognition (OCR) routines, adaptive deskewing transforms, and neural edge reconstructions shall take place locally within user WASM memory buffers without offsite unencrypted replication.</p>
+<p>3. <span class="font-semibold">TERMINATION FOR CAUSE:</span> Any breach of payload verification or hash validation triggers immediate forfeiture of all active tokens.</p>
+</div>
+<div class="mt-4 p-2 bg-slate-50 rounded">
+<div class="grid grid-cols-2 gap-2 text-[8px] text-slate-600 font-mono">
+<div>INGEST_DEVICE: FUJITSU_7160</div>
+<div>SCAN_RESOLUTION: 300_DPI_RAW</div>
+<div>CHANNEL_DEPTH: 24_BIT_RGB</div>
+<div>DETECTED_SKEW: +4.20 DEG CW</div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-slate-100">
+<div class="flex flex-col">
+<span class="text-[8px] text-slate-400 uppercase font-mono">AUTHORIZED SIGNATURE</span>
+<span class="font-serif italic text-xs text-primary mt-1 font-semibold">David S. Harrington</span>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-dashed border-primary/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+</div>
+</div>
+<svg class="absolute inset-0 w-full h-full pointer-events-none" style="filter: drop-shadow(0 0 4px rgba(79, 70, 229, 0.4));">
+<polygon fill="rgba(79, 70, 229, 0.08)" points="12,14 408,24 398,582 18,574" stroke="#4f46e5" stroke-dasharray="6,4" stroke-width="2"></polygon>
+<line stroke="rgba(79, 70, 229, 0.2)" stroke-width="1" x1="12" x2="398" y1="14" y2="582"></line>
+<line stroke="rgba(79, 70, 229, 0.2)" stroke-width="1" x1="408" x2="18" y1="24" y2="574"></line>
+</svg>
+<div class="absolute -top-2.5 -left-2.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center cursor-move shadow-md z-30 hover:scale-125 transition-transform">
+<span class="material-symbols-outlined text-[14px]">filter_center_focus</span>
+</div>
+<div class="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center cursor-move shadow-md z-30 hover:scale-125 transition-transform">
+<span class="material-symbols-outlined text-[14px]">filter_center_focus</span>
+</div>
+<div class="absolute -bottom-2.5 -right-2.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center cursor-move shadow-md z-30 hover:scale-125 transition-transform">
+<span class="material-symbols-outlined text-[14px]">filter_center_focus</span>
+</div>
+<div class="absolute -bottom-2.5 -left-2.5 w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center cursor-move shadow-md z-30 hover:scale-125 transition-transform">
+<span class="material-symbols-outlined text-[14px]">filter_center_focus</span>
+</div>
+</div>
+<div class="absolute top-4 left-4 z-20 bg-inverse-surface/85 backdrop-blur-md px-3 py-1.5 rounded-lg flex items-center gap-2 shadow-lg">
+<span class="material-symbols-outlined text-primary-fixed-dim text-[16px]">aspect_ratio</span>
+<span class="font-mono text-label-sm text-label-sm text-inverse-on-surface">2480 × 3508 px (A4 @ 300 DPI)</span>
+</div>
+<div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 bg-inverse-surface/90 backdrop-blur-md px-4 py-2 rounded-2xl flex items-center gap-3 shadow-xl">
+<div class="flex items-center gap-1.5 text-inverse-on-surface">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed-dim">screen_rotation</span>
+<span class="font-label-sm text-label-sm font-semibold">Skew Angle:</span>
+</div>
+<span class="bg-primary px-2 py-0.5 rounded text-on-primary font-mono text-label-sm text-label-sm font-bold">+4.2° CW</span>
+<input class="w-28 accent-primary cursor-pointer" max="15" min="-15" step="0.1" type="range" value="4.2"/>
+<button class="bg-surface-container-high hover:bg-surface-container-highest text-on-surface px-2 py-0.5 rounded font-label-sm text-label-sm font-bold transition-colors">
+            Reset 0.0°
+          </button>
+</div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-3 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<span class="font-title-sm text-title-sm font-bold text-on-surface">Processing Sliders</span>
+</div>
+<span class="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded font-label-sm text-label-sm font-bold">OpenCV 4.9</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-medium text-on-surface">Bleed-Through Suppression</span>
+<span class="font-mono text-label-sm text-label-sm font-bold text-primary">75%</span>
+</div>
+<input class="w-full accent-primary cursor-pointer" max="100" min="0" type="range" value="75"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Cancels reverse page dual-feed ink shadows</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-medium text-on-surface">Adaptive CLAHE Contrast</span>
+<span class="font-mono text-label-sm text-label-sm font-bold text-primary">60%</span>
+</div>
+<input class="w-full accent-primary cursor-pointer" max="100" min="0" type="range" value="60"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Histogram equalization across 8x8 document tiles</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-medium text-on-surface">Despeckle / Salt-Pepper Noise</span>
+<span class="font-mono text-label-sm text-label-sm font-bold text-primary">1.4 px</span>
+</div>
+<input class="w-full accent-primary cursor-pointer" max="5.0" min="0.5" step="0.1" type="range" value="1.4"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Removes scanning sensor debris and paper grain</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary text-[20px]">document_scanner</span>
+<span class="font-title-sm text-title-sm font-bold text-on-surface">On-Device OCR Engine</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-xl flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Tesseract 5.3 On-Device</span>
+<span class="text-tertiary font-label-sm text-label-sm font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">check</span>99.4% Confidence
+            </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Active Lexicon: English (US) + Legal Lexicon Dictionary</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[20px]">save</span>
+<span class="font-title-sm text-title-sm font-bold text-on-surface">Archival Compiler</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Export Standard</label>
+<div class="relative w-full">
+<select class="w-full bg-surface-container-low py-2 px-3 pr-8 rounded-xl font-body-md text-body-md text-on-surface font-semibold focus:outline-none appearance-none cursor-pointer">
+<option>ISO 19005-1 (PDF/A-1b Archival Master)</option>
+<option>ISO 32000-2 (Standard PDF 2.0 Web Optimized)</option>
+<option>Searchable Text PDF (OCR Overlay Layer)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-outline text-[18px] pointer-events-none">expand_more</span>
+</div>
+</div>
+<div class="flex items-center justify-between bg-surface-container-low p-2.5 rounded-xl">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">JBIG2 Compression</span>
+<span class="font-body-sm text-body-sm text-tertiary font-semibold">-84% vs Uncompressed TIFF</span>
+</div>
+<input checked="" class="w-4 h-4 accent-primary rounded cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">File Pattern Macro</label>
+<input class="w-full bg-surface-container-low py-1.5 px-3 rounded-xl font-mono text-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest transition-colors" type="text" value="Scan_{{Date}}_{{Batch_ID}}.pdf"/>
+</div>
+<div class="flex flex-col gap-space-xs pt-2">
+<button class="w-full bg-primary hover:bg-on-primary-fixed-variant text-on-primary py-3 px-4 rounded-xl font-label-md text-label-md font-bold shadow-md flex items-center justify-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+<span>Compile Scanned PDF (14 Pages)</span>
+</button>
+<button class="w-full bg-secondary-fixed hover:bg-secondary-fixed-dim text-on-secondary-fixed py-2.5 px-4 rounded-xl font-label-md text-label-md font-bold flex items-center justify-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-[18px]">cloud_sync</span>
+<span>Send to Encrypted Cloud Vault</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

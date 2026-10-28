@@ -1,0 +1,658 @@
+import fontkit from '@pdf-lib/fontkit';
+import type { Bidi } from 'bidi-js';
+import type { ErrorKey, ErrorParams } from '@/i18n/errors';
+import { validateUploadedFont } from './font-validation';
+import {
+  beginText,
+  BlendMode,
+  cmyk,
+  concatTransformationMatrix,
+  endText,
+  grayscale,
+  LineCapStyle,
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFNull,
+  PDFOperator,
+  PDFOperatorNames,
+  PDFRef,
+  PDFString,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  setCharacterSpacing,
+  setCharacterSqueeze,
+  setFillingColor,
+  setFontAndSize,
+  setGraphicsState,
+  setTextMatrix,
+  showText,
+  StandardFontEmbedder,
+  StandardFonts,
+  type Color,
+  type PDFFont,
+  type PDFImage,
+  type PDFPage,
+} from 'pdf-lib';
+import {
+  BASELINE,
+  fitText,
+  hexToRgb,
+  inkPath,
+  isRtlText,
+  lineLayout,
+  LINE_HEIGHT,
+  linkError,
+  linkUri,
+  missingExactChars,
+  paragraphEnds,
+  SPACE_GAP,
+  styledMeasure,
+  TEXT_PADDING,
+  wrapText,
+  type EditorObject,
+  type FontFamily,
+  type RemovalTarget,
+  type TextObject,
+} from './editor-model';
+import { toUserSpace, visualBox, type VisualBox } from './geometry';
+import { loadPdf, PdfOpError } from './ops';
+import { loadBidi, shapingFeatures, visualRuns } from './bidi';
+import { readFontDescriptor, reusableGlyphs } from './pdf-fonts';
+import { KEPT, removeText } from './remove-text';
+
+const color = (hex: string) => {
+  const { r, g, b } = hexToRgb(hex);
+  return rgb(r, g, b);
+};
+
+const FONT_NAMES: Record<FontFamily, [StandardFonts, StandardFonts, StandardFonts, StandardFonts]> = {
+  // regular, bold, italic, bold-italic
+  Helvetica: [
+    StandardFonts.Helvetica,
+    StandardFonts.HelveticaBold,
+    StandardFonts.HelveticaOblique,
+    StandardFonts.HelveticaBoldOblique,
+  ],
+  Times: [
+    StandardFonts.TimesRoman,
+    StandardFonts.TimesRomanBold,
+    StandardFonts.TimesRomanItalic,
+    StandardFonts.TimesRomanBoldItalic,
+  ],
+  Courier: [
+    StandardFonts.Courier,
+    StandardFonts.CourierBold,
+    StandardFonts.CourierOblique,
+    StandardFonts.CourierBoldOblique,
+  ],
+};
+
+export function standardFontName(font: FontFamily, bold: boolean, italic: boolean): StandardFonts {
+  return FONT_NAMES[font][(bold ? 1 : 0) + (italic ? 2 : 0)];
+}
+
+/**
+ * Wrap the page's existing content in q … Q so graphics state it leaves
+ * behind (an unbalanced transform, clip or colour) can't distort what we add.
+ */
+export function isolatePageContent(doc: PDFDocument, page: PDFPage): void {
+  const current = page.node.get(PDFName.of('Contents'));
+  if (!current) return;
+  const open = doc.context.register(doc.context.stream('q'));
+  const close = doc.context.register(doc.context.stream('Q'));
+  const resolved = doc.context.lookup(current);
+  if (resolved instanceof PDFArray) {
+    resolved.insert(0, open);
+    resolved.push(close);
+  } else {
+    page.node.set(PDFName.of('Contents'), doc.context.obj([open, current, close]));
+  }
+}
+
+/** Matrix mapping visual coordinates (bottom-left origin, y up) to the page's user space. */
+export function visualMatrix(box: VisualBox): [number, number, number, number, number, number] {
+  const { x0, y0, width: W, height: H, rotation } = box;
+  switch (rotation) {
+    case 90:
+      return [0, 1, -1, 0, x0 + W, y0];
+    case 180:
+      return [-1, 0, 0, -1, x0 + W, y0 + H];
+    case 270:
+      return [0, -1, 1, 0, x0, y0 + H];
+    default:
+      return [1, 0, 0, 1, x0, y0];
+  }
+}
+
+/** Clockwise rotation (screen) about a centre, expressed in y-up coordinates. */
+function rotateAbout(page: PDFPage, cx: number, cy: number, degreesCw: number): void {
+  const t = (-degreesCw * Math.PI) / 180;
+  const a = Math.cos(t);
+  const b = Math.sin(t);
+  const c = -Math.sin(t);
+  const d = Math.cos(t);
+  page.pushOperators(concatTransformationMatrix(a, b, c, d, cx - a * cx - c * cy, cy - b * cx - d * cy));
+}
+
+const standardEmbedders = new Map<string, StandardFontEmbedder>();
+
+/**
+ * Advance of text in a standard font, WITHOUT kerning: a Tj of the WinAnsi codes advances exactly this
+ * (pdf-lib's widthOfTextAtSize adds AFM kerning, which no Tj applies). Throws for characters the font
+ * cannot encode.
+ */
+export function standardTextWidth(name: StandardFonts, text: string, size: number): number {
+  let e = standardEmbedders.get(name);
+  if (!e) {
+    e = StandardFontEmbedder.for(name as unknown as Parameters<typeof StandardFontEmbedder.for>[0]);
+    standardEmbedders.set(name, e);
+  }
+  let width = 0;
+  for (const ch of text)
+    width += e.font.getWidthOfGlyph(e.encoding.encodeUnicodeCodePoint(ch.codePointAt(0)!).name) || 0;
+  return (width * size) / 1000;
+}
+
+/** A font as the text writer uses it. */
+interface WriterFont {
+  ref: PDFRef;
+  /** Shown bytes of a piece of text, with no spacing. */
+  encode(text: string): PDFHexString;
+  /** Advance of text at size 1 without Tc, Tw or kerning: what a Tj of encode(text) moves. */
+  width(text: string): number;
+  /** Characters the font cannot write. */
+  missing(text: string): string[];
+  /** False when the font has no space glyph: spaces are then written as TJ gaps of SPACE_GAP. */
+  hasSpace: boolean;
+  /** Message when text has characters the font cannot write. */
+  error: { key: ErrorKey; params?: ErrorParams };
+}
+
+const chars = (text: string) => [...new Set(text.replace(/\n/g, ''))];
+
+function standardWriter(font: PDFFont, name: StandardFonts): WriterFont {
+  return {
+    ref: font.ref,
+    encode: (text) => font.encodeText(text),
+    width: (text) => standardTextWidth(name, text, 1),
+    missing: (text) =>
+      chars(text).filter((ch) => {
+        try {
+          font.encodeText(ch);
+          return false;
+        } catch {
+          return true;
+        }
+      }),
+    hasSpace: true,
+    error: { key: 'pdf.standardFontChars' },
+  };
+}
+
+function customWriter(font: PDFFont, parsed: ReturnType<typeof fontkit.create>): WriterFont {
+  return {
+    ref: font.ref,
+    encode: (text) => font.encodeText(text),
+    width: (text) => font.widthOfTextAtSize(text, 1),
+    missing: (text) =>
+      'hasGlyphForCodePoint' in parsed
+        ? chars(text).filter((ch) => !parsed.hasGlyphForCodePoint(ch.codePointAt(0)!))
+        : chars(text),
+    hasSpace: true,
+    error: { key: 'pdf.customFontChars' },
+  };
+}
+
+/** The source PDF's own font resource, written with its own character codes (EXACT). */
+function originalWriter(dict: PDFDict, ref: PDFRef, resourceName: string): WriterFont | null {
+  const d = readFontDescriptor(dict, resourceName, ref);
+  const glyphs = reusableGlyphs(d);
+  if (!glyphs.size) return null;
+  const digits = d.bytesPerCode * 2;
+  return {
+    ref,
+    encode: (text) =>
+      PDFHexString.of([...text].map((ch) => glyphs.get(ch)![0].toString(16).padStart(digits, '0')).join('')),
+    width: (text) => {
+      let width = 0;
+      for (const ch of text) width += glyphs.get(ch)?.[1] ?? (ch === ' ' ? SPACE_GAP : 0);
+      return width;
+    },
+    missing: (text) => missingExactChars(text, (ch) => glyphs.has(ch)),
+    hasSpace: glyphs.has(' '),
+    error: d.baseFont.display
+      ? { key: 'pdf.originalFontCharsNamed', params: { font: d.baseFont.display } }
+      : { key: 'pdf.originalFontChars' },
+  };
+}
+
+/** The fill as written: the original colour space and components while unchanged, else RGB from the hex. */
+function textColor(o: TextObject): Color {
+  const comps = (o.fill?.comps ?? []).map((v) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0)));
+  if (o.fill?.space === 'gray' && comps.length === 1) return grayscale(comps[0]);
+  if (o.fill?.space === 'rgb' && comps.length === 3) return rgb(comps[0], comps[1], comps[2]);
+  if (o.fill?.space === 'cmyk' && comps.length === 4) return cmyk(comps[0], comps[1], comps[2], comps[3]);
+  return color(o.color);
+}
+
+/**
+ * One line of text: BT, Tf, Tm, Tc, Tz, then Tj, or TJ when spaces need extra room (word spacing, a
+ * justified gap, or a font without a space glyph), then ET. Right-to-left lines are one Tj: their
+ * words cannot be placed one by one yet.
+ */
+function showLine(
+  doc: PDFDocument,
+  font: WriterFont,
+  key: PDFName,
+  o: TextObject,
+  x: number,
+  y: number,
+  line: string,
+  gap: number,
+  bidi: Bidi | null,
+): PDFOperator[] {
+  // A zero, negative or non-finite Tz (damaged input) is written as normal width, never as an infinite TJ gap.
+  const hScale = Number.isFinite(o.hScale) && o.hScale! > 0 ? o.hScale! : 100;
+  const scale = hScale / 100;
+  const tc = o.letterSpacing ?? 0;
+  const ops = [beginText(), setFontAndSize(key, o.size), setTextMatrix(1, 0, 0, 1, x, y)];
+  if (tc) ops.push(setCharacterSpacing(tc));
+  if (scale !== 1) ops.push(setCharacterSqueeze(hScale));
+  // Room added after each space, in unscaled text space (TJ numbers are scaled by Tz like Tw is).
+  const extra = isRtlText(line) ? 0 : (o.wordSpacing ?? 0) + gap / scale;
+  // Right-to-left text: its bidi runs in visual order, each shaped on its own (bidi.ts), in one Tj.
+  if (bidi && isRtlText(line))
+    ops.push(
+      showText(
+        PDFHexString.of(
+          visualRuns(bidi, line)
+            .map((run) => font.encode(run).asString())
+            .join(''),
+        ),
+      ),
+    );
+  else if (font.hasSpace && !extra) ops.push(showText(font.encode(line)));
+  else {
+    const parts: (PDFHexString | number)[] = [];
+    const words = line.split(' ');
+    words.forEach((word, i) => {
+      const last = i === words.length - 1;
+      const piece = font.hasSpace && !last ? `${word} ` : word;
+      if (piece) parts.push(font.encode(piece));
+      // A space with no glyph is a gap of its width plus the Tc a glyph would have had.
+      const advance = last ? 0 : extra + (font.hasSpace ? 0 : SPACE_GAP * o.size + tc);
+      if (advance) parts.push(-(advance * 1000) / o.size);
+    });
+    ops.push(PDFOperator.of(PDFOperatorNames.ShowTextAdjusted, [doc.context.obj(parts)]));
+  }
+  ops.push(endText());
+  return ops;
+}
+
+/** Write a text object (lines laid out exactly like the preview) in visual coordinates. */
+function writeText(
+  doc: PDFDocument,
+  page: PDFPage,
+  set: TextObject,
+  H: number,
+  font: WriterFont,
+  key: PDFName,
+  bidi: Bidi | null,
+): void {
+  // The size and scale the overflow mode fits the text to, as in the preview (fitText).
+  const o = fitText(set, (text, size) => font.width(text) * size);
+  const measure = styledMeasure((text, size) => font.width(text) * size, o);
+  const lines = wrapText(o.text, o.w, o.size, measure);
+  const ends = o.align === 'justify' ? paragraphEnds(o.text, o.w, o.size, measure) : [];
+  const fill = textColor(o);
+  const opacity = o.opacity ?? 1;
+  const ops: PDFOperator[] = [pushGraphicsState()];
+  if (opacity < 1)
+    ops.push(
+      setGraphicsState(
+        page.node.newExtGState('GS', doc.context.obj({ Type: 'ExtGState', ca: opacity, CA: opacity })),
+      ),
+    );
+  ops.push(setFillingColor(fill));
+  const underlines: { x: number; y: number; width: number }[] = [];
+  lines.forEach((line, i) => {
+    if (!line) return;
+    const inner = o.w - TEXT_PADDING * 2;
+    const natural = measure(line, o.size);
+    const { dx, gap } = lineLayout(o.align, inner, natural, line, ends[i] ?? true);
+    const x = o.x + TEXT_PADDING + dx;
+    const baseline = o.y + TEXT_PADDING + i * o.size * (o.lineHeight ?? LINE_HEIGHT) + o.size * BASELINE;
+    ops.push(...showLine(doc, font, key, o, x, H - baseline, line, gap, bidi));
+    if (o.underline) underlines.push({ x, y: H - baseline - o.size * 0.12, width: gap ? inner : natural });
+  });
+  ops.push(popGraphicsState());
+  page.pushOperators(...ops);
+  for (const u of underlines)
+    page.drawLine({
+      start: { x: u.x, y: u.y },
+      end: { x: u.x + u.width, y: u.y },
+      thickness: Math.max(0.5, o.size * 0.06),
+      color: fill,
+      opacity,
+    });
+}
+
+/** Apply editor objects to a PDF and return the saved bytes (see exportEdits). */
+export async function applyEdits(
+  bytes: Uint8Array,
+  objects: EditorObject[],
+  progress?: (done: number, total: number) => void,
+  loaded?: PDFDocument,
+): Promise<Uint8Array> {
+  return (await exportEdits(bytes, objects, progress, loaded)).pdf;
+}
+
+export interface EditExport {
+  pdf: Uint8Array;
+  /** Replacements whose original text was meant to be removed but stays in the file under its cover. */
+  kept: { id: string; reason: string }[];
+}
+
+/**
+ * Apply editor objects to a PDF. Everything is drawn in visual space through
+ * one transformation matrix per page, so rotated pages and CropBox offsets
+ * come out exactly where they were placed in the editor. The original text of
+ * lifted paragraphs is removed from the page content where that is safe (S26,
+ * remove-text.ts); their covers are then not drawn.
+ */
+export async function exportEdits(
+  bytes: Uint8Array,
+  objects: EditorObject[],
+  progress?: (done: number, total: number) => void,
+  loaded?: PDFDocument,
+): Promise<EditExport> {
+  const doc = loaded ?? (await loadPdf(bytes));
+  const pages = doc.getPages();
+  doc.registerFontkit(fontkit);
+  const fonts = new Map<string, PDFFont>();
+  const getFont = async (name: StandardFonts) => {
+    if (!fonts.has(name)) fonts.set(name, await doc.embedFont(name));
+    return fonts.get(name)!;
+  };
+
+  const writers = new Map<string, WriterFont>();
+  const textFont = async (o: TextObject): Promise<WriterFont> => {
+    if (o.fontStatus === 'exact' && o.pdfFont) {
+      const id = `pdf:${o.pdfFont.objectRef}`;
+      if (!writers.has(id)) {
+        const m = /^(\d+) (\d+) R$/.exec(o.pdfFont.objectRef ?? '');
+        const ref = m ? PDFRef.of(Number(m[1]), Number(m[2])) : null;
+        let dict: unknown;
+        try {
+          dict = ref ? doc.context.lookup(ref) : undefined;
+        } catch {
+          dict = undefined;
+        }
+        const font =
+          ref && dict instanceof PDFDict ? originalWriter(dict, ref, o.pdfFont.resourceName) : null;
+        if (!font)
+          throw o.pdfFont.label
+            ? new PdfOpError('UNSUPPORTED', 'pdf.originalFontUnusableNamed', { font: o.pdfFont.label })
+            : new PdfOpError('UNSUPPORTED', 'pdf.originalFontUnusable');
+        writers.set(id, font);
+      }
+      return writers.get(id)!;
+    }
+    if (!o.embeddedFont) {
+      const name = standardFontName(o.font, o.bold, o.italic);
+      if (!writers.has(name)) writers.set(name, standardWriter(await getFont(name), name));
+      return writers.get(name)!;
+    }
+    const asset = o.embeddedFont;
+    if (!writers.has(asset.id)) {
+      if (!asset.library) validateUploadedFont(asset.bytes);
+      const parsed = fontkit.create(asset.bytes);
+      const features = 'hasGlyphForCodePoint' in parsed ? shapingFeatures(parsed) : undefined;
+      writers.set(
+        asset.id,
+        customWriter(await doc.embedFont(asset.bytes, { subset: asset.subset, features }), parsed),
+      );
+    }
+    return writers.get(asset.id)!;
+  };
+  const keys = new Map<PDFPage, Map<PDFRef, PDFName>>();
+  const fontKey = (page: PDFPage, font: WriterFont) => {
+    if (!keys.has(page)) keys.set(page, new Map());
+    const map = keys.get(page)!;
+    if (!map.has(font.ref)) map.set(font.ref, page.node.newFontDictionary('F', font.ref));
+    return map.get(font.ref)!;
+  };
+
+  const byPage = new Map<number, EditorObject[]>();
+  for (const o of objects) {
+    if (o.page < 0 || o.page >= pages.length) throw new PdfOpError('INVALID_INPUT', 'pdf.editMissingPage');
+    byPage.set(o.page, [...(byPage.get(o.page) ?? []), o]);
+  }
+
+  // Validate text encodability and links up front so nothing is half-applied.
+  for (const o of objects) {
+    if (o.type === 'text' && o.text.trim()) {
+      const font = await textFont(o);
+      if (font.missing(o.text).length) throw new PdfOpError('UNSUPPORTED', font.error.key, font.error.params);
+    }
+    if (o.type === 'link') {
+      const err = linkError(o.target, pages.length);
+      if (err) throw new PdfOpError('INVALID_INPUT', err.key, err.params);
+    }
+  }
+
+  // Lifted paragraphs whose original glyphs come out of the page content, by page and cover id.
+  const planned = new Map<number, Map<string, { text: string; target: RemovalTarget }>>();
+  for (const o of objects) {
+    const cover = o.type === 'text' && o.coverId ? objects.find((c) => c.id === o.coverId) : undefined;
+    if (
+      o.type !== 'text' ||
+      cover?.type !== 'whiteout' ||
+      o.removal?.method !== 'content' ||
+      !o.removal.target
+    )
+      continue;
+    if (!planned.has(cover.page)) planned.set(cover.page, new Map());
+    planned.get(cover.page)!.set(cover.id, { text: o.id, target: o.removal.target });
+  }
+  const removed = new Set<string>();
+  const kept: EditExport['kept'] = [];
+
+  // The bidi algorithm is loaded only when some text is right-to-left.
+  const bidi = objects.some((o) => o.type === 'text' && isRtlText(o.text)) ? await loadBidi() : null;
+
+  const images = new Map<Uint8Array, PDFImage>();
+  for (const [index, list] of [...byPage.entries()].sort(([a], [b]) => a - b)) {
+    const page = pages[index];
+    const box = visualBox(page);
+    const H = box.visualHeight;
+    const removals = [...(planned.get(index) ?? [])];
+    let reasons: (string | null)[];
+    try {
+      reasons = removeText(
+        doc,
+        page,
+        removals.map(([, r]) => r.target),
+      );
+    } catch {
+      reasons = removals.map(() => KEPT.check);
+    }
+    removals.forEach(([cover, r], i) =>
+      reasons[i] === null ? removed.add(cover) : kept.push({ id: r.text, reason: reasons[i]! }),
+    );
+    isolatePageContent(doc, page);
+    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...visualMatrix(box)));
+
+    for (const o of list) {
+      if (o.type === 'link' || o.type === 'note') continue;
+      const rotation = o.rotation ?? 0;
+      const rotated = rotation % 360 !== 0 && o.type !== 'line' && o.type !== 'ink';
+      if (rotated && 'w' in o) {
+        page.pushOperators(pushGraphicsState());
+        rotateAbout(page, o.x + o.w / 2, H - (o.y + o.h / 2), rotation);
+      }
+      switch (o.type) {
+        case 'text':
+          if (o.text.trim()) {
+            const font = await textFont(o);
+            writeText(doc, page, o, H, font, fontKey(page, font), bidi);
+          }
+          break;
+        case 'image': {
+          let img = images.get(o.bytes);
+          if (!img) {
+            try {
+              img = o.mime === 'image/png' ? await doc.embedPng(o.bytes) : await doc.embedJpg(o.bytes);
+            } catch {
+              throw new PdfOpError('UNSUPPORTED', 'pdf.imageEmbed');
+            }
+            images.set(o.bytes, img);
+          }
+          page.drawImage(img, {
+            x: o.x,
+            y: H - (o.y + o.h),
+            width: o.w,
+            height: o.h,
+            opacity: o.opacity ?? 1,
+          });
+          break;
+        }
+        case 'rect':
+          page.drawRectangle({
+            x: o.x,
+            y: H - (o.y + o.h),
+            width: o.w,
+            height: o.h,
+            color: o.fill ? color(o.fill) : undefined,
+            opacity: o.fill ? o.opacity : undefined,
+            borderColor: o.stroke ? color(o.stroke) : undefined,
+            borderWidth: o.stroke ? o.strokeWidth : 0,
+            borderOpacity: o.stroke ? o.opacity : undefined,
+          });
+          break;
+        case 'ellipse':
+          page.drawEllipse({
+            x: o.x + o.w / 2,
+            y: H - (o.y + o.h / 2),
+            xScale: o.w / 2,
+            yScale: o.h / 2,
+            color: o.fill ? color(o.fill) : undefined,
+            opacity: o.fill ? o.opacity : undefined,
+            borderColor: o.stroke ? color(o.stroke) : undefined,
+            borderWidth: o.stroke ? o.strokeWidth : 0,
+            borderOpacity: o.stroke ? o.opacity : undefined,
+          });
+          break;
+        case 'line': {
+          const stroke = color(o.stroke);
+          const start = { x: o.x1, y: H - o.y1 };
+          const end = { x: o.x2, y: H - o.y2 };
+          page.drawLine({
+            start,
+            end,
+            thickness: o.strokeWidth,
+            color: stroke,
+            opacity: o.opacity ?? 1,
+            lineCap: LineCapStyle.Round,
+          });
+          if (o.arrow) {
+            const angle = Math.atan2(end.y - start.y, end.x - start.x);
+            const len = Math.max(8, o.strokeWidth * 4);
+            for (const side of [-1, 1]) {
+              const a = angle + Math.PI - side * (Math.PI / 7);
+              page.drawLine({
+                start: end,
+                end: { x: end.x + len * Math.cos(a), y: end.y + len * Math.sin(a) },
+                thickness: o.strokeWidth,
+                color: stroke,
+                opacity: o.opacity ?? 1,
+                lineCap: LineCapStyle.Round,
+              });
+            }
+          }
+          break;
+        }
+        case 'ink':
+          page.drawSvgPath(inkPath(o.strokes), {
+            x: 0,
+            y: H,
+            borderColor: color(o.stroke),
+            borderWidth: o.strokeWidth,
+            borderOpacity: o.opacity ?? 1,
+            borderLineCap: LineCapStyle.Round,
+          });
+          break;
+        case 'whiteout':
+          // The original under a removed paragraph's cover is gone: the page shows through instead.
+          if (removed.has(o.id)) break;
+          page.drawRectangle({ x: o.x, y: H - (o.y + o.h), width: o.w, height: o.h, color: color(o.color) });
+          break;
+        case 'highlight':
+          page.drawRectangle({
+            x: o.x,
+            y: H - (o.y + o.h),
+            width: o.w,
+            height: o.h,
+            color: color(o.color),
+            opacity: o.opacity ?? 0.4,
+            blendMode: BlendMode.Multiply,
+          });
+          break;
+      }
+      if (rotated && 'w' in o) page.pushOperators(popGraphicsState());
+    }
+    page.pushOperators(popGraphicsState());
+
+    // Annotations use user-space rectangles.
+    for (const o of list) {
+      if (o.type !== 'link' && o.type !== 'note') continue;
+      const w = o.type === 'link' ? o.w : 20;
+      const h = o.type === 'link' ? o.h : 20;
+      const p1 = toUserSpace(box, o.x, H - (o.y + h));
+      const p2 = toUserSpace(box, o.x + w, H - o.y);
+      const rect = [Math.min(p1.x, p2.x), Math.min(p1.y, p2.y), Math.max(p1.x, p2.x), Math.max(p1.y, p2.y)];
+      let annot;
+      if (o.type === 'link') {
+        const uri = linkUri(o.target);
+        annot = doc.context.obj({
+          Type: 'Annot',
+          Subtype: 'Link',
+          Rect: rect,
+          Border: [0, 0, 0],
+          F: 4,
+          ...(uri
+            ? { A: { Type: 'Action', S: 'URI', URI: PDFString.of(uri) } }
+            : {
+                Dest: [
+                  pages[(o.target as { page: number }).page - 1].ref,
+                  PDFName.of('XYZ'),
+                  PDFNull,
+                  PDFNull,
+                  PDFNull,
+                ],
+              }),
+        });
+      } else {
+        const { r, g, b } = hexToRgb(o.color);
+        annot = doc.context.obj({
+          Type: 'Annot',
+          Subtype: 'Text',
+          Rect: rect,
+          Contents: PDFHexString.fromText(o.text),
+          Name: 'Comment',
+          C: [r, g, b],
+          F: 4,
+          Open: false,
+        });
+      }
+      page.node.addAnnot(doc.context.register(annot));
+    }
+    progress?.(index + 1, pages.length);
+  }
+  progress?.(pages.length, pages.length);
+  return { pdf: await doc.save({ useObjectStreams: true }), kept };
+}

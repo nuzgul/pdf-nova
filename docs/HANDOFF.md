@@ -1,0 +1,2166 @@
+# Handoff — PDF NOVA web
+
+## ▶ 2026-10-26 (Paris): AUDIT ROUND 2 ("fix everything else") — LIVE (`29c259a`, tag `deploy-20261026-014451`)
+
+Owner: "after this task, fix everything else". Full status table: **docs/APP_AUDIT_REPORT.md §17**. Owner decisions: erase
+guest tickets with a verified account's email (N5); daily DB backups; keep Pro during `past_due` retries and for a
+partly refunded Lifetime (I3 unchanged).
+- Code: GDPR "Download my data" (`/api/account/export`, account page, 6 languages); N3, N5, N7, N8, L1, L5 (guest
+  ticket key → HttpOnly cookie via proxy.ts); error logs with stack frames; `/api/health` `revision`; CI
+  (`.github/workflows/ci.yml`) + Dependabot (live branch); **`scripts/deploy.sh <label>`** (used for this deploy);
+  Gotenberg pinned by digest; Node heap cap; `/og` cache; Vitest timeouts 30 s / 60 s; package `pdf-nova-web`.
+- Server (live): daily backup timer (03:15 Paris, keep 7) + PC pull keeps 7 daily (old PC script backed up as
+  `pull-backups.sh.bak-20261026`); watchdog restarts an `unhealthy` app container and checks daily backups (old
+  scripts `/root/pdf-nova-{backup,watchdog}.sh.bak-20261026`); Apache `Header unset x-middleware-rewrite` (backup
+  `/root/pdf-nova.com-le-ssl.conf.bak-hdr-20261026`); restore drill passed (`deploy/backup/restore-drill.sh`); L3
+  probe: Gotenberg shows no `/tmp` listing (closed).
+Tests: typecheck/lint/knip clean; unit 1193 pass; build OK; e2e 195 pass, failures all pass serially except the 2
+known baseline ones (i18n.spec:48, editor-exact-font:64). Live: health revision 29c259a, export 401 signed out,
+guest-key 303 + HttpOnly cookie, `/og` cached, both containers healthy.
+Backups of this deploy: image `pdf-nova-app:before-audit-round2-20261026-014451`, code + DB in /root (same stamp).
+Rollback: `sudo docker tag pdf-nova-app:before-audit-round2-20261026-014451 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app`.
+Not verified: whether GitHub Actions ran the first CI job (`gh` not logged in) — owner: GitHub → Actions tab.
+
+**When the owner says proceed (owner items, not code):** (1) free external uptime monitor (UptimeRobot/Better
+Stack) on `https://pdf-nova.com/api/health`; (2) Stripe live steps (below, 2026-10-22) + paid AI provider; (3)
+clear `ADMIN_BOOTSTRAP_EMAIL` in the server `.env`; (4) OK to enable Brotli on the shared Apache (affects every
+site); (5) choose an encrypted second off-site backup location. Code left by choice (report §17): CSP nonces,
+EditorWorkspace split, migration versioning, videos out of the image, dead plan limits.
+
+## ▶ 2026-10-25 (Paris): FULL APPLICATION AUDIT + SECURITY UPDATE — LIVE (`78ecd7b`)
+
+Owner asked for a full architecture/security/API/build/production-readiness audit. Report: **`docs/APP_AUDIT_REPORT.md`**
+(builds on docs/audit/2026-10-18-…). Branch `claude/full-application-audit-8f7752` = live `c2933a3` + these changes:
+- **Next 16.3.8 → 16.4.3** (npm audit: 1 critical + 2 high in 16.3.8; none exploitable here — sharp 0.35.5 already
+  pinned, no Server Actions, no `'use cache'` — but the mitigation is incidental), nodemailer 10.2.1, zod 4.6.7,
+  vite/vitest. `npm audit --omit=dev` = 0.
+- Audit fixes: I1 (`Object.hasOwn` AI tool check), L1 (bodies capped while reading on analytics/ads/checkout/
+  portal/reconcile/webhook, `readOptionalJson`), L2 (Turnstile token must carry the form's action), N1 (Anthropic
+  tokens counted on abort), N2 (max 2 AI slots per account), 115 s timeout on Gotenberg/CloudConvert fetches, N4
+  (repo vhost copy gets the live `RequestReadTimeout`). Stale e2e tests theme.spec / content.spec updated.
+Tests: typecheck, lint, knip clean; unit 1190 pass / 1 known timing flake (font-library, passes alone); build OK;
+`check:bundles` OK; e2e desktop 182/16/26 at 4 workers → after serial re-run and the 2 stale-test fixes only the
+2 known baseline failures remain (i18n.spec:48, editor-exact-font:64); mobile 10/10. AI/translate/billing
+webhook/analytics/ads specs with dummy keys 11 pass (2 billing-ui "not configured" tests fail as expected when Stripe is set). Gotenberg path not run locally.
+
+**LIVE 2026-10-25 23:30 UTC** (owner: "deploy the audit branch … with the usual backups and live checks"): live
+branch fast-forwarded c2933a3 → `78ecd7b`. Backups: image `pdf-nova-app:before-audit-20261025-232120`, code
+`/root/pdf-nova-code-before-audit-20261025-232120.tgz`, DB `/root/auth-before-audit-20261025-232120.sqlite`
+(integrity ok). No stale files; upload verified with `tar -dzf`; build EXIT=0, container healthy, Next 16.4.3 inside.
+Live: / /fr /merge-pdf /pricing /tools /terms /blog /sitemap.xml /robots.txt /api/health 200 (DB ok); webhook
+unsigned 400; checkout signed-out 401, 20 KB body 413; Merge PDF loads 2 files and renders pages, no console errors.
+Rollback: `sudo docker tag pdf-nova-app:before-audit-20261025-232120 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app` (no data change). Oldest image `before-appads-*` removed
+(3 `before-*` kept, disk 51%).
+
+**When the owner says proceed:** the P1 roadmap in the report §13 (CI, scripted deploy, restore drill,
+daily DB backup, external uptime monitor, exception reporting, GDPR export). Owner items: clear
+`ADMIN_BOOTSTRAP_EMAIL` (I2), decide I3 (past_due / refunded Lifetime / promo codes) and N5 (erase guest tickets
+with the same e-mail on account deletion).
+
+
+## ▶ 2026-10-22 (Paris): STRIPE — EU CHECKOUT CONSENT + TERMS IN 6 LANGUAGES — LIVE (`0e5aac9`)
+
+Owner: "finish the configuration of stripe as u see fit", then approved the English Terms text and set the Terms of
+Service URL in Stripe → Public details. Branch `claude/stripe-configuration-setup-fb094f` = live branch `c08aa7b` +
+these commits (fast-forward):
+- Required consent checkbox on every Stripe Checkout (`consent_collection.terms_of_service` + localized
+  `custom_text`, `checkoutConsent` in catalog.ts, 6 languages): immediate start + 14-day withdrawal wording.
+- Terms section "Buying on pdf-nova.com" (`#web-purchases`) in en/fr/es/de/it/ar, "Ending the agreement" sentence,
+  `LEGAL_UPDATED` 2026-10-22 (shared date: privacy/delete-account pages show it too).
+Tests: typecheck, eslint clean; unit 1189 pass / 8 skipped; i18n 0 missing (needs `--testTimeout=60000` on a cold
+run); build OK; e2e billing-ui, billing-webhook, seo, home-design, i18n 15 pass / 5 skipped / 1 known failure
+(i18n.spec:48 hreflang base URL, pre-existing); built /terms in all 6 languages show the section and the new date.
+Not tested: a real Checkout page with the checkbox (needs the owner's admin sandbox checkout after deploy).
+
+**LIVE 2026-10-22 ~16:00 UTC** (owner: "deploy it with the usual backups"): live branch fast-forwarded to `0e5aac9`.
+Backups: image `pdf-nova-app:before-stripeconsent-20261022-154954`, code
+`/root/pdf-nova-code-before-stripeconsent-20261022-154954.tgz`, DB `/root/auth-before-stripeconsent-20261022-154954.sqlite`.
+Build EXIT=0, container healthy, no errors in the log. Live: / /fr /pricing /merge-pdf /api/health 200; /terms in all
+6 languages show `web-purchases` + "22 October 2026"; webhook unsigned 400; checkout signed-out 401; public pricing
+still "launching soon" (test key). Rollback: `sudo docker tag pdf-nova-app:before-stripeconsent-20261022-154954
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no data change).
+Upload gotcha: backgrounding the `ssh … tar -x < archive` command (`… & echo started`) closes the session mid-read
+→ partial extraction. Upload in the foreground, check with `tar -dzf - < archive` (diff mode), then start the build
+in a separate ssh call.
+Rollback images: owner OK → `before-darkvideo-*` and `before-cleanup-*` deleted; 3 `before-*` kept (disk 49%).
+
+**When the owner says proceed:** owner runs Admin → Subscriptions & billing → Sandbox checkout (card 4242…, owner
+types it) and confirms the consent checkbox shows and is required; Stripe activation (business, ID, IBAN,
+descriptor); receipts on (Settings → Emails); live key + re-run stripe-setup.mjs (BILLING.md "Owner setup" step 6).
+
+## ▶ 2026-10-22 (Paris): MOBILE FULL LOGO — LIVE (`7be39f5`)
+
+Owner: "in mobile version, keep logo full not just logo". Phones show the full PDF NOVA wordmark (`BrandLogo` 24px in
+SiteHeader, 22px in AppShell) instead of the folded-pages symbol; `BrandSymbol` removed (`mark.webp` kept, unused).
+SiteHeader: "Try Premium" button `max-sm:hidden` (Pricing stays in the menu drawer), Dashboard link `lg:inline-flex`
+(fixes the search overlapping the logo at 640-1000px), logo link `shrink-0`. home-design e2e: h1 now starts with the
+brand (SEO), so it asserts the slogan with `toContainText`.
+Checks: typecheck, lint, knip clean; unit 1187/1188 (pdf-fonts timeout under load, passes alone); build OK;
+home-design e2e 2/2; live / /fr /tools /merge-pdf /pricing /api/health 200; header at 360px on live: no overlap, no
+page overflow. Backups: image `pdf-nova-app:before-mobilelogo-20261022-141327`, code
+`/root/pdf-nova-code-before-mobilelogo-20261022-141327.tgz`, DB `/root/auth-before-mobilelogo-20261022-141327.sqlite`.
+Rollback: `sudo docker tag pdf-nova-app:before-mobilelogo-20261022-141327 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app`.
+Open: 4 `before-*` images on the server (rule: keep 3) — `docker rmi pdf-nova-app:before-darkvideo-20261019-154212`
+was blocked by the auto-mode classifier; needs the owner's OK. Disk 45%.
+
+**When the owner says proceed:** nothing left here (image cleanup done 2026-10-22).
+## ▶ 2026-10-22 (Paris): app-ads.txt → pub-5253905403745879 — LIVE (`7c8fb7d`)
+
+Owner: AdMob moved from mobilenweb (pub-3889070640803851, rejected) to hanoonlabs, which shares the website AdSense
+publisher pub-5253905403745879 → `public/app-ads.txt` now lists the same line as /ads.txt. Backups: image
+`pdf-nova-app:before-appads-20261022-101357`, code `/root/pdf-nova-code-before-appads-20261022-101357.tgz`. Rollback:
+`sudo docker tag pdf-nova-app:before-appads-20261022-101357 pdf-nova-app:latest` then `docker compose -f
+compose.shared.yml up -d --no-build app`.
+
+## ▶ 2026-10-22 (Paris): LEGAL PUBLISHER WORDING — CHANGED, THEN UNDONE (live = same as 53af5f4)
+
+From the app session (AdMob account rejected 2026-10-15): legal pages briefly said "Innova Mobile & Web, based in
+France" (`e4e1cc6`, live ~10:00 UTC) to match the AdMob payment profile; the owner asked to undo it → revert `d0755b6`,
+code re-uploaded and the pre-change image restored (no rebuild; duplicate backup tag removed, 3 `before-*` images kept).
+Live again: "individual developer based in France" on /privacy, /terms, /delete-account (checked en/fr/ar). Why it
+stays individual: the AdMob payment profile is an Organisation and would need a registered company (Kbis) at identity
+verification; the website AdSense (hanoonlabs, pub-5253905403745879) is personal. Owner decision pending in the app
+repo's HANDOFF (keep one publisher account).
+
+**When the owner says proceed:** nothing left here.
+
+## ▶ 2026-10-20 (Paris): CLEANUP + OPTIMISATION (branch `claude/website-cleanup-optimization-b049f5`)
+
+Owner: "do cleanup, cache, code, leftovers, unnecessary files and optimisation".
+- Deploy upload: new `.gitattributes` marks `marketing/` and `design/` `export-ignore`, so `git archive HEAD` drops
+  from 353 MB to 89 MB (the promo masters and Stitch references were uploaded to the server on every deploy).
+  The stale-file diff before a deploy must now use `git archive HEAD | tar -t` (not `git ls-tree`), or it will
+  list the server's old marketing/design folders as extras — delete them once on the server.
+- `/videos/*` now get the same day-long cache header as images/fonts (`next.config.ts`); before, every homepage
+  visit revalidated the 3 MB promo video.
+- Code: removed unused `formatAmount` (billing/catalog.ts), un-exported two internal Groq helpers; eslint/prettier
+  ignore `marketing/**` (the 13 lint errors in the promo scripts are gone). typecheck, lint, knip (0 issues),
+  unit 1188 pass.
+- Local disk (PC only): deleted node_modules/.next/test-results in the 25 merged, clean worktrees and
+  `C:\Users\NazGouL\dev\wt\legal-fix`; sent 43 scratch files (screenshots, logs, .py helpers) from
+  `.claude/worktrees/` and the main checkout to the Recycle Bin. Kept untouched: unmerged/dirty worktrees
+  (mobile-logo-display, practical-hermann, legal-pages-multilingual, stoic-tharp).
+
+**LIVE 2026-10-20 15:02 UTC** (`53af5f4`, owner OK): server `marketing/` + `design/` removed, build EXIT=0, /, /fr,
+/tools, /merge-pdf, /pricing, /api/health 200, videos send `Cache-Control: public, max-age=86400…`. Backups: image
+`pdf-nova-app:before-cleanup-20261020-145546`, code `/root/pdf-nova-code-before-cleanup-20261020-145546.tgz`, DB
+`/root/auth-before-cleanup-20261020-145546.sqlite`.
+**Server disk (owner OK):** was 85% full. Deleted all rollback images except the newest 3 (before-cleanup,
+before-darkvideo, before-browserfix) and the whole Docker build cache → 39% used, 47 GB free. Rule from now on: keep
+only the newest 3 `before-*` images (`docker rmi` older ones after each deploy), `docker builder prune -af` when the
+build cache grows. The /root code/DB backups (1.7 GB) were kept.
+
+**When the owner says proceed:** nothing left.
+
+## ▶ 2026-10-19 17:15 (Paris): LEGAL PAGES NEVER FOLLOW THE BROWSER LANGUAGE — LIVE (`7c1bccc`, in `7e09669`)
+
+Android round 19 phone test: the app in English opened /terms, but a French phone got 307 → /fr/terms. `src/proxy.ts`
+`NO_LANGUAGE_REDIRECT`: /admin, /privacy, /terms, /delete-account are never redirected by cookie/Accept-Language (the
+English text is binding; the app links each language itself). Other pages keep the 307. e2e: preferences.spec.ts
+"browser language" 3/3. Went live with the browser-test-fixes deploy (7e09669). Live: fr browser /terms, /privacy,
+/delete-account 200 `lang="en"`, /merge-pdf still 307 /fr. The "broken /fr header logo" finding did not reproduce
+(assets 200, logo renders at 412 px and 1280 px in Chrome): no change.
+
+## ▶ 2026-10-19 17:00 (Paris): FULL BROWSER TEST OF ALL 48 TOOLS + 5 FIXES — LIVE (`7e09669`)
+
+Owner: "do full test in browser built in to test evry tool and fix any bug". Branch
+`claude/browser-tool-testing-fixes-97e367` (on live branch `c252ee4`).
+- Tested in the Claude app's built-in browser: all 38 local tools on `next dev` (real files in, outputs re-opened
+  with pdf.js: pages, rotation, text, crop boxes, encryption, form values); the 5 server conversions (Word/Excel/
+  PowerPoint/HTML → PDF, PDF → PDF/A) on live pdf-nova.com; the 5 AI tools on dev with a dummy key (Pro gate).
+- Fixes: (1) Crop auto-detect measured only the previewed page, so "all pages" cropped content off other pages →
+  now the union of every page in scope. (2) Watermark / Add Page Numbers with non-Latin text (e.g. Arabic) failed with
+  "Something went wrong" → clear `pdf.standardFontChars` message (built-in fonts are Latin only). (3) AI tools for a
+  visitor without Pro: the run button clicked into a silent 402 → disabled while the Pro notice shows (Ask, Summarize,
+  Study guide, Ask across, Translate). (4) Create PDF: an untouched default title follows the template (an invoice
+  was titled "Your letter"). (5) English singular "Page 4 … to include them" → "it" (CSV/Excel/Word notices).
+- Tests: typecheck, lint, unit 1188 (note: a local `.env.local` with AI/auth keys makes 6 unit tests fail — run
+  them without one), e2e page-tools (new crop test), ai (new disabled-button check, needs a build with
+  GROQ_API_KEY), new-tools, convert-stamp: all pass.
+- Test gotchas: the hidden browser pane never fires requestAnimationFrame, so pdf.js renders hang (Remove Blank
+  Pages, PDF → PowerPoint looked stuck) — polyfill rAF with setTimeout in the page before testing; not a site bug.
+- Not fixed (small, noted): a blank page in PDF → Word says "only its pictures were copied"; Compare PDF lists an
+  added blank page as "unchanged"; form-builder default field names are random ids.
+
+Owner: "Yes, merge the browser-test fixes into the live branch and deploy them to pdf-nova.com." Merged with the live
+branch (promo video per language 70c5053, legal-redirect 3a0e6bb from other sessions, both coordinated by message;
+waited for the promo session's own build to finish first) → live branch `7e09669`, deployed 2026-10-19 15:08 UTC (no
+stale server files; build EXIT=0). Backups: image `pdf-nova-app:before-browserfix-20261019-145825`, code
+`/root/pdf-nova-code-before-browserfix-20261019-145825.tgz`, DB `/root/auth-before-browserfix-20261019-145825.sqlite`
+(integrity ok). Live: /, /fr, /ar, /tools, crop/watermark/create/summarize pages, /fr/privacy, /api/health 200; real
+browser: crop auto-detect keeps page 2's low line, Arabic watermark shows the Latin-only message, Summarize disabled
+for a visitor. Rollback: `sudo docker tag pdf-nova-app:before-browserfix-20261019-145825 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app` (no schema change). Gotcha: in a `bash -s` script,
+`docker compose exec -T` eats the rest of stdin (the script) — add `< /dev/null` to every exec line.
+Note: `npm run lint` now reports 13 errors in marketing/promo-video/*.cjs (require imports, promo session's files).
+
+**When the owner says proceed:** nothing left. Unicode watermark/page-number text runs in session
+"Unicode text for watermarks and page numbers" (branch claude/practical-hermann-fb25cb).
+
+## ▶ 2026-10-19 15:50 (Paris): HOMEPAGE — PROMO VIDEO UNDER THE HERO + DARK CATALOG BAND — LIVE (`347114e`)
+
+Owner: "change background of section Precision Instruments Catalog to match the PDF NOVA Browser Runtime section;
+add the video you just created in place of the studio mock-up, blended with the background".
+- `.nh-instruments` (home.css) is now the same vermilion → charcoal band as the Browser Runtime card (fixed colors
+  in both themes): light headings/filters/links on the band, tool cards keep their own surfaces and text colors.
+- `StudioPreview` (HTML mock-up) deleted with its `home.preview` strings in 6 locales; `PromoVideo.tsx` plays
+  `public/videos/pdf-nova-promo-16x9.mp4` (1280×720, 3.0 MB; phones get `…-9x16.mp4`, 2.5 MB; JPEG posters),
+  silent/looping/decorative, paused under `prefers-reduced-motion`. Light theme: edges feathered into the page with
+  a CSS mask (the footage carries the site's own alabaster background); dark theme: framed window with border and
+  shadow. `home.hero.previewNote` now reads "A real session in the PDF NOVA editor, recorded in the browser." (6 languages).
+  Icons `arrow_upward` / `view_module` dropped by the icon generator (only the mock-up used them).
+- Checks: lint, i18n:check (0 extra/mismatched), knip (3 pre-existing), home unit tests 36 pass; dev server
+  (`.claude/launch.json` → `pdf-nova-promo`, port 3123) screenshots light/dark/390 px: no overflow, no console errors,
+  video autoplays (16:9 on desktop, 9:16 on the phone). e2e not run. NOT deployed.
+
+Owner: "Yes, merge the promo video and catalog band into the live branch and deploy to pdf-nova.com." Merged the
+live branch (`c252ee4`, SEO phase 1) into this one → `dd424c4` (+ `347114e` .dockerignore `marketing`), fast-forwarded
+`claude/inspiring-galileo-9g9wm8` to `347114e` and pushed, deployed 2026-10-19 13:49 UTC (3 stale files deleted on the
+server: StudioPreview.tsx, icons arrow_upward/view_module; build EXIT=0). Backups: image
+`pdf-nova-app:before-promo-20261019-134017`, code `/root/pdf-nova-code-before-promo-20261019-134017.tgz`, DB
+`/root/auth-before-promo-20261019-134017.sqlite` (integrity ok). Live: /, /fr, /ar, /tools, /edit-pdf, /api/health
+200; `/videos/*.mp4` 206 video/mp4; real browser: 16:9 video plays on desktop, 9:16 on a 390 px phone, no console
+errors, no overflow; catalog band visible. Rollback: `sudo docker tag pdf-nova-app:before-promo-20261019-134017
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+
+Owner (screenshot of the flagship card): "i want background change for only this card not whole section" → `a4a8b24`:
+the band moved from `.nh-instruments` to `.nh-tool-card.nh-flagship` (light eyebrow/title/body, translucent detail pill,
+vermilion button with a light rim), the section is back on the page background. Deployed 2026-10-19 14:05 UTC
+(no stale files, build EXIT=0); backups image `pdf-nova-app:before-flagship-20261019-140215`, code
+`/root/pdf-nova-code-before-flagship-20261019-140215.tgz` (no DB change). Live checked in a real browser.
+
+Owner: "i wanna same exact first video u gave in all 6 languages … implement each video in its language" → `70c5053`:
+`compose.py --lang xx` renders the same cut with translated captions (fr/es/de/it/ar; Arabic shaped with
+arabic-reshaper + python-bidi in Noto Sans Arabic; long lines shrink to fit); masters `marketing/promo-video/out/
+PDF_NOVA_Promo_30s_{1920x1080,1080x1920}_<lang>.mp4`; web editions `public/videos/pdf-nova-promo-{16x9,9x16}-<locale>.mp4`
++ posters via `marketing/promo-video/encode-web.sh` (33 MB total); `PromoVideo.tsx` takes the page locale. Deployed
+2026-10-19 14:56 UTC (4 stale un-suffixed video files deleted on the server; build EXIT=0). Backups image
+`pdf-nova-app:before-langvideo-20261019-145109`, code `/root/pdf-nova-code-before-langvideo-20261019-145109.tgz`.
+Live: /, /fr, /es, /de, /it, /ar 200; every `/videos/pdf-nova-promo-16x9-<locale>.mp4` 206; /ar page references the
+`-ar` sources. Gotcha: never launch two renders of the same output file (a lost `$VAR` in a background subshell
+started a second run → corrupt 16:9 masters, re-rendered).
+
+Owner: "in dark mode not so good, so create also dark mode videos" → `080296e`: the site was re-recorded in the dark
+theme (`THEME=dark node record-*.cjs`, captures in the session scratchpad), `compose.py --theme dark` uses the
+obsidian page background with the vermilion glow, light captions, `logo-dark.webp`, dark chrome bar and a faint rim;
+12 dark masters in `marketing/promo-video/out/dark/` (`…_<lang>_dark.mp4`), web editions `public/videos/
+pdf-nova-promo-{16x9,9x16}-<locale>-dark.mp4` + posters (`encode-web.sh dark`; 48 files, 64 MB). `PromoVideo.tsx`
+reads `<html data-theme>` (MutationObserver follows the toggle) and renders a same-size placeholder until the theme
+is known; the light-theme CSS mask now applies in both themes. Deployed 2026-10-19 15:48 UTC on top of the other
+session's 7e09669 (no stale files, build EXIT=0). Backups image `pdf-nova-app:before-darkvideo-20261019-154212`, code
+`/root/pdf-nova-code-before-darkvideo-20261019-154212.tgz`. Live in a real browser: dark/en → `-en-dark.mp4`,
+light/fr → `-fr.mp4`, dark/ar → `-ar-dark.mp4`, all playing, no console errors.
+
+**When the owner says proceed:** nothing left for this task. Masters: `marketing/promo-video/out/` (entry below).
+
+## ▶ 2026-10-19 (Paris): 30-SECOND PROMO VIDEO — DONE (branch `claude/pdf-nova-promo-video-b3768b`)
+
+Owner: "PDF NOVA — 30-Second Cinematic Website Promotional Video" (full brief in docs/history/owner-requests.md).
+Deliverables in `marketing/promo-video/out/`: `PDF_NOVA_Promo_30s_1920x1080.mp4` (main), `PDF_NOVA_Promo_30s_1080x1920.mp4`
+(vertical, recomposed), two contact sheets. Pipeline + storyboard in `marketing/promo-video/README.md`
+(Playwright + CDP screencast of the LIVE site → Python/Pillow compositor → ffmpeg). Verified: 900 frames / 30.000 s,
+30 fps, H.264 CRF 18 yuv420p, no audio stream, faststart; captions spelled from one list; Edit PDF = 0:03–0:22.5.
+Not shown: AI tools (Pro-only on the live site). Two live-editor quirks noted in the README (lifted text hops on drag
+start; the lift cover captures drags). No site code changed; nothing deployed.
+
+**When the owner says proceed:** nothing left — the videos are on this branch (not pushed). Re-render:
+`python marketing/promo-video/compose.py <cap> out.mp4` after re-recording with `record-editor.cjs` / `record-tools.cjs`.
+## ▶ 2026-10-19 13:30 (Paris): SEO PHASE 1 (indexing audit + brand/editor SEO) — LIVE (`a0b0eba`)
+
+Owner: long "Complete SEO Strategy" brief (docs/history/owner-requests.md). Branch `claude/gracious-gagarin-f419df`
+(on live `4d93857`), commit `0531b87`. Full results: **docs/PDF_NOVA_SEO_STRATEGY_AND_RESULTS.md**.
+- Audit: no technical blocker (330 sitemap URLs: 200, self-canonical, index). Site absent from Google because the
+  domain is 5 days old, has **no Search Console property** and no links; "novaPDF" owns the brand SERP.
+- Code: brand line "PDF NOVA" in the homepage H1; Organization/WebSite `alternateName` + ImageObject logo;
+  `/pdf-editor` title/description + "Is PDF Editor free?" FAQ (6 languages); FR: "Modifier un PDF en ligne" moved
+  from /fr/edit-pdf to /fr/pdf-editor (cannibalisation fix).
+- Tests: typecheck, lint, unit 1187/8 skipped, i18n 1082/1082, production build + rendered HTML checked. No e2e run.
+- Stopped at ~88 % weekly usage (owner limit 95 %).
+
+Owner: "Yes, merge the SEO changes into the live branch and deploy them". Live branch fast-forwarded to `a0b0eba`,
+deployed 2026-10-19 ~12:05 UTC (no stale server files; build EXIT=0). Backups: image
+`pdf-nova-app:before-seo-20261019-115922`, code `/root/pdf-nova-code-before-seo-20261019-115922.tgz`, DB
+`/root/auth-before-seo-20261019-115922.sqlite` (integrity ok). Live: /, /fr, /ar, /pdf-editor, /fr/pdf-editor,
+/fr/edit-pdf, /edit-pdf, /tools, /merge-pdf, /pricing, robots, sitemap (330 URLs), /api/health 200 (database ok);
+brand H1, alternateName, new en/fr titles and free FAQ present. Rollback: `sudo docker tag
+pdf-nova-app:before-seo-20261019-115922 pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app`.
+
+**When the owner says proceed:** (1) done. (2) Owner does
+Search Console steps in the strategy doc §3 (DNS TXT at OVH). (3) Then build Admin → SEO Search Console integration
++ technical monitor (strategy doc §8 medium term), then guides + About page.
+
+## ▶ 2026-10-19 10:10 (Paris): NEW TOOL "ADD HEADER & FOOTER" (/add-header-footer) — LIVE (`cf9d539`)
+
+Owner: "add header adn footer tool". Branch `claude/header-footer-tool-322bc5` (on live branch `07ede11`).
+- New registry entry `add-header-footer` (Edit category, icon `view_agenda`, free, local) reusing the
+  `page-numbers` workspace: on this slug it opens straight in Header & Footer mode (mode switch hidden) and saves
+  `<name>_header_footer.pdf`. Add Page Numbers is unchanged; the two tools link to each other (related).
+- Tool text (SEO, how-to, benefits, FAQ) in all 6 languages; homepage footer link "Add header & footer" now points
+  to /add-header-footer. Sitemap/tools directory pick it up from the registry.
+- Tests: typecheck, lint, i18n (tools 1080/1080), unit 1187 pass / 8 skipped. Browser (dev :3117): page loads,
+  "Report" preset preview shows "Page 1 of 3" + date, export works; /fr and /ar titles translated.
+- e2e: new `convert-stamp.spec.ts` test (Report preset → download `doc_header_footer.pdf`, 3 pages, pdf.js finds
+  "Page 2 of 3"); removed a stale "Close Document" click from the page-numbers/watermark test (tools open empty).
+  convert-stamp, seo, workspace, document-session, home, i18n, tools, ads: all pass except the known local
+  `i18n.spec.ts:48` hreflang.
+
+Owner: "Yes, merge the Add Header & Footer tool into the live branch and deploy it to pdf-nova.com." Fast-forwarded
+the live branch to `cf9d539` (merged with `f52c83b`), deployed 2026-10-19 08:05 UTC (no stale server files; build
+EXIT=0). Backups: image `pdf-nova-app:before-headerfooter-20261019-080343`, code
+`/root/pdf-nova-code-before-headerfooter-20261019-080343.tgz`, DB `/root/auth-before-headerfooter-20261019-080343.sqlite`
+(integrity ok). Live: /, /tools, /add-header-footer (en/fr/ar), /add-page-numbers, /pricing, /api/health 200
+(database ok); sitemap lists it; homepage footer link → /add-header-footer; /fr tool in the browser: mode switch
+hidden, preset preview, export "Votre fichier est prêt". Rollback: `sudo docker tag
+pdf-nova-app:before-headerfooter-20261019-080343 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+
+**When the owner says proceed:** nothing left for this task.
+
+## ▶ 2026-10-19 02:50 (Paris): TOOL TILES WITH (i) INFO + HOMEPAGE WORKFLOWS SECTION REMOVED — LIVE (`07ede11`)
+
+Owner (screenshot of square icon tiles): "change tools cards to be like first screenshot and add (i) so show
+description and remove free keep only pro" + "in home page delete … the whole section#workflows". Branch
+`claude/vigilant-kalam-6f1268` (merged with live `2453bc8`), commit `4ee7b54`.
+- `ToolCard` (All Tools directory + related tools on tool pages) = one tile: centred icon + name, whole tile links to
+  the tool, (i) button opens the summary in a native `popover` (no JS; Esc / outside click closes). FREE badge gone,
+  PRO and Soon kept. Grids: directory 2/3/4/5 columns, related tools 2/4. Unused feature/wide variants deleted.
+  Homepage catalog cards (`.nh-tool-card`) are a different component and were NOT changed.
+- Homepage `#workflows` section deleted (markup, `home.workflows` strings in 6 locales, CSS). Old CMS overrides for
+  those keys are ignored by `applyStrings`.
+- Tests: typecheck, lint, unit 1187, i18n 0 missing, knip (only 3 pre-existing items from other work); e2e home,
+  marquee, i18n, theme, responsive, seo, document-session, editor-practical, workspace 65/66 (only the known local
+  `i18n.spec.ts:48` hreflang). Browser: /tools 1280 + 375 px, light + dark, ar RTL, popover open/close, home 375 px,
+  no overflow, no console errors.
+
+Owner: "Yes, deploy the tool tiles and workflows removal to pdf-nova.com." Merged with live `e627f38` → live branch
+`07ede11`, deployed 2026-10-19 00:45 UTC (no stale server files; build EXIT=0). Backups: image
+`pdf-nova-app:before-tooltiles-20261019-004404`, code `/root/pdf-nova-code-before-tooltiles-20261019-004404.tgz`.
+Live: /, /ar, /tools, /ar/tools, /merge-pdf, /pricing, /privacy, /api/health 200; /tools has 48 tiles + 48 popovers,
+no FREE badge, 5 PRO; (i) opens the description; ar 375 px RTL ok; home has no #workflows; no console errors.
+Rollback: `sudo docker tag pdf-nova-app:before-tooltiles-20261019-004404 pdf-nova-app:latest` then
+`docker compose -f compose.shared.yml up -d --no-build app`.
+**When the owner says proceed:** nothing left for this task.
+
+## ▶ 2026-10-19 02:35 (Paris): AUDIT P1-3 … P1-7 — LIVE (`2453bc8`)
+
+Task from the audit session (owner answers: support files kept 90 days after close, closed tickets 2 years, privacy
+line yes). Items from docs/audit/2026-10-18-product-security-growth-audit.md §4/§9:
+
+- **M1 sign-in lockout**: a full failed-sign-in table now asks for Turnstile (`untracked`) instead of 429; per-address
+  counters by IPv6 /64 (`clientAddress`); 200,000 keys (16-byte hashes, ~30 MB full); expired keys popped from the
+  front instead of a full scan (`window-counter.ts`).
+- **M2 conversion slots**: minimum upload speed in `readUpload` (20 s + 1 s per 50 KB, 5 min max → 400
+  `api.uploadTooSlow`, 6 languages); one conversion at a time per client address (`withCapacity(..., client)`).
+  Apache vhost line `RequestReadTimeout header=20-40,MinRate=500 body=20-300,MinRate=50000` **applied 00:35 UTC**
+  (owner: "do ur recommendation"); backup `/root/pdf-nova.com-le-ssl.conf.bak-reqtimeout-20261019-003551`; configtest
+  OK, reload; pdf-nova (pages, health, POSTs), www/http redirects, mwt-services, /pdf-nova redirect, Kachouri,
+  arti-habitat all answer as before.
+- **M3 retention**: account deletion (account page + admin, Better Auth `databaseHooks.user.delete.before`) deletes
+  the account's tickets, messages, files, unsets it as staff author, nulls `user_id` in usage/analytics tables;
+  daily job (`support/retention.ts`): files 90 days, tickets 2 years after close. Privacy "How long we keep data"
+  line in 6 languages; legal "Last updated" = 19 Oct 2026. docs/SUPPORT_TICKETS.md "Retention and erasure".
+- **P1-6**: `/api/health` reads the accounts DB; failure → 503 `status:"error"`, `database` field (watchdog curl -f
+  then mails). Watchdog script unchanged.
+- **P1-7**: cloud tools check the plan's limit before upload (`cloudLimitMb`, Free 50 MB); "Compress or split the
+  file first" added to `api.fileTooLarge` + `cloud-shared rejected.size` (6 languages).
+- Also fixed: e2e account.spec expected `/api/account/me` without the new `aiAllowance` field.
+- Tests: typecheck, lint, i18n 0 missing, unit 1195 (1187 pass, 8 skipped; new: throttle full table + IPv6,
+  slow body, per-client slot, erasure via deleteUser, retention periods, health, cloud limit), knip (old exports
+  only), build, e2e 38 pass / 6 skipped (api, account, support, security, server-convert, word-to-pdf, admin, seo).
+- Deployed 00:28 UTC after the homepage session's deploy (merged `ca15d2d`). Backups: code
+  `/root/pdf-nova-code-before-p1batch-20261019-002617.tgz`, image `pdf-nova-app:before-p1batch-20261019-002617`, DB
+  `/root/auth-before-p1batch-20261019-002617.sqlite` (integrity ok). Live: pages 200, /api/health `database:"ok"`,
+  privacy line en/fr visible. Rollback: `sudo docker tag pdf-nova-app:before-p1batch-20261019-002617
+  pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+
+**When the owner says proceed:** remaining audit items: L1–L5 / I1–I3 (docs/audit/…), then the P2 roadmap.
+
+## ▶ 2026-10-19 02:30 (Paris): HOME RUNTIME CARD + "TRY PREMIUM" HEADER CTA + WORKFLOWS H2 REMOVED — LIVE (`ff06508`)
+
+Owner (two screenshots: tools-page "Batch processing" promo card + homepage Browser Runtime panel). Branch
+`claude/vigilant-kalam-6f1268` (based on live `0f59675`), commit `0ac6df3`.
+- Homepage Browser Runtime panel (`.nh-comparison-dark`, `home.css`): rounded 16px card, vermilion → burgundy →
+  charcoal layered gradient, light rim, pill badge, restrained hover; fixed colors (dark in both themes). Text and
+  /privacy link unchanged.
+- Header CTA (`SiteHeader.tsx`, `.premium-cta` in `globals.css`): `nav.tryBrand` → `nav.tryPremium` "Try Premium"
+  (6 locales), href `/pricing`; slow CSS sheen, hover lift, pressed state; off under prefers-reduced-motion.
+- Homepage H2 "Engineered Document Workflows // 5 Purposeful Pipelines" removed (`workflows.titleLine1/2` in all
+  locales); the eyebrow is now the section's h2 (same look). Old CMS overrides for those keys are ignored.
+- Tests: typecheck, lint, unit 1175, i18n 0 missing; e2e home-design/home-marquee/i18n/theme/responsive/seo 24/25
+  (only the known local `i18n.spec.ts:48` hreflang). Browser: 1280/800/375 px, light + dark, ar RTL, CLS 0, no
+  console errors, CTA → /pricing and privacy link → /privacy.
+
+Merged with live `4c76456` (Pro AI allowance + billing deploy) after the checks; typecheck/lint/i18n/home e2e re-run.
+Owner OK ("Yes, merge the homepage redesign into the live branch and deploy it to pdf-nova.com"): merged into
+`claude/inspiring-galileo-9g9wm8` = `ff06508`, deployed 2026-10-19 00:10 UTC (no stale server files; build EXIT=0).
+Backups: image `pdf-nova-app:before-homeredesign-20261019-000949`, code
+`/root/pdf-nova-code-before-homeredesign-20261019-000949.tgz`. Live: /, /ar, /fr, /pricing, /privacy, /api/health 200
+(status ok); en + ar at desktop and 375 px (no overflow, CLS 0, no console errors); "Try Premium" → /pricing,
+privacy link → /privacy; old H2 gone. Rollback: `sudo docker tag pdf-nova-app:before-homeredesign-20261019-000949
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app`.
+**When the owner says proceed:** nothing left for this task.
+
+## ▶ 2026-10-19 01:50 (Paris): PRO OFFER + MONTHLY AI ALLOWANCE + BILLING RELIABILITY — LIVE (`4c76456`)
+
+Owner: "Build P1-1 (Pro offer and AI quotas) together with P1-2 (billing reliability)" from
+docs/audit/2026-10-18-product-security-growth-audit.md. Owner decisions: **2M AI tokens/month for Pro and Lifetime,
+10M for Enterprise**; keep the **free Groq key** for now (reported 8K tokens/min + 200K/day for the whole site —
+paying users may get "try again" until the owner adds billing in the Groq console).
+
+- AI: `PlanLimits.aiMonthlyTokens` replaces `aiDailyRequests` ("unlimited"); `/api/ai` + `/api/ai/translate` refuse
+  with `api.aiAllowanceUsed` (429, 6 languages) once this UTC month's tokens (usage_event) reach it; the admin
+  200/day cap stays. AI tools show "AI allowance: N% used · renews on …" (`AiAllowanceNote`, from
+  `/api/account/me` `aiAllowance`). Admin AI quotas table and user page show tokens.
+- Pricing (6 languages): only shipped Pro benefits (AI tools, 2M tokens ≈ 1,500 pages, Office→PDF up to 100 MB vs
+  50 MB, no ads); all "planned" items removed (batch, storage, history, SSO, certificate signatures, 2 GB); Pro and
+  Enterprise `cloudFileMb` = 100 (the real cap). Home preview "PLANNED" → "PRO". Unit test forbids "planned" in plans.
+- Billing: see docs/BILLING.md "Reliability" — livemode separation, 3-day period-end safety net, daily Stripe check
+  (`billing_reconcile`), Admin → Payments "Billing health" + Run check, user "Resync from Stripe", watchdog
+  `billing` check (installed in /usr/local/sbin, backup /root/pdf-nova-watchdog.sh.bak-aiquota-*).
+- Tests: typecheck, lint, i18n 0 missing, unit 1180 pass (new reconcile/mode/period/allowance tests), build, e2e 21
+  pass / 9 skipped (billing-ui, billing-webhook, admin, admin-audit, ai, translate, api, seo, home-design). AI e2e
+  tests skip without a key, so the allowance note was not seen in a browser.
+- Deployed 23:47 UTC (first build hit a Docker Hub 502, retried OK). Backups: code
+  `/root/pdf-nova-code-before-aiquota-20261018-233907.tgz`, image `pdf-nova-app:before-aiquota-20261018-233907`, DB
+  `/root/auth-before-aiquota-20261018-233907.sqlite` (integrity ok). Pre-check: no account would lose its plan (owner
+  = grant). Live: pages 200, pricing shows "2 million AI tokens", no "2 GB … planned", reconcile API 401 signed out,
+  `livemode` column + `billing_reconcile` table created, first daily check ran (test mode, 0 checked, 0 errors).
+  Rollback: `sudo docker tag pdf-nova-app:before-aiquota-20261018-233907 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app` (new column/table are harmless to old code).
+
+**When the owner says proceed:** owner checks Admin → Payments "Billing health" and an AI tool's allowance line once
+(needs 2FA). Before live payments: owner upgrades Groq (or sets ANTHROPIC_API_KEY) and writes the Terms purchase
+text. Next audit items (docs/audit/…): P1-3 sign-in throttle (M1), P1-4 conversion slots (M2), P1-5 retention (M3),
+P1-6 truthful /api/health, P1-7 Free cloud-size guard (`CloudShared.tsx` still hard-codes 100 MB).
+
+## ▶ 2026-10-18 19:00 (Paris): PRODUCT / SECURITY / GROWTH AUDIT — REPORT ONLY, NOTHING CHANGED
+
+Owner request (full text: docs/history/owner-requests.md). Read-only audit of code `46a9b32` + public GETs of the
+live site. **Report: docs/audit/2026-10-18-product-security-growth-audit.md.** No P0. P1: Pro offer + AI budget,
+billing reliability (reconcile, livemode filter, webhook alerts), sign-in throttle lockout (M1), conversion
+slots held by slow uploads (M2), support-data retention/erasure (M3), truthful /api/health, Free cloud-size guard.
+(`/api/process` mentioned in the report was removed afterwards in `5114aa1`.)
+
+**When the owner says proceed:** ask which roadmap items to build (owner reviews first — rule of this request);
+recommended first: P1-1 (Pro offer + AI quotas) together with P1-2 (billing reliability).
+
+## ▶ 2026-10-19 01:10 (Paris): ADSENSE AD UNITS CREATED + SAVED IN ADMIN (all Off) — waiting for Google review
+
+Owner: "do all that urself". AdSense (hanoonlabs@gmail.com, pub-5253905403745879): site pdf-nova.com still
+"En préparation" (review pending), ads.txt still "Introuvable" on their side (live /ads.txt is correct). Privacy &
+messaging page is empty until approval, so the EU consent message can't be made yet. Done (owner OK): 4 responsive
+display units — tool-below `8689370114`, tools-directory `1716767655`, home-mid `7376288440`, article `5077428162` —
+saved in Admin → Advertising with every placement **Off** (global switch is On, so one placement On = live ads);
+AdSense **auto ads switched OFF** for pdf-nova.com (they'd place ads inside tool workspaces). Live /api/ads/config
+still `{"client":null}`.
+
+**When the owner says proceed / approval email arrives:** AdSense → Sites shows "Prêt" → Privacy & messaging →
+European regulations message (docs/ADVERTISING.md step 5, publish needs owner OK) → Admin → Advertising set the 4
+placements On → check a tool page signed out (ad below workspace, no CSP errors in console) and as Pro (no ad) →
+footer "Privacy and cookie settings" link. Payments (IBAN + tax info in AdSense) = owner only, never Claude.
+
+## ▶ 2026-10-18 18:45 (Paris): PROCESSING WORKER REMOVED + HEALTH BILLING TEXT — LIVE (`5114aa1`)
+
+Owner: "so no need for it? if not then delete it". The never-deployed server worker (`/api/process`,
+`services/processing`, `CloudProcessWorkspace`, `cloud-process` texts, `PROCESSING_SERVICE_*`, capabilities
+ocr/pdf-security/repair, Health row) is gone; OCR PDF and Repair PDF stay browser tools (unchanged). Admin → Health
+billing row now says "Stripe connected in test mode" (was a stale "not built yet"). Security counters were reset to
+zero at the owner's request (only test rows). Tests: typecheck, lint, knip (old exports only), unit 1175, i18n 0
+missing, e2e api/admin/repair/workspace 13/13 (ocr.spec fails locally = known Kaspersky artefact; OCR code untouched).
+Live: /ocr-pdf, /repair-pdf, /settings 200; /api/process/ocr 404; /api/health capabilities = conversion, ai, signing.
+Rollback image `pdf-nova-app:before-noprocessing-20261018-164117`.
+
+## ▶ 2026-10-18 17:45 (Paris): SECURITY HARDENING — LIVE (`cdc4945`, deployed 03:33 UTC)
+
+Deployed 2026-10-18 03:33 UTC (the deploying session was cut off before writing this; checked and documented at
+15:40 UTC). Backups before the deploy: code `/root/pdf-nova-code-before-security-20261018-032651.tgz`, image
+`pdf-nova-app:before-security-20261018-032651`, DB `/root/auth-before-security-20261018-032651.sqlite`. (A second
+code tgz + image tag `…-20261018-153621` = the deployed state, taken during the check.)
+Rollback: `sudo docker tag pdf-nova-app:before-security-20261018-032651 pdf-nova-app:latest`, restore the old
+`compose.shared.yml` from that tgz, then `docker compose -f compose.shared.yml up -d --no-build` (new table
+`security_event` is harmless to old code).
+Live checks 15:40 UTC: pages + /api/health 200; /admin/security → sign-in; webhook without signature 400; app
+container limits active (1.5 GiB, pids 512, cap_drop ALL, read-only; using ~470 MiB); Gotenberg deny list active —
+an HTML job with `<iframe src="file:///etc/passwd">` converts (200) and Gotenberg logs the file URL as denied; one
+failed sign-in shows up as `signin_failed` in `security_event` (table was empty for the first 12 h: no events).
+
+### (entry written before deploy) SECURITY HARDENING — DONE ON BRANCH
+
+Owner: "MASTER SECURITY HARDENING PROMPT" (full text: docs/history/owner-requests.md). Branch
+`claude/pdf-nova-security-hardening-474126` (merged with live `2f5410b`); restore tag
+`restore/before-security-hardening-20261018`. **Full report, statuses and owner steps: docs/SECURITY.md.**
+
+- Next.js 16.3.6 → 16.3.8 (ISR cache-poisoning / image SSRF advisories); prod `npm audit` = 0.
+- Cloudflare Turnstile (server-verified, fails open on a Cloudflare outage) on sign-up, reset, resend, sign-in after
+  3 failures, new support tickets — OFF until `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` (site key read at build).
+- Auth: 2FA-on ends other sessions; session-limit ticket only after 2FA; per-account password-guess throttle;
+  password change always signs out others; admin re-sign-in (< 60 min) for team / delete user / refund; unconfirmed
+  sign-ups > 7 days deleted daily; mail cap evicts oldest.
+- Support: per-ticket caps (100 messages, 10 files / 25 MB), reply rate limit, staff-mail throttle, blocked-email
+  check, no attacker subject in confirmation mails.
+- Server load: byte-counted bodies (chunked), in-flight caps (3 conversions / 2 jobs / 4 AI → 503 SERVER_BUSY),
+  Gotenberg output ≤ 200 MB, AI entitlement before the body + per-account 30/min + default 200/day.
+- Compose: app `mem_limit 1536m`, `cpus 1.5`, `pids 512`, `cap_drop ALL`, `/tmp` 256 MB; Gotenberg deny list now
+  blocks local files outside /tmp (old value had replaced Gotenberg's default `file:` block).
+- Webhook: atomic event claim. Monitoring: `security_event` daily counters (no personal data, 90 days) +
+  `/admin/security` (`security.read`).
+- Tests: typecheck, lint clean; unit 1175 pass; build + e2e 44/44 (api, admin, admin-audit, account, support,
+  preferences, security, merge, billing-ui, analytics); Turnstile checked against Cloudflare's test keys (pass,
+  fail, escalation, browser widget).
+
+**Turnstile ON since 2026-10-18 15:54 UTC** (widget "PDF NOVA", hanoonlabs Cloudflare account; keys via
+`scripts/owner/set-turnstile-keys.ps1`; rollback image `pdf-nova-app:before-turnstile-*`). Live: sign-up without
+token 400, fake token 403, real token 200; CSP lists challenges.cloudflare.com.
+
+**When the owner says proceed:** (deploy and Turnstile are DONE — remaining owner steps)
+
+1. Owner: open /admin/security once (needs 2FA) and check it loads.
+2. Apache lines + `ServerTokens Prod` applied 2026-10-18 15:57 UTC (backups in /root/*bak-security-20261018-155655).
+
+## ▶ 2026-10-18 04:20 (Paris): ADMIN — ACTIONS COLUMN ON EVERY TABLE — LIVE
+
+Owner (screenshots of PDF Tools + Users): per-row buttons, old controls kept. Branch `claude/elegant-lewin-6c8a80`
+(merged with live `192ecf1`).
+
+- **PDF Tools**: Actions → **Deactivate / Activate** (`tools.write` = Super Admin + Admin; audited
+  `setting.disabledTools`). Stored as `disabledTools[slug] = ''` (empty note = default text). Visitors: the tool
+  page (ISR) is **regenerated on toggle** (`revalidatePath` for the 6 languages in /api/admin/settings) and renders
+  `ToolMaintenance` instead of the workspace — "Under maintenance — we’ll be back soon with cooler features" in
+  en/fr/es/de/it/ar (`client.workspace.maintenance.title`) + the admin's optional note; page stays 200, indexable,
+  same text/FAQ. APIs refuse via `assertToolOpen` (English text `TOOL_MAINTENANCE`). Runtime `/api/tool-status`
+  check kept for pages cached before a toggle. The old "Maintenance" card stays (note now optional).
+- **Users**: Actions → Suspend/Reactivate, Block/Unblock email, Delete account — the user page's buttons, now one
+  component `features/admin/UserActions.tsx` (same RBAC, confirmation + reason dialogs). Hidden on your own row and
+  on admin-team rows; the API also refuses suspending the **last usable Super Admin** (`isLastSuperAdmin`, team.ts).
+- **Other tables**: Support (Open, Close/Reopen), Subscriptions (Open customer), Blog (Edit + Publish/Unpublish),
+  SEO pages / Team / Payments (Refund) / Blocked emails / AI prices: existing last column now titled "Actions".
+  Read-only report tables (analytics, audit, jobs, health, events, payouts, catalogue) have no row actions: none added.
+- Texts en/fr/ar (`admin.ui.actions/open`, `admin-ops.tools.rowActions`). Tests: unit `row-actions.test.ts` (API
+  refusal via assertToolOpen, RBAC, last Super Admin); e2e `admin-row-actions.spec.ts` 2/2, admin.spec 2/2,
+  admin-audit 1/1, merge 2/2; typecheck, lint, unit 1146 pass; `npm run build` ok (tool pages still ISR).
+  E2E fixes: admin.spec waits for the user page (list rows now have the same buttons), scopes the reason box to
+  the open dialog and the "Bring back online" button to its tool; admin-audit polls the AI price setting.
+  Known flakes (not fixed): support.test.ts key-tamper test fails 1/64 (key already ends in 'A'); "database is
+  locked" on sign-up under parallel e2e load.
+
+- **Deployed 02:20 UTC** (owner OK): backups `/root/pdf-nova-code-before-rowactions-20261018-021700.tgz`, image
+  `pdf-nova-app:before-rowactions-20261018-021700`, DB `/root/auth-before-rowactions-20261018-021700.sqlite` (integrity
+  ok). Server tree = live 192ecf1 before upload, no stale files, `.env` untouched. Live: pages 200, /admin → sign-in,
+  admin API 403 without Origin / 401 signed out, no tool in maintenance, container healthy. Signed-in buttons not
+  tried live (needs the owner's 2FA). Rollback: `sudo docker tag pdf-nova-app:before-rowactions-20261018-021700
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no DB change).
+
+**Next (owner):** open Admin → PDF Tools and Users once; try Deactivate/Activate on a tool.
+
+## ▶ 2026-10-18 04:00 (Paris): ANALYTICS — DATA-CENTER / CRAWLER NETWORKS NOT COUNTED — LIVE
+
+Owner wanted honest numbers after unknown guest rows in Visitor Logs (e.g. `2607:f8b0:400d:c05::11`, a Google mail
+link scanner that opened /sign-in and /tools a minute after a sign-up mail, and `34.123.170.104`, Google Cloud).
+Details: docs/ANALYTICS.md "Data-center networks".
+
+- `src/services/analytics/datacenter.ts`: guest beacons from Google (goog.json, incl. Cloud + crawlers), Bingbot,
+  AWS and Azure (`AzureCloud` service tag) ranges are **dropped** in `/api/analytics` like bot User-Agents. Range
+  files are downloaded into the data folder (`/app/data/ipranges-*.txt`, next to the DB-IP file), refreshed weekly,
+  failures keep the old file and retry hourly; a built-in Google/Bing list always applies. No visitor IP leaves the
+  server. **Signed-in accounts are never dropped** by this rule.
+- Decision **drop, not flag** ("Show bots" filter rejected): same as the existing bot rule, all counters stay
+  consistent, no IP rows kept for non-human traffic, no schema/UI change. Cost: a real guest on a cloud VPN /
+  virtual desktop / Google or Microsoft corporate network is not counted.
+- Existing analytics rows untouched (applies from the deploy on).
+- Tests: unit 1141 pass (new `datacenter.test.ts`), typecheck + lint clean, e2e analytics.spec 2/2 (guest beacons
+  from both live-log IPs leave no row; e2e guest IP changed from 8.8.8.8 → 73.0.0.9 because 8.8.8.8 is Google).
+- Deploy (commit `68f936c`): backups `/root/pdf-nova-code-before-dcfilter-20261018-014856.tgz`, image
+  `pdf-nova-app:before-dcfilter-20261018-014856`, DB `/root/auth-before-dcfilter-20261018-014856.sqlite` (integrity ok).
+  Stale files 0. Deployed 01:55 UTC. Live: container healthy, pages 200, /admin → 307 sign-in; guest view beacons
+  with X-Forwarded-For `34.123.170.104` and `2607:f8b0:400d:c05::11` (normal Chrome UA) → 204 and no visitor_log
+  row; the 4 provider files were downloaded in the container (20,953 ranges). Rollback: `sudo docker tag pdf-nova-app:before-dcfilter-20261018-014856 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app`.
+- **Next:** none required. If other automated rows still show up (home/mobile IPs, small hosters), add their
+  provider file to `SOURCES` in datacenter.ts.
+
+## ▶ 2026-10-18 03:15 (Paris): ADMIN — DELETE ACCOUNT, BLOCK EMAIL, MAKE PRO / FREE — LIVE
+
+Owner: "add to admin option which can delete user account and block mail or account or can turn acount not pro or make
+account pro".
+
+- **Delete account** (user page, new permission `users.delete` = Super Admin only): reason required, audited
+  `user.delete`; refused for yourself, admin team members (remove from the team first) and while a Stripe subscription
+  still renews (`hasRunningSubscription`; cancel it in Stripe first). Same deletion as self-service (Better Auth internal
+  adapter: user, sessions, sign-in methods); payments/tickets stay with user_id NULL. Then back to the Users list.
+- **Block email** (`users.suspend`): table `blocked_email` (src/services/admin/blocklist.ts). A blocked address cannot
+  sign up (email: auth before-hook `EMAIL_BLOCKED`; social: user-create hook) nor be the target of `/change-email`; the
+  account using it is suspended. Unblock lifts the block only. User page button + "Blocked emails" card on /admin/users
+  (block any address, unblock). Sign-in/sign-up forms now show `emailBlocked` / `accountSuspended` in 6 languages.
+- **Block account** = Suspend (existing). **Make Pro / Free** = existing plan grant (Super Admin), now titled "Plan: make
+  Pro / Enterprise or back to Free" with a hint that Free removes only the free grant (a paid subscription keeps its plan).
+- Texts en/fr/ar (admin-overview, admin-errors, admin-system audit labels). Tests: unit 1135 pass (blocklist + delete
+  tests), e2e admin/admin-audit 3/3 (block → sign-up 403 → delete → unblock), analytics passes alone (load flake in a
+  full run), account:725 known failure.
+- **Deployed 01:12 UTC** (merged with the language/theme/emails release `8b167bf` first; server tree matched it):
+  backups `/root/pdf-nova-code-before-admin-delete-20261018-011031.tgz`, image `pdf-nova-app:before-admin-delete-20261018-011031`, DB
+  `/root/auth-before-admin-delete-20261018-011031.sqlite` (integrity ok). Live: pages 200, admin → sign-in, blocklist API 403
+  without Origin / 401 signed out, `blocked_email` table created. Not tried live on a real account (needs the owner).
+- Rollback: `sudo docker tag pdf-nova-app:before-admin-delete-20261018-011031 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app` (the new table is harmless to the old code).
+
+## ▶ 2026-10-18 02:50 (Paris): BROWSER LANGUAGE + SYSTEM THEME + EMAILS IN 6 LANGUAGES — LIVE (`8b167bf`)
+
+Owner: "merge … and deploy with the usual backups". Merged into `claude/inspiring-galileo-9g9wm8` together with the
+parallel admin-i18n (`ea9ecb7`) and Stripe-test (`29b933b`) work; proxy: no browser-language redirect on `/admin`
+(the admin switch links to `/admin` for English; `/de/admin` → `/admin` would otherwise loop). Deployed 00:50 UTC.
+Backups (00:40 UTC): code `/root/pdf-nova-code-before-langtheme-20261018-004002.tgz`, image
+`pdf-nova-app:before-langtheme-20261018-004002` (= admin-i18n + Stripe-test build), DB
+`/root/auth-before-langtheme-20261018-004002.sqlite` (integrity ok). Stale files 0; `.env` untouched (5 STRIPE_* kept).
+Live: FR browser `/merge-pdf` → 307 `/fr/merge-pdf`; EN browser, Googlebot, cookie `pdfnova-lang=en`, `/de/…` → 200;
+`/admin` (de browser) → sign-in, no redirect; guest `PATCH /api/account/me` without Origin → 403; `user.locale` /
+`user.theme` columns created; container healthy, no errors. Rollback: `sudo docker tag
+pdf-nova-app:before-langtheme-20261018-004002 pdf-nova-app:latest` + `docker compose -f compose.shared.yml up -d
+--no-build app` (new columns are harmless to the old code). Collision lesson: at 00:41 two sessions uploaded within
+minutes — before every upload, `git fetch` and confirm `origin` has not moved, and message the other active sessions.
+The Stripe session re-runs `stripe-setup.mjs` to add `invoice.payment_action_required` to the webhook.
+
+### (entry written before deploy) BROWSER LANGUAGE + SYSTEM THEME + BILLING GAPS
+
+Owner request (full text: docs/history/owner-requests.md, "language, theme & subscription system"). Branch
+`claude/pdf-nova-lang-theme-subs-b3b5dc` (off `7dd2ffd`); restore tag `restore/before-lang-theme-subs-20261017`.
+
+- Language (docs/I18N.md "Browser language"): unprefixed URLs 307 to the saved choice (cookie `pdfnova-lang`, set
+  by the switcher) or the browser's Accept-Language; prefixed URLs, bots, prefetch/RSC never redirected. Signed-in
+  choice saved in `user.locale` and applied once on a new device (AccountMenu).
+- Theme (docs/DESIGN_SYSTEM.md): inline script now follows live OS changes until a manual choice; signed-in choice
+  saved in `user.theme`. DB: two nullable columns on `user`, added automatically by Better Auth's start-up migration.
+- New `PATCH /api/account/me {locale?, theme?}` (same-origin, signed-in, whitelist); GET returns `preferences`.
+- Billing (docs/BILLING.md): failed-payment/unpaid notice on the account page (6 languages);
+  `invoice.payment_action_required` handled + added to `scripts/stripe-setup.mjs` (re-run the script when keys exist).
+  Open owner decisions listed there (subscription disputes, refunds, Terms purchase text).
+- 2026-10-18: account + billing emails in the account's language (6 languages; docs/I18N.md "Email language");
+  `user.locale` is now set at sign-up from the page/browser language.
+- Also fixed: switching language lost the dark theme (root `<html>` re-created) → `ThemeSync` (ThemeToggle.tsx).
+- Tests: unit 1115 pass (new `src/i18n/negotiate.test.ts`); e2e preferences 4/4, theme, account, admin-audit,
+  security, billing-ui 3/3 (no keys), billing-webhook 2/2 (dummy keys) pass; only OCR ×10 (Kaspersky) + known
+  i18n.spec:48 fail. Full report: **docs/LANG_THEME_BILLING_REPORT.md**. Gotcha: build with `npm run build` (the
+  prebuild copies `public/vendor`); `npx next build` alone breaks qpdf/OCR/JPEG 2000 tests.
+
+**Next (owner):** Terms purchase text + the open billing decisions (docs/BILLING.md); Stripe live activation.
+
+## ▶ 2026-10-18 00:45 (Paris): ADMIN DASHBOARD IN ENGLISH, FRENCH AND ARABIC — LIVE
+
+Owner: "admin page will follow the website language and add also french and arabic and switch". Details:
+docs/I18N.md "Admin dashboard (en / fr / ar)".
+
+- URLs: `/admin…` English, `/fr/admin…` French, `/ar/admin…` Arabic (RTL). `/es|de|it/admin…` → **307 to `/admin…`**
+  (query kept; `src/proxy.ts`). Header switch en/fr/ar keeps the page and the query string. Signed-out → sign-in in
+  the same language with `next=/fr/admin` etc. Permission checks, 2FA gate, noindex, ExcludeThisBrowser unchanged.
+- Text: workspace namespaces `admin` (shell, nav, roles, table/pager/chart) + `admin-overview/-billing/-ops/
+-content/-support/-analytics/-system` + `admin-errors` (every /api/admin error has a key `admin.*`; English text
+  identical). Only en/fr/ar have admin files (extract/check skip es/de/it; unit test requires fr+ar complete).
+  `getAdminText()` gives `t`, `a`, `f` (Intl formatters: numbers, %, dates in UTC, USD, ms, countries, plurals).
+  Tool names come from the localized registry; health checks, revenue periods, device names are ids translated
+  in the page. Data stays as stored (ticket subjects, audit summaries, Stripe statuses, ids, content texts).
+- Tests: typecheck, lint, knip (only the old groq exports) clean; unit 1121 pass; e2e admin, admin-audit, analytics
+  5/5 + account 16/17 (account:724 known failure); a temporary scan of every fr/ar admin page found no UI English
+  left (only data/proper names) and no horizontal scroll at 375 px.
+- **Deployed 22:40 UTC** (`67337f7` + docs merges): backups `/root/pdf-nova-code-before-admin-i18n-20261017-223703.tgz`,
+  image `pdf-nova-app:before-admin-i18n-20261017-223703`, DB `/root/auth-before-admin-i18n-20261017-223703.sqlite`
+  (integrity ok). Server tree = live branch before upload (only HANDOFF differed), no deleted files. Live: pages 200,
+  /fr/admin and /ar/admin → localized sign-in, /de/admin/visitors?x=1 → /admin/visitors?x=1. Signed-in views not
+  checked live (needs the owner's 2FA) — owner: open /fr/admin and /ar/admin once.
+- Rollback: `sudo docker tag pdf-nova-app:before-admin-i18n-20261017-223703 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app` (no data change in this release).
+
+## ▶ 2026-10-18 02:30 (Paris): STRIPE TEST MODE ON THE LIVE SITE (owner: "continue configuration")
+
+Stripe account "Hanoon LABS" (acct_1URfI6JqFmHGoJ7W, settles EUR; prices stay USD — owner choice). Done:
+
+- Stripe payout schedule → **Manual** (owner keeps money in Stripe ≥ 6 months). Receipt emails NOT turned on (owner
+  did not pick it).
+- Server .env: `STRIPE_SECRET_KEY` (sk_test, via the owner's clipboard script), `STRIPE_WEBHOOK_SECRET`,
+  `STRIPE_PRICE_PRO_MONTHLY=price_1URhnBJqFmHGoJ7WRsvVdYJq`, `STRIPE_PRICE_LIFETIME=price_1URhnCJqFmHGoJ7WjpiUM49g`,
+  `STRIPE_PRICE_ENTERPRISE_MONTHLY=price_1URhnDJqFmHGoJ7WaT5HXuz2`; test webhook `we_1URhnDJqFmHGoJ7WGIccQyMm`
+  → https://pdf-nova.com/api/billing/webhook; portal configured. Rebuilt 00:29 UTC; rollback image
+  `pdf-nova-app:before-stripe-test-20261018-001806`; .env backup `/root/env-before-stripe-fix-*.bak`.
+- Live checks: / and /pricing 200, webhook without signature 400, checkout signed out 401. Public pages still
+  "launching soon" (test key = admin-only checkout).
+- Fixed `scripts/owner/set-stripe-key.ps1` (Git ssh.exe ate the `\n` → key saved with a stray "n").
+- After the language/theme deploy (8b167bf) stripe-setup.mjs was re-run: endpoint kept, events now include
+  `invoice.payment_action_required`; price ids unchanged.
+- Owner tests with balrogmt@gmail.com (Google sign-in, so no confirmation mail — expected): owner adds it as
+  Billing manager in Admin → Team (Claude was blocked from writing the live accounts DB), then 2FA → Sandbox checkout.
+
+**When the owner says proceed:** (1) owner runs the sandbox checkout: Admin → Subscriptions & billing → Sandbox
+checkout, test card 4242 4242 4242 4242 (owner types it — not Claude); check plan → Pro, payment + webhook rows,
+refund, cancel in portal. (2) Owner completes Stripe activation (business info, representative ID, statement
+descriptor, IBAN — all "Incomplete" now; owner only). (3) Owner approves purchase/renewal/refund terms text (BILLING.md
+"Before live payments"). (4) Live key: same script with the sk_live key, re-run setup, replace price ids + webhook
+secret, rebuild.
+
+## ▶ 2026-10-17 23:45 (Paris): ANALYTICS RESET TO ZERO (owner request)
+
+Owner: "delete all visitores count for now and page views". Emptied `visitor_day`, `analytics_daily`, `visitor_log`,
+`tool_run`, `limit_hit` on the live DB (4 visitor-days + 6 counters; the rest was already empty); accounts untouched
+(1 user). Backup `/root/auth-before-analytics-reset-20261017-214237.sqlite`. Counting restarts from now; admin
+devices stay excluded. Admin in en/fr/ar + language switch: separate session (branch claude/fervent-murdock-738656).
+
+## ▶ 2026-10-17 23:15 (Paris): OWNER'S OWN VISITS NEVER RECORDED — LIVE (`2aab22c`)
+
+Owner: "never log visit my this pc and my phone s24fe and account admin". Server drops every beacon from an admin
+team account (`isAdminAccount`, any `admin_member` row); every admin page sets `localStorage
+['pdfnova:analytics-excluded']` so that browser sends nothing, even signed out (`ExcludeThisBrowser`). Each
+browser/device is excluded once /admin has been opened in it (the owner must do this once on the S24 FE and each
+PC browser); the Claude app's built-in browser was flagged by hand. Older rows are kept (not asked to delete).
+Tests: unit 1120 pass, e2e analytics+admin 4/4. Deployed 21:13 UTC: backups
+`/root/pdf-nova-code-before-exclude-20261017-211326.tgz`, image `pdf-nova-app:before-exclude-20261017-211326`, DB
+`/root/auth-before-exclude-20261017-211326.sqlite` (integrity ok), stale 0. Live: pages 200, flagged browser sends no
+`/api/analytics` request.
+Then (owner OK) deleted the owner's earlier rows on the live DB (backup
+`/root/auth-before-owner-purge-20261017-213503.sqlite`): 12 visitor-log rows (home IP 197.17.35.228), 3 visitor-days
+(account + 2 TN guests), 1 limit row, and the matching page/language/Google-landing/device counters of 2026-10-17.
+Kept: 4 guest visitor-days from before countries (11 views) and the 13 "direct" landings (not attributable).
+
+## ▶ 2026-10-17 21:45 (Paris): VISITOR LOGS (IP + COUNTRY), SESSIONS, COUNTRIES — LIVE
+
+Owner request (docs/history/owner-requests.md, "Install analytics"). Built on the live analytics (docs/ANALYTICS.md):
+
+- **Country**: DB-IP "IP to Country Lite" (CC BY 4.0) downloaded by the app into `/app/data/dbip-country-lite.csv.gz`
+  (refresh > 32 days), in-memory lookup (`services/analytics/geoip.ts`); IPs never leave the server. IP =
+  last X-Forwarded-For hop (Apache). Unknown → "Unknown".
+- **Visitor log** `visitor_log` (IP, country, account, plan, page/tool, view/ok/error; event id → resent beacons
+  ignored everywhere), **30-day retention**; page **/admin/visitors** ("Visitor Logs") for the new permission
+  `visitors.read` = Super Admin + Admin only (read-only analysts: no). Filters date/IP/country/type/plan/tool/status,
+  sortable columns, 50 per page. No API returns it.
+- Analytics page: Sessions (30-min gap), "Anonymous visitors", "Visitors by country" (visitors, views, runs, top
+  tool; links into the log). `visitor_day` + `tool_run` got `country` (+ `sessions`, `last_at`) by ALTER TABLE.
+- Privacy text (6 languages, owner-approved in chat 2026-10-17): visitor log, DB-IP, 30 days / 13 months, legal basis.
+- Merged the parallel "pages/sources/devices/Pro limits/watchdog" work (`ad99ec4`) first; branch = superset.
+- Tests: unit 1117 pass (support.test flaky under load, passes alone); e2e analytics/admin/admin-audit/merge/seo 13/14
+  (admin-audit AI-price flake, passes alone); typecheck + lint clean; real DB-IP file: 8.8.8.8 → US, ~2 s load.
+- **Deployed 19:37 UTC**: backups `/root/pdf-nova-code-before-visitors-20261017-193700.tgz`, image
+  `pdf-nova-app:before-visitors-20261017-193700`, DB `/root/auth-before-visitors-20261017-193700.sqlite` (integrity ok);
+  no stale files. Local tag `restore/before-visitor-logs-20261017` = `46ed4fa`. Live: pages 200, privacy has the new
+  text (en/fr), /admin/visitors → 307 sign-in, beacon without Origin 403, columns migrated, first real visit logged
+  with IP + country TN + `/merge-pdf`, DB-IP file downloaded on the server.
+- **Rollback**: `sudo docker tag pdf-nova-app:before-visitors-20261017-193700 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app` (new columns/table are harmless to the old code; to
+  drop the IP log: `DELETE FROM visitor_log`), and restore code from the tgz if the tree must match.
+- Not done / next: owner opens Admin → Visitor Logs to look (needs 2FA); limit refusals are not in the visitor log
+  (statistics only); a live tool-run row is checked by e2e only (no live tool run made).
+
+## ▶ 2026-10-17 21:00 (Paris): ANALYTICS — PAGES, SOURCES, LANGUAGES, DEVICES, PRO-LIMIT FUNNEL + EMAIL ALERTS
+
+Owner: "what do u think i need to add to admin dashboard?" → "do whatever u recommand" (recommended: 1 pages/sources/
+languages/devices, 2 Pro-limit funnel, 4 email alerts; not done: 3 failure reasons per tool, 5 CSV export, backup
+date on System Health, Search Console).
+
+- Analytics (docs/ANALYTICS.md): view beacon now sends the path (+ referrer on the first page); server keeps a known
+  route, the language, the referrer host and the device type as daily counters (`analytics_daily`). Plan refusals
+  (`UPGRADE_REQUIRED`, plan file size, daily AI cap) are reported by `useTask` as `limit` beacons (`limit_hit`), not
+  as failed runs; `visitor_day.pricing` (ALTER TABLE migration) gives "hit a limit → opened Pricing the same day".
+  New dashboard sections "Where visitors come from" and "Pro limits". Privacy paragraph extended (6 languages).
+- Alerts (docs/ALERTS.md): `deploy/watchdog/pdf-nova-watchdog.sh` + systemd timer every 5 min on the VPS: site, app
+  container, Gotenberg, disk ≥ 85 %, backups (failed run / weekly ≥ 8 days), tool failure spike; mails via the site's
+  SMTP to ALERT_EMAIL or ADMIN_BOOTSTRAP_EMAIL after 2 failed runs, daily reminder, "OK again". Dry-run tested on the
+  server (all paths); failure-spike SQL tested on a fixture DB.
+- Tests: unit 1108 pass; e2e analytics/admin/admin-audit/merge/ai/word-to-pdf/seo 14 pass, 7 skipped (no AI/convert
+  keys locally); typecheck, lint, knip clean (only the old groq exports).
+- **LIVE** `7dd2ffd`, deployed 18:56 UTC: backups `/root/pdf-nova-code-before-insights-20261017-185631.tgz`, image
+  `pdf-nova-app:before-insights-20261017-185631`, DB `/root/auth-before-insights-20261017-185631.sqlite`; server tree
+  was unchanged since `a23afdc`. Live: pages 200, privacy text in all languages, `visitor_day.pricing` migrated, page/
+  locale/source counters filling. Watchdog installed (`/usr/local/sbin/pdf-nova-watchdog.sh`, timer enabled, first run
+  all 6 checks ok). Test mail (`sudo /usr/local/sbin/pdf-nova-watchdog.sh test-mail`) sent 2026-10-17 19:05 UTC to
+  kamar.benarbia@gmail.com, SMTP accepted, after a fix: the server .env has CRLF line endings, so `env_value` strips
+  the carriage returns.
+
+## ▶ 2026-10-17 20:05 (Paris): ADMIN ANALYTICS DASHBOARD — LIVE (`a23afdc`)
+
+Owner approved the privacy wording → fast-forwarded `claude/inspiring-galileo-9g9wm8` to `b18acc6`, deployed 17:45 UTC.
+Backups: code `/root/pdf-nova-code-before-analytics-20261017-174542.tgz`, image
+`pdf-nova-app:before-analytics-20261017-174542`, DB `/root/auth-before-analytics-20261017-174542.sqlite` (VACUUM INTO,
+integrity ok). Server tree = commit (md5 diff 0, no stale files). Then `a23afdc`: the admin layout redirects signed-out
+visitors itself (with loading.tsx the page answered 200 + meta refresh, no data); redeployed 18:05 UTC, rollback image
+`pdf-nova-app:before-admin-redirect-20261017-180507`. Live: pages 200, /admin + /admin/analytics 307 → sign-in,
+`POST /api/analytics` 403 without Origin, 400 unknown tool; tables created; one test page view from the deploy check
+(guest, 2026-10-17). Privacy text live in 6 languages. **Collection starts 2026-10-17.**
+
+### (entry written before deploy)
+
+Owner request (full text: docs/history/owner-requests.md). Details: **docs/ANALYTICS.md**. Cookieless first-party
+beacons (`POST /api/analytics`): page views + finished tool runs (`useTask` ok/error; PDF to Text/CSV/Read Aloud on
+upload), random run id (dedupe), daily-salted visitor hash for guests, account id + plan for signed-in users; Paris
+calendar days; 13-month retention; GPC/DNT/bots dropped. New tables `analytics_salt`, `visitor_day`, `tool_run`
+(created at start). /admin/analytics rewritten (filters Today/7/30/custom, cards, daily + 8-week charts, guest vs
+registered, Free/Pro/Enterprise, ranked tool table with failures/retries/change); `usageByPlan` removed (server ops
+stay on PDF Tools/Jobs). Admin `Card` got `min-w-0` and the header email truncates (phone overflow). Privacy page:
+usage-statistics paragraph, legal basis, retention — **needs owner approval before deploy**. e2e merge/document-session/
+cloud-drives ignore the beacon in their "no upload" checks. Restore points: tag `restore/before-analytics-20261017`
+(= `2957c9c`, where this work started) and `08cf30d` (main web branch merged in, = live code + docs).
+Privacy text is in `src/components/legal/privacy/<locale>.tsx` (en + the 5 translations); bump `LEGAL_UPDATED` to the
+deploy date if it is not 17 October 2026.
+Tests: unit 1101 pass (analytics 10); e2e analytics 2/2 + admin/admin-audit 3/3; full e2e 180 pass / 18 fail — all
+explained: OCR ×10 (Kaspersky blocks tessdata locally), i18n:48 + account:724 (known), account:519 / editor-paragraphs
+×2 / new-tools:50 pass alone (load), convert-stamp:87 + editor-exact-font:64 also fail on the untouched baseline.
+
+**When the owner says proceed:** 1) owner approves the privacy wording (privacy page, "Technical data and logs"); 2) merge `claude/analytics-dashboard` into `claude/inspiring-galileo-9g9wm8`; 3) deploy with the usual backups (code
+tgz, image tag, `VACUUM INTO` DB copy); 4) check live: a page view and a tool run appear in /admin/analytics, `POST
+/api/analytics` without Origin → 403. Numbers start from the deploy day.
+
+## ▶ 2026-10-17 19:05: PUBLISHER LOCATION = FRANCE IN ALL LEGAL PAGES — LIVE (`5355788`)
+
+Owner: "if not change to france". Privacy + Terms in all 6 languages: publisher "individual developer based in
+France", French law and French courts (consumer protections kept), complaint authority the CNIL. Live = `5355788`
+(this + the 6-language legal pages below). Rollback image
+`pdf-nova-app:before-france-20261017-185249`. Live check: privacy/terms in en/fr/de/ar 200, no Tunisia left.
+Ads: still waiting for the AdSense review (see below); nothing shows until Google approves.
+
+## ▶ 2026-10-17 18:50: LEGAL PAGES IN ALL 6 LANGUAGES — LIVE (`0aed758`)
+
+Owner: "all legal pages are just in english which i want it in all our languages". Privacy, Terms and Delete account
+now have one content file per language: `src/components/legal/<page>/<locale>.tsx` (en = source of truth);
+`LegalDocument` picks the page language (lang/dir, translated "Last updated"/"Contents", localized date) and shows
+on translations a note that the English version prevails (link to English). Legal routes are indexable with
+hreflang in every language (`public-routes.ts`). The owner-approved "Advertising (website)" privacy section
+(7f0f0e4) is translated too. Translations by AI (not lawyer-reviewed); app menu names in the text are translated
+freely, not checked against the Android app's strings. Tests: build OK, tsc/lint clean, unit pass
+(i18n.test + i18n:check only time out at 5 s under load; pass alone), e2e i18n+seo 13/14 (known i18n.spec:48).
+Deployed 18:44 (owner OK): image `pdf-nova-app:before-legal-i18n-20261017-184350`, code
+`/root/pdf-nova-code-before-legal-i18n-20261017-184350.tgz`, DB `/root/auth-before-legal-i18n-20261017-184350.sqlite`;
+stale diff 0. Live: all 18 legal URLs 200 with the right lang/dir, h1, 7 hreflang, index.
+19:02 another session deployed 5355788 (publisher in France, French law, CNIL — all 6 languages) on top; live
+verified again (all languages, ad section, France). Server source = `2cd4179` (same code + docs). Spare rollback tag
+`pdf-nova-app:before-legal-merge-20261017-190524`. Never upload an older tree over a newer one: `tar -x` keeps
+new files, so the mix fails to build (happened once at 18:53, live was unaffected).
+**Rule:** change the English legal text first, then all 5 translations, and bump `LEGAL_UPDATED`.
+
+## ▶ 2026-10-17 18:40: ADSENSE SITE ADDED + REVIEW REQUESTED; PRIVACY AD SECTION LIVE (`7f0f0e4`)
+
+Done in the owner's Chrome (hanoonlabs@gmail.com, owner OK): AdSense for websites added to pub-5253905403745879
+(personal account, France, EUR), site pdf-nova.com added, ownership verified (meta tag), review requested — status
+"En préparation / Examen demandé". Privacy page: new "Advertising (website)" section + cookies wording, last updated
+17 October 2026 (owner-approved), deployed 18:20 (image backup `pdf-nova-app:before-privacy-20261017-182020`, stale
+diff 0, health ok). Live /ads.txt 200 with the Google line (AdSense still shows "Introuvable" until it recrawls).
+No ads shown yet.
+
+**Next (owner/when the owner says proceed):** wait for the AdSense review email (days–weeks). Then: AdSense → Privacy &
+messaging → EU consent message (publish needs owner OK); create display ad units → enter their ids in Admin →
+Advertising → switch on; check the browser console for CSP errors after going live. Payments still on hold (docs/BILLING.md).
+
+## ▶ 2026-10-17 18:15: ADSENSE PUBLISHER ID LIVE, NO ADS SHOWN (`e6b90a9`)
+
+Owner's Google account hanoonlabs@gmail.com: AdMob account (not approved, no apps) + AdSense publisher
+pub-5253905403745879 with only the AdMob product (no website "Sites" yet). Owner OK → server .env
+`ADSENSE_PUBLISHER_ID=ca-pub-5253905403745879` (backup `/home/debian/env-before-adsense-20261017-180436.bak`, image
+`pdf-nova-app:before-adsense-20261017-180436`), rebuilt. Live: /ads.txt has the Google line, every page has the
+`google-adsense-account` meta tag, CSP allows the AdSense hosts, /api/ads/config → client null (no placements), no ad
+script loaded. **Next (owner):** adsense.google.com/start as hanoonlabs@gmail.com → add AdSense for websites → add site
+pdf-nova.com → verify (ads.txt / meta tag already there) → review; approve the privacy text (docs/ADVERTISING.md),
+publish the EU consent message; then create ad units and enter their ids in Admin → Advertising.
+
+## ▶ 2026-10-17 14:30: CONTENT & SEO CMS + BLOG LIVE; ADSENSE CODE LIVE BUT OFF (`1c2602a`)
+
+Content & SEO (docs/CONTENT_CMS.md): per-page SEO, tool texts/FAQ, homepage text, blog (/blog), draft → preview
+(draftMode, admins only) → publish; overrides applied centrally (pageMetadata, getLocalizedTools, getHomeT, sitemap);
+pages `revalidate = 300` + revalidatePath on publish; read-only container → `experimental.isrFlushToDisk: false`,
+`cacheMaxMemorySize` 256 MB (after a restart a page serves build HTML once, then regenerates). `dynamicParams = false`
+removed from [lang]/[tool] (Next 16 404'd revalidated pages); unknown slugs still notFound(). Ads (docs/ADVERTISING.md):
+inactive until `ADSENSE_PUBLISHER_ID`; privacy text for ads awaits owner approval. Tests: unit 1091, e2e 77/78
+(known i18n.spec:48).
+Deployed 14:17 (owner OK): backups `/root/pdf-nova-code-before-cms-20261017-141742.tgz`, image
+`pdf-nova-app:before-cms-20261017-141742`, DB `/root/auth-before-cms-20261017-141742.sqlite`; stale diff 0. Live: all
+pages 200, unknown tool/locale/article 404, /blog noindex while empty, /ads.txt 404, ads config client null, CSP
+without ad hosts, content/ad tables created.
+
+**Next (owner):** apply for AdSense → publisher id + EU consent message + approve the privacy text in
+docs/ADVERTISING.md; write first blog articles in Admin → Content & SEO. Payments still on hold.
+
+## ▶ 2026-10-17 11:00: PAYMENTS ON HOLD (owner) — now building Content & SEO CMS + AdSense advertising
+
+Owner: "lets put that to hold" (Stripe go-live steps in the entry below wait until the owner resumes). Owner answers:
+Ads = Google AdSense (Free plan only); Content & SEO admin = SEO per page, tool texts & FAQs, blog/articles,
+homepage blocks (draft → preview → publish). Built by two parallel agents in worktrees off `368df6b`, then merged here.
+
+## ▶ 2026-10-17: WEBSITE ADS (Google AdSense) — built, INACTIVE until the publisher id (not deployed)
+
+Owner decisions: AdSense; ads **only for Free-plan visitors** (Pro/Lifetime/Enterprise: paid feature `ads.none`,
+decided per request by `GET /api/ads/config`). Everything in **docs/ADVERTISING.md** (owner steps, CSP caveat, CLS
+rule, privacy-text draft). Admin → Advertising: publisher id/ads.txt status, global switch, per-placement ad unit ids,
+own request/fill counters (`ad_daily`), revenue = AdSense account only, launch checklist. Placements: below tool
+workspaces, /tools after the first category, mid-homepage, `article` (for blog pages: `<AdSlot placement="article" />`).
+Tests: unit (settings, Free-only decision, counters, RBAC), e2e `tests/e2e/ads.spec.ts` (run twice: without and with
+`ADSENSE_PUBLISHER_ID=ca-pub-0000000000000000`).
+
+**When the owner says proceed:** 1) merge + deploy; 2) owner applies to AdSense, sets `ADSENSE_PUBLISHER_ID`, rebuilds; 3) verifies the site via ads.txt, publishes the European-regulations consent message; 4) **approves the privacy text**
+(docs/ADVERTISING.md — the current privacy page says "no advertising cookies") → translate + publish; 5) ad unit ids
+in Admin → Advertising, switch on; 6) check the console for CSP violations as a Free visitor.
+
+## ▶ 2026-10-17 10:30: SUPPORT TICKETS + STRIPE BILLING — LIVE (`a01b4cb`); payments OFF until Stripe keys
+
+Owner request "complete admin, support tickets & real payments" (full text: docs/history/owner-requests.md). Report:
+**docs/ADMIN_BUSINESS_COMPLETION_REPORT.md**; details docs/SUPPORT_TICKETS.md, docs/BILLING.md. Decisions: owner is
+an EU merchant → **Stripe** Checkout + Billing; prices Pro $2.99/month, Lifetime $199 once, Enterprise $19.99/month
+(4 devices, 5 GB) in services/billing/catalog.ts + plans.ts. Plan = recomputed from verified Stripe state + admin
+grants (`entitlement_grant`; existing manual plans were seeded as grants once). With Stripe TEST keys checkout is
+admin-only (sandbox on the live site); public buy buttons only with LIVE keys. Support at /support (guest private
+links, My tickets, admin module, SMTP emails). Tests: unit 1076; e2e 70/72 (known account.spec:724, i18n.spec:48) +
+billing-webhook 2/2 (run with dummy STRIPE_* env).
+
+Deployed 10:15 (owner OK): backups `/root/pdf-nova-code-before-billing-20261017-101540.tgz`, image
+`pdf-nova-app:before-billing-20261017-101540`, DB `/root/auth-before-billing-20261017-101540.sqlite`, .env
+`/home/debian/env-before-billing-20261017-101540.bak`; stale `src/services/billing.ts` removed. Live: /support 200,
+unknown ticket 404, checkout/webhook 503 not configured, billing+support tables created, owner's Pro kept as grant.
+The image bundles the Stripe SDK, so `scripts/stripe-setup.mjs` is dependency-free and runs from stdin:
+`sudo docker exec -i pdf-nova-app-1 node --input-type=module - https://pdf-nova.com < scripts/stripe-setup.mjs`.
+
+**When the owner says proceed:** 1) (done) deploy; 2) owner activates Stripe + runs
+`scripts/owner/set-stripe-key.ps1` with the TEST key; 3) run `scripts/stripe-setup.mjs` in the container (docs/BILLING.md
+step 4), add Price ids + webhook secret, rebuild; 4) sandbox purchase/refund/cancel from Admin → Subscriptions; 5) owner approves Terms (purchase/refund); 6) live key + setup again → public checkout.
+
+## ▶ 2026-10-16 20:40: ADMIN DASHBOARD /admin — LIVE (`claude/inspiring-galileo-9g9wm8` @ `17da420`)
+
+Owner request: secure admin dashboard (full text in docs/history/owner-requests.md). Report and architecture:
+**docs/ADMIN_DASHBOARD_REPORT.md**. Principal decisions: admin lives in `src/app/[lang]/(admin)/admin` (English only,
+noindex); access = `admin_member` row + verified email + **mandatory 2FA**, checked on the server in every page
+(`adminPage`) and API (`adminRoute`); 6 roles in `services/admin/rbac.ts`; append-only `admin_audit` (SQLite triggers);
+privacy-safe `usage_event` telemetry for AI/convert/process only (from 2026-10-16, no content); site switches in
+`site_setting` enforced server-side; `user.suspended` blocks sign-in. First Super Admin = `ADMIN_BOOTSTRAP_EMAIL` in the
+server .env (verified account, then turn on 2FA, open /admin). Not built (truthful pages): Stripe billing, support
+tickets, content/SEO editor, ads, PDF NOVA storage, Lifetime plan.
+Tests: unit 12 admin + suite; e2e admin.spec 2/2; regression 51 pass (account.spec:724 fails on a refresh race in the
+add-password message — the code is unchanged; seen before as an account flake).
+
+Deployed 18:40 UTC (owner OK in chat): backups `/root/pdf-nova-code-before-admin-20261016-183935.tgz`, image
+`pdf-nova-app:before-admin-20261016-183935`, accounts DB `/root/auth-before-admin-20261016-183935.sqlite` (VACUUM INTO),
+.env `/home/debian/env-before-admin-20261016-183935.bak`; `.env` now has `ADMIN_BOOTSTRAP_EMAIL=kamar.benarbia@gmail.com`
+(owner's choice). Stale diff 0. Live: admin tables + `user.suspended` created; public pages 200; /admin → 307 sign-in;
+`/api/admin/settings` 403 without Origin, 401 without session; nothing admin in sitemap/home.
+
+**When the owner says proceed / Next (owner):** sign in as kamar.benarbia@gmail.com → Account → turn on two-factor
+sign-in → open https://pdf-nova.com/admin (the first visit makes this account Super Admin; audit `team.bootstrap`).
+Then optionally enter AI prices on AI & APIs. Later phases: Stripe billing, support tickets, content editor.
+
+## ▶ 2026-10-16 18:30: EVERY TOOL STARTS EMPTY (owner rule) — LIVE (`f3c111c`)
+
+Owner: "when I open Edit PDF, choose a file, then click another tool, it opens with the same file — I want every
+tool to ask for a file every time." `getActiveDocumentFor(slug)` (src/lib/files/document-session.ts) is now the only
+way a workspace reopens the active document: it restores only a document opened in the same tool (reload recovery) and
+drops one left by another tool. Used by useWorkFiles, EditorEntry, CloudShared, AiWorkspace, OCR. Explicit hand-offs
+(homepage/dashboard drop zone, editor → Redact, Files page "send to tool") still carry files. Leaving dirty work:
+"Save & Continue" now downloads the result (the editor's 'continue' save downloads too), then the next tool opens empty.
+AGENTS.md rule updated. e2e document-session + new-tools updated (12/12 + suite).
+Deployed 18:00 (owner OK): backups `/root/pdf-nova-code-before-fresh-tools-20261016-175935.tgz`, image
+`pdf-nova-app:before-fresh-tools-20261016-175935`; stale diff 0; live e2e (fresh-start, merge, sidebar) 5/5.
+
+## ▶ 2026-10-16 17:30: WORKSPACE SHELL + COMPACT TOOL HEADER — LIVE (`claude/inspiring-galileo-9g9wm8` @ `87d0de8`)
+
+Owner request: global workspace & sidebar refinement (full text in docs/history/owner-requests.md). Shared-layout changes:
+
+- **AppShell**: the top bar now spans the full width and carries the logo + sidebar toggle; the sidebar sits under it
+  (fixed `top-16`), so collapsing only slides the navigation away. Sidebar = primary nav (Home, PDF Tools, AI Workspace
+  PRO, Create PDF, Files & Cloud) + collapsible `<details>` "Core tools" in a scrolling middle + Subscription/Account/
+  Settings pinned at the bottom (`src/config/navigation.ts`).
+- **Auto-collapse** (`SidebarControls.tsx`): `SidebarLayout` gets every tool path from the registry; on a tool path the
+  sidebar is collapsed (also in the server HTML). A toggle on a tool page applies to that page only; on ordinary pages
+  the old sessionStorage preference still applies. After an auto-collapse the toggle pulses 3× (`.sidebar-toggle-hint`)
+  until the user uses it once per session (sessionStorage `pdfnow-sidebar-hint`); off for reduced motion.
+- **Tool page**: `ToolHero` → `ToolHeader.tsx` (one compact row with the H1). Breadcrumb, intro and chips moved to the
+  top of `ToolSeoContent` (still server-rendered/indexable). The page passes a server-rendered `ToolIdentity` to
+  `ToolWorkspace` → `ToolIdentityContext` → shared `SourceFileCard`, which shows it left of the file name; CSS
+  `.tool-page:has([data-tool-identity])` then keeps the header row for screen readers only (md+). Tools without a
+  SourceFileCard (merge, image-to-pdf, create, compare, cloud, OCR…) keep the compact header row.
+- `CloseDocumentButton` (+ `.close-document` class) is shared by SourceFileCard, cloud convert/process and OCR.
+- Shadows: `--shadow-sm` token = owner's layered value (both themes); `.tool-card`, `.nh-stages li` and the editor
+  Inspector column (`aside[aria-label="Inspector"], aside[data-inspector]`) use the owner's Google-style shadow.
+
+Tests: typecheck, lint, unit (i18n tests need `--testTimeout=60000` under load), i18n:check, build, e2e subset 60/63
+(3 = load flakes passing alone + the known i18n:48 SITE_URL one). e2e `navigate()` helpers must click `:visible` links:
+on tool pages the sidebar (and its links) is hidden.
+Deployed 17:17 (owner OK in chat): backups `/root/pdf-nova-code-before-shell-20261016-171708.tgz`, image
+`pdf-nova-app:before-shell-20261016-171708`; 4 stale files removed; live pages 200, live e2e merge/split/theme/sidebar 8/8.
+
+**When the owner says proceed / Next:** owner checks the new shell on pdf-nova.com. Open point: the editor Inspector
+column always shows (it holds the change summary and Export); hiding it when nothing is selected was not done.
+
+## ▶ 2026-10-16 14:30: SOCIAL SIGN-IN + CLOUD DRIVES LIVE (`claude/inspiring-galileo-9g9wm8` @ `39c3224` + docs)
+
+Owner request: "make sign in / register easy with Gmail, Microsoft or Facebook; also fix the cloud drive". Code was
+already complete; the missing part was the provider apps. Created in the owner's own accounts (Chrome / built-in
+browser; the owner accepted every terms page and published the apps himself):
+
+- **Google** Cloud project "PDF NOVA" (`tribal-jigsaw-511809-d9`, kamar.benarbia@gmail.com): Drive + Picker APIs,
+  consent screen External + **in production**, scopes openid/email/profile/drive.file, one Web client for sign-in AND
+  Drive, Picker API key restricted to the site.
+- **Microsoft** Entra app "PDF NOVA" (nazgoulmt@outlook.fr): any tenant + personal, Web redirect (sign-in) + SPA
+  redirect drive-auth.html (OneDrive), Graph Files.ReadWrite.All + SharePoint AllSites.Read/MyFiles.Read, secret
+  **expires 2028-10-15**.
+- **Facebook** Meta app "PDF NOVA" (1089798457158868): Facebook Login + email, **published**.
+- **Dropbox** app "PDF NOVA web" (bp3wql0r7435w8d): App folder, PKCE, Chooser domain. Dropbox login loops in the
+  owner's Chrome ("session expired"); it worked in the Claude app's built-in browser.
+  Secrets went from the owner's clipboard to the server .env (script: Get-Clipboard | ssh, prints only the length; run with
+  `powershell -NoProfile -ExecutionPolicy Bypass -File …` because script execution is disabled). Public ids written by us.
+  Also: privacy page now describes website accounts + Google API Limited Use (Google checks it).
+  Deployed: backups `/root/pdf-nova-code-before-oauth-20261016-121414.tgz`, image `pdf-nova-app:before-oauth-20261016-121414`,
+  .env backups `/home/debian/env-before-*.bak`; stale diff 0. Gotchas: server files are root-owned → upload with
+  `sudo tar -xzf - --no-same-owner`, and run the detached build as `sudo nohup setsid bash -c "docker compose … > deploy.log …"`;
+  PowerShell 5.1 corrupts binary pipes (use Git Bash for `git archive | ssh`).
+  Live: /api/health providers google/microsoft/facebook; sign-in buttons in all 6 languages; each provider's authorize
+  URL accepted (client id + redirect correct); drive buttons on tool pages, CSP/COOP widened, no console errors; live
+  e2e merge/i18n/theme 11/11.
+
+**14:50 owner: "in /files cloud storage doesn't work, only /account connects" → fixed (`fef12d9`):** /files now
+shows a **Cloud drives** card when drives are configured (Connect/Disconnect per drive + "Or open from" that adds the
+picked files to the tab's list) and the selection bar has **Save to** each drive; 6 languages; e2e
+`cloud-drives.spec` "the Files page opens a drive file…" (stubbed). Backups `/root/pdf-nova-code-before-files-drives-20261016-144729.tgz`,
+image `pdf-nova-app:before-files-drives-20261016-144729`. Upload gotcha: a backgrounded `git archive | ssh` got cut
+off → make the archive file first (`git archive -o x.tgz`, `gzip -t`), then `ssh … < x.tgz`.
+
+**When the owner says proceed / Next (owner tests):**
+
+1. Sign in with Google (kamar.benarbia@gmail.com → joins the existing account), Microsoft, Facebook. Facebook and
+   Microsoft personal accounts do not vouch for the email: with an address that already has an account they show
+   "An account with this email already exists" — sign in as before, then connect them on Account.
+2. On /merge-pdf open a file from Google Drive, Dropbox, OneDrive, merge, Save to each. Watch the console (F12) for
+   "Refused to connect" (OneDrive download hosts are the unverified ones → add to src/config/cloud-drives.ts).
+3. Owner-only later: Microsoft **publisher verification** (Partner Program id + publisher domain pdf-nova.com) — without
+   it many work/school accounts cannot consent; Dropbox **Apply for production** after 50 users; Apple sign-in needs
+   the paid Apple Developer membership; new Microsoft secret before 2028-10-15.
+
+## ▶ 2026-10-16 09:30: AI TOOLS LIVE WITH GROQ (`claude/inspiring-galileo-9g9wm8` @ `2d4ae65`)
+
+Owner chose Groq (free) and Pro-only access. The owner's Groq key "pdf-nova" (free plan: 8,000 tokens/min, 1,000
+requests/day) is in the server .env as `GROQ_API_KEY` (written from his clipboard by a command, never seen by us); a
+leftover unused `GEMINI_API_KEY` is also there (Google's free tier is not allowed for EEA users).
+`src/services/ai/provider.ts`: Claude when `ANTHROPIC_API_KEY` is set, else Groq (`openai/gpt-oss-120b`, strict JSON,
+citations validated against the sent pages). Free plan → short documents only (~10 pages; longer ones show "too
+long"); Translate sends 6,000-character batches. Privacy texts name Groq (6 languages + privacy page).
+Deployed: backups `/root/pdf-nova-code-before-groq-20261016-091446.tgz`, image `pdf-nova-app:before-groq-20261016-091446`; stale diff 0.
+Live: `/api/health` ai:true; AI pages 200 with the workspace; anonymous `/api/ai` 402; real Groq calls from the server
+with the app's request shape: French answer citing page 2 + German translation, valid JSON; live e2e (ai, merge,
+i18n, theme) 16/16.
+**Done 09:25 (owner's OK):** auth DB backup `/root/auth-before-pro-20261016-092201.sqlite` (integrity ok), the only
+account set to `plan='pro'` (no session cookie cache: takes effect on the next request). **Next:** the owner tests the 5
+tools signed in; mark the AI rows verified in docs/TOOL_STATUS.md. Later: Stripe so people can buy Pro; a paid Groq
+plan or a Claude key for long documents.
+
+## ▶ 2026-10-16 01:00: AI TOOLS FINISHED + LIVE, waiting for the owner's Anthropic key (`claude/inspiring-galileo-9g9wm8` @ `0f38f29`)
+
+Owner request "finish the ai tools". Owner decisions (2026-10-16): **AI stays Pro-only** (no free allowance; ANONYMOUS_PLAN
+stays free); models **claude-sonnet-5-5** (Ask PDF, Ask Across PDFs, Summarize, Study guide) and **claude-haiku-5-5**
+(Translate; Haiku has no server-side refusal fallback, so none is sent). Done: AI pages now show when the key is set and
+accounts are on (before, they needed ANONYMOUS_PLAN=pro, so nobody could reach them); visitors without Pro see "This
+tool is part of the PDF NOVA Pro plan" + See plans / Sign in before choosing a file (`/api/account/me` returns `plan`);
+`/api/ai*` answers 402 for them. Fixed an Ask PDF crash after the first answer in current Chrome (an effect returned
+scrollIntoView's Promise). Pricing lists PDF translation; 6 languages. Tests: unit `requests.test` + `indexing`;
+e2e `ai.spec` (6) + `translate.spec` (2, as Pro) + api/seo/i18n/merge/account pass (known: i18n:48 SITE_URL; account
+2FA/sessions flaky under load, pass alone). Deployed: backups `/root/pdf-nova-code-before-ai-20261015-230237.tgz`, image
+`pdf-nova-app:before-ai-20261015-230237`; stale-file diff 0; live pages 200, `/api/ai` 503 NOT_CONFIGURED (no key yet),
+live e2e (merge, i18n, theme, compress, split) 15/15. Not verified yet: a real Claude call (no key anywhere).
+
+**When the owner says proceed** (or says the key is in):
+
+1. Owner puts the key in the server .env himself (never write it ourselves). Today the line `ANTHROPIC_API_KEY=` holds
+   1 stray character (not a key) — he replaces the whole line. PowerShell command for him:
+   `& 'C:\Program Files\Git\usr\bin\ssh.exe' -t -i $HOME\.ssh\saber_vps debian@vps-f0163614.vps.ovh.net "sudo nano /var/www/pdf-nova/.env"`
+2. Rebuild (pages are pre-rendered; the build reads the key): same detached `docker compose -f compose.shared.yml up -d --build`
+   as every deploy. Check `/api/health` → `capabilities.ai: true`.
+3. Make the owner's account Pro (only with his OK; there is 1 account, plan free): in the app container,
+   node:sqlite `UPDATE user SET plan='pro' WHERE email=?` on /app/data/auth.sqlite (back up the DB first).
+4. Owner tests each tool signed in (Ask, Ask Across, Summarize, Study guide, Translate). Then mark the AI rows in
+   docs/TOOL_STATUS.md as verified against the live API.
+   Later (owner): Stripe billing so people can buy Pro; until then only hand-set Pro accounts can use AI.
+
+## ▶ 2026-10-15 22:30: BACKUPS ON for PDF NOVA (owner request) — docs/BACKUPS.md
+
+Weekly DB (Sunday 02:00 Paris, keep 3) + monthly full (last day 02:30 Paris, keep 2 — owner rule 2026-10-15, older ones deleted: DB + /var/www/pdf-nova incl. .env +
+Apache conf) on the VPS in /root/backups/pdf-nova via systemd timers (sources deploy/backup/). Off-site: Windows task
+"PDF NOVA backup pull" copies new archives daily 12:00 to E:\BACKUP WEBSITES\WEB PDF NOVA (same 3 weekly / 2 monthly, counted locally). Tested:
+both kinds ran, backup DB row counts = live, retention prunes, task re-fetched a removed file. Owner also made folders
+E:\BACKUP WEBSITES\LAB and \SAPIENCE — other sites, not set up (owner gave no answer yet; ask which sites they are).
+
+## ▶ 2026-10-15 20:00: PROJECT MOVED to `C:\claude\pdf-nova` (owner request) — START HERE
+
+Commands for the owner (owner rule, 2026-10-15): every command given to the owner must work as-is in HIS terminal
+— Windows PowerShell 5.1 (French), usually the Claude app's Terminal panel. No bash syntax (no `&&`, `~`, heredocs,
+`$VAR`); one command per code block tagged `powershell`; full paths for tools not on PATH (ssh is
+`& 'C:\Program Files\Git\usr\bin\ssh.exe' -i $HOME\.ssh\saber_vps ...`); start with `Set-Location` when the folder
+matters; run the command (or its harmless part) in PowerShell yourself first when possible.
+
+Work only in `C:\claude\pdf-nova` from now on (fresh `npm ci`, typecheck clean, unit 1038 pass). The old folders
+`C:\Users\NazGouL\dev\pdf-nova` and `C:\Users\NazGouL\dev\wt` were sent to the Recycle Bin; the obsolete remote `local-f`
+(F: disk) was removed; merged helper branches deleted. Claude memory for this folder:
+`C:\Users\NazGouL\.claude\projects\C--claude-pdf-nova\memory\` (self-contained copies of the PDF NOVA notes); the
+earlier conversation transcripts were copied next to it. Live: https://pdf-nova.com (6 languages, accounts + email,
+cloud-drive code waiting for the owner's keys, HTTP/2 + PHP-FPM on the VPS). Branch `claude/inspiring-galileo-9g9wm8`.
+Next: the owner's Google/Dropbox/Microsoft IDs (docs/CLOUD_DRIVES.md), then the first real test per drive.
+
+## ▶ 2026-10-15 19:20: HTTP/2 ON for the whole VPS (owner: "do HTTP/2")
+
+Apache mpm_prefork + mod_php → mpm_event + PHP 8.2-FPM + http2 (all sites). PHP limits copied to
+/etc/php/8.2/fpm/php.ini (identical to the old apache2/php.ini) + 99-kachouri-opcache.ini; pool max_children 8;
+`conf-available/php-fpm-timeout.conf` (ProxyTimeout 3600). Checked: pdf-nova.com, mwt-services.fr, Kachouri WordPress
+(home, wp-login, wp-admin redirect), phpMyAdmin, arti-habitat redirect — same status codes as before, PHP executes, no new
+errors; `curl --http2` → HTTP/2 on pdf-nova.com and Kachouri. Backup `/root/apache-php-before-http2-20261015-171549.tgz`;
+rollback steps in the VPS memory note / this line: a2dismod mpm_event proxy_fcgi http2 && a2disconf php8.2-fpm
+php-fpm-timeout && a2enmod mpm_prefork php8.2 && systemctl restart apache2. From now on PHP settings live in fpm/php.ini.
+
+## ▶ 2026-10-15 18:45: CLOUD DRIVES CODE LIVE, waiting for the owner's keys (`claude/inspiring-galileo-9g9wm8` @ `256963d`)
+
+Google Drive / Dropbox / OneDrive-SharePoint import ("Or open from") + "Save to" + account "Connected drives" card;
+browser-only (tokens in tab memory, nothing via our server), Free (`cloud.drives`), all 6 languages. Hidden until env set:
+`GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_PICKER_API_KEY`, `GOOGLE_CLOUD_PROJECT_NUMBER`, `DROPBOX_APP_KEY`,
+`MICROSOFT_DRIVE_CLIENT_ID` (public ids, BUILD settings → rebuild after adding). Owner setup: docs/CLOUD_DRIVES.md.
+Verified with stubbed SDKs only; first real test per provider: watch the console for CSP blocks (OneDrive hosts),
+re-measure `WORKSPACE_HEIGHTS` once drives show. Backups `/root/pdf-nova-code-before-drives-20261015-183250.tgz`, image
+`pdf-nova-app:before-drives-20261015-183250`. Live: pages 200, COOP unchanged (no drive configured), live e2e 35/35.
+
+## ▶ 2026-10-15 17:45: i18n PHASE 2 LIVE (`claude/inspiring-galileo-9g9wm8` @ `dd210e1`)
+
+## ▶ 2026-10-15 DONE (helper branch `worktree-agent-a44d2c7842798516b`, not merged/deployed): cloud drives
+
+Owner request §7 ("configure the cloud (google drive and other)"). Open from / save to Google Drive, Dropbox,
+OneDrive + SharePoint in every tool's file picker and shared result card; Connect/Disconnect card on `/account`.
+Browser ↔ drive only, tokens in tab memory, SDKs lazy (first click), Free (`cloud.drives`). Each drive shows only when
+its public ids are set; **none are set**, so merging changes nothing visible until the owner follows
+`docs/CLOUD_DRIVES.md` (Google Cloud, Dropbox App Console, Microsoft Entra; env names there). CSP/COOP widen only for
+configured drives. Tests: unit 22 new (1038 total), e2e `cloud-drives.spec` (stubbed providers: import → Merge →
+save ×3, size refusal, account connect/disconnect; default build: hidden + CSP unchanged), merge/editor/i18n/account/
+workspace/responsive specs pass (only the known `i18n.spec:48` local failure), check:bundles 33/33. **Next:** owner
+keys → rebuild → manual test per doc (watch the console for CSP refusals, especially OneDrive download hosts) →
+re-measure `WORKSPACE_HEIGHTS` with drives on.
+
+## ▶ 2026-10-15 IN PROGRESS: i18n phase 2 (owner: "do it")
+
+Every tool workspace, the editor, account area, dashboard/files/settings and engine/API errors are translated in all 6
+languages (39 `workspaces/*` namespaces per locale; `useWorkspaceMessages`, server sends only the page's namespaces;
+`BORROWED` in `src/app/[lang]/(workspace)/[tool]/page.tsx` for shared sections). Placeholder CLS ≈ 0
+(`src/features/tools/workspace-heights.ts`). Local e2e 171/187 + 90/92 subsets (only known: OCR/Kaspersky, i18n:48
+SITE_URL, account:712 load). Backups `/root/pdf-nova-code-before-i18n2-20261015-173352.tgz`, image
+`pdf-nova-app:before-i18n2-20261015-173352`. Live e2e (ocr, merge, i18n, editor-practical, compress, split) 39/39.
+Still English on purpose: text drawn INTO PDFs with standard fonts (page-number/watermark presets, invoice template),
+account e-mails. NEXT: cloud drives helper running (Google Drive / Dropbox / OneDrive-SharePoint, browser pickers,
+owner must create app keys — docs/CLOUD_DRIVES.md). Apache HTTP/2: done 2026-10-15 (see top).
+
+## ▶ 2026-10-15 14:10: SPEED PASS LIVE (`claude/inspiring-galileo-9g9wm8` @ `efb92f4`)
+
+Merged `perf/speed-pass` (Lighthouse mobile median of 3: home LCP 6.1→4.9 s, HTML 521→366 KB; /pdf-editor JS 778→180 KB,
+TBT 483→95 ms; CSS 169→102 KB; hover-only prefetch on long link lists; versioned /vendor URLs cached 1 year;
+images/fonts 1 day + 30 days stale-while-revalidate). Local full e2e: 161 passed / 14 skipped / 12 failed = 10 OCR
+(Kaspersky), i18n:48 (needs a public SITE_URL build), account:712 (load; passes alone). Deployed with backups
+`/root/pdf-nova-code-before-speed-20261015-140408.tgz` + image `pdf-nova-app:before-speed-20261015-140408`; stale-file diff 0.
+Live: pages 200, accounts + email configured, live e2e (ocr incl. 6 languages, theme, merge, home, i18n, editor) 26/26.
+Next (dev): phase-2 i18n (tool workspace controls, account forms), workspace loading placeholders height (CLS 0.04–0.08).
+Server ideas not applied: HTTP/2 needs mpm_event + php-fpm (prefork today; WordPress sites share Apache), brotli,
+ProxyPass keepalive.
+
+## ▶ 2026-10-15 04:30: ALL SIX LANGUAGES LIVE (`claude/inspiring-galileo-9g9wm8` @ `ecde897`)
+
+Owner rule (2026-10-15): deploy tested work without asking. es/de/it/ar translated by helper agents (i18n:check clean for
+all 6), `LOCALE_READY` all true, French gaps for the 4 newer tools filled, switcher lists only ready locales. Backups:
+`/root/pdf-nova-code-before-languages-20261015-042225.tgz`, image `pdf-nova-app:before-languages-20261015-042225`
+(rollback = retag to `latest` + `up -d --no-build`). Stale-file diff vs `git ls-tree`: 0. Live: all locales 200, `dir=rtl`
+on /ar, hreflang ×6 + x-default, sitemap 279 URLs, `/en/…` 308, `/xx/…` 404, accounts configured + email. Live e2e
+(i18n, seo, theme, merge, home): 19 passed, 1 known (seo `/pdf-to-pdfa` expects no Gotenberg). Not done: phase-2 i18n (tool
+workspace controls, account forms still English); `perf/speed-pass` helper still running (merge + redeploy when done).
+
+## ▶ 2026-10-15: FULL BRANCH + ACCOUNTS LIVE on https://pdf-nova.com (`claude/inspiring-galileo-9g9wm8` @ `d8562fd`)
+
+Owner's OK in chat (one OK for the whole deploy). Deployed everything on the main web branch: accounts + 2FA, i18n phase 1
+(6 languages), 4 new tools, Edit Text R2, legal pages (`legal-pages-i18n` was already merged at bc89d98) and the dead-code
+cleanup (already merged at 9f5e69a; owner chose to keep it). `perf/speed-pass` (other worktree) is NOT included.
+
+- **Before deploy, local:** typecheck, lint, unit 981 passed / 8 skipped, production build OK. Full e2e (root build, PORT
+  3101, system Chrome): 172/187 ran before the session restarted, the remaining 18 re-run separately → failures only the
+  known local ones: 10 OCR (Kaspersky blocks tessdata) + `i18n.spec.ts:48` hreflang (needs a public SITE_URL); one
+  `new-tools.spec.ts:50` Create PDF timeout under 2 workers, passed 2/2 alone. Build with
+  `NEXT_PUBLIC_SITE_URL=https://pdf-nova.com`: i18n + seo specs 14/14.
+- **Server:** backups `/root/pdf-nova-code-before-accounts-20261015-004221.tgz`, `/root/pdf-nova.env.before-accounts-20261015-004221`;
+  previous image kept as `pdf-nova-app:before-accounts-20261015` (rollback: `docker tag pdf-nova-app:before-accounts-20261015
+pdf-nova-app:latest` + `docker compose -f compose.shared.yml up -d --no-build`, or restore the tgz and rebuild). 80 stale
+  files deleted before upload (old `src/app/(site|workspace|home)` pages from before `[lang]`, root `layout.tsx`/`not-found.tsx`,
+  old `*-latin-*.woff` fonts, 3 dead home components) — **a plain `tar -x` never deletes, so diff the server file list against
+  `git ls-tree -r --name-only HEAD` on every deploy.** Server tree now = HEAD + `.env`, `deploy.log`, `build.log`. Build ~5 min,
+  `EXIT=0`; volume `pdf-nova_auth_data` created, `auth.sqlite` owned by `node`.
+- **Live checks:** `/api/health` → `accounts.configured:true, canSendEmail:true, providers:[]`; legal pages, `/app-ads.txt`,
+  tools (incl. the 4 new), `/fr…` indexable, es/de/it/ar noindex, `/en/…` 308, unknown slug/language 404, www/http/old-URL
+  301 with path+query, sitemap 92 URLs incl. legal; 10 wrong sign-ins 401 then 429; spoofed `X-Forwarded-For` + new address
+  still 429 (IP not spoofable); `www.` and foreign Origin → 403 `INVALID_ORIGIN`; form-encoded sign-in 415; `/api/auth/get-session`
+  404; container log clean (no `[auth] could not start`). Live e2e (temp config, baseURL pdf-nova.com): 53 passed / 2 skipped /
+  2 failed = `seo.spec.ts:180` /pdf-to-pdfa (test expects no Gotenberg; live PDF/A is real and indexable) + extract-images
+  JPEG 2000 timeout under 2 workers (passed alone on live).
+- **Owner verified:** signed up with Gmail; the confirmation mail arrived in the **Inbox** with a `https://pdf-nova.com/` link;
+  DB shows 1 user, verified.
+- **Not verified by Claude:** the session cookie attributes (needs a signed-in session; config is unit-tested) and a 2FA round;
+  OAuth (no keys). Minor: Next logs `Error: Internal: NoFallbackError` once per unknown-tool 404 (response is a correct 404).
+- **Next (owner):** one sign-in + full 2FA round (ACCOUNTS.md "Deploy and check" step 3); back up `pdf-nova_auth_data` after the
+  first real users (ACCOUNTS.md "Backup"); Play Console / AdMob URLs; Search Console. **Next (dev):** es/de/it/ar translators,
+  phase-2 i18n, merge `perf/speed-pass` when ready (then redeploy with the stale-file diff above).
+
+## ▶ 2026-10-15: dead-code cleanup (branch `worktree-agent-a8304b5b20c28832d`, based on `claude/inspiring-galileo-9g9wm8` @8bfa5b1)
+
+Owner request: remove what is dead, keep everything that works. Method: `npx knip` (config `knip.json`, `npm run knip`, now
+clean), TypeScript find-all-references for the i18n keys, a class-name scan for the CSS, and pixel-comparing 30 full-page
+screenshots (10 pages × desktop light / desktop dark / mobile) of the build before and after.
+
+- Removed: 3 unused home components (`FeaturedTools`, `FeaturedFilter`, `PrivacySection`) + their CSS rule + the 3 icons only
+  they used; 9 dead functions/types (`relatedTools`, `requireTool`, `spacedMeasure`, `PdfTextStyle`, `EditorObjectType`,
+  `getPageCount`, `TierBadge`, `isFeatureKey`, `DRAG_TOOLS`) and 3 dead re-exports; the `export` keyword on 89 symbols that
+  are only used inside their own file; 41 `nh-*` classes (629 lines) in `home.css` that no markup uses; i18n key
+  `common.breadcrumbPrivacy` (en + 5 locales); `NEXT_PUBLIC_ANALYTICS_DOMAIN` from `.env.example` (read nowhere).
+- Not removable: every dependency (tessdata packages, `@material-symbols/svg-400`, `tailwindcss`, `tailwindcss-v3`,
+  `postcss` are used by scripts/CSS), every npm script, every public/ asset (font library 30 families = manifest, signature
+  fonts, brand images, icons), every i18n UI key except the one above, no stray debug logs (all `console.*` log only
+  status codes / error names).
+- Effect: JS in `.next/static` unchanged (−19 B, the dead code was never bundled), CSS 197,655 → 186,806 B; route table identical.
+- Checks: typecheck, lint, unit 981 passed / 8 skipped (same as before), `i18n:check`, `icons` (no diff), `knip`, production
+  build, `check:bundles` all ok. Desktop e2e: 135 passed / 31 skipped / 11 failed. Failures: 9 OCR specs + the JPEG 2000 OCR spec (the antivirus blocks tessdata locally, known) and `i18n.spec.ts:48` hreflang (needs a public `NEXT_PUBLIC_SITE_URL` at build time; with one it passes). With a public SITE_URL `i18n.spec.ts:104` fails instead: it expects `/fr/privacy` in the sitemap, but the legal pages are English-only (stale test, sitemap code untouched here).
+- Candidates left for a human decision (documented as planned or only used by tests): `src/services/storage/temp-store.ts`
+  (+ test, `TEMP_STORAGE_TTL_MINUTES`); `DATABASE_URL`, `STRIPE_*`, `S3_*` env entries (BACKEND_REQUIRED.md roadmap);
+  editor colour helpers only tests use (`cmykToRgb`, `rgbToCmyk`, `grayToRgb`, `rgbToGray`, `FONT_LIBRARY`),
+  `isSocialProviderId`, `chunkLong` (exported for tests only); `@next/env` imported by two e2e specs but only a
+  transitive dependency; the design tokens in `tokens.css` were not audited one by one (Tailwind only emits the ones used); `hexToRgb` exists three
+  times with different meanings (0–255 / 0–1 / tuple) and `multiply` five times (matrix helpers).
+- Next: run `npm run knip` after removing or moving code; merge with the performance helper's branch (it touches layouts,
+  home, next.config, fonts; this branch only removes lines in `home.css` and three files under `features/home/`).
+
+## ▶ 2026-10-14 (evening): legal pages — LIVE (deploy branch `deploy-legal`), merge branch `legal-pages-i18n`
+
+Owner (from the Android-app chat): "continue working on all the legal pages of the app". Decisions asked in chat:
+publisher = "PDF NOVA, individual developer based in Tunisia" (no name shown); contact `contact@pdf-nova.com` (owner
+creates the mailbox/alias in OVH mail); pages Privacy + Terms + Delete account + app-ads.txt; **deploy only after the
+owner's OK**.
+
+- `/privacy` rewritten as one Privacy Policy for the Android app (`com.pdfnova.app`) and the website (Firebase Auth,
+  AdMob + UMP, Play Billing, Cloudflare Worker / Workers AI / Groq, Adobe PDF Services, CloudConvert, Anthropic, OVH,
+  cloud drives, Vault Sync E2EE, cookies/local storage, rights, INPDP/EU authority). New `/terms` (Pro via Google Play,
+  rewards, AI disclaimer, Tunisian law with consumer protections kept) and `/delete-account` (Google Play's required
+  account-deletion URL: in-app path, email path within 30 days, what is and is not deleted). Shared layout
+  `src/components/legal/LegalDocument.tsx` (`LEGAL_UPDATED`, `LEGAL_EMAIL`). `public/app-ads.txt` = the AdMob line.
+  Footer bottom bar links all three; sitemap lists them; sign-up form says it accepts Terms + Privacy.
+- Checks: typecheck, lint, unit 853 passed, production build, `seo.spec.ts` desktop 7/7 (needs
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE` = system Chrome: no Playwright browser is installed on this PC; use `PORT=3117` so it
+  can't reuse another session's server). Worktree has its own `node_modules` (`npm ci`): Turbopack rejects a junction.
+- **LIVE since 2026-10-14 ~22:00**: owner approved the text and the deploy. Deployed `deploy-legal` = LIVE `f9fadeb` +
+  legal pages + homepage-footer legal links (no i18n/accounts/new tools). Server backup
+  `/root/pdf-nova-code-before-legal-20261014-200609.tgz`. Verified live: /privacy /terms /delete-account /app-ads.txt 200,
+  sitemap lists them, canonical OK, footer links on home + site pages. Note: `git archive --format=tar.gz` piped from
+  Git Bash arrives truncated on the server; use plain `--format=tar` (`tar -xf -`).
+- **For the lead:** `legal-pages-i18n` (commit bc89d98) = this branch merged with `claude/inspiring-galileo-9g9wm8`
+  @6a5be4b and adapted: pages under `[lang]/(site)`, English only (`legalMetadata` → noindex for other languages,
+  `PublicRoute.locales: ['en']` keeps them out of the sitemap for other languages), nav ids `privacyPolicy`,
+  `termsOfUse`, `deleteAccount` in all 6 `nav.ts`, footer = language switcher + legal links, mail via `websiteMailto`.
+  Merge it into the main branch (`git merge legal-pages-i18n`). `src/i18n/messages/*/privacy.ts` is now unused (old
+  4-section page): delete it or reuse it for a translated summary. e2e: seo 7/7; i18n `/fr/merge-pdf` hreflang fails
+  on the base branch too (no file of this branch touches tool metadata).
+- Next (owner): Play Console privacy URL + account-deletion URL `https://pdf-nova.com/delete-account` + Data safety;
+  AdMob GDPR message with `https://pdf-nova.com/privacy`.
+
+## ▶ CURRENT STATE (2026-10-15) — read first
+
+Communication: follow "Communication & Context Efficiency Policy" in `CLAUDE.md` (silent work, one short final report).
+
+- **Live (2026-10-15):** https://pdf-nova.com = `claude/inspiring-galileo-9g9wm8` @ `d8562fd` with accounts ON (see the top
+  entry). Built at the domain root; SSH `debian@vps-f0163614.vps.ovh.net` with `~/.ssh/saber_vps`; old mwt-services.fr/pdf-nova
+  301s there. Previous live was `deploy-legal` @ `f8ad499`.
+- **Pending:** translator helpers for es/de/it/ar (instructions in docs/I18N.md; then set `LOCALE_READY`), phase-2
+  i18n (inner tool controls, account forms).
+- **Mail for accounts (2026-10-14, late):** owner created `no-reply@pdf-nova.com`; its SMTP login works (test from the
+  owner's PC via `ssl0.ovh.net:587` STARTTLS). Gmail "Show original": SPF pass, DKIM pass (`ovhmo-selector-1`); DMARC
+  record added by the owner (`_dmarc` TXT `v=DMARC1; p=none`, confirmed on dns103.ovh.net and 8.8.8.8). Server `.env`
+  (owner `debian`, 600): Claude added `SMTP_HOST=ssl0.ovh.net`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_FROM` (quoted) and a
+  new 64-char `AUTH_SECRET` (generated on the server, never shown; NEVER change it) — backup
+  `/root/pdf-nova.env.before-mail-lines-20261014-215607`. `SMTP_PASS` added by the owner 2026-10-14 23:12 UTC
+  (single-quoted); **login verified from the server** (python smtplib, STARTTLS 587, login only, nothing sent). Names
+  only: `grep -oE '^(SMTP_|AUTH_SECRET)[A-Z_]*' /var/www/pdf-nova/.env`. Gotcha: PowerShell 5.1 pipes to Git's ssh with
+  a UTF-8 BOM — strip it on the server (`sed '1s/^\xef\xbb\xbf//'`). In effect since the accounts deploy of
+  2026-10-15 (top entry). Server login is `debian@` (sudo) with
+  `~/.ssh/saber_vps`, not root. The owner runs commands in Windows PowerShell 5.1 (no `openssl`; `ssh` only as
+  `& "C:\Program Files\Git\usr\bin\ssh.exe"`), so give them PowerShell commands.
+- **Blocked on owner:** OAuth keys, AI key/billing, Search Console for pdf-nova.com.
+- Helper worktrees: `.claude/worktrees/agent-*` (merged; remove the node_modules junction first if any).
+
+## ▶ 2026-10-14: i18n phase 1 done on branch `worktree-agent-a70ff01112264352a` (not merged, not deployed)
+
+- Six languages, English unprefixed and unchanged, `/fr/…` etc.; `/en/…` 308s; unknown prefixes 404. All pages moved
+  to `src/app/[lang]/` + `src/proxy.ts`. **Merge note:** pages the other helpers add under `src/app/(site|workspace)`
+  must move to `src/app/[lang]/…`; new tools appear in English until `npm run i18n:extract` + translation;
+  `src/features/account/*` still imports `next/link` (switch to `@/i18n/Link` after the accounts merge).
+- French complete (589 UI + 972 tool strings); es/de/it/ar are skeletons (`LOCALE_READY` false → noindex, no hreflang).
+  OG cards moved to `/og/<slug>.png` (English). Full design, rules and the translator workflow: **`docs/I18N.md`**.
+- Verified: typecheck, lint, 867+ unit tests, `i18n:check`; e2e i18n 7/7 (root and `/pdf-nova` builds), seo 7/7,
+  home-design, responsive.mobile, theme, merge/split/organize/workspace/document-session all pass; base-path 5/6
+  (OCR download = known local Kaspersky issue); `check:bundles` ok, no French text in client chunks.
+- **Next:** translator helpers for es/de/it/ar (I18N.md "Translator workflow"), then flip `LOCALE_READY`; phase 2 =
+  workspace controls, account forms, dashboard/files/settings.
+
+## ▶ 2026-10-14 (later): IN PROGRESS — 4 helper worktrees (`.claude/worktrees/agent-*`, branches `worktree-agent-*`)
+
+Owner: "continue working on account system and register and rest of the tools … also the language switch for all 6
+languages". Decisions (asked in chat): languages **en, fr, es, de, it, ar** (Arabic RTL); URLs **/fr/merge-pdf** etc.,
+English unprefixed and unchanged; accounts stay OFF live until the owner sets up SMTP.
+
+1. i18n architecture + English extraction + French (Opus) → then per-language translator helpers for es/de/it/ar
+   (from the English source; `npm run i18n:check`), then Arabic RTL review.
+2. New local tools (Sonnet): extract-pdf-images, pdf-to-csv, read-pdf-aloud, image watermark. NOT built: web page →
+   PDF (SSRF risk, needs a design), cloud drives (need accounts + OAuth apps), AI tools (owner deferred AI keys/billing).
+3. Accounts (Sonnet) — DONE on its branch (not merged/deployed): TOTP 2FA + backup codes (also guards provider
+   sign-ins; disable needs password + code), "add a password" for provider-only accounts, pdf-nova.com docs/env and the
+   owner's go-live checklist (SMTP at OVH, AUTH_SECRET, OAuth apps) — all in `docs/ACCOUNTS.md`. Warning for deploy: after
+   2FA exists, never change `AUTH_SECRET` (it also encrypts the 2FA secrets). New dependency: `qrcode-generator`.
+4. Edit Text release 2 (Opus): S26 real text removal, S21 overflow modes, S23 Arabic on save, S22 rotated, S14 preview.
+   Each helper commits on its branch; the lead merges, runs the full suite, and asks the owner before deploying.
+
+## ▶ 2026-10-14: PDF NOVA now lives at https://pdf-nova.com (owner request, done and verified)
+
+- **DNS** (OVH account of pdf-nova.com, zone edited in Chrome): `pdf-nova.com` and `www` → A `51.77.230.138` and
+  AAAA `2001:41d0:404:200::5771`. MX/SPF (OVH mail), NS and `ftp` CNAME untouched; the OVH welcome-page TXT markers
+  (`1|www.pdf-nova.com`, `3|welcome`) are left in place and are inert.
+- **Server:** app rebuilt at the domain root (`.env`: `NEXT_PUBLIC_SITE_URL=https://pdf-nova.com`,
+  `NEXT_PUBLIC_BASE_PATH=` empty; code still `f9fadeb`). Apache: `sites-available/pdf-nova.com.conf` (HTTP: ACME
+  webroot `/var/www/letsencrypt` + 301 to https apex) and `pdf-nova.com-le-ssl.conf` (apex proxies to 127.0.0.1:3107,
+  www 301 → apex). `mwt-services-le-ssl.conf` now includes `/etc/apache2/pdf-nova-redirect.conf`
+  (`RedirectMatch 301 ^/pdf-nova(/.*)?$ https://pdf-nova.com$1`, query kept) instead of the old proxy file.
+  Copies: `deploy/apache-pdf-nova.com.conf`. Cert `pdf-nova.com` (+www), webroot, deploy-hook reloads Apache,
+  certbot.timer renews. `Sitemap:` line for /pdf-nova removed from `/var/www/html/robots.txt`.
+- **Backups / rollback** (root-only, `/root/`): `apache2-before-pdf-nova-com-20261014-160953.tgz`,
+  `pdf-nova.env.before-pdf-nova-com-20261014-160953`, `robots.txt.before-pdf-nova-com-20261014-160953`. Rollback =
+  restore the .env, put the `Include /etc/apache2/pdf-nova-proxy.conf` line back, a2dissite the two pdf-nova.com
+  sites, `docker compose -f compose.shared.yml up -d --build`, reload Apache.
+- **Verified:** apex/www/http/old-URL redirects (single 301, path+query kept), 44 sitemap URLs on pdf-nova.com,
+  canonical/og:url on pdf-nova.com, assets/API 200, IPv6 200, HSTS with includeSubDomains (root build), mwt-services.fr
+  and /kachouri unchanged. Live e2e (seo, merge, theme, OCR, home): 19 passed; 3 failed only because the tests are
+  newer than the deployed code or assume no Gotenberg (/account not deployed; PDF/A indexable live) + one stale
+  form-builder sitemap rule (fixed in `seo.spec.ts`).
+- **Owner, manual:** Google Search Console — add the `pdf-nova.com` property (DNS TXT), submit
+  `https://pdf-nova.com/sitemap.xml`; the old /pdf-nova folder can't use "Change of address" (folder, not a domain), the
+  301s carry it. FTP (port 21) stays closed by the firewall since 2026-10-03; SFTP on port 22 works as before.
+- **Accounts** now run on their own domain → the "shared domain" risk in ACCOUNTS.md goes away once deployed there
+  (OAuth callback URLs: `https://pdf-nova.com/api/auth/callback/<provider>`).
+
+## ▶ (DONE 2026-10-15, see top entry) PAUSED 2026-10-10 — waiting for the owner's email (SMTP) setup:
+
+Owner's words: "fix the rest than stop until i setup mails". Everything fixable is fixed, merged and pushed
+(`claude/inspiring-galileo-9g9wm8`). LIVE = `f9fadeb` (Edit Text release 1 + theme + logo). Accounts are merged but
+NOT deployed.
+
+**Accounts deploy, in this order (ask the owner's OK before any server command):**
+
+1. SMTP: DONE 2026-10-14 — mailbox, SPF/DKIM/DMARC, all `SMTP_*` + `AUTH_SECRET` in the server `.env`, login verified
+   from the server (see CURRENT STATE "Mail for accounts").
+   Owner should also have rotated the Kachouri WP DB password + salts (shared domain; ACCOUNTS.md "Shared domain").
+2. On the server, `/var/www/pdf-nova/.env` (chmod 600) also takes any OAuth keys the owner created
+   (Google/Microsoft/Facebook/Apple — setup steps in ACCOUNTS.md). Check `NEXT_PUBLIC_SITE_URL=https://pdf-nova.com`
+   and an empty `NEXT_PUBLIC_BASE_PATH=` (the site moved to the domain root on 2026-10-14).
+3. Upload (`git archive HEAD | ssh … tar -xf -`), detached `docker compose -f compose.shared.yml up -d --build`
+   (now mounts volume `auth_data` at `/app/data`; migration runs at start), wait for `^EXIT=`.
+4. Live checks (Opus security review checklist, ACCOUNTS.md deploy checklist): `/pdf-nova/api/health` shows
+   `accounts.configured:true`; sign-in cookie `__Secure-pdfnova.session_token; Path=/pdf-nova; HttpOnly; Secure;
+SameSite=Lax`; spoofed `X-Forwarded-For: 6.6.6.6` does not appear as the session IP; 11 fast wrong sign-ins → 429;
+   reset/verify links point to `https://mwt-services.fr/pdf-nova/api/auth/...`; no `[auth] could not start` in the
+   container log; base-path.spec against live (recipe below) + `account.spec` flows by hand.
+5. Recommended later: own subdomain (e.g. pdf.mwt-services.fr) — the only full fix for sibling-app scripts.
+
+**After accounts:** Edit Text RELEASE 2 (Step C in the FAST PLAN below), then the 12-point Edit Text report.
+
+Notes: helper worktrees live under `.claude/worktrees/` (git-ignored, merged). To remove one: delete its
+`node_modules` junction FIRST (it points at the main `node_modules`), then `git worktree remove`.
+
+## ▶ Accounts (built and security-fixed 2026-10-10, merged at `55d2168`, NOT deployed)
+
+- Real account system on Better Auth 1.7 + SQLite (`node:sqlite`): email+password, optional Google/Microsoft/Apple/
+  Facebook (button only if configured), SMTP verification/reset, DB sessions, account page, Enterprise 4-device limit
+  (server-side, `EntitlementService`), `resolveSubject()` is now async and returns the user's plan. Full design, env
+  vars, the owner's OAuth setup steps, backup and "not done" list: **`docs/ACCOUNTS.md`**.
+- Opus security review → 6 fixes (`55d2168`): redirect targets limited to `/pdf-nova/…` (reset token could leak to
+  `/kachouri`), sign-in throttle fail-closed (JSON only, BOM, bounded table), Facebook pre-takeover (unproven provider
+  links removed on reset/verify), no sign-up enumeration (`autoSignIn` false), 4-session race (after-hook), per-recipient
+  mail cap. Residual risks documented in ACCOUNTS.md "Shared domain".
+- Tests: 852 unit pass; `tests/e2e/account.spec.ts` 12/12 (root and `/pdf-nova` builds). OAuth round trips untested
+  (no keys yet).
+
+## ▶ 2026-10-10 session (Claude, C: SSD) — state and "proceed" pointer
+
+- **LIVE = `f9fadeb` (Edit Text release 1, deployed 2026-10-10 with the owner's OK; live check base-path.spec 6/6 incl.
+  OCR).** Earlier the same day: light/dark theme + the owner's new logo (`6c4708f`).
+  - To run base-path.spec against the live site: a temporary config with `baseURL: 'https://mwt-services.fr'` and
+    `NEXT_PUBLIC_BASE_PATH=/pdf-nova NEXT_PUBLIC_SITE_URL=https://mwt-services.fr` (Git Bash: also
+    `MSYS2_ENV_CONV_EXCL="NEXT_PUBLIC_BASE_PATH;NEXT_PUBLIC_SITE_URL"`). Don't put the config in test-results/
+    (Playwright wipes it).
+  - Theme: dark palette in `src/styles/tokens.css` (`:root[data-theme='dark']`), set before paint by the inline
+    script in `src/app/layout.tsx` (saved choice `localStorage['pdfnova-theme']`, else system). Fills keep vermilion via
+    Tailwind's `--background-color-*` namespace (bg-* reads it before `--color-*`), so white button text stays readable
+    while `text-primary` becomes a light accent. `dark:` variant = `@custom-variant` in globals.css. Homepage
+    `home.css` now uses the theme variables. Toggle: `src/components/ui/ThemeToggle.tsx` (site header; workspace bar
+    from `sm`). Test: `tests/e2e/theme.spec.ts`.
+  - Logo: `src/components/brand/BrandLogo.tsx` (`BrandLogo` wordmark light/dark, `BrandSymbol`), files in
+    `public/images/brand/`; icons `src/app/icon.png`, `apple-icon.png`, `favicon.ico`, `public/icon-192/512.png`.
+    Old `icon.svg`, `BrandMark.tsx`, `stitch-emblem.png` deleted (also on the server).
+- **Step A done:** the Merge "upload" was Kaspersky's injected page script posting to `gc.kis.v2.scr.kaspersky-labs.com`
+  — not the app. Test filter fixed (`merge.spec.ts`).
+- **Step B (Edit Text release 1) DONE and LIVE:** WIP integration (FontResolver, lift, own text writer, exact font),
+  S15 Inspector auto-fill + weight select, S16 font picker groups (document fonts first, recent, uploaded, standard,
+  library; `font-picker.ts`), S17 WOFF/WOFF2 upload (`src/lib/pdf/woff2.ts` rebuilds WOFF2 to SFNT — fontkit's subsetter
+  writes empty glyphs from transformed glyf), S24 saved-PDF check (`verify-export.ts`, advisory notice after Save), plus
+  the 7 Opus review fixes. Full e2e on the production build: 110 passed, 14 skipped (Gotenberg/provider), 10 failed =
+  the known local OCR/Kaspersky ones only.
+- **Next:** Edit Text RELEASE 2 (Step C below: S12–S14 exact reuse in preview, S26 real text removal, Arabic/RTL, rotated
+  text, overflow modes), then the 12-point Edit Text report. Cloud drives / billing / 2FA are not built (see ACCOUNTS.md).
+- Owner's usage rule this round: stop at **80 % weekly**.
+
+## ▶ When the owner says "proceed" / "proceed with web" — FAST PLAN (decided 2026-10-08)
+
+The owner wants the fastest route to the LIVE site (https://mwt-services.fr/pdf-nova). Follow every point:
+
+- _(Superseded 2026-10-15: the project now lives in `C:\claude\pdf-nova`.)_ **Work in `C:\Users\NazGouL\dev\pdf-nova` (SSD).** It is the source of truth again from 2026-10-08, synced to `f729d44`
+  (typecheck clean, 532 unit tests pass, `node_modules` installed). `F:\claude\pdf-nova` is OBSOLETE: the F: disk is
+  failing. Do not work there; push to GitHub after each step so nothing lives only on this PC. Old merged worktrees under
+  `C:\Users\NazGouL\dev\wt\*` can be ignored (to remove one: delete its `node_modules` junction link first, then
+  `git worktree remove`).
+- **Save usage:** Sonnet for routine coding subagents, Opus only for the hard parts (PDF text writer/export, review).
+  Check `get_usage`; at 99 % weekly, save this handoff, commit, push and stop.
+- **Tests:** targeted tests per step; the FULL unit + e2e suite ONCE at the end of each release. Playwright needs
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE="C:\Program Files\Google\Chrome\Application\chrome.exe"`. Build from PowerShell (Git
+  Bash rewrites `/pdf-nova`). Parallel teams = separate `git worktree`s, each with its own `npm ci` (Turbopack rejects a
+  junctioned `node_modules` for builds; unit tests and typecheck work with a junction).
+
+**Step A — put the current version online (30–60 min).** The owner already approved this deploy (2026-10-04).
+
+1. `merge.spec.ts:39` (`expect(uploads).toEqual([])`): local Merge sent a server request. Privacy-relevant: find which
+   request (tools index, RSC prefetch, real upload?) and fix the root cause or the test's filter, with evidence.
+2. The 10 OCR failures (ocr.spec.ts ×9, pdf-assets JPEG 2000→OCR) are a known local artefact: Kaspersky on this PC
+   returns an empty 204 for `/vendor/tessdata/*.traineddata.gz` to Chrome/Edge on localhost. Do NOT fight it locally:
+   confirm on the live site (base-path.spec.ts against https://mwt-services.fr passed 6/6 incl. OCR on 2026-10-03) or in
+   the Claude app's built-in browser.
+3. Deploy with the steps under "Live since 2026-10-03" (git archive → server → detached
+   `docker compose -f compose.shared.yml up -d --build`, wait on `^EXIT=`), then verify from outside.
+
+**Step B — Edit Text RELEASE 1 (~3–4 h), live the same day.** Two teams in parallel:
+
+- _Team Inspector:_ S15 auto-fill with the detected font/weight/size (decimals)/colour; S16 font picker inside the
+  existing FontLibrary panel (search, Recently used, DOCUMENT FONTS first, PDF NOVA fonts, lazy previews in their own
+  face, check mark); S17 upload TTF/OTF/WOFF/WOFF2 (magic bytes + fontkit validation, fsType, size limit); wire the
+  document colour palette and recent colours into the new ColorField.
+- _Team Save:_ finish `wip/edit-text-integration` (46366ca, UNTESTED: FontResolver + lift); MATCHED fonts via the
+  metric-compatible library (Arial/Helvetica→Arimo, Times→Tinos, Courier→Cousine, Calibri→Carlito, Cambria→Caladea,
+  Georgia→Gelasio), FALLBACK with a subtle "Closest available font: X"; S10 own text writer (Tc/Tw/Tz, colour in the
+  original space g/rg/k); S24 verify every save by reopening the PDF.
+- Then ONE combined review (PDF correctness + editor controls + security/speed), fix, full test suite, deploy (ask the
+  owner for the OK), short report.
+
+**Step C — Edit Text RELEASE 2 (~3–4 h, later):** EXACT reuse of the PDF's own embedded font when its subset covers the
+new text (S12–S14); **real removal of the old text** (S26, owner-approved: update the AGENTS.md overlay rule);
+Arabic/RTL on save (Noto Naskh needs `features: { ccmp: false }` in pdf-lib, see the harness notes); rotated text and
+overflow modes (S21–S23). Then the owner's 12-point Edit Text report. Plan detail: `docs/edit-text/PLAN.md`.
+
+**After that:** the PRODUCTION phase (accounts, payments, ads, security, performance). Full text in
+`docs/history/owner-requests.md`; it needs Stripe / OAuth / ad-network accounts that only the owner can create.
+
+**Owner-only items (remind, don't do):** rotate the Kachouri DB password + WP salts (its wp-config backup was public);
+GDPR check for `kach_db__2025.sql`; switch WinSCP to the SSH key, then turn off SSH password login; replace the failing
+F: disk (`F:\claude` is copied to `I:\F_rescue_20261003`; the rest of F: is only partly copied).
+
+### Earlier pause notes (2026-10-03/04)
+
+- _(Superseded 2026-10-08: work in `C:\Users\NazGouL\dev\pdf-nova` again — see the FAST PLAN above.)_
+  Source of truth was **`F:\claude\pdf-nova`** (2026-10-04: merged everything from the temporary C: rescue clone
+  `C:\Users\NazGouL\dev\pdf-nova`; don't work there any more). Verified after the merge: typecheck, lint, 532 unit tests,
+  production build all green.
+- Done and committed: Edit Text foundations (font-name parser, content-stream interpreter, PDF font descriptors,
+  30-family OFL font library, Inspector controls, test harness) merged from `et/*`, then integration steps:
+  worker `scanPageText`, detection join, justified/RTL/rotated paragraphs (up to 1adc70d).
+- In progress when paused: the next integration step (FontResolver, lift, exact export reusing the PDF's own font).
+  Saved UNTESTED on branch **`wip/edit-text-integration`** (46366ca) — merge it, then finish and verify it.
+- Remaining plan: exact-font export → Inspector auto-fill + font picker (document fonts first) + font upload → longer
+  text / rotated / Arabic → **real removal of the old text** (owner approved) → verify every save by reopening the PDF →
+  3 reviewers (PDF correctness, editor controls, security/speed) → fixes → final check → deploy ONLY with the owner's OK.
+  Plan detail: `docs/edit-text/PLAN.md`. Then a 12-point report.
+- **Deploy requested by the owner 2026-10-04, NOT done yet.** Pushed to GitHub (f637627). Desktop e2e with installed Chrome
+  (`PLAYWRIGHT_CHROMIUM_EXECUTABLE="C:\Program Files\Google\Chrome\Application\chrome.exe"`, the bundled Playwright browser
+  is missing): 101 passed, **11 failed**, 14 skipped. Next: `npx playwright test --project=desktop --workers=1 --last-failed`,
+  decide real bug vs flaky, fix, then deploy. Rerun result (1 worker, all 11 failed again, so NOT flaky):
+  9 × `ocr.spec.ts` (6 languages, scanned PDF, "every page already has text", init-failure recovery) +
+  `pdf-assets.spec.ts` JPEG 2000→OCR — no download / timeout: check OCR model + vendor assets exist after a fresh `npm ci`
+  on F: (may be machine setup, not code); and `merge.spec.ts:39` `expect(uploads).toEqual([])` — local Merge sent a
+  server request: privacy-relevant, investigate before deploying with the steps under "Live since 2026-10-03" (owner already approved).
+- Queued AFTER Edit Text: the "PRODUCTION / LIVE-WEBSITE phase" request of 2026-10-03 13:00 (accounts, payments, ads,
+  security…). Full text: `docs/history/owner-requests.md`. Owner: "all I care now is the online version".
+
+_Last updated: 2026-10-08 · branch `claude/inspiring-galileo-9g9wm8` (Codex's `codex-local` work merged)_
+
+## Edit Text detection reads the PDF's own text state — 2026-10-03 (Claude, plan steps S6–S8)
+
+Committed locally only, not deployed. The replacement is still an overlay (cover + new text); this changes what
+is **detected**, not how the original is removed.
+
+- **Engine worker scan** (`src/lib/pdf/scan-page.ts`, tasks `scanPageText` / `documentFonts` / `releaseDoc`):
+  pdf-lib + `content-stream.ts` read each text show of the page: font resource and descriptor, exact fill
+  (gray/RGB/CMYK components), alpha, Tc/Tw scaled to visual points, Tz, Tr, glyph origins, visual origin and
+  angle. One parsed document per token (at most 2) stays in the worker; the bytes are posted once per
+  document, the worker answers `NEED_BYTES` after a restart, and Close Document / leaving the editor frees it.
+  Files over 60 MB, encrypted files and unreadable files are not scanned (pdf.js alone, as before).
+- **Join** (`text-runs.ts`): each pdf.js item takes the style of the show whose glyph starts within 0.5 pt of
+  it, so colour now works for right-to-left text and merged `Tj`s, form XObject colours do not leak, and
+  invisible OCR text (Tr 3/7) is not offered. pdf.js's operator list is only read when there is no scan or an
+  item cannot be explained (measured on a 150-page file: 61 ms → 15 ms main-thread extraction per page;
+  scan 11–31 ms per page in the worker). Runs carry weight, "Arial Bold"-style labels, the fill, alpha,
+  Tw/Tz, the font resource and direction. The editor keeps the last 8 pages read, shows a notice when a
+  page cannot be read, and feeds the colour picker's Document section from them.
+- **Paragraphs:** `justify` alignment (detected, previewed and exported word by word; RTL lines keep their
+  right edge), right-to-left lines in reading order and right-aligned, lines in different fonts, weights,
+  Tc or Tz kept apart, boxes from the font's ascent/descent (very tall Arabic metrics capped), and rotated
+  text grouped per angle (not offered in the editor yet: S22).
+- CMYK hex now uses pdf.js's own conversion, so the swatch matches the canvas (`#ff2e17` for 0 1 1 0).
+- Not done here: exact font reuse and the resolver (S12/S13), real glyph removal and the AGENTS.md overlay
+  rule (S26), the Document fonts list in the picker (S16; `loadDocumentFonts` is ready).
+- Tests: `scan-page.test.ts`, `text-runs.test.ts` (every visible upright run of the 13 fixtures checked for
+  label, weight, italic, size incl. 10.5, colour incl. CMYK/gray, Tc/Tw/Tz, direction and font resource),
+  new cases in `paragraphs.test.ts`, `edit.test.ts` (justified export reopened with pdf.js) and
+  `tool-defaults.test.ts`.
+
+## Per-IP rate limit on the server routes — 2026-10-03 (Claude, local session)
+
+Committed locally only: **not pushed, not deployed.** The live site has no limit until the owner redeploys
+(steps under "Live since 2026-10-03" below; then run the `429` check in DEPLOY_SUBPATH.md §5).
+
+- `src/services/api/rate-limit.ts` → `assertRateLimit(request, bucket)`, the first line of `/api/convert` and
+  `/api/process/*` (bucket `convert`, `RATE_LIMIT_CONVERT_PER_MINUTE`, default 6) and of `/api/ai` and
+  `/api/ai/translate` (bucket `ai`, `RATE_LIMIT_AI_PER_MINUTE`, default 30). It counts every request before the
+  upload is read and uses one-minute windows. `0` turns a limit off. Over the limit, the route returns
+  `429 RATE_LIMITED` with `Retry-After`, `no-store` and a message the convert workspaces show as is.
+- Client = **last** `X-Forwarded-For` entry (Apache appends it; Next.js fills it from the socket when absent).
+  Earlier entries are ignored, IPv6 counts per /64, and an unparseable value counts as one shared client.
+- In memory, at most 10,000 clients. Resets on restart. One app container only; use Redis or the proxy before
+  scaling out. Visitors behind one NAT share a limit. `ApiError` gained an optional `headers` argument.
+- The limits are runtime settings (`env_file`): changing them needs `up -d`, not a rebuild. Added to
+  `.env.example` and `deploy/subpath.env.example`. Documented in BACKEND_REQUIRED.md §6 and DEPLOY_SUBPATH.md.
+  `playwright.config.ts` raises the limit to 30 for the server it starts, because all e2e tests share one
+  loopback IP.
+- Verified: typecheck, lint, 9 new unit tests (`rate-limit.test.ts`: last-hop trust, IPv6 /64, env values,
+  memory bound, and the four real route handlers answering 429). Mutation check: trusting the first hop, or
+  dropping the call from one route, fails them. Full unit run (`--maxWorkers=2`): 227 passed, 8 skipped, and 1
+  failure from the 5 s timeout. A different heavy test hit it on each run (font embedding, sitemap) while another
+  session's `next start` was running; both pass alone. Against `next dev`: curl gave six `503`s, then
+  `429 Retry-After: 59`. `api.spec.ts` passed 6/6 with Chrome, including the new 429 e2e test. No production
+  build: the other session was serving this checkout's `.next`.
+
+## Site in a folder (/pdf-nova) — 2026-10-03 (Claude, local session)
+
+Step A and B of [SESSION_SUMMARY.md](./SESSION_SUMMARY.md) are done; step C (the server) is next.
+Owner's answers: **PDF → PDF/A is Free** (`convert.pdfa` moved in `plans.ts`), install folder `/var/www/pdf-nova`,
+code is uploaded from the owner's PC over SSH (no deploy key).
+
+- **`NEXT_PUBLIC_BASE_PATH`** (build time, e.g. `/pdf-nova`; empty = domain root): `src/config/base-path.ts`
+  (`normalizeBasePath`, `BASE_PATH`, `withBasePath`, `stripBasePath`) feeds `basePath` in `next.config.ts`.
+  Hand-built URLs use `withBasePath`: API client, tool index, pdf.js/qpdf/tesseract assets, library and signature
+  fonts, the homepage emblem image, manifest, robots. `siteConfig.url` = origin + base path, so canonical, OG,
+  JSON-LD and sitemap URLs follow; `absoluteUrl('/')` is `https://mwt-services.fr/pdf-nova` (no slash).
+- **Apple icon is now a static `src/app/apple-icon.png`** (the same pixels the old `apple-icon.tsx` drew):
+  Turbopack left generated icon links without the base path.
+- **Server files:** `compose.shared.yml` (app + Gotenberg, no Caddy, app on `127.0.0.1:${APP_PORT}`),
+  `deploy/subpath.env.example`, guide [DEPLOY_SUBPATH.md](./DEPLOY_SUBPATH.md) with Apache/Nginx rules and undo.
+  `compose.yml` passes the base path in `BUILD_SETTINGS`; the Docker health check uses it.
+- **Verified on Windows:** typecheck, lint, 218 unit tests (with `--maxWorkers=2`; more workers time out here).
+  Base-path build: `tests/e2e/base-path.spec.ts` 5/6 pass (every page, prefixed links, SEO URLs, manifest,
+  PDF→JPG, Protect, editor library font, typed signature). Root build: 44 passed, 1 failed (OCR, see below) in seo, pdf-assets, security,
+  editor, convert-stamp, home, document-session, workspace and api specs.
+- **OCR fails in Chrome/Edge on the owner's PC only:** Kaspersky answers `204` with no body for
+  `/vendor/tessdata/*.traineddata.gz`. The server sends the file (curl, and the Claude app's own browser, where
+  OCR under `/pdf-nova` read the test text correctly). Re-check OCR on the live site from a PC without Kaspersky.
+- Git Bash rewrites `/pdf-nova` in env vars into a Windows path; build from PowerShell or set
+  `MSYS2_ENV_CONV_EXCL=NEXT_PUBLIC_BASE_PATH`. `normalizeBasePath` rejects the rewritten value.
+- Not verified here: `compose.shared.yml` (no Docker on this PC; run `docker compose -f compose.shared.yml config`
+  on the server first).
+
+### Live since 2026-10-03: https://mwt-services.fr/pdf-nova
+
+- Server: Docker 29 + 2 GB swap added; code in `/var/www/pdf-nova` (uploaded with `git archive`), `.env` from
+  `deploy/subpath.env.example`, app on `127.0.0.1:3107`. Apache: `Include /etc/apache2/pdf-nova-proxy.conf` in
+  `mwt-services-le-ssl.conf` (backup `/root/mwt-services-le-ssl.conf.bak-pdfnova`), `proxy` + `proxy_http` enabled.
+- Verified from outside: 52 pages + 76 assets 200 with prefixed canonical/OG/JSON-LD/manifest; `base-path.spec.ts`
+  6/6 against the live site (OCR included); Word/Excel/HTML → PDF and free PDF/A (pdfaid 2B) through API and UI;
+  ports 3107/3000 closed; source/.env not served; other sites unaffected.
+- Fixed after go-live: HSTS sent `includeSubDomains`, which would break `www.` and `mail.mwt-services.fr` (no
+  matching certificate). Under a base path HSTS is now `max-age=63072000` only (also clears the flag in browsers).
+  Gotenberg limited to 1 CPU in `compose.shared.yml` (2-core shared server).
+- Fixed locally, not deployed: `/pricing` was 380 px wide at 375 px (the 384 px header glow). Its wrapper now has
+  `overflow-x-clip`; screenshots before/after are pixel-identical at 375 and 1440 px. The mobile e2e overflow checks
+  compared against `innerWidth`, which phone emulation stretches to the overflowing width, so they never failed; they
+  now use `documentElement.clientWidth`, and `responsive.mobile.spec.ts` also runs every page at 375 px.
+- Open: add `Sitemap: https://mwt-services.fr/pdf-nova/sitemap.xml` to the root `robots.txt`; redeploy to put the
+  per-IP rate limit and the `/pricing` fix live (committed locally); `/vendor/*` served with `max-age=0`; IPv6,
+  Firefox/Safari and the other in-browser tools not exercised live.
+
+## Animated "Explore all tools" button — 2026-10-02 (Claude)
+
+At the user's request, the homepage hero button "Explore all 45 tools" is now animated:
+
+- A red light circles its border every 3.2 s.
+- Its arrow nudges forward and slides on hover or focus.
+- It uses pure CSS transforms (`.explore-cta` in `globals.css`) and holds still for reduced-motion users.
+- It is homepage-only: the `animatedExplore` prop on `QuickStartDropzone` turns it on.
+- Test: `home-marquee.spec.ts`.
+
+## Live-server deployment kit — 2026-10-02 (Claude)
+
+The user is moving to a live server, so the convert tools must work there without local setup.
+`compose.yml` now runs the whole site on one Docker host. Guide: [DEPLOY.md](./DEPLOY.md).
+
+- **Stack:**
+  - `app`: Next.js standalone image, non-root and read-only.
+  - `gotenberg`: 8.37 with the hardened settings, on an internal network with no internet.
+  - `caddy`: automatic HTTPS.
+  - Settings come from `.env` (template `deploy/production.env.example`) as a build secret. They are
+    not in the image: a canary check confirmed it.
+- **Verified here** (Docker 29.3.1, `SITE_DOMAIN=http://localhost`):
+  - Word, Excel, PowerPoint and HTML → PDF work through the UI and the API.
+  - PDF/A passes veraPDF (2b).
+  - Hostile HTML is contained.
+  - Full browser suite: 118 passed / 3 skipped (Pro), 117 / 4 (Free).
+  - New e2e `server-convert.spec.ts` (runs when `GOTENBERG_URL` is set). `word-to-pdf.spec.ts` now also
+    runs with Gotenberg.
+  - Unit tests: 216 with `LIBREOFFICE_PATH=auto`. The new `gotenberg.test.ts` checks that the user's file
+    name never reaches the converter. Typecheck, lint and the normal `npm run build` pass.
+- **Bugs fixed:**
+  - A `.env` change was ignored by the cached Docker build. Fixed with `BUILD_SETTINGS`.
+  - The dev-only `deploy/compose.gotenberg.yml` port was unreachable because of its internal network.
+  - Gotenberg received the user's file name. It now gets `document.<ext>`.
+- **Decision for the user:** PDF → PDF/A is Pro (`plans.ts`), so with the default `ANONYMOUS_PLAN=free`
+  it shows "not available yet". The other four convert tools are Free. Either keep PDF/A as Pro until
+  accounts and payments exist, or move `convert.pdfa` to Free in `plans.ts`. `ANONYMOUS_PLAN=pro`
+  would also open the AI tools to everyone.
+- **Not verified:** a real domain's HTTPS certificate and a run on the user's VPS.
+
+Next: deploy on the user's server following DEPLOY.md and run the checks in its Install section.
+Then get the PDF/A plan decision, and later accounts and payments, which would make Pro tools usable.
+
+## Site-wide theme, PDF→Excel, PDF→PowerPoint, Translate — 2026-10-01 (Claude)
+
+Branch `claude/inspiring-galileo-9g9wm8`, draft PR nuzgul/pdf-nova#1. Codex's local work (`codex-local`)
+is merged in. **45 tools: 35 run in the browser, 10 need a provider, none unbuilt.**
+
+- **Theme:** the whole site now uses the homepage look — vermilion `#a3000a`/`#c9201d` on ivory `#fbf9f6`,
+  hairline borders, Space Grotesk headings + Hanken Grotesk body (self-hosted), 64 px drafting grid and the
+  compass watermark (`src/components/brand/Geometry.tsx`). Tokens in `src/styles/tokens.css`.
+- **PDF to Excel** and **PDF to PowerPoint** now run on the device (free, `convert.office-local`); the
+  CloudConvert path stays as an optional Pro "high fidelity" engine. **Translate PDF** is built on the AI
+  provider (`/api/ai/translate`). Details, limits and tests: [TOOL_STATUS.md](./TOOL_STATUS.md).
+- **Edit PDF:** existing text is edited a paragraph at a time and can be dragged to move it without editing
+  first; the cover matches the page colour. **Homepage:** all tools glide left → right under "Explore all
+  45 tools".
+- Checks: unit 211 (8 need `LIBREOFFICE_PATH`); browser 113 passed + 2 Translate tests that pass in an
+  AI-configured build; 30 bundle checks pass. Build e2e with `LIBREOFFICE_PATH=/usr/bin/soffice` for the
+  Word→PDF specs, and with `ANTHROPIC_API_KEY=<any> ANONYMOUS_PLAN=pro` to run the Translate specs.
+
+- **Later the same day:** the full suite now also runs against `next dev`; four dev-revealed bugs fixed
+  (Scan to PDF early photo/camera, homepage → tool handoff, duplicate Files rows). Editor: drag existing
+  text in Select & Move too, a move grip while editing, single lines grow along the line. Office → PDF
+  works with `LIBREOFFICE_PATH=auto` on any OS (Windows paths unit-tested, not run here); dev-only setup
+  steps on unavailable tool pages. Tool workspaces now render client-side only (input typed before
+  hydration was being lost), and the qpdf worker can no longer hang. Final: unit 214; browser 115 passed
+  - 2 Translate skips on both `next dev` and production; 30 bundle checks. See TOOL_STATUS "Dev-server sweep".
+
+Next: run Translate against the live API once a key is available; confirm Office → PDF on the user's
+Windows machine with LibreOffice installed; consider rich-text runs in editor text boxes
+(mixed bold/italic inside a paragraph is currently edited in the paragraph's main style); true removal of the
+original text under edits (today it is covered, as disclosed).
+
+Open questions for the user: final brand name (homepage says "PDF NOVA"); keep or remove `docs/conversation.md`.
+
+## Approved architectural homepage — 2026-10-01
+
+Latest correction: the user meant the original centered hero **and menu layout**, not just its links.
+The existing `HomeHero`, `StudioPreview` and `SiteHeader` are now reused at the top of the hybrid page,
+with scoped red colors, geometric background and strong upload/preview shadows. Header search remains
+available through a compact button and Ctrl/Cmd+K. Catalog order and the lower sections are preserved.
+The requested reference is screen `4a89965d9028432d9558412989fe93ea`; Stitch returned “page does not
+exist or is not shared with you.” No hosted assets or code for that screen could be downloaded.
+This restores the original repository components; fidelity to that specific new screen ID is unverified
+pending its export. The old illustrative AI panel now explicitly says planned/provider-dependent.
+
+User refinement: Precision Instruments Catalog now precedes Engineered Document Workflows in actual
+document order. The header again uses `MARKETING_NAV` (Tools & Features, AI Copilot, Convert, Edit PDF,
+Create PDF, Pricing), with responsive drawer, search and the original Try PDF NOVA action. Restored the
+existing pricing comparison and red callout in place of the redundant studio callout. The geometric
+background, red/ivory palette and “A Lighter Way to Work with PDFs” section remain. Applied the exact
+requested shadows and borders to ingestion, document preview, runtime, workflow stages and tool cards.
+Refinement checks: lint, typecheck, production build and all 13 targeted homepage/SEO/mobile browser
+checks pass. Computed styles match the requested shadows. Catalog order and overflow/menu fit were
+checked at 1920, 1440, 1366, 1280, 1024 and 390 px; desktop hero and phone pricing captures were reviewed.
+All 27 initial-bundle checks pass. PDF engines are unchanged.
+
+Implemented the user's supplied ZIP reference, Stitch project `7119639570972186998`, screen
+`b6143c7c27ed4bec90bb438a219e2f62`. Original exports are preserved in
+`design/stitch/pdf_nova_5_workflows_architectural_geometry/`.
+
+- `/` now uses `src/app/(home)/page.tsx` and the server-rendered
+  `src/features/home/architectural/` components. Metadata, JSON-LD, URL and indexing policy remain.
+  Homepage red/ivory tokens are scoped; existing workspace and privacy-page designs remain.
+- Recreated architectural geometry, hero, illustrative document preview, five four-stage workflow
+  rows, filtered catalog, privacy/performance panels, metrics, launch section and footer.
+  Local emblem and licensed WOFF2 fonts avoid runtime CDN dependencies.
+- Search, upload handoff, catalog filters, workflow steps and launch links use existing routes and
+  sessions. Edit PDF Text is now a quick-start upload suggestion. Escape explicitly closes the
+  populated tool finder; native search-input clearing previously kept the modal open.
+- Workflows are clearly guided manual steps, not automatic pipelines. Mockup certifications,
+  invented latency numbers, 64-tool count, certificate signatures and autonomous AI claims are not
+  imported. Availability comes from the registry and existing entitlement policy.
+- Desktop and phone comparison captures are in git-ignored `design/.renders/`. The reference
+  renderer now handles PDF NOVA names and Windows font URLs; comparison images embed their sources
+  so local file access cannot produce an empty comparison. Visual fidelity was reviewed side by
+  side; truthful copy and responsive stacking intentionally differ from the original mockup.
+
+Verification: lint, route typecheck and production build pass. Unit tests: **174 passed, 6 provider
+integration tests skipped** because their services are not configured. The targeted production browser
+suite passes **13/13**: homepage search/escape, filtering, PDF upload-to-editor handoff, links, mobile
+navigation, no horizontal overflow at 1440/1024/390 px, existing SEO checks and phone PDF-output tests.
+All **27 initial-bundle route checks** pass; no new Core Web Vitals measurement is claimed. Desktop
+1440 px and phone 390 px comparison captures were inspected. The full tool browser suite was not
+rerun for this homepage-only update; its earlier results are retained below.
+
+Next: deploy and verify the self-hosted Gotenberg service with real conversion output when that
+environment is available. AI remains deferred. This homepage change does not complete provider tools.
+
+## Four local tools and OCR recovery — 2026-10-01
+
+Continue on `codex/seo-continuation` (Claude base still `5ed55e5`). All previous uncommitted work and
+`docs/conversation.md` remain intact. This continuation adds behavior to existing routes and shared
+workspaces; it does not replace the site architecture or finished editor design.
+
+User decisions now also persist in AGENTS.md:
+
+- Local Compare PDF and Form Builder are **Free** through EntitlementService.
+- Target **self-hosted LibreOffice/Gotenberg**; configure AI later.
+
+Implementation and limits:
+
+- `/create-pdf`: five simple starting layouts, title/body/headings, font library, A4/Letter, color,
+  invoice items/totals, pagination and real PDF preview/download. Saving creates a new original active
+  document; dirty settings use the shared navigation guard. No saved-template or tax/accounting engine.
+- `/compare-pdf`: incremental extraction, page-aligned word differences, whitespace option, progress/
+  cancel and JSON report. The diff grid is capped at two million cells; larger changed sections use a
+  disclosed coarse replacement. Three-million-character document limit. No visual/layout comparison.
+- `/pdf-form-builder`: shared PageStage/VirtualPages/history with immediate field defaults and direct
+  manipulation. Writes text, checkbox, dropdown and radio AcroForms; supports names, defaults, required,
+  multiline/options, deletion and undo/redo. Export commits to the active session and can be reopened in
+  Fill PDF Form. Adds fields rather than editing existing field definitions. Latin-compatible values;
+  no XFA/certificate fields; radio labels must already be on the page. Automatic names avoid reuse after deletion.
+- `/scan-to-pdf`: existing Image to PDF workspace gains local camera/photo capture, manual edge crop,
+  grayscale and contrast. Existing rotate/reorder/layout remain. Preview respects image proportions;
+  media tracks, blob URLs and capture canvases are released. No perspective correction. Camera tests
+  use Chromium's simulated device, not physical phone hardware.
+- OCR startup/recognition now has a supervisor worker, error propagation, cancellation and an inactivity
+  timeout. Image inputs decode and release one bitmap at a time. Production tests recover after a failed
+  model request, cancel during initialization, retry, and verify searchable PDF text. All six languages pass.
+- Cloud workspaces now pass task AbortSignal through API requests. Actual provider cancellation remains
+  unverified. Removing an image input no longer clears an unrelated active PDF.
+
+Backend setup is in `deploy/compose.gotenberg.yml` and [SELF_HOSTED_CONVERSION.md](./SELF_HOSTED_CONVERSION.md).
+The pinned Gotenberg configuration uses a private network, localhost binding, resource limits and outbound
+resource denial. Docker/WSL are unavailable here; the downloaded LibreOffice MSI did not yield a working
+runtime. The Compose deployment is **not run/verified**. Direct native-Windows LibreOffice also needs POSIX
+process-group assumptions adapted/tested; deploy on Linux. Gotenberg does not supply PDF-to-Excel/PowerPoint
+or high-fidelity PDF-to-Word. Keep those provider-dependent, and keep AI/Translate deferred.
+
+Verification on 2026-10-01:
+
+- `npm run lint`, `npm run typecheck`, `npm run build` and `git diff --check` passed.
+- `npm test -- --maxWorkers=2`: **174 passed, 6 skipped** (external LibreOffice integration).
+- Full production browser suite with one worker: **97 passed, 2 skipped** in 6.2 minutes. The two skips
+  require LibreOffice. Two additional new-workspace mobile checks passed afterward: **99 browser tests
+  passed in total**. The added checks cover phone-width layout and a real mobile Create PDF download.
+- All **27 production bundle checks** passed, including the four new routes. Initial public tool scripts
+  are about 642 KB raw and exclude heavy PDF/OCR engines. These are not Core Web Vitals measurements.
+- New-tool PDFs were reopened with pdf-lib/pdf.js; form widget coordinates/defaults and later form filling,
+  text content, invoice totals, scan image dimensions and rendered grayscale pixels were checked. The
+  camera test uses a simulated Chromium device and verifies tracks stop.
+
+The initial scan-test slowdown came from recording one assertion per pixel in the test harness. The worker was stopped and the check changed to a bounded aggregate; this
+was not an application conversion failure. No exact Stitch comparison or new Core Web Vitals measurement
+is claimed.
+
+Next priority: provision the selected converter on a Linux/Docker host and verify Office/HTML/PDF-A
+outputs against the real service. Then resolve remaining conversion engines/visitor entitlements. Other
+requested features absent from the registry (image extraction, tables-to-CSV, read aloud, cloud storage)
+remain listed in TOOL_STATUS and are not presented as finished.
+
+## Document sessions, fonts and Header & Footer — 2026-09-30
+
+The confirmed brand is **PDF NOVA**. Visible branding and metadata use it; routes, storage keys and the
+historical conversation/design exports retain their identities. Continue on `codex/seo-continuation`.
+The working tree includes earlier SEO/editor work and the user's conversation; do not reset it.
+
+Implemented in the existing workspaces:
+
+- `document-session.ts` stores one active record in IndexedDB: original File, latest committed File,
+  revision, tool and 24-hour expiry. Working editor objects remain lightweight and separate. No upload
+  occurs for recovery. The shared file hook restores compatible PDFs, including the first Merge input;
+  OCR, cloud selectors and AI selectors also reuse the active file. Provider routes remain gated.
+- `DocumentSessionGuard` handles native beforeunload, app links, the tool finder and same-document
+  browser Back/Forward. Editor and stateful Crop/Resize/Watermark/Organize/Form/Redact/Metadata operations
+  register dirty state and save callbacks. Save & Continue commits verified output; discard keeps the
+  last committed file. Close Document removes active recovery, recent file references and pending handoffs.
+  Closing/unmounting cancels running PDF tasks; aborted jobs cannot commit a late result. A restore/upload race is guarded before React state updates. Storage failure is disclosed. Expired records are removed on the next application initialization;
+  websites cannot erase IndexedDB while the browser is closed. Saved signatures are separate opt-in data.
+- Select & Move supports modifier-click multi-selection, current-page Select All (Ctrl/Cmd+A only with
+  canvas focus), group drag/nudge/delete/duplicate, align and horizontal distribute. Multi-selection
+  exposes shared actions instead of misleading single-object properties. History stays bounded at 100.
+- The editor reads page dimensions on demand and mounts at most ten thumbnail rows. Shared thumbnails
+  unload their canvases outside the viewport and cancel pending renders. The main PDF canvas changes only
+  with file/page/zoom; PDF exports remain in a worker with progress. Redaction search has cancellation and
+  a 24-page text cache. A 150-page fixture was edited at pages 1, 75 and 150, exported and reopened.
+- Font Library adds 18 self-hosted, licensed families to the three standard PDF families, searchable with
+  lazy previews and actual PDF embedding. Font files and their licenses are in `public/fonts/library`;
+  the manifest records Fontsource package versions. `@pdf-lib/fontkit` is lazy within tool workspaces.
+  Custom TTF/OTF validation runs in a worker, checks table bounds and OS/2 embedding restrictions, and
+  limits uploads to 5 MB/10 fonts. Users must confirm embedding permission. Missing glyphs/styles fail
+  explicitly. TTF upload, Lato and all 65 bundled font styles were verified in reopened PDFs; arbitrary font files are
+  not guaranteed. Custom fonts are not saved as a permanent font library.
+- Existing text still uses whiteout plus replacement text. The original source font is shown; detected
+  family/style/color/size/spacing/baseline are preserved. Recognized licensed library families can be
+  re-embedded. Original embedded subsets are **not** extracted/reused, and complex paragraph alignment,
+  ligatures and text reflow are not reconstructed. This remains a disclosed overlay limitation.
+- Header & Footer extends `/add-page-numbers`; the original Page Numbers mode remains. Header/Footer
+  focus scrolls the preview to top/bottom. Each of six zones has independent text/token/image/logo/signature,
+  font/style/color/alignment/opacity/size settings. Ranges, odd/even, first-page zones, margins, dividers and
+  editable presets are available. Preview and export share the same visual-point layout. Repeated images
+  embed once. SignatureDialog uses `signature-vault.ts`, preserving the existing saved-signature key and
+  serving Sign PDF, PDF Editor and Header & Footer.
+
+Verification: clean `npm ci` (0 reported vulnerabilities), typecheck, lint and production build pass.
+Unit tests: **169 passed, 6 skipped** (external-provider cases). The 23-route production bundle check
+passes: no PDF/OCR/fontkit engine in initial page scripts; approximately 625 KB raw on the homepage,
+638 KB on the directory and 641 KB on editor routes. These are bundle totals, not Core Web Vitals.
+Browser verification: **91 passed across the full run and targeted rerun, 2 skipped** (LibreOffice
+service unavailable). The full two-worker run passed 87 and timed out in four cases: one tool-search
+selector matched a hidden native font option, and three document-loading waits expired. The selector
+was scoped to its listbox, editor startup waits allow 20 seconds, and all four passed with one worker.
+There are no remaining failed cases. New coverage includes refresh/native warning, save/discard/cancel,
+dirty Close Document, browser Back, expiry, 14 compatible routes, watermark Save & Continue, modifier
+multi-select/group drag/align/duplicate/delete/undo, Font Library/custom TTF output, 150 pages, six-zone
+logo/text/saved-signature output and cancelling an in-flight editor export before Close Document.
+Reopened output is checked using extracted text, PDF resources, annotations and rendered pixels as
+appropriate. No provider service, new Lighthouse run, field Core Web Vitals measurement, or production
+deployment is implied. Local preview: `http://localhost:3000/pdf-editor` and `/add-page-numbers`.
+
+Use one browser test worker on this machine when PDF-engine startup waits become unreliable. Existing
+production styling and routes remain; user-facing brand strings are PDF NOVA. `AGENTS.md` records the
+persistent session, privacy, lazy-loading, output-verification and continuation rules.
+
+Remaining work: original embedded-font/content-stream editing; complex-script font shaping and scanned
+large-document stress tests; OCR initialization failure/cancellation recovery; configured provider
+end-to-end tests. AI/server tools retain provider and entitlement requirements. Multi-object rotation,
+resize and persistent groups are not exposed. Recovery preserves committed PDF bytes, not editable
+cross-tool object history. Downloading/exporting flattens added artwork as before.
+
+## Editor continuation — 2026-09-30
+
+Continue on `codex/seo-continuation`; preserve the earlier uncommitted SEO work and user-provided
+`docs/conversation.md`. No rebuild, route replacement or design-system change was performed.
+
+- Edit & Markup now leads categories and the registry list.
+- Desktop app navigation collapses with a 250ms transition and a session preference. A small client
+  boundary wraps server-rendered children; no PDF engine was added to the shared shell.
+- Editor uses a 92–108px page rail, flexible canvas and 244–252px independently scrolling inspector.
+  Toolbar has end-aware arrows, a once-per-load 5px peek and reduced-motion support.
+- `tool-defaults.ts` uses `EditorObject` property templates. The same inspector edits defaults before
+  placement or the selected object afterwards. Text content, letter/line spacing and shared opacity
+  controls are connected to both SVG preview and worker PDF export.
+- Fixed direct dragging while Highlight/Draw remain active, ink inspector geometry, image inspector
+  aspect ratio, number-field minimums/precision, gesture cancellation and stale export download cards.
+  Pointer work is animation-frame limited; long strokes are decimated after 12,000 points.
+- Text replacement reads PDF font names, weight/slant, solid text color, character spacing and exact
+  baseline. It no longer merges differently styled runs. Standard-font output is tested; custom embedded
+  fonts use a disclosed family/style fallback. True content-stream editing and paragraph reflow remain
+  unsupported. Whiteout still leaves underlying content in the PDF.
+- Redact in the toolbar exports current edits and uses the existing in-memory file handoff to the real
+  Redact workspace. Its end-to-end test checks that marked text is absent and the output pixels are black.
+- OCR settings now appear before selecting a file. Other existing settings-first studios were preserved.
+
+Validation: production build passed; full Playwright run **80 passed, 2 LibreOffice-dependent skipped**
+(82 total), including 17 new practical-editor scenarios and a new mobile editor output test. Export
+checks reopen and render PDFs, inspect text fonts/coordinates and annotations, and verify PNG alpha.
+The previous intermittent Resize test passed in this full run. All six OCR languages passed. Desktop
+sizing is tested at 1366/1440/1920/2560; screenshots inspected at 1366 and 1920. See TOOL_STATUS for
+capability-level evidence. No live cloud provider was exercised.
+
+Final checks: **165 unit tests passed, 6 LibreOffice integrations skipped**; typecheck, lint and production
+build passed. All 23 bundle checks passed with PDF engines still lazy (tool-route initial JS 634 KB raw).
+The final numeric-display precision fix was rebuilt and its Add Text output test passed again. The local
+preview runs at `http://localhost:3000/pdf-editor`; this is not a public deployment. AGENTS now preserves
+the contextual inspector, direct manipulation, output-verification and overlay-disclosure rules.
+
+Next work: OCR initialization failure/cancellation handling, then embedded-font/text-editing support
+with explicit supported-font contracts and real output fixtures. Keep the known cloud cancellation and
+output-validation gaps below on the backlog. These were not solved by changing editor controls.
+
+## Codex takeover — read before the historical handoff below
+
+The latest Claude branch is `origin/claude/inspiring-galileo-9g9wm8` at `5ed55e5` (22 commits beyond
+`main`). `main` at `a11110e` contains only the initial README. The continuation branch starts from
+Claude's latest commit; no architecture rebuild or completed-design replacement was performed.
+`docs/conversation.md` is the user-provided product history and was preserved. `AGENTS.md` now contains
+the user's persistent rules and verification workflow.
+
+**Current counts remain 45 tool routes: 29 local/live, 11 provider-dependent, 5 planned.** “Live” means
+implemented with output tests, not that every edge case or provider has been verified on this machine.
+The user's current priorities supersede the historical Compare PDF next-task suggestion: SEO,
+performance/Core Web Vitals, exact Stitch fidelity, functional tools, security, responsive UX.
+
+This continuation fixes:
+
+- Canonical origin validation and deployment-aware indexing. Missing/local origins and previews with
+  `NEXT_PUBLIC_ALLOW_INDEXING=false` get `noindex` and an empty sitemap. Set the real public origin
+  **before rebuilding** for launch; no production domain has been selected or deployed in this session.
+- Provider-dependent availability now also checks the visitor's entitlement. A configured Pro provider
+  cannot advertise a tool that anonymous Free visitors cannot use. The optional PDF-to-Word cloud engine
+  follows the same rule; local PDF-to-Word stays free and available.
+- Unavailable tools retain breadcrumbs/alternatives, without application offers, FAQ schema, or instructions
+  presented as usable today. Social images no longer call every tool free.
+- Homepage/directory/marketing metadata now explicitly retains the site social image; tool pages keep their
+  own generated images. New browser tests caught the previous missing image tags in nested metadata.
+- AI, HTML/PDF-A conversion, privacy, directory and pricing copy now reflects the actual implementation.
+  Paid offers are explicitly previews; Stripe variables alone cannot enable the unimplemented checkout.
+- Clean-checkout typecheck generates route types. Icon generation handles Windows line endings without
+  repeated missing-icon lookups. Bundle checks now fail on HTTP errors, empty content or missing scripts.
+- Added unit coverage for origins/provider/plan indexing and production-response SEO browser coverage.
+
+Baseline verification: `npm ci` passed (485 packages, audit reported zero vulnerabilities), production
+build and lint passed; 116 unit tests passed with two workers, 6 LibreOffice tests skipped. A first parallel
+run hit three 5-second PDF test timeouts; the two-worker run passed without changing assertions.
+The clean-checkout `PageProps` typecheck failure was fixed by `next typegen && tsc --noEmit`.
+
+Browser baseline on installed Edge was affected by machine integrations: Kaspersky injected external POSTs
+into the no-network merge assertion, and IDM returned empty HTTP 204 responses for OCR language downloads.
+The local language assets are intact. Use bundled Chromium for final verification rather than changing the
+no-network assertion or disabling machine protections. Also preserve these real follow-up gaps found by audit:
+
+- OCR initialization errors can leave `createWorker()` pending; cancellation cleanup starts after initialization.
+- Cloud workspaces do not pass `useTask`'s AbortSignal to their requests and may download after cancellation.
+- Cloud conversion/processing responses are not reopened/validated like local PDF outputs.
+- No live provider credentials, LibreOffice installation, accounts, billing, cloud storage or API rate limiting
+  were added. Do not infer production readiness for them from local tests.
+
+Final validation results for this continuation are recorded in the session report at the end of this file.
+
+Read this first, then [ARCHITECTURE.md](./ARCHITECTURE.md). Working conventions for Claude Code are in
+[`/CLAUDE.md`](../CLAUDE.md). Tool-by-tool status with tests and limitations: [TOOL_STATUS.md](./TOOL_STATUS.md).
+Provider setup: [BACKEND_REQUIRED.md](./BACKEND_REQUIRED.md).
+
+## 1. Where things stand
+
+**45 tools: 35 work in the browser, 10 need a provider, none unbuilt** (updated 2026-10-01; the table below
+predates Codex's four tools and this round — see the top section). Every working tool is covered by an
+end-to-end test that checks the real output file.
+
+| Area                                | State                                                                                                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site, SEO, design system, app pages | ✅ Done (earlier phases)                                                                                                                                                                                      |
+| Organize / optimize                 | ✅ Merge, split, extract, organize, rotate, delete, remove blank pages, crop, resize, metadata. 🟡 Compress (images only)                                                                                     |
+| Convert                             | ✅ PDF→JPG/PNG, image→PDF, PDF→text, **OCR / searchable PDF (6 languages, local)**. 🟡 **PDF→Word (local)**. ☁ Word/Excel/PowerPoint→PDF (**tested with LibreOffice**), HTML→PDF, PDF→Excel/PowerPoint, PDF/A |
+| Edit / sign / forms                 | 🟡 **Edit PDF, Annotate, Sign** (one editor), **Fill PDF Form**. ✅ Page numbers + header. 🟡 Watermark (text only)                                                                                           |
+| Security                            | ✅ **Protect, Unlock (qpdf WASM), Redact (true removal, verified)**. 🟡 **Repair (local)**                                                                                                                    |
+| AI                                  | ☁ Ask PDF, Ask across PDFs, Summarize, Study guide (need `ANTHROPIC_API_KEY`; not run against the live API here)                                                                                              |
+| Not built                           | 🔴 Compare, Translate, Scan to PDF (camera), Create PDF (templates), Form builder, Extract images, Tables→CSV, Read aloud, Web→PDF, cloud storage                                                             |
+
+What changed in this round (all local-first, every output re-opened and verified before download, Cancel on every
+long task):
+
+- **Reliability fixes:** worker cancel; output validation on every PDF task; pdf.js WASM decoders, CMaps and
+  standard fonts are now self-hosted — **JPEG 2000 scans used to render blank** in every preview, PDF→JPG and
+  OCR (reproduced by a test first; JBIG2 uses the same WASM loading path but was not separately tested).
+- **New/rebuilt tools:** Edit PDF / Annotate / Sign (object editor), OCR (tesseract.js, incl. Arabic text-layer
+  order fix), PDF→Word (structure reconstruction + images), LibreOffice provider for Office→PDF (SSRF-hardened,
+  process-group timeouts), Protect/Unlock (AES-256; unlock needs the correct password and never lifts restrictions
+  without the owner password), Redact (flattened pages, leftover-text check), Fill PDF Form (live preview of the real
+  filled file), Repair (diagnosis + rebuild, recovers truncations native qpdf can't).
+- **Server-side protect/unlock removed** from `/api/process` (it offered to strip restrictions without a password).
+
+### Routes
+
+| Route                                                                    | Type                    | Notes                                                                             |
+| ------------------------------------------------------------------------ | ----------------------- | --------------------------------------------------------------------------------- |
+| `/`                                                                      | static                  | Homepage (Stitch homepage)                                                        |
+| `/tools`                                                                 | static                  | Directory, grid + list views, client-side filter without shipping tool data as JS |
+| `/[tool]` × 45                                                           | static                  | One template; working workspace or honest unavailable state                       |
+| `/pricing`                                                               | static                  | Free / Pro / Enterprise from `plans.ts`; billing not open                         |
+| `/privacy`                                                               | static                  | Plain-language privacy page (needs legal review)                                  |
+| `/dashboard`, `/files`, `/settings`                                      | static + client islands | `noindex`; local session data only                                                |
+| `/api/convert`, `/api/process/[op]`, `/api/ai`, `/api/health`            | dynamic (Node)          | `503 NOT_CONFIGURED` without providers; `/api/process` = server OCR/repair only   |
+| `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, OG images, icons | static                  | Sitemap lists working tools only                                                  |
+
+## 2. Verification (latest run)
+
+| Check                                 | Result                                                                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `npm run typecheck`, `npm run lint`   | Clean                                                                                                                  |
+| `npm test` (Vitest)                   | 116 passed + 6 LibreOffice integration tests (run with `LIBREOFFICE_PATH=/usr/bin/soffice`: all 6 pass)                |
+| `npm run test:e2e` (desktop + mobile) | **57 passed** on a production build with `LIBREOFFICE_PATH` set (Word→PDF specs skip without it)                       |
+| `npm run check:bundles`               | OK: no pdf-lib, pdf.js, docx, tesseract or qpdf code in any route's initial JS; each tool loads only its own workspace |
+| Lighthouse (earlier run)              | `/`: Perf 96 · A11y 100 · BP 100 · SEO 100 (mobile preset). Not re-run this round.                                     |
+
+Not verified: Gotenberg, CloudConvert and the Anthropic API against real accounts (no credentials here); the AI UI
+was exercised with a mocked `/api/ai`.
+
+## 3. Stitch screens
+
+Verification levels: **Compared** = rendered side by side with the Stitch reference and adjusted.
+**Structured** = built from the screen's layout and tokens and reviewed against `screen.png`, but not
+pixel-compared. **Adapted** = layout kept, invented data replaced with real or honest content. **Functional UI** =
+works and follows the design system, layout not compared.
+
+## 3. Stitch screens (36)
+
+Verification levels: **Compared** = rendered side by side with the Stitch reference and adjusted.
+**Structured** = built from the screen's layout and tokens and reviewed against `screen.png`, but not
+pixel-compared. **Adapted** = layout kept, invented data replaced with real or honest content.
+
+| Screen                                    | Route(s)                                              | Level                                                                                       |
+| ----------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| modern_responsive_web_homepage            | `/`                                                   | Compared (1440 px); false claims replaced                                                   |
+| all_tools_directory_grid_view             | `/tools`                                              | Structured                                                                                  |
+| all_tools_directory_list_view             | `/tools` (list toggle)                                | Structured                                                                                  |
+| pricing_subscription_plans                | `/pricing`                                            | Adapted (monthly toggle hidden until monthly prices exist)                                  |
+| logged_in_home_dashboard                  | `/dashboard`                                          | Adapted (no user/quota/sync data; real tab memory, tool counts, cloud status, recent tools) |
+| files_cloud_storage_explorer              | `/files`                                              | Adapted (session files in memory; cloud storage "not set up")                               |
+| settings_security_enclave                 | `/settings`                                           | Adapted (working privacy switches, real diagnostics and service status)                     |
+| merge_collate_studio                      | `/merge-pdf`                                          | Compared                                                                                    |
+| watermark_legal_stamp_studio              | `/watermark-pdf`                                      | Compared                                                                                    |
+| split_range_extraction_studio             | `/split-pdf`, `/extract-pdf-pages`                    | Structured                                                                                  |
+| organize_page_manager_studio              | `/organize-pdf`, `/rotate-pdf`, `/delete-pdf-pages`   | Structured                                                                                  |
+| compress_multi_tier_optimization_engine   | `/compress-pdf`                                       | Structured                                                                                  |
+| pdf_to_image_high_res_raster_studio       | `/pdf-to-jpg`, `/pdf-to-png`                          | Structured                                                                                  |
+| page_numbers_header_footer_studio         | `/add-page-numbers`                                   | Structured                                                                                  |
+| precision_crop_margin_studio              | `/crop-pdf`, `/resize-pdf`                            | Structured                                                                                  |
+| remove_blank_pages_quality_triage_studio  | `/remove-blank-pages`                                 | Structured                                                                                  |
+| ai_ask_pdf_workspace                      | `/ask-pdf`, `/ask-multiple-pdfs`                      | Functional UI, **not compared** (visible only with AI configured)                           |
+| ai_study_summary_copilot                  | `/summarize-pdf`, `/pdf-study-guide`                  | Functional UI, **not compared**                                                             |
+| ocr_text_extraction_studio                | `/ocr-pdf`, `/searchable-pdf`                         | Functional UI (local), **not compared**                                                     |
+| protect_permissions_enclave               | `/protect-pdf`                                        | Adapted (local); invented FIPS/hardware-key claims omitted; **not pixel-compared**          |
+| unlock_pdf_password_decryption_enclave    | `/unlock-pdf`                                         | Adapted (local); "probe known dictionaries" (cracking) deliberately **not built**           |
+| repair_reconstruct_studio                 | `/repair-pdf`                                         | Functional UI (local), **not compared**                                                     |
+| office_to_pdf_conversion_pipeline         | `/word-to-pdf`, `/excel-to-pdf`, `/powerpoint-to-pdf` | Functional UI, **not compared**                                                             |
+| convert_export_matrix_hub                 | —                                                     | **Remaining**: a `/convert` hub page                                                        |
+| desktop_pdf_editor_workspace              | `/pdf-editor`, `/annotate-pdf`                        | Functional UI, **not compared**                                                             |
+| edit_pdf_typography_studio                | `/edit-pdf`                                           | Functional UI (shared editor), **not compared**                                             |
+| esign_cryptographic_notary_studio         | `/sign-pdf`                                           | Functional UI (simple signatures only), **not compared**                                    |
+| form_builder_interactive_acroforms_studio | `/fill-pdf-form` (builder: remaining)                 | Fill: functional UI, **not compared**. Builder: **Remaining**                               |
+| redact_sanitize_privacy_studio            | `/redact-pdf`                                         | Adapted; compliance badges/telemetry omitted; **not pixel-compared**                        |
+| compare_pdfs_diff_studio                  | `/compare-pdf`                                        | **Remaining**                                                                               |
+| translate_multilingual_dual_pane_studio   | `/translate-pdf`                                      | Functional UI (side-by-side review), **not compared**                                       |
+| high_speed_scanner_capture_review_studio  | `/scan-to-pdf`                                        | **Remaining**                                                                               |
+| hardware_scanner_capture_enclave          | `/scan-to-pdf`                                        | **Remaining**                                                                               |
+| create_pdf_template_gallery               | `/create-pdf`                                         | **Remaining**                                                                               |
+| create_pdf_template_studio                | `/create-pdf`                                         | **Remaining**                                                                               |
+| batch_processing_conversion_pipeline      | — (`/batch`)                                          | **Remaining**                                                                               |
+
+## 4. Key decisions (made)
+
+- **One dynamic `[tool]` route** driven by the registry, which gives consistent SEO and one template to maintain.
+- **Local-first:** anything pdf-lib/pdf.js can do runs in a Web Worker; cloud only where a server is required.
+- **Honest availability:** tools are indexable only if they work in the deployment; the rest show a truthful state
+  and `noindex`.
+- **AI sends text, not files:** pages are extracted in the browser; one content block per page gives exact page
+  citations; server-side refusal fallback enabled; long input rejected rather than truncated.
+- **No mock data from Stitch:** dashboard/files/settings, pricing and homepage were adapted (see §3).
+- **Session files in memory only** (no IndexedDB): nothing persists on disk without an explicit feature for it.
+- Inline SVG icons, self-hosted Inter, Tailwind v4 tokens with v3-equivalent shadows.
+- **Local-first for sensitive tools:** OCR, Protect/Unlock, Redact, Forms, Repair and PDF→Word run in the browser;
+  the server path is optional (Office→PDF needs one).
+- **Redaction = flatten redacted pages** (true removal) rather than content-stream surgery; verified by extracting
+  text from the output.
+
+## 5. Decisions to confirm (product/legal)
+
+1. **Brand name:** the Stitch screens say "PDF NOW"; the repo is `pdf-nova`. `siteConfig.name = 'PDF NOW'`.
+2. **Free vs Pro:** on-device OCR, PDF→Word and redaction were made **free** (`ocr.local`, `convert.word-local`,
+   `redact.local`) because they cost nothing to run and can't be gated without accounts; the pricing page says so.
+   Server features (CloudConvert "high fidelity" PDF→Word, AI) stay Pro. Change in `plans.ts` if this is wrong.
+3. **Prices and tiers:** Pro $9/mo (annual), Enterprise $24/seat (min 5) from Stitch. Monthly prices undefined.
+4. **Pricing FAQ policy answers** (refunds, cancellation) in `features/pricing/matrix.ts`.
+5. **Privacy page and upload wording** need legal review (`/privacy`, `UploadNotice`, AI notice naming Anthropic).
+6. **Providers:** LibreOffice on your own server/container (tested) vs Gotenberg vs CloudConvert (DPA needed).
+   LibreOffice/Gotenberg must run **without outbound network** (see BACKEND_REQUIRED §1).
+7. `SALES_CONTACT_EMAIL` for Enterprise.
+
+## 6. Environment variables
+
+All optional for local tools. Full list with comments: [`.env.example`](../.env.example).
+
+`NEXT_PUBLIC_SITE_URL` (set in production) · `NEXT_PUBLIC_TWITTER_HANDLE` · `GOTENBERG_URL` · **`LIBREOFFICE_PATH`**
+(new: `soffice` on the app server, Office→PDF) · `CLOUDCONVERT_API_KEY` · `PROCESSING_SERVICE_URL` /
+`PROCESSING_SERVICE_TOKEN` (server OCR/repair only) · `SIGNING_SERVICE_URL` · `ANTHROPIC_API_KEY` · `AI_MODEL` ·
+`TEMP_STORAGE_TTL_MINUTES` · `ANONYMOUS_PLAN` · `SALES_CONTACT_EMAIL` · `DATABASE_URL` · `AUTH_SECRET` ·
+`STRIPE_SECRET_KEY` · `STRIPE_WEBHOOK_SECRET` (not wired).
+
+Libraries added this round: `tesseract.js` 7 + `@tesseract.js-data/*` (OCR models), `docx` 9 (PDF→Word),
+`@neslinesli93/qpdf-wasm` (qpdf 12), OFL signature fonts in `public/fonts/signature`. `npm run dev`/`build` copy
+WASM/model assets to `public/vendor` (git-ignored).
+
+## 7. Local commands
+
+```bash
+npm install
+npm run dev                                   # :3000
+npm run typecheck && npm run lint && npm test # fast checks
+npm run build && npm run test:e2e             # Playwright on :3100 (desktop + mobile projects)
+npm start & npm run check:bundles             # bundle-splitting check against :3000
+npm run design:render && npm run design:compare -- /merge-pdf merge_collate
+```
+
+In sandboxes without Playwright's bundled browser, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium`.
+
+Word→PDF locally: install LibreOffice **with** `libreoffice-writer libreoffice-calc libreoffice-impress` (the `-core`
+package can't open documents), then `LIBREOFFICE_PATH=/usr/bin/soffice npm run build && LIBREOFFICE_PATH=/usr/bin/soffice npm run test:e2e`.
+
+## 8. Blockers and known gaps
+
+- **Latin-only text writing:** added text (editor, page numbers, watermark, form answers) uses the standard PDF
+  fonts, so Arabic/CJK/Cyrillic are refused with a message. Fix: embed a Unicode font with `@pdf-lib/fontkit` (and a
+  shaping step for Arabic).
+- **Compress** only recompresses images; no font subsetting or content-stream optimisation.
+- **PDF→Word** has no tables, colours or columns locally; CloudConvert adds a high-fidelity option (untested).
+- **No provider credentials** here: Gotenberg, CloudConvert and AI are untested against real services.
+- **No accounts, DB or billing** on `/api/*`. Per-IP rate limiting was added on 2026-10-03 (see the top section).
+- **Uploads capped at 100 MB** per request (in-memory). LibreOffice conversions run at most 2 at once per server.
+- **Stitch comparison:** only the homepage, merge and watermark screens were compared side by side.
+
+## 9. Historical Claude next task (after the current priority checks)
+
+**Build Compare PDF (local) — Stitch `compare_pdfs_diff_studio` → `/compare-pdf`.**
+
+1. `npm run design:render`, then look at `design/stitch/pdf_now_compare_pdfs_diff_studio/screen.png`.
+2. Text diff: extract page text for both PDFs (`lib/pdf/render.ts` `extractPageTexts`), align pages, run a
+   word-level diff (Myers; write it in `lib/compare/diff.ts` with unit tests), and map changed words back to boxes
+   with `lib/redact/find.ts` geometry (`buildPageText` + `matchBoxes`) to highlight them on both page renders.
+3. Visual diff option: render both pages at the same scale and highlight differing pixels (for scans/images).
+4. Summary: pages added/removed, words inserted/deleted per page, "no differences" state; downloadable report
+   (Markdown or PDF with highlights).
+5. Registry: `compare-pdf` → `live`, `processing: 'local'`, new workspace; e2e with two generated PDFs (one changed
+   word, one extra page). Update TOOL_STATUS and this file.
+
+After that: Unicode font embedding (fontkit) for editor/stamps/forms → image watermark → Extract images (reuse the
+PDF→Word image extractor) → Scan to PDF (camera capture + deskew + OCR).
+
+## 10. Codex continuation validation — 2026-09-30
+
+- Install, production build, typecheck and lint passed. Unit suite: **165 passed, 6 LibreOffice integration
+  tests skipped** because LibreOffice is not installed/configured.
+- Public-origin fixture build: all **7 new SEO browser tests passed**, including all 33 sitemap URLs.
+  All 55 runnable pre-existing browser tests also passed in the bundled browser during the preceding run.
+- Final local build: **61 browser tests passed, 2 LibreOffice tests skipped, 1 Resize PDF failure**.
+  Resize downloaded `a4_a4.pdf` after the test selected US Letter; the unchanged test passed when rerun alone.
+  This is an unresolved intermittent selection/hydration issue, not a clean full-suite pass. No assertions
+  were weakened. Investigate early interactions during hydration and reproduce before choosing a fix.
+- Local/preview SEO behavior is verified: noindex metadata, empty sitemap and no advertised sitemap in robots.
+  The final `.next` build uses the default localhost configuration, not the temporary public test domain.
+- Bundle checks passed all 23 routes. The negative check confirmed an HTTP 404 fails rather than appearing
+  as an empty successful bundle. Icon generation is unchanged on repeated Windows runs.
+- Fresh mobile Lighthouse measurements: homepage **95/100/100/100**, directory **96/100/100/100**, merge
+  **94/100/100/100** (performance/accessibility/best practices/SEO). Details and limitations: [PERFORMANCE.md](./PERFORMANCE.md).
+- Local production preview: `http://localhost:3000` (Node process started hidden). Its stdout/stderr are in
+  git-ignored `scripts/.tmp-preview*.log`; restart with `npm start` if the process is no longer running.
+- Changes are on `codex/seo-continuation`, not pushed or deployed. The user's conversation file is preserved.
+
+Next prioritized work: reduce measured mobile LCP (2.8–3.0 s) without redesign; then resume exact Stitch
+comparisons and functional-tool work. Keep the Resize selection race, OCR initialization/cancellation,
+cloud cancellation and provider-output validation gaps visible in the reliability backlog. Public launch
+also needs the real canonical domain and actual provider/account decisions.

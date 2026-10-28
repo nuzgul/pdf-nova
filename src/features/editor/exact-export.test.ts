@@ -1,0 +1,326 @@
+/**
+ * Edit Text end to end on the fixtures, the way the editor does it: detect the page's text (pdf.js + the
+ * worker scan), lift a paragraph (font-resolver + lift.ts), change a few characters, export (applyEdits),
+ * then REOPEN the bytes and check font, size, colour (space and value), position and the pixels around.
+ */
+import { readFileSync } from 'node:fs';
+import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { applyEdits } from '@/lib/pdf/edit';
+import { LINE_HEIGHT, TEXT_PADDING, type EmbeddedFont, type TextObject } from '@/lib/pdf/editor-model';
+import { streamBytes } from '@/lib/pdf/pdf-fonts';
+import { scanPage } from '@/lib/pdf/scan-page';
+import {
+  loadFixtures,
+  type ExpectedRun,
+  type LoadedFixture,
+} from '../../../tests/fixtures/edit-text/make-fixtures';
+import {
+  diffOutside,
+  inspectPdf,
+  renderPage,
+  type Box,
+  type InspectedItem,
+} from '../../../tests/support/pdf-inspect';
+import { FONT_REGISTRY, libraryFontUrl } from './font-library';
+import { resolveFont, type FontChoice } from './font-resolver';
+import { textMeasure } from './fonts';
+import { liftRun, normalizeObject } from './lift';
+import { textRunsFromPage, type TextRun } from './text-runs';
+
+type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
+let pdfjs: PdfJs;
+let fixtures: LoadedFixture[];
+beforeAll(async () => {
+  pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  fixtures = await loadFixtures();
+}, 120_000);
+
+const cwd = () => process.cwd().replaceAll('\\', '/');
+const RTL = /[֐-ࣿ]/;
+
+/** The page's paragraphs as the editor detects them. */
+async function detect(bytes: Uint8Array, pageIndex: number) {
+  const doc = await pdfjs.getDocument({
+    data: new Uint8Array(bytes),
+    standardFontDataUrl: `${cwd()}/node_modules/pdfjs-dist/standard_fonts/`,
+  }).promise;
+  try {
+    const page = await doc.getPage(pageIndex + 1);
+    const scan = scanPage(await PDFDocument.load(bytes), pageIndex);
+    const runs = await textRunsFromPage(page, scan, async () => pdfjs.OPS);
+    return { runs, width: page.getViewport({ scale: 1 }).width };
+  } finally {
+    await doc.loadingTask.destroy();
+  }
+}
+
+/** A library face read from public/ (the editor fetches the same file). */
+function face(choice: FontChoice): EmbeddedFont | undefined {
+  if (choice.source !== 'library') return undefined;
+  const f = FONT_REGISTRY.find((entry) => entry.name === choice.family)!;
+  const file = `public/fonts/library/${libraryFontUrl(f, choice.weight, choice.italic).split('/fonts/library/')[1]}`;
+  return {
+    id: `${f.name}-${choice.weight}-${choice.italic}`,
+    name: f.name,
+    bytes: new Uint8Array(readFileSync(file)),
+    subset: true,
+    bold: choice.weight >= 600,
+    italic: choice.italic,
+    library: true,
+    weight: choice.weight,
+  };
+}
+
+let ids = 0;
+function lift(run: TextRun, runs: TextRun[], width: number, pageIndex: number) {
+  const choice = resolveFont({
+    sourceFont: run.sourceFont,
+    weight: run.weight ?? 400,
+    italic: run.italic,
+    font: run.font,
+    text: run.text,
+  });
+  return liftRun(run, {
+    ids: { cover: `c${ids}`, text: `t${ids++}` },
+    page: pageIndex,
+    background: '#ffffff',
+    choice,
+    face: face(choice),
+    pageRuns: runs,
+    pageWidth: width,
+  });
+}
+
+/**
+ * Swap two neighbouring different letters near the start: same characters, different text. The
+ * first word changes, so the new text item pdf.js reports is the one at the line's origin even
+ * when wide word spacing splits the line into one item per word.
+ */
+function swapped(text: string): string {
+  const chars = [...text];
+  for (let i = 0; i < chars.length - 1; i++)
+    if (/\S/.test(chars[i]) && /\S/.test(chars[i + 1]) && chars[i] !== chars[i + 1]) {
+      [chars[i], chars[i + 1]] = [chars[i + 1], chars[i]];
+      return chars.join('');
+    }
+  throw new Error(`Nothing to swap in ${text}`);
+}
+
+/** What the export touched: the cover, and the text box as far as its lines reach. */
+function editedBox(cover: Box, o: TextObject): Box {
+  const measure = textMeasure(o);
+  const widest = Math.max(...o.text.split('\n').map((l) => measure(l, o.size)));
+  const x0 = Math.min(cover[0], o.x) - 2;
+  const y0 = Math.min(cover[1], o.y) - 2;
+  const x1 = Math.max(cover[0] + cover[2], o.x + TEXT_PADDING * 2 + Math.min(widest, o.w)) + 2;
+  const y1 = Math.max(cover[1] + cover[3], o.y + o.h + o.size * (o.lineHeight ?? LINE_HEIGHT) * 0.2) + 2;
+  return [x0, y0, x1 - x0, y1 - y0];
+}
+
+const fontObjects = async (bytes: Uint8Array) =>
+  (await PDFDocument.load(bytes)).context
+    .enumerateIndirectObjects()
+    .filter(([, o]) => o instanceof PDFDict && o.get(PDFName.of('Type')) === PDFName.of('Font')).length;
+
+/** The fill operator the export wrote for a run's original colour, e.g. "0 1 1 0 k". */
+function fillOperator(run: ExpectedRun): string {
+  const op = { gray: 'g', rgb: 'rg', cmyk: 'k' }[run.color.space];
+  return `${run.color.values.join(' ')} ${op}`;
+}
+
+/** The content stream the export appended to a page (its last one). */
+async function addedContent(bytes: Uint8Array, pageIndex: number) {
+  const page = (await PDFDocument.load(bytes)).getPage(pageIndex);
+  const contents = page.node.Contents();
+  const last = contents && 'asArray' in contents ? contents.asArray().at(-1) : contents;
+  return new TextDecoder('latin1').decode(
+    streamBytes(page.doc.context.lookup(last ?? undefined)) ?? new Uint8Array(),
+  );
+}
+
+/** The text item the export added: one the original page does not have, nearest the expected origin. */
+async function addedItem(original: Uint8Array, out: Uint8Array, pageIndex: number, at: [number, number]) {
+  const key = (i: InspectedItem) => `${i.str}@${i.origin.join(',')}`;
+  const before = new Set((await inspectPdf(original, pageIndex + 1)).map(key));
+  return (await inspectPdf(out, pageIndex + 1))
+    .filter((i) => i.str.trim() && !before.has(key(i)))
+    .sort(
+      (a, b) =>
+        Math.hypot(a.origin[0] - at[0], a.origin[1] - at[1]) -
+        Math.hypot(b.origin[0] - at[0], b.origin[1] - at[1]),
+    )[0];
+}
+
+interface Case {
+  fixture: LoadedFixture;
+  pageIndex: number;
+  run: TextRun;
+  expected: ExpectedRun;
+  runs: TextRun[];
+  width: number;
+}
+
+/** Every upright left-to-right paragraph offered for editing, with the fixture's style table entry. */
+async function cases(filter: (c: Case) => boolean = () => true): Promise<Case[]> {
+  const out: Case[] = [];
+  for (const fixture of fixtures)
+    for (const [pageIndex, pageSpec] of fixture.pages.entries()) {
+      const { runs, width } = await detect(fixture.bytes, pageIndex);
+      for (const run of runs) {
+        if (RTL.test(run.text) || run.rotation) continue;
+        // The style table entry of the run's first line (on upright pages, user y = height - baseline).
+        const expected = fixture.runs.find(
+          (r) =>
+            r.page === pageIndex + 1 &&
+            run.text.startsWith(r.str.trim()) &&
+            (pageSpec.rotate !== 0 ||
+              (Math.abs(r.origin[0] - run.x) < 0.5 &&
+                Math.abs(pageSpec.height - r.origin[1] - run.baseline) < 0.5)),
+        );
+        if (!expected) continue;
+        const c = { fixture, pageIndex, run, expected, runs, width };
+        if (filter(c)) out.push(c);
+      }
+    }
+  return out;
+}
+
+describe('replacing existing text with the PDF’s own font (EXACT)', () => {
+  it('exports every fixture edit in the original font, size, colour space, position, with no other pixel changed', async () => {
+    const all = await cases();
+    expect(all.length).toBeGreaterThanOrEqual(30);
+    const report: string[] = [];
+    for (const { fixture, pageIndex, run, expected, runs, width } of all) {
+      const label = `${fixture.name} p${pageIndex + 1}: ${run.text}`;
+      const { cover, text } = lift(run, runs, width, pageIndex);
+      // The lifted text is the original, in the original font.
+      expect(text.fontStatus, label).toBe('exact');
+      const edited = normalizeObject({ ...text, text: swapped(text.text) }) as TextObject;
+      expect(edited.fontStatus, label).toBe('exact');
+      expect(edited.fontLabel, label).toBe(run.fontLabel);
+
+      const out = await applyEdits(fixture.bytes, [cover, edited]);
+      // Nothing new embedded: the text uses the font object already in the file.
+      expect(await fontObjects(out), label).toBe(await fontObjects(fixture.bytes));
+
+      const item = await addedItem(fixture.bytes, out, pageIndex, expected.origin);
+      expect(item, label).toBeDefined();
+      expect(edited.text.startsWith(item.str.trim()), `${label} = ${item.str}`).toBe(true);
+      expect(item.rawFontName, label).toBe(expected.baseFont);
+      expect(Math.abs(item.size - expected.size), label).toBeLessThan(0.01);
+      expect(item.fillHex, label).toBe(expected.fillHex);
+      expect(Math.abs(item.origin[0] - expected.origin[0]), `${label} x`).toBeLessThan(0.5);
+      expect(Math.abs(item.origin[1] - expected.origin[1]), `${label} baseline`).toBeLessThan(0.5);
+      expect(item.hScale, label).toBe(expected.hScale);
+      expect(item.charSpacing, label).toBeCloseTo(expected.charSpacing, 3);
+      // The colour is written in its original space with its original components.
+      expect(await addedContent(out, pageIndex), label).toContain(fillOperator(expected));
+
+      const before = await renderPage(fixture.bytes, pageIndex + 1);
+      const after = await renderPage(out, pageIndex + 1);
+      const box = editedBox([cover.x, cover.y, cover.w, cover.h], edited);
+      expect(diffOutside(before, after, box), `${label} pixels outside the edit`).toBe(0);
+      report.push(`${label} → ${item.rawFontName} ${item.size}pt ${item.fillHex}`);
+    }
+    expect(report.length).toBe(all.length);
+  }, 240_000);
+
+  it('switches to the matched or closest font for characters the subset lacks, and exports it', async () => {
+    const all = await cases((c) => c.pageIndex === 0);
+    const seen = new Map<string, string>();
+    for (const { fixture, pageIndex, run, expected, runs, width } of all) {
+      const key = `${run.sourceFont}|${run.weight}|${run.italic}`;
+      if (seen.has(key)) continue;
+      const label = `${fixture.name}: ${run.text}`;
+      const { cover, text } = lift(run, runs, width, pageIndex);
+      // Fonts with a full WinAnsi map have 'Z': Latin Extended characters are tested below.
+      if (Object.hasOwn(text.pdfFont!.glyphs!, 'Z')) continue;
+      const edited = normalizeObject({ ...text, text: `Z${text.text}` }) as TextObject;
+      seen.set(key, `${edited.fontStatus} ${edited.fontLabel}`);
+
+      const out = await applyEdits(fixture.bytes, [cover, edited]);
+      const item = await addedItem(fixture.bytes, out, pageIndex, expected.origin);
+      expect(item?.str.startsWith('Z'), label).toBe(true);
+      const family = (edited.embeddedFont?.name ?? edited.font).replaceAll(' ', '');
+      expect(item!.rawFontName, label).toContain(family);
+      expect(Math.abs(item!.size - expected.size), label).toBeLessThan(0.01);
+      expect(item!.fillHex, label).toBe(expected.fillHex);
+      expect(Math.abs(item!.origin[0] - expected.origin[0]), label).toBeLessThan(0.5);
+      expect(Math.abs(item!.origin[1] - expected.origin[1]), label).toBeLessThan(0.5);
+      const before = await renderPage(fixture.bytes, pageIndex + 1);
+      const after = await renderPage(out, pageIndex + 1);
+      expect(diffOutside(before, after, editedBox([cover.x, cover.y, cover.w, cover.h], edited)), label).toBe(
+        0,
+      );
+    }
+    // The subsets of the fixtures that lack 'Z' (Type0 Identity-H), and what they switched to.
+    expect(Object.fromEntries(seen)).toEqual({
+      'ABCDEE+Arial-BoldMT|700|false': 'matched Arimo Bold',
+      'BCDFEE+Calibri-Light|300|false': 'matched Carlito',
+      'GHIJKL+Calibri-Bold|700|false': 'matched Carlito Bold',
+      'HIJKLM+Montserrat-Bold|700|false': 'matched Montserrat Bold',
+      'DEFGHI+Arial-BoldItalicMT|700|true': 'matched Arimo Bold Italic',
+    });
+  }, 240_000);
+
+  it('uses a Latin Extended face for characters no WinAnsi font has, and says when it is only the closest', async () => {
+    const pick = async (name: string, prefix: string) =>
+      (await cases((c) => c.fixture.name === name && c.run.text.startsWith(prefix)))[0];
+    const results: Record<string, string> = {};
+    for (const [name, prefix] of [
+      ['arial-regular', 'Invoice'],
+      ['times-serif', 'Times standard'],
+      ['times-serif', 'Embedded Times'],
+      ['calibri', 'Calibri body'],
+      ['custom-subset', 'CFF outlines'],
+    ] as const) {
+      const { fixture, pageIndex, run, expected, runs, width } = await pick(name, prefix);
+      const choice = resolveFont({
+        sourceFont: run.sourceFont,
+        weight: run.weight ?? 400,
+        italic: run.italic,
+        font: run.font,
+        text: `ő${run.text}`,
+      });
+      const { cover, text } = liftRun(run, {
+        ids: { cover: 'c', text: 't' },
+        page: pageIndex,
+        background: '#ffffff',
+        choice,
+        face: face(choice),
+        pageRuns: runs,
+        pageWidth: width,
+      });
+      expect(text.fontStatus).toBe('exact');
+      const edited = normalizeObject({ ...text, text: `ő${text.text}` }) as TextObject;
+      results[`${name}: ${prefix}`] = `${edited.fontStatus} ${edited.fontLabel}`;
+      const out = await applyEdits(fixture.bytes, [cover, edited]);
+      const item = await addedItem(fixture.bytes, out, pageIndex, expected.origin);
+      expect(item?.str.startsWith('ő')).toBe(true);
+      expect(item?.rawFontName).toContain(edited.embeddedFont!.name.replaceAll(' ', ''));
+      expect(item!.fillHex).toBe(expected.fillHex);
+      expect(Math.abs(item!.origin[1] - expected.origin[1])).toBeLessThan(0.5);
+    }
+    expect(results).toEqual({
+      'arial-regular: Invoice': 'matched Arimo',
+      'times-serif: Times standard': 'matched Tinos',
+      'times-serif: Embedded Times': 'matched Tinos',
+      // Carlito has Latin-1 only (Reserved Font Name, not subset): the closest font with ő is disclosed.
+      'calibri: Calibri body': 'fallback Noto Sans',
+      'custom-subset: CFF outlines': 'fallback Source Sans 3',
+    });
+  }, 240_000);
+
+  it('never writes right-to-left text with the original codes', async () => {
+    const fixture = fixtures.find((f) => f.name === 'arabic')!;
+    const { runs, width } = await detect(fixture.bytes, 0);
+    const arabic = runs.filter((r) => RTL.test(r.text));
+    expect(arabic.length).toBeGreaterThan(0);
+    for (const run of arabic) {
+      const { text } = lift(run, runs, width, 0);
+      expect(text.fontStatus, run.text).not.toBe('exact');
+      expect(text.pdfFont?.glyphs, run.text).toBeDefined();
+    }
+  });
+});

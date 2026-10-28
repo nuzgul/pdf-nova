@@ -1,0 +1,489 @@
+import type { PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import type { TextItem, TextStyle } from 'pdfjs-dist/types/src/display/api';
+import type { RemovalTarget, TextFill, TextRemoval } from '@/lib/pdf/editor-model';
+import { toVisualTopLeft } from '@/lib/pdf/geometry';
+import { fileBytes, PdfTaskError, runPdfTask } from '@/lib/pdf/client';
+import { parseFontName, type ParsedFontName } from '@/lib/pdf/font-names';
+import { reusableGlyphs, type PdfFontDescriptor } from '@/lib/pdf/pdf-fonts';
+import { loadPdfJs, openPdf } from '@/lib/pdf/render';
+import { KEPT, onTarget } from '@/lib/pdf/remove-text';
+import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
+import en from '@/i18n/messages/en/workspaces/editor';
+import { standardFamily } from './font-resolver';
+import { saneMetrics, toParagraphs, type TextParagraph, type TextSegment } from './paragraphs';
+
+/**
+ * An editable paragraph of existing page text, in visual page points (top-left origin), with what saving a
+ * replacement will do to the original (removed from the page content, or covered).
+ */
+export type TextRun = TextParagraph & { removal?: TextRemoval };
+
+type PdfJsOps = Awaited<ReturnType<typeof loadPdfJs>>['OPS'];
+
+// ---------------------------------------------------------------------------
+// The page's own text shows, read in the engine worker (scan-page.ts)
+// ---------------------------------------------------------------------------
+
+/** Larger files are not scanned: detection uses pdf.js alone (exact fonts and colour spaces unknown). */
+const MAX_SCAN_BYTES = 60 * 1024 * 1024;
+const tokens = new WeakMap<Blob, string>();
+const loaded = new Set<string>();
+
+/**
+ * Run a document task in the engine worker. The bytes go once per document (a fresh copy, transferred);
+ * when the worker no longer has them (it was restarted) it answers NEED_BYTES and they are sent again.
+ */
+async function withDocument<T>(file: Blob, run: (token: string, bytes: Uint8Array | null) => Promise<T>) {
+  let token = tokens.get(file);
+  if (!token) tokens.set(file, (token = crypto.randomUUID()));
+  if (loaded.has(token)) {
+    try {
+      return await run(token, null);
+    } catch (err) {
+      if (!(err instanceof PdfTaskError && err.code === 'NEED_BYTES')) throw err;
+    }
+  }
+  loaded.add(token);
+  return run(token, await fileBytes(file));
+}
+
+/** Text shows, fonts and colours of one page, or null when the file cannot be scanned. */
+async function scanPageStyles(file: Blob, pageIndex: number): Promise<PageScan | null> {
+  if (file.size > MAX_SCAN_BYTES) return null;
+  try {
+    return await withDocument(file, (token, bytes) => runPdfTask('scanPageText', token, pageIndex, bytes));
+  } catch {
+    return null;
+  }
+}
+
+/** The document's font resources (resource dictionaries only), for the "Document fonts" list. */
+export async function loadDocumentFonts(file: Blob): Promise<DocumentFont[]> {
+  if (file.size > MAX_SCAN_BYTES) return [];
+  try {
+    return await withDocument(file, (token, bytes) => runPdfTask('documentFonts', token, bytes));
+  } catch {
+    return [];
+  }
+}
+
+/** Free the worker's copy of a document (every document without an argument). */
+export function releaseScans(file?: Blob): void {
+  const token = file && tokens.get(file);
+  if (file ? !token || !loaded.has(token) : !loaded.size) return;
+  if (token) loaded.delete(token);
+  else loaded.clear();
+  runPdfTask('releaseDoc', token || undefined).catch(() => {
+    /* The worker is gone, and its documents with it. */
+  });
+}
+
+if (typeof window !== 'undefined') window.addEventListener('pdf-nova-document-closed', () => releaseScans());
+
+// ---------------------------------------------------------------------------
+// Detection
+// ---------------------------------------------------------------------------
+
+/**
+ * Text on a page (as the reader sees it, at any angle), grouped into paragraphs
+ * so "Edit text" replaces a whole paragraph at once (see paragraphs.ts).
+ * Mirrored and skewed text is skipped: it cannot be replaced faithfully.
+ */
+export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextRun[]> {
+  const r = await openPdf(file);
+  if (!r.ok) return [];
+  const [page, scan] = await Promise.all([r.doc.getPage(pageIndex + 1), scanPageStyles(file, pageIndex)]);
+  return textRunsFromPage(page, scan, async () => (await loadPdfJs()).OPS);
+}
+
+/**
+ * pdf.js text items joined with the page scan: each item takes the style of the show whose glyph starts
+ * where the item starts. pdf.js's operator list is read only for items the scan cannot explain (no scan,
+ * an unmatched item, or a colour in a special colour space).
+ */
+export async function textRunsFromPage(
+  page: PDFPageProxy,
+  scan: PageScan | null,
+  ops: () => Promise<PdfJsOps>,
+): Promise<TextRun[]> {
+  return toParagraphs(await textSegmentsFromPage(page, scan, ops))
+    .filter((p) => p.text && p.w > 0)
+    .map((p) => ({ ...p, removal: removalOf(p, scan) }));
+}
+
+/**
+ * Whether saving a replacement can remove the paragraph's original glyphs from the page content: every show
+ * with a glyph on its lines must be one remove-text.ts can rewrite. The export decides again on the real file
+ * and reports any paragraph it had to cover after all.
+ */
+function removalOf(p: TextParagraph, scan: PageScan | null): TextRemoval {
+  const target: RemovalTarget = {
+    x: p.x,
+    y: p.y,
+    w: p.w,
+    h: p.h,
+    ...(p.rotation ? { rotation: p.rotation } : {}),
+    size: p.size,
+    lines: p.lines.map(({ x, baseline, w }) => ({ x, baseline, w })),
+  };
+  if (!scan || scan.truncated) return { method: 'cover', reason: scan ? KEPT.page : KEPT.noScan, target };
+  let found = false;
+  for (const s of scan.shows)
+    for (let k = 0; k + 1 < s.points.length; k += 2) {
+      const v = toVisualTopLeft(scan.box, s.points[k], s.points[k + 1]);
+      if (!onTarget(target, v.x, v.y)) continue;
+      if (s.removeIssue) return { method: 'cover', reason: s.removeIssue, target };
+      found = true;
+    }
+  return found ? { method: 'content', target } : { method: 'cover', reason: KEPT.notFound, target };
+}
+
+/** The styled pieces textRunsFromPage groups (one per pdf.js text item). */
+export async function textSegmentsFromPage(
+  page: PDFPageProxy,
+  scan: PageScan | null,
+  ops: () => Promise<PdfJsOps>,
+): Promise<TextSegment[]> {
+  const viewport = page.getViewport({ scale: 1 });
+  const content = await page.getTextContent();
+  const find = scan ? showFinder(scan) : null;
+  let legacy: Promise<LegacyMatcher> | undefined;
+  const legacyPaint = async (item: TextItem) => {
+    legacy ??= Promise.all([page.getOperatorList(), ops()])
+      .then(([list, OPS]) => legacyMatcher(list, OPS))
+      .catch(() => () => undefined);
+    return (await legacy)(item.fontName, item.str);
+  };
+
+  const segments: TextSegment[] = [];
+  for (const it of content.items) {
+    if (!('str' in it) || !it.str.trim()) continue;
+    // Text matrix in viewport space (y down): [a b c d e f]. Upright text has a negative determinant there.
+    const [a, b, c, d, e, f] = pdfjsTransform(viewport.transform, it.transform);
+    const det = a * d - b * c;
+    const skew = Math.abs(a * c + b * d);
+    if (!(det < 0) || skew > 0.01 * Math.abs(det)) continue;
+    // Clockwise angle of the baseline as the reader sees it.
+    const angle = (Math.atan2(b, a) * 180) / Math.PI;
+    const rotation = Math.abs(angle) < 0.01 ? 0 : (angle + 360) % 360;
+    const fontData = page.commonObjs.has(it.fontName) ? page.commonObjs.get(it.fontName) : null;
+    const pdfjsName = String(fontData?.name ?? '');
+    const show = find?.(it.transform[4], it.transform[5], pdfjsName);
+    const descriptor = show?.font ? scan!.fonts[show.font] : undefined;
+    const paint = show?.fill.hex ? undefined : await legacyPaint(it);
+    const renderMode = show?.renderMode ?? paint?.renderMode ?? 0;
+    // Invisible (OCR) and clip-only text is not offered for editing.
+    if (renderMode === 3 || renderMode === 7) continue;
+    segments.push(
+      segmentOf(
+        it,
+        content.styles[it.fontName],
+        { x: e, baseline: f, size: Math.hypot(c, d), rotation },
+        viewport.scale,
+        {
+          show,
+          descriptor,
+          paint,
+          pdfjsName,
+          flags: { bold: !!fontData?.bold, black: !!fontData?.black, italic: !!fontData?.italic },
+        },
+      ),
+    );
+  }
+  // Do not clean up a page concurrently used by the editor canvas.
+  return segments;
+}
+
+interface Evidence {
+  show?: ScannedShow;
+  descriptor?: PdfFontDescriptor;
+  paint?: Paint;
+  pdfjsName: string;
+  /** pdf.js flags, set for non-embedded fonts. */
+  flags: { bold: boolean; black: boolean; italic: boolean };
+}
+
+function segmentOf(
+  it: TextItem,
+  style: TextStyle | undefined,
+  at: { x: number; baseline: number; size: number; rotation: number },
+  scale: number,
+  { show, descriptor, paint, pdfjsName, flags }: Evidence,
+): TextSegment {
+  const name: ParsedFontName = descriptor?.baseFont ?? parseFontName(pdfjsName || style?.fontFamily || '');
+  const sourceFont = descriptor?.baseFont.raw || pdfjsName || style?.fontFamily || 'Unknown font';
+  const flagged = flags.black ? 900 : flags.bold ? 700 : 400;
+  const weight =
+    descriptor?.weight ?? (name.opaque ? flagged : Math.max(name.weight, flagged > 400 ? flagged : 0));
+  const italic = descriptor?.italic ?? (name.italic || flags.italic);
+  const fontLabel = name.opaque ? (descriptor?.fontFamily ?? name.display) : name.display;
+  const family = standardFamily(
+    `${name.family} ${descriptor?.fontFamily ?? ''}`,
+    descriptor,
+    style?.fontFamily,
+  );
+  const fill: TextFill | undefined = show?.fill.hex
+    ? { space: show.fill.space, comps: show.fill.comps, ...(show.fill.name ? { name: show.fill.name } : {}) }
+    : undefined;
+  // The font itself is resolved when the text is lifted (font-resolver.ts), which discloses any fallback.
+  const warnings = [
+    !show?.fill.hex && !paint
+      ? en.styleWarnings.colorUnmatched
+      : show && !show.fill.hex
+        ? en.styleWarnings.colorSpace
+        : undefined,
+  ].filter(Boolean);
+  const [ascent, descent] = metricsOf(descriptor, style);
+  return {
+    text: it.str,
+    x: at.x,
+    baseline: at.baseline,
+    w: it.width * scale,
+    size: at.size,
+    font: family,
+    bold: weight >= 600,
+    italic,
+    weight,
+    fontLabel,
+    color: show?.fill.hex ?? paint?.color ?? '#000000',
+    fill,
+    alpha: show?.alpha,
+    sourceFont,
+    letterSpacing: show ? show.charSpacing : (paint?.charSpacing ?? 0),
+    wordSpacing: show ? show.wordSpacing : (paint?.wordSpacing ?? 0),
+    hScale: show?.hScale ?? paint?.hScale ?? 100,
+    renderMode: show?.renderMode ?? paint?.renderMode ?? 0,
+    pdfFont:
+      show?.font && show.resource && descriptor
+        ? {
+            descriptorId: show.font,
+            resourceName: show.resource,
+            objectRef: descriptor.ref,
+            path: show.path,
+            label: fontLabel,
+            glyphs: glyphsOf(descriptor),
+            pdfjsFont: it.fontName,
+            pdfjsName: pdfjsName || undefined,
+          }
+        : undefined,
+    dir: it.dir === 'rtl' ? 'rtl' : 'ltr',
+    ...(at.rotation ? { rotation: at.rotation } : {}),
+    ...(ascent !== undefined ? { ascent, descent } : {}),
+    styleWarning: warnings.length ? warnings.join(' ') : undefined,
+  };
+}
+
+const glyphTables = new WeakMap<PdfFontDescriptor, Record<string, readonly [number, number]> | undefined>();
+/**
+ * What new text can be written with in a font of the page (shared by every run in that font). Only fonts
+ * referenced indirectly qualify: the export finds the font again by its object reference.
+ */
+function glyphsOf(d: PdfFontDescriptor) {
+  if (!glyphTables.has(d)) {
+    const glyphs = d.ref ? reusableGlyphs(d) : null;
+    glyphTables.set(d, glyphs?.size ? Object.fromEntries(glyphs) : undefined);
+  }
+  return glyphTables.get(d);
+}
+
+/** Ascent/descent as multiples of the size: the font descriptor's, else pdf.js's. */
+function metricsOf(d: PdfFontDescriptor | undefined, style: TextStyle | undefined): [number?, number?] {
+  if (d && d.subtype !== 'Type3' && saneMetrics(d.ascent / 1000, d.descent / 1000))
+    return [d.ascent / 1000, d.descent / 1000];
+  if (style && saneMetrics(style.ascent, style.descent)) return [style.ascent, style.descent];
+  return [];
+}
+
+const fontKey = (name: string) =>
+  name
+    .replace(/^[A-Z]{6}\+/, '')
+    .replace(/[^a-z0-9]/gi, '')
+    .toLowerCase();
+
+/**
+ * Finds the show a pdf.js item belongs to: a glyph origin within 0.5 pt (user space) of the item's
+ * origin, preferring the same font. Works for merged Tj, split TJ and right-to-left items alike,
+ * because it compares positions rather than text.
+ */
+function showFinder(scan: PageScan) {
+  const TOL = 0.5;
+  const cells = new Map<string, number[]>();
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const owner: number[] = [];
+  const cell = (x: number, y: number) => `${Math.round(x)}:${Math.round(y)}`;
+  scan.shows.forEach((s, i) => {
+    for (let k = 0; k + 1 < s.points.length; k += 2) {
+      const key = cell(s.points[k], s.points[k + 1]);
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key)!.push(xs.length);
+      xs.push(s.points[k]);
+      ys.push(s.points[k + 1]);
+      owner.push(i);
+    }
+  });
+  const names = scan.shows.map((s) => (s.font ? fontKey(scan.fonts[s.font]?.baseFont.raw ?? '') : ''));
+  return (x: number, y: number, fontName: string): ScannedShow | undefined => {
+    const want = fontKey(fontName);
+    let best = -1;
+    let bestScore = Infinity;
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (const p of cells.get(cell(x + dx, y + dy)) ?? []) {
+          const distance = Math.hypot(xs[p] - x, ys[p] - y);
+          if (distance > TOL) continue;
+          const score = distance + (want && names[owner[p]] !== want ? 10 : 0);
+          if (score < bestScore || (score === bestScore && owner[p] < owner[best])) {
+            best = p;
+            bestScore = score;
+          }
+        }
+    return best >= 0 ? scan.shows[owner[best]] : undefined;
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Fallback: pdf.js's operator list (no scan, or items the scan cannot explain)
+// ---------------------------------------------------------------------------
+
+interface Paint {
+  font: string;
+  color: string;
+  charSpacing: number;
+  wordSpacing: number;
+  hScale: number;
+  renderMode: number;
+  compact: string;
+  rest: string;
+}
+type LegacyMatcher = (fontName: string, str: string) => Paint | undefined;
+
+const toHex = (c: unknown) =>
+  typeof c === 'string'
+    ? c.toLowerCase()
+    : `#${Array.from(c as ArrayLike<number>, (v) => v.toString(16).padStart(2, '0')).join('')}`;
+
+/**
+ * Text shows from pdf.js's operator list with their state, matched to items by font and text: the next
+ * show containing the item's text, else one with all its characters, else one with its first four.
+ * ponytail: text heuristic, used only without the worker scan (files over 60 MB, encrypted or unreadable).
+ */
+function legacyMatcher(operators: { fnArray: number[]; argsArray: unknown[] }, OPS: PdfJsOps): LegacyMatcher {
+  const paints: Paint[] = [];
+  type State = Omit<Paint, 'compact' | 'rest'>;
+  let state: State = {
+    font: '',
+    color: '#000000',
+    charSpacing: 0,
+    wordSpacing: 0,
+    hScale: 100,
+    renderMode: 0,
+  };
+  const stack: State[] = [];
+  operators.fnArray.forEach((fn, i) => {
+    const args = (operators.argsArray[i] ?? []) as unknown[];
+    switch (fn) {
+      case OPS.save:
+      case OPS.paintFormXObjectBegin:
+        stack.push({ ...state });
+        break;
+      case OPS.restore:
+      case OPS.paintFormXObjectEnd:
+        state = stack.pop() ?? state;
+        break;
+      case OPS.setFont:
+        state.font = String(args[0]);
+        break;
+      case OPS.setCharSpacing:
+        state.charSpacing = Number(args[0]) || 0;
+        break;
+      case OPS.setWordSpacing:
+        state.wordSpacing = Number(args[0]) || 0;
+        break;
+      case OPS.setHScale:
+        state.hScale = Number(args[0]) || 100;
+        break;
+      case OPS.setTextRenderingMode:
+        state.renderMode = Number(args[0]) || 0;
+        break;
+      case OPS.setFillRGBColor:
+        state.color = args[0] ? toHex(args[0]) : '#000000';
+        break;
+      case OPS.showText:
+      case OPS.showSpacedText:
+      case OPS.nextLineShowText:
+      case OPS.nextLineSetSpacingShowText: {
+        const glyphs = (args[fn === OPS.nextLineSetSpacingShowText ? 2 : 0] ?? []) as unknown[];
+        const text = glyphs
+          .map((g) => (g && typeof g === 'object' ? ((g as { unicode?: string }).unicode ?? '') : ''))
+          .join('')
+          .normalize('NFKC')
+          .replace(/\s/g, '');
+        paints.push({ ...state, compact: text, rest: text });
+      }
+    }
+  });
+  let cursor = 0;
+  return (fontName, str) => {
+    const want = str.normalize('NFKC').replace(/\s/g, '');
+    let at = paints.findIndex((p, i) => i >= cursor && p.font === fontName && p.rest.includes(want));
+    if (at >= 0) {
+      const p = paints[at];
+      p.rest = p.rest.slice(p.rest.indexOf(want) + want.length);
+      cursor = p.rest ? at : at + 1;
+      return p;
+    }
+    // pdf.js reorders right-to-left text and merges neighbouring shows into one item.
+    for (const chars of [[...want], [...want].slice(0, 4)]) {
+      at = paints.findIndex((p) => p.font === fontName && chars.every((ch) => p.compact.includes(ch)));
+      if (at >= 0) return paints[at];
+    }
+    return undefined;
+  };
+}
+
+/** Existing text of visited pages, for one file (the editor's per-page cache). */
+export interface RunCache {
+  file: Blob | null;
+  pages: Map<number, TextRun[]>;
+}
+
+/** Store a page's runs, keeping only the pages listed in `recent` (the pages used last, any order). */
+export function rememberRuns(
+  cache: RunCache,
+  file: Blob,
+  page: number,
+  runs: TextRun[],
+  recent: readonly number[],
+): RunCache {
+  const pages = new Map(cache.file === file ? cache.pages : []);
+  pages.set(page, runs);
+  for (const key of pages.keys()) if (key !== page && !recent.includes(key)) pages.delete(key);
+  return { file, pages };
+}
+
+/** Distinct colours of the text read so far, most used first, for the colour picker. */
+export function documentPalette(pages: Iterable<readonly TextRun[]>, max = 12): string[] {
+  const use = new Map<string, number>();
+  for (const runs of pages)
+    for (const run of runs) {
+      const color = run.color.toLowerCase();
+      use.set(color, (use.get(color) ?? 0) + run.text.length);
+    }
+  return [...use]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, max)
+    .map(([color]) => color);
+}
+
+/** Multiply pdf.js transforms (viewport · text matrix). */
+function pdfjsTransform(m1: number[], m2: number[]): number[] {
+  return [
+    m1[0] * m2[0] + m1[2] * m2[1],
+    m1[1] * m2[0] + m1[3] * m2[1],
+    m1[0] * m2[2] + m1[2] * m2[3],
+    m1[1] * m2[2] + m1[3] * m2[3],
+    m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+    m1[1] * m2[4] + m1[3] * m2[5] + m1[5],
+  ];
+}
