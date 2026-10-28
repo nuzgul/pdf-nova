@@ -2300,6 +2300,12 @@ Decisions asked and answered: erase guest tickets on account deletion (verified 
 keep Pro during past_due retries; partly refunded Lifetime keeps Pro. Live `29c259a`; status table in
 docs/APP_AUDIT_REPORT.md §17.
 
+## 2026-10-28 — Android app usage statistics on the privacy page
+
+> "Approve both" (Android chat: update the privacy page and Play Data safety, then turn the app's analytics on).
+
+Website side: `/privacy` (6 languages) discloses the Android app's anonymous usage counts (opt-out in Settings,
+3-month retention, legitimate interests). Live `d9313a5`.
 ## 2026-10-28 — AdSense "Action requise" e-mail
 
 > "check mail i just got about adsense and check adsense page got message erreur didnt get change to read it"
