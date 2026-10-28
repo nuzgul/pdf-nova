@@ -16,7 +16,7 @@ export interface SeoPage {
 }
 
 /** Legal pages: shown read-only (their text needs the owner's approval and ships with a deploy). */
-export const LEGAL_PATHS = ['/privacy', '/terms', '/delete-account'];
+export const LEGAL_PATHS = ['/about', '/contact', '/privacy', '/terms', '/delete-account'];
 
 /** Same defaults as each page's generateMetadata (home, tools, pricing, blog, tool pages). */
 export async function seoPages(locale: Locale): Promise<SeoPage[]> {

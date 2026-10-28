@@ -119,6 +119,19 @@ describe('safe Markdown', () => {
     expect(html('[Merge](/merge-pdf)')).toContain('href="/merge-pdf"');
   });
 
+  it('renders site-path images on their own line, nothing else', () => {
+    const out = html('![Merge page](/blog/a/start.webp "The tool")');
+    expect(out).toMatch(/^<figure><img src="\/blog\/a\/start.webp" alt="Merge page"[^>]*>/);
+    expect(out).toContain('<figcaption class="mt-2 text-center text-body-sm">The tool</figcaption>');
+    for (const bad of [
+      '![x](https://evil.test/a.png)',
+      '![x](//evil.test/a.png)',
+      '![x](javascript:alert(1))',
+      'text ![x](/a.png)',
+    ])
+      expect(html(bad), bad).not.toContain('<img');
+  });
+
   it('never renders HTML, scripts or unsafe link targets', () => {
     const out = html(
       '<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n[x](javascript:void0) [y](data:text/html,hi) [z](//evil.test) [w](http://plain.test)',

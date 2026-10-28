@@ -35,6 +35,8 @@ describe('deployment sitemap and metadata', () => {
       '/',
       '/tools',
       '/pricing',
+      '/about',
+      '/contact',
       '/privacy',
       '/terms',
       '/delete-account',

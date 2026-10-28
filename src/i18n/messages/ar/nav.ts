@@ -70,6 +70,8 @@ const nav: DeepPartial<Messages['nav']> = {
     privacyPolicy: 'سياسة الخصوصية',
     termsOfUse: 'شروط الاستخدام',
     deleteAccount: 'حذف الحساب',
+    about: 'من نحن',
+    contact: 'اتصل بنا',
   },
   // Primary
   primary: 'التنقل الرئيسي',

@@ -41,6 +41,8 @@ const nav = {
     privacyPolicy: 'Privacy Policy',
     termsOfUse: 'Terms of Use',
     deleteAccount: 'Delete account',
+    about: 'About',
+    contact: 'Contact',
   },
   /** aria-label of the header's main navigation. */
   primary: 'Primary',

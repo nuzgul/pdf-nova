@@ -2299,3 +2299,13 @@ nodemailer/zod (npm audit), audit fixes I1, L1, L2, N1, N2, N4 and a provider ti
 Decisions asked and answered: erase guest tickets on account deletion (verified email); daily backups (keep 7);
 keep Pro during past_due retries; partly refunded Lifetime keeps Pro. Live `29c259a`; status table in
 docs/APP_AUDIT_REPORT.md §17.
+
+## 2026-10-28 — AdSense "Action requise" e-mail
+
+> "check mail i just got about adsense and check adsense page got message erreur didnt get change to read it"
+> then "Yes, plan content", "Yes, start step 1" and "do all the steps and in articles add images and do whatever u
+> recommand , dont wait my approuvel"
+
+AdSense (pdf-nova.com, pub-5253905403745879) is "Examen requis" with no stated reason; the likely cause is thin
+content (empty blog, no About/Contact page). Owner decisions: About says "Hanoon LABS, France"; Contact shows
+contact@ + the support form; guides in English then French. Plan and status: docs/adsense/CONTENT_PLAN.md.

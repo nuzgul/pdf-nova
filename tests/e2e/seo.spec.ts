@@ -6,7 +6,16 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 loadEnvConfig(process.cwd(), false);
 
 const BOT = 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)';
-const PUBLIC_PAGES = ['/', '/tools', '/pricing', '/privacy', '/terms', '/delete-account'];
+const PUBLIC_PAGES = [
+  '/',
+  '/tools',
+  '/pricing',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/terms',
+  '/delete-account',
+];
 const PRIVATE_PAGES = [
   '/dashboard',
   '/files',

@@ -19,6 +19,8 @@ const STATIC_ROUTES: PublicRoute[] = [
   { path: '/', priority: 1, changeFrequency: 'weekly' },
   { path: '/tools', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/pricing', priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/about', priority: 0.5, changeFrequency: 'yearly' },
+  { path: '/contact', priority: 0.4, changeFrequency: 'yearly' },
   { path: '/privacy', priority: 0.4, changeFrequency: 'yearly' },
   { path: '/terms', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/delete-account', priority: 0.2, changeFrequency: 'yearly' },

@@ -37,6 +37,20 @@ export async function SiteFooter() {
               <Link href="/blog" prefetch="intent" className="font-medium text-on-surface hover:text-primary">
                 {m.nav.items.blog}
               </Link>
+              <Link
+                href="/about"
+                prefetch="intent"
+                className="font-medium text-on-surface hover:text-primary"
+              >
+                {m.nav.items.about}
+              </Link>
+              <Link
+                href="/contact"
+                prefetch="intent"
+                className="font-medium text-on-surface hover:text-primary"
+              >
+                {m.nav.items.contact}
+              </Link>
               <a className="hover:text-on-surface" href={websiteMailto(siteConfig.contactEmail, 'Question')}>
                 {f.contact}: {siteConfig.contactEmail}
               </a>
