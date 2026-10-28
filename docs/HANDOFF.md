@@ -1,5 +1,18 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-10-28 (Paris): PRIVACY — Android app usage statistics disclosed — LIVE (`d9313a5`, tag `deploy-20261028-205647`)
+
+Owner approved ("Approve both", Android chat): disclose the Android app's anonymous usage counters before the app turns
+them on (`PDFNOVA_ANALYTICS=true`, Worker `POST /v1/events`, Workers Analytics Engine ~3 months). `/privacy` in all 6
+languages: new "Android app usage statistics" paragraph under Technical data and logs (opt-out in app Settings →
+"Share anonymous usage statistics", nothing in Offline mode, no identifiers/IP/document data), retention "Android app
+usage counts: up to 3 months", legitimate-interests basis next to the website statistics; `LEGAL_UPDATED` = 28 Oct
+2026 (shown on all legal pages). Only this change on top of the previous live `29c259a`.
+Tests: typecheck/lint clean, unit 1202 pass, build OK. Deployed with `scripts/deploy.sh privacy-android-stats`
+(backups `before-privacy-android-stats-20261028-205647`: image, code tgz, auth DB in /root); live checks passed,
+health revision `d9313a5`, `/privacy` + `/{fr,es,de,it,ar}/privacy` 200 with the new text. The Android chat now turns
+the app's analytics on (Play Data safety is its side).
+
 ## ▶ 2026-10-26 (Paris): AUDIT ROUND 2 ("fix everything else") — LIVE (`29c259a`, tag `deploy-20261026-014451`)
 
 Owner: "after this task, fix everything else". Full status table: **docs/APP_AUDIT_REPORT.md §17**. Owner decisions: erase

@@ -2299,3 +2299,10 @@ nodemailer/zod (npm audit), audit fixes I1, L1, L2, N1, N2, N4 and a provider ti
 Decisions asked and answered: erase guest tickets on account deletion (verified email); daily backups (keep 7);
 keep Pro during past_due retries; partly refunded Lifetime keeps Pro. Live `29c259a`; status table in
 docs/APP_AUDIT_REPORT.md §17.
+
+## 2026-10-28 — Android app usage statistics on the privacy page
+
+> "Approve both" (Android chat: update the privacy page and Play Data safety, then turn the app's analytics on).
+
+Website side: `/privacy` (6 languages) discloses the Android app's anonymous usage counts (opt-out in Settings,
+3-month retention, legitimate interests). Live `d9313a5`.
