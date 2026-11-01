@@ -1,5 +1,22 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-01 (Paris): LEGAL TRANSLATIONS REVIEWED + APP LABELS ALIGNED — LIVE (`db3f8ce`, tag `deploy-20261101-154414`)
+
+Owner: "finish it next step" (the review left open on 2026-10-17). App menu names quoted in privacy/terms/delete-account
+now match the Android app's own strings (`C:\claudepp-pdf-nova\lib\l10npp_*.arb`): EN "Save for reuse" was
+wrong — the app's signature toggle is "Save to Vault" (`signSaveToVault`, off by default); fr Réglages (app wording,
+Android system settings stay "Paramètres"), ad-privacy and "Delete vault from server" labels in fr/es/de/it.
+A per-language accuracy review (5 reviewers, sentence by sentence) found no meaning errors; fixed: missing space
+around "Google AdSense" in fr/es/it/de (rendered "AdSensesous" since 17 Oct), ar ads bullet ("never receive" your
+documents), fr pronoun. Still AI translations: a human/lawyer review stays optional. Website button labels (Close
+Document, Manage billing) already matched src/i18n/messages. Tests: typecheck clean, seo+i18n unit 39 pass, build OK,
+e2e i18n+seo 13/14 (known i18n.spec:48). Live checked: 11 legal URLs 200, lang/dir, 7 hreflang, fixes present.
+Deploy note: the first `scripts/deploy.sh` run stopped at "Stale files" listing every file (local archive list came
+back empty once; rerun was clean) — nothing changed on the server; it left an extra rollback tag
+`before-legal-labels-20261101-154249` (same image) that used one of the 3 kept slots.
+
+**Next:** nothing required. Optional: native-speaker/lawyer read of the 5 translations.
+
 ## ▶ 2026-10-28 (Paris): ADSENSE CONTENT — LIVE (`93261bd`, tag `deploy-20261028-212707`)
 
 AdSense (pub-5253905403745879, account hanoonlabs@gmail.com, opens at `/adsense/u/2/` in Chrome) e-mailed "Action
