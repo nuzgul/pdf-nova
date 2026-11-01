@@ -78,7 +78,7 @@ export function assertSameOrigin(request: Request): void {
   const origin = request.headers.get('origin');
   if (
     !origin ||
-    !trustedOriginsFor(status.settings, request).includes(origin) ||
+    !trustedOriginsFor(status.settings, request, true).includes(origin) ||
     refererOutsideApp(request.headers.get('referer'), status.settings)
   ) {
     recordSecurityEvent('origin_rejected');

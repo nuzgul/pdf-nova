@@ -6,10 +6,10 @@
 | Check | Problem when |
 | --- | --- |
 | Website pdf-nova.com | `https://pdf-nova.com/api/health` does not answer `status: ok` within 20 s |
-| App container | `http://127.0.0.1:3107/api/health` does not answer (shows the container state) |
+| App container | `http://127.0.0.1:3107/api/health` does not answer (shows the container state). When Docker reports the container `unhealthy`, the watchdog also restarts it (since 2026-10-26) and says so in the mail |
 | Conversion server | the Gotenberg container is not `healthy` (Word/Excel/PowerPoint/HTML → PDF) |
 | Server disk space | `/` is 85 % full or more |
-| Backups | the last `pdf-nova-backup@weekly/monthly` run failed, or the newest weekly backup is 8+ days old |
+| Backups | the last `pdf-nova-backup@daily/weekly/monthly` run failed, the newest daily backup is 2+ days old, or the newest weekly backup is 8+ days old |
 | PDF tools | in the last hour a tool failed in at least half of 5+ runs, with failures from 3+ different visitors (analytics `tool_run`) |
 | Payments (Stripe) | a Stripe webhook event still failed in the last 24 h, a delivery is stuck in "processing" > 15 min, or the last daily Stripe check (`billing_reconcile`) had errors (since 2026-10-19) |
 

@@ -175,6 +175,11 @@ const account = {
       title: 'Sign out',
       body: 'Ends the session in this browser only.',
     },
+    exportData: {
+      title: 'Download my data',
+      body: 'A copy of what we store about you as a JSON file: profile, sign-in methods, sessions, billing, support tickets and usage. Passwords and secrets are never included.',
+      button: 'Download my data',
+    },
   },
 };
 

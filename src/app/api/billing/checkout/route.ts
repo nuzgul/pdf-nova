@@ -1,11 +1,12 @@
 import { absoluteUrl } from '@/config/site';
 import { isLocale, localizePath } from '@/i18n/config';
+import { readLimitedJson } from '@/services/api/body';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
 import { getAppDatabase } from '@/services/auth/instance';
 import { readSession } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
-import { isProductKey, PRODUCTS, priceMatches } from '@/services/billing/catalog';
+import { checkoutConsent, isProductKey, PRODUCTS, priceMatches } from '@/services/billing/catalog';
 import { planSources } from '@/services/billing/entitlements';
 import { billingEnv, billingMode, getStripe, isBillingConfigured } from '@/services/billing';
 import { customerForUser, linkCustomer } from '@/services/billing/sync';
@@ -24,12 +25,10 @@ export const POST = apiRoute('billing', async (request: Request) => {
   assertSameOrigin(request);
   const stripe = getStripe();
   if (!stripe || !isBillingConfigured()) throw new ApiError('NOT_CONFIGURED', 'api.billingNotConfigured');
-  let body: { product?: unknown; locale?: unknown };
-  try {
-    body = await request.json();
-  } catch {
-    throw new ApiError('BAD_REQUEST', 'api.expectedJson');
-  }
+  const body = ((await readLimitedJson(request, 16 * 1024, 'api.requestTooLarge')) ?? {}) as {
+    product?: unknown;
+    locale?: unknown;
+  };
   if (!isProductKey(body.product)) throw new ApiError('BAD_REQUEST', 'api.billingNotConfigured');
   const product = PRODUCTS[body.product];
   const priceId = billingEnv().prices[product.priceEnv];
@@ -85,6 +84,17 @@ export const POST = apiRoute('billing', async (request: Request) => {
         ? { subscription_data: { metadata } }
         : { payment_intent_data: { metadata }, invoice_creation: { enabled: true } }),
       allow_promotion_codes: true,
+      // Required checkbox; Stripe refuses the session unless the Terms URL is set in Settings → Public details.
+      consent_collection: { terms_of_service: 'required' },
+      custom_text: {
+        terms_of_service_acceptance: {
+          message: checkoutConsent(
+            product,
+            locale,
+            absoluteUrl(`${localizePath(locale, '/terms')}#web-purchases`),
+          ),
+        },
+      },
       ...(tax
         ? { automatic_tax: { enabled: true }, customer_update: { address: 'auto', name: 'auto' } }
         : {}),

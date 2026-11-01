@@ -1,6 +1,7 @@
 import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
 import { ApiError } from '@/services/api/errors';
+import { readLimitedBytes } from '@/services/api/body';
 import { assertRateLimit, clientAddress, clientIp } from '@/services/api/rate-limit';
 import { getAppDatabase, getAuthStatus } from '@/services/auth/instance';
 import { readSession, type AccountSession } from '@/services/auth/session';
@@ -29,10 +30,14 @@ export async function openSupportRequest(
 
 /** The multipart form of a support request (text fields + at most one small attachment). */
 export async function readSupportForm(request: Request): Promise<FormData> {
-  if (Number(request.headers.get('content-length') ?? 0) > (MAX_ATTACHMENT_MB + 1) * 1024 * 1024)
-    throw new ApiError('PAYLOAD_TOO_LARGE', 'api.supportAttachmentSize', { size: MAX_ATTACHMENT_MB });
+  // Read with a cap that also holds for chunked bodies (no Content-Length), then parse.
+  const bytes = await readLimitedBytes(request, (MAX_ATTACHMENT_MB + 1) * 1024 * 1024, () => {
+    return new ApiError('PAYLOAD_TOO_LARGE', 'api.supportAttachmentSize', { size: MAX_ATTACHMENT_MB });
+  });
   try {
-    return await request.formData();
+    return await new Response(new Uint8Array(bytes), {
+      headers: { 'content-type': request.headers.get('content-type') ?? '' },
+    }).formData();
   } catch {
     throw new ApiError('BAD_REQUEST', 'api.expectedUpload');
   }

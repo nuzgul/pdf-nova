@@ -5,7 +5,7 @@ import { AccountMenu } from '@/components/layout/AccountMenu';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { MobileNavDrawer } from '@/components/layout/MobileNavDrawer';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { BrandLogo, BrandSymbol } from '@/components/brand/BrandLogo';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { Geometry } from '@/components/brand/Geometry';
 import { Badge } from '@/components/ui/Badge';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -94,9 +94,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
           <div className="flex shrink-0 items-center gap-1 lg:w-55">
             <SidebarToggle />
             <Link href="/" prefetch="intent" className="flex items-center" aria-label={homeLabel}>
-              <span className="sm:hidden">
-                <BrandSymbol size={32} />
-              </span>
+              <BrandLogo height={22} className="inline-flex sm:hidden" />
               <BrandLogo height={26} className="hidden sm:inline-flex" />
             </Link>
           </div>

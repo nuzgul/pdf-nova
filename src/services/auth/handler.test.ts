@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { withTrustedClientIp } from './auth';
 import { LIMIT_COOKIE, verifyLimitTicket } from './limit-ticket';
 import { MAX_AUTH_BODY_BYTES, readBoundedBody, withBasePathInUrl } from './handler';
 
@@ -383,18 +384,21 @@ describe('bot check (Turnstile) on the auth forms', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   /** Stands in for Cloudflare's siteverify; returns the tokens it was asked about. */
-  function cloudflare(answer: () => Promise<Response>) {
+  function cloudflare(answer: (token: string | null) => Promise<Response>) {
     const tokens: (string | null)[] = [];
     vi.stubGlobal(
       'fetch',
       vi.fn(async (_url: unknown, init?: RequestInit) => {
-        tokens.push((init?.body as URLSearchParams).get('response'));
-        return answer();
+        const token = (init?.body as URLSearchParams).get('response');
+        tokens.push(token);
+        return answer(token);
       }),
     );
     return tokens;
   }
-  const valid = async () => Response.json({ success: true, hostname: 'example.test' });
+  /** A genuine token, issued for the form its text names (e.g. 'signup'), as Cloudflare reports it. */
+  const valid = async (token: string | null) =>
+    Response.json({ success: true, hostname: 'example.test', action: token });
   const withToken = (token: string, ip = '203.0.113.7') => ({
     'x-captcha-response': token,
     'x-forwarded-for': ip,
@@ -437,7 +441,8 @@ describe('bot check (Turnstile) on the auth forms', () => {
     expect(users(h)).toBe(0);
 
     cloudflare(valid);
-    expect((await signUpWith(withToken('good-token'))).status).toBe(200);
+    expect((await signUpWith(withToken('signin'))).status).toBe(403); // a token for another form
+    expect((await signUpWith(withToken('signup'))).status).toBe(200);
     expect(users(h)).toBe(1);
   });
 
@@ -496,5 +501,18 @@ describe('bot check (Turnstile) on the auth forms', () => {
       await signIn(`v6-${i}@example.com`, 'wrong guess', from(`2001:db8:1:2::${i + 1}`));
     expect((await signIn('max@example.com', PASSWORD, from('2001:db8:1:2:ffff::9'))).status).toBe(400);
     expect((await signIn('max@example.com', PASSWORD, from('2001:db8:1:3::1'))).status).toBe(200);
+  });
+});
+
+describe('withTrustedClientIp', () => {
+  it('replaces a client-sent x-pdfnova-client-ip with the proxy-reported address', () => {
+    const headers = new Headers({
+      'x-pdfnova-client-ip': '6.6.6.6',
+      'x-forwarded-for': '6.6.6.6, 203.0.113.9',
+    });
+    expect(withTrustedClientIp(headers).get('x-pdfnova-client-ip')).toBe('203.0.113.9');
+    expect(
+      withTrustedClientIp(new Headers({ 'x-pdfnova-client-ip': '6.6.6.6' })).has('x-pdfnova-client-ip'),
+    ).toBe(false);
   });
 });

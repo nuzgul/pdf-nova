@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     'scripts/.tmp-*',
     'public/vendor/**',
     'design/**',
+    // Promo video recording scripts (CommonJS, run by hand with node)
+    'marketing/**',
     // Claude helper worktrees (full repo copies)
     '.claude/**',
     'test-results/**',

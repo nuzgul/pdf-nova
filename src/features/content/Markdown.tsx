@@ -4,13 +4,20 @@ import Link from '@/i18n/Link';
 /**
  * The article body format of Content & SEO: a small, safe Markdown subset rendered to React elements.
  * Blocks: `## ` / `### ` headings, `- ` / `* ` bullet lists, `1. ` numbered lists, paragraphs (blank-line
- * separated). Inline: **bold**, *italic*, [text](https://… or /path). Everything else is plain text: raw HTML
+ * separated), images on their own line `![alt](/path "optional caption")` (site paths only). Inline: **bold**,
+ * *italic*, [text](https://… or /path). Everything else is plain text: raw HTML
  * is shown as text (React escapes it), and a link whose target is not https:// or a site path (javascript:,
  * data:, http:, //host …) is rendered as its text only. Internal paths are locale-free (`/merge-pdf`); the
  * Link component adds the page's language.
  */
 
-type Block = { type: 'h2' | 'h3' | 'p'; text: string } | { type: 'ul' | 'ol'; items: string[] };
+type Block =
+  | { type: 'h2' | 'h3' | 'p'; text: string }
+  | { type: 'ul' | 'ol'; items: string[] }
+  | { type: 'img'; src: string; alt: string; caption?: string };
+
+/** Screenshots are 1280×800; the attributes reserve the space (no layout shift), CSS keeps the real ratio. */
+const IMAGE = /^!\[([^\]]*)\]\((\/(?!\/)[^\s\\")]+)(?:\s+"([^"]+)")?\)$/;
 
 function parseBlocks(source: string): Block[] {
   const blocks: Block[] = [];
@@ -27,8 +34,12 @@ function parseBlocks(source: string): Block[] {
     const heading = /^(#{2,3})\s+(.+)$/.exec(line);
     const bullet = /^[-*]\s+(.+)$/.exec(line);
     const numbered = /^\d{1,3}[.)]\s+(.+)$/.exec(line);
+    const image = IMAGE.exec(line);
     if (!line) flush();
-    else if (heading) {
+    else if (image) {
+      flush();
+      blocks.push({ type: 'img', alt: image[1], src: image[2], caption: image[3] });
+    } else if (heading) {
       flush();
       blocks.push({ type: heading[1].length === 2 ? 'h2' : 'h3', text: heading[2] });
     } else if (bullet || numbered) {
@@ -95,6 +106,24 @@ export function Markdown({ source }: { source: string }) {
   return (
     <>
       {parseBlocks(source).map((block, i) => {
+        if (block.type === 'img')
+          return (
+            <figure key={i}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot from public/blog */}
+              <img
+                src={block.src}
+                alt={block.alt}
+                width={1280}
+                height={800}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full rounded-xl border border-outline-variant"
+              />
+              {block.caption && (
+                <figcaption className="mt-2 text-center text-body-sm">{block.caption}</figcaption>
+              )}
+            </figure>
+          );
         if ('items' in block) {
           const List = block.type;
           return (

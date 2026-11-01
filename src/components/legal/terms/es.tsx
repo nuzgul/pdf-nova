@@ -122,6 +122,63 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'web-purchases',
+    title: 'Comprar en pdf-nova.com',
+    body: (
+      <>
+        <p>
+          En el sitio web, PDF NOVA Pro, Pro de por vida y Enterprise los vendemos nosotros. Los pagos los
+          procesa Stripe; nunca vemos ni guardamos los datos de su tarjeta. Necesita una cuenta con una
+          dirección de correo verificada. El precio, la moneda y los impuestos aplicables se muestran en la
+          página de <Link href="/pricing">Precios</Link> y de nuevo en la página de pago antes de pagar.
+        </p>
+        <ul>
+          <li>
+            <strong>Los planes mensuales</strong> (Pro, Enterprise) se renuevan automáticamente cada mes y se
+            cargan a su método de pago hasta que los cancele. Puede cancelar en cualquier momento en Cuenta
+            &rarr; Gestionar la facturación; su plan sigue activo hasta el final del mes ya pagado y no se
+            reembolsa el resto de ese mes. También puede cambiar allí entre Pro y Enterprise.
+          </li>
+          <li>
+            Si falla un pago de renovación, Stripe lo reintenta durante un breve periodo y su plan sigue
+            activo mientras tanto. Si sigue fallando, la suscripción termina y su cuenta vuelve al plan
+            gratuito.
+          </li>
+          <li>
+            <strong>De por vida</strong> es un pago único que desbloquea Pro en pdf-nova.com para su cuenta
+            mientras se ofrezca PDF NOVA Pro. Es personal y no se puede transferir.
+          </li>
+          <li>
+            Si cambiamos el precio de un plan mensual, se lo comunicaremos por correo al menos 30 días antes
+            de que se aplique el nuevo precio, y podrá cancelar antes.
+          </li>
+        </ul>
+        <p>
+          <strong>Derecho de desistimiento (consumidores de la UE y del Reino Unido).</strong> Normalmente
+          dispone de 14 días para desistir de una compra. Como PDF NOVA se suministra en línea de inmediato,
+          la página de pago le pide que solicite que empiece enseguida:
+        </p>
+        <ul>
+          <li>
+            en un <strong>plan mensual</strong>, puede desistir igualmente en los 14 días siguientes a su
+            primer pago escribiéndonos; le reembolsamos en un plazo de 14 días, descontando la parte del mes
+            ya utilizada;
+          </li>
+          <li>
+            en <strong>De por vida</strong>, acepta expresamente que el acceso empiece de inmediato y reconoce
+            que pierde su derecho de desistimiento en cuanto empieza.
+          </li>
+        </ul>
+        <p>
+          Un pago reembolsado por completo o revertido (contracargo) puede poner fin al acceso que pagaba.
+          Fuera de estos casos, los pagos no son reembolsables salvo que la ley lo exija; si algo no funciona
+          como se describe, contáctenos primero e intentaremos solucionarlo o reembolsarle. Los recibos y
+          facturas se envían por correo y están disponibles en Cuenta &rarr; Gestionar la facturación.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'ads',
     title: 'Anuncios y recompensas',
     body: (
@@ -218,8 +275,9 @@ const sections: LegalSection[] = [
         Puede dejar de usar PDF NOVA en cualquier momento desinstalando la aplicación y eliminando su cuenta.
         Podemos suspender o poner fin al acceso si usted incumple estas condiciones de forma grave o
         reiterada, o si dejamos de ofrecer PDF NOVA; en ese caso daremos un preaviso razonable cuando sea
-        posible. Las suscripciones de pago se gestionan entonces conforme a la política de reembolso de Google
-        Play.
+        posible. Las suscripciones de la aplicación se gestionan entonces conforme a la política de reembolso
+        de Google Play; si dejamos de ofrecer PDF NOVA Pro en el sitio web, reembolsamos la parte no utilizada
+        de un plan mensual ya pagado.
       </p>
     ),
   },

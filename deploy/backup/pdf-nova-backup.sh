@@ -1,12 +1,14 @@
 #!/bin/bash
 # PDF NOVA backups on the VPS (run as root by the systemd timers next to this file).
+#   pdf-nova-backup.sh daily    accounts database only            -> /root/backups/pdf-nova/daily   (keeps 7)
 #   pdf-nova-backup.sh weekly   accounts database only            -> /root/backups/pdf-nova/weekly  (keeps 3)
 #   pdf-nova-backup.sh monthly  database + code, .env, Apache conf -> /root/backups/pdf-nova/monthly (keeps 2)
 # Restore: docs/BACKUPS.md.
 set -euo pipefail
 
-kind=${1:?usage: pdf-nova-backup.sh weekly|monthly}
+kind=${1:?usage: pdf-nova-backup.sh daily|weekly|monthly}
 case $kind in
+  daily) keep=7 ;;
   weekly) keep=3 ;;
   monthly) keep=2 ;;
   *) echo "unknown kind: $kind" >&2; exit 2 ;;
@@ -34,7 +36,7 @@ docker exec "$container" cat /tmp/auth-backup.sqlite > "$work/auth.sqlite"
 mkdir -p "$dest"
 chmod 700 /root/backups /root/backups/pdf-nova "$dest"
 out=$dest/pdf-nova-$kind-$stamp.tgz
-if [ "$kind" = weekly ]; then
+if [ "$kind" != monthly ]; then
   tar -czf "$out.part" -C "$work" auth.sqlite
 else
   # .env holds AUTH_SECRET: without it two-factor secrets in the database cannot be read.

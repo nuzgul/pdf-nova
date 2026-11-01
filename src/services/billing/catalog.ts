@@ -1,3 +1,4 @@
+import type { Locale } from '@/i18n/config';
 import type { PlanId } from '@/lib/entitlements/plans';
 
 /**
@@ -82,5 +83,50 @@ export function priceMatches(
   );
 }
 
-export const formatAmount = (cents: number, currency: string) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
+const CONSENT: Record<Locale, { subscription: string; payment: string }> = {
+  en: {
+    subscription:
+      'I agree to the [Terms of Use]({terms}) and ask PDF NOVA to start my subscription now. It renews every month until I cancel. If I withdraw within 14 days, I pay only for the days already used.',
+    payment:
+      'I agree to the [Terms of Use]({terms}) and ask for immediate access to PDF NOVA Pro Lifetime. I understand that I lose my 14-day right of withdrawal as soon as access starts.',
+  },
+  fr: {
+    subscription:
+      'J’accepte les [Conditions d’utilisation]({terms}) et je demande que mon abonnement PDF NOVA commence maintenant. Il se renouvelle chaque mois jusqu’à ma résiliation. Si je me rétracte dans les 14 jours, je ne paie que les jours déjà utilisés.',
+    payment:
+      'J’accepte les [Conditions d’utilisation]({terms}) et je demande l’accès immédiat à PDF NOVA Pro à vie. Je reconnais perdre mon droit de rétractation de 14 jours dès le début de l’accès.',
+  },
+  es: {
+    subscription:
+      'Acepto las [Condiciones de uso]({terms}) y solicito que mi suscripción a PDF NOVA empiece ahora. Se renueva cada mes hasta que la cancele. Si desisto en un plazo de 14 días, solo pago los días ya utilizados.',
+    payment:
+      'Acepto las [Condiciones de uso]({terms}) y solicito acceso inmediato a PDF NOVA Pro de por vida. Entiendo que pierdo mi derecho de desistimiento de 14 días en cuanto empieza el acceso.',
+  },
+  de: {
+    subscription:
+      'Ich akzeptiere die [Nutzungsbedingungen]({terms}) und verlange, dass mein PDF NOVA-Abonnement sofort beginnt. Es verlängert sich jeden Monat, bis ich kündige. Wenn ich innerhalb von 14 Tagen widerrufe, zahle ich nur die bereits genutzten Tage.',
+    payment:
+      'Ich akzeptiere die [Nutzungsbedingungen]({terms}) und verlange sofortigen Zugang zu PDF NOVA Pro Lifetime. Mir ist bekannt, dass ich mein 14-tägiges Widerrufsrecht mit Beginn des Zugangs verliere.',
+  },
+  it: {
+    subscription:
+      'Accetto le [Condizioni d’uso]({terms}) e chiedo che il mio abbonamento PDF NOVA inizi subito. Si rinnova ogni mese finché non lo disdico. Se recedo entro 14 giorni, pago solo i giorni già utilizzati.',
+    payment:
+      'Accetto le [Condizioni d’uso]({terms}) e chiedo l’accesso immediato a PDF NOVA Pro a vita. Riconosco di perdere il diritto di recesso di 14 giorni non appena inizia l’accesso.',
+  },
+  ar: {
+    subscription:
+      'أوافق على [شروط الاستخدام]({terms}) وأطلب بدء اشتراكي في PDF NOVA الآن. يتجدد الاشتراك كل شهر حتى ألغيه. إذا انسحبت خلال 14 يومًا، أدفع فقط مقابل الأيام المستخدمة.',
+    payment:
+      'أوافق على [شروط الاستخدام]({terms}) وأطلب الوصول الفوري إلى PDF NOVA Pro مدى الحياة. وأقر بأنني أفقد حقي في الانسحاب خلال 14 يومًا بمجرد بدء الوصول.',
+  },
+};
+
+/**
+ * Text of the required checkbox on the Stripe Checkout page (EU consumer law: the buyer expressly asks for the
+ * digital service to start now and acknowledges the effect on the 14-day withdrawal right). Stripe renders the
+ * Markdown link; the message limit is 1200 characters.
+ */
+export function checkoutConsent(product: Product, locale: Locale, termsUrl: string): string {
+  return CONSENT[locale][product.mode].replace('{terms}', termsUrl);
+}

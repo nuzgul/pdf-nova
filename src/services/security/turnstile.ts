@@ -78,8 +78,11 @@ export async function verifyCaptcha(
   }
   const host = expectedHostname();
   // Local builds use Cloudflare's test keys, which report "example.com".
-  const hostOk = data.hostname === host || (host === 'localhost' && data.hostname === 'example.com');
-  if (!hostOk || (data.action && data.action !== action)) return record('invalid');
+  const testKeys = host === 'localhost' && data.hostname === 'example.com';
+  const hostOk = data.hostname === host || testKeys;
+  // Our widget always sets an action, so a token without one (or for another form) is refused; Cloudflare's
+  // test keys report none.
+  if (!hostOk || (data.action !== action && !(testKeys && !data.action))) return record('invalid');
   return 'ok';
 }
 

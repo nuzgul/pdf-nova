@@ -847,3 +847,30 @@ test('deleting an account with two-factor on also asks for a code', async ({ pag
   await signIn(page, email);
   await expect(page.locator('#main [role="alert"]')).toHaveText('Incorrect email or password.');
 });
+
+test('"Download my data" is a JSON attachment with the account and none of its secrets', async ({ page }) => {
+  const email = uniqueEmail('export');
+  const signedOut = await page.request.get(`${BASE}/api/account/export`);
+  expect(signedOut.status()).toBe(401);
+
+  await signUpAndSignIn(page, 'Grace Hopper', email);
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(page.locator('#export').getByRole('link', { name: 'Download my data' })).toBeVisible();
+
+  const response = await page.request.get(`${BASE}/api/account/export`);
+  expect(response.status()).toBe(200);
+  expect(response.headers()['cache-control']).toBe('no-store');
+  expect(response.headers()['content-disposition']).toMatch(
+    /^attachment; filename="pdf-nova-data-\d{4}-\d{2}-\d{2}\.json"$/,
+  );
+  const text = await response.text();
+  const data = JSON.parse(text);
+  expect(data.account).toMatchObject({ email, name: 'Grace Hopper', plan: 'free' });
+  expect(data.signInMethods).toEqual([expect.objectContaining({ providerId: 'credential' })]);
+  expect(data.sessions.length).toBeGreaterThanOrEqual(1);
+  for (const key of ['password', 'token', 'accessToken', 'refreshToken', 'idToken', 'secret', 'backupCodes'])
+    expect(text).not.toContain(`"${key}"`);
+  expect(text).not.toContain(PASSWORD);
+
+  await deleteAccount(page);
+});

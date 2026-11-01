@@ -279,6 +279,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     signInToAddPassword: 'Accedi per aggiungere una password.',
     // Sign in to see your sessions.
     signInToSeeSessions: 'Accedi per vedere le tue sessioni.',
+    signInToExport: 'Accedi per scaricare i tuoi dati.',
     // Sign in to change this setting.
     signInToChange: 'Accedi per modificare questa impostazione.',
     // Sign in again to continue.

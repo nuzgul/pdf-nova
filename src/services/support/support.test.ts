@@ -6,7 +6,7 @@ import { resolveAuthSettings } from '@/services/auth/config';
 import { openAuthDatabase } from '@/services/auth/database';
 import { createMigratedAuth } from '@/services/auth/instance';
 import { deleteUser } from '@/services/admin/users';
-import { assertReplyAllowed } from './request';
+import { assertReplyAllowed, readSupportForm } from './request';
 import { eraseUserData, purgeExpiredSupportData } from './retention';
 import { readAttachment, sniffAttachment, storeAttachment } from './files';
 import {
@@ -239,6 +239,38 @@ describe('attachments', () => {
   });
 });
 
+describe('support form body', () => {
+  const stream = (size: number) =>
+    new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(size));
+        controller.close();
+      },
+    });
+  const post = (body: BodyInit, type: string) =>
+    new Request('http://localhost/api/support/tickets', {
+      method: 'POST',
+      headers: { 'content-type': type },
+      body,
+      duplex: 'half',
+    } as RequestInit);
+
+  it('refuses a chunked body (no Content-Length) over the cap', async () => {
+    await expect(
+      readSupportForm(post(stream(7 * 1024 * 1024), 'multipart/form-data; boundary=x')),
+    ).rejects.toMatchObject({
+      status: 413,
+    });
+  });
+
+  it('still parses a normal form', async () => {
+    const body = new FormData();
+    body.set('subject', 'hi');
+    const request = new Request('http://localhost/x', { method: 'POST', body });
+    expect((await readSupportForm(request)).get('subject')).toBe('hi');
+  });
+});
+
 describe('customer reply caps', () => {
   const att = { storedName: 'a'.repeat(32), originalName: 'a.txt', mime: 'text/plain', size: 1024 * 1024 };
   const req = (ip: string) => new Request('http://localhost/x', { headers: { 'x-forwarded-for': ip } });
@@ -308,6 +340,29 @@ describe('retention and erasure', () => {
     expect(existsSync(join(dir, second.storedName))).toBe(false);
     expect(count(db, 'support_ticket')).toBe(0);
     expect(count(db, 'support_message WHERE author_id IS NOT NULL')).toBe(0);
+  });
+
+  it('also erases guest tickets from the deleted account email, only when that email is verified', async () => {
+    const { db, add } = await setup();
+    const ada = await add('ada@example.test');
+    const file = storeAttachment(dir, { name: 'a.pdf', bytes: pdf });
+    const guest = createTicket(db, {
+      ...input,
+      email: 'Ada@Example.test',
+      userId: null,
+      locale: 'en',
+      attachment: file,
+    });
+    const stranger = createTicket(db, { ...input, email: 'other@example.test', userId: null, locale: 'en' });
+
+    eraseUserData(db, dir, ada); // unverified: someone may have signed up with an address that is not theirs
+    expect(getTicket(db, guest.ticket.ref)).not.toBeNull();
+
+    db.prepare('UPDATE user SET emailVerified = 1 WHERE id = ?').run(ada);
+    eraseUserData(db, dir, ada);
+    expect(getTicket(db, guest.ticket.ref)).toBeNull();
+    expect(existsSync(join(dir, file.storedName))).toBe(false);
+    expect(getTicket(db, stranger.ticket.ref)).not.toBeNull();
   });
 
   it('drops files 90 days after closing and whole tickets after 2 years, never open ones', async () => {

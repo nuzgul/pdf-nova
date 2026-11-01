@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icons/Icon';
 import { Badge } from '@/components/ui/Badge';
@@ -11,6 +11,7 @@ import Link from '@/i18n/Link';
 import { getLocale, getWorkspaceMessages, getWorkspaceText } from '@/i18n/server';
 import { WorkspaceMessagesProvider } from '@/i18n/workspace';
 import { buildMetadata } from '@/lib/seo/metadata';
+import { guestKeyCookie } from '@/lib/support-guest-key';
 import { getAppDatabase } from '@/services/auth/instance';
 import { readSession } from '@/services/auth/session';
 import { findTicketForViewer, listMessages } from '@/services/support/tickets';
@@ -43,7 +44,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TicketPage({ params, searchParams }: Props) {
   const locale = await getLocale();
   const [{ ref }, search] = await Promise.all([params, searchParams]);
-  const key = typeof search.key === 'string' ? search.key : undefined;
+  // proxy.ts moves the emailed key into this cookie; `?key=` still works if the redirect was skipped.
+  const key = typeof search.key === 'string' ? search.key : (await cookies()).get(guestKeyCookie(ref))?.value;
   const db = await getAppDatabase();
   if (!db) notFound();
   const session = await readSession(await headers());
@@ -53,8 +55,8 @@ export default async function TicketPage({ params, searchParams }: Props) {
   const t = await getWorkspaceText(locale, 'support');
   const date = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'medium', timeStyle: 'short' });
   const guestKey = ticket.guest ? key : undefined;
-  const download = (id: number) =>
-    withBasePath(`/api/support/attachments/${id}${guestKey ? `?key=${encodeURIComponent(guestKey)}` : ''}`);
+  // Guests' downloads carry the key in the ticket cookie, not in the link.
+  const download = (id: number) => withBasePath(`/api/support/attachments/${id}`);
 
   return (
     <WorkspaceMessagesProvider messages={await getWorkspaceMessages(locale, ['support', 'errors.api'])}>

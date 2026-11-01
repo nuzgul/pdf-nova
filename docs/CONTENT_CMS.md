@@ -19,7 +19,8 @@ Legal pages (/privacy, /terms, /delete-account) are read-only here: their text n
   `draft` and `published` JSON per (kind, key, locale), status `draft | published | changed`.
 - Validation (`model.ts`, server-side): title ≤ 120 (warn > 70), description ≤ 320 (warn > 160), slug
   `^[a-z0-9-]{1,80}$`, image `https://` or a site path, body ≤ 50 000 characters, plain text only.
-- Article body: `## `/`### ` headings, `- `/`1. ` lists, paragraphs, `**bold**`, `*italic*`,
+- Article body: `## `/`### ` headings, `- `/`1. ` lists, paragraphs, images on their own line
+  `![alt](/blog/<slug>/x.webp "caption")` (site paths only, files in `public/blog/`), `**bold**`, `*italic*`,
   `[text](https://… or /path)`, rendered to React elements by `features/content/Markdown.tsx`. HTML is shown as text;
   other link schemes render as text. Internal links are locale-free (`/merge-pdf`).
 - Reads (`read.ts`, cached per request): published entries; drafts only when Next draft mode is on **and** the
@@ -47,3 +48,12 @@ Unit: `src/services/content/content.test.ts` (validation, Markdown safety, mergi
 filtering). E2E: `tests/e2e/content.spec.ts` (draft private → preview → publish changes live HTML → unpublish restores;
 tool FAQ + JSON-LD; homepage heading; article in /blog and sitemap; non-admins refused; draft cookie alone shows
 nothing).
+
+## Guides kept in the repo
+
+The blog guides live in `content/articles/<locale>/<slug>.md` (front matter `title`, `description`, `image`; body in
+the subset above) with screenshots in `public/blog/<slug>/` (`scripts/blog-screenshots.mjs`, 1280×800 WebP).
+`src/services/content/articles.test.ts` validates them (lengths, syntax, images exist, links resolve).
+`node scripts/articles.mjs | ssh … 'sudo docker exec -i pdf-nova-app-1 node --input-type=module -'` publishes them
+(upsert, `updated_by = 'repo'`, first-publication date kept) after the deploy that ships their images. An edit made
+in Admin → Content is overwritten by the next run of the script, so edit the file instead.

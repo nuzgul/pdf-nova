@@ -120,10 +120,13 @@ export function resolveAuthSettings(env: ServerEnv, site: { url: string; basePat
   };
 }
 
-/** Origins allowed to make state-changing requests (Better Auth's CSRF/origin check). */
-export function trustedOriginsFor(settings: AuthSettings, request?: Request): string[] {
+/**
+ * Origins allowed to make state-changing requests (Better Auth's CSRF/origin check). `ownOnly` leaves out the
+ * providers that post back to Better Auth's own handler: the site's other routes accept only the site itself.
+ */
+export function trustedOriginsFor(settings: AuthSettings, request?: Request, ownOnly = false): string[] {
   const origins = [settings.origin];
-  if (settings.providers.apple) origins.push('https://appleid.apple.com'); // Apple posts the sign-in result back.
+  if (settings.providers.apple && !ownOnly) origins.push('https://appleid.apple.com'); // Apple posts the sign-in result back.
   if (settings.allowLoopbackOrigins && request) {
     // A local production build on another port (e.g. the end-to-end tests) still has to work.
     try {

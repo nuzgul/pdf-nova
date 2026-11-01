@@ -30,10 +30,16 @@ RUN --mount=type=secret,id=app_env,target=/app/.env.production.local,required=fa
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
+# The git commit being deployed (scripts/deploy.sh), reported by /api/health. Declared here, after the build
+# stage, so a new commit id does not invalidate the cached build steps.
+ARG APP_REVISION=
+# The heap cap sits below the 1.5 GiB container limit, so Node collects garbage before the kernel kills it.
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
-    HOSTNAME=0.0.0.0
+    HOSTNAME=0.0.0.0 \
+    APP_REVISION=$APP_REVISION \
+    NODE_OPTIONS=--max-old-space-size=1100
 
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static

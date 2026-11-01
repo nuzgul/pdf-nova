@@ -299,6 +299,15 @@ const sections: LegalSection[] = [
           de plantage.
         </p>
         <p>
+          <strong>Statistiques d’utilisation de l’application Android.</strong> Sauf si vous les désactivez
+          dans l’application (Paramètres &rarr; «&nbsp;Partager des statistiques d’utilisation
+          anonymes&nbsp;»), l’application Android envoie à notre serveur des comptages anonymes des
+          fonctionnalités utilisées (par exemple «&nbsp;fusion utilisée 2 fois&nbsp;») avec la version de
+          l’application, lorsque l’application passe en arrière-plan. Ils ne contiennent aucun identifiant
+          d’utilisateur, d’appareil, d’installation ni publicitaire, aucune adresse IP, aucun document, nom de
+          fichier ni texte, et ne peuvent pas être reliés à vous. Rien n’est envoyé en mode hors ligne.
+        </p>
+        <p>
           <strong>Statistiques de fréquentation du site web.</strong> Pour savoir combien de personnes
           visitent pdf-nova.com et quels outils sont utilisés, le site envoie à notre propre serveur une brève
           notification lorsqu’une page est ouverte (quelle page, sans rien de ce qui suit son adresse et, pour
@@ -394,8 +403,9 @@ const sections: LegalSection[] = [
           personnalisées lorsque cela est requis (votre consentement).
         </li>
         <li>
-          Pour la sécurité, la prévention de la fraude, la correction des erreurs et les statistiques agrégées
-          de fréquentation du site web et le journal des visites (nos intérêts légitimes).
+          Pour la sécurité, la prévention de la fraude, la correction des erreurs, les statistiques agrégées
+          de fréquentation du site web et d’utilisation de l’application Android, et le journal des visites
+          (nos intérêts légitimes).
         </li>
         <li>Pour conserver les enregistrements exigés par la loi (obligation légale).</li>
       </ul>
@@ -423,6 +433,7 @@ const sections: LegalSection[] = [
         <li>
           Statistiques de fréquentation du site web (sans adresse IP) : jusqu’à 13 mois, puis supprimées.
         </li>
+        <li>Comptages d’utilisation de l’application Android : jusqu’à 3 mois, puis supprimés.</li>
         <li>
           Demandes d’assistance (site web) : les fichiers joints 90 jours après la clôture de la demande, la
           demande elle-même 2 ans après sa clôture ; les deux immédiatement si vous supprimez votre compte.

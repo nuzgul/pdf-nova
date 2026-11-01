@@ -29,10 +29,3 @@ export function BrandLogo({ height = 28, className = '' }: { height?: number; cl
     </span>
   );
 }
-
-/** The folded-pages symbol alone, for tight spots (mobile top bar). */
-export function BrandSymbol({ size = 32 }: { size?: number }) {
-  return (
-    <Image src={withBasePath('/images/brand/mark.webp')} alt="" width={size} height={size} unoptimized />
-  );
-}

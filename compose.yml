@@ -7,6 +7,11 @@
 # Rebuild (`--build`) after changing .env: tool availability is decided when the site is built.
 name: pdf-nova
 
+# Keep container logs small (Docker keeps them forever by default).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: '10m', max-file: '3' }
+
 services:
   app:
     build:
@@ -15,6 +20,8 @@ services:
       secrets:
         - app_env
       args:
+        # The deployed git commit, shown by /api/health (scripts/deploy.sh sets it).
+        APP_REVISION: ${APP_REVISION:-}
         # Rebuilds the site when a build-relevant setting in .env changes. Secrets only appear as names
         # (cloud-drive ids are public browser identifiers, so their values are used).
         BUILD_SETTINGS: >-
@@ -44,9 +51,10 @@ services:
     pids_limit: 512
     volumes:
       - auth_data:/app/data
+    logging: *logging
 
   gotenberg:
-    image: gotenberg/gotenberg:8.37.0
+    image: gotenberg/gotenberg:8.37.0@sha256:f29984bd1e226bf1b93ba90af06000afa8b315853e99d27b9aaa41b93f15c769
     restart: unless-stopped
     environment:
       API_TIMEOUT: 90s
@@ -80,6 +88,7 @@ services:
     # Only the app can reach the converter, and the converter cannot reach the internet.
     networks:
       - converter
+    logging: *logging
 
   caddy:
     image: caddy:2.10
@@ -98,6 +107,7 @@ services:
       - caddy_config:/config
     networks:
       - web
+    logging: *logging
 
 secrets:
   app_env:

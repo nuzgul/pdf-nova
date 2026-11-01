@@ -116,6 +116,64 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'web-purchases',
+    title: 'Acquistare su pdf-nova.com',
+    body: (
+      <>
+        <p>
+          Sul sito, PDF NOVA Pro, Pro Lifetime ed Enterprise sono venduti da noi. I pagamenti sono gestiti da
+          Stripe; non vediamo né conserviamo mai i dati della tua carta. Ti serve un account con un indirizzo
+          email verificato. Il prezzo, la valuta e le eventuali imposte sono indicati nella pagina{' '}
+          <Link href="/pricing">Prezzi</Link> e di nuovo nella pagina di pagamento prima di pagare.
+        </p>
+        <ul>
+          <li>
+            <strong>I piani mensili</strong> (Pro, Enterprise) si rinnovano automaticamente ogni mese e
+            vengono addebitati sul tuo metodo di pagamento finché non li disdici. Puoi disdire in qualsiasi
+            momento in Account &rarr; Gestisci fatturazione; il piano resta attivo fino alla fine del mese già
+            pagato e il resto di quel mese non viene rimborsato. Lì puoi anche passare da Pro a Enterprise e
+            viceversa.
+          </li>
+          <li>
+            Se un pagamento di rinnovo non va a buon fine, Stripe lo ritenta per un breve periodo e nel
+            frattempo il piano resta attivo. Se continua a non riuscire, l’abbonamento termina e il tuo
+            account torna al piano gratuito.
+          </li>
+          <li>
+            <strong>Lifetime</strong> è un pagamento unico che sblocca Pro su pdf-nova.com per il tuo account
+            finché PDF NOVA Pro è offerto. È personale e non può essere trasferito.
+          </li>
+          <li>
+            Se cambiamo il prezzo di un piano mensile, te lo comunichiamo via email almeno 30 giorni prima che
+            il nuovo prezzo si applichi, e puoi disdire prima.
+          </li>
+        </ul>
+        <p>
+          <strong>Diritto di recesso (consumatori dell’UE e del Regno Unito).</strong> Normalmente hai 14
+          giorni per recedere da un acquisto. Poiché PDF NOVA viene fornito online immediatamente, la pagina
+          di pagamento ti chiede di richiederne l’avvio subito:
+        </p>
+        <ul>
+          <li>
+            per un <strong>piano mensile</strong>, puoi comunque recedere entro 14 giorni dal primo pagamento
+            scrivendoci; ti rimborsiamo entro 14 giorni, detratta la parte del mese già utilizzata;
+          </li>
+          <li>
+            per <strong>Lifetime</strong>, accetti espressamente che l’accesso inizi subito e riconosci di
+            perdere il diritto di recesso non appena inizia.
+          </li>
+        </ul>
+        <p>
+          Un pagamento interamente rimborsato o stornato (chargeback) può porre fine all’accesso che aveva
+          pagato. Al di fuori di questi casi, i pagamenti non sono rimborsabili, salvo quando la legge lo
+          richiede; se qualcosa non funziona come descritto, contattaci prima e cercheremo di risolvere il
+          problema o di rimborsarti. Ricevute e fatture vengono inviate via email e sono disponibili in
+          Account &rarr; Gestisci fatturazione.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'ads',
     title: 'Annunci e ricompense',
     body: (
@@ -211,8 +269,9 @@ const sections: LegalSection[] = [
         Puoi smettere di usare PDF NOVA in qualsiasi momento disinstallando l’app ed eliminando il tuo
         account. Possiamo sospendere o terminare l’accesso se violi in modo grave o ripetuto queste
         condizioni, o se smettiamo di offrire PDF NOVA; in tal caso daremo un ragionevole preavviso dove
-        possibile. Gli abbonamenti a pagamento sono poi gestiti secondo la politica di rimborso di Google
-        Play.
+        possibile. Gli abbonamenti dell’app sono poi gestiti secondo la politica di rimborso di Google Play;
+        se smettiamo di offrire PDF NOVA Pro sul sito, rimborsiamo la parte non utilizzata di un piano mensile
+        già pagato.
       </p>
     ),
   },

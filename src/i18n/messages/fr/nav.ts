@@ -40,6 +40,8 @@ const nav: DeepPartial<Messages['nav']> = {
     privacyPolicy: 'Politique de confidentialité',
     termsOfUse: "Conditions d'utilisation",
     deleteAccount: 'Supprimer le compte',
+    about: 'À propos',
+    contact: 'Contact',
   },
   primary: 'Navigation principale',
   tryPremium: 'Essayer Premium',

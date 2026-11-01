@@ -1,5 +1,6 @@
 import { absoluteUrl } from '@/config/site';
 import { isLocale, localizePath } from '@/i18n/config';
+import { readOptionalJson } from '@/services/api/body';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
 import { getAppDatabase } from '@/services/auth/instance';
@@ -25,7 +26,7 @@ export const POST = apiRoute('billing', async (request: Request) => {
   const db = await getAppDatabase();
   const customer = db ? customerForUser(db, session.user.id) : null;
   if (!customer) throw new ApiError('NOT_FOUND', 'api.noBillingAccount');
-  const body = (await request.json().catch(() => ({}))) as { locale?: unknown };
+  const body = ((await readOptionalJson(request)) ?? {}) as { locale?: unknown };
   const locale = isLocale(body.locale) ? body.locale : 'en';
   try {
     const portal = await stripe.billingPortal.sessions.create({

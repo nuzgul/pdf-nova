@@ -323,6 +323,11 @@ export async function ArchitecturalHome() {
           <div className="nh-footer-bottom">
             <span>{fmt(h.footer.rights, { year: new Date().getFullYear(), brand: siteConfig.name })}</span>
             <nav aria-label="Legal" className="nh-footer-legal">
+              {(['blog', 'about', 'contact'] as const).map((id) => (
+                <Link key={id} href={`/${id}`} prefetch="intent">
+                  {m.nav.items[id]}
+                </Link>
+              ))}
               {LEGAL_LINKS.map((link) => (
                 <Link key={link.href} href={link.href} prefetch="intent">
                   {m.nav.items[link.id]}

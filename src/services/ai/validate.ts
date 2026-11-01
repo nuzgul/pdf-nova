@@ -23,7 +23,7 @@ export function parseAiRequest(body: unknown): {
 } {
   if (!isRecord(body)) throw bad('api.expectedJson');
   const { tool, documents, question, history } = body as Partial<Record<keyof AiRequestBody, unknown>>;
-  if (typeof tool !== 'string' || !(tool in AI_TOOLS)) throw bad('api.unknownAiTool');
+  if (typeof tool !== 'string' || !Object.hasOwn(AI_TOOLS, tool)) throw bad('api.unknownAiTool');
   const { task, maxDocuments } = AI_TOOLS[tool];
 
   if (!Array.isArray(documents) || documents.length === 0) throw bad('api.addDocument');

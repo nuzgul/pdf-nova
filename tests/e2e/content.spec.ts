@@ -149,7 +149,8 @@ test('draft → preview → publish → unpublish changes the live pages without
   // 4. An article: private while a draft, then listed, rendered safely and in the sitemap.
   await page.goto(BASE + '/admin/content?tab=blog');
   await page.getByLabel('Slug (a-z, 0-9, -)').fill(SLUG);
-  await page.getByLabel('Language').selectOption('en');
+  // The article's language (the admin header has its own "Language" switch too).
+  await page.locator('select[name="locale"]').selectOption('en');
   await page.getByLabel(/^Title \/ H1/).fill(ARTICLE);
   await page.getByLabel(/^Description/).fill('An end-to-end test article about merging PDF files.');
   await page

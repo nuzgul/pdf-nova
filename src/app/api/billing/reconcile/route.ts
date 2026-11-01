@@ -1,3 +1,4 @@
+import { readOptionalJson } from '@/services/api/body';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
 import { getAppDatabase } from '@/services/auth/instance';
@@ -24,7 +25,7 @@ export const POST = apiRoute('billing', async (request: Request) => {
   const db = await getAppDatabase();
   const deps = db ? billingDeps(db) : null;
   if (!db || !deps) throw new ApiError('NOT_CONFIGURED', 'api.billingNotConfigured');
-  const body = (await request.json().catch(() => ({}))) as { sessionId?: unknown };
+  const body = ((await readOptionalJson(request)) ?? {}) as { sessionId?: unknown };
   if (typeof body.sessionId !== 'string' || !/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(body.sessionId))
     throw new ApiError('BAD_REQUEST', 'api.checkoutNotFound');
   try {

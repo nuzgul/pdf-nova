@@ -4,7 +4,7 @@ import { isAiConfigured, translateItems } from '@/services/ai/provider';
 import { parseTranslateRequest } from '@/services/ai/validate';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
 import { readLimitedJson } from '@/services/api/body';
-import { withCapacity } from '@/services/api/capacity';
+import { AI_SLOTS_PER_CLIENT, aiClient, withCapacity } from '@/services/api/capacity';
 import { assertAccountRateLimit, assertRateLimit } from '@/services/api/rate-limit';
 import { resolveRequester } from '@/services/api/subject';
 import { assertAiAllowance, assertAiCap, assertToolOpen } from '@/services/admin/enforce';
@@ -32,10 +32,14 @@ export const POST = apiRoute('ai', async (request: Request) => {
   await assertAiCap(userId);
   await assertAiAllowance(subject, userId);
   const input = parseTranslateRequest(await readLimitedJson(request, MAX_BODY_BYTES, 'api.translateTooLong'));
-  const result = await withCapacity('ai', () =>
-    trackUsage({ kind: 'ai', tool: 'translate-pdf', userId, plan: subject.planId }, () =>
-      translateItems(input, request.signal),
-    ),
+  const result = await withCapacity(
+    'ai',
+    () =>
+      trackUsage({ kind: 'ai', tool: 'translate-pdf', userId, plan: subject.planId }, () =>
+        translateItems(input, request.signal),
+      ),
+    aiClient(request, userId),
+    AI_SLOTS_PER_CLIENT,
   );
   return Response.json(result, { headers: NO_STORE });
 });

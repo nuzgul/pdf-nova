@@ -288,6 +288,15 @@ const sections: LegalSection[] = [
           fallos.
         </p>
         <p>
+          <strong>Estadísticas de uso de la aplicación Android.</strong> Salvo que lo desactive en la
+          aplicación (Ajustes &rarr; «Compartir estadísticas de uso anónimas»), la aplicación Android envía a
+          nuestro servidor recuentos anónimos de las funciones utilizadas (por ejemplo, «unir usado 2 veces»)
+          junto con la versión de la aplicación, cuando la aplicación pasa a segundo plano. No contienen
+          ningún identificador de usuario, dispositivo, instalación ni publicidad, ninguna dirección IP,
+          ningún documento, nombre de archivo ni texto, y no pueden vincularse con usted. En el modo sin
+          conexión no se envía nada.
+        </p>
+        <p>
           <strong>Estadísticas de uso del sitio web.</strong> Para saber cuántas personas visitan pdf-nova.com
           y qué herramientas se usan, el sitio web envía a nuestro propio servidor un breve aviso cuando se
           abre una página (qué página, sin nada de lo que sigue a su dirección y, para la primera página de
@@ -380,8 +389,9 @@ const sections: LegalSection[] = [
           exige (su consentimiento).
         </li>
         <li>
-          Para la seguridad, la prevención del fraude, la corrección de errores y las estadísticas agregadas
-          de uso del sitio web y el registro de visitas (nuestros intereses legítimos).
+          Para la seguridad, la prevención del fraude, la corrección de errores, las estadísticas agregadas de
+          uso del sitio web y de la aplicación Android, y el registro de visitas (nuestros intereses
+          legítimos).
         </li>
         <li>Para conservar los registros que exige la ley (obligación legal).</li>
       </ul>
@@ -410,6 +420,7 @@ const sections: LegalSection[] = [
         <li>
           Estadísticas de uso del sitio web (sin direcciones IP): hasta 13 meses, y después se eliminan.
         </li>
+        <li>Recuentos de uso de la aplicación Android: hasta 3 meses, y después se eliminan.</li>
         <li>
           Solicitudes de soporte (sitio web): los archivos adjuntos, 90 días después de cerrarse la solicitud;
           la solicitud, 2 años después de cerrarse; ambos de inmediato si elimina su cuenta.

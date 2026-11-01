@@ -2260,6 +2260,61 @@ Branch `claude/gracious-gagarin-f419df`. See docs/PDF_NOVA_SEO_STRATEGY_AND_RESU
 
 Branch `claude/browser-tool-testing-fixes-97e367`. Results and fixes: docs/HANDOFF.md top.
 
+## 2026-10-20 — Cleanup and optimisation
+
+> "do cleanup , cache , code , leftovers, ineccery files and optimisation"
+
+Branch `claude/website-cleanup-optimization-b049f5`. Details: docs/HANDOFF.md top.
+
+## 2026-10-18 — Mobile: full logo in the top bar
+> in mobile version , keep logo full not just logo
+
+Phones now show the full "PDF NOVA" wordmark instead of the folded-pages symbol (site header + tool workspace).
+To make room, the home header's "Try Premium" button hides on phones (Pricing is in the menu drawer) and the
+"Dashboard" link shows from 1024px (it is in the menu drawer below that). Live 2026-10-22.
+
+## 2026-10-22 — Finish the Stripe configuration
+
+> "so finish the configuration os stripe as u see fit and teell me whats missing and what u need from me ?"
+> then: "I set the Terms URL in Stripe and approve the English Terms text. Translate it to the other 5 languages,
+> run the full tests and get it ready to deploy."
+
+Branch `claude/stripe-configuration-setup-fb094f`: required EU consent checkbox on Stripe Checkout + Terms section
+"Buying on pdf-nova.com" in 6 languages. Details: docs/BILLING.md "Before live payments", docs/HANDOFF.md top.
+
+## 2026-10-25 — Full application audit (architecture, security, APIs, build, production readiness)
+
+> "FULL APPLICATION AUDIT — ARCHITECTURE, SECURITY, APIS, FEATURES, BUILD & PRODUCTION READINESS … I want the best
+> practical solution for this specific application, not the most complicated one." (long brief: evidence-based audit,
+> report in the docs folder, then reversible low-risk fixes after a checkpoint; no production changes or releases.)
+
+Branch `claude/full-application-audit-8f7752`: report `docs/APP_AUDIT_REPORT.md`; Next 16.3.8 → 16.4.3 and patched
+nodemailer/zod (npm audit), audit fixes I1, L1, L2, N1, N2, N4 and a provider timeout. Not deployed.
+
+## 2026-10-26 — "after this task, fix everything else"
+
+> "afte rthis task , fixevrything else" (after approving the round-1 deploy: "Yes, deploy the audit branch to
+> pdf-nova.com with the usual backups and live checks.")
+
+Decisions asked and answered: erase guest tickets on account deletion (verified email); daily backups (keep 7);
+keep Pro during past_due retries; partly refunded Lifetime keeps Pro. Live `29c259a`; status table in
+docs/APP_AUDIT_REPORT.md §17.
+
+## 2026-10-28 — Android app usage statistics on the privacy page
+
+> "Approve both" (Android chat: update the privacy page and Play Data safety, then turn the app's analytics on).
+
+Website side: `/privacy` (6 languages) discloses the Android app's anonymous usage counts (opt-out in Settings,
+3-month retention, legitimate interests). Live `d9313a5`.
+## 2026-10-28 — AdSense "Action requise" e-mail
+
+> "check mail i just got about adsense and check adsense page got message erreur didnt get change to read it"
+> then "Yes, plan content", "Yes, start step 1" and "do all the steps and in articles add images and do whatever u
+> recommand , dont wait my approuvel"
+
+AdSense (pdf-nova.com, pub-5253905403745879) is "Examen requis" with no stated reason; the likely cause is thin
+content (empty blog, no About/Contact page). Owner decisions: About says "Hanoon LABS, France"; Contact shows
+contact@ + the support form; guides in English then French. Plan and status: docs/adsense/CONTENT_PLAN.md.
 ## 2026-10-19 — Unicode text for watermarks and page numbers
 
 Follow-up requested through the full-browser-test session: let Watermark PDF and Add Page Numbers draw Arabic,

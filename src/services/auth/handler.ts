@@ -1,7 +1,7 @@
 import 'server-only';
 import { ApiError } from '@/services/api/errors';
 import { assertRateLimit, clientAddress, clientIp } from '@/services/api/rate-limit';
-import { CLIENT_IP_HEADER } from './auth';
+import { withTrustedClientIp } from './auth';
 import { getAuth, getAuthStatus } from './instance';
 import { LIMIT_COOKIE, LIMIT_TICKET_TTL_MS, signLimitTicket } from './limit-ticket';
 import { authRequestState, type AuthRequestState } from './request-context';
@@ -175,9 +175,7 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
       return json(403, { code: 'CAPTCHA_FAILED', message: 'The security check failed. Please try again.' });
   }
 
-  const headers = new Headers(request.headers);
-  headers.delete(CLIENT_IP_HEADER); // never trust a client-supplied value
-  if (ip) headers.set(CLIENT_IP_HEADER, ip);
+  const headers = withTrustedClientIp(request.headers);
   const forwarded = new Request(authUrl, {
     method: request.method,
     headers,

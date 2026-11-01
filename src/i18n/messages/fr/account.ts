@@ -156,6 +156,11 @@ const account: DeepPartial<Messages['account']> = {
       title: 'Se déconnecter',
       body: 'Met fin à la session dans ce navigateur uniquement.',
     },
+    exportData: {
+      title: 'Télécharger mes données',
+      body: 'Une copie de ce que nous conservons à votre sujet, au format JSON : profil, modes de connexion, sessions, facturation, tickets d’assistance et utilisation. Les mots de passe et les secrets n’en font jamais partie.',
+      button: 'Télécharger mes données',
+    },
   },
 };
 

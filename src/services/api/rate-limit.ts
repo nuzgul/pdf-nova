@@ -14,7 +14,7 @@ import { ApiError } from './errors';
  * IPv6 clients are grouped by /64, the block one household or server usually gets.
  *
  * ponytail: counters live in this process's memory, so they reset on restart and are per instance.
- * Fine for the single app container; move them to Redis (or the proxy) before running several.
+ * A full table (50k live clients) refuses new clients until windows expire. Fine for the single app container; move them to Redis (or the proxy) before running several.
  */
 export type RateLimitBucket =
   'convert' | 'ai' | 'auth' | 'admin' | 'billing' | 'support' | 'ads' | 'analytics';
@@ -36,7 +36,7 @@ const DEFAULT_PER_MINUTE: Record<RateLimitBucket, number> = {
   analytics: 120,
 };
 const WINDOW_MS = 60_000;
-/** Bounds memory when very many addresses arrive within one minute (the oldest window goes first). */
+/** Bounds memory when very many addresses arrive within one minute (when full of live windows, new clients are refused). */
 const MAX_CLIENTS = 50_000;
 
 const windows = new Map<string, { count: number; resetAt: number }>();
@@ -56,7 +56,7 @@ function perMinute(bucket: RateLimitBucket): number {
 }
 
 /** The client IP the proxy reported (last X-Forwarded-For hop, IPv4-mapped IPv6 unwrapped), or null. */
-export function clientIp(request: Request): string | null {
+export function clientIp(request: Pick<Request, 'headers'>): string | null {
   const last = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ?? '';
   const ip = last.replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/i, '');
   return isIP(ip) ? ip : null;
@@ -100,8 +100,14 @@ function countHit(key: string, bucket: RateLimitBucket, now: number): void {
   if (!window || window.resetAt <= now) {
     // Every window lasts one minute, so insertion order is expiry order: expired ones are at the front.
     for (const [oldKey, old] of windows) {
-      if (old.resetAt > now && windows.size < MAX_CLIENTS) break;
+      if (old.resetAt > now) break;
       windows.delete(oldKey);
+    }
+    if (windows.size >= MAX_CLIENTS) {
+      // Full of live windows: refuse NEW clients rather than evict a live counter (a flood of throw-away
+      // addresses must not reset anyone's limit). Clients already counted keep working.
+      recordSecurityEvent('rate_limited');
+      throw rateLimited(Math.ceil((windows.values().next().value!.resetAt - now) / 1000));
     }
     window = { count: 0, resetAt: now + WINDOW_MS };
     windows.delete(key);
@@ -114,11 +120,14 @@ function countHit(key: string, bucket: RateLimitBucket, now: number): void {
   const seconds = Math.ceil((window.resetAt - now) / 1000);
   // Once per client and window, so a flood counts as one event rather than thousands.
   if (window.count++ === limit) recordSecurityEvent('rate_limited');
-  throw new ApiError(
+  throw rateLimited(seconds);
+}
+
+const rateLimited = (seconds: number) =>
+  new ApiError(
     'RATE_LIMITED',
     'api.rateLimited',
     { count: seconds },
     { retryAfter: seconds },
     { 'Retry-After': String(seconds) },
   );
-}

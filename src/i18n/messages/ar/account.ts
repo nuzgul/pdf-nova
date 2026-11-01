@@ -209,6 +209,11 @@ const account: DeepPartial<Messages['account']> = {
       // Ends the session in this browser only.
       body: 'ينهي الجلسة في هذا المتصفح فقط.',
     },
+    exportData: {
+      title: 'تنزيل بياناتي',
+      body: 'نسخة بصيغة JSON مما نحتفظ به عنك: الملف الشخصي وطرق تسجيل الدخول والجلسات والفوترة وتذاكر الدعم والاستخدام. لا تتضمن كلمات المرور ولا الأسرار أبدًا.',
+      button: 'تنزيل بياناتي',
+    },
   },
 };
 

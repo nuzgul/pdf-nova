@@ -60,6 +60,20 @@ export async function readLimitedBytes(
   return Buffer.concat(chunks);
 }
 
+/** Like readLimitedJson for small optional bodies: too large → 413 api.requestTooLarge, missing or not JSON → null. */
+export async function readOptionalJson(request: Request, maxBytes = 16 * 1024): Promise<unknown> {
+  const bytes = await readLimitedBytes(
+    request,
+    maxBytes,
+    () => new ApiError('PAYLOAD_TOO_LARGE', 'api.requestTooLarge'),
+  );
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 /** A JSON body of at most `maxBytes`; too large → 413 with `tooLarge` as message, not JSON → 400 api.expectedJson. */
 export async function readLimitedJson(
   request: Request,

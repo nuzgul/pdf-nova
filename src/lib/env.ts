@@ -9,6 +9,8 @@ import 'server-only';
  */
 export interface ServerEnv {
   NODE_ENV: string;
+  /** Git commit of this build, set by scripts/deploy.sh (shown by /api/health). */
+  APP_REVISION?: string;
   // Document conversion
   GOTENBERG_URL?: string;
   CLOUDCONVERT_API_KEY?: string;
@@ -105,6 +107,7 @@ function read(name: keyof ServerEnv): string | undefined {
 export function getServerEnv(): ServerEnv {
   return {
     NODE_ENV: process.env.NODE_ENV ?? 'development',
+    APP_REVISION: read('APP_REVISION'),
     GOTENBERG_URL: read('GOTENBERG_URL'),
     CLOUDCONVERT_API_KEY: read('CLOUDCONVERT_API_KEY'),
     LIBREOFFICE_PATH: read('LIBREOFFICE_PATH'),

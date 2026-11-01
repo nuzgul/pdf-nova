@@ -15,9 +15,9 @@ for f in $("${vps[@]}" 'sudo sh -c "cd /root/backups/pdf-nova && ls */*.tgz"'); 
   echo "$(date '+%F %T') pulled $f"
 done
 
-# Same retention as the VPS (owner rule): newest 3 weekly, 2 monthly. Counted here rather than mirrored from the VPS,
+# Same retention as the VPS (owner rule): newest 7 daily, 3 weekly, 2 monthly. Counted here rather than mirrored from the VPS,
 # so a lost or emptied VPS never empties this folder.
-for kind_keep in weekly:3 monthly:2; do
+for kind_keep in daily:7 weekly:3 monthly:2; do
   ls -1 "$dest/${kind_keep%:*}"/pdf-nova-*.tgz 2>/dev/null | sort -r | tail -n +$((${kind_keep#*:} + 1)) |
     while read -r old; do rm -- "$old"; echo "$(date '+%F %T') deleted ${old#$dest/}"; done
 done

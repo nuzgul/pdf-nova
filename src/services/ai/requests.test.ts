@@ -33,7 +33,7 @@ describe('Claude models (owner choice 2026-10-16)', () => {
     });
     expect(result.segments[0].text).toBe('Overview.');
     expect(calls[0]).toMatchObject({ model: 'claude-sonnet-5-5', fallbacks: 'default' });
-  });
+  }, 30_000); // the first import of the Anthropic SDK takes ~5 s on a busy Windows machine
 
   it('translates with Haiku 5.5, without the fallback Haiku does not support', async () => {
     const { translateItems } = await import('./anthropic');

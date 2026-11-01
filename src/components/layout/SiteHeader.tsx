@@ -1,5 +1,5 @@
 import Link from '@/i18n/Link';
-import { BrandLogo, BrandSymbol } from '@/components/brand/BrandLogo';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { buttonClasses } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { MARKETING_NAV, POPULAR_NAV } from '@/config/navigation';
@@ -22,12 +22,10 @@ export async function SiteHeader({ showSearch = false }: { showSearch?: boolean 
           <Link
             href="/"
             prefetch="intent"
-            className="flex items-center"
+            className="flex shrink-0 items-center"
             aria-label={fmt(m.common.homeLink, { brand: siteConfig.name })}
           >
-            <span className="sm:hidden">
-              <BrandSymbol size={32} />
-            </span>
+            <BrandLogo height={24} className="inline-flex sm:hidden" />
             <BrandLogo height={30} className="hidden sm:inline-flex" />
           </Link>
           <nav aria-label={m.nav.primary} className="hidden items-center gap-4 xl:flex">
@@ -48,7 +46,7 @@ export async function SiteHeader({ showSearch = false }: { showSearch?: boolean 
           <ThemeToggle />
           <Link
             href="/dashboard"
-            className="hidden items-center px-3 py-1.5 text-label-md whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface sm:inline-flex"
+            className="hidden items-center px-3 py-1.5 text-label-md whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface lg:inline-flex"
           >
             {items.dashboard}
           </Link>
@@ -56,7 +54,8 @@ export async function SiteHeader({ showSearch = false }: { showSearch?: boolean 
             href="/pricing"
             className={buttonClasses({
               size: 'sm',
-              className: 'premium-cta px-4 text-label-md font-medium whitespace-nowrap',
+              // Phones: room goes to the full logo; Pricing stays in the menu drawer.
+              className: 'premium-cta px-4 text-label-md font-medium whitespace-nowrap max-sm:hidden',
             })}
           >
             {m.nav.tryPremium}

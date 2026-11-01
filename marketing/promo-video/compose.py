@@ -35,7 +35,107 @@ BONE = (240, 236, 229)
 HAIRLINE = (229, 223, 215)
 
 
-def font(weight, size):
+LANG = 'en'
+THEME = 'light'  # 'dark' renders the dark-theme recording on the site's obsidian background
+
+
+def dark():
+    return THEME == 'dark'
+
+
+def ink():
+    return (233, 228, 225) if dark() else INK
+
+
+def ink_soft():
+    return (201, 197, 201) if dark() else INK_SOFT
+
+CAPTIONS = {
+    'en': {
+        'tagline': 'Your PDF. Your Workspace.',
+        'edit': 'Edit PDFs with precision',
+        'move': 'Move anything, effortlessly',
+        'highlight': 'Highlight what matters',
+        'text': 'Add text anywhere',
+        'sign': 'Sign documents with ease',
+        'all': 'Everything in one place',
+        'cta': 'Try it free',
+    },
+    'fr': {
+        'tagline': 'Votre PDF. Votre espace de travail.',
+        'edit': 'Modifiez vos PDF avec précision',
+        'move': 'Déplacez tout, sans effort',
+        'highlight': 'Surlignez l’essentiel',
+        'text': 'Ajoutez du texte où vous voulez',
+        'sign': 'Signez vos documents en toute simplicité',
+        'all': 'Tout au même endroit',
+        'cta': 'Essayez gratuitement',
+    },
+    'es': {
+        'tagline': 'Tu PDF. Tu espacio de trabajo.',
+        'edit': 'Edita PDF con precisión',
+        'move': 'Mueve lo que quieras, sin esfuerzo',
+        'highlight': 'Resalta lo importante',
+        'text': 'Añade texto donde quieras',
+        'sign': 'Firma documentos fácilmente',
+        'all': 'Todo en un solo lugar',
+        'cta': 'Pruébalo gratis',
+    },
+    'de': {
+        'tagline': 'Dein PDF. Dein Arbeitsbereich.',
+        'edit': 'PDFs präzise bearbeiten',
+        'move': 'Alles mühelos verschieben',
+        'highlight': 'Wichtiges hervorheben',
+        'text': 'Text überall hinzufügen',
+        'sign': 'Dokumente mühelos signieren',
+        'all': 'Alles an einem Ort',
+        'cta': 'Kostenlos testen',
+    },
+    'it': {
+        'tagline': 'Il tuo PDF. Il tuo spazio di lavoro.',
+        'edit': 'Modifica i PDF con precisione',
+        'move': 'Sposta tutto, senza sforzo',
+        'highlight': 'Evidenzia ciò che conta',
+        'text': 'Aggiungi testo ovunque',
+        'sign': 'Firma i documenti con facilità',
+        'all': 'Tutto in un unico posto',
+        'cta': 'Provalo gratis',
+    },
+    'ar': {
+        'tagline': 'ملف PDF الخاص بك. مساحة عملك.',
+        'edit': 'عدّل ملفات PDF بدقة',
+        'move': 'حرّك أي عنصر بسهولة',
+        'highlight': 'ميّز ما يهمّك',
+        'text': 'أضف نصًا في أي مكان',
+        'sign': 'وقّع مستنداتك بسهولة',
+        'all': 'كل شيء في مكان واحد',
+        'cta': 'جرّبه مجانًا',
+    },
+}
+
+
+def caption(key):
+    return CAPTIONS[LANG][key]
+
+
+def is_arabic(text):
+    return any('\u0600' <= ch <= '\u06ff' for ch in text)
+
+
+def shape(text):
+    """Arabic needs shaping + bidi reordering before Pillow's basic layout can draw it."""
+    if not is_arabic(text):
+        return text
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+
+    return get_display(arabic_reshaper.reshape(text))
+
+
+def font(weight, size, text=''):
+    if is_arabic(text):
+        w = 700 if weight >= 600 else 500
+        return ImageFont.truetype(os.path.join(HERE, 'fonts', f'noto-sans-arabic-{w}-normal.ttf'), size)
     return ImageFont.truetype(os.path.join(HERE, 'fonts', f'inter-{weight}-normal.ttf'), size)
 
 
@@ -133,8 +233,12 @@ class Clip:
 def make_background(w, h):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     u, v = xx / w, yy / h
-    top = np.array(ALABASTER, np.float32)
-    bottom = np.array(BONE, np.float32)
+    if dark():
+        top = np.array((19, 18, 21), np.float32)
+        bottom = np.array((27, 26, 30), np.float32)
+    else:
+        top = np.array(ALABASTER, np.float32)
+        bottom = np.array(BONE, np.float32)
     img = top[None, None, :] * (1 - v[..., None]) + bottom[None, None, :] * v[..., None]
 
     def glow(cx, cy, r, color, alpha):
@@ -142,11 +246,19 @@ def make_background(w, h):
         a = np.clip(1 - d, 0, 1) ** 2 * alpha
         return a[..., None] * (np.array(color, np.float32)[None, None, :] - img)
 
+    grid = ((xx % 64) < 1) | ((yy % 64) < 1)
+    if dark():
+        img = img + glow(0.80, 0.12, 1250, (110, 10, 18), 0.55)
+        img = img + glow(0.22, 0.85, 1100, (61, 18, 24), 0.35)
+        img = img + glow(0.55, 0.45, 1500, (40, 36, 42), 0.3)
+        img = img + grid[..., None] * 7.0
+        vig = 1 - 0.22 * np.clip(np.sqrt(((u - 0.5) * 2) ** 2 + ((v - 0.5) * 2) ** 2) - 0.5, 0, 1) ** 1.5
+        img = img * vig[..., None]
+        return np.clip(img, 0, 255).astype(np.uint8)
     img = img + glow(0.80, 0.12, 1250, VERMILION, 0.11)
     img = img + glow(0.22, 0.85, 1100, (255, 255, 255), 0.55)
     img = img + glow(0.55, 0.45, 1500, (255, 252, 248), 0.25)
     # faint 64 px drafting grid, as on the site body
-    grid = ((xx % 64) < 1) | ((yy % 64) < 1)
     img = img - grid[..., None] * 9.0
     # soft vignette
     vig = 1 - 0.10 * np.clip(np.sqrt(((u - 0.5) * 2) ** 2 + ((v - 0.5) * 2) ** 2) - 0.55, 0, 1) ** 1.5
@@ -168,17 +280,22 @@ _chrome_cache = {}
 def chrome_bar(url):
     if url in _chrome_cache:
         return _chrome_cache[url]
-    bar = Image.new('RGB', (WIN_W, CHROME_H), (240, 237, 232))
+    bg, dots, pill, pill_line, txt, line = (
+        ((27, 26, 30), (62, 59, 64), (33, 31, 36), (52, 49, 54), (156, 137, 134), (44, 42, 46))
+        if dark()
+        else ((240, 237, 232), (208, 202, 194), (251, 249, 246), HAIRLINE, GREY, HAIRLINE)
+    )
+    bar = Image.new('RGB', (WIN_W, CHROME_H), bg)
     d = ImageDraw.Draw(bar)
     for i, x in enumerate((24, 46, 68)):
-        d.ellipse([x - 6, CHROME_H / 2 - 6, x + 6, CHROME_H / 2 + 6], fill=(208, 202, 194))
+        d.ellipse([x - 6, CHROME_H / 2 - 6, x + 6, CHROME_H / 2 + 6], fill=dots)
     pw, ph = 640, 28
     px, py = (WIN_W - pw) // 2, (CHROME_H - ph) // 2
-    d.rounded_rectangle([px, py, px + pw, py + ph], radius=14, fill=(251, 249, 246), outline=HAIRLINE)
+    d.rounded_rectangle([px, py, px + pw, py + ph], radius=14, fill=pill, outline=pill_line)
     tw = d.textlength(url, font=CHROME_FONT)
-    d.text((px + (pw - tw) / 2, py + 5), url, font=CHROME_FONT, fill=GREY)
+    d.text((px + (pw - tw) / 2, py + 5), url, font=CHROME_FONT, fill=txt)
     # hairline under the bar
-    d.line([0, CHROME_H - 1, WIN_W, CHROME_H - 1], fill=HAIRLINE)
+    d.line([0, CHROME_H - 1, WIN_W, CHROME_H - 1], fill=line)
     _chrome_cache[url] = bar
     return bar
 
@@ -234,12 +351,14 @@ class Canvas:
         oy = int(60 + dy)
         return self.bg.crop((ox, oy, ox + self.w, oy + self.h)).copy()
 
-    def place_window(self, canvas, win, scale, cx, cy, alpha=1.0, shadow_alpha=0.26):
+    def place_window(self, canvas, win, scale, cx, cy, alpha=1.0, shadow_alpha=None):
         """Draw the window scaled by `scale`, centred at (cx, cy) on the canvas."""
         w, h = int(round(WIN_W * scale)), int(round(WIN_H * scale))
         x0, y0 = int(round(cx - w / 2)), int(round(cy - h / 2))
+        if shadow_alpha is None:
+            shadow_alpha = 0.6 if dark() else 0.26
         sh, pad = shadow_layer(w, h, scale)
-        sh_img = Image.new('RGBA', sh.size, (20, 14, 12, 0))
+        sh_img = Image.new('RGBA', sh.size, (0, 0, 0, 0) if dark() else (20, 14, 12, 0))
         a = sh.point(lambda v: int(v * shadow_alpha * alpha))
         sh_img.putalpha(a)
         canvas.alpha_composite(sh_img, (x0 - pad, y0 - pad + int(26 * scale)))
@@ -250,21 +369,32 @@ class Canvas:
         layer = scaled.convert('RGBA')
         layer.putalpha(mask)
         canvas.alpha_composite(layer, (x0, y0))
+        if dark():
+            # a faint light rim separates the window from the obsidian background
+            rim = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+            ImageDraw.Draw(rim).rounded_rectangle([0, 0, w - 1, h - 1], radius=int(22 * scale), outline=(255, 218, 213, int(46 * alpha)), width=1)
+            canvas.alpha_composite(rim, (x0, y0))
 
 
 # ---------------------------------------------------------------- text
 _text_cache = {}
 
 
-def text_layer(text, weight, size, color):
-    key = (text, weight, size, color)
+def text_layer(text, weight, size, color, max_w=None):
+    """Rendered text; `max_w` shrinks the size until the line fits (long translations)."""
+    key = (text, weight, size, color, max_w)
     if key not in _text_cache:
-        f = font(weight, size)
+        shown = shape(text)
         d = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
-        bbox = d.textbbox((0, 0), text, font=f)
+        while True:
+            f = font(weight, size, text)
+            bbox = d.textbbox((0, 0), shown, font=f)
+            if max_w is None or bbox[2] - bbox[0] <= max_w or size <= 18:
+                break
+            size -= 2
         w, h = bbox[2] - bbox[0] + 8, bbox[3] - bbox[1] + 8
         im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-        ImageDraw.Draw(im).text((4 - bbox[0], 4 - bbox[1]), text, font=f, fill=color + (255,))
+        ImageDraw.Draw(im).text((4 - bbox[0], 4 - bbox[1]), shown, font=f, fill=color + (255,))
         _text_cache[key] = im
     return _text_cache[key]
 
@@ -292,7 +422,7 @@ def draw_caption(canvas, text, t, t_in, t_out, cx, cy, size=46, mark=True):
     a, rise = caption_alpha(t, t_in, t_out)
     if a <= 0:
         return
-    layer = text_layer(text, 600, size, INK)
+    layer = text_layer(text, 600, size, ink(), max_w=canvas.width * 0.88)
     paste_centered(canvas, layer, cx, cy + rise, a)
     if mark:
         bar = Image.new('RGBA', (34, 5), VERMILION + (255,))
@@ -301,7 +431,8 @@ def draw_caption(canvas, text, t, t_in, t_out, cx, cy, size=46, mark=True):
 
 # ---------------------------------------------------------------- logo
 def load_logo(width):
-    im = Image.open(os.path.join(REPO, 'public', 'images', 'brand', 'logo-light.webp')).convert('RGBA')
+    name = 'logo-dark.webp' if dark() else 'logo-light.webp'
+    im = Image.open(os.path.join(REPO, 'public', 'images', 'brand', name)).convert('RGBA')
     im = im.resize((width, int(width * im.height / im.width)), Image.LANCZOS)
     return im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
 
@@ -430,7 +561,7 @@ class Timeline:
         logo = self.logo.resize((int(self.logo.width * s), int(self.logo.height * s)), Image.LANCZOS)
         cy = self.H * (0.40 if self.vertical else 0.43)
         paste_centered(canvas, logo, self.W / 2, cy, a)
-        tag = text_layer('Your PDF. Your Workspace.', 500, 40 if self.vertical else 36, INK_SOFT)
+        tag = text_layer(caption('tagline'), 500, 40 if self.vertical else 36, ink_soft(), max_w=self.W * 0.88)
         ta, rise = caption_alpha(t, 0.7, 3.0, fade_in=0.8, fade_out=0.6)
         paste_centered(canvas, tag, self.W / 2, cy + logo.height / 2 + (90 if self.vertical else 74) + rise, ta)
         return canvas
@@ -443,14 +574,14 @@ class Timeline:
         logo = self.logo.resize((int(self.logo.width * s), int(self.logo.height * s)), Image.LANCZOS)
         cy = self.H * (0.40 if self.vertical else 0.42)
         paste_centered(canvas, logo, self.W / 2, cy, a)
-        url = text_layer('PDF-Nova.com', 600, 48 if self.vertical else 44, INK)
+        url = text_layer('PDF-Nova.com', 600, 48 if self.vertical else 44, ink())
         ua, rise = caption_alpha(t, 27.0, 31, fade_in=0.7)
         gap = 96 if self.vertical else 82
         paste_centered(canvas, url, self.W / 2, cy + logo.height / 2 + gap + rise, ua)
         # "Try it free" as a vermilion pill
         pa, prise = caption_alpha(t, 27.9, 31, fade_in=0.7)
         if pa > 0:
-            label = text_layer('Try it free', 600, 30 if self.vertical else 27, (255, 255, 255))
+            label = text_layer(caption('cta'), 600, 30 if self.vertical else 27, (255, 255, 255))
             pw, ph = label.width + 72, label.height + 30
             pill = Image.new('RGBA', (pw, ph), (0, 0, 0, 0))
             ImageDraw.Draw(pill).rounded_rectangle([0, 0, pw - 1, ph - 1], radius=ph // 2, fill=PRIMARY + (255,))
@@ -481,12 +612,12 @@ class Timeline:
 
     def captions(self):
         return [
-            ('Edit PDFs with precision', 3.4, 6.9),
-            ('Move anything, effortlessly', 7.3, 10.9),
-            ('Highlight what matters', 11.3, 14.9),
-            ('Add text anywhere', 15.3, 18.6),
-            ('Sign documents with ease', 19.0, 22.4),
-            ('Everything in one place', 22.9, 26.6),
+            (caption('edit'), 3.4, 6.9),
+            (caption('move'), 7.3, 10.9),
+            (caption('highlight'), 11.3, 14.9),
+            (caption('text'), 15.3, 18.6),
+            (caption('sign'), 19.0, 22.4),
+            (caption('all'), 22.9, 26.6),
         ]
 
     def render(self, t):
@@ -518,6 +649,13 @@ def main():
     args = sys.argv[1:]
     cap, out = args[0], args[1]
     vertical = '--vertical' in args
+    global LANG, THEME
+    if '--theme' in args:
+        THEME = args[args.index('--theme') + 1]
+        assert THEME in ('light', 'dark'), THEME
+    if '--lang' in args:
+        LANG = args[args.index('--lang') + 1]
+        assert LANG in CAPTIONS, LANG
     tl = Timeline(cap, vertical)
     if '--frames' in args:
         want = [int(x) for x in args[args.index('--frames') + 1].split(',')]

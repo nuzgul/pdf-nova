@@ -86,6 +86,17 @@ at period end (Stripe portal setting). Terms page purchase/withdrawal text is no
    Prices and a live webhook endpoint are separate from test ones), replace the Price ids and webhook secret,
    rebuild. Only then do public buy buttons appear.
 
+## Stripe account facts (2026-10-22)
+
+- The site uses **Hanoon LABS `acct_1URfI6JqFmHGoJ7W`** (test mode now). "Hanoon LABS sandbox"
+  (`acct_1URfIMR7dTIdlAG0`, with a Connect test account `testaccount@example.com`) is NOT used by the site — its setup
+  guide can be ignored.
+- Set by Claude with the owner's OK: business website `https://pdf-nova.com`, product description (PDF tools, prices),
+  public name `PDF NOVA`, support email `support@pdf-nova.com`, **Terms of service URL `https://pdf-nova.com/terms`
+  (was empty on this account — required by the Checkout consent checkbox)**, statement descriptor `PDF NOVA`. Support
+  address left empty on purpose (it would show the owner's home address to customers). Industry category is "Apps".
+- Owner only: two-step authentication, "Service agreement: Incomplete → Review", Review and submit; optional VAT number.
+
 ## Environment
 
 `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_LIFETIME`,
@@ -94,6 +105,16 @@ sent to the browser.
 
 ## Before live payments
 
-The Terms page must state the purchase, renewal, cancellation and refund terms (EU consumer rules: for immediately
-supplied digital services the customer must expressly agree to start before the 14-day withdrawal period ends).
-This is a legal text for the owner to approve — it is not written automatically.
+- **Checkout consent (done in code, branch `claude/stripe-configuration-setup-fb094f`, 2026-10-22):** every Checkout
+  Session has a required checkbox (`consent_collection.terms_of_service`) whose text (`checkoutConsent` in
+  `catalog.ts`, 6 languages) says the buyer asks for immediate start, that monthly plans renew, and the effect on
+  the 14-day withdrawal right (monthly: pay only the days used; Lifetime: right lost once access starts). It links
+  to `/<lang>/terms#web-purchases`. **Stripe refuses every Checkout Session until a Terms of Service URL is set in
+  Stripe → Settings → Business → Public details** (`https://pdf-nova.com/terms`) — set it before deploying this.
+- **Terms text (owner-approved 2026-10-22):** section "Buying on pdf-nova.com" (`id="web-purchases"`) in all 6
+  `src/components/legal/terms/*.tsx` + one sentence in "Ending the agreement"; `LEGAL_UPDATED` = 2026-10-22. The owner
+  set the Terms of Service URL in Stripe (Public details) the same day.
+- **Receipts:** the Terms say receipts are emailed → turn on Stripe → Settings → Emails → "Successful payments" and
+  "Refunds" (also the durable-medium confirmation EU law wants for the Lifetime withdrawal waiver).
+- Withdrawal refunds: Admin refund is full-amount only; a pro-rata refund (monthly plan withdrawn within 14 days)
+  is done in the Stripe dashboard, or simply refund in full from Admin.

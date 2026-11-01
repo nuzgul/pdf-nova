@@ -283,6 +283,14 @@ const sections: LegalSection[] = [
           contiene alcun SDK di analisi o di segnalazione dei crash.
         </p>
         <p>
+          <strong>Statistiche di utilizzo dell’app Android.</strong> Salvo che tu le disattivi nell’app
+          (Impostazioni &rarr; «Condividi statistiche di utilizzo anonime»), l’app Android invia al nostro
+          server conteggi anonimi delle funzioni utilizzate (ad esempio «unione usata 2 volte») insieme alla
+          versione dell’app, quando l’app passa in background. Non contengono alcun identificativo di utente,
+          dispositivo, installazione o pubblicità, nessun indirizzo IP, nessun documento, nome di file o
+          testo, e non possono essere collegati a te. In modalità offline non viene inviato nulla.
+        </p>
+        <p>
           <strong>Statistiche di utilizzo del sito.</strong> Per sapere quante persone visitano pdf-nova.com e
           quali strumenti vengono usati, il sito invia al nostro server una breve notifica quando si apre una
           pagina (quale pagina, senza nulla di ciò che segue il suo indirizzo e, per la prima pagina di una
@@ -375,8 +383,8 @@ const sections: LegalSection[] = [
           richiesto (il tuo consenso).
         </li>
         <li>
-          Per la sicurezza, la prevenzione delle frodi, la correzione degli errori e le statistiche aggregate
-          di utilizzo del sito e il registro delle visite (i nostri legittimi interessi).
+          Per la sicurezza, la prevenzione delle frodi, la correzione degli errori, le statistiche aggregate
+          di utilizzo del sito e dell’app Android e il registro delle visite (i nostri legittimi interessi).
         </li>
         <li>Per conservare i registri richiesti dalla legge (obbligo legale).</li>
       </ul>
@@ -403,6 +411,7 @@ const sections: LegalSection[] = [
           eliminato.
         </li>
         <li>Statistiche di utilizzo del sito (senza indirizzi IP): fino a 13 mesi, poi vengono eliminate.</li>
+        <li>Conteggi di utilizzo dell’app Android: fino a 3 mesi, poi vengono eliminati.</li>
         <li>
           Richieste di assistenza (sito web): i file allegati 90 giorni dopo la chiusura della richiesta, la
           richiesta stessa 2 anni dopo la chiusura; entrambi subito se elimini il tuo account.

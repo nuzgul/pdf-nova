@@ -65,7 +65,7 @@ describe('Groq engine', () => {
     const user = (sent[0].body.messages as { content: string }[])[1].content;
     expect(user).toContain('<document index="0" title="contract.pdf">');
     expect(user).toContain('<page number="2">\nNotice period: 30 days\n</page>');
-  });
+  }, 30_000); // the first import of the providers (Anthropic SDK) takes ~5 s on a busy Windows machine
 
   it('waits out a short per-minute limit, then reports a busy service', async () => {
     const { runDocumentTask } = await import('./groq');

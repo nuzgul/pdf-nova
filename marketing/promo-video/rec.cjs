@@ -12,7 +12,7 @@ async function launch(viewport = { width: 1600, height: 900 }) {
   const ctx = await browser.newContext({
     viewport,
     locale: 'en-US',
-    colorScheme: 'light',
+    colorScheme: process.env.THEME === 'dark' ? 'dark' : 'light',
     acceptDownloads: true,
   });
   await ctx.addInitScript(() => {

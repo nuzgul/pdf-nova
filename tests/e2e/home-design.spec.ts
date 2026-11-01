@@ -3,7 +3,7 @@ import { makePdf } from './fixtures';
 
 test('Stitch homepage keeps real workflows, filters, search and upload handoff', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Everything you need for PDFs. In one place.',
   );
   await expect(page.locator('#workflows')).toHaveCount(0);

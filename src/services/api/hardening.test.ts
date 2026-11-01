@@ -95,6 +95,17 @@ describe('slow uploads (conversion slots)', () => {
     expect(await withCapacity('convert', async () => 'again', '203.0.113.1')).toBe('again');
   });
 
+  it('lets an account hold up to perClient AI slots, never the whole pool', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const held = [1, 2].map(() => withCapacity('ai', () => gate, 'user:a', 2));
+    expect(await codeOf(() => withCapacity('ai', async () => 'x', 'user:a', 2))).toBe('SERVER_BUSY');
+    expect(await withCapacity('ai', async () => 'b', 'user:b', 2)).toBe('b');
+    release();
+    await Promise.all(held);
+    expect(await withCapacity('ai', async () => 'again', 'user:a', 2)).toBe('again');
+  });
+
   it('stops a body that trickles in below the minimum rate', async () => {
     vi.useFakeTimers();
     try {

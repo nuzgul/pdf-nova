@@ -6,6 +6,7 @@ Finished files are in `out/`:
 | --- | --- |
 | `out/PDF_NOVA_Promo_30s_1920x1080.mp4` | Main edition, 16:9, 30 fps, H.264 CRF 18, no audio, fast-start |
 | `out/PDF_NOVA_Promo_30s_1080x1920.mp4` | Vertical edition for Reels / TikTok / Shorts (recomposed, not cropped) |
+| `out/PDF_NOVA_Promo_30s_1920x1080_<fr,es,de,it,ar>.mp4`, `…_1080x1920_<lang>.mp4` | The same cut with the captions in the other five site languages (the recorded interface stays English) |
 | `out/PDF_NOVA_Promo_30s_contact_sheet.png` | One frame per second of the main edition |
 | `out/PDF_NOVA_Promo_30s_vertical_contact_sheet.png` | One frame every two seconds of the vertical edition |
 
@@ -38,7 +39,9 @@ The tools directory shot shows the "AI & Document Intelligence" section instead.
    timestamps, every mouse position and scene marks.
 3. `node record-tools.cjs <cap>` — the same for Merge, PDF to Word, Compress, the tools directory and the homepage
    (`<cap>/merge`, `convert`, `compress`, `tools`, `home`).
-4. `python compose.py <cap> out/PDF_NOVA_Promo_30s_1920x1080.mp4` and `… --vertical` — the compositor: background
+4. `python compose.py <cap> out/PDF_NOVA_Promo_30s_1920x1080.mp4` and `… --vertical` (add `--lang fr` etc. for a
+   translated caption set; Arabic is shaped with `arabic-reshaper` + `python-bidi` and set in Noto Sans Arabic from
+   `public/fonts/library`, long lines shrink to fit) — the compositor: background
    gradient in the site palette (alabaster → bone, vermilion ambient glow, faint 64 px drafting grid, vignette),
    floating browser workspace with a slim chrome bar, rounded corners and a soft shadow, cursor overlay from the
    mouse log, time remaps per scene, eased camera moves, captions (Inter, converted from
@@ -49,6 +52,12 @@ The tools directory shot shows the "AI & Document Intelligence" section instead.
 Run the scripts from this folder with the repository's `node_modules` available (a junction to
 `C:\claude\pdf-nova\node_modules` works). The browsers set the analytics opt-out flag
 (`pdfnova:analytics-excluded`), so the recordings did not count as visits.
+
+## Website editions
+
+`public/videos/pdf-nova-promo-{16x9,9x16}-<locale>.mp4` (1280×720 / 720×1280, CRF 24) and the matching
+`…-poster.jpg` frames are produced from the masters by `encode-web.sh`; `src/features/home/PromoVideo.tsx` picks
+the page's locale.
 
 ## Notes found while recording
 

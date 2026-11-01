@@ -127,6 +127,66 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'web-purchases',
+    title: 'Acheter sur pdf-nova.com',
+    body: (
+      <>
+        <p>
+          Sur le site, PDF NOVA Pro, Pro à vie et Enterprise sont vendus par nous. Les paiements sont traités
+          par Stripe ; nous ne voyons ni ne conservons jamais les données de votre carte. Il vous faut un
+          compte avec une adresse e-mail vérifiée. Le prix, la devise et les éventuelles taxes sont indiqués
+          sur la page <Link href="/pricing">Tarifs</Link> puis à nouveau sur la page de paiement avant que
+          vous payiez.
+        </p>
+        <ul>
+          <li>
+            <strong>Les formules mensuelles</strong> (Pro, Enterprise) se renouvellent automatiquement chaque
+            mois et sont débitées sur votre moyen de paiement jusqu’à ce que vous résiliiez. Vous pouvez
+            résilier à tout moment dans Compte &rarr; Gérer la facturation ; votre formule reste active
+            jusqu’à la fin du mois déjà payé, et le reste de ce mois n’est pas remboursé. Vous pouvez aussi y
+            passer de Pro à Enterprise et inversement.
+          </li>
+          <li>
+            Si un paiement de renouvellement échoue, Stripe le retente pendant une courte période et votre
+            formule reste active entre-temps. S’il échoue toujours, l’abonnement prend fin et votre compte
+            repasse à la formule gratuite.
+          </li>
+          <li>
+            <strong>À vie</strong> est un paiement unique qui débloque Pro sur pdf-nova.com pour votre compte
+            aussi longtemps que PDF NOVA Pro est proposé. Il est personnel et ne peut pas être transféré.
+          </li>
+          <li>
+            Si nous modifions le prix d’une formule mensuelle, nous vous prévenons par e-mail au moins 30
+            jours avant l’application du nouveau prix, et vous pouvez résilier d’ici là.
+          </li>
+        </ul>
+        <p>
+          <strong>Droit de rétractation (consommateurs de l’UE et du Royaume-Uni).</strong> Vous disposez
+          normalement de 14 jours pour vous rétracter d’un achat. Comme PDF NOVA est fourni en ligne
+          immédiatement, la page de paiement vous demande de solliciter son démarrage sans attendre :
+        </p>
+        <ul>
+          <li>
+            pour une <strong>formule mensuelle</strong>, vous pouvez toujours vous rétracter dans les 14 jours
+            suivant votre premier paiement en nous écrivant ; nous vous remboursons sous 14 jours, déduction
+            faite de la partie du mois déjà utilisée ;
+          </li>
+          <li>
+            pour <strong>À vie</strong>, vous acceptez expressément que l’accès commence immédiatement et
+            reconnaissez perdre votre droit de rétractation dès qu’il commence.
+          </li>
+        </ul>
+        <p>
+          Un paiement intégralement remboursé ou annulé (rétrofacturation) peut mettre fin à l’accès qu’il
+          avait payé. En dehors de ces cas, les paiements ne sont pas remboursables, sauf si la loi l’exige ;
+          si quelque chose ne fonctionne pas comme décrit, contactez-nous d’abord et nous essaierons de le
+          corriger ou de vous rembourser. Les reçus et factures sont envoyés par e-mail et sont disponibles
+          dans Compte &rarr; Gérer la facturation.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'ads',
     title: 'Publicités et récompenses',
     body: (
@@ -226,8 +286,9 @@ const sections: LegalSection[] = [
         Vous pouvez cesser d’utiliser PDF NOVA à tout moment en désinstallant l’application et en supprimant
         votre compte. Nous pouvons suspendre ou mettre fin à l’accès si vous enfreignez gravement ou
         régulièrement ces conditions, ou si nous cessons de proposer PDF NOVA ; dans ce cas, nous vous
-        donnerons un préavis raisonnable lorsque c’est possible. Les abonnements payants sont alors traités
-        selon la politique de remboursement de Google Play.
+        donnerons un préavis raisonnable lorsque c’est possible. Les abonnements de l’application sont alors
+        traités selon la politique de remboursement de Google Play ; si nous cessons de proposer PDF NOVA Pro
+        sur le site, nous remboursons la partie non utilisée d’une formule mensuelle déjà payée.
       </p>
     ),
   },

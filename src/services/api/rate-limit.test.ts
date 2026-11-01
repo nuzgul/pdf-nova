@@ -92,14 +92,22 @@ describe('assertRateLimit', () => {
     expect(rejection(() => assertRateLimit(from('203.0.113.6'), 'convert', t))?.code).toBe('RATE_LIMITED');
   });
 
-  it('keeps at most 50,000 clients in memory, dropping the oldest window first', () => {
+  it('keeps at most 50,000 clients; when full of live windows only new clients are refused', () => {
     const t = 5_000_000;
-    vi.stubEnv('RATE_LIMIT_CONVERT_PER_MINUTE', '1');
+    vi.stubEnv('RATE_LIMIT_CONVERT_PER_MINUTE', '2');
     assertRateLimit(from('203.0.113.7'), 'convert', t);
-    expect(rejection(() => assertRateLimit(from('203.0.113.7'), 'convert', t))?.code).toBe('RATE_LIMITED');
-    for (let i = 0; i < 50_000; i++)
+    for (let i = 0; i < 49_999; i++)
       assertRateLimit(from(`10.${i >> 16}.${(i >> 8) & 255}.${i & 255}`), 'convert', t + 1);
+    // A new client is refused; the existing one keeps its counter (2nd hit allowed, 3rd refused).
+    expect(rejection(() => assertRateLimit(from('198.51.100.1'), 'convert', t + 2))?.code).toBe(
+      'RATE_LIMITED',
+    );
     expect(rejection(() => assertRateLimit(from('203.0.113.7'), 'convert', t + 2))).toBeUndefined();
+    expect(rejection(() => assertRateLimit(from('203.0.113.7'), 'convert', t + 3))?.code).toBe(
+      'RATE_LIMITED',
+    );
+    // Once the windows expire there is room again.
+    expect(rejection(() => assertRateLimit(from('198.51.100.1'), 'convert', t + 61_000))).toBeUndefined();
   });
 });
 

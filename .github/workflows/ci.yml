@@ -1,0 +1,35 @@
+# Quality gate for PDF NOVA web: the same checks CLAUDE.md asks for before a commit, plus a production build
+# and a dependency audit. End-to-end tests stay a local step (they need Gotenberg, keys and ~15 minutes).
+name: CI
+
+on:
+  push:
+    branches: [claude/inspiring-galileo-9g9wm8]
+    paths-ignore: ['docs/**', 'marketing/**', 'design/**', '**/*.md']
+  pull_request:
+    paths-ignore: ['docs/**', 'marketing/**', 'design/**', '**/*.md']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --maxWorkers=2
+      - run: npm run build
