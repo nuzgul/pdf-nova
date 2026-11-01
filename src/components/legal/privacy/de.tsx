@@ -60,9 +60,8 @@ const sections: LegalSection[] = [
           auf dem Gerät laufen auf Ihrem Telefon. Dateien, die Sie öffnen, werden in den privaten Speicher der
           App kopiert; das Original an seinem Ort wird nie verändert. Android-Backup und Gerätewechsel sind
           für die App ausgeschaltet, sodass diese Dateien nicht in Ihrem Google-Backup landen. Gespeicherte
-          Signaturen werden nur aufbewahrt, wenn Sie „Für spätere Verwendung speichern“ ankreuzen.
-          PDF-Passwörter werden nur im Arbeitsspeicher gehalten. Temporäre Arbeitsdateien werden bei jedem
-          Start gelöscht.
+          Signaturen werden nur aufbewahrt, wenn Sie „Im Tresor speichern“ ankreuzen. PDF-Passwörter werden
+          nur im Arbeitsspeicher gehalten. Temporäre Arbeitsdateien werden bei jedem Start gelöscht.
         </p>
         <p>
           <strong>Website.</strong> Lokale Tools (zum Beispiel Zusammenführen, Teilen, Komprimieren, OCR,
@@ -194,11 +193,11 @@ const sections: LegalSection[] = [
         <p>
           Im Europäischen Wirtschaftsraum, im Vereinigten Königreich und in der Schweiz werden Sie um
           Einwilligung gebeten, bevor personalisierte Werbung angezeigt wird, und Sie können Ihre Wahl
-          jederzeit unter Einstellungen &rarr; „Werbe-Datenschutzoptionen“ ändern. Sie können Ihre Werbe-ID
-          auch in den Android-Einstellungen zurücksetzen oder löschen. Wenn Sie eine Belohnungsanzeige
-          ansehen, bestätigt Google dies unserem Server, damit die Belohnung nicht gefälscht werden kann; wir
-          speichern diese Bestätigung mit einer zufälligen Installations-ID (oder Ihrer Konto-ID), der Art der
-          Belohnung und der Uhrzeit. Pro entfernt alle Werbung.
+          jederzeit unter Einstellungen &rarr; „Datenschutzoptionen für Werbung“ ändern. Sie können Ihre
+          Werbe-ID auch in den Android-Einstellungen zurücksetzen oder löschen. Wenn Sie eine
+          Belohnungsanzeige ansehen, bestätigt Google dies unserem Server, damit die Belohnung nicht gefälscht
+          werden kann; wir speichern diese Bestätigung mit einer zufälligen Installations-ID (oder Ihrer
+          Konto-ID), der Art der Belohnung und der Uhrzeit. Pro entfernt alle Werbung.
         </p>
         <p>
           Mehr erfahren:{' '}
@@ -216,7 +215,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Besucher im kostenlosen Tarif von pdf-nova.com sehen möglicherweise Anzeigen von
+          Besucher im kostenlosen Tarif von pdf-nova.com sehen möglicherweise Anzeigen von{' '}
           <strong>Google AdSense</strong> unter den Tools und zwischen Seitenabschnitten. Bezahlte Tarife
           (Pro, Lifetime, Enterprise) sehen keine Anzeigen. Um Anzeigen auszuliefern und zu messen und Betrug
           zu verhindern, können Google und seine Partner Cookies oder ähnliche Technologien verwenden und Ihre

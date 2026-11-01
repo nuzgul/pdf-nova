@@ -46,8 +46,8 @@ const sections: LegalSection[] = [
           conversion to and from images and text, comparison, read aloud and the on-device AI search run on
           your phone. Files you open are copied into the app&rsquo;s private storage; the original elsewhere
           is never changed. Android backup and device transfer are switched off for the app, so these files do
-          not end up in your Google backup. Saved signatures are kept only if you tick &ldquo;Save for
-          reuse&rdquo;. PDF passwords are kept in memory only. Temporary work files are deleted on every
+          not end up in your Google backup. Saved signatures are kept only if you tick &ldquo;Save to
+          Vault&rdquo;. PDF passwords are kept in memory only. Temporary work files are deleted on every
           launch.
         </p>
         <p>

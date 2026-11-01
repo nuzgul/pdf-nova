@@ -80,8 +80,8 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          <strong>Solo Vault Sync:</strong> en Ajustes &rarr; Vault Sync elija Eliminar bóveda del servidor;
-          su cuenta se mantiene.
+          <strong>Solo Vault Sync:</strong> en Ajustes &rarr; Vault Sync elija Eliminar el almacén del
+          servidor; su cuenta se mantiene.
         </li>
         <li>
           <strong>Documentos y firmas guardadas:</strong> elimínelos uno por uno en la aplicación.

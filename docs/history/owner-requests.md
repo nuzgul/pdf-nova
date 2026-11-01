@@ -2315,6 +2315,12 @@ Website side: `/privacy` (6 languages) discloses the Android app's anonymous usa
 AdSense (pdf-nova.com, pub-5253905403745879) is "Examen requis" with no stated reason; the likely cause is thin
 content (empty blog, no About/Contact page). Owner decisions: About says "Hanoon LABS, France"; Contact shows
 contact@ + the support form; guides in English then French. Plan and status: docs/adsense/CONTENT_PLAN.md.
+
+## 2026-11-01 — finish the legal translations (next step)
+> finish it next step
+
+Done: legal-page app menu names aligned with the Android app strings; per-language accuracy review (no meaning
+errors), missing-space and two wording fixes; live db3f8ce.
 ## 2026-10-19 — Unicode text for watermarks and page numbers
 
 Follow-up requested through the full-browser-test session: let Watermark PDF and Add Page Numbers draw Arabic,

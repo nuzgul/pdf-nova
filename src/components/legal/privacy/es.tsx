@@ -57,9 +57,9 @@ const sections: LegalSection[] = [
           teléfono. Los archivos que abre se copian en el almacenamiento privado de la aplicación; el original
           en otro lugar nunca se modifica. La copia de seguridad y la transferencia de dispositivo de Android
           están desactivadas para la aplicación, por lo que estos archivos no acaban en su copia de seguridad
-          de Google. Las firmas guardadas se conservan solo si marca «Guardar para reutilizar». Las
-          contraseñas de los PDF se conservan solo en la memoria. Los archivos de trabajo temporales se
-          eliminan en cada inicio.
+          de Google. Las firmas guardadas se conservan solo si marca «Guardar en la bóveda». Las contraseñas
+          de los PDF se conservan solo en la memoria. Los archivos de trabajo temporales se eliminan en cada
+          inicio.
         </p>
         <p>
           <strong>Sitio web.</strong> Las herramientas locales (por ejemplo, Unir, Dividir, Comprimir, OCR,
@@ -216,14 +216,13 @@ const sections: LegalSection[] = [
       <>
         <p>
           Los visitantes del plan gratuito de pdf-nova.com pueden ver anuncios de{' '}
-          <strong>Google AdSense</strong>
-          debajo de las herramientas y entre las secciones de las páginas. Los planes de pago (Pro, De por
-          vida, Enterprise) no ven anuncios. Para mostrar y medir los anuncios y prevenir el fraude, Google y
-          sus socios pueden usar cookies o tecnologías similares y recibir su dirección IP e información del
-          navegador, y &mdash; con su consentimiento cuando la ley lo exija (Espacio Económico Europeo, Reino
-          Unido, Suiza) &mdash; usarlas para personalizar los anuncios. Puede dar, rechazar o cambiar su
-          consentimiento en cualquier momento en el mensaje de consentimiento de Google. Las solicitudes de
-          anuncios nunca incluyen sus documentos ni su contenido.
+          <strong>Google AdSense</strong> debajo de las herramientas y entre las secciones de las páginas. Los
+          planes de pago (Pro, De por vida, Enterprise) no ven anuncios. Para mostrar y medir los anuncios y
+          prevenir el fraude, Google y sus socios pueden usar cookies o tecnologías similares y recibir su
+          dirección IP e información del navegador, y &mdash; con su consentimiento cuando la ley lo exija
+          (Espacio Económico Europeo, Reino Unido, Suiza) &mdash; usarlas para personalizar los anuncios.
+          Puede dar, rechazar o cambiar su consentimiento en cualquier momento en el mensaje de consentimiento
+          de Google. Las solicitudes de anuncios nunca incluyen sus documentos ni su contenido.
         </p>
         <p>
           Para cada espacio publicitario contamos, por día, cuántos anuncios se solicitaron y si se mostró

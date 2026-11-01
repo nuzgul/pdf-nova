@@ -83,15 +83,15 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          <strong>Nur Vault Sync:</strong> Wählen Sie in Einstellungen &rarr; Vault Sync „Vault vom Server
+          <strong>Nur Vault Sync:</strong> Wählen Sie in Einstellungen &rarr; Vault Sync „Tresor vom Server
           löschen“; Ihr Konto bleibt bestehen.
         </li>
         <li>
           <strong>Dokumente und gespeicherte Signaturen:</strong> Löschen Sie sie einzeln in der App.
         </li>
         <li>
-          <strong>Werbedaten:</strong> Ändern Sie Ihre Wahl unter Einstellungen &rarr;
-          Werbe-Datenschutzoptionen oder setzen Sie Ihre Werbe-ID in den Android-Einstellungen zurück.
+          <strong>Werbedaten:</strong> Ändern Sie Ihre Wahl unter Einstellungen &rarr; Datenschutzoptionen für
+          Werbung oder setzen Sie Ihre Werbe-ID in den Android-Einstellungen zurück.
         </li>
       </ul>
     ),

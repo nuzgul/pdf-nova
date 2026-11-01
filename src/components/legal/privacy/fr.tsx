@@ -61,9 +61,9 @@ const sections: LegalSection[] = [
           téléphone. Les fichiers que vous ouvrez sont copiés dans le stockage privé de l’application ;
           l’original, ailleurs, n’est jamais modifié. La sauvegarde Android et le transfert d’appareil sont
           désactivés pour l’application : ces fichiers ne se retrouvent donc pas dans votre sauvegarde Google.
-          Les signatures enregistrées ne sont conservées que si vous cochez «&nbsp;Enregistrer pour
-          réutilisation&nbsp;». Les mots de passe des PDF ne sont conservés qu’en mémoire. Les fichiers de
-          travail temporaires sont supprimés à chaque lancement.
+          Les signatures enregistrées ne sont conservées que si vous cochez «&nbsp;Enregistrer au
+          coffre&nbsp;». Les mots de passe des PDF ne sont conservés qu’en mémoire. Les fichiers de travail
+          temporaires sont supprimés à chaque lancement.
         </p>
         <p>
           <strong>Site web.</strong> Les outils locaux (par exemple Fusionner, Diviser, Compresser, OCR,
@@ -202,7 +202,7 @@ const sections: LegalSection[] = [
         <p>
           Dans l’Espace économique européen, au Royaume-Uni et en Suisse, votre consentement vous est demandé
           avant l’affichage de publicités personnalisées, et vous pouvez modifier votre choix à tout moment
-          dans Paramètres &rarr; «&nbsp;Choix de confidentialité des publicités&nbsp;». Vous pouvez aussi
+          dans Réglages &rarr; «&nbsp;Choix de confidentialité publicitaire&nbsp;». Vous pouvez aussi
           réinitialiser ou supprimer votre identifiant publicitaire dans les paramètres Android. Lorsque vous
           regardez une publicité récompensée, Google la confirme à notre serveur afin que la récompense ne
           puisse pas être falsifiée ; nous conservons cette confirmation avec un identifiant d’installation
@@ -226,14 +226,14 @@ const sections: LegalSection[] = [
       <>
         <p>
           Les visiteurs du forfait gratuit de pdf-nova.com peuvent voir des annonces{' '}
-          <strong>Google AdSense</strong>
-          sous les outils et entre les sections des pages. Les forfaits payants (Pro, À vie, Enterprise) ne
-          voient aucune annonce. Pour afficher et mesurer les annonces et prévenir la fraude, Google et ses
-          partenaires peuvent utiliser des cookies ou des technologies similaires et recevoir votre adresse IP
-          et des informations sur votre navigateur, et &mdash; avec votre consentement lorsque la loi l’exige
-          (Espace économique européen, Royaume-Uni, Suisse) &mdash; les utiliser pour personnaliser les
-          annonces. Vous pouvez donner, refuser ou modifier votre consentement à tout moment dans le message
-          de consentement de Google. Les demandes d’annonces n’incluent jamais vos documents ni leur contenu.
+          <strong>Google AdSense</strong> sous les outils et entre les sections des pages. Les forfaits
+          payants (Pro, À vie, Enterprise) ne voient aucune annonce. Pour afficher et mesurer les annonces et
+          prévenir la fraude, Google et ses partenaires peuvent utiliser des cookies ou des technologies
+          similaires et recevoir votre adresse IP et des informations sur votre navigateur, et &mdash; avec
+          votre consentement lorsque la loi l’exige (Espace économique européen, Royaume-Uni, Suisse) &mdash;
+          les utiliser pour personnaliser les annonces. Vous pouvez donner, refuser ou modifier votre
+          consentement à tout moment dans le message de consentement de Google. Les demandes d’annonces
+          n’incluent jamais vos documents ni leur contenu.
         </p>
         <p>
           Pour chaque emplacement publicitaire, nous comptons, par jour, combien d’annonces ont été demandées
@@ -300,12 +300,12 @@ const sections: LegalSection[] = [
         </p>
         <p>
           <strong>Statistiques d’utilisation de l’application Android.</strong> Sauf si vous les désactivez
-          dans l’application (Paramètres &rarr; «&nbsp;Partager des statistiques d’utilisation
-          anonymes&nbsp;»), l’application Android envoie à notre serveur des comptages anonymes des
-          fonctionnalités utilisées (par exemple «&nbsp;fusion utilisée 2 fois&nbsp;») avec la version de
-          l’application, lorsque l’application passe en arrière-plan. Ils ne contiennent aucun identifiant
-          d’utilisateur, d’appareil, d’installation ni publicitaire, aucune adresse IP, aucun document, nom de
-          fichier ni texte, et ne peuvent pas être reliés à vous. Rien n’est envoyé en mode hors ligne.
+          dans l’application (Réglages &rarr; «&nbsp;Partager des statistiques d’utilisation anonymes&nbsp;»),
+          l’application Android envoie à notre serveur des comptages anonymes des fonctionnalités utilisées
+          (par exemple «&nbsp;fusion utilisée 2 fois&nbsp;») avec la version de l’application, lorsque
+          l’application passe en arrière-plan. Ils ne contiennent aucun identifiant d’utilisateur, d’appareil,
+          d’installation ni publicitaire, aucune adresse IP, aucun document, nom de fichier ni texte, et ne
+          peuvent pas être reliés à vous. Rien n’est envoyé en mode hors ligne.
         </p>
         <p>
           <strong>Statistiques de fréquentation du site web.</strong> Pour savoir combien de personnes
@@ -314,19 +314,20 @@ const sections: LegalSection[] = [
           la première page d’une visite, le nom du site web d’où vous venez, par exemple google.com),
           lorsqu’un outil termine une tâche (le nom de l’outil et si elle a réussi) et lorsqu’une requête est
           refusée parce qu’elle nécessite une formule payante. Le serveur note également si l’appareil est un
-          téléphone, une tablette ou un ordinateur, d’après la version du navigateur. Elle ne contient rien
-          sur vos fichiers : ni noms, ni contenus, ni textes, ni tailles, ni réglages. Aucun cookie ni
-          stockage du navigateur n’est utilisé et aucun tiers n’est impliqué. Chaque notification est aussi
-          conservée dans un journal des visites avec votre adresse IP, le pays auquel elle correspond
-          (recherché sur notre propre serveur dans une copie de la base DB-IP : l’adresse n’est donc envoyée à
-          personne), l’heure, la page ou l’outil, la réussite ou l’échec de l’outil et, si vous êtes connecté,
-          votre compte et votre formule. Ce journal sert à la sécurité, à la prévention des abus et à savoir
-          de quels pays viennent nos visiteurs ; seuls nos Super Admins et Admins peuvent le consulter, et
-          chaque entrée est supprimée au bout de 30 jours. Les statistiques conservées plus longtemps
-          contiennent le pays mais jamais l’adresse : pour les visiteurs sans compte, le serveur transforme
-          l’adresse IP et la version du navigateur en un code aléatoire qui change chaque jour (la clé est
-          supprimée à minuit) ; pour les utilisateurs connectés, la statistique est liée au compte et à sa
-          formule. Si votre navigateur envoie Global Privacy Control ou Do Not Track, rien n’est enregistré.
+          téléphone, une tablette ou un ordinateur, d’après la version du navigateur. Cette notification ne
+          contient rien sur vos fichiers : ni noms, ni contenus, ni textes, ni tailles, ni réglages. Aucun
+          cookie ni stockage du navigateur n’est utilisé et aucun tiers n’est impliqué. Chaque notification
+          est aussi conservée dans un journal des visites avec votre adresse IP, le pays auquel elle
+          correspond (recherché sur notre propre serveur dans une copie de la base DB-IP : l’adresse n’est
+          donc envoyée à personne), l’heure, la page ou l’outil, la réussite ou l’échec de l’outil et, si vous
+          êtes connecté, votre compte et votre formule. Ce journal sert à la sécurité, à la prévention des
+          abus et à savoir de quels pays viennent nos visiteurs ; seuls nos Super Admins et Admins peuvent le
+          consulter, et chaque entrée est supprimée au bout de 30 jours. Les statistiques conservées plus
+          longtemps contiennent le pays mais jamais l’adresse : pour les visiteurs sans compte, le serveur
+          transforme l’adresse IP et la version du navigateur en un code aléatoire qui change chaque jour (la
+          clé est supprimée à minuit) ; pour les utilisateurs connectés, la statistique est liée au compte et
+          à sa formule. Si votre navigateur envoie Global Privacy Control ou Do Not Track, rien n’est
+          enregistré.
         </p>
       </>
     ),
