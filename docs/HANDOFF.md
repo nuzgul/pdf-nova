@@ -3,7 +3,7 @@
 ## ▶ 2026-11-01 (Paris): LEGAL TRANSLATIONS REVIEWED + APP LABELS ALIGNED — LIVE (`db3f8ce`, tag `deploy-20261101-154414`)
 
 Owner: "finish it next step" (the review left open on 2026-10-17). App menu names quoted in privacy/terms/delete-account
-now match the Android app's own strings (`C:\claudepp-pdf-nova\lib\l10npp_*.arb`): EN "Save for reuse" was
+now match the Android app's own strings (`C:\claude\app-pdf-nova\lib\l10n\app_*.arb`): EN "Save for reuse" was
 wrong — the app's signature toggle is "Save to Vault" (`signSaveToVault`, off by default); fr Réglages (app wording,
 Android system settings stay "Paramètres"), ad-privacy and "Delete vault from server" labels in fr/es/de/it.
 A per-language accuracy review (5 reviewers, sentence by sentence) found no meaning errors; fixed: missing space
