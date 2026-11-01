@@ -2320,3 +2320,10 @@ contact@ + the support form; guides in English then French. Plan and status: doc
 Follow-up requested through the full-browser-test session: let Watermark PDF and Add Page Numbers draw Arabic,
 Polish ł and symbols with the Font Library, like Header & Footer. Branch `claude/practical-hermann-fb25cb`. See
 docs/HANDOFF.md top.
+
+## 2026-11-01 — Fix the leftover check problems
+
+> "what bug did u find ?" then "fix those problems"
+
+The pre-existing failures listed after the Unicode watermark work (AI unit tests, promo-video lint, knip, an e2e
+timeout). Branch `claude/practical-hermann-fb25cb`. See docs/HANDOFF.md top.

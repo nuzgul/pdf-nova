@@ -118,7 +118,7 @@ export function StampPreview({
 }
 
 /** Font stack matching the standard PDF fonts used for stamping (Helvetica). */
-export const STAMP_FONT = 'Helvetica, Arial, "Liberation Sans", sans-serif';
+const STAMP_FONT = 'Helvetica, Arial, "Liberation Sans", sans-serif';
 
 const measureCtx = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
 

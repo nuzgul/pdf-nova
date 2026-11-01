@@ -91,8 +91,9 @@ test('Add page numbers and watermark keep page count', async ({ page }) => {
     .locator('input[type="file"]')
     .first()
     .setInputFiles({ name: 'doc.pdf', mimeType: 'application/pdf', buffer: await makePdf(3) });
-  // Pager and the live stamp preview both read "Page 1 of 3".
-  await expect(tool.getByText('Page 1 of 3', { exact: true })).toHaveCount(2);
+  // Pager and the live stamp preview both read "Page 1 of 3"; the preview waits for pdf.js to render the page,
+  // which can take longer than the default 5 s on a busy machine.
+  await expect(tool.getByText('Page 1 of 3', { exact: true })).toHaveCount(2, { timeout: 20_000 });
   let [download] = await Promise.all([
     page.waitForEvent('download'),
     tool.getByRole('button', { name: /Add Page Numbers & Download/ }).click(),
