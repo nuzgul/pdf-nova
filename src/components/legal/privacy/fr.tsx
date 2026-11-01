@@ -226,14 +226,14 @@ const sections: LegalSection[] = [
       <>
         <p>
           Les visiteurs du forfait gratuit de pdf-nova.com peuvent voir des annonces{' '}
-          <strong>Google AdSense</strong>
-          sous les outils et entre les sections des pages. Les forfaits payants (Pro, À vie, Enterprise) ne
-          voient aucune annonce. Pour afficher et mesurer les annonces et prévenir la fraude, Google et ses
-          partenaires peuvent utiliser des cookies ou des technologies similaires et recevoir votre adresse IP
-          et des informations sur votre navigateur, et &mdash; avec votre consentement lorsque la loi l’exige
-          (Espace économique européen, Royaume-Uni, Suisse) &mdash; les utiliser pour personnaliser les
-          annonces. Vous pouvez donner, refuser ou modifier votre consentement à tout moment dans le message
-          de consentement de Google. Les demandes d’annonces n’incluent jamais vos documents ni leur contenu.
+          <strong>Google AdSense</strong> sous les outils et entre les sections des pages. Les forfaits
+          payants (Pro, À vie, Enterprise) ne voient aucune annonce. Pour afficher et mesurer les annonces et
+          prévenir la fraude, Google et ses partenaires peuvent utiliser des cookies ou des technologies
+          similaires et recevoir votre adresse IP et des informations sur votre navigateur, et &mdash; avec
+          votre consentement lorsque la loi l’exige (Espace économique européen, Royaume-Uni, Suisse) &mdash;
+          les utiliser pour personnaliser les annonces. Vous pouvez donner, refuser ou modifier votre
+          consentement à tout moment dans le message de consentement de Google. Les demandes d’annonces
+          n’incluent jamais vos documents ni leur contenu.
         </p>
         <p>
           Pour chaque emplacement publicitaire, nous comptons, par jour, combien d’annonces ont été demandées
@@ -314,19 +314,20 @@ const sections: LegalSection[] = [
           la première page d’une visite, le nom du site web d’où vous venez, par exemple google.com),
           lorsqu’un outil termine une tâche (le nom de l’outil et si elle a réussi) et lorsqu’une requête est
           refusée parce qu’elle nécessite une formule payante. Le serveur note également si l’appareil est un
-          téléphone, une tablette ou un ordinateur, d’après la version du navigateur. Elle ne contient rien
-          sur vos fichiers : ni noms, ni contenus, ni textes, ni tailles, ni réglages. Aucun cookie ni
-          stockage du navigateur n’est utilisé et aucun tiers n’est impliqué. Chaque notification est aussi
-          conservée dans un journal des visites avec votre adresse IP, le pays auquel elle correspond
-          (recherché sur notre propre serveur dans une copie de la base DB-IP : l’adresse n’est donc envoyée à
-          personne), l’heure, la page ou l’outil, la réussite ou l’échec de l’outil et, si vous êtes connecté,
-          votre compte et votre formule. Ce journal sert à la sécurité, à la prévention des abus et à savoir
-          de quels pays viennent nos visiteurs ; seuls nos Super Admins et Admins peuvent le consulter, et
-          chaque entrée est supprimée au bout de 30 jours. Les statistiques conservées plus longtemps
-          contiennent le pays mais jamais l’adresse : pour les visiteurs sans compte, le serveur transforme
-          l’adresse IP et la version du navigateur en un code aléatoire qui change chaque jour (la clé est
-          supprimée à minuit) ; pour les utilisateurs connectés, la statistique est liée au compte et à sa
-          formule. Si votre navigateur envoie Global Privacy Control ou Do Not Track, rien n’est enregistré.
+          téléphone, une tablette ou un ordinateur, d’après la version du navigateur. Cette notification ne
+          contient rien sur vos fichiers : ni noms, ni contenus, ni textes, ni tailles, ni réglages. Aucun
+          cookie ni stockage du navigateur n’est utilisé et aucun tiers n’est impliqué. Chaque notification
+          est aussi conservée dans un journal des visites avec votre adresse IP, le pays auquel elle
+          correspond (recherché sur notre propre serveur dans une copie de la base DB-IP : l’adresse n’est
+          donc envoyée à personne), l’heure, la page ou l’outil, la réussite ou l’échec de l’outil et, si vous
+          êtes connecté, votre compte et votre formule. Ce journal sert à la sécurité, à la prévention des
+          abus et à savoir de quels pays viennent nos visiteurs ; seuls nos Super Admins et Admins peuvent le
+          consulter, et chaque entrée est supprimée au bout de 30 jours. Les statistiques conservées plus
+          longtemps contiennent le pays mais jamais l’adresse : pour les visiteurs sans compte, le serveur
+          transforme l’adresse IP et la version du navigateur en un code aléatoire qui change chaque jour (la
+          clé est supprimée à minuit) ; pour les utilisateurs connectés, la statistique est liée au compte et
+          à sa formule. Si votre navigateur envoie Global Privacy Control ou Do Not Track, rien n’est
+          enregistré.
         </p>
       </>
     ),

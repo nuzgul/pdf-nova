@@ -216,14 +216,13 @@ const sections: LegalSection[] = [
       <>
         <p>
           Los visitantes del plan gratuito de pdf-nova.com pueden ver anuncios de{' '}
-          <strong>Google AdSense</strong>
-          debajo de las herramientas y entre las secciones de las páginas. Los planes de pago (Pro, De por
-          vida, Enterprise) no ven anuncios. Para mostrar y medir los anuncios y prevenir el fraude, Google y
-          sus socios pueden usar cookies o tecnologías similares y recibir su dirección IP e información del
-          navegador, y &mdash; con su consentimiento cuando la ley lo exija (Espacio Económico Europeo, Reino
-          Unido, Suiza) &mdash; usarlas para personalizar los anuncios. Puede dar, rechazar o cambiar su
-          consentimiento en cualquier momento en el mensaje de consentimiento de Google. Las solicitudes de
-          anuncios nunca incluyen sus documentos ni su contenido.
+          <strong>Google AdSense</strong> debajo de las herramientas y entre las secciones de las páginas. Los
+          planes de pago (Pro, De por vida, Enterprise) no ven anuncios. Para mostrar y medir los anuncios y
+          prevenir el fraude, Google y sus socios pueden usar cookies o tecnologías similares y recibir su
+          dirección IP e información del navegador, y &mdash; con su consentimiento cuando la ley lo exija
+          (Espacio Económico Europeo, Reino Unido, Suiza) &mdash; usarlas para personalizar los anuncios.
+          Puede dar, rechazar o cambiar su consentimiento en cualquier momento en el mensaje de consentimiento
+          de Google. Las solicitudes de anuncios nunca incluyen sus documentos ni su contenido.
         </p>
         <p>
           Para cada espacio publicitario contamos, por día, cuántos anuncios se solicitaron y si se mostró

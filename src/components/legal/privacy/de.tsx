@@ -215,7 +215,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Besucher im kostenlosen Tarif von pdf-nova.com sehen möglicherweise Anzeigen von
+          Besucher im kostenlosen Tarif von pdf-nova.com sehen möglicherweise Anzeigen von{' '}
           <strong>Google AdSense</strong> unter den Tools und zwischen Seitenabschnitten. Bezahlte Tarife
           (Pro, Lifetime, Enterprise) sehen keine Anzeigen. Um Anzeigen auszuliefern und zu messen und Betrug
           zu verhindern, können Google und seine Partner Cookies oder ähnliche Technologien verwenden und Ihre
