@@ -53,6 +53,15 @@ test('/fr/merge-pdf is French with hreflang for every published language and x-d
   expect(page.lang).toBe('fr');
   expect(page.h1).toContain('Fusionner des PDF');
   expect(page.canonical).toBe(`${origin}/fr/merge-pdf`);
+  // A build without indexing makes tool pages noindex, and hreflang links only indexable pages (buildMetadata).
+  if (!allowIndexing) {
+    expect(page.alternates).toEqual({});
+    expect((await head(request, '/fr')).alternates).toMatchObject({
+      fr: `${origin}/fr`,
+      'x-default': origin,
+    });
+    return;
+  }
   // Every published language (LOCALE_READY) plus x-default; never an unpublished one.
   const published = LOCALES.filter((l) => LOCALE_READY[l]);
   expect(page.alternates).toEqual({
@@ -118,7 +127,16 @@ test('private pages stay noindex in French and out of the sitemap', async ({ req
     expect(locs).toEqual([]);
     return;
   }
-  for (const path of ['', '/fr', '/merge-pdf', '/fr/merge-pdf', '/fr/tools', '/fr/pricing', '/privacy', '/fr/privacy'])
+  for (const path of [
+    '',
+    '/fr',
+    '/merge-pdf',
+    '/fr/merge-pdf',
+    '/fr/tools',
+    '/fr/pricing',
+    '/privacy',
+    '/fr/privacy',
+  ])
     expect(locs).toContain(url(path));
   expect(sitemap).toContain(`<xhtml:link rel="alternate" hreflang="fr" href="${origin}/fr/merge-pdf" />`);
   expect(sitemap).toContain(`<xhtml:link rel="alternate" hreflang="x-default" href="${origin}/merge-pdf" />`);

@@ -97,8 +97,9 @@ test('an unchanged EXACT replacement is previewed in the PDF’s own embedded fo
   await page.mouse.move(0, 0);
   const standard = await shot(page, surface);
 
-  // Measured: about 0.87 for the embedded face against 0.55 for Helvetica in the same place.
+  // Measured: about 0.87 for the embedded face against 0.55 for Helvetica in the same place (0.79 against 0.50
+  // on another Windows machine: the absolute level depends on the renderer, the gap is what matters).
   const own = similarity(before, exact);
-  expect(own).toBeGreaterThan(0.8);
+  expect(own).toBeGreaterThan(0.75);
   expect(similarity(before, standard)).toBeLessThan(own - 0.15);
 });
