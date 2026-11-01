@@ -57,8 +57,8 @@ const sections: LegalSection[] = [
           la ricerca con IA sul dispositivo funzionano sul tuo telefono. I file che apri vengono copiati
           nell’archivio privato dell’app; l’originale, dov’è, non viene mai modificato. Il backup di Android e
           il trasferimento del dispositivo sono disattivati per l’app, quindi questi file non finiscono nel
-          tuo backup di Google. Le firme salvate vengono conservate solo se selezioni «Salva per riutilizzo».
-          Le password dei PDF restano solo in memoria. I file di lavoro temporanei vengono eliminati a ogni
+          tuo backup di Google. Le firme salvate vengono conservate solo se selezioni «Salva nel vault». Le
+          password dei PDF restano solo in memoria. I file di lavoro temporanei vengono eliminati a ogni
           avvio.
         </p>
         <p>
@@ -190,7 +190,7 @@ const sections: LegalSection[] = [
         <p>
           Nello Spazio economico europeo, nel Regno Unito e in Svizzera ti viene chiesto il consenso prima che
           vengano mostrati annunci personalizzati, e puoi cambiare la tua scelta in qualsiasi momento in
-          Impostazioni &rarr; «Scelte sulla privacy degli annunci». Puoi anche reimpostare o eliminare il tuo
+          Impostazioni &rarr; «Scelte di privacy per la pubblicità». Puoi anche reimpostare o eliminare il tuo
           ID pubblicitario nelle impostazioni di Android. Quando guardi un annuncio con ricompensa, Google lo
           conferma al nostro server in modo che la ricompensa non possa essere falsificata; conserviamo quella
           conferma insieme a un ID di installazione casuale (o al tuo ID account), al tipo di ricompensa e

@@ -79,15 +79,15 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          <strong>Solo Vault Sync:</strong> in Impostazioni &rarr; Vault Sync scegli Elimina vault dal server;
-          il tuo account resta.
+          <strong>Solo Vault Sync:</strong> in Impostazioni &rarr; Vault Sync scegli Elimina la cassaforte dal
+          server; il tuo account resta.
         </li>
         <li>
           <strong>Documenti e firme salvate:</strong> eliminali uno per uno nell’app.
         </li>
         <li>
-          <strong>Dati pubblicitari:</strong> cambia la tua scelta in Impostazioni &rarr; Scelte sulla privacy
-          degli annunci, oppure reimposta il tuo ID pubblicitario nelle impostazioni di Android.
+          <strong>Dati pubblicitari:</strong> cambia la tua scelta in Impostazioni &rarr; Scelte di privacy
+          per la pubblicità, oppure reimposta il tuo ID pubblicitario nelle impostazioni di Android.
         </li>
       </ul>
     ),

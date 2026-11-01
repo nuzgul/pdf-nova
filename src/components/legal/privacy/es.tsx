@@ -57,9 +57,9 @@ const sections: LegalSection[] = [
           teléfono. Los archivos que abre se copian en el almacenamiento privado de la aplicación; el original
           en otro lugar nunca se modifica. La copia de seguridad y la transferencia de dispositivo de Android
           están desactivadas para la aplicación, por lo que estos archivos no acaban en su copia de seguridad
-          de Google. Las firmas guardadas se conservan solo si marca «Guardar para reutilizar». Las
-          contraseñas de los PDF se conservan solo en la memoria. Los archivos de trabajo temporales se
-          eliminan en cada inicio.
+          de Google. Las firmas guardadas se conservan solo si marca «Guardar en la bóveda». Las contraseñas
+          de los PDF se conservan solo en la memoria. Los archivos de trabajo temporales se eliminan en cada
+          inicio.
         </p>
         <p>
           <strong>Sitio web.</strong> Las herramientas locales (por ejemplo, Unir, Dividir, Comprimir, OCR,

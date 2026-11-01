@@ -81,15 +81,15 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          <strong>Vault Sync uniquement :</strong> dans Paramètres &rarr; Vault Sync, choisissez Supprimer le
+          <strong>Vault Sync uniquement :</strong> dans Réglages &rarr; Vault Sync, choisissez Supprimer le
           coffre du serveur ; votre compte reste.
         </li>
         <li>
           <strong>Documents et signatures enregistrées :</strong> supprimez-les un par un dans l’application.
         </li>
         <li>
-          <strong>Données publicitaires :</strong> modifiez votre choix dans Paramètres &rarr; Choix de
-          confidentialité des publicités, ou réinitialisez votre identifiant publicitaire dans les paramètres
+          <strong>Données publicitaires :</strong> modifiez votre choix dans Réglages &rarr; Choix de
+          confidentialité publicitaire, ou réinitialisez votre identifiant publicitaire dans les paramètres
           Android.
         </li>
       </ul>

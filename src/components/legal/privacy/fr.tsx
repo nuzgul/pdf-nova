@@ -61,9 +61,9 @@ const sections: LegalSection[] = [
           téléphone. Les fichiers que vous ouvrez sont copiés dans le stockage privé de l’application ;
           l’original, ailleurs, n’est jamais modifié. La sauvegarde Android et le transfert d’appareil sont
           désactivés pour l’application : ces fichiers ne se retrouvent donc pas dans votre sauvegarde Google.
-          Les signatures enregistrées ne sont conservées que si vous cochez «&nbsp;Enregistrer pour
-          réutilisation&nbsp;». Les mots de passe des PDF ne sont conservés qu’en mémoire. Les fichiers de
-          travail temporaires sont supprimés à chaque lancement.
+          Les signatures enregistrées ne sont conservées que si vous cochez «&nbsp;Enregistrer au
+          coffre&nbsp;». Les mots de passe des PDF ne sont conservés qu’en mémoire. Les fichiers de travail
+          temporaires sont supprimés à chaque lancement.
         </p>
         <p>
           <strong>Site web.</strong> Les outils locaux (par exemple Fusionner, Diviser, Compresser, OCR,
@@ -202,7 +202,7 @@ const sections: LegalSection[] = [
         <p>
           Dans l’Espace économique européen, au Royaume-Uni et en Suisse, votre consentement vous est demandé
           avant l’affichage de publicités personnalisées, et vous pouvez modifier votre choix à tout moment
-          dans Paramètres &rarr; «&nbsp;Choix de confidentialité des publicités&nbsp;». Vous pouvez aussi
+          dans Réglages &rarr; «&nbsp;Choix de confidentialité publicitaire&nbsp;». Vous pouvez aussi
           réinitialiser ou supprimer votre identifiant publicitaire dans les paramètres Android. Lorsque vous
           regardez une publicité récompensée, Google la confirme à notre serveur afin que la récompense ne
           puisse pas être falsifiée ; nous conservons cette confirmation avec un identifiant d’installation
@@ -300,12 +300,12 @@ const sections: LegalSection[] = [
         </p>
         <p>
           <strong>Statistiques d’utilisation de l’application Android.</strong> Sauf si vous les désactivez
-          dans l’application (Paramètres &rarr; «&nbsp;Partager des statistiques d’utilisation
-          anonymes&nbsp;»), l’application Android envoie à notre serveur des comptages anonymes des
-          fonctionnalités utilisées (par exemple «&nbsp;fusion utilisée 2 fois&nbsp;») avec la version de
-          l’application, lorsque l’application passe en arrière-plan. Ils ne contiennent aucun identifiant
-          d’utilisateur, d’appareil, d’installation ni publicitaire, aucune adresse IP, aucun document, nom de
-          fichier ni texte, et ne peuvent pas être reliés à vous. Rien n’est envoyé en mode hors ligne.
+          dans l’application (Réglages &rarr; «&nbsp;Partager des statistiques d’utilisation anonymes&nbsp;»),
+          l’application Android envoie à notre serveur des comptages anonymes des fonctionnalités utilisées
+          (par exemple «&nbsp;fusion utilisée 2 fois&nbsp;») avec la version de l’application, lorsque
+          l’application passe en arrière-plan. Ils ne contiennent aucun identifiant d’utilisateur, d’appareil,
+          d’installation ni publicitaire, aucune adresse IP, aucun document, nom de fichier ni texte, et ne
+          peuvent pas être reliés à vous. Rien n’est envoyé en mode hors ligne.
         </p>
         <p>
           <strong>Statistiques de fréquentation du site web.</strong> Pour savoir combien de personnes
