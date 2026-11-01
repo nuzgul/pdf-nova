@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-01 (Paris): UNICODE WATERMARK + PAGE NUMBERS (FONT LIBRARY) + CHECK CLEAN-UP — NOT DEPLOYED
+## ▶ 2026-11-01 17:40 (Paris): UNICODE WATERMARK + PAGE NUMBERS (FONT LIBRARY) + CHECK CLEAN-UP — LIVE (`c5e6e9e`, tag `deploy-20261101-163819`)
 
 Branch `claude/practical-hermann-fb25cb`, now merged with the live branch `origin/claude/inspiring-galileo-9g9wm8`
 (`8a5bf9e`), so it carries only this work on top of what is live.
@@ -24,8 +24,13 @@ Branch `claude/practical-hermann-fb25cb`, now merged with the live branch `origi
   26 skipped (need Gotenberg, AI keys, drives, billing or a base-path build), 2 failed under load
   (account 2FA, forms) and pass alone (x2); the set of load-failures changes between full runs.
 
-**When the owner says proceed:** ask whether to merge this branch into the live branch and deploy (normal deploy
-steps, rollback image first).
+- Deployed (owner: "Yes, deploy") with `bash scripts/deploy.sh unicode-stamps`: health shows revision `c5e6e9e`,
+  smoke checks 200. Rollback image `pdf-nova-app:before-unicode-stamps-20261101-163819` (+ code and DB backups in
+  /root). Live check: the Arabic page-numbers + watermark e2e passed against https://pdf-nova.com (analytics beacons
+  blocked during the run, so no test visits were counted).
+
+**When the owner says proceed:** nothing pending from this work.
+
 ## ▶ 2026-11-01 (Paris): LEGAL TRANSLATIONS REVIEWED + APP LABELS ALIGNED — LIVE (`db3f8ce`, tag `deploy-20261101-154414`)
 
 Owner: "finish it next step" (the review left open on 2026-10-17). App menu names quoted in privacy/terms/delete-account
