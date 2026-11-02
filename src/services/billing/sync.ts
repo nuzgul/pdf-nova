@@ -42,10 +42,34 @@ function userForCustomer(db: DatabaseSync, customerId: string): string | null {
   return row?.user_id ?? null;
 }
 
-export function customerForUser(db: DatabaseSync, userId: string): string | null {
+function customerForUser(db: DatabaseSync, userId: string): string | null {
   const row = db.prepare('SELECT stripe_customer_id FROM billing_customer WHERE user_id = ?').get(userId) as
     { stripe_customer_id: string } | undefined;
   return row?.stripe_customer_id ?? null;
+}
+
+/**
+ * The account's Stripe customer if it still exists for the configured key. A link made with the test key (before
+ * going live) or to a customer deleted in the Stripe dashboard is dropped, so checkout creates a new customer
+ * instead of failing with "No such customer" (2026-11-02).
+ */
+export async function usableCustomerForUser(
+  db: DatabaseSync,
+  stripe: Stripe,
+  userId: string,
+): Promise<string | null> {
+  const customer = customerForUser(db, userId);
+  if (!customer) return null;
+  try {
+    if (!(await stripe.customers.retrieve(customer)).deleted) return customer;
+  } catch (error) {
+    if ((error as { code?: unknown }).code !== 'resource_missing') throw error;
+  }
+  db.prepare('DELETE FROM billing_customer WHERE user_id = ? AND stripe_customer_id = ?').run(
+    userId,
+    customer,
+  );
+  return null;
 }
 
 /** Links an account to its Stripe customer (first link wins; a customer never moves to another account). */

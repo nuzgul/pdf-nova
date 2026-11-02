@@ -7,7 +7,7 @@ import { getAppDatabase } from '@/services/auth/instance';
 import { readSession } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
 import { getStripe, isBillingConfigured } from '@/services/billing';
-import { customerForUser } from '@/services/billing/sync';
+import { usableCustomerForUser } from '@/services/billing/sync';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,7 +24,7 @@ export const POST = apiRoute('billing', async (request: Request) => {
   const session = await readSession(request.headers);
   if (!session) throw new ApiError('UNAUTHORIZED', 'api.signInToBuy');
   const db = await getAppDatabase();
-  const customer = db ? customerForUser(db, session.user.id) : null;
+  const customer = db ? await usableCustomerForUser(db, stripe, session.user.id) : null;
   if (!customer) throw new ApiError('NOT_FOUND', 'api.noBillingAccount');
   const body = ((await readOptionalJson(request)) ?? {}) as { locale?: unknown };
   const locale = isLocale(body.locale) ? body.locale : 'en';

@@ -12,8 +12,10 @@ import {
   alreadyProcessed,
   claimEvent,
   handleEvent,
+  linkCustomer,
   recordEvent,
   syncCheckoutSession,
+  usableCustomerForUser,
   type BillingDeps,
   type BillingNotice,
 } from './sync';
@@ -31,6 +33,7 @@ function fakeStripe() {
     subscriptions: new Map<string, Record<string, unknown>>(),
     paymentIntents: new Map<string, Record<string, unknown>>(),
     invoices: new Map<string, Record<string, unknown>>(),
+    customers: new Map<string, Record<string, unknown>>(),
   };
   const get = (map: Map<string, Record<string, unknown>>) => async (id: string) => {
     const value = map.get(id);
@@ -50,6 +53,14 @@ function fakeStripe() {
     subscriptions: { retrieve: get(state.subscriptions), list: list(state.subscriptions) },
     paymentIntents: { retrieve: get(state.paymentIntents) },
     invoices: { retrieve: get(state.invoices) },
+    customers: {
+      // Like the real API: a missing (or other-mode) customer is a resource_missing error.
+      retrieve: async (id: string) => {
+        const value = state.customers.get(id);
+        if (!value) throw Object.assign(new Error(`No such customer: '${id}'`), { code: 'resource_missing' });
+        return structuredClone(value);
+      },
+    },
   } as unknown as Stripe;
   return { stripe, state };
 }
@@ -328,6 +339,24 @@ describe('daily reconcile and Stripe mode', () => {
     payment_status: 'paid',
     status: 'complete',
     metadata: { product: 'pro-monthly', userId: user },
+  });
+
+  it('drops a customer link that does not exist for the current key (test → live) or was deleted', async () => {
+    const { db, deps, state, add } = await setup();
+    const user = await add('switch@x.test');
+    const linked = () => db.prepare('SELECT COUNT(*) AS n FROM billing_customer WHERE user_id = ?').get(user);
+    linkCustomer(db, user, 'cus_live');
+    state.customers.set('cus_live', { id: 'cus_live' });
+    expect(await usableCustomerForUser(db, deps.stripe, user)).toBe('cus_live');
+    state.customers.set('cus_live', { id: 'cus_live', deleted: true });
+    expect(await usableCustomerForUser(db, deps.stripe, user)).toBeNull();
+    expect(linked()).toEqual({ n: 0 });
+    linkCustomer(db, user, 'cus_test');
+    expect(await usableCustomerForUser(db, deps.stripe, user)).toBeNull();
+    expect(linked()).toEqual({ n: 0 });
+    linkCustomer(db, user, 'cus_new');
+    state.customers.set('cus_new', { id: 'cus_new' });
+    expect(await usableCustomerForUser(db, deps.stripe, user)).toBe('cus_new');
   });
 
   it('adds a checkout whose webhook was lost, re-reads subscriptions and records the run', async () => {

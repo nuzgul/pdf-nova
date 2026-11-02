@@ -9,7 +9,7 @@ import { assertSameOrigin } from '@/services/auth/sessions';
 import { checkoutConsent, isProductKey, PRODUCTS, priceMatches } from '@/services/billing/catalog';
 import { planSources } from '@/services/billing/entitlements';
 import { billingEnv, billingMode, getStripe, isBillingConfigured } from '@/services/billing';
-import { customerForUser, linkCustomer } from '@/services/billing/sync';
+import { linkCustomer, usableCustomerForUser } from '@/services/billing/sync';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -58,7 +58,7 @@ export const POST = apiRoute('billing', async (request: Request) => {
       console.error(`[billing] Stripe price for ${product.key} does not match the catalogue`);
       throw new ApiError('NOT_CONFIGURED', 'api.billingNotConfigured');
     }
-    let customer = customerForUser(db, session.user.id);
+    let customer = await usableCustomerForUser(db, stripe, session.user.id);
     if (!customer) {
       customer = (
         await stripe.customers.create(
@@ -108,7 +108,11 @@ export const POST = apiRoute('billing', async (request: Request) => {
     return Response.json({ url: checkout.url }, { headers: NO_STORE });
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    console.error(`[billing] checkout failed: ${error instanceof Error ? error.name : 'unknown'}`);
+    // Stripe's error code (e.g. resource_missing) says what failed; the message could hold ids, so it is not logged.
+    const code = (error as { code?: unknown }).code;
+    console.error(
+      `[billing] checkout failed: ${error instanceof Error ? error.name : 'unknown'}${typeof code === 'string' ? ` (${code})` : ''}`,
+    );
     throw new ApiError('PROVIDER_ERROR', 'api.billingUnavailable');
   }
 });
