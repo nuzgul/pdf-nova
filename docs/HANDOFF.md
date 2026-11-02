@@ -1,5 +1,25 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-02 21:00 (Paris): EDIT TEXT — OWN FONTS PER LETTER + ORIGINAL SPACING — LIVE (`1a41479`, tag `deploy-20261102-195015`)
+
+Owner asked ("Yes, do it") for the invoice's "M" to use the PDF's own second font instead of the Arimo look-alike.
+Done, plus the line-length gap found while checking it (edited text was ~8 % longer than the original):
+- `paragraphs.ts` keeps the line's other fonts in the same style (`TextObject.otherFonts`); each character uses the
+  first PDF font that has it, the stand-in only for the rest (`ownFonts`, `ownGlyphPieces` → font index). Text the
+  own fonts cover together is EXACT. Preview, measure, export (`mixedWriter(owns, standIn?)`), after-save check alike.
+- Tw is 0 for two-byte (Identity-H) fonts (PDF never applies it there).
+- `trackingOf` (text-runs.ts): the per-character advance a piece was laid out with beyond its glyph widths/Tc/Tw/Tz
+  becomes letter spacing on lift, so edited text keeps the original line length.
+Details: docs/PDF_TEXT_EDITING_FIDELITY_REPORT.md "Follow-up 2". Owner's invoice checked locally: re-written words end
+at 145.3 / 168.7 / 196.0 pt vs 145.0 / 169.3 / 196.0 original; all "M" in the original *Arial-Bold.
+Tests: unit 1252 pass; editor e2e 36/36 desktop; typecheck, lint, knip, prettier. Live: `/api/health` 1a41479;
+editor-facture.spec.ts (3 tests) passed against https://pdf-nova.com; editor-exact-font passed on retry (first try:
+5 s locator timeout over the network, as on the previous deploy). Backups `*before-edit-text-own-fonts-20261102-195015*`.
+Known limit: the other font's own Tz is not kept (the invoice's "M" is at 94.5 %; the piece uses the text's Tz).
+
+**When the owner says proceed:** nothing left for this fix; the owner retries his invoice on the live editor.
+Next candidate: scanned/raster text editing (OCR erase + background rebuild), still a separate feature.
+
 ## ▶ 2026-11-02 20:20 (Paris): EDIT TEXT "Maintenan?e" FIX — LIVE (`b54c738`, tag `deploy-20261102-191337`)
 
 Owner bug (after the Facture fix): clicking "Maintenance Site Web" on his invoice showed a broken glyph for "c", and

@@ -2368,3 +2368,7 @@ regression tests, production verification and docs/PDF_TEXT_EDITING_FIDELITY_REP
 
 Screenshot: "Maintenan?e Site Web" (broken glyph for "c") right after clicking the text. Fixed in `b54c738`
 (Unicode face built from pdf.js's font program; first letter in another font kept on its line). See docs/HANDOFF.md top.
+
+## 2026-11-02 evening — "Yes, do it" (draw the invoice's "M" with the PDF's own second font, not the Arimo look-alike)
+
+Done in `1a41479`, together with keeping the original line spacing. See docs/HANDOFF.md top.
