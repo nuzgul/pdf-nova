@@ -93,9 +93,9 @@ export function standInChars(o: TextObject): string[] {
  * (pdf.js's face) and the stand-in face. Null when the line is drawn in one font.
  */
 export function textPieces(o: TextObject, line: string): { text: string; fontFamily: string }[] | null {
-  if (!mixesPdfFont(o) || !o.pdfFont?.pdfjsFont) return null;
+  if (!mixesPdfFont(o) || !o.pdfFont?.face) return null;
   const standIn = textCss({ ...o, fontStatus: undefined }).fontFamily;
-  const own = `"${o.pdfFont.pdfjsFont}", ${standIn}`;
+  const own = `"${o.pdfFont.face}", ${standIn}`;
   return ownPieces(o.pdfFont.glyphs!, line).map((p) => ({ text: p.text, fontFamily: p.own ? own : standIn }));
 }
 
@@ -138,15 +138,15 @@ export function unsupportedChars(
 }
 
 /**
- * Font CSS for previewing a text object. The PDF's own font is the face pdf.js loaded for the page (its
- * family is pdf.js's font id, with Unicode in its cmap), followed by the face the object falls back to.
+ * Font CSS for previewing a text object. The PDF's own font is the face built from pdf.js's font program with a
+ * Unicode cmap (pdf-face.ts), followed by the face the object falls back to.
  * Real faces are never synthesised bold or italic.
  */
 export function textCss(o: TextObject) {
   // The category's system fonts close the list, so a face still loading never shows as the browser's default serif.
   const face = fontCss(o.embeddedFont);
   const fallback = face ? `${face}, ${CSS_FONT[o.font]}` : CSS_FONT[o.font];
-  const own = usesPdfFont(o) || mixesPdfFont(o) ? o.pdfFont!.pdfjsFont : undefined;
+  const own = usesPdfFont(o) || mixesPdfFont(o) ? o.pdfFont!.face : undefined;
   return {
     fontFamily: own ? `"${own}", ${fallback}` : fallback,
     fontWeight: o.bold ? 700 : 400,

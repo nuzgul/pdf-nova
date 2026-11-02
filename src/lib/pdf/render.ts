@@ -59,7 +59,9 @@ export function openPdf(file: Blob): Promise<OpenResult> {
       }
       try {
         const data = new Uint8Array(await file.arrayBuffer());
-        const doc = await pdfjs.getDocument({ data, ...ASSET_OPTIONS() }).promise;
+        // fontExtraProperties keeps each font's program and code map: the editor previews a PDF's own glyphs with
+        // them (features/editor/pdf-face.ts).
+        const doc = await pdfjs.getDocument({ data, ...ASSET_OPTIONS(), fontExtraProperties: true }).promise;
         return { ok: true, doc };
       } catch (err) {
         return { ok: false, reason: (err as Error)?.name === 'PasswordException' ? 'encrypted' : 'invalid' };

@@ -48,6 +48,17 @@ describe('editor paragraphs', () => {
     expect(p).toMatchObject({ bold: false, mixed: true });
   });
 
+  it('keeps a word whose first letter is in another font on its line despite float noise in the baseline', () => {
+    // The owner's invoice: "M" in one font, "aintenance Site Web" in another, baselines a hair apart.
+    const paragraphs = toParagraphs([
+      seg('aintenance Site Web', 84.1, 355.186, { size: 12, sourceFont: 'F2' }),
+      seg('M', 74.64, 355.18600001, { size: 12, sourceFont: 'F4', w: 9.44 }),
+      seg('Other line', 300, 355.18600002, { size: 12, sourceFont: 'F2' }),
+    ]);
+    expect(paragraphs.map((p) => p.text)).toEqual(['Maintenance Site Web', 'Other line']);
+    expect(paragraphs[0]).toMatchObject({ x: 74.64, sourceFont: 'F2', mixed: true });
+  });
+
   it('separates columns, list items, other colours and uneven spacing', () => {
     const texts = toParagraphs([
       seg('Left column first line', 50, 100),

@@ -109,9 +109,8 @@ describe('edit-text detection on the fixtures', () => {
           expect(descriptor.baseFont.raw, label).toBe(run.baseFont);
           expect(s.pdfFont!.path.length > 0, label).toBe(run.inForm);
           expect(s.sourceFont, label).toBe(run.baseFont);
-          // What reusing the font (EXACT) needs: its own codes and widths, and pdf.js's id for the preview.
+          // What reusing the font (EXACT) needs: its own codes and widths.
           expect(s.pdfFont!.label, label).toBe(s.fontLabel);
-          expect(s.pdfFont!.pdfjsFont, label).toMatch(/^g_d\d+_f\d+$/);
           expect(Object.keys(s.pdfFont!.glyphs ?? {}).length, label).toBeGreaterThan(0);
           if (!ARABIC.test(s.text))
             for (const ch of s.text.replace(/\s/g, ''))

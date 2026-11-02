@@ -88,6 +88,34 @@ No font is redistributed beyond the document's own embedded fonts and the SIL OF
 - Mixed rendering is left-to-right only; RTL/combining text uses one stand-in face.
 - The fix is verified on generated fixtures reproducing the screenshot; the owner's own PDF was not available.
 
+## Follow-up 2026-11-02 evening: "Maintenan?e" on clicking a text (P0)
+
+Owner report (invoice, "Maintenance Site Web"): just clicking the text to edit it showed a broken glyph in place of
+"c"; the "M" was not part of the edited text.
+
+Root causes (reproduced on the owner's own file, locally only):
+1. **The preview drew Unicode text with pdf.js's face.** pdf.js puts every glyph of an embedded font at a
+   private-use code (`toFontChar`, 0xE000 + code) and draws the page with those codes. The Unicode entries its face
+   also carries are not reliable: in the owner's CFF CID font "c" pointed at another glyph (off by one); in fixtures,
+   Calibri Light (Identity-H) "t", several Type1 and TrueType entries are wrong too. The typing box and the SVG preview
+   used that face with Unicode text. Before `e43aed0` this text fell back to a stand-in (its font lacks "M"), so
+   the bug only showed after mixed text started using the original font.
+2. **Line grouping sorted by exact baseline first.** "M" (another font, Tz 94 %) and "aintenance Site Web" are on the
+   same baseline but differ by float noise, so "M" was sorted after the line and became its own paragraph.
+
+Fix:
+- `features/editor/pdf-face.ts`: builds a browser face from pdf.js's own font program (`fontExtraProperties: true`
+  in `openPdf` keeps `data` + `toFontChar`) with a new cmap ((3,1) format 4 + (3,10) format 12) mapping each
+  character of the font's glyph table to the glyph pdf.js draws for its code. Registered once per pdf.js font as
+  `nova-<loadedName>`; `PdfFontRef.face` replaces `pdfjsFont`. Preview, mixed `<tspan>`s and the typing box use it;
+  no face (Type3, unreadable program) → the stand-in face, never pdf.js's raw face.
+- `paragraphs.ts`: pieces are clustered into rows by baseline (line tolerance 0.3 × size), then ordered by x.
+Tests: `pdf-face.test.ts` (every glyph of custom-subset maps to pdf.js's drawn glyph; asserts pdf.js's own "t" is
+wrong), `paragraphs.test.ts` (float-noise baseline), e2e `editor-facture.spec.ts` › "opening a text for editing keeps
+its own glyphs…" (face loaded by Chrome, typing box + preview use it, pixels unchanged). Owner's invoice checked
+locally in a production build: typing box, preview and exported PDF all show "Maintenance Site Web" in the original
+font (not committed: it is the owner's document).
+
 ## Deployment
 
 See docs/HANDOFF.md top entry for the deploy tag and live checks.

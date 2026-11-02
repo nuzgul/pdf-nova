@@ -7,12 +7,19 @@ import type { Raster } from '../support/pdf-inspect';
  * The owner's "Facture" bug: a bold sans heading whose subset holds only its own letters, in a font the PDF
  * wrongly flags Serif, was replaced in Times Bold as soon as a new character was typed.
  */
-async function shot(page: Page, surface: Locator): Promise<Raster> {
+// "Facture" at x 72, baseline 82 (842 − 760), 28 pt: x 66–190, y 54–92.
+const FACTURE = [66, 54, 124, 38] as const;
+
+/** A part of the page (x, y, width, height in page points from the top left) as on screen. */
+async function shot(
+  page: Page,
+  surface: Locator,
+  [x, y, w, h]: readonly number[] = FACTURE,
+): Promise<Raster> {
   const b = (await surface.boundingBox())!;
   const z = b.width / 595;
-  // "Facture" at x 72, baseline 82 (842 − 760), 28 pt: x 66–190, y 54–92.
   const png = await page.screenshot({
-    clip: { x: b.x + 66 * z, y: b.y + 54 * z, width: 124 * z, height: 38 * z },
+    clip: { x: b.x + x * z, y: b.y + y * z, width: w * z, height: h * z },
   });
   const image = await loadImage(png);
   const canvas = createCanvas(image.width, image.height);
@@ -84,12 +91,60 @@ test('typing new characters into "Facture" keeps its own glyphs and a sans stand
   const pieces = surface.locator('g[data-object-id] tspan');
   await expect(pieces).toHaveCount(2);
   await expect(pieces.nth(0)).toHaveText('Facture');
-  await expect(pieces.nth(0)).toHaveAttribute('font-family', /^"g_[^"]+", /);
+  await expect(pieces.nth(0)).toHaveAttribute('font-family', /^"nova-g_[^"]+", /);
   await expect(pieces.nth(1)).toHaveText(' 2Y');
   const standIn = (await pieces.nth(1).getAttribute('font-family')) ?? '';
   expect(standIn).not.toMatch(/times|serif"|, serif$/i);
   expect(standIn).toMatch(/sans-serif$/);
 
   const after = await shot(page, surface);
+  expect(similarity(before, after)).toBeGreaterThan(0.9);
+});
+
+test('opening a text for editing keeps its own glyphs where pdf.js maps Unicode to other glyphs', async ({
+  page,
+}) => {
+  // The owner's "Maintenan?e": pdf.js's face for Calibri Light (Identity-H) maps Unicode "t" to another glyph than
+  // the one it draws (pdf-face.test.ts). Clicking the text must not change a single letter.
+  const fixture = await loadFixture('custom-subset');
+  await page.goto('/edit-pdf');
+  const tool = page.getByRole('region', { name: 'Edit PDF Text tool' });
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: 'subset.pdf', mimeType: 'application/pdf', buffer: Buffer.from(fixture.bytes) });
+  const surface = tool.getByRole('application', { name: 'Page 1 editing surface' });
+  await expect(surface.locator('rect[data-text-run]')).toHaveCount(4);
+  await tool.getByRole('button', { name: 'Select & Move', exact: true }).click();
+  await page.mouse.move(0, 0);
+  // "Calibri Light Identity-H" at x 72, baseline 102 (842 − 740), 12 pt.
+  const line = [70, 88, 140, 18];
+  const before = await shot(page, surface, line);
+
+  await tool.getByRole('button', { name: 'Edit Text', exact: true }).click();
+  await surface.locator('rect[data-text-run]').nth(1).click();
+  const field = tool.getByLabel('Text', { exact: true });
+  await expect(field).toHaveValue('Calibri Light Identity-H');
+  // The typing box draws the PDF's own glyphs with the face built for them, which the browser accepted.
+  const family = await field.evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(family).toMatch(/^"?nova-g_\w+"?, /);
+  const loaded = await page.evaluate(
+    async (name) => {
+      await document.fonts.ready;
+      return [...document.fonts].find((f) => f.family.replace(/"/g, '') === name)?.status;
+    },
+    family.split(',')[0].replace(/"/g, ''),
+  );
+  expect(loaded).toBe('loaded');
+
+  await field.fill('Calibri Light Identity-H tt');
+  await page.keyboard.press('Escape');
+  await surface.click({ position: { x: 5, y: 5 } });
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => document.fonts.ready);
+  const text = surface.locator('g[data-object-id] text');
+  await expect(text).toHaveText('Calibri Light Identity-H tt');
+  expect(await text.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?nova-g_\w+"?, /);
+  const after = await shot(page, surface, line);
   expect(similarity(before, after)).toBeGreaterThan(0.9);
 });

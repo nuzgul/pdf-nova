@@ -44,8 +44,11 @@ export interface PdfFontRef {
    * Absent when the font cannot be reused (see pdf-fonts.ts reusableGlyphs).
    */
   glyphs?: Record<string, readonly [number, number]>;
-  /** pdf.js's id for the font in the open document; also its CSS font-family (the preview). */
-  pdfjsFont?: string;
+  /**
+   * CSS family of the face that draws this font's own glyphs for Unicode text (features/editor/pdf-face.ts), for
+   * the preview and the typing box. Absent when there is none (the stand-in face is shown).
+   */
+  face?: string;
   /**
    * The name pdf.js reports for this font. It can differ from /BaseFont (a Type0 font is reported under its
    * descendant's name), so the saved PDF is checked against this one.

@@ -129,9 +129,15 @@ function sameStyle(a: Style, b: Style) {
 
 /** Same-baseline pieces → lines (main style by character count). */
 function buildEditorLines(segments: TextSegment[]): Line[] {
-  const sorted = [...segments]
-    .filter((s) => s.text.trim())
-    .sort((a, b) => a.baseline - b.baseline || a.x - b.x);
+  // Rows of pieces on one baseline (within the line tolerance below), each left to right: a letter in another
+  // font or a superscript sits a little off the baseline, and sorting by baseline alone put it after the line.
+  const rows: TextSegment[][] = [];
+  for (const s of [...segments].filter((s) => s.text.trim()).sort((a, b) => a.baseline - b.baseline)) {
+    const row = rows.at(-1);
+    if (row && Math.abs(s.baseline - row[0].baseline) <= Math.max(s.size, row[0].size) * 0.3) row.push(s);
+    else rows.push([s]);
+  }
+  const sorted = rows.flatMap((row) => row.sort((a, b) => a.x - b.x));
   const groups: TextSegment[][] = [];
   for (const s of sorted) {
     const group = groups.at(-1);

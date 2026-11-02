@@ -10,6 +10,7 @@ import { KEPT, onTarget } from '@/lib/pdf/remove-text';
 import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
 import en from '@/i18n/messages/en/workspaces/editor';
 import { standardFamily } from './font-resolver';
+import { unicodeFace, type PdfJsFont } from './pdf-face';
 import { saneMetrics, toParagraphs, type TextParagraph, type TextSegment } from './paragraphs';
 
 /**
@@ -185,6 +186,7 @@ export async function textSegmentsFromPage(
           descriptor,
           paint,
           pdfjsName,
+          font: fontData,
           flags: { bold: !!fontData?.bold, black: !!fontData?.black, italic: !!fontData?.italic },
         },
       ),
@@ -199,6 +201,8 @@ interface Evidence {
   descriptor?: PdfFontDescriptor;
   paint?: Paint;
   pdfjsName: string;
+  /** pdf.js's font object (its program and code map, see pdf-face.ts). */
+  font?: PdfJsFont | null;
   /** pdf.js flags, set for non-embedded fonts. */
   flags: { bold: boolean; black: boolean; italic: boolean };
 }
@@ -208,7 +212,7 @@ function segmentOf(
   style: TextStyle | undefined,
   at: { x: number; baseline: number; size: number; rotation: number },
   scale: number,
-  { show, descriptor, paint, pdfjsName, flags }: Evidence,
+  { show, descriptor, paint, pdfjsName, font, flags }: Evidence,
 ): TextSegment {
   const name: ParsedFontName = descriptor?.baseFont ?? parseFontName(pdfjsName || style?.fontFamily || '');
   const sourceFont = descriptor?.baseFont.raw || pdfjsName || style?.fontFamily || 'Unknown font';
@@ -262,7 +266,7 @@ function segmentOf(
             path: show.path,
             label: fontLabel,
             glyphs: glyphsOf(descriptor),
-            pdfjsFont: it.fontName,
+            face: unicodeFace(font, glyphsOf(descriptor)),
             pdfjsName: pdfjsName || undefined,
           }
         : undefined,

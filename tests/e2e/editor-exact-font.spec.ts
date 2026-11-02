@@ -82,9 +82,9 @@ test('an unchanged EXACT replacement is previewed in the PDF’s own embedded fo
   await expect(
     inspector.getByRole('button', { name: /Font Library: .*Pacifico.*\(original\)/ }),
   ).toBeVisible();
-  // The preview text uses pdf.js's face for the embedded font (its loaded name) first.
+  // The preview text uses the face built from pdf.js's program for the embedded font (pdf-face.ts) first.
   const text = surface.locator('g[font-family]', { hasText: 'Handwritten greeting' });
-  await expect(text).toHaveAttribute('font-family', /^"g_[^"]+", /);
+  await expect(text).toHaveAttribute('font-family', /^"nova-g_[^"]+", /);
   await surface.click({ position: { x: 5, y: 5 } }); // deselect: no frame over the text
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.fonts.ready);
