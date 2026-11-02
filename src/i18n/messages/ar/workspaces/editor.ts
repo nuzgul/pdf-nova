@@ -118,8 +118,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     zoomValue: '{value}%',
     // Fit width
     fitWidth: 'ملاءمة العرض',
-    // Save & Download
-    save: 'حفظ وتنزيل',
+    // Save
+    save: 'حفظ',
+    // Save your changes on this device (no download)
+    saveTitle: 'حفظ التغييرات على هذا الجهاز (دون تنزيل)',
+    // Download PDF
+    download: 'تنزيل PDF',
+    // Download the PDF with your changes
+    downloadTitle: 'تنزيل ملف PDF مع تغييراتك',
     // Editing tools
     toolsLabel: 'أدوات التحرير',
     // Scroll tools left
@@ -657,7 +663,19 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Drag to move this text — double-click to edit it
     dragToMove: 'اسحب لنقل هذا النص — انقر نقرًا مزدوجًا لتحريره',
   },
+  status: {
+    // Unsaved changes
+    unsaved: 'تغييرات غير محفوظة',
+    // All changes saved on this device
+    saved: 'تم حفظ جميع التغييرات على هذا الجهاز',
+    // Saved and downloaded
+    downloaded: 'تم الحفظ والتنزيل',
+  },
   notices: {
+    // Already downloaded — no new changes.
+    alreadyDownloaded: 'تم التنزيل بالفعل — لا توجد تغييرات جديدة.',
+    // Download again
+    downloadAgain: 'تنزيل مرة أخرى',
     // The existing text on this page could not be read. You can still add text and other objects.
     textUnreadable: 'تعذّرت قراءة النص الموجود في هذه الصفحة. لا يزال بإمكانك إضافة نص وكائنات أخرى.',
     // That image could not be read. Try a JPG or PNG.

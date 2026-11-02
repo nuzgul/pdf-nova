@@ -5,6 +5,7 @@ import {
   restoreDocumentSession,
   getActiveDocument,
   getActiveDocumentFor,
+  getDraft,
   openActiveDocument,
   closeActiveDocument,
 } from '@/lib/files/document-session';
@@ -164,7 +165,8 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
       if (handed.length) add(handed);
       else if (kind === 'pdf') {
         const active = getActiveDocumentFor(slug);
-        if (active) add([active.committedDocument]);
+        // The editor's unsaved work reopens on the file it was made on (document-session.ts DocumentDraft).
+        if (active) add([getDraft()?.base ?? active.committedDocument]);
       }
     });
     return () => {

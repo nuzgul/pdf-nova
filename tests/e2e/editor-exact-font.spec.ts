@@ -85,15 +85,14 @@ test('an unchanged EXACT replacement is previewed in the PDF’s own embedded fo
   // The preview text uses the face built from pdf.js's program for the embedded font (pdf-face.ts) first.
   const text = surface.locator('g[font-family]', { hasText: 'Handwritten greeting' });
   await expect(text).toHaveAttribute('font-family', /^"nova-g_[^"]+", /);
-  await surface.click({ position: { x: 5, y: 5 } }); // deselect: no frame over the text
+  // Unchanged, it stays selected for the Inspector until the next click elsewhere puts the page text back:
+  // both shots below have the same selection frame.
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.fonts.ready);
   const exact = await shot(page, surface);
 
   // The same text in a standard font, for scale.
-  await surface.locator('g[data-object-id]', { hasText: 'Handwritten greeting' }).click();
   await inspector.getByRole('button', { name: 'Use standard PDF fonts' }).click();
-  await surface.click({ position: { x: 5, y: 5 } });
   await page.mouse.move(0, 0);
   const standard = await shot(page, surface);
 

@@ -41,7 +41,7 @@ async function drag(page: Page, surface: Locator, from: number[], to: number[]) 
 }
 async function save(page: Page, tool: Locator) {
   const pending = page.waitForEvent('download');
-  await tool.getByRole('button', { name: 'Save & Download' }).click();
+  await tool.getByRole('button', { name: 'Download PDF' }).click();
   return new Uint8Array(await readFile((await (await pending).path())!));
 }
 test('tool pages collapse the sidebar, keep the logo, and the toggle reopens it without reloading the editor', async ({

@@ -8,7 +8,9 @@ import {
   ic_arrow_right_alt,
   ic_border_color,
   ic_check_box_outline_blank,
+  ic_check_circle,
   ic_circle,
+  ic_download,
   ic_draw,
   ic_edit_note,
   ic_event,
@@ -46,7 +48,15 @@ import en from '@/i18n/messages/en/workspaces/editor';
 import enErrors from '@/i18n/messages/en/workspaces/errors';
 import { useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
-import { commitActiveDocument, useDocumentChanges } from '@/lib/files/document-session';
+import {
+  commitActiveDocument,
+  getActiveDocument,
+  getDraft,
+  saveDraft,
+  useActiveDocument,
+  useDocumentChanges,
+} from '@/lib/files/document-session';
+import { hasHandedOffFiles } from '@/lib/files/handoff';
 import { handOffFiles } from '@/lib/files/handoff';
 import { prepareImage } from '@/lib/files/images';
 import { fileBytes, runPdfTaskWithProgress } from '@/lib/pdf/client';
@@ -83,7 +93,7 @@ import {
   type RunCache,
   type TextRun,
 } from './text-runs';
-import { useHistory } from './useHistory';
+import { sameValue, useHistory } from './useHistory';
 
 type Mode = 'edit' | 'annotate' | 'sign';
 
@@ -194,19 +204,45 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const [zoom, setZoom] = useState(1);
   const [tool, setTool] = useState<Tool>(start);
   const [toolDefaults, setToolDefaults] = useState(initialToolDefaults);
-  const history = useHistory<EditorObject[]>([]);
+  // Unsaved work kept for this document (document-session.ts DocumentDraft) is back after a reload: useWorkFiles
+  // reopens the file it was made on. A file handed in from elsewhere starts empty.
+  const [draft] = useState(() => (hasHandedOffFiles(slug) ? null : getDraft()));
+  const history = useHistory<EditorObject[]>((draft?.objects as EditorObject[] | undefined) ?? []);
   const objects = history.value;
-  const [savedObjects, setSavedObjects] = useState<EditorObject[]>(objects);
+  const [savedObjects, setSavedObjects] = useState<EditorObject[]>(
+    (draft?.saved as EditorObject[] | undefined) ?? objects,
+  );
+  const { document: activeDocument } = useActiveDocument();
+  /** The saved revision (document-session.ts) last downloaded here: Download does not repeat it by accident. */
+  const [downloaded, setDownloaded] = useState<number | null>(null);
+  const [offerAgain, setOfferAgain] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const selectedId = selectedIds[0] ?? null;
   const setSelectedId = useCallback((id: string | null) => setSelectedIds(id ? [id] : []), []);
   function selectObject(id: string | null, additive = false) {
+    if (opened && id !== opened.text.id) dropOpened();
     if (!id) setSelectedIds([]);
     else if (additive)
       setSelectedIds((ids) => (ids.includes(id) ? ids.filter((v) => v !== id) : [...ids, id]));
     else if (!selectedIds.includes(id)) setSelectedIds([id]);
   }
   const [editingId, setEditingId] = useState<string | null>(null);
+  /**
+   * A paragraph opened from the page (onPickRun) as it was then, and its cover. While it is unchanged it is a
+   * preview, not an edit: not saved, not unsaved work. It stays selected for the Inspector (Escape, or focus
+   * moving there) and is put back when the work moves elsewhere (dropOpened).
+   */
+  const [opened, setOpened] = useState<{ text: EditorObject; coverId: string } | null>(null);
+  const openedNow = opened ? objects.find((o) => o.id === opened.text.id) : undefined;
+  const pristine = !!openedNow && sameValue(openedNow, opened?.text);
+  const pair = pristine ? [opened?.text.id, opened?.coverId] : null;
+  /** The objects as they stand for saving: an opened paragraph left unchanged is not a change. */
+  const current = useMemo(
+    () => (pair ? objects.filter((o) => !pair.includes(o.id)) : objects),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the pair's ids, not the new array each render
+    [objects, pair?.[0], pair?.[1]],
+  );
+  const editingObject = editingId ? objects.find((o) => o.id === editingId) : undefined;
   const [runCache, setRunCache] = useState<RunCache>({ file: null, pages: NO_PAGES });
   const cachedPages = file && runCache.file === file.file ? runCache.pages : NO_PAGES;
   const pageRuns = cachedPages.get(page);
@@ -313,9 +349,13 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       const n = normalize(next);
       const fn = (list: EditorObject[]) => list.map((o) => (o.id === n.id ? n : o));
       if (preview) history.preview(fn);
-      else history.set(fn, mergeKey);
+      else {
+        // The first change to an opened paragraph: opening it becomes its own step, so undo returns to it.
+        if (pristine) history.commit();
+        history.set(fn, mergeKey);
+      }
     },
-    [history],
+    [history, pristine],
   );
 
   const insert = useCallback(
@@ -512,24 +552,71 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
           reason: text.removal?.reason ? keptReason(text.removal.reason, t.kept) : t.notices.noReason,
         });
 
-  /** Click on existing text: replace it and start typing. */
+  /** The text opened from the page and not yet changed: put back when left as it was (finishEditing). */
+
+  /** Put back a paragraph opened and left unchanged: the page text shows again and no change is recorded. */
+  function dropOpened() {
+    if (pristine && opened) {
+      // Still a preview: cancel it. Already recorded (a change made and undone): remove the pair.
+      history.cancel();
+      history.set((list) => list.filter((o) => o.id !== opened.text.id && o.id !== opened.coverId));
+    }
+    setOpened(null);
+  }
+
+  /**
+   * End typing in a text box; the tool stays. A change is recorded as one step. An opened paragraph left as it
+   * was is put back, or kept selected for the Inspector when `keep` (Escape, focus moving to another control).
+   */
+  function finishEditing(keep = false) {
+    if (pristine) {
+      if (!keep) dropOpened();
+    } else {
+      setOpened(null);
+      history.commit();
+      if (editingObject?.type === 'text' && !editingObject.text.trim()) remove(editingObject.id);
+    }
+    setEditingId(null);
+  }
+
+  /** Leave whatever text work is in progress before starting something else. */
+  function leaveText() {
+    if (editingId) finishEditing();
+    else if (opened) dropOpened();
+  }
+
+  /** Open a text box for typing (Edit Text click, a second press in Select & Move). */
+  function startEditing(id: string) {
+    if (id === editingId) return;
+    if (editingId) finishEditing(id === opened?.text.id);
+    else if (opened && id !== opened.text.id) dropOpened();
+    setSelectedId(id);
+    setEditingId(id);
+  }
+
+  /** Click on existing text: open it for editing in place. The Edit Text tool stays selected. */
   async function onPickRun(run: TextRun, background = '#ffffff') {
     const choice = choiceFor(run);
     const face = faces.current.get(faceKey(choice)) ?? (await loadFace(choice).catch(() => undefined));
+    leaveText();
     const { cover, text } = lift(run, background, choice, face);
-    insert([cover, text], text.id, true);
-    setTool('select');
+    const added = [cover, text].map(normalize);
+    // A preview until the text changes: finishEditing drops it when nothing did.
+    history.preview((list) => [...list, ...added]);
+    setOpened({ text: added[1], coverId: added[0].id });
+    setSelectedId(text.id);
+    setEditingId(text.id);
     setNotice(replaceNotice(text));
   }
 
   /** Drag on existing text: replace it as a preview; the move that follows commits both as one step. */
   function onLiftRun(run: TextRun, background: string): EditorObject {
+    leaveText();
     const choice = choiceFor(run);
     const face = choice.source === 'upload' ? choice.upload : faces.current.get(faceKey(choice));
     const { cover, text } = lift(run, background, choice, face);
     history.preview((list) => [...list, cover, text]);
     setSelectedId(text.id);
-    setEditingId(null);
     setNotice(replaceNotice(text));
     return text;
   }
@@ -602,7 +689,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   }
 
   function chooseTool(id: ToolDef['id']) {
-    setEditingId(null);
+    leaveText();
     if (id === 'redact') {
       void save('redact');
       return;
@@ -644,7 +731,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         remove(selected.id);
       } else if (e.key === 'Escape') {
         setSelectedId(null);
-        setTool('select');
+        // Escape ends a drawing tool; Edit Text stays until another tool is chosen.
+        if (tool !== 'edit-text') setTool('select');
       } else if (selected && e.key.startsWith('Arrow')) {
         e.preventDefault();
         const step = e.shiftKey ? 10 : 1;
@@ -658,15 +746,21 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [file, selected, selectedIds, pageObjects, history, duplicate, remove, setSelectedId]);
+  }, [file, tool, selected, selectedIds, pageObjects, history, duplicate, remove, setSelectedId]);
 
-  async function save(destination?: 'redact' | 'continue') {
+  /**
+   * Write the edits into a new revision of the document, kept on this device (document-session.ts): Save. Download
+   * also downloads it; leaving the editor ('continue') downloads it too, since the next tool starts empty; 'redact'
+   * hands it to Redact PDF. The editor stays open with every object still editable.
+   */
+  async function save(destination: 'save' | 'download' | 'redact' | 'continue') {
     if (!file) return;
     let checkNote: string | null = null;
     let keptNote: string | null = null;
     const result = await task.run(async (step, signal) => {
-      const final = objects.filter((o) => !(o.type === 'text' && !o.text.trim()));
-      if (!final.length && !destination) throw new UserFacingError(t.export.nothingToSave);
+      const final = current.filter((o) => !(o.type === 'text' && !o.text.trim()));
+      if (!final.length && !savedObjects.length && (destination === 'save' || destination === 'download'))
+        throw new UserFacingError(t.export.nothingToSave);
       for (const o of final) {
         if (o.type === 'link') {
           const err = linkError(o.target, pageCount);
@@ -715,8 +809,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         blob: pdfBlob(out),
         detail: plural(locale, t.export.pages, pageCount),
       };
-      // "Save & Continue" (leaving the editor) downloads too: the next tool starts empty.
-      if (destination !== 'redact' && !signal.aborted) downloadBlob(f.blob, f.name);
+      if ((destination === 'download' || destination === 'continue') && !signal.aborted)
+        downloadBlob(f.blob, f.name);
       if (kept.length)
         keptNote = plural(locale, t.export.kept, kept.length, { reason: keptReason(kept[0].reason, t.kept) });
       if (out !== bytes && final.some((o) => o.type === 'text')) {
@@ -729,13 +823,16 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         );
         checkNote = await checkSavedText(out, file.file, done, t, locale);
       }
-      return { files: [f], checksum, snapshot: objects };
+      return { files: [f], checksum, snapshot: current };
     });
     if (checkNote || keptNote) setNotice([keptNote, checkNote].filter(Boolean).join(' '));
     if (result) {
       const output = result.files[0];
       await commitActiveDocument(new File([output.blob], output.name, { type: 'application/pdf' }), slug);
       setSavedObjects(result.snapshot);
+      setOfferAgain(false);
+      if (destination === 'download' || destination === 'continue')
+        setDownloaded(getActiveDocument()!.revision);
     }
     if (destination === 'redact' && result) {
       const output = result.files[0];
@@ -745,8 +842,40 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     return Boolean(result);
   }
 
+  const dirty = Boolean(file) && !sameValue(current, savedObjects);
+  const revision = activeDocument?.revision ?? 0;
+
+  /**
+   * Download PDF: the saved revision, saved first when there are changes. Pressing it again with nothing new
+   * says so instead of downloading a second copy; "Download again" still does.
+   */
+  async function download(again = false) {
+    const saved = getActiveDocument();
+    if (dirty || !saved?.revision) {
+      await save('download');
+      return;
+    }
+    if (downloaded === saved.revision && !again) {
+      setNotice(t.notices.alreadyDownloaded);
+      setOfferAgain(true);
+      return;
+    }
+    downloadBlob(saved.committedDocument, saved.committedDocument.name);
+    setDownloaded(saved.revision);
+    setOfferAgain(false);
+    if (again) setNotice(null);
+  }
+
+  // Keep the work on this device as it changes, so a reload or a crash does not lose it (DocumentDraft).
+  useEffect(() => {
+    if (file?.status !== 'ready') return;
+    const base = file.file;
+    const timer = setTimeout(() => void saveDraft({ base, objects: current, saved: savedObjects }), 600);
+    return () => clearTimeout(timer);
+  }, [file, current, savedObjects]);
+
   useDocumentChanges({
-    dirty: Boolean(file) && objects !== savedObjects,
+    dirty,
     save: async () => Boolean(await save('continue')),
     discard: () => history.reset(savedObjects),
   });
@@ -757,6 +886,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     const empty: EditorObject[] = [];
     history.reset(empty);
     setSavedObjects(empty);
+    setDownloaded(null);
+    setOfferAgain(false);
     setSelectedId(null);
     setEditingId(null);
     setSizes([]);
@@ -851,15 +982,42 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             <SvgIcon d={ic_fit_width} size={18} />
           </button>
         </div>
-        <button
-          type="button"
-          onClick={() => void save()}
-          disabled={task.running || problem !== null || !pageSize}
-          className="flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2.5 text-title-sm text-on-primary shadow-md hover:bg-primary disabled:opacity-50"
-        >
-          <SvgIcon d={ic_save} size={18} />
-          {t.toolbar.save}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Where the work stands: unsaved, saved on this device, downloaded. */}
+          <span
+            aria-live="polite"
+            className="flex w-full items-center gap-1 text-label-md text-on-surface-variant empty:hidden sm:w-auto"
+          >
+            {dirty ? (
+              t.status.unsaved
+            ) : revision > 0 ? (
+              <>
+                <SvgIcon d={ic_check_circle} size={16} className="text-secondary" />
+                {downloaded === revision ? t.status.downloaded : t.status.saved}
+              </>
+            ) : null}
+          </span>
+          <button
+            type="button"
+            onClick={() => void save('save')}
+            disabled={task.running || problem !== null || !pageSize || !dirty}
+            title={t.toolbar.saveTitle}
+            className="flex items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2.5 text-title-sm shadow-sm hover:bg-surface-container-high disabled:opacity-50"
+          >
+            <SvgIcon d={ic_save} size={18} />
+            {t.toolbar.save}
+          </button>
+          <button
+            type="button"
+            onClick={() => void download()}
+            disabled={task.running || problem !== null || !pageSize}
+            title={t.toolbar.downloadTitle}
+            className="flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2.5 text-title-sm text-on-primary shadow-md hover:bg-primary disabled:opacity-50"
+          >
+            <SvgIcon d={ic_download} size={18} />
+            {t.toolbar.download}
+          </button>
+        </div>
       </div>
 
       {problem ? (
@@ -914,10 +1072,22 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
               <span className="flex items-start gap-2">
                 <SvgIcon d={ic_info} size={18} className="mt-0.5 shrink-0 text-secondary" />
                 {notice}
+                {offerAgain && notice === t.notices.alreadyDownloaded && (
+                  <button
+                    type="button"
+                    onClick={() => void download(true)}
+                    className="font-semibold underline"
+                  >
+                    {t.notices.downloadAgain}
+                  </button>
+                )}
               </span>
               <button
                 type="button"
-                onClick={() => setNotice(null)}
+                onClick={() => {
+                  setNotice(null);
+                  setOfferAgain(false);
+                }}
                 aria-label={t.notices.dismiss}
                 className="rounded p-0.5 hover:bg-secondary-fixed"
               >
@@ -935,9 +1105,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                   page={page}
                   counts={counts}
                   onPage={(i) => {
+                    leaveText();
                     setPage(i);
                     setSelectedId(null);
-                    setEditingId(null);
                   }}
                 />
               </StudioPanel>
@@ -971,7 +1141,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                   <button
                     type="button"
                     disabled={page === 0}
-                    onClick={() => setPage((p) => p - 1)}
+                    onClick={() => {
+                      leaveText();
+                      setPage((p) => p - 1);
+                    }}
                     className="rounded px-2 py-1 font-semibold text-primary disabled:opacity-40"
                   >
                     {t.hintBar.prev}
@@ -980,7 +1153,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                   <button
                     type="button"
                     disabled={page >= pageCount - 1}
-                    onClick={() => setPage((p) => p + 1)}
+                    onClick={() => {
+                      leaveText();
+                      setPage((p) => p + 1);
+                    }}
                     className="rounded px-2 py-1 font-semibold text-primary disabled:opacity-40"
                   >
                     {t.hintBar.next}
@@ -1009,21 +1185,17 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                       textRuns={pageRuns ?? []}
                       onSelect={selectObject}
                       onPreview={(o) => update(o, true)}
-                      onCommit={history.commit}
+                      // A press on an opened, unchanged paragraph is not a move: it stays a preview.
+                      onCommit={() => !pristine && history.commit()}
                       onCancel={history.cancel}
                       toolDefaults={toolDefaults[tool]}
                       onCreate={onCreate}
-                      onStartEdit={setEditingId}
+                      onStartEdit={startEditing}
                       onEditText={(id, text) => {
                         const o = objects.find((x) => x.id === id);
                         if (o?.type === 'text') update({ ...o, text }, true);
                       }}
-                      onStopEdit={() => {
-                        history.commit();
-                        const o = objects.find((x) => x.id === editingId);
-                        if (o?.type === 'text' && !o.text.trim()) remove(o.id);
-                        setEditingId(null);
-                      }}
+                      onStopEdit={(keep) => editingId && finishEditing(keep)}
                       onPickRun={onPickRun}
                       onLiftRun={onLiftRun}
                     />
@@ -1104,14 +1276,16 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                         ? update(o, false, mergeKey)
                         : setToolDefaults((previous) => ({ ...previous, [tool]: o }))
                     }
-                    onPatch={(patch, mergeKey) =>
-                      selected
-                        ? history.set((list) => patchObject(list, selected.id, patch), mergeKey)
-                        : setToolDefaults((previous) => ({
-                            ...previous,
-                            [tool]: { ...previous[tool], ...patch } as EditorObject,
-                          }))
-                    }
+                    onPatch={(patch, mergeKey) => {
+                      if (!selected)
+                        return setToolDefaults((previous) => ({
+                          ...previous,
+                          [tool]: { ...previous[tool], ...patch } as EditorObject,
+                        }));
+                      // As in update: opening an unchanged paragraph becomes its own step first.
+                      if (pristine) history.commit();
+                      history.set((list) => patchObject(list, selected.id, patch), mergeKey);
+                    }}
                     onDelete={() => selected && remove(selected.id)}
                     onDuplicate={duplicate}
                     onLayer={layer}
@@ -1137,11 +1311,11 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                 {task.state.status === 'error' && (
                   <ErrorNotice message={task.state.message} onDismiss={task.reset} />
                 )}
-                {task.state.status === 'done' && task.state.result.snapshot === objects ? (
+                {task.state.status === 'done' && sameValue(task.state.result.snapshot, current) ? (
                   <ResultCard
                     files={task.state.result.files}
                     checksum={task.state.result.checksum}
-                    onDownload={(f) => downloadBlob(f.blob, f.name)}
+                    onDownload={() => void download(true)}
                     onReset={task.reset}
                   />
                 ) : (

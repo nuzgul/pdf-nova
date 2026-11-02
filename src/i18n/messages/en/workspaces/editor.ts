@@ -44,13 +44,25 @@ const editor = {
     /** {value} is the zoom in percent, e.g. "100%". */
     zoomValue: '{value}%',
     fitWidth: 'Fit width',
-    /** Main button: exports the PDF and downloads it. */
-    save: 'Save & Download',
+    /** Saves the changes on this device as a new revision of the document, without downloading anything. */
+    save: 'Save',
+    saveTitle: 'Save your changes on this device (no download)',
+    /** Main button: downloads the saved PDF (saving the changes first). */
+    download: 'Download PDF',
+    downloadTitle: 'Download the PDF with your changes',
     /** aria-label of the row of tool buttons. */
     toolsLabel: 'Editing tools',
     /** Arrow buttons at the ends of the tool row: scroll towards the first / the last tool. */
     scrollBack: 'Scroll tools left',
     scrollForward: 'Scroll tools right',
+  },
+
+  /** Next to Save and Download: where the work stands. */
+  status: {
+    unsaved: 'Unsaved changes',
+    saved: 'All changes saved on this device',
+    /** The saved revision was downloaded and nothing changed since. */
+    downloaded: 'Saved and downloaded',
   },
 
   /** Line above the page: selection actions and, on phones, the page switcher. */
@@ -391,6 +403,10 @@ const editor = {
     textUnreadable:
       'The existing text on this page could not be read. You can still add text and other objects.',
     imageUnreadable: 'That image could not be read. Try a JPG or PNG.',
+    /** Download pressed again with no change since the last download. */
+    alreadyDownloaded: 'Already downloaded — no new changes.',
+    /** Button in that notice. */
+    downloadAgain: 'Download again',
     replacing:
       'Replacing text: when you save, the original text is removed from the file and your text takes its place.',
     /** {reason} is a sentence from `kept`, or `noReason`. */

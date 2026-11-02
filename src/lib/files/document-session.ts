@@ -12,11 +12,22 @@ export interface ActiveDocument {
   tool: string;
   expiresAt: number;
 }
+/**
+ * Unsaved editor work on the active document (the editor only): the file it was made on and its objects, and the
+ * objects as last saved, so a reload brings both back. `id` is the ActiveDocument's.
+ */
+export interface DocumentDraft {
+  id: string;
+  base: File;
+  objects: unknown;
+  saved: unknown;
+}
 const TTL = 24 * 60 * 60 * 1000;
 /** Storage problem, shown by DocumentSessionGuard (text: `ui.documentGuard.<code>` in the client dictionary). */
 type DocumentSessionError = 'storageFull' | 'recoveryUnavailable';
 const EMPTY = {
   document: null as ActiveDocument | null,
+  draft: null as DocumentDraft | null,
   ready: false,
   error: null as DocumentSessionError | null,
 };
@@ -37,18 +48,18 @@ function database(): Promise<IDBDatabase> {
     req.onerror = () => reject(req.error);
   });
 }
-async function transaction(mode: IDBTransactionMode, value?: ActiveDocument | null) {
+/**
+ * Read (readonly) or write one record; null deletes it. 'active': ActiveDocument. A DocumentDraft is two records:
+ * 'draft-base' (its file, written once; 'original' when it is the active document's original) and 'draft' (the
+ * objects, written on every change).
+ */
+async function transaction<T>(mode: IDBTransactionMode, value?: T | null, key = 'active') {
   const db = await database();
   try {
-    return await new Promise<ActiveDocument | undefined>((resolve, reject) => {
+    return await new Promise<T | undefined>((resolve, reject) => {
       const tx = db.transaction('session', mode);
       const store = tx.objectStore('session');
-      const req =
-        mode === 'readonly'
-          ? store.get('active')
-          : value
-            ? store.put(value, 'active')
-            : store.delete('active');
+      const req = mode === 'readonly' ? store.get(key) : value ? store.put(value, key) : store.delete(key);
       tx.oncomplete = () => resolve(mode === 'readonly' ? req.result : undefined);
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
@@ -57,11 +68,11 @@ async function transaction(mode: IDBTransactionMode, value?: ActiveDocument | nu
     db.close();
   }
 }
-function persist(document: ActiveDocument | null) {
+function persist<T>(value: T | null, key = 'active') {
   writes = writes.then(async () => {
     try {
-      await transaction('readwrite', document);
-      emit({ error: null });
+      await transaction('readwrite', value, key);
+      if (state.error) emit({ error: null });
     } catch {
       emit({ error: 'storageFull' });
     }
@@ -73,11 +84,23 @@ export function restoreDocumentSession() {
     const started = generation;
     loading = (async () => {
       try {
-        const saved = await transaction('readonly');
+        const saved = await transaction<ActiveDocument>('readonly');
+        const objects = await transaction<Omit<DocumentDraft, 'base'>>('readonly', undefined, 'draft');
+        const kept = await transaction<{ id: string; base: File | 'original' }>(
+          'readonly',
+          undefined,
+          'draft-base',
+        );
         if (started !== generation) return;
         if (saved && saved.expiresAt > Date.now() && saved.committedDocument instanceof Blob) {
-          emit({ document: saved });
-        } else if (saved) await transaction('readwrite', null);
+          const base = kept?.base === 'original' ? saved.originalDocument : kept?.base;
+          const ours = objects?.id === saved.id && kept?.id === saved.id && base instanceof Blob;
+          emit({ document: saved, draft: ours ? { ...objects, base } : null });
+        } else if (saved) {
+          await transaction('readwrite', null);
+          await transaction('readwrite', null, 'draft');
+          await transaction('readwrite', null, 'draft-base');
+        }
       } catch {
         emit({ error: 'recoveryUnavailable' });
       } finally {
@@ -90,6 +113,28 @@ export function restoreDocumentSession() {
 export function getActiveDocument() {
   return state.document;
 }
+/** The editor's unsaved work on the active document, when there is some (see DocumentDraft). */
+export function getDraft() {
+  return state.draft?.id === state.document?.id ? state.draft : null;
+}
+/** Keep the editor's work on the active document, so a reload or a crash does not lose it. */
+export function saveDraft({ base, objects, saved }: Omit<DocumentDraft, 'id'>) {
+  const document = state.document;
+  if (!document) return Promise.resolve();
+  const { id } = document;
+  const previous = state.draft;
+  state = { ...state, draft: { id, base, objects, saved } };
+  // The file once (the original by reference), the objects on every change.
+  if (previous?.id !== id || previous.base !== base)
+    void persist({ id, base: base === document.originalDocument ? 'original' : base }, 'draft-base');
+  return persist({ id, objects, saved }, 'draft');
+}
+function dropDraft() {
+  if (!state.draft) return;
+  state = { ...state, draft: null };
+  void persist(null, 'draft');
+  void persist(null, 'draft-base');
+}
 /**
  * The active document for `tool`'s workspace to reopen (after a reload). Owner rule (2026-10-16): every tool opens
  * empty and asks for a file - a document is never carried into another tool; only an explicit hand-off
@@ -99,13 +144,17 @@ export function getActiveDocumentFor(tool: string) {
   const document = state.document;
   if (!document || document.tool === tool) return document;
   generation++;
+  dropDraft();
   emit({ document: null });
   void persist(null);
   return null;
 }
 export function openActiveDocument(file: File, tool: string) {
   const current = state.document;
-  if (current && (current.committedDocument === file || current.originalDocument === file)) {
+  if (
+    current &&
+    (current.committedDocument === file || current.originalDocument === file || state.draft?.base === file)
+  ) {
     if (current.tool !== tool) {
       const document = { ...current, tool };
       emit({ document });
@@ -114,6 +163,7 @@ export function openActiveDocument(file: File, tool: string) {
     return Promise.resolve();
   }
   generation++;
+  dropDraft();
   const document: ActiveDocument = {
     id: crypto.randomUUID(),
     originalDocument: file,
@@ -144,6 +194,7 @@ export async function commitActiveDocument(file: File, tool: string) {
 }
 export async function closeActiveDocument() {
   generation++;
+  dropDraft();
   emit({ document: null, ready: true });
   clearSessionFiles();
   clearHandedOffFiles();

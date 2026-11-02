@@ -43,7 +43,7 @@ async function liftText(page: Page) {
 
 async function exported(page: Page, tool: Locator) {
   const pending = page.waitForEvent('download');
-  await tool.getByRole('button', { name: 'Save & Download' }).click();
+  await tool.getByRole('button', { name: 'Download PDF' }).click();
   const bytes = new Uint8Array(await readFile((await (await pending).path())!));
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const doc = await pdfjs.getDocument({

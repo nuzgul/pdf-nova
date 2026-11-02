@@ -118,8 +118,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     zoomValue: '{value} %',
     // Fit width
     fitWidth: 'Breite anpassen',
-    // Save & Download
-    save: 'Speichern & herunterladen',
+    // Save
+    save: 'Speichern',
+    // Save your changes on this device (no download)
+    saveTitle: 'Änderungen auf diesem Gerät speichern (ohne Download)',
+    // Download PDF
+    download: 'PDF herunterladen',
+    // Download the PDF with your changes
+    downloadTitle: 'Das PDF mit Ihren Änderungen herunterladen',
     // Editing tools
     toolsLabel: 'Bearbeitungswerkzeuge',
     // Scroll tools left
@@ -627,7 +633,19 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Drag to move this text — double-click to edit it
     dragToMove: 'Ziehen, um diesen Text zu verschieben – Doppelklick zum Bearbeiten',
   },
+  status: {
+    // Unsaved changes
+    unsaved: 'Ungespeicherte Änderungen',
+    // All changes saved on this device
+    saved: 'Alle Änderungen auf diesem Gerät gespeichert',
+    // Saved and downloaded
+    downloaded: 'Gespeichert und heruntergeladen',
+  },
   notices: {
+    // Already downloaded — no new changes.
+    alreadyDownloaded: 'Bereits heruntergeladen – keine neuen Änderungen.',
+    // Download again
+    downloadAgain: 'Erneut herunterladen',
     // The existing text on this page could not be read. You can still add text and other objects.
     textUnreadable:
       'Der vorhandene Text auf dieser Seite konnte nicht gelesen werden. Sie können weiterhin Text und andere Objekte hinzufügen.',

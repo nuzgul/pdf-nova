@@ -140,7 +140,7 @@ test('150 pages keep a bounded canvas window and export first, middle and final 
     expect(await page.getByTestId('virtual-pages').getByRole('button').count()).toBeLessThanOrEqual(10);
   }
   const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Save & Download', exact: true }).click();
+  await page.getByRole('button', { name: 'Download PDF', exact: true }).click();
   const bytes = new Uint8Array(await readFile((await (await downloading).path())!));
   expect((await PDFDocument.load(bytes)).getPageCount()).toBe(150);
   for (const n of [1, 75, 150]) expect(await textIn(bytes, n)).toContain(`EDIT PAGE ${n}`);
@@ -185,7 +185,7 @@ test('multi-select, Select All, move, delete and undo share a history action', a
   await page.keyboard.press('Control+z');
   await expect(page.locator('[data-object-id]')).toHaveCount(2);
   const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Save & Download', exact: true }).click();
+  await page.getByRole('button', { name: 'Download PDF', exact: true }).click();
   const bytes = new Uint8Array(await readFile((await (await downloading).path())!));
   expect(await textIn(bytes)).toContain('First object');
   expect(await textIn(bytes)).toContain('Second object');
@@ -199,7 +199,7 @@ test('font library selection and uploaded TTF are embedded in reopened PDF', asy
   await page.getByRole('button', { name: 'Lato', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Font Library: Lato' })).toBeVisible();
   let downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Save & Download', exact: true }).click();
+  await page.getByRole('button', { name: 'Download PDF', exact: true }).click();
   let bytes = new Uint8Array(await readFile((await (await downloading).path())!));
   expect(await textIn(bytes)).toContain('Library font text');
   const parsed = await PDFDocument.load(bytes);
@@ -218,7 +218,7 @@ test('font library selection and uploaded TTF are embedded in reopened PDF', asy
     .setInputFiles('node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf');
   await expect(page.getByRole('button', { name: /Font Library: Liberation Sans/ })).toBeVisible();
   downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Save & Download', exact: true }).click();
+  await page.getByRole('button', { name: 'Download PDF', exact: true }).click();
   bytes = new Uint8Array(await readFile((await (await downloading).path())!));
   expect(await textIn(bytes)).toContain('Library font text');
 });
@@ -397,7 +397,7 @@ test('Close Document cancels an in-flight export without restoring the removed f
   });
   await open(page);
   await addText(page, 'Cancelled output');
-  await page.getByRole('button', { name: 'Save & Download', exact: true }).click();
+  await page.getByRole('button', { name: 'Download PDF', exact: true }).click();
   await page.getByRole('button', { name: /Close Document:/ }).click();
   await page.getByRole('button', { name: 'Discard Changes', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-delayed-export-released', 'true');

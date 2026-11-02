@@ -57,7 +57,7 @@ async function drag(page: Page, surface: Locator, from: [number, number], to: [n
 async function saveAndRead(page: Page, tool: Locator) {
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    tool.getByRole('button', { name: 'Save & Download' }).click(),
+    tool.getByRole('button', { name: 'Download PDF' }).click(),
   ]);
   return { name: download.suggestedFilename(), bytes: await readFile((await download.path())!) };
 }

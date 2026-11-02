@@ -37,6 +37,8 @@ type Gesture =
       start: { x: number; y: number };
       origin: EditorObject;
       origins: EditorObject[];
+      /** Edit Text on a text box: released without dragging, it opens the text for typing instead. */
+      editOnClick?: boolean;
     }
   | { kind: 'resize'; id: string; handle: Handle; origin: EditorObject }
   | { kind: 'create'; tool: Tool; start: { x: number; y: number }; current: { x: number; y: number } }
@@ -148,7 +150,8 @@ export interface StageProps {
   onCreate: (tool: Tool, box: Box, points?: { x: number; y: number }[]) => void;
   onStartEdit: (id: string) => void;
   onEditText: (id: string, text: string) => void;
-  onStopEdit: () => void;
+  /** `keep`: an unchanged opened paragraph stays selected (Escape, focus moving to another control). */
+  onStopEdit: (keep?: boolean) => void;
   /** Click on existing text: replace it and start typing. */
   onPickRun: (run: TextRun, background: string) => void;
   /** Drag on existing text: replace it (as a preview, committed with the move) and return the new text object. */
@@ -214,6 +217,7 @@ export function PageStage(props: StageProps) {
   }
   const frame = useRef(0);
   const lastRunPress = useRef<{ run: TextRun; at: number } | null>(null);
+  const lastObjectPress = useRef<{ id: string; at: number } | null>(null);
   const pending = useRef<{ clientX: number; clientY: number; shiftKey: boolean } | null>(null);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   useEffect(() => {
@@ -304,6 +308,21 @@ export function PageStage(props: StageProps) {
     if (editingId === o.id) return;
     svgRef.current?.focus();
     const additive = e.shiftKey || e.ctrlKey || e.metaKey;
+    // Select & Move: a second press on the same text box edits it. (Pointer capture sends the click events
+    // to the surface, so a dblclick handler on the box would never fire.)
+    const last = lastObjectPress.current;
+    lastObjectPress.current = { id: o.id, at: e.timeStamp };
+    if (
+      o.type === 'text' &&
+      tool === 'select' &&
+      !additive &&
+      last?.id === o.id &&
+      e.timeStamp - last.at < 450
+    ) {
+      lastObjectPress.current = null;
+      props.onStartEdit(o.id);
+      return;
+    }
     props.onSelect(o.id, additive);
     if (additive) return;
     svgRef.current?.setPointerCapture(e.pointerId);
@@ -315,6 +334,8 @@ export function PageStage(props: StageProps) {
       origins: props.selectedIds?.includes(o.id)
         ? objects.filter((item) => props.selectedIds!.includes(item.id))
         : [o],
+      // Edit Text: a click on a text box (an edited paragraph included) edits it; a drag still moves it.
+      editOnClick: o.type === 'text' && tool === 'edit-text',
     });
   }
 
@@ -347,6 +368,10 @@ export function PageStage(props: StageProps) {
       return;
     }
     if (gesture.kind === 'move') {
+      if (gesture.editOnClick) {
+        if (Math.hypot(p.x - gesture.start.x, p.y - gesture.start.y) < 3 / zoom) return;
+        setGesture({ ...gesture, editOnClick: false });
+      }
       const moved = gesture.origins.map((o) => translate(o, p.x - gesture.start.x, p.y - gesture.start.y));
       if (props.onMultiPreview) props.onMultiPreview(moved);
       else props.onPreview(moved[0]);
@@ -390,7 +415,8 @@ export function PageStage(props: StageProps) {
         props.onSelect(null);
         if (editingId) props.onStopEdit();
       }
-    } else if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
+    } else if (gesture.kind === 'move' && gesture.editOnClick) props.onStartEdit(gesture.id);
+    else if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
     else if (gesture.kind === 'create') {
       const { start, current } = gesture;
       if (gesture.tool === 'line' || gesture.tool === 'arrow') {
@@ -525,7 +551,7 @@ export function PageStage(props: StageProps) {
             onPointerDown={(e) => onObjectDown(e, o)}
             onDoubleClick={() => o.type === 'text' && props.onStartEdit(o.id)}
             style={{
-              cursor: 'move',
+              cursor: o.type === 'text' && tool === 'edit-text' ? 'text' : 'move',
               pointerEvents: 'all',
               touchAction: 'none',
             }}
@@ -639,9 +665,9 @@ export function PageStage(props: StageProps) {
           dir="auto"
           value={editing.text}
           onChange={(e) => props.onEditText(editing.id, e.target.value)}
-          onBlur={props.onStopEdit}
+          onBlur={() => props.onStopEdit(true)}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') props.onStopEdit();
+            if (e.key === 'Escape') props.onStopEdit(true);
             e.stopPropagation();
           }}
           className="absolute resize-none overflow-hidden border border-dashed border-primary-container bg-white/60 outline-none"

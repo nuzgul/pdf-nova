@@ -39,7 +39,7 @@ test('editor text controls and saved output work at phone width', async ({ page 
     )
     .toBeLessThanOrEqual(0);
   const pending = page.waitForEvent('download');
-  await tool.getByRole('button', { name: 'Save & Download' }).click();
+  await tool.getByRole('button', { name: 'Download PDF' }).click();
   const bytes = await readFile((await (await pending).path())!);
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise;

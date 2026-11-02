@@ -39,7 +39,7 @@ const runs = (surface: Locator) => surface.locator('rect[data-text-run]');
 async function save(page: Page, tool: Locator) {
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    tool.getByRole('button', { name: 'Save & Download' }).click(),
+    tool.getByRole('button', { name: 'Download PDF' }).click(),
   ]);
   const bytes = new Uint8Array(await readFile((await download.path())!));
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
