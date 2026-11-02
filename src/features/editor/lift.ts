@@ -102,7 +102,8 @@ export function liftRun(
     italic: run.italic,
     underline: false,
     align: run.align,
-    letterSpacing: run.letterSpacing,
+    // The original's own tracking (kerning, words placed one by one) keeps the edited line as long as it was.
+    letterSpacing: run.letterSpacing + (run.tracking ?? 0),
     lineHeight: run.lineHeight,
     sourceFont: run.sourceFont,
     styleWarning:
@@ -116,6 +117,7 @@ export function liftRun(
     hScale: Number.isFinite(run.hScale) ? Math.min(400, Math.max(10, run.hScale!)) : undefined,
     dir: run.dir,
     pdfFont: run.pdfFont,
+    otherFonts: run.otherFonts,
     // Tracked from here on; normalizeObject sets EXACT while the PDF's own font covers the text.
     fontStatus: choice.status,
     coverId: ids.cover,

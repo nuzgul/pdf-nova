@@ -20,11 +20,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { pageContentBytes } from '@/lib/pdf/pdf-fonts';
 import { scanPage } from '@/lib/pdf/scan-page';
 import { loadFixtures, type LoadedFixture } from '../../../tests/fixtures/edit-text/make-fixtures';
-import { toParagraphs } from './paragraphs';
+import { toParagraphs, type TextSegment } from './paragraphs';
 import {
   documentPalette,
   rememberRuns,
   textSegmentsFromPage,
+  trackingOf,
   type RunCache,
   type TextRun,
 } from './text-runs';
@@ -339,4 +340,38 @@ describe('scan performance', () => {
     );
     expect(Math.max(...times)).toBeLessThan(300);
   }, 120_000);
+});
+
+describe('trackingOf', () => {
+  const glyphs = { a: [1, 0.5], b: [2, 0.5], ' ': [3, 0.25] } as const;
+  const pdfFont = { descriptorId: 'F', resourceName: 'F', objectRef: '1 0 R', path: [], glyphs };
+  // 'ab ab ab ab' at 12 pt: (8 × 0.5 + 3 × 0.25) × 12 = 57 pt wide, 10 gaps between its characters.
+  const piece = (w: number, over: Partial<TextSegment> = {}): TextSegment => ({
+    text: 'ab ab ab ab',
+    x: 0,
+    baseline: 0,
+    w,
+    size: 12,
+    font: 'Helvetica',
+    bold: false,
+    italic: false,
+    color: '#000000',
+    sourceFont: 'F',
+    letterSpacing: 0,
+    pdfFont,
+    ...over,
+  });
+  it('measures a piece laid out tighter or looser than its own glyph widths, Tc, Tw and Tz', () => {
+    // The owner's invoice: words placed one by one, tighter than the font's widths.
+    expect(trackingOf(piece(52))).toBeCloseTo(-0.5);
+    expect(trackingOf(piece(57 + 10 * 0.2 + 3 * 1, { letterSpacing: 0.2, wordSpacing: 1 }))).toBeUndefined();
+    expect(trackingOf(piece(23.5, { hScale: 50 }))).toBeCloseTo(-1);
+  });
+  it('ignores rounding, gaps, other fonts and right-to-left text', () => {
+    expect(trackingOf(piece(56))).toBeUndefined();
+    expect(trackingOf(piece(97))).toBeUndefined();
+    expect(trackingOf(piece(52, { pdfFont: undefined }))).toBeUndefined();
+    expect(trackingOf(piece(52, { text: 'ab ac ab ab' }))).toBeUndefined();
+    expect(trackingOf(piece(52, { dir: 'rtl' }))).toBeUndefined();
+  });
 });

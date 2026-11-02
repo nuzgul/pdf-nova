@@ -148,3 +148,43 @@ test('opening a text for editing keeps its own glyphs where pdf.js maps Unicode 
   const after = await shot(page, surface, line);
   expect(similarity(before, after)).toBeGreaterThan(0.9);
 });
+
+test('a first letter in another subset is edited with its word and keeps its own font', async ({ page }) => {
+  // The owner's invoice: "M" in one Arial Bold subset, "aintenance Site Web" in another.
+  const fixture = await loadFixture('split-first-letter');
+  await page.goto('/edit-pdf');
+  const tool = page.getByRole('region', { name: 'Edit PDF Text tool' });
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: 'invoice.pdf', mimeType: 'application/pdf', buffer: Buffer.from(fixture.bytes) });
+  const surface = tool.getByRole('application', { name: 'Page 1 editing surface' });
+  await expect(surface.locator('rect[data-text-run]')).toHaveCount(1);
+  await tool.getByRole('button', { name: 'Select & Move', exact: true }).click();
+  await page.mouse.move(0, 0);
+  // At x 76, baseline 353 (842 − 489), 12 pt.
+  const line = [72, 339, 130, 18];
+  const before = await shot(page, surface, line);
+
+  await tool.getByRole('button', { name: 'Edit Text', exact: true }).click();
+  await surface.locator('rect[data-text-run]').click();
+  const field = tool.getByLabel('Text', { exact: true });
+  await expect(field).toHaveValue('Maintenance Site Web');
+  await field.fill('Maintenance Site Web Mai');
+  const inspector = tool.getByRole('complementary', { name: 'Inspector' });
+  await expect(inspector.getByText(/Original glyphs kept|closest/)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await surface.click({ position: { x: 5, y: 5 } });
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => document.fonts.ready);
+
+  // Each "M" in the face of its own subset, the rest in the other subset's face.
+  const pieces = surface.locator('g[data-object-id] tspan');
+  await expect(pieces).toHaveText(['M', 'aintenance Site Web ', 'M', 'ai']);
+  const families = await pieces.evaluateAll((els) => els.map((el) => el.getAttribute('font-family') ?? ''));
+  expect(families.every((f) => /^"nova-g_[^"]+", /.test(f))).toBe(true);
+  expect(families[0]).toBe(families[2]);
+  expect(families[1]).not.toBe(families[0]);
+  const after = await shot(page, surface, line);
+  expect(similarity(before, after)).toBeGreaterThan(0.95);
+});

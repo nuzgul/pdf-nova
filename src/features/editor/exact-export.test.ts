@@ -163,7 +163,10 @@ interface Case {
 }
 
 /** Every upright left-to-right paragraph offered for editing, with the fixture's style table entry. */
-async function cases(filter: (c: Case) => boolean = () => true): Promise<Case[]> {
+/** Texts in one font: split-first-letter mixes two subsets on one line and has its own test. */
+const oneFont = (c: Case) => c.fixture.name !== 'split-first-letter';
+
+async function cases(filter: (c: Case) => boolean = oneFont): Promise<Case[]> {
   const out: Case[] = [];
   for (const fixture of fixtures)
     for (const [pageIndex, pageSpec] of fixture.pages.entries()) {
@@ -228,7 +231,7 @@ describe('replacing existing text with the PDF’s own font (EXACT)', () => {
   }, 240_000);
 
   it('switches to the matched or closest font for characters the subset lacks, and exports it', async () => {
-    const all = await cases((c) => c.pageIndex === 0);
+    const all = await cases((c) => oneFont(c) && c.pageIndex === 0);
     const seen = new Map<string, string>();
     for (const { fixture, pageIndex, run, expected, runs, width } of all) {
       const key = `${run.sourceFont}|${run.weight}|${run.italic}`;
@@ -397,4 +400,37 @@ describe('the owner’s "Facture" bug: a bold sans subset flagged Serif', () => 
       'MNOPQR+F7': 'fallback Noto Sans Bold',
     });
   }, 240_000);
+});
+
+describe('the owner’s invoice: a first letter in another subset of the same font', () => {
+  it('edits "Maintenance Site Web" as one text and writes every letter with its own original font', async () => {
+    const [c] = await cases((c) => c.fixture.name === 'split-first-letter');
+    const { fixture, pageIndex, run, runs, width } = c;
+    expect(run.text).toBe('Maintenance Site Web');
+    expect(run.sourceFont).toBe('OPQRST+Arial-BoldMT');
+    expect(run.otherFonts?.map((f) => f.label)).toEqual(['Arial Bold']);
+    const { cover, text } = lift(run, runs, width, pageIndex);
+    // The two subsets together have every letter: the text keeps its original fonts, no stand-in.
+    expect(text.fontStatus).toBe('exact');
+
+    const edited = normalizeObject({ ...text, text: 'Web Maintenance Site Mai' }) as TextObject;
+    expect(edited.fontStatus).toBe('exact');
+    const out = await applyEdits(fixture.bytes, [cover, edited]);
+    const added = (await inspectPdf(out, pageIndex + 1)).filter((i) => i.str.trim());
+    expect(
+      added
+        .map((i) => i.str)
+        .join('')
+        .replace(/\s+/g, ''),
+    ).toBe('WebMaintenanceSiteMai');
+    for (const i of added)
+      expect(i.rawFontName, i.str).toBe(i.str.trim() === 'M' ? 'NOPQRS+Arial-BoldMT' : 'OPQRST+Arial-BoldMT');
+
+    // Unchanged text written again is pixel-identical to the original (anti-aliasing aside).
+    const page = pageIndex + 1;
+    const again = await applyEdits(fixture.bytes, [cover, text]);
+    const [before, after] = [await renderPage(fixture.bytes, page, 2), await renderPage(again, page, 2)];
+    const box: Box = [run.x * 2, run.y * 2, run.w * 2, run.h * 2];
+    expect(changedPixels(before, after, 60, box) / (box[2] * box[3])).toBeLessThan(0.01);
+  }, 120_000);
 });

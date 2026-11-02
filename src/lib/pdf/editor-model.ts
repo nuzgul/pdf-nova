@@ -86,17 +86,28 @@ export function mixesPdfFont(o: Pick<TextObject, 'fontStatus' | 'pdfFont' | 'tex
   );
 }
 
+/** The PDF's own fonts a replaced text can be written with: its font first, then the others of its style. */
+export function ownFonts(o: Pick<TextObject, 'pdfFont' | 'otherFonts'>): PdfFontRef[] {
+  return [o.pdfFont, ...(o.otherFonts ?? [])].filter((f): f is PdfFontRef => !!f?.glyphs);
+}
+
 /**
- * A line split where it changes font in a mixed text (mixesPdfFont): characters the PDF's own font has stay in
- * it (`own`), the rest, spaces it lacks included, go to the stand-in face. Preview, measuring and export split alike.
+ * A line split where it changes font: each character goes to the first of the PDF's own fonts that has it
+ * (`font`, an index into `has`), else to the stand-in face (-1). Without a stand-in (EXACT text), a space no font
+ * has stays in the current piece, where it is written as a gap. Preview, measuring and export split alike.
  */
-export function ownGlyphPieces(text: string, has: (ch: string) => boolean): { own: boolean; text: string }[] {
-  const pieces: { own: boolean; text: string }[] = [];
+export function ownGlyphPieces(
+  text: string,
+  has: ((ch: string) => boolean)[],
+  standIn = true,
+): { font: number; text: string }[] {
+  const pieces: { font: number; text: string }[] = [];
   for (const ch of text) {
-    const own = has(ch);
     const last = pieces.at(-1);
-    if (last?.own === own) last.text += ch;
-    else pieces.push({ own, text: ch });
+    let font = has.findIndex((h) => h(ch));
+    if (font < 0 && !standIn) font = last?.font ?? 0;
+    if (last?.font === font) last.text += ch;
+    else pieces.push({ font, text: ch });
   }
   return pieces;
 }
@@ -174,6 +185,11 @@ export interface TextObject extends Base, Box {
   fill?: TextFill;
   /** The source PDF's font resource, when the text reuses it. */
   pdfFont?: PdfFontRef;
+  /**
+   * Other fonts of the original text in the same style (a first letter in another subset): characters pdfFont
+   * lacks are written with these before any stand-in face (see ownFonts).
+   */
+  otherFonts?: PdfFontRef[];
   fontStatus?: FontStatus;
   /** Font name shown to the user ("Arial Bold", or the closest available font). */
   fontLabel?: string;

@@ -1,6 +1,6 @@
 import type { PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { TextItem, TextStyle } from 'pdfjs-dist/types/src/display/api';
-import type { RemovalTarget, TextFill, TextRemoval } from '@/lib/pdf/editor-model';
+import { SPACE_GAP, type RemovalTarget, type TextFill, type TextRemoval } from '@/lib/pdf/editor-model';
 import { toVisualTopLeft } from '@/lib/pdf/geometry';
 import { fileBytes, PdfTaskError, runPdfTask } from '@/lib/pdf/client';
 import { parseFontName, type ParsedFontName } from '@/lib/pdf/font-names';
@@ -238,7 +238,7 @@ function segmentOf(
         : undefined,
   ].filter(Boolean);
   const [ascent, descent] = metricsOf(descriptor, style);
-  return {
+  const segment: TextSegment = {
     text: it.str,
     x: at.x,
     baseline: at.baseline,
@@ -254,7 +254,8 @@ function segmentOf(
     alpha: show?.alpha,
     sourceFont,
     letterSpacing: show ? show.charSpacing : (paint?.charSpacing ?? 0),
-    wordSpacing: show ? show.wordSpacing : (paint?.wordSpacing ?? 0),
+    // Tw only moves the single-byte code 32: it does nothing in a font with two-byte codes (Identity-H).
+    wordSpacing: descriptor?.bytesPerCode === 2 ? 0 : show ? show.wordSpacing : (paint?.wordSpacing ?? 0),
     hScale: show?.hScale ?? paint?.hScale ?? 100,
     renderMode: show?.renderMode ?? paint?.renderMode ?? 0,
     pdfFont:
@@ -275,6 +276,30 @@ function segmentOf(
     ...(ascent !== undefined ? { ascent, descent } : {}),
     styleWarning: warnings.length ? warnings.join(' ') : undefined,
   };
+  const tracking = trackingOf(segment);
+  return tracking ? { ...segment, tracking } : segment;
+}
+
+/**
+ * Extra advance per character, beyond Tc, that a piece was laid out with: what its width has that its own
+ * glyph widths, Tc, Tw and Tz (measured like styledMeasure) do not explain. Kerning, or words placed one by one
+ * (converted scans), make it negative; edited text keeps it, so it keeps the original's length. Undefined under a
+ * quarter of the size in all (rounding, the Tc after the last glyph) and beyond a tenth of the size per character
+ * (a gap between words, not tracking).
+ */
+export function trackingOf(s: TextSegment): number | undefined {
+  const glyphs = s.pdfFont?.glyphs;
+  const chars = [...s.text];
+  if (!glyphs || s.dir === 'rtl' || chars.length < 2 || chars.some((ch) => !glyphs[ch] && ch !== ' '))
+    return undefined;
+  const scale = (s.hScale ?? 100) / 100;
+  const spaces = chars.filter((ch) => ch === ' ').length;
+  const advance = chars.reduce((w, ch) => w + (glyphs[ch]?.[1] ?? SPACE_GAP), 0);
+  const natural =
+    (advance * s.size + (chars.length - 1) * s.letterSpacing + spaces * (s.wordSpacing ?? 0)) * scale;
+  const extra = s.w - natural;
+  const perChar = extra / ((chars.length - 1) * scale);
+  return Math.abs(extra) > s.size / 4 && Math.abs(perChar) <= s.size / 10 ? perChar : undefined;
 }
 
 const glyphTables = new WeakMap<PdfFontDescriptor, Record<string, readonly [number, number]> | undefined>();

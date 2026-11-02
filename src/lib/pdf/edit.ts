@@ -49,6 +49,7 @@ import {
   linkUri,
   missingExactChars,
   mixesPdfFont,
+  ownFonts,
   ownGlyphPieces,
   paragraphEnds,
   SPACE_GAP,
@@ -212,22 +213,29 @@ function customWriter(font: PDFFont, parsed: ReturnType<typeof fontkit.create>):
 }
 
 /**
- * A mixed text: characters the PDF's own font has in it, the rest in the stand-in face (see ownGlyphPieces).
- * Its width is the sum of the pieces', exactly as the editor measures it.
+ * A text written in several fonts: each character in the first of the PDF's own fonts that has it, the rest in
+ * the stand-in face, if any (see ownGlyphPieces). Its width is the sum of the pieces', exactly as the editor
+ * measures it.
  */
-function mixedWriter(own: OriginalWriter, standIn: WriterFont): WriterFont {
+function mixedWriter(owns: OriginalWriter[], standIn?: WriterFont): WriterFont {
   const pieces = (text: string) =>
-    ownGlyphPieces(text, own.has).map((p) => ({ font: p.own ? own : standIn, text: p.text }));
+    ownGlyphPieces(
+      text,
+      owns.map((f) => f.has),
+      !!standIn,
+    ).map((p) => ({ font: owns[p.font] ?? standIn!, text: p.text }));
   return {
-    ...standIn,
+    ...(standIn ?? owns[0]),
     width: (text) => pieces(text).reduce((w, p) => w + p.font.width(p.text), 0),
     missing: (text) =>
-      standIn.missing(
-        pieces(text)
-          .filter((p) => p.font === standIn)
-          .map((p) => p.text)
-          .join(''),
-      ),
+      standIn
+        ? standIn.missing(
+            pieces(text)
+              .filter((p) => p.font === standIn)
+              .map((p) => p.text)
+              .join(''),
+          )
+        : missingExactChars(text, (ch) => owns.some((f) => f.has(ch))),
     pieces,
   };
 }
@@ -456,10 +464,24 @@ export async function exportEdits(
     }
     return writers.get(asset.id)!;
   };
+  /** The text's own font, then the other fonts of its style that can still be written with. */
+  const ownFontsOf = (o: TextObject) => [
+    ownFont(o.pdfFont!),
+    ...ownFonts({ otherFonts: o.otherFonts }).flatMap((f) => {
+      try {
+        return [ownFont(f)];
+      } catch {
+        return [];
+      }
+    }),
+  ];
   const textFont = async (o: TextObject): Promise<WriterFont> => {
-    if (o.fontStatus === 'exact' && o.pdfFont) return ownFont(o.pdfFont);
+    if (o.fontStatus === 'exact' && o.pdfFont) {
+      const owns = ownFontsOf(o);
+      return owns.length > 1 ? mixedWriter(owns) : owns[0];
+    }
     const standIn = await standInFont(o);
-    return mixesPdfFont(o) ? mixedWriter(ownFont(o.pdfFont!), standIn) : standIn;
+    return mixesPdfFont(o) ? mixedWriter(ownFontsOf(o), standIn) : standIn;
   };
   const keys = new Map<PDFPage, Map<PDFRef, PDFName>>();
   const fontKey = (page: PDFPage, font: WriterFont) => {

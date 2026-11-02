@@ -379,7 +379,7 @@ export function documentPickPatch(
     weight: pick.choice.weight,
     styleWarning: undefined,
   };
-  if (o.pdfFont?.descriptorId === pick.id && coversText(o.pdfFont, o.text))
+  if (o.pdfFont?.descriptorId === pick.id && coversText(o, o.text))
     return o.fontStatus === 'exact' ? {} : { ...face, ...fontState({ ...o, fontStatus: 'fallback' }) };
   return { ...face, ...PICKED };
 }

@@ -49,6 +49,8 @@ export interface TextSegment {
   renderMode?: number;
   /** The PDF's own font resource for this text. */
   pdfFont?: PdfFontRef;
+  /** Extra advance per character beyond Tc the original was laid out with (see text-runs.ts trackingOf). */
+  tracking?: number;
   /** Reading direction of the piece (pdf.js item.dir). */
   dir?: 'ltr' | 'rtl';
   /** Clockwise baseline angle in degrees; 0 or absent = upright. x/baseline are page coordinates. */
@@ -84,6 +86,8 @@ export interface TextParagraph extends Omit<TextSegment, 'w'> {
   /** The block mixed styles; it is edited in its main style. */
   mixed: boolean;
   dir: 'ltr' | 'rtl';
+  /** The PDF's other fonts in the paragraph's style (see TextObject.otherFonts). */
+  otherFonts?: PdfFontRef[];
 }
 
 type Style = Omit<TextSegment, 'text' | 'x' | 'baseline' | 'w' | 'size'>;
@@ -93,6 +97,7 @@ interface Line extends ParagraphLine {
   style: Style;
   mixed: boolean;
   dir: 'ltr' | 'rtl';
+  otherFonts: PdfFontRef[];
 }
 
 const LIST_MARKER = /^\s*([•●▪◦‣■□–-]|\(?\d{1,3}[.)]|\(?[a-z][.)])\s/i;
@@ -171,6 +176,17 @@ function buildEditorLines(segments: TextSegment[]): Line[] {
     });
     const main = [...group].sort((a, b) => b.text.trim().length - a.text.trim().length)[0];
     const x = Math.min(...group.map((s) => s.x));
+    // Pieces in the main style but another font resource (a first letter in another subset).
+    const otherFonts = group
+      .filter(
+        (s) =>
+          s.pdfFont?.glyphs &&
+          s.font === main.font &&
+          s.bold === main.bold &&
+          s.italic === main.italic &&
+          weightOf(s) === weightOf(main),
+      )
+      .map((s) => s.pdfFont!);
     return {
       text: text.replace(/\s+/g, ' ').trim(),
       x,
@@ -179,6 +195,7 @@ function buildEditorLines(segments: TextSegment[]): Line[] {
       size: main.size,
       style: styleOf(main),
       dir,
+      otherFonts,
       mixed: group.some(
         (s) =>
           s.bold !== main.bold ||
@@ -328,7 +345,17 @@ function paragraphOf(block: Block): TextParagraph {
     lineHeight: lines.length > 1 ? (block.pitch ?? first.size * 1.25) / first.size : undefined,
     lines: lines.map(({ text, x, baseline, w }) => ({ text, x, baseline, w })),
     mixed: lines.some((l) => l.mixed),
+    ...otherFontsOf(first.style.pdfFont, lines),
   };
+}
+
+/** The paragraph's fonts in its style other than its own font, each once. */
+function otherFontsOf(own: PdfFontRef | undefined, lines: Line[]): Pick<TextParagraph, 'otherFonts'> {
+  const seen = new Set([own?.descriptorId]);
+  const otherFonts = lines
+    .flatMap((l) => l.otherFonts)
+    .filter((f) => !seen.has(f.descriptorId) && !!seen.add(f.descriptorId));
+  return otherFonts.length ? { otherFonts } : {};
 }
 
 /** Rotate a point clockwise (y down) by `deg` about the page origin. */

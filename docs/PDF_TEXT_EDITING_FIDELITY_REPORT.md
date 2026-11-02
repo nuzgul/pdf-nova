@@ -116,6 +116,28 @@ its own glyphs…" (face loaded by Chrome, typing box + preview use it, pixels u
 locally in a production build: typing box, preview and exported PDF all show "Maintenance Site Web" in the original
 font (not committed: it is the owner's document).
 
+## Follow-up 2: the first letter's own font and the original spacing (2026-11-02, owner: "Yes, do it")
+
+After the fix above, the invoice's "M" (alone in another Arial-Bold subset) was drawn in the Arimo Bold stand-in, and
+edited text came out ~8 % longer than the original line.
+
+- **Other fonts of the line** (`paragraphs.ts` → `TextObject.otherFonts`): pieces of a line in the main style
+  (family, weight, bold, italic) but another font resource are kept. Characters go to the first of the PDF's own
+  fonts that has them (`ownFonts`, `ownGlyphPieces` now returns a font index), the stand-in only for what none has.
+  A text the own fonts cover together is EXACT. Preview (`<tspan>` per font face), measuring, export (Tf switch
+  per piece, `mixedWriter(owns, standIn?)`) and the after-save check (`expectedFonts`) split alike. A bold word in
+  another font is not used for a regular text.
+- **Tw in two-byte fonts**: Tw only moves single-byte code 32, so it is 0 for Identity-H fonts (it added ~2 pt).
+- **Tracking** (`trackingOf`, text-runs.ts): the extra advance per character a piece was laid out with beyond its
+  own glyph widths, Tc, Tw and Tz (kerning, or words placed one by one as in converted scans). Kept as letter
+  spacing on lift, so the edited line keeps the original's length. Ignored below a quarter of the size in all and
+  above a tenth of the size per character (a gap, not tracking).
+Owner's invoice (locally): words of the re-written line end at 145.3 / 168.7 / 196.0 pt vs 145.0 / 169.3 / 196.0
+in the original; "Maintenance Site Mobile" keeps that spacing; every "M" is written with the original *Arial-Bold.
+Tests: fixture `split-first-letter`; exact-export (each "M" in its own subset, unchanged text pixel-identical),
+paragraphs (other fonts, not a bold word), coversText, trackingOf; e2e editor-facture (3 tests); editor e2e 36/36.
+Known limit: the other font's own Tz (the invoice's "M" is at 94.5 %) is not kept; the piece uses the text's Tz.
+
 ## Deployment
 
 See docs/HANDOFF.md top entry for the deploy tag and live checks.

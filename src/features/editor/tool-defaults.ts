@@ -84,6 +84,7 @@ export function applyToolDefaults(object: EditorObject, defaults?: EditorObject)
   const original = new Set([
     'fill',
     'pdfFont',
+    'otherFonts',
     'fontStatus',
     'fontLabel',
     'coverId',

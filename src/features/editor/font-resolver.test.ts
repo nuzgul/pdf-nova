@@ -189,17 +189,37 @@ describe('coversText', () => {
   const glyphs = { a: [1, 0.5], b: [2, 0.5], ' ': [3, 0.25] } as const;
   it('needs every character, never writes right-to-left text, and accepts a missing space', () => {
     expect(
-      coversText({ descriptorId: '', resourceName: '', objectRef: null, path: [], glyphs }, 'ab ba'),
+      coversText(
+        { pdfFont: { descriptorId: '', resourceName: '', objectRef: null, path: [], glyphs } },
+        'ab ba',
+      ),
     ).toBe(true);
-    expect(coversText({ descriptorId: '', resourceName: '', objectRef: null, path: [], glyphs }, 'abc')).toBe(
-      false,
-    );
-    expect(coversText({ descriptorId: '', resourceName: '', objectRef: null, path: [] }, 'ab')).toBe(false);
+    expect(
+      coversText(
+        { pdfFont: { descriptorId: '', resourceName: '', objectRef: null, path: [], glyphs } },
+        'abc',
+      ),
+    ).toBe(false);
+    expect(
+      coversText({ pdfFont: { descriptorId: '', resourceName: '', objectRef: null, path: [] } }, 'ab'),
+    ).toBe(false);
     const { a, b } = glyphs;
     const noSpace = { descriptorId: '', resourceName: '', objectRef: null, path: [], glyphs: { a, b } };
-    expect(coversText(noSpace, 'ab ba')).toBe(true);
-    expect(coversText({ ...noSpace, glyphs: { ...noSpace.glyphs, م: [4, 0.5] } }, 'ab م')).toBe(false);
-    expect(coversText({ ...noSpace, glyphs: { ...noSpace.glyphs, م: [4, 0.5] } }, 'م')).toBe(false);
+    expect(coversText({ pdfFont: noSpace }, 'ab ba')).toBe(true);
+    expect(coversText({ pdfFont: { ...noSpace, glyphs: { ...noSpace.glyphs, م: [4, 0.5] } } }, 'ab م')).toBe(
+      false,
+    );
+    expect(coversText({ pdfFont: { ...noSpace, glyphs: { ...noSpace.glyphs, م: [4, 0.5] } } }, 'م')).toBe(
+      false,
+    );
+  });
+
+  it("counts the paragraph's other fonts in the same style", () => {
+    const pdfFont = { descriptorId: 'F2', resourceName: 'F2', objectRef: '2 0 R', path: [], glyphs };
+    const other = { ...pdfFont, descriptorId: 'F4', glyphs: { M: [5, 0.8] } as const };
+    expect(coversText({ pdfFont }, 'Mab')).toBe(false);
+    expect(coversText({ pdfFont, otherFonts: [other] }, 'Mab')).toBe(true);
+    expect(coversText({ pdfFont, otherFonts: [other] }, 'Mabc')).toBe(false);
   });
 });
 

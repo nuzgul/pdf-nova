@@ -241,6 +241,25 @@ const FONTS = {
     serifFlag: true,
     onlyChars: 'Facture',
   },
+  /** The owner's invoice: a heading's first letter in one subset of Arial Bold, the rest in another. */
+  arialBoldOnlyM: {
+    kind: 'truetype',
+    baseFont: 'NOPQRS+Arial-BoldMT',
+    file: 'arimo/arimo-latin-700-normal.woff',
+    family: 'Arial',
+    weight: 700,
+    italic: false,
+    onlyChars: 'M',
+  },
+  arialBoldNoM: {
+    kind: 'truetype',
+    baseFont: 'OPQRST+Arial-BoldMT',
+    file: 'arimo/arimo-latin-700-normal.woff',
+    family: 'Arial',
+    weight: 700,
+    italic: false,
+    onlyChars: 'aintenance SiteWb',
+  },
 } satisfies Record<string, FontDef>;
 type FontId = keyof typeof FONTS;
 
@@ -841,6 +860,29 @@ export const SPECS: FixtureSpec[] = [
       ...A4,
       runs: [{ text: 'Facture', font, size: 28, x: 72, y: 760 }],
     })),
+  },
+  {
+    name: 'split-first-letter',
+    covers:
+      'extra: the owner’s invoice — "M" in one Arial Bold subset, "aintenance Site Web" in another, on one line',
+    pages: [
+      {
+        ...A4,
+        runs: [
+          {
+            text: 'Maintenance Site Web',
+            font: 'arialBoldNoM',
+            size: 12,
+            x: 76,
+            y: 489,
+            pieces: [
+              { text: 'M', font: 'arialBoldOnlyM' },
+              { text: 'aintenance Site Web', font: 'arialBoldNoM' },
+            ],
+          },
+        ],
+      },
+    ],
   },
   {
     name: 'structures',

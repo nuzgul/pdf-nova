@@ -59,6 +59,25 @@ describe('editor paragraphs', () => {
     expect(paragraphs[0]).toMatchObject({ x: 74.64, sourceFont: 'F2', mixed: true });
   });
 
+  it("lists the line's other fonts in its style, not those of a bold word", () => {
+    const font = (id: string) => ({
+      descriptorId: id,
+      resourceName: id,
+      objectRef: null,
+      path: [],
+      glyphs: {},
+    });
+    const [p] = toParagraphs([
+      seg('M', 72, 100, { sourceFont: 'F4', pdfFont: font('F4') }),
+      seg('aintenance and', 77.5, 100, { sourceFont: 'F2', pdfFont: font('F2') }),
+      seg('bold', 157, 100, { sourceFont: 'F9', pdfFont: font('F9'), bold: true, weight: 700 }),
+      seg('text', 183, 100, { sourceFont: 'F2', pdfFont: font('F2') }),
+    ]);
+    expect(p.text).toBe('Maintenance and bold text');
+    expect(p.pdfFont?.descriptorId).toBe('F2');
+    expect(p.otherFonts?.map((f) => f.descriptorId)).toEqual(['F4']);
+  });
+
   it('separates columns, list items, other colours and uneven spacing', () => {
     const texts = toParagraphs([
       seg('Left column first line', 50, 100),

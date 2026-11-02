@@ -11,7 +11,7 @@
  * Only FALLBACK is flagged to the user ("Closest available font: X"); the status never claims more than that.
  */
 import type { EmbeddedFont, FontFamily, FontStatus, TextObject } from '@/lib/pdf/editor-model';
-import { missingExactChars, textWeight } from '@/lib/pdf/editor-model';
+import { missingExactChars, ownFonts, textWeight } from '@/lib/pdf/editor-model';
 import { parseFontName, weightLabel, type ParsedFontName } from '@/lib/pdf/font-names';
 import { closestWeight, FONT_REGISTRY, type FontScript, type LibraryFamily } from './font-library';
 
@@ -212,10 +212,12 @@ export function resolveFont(req: FontRequest): FontChoice {
   };
 }
 
-/** Whether the PDF's own font can write `text` (EXACT). */
-export function coversText(pdfFont: TextObject['pdfFont'], text: string): boolean {
-  const glyphs = pdfFont?.glyphs;
-  return !!glyphs && !missingExactChars(text, (ch) => Object.hasOwn(glyphs, ch)).length;
+/** Whether the PDF's own fonts (ownFonts) can write `text` (EXACT). */
+export function coversText(o: Pick<TextObject, 'pdfFont' | 'otherFonts'>, text: string): boolean {
+  const fonts = ownFonts(o);
+  return (
+    !!fonts.length && !missingExactChars(text, (ch) => fonts.some((f) => Object.hasOwn(f.glyphs!, ch))).length
+  );
 }
 
 /**
@@ -225,7 +227,7 @@ export function coversText(pdfFont: TextObject['pdfFont'], text: string): boolea
  */
 export function fontState(o: TextObject): Pick<TextObject, 'fontStatus' | 'fontLabel'> {
   if (!o.fontStatus) return { fontStatus: undefined, fontLabel: o.fontLabel };
-  if (o.pdfFont && coversText(o.pdfFont, o.text))
+  if (o.pdfFont && coversText(o, o.text))
     return { fontStatus: 'exact', fontLabel: o.pdfFont.label ?? parseFontName(o.sourceFont ?? '').display };
   const original = parseFontName(o.sourceFont ?? '');
   const weight = textWeight(o);

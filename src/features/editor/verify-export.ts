@@ -217,10 +217,13 @@ const untagged = (name: string) => name.replace(/^[A-Z]{6}\+/, '');
  */
 function expectedFonts(o: TextObject): { name: string; exact: boolean }[] {
   const own = o.pdfFont && (o.pdfFont.pdfjsName || o.sourceFont);
-  if (o.fontStatus === 'exact' && o.pdfFont) return own ? [{ name: own, exact: true }] : [];
+  // A line written in several fonts starts in any of them.
+  const owns = [own, ...(o.otherFonts ?? []).map((f) => f.pdfjsName)]
+    .filter((name): name is string => !!name)
+    .map((name) => ({ name, exact: true }));
+  if (o.fontStatus === 'exact' && o.pdfFont) return own ? owns : [];
   const standIn = { name: o.embeddedFont?.name ?? o.font, exact: false };
-  // A mixed text's line starts in either font.
-  return own && mixesPdfFont(o) ? [{ name: own, exact: true }, standIn] : [standIn];
+  return own && mixesPdfFont(o) ? [...owns, standIn] : [standIn];
 }
 
 const sameFont = (found: string, want: { name: string; exact: boolean }) =>
