@@ -84,6 +84,8 @@ export interface PdfFontDescriptor {
   flags: number;
   fixedPitch: boolean;
   serif: boolean;
+  /** Serif style the embedded font program declares (OS/2 panose / family class), when it was read. */
+  programSerif?: boolean;
   symbolic: boolean;
   italicAngle: number;
   ascent: number;
@@ -356,7 +358,7 @@ export function parseCMap(bytes: Uint8Array): ParsedCMap {
 // ---------------------------------------------------------------------------
 
 /** usWeightClass and the italic bit from an sfnt (TrueType/OpenType) OS/2 table. */
-export function sfntStyle(bytes: Uint8Array): { weight?: number; italic: boolean } | null {
+export function sfntStyle(bytes: Uint8Array): { weight?: number; italic: boolean; serif?: boolean } | null {
   if (bytes.length < 12) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const magic = view.getUint32(0);
@@ -370,9 +372,21 @@ export function sfntStyle(bytes: Uint8Array): { weight?: number; italic: boolean
     const length = view.getUint32(at + 12);
     if (length < 64 || offset + 64 > bytes.length) return null;
     const weight = view.getUint16(offset + 4);
+    // Panose (Latin text: serif styles 2–10 serif, 11–15 sans), else the IBM family class (1–5, 7 serif; 8 sans).
+    const familyClass = view.getUint8(offset + 30);
+    const [panoseFamily, panoseSerif] = [view.getUint8(offset + 32), view.getUint8(offset + 33)];
+    const serif =
+      panoseFamily === 2 && panoseSerif >= 2 && panoseSerif <= 15
+        ? panoseSerif <= 10
+        : familyClass === 8
+          ? false
+          : [1, 2, 3, 4, 5, 7].includes(familyClass)
+            ? true
+            : undefined;
     return {
       weight: weight >= 1 && weight <= 1000 ? weight : undefined,
       italic: (view.getUint16(offset + 62) & 1) === 1,
+      serif,
     };
   }
   return null;
@@ -572,9 +586,9 @@ export function readFontDescriptor(
   const italicAngle = numberOf(lookup(fd, 'ItalicAngle')) ?? 0;
   const validFontWeight = fontWeight && fontWeight >= 100 && fontWeight <= 900 ? fontWeight : undefined;
   let os2: ReturnType<typeof sfntStyle> = null;
+  // Read when the name says nothing, or to check a Serif flag (often set on sans fonts) against the program.
   if (
-    baseFont.opaque &&
-    !validFontWeight &&
+    (baseFont.opaque || flags & 2) &&
     program &&
     (embedded?.kind === 'FontFile2' || embedded?.subtype === 'OpenType')
   ) {
@@ -622,6 +636,7 @@ export function readFontDescriptor(
     flags,
     fixedPitch: !!(flags & 1),
     serif: !!(flags & 2),
+    ...(os2?.serif !== undefined ? { programSerif: os2.serif } : {}),
     symbolic: !!(flags & 4),
     italicAngle,
     ascent: numberOf(lookup(fd, 'Ascent')) ?? 0,

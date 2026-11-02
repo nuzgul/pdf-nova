@@ -68,6 +68,10 @@ interface FontDef {
   italic: boolean;
   /** OpenType features for fontkit layout (pdf-lib encodeText and our measuring). */
   features?: Record<string, boolean>;
+  /** Descriptor Serif flag set on a sans font, as some generators write it. */
+  serifFlag?: boolean;
+  /** A real subset: ToUnicode lists only these characters (truetype only). */
+  onlyChars?: string;
 }
 
 const FONTS = {
@@ -206,6 +210,37 @@ const FONTS = {
     // writes an empty ToUnicode entry for the mark (pdf.js then extracts U+0005), so use precomposed glyphs.
     features: { ccmp: false },
   },
+  /** The owner's "Facture" heading: a bold sans subset of the title's letters, wrongly flagged Serif. */
+  helveticaBoldFacture: {
+    kind: 'truetype',
+    baseFont: 'KLMNOP+Helvetica-Bold',
+    file: 'arimo/arimo-latin-700-normal.woff',
+    family: 'Helvetica',
+    weight: 700,
+    italic: false,
+    serifFlag: true,
+    onlyChars: 'Facture',
+  },
+  gilroyBoldFacture: {
+    kind: 'truetype',
+    baseFont: 'LMNOPQ+Gilroy-Bold',
+    file: 'arimo/arimo-latin-700-normal.woff',
+    family: 'Gilroy',
+    weight: 700,
+    italic: false,
+    serifFlag: true,
+    onlyChars: 'Facture',
+  },
+  opaqueBoldFacture: {
+    kind: 'truetype',
+    baseFont: 'MNOPQR+F7',
+    file: 'arimo/arimo-latin-700-normal.woff',
+    family: '',
+    weight: 700,
+    italic: false,
+    serifFlag: true,
+    onlyChars: 'Facture',
+  },
 } satisfies Record<string, FontDef>;
 type FontId = keyof typeof FONTS;
 
@@ -334,7 +369,9 @@ function embedSimpleFont(doc: PDFDocument, def: FontDef): PDFRef {
   const font = fontkit.create(sfnt as Buffer);
   const k = 1000 / font.unitsPerEm;
   const { widths } = simpleMetrics(def.file!);
-  const bfchar = [...WIN_ANSI].map(([code, cp]) => `<${hex(code, 2)}> <${hex(cp, 4)}>`);
+  const bfchar = [...WIN_ANSI]
+    .filter(([, cp]) => !def.onlyChars || def.onlyChars.includes(String.fromCodePoint(cp)))
+    .map(([code, cp]) => `<${hex(code, 2)}> <${hex(cp, 4)}>`);
   const blocks: string[] = [];
   for (let i = 0; i < bfchar.length; i += 100) {
     const chunk = bfchar.slice(i, i + 100);
@@ -354,7 +391,7 @@ function embedSimpleFont(doc: PDFDocument, def: FontDef): PDFRef {
     Type: 'FontDescriptor',
     FontName: def.baseFont,
     // 32 = nonsymbolic, 64 = italic, 2 = serif.
-    Flags: 32 | (def.italic ? 64 : 0) | (def.family.startsWith('Times') ? 2 : 0),
+    Flags: 32 | (def.italic ? 64 : 0) | (def.family.startsWith('Times') || def.serifFlag ? 2 : 0),
     FontBBox: [bbox.minX, bbox.minY, bbox.maxX, bbox.maxY].map((n) => Math.round(n * k)),
     ItalicAngle: font.italicAngle,
     Ascent: Math.round(font.ascent * k),
@@ -795,6 +832,15 @@ export const SPECS: FixtureSpec[] = [
         ],
       },
     ],
+  },
+  {
+    name: 'facture-serif-flag',
+    covers:
+      'extra: the owner’s "Facture" bug — bold sans subsets (only the title’s glyphs) flagged Serif, named Helvetica-Bold, an unknown sans, and opaque',
+    pages: (['helveticaBoldFacture', 'gilroyBoldFacture', 'opaqueBoldFacture'] as const).map((font) => ({
+      ...A4,
+      runs: [{ text: 'Facture', font, size: 28, x: 72, y: 760 }],
+    })),
   },
   {
     name: 'structures',

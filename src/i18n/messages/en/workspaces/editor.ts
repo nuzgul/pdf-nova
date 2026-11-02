@@ -164,6 +164,8 @@ const editor = {
       originalFont: 'Original font: {font}',
       /** {font} is the face used instead of the original font. */
       closestFont: 'Closest available font: {font}',
+      /** A text keeping the PDF's own glyphs: {chars} lists the characters written in {font}. */
+      mixedFont: 'Original glyphs kept; characters the original font lacks ({chars}) use {font}.',
       removedOnSave: 'Original text: removed from the file when you save.',
       /** {reason} is a sentence from `kept` (may be empty). */
       covered: 'Covered, original kept underneath. {reason}',

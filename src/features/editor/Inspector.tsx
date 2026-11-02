@@ -47,7 +47,7 @@ import { parseFontName } from '@/lib/pdf/font-names';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
 import { withBox } from './PageStage';
-import { fittedText, unsupportedChars } from './fonts';
+import { fittedText, standInChars, unsupportedChars } from './fonts';
 import { sizePatch } from './lift';
 
 function Toggle({
@@ -152,6 +152,7 @@ export function Inspector({
   const set = (patch: Partial<EditorObject>) => onPatch(patch, `${o.id}:${Object.keys(patch).join(',')}`);
   const role = o.type === 'image' && o.role === 'signature' ? ti.types.signature : ti.types[o.type];
   const badChars = o.type === 'text' ? unsupportedChars(o) : [];
+  const mixed = o.type === 'text' ? standInChars(o) : [];
   /** The weights the font in use really has (one for an uploaded font or the PDF's own font). */
   const faces = o.type === 'text' ? weightOptions(o) : undefined;
   const linkErr = o.type === 'link' ? linkError(o.target, pageCount) : null;
@@ -269,10 +270,16 @@ export function Inspector({
               {fmt(ti.text.originalFont, { font: parseFontName(o.sourceFont).display })}
             </p>
           )}
-          {o.fontStatus === 'fallback' && (
+          {mixed.length ? (
             <p className="text-body-sm text-on-surface-variant">
-              {fmt(ti.text.closestFont, { font: o.fontLabel ?? '' })}
+              {fmt(ti.text.mixedFont, { chars: mixed.join(' '), font: o.fontLabel ?? '' })}
             </p>
+          ) : (
+            o.fontStatus === 'fallback' && (
+              <p className="text-body-sm text-on-surface-variant">
+                {fmt(ti.text.closestFont, { font: o.fontLabel ?? '' })}
+              </p>
+            )
           )}
           {o.styleWarning && (
             <p className="text-body-sm text-on-surface-variant">

@@ -78,7 +78,8 @@ describe('edit-text fixtures', () => {
               expect(item.size).toBeCloseTo(run.size, 2);
               expect(item.angle).toBeCloseTo(run.angle, 1);
               expect(item.fillHex).toBe(run.fillHex);
-              expect(item.bold).toBe(run.weight >= 600);
+              // An opaque name ("F7") tells pdf.js nothing about the weight (the editor reads it from OS/2).
+              if (!/^F\d+$/.test(item.fontName)) expect(item.bold).toBe(run.weight >= 600);
               expect(item.italic).toBe(run.italic);
               expect(item.charSpacing).toBeCloseTo(run.charSpacing, 3);
               expect(item.wordSpacing).toBeCloseTo(run.wordSpacing, 3);

@@ -17,6 +17,7 @@ import {
   TEXT_PADDING,
   isRtlText,
   lineLayout,
+  mixesPdfFont,
   paragraphEnds,
   wrapText,
   type EditorObject,
@@ -214,12 +215,12 @@ const untagged = (name: string) => name.replace(/^[A-Z]{6}\+/, '');
  * /BaseFont, which it does not always report: a Type0 font comes back under its descendant's name), or the
  * family written.
  */
-function expectedFont(o: TextObject): { name: string; exact: boolean } | undefined {
-  if (o.fontStatus === 'exact' && o.pdfFont) {
-    const name = o.pdfFont.pdfjsName || o.sourceFont;
-    return name ? { name, exact: true } : undefined;
-  }
-  return { name: o.embeddedFont?.name ?? o.font, exact: false };
+function expectedFonts(o: TextObject): { name: string; exact: boolean }[] {
+  const own = o.pdfFont && (o.pdfFont.pdfjsName || o.sourceFont);
+  if (o.fontStatus === 'exact' && o.pdfFont) return own ? [{ name: own, exact: true }] : [];
+  const standIn = { name: o.embeddedFont?.name ?? o.font, exact: false };
+  // A mixed text's line starts in either font.
+  return own && mixesPdfFont(o) ? [{ name: own, exact: true }, standIn] : [standIn];
 }
 
 const sameFont = (found: string, want: { name: string; exact: boolean }) =>
@@ -263,7 +264,7 @@ async function checkObject(
       found.set(kind, fmt(t.problem, { where, message }));
     }
   };
-  const font = expectedFont(o);
+  const fonts = expectedFonts(o);
   let verified = 0;
   let fontUnread = false;
   for (const line of lines) {
@@ -293,14 +294,14 @@ async function checkObject(
       );
     if (Math.abs(best[0].size - o.size) > tolerance.size)
       problem('size', line, fmt(t.size, { actual: pt(words, best[0].size), expected: pt(words, o.size) }));
-    if (font) {
+    if (fonts.length) {
       const name = await fontName(out.page, best[0].fontId);
       if (name === undefined) fontUnread = true;
-      else if (!sameFont(name, font))
-        problem('font', line, fmt(t.font, { actual: untagged(name), expected: untagged(font.name) }));
+      else if (!fonts.some((f) => sameFont(name, f)))
+        problem('font', line, fmt(t.font, { actual: untagged(name), expected: untagged(fonts[0].name) }));
     }
   }
-  if (!font) result.notes.push(t.noFontName);
+  if (!fonts.length) result.notes.push(t.noFontName);
   if (fontUnread) result.notes.push(t.fontUnread);
   result.problems = [...found.values()];
   if (result.problems.length) return { ...result, status: 'problem', ok: false };

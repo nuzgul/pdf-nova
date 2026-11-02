@@ -13,7 +13,7 @@ import {
   type TextObject,
 } from '@/lib/pdf/editor-model';
 import { rtlLine } from '@/lib/pdf/bidi';
-import { fittedText, textCss, textMeasure } from './fonts';
+import { fittedText, textCss, textMeasure, textPieces } from './fonts';
 
 function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: number; h: number }) {
   const url = useMemo(
@@ -66,7 +66,12 @@ function TextLines({ o: set }: { o: TextObject }) {
               lengthAdjust="spacingAndGlyphs"
               xmlSpace="preserve"
             >
-              {line}
+              {/* A mixed text shows each piece in its own font: the PDF's glyphs, and the stand-in face. */}
+              {textPieces(o, line)?.map((p, j) => (
+                <tspan key={j} fontFamily={p.fontFamily}>
+                  {p.text}
+                </tspan>
+              )) ?? line}
             </text>
             {o.underline && (
               <line

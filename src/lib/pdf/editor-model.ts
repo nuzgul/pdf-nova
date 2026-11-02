@@ -71,6 +71,34 @@ export function missingExactChars(text: string, has: (ch: string) => boolean): s
 }
 
 /**
+ * Whether a replaced text keeps the PDF's own glyphs for the characters its font has, writing only the others
+ * in its stand-in face: while its font status is tracked (not a font the user picked), the own font lacks some
+ * characters, and no character needs shaping (right-to-left or combining text uses the stand-in throughout).
+ */
+export function mixesPdfFont(o: Pick<TextObject, 'fontStatus' | 'pdfFont' | 'text'>): boolean {
+  return (
+    (o.fontStatus === 'matched' || o.fontStatus === 'fallback') &&
+    !!o.pdfFont?.glyphs &&
+    !NOT_EXACT.test(o.text)
+  );
+}
+
+/**
+ * A line split where it changes font in a mixed text (mixesPdfFont): characters the PDF's own font has stay in
+ * it (`own`), the rest, spaces it lacks included, go to the stand-in face. Preview, measuring and export split alike.
+ */
+export function ownGlyphPieces(text: string, has: (ch: string) => boolean): { own: boolean; text: string }[] {
+  const pieces: { own: boolean; text: string }[] = [];
+  for (const ch of text) {
+    const own = has(ch);
+    const last = pieces.at(-1);
+    if (last?.own === own) last.text += ch;
+    else pieces.push({ own, text: ch });
+  }
+  return pieces;
+}
+
+/**
  * Where the original glyphs of a lifted paragraph are: its box and lines in visual page points (top-left
  * origin). A rotated paragraph's lines are upright in a frame turned by `rotation` (clockwise degrees) about
  * the box centre, the editor's object convention. See remove-text.ts.

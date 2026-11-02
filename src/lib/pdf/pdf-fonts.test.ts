@@ -586,9 +586,9 @@ describe('helpers', () => {
     ).toEqual(['A', 'é', '€', 'ا', 'fi', '😀', 'ffi', '1', 'α', undefined]);
   });
 
-  it('reads OS/2 weight and italic, rejecting non-fonts', () => {
-    expect(sfntStyle(sansBold)).toEqual({ weight: 700, italic: false });
-    expect(sfntStyle(sansItalic)).toEqual({ weight: 400, italic: true });
+  it('reads OS/2 weight, italic and serif style, rejecting non-fonts', () => {
+    expect(sfntStyle(sansBold)).toEqual({ weight: 700, italic: false, serif: false });
+    expect(sfntStyle(sansItalic)).toEqual({ weight: 400, italic: true, serif: false });
     expect(sfntStyle(new Uint8Array(100))).toBeNull();
     expect(sfntStyle(sansBold.slice(0, 200))).toBeNull();
   });

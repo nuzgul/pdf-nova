@@ -4,6 +4,8 @@ import { CSS_FONT, fontCss, fontMetrics } from './font-library';
 import {
   fitText,
   missingExactChars,
+  mixesPdfFont,
+  ownGlyphPieces,
   SPACE_GAP,
   styledMeasure,
   type EmbeddedFont,
@@ -65,11 +67,36 @@ function pdfFontMeasure(glyphs: NonNullable<NonNullable<TextObject['pdfFont']>['
   };
 }
 
+type Glyphs = NonNullable<NonNullable<TextObject['pdfFont']>['glyphs']>;
+const ownPieces = (glyphs: Glyphs, text: string) => ownGlyphPieces(text, (ch) => Object.hasOwn(glyphs, ch));
+
 /** Width of text in the object's font, without Tc, Tw or Tz (what fitText needs). */
 export function baseMeasure(o: TextObject): MeasureText {
-  return usesPdfFont(o)
-    ? pdfFontMeasure(o.pdfFont!.glyphs!)
-    : measureFor(o.font, o.bold, o.italic, o.embeddedFont);
+  if (usesPdfFont(o)) return pdfFontMeasure(o.pdfFont!.glyphs!);
+  const standIn = measureFor(o.font, o.bold, o.italic, o.embeddedFont);
+  if (!mixesPdfFont(o)) return standIn;
+  const glyphs = o.pdfFont!.glyphs!;
+  const own = pdfFontMeasure(glyphs);
+  return (text, size) =>
+    ownPieces(glyphs, text).reduce((w, p) => w + (p.own ? own : standIn)(p.text, size), 0);
+}
+
+/** Characters a mixed text (mixesPdfFont) writes in its stand-in face, spaces aside; empty otherwise. */
+export function standInChars(o: TextObject): string[] {
+  if (!mixesPdfFont(o)) return [];
+  const rest = ownPieces(o.pdfFont!.glyphs!, o.text.replace(/\s/g, '')).filter((p) => !p.own);
+  return [...new Set(rest.flatMap((p) => [...p.text]))];
+}
+
+/**
+ * The pieces of a line in a mixed text (mixesPdfFont) with the font each is previewed in: the PDF's own glyphs
+ * (pdf.js's face) and the stand-in face. Null when the line is drawn in one font.
+ */
+export function textPieces(o: TextObject, line: string): { text: string; fontFamily: string }[] | null {
+  if (!mixesPdfFont(o) || !o.pdfFont?.pdfjsFont) return null;
+  const standIn = textCss({ ...o, fontStatus: undefined }).fontFamily;
+  const own = `"${o.pdfFont.pdfjsFont}", ${standIn}`;
+  return ownPieces(o.pdfFont.glyphs!, line).map((p) => ({ text: p.text, fontFamily: p.own ? own : standIn }));
 }
 
 /** The measure the preview, line wrapping and export all share for a text object (Tc, Tw and Tz included). */
@@ -88,6 +115,11 @@ export function unsupportedChars(
   if (usesPdfFont(o)) {
     const glyphs = o.pdfFont!.glyphs!;
     return missingExactChars(text, (ch) => Object.hasOwn(glyphs, ch));
+  }
+  // A mixed text writes only what its own font lacks in the stand-in face.
+  if (mixesPdfFont(o)) {
+    const rest = ownPieces(o.pdfFont!.glyphs!, text).filter((p) => !p.own);
+    return unsupportedChars({ ...o, text: rest.map((p) => p.text).join(''), fontStatus: undefined });
   }
   if (o.embeddedFont) {
     const f = metricsOf(o.embeddedFont);
@@ -111,8 +143,10 @@ export function unsupportedChars(
  * Real faces are never synthesised bold or italic.
  */
 export function textCss(o: TextObject) {
-  const fallback = fontCss(o.embeddedFont) ?? CSS_FONT[o.font];
-  const own = usesPdfFont(o) ? o.pdfFont!.pdfjsFont : undefined;
+  // The category's system fonts close the list, so a face still loading never shows as the browser's default serif.
+  const face = fontCss(o.embeddedFont);
+  const fallback = face ? `${face}, ${CSS_FONT[o.font]}` : CSS_FONT[o.font];
+  const own = usesPdfFont(o) || mixesPdfFont(o) ? o.pdfFont!.pdfjsFont : undefined;
   return {
     fontFamily: own ? `"${own}", ${fallback}` : fallback,
     fontWeight: o.bold ? 700 : 400,

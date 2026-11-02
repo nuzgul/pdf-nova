@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EmbeddedFont, FontFamily, TextObject } from '@/lib/pdf/editor-model';
-import { coversText, fontState, resolveFont, type FontChoice } from './font-resolver';
+import { coversText, fontState, resolveFont, standardFamily, type FontChoice } from './font-resolver';
 
 const choice = (
   sourceFont: string,
@@ -200,5 +200,31 @@ describe('coversText', () => {
     expect(coversText(noSpace, 'ab ba')).toBe(true);
     expect(coversText({ ...noSpace, glyphs: { ...noSpace.glyphs, م: [4, 0.5] } }, 'ab م')).toBe(false);
     expect(coversText({ ...noSpace, glyphs: { ...noSpace.glyphs, م: [4, 0.5] } }, 'م')).toBe(false);
+  });
+});
+
+describe('standardFamily', () => {
+  it('trusts the name and the font program over a Serif flag generators often set on sans fonts', () => {
+    const serifFlag = { serif: true };
+    for (const name of [
+      'Helvetica',
+      'Arial',
+      'Proxima Nova',
+      'Gilroy',
+      'Avenir LT Std Roman',
+      'DIN Pro',
+      'Inter',
+    ])
+      expect(standardFamily(name, serifFlag), name).toBe('Helvetica');
+    for (const name of ['Times New Roman', 'Georgia', 'Roboto Serif', 'Noto Serif'])
+      expect(standardFamily(name), name).toBe('Times');
+    expect(standardFamily('Source Sans 3', serifFlag)).toBe('Helvetica');
+    expect(standardFamily('Consolas')).toBe('Courier');
+    // An opaque name: the embedded program's own class, then the flag.
+    expect(standardFamily('', { serif: true, programSerif: false })).toBe('Helvetica');
+    expect(standardFamily('', { serif: false, programSerif: true })).toBe('Times');
+    expect(standardFamily('', serifFlag)).toBe('Times');
+    expect(standardFamily('', {}, 'serif')).toBe('Times');
+    expect(standardFamily('', {}, 'sans-serif')).toBe('Helvetica');
   });
 });

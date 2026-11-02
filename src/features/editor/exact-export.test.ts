@@ -16,6 +16,7 @@ import {
   type LoadedFixture,
 } from '../../../tests/fixtures/edit-text/make-fixtures';
 import {
+  changedPixels,
   diffOutside,
   inspectPdf,
   renderPage,
@@ -261,6 +262,7 @@ describe('replacing existing text with the PDF’s own font (EXACT)', () => {
       'GHIJKL+Calibri-Bold|700|false': 'matched Carlito Bold',
       'HIJKLM+Montserrat-Bold|700|false': 'matched Montserrat Bold',
       'DEFGHI+Arial-BoldItalicMT|700|true': 'matched Arimo Bold Italic',
+      'KLMNOP+Helvetica-Bold|700|false': 'matched Helvetica Bold',
     });
   }, 240_000);
 
@@ -323,4 +325,76 @@ describe('replacing existing text with the PDF’s own font (EXACT)', () => {
       expect(text.pdfFont?.glyphs, run.text).toBeDefined();
     }
   });
+});
+
+describe('the owner’s "Facture" bug: a bold sans subset flagged Serif', () => {
+  const SERIF = /times|tinos|serif|georgia/i;
+
+  it('replaces "Facture" with "2Y F Facture" in a sans face, and the export keeps the original glyphs’ look', async () => {
+    const all = await cases((c) => c.fixture.name === 'facture-serif-flag');
+    expect(all.length).toBe(3);
+    const results: Record<string, string> = {};
+    for (const { fixture, pageIndex, run, expected, runs, width } of all) {
+      const label = `${run.sourceFont}: ${run.text}`;
+      expect(run.font, label).toBe('Helvetica');
+      const { cover, text } = lift(run, runs, width, pageIndex);
+      expect(text.fontStatus, label).toBe('exact');
+
+      // The subset has no '2' or 'Y': the whole text moves to a sans face of the same weight, never a serif.
+      const edited = normalizeObject({ ...text, text: '2Y F Facture' }) as TextObject;
+      expect(edited.fontStatus, label).not.toBe('exact');
+      expect(edited.fontLabel, label).not.toMatch(SERIF);
+      expect(edited.bold, label).toBe(true);
+      expect(edited.size, label).toBe(run.size);
+      results[run.sourceFont] = `${edited.fontStatus} ${edited.fontLabel}`;
+      // Exported: the letters the original font has stay in it, '2', 'Y' and the spaces use the sans stand-in.
+      const out = await applyEdits(fixture.bytes, [cover, edited]);
+      const known = new Set(
+        (await inspectPdf(fixture.bytes, pageIndex + 1)).map((i) => `${i.str}@${i.origin.join(',')}`),
+      );
+      const added = (await inspectPdf(out, pageIndex + 1)).filter(
+        (i) =>
+          i.str.trim() &&
+          !known.has(`${i.str}@${i.origin.join(',')}`) &&
+          Math.abs(i.origin[1] - expected.origin[1]) < 0.5,
+      );
+      expect(
+        added
+          .map((i) => i.str)
+          .join('')
+          .replace(/\s+/g, ''),
+        label,
+      ).toBe('2YFFacture');
+      for (const i of added) {
+        expect(i.rawFontName, `${label} ${i.str}`).not.toMatch(SERIF);
+        expect(Math.abs(i.size - expected.size), label).toBeLessThan(0.01);
+        if (/^(F|Facture)$/.test(i.str.trim()))
+          expect(i.rawFontName, `${label} ${i.str}`).toBe(expected.baseFont);
+      }
+      expect(Math.abs(added[0].origin[0] - expected.origin[0]), `${label} x`).toBeLessThan(0.5);
+
+      // Pixels: "Facture 2Y" keeps "Facture" where it was, so its box must look like the original glyphs.
+      const appended = normalizeObject({ ...text, text: 'Facture 2Y' }) as TextObject;
+      const out2 = await applyEdits(fixture.bytes, [cover, appended]);
+      const page = pageIndex + 1;
+      const [before, after] = [await renderPage(fixture.bytes, page, 2), await renderPage(out2, page, 2)];
+      const box: Box = [run.x * 2, run.y * 2, run.w * 2, run.h * 2];
+      const ratio = changedPixels(before, after, 60, box) / (box[2] * box[3]);
+      // The original glyphs are written again: "Facture" is pixel-identical (anti-aliasing aside).
+      expect(ratio, `${label} changed pixels in "Facture"`).toBeLessThan(0.01);
+      expect(
+        diffOutside(
+          before,
+          after,
+          editedBox([cover.x, cover.y, cover.w, cover.h], appended).map((v) => v * 2) as Box,
+        ),
+        label,
+      ).toBe(0);
+    }
+    expect(results).toEqual({
+      'KLMNOP+Helvetica-Bold': 'matched Helvetica Bold',
+      'LMNOPQ+Gilroy-Bold': 'fallback Noto Sans Bold',
+      'MNOPQR+F7': 'fallback Noto Sans Bold',
+    });
+  }, 240_000);
 });

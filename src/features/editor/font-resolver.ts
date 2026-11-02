@@ -57,17 +57,30 @@ function scriptsFor(text: string): FontScript[] {
   return scripts;
 }
 
-/** Standard PDF family for the fallback font, from the name and the font descriptor's flags. */
+const SERIF_NAME =
+  /serif|times|georgia|garamond|cambria|baskerville|minion|book ?antiqua|palatino|bodoni|didot|caslon|bookman|constantia|century ?schoolbook|nimbus ?roman|tinos|caladea|gelasio|merriweather|lora|playfair|charter|sabon|bembo|perpetua|rockwell|clarendon/;
+const SANS_NAME =
+  /helvetica|arial|verdana|tahoma|calibri|segoe|trebuchet|gotham|proxima|futura|avenir|frutiger|univers|myriad|franklin|gothic|grotesk|grotesque|roboto|lato|montserrat|poppins|nunito|raleway|ubuntu|barlow|lexend|gilroy|corbel|candara|geneva|lucida ?grande|manrope|rubik|karla|mulish|heebo|oswald|archivo|figtree|klavika|aptos|bahnschrift|eurostile|akzidenz|neue ?haas|graphik|optima|arimo|carlito|open ?sans|work ?sans|\b(din|inter|sf ?pro)\b/;
+
+/**
+ * Standard PDF family (sans, serif or monospace) of the original, from the strongest evidence: the name, then
+ * the embedded font program's own classification (OS/2 panose / family class), then the descriptor's Serif flag
+ * or pdf.js's generic family. Generators often set the Serif flag on sans fonts, so it never outranks a name.
+ */
 export function standardFamily(
   name: string,
-  flags?: { fixedPitch?: boolean; serif?: boolean },
+  flags?: { fixedPitch?: boolean; serif?: boolean; programSerif?: boolean },
   generic = '',
 ): FontFamily {
-  const s = `${name} ${generic}`.toLowerCase();
+  const s = name.toLowerCase();
   if (flags?.fixedPitch || /courier|mono|consol/.test(s)) return 'Courier';
-  const serifName = /times|serif|georgia|garamond|roman|cambria|baskerville|minion|book ?antiqua/.test(s);
-  if ((serifName || flags?.serif) && !/sans/.test(s)) return 'Times';
-  return 'Helvetica';
+  if (/sans/.test(s)) return 'Helvetica';
+  if (SERIF_NAME.test(s)) return 'Times';
+  if (SANS_NAME.test(s)) return 'Helvetica';
+  if (flags?.programSerif !== undefined) return flags.programSerif ? 'Times' : 'Helvetica';
+  const g = generic.toLowerCase();
+  if (/mono/.test(g)) return 'Courier';
+  return flags?.serif || (/serif/.test(g) && !/sans/.test(g)) ? 'Times' : 'Helvetica';
 }
 
 function faceLabel(name: string, weight: number, italic: boolean): string {

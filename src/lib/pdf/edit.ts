@@ -48,6 +48,8 @@ import {
   linkError,
   linkUri,
   missingExactChars,
+  mixesPdfFont,
+  ownGlyphPieces,
   paragraphEnds,
   SPACE_GAP,
   styledMeasure,
@@ -170,6 +172,8 @@ interface WriterFont {
   hasSpace: boolean;
   /** Message when text has characters the font cannot write. */
   error: { key: ErrorKey; params?: ErrorParams };
+  /** A mixed text (mixesPdfFont): the pieces of a line and the font each is written in. */
+  pieces?: (text: string) => { font: WriterFont; text: string }[];
 }
 
 const chars = (text: string) => [...new Set(text.replace(/\n/g, ''))];
@@ -207,8 +211,31 @@ function customWriter(font: PDFFont, parsed: ReturnType<typeof fontkit.create>):
   };
 }
 
+/**
+ * A mixed text: characters the PDF's own font has in it, the rest in the stand-in face (see ownGlyphPieces).
+ * Its width is the sum of the pieces', exactly as the editor measures it.
+ */
+function mixedWriter(own: OriginalWriter, standIn: WriterFont): WriterFont {
+  const pieces = (text: string) =>
+    ownGlyphPieces(text, own.has).map((p) => ({ font: p.own ? own : standIn, text: p.text }));
+  return {
+    ...standIn,
+    width: (text) => pieces(text).reduce((w, p) => w + p.font.width(p.text), 0),
+    missing: (text) =>
+      standIn.missing(
+        pieces(text)
+          .filter((p) => p.font === standIn)
+          .map((p) => p.text)
+          .join(''),
+      ),
+    pieces,
+  };
+}
+
+type OriginalWriter = WriterFont & { has: (ch: string) => boolean };
+
 /** The source PDF's own font resource, written with its own character codes (EXACT). */
-function originalWriter(dict: PDFDict, ref: PDFRef, resourceName: string): WriterFont | null {
+function originalWriter(dict: PDFDict, ref: PDFRef, resourceName: string): OriginalWriter | null {
   const d = readFontDescriptor(dict, resourceName, ref);
   const glyphs = reusableGlyphs(d);
   if (!glyphs.size) return null;
@@ -223,6 +250,7 @@ function originalWriter(dict: PDFDict, ref: PDFRef, resourceName: string): Write
       return width;
     },
     missing: (text) => missingExactChars(text, (ch) => glyphs.has(ch)),
+    has: (ch) => glyphs.has(ch),
     hasSpace: glyphs.has(' '),
     error: d.baseFont.display
       ? { key: 'pdf.originalFontCharsNamed', params: { font: d.baseFont.display } }
@@ -247,7 +275,7 @@ function textColor(o: TextObject): Color {
 function showLine(
   doc: PDFDocument,
   font: WriterFont,
-  key: PDFName,
+  keyOf: (font: WriterFont) => PDFName,
   o: TextObject,
   x: number,
   y: number,
@@ -259,7 +287,8 @@ function showLine(
   const hScale = Number.isFinite(o.hScale) && o.hScale! > 0 ? o.hScale! : 100;
   const scale = hScale / 100;
   const tc = o.letterSpacing ?? 0;
-  const ops = [beginText(), setFontAndSize(key, o.size), setTextMatrix(1, 0, 0, 1, x, y)];
+  const ops = [beginText(), setFontAndSize(keyOf(font.pieces?.(line)[0]?.font ?? font), o.size)];
+  ops.push(setTextMatrix(1, 0, 0, 1, x, y));
   if (tc) ops.push(setCharacterSpacing(tc));
   if (scale !== 1) ops.push(setCharacterSqueeze(hScale));
   // Room added after each space, in unscaled text space (TJ numbers are scaled by Tz like Tw is).
@@ -275,20 +304,27 @@ function showLine(
         ),
       ),
     );
-  else if (font.hasSpace && !extra) ops.push(showText(font.encode(line)));
-  else {
-    const parts: (PDFHexString | number)[] = [];
-    const words = line.split(' ');
-    words.forEach((word, i) => {
-      const last = i === words.length - 1;
-      const piece = font.hasSpace && !last ? `${word} ` : word;
-      if (piece) parts.push(font.encode(piece));
-      // A space with no glyph is a gap of its width plus the Tc a glyph would have had.
-      const advance = last ? 0 : extra + (font.hasSpace ? 0 : SPACE_GAP * o.size + tc);
-      if (advance) parts.push(-(advance * 1000) / o.size);
+  else
+    // A mixed line switches font between its pieces; the text position runs on from one show to the next.
+    (font.pieces?.(line) ?? [{ font, text: line }]).forEach((piece, n) => {
+      const f = piece.font;
+      if (n) ops.push(setFontAndSize(keyOf(f), o.size));
+      if (f.hasSpace && !extra) {
+        ops.push(showText(f.encode(piece.text)));
+        return;
+      }
+      const parts: (PDFHexString | number)[] = [];
+      const words = piece.text.split(' ');
+      words.forEach((word, i) => {
+        const last = i === words.length - 1;
+        const shown = f.hasSpace && !last ? `${word} ` : word;
+        if (shown) parts.push(f.encode(shown));
+        // A space with no glyph is a gap of its width plus the Tc a glyph would have had.
+        const advance = last ? 0 : extra + (f.hasSpace ? 0 : SPACE_GAP * o.size + tc);
+        if (advance) parts.push(-(advance * 1000) / o.size);
+      });
+      ops.push(PDFOperator.of(PDFOperatorNames.ShowTextAdjusted, [doc.context.obj(parts)]));
     });
-    ops.push(PDFOperator.of(PDFOperatorNames.ShowTextAdjusted, [doc.context.obj(parts)]));
-  }
   ops.push(endText());
   return ops;
 }
@@ -300,7 +336,7 @@ function writeText(
   set: TextObject,
   H: number,
   font: WriterFont,
-  key: PDFName,
+  keyOf: (font: WriterFont) => PDFName,
   bidi: Bidi | null,
 ): void {
   // The size and scale the overflow mode fits the text to, as in the preview (fitText).
@@ -326,7 +362,7 @@ function writeText(
     const { dx, gap } = lineLayout(o.align, inner, natural, line, ends[i] ?? true);
     const x = o.x + TEXT_PADDING + dx;
     const baseline = o.y + TEXT_PADDING + i * o.size * (o.lineHeight ?? LINE_HEIGHT) + o.size * BASELINE;
-    ops.push(...showLine(doc, font, key, o, x, H - baseline, line, gap, bidi));
+    ops.push(...showLine(doc, font, keyOf, o, x, H - baseline, line, gap, bidi));
     if (o.underline) underlines.push({ x, y: H - baseline - o.size * 0.12, width: gap ? inner : natural });
   });
   ops.push(popGraphicsState());
@@ -380,28 +416,29 @@ export async function exportEdits(
   };
 
   const writers = new Map<string, WriterFont>();
-  const textFont = async (o: TextObject): Promise<WriterFont> => {
-    if (o.fontStatus === 'exact' && o.pdfFont) {
-      const id = `pdf:${o.pdfFont.objectRef}`;
-      if (!writers.has(id)) {
-        const m = /^(\d+) (\d+) R$/.exec(o.pdfFont.objectRef ?? '');
-        const ref = m ? PDFRef.of(Number(m[1]), Number(m[2])) : null;
-        let dict: unknown;
-        try {
-          dict = ref ? doc.context.lookup(ref) : undefined;
-        } catch {
-          dict = undefined;
-        }
-        const font =
-          ref && dict instanceof PDFDict ? originalWriter(dict, ref, o.pdfFont.resourceName) : null;
-        if (!font)
-          throw o.pdfFont.label
-            ? new PdfOpError('UNSUPPORTED', 'pdf.originalFontUnusableNamed', { font: o.pdfFont.label })
-            : new PdfOpError('UNSUPPORTED', 'pdf.originalFontUnusable');
-        writers.set(id, font);
+  /** The source PDF's own font resource of a lifted text. */
+  const ownFont = (pdfFont: NonNullable<TextObject['pdfFont']>): OriginalWriter => {
+    const id = `pdf:${pdfFont.objectRef}`;
+    if (!writers.has(id)) {
+      const m = /^(\d+) (\d+) R$/.exec(pdfFont.objectRef ?? '');
+      const ref = m ? PDFRef.of(Number(m[1]), Number(m[2])) : null;
+      let dict: unknown;
+      try {
+        dict = ref ? doc.context.lookup(ref) : undefined;
+      } catch {
+        dict = undefined;
       }
-      return writers.get(id)!;
+      const font = ref && dict instanceof PDFDict ? originalWriter(dict, ref, pdfFont.resourceName) : null;
+      if (!font)
+        throw pdfFont.label
+          ? new PdfOpError('UNSUPPORTED', 'pdf.originalFontUnusableNamed', { font: pdfFont.label })
+          : new PdfOpError('UNSUPPORTED', 'pdf.originalFontUnusable');
+      writers.set(id, font);
     }
+    return writers.get(id) as OriginalWriter;
+  };
+  /** The face a text is written in when it is not the PDF's own font: a standard font or an embedded one. */
+  const standInFont = async (o: TextObject): Promise<WriterFont> => {
     if (!o.embeddedFont) {
       const name = standardFontName(o.font, o.bold, o.italic);
       if (!writers.has(name)) writers.set(name, standardWriter(await getFont(name), name));
@@ -418,6 +455,11 @@ export async function exportEdits(
       );
     }
     return writers.get(asset.id)!;
+  };
+  const textFont = async (o: TextObject): Promise<WriterFont> => {
+    if (o.fontStatus === 'exact' && o.pdfFont) return ownFont(o.pdfFont);
+    const standIn = await standInFont(o);
+    return mixesPdfFont(o) ? mixedWriter(ownFont(o.pdfFont!), standIn) : standIn;
   };
   const keys = new Map<PDFPage, Map<PDFRef, PDFName>>();
   const fontKey = (page: PDFPage, font: WriterFont) => {
@@ -499,7 +541,7 @@ export async function exportEdits(
         case 'text':
           if (o.text.trim()) {
             const font = await textFont(o);
-            writeText(doc, page, o, H, font, fontKey(page, font), bidi);
+            writeText(doc, page, o, H, font, (f) => fontKey(page, f), bidi);
           }
           break;
         case 'image': {

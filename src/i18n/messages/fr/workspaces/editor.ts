@@ -292,6 +292,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       originalFont: 'Police d’origine : {font}',
       // Closest available font: {font}
       closestFont: 'Police disponible la plus proche : {font}',
+      mixedFont:
+        'Glyphes d’origine conservés ; les caractères absents de la police d’origine ({chars}) utilisent {font}.',
       // Original text: removed from the file when you save.
       removedOnSave: 'Texte d’origine : supprimé du fichier à l’enregistrement.',
       // Covered, original kept underneath. {reason}

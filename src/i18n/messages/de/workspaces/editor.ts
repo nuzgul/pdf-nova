@@ -292,6 +292,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       originalFont: 'Originalschrift: {font}',
       // Closest available font: {font}
       closestFont: 'Ähnlichste verfügbare Schrift: {font}',
+      mixedFont:
+        'Originalglyphen beibehalten; Zeichen, die der Originalschrift fehlen ({chars}), nutzen {font}.',
       // Original text: removed from the file when you save.
       removedOnSave: 'Originaltext: wird beim Speichern aus der Datei entfernt.',
       // Covered, original kept underneath. {reason}
