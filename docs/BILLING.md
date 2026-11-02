@@ -86,9 +86,15 @@ at period end (Stripe portal setting). Terms page purchase/withdrawal text is no
    Prices and a live webhook endpoint are separate from test ones), replace the Price ids and webhook secret,
    rebuild. Only then do public buy buttons appear.
 
-## Stripe account facts (2026-10-22)
+## Stripe account facts (2026-10-22, live since 2026-11-02)
 
-- The site uses **Hanoon LABS `acct_1URfI6JqFmHGoJ7W`** (test mode now). "Hanoon LABS sandbox"
+- **LIVE since 2026-11-02:** account activated (Payments + Payouts Active, no open tasks), receipts for successful
+  payments and refunds on, server `.env` has a live secret key (created by the owner on Developers → API keys; Stripe
+  shows it once), live webhook `we_1UXMQOJqFmHGoJ7Wb7KLqoEq` and live prices `price_1UXMQMJqFmHGoJ7WYLXWrIvE` (Pro
+  monthly), `price_1UXMQNJqFmHGoJ7WHOmeBPhg` (Lifetime), `price_1UXMQNJqFmHGoJ7WvF93hUKC` (Enterprise monthly).
+  The old test values are in `/root/env-before-stripe-live-20261102-144145.bak` on the server. Step 5 (sandbox
+  checkout) was never run.
+- The site uses **Hanoon LABS `acct_1URfI6JqFmHGoJ7W`**. "Hanoon LABS sandbox"
   (`acct_1URfIMR7dTIdlAG0`, with a Connect test account `testaccount@example.com`) is NOT used by the site — its setup
   guide can be ignored.
 - Set by Claude with the owner's OK: business website `https://pdf-nova.com`, product description (PDF tools, prices),

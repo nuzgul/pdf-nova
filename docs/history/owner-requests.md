@@ -2341,3 +2341,13 @@ timeout). Branch `claude/practical-hermann-fb25cb`. See docs/HANDOFF.md top.
 
 Third "Action requise" e-mail (2 Nov); the owner had already resubmitted. Search Console (meta tag) + 14 more guides +
 guide links on tool pages. Branch `claude/adsense-review-2`. See docs/HANDOFF.md top.
+
+## 2026-11-02 — Stripe: can users buy? Then go live
+
+> "check stripe progress … can users purchase ?" … "Activate payments cant find it , use chrome show me" …
+> "what key ? and finish evrything"
+
+Account was already activated (Stripe moved "Activate payments" into the Setup guide; Account status showed Payments +
+Payouts Active). Claude turned on receipt e-mails; the owner created the live secret key and sent it with
+`scripts/owner/set-stripe-key.ps1`; Claude ran the setup script, set the live price ids + webhook secret and deployed.
+See docs/HANDOFF.md top.

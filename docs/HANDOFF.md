@@ -1,5 +1,27 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-02 15:50 (Paris): STRIPE LIVE — REAL PAYMENTS ON (`dbed2c7`, tag `deploy-20261102-144208`)
+
+pdf-nova.com now sells Pro ($2.99/mo), Lifetime ($199) and Enterprise ($19.99/mo) with real Stripe payments.
+- Stripe account Hanoon LABS was already activated (Account status: Payments + Payouts Active, no open tasks; the old
+  "Activate payments" button is now the Setup guide panel). Receipts for successful payments and refunds turned on.
+- The owner created the live secret key (Developers → API keys → Create a secret key; shown once) and sent it with
+  `scripts/owner/set-stripe-key.ps1`. `scripts/stripe-setup.mjs` (LIVE mode) created live prices, webhook
+  `we_1UXMQOJqFmHGoJ7Wb7KLqoEq` and the customer portal; the server `.env` has the live price ids + webhook secret
+  (ids in docs/BILLING.md "Stripe account facts"). Old test values: `/root/env-before-stripe-live-20261102-144145.bak`.
+- Deployed with `scripts/deploy.sh stripe-live` (same code as `3d19426` + docs) so the pricing page is rebuilt.
+Live checked: /pricing shows "Upgrade to PDF NOVA Pro", "Buy Lifetime", "Upgrade to Enterprise" (no "launching
+soon"); `/api/billing/checkout` answers 401 "Sign in or create an account to buy a plan" for all 3 products (so
+billing is configured); unsigned webhook → 400; no billing errors in the app log. **Not tested: a real purchase**
+(needs a real card; the optional sandbox checkout, BILLING.md step 5, was never run).
+Backups: image `pdf-nova-app:before-stripe-live-20261102-144208`, code + DB in /root (same stamp).
+`C:\Users\NazGouL\dev` (empty old copy) and its 3 app sessions were deleted at the owner's request.
+
+**When the owner says proceed:** the owner (signed in, verified e-mail) buys Pro once with a real card, then checks
+Admin → Subscriptions & billing (payment + webhook rows, plan Pro), refunds it there and cancels in the portal. If
+anything fails: Admin → Billing health and `docker logs pdf-nova-app-1 | grep billing`. Optional: Stripe Tax (EU VAT
+OSS) → `STRIPE_AUTOMATIC_TAX=1`. Payouts stay manual (owner decision 2026-10-17).
+
 ## ▶ 2026-11-02 (Paris): ADSENSE ROUND 2 — SEARCH CONSOLE + 14 GUIDES — LIVE (`3d19426`, tag `deploy-20261102-103323`)
 
 AdSense (hanoonlabs@gmail.com, pub-5253905403745879) rejected again on 2 Nov 07:40 ("Respectez le règlement du
@@ -31,7 +53,7 @@ Session notes (2026-11-02):
   Console reports server errors.
 - Remaining "not available" wording on live pages is honest disclosure (batch processing, certificate signing,
   HTML-to-PDF URL capture, Teams SSO), not placeholder text.
-- `C:\Users\NazGouL\dev\pdf-nova` is an old copy without git or docs; this session started there by mistake.
+- `C:\Users\NazGouL\dev\pdf-nova` was an old copy without git or docs (deleted 2026-11-02).
 - Publishing guides over SSH (`scripts/articles.mjs | ssh … docker exec`) is blocked by the auto-mode classifier
   until the owner OKs it in chat; `scripts/deploy.sh` itself ran without a prompt.
 - Helper branch `claude/adsense-review-2` (pushed, worktree `.claude/worktrees/adsense-review-2`) equals the live
