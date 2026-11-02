@@ -2363,3 +2363,8 @@ Long prompt (Edit PDF at /edit-pdf): editing the bold sans heading "Facture" to 
 in another size/look. Asked for root cause, original-style preservation by default, real font identification
 (subsets, embedded programs), style snapshot, native replacement, OCR/raster editing, preview = export, visual
 regression tests, production verification and docs/PDF_TEXT_EDITING_FIDELITY_REPORT.md. See docs/HANDOFF.md top.
+
+## 2026-11-02 evening — "its even worse now, when try edit text, i just press on it and it ruin it with non letteres !!! dont limite urself i wann perfect editing with exactly same style" + screenshot
+
+Screenshot: "Maintenan?e Site Web" (broken glyph for "c") right after clicking the text. Fixed in `b54c738`
+(Unicode face built from pdf.js's font program; first letter in another font kept on its line). See docs/HANDOFF.md top.

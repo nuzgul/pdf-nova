@@ -1,5 +1,25 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-02 20:20 (Paris): EDIT TEXT "Maintenan?e" FIX — LIVE (`b54c738`, tag `deploy-20261102-191337`)
+
+Owner bug (after the Facture fix): clicking "Maintenance Site Web" on his invoice showed a broken glyph for "c", and
+the "M" (another font) was edited apart. Causes: (1) the typing box and preview drew Unicode text with pdf.js's face,
+whose Unicode entries can point at the wrong glyph (pdf.js really draws by private-use codes, `toFontChar`);
+(2) line grouping sorted by exact baseline, so a first letter whose baseline differs by float noise left its word.
+Fix: `src/features/editor/pdf-face.ts` builds a face from pdf.js's font program with a correct cmap (`openPdf` now
+sets `fontExtraProperties: true`; `PdfFontRef.face` replaces `pdfjsFont`); `paragraphs.ts` clusters rows by baseline
+then orders by x. Details: docs/PDF_TEXT_EDITING_FIDELITY_REPORT.md "Follow-up".
+Tests: unit 1245 pass; editor e2e 35/35 desktop; full desktop e2e 199 pass, 3 timeouts under 3 workers
+(2FA, billing-ui, editor drag) that all pass alone; typecheck, lint, knip. Owner's invoice checked locally (typing
+box, preview, export all original font). Live: `/api/health` b54c738; editor-facture.spec.ts (2 tests) passed against
+https://pdf-nova.com, editor-exact-font passed on a re-run (first try timed out). Backups
+`*before-edit-text-unicode-face-20261102-191337*`.
+
+**When the owner says proceed:** nothing left for this fix; the owner retries his invoice on the live editor.
+Possible next steps: a character missing from the main font could use another font of the same line (the invoice's
+"M" is drawn in the Arimo Bold stand-in, not the original *Arial-Bold resource); scanned/raster text editing (OCR
+erase + background rebuild) is still a separate feature.
+
 ## ▶ 2026-11-02 17:30 (Paris): EDIT TEXT FONT FIDELITY ("Facture" P0) — LIVE (`e43aed0`, tag `deploy-20261102-162046`), live e2e PASS
 
 Owner bug: editing bold sans "Facture" → "2Y F Facture" came out in Times Bold. Root cause: the descriptor Serif flag
