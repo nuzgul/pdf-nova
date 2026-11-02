@@ -2372,3 +2372,10 @@ Screenshot: "Maintenan?e Site Web" (broken glyph for "c") right after clicking t
 ## 2026-11-02 evening — "Yes, do it" (draw the invoice's "M" with the PDF's own second font, not the Arimo look-alike)
 
 Done in `1a41479`, together with keeping the original line spacing. See docs/HANDOFF.md top.
+
+## 2026-11-02 night — "PDF NOVA — P0 CRITICAL: PROFESSIONAL TEXT EDITING ENGINE & DOCUMENT SAVE WORKFLOW" + Save/Download mock screenshot
+
+Long prompt: Edit Text must stay selected; text must stay editable after any number of edits; no-change editing must
+be a no-op; separate Save (no download) from Download, track saved/exported revisions, local recovery, undo/redo,
+regression tests A–J, docs/PDF_EDITOR_PRODUCTION_HARDENING.md, deploy and live test. Done in `0a1d696`; see
+docs/HANDOFF.md top.

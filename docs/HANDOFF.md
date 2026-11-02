@@ -1,5 +1,23 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-02 22:20 (Paris): EDIT PDF HARDENING — TOOL STATE, RE-EDITING, SAVE vs DOWNLOAD — LIVE (`0a1d696`, tag `deploy-20261102-211610`)
+
+Owner P0 (long prompt + Save/Download mock): Edit Text switched to Select & Move; edited text could only be moved;
+opening text without changes changed the document; every save downloaded another copy. Root causes and design:
+docs/PDF_EDITOR_PRODUCTION_HARDENING.md. In short: `onPickRun`/Escape set the tool; a press on an edited text box
+always started a move and the dblclick fallback never fired (pointer capture); opening text was a recorded step.
+Now: tool and typing are separate states; Edit Text click re-opens edited text (drag moves); opening is a preview
+put back when unchanged (not dirty, no step, not exported); **Save** = new revision on this device (no download),
+**Download PDF** = the saved revision (saves first), "Already downloaded — no new changes" + Download again; status
+line; unsaved work (objects + base file) kept in IndexedDB and restored after a reload.
+Tests: new tests/e2e/editor-lifecycle.spec.ts (A–J); specs renamed to "Download PDF"; unit 1252; full e2e 215 pass,
+4 load timeouts (2FA, admin, editor Auto-shrink, metadata) pass alone. Live: lifecycle (6) + facture (3) specs passed
+against https://pdf-nova.com (1 retry). Backups `*before-edit-pdf-lifecycle-20261102-211610*`.
+Not done: Save As via File System Access API; undo history across reload; Firefox/Safari not run.
+
+**When the owner says proceed:** owner tries Edit Text on his invoice live (open, edit twice, Save, Download, reload).
+Next candidates: Save As (File System Access, Chromium), scanned/raster text editing.
+
 ## ▶ 2026-11-02 21:00 (Paris): EDIT TEXT — OWN FONTS PER LETTER + ORIGINAL SPACING — LIVE (`1a41479`, tag `deploy-20261102-195015`)
 
 Owner asked ("Yes, do it") for the invoice's "M" to use the PDF's own second font instead of the Arimo look-alike.
