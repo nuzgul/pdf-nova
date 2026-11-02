@@ -1,5 +1,18 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-02 16:10 (Paris): STRIPE LIVE CHECKOUT FIX — LIVE (`044afe2`, tag `deploy-20261102-150714`)
+
+Right after going live, the owner's "Upgrade to PDF NOVA Pro" showed "The payment service is not responding". Cause:
+`billing_customer` linked the owner's account to the customer made with the TEST key (2026-10-18); live Stripe
+answered "No such customer". Fixed: (1) data — DB backed up to `/root/auth-before-custfix-20261102-145806.sqlite`,
+the 1 stale link deleted (no subscriptions used it); (2) code — `usableCustomerForUser()` (services/billing/sync.ts)
+checks the linked customer in checkout and the portal and drops a missing/deleted one, so checkout makes a new
+customer; the checkout error log now shows Stripe's error code. Tests: billing unit test added, full unit suite 1238
+pass, typecheck, lint, knip. Live checked in the owner's signed-in Chrome: the button opens a `cs_live_` Stripe
+Checkout ($2.99/month, consent checkbox) — closed without paying. Local `node_modules` was refreshed from the
+`adsense-review-2` worktree (it predated the `stripe` package). Backups: image
+`pdf-nova-app:before-stripe-custfix-20261102-150714`, code + DB in /root (same stamp).
+
 ## ▶ 2026-11-02 15:50 (Paris): STRIPE LIVE — REAL PAYMENTS ON (`dbed2c7`, tag `deploy-20261102-144208`)
 
 pdf-nova.com now sells Pro ($2.99/mo), Lifetime ($199) and Enterprise ($19.99/mo) with real Stripe payments.

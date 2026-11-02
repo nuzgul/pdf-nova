@@ -2351,3 +2351,8 @@ Account was already activated (Stripe moved "Activate payments" into the Setup g
 Payouts Active). Claude turned on receipt e-mails; the owner created the live secret key and sent it with
 `scripts/owner/set-stripe-key.ps1`; Claude ran the setup script, set the live price ids + webhook secret and deployed.
 See docs/HANDOFF.md top.
+
+## 2026-11-02 — "check again if stripe works" + screenshot of the failed upgrade
+
+Pricing page showed "The payment service is not responding" under Upgrade buttons for the signed-in owner. Stale
+test-mode customer link; data fix + code fix `044afe2`. See docs/HANDOFF.md top.
