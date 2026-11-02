@@ -4,13 +4,14 @@ import { siteConfig } from '@/config/site';
 import { fmt } from '@/i18n/format';
 import { getT } from '@/i18n/server';
 import { toolTier } from '../registry';
+import type { ArticleSummary } from '@/services/content/read';
 import type { ToolCategory, ToolDefinition } from '../types';
 import { ToolCard } from './ToolCard';
 
 /**
  * Explanatory content rendered below the tool: breadcrumb, intro and processing chips (formerly the hero above
  * the tool), how it works, benefits,
- * privacy, related tools (contextual internal links) and FAQs.
+ * privacy, related tools (contextual internal links), blog guides that link to the tool and FAQs.
  * Uses native <details> for the FAQ accordion — accessible with zero JS.
  * `tool` and `related` are localized registry entries.
  */
@@ -20,6 +21,7 @@ export async function ToolSeoContent({
   related,
   available,
   availability,
+  guides,
 }: {
   tool: ToolDefinition;
   category: ToolCategory;
@@ -28,6 +30,8 @@ export async function ToolSeoContent({
   available: boolean;
   /** Availability per related tool slug (computed on the server). */
   availability: Record<string, boolean>;
+  /** Published blog guides in this language that link to the tool. */
+  guides: Pick<ArticleSummary, 'slug' | 'title' | 'description'>[];
 }) {
   const { m } = await getT();
   const t = m.toolPage;
@@ -169,6 +173,27 @@ export async function ToolSeoContent({
             {related.map((r) => (
               <li key={r.slug} className="flex">
                 <ToolCard tool={r} available={availability[r.slug] ?? false} className="w-full" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {guides.length > 0 && (
+        <section aria-labelledby="guides-heading">
+          <h2 id="guides-heading" className="mb-4 text-headline-sm text-on-surface">
+            {t.guidesTitle}
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {guides.map((g) => (
+              <li key={g.slug} className="flex">
+                <Link
+                  href={`/blog/${g.slug}`}
+                  className="flex w-full flex-col gap-1 rounded-xl bg-surface-container-lowest p-4 shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <span className="text-title-sm text-on-surface">{g.title}</span>
+                  <span className="text-body-sm text-on-surface-variant">{g.description}</span>
+                </Link>
               </li>
             ))}
           </ul>

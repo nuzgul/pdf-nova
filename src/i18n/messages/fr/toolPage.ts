@@ -28,6 +28,7 @@ const toolPage: DeepPartial<Messages['toolPage']> = {
       'Votre fichier est envoyé au service de conversion configuré pour produire le résultat. PDF NOVA ne conserve aucun historique de documents et n’enregistre pas leur contenu dans ses journaux. Son convertisseur local supprime les fichiers temporaires après chaque requête ; les prestataires externes appliquent leurs propres conditions de conservation.',
   },
   relatedTitle: 'Outils PDF associés',
+  guidesTitle: 'Guides pour cet outil',
   faqTitle: 'Questions fréquentes',
   unavailable: {
     notAvailableTitle: 'L’outil {tool} n’est pas encore disponible',

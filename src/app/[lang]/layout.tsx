@@ -64,6 +64,8 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
     appleWebApp: { title: siteConfig.name, capable: true, statusBarStyle: 'default' },
     // AdSense site verification (docs/ADVERTISING.md): only when the publisher id is configured.
     ...(adsense ? { other: { 'google-adsense-account': adsense } } : {}),
+    // Search Console ownership of https://pdf-nova.com/ (hanoonlabs@gmail.com). Keep it, or the property unverifies.
+    verification: { google: 'UUrfUliQ0L9g2zt1XCdq3Ipnb2_lZKG_FP7GZ4wBhLk' },
   };
 }
 

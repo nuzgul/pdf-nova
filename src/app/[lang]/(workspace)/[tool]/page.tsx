@@ -17,7 +17,7 @@ import { fmt } from '@/i18n/format';
 import { getLocalizedTools, getT, getWorkspaceMessages, pageLocales } from '@/i18n/server';
 import { isConversionAvailable, isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
 import { breadcrumbJsonLd, faqJsonLd, toolJsonLd } from '@/lib/seo/jsonld';
-import { contentDatabase, pageMetadata } from '@/services/content/read';
+import { contentDatabase, listArticles, pageMetadata } from '@/services/content/read';
 import { readSettings } from '@/services/admin/settings';
 
 /** Sections of other workspaces' namespaces a workspace shows (components it borrows from them). */
@@ -89,6 +89,7 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
     )
     .slice(0, 4);
   const category = tools.category(tool.category);
+  const guides = (await listArticles(locale)).filter((a) => a.body.includes(`](/${slug})`)).slice(0, 3);
 
   return (
     <div className="tool-page">
@@ -154,6 +155,7 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
         related={related}
         available={available}
         availability={availability}
+        guides={guides}
       />
     </div>
   );

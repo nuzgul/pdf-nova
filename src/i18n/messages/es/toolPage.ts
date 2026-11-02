@@ -46,6 +46,7 @@ const toolPage: DeepPartial<Messages['toolPage']> = {
   },
   // Related PDF tools
   relatedTitle: 'Herramientas PDF relacionadas',
+  guidesTitle: 'Guías para esta herramienta',
   // Frequently asked questions
   faqTitle: 'Preguntas frecuentes',
   unavailable: {

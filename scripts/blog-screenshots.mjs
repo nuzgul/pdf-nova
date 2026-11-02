@@ -22,6 +22,14 @@ const SHOTS = {
   'photos-to-pdf': { path: '/image-to-pdf', sample: 'photos' },
   'are-online-pdf-tools-safe': { path: '/tools', workspacePath: '/compress-pdf', sample: 'report' },
   'summarize-pdf-with-ai': { path: '/summarize-pdf', sample: 'report' },
+  'protect-pdf-with-password': { path: '/protect-pdf', sample: 'letter' },
+  'redact-pdf-permanently': { path: '/redact-pdf', sample: 'letter' },
+  'add-watermark-to-pdf': { path: '/watermark-pdf', sample: 'report' },
+  'add-page-numbers-to-pdf': { path: '/add-page-numbers', sample: 'report' },
+  'pdf-to-jpg-images': { path: '/pdf-to-jpg', sample: 'report' },
+  'pdf-to-excel-tables': { path: '/pdf-to-excel', sample: 'report' },
+  'compare-two-pdfs': { path: '/compare-pdf', sample: 'letter' },
+  'remove-pdf-metadata': { path: '/remove-pdf-metadata', sample: 'report' },
 };
 const FRENCH = new Set([
   'edit-pdf-text-online',
@@ -30,6 +38,12 @@ const FRENCH = new Set([
   'ocr-scanned-pdf-searchable',
   'convert-pdf-to-word-keep-layout',
   'sign-pdf-without-printing',
+  'fill-pdf-form-online',
+  'photos-to-pdf',
+  'split-pdf-extract-pages',
+  'what-is-pdf-a',
+  'are-online-pdf-tools-safe',
+  'summarize-pdf-with-ai',
 ]);
 
 const LOREM = [

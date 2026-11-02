@@ -35,6 +35,7 @@ const toolPage = {
       'Your file is sent to the configured conversion service to produce the result. PDF NOVA does not keep a document history or log document contents. Its local converter removes temporary files after each request; external providers have their own retention terms.',
   },
   relatedTitle: 'Related PDF tools',
+  guidesTitle: 'Guides for this tool',
   faqTitle: 'Frequently asked questions',
   /** Placeholder shown instead of the tool when it cannot be used yet. */
   unavailable: {
