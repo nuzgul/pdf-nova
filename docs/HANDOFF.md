@@ -1,5 +1,20 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-02 17:30 (Paris): EDIT TEXT FONT FIDELITY ("Facture" P0) — CODE `e43aed0`, DEPLOY STARTED, NOT VERIFIED
+
+Owner bug: editing bold sans "Facture" → "2Y F Facture" came out in Times Bold. Root cause: the descriptor Serif flag
+outranked the font name (Helvetica-Bold flagged Serif → standard Times-Bold), and a subset missing one character
+switched the WHOLE text to a stand-in. Fixed in `e43aed0`: name → OS/2 panose/class → flag evidence order; "mixed"
+text keeps the original glyphs/codes for characters the subset has (preview tspans, export Tf switch, export check);
+Inspector note; CSS generic fallback. Full write-up: docs/PDF_TEXT_EDITING_FIDELITY_REPORT.md (+ docs/fidelity/*.png).
+Tests: unit 1242 pass, editor e2e 34/34 desktop (+ new editor-facture.spec.ts), typecheck, lint, i18n:check, knip.
+Not done: scanned/raster text editing (OCR erase + background rebuild) — separate feature; owner's own PDF untested.
+
+**When the owner says proceed:** `bash scripts/deploy.sh edit-text-font-fidelity` was started 2026-11-02 ~17:25; check
+`/api/health` revision = e43aed0 (or the deploy tag). If not live, rerun the deploy. Then verify live: run
+tests/e2e/editor-facture.spec.ts against https://pdf-nova.com with a temp Playwright config (baseURL
+https://pdf-nova.com, no webServer), and update this entry with the tag and live result.
+
 ## ▶ 2026-11-02 16:10 (Paris): STRIPE LIVE CHECKOUT FIX — LIVE (`044afe2`, tag `deploy-20261102-150714`)
 
 Right after going live, the owner's "Upgrade to PDF NOVA Pro" showed "The payment service is not responding". Cause:

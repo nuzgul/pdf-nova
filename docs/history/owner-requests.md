@@ -2356,3 +2356,10 @@ See docs/HANDOFF.md top.
 
 Pricing page showed "The payment service is not responding" under Upgrade buttons for the signed-in owner. Stale
 test-mode customer link; data fix + code fix `044afe2`. See docs/HANDOFF.md top.
+
+## 2026-11-02 — "P0 CRITICAL: ORIGINAL PDF TEXT STYLE & FONT FIDELITY" + 2 screenshots
+
+Long prompt (Edit PDF at /edit-pdf): editing the bold sans heading "Facture" to "2Y F Facture" produced a serif bold
+in another size/look. Asked for root cause, original-style preservation by default, real font identification
+(subsets, embedded programs), style snapshot, native replacement, OCR/raster editing, preview = export, visual
+regression tests, production verification and docs/PDF_TEXT_EDITING_FIDELITY_REPORT.md. See docs/HANDOFF.md top.
