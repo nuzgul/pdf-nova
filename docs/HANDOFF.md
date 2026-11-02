@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-02 17:30 (Paris): EDIT TEXT FONT FIDELITY ("Facture" P0) — LIVE (`e43aed0`, tag `deploy-20261102-162046`); live browser check NOT run
+## ▶ 2026-11-02 17:30 (Paris): EDIT TEXT FONT FIDELITY ("Facture" P0) — LIVE (`e43aed0`, tag `deploy-20261102-162046`), live e2e PASS
 
 Owner bug: editing bold sans "Facture" → "2Y F Facture" came out in Times Bold. Root cause: the descriptor Serif flag
 outranked the font name (Helvetica-Bold flagged Serif → standard Times-Bold), and a subset missing one character
@@ -10,10 +10,12 @@ Inspector note; CSS generic fallback. Full write-up: docs/PDF_TEXT_EDITING_FIDEL
 Tests: unit 1242 pass, editor e2e 34/34 desktop (+ new editor-facture.spec.ts), typecheck, lint, i18n:check, knip.
 Not done: scanned/raster text editing (OCR erase + background rebuild) — separate feature; owner's own PDF untested.
 
-**When the owner says proceed:** `bash scripts/deploy.sh edit-text-font-fidelity` was started 2026-11-02 ~17:25; check
-`/api/health` shows revision e43aed0 (deploy OK, health + smoke passed; backups `*before-edit-text-font-fidelity-20261102-162046*`). Remaining: verify live: run
-tests/e2e/editor-facture.spec.ts against https://pdf-nova.com with a temp Playwright config (baseURL
-https://pdf-nova.com, no webServer), and update this entry with the tag and live result.
+Live check 2026-11-02: `/api/health` revision e43aed0; tests/e2e/editor-facture.spec.ts run against https://pdf-nova.com
+(temp Playwright config, baseURL live, no webServer) → 1 passed. Backups `*before-edit-text-font-fidelity-20261102-162046*`.
+
+**When the owner says proceed:** nothing left for this fix. Optional: the owner retries his own "Facture" PDF on the
+live editor. Next feature candidate: scanned/raster text editing (OCR erase + background rebuild). Other open items:
+the real Stripe purchase test and the AdSense review (entries below).
 
 ## ▶ 2026-11-02 16:10 (Paris): STRIPE LIVE CHECKOUT FIX — LIVE (`044afe2`, tag `deploy-20261102-150714`)
 
