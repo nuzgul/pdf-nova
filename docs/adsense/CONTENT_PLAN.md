@@ -10,6 +10,10 @@
 - Step 4 NEXT (owner, about 2026-11-04): AdSense → Sites → pdf-nova.com → "Demander un examen".
 
 
+## Round 2 (2026-11-02)
+Rejected again on 2 Nov; the owner resubmitted the same day. Added: Search Console (verified, sitemap submitted),
+8 more English guides + 6 French versions (32 in total), "Guides for this tool" links on tool pages. See HANDOFF.
+
 ## Why AdSense said no
 
 Emails from 22 and 27 Oct 2026 said "Action requise : votre inscription à AdSense". The AdSense site status is

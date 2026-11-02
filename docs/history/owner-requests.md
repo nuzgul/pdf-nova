@@ -2333,3 +2333,11 @@ docs/HANDOFF.md top.
 
 The pre-existing failures listed after the Unicode watermark work (AI unit tests, promo-video lint, knip, an e2e
 timeout). Branch `claude/practical-hermann-fb25cb`. See docs/HANDOFF.md top.
+
+## 2026-11-02 — AdSense rejected again: fix what's needed
+
+> "got gmail about adsense , check it in hannonlabs account" … "so do whatever u need to do , so website wont get
+> rejected in the new review"
+
+Third "Action requise" e-mail (2 Nov); the owner had already resubmitted. Search Console (meta tag) + 14 more guides +
+guide links on tool pages. Branch `claude/adsense-review-2`. See docs/HANDOFF.md top.

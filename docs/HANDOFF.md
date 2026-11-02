@@ -1,5 +1,29 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-02 (Paris): ADSENSE ROUND 2 — SEARCH CONSOLE + 14 GUIDES — LIVE (`3d19426`, tag `deploy-20261102-103323`)
+
+AdSense (hanoonlabs@gmail.com, pub-5253905403745879) rejected again on 2 Nov 07:40 ("Respectez le règlement du
+programme AdSense", no specific reason); the owner re-ticked the policy box and clicked "Renvoyer" the same morning,
+so a new review is running (status "Votre site est en cours d'examen"). Live audit before the work: all 362 sitemap
+URLs 200 + index, ads.txt and `google-adsense-account` correct, no fake/"coming soon" content; tool pages 280–610
+words of main text; **no Search Console property**. Done (branch `claude/adsense-review-2`, fast-forwarded into the
+live branch):
+- Search Console: URL-prefix property `https://pdf-nova.com/` on hanoonlabs@gmail.com, verified by the
+  `google-site-verification` meta in `src/app/[lang]/layout.tsx` (keep it, or the property unverifies). Sitemap
+  submitted (342 pages read), homepage indexing requested. The homepage was already indexed; coverage reports fill
+  in about a day.
+- 8 new English guides (protect, redact, watermark, page numbers, PDF to images, PDF to Excel, compare, metadata) and
+  French versions of the other 6 → 20 en + 12 fr, 32 published with `scripts/articles.mjs` (screenshots taken
+  against the live site, `scripts/blog-screenshots.mjs` has the new slugs).
+- Tool pages show "Guides for this tool" (up to 3 published guides in the page language that link to the tool;
+  `ToolSeoContent` `guides` prop, `toolPage.guidesTitle` in 6 languages).
+Tests: typecheck, lint, i18n:check, unit 1237 pass (content 42), build. No e2e run (small server-rendered section).
+Backups: image `pdf-nova-app:before-adsense-guides-20261102-103323`, code + DB in /root (same stamp).
+
+**When the owner says proceed:** wait for Google's e-mail (days to ~2–4 weeks). If rejected again: check Search
+Console → Pages for "Crawled/Discovered – currently not indexed" on the guides, request indexing for the best
+guides, and consider unique "use cases" text on the 15 busiest tool pages (CONTENT_PLAN step 3).
+
 ## ▶ 2026-11-01 17:40 (Paris): UNICODE WATERMARK + PAGE NUMBERS (FONT LIBRARY) + CHECK CLEAN-UP — LIVE (`c5e6e9e`, tag `deploy-20261101-163819`)
 
 Branch `claude/practical-hermann-fb25cb`, now merged with the live branch `origin/claude/inspiring-galileo-9g9wm8`
