@@ -19,6 +19,23 @@ live branch):
   `ToolSeoContent` `guides` prop, `toolPage.guidesTitle` in 6 languages).
 Tests: typecheck, lint, i18n:check, unit 1237 pass (content 42), build. No e2e run (small server-rendered section).
 Backups: image `pdf-nova-app:before-adsense-guides-20261102-103323`, code + DB in /root (same stamp).
+Live checked: new guides 200 (en + fr), "Guides for this tool" on /redact-pdf, /compress-pdf, /merge-pdf,
+/fr/split-pdf after ISR refresh (≤ 5 min), sitemap lists 32 guides, verification meta on /.
+
+Session notes (2026-11-02):
+- AdSense dashboard (`adsense.google.com/adsense/u/2/pub-5253905403745879/...`) only shows the onboarding page while
+  rejected: Sites and Policy center redirect there, so no per-site reason is visible. Its bell had only a generic
+  Ukraine-war notice.
+- The first audit crawl (8 parallel requests) got 3 transient **502 Proxy Error** on /fr|es|it/pdf-to-word; a re-check
+  and 120 random URLs at 10 parallel all came back 200 (avg 0.28 s). Watch for 502s in Apache logs if Search
+  Console reports server errors.
+- Remaining "not available" wording on live pages is honest disclosure (batch processing, certificate signing,
+  HTML-to-PDF URL capture, Teams SSO), not placeholder text.
+- `C:\Users\NazGouL\dev\pdf-nova` is an old copy without git or docs; this session started there by mistake.
+- Publishing guides over SSH (`scripts/articles.mjs | ssh … docker exec`) is blocked by the auto-mode classifier
+  until the owner OKs it in chat; `scripts/deploy.sh` itself ran without a prompt.
+- Helper branch `claude/adsense-review-2` (pushed, worktree `.claude/worktrees/adsense-review-2`) equals the live
+  branch; delete both when no longer needed.
 
 **When the owner says proceed:** wait for Google's e-mail (days to ~2–4 weeks). If rejected again: check Search
 Console → Pages for "Crawled/Discovered – currently not indexed" on the guides, request indexing for the best
