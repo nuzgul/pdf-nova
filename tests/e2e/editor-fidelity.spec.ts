@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { loadFixture } from '../fixtures/edit-text/make-fixtures';
-import { diffOutside, inspectPdf, renderPage, type Box } from '../support/pdf-inspect';
+import { changedPixels, diffOutside, inspectPdf, renderPage, type Box } from '../support/pdf-inspect';
 
 /**
  * The owner's P0 (2026-11-03): editing one field must change nothing else on the page. The invoice fixture has a
@@ -46,10 +46,10 @@ test('editing 0198 to 0199 changes only that digit in the saved PDF', async ({ p
 });
 
 /**
- * The owner's CV (2026-11-03): a bold "Location:" next to a regular "Tunisia" on one line. Editing the value keeps
- * it regular, while typing and in the saved PDF, and the label stays bold.
+ * The owner's CV (2026-11-03): a bold 12 pt "Location:" next to a regular 11.04 pt "Tunisia" on one line. Editing
+ * either keeps each in its own font, weight and size, while typing and in the saved PDF.
  */
-test('editing a regular value next to a bold label keeps each weight', async ({ page }) => {
+test('editing a regular value next to a bold label keeps each weight and size', async ({ page }) => {
   const fixture = await loadFixture('cv-mixed-weight');
   await page.goto('/edit-pdf');
   const tool = page.getByRole('region', { name: 'Edit PDF Text tool' });
@@ -67,12 +67,24 @@ test('editing a regular value next to a bold label keeps each weight', async ({ 
   const field = tool.getByLabel('Text', { exact: true });
   await expect(field).toHaveValue(/^Location: Tunisia/);
   await field.fill((await field.inputValue()).replace('Tunisia', 'France'));
-  // While typing, the page shows the rewritten value in its own (regular) weight; the box's own text is invisible.
+  // While typing, the page shows the rewritten value in its own font, weight and size (the PDF's own regular
+  // face, not a stand-in, not the label's 12 pt); the box's own text is invisible.
   const value = surface.locator('tspan', { hasText: 'France' });
-  await expect(value).toHaveAttribute('font-weight', '400');
+  const own = async (tspan: typeof value, size: string, weight: string) => {
+    await expect(tspan).toHaveAttribute('font-weight', weight);
+    await expect(tspan).toHaveAttribute('font-size', size);
+    await expect(tspan).toHaveAttribute('font-family', /^"nova-g_/);
+  };
+  await own(value, '11.04', '400');
   await expect(field).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
   await surface.click({ position: { x: 8, y: 8 } });
-  await expect(value).toHaveAttribute('font-weight', '400');
+  await own(value, '11.04', '400');
+  // A letter added to the bold label of the next line is drawn bold at 12 pt, like the label.
+  await surface.click({ position: { x: 80 * z, y: 154 * z } });
+  await expect(field).toHaveValue(/^Availability: Yes/);
+  await field.fill((await field.inputValue()).replace('Availability', 'AAvailability'));
+  await own(surface.locator('tspan', { hasText: /^Availability$/ }), '12', '700');
+  await surface.click({ position: { x: 8, y: 8 } });
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     tool.getByRole('button', { name: 'Download PDF', exact: true }).click(),
@@ -81,9 +93,12 @@ test('editing a regular value next to a bold label keeps each weight', async ({ 
   const saved = (await inspectPdf(out, 1)).filter((i) => Math.abs(i.origin[1] - 700) < 1);
   expect(saved.find((i) => i.str.startsWith('Location'))?.rawFontName).toMatch(/Bold/);
   expect(saved.find((i) => i.str.includes('France'))?.rawFontName).not.toMatch(/Bold/);
-  // Nothing outside the value's own span changed (the label and the Availability line included).
+  expect(saved.find((i) => i.str.includes('France'))?.size).toBeCloseTo(11.04, 2);
+  // Nothing outside the value's own span and the Availability line changed (the label included).
   const [before, after] = [await renderPage(fixture.bytes, 1, 2), await renderPage(out, 1, 2)];
   const was = (await inspectPdf(fixture.bytes, 1)).find((i) => i.str.includes('Tunisia'))!;
-  const span: Box = [(was.origin[0] - 1) * 2, (842 - 700 - 11) * 2, (was.width + 4) * 2, 15 * 2];
-  expect(diffOutside(before, after, span)).toBe(0);
+  const span: Box = [(was.origin[0] - 1) * 2, (842 - 700 - 12) * 2, (was.width + 4) * 2, 15 * 2];
+  const next: Box = [70 * 2, (842 - 684 - 12) * 2, 300 * 2, 15 * 2];
+  const inside = changedPixels(before, after, 30, span) + changedPixels(before, after, 30, next);
+  expect(changedPixels(before, after) - inside).toBe(0);
 });

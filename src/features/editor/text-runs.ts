@@ -122,11 +122,16 @@ export async function textRunsFromPage(
   const glyphs = scan ? pageGlyphs(scan) : [];
   const blanks: Blank[] = [];
   const segments = await textSegmentsFromPage(page, scan, ops, blanks);
+  // Each font's preview face, for the characters of a locally edited line drawn in their own font.
+  const faces = new Map(
+    segments.flatMap((s) => (s.pdfFont?.face ? [[s.pdfFont.descriptorId, s.pdfFont.face]] : [])),
+  );
   return toParagraphs(segments, blanks)
     .filter((p) => p.text && p.w > 0)
     .map((p) => {
       const removal = removalOf(p, scan);
-      const glyphLines = scan && removal.method === 'content' ? glyphLinesOf(p, glyphs, scan) : undefined;
+      const glyphLines =
+        scan && removal.method === 'content' ? glyphLinesOf(p, glyphs, scan, faces) : undefined;
       return { ...p, removal, ...(glyphLines ? { glyphLines } : {}) };
     });
 }
@@ -156,7 +161,12 @@ function pageGlyphs(scan: PageScan): PageGlyph[] {
  * Each line's characters matched to the glyphs on it (alignGlyphs) with their own font and code, or undefined when
  * a line does not match (local-edit.ts then never applies).
  */
-function glyphLinesOf(p: TextParagraph, glyphs: readonly PageGlyph[], scan: PageScan) {
+function glyphLinesOf(
+  p: TextParagraph,
+  glyphs: readonly PageGlyph[],
+  scan: PageScan,
+  faces: ReadonlyMap<string, string>,
+) {
   if (p.rotation) return undefined;
   const tol = p.size * 0.3;
   const fonts: TextSource['fonts'] = [];
@@ -174,6 +184,7 @@ function glyphLinesOf(p: TextParagraph, glyphs: readonly PageGlyph[], scan: Page
       // What new characters can be written with in this font (local-edit.ts: a letter typed in the value of
       // "Location: Tunisia" takes the value's own font and weight, not the paragraph's).
       glyphs: glyphsOf(d),
+      face: faces.get(s.font!),
     };
     const bold = (d.weight ?? 400) >= 600;
     return fonts.push({ ref, size: s.size, hScale: s.hScale, bold, italic: !!d.italic }) - 1;

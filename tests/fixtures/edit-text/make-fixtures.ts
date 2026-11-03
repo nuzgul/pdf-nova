@@ -494,7 +494,7 @@ interface Run {
   lines?: string[];
   leading?: number;
   /** Visual left-to-right pieces of one line (mixed-direction text). fontkit shapes and reverses Arabic pieces. */
-  pieces?: { text: string; font: FontId }[];
+  pieces?: { text: string; font: FontId; size?: number }[];
   /** Right edge for right-aligned (RTL) lines; x is then computed. */
   right?: number;
   /** Drawn inside a form XObject instead of the page content. */
@@ -864,7 +864,7 @@ export const SPECS: FixtureSpec[] = [
   {
     name: 'cv-mixed-weight',
     covers:
-      'extra: the owner’s CV — a bold label and a regular value on one line ("Location: Tunisia"), two such lines in one block',
+      'extra: the owner’s CV — a bold 12 pt label and a regular 11.04 pt value on one line ("Location: Tunisia"), two such lines',
     pages: [
       {
         ...A4,
@@ -872,23 +872,23 @@ export const SPECS: FixtureSpec[] = [
           {
             text: 'Location: Tunisia',
             font: 'calibriBold0',
-            size: 11,
+            size: 12,
             x: 72,
             y: 700,
             pieces: [
               { text: 'Location:', font: 'calibriBold0' },
-              { text: ' Tunisia', font: 'calibriTT' },
+              { text: ' Tunisia', font: 'calibriTT', size: 11.04 },
             ],
           },
           {
             text: 'Availability: Yes, I am available',
             font: 'calibriBold0',
-            size: 11,
+            size: 12,
             x: 72,
             y: 684,
             pieces: [
-              { text: 'Availability:', font: 'calibriBold0' },
-              { text: ' Yes, I am available', font: 'calibriTT' },
+              { text: 'Availability', font: 'calibriBold0' },
+              { text: ': Yes, I am available', font: 'calibriTT', size: 11.04 },
             ],
           },
         ],
@@ -1053,8 +1053,10 @@ async function buildPdf(spec: FixtureSpec): Promise<{ bytes: Uint8Array; fixture
       const s = run.tm ?? 1;
       const rad = ((run.angle ?? 0) * Math.PI) / 180;
       const [cos, sin] = [Math.cos(rad), Math.sin(rad)].map(round);
-      const pieces = run.pieces ?? [{ text: run.text, font: run.font }];
-      const width = () => pieces.reduce((w, p) => w + measure(p.font, p.text, run.size), 0);
+      const pieces: { text: string; font: FontId; size?: number }[] = run.pieces ?? [
+        { text: run.text, font: run.font },
+      ];
+      const width = () => pieces.reduce((w, p) => w + measure(p.font, p.text, p.size ?? run.size), 0);
       const x = run.right !== undefined ? run.right - width() : run.x;
       ops.push(pushGraphicsState());
       if (ctm !== 1) ops.push(concatTransformationMatrix(ctm, 0, 0, ctm, 0, 0));
@@ -1067,11 +1069,13 @@ async function buildPdf(spec: FixtureSpec): Promise<{ bytes: Uint8Array; fixture
       const lines = run.lines ?? [run.text];
       if (run.lines) ops.push(setLineHeight(run.leading! / s / ctm));
       // What pdf.js should report: one item per line, or per piece when pieces switch font.
-      const shows: { str: string; font: FontId; x: number; y: number }[] = [];
+      const shows: { str: string; font: FontId; x: number; y: number; size: number }[] = [];
       const split = new Set(pieces.map((p) => p.font)).size > 1;
       let pieceX = x;
       for (const piece of pieces) {
-        ops.push(setFontAndSize(await key(piece.font, !!run.inForm), tf));
+        // A piece may have its own size (a bold 12 pt label next to an 11.04 pt value).
+        const size = piece.size ?? run.size;
+        ops.push(setFontAndSize(await key(piece.font, !!run.inForm), (tf * size) / run.size));
         ops.push(setTextMatrix(s * cos, s * sin, -s * sin, s * cos, pieceX / ctm, run.y / ctm));
         // pdf.js reports a piece from its first visible character: a leading space only moves it.
         const space = piece.text.slice(0, piece.text.length - piece.text.trimStart().length);
@@ -1079,17 +1083,25 @@ async function buildPdf(spec: FixtureSpec): Promise<{ bytes: Uint8Array; fixture
           shows.push({
             str: piece.text.trim(),
             font: piece.font,
-            x: pieceX + measure(piece.font, space, run.size),
+            x: pieceX + measure(piece.font, space, size),
             y: run.y,
+            size,
           });
         for (const [i, line] of lines.entries()) {
           if (i) ops.push(nextLine());
           ops.push(showText(await fonts.encode(piece.font, run.lines ? line : piece.text)));
           // T* moves (0, -TL) in text space: rotate it into user space.
           const lead = i * (run.leading ?? 0);
-          if (!split) shows.push({ str: line, font: run.font, x: x + lead * sin, y: run.y - lead * cos });
+          if (!split)
+            shows.push({
+              str: line,
+              font: run.font,
+              x: x + lead * sin,
+              y: run.y - lead * cos,
+              size: run.size,
+            });
         }
-        if (run.pieces) pieceX += measure(piece.font, piece.text, run.size);
+        if (run.pieces) pieceX += measure(piece.font, piece.text, size);
       }
       ops.push(endText(), popGraphicsState());
 
@@ -1105,7 +1117,7 @@ async function buildPdf(spec: FixtureSpec): Promise<{ bytes: Uint8Array; fixture
           italic: def.italic,
           embedded: def.kind !== 'standard',
           fontType: FONT_TYPES[def.kind],
-          size: run.size,
+          size: show.size,
           angle: run.angle ?? 0,
           origin: [round(show.x), round(show.y)],
           color,

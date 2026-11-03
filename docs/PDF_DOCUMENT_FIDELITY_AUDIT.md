@@ -84,12 +84,26 @@ regular, text reads as the original, value starts at its original x, second line
 `editor-fidelity.spec.ts`: the typed value is drawn at weight 400 while typing and after, the saved PDF keeps
 Bold/regular fonts, and 0 changed pixels outside the value's span.
 
+### Follow-up: each character's own size and face (same day)
+
+Owner retest on his document (label Calibri Bold 12 pt, value Calibri 11.04 pt): "Locatioon: Tunisia" showed
+"Tunisia" in Helvetica at 12 pt, and an "A" added to "Availability" looked smaller. Reproduced locally on the page
+from his downloaded copy (not committed): the saved PDF was right, the preview was not — every rewritten character
+was drawn at the text object's size, and a source font outside the paragraph's main style had no preview face; a
+letter missing from the bold subset ("B") was written at the value's 11.04 pt. Now each source font carries its
+own preview face, kept and reused glyphs are drawn at their own font's size and weight, and a new character takes
+the size (and scaling) of the text it lands in, in the export too. Fixture `cv-mixed-weight` now has the owner's
+sizes; tests cover his edits ("Locatioon", "AAvailabBility": label bold 12 pt, value regular 11.04 pt) and the
+e2e checks the preview's face, weight and size per character.
+
 ## Remaining limitations
 
 - A changed line is written again with the paragraph's fill colour: a glyph of another colour inside that same line
   takes the paragraph's colour (rare; flagged as mixed style at lift).
 - Lines that cannot be matched glyph by glyph (form XObjects, direct font dictionaries) use the paragraph layout (no
   shrink, but the paragraph is re-laid out).
+- A letter the subset of a font lacks (a "B" typed in a bold label whose subset never used "B") is written in a
+  standard face of that weight (Helvetica-Bold for a sans), at the right size, not in a look-alike of the font.
 - While typing, the caret follows the text box's own font metrics: on a mixed-weight line it can sit a fraction of
   a character off the drawn glyphs.
 - New characters that the paragraph never uses are drawn with the text font's default glyph and widths.

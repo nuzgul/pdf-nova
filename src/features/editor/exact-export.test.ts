@@ -566,59 +566,70 @@ describe('editing one field of the owner’s invoice changes nothing else on the
   });
 });
 
-describe('the owner’s CV: a bold label and a regular value on one line', () => {
-  async function cv() {
-    const fixture = fixtures.find((f) => f.name === 'cv-mixed-weight')!;
-    const { runs, width } = await detect(fixture.bytes, 0);
-    return { fixture, runs, width, run: runs.find((r) => r.text.startsWith('Location'))! };
-  }
+describe('the owner’s CV: a bold 12 pt label and a regular 11.04 pt value on one line', () => {
+  const LINES = {
+    Location: { y: 700, text: 'Location: Tunisia', label: 'Location:' },
+    Availability: { y: 684, text: 'Availability: Yes, I am available', label: 'Availability' },
+  } as const;
   /** The saved page's items on a baseline, left to right, with their font names. */
   const line = (items: InspectedItem[], y: number) =>
     items.filter((i) => Math.abs(i.origin[1] - y) < 1 && i.str).sort((a, b) => a.origin[0] - b.origin[0]);
-  /** Items grouped into the words a reader sees: a new word where pdf.js left a gap (the space after the colon). */
-  const words = (items: InspectedItem[]) =>
-    items.reduce<InspectedItem[][]>((ws, i, k) => {
-      const prev = items[k - 1];
-      if (!prev || i.origin[0] - (prev.origin[0] + prev.width) > 1) ws.push([]);
-      ws.at(-1)!.push(i);
-      return ws;
-    }, []);
+  /** The line as read: a space where pdf.js left a gap between items (the space after the colon). */
   const read = (items: InspectedItem[]) =>
-    words(items)
-      .map((w) => w.map((i) => i.str).join(''))
-      .join(' ')
+    items
+      .map(
+        (i, k) => (k && i.origin[0] - (items[k - 1].origin[0] + items[k - 1].width) > 1 ? ' ' : '') + i.str,
+      )
+      .join('')
       .replace(/\s+/g, ' ')
       .trim();
+  /** Each item with whether it is part of the label: the line's first `n` visible characters. */
+  const parts = (items: InspectedItem[], n: number) => {
+    let at = 0;
+    return items.map((i) => {
+      const label = at < n;
+      at += i.str.replace(/\s/g, '').length;
+      return { i, label };
+    });
+  };
 
-  for (const [label, from, to] of [
-    ['replaced value', 'Tunisia', 'France'],
-    ['longer value', 'Tunisia', 'Tunisia, Sfax'],
-    ['value letters the regular font may lack', 'Tunisia', 'Tunisie (Q)'],
-    ['edited label', 'Location', 'Locations'],
+  for (const [title, which, from, to] of [
+    ['replaced value', 'Location', 'Tunisia', 'France'],
+    ['longer value', 'Location', 'Tunisia', 'Tunisia, Sfax'],
+    ['value letters the regular font may lack', 'Location', 'Tunisia', 'Tunisie (Q)'],
+    ['edited label', 'Location', 'Location', 'Locations'],
+    // The owner's own edits (2026-11-03): an "o" added to the label, an "A" and a "B" (not in the bold subset).
+    ['label letter added', 'Location', 'Location', 'Locatioon'],
+    ['label letters added, one the bold subset lacks', 'Availability', 'Availability', 'AAvailabBility'],
   ] as const)
-    it(`${label}: the label stays bold, the value stays regular, no letter is repeated`, async () => {
-      const { fixture, run, runs, width } = await cv();
+    it(`${title}: the label stays bold 12 pt, the value regular 11.04 pt, no letter is repeated`, async () => {
+      const fixture = fixtures.find((f) => f.name === 'cv-mixed-weight')!;
+      const { runs, width } = await detect(fixture.bytes, 0);
+      const run = runs.find((r) => r.text.startsWith(which))!;
+      const spec = LINES[which];
+      const other = LINES[which === 'Location' ? 'Availability' : 'Location'];
       // The space after the colon is an item of its own, narrower than 0.2 em: still a space.
-      expect(run.text).toBe('Location: Tunisia');
+      expect(run.text).toBe(spec.text);
       const { cover, text } = lift(run, runs, width, 0);
       const edited = normalizeObject({ ...text, text: text.text.replace(from, to) }) as TextObject;
       const out = await applyEdits(fixture.bytes, [cover, edited]);
       const items = await inspectPdf(out, 1);
-      // The label and the value read as on the original page; the value starts where it did unless the label grew.
-      const first = line(items, 700);
-      expect(read(first)).toBe('Location: Tunisia'.replace(from, to));
-      const [labelWord, ...value] = words(first);
-      if (from === 'Tunisia')
-        expect(value[0][0].origin[0]).toBeCloseTo(
-          line(await inspectPdf(fixture.bytes, 1), 700)[1].origin[0],
+      // The line reads as edited; the value starts where it did unless the label grew.
+      const now = line(items, spec.y);
+      expect(read(now)).toBe(spec.text.replace(from, to));
+      const label = spec.label.replace(from, to).length;
+      const was = parts(line(await inspectPdf(fixture.bytes, 1), spec.y), spec.label.length);
+      if (!spec.label.includes(from))
+        expect(parts(now, label).find((p) => !p.label)!.i.origin[0]).toBeCloseTo(
+          was.find((p) => !p.label)!.i.origin[0],
           1,
         );
-      const bold = (i: InspectedItem) => /Bold/.test(i.rawFontName);
-      // Every character of the label in a bold face, every character of the value in a regular one.
-      for (const i of labelWord) expect(bold(i), `${i.str} in ${i.rawFontName}`).toBe(true);
-      for (const i of value.flat()) expect(bold(i), `${i.str} in ${i.rawFontName}`).toBe(false);
-      // The second line is untouched.
-      const second = line(items, 684);
-      expect(read(second)).toBe('Availability: Yes, I am available');
+      // Every character of the label bold at 12 pt, every character of the value regular at 11.04 pt.
+      for (const { i, label: isLabel } of parts(now, label)) {
+        expect(/Bold/.test(i.rawFontName), `${i.str} in ${i.rawFontName}`).toBe(isLabel);
+        expect(i.size, `${i.str} size`).toBeCloseTo(isLabel ? 12 : 11.04, 2);
+      }
+      // The other line is untouched.
+      expect(read(line(items, other.y))).toBe(other.text);
     });
 });

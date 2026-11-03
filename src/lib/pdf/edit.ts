@@ -66,7 +66,7 @@ import { toUserSpace, visualBox, type VisualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
 import { loadBidi, shapingFeatures, visualRuns } from './bidi';
 import { glyphWidth, readFontDescriptor, reusableGlyphs } from './pdf-fonts';
-import { localLayout, type Face, type LocalLayout, type LocalLine } from './local-edit';
+import { localLayout, restyled, type Face, type LocalLayout, type LocalLine } from './local-edit';
 import { KEPT, removeText } from './remove-text';
 
 const color = (hex: string) => {
@@ -418,7 +418,7 @@ function writeLine(
   // The new characters in the text's own font, in order (font.pieces splits a mixed text by font).
   const added = line.text
     .split('')
-    .map((ch, k) => (line.glyphs[k] === undefined && !line.styles?.[k] ? ch : ''))
+    .map((ch, k) => (line.glyphs[k] === undefined && !restyled(o, line.styles?.[k]) ? ch : ''))
     .join('');
   const own: WriterFont[] = [];
   for (const piece of font.pieces?.(added) ?? [{ font, text: added }])
@@ -441,8 +441,14 @@ function writeLine(
       run = { key: cf, size: f.size, hScale: f.hScale, tc: o.letterSpacing ?? 0 };
       glyph = { x, bytes: cf.encode(ref[1]), width: cf.width(ref[1]) };
     } else {
-      const f = face ? styled(face) : (own[next++] ?? font);
-      run = { key: f, size: o.size, hScale: textScale, tc: o.letterSpacing ?? 0 };
+      // In the size of the text it lands in; in a standard face of that text's weight when not the text's own.
+      const f = restyled(o, face) ? styled(face) : (own[next++] ?? font);
+      run = {
+        key: f,
+        size: face?.size ?? o.size,
+        hScale: face?.hScale ?? textScale,
+        tc: o.letterSpacing ?? 0,
+      };
       glyph = ch === ' ' && !f.hasSpace ? null : { x, bytes: f.encode(ch), width: f.width(ch) };
     }
     if (!glyph) return;
@@ -666,11 +672,12 @@ export async function exportEdits(
       // A new character in another weight than the text's (a regular value after a bold label) is measured, and
       // written, in the standard face of that weight (writeLine).
       const local = localLayout(o, (ch, face) => {
-        if (!face) return font.width(ch) * o.size;
+        const size = face?.size ?? o.size;
+        if (!restyled(o, face)) return font.width(ch) * size;
         try {
-          return standardTextWidth(standardFontName(o.font, face.bold, face.italic), ch, o.size);
+          return standardTextWidth(standardFontName(o.font, face.bold, face.italic), ch, face.size);
         } catch {
-          return o.size * 0.55;
+          return face.size * 0.55;
         }
       });
       if (local) {
@@ -743,7 +750,7 @@ export async function exportEdits(
               const line = local.lines[e.line];
               const faces = new Map<string, WriterFont>();
               for (const f of line.styles ?? []) {
-                const name = f && standardFontName(o.font, f.bold, f.italic);
+                const name = restyled(o, f) && standardFontName(o.font, f.bold, f.italic);
                 if (name && !faces.has(name)) faces.set(name, standardWriter(await getFont(name), name));
               }
               writeLine(

@@ -42,7 +42,7 @@ function LocalLine({
   const pieces: { start: number; end: number; css: ReturnType<typeof localCharCss>; key: string }[] = [];
   for (let k = from; k < to; k++) {
     const css = localCharCss(o, line, k);
-    const key = `${css.fontFamily}|${css.fontWeight}|${css.fontStyle}`;
+    const key = `${css.fontFamily}|${css.fontSize}|${css.fontWeight}|${css.fontStyle}`;
     const last = pieces.at(-1);
     if (last?.key === key) last.end = k + 1;
     else pieces.push({ start: k, end: k + 1, css, key });
@@ -57,6 +57,7 @@ function LocalLine({
             .map((x) => x - o.x)
             .join(' ')}
           fontFamily={p.css.fontFamily}
+          fontSize={p.css.fontSize}
           fontWeight={p.css.fontWeight}
           fontStyle={p.css.fontStyle}
         >

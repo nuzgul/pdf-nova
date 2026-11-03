@@ -101,15 +101,24 @@ export interface LocalLine {
    * gap (a space with no glyph) or a ligature's later characters; undefined for a new character in the text's font.
    */
   glyphs: (SourceGlyph | undefined)[];
-  /** For a new character a source font cannot show: the weight and slant of the text it lands in, when not the text's. */
+  /**
+   * For a new character a source font cannot show: the style of the text it lands in, when not the text object's own
+   * (a letter typed in a bold 12 pt label of a regular 11 pt paragraph).
+   */
   styles?: (Face | undefined)[];
 }
 
-/** Weight and slant of a standard face. */
+/** The style of the text a new character lands in: weight, slant, size and horizontal scaling. */
 export interface Face {
   bold: boolean;
   italic: boolean;
+  size: number;
+  hScale: number;
 }
+
+/** Whether a new character's face is another weight or slant than the text's: it is then set in a standard face. */
+export const restyled = (o: Pick<TextObject, 'bold' | 'italic'>, face?: Face): face is Face =>
+  !!face && (face.bold !== !!o.bold || face.italic !== !!o.italic);
 
 /**
  * A changed line: its first changed character, and the span of the page it changes from there (visual x): the
@@ -221,9 +230,13 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
     const at = (k: number) => (k < line.xs.length ? line.xs[k] : line.end);
     const ctx = [line.glyphs[c], line.glyphs[c - 1], line.glyphs[d]].find(Boolean)?.[0] ?? -1;
     const font = src.fonts[ctx];
-    const face =
-      font && (!!font.bold !== !!o.bold || !!font.italic !== !!o.italic)
-        ? { bold: !!font.bold, italic: !!font.italic }
+    const face: Face | undefined =
+      font &&
+      (!!font.bold !== !!o.bold ||
+        !!font.italic !== !!o.italic ||
+        Math.abs(font.size - o.size) > 0.01 ||
+        font.hScale !== (o.hScale ?? 100))
+        ? { bold: !!font.bold, italic: !!font.italic, size: font.size, hScale: font.hScale }
         : undefined;
     const xs = line.xs.slice(0, c);
     const glyphs: (SourceGlyph | undefined)[] = line.glyphs.slice(0, c);
@@ -244,7 +257,9 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
       styles[k] = glyph ? undefined : face;
       x +=
         pairs.get(`${ctx}|${ch}${now[k + 1]}`) ??
-        (glyph ? glyph[2] : (advance(ch, glyph ? undefined : face) + tc + (ch === ' ' ? tw : 0)) * scale);
+        (glyph
+          ? glyph[2]
+          : (advance(ch, face) + tc + (ch === ' ' ? tw : 0)) * (face ? face.hScale / 100 : scale));
     }
     // The rest of the line keeps its glyphs and spacing, moved by the difference in width.
     const shift = x - at(d);
