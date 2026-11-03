@@ -2379,3 +2379,10 @@ Long prompt: Edit Text must stay selected; text must stay editable after any num
 be a no-op; separate Save (no download) from Download, track saved/exported revisions, local recovery, undo/redo,
 regression tests A–J, docs/PDF_EDITOR_PRODUCTION_HARDENING.md, deploy and live test. Done in `0a1d696`; see
 docs/HANDOFF.md top.
+
+## 2026-11-03 — "PDF NOVA — P0 CRITICAL: PIXEL-ACCURATE PDF EDITING & ZERO UNINTENDED DOCUMENT MOVEMENT" + 3 screenshots
+
+Screenshots: "NFacture: 0198 / DDATE : 12 Mars 2026" after edit vs the original; an illustration of "Tel : +216…"
+spacing changing. Asked: only the edited content may change (positions, spacing, fonts, images), localized
+content-stream edits, pixel-diff regression tests A–K, docs/PDF_DOCUMENT_FIDELITY_AUDIT.md, deploy and live check.
+Done in `667f450`; see docs/HANDOFF.md top.

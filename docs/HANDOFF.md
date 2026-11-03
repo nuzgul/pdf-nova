@@ -1,5 +1,25 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-03 11:20 (Paris): EDIT TEXT — LOCALIZED EDITS (ONLY THE EDITED CHARACTERS CHANGE) — LIVE (`667f450`, tag `deploy-20261103-101356`)
+
+Owner P0 ("pixel-accurate editing, zero unintended movement", screenshots: "N° Facture"/"DDATE", "Tel : +216").
+Reproduced on his own invoice (Downloads `numérisation30_edited (3)/(4).pdf`, local only): an edit replaced the
+whole paragraph, so the header block was rewritten at 11.29 pt (Auto shrink), baselines moved, the raised "°"
+was dropped from the text and left on the page, and gaps that were positions ("Tel : ", "E-mail :") collapsed.
+Fix (docs/PDF_DOCUMENT_FIDELITY_AUDIT.md): `src/lib/pdf/local-edit.ts` + detection of each glyph's character,
+font, code, size, scaling (scan-page/text-runs); export removes only the changed lines (exact cut) and rewrites each
+once in reading order with the kept characters' ORIGINAL codes/fonts/positions (pixel-identical); unchanged lines,
+"°", logos untouched; preview draws only what changed; lifted text defaults to Wrap (no silent shrink).
+Tests: units 1263 (local-edit, invoice-local fixture A/A2/B/C+D/F/K pixel + content-stream checks); editor +
+session e2e 54; new e2e editor-fidelity.spec.ts (0 changed pixels outside the edited digit). Owner invoice locally:
+only the edited spans change. Live: `/api/health` 667f450; editor-fidelity + facture + lifecycle (10) passed against
+https://pdf-nova.com (1 retry, network wait). Backups `*before-edit-text-local-edits-20261103-101356*`.
+Limits: a changed line takes the paragraph's colour; lines not matchable glyph by glyph use the paragraph layout;
+"DDATE" was in the edited text itself (detection reads "DATE"), not produced by the editor; PDFium/MuPDF not used.
+
+**When the owner says proceed:** owner retries his invoice live (edit a number, the e-mail, the date; download).
+Next candidates: per-glyph colour for mixed lines; Save As (File System Access); scanned/raster text editing.
+
 ## ▶ 2026-11-02 22:20 (Paris): EDIT PDF HARDENING — TOOL STATE, RE-EDITING, SAVE vs DOWNLOAD — LIVE (`0a1d696`, tag `deploy-20261102-211610`)
 
 Owner P0 (long prompt + Save/Download mock): Edit Text switched to Select & Move; edited text could only be moved;
