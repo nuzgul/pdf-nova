@@ -17,8 +17,9 @@ export interface LineGlyph {
 
 /**
  * Where each character of a line's text starts, from the line's glyphs sorted by x. Spaces may be gaps without a
- * glyph (they start where the previous glyph ends). Null when the text and the glyphs do not match one to one
- * (ligatures, decomposed accents, text pdf.js reads differently): such a line is never edited locally.
+ * glyph (they start where the previous glyph ends). A ligature ("ti" in Calibri) is one glyph for several
+ * characters: they share its index and split its advance. Null when the text and the glyphs do not match (decomposed
+ * accents, text pdf.js reads differently): such a line is never edited locally.
  */
 export function alignGlyphs(
   text: string,
@@ -33,9 +34,11 @@ export function alignGlyphs(
   const skipBlank = () => {
     while (g < glyphs.length && !glyphs[g].ch.trim()) g++;
   };
-  for (const ch of text) {
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
     if (ch === ' ') {
-      if (glyphs[g]?.ch === ' ') {
+      // The space glyph (fonts often give it no Unicode value), or only a gap.
+      if (glyphs[g] && !glyphs[g].ch.trim()) {
         xs.push(glyphs[g].x);
         at.push(g);
         end = glyphs[g++].end;
@@ -47,9 +50,13 @@ export function alignGlyphs(
     }
     skipBlank();
     const glyph = glyphs[g];
-    if (glyph?.ch !== ch) return null;
-    xs.push(glyph.x);
-    at.push(g);
+    const n = glyph?.ch.length ?? 0;
+    if (!glyph || (glyph.ch !== ch && !(n > 1 && text.startsWith(glyph.ch, i)))) return null;
+    for (let j = 0; j < Math.max(1, n); j++) {
+      xs.push(glyph.x + ((glyph.end - glyph.x) * j) / Math.max(1, n));
+      at.push(g);
+    }
+    i += Math.max(1, n) - 1;
     end = glyph.end;
     g++;
   }
@@ -89,8 +96,19 @@ export interface LocalLine {
   baseline: number;
   /** Where each character starts (visual page points). */
   xs: number[];
-  /** Each character's original glyph; null for a kept gap (a space with no glyph), undefined for a new character. */
+  /**
+   * Each character's glyph in one of the source fonts (kept, or new in the font of the text it lands in); null for a
+   * gap (a space with no glyph) or a ligature's later characters; undefined for a new character in the text's font.
+   */
   glyphs: (SourceGlyph | undefined)[];
+  /** For a new character a source font cannot show: the weight and slant of the text it lands in, when not the text's. */
+  styles?: (Face | undefined)[];
+}
+
+/** Weight and slant of a standard face. */
+export interface Face {
+  bold: boolean;
+  italic: boolean;
 }
 
 /**
@@ -157,7 +175,7 @@ function splitLines(lines: readonly string[], after: string): string[] | null {
  * moved by the difference in width. `advance` is a character's width at the text's size, before Tc, Tw and Tz (the
  * measure the preview and the export share).
  */
-export function localLayout(o: TextObject, advance: (ch: string) => number): LocalLayout | null {
+export function localLayout(o: TextObject, advance: (ch: string, face?: Face) => number): LocalLayout | null {
   const src: TextSource | undefined = o.source;
   if (!src || o.text.includes('\n') || styleKey(o) !== src.style || /[\uD800-\uDFFF]/.test(o.text))
     return null;
@@ -170,18 +188,21 @@ export function localLayout(o: TextObject, advance: (ch: string) => number): Loc
   const scale = (o.hScale ?? 100) / 100;
   const tc = o.letterSpacing ?? 0;
   const tw = o.wordSpacing ?? 0;
-  // A new character the paragraph already draws (at the text's size) reuses that very glyph: same code, font and
-  // advance. Fonts converted from scans often hold several glyphs per letter, and the font's first is not always it.
+  // New characters take the font of the text they land in (a regular value after a bold label stays regular): in
+  // it they reuse the paragraph's own glyph and its distance to the next character when the paragraph has that pair
+  // (fonts converted from scans hold several glyphs per letter, and kern), else the font's own code; a character
+  // the font lacks is written in a standard face of the same weight and slant.
   const own = new Map<string, NonNullable<SourceGlyph>>();
-  // And from a character to the next, the distance the paragraph uses for that very pair (kerning, placed glyphs).
   const pairs = new Map<string, number>();
   for (const l of src.lines)
     [...l.text].forEach((ch, k) => {
       const g = l.glyphs[k];
-      if (!g || Math.abs(src.fonts[g[0]].size - o.size) >= 0.5) return;
-      if (!own.has(ch)) own.set(ch, g);
-      if (l.glyphs[k + 1] && !pairs.has(ch + l.text[k + 1]))
-        pairs.set(ch + l.text[k + 1], l.xs[k + 1] - l.xs[k]);
+      // A ligature's characters share one glyph: it is not the glyph of any one of them.
+      if (!g || g === l.glyphs[k - 1] || g === l.glyphs[k + 1]) return;
+      const key = `${g[0]}|${ch}`;
+      if (!own.has(key)) own.set(key, g);
+      if (l.glyphs[k + 1] && !pairs.has(key + l.text[k + 1]))
+        pairs.set(key + l.text[k + 1], l.xs[k + 1] - l.xs[k]);
     });
   const edits: LocalEditLine[] = [];
   const lines: LocalLine[] = [];
@@ -191,19 +212,39 @@ export function localLayout(o: TextObject, advance: (ch: string) => number): Loc
       lines.push(line);
       continue;
     }
-    const [c, s] = common(line.text, now);
-    const d = line.text.length - s;
+    let [c, s] = common(line.text, now);
+    // A change inside a ligature writes the whole ligature again.
+    while (c > 0 && line.glyphs[c] && line.glyphs[c] === line.glyphs[c - 1]) c--;
+    let d = line.text.length - s;
+    while (d < line.text.length && line.glyphs[d] && line.glyphs[d] === line.glyphs[d - 1]) d++;
+    s = line.text.length - d;
     const at = (k: number) => (k < line.xs.length ? line.xs[k] : line.end);
+    const ctx = [line.glyphs[c], line.glyphs[c - 1], line.glyphs[d]].find(Boolean)?.[0] ?? -1;
+    const font = src.fonts[ctx];
+    const face =
+      font && (!!font.bold !== !!o.bold || !!font.italic !== !!o.italic)
+        ? { bold: !!font.bold, italic: !!font.italic }
+        : undefined;
     const xs = line.xs.slice(0, c);
     const glyphs: (SourceGlyph | undefined)[] = line.glyphs.slice(0, c);
+    const styles: (Face | undefined)[] = [];
     let x = at(c);
     for (let k = c; k < now.length - s; k++) {
       const ch = now[k];
-      const same = own.get(ch);
+      const code = font?.ref.glyphs?.[ch];
+      const reused = own.get(`${ctx}|${ch}`);
+      // A copy: the same array next to its original would read as one ligature (writeLine writes it once).
+      const glyph: SourceGlyph | undefined = reused
+        ? [...reused]
+        : font && code
+          ? [ctx, code[0], ((code[1] * font.size + tc) * font.hScale) / 100]
+          : undefined;
       xs.push(x);
-      glyphs.push(same);
+      glyphs.push(glyph);
+      styles[k] = glyph ? undefined : face;
       x +=
-        pairs.get(ch + now[k + 1]) ?? (same ? same[2] : (advance(ch) + tc + (ch === ' ' ? tw : 0)) * scale);
+        pairs.get(`${ctx}|${ch}${now[k + 1]}`) ??
+        (glyph ? glyph[2] : (advance(ch, glyph ? undefined : face) + tc + (ch === ' ' ? tw : 0)) * scale);
     }
     // The rest of the line keeps its glyphs and spacing, moved by the difference in width.
     const shift = x - at(d);
@@ -213,7 +254,13 @@ export function localLayout(o: TextObject, advance: (ch: string) => number): Loc
     }
     // Growing past the next text on its rows (or the page margin): the paragraph re-wraps instead.
     if (Math.max(x, line.end + shift) > src.limit + 0.5) return null;
-    lines.push({ text: now, baseline: line.baseline, xs, glyphs });
+    lines.push({
+      text: now,
+      baseline: line.baseline,
+      xs,
+      glyphs,
+      ...(styles.some(Boolean) ? { styles } : {}),
+    });
     edits.push({ line: i, from: c, cut: { x: at(c), end: line.end } });
   }
   return { lines, edits };

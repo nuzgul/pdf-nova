@@ -15,7 +15,7 @@ import {
 } from '@/lib/pdf/editor-model';
 import { rtlLine } from '@/lib/pdf/bidi';
 import type { LocalLayout } from '@/lib/pdf/local-edit';
-import { fittedText, localLayoutOf, textCss, textMeasure, textPieces } from './fonts';
+import { fittedText, localCharCss, localLayoutOf, textCss, textMeasure, textPieces } from './fonts';
 
 function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: number; h: number }) {
   const url = useMemo(
@@ -26,7 +26,7 @@ function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: 
   return <image href={url} x={0} y={0} width={w} height={h} preserveAspectRatio="none" />;
 }
 
-/** The rewritten part of one changed line, glyph by glyph where the export writes it. */
+/** The rewritten part of one changed line, glyph by glyph where the export writes it, each in its own font. */
 function LocalLine({
   o,
   line,
@@ -38,20 +38,31 @@ function LocalLine({
   from: number;
   to: number;
 }) {
-  const text = line.text.slice(from, to);
-  const pieces = textPieces(o, text) ?? [{ text, fontFamily: undefined }];
-  // Each piece's first character in the line (its glyph positions start there).
-  const starts = pieces.map((_, j) => from + pieces.slice(0, j).reduce((n, p) => n + p.text.length, 0));
+  // Neighbouring characters drawn in the same font share a tspan.
+  const pieces: { start: number; end: number; css: ReturnType<typeof localCharCss>; key: string }[] = [];
+  for (let k = from; k < to; k++) {
+    const css = localCharCss(o, line, k);
+    const key = `${css.fontFamily}|${css.fontWeight}|${css.fontStyle}`;
+    const last = pieces.at(-1);
+    if (last?.key === key) last.end = k + 1;
+    else pieces.push({ start: k, end: k + 1, css, key });
+  }
   return (
     <text y={line.baseline - o.y} xmlSpace="preserve">
-      {pieces.map((p, j) => {
-        const xs = line.xs.slice(starts[j], starts[j] + p.text.length).map((x) => x - o.x);
-        return (
-          <tspan key={j} x={xs.join(' ')} fontFamily={p.fontFamily}>
-            {p.text}
-          </tspan>
-        );
-      })}
+      {pieces.map((p) => (
+        <tspan
+          key={p.start}
+          x={line.xs
+            .slice(p.start, p.end)
+            .map((x) => x - o.x)
+            .join(' ')}
+          fontFamily={p.css.fontFamily}
+          fontWeight={p.css.fontWeight}
+          fontStyle={p.css.fontStyle}
+        >
+          {line.text.slice(p.start, p.end)}
+        </tspan>
+      ))}
     </text>
   );
 }

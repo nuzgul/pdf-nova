@@ -15,7 +15,7 @@ import {
   type TextObject,
 } from '@/lib/pdf/editor-model';
 import { shapingFeatures } from '@/lib/pdf/bidi';
-import { localLayout } from '@/lib/pdf/local-edit';
+import { localLayout, type LocalLine } from '@/lib/pdf/local-edit';
 import { standardFontName, standardTextWidth } from '@/lib/pdf/edit';
 
 /** Faces measured before the editor loaded them (font-library parses every face it loads). */
@@ -114,7 +114,32 @@ export function textPieces(o: TextObject, line: string): { text: string; fontFam
 export function localLayoutOf(o: TextObject) {
   if (!o.source) return null;
   const measure = baseMeasure(o);
-  return localLayout(o, (ch) => measure(ch, o.size));
+  // A new character in another weight than the text's is set in the standard face of that weight (edit.ts).
+  return localLayout(o, (ch, face) =>
+    (face ? measureFor(o.font, face.bold, face.italic) : measure)(ch, o.size),
+  );
+}
+
+/**
+ * The font the preview draws character k of a locally edited line in: the one the export writes it in (edit.ts
+ * writeLine). A kept or reused glyph is drawn in its own source font, at that font's weight (a bold label stays bold
+ * next to a regular value); a new character in another weight than the text's, in the standard face of that weight.
+ */
+export function localCharCss(o: TextObject, line: LocalLine, k: number) {
+  const glyph = line.glyphs[k];
+  const font = glyph ? o.source!.fonts[glyph[0]] : undefined;
+  const face = font ? { bold: !!font.bold, italic: !!font.italic } : line.styles?.[k];
+  const own = font && ownFonts(o).find((f) => f.descriptorId === font.ref.descriptorId)?.face;
+  const fontFamily = own
+    ? `"${own}", ${CSS_FONT[o.font]}`
+    : face
+      ? CSS_FONT[o.font]
+      : textPieces(o, line.text[k])?.[0].fontFamily;
+  return {
+    fontFamily,
+    fontWeight: face ? (face.bold ? 700 : 400) : undefined,
+    fontStyle: face ? (face.italic ? 'italic' : 'normal') : undefined,
+  };
 }
 
 /** The measure the preview, line wrapping and export all share for a text object (Tc, Tw and Tz included). */

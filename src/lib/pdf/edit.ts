@@ -66,7 +66,7 @@ import { toUserSpace, visualBox, type VisualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
 import { loadBidi, shapingFeatures, visualRuns } from './bidi';
 import { glyphWidth, readFontDescriptor, reusableGlyphs } from './pdf-fonts';
-import { localLayout, type LocalLayout, type LocalLine } from './local-edit';
+import { localLayout, type Face, type LocalLayout, type LocalLine } from './local-edit';
 import { KEPT, removeText } from './remove-text';
 
 const color = (hex: string) => {
@@ -411,13 +411,14 @@ function writeLine(
   keyOf: (font: { ref: PDFRef }) => PDFName,
   line: LocalLine,
   source: (index: number) => CodeFont,
+  styled: (face: Face) => WriterFont,
 ): void {
   const fonts = o.source!.fonts;
   const textScale = Number.isFinite(o.hScale) && o.hScale! > 0 ? o.hScale! : 100;
-  // The new characters' fonts, in order (font.pieces splits a mixed text by font).
+  // The new characters in the text's own font, in order (font.pieces splits a mixed text by font).
   const added = line.text
     .split('')
-    .map((ch, k) => (line.glyphs[k] === undefined ? ch : ''))
+    .map((ch, k) => (line.glyphs[k] === undefined && !line.styles?.[k] ? ch : ''))
     .join('');
   const own: WriterFont[] = [];
   for (const piece of font.pieces?.(added) ?? [{ font, text: added }])
@@ -428,9 +429,10 @@ function writeLine(
   let next = 0;
   [...line.text].forEach((ch, k) => {
     const ref = line.glyphs[k];
-    // A kept space that was only a gap stays a gap.
-    if (ref === null) return;
+    // A kept space that was only a gap stays a gap; a ligature is written once, for its first character.
+    if (ref === null || (ref && ref === line.glyphs[k - 1])) return;
     const x = line.xs[k];
+    const face = line.styles?.[k];
     let run: Omit<Run, 'glyphs'>;
     let glyph: Glyph | null;
     if (ref) {
@@ -439,7 +441,7 @@ function writeLine(
       run = { key: cf, size: f.size, hScale: f.hScale, tc: o.letterSpacing ?? 0 };
       glyph = { x, bytes: cf.encode(ref[1]), width: cf.width(ref[1]) };
     } else {
-      const f = own[next++] ?? font;
+      const f = face ? styled(face) : (own[next++] ?? font);
       run = { key: f, size: o.size, hScale: textScale, tc: o.letterSpacing ?? 0 };
       glyph = ch === ' ' && !f.hasSpace ? null : { x, bytes: f.encode(ch), width: f.width(ch) };
     }
@@ -464,22 +466,32 @@ function writeLine(
         page.node.newExtGState('GS', doc.context.obj({ Type: 'ExtGState', ca: opacity, CA: opacity })),
       ),
     );
-  // One text object for the line, a font switch per run: it reads as one line.
-  ops.push(setFillingColor(textColor(o)), beginText());
+  // One text object for the line, placed once: each run switches font and continues from the pen with a TJ
+  // adjustment, so the line reads as one text (a space glyph at the start of a run is kept as a space).
+  ops.push(
+    setFillingColor(textColor(o)),
+    beginText(),
+    setTextMatrix(1, 0, 0, 1, runs[0].glyphs[0].x, H - line.baseline),
+  );
+  let pen = runs[0].glyphs[0].x;
   for (const run of runs) {
     const scale = run.hScale / 100;
+    // A TJ number n moves the pen by -n/1000 × size × Tz.
+    const move = (from: number, to: number) => ((from - to) / scale) * (1000 / run.size);
     const parts: (PDFHexString | number)[] = [];
+    if (Math.abs(run.glyphs[0].x - pen) > 1e-6) parts.push(move(pen, run.glyphs[0].x));
     run.glyphs.forEach((g, i) => {
       parts.push(g.bytes);
+      // From this glyph's advance (and Tc) to where the next glyph goes.
+      const advance = (g.width * run.size + run.tc) * scale;
       const after = run.glyphs[i + 1];
-      // A TJ number n moves the pen by -n/1000 × size × Tz: from this glyph's advance (and Tc) to the next glyph.
-      if (after) parts.push(((g.width * run.size + run.tc - (after.x - g.x) / scale) * 1000) / run.size);
+      if (after) parts.push(move(g.x + advance, after.x));
+      else pen = g.x + advance;
     });
     ops.push(
       setFontAndSize(keyOf(run.key), run.size),
       setCharacterSpacing(run.tc),
       setCharacterSqueeze(run.hScale),
-      setTextMatrix(1, 0, 0, 1, run.glyphs[0].x, H - line.baseline),
       PDFOperator.of(PDFOperatorNames.ShowTextAdjusted, [doc.context.obj(parts)]),
     );
   }
@@ -651,7 +663,16 @@ export async function exportEdits(
     let target = o.removal.target;
     if (o.source) {
       const font = await textFont(o);
-      const local = localLayout(o, (ch) => font.width(ch) * o.size);
+      // A new character in another weight than the text's (a regular value after a bold label) is measured, and
+      // written, in the standard face of that weight (writeLine).
+      const local = localLayout(o, (ch, face) => {
+        if (!face) return font.width(ch) * o.size;
+        try {
+          return standardTextWidth(standardFontName(o.font, face.bold, face.italic), ch, o.size);
+        } catch {
+          return o.size * 0.55;
+        }
+      });
       if (local) {
         locals.set(o.id, local);
         // Each changed line comes out whole and is written again in reading order (writeLine).
@@ -718,7 +739,13 @@ export async function exportEdits(
           const local = locals.get(o.id);
           if (!local) writeText(doc, page, o, H, font, (f) => fontKey(page, f), bidi);
           else
-            for (const e of local.edits)
+            for (const e of local.edits) {
+              const line = local.lines[e.line];
+              const faces = new Map<string, WriterFont>();
+              for (const f of line.styles ?? []) {
+                const name = f && standardFontName(o.font, f.bold, f.italic);
+                if (name && !faces.has(name)) faces.set(name, standardWriter(await getFont(name), name));
+              }
               writeLine(
                 doc,
                 page,
@@ -726,9 +753,11 @@ export async function exportEdits(
                 H,
                 font,
                 (f) => fontKey(page, f),
-                local.lines[e.line],
+                line,
                 (i) => codeFont(o.source!.fonts[i].ref),
+                (f) => faces.get(standardFontName(o.font, f.bold, f.italic))!,
               );
+            }
           break;
         }
         case 'image': {

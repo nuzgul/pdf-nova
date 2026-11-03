@@ -247,13 +247,16 @@ export function PageStage(props: StageProps) {
           (run) => !covers.some((o) => overlap(o, run) >= area(run) * (o.type === 'whiteout' ? 0.6 : 0.3)),
         )
       : [];
-  // Locally edited paragraphs (local-edit.ts) hide only what they replace, as the export does; while one is
-  // being typed in, its whole cover stays under the text box.
+  // Locally edited paragraphs (local-edit.ts) hide only what they replace, as the export does, also while typed
+  // in: the page keeps its own glyphs and the rewritten characters are drawn in their own fonts and weights, under
+  // a text box whose text is invisible. A paragraph that re-wraps is typed over its whole cover.
   const cuts = new Map<string, Box[]>();
+  let typingLocal = false;
   for (const o of objects) {
-    if (o.type !== 'text' || !o.coverId || !o.source || o.id === editingId) continue;
+    if (o.type !== 'text' || !o.coverId || !o.source) continue;
     const layout = localLayoutOf(o);
     if (layout) cuts.set(o.coverId, cutBoxes(o, layout));
+    if (layout && o.id === editingId) typingLocal = true;
   }
   const sample = (run: TextRun) =>
     backgroundAround(canvasRef.current, run, (canvasRef.current?.width ?? 0) / pageSize.w);
@@ -566,7 +569,7 @@ export function PageStage(props: StageProps) {
               touchAction: 'none',
             }}
           >
-            <ObjectShape o={o} hideText={o.id === editingId} cut={cuts.get(o.id)} />
+            <ObjectShape o={o} hideText={o.id === editingId && !typingLocal} cut={cuts.get(o.id)} />
             {/* Generous invisible hit area for thin objects. */}
             {o.type === 'line' ? (
               <line x1={o.x1} y1={o.y1} x2={o.x2} y2={o.y2} stroke="transparent" strokeWidth={10 / zoom} />
@@ -696,6 +699,9 @@ export function PageStage(props: StageProps) {
             textAlign: editing.align,
             color: editing.color,
             transform: editing.rotation ? `rotate(${editing.rotation}deg)` : undefined,
+            ...(typingLocal
+              ? { color: 'transparent', caretColor: editing.color, background: 'transparent' }
+              : {}),
           }}
         />
       )}

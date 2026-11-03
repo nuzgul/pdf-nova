@@ -78,7 +78,9 @@ describe('edit-text detection on the fixtures', () => {
     let checked = 0;
     // invoice-local draws a raised "°" in its header and "Tel" apart from ": +216…" on purpose (pdf.js reads them
     // as one item): exact-export.test.ts covers it.
-    for (const fixture of fixtures.filter((f) => f.name !== 'invoice-local')) {
+    for (const fixture of fixtures.filter(
+      (f) => f.name !== 'invoice-local' && f.name !== 'cv-mixed-weight',
+    )) {
       for (const [index, pageSpec] of fixture.pages.entries()) {
         const { segments, oplist, scan } = await detect(fixture.bytes, index);
         // The worker scan supplies the style: pdf.js's operator list is not evaluated a second time.

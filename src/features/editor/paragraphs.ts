@@ -133,7 +133,14 @@ function sameStyle(a: Style, b: Style) {
 }
 
 /** Same-baseline pieces → lines (main style by character count). */
-function buildEditorLines(segments: TextSegment[]): Line[] {
+/** A space pdf.js reports as an item of its own (visual page points): a real space between its neighbours. */
+export interface Blank {
+  x: number;
+  baseline: number;
+  w: number;
+}
+
+function buildEditorLines(segments: TextSegment[], blanks: readonly Blank[] = []): Line[] {
   // Rows of pieces on one baseline (within the line tolerance below), each left to right: a letter in another
   // font or a superscript sits a little off the baseline, and sorting by baseline alone put it after the line.
   const rows: TextSegment[][] = [];
@@ -169,7 +176,19 @@ function buildEditorLines(segments: TextSegment[]): Line[] {
       if (i) {
         const prev = order[i - 1];
         const [left, right] = dir === 'rtl' ? [s, prev] : [prev, s];
-        if (right.x - (left.x + left.w) > s.size * 0.2 || /\s$/.test(left.text) || /^\s/.test(right.text))
+        // A space glyph of its own between them counts even when it is narrow (Calibri's is 0.2 em).
+        const spaced = blanks.some(
+          (b) =>
+            Math.abs(b.baseline - s.baseline) <= s.size * 0.3 &&
+            b.x >= left.x + left.w - 0.5 &&
+            b.x + b.w <= right.x + 0.5,
+        );
+        if (
+          spaced ||
+          right.x - (left.x + left.w) > s.size * 0.2 ||
+          /\s$/.test(left.text) ||
+          /^\s/.test(right.text)
+        )
           text += ' ';
       }
       text += s.text.trim();
@@ -245,9 +264,9 @@ function accepts(block: Block, line: Line): boolean {
 }
 
 /** Upright lines → paragraphs (see the module comment). */
-function uprightParagraphs(segments: TextSegment[]): TextParagraph[] {
+function uprightParagraphs(segments: TextSegment[], blanks: readonly Blank[] = []): TextParagraph[] {
   const blocks: Block[] = [];
-  for (const line of buildEditorLines(segments)) {
+  for (const line of buildEditorLines(segments, blanks)) {
     let target: Block | undefined;
     // Columns interleave in y order: look at every open block, nearest first.
     for (let i = blocks.length - 1; i >= 0; i--) {
@@ -388,7 +407,7 @@ function rotatedParagraphs(segments: TextSegment[], deg: number): TextParagraph[
 }
 
 /** Segments → paragraphs, upright text first, then each rotation (rounded to whole degrees). */
-export function toParagraphs(segments: TextSegment[]): TextParagraph[] {
+export function toParagraphs(segments: TextSegment[], blanks: readonly Blank[] = []): TextParagraph[] {
   const buckets = new Map<number, TextSegment[]>();
   for (const s of segments) {
     const deg = (((Math.round(s.rotation ?? 0) % 360) + 360) % 360) % 360;
@@ -397,5 +416,7 @@ export function toParagraphs(segments: TextSegment[]): TextParagraph[] {
   }
   return [...buckets]
     .sort((a, b) => a[0] - b[0])
-    .flatMap(([deg, group]) => (deg === 0 ? uprightParagraphs(group) : rotatedParagraphs(group, deg)));
+    .flatMap(([deg, group]) =>
+      deg === 0 ? uprightParagraphs(group, blanks) : rotatedParagraphs(group, deg),
+    );
 }

@@ -237,7 +237,7 @@ describe('S26: removing the original text of a replaced paragraph', () => {
     const report: string[] = [];
     // invoice-local draws a raised "°" in its header and "Tel" apart from ": +216…" on purpose (pdf.js reads them
     // as one item): exact-export.test.ts covers it.
-    for (const fixture of fixtures.filter((f) => f.name !== 'invoice-local'))
+    for (const fixture of fixtures.filter((f) => f.name !== 'invoice-local' && f.name !== 'cv-mixed-weight'))
       for (const [pageIndex] of fixture.pages.entries()) {
         const { runs } = await detect(fixture.bytes, pageIndex);
         const original = compact(await pageText(fixture.bytes, pageIndex));

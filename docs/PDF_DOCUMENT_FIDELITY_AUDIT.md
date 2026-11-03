@@ -59,12 +59,39 @@ of "2"/"3" in that font); the Tel line, "°", every other line and the logo: ide
 Independent renderer: tests render with pdf.js (the editor's renderer) and verify structure with pdf-lib's content
 stream scan (independent of rendering). PDFium/MuPDF were not added (new dependency needs approval).
 
+## Mixed weights on one line (owner's CV, 2026-11-03)
+
+Report: on "Location: Tunisia" (bold label, regular value) editing turned the line into "LLocation: Tunisia", all bold
+(same for "Availability:"). Causes: Calibri writes "ti" as one ligature glyph, so the line could not be matched glyph
+by glyph and fell back to the paragraph layout in the label's font (bold, duplicated first letter over the cover); the
+narrow space between the two fonts was dropped; new characters always took the text's first font; the typing box and
+preview drew the whole line in that font. Fix:
+
+- `local-edit.ts`: ligatures matched (one glyph, several characters; a change inside one rewrites it whole); a space
+  glyph or a gap kept as it was; new characters take the font of the text they land in (its own glyph and pair
+  distances when the paragraph has them, else the font's code; a character the subset lacks is written in a standard
+  face of that weight and slant).
+- `text-runs.ts`/`paragraphs.ts`: whitespace items kept as blanks, so the space between label and value stays.
+- `edit.ts` writeLine: the changed line is one text object placed once; each run switches font and continues with a
+  TJ move; ligatures written once.
+- Preview (`ObjectShape` LocalLine, `fonts.ts` localCharCss): every rewritten character drawn in its source font and
+  weight. While typing, the page keeps its own glyphs (cover cut to the changed spans) under a text box with
+  invisible text, so what is typed shows in its real fonts; a paragraph that re-wraps is still typed over its cover.
+
+Checks: fixture `cv-mixed-weight` (bold Calibri subset + regular Calibri, "ti" ligature); exact-export tests for a
+replaced value, a longer value, value letters the subset lacks, and an edited label: label items bold, value items
+regular, text reads as the original, value starts at its original x, second line untouched. E2E
+`editor-fidelity.spec.ts`: the typed value is drawn at weight 400 while typing and after, the saved PDF keeps
+Bold/regular fonts, and 0 changed pixels outside the value's span.
+
 ## Remaining limitations
 
 - A changed line is written again with the paragraph's fill colour: a glyph of another colour inside that same line
   takes the paragraph's colour (rare; flagged as mixed style at lift).
-- Lines that cannot be matched glyph by glyph (form XObjects, direct font dictionaries, ligatures) use the paragraph
-  layout (no shrink, but the paragraph is re-laid out).
+- Lines that cannot be matched glyph by glyph (form XObjects, direct font dictionaries) use the paragraph layout (no
+  shrink, but the paragraph is re-laid out).
+- While typing, the caret follows the text box's own font metrics: on a mixed-weight line it can sit a fraction of
+  a character off the drawn glyphs.
 - New characters that the paragraph never uses are drawn with the text font's default glyph and widths.
 - Scanned (raster) text editing is not part of this work.
 - Not run: Firefox/Safari, PDFium/MuPDF renderers.

@@ -862,6 +862,40 @@ export const SPECS: FixtureSpec[] = [
     })),
   },
   {
+    name: 'cv-mixed-weight',
+    covers:
+      'extra: the owner’s CV — a bold label and a regular value on one line ("Location: Tunisia"), two such lines in one block',
+    pages: [
+      {
+        ...A4,
+        runs: [
+          {
+            text: 'Location: Tunisia',
+            font: 'calibriBold0',
+            size: 11,
+            x: 72,
+            y: 700,
+            pieces: [
+              { text: 'Location:', font: 'calibriBold0' },
+              { text: ' Tunisia', font: 'calibriTT' },
+            ],
+          },
+          {
+            text: 'Availability: Yes, I am available',
+            font: 'calibriBold0',
+            size: 11,
+            x: 72,
+            y: 684,
+            pieces: [
+              { text: 'Availability:', font: 'calibriBold0' },
+              { text: ' Yes, I am available', font: 'calibriTT' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     name: 'invoice-local',
     covers:
       'extra: the owner’s invoice — a raised "°", a two-line header block, "Tel" and ": +216…" placed apart with no space glyph, and a logo: editing one field must change nothing else',
@@ -1039,7 +1073,15 @@ async function buildPdf(spec: FixtureSpec): Promise<{ bytes: Uint8Array; fixture
       for (const piece of pieces) {
         ops.push(setFontAndSize(await key(piece.font, !!run.inForm), tf));
         ops.push(setTextMatrix(s * cos, s * sin, -s * sin, s * cos, pieceX / ctm, run.y / ctm));
-        if (split) shows.push({ str: piece.text.trim(), font: piece.font, x: pieceX, y: run.y });
+        // pdf.js reports a piece from its first visible character: a leading space only moves it.
+        const space = piece.text.slice(0, piece.text.length - piece.text.trimStart().length);
+        if (split)
+          shows.push({
+            str: piece.text.trim(),
+            font: piece.font,
+            x: pieceX + measure(piece.font, space, run.size),
+            y: run.y,
+          });
         for (const [i, line] of lines.entries()) {
           if (i) ops.push(nextLine());
           ops.push(showText(await fonts.encode(piece.font, run.lines ? line : piece.text)));

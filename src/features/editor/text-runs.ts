@@ -19,7 +19,7 @@ import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
 import en from '@/i18n/messages/en/workspaces/editor';
 import { standardFamily } from './font-resolver';
 import { unicodeFace, type PdfJsFont } from './pdf-face';
-import { saneMetrics, toParagraphs, type TextParagraph, type TextSegment } from './paragraphs';
+import { saneMetrics, toParagraphs, type Blank, type TextParagraph, type TextSegment } from './paragraphs';
 
 /**
  * An editable paragraph of existing page text, in visual page points (top-left origin), with what saving a
@@ -120,7 +120,9 @@ export async function textRunsFromPage(
   ops: () => Promise<PdfJsOps>,
 ): Promise<TextRun[]> {
   const glyphs = scan ? pageGlyphs(scan) : [];
-  return toParagraphs(await textSegmentsFromPage(page, scan, ops))
+  const blanks: Blank[] = [];
+  const segments = await textSegmentsFromPage(page, scan, ops, blanks);
+  return toParagraphs(segments, blanks)
     .filter((p) => p.text && p.w > 0)
     .map((p) => {
       const removal = removalOf(p, scan);
@@ -163,13 +165,18 @@ function glyphLinesOf(p: TextParagraph, glyphs: readonly PageGlyph[], scan: Page
       (f) => f.ref.descriptorId === s.font && f.size === s.size && f.hScale === s.hScale,
     );
     if (known >= 0) return known;
+    const d = scan.fonts[s.font!];
     const ref = {
       descriptorId: s.font!,
       resourceName: s.resource!,
-      objectRef: scan.fonts[s.font!].ref,
+      objectRef: d.ref,
       path: [],
+      // What new characters can be written with in this font (local-edit.ts: a letter typed in the value of
+      // "Location: Tunisia" takes the value's own font and weight, not the paragraph's).
+      glyphs: glyphsOf(d),
     };
-    return fonts.push({ ref, size: s.size, hScale: s.hScale }) - 1;
+    const bold = (d.weight ?? 400) >= 600;
+    return fonts.push({ ref, size: s.size, hScale: s.hScale, bold, italic: !!d.italic }) - 1;
   };
   const lines: { xs: number[]; end: number; glyphs: SourceGlyph[] }[] = [];
   for (const l of p.lines) {
@@ -178,9 +185,13 @@ function glyphLinesOf(p: TextParagraph, glyphs: readonly PageGlyph[], scan: Page
       .sort((a, b) => a.x - b.x);
     const matched = alignGlyphs(l.text, on);
     if (!matched) return undefined;
-    const refs = matched.at.map((k): SourceGlyph =>
-      k < 0 ? null : [fontOf(on[k].show), on[k].code, on[k].end - on[k].x],
-    );
+    // The characters of a ligature share one ref (the same array): it is written once (local-edit.ts).
+    const shared = new Map<number, SourceGlyph>();
+    const refs = matched.at.map((k): SourceGlyph => {
+      if (k < 0) return null;
+      if (!shared.has(k)) shared.set(k, [fontOf(on[k].show), on[k].code, on[k].end - on[k].x]);
+      return shared.get(k)!;
+    });
     lines.push({ xs: matched.xs, end: matched.end, glyphs: refs });
   }
   return { lines, fonts };
@@ -218,6 +229,8 @@ export async function textSegmentsFromPage(
   page: PDFPageProxy,
   scan: PageScan | null,
   ops: () => Promise<PdfJsOps>,
+  /** Filled with the upright spaces pdf.js reports as items of their own (paragraphs.ts Blank). */
+  blanks?: Blank[],
 ): Promise<TextSegment[]> {
   const viewport = page.getViewport({ scale: 1 });
   const content = await page.getTextContent();
@@ -232,12 +245,16 @@ export async function textSegmentsFromPage(
 
   const segments: TextSegment[] = [];
   for (const it of content.items) {
-    if (!('str' in it) || !it.str.trim()) continue;
+    if (!('str' in it) || !it.str) continue;
     // Text matrix in viewport space (y down): [a b c d e f]. Upright text has a negative determinant there.
     const [a, b, c, d, e, f] = pdfjsTransform(viewport.transform, it.transform);
     const det = a * d - b * c;
     const skew = Math.abs(a * c + b * d);
     if (!(det < 0) || skew > 0.01 * Math.abs(det)) continue;
+    if (!it.str.trim()) {
+      if (Math.abs(b) < 1e-6) blanks?.push({ x: e, baseline: f, w: it.width * viewport.scale });
+      continue;
+    }
     // Clockwise angle of the baseline as the reader sees it.
     const angle = (Math.atan2(b, a) * 180) / Math.PI;
     const rotation = Math.abs(angle) < 0.01 ? 0 : (angle + 360) % 360;

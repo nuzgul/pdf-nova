@@ -112,7 +112,7 @@ interface Case {
 async function cases(filter: (c: Case) => boolean = () => true): Promise<Case[]> {
   const out: Case[] = [];
   // invoice-local (a raised "°" alone, "Tel" apart from ": +216…") has its own tests in exact-export.test.ts.
-  for (const fixture of fixtures.filter((f) => f.name !== 'invoice-local'))
+  for (const fixture of fixtures.filter((f) => f.name !== 'invoice-local' && f.name !== 'cv-mixed-weight'))
     for (const [pageIndex, pageSpec] of fixture.pages.entries()) {
       const { runs, width } = await detect(fixture.bytes, pageIndex);
       for (const run of runs) {

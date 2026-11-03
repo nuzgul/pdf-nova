@@ -82,9 +82,8 @@ test('an unchanged EXACT replacement is previewed in the PDF’s own embedded fo
   await expect(
     inspector.getByRole('button', { name: /Font Library: .*Pacifico.*\(original\)/ }),
   ).toBeVisible();
-  // The preview text uses the face built from pdf.js's program for the embedded font (pdf-face.ts) first.
-  const text = surface.locator('g[font-family]', { hasText: 'Handwritten greeting' });
-  await expect(text).toHaveAttribute('font-family', /^"nova-g_[^"]+", /);
+  // Unchanged, the text is the page's own glyphs (local-edit.ts): nothing is drawn over them.
+  await expect(surface.locator('text', { hasText: 'Handwritten greeting' })).toHaveCount(0);
   // Unchanged, it stays selected for the Inspector until the next click elsewhere puts the page text back:
   // both shots below have the same selection frame.
   await page.mouse.move(0, 0);

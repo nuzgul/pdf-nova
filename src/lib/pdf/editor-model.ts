@@ -37,8 +37,8 @@ export interface TextSource {
   text: string;
   /** Per line, per character: where it starts and the original glyph ([font index, code], null for a gap). */
   lines: { text: string; baseline: number; xs: number[]; end: number; glyphs: SourceGlyph[] }[];
-  /** The fonts of those glyphs, as drawn (effective size, horizontal scaling). */
-  fonts: { ref: PdfFontRef; size: number; hScale: number }[];
+  /** The fonts of those glyphs, as drawn (effective size, horizontal scaling, weight). */
+  fonts: { ref: PdfFontRef; size: number; hScale: number; bold?: boolean; italic?: boolean }[];
   style: string;
   /** How far right an edited line may grow (the next text on its rows, or the page margin), visual x. */
   limit: number;
