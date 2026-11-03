@@ -1,5 +1,23 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-03 17:55 (Paris): EDIT TEXT — EACH CHARACTER AT ITS OWN FONT SIZE AND FACE — LIVE (`565d0b5`, tag `deploy-20261103-164736`)
+
+Owner retest (screenshots "Locatioon: Tunisia" / "AAvailabBility"): "Tunisia" looked ruined and an added "A"
+looked smaller. Reproduced locally on page 1 of his own downloaded copy
+(`Downloads/WPMU DEV Support Specialist Task Sheet_edited.pdf`, local only; label Calibri Bold 12 pt, value
+Calibri 11.04 pt). The saved PDF was right; the preview drew every rewritten character at the text object's size,
+and the value's font had no preview face (Helvetica stand-in); a letter missing from the bold subset ("B") was
+written at 11.04 pt. Fix: source fonts carry their preview face; kept/reused glyphs drawn at their own size and
+weight; new characters take the size/scaling of the text they land in (preview and export).
+Tests: units 1271 (cv-mixed-weight fixture now 12/11.04 pt, owner's exact edits); editor e2e 44 locally (CV test
+checks face, weight and size per character); owner page locally: typing and saved views match the original
+styles; live 12/12 (2 needed one retry, page text detection slow on first load).
+Backups `*before-edit-text-char-sizes-20261103-164736*`.
+Limit: a letter a subset lacks (that "B") is a standard bold face (Helvetica-Bold), right size, not Calibri-like.
+
+**When the owner says proceed:** owner retries his CV live. Candidate next step: write letters a bold subset lacks
+in the library look-alike of that weight (Carlito Bold for Calibri Bold) instead of Helvetica-Bold.
+
 ## ▶ 2026-11-03 16:40 (Paris): EDIT TEXT — MIXED WEIGHTS ON ONE LINE KEPT — LIVE (`5c83ca5`, tag `deploy-20261103-153759`)
 
 Owner report (CV screenshots): editing "Location: Tunisia" (bold label, regular value) gave "LLocation: Tunisia",
