@@ -164,8 +164,7 @@ Session notes (2026-11-02):
 - `C:\Users\NazGouL\dev\pdf-nova` was an old copy without git or docs (deleted 2026-11-02).
 - Publishing guides over SSH (`scripts/articles.mjs | ssh … docker exec`) is blocked by the auto-mode classifier
   until the owner OKs it in chat; `scripts/deploy.sh` itself ran without a prompt.
-- Helper branch `claude/adsense-review-2`: worktree and local branch removed 2026-11-03 (merged); the remote branch
-  is still on GitHub (deleting it needs the owner's OK: `git push origin --delete claude/adsense-review-2`).
+- Helper branch `claude/adsense-review-2`: worktree, local and remote branch deleted 2026-11-03 (it was merged).
 
 **When the owner says proceed:** wait for Google's e-mail (days to ~2–4 weeks). If rejected again: check Search
 Console → Pages for "Crawled/Discovered – currently not indexed" on the guides, request indexing for the best
