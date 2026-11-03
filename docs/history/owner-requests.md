@@ -2393,7 +2393,7 @@ Screenshots: CV lines "Location: Tunisia" / "Availability: Yes, I'…" (bold lab
 editing: "LLocation: Tunisia" / "AAvailability: Yes, I'm" all bold. Earlier the same day: "do cleaup for leftors"
 and "Yes, delete it" (helper branch removed). Done in `5c83ca5`, live `deploy-20261103-153759`; see docs/HANDOFF.md top.
 
-## 2026-11-03 — "still not perfect , like now it ruined word Tunisia , and i added \"A\" seems bit smaller than original" + 2 screenshots
+## 2026-11-03 — "still not perfect , like now it ruined word Tunisia , and i added "A" seems bit smaller than original" + 2 screenshots
 
 Screenshots: after editing, "Locatioon: Tunisia" / "AAvailabBility: Yes, I'…" vs the original "Location: Tunisia" /
 "Availability: Yes, I'm c…". Done in `565d0b5`, live `deploy-20261103-164736`; see docs/HANDOFF.md top.
