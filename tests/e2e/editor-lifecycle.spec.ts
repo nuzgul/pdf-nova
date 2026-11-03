@@ -24,7 +24,8 @@ async function open(page: Page, name: string, file = 'invoice.pdf') {
 
 const editTextButton = (tool: Locator) => tool.getByRole('button', { name: 'Edit Text', exact: true });
 const field = (tool: Locator) => tool.getByLabel('Text', { exact: true });
-const textBoxes = (surface: Locator) => surface.locator('g[data-object-id]');
+/** Replacement text boxes. An edited paragraph draws only what changed: find it by type, not by its text. */
+const textBoxes = (surface: Locator) => surface.locator('g[data-object-type="text"]');
 
 /** Click empty page space: ends the typing, keeps the tool. */
 async function clickOutside(surface: Locator) {
@@ -61,7 +62,7 @@ test('A + B: Edit Text stays selected while the same text is edited ten times', 
     await expect(field(tool)).toHaveCount(0);
     await expect(editTextButton(tool)).toHaveAttribute('aria-pressed', 'true');
     // The edited paragraph is still a text box that Edit Text opens again.
-    await textBoxes(surface).filter({ hasText: next }).click();
+    await textBoxes(surface).first().click();
     await expect(field(tool), `edit ${i}`).toHaveValue(next);
     text = next;
   }
@@ -107,7 +108,7 @@ test('D + E + F: Save keeps the document open without downloading; Download is o
   await expect(tool.getByText('All changes saved on this device')).toBeVisible();
   await expect(tool.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   // D: edit the same text again and save again: still editable, still no download.
-  await textBoxes(surface).filter({ hasText: 'Facture 2026' }).click();
+  await textBoxes(surface).first().click();
   await field(tool).fill('Facture Novembre');
   await clickOutside(surface);
   await tool.getByRole('button', { name: 'Save', exact: true }).click();
@@ -128,7 +129,7 @@ test('D + E + F: Save keeps the document open without downloading; Download is o
   expect(files).toHaveLength(2);
 
   // F: keep editing after the download: the status says the change is not saved, Save does not download.
-  await textBoxes(surface).filter({ hasText: 'Facture Novembre' }).click();
+  await textBoxes(surface).first().click();
   await expect(editTextButton(tool)).toHaveAttribute('aria-pressed', 'true');
   await field(tool).fill('Facture Décembre');
   await clickOutside(surface);
@@ -148,28 +149,33 @@ test('H: undo and redo a text edit; the text stays editable and Edit Text stays 
   await surface.locator('rect[data-text-run]').first().click();
   await field(tool).fill('Facture 2026');
   await clickOutside(surface);
-  await textBoxes(surface).filter({ hasText: 'Facture 2026' }).click();
+  await textBoxes(surface).first().click();
   await field(tool).fill('Facture Novembre');
   await clickOutside(surface);
 
   const undo = tool.getByRole('button', { name: 'Undo', exact: true });
   const redo = tool.getByRole('button', { name: 'Redo', exact: true });
   await undo.click();
-  await expect(textBoxes(surface).filter({ hasText: 'Facture 2026' })).toHaveCount(1);
+  await expect(textBoxes(surface)).toHaveCount(1);
+  await textBoxes(surface).first().click();
+  await expect(field(tool)).toHaveValue('Facture 2026');
+  await page.keyboard.press('Escape');
+  await clickOutside(surface);
   await undo.click();
   // Back to the original page text, which Edit Text opens again.
   await expect(surface.locator('g[data-object-id]')).toHaveCount(0);
   await redo.click();
   await redo.click();
-  await expect(textBoxes(surface).filter({ hasText: 'Facture Novembre' })).toHaveCount(1);
+  await expect(textBoxes(surface)).toHaveCount(1);
   await expect(editTextButton(tool)).toHaveAttribute('aria-pressed', 'true');
-  await textBoxes(surface).filter({ hasText: 'Facture Novembre' }).click();
+  await textBoxes(surface).first().click();
   await expect(field(tool)).toHaveValue('Facture Novembre');
   await field(tool).fill('Facture Novembre 2026');
   await clickOutside(surface);
   // One replacement text (and the cover over the original), no duplicate.
-  await expect(textBoxes(surface).filter({ hasText: /Facture/ })).toHaveCount(1);
-  await expect(textBoxes(surface).filter({ hasText: 'Facture Novembre 2026' })).toHaveCount(1);
+  await expect(textBoxes(surface)).toHaveCount(1);
+  await textBoxes(surface).first().click();
+  await expect(field(tool)).toHaveValue('Facture Novembre 2026');
 });
 
 test('I: unsaved work comes back after a reload, saved work stays saved', async ({ page }) => {
@@ -183,7 +189,7 @@ test('I: unsaved work comes back after a reload, saved work stays saved', async 
   await page.reload();
   const again = page.getByRole('region', { name: 'Edit PDF Text tool' });
   const stage = again.getByRole('application', { name: 'Page 1 editing surface' });
-  await expect(stage.locator('g[data-object-id]', { hasText: 'Unsaved draft text' })).toHaveCount(1);
+  await expect(textBoxes(stage)).toHaveCount(1);
   await expect(again.getByText('Unsaved changes')).toBeVisible();
 
   await again.getByRole('button', { name: 'Save', exact: true }).click();
@@ -193,10 +199,9 @@ test('I: unsaved work comes back after a reload, saved work stays saved', async 
   const third = page.getByRole('region', { name: 'Edit PDF Text tool' });
   await expect(third.getByText('All changes saved on this device')).toBeVisible();
   await third.getByRole('button', { name: 'Edit Text', exact: true }).click();
-  const box = third
-    .getByRole('application', { name: 'Page 1 editing surface' })
-    .locator('g[data-object-id]', { hasText: 'Unsaved draft text' });
-  await box.click();
+  await textBoxes(third.getByRole('application', { name: 'Page 1 editing surface' }))
+    .first()
+    .click();
   await expect(field(third)).toHaveValue('Unsaved draft text');
   await page.keyboard.press('Escape');
   const file = page.waitForEvent('download');

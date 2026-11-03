@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import type { TextObject } from './editor-model';
+import { alignGlyphs, localLayout, styleKey } from './local-edit';
+
+const g = (ch: string, x: number, w = 5) => ({ ch, x, end: x + w });
+
+describe('alignGlyphs', () => {
+  it('matches characters to glyphs; a space without a glyph starts where the previous glyph ends', () => {
+    // "Tel: +2" drawn as Tel | gap | : | + | 2, with no space glyphs.
+    const glyphs = [g('T', 0), g('e', 5), g('l', 10), g(':', 17), g('+', 25), g('2', 30)];
+    expect(alignGlyphs('Tel: +2', glyphs)).toEqual({
+      xs: [0, 5, 10, 17, 22, 25, 30],
+      end: 35,
+      at: [0, 1, 2, 3, -1, 4, 5],
+    });
+    expect(alignGlyphs('Tel: +3', glyphs)).toBeNull();
+    expect(alignGlyphs('Tel:', glyphs)).toBeNull();
+  });
+});
+
+describe('localLayout', () => {
+  /** Glyph refs [font 0, code = character code, advance 7], null for the gaps. */
+  const refs = (text: string) =>
+    [...text].map((ch) => (ch === ' ' ? null : ([0, ch.charCodeAt(0), 7] as const)));
+  const fonts = [
+    { ref: { descriptorId: 'F', resourceName: 'F', objectRef: '1 0 R', path: [] }, size: 12, hScale: 100 },
+  ];
+  const lines = [
+    {
+      text: 'N Facture: 0198',
+      baseline: 82,
+      // "F" to "a" is 6 (kerned), every other glyph 7 apart.
+      xs: [0, 8, 17, 23, 31, 38, 43, 50, 57, 60, 63, 70, 77, 84, 91],
+      end: 98,
+      glyphs: refs('N Facture: 0198'),
+    },
+    {
+      text: 'DATE : 12',
+      baseline: 104,
+      xs: [0, 9, 17, 25, 33, 36, 40, 44, 51],
+      end: 58,
+      glyphs: refs('DATE : 12'),
+    },
+  ];
+  const base = {
+    id: 't',
+    type: 'text',
+    page: 0,
+    x: 0,
+    y: 70,
+    w: 120,
+    h: 40,
+    size: 12,
+    font: 'Helvetica',
+  } as TextObject;
+  const o = (text: string, over: Partial<TextObject> = {}): TextObject => ({
+    ...base,
+    text,
+    source: { text: 'N Facture: 0198 DATE : 12', lines, fonts, style: styleKey(base), limit: 200 },
+    ...over,
+  });
+  const advance = () => 7;
+
+  it('keeps every glyph before the change; the rest of the line keeps its glyphs, moved by the change in width', () => {
+    const l = localLayout(o('N Facture: 0199 DATE : 12'), advance)!;
+    expect(l.edits).toEqual([{ line: 0, from: 14, cut: { x: 91, end: 98 } }]);
+    expect(l.lines[0].xs).toEqual(lines[0].xs);
+    // Kept characters are their original glyphs; the new "9" is the paragraph's own "9" glyph (from "0198").
+    expect(l.lines[0].glyphs.slice(0, 14)).toEqual(lines[0].glyphs.slice(0, 14));
+    expect(l.lines[0].glyphs[14]).toEqual([0, 57, 7]);
+    expect(l.lines[1]).toBe(lines[1]);
+    const longer = localLayout(o('N Facture: 0198-2 DATE : 12'), advance)!;
+    expect(longer.lines[0].text).toBe('N Facture: 0198-2');
+    expect(longer.lines[0].xs.slice(15)).toEqual([98, 105]);
+    // A wider character mid-line: the "2" after it keeps its glyph and moves right by the difference (1).
+    const wider = localLayout(o('N Facture: 0198 DATE : W2'), (ch) => (ch === 'W' ? 8 : 7))!;
+    expect(wider.lines[1].xs.slice(7)).toEqual([44, 52]);
+    // "W" is not in the paragraph: written in the text's font (undefined).
+    expect(wider.lines[1].glyphs.slice(7)).toEqual([undefined, [0, 50, 7]]);
+    // A new pair the paragraph already has ("Fa") keeps its distance (6), not the glyph's advance (7).
+    const kerned = localLayout(o('N Facture: 0198 DATE : Fa'), advance)!;
+    expect(kerned.lines[1].xs.slice(7)).toEqual([44, 50]);
+    // Two fields of the block in one edit: each line changes on its own.
+    const both = localLayout(o('N Facture: 0199 DATE : 13'), advance)!;
+    expect(both.edits.map((e) => [e.line, e.from])).toEqual([
+      [0, 14],
+      [1, 8],
+    ]);
+  });
+
+  it('is the original when nothing changed, and null for a line break, a move or a restyle', () => {
+    expect(localLayout(o('N Facture: 0198 DATE : 12'), advance)?.edits).toEqual([]);
+    // Deleting "0198 " is deleting " 0198": inside the first line.
+    expect(localLayout(o('N Facture: DATE : 12'), advance)?.lines[0].text).toBe('N Facture:');
+    // The space joining the lines deleted: the joined word starts the second line, as re-wrapping would put it.
+    expect(localLayout(o('N Facture: 0198DATE : 12'), advance)?.lines.map((l) => l.text)).toEqual([
+      'N Facture:',
+      '0198DATE : 12',
+    ]);
+    expect(localLayout(o('N Facture: 0199 DATE : 12', { x: 5 }), advance)).toBeNull();
+    expect(localLayout(o('N Facture: 0199 DATE : 12', { size: 13 }), advance)).toBeNull();
+    expect(localLayout(o('N Facture: 0199\nDATE : 12'), advance)).toBeNull();
+    // Growing past the next text on its rows (limit 200): the paragraph re-wraps instead.
+    expect(localLayout(o(`N Facture: 0198${'-'.repeat(15)} DATE : 12`), advance)).toBeNull();
+    expect(localLayout(o(`N Facture: 0198${'-'.repeat(14)} DATE : 12`), advance)).not.toBeNull();
+  });
+});

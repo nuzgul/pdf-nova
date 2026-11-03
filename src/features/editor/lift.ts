@@ -15,6 +15,7 @@ import {
 import en from '@/i18n/messages/en/workspaces/editor';
 import { fontState, type FontChoice } from './font-resolver';
 import { textMeasure } from './fonts';
+import { styleKey } from '@/lib/pdf/local-edit';
 import type { TextRun } from './text-runs';
 
 /**
@@ -140,16 +141,31 @@ export function liftRun(
       : run.align === 'right'
         ? run.x + run.w + TEXT_PADDING - w
         : run.x - TEXT_PADDING;
-  // A single left-aligned line grows along its line as you type (like a heading), up to the page margin or
-  // the next text on the same line; paragraphs keep their width and re-wrap.
-  if (run.lines.length === 1 && run.align === 'left' && pageWidth && !rotation) {
-    const next = pageRuns
-      .filter((r) => r !== run && r.x >= run.x + run.w && r.y < run.y + run.h && r.y + r.h > run.y)
-      .map((r) => r.x - 6);
-    w = Math.max(w, Math.min(pageWidth - 18, ...next) - x);
-  }
-  // Auto keeps the box the original took (sized above, as wrapped text) and shrinks longer text into it.
-  const text = { ...(normalizeObject({ ...draft, x, w }) as TextObject), overflow: 'auto' as const };
+  // How far right the text may grow: the page margin or the next text on the same rows.
+  const limit =
+    pageWidth && !rotation
+      ? Math.min(
+          pageWidth - 18,
+          ...pageRuns
+            .filter((r) => r !== run && r.x >= run.x + run.w && r.y < run.y + run.h && r.y + r.h > run.y)
+            .map((r) => r.x - 6),
+        )
+      : run.x + run.w;
+  // A single left-aligned line grows along its line as you type (like a heading); paragraphs keep their width
+  // and re-wrap (a change inside one line grows along it up to the limit: local-edit.ts).
+  if (run.lines.length === 1 && run.align === 'left' && pageWidth && !rotation) w = Math.max(w, limit - x);
+  // Wrap keeps the original size: longer text grows the box downward, never silently shrinks (owner, 2026-11-03).
+  // Auto and Fit stay one click away in the Inspector.
+  const text = normalizeObject({ ...draft, x, w, overflow: 'wrap' }) as TextObject;
+  // Glyph by glyph as it was: a change inside one line keeps every other original glyph (local-edit.ts).
+  if (run.glyphLines && run.text === run.lines.map((l) => l.text).join(' '))
+    text.source = {
+      text: run.text,
+      lines: run.lines.map((l, i) => ({ text: l.text, baseline: l.baseline, ...run.glyphLines!.lines[i] })),
+      fonts: run.glyphLines.fonts,
+      style: styleKey(text),
+      limit: Math.max(limit, run.x + run.w),
+    };
   if (rotation) {
     // Objects turn about their own centre; the paragraph's frame turns about the paragraph's. Shift the box by
     // (I − R)(paragraph centre − box centre) so both put every point of the text in the same place.

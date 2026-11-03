@@ -111,7 +111,8 @@ interface Case {
 /** Every upright left-to-right paragraph offered for editing that the fixture describes. */
 async function cases(filter: (c: Case) => boolean = () => true): Promise<Case[]> {
   const out: Case[] = [];
-  for (const fixture of fixtures)
+  // invoice-local (a raised "°" alone, "Tel" apart from ": +216…") has its own tests in exact-export.test.ts.
+  for (const fixture of fixtures.filter((f) => f.name !== 'invoice-local'))
     for (const [pageIndex, pageSpec] of fixture.pages.entries()) {
       const { runs, width } = await detect(fixture.bytes, pageIndex);
       for (const run of runs) {
@@ -174,12 +175,13 @@ describe('verifyTextExport on exported fixture edits', () => {
       await cases((c) => c.fixture.name === 'arial-regular'),
     );
     const { cover, text } = lift(run, runs, width, pageIndex);
-    // Unchanged text at the very place of the original (which the export removes from the file).
+    // Unchanged text: nothing is written, the original glyphs stay, and that is what the check finds.
     const out = await applyEdits(fixture.bytes, [cover, text]);
     expect((await verify(out, fixture.bytes, [text])).problems).toEqual([]);
     expect(text.removal?.method).toBe('content');
-    // Nothing exported and the original only covered: the original text alone must not count as the edit.
-    const covered = { ...text, removal: { method: 'cover' as const } };
+    // An edit the export did not write, the original only covered: the original text must not count as the edit.
+    const changed = normalizeObject({ ...text, text: `${text.text}!` }) as TextObject;
+    const covered = { ...changed, removal: { method: 'cover' as const } };
     const untouched = await verify(fixture.bytes, fixture.bytes, [covered]);
     expect(untouched.ok).toBe(false);
     expect(untouched.results[0].status).toBe('problem');

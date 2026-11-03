@@ -15,6 +15,7 @@ import {
   type TextObject,
 } from '@/lib/pdf/editor-model';
 import { shapingFeatures } from '@/lib/pdf/bidi';
+import { localLayout } from '@/lib/pdf/local-edit';
 import { standardFontName, standardTextWidth } from '@/lib/pdf/edit';
 
 /** Faces measured before the editor loaded them (font-library parses every face it loads). */
@@ -107,6 +108,13 @@ export function textPieces(o: TextObject, line: string): { text: string; fontFam
     const face = fonts[p.font]?.face;
     return { text: p.text, fontFamily: face ? `"${face}", ${standIn}` : standIn };
   });
+}
+
+/** The glyph-by-glyph layout of a text edited inside one original line (local-edit.ts), or null. */
+export function localLayoutOf(o: TextObject) {
+  if (!o.source) return null;
+  const measure = baseMeasure(o);
+  return localLayout(o, (ch) => measure(ch, o.size));
 }
 
 /** The measure the preview, line wrapping and export all share for a text object (Tc, Tw and Tz included). */

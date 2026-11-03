@@ -175,7 +175,7 @@ test('a text box being edited can be moved by its grip without leaving the text'
   expect(Math.abs(moved!.y - (842 - 760 + 40))).toBeLessThan(2);
 });
 
-test('longer text shrinks into the original box (Auto) and the saved PDF uses the size the preview shows', async ({
+test('longer text keeps its size (Wrap) in the preview and the saved PDF; Auto stays available', async ({
   page,
 }) => {
   const { tool, surface } = await open(page);
@@ -186,29 +186,19 @@ test('longer text shrinks into the original box (Auto) and the saved PDF uses th
   await page.keyboard.press('Escape');
   const inspector = tool.getByRole('complementary', { name: 'Inspector' });
   const modes = inspector.getByRole('radiogroup', { name: 'When text is longer' });
-  await expect(modes.getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
-  const fitted = inspector.locator('[data-fitted-size]');
-  await expect(fitted).toContainText('Fitted to the box');
-  const size = Number(await fitted.getAttribute('data-fitted-size'));
-  expect(size).toBeLessThan(11);
-  expect(size).toBeGreaterThanOrEqual(6.6);
-  const preview = surface.locator('g[font-size]', { hasText: 'Note: figures' });
-  await expect(preview).toHaveAttribute('font-size', String(size));
-
-  // Wrap grows the box at the set size instead; undo returns to Auto in the original box for the export.
-  await modes.getByRole('radio', { name: 'Wrap' }).click();
+  // Never shrunk silently (owner, 2026-11-03): the box grows at the original size.
+  await expect(modes.getByRole('radio', { name: 'Wrap' })).toHaveAttribute('aria-checked', 'true');
+  // The replacement's text group (a change inside one line draws only the changed part: find it by type).
+  const preview = surface.locator('g[data-object-type="text"] g[font-size]');
   await expect(preview).toHaveAttribute('font-size', '11');
-  await expect(fitted).toHaveCount(0);
-  await page.keyboard.press('Control+z');
-  await expect(modes.getByRole('radio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
-  await expect(preview).toHaveAttribute('font-size', String(size));
+  await expect(inspector.locator('[data-fitted-size]')).toHaveCount(0);
+  // Auto and Fit stay available for whoever wants the text squeezed into a box.
+  await expect(modes.getByRole('radio', { name: 'Auto' })).toBeVisible();
 
   const { items } = await save(page, tool);
   const written = items.filter((i) => i.str.trim() && longer.includes(i.str.trim()));
   expect(written.map((i) => i.str.trim()).join(' ')).toBe(longer);
-  for (const item of written) expect(Math.abs(item.size - size)).toBeLessThan(0.01);
-  // Inside the original two-line box: no line below the note's old second baseline (842 - 546 = 296).
-  expect(Math.max(...written.map((i) => i.y))).toBeLessThan(297);
+  for (const item of written) expect(Math.abs(item.size - 11)).toBeLessThan(0.01);
 });
 
 test('text inside a form object is covered, and the editor says the original stays underneath', async ({

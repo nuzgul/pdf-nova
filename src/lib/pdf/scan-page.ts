@@ -39,6 +39,13 @@ export interface ScannedShow {
   visual: { x: number; y: number; angle: number };
   /** Glyph origins in user space, flattened [x0, y0, x1, y1…] (the origin alone without font metrics). */
   points: number[];
+  /**
+   * Per glyph of `points` (when known): its text ('' when the font does not say) and the x where its advance
+   * ends, in user space. Where each original character sits, for edits that keep the others (local-edit.ts).
+   */
+  chars?: string[];
+  ends?: number[];
+  codes?: number[];
   fill: Fill;
   alpha: number;
   /** Tc and Tw in points at the effective `size` (scaled by the vertical scale of Tm × CTM), before hScale. */
@@ -98,15 +105,35 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
     }
   }
   let budget = MAX_POINTS;
+  const decoders = new Map<PdfFontDescriptor, Map<number, string>>();
+  const decoder = (d: PdfFontDescriptor) => {
+    let map = decoders.get(d);
+    if (!map) {
+      map = new Map(d.toUnicode ?? []);
+      for (const [text, code] of d.fromUnicode) if (!map.has(code)) map.set(code, text);
+      decoders.set(d, map);
+    }
+    return map;
+  };
   const shows = scan.shows.map((s): ScannedShow => {
     const unscaled = mul(s.textMatrix, s.ctm);
     const sx = Math.hypot(unscaled[0], unscaled[1]);
     const sy = Math.hypot(unscaled[2], unscaled[3]);
     const points: number[] = [s.origin[0], s.origin[1]];
+    let chars: string[] | undefined;
+    let ends: number[] | undefined;
+    let codes: number[] | undefined;
     if (s.glyphs && budget > 0) {
       points.length = 0;
       for (const g of s.glyphs) points.push(g.x, g.y);
       budget -= s.glyphs.length;
+      const d = s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined;
+      if (d) {
+        const text = decoder(d);
+        chars = s.glyphs.map((g) => text.get(g.code) ?? '');
+        ends = s.glyphs.map((g) => g.x + g.advance * unscaled[0]);
+        codes = s.glyphs.map((g) => g.code);
+      }
     }
     return {
       font: (s.font && ids.get(pathKey(s.path))?.get(s.font)) ?? null,
@@ -117,6 +144,7 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
       origin: s.origin,
       visual: visualPoint(box, s.matrix),
       points,
+      ...(chars ? { chars, ends, codes } : {}),
       fill: s.fill,
       alpha: s.alpha,
       // Spacing is scaled by sy like the size, and the width ratio sx/sy goes into Tz: a squeezed matrix

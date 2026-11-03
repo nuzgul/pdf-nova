@@ -56,6 +56,7 @@ import {
   styledMeasure,
   TEXT_PADDING,
   wrapText,
+  type Box,
   type EditorObject,
   type FontFamily,
   type RemovalTarget,
@@ -64,7 +65,8 @@ import {
 import { toUserSpace, visualBox, type VisualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
 import { loadBidi, shapingFeatures, visualRuns } from './bidi';
-import { readFontDescriptor, reusableGlyphs } from './pdf-fonts';
+import { glyphWidth, readFontDescriptor, reusableGlyphs } from './pdf-fonts';
+import { localLayout, type LocalLayout, type LocalLine } from './local-edit';
 import { KEPT, removeText } from './remove-text';
 
 const color = (hex: string) => {
@@ -385,6 +387,106 @@ function writeText(
     });
 }
 
+/** An original font of the page written again by code (a local edit's kept glyphs). */
+interface CodeFont {
+  ref: PDFRef;
+  encode(code: number): PDFHexString;
+  /** Advance of a code at size 1, without Tc or Tz. */
+  width(code: number): number;
+}
+
+/**
+ * Write a line glyph by glyph at given positions (local-edit.ts). Kept characters are their original glyphs: the
+ * same code in the same font, size and horizontal scaling, so they render exactly as before; new characters use the
+ * text's font (or its stand-in). One show per run of the same font, each glyph placed with a TJ adjustment, so
+ * every glyph lands exactly where the layout (and the preview) put it, and the line reads in order. A space without
+ * a glyph is only a gap.
+ */
+function writeLine(
+  doc: PDFDocument,
+  page: PDFPage,
+  o: TextObject,
+  H: number,
+  font: WriterFont,
+  keyOf: (font: { ref: PDFRef }) => PDFName,
+  line: LocalLine,
+  source: (index: number) => CodeFont,
+): void {
+  const fonts = o.source!.fonts;
+  const textScale = Number.isFinite(o.hScale) && o.hScale! > 0 ? o.hScale! : 100;
+  // The new characters' fonts, in order (font.pieces splits a mixed text by font).
+  const added = line.text
+    .split('')
+    .map((ch, k) => (line.glyphs[k] === undefined ? ch : ''))
+    .join('');
+  const own: WriterFont[] = [];
+  for (const piece of font.pieces?.(added) ?? [{ font, text: added }])
+    for (let n = 0; n < piece.text.length; n++) own.push(piece.font);
+  type Glyph = { x: number; bytes: PDFHexString; width: number };
+  type Run = { key: { ref: PDFRef }; size: number; hScale: number; tc: number; glyphs: Glyph[] };
+  const runs: Run[] = [];
+  let next = 0;
+  [...line.text].forEach((ch, k) => {
+    const ref = line.glyphs[k];
+    // A kept space that was only a gap stays a gap.
+    if (ref === null) return;
+    const x = line.xs[k];
+    let run: Omit<Run, 'glyphs'>;
+    let glyph: Glyph | null;
+    if (ref) {
+      const f = fonts[ref[0]];
+      const cf = source(ref[0]);
+      run = { key: cf, size: f.size, hScale: f.hScale, tc: o.letterSpacing ?? 0 };
+      glyph = { x, bytes: cf.encode(ref[1]), width: cf.width(ref[1]) };
+    } else {
+      const f = own[next++] ?? font;
+      run = { key: f, size: o.size, hScale: textScale, tc: o.letterSpacing ?? 0 };
+      glyph = ch === ' ' && !f.hasSpace ? null : { x, bytes: f.encode(ch), width: f.width(ch) };
+    }
+    if (!glyph) return;
+    const last = runs.at(-1);
+    if (
+      last &&
+      last.key.ref === run.key.ref &&
+      last.size === run.size &&
+      last.hScale === run.hScale &&
+      last.tc === run.tc
+    )
+      last.glyphs.push(glyph);
+    else runs.push({ ...run, glyphs: [glyph] });
+  });
+  if (!runs.length) return;
+  const opacity = o.opacity ?? 1;
+  const ops: PDFOperator[] = [pushGraphicsState()];
+  if (opacity < 1)
+    ops.push(
+      setGraphicsState(
+        page.node.newExtGState('GS', doc.context.obj({ Type: 'ExtGState', ca: opacity, CA: opacity })),
+      ),
+    );
+  // One text object for the line, a font switch per run: it reads as one line.
+  ops.push(setFillingColor(textColor(o)), beginText());
+  for (const run of runs) {
+    const scale = run.hScale / 100;
+    const parts: (PDFHexString | number)[] = [];
+    run.glyphs.forEach((g, i) => {
+      parts.push(g.bytes);
+      const after = run.glyphs[i + 1];
+      // A TJ number n moves the pen by -n/1000 × size × Tz: from this glyph's advance (and Tc) to the next glyph.
+      if (after) parts.push(((g.width * run.size + run.tc - (after.x - g.x) / scale) * 1000) / run.size);
+    });
+    ops.push(
+      setFontAndSize(keyOf(run.key), run.size),
+      setCharacterSpacing(run.tc),
+      setCharacterSqueeze(run.hScale),
+      setTextMatrix(1, 0, 0, 1, run.glyphs[0].x, H - line.baseline),
+      PDFOperator.of(PDFOperatorNames.ShowTextAdjusted, [doc.context.obj(parts)]),
+    );
+  }
+  ops.push(endText(), popGraphicsState());
+  page.pushOperators(...ops);
+}
+
 /** Apply editor objects to a PDF and return the saved bytes (see exportEdits). */
 export async function applyEdits(
   bytes: Uint8Array,
@@ -445,6 +547,26 @@ export async function exportEdits(
     }
     return writers.get(id) as OriginalWriter;
   };
+  const codeFonts = new Map<string, CodeFont>();
+  /** An original font of the page, written again by code (a local edit's kept glyphs). */
+  const codeFont = (ref: NonNullable<TextObject['pdfFont']>): CodeFont => {
+    const id = `code:${ref.objectRef}`;
+    if (!codeFonts.has(id)) {
+      const m = /^(\d+) (\d+) R$/.exec(ref.objectRef ?? '');
+      const pdfRef = m ? PDFRef.of(Number(m[1]), Number(m[2])) : null;
+      const dict = pdfRef ? doc.context.lookup(pdfRef) : undefined;
+      if (!pdfRef || !(dict instanceof PDFDict))
+        throw new PdfOpError('UNSUPPORTED', 'pdf.originalFontUnusable');
+      const d = readFontDescriptor(dict, ref.resourceName, pdfRef);
+      const digits = d.bytesPerCode * 2;
+      codeFonts.set(id, {
+        ref: pdfRef,
+        encode: (code) => PDFHexString.of(code.toString(16).padStart(digits, '0')),
+        width: (code) => glyphWidth(d, code),
+      });
+    }
+    return codeFonts.get(id)!;
+  };
   /** The face a text is written in when it is not the PDF's own font: a standard font or an embedded one. */
   const standInFont = async (o: TextObject): Promise<WriterFont> => {
     if (!o.embeddedFont) {
@@ -484,7 +606,7 @@ export async function exportEdits(
     return mixesPdfFont(o) ? mixedWriter(ownFontsOf(o), standIn) : standIn;
   };
   const keys = new Map<PDFPage, Map<PDFRef, PDFName>>();
-  const fontKey = (page: PDFPage, font: WriterFont) => {
+  const fontKey = (page: PDFPage, font: { ref: PDFRef }) => {
     if (!keys.has(page)) keys.set(page, new Map());
     const map = keys.get(page)!;
     if (!map.has(font.ref)) map.set(font.ref, page.node.newFontDictionary('F', font.ref));
@@ -509,8 +631,14 @@ export async function exportEdits(
     }
   }
 
-  // Lifted paragraphs whose original glyphs come out of the page content, by page and cover id.
+  // Lifted paragraphs whose original glyphs come out of the page content, by page and cover id. A paragraph
+  // edited inside one line (local-edit.ts) loses only that line's glyphs from the first change on; one whose text
+  // is as it was loses none and is not drawn: the page keeps its original glyphs.
   const planned = new Map<number, Map<string, { text: string; target: RemovalTarget }>>();
+  const locals = new Map<string, LocalLayout>();
+  /** Covers of local edits: where they hide the original when its glyphs cannot be removed (cutBox). */
+  const cuts = new Map<string, Box[]>();
+  const removed = new Set<string>();
   for (const o of objects) {
     const cover = o.type === 'text' && o.coverId ? objects.find((c) => c.id === o.coverId) : undefined;
     if (
@@ -520,10 +648,34 @@ export async function exportEdits(
       !o.removal.target
     )
       continue;
+    let target = o.removal.target;
+    if (o.source) {
+      const font = await textFont(o);
+      const local = localLayout(o, (ch) => font.width(ch) * o.size);
+      if (local) {
+        locals.set(o.id, local);
+        // Each changed line comes out whole and is written again in reading order (writeLine).
+        const lines = local.edits.map((e) => {
+          const src = o.source!.lines[e.line];
+          const x = src.xs[src.glyphs.findIndex(Boolean)];
+          return { x, baseline: src.baseline, w: src.end - x, cut: true };
+        });
+        // Unchanged: nothing is removed or written, and no cover is drawn.
+        if (!lines.length) {
+          removed.add(cover.id);
+          continue;
+        }
+        // If the page content cannot be rewritten after all, a cover hides only the changed lines.
+        cuts.set(
+          cover.id,
+          lines.map((l) => ({ x: l.x, y: l.baseline - o.size, w: l.w + o.size * 0.05, h: o.size * 1.3 })),
+        );
+        target = { ...target, lines };
+      }
+    }
     if (!planned.has(cover.page)) planned.set(cover.page, new Map());
-    planned.get(cover.page)!.set(cover.id, { text: o.id, target: o.removal.target });
+    planned.get(cover.page)!.set(cover.id, { text: o.id, target });
   }
-  const removed = new Set<string>();
   const kept: EditExport['kept'] = [];
 
   // The bidi algorithm is loaded only when some text is right-to-left.
@@ -560,12 +712,25 @@ export async function exportEdits(
         rotateAbout(page, o.x + o.w / 2, H - (o.y + o.h / 2), rotation);
       }
       switch (o.type) {
-        case 'text':
-          if (o.text.trim()) {
-            const font = await textFont(o);
-            writeText(doc, page, o, H, font, (f) => fontKey(page, f), bidi);
-          }
+        case 'text': {
+          if (!o.text.trim()) break;
+          const font = await textFont(o);
+          const local = locals.get(o.id);
+          if (!local) writeText(doc, page, o, H, font, (f) => fontKey(page, f), bidi);
+          else
+            for (const e of local.edits)
+              writeLine(
+                doc,
+                page,
+                o,
+                H,
+                font,
+                (f) => fontKey(page, f),
+                local.lines[e.line],
+                (i) => codeFont(o.source!.fonts[i].ref),
+              );
           break;
+        }
         case 'image': {
           let img = images.get(o.bytes);
           if (!img) {
@@ -653,7 +818,15 @@ export async function exportEdits(
         case 'whiteout':
           // The original under a removed paragraph's cover is gone: the page shows through instead.
           if (removed.has(o.id)) break;
-          page.drawRectangle({ x: o.x, y: H - (o.y + o.h), width: o.w, height: o.h, color: color(o.color) });
+          // A local edit's cover hides only the glyphs it replaces (cutBoxes), never the rest of the paragraph.
+          for (const b of cuts.get(o.id) ?? [o])
+            page.drawRectangle({
+              x: b.x,
+              y: H - (b.y + b.h),
+              width: b.w,
+              height: b.h,
+              color: color(o.color),
+            });
           break;
         case 'highlight':
           page.drawRectangle({

@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { applyEdits } from '@/lib/pdf/edit';
 import { LINE_HEIGHT, TEXT_PADDING, type EmbeddedFont, type TextObject } from '@/lib/pdf/editor-model';
 import { streamBytes } from '@/lib/pdf/pdf-fonts';
+import { pathKey, scanPageText } from '@/lib/pdf/pdf-fonts';
 import { scanPage } from '@/lib/pdf/scan-page';
 import {
   loadFixtures,
@@ -163,8 +164,8 @@ interface Case {
 }
 
 /** Every upright left-to-right paragraph offered for editing, with the fixture's style table entry. */
-/** Texts in one font: split-first-letter mixes two subsets on one line and has its own test. */
-const oneFont = (c: Case) => c.fixture.name !== 'split-first-letter';
+/** Texts in one font, one style: split-first-letter and invoice-local mix them on a line and have their own tests. */
+const oneFont = (c: Case) => c.fixture.name !== 'split-first-letter' && c.fixture.name !== 'invoice-local';
 
 async function cases(filter: (c: Case) => boolean = oneFont): Promise<Case[]> {
   const out: Case[] = [];
@@ -355,12 +356,15 @@ describe('the owner’s "Facture" bug: a bold sans subset flagged Serif', () => 
       const known = new Set(
         (await inspectPdf(fixture.bytes, pageIndex + 1)).map((i) => `${i.str}@${i.origin.join(',')}`),
       );
-      const added = (await inspectPdf(out, pageIndex + 1)).filter(
-        (i) =>
-          i.str.trim() &&
-          !known.has(`${i.str}@${i.origin.join(',')}`) &&
-          Math.abs(i.origin[1] - expected.origin[1]) < 0.5,
-      );
+      // Left to right: the original "Facture" glyphs stay in the page content (moved), the new text follows them there.
+      const added = (await inspectPdf(out, pageIndex + 1))
+        .filter(
+          (i) =>
+            i.str.trim() &&
+            !known.has(`${i.str}@${i.origin.join(',')}`) &&
+            Math.abs(i.origin[1] - expected.origin[1]) < 0.5,
+        )
+        .sort((a, b) => a.origin[0] - b.origin[0]);
       expect(
         added
           .map((i) => i.str)
@@ -433,4 +437,130 @@ describe('the owner’s invoice: a first letter in another subset of the same fo
     const box: Box = [run.x * 2, run.y * 2, run.w * 2, run.h * 2];
     expect(changedPixels(before, after, 60, box) / (box[2] * box[3])).toBeLessThan(0.01);
   }, 120_000);
+});
+
+describe('editing one field of the owner’s invoice changes nothing else on the page', () => {
+  /** Every glyph drawn on the page: its text and origin (user space, 0.01 pt). */
+  async function glyphs(bytes: Uint8Array) {
+    const scan = scanPageText((await PDFDocument.load(bytes)).getPage(0));
+    return scan.shows.flatMap((s) => {
+      const d = s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined;
+      const text = new Map([...(d?.fromUnicode ?? [])].map(([u, c]) => [c, u]));
+      return (s.glyphs ?? []).map((g) => `${text.get(g.code) ?? g.code}@${g.x.toFixed(2)},${g.y.toFixed(2)}`);
+    });
+  }
+  async function invoice(bytes?: Uint8Array) {
+    const fixture = fixtures.find((f) => f.name === 'invoice-local')!;
+    const { runs, width } = await detect(bytes ?? fixture.bytes, 0);
+    return { fixture, runs, width, run: runs.find((r) => r.text.startsWith('N '))! };
+  }
+  /** Edit the header block's text, export, and render the page before and after at 2×. */
+  async function edit(text: (before: string) => string) {
+    const { fixture, run, runs, width } = await invoice();
+    const { cover, text: lifted } = lift(run, runs, width, 0);
+    expect(lifted.source, 'glyph positions matched').toBeDefined();
+    const edited = normalizeObject({ ...lifted, text: text(lifted.text) }) as TextObject;
+    const out = await applyEdits(fixture.bytes, [cover, edited]);
+    const [before, after] = [await renderPage(fixture.bytes, 1, 2), await renderPage(out, 1, 2)];
+    return { fixture, run, out, before, after };
+  }
+  const y = (g: string) => Number(g.split(',')[1]);
+
+  it('reads the header as drawn: the raised ° apart, the gap before ":" not a space', async () => {
+    const { run, runs } = await invoice();
+    expect(run.lines.map((l) => l.text)).toEqual(['N Facture: 0198', 'DATE : 12 Mars 2026']);
+    expect(run.glyphLines?.lines.length).toBe(2);
+    expect(runs.find((r) => r.text.startsWith('Tel'))?.text).toMatch(/^Tel ?: \+21658912279$/);
+  });
+
+  it('A: changing 0198 to 0199 rewrites only that digit; every other glyph and pixel stays', async () => {
+    const { fixture, run, out, before, after } = await edit((t) => t.replace('0198', '0199'));
+    const [was, now] = [await glyphs(fixture.bytes), await glyphs(out)];
+    const gone = was.filter((g) => !now.includes(g));
+    const added = now.filter((g) => !was.includes(g));
+    expect(gone.map((g) => g.split('@')[0])).toEqual(['8']);
+    expect(added.map((g) => g.split('@')[0])).toEqual(['9']);
+    expect(added[0].split('@')[1]).toBe(gone[0].split('@')[1]);
+    // Pixels: nothing changes outside the digit's box (the DATE line, "°", Tel and the logo included).
+    const line = run.lines[0];
+    const digit: Box = [(line.x + line.w - 9) * 2, (line.baseline - 12) * 2, 12 * 2, 16 * 2];
+    expect(diffOutside(before, after, digit)).toBe(0);
+    expect(changedPixels(before, after, 60, digit)).toBeGreaterThan(0);
+  });
+
+  it('A2: two fields of the block in one edit (0198 → 0199, 12 → 13): only those two digits change', async () => {
+    const { fixture, out } = await edit((t) => t.replace('0198', '0199').replace('12 Mars', '13 Mars'));
+    const [was, now] = [await glyphs(fixture.bytes), await glyphs(out)];
+    expect(was.filter((g) => !now.includes(g)).map((g) => g.split('@')[0])).toEqual(['8', '2']);
+    expect(now.filter((g) => !was.includes(g)).map((g) => g.split('@')[0])).toEqual(['9', '3']);
+  });
+
+  it('B: editing the DATE line three times never duplicates or leaves a glyph', async () => {
+    let { fixture } = await invoice();
+    let bytes = fixture.bytes;
+    for (const [from, to] of [
+      ['12', '13'],
+      ['13', '14'],
+      ['Mars', 'Avril'],
+    ]) {
+      const { run, runs, width } = await invoice(bytes);
+      expect(run.text).toContain(`DATE : ${from === 'Mars' ? '14 Mars' : from}`);
+      const { cover, text } = lift(run, runs, width, 0);
+      expect(text.source).toBeDefined();
+      bytes = await applyEdits(bytes, [
+        cover,
+        normalizeObject({ ...text, text: text.text.replace(from, to) }),
+      ]);
+    }
+    // The page read top to bottom, left to right.
+    const items = (await inspectPdf(bytes, 1)).sort(
+      (a, b) => b.origin[1] - a.origin[1] || a.origin[0] - b.origin[0],
+    );
+    const date = items
+      .filter((i) => Math.abs(i.origin[1] - 738.5) < 1)
+      .map((i) => i.str)
+      .join('');
+    expect(date.replace(/\s+/g, '')).toBe('DATE:14Avril2026');
+    expect(
+      items
+        .map((i) => i.str)
+        .join('')
+        .match(/D/g),
+    ).toHaveLength(1);
+    expect(items.some((i) => i.str.includes('°'))).toBe(true);
+    fixture = fixtures.find((f) => f.name === 'invoice-local')!;
+    // The Tel line and the first header line never moved through the three saves.
+    const [was, now] = [await glyphs(fixture.bytes), await glyphs(bytes)];
+    expect(now).toEqual(expect.arrayContaining(was.filter((g) => y(g) > 745 || y(g) < 700)));
+  });
+
+  it('C + D: the Tel line, the "°" and the logo stay identical when the date changes', async () => {
+    const { fixture, out, before, after, run } = await edit((t) => t.replace('Mars', 'Avril'));
+    const [was, now] = [await glyphs(fixture.bytes), await glyphs(out)];
+    expect(now).toEqual(expect.arrayContaining(was.filter((g) => y(g) > 745 || y(g) < 700)));
+    const line = run.lines[1];
+    // "Mars 2026" moves right by the extra width of "Avril": only the DATE line from "Mars" on changes.
+    const tail: Box = [(line.x + 50) * 2, (line.baseline - 12) * 2, 120 * 2, 16 * 2];
+    expect(diffOutside(before, after, tail)).toBe(0);
+  });
+
+  it('F: opening and leaving the text as it was writes nothing: the page renders identically', async () => {
+    const { before, after } = await edit((t) => t);
+    expect(diffOutside(before, after, [0, 0, 0, 0])).toBe(0);
+  });
+
+  it('K: a longer number grows right on its own line at the same size; nothing else moves', async () => {
+    const { run, before, after, out } = await edit((t) => t.replace('0198', '0198-2026-A'));
+    const line = run.lines[0];
+    const grown: Box = [(line.x + line.w - 9) * 2, (line.baseline - 12) * 2, 120 * 2, 16 * 2];
+    expect(diffOutside(before, after, grown)).toBe(0);
+    const header = (await inspectPdf(out, 1)).filter((i) => Math.abs(i.origin[1] - 760) < 1);
+    expect(
+      header
+        .map((i) => i.str)
+        .join('')
+        .replace(/\s+/g, ''),
+    ).toBe('NFacture:0198-2026-A');
+    for (const i of header) expect(i.size).toBeCloseTo(12, 2);
+  });
 });

@@ -49,7 +49,10 @@ export function onTarget(t: RemovalTarget, px: number, py: number): boolean {
     y = cy + dx * Math.sin(r) + dy * Math.cos(r);
   }
   const tol = t.size * 0.3;
-  return t.lines.some((l) => Math.abs(y - l.baseline) <= tol && x >= l.x - tol && x <= l.x + l.w + tol);
+  return t.lines.some((l) => {
+    const pad = l.cut ? 0 : tol;
+    return Math.abs(y - l.baseline) <= tol && x >= l.x - pad && x <= l.x + l.w + pad;
+  });
 }
 
 /** Why a show's glyphs cannot be removed, or null. Shared by the export and the editor's prediction. */

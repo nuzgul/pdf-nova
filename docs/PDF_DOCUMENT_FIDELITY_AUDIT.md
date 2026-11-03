@@ -1,0 +1,74 @@
+# PDF document fidelity audit (2026-11-03)
+
+Owner P0: editing one word or number must change nothing else. Reported on his invoice: "DATE" became "DDATE",
+"N°" lost its "°", spacing changed ("Tel : +216…", "E-mail :"), text and other elements moved slightly.
+
+## Reproduction (owner's own invoice, locally only, not committed)
+
+Downloads `numérisation30_edited (3).pdf` → `(4).pdf` (his 08:43 / 08:44 exports), and the same file edited again in
+a local production build (Playwright, Chromium), rendered with pdf.js at 2× and compared pixel by pixel.
+
+| Symptom                | What the file shows                                                                                                                                                                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Moved / resized text   | The header block ("N° Facture: 0198" + "DATE : 12 Mars 2026", one detected paragraph) was rewritten at **11.29 pt instead of 12** and both baselines moved (621.61 → 622.32, 600.11 → 602.09): the lift used overflow Auto, which shrinks a paragraph that measures wider than its box. |
+| "°" left behind / lost | The "°" is a separate, smaller, raised glyph (8 pt, +5 pt): not part of the edited line's text, so the rewrite wrote "N Facture" and the original "°" stayed where it was.                                                                                                              |
+| Spacing changed        | Every rewrite rebuilt each line from a plain string: gaps that were positions, not space glyphs, were dropped ("Tel : " → "Tel:"), and every glyph was re-spaced with font widths ("kamal .benarbia@gmail .com").                                                                       |
+| "DDATE"                | The written text contained two "D" glyphs; detection reads that line as "DATE : 12 Mars 2026" (verified on (3)), so the extra "D" was in the edited text, not produced by detection or export. With the old rewrite any such slip also re-laid out the whole block.                     |
+
+**Shared root cause:** a text edit replaced the **whole paragraph**: all its original glyphs were removed and the
+text was laid out again from a string (wrap, fit, font widths). So editing one character moved, re-spaced, resized or
+dropped everything else in that block.
+
+## Fix: localized edits (src/lib/pdf/local-edit.ts)
+
+- **Detection** (`scan-page.ts`, `text-runs.ts`): every glyph of a line is matched to its character
+  (`alignGlyphs`): its position, its own font resource, code, size, horizontal scaling and advance. Lines that do not
+  match one to one (ligatures, decomposed accents, fonts in forms, direct font dictionaries) are not edited locally.
+- **Layout** (`localLayout`): the new text is cut into the original lines (`splitLines`, several fields of a block can
+  change at once). Unchanged lines: untouched. A changed line: characters before the first change keep their glyph and
+  place; new characters follow (reusing the paragraph's own glyph and pair spacing when it has them, so fonts with
+  several glyphs per letter stay consistent); the rest of the line keeps its glyphs and spacing, moved by the
+  difference in width. A line may grow right up to the next text on its rows or the page margin; beyond that, a
+  restyle, a move or a line break, the paragraph layout is used (now never shrinking: overflow **Wrap** by default).
+- **Export** (`edit.ts`): only the changed lines' original glyphs are removed (`remove-text.ts`, exact `cut` bounds,
+  re-checked against every other glyph), then each changed line is written once, in reading order (`writeLine`):
+  kept characters as their **original codes in their original font, size and scaling** at their original positions
+  (pixel-identical), new characters in the text's font. One text object per line, so search and copy read it as
+  one line. A paragraph opened and left unchanged writes nothing.
+- **Preview** (`ObjectShape`, `PageStage`): draws only what changed, at the same positions; the cover hides only the
+  changed span, so the page's own pixels show everywhere else (the raised "°" included). While typing, the whole
+  paragraph is covered by the text box as before.
+- **After-save check** (`verify-export.ts`): checks the written lines; unchanged text is OK.
+
+## Invariants and how they are checked
+
+| Invariant            | Check                                                                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| No-op fidelity       | exact-export "F": unchanged text → page renders identically (0 changed pixels).                                                        |
+| Unrelated objects    | exact-export "A", "C+D", e2e `editor-fidelity.spec.ts`: 0 changed pixels outside the edited digit (DATE line, "°", Tel line, logo).    |
+| Position / structure | exact-export "A", "A2": the content-stream glyphs before/after differ only by the replaced digits, same codes and positions.           |
+| Repeatability        | exact-export "B": three successive edits and saves of the DATE line; no duplicate or left-behind glyph, other lines' glyphs unchanged. |
+| Longer text          | exact-export "K": "0198" → "0198-2026-A" grows right on its line at 12 pt, nothing else changes.                                       |
+| Typography           | existing fidelity suite (Facture, split-first-letter, tracking) + `local-edit.test.ts` (glyph reuse, pair spacing, line cut).          |
+| Text order           | e2e editor.spec (amount edit reads as one item), lifecycle "I" (reload).                                                               |
+
+Owner's invoice after the fix (kamar→kamal, 0198→0199, 12→13 in one session): changed pixels only on the e-mail line
+from the edited letter on, the "8"→"9" digit, and the date's digit plus "Mars 2026" (shifted by the width difference
+of "2"/"3" in that font); the Tel line, "°", every other line and the logo: identical.
+
+Independent renderer: tests render with pdf.js (the editor's renderer) and verify structure with pdf-lib's content
+stream scan (independent of rendering). PDFium/MuPDF were not added (new dependency needs approval).
+
+## Remaining limitations
+
+- A changed line is written again with the paragraph's fill colour: a glyph of another colour inside that same line
+  takes the paragraph's colour (rare; flagged as mixed style at lift).
+- Lines that cannot be matched glyph by glyph (form XObjects, direct font dictionaries, ligatures) use the paragraph
+  layout (no shrink, but the paragraph is re-laid out).
+- New characters that the paragraph never uses are drawn with the text font's default glyph and widths.
+- Scanned (raster) text editing is not part of this work.
+- Not run: Firefox/Safari, PDFium/MuPDF renderers.
+
+## Deployment
+
+See docs/HANDOFF.md top entry.

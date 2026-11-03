@@ -1,11 +1,19 @@
 import type { PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { TextItem, TextStyle } from 'pdfjs-dist/types/src/display/api';
-import { SPACE_GAP, type RemovalTarget, type TextFill, type TextRemoval } from '@/lib/pdf/editor-model';
+import {
+  SPACE_GAP,
+  type RemovalTarget,
+  type SourceGlyph,
+  type TextFill,
+  type TextRemoval,
+  type TextSource,
+} from '@/lib/pdf/editor-model';
 import { toVisualTopLeft } from '@/lib/pdf/geometry';
 import { fileBytes, PdfTaskError, runPdfTask } from '@/lib/pdf/client';
 import { parseFontName, type ParsedFontName } from '@/lib/pdf/font-names';
 import { reusableGlyphs, type PdfFontDescriptor } from '@/lib/pdf/pdf-fonts';
 import { loadPdfJs, openPdf } from '@/lib/pdf/render';
+import { alignGlyphs, type LineGlyph } from '@/lib/pdf/local-edit';
 import { KEPT, onTarget } from '@/lib/pdf/remove-text';
 import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
 import en from '@/i18n/messages/en/workspaces/editor';
@@ -17,7 +25,11 @@ import { saneMetrics, toParagraphs, type TextParagraph, type TextSegment } from 
  * An editable paragraph of existing page text, in visual page points (top-left origin), with what saving a
  * replacement will do to the original (removed from the page content, or covered).
  */
-export type TextRun = TextParagraph & { removal?: TextRemoval };
+export type TextRun = TextParagraph & {
+  removal?: TextRemoval;
+  /** Per line: where each character starts and where the line ends (see local-edit.ts alignGlyphs). */
+  glyphLines?: { lines: { xs: number[]; end: number; glyphs: SourceGlyph[] }[]; fonts: TextSource['fonts'] };
+};
 
 type PdfJsOps = Awaited<ReturnType<typeof loadPdfJs>>['OPS'];
 
@@ -107,9 +119,71 @@ export async function textRunsFromPage(
   scan: PageScan | null,
   ops: () => Promise<PdfJsOps>,
 ): Promise<TextRun[]> {
+  const glyphs = scan ? pageGlyphs(scan) : [];
   return toParagraphs(await textSegmentsFromPage(page, scan, ops))
     .filter((p) => p.text && p.w > 0)
-    .map((p) => ({ ...p, removal: removalOf(p, scan) }));
+    .map((p) => {
+      const removal = removalOf(p, scan);
+      const glyphLines = scan && removal.method === 'content' ? glyphLinesOf(p, glyphs, scan) : undefined;
+      return { ...p, removal, ...(glyphLines ? { glyphLines } : {}) };
+    });
+}
+
+/** A glyph of the page: where it is, its code and the show (font, size, scaling) that draws it. */
+type PageGlyph = LineGlyph & { y: number; code: number; show: ScannedShow };
+
+/** The page's glyphs that a save can remove and write again, in visual page points, upright only. */
+function pageGlyphs(scan: PageScan): PageGlyph[] {
+  const out: PageGlyph[] = [];
+  for (const s of scan.shows) {
+    if (!s.chars || !s.ends || !s.codes || s.path.length || s.removeIssue) continue;
+    // Written again by reference: only fonts the export can find (an indirect font dictionary).
+    if (!s.font || !s.resource || !scan.fonts[s.font]?.ref) continue;
+    for (let k = 0; k < s.chars.length; k++) {
+      const [ux, uy] = [s.points[2 * k], s.points[2 * k + 1]];
+      const start = toVisualTopLeft(scan.box, ux, uy);
+      const end = toVisualTopLeft(scan.box, s.ends[k], uy);
+      if (Math.abs(end.y - start.y) > 0.01 || end.x < start.x) continue;
+      out.push({ ch: s.chars[k], x: start.x, end: end.x, y: start.y, code: s.codes[k], show: s });
+    }
+  }
+  return out;
+}
+
+/**
+ * Each line's characters matched to the glyphs on it (alignGlyphs) with their own font and code, or undefined when
+ * a line does not match (local-edit.ts then never applies).
+ */
+function glyphLinesOf(p: TextParagraph, glyphs: readonly PageGlyph[], scan: PageScan) {
+  if (p.rotation) return undefined;
+  const tol = p.size * 0.3;
+  const fonts: TextSource['fonts'] = [];
+  const fontOf = (s: ScannedShow) => {
+    const known = fonts.findIndex(
+      (f) => f.ref.descriptorId === s.font && f.size === s.size && f.hScale === s.hScale,
+    );
+    if (known >= 0) return known;
+    const ref = {
+      descriptorId: s.font!,
+      resourceName: s.resource!,
+      objectRef: scan.fonts[s.font!].ref,
+      path: [],
+    };
+    return fonts.push({ ref, size: s.size, hScale: s.hScale }) - 1;
+  };
+  const lines: { xs: number[]; end: number; glyphs: SourceGlyph[] }[] = [];
+  for (const l of p.lines) {
+    const on = glyphs
+      .filter((g) => Math.abs(g.y - l.baseline) <= tol && g.x >= l.x - tol && g.x <= l.x + l.w + tol)
+      .sort((a, b) => a.x - b.x);
+    const matched = alignGlyphs(l.text, on);
+    if (!matched) return undefined;
+    const refs = matched.at.map((k): SourceGlyph =>
+      k < 0 ? null : [fontOf(on[k].show), on[k].code, on[k].end - on[k].x],
+    );
+    lines.push({ xs: matched.xs, end: matched.end, glyphs: refs });
+  }
+  return { lines, fonts };
 }
 
 /**

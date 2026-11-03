@@ -862,6 +862,31 @@ export const SPECS: FixtureSpec[] = [
     })),
   },
   {
+    name: 'invoice-local',
+    covers:
+      'extra: the owner’s invoice — a raised "°", a two-line header block, "Tel" and ": +216…" placed apart with no space glyph, and a logo: editing one field must change nothing else',
+    pages: [
+      {
+        ...A4,
+        image: [420, 640, 90, 45],
+        runs: [
+          { text: 'N', font: 'arialBold0', size: 12, x: 372, y: 760 },
+          { text: '°', font: 'arialBold0', size: 8, x: 380.5, y: 765 },
+          { text: 'Facture: 0198', font: 'arialBold0', size: 12, x: 389.5, y: 760 },
+          { text: 'DATE : 12 Mars 2026', font: 'arialBold0', size: 12, x: 372, y: 738.5 },
+          { text: 'Tel', font: 'arialTT', size: 12, x: 76, y: 600 },
+          {
+            text: ': +21658912279',
+            font: 'arialTT',
+            size: 12,
+            x: 76 + measure('arialTT', 'Tel', 12) + 2,
+            y: 600,
+          },
+        ],
+      },
+    ],
+  },
+  {
     name: 'split-first-letter',
     covers:
       'extra: the owner’s invoice — "M" in one Arial Bold subset, "aintenance Site Web" in another, on one line',

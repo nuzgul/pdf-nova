@@ -23,7 +23,7 @@ import {
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
-import { fittedText, textMeasure } from './fonts';
+import { fittedText, localLayoutOf, textMeasure } from './fonts';
 import type { EditorMessages } from './messages';
 
 /** What the check needs of a pdf.js document: a real PDFDocumentProxy satisfies it. */
@@ -142,6 +142,15 @@ function fontName(page: PDFPageProxy, id: string): Promise<string | undefined> {
 
 /** Where each wrapped line of a text object starts, as the export lays it out (see edit.ts writeText). */
 function expectedLines(o: TextObject): Line[] {
+  // Edited inside its lines (local-edit.ts): each changed line was written whole, in reading order, at its glyph
+  // positions; the other lines are the page's own glyphs, untouched.
+  const local = localLayoutOf(o);
+  if (local)
+    return local.edits.flatMap((e) => {
+      const line = local.lines[e.line];
+      const first = line.text.search(/\S/);
+      return first < 0 ? [] : [{ index: e.line, text: line.text, x: line.xs[first], y: line.baseline }];
+    });
   const measure = textMeasure(o);
   const lines = wrapText(o.text, o.w, o.size, measure);
   const ends = o.align === 'justify' ? paragraphEnds(o.text, o.w, o.size, measure) : [];
@@ -246,6 +255,8 @@ async function checkObject(
 ): Promise<TextCheck> {
   const { t } = words;
   const result: TextCheck = { id: set.id, page: set.page, status: 'ok', ok: true, problems: [], notes: [] };
+  // Unchanged (local-edit.ts): nothing was written; the page keeps its own glyphs.
+  if (localLayoutOf(set)?.edits.length === 0) return result;
   let lines: Line[];
   // The text as written: at the size its overflow mode fits it to.
   let o = set;

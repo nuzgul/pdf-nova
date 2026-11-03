@@ -87,13 +87,11 @@ test('typing new characters into "Facture" keeps its own glyphs and a sans stand
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.fonts.ready);
 
-  // "Facture" in pdf.js's face for the embedded font, " 2Y" in a sans stand-in.
+  // Only " 2Y" is drawn, in a sans stand-in: "Facture" is the page's own glyphs, untouched (local-edit.ts).
   const pieces = surface.locator('g[data-object-id] tspan');
-  await expect(pieces).toHaveCount(2);
-  await expect(pieces.nth(0)).toHaveText('Facture');
-  await expect(pieces.nth(0)).toHaveAttribute('font-family', /^"nova-g_[^"]+", /);
-  await expect(pieces.nth(1)).toHaveText(' 2Y');
-  const standIn = (await pieces.nth(1).getAttribute('font-family')) ?? '';
+  await expect(pieces).toHaveCount(1);
+  await expect(pieces.nth(0)).toHaveText(' 2Y');
+  const standIn = (await pieces.nth(0).getAttribute('font-family')) ?? '';
   expect(standIn).not.toMatch(/times|serif"|, serif$/i);
   expect(standIn).toMatch(/sans-serif$/);
 
@@ -142,8 +140,9 @@ test('opening a text for editing keeps its own glyphs where pdf.js maps Unicode 
   await surface.click({ position: { x: 5, y: 5 } });
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.fonts.ready);
+  // The added " tt" (alone when the line's glyphs were matched, local-edit.ts; else the whole line).
   const text = surface.locator('g[data-object-id] text');
-  await expect(text).toHaveText('Calibri Light Identity-H tt');
+  await expect(text).toHaveText(/ tt$/);
   expect(await text.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?nova-g_\w+"?, /);
   const after = await shot(page, surface, line);
   expect(similarity(before, after)).toBeGreaterThan(0.9);
@@ -178,9 +177,9 @@ test('a first letter in another subset is edited with its word and keeps its own
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.fonts.ready);
 
-  // Each "M" in the face of its own subset, the rest in the other subset's face.
+  // Only the added " Mai" is drawn: its "M" in the face of the "M" subset, the rest in the other subset's face.
   const pieces = surface.locator('g[data-object-id] tspan');
-  await expect(pieces).toHaveText(['M', 'aintenance Site Web ', 'M', 'ai']);
+  await expect(pieces).toHaveText([' ', 'M', 'ai']);
   const families = await pieces.evaluateAll((els) => els.map((el) => el.getAttribute('font-family') ?? ''));
   expect(families.every((f) => /^"nova-g_[^"]+", /.test(f))).toBe(true);
   expect(families[0]).toBe(families[2]);

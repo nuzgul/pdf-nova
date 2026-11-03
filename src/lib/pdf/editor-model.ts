@@ -28,6 +28,28 @@ export interface TextFill {
 }
 
 /** Reference to a font resource of the source PDF (see pdf-fonts.ts PdfFontDescriptor). */
+/**
+ * A lifted paragraph as it was on the page: its text (lines joined with spaces), each line's baseline, where each
+ * character starts and where the line's last glyph ends (visual page points), and the style it was lifted with
+ * (local-edit.ts styleKey). Present only when every line's glyphs were matched to its text.
+ */
+export interface TextSource {
+  text: string;
+  /** Per line, per character: where it starts and the original glyph ([font index, code], null for a gap). */
+  lines: { text: string; baseline: number; xs: number[]; end: number; glyphs: SourceGlyph[] }[];
+  /** The fonts of those glyphs, as drawn (effective size, horizontal scaling). */
+  fonts: { ref: PdfFontRef; size: number; hScale: number }[];
+  style: string;
+  /** How far right an edited line may grow (the next text on its rows, or the page margin), visual x. */
+  limit: number;
+}
+
+/**
+ * An original glyph: [index into TextSource.fonts, character code, advance in visual points (Tc and Tz included)];
+ * null for a space that is only a gap.
+ */
+export type SourceGlyph = readonly [number, number, number] | null;
+
 export interface PdfFontRef {
   /** Key of the descriptor in the document's font registry. */
   descriptorId: string;
@@ -120,7 +142,8 @@ export function ownGlyphPieces(
 export interface RemovalTarget extends Box {
   rotation?: number;
   size: number;
-  lines: { x: number; baseline: number; w: number }[];
+  /** `cut`: exactly the glyphs whose centre is in [x, x + w] (a local edit keeps the glyphs around them). */
+  lines: { x: number; baseline: number; w: number; cut?: boolean }[];
 }
 
 /** What happens to the original text a replacement stands for when the PDF is saved. */
@@ -190,6 +213,8 @@ export interface TextObject extends Base, Box {
    * lacks are written with these before any stand-in face (see ownFonts).
    */
   otherFonts?: PdfFontRef[];
+  /** The original paragraph glyph by glyph, for edits that keep untouched glyphs in place (local-edit.ts). */
+  source?: TextSource;
   fontStatus?: FontStatus;
   /** Font name shown to the user ("Arial Bold", or the closest available font). */
   fontLabel?: string;

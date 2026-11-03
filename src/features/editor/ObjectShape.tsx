@@ -9,11 +9,13 @@ import {
   paragraphEnds,
   TEXT_PADDING,
   wrapText,
+  type Box,
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
 import { rtlLine } from '@/lib/pdf/bidi';
-import { fittedText, textCss, textMeasure, textPieces } from './fonts';
+import type { LocalLayout } from '@/lib/pdf/local-edit';
+import { fittedText, localLayoutOf, textCss, textMeasure, textPieces } from './fonts';
 
 function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: number; h: number }) {
   const url = useMemo(
@@ -24,7 +26,68 @@ function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: 
   return <image href={url} x={0} y={0} width={w} height={h} preserveAspectRatio="none" />;
 }
 
+/** The rewritten part of one changed line, glyph by glyph where the export writes it. */
+function LocalLine({
+  o,
+  line,
+  from,
+  to,
+}: {
+  o: TextObject;
+  line: LocalLayout['lines'][number];
+  from: number;
+  to: number;
+}) {
+  const text = line.text.slice(from, to);
+  const pieces = textPieces(o, text) ?? [{ text, fontFamily: undefined }];
+  // Each piece's first character in the line (its glyph positions start there).
+  const starts = pieces.map((_, j) => from + pieces.slice(0, j).reduce((n, p) => n + p.text.length, 0));
+  return (
+    <text y={line.baseline - o.y} xmlSpace="preserve">
+      {pieces.map((p, j) => {
+        const xs = line.xs.slice(starts[j], starts[j] + p.text.length).map((x) => x - o.x);
+        return (
+          <tspan key={j} x={xs.join(' ')} fontFamily={p.fontFamily}>
+            {p.text}
+          </tspan>
+        );
+      })}
+    </text>
+  );
+}
+
+/**
+ * A text edited inside its original lines, as the export writes it (local-edit.ts): only the rewritten part of each
+ * changed line; everything else is the page's own glyphs (its cover is cut to the same spans).
+ */
+function LocalLines({ o, layout }: { o: TextObject; layout: LocalLayout }) {
+  if (!layout.edits.length) return null;
+  const { fontFamily, fontWeight, fontStyle, fontSynthesis } = textCss(o);
+  return (
+    <g
+      fill={o.color}
+      fontFamily={fontFamily}
+      fontSize={o.size}
+      fontWeight={fontWeight}
+      fontStyle={fontStyle}
+      style={fontSynthesis ? { fontSynthesis } : undefined}
+    >
+      {layout.edits.map((e) => (
+        <LocalLine
+          key={e.line}
+          o={o}
+          line={layout.lines[e.line]}
+          from={e.from}
+          to={layout.lines[e.line].text.length}
+        />
+      ))}
+    </g>
+  );
+}
+
 function TextLines({ o: set }: { o: TextObject }) {
+  const local = localLayoutOf(set);
+  if (local) return <LocalLines o={set} layout={local} />;
   // Drawn at the size (and scale) its overflow mode fits it to, exactly as the export writes it.
   const o = fittedText(set);
   const measure = textMeasure(o);
@@ -94,7 +157,16 @@ function TextLines({ o: set }: { o: TextObject }) {
  * Draws one editor object in page points (the parent <svg> viewBox is the
  * page), mirroring what applyEdits() writes into the PDF.
  */
-export function ObjectShape({ o, hideText = false }: { o: EditorObject; hideText?: boolean }) {
+export function ObjectShape({
+  o,
+  hideText = false,
+  cut,
+}: {
+  o: EditorObject;
+  hideText?: boolean;
+  /** A whiteout covering a locally edited paragraph: the spans it really hides (local-edit.ts cutBoxes). */
+  cut?: Box[];
+}) {
   switch (o.type) {
     case 'line': {
       const angle = Math.atan2(o.y2 - o.y1, o.x2 - o.x1);
@@ -171,7 +243,11 @@ export function ObjectShape({ o, hideText = false }: { o: EditorObject; hideText
       break;
     }
     case 'whiteout':
-      body = <rect width={w} height={h} fill={o.color} />;
+      body = cut ? (
+        cut.map((b, i) => <rect key={i} x={b.x - x} y={b.y - y} width={b.w} height={b.h} fill={o.color} />)
+      ) : (
+        <rect width={w} height={h} fill={o.color} />
+      );
       break;
     case 'highlight':
       body = (
