@@ -1,5 +1,24 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-03 16:40 (Paris): EDIT TEXT — MIXED WEIGHTS ON ONE LINE KEPT — LIVE (`5c83ca5`, tag `deploy-20261103-153759`)
+
+Owner report (CV screenshots): editing "Location: Tunisia" (bold label, regular value) gave "LLocation: Tunisia",
+all bold (same for "Availability:"). Causes: Calibri's "ti" ligature broke the glyph-by-glyph match, so the line fell
+back to a paragraph rewrite in the label's font; the narrow space between the fonts was dropped; new characters
+took the text's first font; the typing box/preview drew the whole line in one font. Fix (details:
+docs/PDF_DOCUMENT_FIDELITY_AUDIT.md "Mixed weights"): ligatures and blanks matched; new characters take the font
+of the text they land in (standard face of that weight when the subset lacks a letter); the changed line is one
+text object; preview and typing view draw each character in its source font/weight (page glyphs stay visible
+while typing, the text box's own text is invisible).
+Tests: units 1269 (fixture `cv-mixed-weight`: value replaced/longer/missing letters, label edited); editor e2e 44
+locally incl. new CV test (weight 400 while typing and after, 0 changed pixels outside the value); live 12/12
+(editor-fidelity, facture, lifecycle, exact-font; 2 needed one retry, pdf.js slow on first load).
+Backups `*before-edit-text-mixed-weight-20261103-153759*`. The owner's CV PDF is not on this machine (tested on a fixture).
+Limit: while typing on a mixed-weight line the caret follows the text box's font and can sit slightly off.
+
+**When the owner says proceed:** owner retries his CV live (edit "Tunisia", a label, "Yes, I am available").
+Next candidates: per-glyph colour for mixed lines; Save As (File System Access); scanned/raster text editing.
+
 ## ▶ 2026-11-03 11:20 (Paris): EDIT TEXT — LOCALIZED EDITS (ONLY THE EDITED CHARACTERS CHANGE) — LIVE (`667f450`, tag `deploy-20261103-101356`)
 
 Owner P0 ("pixel-accurate editing, zero unintended movement", screenshots: "N° Facture"/"DDATE", "Tel : +216").

@@ -2386,3 +2386,10 @@ Screenshots: "NFacture: 0198 / DDATE : 12 Mars 2026" after edit vs the original;
 spacing changing. Asked: only the edited content may change (positions, spacing, fonts, images), localized
 content-stream edits, pixel-diff regression tests A–K, docs/PDF_DOCUMENT_FIDELITY_AUDIT.md, deploy and live check.
 Done in `667f450`; see docs/HANDOFF.md top.
+
+## 2026-11-03 — "still there is rom to improve , like this case when edit word with the other next to have different wiegth , it takes same wieght and ruin the original style fix it" + 2 screenshots
+
+Screenshots: CV lines "Location: Tunisia" / "Availability: Yes, I'…" (bold label, regular value) before, and after
+editing: "LLocation: Tunisia" / "AAvailability: Yes, I'm" all bold. Earlier the same day: "do cleaup for leftors"
+and "Yes, delete it" (helper branch removed). Done in `5c83ca5`, live `deploy-20261103-153759`; see docs/HANDOFF.md top.
+
