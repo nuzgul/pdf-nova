@@ -27,7 +27,7 @@ import {
 import { FONT_REGISTRY, libraryFontUrl } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
 import { textMeasure } from './fonts';
-import { liftRun, normalizeObject } from './lift';
+import { liftRun, normalizeObject, sourceChoices } from './lift';
 import { textRunsFromPage, type TextRun } from './text-runs';
 
 type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
@@ -91,6 +91,7 @@ function lift(run: TextRun, runs: TextRun[], width: number, pageIndex: number) {
     face: face(choice),
     pageRuns: runs,
     pageWidth: width,
+    sourceFaces: sourceChoices(run).map((c) => (c ? face(c) : undefined)),
   });
 }
 

@@ -13,7 +13,7 @@ import {
   type WhiteoutObject,
 } from '@/lib/pdf/editor-model';
 import en from '@/i18n/messages/en/workspaces/editor';
-import { fontState, type FontChoice } from './font-resolver';
+import { fontState, resolveFont, type FontChoice } from './font-resolver';
 import { textMeasure } from './fonts';
 import { styleKey } from '@/lib/pdf/local-edit';
 import type { TextRun } from './text-runs';
@@ -74,6 +74,28 @@ export interface LiftOptions {
   /** Other text on the page and the page width: a single left-aligned line may grow up to them. */
   pageRuns?: readonly TextRun[];
   pageWidth?: number;
+  /** Per font of the run's glyph lines: its look-alike face once loaded (sourceChoices). */
+  sourceFaces?: readonly (EmbeddedFont | undefined)[];
+}
+
+/**
+ * The look-alike face of each of a paragraph's fonts in another style than its own (Carlito Bold for the bold
+ * Calibri label of a regular value), null for the others: letters that font's subset lacks are written in it
+ * (local-edit.ts).
+ */
+export function sourceChoices(run: TextRun, uploads?: readonly EmbeddedFont[]): (FontChoice | null)[] {
+  return (run.glyphLines?.fonts ?? []).map((f) =>
+    !!f.bold === !!run.bold && !!f.italic === !!run.italic
+      ? null
+      : resolveFont({
+          sourceFont: f.name ?? run.sourceFont,
+          weight: f.bold ? 700 : 400,
+          italic: !!f.italic,
+          font: run.font,
+          text: run.text,
+          uploads,
+        }),
+  );
 }
 
 /**
@@ -83,7 +105,7 @@ export interface LiftOptions {
  */
 export function liftRun(
   run: TextRun,
-  { ids, page, background, choice, face, pageRuns = [], pageWidth }: LiftOptions,
+  { ids, page, background, choice, face, pageRuns = [], pageWidth, sourceFaces = [] }: LiftOptions,
 ): { cover: WhiteoutObject; text: TextObject } {
   const loaded = choice.source !== 'standard' ? face : undefined;
   const rotation = run.rotation ?? 0;
@@ -162,7 +184,7 @@ export function liftRun(
     text.source = {
       text: run.text,
       lines: run.lines.map((l, i) => ({ text: l.text, baseline: l.baseline, ...run.glyphLines!.lines[i] })),
-      fonts: run.glyphLines.fonts,
+      fonts: run.glyphLines.fonts.map((f, i) => (sourceFaces[i] ? { ...f, standIn: sourceFaces[i] } : f)),
       style: styleKey(text),
       limit: Math.max(limit, run.x + run.w),
     };

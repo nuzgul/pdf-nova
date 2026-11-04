@@ -1,5 +1,18 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-04 (Paris): EDIT TEXT — LETTERS A SUBSET LACKS IN THE FONT'S LOOK-ALIKE (CARLITO BOLD) — LIVE (see tag below)
+
+Owner: "Yes, do it" (the "B" typed in his bold Calibri label was Helvetica-Bold), then "upload latest version".
+Each source font of a paragraph carries its PDF name; fonts in another style than the paragraph's get their library
+look-alike loaded when the page is read (`lift.ts` sourceChoices → `TextSource.fonts[].standIn`); letters their
+subset lacks are measured, previewed and written in it (Carlito Bold for Calibri Bold). Details:
+docs/PDF_DOCUMENT_FIDELITY_AUDIT.md "letters a subset lacks".
+Tests: units 1271; editor e2e 44 (43 + 1 cold-start flake that passes on rerun; editor-paragraphs 12/12 on repeat);
+owner page locally: "B" Carlito-Bold 12 pt in preview and saved PDF, label/value fonts and sizes unchanged.
+
+**When the owner says proceed:** owner retries his CV live. Next candidates: per-glyph colour for mixed lines;
+Save As (File System Access); scanned/raster text editing.
+
 ## ▶ 2026-11-03 17:55 (Paris): EDIT TEXT — EACH CHARACTER AT ITS OWN FONT SIZE AND FACE — LIVE (`565d0b5`, tag `deploy-20261103-164736`)
 
 Owner retest (screenshots "Locatioon: Tunisia" / "AAvailabBility"): "Tunisia" looked ruined and an added "A"

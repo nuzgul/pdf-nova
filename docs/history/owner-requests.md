@@ -2398,3 +2398,7 @@ and "Yes, delete it" (helper branch removed). Done in `5c83ca5`, live `deploy-20
 Screenshots: after editing, "Locatioon: Tunisia" / "AAvailabBility: Yes, I'…" vs the original "Location: Tunisia" /
 "Availability: Yes, I'm c…". Done in `565d0b5`, live `deploy-20261103-164736`; see docs/HANDOFF.md top.
 
+## 2026-11-04 — "Yes, do it" (write letters a bold subset lacks in Carlito Bold instead of Helvetica-Bold), then "upload latest version"
+
+Done and deployed; see docs/HANDOFF.md top.
+

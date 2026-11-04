@@ -114,10 +114,13 @@ export function textPieces(o: TextObject, line: string): { text: string; fontFam
 export function localLayoutOf(o: TextObject) {
   if (!o.source) return null;
   const measure = baseMeasure(o);
-  // A new character takes the size of the text it lands in, and the standard face of its weight when that is not the
-  // text's own (edit.ts).
+  // A new character takes the size of the text it lands in, and the look-alike (or standard) face of its weight when
+  // that is not the text's own (edit.ts).
   return localLayout(o, (ch, face) =>
-    (restyled(o, face) ? measureFor(o.font, face.bold, face.italic) : measure)(ch, face?.size ?? o.size),
+    (restyled(o, face) ? measureFor(o.font, face.bold, face.italic, face.standIn) : measure)(
+      ch,
+      face?.size ?? o.size,
+    ),
   );
 }
 
@@ -125,7 +128,7 @@ export function localLayoutOf(o: TextObject) {
  * The font the preview draws character k of a locally edited line in: the one the export writes it in (edit.ts
  * writeLine). A kept or reused glyph is drawn in its own source font's face, size and weight (a bold 12 pt label
  * stays bold 12 pt next to a regular 11 pt value); a new character in the size of the text it lands in, in the
- * standard face of that text's weight when it is not the text's own.
+ * look-alike (or standard) face of that text's weight when it is not the text's own.
  */
 export function localCharCss(o: TextObject, line: LocalLine, k: number) {
   const glyph = line.glyphs[k];
@@ -141,7 +144,7 @@ export function localCharCss(o: TextObject, line: LocalLine, k: number) {
   const fontSize = face?.size;
   if (restyled(o, face))
     return {
-      fontFamily: CSS_FONT[o.font],
+      fontFamily: face.standIn ? `${fontCss(face.standIn)}, ${CSS_FONT[o.font]}` : CSS_FONT[o.font],
       fontSize: face.size,
       fontWeight: face.bold ? 700 : 400,
       fontStyle: face.italic ? 'italic' : 'normal',

@@ -77,7 +77,7 @@ import { baseName } from '@/lib/utils/format';
 import { unsupportedChars } from './fonts';
 import { libraryFont, uploadedFonts } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
-import { liftRun, normalizeObject as normalize, patchObject } from './lift';
+import { liftRun, sourceChoices, normalizeObject as normalize, patchObject } from './lift';
 import { keptReason, type EditorMessages } from './messages';
 import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
@@ -166,6 +166,26 @@ const SLUG_MODE: Record<string, { mode: Mode; start: Tool }> = {
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 let idSeq = 0;
 const newId = () => `o${Date.now().toString(36)}${(idSeq++).toString(36)}`;
+
+const faceKey = (c: FontChoice) => (c.source === 'library' ? `${c.family}|${c.weight}|${c.italic}` : '');
+const loadFace = async (c: FontChoice) =>
+  c.source === 'upload'
+    ? c.upload
+    : c.source === 'library'
+      ? libraryFont(c.family!, c.weight, c.italic)
+      : undefined;
+/** Load a library face into the page's cache once. */
+function preloadFace(cache: Map<string, EmbeddedFont>, choice: FontChoice) {
+  const key = faceKey(choice);
+  if (!key || cache.has(key)) return;
+  return loadFace(choice)
+    .then((face) => {
+      if (face) cache.set(key, face);
+    })
+    .catch(() => {
+      /* The run then falls back to a standard PDF font, and its status says so. */
+    });
+}
 
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
@@ -510,28 +530,19 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       text: run.text,
       uploads: uploadedFonts(),
     });
-  const faceKey = (c: FontChoice) => (c.source === 'library' ? `${c.family}|${c.weight}|${c.italic}` : '');
-  const loadFace = async (c: FontChoice) =>
-    c.source === 'upload'
-      ? c.upload
-      : c.source === 'library'
-        ? libraryFont(c.family!, c.weight, c.italic)
-        : undefined;
+
+  const sourceChoicesOf = (run: TextRun) => sourceChoices(run, uploadedFonts());
 
   // Load the faces a page's text falls back to as soon as it is read, so a drag can use them at once.
   const faces = useRef(new Map<string, EmbeddedFont>());
+  const preload = (choice: FontChoice) => preloadFace(faces.current, choice);
   useEffect(() => {
     for (const run of pageRuns ?? []) {
-      const choice = choiceFor(run);
-      const key = faceKey(choice);
-      if (!key || faces.current.has(key)) continue;
-      loadFace(choice)
-        .then((face) => face && faces.current.set(key, face))
-        .catch(() => {
-          /* The run then falls back to a standard PDF font, and its status says so. */
-        });
+      void preloadFace(faces.current, choiceFor(run));
+      for (const c of sourceChoicesOf(run)) if (c) void preloadFace(faces.current, c);
     }
   }, [pageRuns]);
+  const loadedFace = (c: FontChoice) => (c.source === 'upload' ? c.upload : faces.current.get(faceKey(c)));
 
   const lift = (run: TextRun, background: string, choice: FontChoice, face?: EmbeddedFont) =>
     liftRun(run, {
@@ -542,6 +553,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       face,
       pageRuns: pageRuns ?? [],
       pageWidth: pageSize?.w,
+      sourceFaces: sourceChoicesOf(run).map((c) => (c ? loadedFace(c) : undefined)),
     });
 
   /** What saving will do to the original of a replaced paragraph (S26), said before it happens. */
@@ -598,6 +610,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   async function onPickRun(run: TextRun, background = '#ffffff') {
     const choice = choiceFor(run);
     const face = faces.current.get(faceKey(choice)) ?? (await loadFace(choice).catch(() => undefined));
+    await Promise.all(sourceChoicesOf(run).map((c) => c && preload(c)));
     leaveText();
     const { cover, text } = lift(run, background, choice, face);
     const added = [cover, text].map(normalize);
@@ -785,12 +798,23 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       const fontCopies = new Map<string, Uint8Array>();
       const payload = final.map((o) => {
         if (o.type === 'image') return { ...o, bytes: o.bytes.slice() };
-        if (o.type === 'text' && o.embeddedFont) {
-          const f = o.embeddedFont;
+        if (o.type !== 'text') return o;
+        const copy = (f: EmbeddedFont) => {
           if (!fontCopies.has(f.id)) fontCopies.set(f.id, f.bytes.slice());
-          return { ...o, embeddedFont: { ...f, bytes: fontCopies.get(f.id)! } };
-        }
-        return o;
+          return { ...f, bytes: fontCopies.get(f.id)! };
+        };
+        return {
+          ...o,
+          ...(o.embeddedFont ? { embeddedFont: copy(o.embeddedFont) } : {}),
+          ...(o.source?.fonts.some((f) => f.standIn)
+            ? {
+                source: {
+                  ...o.source,
+                  fonts: o.source.fonts.map((f) => (f.standIn ? { ...f, standIn: copy(f.standIn) } : f)),
+                },
+              }
+            : {}),
+        };
       });
       const { pdf: out, kept } = final.length
         ? await runPdfTaskWithProgress('edit', [bytes, payload], (done, total) =>

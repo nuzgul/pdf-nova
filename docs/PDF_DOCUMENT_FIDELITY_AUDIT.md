@@ -96,14 +96,25 @@ the size (and scaling) of the text it lands in, in the export too. Fixture `cv-m
 sizes; tests cover his edits ("Locatioon", "AAvailabBility": label bold 12 pt, value regular 11.04 pt) and the
 e2e checks the preview's face, weight and size per character.
 
+### Follow-up: letters a subset lacks, in the font's look-alike (2026-11-04)
+
+Owner approved: the "B" added to "Availability" was Helvetica-Bold. Each source font now carries its PDF name; when a
+paragraph is read, the editor resolves and loads the library look-alike of every font in another style than the
+paragraph's (`lift.ts` sourceChoices, the same resolver as for whole texts: Calibri Bold → Carlito Bold) and attaches
+it to that font (`TextSource.fonts[].standIn`). A letter that font's subset lacks is measured, previewed and written
+in it (`local-edit.ts` Face.standIn, `edit.ts`, `fonts.ts`); its bytes are copied for the export worker like the
+text's own face. Checks: CV fixture cases assert no Helvetica/Arial item; owner page locally: the "B" is
+Carlito-Bold 12 pt in the saved PDF and in the preview.
+
 ## Remaining limitations
 
 - A changed line is written again with the paragraph's fill colour: a glyph of another colour inside that same line
   takes the paragraph's colour (rare; flagged as mixed style at lift).
 - Lines that cannot be matched glyph by glyph (form XObjects, direct font dictionaries) use the paragraph layout (no
   shrink, but the paragraph is re-laid out).
-- A letter the subset of a font lacks (a "B" typed in a bold label whose subset never used "B") is written in a
-  standard face of that weight (Helvetica-Bold for a sans), at the right size, not in a look-alike of the font.
+- A letter the subset of a font lacks (a "B" typed in a bold label whose subset never used "B") is written in the
+  library look-alike of that font and weight (Carlito Bold for Calibri Bold, see below), else a standard face of that
+  weight; a look-alike's own letters are close to, not identical with, the original font's.
 - While typing, the caret follows the text box's own font metrics: on a mixed-weight line it can sit a fraction of
   a character off the drawn glyphs.
 - New characters that the paragraph never uses are drawn with the text font's default glyph and widths.

@@ -6,7 +6,7 @@
  * content, in reading order (search and copy work). Preview and export share this layout. Anything else (moved,
  * restyled, a line break added or removed) goes through the paragraph layout instead.
  */
-import type { SourceGlyph, TextObject, TextSource } from './editor-model';
+import type { EmbeddedFont, SourceGlyph, TextObject, TextSource } from './editor-model';
 
 /** A glyph on a line of the page, in visual page points: its text, where it starts and where its advance ends. */
 export interface LineGlyph {
@@ -108,15 +108,20 @@ export interface LocalLine {
   styles?: (Face | undefined)[];
 }
 
-/** The style of the text a new character lands in: weight, slant, size and horizontal scaling. */
+/** The style of the text a new character lands in: weight, slant, size, horizontal scaling, look-alike face. */
 export interface Face {
   bold: boolean;
   italic: boolean;
   size: number;
   hScale: number;
+  /** The library face that looks like that text's font (TextSource fonts), when loaded. */
+  standIn?: EmbeddedFont;
 }
 
-/** Whether a new character's face is another weight or slant than the text's: it is then set in a standard face. */
+/**
+ * Whether a new character's face is another weight or slant than the text's: it is then set in that text's
+ * look-alike face, else in a standard face of that weight.
+ */
 export const restyled = (o: Pick<TextObject, 'bold' | 'italic'>, face?: Face): face is Face =>
   !!face && (face.bold !== !!o.bold || face.italic !== !!o.italic);
 
@@ -200,7 +205,7 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
   // New characters take the font of the text they land in (a regular value after a bold label stays regular): in
   // it they reuse the paragraph's own glyph and its distance to the next character when the paragraph has that pair
   // (fonts converted from scans hold several glyphs per letter, and kern), else the font's own code; a character
-  // the font lacks is written in a standard face of the same weight and slant.
+  // the font lacks is written in its look-alike face (or a standard face) of the same weight and slant.
   const own = new Map<string, NonNullable<SourceGlyph>>();
   const pairs = new Map<string, number>();
   for (const l of src.lines)
@@ -236,7 +241,13 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
         !!font.italic !== !!o.italic ||
         Math.abs(font.size - o.size) > 0.01 ||
         font.hScale !== (o.hScale ?? 100))
-        ? { bold: !!font.bold, italic: !!font.italic, size: font.size, hScale: font.hScale }
+        ? {
+            bold: !!font.bold,
+            italic: !!font.italic,
+            size: font.size,
+            hScale: font.hScale,
+            standIn: font.standIn,
+          }
         : undefined;
     const xs = line.xs.slice(0, c);
     const glyphs: (SourceGlyph | undefined)[] = line.glyphs.slice(0, c);

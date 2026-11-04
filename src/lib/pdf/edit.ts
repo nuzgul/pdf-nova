@@ -58,6 +58,7 @@ import {
   wrapText,
   type Box,
   type EditorObject,
+  type EmbeddedFont,
   type FontFamily,
   type RemovalTarget,
   type TextObject,
@@ -604,6 +605,17 @@ export async function exportEdits(
     }
     return writers.get(asset.id)!;
   };
+  /** Width of text in an embedded face, as fonts.ts measures it for the preview. */
+  const parsedFaces = new Map<string, ReturnType<typeof fontkit.create>>();
+  const faceWidth = (asset: EmbeddedFont, text: string, size: number) => {
+    let f = parsedFaces.get(asset.id);
+    if (!f) parsedFaces.set(asset.id, (f = fontkit.create(asset.bytes)));
+    if (!('layout' in f)) return text.length * size * 0.55;
+    return (
+      (f.layout(text, shapingFeatures(f)).glyphs.reduce((w, g) => w + g.advanceWidth, 0) * size) /
+      f.unitsPerEm
+    );
+  };
   /** The text's own font, then the other fonts of its style that can still be written with. */
   const ownFontsOf = (o: TextObject) => [
     ownFont(o.pdfFont!),
@@ -674,6 +686,7 @@ export async function exportEdits(
       const local = localLayout(o, (ch, face) => {
         const size = face?.size ?? o.size;
         if (!restyled(o, face)) return font.width(ch) * size;
+        if (face.standIn) return faceWidth(face.standIn, ch, face.size);
         try {
           return standardTextWidth(standardFontName(o.font, face.bold, face.italic), ch, face.size);
         } catch {
@@ -748,11 +761,15 @@ export async function exportEdits(
           else
             for (const e of local.edits) {
               const line = local.lines[e.line];
+              // Letters in another weight than the text's: that text's look-alike face, else a standard one.
+              const faceKey = (f: Face) => f.standIn?.id ?? standardFontName(o.font, f.bold, f.italic);
               const faces = new Map<string, WriterFont>();
-              for (const f of line.styles ?? []) {
-                const name = restyled(o, f) && standardFontName(o.font, f.bold, f.italic);
-                if (name && !faces.has(name)) faces.set(name, standardWriter(await getFont(name), name));
-              }
+              for (const f of line.styles ?? [])
+                if (restyled(o, f) && !faces.has(faceKey(f)))
+                  faces.set(
+                    faceKey(f),
+                    await standInFont({ ...o, embeddedFont: f.standIn, bold: f.bold, italic: f.italic }),
+                  );
               writeLine(
                 doc,
                 page,
@@ -762,7 +779,7 @@ export async function exportEdits(
                 (f) => fontKey(page, f),
                 line,
                 (i) => codeFont(o.source!.fonts[i].ref),
-                (f) => faces.get(standardFontName(o.font, f.bold, f.italic))!,
+                (f) => faces.get(faceKey(f))!,
               );
             }
           break;

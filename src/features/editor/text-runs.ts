@@ -187,7 +187,9 @@ function glyphLinesOf(
       face: faces.get(s.font!),
     };
     const bold = (d.weight ?? 400) >= 600;
-    return fonts.push({ ref, size: s.size, hScale: s.hScale, bold, italic: !!d.italic }) - 1;
+    return (
+      fonts.push({ ref, size: s.size, hScale: s.hScale, bold, italic: !!d.italic, name: d.baseFont.raw }) - 1
+    );
   };
   const lines: { xs: number[]; end: number; glyphs: SourceGlyph[] }[] = [];
   for (const l of p.lines) {
