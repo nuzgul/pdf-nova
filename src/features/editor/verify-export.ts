@@ -234,7 +234,8 @@ function fresh(found: Found[], before: Found[]): Found[] {
 
 const alnum = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-const untagged = (name: string) => name.replace(/^[A-Z]{6}\+/, '');
+// pdf.js names a Type0 font by its encoding too ("Arial-Identity-H") in one document and not in another.
+const untagged = (name: string) => name.replace(/^[A-Z]{6}\+/, '').replace(/-Identity-[HV]$/, '');
 
 /**
  * The font name the PDF should now show for this object: the name pdf.js gave the original font (not

@@ -201,15 +201,16 @@ test('longer text keeps its size (Wrap) in the preview and the saved PDF; Auto s
   for (const item of written) expect(Math.abs(item.size - 11)).toBeLessThan(0.01);
 });
 
-test('text inside a form object is covered, and the editor says the original stays underneath', async ({
-  page,
-}) => {
-  // drawPage puts the source page in a form XObject: its text cannot be rewritten in place.
+/** A page drawing a stamped caption page (a form XObject, as drawPage writes it) `copies` times, opened in Edit Text. */
+async function openForm(page: Page, copies: number) {
   const source = await PDFDocument.create();
   const font = await source.embedFont(StandardFonts.Helvetica);
   source.addPage([595, 842]).drawText('Stamped form caption', { x: 72, y: 700, size: 14, font });
   const doc = await PDFDocument.create();
-  doc.addPage([595, 842]).drawPage(await doc.embedPage(source.getPage(0)));
+  // Saved first: pages embedded from an unsaved document point at fonts that are never written.
+  const embedded = await doc.embedPage((await PDFDocument.load(await source.save())).getPage(0));
+  const sheet = doc.addPage([595, 842]);
+  for (let i = 0; i < copies; i++) sheet.drawPage(embedded, { y: -i * 200 });
   await page.goto('/edit-pdf');
   const tool = page.getByRole('region', { name: 'Edit PDF Text tool' });
   await tool
@@ -217,14 +218,29 @@ test('text inside a form object is covered, and the editor says the original sta
     .first()
     .setInputFiles({ name: 'form.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) });
   const surface = tool.getByRole('application', { name: 'Page 1 editing surface' });
-  await expect(runs(surface)).toHaveCount(1);
+  await expect(runs(surface)).toHaveCount(copies);
   await runs(surface).first().click();
-  await expect(page.getByRole('status')).toContainText('Covered, original kept underneath');
-  await expect(tool.getByText(/^Covered, original kept underneath\. .*form XObject/)).toBeVisible();
+  return tool;
+}
+
+test('text inside a form object the page draws once is replaced, the original removed', async ({ page }) => {
+  const tool = await openForm(page, 1);
+  await expect(tool.getByText(/the original text is removed from the file/)).toBeVisible();
   await tool.getByLabel('Text', { exact: true }).fill('New caption');
   await page.keyboard.press('Escape');
   const { items } = await save(page, tool);
-  // Honest fallback: the original is still in the file under the cover, the new text on top.
-  expect(items.some((i) => i.str === 'Stamped form caption')).toBe(true);
+  expect(items.some((i) => i.str === 'Stamped form caption')).toBe(false);
   expect(items.some((i) => i.str === 'New caption')).toBe(true);
+});
+
+test('text in one of two copies of a form object is replaced in that copy only', async ({ page }) => {
+  // drawPage names each placement apart: the edited one gets its own copy of the form, the other keeps the original.
+  // (A form drawn twice under one name is covered instead: remove-export.test.ts.)
+  const tool = await openForm(page, 2);
+  await expect(tool.getByText(/the original text is removed from the file/)).toBeVisible();
+  await tool.getByLabel('Text', { exact: true }).fill('New caption');
+  await page.keyboard.press('Escape');
+  const { items } = await save(page, tool);
+  expect(items.filter((i) => i.str === 'Stamped form caption')).toHaveLength(1);
+  expect(items.filter((i) => i.str === 'New caption')).toHaveLength(1);
 });
