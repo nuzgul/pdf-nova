@@ -2407,3 +2407,7 @@ Done and deployed; see docs/HANDOFF.md top.
 Relayed by a side session. Done locally (not deployed): outlines, colours per word, rises, letter spacing, slanted
 text, form XObject text; see docs/HANDOFF.md top and docs/PDF_DOCUMENT_FIDELITY_AUDIT.md "Hard cases".
 
+
+## 2026-11-06 — "add credits  at the bottom of footer : created by Hanoon LABS , make link and the url hanoon-labs.com and ofcors translate to evry language"
+
+Done locally (not deployed); see docs/HANDOFF.md top.

@@ -1,6 +1,14 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-06 (Paris): EDIT TEXT — HARD-CASE STYLES KEPT (OUTLINES, COLOURS PER WORD, RISES, LETTER SPACING, SLANT, FORMS) — LIVE (`4a9bbaa`, tag `deploy-20261106-175439`)
+## ▶ 2026-11-06 (Paris): FOOTER CREDIT "CREATED BY HANOON LABS" (NOT DEPLOYED)
+
+Owner: "add credits at the bottom of footer : created by Hanoon LABS, make link and the url hanoon-labs.com, translate
+to every language". New key `nav.footer.credit` ("Created by {brand}") in all 6 locales; `FooterCredit` in
+`SiteFooter.tsx` renders it with a link to https://hanoon-labs.com, used by the site footer and the homepage footer
+(`.nh-footer-credit`). Checked on the dev server: every locale shows its text and link. Tests: typecheck, lint,
+i18n:check, units 1289. Not run: e2e. **Next:** deploy when the owner asks.
+
+## 2026-11-06 (Paris): EDIT TEXT — HARD-CASE STYLES KEPT (OUTLINES, COLOURS PER WORD, RISES, LETTER SPACING, SLANT, FORMS) — LIVE (`4a9bbaa`, tag `deploy-20261106-175439`)
 
 Owner: "improve more the edit pdf tool, i want it perfect, will preserve the original style no matter what". A probe
 of 17 hard cases (export vs a native reference, 2× pixels) found and fixed: outlined/fill+stroke text written

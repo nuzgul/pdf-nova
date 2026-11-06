@@ -107,6 +107,8 @@ const nav: DeepPartial<Messages['nav']> = {
     rights: '© {year} {brand}. Tutti i diritti riservati.',
     // Core tools run locally in your browser
     localNote: 'Gli strumenti principali funzionano in locale nel tuo browser',
+    // Created by {brand}
+    credit: 'Creato da {brand}',
     // Contact
     contact: 'Contatti',
     // Support

@@ -112,7 +112,22 @@ export async function SiteFooter() {
             {f.localNote}
           </span>
         </div>
+        <FooterCredit text={f.credit} className="text-center text-label-sm text-on-surface-variant" />
       </div>
     </footer>
+  );
+}
+
+/** "Created by Hanoon LABS" — `text` is the translated string with a {brand} placeholder. */
+export function FooterCredit({ text, className }: { text: string; className?: string }) {
+  const [before, after = ''] = text.split('{brand}');
+  return (
+    <p className={className}>
+      {before}
+      <a href="https://hanoon-labs.com" className="font-medium underline-offset-2 hover:underline">
+        Hanoon LABS
+      </a>
+      {after}
+    </p>
   );
 }

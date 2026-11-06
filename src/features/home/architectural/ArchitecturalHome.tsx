@@ -14,6 +14,7 @@ import './home.css';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { websiteMailto } from '@/lib/contact';
 import { LEGAL_LINKS } from '@/config/navigation';
+import { FooterCredit } from '@/components/layout/SiteFooter';
 import { AdSlot } from '@/features/ads/AdSlot';
 
 const featured = new Set([
@@ -338,6 +339,7 @@ export async function ArchitecturalHome() {
               <i /> {h.footer.tagline}
             </span>
           </div>
+          <FooterCredit text={m.nav.footer.credit} className="nh-footer-credit" />
         </div>
       </footer>
     </div>

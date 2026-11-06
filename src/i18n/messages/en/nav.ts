@@ -70,6 +70,8 @@ const nav = {
     /** {year} and {brand} are filled in. */
     rights: '© {year} {brand}. All rights reserved.',
     localNote: 'Core tools run locally in your browser',
+    /** Credit line at the very bottom; {brand} becomes the Hanoon LABS link. */
+    credit: 'Created by {brand}',
     /** Labels before the contact and support e-mail addresses. */
     contact: 'Contact',
     support: 'Support',
