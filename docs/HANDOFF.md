@@ -1,5 +1,31 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-06 (Paris): SEO BLOG — 36 GUIDES × 6 LANGUAGES (216 PAGES) — LIVE (`e180e18`, tag `deploy-20261106-213923`)
+
+Owner master prompt "PDF NOVA: Complete SEO Blog Creation, Publishing & Organic Growth" + "articles gonna be in every
+language". Done: 16 new English guides written from the real tool UIs (delete/rearrange/rotate pages, blank pages,
+PDF too big for email, unlock, repair, crop, can't select text, phone scan, extract images, PDF→PowerPoint,
+Word→PDF, PDF vs Word, fillable forms, annotate); all 36 guides in fr/es/de/it/ar with the localized UI labels; 420
+localized screenshots + 640 px card copies (`scripts/blog-screenshots.mjs`, run against the live site, keeps existing
+files). Blog page grouped by topic with image cards + reading time; article page: breadcrumb, published/updated
+dates, tool button + end CTA box, 3 related guides; BlogPosting JSON-LD with dateModified/articleSection; sitemap
+lastmod; `scripts/articles.mjs` now leaves unchanged articles alone (true modified dates). Topic/tool per slug:
+`src/features/content/blog-topics.ts`. Docs: `docs/blog/WRITING_GUIDE.md`, `CONTENT_PLAN.md` (keyword map, roadmap;
+no paid keyword data — no volumes claimed), `INVENTORY.md` (`node scripts/blog-inventory.mjs`). Fixed: edit/sign guides
+named a "Save & Download" button that no longer exists (now "Download PDF").
+Published: `node scripts/articles.mjs | ssh … docker exec -i … node --input-type=module -` → 188 new/changed, 28
+unchanged. Live checks: 7 sample articles (all languages) 200, 1 H1, self-canonical, 6 hreflang + x-default,
+BlogPosting, no noindex, `lang`/`dir` right (ar rtl); sitemap 216 blog URLs with lastmod; 6 blog lists 36 cards,
+indexable. Tests: units 1477, typecheck, lint, i18n:check; knip only the old `trueSpaces` (editor, not this work);
+local preview desktop + Arabic 375 px (no overflow, no broken images). Not run: e2e, Lighthouse.
+Known gap (old behaviour): right after a deploy, /blog and sitemap.xml serve the build-time copy (no articles,
+noindex) until the first request after 5 minutes regenerates them.
+Owner items: Search Console (DNS TXT at OVH) + Bing Webmaster, then submit sitemap; nothing is verified as indexed.
+
+**When the owner says proceed:** fix the post-deploy empty /blog window; blog→tool click tracking in admin
+analytics; next guides from docs/blog/CONTENT_PLAN.md "Roadmap"; after 4–8 weeks of Search Console data, rewrite
+titles/descriptions with low CTR.
+
 ## ▶ 2026-11-06 (Paris): FOOTER CREDIT "CREATED BY HANOON LABS" — LIVE (`a6fda92`, tag `deploy-20261106-203018`)
 
 Owner: "add credits at the bottom of footer : created by Hanoon LABS, make link and the url hanoon-labs.com, translate
