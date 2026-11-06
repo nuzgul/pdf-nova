@@ -112,16 +112,16 @@ Owner: "improve more the edit pdf tool, i want it perfect, will preserve the ori
 edited 17 hard cases the editor's way and compared each export with a PDF that draws the edited text natively in
 the original style (2× render). Found and fixed:
 
-| Case | Before | Now |
-| --- | --- | --- |
-| Outlined text (Tr 1), fill + stroke (Tr 2, also fake bold) | written filled, outline lost (3,941 px off) | render mode, stroke colour (its own colour space) and line width kept (`TextOutline`), preview stroked too |
-| Two colours on one line ("Total" blue, "due" red) | the whole line took one colour | each source font entry carries its paint (`TextSource.fonts[].paint`); new letters take the paint of the text they land in |
-| Superscript / subscript inside a line (Ts) | lowered onto the baseline | rise kept per glyph (`fonts[].rise`, Ts in the export, tspan y in the preview) |
-| Superscript above the line tolerance ("mc²") | text after it slid onto it | the gap after the changed letters is measured from their last glyph's end (`glyphEnd`); preview cuts follow the glyphs, so the "²" stays visible |
-| Letter-spaced text (Tc) | pdf.js reads "S p a c e d": wrong text | spaces with no glyph and no gap are dropped (`trueSpaces`) |
-| Slanted text (synthetic italic, sheared Tm) | not editable at all | detected (slant ≤ 0.5), size measured across the baseline, written with the same slant, preview slanted, slanted cuts |
-| Text in a form XObject drawn once | covered, original kept underneath | removed from a NEW copy of the form that only this page's (copied) resources point to; the old form is deleted when nothing else draws it. A form drawn twice under one name or nested is still covered (honest label) |
-| Mixed Tz, Type3 font, CTM-scaled text, Tc+Tw | already right | covered by the new test |
+| Case                                                       | Before                                      | Now                                                                                                                                                                                                                    |
+| ---------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Outlined text (Tr 1), fill + stroke (Tr 2, also fake bold) | written filled, outline lost (3,941 px off) | render mode, stroke colour (its own colour space) and line width kept (`TextOutline`), preview stroked too                                                                                                             |
+| Two colours on one line ("Total" blue, "due" red)          | the whole line took one colour              | each source font entry carries its paint (`TextSource.fonts[].paint`); new letters take the paint of the text they land in                                                                                             |
+| Superscript / subscript inside a line (Ts)                 | lowered onto the baseline                   | rise kept per glyph (`fonts[].rise`, Ts in the export, tspan y in the preview)                                                                                                                                         |
+| Superscript above the line tolerance ("mc²")               | text after it slid onto it                  | the gap after the changed letters is measured from their last glyph's end (`glyphEnd`); preview cuts follow the glyphs, so the "²" stays visible                                                                       |
+| Letter-spaced text (Tc)                                    | pdf.js reads "S p a c e d": wrong text      | spaces with no glyph and no gap are dropped (`trueSpaces`)                                                                                                                                                             |
+| Slanted text (synthetic italic, sheared Tm)                | not editable at all                         | detected (slant ≤ 0.5), size measured across the baseline, written with the same slant, preview slanted, slanted cuts                                                                                                  |
+| Text in a form XObject drawn once                          | covered, original kept underneath           | removed from a NEW copy of the form that only this page's (copied) resources point to; the old form is deleted when nothing else draws it. A form drawn twice under one name or nested is still covered (honest label) |
+| Mixed Tz, Type3 font, CTM-scaled text, Tc+Tw               | already right                               | covered by the new test                                                                                                                                                                                                |
 
 The app's after-save check had false alarms on the owner's invoice and CV (pdf.js names a Type0 font
 "…-Identity-H" in one document and not the other; a locally edited line starting in another font/size was compared
