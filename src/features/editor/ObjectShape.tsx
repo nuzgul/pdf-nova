@@ -9,13 +9,23 @@ import {
   paragraphEnds,
   TEXT_PADDING,
   wrapText,
-  type Box,
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
 import { rtlLine } from '@/lib/pdf/bidi';
-import type { LocalLayout } from '@/lib/pdf/local-edit';
-import { fittedText, localCharCss, localLayoutOf, textCss, textMeasure, textPieces } from './fonts';
+import { cutCorners, type CutBox, type LocalLayout } from '@/lib/pdf/local-edit';
+import {
+  fittedText,
+  localCharCss,
+  localCharPaint,
+  localLayoutOf,
+  paintAttrs,
+  slantAt,
+  textCss,
+  textMeasure,
+  textPaint,
+  textPieces,
+} from './fonts';
 
 function ImageFill({ bytes, mime, w, h }: { bytes: Uint8Array; mime: string; w: number; h: number }) {
   const url = useMemo(
@@ -38,17 +48,19 @@ function LocalLine({
   from: number;
   to: number;
 }) {
-  // Neighbouring characters drawn in the same font share a tspan.
-  const pieces: { start: number; end: number; css: ReturnType<typeof localCharCss>; key: string }[] = [];
+  // Neighbouring characters drawn in the same font, paint and rise share a tspan.
+  type Piece = { start: number; end: number; css: ReturnType<typeof localCharCss>; key: string };
+  const pieces: (Piece & ReturnType<typeof localCharPaint>)[] = [];
   for (let k = from; k < to; k++) {
     const css = localCharCss(o, line, k);
-    const key = `${css.fontFamily}|${css.fontSize}|${css.fontWeight}|${css.fontStyle}`;
+    const { paint, rise } = localCharPaint(o, line, k);
+    const key = `${css.fontFamily}|${css.fontSize}|${css.fontWeight}|${css.fontStyle}|${JSON.stringify(paint)}|${rise}`;
     const last = pieces.at(-1);
     if (last?.key === key) last.end = k + 1;
-    else pieces.push({ start: k, end: k + 1, css, key });
+    else pieces.push({ start: k, end: k + 1, css, key, paint, rise });
   }
   return (
-    <text y={line.baseline - o.y} xmlSpace="preserve">
+    <text xmlSpace="preserve" transform={slantAt(o, line.baseline - o.y)}>
       {pieces.map((p) => (
         <tspan
           key={p.start}
@@ -56,10 +68,12 @@ function LocalLine({
             .slice(p.start, p.end)
             .map((x) => x - o.x)
             .join(' ')}
+          y={line.baseline - o.y - p.rise}
           fontFamily={p.css.fontFamily}
           fontSize={p.css.fontSize}
           fontWeight={p.css.fontWeight}
           fontStyle={p.css.fontStyle}
+          {...paintAttrs(p.paint)}
         >
           {line.text.slice(p.start, p.end)}
         </tspan>
@@ -77,7 +91,7 @@ function LocalLines({ o, layout }: { o: TextObject; layout: LocalLayout }) {
   const { fontFamily, fontWeight, fontStyle, fontSynthesis } = textCss(o);
   return (
     <g
-      fill={o.color}
+      {...paintAttrs(textPaint(o))}
       fontFamily={fontFamily}
       fontSize={o.size}
       fontWeight={fontWeight}
@@ -110,7 +124,7 @@ function TextLines({ o: set }: { o: TextObject }) {
   const scale = (o.hScale ?? 100) / 100;
   return (
     <g
-      fill={o.color}
+      {...paintAttrs(textPaint(o))}
       fontFamily={fontFamily}
       fontSize={o.size}
       fontWeight={fontWeight}
@@ -133,6 +147,7 @@ function TextLines({ o: set }: { o: TextObject }) {
             <text
               x={x}
               y={y}
+              transform={slantAt(o, y)}
               direction={rtl ? 'rtl' : undefined}
               textAnchor={rtl ? 'end' : undefined}
               letterSpacing={o.letterSpacing ?? 0}
@@ -177,7 +192,7 @@ export function ObjectShape({
   o: EditorObject;
   hideText?: boolean;
   /** A whiteout covering a locally edited paragraph: the spans it really hides (local-edit.ts cutBoxes). */
-  cut?: Box[];
+  cut?: CutBox[];
 }) {
   switch (o.type) {
     case 'line': {
@@ -256,7 +271,19 @@ export function ObjectShape({
     }
     case 'whiteout':
       body = cut ? (
-        cut.map((b, i) => <rect key={i} x={b.x - x} y={b.y - y} width={b.w} height={b.h} fill={o.color} />)
+        cut.map((b, i) =>
+          b.skew ? (
+            <polygon
+              key={i}
+              points={cutCorners(b)
+                .map(([px, py]) => `${px - x},${py - y}`)
+                .join(' ')}
+              fill={o.color}
+            />
+          ) : (
+            <rect key={i} x={b.x - x} y={b.y - y} width={b.w} height={b.h} fill={o.color} />
+          ),
+        )
       ) : (
         <rect width={w} height={h} fill={o.color} />
       );

@@ -6,7 +6,7 @@ import en from '@/i18n/messages/en/workspaces/editor';
 import { useWorkspaceMessages } from '@/i18n/workspace';
 import { inkBounds, type Box, type EditorObject } from '@/lib/pdf/editor-model';
 import { openPdf } from '@/lib/pdf/render';
-import { cutBoxes } from '@/lib/pdf/local-edit';
+import { cutBoxes, type CutBox } from '@/lib/pdf/local-edit';
 import { fittedText, localLayoutOf, textCss } from './fonts';
 import { ObjectShape } from './ObjectShape';
 import { ic_drag_indicator } from '@/components/icons/paths';
@@ -250,7 +250,7 @@ export function PageStage(props: StageProps) {
   // Locally edited paragraphs (local-edit.ts) hide only what they replace, as the export does, also while typed
   // in: the page keeps its own glyphs and the rewritten characters are drawn in their own fonts and weights, under
   // a text box whose text is invisible. A paragraph that re-wraps is typed over its whole cover.
-  const cuts = new Map<string, Box[]>();
+  const cuts = new Map<string, CutBox[]>();
   let typingLocal = false;
   for (const o of objects) {
     if (o.type !== 'text' || !o.coverId || !o.source) continue;
@@ -697,8 +697,20 @@ export function PageStage(props: StageProps) {
             wordSpacing: (editing.wordSpacing ?? 0) * zoom || undefined,
             opacity: editing.opacity ?? 1,
             textAlign: editing.align,
-            color: editing.color,
-            transform: editing.rotation ? `rotate(${editing.rotation}deg)` : undefined,
+            color: editing.outline?.mode === 1 ? 'transparent' : editing.color,
+            ...(editing.outline
+              ? {
+                  WebkitTextStroke: `${editing.outline.width * zoom}px ${editing.outline.color}`,
+                  caretColor: editing.outline.color,
+                }
+              : {}),
+            transform:
+              [
+                editing.rotation ? `rotate(${editing.rotation}deg)` : '',
+                editing.skew ? `skewX(${(-Math.atan(editing.skew) * 180) / Math.PI}deg)` : '',
+              ]
+                .filter(Boolean)
+                .join(' ') || undefined,
             ...(typingLocal
               ? { color: 'transparent', caretColor: editing.color, background: 'transparent' }
               : {}),

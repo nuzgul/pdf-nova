@@ -10,7 +10,7 @@ import { PDFDict, PDFDocument, PDFName, PDFRef, PDFStream, type PDFObject } from
 import { mul, type Fill, type Matrix } from './content-stream';
 import { toVisualTopLeft, visualBox, type VisualBox } from './geometry';
 import { PdfOpError } from './ops';
-import { showIssue } from './remove-text';
+import { formUses, showIssue } from './remove-text';
 import {
   pathKey,
   readFontDescriptor,
@@ -48,6 +48,9 @@ export interface ScannedShow {
   codes?: number[];
   fill: Fill;
   alpha: number;
+  /** Stroke colour and line width in page points, for outlined text (render modes 1 and 2). */
+  stroke: Fill;
+  lineWidth: number;
   /** Tc and Tw in points at the effective `size` (scaled by the vertical scale of Tm × CTM), before hScale. */
   charSpacing: number;
   wordSpacing: number;
@@ -104,6 +107,7 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
       byName.set(name, id);
     }
   }
+  const uses = formUses(scan);
   let budget = MAX_POINTS;
   const decoders = new Map<PdfFontDescriptor, Map<number, string>>();
   const decoder = (d: PdfFontDescriptor) => {
@@ -118,7 +122,9 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
   const shows = scan.shows.map((s): ScannedShow => {
     const unscaled = mul(s.textMatrix, s.ctm);
     const sx = Math.hypot(unscaled[0], unscaled[1]);
-    const sy = Math.hypot(unscaled[2], unscaled[3]);
+    // The height of the text: the part of the up vector across the baseline (a slanted matrix, synthetic italic,
+    // keeps its size).
+    const sy = sx > 0 ? Math.abs(unscaled[0] * unscaled[3] - unscaled[1] * unscaled[2]) / sx : 0;
     const points: number[] = [s.origin[0], s.origin[1]];
     let chars: string[] | undefined;
     let ends: number[] | undefined;
@@ -140,13 +146,15 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
       resource: s.font,
       path: s.path,
       opIndex: s.opIndex,
-      size: Math.hypot(s.matrix[2], s.matrix[3]),
+      size: across(s.matrix),
       origin: s.origin,
       visual: visualPoint(box, s.matrix),
       points,
       ...(chars ? { chars, ends, codes } : {}),
       fill: s.fill,
       alpha: s.alpha,
+      stroke: s.stroke,
+      lineWidth: s.lineWidth * Math.sqrt(Math.abs(s.ctm[0] * s.ctm[3] - s.ctm[1] * s.ctm[2])),
       // Spacing is scaled by sy like the size, and the width ratio sx/sy goes into Tz: a squeezed matrix
       // (`9 0 0 12 Tm`) is a size of 12 at 75 %, which advances and spaces exactly as the original does.
       charSpacing: s.charSpacing * sy,
@@ -154,10 +162,20 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
       hScale: sy > 0 ? Math.round((s.hScale * sx * 1e4) / sy) / 1e4 : s.hScale, // rounding keeps 100 exact
       rise: s.rise * sy,
       renderMode: s.renderMode,
-      removeIssue: showIssue(s, s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined),
+      removeIssue: showIssue(
+        s,
+        s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined,
+        s.path.length ? (uses.get(s.path[0]) ?? 0) : 0,
+      ),
     };
   });
   return { page: pageIndex, box, shows, fonts, truncated: scan.truncated };
+}
+
+/** The size of a text matrix: its height across the baseline (equal to |(c, d)| unless it is slanted). */
+function across(m: Matrix): number {
+  const base = Math.hypot(m[0], m[1]);
+  return base > 0 ? Math.abs(m[0] * m[3] - m[1] * m[2]) / base : Math.hypot(m[2], m[3]);
 }
 
 /** Origin and clockwise baseline angle of a text-space → user-space matrix, in visual page points. */

@@ -135,6 +135,8 @@ export function liftRun(
     // The detected original style, carried with the replacement (see TextObject).
     weight: run.weight ?? (run.bold ? 700 : 400),
     fill: run.fill,
+    ...(run.outline ? { outline: run.outline } : {}),
+    ...(run.skew ? { skew: run.skew } : {}),
     wordSpacing: run.wordSpacing,
     // Tz outside what the Inspector offers (0 Tz, a huge squeeze ratio) would divide by zero or distort the layout.
     hScale: Number.isFinite(run.hScale) ? Math.min(400, Math.max(10, run.hScale!)) : undefined,

@@ -27,7 +27,24 @@ export interface TextFill {
   name?: string;
 }
 
-/** Reference to a font resource of the source PDF (see pdf-fonts.ts PdfFontDescriptor). */
+/**
+ * Outlined text (render mode 1: stroke only, 2: fill and stroke): the stroke colour as the page renders it and as
+ * written, and the line width in page points. Fake bold is often fill and stroke in the fill colour.
+ */
+export interface TextOutline {
+  mode: 1 | 2;
+  color: string;
+  stroke?: TextFill;
+  width: number;
+}
+
+/** How one piece of the original text is painted (TextSource fonts): its fill, and its outline if any. */
+export interface TextPaint {
+  color: string;
+  fill?: TextFill;
+  outline?: TextOutline;
+}
+
 /**
  * A lifted paragraph as it was on the page: its text (lines joined with spaces), each line's baseline, where each
  * character starts and where the line's last glyph ends (visual page points), and the style it was lifted with
@@ -50,6 +67,10 @@ export interface TextSource {
     italic?: boolean;
     name?: string;
     standIn?: EmbeddedFont;
+    /** How the glyphs in this font were painted (a blue word next to a red one keeps its colour). */
+    paint?: TextPaint;
+    /** Text rise (Ts) in page points, up: a superscript or subscript inside the line. */
+    rise?: number;
   }[];
   style: string;
   /** How far right an edited line may grow (the next text on its rows, or the page margin), visual x. */
@@ -218,6 +239,10 @@ export interface TextObject extends Base, Box {
   hScale?: number;
   /** The original colour as written, when it was not changed. */
   fill?: TextFill;
+  /** Outlined text (render modes 1 and 2), kept as it was. */
+  outline?: TextOutline;
+  /** Slanted glyphs (synthetic italic, a sheared text matrix): horizontal lean per unit of height, right positive. */
+  skew?: number;
   /** The source PDF's font resource, when the text reuses it. */
   pdfFont?: PdfFontRef;
   /**

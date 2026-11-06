@@ -12,7 +12,7 @@
  * 3. Rotated text is grouped per angle in its own upright frame.
  */
 
-import type { FontFamily, PdfFontRef, TextAlign, TextFill } from '@/lib/pdf/editor-model';
+import type { FontFamily, PdfFontRef, TextAlign, TextFill, TextOutline } from '@/lib/pdf/editor-model';
 
 /** A piece of text in one style (from pdf.js text items, joined with the page's own text shows). */
 export interface TextSegment {
@@ -42,6 +42,8 @@ export interface TextSegment {
   fill?: TextFill;
   /** Fill alpha (ca). */
   alpha?: number;
+  /** Outlined text (render modes 1 and 2). */
+  outline?: TextOutline;
   /** Tw in points as the reader sees it (before Tz). */
   wordSpacing?: number;
   /** Horizontal scaling (Tz), percent. */
@@ -55,6 +57,8 @@ export interface TextSegment {
   dir?: 'ltr' | 'rtl';
   /** Clockwise baseline angle in degrees; 0 or absent = upright. x/baseline are page coordinates. */
   rotation?: number;
+  /** Slant of the glyphs (synthetic italic): horizontal lean per unit of height, right positive. */
+  skew?: number;
   /** Font ascent and descent as multiples of the size (descent negative), for the box. */
   ascent?: number;
   descent?: number;
@@ -126,6 +130,8 @@ function sameStyle(a: Style, b: Style) {
     a.bold === b.bold &&
     a.italic === b.italic &&
     a.color.toLowerCase() === b.color.toLowerCase() &&
+    a.outline?.mode === b.outline?.mode &&
+    (a.skew ?? 0) === (b.skew ?? 0) &&
     // Tc and Tz are type styles; Tw is not (justified lines stretch it line by line).
     Math.abs(a.letterSpacing - b.letterSpacing) <= 0.05 &&
     (a.hScale ?? 100) === (b.hScale ?? 100)

@@ -5,6 +5,8 @@ import {
   type RemovalTarget,
   type SourceGlyph,
   type TextFill,
+  type TextOutline,
+  type TextPaint,
   type TextRemoval,
   type TextSource,
 } from '@/lib/pdf/editor-model';
@@ -36,6 +38,9 @@ type PdfJsOps = Awaited<ReturnType<typeof loadPdfJs>>['OPS'];
 // ---------------------------------------------------------------------------
 // The page's own text shows, read in the engine worker (scan-page.ts)
 // ---------------------------------------------------------------------------
+
+/** The steepest slant (synthetic italic) offered for editing: about 27°. */
+const MAX_SKEW = 0.5;
 
 /** Larger files are not scanned: detection uses pdf.js alone (exact fonts and colour spaces unknown). */
 const MAX_SCAN_BYTES = 60 * 1024 * 1024;
@@ -100,7 +105,7 @@ if (typeof window !== 'undefined') window.addEventListener('pdf-nova-document-cl
 /**
  * Text on a page (as the reader sees it, at any angle), grouped into paragraphs
  * so "Edit text" replaces a whole paragraph at once (see paragraphs.ts).
- * Mirrored and skewed text is skipped: it cannot be replaced faithfully.
+ * Mirrored text and steeply slanted text are skipped: they cannot be replaced faithfully.
  */
 export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextRun[]> {
   const r = await openPdf(file);
@@ -139,11 +144,31 @@ export async function textRunsFromPage(
 /** A glyph of the page: where it is, its code and the show (font, size, scaling) that draws it. */
 type PageGlyph = LineGlyph & { y: number; code: number; show: ScannedShow };
 
+const fillOf = (f: ScannedShow['fill']): TextFill => ({
+  space: f.space,
+  comps: f.comps,
+  ...(f.name ? { name: f.name } : {}),
+});
+
+/** The outline of stroked text (render modes 1, 2 and their clipping forms 5, 6), when its colour is known. */
+function outlineOf(s: ScannedShow): TextOutline | undefined {
+  const mode = s.renderMode % 4;
+  if ((mode !== 1 && mode !== 2) || !s.stroke.hex) return undefined;
+  return { mode, color: s.stroke.hex, stroke: fillOf(s.stroke), width: s.lineWidth };
+}
+
+/** How a show paints its glyphs, when its fill colour is known. */
+function paintOf(s: ScannedShow): TextPaint | undefined {
+  if (!s.fill.hex) return undefined;
+  const outline = outlineOf(s);
+  return { color: s.fill.hex, fill: fillOf(s.fill), ...(outline ? { outline } : {}) };
+}
+
 /** The page's glyphs that a save can remove and write again, in visual page points, upright only. */
 function pageGlyphs(scan: PageScan): PageGlyph[] {
   const out: PageGlyph[] = [];
   for (const s of scan.shows) {
-    if (!s.chars || !s.ends || !s.codes || s.path.length || s.removeIssue) continue;
+    if (!s.chars || !s.ends || !s.codes || s.removeIssue) continue;
     // Written again by reference: only fonts the export can find (an indirect font dictionary).
     if (!s.font || !s.resource || !scan.fonts[s.font]?.ref) continue;
     for (let k = 0; k < s.chars.length; k++) {
@@ -171,8 +196,14 @@ function glyphLinesOf(
   const tol = p.size * 0.3;
   const fonts: TextSource['fonts'] = [];
   const fontOf = (s: ScannedShow) => {
+    const paint = paintOf(s);
     const known = fonts.findIndex(
-      (f) => f.ref.descriptorId === s.font && f.size === s.size && f.hScale === s.hScale,
+      (f) =>
+        f.ref.descriptorId === s.font &&
+        f.size === s.size &&
+        f.hScale === s.hScale &&
+        (f.rise ?? 0) === s.rise &&
+        JSON.stringify(f.paint) === JSON.stringify(paint),
     );
     if (known >= 0) return known;
     const d = scan.fonts[s.font!];
@@ -188,7 +219,16 @@ function glyphLinesOf(
     };
     const bold = (d.weight ?? 400) >= 600;
     return (
-      fonts.push({ ref, size: s.size, hScale: s.hScale, bold, italic: !!d.italic, name: d.baseFont.raw }) - 1
+      fonts.push({
+        ref,
+        size: s.size,
+        hScale: s.hScale,
+        bold,
+        italic: !!d.italic,
+        name: d.baseFont.raw,
+        ...(paint ? { paint } : {}),
+        ...(s.rise ? { rise: s.rise } : {}),
+      }) - 1
     );
   };
   const lines: { xs: number[]; end: number; glyphs: SourceGlyph[] }[] = [];
@@ -257,17 +297,22 @@ export async function textSegmentsFromPage(
   };
 
   const segments: TextSegment[] = [];
+  let spaced: SpacedGlyphs | undefined;
   for (const it of content.items) {
     if (!('str' in it) || !it.str) continue;
     // Text matrix in viewport space (y down): [a b c d e f]. Upright text has a negative determinant there.
     const [a, b, c, d, e, f] = pdfjsTransform(viewport.transform, it.transform);
     const det = a * d - b * c;
-    const skew = Math.abs(a * c + b * d);
-    if (!(det < 0) || skew > 0.01 * Math.abs(det)) continue;
+    // Slant (synthetic italic): how far the glyphs lean right per unit of height. Mirrored text and steep slants
+    // are skipped.
+    const slant = det ? -(a * c + b * d) / det : 0;
+    if (!(det < 0) || Math.abs(slant) > MAX_SKEW) continue;
+    const skew = Math.abs(slant) > 0.01 ? Math.round(slant * 1e4) / 1e4 : 0;
     if (!it.str.trim()) {
       if (Math.abs(b) < 1e-6) blanks?.push({ x: e, baseline: f, w: it.width * viewport.scale });
       continue;
     }
+    const str = scan ? trueSpaces(it, (spaced ??= spacedGlyphs(scan))) : it.str;
     // Clockwise angle of the baseline as the reader sees it.
     const angle = (Math.atan2(b, a) * 180) / Math.PI;
     const rotation = Math.abs(angle) < 0.01 ? 0 : (angle + 360) % 360;
@@ -281,9 +326,9 @@ export async function textSegmentsFromPage(
     if (renderMode === 3 || renderMode === 7) continue;
     segments.push(
       segmentOf(
-        it,
+        str === it.str ? it : { ...it, str },
         content.styles[it.fontName],
-        { x: e, baseline: f, size: Math.hypot(c, d), rotation },
+        { x: e, baseline: f, size: Math.abs(det) / Math.hypot(a, b), rotation, skew },
         viewport.scale,
         {
           show,
@@ -300,6 +345,60 @@ export async function textSegmentsFromPage(
   return segments;
 }
 
+/** The page's glyphs on upright baselines, by baseline (user space): their text, start and end (Tc included). */
+type SpacedGlyphs = Map<number, { ch: string; x: number; end: number }[]>;
+
+function spacedGlyphs(scan: PageScan): SpacedGlyphs {
+  const rows: SpacedGlyphs = new Map();
+  for (const s of scan.shows) {
+    if (!s.chars || !s.ends) continue;
+    for (let k = 0; k < s.chars.length; k++) {
+      const [x, y] = [s.points[2 * k], s.points[2 * k + 1]];
+      if (!(s.ends[k] >= x)) continue;
+      const key = Math.round(y * 10);
+      if (!rows.has(key)) rows.set(key, []);
+      rows.get(key)!.push({ ch: s.chars[k], x, end: s.ends[k] });
+    }
+  }
+  for (const row of rows.values()) row.sort((a, b) => a.x - b.x);
+  return rows;
+}
+
+/**
+ * The item's text without the spaces pdf.js adds between letters set apart by character spacing (Tc): pdf.js reads
+ * "S P A C E D" where the page shows "SPACED" with wide tracking. A space stays when the page has a space glyph
+ * there or a gap between the glyphs (words placed apart). Unchanged when the glyphs do not match the text.
+ */
+export function trueSpaces(it: Pick<TextItem, 'str' | 'transform' | 'width'>, rows: SpacedGlyphs): string {
+  const [a, b, c, , x0, y0] = it.transform;
+  if (!it.str.includes(' ') || Math.abs(b) > 1e-6 || Math.abs(c) > 1e-6 || !(a > 0)) return it.str;
+  const size = Math.abs(it.transform[3]) || 1;
+  const row = rows.get(Math.round(y0 * 10));
+  if (!row) return it.str;
+  const on = row.filter((g) => g.x >= x0 - 0.5 && g.x <= x0 + it.width + 0.5);
+  let out = '';
+  let g = 0;
+  for (let i = 0; i < it.str.length;) {
+    const ch = it.str[i];
+    const glyph = on[g];
+    if (ch === ' ') {
+      if (glyph && !glyph.ch.trim()) {
+        out += ' ';
+        g++;
+      } else if (!(g > 0 && glyph && Math.abs(glyph.x - on[g - 1].end) < size * 0.1)) out += ' ';
+      i++;
+      continue;
+    }
+    while (on[g] && !on[g].ch) g++;
+    const text = on[g]?.ch;
+    if (!text || !it.str.startsWith(text, i)) return it.str;
+    out += text;
+    i += text.length;
+    g++;
+  }
+  return out;
+}
+
 interface Evidence {
   show?: ScannedShow;
   descriptor?: PdfFontDescriptor;
@@ -314,7 +413,7 @@ interface Evidence {
 function segmentOf(
   it: TextItem,
   style: TextStyle | undefined,
-  at: { x: number; baseline: number; size: number; rotation: number },
+  at: { x: number; baseline: number; size: number; rotation: number; skew: number },
   scale: number,
   { show, descriptor, paint, pdfjsName, font, flags }: Evidence,
 ): TextSegment {
@@ -330,9 +429,8 @@ function segmentOf(
     descriptor,
     style?.fontFamily,
   );
-  const fill: TextFill | undefined = show?.fill.hex
-    ? { space: show.fill.space, comps: show.fill.comps, ...(show.fill.name ? { name: show.fill.name } : {}) }
-    : undefined;
+  const fill: TextFill | undefined = show?.fill.hex ? fillOf(show.fill) : undefined;
+  const outline = show && outlineOf(show);
   // The font itself is resolved when the text is lifted (font-resolver.ts), which discloses any fallback.
   const warnings = [
     !show?.fill.hex && !paint
@@ -356,6 +454,7 @@ function segmentOf(
     color: show?.fill.hex ?? paint?.color ?? '#000000',
     fill,
     alpha: show?.alpha,
+    ...(outline ? { outline } : {}),
     sourceFont,
     letterSpacing: show ? show.charSpacing : (paint?.charSpacing ?? 0),
     // Tw only moves the single-byte code 32: it does nothing in a font with two-byte codes (Identity-H).
@@ -377,6 +476,7 @@ function segmentOf(
         : undefined,
     dir: it.dir === 'rtl' ? 'rtl' : 'ltr',
     ...(at.rotation ? { rotation: at.rotation } : {}),
+    ...(at.skew ? { skew: at.skew } : {}),
     ...(ascent !== undefined ? { ascent, descent } : {}),
     styleWarning: warnings.length ? warnings.join(' ') : undefined,
   };

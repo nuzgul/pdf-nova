@@ -13,6 +13,7 @@ import {
   type FontFamily,
   type MeasureText,
   type TextObject,
+  type TextPaint,
 } from '@/lib/pdf/editor-model';
 import { shapingFeatures } from '@/lib/pdf/bidi';
 import { localLayout, restyled, type LocalLine } from '@/lib/pdf/local-edit';
@@ -150,6 +151,44 @@ export function localCharCss(o: TextObject, line: LocalLine, k: number) {
       fontStyle: face.italic ? 'italic' : 'normal',
     };
   return { fontFamily: textPieces(o, line.text[k])?.[0].fontFamily, fontSize };
+}
+
+/**
+ * How the preview paints character k of a locally edited line, as the export does (edit.ts writeLine): the paint and
+ * rise of the source text it belongs to or lands in, else the text's own.
+ */
+export function localCharPaint(
+  o: TextObject,
+  line: LocalLine,
+  k: number,
+): { paint: TextPaint; rise: number } {
+  const index = line.glyphs[k]?.[0] ?? line.paints?.[k];
+  const font = index !== undefined ? o.source!.fonts[index] : undefined;
+  return { paint: font?.paint ?? textPaint(o), rise: font?.rise ?? 0 };
+}
+
+/** A text object's own paint. */
+export const textPaint = (o: TextObject): TextPaint => ({
+  color: o.color,
+  fill: o.fill,
+  ...(o.outline ? { outline: o.outline } : {}),
+});
+
+/** SVG transform slanting a line's glyphs about its baseline y, like the export's text matrix (synthetic italic). */
+export const slantAt = (o: Pick<TextObject, 'skew'>, baseline: number) =>
+  o.skew ? `matrix(1 0 ${-o.skew} 1 ${o.skew * baseline} 0)` : undefined;
+
+/** SVG presentation attributes for a paint: fill, and the stroke of outlined text (none when only stroked). */
+export function paintAttrs(p: TextPaint) {
+  const outline = p.outline;
+  return outline
+    ? {
+        fill: outline.mode === 1 ? 'none' : p.color,
+        stroke: outline.color,
+        strokeWidth: outline.width,
+        strokeLinejoin: 'miter' as const,
+      }
+    : { fill: p.color };
 }
 
 /** The measure the preview, line wrapping and export all share for a text object (Tc, Tw and Tz included). */

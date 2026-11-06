@@ -95,6 +95,9 @@ interface Line {
   text: string;
   x: number;
   y: number;
+  /** A locally edited line starts in its first glyph's own font and size (local-edit.ts), not the object's. */
+  size?: number;
+  fonts?: { name: string; exact: boolean }[];
 }
 /** A run of items that spells one line. */
 type Found = Item[];
@@ -116,7 +119,8 @@ async function readPage(doc: PdfSource, index: number, withFonts: boolean): Prom
       compact: compact(item.str),
       x,
       y,
-      size: Math.hypot(t[2], t[3]),
+      // The height across the baseline: slanted (synthetic italic) text keeps its size.
+      size: Math.abs(t[0] * t[3] - t[1] * t[2]) / (Math.hypot(t[0], t[1]) || 1),
       fontId: item.fontName,
       eol: item.hasEOL,
     });
@@ -149,7 +153,20 @@ function expectedLines(o: TextObject): Line[] {
     return local.edits.flatMap((e) => {
       const line = local.lines[e.line];
       const first = line.text.search(/\S/);
-      return first < 0 ? [] : [{ index: e.line, text: line.text, x: line.xs[first], y: line.baseline }];
+      if (first < 0) return [];
+      const glyph = line.glyphs[first];
+      const font = glyph ? o.source!.fonts[glyph[0]] : undefined;
+      const start = {
+        index: e.line,
+        text: line.text,
+        x: line.xs[first],
+        y: line.baseline - (font?.rise ?? 0),
+      };
+      // Kept glyphs: the source font as named in the file (Type3 fonts have no name to compare).
+      if (font)
+        return [{ ...start, size: font.size, fonts: font.name ? [{ name: font.name, exact: false }] : [] }];
+      const face = line.styles?.[first];
+      return [face ? { ...start, size: face.size } : start];
     });
   const measure = textMeasure(o);
   const lines = wrapText(o.text, o.w, o.size, measure);
@@ -236,7 +253,9 @@ function expectedFonts(o: TextObject): { name: string; exact: boolean }[] {
 }
 
 const sameFont = (found: string, want: { name: string; exact: boolean }) =>
-  want.exact ? untagged(found) === untagged(want.name) : alnum(found).includes(alnum(want.name));
+  want.exact
+    ? untagged(found) === untagged(want.name)
+    : alnum(found).includes(alnum(untagged(want.name))) || alnum(untagged(want.name)).includes(alnum(found));
 
 const quote = ({ t }: Words, text: string) => {
   const flat = text.replace(/\s+/g, ' ').trim();
@@ -306,13 +325,15 @@ async function checkObject(
           down: pt(words, best[0].y - line.y),
         }),
       );
-    if (Math.abs(best[0].size - o.size) > tolerance.size)
-      problem('size', line, fmt(t.size, { actual: pt(words, best[0].size), expected: pt(words, o.size) }));
-    if (fonts.length) {
+    const size = line.size ?? o.size;
+    if (Math.abs(best[0].size - size) > tolerance.size)
+      problem('size', line, fmt(t.size, { actual: pt(words, best[0].size), expected: pt(words, size) }));
+    const want = line.fonts ?? fonts;
+    if (want.length) {
       const name = await fontName(out.page, best[0].fontId);
       if (name === undefined) fontUnread = true;
-      else if (!fonts.some((f) => sameFont(name, f)))
-        problem('font', line, fmt(t.font, { actual: untagged(name), expected: untagged(fonts[0].name) }));
+      else if (!want.some((f) => sameFont(name, f)))
+        problem('font', line, fmt(t.font, { actual: untagged(name), expected: untagged(want[0].name) }));
     }
   }
   if (!fonts.length) result.notes.push(t.noFontName);

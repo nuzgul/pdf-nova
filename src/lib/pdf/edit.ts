@@ -28,7 +28,11 @@ import {
   setFillingColor,
   setFontAndSize,
   setGraphicsState,
+  setLineWidth,
+  setStrokingColor,
+  setTextRenderingMode,
   setTextMatrix,
+  setTextRise,
   showText,
   StandardFontEmbedder,
   StandardFonts,
@@ -61,7 +65,10 @@ import {
   type EmbeddedFont,
   type FontFamily,
   type RemovalTarget,
+  type SourceGlyph,
+  type TextFill,
   type TextObject,
+  type TextPaint,
 } from './editor-model';
 import { toUserSpace, visualBox, type VisualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
@@ -269,13 +276,39 @@ function originalWriter(dict: PDFDict, ref: PDFRef, resourceName: string): Origi
   };
 }
 
-/** The fill as written: the original colour space and components while unchanged, else RGB from the hex. */
-function textColor(o: TextObject): Color {
-  const comps = (o.fill?.comps ?? []).map((v) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0)));
-  if (o.fill?.space === 'gray' && comps.length === 1) return grayscale(comps[0]);
-  if (o.fill?.space === 'rgb' && comps.length === 3) return rgb(comps[0], comps[1], comps[2]);
-  if (o.fill?.space === 'cmyk' && comps.length === 4) return cmyk(comps[0], comps[1], comps[2], comps[3]);
-  return color(o.color);
+/** A colour as written: its original colour space and components while unchanged, else RGB from the hex. */
+function pdfColor(fill: TextFill | undefined, hex: string): Color {
+  const comps = (fill?.comps ?? []).map((v) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0)));
+  if (fill?.space === 'gray' && comps.length === 1) return grayscale(comps[0]);
+  if (fill?.space === 'rgb' && comps.length === 3) return rgb(comps[0], comps[1], comps[2]);
+  if (fill?.space === 'cmyk' && comps.length === 4) return cmyk(comps[0], comps[1], comps[2], comps[3]);
+  return color(hex);
+}
+
+/** The text matrix's slant (synthetic italic), bounded like detection; 0 for upright glyphs. */
+const slant = (o: TextObject) => (Number.isFinite(o.skew) ? Math.max(-0.5, Math.min(0.5, o.skew!)) : 0);
+
+const textColor = (o: TextObject): Color => pdfColor(o.fill, o.color);
+
+/** The paint of a text object as a whole. */
+const paintOfText = (o: TextObject): TextPaint => ({
+  color: o.color,
+  fill: o.fill,
+  ...(o.outline ? { outline: o.outline } : {}),
+});
+
+/** Fill colour, and the render mode, stroke colour and line width of outlined text (render modes 1 and 2). */
+function paintOps(p: TextPaint): PDFOperator[] {
+  const ops = [setFillingColor(pdfColor(p.fill, p.color))];
+  const outline = p.outline;
+  if (!outline) return [...ops, setTextRenderingMode(0)];
+  const width = Number.isFinite(outline.width) && outline.width >= 0 ? outline.width : 1;
+  return [
+    ...ops,
+    setStrokingColor(pdfColor(outline.stroke, outline.color)),
+    setLineWidth(width),
+    setTextRenderingMode(outline.mode),
+  ];
 }
 
 /**
@@ -299,7 +332,7 @@ function showLine(
   const scale = hScale / 100;
   const tc = o.letterSpacing ?? 0;
   const ops = [beginText(), setFontAndSize(keyOf(font.pieces?.(line)[0]?.font ?? font), o.size)];
-  ops.push(setTextMatrix(1, 0, 0, 1, x, y));
+  ops.push(setTextMatrix(1, 0, slant(o), 1, x, y));
   if (tc) ops.push(setCharacterSpacing(tc));
   if (scale !== 1) ops.push(setCharacterSqueeze(hScale));
   // Room added after each space, in unscaled text space (TJ numbers are scaled by Tz like Tw is).
@@ -364,7 +397,7 @@ function writeText(
         page.node.newExtGState('GS', doc.context.obj({ Type: 'ExtGState', ca: opacity, CA: opacity })),
       ),
     );
-  ops.push(setFillingColor(fill));
+  ops.push(...paintOps(paintOfText(o)));
   const underlines: { x: number; y: number; width: number }[] = [];
   lines.forEach((line, i) => {
     if (!line) return;
@@ -425,7 +458,24 @@ function writeLine(
   for (const piece of font.pieces?.(added) ?? [{ font, text: added }])
     for (let n = 0; n < piece.text.length; n++) own.push(piece.font);
   type Glyph = { x: number; bytes: PDFHexString; width: number };
-  type Run = { key: { ref: PDFRef }; size: number; hScale: number; tc: number; glyphs: Glyph[] };
+  type Run = {
+    key: { ref: PDFRef };
+    size: number;
+    hScale: number;
+    tc: number;
+    paint: TextPaint;
+    rise: number;
+    glyphs: Glyph[];
+  };
+  // Each glyph keeps the paint of the text it belongs to (a blue word next to a red one); while the text's style
+  // is unchanged, a new character takes that of the text it lands in.
+  const whole = paintOfText(o);
+  const sourceAt = (k: number, ref: SourceGlyph | undefined) => {
+    const index = ref ? ref[0] : line.paints?.[k];
+    return index !== undefined ? fonts[index] : undefined;
+  };
+  const paintAt = (k: number, ref: SourceGlyph | undefined) => sourceAt(k, ref)?.paint ?? whole;
+  const riseAt = (k: number, ref: SourceGlyph | undefined) => sourceAt(k, ref)?.rise ?? 0;
   const runs: Run[] = [];
   let next = 0;
   [...line.text].forEach((ch, k) => {
@@ -439,7 +489,14 @@ function writeLine(
     if (ref) {
       const f = fonts[ref[0]];
       const cf = source(ref[0]);
-      run = { key: cf, size: f.size, hScale: f.hScale, tc: o.letterSpacing ?? 0 };
+      run = {
+        key: cf,
+        size: f.size,
+        hScale: f.hScale,
+        tc: o.letterSpacing ?? 0,
+        paint: paintAt(k, ref),
+        rise: riseAt(k, ref),
+      };
       glyph = { x, bytes: cf.encode(ref[1]), width: cf.width(ref[1]) };
     } else {
       // In the size of the text it lands in; in a standard face of that text's weight when not the text's own.
@@ -449,6 +506,8 @@ function writeLine(
         size: face?.size ?? o.size,
         hScale: face?.hScale ?? textScale,
         tc: o.letterSpacing ?? 0,
+        paint: paintAt(k, ref),
+        rise: riseAt(k, ref),
       };
       glyph = ch === ' ' && !f.hasSpace ? null : { x, bytes: f.encode(ch), width: f.width(ch) };
     }
@@ -459,7 +518,9 @@ function writeLine(
       last.key.ref === run.key.ref &&
       last.size === run.size &&
       last.hScale === run.hScale &&
-      last.tc === run.tc
+      last.tc === run.tc &&
+      last.paint === run.paint &&
+      last.rise === run.rise
     )
       last.glyphs.push(glyph);
     else runs.push({ ...run, glyphs: [glyph] });
@@ -475,13 +536,14 @@ function writeLine(
     );
   // One text object for the line, placed once: each run switches font and continues from the pen with a TJ
   // adjustment, so the line reads as one text (a space glyph at the start of a run is kept as a space).
-  ops.push(
-    setFillingColor(textColor(o)),
-    beginText(),
-    setTextMatrix(1, 0, 0, 1, runs[0].glyphs[0].x, H - line.baseline),
-  );
+  ops.push(beginText(), setTextMatrix(1, 0, slant(o), 1, runs[0].glyphs[0].x, H - line.baseline));
   let pen = runs[0].glyphs[0].x;
+  let painted: TextPaint | undefined;
+  let risen = 0;
   for (const run of runs) {
+    // Colours, line width and render mode may change inside BT…ET.
+    if (run.paint !== painted) ops.push(...paintOps((painted = run.paint)));
+    if (run.rise !== risen) ops.push(setTextRise((risen = run.rise)));
     const scale = run.hScale / 100;
     // A TJ number n moves the pen by -n/1000 × size × Tz.
     const move = (from: number, to: number) => ((from - to) / scale) * (1000 / run.size);

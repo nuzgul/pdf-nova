@@ -3,14 +3,16 @@
  * a lifted paragraph are gone, instead of only being covered. A show that is only partly inside is split: each
  * removed glyph becomes a TJ adjustment of exactly its advance, so everything after it stays where it was.
  *
- * Only page-level text is rewritten. Text inside form XObjects (possibly shared), clipping text, and fonts
- * whose advances cannot be trusted are left alone: the caller covers them instead and says why. The page gets
- * a NEW content stream, so a stream shared with other pages is never changed; the old one is deleted from the
- * file when no other page uses it. Every rewrite is checked by interpreting the page again: all other glyphs
+ * Page-level text and text in a form XObject drawn once by the page itself are rewritten. Text in nested or
+ * repeated forms, clipping text, and fonts whose advances cannot be trusted are left alone: the caller covers them
+ * instead and says why. The page gets a NEW content stream, and a rewritten form a NEW form object that only this
+ * page's own resources point to, so a stream shared with other pages is never changed; an old one is deleted from
+ * the file when nothing else uses it. Every rewrite is checked by interpreting the page again: all other glyphs
  * must keep their codes and positions, else the page is restored.
  */
 import {
   PDFArray,
+  PDFDict,
   PDFName,
   PDFRef,
   PDFStream,
@@ -18,7 +20,7 @@ import {
   type PDFObject,
   type PDFPage,
 } from 'pdf-lib';
-import { mul, type Glyph, type TextShow } from './content-stream';
+import { mul, type Glyph, type InterpretResult, type TextShow } from './content-stream';
 import type { RemovalTarget } from './editor-model';
 import { toVisualTopLeft, visualBox, type VisualBox } from './geometry';
 import { pathKey, scanPageText, streamBytes, type PdfFontDescriptor } from './pdf-fonts';
@@ -59,8 +61,10 @@ export function onTarget(t: RemovalTarget, px: number, py: number): boolean {
 export function showIssue(
   s: Pick<TextShow, 'path' | 'renderMode' | 'glyphs' | 'size' | 'hScale' | 'parts'>,
   d: PdfFontDescriptor | undefined,
+  /** How often the page draws the form the show is in (formUses). */
+  uses = 0,
 ): string | null {
-  if (s.path.length) return KEPT.form;
+  if (s.path.length > 1 || (s.path.length === 1 && uses !== 1)) return KEPT.form;
   if (s.renderMode >= 4) return KEPT.clip;
   if (!s.glyphs || !d || d.subtype === 'unknown' || Math.abs(s.size) < 1e-3 || !s.hScale) return KEPT.font;
   if (d.vertical) return KEPT.vertical;
@@ -71,6 +75,39 @@ export function showIssue(
   if (s.parts.some((p, i) => p.kind === 'string' && (covered.get(i) ?? 0) !== p.bytes.length))
     return KEPT.font;
   return null;
+}
+
+/** How many times the page's own content draws each form XObject (by resource name). */
+export function formUses(scan: Pick<InterpretResult, 'xobjects'>): Map<string, number> {
+  const uses = new Map<string, number>();
+  for (const x of scan.xobjects)
+    if (!x.path.length && x.kind === 'form') uses.set(x.name, (uses.get(x.name) ?? 0) + 1);
+  return uses;
+}
+
+/** Whether any object of the file other than those in `except` refers to `ref` (direct values, not followed). */
+function referenced(doc: PDFDocument, ref: PDFRef, except: ReadonlySet<PDFRef>): boolean {
+  const seen = (v: PDFObject | undefined, depth: number): boolean => {
+    if (v === ref) return true;
+    if (depth > 32 || !v) return false;
+    if (v instanceof PDFDict) return [...v.entries()].some(([, x]) => seen(x, depth + 1));
+    if (v instanceof PDFArray) return v.asArray().some((x) => seen(x, depth + 1));
+    if (v instanceof PDFStream) return seen(v.dict, depth + 1);
+    return false;
+  };
+  return doc.context.enumerateIndirectObjects().some(([r, v]) => !except.has(r) && seen(v, 0));
+}
+
+/** The form a page draws by name, from its (possibly inherited) resources. */
+function pageForm(page: PDFPage, name: string): { ref: PDFRef | null; stream: PDFStream } | null {
+  try {
+    const xobjects = page.node.Resources()?.lookupMaybe(PDFName.of('XObject'), PDFDict);
+    const raw = xobjects?.get(PDFName.of(name));
+    const value = raw instanceof PDFRef ? page.doc.context.lookup(raw) : raw;
+    return value instanceof PDFStream ? { ref: raw instanceof PDFRef ? raw : null, stream: value } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Each glyph's centre on its baseline, in visual page points. */
@@ -181,11 +218,16 @@ export function removeText(
   if (scan.truncated || scan.xobjects.some((x) => x.kind === 'form' && !x.expanded)) return all(KEPT.page);
 
   const box = visualBox(page);
+  const uses = formUses(scan);
   const reasons: (string | null)[] = targets.map(() => null);
   const found = targets.map(() => false);
   const hits = new Map<TextShow, number[]>();
   for (const s of scan.shows) {
-    const issue = showIssue(s, s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined);
+    const issue = showIssue(
+      s,
+      s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined,
+      s.path.length ? (uses.get(s.path[0]) ?? 0) : 0,
+    );
     const points = s.glyphs ? glyphCentres(s, box) : [toVisualTopLeft(box, s.origin[0], s.origin[1])];
     const at = points.map((p) => targets.findIndex((t) => onTarget(t, p.x, p.y)));
     for (const i of at) {
@@ -199,26 +241,59 @@ export function removeText(
     if (!f) reasons[i] ??= KEPT.notFound;
   });
 
-  const edits: { start: number; end: number; text: string }[] = [];
+  // Edits per stream: '' for the page content, else the name of a form the page draws once.
+  const edits = new Map<string, { start: number; end: number; text: string }[]>();
   const kept: Glyph[] = [];
   for (const s of scan.shows) {
     const at = hits.get(s);
     const gone = (k: number) => !!at && at[k] >= 0 && reasons[at[k]] === null;
     s.glyphs?.forEach((g, k) => !gone(k) && kept.push(g));
-    if (at && s.glyphs!.some((_, k) => gone(k)))
-      edits.push({ start: s.start, end: s.end, text: rewriteShow(s, gone) });
+    if (at && s.glyphs!.some((_, k) => gone(k))) {
+      const key = s.path[0] ?? '';
+      if (!edits.has(key)) edits.set(key, []);
+      edits.get(key)!.push({ start: s.start, end: s.end, text: rewriteShow(s, gone) });
+    }
   }
-  if (!edits.length) return reasons;
+  if (!edits.size) return reasons;
 
+  const created: PDFRef[] = [];
   const old = page.node.get(PDFName.of('Contents'));
+  const oldResources = page.node.get(PDFName.of('Resources'));
   const oldRefs = contentRefs(page);
-  const fresh = doc.context.register(doc.context.flateStream(splice(scan.content, edits)));
-  page.node.set(PDFName.of('Contents'), fresh);
+  const oldForms: PDFRef[] = [];
+  let ok = true;
+  for (const [key, list] of edits) {
+    if (!key) {
+      const fresh = doc.context.register(doc.context.flateStream(splice(scan.content, list)));
+      created.push(fresh);
+      page.node.set(PDFName.of('Contents'), fresh);
+      continue;
+    }
+    // A copy of the form without the glyphs; only this page's resources (copied too) point to it.
+    const form = pageForm(page, key);
+    const bytes = form && streamBytes(form.stream);
+    const resources = page.node.Resources()?.clone(doc.context);
+    const xobjects = resources?.lookupMaybe(PDFName.of('XObject'), PDFDict)?.clone(doc.context);
+    if (!form || !bytes || !resources || !xobjects) {
+      ok = false;
+      break;
+    }
+    const copy = doc.context.flateStream(splice(bytes, list));
+    for (const [k, v] of form.stream.dict.entries())
+      if (!['Length', 'Filter', 'DecodeParms'].includes(k.decodeText())) copy.dict.set(k, v);
+    const ref = doc.context.register(copy);
+    created.push(ref);
+    if (form.ref) oldForms.push(form.ref);
+    xobjects.set(PDFName.of(key), ref);
+    resources.set(PDFName.of('XObject'), xobjects);
+    page.node.set(PDFName.of('Resources'), resources);
+  }
   let same = false;
   try {
-    const after = scanPageText(page);
-    const now = after.shows.flatMap((s) => s.glyphs ?? []);
+    const after = ok ? scanPageText(page) : null;
+    const now = after ? after.shows.flatMap((s) => s.glyphs ?? []) : [];
     same =
+      !!after &&
       !after.truncated &&
       now.length === kept.length &&
       now.every(
@@ -231,9 +306,13 @@ export function removeText(
   if (!same) {
     if (old) page.node.set(PDFName.of('Contents'), old);
     else page.node.delete(PDFName.of('Contents'));
-    doc.context.delete(fresh);
+    if (oldResources) page.node.set(PDFName.of('Resources'), oldResources);
+    else page.node.delete(PDFName.of('Resources'));
+    for (const ref of created) doc.context.delete(ref);
     return reasons.map((r) => r ?? KEPT.check);
   }
-  dropUnused(doc, page, oldRefs);
+  if (edits.has('')) dropUnused(doc, page, oldRefs);
+  // The original form leaves the file when nothing else draws it (its text would stay in the file).
+  for (const ref of oldForms) if (!referenced(doc, ref, new Set([ref]))) doc.context.delete(ref);
   return reasons;
 }

@@ -844,7 +844,13 @@ export function scanPageText(
     },
     extGState: (name, path) => {
       const state = dictOf(entry(path, 'ExtGState', name).value);
-      return state ? { ca: numberOf(lookup(state, 'ca')), CA: numberOf(lookup(state, 'CA')) } : null;
+      return state
+        ? {
+            ca: numberOf(lookup(state, 'ca')),
+            CA: numberOf(lookup(state, 'CA')),
+            LW: numberOf(lookup(state, 'LW')),
+          }
+        : null;
     },
     colorSpace: (name, path) => {
       const { dict, value } = entry(path, 'ColorSpace', name);

@@ -78,6 +78,8 @@ export function styleKey(o: TextObject): string {
     o.weight,
     o.color,
     o.fill,
+    o.outline,
+    o.skew,
     o.opacity,
     o.letterSpacing,
     o.wordSpacing,
@@ -106,6 +108,11 @@ export interface LocalLine {
    * (a letter typed in a bold 12 pt label of a regular 11 pt paragraph).
    */
   styles?: (Face | undefined)[];
+  /**
+   * For a new character not written in a source font: the source font (TextSource.fonts index) of the text it lands
+   * in, whose paint (colour, outline) and rise it takes.
+   */
+  paints?: (number | undefined)[];
 }
 
 /** The style of the text a new character lands in: weight, slant, size, horizontal scaling, look-alike face. */
@@ -140,6 +147,15 @@ export interface LocalLayout {
   lines: LocalLine[];
   /** The lines that changed (none when the text is as it was). */
   edits: LocalEditLine[];
+}
+
+/** Where the glyph of character k ends (a ligature's from its first character), or where the next starts for a gap. */
+function glyphEnd(line: TextSource['lines'][number], k: number): number {
+  const g = line.glyphs[k];
+  if (!g) return k + 1 < line.xs.length ? line.xs[k + 1] : line.end;
+  let first = k;
+  while (first > 0 && line.glyphs[first - 1] === g) first--;
+  return line.xs[first] + g[2];
 }
 
 /** Characters two strings share at the start and, after that, at the end. */
@@ -252,6 +268,7 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
     const xs = line.xs.slice(0, c);
     const glyphs: (SourceGlyph | undefined)[] = line.glyphs.slice(0, c);
     const styles: (Face | undefined)[] = [];
+    const paints: (number | undefined)[] = [];
     let x = at(c);
     for (let k = c; k < now.length - s; k++) {
       const ch = now[k];
@@ -266,14 +283,17 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
       xs.push(x);
       glyphs.push(glyph);
       styles[k] = glyph ? undefined : face;
+      if (!glyph && ctx >= 0) paints[k] = ctx;
       x +=
         pairs.get(`${ctx}|${ch}${now[k + 1]}`) ??
         (glyph
           ? glyph[2]
           : (advance(ch, face) + tc + (ch === ' ' ? tw : 0)) * (face ? face.hScale / 100 : scale));
     }
-    // The rest of the line keeps its glyphs and spacing, moved by the difference in width.
-    const shift = x - at(d);
+    // The rest of the line keeps its glyphs and spacing, moved by the difference in width: measured from where the
+    // replaced characters' last glyph ended, so a gap after them (a superscript on another baseline, a tab stop)
+    // keeps its width.
+    const shift = x - (d > c ? glyphEnd(line, d - 1) : at(c));
     for (let k = d; k < line.text.length; k++) {
       xs.push(line.xs[k] + shift);
       glyphs.push(line.glyphs[k]);
@@ -286,6 +306,7 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
       xs,
       glyphs,
       ...(styles.some(Boolean) ? { styles } : {}),
+      ...(paints.some((p) => p !== undefined) ? { paints } : {}),
     });
     edits.push({ line: i, from: c, cut: { x: at(c), end: line.end } });
   }
@@ -296,10 +317,50 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
  * Where the editor covers the page for a local edit: per changed line, its original glyphs from the first change to
  * the end of the line (visual page points); nothing when text is only added at a line's end.
  */
-export function cutBoxes(o: TextObject, l: LocalLayout): { x: number; y: number; w: number; h: number }[] {
+export function cutBoxes(o: TextObject, l: LocalLayout): CutBox[] {
   return l.edits.flatMap((e) => {
     if (e.cut.end - e.cut.x < 0.01) return [];
-    const y = l.lines[e.line].baseline - o.size;
-    return [{ x: e.cut.x, y, w: e.cut.end - e.cut.x + o.size * 0.05, h: o.size * 1.3 }];
+    const src = o.source?.lines[e.line];
+    const baseline = l.lines[e.line].baseline;
+    // The line's own glyphs from the change on, joined where they touch: a gap between them (a superscript of
+    // another line, a tab stop) is not hidden, as the export does not remove what is there.
+    const spans: [number, number][] = [];
+    if (src)
+      for (let k = e.from; k < src.text.length; k++) {
+        const g = src.glyphs[k];
+        if (!g || g === src.glyphs[k - 1]) continue;
+        const [x0, x1] = [src.xs[k], src.xs[k] + Math.max(0, g[2])];
+        const last = spans.at(-1);
+        if (last && x0 <= last[1] + o.size * 0.05) last[1] = Math.max(last[1], x1);
+        else spans.push([x0, x1]);
+      }
+    if (!spans.length) spans.push([e.cut.x, e.cut.end]);
+    spans[0][0] = Math.min(spans[0][0], e.cut.x);
+    return spans.map(([x0, x1]) => {
+      const box = { x: x0, y: baseline - o.size, w: x1 - x0 + o.size * 0.05, h: o.size * 1.3 };
+      return o.skew ? { ...box, skew: o.skew, baseline } : box;
+    });
   });
+}
+
+/** A cut of the page; slanted text is cut along its slant (about its baseline) so the glyph before keeps its top. */
+export interface CutBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  skew?: number;
+  baseline?: number;
+}
+
+/** The corners of a cut box (visual page points), slanted when the text is. */
+export function cutCorners(b: CutBox): [number, number][] {
+  const lean = (y: number) => (b.skew ?? 0) * ((b.baseline ?? y) - y);
+  const [top, bottom] = [b.y, b.y + b.h];
+  return [
+    [b.x + lean(top), top],
+    [b.x + b.w + lean(top), top],
+    [b.x + b.w + lean(bottom), bottom],
+    [b.x + lean(bottom), bottom],
+  ];
 }

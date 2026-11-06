@@ -123,6 +123,26 @@ async function rawPdf(contents: string[], shared = false) {
   return doc.save();
 }
 
+/** Pages that draw one form XObject holding "Form text here" (shared by every page), with the given contents. */
+async function formPdf(contents: string[]) {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const form = doc.context.register(
+    doc.context.flateStream('BT /F1 12 Tf 72 700 Td (Form text here) Tj ET', {
+      Type: 'XObject',
+      Subtype: 'Form',
+      BBox: [0, 0, 595, 842],
+      Resources: { Font: { F1: font.ref } },
+    }),
+  );
+  for (const content of contents) {
+    const page = doc.addPage([595, 842]);
+    page.node.set(PDFName.of('Resources'), doc.context.obj({ XObject: { X1: form } }));
+    page.node.set(PDFName.of('Contents'), doc.context.register(doc.context.flateStream(content)));
+  }
+  return doc.save();
+}
+
 const origins = async (bytes: Uint8Array, page = 0) =>
   new Map((await inspectPdf(bytes, page + 1)).map((i) => [i.str.trim(), i.origin.join(',')]));
 
@@ -226,11 +246,29 @@ describe('S26: removing the original text of a replaced paragraph', () => {
     expect(await pageText(pdf, 0)).toContain('Clipping text');
   });
 
-  it('covers text inside a form XObject (fixture), honestly labelled', async () => {
+  it('removes text inside a form XObject the page draws once (fixture)', async () => {
     const fixture = fixtures.find((f) => f.name === 'structures')!;
-    const { pdf, edited } = await removeCase(fixture.bytes, 'Text inside a form', 'Form text changed');
+    const { pdf, kept, edited } = await removeCase(fixture.bytes, 'Text inside a form', 'Form text changed');
+    expect(edited.removal?.method).toBe('content');
+    expect(kept).toEqual([]);
+    const text = await pageText(pdf, 0);
+    expect(text).not.toContain('Text inside a form XObject');
+    expect(text).toContain('Form text changed');
+    expect(text).toContain('Visible body text');
+  });
+
+  it('covers text of a form the page draws twice, and keeps a form other pages draw', async () => {
+    const twice = await formPdf(['q /X1 Do Q q 1 0 0 1 0 -100 cm /X1 Do Q']);
+    const { pdf, edited } = await removeCase(twice, 'Form text', 'Changed');
     expect(edited.removal).toMatchObject({ method: 'cover', reason: KEPT.form });
-    expect(await pageText(pdf, 0)).toContain('Text inside a form XObject');
+    expect(await pageText(pdf, 0)).toContain('Form text');
+
+    const shared = await formPdf(['q /X1 Do Q', 'q /X1 Do Q']);
+    const result = await removeCase(shared, 'Form text', 'Changed');
+    expect(result.kept).toEqual([]);
+    expect(await pageText(result.pdf, 0)).not.toContain('Form text');
+    // Page 2 still draws the original form, which stays in the file.
+    expect(await pageText(result.pdf, 1)).toContain('Form text');
   });
 
   it('removes every upright paragraph of the fixtures and keeps all other text', async () => {
@@ -264,10 +302,8 @@ describe('S26: removing the original text of a replaced paragraph', () => {
           report.push(`${label} → removed`);
         }
       }
-    // Only the form XObject text falls back to a cover.
-    expect(report.filter((r) => r.includes('→ cover'))).toEqual([
-      `structures p1: Text inside a form XObject → cover (${KEPT.form})`,
-    ]);
+    // Text in a form XObject the page draws once is removed too.
+    expect(report.filter((r) => r.includes('→ cover'))).toEqual([]);
     expect(report.filter((r) => r.endsWith('→ removed')).length).toBeGreaterThanOrEqual(30);
   }, 600_000);
 });

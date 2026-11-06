@@ -443,7 +443,10 @@ export interface InterpretOptions {
   /** Metrics for a font resource; without them glyph positions after the first are unknown. */
   font?: (resource: string, path: readonly string[]) => FontMetrics | null | undefined;
   /** ExtGState lookup for "gs": fill (ca) and stroke (CA) alpha. */
-  extGState?: (name: string, path: readonly string[]) => { ca?: number; CA?: number } | null | undefined;
+  extGState?: (
+    name: string,
+    path: readonly string[],
+  ) => { ca?: number; CA?: number; LW?: number } | null | undefined;
   /** Kind of a colour-space resource for "cs"/"CS" (ICCBased N=3 → 'rgb', etc.). */
   colorSpace?: (name: string, path: readonly string[]) => ColorSpaceKind | null | undefined;
   /** XObject lookup for "Do". Return a form to recurse into it, 'image' to just report it. */
@@ -511,6 +514,8 @@ export interface TextShow {
   stroke: Fill;
   alpha: number;
   strokeAlpha: number;
+  /** Line width (w) in user space units of the CTM, for stroked text (Tr 1, 2, 5, 6). */
+  lineWidth: number;
   /** All shown string bytes, concatenated. */
   bytes: Uint8Array;
   /** Tj/'/": one string part; TJ: its strings and kerning numbers in order. */
@@ -544,6 +549,7 @@ interface GState {
   stroke: Fill;
   alpha: number;
   strokeAlpha: number;
+  lineWidth: number;
   font: string | null;
   metrics: FontMetrics | null;
   size: number;
@@ -598,6 +604,7 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
     stroke: BLACK,
     alpha: 1,
     strokeAlpha: 1,
+    lineWidth: 1,
     font: null,
     metrics: null,
     size: 0,
@@ -720,6 +727,7 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
         stroke: gs.stroke,
         alpha: gs.alpha,
         strokeAlpha: gs.strokeAlpha,
+        lineWidth: gs.lineWidth,
         bytes: concat(chunks),
         parts,
         glyphs,
@@ -779,6 +787,11 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
             gs.size = size;
             gs.metrics = lookupFont(font.name, path);
           }
+          break;
+        }
+        case 'w': {
+          const v = numbers(args, 1)?.[0];
+          if (v !== undefined && v >= 0) gs.lineWidth = v;
           break;
         }
         case 'Tc':
@@ -881,7 +894,7 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
         case 'gs': {
           const name = args[args.length - 1];
           if (!isName(name)) break;
-          let state: { ca?: number; CA?: number } | null | undefined = null;
+          let state: { ca?: number; CA?: number; LW?: number } | null | undefined = null;
           try {
             state = options.extGState?.(name.name, path);
           } catch {
@@ -889,6 +902,7 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
           }
           if (finite(state?.ca)) gs.alpha = clamp01(state.ca);
           if (finite(state?.CA)) gs.strokeAlpha = clamp01(state.CA);
+          if (finite(state?.LW) && state.LW >= 0) gs.lineWidth = state.LW;
           break;
         }
         case 'Do': {
