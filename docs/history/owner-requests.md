@@ -2410,4 +2410,4 @@ text, form XObject text; see docs/HANDOFF.md top and docs/PDF_DOCUMENT_FIDELITY_
 
 ## 2026-11-06 — "add credits  at the bottom of footer : created by Hanoon LABS , make link and the url hanoon-labs.com and ofcors translate to evry language"
 
-Done locally (not deployed); see docs/HANDOFF.md top.
+Done and deployed (`deploy-20261106-203018`, "Deploy it"); see docs/HANDOFF.md top.

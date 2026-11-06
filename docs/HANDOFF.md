@@ -1,12 +1,13 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-06 (Paris): FOOTER CREDIT "CREATED BY HANOON LABS" (NOT DEPLOYED)
+## ▶ 2026-11-06 (Paris): FOOTER CREDIT "CREATED BY HANOON LABS" — LIVE (`a6fda92`, tag `deploy-20261106-203018`)
 
 Owner: "add credits at the bottom of footer : created by Hanoon LABS, make link and the url hanoon-labs.com, translate
 to every language". New key `nav.footer.credit` ("Created by {brand}") in all 6 locales; `FooterCredit` in
 `SiteFooter.tsx` renders it with a link to https://hanoon-labs.com, used by the site footer and the homepage footer
 (`.nh-footer-credit`). Checked on the dev server: every locale shows its text and link. Tests: typecheck, lint,
-i18n:check, units 1289. Not run: e2e. **Next:** deploy when the owner asks.
+i18n:check, units 1289. Not run: e2e. Live 2026-11-06 20:3x UTC (owner OK): all 6 locales show the credit on
+pdf-nova.com; rollback image `pdf-nova-app:before-footer-credit-20261106-203018`.
 
 ## 2026-11-06 (Paris): EDIT TEXT — HARD-CASE STYLES KEPT (OUTLINES, COLOURS PER WORD, RISES, LETTER SPACING, SLANT, FORMS) — LIVE (`4a9bbaa`, tag `deploy-20261106-175439`)
 
