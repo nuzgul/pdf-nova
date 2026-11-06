@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { BLOG_ARTICLES, smallImage } from '@/features/content/blog-topics';
 import { TOOLS } from '@/features/tools/registry';
 import { loadArticles } from '../../../scripts/articles.mjs';
 import { validateContent } from './model';
@@ -23,6 +24,19 @@ const TOOL_PATHS = new Set(TOOLS.map((t) => `/${t.slug}`));
 describe('blog guides', () => {
   it('exist', () => expect(articles.length).toBeGreaterThan(0));
 
+  it('have a topic and a real tool, and every guide exists in every language', () => {
+    const slugs = new Set(articles.map((a) => a.slug));
+    for (const slug of slugs) expect(BLOG_ARTICLES[slug], slug).toBeDefined();
+    for (const [slug, { tool }] of Object.entries(BLOG_ARTICLES)) {
+      if (tool) expect(TOOL_PATHS.has(`/${tool}`), tool).toBe(true);
+      for (const locale of ['en', 'fr', 'es', 'de', 'it', 'ar'])
+        expect(
+          articles.some((a) => a.locale === locale && a.slug === slug),
+          `${locale}/${slug}`,
+        ).toBe(true);
+    }
+  });
+
   for (const { locale, slug, data } of articles) {
     it(`${locale}/${slug}`, () => {
       expect(slug).toMatch(/^[a-z0-9-]{1,80}$/);
@@ -39,6 +53,9 @@ describe('blog guides', () => {
       const images = [...data.body.matchAll(/!\[[^\]]*\]\(([^ )]+)/g)].map((m) => m[1]);
       if (data.image) images.push(data.image);
       for (const src of images) expect(existsSync(`public${src}`), src).toBe(true);
+      // The blog cards use the 640 px copy made by scripts/blog-screenshots.mjs.
+      const card = smallImage(data.image);
+      if (card) expect(existsSync(`public${card}`), card).toBe(true);
 
       for (const [, href] of data.body.matchAll(/(?<!!)\[[^\]]+\]\(([^)\s]+)\)/g)) {
         if (/^https:\/\//.test(href)) continue;

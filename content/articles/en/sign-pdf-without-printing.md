@@ -12,7 +12,7 @@ This guide shows how to do that with [Sign PDF](/sign-pdf), what the signature o
 1. Open [Sign PDF](/sign-pdf) and add the PDF you need to sign.
 2. Choose the **Signature** tool in the editing toolbar and create your signature.
 3. Click **Use signature**, then place it on the page and resize it.
-4. Click **Save & Download** to get the signed copy.
+4. Click **Download PDF** to get the signed copy.
 
 ![The Sign PDF page on PDF NOVA before any file is added](/blog/sign-pdf-without-printing/start.webp "The Sign PDF page as it opens, ready for a file")
 

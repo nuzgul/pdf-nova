@@ -36,7 +36,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = new Set(articleMaps.flatMap((map) => [...map.keys()]));
   for (const slug of slugs) {
     const locales = ready.filter((_, i) => articleMaps[i].has(slug));
-    pages.push({ path: `/blog/${slug}`, locales, priority: 0.5, changeFrequency: 'monthly' });
+    const lastModified = Object.fromEntries(
+      ready.flatMap((l, i) => {
+        const entry = articleMaps[i].get(slug);
+        return entry ? [[l, Math.max(entry.updatedAt, entry.publishedAt ?? 0)]] : [];
+      }),
+    );
+    pages.push({ path: `/blog/${slug}`, locales, priority: 0.5, changeFrequency: 'monthly', lastModified });
   }
   return sitemapEntries(pages, (l: Locale) => seo.get(l) ?? new Map());
 }

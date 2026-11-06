@@ -10,6 +10,8 @@ export interface SitemapPage {
   locales: readonly Locale[];
   priority: number;
   changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  /** Last change per language (blog articles), as epoch ms. */
+  lastModified?: Partial<Record<Locale, number>>;
 }
 
 /**
@@ -30,6 +32,7 @@ export function sitemapEntries(
       if (seo(locale).get(page.path)?.sitemap === false) continue;
       entries.push({
         url: absoluteUrl(localizePath(locale, page.path)),
+        ...(page.lastModified?.[locale] ? { lastModified: new Date(page.lastModified[locale]) } : {}),
         changeFrequency: page.changeFrequency,
         priority: page.priority,
         alternates: { languages },

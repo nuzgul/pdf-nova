@@ -14,7 +14,7 @@ This guide shows how to fix text in an existing PDF with [Edit PDF Text](/edit-p
 3. Make sure the **Edit Text** tool is selected in the tool row above the page.
 4. Click the text you want to change. The whole paragraph becomes editable, so you can retype the wrong word or rewrite a sentence.
 5. To move a paragraph instead, drag it to its new position.
-6. Check the result on the page, then select **Save & Download** to get the updated PDF.
+6. Check the result on the page, then select **Download PDF** to get the updated PDF.
 
 ![The Edit PDF Text page on PDF NOVA before any file is added](/blog/edit-pdf-text-online/start.webp "The editor as it opens, ready for you to choose a PDF")
 

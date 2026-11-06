@@ -99,6 +99,8 @@ export interface ArticleSummary {
   body: string;
   /** First publication (null for a never-published draft in a preview). */
   publishedAt: number | null;
+  /** Last change of the entry. */
+  updatedAt: number;
 }
 
 /** The blog's articles in `locale`, newest first. */
@@ -106,12 +108,12 @@ export async function listArticles(locale: Locale): Promise<ArticleSummary[]> {
   const entries = await getVisible('article', locale);
   return [...entries]
     .sort(([, a], [, b]) => (b.publishedAt ?? b.updatedAt) - (a.publishedAt ?? a.updatedAt))
-    .map(([slug, { data, publishedAt }]) => ({ slug, ...data, publishedAt }));
+    .map(([slug, { data, publishedAt, updatedAt }]) => ({ slug, ...data, publishedAt, updatedAt }));
 }
 
 export async function getArticle(slug: string, locale: Locale): Promise<ArticleSummary | null> {
   const entry = (await getVisible('article', locale)).get(slug);
-  return entry ? { slug, ...entry.data, publishedAt: entry.publishedAt } : null;
+  return entry ? { slug, ...entry.data, publishedAt: entry.publishedAt, updatedAt: entry.updatedAt } : null;
 }
 
 /** Ready languages in which the article `slug` is published (or with any article when no slug is given). */

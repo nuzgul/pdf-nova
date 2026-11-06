@@ -1,6 +1,7 @@
 // Blog guides kept in the repo (content/articles/<locale>/<slug>.md) and published into Content & SEO.
 //
-// Publish (Git Bash, from the repo root; upserts every article as published, keeps first-publication dates):
+// Publish (Git Bash, from the repo root; upserts every article as published, keeps first-publication dates, and
+// leaves unchanged articles alone so their modification date stays true):
 //   node scripts/articles.mjs | ssh -i ~/.ssh/saber_vps debian@vps-f0163614.vps.ovh.net \
 //     'sudo docker exec -i pdf-nova-app-1 node --input-type=module -'
 // Pages regenerate within 5 minutes (ISR). Validation: src/services/content/articles.test.ts.
@@ -48,14 +49,16 @@ const upsert = db.prepare(\`INSERT INTO content_entry
   ON CONFLICT(kind, key, locale) DO UPDATE SET draft = excluded.draft, published = excluded.published,
     status = 'published', updated_at = excluded.updated_at, updated_by = 'repo',
     published_at = COALESCE(content_entry.published_at, excluded.published_at),
-    published_by = COALESCE(content_entry.published_by, 'repo')\`);
+    published_by = COALESCE(content_entry.published_by, 'repo')
+  WHERE content_entry.published IS NOT excluded.published OR content_entry.status IS NOT 'published'\`);
+let changed = 0;
 db.exec('BEGIN');
 for (const a of articles) {
   const json = JSON.stringify(a.data);
-  upsert.run(a.slug, a.locale, json, json, now, now);
+  changed += Number(upsert.run(a.slug, a.locale, json, json, now, now).changes);
 }
 db.exec('COMMIT');
-console.log('published', articles.length, 'articles');
+console.log('articles', articles.length, 'new or changed', changed);
 `;
 }
 

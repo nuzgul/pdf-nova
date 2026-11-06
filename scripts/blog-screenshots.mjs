@@ -1,10 +1,13 @@
-// Screenshots for the blog guides (public/blog/<slug>/{start,workspace}[-fr].webp, 1280×800).
-// Run against a local server of this checkout (`npm run build && npx next start -p 3101`); the server tools
-// (what-is-pdf-a, summarize-pdf-with-ai) need the live site as base. Files are only loaded, never processed:
+// Screenshots for the blog guides (public/blog/<slug>/{start,workspace}[-<locale>].webp, 1280×800, English without
+// suffix) in every site language, plus the 640 px card copy of each (`-sm.webp`). Existing files are kept, so a
+// re-run only adds what is missing (delete a file to retake it). Run against a local server of this checkout
+// (`npm run build && npx next start -p 3101`) or the live site (server tools such as what-is-pdf-a and
+// summarize-pdf-with-ai need it). Files are only loaded, never processed; visit statistics are blocked:
 //   PLAYWRIGHT_CHROMIUM_EXECUTABLE="C:\Program Files\Google\Chrome\Application\chrome.exe" \
 //     node scripts/blog-screenshots.mjs [http://localhost:3101] [slug …]
 // "start" = the tool as it opens; "workspace" = the tool with a sample document (made here, no real data).
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { strToU8, zipSync } from 'fflate';
 import { chromium } from '@playwright/test';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import sharp from 'sharp';
@@ -30,21 +33,23 @@ const SHOTS = {
   'pdf-to-excel-tables': { path: '/pdf-to-excel', sample: 'report' },
   'compare-two-pdfs': { path: '/compare-pdf', sample: 'letter' },
   'remove-pdf-metadata': { path: '/remove-pdf-metadata', sample: 'report' },
+  'delete-pages-from-pdf': { path: '/delete-pdf-pages', sample: 'report' },
+  'rearrange-pdf-pages': { path: '/organize-pdf', sample: 'report' },
+  'rotate-pdf-pages': { path: '/rotate-pdf', sample: 'report' },
+  'remove-blank-pages-from-scanned-pdf': { path: '/remove-blank-pages', sample: 'blanks' },
+  'reduce-pdf-size-for-email': { path: '/compress-pdf', sample: 'scan' },
+  'unlock-pdf-remove-password': { path: '/unlock-pdf', sample: 'letter' },
+  'repair-damaged-pdf': { path: '/repair-pdf', sample: 'report' },
+  'crop-pdf-margins': { path: '/crop-pdf', sample: 'report' },
+  'why-cant-i-select-text-in-pdf': { path: '/searchable-pdf', sample: 'scan' },
+  'scan-documents-to-pdf-with-phone': { path: '/scan-to-pdf', sample: 'photo' },
+  'extract-images-from-pdf': { path: '/extract-pdf-images', sample: 'pictures' },
+  'convert-pdf-to-powerpoint': { path: '/pdf-to-powerpoint', sample: 'report' },
+  'convert-word-to-pdf': { path: '/word-to-pdf', sample: 'docx' },
+  'create-fillable-pdf-form': { path: '/pdf-form-builder', sample: 'letter' },
+  'annotate-highlight-pdf': { path: '/annotate-pdf', sample: 'report' },
 };
-const FRENCH = new Set([
-  'edit-pdf-text-online',
-  'compress-pdf-without-losing-quality',
-  'merge-pdf-files-in-order',
-  'ocr-scanned-pdf-searchable',
-  'convert-pdf-to-word-keep-layout',
-  'sign-pdf-without-printing',
-  'fill-pdf-form-online',
-  'photos-to-pdf',
-  'split-pdf-extract-pages',
-  'what-is-pdf-a',
-  'are-online-pdf-tools-safe',
-  'summarize-pdf-with-ai',
-]);
+const LOCALES = ['en', 'fr', 'es', 'de', 'it', 'ar'];
 
 const LOREM = [
   'Revenue grew steadily across all regions this quarter, driven by renewals and two new enterprise customers.',
@@ -134,6 +139,52 @@ async function photos() {
   );
 }
 
+/** A report with every other page empty, like a duplex scan of single-sided paper. */
+async function blanksPdf() {
+  const src = await PDFDocument.load((await textPdf('Scanned report', 3)).buffer);
+  const doc = await PDFDocument.create();
+  for (const page of await doc.copyPages(src, [0, 1, 2])) {
+    doc.addPage(page);
+    doc.addPage([595, 842]);
+  }
+  return { name: 'scanned-report.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
+}
+
+/** A PDF with two embedded pictures. */
+async function picturesPdf() {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  const page = doc.addPage([595, 842]);
+  page.drawText('Product sheet', { x: 50, y: 780, size: 22, font });
+  const [a, b] = await photos();
+  page.drawImage(await doc.embedJpg(a.buffer), { x: 50, y: 330, width: 230, height: 307 });
+  page.drawImage(await doc.embedJpg(b.buffer), { x: 315, y: 330, width: 230, height: 307 });
+  return { name: 'product-sheet.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
+}
+
+/** The smallest valid .docx (one paragraph); only selected in the tool, never converted. */
+function docx() {
+  const xml = (body) => strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${body}`);
+  const buffer = zipSync({
+    '[Content_Types].xml': xml(
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    ),
+    '_rels/.rels': xml(
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    ),
+    'word/document.xml': xml(
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Quarterly report</w:t></w:r></w:p></w:body></w:document>',
+    ),
+  });
+  return [
+    {
+      name: 'quarterly-report.docx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      buffer: Buffer.from(buffer),
+    },
+  ];
+}
+
 const SAMPLES = {
   report: async () => [await textPdf('Quarterly report')],
   letter: async () => [await textPdf('Service agreement', 2)],
@@ -145,6 +196,10 @@ const SAMPLES = {
   scan: async () => [await scanPdf()],
   form: async () => [await formPdf()],
   photos,
+  photo: async () => (await photos()).slice(0, 1),
+  blanks: async () => [await blanksPdf()],
+  pictures: async () => [await picturesPdf()],
+  docx: async () => docx(),
 };
 
 const base = process.argv[2] ?? 'http://localhost:3101';
@@ -153,26 +208,29 @@ const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
 });
 // A fresh profile per shot: the editors reopen the last document (24-hour recovery) otherwise.
-async function newPage() {
+async function newPage(lang) {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     colorScheme: 'light',
-    locale: 'en-US',
+    locale: lang,
   });
-  await context.addCookies([{ name: 'pdfnova-lang', value: 'en', url: base }]);
+  await context.addCookies([{ name: 'pdfnova-lang', value: lang, url: base }]);
   // No visit statistics from these runs (they may point at the live site for the server tools).
   await context.route('**/api/analytics**', (route) => route.abort());
   return context.newPage();
 }
 
-async function shoot(path, out, files) {
-  const page = await newPage();
+async function shoot(lang, path, out, files) {
+  if (existsSync(out + '.webp')) return;
+  const page = await newPage(lang);
+  // Without a timeout a missing input or a stuck page would wait forever.
+  page.setDefaultTimeout(30_000);
   await page.goto(base + path, { waitUntil: 'load' });
   await page.waitForTimeout(2500);
   if (files) {
     // Input 0 is the header's "Open a file" dialog; take the tool's first input that accepts the sample's type
     // (the signature tool also has an image input).
-    const kind = files[0].mimeType === 'application/pdf' ? 'pdf' : 'image';
+    const kind = { 'application/pdf': 'pdf', 'image/jpeg': 'image' }[files[0].mimeType] ?? '.docx';
     const accepts = await page.locator('input[type=file]').evaluateAll((els) => els.map((e) => e.accept));
     const index = accepts.findIndex((a, i) => i > 0 && a.includes(kind));
     await page.locator('input[type=file]').nth(index).setInputFiles(files);
@@ -182,7 +240,7 @@ async function shoot(path, out, files) {
   await sharp(out + '.png')
     .webp({ quality: 82 })
     .toFile(out + '.webp');
-  (await import('node:fs')).rmSync(out + '.png');
+  rmSync(out + '.png');
   await page.context().close();
   console.log(out + '.webp');
 }
@@ -192,10 +250,28 @@ for (const [slug, s] of Object.entries(SHOTS)) {
   const dir = `public/blog/${slug}`;
   mkdirSync(dir, { recursive: true });
   const files = await SAMPLES[s.sample]();
-  for (const lang of FRENCH.has(slug) ? ['', '/fr'] : ['']) {
-    const suffix = lang ? '-fr' : '';
-    await shoot(lang + s.path, `${dir}/start${suffix}`);
-    await shoot(lang + (s.workspacePath ?? s.path), `${dir}/workspace${suffix}`, files);
+  for (const lang of LOCALES) {
+    const prefix = lang === 'en' ? '' : `/${lang}`;
+    const suffix = lang === 'en' ? '' : `-${lang}`;
+    for (const [name, path, sample] of [
+      ['start', s.path],
+      ['workspace', s.workspacePath ?? s.path, files],
+    ])
+      await shoot(lang, prefix + path, `${dir}/${name}${suffix}`, sample).catch((error) => {
+        process.exitCode = 1;
+        console.error(`FAILED ${dir}/${name}${suffix}: ${error.message.split('\n')[0]}`);
+      });
+  }
+}
+
+// Card copies (640 px) of every screenshot, made once.
+for (const slug of readdirSync('public/blog')) {
+  for (const file of readdirSync(`public/blog/${slug}`)) {
+    if (!file.endsWith('.webp') || file.endsWith('-sm.webp')) continue;
+    const small = `public/blog/${slug}/${file.replace(/\.webp$/, '-sm.webp')}`;
+    if (existsSync(small)) continue;
+    await sharp(`public/blog/${slug}/${file}`).resize({ width: 640 }).webp({ quality: 78 }).toFile(small);
+    console.log(small);
   }
 }
 await browser.close();

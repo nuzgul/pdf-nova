@@ -108,19 +108,32 @@ export function toolJsonLd(
 
 /** A published blog article: visible headline, description and date; the organization as author/publisher. */
 export function articleJsonLd(
-  article: { slug: string; title: string; description: string; image?: string; publishedAt: number | null },
+  article: {
+    slug: string;
+    title: string;
+    description: string;
+    image?: string;
+    publishedAt: number | null;
+    updatedAt?: number;
+  },
   locale: Locale = DEFAULT_LOCALE,
+  /** Visible topic label of the article on the blog. */
+  section?: string,
 ): JsonLdObject {
   const url = absoluteUrl(localizePath(locale, `/blog/${article.slug}`));
   return {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'BlogPosting',
     headline: article.title,
     description: article.description,
     url,
     mainEntityOfPage: url,
     inLanguage: locale,
     ...(article.publishedAt ? { datePublished: new Date(article.publishedAt).toISOString() } : {}),
+    ...(article.publishedAt && article.updatedAt
+      ? { dateModified: new Date(Math.max(article.updatedAt, article.publishedAt)).toISOString() }
+      : {}),
+    ...(section ? { articleSection: section } : {}),
     ...(article.image ? { image: absoluteUrl(article.image) } : {}),
     author: { '@id': ORG_ID },
     publisher: { '@id': ORG_ID },

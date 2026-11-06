@@ -14,7 +14,7 @@ Ce guide montre comment corriger le texte d’un PDF existant avec [Modifier le 
 3. Vérifiez que l’outil **Modifier le texte** est sélectionné dans la rangée d’outils au-dessus de la page.
 4. Cliquez sur le texte à changer. Tout le paragraphe devient modifiable : vous pouvez corriger un mot ou réécrire une phrase.
 5. Pour déplacer un paragraphe plutôt que le modifier, faites-le glisser vers sa nouvelle position.
-6. Contrôlez le résultat sur la page, puis cliquez sur **Enregistrer et télécharger**.
+6. Contrôlez le résultat sur la page, puis cliquez sur **Télécharger le PDF**.
 
 ![La page Modifier le texte d’un PDF sur PDF NOVA avant l’ajout d’un fichier](/blog/edit-pdf-text-online/start-fr.webp "L’éditeur tel qu’il s’ouvre, prêt à recevoir un PDF")
 

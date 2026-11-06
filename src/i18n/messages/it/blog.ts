@@ -12,6 +12,22 @@ const blog: DeepPartial<Messages['blog']> = {
   published: 'Pubblicato il {date}',
   readMore: 'Leggi l’articolo',
   allArticles: 'Tutti gli articoli',
+  updated: 'Aggiornato il {date}',
+  readingTime: '{n} min di lettura',
+  topicsLabel: 'Sfoglia per argomento',
+  topics: {
+    edit: 'Modificare, firmare e moduli',
+    convert: 'Convertire PDF',
+    organize: 'Organizzare e comprimere',
+    scan: 'Scansioni e OCR',
+    security: 'Sicurezza e privacy',
+    ai: 'Strumenti IA',
+    guides: 'Consigli e risoluzione dei problemi',
+  },
+  ctaTitle: 'Pronto a provarlo?',
+  ctaButton: 'Apri {tool}',
+  ctaInline: 'Apri {tool} ora',
+  related: 'Guide correlate',
 };
 
 export default blog;

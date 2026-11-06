@@ -14,6 +14,27 @@ const blog = {
   readMore: 'Read the article',
   /** Link from an article back to the list. */
   allArticles: 'All articles',
+  /** {date} = date of the last change, shown when it differs from the publication date. */
+  updated: 'Updated on {date}',
+  /** {n} = estimated minutes. */
+  readingTime: '{n} min read',
+  /** Navigation between the topics on the blog page. */
+  topicsLabel: 'Browse by topic',
+  topics: {
+    edit: 'Edit, sign and forms',
+    convert: 'Convert PDF files',
+    organize: 'Organize and compress',
+    scan: 'Scans and OCR',
+    security: 'Security and privacy',
+    ai: 'AI tools',
+    guides: 'Tips and troubleshooting',
+  },
+  /** Box after an article, linking to its tool. {tool} = localized tool name. */
+  ctaTitle: 'Ready to try it?',
+  ctaButton: 'Open {tool}',
+  /** Short link under the article's introduction. */
+  ctaInline: 'Open {tool} now',
+  related: 'Related guides',
 };
 
 export default blog;
