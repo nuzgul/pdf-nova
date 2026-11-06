@@ -2402,3 +2402,8 @@ Screenshots: after editing, "Locatioon: Tunisia" / "AAvailabBility: Yes, I'…" 
 
 Done and deployed; see docs/HANDOFF.md top.
 
+## 2026-11-06 — "improve more the edit pdf tool, i want it perfect, will preserve the original style no matter what, overall improve it to the max."
+
+Relayed by a side session. Done locally (not deployed): outlines, colours per word, rises, letter spacing, slanted
+text, form XObject text; see docs/HANDOFF.md top and docs/PDF_DOCUMENT_FIDELITY_AUDIT.md "Hard cases".
+

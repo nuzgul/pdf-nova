@@ -1,5 +1,22 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-06 (Paris): EDIT TEXT — HARD-CASE STYLES KEPT (OUTLINES, COLOURS PER WORD, RISES, LETTER SPACING, SLANT, FORMS) — NOT DEPLOYED (`fbe2a69`, `43d0a17` + docs)
+
+Owner: "improve more the edit pdf tool, i want it perfect, will preserve the original style no matter what". A probe
+of 17 hard cases (export vs a native reference, 2× pixels) found and fixed: outlined/fill+stroke text written
+filled; a two-colour line written in one colour; superscripts lowered onto the line, or the text after a raised one
+slid onto it; letter-spaced text read "S p a c e d"; slanted (synthetic italic) text not editable at all; text in a
+form XObject only covered. Details and remaining limits: docs/PDF_DOCUMENT_FIDELITY_AUDIT.md "Hard cases". The
+after-save check's false alarms on the owner's invoice/CV (font name "-Identity-H", per-line font/size) are gone.
+Tests: units 1289 (new style-fidelity.test.ts: 17 cases, 0 px vs reference, rotated ≤ 40 AA px); typecheck, lint;
+editor + document-session e2e 57/57 desktop incl. new editor-styles.spec.ts (browser typing view + saved PDF = reference, 0 px) and the
+two form XObject specs; owner CV + invoice locally: every paragraph edited, 0 px outside the edit.
+Not run: mobile e2e, Firefox/Safari, live site.
+
+**When the owner says proceed:** deploy with `bash scripts/deploy.sh edit-text-hard-cases` after his OK, then run
+editor-styles/editor-fidelity/editor-facture/editor-lifecycle against https://pdf-nova.com. Next candidates: keep
+per-word styles when a paragraph re-wraps (rich layout); local edits for rotated lines; nested/repeated forms.
+
 ## ▶ 2026-11-04 (Paris): EDIT TEXT — LETTERS A SUBSET LACKS IN THE FONT'S LOOK-ALIKE (CARLITO BOLD) — LIVE (`4248165`, tag `deploy-20261104-141542`)
 
 Owner: "Yes, do it" (the "B" typed in his bold Calibri label was Helvetica-Bold), then "upload latest version".

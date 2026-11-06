@@ -106,12 +106,44 @@ in it (`local-edit.ts` Face.standIn, `edit.ts`, `fonts.ts`); its bytes are copie
 text's own face. Checks: CV fixture cases assert no Helvetica/Arial item; owner page locally: the "B" is
 Carlito-Bold 12 pt in the saved PDF and in the preview.
 
+## Hard cases: outlines, colours per word, rises, letter spacing, slant, forms (2026-11-06)
+
+Owner: "improve more the edit pdf tool, i want it perfect, will preserve the original style no matter what". A probe
+edited 17 hard cases the editor's way and compared each export with a PDF that draws the edited text natively in
+the original style (2× render). Found and fixed:
+
+| Case | Before | Now |
+| --- | --- | --- |
+| Outlined text (Tr 1), fill + stroke (Tr 2, also fake bold) | written filled, outline lost (3,941 px off) | render mode, stroke colour (its own colour space) and line width kept (`TextOutline`), preview stroked too |
+| Two colours on one line ("Total" blue, "due" red) | the whole line took one colour | each source font entry carries its paint (`TextSource.fonts[].paint`); new letters take the paint of the text they land in |
+| Superscript / subscript inside a line (Ts) | lowered onto the baseline | rise kept per glyph (`fonts[].rise`, Ts in the export, tspan y in the preview) |
+| Superscript above the line tolerance ("mc²") | text after it slid onto it | the gap after the changed letters is measured from their last glyph's end (`glyphEnd`); preview cuts follow the glyphs, so the "²" stays visible |
+| Letter-spaced text (Tc) | pdf.js reads "S p a c e d": wrong text | spaces with no glyph and no gap are dropped (`trueSpaces`) |
+| Slanted text (synthetic italic, sheared Tm) | not editable at all | detected (slant ≤ 0.5), size measured across the baseline, written with the same slant, preview slanted, slanted cuts |
+| Text in a form XObject drawn once | covered, original kept underneath | removed from a NEW copy of the form that only this page's (copied) resources point to; the old form is deleted when nothing else draws it. A form drawn twice under one name or nested is still covered (honest label) |
+| Mixed Tz, Type3 font, CTM-scaled text, Tc+Tw | already right | covered by the new test |
+
+The app's after-save check had false alarms on the owner's invoice and CV (pdf.js names a Type0 font
+"…-Identity-H" in one document and not the other; a locally edited line starting in another font/size was compared
+with the paragraph's): it now compares each changed line with its first glyph's own font and size, and measures
+slanted text across its baseline. Tests: `src/features/editor/style-fidelity.test.ts` (17 cases, 0 changed pixels
+except 1 rotated case ≤ 40 anti-aliasing px), `tests/e2e/editor-styles.spec.ts` (browser: typing view paint and
+saved PDF = reference, 0 px), remove-export (form drawn once removed, drawn twice covered, shared with page 2 kept
+there). Owner PDFs locally: every paragraph on page 1 of the CV and invoice swapped two letters: 0 px changed
+outside the edit, after-save check clean (a garbled scan-stamp line: 3 px, 2 px before).
+
 ## Remaining limitations
 
-- A changed line is written again with the paragraph's fill colour: a glyph of another colour inside that same line
-  takes the paragraph's colour (rare; flagged as mixed style at lift).
-- Lines that cannot be matched glyph by glyph (form XObjects, direct font dictionaries) use the paragraph layout (no
-  shrink, but the paragraph is re-laid out).
+- A paragraph re-laid out as a whole (a line break added or removed, text grown past the next text on its row, or
+  its style changed in the Inspector) is written in its main style: other colours, weights and sizes inside it take
+  the main one (flagged as mixed style at lift). Edits inside the original lines keep every glyph's own style.
+- Rotated text is written again line by line in one style (no local edit): a rotated line mixing colours or fonts
+  takes the main one.
+- Text in nested forms, or in a form the page draws twice under the same name, is covered, not removed.
+- Lines that cannot be matched glyph by glyph (direct font dictionaries, decomposed accents) use the paragraph layout
+  (no shrink, but the paragraph is re-laid out).
+- Per-glyph opacity (ca) inside a line is not kept: a changed line takes the paragraph's.
+- Outlines and fills in pattern/shading colour spaces are not reproduced (no device colour to write).
 - A letter the subset of a font lacks (a "B" typed in a bold label whose subset never used "B") is written in the
   library look-alike of that font and weight (Carlito Bold for Calibri Bold, see below), else a standard face of that
   weight; a look-alike's own letters are close to, not identical with, the original font's.
