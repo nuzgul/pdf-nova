@@ -2419,3 +2419,8 @@ Long brief: audit, keyword map, write and publish 30–45 articles (English firs
 SEO, structured data, internal linking, blog UI, technical SEO, conversion CTAs, content system, deploy, validate.
 Done and deployed (`deploy-20261106-213923`): 36 guides in all 6 languages (216 pages); see docs/HANDOFF.md top and
 docs/blog/.
+
+
+## 2026-11-07 — "Yes, fix it" (the empty, noindex /blog for 5 minutes after each deploy)
+
+Done and deployed (`deploy-20261107-092506`); see docs/HANDOFF.md top.

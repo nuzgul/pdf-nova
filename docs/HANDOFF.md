@@ -1,5 +1,14 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-07 (Paris): BLOG LIST + SITEMAP RENDER PER REQUEST — LIVE (`4bac121`, tag `deploy-20261107-092506`)
+
+Owner: "Yes, fix it" (the empty /blog window after deploys). Cause: /blog and sitemap.xml were prerendered at build,
+where there is no content database, so every deploy served an empty, noindex /blog and a sitemap without articles
+until the first revalidation 5 minutes later. Both are now `dynamic = 'force-dynamic'` (cached SQLite read per
+request). Build shows them as ƒ. Live right after the deploy: /blog, /fr/blog, /ar/blog 36 cards, no noindex;
+sitemap 216 blog URLs. Tests: units in lib/seo + services/content (241), lint, prettier, production build.
+Article pages stay ISR (rendered on demand, ≤ 5 min stale after a republish).
+
 ## ▶ 2026-11-06 (Paris): SEO BLOG — 36 GUIDES × 6 LANGUAGES (216 PAGES) — LIVE (`e180e18`, tag `deploy-20261106-213923`)
 
 Owner master prompt "PDF NOVA: Complete SEO Blog Creation, Publishing & Organic Growth" + "articles gonna be in every
@@ -18,11 +27,10 @@ unchanged. Live checks: 7 sample articles (all languages) 200, 1 H1, self-canoni
 BlogPosting, no noindex, `lang`/`dir` right (ar rtl); sitemap 216 blog URLs with lastmod; 6 blog lists 36 cards,
 indexable. Tests: units 1477, typecheck, lint, i18n:check; knip only the old `trueSpaces` (editor, not this work);
 local preview desktop + Arabic 375 px (no overflow, no broken images). Not run: e2e, Lighthouse.
-Known gap (old behaviour): right after a deploy, /blog and sitemap.xml serve the build-time copy (no articles,
-noindex) until the first request after 5 minutes regenerates them.
+(Post-deploy empty /blog window: fixed 2026-11-07, entry above.)
 Owner items: Search Console (DNS TXT at OVH) + Bing Webmaster, then submit sitemap; nothing is verified as indexed.
 
-**When the owner says proceed:** fix the post-deploy empty /blog window; blog→tool click tracking in admin
+**When the owner says proceed:** blog→tool click tracking in admin
 analytics; next guides from docs/blog/CONTENT_PLAN.md "Roadmap"; after 4–8 weeks of Search Console data, rewrite
 titles/descriptions with low CTR.
 
