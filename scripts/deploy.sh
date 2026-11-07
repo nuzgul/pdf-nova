@@ -99,6 +99,7 @@ for path in / /fr /merge-pdf /pricing /tools /sitemap.xml; do
 done
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -d '{}' "$SITE/api/billing/webhook")
 echo "$code unsigned webhook"; [[ $code == 400 ]] || exit 1
+node scripts/indexnow.mjs || echo "IndexNow submission failed (not fatal)"
 
 step "Rollback images (keep the newest 3)"
 remote "sudo docker images pdf-nova-app --format '{{.CreatedAt}} {{.Tag}}' | grep ' before-' | sort -r | tail -n +4 | awk '{print \$NF}' | xargs -r -I{} sudo docker rmi pdf-nova-app:{}; sudo docker images pdf-nova-app --format '{{.Tag}}'"

@@ -3,9 +3,9 @@ import type { Messages } from '../en';
 
 const home: DeepPartial<Messages['home']> = {
   meta: {
-    title: 'PDF NOVA — Outils PDF gratuits : modifier, convertir, fusionner, signer',
+    title: 'PDF NOVA — Éditeur PDF gratuit : modifier le texte, convertir, signer',
     description:
-      'Fusionnez, divisez, compressez, convertissez, modifiez et signez vos PDF gratuitement, dans votre navigateur : vos fichiers restent sur votre appareil.',
+      'Modifiez le texte existant de vos PDF en gardant son style d’origine. Fusionnez, divisez, compressez, convertissez et signez aussi : gratuit, dans votre navigateur.',
   },
   hero: {
     eyebrow: 'Espace PDF tout-en-un • Les outils essentiels fonctionnent dans votre navigateur',

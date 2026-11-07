@@ -6,9 +6,9 @@
 const home = {
   meta: {
     /** Full <title> of the homepage (no suffix is added). */
-    title: 'PDF NOVA — Free Online PDF Tools: Edit, Convert, Merge & Sign',
+    title: 'PDF NOVA — Free PDF Editor: Edit PDF Text, Convert, Merge & Sign',
     description:
-      'Free online PDF tools to merge, split, compress, convert, edit and sign PDFs. Core tools run in your browser, so your files stay on your device.',
+      'Edit the existing text in any PDF and keep its original style. Merge, split, compress, convert and sign too — free, in your browser, files stay on your device.',
   },
   hero: {
     eyebrow: 'All-in-one PDF workspace • Core tools run in your browser',

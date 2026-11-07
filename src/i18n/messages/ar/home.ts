@@ -4,11 +4,11 @@ import type { Messages } from '../en';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../en/home.ts). Missing or '' keys fall back to English. */
 const home: DeepPartial<Messages['home']> = {
   meta: {
-    // PDF NOVA — Free Online PDF Tools: Edit, Convert, Merge & Sign
-    title: 'PDF NOVA — أدوات PDF مجانية: تحرير وتحويل ودمج وتوقيع',
-    // Free online PDF tools to merge, split, compress, convert, edit and sign PDFs. Core tools run in your browser, so your files stay on your device.
+    // PDF NOVA — Free PDF Editor: Edit PDF Text, Convert, Merge & Sign
+    title: 'PDF NOVA — محرر PDF مجاني: تعديل النص وتحويل ودمج وتوقيع',
+    // Edit the existing text in any PDF and keep its original style. Merge, split, compress, convert and sign too — free, in your browser, files stay on your device.
     description:
-      'أدوات PDF مجانية عبر الإنترنت لدمج الملفات وتقسيمها وضغطها وتحويلها وتحريرها وتوقيعها. تعمل الأدوات الأساسية في متصفحك، فتبقى ملفاتك على جهازك.',
+      'عدّل النص الموجود في ملف PDF مع الحفاظ على تنسيقه الأصلي، وادمج الملفات وقسّمها واضغطها وحوّلها ووقّعها مجانًا في متصفحك، فتبقى ملفاتك على جهازك.',
   },
   hero: {
     // All-in-one PDF workspace • Core tools run in your browser

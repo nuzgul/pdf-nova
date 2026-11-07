@@ -1,5 +1,21 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-07 (Paris): SEO — HOMEPAGE LEADS WITH TEXT EDITING + INDEXNOW — COMMITTED, NOT DEPLOYED
+
+Owner: "when i search in google pdf nova, my website not even there ... fix the SEO". Findings: no technical
+blocker (robots allow, 564 sitemap URLs, self-canonical, index, www→apex 301, WebSite/Organization JSON-LD). Search
+Console (u/2, hanoonlabs@gmail.com): 6 impressions / 1 click since 1 Nov, Pages report still "processing", sitemap
+read 6 Nov (376 discovered). The domain is ~3 weeks old with no backlinks, and "pdf nova" is shared with novaPDF,
+Lutron Nova, a WordPress "PDF Viewer Nova" etc., so ranking for the bare brand takes time + links.
+Done: homepage title/description in 6 languages now lead with "Free PDF Editor: Edit PDF Text" (editing existing
+text in its original style — the real differentiator; not claimed as unique, competitors also edit text).
+IndexNow: key file `public/2e70160de97b149b9a590192916a7451.txt`, `scripts/indexnow.mjs` submits every sitemap URL,
+called at the end of `scripts/deploy.sh` (not fatal). Tests: typecheck, lint, i18n:check, seo/i18n units 39.
+
+**When the owner says proceed:** deploy (owner OK), check the key file is served, run IndexNow, request indexing in
+Search Console for /, /pdf-editor, /edit-pdf + top tools. Owner-only: Bing Webmaster (import from Search Console),
+brand profiles/links (Product Hunt, AlternativeTo, Reddit, X, LinkedIn) → then add them as Organization `sameAs`.
+
 ## ▶ 2026-11-07 (Paris): BLOG LIST + SITEMAP RENDER PER REQUEST — LIVE (`4bac121`, tag `deploy-20261107-092506`)
 
 Owner: "Yes, fix it" (the empty /blog window after deploys). Cause: /blog and sitemap.xml were prerendered at build,
