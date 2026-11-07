@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-07 (Paris): SEO — HOMEPAGE LEADS WITH TEXT EDITING + INDEXNOW — COMMITTED, NOT DEPLOYED
+## ▶ 2026-11-07 (Paris): SEO — HOMEPAGE LEADS WITH TEXT EDITING + INDEXNOW — LIVE (`fb6aba0`, tag `deploy-20261107-180320`)
 
 Owner: "when i search in google pdf nova, my website not even there ... fix the SEO". Findings: no technical
 blocker (robots allow, 564 sitemap URLs, self-canonical, index, www→apex 301, WebSite/Organization JSON-LD). Search
@@ -12,8 +12,14 @@ text in its original style — the real differentiator; not claimed as unique, c
 IndexNow: key file `public/2e70160de97b149b9a590192916a7451.txt`, `scripts/indexnow.mjs` submits every sitemap URL,
 called at the end of `scripts/deploy.sh` (not fatal). Tests: typecheck, lint, i18n:check, seo/i18n units 39.
 
-**When the owner says proceed:** deploy (owner OK), check the key file is served, run IndexNow, request indexing in
-Search Console for /, /pdf-editor, /edit-pdf + top tools. Owner-only: Bing Webmaster (import from Search Console),
+Live (owner "Yes, deploy"): new titles on /, /fr, /ar; key file served. IndexNow inside deploy.sh got 403 (key file
+just published); a rerun a minute later: 564 URLs → HTTP 200. Search Console URL inspection: /, /pdf-editor,
+/edit-pdf indexed; /blog "unknown to Google" and /blog/edit-pdf-text-online "discovered, not indexed" → indexing
+requested for /, /blog, /blog/edit-pdf-text-online; sitemap resubmitted 7 Nov (last read 6 Nov, 376 of 564 URLs).
+Rollback image `pdf-nova-app:before-seo-homepage-indexnow-20261107-180320`.
+
+**When the owner says proceed:** in a few days check Search Console → Pages; request indexing (≈10/day) for the
+best unindexed guides. Owner-only: Bing Webmaster (import from Search Console),
 brand profiles/links (Product Hunt, AlternativeTo, Reddit, X, LinkedIn) → then add them as Organization `sameAs`.
 
 ## ▶ 2026-11-07 (Paris): BLOG LIST + SITEMAP RENDER PER REQUEST — LIVE (`4bac121`, tag `deploy-20261107-092506`)
