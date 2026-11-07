@@ -7,8 +7,11 @@ import type { SeoData } from '@/services/content/model';
 import { getPublished } from '@/services/content/read';
 import { sitemapEntries, type SitemapPage } from '@/services/content/sitemap';
 
-/** Content & SEO publishes regenerate it at once (revalidatePath); otherwise at most every 5 minutes. */
-export const revalidate = 300;
+/**
+ * Rendered per request: a build has no content database, so a prerendered sitemap would leave out the blog
+ * articles (and keep SEO entries' noindex unapplied) until its first revalidation after every deploy.
+ */
+export const dynamic = 'force-dynamic';
 
 /**
  * Every indexable page in every language it is published in, each entry listing its hreflang alternates

@@ -7,8 +7,11 @@ import { getTool } from '@/features/tools/registry';
 import { breadcrumbJsonLd } from '@/lib/seo/jsonld';
 import { articleLocales, listArticles, pageMetadata } from '@/services/content/read';
 
-/** Articles come from Content & SEO: regenerated on publish (revalidatePath) and at most every 5 minutes. */
-export const revalidate = 300;
+/**
+ * Rendered per request: a build has no content database, so a prerendered copy would be empty and noindex until
+ * its first revalidation after every deploy. Reading the published articles is a cached local SQLite query.
+ */
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, m } = await getT();
