@@ -1,5 +1,17 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-08 (Paris): ADSENSE REJECTED (4th) + DAILY INDEXING SCHEDULE
+
+AdSense mail 8 Nov 10:37 (hanoonlabs, same generic "Action requise", dashboard only "Respectez le règlement",
+no reason; earlier 22 Oct, 27 Oct, 2 Nov). Likely cause: Google had indexed almost no content (blog unknown).
+Owner: "do whatever u recommand ... and set schedule". Not resubmitted. Indexing requested today for 8 guides
+(quota hit at the 9th). Tracking file `docs/seo/indexing-requests.md` (11 done, 32 to do). Scheduled task
+`pdf-nova-indexing` (daily 11:00, Auto mode, runs while the app is open): requests the next ~8 URLs, ticks and commits
+the file, then checks indexed pages and says "resubmit AdSense" once ≥ 20 /blog/ guides are indexed (never clicks
+Renvoyer itself).
+
+**When the owner says proceed:** when the task reports "Ready", resubmit AdSense once (owner clicks Renvoyer).
+
 ## ▶ 2026-11-07 (Paris): SEO — HOMEPAGE LEADS WITH TEXT EDITING + INDEXNOW — LIVE (`fb6aba0`, tag `deploy-20261107-180320`)
 
 Owner: "when i search in google pdf nova, my website not even there ... fix the SEO". Findings: no technical

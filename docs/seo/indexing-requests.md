@@ -1,0 +1,54 @@
+# Search Console indexing requests
+
+Google allows about 8–10 "Request indexing" per day (property https://pdf-nova.com/, Search Console /u/2/, hanoonlabs@gmail.com).
+The daily scheduled task `pdf-nova-indexing` takes the first unchecked URLs, requests indexing, ticks them with the date.
+Skip (tick with "already indexed") URLs that Search Console says are already on Google.
+
+## Done
+
+- [x] https://pdf-nova.com/ (2026-11-07)
+- [x] https://pdf-nova.com/blog (2026-11-07)
+- [x] https://pdf-nova.com/blog/edit-pdf-text-online (2026-11-07)
+- [x] https://pdf-nova.com/blog/compress-pdf-without-losing-quality (2026-11-08)
+- [x] https://pdf-nova.com/blog/merge-pdf-files-in-order (2026-11-08)
+- [x] https://pdf-nova.com/blog/convert-pdf-to-word-keep-layout (2026-11-08)
+- [x] https://pdf-nova.com/blog/sign-pdf-without-printing (2026-11-08)
+- [x] https://pdf-nova.com/blog/split-pdf-extract-pages (2026-11-08)
+- [x] https://pdf-nova.com/blog/pdf-to-jpg-images (2026-11-08)
+- [x] https://pdf-nova.com/blog/protect-pdf-with-password (2026-11-08)
+- [x] https://pdf-nova.com/blog/fill-pdf-form-online (2026-11-08)
+
+## To do (in order)
+
+- [ ] https://pdf-nova.com/blog/unlock-pdf-remove-password
+- [ ] https://pdf-nova.com/blog/ocr-scanned-pdf-searchable
+- [ ] https://pdf-nova.com/blog/annotate-highlight-pdf
+- [ ] https://pdf-nova.com/blog/convert-pdf-to-powerpoint
+- [ ] https://pdf-nova.com/blog/convert-word-to-pdf
+- [ ] https://pdf-nova.com/blog/create-fillable-pdf-form
+- [ ] https://pdf-nova.com/blog/crop-pdf-margins
+- [ ] https://pdf-nova.com/blog/delete-pages-from-pdf
+- [ ] https://pdf-nova.com/blog/extract-images-from-pdf
+- [ ] https://pdf-nova.com/blog/pdf-vs-word-which-format
+- [ ] https://pdf-nova.com/blog/rearrange-pdf-pages
+- [ ] https://pdf-nova.com/blog/reduce-pdf-size-for-email
+- [ ] https://pdf-nova.com/blog/remove-blank-pages-from-scanned-pdf
+- [ ] https://pdf-nova.com/blog/repair-damaged-pdf
+- [ ] https://pdf-nova.com/blog/rotate-pdf-pages
+- [ ] https://pdf-nova.com/blog/scan-documents-to-pdf-with-phone
+- [ ] https://pdf-nova.com/blog/why-cant-i-select-text-in-pdf
+- [ ] https://pdf-nova.com/blog/add-page-numbers-to-pdf
+- [ ] https://pdf-nova.com/blog/add-watermark-to-pdf
+- [ ] https://pdf-nova.com/blog/are-online-pdf-tools-safe
+- [ ] https://pdf-nova.com/blog/compare-two-pdfs
+- [ ] https://pdf-nova.com/blog/pdf-to-excel-tables
+- [ ] https://pdf-nova.com/blog/photos-to-pdf
+- [ ] https://pdf-nova.com/blog/redact-pdf-permanently
+- [ ] https://pdf-nova.com/blog/remove-pdf-metadata
+- [ ] https://pdf-nova.com/blog/summarize-pdf-with-ai
+- [ ] https://pdf-nova.com/blog/what-is-pdf-a
+- [ ] https://pdf-nova.com/fr/blog
+- [ ] https://pdf-nova.com/es/blog
+- [ ] https://pdf-nova.com/de/blog
+- [ ] https://pdf-nova.com/it/blog
+- [ ] https://pdf-nova.com/ar/blog
