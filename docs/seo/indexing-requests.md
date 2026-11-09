@@ -17,20 +17,20 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 - [x] https://pdf-nova.com/blog/pdf-to-jpg-images (2026-11-08)
 - [x] https://pdf-nova.com/blog/protect-pdf-with-password (2026-11-08)
 - [x] https://pdf-nova.com/blog/fill-pdf-form-online (2026-11-08)
+- [x] https://pdf-nova.com/blog/unlock-pdf-remove-password (2026-11-09)
+- [x] https://pdf-nova.com/blog/ocr-scanned-pdf-searchable (2026-11-09)
+- [x] https://pdf-nova.com/blog/annotate-highlight-pdf (2026-11-09)
+- [x] https://pdf-nova.com/blog/convert-pdf-to-powerpoint (2026-11-09)
+- [x] https://pdf-nova.com/blog/convert-word-to-pdf (2026-11-09)
+- [x] https://pdf-nova.com/blog/create-fillable-pdf-form (2026-11-09)
+- [x] https://pdf-nova.com/blog/crop-pdf-margins (2026-11-09)
+- [x] https://pdf-nova.com/blog/delete-pages-from-pdf (2026-11-09)
+- [x] https://pdf-nova.com/blog/extract-images-from-pdf (2026-11-09)
+- [x] https://pdf-nova.com/blog/pdf-vs-word-which-format (2026-11-09)
+- [x] https://pdf-nova.com/blog/rearrange-pdf-pages (2026-11-09)
 
 ## To do (in order)
 
-- [ ] https://pdf-nova.com/blog/unlock-pdf-remove-password
-- [ ] https://pdf-nova.com/blog/ocr-scanned-pdf-searchable
-- [ ] https://pdf-nova.com/blog/annotate-highlight-pdf
-- [ ] https://pdf-nova.com/blog/convert-pdf-to-powerpoint
-- [ ] https://pdf-nova.com/blog/convert-word-to-pdf
-- [ ] https://pdf-nova.com/blog/create-fillable-pdf-form
-- [ ] https://pdf-nova.com/blog/crop-pdf-margins
-- [ ] https://pdf-nova.com/blog/delete-pages-from-pdf
-- [ ] https://pdf-nova.com/blog/extract-images-from-pdf
-- [ ] https://pdf-nova.com/blog/pdf-vs-word-which-format
-- [ ] https://pdf-nova.com/blog/rearrange-pdf-pages
 - [ ] https://pdf-nova.com/blog/reduce-pdf-size-for-email
 - [ ] https://pdf-nova.com/blog/remove-blank-pages-from-scanned-pdf
 - [ ] https://pdf-nova.com/blog/repair-damaged-pdf
