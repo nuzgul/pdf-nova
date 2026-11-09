@@ -31,6 +31,12 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 
 ## To do (in order)
 
+<!-- First: sitemap pages Google last crawled while noindex (Oct); live pages are index,follow since 2026-11-07. Quota was hit on 2026-11-09. -->
+- [ ] https://pdf-nova.com/it/blog
+- [ ] https://pdf-nova.com/de/blog
+- [ ] https://pdf-nova.com/fr/terms
+- [ ] https://pdf-nova.com/it/terms
+
 - [ ] https://pdf-nova.com/blog/reduce-pdf-size-for-email
 - [ ] https://pdf-nova.com/blog/remove-blank-pages-from-scanned-pdf
 - [ ] https://pdf-nova.com/blog/repair-damaged-pdf
@@ -49,6 +55,4 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 - [ ] https://pdf-nova.com/blog/what-is-pdf-a
 - [ ] https://pdf-nova.com/fr/blog
 - [ ] https://pdf-nova.com/es/blog
-- [ ] https://pdf-nova.com/de/blog
-- [ ] https://pdf-nova.com/it/blog
 - [ ] https://pdf-nova.com/ar/blog
