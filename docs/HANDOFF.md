@@ -5,7 +5,8 @@
 Watchdog mailed "Disk / is 85% full" daily. Cause: Docker build cache 26 GB (deploy.sh pruned images but never the
 cache) + 14 old `/root/pdf-nova-code-before-*.tgz`. Owner OK: pruned build cache older than 24 h and kept the newest 3
 code tarballs; `scripts/deploy.sh` now does both after each deploy. Not touched: /root/backups/kachouri (6.7 GB),
-/var/backups (8.8 GB), journald (3.1 GB) — other sites/system, ask the owner first if space is needed again.
+/var/backups (8.8 GB) — other sites/system, ask the owner first if space is needed again. Journald (owner OK): capped
+at 500 MB via `/etc/systemd/journald.conf.d/50-max-size.conf` (was 3.1 GB, logs now start 2026-10-24) → disk 45%.
 
 ## ▶ 2026-11-08 (Paris): ADSENSE REJECTED (4th) + DAILY INDEXING SCHEDULE
 
