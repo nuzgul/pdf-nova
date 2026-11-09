@@ -101,8 +101,10 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -d '{}' "$SITE/api/billing
 echo "$code unsigned webhook"; [[ $code == 400 ]] || exit 1
 node scripts/indexnow.mjs || echo "IndexNow submission failed (not fatal)"
 
-step "Rollback images (keep the newest 3)"
+step "Rollback images and code backups (keep the newest 3), build cache"
 remote "sudo docker images pdf-nova-app --format '{{.CreatedAt}} {{.Tag}}' | grep ' before-' | sort -r | tail -n +4 | awk '{print \$NF}' | xargs -r -I{} sudo docker rmi pdf-nova-app:{}; sudo docker images pdf-nova-app --format '{{.Tag}}'"
+# The code tarballs and the build cache grew the disk to 85% (watchdog alert 2026-11-08); the same code is in git.
+remote "sudo sh -c 'ls -1t /root/pdf-nova-code-before-*.tgz | tail -n +4 | xargs -r rm -f --'; sudo docker builder prune -af --filter until=24h | tail -1; df -h / | tail -1"
 
 git tag "deploy-$stamp" "$sha" && git push -q origin "deploy-$stamp"
 cat <<EOF
