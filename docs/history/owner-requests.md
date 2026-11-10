@@ -2432,6 +2432,6 @@ Long brief: change one letter and nothing else may change (font, size, colour, s
 pages); keep embedded fonts, warn when a glyph is missing; no rasterizing/overlays; preserve annotations, forms,
 tags, metadata; warn on signed PDFs; detect scanned pages; automated pixel-diff regression with 50+ PDFs, before/after
 diff maps; review the engine (pdf.js / PDFium / MuPDF / pdf-lib); implement, test, integrate without UI redesign.
-Done locally (not deployed): in-place glyph edits, word-gap width policy, rotated local edits, signed/scanned notices,
+Done and deployed (`deploy-20261110-133756`, "Yes, deploy"): in-place glyph edits, word-gap width policy, rotated local edits, signed/scanned notices,
 61-PDF corpus 45 → 61 passing; see docs/EDIT_PDF_PRECISION.md and docs/HANDOFF.md top.
 

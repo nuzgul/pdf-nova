@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-10 (Paris): EDIT TEXT — IN-PLACE GLYPH EDITS + 61-PDF PIXEL CORPUS — LOCAL ONLY (not deployed)
+## ▶ 2026-11-10 (Paris): EDIT TEXT — IN-PLACE GLYPH EDITS + 61-PDF PIXEL CORPUS — LIVE (`4d4f2f3`, tag `deploy-20261110-133756`)
 
 Owner master prompt "Perfect the Edit PDF engine: pixel-precise text editing" (change one letter, nothing else).
 Full report: docs/EDIT_PDF_PRECISION.md. New corpus `tests/fixtures/precision/corpus.ts` + test
@@ -17,10 +17,13 @@ panel), "no editable text" notice on scanned pages (6 languages).
 Tests: units 1539 passed; typecheck, lint, i18n:check, knip (only the old `trueSpaces`); e2e on a production build
 (desktop): editor specs 46 + document-session/redact 13 + new editor-notices 2 — all passed
 (`editor-styles.spec.ts` updated: the preview no longer redraws unchanged " title"/"due"). Not run: mobile e2e,
-Firefox/Safari, live site, the owner's own PDFs.
+Firefox/Safari, the owner's own PDFs.
+Live 2026-11-10 13:4x UTC (owner "Yes, deploy"): `/api/health` revision 4d4f2f3; editor-fidelity, editor-styles,
+editor-facture, editor-lifecycle, editor-notices (14) passed against https://pdf-nova.com (temporary config,
+analytics excluded with the `pdfnova:analytics-excluded` key). Rollback image
+`pdf-nova-app:before-edit-text-in-place-20261110-133756`.
 
-**When the owner says proceed:** deploy (`bash scripts/deploy.sh edit-text-in-place`) after his OK, then run
-editor-fidelity/editor-styles specs against https://pdf-nova.com; owner retries his invoice/CV. Next candidates:
+**When the owner says proceed:** owner retries his invoice/CV live. Next candidates:
 right-aligned values that grow (keep the right edge), Arabic glyph-level edits, incremental save for signed files.
 
 ## ▶ 2026-11-09 (Paris): SERVER DISK 85% ALERT FIXED (85% → 49%)
