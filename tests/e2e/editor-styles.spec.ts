@@ -62,18 +62,20 @@ test('outlined, two-colour, slanted and form text keep their style while typing 
   };
 
   await edit(80, 760, 'Outline title', 'Outlien title');
-  // Drawn as the export writes it: blue fill, red 1.2 pt outline.
-  const outlined = surface.locator('tspan', { hasText: /^en title$/ });
+  // Only the changed glyphs are drawn again (same width: " title" stays the page's own), as the export writes
+  // them: blue fill, red 1.2 pt outline.
+  const outlined = surface.locator('tspan', { hasText: /^en$/ });
   await expect(outlined).toHaveAttribute('fill', '#0000ff');
   await expect(outlined).toHaveAttribute('stroke', '#ff0000');
   await expect(outlined).toHaveAttribute('stroke-width', '1.2');
 
   await edit(70, 700, 'Total due', 'Totla due');
-  await expect(surface.locator('tspan', { hasText: /^la $/ })).toHaveAttribute('fill', '#0000ff');
-  await expect(surface.locator('tspan', { hasText: /^due$/ })).toHaveAttribute('fill', '#ff0000');
+  await expect(surface.locator('tspan', { hasText: /^la$/ })).toHaveAttribute('fill', '#0000ff');
+  // The red word did not change: the page's own glyphs show it.
+  await expect(surface.locator('tspan', { hasText: /^due$/ })).toHaveCount(0);
 
   await edit(80, 640, 'Slanted words', 'Slatned words');
-  await expect(surface.locator('text', { hasText: 'tned words' })).toHaveAttribute(
+  await expect(surface.locator('text', { hasText: /^tn$/ })).toHaveAttribute(
     'transform',
     /^matrix\(1 0 -0.21 1 /,
   );

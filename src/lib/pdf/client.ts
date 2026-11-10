@@ -116,3 +116,18 @@ export function cancelPdfTasks(): void {
 export async function fileBytes(file: Blob): Promise<Uint8Array> {
   return new Uint8Array(await file.arrayBuffer());
 }
+
+/**
+ * Whether the file carries a digital signature (a signature dictionary's /ByteRange). Any saved change rewrites
+ * the file, so such a signature no longer verifies afterwards: the editor says so before saving.
+ */
+export function isSignedPdf(bytes: Uint8Array): boolean {
+  const key = [...'/ByteRange'].map((c) => c.charCodeAt(0));
+  for (let i = bytes.indexOf(key[0]); i >= 0; i = bytes.indexOf(key[0], i + 1)) {
+    if (!key.every((b, k) => bytes[i + k] === b)) continue;
+    let j = i + key.length;
+    while (j < bytes.length && (bytes[j] === 0x20 || bytes[j] === 0x0a || bytes[j] === 0x0d)) j++;
+    if (bytes[j] === 0x5b) return true;
+  }
+  return false;
+}

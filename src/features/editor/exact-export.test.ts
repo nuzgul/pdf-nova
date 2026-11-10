@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { applyEdits } from '@/lib/pdf/edit';
+import { applyEdits, exportEdits } from '@/lib/pdf/edit';
 import { LINE_HEIGHT, TEXT_PADDING, type EmbeddedFont, type TextObject } from '@/lib/pdf/editor-model';
 import { streamBytes } from '@/lib/pdf/pdf-fonts';
 import { pathKey, scanPageText } from '@/lib/pdf/pdf-fonts';
@@ -132,14 +132,18 @@ function fillOperator(run: ExpectedRun): string {
   return `${run.color.values.join(' ')} ${op}`;
 }
 
-/** The content stream the export appended to a page (its last one). */
-async function addedContent(bytes: Uint8Array, pageIndex: number) {
+/** The content stream the export appended to a page (its last one), or with `all` the page's whole content. */
+async function addedContent(bytes: Uint8Array, pageIndex: number, all = false) {
   const page = (await PDFDocument.load(bytes)).getPage(pageIndex);
   const contents = page.node.Contents();
-  const last = contents && 'asArray' in contents ? contents.asArray().at(-1) : contents;
-  return new TextDecoder('latin1').decode(
-    streamBytes(page.doc.context.lookup(last ?? undefined)) ?? new Uint8Array(),
-  );
+  const parts = contents && 'asArray' in contents ? contents.asArray() : [contents];
+  return (all ? parts : parts.slice(-1))
+    .map((p) =>
+      new TextDecoder('latin1').decode(
+        streamBytes(page.doc.context.lookup(p ?? undefined)) ?? new Uint8Array(),
+      ),
+    )
+    .join(' ');
 }
 
 /** The text item the export added: one the original page does not have, nearest the expected origin. */
@@ -207,7 +211,7 @@ describe('replacing existing text with the PDF’s own font (EXACT)', () => {
       expect(edited.fontStatus, label).toBe('exact');
       expect(edited.fontLabel, label).toBe(run.fontLabel);
 
-      const out = await applyEdits(fixture.bytes, [cover, edited]);
+      const { pdf: out, inPlace } = await exportEdits(fixture.bytes, [cover, edited]);
       // Nothing new embedded: the text uses the font object already in the file.
       expect(await fontObjects(out), label).toBe(await fontObjects(fixture.bytes));
 
@@ -221,8 +225,9 @@ describe('replacing existing text with the PDF’s own font (EXACT)', () => {
       expect(Math.abs(item.origin[1] - expected.origin[1]), `${label} baseline`).toBeLessThan(0.5);
       expect(item.hScale, label).toBe(expected.hScale);
       expect(item.charSpacing, label).toBeCloseTo(expected.charSpacing, 3);
-      // The colour is written in its original space with its original components.
-      expect(await addedContent(out, pageIndex), label).toContain(fillOperator(expected));
+      // The colour is written in its original space with its original components (an edit in place keeps the
+      // original operator before the show it changed).
+      expect(await addedContent(out, pageIndex, inPlace.length > 0), label).toContain(fillOperator(expected));
 
       const before = await renderPage(fixture.bytes, pageIndex + 1);
       const after = await renderPage(out, pageIndex + 1);

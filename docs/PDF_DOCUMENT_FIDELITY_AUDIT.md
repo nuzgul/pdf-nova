@@ -134,11 +134,15 @@ outside the edit, after-save check clean (a garbled scan-stamp line: 3 px, 2 px 
 
 ## Remaining limitations
 
+Update 2026-11-10 (docs/EDIT_PDF_PRECISION.md): local edits now change the glyphs **in place** in the page content
+(clip, drawing order, opacity, colour spaces and tags kept), rotated lines are edited locally too, and the next word
+gap absorbs a change of width. The points below about a line "written again" now apply only to lines with a letter
+the font's subset lacks.
+
 - A paragraph re-laid out as a whole (a line break added or removed, text grown past the next text on its row, or
   its style changed in the Inspector) is written in its main style: other colours, weights and sizes inside it take
   the main one (flagged as mixed style at lift). Edits inside the original lines keep every glyph's own style.
-- Rotated text is written again line by line in one style (no local edit): a rotated line mixing colours or fonts
-  takes the main one.
+- (Fixed 2026-11-10: rotated lines get local, in-place edits.)
 - Text in nested forms, or in a form the page draws twice under the same name, is covered, not removed.
 - Lines that cannot be matched glyph by glyph (direct font dictionaries, decomposed accents) use the paragraph layout
   (no shrink, but the paragraph is re-laid out).

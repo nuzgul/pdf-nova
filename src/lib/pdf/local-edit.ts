@@ -8,6 +8,28 @@
  */
 import type { EmbeddedFont, SourceGlyph, TextObject, TextSource } from './editor-model';
 
+/** A point turned clockwise (y down) by `deg` about (cx, cy): how the editor turns rotated objects. */
+export function turn(x: number, y: number, deg: number, cx: number, cy: number): [number, number] {
+  const t = (deg * Math.PI) / 180;
+  const [c, s, dx, dy] = [Math.cos(t), Math.sin(t), x - cx, y - cy];
+  return [cx + dx * c - dy * s, cy + dx * s + dy * c];
+}
+
+/**
+ * Rotated text: the move from the text object's frame to its cover's (the paragraph's), as each turns about its own
+ * centre (lift.ts shifts the object so both put the text in the same place). Zero for upright text.
+ */
+export function coverShift(
+  o: { x: number; y: number; w: number; h: number; rotation?: number },
+  cover: { x: number; y: number; w: number; h: number },
+): [number, number] {
+  if (!o.rotation) return [0, 0];
+  const [bx, by] = [o.x + o.w / 2, o.y + o.h / 2];
+  const [px, py] = [cover.x + cover.w / 2, cover.y + cover.h / 2];
+  const [rx, ry] = turn(px, py, -o.rotation, bx, by);
+  return [rx - px, ry - py];
+}
+
 /** A glyph on a line of the page, in visual page points: its text, where it starts and where its advance ends. */
 export interface LineGlyph {
   ch: string;
@@ -133,12 +155,19 @@ export const restyled = (o: Pick<TextObject, 'bold' | 'italic'>, face?: Face): f
   !!face && (face.bold !== !!o.bold || face.italic !== !!o.italic);
 
 /**
- * A changed line: its first changed character, and the span of the page it changes from there (visual x): the
- * original glyphs from that character on, which the editor covers and draws again.
+ * A changed line: its first changed character, where the replaced characters end and how many new ones take their
+ * place, the first character that keeps its place, and the span of the page it changes (visual x): the original
+ * glyphs from the first change up to that character, which the editor covers and draws again.
  */
 interface LocalEditLine {
   line: number;
   from: number;
+  /** End of the replaced characters in the original line (the first kept one after them). */
+  replaced: number;
+  /** Number of new characters written from `from` on. */
+  added: number;
+  /** First original character from which on nothing moves (the line's length when the rest of it moves). */
+  to: number;
   cut: { x: number; end: number };
 }
 
@@ -198,12 +227,17 @@ function splitLines(lines: readonly string[], after: string): string[] | null {
   return best.get(after.length + 1)?.cut ?? null;
 }
 
+/** The next word gap absorbs a change of width while it stays between these multiples of its own width. */
+const GAP_ABSORB = [0.5, 2] as const;
+
 /**
  * The layout of a replaced paragraph whose changes each stay inside one original line, or null when it must be laid
  * out as a paragraph. In a changed line the characters before the first change keep their glyphs and places, the
- * new characters follow at the text's widths and spacing, and the rest of the line keeps its glyphs and spacing,
- * moved by the difference in width. `advance` is a character's width at the text's size, before Tc, Tw and Tz (the
- * measure the preview and the export share).
+ * new characters follow at their font's widths and the spacing (Tc, Tw) of the text they land in, and the rest of
+ * the word keeps its glyphs and spacing, moved by the difference in width. The next word gap absorbs that
+ * difference while it stays between half and twice its width, so the rest of the line keeps its place; otherwise
+ * the rest of the line moves with the word. `advance` is a character's width at the text's size, before Tc, Tw and
+ * Tz (the measure the preview and the export share).
  */
 export function localLayout(o: TextObject, advance: (ch: string, face?: Face) => number): LocalLayout | null {
   const src: TextSource | undefined = o.source;
@@ -269,7 +303,12 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
     const glyphs: (SourceGlyph | undefined)[] = line.glyphs.slice(0, c);
     const styles: (Face | undefined)[] = [];
     const paints: (number | undefined)[] = [];
+    // The spacing of the text the new characters land in: its own Tc and Tw when known (not the paragraph's
+    // estimated tracking, which positioned gaps inflate).
+    const [ctc, ctw] = font ? [font.tc ?? 0, font.tw ?? 0] : [tc, tw];
     let x = at(c);
+    /** Whether the last new character is placed by the paragraph's own distance to the next one (kerning kept). */
+    let paired = false;
     for (let k = c; k < now.length - s; k++) {
       const ch = now[k];
       const code = font?.ref.glyphs?.[ch];
@@ -278,28 +317,42 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
       const glyph: SourceGlyph | undefined = reused
         ? [...reused]
         : font && code
-          ? [ctx, code[0], ((code[1] * font.size + tc) * font.hScale) / 100]
+          ? [ctx, code[0], ((code[1] * font.size + ctc + (ch === ' ' ? ctw : 0)) * font.hScale) / 100]
           : undefined;
       xs.push(x);
       glyphs.push(glyph);
       styles[k] = glyph ? undefined : face;
       if (!glyph && ctx >= 0) paints[k] = ctx;
+      const pair = pairs.get(`${ctx}|${ch}${now[k + 1]}`);
+      paired = pair !== undefined;
       x +=
-        pairs.get(`${ctx}|${ch}${now[k + 1]}`) ??
+        pair ??
         (glyph
           ? glyph[2]
-          : (advance(ch, face) + tc + (ch === ' ' ? tw : 0)) * (face ? face.hScale / 100 : scale));
+          : (advance(ch, face) + ctc + (ch === ' ' ? ctw : 0)) * (face ? face.hScale / 100 : scale));
     }
-    // The rest of the line keeps its glyphs and spacing, moved by the difference in width: measured from where the
+    // The rest of the word keeps its glyphs and spacing, moved by the difference in width: measured from where the
     // replaced characters' last glyph ended, so a gap after them (a superscript on another baseline, a tab stop)
-    // keeps its width.
-    const shift = x - (d > c ? glyphEnd(line, d - 1) : at(c));
+    // keeps its width; a pair distance already holds the gap to the next character.
+    const shift = x - (paired && d < line.text.length ? line.xs[d] : d > c ? glyphEnd(line, d - 1) : at(c));
+    // What moves: nothing when the width is the same; else up to the next word gap when that gap can take the
+    // difference, else the rest of the line.
+    let to = Math.abs(shift) < 1e-6 ? d : line.text.length;
+    const j = line.text.indexOf(' ', d);
+    if (to > d && j >= 0) {
+      let m = j;
+      while (m < line.text.length && line.text[m] === ' ') m++;
+      const wordEnd = j > d ? glyphEnd(line, j - 1) + shift : x;
+      const gap = m < line.text.length ? line.xs[m] - (wordEnd - shift) : 0;
+      if (gap > 0 && gap - shift >= GAP_ABSORB[0] * gap && gap - shift <= GAP_ABSORB[1] * gap) to = j;
+    }
     for (let k = d; k < line.text.length; k++) {
-      xs.push(line.xs[k] + shift);
+      xs.push(line.xs[k] + (k < to ? shift : 0));
       glyphs.push(line.glyphs[k]);
     }
     // Growing past the next text on its rows (or the page margin): the paragraph re-wraps instead.
-    if (Math.max(x, line.end + shift) > src.limit + 0.5) return null;
+    const moved = to === line.text.length ? line.end + shift : to > d ? glyphEnd(line, to - 1) + shift : 0;
+    if (Math.max(x, moved) > src.limit + 0.5) return null;
     lines.push({
       text: now,
       baseline: line.baseline,
@@ -308,7 +361,8 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
       ...(styles.some(Boolean) ? { styles } : {}),
       ...(paints.some((p) => p !== undefined) ? { paints } : {}),
     });
-    edits.push({ line: i, from: c, cut: { x: at(c), end: line.end } });
+    const end = to === line.text.length ? line.end : to > c ? glyphEnd(line, to - 1) : at(c);
+    edits.push({ line: i, from: c, replaced: d, added: now.length - s - c, to, cut: { x: at(c), end } });
   }
   return { lines, edits };
 }
@@ -326,7 +380,7 @@ export function cutBoxes(o: TextObject, l: LocalLayout): CutBox[] {
     // another line, a tab stop) is not hidden, as the export does not remove what is there.
     const spans: [number, number][] = [];
     if (src)
-      for (let k = e.from; k < src.text.length; k++) {
+      for (let k = e.from; k < e.to; k++) {
         const g = src.glyphs[k];
         if (!g || g === src.glyphs[k - 1]) continue;
         const [x0, x1] = [src.xs[k], src.xs[k] + Math.max(0, g[2])];

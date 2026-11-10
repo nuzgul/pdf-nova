@@ -1,0 +1,346 @@
+/**
+ * Edit Text precision corpus (tests/fixtures/precision/corpus.ts): every case is edited the editor's way (detect,
+ * lift, change the target line, export), reopened and rendered by pdf.js at 2× and 4×, and compared with
+ *
+ * - the ORIGINAL outside the region where the reference itself differs from it (the edited word, plus the rest of
+ *   the line when the width policy moves it): no pixel may change there;
+ * - the REFERENCE (the edited line drawn natively): no pixel may differ anywhere;
+ * - every other page: identical;
+ * - the text, the font/size/colour of the edited text, the page count, sizes, annotations, outline, form field,
+ *   metadata and marked content.
+ *
+ * L (save, reopen, edit back, save): the export is detected again and edited back to the original text; the result
+ * must render exactly as the original. Reports (JSON, Markdown, side-by-side PNGs of original | export | diff) go to
+ * tests/fixtures/precision/out/.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { PDFDict, PDFDocument, PDFName, PDFString } from 'pdf-lib';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { exportEdits } from '@/lib/pdf/edit';
+import type { EmbeddedFont, TextObject } from '@/lib/pdf/editor-model';
+import { encodePng } from '@/lib/pdf/png';
+import { scanPage } from '@/lib/pdf/scan-page';
+import { buildCase, CASES, editedLine, type Case } from '../../../tests/fixtures/precision/corpus';
+import { changedPixels, inspectPdf, renderPage, type Raster } from '../../../tests/support/pdf-inspect';
+import { FONT_REGISTRY, libraryFontUrl } from './font-library';
+import { resolveFont, type FontChoice } from './font-resolver';
+import { liftRun, normalizeObject, sourceChoices } from './lift';
+import { textRunsFromPage } from './text-runs';
+import { verifyTextExportBytes } from './verify-export';
+
+type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
+let pdfjs: PdfJs;
+beforeAll(async () => {
+  pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+});
+const OUT = path.resolve('tests/fixtures/precision/out');
+const SCALES = [2, 4];
+const opts = () => ({
+  standardFontDataUrl: `${process.cwd().replaceAll('\\', '/')}/node_modules/pdfjs-dist/standard_fonts/`,
+});
+const squash = (t: string) => t.replace(/\s+/g, '');
+
+function face(choice: FontChoice): EmbeddedFont | undefined {
+  if (choice.source !== 'library') return undefined;
+  const f = FONT_REGISTRY.find((entry) => entry.name === choice.family)!;
+  const file = `public/fonts/library/${libraryFontUrl(f, choice.weight, choice.italic).split('/fonts/library/')[1]}`;
+  return {
+    id: `${f.name}-${choice.weight}-${choice.italic}`,
+    name: f.name,
+    bytes: new Uint8Array(readFileSync(file)),
+    subset: true,
+    bold: choice.weight >= 600,
+    italic: choice.italic,
+    library: true,
+    weight: choice.weight,
+  };
+}
+
+async function detect(bytes: Uint8Array, pageIndex: number) {
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes), ...opts() }).promise;
+  try {
+    const page = await doc.getPage(pageIndex + 1);
+    const runs = await textRunsFromPage(
+      page,
+      scanPage(await PDFDocument.load(bytes), pageIndex),
+      async () => pdfjs.OPS,
+    );
+    return { runs, width: page.getViewport({ scale: 1 }).width };
+  } finally {
+    await doc.loadingTask.destroy();
+  }
+}
+
+/** Edit the paragraph holding `find` the editor's way and export. */
+async function engineEdit(bytes: Uint8Array, pageIndex: number, find: string, replace: string) {
+  const { runs, width } = await detect(bytes, pageIndex);
+  const run = runs.find((r) => r.text.includes(find));
+  if (!run) throw new Error(`"${find}" not detected: ${runs.map((r) => r.text).join(' | ')}`);
+  const choice = resolveFont({
+    sourceFont: run.sourceFont,
+    weight: run.weight ?? 400,
+    italic: run.italic,
+    font: run.font,
+    text: run.text,
+  });
+  const lifted = liftRun(run, {
+    ids: { cover: 'c', text: 't' },
+    page: pageIndex,
+    background: '#ffffff',
+    choice,
+    face: face(choice),
+    pageRuns: runs,
+    pageWidth: width,
+    sourceFaces: sourceChoices(run).map((ch) => (ch ? face(ch) : undefined)),
+  });
+  const edited = normalizeObject({
+    ...lifted.text,
+    text: lifted.text.text.replace(find, replace),
+  }) as TextObject;
+  const result = await exportEdits(bytes, [lifted.cover, edited]);
+  // The app's own after-save check must not raise a false alarm.
+  const report = await verifyTextExportBytes(
+    pdfjs,
+    { output: result.pdf, original: bytes },
+    [edited],
+    {},
+    opts(),
+  );
+  return { ...result, removal: run.removal?.method, problems: report.problems };
+}
+
+/** Bounding box of the pixels that differ between two renders, grown by `pad` pixels. */
+function diffBox(a: Raster, b: Raster, pad: number): [number, number, number, number] | null {
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let y = 0; y < a.height; y++)
+    for (let x = 0; x < a.width; x++) {
+      const i = (y * a.width + x) * 4;
+      if (a.data[i] !== b.data[i] || a.data[i + 1] !== b.data[i + 1] || a.data[i + 2] !== b.data[i + 2]) {
+        x0 = Math.min(x0, x);
+        y0 = Math.min(y0, y);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
+      }
+    }
+  if (x0 === Infinity) return null;
+  return [x0 - pad, y0 - pad, x1 - x0 + 1 + 2 * pad, y1 - y0 + 1 + 2 * pad];
+}
+
+/** Side by side: original | export | diff (changed pixels red over a faded export). */
+async function sideBySide(file: string, a: Raster, b: Raster) {
+  const W = a.width * 3;
+  const data = new Uint8ClampedArray(W * a.height * 4);
+  for (let y = 0; y < a.height; y++)
+    for (let x = 0; x < a.width; x++) {
+      const i = (y * a.width + x) * 4;
+      const put = (col: number, px: ArrayLike<number>) => data.set(px, (y * W + col * a.width + x) * 4);
+      put(0, [a.data[i], a.data[i + 1], a.data[i + 2], 255]);
+      put(1, [b.data[i], b.data[i + 1], b.data[i + 2], 255]);
+      const hit =
+        a.data[i] !== b.data[i] || a.data[i + 1] !== b.data[i + 1] || a.data[i + 2] !== b.data[i + 2];
+      put(2, hit ? [255, 0, 0, 255] : [0, 1, 2].map((c) => 255 - (255 - b.data[i + c]) / 4).concat(255));
+    }
+  writeFileSync(file, await encodePng(W, a.height, 'rgba', data));
+}
+
+/** What the document holds besides its page content. */
+async function structure(bytes: Uint8Array) {
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const pages = doc.getPages().map((p) => ({
+    size: [p.getWidth(), p.getHeight()],
+    rotate: p.getRotation().angle,
+    annots: p.node.Annots()?.size() ?? 0,
+  }));
+  const outlines = doc.catalog.lookupMaybe(PDFName.of('Outlines'), PDFDict);
+  const first = outlines?.lookupMaybe(PDFName.of('First'), PDFDict);
+  const acro = doc.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict);
+  const field = acro?.lookup(PDFName.of('Fields'))?.toString();
+  const fieldDict = acro ? doc.getForm().getFields()[0] : undefined;
+  return {
+    pages,
+    outline: first?.lookupMaybe(PDFName.of('Title'), PDFString)?.decodeText() ?? null,
+    field: field ? (fieldDict?.acroField.getPartialName() ?? null) : null,
+    fieldValue: fieldDict ? String(fieldDict.acroField.dict.lookup(PDFName.of('V'))) : null,
+    title: doc.getTitle() ?? null,
+    producer: doc.getProducer() ?? null,
+    tagged: !!doc.catalog.get(PDFName.of('StructTreeRoot')),
+  };
+}
+
+/** The text inside each marked-content id, in content order (pdf.js). */
+async function markedText(bytes: Uint8Array, pageIndex: number) {
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes), ...opts() }).promise;
+  try {
+    const content = await (await doc.getPage(pageIndex + 1)).getTextContent({ includeMarkedContent: true });
+    const out: Record<string, string> = {};
+    const stack: string[] = [];
+    for (const item of content.items as { type?: string; id?: string; str?: string }[]) {
+      if (item.type === 'beginMarkedContentProps' || item.type === 'beginMarkedContent')
+        stack.push(item.id ?? '');
+      else if (item.type === 'endMarkedContent') stack.pop();
+      else if (item.str !== undefined) {
+        const id = stack.at(-1) ?? '(none)';
+        out[id] = (out[id] ?? '') + item.str;
+      }
+    }
+    return out;
+  } finally {
+    await doc.loadingTask.destroy();
+  }
+}
+
+interface Row {
+  name: string;
+  scenario: string;
+  expect: string;
+  absorbed?: boolean;
+  path?: string;
+  check?: string;
+  kept?: string;
+  text?: boolean;
+  font?: string;
+  outside: number[];
+  reference: number[];
+  otherPages: number;
+  structure?: boolean;
+  marked?: boolean;
+  roundTrip?: number[];
+  pass: boolean;
+  note?: string;
+}
+const rows: Row[] = [];
+
+afterAll(() => {
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(rows, null, 2));
+  const cell = (n: number[]) => n.join(' / ');
+  const md = [
+    '| Case | Scenario | Path | Gap absorbs | Outside px (2× / 4×) | vs reference px (2× / 4×) | Other pages px | Text | Font, size, colour | Structure | Round trip px | After-save check | Result |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    ...rows.map(
+      (r) =>
+        `| ${r.name} | ${r.scenario} | ${r.path ?? ''} | ${r.absorbed === undefined ? '' : r.absorbed ? 'yes' : 'no'} | ${cell(r.outside)} | ${cell(r.reference)} | ${r.otherPages} | ${r.text ?? ''} | ${r.font ?? ''} | ${r.structure ?? ''}${r.marked === undefined ? '' : r.marked ? ', tags kept' : ', TAGS LOST'} | ${cell(r.roundTrip ?? [])} | ${r.check ?? ''} | ${r.pass ? 'PASS' : 'FAIL'}${r.note ? ` — ${r.note}` : ''} |`,
+    ),
+  ].join('\n');
+  writeFileSync(path.join(OUT, 'report.md'), md + '\n');
+});
+
+async function runCase(c: Case): Promise<Row> {
+  const expectKind = c.expect ?? 'exact';
+  const row: Row = {
+    name: c.name,
+    scenario: c.scenario,
+    expect: expectKind,
+    outside: [],
+    reference: [],
+    otherPages: 0,
+    pass: false,
+  };
+  const { bytes: original } = await buildCase(c);
+  if (!c.target) {
+    const { runs } = await detect(original, 0);
+    row.pass = runs.length === 0;
+    row.note = `${runs.length} editable paragraphs detected`;
+    return row;
+  }
+  const { page } = c.target;
+  const line = c.pages[page].lines[c.target.line];
+  const { bytes: reference, absorbed } = await buildCase(c, true);
+  row.absorbed = absorbed;
+  const newLine = (await editedLine(line, c.edit)).line.text;
+  const out = await engineEdit(original, page, c.edit[0], c.edit[1]);
+  row.kept = out.kept.map((k) => k.reason).join(' ') || undefined;
+  row.path = out.inPlace.length ? 'in place' : 'line rewritten';
+  row.check = out.problems.length ? out.problems.join(' ') : 'clean';
+
+  const items = await inspectPdf(out.pdf, page + 1);
+  const text = squash(items.map((i) => i.str).join(''));
+  row.text =
+    text.includes(squash(newLine)) &&
+    (squash(line.text) === squash(newLine) || !text.includes(squash(line.text)));
+  const before = (await inspectPdf(original, page + 1)).find((i) =>
+    squash(i.str).includes(squash(c.edit[0])),
+  );
+  const after = items.find((i) => squash(i.str).includes(squash(c.edit[1])));
+  if (before && after)
+    row.font =
+      before.fontName === after.fontName &&
+      Math.abs(before.size - after.size) < 0.01 &&
+      before.fillHex === after.fillHex
+        ? 'same'
+        : `${before.fontName} ${before.size} ${before.fillHex} → ${after.fontName} ${after.size} ${after.fillHex}`;
+
+  for (const scale of SCALES) {
+    const [o, r, e] = await Promise.all([
+      renderPage(original, page + 1, scale),
+      renderPage(reference, page + 1, scale),
+      renderPage(out.pdf, page + 1, scale),
+    ]);
+    const box = diffBox(o, r, 2 * scale);
+    row.outside.push(changedPixels(o, e, 0) - (box ? changedPixels(o, e, 0, box) : 0));
+    row.reference.push(changedPixels(r, e, 0));
+    if (scale === 2) {
+      mkdirSync(OUT, { recursive: true });
+      await sideBySide(path.join(OUT, `${c.name}.png`), o, e);
+    }
+  }
+  for (let p = 0; p < c.pages.length; p++)
+    if (p !== page)
+      row.otherPages += changedPixels(
+        await renderPage(original, p + 1, 1),
+        await renderPage(out.pdf, p + 1, 1),
+        0,
+      );
+
+  const [s0, s1] = [await structure(original), await structure(out.pdf)];
+  row.structure = JSON.stringify(s0) === JSON.stringify(s1);
+  if (c.extras?.includes('tags')) {
+    const [m0, m1] = [await markedText(original, page), await markedText(out.pdf, page)];
+    const target = Object.keys(m0).find((k) => m0[k].includes(c.edit[0]))!;
+    row.marked = !!m1[target] && squash(m1[target]) === squash(newLine);
+  }
+
+  if (expectKind === 'exact') {
+    // L: reopen the export, edit back, save: the original again.
+    const back = await engineEdit(out.pdf, page, c.edit[1], c.edit[0]);
+    row.roundTrip = [];
+    for (const scale of SCALES)
+      row.roundTrip.push(
+        changedPixels(
+          await renderPage(original, page + 1, scale),
+          await renderPage(back.pdf, page + 1, scale),
+          0,
+        ),
+      );
+  }
+
+  const zero = (n: number[]) => n.every((v) => v === 0);
+  const common =
+    !row.kept &&
+    row.text &&
+    row.otherPages === 0 &&
+    row.structure &&
+    row.marked !== false &&
+    row.check === 'clean';
+  row.pass =
+    !!common &&
+    zero(row.outside) &&
+    (expectKind !== 'exact' ||
+      (zero(row.reference) && zero(row.roundTrip ?? []) && row.font !== undefined && row.font === 'same'));
+  return row;
+}
+
+describe('Edit Text precision corpus', () => {
+  it('has at least 50 cases', () => expect(CASES.length).toBeGreaterThanOrEqual(50));
+  for (const c of CASES)
+    it(
+      c.name,
+      async () => {
+        const row = await runCase(c);
+        rows.push(row);
+        expect(row.pass, JSON.stringify(row)).toBe(true);
+      },
+      120_000,
+    );
+});

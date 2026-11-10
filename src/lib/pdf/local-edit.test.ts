@@ -63,7 +63,7 @@ describe('localLayout', () => {
 
   it('keeps every glyph before the change; the rest of the line keeps its glyphs, moved by the change in width', () => {
     const l = localLayout(o('N Facture: 0199 DATE : 12'), advance)!;
-    expect(l.edits).toEqual([{ line: 0, from: 14, cut: { x: 91, end: 98 } }]);
+    expect(l.edits).toEqual([{ line: 0, from: 14, replaced: 15, added: 1, to: 15, cut: { x: 91, end: 98 } }]);
     expect(l.lines[0].xs).toEqual(lines[0].xs);
     // Kept characters are their original glyphs; the new "9" is the paragraph's own "9" glyph (from "0198").
     expect(l.lines[0].glyphs.slice(0, 14)).toEqual(lines[0].glyphs.slice(0, 14));

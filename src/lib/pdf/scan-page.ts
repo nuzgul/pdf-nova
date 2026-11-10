@@ -45,6 +45,8 @@ export interface ScannedShow {
    */
   chars?: string[];
   ends?: number[];
+  /** The y of those ends, for a show whose baseline is not horizontal in user space. */
+  endsY?: number[];
   codes?: number[];
   fill: Fill;
   alpha: number;
@@ -128,6 +130,7 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
     const points: number[] = [s.origin[0], s.origin[1]];
     let chars: string[] | undefined;
     let ends: number[] | undefined;
+    let endsY: number[] | undefined;
     let codes: number[] | undefined;
     if (s.glyphs && budget > 0) {
       points.length = 0;
@@ -138,6 +141,7 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
         const text = decoder(d);
         chars = s.glyphs.map((g) => text.get(g.code) ?? '');
         ends = s.glyphs.map((g) => g.x + g.advance * unscaled[0]);
+        if (unscaled[1]) endsY = s.glyphs.map((g) => g.y + g.advance * unscaled[1]);
         codes = s.glyphs.map((g) => g.code);
       }
     }
@@ -150,7 +154,7 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
       origin: s.origin,
       visual: visualPoint(box, s.matrix),
       points,
-      ...(chars ? { chars, ends, codes } : {}),
+      ...(chars ? { chars, ends, codes, ...(endsY ? { endsY } : {}) } : {}),
       fill: s.fill,
       alpha: s.alpha,
       stroke: s.stroke,

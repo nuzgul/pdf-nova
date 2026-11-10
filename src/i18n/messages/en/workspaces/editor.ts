@@ -400,6 +400,8 @@ const editor = {
 
   /** Notices in the floating message and the replaced-text disclosures. */
   notices: {
+    noEditableText:
+      'This page has no editable text. If it is a scanned page, its words are part of an image and cannot be edited as text here; you can still add text, whiteout and other objects on top.',
     textUnreadable:
       'The existing text on this page could not be read. You can still add text and other objects.',
     imageUnreadable: 'That image could not be read. Try a JPG or PNG.',
@@ -418,6 +420,8 @@ const editor = {
   /** Export panel and the save flow. */
   export: {
     title: 'Export',
+    signed:
+      'This PDF is digitally signed. Saving any change invalidates its signature: the saved copy will no longer verify as signed.',
     note: 'Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.',
     openingPages: 'Opening pages…',
     nothingToSave: 'Add something to the document first.',

@@ -74,11 +74,25 @@ interface FontDef {
   onlyChars?: string;
 }
 
-const FONTS = {
+export const FONTS = {
   helvetica: {
     kind: 'standard',
     baseFont: StandardFonts.Helvetica,
     family: 'Helvetica',
+    weight: 400,
+    italic: false,
+  },
+  helveticaBold: {
+    kind: 'standard',
+    baseFont: StandardFonts.HelveticaBold,
+    family: 'Helvetica',
+    weight: 700,
+    italic: false,
+  },
+  courier: {
+    kind: 'standard',
+    baseFont: StandardFonts.Courier,
+    family: 'Courier',
     weight: 400,
     italic: false,
   },
@@ -261,7 +275,7 @@ const FONTS = {
     onlyChars: 'aintenance SiteWb',
   },
 } satisfies Record<string, FontDef>;
-type FontId = keyof typeof FONTS;
+export type FontId = keyof typeof FONTS;
 
 /* ------------------------------------------------------------------------------------------------ fonts */
 
@@ -359,7 +373,7 @@ function winAnsiCodes(text: string) {
 
 const fontkitFonts = new Map<string, ReturnType<typeof fontkit.create>>();
 /** Advance width in points (no Tc/Tw/Tz). */
-function measure(id: FontId, text: string, size: number) {
+export function measure(id: FontId, text: string, size: number) {
   const def: FontDef = FONTS[id];
   if (def.kind === 'truetype' || def.kind === 'type1c') {
     const { widths } = simpleMetrics(def.file!);
@@ -440,7 +454,7 @@ function embedSimpleFont(doc: PDFDocument, def: FontDef): PDFRef {
 const hex = (n: number, digits: number) => n.toString(16).toUpperCase().padStart(digits, '0');
 
 /** Embeds each font once per document; encode() returns the hex string a Tj shows. */
-function fontSet(doc: PDFDocument) {
+export function fontSet(doc: PDFDocument) {
   const refs = new Map<FontId, { ref: PDFRef; font?: PDFFont }>();
   const get = async (id: FontId) => {
     let entry = refs.get(id);

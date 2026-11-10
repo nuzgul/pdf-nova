@@ -24,6 +24,7 @@ import {
   updateMetadata,
 } from './ops';
 import { inspectPdf } from '../../../tests/support/pdf-inspect';
+import { isSignedPdf } from './client';
 
 /** Build a test PDF whose pages are labelled "<label>-<n>" (visible via widths). */
 async function makePdf(
@@ -353,5 +354,18 @@ describe('metadata', () => {
     const meta = await readMetadata(out);
     expect(meta.title).toBe('New');
     expect(meta.author).toBeUndefined();
+  });
+});
+
+describe('isSignedPdf', () => {
+  it('finds a signature dictionary and nothing in an unsigned file', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage();
+    const plain = await doc.save({ useObjectStreams: false });
+    expect(isSignedPdf(plain)).toBe(false);
+    doc.context.register(
+      doc.context.obj({ Type: 'Sig', Filter: 'Adobe.PPKLite', ByteRange: [0, 10, 20, 30] }),
+    );
+    expect(isSignedPdf(await doc.save({ useObjectStreams: false }))).toBe(true);
   });
 });

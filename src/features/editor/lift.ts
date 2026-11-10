@@ -195,8 +195,22 @@ export function liftRun(
     // (I − R)(paragraph centre − box centre) so both put every point of the text in the same place.
     const t = (rotation * Math.PI) / 180;
     const [dx, dy] = [run.x + run.w / 2 - (text.x + text.w / 2), run.y + run.h / 2 - (text.y + text.h / 2)];
-    text.x += dx - (dx * Math.cos(t) - dy * Math.sin(t));
-    text.y += dy - (dx * Math.sin(t) + dy * Math.cos(t));
+    const [sx, sy] = [dx - (dx * Math.cos(t) - dy * Math.sin(t)), dy - (dx * Math.sin(t) + dy * Math.cos(t))];
+    text.x += sx;
+    text.y += sy;
+    // The original glyphs, in the object's frame (it moved with the box), keyed to its new place.
+    if (text.source)
+      text.source = {
+        ...text.source,
+        lines: text.source.lines.map((l) => ({
+          ...l,
+          baseline: l.baseline + sy,
+          xs: l.xs.map((x) => x + sx),
+          end: l.end + sx,
+        })),
+        limit: text.source.limit + sx,
+        style: styleKey(text),
+      };
   }
   const cover: WhiteoutObject = {
     id: ids.cover,

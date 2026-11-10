@@ -9,6 +9,12 @@
  * page's own resources point to, so a stream shared with other pages is never changed; an old one is deleted from
  * the file when nothing else uses it. Every rewrite is checked by interpreting the page again: all other glyphs
  * must keep their codes and positions, else the page is restored.
+ *
+ * In-place substitution (substituteText, owner master prompt 2026-11-10): a local edit (local-edit.ts) changes the
+ * glyphs of the original shows where they are, in the page's own content: a replaced glyph's code is swapped for the
+ * new one in the same show, glyphs that move get a TJ adjustment, and every show still ends where it ended. The
+ * edited text keeps its drawing order, clipping, graphics state, colour space and marked content (tags), and
+ * nothing else in the stream changes.
  */
 import {
   PDFArray,
@@ -23,7 +29,8 @@ import {
 import { mul, type Glyph, type InterpretResult, type TextShow } from './content-stream';
 import type { RemovalTarget } from './editor-model';
 import { toVisualTopLeft, visualBox, type VisualBox } from './geometry';
-import { pathKey, scanPageText, streamBytes, type PdfFontDescriptor } from './pdf-fonts';
+import { turn } from './local-edit';
+import { glyphWidth, pathKey, scanPageText, streamBytes, type PdfFontDescriptor } from './pdf-fonts';
 
 /** Why an original stays in the file under a cover (user-facing). */
 export const KEPT = {
@@ -124,33 +131,75 @@ const num = (n: number) => {
 };
 const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
-/** The show without its `gone` glyphs: a TJ whose adjustments replace them by their exact advance. */
-function rewriteShow(s: TextShow, gone: (k: number) => boolean): string {
-  const glyphs = s.glyphs!;
-  // A TJ number n moves the pen by -n/1000 × size × Tz; a glyph's advance already includes Tc, Tw and Tz.
-  const unit = -1000 / (s.size * (s.hScale / 100));
-  const out: (string | number)[] = [];
-  const add = (v: string | number) => {
-    const last = out.length - 1;
-    if (last >= 0 && typeof out[last] === typeof v) out[last] = (out[last] as never) + (v as never);
-    else out.push(v);
-  };
+/** Each glyph's text-space offset from the show's start, and where the show ends (as the interpreter moves). */
+function offsets(s: TextShow): { at: number[]; end: number } {
+  const th = s.hScale / 100;
+  const at: number[] = [];
+  let pen = 0;
   let k = 0;
   s.parts.forEach((part, i) => {
-    if (part.kind === 'adjust') return add(part.value);
-    for (; k < glyphs.length && glyphs[k].part === i; k++) {
-      const g = glyphs[k];
-      add(gone(k) ? g.advance * unit : hex(part.bytes.subarray(g.offset, g.offset + g.length)));
+    if (part.kind === 'adjust') {
+      pen += (-part.value / 1000) * s.size * th;
+      return;
+    }
+    for (; k < s.glyphs!.length && s.glyphs![k].part === i; k++) {
+      at.push(pen);
+      pen += s.glyphs![k].advance;
     }
   });
-  const body = out
-    .filter((v) => typeof v === 'string' || Math.abs(v) > 1e-9)
-    .map((v) => (typeof v === 'string' ? `<${v}>` : num(v)))
-    .join(' ');
+  return { at, end: pen };
+}
+
+/** A glyph a rewritten show draws: its code bytes (hex), text-space offset and advance. */
+interface ShowItem {
+  hex: string;
+  at: number;
+  advance: number;
+}
+
+/**
+ * The show drawing `items` in order, each at its offset, then moving on to where the original show ended, so that
+ * everything after it stays where it was. A TJ number n moves the pen by -n/1000 × size × Tz.
+ */
+function showText(s: TextShow, items: readonly ShowItem[], end: number): string {
+  const unit = -1000 / (s.size * (s.hScale / 100));
+  const out: (string | number)[] = [];
+  let pen = 0;
+  const move = (to: number) => {
+    const n = (to - pen) * unit;
+    if (Math.abs(n) <= 1e-6) return;
+    out.push(n);
+    pen = to;
+  };
+  for (const item of items) {
+    move(item.at);
+    const last = out.length - 1;
+    if (last >= 0 && typeof out[last] === 'string') out[last] += item.hex;
+    else out.push(item.hex);
+    pen = item.at + item.advance;
+  }
+  move(end);
+  const body = out.map((v) => (typeof v === 'string' ? `<${v}>` : num(v))).join(' ');
   // ' and " also move to the next line (and " sets Tw and Tc): keep that.
   const prefix =
     s.op === "'" ? 'T* ' : s.op === '"' ? `${num(s.wordSpacing)} Tw ${num(s.charSpacing)} Tc T* ` : '';
   return `\n${prefix}${body ? `[${body}] TJ` : ''}\n`;
+}
+
+/** The bytes of glyph k of a show, as hex. */
+const glyphHex = (s: TextShow, k: number) => {
+  const g = s.glyphs![k];
+  const part = s.parts[g.part];
+  return part.kind === 'string' ? hex(part.bytes.subarray(g.offset, g.offset + g.length)) : '';
+};
+
+/** The show without its `gone` glyphs: everything else stays exactly where it was. */
+function rewriteShow(s: TextShow, gone: (k: number) => boolean): string {
+  const { at, end } = offsets(s);
+  const items = s.glyphs!.flatMap((g, k) =>
+    gone(k) ? [] : [{ hex: glyphHex(s, k), at: at[k], advance: g.advance }],
+  );
+  return showText(s, items, end);
 }
 
 function splice(content: Uint8Array, edits: { start: number; end: number; text: string }[]): Uint8Array {
@@ -241,20 +290,44 @@ export function removeText(
     if (!f) reasons[i] ??= KEPT.notFound;
   });
 
-  // Edits per stream: '' for the page content, else the name of a form the page draws once.
-  const edits = new Map<string, { start: number; end: number; text: string }[]>();
-  const kept: Glyph[] = [];
+  const rewrites = new Map<TextShow, Rewrite>();
   for (const s of scan.shows) {
     const at = hits.get(s);
     const gone = (k: number) => !!at && at[k] >= 0 && reasons[at[k]] === null;
-    s.glyphs?.forEach((g, k) => !gone(k) && kept.push(g));
-    if (at && s.glyphs!.some((_, k) => gone(k))) {
-      const key = s.path[0] ?? '';
-      if (!edits.has(key)) edits.set(key, []);
-      edits.get(key)!.push({ start: s.start, end: s.end, text: rewriteShow(s, gone) });
-    }
+    if (at && s.glyphs!.some((_, k) => gone(k)))
+      rewrites.set(s, { text: rewriteShow(s, gone), glyphs: s.glyphs!.filter((_, k) => !gone(k)) });
   }
-  if (!edits.size) return reasons;
+  if (!rewrites.size) return reasons;
+  return applyRewrites(doc, page, scan, rewrites) ? reasons : reasons.map((r) => r ?? KEPT.check);
+}
+
+/** A show's new operator text and the glyphs it must draw afterwards (code and user-space origin). */
+interface Rewrite {
+  text: string;
+  glyphs: readonly Pick<Glyph, 'code' | 'x' | 'y'>[];
+}
+
+/**
+ * Write the rewritten shows into a NEW page content stream (or a new copy of a form the page draws once), then
+ * interpret the page again: every glyph must be exactly what the rewrites say, in order, else the page is restored.
+ */
+function applyRewrites(
+  doc: PDFDocument,
+  page: PDFPage,
+  scan: ReturnType<typeof scanPageText>,
+  rewrites: ReadonlyMap<TextShow, Rewrite>,
+): boolean {
+  // Edits per stream: '' for the page content, else the name of a form the page draws once.
+  const edits = new Map<string, { start: number; end: number; text: string }[]>();
+  const expected: Pick<Glyph, 'code' | 'x' | 'y'>[] = [];
+  for (const s of scan.shows) {
+    const r = rewrites.get(s);
+    expected.push(...(r ? r.glyphs : (s.glyphs ?? [])));
+    if (!r) continue;
+    const key = s.path[0] ?? '';
+    if (!edits.has(key)) edits.set(key, []);
+    edits.get(key)!.push({ start: s.start, end: s.end, text: r.text });
+  }
 
   const created: PDFRef[] = [];
   const old = page.node.get(PDFName.of('Contents'));
@@ -295,10 +368,12 @@ export function removeText(
     same =
       !!after &&
       !after.truncated &&
-      now.length === kept.length &&
+      now.length === expected.length &&
       now.every(
         (g, i) =>
-          g.code === kept[i].code && Math.abs(g.x - kept[i].x) < 0.01 && Math.abs(g.y - kept[i].y) < 0.01,
+          g.code === expected[i].code &&
+          Math.abs(g.x - expected[i].x) < 0.01 &&
+          Math.abs(g.y - expected[i].y) < 0.01,
       );
   } catch {
     same = false;
@@ -309,10 +384,150 @@ export function removeText(
     if (oldResources) page.node.set(PDFName.of('Resources'), oldResources);
     else page.node.delete(PDFName.of('Resources'));
     for (const ref of created) doc.context.delete(ref);
-    return reasons.map((r) => r ?? KEPT.check);
+    return false;
   }
   if (edits.has('')) dropUnused(doc, page, oldRefs);
   // The original form leaves the file when nothing else draws it (its text would stay in the file).
   for (const ref of oldForms) if (!referenced(doc, ref, new Set([ref]))) doc.context.delete(ref);
-  return reasons;
+  return true;
+}
+
+/** An original glyph of a line: where it starts (visual page points) and its code. */
+interface LineGlyphRef {
+  x: number;
+  code: number;
+}
+
+/**
+ * One changed line of a local edit, for in-place substitution: the original glyphs that go, those that move along
+ * the baseline (visual points), and the new glyphs, each a code of the font of the original glyph `anchor`, written
+ * in that glyph's show right before it (or after it with `after`) at visual x.
+ */
+export interface Substitution {
+  /** Rotated text: positions are in the text's upright frame, turned by `deg` about (cx, cy) on the page. */
+  frame?: { deg: number; cx: number; cy: number };
+  baseline: number;
+  size: number;
+  remove: LineGlyphRef[];
+  move: (LineGlyphRef & { dx: number })[];
+  add: LineGlyphRef[];
+  anchor: LineGlyphRef & { after: boolean };
+}
+
+/**
+ * Change a local edit's glyphs where they are in the page content (see the file comment). All or nothing: false
+ * (and the page as it was) when a glyph cannot be found exactly once, a show cannot be rewritten, the text does not
+ * run left to right on the page, or the result is not exactly the planned glyphs; the caller then falls back.
+ */
+export function substituteText(doc: PDFDocument, page: PDFPage, lines: readonly Substitution[]): boolean {
+  if (!lines.length || !decodable(page)) return false;
+  let scan: ReturnType<typeof scanPageText>;
+  try {
+    scan = scanPageText(page);
+  } catch {
+    return false;
+  }
+  if (scan.truncated || scan.xobjects.some((x) => x.kind === 'form' && !x.expanded)) return false;
+  const box = visualBox(page);
+  const uses = formUses(scan);
+  const descriptor = (s: TextShow) => (s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined);
+
+  // Where each glyph of the page starts, visually, and in a line's frame (upright for rotated text).
+  const starts = scan.shows.map((s) => (s.glyphs ?? []).map((g) => toVisualTopLeft(box, g.x, g.y)));
+  const framed = (f: Substitution['frame'], x: number, y: number): [number, number] =>
+    f ? turn(x, y, -f.deg, f.cx, f.cy) : [x, y];
+  const find = (ref: LineGlyphRef, l: Substitution): [TextShow, number] | null => {
+    let hit: [TextShow, number] | null = null;
+    for (const [i, s] of scan.shows.entries())
+      for (const [k, v] of starts[i].entries()) {
+        if (s.glyphs![k].code !== ref.code) continue;
+        const [x, y] = framed(l.frame, v.x, v.y);
+        if (Math.abs(x - ref.x) < 0.02 && Math.abs(y - l.baseline) <= l.size * 0.3) {
+          if (hit) return null;
+          hit = [s, k];
+        }
+      }
+    return hit;
+  };
+
+  /** Per show: what happens to its glyphs and what it gains. */
+  type Plan = {
+    gone: Set<number>;
+    moved: Map<number, number>;
+    added: { before: number; after: boolean; x: number; code: number; ax: number }[];
+    frame?: Substitution['frame'];
+  };
+  const plans = new Map<TextShow, Plan>();
+  const plan = (s: TextShow) => {
+    if (!plans.has(s)) plans.set(s, { gone: new Set(), moved: new Map(), added: [] });
+    return plans.get(s)!;
+  };
+  for (const l of lines) {
+    for (const ref of l.remove) {
+      const hit = find(ref, l);
+      if (!hit) return false;
+      plan(hit[0]).gone.add(hit[1]);
+      plan(hit[0]).frame = l.frame;
+    }
+    for (const ref of l.move) {
+      const hit = find(ref, l);
+      if (!hit) return false;
+      plan(hit[0]).moved.set(hit[1], ref.dx);
+      plan(hit[0]).frame = l.frame;
+    }
+    if (l.add.length) {
+      const hit = find(l.anchor, l);
+      if (!hit) return false;
+      const p = plan(hit[0]);
+      p.frame = l.frame;
+      for (const a of l.add)
+        p.added.push({ before: hit[1], after: l.anchor.after, x: a.x, code: a.code, ax: l.anchor.x });
+    }
+  }
+
+  const rewrites = new Map<TextShow, Rewrite>();
+  for (const [s, p] of plans) {
+    const d = descriptor(s);
+    if (showIssue(s, d, s.path.length ? (uses.get(s.path[0]) ?? 0) : 0) || !d) return false;
+    // The baseline must run left to right in the line's frame: a text-space unit along it is `len` points.
+    const m = mul(s.textMatrix, s.ctm);
+    const u0 = toVisualTopLeft(box, m[4], m[5]);
+    const u1 = toVisualTopLeft(box, m[4] + m[0], m[5] + m[1]);
+    const v0 = framed(p.frame, u0.x, u0.y);
+    const v1 = framed(p.frame, u1.x, u1.y);
+    const len = v1[0] - v0[0];
+    if (!(len > 1e-9) || Math.abs(v1[1] - v0[1]) > len * 1e-4) return false;
+    const th = s.hScale / 100;
+    const { at, end } = offsets(s);
+    const position = (offset: number) => ({
+      x: offset * m[0] + s.rise * m[2] + m[4],
+      y: offset * m[1] + s.rise * m[3] + m[5],
+    });
+    const items: ShowItem[] = [];
+    const glyphs: Pick<Glyph, 'code' | 'x' | 'y'>[] = [];
+    const insert = (k: number, after: boolean) => {
+      for (const a of p.added.filter((n) => n.before === k && n.after === after)) {
+        const offset = at[k] + (a.x - a.ax) / len;
+        const advance =
+          (glyphWidth(d, a.code) * s.size +
+            s.charSpacing +
+            (d.bytesPerCode === 1 && a.code === 32 ? s.wordSpacing : 0)) *
+          th;
+        items.push({ hex: a.code.toString(16).padStart(d.bytesPerCode * 2, '0'), at: offset, advance });
+        glyphs.push({ code: a.code, ...position(offset) });
+      }
+    };
+    s.glyphs!.forEach((g, k) => {
+      insert(k, false);
+      if (!p.gone.has(k)) {
+        const dx = p.moved.get(k);
+        const offset = dx === undefined ? at[k] : at[k] + dx / len;
+        items.push({ hex: glyphHex(s, k), at: offset, advance: g.advance });
+        glyphs.push(dx === undefined ? g : { code: g.code, ...position(offset) });
+      }
+      insert(k, true);
+    });
+    rewrites.set(s, { text: showText(s, items, end), glyphs });
+  }
+  return applyRewrites(doc, page, scan, rewrites);
 }

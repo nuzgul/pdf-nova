@@ -74,8 +74,8 @@ import { toUserSpace, visualBox, type VisualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
 import { loadBidi, shapingFeatures, visualRuns } from './bidi';
 import { glyphWidth, readFontDescriptor, reusableGlyphs } from './pdf-fonts';
-import { localLayout, restyled, type Face, type LocalLayout, type LocalLine } from './local-edit';
-import { KEPT, removeText } from './remove-text';
+import { coverShift, localLayout, restyled, type Face, type LocalLayout, type LocalLine } from './local-edit';
+import { KEPT, removeText, substituteText, type Substitution } from './remove-text';
 
 const color = (hex: string) => {
   const { r, g, b } = hexToRgb(hex);
@@ -568,6 +568,66 @@ function writeLine(
   page.pushOperators(...ops);
 }
 
+/**
+ * A local edit as in-place substitutions of its changed lines (remove-text.ts substituteText): the replaced glyphs,
+ * the glyphs that move, and the new ones with the glyph whose show they join. Null when a new character is not a
+ * glyph of the font of the text it lands in (a look-alike or standard face): that edit writes its lines again.
+ */
+function substitutions(o: TextObject, local: LocalLayout): Substitution[] | null {
+  const src = o.source;
+  if (!src) return null;
+  const out: Substitution[] = [];
+  for (const e of local.edits) {
+    const S = src.lines[e.line];
+    const N = local.lines[e.line];
+    // The first character of each glyph (a ligature's later characters share its glyph).
+    const start = (k: number) => !!S.glyphs[k] && S.glyphs[k] !== S.glyphs[k - 1];
+    const ref = (k: number) => ({ x: S.xs[k], code: S.glyphs[k]![1] });
+    const remove = [];
+    for (let k = e.from; k < e.replaced; k++) if (start(k)) remove.push(ref(k));
+    const move = [];
+    for (let k = e.replaced; k < e.to; k++) {
+      const dx = N.xs[e.from + e.added + k - e.replaced] - S.xs[k];
+      if (start(k) && Math.abs(dx) > 1e-9) move.push({ ...ref(k), dx });
+    }
+    let font: number | undefined;
+    const add = [];
+    for (let j = e.from; j < e.from + e.added; j++) {
+      const g = N.glyphs[j];
+      // A space that is only a gap needs no glyph.
+      if (g === null) continue;
+      if (g === undefined || (font !== undefined && g[0] !== font)) return null;
+      font = g[0];
+      add.push({ x: N.xs[j], code: g[1] });
+    }
+    // New glyphs join the show of the first replaced glyph, else of the glyph before, else of the one after.
+    let k = e.from;
+    while (k < e.replaced && !start(k)) k++;
+    let after = false;
+    if (k >= e.replaced) {
+      k = e.from - 1;
+      while (k >= 0 && !start(k)) k--;
+      after = true;
+    }
+    if (k < 0) {
+      k = e.replaced;
+      while (k < S.text.length && !start(k)) k++;
+      after = false;
+    }
+    if (add.length && (k >= S.text.length || S.glyphs[k]![0] !== font)) return null;
+    out.push({
+      ...(o.rotation ? { frame: { deg: o.rotation, cx: o.x + o.w / 2, cy: o.y + o.h / 2 } } : {}),
+      baseline: S.baseline,
+      size: o.size,
+      remove,
+      move,
+      add,
+      anchor: k < S.text.length ? { ...ref(k), after } : { x: 0, code: -1, after },
+    });
+  }
+  return out;
+}
+
 /** Apply editor objects to a PDF and return the saved bytes (see exportEdits). */
 export async function applyEdits(
   bytes: Uint8Array,
@@ -582,6 +642,8 @@ export interface EditExport {
   pdf: Uint8Array;
   /** Replacements whose original text was meant to be removed but stays in the file under its cover. */
   kept: { id: string; reason: string }[];
+  /** Texts changed in place in the page content (substituteText): nothing else of the page was rewritten. */
+  inPlace: string[];
 }
 
 /**
@@ -728,6 +790,9 @@ export async function exportEdits(
   // is as it was loses none and is not drawn: the page keeps its original glyphs.
   const planned = new Map<number, Map<string, { text: string; target: RemovalTarget }>>();
   const locals = new Map<string, LocalLayout>();
+  /** Local edits that can change their glyphs in place, by cover id. */
+  const inPlace = new Map<string, { text: string; lines: Substitution[] }>();
+  const done = new Set<string>();
   /** Covers of local edits: where they hide the original when its glyphs cannot be removed (cutBox). */
   const cuts = new Map<string, Box[]>();
   const removed = new Set<string>();
@@ -757,17 +822,21 @@ export async function exportEdits(
       });
       if (local) {
         locals.set(o.id, local);
-        // Each changed line comes out whole and is written again in reading order (writeLine).
+        // Each changed line comes out whole and is written again in reading order (writeLine). Rotated text: in
+        // the cover's frame, which turns about the paragraph's centre.
+        const [sx, sy] = coverShift(o, cover);
         const lines = local.edits.map((e) => {
           const src = o.source!.lines[e.line];
           const x = src.xs[src.glyphs.findIndex(Boolean)];
-          return { x, baseline: src.baseline, w: src.end - x, cut: true };
+          return { x: x - sx, baseline: src.baseline - sy, w: src.end - x, cut: true };
         });
         // Unchanged: nothing is removed or written, and no cover is drawn.
         if (!lines.length) {
           removed.add(cover.id);
           continue;
         }
+        const subs = substitutions(o, local);
+        if (subs) inPlace.set(cover.id, { text: o.id, lines: subs });
         // If the page content cannot be rewritten after all, a cover hides only the changed lines.
         cuts.set(
           cover.id,
@@ -789,6 +858,15 @@ export async function exportEdits(
     const page = pages[index];
     const box = visualBox(page);
     const H = box.visualHeight;
+    // Local edits change their glyphs in place first; the others come out of the content and are written again.
+    for (const cover of [...(planned.get(index)?.keys() ?? [])]) {
+      const sub = inPlace.get(cover);
+      if (sub && substituteText(doc, page, sub.lines)) {
+        removed.add(cover);
+        done.add(sub.text);
+        planned.get(index)!.delete(cover);
+      }
+    }
     const removals = [...(planned.get(index) ?? [])];
     let reasons: (string | null)[];
     try {
@@ -816,7 +894,7 @@ export async function exportEdits(
       }
       switch (o.type) {
         case 'text': {
-          if (!o.text.trim()) break;
+          if (!o.text.trim() || done.has(o.id)) break;
           const font = await textFont(o);
           const local = locals.get(o.id);
           if (!local) writeText(doc, page, o, H, font, (f) => fontKey(page, f), bidi);
@@ -1006,5 +1084,5 @@ export async function exportEdits(
     progress?.(index + 1, pages.length);
   }
   progress?.(pages.length, pages.length);
-  return { pdf: await doc.save({ useObjectStreams: true }), kept };
+  return { pdf: await doc.save({ useObjectStreams: true }), kept, inPlace: [...done] };
 }

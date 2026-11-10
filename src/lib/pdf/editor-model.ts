@@ -71,6 +71,9 @@ export interface TextSource {
     paint?: TextPaint;
     /** Text rise (Ts) in page points, up: a superscript or subscript inside the line. */
     rise?: number;
+    /** Character and word spacing (Tc, Tw) of those glyphs in page points, before horizontal scaling. */
+    tc?: number;
+    tw?: number;
   }[];
   style: string;
   /** How far right an edited line may grow (the next text on its rows, or the page margin), visual x. */

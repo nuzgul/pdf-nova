@@ -672,6 +672,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     downloaded: 'تم الحفظ والتنزيل',
   },
   notices: {
+    // This page has no editable text. (scanned page)
+    noEditableText:
+      'لا تحتوي هذه الصفحة على نص قابل للتعديل. إذا كانت صفحة ممسوحة ضوئيًا، فكلماتها جزء من صورة ولا يمكن تعديلها كنص هنا؛ ولا يزال بإمكانك إضافة نص وطمس وعناصر أخرى فوقها.',
     // Already downloaded — no new changes.
     alreadyDownloaded: 'تم التنزيل بالفعل — لا توجد تغييرات جديدة.',
     // Download again
@@ -693,6 +696,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Export
     title: 'التصدير',
     // Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.
+    // This PDF is digitally signed. Saving any change invalidates its signature.
+    signed:
+      'ملف PDF هذا موقّع رقميًا. حفظ أي تغيير يُبطل توقيعه: لن يُتحقَّق من النسخة المحفوظة على أنها موقّعة.',
     note: 'تُكتب تغييراتك على الصفحات الأصلية؛ ويُزال النص المستبدَل حيثما أمكن، ويُحتفظ بكل ما عداه في ملف PDF. تتم التعديلات على هذا الجهاز.',
     // Opening pages…
     openingPages: 'جارٍ فتح الصفحات…',

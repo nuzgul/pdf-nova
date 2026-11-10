@@ -640,6 +640,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     downloaded: 'Guardado y descargado',
   },
   notices: {
+    // This page has no editable text. (scanned page)
+    noEditableText:
+      'Esta página no tiene texto editable. Si es una página escaneada, sus palabras forman parte de una imagen y no se pueden editar aquí como texto; aún puede añadir texto, corrector y otros objetos encima.',
     // Already downloaded — no new changes.
     alreadyDownloaded: 'Ya descargado: no hay cambios nuevos.',
     // Download again
@@ -664,6 +667,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Export
     title: 'Exportar',
     // Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.
+    // This PDF is digitally signed. Saving any change invalidates its signature.
+    signed:
+      'Este PDF está firmado digitalmente. Guardar cualquier cambio invalida su firma: la copia guardada ya no se verificará como firmada.',
     note: 'Sus cambios se escriben sobre las páginas originales; el texto reemplazado se elimina cuando es posible y todo lo demás del PDF se conserva. Las ediciones se realizan en este dispositivo.',
     // Opening pages…
     openingPages: 'Abriendo las páginas…',

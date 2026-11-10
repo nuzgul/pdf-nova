@@ -6,7 +6,7 @@ import en from '@/i18n/messages/en/workspaces/editor';
 import { useWorkspaceMessages } from '@/i18n/workspace';
 import { inkBounds, type Box, type EditorObject } from '@/lib/pdf/editor-model';
 import { openPdf } from '@/lib/pdf/render';
-import { cutBoxes, type CutBox } from '@/lib/pdf/local-edit';
+import { coverShift, cutBoxes, type CutBox } from '@/lib/pdf/local-edit';
 import { fittedText, localLayoutOf, textCss } from './fonts';
 import { ObjectShape } from './ObjectShape';
 import { ic_drag_indicator } from '@/components/icons/paths';
@@ -255,7 +255,19 @@ export function PageStage(props: StageProps) {
   for (const o of objects) {
     if (o.type !== 'text' || !o.coverId || !o.source) continue;
     const layout = localLayoutOf(o);
-    if (layout) cuts.set(o.coverId, cutBoxes(o, layout));
+    // Rotated text: the cover turns about the paragraph's centre, the text about its own.
+    const cover = objects.find((c) => c.id === o.coverId);
+    const [sx, sy] = cover && 'w' in cover ? coverShift(o, cover) : [0, 0];
+    if (layout)
+      cuts.set(
+        o.coverId,
+        cutBoxes(o, layout).map((b) => ({
+          ...b,
+          x: b.x - sx,
+          y: b.y - sy,
+          ...(b.baseline !== undefined ? { baseline: b.baseline - sy } : {}),
+        })),
+      );
     if (layout && o.id === editingId) typingLocal = true;
   }
   const sample = (run: TextRun) =>

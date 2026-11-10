@@ -1,5 +1,28 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-10 (Paris): EDIT TEXT — IN-PLACE GLYPH EDITS + 61-PDF PIXEL CORPUS — LOCAL ONLY (not deployed)
+
+Owner master prompt "Perfect the Edit PDF engine: pixel-precise text editing" (change one letter, nothing else).
+Full report: docs/EDIT_PDF_PRECISION.md. New corpus `tests/fixtures/precision/corpus.ts` + test
+`src/features/editor/precision-corpus.test.ts` (61 PDFs, edited the editor's way, rendered 2×/4×, compared with the
+original outside the edit, with a native reference, other pages, structure, tags, after-save check, edit-back round
+trip; strict pixels). Previous engine 45/61, now 61/61 (`docs/edit-pdf-precision/report-before|after.md` + 5 before/after PNGs).
+Fixed: a changed line was removed and written again at the END of the page (lost clip, drawing order under
+watermarks/images, opacity, colour spaces, tags) → `remove-text.ts substituteText` now swaps codes in the original
+shows (TJ numbers keep every other glyph, page re-checked glyph by glyph, else old path); the rest of the line moved
+with any width change → the next word gap absorbs it (0.5×–2×); new letters used estimated tracking instead of the
+real Tc/Tw (`TextSource.fonts[].tc/tw`); pair kerning double-counted; rotated text (any angle) now edited locally
+(`turn`, `coverShift`); preview redraws only changed glyphs. New: signed-PDF warning (`isSignedPdf`, notice + Export
+panel), "no editable text" notice on scanned pages (6 languages).
+Tests: units 1539 passed; typecheck, lint, i18n:check, knip (only the old `trueSpaces`); e2e on a production build
+(desktop): editor specs 46 + document-session/redact 13 + new editor-notices 2 — all passed
+(`editor-styles.spec.ts` updated: the preview no longer redraws unchanged " title"/"due"). Not run: mobile e2e,
+Firefox/Safari, live site, the owner's own PDFs.
+
+**When the owner says proceed:** deploy (`bash scripts/deploy.sh edit-text-in-place`) after his OK, then run
+editor-fidelity/editor-styles specs against https://pdf-nova.com; owner retries his invoice/CV. Next candidates:
+right-aligned values that grow (keep the right edge), Arabic glyph-level edits, incremental save for signed files.
+
 ## ▶ 2026-11-09 (Paris): SERVER DISK 85% ALERT FIXED (85% → 49%)
 
 Watchdog mailed "Disk / is 85% full" daily. Cause: Docker build cache 26 GB (deploy.sh pruned images but never the

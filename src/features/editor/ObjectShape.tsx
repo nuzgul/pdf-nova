@@ -104,7 +104,7 @@ function LocalLines({ o, layout }: { o: TextObject; layout: LocalLayout }) {
           o={o}
           line={layout.lines[e.line]}
           from={e.from}
-          to={layout.lines[e.line].text.length}
+          to={e.from + e.added + e.to - e.replaced}
         />
       ))}
     </g>

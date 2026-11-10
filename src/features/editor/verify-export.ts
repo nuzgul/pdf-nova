@@ -23,6 +23,7 @@ import {
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
+import { turn } from '@/lib/pdf/local-edit';
 import { fittedText, localLayoutOf, textMeasure } from './fonts';
 import type { EditorMessages } from './messages';
 
@@ -156,12 +157,15 @@ function expectedLines(o: TextObject): Line[] {
       if (first < 0) return [];
       const glyph = line.glyphs[first];
       const font = glyph ? o.source!.fonts[glyph[0]] : undefined;
-      const start = {
-        index: e.line,
-        text: line.text,
-        x: line.xs[first],
-        y: line.baseline - (font?.rise ?? 0),
-      };
+      // Rotated text: its frame turns about the object's centre (the preview and the export do the same).
+      const [x, y] = turn(
+        line.xs[first],
+        line.baseline - (font?.rise ?? 0),
+        o.rotation ?? 0,
+        o.x + o.w / 2,
+        o.y + o.h / 2,
+      );
+      const start = { index: e.line, text: line.text, x, y };
       // Kept glyphs: the source font as named in the file (Type3 fonts have no name to compare).
       if (font)
         return [{ ...start, size: font.size, fonts: font.name ? [{ name: font.name, exact: false }] : [] }];
@@ -201,13 +205,15 @@ function expectedLines(o: TextObject): Line[] {
  * Every run of consecutive items on one line of the page that spells `text` (whitespace aside: pdf.js
  * splits a line at wide gaps, justified lines included).
  */
-function spelling(items: readonly Item[], text: string): Found[] {
+function spelling(items: readonly Item[], text: string, size = 0): Found[] {
   const want = compact(text);
   const found: Found[] = [];
   for (let start = 0; start < items.length; start++) {
     let got = '';
     for (let k = start; k < items.length; k++) {
       if (k > start && items[k - 1].eol) break;
+      // A superscript between the pieces of the line (an edit in place keeps it where it was) is not part of it.
+      if (k > start && size && Math.abs(items[k].y - items[start].y) > size * 0.3) continue;
       got += items[k].compact;
       if (!want.startsWith(got)) break;
       if (got === want) {
@@ -307,8 +313,8 @@ async function checkObject(
       continue;
     }
     verified++;
-    const was = before ? spelling(before.items, line.text) : [];
-    const now = fresh(spelling(out.items, line.text), was);
+    const was = before ? spelling(before.items, line.text, line.size ?? o.size) : [];
+    const now = fresh(spelling(out.items, line.text, line.size ?? o.size), was);
     if (!now.length) {
       problem('missing', line, t.missing);
       continue;

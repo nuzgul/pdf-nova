@@ -59,7 +59,7 @@ import {
 import { hasHandedOffFiles } from '@/lib/files/handoff';
 import { handOffFiles } from '@/lib/files/handoff';
 import { prepareImage } from '@/lib/files/images';
-import { fileBytes, runPdfTaskWithProgress } from '@/lib/pdf/client';
+import { fileBytes, isSignedPdf, runPdfTaskWithProgress } from '@/lib/pdf/client';
 import {
   objectBox,
   inkBounds,
@@ -271,6 +271,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const [docFonts, setDocFonts] = useState<{ file: Blob; fonts: DocumentFont[] } | null>(null);
   const [sigOpen, setSigOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  /** The open file carries a digital signature, which any saved change invalidates. */
+  const [signed, setSigned] = useState<{ file: Blob; signed: boolean } | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const task = useTask<{ files: ResultFile[]; checksum: string; snapshot: EditorObject[] }>();
@@ -316,6 +318,24 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     }
   }, [file, pageSize, fitWidth]);
 
+  // A signed PDF: say so as it opens (the export panel keeps saying it), since saving invalidates the signature.
+  useEffect(() => {
+    if (!file || file.status !== 'ready' || signed?.file === file.file) return;
+    const source = file.file;
+    let cancelled = false;
+    fileBytes(source)
+      .then((bytes) => {
+        if (cancelled) return;
+        const yes = isSignedPdf(bytes);
+        setSigned({ file: source, signed: yes });
+        if (yes) setNotice(t.export.signed);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [file, signed?.file, t.export.signed]);
+
   // Existing text for the Edit Text tool: read per page on demand, the last RUN_PAGES pages used kept.
   const recentPages = useRef<number[]>([]);
   useEffect(() => {
@@ -329,7 +349,12 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     };
     let cancelled = false;
     pageTextRuns(source, page)
-      .then((runs) => !cancelled && store(runs))
+      .then((runs) => {
+        if (cancelled) return;
+        store(runs);
+        // A scanned page: its words are an image, not text that can be edited as the original.
+        if (!runs.length && tool === 'edit-text') setNotice(t.notices.noEditableText);
+      })
       .catch(() => {
         if (cancelled) return;
         store([]);
@@ -338,7 +363,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     return () => {
       cancelled = true;
     };
-  }, [tool, file, page, pageRuns, t.notices.textUnreadable]);
+  }, [tool, file, page, pageRuns, t.notices.textUnreadable, t.notices.noEditableText]);
 
   const docSource = file?.status === 'ready' ? file.file : null;
   const textInspector = (selected ?? toolDefaults[tool])?.type === 'text';
@@ -1344,6 +1369,11 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                   />
                 ) : (
                   <p className="text-body-sm text-on-surface-variant">{t.export.note}</p>
+                )}
+                {signed?.file === docSource && signed.signed && (
+                  <p role="note" className="text-body-sm text-error">
+                    {t.export.signed}
+                  </p>
                 )}
               </StudioPanel>
             </aside>

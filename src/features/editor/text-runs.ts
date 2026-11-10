@@ -15,7 +15,7 @@ import { fileBytes, PdfTaskError, runPdfTask } from '@/lib/pdf/client';
 import { parseFontName, type ParsedFontName } from '@/lib/pdf/font-names';
 import { reusableGlyphs, type PdfFontDescriptor } from '@/lib/pdf/pdf-fonts';
 import { loadPdfJs, openPdf } from '@/lib/pdf/render';
-import { alignGlyphs, type LineGlyph } from '@/lib/pdf/local-edit';
+import { alignGlyphs, turn, type LineGlyph } from '@/lib/pdf/local-edit';
 import { KEPT, onTarget } from '@/lib/pdf/remove-text';
 import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
 import en from '@/i18n/messages/en/workspaces/editor';
@@ -141,8 +141,14 @@ export async function textRunsFromPage(
     });
 }
 
-/** A glyph of the page: where it is, its code and the show (font, size, scaling) that draws it. */
-type PageGlyph = LineGlyph & { y: number; code: number; show: ScannedShow };
+/** A glyph of the page: where it starts and its advance ends (visual points), its code and the show drawing it. */
+type PageGlyph = {
+  ch: string;
+  start: [number, number];
+  end: [number, number];
+  code: number;
+  show: ScannedShow;
+};
 
 const fillOf = (f: ScannedShow['fill']): TextFill => ({
   space: f.space,
@@ -164,7 +170,7 @@ function paintOf(s: ScannedShow): TextPaint | undefined {
   return { color: s.fill.hex, fill: fillOf(s.fill), ...(outline ? { outline } : {}) };
 }
 
-/** The page's glyphs that a save can remove and write again, in visual page points, upright only. */
+/** The page's glyphs that a save can remove and write again, in visual page points. */
 function pageGlyphs(scan: PageScan): PageGlyph[] {
   const out: PageGlyph[] = [];
   for (const s of scan.shows) {
@@ -174,9 +180,9 @@ function pageGlyphs(scan: PageScan): PageGlyph[] {
     for (let k = 0; k < s.chars.length; k++) {
       const [ux, uy] = [s.points[2 * k], s.points[2 * k + 1]];
       const start = toVisualTopLeft(scan.box, ux, uy);
-      const end = toVisualTopLeft(scan.box, s.ends[k], uy);
-      if (Math.abs(end.y - start.y) > 0.01 || end.x < start.x) continue;
-      out.push({ ch: s.chars[k], x: start.x, end: end.x, y: start.y, code: s.codes[k], show: s });
+      // Where the advance ends, along the show's baseline.
+      const end = toVisualTopLeft(scan.box, s.ends[k], s.endsY?.[k] ?? uy);
+      out.push({ ch: s.chars[k], start: [start.x, start.y], end: [end.x, end.y], code: s.codes[k], show: s });
     }
   }
   return out;
@@ -192,8 +198,16 @@ function glyphLinesOf(
   scan: PageScan,
   faces: ReadonlyMap<string, string>,
 ) {
-  if (p.rotation) return undefined;
   const tol = p.size * 0.3;
+  // A rotated paragraph's lines are upright in its own frame, turned about its centre (paragraphs.ts).
+  const [cx, cy] = [p.x + p.w / 2, p.y + p.h / 2];
+  const upright: (LineGlyph & { y: number; code: number; show: ScannedShow })[] = [];
+  for (const g of glyphs) {
+    const [x, y] = p.rotation ? turn(g.start[0], g.start[1], -p.rotation, cx, cy) : g.start;
+    const [end, endY] = p.rotation ? turn(g.end[0], g.end[1], -p.rotation, cx, cy) : g.end;
+    if (Math.abs(endY - y) > 0.01 || end < x) continue;
+    upright.push({ ch: g.ch, x, end, y, code: g.code, show: g.show });
+  }
   const fonts: TextSource['fonts'] = [];
   const fontOf = (s: ScannedShow) => {
     const paint = paintOf(s);
@@ -203,6 +217,8 @@ function glyphLinesOf(
         f.size === s.size &&
         f.hScale === s.hScale &&
         (f.rise ?? 0) === s.rise &&
+        (f.tc ?? 0) === s.charSpacing &&
+        (f.tw ?? 0) === (scan.fonts[s.font!]?.bytesPerCode === 1 ? s.wordSpacing : 0) &&
         JSON.stringify(f.paint) === JSON.stringify(paint),
     );
     if (known >= 0) return known;
@@ -228,12 +244,15 @@ function glyphLinesOf(
         name: d.baseFont.raw,
         ...(paint ? { paint } : {}),
         ...(s.rise ? { rise: s.rise } : {}),
+        // The show's own Tc and Tw (Tw only moves a one-byte space): a new letter's advance (local-edit.ts).
+        ...(s.charSpacing ? { tc: s.charSpacing } : {}),
+        ...(d.bytesPerCode === 1 && s.wordSpacing ? { tw: s.wordSpacing } : {}),
       }) - 1
     );
   };
   const lines: { xs: number[]; end: number; glyphs: SourceGlyph[] }[] = [];
   for (const l of p.lines) {
-    const on = glyphs
+    const on = upright
       .filter((g) => Math.abs(g.y - l.baseline) <= tol && g.x >= l.x - tol && g.x <= l.x + l.w + tol)
       .sort((a, b) => a.x - b.x);
     const matched = alignGlyphs(l.text, on);
