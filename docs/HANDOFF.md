@@ -1,5 +1,36 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-11 (Paris): SEO CRAWL FIXES — LIVE (`f0de178`, tag `deploy-20261111-144250`)
+
+Housekeeping from the 2026-11-11 crawl (GROWTH.md item 13), no redesign:
+- **Guide links to the 8 bare tool pages** (one sentence per guide, 6 languages, 36 files): `edit-pdf-text-online` +
+  `annotate-highlight-pdf` → /pdf-editor; `convert-word-to-pdf` (FAQ "Excel or PowerPoint the same way?") →
+  /excel-to-pdf, /powerpoint-to-pdf, /html-to-pdf (says they upload to our conversion server);
+  `summarize-pdf-with-ai` → /ask-multiple-pdfs, /pdf-study-guide, /translate-pdf (says Pro plan);
+  `ocr-scanned-pdf-searchable` → /read-pdf-aloud (the tool itself sends scans to OCR PDF first).
+- **Meta descriptions**: English /edit-pdf 181→156, /ocr-pdf 172→159, /translate-pdf 166→155 (registry +
+  `npm run i18n:extract`); the 5 translations were already 120–160 (longest: /it/ocr-pdf, exactly 160).
+- **Guides**: `og:type` `article`; `og:image` declares the real 1280×800 (`imageSize` in `blog-topics.ts`,
+  `buildMetadata({ type, imageSize })`; an image set in Admin → Content declares no size). `articles.test.ts` checks
+  every guide image is that size. Tool pages keep `website` + the 1200×630 card.
+- **/delete-account**: `noindex, follow`, no hreflang, out of the sitemap (564 → 558 URLs); page and footer link stay.
+- **pdf-vs-word-which-format**: now shows the PDF to Word screenshot it already used as its card image (alt text and
+  caption from the PDF to Word guide, per language). No new image was made.
+- `tests/e2e/content.spec.ts` expected JSON-LD `Article`; guides have been `BlogPosting` since `e180e18` → fixed.
+Tests: typecheck, lint, i18n:check (0 missing), units 1539 passed, production build, e2e desktop seo.spec 8 passed +
+content.spec 2 passed. Not run: the other e2e specs, mobile.
+Live (curl, 2026-11-11 14:5x UTC): /api/health revision f0de178; the 8 tool pages show their guide links in en, fr and
+ar; the 3 descriptions are 120–160 in all 6 languages; guides send `og:type article` + 1280×800; /delete-account
+answers 200 with `noindex, follow` in 6 languages and is not in /sitemap.xml; tool pages still `website` 1200×630.
+Order that worked: publish the guides first (`scripts/articles.mjs`, 36 changed), then `deploy.sh` — its warm-up
+regenerates the tool pages with the new links. Rollback image `pdf-nova-app:before-seo-crawl-fixes-20261111-144250`.
+Not done (out of scope): /edit-pdf vs /pdf-editor overlap (owner decision), Brotli on Apache (server config).
+Seen, not changed: `npm run i18n:extract` needs `-- --testTimeout=180000` (the 5 s default stops it half-way) and
+also rewrites comments in `fr|es|de|it|ar/workspaces/*` (older drift) — those rewrites were left out of the commit.
+
+**When the owner says proceed:** next site item in `C:\claude\MARKETING AGENT\docs\GROWTH.md` (share/copy-link after
+a finished run); ask Search Console to drop nothing — /delete-account leaves the index by itself on the next crawl.
+
 ## ▶ 2026-11-11 (Paris): GROWTH ENGINE — LABELLED LINK SOURCES + DEPLOY WARM-UP — LIVE (`3792785`, tag `deploy-20261111-140115`)
 
 Owner master prompt "autonomous zero-budget growth engine" (full audit, strategy and work list:
