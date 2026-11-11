@@ -41,8 +41,13 @@ test('counts page views and finished tool runs, never file data; refuses foreign
     if (new URL(req.url()).pathname.endsWith('/api/analytics')) bodies.push(req.postData() ?? '');
   });
   const runsBefore = count(RUNS, 'merge-pdf');
-  await page.goto(BASE + '/merge-pdf');
+  // The link is labelled with the site it is posted on (apps open links without a referrer): counted as that site.
+  const fromYouTube =
+    "SELECT COUNT(*) AS n FROM visitor_log WHERE source = 'youtube.com' AND page = '/merge-pdf'";
+  const labelledBefore = count(fromYouTube);
+  await page.goto(BASE + '/merge-pdf?utm_source=youtube.com');
   await expect.poll(() => bodies.length).toBeGreaterThan(0);
+  await expect.poll(() => count(fromYouTube)).toBeGreaterThan(labelledBefore);
   // Opening a tool is not a run.
   expect(count(RUNS, 'merge-pdf')).toBe(runsBefore);
 
@@ -66,7 +71,7 @@ test('counts page views and finished tool runs, never file data; refuses foreign
     const keys = Object.keys(JSON.parse(body));
     const allowed =
       JSON.parse(body).kind === 'view'
-        ? ['id', 'kind', 'path', 'landing', 'ref']
+        ? ['id', 'kind', 'path', 'landing', 'ref', 'src']
         : ['id', 'kind', 'outcome', 'tool'];
     expect(keys.every((k) => allowed.includes(k))).toBe(true);
   }
