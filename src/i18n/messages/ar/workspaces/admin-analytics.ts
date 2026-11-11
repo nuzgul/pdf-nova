@@ -380,8 +380,14 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     colIp: 'عنوان IP',
     // Country
     colCountry: 'البلد',
-    // Device / system
-    colDevice: 'الجهاز / النظام',
+    // Device
+    colDevice: 'الجهاز',
+    // System
+    colOs: 'النظام',
+    // Browser
+    colBrowser: 'المتصفح',
+    // Came from
+    colSource: 'مصدر الزيارة',
     // User type
     colUserType: 'نوع المستخدم',
     // Account

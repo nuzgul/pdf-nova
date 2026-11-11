@@ -102,6 +102,9 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
     [text.colIp, 'ip'],
     [text.colCountry, 'country'],
     [text.colDevice, null],
+    [text.colOs, null],
+    [text.colBrowser, null],
+    [text.colSource, null],
     [text.colUserType, null],
     [text.colAccount, null],
     [text.colPlan, 'plan'],
@@ -243,11 +246,18 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
                     </Td>
                     <Td className="whitespace-nowrap">{f.country(r.country)}</Td>
                     <Td className="whitespace-nowrap">
-                      {r.device || r.os
-                        ? [r.device && (m.device[r.device as keyof typeof m.device] ?? r.device), r.os]
-                            .filter(Boolean)
-                            .join(' · ')
-                        : text.unknown}
+                      {r.device ? (m.device[r.device as keyof typeof m.device] ?? r.device) : text.unknown}
+                    </Td>
+                    <Td className="whitespace-nowrap">{r.os ?? text.unknown}</Td>
+                    <Td className="whitespace-nowrap">{r.browser ?? text.unknown}</Td>
+                    <Td className="break-all">
+                      {r.source === 'direct' ? (
+                        m.directSource
+                      ) : r.source ? (
+                        <bdi dir="ltr">{r.source}</bdi>
+                      ) : (
+                        '—'
+                      )}
                     </Td>
                     <Td>{r.userId ? text.registered : text.guest}</Td>
                     <Td className="break-all">

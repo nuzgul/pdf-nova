@@ -120,9 +120,10 @@ The new columns are added with `ALTER TABLE … ADD COLUMN` when missing (existi
 Filters (Analytics): Today, Last 7 days, Last 30 days, custom From/To (swapped dates fixed, end capped at today, at
 most 366 days). Weekly charts: last 8 weeks (Monday start). Visitor Logs: date range, IP (prefix), country (incl.
 Unknown), user type, plan, tool, status; sortable date/IP/country/plan/page/status; 50 rows per page.
-Each log row also shows the device type and OS family ("Desktop · Windows"), derived from the User-Agent at
-record time (`deviceOf`/`osOf`; the raw User-Agent is not stored; no OS version since browsers freeze it). Rows
-logged before 2026-11-11 show Unknown.
+Each log row also shows device type, OS family and browser + major version ("Desktop", "Windows", "Chrome 141"),
+derived from the User-Agent at record time (`deviceOf`/`osOf`/`browserOf`; the raw User-Agent is not stored; no OS
+version since browsers freeze it), and "Came from" = the referring host (or Direct / unknown) on the first page of a
+visit, "—" on other pages and runs. Rows logged before these columns existed show Unknown / —.
 
 ## Limits
 

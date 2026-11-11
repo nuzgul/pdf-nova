@@ -307,7 +307,8 @@ const sections: LegalSection[] = [
           almacenamiento del navegador y no interviene ningún tercero. Cada aviso también se guarda en un
           registro de visitas con su dirección IP, el país al que corresponde (consultado en nuestro propio
           servidor en una copia de la base de datos DB-IP, por lo que la dirección no se envía a nadie), la
-          hora, el tipo de dispositivo y su sistema operativo (por ejemplo, Android o Windows), la página o
+          hora, el tipo de dispositivo, su sistema operativo y el navegador (por ejemplo, Android y Chrome),
+          el sitio del que viene en la primera página de una visita (por ejemplo, google.com), la página o
           herramienta, si la herramienta funcionó y, si ha iniciado sesión, su cuenta y su plan. Usamos este
           registro para la seguridad, para prevenir abusos y para saber de qué países vienen nuestros
           visitantes; solo nuestros Super Admins y Admins pueden verlo, y cada entrada se elimina a los 30
@@ -414,8 +415,8 @@ const sections: LegalSection[] = [
         </li>
         <li>Registros del servidor: un breve tiempo, por seguridad y para resolver problemas.</li>
         <li>
-          Registro de visitas del sitio web (dirección IP, país, tipo de dispositivo y sistema operativo,
-          página o herramienta): 30 días, y después se elimina.
+          Registro de visitas del sitio web (dirección IP, país, tipo de dispositivo, sistema operativo,
+          navegador, sitio de procedencia, página o herramienta): 30 días, y después se elimina.
         </li>
         <li>
           Estadísticas de uso del sitio web (sin direcciones IP): hasta 13 meses, y después se eliminan.

@@ -22,7 +22,7 @@ import { parsePlanId, PLAN_ORDER, type PlanId } from '@/lib/entitlements/plans';
  *   "hit a limit → opened Pricing that day" can be counted (visitor_day.pricing).
  * - Country (services/analytics/geoip.ts, local DB-IP database) is stored with each visitor-day and run.
  * - Visitor log: one row per page view / run with the full IP address, country, device type, operating system,
- *   account, plan and page or tool,
+ *   browser, referring site (first page of a visit), account, plan and page or tool,
  *   for admins with `visitors.read`. Kept LOG_RETENTION_DAYS only; the statistics above never hold an IP.
  * - Days are calendar days in REPORT_TZ. Rows older than RETENTION_DAYS are deleted.
  */
@@ -116,7 +116,7 @@ export function ensureAnalyticsSchema(db: DatabaseSync): void {
     last_at: 'INTEGER',
   });
   addColumns(db, 'tool_run', { country: 'TEXT' });
-  addColumns(db, 'visitor_log', { device: 'TEXT', os: 'TEXT' });
+  addColumns(db, 'visitor_log', { device: 'TEXT', os: 'TEXT', browser: 'TEXT', source: 'TEXT' });
 }
 
 function addColumns(db: DatabaseSync, table: string, columns: Record<string, string>) {
@@ -215,6 +215,28 @@ export const osOf = (userAgent: string) =>
                 ? 'Linux'
                 : null;
 
+/** First match wins: Edge, Opera, Samsung and in-app browsers also say "Chrome", and Chrome also says "Safari". */
+const BROWSERS: [string, RegExp][] = [
+  ['Edge', /Edg(?:e|A|iOS)?\/(\d+)/],
+  ['Opera', /(?:OPR|OPT)\/(\d+)/],
+  ['Samsung Internet', /SamsungBrowser\/(\d+)/],
+  ['Yandex', /YaBrowser\/(\d+)/],
+  ['Facebook', /FBAV\/(\d+)/],
+  ['Instagram', /Instagram (\d+)/],
+  ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/],
+  ['Chrome', /(?:Chrome|CriOS)\/(\d+)/],
+  ['Safari', /Version\/(\d+)[\d.]* (?:Mobile\/\S+ )?Safari\//],
+];
+
+/** Browser name and major version from the User-Agent ("Chrome 141"), or null. */
+export function browserOf(userAgent: string) {
+  for (const [name, re] of BROWSERS) {
+    const m = re.exec(userAgent);
+    if (m) return `${name} ${m[1]}`;
+  }
+  return null;
+}
+
 /** The beacon body, or null when it is malformed or names a tool `isTool` does not know. */
 export function parseHit(body: unknown, isTool: (slug: string) => boolean, ownHost = ''): Hit | null {
   if (!body || typeof body !== 'object') return null;
@@ -300,8 +322,9 @@ export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date
   if (hit.kind !== 'limit') {
     const logged = db
       .prepare(
-        `INSERT OR IGNORE INTO visitor_log (event, at, day, ip, country, device, os, user_id, plan, page, tool, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT OR IGNORE INTO visitor_log
+           (event, at, day, ip, country, device, os, browser, source, user_id, plan, page, tool, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         hit.kind === 'run' ? `run:${hit.id}` : hit.id && `view:${hit.id}`,
@@ -311,6 +334,8 @@ export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date
         who.country,
         deviceOf(who.userAgent),
         osOf(who.userAgent),
+        browserOf(who.userAgent),
+        hit.kind === 'view' ? hit.source : null,
         who.userId,
         who.plan,
         hit.kind === 'view' ? hit.path : null,
@@ -713,7 +738,7 @@ export function visitorLog(db: DatabaseSync, f: LogFilter) {
   ).n;
   const rows = db
     .prepare(
-      `SELECT l.id, l.at, l.ip, l.country, l.device, l.os, l.user_id AS userId, u.email, l.plan, l.page, l.tool, l.status
+      `SELECT l.id, l.at, l.ip, l.country, l.device, l.os, l.browser, l.source, l.user_id AS userId, u.email, l.plan, l.page, l.tool, l.status
        FROM visitor_log l LEFT JOIN user u ON u.id = l.user_id
        WHERE ${sql} ORDER BY ${order} ${dir}, l.id ${dir} LIMIT ? OFFSET ?`,
     )
@@ -725,6 +750,10 @@ export function visitorLog(db: DatabaseSync, f: LogFilter) {
     /** desktop / mobile / tablet, null on rows logged before 2026-11-11. */
     device: string | null;
     os: string | null;
+    /** "Chrome 141"; null on rows logged before 2026-11-11 10:00 UTC. */
+    browser: string | null;
+    /** Referring host or 'direct' on the first page of a visit; null on other pages and runs. */
+    source: string | null;
     userId: string | null;
     email: string | null;
     plan: string | null;

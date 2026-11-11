@@ -186,7 +186,11 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
   // rows from earlier runs on the same test database do not match). It is a Google address: signed-in accounts are
   // real people and are counted from data-center networks too (only guests are dropped).
   const ip = `8.8.4.${1 + Math.floor(Math.random() * 254)}`;
-  await beacon(page, { kind: 'view', id: randomUUID(), path: '/compress-pdf' }, { 'x-forwarded-for': ip });
+  await beacon(
+    page,
+    { kind: 'view', id: randomUUID(), path: '/compress-pdf', landing: true, ref: 'https://www.google.com/' },
+    { 'x-forwarded-for': ip },
+  );
 
   // A customer gets no data.
   await page.goto(BASE + '/admin/analytics');
@@ -240,7 +244,10 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
   const ipCell = page.getByRole('cell', { name: ip, exact: true });
   const logRow = page.getByRole('row').filter({ has: ipCell });
   await expect(logRow).toContainText('United States');
-  await expect(logRow).toContainText(/(Desktop|Mobile|Tablet) · (Windows|macOS|Linux|Android|iOS)/);
+  await expect(logRow).toContainText(/Desktop|Mobile|Tablet/);
+  await expect(logRow).toContainText(/Windows|macOS|Linux|Android|iOS/);
+  await expect(logRow).toContainText(/(Chrome|Edge|Firefox|Safari) \d+/);
+  await expect(logRow).toContainText('google.com');
   await expect(logRow).toContainText('Registered');
   await expect(logRow).toContainText(email);
   await expect(logRow).toContainText('Free');

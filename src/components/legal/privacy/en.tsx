@@ -278,10 +278,11 @@ const sections: LegalSection[] = [
           files: no names, contents, text, sizes or settings. No cookie or browser storage is used and no
           third party is involved. Each notice is also kept in a visitor log with your IP address, the country
           it belongs to (looked up on our own server in a copy of the DB-IP database, so the address is sent
-          to no one), the time, the type of device and its operating system (such as Android or Windows), the
-          page or tool, whether the tool worked and, if you are signed in, your account and plan. We use this
-          log for security, to prevent abuse and to see which countries our visitors come from; only our Super
-          Admins and Admins can see it, and each entry is deleted after 30 days. The statistics we keep longer
+          to no one), the time, the type of device, its operating system and browser (such as Android and
+          Chrome), the site that sent you on the first page of a visit (such as google.com), the page or tool,
+          whether the tool worked and, if you are signed in, your account and plan. We use this log for
+          security, to prevent abuse and to see which countries our visitors come from; only our Super Admins
+          and Admins can see it, and each entry is deleted after 30 days. The statistics we keep longer
           contain the country but never the address: for visitors without an account, the server turns the IP
           address and browser version into a random code that changes every day (the key is deleted at
           midnight); for signed-in users the statistic is linked to the account and its plan. If your browser
@@ -377,8 +378,8 @@ const sections: LegalSection[] = [
         <li>Rewarded-ad confirmations: as long as needed to prevent reward fraud.</li>
         <li>Server logs: a short time, for security and troubleshooting.</li>
         <li>
-          Website visitor log (IP address, country, device type and operating system, page or tool): 30 days,
-          then deleted.
+          Website visitor log (IP address, country, device type, operating system, browser, referring site,
+          page or tool): 30 days, then deleted.
         </li>
         <li>Website usage statistics (without IP addresses): up to 13 months, then deleted.</li>
         <li>Android app usage counts: up to 3 months, then deleted.</li>

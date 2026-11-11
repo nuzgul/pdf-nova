@@ -1,5 +1,14 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-11 (Paris): VISITOR LOGS — SEPARATE DEVICE / SYSTEM / BROWSER + "CAME FROM" COLUMNS
+
+Owner: "add also Browser and systeme of devise" + "also add Where visitors came from". `visitor_log` gets `browser`
+("Chrome 141", `browserOf`: Edge, Opera, Samsung Internet, Yandex, Facebook/Instagram in-app, Firefox, Chrome,
+Safari) and `source` (referring host / `direct` on the first page of a visit, from the existing beacon `ref`). The
+page shows Device | System | Browser | Came from (en/fr/ar). Privacy policy (6 languages) lists browser + referring
+site. Tests: typecheck, lint, i18n:check, units 1539, knip (old `trueSpaces` only), e2e analytics.spec desktop 2
+passed on a production build. Deploy status: see the line below this entry once deployed.
+
 ## ▶ 2026-11-11 (Paris): VISITOR LOGS SHOW DEVICE + OPERATING SYSTEM — LIVE (`3e9493c`, tag `deploy-20261111-080024`)
 
 Owner: "in Visitor Logs add also to identify the system and device". `visitor_log` gets `device` + `os` columns

@@ -306,7 +306,8 @@ const sections: LegalSection[] = [
           weder Cookies noch Browser-Speicher verwendet, und es ist kein Dritter beteiligt. Jede Meldung wird
           außerdem in einem Besucherprotokoll gespeichert, mit Ihrer IP-Adresse, dem zugehörigen Land (auf
           unserem eigenen Server in einer Kopie der DB-IP-Datenbank ermittelt, die Adresse wird also an
-          niemanden gesendet), der Uhrzeit, der Geräteart und dem Betriebssystem (z. B. Android oder Windows),
+          niemanden gesendet), der Uhrzeit, der Geräteart, dem Betriebssystem und dem Browser (z. B. Android
+          und Chrome), der Website, von der Sie kamen, auf der ersten Seite eines Besuchs (z. B. google.com),
           der Seite oder dem Tool, ob das Tool funktioniert hat und, wenn Sie angemeldet sind, Ihrem Konto und
           Tarif. Wir nutzen dieses Protokoll für die Sicherheit, zur Verhinderung von Missbrauch und um zu
           sehen, aus welchen Ländern unsere Besucher kommen; nur unsere Super Admins und Admins können es
@@ -412,8 +413,8 @@ const sections: LegalSection[] = [
         <li>Bestätigungen von Belohnungsanzeigen: so lange, wie nötig, um Belohnungsbetrug zu verhindern.</li>
         <li>Server-Protokolle: kurze Zeit, für Sicherheit und Fehlersuche.</li>
         <li>
-          Besucherprotokoll der Website (IP-Adresse, Land, Geräteart und Betriebssystem, Seite oder Tool): 30
-          Tage, danach wird es gelöscht.
+          Besucherprotokoll der Website (IP-Adresse, Land, Geräteart, Betriebssystem, Browser, verweisende
+          Website, Seite oder Tool): 30 Tage, danach wird es gelöscht.
         </li>
         <li>Website-Nutzungsstatistiken (ohne IP-Adressen): bis zu 13 Monate, danach werden sie gelöscht.</li>
         <li>Nutzungszählungen der Android-App: bis zu 3 Monate, danach werden sie gelöscht.</li>

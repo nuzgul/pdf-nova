@@ -319,8 +319,9 @@ const sections: LegalSection[] = [
           cookie ni stockage du navigateur n’est utilisé et aucun tiers n’est impliqué. Chaque notification
           est aussi conservée dans un journal des visites avec votre adresse IP, le pays auquel elle
           correspond (recherché sur notre propre serveur dans une copie de la base DB-IP : l’adresse n’est
-          donc envoyée à personne), l’heure, le type d’appareil et son système d’exploitation (Android ou
-          Windows, par exemple), la page ou l’outil, la réussite ou l’échec de l’outil et, si vous êtes
+          donc envoyée à personne), l’heure, le type d’appareil, son système d’exploitation et le navigateur
+          (Android et Chrome, par exemple), le site d’où vous venez sur la première page d’une visite
+          (google.com, par exemple), la page ou l’outil, la réussite ou l’échec de l’outil et, si vous êtes
           connecté, votre compte et votre formule. Ce journal sert à la sécurité, à la prévention des abus et
           à savoir de quels pays viennent nos visiteurs ; seuls nos Super Admins et Admins peuvent le
           consulter, et chaque entrée est supprimée au bout de 30 jours. Les statistiques conservées plus
@@ -432,8 +433,8 @@ const sections: LegalSection[] = [
         </li>
         <li>Journaux du serveur : peu de temps, pour la sécurité et le dépannage.</li>
         <li>
-          Journal des visites du site web (adresse IP, pays, type d’appareil et système d’exploitation, page
-          ou outil) : 30 jours, puis supprimé.
+          Journal des visites du site web (adresse IP, pays, type d’appareil, système d’exploitation,
+          navigateur, site de provenance, page ou outil) : 30 jours, puis supprimé.
         </li>
         <li>
           Statistiques de fréquentation du site web (sans adresse IP) : jusqu’à 13 mois, puis supprimées.

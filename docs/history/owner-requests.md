@@ -2436,3 +2436,5 @@ Done and deployed (`deploy-20261110-133756`, "Yes, deploy"): in-place glyph edit
 61-PDF corpus 45 → 61 passing; see docs/EDIT_PDF_PRECISION.md and docs/HANDOFF.md top.
 
 ## 2026-11-11 — "in Visitor Logs add also to identify the system and device that use to visit my website"
+
+## 2026-11-11 — "add also Browser and systeme of devise" + "also add Where visitors came from" (Visitor Logs)
