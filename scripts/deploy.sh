@@ -106,6 +106,13 @@ remote "sudo docker images pdf-nova-app --format '{{.CreatedAt}} {{.Tag}}' | gre
 # The code tarballs and the build cache grew the disk to 85% (watchdog alert 2026-11-08); the same code is in git.
 remote "sudo sh -c 'ls -1t /root/pdf-nova-code-before-*.tgz | tail -n +4 | xargs -r rm -f --'; sudo docker builder prune -af --filter until=24h | tail -1; df -h / | tail -1"
 
+step "Warm-up"
+# Pages are prerendered at build time without the database (tool pages have no guide links yet); the first request
+# after a deploy only starts their regeneration. Ask for every sitemap URL once so crawlers get the real page.
+curl -fsS "$SITE/sitemap.xml" | grep -o '<loc>[^<]*' | cut -c6- \
+  | xargs -P 4 -I{} curl -s -o /dev/null -D - -H 'Accept-Language: en' {} \
+  | grep -i '^x-nextjs-cache' | tr -d '\r' | sort | uniq -c || echo "Warm-up incomplete (not fatal)"
+
 git tag "deploy-$stamp" "$sha" && git push -q origin "deploy-$stamp"
 cat <<EOF
 

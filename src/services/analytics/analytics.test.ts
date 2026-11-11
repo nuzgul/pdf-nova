@@ -290,6 +290,16 @@ describe('pages, sources, languages and devices', () => {
     expect(parseHit({ kind: 'view', path: '/', ref: 'https://bing.com/x' }, isTool)).toMatchObject({
       source: null,
     });
+    // A link's own label wins over the referrer (apps send none); only a host name is ever kept.
+    const from = (src: unknown, ref = '') =>
+      (parseHit({ ...landing, ref, src }, isTool, 'pdf-nova.com') as { source: string }).source;
+    expect(from('YouTube.com')).toBe('youtube.com');
+    expect(from('www.linkedin.com', 'https://bing.com/x')).toBe('linkedin.com');
+    expect(from('spring sale <script>', 'https://bing.com/x')).toBe('bing.com');
+    expect(from('newsletter')).toBe('direct');
+    expect(from('pdf-nova.com')).toBe('direct');
+    expect(from(null)).toBe('direct');
+    expect(from('a.b/c?d=e')).toBe('direct');
     expect(deviceOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/141')).toBe('desktop');
     expect(deviceOf('Mozilla/5.0 (Linux; Android 14; Pixel 7) Chrome/141 Mobile Safari')).toBe('mobile');
     expect(deviceOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/15E148')).toBe('mobile');

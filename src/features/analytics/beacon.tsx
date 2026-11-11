@@ -77,7 +77,15 @@ export function PageViewBeacon() {
     send(
       landed
         ? { kind: 'view', id: crypto.randomUUID(), path: pathname }
-        : { kind: 'view', id: crypto.randomUUID(), path: pathname, landing: true, ref: document.referrer },
+        : {
+            kind: 'view',
+            id: crypto.randomUUID(),
+            path: pathname,
+            landing: true,
+            ref: document.referrer,
+            // Our own links are labelled with the site they are posted on: apps open links without a referrer.
+            src: new URLSearchParams(location.search).get('utm_source'),
+          },
     );
     landed = true;
   }, [pathname]);

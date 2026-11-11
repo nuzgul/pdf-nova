@@ -13,11 +13,11 @@ country release have no country ("Unknown") and no sessions.
 
 ## What is collected
 
-| Beacon (browser → `POST /api/analytics`) | When                                                                                                                                                                                                                           | Body                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| page view                                | every client-side navigation, except `/admin` pages (`PageViewBeacon` in `app/[lang]/layout.tsx`)                                                                                                                              | `{ kind: 'view', id: <random UUID>, path }` + on the first page of a visit `landing: true, ref: document.referrer` |
-| tool run                                 | a tool finishes a processing job (`useTask` success / error; on upload for PDF to Text, PDF to CSV, Read PDF Aloud)                                                                                                            | `{ kind: 'run', id: <random UUID>, tool: <registry slug>, outcome: 'ok' \| 'error' }`                              |
-| Pro limit                                | `useTask` gets a plan refusal from the API instead of a failure (`reportLimit`): `UPGRADE_REQUIRED` → `upgrade`, `PAYLOAD_TOO_LARGE` + `api.fileTooLarge` → `file-size`, `RATE_LIMITED` without `api.rateLimited` → `ai-daily` | `{ kind: 'limit', limit, tool }` (not in the visitor log)                                                          |
+| Beacon (browser → `POST /api/analytics`) | When                                                                                                                                                                                                                           | Body                                                                                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| page view                                | every client-side navigation, except `/admin` pages (`PageViewBeacon` in `app/[lang]/layout.tsx`)                                                                                                                              | `{ kind: 'view', id: <random UUID>, path }` + on the first page of a visit `landing: true, ref: document.referrer, src: <utm_source or null>` |
+| tool run                                 | a tool finishes a processing job (`useTask` success / error; on upload for PDF to Text, PDF to CSV, Read PDF Aloud)                                                                                                            | `{ kind: 'run', id: <random UUID>, tool: <registry slug>, outcome: 'ok' \| 'error' }`                                                         |
+| Pro limit                                | `useTask` gets a plan refusal from the API instead of a failure (`reportLimit`): `UPGRADE_REQUIRED` → `upgrade`, `PAYLOAD_TOO_LARGE` + `api.fileTooLarge` → `file-size`, `RATE_LIMITED` without `api.rateLimited` → `ai-daily` | `{ kind: 'limit', limit, tool }` (not in the visitor log)                                                                                     |
 
 The server (`app/api/analytics/route.ts` → `services/analytics/analytics.ts`) adds, from the request itself:
 
@@ -37,7 +37,10 @@ The server (`app/api/analytics/route.ts` → `services/analytics/analytics.ts`) 
   browser). Guests have neither.
 - **page** = a known route only (`normalizePage`: `/`, tool slugs, top-level pages, `/blog/<slug>`; deeper paths →
   `/page/…`, unknown → `(other)`; query strings and hashes dropped) + **language** from the locale prefix;
-  **source** = the referrer's host name only (`sourceOf`; our own site / none → `direct`); **device** =
+  **source** = the referrer's host name only (`sourceOf`; our own site / none → `direct`), or the host name in the
+  link's own label when there is one (`?utm_source=youtube.com`, `taggedSource`, since 2026-11-11: apps open links
+  without a referrer; only a host-shaped value is kept, anything else is ignored; `utm_medium` / `utm_campaign`
+  are not read). Our own posts use it on clickable links only (marketing project `marketing/links.py`); **device** =
   mobile / tablet / desktop from the User-Agent (`deviceOf`), once per visitor-day.
 
 Never collected: file names, contents, extracted text, sizes, page counts, options, prompts, query strings, full

@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 const noContent = () => new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 
 /**
- * POST /api/analytics → 204, body one of: { kind: 'view', id, path, landing?, ref? } |
+ * POST /api/analytics → 204, body one of: { kind: 'view', id, path, landing?, ref?, src? } |
  * { kind: 'run', id, tool, outcome: 'ok' | 'error' } | { kind: 'limit', limit, tool }.
  * Cookieless first-party analytics (services/analytics/analytics.ts, docs/ANALYTICS.md). Bots and requests with
  * Global Privacy Control / Do Not Track are dropped, and so are guests from data-center / crawler networks

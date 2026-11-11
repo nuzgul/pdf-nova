@@ -190,6 +190,15 @@ export function sourceOf(referrer: unknown, ownHost: string): string | null {
   }
 }
 
+/**
+ * The site named by a link's own label (`?utm_source=youtube.com`), for links opened from apps, which send no
+ * referrer. Only a host name is accepted, so what is stored stays "the website the visit came from".
+ */
+export const taggedSource = (tag: unknown, ownHost: string) =>
+  typeof tag === 'string' && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(tag)
+    ? sourceOf(`https://${tag}`, ownHost)
+    : null;
+
 export const deviceOf = (userAgent: string) =>
   /iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(userAgent)
     ? 'tablet'
@@ -246,7 +255,8 @@ export function parseHit(body: unknown, isTool: (slug: string) => boolean, ownHo
       kind: 'view',
       id: typeof b.id === 'string' && RUN_ID.test(b.id) ? b.id : null,
       ...normalizePage(b.path, isTool),
-      source: b.landing === true ? (sourceOf(b.ref, ownHost) ?? 'direct') : null,
+      source:
+        b.landing === true ? (taggedSource(b.src, ownHost) ?? sourceOf(b.ref, ownHost) ?? 'direct') : null,
     };
   if (
     b.kind === 'limit' &&
