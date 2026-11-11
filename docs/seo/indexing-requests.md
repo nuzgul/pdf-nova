@@ -31,6 +31,20 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 
 ## To do (in order)
 
+Editor pages first (owner rule 2026-11-11: the marketing is about the text-editing tool; these are the pages every
+post and the Product Hunt launch of 19 Nov send people to):
+
+- [ ] https://pdf-nova.com/edit-pdf
+- [ ] https://pdf-nova.com/pdf-editor
+- [ ] https://pdf-nova.com/fr/edit-pdf
+- [ ] https://pdf-nova.com/es/edit-pdf
+- [ ] https://pdf-nova.com/de/edit-pdf
+- [ ] https://pdf-nova.com/it/edit-pdf
+- [ ] https://pdf-nova.com/ar/edit-pdf
+- [ ] https://pdf-nova.com/fr/blog/edit-pdf-text-online
+
+Guides:
+
 <!-- First: sitemap pages Google last crawled while noindex (Oct); live pages are index,follow since 2026-11-07. Quota was hit on 2026-11-09. -->
 - [ ] https://pdf-nova.com/it/blog
 - [ ] https://pdf-nova.com/de/blog
