@@ -36,6 +36,12 @@ const toolPage = {
   },
   relatedTitle: 'Related PDF tools',
   guidesTitle: 'Guides for this tool',
+  /** Tutorial video under the tool (click to load). {title} is the video's own (English) title. */
+  video: {
+    title: 'Video tutorial',
+    play: 'Play the video: {title}',
+    note: 'The video loads from YouTube (youtube-nocookie.com) only when you press play.',
+  },
   faqTitle: 'Frequently asked questions',
   /** Placeholder shown instead of the tool when it cannot be used yet. */
   unavailable: {

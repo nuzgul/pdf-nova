@@ -49,7 +49,8 @@ const csp = [
   directive('connect-src', "'self' blob: data:"),
   "worker-src 'self' blob:",
   "media-src 'self' blob:",
-  directive('frame-src', "'self' blob:"),
+  // youtube-nocookie.com: tool tutorial videos, framed only after the visitor presses play (ToolVideo).
+  directive('frame-src', "'self' blob: https://www.youtube-nocookie.com"),
   "frame-ancestors 'none'",
   "base-uri 'self'",
   directive('form-action', "'self'"),

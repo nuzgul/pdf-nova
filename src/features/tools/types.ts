@@ -110,6 +110,23 @@ export interface ToolDefinition {
   stitchScreen?: string;
   /** Show on the homepage "Featured Document Utilities" grid (Stitch order). */
   featured?: number;
+  /**
+   * YouTube tutorial shown under the tool as a click-to-load poster (nothing from YouTube loads before the click),
+   * with VideoObject data on the English page (English narration). Hidden while `youtubeId` is empty: fill it and
+   * `uploadDate` once the video is public.
+   */
+  video?: {
+    youtubeId: string;
+    /** The video's own title and description, as on YouTube (English). */
+    title: string;
+    description: string;
+    /** ISO 8601, e.g. 2026-11-13T18:00:00+01:00. */
+    uploadDate: string;
+    /** ISO 8601 duration, e.g. PT1M40S. */
+    duration: string;
+    /** Poster in public/ (also the VideoObject thumbnail). */
+    poster: string;
+  };
 }
 
 export interface ToolCategory {

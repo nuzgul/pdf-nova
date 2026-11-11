@@ -29,6 +29,11 @@ const toolPage: DeepPartial<Messages['toolPage']> = {
   },
   relatedTitle: 'Outils PDF associés',
   guidesTitle: 'Guides pour cet outil',
+  video: {
+    title: 'Tutoriel vidéo',
+    play: 'Lire la vidéo : {title}',
+    note: 'La vidéo se charge depuis YouTube (youtube-nocookie.com) seulement quand vous lancez la lecture. Commentaire en anglais.',
+  },
   faqTitle: 'Questions fréquentes',
   unavailable: {
     notAvailableTitle: 'L’outil {tool} n’est pas encore disponible',

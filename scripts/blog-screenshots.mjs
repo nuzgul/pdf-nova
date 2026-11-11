@@ -6,11 +6,15 @@
 //   PLAYWRIGHT_CHROMIUM_EXECUTABLE="C:\Program Files\Google\Chrome\Application\chrome.exe" \
 //     node scripts/blog-screenshots.mjs [http://localhost:3101] [slug …]
 // "start" = the tool as it opens; "workspace" = the tool with a sample document (made here, no real data).
-import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+// Guides with `shots` load a document from blog-edit-samples.mjs (in the guide's language) and act on it first:
+// `hover` a line with Edit Text, `edit` it (retype `edit[0]` as `edit[1]`), or draw a `whiteout` over it.
+// LANGS=en,fr limits a run to some languages.
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { strToU8, zipSync } from 'fflate';
 import { chromium } from '@playwright/test';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import sharp from 'sharp';
+import { EDIT_SAMPLES } from './blog-edit-samples.mjs';
 
 const SHOTS = {
   'edit-pdf-text-online': { path: '/edit-pdf', sample: 'report' },
@@ -48,8 +52,115 @@ const SHOTS = {
   'convert-word-to-pdf': { path: '/word-to-pdf', sample: 'docx' },
   'create-fillable-pdf-form': { path: '/pdf-form-builder', sample: 'letter' },
   'annotate-highlight-pdf': { path: '/annotate-pdf', sample: 'report' },
+  'fix-typo-in-pdf-without-word': {
+    path: '/edit-pdf',
+    sample: 'contract',
+    shots: [
+      ['workspace', 'hover'],
+      ['edited', 'edit'],
+    ],
+  },
+  'change-date-amount-in-pdf-invoice': {
+    path: '/edit-pdf',
+    sample: 'invoice',
+    shots: [
+      ['workspace', 'hover'],
+      ['edited', 'edit'],
+    ],
+  },
+  'edit-pdf-cv-resume': {
+    path: '/edit-pdf',
+    sample: 'cv',
+    shots: [
+      ['workspace', 'hover'],
+      ['edited', 'edit'],
+    ],
+  },
+  'keep-original-font-when-editing-pdf': {
+    path: '/edit-pdf',
+    sample: 'menu',
+    shots: [
+      ['edited', 'edit'],
+      ['missing', 'edit', 'menuMissing'],
+    ],
+  },
+  'edit-pdf-vs-whiteout': {
+    path: '/edit-pdf',
+    sample: 'quote',
+    shots: [
+      ['whiteout', 'whiteout'],
+      ['edited', 'edit'],
+    ],
+  },
 };
-const LOCALES = ['en', 'fr', 'es', 'de', 'it', 'ar'];
+const LOCALES = process.env.LANGS?.split(',') ?? ['en', 'fr', 'es', 'de', 'it', 'ar'];
+
+/** The editor's tool button label in a language (src/i18n/messages/<locale>/workspaces/editor.ts). */
+const toolLabel = (lang, key) =>
+  new RegExp(key + ": \\{[\\s\\S]*?label: '([^']+)'").exec(
+    readFileSync(`src/i18n/messages/${lang}/workspaces/editor.ts`, 'utf8'),
+  )[1];
+const pickTool = (page, lang, key) =>
+  page
+    .getByRole('button', { name: toolLabel(lang, key), exact: true })
+    .first()
+    .click();
+/** A point of the sample page (points from the top left) on screen. */
+async function onScreen(page, { x, y, w = 0, h = 0 }) {
+  const b = await page.locator('svg[role="application"]').first().boundingBox();
+  const z = b.width / 595;
+  return { x: b.x + x * z, y: b.y + y * z, w: w * z, h: h * z };
+}
+/** Like onScreen, scrolling the editor first when the point is low on the screen (taller headers in some languages). */
+async function inView(page, spot) {
+  const p = await onScreen(page, spot);
+  if (p.y < 620) return p;
+  await page.mouse.move(640, 450);
+  await page.mouse.wheel(0, p.y - 450);
+  await page.waitForTimeout(700);
+  return onScreen(page, spot);
+}
+const ACTIONS = {
+  async hover(page, lang, doc) {
+    await pickTool(page, lang, 'editText');
+    const p = await inView(page, doc.spot(doc.edit[0]));
+    await page.mouse.move(p.x, p.y);
+    await page.waitForTimeout(800);
+  },
+  async edit(page, lang, doc) {
+    const [from, to] = doc.edit;
+    await pickTool(page, lang, 'editText');
+    const p = await inView(page, doc.spot(from));
+    await page.mouse.click(p.x, p.y);
+    await page.waitForTimeout(1500);
+    await page.evaluate((text) => {
+      const box = document.activeElement;
+      const i = box instanceof HTMLTextAreaElement ? box.value.indexOf(text) : -1;
+      if (i < 0) throw new Error(`no text box holding "${text}"`);
+      box.setSelectionRange(i, i + text.length);
+    }, from);
+    await page.keyboard.type(to, { delay: 40 });
+    await page.waitForTimeout(2000);
+    // No hover outline from the pointer, and no notice over the edited line (the page may have scrolled).
+    await page.mouse.move(5, 500);
+    if ((await onScreen(page, doc.spot(from))).y > 650) {
+      const dismiss = /dismiss: '([^']+)'/.exec(
+        readFileSync(`src/i18n/messages/${lang}/workspaces/editor.ts`, 'utf8'),
+      )[1];
+      await page.getByRole('button', { name: dismiss, exact: true }).first().click();
+    }
+    await page.waitForTimeout(500);
+  },
+  async whiteout(page, lang, doc) {
+    await pickTool(page, lang, 'whiteout');
+    const p = await inView(page, doc.spot(doc.edit[0]));
+    await page.mouse.move(p.x - p.w / 2 - 4, p.y - p.h * 0.9);
+    await page.mouse.down();
+    await page.mouse.move(p.x + p.w / 2 + 4, p.y + p.h * 0.7, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(1200);
+  },
+};
 
 const LOREM = [
   'Revenue grew steadily across all regions this quarter, driven by renewals and two new enterprise customers.',
@@ -220,7 +331,7 @@ async function newPage(lang) {
   return context.newPage();
 }
 
-async function shoot(lang, path, out, files) {
+async function shoot(lang, path, out, files, act) {
   if (existsSync(out + '.webp')) return;
   const page = await newPage(lang);
   // Without a timeout a missing input or a stuck page would wait forever.
@@ -228,6 +339,9 @@ async function shoot(lang, path, out, files) {
   await page.goto(base + path, { waitUntil: 'load' });
   await page.waitForTimeout(2500);
   if (files) {
+    // An edit sample is made only when its shot is missing.
+    const doc = typeof files === 'function' ? await files() : null;
+    if (doc) files = [doc.file];
     // Input 0 is the header's "Open a file" dialog; take the tool's first input that accepts the sample's type
     // (the signature tool also has an image input).
     const kind = { 'application/pdf': 'pdf', 'image/jpeg': 'image' }[files[0].mimeType] ?? '.docx';
@@ -235,6 +349,7 @@ async function shoot(lang, path, out, files) {
     const index = accepts.findIndex((a, i) => i > 0 && a.includes(kind));
     await page.locator('input[type=file]').nth(index).setInputFiles(files);
     await page.waitForTimeout(4000);
+    if (act) await ACTIONS[act](page, lang, doc);
   }
   await page.screenshot({ path: out + '.png' });
   await sharp(out + '.png')
@@ -249,15 +364,18 @@ for (const [slug, s] of Object.entries(SHOTS)) {
   if (only.size && !only.has(slug)) continue;
   const dir = `public/blog/${slug}`;
   mkdirSync(dir, { recursive: true });
-  const files = await SAMPLES[s.sample]();
+  const files = s.shots ? null : await SAMPLES[s.sample]();
   for (const lang of LOCALES) {
     const prefix = lang === 'en' ? '' : `/${lang}`;
     const suffix = lang === 'en' ? '' : `-${lang}`;
-    for (const [name, path, sample] of [
-      ['start', s.path],
-      ['workspace', s.workspacePath ?? s.path, files],
-    ])
-      await shoot(lang, prefix + path, `${dir}/${name}${suffix}`, sample).catch((error) => {
+    const shots = s.shots
+      ? s.shots.map(([name, act, sample = s.sample]) => [name, s.path, () => EDIT_SAMPLES[sample](lang), act])
+      : [
+          ['start', s.path],
+          ['workspace', s.workspacePath ?? s.path, files],
+        ];
+    for (const [name, path, sample, act] of shots)
+      await shoot(lang, prefix + path, `${dir}/${name}${suffix}`, sample, act).catch((error) => {
         process.exitCode = 1;
         console.error(`FAILED ${dir}/${name}${suffix}: ${error.message.split('\n')[0]}`);
       });

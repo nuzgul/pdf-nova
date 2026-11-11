@@ -106,6 +106,23 @@ export function toolJsonLd(
   };
 }
 
+/** A tool's YouTube tutorial (shown on the page); null until the video is public (no id or no upload date). */
+export function videoJsonLd(video: ToolDefinition['video']): JsonLdObject | null {
+  if (!video?.youtubeId || !video.uploadDate) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: video.title,
+    description: video.description,
+    thumbnailUrl: [absoluteUrl(video.poster)],
+    uploadDate: video.uploadDate,
+    duration: video.duration,
+    embedUrl: `https://www.youtube.com/embed/${video.youtubeId}`,
+    inLanguage: 'en',
+    publisher: { '@id': ORG_ID },
+  };
+}
+
 /** A published blog article: visible headline, description and date; the organization as author/publisher. */
 export function articleJsonLd(
   article: {

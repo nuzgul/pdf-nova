@@ -64,6 +64,16 @@ export const editTools: ToolDefinition[] = [
     accept: ACCEPT_PDF,
     stitchScreen: 'pdf_now_edit_pdf_typography_studio',
     featured: 1,
+    // Public on YouTube from 2026-11-13 18:00 Paris (MARKETING AGENT posts id 30): fill youtubeId and uploadDate then.
+    video: {
+      youtubeId: '',
+      title: 'How to Edit a PDF Online for Free (Change Text, Highlight, Sign)',
+      description:
+        'Step-by-step: edit the text of a PDF online for free with PDF NOVA. Change existing text, highlight, add a note, sign and download, right in your browser, with nothing to install.',
+      uploadDate: '',
+      duration: 'PT1M40S',
+      poster: '/videos/edit-pdf-tutorial.webp',
+    },
     seo: {
       title: 'Edit PDF Text Online — Change Words & Fonts',
       description:

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { AdSlot } from '@/features/ads/AdSlot';
+import { BLOG_ARTICLES } from '@/features/content/blog-topics';
 import { absoluteUrl } from '@/config/site';
 import { ToolHeader, ToolIdentity } from '@/features/tools/components/ToolHeader';
 import { ToolSeoContent } from '@/features/tools/components/ToolSeoContent';
@@ -16,7 +17,8 @@ import { workspaceHeightStyle } from '@/features/tools/workspace-heights';
 import { fmt } from '@/i18n/format';
 import { getLocalizedTools, getT, getWorkspaceMessages, pageLocales } from '@/i18n/server';
 import { isConversionAvailable, isToolAvailable, isToolIndexable } from '@/lib/seo/indexing';
-import { breadcrumbJsonLd, faqJsonLd, toolJsonLd } from '@/lib/seo/jsonld';
+import { breadcrumbJsonLd, faqJsonLd, toolJsonLd, videoJsonLd } from '@/lib/seo/jsonld';
+import { ToolVideo } from '@/features/tools/components/ToolVideo';
 import { contentDatabase, listArticles, pageMetadata } from '@/services/content/read';
 import { readSettings } from '@/services/admin/settings';
 
@@ -89,7 +91,10 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
     )
     .slice(0, 4);
   const category = tools.category(tool.category);
-  const guides = (await listArticles(locale)).filter((a) => a.body.includes(`](/${slug})`)).slice(0, 3);
+  // Guides about this tool (blog-topics.ts) first, all of them; other guides that link to it fill up to three.
+  const linking = (await listArticles(locale)).filter((a) => a.body.includes(`](/${slug})`));
+  const own = linking.filter((a) => BLOG_ARTICLES[a.slug]?.tool === slug);
+  const guides = [...own, ...linking.filter((a) => !own.includes(a))].slice(0, Math.max(3, own.length));
 
   return (
     <div className="tool-page">
@@ -106,6 +111,8 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
             locale,
           ),
           available ? faqJsonLd(tool.faqs, locale) : null,
+          // The narration is English: the video is described on the English page only.
+          available && locale === 'en' ? videoJsonLd(tool.video) : null,
         ]}
       />
       <ToolHeader tool={tool} category={category} available={available} />
@@ -147,6 +154,16 @@ export default async function ToolPage({ params }: PageProps<'/[lang]/[tool]'>) 
           />
         )}
       </section>
+      {available && tool.video?.youtubeId && (
+        <ToolVideo
+          youtubeId={tool.video.youtubeId}
+          title={tool.video.title}
+          poster={tool.video.poster}
+          heading={m.toolPage.video.title}
+          play={fmt(m.toolPage.video.play, { title: tool.video.title })}
+          note={m.toolPage.video.note}
+        />
+      )}
       {/* Below the workspace, never inside it; Free-plan visitors only (decided by the server at runtime). */}
       <AdSlot placement="tool-below" className="px-4 py-6" />
       <ToolSeoContent

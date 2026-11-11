@@ -48,6 +48,11 @@ const toolPage: DeepPartial<Messages['toolPage']> = {
   // Related PDF tools
   relatedTitle: 'Strumenti PDF correlati',
   guidesTitle: 'Guide per questo strumento',
+  video: {
+    title: 'Video tutorial',
+    play: 'Riproduci il video: {title}',
+    note: 'Il video si carica da YouTube (youtube-nocookie.com) solo quando premi play. Commento in inglese.',
+  },
   // Frequently asked questions
   faqTitle: 'Domande frequenti',
   unavailable: {
