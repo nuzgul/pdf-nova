@@ -1,5 +1,41 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-11 (Paris): 5 TEXT-EDITING GUIDES × 6 LANGUAGES + /edit-pdf VIDEO BLOCK — LIVE (`fce4baf`, tag `deploy-20261111-200449`)
+
+Owner rule "editing text only" → more than one page about editing PDF text (brief from the growth session):
+- **Guides** (`content/articles/<locale>/`, topic `edit`, tool `edit-pdf` in `blog-topics.ts`): `fix-typo-in-pdf-without-word`,
+  `change-date-amount-in-pdf-invoice`, `edit-pdf-cv-resume`, `keep-original-font-when-editing-pdf`, `edit-pdf-vs-whiteout`.
+  English 1,130–1,250 words, French written natively (≈1,200–1,370), es/de/it/ar by Sonnet sub-agents from the
+  i18n labels (brief in the side-session notes folder). Titles ≤ 60 with the brand suffix, descriptions 150–160.
+  Country notes in the invoice guide (FR facture rectificative/avoir + Factur-X, ES factura rectificativa, DE
+  Rechnungskorrektur + ZUGFeRD/XRechnung, IT nota di credito + SdI/FatturaPA, AR general + QR/embedded data).
+- **Screenshots**: 60 real shots of the live editor (2 per guide per language) on fictional documents in each language
+  (`scripts/blog-edit-samples.mjs`: contract with a typo, invoice, quote, CV, menu, OFL fonts embedded as subsets;
+  Arabic uses the English documents). `blog-screenshots.mjs` can now `hover`, `edit` (retype a word) and draw a
+  `whiteout`; `LANGS=en,fr` limits a run. Taken against the live site, analytics blocked.
+- **Tool pages** list every guide whose main tool they are (blog-topics.ts) — /edit-pdf now shows 6 —, other linking
+  guides fill up to 3 as before.
+- **Video block** (`ToolVideo`, registry `video` on edit-pdf): local poster, YouTube iframe (youtube-nocookie.com)
+  only after the click, CSP `frame-src` + `https://www.youtube-nocookie.com` only, VideoObject on the English page.
+  **Hidden: `video.youtubeId` and `uploadDate` are empty** — the tutorial (MARKETING AGENT post 30) goes public
+  2026-11-13 18:00. Checked on a local production build with a temporary public video id (reverted): 0 YouTube
+  requests before the click, player plays after it, 0 CSP errors.
+Tests: typecheck, lint, i18n:check (0 missing), units 1572 passed (incl. new `ToolVideo.test.ts`, articles 248),
+knip (only the 2 older exports), production build, e2e desktop seo + editor-notices + editor-practical + workspace
+29 passed. Not run: mobile e2e.
+Live (curl, 2026-11-11 ~19:2x UTC): /api/health revision fce4baf; 30/30 guide pages 200 with self-canonical, 7
+hreflang (6 + x-default), BlogPosting, og:type article, in /sitemap.xml, first image 200; /edit-pdf lists 6/6 editing
+guides in all 6 languages; CSP frame-src carries youtube-nocookie; no video block yet (by design). Published with
+articles.mjs first (30 new), then deploy.sh. Rollback image `pdf-nova-app:before-edit-guides-20261111-200449`.
+
+**When the owner says proceed (after 2026-11-13 18:00):** read the video URL
+(`python -c "from marketing import db; print(db.rows('SELECT status,url FROM posts WHERE id=30'))"` in
+`C:\claude\MARKETING AGENT`), set `video.youtubeId` + `uploadDate` (e.g. `2026-11-13T18:00:00+01:00`) in
+`src/features/tools/registry/edit.ts`, add YouTube (embedded player loads only on click) to the privacy page in 6
+languages (owner approves privacy wording), deploy, then curl /edit-pdf for `video-heading` and `VideoObject` (en only).
+Seen, not changed: the older `edit-pdf-text-online` guide (6 languages) and the edit-pdf FAQ say "run OCR first" as
+if OCR made a scan editable in the editor; the editor ignores OCR layers ("no editable text") — wording to fix.
+
 ## ▶ 2026-11-11 (Paris): SEO CRAWL FIXES — LIVE (`f0de178`, tag `deploy-20261111-144250`)
 
 Housekeeping from the 2026-11-11 crawl (GROWTH.md item 13), no redesign:
