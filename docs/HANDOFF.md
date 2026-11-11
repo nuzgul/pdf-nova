@@ -28,7 +28,10 @@ hreflang (6 + x-default), BlogPosting, og:type article, in /sitemap.xml, first i
 guides in all 6 languages; CSP frame-src carries youtube-nocookie; no video block yet (by design). Published with
 articles.mjs first (30 new), then deploy.sh. Rollback image `pdf-nova-app:before-edit-guides-20261111-200449`.
 
-**When the owner says proceed (after 2026-11-13 18:00):** read the video URL
+**Scheduled (2026-11-11, owner "Yes, schedule it"):** the one-time Claude task `pdfnova-edit-page-video` does the steps
+below on 2026-11-14 10:30 (it needs the Claude app open). The privacy sentence is owner-approved, wording in
+`docs/history/owner-requests.md` (2026-11-11, video on the edit page): do not ask again, do not reword it.
+**When the owner says proceed (after 2026-11-13 18:00), or if that task did not run:** read the video URL
 (`python -c "from marketing import db; print(db.rows('SELECT status,url FROM posts WHERE id=30'))"` in
 `C:\claude\MARKETING AGENT`), set `video.youtubeId` + `uploadDate` (e.g. `2026-11-13T18:00:00+01:00`) in
 `src/features/tools/registry/edit.ts`, add YouTube (embedded player loads only on click) to the privacy page in 6

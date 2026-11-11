@@ -2447,3 +2447,15 @@ homepage), measure real results (visits, finished tool runs, returning users), n
 anything, verify everything, keep a durable progress file, build recurring workflows.
 Done: see docs/HANDOFF.md top (labelled link sources + deploy warm-up, `deploy-20261111-140115`) and the progress
 file `C:\claude\MARKETING AGENT\docs\GROWTH.md` (baseline, strategy, work list, owner-only items).
+
+## 2026-11-11 — video on the edit page: "Yes, schedule it" + privacy wording approved
+
+Asked whether to add the tutorial video to /edit-pdf on 14 November once it is public on YouTube: "Yes, schedule it".
+Asked to approve this sentence for the privacy page (6 languages): "Approve".
+
+> Tutorial video (YouTube). The Edit PDF page can show a tutorial video hosted on YouTube. Nothing is loaded from
+> YouTube until you click the video. When you click it, the player loads from youtube-nocookie.com, YouTube's
+> privacy-enhanced mode: Google then receives your IP address and information about your browser, and may store data
+> on your device to play the video, under Google's own privacy policy.
+
+Done by the scheduled task `pdfnova-edit-page-video` (2026-11-14 10:30); result in docs/HANDOFF.md.
