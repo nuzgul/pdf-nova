@@ -43,6 +43,19 @@ post and the Product Hunt launch of 19 Nov send people to):
 - [ ] https://pdf-nova.com/ar/edit-pdf
 - [ ] https://pdf-nova.com/fr/blog/edit-pdf-text-online
 
+Text-editing guides (added 2026-11-11, English and French first; the other languages are in the sitemap):
+
+- [ ] https://pdf-nova.com/fr/blog/fix-typo-in-pdf-without-word
+- [ ] https://pdf-nova.com/blog/fix-typo-in-pdf-without-word
+- [ ] https://pdf-nova.com/fr/blog/change-date-amount-in-pdf-invoice
+- [ ] https://pdf-nova.com/blog/change-date-amount-in-pdf-invoice
+- [ ] https://pdf-nova.com/fr/blog/edit-pdf-vs-whiteout
+- [ ] https://pdf-nova.com/blog/edit-pdf-vs-whiteout
+- [ ] https://pdf-nova.com/fr/blog/edit-pdf-cv-resume
+- [ ] https://pdf-nova.com/blog/edit-pdf-cv-resume
+- [ ] https://pdf-nova.com/fr/blog/keep-original-font-when-editing-pdf
+- [ ] https://pdf-nova.com/blog/keep-original-font-when-editing-pdf
+
 Guides:
 
 <!-- First: sitemap pages Google last crawled while noindex (Oct); live pages are index,follow since 2026-11-07. Quota was hit on 2026-11-09. -->
