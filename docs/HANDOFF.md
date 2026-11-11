@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-11 (Paris): VISITOR LOGS SHOW DEVICE + OPERATING SYSTEM (committed, NOT deployed)
+## ▶ 2026-11-11 (Paris): VISITOR LOGS SHOW DEVICE + OPERATING SYSTEM — LIVE (`3e9493c`, tag `deploy-20261111-080024`)
 
 Owner: "in Visitor Logs add also to identify the system and device". `visitor_log` gets `device` + `os` columns
 (added on start by `addColumns`), filled from the User-Agent at record time (`deviceOf`, new `osOf`: Windows, macOS,
@@ -9,7 +9,12 @@ column (en/fr/ar). Older rows show Unknown. Privacy policy (6 languages) now lis
 legal "Last updated" → 2026-11-11. Tests: typecheck, lint, i18n:check, units 1539 passed, knip (only old
 `trueSpaces`), e2e analytics.spec (desktop) 2 passed on a production build.
 
-**When the owner says proceed:** deploy (`bash scripts/deploy.sh visitor-device-os`) if he approves.
+Live 2026-11-11 08:0x UTC (owner "Yes, deploy"): `/api/health` revision 3e9493c, deploy live checks 200, /privacy
+shows the new wording; live `visitor_log` query on device/os ran without error (columns present, no new rows yet).
+Rollback image `pdf-nova-app:before-visitor-device-os-20261111-080024`. Not checked: the admin page itself (needs the
+owner's admin login + 2FA).
+
+**When the owner says proceed:** owner opens Admin → Visitor Logs and checks the Device / system column on new visits.
 
 ## ▶ 2026-11-10 (Paris): EDIT TEXT — IN-PLACE GLYPH EDITS + 61-PDF PIXEL CORPUS — LIVE (`4d4f2f3`, tag `deploy-20261110-133756`)
 
