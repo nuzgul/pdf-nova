@@ -45,7 +45,7 @@ Modificare le parole esistenti è solo una parte del lavoro. Lo stesso editor ha
 - **Oscura** apre le impostazioni di oscuramento permanente, per quando qualcosa deve essere rimosso definitivamente.
 - **Evidenzia**, **Commento**, **Disegna**, **Immagine**, **Link** e **Firma** permettono di annotare o completare una pagina senza uscire dall’editor.
 
-Se vuoi solo rivedere o commentare un documento, la guida per [firmare un PDF senza stamparlo](/blog/sign-pdf-without-printing) descrive il procedimento di firma.
+Se vuoi solo rivedere o commentare un documento, la guida per [firmare un PDF senza stamparlo](/blog/sign-pdf-without-printing) descrive il procedimento di firma. Lo stesso editor si apre anche come [Editor PDF](/pdf-editor), con **Seleziona e sposta** attivo al posto di **Modifica testo**: un punto di partenza migliore quando devi soprattutto aggiungere testo, immagini o forme anziché cambiare parole.
 
 ## Il vecchio testo è davvero sparito?
 

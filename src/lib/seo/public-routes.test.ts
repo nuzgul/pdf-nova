@@ -39,7 +39,6 @@ describe('deployment sitemap and metadata', () => {
       '/contact',
       '/privacy',
       '/terms',
-      '/delete-account',
       ...TOOLS.filter((t) => t.status === 'live').map((t) => `/${t.slug}`),
     ]);
     expect(new Set(paths).size).toBe(paths.length);
@@ -72,6 +71,19 @@ describe('deployment sitemap and metadata', () => {
     expect(
       buildMetadata({ title: 'Files', description: 'Tab files.', path: '/files', noindex: true }).robots,
     ).toMatchObject({ index: false, follow: true });
+    // Social image: the 1200×630 card unless the page brings its own image and says how large it is.
+    const og = (input: object) =>
+      buildMetadata({ title: 'Guide', description: 'How to.', path: '/blog/guide', ...input }).openGraph;
+    expect(og({})).toMatchObject({ type: 'website', images: [{ width: 1200, height: 630 }] });
+    expect(
+      og({ type: 'article', image: '/blog/guide/workspace.webp', imageSize: { width: 1280, height: 800 } }),
+    ).toMatchObject({
+      type: 'article',
+      images: [{ url: '/blog/guide/workspace.webp', width: 1280, height: 800 }],
+    });
+    expect(og({ image: '/uploaded.png', imageSize: null })?.images).toEqual([
+      { url: '/uploaded.png', alt: 'Guide' },
+    ]);
   }, 30_000); // loads every published locale's tool dictionaries
 
   it.each([

@@ -43,6 +43,8 @@ Pour l’accessibilité, le format compte moins que la façon dont le document a
 - **Je veux le fichier le plus léger.** Aucun des deux formats ne le garantit. Pour un PDF, [Compresser un PDF](/compress-pdf) peut aider. Le fichier Word peut être volumineux s’il contient de grosses images.
 - **Je dois conserver une trace qui ne peut pas changer.** Utilisez le PDF, et le PDF/A si le destinataire l’exige.
 
+![PDF en Word avec un PDF d’exemple chargé](/blog/convert-pdf-to-word-keep-layout/workspace-fr.webp "L’espace de travail PDF en Word avec un document chargé")
+
 ## Gardez les deux
 
 Une habitude qui évite la plupart des ennuis : gardez le fichier Word comme source et considérez chaque PDF comme un export. Si vous recevez un PDF sans source derrière, vous pouvez quand même récupérer une version modifiable, mais attendez-vous à retoucher le résultat.

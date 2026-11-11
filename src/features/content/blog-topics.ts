@@ -76,6 +76,11 @@ export function readingMinutes(body: string): number {
   return Math.max(1, Math.round(words / WPM));
 }
 
+/** Pixel size of a repo screenshot (scripts/blog-screenshots.mjs, checked in articles.test.ts); null for other images. */
+export function imageSize(src: string | undefined): { width: number; height: number } | null {
+  return smallImage(src) ? { width: 1280, height: 800 } : null;
+}
+
 /** The small (640 px) copy of a repo screenshot, made by scripts/blog-images.mjs; null for other images. */
 export function smallImage(src: string | undefined): string | null {
   return src && /^\/blog\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(src)

@@ -214,7 +214,7 @@ const tools: ToolDictionary['tools'] = {
     seo: {
       // Translate PDF — AI Document Translation
       title: 'Traduire un PDF — Traduction de documents par IA',
-      // Translate the text of a PDF into 45 languages with AI. Review the original and the translation side by side, page by page, and download it as a Word document or text.
+      // Translate the text of a PDF into 45 languages with AI. Review the original and the translation side by side, page by page, and download it as Word or text.
       description:
         'Traduisez le texte d’un PDF dans 45 langues avec l’IA. Comparez original et traduction côte à côte, page par page, et téléchargez-la en Word ou en texte.',
       // Translate a PDF

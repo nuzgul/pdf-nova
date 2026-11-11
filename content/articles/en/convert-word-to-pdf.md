@@ -85,4 +85,4 @@ Fonts that are available on the server are embedded in the PDF. Fonts that are n
 
 ### Can I convert Excel or PowerPoint the same way?
 
-PDF NOVA has separate tools for those formats. This guide covers Word documents only.
+PDF NOVA has separate tools for those formats: [Excel to PDF](/excel-to-pdf) and [PowerPoint to PDF](/powerpoint-to-pdf), and [HTML to PDF](/html-to-pdf) for an HTML file. Like Word to PDF, they send the file to PDF NOVA's conversion server. This guide covers Word documents only.

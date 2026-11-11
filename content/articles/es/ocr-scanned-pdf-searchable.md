@@ -55,7 +55,7 @@ Si ve el mensaje de que no se ha podido reconocer ningún texto, compruebe el id
 
 ## Qué obtiene y cuánto pesa el archivo
 
-El PDF buscable conserva cada página exactamente como se veía y añade una capa de texto invisible colocada sobre las palabras. Las imágenes de las páginas no se recodifican, por lo que el archivo solo crece un poco: la capa de texto ocupa unos pocos kilobytes por página. También puede copiar todo el texto reconocido o descargarlo como un archivo .txt con un marcador de página entre páginas.
+El PDF buscable conserva cada página exactamente como se veía y añade una capa de texto invisible colocada sobre las palabras. Las imágenes de las páginas no se recodifican, por lo que el archivo solo crece un poco: la capa de texto ocupa unos pocos kilobytes por página. También puede copiar todo el texto reconocido o descargarlo como un archivo .txt con un marcador de página entre páginas. Y como las páginas contienen ahora texto real, [Leer PDF en voz alta](/read-pdf-aloud) puede leerle el documento con las voces de su navegador.
 
 El OCR no hace editable un escaneo en el sentido habitual. Las palabras pasan a ser buscables, pero la página visible sigue siendo una imagen. Si necesita cambiar el propio texto, convierta el resultado a Word (consulte cómo [convertir un PDF a Word](/blog/convert-pdf-to-word-keep-layout)) o use [Editar texto de PDF](/blog/edit-pdf-text-online) en documentos que contengan texto real. Si el archivo es simplemente demasiado grande, [comprímalo](/blog/compress-pdf-without-losing-quality). Para cortar antes un escaneo largo en partes, consulte cómo [dividir un PDF](/blog/split-pdf-extract-pages).
 

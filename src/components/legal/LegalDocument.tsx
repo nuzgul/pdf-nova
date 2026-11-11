@@ -63,10 +63,14 @@ const LABELS: Record<Locale, { updated: string; contents: string; english: strin
   },
 };
 
-export async function legalMetadata(docs: Record<Locale, LegalDoc>, path: string): Promise<Metadata> {
+export async function legalMetadata(
+  docs: Record<Locale, LegalDoc>,
+  path: string,
+  noindex = false,
+): Promise<Metadata> {
   const { locale } = await getT();
   const { title, description } = docs[locale];
-  return buildMetadata({ title, description, path, locale });
+  return buildMetadata({ title, description, path, locale, noindex });
 }
 
 /**

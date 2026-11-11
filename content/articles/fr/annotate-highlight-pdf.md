@@ -30,7 +30,7 @@ Une fois le PDF chargé, la page apparaît au milieu, avec la liste des pages à
 - **Rectangle**, **Ellipse**, **Ligne** et **Flèche.** Des formes pour encadrer un tableau, pointer un chiffre ou barrer quelque chose.
 - **Sélectionner et déplacer.** Cliquez sur un objet pour le sélectionner, faites-le glisser pour le déplacer ou le redimensionner. Après une sélection, vous pouvez le **Dupliquer** ou le **Supprimer**, et **Annuler** et **Rétablir** parcourent vos modifications.
 
-Pour les autres outils du même éditeur, comme le remplacement de texte ou l’ajout d’une signature, voir [modifier le texte d’un PDF](/blog/edit-pdf-text-online) et [signer un PDF sans l’imprimer](/blog/sign-pdf-without-printing).
+Pour les autres outils du même éditeur, comme le remplacement de texte ou l’ajout d’une signature, voir [modifier le texte d’un PDF](/blog/edit-pdf-text-online) et [signer un PDF sans l’imprimer](/blog/sign-pdf-without-printing). Tous ces outils, ainsi que les outils d’annotation ci-dessus, sont réunis dans l’[Éditeur PDF](/pdf-editor).
 
 ## Annotations réelles ou aplaties ?
 

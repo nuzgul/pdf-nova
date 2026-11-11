@@ -45,7 +45,7 @@ Editing existing words is only one part of the job. The same editor has other to
 - **Redact** opens the permanent redaction settings, for when something must be removed for good.
 - **Highlight**, **Comment**, **Draw**, **Image**, **Link** and **Signature** let you mark up or complete a page without leaving the editor.
 
-If you only want to review or comment on a document, see the guide on [signing a PDF without printing](/blog/sign-pdf-without-printing) for the signature workflow.
+If you only want to review or comment on a document, see the guide on [signing a PDF without printing](/blog/sign-pdf-without-printing) for the signature workflow. The same editor also opens as the [PDF Editor](/pdf-editor), with **Select & Move** active instead of **Edit Text**: a better starting point when the job is mostly adding text, images or shapes rather than changing words.
 
 ## Is the old text really gone?
 

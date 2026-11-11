@@ -58,7 +58,7 @@ const tools: Record<string, ToolText> = {
     seo: {
       title: 'Edit PDF Text Online — Change Words & Fonts',
       description:
-        'Fix typos, update dates, names and prices in a PDF. Click text to edit the whole paragraph, drag it to move it, add new text, and adjust font, size and colour. Runs in your browser.',
+        'Fix typos and update dates, names and prices in a PDF. Edit a whole paragraph, move it, add new text and adjust font, size and colour. Runs in your browser.',
       h1: 'Edit PDF Text',
       intro:
         'Correct a typo, update a price or change a name. Click any text to edit its whole paragraph, or drag it somewhere else — the editor keeps the original size, colour and line breaks and uses the closest available font.',

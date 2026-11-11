@@ -30,7 +30,7 @@ Quando un PDF è caricato, la pagina compare al centro con l'elenco delle pagine
 - **Rettangolo**, **Ellisse**, **Linea** e **Freccia.** Forme per incorniciare una tabella, indicare un numero o barrare qualcosa.
 - **Seleziona e sposta.** Clicca un oggetto per selezionarlo, trascinalo per spostarlo o cambiarne la dimensione. Dopo una selezione puoi **Duplicare** o **Eliminare** l'oggetto, e **Annulla** e **Ripristina** scorrono le tue modifiche.
 
-Per gli altri strumenti dello stesso editor, come sostituire il testo o aggiungere una firma, vedi [come modificare il testo di un PDF](/blog/edit-pdf-text-online) e [firmare un PDF senza stampare](/blog/sign-pdf-without-printing).
+Per gli altri strumenti dello stesso editor, come sostituire il testo o aggiungere una firma, vedi [come modificare il testo di un PDF](/blog/edit-pdf-text-online) e [firmare un PDF senza stampare](/blog/sign-pdf-without-printing). Tutti questi strumenti, insieme a quelli di annotazione visti sopra, sono riuniti nell’[Editor PDF](/pdf-editor).
 
 ## Le annotazioni sono vere annotazioni o appiattite?
 

@@ -86,6 +86,8 @@ export async function pageMetadata(input: PageMetadataInput): Promise<Metadata> 
     title: seo?.title ?? input.title,
     description: seo?.description ?? input.description,
     image: seo?.image ? absoluteUrl(seo.image) : input.image,
+    // An image chosen in Admin → Content & SEO has no known size.
+    imageSize: seo?.image ? null : input.imageSize,
     noindex: Boolean(input.noindex || seo?.noindex),
     locales: (input.locales ?? READY).filter((l) => !noindexIn.has(l)),
   });

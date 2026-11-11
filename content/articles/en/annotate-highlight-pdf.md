@@ -30,7 +30,7 @@ Once a PDF is loaded, the page appears in the middle with a page list on the lef
 - **Rectangle**, **Ellipse**, **Line** and **Arrow.** Shapes for framing a table, pointing at a number or crossing something out.
 - **Select & Move.** Click an object to select it, drag it to move it or change its size. After a selection you can **Duplicate** or **Delete** it, and **Undo** and **Redo** step through your changes.
 
-For the other tools in the same editor, such as replacing text or adding a signature, see [editing text in a PDF](/blog/edit-pdf-text-online) and [signing a PDF without printing](/blog/sign-pdf-without-printing).
+For the other tools in the same editor, such as replacing text or adding a signature, see [editing text in a PDF](/blog/edit-pdf-text-online) and [signing a PDF without printing](/blog/sign-pdf-without-printing). All of them, together with the annotation tools above, are in the [PDF Editor](/pdf-editor).
 
 ## Are annotations real annotations or flattened?
 

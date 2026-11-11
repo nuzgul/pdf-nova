@@ -14,6 +14,8 @@ PDF NOVA ha due strumenti per questo: [Riassumi PDF](/summarize-pdf), che produc
 
 Funzionano bene insieme: riassumi prima per orientarti, poi fai domande di approfondimento sulle parti che contano.
 
+Il piano Pro comprende altri tre strumenti di IA per esigenze affini: [Chiedi su più PDF](/ask-multiple-pdfs) pone la stessa domanda a più documenti insieme, [Guida di studio IA](/pdf-study-guide) ricava da un documento concetti chiave, definizioni e domande di ripasso, e [Traduci PDF](/translate-pdf) traduce il testo e lo mostra accanto all’originale.
+
 ## Passo dopo passo: riassumere un PDF
 
 1. Apri [Riassumi PDF](/summarize-pdf). La pagina si apre con un pulsante **Scegli un PDF**.

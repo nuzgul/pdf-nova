@@ -6,16 +6,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 loadEnvConfig(process.cwd(), false);
 
 const BOT = 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)';
-const PUBLIC_PAGES = [
-  '/',
-  '/tools',
-  '/pricing',
-  '/about',
-  '/contact',
-  '/privacy',
-  '/terms',
-  '/delete-account',
-];
+const PUBLIC_PAGES = ['/', '/tools', '/pricing', '/about', '/contact', '/privacy', '/terms'];
 const PRIVATE_PAGES = [
   '/dashboard',
   '/files',
@@ -24,6 +15,8 @@ const PRIVATE_PAGES = [
   '/sign-in',
   '/sign-up',
   '/forgot-password',
+  // Public, but account housekeeping rather than a search landing page.
+  '/delete-account',
 ];
 const LIVE_TOOLS = ['/merge-pdf', '/split-pdf', '/compress-pdf', '/pdf-to-word'];
 

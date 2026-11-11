@@ -1036,7 +1036,7 @@ const tools: ToolDictionary['tools'] = {
     seo: {
       // OCR PDF — Recognise Text in Scans & Images
       title: 'OCR PDF – Text in Scans & Bildern erkennen',
-      // Free OCR in your browser: recognise text in scanned PDFs and photos in English, French, Arabic, Spanish, German and Italian. Get a searchable PDF or plain text — no upload.
+      // Free OCR in your browser: recognise text in scans and photos in English, French, Arabic, Spanish, German and Italian. Get a searchable PDF or text — no upload.
       description:
         'Gratis-OCR im Browser: Scans und Fotos auf Englisch, Französisch, Arabisch, Spanisch, Deutsch, Italienisch erkennen. Durchsuchbares PDF oder Text, ohne Upload.',
       // OCR PDF — Recognise Text in Scans

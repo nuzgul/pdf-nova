@@ -85,4 +85,4 @@ Las fuentes disponibles en el servidor se incrustan en el PDF. Las que no están
 
 ### ¿Puedo convertir Excel o PowerPoint de la misma forma?
 
-PDF NOVA tiene herramientas distintas para esos formatos. Esta guía cubre solo documentos de Word.
+PDF NOVA tiene herramientas distintas para esos formatos: [Excel a PDF](/excel-to-pdf) y [PowerPoint a PDF](/powerpoint-to-pdf), además de [HTML a PDF](/html-to-pdf) para un archivo HTML. Al igual que Word a PDF, envían el archivo al servidor de conversión de PDF NOVA. Esta guía cubre solo documentos de Word.

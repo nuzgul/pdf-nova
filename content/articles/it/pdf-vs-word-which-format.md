@@ -43,6 +43,8 @@ Quanto all'accessibilità, il formato conta meno di come è stato realizzato il 
 - **Voglio il file più piccolo.** Nessuno dei due formati lo garantisce. Per un PDF può aiutare [Comprimi PDF](/compress-pdf). Il file Word può essere grande se contiene immagini pesanti.
 - **Devo conservare un documento che non può cambiare.** Usa il PDF, e il PDF/A se il destinatario lo richiede.
 
+![PDF in Word con un PDF di esempio caricato](/blog/convert-pdf-to-word-keep-layout/workspace-it.webp "L’area di lavoro di PDF in Word con un documento caricato")
+
 ## Tienili entrambi
 
 Un'abitudine che elimina la maggior parte dei problemi: conserva il file Word come sorgente e tratta ogni PDF come un'esportazione. Se ricevi un PDF senza una sorgente alle spalle, puoi comunque recuperare una versione modificabile, ma metti in conto di ripulire il risultato.

@@ -694,7 +694,7 @@ const tools: Record<string, ToolText> = {
     seo: {
       title: 'OCR PDF — Recognise Text in Scans & Images',
       description:
-        'Free OCR in your browser: recognise text in scanned PDFs and photos in English, French, Arabic, Spanish, German and Italian. Get a searchable PDF or plain text — no upload.',
+        'Free OCR in your browser: recognise text in scans and photos in English, French, Arabic, Spanish, German and Italian. Get a searchable PDF or text — no upload.',
       h1: 'OCR PDF — Recognise Text in Scans',
       intro:
         'Scanned documents are just pictures of text. OCR (optical character recognition) reads the words and adds an invisible text layer, so you can search, select and copy text — or export it as plain text. Recognition runs on your device.',

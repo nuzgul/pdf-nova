@@ -30,7 +30,7 @@ Ist ein PDF geladen, erscheint die Seite in der Mitte, links eine Seitenliste un
 - **Rechteck**, **Ellipse**, **Linie** und **Pfeil.** Formen, um eine Tabelle zu umrahmen, auf eine Zahl zu zeigen oder etwas durchzustreichen.
 - **Auswählen & verschieben.** Klicken Sie auf ein Objekt, um es auszuwählen, ziehen Sie es zum Verschieben oder ändern Sie seine Größe. Nach einer Auswahl können Sie es **Duplizieren** oder **Löschen**, und mit **Rückgängig** und **Wiederholen** gehen Sie Ihre Änderungen schrittweise durch.
 
-Zu den anderen Werkzeugen im selben Editor, etwa Text ersetzen oder eine Unterschrift hinzufügen, siehe [Text in einem PDF bearbeiten](/blog/edit-pdf-text-online) und [PDF signieren ohne Ausdrucken](/blog/sign-pdf-without-printing).
+Zu den anderen Werkzeugen im selben Editor, etwa Text ersetzen oder eine Unterschrift hinzufügen, siehe [Text in einem PDF bearbeiten](/blog/edit-pdf-text-online) und [PDF signieren ohne Ausdrucken](/blog/sign-pdf-without-printing). Alle diese Werkzeuge finden Sie zusammen mit den Anmerkungswerkzeugen oben im [PDF-Editor](/pdf-editor).
 
 ## Echte Anmerkungen oder eingebrannt?
 

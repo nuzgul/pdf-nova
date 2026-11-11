@@ -43,6 +43,8 @@ On accessibility, the format is less important than how the document was made. A
 - **I want the smallest file.** Neither format guarantees it. For a PDF, [Compress PDF](/compress-pdf) can help. The Word file can be large if it contains big pictures.
 - **I need to keep a record that cannot change.** Use PDF, and PDF/A if the recipient requires it.
 
+![PDF to Word with a sample PDF loaded](/blog/convert-pdf-to-word-keep-layout/workspace.webp "The PDF to Word workspace with a document loaded")
+
 ## Keep both
 
 A habit that removes most trouble: keep the Word file as your source, and treat each PDF as an export. If you receive a PDF with no source behind it, you can still recover an editable version, but expect to tidy the result.

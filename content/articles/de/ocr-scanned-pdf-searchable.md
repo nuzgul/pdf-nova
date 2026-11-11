@@ -55,7 +55,7 @@ Sehen Sie die Meldung, dass kein Text erkannt werden konnte, prüfen Sie die Spr
 
 ## Was Sie bekommen und wie groß die Datei wird
 
-Das durchsuchbare PDF behält jede Seite genau so, wie sie aussah, und ergänzt eine unsichtbare Textebene, die über den Wörtern liegt. Die Seitenbilder werden nicht neu kodiert, daher wächst die Datei nur geringfügig: Die Textebene umfasst wenige Kilobyte pro Seite. Sie können auch den gesamten erkannten Text kopieren oder als .txt-Datei mit einer Seitenmarke zwischen den Seiten herunterladen.
+Das durchsuchbare PDF behält jede Seite genau so, wie sie aussah, und ergänzt eine unsichtbare Textebene, die über den Wörtern liegt. Die Seitenbilder werden nicht neu kodiert, daher wächst die Datei nur geringfügig: Die Textebene umfasst wenige Kilobyte pro Seite. Sie können auch den gesamten erkannten Text kopieren oder als .txt-Datei mit einer Seitenmarke zwischen den Seiten herunterladen. Und weil die Seiten nun echten Text enthalten, kann [PDF vorlesen](/read-pdf-aloud) Ihnen das Dokument mit den Stimmen Ihres Browsers vorlesen.
 
 OCR macht einen Scan nicht im üblichen Sinn bearbeitbar. Die Wörter werden durchsuchbar, doch die sichtbare Seite bleibt ein Bild. Wenn Sie den Text selbst ändern müssen, wandeln Sie das Ergebnis in Word um (siehe [PDF in Word umwandeln](/blog/convert-pdf-to-word-keep-layout)) oder nutzen Sie [PDF bearbeiten](/blog/edit-pdf-text-online) bei Dokumenten mit echtem Text. Ist die Datei einfach zu groß, [komprimieren Sie sie](/blog/compress-pdf-without-losing-quality). Um einen langen Scan zuerst in Teile zu zerlegen, lesen Sie [PDF teilen](/blog/split-pdf-extract-pages).
 

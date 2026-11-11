@@ -14,6 +14,8 @@ PDF NOVA has two tools for this: [Summarize PDF](/summarize-pdf), which produces
 
 They combine well: summarize first to get oriented, then ask follow-up questions about the parts that matter.
 
+The Pro plan includes three more AI tools for related jobs: [Ask Across PDFs](/ask-multiple-pdfs) puts one question to several documents at once, [AI Study Guide](/pdf-study-guide) turns a document into key concepts, definitions and review questions, and [Translate PDF](/translate-pdf) translates the text and shows it next to the original.
+
 ## Step by step: summarize a PDF
 
 1. Open [Summarize PDF](/summarize-pdf). The page opens with a **Choose a PDF** button.

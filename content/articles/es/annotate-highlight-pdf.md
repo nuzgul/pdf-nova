@@ -30,7 +30,7 @@ Cuando hay un PDF cargado, la página aparece en el centro con una lista de pág
 - **Rectángulo**, **Elipse**, **Línea** y **Flecha.** Formas para enmarcar una tabla, señalar un número o tachar algo.
 - **Seleccionar y mover.** Haga clic en un objeto para seleccionarlo, arrástrelo para moverlo o cambie su tamaño. Tras una selección puede **Duplicar** o **Eliminar** el objeto, y **Deshacer** y **Rehacer** recorren sus cambios.
 
-Para las demás herramientas del mismo editor, como reemplazar texto o añadir una firma, consulte [editar texto en un PDF](/blog/edit-pdf-text-online) y [firmar un PDF sin imprimir](/blog/sign-pdf-without-printing).
+Para las demás herramientas del mismo editor, como reemplazar texto o añadir una firma, consulte [editar texto en un PDF](/blog/edit-pdf-text-online) y [firmar un PDF sin imprimir](/blog/sign-pdf-without-printing). Todas ellas, junto con las herramientas de anotación anteriores, están reunidas en el [Editor de PDF](/pdf-editor).
 
 ## ¿Las anotaciones son anotaciones reales o están aplanadas?
 

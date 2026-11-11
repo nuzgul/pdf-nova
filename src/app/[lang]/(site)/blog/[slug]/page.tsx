@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from '@/i18n/Link';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ArticleCard, formatArticleDate } from '@/features/content/ArticleCard';
-import { articleTopic, readingMinutes } from '@/features/content/blog-topics';
+import { articleTopic, imageSize, readingMinutes } from '@/features/content/blog-topics';
 import { Markdown } from '@/features/content/Markdown';
 import { getTool } from '@/features/tools/registry';
 import { fmt } from '@/i18n/format';
@@ -41,6 +41,8 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/blog/[slug
     // hreflang only between the languages this article is published in.
     locales: await articleLocales(article.slug),
     image: article.image,
+    imageSize: imageSize(article.image),
+    type: 'article',
   });
 }
 

@@ -85,4 +85,4 @@ Schriften, die auf dem Server verfügbar sind, werden im PDF eingebettet. Nicht 
 
 ### Kann ich Excel oder PowerPoint genauso umwandeln?
 
-PDF NOVA hat für diese Formate eigene Werkzeuge. Diese Anleitung behandelt nur Word-Dokumente.
+PDF NOVA hat für diese Formate eigene Werkzeuge: [Excel in PDF](/excel-to-pdf) und [PowerPoint in PDF](/powerpoint-to-pdf) sowie [HTML in PDF](/html-to-pdf) für eine HTML-Datei. Wie Word in PDF senden sie die Datei an den Konvertierungsserver von PDF NOVA. Diese Anleitung behandelt nur Word-Dokumente.

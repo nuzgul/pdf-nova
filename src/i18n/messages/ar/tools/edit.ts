@@ -83,7 +83,7 @@ const tools: ToolDictionary['tools'] = {
     seo: {
       // Edit PDF Text Online — Change Words & Fonts
       title: 'تحرير نص PDF عبر الإنترنت — غيّر الكلمات والخطوط',
-      // Fix typos, update dates, names and prices in a PDF. Click text to edit the whole paragraph, drag it to move it, add new text, and adjust font, size and colour. Runs in your browser.
+      // Fix typos and update dates, names and prices in a PDF. Edit a whole paragraph, move it, add new text and adjust font, size and colour. Runs in your browser.
       description:
         'صحّح الأخطاء وحدّث التواريخ والأسماء والأسعار في PDF. انقر على النص لتحرير فقرته كاملة، واسحبه لنقله، وأضف نصًا، واضبط الخط والحجم واللون. يعمل في متصفحك.',
       // Edit PDF Text

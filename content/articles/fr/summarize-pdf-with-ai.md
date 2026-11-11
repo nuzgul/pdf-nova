@@ -14,6 +14,8 @@ PDF NOVA propose deux outils pour cela : [Résumer un PDF](/summarize-pdf), qui 
 
 Les deux se combinent bien : résumez d’abord pour vous repérer, puis posez des questions complémentaires sur les parties qui comptent.
 
+L’offre Pro comprend trois autres outils d’IA pour des besoins voisins : [Interroger plusieurs PDF](/ask-multiple-pdfs) pose une même question à plusieurs documents à la fois, [Guide d’étude IA](/pdf-study-guide) tire d’un document les notions clés, des définitions et des questions de révision, et [Traduire un PDF](/translate-pdf) traduit le texte et l’affiche à côté de l’original.
+
 ## Pas à pas : résumer un PDF
 
 1. Ouvrez [Résumer un PDF](/summarize-pdf). La page s’ouvre sur un bouton **Choisir un PDF**.

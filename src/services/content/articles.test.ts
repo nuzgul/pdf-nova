@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BLOG_ARTICLES, smallImage } from '@/features/content/blog-topics';
+import sharp from 'sharp';
+import { BLOG_ARTICLES, imageSize, smallImage } from '@/features/content/blog-topics';
 import { TOOLS } from '@/features/tools/registry';
 import { loadArticles } from '../../../scripts/articles.mjs';
 import { validateContent } from './model';
@@ -38,7 +39,7 @@ describe('blog guides', () => {
   });
 
   for (const { locale, slug, data } of articles) {
-    it(`${locale}/${slug}`, () => {
+    it(`${locale}/${slug}`, async () => {
       expect(slug).toMatch(/^[a-z0-9-]{1,80}$/);
       const { data: valid, warnings } = validateContent('article', data);
       expect(valid).toEqual(data);
@@ -56,6 +57,11 @@ describe('blog guides', () => {
       // The blog cards use the 640 px copy made by scripts/blog-screenshots.mjs.
       const card = smallImage(data.image);
       if (card) expect(existsSync(`public${card}`), card).toBe(true);
+      // The guide page declares this size for its social image (og:image:width/height).
+      if (data.image)
+        expect(await sharp(`public${data.image}`).metadata(), data.image).toMatchObject(
+          imageSize(data.image)!,
+        );
 
       for (const [, href] of data.body.matchAll(/(?<!!)\[[^\]]+\]\(([^)\s]+)\)/g)) {
         if (/^https:\/\//.test(href)) continue;

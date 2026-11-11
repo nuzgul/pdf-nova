@@ -213,7 +213,7 @@ const tools: ToolDictionary['tools'] = {
     seo: {
       // Translate PDF — AI Document Translation
       title: 'PDF übersetzen – KI-Dokumentübersetzung',
-      // Translate the text of a PDF into 45 languages with AI. Review the original and the translation side by side, page by page, and download it as a Word document or text.
+      // Translate the text of a PDF into 45 languages with AI. Review the original and the translation side by side, page by page, and download it as Word or text.
       description:
         'Übersetzen Sie den Text eines PDFs per KI in 45 Sprachen. Vergleichen Sie Original und Übersetzung seitenweise und laden Sie sie als Word oder Text herunter.',
       // Translate a PDF

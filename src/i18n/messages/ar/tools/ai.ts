@@ -213,7 +213,7 @@ const tools: ToolDictionary['tools'] = {
     seo: {
       // Translate PDF — AI Document Translation
       title: 'ترجمة PDF — ترجمة المستندات بالذكاء الاصطناعي',
-      // Translate the text of a PDF into 45 languages with AI. Review the original and the translation side by side, page by page, and download it as a Word document or text.
+      // Translate the text of a PDF into 45 languages with AI. Review the original and the translation side by side, page by page, and download it as Word or text.
       description:
         'ترجم نص ملف PDF إلى 45 لغة بالذكاء الاصطناعي. راجِع الأصل والترجمة جنبًا إلى جنب صفحة بصفحة، ونزّلها كمستند Word أو كنص.',
       // Translate a PDF

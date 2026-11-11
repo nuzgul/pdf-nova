@@ -85,4 +85,4 @@ Word إلى PDF أداة خادم. يُرسَل مستندك عبر اتصال �
 
 ### هل يمكنني تحويل Excel أو PowerPoint بالطريقة نفسها؟
 
-لدى PDF NOVA أدوات منفصلة لتلك الصيغ. يغطي هذا الدليل مستندات Word فقط.
+لدى PDF NOVA أدوات منفصلة لتلك الصيغ: [Excel إلى PDF](/excel-to-pdf) و[PowerPoint إلى PDF](/powerpoint-to-pdf)، إضافةً إلى [HTML إلى PDF](/html-to-pdf) لملف HTML. وهي، مثل Word إلى PDF، ترسل الملف إلى خادم التحويل الخاص بـ PDF NOVA. يغطي هذا الدليل مستندات Word فقط.

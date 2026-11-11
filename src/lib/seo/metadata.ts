@@ -19,9 +19,16 @@ export interface PageMetadataInput {
   noindex?: boolean;
   /** Absolute or root-relative social image; defaults to the site card. */
   image?: string;
+  /** Pixel size of `image`. Default: 1200×630, the social cards. null = unknown, no size is declared. */
+  imageSize?: { width: number; height: number } | null;
+  /** Open Graph type. Default website; blog guides are articles. */
+  type?: 'website' | 'article';
   /** Use the title verbatim (no "| PDF NOVA" suffix) — for the homepage. */
   absoluteTitle?: boolean;
 }
+
+/** Size of the generated social cards (app/og/[file]/route.tsx). */
+const CARD_SIZE = { width: 1200, height: 630 };
 
 /** hreflang map for a locale-free path: every published locale plus x-default (the English URL). */
 export function languageAlternates(path: string, locales: readonly Locale[]): Record<string, string> {
@@ -43,6 +50,8 @@ export function buildMetadata({
   locales = LOCALES.filter((l) => LOCALE_READY[l]),
   noindex = false,
   image,
+  imageSize = CARD_SIZE,
+  type = 'website',
   absoluteTitle = false,
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(localizePath(locale, path));
@@ -68,7 +77,7 @@ export function buildMetadata({
             googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
           },
     openGraph: {
-      type: 'website',
+      type,
       url,
       siteName: siteConfig.name,
       locale: OG_LOCALES[locale],
@@ -77,7 +86,7 @@ export function buildMetadata({
         : {}),
       title: socialTitle,
       description,
-      images: [{ url: socialImage, width: 1200, height: 630, alt: title }],
+      images: [{ url: socialImage, ...(image ? imageSize : CARD_SIZE), alt: title }],
     },
     twitter: {
       card: 'summary_large_image',

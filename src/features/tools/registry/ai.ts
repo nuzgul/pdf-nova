@@ -176,7 +176,7 @@ export const aiTools: ToolDefinition[] = [
     seo: {
       title: 'Translate PDF — AI Document Translation',
       description:
-        'Translate the text of a PDF into 45 languages with AI. Review the original and the translation side by side, page by page, and download it as a Word document or text.',
+        'Translate the text of a PDF into 45 languages with AI. Review the original and the translation side by side, page by page, and download it as Word or text.',
       h1: 'Translate a PDF',
       intro:
         'Translate contracts, manuals and research papers page by page. Headings, paragraphs and lists are kept, and you can read the original and the translation side by side before downloading it as Word or text.',

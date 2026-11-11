@@ -45,7 +45,7 @@ Editar las palabras existentes es solo una parte del trabajo. El mismo editor ti
 - **Censurar** abre los ajustes de censura permanente, para cuando algo debe eliminarse de forma definitiva.
 - **Resaltar**, **Comentario**, **Dibujar**, **Imagen**, **Enlace** y **Firma** le permiten marcar o completar una página sin salir del editor.
 
-Si solo quiere revisar o comentar un documento, consulte la guía para [firmar un PDF sin imprimir](/blog/sign-pdf-without-printing), con el flujo de la firma.
+Si solo quiere revisar o comentar un documento, consulte la guía para [firmar un PDF sin imprimir](/blog/sign-pdf-without-printing), con el flujo de la firma. El mismo editor se abre también como [Editor de PDF](/pdf-editor), con **Seleccionar y mover** activo en lugar de **Editar texto**: un mejor punto de partida cuando se trata sobre todo de añadir texto, imágenes o formas y no de cambiar palabras.
 
 ## ¿Desaparece de verdad el texto antiguo?
 

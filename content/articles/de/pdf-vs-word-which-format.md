@@ -43,6 +43,8 @@ Bei der Barrierefreiheit ist weniger das Format entscheidend als die Art, wie da
 - **Ich möchte die kleinste Datei.** Keines der Formate garantiert das. Bei einem PDF kann [PDF komprimieren](/compress-pdf) helfen. Die Word-Datei kann groß sein, wenn sie große Bilder enthält.
 - **Ich muss einen Nachweis aufbewahren, der sich nicht ändern kann.** Nutzen Sie PDF, und PDF/A, wenn der Empfänger es verlangt.
 
+![PDF in Word mit geladenem Beispiel-PDF](/blog/convert-pdf-to-word-keep-layout/workspace-de.webp "Der Arbeitsbereich „PDF in Word“ mit geladenem Dokument")
+
 ## Behalten Sie beides
 
 Eine Gewohnheit, die die meisten Probleme beseitigt: Behalten Sie die Word-Datei als Quelle und betrachten Sie jedes PDF als Export. Erhalten Sie ein PDF ohne Quelle dahinter, können Sie trotzdem eine bearbeitbare Version gewinnen, müssen das Ergebnis aber nachbessern.

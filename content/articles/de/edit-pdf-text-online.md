@@ -45,7 +45,7 @@ Vorhandene Wörter zu ändern ist nur ein Teil der Arbeit. Derselbe Editor biete
 - **Schwärzen** öffnet die Einstellungen für die dauerhafte Schwärzung, für den Fall, dass etwas endgültig entfernt werden muss.
 - **Hervorheben**, **Kommentar**, **Zeichnen**, **Bild**, **Link** und **Signatur** lassen Sie eine Seite markieren oder ergänzen, ohne den Editor zu verlassen.
 
-Wenn Sie ein Dokument nur prüfen oder kommentieren möchten, finden Sie den Signaturablauf in der Anleitung zum [Signieren eines PDFs ohne Ausdrucken](/blog/sign-pdf-without-printing).
+Wenn Sie ein Dokument nur prüfen oder kommentieren möchten, finden Sie den Signaturablauf in der Anleitung zum [Signieren eines PDFs ohne Ausdrucken](/blog/sign-pdf-without-printing). Derselbe Editor öffnet sich auch als [PDF-Editor](/pdf-editor), dann mit **Auswählen & verschieben** statt **Text bearbeiten** als aktivem Werkzeug: der bessere Einstieg, wenn Sie vor allem Text, Bilder oder Formen hinzufügen und keine Wörter ändern möchten.
 
 ## Ist der alte Text wirklich weg?
 

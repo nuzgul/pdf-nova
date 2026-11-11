@@ -14,6 +14,8 @@ PDF NOVA hat dafür zwei Tools: [PDF zusammenfassen](/summarize-pdf), das einen 
 
 Beide lassen sich gut kombinieren: erst zusammenfassen, um sich zu orientieren, dann Folgefragen zu den wichtigen Teilen stellen.
 
+Zum Pro-Tarif gehören drei weitere KI-Tools für verwandte Aufgaben: [Mehrere PDFs befragen](/ask-multiple-pdfs) stellt eine Frage an mehrere Dokumente zugleich, [KI-Lernhilfe](/pdf-study-guide) macht aus einem Dokument Kernkonzepte, Definitionen und Wiederholungsfragen, und [PDF übersetzen](/translate-pdf) übersetzt den Text und zeigt ihn neben dem Original.
+
 ## Schritt für Schritt: ein PDF zusammenfassen
 
 1. Öffnen Sie [PDF zusammenfassen](/summarize-pdf). Die Seite zeigt die Schaltfläche **PDF auswählen**.

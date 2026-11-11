@@ -14,6 +14,8 @@ PDF NOVA tiene dos herramientas para esto: [Resumir PDF](/summarize-pdf), que pr
 
 Se combinan bien: resuma primero para orientarse y haga después preguntas de seguimiento sobre las partes que importan.
 
+El plan Pro incluye otras tres herramientas de IA para tareas afines: [Preguntar a varios PDF](/ask-multiple-pdfs) plantea una misma pregunta a varios documentos a la vez, [Guía de estudio con IA](/pdf-study-guide) convierte un documento en conceptos clave, definiciones y preguntas de repaso, y [Traducir PDF](/translate-pdf) traduce el texto y lo muestra junto al original.
+
 ## Paso a paso: resumir un PDF
 
 1. Abra [Resumir PDF](/summarize-pdf). La página se abre con un botón **Elegir un PDF**.

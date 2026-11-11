@@ -55,7 +55,7 @@ Se vedi il messaggio che non è stato possibile riconoscere alcun testo, control
 
 ## Cosa ottieni e quanto pesa il file
 
-Il PDF ricercabile mantiene ogni pagina esattamente com’era e aggiunge un livello di testo invisibile posizionato sopra le parole. Le immagini delle pagine non vengono ricodificate, quindi il file cresce solo di poco: il livello di testo pesa qualche kilobyte per pagina. Puoi anche copiare tutto il testo riconosciuto, o scaricarlo come file .txt con un indicatore di pagina tra una pagina e l’altra.
+Il PDF ricercabile mantiene ogni pagina esattamente com’era e aggiunge un livello di testo invisibile posizionato sopra le parole. Le immagini delle pagine non vengono ricodificate, quindi il file cresce solo di poco: il livello di testo pesa qualche kilobyte per pagina. Puoi anche copiare tutto il testo riconosciuto, o scaricarlo come file .txt con un indicatore di pagina tra una pagina e l’altra. E poiché le pagine ora contengono testo vero, [Leggi il PDF ad alta voce](/read-pdf-aloud) può leggerti il documento con le voci del browser.
 
 L’OCR non rende modificabile una scansione nel senso abituale. Le parole diventano ricercabili, ma la pagina visibile resta un’immagine. Se devi cambiare il testo stesso, converti il risultato in Word (leggi [convertire PDF in Word](/blog/convert-pdf-to-word-keep-layout)), oppure usa [Modifica testo PDF](/blog/edit-pdf-text-online) sui documenti che contengono testo vero. Se il file è semplicemente troppo grande, [comprimilo](/blog/compress-pdf-without-losing-quality). Per tagliare prima una lunga scansione in parti, leggi [dividere un PDF](/blog/split-pdf-extract-pages).
 

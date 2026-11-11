@@ -55,7 +55,7 @@ Si le message indique qu’aucun texte n’a pu être reconnu, vérifiez la lang
 
 ## Ce que vous obtenez, et le poids du fichier
 
-Le PDF interrogeable conserve chaque page exactement comme elle était et ajoute une couche de texte invisible placée sur les mots. Les images des pages ne sont pas ré-encodées, donc le fichier grossit très peu : la couche de texte représente quelques kilo-octets par page. Vous pouvez aussi copier tout le texte reconnu, ou le télécharger au format .txt, avec un repère entre les pages.
+Le PDF interrogeable conserve chaque page exactement comme elle était et ajoute une couche de texte invisible placée sur les mots. Les images des pages ne sont pas ré-encodées, donc le fichier grossit très peu : la couche de texte représente quelques kilo-octets par page. Vous pouvez aussi copier tout le texte reconnu, ou le télécharger au format .txt, avec un repère entre les pages. Et comme les pages contiennent désormais du vrai texte, [Lire un PDF à voix haute](/read-pdf-aloud) peut vous lire le document avec les voix de votre navigateur.
 
 L’OCR ne rend pas un scan modifiable au sens habituel. Les mots deviennent recherchables, mais la page visible reste une image. Pour changer le texte lui-même, convertissez le résultat en Word (voir [convertir un PDF en Word](/blog/convert-pdf-to-word-keep-layout)), ou utilisez [la modification de texte dans un PDF](/blog/edit-pdf-text-online) sur les documents qui contiennent du vrai texte. Si le fichier est simplement trop lourd, [compressez-le](/blog/compress-pdf-without-losing-quality).
 

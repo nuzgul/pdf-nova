@@ -45,7 +45,7 @@ Modifier des mots existants n’est qu’une partie du travail. Le même éditeu
 - **Caviarder** ouvre les réglages du caviardage définitif, quand un contenu doit disparaître pour de bon.
 - **Surligner**, **Commentaire**, **Dessiner**, **Image**, **Lien** et **Signature** permettent d’annoter ou de compléter une page sans quitter l’éditeur.
 
-Pour la signature, consultez le guide [signer un PDF sans l’imprimer](/blog/sign-pdf-without-printing).
+Pour la signature, consultez le guide [signer un PDF sans l’imprimer](/blog/sign-pdf-without-printing). Le même éditeur s’ouvre aussi depuis l’[Éditeur PDF](/pdf-editor), avec **Sélectionner et déplacer** actif au lieu de **Modifier le texte** : un meilleur point de départ quand il s’agit surtout d’ajouter du texte, des images ou des formes plutôt que de changer des mots.
 
 ## L’ancien texte a-t-il vraiment disparu ?
 

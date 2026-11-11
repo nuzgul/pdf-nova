@@ -55,7 +55,7 @@ If you see the message that no text could be recognised, check the language, the
 
 ## What you get, and how big the file is
 
-The searchable PDF keeps each page exactly as it looked and adds an invisible text layer positioned over the words. The page images are not re-encoded, so the file grows only slightly: the text layer is a few kilobytes per page. You can also copy all the recognised text, or download it as a .txt file with a page marker between pages.
+The searchable PDF keeps each page exactly as it looked and adds an invisible text layer positioned over the words. The page images are not re-encoded, so the file grows only slightly: the text layer is a few kilobytes per page. You can also copy all the recognised text, or download it as a .txt file with a page marker between pages. And because the pages now contain real text, [Read PDF Aloud](/read-pdf-aloud) can read the document to you with your browser's voices.
 
 OCR does not make a scan editable in the usual sense. The words become searchable, but the visible page is still a picture. If you need to change the text itself, convert the result to Word (see [converting a PDF to Word](/blog/convert-pdf-to-word-keep-layout)), or use [Edit PDF](/blog/edit-pdf-text-online) on documents that contain real text. If the file is simply too large, [compress it](/blog/compress-pdf-without-losing-quality). To cut a long scan into parts first, see [splitting a PDF](/blog/split-pdf-extract-pages).
 

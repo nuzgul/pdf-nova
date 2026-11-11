@@ -83,7 +83,7 @@ const tools: ToolDictionary['tools'] = {
     seo: {
       // Edit PDF Text Online — Change Words & Fonts
       title: 'Editar texto de PDF en línea: cambie palabras y fuentes',
-      // Fix typos, update dates, names and prices in a PDF. Click text to edit the whole paragraph, drag it to move it, add new text, and adjust font, size and colour. Runs in your browser.
+      // Fix typos and update dates, names and prices in a PDF. Edit a whole paragraph, move it, add new text and adjust font, size and colour. Runs in your browser.
       description:
         'Corrija erratas y actualice fechas, nombres y precios. Edite el párrafo entero, arrástrelo, añada texto y ajuste fuente, tamaño y color. En el navegador.',
       // Edit PDF Text

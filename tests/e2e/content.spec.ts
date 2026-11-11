@@ -172,8 +172,9 @@ test('draft → preview → publish → unpublish changes the live pages without
   expect(article.html).toContain('href="/merge-pdf"');
   expect(article.html).not.toContain('<script>window.x=1</script>');
   expect(article.html).toContain('&lt;script&gt;window.x=1&lt;/script&gt;');
-  expect(jsonLd(article.html).find((d) => d['@type'] === 'Article')).toMatchObject({ headline: ARTICLE });
+  expect(jsonLd(article.html).find((d) => d['@type'] === 'BlogPosting')).toMatchObject({ headline: ARTICLE });
   expect(article.html).toMatch(new RegExp(`rel="canonical" href="[^"]*/blog/${SLUG}"`));
+  expect(article.html).toContain('<meta property="og:type" content="article"');
   const sitemap = (await publicHtml(request, '/sitemap.xml')).html;
   if (allowIndexing) expect(sitemap).toContain(`/blog/${SLUG}</loc>`);
   else expect(sitemap).not.toContain('<loc>'); // local build: indexing off, empty sitemap
