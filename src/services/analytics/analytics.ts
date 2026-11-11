@@ -21,7 +21,8 @@ import { parsePlanId, PLAN_ORDER, type PlanId } from '@/lib/entitlements/plans';
  *   useTask sends a limit beacon instead of a failed run (limit_hit: one row per visitor, day, limit and tool), so
  *   "hit a limit → opened Pricing that day" can be counted (visitor_day.pricing).
  * - Country (services/analytics/geoip.ts, local DB-IP database) is stored with each visitor-day and run.
- * - Visitor log: one row per page view / run with the full IP address, country, account, plan and page or tool,
+ * - Visitor log: one row per page view / run with the full IP address, country, device type, operating system,
+ *   account, plan and page or tool,
  *   for admins with `visitors.read`. Kept LOG_RETENTION_DAYS only; the statistics above never hold an IP.
  * - Days are calendar days in REPORT_TZ. Rows older than RETENTION_DAYS are deleted.
  */
@@ -115,6 +116,7 @@ export function ensureAnalyticsSchema(db: DatabaseSync): void {
     last_at: 'INTEGER',
   });
   addColumns(db, 'tool_run', { country: 'TEXT' });
+  addColumns(db, 'visitor_log', { device: 'TEXT', os: 'TEXT' });
 }
 
 function addColumns(db: DatabaseSync, table: string, columns: Record<string, string>) {
@@ -194,6 +196,24 @@ export const deviceOf = (userAgent: string) =>
     : /Mobi|iPhone|iPod/i.test(userAgent)
       ? 'mobile'
       : 'desktop';
+
+/** Operating system family from the User-Agent, or null. No version: browsers freeze it (Windows 11 says 10). */
+export const osOf = (userAgent: string) =>
+  /Windows/i.test(userAgent)
+    ? 'Windows'
+    : /iPhone|iPod/i.test(userAgent)
+      ? 'iOS'
+      : /iPad/i.test(userAgent)
+        ? 'iPadOS'
+        : /CrOS/.test(userAgent)
+          ? 'ChromeOS'
+          : /Android/i.test(userAgent)
+            ? 'Android'
+            : /Macintosh|Mac OS X/i.test(userAgent)
+              ? 'macOS'
+              : /Linux/i.test(userAgent)
+                ? 'Linux'
+                : null;
 
 /** The beacon body, or null when it is malformed or names a tool `isTool` does not know. */
 export function parseHit(body: unknown, isTool: (slug: string) => boolean, ownHost = ''): Hit | null {
@@ -280,8 +300,8 @@ export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date
   if (hit.kind !== 'limit') {
     const logged = db
       .prepare(
-        `INSERT OR IGNORE INTO visitor_log (event, at, day, ip, country, user_id, plan, page, tool, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT OR IGNORE INTO visitor_log (event, at, day, ip, country, device, os, user_id, plan, page, tool, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         hit.kind === 'run' ? `run:${hit.id}` : hit.id && `view:${hit.id}`,
@@ -289,6 +309,8 @@ export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date
         day,
         who.ip,
         who.country,
+        deviceOf(who.userAgent),
+        osOf(who.userAgent),
         who.userId,
         who.plan,
         hit.kind === 'view' ? hit.path : null,
@@ -691,7 +713,7 @@ export function visitorLog(db: DatabaseSync, f: LogFilter) {
   ).n;
   const rows = db
     .prepare(
-      `SELECT l.id, l.at, l.ip, l.country, l.user_id AS userId, u.email, l.plan, l.page, l.tool, l.status
+      `SELECT l.id, l.at, l.ip, l.country, l.device, l.os, l.user_id AS userId, u.email, l.plan, l.page, l.tool, l.status
        FROM visitor_log l LEFT JOIN user u ON u.id = l.user_id
        WHERE ${sql} ORDER BY ${order} ${dir}, l.id ${dir} LIMIT ? OFFSET ?`,
     )
@@ -700,6 +722,9 @@ export function visitorLog(db: DatabaseSync, f: LogFilter) {
     at: number;
     ip: string | null;
     country: string | null;
+    /** desktop / mobile / tablet, null on rows logged before 2026-11-11. */
+    device: string | null;
+    os: string | null;
     userId: string | null;
     email: string | null;
     plan: string | null;

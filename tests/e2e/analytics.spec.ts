@@ -240,6 +240,7 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
   const ipCell = page.getByRole('cell', { name: ip, exact: true });
   const logRow = page.getByRole('row').filter({ has: ipCell });
   await expect(logRow).toContainText('United States');
+  await expect(logRow).toContainText(/(Desktop|Mobile|Tablet) · (Windows|macOS|Linux|Android|iOS)/);
   await expect(logRow).toContainText('Registered');
   await expect(logRow).toContainText(email);
   await expect(logRow).toContainText('Free');

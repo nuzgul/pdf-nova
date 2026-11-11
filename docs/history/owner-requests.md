@@ -2435,3 +2435,4 @@ diff maps; review the engine (pdf.js / PDFium / MuPDF / pdf-lib); implement, tes
 Done and deployed (`deploy-20261110-133756`, "Yes, deploy"): in-place glyph edits, word-gap width policy, rotated local edits, signed/scanned notices,
 61-PDF corpus 45 → 61 passing; see docs/EDIT_PDF_PRECISION.md and docs/HANDOFF.md top.
 
+## 2026-11-11 — "in Visitor Logs add also to identify the system and device that use to visit my website"

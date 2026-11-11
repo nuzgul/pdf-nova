@@ -1,5 +1,16 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-11 (Paris): VISITOR LOGS SHOW DEVICE + OPERATING SYSTEM (committed, NOT deployed)
+
+Owner: "in Visitor Logs add also to identify the system and device". `visitor_log` gets `device` + `os` columns
+(added on start by `addColumns`), filled from the User-Agent at record time (`deviceOf`, new `osOf`: Windows, macOS,
+iOS, iPadOS, Android, ChromeOS, Linux; no versions; raw UA not stored). /admin/visitors has a "Device / system"
+column (en/fr/ar). Older rows show Unknown. Privacy policy (6 languages) now lists device type + OS in the visitor log;
+legal "Last updated" → 2026-11-11. Tests: typecheck, lint, i18n:check, units 1539 passed, knip (only old
+`trueSpaces`), e2e analytics.spec (desktop) 2 passed on a production build.
+
+**When the owner says proceed:** deploy (`bash scripts/deploy.sh visitor-device-os`) if he approves.
+
 ## ▶ 2026-11-10 (Paris): EDIT TEXT — IN-PLACE GLYPH EDITS + 61-PDF PIXEL CORPUS — LIVE (`4d4f2f3`, tag `deploy-20261110-133756`)
 
 Owner master prompt "Perfect the Edit PDF engine: pixel-precise text editing" (change one letter, nothing else).

@@ -300,11 +300,12 @@ const sections: LegalSection[] = [
           file: né nomi, né contenuti, né testi, né dimensioni, né impostazioni. Non viene usato alcun cookie
           né archivio del browser e non è coinvolta alcuna terza parte. Ogni notifica viene inoltre conservata
           in un registro delle visite con il tuo indirizzo IP, il paese a cui corrisponde (cercato sul nostro
-          server in una copia del database DB-IP, quindi l’indirizzo non viene inviato a nessuno), l’ora, la
-          pagina o lo strumento, l’esito dello strumento e, se hai effettuato l’accesso, il tuo account e il
-          tuo piano. Usiamo questo registro per la sicurezza, per prevenire gli abusi e per sapere da quali
-          paesi provengono i visitatori; solo i nostri Super Admin e Admin possono consultarlo, e ogni voce
-          viene eliminata dopo 30 giorni. Le statistiche conservate più a lungo contengono il paese ma mai
+          server in una copia del database DB-IP, quindi l’indirizzo non viene inviato a nessuno), l’ora, il
+          tipo di dispositivo e il suo sistema operativo (ad esempio Android o Windows), lapagina o lo
+          strumento, l’esito dello strumento e, se hai effettuato l’accesso, il tuo account e il tuo piano.
+          Usiamo questo registro per la sicurezza, per prevenire gli abusi e per sapere da quali paesi
+          provengono i visitatori; solo i nostri Super Admin e Admin possono consultarlo, e ogni voce viene
+          eliminata dopo 30 giorni. Le statistiche conservate più a lungo contengono il paese ma mai
           l’indirizzo: per i visitatori senza account, il server trasforma l’indirizzo IP e la versione del
           browser in un codice casuale che cambia ogni giorno (la chiave viene eliminata a mezzanotte); per
           gli utenti connessi la statistica è collegata all’account e al suo piano. Se il tuo browser invia
@@ -406,8 +407,8 @@ const sections: LegalSection[] = [
         </li>
         <li>Log del server: per poco tempo, per sicurezza e risoluzione dei problemi.</li>
         <li>
-          Registro delle visite al sito (indirizzo IP, paese, pagina o strumento): 30 giorni, poi viene
-          eliminato.
+          Registro delle visite al sito (indirizzo IP, paese, tipo di dispositivo e sistema operativo, pagina
+          o strumento): 30 giorni, poi viene eliminato.
         </li>
         <li>Statistiche di utilizzo del sito (senza indirizzi IP): fino a 13 mesi, poi vengono eliminate.</li>
         <li>Conteggi di utilizzo dell’app Android: fino a 3 mesi, poi vengono eliminati.</li>

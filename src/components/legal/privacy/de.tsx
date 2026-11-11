@@ -306,15 +306,16 @@ const sections: LegalSection[] = [
           weder Cookies noch Browser-Speicher verwendet, und es ist kein Dritter beteiligt. Jede Meldung wird
           außerdem in einem Besucherprotokoll gespeichert, mit Ihrer IP-Adresse, dem zugehörigen Land (auf
           unserem eigenen Server in einer Kopie der DB-IP-Datenbank ermittelt, die Adresse wird also an
-          niemanden gesendet), der Uhrzeit, der Seite oder dem Tool, ob das Tool funktioniert hat und, wenn
-          Sie angemeldet sind, Ihrem Konto und Tarif. Wir nutzen dieses Protokoll für die Sicherheit, zur
-          Verhinderung von Missbrauch und um zu sehen, aus welchen Ländern unsere Besucher kommen; nur unsere
-          Super Admins und Admins können es einsehen, und jeder Eintrag wird nach 30 Tagen gelöscht. Die
-          länger aufbewahrten Statistiken enthalten das Land, aber nie die Adresse: Bei Besuchern ohne Konto
-          macht der Server aus IP-Adresse und Browser-Version einen zufälligen Code, der sich jeden Tag ändert
-          (der Schlüssel wird um Mitternacht gelöscht); bei angemeldeten Nutzern wird die Statistik mit dem
-          Konto und seinem Tarif verknüpft. Wenn Ihr Browser Global Privacy Control oder Do Not Track sendet,
-          wird nichts aufgezeichnet.
+          niemanden gesendet), der Uhrzeit, der Geräteart und dem Betriebssystem (z. B. Android oder Windows),
+          der Seite oder dem Tool, ob das Tool funktioniert hat und, wenn Sie angemeldet sind, Ihrem Konto und
+          Tarif. Wir nutzen dieses Protokoll für die Sicherheit, zur Verhinderung von Missbrauch und um zu
+          sehen, aus welchen Ländern unsere Besucher kommen; nur unsere Super Admins und Admins können es
+          einsehen, und jeder Eintrag wird nach 30 Tagen gelöscht. Die länger aufbewahrten Statistiken
+          enthalten das Land, aber nie die Adresse: Bei Besuchern ohne Konto macht der Server aus IP-Adresse
+          und Browser-Version einen zufälligen Code, der sich jeden Tag ändert (der Schlüssel wird um
+          Mitternacht gelöscht); bei angemeldeten Nutzern wird die Statistik mit dem Konto und seinem Tarif
+          verknüpft. Wenn Ihr Browser Global Privacy Control oder Do Not Track sendet, wird nichts
+          aufgezeichnet.
         </p>
       </>
     ),
@@ -411,7 +412,8 @@ const sections: LegalSection[] = [
         <li>Bestätigungen von Belohnungsanzeigen: so lange, wie nötig, um Belohnungsbetrug zu verhindern.</li>
         <li>Server-Protokolle: kurze Zeit, für Sicherheit und Fehlersuche.</li>
         <li>
-          Besucherprotokoll der Website (IP-Adresse, Land, Seite oder Tool): 30 Tage, danach wird es gelöscht.
+          Besucherprotokoll der Website (IP-Adresse, Land, Geräteart und Betriebssystem, Seite oder Tool): 30
+          Tage, danach wird es gelöscht.
         </li>
         <li>Website-Nutzungsstatistiken (ohne IP-Adressen): bis zu 13 Monate, danach werden sie gelöscht.</li>
         <li>Nutzungszählungen der Android-App: bis zu 3 Monate, danach werden sie gelöscht.</li>

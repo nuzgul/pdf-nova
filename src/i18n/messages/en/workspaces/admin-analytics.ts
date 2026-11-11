@@ -201,6 +201,7 @@ const adminAnalytics = {
     colDate: 'Date & time ({tz})',
     colIp: 'IP address',
     colCountry: 'Country',
+    colDevice: 'Device / system',
     colUserType: 'User type',
     colAccount: 'Account',
     colPlan: 'Plan',

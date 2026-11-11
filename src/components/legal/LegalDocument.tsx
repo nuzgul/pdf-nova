@@ -11,7 +11,7 @@ import { websiteMailto } from '@/lib/contact';
 import { breadcrumbJsonLd } from '@/lib/seo/jsonld';
 import { buildMetadata } from '@/lib/seo/metadata';
 
-const LEGAL_UPDATED = new Date(Date.UTC(2026, 9, 28));
+const LEGAL_UPDATED = new Date(Date.UTC(2026, 10, 11));
 
 export interface LegalSection {
   id: string;

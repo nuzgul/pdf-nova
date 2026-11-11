@@ -10,6 +10,7 @@ import {
   ensureAnalyticsSchema,
   isAdminAccount,
   deviceOf,
+  osOf,
   limitReport,
   normalizePage,
   parseHit,
@@ -293,6 +294,14 @@ describe('pages, sources, languages and devices', () => {
     expect(deviceOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/15E148')).toBe('mobile');
     expect(deviceOf('Mozilla/5.0 (iPad; CPU OS 18_0)')).toBe('tablet');
     expect(deviceOf('Mozilla/5.0 (Linux; Android 14; SM-X710) Chrome/141 Safari')).toBe('tablet');
+    expect(osOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/141')).toBe('Windows');
+    expect(osOf('Mozilla/5.0 (Linux; Android 14; Pixel 7) Chrome/141 Mobile Safari')).toBe('Android');
+    expect(osOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148')).toBe('iOS');
+    expect(osOf('Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)')).toBe('iPadOS');
+    expect(osOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605')).toBe('macOS');
+    expect(osOf('Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) Chrome/141')).toBe('ChromeOS');
+    expect(osOf('Mozilla/5.0 (X11; Linux x86_64) Firefox/140')).toBe('Linux');
+    expect(osOf('curl/8')).toBeNull();
   });
 
   it('counts page views per page and language, landings per source, devices per visitor', async () => {
@@ -464,6 +473,8 @@ describe('visitor log', () => {
     expect(rows[1]).toMatchObject({
       ip: '203.0.113.5',
       country: 'DE',
+      device: 'desktop',
+      os: null,
       userId: null,
       email: null,
       page: '/merge-pdf',
