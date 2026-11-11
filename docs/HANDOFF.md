@@ -1,5 +1,37 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-11 (Paris): GROWTH ENGINE — LABELLED LINK SOURCES + DEPLOY WARM-UP — LIVE (`3792785`, tag `deploy-20261111-140115`)
+
+Owner master prompt "autonomous zero-budget growth engine" (full audit, strategy and work list:
+**`C:\claude\MARKETING AGENT\docs\GROWTH.md`** — read it first for any marketing/SEO/traffic work).
+Baseline measured today: Search Console 28 days = 2 clicks / 10 impressions, 319 pages indexed, **0 external links**;
+site analytics 28 days = 85 visitor-days, 252 views, 45 finished tool runs; 219 of 227 landings "direct".
+Site changes:
+- `?utm_source=<host>` on a landing URL is counted as that site (`taggedSource` in `services/analytics/analytics.ts`,
+  beacon field `src`; only a host-shaped value is kept, else referrer, else direct; nothing else from the query is
+  sent). Apps open links without a referrer, so our own posts were all "direct". docs/ANALYTICS.md updated; the
+  privacy text already says "the name of the website you came from" (unchanged).
+- Tool pages are prerendered without the database, so they have NO guide links until regenerated, and a page only
+  regenerates on a request made more than 5 minutes after the container starts (measured: HIT → STALE at +300 s →
+  guides). With few visitors, 46 of 49 English tool pages were bare at this morning's crawl. `scripts/deploy.sh` now
+  ends with a warm-up: waits for a STALE answer (max 7.5 min), then requests every sitemap URL once.
+  Today's deploy ran the first version of that step too early (no effect) → warm-up done by hand (318 pages
+  regenerated); now 41 of 50 English tool pages show guides. The timing fix is committed after the deploy
+  (`deploy.sh` only): its loop was tested against live, a full run is validated by the next deploy.
+Tests: typecheck, lint, units 1539 passed, production build, e2e analytics.spec desktop 2 passed (new: a labelled link
+lands in `visitor_log.source`). Live: /api/health revision 3792785, deploy live checks 200, IndexNow 564 URLs → 200,
+the live bundle contains the label code. NOT observed yet: a real labelled visit in the live data (no test beacon
+sent, to keep the numbers honest) — first proof = `youtube.com` / `linkedin.com` under Admin → Analytics → Sources.
+Rollback image `pdf-nova-app:before-link-source-20261111-140115`.
+Known gaps from the crawl (not done): no guide links /pdf-editor, /excel-to-pdf, /powerpoint-to-pdf, /html-to-pdf,
+/translate-pdf, /ask-multiple-pdfs, /pdf-study-guide, /read-pdf-aloud; 3 meta descriptions over 160 characters
+(/edit-pdf, /ocr-pdf, /translate-pdf); guides use og:type website; no Brotli; /delete-account is indexable.
+A watchdog restart also resets pages to the bare copies (they heal on the first visit after 5 minutes).
+
+**When the owner says proceed:** follow the work list in `C:\claude\MARKETING AGENT\docs\GROWTH.md` (next site
+items: links from guides to the 8 tools above, share/copy-link after a finished run). Weekly numbers arrive in
+`C:\claude\MARKETING AGENT\reports\weekly_*.md` (Mondays) and the Claude task `pdfnova-growth-review` (Mondays 10:32).
+
 ## ▶ 2026-11-11 (Paris): VISITOR LOGS — SEPARATE DEVICE / SYSTEM / BROWSER + "CAME FROM" COLUMNS — LIVE (`4244d67`, tag `deploy-20261111-083013`)
 
 Owner: "add also Browser and systeme of devise" + "also add Where visitors came from". `visitor_log` gets `browser`

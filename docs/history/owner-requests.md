@@ -2438,3 +2438,12 @@ Done and deployed (`deploy-20261110-133756`, "Yes, deploy"): in-place glyph edit
 ## 2026-11-11 — "in Visitor Logs add also to identify the system and device that use to visit my website"
 
 ## 2026-11-11 — "add also Browser and systeme of devise" + "also add Where visitors came from" (Visitor Logs)
+
+## 2026-11-11 — master prompt "Autonomous zero-budget growth engine for PDF NOVA"
+
+Owner pasted a 23-section brief: act as head of growth with full permission inside the existing `MARKETING AGENT`
+project and the site; $0 budget; audit first, reuse what exists, send people to the exact tool page (not the
+homepage), measure real results (visits, finished tool runs, returning users), no spam / fake engagement / paid
+anything, verify everything, keep a durable progress file, build recurring workflows.
+Done: see docs/HANDOFF.md top (labelled link sources + deploy warm-up, `deploy-20261111-140115`) and the progress
+file `C:\claude\MARKETING AGENT\docs\GROWTH.md` (baseline, strategy, work list, owner-only items).
