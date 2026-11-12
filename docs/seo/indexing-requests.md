@@ -28,30 +28,30 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 - [x] https://pdf-nova.com/blog/extract-images-from-pdf (2026-11-09)
 - [x] https://pdf-nova.com/blog/pdf-vs-word-which-format (2026-11-09)
 - [x] https://pdf-nova.com/blog/rearrange-pdf-pages (2026-11-09)
+- [x] https://pdf-nova.com/edit-pdf (2026-11-12)
+- [x] https://pdf-nova.com/pdf-editor (2026-11-12)
+- [x] https://pdf-nova.com/fr/edit-pdf (already indexed, checked 2026-11-12)
+- [x] https://pdf-nova.com/es/edit-pdf (2026-11-12)
+- [x] https://pdf-nova.com/de/edit-pdf (already indexed, checked 2026-11-12)
+- [x] https://pdf-nova.com/it/edit-pdf (already indexed, checked 2026-11-12)
+- [x] https://pdf-nova.com/ar/edit-pdf (already indexed, checked 2026-11-12)
+- [x] https://pdf-nova.com/fr/blog/edit-pdf-text-online (2026-11-12)
+- [x] https://pdf-nova.com/fr/blog/fix-typo-in-pdf-without-word (2026-11-12)
+- [x] https://pdf-nova.com/blog/fix-typo-in-pdf-without-word (2026-11-12)
+- [x] https://pdf-nova.com/fr/blog/change-date-amount-in-pdf-invoice (2026-11-12)
+- [x] https://pdf-nova.com/blog/change-date-amount-in-pdf-invoice (2026-11-12)
+- [x] https://pdf-nova.com/fr/blog/edit-pdf-vs-whiteout (2026-11-12)
+- [x] https://pdf-nova.com/blog/edit-pdf-vs-whiteout (2026-11-12)
+- [x] https://pdf-nova.com/fr/blog/edit-pdf-cv-resume (2026-11-12)
 
 ## To do (in order)
 
 Editor pages first (owner rule 2026-11-11: the marketing is about the text-editing tool; these are the pages every
 post and the Product Hunt launch of 19 Nov send people to):
 
-- [ ] https://pdf-nova.com/edit-pdf
-- [ ] https://pdf-nova.com/pdf-editor
-- [ ] https://pdf-nova.com/fr/edit-pdf
-- [ ] https://pdf-nova.com/es/edit-pdf
-- [ ] https://pdf-nova.com/de/edit-pdf
-- [ ] https://pdf-nova.com/it/edit-pdf
-- [ ] https://pdf-nova.com/ar/edit-pdf
-- [ ] https://pdf-nova.com/fr/blog/edit-pdf-text-online
 
 Text-editing guides (added 2026-11-11, English and French first; the other languages are in the sitemap):
 
-- [ ] https://pdf-nova.com/fr/blog/fix-typo-in-pdf-without-word
-- [ ] https://pdf-nova.com/blog/fix-typo-in-pdf-without-word
-- [ ] https://pdf-nova.com/fr/blog/change-date-amount-in-pdf-invoice
-- [ ] https://pdf-nova.com/blog/change-date-amount-in-pdf-invoice
-- [ ] https://pdf-nova.com/fr/blog/edit-pdf-vs-whiteout
-- [ ] https://pdf-nova.com/blog/edit-pdf-vs-whiteout
-- [ ] https://pdf-nova.com/fr/blog/edit-pdf-cv-resume
 - [ ] https://pdf-nova.com/blog/edit-pdf-cv-resume
 - [ ] https://pdf-nova.com/fr/blog/keep-original-font-when-editing-pdf
 - [ ] https://pdf-nova.com/blog/keep-original-font-when-editing-pdf
