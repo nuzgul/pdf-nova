@@ -2459,3 +2459,17 @@ Asked to approve this sentence for the privacy page (6 languages): "Approve".
 > on your device to play the video, under Google's own privacy policy.
 
 Done by the scheduled task `pdfnova-edit-page-video` (2026-11-14 10:30); result in docs/HANDOFF.md.
+
+## 2026-11-12 — TikTok videos: "why no video on titoktok ?" + "whatever post on instagram should be post on tiktok"
+
+> why no video on titoktok ?
+
+> Yes, make them
+
+> why no left , it should be evry 2 days ? which should be whatever post on instagram should be post on tiktok ,
+> sheduled like this in plan
+
+Cause: TikTok videos came from an old separate list (only parked compress / merge reels and skipped Android videos
+were left), not from the 2-day campaigns. Rule applied in the marketing system (`C:\claude\MARKETING AGENT`, commits
+2c3bf05, 58250bf): every cycle's Instagram Reel is also the TikTok video, same day and time. Four new vertical editing
+reels (typo, invoice figure; en + fr) ordered. Details: MARKETING AGENT `docs/GROWTH.md`.
