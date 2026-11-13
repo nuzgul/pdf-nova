@@ -16,12 +16,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { PDFiumLibrary } from '@hyzyla/pdfium';
-import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString } from 'pdf-lib';
+import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFStream, PDFString } from 'pdf-lib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { exportEdits } from '@/lib/pdf/edit';
 import type { EmbeddedFont, TextObject } from '@/lib/pdf/editor-model';
 import { PdfOpError } from '@/lib/pdf/ops';
-import { pageContentBytes } from '@/lib/pdf/pdf-fonts';
+import { pageContentBytes, streamBytes } from '@/lib/pdf/pdf-fonts';
 import { encodePng } from '@/lib/pdf/png';
 import { scanPage } from '@/lib/pdf/scan-page';
 import { buildCase, CASES, editedLine, type Case } from '../../../tests/fixtures/precision/corpus';
@@ -253,6 +253,8 @@ interface Row {
   structure?: boolean;
   marked?: boolean;
   roundTrip?: number[];
+  /** Where the page changed at all (original against export), in page points from the top left: x, y, w, h. */
+  changed?: number[];
   /** PDFium at 2×: pixels changed outside the edit, pixels differing from the reference (-1: not compared). */
   pdfium?: number[];
   /** PDFium extracts the new text from the export. */
@@ -268,11 +270,11 @@ afterAll(() => {
   writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(rows, null, 2));
   const cell = (n: number[]) => n.join(' / ');
   const md = [
-    '| Case | Scenario | Path | Level | Gap absorbs | Outside px (2× / 4×) | vs reference px (2× / 4×) | PDFium 2×: outside / vs reference px, text | Other pages px | Text | Font, size, colour | Structure | Round trip px | After-save check | Result |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Case | Scenario | Path | Level | Gap absorbs | Changed box (pt: x y w h) | Outside px (2× / 4×) | vs reference px (2× / 4×) | PDFium 2×: outside / vs reference px, text | Other pages px | Text | Font, size, colour | Structure | Round trip px | After-save check | Result |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows.map(
       (r) =>
-        `| ${r.name} | ${r.scenario} | ${r.path ?? ''}${r.overflow ? ', overflow reported' : ''} | ${r.level ?? ''} | ${r.absorbed === undefined ? '' : r.absorbed ? 'yes' : 'no'} | ${cell(r.outside)} | ${cell(r.reference)} | ${r.pdfium ? `${r.pdfium[0]} / ${r.pdfium[1] < 0 ? 'n/a' : r.pdfium[1]}, ${r.pdfiumText}` : ''} | ${r.otherPages} | ${r.text ?? ''} | ${r.font ?? ''} | ${r.structure ?? ''}${r.marked === undefined ? '' : r.marked ? ', tags kept' : ', TAGS LOST'} | ${cell(r.roundTrip ?? [])} | ${r.check ?? ''} | ${r.pass ? 'PASS' : 'FAIL'}${r.note ? ` — ${r.note}` : ''} |`,
+        `| ${r.name} | ${r.scenario} | ${r.path ?? ''}${r.overflow ? ', overflow reported' : ''} | ${r.level ?? ''} | ${r.absorbed === undefined ? '' : r.absorbed ? 'yes' : 'no'} | ${r.changed?.join(' ') ?? ''} | ${cell(r.outside)} | ${cell(r.reference)} | ${r.pdfium ? `${r.pdfium[0]} / ${r.pdfium[1] < 0 ? 'n/a' : r.pdfium[1]}, ${r.pdfiumText}` : ''} | ${r.otherPages} | ${r.text ?? ''} | ${r.font ?? ''} | ${r.structure ?? ''}${r.marked === undefined ? '' : r.marked ? ', tags kept' : ', TAGS LOST'} | ${cell(r.roundTrip ?? [])} | ${r.check ?? ''} | ${r.pass ? 'PASS' : 'FAIL'}${r.note ? ` — ${r.note}` : ''} |`,
     ),
   ].join('\n');
   writeFileSync(path.join(OUT, 'report.md'), md + '\n');
@@ -340,6 +342,8 @@ async function runCase(c: Case): Promise<Row> {
     row.outside.push(changedPixels(o, e, 0) - (box ? changedPixels(o, e, 0, box) : 0));
     row.reference.push(changedPixels(r, e, 0));
     if (scale === 2) {
+      const changed = diffBox(o, e, 0);
+      row.changed = changed?.map((v) => Math.round((v / scale) * 10) / 10);
       mkdirSync(OUT, { recursive: true });
       await sideBySide(path.join(OUT, `${c.name}.png`), o, e);
     }
@@ -492,6 +496,31 @@ describe('Edit Text: safe handling and capability levels', () => {
     expect(content.match(/\bBT\b/g)?.length).toBe(1);
     expect(content).not.toMatch(/\bre\b/);
     expect(page.node.Contents()).not.toBeInstanceOf(Array);
+  });
+
+  it('replaced text inside a form leaves no copy of the old form (or its old resources) in the saved file', async () => {
+    const { bytes } = await buildCase(CASES.find((c) => c.name === 'Z4-form-xobject')!);
+    // Page resources as an indirect object, the way most producers write them.
+    const doc = await PDFDocument.load(bytes);
+    const first = doc.getPage(0);
+    first.node.set(PDFName.of('Resources'), doc.context.register(first.node.Resources()!));
+    const out = await engineEdit(await doc.save({ useObjectStreams: false }), 0, '2026', '2029');
+    expect(out.level).toBe(1);
+    const saved = await PDFDocument.load(out.pdf);
+    const forms = saved.context
+      .enumerateIndirectObjects()
+      .flatMap(([, o]) =>
+        o instanceof PDFStream && o.dict.get(PDFName.of('Subtype')) === PDFName.of('Form') ? [o] : [],
+      );
+    // One form: the rewritten copy. The original (with "2026") and the old resources that pointed to it are gone.
+    expect(forms).toHaveLength(1);
+    const content = new TextDecoder().decode(streamBytes(forms[0])!).toLowerCase();
+    expect(content).toContain('32303239');
+    expect(content).not.toContain('32303236');
+    const resources = saved.context
+      .enumerateIndirectObjects()
+      .filter(([, o]) => o instanceof PDFDict && o.has(PDFName.of('XObject')) && o.has(PDFName.of('Font')));
+    expect(resources.length).toBeLessThanOrEqual(1);
   });
 
   it('levels: 1 in place, 2 with a look-alike letter, 3 for a paragraph laid out again, 5 covered', async () => {

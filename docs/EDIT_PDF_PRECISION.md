@@ -1,129 +1,195 @@
-# Edit PDF precision: change one letter, nothing else (2026-11-10)
+# Edit PDF engine: what it does, what it proves, what it cannot do (2026-11-13)
 
-Owner master prompt "Perfect the Edit PDF engine: pixel-precise text editing without changing original formatting".
-Goal: open a PDF, change one character, save, and nothing but that character changes visually. Earlier rounds
-(docs/PDF_DOCUMENT_FIDELITY_AUDIT.md) had already made edits local to the changed line; this round measured what
-was still wrong on a new corpus and changed the engine so an edit modifies the original glyphs **where they are**.
+Owner prompts: "Perfect the Edit PDF engine" (2026-11-10, round 2) and "Ultimate PDF editing engine" (2026-11-13,
+round 3). Golden rule: change one letter, and nothing but that letter changes, where the file allows it. This file
+is the engineering report for both rounds; round 2's before/after pictures and tables are kept in
+`docs/edit-pdf-precision/`.
 
-## How Edit Text works (audit)
+## 1. How Edit Text works
 
-1. **Read** — pdf.js renders and extracts text (`text-runs.ts`); our own content interpreter (`content-stream.ts`,
-   `pdf-fonts.ts`, worker `scan-page.ts`) reads every show: font resource, code bytes, glyph positions, Tc/Tw/Tz/Ts,
-   render mode, colour, CTM.
-2. **Lines** — `paragraphs.ts` groups pdf.js items into paragraphs and lines; `alignGlyphs` matches every character of
-   a line to its original glyph (code, font, size, advance), ligatures included (`TextSource`).
+1. **Read** — pdf.js renders the page and extracts its text (`text-runs.ts`). Our own content-stream interpreter
+   (`content-stream.ts`, `pdf-fonts.ts`, worker `scan-page.ts`) reads every text show: font resource, code bytes,
+   glyph positions, Tc/Tw/Tz/Ts, render mode, colour, CTM, and (round 3) the chain of `Do` operators that led to
+   it, so two drawings of one form are told apart.
+2. **Lines** — `paragraphs.ts` groups pdf.js items into paragraphs and lines; `alignGlyphs` matches every character
+   of a line to its original glyph (code, font, size, advance), ligatures included (`TextSource`). A line with
+   right-to-left text is matched in the order it is SEEN (bidi-js, `bidi.ts visualLine`).
 3. **Edit** — typing changes the text object; `local-edit.ts localLayout` decides, character by character, what is
    kept, what is new and where each glyph goes. The preview (`ObjectShape`, `PageStage`) and the export share it.
-4. **Save** — `edit.ts exportEdits` (worker), `remove-text.ts`, pdf-lib save (metadata not touched).
+4. **Save** — `edit.ts exportEdits` (worker): `remove-text.ts substituteText` rewrites only the shows that hold the
+   changed glyphs, inside the page's own content (or a copy of the form holding them). The page is interpreted again
+   and must draw exactly what was planned (±0.01 pt), else everything is put back and the older path (line written
+   again, or paragraph laid out again) is used. pdf-lib saves the file.
 
-## Root causes found (corpus run against the previous engine: 45 / 61 passed)
+Nothing is rasterized, no page is rebuilt, and an edit that succeeds in place draws nothing on top of the page.
 
-| Symptom (corpus cases)                                                                                                         | Root cause                                                                                                              |
-| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| A letter of another width moved the whole rest of the line (A2, A4, A8, D2, D4, F2, G2: 160–1,800 px outside the word at 2×)   | The layout moved everything after the change by the width difference.                                                   |
-| Digits after an edit drifted though widths were equal (B5)                                                                     | A new letter's advance used the paragraph's _estimated_ tracking (inflated by positioned gaps), not the show's real Tc. |
-| A clipped table cell spilled over its border (I3: 1,273 px)                                                                    | A changed line was removed and **written again at the end of the page**, outside its clipping path.                     |
-| An edited line was drawn over a watermark / an image that covered it (Z1, Z5)                                                  | Same: drawing order lost.                                                                                               |
-| Tagged PDF: the edited line left its marked content (Z3)                                                                       | Same: the rewritten line was outside its `BDC … EMC` (structure tree / accessibility).                                  |
-| Rotated text and `/Rotate` pages: anti-aliasing changes along the whole line (H2, H4); a re-edit drifted by 2–7 px (C2)        | Rewritten lines are drawn through another matrix; rotated paragraphs were never edited locally.                         |
-| Also lost by the rewrite (listed as limits before): per-glyph opacity, blend modes, pattern/ICC/Separation colours, soft masks | The rewrite only carries a device colour and one opacity.                                                               |
+## 2. What was wrong (diagnosis of round 3) and what fixed it
 
-## What changed
+Each row was reproduced as a failing case before the fix; the case names are in the corpus (section 5).
 
-- **In-place substitution** (`remove-text.ts substituteText`, `edit.ts substitutions`): a local edit now rewrites only
-  the shows that hold the changed glyphs, in the page's own content stream (a NEW stream; shared streams untouched;
-  a form drawn once gets a new copy). A replaced glyph's code is swapped for the new code **in the same show** (same
-  font resource, size, Tc/Tw/Tz/Ts, render mode, colour, clip, graphics state, marked content); glyphs that move get a
-  TJ number; every show still ends where it ended, so nothing after it moves. The page is interpreted again and every
-  glyph must be exactly as planned (code and position, ±0.01 pt), else the page is restored and the old path is used.
-  New letters must be glyphs of the font of the text they land in; a letter the subset lacks (look-alike face) still
-  writes the line again (previous path, unchanged).
-- **Width policy** (`local-edit.ts`): the rest of the edited word moves by the width difference; the next word gap
-  absorbs it while the gap stays between 0.5× and 2× its width, so the rest of the line keeps its place. Beyond that
-  (e.g. "i" → "m" before a narrow space) the rest of the line moves, as native typesetting would. Equal widths
-  (digits, most accents) move nothing.
-- **Real spacing**: each source font records the show's own Tc and Tw (`TextSource.fonts[].tc/tw`); new letters use
-  them. A new letter's pair distance no longer double-counts kerning with the next kept letter.
-- **Rotated text** (any angle, and `/Rotate` pages): glyphs are matched in the paragraph's upright frame
-  (`text-runs.ts`, `turn`, `coverShift`), so rotated lines get local, in-place edits too.
-- **Preview = export**: the preview covers and redraws only the glyphs that change or move (`cutBoxes`, `LocalLines`
-  up to `to`); the page's own pixels show everywhere else.
-- **Signed PDFs**: `isSignedPdf` (`client.ts`, a signature dictionary's `/ByteRange`) → a notice when the file opens
-  and a line in the Export panel: saving invalidates the signature (6 languages).
-- **Scanned pages**: a page with no text (an image, or only an invisible OCR layer) now says "This page has no
-  editable text…" with Edit Text instead of doing nothing. OCR text is never offered as original text.
-- **After-save check** (`verify-export.ts`): accepts an edited line interleaved with a superscript of another
-  baseline (in place keeps it where it was); rotated local lines are checked on the page.
+| #   | What the user saw                                                                                                                                            | Root cause                                                                                               | Where                           | Fix                                                                                                            | Test                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 1   | An amount in a right-aligned column grew to the right, out of its column                                                                                     | The width policy always moved the text AFTER the change                                                  | `local-edit.ts`                 | A line keeps the edge it is aligned on (`TextSource.anchor`); `lift.ts lineAnchor` reads it from the page      | R1 R2 R3 R4 R7 R9, `line-anchor.test.ts` |
+| 2   | A centred title was off-centre after an edit                                                                                                                 | Same                                                                                                     | same                            | Centre anchor: both sides give way by half                                                                     | R5 R6                                    |
+| 3   | Text in a form drawn twice, or in a form inside a form, was only covered; the original stayed in the file                                                    | Only a form drawn once by the page itself could be rewritten                                             | `remove-text.ts`                | `rewriter`: one drawing gets its own copy of each form on the way, any depth; other drawings keep the original | X1 X2 X4 X5                              |
+| 4   | A letter the embedded font lacks moved its whole line to the end of the page content: it came out from under overlays, out of clipping paths, out of its tag | Any non-original glyph forced the line to be written again                                               | `edit.ts`, `remove-text.ts`     | The letter is drawn at its place in a second font, inside the same text object                                 | S3 S4 S5                                 |
+| 5   | A look-alike font was used although the same font had the letter in another subset on the page                                                               | Only the paragraph's own fonts were searched                                                             | `text-runs.ts`                  | Same family + same weight + same slant fonts of the page are used first                                        | S6, `exact-export.test.ts`               |
+| 6   | Text longer than its room silently re-wrapped the paragraph                                                                                                  | The in-place layout gave up past the limit                                                               | `local-edit.ts`                 | Layout Lock: kept in its line, reported; Reflow is an explicit mode                                            | V1, `editor-layout.spec.ts`              |
+| 7   | A word typed at the end of a line could be given to the next line, moving that whole line                                                                    | A tie between two ways of cutting the new text into the old lines                                        | `local-edit.ts splitLines`      | Fewer changed lines win a tie                                                                                  | V2, `local-edit.test.ts`                 |
+| 8   | Changing a digit in an Arabic line re-set the whole paragraph in another font                                                                                | Glyphs were matched in reading order; a right-to-left line lies in visual order                          | `local-edit.ts`, `text-runs.ts` | Lines are matched and edited as seen; digits, Latin, punctuation and Hebrew change in place                    | G6 G7                                    |
+| 9   | An unchanged Arabic paragraph was written again on every save                                                                                                | Same (no glyph match, so "unchanged" was never recognised)                                               | same                            | Same                                                                                                           | `rtl-export.test.ts`                     |
+| 10  | A page with only an in-place edit still gained two wrapper streams and an empty block                                                                        | The export always isolated the page before drawing                                                       | `edit.ts`                       | Nothing is added when nothing is drawn                                                                         | "an in-place edit adds nothing else"     |
+| 11  | The old form and the old resources stayed in the saved file as unreferenced objects (old text recoverable) when the page's resources were an indirect object | pdf-lib writes every object it holds, referenced or not                                                  | `remove-text.ts`                | `sweep`: what the page no longer uses is deleted when nothing else refers to it                                | "leaves no copy of the old form"         |
+| 12  | In Chrome's engine (PDFium) the rest of the line shifted by a fraction of a pixel after a look-alike letter; pdf.js showed nothing                           | The rest of the show was re-placed with an absolute `Tm`; PDFium adds up its own whole-unit glyph widths | `remove-text.ts showText`       | Everything stays relative to the pen (no `Tm`)                                                                 | PDFium columns of S1–S6                  |
+| 13  | A password-protected PDF was reported as "could not be read" in every tool                                                                                   | `instanceof EncryptedPDFError` is false in pdf-lib's ES5 build                                           | `ops.ts loadPdf`                | The message is checked too                                                                                     | "refuses an encrypted PDF"               |
+| 14  | A scan, a scan with an OCR layer, outlined text and unreadable fonts all gave the same message                                                               | No classification                                                                                        | `text-runs.ts pageKind`         | Four honest messages (6 languages)                                                                             | `text-runs.test.ts`                      |
 
-## Regression corpus (`tests/fixtures/precision/corpus.ts`, `src/features/editor/precision-corpus.test.ts`)
+Rows 12 and 13 were found by the new tests themselves (the second renderer, the robustness tests).
 
-61 PDFs built in code: A single letters (Helvetica, Times, TrueType, Type0 subsets, CFF, Courier), B numbers (amounts,
-invoice numbers, table cells, dates, positioned gaps), C bold (incl. bold label + regular value), D colours (RGB,
-CMYK, grey, Separation spot colour, two colours on a line), E 5 / 7.5 / 36 pt, F typography (TJ kerning, ligatures,
-custom `/Differences` encoding, °±€, Tc/Tw, Tz, outlined text), G French/Spanish/German/Italian accents, H slanted,
-`/Rotate 90`, 90° and 30° text, I tables (borders, header fill, multiply highlight, clipped cell), J one letter on page
-15 of 30 with outline, link, form field and metadata, K scanned pages (image only; invisible OCR layer), Z drawing
-order and state (watermark over text, 50 % opacity, tagged PDF, form XObject, image over text, middle line of a
-paragraph, swapped letters), S letters a subset lacks.
+## 3. The engine now
 
-Each case: detect → lift → edit → export (the editor's own code), reopen, render with pdf.js at 2× and 4×, and
-compare with (1) the original outside the region where a native reference differs from it, (2) a REFERENCE PDF that
-draws the edited line natively under the width policy (worked out from the fonts' own metrics, not the editor's
-code), (3) every other page, (4) text, font/size/colour, page sizes, annotations, outline, form field value, metadata,
-marked content, (5) the app's after-save check, and (L) reopen the export, edit back, save: must render exactly as
-the original. Pixel comparison is strict (any channel difference counts, no tolerance).
+- **In-place substitution** (`remove-text.ts substituteText`): a replaced glyph's code is swapped in the SAME show
+  (same font resource, size, Tc/Tw/Tz/Ts, render mode, colour, clip, graphics state, marked content); glyphs that
+  move get a TJ number; every show still ends where it ended, so nothing after it moves. All or nothing, verified by
+  interpreting the page again.
+- **Forms** (`rewriter`): text inside form XObjects at any depth the scan follows (three levels), drawn once or
+  several times, shared between pages or not. Shared streams and resource dictionaries are never changed: the page
+  gets a new content stream and each form on the way a new copy; old ones are deleted when nothing uses them.
+- **A letter the font lacks**: drawn at its place, in order — first in another subset of the same typeface on the
+  page (the original font, level 1), else in the look-alike or standard face (level 2, said in the Inspector).
+- **Width policy** (`local-edit.ts`): equal widths move nothing. Otherwise the rest of the edited word moves and the
+  next word gap absorbs the difference while it stays between half and twice its width, else the rest of the line
+  moves. A right-aligned line gives way on its left instead (mirrored), a centred line on both sides.
+- **Alignment** (`lift.ts lineAnchor`): several lines say it themselves (same right edges, different left ones). A
+  single line is judged by what it lines up with on the page within 0.75 pt: a shared left edge always wins; flush
+  right with two other lines (one for a number); a money amount among lines of the same width; centred with two
+  other lines or on the page's centre. When in doubt the line stays left-anchored.
+- **Two modes** (Inspector, existing text only): **Keep layout** (default) never re-wraps; a line wider than its
+  room stays in its line, the Inspector says by how many points and the save repeats it. **Reflow paragraph** lays
+  the paragraph out again, shown in the preview before saving. A line break added or removed is a reflow by nature
+  (the Inspector says so).
+- **Right-to-left lines**: digits, Latin, punctuation and Hebrew letters are edited in place, the line keeping its
+  right edge. Arabic letters need shaping the page's glyph codes cannot give: that edit is a reflow in the library
+  face (level 3).
+- **Capability levels** (`EditExport.levels`): 1 in place with the original font's glyphs; 2 in place with a
+  look-alike letter, or a line written again; 3 paragraph laid out again; 4 OCR-assisted reconstruction — **not
+  implemented**; 5 covered, original kept underneath (clipping text, vertical text, fonts whose widths cannot be
+  trusted), always said to the user.
+- **Page kinds** (`pageKind`): native text; scan; scan with a hidden OCR layer (never offered as the page's text);
+  outlined text; text in fonts without usable character codes; empty.
+- **Signed PDFs**: editable, with a warning when the file opens and in the Export panel (saving invalidates the
+  signature). **Encrypted PDFs**: refused with "password-protected, unlock it first".
 
-Run: `npx vitest run src/features/editor/precision-corpus.test.ts` → `tests/fixtures/precision/out/report.md`, `.json`
-and one side-by-side PNG per case (original | export | diff in red).
+## 4. Supported / not supported
 
-**Result (2026-11-10):** previous engine 45 / 61 (`docs/edit-pdf-precision/report-before.md`), now **61 / 61**
-(`report-after.md`): 0 changed pixels outside the edit and 0 against the reference at 2× and 4× in every edited case,
-other pages 0, round trip 0, after-save check clean, tags kept. 59 / 59 edits are in place; the 2 look-alike cases
-(S1, S2) write their line again (still 0 px outside; their 0 px against the reference is because the fixture fonts
-are the same OFL faces as the look-alikes — with a real proprietary font the new letter will look close, not equal).
+| Case                                                                                                                                           | Result                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Letters, digits, punctuation replaced, added or removed inside a line, in a font that has the glyph                                            | Level 1, in place                                                          |
+| Any upright or rotated angle, slanted, `/Rotate` 90/180/270 pages, scaled CTM, Tc/Tw/Tz/Ts, outlines, fill + stroke, any colour space, opacity | Level 1, in place                                                          |
+| Right-aligned and centred lines                                                                                                                | Level 1, the aligned edge is kept                                          |
+| Text in form XObjects (drawn once, several times, nested, shared by pages)                                                                     | Level 1, in place in a copy                                                |
+| Digits, Latin, punctuation in Arabic lines                                                                                                     | Level 1, in place                                                          |
+| A letter the subset lacks, another subset of the typeface on the page has it                                                                   | Level 1, that font's glyph                                                 |
+| A letter no font of the page has                                                                                                               | Level 2: that letter in the look-alike face, everything else untouched     |
+| Text wider than its room                                                                                                                       | Kept in its line and reported (Keep layout), or Reflow                     |
+| Line breaks added or removed, text restyled in the Inspector, Reflow mode                                                                      | Level 3: paragraph laid out again                                          |
+| Arabic letters changed                                                                                                                         | Level 3: paragraph shaped again in the library face (close, not identical) |
+| Decomposed accents, fonts written as direct dictionaries, hyphenated paragraphs re-joined                                                      | Level 3                                                                    |
+| Clipping text (Tr 4–7), vertical writing, fonts without usable widths, forms nested more than three deep                                       | Level 5: covered, original kept, said                                      |
+| Scanned pages, OCR layers, outlined text                                                                                                       | Not offered as text; the page says which it is                             |
+| Encrypted PDF                                                                                                                                  | Refused with a clear message                                               |
 
-Before / after (original | export | diff), in `docs/edit-pdf-precision/`:
+## 5. Proof: the regression corpus
 
-| Case                                   | Before                                                         | After                                                         |
-| -------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
-| A2 wider letter: rest of line moved    | ![](edit-pdf-precision/A2-helvetica-wider-absorbed-before.png) | ![](edit-pdf-precision/A2-helvetica-wider-absorbed-after.png) |
-| B5 positioned gaps: digits drifted     | ![](edit-pdf-precision/B5-phone-positioned-gaps-before.png)    | ![](edit-pdf-precision/B5-phone-positioned-gaps-after.png)    |
-| I3 clipped cell: text spilled out      | ![](edit-pdf-precision/I3-cell-clipped-before.png)             | ![](edit-pdf-precision/I3-cell-clipped-after.png)             |
-| Z1 watermark: line drawn over it       | ![](edit-pdf-precision/Z1-watermark-over-text-before.png)      | ![](edit-pdf-precision/Z1-watermark-over-text-after.png)      |
-| Z5 image over text: line drawn over it | ![](edit-pdf-precision/Z5-image-over-text-before.png)          | ![](edit-pdf-precision/Z5-image-over-text-after.png)          |
+`tests/fixtures/precision/corpus.ts` (116 PDFs built in code) and `src/features/editor/precision-corpus.test.ts`.
+Each case is edited the editor's way (detect → lift → edit → export), reopened, and compared, with **no tolerance**
+(any channel difference counts):
 
-Other checks run: full unit suite (1,539 passed), editor + document-session + redact e2e on a production build
-(desktop Chromium: 59 passed, after updating `editor-styles.spec.ts` to the narrower redraw), new
-`editor-notices.spec.ts` (signed PDF, scanned page: 2 passed).
+1. with the ORIGINAL outside the region where a native reference differs from it — pdf.js at 2× and 4×, PDFium
+   (Chrome's engine, WebAssembly, tests only) at 2×;
+2. with a REFERENCE PDF that draws the edited line natively under the width policy, worked out from the fonts' own
+   metrics, never from the editor's code — pdf.js 2× and 4×, PDFium 2×;
+3. every other page; 4. text extraction (pdf.js and PDFium), font, size, colour; 5. page sizes, rotation,
+   annotations, outline, form field and its value, metadata, tags and marked content; 6. the app's own after-save
+   check; 7. reopen the export, edit back, save: the original again (four times over in the P cases); 8. the
+   expected path, level and overflow report.
 
-## Supported / not supported
+Cases: A single letters · B numbers · C bold · D colours · E sizes · F typography · G languages (French, Spanish,
+German, Italian, Arabic lines) · H rotation and transforms · I tables · J 30 pages with outline, link, field,
+metadata · K page kinds · L annotations · N the prompt's own examples · P repeated edits · Q text near other
+content · R alignment · S missing letters · T text state · V overflow · W words and sentences · X forms · Z
+drawing order and graphics state. Six more tests cover encrypted and damaged files, an undone edit, "nothing else
+added to the page", "no copy of the old form left", and the levels.
 
-| Case                                                                                            | Result                                                                                      |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Letters/digits replaced, added or removed inside a line, in a font that has the new glyph       | In place: only the changed glyphs (and the rest of their word if the width differs) change. |
-| Any upright or rotated angle, slanted, `/Rotate` pages, Tc/Tw/Tz/Ts, outlines, any colour space | In place.                                                                                   |
-| Text in a form XObject drawn once                                                               | In place in a new copy of the form.                                                         |
-| A letter the embedded subset lacks                                                              | Line written again; that letter in the font's look-alike face (Inspector says which).       |
-| Line breaks added/removed, text grown past the next text on its row, restyled in the Inspector  | Paragraph laid out again (unchanged behaviour).                                             |
-| Right-to-left text (Arabic), decomposed accents, direct font dictionaries                       | Paragraph laid out again; Arabic is shaped by the paragraph layout.                         |
-| Text in nested forms or a form drawn twice; clipping text (Tr 4–7)                              | Covered, original kept underneath (labelled).                                               |
-| Scanned pages / OCR layers                                                                      | Not offered as text; the page says so.                                                      |
-| Digitally signed PDF                                                                            | Editable; warned that saving invalidates the signature.                                     |
+Run: `npx vitest run src/features/editor/precision-corpus.test.ts` → `tests/fixtures/precision/out/report.md`,
+`.json`, and one picture per case (original | export | changed pixels in red). The 2026-11-13 run is saved as
+`docs/edit-pdf-precision/report-2026-11-13.md`.
 
-## Remaining limits
+**Result (2026-11-13): 116 / 116 pass.** Of the 113 edited cases (3 are pages with nothing to edit), 112 change the page in place — 107 at level 1, 5 at level 2 (a look-alike letter) — and 1 is a reflow (Arabic letters, level 3). Changed pixels outside the edit: **0 in all 113**, in pdf.js at 2× and 4× and in PDFium at 2×; other pages: 0. The 106 exact cases render identically to their native reference in both renderers (0 px), and 105 of them restore the original exactly when edited back (V1 has no way back, see limits). The reflow case G8 leaves the rest of the page untouched but differs from a native rendering inside its line (1,157 px at 2×).
 
-- A wider letter before a narrow gap (e.g. "i" → "m" then a space) moves the rest of its line, like native text.
-  A right-aligned value that grows (e.g. 950 → 1,050) grows to the right.
-- Letters a subset lacks are close to, not identical with, the original font (look-alike face).
-- The whole file is saved again by pdf-lib (not an incremental update): unchanged objects are kept, but byte offsets
-  change, so any digital signature stops verifying (the editor warns).
-- Arabic edits are re-laid out as a paragraph (shaping), not glyph by glyph.
-- Renderers checked: pdf.js (the editor's) and our interpreter; PDFium/MuPDF and Firefox/Safari not run.
-- The corpus fonts are OFL stand-ins for Arial/Calibri/Myriad (licensing); real proprietary subsets behave the same
-  structurally but were not part of this run.
+Pictures (original | export | difference):
 
-## Engine choice
+| Case                                      | Picture                                                     |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| R1 amount flush right grows to the left   | ![](edit-pdf-precision/R1-right-aligned-amount-grows.png)   |
+| X1 form drawn twice: one drawing changes  | ![](edit-pdf-precision/X1-form-drawn-twice.png)             |
+| S3 missing letter stays under the overlay | ![](edit-pdf-precision/S3-missing-letter-under-overlay.png) |
+| G6 digits in an Arabic line               | ![](edit-pdf-precision/G6-arabic-line-digits.png)           |
+| V1 overflow kept in its line              | ![](edit-pdf-precision/V1-overflow-kept-in-line.png)        |
 
-Kept pdf.js (render, text) + our content interpreter + pdf-lib (save). The precision problem was in how changes were
-written, not in the libraries: pdf-lib never needs to "draw" text for an in-place edit, only to store the rewritten
-stream. PDFium/MuPDF were not needed for this (MuPDF's AGPL licence would also need a commercial licence).
+The editor itself: ![](edit-pdf-precision/ui-right-aligned-amount.png) ![](edit-pdf-precision/ui-overflow-notice.png)
+
+## 6. Performance (measured, this PC, Node 24)
+
+`EDIT_PERF=1 npx vitest run src/features/editor/edit-perf.test.ts`: a 100-page document, 42 lines and 2,858
+glyphs a page, one letter changed on page 50.
+
+| Step                                                             | Time   |
+| ---------------------------------------------------------------- | ------ |
+| Open (pdf-lib parse, once per document)                          | 38 ms  |
+| Read one page (content interpreter)                              | 33 ms  |
+| Detect the paragraphs of one page (pdf.js text + glyph matching) | 91 ms  |
+| Lift one paragraph                                               | 6 ms   |
+| Layout per keystroke                                             | 3 ms   |
+| Save: parse, in-place edit, verification, write 100 pages        | 110 ms |
+
+Pages are read on demand (the last few kept), the export touches only edited pages, and the layout is pure
+arithmetic on the lifted glyphs. No optimisation was needed; the test fails if a keystroke passes 20 ms or a save
+one minute.
+
+## 7. Limits (known, not hidden)
+
+- **Scans**: no OCR-assisted editing of the pixels of a scan (level 4 does not exist). Text can be covered and new
+  text added on top, which the editor says is not the original text.
+- **Arabic letters** are re-shaped in the library face: close, not identical (G8: the rest of the page is
+  unchanged, the line itself differs from a native rendering).
+- **Look-alike letters** (level 2) are close to, not identical with, the original font. The corpus fonts are OFL
+  stand-ins for Arial, Calibri and Myriad; real proprietary subsets behave the same structurally but were not run.
+- **Subsets without a ToUnicode map** (some LaTeX Type 1 subsets) and **Type 3 fonts**: kept glyphs stay exact, new
+  letters come from the paragraph's own glyphs or a look-alike.
+- **Overflow** that overlaps the next text reads as one line with it after saving: editing it back does not restore
+  the original spacing (V1 skips the round trip for that reason).
+- **Alignment** of a single line is a judgement from the page (section 3); an ambiguous line stays left-anchored.
+- **Renderers**: pdf.js and PDFium agree on every case. Adobe Acrobat, Apple Preview and others were not run.
+  Two renderer facts worth knowing: PDFium places glyphs on whole pixels from its own whole-unit widths, so after a
+  look-alike letter the rest of the line can differ by that one glyph's rounding (0 pixels in the six S cases);
+  pdf.js draws a line moved by a leading TJ number and the same line started at another `Tm` with a few edge
+  pixels of difference at 4× (the reference uses the TJ form for that reason).
+- **Saving** rewrites the whole file with pdf-lib, on purpose: an incremental update would keep the old text in the
+  file. Unchanged objects are kept, byte offsets change, and any digital signature stops verifying (warned).
+- **Mobile** e2e was not run in round 3.
+
+## 8. Engine and licences
+
+Kept: pdf.js (Apache-2.0) for rendering and text, our content interpreter, pdf-lib (MIT) for the object model and
+saving, fontkit (MIT) and bidi-js (MIT). An in-place edit never needs a library to "draw" text; it only stores a
+rewritten stream. Added for tests only (devDependency, not shipped): `@hyzyla/pdfium` (MIT) with PDFium
+(BSD-3-Clause / Apache-2.0). Not used: MuPDF (AGPL, would need a commercial licence), HarfBuzz (fontkit shapes the
+reflow path), any paid API.
+
+## 9. Keeping it this way
+
+Before any change to Edit Text: `npx vitest run src/features/editor src/lib/pdf --maxWorkers=2` (unit, fonts,
+corpus with both renderers, export/reopen, right-to-left), `npm run typecheck`, `npm run lint`, then a production
+build and `tests/e2e/editor*.spec.ts`. A failing corpus case is a defect to explain, never a threshold to loosen;
+a new limitation goes into section 7.

@@ -25,6 +25,7 @@ noindex
 outcome
 p
 pdfjs
+perf
 plain
 plan
 product
