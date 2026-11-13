@@ -28,6 +28,12 @@ export interface ScanOptions {
   paper?: [number, number, number];
   /** Degrees the page was turned on the glass (clockwise). */
   turn?: number;
+  /** A black-and-white (1-bit) scan: no greys, no grain. */
+  bitonal?: boolean;
+  /** Uneven light: how much darker the paper is at the right edge than at the left (0–1). */
+  shade?: number;
+  /** Another way to store the picture (a JPEG encoder, say): the file bytes for RGB pixels. */
+  encode?: (rgb: Uint8Array, width: number, height: number) => Promise<{ bytes: Uint8Array; jpeg: boolean }>;
 }
 
 function png(rgb: Uint8Array, w: number, h: number): Uint8Array {
@@ -84,7 +90,7 @@ function blurred(src: Float32Array, w: number, h: number, sigma: number): Float3
 let library: Promise<PDFiumLibrary> | undefined;
 
 export async function scannedPdf(lines: ScannedLine[], options: ScanOptions = {}): Promise<Uint8Array> {
-  const { width = 480, height = 300, dpi = 150, blur = 0.8, noise = 3, turn = 0 } = options;
+  const { width = 480, height = 300, dpi = 150, blur = 0.8, noise = 3, turn = 0, shade = 0 } = options;
   const ink = options.ink ?? [58, 58, 72];
   const paper = options.paper ?? [239, 236, 228];
   const text = await PDFDocument.create();
@@ -99,7 +105,6 @@ export async function scannedPdf(lines: ScannedLine[], options: ScanOptions = {}
     const t = (-turn * Math.PI) / 180;
     const [cx, cy] = [width / 2, height / 2];
     const [cos, sin] = [Math.cos(t), Math.sin(t)];
-    page.pushOperators(); // keeps pdf-lib's content stream open before the prepend below
     const content = `q ${cos} ${sin} ${-sin} ${cos} ${cx - cos * cx + sin * cy} ${cy - sin * cx - cos * cy} cm\n`;
     const stream = text.context.register(text.context.flateStream(content));
     const end = text.context.register(text.context.flateStream('\nQ'));
@@ -128,20 +133,28 @@ export async function scannedPdf(lines: ScannedLine[], options: ScanOptions = {}
     };
     rgb = new Uint8Array(w * h * 3);
     for (let i = 0; i < w * h; i++) {
+      if (options.bitonal) {
+        rgb.fill(soft[i] >= 0.5 ? 0 : 255, 3 * i, 3 * i + 3);
+        continue;
+      }
       const speck = noise
         ? Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random()) * noise
         : 0;
+      const light = 1 - (shade * (i % w)) / w;
       for (let c = 0; c < 3; c++)
         rgb[3 * i + c] = Math.max(
           0,
-          Math.min(255, Math.round(paper[c] + (ink[c] - paper[c]) * soft[i] + speck)),
+          Math.min(255, Math.round((paper[c] + (ink[c] - paper[c]) * soft[i]) * light + speck)),
         );
     }
   } finally {
     doc.destroy();
   }
   const out = await PDFDocument.create();
-  const picture = await out.embedPng(png(rgb, w, h));
+  const stored = await options.encode?.(rgb, w, h);
+  const picture = stored?.jpeg
+    ? await out.embedJpg(stored.bytes)
+    : await out.embedPng(stored?.bytes ?? png(rgb, w, h));
   out.addPage([width, height]).drawImage(picture, { x: 0, y: 0, width, height });
   return out.save();
 }
@@ -162,20 +175,4 @@ export async function pagePixels(bytes: Uint8Array, dpi = 150): Promise<Pixels> 
   } finally {
     doc.destroy();
   }
-}
-
-/** A part of such a picture as a PNG file, each pixel `zoom` times larger (to look at a result). */
-export function cropPng(
-  picture: Pixels,
-  box: { x: number; y: number; w: number; h: number },
-  zoom = 1,
-): Uint8Array {
-  const [w, h] = [box.w * zoom, box.h * zoom];
-  const rgb = new Uint8Array(w * h * 3);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const from = 4 * ((box.y + Math.floor(y / zoom)) * picture.width + box.x + Math.floor(x / zoom));
-      rgb.set(picture.data.subarray(from, from + 3), 3 * (y * w + x));
-    }
-  return png(rgb, w, h);
 }

@@ -72,11 +72,13 @@ Rows 12 and 13 were found by the new tests themselves (the second renderer, the 
   right edge. Arabic letters need shaping the page's glyph codes cannot give: that edit is a reflow in the library
   face (level 3).
 - **Capability levels** (`EditExport.levels`): 1 in place with the original font's glyphs; 2 in place with a
-  look-alike letter, or a line written again; 3 paragraph laid out again; 4 OCR-assisted reconstruction — **not
-  implemented**; 5 covered, original kept underneath (clipping text, vertical text, fonts whose widths cannot be
+  look-alike letter, or a line written again; 3 paragraph laid out again; 4 OCR-assisted editing of a scanned
+  page, done on its pixels before the export (section 11; the export only sees pictures, so `levels` never
+  holds a 4); 5 covered, original kept underneath (clipping text, vertical text, fonts whose widths cannot be
   trusted), always said to the user.
-- **Page kinds** (`pageKind`): native text; scan; scan with a hidden OCR layer (never offered as the page's text);
-  outlined text; text in fonts without usable character codes; empty.
+- **Page kinds** (`pageKind`): native text; scan; scan with a hidden OCR layer (never offered as the page's text:
+  like a plain scan, its picture is read again); outlined text; text in fonts without usable character codes;
+  empty.
 - **Signed PDFs**: editable, with a warning when the file opens and in the Export panel (saving invalidates the
   signature). **Encrypted PDFs**: refused with "password-protected, unlock it first".
 
@@ -96,7 +98,8 @@ Rows 12 and 13 were found by the new tests themselves (the second renderer, the 
 | Arabic letters changed                                                                                                                         | Level 3: paragraph shaped again in the library face (close, not identical) |
 | Decomposed accents, fonts written as direct dictionaries, hyphenated paragraphs re-joined                                                      | Level 3                                                                    |
 | Clipping text (Tr 4–7), vertical writing, fonts without usable widths, forms nested more than three deep                                       | Level 5: covered, original kept, said                                      |
-| Scanned pages, OCR layers, outlined text                                                                                                       | Not offered as text; the page says which it is                             |
+| Scanned pages, with or without a hidden OCR layer                                                                                              | Level 4 (section 11): lines read on the device, changes saved as pixels    |
+| Outlined text                                                                                                                                  | Not offered as text; the page says so                                      |
 | Encrypted PDF                                                                                                                                  | Refused with a clear message                                               |
 
 ## 5. Proof: the regression corpus
@@ -159,8 +162,9 @@ one minute.
 
 ## 7. Limits (known, not hidden)
 
-- **Scans**: no OCR-assisted editing of the pixels of a scan (level 4 does not exist). Text can be covered and new
-  text added on top, which the editor says is not the original text.
+- **Scans** (section 11): the old words stay in the picture under the new ones (said to the user); four font
+  families are compared; OCR reads in the page language, the browser's languages and English; a page turned more
+  than about 3° is not offered; a page mixing real text and a scanned picture is edited as text only.
 - **Arabic letters** are re-shaped in the library face: close, not identical (G8: the rest of the page is
   unchanged, the line itself differs from a native rendering).
 - **Look-alike letters** (level 2) are close to, not identical with, the original font. The corpus fonts are OFL
@@ -200,3 +204,41 @@ Before any change to Edit Text: `npx vitest run src/features/editor src/lib/pdf 
 corpus with both renderers, export/reopen, right-to-left), `npm run typecheck`, `npm run lint`, then a production
 build and `tests/e2e/editor*.spec.ts`. A failing corpus case is a defect to explain, never a threshold to loosen;
 a new limitation goes into section 7.
+
+## 11. Scanned pages (level 4, 2026-11-13, not deployed yet)
+
+Owner request: a scanned page must be editable and the new text must keep the scan's look (colour, faded and
+pixelated ink, font family, weight). A scan is a picture, so nothing here touches text operators.
+
+- **Reading** (`src/features/editor/scan-text.ts`): in Edit Text, a page of kind `scan` or `ocr` is rendered at the
+  density of its own picture (from the largest image on the page, capped at 16 megapixels) and read by the OCR tool's
+  engine (tesseract.js, on the device, Free, no upload). Each line becomes one run; lines the engine is unsure of
+  (under 55 %) or turned more than about 3° are not offered.
+- **Look of a line**, measured on its pixels (`src/lib/pdf/scan-look.ts`, pure, unit-tested): paper and ink colour
+  (the ink corrected for how much the blur thins the strokes), grain of the paper, blur of the edges (the page's
+  own, found by drawing the line and blurring it until its edges are as soft), size and baseline (letter height above
+  the row the letters stand on), slant, and the face that fits best among Arimo, Tinos, Cousine, Carlito (Arabic:
+  Noto Naskh Arabic, Noto Sans Arabic), regular or bold, upright or italic: first by how evenly the face's word
+  widths match the scan's, then by shape and amount of ink once drawn and blurred like the scan.
+- **A change** (`scanPlan`): the words of the line are compared with the new text (longest common subsequence).
+  Words left alone are not touched at all; changed words are cleared and drawn again; words after a change slide
+  along the line as the very pixels they are in the scan. A right-aligned line keeps its right edge. Another font,
+  size or colour, or a text that wraps, draws the whole line again. Deleting a line's text clears the line.
+- **The picture** (`composePatch`): cleared ink is filled row by row from the paper at both its ends and grained like
+  the page; new text is drawn in the matched face at three times the density, brought down and blurred like the
+  scan, in the line's ink (thresholded on a black-and-white scan). Everything else is transparent. The same PNG is
+  what the page shows and what is saved (an image over the scan, `flattenScans`); the scan itself is never
+  rewritten, which is why the old words stay underneath (`KEPT.scan`, said when a line is opened).
+- **Proof**: `scan-look.test.ts` (22 tests: levels, grain, blur, rows, word boxes, every kind of change, the
+  patch, the PNG writer); `tests/e2e/editor-scan.spec.ts` on a synthetic 150 dpi scan (`scan-fixture.ts`: PDFium's
+  own faces, blurred, tinted, grained): a number changed → only its part of the line differs from the original
+  render (x 167–237 pt of a 480 pt page), every other pixel of the page identical, new ink in the scan's faded grey,
+  no text added to the file; a line emptied → paper with grain, nothing else changed.
+- **Trials while building** (same generator, not kept as tests): 150 dpi PNG 9 / 9 lines with the right family,
+  weight and slant, baselines within 0.4 pt, blur 0.75–0.85 for a true 0.8, grain 3.2 for 3; JPEG quality 75 9 / 9;
+  300 dpi 9 / 9; page turned 0.8° 9 / 9 (slope followed); black-and-white 300 dpi 8 / 9 (one line misread by OCR);
+  full A4 page 36 / 37; a faded, blurred, grainy photocopy (blur 1.5, grain 6) 6 / 9 (one line misread, one italic
+  and one short line missed). Time on this PC: the 9-line half page, 2–2.5 s of OCR and under 1 s of matching; a
+  full A4 page of 37 lines, 6 s of OCR and 6 s of matching before the matching was made cheaper (not timed again
+  on an idle machine afterwards).
+- **Not tested**: real scanner output, phone photos with uneven light, Arabic scans, mobile browsers.

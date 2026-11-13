@@ -34,9 +34,12 @@ import {
   gaussian,
   grain,
   hexOf,
+  inkEdges,
   inkRows,
   lean,
   levels,
+  normal,
+  randomSource,
   rgbOf,
   scanPlan,
   scanStyle,
@@ -222,6 +225,9 @@ interface ScanLine {
   /** Ink per pixel with the line's fullest strokes at 1 (see `full`), and where those are between paper and `lv.ink`. */
   d: Float32Array;
   depth: number;
+  /** The grain of the paper around the line (grey levels), and the ink (on the scale of `d`) it can pass for. */
+  grain: number;
+  floor: number;
   /** First and last inked row of the crop, on the line's own slope about its middle. */
   top: number;
   bottom: number;
@@ -236,7 +242,9 @@ function lineOf(raster: PageRaster, l: OcrLine, zoom: number): ScanLine | null {
   const words = l.words
     .filter((w) => w.text.trim())
     .map((w) => ({ text: w.text.trim(), x0: w.x0 / zoom, x1: w.x1 / zoom }));
+  // The text in reading order; the boxes from left to right (a right-to-left line is read from its right end).
   const text = words.map((w) => w.text).join(' ');
+  words.sort((a, z) => a.x0 - z.x0);
   if (l.confidence < MIN_CONFIDENCE || !/[\p{L}\p{N}]/u.test(text)) return null;
   const [x0, x1] = [Math.min(...words.map((w) => w.x0)), Math.max(...words.map((w) => w.x1))];
   const [y0, y1] = [l.y0 / zoom, l.y1 / zoom];
@@ -252,9 +260,22 @@ function lineOf(raster: PageRaster, l: OcrLine, zoom: number): ScanLine | null {
   const img = raster.ctx.getImageData(cx, cy, cw, ch);
   const lv = levels(img);
   if (!lv) return null;
-  const { map: d, core: depth } = full(darkness(img, lv.paperL, lv.inkL));
+  const { map: inked, core: depth } = full(darkness(img, lv.paperL, lv.inkL));
+  // The grain of the paper is not ink: what stays under three of its deviations counts for nothing.
+  const speck = grain(img, lv.paperL);
+  const floor = Math.max(0.05, (3 * speck) / Math.abs(lv.paperL - lv.inkL) / (depth || 1));
+  const d = clean(inked, floor);
   const rows = inkRows(d, cw, ch, Math.floor(x0) - cx, Math.ceil(x1) - cx, slope);
   if (!rows || rows.bottom - rows.top < 4) return null;
+  // The engine's word boxes, set on the ink (new words are set by theirs).
+  const edges = inkEdges(
+    d,
+    cw,
+    ch,
+    words.map((w) => ({ x0: w.x0 - cx, x1: w.x1 - cx })),
+    Math.max(2, (y1 - y0) * 0.15),
+  );
+  edges.forEach((e, i) => Object.assign(words[i], { x0: e.x0 + cx, x1: e.x1 + cx }));
   // The engine's baseline, set on the row where the letters really end.
   const engine = (b.y0 + slope * ((l.x0 + l.x1) / 2 - b.x0)) / zoom - cy;
   const stands = baselineRow(rows.rows, engine, Math.max(2, (rows.bottom - rows.top) * 0.2));
@@ -262,8 +283,8 @@ function lineOf(raster: PageRaster, l: OcrLine, zoom: number): ScanLine | null {
   return {
     text,
     words,
-    x0,
-    x1,
+    x0: words[0].x0,
+    x1: words[words.length - 1].x1,
     base,
     slope,
     cx,
@@ -273,6 +294,8 @@ function lineOf(raster: PageRaster, l: OcrLine, zoom: number): ScanLine | null {
     lv,
     d,
     depth,
+    grain: speck,
+    floor,
     top: rows.top,
     bottom: rows.bottom,
   };
@@ -320,13 +343,20 @@ interface InkMap {
   k: number;
 }
 
-function inkMap(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void): InkMap {
+function inkMap(
+  w: number,
+  h: number,
+  draw: (ctx: CanvasRenderingContext2D) => void,
+  /** For the picture that is saved; comparing faces needs less. */
+  fine = true,
+): InkMap {
   if (!scratch) {
     const canvas = document.createElement('canvas');
     scratch = { canvas, ctx: canvas.getContext('2d', { willReadFrequently: true })! };
   }
   const { canvas, ctx } = scratch;
-  const k = w * h * 9 <= 6_000_000 ? 3 : w * h * 4 <= 6_000_000 ? 2 : 1;
+  const most = fine ? 6_000_000 : 300_000;
+  const k = w * h * 9 <= most ? 3 : w * h * 4 <= most * 1.5 ? 2 : 1;
   canvas.width = w * k;
   canvas.height = h * k;
   ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -339,9 +369,15 @@ function inkMap(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => v
   return { data: ink, w, h, k };
 }
 
-/** An ink map as a scan with edges blurred by `sigma` pixels would show it. */
+/**
+ * An ink map as a scan with edges blurred by `sigma` pixels would show it: brought to the scan's density first
+ * (cheap, and the blur measured on a page is measured through this same path, so the two agree).
+ */
 const soften = (m: InkMap, sigma: number) =>
-  shrink(gaussian(m.data, m.w * m.k, m.h * m.k, sigma * m.k), m.w * m.k, m.h * m.k, m.k);
+  gaussian(shrink(m.data, m.w * m.k, m.h * m.k, m.k), m.w, m.h, sigma);
+
+/** A map without what stays under `floor` (the grain of the paper, on a scan). */
+const clean = (map: Float32Array, floor: number) => map.map((v) => (v < floor ? 0 : v));
 
 /** A map with its fullest ink at 1: scanned lines and drawn ones compare on the same scale. */
 function full(map: Float32Array): { map: Float32Array; core: number } {
@@ -376,13 +412,13 @@ function fit(line: ScanLine, face: Face): Fit | null {
   const base = line.base;
   const mid = (line.x0 + line.x1) / 2;
   if (!(size >= 4 && size <= 600)) return null;
-  let [off, stretch, letters] = [0, 0, 0];
+  let [logs, squares, stretch, letters, all] = [0, 0, 0, 0, 0];
   const pieces = line.words.map((w) => {
     const box = m.measureText(w.text);
     const inkWidth = ((box.actualBoundingBoxLeft + box.actualBoundingBoxRight) * size) / 100;
     const sx = inkWidth > 0.5 ? (w.x1 - w.x0) / inkWidth : 1;
     const n = w.text.length;
-    off += Math.abs(Math.log(sx)) * n;
+    [logs, squares, all] = [logs + Math.log(sx) * n, squares + Math.log(sx) ** 2 * n, all + n];
     if (n >= 3) [stretch, letters] = [stretch + sx * n, letters + n];
     return {
       text: w.text,
@@ -397,23 +433,30 @@ function fit(line: ScanLine, face: Face): Fit | null {
     size,
     base,
     stretch: letters ? stretch / letters : 1,
-    off: off / Math.max(1, line.text.replace(/ /g, '').length),
+    // The right face is wider or narrower than the scan by the same amount in every word (another cut of the
+    // same design); a wrong one by a different amount in each, its letters being of other widths.
+    off: Math.sqrt(Math.max(0, squares / all - (logs / all) ** 2)) + 0.25 * Math.abs(logs / all),
     pieces,
   };
 }
 
 /** The ink of a fit, before any blur. */
 function inkOf(line: ScanLine, f: Fit): InkMap {
-  return inkMap(line.cw, line.ch, (ctx) => {
-    ctx.font = fontOf(f.face, f.size);
-    for (const p of f.pieces) {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.scale(p.sx, 1);
-      ctx.fillText(p.text, p.left, 0);
-      ctx.restore();
-    }
-  });
+  return inkMap(
+    line.cw,
+    line.ch,
+    (ctx) => {
+      ctx.font = fontOf(f.face, f.size);
+      for (const p of f.pieces) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.scale(p.sx, 1);
+        ctx.fillText(p.text, p.left, 0);
+        ctx.restore();
+      }
+    },
+    false,
+  );
 }
 
 const sum = (a: Float32Array) => a.reduce((s, v) => s + v, 0);
@@ -430,10 +473,11 @@ interface Tried {
 
 function compare(line: ScanLine, f: Fit, blur: number): Tried {
   const drawn = full(soften(inkOf(line, f), blur));
-  const [had, has] = [sum(line.d), sum(drawn.map)];
+  const map = clean(drawn.map, line.floor);
+  const [had, has] = [sum(line.d), sum(map)];
   return {
     fit: f,
-    shape: alike(drawn.map, line.d),
+    shape: alike(map, line.d),
     mass: Math.log(had && has ? had / has : 1),
     core: drawn.core,
   };
@@ -446,8 +490,15 @@ function blurOf(line: ScanLine, ink: InkMap): number | null {
   const target = sharpness(line.d, line.cw, line.ch);
   if (!target) return null;
   let before: [number, number] | null = null;
+  // Grain roughens edges: the drawn line gets the scan's own before the two are compared.
+  const random = randomSource(seedOf(line.text));
+  const rough = (map: Float32Array) =>
+    clean(
+      map.map((v) => v + normal(random) * (line.floor / 3)),
+      line.floor,
+    );
   for (const sigma of BLURS) {
-    const g = sharpness(full(soften(ink, sigma)).map, line.cw, line.ch);
+    const g = sharpness(rough(full(soften(ink, sigma)).map), line.cw, line.ch);
     if (!g) break;
     if (g <= target) {
       if (!before) return sigma;
@@ -515,14 +566,12 @@ async function styleRuns(raster: PageRaster, lines: ScanLine[]): Promise<TextRun
     if (typeof blur === 'number') blurs.push(blur);
   }
   const blur = blurs.length ? Math.round(median(blurs) * 100) / 100 : 0.6;
-  const noise = Math.round(median(sample.map((l) => grainOf(raster, l))) * 10) / 10;
+  const noise = Math.round(median(sample.map((l) => l.grain)) * 10) / 10;
   const bitonal = sample.every((l) => twoTone(raster, l));
 
   const tried = new Map<ScanLine, Tried[]>();
-  const slants: unknown[] = [];
   for (const line of lines) {
     const slant = lean(line.d, line.cw, line.ch);
-    slants.push(slant);
     const italic = slant.lean >= 0.2 && slant.gain > 1.05;
     const faces = italic ? await facesOf(familiesOf(line), true) : uprightOf(line);
     tried.set(
@@ -539,33 +588,27 @@ async function styleRuns(raster: PageRaster, lines: ScanLine[]): Promise<TextRun
     ),
   );
   const total = (t: Tried) => byShape(t) - 0.5 * Math.abs(t.mass - (fuller || 0));
+  const pick = (list: Tried[], bonus: (t: Tried) => number = () => 0) =>
+    list.reduce((x, y) => (total(y) + bonus(y) > total(x) + bonus(x) ? y : x));
+  // A page is mostly set in one family: a short line (a few digits say little) leans to it.
+  const letters = new Map<string, number>();
+  for (const [line, list] of tried) {
+    if (!list.length) continue;
+    const { family } = pick(list).fit.face;
+    letters.set(family, (letters.get(family) ?? 0) + line.text.length);
+  }
+  const usual = [...letters].sort((x, y) => y[1] - x[1])[0]?.[0];
   const styled: { line: ScanLine; fit: Fit; ink: string }[] = [];
-  const debug: unknown[] = [];
-  lines.forEach((line, at) => {
+  for (const line of lines) {
     const list = tried.get(line) ?? [];
-    debug.push({
-      text: line.text,
-      slant: slants[at],
-      fuller,
-      tried: list.map((t) => [
-        t.fit.face.family,
-        t.fit.face.weight,
-        t.fit.face.italic,
-        +t.fit.off.toFixed(3),
-        +t.shape.toFixed(3),
-        +t.mass.toFixed(3),
-        +total(t).toFixed(3),
-        +t.fit.size.toFixed(1),
-      ]),
-    });
-    if (!list.length) return;
-    const best = list.reduce((x, y) => (total(y) > total(x) ? y : x));
+    if (!list.length) continue;
+    const pull = line.text.length < 20 ? 0.04 : 0.015;
+    const best = pick(list, (t) => (t.fit.face.family === usual ? pull : 0));
     // Thin or blurred strokes never reach the real ink: the face blurred alike says by how much they fall short.
     const deeper = Math.max(0.6, Math.min(2.9, best.core ? line.depth / best.core : 1));
     const ink = line.lv.paper.map((p, c) => p - (p - line.lv.ink[c]) * deeper);
     styled.push({ line, fit: best.fit, ink: hexOf(ink) });
-  });
-  (globalThis as { __scanFits?: unknown }).__scanFits = debug;
+  }
 
   const sizes = evenSizes(styled.map((s) => s.fit.size));
   const { ppp } = raster;
@@ -636,10 +679,6 @@ async function styleRuns(raster: PageRaster, lines: ScanLine[]): Promise<TextRun
   });
 }
 
-function grainOf(raster: PageRaster, l: ScanLine): number {
-  return grain(raster.ctx.getImageData(l.cx, l.cy, l.cw, l.ch), l.lv.paperL);
-}
-
 /** Whether a line's picture holds only black and white (a 1-bit scan). */
 function twoTone(raster: PageRaster, l: ScanLine): boolean {
   const { data } = raster.ctx.getImageData(l.cx, l.cy, l.cw, l.ch);
@@ -669,38 +708,31 @@ export function scanText(file: Blob, pageIndex: number, languages: OcrLanguage[]
 async function readPage(file: Blob, pageIndex: number, languages: OcrLanguage[]): Promise<TextRun[]> {
   const raster = await pageRaster(file, pageIndex);
   if (!raster) throw new Error('The page could not be rendered');
-  // The engine reads best around 300 dpi: a coarser picture is enlarged for it.
-  const zoom = raster.ppp >= 3.2 ? 1 : raster.ppp >= 1.6 ? 2 : 3;
+  // The engine reads best from about 250 dpi: a coarser picture is enlarged for it.
+  const zoom = raster.ppp >= 3.2 ? 1 : Math.min(3, 3.47 / raster.ppp);
   const canvas = document.createElement('canvas');
-  canvas.width = raster.w * zoom;
-  canvas.height = raster.h * zoom;
+  canvas.width = Math.round(raster.w * zoom);
+  canvas.height = Math.round(raster.h * zoom);
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(raster.ctx.canvas, 0, 0, canvas.width, canvas.height);
   const image = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+  const [seenW, seenH] = [canvas.width, canvas.height];
   canvas.width = canvas.height = 0;
   if (!image) throw new Error('The page could not be encoded');
   const engine = await ocrEngine(languages);
-  const result = await engine.recognize(
-    image,
-    raster.w * zoom,
-    raster.h * zoom,
-    raster.ppp * zoom * 72,
-    false,
-  );
-  const runs = await styleRuns(
+  const result = await engine.recognize(image, seenW, seenH, raster.ppp * zoom * 72, false);
+  return styleRuns(
     raster,
     result.lines.flatMap((l) => lineOf(raster, l, zoom) ?? []),
   );
-  (globalThis as { __scanDebug?: unknown }).__scanDebug = { runs, ocr: result.lines, ppp: raster.ppp };
-  return runs;
 }
 
 // ---------------------------------------------------------------------------
 // The picture a change puts over the scan
 // ---------------------------------------------------------------------------
 
-export interface ScanPatch extends Box {
+interface ScanPatch extends Box {
   /** PNG with transparency, at the scan's own density. */
   bytes: Uint8Array;
 }
@@ -748,7 +780,7 @@ function drawPiece(
  * deleted (`cover` alone). Null when it changes nothing; undefined when the objects are not of a scan or the page's
  * pixels cannot be had (the caller then draws them as ordinary text and whiteout).
  */
-export async function scanPatch(
+async function scanPatch(
   file: Blob,
   text: TextObject | null,
   cover: WhiteoutObject | null,
@@ -761,9 +793,21 @@ export async function scanPatch(
   const { ppp } = raster;
   const o = text ? fittedText(text) : null;
   const measure = o && textMeasure(o);
+  const css = o && textCss(o);
+  const font = o && css ? `${css.fontStyle} ${css.fontWeight} ${o.size}px ${css.fontFamily}` : '';
+  if (font) await document.fonts.load(font).catch(() => undefined);
+  // The blank sides of a text in the face it is drawn in (the canvas's own outlines).
+  const bearings = (words: string): [number, number] => {
+    const m = measureCtx();
+    m.font = font;
+    const letters = [...words];
+    const [first, last] = [m.measureText(letters[0]), m.measureText(letters[letters.length - 1])];
+    const scale = (o?.hScale ?? 100) / 100;
+    return [-first.actualBoundingBoxLeft * scale, (last.width - last.actualBoundingBoxRight) * scale];
+  };
   const plan: ScanPlan =
     o && measure
-      ? scanPlan(o, measure, cover ?? undefined)
+      ? scanPlan(o, measure, cover ?? undefined, bearings)
       : { erase: cover ? [cover] : [], moved: [], drawn: [], slope: 0 };
 
   // Everything the patch touches, in page points.
@@ -797,9 +841,6 @@ export async function scanPatch(
 
   let synth: Float32Array | null = null;
   if (o && plan.drawn.length) {
-    const css = textCss(o);
-    const font = `${css.fontStyle} ${css.fontWeight} ${o.size}px ${css.fontFamily}`;
-    await document.fonts.load(font).catch(() => undefined);
     const ink = inkMap(rw, rh, (ctx) => {
       // Page points from here on.
       ctx.translate(-rx, -ry);

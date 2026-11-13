@@ -1,38 +1,41 @@
 # Handoff — PDF NOVA web
 
-## ⏸ 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — PAUSED, NOT DEPLOYABLE (usage limit)
+## ▶ 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — DONE ON ITS BRANCH, NOT MERGED, NOT DEPLOYED
 
-Owner request: a scanned page must be editable, new text keeping the scan's look (colour, faded / pixelated, font
-family, weight). Work is in worktree `.claude/worktrees/scan-text-editing`, branch `claude/scan-text-editing`
-(from live `e8a2449`), WIP commit only. Nothing merged, nothing deployed.
+Owner request (full text in `docs/history/owner-requests.md`): a scanned page must be editable, new text keeping the
+scan's look (colour, faded / pixelated ink, font family, weight). Worktree `.claude/worktrees/scan-text-editing`,
+branch `claude/scan-text-editing` (from live `e8a2449`). Engineering notes: `docs/EDIT_PDF_PRECISION.md` section 11.
 
-Done (typecheck clean, `src/lib/pdf/scan-look.test.ts` 20 passed):
-- `src/lib/pdf/scan-look.ts` (pure): paper / ink / grain / blur measures, `scanPlan` (word-by-word diff: words left
-  alone keep their own pixels, words after a change slide as pixels, changed words are drawn again), `composePatch`
-  (ink cleared to the paper around it + moved words + new ink, transparent elsewhere), `encodePng`.
-- `src/features/editor/scan-text.ts`: page raster at the scan's own density, OCR lines (tesseract, on device, Free),
-  per-line font match against Arimo / Tinos / Cousine / Carlito (regular, bold, italic), `scanPatch`,
-  `flattenScans` (save), `useScanPatches` (preview). OCR engine now returns lines (`src/lib/ocr/*`).
-- Editor wiring: `TextRun.scan`, `liftRun`, `PageStage` (patch image), `EditorWorkspace` (OCR on scan / OCR-layer
-  pages in Edit Text, save through `flattenScans`), notices and `kept.scan` / `styleWarnings.scanned` in 6 languages
-  (`ocrLayer` notice removed, `noEditableText` reworded).
-- Trial (`tests/e2e/zz-scan-dev.spec.ts`, synthetic 150 dpi scan from `tests/e2e/scan-fixture.ts`, dev server): 9 / 9
-  lines get the right family, weight and slant, baselines within 0.4 pt, blur 0.75 (true 0.8), grain 3.2 (true 3);
-  a two-word edit renders and saves convincingly (read in about 7 s).
+- **What it does**: in Edit Text, a scanned page (with or without a hidden OCR layer) is read on the device (the OCR
+  tool's engine, Free, no upload) and each line can be clicked like page text. A changed word is drawn again in the
+  matched face (Arimo / Tinos / Cousine / Carlito, regular / bold / italic), in the line's own ink, blurred and
+  grained like the scan; words left alone are not touched; the words after a change slide as their own pixels;
+  emptying a line clears it to paper. The page shows the same picture that is saved (a PNG over the scan).
+- **Code**: `src/lib/pdf/scan-look.ts` (pure pixel work), `src/features/editor/scan-text.ts` (raster, OCR, face
+  matching, patches, save), `src/lib/ocr/*` (lines in the engine's result), `TextRun.scan`, `liftRun`, `PageStage`
+  (patch image), `EditorWorkspace` (reads the page, saves through `flattenScans`), notices in 6 languages.
+- **Said to the user**: reading in progress, lines read by OCR (check the line you change), nothing readable, the
+  old words stay in the picture under the new ones (`kept.scan`), font / size / colour were estimated.
 
-**When the owner says proceed** (in that worktree; `node_modules` is a copy of the main one + `@hyzyla/pdfium`):
-1. `scanPlan`: place new words by their ink, not their pen origin (pass side bearings; the gap before a new word
-   starting with "1" is a little wide).
-2. Remove the debug hooks `__scanDebug` / `__scanFits` in `scan-text.ts`; delete `tests/e2e/zz-scan-dev.spec.ts`.
-3. Write `tests/e2e/editor-scan.spec.ts` (edit a word, save, compare pixels: untouched words identical, page outside
-   the patch identical); update `editor-notices.spec.ts` (a picture without text now says "This page is a picture
-   and no text could be read in it").
-4. Run lint, all unit tests, `i18n:check`, knip, build, editor e2e. Time a full A4 page. Try real scans (JPEG,
-   black-and-white, slightly turned, Arabic), none tested yet.
-5. Docs: `TOOL_STATUS.md`, `EDIT_PDF_PRECISION.md` (level 4 now exists, with its limits: the old words stay in the
-   picture under the patch; four font families; languages = page language + browser languages + English),
-   `docs/history/owner-requests.md`.
-6. Merge into `claude/inspiring-galileo-9g9wm8` and deploy only with the owner's OK.
+Tests (this PC, 2026-11-13): typecheck, lint, `i18n:check` 0 missing, knip (only the 2 older exports), units
+**1,671 passed** (10 skipped), production build, `check:bundles` all ok; e2e desktop on the production build:
+`editor-scan` 2, `editor-notices` 2, `ocr` 9 = 13 passed; the 12 other editor specs + `document-session`
+58 passed, 1 flaky (`editor-facture` first-letter test, passed on retry). Not run: mobile e2e, the non-editor specs.
+Trials on generated scans (not kept as tests): see section 11 of the report (JPEG, 300 dpi, turned page,
+black-and-white: lines styled right; a faded, blurred, grainy photocopy: 6 of 9).
+
+Limits, known: the scan is not rewritten, so the old words remain in the picture underneath; four font families;
+OCR languages = page language + browser languages + English (3 at most); pages turned more than about 3° are not
+offered; a page mixing real text and a scanned picture is edited as text only. **Not tested**: real scanner output,
+phone photos with uneven light, Arabic scans, mobile browsers.
+
+Gotchas: the in-app Browser pane does not run pdf.js rendering while it is hidden (requestAnimationFrame stops), so
+OCR never finishes there — use Playwright; `tests/e2e/scan-fixture.ts` makes the test scans with PDFium (same faces
+on every machine); the worktree's `node_modules` is a robocopy of the main one plus `@hyzyla/pdfium` copied from the
+round-3 worktree.
+
+**When the owner says proceed / deploy**: merge `claude/scan-text-editing` into `claude/inspiring-galileo-9g9wm8`,
+push, `bash scripts/deploy.sh scan-editing` (owner's OK needed), then try one real scanned PDF on the live site.
 
 ## ▶ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — LIVE (`24ec628`, tag `deploy-20261113-095650`)
 
@@ -75,6 +78,7 @@ face; Acrobat / Preview not run; mobile e2e not run.
 
 Request in full: `docs/history/owner-requests.md` (2026-11-13). **No new work until the decision run of 2026-11-25**
 (task `pdfnova-decision-2026-11-25`, 10:00, writes `docs/DECISION_2026-11-25.md`). Result per item:
+
 1. **Bing Webmaster Tools: done.** Signed in with Google (hanoonlabs@gmail.com, the Search Console owner), site imported
    from Search Console (bing.com got read-only Search Console access), `https://pdf-nova.com/sitemap.xml` "Success",
    588 URLs discovered. Bing says data takes up to 48 h. https://www.bing.com/webmasters/home
@@ -117,6 +121,7 @@ Request in full: `docs/history/owner-requests.md` (2026-11-13). **No new work un
    sessions, live).
 
 Decisions made (owner said: take the sensible default):
+
 - Word/Excel/PowerPoint/HTML → PDF and PDF/A stay Free: they run on our own Gotenberg (no cost per use, owner decision
   2026-10-03) and switching them off would also take those pages out of Google. The guard closes the two ways a Free
   user could have cost money: CloudConvert as a fallback, and a stray `ANONYMOUS_PLAN=pro`.
@@ -128,6 +133,7 @@ Decisions made (owner said: take the sensible default):
   tasks (posters, reels, growth review): the decision report lists them for the owner.
 
 **Owner only** (nothing else is open):
+
 - Product Hunt first comment, in your own words, before 18 Nov: https://www.producthunt.com/my/products → Edit.
 - Launching Next (free, 2 minutes, skip the $99 option): https://www.launchingnext.com/submit/ — texts in
   `C:\claude\MARKETING AGENT\directories\free-listings.md`, link https://pdf-nova.com/edit-pdf.
@@ -143,6 +149,7 @@ the owner-only items above.
 ## ▶ 2026-11-11 (Paris): 5 TEXT-EDITING GUIDES × 6 LANGUAGES + /edit-pdf VIDEO BLOCK — LIVE (`fce4baf`, tag `deploy-20261111-200449`)
 
 Owner rule "editing text only" → more than one page about editing PDF text (brief from the growth session):
+
 - **Guides** (`content/articles/<locale>/`, topic `edit`, tool `edit-pdf` in `blog-topics.ts`): `fix-typo-in-pdf-without-word`,
   `change-date-amount-in-pdf-invoice`, `edit-pdf-cv-resume`, `keep-original-font-when-editing-pdf`, `edit-pdf-vs-whiteout`.
   English 1,130–1,250 words, French written natively (≈1,200–1,370), es/de/it/ar by Sonnet sub-agents from the
@@ -160,13 +167,13 @@ Owner rule "editing text only" → more than one page about editing PDF text (br
   **Hidden: `video.youtubeId` and `uploadDate` are empty** — the tutorial (MARKETING AGENT post 30) goes public
   2026-11-13 18:00. Checked on a local production build with a temporary public video id (reverted): 0 YouTube
   requests before the click, player plays after it, 0 CSP errors.
-Tests: typecheck, lint, i18n:check (0 missing), units 1572 passed (incl. new `ToolVideo.test.ts`, articles 248),
-knip (only the 2 older exports), production build, e2e desktop seo + editor-notices + editor-practical + workspace
-29 passed. Not run: mobile e2e.
-Live (curl, 2026-11-11 ~19:2x UTC): /api/health revision fce4baf; 30/30 guide pages 200 with self-canonical, 7
-hreflang (6 + x-default), BlogPosting, og:type article, in /sitemap.xml, first image 200; /edit-pdf lists 6/6 editing
-guides in all 6 languages; CSP frame-src carries youtube-nocookie; no video block yet (by design). Published with
-articles.mjs first (30 new), then deploy.sh. Rollback image `pdf-nova-app:before-edit-guides-20261111-200449`.
+  Tests: typecheck, lint, i18n:check (0 missing), units 1572 passed (incl. new `ToolVideo.test.ts`, articles 248),
+  knip (only the 2 older exports), production build, e2e desktop seo + editor-notices + editor-practical + workspace
+  29 passed. Not run: mobile e2e.
+  Live (curl, 2026-11-11 ~19:2x UTC): /api/health revision fce4baf; 30/30 guide pages 200 with self-canonical, 7
+  hreflang (6 + x-default), BlogPosting, og:type article, in /sitemap.xml, first image 200; /edit-pdf lists 6/6 editing
+  guides in all 6 languages; CSP frame-src carries youtube-nocookie; no video block yet (by design). Published with
+  articles.mjs first (30 new), then deploy.sh. Rollback image `pdf-nova-app:before-edit-guides-20261111-200449`.
 
 **Scheduled (2026-11-11, owner "Yes, schedule it"):** the one-time Claude task `pdfnova-edit-page-video` does the steps
 below on 2026-11-14 10:30 (it needs the Claude app open). The privacy sentence is owner-approved, wording in
@@ -182,6 +189,7 @@ if OCR made a scan editable in the editor; the editor ignores OCR layers ("no ed
 ## ▶ 2026-11-11 (Paris): SEO CRAWL FIXES — LIVE (`f0de178`, tag `deploy-20261111-144250`)
 
 Housekeeping from the 2026-11-11 crawl (GROWTH.md item 13), no redesign:
+
 - **Guide links to the 8 bare tool pages** (one sentence per guide, 6 languages, 36 files): `edit-pdf-text-online` +
   `annotate-highlight-pdf` → /pdf-editor; `convert-word-to-pdf` (FAQ "Excel or PowerPoint the same way?") →
   /excel-to-pdf, /powerpoint-to-pdf, /html-to-pdf (says they upload to our conversion server);
@@ -196,16 +204,16 @@ Housekeeping from the 2026-11-11 crawl (GROWTH.md item 13), no redesign:
 - **pdf-vs-word-which-format**: now shows the PDF to Word screenshot it already used as its card image (alt text and
   caption from the PDF to Word guide, per language). No new image was made.
 - `tests/e2e/content.spec.ts` expected JSON-LD `Article`; guides have been `BlogPosting` since `e180e18` → fixed.
-Tests: typecheck, lint, i18n:check (0 missing), units 1539 passed, production build, e2e desktop seo.spec 8 passed +
-content.spec 2 passed. Not run: the other e2e specs, mobile.
-Live (curl, 2026-11-11 14:5x UTC): /api/health revision f0de178; the 8 tool pages show their guide links in en, fr and
-ar; the 3 descriptions are 120–160 in all 6 languages; guides send `og:type article` + 1280×800; /delete-account
-answers 200 with `noindex, follow` in 6 languages and is not in /sitemap.xml; tool pages still `website` 1200×630.
-Order that worked: publish the guides first (`scripts/articles.mjs`, 36 changed), then `deploy.sh` — its warm-up
-regenerates the tool pages with the new links. Rollback image `pdf-nova-app:before-seo-crawl-fixes-20261111-144250`.
-Not done (out of scope): /edit-pdf vs /pdf-editor overlap (owner decision), Brotli on Apache (server config).
-Seen, not changed: `npm run i18n:extract` needs `-- --testTimeout=180000` (the 5 s default stops it half-way) and
-also rewrites comments in `fr|es|de|it|ar/workspaces/*` (older drift) — those rewrites were left out of the commit.
+  Tests: typecheck, lint, i18n:check (0 missing), units 1539 passed, production build, e2e desktop seo.spec 8 passed +
+  content.spec 2 passed. Not run: the other e2e specs, mobile.
+  Live (curl, 2026-11-11 14:5x UTC): /api/health revision f0de178; the 8 tool pages show their guide links in en, fr and
+  ar; the 3 descriptions are 120–160 in all 6 languages; guides send `og:type article` + 1280×800; /delete-account
+  answers 200 with `noindex, follow` in 6 languages and is not in /sitemap.xml; tool pages still `website` 1200×630.
+  Order that worked: publish the guides first (`scripts/articles.mjs`, 36 changed), then `deploy.sh` — its warm-up
+  regenerates the tool pages with the new links. Rollback image `pdf-nova-app:before-seo-crawl-fixes-20261111-144250`.
+  Not done (out of scope): /edit-pdf vs /pdf-editor overlap (owner decision), Brotli on Apache (server config).
+  Seen, not changed: `npm run i18n:extract` needs `-- --testTimeout=180000` (the 5 s default stops it half-way) and
+  also rewrites comments in `fr|es|de|it|ar/workspaces/*` (older drift) — those rewrites were left out of the commit.
 
 **When the owner says proceed:** next site item in `C:\claude\MARKETING AGENT\docs\GROWTH.md` (share/copy-link after
 a finished run); ask Search Console to drop nothing — /delete-account leaves the index by itself on the next crawl.
@@ -217,6 +225,7 @@ Owner master prompt "autonomous zero-budget growth engine" (full audit, strategy
 Baseline measured today: Search Console 28 days = 2 clicks / 10 impressions, 319 pages indexed, **0 external links**;
 site analytics 28 days = 85 visitor-days, 252 views, 45 finished tool runs; 219 of 227 landings "direct".
 Site changes:
+
 - `?utm_source=<host>` on a landing URL is counted as that site (`taggedSource` in `services/analytics/analytics.ts`,
   beacon field `src`; only a host-shaped value is kept, else referrer, else direct; nothing else from the query is
   sent). Apps open links without a referrer, so our own posts were all "direct". docs/ANALYTICS.md updated; the
@@ -228,15 +237,15 @@ Site changes:
   Today's deploy ran the first version of that step too early (no effect) → warm-up done by hand (318 pages
   regenerated); now 41 of 50 English tool pages show guides. The timing fix is committed after the deploy
   (`deploy.sh` only): its loop was tested against live, a full run is validated by the next deploy.
-Tests: typecheck, lint, units 1539 passed, production build, e2e analytics.spec desktop 2 passed (new: a labelled link
-lands in `visitor_log.source`). Live: /api/health revision 3792785, deploy live checks 200, IndexNow 564 URLs → 200,
-the live bundle contains the label code. NOT observed yet: a real labelled visit in the live data (no test beacon
-sent, to keep the numbers honest) — first proof = `youtube.com` / `linkedin.com` under Admin → Analytics → Sources.
-Rollback image `pdf-nova-app:before-link-source-20261111-140115`.
-Known gaps from the crawl (not done): no guide links /pdf-editor, /excel-to-pdf, /powerpoint-to-pdf, /html-to-pdf,
-/translate-pdf, /ask-multiple-pdfs, /pdf-study-guide, /read-pdf-aloud; 3 meta descriptions over 160 characters
-(/edit-pdf, /ocr-pdf, /translate-pdf); guides use og:type website; no Brotli; /delete-account is indexable.
-A watchdog restart also resets pages to the bare copies (they heal on the first visit after 5 minutes).
+  Tests: typecheck, lint, units 1539 passed, production build, e2e analytics.spec desktop 2 passed (new: a labelled link
+  lands in `visitor_log.source`). Live: /api/health revision 3792785, deploy live checks 200, IndexNow 564 URLs → 200,
+  the live bundle contains the label code. NOT observed yet: a real labelled visit in the live data (no test beacon
+  sent, to keep the numbers honest) — first proof = `youtube.com` / `linkedin.com` under Admin → Analytics → Sources.
+  Rollback image `pdf-nova-app:before-link-source-20261111-140115`.
+  Known gaps from the crawl (not done): no guide links /pdf-editor, /excel-to-pdf, /powerpoint-to-pdf, /html-to-pdf,
+  /translate-pdf, /ask-multiple-pdfs, /pdf-study-guide, /read-pdf-aloud; 3 meta descriptions over 160 characters
+  (/edit-pdf, /ocr-pdf, /translate-pdf); guides use og:type website; no Brotli; /delete-account is indexable.
+  A watchdog restart also resets pages to the bare copies (they heal on the first visit after 5 minutes).
 
 **When the owner says proceed:** follow the work list in `C:\claude\MARKETING AGENT\docs\GROWTH.md` (next site
 items: links from guides to the 8 tools above, share/copy-link after a finished run). Weekly numbers arrive in
@@ -496,18 +505,19 @@ Next candidates: Save As (File System Access, Chromium), scanned/raster text edi
 
 Owner asked ("Yes, do it") for the invoice's "M" to use the PDF's own second font instead of the Arimo look-alike.
 Done, plus the line-length gap found while checking it (edited text was ~8 % longer than the original):
+
 - `paragraphs.ts` keeps the line's other fonts in the same style (`TextObject.otherFonts`); each character uses the
   first PDF font that has it, the stand-in only for the rest (`ownFonts`, `ownGlyphPieces` → font index). Text the
   own fonts cover together is EXACT. Preview, measure, export (`mixedWriter(owns, standIn?)`), after-save check alike.
 - Tw is 0 for two-byte (Identity-H) fonts (PDF never applies it there).
 - `trackingOf` (text-runs.ts): the per-character advance a piece was laid out with beyond its glyph widths/Tc/Tw/Tz
   becomes letter spacing on lift, so edited text keeps the original line length.
-Details: docs/PDF_TEXT_EDITING_FIDELITY_REPORT.md "Follow-up 2". Owner's invoice checked locally: re-written words end
-at 145.3 / 168.7 / 196.0 pt vs 145.0 / 169.3 / 196.0 original; all "M" in the original *Arial-Bold.
-Tests: unit 1252 pass; editor e2e 36/36 desktop; typecheck, lint, knip, prettier. Live: `/api/health` 1a41479;
-editor-facture.spec.ts (3 tests) passed against https://pdf-nova.com; editor-exact-font passed on retry (first try:
-5 s locator timeout over the network, as on the previous deploy). Backups `*before-edit-text-own-fonts-20261102-195015*`.
-Known limit: the other font's own Tz is not kept (the invoice's "M" is at 94.5 %; the piece uses the text's Tz).
+  Details: docs/PDF_TEXT_EDITING_FIDELITY_REPORT.md "Follow-up 2". Owner's invoice checked locally: re-written words end
+  at 145.3 / 168.7 / 196.0 pt vs 145.0 / 169.3 / 196.0 original; all "M" in the original *Arial-Bold.
+  Tests: unit 1252 pass; editor e2e 36/36 desktop; typecheck, lint, knip, prettier. Live: `/api/health` 1a41479;
+  editor-facture.spec.ts (3 tests) passed against https://pdf-nova.com; editor-exact-font passed on retry (first try:
+  5 s locator timeout over the network, as on the previous deploy). Backups `*before-edit-text-own-fonts-20261102-195015*`.
+  Known limit: the other font's own Tz is not kept (the invoice's "M" is at 94.5 %; the piece uses the text's Tz).
 
 **When the owner says proceed:** nothing left for this fix; the owner retries his invoice on the live editor.
 Next candidate: scanned/raster text editing (OCR erase + background rebuild), still a separate feature.
@@ -565,6 +575,7 @@ Checkout ($2.99/month, consent checkbox) — closed without paying. Local `node_
 ## ▶ 2026-11-02 15:50 (Paris): STRIPE LIVE — REAL PAYMENTS ON (`dbed2c7`, tag `deploy-20261102-144208`)
 
 pdf-nova.com now sells Pro ($2.99/mo), Lifetime ($199) and Enterprise ($19.99/mo) with real Stripe payments.
+
 - Stripe account Hanoon LABS was already activated (Account status: Payments + Payouts Active, no open tasks; the old
   "Activate payments" button is now the Setup guide panel). Receipts for successful payments and refunds turned on.
 - The owner created the live secret key (Developers → API keys → Create a secret key; shown once) and sent it with
@@ -572,12 +583,12 @@ pdf-nova.com now sells Pro ($2.99/mo), Lifetime ($199) and Enterprise ($19.99/mo
   `we_1UXMQOJqFmHGoJ7Wb7KLqoEq` and the customer portal; the server `.env` has the live price ids + webhook secret
   (ids in docs/BILLING.md "Stripe account facts"). Old test values: `/root/env-before-stripe-live-20261102-144145.bak`.
 - Deployed with `scripts/deploy.sh stripe-live` (same code as `3d19426` + docs) so the pricing page is rebuilt.
-Live checked: /pricing shows "Upgrade to PDF NOVA Pro", "Buy Lifetime", "Upgrade to Enterprise" (no "launching
-soon"); `/api/billing/checkout` answers 401 "Sign in or create an account to buy a plan" for all 3 products (so
-billing is configured); unsigned webhook → 400; no billing errors in the app log. **Not tested: a real purchase**
-(needs a real card; the optional sandbox checkout, BILLING.md step 5, was never run).
-Backups: image `pdf-nova-app:before-stripe-live-20261102-144208`, code + DB in /root (same stamp).
-`C:\Users\NazGouL\dev` (empty old copy) and its 3 app sessions were deleted at the owner's request.
+  Live checked: /pricing shows "Upgrade to PDF NOVA Pro", "Buy Lifetime", "Upgrade to Enterprise" (no "launching
+  soon"); `/api/billing/checkout` answers 401 "Sign in or create an account to buy a plan" for all 3 products (so
+  billing is configured); unsigned webhook → 400; no billing errors in the app log. **Not tested: a real purchase**
+  (needs a real card; the optional sandbox checkout, BILLING.md step 5, was never run).
+  Backups: image `pdf-nova-app:before-stripe-live-20261102-144208`, code + DB in /root (same stamp).
+  `C:\Users\NazGouL\dev` (empty old copy) and its 3 app sessions were deleted at the owner's request.
 
 **When the owner says proceed:** the owner (signed in, verified e-mail) buys Pro once with a real card, then checks
 Admin → Subscriptions & billing (payment + webhook rows, plan Pro), refunds it there and cancels in the portal. If
@@ -592,6 +603,7 @@ so a new review is running (status "Votre site est en cours d'examen"). Live aud
 URLs 200 + index, ads.txt and `google-adsense-account` correct, no fake/"coming soon" content; tool pages 280–610
 words of main text; **no Search Console property**. Done (branch `claude/adsense-review-2`, fast-forwarded into the
 live branch):
+
 - Search Console: URL-prefix property `https://pdf-nova.com/` on hanoonlabs@gmail.com, verified by the
   `google-site-verification` meta in `src/app/[lang]/layout.tsx` (keep it, or the property unverifies). Sitemap
   submitted (342 pages read), homepage indexing requested. The homepage was already indexed; coverage reports fill
@@ -601,12 +613,13 @@ live branch):
   against the live site, `scripts/blog-screenshots.mjs` has the new slugs).
 - Tool pages show "Guides for this tool" (up to 3 published guides in the page language that link to the tool;
   `ToolSeoContent` `guides` prop, `toolPage.guidesTitle` in 6 languages).
-Tests: typecheck, lint, i18n:check, unit 1237 pass (content 42), build. No e2e run (small server-rendered section).
-Backups: image `pdf-nova-app:before-adsense-guides-20261102-103323`, code + DB in /root (same stamp).
-Live checked: new guides 200 (en + fr), "Guides for this tool" on /redact-pdf, /compress-pdf, /merge-pdf,
-/fr/split-pdf after ISR refresh (≤ 5 min), sitemap lists 32 guides, verification meta on /.
+  Tests: typecheck, lint, i18n:check, unit 1237 pass (content 42), build. No e2e run (small server-rendered section).
+  Backups: image `pdf-nova-app:before-adsense-guides-20261102-103323`, code + DB in /root (same stamp).
+  Live checked: new guides 200 (en + fr), "Guides for this tool" on /redact-pdf, /compress-pdf, /merge-pdf,
+  /fr/split-pdf after ISR refresh (≤ 5 min), sitemap lists 32 guides, verification meta on /.
 
 Session notes (2026-11-02):
+
 - AdSense dashboard (`adsense.google.com/adsense/u/2/pub-5253905403745879/...`) only shows the onboarding page while
   rejected: Sites and Policy center redirect there, so no per-site reason is visible. Its bell had only a generic
   Ukraine-war notice.
@@ -628,6 +641,7 @@ guides, and consider unique "use cases" text on the 15 busiest tool pages (CONTE
 
 Branch `claude/practical-hermann-fb25cb`, now merged with the live branch `origin/claude/inspiring-galileo-9g9wm8`
 (`8a5bf9e`), so it carries only this work on top of what is live.
+
 - Watermark PDF (text mode) and Add Page Numbers (numbering mode) have the Font Library picker (same component as
   Header & Footer / Create PDF): PDF standard fonts (Helvetica, Times, Courier — Latin only) or any library /
   uploaded face for any script. `stampFont()` in `src/lib/pdf/ops.ts` embeds the face with fontkit (shaping
@@ -677,15 +691,16 @@ back empty once; rerun was clean) — nothing changed on the server; it left an 
 AdSense (pub-5253905403745879, account hanoonlabs@gmail.com, opens at `/adsense/u/2/` in Chrome) e-mailed "Action
 requise" on 22 and 27 Oct; pdf-nova.com is "Examen requis" with no stated reason (Policy center clean, ads.txt
 correct live). Likely cause: thin content. Done (plan + status: docs/adsense/CONTENT_PLAN.md):
+
 - `/about` + `/contact` in 6 languages ("Hanoon LABS, France"; contact@ + support form), linked from both footers,
   in the sitemap; `LegalDocument info` variant.
 - 18 guides (12 en + 6 fr) in `content/articles`, 36 screenshots in `public/blog` (`scripts/blog-screenshots.mjs`),
   article Markdown now renders images; published with `node scripts/articles.mjs | ssh … docker exec -i … node`
   ("published 18 articles"). Edit the files, not Admin → Content (the script overwrites). docs/CONTENT_CMS.md.
-Tests: typecheck, lint clean; unit 1222 pass; i18n:check pass; e2e seo/content/home-design/preferences 17 pass.
-Live: /about /contact /fr/about /ar/contact /blog (12) /fr/blog (6) articles with images, sitemap lists them,
-health revision 93261bd, no horizontal overflow at 375 px. Backups: image
-`pdf-nova-app:before-adsense-content-20261028-212707`, code + DB in /root (same stamp).
+  Tests: typecheck, lint clean; unit 1222 pass; i18n:check pass; e2e seo/content/home-design/preferences 17 pass.
+  Live: /about /contact /fr/about /ar/contact /blog (12) /fr/blog (6) articles with images, sitemap lists them,
+  health revision 93261bd, no horizontal overflow at 375 px. Backups: image
+  `pdf-nova-app:before-adsense-content-20261028-212707`, code + DB in /root (same stamp).
 
 **When the owner says proceed:** around 2026-11-04 (after Googlebot has crawled the guides) the owner clicks AdSense →
 Sites → pdf-nova.com → "Demander un examen". Optional next content: French versions of the other 6 guides.
@@ -708,6 +723,7 @@ the app's analytics on (Play Data safety is its side).
 Owner: "after this task, fix everything else". Full status table: **docs/APP_AUDIT_REPORT.md §17**. Owner decisions: erase
 guest tickets with a verified account's email (N5); daily DB backups; keep Pro during `past_due` retries and for a
 partly refunded Lifetime (I3 unchanged).
+
 - Code: GDPR "Download my data" (`/api/account/export`, account page, 6 languages); N3, N5, N7, N8, L1, L5 (guest
   ticket key → HttpOnly cookie via proxy.ts); error logs with stack frames; `/api/health` `revision`; CI
   (`.github/workflows/ci.yml`) + Dependabot (live branch); **`scripts/deploy.sh <label>`** (used for this deploy);
@@ -717,13 +733,13 @@ partly refunded Lifetime (I3 unchanged).
   scripts `/root/pdf-nova-{backup,watchdog}.sh.bak-20261026`); Apache `Header unset x-middleware-rewrite` (backup
   `/root/pdf-nova.com-le-ssl.conf.bak-hdr-20261026`); restore drill passed (`deploy/backup/restore-drill.sh`); L3
   probe: Gotenberg shows no `/tmp` listing (closed).
-Tests: typecheck/lint/knip clean; unit 1193 pass; build OK; e2e 195 pass, failures all pass serially except the 2
-known baseline ones (i18n.spec:48, editor-exact-font:64). Live: health revision 29c259a, export 401 signed out,
-guest-key 303 + HttpOnly cookie, `/og` cached, both containers healthy.
-Backups of this deploy: image `pdf-nova-app:before-audit-round2-20261026-014451`, code + DB in /root (same stamp).
-Rollback: `sudo docker tag pdf-nova-app:before-audit-round2-20261026-014451 pdf-nova-app:latest` then
-`docker compose -f compose.shared.yml up -d --no-build app`.
-Not verified: whether GitHub Actions ran the first CI job (`gh` not logged in) — owner: GitHub → Actions tab.
+  Tests: typecheck/lint/knip clean; unit 1193 pass; build OK; e2e 195 pass, failures all pass serially except the 2
+  known baseline ones (i18n.spec:48, editor-exact-font:64). Live: health revision 29c259a, export 401 signed out,
+  guest-key 303 + HttpOnly cookie, `/og` cached, both containers healthy.
+  Backups of this deploy: image `pdf-nova-app:before-audit-round2-20261026-014451`, code + DB in /root (same stamp).
+  Rollback: `sudo docker tag pdf-nova-app:before-audit-round2-20261026-014451 pdf-nova-app:latest` then
+  `docker compose -f compose.shared.yml up -d --no-build app`.
+  Not verified: whether GitHub Actions ran the first CI job (`gh` not logged in) — owner: GitHub → Actions tab.
 
 **When the owner says proceed (owner items, not code):** (1) free external uptime monitor (UptimeRobot/Better
 Stack) on `https://pdf-nova.com/api/health`; (2) Stripe live steps (below, 2026-10-22) + paid AI provider; (3)
@@ -735,6 +751,7 @@ EditorWorkspace split, migration versioning, videos out of the image, dead plan 
 
 Owner asked for a full architecture/security/API/build/production-readiness audit. Report: **`docs/APP_AUDIT_REPORT.md`**
 (builds on docs/audit/2026-10-18-…). Branch `claude/full-application-audit-8f7752` = live `c2933a3` + these changes:
+
 - **Next 16.3.8 → 16.4.3** (npm audit: 1 critical + 2 high in 16.3.8; none exploitable here — sharp 0.35.5 already
   pinned, no Server Actions, no `'use cache'` — but the mitigation is incidental), nodemailer 10.2.1, zod 4.6.7,
   vite/vitest. `npm audit --omit=dev` = 0.
@@ -742,10 +759,10 @@ Owner asked for a full architecture/security/API/build/production-readiness audi
   portal/reconcile/webhook, `readOptionalJson`), L2 (Turnstile token must carry the form's action), N1 (Anthropic
   tokens counted on abort), N2 (max 2 AI slots per account), 115 s timeout on Gotenberg/CloudConvert fetches, N4
   (repo vhost copy gets the live `RequestReadTimeout`). Stale e2e tests theme.spec / content.spec updated.
-Tests: typecheck, lint, knip clean; unit 1190 pass / 1 known timing flake (font-library, passes alone); build OK;
-`check:bundles` OK; e2e desktop 182/16/26 at 4 workers → after serial re-run and the 2 stale-test fixes only the
-2 known baseline failures remain (i18n.spec:48, editor-exact-font:64); mobile 10/10. AI/translate/billing
-webhook/analytics/ads specs with dummy keys 11 pass (2 billing-ui "not configured" tests fail as expected when Stripe is set). Gotenberg path not run locally.
+  Tests: typecheck, lint, knip clean; unit 1190 pass / 1 known timing flake (font-library, passes alone); build OK;
+  `check:bundles` OK; e2e desktop 182/16/26 at 4 workers → after serial re-run and the 2 stale-test fixes only the
+  2 known baseline failures remain (i18n.spec:48, editor-exact-font:64); mobile 10/10. AI/translate/billing
+  webhook/analytics/ads specs with dummy keys 11 pass (2 billing-ui "not configured" tests fail as expected when Stripe is set). Gotenberg path not run locally.
 
 **LIVE 2026-10-25 23:30 UTC** (owner: "deploy the audit branch … with the usual backups and live checks"): live
 branch fast-forwarded c2933a3 → `78ecd7b`. Backups: image `pdf-nova-app:before-audit-20261025-232120`, code
@@ -762,20 +779,20 @@ daily DB backup, external uptime monitor, exception reporting, GDPR export). Own
 `ADMIN_BOOTSTRAP_EMAIL` (I2), decide I3 (past_due / refunded Lifetime / promo codes) and N5 (erase guest tickets
 with the same e-mail on account deletion).
 
-
 ## ▶ 2026-10-22 (Paris): STRIPE — EU CHECKOUT CONSENT + TERMS IN 6 LANGUAGES — LIVE (`0e5aac9`)
 
 Owner: "finish the configuration of stripe as u see fit", then approved the English Terms text and set the Terms of
 Service URL in Stripe → Public details. Branch `claude/stripe-configuration-setup-fb094f` = live branch `c08aa7b` +
 these commits (fast-forward):
+
 - Required consent checkbox on every Stripe Checkout (`consent_collection.terms_of_service` + localized
   `custom_text`, `checkoutConsent` in catalog.ts, 6 languages): immediate start + 14-day withdrawal wording.
 - Terms section "Buying on pdf-nova.com" (`#web-purchases`) in en/fr/es/de/it/ar, "Ending the agreement" sentence,
   `LEGAL_UPDATED` 2026-10-22 (shared date: privacy/delete-account pages show it too).
-Tests: typecheck, eslint clean; unit 1189 pass / 8 skipped; i18n 0 missing (needs `--testTimeout=60000` on a cold
-run); build OK; e2e billing-ui, billing-webhook, seo, home-design, i18n 15 pass / 5 skipped / 1 known failure
-(i18n.spec:48 hreflang base URL, pre-existing); built /terms in all 6 languages show the section and the new date.
-Not tested: a real Checkout page with the checkbox (needs the owner's admin sandbox checkout after deploy).
+  Tests: typecheck, eslint clean; unit 1189 pass / 8 skipped; i18n 0 missing (needs `--testTimeout=60000` on a cold
+  run); build OK; e2e billing-ui, billing-webhook, seo, home-design, i18n 15 pass / 5 skipped / 1 known failure
+  (i18n.spec:48 hreflang base URL, pre-existing); built /terms in all 6 languages show the section and the new date.
+  Not tested: a real Checkout page with the checkbox (needs the owner's admin sandbox checkout after deploy).
 
 **LIVE 2026-10-22 ~16:00 UTC** (owner: "deploy it with the usual backups"): live branch fast-forwarded to `0e5aac9`.
 Backups: image `pdf-nova-app:before-stripeconsent-20261022-154954`, code
@@ -810,6 +827,7 @@ Open: 4 `before-*` images on the server (rule: keep 3) — `docker rmi pdf-nova-
 was blocked by the auto-mode classifier; needs the owner's OK. Disk 45%.
 
 **When the owner says proceed:** nothing left here (image cleanup done 2026-10-22).
+
 ## ▶ 2026-10-22 (Paris): app-ads.txt → pub-5253905403745879 — LIVE (`7c8fb7d`)
 
 Owner: AdMob moved from mobilenweb (pub-3889070640803851, rejected) to hanoonlabs, which shares the website AdSense
@@ -833,6 +851,7 @@ repo's HANDOFF (keep one publisher account).
 ## ▶ 2026-10-20 (Paris): CLEANUP + OPTIMISATION (branch `claude/website-cleanup-optimization-b049f5`)
 
 Owner: "do cleanup, cache, code, leftovers, unnecessary files and optimisation".
+
 - Deploy upload: new `.gitattributes` marks `marketing/` and `design/` `export-ignore`, so `git archive HEAD` drops
   from 353 MB to 89 MB (the promo masters and Stitch references were uploaded to the server on every deploy).
   The stale-file diff before a deploy must now use `git archive HEAD | tar -t` (not `git ls-tree`), or it will
@@ -871,6 +890,7 @@ English text is binding; the app links each language itself). Other pages keep t
 
 Owner: "do full test in browser built in to test evry tool and fix any bug". Branch
 `claude/browser-tool-testing-fixes-97e367` (on live branch `c252ee4`).
+
 - Tested in the Claude app's built-in browser: all 38 local tools on `next dev` (real files in, outputs re-opened
   with pdf.js: pages, rotation, text, crop boxes, encryption, form values); the 5 server conversions (Word/Excel/
   PowerPoint/HTML → PDF, PDF → PDF/A) on live pdf-nova.com; the 5 AI tools on dev with a dummy key (Pro gate).
@@ -907,6 +927,7 @@ Note: `npm run lint` now reports 13 errors in marketing/promo-video/*.cjs (requi
 
 Owner: "change background of section Precision Instruments Catalog to match the PDF NOVA Browser Runtime section;
 add the video you just created in place of the studio mock-up, blended with the background".
+
 - `.nh-instruments` (home.css) is now the same vermilion → charcoal band as the Browser Runtime card (fixed colors
   in both themes): light headings/filters/links on the band, tool cards keep their own surfaces and text colors.
 - `StudioPreview` (HTML mock-up) deleted with its `home.preview` strings in 6 locales; `PromoVideo.tsx` plays
@@ -939,12 +960,13 @@ Owner: "i wanna same exact first video u gave in all 6 languages … implement e
 `compose.py --lang xx` renders the same cut with translated captions (fr/es/de/it/ar; Arabic shaped with
 arabic-reshaper + python-bidi in Noto Sans Arabic; long lines shrink to fit); masters `marketing/promo-video/out/
 PDF_NOVA_Promo_30s_{1920x1080,1080x1920}_<lang>.mp4`; web editions `public/videos/pdf-nova-promo-{16x9,9x16}-<locale>.mp4`
-+ posters via `marketing/promo-video/encode-web.sh` (33 MB total); `PromoVideo.tsx` takes the page locale. Deployed
-2026-10-19 14:56 UTC (4 stale un-suffixed video files deleted on the server; build EXIT=0). Backups image
-`pdf-nova-app:before-langvideo-20261019-145109`, code `/root/pdf-nova-code-before-langvideo-20261019-145109.tgz`.
-Live: /, /fr, /es, /de, /it, /ar 200; every `/videos/pdf-nova-promo-16x9-<locale>.mp4` 206; /ar page references the
-`-ar` sources. Gotcha: never launch two renders of the same output file (a lost `$VAR` in a background subshell
-started a second run → corrupt 16:9 masters, re-rendered).
+
+- posters via `marketing/promo-video/encode-web.sh` (33 MB total); `PromoVideo.tsx` takes the page locale. Deployed
+  2026-10-19 14:56 UTC (4 stale un-suffixed video files deleted on the server; build EXIT=0). Backups image
+  `pdf-nova-app:before-langvideo-20261019-145109`, code `/root/pdf-nova-code-before-langvideo-20261019-145109.tgz`.
+  Live: /, /fr, /es, /de, /it, /ar 200; every `/videos/pdf-nova-promo-16x9-<locale>.mp4` 206; /ar page references the
+  `-ar` sources. Gotcha: never launch two renders of the same output file (a lost `$VAR` in a background subshell
+  started a second run → corrupt 16:9 masters, re-rendered).
 
 Owner: "in dark mode not so good, so create also dark mode videos" → `080296e`: the site was re-recorded in the dark
 theme (`THEME=dark node record-*.cjs`, captures in the session scratchpad), `compose.py --theme dark` uses the
@@ -971,10 +993,12 @@ start; the lift cover captures drags). No site code changed; nothing deployed.
 
 **When the owner says proceed:** nothing left — the videos are on this branch (not pushed). Re-render:
 `python marketing/promo-video/compose.py <cap> out.mp4` after re-recording with `record-editor.cjs` / `record-tools.cjs`.
+
 ## ▶ 2026-10-19 13:30 (Paris): SEO PHASE 1 (indexing audit + brand/editor SEO) — LIVE (`a0b0eba`)
 
 Owner: long "Complete SEO Strategy" brief (docs/history/owner-requests.md). Branch `claude/gracious-gagarin-f419df`
 (on live `4d93857`), commit `0531b87`. Full results: **docs/PDF_NOVA_SEO_STRATEGY_AND_RESULTS.md**.
+
 - Audit: no technical blocker (330 sitemap URLs: 200, self-canonical, index). Site absent from Google because the
   domain is 5 days old, has **no Search Console property** and no links; "novaPDF" owns the brand SERP.
 - Code: brand line "PDF NOVA" in the homepage H1; Organization/WebSite `alternateName` + ImageObject logo;
@@ -993,11 +1017,13 @@ pdf-nova-app:before-seo-20261019-115922 pdf-nova-app:latest` then `docker compos
 
 **When the owner says proceed:** (1) done. (2) Owner does
 Search Console steps in the strategy doc §3 (DNS TXT at OVH). (3) Then build Admin → SEO Search Console integration
-+ technical monitor (strategy doc §8 medium term), then guides + About page.
+
+- technical monitor (strategy doc §8 medium term), then guides + About page.
 
 ## ▶ 2026-10-19 10:10 (Paris): NEW TOOL "ADD HEADER & FOOTER" (/add-header-footer) — LIVE (`cf9d539`)
 
 Owner: "add header adn footer tool". Branch `claude/header-footer-tool-322bc5` (on live branch `07ede11`).
+
 - New registry entry `add-header-footer` (Edit category, icon `view_agenda`, free, local) reusing the
   `page-numbers` workspace: on this slug it opens straight in Header & Footer mode (mode switch hidden) and saves
   `<name>_header_footer.pdf`. Add Page Numbers is unchanged; the two tools link to each other (related).
@@ -1027,6 +1053,7 @@ pdf-nova-app:before-headerfooter-20261019-080343 pdf-nova-app:latest` then
 Owner (screenshot of square icon tiles): "change tools cards to be like first screenshot and add (i) so show
 description and remove free keep only pro" + "in home page delete … the whole section#workflows". Branch
 `claude/vigilant-kalam-6f1268` (merged with live `2453bc8`), commit `4ee7b54`.
+
 - `ToolCard` (All Tools directory + related tools on tool pages) = one tile: centred icon + name, whole tile links to
   the tool, (i) button opens the summary in a native `popover` (no JS; Esc / outside click closes). FREE badge gone,
   PRO and Soon kept. Grids: directory 2/3/4/5 columns, related tools 2/4. Unused feature/wide variants deleted.
@@ -1077,7 +1104,7 @@ line yes). Items from docs/audit/2026-10-18-product-security-growth-audit.md §4
   `/root/pdf-nova-code-before-p1batch-20261019-002617.tgz`, image `pdf-nova-app:before-p1batch-20261019-002617`, DB
   `/root/auth-before-p1batch-20261019-002617.sqlite` (integrity ok). Live: pages 200, /api/health `database:"ok"`,
   privacy line en/fr visible. Rollback: `sudo docker tag pdf-nova-app:before-p1batch-20261019-002617
-  pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
+pdf-nova-app:latest` then `docker compose -f compose.shared.yml up -d --no-build app` (no schema change).
 
 **When the owner says proceed:** remaining audit items: L1–L5 / I1–I3 (docs/audit/…), then the P2 roadmap.
 
@@ -1085,6 +1112,7 @@ line yes). Items from docs/audit/2026-10-18-product-security-growth-audit.md §4
 
 Owner (two screenshots: tools-page "Batch processing" promo card + homepage Browser Runtime panel). Branch
 `claude/vigilant-kalam-6f1268` (based on live `0f59675`), commit `0ac6df3`.
+
 - Homepage Browser Runtime panel (`.nh-comparison-dark`, `home.css`): rounded 16px card, vermilion → burgundy →
   charcoal layered gradient, light rim, pill badge, restrained hover; fixed colors (dark in both themes). Text and
   /privacy link unchanged.

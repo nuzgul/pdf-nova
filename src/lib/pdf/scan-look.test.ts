@@ -10,6 +10,7 @@ import {
   encodePng,
   gaussian,
   grain,
+  inkEdges,
   inkRows,
   lean,
   levels,
@@ -36,6 +37,40 @@ function picture(w: number, h: number, paper: number, ink: number, blocks: numbe
     }
   return { data, width: w, height: h };
 }
+
+describe('inkEdges', () => {
+  it('sets word boxes on their ink, each within its own gap', () => {
+    const [w, h] = [80, 20];
+    const d = darkness(
+      picture(w, h, 255, 0, [
+        [10, 5, 20, 10],
+        [36, 5, 14, 10],
+        [60, 5, 10, 10],
+      ]),
+      255,
+      0,
+    );
+    // Boxes two pixels short on one side, two too wide on the other, and one that is right.
+    const boxes = inkEdges(
+      d,
+      w,
+      h,
+      [
+        { x0: 12, x1: 32 },
+        { x0: 36, x1: 50 },
+        { x0: 58, x1: 68 },
+      ],
+      4,
+    );
+    expect(boxes).toEqual([
+      { x0: 10, x1: 30 },
+      { x0: 36, x1: 50 },
+      { x0: 60, x1: 70 },
+    ]);
+    // A box with no ink near it stays as it was.
+    expect(inkEdges(d, w, h, [{ x0: 72, x1: 78 }], 2)).toEqual([{ x0: 72, x1: 78 }]);
+  });
+});
 
 describe('measuring a scanned line', () => {
   it('finds the paper and the ink, dark on light and light on dark', () => {
@@ -207,6 +242,13 @@ describe('what a change does to the picture', () => {
     expect(p.erase).toEqual([{ x: 99.5, y: 89, w: 95, h: 16 }]);
   });
 
+  it('sets new words by their ink, not by their blank sides', () => {
+    const p = scanPlan(scanned({ text: 'Total sum due' }), measure, undefined, () => [1, 2]);
+    // The ink of "sum" starts where the ink of "amount" did; "due" follows the end of its ink.
+    expect(p.drawn).toEqual([{ text: 'sum', x: 134, baseline: 101 }]);
+    expect(p.moved).toMatchObject([{ dx: -21 }]);
+  });
+
   it('keeps the right edge of a right-aligned line', () => {
     const p = plan({ text: 'Total sum due', align: 'right' });
     expect(p.drawn).toEqual([{ text: 'sum', x: 153, baseline: 101 }]);
@@ -274,11 +316,11 @@ describe('the picture laid over the scan', () => {
     const picture2 = crop();
     // Paper darker on the left of the word than on its right.
     for (let y = 0; y < 12; y++)
-      for (let x = 0; x < 4; x++) picture2.data.set([200, 200, 200, 255], 4 * (y * 40 + x));
+      for (let x = 0; x < 4; x++) picture2.data.set([230, 230, 230, 255], 4 * (y * 40 + x));
     const out = composePatch({ ...base, crop: picture2, erase: [{ x: 4, y: 1, w: 14, h: 10 }] })!;
     const [left, right] = [at(out, 5, 5)[0], at(out, 15, 5)[0]];
     expect(left).toBeLessThan(right);
-    expect(left).toBeGreaterThanOrEqual(200);
+    expect(left).toBeGreaterThanOrEqual(230);
     expect(right).toBeLessThanOrEqual(paper);
   });
 

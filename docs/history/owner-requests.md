@@ -2548,3 +2548,15 @@ Stopped once by the usage limit (work saved as a WIP commit), continued on "proc
 and docs/EDIT_PDF_PRECISION.md (14 defects found and fixed, corpus 61 → 116 cases checked in pdf.js and PDFium,
 Keep layout / Reflow switch, page kinds, performance numbers, limits). Not done and said so: OCR-assisted editing of
 scans (level 4), exact Arabic LETTER edits.
+
+## 2026-11-13 — "This page is a scan… I want a full perfect experience of editing scanned docs", then "Proceed"
+
+> This page is a scan when i upload scan pages i want to be can be modiable and make sure to edit and maintain
+> original style , form and design , when i edit text will have same color even like faded pixilated and same fonts
+> family and wheight
+> i wanna full perfect experience of editing scaned doc
+
+Stopped once by the usage limit (WIP commit on `claude/scan-text-editing`), continued on "Proceed". Done: see the top
+of docs/HANDOFF.md and docs/EDIT_PDF_PRECISION.md section 11 (lines read by OCR on the device, look measured on the
+pixels, changed words saved as pixels like the scan, words left alone untouched). Said as limits: the old words stay
+in the picture underneath, four font families, no real scanner output tried.

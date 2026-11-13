@@ -3,7 +3,8 @@ import { PDFDocument, PDFName, StandardFonts } from 'pdf-lib';
 
 /**
  * Honest notices of Edit PDF (owner master prompt 2026-11-10): a digitally signed PDF says that saving invalidates
- * its signature, and a scanned page (an image, no text) says it has no editable text instead of doing nothing.
+ * its signature, and a page that is a picture with no words in it (read on the device, see editor-scan.spec.ts for
+ * a real scan) says so instead of doing nothing.
  */
 async function signedPdf() {
   const doc = await PDFDocument.create();
@@ -55,10 +56,11 @@ test('a signed PDF says that saving invalidates its signature', async ({ page })
   });
 });
 
-test('a scanned page says it has no editable text', async ({ page }) => {
+test('a page that is a picture without words says no text could be read in it', async ({ page }) => {
+  test.setTimeout(180_000);
   const tool = await open(page, 'scan.pdf', await scannedPdf());
   await tool.getByRole('button', { name: 'Edit Text', exact: true }).click();
-  await expect(tool.getByText('This page has no editable text.', { exact: false })).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(
+    tool.getByText('This page is a picture and no text could be read in it.', { exact: false }),
+  ).toBeVisible({ timeout: 120_000 });
 });

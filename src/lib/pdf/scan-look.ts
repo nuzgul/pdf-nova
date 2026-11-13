@@ -28,7 +28,7 @@ export interface Raster {
   height: number;
 }
 
-export const luminance = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
+const luminance = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 export function rgbOf(hex: string): Rgb {
@@ -289,6 +289,37 @@ export function baselineRow(rows: Float32Array, near: number, reach: number): nu
   return best;
 }
 
+/**
+ * Word boxes set on the ink they hold (`d` with the fullest strokes at 1, columns of the picture): an OCR engine's
+ * boxes are a pixel or two off, and new words are set by their ink. An edge moves by `reach` at most, and never
+ * past the middle of the gap to the next word.
+ */
+export function inkEdges(
+  d: Float32Array,
+  w: number,
+  h: number,
+  words: readonly { x0: number; x1: number }[],
+  reach: number,
+): { x0: number; x1: number }[] {
+  const columns = new Float32Array(w);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[y * w + x] > 0.5) columns[x] += d[y * w + x];
+  const inked = (x: number) => x >= 0 && x < w && columns[x] > 0.9;
+  return words.map((word, i) => {
+    const low = Math.max(word.x0 - reach, i ? (words[i - 1].x1 + word.x0) / 2 : -Infinity);
+    const high = Math.min(word.x1 + reach, i + 1 < words.length ? (word.x1 + words[i + 1].x0) / 2 : Infinity);
+    // First and last inked column: outward while the ink goes on, else inward to where it starts.
+    let first = Math.round(word.x0);
+    if (inked(first)) while (inked(first - 1) && first - 1 >= low) first--;
+    else while (!inked(first) && first < word.x0 + reach && first < word.x1) first++;
+    let last = Math.round(word.x1) - 1;
+    if (inked(last)) while (inked(last + 1) && last + 2 <= high) last++;
+    else while (!inked(last) && last > word.x1 - 1 - reach && last > first) last--;
+    return inked(first) && inked(last) && last > first
+      ? { x0: first, x1: last + 1 }
+      : { x0: word.x0, x1: word.x1 };
+  });
+}
+
 // ---------------------------------------------------------------------------
 // What a change does to the picture
 // ---------------------------------------------------------------------------
@@ -332,7 +363,13 @@ const WORD_PAD = 0.5;
  * styled measure; `cover` the box hiding the original line. A change inside one line, in the style the line was
  * opened with, touches only the words that changed and slides the rest; anything else draws the whole text again.
  */
-export function scanPlan(o: TextObject, measure: MeasureText, cover?: Box): ScanPlan {
+export function scanPlan(
+  o: TextObject,
+  measure: MeasureText,
+  cover?: Box,
+  /** The blank before the first and after the last letter of a text, in points: words stand by their ink. */
+  bearings: (text: string) => [number, number] = () => [0, 0],
+): ScanPlan {
   const s = o.scan;
   const line: Box | undefined = cover ?? (s && { x: s.x - 1, y: s.y - 1, w: s.w + 2, h: s.h + 2 });
   const local =
@@ -381,9 +418,11 @@ export function scanPlan(o: TextObject, measure: MeasureText, cover?: Box): Scan
       const text = now.slice(k, ni).join(' ');
       // New words start where the first word they replace stood, or a space after the last word of the line.
       const cx = i < old.length ? old[i].x + shift : end(old[old.length - 1]) + shift + space;
-      const width = text ? measure(text, o.size) : 0;
+      // The words of the picture are boxes of ink: new text is set by its ink too, not by its blank sides.
+      const [before, after] = text ? bearings(text) : [0, 0];
+      const width = text ? measure(text, o.size) - before - after : 0;
       if (text) {
-        added.push({ text, x: cx });
+        added.push({ text, x: cx - before });
         tail = cx + width;
       }
       if (oi < old.length)
@@ -478,7 +517,8 @@ export function seedOf(text: string): number {
   return h >>> 0;
 }
 
-const normal = (random: () => number) =>
+/** A value of the normal distribution (mean 0, deviation 1). */
+export const normal = (random: () => number) =>
   Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
 
 /** A rectangle of whole pixels inside a picture. */
@@ -506,12 +546,12 @@ function grow(mask: Uint8Array, w: number, h: number, r: number): Uint8Array {
 export interface PatchInput {
   /** The scan under the patch. */
   crop: Raster;
-  /** Parts cleared to paper, and words drawn again `dx`, `dy` pixels away, in the crop's pixels. */
+  /** Parts cleared to paper, and words set down again `dx`, `dy` pixels away, in the crop's pixels. */
   erase: PxRect[];
   moved: (PxRect & { dx: number; dy: number })[];
   /** How much new ink each pixel takes (0–1), already blurred like the scan; null without new text. */
   synth: Float32Array | null;
-  /** The colour the new and moved ink is drawn in, and its opacity. */
+  /** The colour new ink is drawn in, and its opacity. */
   ink: Rgb;
   opacity?: number;
   /** The line as it was read: its paper, its ink (for what counts as ink), its grain and blur. */
@@ -524,10 +564,11 @@ export interface PatchInput {
 }
 
 /**
- * The RGBA picture laid over the scan for one change: cleared ink is filled with the paper around it (each row
- * from the paper at both its ends, grained like the page), moved words and new text are drawn in the ink over it.
- * Every other pixel is transparent, in the paper's colour so that a viewer smoothing the patch adds no dark fringe.
- * Null when nothing changes.
+ * The RGBA picture laid over the scan for one change. Cleared ink is filled with the paper around it (each row
+ * from the paper at both its ends, grained like the page); moved words are set down as the very pixels they are in
+ * the scan (their ink and the soft edge around it); new text is drawn in the ink over that. Every other pixel is
+ * transparent, in the paper's colour so that a viewer smoothing the patch adds no dark fringe. Null when nothing
+ * changes.
  */
 export function composePatch(p: PatchInput): Uint8ClampedArray | null {
   const { width: w, height: h, data } = p.crop;
@@ -544,33 +585,32 @@ export function composePatch(p: PatchInput): Uint8ClampedArray | null {
     y1: Math.min(h, r.y + r.h),
   });
 
-  // 1. What is ink in the cleared parts: clearly off the paper, and the soft edge around it.
-  const allowed = new Uint8Array(n);
-  let mask: Uint8Array = new Uint8Array(n);
+  // 1. What is ink: clearly off the paper, and the soft edge around it (wider on taller lines, whose picture
+  //    format rings further from the letters).
   const least = Math.max(0.06, (3 * p.noise + 4) / Math.max(1, Math.abs(paperL - inkL)));
+  const tall = Math.min(...[...p.erase, ...p.moved].map((r) => r.h), Infinity);
+  const reach = Math.max(Math.round(p.blur * 1.5) + 1, Math.min(6, Math.round(tall * 0.08)));
+  const inked = new Uint8Array(n);
+  for (let i = 0; i < n; i++) if (d[i] > least) inked[i] = 1;
+  const near = grow(inked, w, h, Number.isFinite(reach) ? reach : 2);
+  const mask = new Uint8Array(n);
   for (const r of p.erase) {
     const b = inside(r);
-    for (let y = b.y0; y < b.y1; y++)
-      for (let x = b.x0; x < b.x1; x++) {
-        allowed[y * w + x] = 1;
-        if (d[y * w + x] > least) mask[y * w + x] = 1;
-      }
+    for (let y = b.y0; y < b.y1; y++) for (let x = b.x0; x < b.x1; x++) mask[y * w + x] = near[y * w + x];
   }
-  mask = grow(mask, w, h, Math.min(4, Math.round(p.blur * 1.5) + 1));
-  for (let i = 0; i < n; i++) if (!allowed[i]) mask[i] = 0;
 
   // 2. Fill it row by row from the paper at both ends of each inked stretch, then even the rows out.
   const fill = new Float32Array(n * 3);
+  const middle = (values: number[]) => values.sort((x, y) => x - y)[values.length >> 1];
+  /** The paper next to an inked stretch: the middle of the five pixels beside it (a stray dark one does not count). */
   const paperAt = (x: number, y: number, step: number): Rgb | null => {
-    let [r, g, b, k] = [0, 0, 0, 0];
-    for (let q = x; k < 3 && q >= 0 && q < w; q += step) {
-      if (mask[y * w + q]) break;
-      r += data[4 * (y * w + q)];
-      g += data[4 * (y * w + q) + 1];
-      b += data[4 * (y * w + q) + 2];
-      k++;
-    }
-    return k ? [r / k, g / k, b / k] : null;
+    const found: number[][] = [[], [], []];
+    // Past ink that stays (a cleared part ends inside a word's soft edge), no further than a few letters.
+    let q = x;
+    for (let far = 0; far < 24 && q >= 0 && q < w && near[y * w + q]; far++) q += step;
+    for (; found[0].length < 5 && q >= 0 && q < w && !near[y * w + q]; q += step)
+      for (let c = 0; c < 3; c++) found[c].push(data[4 * (y * w + q) + c]);
+    return found[0].length ? [middle(found[0]), middle(found[1]), middle(found[2])] : null;
   };
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -586,8 +626,11 @@ export function composePatch(p: PatchInput): Uint8ClampedArray | null {
       }
       x = last;
     }
-  const value = (x: number, y: number, c: number) =>
-    mask[y * w + x] ? fill[3 * (y * w + x) + c] : data[4 * (y * w + x) + c];
+  // A row above or below: filled paper, the page's own paper, or (ink that stays) the line's paper.
+  const value = (x: number, y: number, c: number) => {
+    const i = y * w + x;
+    return mask[i] ? fill[3 * i + c] : near[i] ? p.paper[c] : data[4 * i + c];
+  };
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
@@ -601,22 +644,24 @@ export function composePatch(p: PatchInput): Uint8ClampedArray | null {
       out[4 * i + 3] = 255;
     }
 
-  // 3. The ink on top: the moved words as they are in the picture, and the new text.
-  const ink = new Float32Array(n);
+  // 3. The moved words, as they are in the picture.
   for (const m of p.moved) {
     const b = inside(m);
     for (let y = b.y0; y < b.y1; y++)
       for (let x = b.x0; x < b.x1; x++) {
         const [tx, ty] = [x + m.dx, y + m.dy];
-        if (d[y * w + x] <= least * 0.6 || tx < 0 || ty < 0 || tx >= w || ty >= h) continue;
-        ink[ty * w + tx] = Math.max(ink[ty * w + tx], d[y * w + x]);
+        if (!near[y * w + x] || tx < 0 || ty < 0 || tx >= w || ty >= h) continue;
+        out.set(data.subarray(4 * (y * w + x), 4 * (y * w + x) + 3), 4 * (ty * w + tx));
+        out[4 * (ty * w + tx) + 3] = 255;
       }
   }
+
+  // 4. The new text, in the ink.
   const opacity = p.opacity ?? 1;
-  if (p.synth) for (let i = 0; i < n; i++) ink[i] = Math.max(ink[i], p.synth[i] * opacity);
   let any = false;
   for (let i = 0; i < n; i++) {
-    const a = p.bitonal ? (ink[i] >= 0.5 ? 1 : 0) : ink[i];
+    const cover = p.synth ? p.synth[i] * opacity : 0;
+    const a = p.bitonal ? (cover >= 0.5 ? 1 : 0) : cover;
     if (a > 0.01) {
       const speck = p.bitonal ? 0 : normal(random) * p.noise * a;
       const opaque = out[4 * i + 3] === 255;
