@@ -6,7 +6,15 @@
  * content, in reading order (search and copy work). Preview and export share this layout. Anything else (moved,
  * restyled, a line break added or removed) goes through the paragraph layout instead.
  */
+import { visualLine } from './bidi';
 import type { EmbeddedFont, SourceGlyph, TextObject, TextSource } from './editor-model';
+
+/**
+ * Arabic-script letters and marks: their glyph depends on their neighbours (joining forms), which the page's own
+ * glyph codes cannot be picked for. Digits and punctuation of the script are not among them.
+ */
+const SHAPED =
+  /[\u0610-\u061a\u0620-\u065f\u066e-\u06dc\u06df-\u06e8\u06ea-\u06ef\u06fa-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc\p{M}]/u;
 
 /** A point turned clockwise (y down) by `deg` about (cx, cy): how the editor turns rotated objects. */
 export function turn(x: number, y: number, deg: number, cx: number, cy: number): [number, number] {
@@ -41,7 +49,9 @@ export interface LineGlyph {
  * Where each character of a line's text starts, from the line's glyphs sorted by x. Spaces may be gaps without a
  * glyph (they start where the previous glyph ends). A ligature ("ti" in Calibri) is one glyph for several
  * characters: they share its index and split its advance. Null when the text and the glyphs do not match (decomposed
- * accents, text pdf.js reads differently): such a line is never edited locally.
+ * accents, text pdf.js reads differently): such a line is never edited locally. For a right-to-left line `text` is
+ * the line as seen (bidi.ts visualLine); a ligature of such a run holds its characters in reading order, so it is
+ * matched backwards too.
  */
 export function alignGlyphs(
   text: string,
@@ -73,7 +83,12 @@ export function alignGlyphs(
     skipBlank();
     const glyph = glyphs[g];
     const n = glyph?.ch.length ?? 0;
-    if (!glyph || (glyph.ch !== ch && !(n > 1 && text.startsWith(glyph.ch, i)))) return null;
+    const backwards = n > 1 ? [...glyph.ch].reverse().join('') : '';
+    if (
+      !glyph ||
+      (glyph.ch !== ch && !(n > 1 && (text.startsWith(glyph.ch, i) || text.startsWith(backwards, i))))
+    )
+      return null;
     for (let j = 0; j < Math.max(1, n); j++) {
       xs.push(glyph.x + ((glyph.end - glyph.x) * j) / Math.max(1, n));
       at.push(g);
@@ -284,30 +299,45 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
   // the font lacks is written in its look-alike face (or a standard face) of the same weight and slant.
   const own = new Map<string, NonNullable<SourceGlyph>>();
   const pairs = new Map<string, number>();
-  for (const l of src.lines)
-    [...l.text].forEach((ch, k) => {
+  for (const l of src.lines) {
+    const seen = l.visual ?? l.text;
+    [...seen].forEach((ch, k) => {
       const g = l.glyphs[k];
-      // A ligature's characters share one glyph: it is not the glyph of any one of them.
-      if (!g || g === l.glyphs[k - 1] || g === l.glyphs[k + 1]) return;
+      // A ligature's characters share one glyph: it is not the glyph of any one of them. A letter whose shape
+      // depends on its neighbours has no glyph of its own either.
+      if (!g || g === l.glyphs[k - 1] || g === l.glyphs[k + 1] || SHAPED.test(ch)) return;
       const key = `${g[0]}|${ch}`;
       if (!own.has(key)) own.set(key, g);
-      if (l.glyphs[k + 1] && !pairs.has(key + l.text[k + 1]))
-        pairs.set(key + l.text[k + 1], l.xs[k + 1] - l.xs[k]);
+      if (l.glyphs[k + 1] && !pairs.has(key + seen[k + 1]))
+        pairs.set(key + seen[k + 1], l.xs[k + 1] - l.xs[k]);
     });
+  }
   const edits: LocalEditLine[] = [];
   const lines: LocalLine[] = [];
-  for (const [i, line] of src.lines.entries()) {
-    const now = cut[i];
-    if (now === line.text) {
-      lines.push(line);
+  for (const [i, source] of src.lines.entries()) {
+    if (cut[i] === source.text) {
+      lines.push(source);
       continue;
     }
+    // A line with right-to-left text is edited as it is seen, left to right: its glyphs lie in that order.
+    const now = source.visual === undefined ? cut[i] : visualLine(cut[i]);
+    if (now === null) return null;
+    const line = source.visual === undefined ? source : { ...source, text: source.visual };
     let [c, s] = common(line.text, now);
     // A change inside a ligature writes the whole ligature again.
     while (c > 0 && line.glyphs[c] && line.glyphs[c] === line.glyphs[c - 1]) c--;
     let d = line.text.length - s;
     while (d < line.text.length && line.glyphs[d] && line.glyphs[d] === line.glyphs[d - 1]) d++;
     s = line.text.length - d;
+    if (source.visual !== undefined) {
+      // In place only what needs no shaping: digits, Latin, punctuation, Hebrew. Arabic letters taken out or put
+      // in, or two of them parted or brought together, change the forms of their neighbours: the paragraph is
+      // laid out again (shaped) instead.
+      const [gone, come] = [line.text.slice(c, d), now.slice(c, now.length - s)];
+      if (SHAPED.test(gone) || SHAPED.test(come)) return null;
+      if ((!gone || !come) && SHAPED.test(line.text[c - 1] ?? '') && SHAPED.test(line.text[d] ?? ''))
+        return null;
+    }
     const at = (k: number) => (k < line.xs.length ? line.xs[k] : line.end);
     const ctx = [line.glyphs[c], line.glyphs[c - 1], line.glyphs[d]].find(Boolean)?.[0] ?? -1;
     const font = src.fonts[ctx];

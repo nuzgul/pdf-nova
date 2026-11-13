@@ -654,15 +654,21 @@ function substitutions(
       if (!host) return null;
       const x = N.xs[j];
       if (g && src.fonts[g[0]]?.ref.descriptorId === host.ref.descriptorId) add.push({ x, code: g[1] });
+      // A space of another font is only a gap too: it has no ink, and the next glyph is placed after it.
+      else if (N.text[j] === ' ') continue;
       else if (g) {
         // Another font of the file (a second subset of the typeface).
         const f = source(g[0]);
-        add.push({ x, code: -1, foreign: { ref: f.ref, hex: f.encode(g[1]).asString() } });
+        add.push({
+          x,
+          code: -1,
+          foreign: { ref: f.ref, hex: f.encode(g[1]).asString(), width: f.width(g[1]) },
+        });
       } else {
         const f = others[j];
         if (!f) return null;
-        if (N.text[j] === ' ' && !f.hasSpace) continue;
-        add.push({ x, code: -1, foreign: { ref: f.ref, hex: f.encode(N.text[j]).asString() } });
+        const ch = N.text[j];
+        add.push({ x, code: -1, foreign: { ref: f.ref, hex: f.encode(ch).asString(), width: f.width(ch) } });
         // One of the PDF's own fonts (a mixed text's other subset) is the original typeface; anything else is not.
         if (!('has' in f)) lookAlike = true;
       }
@@ -869,6 +875,8 @@ export async function exportEdits(
   const removed = new Set<string>();
   for (const o of objects) {
     const cover = o.type === 'text' && o.coverId ? objects.find((c) => c.id === o.coverId) : undefined;
+    // An original that cannot be rewritten (clipping text, an unreadable font) is covered and kept: level 5.
+    if (o.type === 'text' && cover?.type === 'whiteout' && o.removal?.method === 'cover') levels[o.id] = 5;
     if (
       o.type !== 'text' ||
       cover?.type !== 'whiteout' ||
@@ -981,7 +989,7 @@ export async function exportEdits(
       (o) =>
         o.type !== 'link' &&
         o.type !== 'note' &&
-        !(o.type === 'text' && (!o.text.trim() || done.has(o.id))) &&
+        !(o.type === 'text' && (!o.text.trim() || done.has(o.id) || locals.get(o.id)?.edits.length === 0)) &&
         !(o.type === 'whiteout' && removed.has(o.id)),
     );
     if (draws) {

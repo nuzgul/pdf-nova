@@ -506,9 +506,8 @@ export interface TextShow {
   leading: number;
   rise: number;
   renderMode: number;
-  /** Tm and CTM when the show starts, and the text line matrix (what Td, T* and ' move from). */
+  /** Tm and CTM when the show starts. */
   textMatrix: Matrix;
-  lineMatrix: Matrix;
   ctm: Matrix;
   /** Text space → user space: [size·Tz, 0, 0, size, 0, rise] × Tm × CTM. Same as pdf.js item.transform. */
   matrix: Matrix;
@@ -730,7 +729,6 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
         rise: gs.ts,
         renderMode: gs.tr,
         textMatrix,
-        lineMatrix: tlm,
         ctm: gs.ctm,
         matrix,
         origin: [matrix[4], matrix[5]],

@@ -149,19 +149,12 @@ const pdfName = (name: string) =>
       : `#${b.toString(16).padStart(2, '0')}`,
   ).join('')}`;
 
-/** How far the show starts from where its text line starts, along the baseline in text space. */
-function lineOffset(s: TextShow): number {
-  const [a, b, , , e, f] = s.lineMatrix;
-  const n = a * a + b * b;
-  return n ? ((s.textMatrix[4] - e) * a + (s.textMatrix[5] - f) * b) / n : 0;
-}
-
 /**
  * The show drawing `items` in order, each at its offset, then moving on to where the original show ended, so that
  * everything after it stays where it was. A TJ number n moves the pen by -n/1000 × size × Tz. A glyph of another
- * font is its own show between two parts of the original one: the font is switched back right after it and the
- * text matrix set again to the line's (Tm sets both matrices, so later Td and T* move from where they did), which
- * makes what follows independent of that glyph's advance.
+ * font is its own show between two parts of the original one, the font switched back right after it. Everything
+ * stays relative to the pen (no Tm): a viewer that rounds glyph widths its own way (PDFium keeps whole units)
+ * then places the rest of the line as it placed the original, to within that one glyph's rounding.
  */
 function showText(s: TextShow, items: readonly ShowItem[], end: number): string {
   const unit = -1000 / (s.size * (s.hScale / 100));
@@ -184,10 +177,9 @@ function showText(s: TextShow, items: readonly ShowItem[], end: number): string 
     if (item.font) {
       flush();
       segments.push(
-        `${pdfName(item.font)} ${num(s.size)} Tf <${item.hex}> Tj ${pdfName(s.font!)} ${num(s.size)} Tf ` +
-          `${s.lineMatrix.map(num).join(' ')} Tm`,
+        `${pdfName(item.font)} ${num(s.size)} Tf <${item.hex}> Tj ${pdfName(s.font!)} ${num(s.size)} Tf`,
       );
-      pen = -lineOffset(s);
+      pen = item.at + item.advance;
       continue;
     }
     const last = out.length - 1;
@@ -390,18 +382,33 @@ function rewriter(doc: PDFDocument, page: PDFPage, scan: ReturnType<typeof scanP
     taken.add(name);
     return name;
   };
-  const foreign = new Set<string>();
+  /** Fonts added for glyphs of another font, by their new resource name: each glyph's width (bytes as hex). */
+  const foreign = new Map<string, Map<string, number>>();
 
-  /** The resource name of a font a show's stream gains (for a glyph its own font lacks), or null. */
-  const fontName = (s: TextShow, ref: PDFRef): string | null => {
+  /**
+   * The resource name of a font a show's stream gains for a glyph its own font lacks (`hex` bytes, `width` at size
+   * 1), or null.
+   */
+  const fontName = (s: TextShow, glyph: { ref: PDFRef; hex: string; width: number }): string | null => {
     const node = nodeOf(s.path, s.chain);
     if (!node) return null;
-    let name = node.fonts.get(ref);
+    let name = node.fonts.get(glyph.ref);
     if (!name) {
-      node.fonts.set(ref, (name = fresh('NvF')));
-      foreign.add(name);
+      node.fonts.set(glyph.ref, (name = fresh('NvF')));
+      foreign.set(name, new Map());
     }
+    foreign.get(name)!.set(glyph.hex.toLowerCase(), glyph.width);
     return name;
+  };
+  /** Those glyphs' metrics for the check: the fonts may only be written into the file when it is saved. */
+  const metrics = (name: string) => {
+    const widths = foreign.get(name);
+    return widths
+      ? {
+          codes: (bytes: Uint8Array) => [{ code: parseInt(hex(bytes) || '0', 16), length: bytes.length }],
+          width: (code: number) => [...widths].find(([h]) => parseInt(h, 16) === code)?.[1] ?? 0,
+        }
+      : undefined;
   };
 
   /** A copy of `base` with the fonts and forms a stream gained (the dictionaries it changes are copied too). */
@@ -476,7 +483,7 @@ function rewriter(doc: PDFDocument, page: PDFPage, scan: ReturnType<typeof scanP
 
     let same = false;
     try {
-      const after = ok ? scanPageText(page) : null;
+      const after = ok ? scanPageText(page, { metrics }) : null;
       const now: Drawn[] = [];
       for (const s of after?.shows ?? [])
         if (s.font && foreign.has(s.font))
@@ -570,12 +577,13 @@ interface LineGlyphRef {
 
 /**
  * A new glyph of a line: a code of the font of the show it joins, or (`foreign`) a glyph of another font of the
- * file, for a letter the show's font lacks: that font and the glyph's bytes as hex. Nothing else of the show changes.
+ * file, for a letter the show's font lacks: that font, the glyph's bytes as hex and its width at size 1 (as the
+ * font's widths give it to a viewer). Nothing else of the show changes.
  */
 export interface AddedGlyph {
   x: number;
   code: number;
-  foreign?: { ref: PDFRef; hex: string };
+  foreign?: { ref: PDFRef; hex: string; width: number };
 }
 
 /**
@@ -689,8 +697,9 @@ export function substituteText(doc: PDFDocument, page: PDFPage, lines: readonly 
       for (const a of p.added.filter((n) => n.before === k && n.after === after)) {
         const offset = at[k] + (a.x - a.ax) / len;
         if (a.foreign) {
-          const font = streams.fontName(s, a.foreign.ref);
-          if (font) items.push({ hex: a.foreign.hex, at: offset, advance: 0, font });
+          const font = streams.fontName(s, a.foreign);
+          const advance = (a.foreign.width * s.size + s.charSpacing) * th;
+          if (font) items.push({ hex: a.foreign.hex, at: offset, advance, font });
           else failed = true;
           drawn.push({ code: -1, ...position(offset), foreign: true });
           continue;

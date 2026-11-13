@@ -9,13 +9,29 @@ import type { Bidi } from 'bidi-js';
 import { isRtlText } from './editor-model';
 
 let loading: Promise<Bidi> | undefined;
-/** bidi-js, fetched the first time right-to-left text is written. */
-export const loadBidi = () => (loading ??= import('bidi-js').then((m) => m.default()));
+let ready: Bidi | undefined;
+/** bidi-js, fetched the first time right-to-left text is read or written. */
+export const loadBidi = () => (loading ??= import('bidi-js').then((m) => (ready = m.default())));
 
 /** A line's base direction: that of its first letter (like dir="auto"). Shared by the preview and the writer. */
 export function rtlLine(line: string): boolean {
   const letter = /\p{L}/u.exec(line)?.[0];
   return !!letter && isRtlText(letter);
+}
+
+/**
+ * A line as it is seen, left to right (the order its glyphs lie in on the page), with brackets of right-to-left
+ * runs mirrored: character k of the result is the k-th character from the left. Null until bidi-js is loaded
+ * (loadBidi: the editor loads it when a page has right-to-left text, the export when a text has).
+ */
+export function visualLine(line: string): string | null {
+  if (!ready) return null;
+  const bidi = ready;
+  const embedding = bidi.getEmbeddingLevels(line, rtlLine(line) ? 'rtl' : 'ltr');
+  return bidi
+    .getReorderedIndices(line, embedding)
+    .map((i) => (embedding.levels[i] % 2 ? (bidi.getMirroredCharacter(line[i]) ?? line[i]) : line[i]))
+    .join('');
 }
 
 /**

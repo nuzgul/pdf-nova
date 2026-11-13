@@ -46,6 +46,8 @@ export interface Line {
   inForm?: boolean;
   /** Placed by its right edge or its centre instead of `x` (worked out from the font's widths). */
   flush?: { right?: number; center?: number };
+  /** Placed where the line before it ends (a second piece of the same visual line, in another script or font). */
+  follow?: boolean;
   /**
    * The edge the line keeps when its width changes (what the page shows: other lines flush with it). The reference
    * moves the text before the change instead of the text after it ('end'), or both by half ('center').
@@ -301,8 +303,10 @@ export async function buildCase(c: Case, edited = false): Promise<{ bytes: Uint8
     /** The form's lines as they were (a second drawing, or another page, keeps showing them). */
     const form_plain: string[] = [];
     let formEdited = false;
+    let previousEnd = 0;
     for (const [li, raw] of def.lines.entries()) {
-      const original = await placed(raw);
+      const original = await placed(raw.follow ? { ...raw, x: previousEnd } : raw);
+      previousEnd = original.x + (await lineWidth(original));
       let line = original;
       if (edited && c.target && c.target.page === pi && c.target.line === li) {
         const e = await editedLine(original, c.edit);
@@ -863,6 +867,41 @@ export const CASES: Case[] = [
     pages: one([L('calibriBold0', 12, 40, 220, 'Référence été 2026 résumé')]),
     target: { page: 0, line: 0 },
     edit: ['été', 'étés'],
+  },
+  // G (continued) — right-to-left lines: what needs no shaping is edited in place, as the line is seen.
+  {
+    name: 'G6-arabic-line-digits',
+    scenario: 'G digits in an Arabic line (the Arabic glyphs stay as they are)',
+    inPlace: true,
+    level: 1,
+    pages: one([
+      L('arabic0', 14, 120, 220, '2024 ', { anchor: 'end' }),
+      L('arabic0', 14, 0, 220, 'رقم الفاتورة', { follow: true }),
+      L('arabic0', 12, 60, 150, '0123456789'),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['2024', '2025'],
+  },
+  {
+    name: 'G7-latin-word-in-arabic-line',
+    scenario: 'G Latin word in an Arabic line grows: the line keeps its right edge',
+    inPlace: true,
+    pages: one([
+      L('arialBold0', 14, 120, 220, 'Total ', { anchor: 'end' }),
+      L('arabic0', 14, 0, 220, 'المجموع:', { follow: true }),
+      L('arialBold0', 12, 60, 150, 'Notes and sums'),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['Total', 'Totals'],
+  },
+  {
+    name: 'G8-arabic-letters-reflow',
+    scenario: 'G Arabic letters changed: the paragraph is shaped and laid out again (level 3)',
+    expect: 'reflow',
+    level: 3,
+    pages: one([L('arabic0', 18, 120, 220, 'مرحبا بالعالم', { anchor: 'end' })]),
+    target: { page: 0, line: 0 },
+    edit: ['بالعالم', 'بالعلم'],
   },
   // H — rotated and slanted.
   {

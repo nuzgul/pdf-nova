@@ -65,7 +65,8 @@ export async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
   try {
     return await PDFDocument.load(bytes, { updateMetadata: false });
   } catch (err) {
-    if (err instanceof EncryptedPDFError) {
+    // pdf-lib's error classes do not survive its ES5 build (instanceof is false there): go by the message too.
+    if (err instanceof EncryptedPDFError || (err as Error)?.message?.includes('is encrypted')) {
       throw new PdfOpError('ENCRYPTED', 'pdf.encrypted');
     }
     throw new PdfOpError('INVALID_PDF', 'pdf.invalidPdf');

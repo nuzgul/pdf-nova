@@ -15,10 +15,13 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { PDFDict, PDFDocument, PDFName, PDFString } from 'pdf-lib';
+import { PDFiumLibrary } from '@hyzyla/pdfium';
+import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString } from 'pdf-lib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { exportEdits } from '@/lib/pdf/edit';
 import type { EmbeddedFont, TextObject } from '@/lib/pdf/editor-model';
+import { PdfOpError } from '@/lib/pdf/ops';
+import { pageContentBytes } from '@/lib/pdf/pdf-fonts';
 import { encodePng } from '@/lib/pdf/png';
 import { scanPage } from '@/lib/pdf/scan-page';
 import { buildCase, CASES, editedLine, type Case } from '../../../tests/fixtures/precision/corpus';
@@ -31,9 +34,29 @@ import { verifyTextExportBytes } from './verify-export';
 
 type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
 let pdfjs: PdfJs;
+/** A second, independent engine (Chrome's): the export must open, read and render the same way there too. */
+let pdfium: PDFiumLibrary;
 beforeAll(async () => {
   pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  pdfium = await PDFiumLibrary.init();
 });
+
+/** A page as PDFium renders it, and its text as PDFium extracts it. */
+async function pdfiumPage(bytes: Uint8Array, pageNumber: number, scale: number) {
+  const doc = await pdfium.loadDocument(bytes);
+  try {
+    const page = doc.getPage(pageNumber - 1);
+    const image = await page.render({ scale, render: 'bitmap' });
+    const raster: Raster = {
+      width: image.width,
+      height: image.height,
+      data: new Uint8ClampedArray(image.data),
+    };
+    return { raster, text: page.getText() };
+  } finally {
+    doc.destroy();
+  }
+}
 const OUT = path.resolve('tests/fixtures/precision/out');
 const SCALES = [2, 4];
 const opts = () => ({
@@ -72,8 +95,8 @@ async function detect(bytes: Uint8Array, pageIndex: number) {
   }
 }
 
-/** Edit the paragraph holding `find` the editor's way and export. */
-async function engineEdit(bytes: Uint8Array, pageIndex: number, find: string, replace: string) {
+/** Lift the paragraph holding `find` the editor's way: its cover and its text object, unchanged. */
+async function liftFor(bytes: Uint8Array, pageIndex: number, find: string) {
   const { runs, width } = await detect(bytes, pageIndex);
   // The topmost match: a form drawn twice shows the text twice, and the reference edits the first drawing.
   const run = runs.filter((r) => r.text.includes(find)).sort((a, b) => a.y - b.y)[0];
@@ -95,8 +118,22 @@ async function engineEdit(bytes: Uint8Array, pageIndex: number, find: string, re
     pageWidth: width,
     sourceFaces: sourceChoices(run).map((ch) => (ch ? face(ch) : undefined)),
   });
+  return { ...lifted, run };
+}
+
+/** Edit the paragraph holding `find` the editor's way and export. */
+async function engineEdit(
+  bytes: Uint8Array,
+  pageIndex: number,
+  find: string,
+  replace: string,
+  more: Partial<TextObject> = {},
+) {
+  const lifted = await liftFor(bytes, pageIndex, find);
+  const { run } = lifted;
   const edited = normalizeObject({
     ...lifted.text,
+    ...more,
     text: lifted.text.text.replace(find, replace),
   }) as TextObject;
   const result = await exportEdits(bytes, [lifted.cover, edited]);
@@ -216,21 +253,26 @@ interface Row {
   structure?: boolean;
   marked?: boolean;
   roundTrip?: number[];
+  /** PDFium at 2×: pixels changed outside the edit, pixels differing from the reference (-1: not compared). */
+  pdfium?: number[];
+  /** PDFium extracts the new text from the export. */
+  pdfiumText?: boolean;
   pass: boolean;
   note?: string;
 }
 const rows: Row[] = [];
 
 afterAll(() => {
+  pdfium?.destroy();
   mkdirSync(OUT, { recursive: true });
   writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(rows, null, 2));
   const cell = (n: number[]) => n.join(' / ');
   const md = [
-    '| Case | Scenario | Path | Level | Gap absorbs | Outside px (2× / 4×) | vs reference px (2× / 4×) | Other pages px | Text | Font, size, colour | Structure | Round trip px | After-save check | Result |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Case | Scenario | Path | Level | Gap absorbs | Outside px (2× / 4×) | vs reference px (2× / 4×) | PDFium 2×: outside / vs reference px, text | Other pages px | Text | Font, size, colour | Structure | Round trip px | After-save check | Result |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows.map(
       (r) =>
-        `| ${r.name} | ${r.scenario} | ${r.path ?? ''}${r.overflow ? ', overflow reported' : ''} | ${r.level ?? ''} | ${r.absorbed === undefined ? '' : r.absorbed ? 'yes' : 'no'} | ${cell(r.outside)} | ${cell(r.reference)} | ${r.otherPages} | ${r.text ?? ''} | ${r.font ?? ''} | ${r.structure ?? ''}${r.marked === undefined ? '' : r.marked ? ', tags kept' : ', TAGS LOST'} | ${cell(r.roundTrip ?? [])} | ${r.check ?? ''} | ${r.pass ? 'PASS' : 'FAIL'}${r.note ? ` — ${r.note}` : ''} |`,
+        `| ${r.name} | ${r.scenario} | ${r.path ?? ''}${r.overflow ? ', overflow reported' : ''} | ${r.level ?? ''} | ${r.absorbed === undefined ? '' : r.absorbed ? 'yes' : 'no'} | ${cell(r.outside)} | ${cell(r.reference)} | ${r.pdfium ? `${r.pdfium[0]} / ${r.pdfium[1] < 0 ? 'n/a' : r.pdfium[1]}, ${r.pdfiumText}` : ''} | ${r.otherPages} | ${r.text ?? ''} | ${r.font ?? ''} | ${r.structure ?? ''}${r.marked === undefined ? '' : r.marked ? ', tags kept' : ', TAGS LOST'} | ${cell(r.roundTrip ?? [])} | ${r.check ?? ''} | ${r.pass ? 'PASS' : 'FAIL'}${r.note ? ` — ${r.note}` : ''} |`,
     ),
   ].join('\n');
   writeFileSync(path.join(OUT, 'report.md'), md + '\n');
@@ -302,6 +344,21 @@ async function runCase(c: Case): Promise<Row> {
       await sideBySide(path.join(OUT, `${c.name}.png`), o, e);
     }
   }
+  // The same in PDFium: nothing changes outside the edit, the edit renders as the native reference, the new text
+  // is what it extracts.
+  {
+    const [o, r, e] = await Promise.all(
+      [original, reference, out.pdf].map((b) => pdfiumPage(b, page + 1, 2)),
+    );
+    const box = diffBox(o.raster, r.raster, 4);
+    row.pdfium = [
+      changedPixels(o.raster, e.raster, 0) - (box ? changedPixels(o.raster, e.raster, 0, box) : 0),
+      expectKind === 'exact' ? changedPixels(r.raster, e.raster, 0) : -1,
+    ];
+    // PDFium must read the new line wherever it read the old one (it gives some right-to-left text in another
+    // order than pdf.js does, in the original file already: such a line is checked with pdf.js alone).
+    row.pdfiumText = !squash(o.text).includes(squash(line.text)) || squash(e.text).includes(squash(newLine));
+  }
   for (let p = 0; p < c.pages.length; p++)
     if (p !== page)
       row.otherPages += changedPixels(
@@ -351,6 +408,9 @@ async function runCase(c: Case): Promise<Row> {
     row.structure &&
     row.marked !== false &&
     row.check === 'clean' &&
+    row.pdfium?.[0] === 0 &&
+    (row.pdfium[1] ?? 0) <= 0 &&
+    row.pdfiumText &&
     (!c.inPlace || row.path === 'in place') &&
     (c.level === undefined || row.level === c.level) &&
     !!c.overflow === !!row.overflow;
@@ -374,4 +434,88 @@ describe('Edit Text precision corpus', () => {
       },
       120_000,
     );
+});
+
+/** What the corpus table cannot hold: files that must be refused, edits undone, and the capability levels. */
+describe('Edit Text: safe handling and capability levels', () => {
+  const simple = () => buildCase(CASES.find((c) => c.name === 'A1-helvetica-equal-width')!);
+
+  it('M refuses an encrypted PDF with a clear error (nothing is written)', async () => {
+    const doc = await PDFDocument.load((await simple()).bytes);
+    doc.context.trailerInfo.Encrypt = doc.context.register(
+      doc.context.obj({
+        Filter: 'Standard',
+        V: 1,
+        R: 2,
+        O: PDFHexString.of('00'.repeat(32)),
+        U: PDFHexString.of('00'.repeat(32)),
+        P: -44,
+      }),
+    );
+    const locked = await doc.save({ useObjectStreams: false });
+    await expect(exportEdits(locked, [])).rejects.toMatchObject({ code: 'ENCRYPTED' });
+  });
+
+  it('M refuses a damaged file with a clear error instead of crashing', async () => {
+    const { bytes } = await simple();
+    const garbage = new Uint8Array(400).map((_, i) => (i * 37) % 251);
+    await expect(exportEdits(garbage, [])).rejects.toBeInstanceOf(PdfOpError);
+    // Cut in the middle: either read as far as it goes or refused, never an unexpected exception.
+    await exportEdits(bytes.slice(0, Math.floor(bytes.length / 2)), []).catch((err) =>
+      expect(err).toBeInstanceOf(PdfOpError),
+    );
+  });
+
+  it('O an edit undone (the text as it was) leaves the page content untouched', async () => {
+    const { bytes } = await simple();
+    const { cover, text } = await liftFor(bytes, 0, 'lazy');
+    // Edited, then undone: the object is the lifted one again.
+    const out = await exportEdits(bytes, [cover, normalizeObject(text) as TextObject]);
+    expect(out.levels).toEqual({});
+    expect(out.inPlace).toEqual([]);
+    const content = async (b: Uint8Array) =>
+      new TextDecoder().decode(pageContentBytes((await PDFDocument.load(b)).getPage(0)));
+    expect(await content(out.pdf)).toBe(await content(bytes));
+    for (const scale of SCALES)
+      expect(changedPixels(await renderPage(bytes, 1, scale), await renderPage(out.pdf, 1, scale), 0)).toBe(
+        0,
+      );
+  });
+
+  it('an in-place edit adds nothing else to the page: its content is the original with one show rewritten', async () => {
+    const { bytes } = await simple();
+    const out = await engineEdit(bytes, 0, 'lazy', 'lezy');
+    expect(out.level).toBe(1);
+    const page = (await PDFDocument.load(out.pdf)).getPage(0);
+    const content = new TextDecoder().decode(pageContentBytes(page));
+    // No wrapper streams, no cover rectangle, no second text object.
+    expect(content.match(/\bBT\b/g)?.length).toBe(1);
+    expect(content).not.toMatch(/\bre\b/);
+    expect(page.node.Contents()).not.toBeInstanceOf(Array);
+  });
+
+  it('levels: 1 in place, 2 with a look-alike letter, 3 for a paragraph laid out again, 5 covered', async () => {
+    const { bytes } = await simple();
+    expect((await engineEdit(bytes, 0, 'lazy', 'lezy')).level).toBe(1);
+    // Controlled Reflow: the paragraph is laid out again (its lines may break elsewhere).
+    const reflow = await engineEdit(bytes, 0, 'lazy', 'very lazy and sleepy', { layoutMode: 'reflow' });
+    expect(reflow.level).toBe(3);
+    expect(reflow.inPlace).toEqual([]);
+    expect(reflow.kept).toEqual([]);
+    // A letter the subset lacks, in a look-alike face.
+    const subset = await buildCase(CASES.find((c) => c.name === 'S2-letter-missing-from-subset')!);
+    expect((await engineEdit(subset.bytes, 0, 'World', 'Wzrld')).level).toBe(2);
+    // Text that also clips cannot be rewritten: covered, original kept, and said so.
+    const clip = await PDFDocument.load(bytes);
+    const page = clip.getPage(0);
+    page.node.set(
+      PDFName.of('Contents'),
+      clip.context.register(
+        clip.context.flateStream(new TextDecoder().decode(pageContentBytes(page)).replace('BT', 'BT 4 Tr')),
+      ),
+    );
+    const clipped = await engineEdit(await clip.save({ useObjectStreams: false }), 0, 'lazy', 'lezy');
+    expect(clipped.removal).toBe('cover');
+    expect(clipped.level).toBe(5);
+  });
 });

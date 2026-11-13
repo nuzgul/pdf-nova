@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { loadBidi, visualLine } from './bidi';
 import type { TextObject } from './editor-model';
 import { alignGlyphs, layoutOverflow, localLayout, styleKey } from './local-edit';
 
@@ -157,5 +158,16 @@ describe('localLayout', () => {
     expect(l.lines[0].xs[0]).toBe(lines[0].xs[0] - 3.5);
     expect(l.lines[0].xs.at(-1)).toBe(lines[0].xs.at(-1)! + 3.5);
     expect([l.edits[0].start, l.edits[0].to]).toEqual([0, lines[0].text.length]);
+  });
+});
+
+describe('right-to-left lines', () => {
+  it('visualLine gives a line as it is seen, left to right, once the bidi algorithm is loaded', async () => {
+    await loadBidi();
+    // Digits keep their order; the Arabic word reads right to left, so its letters come reversed.
+    expect(visualLine('رقم 2024')).toBe('2024 مقر');
+    expect(visualLine('Total 12')).toBe('Total 12');
+    // Brackets of a right-to-left run are mirrored.
+    expect(visualLine('(رقم)')).toBe('(مقر)');
   });
 });

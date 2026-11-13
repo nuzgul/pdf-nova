@@ -1,6 +1,8 @@
 import type { PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { TextItem, TextStyle } from 'pdfjs-dist/types/src/display/api';
+import { loadBidi, visualLine } from '@/lib/pdf/bidi';
 import {
+  isRtlText,
   SPACE_GAP,
   type PdfFontRef,
   type RemovalTarget,
@@ -31,7 +33,10 @@ import { saneMetrics, toParagraphs, type Blank, type TextParagraph, type TextSeg
 export type TextRun = TextParagraph & {
   removal?: TextRemoval;
   /** Per line: where each character starts and where the line ends (see local-edit.ts alignGlyphs). */
-  glyphLines?: { lines: { xs: number[]; end: number; glyphs: SourceGlyph[] }[]; fonts: TextSource['fonts'] };
+  glyphLines?: {
+    lines: { xs: number[]; end: number; glyphs: SourceGlyph[]; visual?: string }[];
+    fonts: TextSource['fonts'];
+  };
 };
 
 type PdfJsOps = Awaited<ReturnType<typeof loadPdfJs>>['OPS'];
@@ -132,20 +137,21 @@ export async function textRunsFromPage(
   const faces = new Map(
     segments.flatMap((s) => (s.pdfFont?.face ? [[s.pdfFont.descriptorId, s.pdfFont.face]] : [])),
   );
-  return toParagraphs(segments, blanks)
-    .filter((p) => p.text && p.w > 0)
-    .map((found) => {
-      // Other subsets of the paragraph's typeface on the page count as its own fonts: a letter its subset lacks
-      // is written with the same font's glyph from there (font status, preview and export all go by otherFonts).
-      const more = (scan && found.pdfFont ? siblingFonts(scan, found.pdfFont.descriptorId) : [])
-        .filter((id) => !found.otherFonts?.some((f) => f.descriptorId === id))
-        .map((id) => siblingRef(scan!, id, faces));
-      const p = more.length ? { ...found, otherFonts: [...(found.otherFonts ?? []), ...more] } : found;
-      const removal = removalOf(p, scan);
-      const glyphLines =
-        scan && removal.method === 'content' ? glyphLinesOf(p, glyphs, scan, faces) : undefined;
-      return { ...p, removal, ...(glyphLines ? { glyphLines } : {}) };
-    });
+  const paragraphs = toParagraphs(segments, blanks).filter((p) => p.text && p.w > 0);
+  // Right-to-left lines are matched to their glyphs in visual order, which needs the bidi algorithm.
+  if (scan && paragraphs.some((p) => isRtlText(p.text))) await loadBidi().catch(() => undefined);
+  return paragraphs.map((found) => {
+    // Other subsets of the paragraph's typeface on the page count as its own fonts: a letter its subset lacks
+    // is written with the same font's glyph from there (font status, preview and export all go by otherFonts).
+    const more = (scan && found.pdfFont ? siblingFonts(scan, found.pdfFont.descriptorId) : [])
+      .filter((id) => !found.otherFonts?.some((f) => f.descriptorId === id))
+      .map((id) => siblingRef(scan!, id, faces));
+    const p = more.length ? { ...found, otherFonts: [...(found.otherFonts ?? []), ...more] } : found;
+    const removal = removalOf(p, scan);
+    const glyphLines =
+      scan && removal.method === 'content' ? glyphLinesOf(p, glyphs, scan, faces) : undefined;
+    return { ...p, removal, ...(glyphLines ? { glyphLines } : {}) };
+  });
 }
 
 /** A glyph of the page: where it starts and its advance ends (visual points), its code and the show drawing it. */
@@ -263,12 +269,17 @@ function glyphLinesOf(
     if (siblings.length) entry.siblings = siblings;
     return index;
   };
-  const lines: { xs: number[]; end: number; glyphs: SourceGlyph[] }[] = [];
+  const lines: { xs: number[]; end: number; glyphs: SourceGlyph[]; visual?: string }[] = [];
   for (const l of p.lines) {
-    const on = upright
+    let on = upright
       .filter((g) => Math.abs(g.y - l.baseline) <= tol && g.x >= l.x - tol && g.x <= l.x + l.w + tol)
       .sort((a, b) => a.x - b.x);
-    const matched = alignGlyphs(l.text, on);
+    // Right-to-left text: the glyphs lie in the order the line is SEEN in (bidi.ts), and a font may name them by
+    // their presentation forms where pdf.js reads plain letters.
+    const visual = isRtlText(l.text) ? visualLine(l.text) : undefined;
+    if (visual === null) return undefined;
+    if (visual) on = on.map((g) => ({ ...g, ch: g.ch.normalize('NFKC') }));
+    const matched = alignGlyphs(visual ?? l.text, on);
     if (!matched) return undefined;
     // The characters of a ligature share one ref (the same array): it is written once (local-edit.ts).
     const shared = new Map<number, SourceGlyph>();
@@ -277,7 +288,7 @@ function glyphLinesOf(
       if (!shared.has(k)) shared.set(k, [fontOf(on[k].show), on[k].code, on[k].end - on[k].x]);
       return shared.get(k)!;
     });
-    lines.push({ xs: matched.xs, end: matched.end, glyphs: refs });
+    lines.push({ xs: matched.xs, end: matched.end, glyphs: refs, ...(visual ? { visual } : {}) });
   }
   return { lines, fonts };
 }

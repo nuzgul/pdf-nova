@@ -813,7 +813,12 @@ export interface PageTextScan extends InterpretResult {
  */
 export function scanPageText(
   page: PDFPage,
-  options: { maxDepth?: number; maxOps?: number } = {},
+  options: {
+    maxDepth?: number;
+    maxOps?: number;
+    /** Metrics for font resources the file does not hold yet (a font embedded when the file is saved). */
+    metrics?: (name: string) => FontMetrics | undefined;
+  } = {},
 ): PageTextScan {
   const resources = new Map<string, PDFDict | undefined>();
   try {
@@ -832,6 +837,8 @@ export function scanPageText(
   const result = interpretContent(content, {
     ...options,
     font: (name, path) => {
+      const given = options.metrics?.(name);
+      if (given) return given;
       const key = pathKey(path);
       let map = fonts.get(key);
       if (!map) fonts.set(key, (map = new Map()));

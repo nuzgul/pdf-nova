@@ -53,7 +53,18 @@ export interface TextPaint {
 export interface TextSource {
   text: string;
   /** Per line, per character: where it starts and the original glyph ([font index, code], null for a gap). */
-  lines: { text: string; baseline: number; xs: number[]; end: number; glyphs: SourceGlyph[] }[];
+  lines: {
+    text: string;
+    baseline: number;
+    xs: number[];
+    end: number;
+    glyphs: SourceGlyph[];
+    /**
+     * A line with right-to-left text: its characters as seen, left to right (bidi.ts visualLine). `xs` and `glyphs`
+     * then go by this order, and an edit is worked out on it (local-edit.ts).
+     */
+    visual?: string;
+  }[];
   /**
    * The fonts of those glyphs, as drawn (effective size, horizontal scaling, weight), with the PDF's name for each
    * and, for a font in another style than the text's, the look-alike face (Carlito Bold for Calibri Bold) that

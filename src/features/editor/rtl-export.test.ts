@@ -114,8 +114,14 @@ describe('right-to-left text on save', () => {
     expect(arabic.map((r) => r.text)).toEqual(['مرحبا بالعالم', 'رقم الفاتورة 2024', 'المجموع: Total']);
     const before = await renderPage(fixture.bytes, 1);
     for (const run of arabic) {
-      const { cover, text } = replace(run, run.text);
-      expect(text.fontLabel, run.text).toBe('Noto Naskh Arabic');
+      const { cover, text: lifted } = replace(run, run.text);
+      expect(lifted.fontLabel, run.text).toBe('Noto Naskh Arabic');
+      // Keep layout (the default): an unchanged paragraph is not written again at all, the page keeps its glyphs.
+      const untouched = await exportEdits(fixture.bytes, [cover, lifted]);
+      expect(untouched.levels, run.text).toEqual({});
+      expect(changedPixels(before, await renderPage(untouched.pdf, 1), 0), run.text).toBe(0);
+      // Reflow: the paragraph is shaped and written again.
+      const text = { ...lifted, layoutMode: 'reflow' as const };
       const { pdf, kept } = await exportEdits(fixture.bytes, [cover, text]);
       expect(kept).toEqual([]);
       const items = (await inspectPdf(pdf)).filter((i) => i.str.trim());

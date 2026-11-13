@@ -48,6 +48,7 @@
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
+    "@hyzyla/pdfium": "3.0.0",
     "@material-symbols/svg-400": "^0.47.5",
     "@napi-rs/canvas": "^1.0.9",
     "@playwright/test": "^1.63.0",
