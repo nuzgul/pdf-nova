@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — DONE ON ITS BRANCH, NOT MERGED, NOT DEPLOYED
+## ▶ 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — LIVE (`38ffbe9`, tag `deploy-20261113-145002`)
 
 Owner request (full text in `docs/history/owner-requests.md`): a scanned page must be editable, new text keeping the
 scan's look (colour, faded / pixelated ink, font family, weight). Worktree `.claude/worktrees/scan-text-editing`,
@@ -34,8 +34,14 @@ OCR never finishes there — use Playwright; `tests/e2e/scan-fixture.ts` makes t
 on every machine); the worktree's `node_modules` is a robocopy of the main one plus `@hyzyla/pdfium` copied from the
 round-3 worktree.
 
-**When the owner says proceed / deploy**: merge `claude/scan-text-editing` into `claude/inspiring-galileo-9g9wm8`,
-push, `bash scripts/deploy.sh scan-editing` (owner's OK needed), then try one real scanned PDF on the live site.
+Live (2026-11-13 ~15:00 UTC, owner "Yes, deploy"): the branch was pushed as the live branch (fast-forward from
+`e8a2449`), `bash scripts/deploy.sh scan-editing` → /api/health revision 38ffbe9, its own smoke checks 200, IndexNow 200. Then 13 editor tests run against https://pdf-nova.com itself (temporary config, visits not counted):
+`editor-scan` 2, `editor-notices` 2, `editor-layout` 2, `editor-paragraphs` 7: 13 passed. Rollback image
+`pdf-nova-app:before-scan-editing-20261113-145002`. The main checkout's local live branch is behind origin until its
+next `git pull --ff-only`.
+
+**Next (owner)**: open one of your real scanned PDFs at https://pdf-nova.com/edit-pdf, change a word, download, and
+say what looks off (font, weight, colour, a misread line): that file is the first real-scanner evidence.
 
 ## ▶ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — LIVE (`24ec628`, tag `deploy-20261113-095650`)
 
