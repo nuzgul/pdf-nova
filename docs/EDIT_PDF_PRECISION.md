@@ -187,7 +187,14 @@ rewritten stream. Added for tests only (devDependency, not shipped): `@hyzyla/pd
 (BSD-3-Clause / Apache-2.0). Not used: MuPDF (AGPL, would need a commercial licence), HarfBuzz (fontkit shapes the
 reflow path), any paid API.
 
-## 9. Keeping it this way
+## 9. Production
+
+Live on https://pdf-nova.com since 2026-11-13 (`24ec628`, tag `deploy-20261113-095650`; rollback image
+`pdf-nova-app:before-edit-engine-r3-20261113-095650`). After the deploy, 12 editor tests were run against the live
+site itself (the two layout tests of round 3, the signed and scanned notices, paragraphs, forms drawn once and
+twice, Arabic): 12 passed.
+
+## 10. Keeping it this way
 
 Before any change to Edit Text: `npx vitest run src/features/editor src/lib/pdf --maxWorkers=2` (unit, fonts,
 corpus with both renderers, export/reopen, right-to-left), `npm run typecheck`, `npm run lint`, then a production

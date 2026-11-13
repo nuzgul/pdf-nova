@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — TESTED, MERGED WITH THE LIVE BRANCH, NOT DEPLOYED YET
+## ▶ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — LIVE (`24ec628`, tag `deploy-20261113-095650`)
 
 Owner prompt "Ultimate PDF editing engine" (2026-11-13), then "proceed". Full report: `docs/EDIT_PDF_PRECISION.md`
 (architecture, the 14 defects found and fixed, supported / not supported, limits). Worked in worktree branch
@@ -30,6 +30,10 @@ script with the Write tool and run the file; pdf-lib error classes are plain `Er
 message); PDFium places glyphs on whole pixels from its own whole-unit widths, so never re-place the rest of a show
 with an absolute `Tm` after inserting a glyph (stay pen-relative); the first e2e test against a cold `next start`
 can miss the 5 s run-detection timeout on this PC and passes on retry (`--retries=1`).
+Live (2026-11-13 ~10:10 UTC, owner "Yes, deploy"): `bash scripts/deploy.sh edit-engine-r3` → /api/health revision
+24ec628, its own smoke checks 200, IndexNow 200. Then 12 editor tests run against https://pdf-nova.com itself
+(temporary config, visits not counted): the two new layout tests, signed / scanned notices, paragraphs, forms, Arabic:
+12 passed. Rollback image `pdf-nova-app:before-edit-engine-r3-20261113-095650`.
 Not done: OCR-assisted editing of scans (level 4); Arabic LETTER edits still re-shape the paragraph in the library
 face; Acrobat / Preview not run; mobile e2e not run.
 
