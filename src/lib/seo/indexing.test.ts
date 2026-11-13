@@ -45,7 +45,8 @@ describe('deployment tool availability', () => {
       expect(isToolIndexable(getTool(slug)!)).toBe(false);
     }
     expect(isToolAvailable(getTool('translate-pdf')!)).toBe(false);
-    expect(isToolAvailable(getTool('word-to-pdf')!)).toBe(true);
+    // Word → PDF is a Free tool, but CloudConvert bills per conversion: Free visitors are not sent to it.
+    expect(isToolAvailable(getTool('word-to-pdf')!)).toBe(false);
     // Local converters stay available; their Pro "high fidelity" cloud engine does not.
     const { isConversionAvailable } = await import('./indexing');
     for (const slug of ['pdf-to-word', 'pdf-to-excel', 'pdf-to-powerpoint']) {

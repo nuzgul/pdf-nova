@@ -1,40 +1,106 @@
 # Handoff — PDF NOVA web
 
-## ⏸ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — PAUSED, NOT DEPLOYED, DO NOT DEPLOY AS IS
+## ▶ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — TESTED, MERGED WITH THE LIVE BRANCH, NOT DEPLOYED YET
 
-Branch `claude/pdf-nova-text-editing-f0d32e` (worktree `.claude/worktrees/pdf-nova-text-editing-f0d32e`, based on
-live `2c20e29`). Stopped by the usage limit in the middle of the work. One WIP commit holds everything below.
+Owner prompt "Ultimate PDF editing engine" (2026-11-13), then "proceed". Full report: `docs/EDIT_PDF_PRECISION.md`
+(architecture, the 14 defects found and fixed, supported / not supported, limits). Worked in worktree branch
+`claude/pdf-nova-text-editing-f0d32e`, merged into the live branch.
 
-**Done in the engine (unit tests + the 61-case precision corpus passed after these changes, 645 of 646; the last
-one, `verify-export.test.ts` "passes the matched and closest fonts", was adjusted afterwards and NOT re-run):**
-- `content-stream.ts`: every show records the chain of `Do` operators that led to it and its text line matrix.
-- `remove-text.ts`: `rewriter` edits text inside form XObjects at any depth and in a form drawn several times (that
-  drawing gets its own copy; the others keep the original). A letter the show's font lacks is drawn in place in
-  another font inside the same text object (font switched back, `Tm` restored), so the line is no longer written
-  again at the end of the page. Old content, resources and forms nothing uses any more are deleted (`sweep`).
-- `local-edit.ts`: a line keeps the edge it is aligned on (`TextSource.anchor`: start / end / center, mirrored gap
-  absorption); **Layout Lock**: a line too wide is laid out in place and reports `overflow` (never re-wrapped);
-  `layoutMode: 'reflow'` gives the paragraph layout; sibling subsets of the same typeface give missing letters.
-- `edit.ts`: substitutions move text before the change too, add foreign glyphs, return `levels` (1 in place, 2
-  look-alike letter or rewritten line, 3 paragraph laid out again, 5 covered); a page edited only in place gets no
-  wrapper streams.
-- `text-runs.ts` / `lift.ts`: same family + same weight + same slant fonts of the page are `otherFonts` and
-  `TextSource.fonts[].siblings`; `lineAnchor` (strict 0.75 pt evidence), `limitLeft`, single lines take the
-  alignment the page shows.
+- **Engine** (`src/lib/pdf/remove-text.ts`, `local-edit.ts`, `edit.ts`, `content-stream.ts`, `bidi.ts`;
+  `src/features/editor/text-runs.ts`, `lift.ts`): text in forms drawn several times / nested / shared is edited in
+  place in a copy; a letter the font lacks is drawn at its place (another subset of the same typeface on the page
+  first, else the look-alike), the line no longer moves to the end of the page; right-aligned and centred lines keep
+  their edge (`lineAnchor`); digits / Latin / punctuation change in place inside Arabic lines; old forms and
+  resources leave the saved file; an in-place edit adds nothing else to the page.
+- **Modes** (Inspector, existing text): **Keep layout** (default: never re-wraps, a line too wide is kept and
+  reported with its overflow in points, also after saving) and **Reflow paragraph**. 6 languages.
+- **Honest notices**: scan / scan with OCR layer / outlined text / unreadable fonts (`pageKind`), 6 languages.
+  Capability levels 1, 2, 3, 5 in `EditExport.levels` (4, OCR-assisted editing, does not exist).
+- **Found on the way, fixed**: encrypted PDFs were reported as "could not be read" by EVERY tool (`ops.ts loadPdf`:
+  pdf-lib's error class fails `instanceof` in its ES5 build) — now "password-protected".
+- **Proof**: corpus 61 → **116 cases** (`tests/fixtures/precision/corpus.ts`), each compared without tolerance in
+  pdf.js (2×, 4×) and now in **PDFium** (Chrome's engine, new devDependency `@hyzyla/pdfium`, MIT, tests only) at
+  2×: **116 / 116 pass**; 112 of the 113 edited cases change the page in place (107 level 1, 5 level 2), 0 changed pixels outside the edit in both renderers, the 106 exact cases equal their native reference (0 px), 105 round trips restore the original. Saved report `docs/edit-pdf-precision/report-2026-11-13.md`, pictures next to it.
+- **Performance** (`EDIT_PERF=1 npx vitest run src/features/editor/edit-perf.test.ts`): 100 pages, one letter on
+  page 50: detect a page 91 ms, keystroke 3 ms, save 110 ms.
 
-**When the owner says proceed (in this order):**
-1. `npx vitest run src/features/editor src/lib/pdf --maxWorkers=2` must be all green, then typecheck, lint, knip.
-2. **UI is missing and blocks any deploy:** Inspector needs the Keep layout / Reflow switch (`layoutMode`) and the
-   overflow notice (`layoutOverflow`), in 6 languages; until then text growing past its line overflows with no
-   message. e2e specs that expect the automatic re-wrap must choose Reflow first; single lines may now be lifted
-   with `align` right or center (check `editor-*.spec.ts`).
-3. Corpus to 100+ cases (`tests/fixtures/precision/corpus.ts`): right-aligned amount that grows, centred title,
-   form drawn twice, nested form, missing letter under a watermark / in a tagged PDF (must stay in place),
-   sibling subset, overflow in Lock mode, repeated edits, encrypted and damaged files. The reference builder
-   (`editedLine`) needs the anchor policy.
-4. Planned, not started: digits and Latin edited in place inside Arabic lines (visual order through bidi-js);
-   a second renderer (PDFium WASM, dev only) and a qpdf structure check in the harness; performance numbers;
-   update `docs/EDIT_PDF_PRECISION.md`; production build + e2e; only then deploy.
+Tests: typecheck, lint, i18n:check (0 missing), knip (only the 2 older exports), units **1,645 passed** (10 skipped: the perf test and older skips), production build, e2e desktop editor + document-session + redact + workspace 64 tests and the new `editor-layout.spec.ts` (2): all pass, the first test of a run needing its retry once on a cold server. Not run: mobile e2e, the other e2e specs.
+Gotchas: a heredoc given to the Bash tool breaks on some long scripts with apostrophes ("unexpected EOF") — write the
+script with the Write tool and run the file; pdf-lib error classes are plain `Error`s at run time (check the
+message); PDFium places glyphs on whole pixels from its own whole-unit widths, so never re-place the rest of a show
+with an absolute `Tm` after inserting a glyph (stay pen-relative); the first e2e test against a cold `next start`
+can miss the 5 s run-detection timeout on this PC and passes on retry (`--retries=1`).
+Not done: OCR-assisted editing of scans (level 4); Arabic LETTER edits still re-shape the paragraph in the library
+face; Acrobat / Preview not run; mobile e2e not run.
+
+## ▶ 2026-11-13 (Paris): OWNER PLAN "FIX DISCOVERY, CANNOT COST MONEY, THEN STOP" — provider guard LIVE (`bd9661c`, tag `deploy-20261113-023937`)
+
+Request in full: `docs/history/owner-requests.md` (2026-11-13). **No new work until the decision run of 2026-11-25**
+(task `pdfnova-decision-2026-11-25`, 10:00, writes `docs/DECISION_2026-11-25.md`). Result per item:
+1. **Bing Webmaster Tools: done.** Signed in with Google (hanoonlabs@gmail.com, the Search Console owner), site imported
+   from Search Console (bing.com got read-only Search Console access), `https://pdf-nova.com/sitemap.xml` "Success",
+   588 URLs discovered. Bing says data takes up to 48 h. https://www.bing.com/webmasters/home
+2. **Search Console.** Sitemap: "Opération effectuée", last read 9 Nov, 564 pages. URL inspection: `/` is on Google;
+   /edit-pdf (en, es), the /fr /es /de /it /ar home pages and merge/compress/pdf-to-word/split/sign/pdf-to-jpg are
+   "Explorée, actuellement non indexée". The first request was answered "Quota dépassé" (11 requests on 12 Nov), so
+   **0 requests on 13 Nov** (second try 08:45 Paris: "Quota dépassé" again); the 11 URLs are first in
+   `docs/seo/indexing-requests.md` for the daily task.
+3. **Directories: 0 submitted** after two passes (about 30 sites): none passed every rule without an account or a bot
+   check; Startup Buffer and Startup Stash were opened and rejected. Log and the two candidates left for the owner:
+   `docs/seo/directory-listings.md`.
+4. **Paid providers: a Free request cannot create a bill.** AI was already Pro-only (live check: a visitor's POST to
+   /api/ai and /api/ai/translate → 402 "This tool is part of the PDF NOVA Pro plan."). New: feature
+   `providers.metered` (Pro, Enterprise); CloudConvert is only chosen for it, Free conversions run on the self-hosted
+   converters or get the same 402; `ANONYMOUS_PLAN` is ignored once `STRIPE_SECRET_KEY` is set. Test:
+   `src/services/conversion/index.test.ts`. Live behaviour is unchanged today (Gotenberg only, no CloudConvert key).
+5. **Edit PDF: no gap.** Each of the 6 home pages links to its /edit-pdf 5 times (3 in the navigation, hero "Launch
+   Editor", catalogue); the 6 /edit-pdf pages answer 200 with title, description, self-canonical, `index, follow`.
+6. **Stripe.** Test mode: `billing-webhook.spec` (dummy test keys) 2 passed, `billing-ui.spec` 3 passed, billing unit
+   tests 12 passed. Live, read-only (GET from the app container): 3 prices active and live (Pro 2.99 USD/month,
+   Lifetime 199 USD once, Enterprise 19.99 USD/month, products active), webhook `we_1UXMQOJqFmHGoJ7Wb7KLqoEq` →
+   /api/billing/webhook enabled with 17 events, account charges and payouts enabled, last daily reconcile 12 Nov
+   0 errors; the site has recorded 0 payments, 0 subscriptions, 0 webhook events. **Not done:** a real Stripe-hosted
+   test checkout (card 4242): the server holds live keys only and no test key exists on this PC; the Stripe
+   dashboard in Chrome is signed out.
+7. **Product Hunt.** Signed in; "PDF NOVA · Scheduled on November 19th, 2026 12:01 AM PST" (name 8, tagline 57,
+   description 479 characters, as in the package). It publishes by itself. The launch page
+   (/products/pdf-nova?launch=pdf-nova) shows "Be the first to comment": **the maker's first comment is still
+   missing** (owner only). Eve check: 18 Nov (`pdfnova-producthunt-eve`).
+8. **Deploy.** Rollback point: tag `rollback-before-provider-guard-20261113` (`2c20e29`) and image
+   `pdf-nova-app:before-provider-guard-20261113-023937`. Tests: typecheck, lint, units 1576 passed, knip (the 2 older
+   exports), production build, e2e desktop api.spec + seo.spec 13 passed. Not run: the other e2e specs, mobile.
+   Live (curl, 02:5x UTC): /api/health revision bd9661c; /, 5 language home pages, 6 /edit-pdf, /tools, /pricing,
+   /word-to-pdf, /pdf-to-pdfa, /merge-pdf, /blog, /sitemap.xml (588 URLs), /robots.txt all 200; /word-to-pdf still
+   `index, follow`.
+9. **Decision run scheduled:** 2026-11-25 10:00. Rule over the trailing 7 days: Google clicks < 20 AND Stripe checkout
+   starts = 0 AND completed tool runs < 150 → maintenance (daily indexing task off, no new work for 60 days, monthly
+   Search Console check); otherwise continue at 2 hours a week. Numbers come from Search Console and
+   `scripts/decision-metrics.mjs` (first run 13 Nov: 17 completed runs in 7 days — 16 Compress, 1 Edit —, 0 checkout
+   sessions, live).
+
+Decisions made (owner said: take the sensible default):
+- Word/Excel/PowerPoint/HTML → PDF and PDF/A stay Free: they run on our own Gotenberg (no cost per use, owner decision
+  2026-10-03) and switching them off would also take those pages out of Google. The guard closes the two ways a Free
+  user could have cost money: CloudConvert as a fallback, and a stray `ANONYMOUS_PLAN=pro`.
+- A deployment with only CloudConvert no longer offers Office → PDF to Free visitors (two unit tests updated).
+- No second indexing request for the URLs requested on 12 Nov; home pages and tool pages wait for the quota.
+- No live checkout was started: it would count as a "checkout start" in the 25 Nov rule.
+- Launching Next's "what is 2+3" question counts as a bot check → left to the owner.
+- "Checkout start" = a Stripe Checkout Session created in live mode. Maintenance will not touch the MARKETING AGENT
+  tasks (posters, reels, growth review): the decision report lists them for the owner.
+
+**Owner only** (nothing else is open):
+- Product Hunt first comment, in your own words, before 18 Nov: https://www.producthunt.com/my/products → Edit.
+- Launching Next (free, 2 minutes, skip the $99 option): https://www.launchingnext.com/submit/ — texts in
+  `C:\claude\MARKETING AGENT\directories\free-listings.md`, link https://pdf-nova.com/edit-pdf.
+- Toolradar (free editorial listing, needs your sign-in): https://toolradar.com/company/submit
+- SaaSHub and G2 accounts (unchanged): https://www.saashub.com · https://www.g2.com
+- Stripe test checkout with card 4242: sign in at https://dashboard.stripe.com/login (password + 2FA), then say
+  "Stripe test checkout" — it needs a test key on a local copy, never on the live server.
+- AdSense: no resubmission was made (owner-only): https://adsense.google.com/adsense/u/2/
+
+**When the owner says proceed:** read `docs/DECISION_2026-11-25.md` if it exists and follow it; before that date, only
+the owner-only items above.
 
 ## ▶ 2026-11-11 (Paris): 5 TEXT-EDITING GUIDES × 6 LANGUAGES + /edit-pdf VIDEO BLOCK — LIVE (`fce4baf`, tag `deploy-20261111-200449`)
 

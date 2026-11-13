@@ -110,12 +110,14 @@ describe('deployment sitemap and metadata', () => {
     vi.stubEnv('CLOUDCONVERT_API_KEY', 'test-only');
     vi.stubEnv('ANTHROPIC_API_KEY', 'test-only');
     const { publicRoutes } = await seo();
-    expect(publicRoutes().map((r) => r.path)).toContain('/word-to-pdf');
+    // CloudConvert bills per conversion, so a Free visitor plan does not get Word → PDF from it.
+    expect(publicRoutes().map((r) => r.path)).not.toContain('/word-to-pdf');
     // PDF → Excel and PowerPoint run in the browser, so they are listed whatever the provider or plan.
     expect(publicRoutes().map((r) => r.path)).toContain('/pdf-to-excel');
     expect(publicRoutes().map((r) => r.path)).toContain('/pdf-to-powerpoint');
     expect(publicRoutes().map((r) => r.path)).not.toContain('/ask-pdf');
     vi.stubEnv('ANONYMOUS_PLAN', 'pro');
+    expect(publicRoutes().map((r) => r.path)).toContain('/word-to-pdf');
     expect(publicRoutes().map((r) => r.path)).toContain('/ask-pdf');
     expect(publicRoutes().map((r) => r.path)).not.toContain('/pdf-to-pdfa');
     expect(publicRoutes().map((r) => r.path)).toContain('/translate-pdf');

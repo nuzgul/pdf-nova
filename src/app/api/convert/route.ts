@@ -26,10 +26,15 @@ export const POST = apiRoute('convert', async (request: Request) => {
   const spec = CONVERSION_TOOLS[slug];
   const tool = getTool(slug);
   if (!spec || !tool) throw new ApiError('BAD_REQUEST', 'api.unknownConversion');
-  if (!canConvert(slug)) throw new ApiError('NOT_CONFIGURED', 'api.toolUnavailable', { tool: tool.name });
+  if (!canConvert(slug, true))
+    throw new ApiError('NOT_CONFIGURED', 'api.toolUnavailable', { tool: tool.name });
 
   const { subject, userId } = await resolveRequester(request);
   EntitlementService.assert(subject, spec.feature ?? tool.feature);
+  // A provider billed per conversion is for paid plans only: Free runs on the self-hosted converters, or is
+  // told the tool needs Pro (402) when only a billed provider could do the job.
+  const metered = EntitlementService.can(subject, 'providers.metered');
+  if (!canConvert(slug, metered)) EntitlementService.assert(subject, 'providers.metered');
   await assertToolOpen(slug, 'server');
   const maxBytes = uploadLimitBytes(EntitlementService.limit(subject, 'cloudFileMb'));
   // The upload is read inside the cap too: it is what fills the memory (readUpload enforces a minimum speed).
@@ -39,7 +44,7 @@ export const POST = apiRoute('convert', async (request: Request) => {
     'convert',
     async () => {
       const { upload } = await readUpload(request, { kinds: spec.inputs, maxBytes });
-      const provider = conversionProviderFor(upload.kind, spec.target);
+      const provider = conversionProviderFor(upload.kind, spec.target, metered);
       if (!provider) throw new ApiError('NOT_CONFIGURED', 'api.toolUnavailable', { tool: tool.name });
       const result = await trackUsage(
         { kind: 'convert', tool: slug, provider: provider.id, userId, plan: subject.planId },

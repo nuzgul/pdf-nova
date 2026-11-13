@@ -2473,3 +2473,78 @@ Cause: TikTok videos came from an old separate list (only parked compress / merg
 were left), not from the 2-day campaigns. Rule applied in the marketing system (`C:\claude\MARKETING AGENT`, commits
 2c3bf05, 58250bf): every cycle's Instagram Reel is also the TikTok video, same day and time. Four new vertical editing
 reels (typo, invoice figure; en + fr) ordered. Details: MARKETING AGENT `docs/GROWTH.md`.
+
+## 2026-11-13 — "fix discovery at near-zero effort, make sure the site cannot cost money, then stop"
+
+> You are working in C:\claude\pdf-nova (pdf-nova.com). I am the owner. Run this plan end to end without asking me
+> questions. Where a choice is needed, take the sensible default and record it under "Decisions made". Follow this
+> project's CLAUDE.md and docs/HANDOFF.md; where they say "ask the owner", this message is my answer for everything
+> listed under AUTHORIZED.
+>
+> STARTING STATE (2026-11-13)
+> - Last 28 days: 2 Google clicks, 10 impressions, ~3 visitors/day, 0 backlinks, 319 pages indexed.
+> - Edit PDF = 33 of 45 completed tool runs. AdSense rejected 4 times. No revenue.
+> - Diagnosis: the bottleneck is backlinks and discovery, not content.
+>
+> GOAL
+> Fix discovery at near-zero effort, make sure the site cannot cost money, then stop.
+>
+> AUTHORIZED WITHOUT ASKING
+> 1. Bing Webmaster Tools: sign in with the Google account already signed in to Chrome that owns the Search Console
+>    property, approve the consent it requests, accept its terms, import and verify pdf-nova.com (via Search Console
+>    import, or a verification file/meta tag in the site), submit the sitemap.
+> 2. Google Search Console: check sitemap status; request indexing within the daily quota, in this order: /edit-pdf in
+>    all 6 languages, home pages, top tool pages. Skip URLs already indexed.
+> 3. Free directory listings: at most 10. Only free, relevant, human-moderated software/tool directories with no paid
+>    step and no reciprocal-link rule. Use only the public contact email shown on the site. Accurate description, link
+>    to /edit-pdf. Log each one (URL, date, status) in docs.
+> 4. Paid providers (AI tools, Office conversion): make it impossible for free users to generate provider cost. Prefer
+>    switching these off for free users with a clear Pro message. Add a test.
+> 5. Edit PDF: confirm the home page and navigation link to it prominently in all 6 languages and that its title/meta
+>    are present. Fix gaps only.
+> 6. Stripe: run checkout end to end in test mode and check the live products, prices and webhook read-only.
+> 7. Product Hunt (19 Nov): prepare per the existing docs. Publish as planned only if the account is already signed in.
+> 8. Code changes for items 4–5: commit a rollback point first, run the project's tests, deploy with the documented
+>    procedure, then verify production (key pages return 200, sitemap reachable). Roll back if verification fails.
+> 9. Schedule one run for 2026-11-25 that writes the decision report. Rule: over the trailing 7 days, if organic
+>    Google clicks < 20 AND Stripe checkout starts = 0 AND completed tool runs < 150, switch to maintenance (stop the
+>    daily indexing task, no new work for 60 days, monthly Search Console check). Otherwise continue at 2 hours/week
+>    maximum.
+>
+> OWNER-ONLY — NEVER DO THESE; LIST THEM AND CARRY ON WITH THE REST
+> - Typing or creating passwords, 2FA codes, CAPTCHAs.
+> - Card or bank details, any real payment, any paid plan or trial.
+> - New AdSense/AdMob accounts or an AdSense resubmission.
+>
+> OUT OF SCOPE
+> No new guides, tools, features, redesigns or dependencies. Do not touch the MARKETING AGENT project or its scheduled
+> tasks.
+>
+> STOP CONDITIONS
+> - Stop when every item is done or waiting on the owner-only list.
+> - If a step fails twice, record the error and move on. Do not retry in a loop.
+> - Never exceed an indexing or submission quota.
+>
+> FINAL REPORT
+> STATUS, RESULTS per item (with the command output or page evidence), DECISIONS MADE, OWNER-ONLY LIST (each with the
+> exact page to open), REMAINING WORK. State only what a tool result shows. Update docs/HANDOFF.md and
+> docs/history/owner-requests.md and commit.
+
+Result, decisions and the owner-only list: docs/HANDOFF.md, entry 2026-11-13. Decision run: scheduled task
+`pdfnova-decision-2026-11-25` (25 Nov 10:00) → docs/DECISION_2026-11-25.md.
+
+## 2026-11-13 — "FABLE 5.2 EXTRA — ULTIMATE PDF EDITING ENGINE: push PDF NOVA Edit PDF to the absolute technical limit", then "proceed"
+
+Long brief (21 sections): a true native text-editing engine (content streams, BT/ET, Tf, Tm, Td, Tj, TJ, Tc, Tw, Tz, Ts,
+Tr, q/Q, cm, Do, form XObjects); change the smallest possible part of the PDF; keep every font and typography property,
+never silently substitute a font; character-level edits with exact positions; two modes (Layout Lock by default,
+Controlled Reflow optional); no unintended layout change (alignment, tables, other pages); precise selection;
+multilingual and Arabic; honest handling of scans / OCR / outlined text; integrity (annotations, forms, tags,
+signatures, encrypted and damaged files, true replacement); a mandatory pixel-perfect validation engine with
+independent renderers and 100+ cases; capability levels 1–5; performance; a final engineering report; deploy through
+the existing process. "Do not stop after an audit or a plan."
+
+Stopped once by the usage limit (work saved as a WIP commit), continued on "proceed". Done: see docs/HANDOFF.md top
+and docs/EDIT_PDF_PRECISION.md (14 defects found and fixed, corpus 61 → 116 cases checked in pdf.js and PDFium,
+Keep layout / Reflow switch, page kinds, performance numbers, limits). Not done and said so: OCR-assisted editing of
+scans (level 4), exact Arabic LETTER edits.

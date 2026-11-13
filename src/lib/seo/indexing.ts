@@ -13,7 +13,8 @@ export function isConversionAvailable(tool: ToolDefinition): boolean {
   return Boolean(
     conversion &&
     EntitlementService.can(getAnonymousSubject(), conversion.feature ?? tool.feature) &&
-    canConvert(tool.slug),
+    // A visitor plan without billed providers only counts the self-hosted converters.
+    canConvert(tool.slug, EntitlementService.can(getAnonymousSubject(), 'providers.metered')),
   );
 }
 
