@@ -74,6 +74,9 @@ export interface PageScan {
   fonts: Record<string, PdfFontDescriptor>;
   /** True when the operator budget ran out (very large pages): later shows are missing. */
   truncated: boolean;
+  /** Images drawn and paths filled on the page, forms included: what kind of page it is (text-runs.ts pageKind). */
+  images: number;
+  fills: number;
 }
 
 /** A font resource of the document, for the "Document fonts" list. */
@@ -168,7 +171,15 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
       removeIssue: showIssue(s, s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined),
     };
   });
-  return { page: pageIndex, box, shows, fonts, truncated: scan.truncated };
+  return {
+    page: pageIndex,
+    box,
+    shows,
+    fonts,
+    truncated: scan.truncated,
+    images: scan.xobjects.filter((x) => x.kind === 'image').length + scan.inlineImages,
+    fills: scan.fills,
+  };
 }
 
 /** The size of a text matrix: its height across the baseline (equal to |(c, d)| unless it is slanted). */

@@ -548,6 +548,9 @@ export interface InterpretResult {
   xobjects: XObjectUse[];
   /** Operators interpreted, including forms. */
   opCount: number;
+  /** Paths filled (f, F, f*, B, B*, b, b*) and inline images drawn, forms included: what a page is made of. */
+  fills: number;
+  inlineImages: number;
   /** True when the op budget ran out. */
   truncated: boolean;
 }
@@ -606,6 +609,8 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
   const xobjects: XObjectUse[] = [];
   const fontCache = new Map<string, FontMetrics | null>();
   let opCount = 0;
+  let fills = 0;
+  let inlineImages = 0;
 
   let gs: GState = {
     ctm: options.ctm ?? IDENTITY,
@@ -901,6 +906,18 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
           setColor(stroke, makeFill(space, comps, current.name));
           break;
         }
+        case 'f':
+        case 'F':
+        case 'f*':
+        case 'B':
+        case 'B*':
+        case 'b':
+        case 'b*':
+          fills++;
+          break;
+        case 'BI':
+          inlineImages++;
+          break;
         case 'gs': {
           const name = args[args.length - 1];
           if (!isName(name)) break;
@@ -953,5 +970,5 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
   };
 
   run(content, [], []);
-  return { shows, xobjects, opCount, truncated: budget.truncated };
+  return { shows, xobjects, opCount, fills, inlineImages, truncated: budget.truncated };
 }

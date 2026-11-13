@@ -113,11 +113,35 @@ if (typeof window !== 'undefined') window.addEventListener('pdf-nova-document-cl
  * so "Edit text" replaces a whole paragraph at once (see paragraphs.ts).
  * Mirrored text and steeply slanted text are skipped: they cannot be replaced faithfully.
  */
-export async function pageTextRuns(file: Blob, pageIndex: number): Promise<TextRun[]> {
+export async function pageText(file: Blob, pageIndex: number): Promise<{ runs: TextRun[]; kind: PageKind }> {
   const r = await openPdf(file);
-  if (!r.ok) return [];
+  if (!r.ok) return { runs: [], kind: 'empty' };
   const [page, scan] = await Promise.all([r.doc.getPage(pageIndex + 1), scanPageStyles(file, pageIndex)]);
-  return textRunsFromPage(page, scan, async () => (await loadPdfJs()).OPS);
+  const runs = await textRunsFromPage(page, scan, async () => (await loadPdfJs()).OPS);
+  return { runs, kind: pageKind(scan, runs.length) };
+}
+
+/**
+ * What Edit Text is looking at: `text` native text it can edit; `scan` an image of a page; `ocr` a scan with a
+ * hidden text layer from OCR (not the page's real text, never offered as it); `outlines` text converted to shapes;
+ * `unreadable` text drawn with fonts that give no usable characters (or mirrored); `empty` nothing to edit.
+ */
+export type PageKind = 'text' | 'scan' | 'ocr' | 'outlines' | 'unreadable' | 'empty';
+
+/** As many filled shapes, with no text and no image, are the letters of a page converted to outlines. */
+const OUTLINE_SHAPES = 40;
+
+export function pageKind(
+  scan: Pick<PageScan, 'shows' | 'images' | 'fills'> | null,
+  editable: number,
+): PageKind {
+  if (editable > 0) return 'text';
+  if (!scan) return 'empty';
+  const hidden = scan.shows.filter((s) => s.renderMode === 3 || s.renderMode === 7).length;
+  if (scan.shows.length > hidden) return 'unreadable';
+  if (hidden && scan.images) return 'ocr';
+  if (scan.images) return 'scan';
+  return scan.fills >= OUTLINE_SHAPES ? 'outlines' : 'empty';
 }
 
 /**

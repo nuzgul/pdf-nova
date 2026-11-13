@@ -686,6 +686,15 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // This page has no editable text. (scanned page)
     noEditableText:
       'لا تحتوي هذه الصفحة على نص قابل للتعديل. إذا كانت صفحة ممسوحة ضوئيًا، فكلماتها جزء من صورة ولا يمكن تعديلها كنص هنا؛ ولا يزال بإمكانك إضافة نص وطمس وعناصر أخرى فوقها.',
+    // This page is a scan with a hidden text layer made by OCR. That layer is not the page’s real text (the words you see are an image), so it is not offered for editing; you can still add text, whiteout and other objects on top.
+    ocrLayer:
+      'هذه الصفحة ممسوحة ضوئيًا وتحتوي على طبقة نص مخفية أنشأها التعرّف الضوئي على الحروف. هذه الطبقة ليست النص الحقيقي للصفحة (الكلمات التي تراها صورة)، لذلك لا تُعرَض للتعديل؛ ويمكنك مع ذلك إضافة نص وتغطية بيضاء وعناصر أخرى فوقها.',
+    // The text of this page was converted to shapes (outlines): no letters are left to edit as text. You can cover it and add new text on top.
+    outlinedText:
+      'حُوِّل نص هذه الصفحة إلى أشكال (مسارات): لم تبقَ حروف يمكن تعديلها كنص. يمكنك تغطيته وإضافة نص جديد فوقه.',
+    // The text of this page cannot be read reliably (its fonts carry no usable character codes), so it cannot be edited as text here. You can cover it and add new text on top.
+    unreadableText:
+      'تتعذّر قراءة نص هذه الصفحة بصورة موثوقة (خطوطها لا توفّر رموز حروف صالحة للاستخدام)، لذلك لا يمكن تعديله كنص هنا. يمكنك تغطيته وإضافة نص جديد فوقه.',
     // Already downloaded — no new changes.
     alreadyDownloaded: 'تم التنزيل بالفعل — لا توجد تغييرات جديدة.',
     // Download again

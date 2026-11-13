@@ -22,6 +22,7 @@ import { scanPage } from '@/lib/pdf/scan-page';
 import { loadFixtures, type LoadedFixture } from '../../../tests/fixtures/edit-text/make-fixtures';
 import { toParagraphs, type TextSegment } from './paragraphs';
 import {
+  pageKind,
   documentPalette,
   rememberRuns,
   textSegmentsFromPage,
@@ -377,5 +378,28 @@ describe('trackingOf', () => {
     expect(trackingOf(piece(52, { pdfFont: undefined }))).toBeUndefined();
     expect(trackingOf(piece(52, { text: 'ab ac ab ab' }))).toBeUndefined();
     expect(trackingOf(piece(52, { dir: 'rtl' }))).toBeUndefined();
+  });
+});
+
+describe('pageKind: what Edit Text is looking at', () => {
+  const show = (renderMode: number) => ({ renderMode }) as never;
+  const page = (shows: number[], images: number, fills: number) => ({
+    shows: shows.map(show),
+    images,
+    fills,
+  });
+
+  it('tells native text, scans, OCR layers, outlines and unreadable text apart', () => {
+    expect(pageKind(page([0, 0], 1, 3), 2)).toBe('text');
+    // An image and nothing else: a scan.
+    expect(pageKind(page([], 1, 0), 0)).toBe('scan');
+    // An image under invisible text (Tr 3): the OCR layer of a scan, never offered as the page's text.
+    expect(pageKind(page([3, 3, 3], 1, 0), 0)).toBe('ocr');
+    // Many filled shapes, no text, no image: letters converted to outlines.
+    expect(pageKind(page([], 0, 400), 0)).toBe('outlines');
+    expect(pageKind(page([], 0, 6), 0)).toBe('empty');
+    // Visible text shows that could not be read as text (fonts without usable codes, mirrored text).
+    expect(pageKind(page([0, 0], 0, 0), 0)).toBe('unreadable');
+    expect(pageKind(null, 0)).toBe('empty');
   });
 });

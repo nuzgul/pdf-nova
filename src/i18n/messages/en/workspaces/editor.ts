@@ -411,6 +411,12 @@ const editor = {
   notices: {
     noEditableText:
       'This page has no editable text. If it is a scanned page, its words are part of an image and cannot be edited as text here; you can still add text, whiteout and other objects on top.',
+    ocrLayer:
+      'This page is a scan with a hidden text layer made by OCR. That layer is not the page’s real text (the words you see are an image), so it is not offered for editing; you can still add text, whiteout and other objects on top.',
+    outlinedText:
+      'The text of this page was converted to shapes (outlines): no letters are left to edit as text. You can cover it and add new text on top.',
+    unreadableText:
+      'The text of this page cannot be read reliably (its fonts carry no usable character codes), so it cannot be edited as text here. You can cover it and add new text on top.',
     textUnreadable:
       'The existing text on this page could not be read. You can still add text and other objects.',
     imageUnreadable: 'That image could not be read. Try a JPG or PNG.',

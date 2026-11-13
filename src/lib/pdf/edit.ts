@@ -716,7 +716,7 @@ export interface EditExport {
  * Editing capability levels: 1 precision native edit, 2 high-fidelity native edit, 3 controlled layout edit,
  * 4 OCR-assisted reconstruction (not offered: scanned pages are not edited as text), 5 not safely editable.
  */
-export type EditLevel = 1 | 2 | 3 | 4 | 5;
+type EditLevel = 1 | 2 | 3 | 4 | 5;
 
 /**
  * Apply editor objects to a PDF. Everything is drawn in visual space through

@@ -87,7 +87,7 @@ import { SignatureDialog, type SignatureImage } from './SignatureDialog';
 import {
   documentPalette,
   loadDocumentFonts,
-  pageTextRuns,
+  pageText,
   releaseScans,
   rememberRuns,
   type RunCache,
@@ -348,12 +348,22 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       setRunCache((cache) => rememberRuns(cache, source, page, runs, recent));
     };
     let cancelled = false;
-    pageTextRuns(source, page)
-      .then((runs) => {
+    pageText(source, page)
+      .then(({ runs, kind }) => {
         if (cancelled) return;
         store(runs);
-        // A scanned page: its words are an image, not text that can be edited as the original.
-        if (!runs.length && tool === 'edit-text') setNotice(t.notices.noEditableText);
+        // Nothing to edit as text: say what the page is (a scan, a scan with an OCR layer, outlines, unreadable
+        // fonts), never offer something else as its original text.
+        if (!runs.length && tool === 'edit-text')
+          setNotice(
+            kind === 'ocr'
+              ? t.notices.ocrLayer
+              : kind === 'outlines'
+                ? t.notices.outlinedText
+                : kind === 'unreadable'
+                  ? t.notices.unreadableText
+                  : t.notices.noEditableText,
+          );
       })
       .catch(() => {
         if (cancelled) return;
@@ -363,7 +373,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     return () => {
       cancelled = true;
     };
-  }, [tool, file, page, pageRuns, t.notices.textUnreadable, t.notices.noEditableText]);
+  }, [tool, file, page, pageRuns, t.notices]);
 
   const docSource = file?.status === 'ready' ? file.file : null;
   const textInspector = (selected ?? toolDefaults[tool])?.type === 'text';

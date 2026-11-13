@@ -655,6 +655,15 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // This page has no editable text. (scanned page)
     noEditableText:
       'Cette page ne contient aucun texte modifiable. S’il s’agit d’une page numérisée, ses mots font partie d’une image et ne peuvent pas être modifiés comme du texte ici ; vous pouvez toujours ajouter du texte, du blanc correcteur et d’autres objets par-dessus.',
+    // This page is a scan with a hidden text layer made by OCR. That layer is not the page’s real text (the words you see are an image), so it is not offered for editing; you can still add text, whiteout and other objects on top.
+    ocrLayer:
+      'Cette page est une numérisation avec une couche de texte cachée issue de l’OCR. Cette couche n’est pas le vrai texte de la page (les mots visibles sont une image) : elle n’est donc pas proposée à la modification ; vous pouvez toujours ajouter du texte, du blanc correcteur et d’autres objets par-dessus.',
+    // The text of this page was converted to shapes (outlines): no letters are left to edit as text. You can cover it and add new text on top.
+    outlinedText:
+      'Le texte de cette page a été converti en formes (vectorisé) : il ne reste aucune lettre à modifier comme du texte. Vous pouvez le recouvrir et ajouter un nouveau texte par-dessus.',
+    // The text of this page cannot be read reliably (its fonts carry no usable character codes), so it cannot be edited as text here. You can cover it and add new text on top.
+    unreadableText:
+      'Le texte de cette page ne peut pas être lu de façon fiable (ses polices ne fournissent pas de codes de caractères utilisables) : il ne peut donc pas être modifié comme du texte ici. Vous pouvez le recouvrir et ajouter un nouveau texte par-dessus.',
     // Already downloaded — no new changes.
     alreadyDownloaded: 'Déjà téléchargé — aucune nouvelle modification.',
     // Download again
