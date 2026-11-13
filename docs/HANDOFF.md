@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-13 (Paris): OWNER PLAN "FIX DISCOVERY, CANNOT COST MONEY, THEN STOP" — provider guard LIVE (`bd9661c`, not tagged yet: deploy.sh warm-up was still running)
+## ▶ 2026-11-13 (Paris): OWNER PLAN "FIX DISCOVERY, CANNOT COST MONEY, THEN STOP" — provider guard LIVE (`bd9661c`, tag `deploy-20261113-023937`)
 
 Request in full: `docs/history/owner-requests.md` (2026-11-13). **No new work until the decision run of 2026-11-25**
 (task `pdfnova-decision-2026-11-25`, 10:00, writes `docs/DECISION_2026-11-25.md`). Result per item:
