@@ -103,13 +103,16 @@ export function sourceChoices(run: TextRun, uploads?: readonly EmbeddedFont[]): 
 const ALIGNED = 0.75;
 /** An amount, a date, a number with its unit or currency: what a column sets flush right. */
 const NUMERIC = /^[\s\d.,'’€$£¥%+\-−()/:]*\d[\s\d.,'’€$£¥%+\-−()/:]*[A-Za-z]{0,3}$/;
+/** A money amount (two decimals, optional thousands separators, sign, currency): right-aligned by convention. */
+const AMOUNT = /^\(?[-+−]?\s?[€$£¥]?\s?\d{1,3}(?:[ \u00a0,.'’]?\d{3})*[.,]\d{2}\)?\s?(?:%|[A-Z]{3}|[€$£¥])?$/;
 
 /**
  * The edge a paragraph's lines keep when an edit changes their width (local-edit.ts). Several lines say it
  * themselves: the same right edges with different left ones are right-aligned, the same centres centred. A single
- * line is judged by what it lines up with on the page: never moved off a shared left edge; flush right with two
- * other lines (one for a number: amounts in a column); centred with two others, or alone on the page's centre.
- * Right-to-left text keeps its right edge.
+ * line is judged by what it lines up with on the page. A line of the same width at the same place shares both
+ * edges and says nothing ("950.00" over "120.50"); a line sharing only the left edge keeps it left-aligned; flush
+ * right with two other lines (one for a number: amounts in a column), or, for a money amount, with lines that
+ * share both edges; centred with two others, or alone on the page's centre. Right-to-left text keeps its right edge.
  */
 export function lineAnchor(run: TextRun, pageRuns: readonly TextRun[] = [], pageWidth?: number): LineAnchor {
   if (run.rotation) return 'start';
@@ -123,17 +126,20 @@ export function lineAnchor(run: TextRun, pageRuns: readonly TextRun[] = [], page
   }
   const [x0, x1] = [run.x, run.x + run.w];
   const mid = (x0 + x1) / 2;
-  let [left, right, centre] = [0, 0, 0];
+  let [left, right, both, centre] = [0, 0, 0, 0];
   for (const r of pageRuns) {
     if (r === run || r.rotation) continue;
     for (const l of r.lines) {
-      if (Math.abs(l.x - x0) <= ALIGNED) left++;
-      else if (Math.abs(l.x + l.w - x1) <= ALIGNED) right++;
+      const [atLeft, atRight] = [Math.abs(l.x - x0) <= ALIGNED, Math.abs(l.x + l.w - x1) <= ALIGNED];
+      if (atLeft && atRight) both++;
+      else if (atLeft) left++;
+      else if (atRight) right++;
       else if (Math.abs(l.x + l.w / 2 - mid) <= ALIGNED) centre++;
     }
   }
   if (left) return 'start';
-  if (right >= 2 || (right === 1 && NUMERIC.test(run.text))) return 'end';
+  if (right >= 2 || (right === 1 && NUMERIC.test(run.text)) || (both && AMOUNT.test(run.text.trim())))
+    return 'end';
   if (centre >= 2 || (pageWidth && Math.abs(mid - pageWidth / 2) <= ALIGNED)) return 'center';
   return 'start';
 }

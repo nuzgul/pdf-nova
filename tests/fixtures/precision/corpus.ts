@@ -44,6 +44,13 @@ export interface Line {
   mcid?: number;
   /** Drawn in a form XObject the page draws once. */
   inForm?: boolean;
+  /** Placed by its right edge or its centre instead of `x` (worked out from the font's widths). */
+  flush?: { right?: number; center?: number };
+  /**
+   * The edge the line keeps when its width changes (what the page shows: other lines flush with it). The reference
+   * moves the text before the change instead of the text after it ('end'), or both by half ('center').
+   */
+  anchor?: 'end' | 'center';
 }
 
 interface PageDef {
@@ -57,9 +64,18 @@ interface PageDef {
   lines: Line[];
   /** A grey test image covering [x, y, w, h], drawn with `after` (`/Im1 Do` placed by the ops). */
   image?: boolean;
+  /**
+   * How the form holding the `inForm` lines is drawn: twice (the second drawing 110 pt lower; the edit is in the
+   * first), or nested (the page draws a form that draws the form with the text).
+   */
+  form?: 'twice' | 'nested';
+  /** /Matrix of the form holding the text. */
+  formMatrix?: [number, number, number, number, number, number];
+  /** No lines of its own: the page draws the SAME form object as the page before it. */
+  reuseForm?: boolean;
 }
 
-type Extra = 'outline' | 'link' | 'field' | 'tags' | 'info';
+type Extra = 'outline' | 'link' | 'field' | 'tags' | 'info' | 'markup';
 
 export interface Case {
   name: string;
@@ -78,6 +94,14 @@ export interface Case {
   extras?: Extra[];
   /** ExtGState / ColorSpace resources for the page ops (GSa, GSm, CS0…). */
   resources?: 'gs' | 'separation';
+  /** The edit must change the page content in place (no line written again, nothing covered). */
+  inPlace?: boolean;
+  /** The capability level the export must report (edit.ts EditLevel). */
+  level?: 1 | 2 | 3 | 5;
+  /** The edited line must be reported as running past its room (Layout Lock: kept in place, never re-wrapped). */
+  overflow?: boolean;
+  /** Edit and edit back this many times: no drift may build up (default 1). */
+  repeat?: number;
 }
 
 /* ------------------------------------------------------------------------------------------- metrics */
@@ -147,6 +171,27 @@ export async function editedLine(
     else if (i >= d) kern[i + added.length - removed.length] = n;
   }
   let absorbed = false;
+  if (line.anchor && Math.abs(delta) > 1e-9) {
+    // The line keeps its right edge or its centre: the text before the change gives way. Flush right, the gap
+    // before the edited word takes the difference when it can (the mirror of the rule below).
+    const j = before.lastIndexOf(' ', p - 1);
+    let m = j;
+    while (m > 0 && before[m - 1] === ' ') m--;
+    if (line.anchor === 'end' && j >= 0 && m > 0) {
+      let gap = kernAt(j + 1);
+      for (let k = m; k <= j; k++) gap += (await adv(' ')) + kernAt(k);
+      const now = gap - delta;
+      if (gap > 0 && now >= 0.5 * gap && now <= 2 * gap) {
+        kern[j + 1] = (kern[j + 1] ?? 0) + (delta * 1000) / (line.size * th);
+        return { line: { ...line, text: after, kern }, absorbed: true };
+      }
+    }
+    // Moved back by a TJ number in front of the line (the same place as an earlier Tm; written this way because
+    // pdf.js rounds the two forms differently on a few edge pixels at 4×).
+    const back = line.anchor === 'center' ? delta / 2 : delta;
+    kern[0] = (kern[0] ?? 0) + (back * 1000) / (line.size * th);
+    return { line: { ...line, text: after, kern }, absorbed: false };
+  }
   const j = before.indexOf(' ', d);
   if (j >= 0 && Math.abs(delta) > 1e-9) {
     let m = j;
@@ -164,6 +209,26 @@ export async function editedLine(
     }
   }
   return { line: { ...line, text: after, kern }, absorbed };
+}
+
+/** Width of a line as drawn: its advances and TJ numbers (Tc after the last glyph included, as viewers count). */
+async function lineWidth(line: Line): Promise<number> {
+  const th = (line.tz ?? 100) / 100;
+  const tw = singleByte(line.font) ? (line.tw ?? 0) : 0;
+  let w = 0;
+  for (const [k, ch] of [...line.text].entries())
+    w +=
+      (((await charWidth(line.font, ch)) / 1000) * line.size + (line.tc ?? 0) + (ch === ' ' ? tw : 0)) * th -
+      ((line.kern?.[k] ?? 0) / 1000) * line.size * th;
+  return w;
+}
+
+/** The line with its `x` worked out from the edge or centre it is flush with. */
+async function placed(line: Line): Promise<Line> {
+  if (!line.flush) return line;
+  const w = await lineWidth(line);
+  const x = line.flush.right !== undefined ? line.flush.right - w : (line.flush.center ?? 0) - w / 2;
+  return { ...line, x };
 }
 
 /* ------------------------------------------------------------------------------------------- building */
@@ -199,6 +264,8 @@ export async function buildCase(c: Case, edited = false): Promise<{ bytes: Uint8
   let swap: PDFRef | undefined;
   let absorbed = false;
   const pages: ReturnType<PDFDocument['addPage']>[] = [];
+  /** The unedited form of the page before, for a page that draws the same form object. */
+  let sharedForm: PDFRef | undefined;
   for (const [pi, def] of c.pages.entries()) {
     const [W, H] = def.size ?? [400, 300];
     const page = doc.addPage([W, H]);
@@ -231,30 +298,66 @@ export async function buildCase(c: Case, edited = false): Promise<{ bytes: Uint8
     };
     const page_lines: string[] = [];
     const form_lines: string[] = [];
-    for (const [li, original] of def.lines.entries()) {
+    /** The form's lines as they were (a second drawing, or another page, keeps showing them). */
+    const form_plain: string[] = [];
+    let formEdited = false;
+    for (const [li, raw] of def.lines.entries()) {
+      const original = await placed(raw);
       let line = original;
       if (edited && c.target && c.target.page === pi && c.target.line === li) {
         const e = await editedLine(original, c.edit);
         line = e.line;
         absorbed = e.absorbed;
+        formEdited ||= !!line.inForm;
       }
       (line.inForm ? form_lines : page_lines).push(await show(line, !!line.inForm));
+      if (original.inForm) form_plain.push(await show(original, true));
     }
     const [pre, post] = def.wrap ?? ['', ''];
     const text = page_lines.length ? `${pre} BT ${page_lines.join(' ')} ET ${post}` : '';
-    const content = `${def.before ?? ''} ${text} ${form_lines.length ? 'q /X1 Do Q' : ''} ${def.after ?? ''}`;
     const fontDict = (map: Map<PDFRef, string>) =>
       Object.fromEntries([...map].map(([ref, name]) => [name, ref]));
     const xobjects: Record<string, PDFRef> = {};
-    if (form_lines.length)
-      xobjects.X1 = doc.context.register(
-        doc.context.flateStream(`BT ${form_lines.join(' ')} ET`, {
+    const formOf = (lines: string[]) =>
+      doc.context.register(
+        doc.context.flateStream(`BT ${lines.join(' ')} ET`, {
           Type: 'XObject',
           Subtype: 'Form',
-          BBox: [0, 0, W, H],
+          BBox: [-200, -200, W + 200, H + 200],
           Resources: { Font: fontDict(formNames) },
+          ...(def.formMatrix ? { Matrix: def.formMatrix } : {}),
         }),
       );
+    let draw = '';
+    if (def.reuseForm && sharedForm) {
+      xobjects.X1 = sharedForm;
+      draw = 'q /X1 Do Q';
+    } else if (form_lines.length) {
+      const plain = formOf(form_plain);
+      sharedForm = plain;
+      const shown = formEdited ? formOf(form_lines) : plain;
+      if (def.form === 'nested') {
+        // The page draws X1, which only draws the form with the text.
+        xobjects.X1 = doc.context.register(
+          doc.context.flateStream('q /X2 Do Q', {
+            Type: 'XObject',
+            Subtype: 'Form',
+            BBox: [-200, -200, W + 200, H + 200],
+            Resources: { XObject: { X2: shown } },
+          }),
+        );
+        draw = 'q /X1 Do Q';
+      } else if (def.form === 'twice') {
+        // The same form drawn twice; in the reference the first drawing alone shows the edit.
+        xobjects.X1 = shown;
+        if (formEdited) xobjects.X2 = plain;
+        draw = `q /X1 Do Q q 1 0 0 1 0 -110 cm /${formEdited ? 'X2' : 'X1'} Do Q`;
+      } else {
+        xobjects.X1 = shown;
+        draw = 'q /X1 Do Q';
+      }
+    }
+    const content = `${def.before ?? ''} ${text} ${draw} ${def.after ?? ''}`;
     if (def.image) {
       const pixels = Uint8Array.from({ length: 32 * 8 }, (_, i) => 90 + (i % 32) * 4);
       xobjects.Im1 = doc.context.register(
@@ -320,6 +423,22 @@ export async function buildCase(c: Case, edited = false): Promise<{ bytes: Uint8
         }),
       ),
     );
+  if (c.extras?.includes('markup'))
+    for (const annot of [
+      {
+        Subtype: 'Highlight',
+        Rect: [40, 60, 200, 74],
+        QuadPoints: [40, 74, 200, 74, 40, 60, 200, 60],
+        C: [1, 0.9, 0.2],
+      },
+      {
+        Subtype: 'Text',
+        Rect: [300, 250, 320, 270],
+        Contents: PDFString.of('Reviewer note'),
+        Name: 'Comment',
+      },
+    ])
+      pages[target].node.addAnnot(doc.context.register(doc.context.obj({ Type: 'Annot', F: 4, ...annot })));
   if (c.extras?.includes('field')) {
     const ap = doc.context.register(
       doc.context.flateStream('0.9 0.95 1 rg 0 0 120 20 re f 0 0 0.6 RG 0 0 120 20 re S', {
@@ -939,5 +1058,543 @@ export const CASES: Case[] = [
     pages: one([L('calibriLight0', 13, 40, 220, 'Hello World and team')]),
     target: { page: 0, line: 0 },
     edit: ['World', 'Wzrld'],
+  },
+  // R — alignment: a line keeps the edge the page aligns it on.
+  {
+    name: 'R1-right-aligned-amount-grows',
+    scenario: 'R amount flush right in a column grows (950.00 → 1,950.00)',
+    inPlace: true,
+    level: 1,
+    pages: one([
+      L('helvetica', 11, 40, 228, 'Subtotal'),
+      L('helvetica', 11, 0, 228, '950.00', { flush: { right: 360 }, anchor: 'end' }),
+      L('helvetica', 11, 40, 204, 'Shipping'),
+      L('helvetica', 11, 0, 204, '120.50', { flush: { right: 360 }, anchor: 'end' }),
+      L('helvetica', 11, 40, 180, 'Total'),
+      L('helvetica', 11, 0, 180, '1,070.50', { flush: { right: 360 }, anchor: 'end' }),
+    ]),
+    target: { page: 0, line: 1 },
+    edit: ['950.00', '1,950.00'],
+  },
+  {
+    name: 'R2-right-aligned-amount-shrinks',
+    scenario: 'R amount flush right shrinks (1,950.00 → 950.00)',
+    inPlace: true,
+    pages: one([
+      L('helvetica', 11, 40, 228, 'Subtotal'),
+      L('helvetica', 11, 0, 228, '1,950.00', { flush: { right: 360 }, anchor: 'end' }),
+      L('helvetica', 11, 40, 204, 'Shipping'),
+      L('helvetica', 11, 0, 204, '120.50', { flush: { right: 360 }, anchor: 'end' }),
+      L('helvetica', 11, 40, 180, 'Total'),
+      L('helvetica', 11, 0, 180, '2,070.50', { flush: { right: 360 }, anchor: 'end' }),
+    ]),
+    target: { page: 0, line: 1 },
+    edit: ['1,950.00', '950.00'],
+  },
+  {
+    name: 'R3-right-aligned-equal-width',
+    scenario: 'R amount flush right, a digit of equal width (nothing moves)',
+    inPlace: true,
+    pages: one([
+      L('times', 11, 0, 228, '950.00', { flush: { right: 360 }, anchor: 'end' }),
+      L('times', 11, 0, 204, '87.25', { flush: { right: 360 }, anchor: 'end' }),
+      L('times', 11, 0, 180, '1,037.25', { flush: { right: 360 }, anchor: 'end' }),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['950.00', '960.00'],
+  },
+  {
+    name: 'R4-right-aligned-paragraph',
+    scenario: 'R right-aligned paragraph, a longer word in its first line',
+    inPlace: true,
+    pages: one(
+      ['Invoice date: 12 March 2026', 'Due within thirty days of receipt', 'Ref 2026-0412'].map((t, i) =>
+        L('times', 11, 0, 240 - i * 14.3, t, { flush: { right: 360 }, anchor: 'end' }),
+      ),
+    ),
+    target: { page: 0, line: 0 },
+    edit: ['March', 'November'],
+  },
+  {
+    name: 'R5-centred-title-grows',
+    scenario: 'R title centred on the page grows (both sides give way)',
+    inPlace: true,
+    pages: one([
+      L('helveticaBold', 16, 0, 250, 'Annual Report', { flush: { center: 200 }, anchor: 'center' }),
+      ...para('helvetica', 11, 40, 210, ['Figures for the year are listed', 'in the tables below.']),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['Report', 'Reports'],
+  },
+  {
+    name: 'R6-centred-heading-two-lines',
+    scenario: 'R centred two-line heading, a longer word',
+    inPlace: true,
+    pages: one(
+      ['Minutes of the Annual General Meeting', 'held on 14 May 2025'].map((t, i) =>
+        L('helvetica', 13, 0, 240 - i * 16.9, t, { flush: { center: 200 }, anchor: 'center' }),
+      ),
+    ),
+    target: { page: 0, line: 1 },
+    edit: ['May', 'June'],
+  },
+  {
+    name: 'R7-right-aligned-gap-absorbs',
+    scenario: 'R flush right: the gap before the amount takes the change, the label stays',
+    inPlace: true,
+    pages: one([
+      L('helvetica', 12, 0, 228, 'Net amount due 950.00', {
+        flush: { right: 360 },
+        anchor: 'end',
+        kern: { 15: -900 },
+      }),
+      L('helvetica', 12, 0, 204, 'Tax 190.00', { flush: { right: 360 }, anchor: 'end' }),
+      L('helvetica', 12, 0, 180, 'Total 1140.00', { flush: { right: 360 }, anchor: 'end' }),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['950.00', '1950.00'],
+  },
+  {
+    name: 'R8-left-aligned-number-column',
+    scenario: 'R numbers sharing a LEFT edge stay left-aligned (grow to the right)',
+    inPlace: true,
+    pages: one([
+      L('helvetica', 11, 220, 228, '950.00'),
+      L('helvetica', 11, 220, 204, '1200.00'),
+      L('helvetica', 11, 220, 180, '87.50'),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['950.00', '1950.00'],
+  },
+  {
+    name: 'R9-right-aligned-type0-word',
+    scenario: 'R flush-right status in a Type0 subset (Paid → Unpaid)',
+    inPlace: true,
+    pages: one([
+      L('calibriBold0', 12, 40, 250, 'Upcoming payments and notes'),
+      L('calibriBold0', 12, 0, 216, 'Paid', { flush: { right: 360 }, anchor: 'end' }),
+      L('calibriBold0', 12, 0, 192, 'Pending', { flush: { right: 360 }, anchor: 'end' }),
+      L('calibriBold0', 12, 0, 168, 'Overdue', { flush: { right: 360 }, anchor: 'end' }),
+    ]),
+    target: { page: 0, line: 1 },
+    edit: ['Paid', 'Unpaid'],
+  },
+  // X — form XObjects drawn several times, nested, shared between pages.
+  {
+    name: 'X1-form-drawn-twice',
+    scenario: 'X text in a form the page draws twice: only the edited drawing changes',
+    inPlace: true,
+    level: 1,
+    pages: one(
+      [
+        L('helvetica', 12, 40, 270, 'Body text stays here'),
+        L('helvetica', 12, 40, 240, 'Stamp copy 2026', { inForm: true }),
+      ],
+      { form: 'twice' },
+    ),
+    target: { page: 0, line: 1 },
+    edit: ['2026', '2029'],
+  },
+  {
+    name: 'X2-nested-form',
+    scenario: 'X text in a form drawn by another form',
+    inPlace: true,
+    level: 1,
+    pages: one([L('helvetica', 12, 40, 220, 'Nested header 2026', { inForm: true })], { form: 'nested' }),
+    target: { page: 0, line: 0 },
+    edit: ['2026', '2031'],
+  },
+  {
+    name: 'X3-form-shared-by-two-pages',
+    scenario: 'X form shared by two pages: the other page keeps the original',
+    inPlace: true,
+    pages: [
+      { lines: [L('helvetica', 12, 40, 30, 'Shared footer 2026', { inForm: true })] },
+      { lines: [], reuseForm: true },
+    ],
+    target: { page: 0, line: 0 },
+    edit: ['2026', '2027'],
+  },
+  {
+    name: 'X4-form-twice-wider-word',
+    scenario: 'X form drawn twice, a longer word in one drawing',
+    inPlace: true,
+    pages: one([L('times', 12, 40, 240, 'Copy for the client file', { inForm: true })], { form: 'twice' }),
+    target: { page: 0, line: 0 },
+    edit: ['client', 'clients'],
+  },
+  {
+    name: 'X5-nested-form-matrix-type0',
+    scenario: 'X nested form with a /Matrix, Type0 subset font',
+    inPlace: true,
+    pages: one(
+      [
+        L('calibriLight0', 13, 40, 220, 'Section title 14', { inForm: true }),
+        L('calibriLight0', 13, 40, 200, 'Second line of the form', { inForm: true }),
+      ],
+      { form: 'nested', formMatrix: [1, 0, 0, 1, 15, -8] },
+    ),
+    target: { page: 0, line: 0 },
+    edit: ['14', '41'],
+  },
+  // S (continued) — a missing letter is drawn at its place: drawing order, clipping and tags are kept.
+  {
+    name: 'S3-missing-letter-under-overlay',
+    scenario: 'S letter the subset lacks, under a translucent band drawn over the text',
+    expect: 'standin',
+    inPlace: true,
+    level: 2,
+    resources: 'gs',
+    pages: one([L('arialBold0', 12, 40, 200, 'Confidential terms: net 30 days')], {
+      after: 'q /GSa gs 0.8 0.1 0.1 rg 30 190 300 26 re f Q',
+    }),
+    target: { page: 0, line: 0 },
+    edit: ['net 30', 'net 36'],
+  },
+  {
+    name: 'S4-missing-letter-tagged',
+    scenario: 'S letter the subset lacks in a tagged PDF (stays in its marked content)',
+    expect: 'standin',
+    inPlace: true,
+    extras: ['tags'],
+    pages: one([
+      L('calibriLight0', 13, 40, 220, 'Hello World and team', { mcid: 0 }),
+      L('calibriLight0', 13, 40, 196, 'Second tagged line', { mcid: 1 }),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['World', 'Wzrld'],
+  },
+  {
+    name: 'S5-missing-letter-clipped-cell',
+    scenario: 'S letter the subset lacks in a clipped table cell (stays clipped)',
+    expect: 'standin',
+    inPlace: true,
+    pages: one([L('arialBold0', 11, 206, 184, 'Cell 42 overflowing text continues')], {
+      before: TABLE_GRID,
+      wrap: ['q 200 178 80 22 re W n', 'Q'],
+    }),
+    target: { page: 0, line: 0 },
+    edit: ['42', '47'],
+  },
+  {
+    name: 'S6-letter-from-sibling-subset',
+    scenario: 'S letter the subset lacks, taken from another subset of the same typeface on the page',
+    expect: 'standin',
+    inPlace: true,
+    level: 1,
+    pages: one([
+      L('arialBold0', 12, 40, 220, 'Payment Terms: net 30 days'),
+      L('arialBoldTT', 12, 40, 190, 'Bold TrueType label 6789'),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['net 30', 'net 36'],
+  },
+  // V — Layout Lock: text too wide for its line stays in its line and is reported.
+  {
+    name: 'V1-overflow-kept-in-line',
+    scenario: 'V replacement wider than the room before the next text: kept in place, reported',
+    inPlace: true,
+    overflow: true,
+    pages: one([
+      L('helvetica', 11, 40, 220, 'Ref: A-100'),
+      L('helvetica', 11, 170, 220, 'Date: 12 May 2026'),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['A-100', 'A-100-EXTENDED-CODE'],
+  },
+  {
+    name: 'V2-longer-phrase-fits',
+    scenario: 'V "Payment due tomorrow" → "Payment due next week"',
+    inPlace: true,
+    pages: one(para('helvetica', 12, 40, 230, ['Payment due tomorrow', 'Thank you for your business.'])),
+    target: { page: 0, line: 0 },
+    edit: ['tomorrow', 'next week'],
+  },
+  // N — the examples of the owner's prompt.
+  {
+    name: 'N1-invoice-number',
+    scenario: 'N "Invoice number: 2025-001" → "…002"',
+    inPlace: true,
+    level: 1,
+    pages: one([
+      L('helvetica', 12, 40, 230, 'Invoice number: 2025-001'),
+      L('helvetica', 12, 40, 206, 'Customer: ACME Ltd'),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['2025-001', '2025-002'],
+  },
+  {
+    name: 'N2-june-july',
+    scenario: 'N "The project was completed in June." → "…July."',
+    inPlace: true,
+    pages: one(
+      para('times', 12, 40, 230, ['The project was completed in June.', 'All deliverables were accepted.']),
+    ),
+    target: { page: 0, line: 0 },
+    edit: ['June', 'July'],
+  },
+  {
+    name: 'N3-total-1000-1900',
+    scenario: 'N "Total: 1000" → "Total: 1900"',
+    inPlace: true,
+    pages: one([L('helveticaBold', 14, 40, 220, 'Total: 1000')]),
+    target: { page: 0, line: 0 },
+    edit: ['1000', '1900'],
+  },
+  // P — the same region edited again and again: no drift.
+  {
+    name: 'P1-repeat-equal-width',
+    scenario: 'P edited and restored 4 times, equal width',
+    repeat: 4,
+    pages: one([L('helvetica', 12, 40, 230, 'Invoice number: 2025-001')]),
+    target: { page: 0, line: 0 },
+    edit: ['001', '002'],
+  },
+  {
+    name: 'P2-repeat-gap-absorbs',
+    scenario: 'P edited and restored 4 times, the word gap absorbs the change each time',
+    repeat: 4,
+    pages: one(
+      para('helvetica', 12, 40, 240, ['Please check the light switch', 'in the meeting room today.']),
+    ),
+    target: { page: 0, line: 0 },
+    edit: ['light', 'tight'],
+  },
+  {
+    name: 'P3-repeat-rotated',
+    scenario: 'P edited and restored 4 times, text rotated 30 degrees',
+    repeat: 4,
+    pages: one([L('helvetica', 14, 60, 120, 'Angled label 2025', { tm: [0.866, 0.5, -0.5, 0.866] })]),
+    target: { page: 0, line: 0 },
+    edit: ['2025', '2026'],
+  },
+  {
+    name: 'P4-repeat-type0-wider',
+    scenario: 'P edited and restored 4 times, Type0 subset, different width',
+    repeat: 4,
+    pages: one([
+      L('calibriLight0', 13, 40, 220, 'Hello World'),
+      L('calibriLight0', 13, 40, 200, 'Greetings from the team'),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['World', 'Worm'],
+  },
+  // W — words, sentences, punctuation.
+  {
+    name: 'W1-word-equal-length',
+    scenario: 'W word replaced by one of the same length',
+    pages: one(para('helvetica', 12, 40, 240, ['The cat sat on the mat today.', 'It did not move.'])),
+    target: { page: 0, line: 0 },
+    edit: ['cat', 'dog'],
+  },
+  {
+    name: 'W2-word-much-longer',
+    scenario: 'W word replaced by a much longer one (rest of the line moves)',
+    pages: one(para('helvetica', 12, 40, 240, ['Send the file to Bob before noon.', 'Thanks.'])),
+    target: { page: 0, line: 0 },
+    edit: ['Bob', 'Alexander'],
+  },
+  {
+    name: 'W3-word-much-shorter',
+    scenario: 'W word replaced by a much shorter one',
+    pages: one(para('times', 12, 40, 240, ['Meeting with Alexander at ten.', 'Bring the report.'])),
+    target: { page: 0, line: 0 },
+    edit: ['Alexander', 'Bob'],
+  },
+  {
+    name: 'W4-whole-sentence',
+    scenario: 'W whole sentence replaced',
+    pages: one([L('helvetica', 12, 40, 220, 'Old sentence to be replaced.')]),
+    target: { page: 0, line: 0 },
+    edit: ['Old sentence to be replaced.', 'A completely new sentence here.'],
+  },
+  {
+    name: 'W5-punctuation',
+    scenario: 'W punctuation mark',
+    pages: one([L('times', 12, 40, 220, 'Notes; see appendix B')]),
+    target: { page: 0, line: 0 },
+    edit: ['Notes;', 'Notes:'],
+  },
+  {
+    name: 'W6-symbol-copyright',
+    scenario: 'W "(c)" replaced by the © sign',
+    pages: one([L('helvetica', 11, 40, 220, 'Price list (c) 2026 Example Ltd')]),
+    target: { page: 0, line: 0 },
+    edit: ['(c)', '©'],
+  },
+  {
+    name: 'W7-letter-case',
+    scenario: 'W lower case to upper case',
+    pages: one([L('helvetica', 12, 40, 220, 'Chapter One: introduction')]),
+    target: { page: 0, line: 0 },
+    edit: ['introduction', 'Introduction'],
+  },
+  {
+    name: 'W8-delete-character',
+    scenario: 'W one character deleted',
+    pages: one([L('helvetica', 12, 40, 220, 'Version 2.10 final')]),
+    target: { page: 0, line: 0 },
+    edit: ['2.10', '2.1'],
+  },
+  {
+    name: 'W9-insert-character',
+    scenario: 'W one character inserted',
+    pages: one(para('helvetica', 12, 40, 230, ['Room 12 is booked', 'until Friday.'])),
+    target: { page: 0, line: 0 },
+    edit: ['Room 12', 'Room 112'],
+  },
+  {
+    name: 'W10-append-at-line-end',
+    scenario: 'W character added at the end of a line',
+    pages: one([L('helveticaBold', 12, 40, 220, 'Status: Approved')]),
+    target: { page: 0, line: 0 },
+    edit: ['Approved', 'Approved!'],
+  },
+  {
+    name: 'W11-type0-word-from-subset',
+    scenario: 'W word rewritten with letters of the Type0 subset',
+    pages: one([
+      L('calibriLight0', 13, 40, 220, 'Hello World'),
+      L('calibriLight0', 13, 40, 200, 'Greetings from the team'),
+    ]),
+    target: { page: 0, line: 1 },
+    edit: ['team', 'meat'],
+  },
+  {
+    name: 'W12-truetype-number-in-sentence',
+    scenario: 'W number inside a sentence, simple TrueType font',
+    pages: one([L('arialTT', 12, 40, 220, 'Order 4471 ships on Monday')]),
+    target: { page: 0, line: 0 },
+    edit: ['4471', '5582'],
+  },
+  // T — more text state.
+  {
+    name: 'T1-next-to-superscript',
+    scenario: 'T value next to a raised exponent (Ts)',
+    pages: one([
+      L('helvetica', 12, 40, 220, 'Area 25 m'),
+      L('helvetica', 8, 95.36, 220, '2', { paint: '0 g 4 Ts' }),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['25', '36'],
+  },
+  {
+    name: 'T2-negative-tracking',
+    scenario: 'T tight letter spacing (negative Tc)',
+    pages: one([L('helvetica', 12, 40, 220, 'Tight tracking sample 5', { tc: -0.4 })]),
+    target: { page: 0, line: 0 },
+    edit: ['5', '8'],
+  },
+  {
+    name: 'T3-expanded-tz',
+    scenario: 'T expanded text (Tz 150)',
+    pages: one([L('times', 12, 40, 220, 'Expanded heading 14', { tz: 150 })]),
+    target: { page: 0, line: 0 },
+    edit: ['14', '17'],
+  },
+  {
+    name: 'T4-fill-and-stroke',
+    scenario: 'T fake bold: fill and stroke (Tr 2) in a colour',
+    pages: one([
+      L('helvetica', 14, 40, 220, 'Fake bold total 300', {
+        paint: '0.1 0.2 0.6 rg 0.1 0.2 0.6 RG 0.4 w 2 Tr',
+      }),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['300', '800'],
+  },
+  {
+    name: 'T5-oblique',
+    scenario: 'T italic (oblique) text',
+    pages: one([
+      L('helveticaOblique', 12, 40, 220, 'Emphasised note 7'),
+      L('helvetica', 12, 40, 196, 'Plain line'),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['7', '9'],
+  },
+  // H (continued) — transformations.
+  {
+    name: 'H5-scaled-ctm',
+    scenario: 'H text under a scaling transformation (cm)',
+    pages: one([L('helvetica', 10, 60, 200, 'Scaled block 2025')], {
+      wrap: ['q 1.25 0 0 1.25 -20 -40 cm', 'Q'],
+    }),
+    target: { page: 0, line: 0 },
+    edit: ['2025', '2026'],
+  },
+  {
+    name: 'H6-page-rotate-180',
+    scenario: 'H page with /Rotate 180',
+    pages: [{ rotate: 180, lines: [L('helvetica', 12, 40, 220, 'Upside page 12')] }],
+    target: { page: 0, line: 0 },
+    edit: ['12', '15'],
+  },
+  {
+    name: 'H7-page-rotate-270',
+    scenario: 'H page with /Rotate 270',
+    pages: [{ rotate: 270, lines: [L('helvetica', 12, 40, 220, 'Turned page 34')] }],
+    target: { page: 0, line: 0 },
+    edit: ['34', '39'],
+  },
+  // Q — text next to other content.
+  {
+    name: 'Q1-next-to-image',
+    scenario: 'Q caption next to an image',
+    pages: one([L('helvetica', 11, 40, 214, 'Caption for figure 3')], {
+      image: true,
+      after: 'q 90 0 0 60 280 190 cm /Im1 Do Q',
+    }),
+    target: { page: 0, line: 0 },
+    edit: ['3', '4'],
+  },
+  {
+    name: 'Q2-on-coloured-background',
+    scenario: 'Q text on a coloured background',
+    pages: one([L('helvetica', 12, 40, 214, 'Highlighted notice 2025')], {
+      before: '0.95 0.9 0.6 rg 30 205 250 26 re f',
+    }),
+    target: { page: 0, line: 0 },
+    edit: ['2025', '2026'],
+  },
+  {
+    name: 'Q3-struck-through',
+    scenario: 'Q a rule drawn across the text after it',
+    pages: one([L('helvetica', 12, 40, 214, 'Old price 1200 per unit')], {
+      after: '0.8 0 0 RG 1 w 40 218 m 190 218 l S',
+    }),
+    target: { page: 0, line: 0 },
+    edit: ['1200', '1350'],
+  },
+  // L — annotations and form fields on the edited page.
+  {
+    name: 'L1-annotations-and-field',
+    scenario: 'L page with a link, a highlight, a note and a form field',
+    extras: ['link', 'field', 'markup'],
+    pages: one(para('helvetica', 12, 40, 240, ['Terms accepted on 3 May', 'by the customer.'])),
+    target: { page: 0, line: 0 },
+    edit: ['3 May', '8 May'],
+  },
+  // K (continued) — what kind of page it is.
+  {
+    name: 'K3-image-and-native-text',
+    scenario: 'K mixed page: an image and native text (the text is edited natively)',
+    pages: one([L('helvetica', 12, 40, 220, 'Native caption 12')], {
+      image: true,
+      before: 'q 150 0 0 100 220 30 cm /Im1 Do Q',
+    }),
+    target: { page: 0, line: 0 },
+    edit: ['12', '15'],
+  },
+  {
+    name: 'K4-outlined-text',
+    scenario: 'K text converted to outlines (vector shapes only)',
+    expect: 'none',
+    pages: one([], {
+      before:
+        '0 g 40 200 m 46 220 l 52 200 l 49 200 l 46 211 l 43 200 l h f 58 200 m 58 220 l 68 220 l 70 216 l 61 216 l 61 200 l h f',
+    }),
+    target: null,
+    edit: ['', ''],
   },
 ];

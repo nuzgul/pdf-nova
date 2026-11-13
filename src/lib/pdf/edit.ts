@@ -74,7 +74,15 @@ import { toUserSpace, visualBox, type VisualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
 import { loadBidi, shapingFeatures, visualRuns } from './bidi';
 import { glyphWidth, readFontDescriptor, reusableGlyphs } from './pdf-fonts';
-import { coverShift, localLayout, restyled, type Face, type LocalLayout, type LocalLine } from './local-edit';
+import {
+  coverShift,
+  layoutOverflow,
+  localLayout,
+  restyled,
+  type Face,
+  type LocalLayout,
+  type LocalLine,
+} from './local-edit';
 import { KEPT, removeText, substituteText, type AddedGlyph, type Substitution } from './remove-text';
 
 const color = (hex: string) => {
@@ -694,6 +702,8 @@ export interface EditExport {
    * paragraph laid out again; 5 covered, the original kept underneath (see `kept`).
    */
   levels: Record<string, EditLevel>;
+  /** Texts kept in their lines (Layout Lock) that run past the room their line has, by id. */
+  overflow: string[];
 }
 
 /**
@@ -852,6 +862,7 @@ export async function exportEdits(
   const faceSets = new Map<string, Map<string, WriterFont>>();
   const faceKey = (o: TextObject, f: Face) => f.standIn?.id ?? standardFontName(o.font, f.bold, f.italic);
   const levels: EditExport['levels'] = {};
+  const overflow: string[] = [];
   const done = new Set<string>();
   /** Covers of local edits: where they hide the original when its glyphs cannot be removed (cutBox). */
   const cuts = new Map<string, Box[]>();
@@ -882,6 +893,7 @@ export async function exportEdits(
       });
       if (local) {
         locals.set(o.id, local);
+        if (layoutOverflow(local) > 0) overflow.push(o.id);
         // Each changed line comes out whole and is written again in reading order (writeLine). Rotated text: in
         // the cover's frame, which turns about the paragraph's centre.
         const [sx, sy] = coverShift(o, cover);
@@ -1169,5 +1181,5 @@ export async function exportEdits(
     progress?.(index + 1, pages.length);
   }
   progress?.(pages.length, pages.length);
-  return { pdf: await doc.save({ useObjectStreams: true }), kept, inPlace: [...done], levels };
+  return { pdf: await doc.save({ useObjectStreams: true }), kept, inPlace: [...done], levels, overflow };
 }

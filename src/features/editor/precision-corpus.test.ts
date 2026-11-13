@@ -75,7 +75,8 @@ async function detect(bytes: Uint8Array, pageIndex: number) {
 /** Edit the paragraph holding `find` the editor's way and export. */
 async function engineEdit(bytes: Uint8Array, pageIndex: number, find: string, replace: string) {
   const { runs, width } = await detect(bytes, pageIndex);
-  const run = runs.find((r) => r.text.includes(find));
+  // The topmost match: a form drawn twice shows the text twice, and the reference edits the first drawing.
+  const run = runs.filter((r) => r.text.includes(find)).sort((a, b) => a.y - b.y)[0];
   if (!run) throw new Error(`"${find}" not detected: ${runs.map((r) => r.text).join(' | ')}`);
   const choice = resolveFont({
     sourceFont: run.sourceFont,
@@ -107,7 +108,13 @@ async function engineEdit(bytes: Uint8Array, pageIndex: number, find: string, re
     {},
     opts(),
   );
-  return { ...result, removal: run.removal?.method, problems: report.problems };
+  return {
+    ...result,
+    removal: run.removal?.method,
+    problems: report.problems,
+    level: result.levels[edited.id],
+    over: result.overflow.includes(edited.id),
+  };
 }
 
 /** Bounding box of the pixels that differ between two renders, grown by `pad` pixels. */
@@ -196,6 +203,9 @@ interface Row {
   expect: string;
   absorbed?: boolean;
   path?: string;
+  /** Capability level the export reported (1 in place with the original font … 5 covered). */
+  level?: number;
+  overflow?: boolean;
   check?: string;
   kept?: string;
   text?: boolean;
@@ -216,11 +226,11 @@ afterAll(() => {
   writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(rows, null, 2));
   const cell = (n: number[]) => n.join(' / ');
   const md = [
-    '| Case | Scenario | Path | Gap absorbs | Outside px (2× / 4×) | vs reference px (2× / 4×) | Other pages px | Text | Font, size, colour | Structure | Round trip px | After-save check | Result |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Case | Scenario | Path | Level | Gap absorbs | Outside px (2× / 4×) | vs reference px (2× / 4×) | Other pages px | Text | Font, size, colour | Structure | Round trip px | After-save check | Result |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows.map(
       (r) =>
-        `| ${r.name} | ${r.scenario} | ${r.path ?? ''} | ${r.absorbed === undefined ? '' : r.absorbed ? 'yes' : 'no'} | ${cell(r.outside)} | ${cell(r.reference)} | ${r.otherPages} | ${r.text ?? ''} | ${r.font ?? ''} | ${r.structure ?? ''}${r.marked === undefined ? '' : r.marked ? ', tags kept' : ', TAGS LOST'} | ${cell(r.roundTrip ?? [])} | ${r.check ?? ''} | ${r.pass ? 'PASS' : 'FAIL'}${r.note ? ` — ${r.note}` : ''} |`,
+        `| ${r.name} | ${r.scenario} | ${r.path ?? ''}${r.overflow ? ', overflow reported' : ''} | ${r.level ?? ''} | ${r.absorbed === undefined ? '' : r.absorbed ? 'yes' : 'no'} | ${cell(r.outside)} | ${cell(r.reference)} | ${r.otherPages} | ${r.text ?? ''} | ${r.font ?? ''} | ${r.structure ?? ''}${r.marked === undefined ? '' : r.marked ? ', tags kept' : ', TAGS LOST'} | ${cell(r.roundTrip ?? [])} | ${r.check ?? ''} | ${r.pass ? 'PASS' : 'FAIL'}${r.note ? ` — ${r.note}` : ''} |`,
     ),
   ].join('\n');
   writeFileSync(path.join(OUT, 'report.md'), md + '\n');
@@ -252,13 +262,20 @@ async function runCase(c: Case): Promise<Row> {
   const out = await engineEdit(original, page, c.edit[0], c.edit[1]);
   row.kept = out.kept.map((k) => k.reason).join(' ') || undefined;
   row.path = out.inPlace.length ? 'in place' : 'line rewritten';
+  row.level = out.level;
+  row.overflow = out.over;
   row.check = out.problems.length ? out.problems.join(' ') : 'clean';
 
   const items = await inspectPdf(out.pdf, page + 1);
   const text = squash(items.map((i) => i.str).join(''));
+  // The new line is there, and the old one is there once less than before (a form drawn twice still shows it once;
+  // a new text that contains the old one is taken out before counting).
+  const count = (hay: string, needle: string) => hay.split(needle).length - 1;
+  const [oldLine, nowLine] = [squash(line.text), squash(newLine)];
+  const was = count(squash((await inspectPdf(original, page + 1)).map((i) => i.str).join('')), oldLine);
   row.text =
-    text.includes(squash(newLine)) &&
-    (squash(line.text) === squash(newLine) || !text.includes(squash(line.text)));
+    text.includes(nowLine) &&
+    (oldLine === nowLine || count(text.split(nowLine).join('\u0000'), oldLine) === was - 1);
   const before = (await inspectPdf(original, page + 1)).find((i) =>
     squash(i.str).includes(squash(c.edit[0])),
   );
@@ -301,18 +318,29 @@ async function runCase(c: Case): Promise<Row> {
     row.marked = !!m1[target] && squash(m1[target]) === squash(newLine);
   }
 
-  if (expectKind === 'exact') {
-    // L: reopen the export, edit back, save: the original again.
-    const back = await engineEdit(out.pdf, page, c.edit[1], c.edit[0]);
-    row.roundTrip = [];
-    for (const scale of SCALES)
-      row.roundTrip.push(
-        changedPixels(
+  // A line left overlapping the next text reads as one line with it afterwards: there is no way back from there.
+  if (expectKind === 'exact' && !c.overflow) {
+    // L: reopen the export, edit back, save: the original again. P: several times over, with the edit made again
+    // in between, which must render as the reference every time (no drift builds up).
+    row.roundTrip = SCALES.map(() => 0);
+    let current = out.pdf;
+    for (let n = 0; n < (c.repeat ?? 1); n++) {
+      const back = await engineEdit(current, page, c.edit[1], c.edit[0]);
+      for (const [i, scale] of SCALES.entries())
+        row.roundTrip[i] += changedPixels(
           await renderPage(original, page + 1, scale),
           await renderPage(back.pdf, page + 1, scale),
           0,
-        ),
-      );
+        );
+      if (n + 1 === (c.repeat ?? 1)) break;
+      current = (await engineEdit(back.pdf, page, c.edit[0], c.edit[1])).pdf;
+      for (const [i, scale] of SCALES.entries())
+        row.roundTrip[i] += changedPixels(
+          await renderPage(reference, page + 1, scale),
+          await renderPage(current, page + 1, scale),
+          0,
+        );
+    }
   }
 
   const zero = (n: number[]) => n.every((v) => v === 0);
@@ -322,7 +350,10 @@ async function runCase(c: Case): Promise<Row> {
     row.otherPages === 0 &&
     row.structure &&
     row.marked !== false &&
-    row.check === 'clean';
+    row.check === 'clean' &&
+    (!c.inPlace || row.path === 'in place') &&
+    (c.level === undefined || row.level === c.level) &&
+    !!c.overflow === !!row.overflow;
   row.pass =
     !!common &&
     zero(row.outside) &&
@@ -332,7 +363,7 @@ async function runCase(c: Case): Promise<Row> {
 }
 
 describe('Edit Text precision corpus', () => {
-  it('has at least 50 cases', () => expect(CASES.length).toBeGreaterThanOrEqual(50));
+  it('has at least 100 cases', () => expect(CASES.length).toBeGreaterThanOrEqual(100));
   for (const c of CASES)
     it(
       c.name,

@@ -219,7 +219,10 @@ function splitLines(lines: readonly string[], after: string): string[] | null {
     const [p, s] = common(a, b);
     return a.length + b.length - 2 * (p + s);
   };
-  // best maps where the next line starts in `after` to the cheapest cut of the lines before it.
+  // best maps where the next line starts in `after` to the cheapest cut of the lines before it. Of two cuts
+  // changing as many characters, the one that changes fewer lines wins (half a character per changed line): a word
+  // typed at the end of a line stays on that line instead of starting the next one.
+  const CHANGED_LINE = 0.5;
   let best = new Map<number, { total: number; cut: string[] }>([[0, { total: 0, cut: [] }]]);
   lines.forEach((line, k) => {
     const next = new Map<number, { total: number; cut: string[] }>();
@@ -227,7 +230,8 @@ function splitLines(lines: readonly string[], after: string): string[] | null {
       const ends = k === lines.length - 1 ? [after.length + 1] : starts.filter((s) => s > at);
       for (const end of ends) {
         const text = after.slice(at, end - 1);
-        const total = prev.total + cost(line, text);
+        const changed = cost(line, text);
+        const total = prev.total + changed + (changed ? CHANGED_LINE : 0);
         const known = next.get(end);
         if (!known || total < known.total) next.set(end, { total, cut: [...prev.cut, text] });
       }

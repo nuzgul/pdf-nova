@@ -106,6 +106,13 @@ describe('localLayout', () => {
     expect(localLayout(o('N Facture: 0199 DATE : 12', { layoutMode: 'reflow' }), advance)).toBeNull();
   });
 
+  it('a word typed at the end of a line stays on that line (fewer changed lines win a tie)', () => {
+    // "0198" replaced by "01 98": as many characters change whether "98" ends line 1 or starts line 2.
+    const l = localLayout(o('N Facture: 01 98 DATE : 12'), advance)!;
+    expect(l.lines.map((x) => x.text)).toEqual(['N Facture: 01 98', 'DATE : 12']);
+    expect(l.edits.map((e) => e.line)).toEqual([0]);
+  });
+
   it('Layout Lock: a line growing past its room stays in place and reports by how much', () => {
     // The next text on its rows is at 200 (limit): 15 dashes end at 203, 14 at 196.
     const over = localLayout(o(`N Facture: 0198${'-'.repeat(15)} DATE : 12`), advance)!;
