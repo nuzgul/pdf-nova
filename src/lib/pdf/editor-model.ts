@@ -74,11 +74,32 @@ export interface TextSource {
     /** Character and word spacing (Tc, Tw) of those glyphs in page points, before horizontal scaling. */
     tc?: number;
     tw?: number;
+    /**
+     * Other fonts of the page in the same typeface and style (another subset of it), as entries of this list:
+     * a letter this font lacks is written with the first of them that has it, before any look-alike face.
+     */
+    siblings?: number[];
   }[];
   style: string;
   /** How far right an edited line may grow (the next text on its rows, or the page margin), visual x. */
   limit: number;
+  /** How far left a line that keeps its right edge or its centre may grow, visual x. */
+  limitLeft?: number;
+  /**
+   * The edge a line keeps when an edit changes its width (local-edit.ts): its start (left, the default), its end
+   * (right-aligned text, amounts in a column) or its centre (centred titles).
+   */
+  anchor?: LineAnchor;
 }
+
+export type LineAnchor = 'start' | 'end' | 'center';
+
+/**
+ * How an edit of existing text is laid out. lock (the default): inside the original lines, nothing else moves, and
+ * text too wide for its line is reported, never re-wrapped. reflow: the paragraph is laid out again (line breaks may
+ * move), which the preview shows before saving.
+ */
+export type LayoutMode = 'lock' | 'reflow';
 
 /**
  * An original glyph: [index into TextSource.fonts, character code, advance in visual points (Tc and Tz included)];
@@ -255,6 +276,8 @@ export interface TextObject extends Base, Box {
   otherFonts?: PdfFontRef[];
   /** The original paragraph glyph by glyph, for edits that keep untouched glyphs in place (local-edit.ts). */
   source?: TextSource;
+  /** Layout Lock (default) or Controlled Reflow, for a text with a `source`. */
+  layoutMode?: LayoutMode;
   fontStatus?: FontStatus;
   /** Font name shown to the user ("Arial Bold", or the closest available font). */
   fontLabel?: string;

@@ -9,6 +9,7 @@ import {
   wrapText,
   type EditorObject,
   type EmbeddedFont,
+  type LineAnchor,
   type TextObject,
   type WhiteoutObject,
 } from '@/lib/pdf/editor-model';
@@ -98,6 +99,45 @@ export function sourceChoices(run: TextRun, uploads?: readonly EmbeddedFont[]): 
   );
 }
 
+/** Edges within this many points line up (an alignment the page shows, not a coincidence of loose layout). */
+const ALIGNED = 0.75;
+/** An amount, a date, a number with its unit or currency: what a column sets flush right. */
+const NUMERIC = /^[\s\d.,'’€$£¥%+\-−()/:]*\d[\s\d.,'’€$£¥%+\-−()/:]*[A-Za-z]{0,3}$/;
+
+/**
+ * The edge a paragraph's lines keep when an edit changes their width (local-edit.ts). Several lines say it
+ * themselves: the same right edges with different left ones are right-aligned, the same centres centred. A single
+ * line is judged by what it lines up with on the page: never moved off a shared left edge; flush right with two
+ * other lines (one for a number: amounts in a column); centred with two others, or alone on the page's centre.
+ * Right-to-left text keeps its right edge.
+ */
+export function lineAnchor(run: TextRun, pageRuns: readonly TextRun[] = [], pageWidth?: number): LineAnchor {
+  if (run.rotation) return 'start';
+  if (run.dir === 'rtl') return 'end';
+  if (run.lines.length > 1) {
+    const same = (at: (l: { x: number; w: number }) => number) =>
+      run.lines.every((l) => Math.abs(at(l) - at(run.lines[0])) <= ALIGNED);
+    if (same((l) => l.x)) return 'start';
+    if (same((l) => l.x + l.w)) return 'end';
+    return same((l) => l.x + l.w / 2) ? 'center' : 'start';
+  }
+  const [x0, x1] = [run.x, run.x + run.w];
+  const mid = (x0 + x1) / 2;
+  let [left, right, centre] = [0, 0, 0];
+  for (const r of pageRuns) {
+    if (r === run || r.rotation) continue;
+    for (const l of r.lines) {
+      if (Math.abs(l.x - x0) <= ALIGNED) left++;
+      else if (Math.abs(l.x + l.w - x1) <= ALIGNED) right++;
+      else if (Math.abs(l.x + l.w / 2 - mid) <= ALIGNED) centre++;
+    }
+  }
+  if (left) return 'start';
+  if (right >= 2 || (right === 1 && NUMERIC.test(run.text))) return 'end';
+  if (centre >= 2 || (pageWidth && Math.abs(mid - pageWidth / 2) <= ALIGNED)) return 'center';
+  return 'start';
+}
+
 /**
  * Cover the original with the page colour and put an editable text box on top in the same style. Paragraph
  * boxes are just wide enough for the original lines in the replacement font, so the line breaks stay where
@@ -109,6 +149,10 @@ export function liftRun(
 ): { cover: WhiteoutObject; text: TextObject } {
   const loaded = choice.source !== 'standard' ? face : undefined;
   const rotation = run.rotation ?? 0;
+  const anchor = lineAnchor(run, pageRuns, pageWidth);
+  // A single line takes the alignment the page shows for it (an amount flush right in its column, a centred title).
+  const align =
+    run.lines.length > 1 ? run.align : anchor === 'end' ? 'right' : anchor === 'center' ? 'center' : run.align;
   const draft = normalizeObject({
     id: ids.text,
     type: 'text',
@@ -124,7 +168,7 @@ export function liftRun(
     bold: run.bold,
     italic: run.italic,
     underline: false,
-    align: run.align,
+    align,
     // The original's own tracking (kerning, words placed one by one) keeps the edited line as long as it was.
     letterSpacing: run.letterSpacing + (run.tracking ?? 0),
     lineHeight: run.lineHeight,
@@ -159,10 +203,10 @@ export function liftRun(
       ? Math.max(widest, run.w)
       : (run.lines.length > 1 ? widest : Math.max(widest, run.w)) + 1;
   let w = inner + TEXT_PADDING * 2;
-  const x =
-    run.align === 'center'
+  let x =
+    align === 'center'
       ? run.x + run.w / 2 - w / 2
-      : run.align === 'right'
+      : align === 'right'
         ? run.x + run.w + TEXT_PADDING - w
         : run.x - TEXT_PADDING;
   // How far right the text may grow: the page margin or the next text on the same rows.
@@ -175,9 +219,32 @@ export function liftRun(
             .map((r) => r.x - 6),
         )
       : run.x + run.w;
+  // And how far left (lines that keep their right edge or their centre): the margin or the text before it.
+  const limitLeft =
+    pageWidth && !rotation
+      ? Math.max(
+          18,
+          ...pageRuns
+            .filter((r) => r !== run && r.x + r.w <= run.x && r.y < run.y + run.h && r.y + r.h > run.y)
+            .map((r) => r.x + r.w + 6),
+        )
+      : run.x;
   // A single left-aligned line grows along its line as you type (like a heading); paragraphs keep their width
-  // and re-wrap (a change inside one line grows along it up to the limit: local-edit.ts).
-  if (run.lines.length === 1 && run.align === 'left' && pageWidth && !rotation) w = Math.max(w, limit - x);
+  // and re-wrap (a change inside one line grows along it up to the limit: local-edit.ts). A right-aligned or
+  // centred one grows the same way from the edge or centre it keeps.
+  if (run.lines.length === 1 && pageWidth && !rotation) {
+    if (align === 'left') w = Math.max(w, limit - x);
+    else if (align === 'right') {
+      const right = x + w;
+      x = Math.min(x, limitLeft);
+      w = right - x;
+    } else if (align === 'center') {
+      const mid = x + w / 2;
+      const half = Math.max(w / 2, Math.min(mid - limitLeft, limit - mid));
+      x = mid - half;
+      w = half * 2;
+    }
+  }
   // Wrap keeps the original size: longer text grows the box downward, never silently shrinks (owner, 2026-11-03).
   // Auto and Fit stay one click away in the Inspector.
   const text = normalizeObject({ ...draft, x, w, overflow: 'wrap' }) as TextObject;
@@ -189,6 +256,7 @@ export function liftRun(
       fonts: run.glyphLines.fonts.map((f, i) => (sourceFaces[i] ? { ...f, standIn: sourceFaces[i] } : f)),
       style: styleKey(text),
       limit: Math.max(limit, run.x + run.w),
+      ...(anchor !== 'start' ? { anchor, limitLeft: Math.min(limitLeft, run.x) } : {}),
     };
   if (rotation) {
     // Objects turn about their own centre; the paragraph's frame turns about the paragraph's. Shift the box by
@@ -209,6 +277,7 @@ export function liftRun(
           end: l.end + sx,
         })),
         limit: text.source.limit + sx,
+        ...(text.source.limitLeft !== undefined ? { limitLeft: text.source.limitLeft + sx } : {}),
         style: styleKey(text),
       };
   }

@@ -75,7 +75,7 @@ import { loadPdf, PdfOpError } from './ops';
 import { loadBidi, shapingFeatures, visualRuns } from './bidi';
 import { glyphWidth, readFontDescriptor, reusableGlyphs } from './pdf-fonts';
 import { coverShift, localLayout, restyled, type Face, type LocalLayout, type LocalLine } from './local-edit';
-import { KEPT, removeText, substituteText, type Substitution } from './remove-text';
+import { KEPT, removeText, substituteText, type AddedGlyph, type Substitution } from './remove-text';
 
 const color = (hex: string) => {
   const { r, g, b } = hexToRgb(hex);
@@ -430,6 +430,32 @@ interface CodeFont {
 }
 
 /**
+ * The font each NEW character of a locally edited line is written in when no font of the original text has it
+ * (undefined for the others): the text's own font (or the piece of a mixed text it falls in), else the look-alike
+ * or standard face of the weight of the text it lands in.
+ */
+function standInFonts(
+  o: TextObject,
+  line: LocalLine,
+  font: WriterFont,
+  styled: (face: Face) => WriterFont,
+): (WriterFont | undefined)[] {
+  const added = line.text
+    .split('')
+    .map((ch, k) => (line.glyphs[k] === undefined && !restyled(o, line.styles?.[k]) ? ch : ''))
+    .join('');
+  const own: WriterFont[] = [];
+  for (const piece of font.pieces?.(added) ?? [{ font, text: added }])
+    for (let n = 0; n < piece.text.length; n++) own.push(piece.font);
+  let next = 0;
+  return [...line.text].map((_, k) => {
+    if (line.glyphs[k] !== undefined) return undefined;
+    const face = line.styles?.[k];
+    return restyled(o, face) ? styled(face) : (own[next++] ?? font);
+  });
+}
+
+/**
  * Write a line glyph by glyph at given positions (local-edit.ts). Kept characters are their original glyphs: the
  * same code in the same font, size and horizontal scaling, so they render exactly as before; new characters use the
  * text's font (or its stand-in). One show per run of the same font, each glyph placed with a TJ adjustment, so
@@ -449,14 +475,7 @@ function writeLine(
 ): void {
   const fonts = o.source!.fonts;
   const textScale = Number.isFinite(o.hScale) && o.hScale! > 0 ? o.hScale! : 100;
-  // The new characters in the text's own font, in order (font.pieces splits a mixed text by font).
-  const added = line.text
-    .split('')
-    .map((ch, k) => (line.glyphs[k] === undefined && !restyled(o, line.styles?.[k]) ? ch : ''))
-    .join('');
-  const own: WriterFont[] = [];
-  for (const piece of font.pieces?.(added) ?? [{ font, text: added }])
-    for (let n = 0; n < piece.text.length; n++) own.push(piece.font);
+  const standIns = standInFonts(o, line, font, styled);
   type Glyph = { x: number; bytes: PDFHexString; width: number };
   type Run = {
     key: { ref: PDFRef };
@@ -477,7 +496,6 @@ function writeLine(
   const paintAt = (k: number, ref: SourceGlyph | undefined) => sourceAt(k, ref)?.paint ?? whole;
   const riseAt = (k: number, ref: SourceGlyph | undefined) => sourceAt(k, ref)?.rise ?? 0;
   const runs: Run[] = [];
-  let next = 0;
   [...line.text].forEach((ch, k) => {
     const ref = line.glyphs[k];
     // A kept space that was only a gap stays a gap; a ligature is written once, for its first character.
@@ -500,7 +518,7 @@ function writeLine(
       glyph = { x, bytes: cf.encode(ref[1]), width: cf.width(ref[1]) };
     } else {
       // In the size of the text it lands in; in a standard face of that text's weight when not the text's own.
-      const f = restyled(o, face) ? styled(face) : (own[next++] ?? font);
+      const f = standIns[k]!;
       run = {
         key: f,
         size: face?.size ?? o.size,
@@ -570,13 +588,22 @@ function writeLine(
 
 /**
  * A local edit as in-place substitutions of its changed lines (remove-text.ts substituteText): the replaced glyphs,
- * the glyphs that move, and the new ones with the glyph whose show they join. Null when a new character is not a
- * glyph of the font of the text it lands in (a look-alike or standard face): that edit writes its lines again.
+ * the glyphs that move, and the new ones with the glyph whose show they join. A new character that is not a glyph
+ * of that show's font is written at its place in another font, the rest of the show staying as it is: another font
+ * of the file that has it (`source`, the same typeface), else the look-alike or standard face (`standIns`, per line
+ * and character) — `lookAlike` then says the typography of that letter is close, not the original's. Null when a
+ * line has no original glyph to join.
  */
-function substitutions(o: TextObject, local: LocalLayout): Substitution[] | null {
+function substitutions(
+  o: TextObject,
+  local: LocalLayout,
+  source: (index: number) => CodeFont,
+  standIns: (line: LocalLine) => (WriterFont | undefined)[],
+): { lines: Substitution[]; lookAlike: boolean } | null {
   const src = o.source;
   if (!src) return null;
   const out: Substitution[] = [];
+  let lookAlike = false;
   for (const e of local.edits) {
     const S = src.lines[e.line];
     const N = local.lines[e.line];
@@ -586,19 +613,14 @@ function substitutions(o: TextObject, local: LocalLayout): Substitution[] | null
     const remove = [];
     for (let k = e.from; k < e.replaced; k++) if (start(k)) remove.push(ref(k));
     const move = [];
+    // Text before the change moves too in a line that keeps its right edge or its centre.
+    for (let k = e.start; k < e.from; k++) {
+      const dx = N.xs[k] - S.xs[k];
+      if (start(k) && Math.abs(dx) > 1e-9) move.push({ ...ref(k), dx });
+    }
     for (let k = e.replaced; k < e.to; k++) {
       const dx = N.xs[e.from + e.added + k - e.replaced] - S.xs[k];
       if (start(k) && Math.abs(dx) > 1e-9) move.push({ ...ref(k), dx });
-    }
-    let font: number | undefined;
-    const add = [];
-    for (let j = e.from; j < e.from + e.added; j++) {
-      const g = N.glyphs[j];
-      // A space that is only a gap needs no glyph.
-      if (g === null) continue;
-      if (g === undefined || (font !== undefined && g[0] !== font)) return null;
-      font = g[0];
-      add.push({ x: N.xs[j], code: g[1] });
     }
     // New glyphs join the show of the first replaced glyph, else of the glyph before, else of the one after.
     let k = e.from;
@@ -614,7 +636,29 @@ function substitutions(o: TextObject, local: LocalLayout): Substitution[] | null
       while (k < S.text.length && !start(k)) k++;
       after = false;
     }
-    if (add.length && (k >= S.text.length || S.glyphs[k]![0] !== font)) return null;
+    const host = k < S.text.length ? src.fonts[S.glyphs[k]![0]] : undefined;
+    const others = standIns(N);
+    const add: AddedGlyph[] = [];
+    for (let j = e.from; j < e.from + e.added; j++) {
+      const g = N.glyphs[j];
+      // A space that is only a gap needs no glyph.
+      if (g === null) continue;
+      if (!host) return null;
+      const x = N.xs[j];
+      if (g && src.fonts[g[0]]?.ref.descriptorId === host.ref.descriptorId) add.push({ x, code: g[1] });
+      else if (g) {
+        // Another font of the file (a second subset of the typeface).
+        const f = source(g[0]);
+        add.push({ x, code: -1, foreign: { ref: f.ref, hex: f.encode(g[1]).asString() } });
+      } else {
+        const f = others[j];
+        if (!f) return null;
+        if (N.text[j] === ' ' && !f.hasSpace) continue;
+        add.push({ x, code: -1, foreign: { ref: f.ref, hex: f.encode(N.text[j]).asString() } });
+        // One of the PDF's own fonts (a mixed text's other subset) is the original typeface; anything else is not.
+        if (!('has' in f)) lookAlike = true;
+      }
+    }
     out.push({
       ...(o.rotation ? { frame: { deg: o.rotation, cx: o.x + o.w / 2, cy: o.y + o.h / 2 } } : {}),
       baseline: S.baseline,
@@ -625,7 +669,7 @@ function substitutions(o: TextObject, local: LocalLayout): Substitution[] | null
       anchor: k < S.text.length ? { ...ref(k), after } : { x: 0, code: -1, after },
     });
   }
-  return out;
+  return { lines: out, lookAlike };
 }
 
 /** Apply editor objects to a PDF and return the saved bytes (see exportEdits). */
@@ -644,7 +688,19 @@ export interface EditExport {
   kept: { id: string; reason: string }[];
   /** Texts changed in place in the page content (substituteText): nothing else of the page was rewritten. */
   inPlace: string[];
+  /**
+   * How each edited original text was saved (EditLevel): 1 in place with the original font's own glyphs; 2 in
+   * place or as a rewritten line, with a letter in a look-alike face or the line's drawing order changed; 3 the
+   * paragraph laid out again; 5 covered, the original kept underneath (see `kept`).
+   */
+  levels: Record<string, EditLevel>;
 }
+
+/**
+ * Editing capability levels: 1 precision native edit, 2 high-fidelity native edit, 3 controlled layout edit,
+ * 4 OCR-assisted reconstruction (not offered: scanned pages are not edited as text), 5 not safely editable.
+ */
+export type EditLevel = 1 | 2 | 3 | 4 | 5;
 
 /**
  * Apply editor objects to a PDF. Everything is drawn in visual space through
@@ -791,7 +847,11 @@ export async function exportEdits(
   const planned = new Map<number, Map<string, { text: string; target: RemovalTarget }>>();
   const locals = new Map<string, LocalLayout>();
   /** Local edits that can change their glyphs in place, by cover id. */
-  const inPlace = new Map<string, { text: string; lines: Substitution[] }>();
+  const inPlace = new Map<string, { text: string; lines: Substitution[]; lookAlike: boolean }>();
+  /** Per locally edited text: the faces of letters in another weight than the text's (look-alike or standard). */
+  const faceSets = new Map<string, Map<string, WriterFont>>();
+  const faceKey = (o: TextObject, f: Face) => f.standIn?.id ?? standardFontName(o.font, f.bold, f.italic);
+  const levels: EditExport['levels'] = {};
   const done = new Set<string>();
   /** Covers of local edits: where they hide the original when its glyphs cannot be removed (cutBox). */
   const cuts = new Map<string, Box[]>();
@@ -835,8 +895,28 @@ export async function exportEdits(
           removed.add(cover.id);
           continue;
         }
-        const subs = substitutions(o, local);
-        if (subs) inPlace.set(cover.id, { text: o.id, lines: subs });
+        // Letters in another weight than the text's: that text's look-alike face, else a standard one.
+        const faces = new Map<string, WriterFont>();
+        for (const e of local.edits)
+          for (const f of local.lines[e.line].styles ?? [])
+            if (restyled(o, f) && !faces.has(faceKey(o, f)))
+              faces.set(
+                faceKey(o, f),
+                await standInFont({ ...o, embeddedFont: f.standIn, bold: f.bold, italic: f.italic }),
+              );
+        faceSets.set(o.id, faces);
+        let subs: ReturnType<typeof substitutions> = null;
+        try {
+          subs = substitutions(
+            o,
+            local,
+            (i) => codeFont(o.source!.fonts[i].ref),
+            (line) => standInFonts(o, line, font, (f) => faces.get(faceKey(o, f))!),
+          );
+        } catch {
+          subs = null;
+        }
+        if (subs) inPlace.set(cover.id, { text: o.id, ...subs });
         // If the page content cannot be rewritten after all, a cover hides only the changed lines.
         cuts.set(
           cover.id,
@@ -864,6 +944,7 @@ export async function exportEdits(
       if (sub && substituteText(doc, page, sub.lines)) {
         removed.add(cover);
         done.add(sub.text);
+        levels[sub.text] = sub.lookAlike ? 2 : 1;
         planned.get(index)!.delete(cover);
       }
     }
@@ -878,13 +959,25 @@ export async function exportEdits(
     } catch {
       reasons = removals.map(() => KEPT.check);
     }
-    removals.forEach(([cover, r], i) =>
-      reasons[i] === null ? removed.add(cover) : kept.push({ id: r.text, reason: reasons[i]! }),
+    removals.forEach(([cover, r], i) => {
+      if (reasons[i] === null) removed.add(cover);
+      else kept.push({ id: r.text, reason: reasons[i]! });
+      levels[r.text] = reasons[i] !== null ? 5 : locals.has(r.text) ? 2 : 3;
+    });
+    // A page whose edits all changed its glyphs in place gets nothing drawn on it: its content stays as rewritten.
+    const draws = list.some(
+      (o) =>
+        o.type !== 'link' &&
+        o.type !== 'note' &&
+        !(o.type === 'text' && (!o.text.trim() || done.has(o.id))) &&
+        !(o.type === 'whiteout' && removed.has(o.id)),
     );
-    isolatePageContent(doc, page);
-    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...visualMatrix(box)));
+    if (draws) {
+      isolatePageContent(doc, page);
+      page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...visualMatrix(box)));
+    }
 
-    for (const o of list) {
+    for (const o of draws ? list : []) {
       if (o.type === 'link' || o.type === 'note') continue;
       const rotation = o.rotation ?? 0;
       const rotated = rotation % 360 !== 0 && o.type !== 'line' && o.type !== 'ink';
@@ -901,15 +994,7 @@ export async function exportEdits(
           else
             for (const e of local.edits) {
               const line = local.lines[e.line];
-              // Letters in another weight than the text's: that text's look-alike face, else a standard one.
-              const faceKey = (f: Face) => f.standIn?.id ?? standardFontName(o.font, f.bold, f.italic);
-              const faces = new Map<string, WriterFont>();
-              for (const f of line.styles ?? [])
-                if (restyled(o, f) && !faces.has(faceKey(f)))
-                  faces.set(
-                    faceKey(f),
-                    await standInFont({ ...o, embeddedFont: f.standIn, bold: f.bold, italic: f.italic }),
-                  );
+              const faces = faceSets.get(o.id)!;
               writeLine(
                 doc,
                 page,
@@ -919,7 +1004,7 @@ export async function exportEdits(
                 (f) => fontKey(page, f),
                 line,
                 (i) => codeFont(o.source!.fonts[i].ref),
-                (f) => faces.get(faceKey(f))!,
+                (f) => faces.get(faceKey(o, f))!,
               );
             }
           break;
@@ -1035,7 +1120,7 @@ export async function exportEdits(
       }
       if (rotated && 'w' in o) page.pushOperators(popGraphicsState());
     }
-    page.pushOperators(popGraphicsState());
+    if (draws) page.pushOperators(popGraphicsState());
 
     // Annotations use user-space rectangles.
     for (const o of list) {
@@ -1084,5 +1169,5 @@ export async function exportEdits(
     progress?.(index + 1, pages.length);
   }
   progress?.(pages.length, pages.length);
-  return { pdf: await doc.save({ useObjectStreams: true }), kept, inPlace: [...done] };
+  return { pdf: await doc.save({ useObjectStreams: true }), kept, inPlace: [...done], levels };
 }

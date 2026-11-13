@@ -103,7 +103,7 @@ function LocalLines({ o, layout }: { o: TextObject; layout: LocalLayout }) {
           key={e.line}
           o={o}
           line={layout.lines[e.line]}
-          from={e.from}
+          from={e.start}
           to={e.from + e.added + e.to - e.replaced}
         />
       ))}

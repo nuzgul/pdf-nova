@@ -254,7 +254,11 @@ describe('replacing existing text with the PDF’s own font (EXACT)', () => {
       const out = await applyEdits(fixture.bytes, [cover, edited]);
       const item = await addedItem(fixture.bytes, out, pageIndex, expected.origin);
       expect(item?.str.startsWith('Z'), label).toBe(true);
-      const family = (edited.embeddedFont?.name ?? edited.font).replaceAll(' ', '');
+      // EXACT: another subset of the same typeface on the page has the letter (the PDF's own font is used).
+      const family =
+        edited.fontStatus === 'exact'
+          ? run.sourceFont.replace(/^[A-Z]{6}\+/, '')
+          : (edited.embeddedFont?.name ?? edited.font).replaceAll(' ', '');
       expect(item!.rawFontName, label).toContain(family);
       expect(Math.abs(item!.size - expected.size), label).toBeLessThan(0.01);
       expect(item!.fillHex, label).toBe(expected.fillHex);
@@ -266,9 +270,10 @@ describe('replacing existing text with the PDF’s own font (EXACT)', () => {
         0,
       );
     }
-    // The subsets of the fixtures that lack 'Z' (Type0 Identity-H), and what they switched to.
+    // The subsets of the fixtures that lack 'Z' (Type0 Identity-H), and what they switched to. Arial Bold has a
+    // second subset on its page (a TrueType font with 'Z'): the letter is that font's own glyph, so it stays EXACT.
     expect(Object.fromEntries(seen)).toEqual({
-      'ABCDEE+Arial-BoldMT|700|false': 'matched Arimo Bold',
+      'ABCDEE+Arial-BoldMT|700|false': 'exact Arial Bold',
       'BCDFEE+Calibri-Light|300|false': 'matched Carlito',
       'GHIJKL+Calibri-Bold|700|false': 'matched Carlito Bold',
       'HIJKLM+Montserrat-Bold|700|false': 'matched Montserrat Bold',

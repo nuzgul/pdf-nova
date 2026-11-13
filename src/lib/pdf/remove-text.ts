@@ -3,18 +3,20 @@
  * a lifted paragraph are gone, instead of only being covered. A show that is only partly inside is split: each
  * removed glyph becomes a TJ adjustment of exactly its advance, so everything after it stays where it was.
  *
- * Page-level text and text in a form XObject drawn once by the page itself are rewritten. Text in nested or
- * repeated forms, clipping text, and fonts whose advances cannot be trusted are left alone: the caller covers them
- * instead and says why. The page gets a NEW content stream, and a rewritten form a NEW form object that only this
- * page's own resources point to, so a stream shared with other pages is never changed; an old one is deleted from
- * the file when nothing else uses it. Every rewrite is checked by interpreting the page again: all other glyphs
- * must keep their codes and positions, else the page is restored.
+ * Page-level text and text in form XObjects are rewritten, at any nesting depth and however often a form is drawn
+ * (rewriter: one drawing gets its own copy of the form, the others keep the original). Clipping text and fonts whose
+ * advances cannot be trusted are left alone: the caller covers them instead and says why. The page gets a NEW
+ * content stream, and a rewritten form a NEW form object that only this drawing points to, so a stream shared with
+ * other pages is never changed; an old one is deleted from the file when nothing else uses it. Every rewrite is
+ * checked by interpreting the page again: all other glyphs must keep their codes and positions, else the page is
+ * restored.
  *
  * In-place substitution (substituteText, owner master prompt 2026-11-10): a local edit (local-edit.ts) changes the
  * glyphs of the original shows where they are, in the page's own content: a replaced glyph's code is swapped for the
  * new one in the same show, glyphs that move get a TJ adjustment, and every show still ends where it ended. The
  * edited text keeps its drawing order, clipping, graphics state, colour space and marked content (tags), and
- * nothing else in the stream changes.
+ * nothing else in the stream changes. A letter the show's font lacks is drawn at its place in another font, between
+ * two parts of the same show (2026-11-13), so the rest of the line still is the original glyphs where they were.
  */
 import {
   PDFArray,
@@ -26,7 +28,7 @@ import {
   type PDFObject,
   type PDFPage,
 } from 'pdf-lib';
-import { mul, type Glyph, type InterpretResult, type TextShow } from './content-stream';
+import { mul, type Glyph, type TextShow } from './content-stream';
 import type { RemovalTarget } from './editor-model';
 import { toVisualTopLeft, visualBox, type VisualBox } from './geometry';
 import { turn } from './local-edit';
@@ -34,6 +36,7 @@ import { glyphWidth, pathKey, scanPageText, streamBytes, type PdfFontDescriptor 
 
 /** Why an original stays in the file under a cover (user-facing). */
 export const KEPT = {
+  // No longer given (forms are rewritten at any depth); kept for drafts saved with it.
   form: 'Part of this text is inside a shared page object (a form XObject), which is not rewritten.',
   clip: 'This text also clips other content, so removing it could change the page.',
   font: 'The font of this text cannot be read well enough to rewrite it safely.',
@@ -66,12 +69,9 @@ export function onTarget(t: RemovalTarget, px: number, py: number): boolean {
 
 /** Why a show's glyphs cannot be removed, or null. Shared by the export and the editor's prediction. */
 export function showIssue(
-  s: Pick<TextShow, 'path' | 'renderMode' | 'glyphs' | 'size' | 'hScale' | 'parts'>,
+  s: Pick<TextShow, 'renderMode' | 'glyphs' | 'size' | 'hScale' | 'parts'>,
   d: PdfFontDescriptor | undefined,
-  /** How often the page draws the form the show is in (formUses). */
-  uses = 0,
 ): string | null {
-  if (s.path.length > 1 || (s.path.length === 1 && uses !== 1)) return KEPT.form;
   if (s.renderMode >= 4) return KEPT.clip;
   if (!s.glyphs || !d || d.subtype === 'unknown' || Math.abs(s.size) < 1e-3 || !s.hScale) return KEPT.font;
   if (d.vertical) return KEPT.vertical;
@@ -82,14 +82,6 @@ export function showIssue(
   if (s.parts.some((p, i) => p.kind === 'string' && (covered.get(i) ?? 0) !== p.bytes.length))
     return KEPT.font;
   return null;
-}
-
-/** How many times the page's own content draws each form XObject (by resource name). */
-export function formUses(scan: Pick<InterpretResult, 'xobjects'>): Map<string, number> {
-  const uses = new Map<string, number>();
-  for (const x of scan.xobjects)
-    if (!x.path.length && x.kind === 'form') uses.set(x.name, (uses.get(x.name) ?? 0) + 1);
-  return uses;
 }
 
 /** Whether any object of the file other than those in `except` refers to `ref` (direct values, not followed). */
@@ -103,18 +95,6 @@ function referenced(doc: PDFDocument, ref: PDFRef, except: ReadonlySet<PDFRef>):
     return false;
   };
   return doc.context.enumerateIndirectObjects().some(([r, v]) => !except.has(r) && seen(v, 0));
-}
-
-/** The form a page draws by name, from its (possibly inherited) resources. */
-function pageForm(page: PDFPage, name: string): { ref: PDFRef | null; stream: PDFStream } | null {
-  try {
-    const xobjects = page.node.Resources()?.lookupMaybe(PDFName.of('XObject'), PDFDict);
-    const raw = xobjects?.get(PDFName.of(name));
-    const value = raw instanceof PDFRef ? page.doc.context.lookup(raw) : raw;
-    return value instanceof PDFStream ? { ref: raw instanceof PDFRef ? raw : null, stream: value } : null;
-  } catch {
-    return null;
-  }
 }
 
 /** Each glyph's centre on its baseline, in visual page points. */
@@ -150,20 +130,43 @@ function offsets(s: TextShow): { at: number[]; end: number } {
   return { at, end: pen };
 }
 
-/** A glyph a rewritten show draws: its code bytes (hex), text-space offset and advance. */
+/**
+ * A glyph a rewritten show draws: its code bytes (hex), text-space offset and advance. With `font` it is drawn in
+ * that font resource instead of the show's own (a letter the show's font lacks).
+ */
 interface ShowItem {
   hex: string;
   at: number;
   advance: number;
+  font?: string;
+}
+
+/** A name as written in content (#xx for what a name cannot hold as is). */
+const pdfName = (name: string) =>
+  `/${Array.from(new TextEncoder().encode(name), (b) =>
+    b > 0x20 && b < 0x7f && !'#()<>[]{}/%'.includes(String.fromCharCode(b))
+      ? String.fromCharCode(b)
+      : `#${b.toString(16).padStart(2, '0')}`,
+  ).join('')}`;
+
+/** How far the show starts from where its text line starts, along the baseline in text space. */
+function lineOffset(s: TextShow): number {
+  const [a, b, , , e, f] = s.lineMatrix;
+  const n = a * a + b * b;
+  return n ? ((s.textMatrix[4] - e) * a + (s.textMatrix[5] - f) * b) / n : 0;
 }
 
 /**
  * The show drawing `items` in order, each at its offset, then moving on to where the original show ended, so that
- * everything after it stays where it was. A TJ number n moves the pen by -n/1000 × size × Tz.
+ * everything after it stays where it was. A TJ number n moves the pen by -n/1000 × size × Tz. A glyph of another
+ * font is its own show between two parts of the original one: the font is switched back right after it and the
+ * text matrix set again to the line's (Tm sets both matrices, so later Td and T* move from where they did), which
+ * makes what follows independent of that glyph's advance.
  */
 function showText(s: TextShow, items: readonly ShowItem[], end: number): string {
   const unit = -1000 / (s.size * (s.hScale / 100));
-  const out: (string | number)[] = [];
+  const segments: string[] = [];
+  let out: (string | number)[] = [];
   let pen = 0;
   const move = (to: number) => {
     const n = (to - pen) * unit;
@@ -171,19 +174,33 @@ function showText(s: TextShow, items: readonly ShowItem[], end: number): string 
     out.push(n);
     pen = to;
   };
+  const flush = () => {
+    if (out.length)
+      segments.push(`[${out.map((v) => (typeof v === 'string' ? `<${v}>` : num(v))).join(' ')}] TJ`);
+    out = [];
+  };
   for (const item of items) {
     move(item.at);
+    if (item.font) {
+      flush();
+      segments.push(
+        `${pdfName(item.font)} ${num(s.size)} Tf <${item.hex}> Tj ${pdfName(s.font!)} ${num(s.size)} Tf ` +
+          `${s.lineMatrix.map(num).join(' ')} Tm`,
+      );
+      pen = -lineOffset(s);
+      continue;
+    }
     const last = out.length - 1;
     if (last >= 0 && typeof out[last] === 'string') out[last] += item.hex;
     else out.push(item.hex);
     pen = item.at + item.advance;
   }
   move(end);
-  const body = out.map((v) => (typeof v === 'string' ? `<${v}>` : num(v))).join(' ');
+  flush();
   // ' and " also move to the next line (and " sets Tw and Tc): keep that.
   const prefix =
     s.op === "'" ? 'T* ' : s.op === '"' ? `${num(s.wordSpacing)} Tw ${num(s.charSpacing)} Tc T* ` : '';
-  return `\n${prefix}${body ? `[${body}] TJ` : ''}\n`;
+  return `\n${prefix}${segments.join(' ')}\n`;
 }
 
 /** The bytes of glyph k of a show, as hex. */
@@ -219,11 +236,10 @@ function splice(content: Uint8Array, edits: { start: number; end: number; text: 
   return out;
 }
 
-/** The page's content streams (and the array holding them), as references. */
-function contentRefs(page: PDFPage): PDFRef[] {
-  const raw = page.node.get(PDFName.of('Contents'));
+/** The content streams (and the array holding them) a /Contents value refers to. */
+function contentRefs(doc: PDFDocument, raw: PDFObject | undefined): PDFRef[] {
   const refs = raw instanceof PDFRef ? [raw] : [];
-  const value = raw instanceof PDFRef ? page.doc.context.lookup(raw) : raw;
+  const value = raw instanceof PDFRef ? doc.context.lookup(raw) : raw;
   if (value instanceof PDFArray)
     for (const item of value.asArray()) if (item instanceof PDFRef) refs.push(item);
   return refs;
@@ -240,14 +256,264 @@ function decodable(page: PDFPage): boolean {
   }
 }
 
-/** Delete the page's previous content objects from the file when no other page uses them. */
-function dropUnused(doc: PDFDocument, page: PDFPage, old: PDFRef[]) {
-  const used = new Set<PDFRef>();
-  for (const other of doc.getPages()) if (other !== page) for (const ref of contentRefs(other)) used.add(ref);
-  for (const ref of old) {
-    const value = doc.context.lookup(ref);
-    if (!used.has(ref) && (value instanceof PDFStream || value instanceof PDFArray)) doc.context.delete(ref);
+/**
+ * Delete from the file those of `candidates` (a page's previous content, resources and forms) that nothing refers
+ * to any more, so the text they held does not stay in the saved file. Repeated, since one may hold the last
+ * reference to another.
+ */
+function sweep(doc: PDFDocument, candidates: readonly PDFRef[]) {
+  const left = new Set(candidates);
+  for (let again = true; again; ) {
+    again = false;
+    for (const ref of left) {
+      if (referenced(doc, ref, new Set([ref]))) continue;
+      doc.context.delete(ref);
+      left.delete(ref);
+      again = true;
+    }
   }
+}
+
+/**
+ * What a rewritten show draws afterwards: one of its own glyphs (code and user-space origin), or a glyph of another
+ * font (`foreign`: its origin only).
+ */
+type Drawn = Pick<Glyph, 'code' | 'x' | 'y'> & { foreign?: boolean };
+
+/** A show's new operator text and what it must draw afterwards, in order. */
+interface Rewrite {
+  text: string;
+  drawn: readonly Drawn[];
+}
+
+/**
+ * One drawing of a content stream: the page's content, or a form as one chain of `Do` operators draws it. A form
+ * drawn twice is two of these, so that one drawing can change and the other stay.
+ */
+interface StreamNode {
+  key: string;
+  parent: StreamNode | null;
+  /** The name its parent draws it by and the byte range of that `Do` there. */
+  name: string;
+  call: { start: number; end: number };
+  /** Null for the page content. */
+  form: { ref: PDFRef | null; stream: PDFStream } | null;
+  bytes: Uint8Array;
+  /** Where its resource names are looked up: its own resources, else its parent's. */
+  resources: PDFDict | undefined;
+  edits: { start: number; end: number; text: string }[];
+  /** Resources it gains: fonts of glyphs its own fonts lack, and changed forms it draws (by name). */
+  fonts: Map<PDFRef, string>;
+  xobjects: Map<string, PDFRef>;
+}
+
+const dictAt = (dict: PDFDict | undefined, key: string): PDFDict | undefined => {
+  try {
+    return dict?.lookupMaybe(PDFName.of(key), PDFDict);
+  } catch {
+    return undefined;
+  }
+};
+
+const chainKey = (chain: readonly number[]) => chain.join('/');
+
+/**
+ * Rewrites shows of a page where they are: in a NEW page content stream, and for text inside form XObjects (at any
+ * depth, drawn once or several times) in a NEW copy of each form on the way, which only this drawing uses. Shared
+ * streams and resource dictionaries are never changed. The page is then interpreted again and must draw exactly
+ * what the rewrites say, else everything is put back.
+ */
+function rewriter(doc: PDFDocument, page: PDFPage, scan: ReturnType<typeof scanPageText>) {
+  let pageResources: PDFDict | undefined;
+  try {
+    pageResources = page.node.Resources();
+  } catch {
+    pageResources = undefined;
+  }
+  const blank = () => ({ edits: [], fonts: new Map<PDFRef, string>(), xobjects: new Map<string, PDFRef>() });
+  const root: StreamNode = {
+    key: '',
+    parent: null,
+    name: '',
+    call: { start: 0, end: 0 },
+    form: null,
+    bytes: scan.content,
+    resources: pageResources,
+    ...blank(),
+  };
+  const nodes = new Map<string, StreamNode | null>([['', root]]);
+  const nodeOf = (path: readonly string[], chain: readonly number[]): StreamNode | null => {
+    const key = chainKey(chain);
+    if (nodes.has(key)) return nodes.get(key)!;
+    let node: StreamNode | null = null;
+    const parent = path.length === chain.length ? nodeOf(path.slice(0, -1), chain.slice(0, -1)) : null;
+    if (parent) {
+      const name = path[path.length - 1];
+      const start = chain[chain.length - 1];
+      const use = scan.xobjects.find(
+        (x) => x.name === name && x.start === start && chainKey(x.chain) === parent.key,
+      );
+      let form: StreamNode['form'] = null;
+      try {
+        const raw = dictAt(parent.resources, 'XObject')?.get(PDFName.of(name));
+        const value = raw instanceof PDFRef ? doc.context.lookup(raw) : raw;
+        if (value instanceof PDFStream) form = { ref: raw instanceof PDFRef ? raw : null, stream: value };
+      } catch {
+        form = null;
+      }
+      const bytes = form && streamBytes(form.stream);
+      if (use && form && bytes)
+        node = {
+          key,
+          parent,
+          name,
+          call: { start: use.start, end: use.end },
+          form,
+          bytes,
+          resources: dictAt(form.stream.dict, 'Resources') ?? parent.resources,
+          ...blank(),
+        };
+    }
+    nodes.set(key, node);
+    return node;
+  };
+
+  // New resource names never collide with a name the page or its forms already use.
+  const taken = new Set<string>(scan.xobjects.map((x) => x.name));
+  for (const map of scan.fonts.values()) for (const name of map.keys()) taken.add(name);
+  for (const s of scan.shows) if (s.font) taken.add(s.font);
+  let counter = 0;
+  const fresh = (prefix: string) => {
+    let name: string;
+    do name = `${prefix}${++counter}`;
+    while (taken.has(name));
+    taken.add(name);
+    return name;
+  };
+  const foreign = new Set<string>();
+
+  /** The resource name of a font a show's stream gains (for a glyph its own font lacks), or null. */
+  const fontName = (s: TextShow, ref: PDFRef): string | null => {
+    const node = nodeOf(s.path, s.chain);
+    if (!node) return null;
+    let name = node.fonts.get(ref);
+    if (!name) {
+      node.fonts.set(ref, (name = fresh('NvF')));
+      foreign.add(name);
+    }
+    return name;
+  };
+
+  /** A copy of `base` with the fonts and forms a stream gained (the dictionaries it changes are copied too). */
+  const resourcesWith = (base: PDFDict | undefined, node: StreamNode): PDFDict => {
+    const out = base ? base.clone(doc.context) : doc.context.obj({});
+    const groups: [string, [string, PDFRef][]][] = [
+      ['Font', [...node.fonts].map(([ref, name]) => [name, ref])],
+      ['XObject', [...node.xobjects]],
+    ];
+    for (const [group, entries] of groups) {
+      if (!entries.length) continue;
+      const dict = dictAt(out, group)?.clone(doc.context) ?? doc.context.obj({});
+      for (const [name, ref] of entries) dict.set(PDFName.of(name), ref);
+      out.set(PDFName.of(group), dict);
+    }
+    return out;
+  };
+
+  const apply = (rewrites: ReadonlyMap<TextShow, Rewrite>): boolean => {
+    const expected: Drawn[] = [];
+    for (const s of scan.shows) {
+      const r = rewrites.get(s);
+      expected.push(...(r ? r.drawn : (s.glyphs ?? [])));
+      if (!r) continue;
+      const node = nodeOf(s.path, s.chain);
+      if (!node) return false;
+      node.edits.push({ start: s.start, end: s.end, text: r.text });
+    }
+
+    const created: PDFRef[] = [];
+    const old = page.node.get(PDFName.of('Contents'));
+    const oldResources = page.node.get(PDFName.of('Resources'));
+    const stale: PDFRef[] = [];
+    let ok = true;
+    try {
+      // Deepest first: a changed form becomes a copy, and what draws it then draws the copy.
+      const forms = [...nodes.values()]
+        .filter((n): n is StreamNode => !!n && !!n.form)
+        .sort((a, b) => b.key.split('/').length - a.key.split('/').length);
+      for (const n of forms) {
+        if (!n.edits.length && !n.fonts.size && !n.xobjects.size) continue;
+        const copy = doc.context.flateStream(splice(n.bytes, n.edits));
+        for (const [k, v] of n.form!.stream.dict.entries())
+          if (!['Length', 'Filter', 'DecodeParms'].includes(k.decodeText())) copy.dict.set(k, v);
+        if (n.fonts.size || n.xobjects.size)
+          copy.dict.set(PDFName.of('Resources'), resourcesWith(n.resources, n));
+        const ref = doc.context.register(copy);
+        created.push(ref);
+        const parent = n.parent!;
+        const uses = scan.xobjects.filter((x) => x.name === n.name && chainKey(x.chain) === parent.key);
+        if (uses.length === 1) {
+          // The only drawing of it there: the same name now means the copy.
+          parent.xobjects.set(n.name, ref);
+          if (n.form!.ref) stale.push(n.form!.ref);
+        } else {
+          // Drawn several times: this drawing alone goes to the copy, under a new name.
+          const name = fresh('NvX');
+          parent.xobjects.set(name, ref);
+          parent.edits.push({ start: n.call.start, end: n.call.end, text: `${pdfName(name)} Do` });
+        }
+      }
+      if (root.edits.length) {
+        const content = doc.context.register(doc.context.flateStream(splice(scan.content, root.edits)));
+        created.push(content);
+        page.node.set(PDFName.of('Contents'), content);
+      }
+      if (root.fonts.size || root.xobjects.size)
+        page.node.set(PDFName.of('Resources'), resourcesWith(root.resources, root));
+    } catch {
+      ok = false;
+    }
+
+    let same = false;
+    try {
+      const after = ok ? scanPageText(page) : null;
+      const now: Drawn[] = [];
+      for (const s of after?.shows ?? [])
+        if (s.font && foreign.has(s.font))
+          now.push({ code: -1, x: s.origin[0], y: s.origin[1], foreign: true });
+        else now.push(...(s.glyphs ?? []));
+      same =
+        !!after &&
+        !after.truncated &&
+        now.length === expected.length &&
+        now.every(
+          (g, i) =>
+            !!g.foreign === !!expected[i].foreign &&
+            (g.foreign || g.code === expected[i].code) &&
+            Math.abs(g.x - expected[i].x) < 0.01 &&
+            Math.abs(g.y - expected[i].y) < 0.01,
+        );
+    } catch {
+      same = false;
+    }
+    if (!same) {
+      if (old) page.node.set(PDFName.of('Contents'), old);
+      else page.node.delete(PDFName.of('Contents'));
+      if (oldResources) page.node.set(PDFName.of('Resources'), oldResources);
+      else page.node.delete(PDFName.of('Resources'));
+      for (const ref of created) doc.context.delete(ref);
+      return false;
+    }
+    // What the page no longer uses leaves the file when nothing else uses it (its text would stay in the file).
+    const gone = [...stale];
+    if (root.edits.length) gone.push(...contentRefs(doc, old));
+    if (oldResources instanceof PDFRef && oldResources !== page.node.get(PDFName.of('Resources')))
+      gone.push(oldResources);
+    sweep(doc, gone);
+    return true;
+  };
+
+  return { apply, fontName };
 }
 
 /**
@@ -267,16 +533,11 @@ export function removeText(
   if (scan.truncated || scan.xobjects.some((x) => x.kind === 'form' && !x.expanded)) return all(KEPT.page);
 
   const box = visualBox(page);
-  const uses = formUses(scan);
   const reasons: (string | null)[] = targets.map(() => null);
   const found = targets.map(() => false);
   const hits = new Map<TextShow, number[]>();
   for (const s of scan.shows) {
-    const issue = showIssue(
-      s,
-      s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined,
-      s.path.length ? (uses.get(s.path[0]) ?? 0) : 0,
-    );
+    const issue = showIssue(s, s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined);
     const points = s.glyphs ? glyphCentres(s, box) : [toVisualTopLeft(box, s.origin[0], s.origin[1])];
     const at = points.map((p) => targets.findIndex((t) => onTarget(t, p.x, p.y)));
     for (const i of at) {
@@ -295,101 +556,10 @@ export function removeText(
     const at = hits.get(s);
     const gone = (k: number) => !!at && at[k] >= 0 && reasons[at[k]] === null;
     if (at && s.glyphs!.some((_, k) => gone(k)))
-      rewrites.set(s, { text: rewriteShow(s, gone), glyphs: s.glyphs!.filter((_, k) => !gone(k)) });
+      rewrites.set(s, { text: rewriteShow(s, gone), drawn: s.glyphs!.filter((_, k) => !gone(k)) });
   }
   if (!rewrites.size) return reasons;
-  return applyRewrites(doc, page, scan, rewrites) ? reasons : reasons.map((r) => r ?? KEPT.check);
-}
-
-/** A show's new operator text and the glyphs it must draw afterwards (code and user-space origin). */
-interface Rewrite {
-  text: string;
-  glyphs: readonly Pick<Glyph, 'code' | 'x' | 'y'>[];
-}
-
-/**
- * Write the rewritten shows into a NEW page content stream (or a new copy of a form the page draws once), then
- * interpret the page again: every glyph must be exactly what the rewrites say, in order, else the page is restored.
- */
-function applyRewrites(
-  doc: PDFDocument,
-  page: PDFPage,
-  scan: ReturnType<typeof scanPageText>,
-  rewrites: ReadonlyMap<TextShow, Rewrite>,
-): boolean {
-  // Edits per stream: '' for the page content, else the name of a form the page draws once.
-  const edits = new Map<string, { start: number; end: number; text: string }[]>();
-  const expected: Pick<Glyph, 'code' | 'x' | 'y'>[] = [];
-  for (const s of scan.shows) {
-    const r = rewrites.get(s);
-    expected.push(...(r ? r.glyphs : (s.glyphs ?? [])));
-    if (!r) continue;
-    const key = s.path[0] ?? '';
-    if (!edits.has(key)) edits.set(key, []);
-    edits.get(key)!.push({ start: s.start, end: s.end, text: r.text });
-  }
-
-  const created: PDFRef[] = [];
-  const old = page.node.get(PDFName.of('Contents'));
-  const oldResources = page.node.get(PDFName.of('Resources'));
-  const oldRefs = contentRefs(page);
-  const oldForms: PDFRef[] = [];
-  let ok = true;
-  for (const [key, list] of edits) {
-    if (!key) {
-      const fresh = doc.context.register(doc.context.flateStream(splice(scan.content, list)));
-      created.push(fresh);
-      page.node.set(PDFName.of('Contents'), fresh);
-      continue;
-    }
-    // A copy of the form without the glyphs; only this page's resources (copied too) point to it.
-    const form = pageForm(page, key);
-    const bytes = form && streamBytes(form.stream);
-    const resources = page.node.Resources()?.clone(doc.context);
-    const xobjects = resources?.lookupMaybe(PDFName.of('XObject'), PDFDict)?.clone(doc.context);
-    if (!form || !bytes || !resources || !xobjects) {
-      ok = false;
-      break;
-    }
-    const copy = doc.context.flateStream(splice(bytes, list));
-    for (const [k, v] of form.stream.dict.entries())
-      if (!['Length', 'Filter', 'DecodeParms'].includes(k.decodeText())) copy.dict.set(k, v);
-    const ref = doc.context.register(copy);
-    created.push(ref);
-    if (form.ref) oldForms.push(form.ref);
-    xobjects.set(PDFName.of(key), ref);
-    resources.set(PDFName.of('XObject'), xobjects);
-    page.node.set(PDFName.of('Resources'), resources);
-  }
-  let same = false;
-  try {
-    const after = ok ? scanPageText(page) : null;
-    const now = after ? after.shows.flatMap((s) => s.glyphs ?? []) : [];
-    same =
-      !!after &&
-      !after.truncated &&
-      now.length === expected.length &&
-      now.every(
-        (g, i) =>
-          g.code === expected[i].code &&
-          Math.abs(g.x - expected[i].x) < 0.01 &&
-          Math.abs(g.y - expected[i].y) < 0.01,
-      );
-  } catch {
-    same = false;
-  }
-  if (!same) {
-    if (old) page.node.set(PDFName.of('Contents'), old);
-    else page.node.delete(PDFName.of('Contents'));
-    if (oldResources) page.node.set(PDFName.of('Resources'), oldResources);
-    else page.node.delete(PDFName.of('Resources'));
-    for (const ref of created) doc.context.delete(ref);
-    return false;
-  }
-  if (edits.has('')) dropUnused(doc, page, oldRefs);
-  // The original form leaves the file when nothing else draws it (its text would stay in the file).
-  for (const ref of oldForms) if (!referenced(doc, ref, new Set([ref]))) doc.context.delete(ref);
-  return true;
+  return rewriter(doc, page, scan).apply(rewrites) ? reasons : reasons.map((r) => r ?? KEPT.check);
 }
 
 /** An original glyph of a line: where it starts (visual page points) and its code. */
@@ -399,9 +569,19 @@ interface LineGlyphRef {
 }
 
 /**
+ * A new glyph of a line: a code of the font of the show it joins, or (`foreign`) a glyph of another font of the
+ * file, for a letter the show's font lacks: that font and the glyph's bytes as hex. Nothing else of the show changes.
+ */
+export interface AddedGlyph {
+  x: number;
+  code: number;
+  foreign?: { ref: PDFRef; hex: string };
+}
+
+/**
  * One changed line of a local edit, for in-place substitution: the original glyphs that go, those that move along
- * the baseline (visual points), and the new glyphs, each a code of the font of the original glyph `anchor`, written
- * in that glyph's show right before it (or after it with `after`) at visual x.
+ * the baseline (visual points), and the new glyphs, written in the show of the original glyph `anchor` right before
+ * it (or after it with `after`) at visual x.
  */
 export interface Substitution {
   /** Rotated text: positions are in the text's upright frame, turned by `deg` about (cx, cy) on the page. */
@@ -410,7 +590,7 @@ export interface Substitution {
   size: number;
   remove: LineGlyphRef[];
   move: (LineGlyphRef & { dx: number })[];
-  add: LineGlyphRef[];
+  add: AddedGlyph[];
   anchor: LineGlyphRef & { after: boolean };
 }
 
@@ -429,8 +609,8 @@ export function substituteText(doc: PDFDocument, page: PDFPage, lines: readonly 
   }
   if (scan.truncated || scan.xobjects.some((x) => x.kind === 'form' && !x.expanded)) return false;
   const box = visualBox(page);
-  const uses = formUses(scan);
   const descriptor = (s: TextShow) => (s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined);
+  const streams = rewriter(doc, page, scan);
 
   // Where each glyph of the page starts, visually, and in a line's frame (upright for rotated text).
   const starts = scan.shows.map((s) => (s.glyphs ?? []).map((g) => toVisualTopLeft(box, g.x, g.y)));
@@ -454,7 +634,7 @@ export function substituteText(doc: PDFDocument, page: PDFPage, lines: readonly 
   type Plan = {
     gone: Set<number>;
     moved: Map<number, number>;
-    added: { before: number; after: boolean; x: number; code: number; ax: number }[];
+    added: (AddedGlyph & { before: number; after: boolean; ax: number })[];
     frame?: Substitution['frame'];
   };
   const plans = new Map<TextShow, Plan>();
@@ -480,15 +660,14 @@ export function substituteText(doc: PDFDocument, page: PDFPage, lines: readonly 
       if (!hit) return false;
       const p = plan(hit[0]);
       p.frame = l.frame;
-      for (const a of l.add)
-        p.added.push({ before: hit[1], after: l.anchor.after, x: a.x, code: a.code, ax: l.anchor.x });
+      for (const a of l.add) p.added.push({ ...a, before: hit[1], after: l.anchor.after, ax: l.anchor.x });
     }
   }
 
   const rewrites = new Map<TextShow, Rewrite>();
   for (const [s, p] of plans) {
     const d = descriptor(s);
-    if (showIssue(s, d, s.path.length ? (uses.get(s.path[0]) ?? 0) : 0) || !d) return false;
+    if (showIssue(s, d) || !d) return false;
     // The baseline must run left to right in the line's frame: a text-space unit along it is `len` points.
     const m = mul(s.textMatrix, s.ctm);
     const u0 = toVisualTopLeft(box, m[4], m[5]);
@@ -504,17 +683,25 @@ export function substituteText(doc: PDFDocument, page: PDFPage, lines: readonly 
       y: offset * m[1] + s.rise * m[3] + m[5],
     });
     const items: ShowItem[] = [];
-    const glyphs: Pick<Glyph, 'code' | 'x' | 'y'>[] = [];
+    const drawn: Drawn[] = [];
+    let failed = false;
     const insert = (k: number, after: boolean) => {
       for (const a of p.added.filter((n) => n.before === k && n.after === after)) {
         const offset = at[k] + (a.x - a.ax) / len;
+        if (a.foreign) {
+          const font = streams.fontName(s, a.foreign.ref);
+          if (font) items.push({ hex: a.foreign.hex, at: offset, advance: 0, font });
+          else failed = true;
+          drawn.push({ code: -1, ...position(offset), foreign: true });
+          continue;
+        }
         const advance =
           (glyphWidth(d, a.code) * s.size +
             s.charSpacing +
             (d.bytesPerCode === 1 && a.code === 32 ? s.wordSpacing : 0)) *
           th;
         items.push({ hex: a.code.toString(16).padStart(d.bytesPerCode * 2, '0'), at: offset, advance });
-        glyphs.push({ code: a.code, ...position(offset) });
+        drawn.push({ code: a.code, ...position(offset) });
       }
     };
     s.glyphs!.forEach((g, k) => {
@@ -523,11 +710,12 @@ export function substituteText(doc: PDFDocument, page: PDFPage, lines: readonly 
         const dx = p.moved.get(k);
         const offset = dx === undefined ? at[k] : at[k] + dx / len;
         items.push({ hex: glyphHex(s, k), at: offset, advance: g.advance });
-        glyphs.push(dx === undefined ? g : { code: g.code, ...position(offset) });
+        drawn.push(dx === undefined ? g : { code: g.code, ...position(offset) });
       }
       insert(k, true);
     });
-    rewrites.set(s, { text: showText(s, items, end), glyphs });
+    if (failed) return false;
+    rewrites.set(s, { text: showText(s, items, end), drawn });
   }
-  return applyRewrites(doc, page, scan, rewrites);
+  return streams.apply(rewrites);
 }

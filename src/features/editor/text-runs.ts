@@ -2,6 +2,7 @@ import type { PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { TextItem, TextStyle } from 'pdfjs-dist/types/src/display/api';
 import {
   SPACE_GAP,
+  type PdfFontRef,
   type RemovalTarget,
   type SourceGlyph,
   type TextFill,
@@ -133,7 +134,13 @@ export async function textRunsFromPage(
   );
   return toParagraphs(segments, blanks)
     .filter((p) => p.text && p.w > 0)
-    .map((p) => {
+    .map((found) => {
+      // Other subsets of the paragraph's typeface on the page count as its own fonts: a letter its subset lacks
+      // is written with the same font's glyph from there (font status, preview and export all go by otherFonts).
+      const more = (scan && found.pdfFont ? siblingFonts(scan, found.pdfFont.descriptorId) : [])
+        .filter((id) => !found.otherFonts?.some((f) => f.descriptorId === id))
+        .map((id) => siblingRef(scan!, id, faces));
+      const p = more.length ? { ...found, otherFonts: [...(found.otherFonts ?? []), ...more] } : found;
       const removal = removalOf(p, scan);
       const glyphLines =
         scan && removal.method === 'content' ? glyphLinesOf(p, glyphs, scan, faces) : undefined;
@@ -234,21 +241,26 @@ function glyphLinesOf(
       face: faces.get(s.font!),
     };
     const bold = (d.weight ?? 400) >= 600;
-    return (
-      fonts.push({
-        ref,
-        size: s.size,
-        hScale: s.hScale,
-        bold,
-        italic: !!d.italic,
-        name: d.baseFont.raw,
-        ...(paint ? { paint } : {}),
-        ...(s.rise ? { rise: s.rise } : {}),
-        // The show's own Tc and Tw (Tw only moves a one-byte space): a new letter's advance (local-edit.ts).
-        ...(s.charSpacing ? { tc: s.charSpacing } : {}),
-        ...(d.bytesPerCode === 1 && s.wordSpacing ? { tw: s.wordSpacing } : {}),
-      }) - 1
+    const entry: TextSource['fonts'][number] = {
+      ref,
+      size: s.size,
+      hScale: s.hScale,
+      bold,
+      italic: !!d.italic,
+      name: d.baseFont.raw,
+      ...(paint ? { paint } : {}),
+      ...(s.rise ? { rise: s.rise } : {}),
+      // The show's own Tc and Tw (Tw only moves a one-byte space): a new letter's advance (local-edit.ts).
+      ...(s.charSpacing ? { tc: s.charSpacing } : {}),
+      ...(d.bytesPerCode === 1 && s.wordSpacing ? { tw: s.wordSpacing } : {}),
+    };
+    const index = fonts.push(entry) - 1;
+    // Other subsets of the same typeface on the page: a letter this one lacks is the SAME font's glyph there.
+    const siblings = siblingFonts(scan, s.font!).map(
+      (id) => fonts.push({ ...entry, ref: siblingRef(scan, id, faces), name: scan.fonts[id].baseFont.raw }) - 1,
     );
+    if (siblings.length) entry.siblings = siblings;
+    return index;
   };
   const lines: { xs: number[]; end: number; glyphs: SourceGlyph[] }[] = [];
   for (const l of p.lines) {
@@ -267,6 +279,48 @@ function glyphLinesOf(
     lines.push({ xs: matched.xs, end: matched.end, glyphs: refs });
   }
   return { lines, fonts };
+}
+
+/** A font of the page as a text refers to it (PdfFontRef), for a sibling subset. */
+function siblingRef(scan: PageScan, id: string, faces: ReadonlyMap<string, string>): PdfFontRef {
+  const d = scan.fonts[id];
+  return {
+    descriptorId: id,
+    resourceName: d.resourceName,
+    objectRef: d.ref,
+    path: [],
+    label: d.baseFont.opaque ? (d.fontFamily ?? d.baseFont.display) : d.baseFont.display,
+    glyphs: glyphsOf(d),
+    face: faces.get(id),
+  };
+}
+
+/** The most other subsets of a typeface a text keeps for letters its own font lacks. */
+const MAX_SIBLINGS = 3;
+
+/**
+ * The page's other fonts in the same typeface and style as font `id` that new letters can be written with: same
+ * family name (a subset tag aside), weight (Light is not Regular) and slant, in an indirect font dictionary. A named family only:
+ * fonts whose names say nothing are never taken for one another.
+ */
+function siblingFonts(scan: PageScan, id: string): string[] {
+  const d = scan.fonts[id];
+  const family = d?.baseFont.opaque ? '' : (d?.baseFont.family ?? '').toLowerCase();
+  if (!family) return [];
+  return Object.keys(scan.fonts)
+    .filter((other) => {
+      const o = scan.fonts[other];
+      return (
+        other !== id &&
+        !!o.ref &&
+        !o.baseFont.opaque &&
+        o.baseFont.family.toLowerCase() === family &&
+        (o.weight ?? 400) === (d.weight ?? 400) &&
+        !!o.italic === !!d.italic &&
+        !!glyphsOf(o)
+      );
+    })
+    .slice(0, MAX_SIBLINGS);
 }
 
 /**

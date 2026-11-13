@@ -1,5 +1,41 @@
 # Handoff — PDF NOVA web
 
+## ⏸ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — PAUSED, NOT DEPLOYED, DO NOT DEPLOY AS IS
+
+Branch `claude/pdf-nova-text-editing-f0d32e` (worktree `.claude/worktrees/pdf-nova-text-editing-f0d32e`, based on
+live `2c20e29`). Stopped by the usage limit in the middle of the work. One WIP commit holds everything below.
+
+**Done in the engine (unit tests + the 61-case precision corpus passed after these changes, 645 of 646; the last
+one, `verify-export.test.ts` "passes the matched and closest fonts", was adjusted afterwards and NOT re-run):**
+- `content-stream.ts`: every show records the chain of `Do` operators that led to it and its text line matrix.
+- `remove-text.ts`: `rewriter` edits text inside form XObjects at any depth and in a form drawn several times (that
+  drawing gets its own copy; the others keep the original). A letter the show's font lacks is drawn in place in
+  another font inside the same text object (font switched back, `Tm` restored), so the line is no longer written
+  again at the end of the page. Old content, resources and forms nothing uses any more are deleted (`sweep`).
+- `local-edit.ts`: a line keeps the edge it is aligned on (`TextSource.anchor`: start / end / center, mirrored gap
+  absorption); **Layout Lock**: a line too wide is laid out in place and reports `overflow` (never re-wrapped);
+  `layoutMode: 'reflow'` gives the paragraph layout; sibling subsets of the same typeface give missing letters.
+- `edit.ts`: substitutions move text before the change too, add foreign glyphs, return `levels` (1 in place, 2
+  look-alike letter or rewritten line, 3 paragraph laid out again, 5 covered); a page edited only in place gets no
+  wrapper streams.
+- `text-runs.ts` / `lift.ts`: same family + same weight + same slant fonts of the page are `otherFonts` and
+  `TextSource.fonts[].siblings`; `lineAnchor` (strict 0.75 pt evidence), `limitLeft`, single lines take the
+  alignment the page shows.
+
+**When the owner says proceed (in this order):**
+1. `npx vitest run src/features/editor src/lib/pdf --maxWorkers=2` must be all green, then typecheck, lint, knip.
+2. **UI is missing and blocks any deploy:** Inspector needs the Keep layout / Reflow switch (`layoutMode`) and the
+   overflow notice (`layoutOverflow`), in 6 languages; until then text growing past its line overflows with no
+   message. e2e specs that expect the automatic re-wrap must choose Reflow first; single lines may now be lifted
+   with `align` right or center (check `editor-*.spec.ts`).
+3. Corpus to 100+ cases (`tests/fixtures/precision/corpus.ts`): right-aligned amount that grows, centred title,
+   form drawn twice, nested form, missing letter under a watermark / in a tagged PDF (must stay in place),
+   sibling subset, overflow in Lock mode, repeated edits, encrypted and damaged files. The reference builder
+   (`editedLine`) needs the anchor policy.
+4. Planned, not started: digits and Latin edited in place inside Arabic lines (visual order through bidi-js);
+   a second renderer (PDFium WASM, dev only) and a qpdf structure check in the harness; performance numbers;
+   update `docs/EDIT_PDF_PRECISION.md`; production build + e2e; only then deploy.
+
 ## ▶ 2026-11-11 (Paris): 5 TEXT-EDITING GUIDES × 6 LANGUAGES + /edit-pdf VIDEO BLOCK — LIVE (`fce4baf`, tag `deploy-20261111-200449`)
 
 Owner rule "editing text only" → more than one page about editing PDF text (brief from the growth session):

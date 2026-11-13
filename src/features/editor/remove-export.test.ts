@@ -257,11 +257,15 @@ describe('S26: removing the original text of a replaced paragraph', () => {
     expect(text).toContain('Visible body text');
   });
 
-  it('covers text of a form the page draws twice, and keeps a form other pages draw', async () => {
+  it('rewrites one drawing of a form the page draws twice, and keeps a form other pages draw', async () => {
     const twice = await formPdf(['q /X1 Do Q q 1 0 0 1 0 -100 cm /X1 Do Q']);
-    const { pdf, edited } = await removeCase(twice, 'Form text', 'Changed');
-    expect(edited.removal).toMatchObject({ method: 'cover', reason: KEPT.form });
-    expect(await pageText(pdf, 0)).toContain('Form text');
+    const { pdf, kept, edited } = await removeCase(twice, 'Form text', 'Changed');
+    expect(edited.removal?.method).toBe('content');
+    expect(kept).toEqual([]);
+    // The edited drawing gets its own copy of the form; the other drawing still shows the original.
+    const text = await pageText(pdf, 0);
+    expect(text).toContain('Changed');
+    expect(text.split('Form text').length - 1).toBe(1);
 
     const shared = await formPdf(['q /X1 Do Q', 'q /X1 Do Q']);
     const result = await removeCase(shared, 'Form text', 'Changed');

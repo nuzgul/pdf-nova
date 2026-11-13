@@ -161,7 +161,8 @@ describe('verifyTextExport on exported fixture edits', () => {
       if (Object.hasOwn(text.pdfFont!.glyphs!, 'Z') || seen.has(text.sourceFont!)) continue;
       seen.add(text.sourceFont!);
       const edited = normalizeObject({ ...text, text: `Z${text.text}` }) as TextObject;
-      expect(edited.fontStatus).not.toBe('exact');
+      // Another subset of the same typeface on the page has the letter: the PDF's own font, tested in exact-export.
+      if (edited.fontStatus === 'exact') continue;
       const out = await applyEdits(fixture.bytes, [cover, edited]);
       const report = await verify(out, fixture.bytes, [edited]);
       expect(report.problems, text.sourceFont).toEqual([]);

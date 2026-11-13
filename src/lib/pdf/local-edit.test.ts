@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TextObject } from './editor-model';
-import { alignGlyphs, localLayout, styleKey } from './local-edit';
+import { alignGlyphs, layoutOverflow, localLayout, styleKey } from './local-edit';
 
 const g = (ch: string, x: number, w = 5) => ({ ch, x, end: x + w });
 
@@ -63,7 +63,9 @@ describe('localLayout', () => {
 
   it('keeps every glyph before the change; the rest of the line keeps its glyphs, moved by the change in width', () => {
     const l = localLayout(o('N Facture: 0199 DATE : 12'), advance)!;
-    expect(l.edits).toEqual([{ line: 0, from: 14, replaced: 15, added: 1, to: 15, cut: { x: 91, end: 98 } }]);
+    expect(l.edits).toEqual([
+      { line: 0, start: 14, from: 14, replaced: 15, added: 1, to: 15, cut: { x: 91, end: 98 } },
+    ]);
     expect(l.lines[0].xs).toEqual(lines[0].xs);
     // Kept characters are their original glyphs; the new "9" is the paragraph's own "9" glyph (from "0198").
     expect(l.lines[0].glyphs.slice(0, 14)).toEqual(lines[0].glyphs.slice(0, 14));
@@ -100,8 +102,50 @@ describe('localLayout', () => {
     expect(localLayout(o('N Facture: 0199 DATE : 12', { x: 5 }), advance)).toBeNull();
     expect(localLayout(o('N Facture: 0199 DATE : 12', { size: 13 }), advance)).toBeNull();
     expect(localLayout(o('N Facture: 0199\nDATE : 12'), advance)).toBeNull();
-    // Growing past the next text on its rows (limit 200): the paragraph re-wraps instead.
-    expect(localLayout(o(`N Facture: 0198${'-'.repeat(15)} DATE : 12`), advance)).toBeNull();
-    expect(localLayout(o(`N Facture: 0198${'-'.repeat(14)} DATE : 12`), advance)).not.toBeNull();
+    // Reflow mode: the paragraph is always laid out again.
+    expect(localLayout(o('N Facture: 0199 DATE : 12', { layoutMode: 'reflow' }), advance)).toBeNull();
+  });
+
+  it('Layout Lock: a line growing past its room stays in place and reports by how much', () => {
+    // The next text on its rows is at 200 (limit): 15 dashes end at 203, 14 at 196.
+    const over = localLayout(o(`N Facture: 0198${'-'.repeat(15)} DATE : 12`), advance)!;
+    expect(over.edits[0].overflow).toBeCloseTo(3);
+    expect(layoutOverflow(over)).toBeCloseTo(3);
+    expect(over.lines[0].text).toBe(`N Facture: 0198${'-'.repeat(15)}`);
+    const fits = localLayout(o(`N Facture: 0198${'-'.repeat(14)} DATE : 12`), advance)!;
+    expect(fits.edits[0].overflow).toBeUndefined();
+    expect(layoutOverflow(fits)).toBe(0);
+  });
+
+  it('a right-aligned line keeps its right edge: the text before the change gives way', () => {
+    const right = (text: string) => {
+      const base = o(text);
+      return { ...base, source: { ...base.source!, anchor: 'end' as const, limitLeft: -20 } };
+    };
+    // "0198" → "01198" (one more 7 pt digit): "98" stays, and the 3 pt gap before the number cannot take 7 pt, so
+    // all the text before the new digit moves left.
+    const l = localLayout(right('N Facture: 01198 DATE : 12'), advance)!;
+    const e = l.edits[0];
+    expect([e.start, e.from, e.replaced, e.added, e.to]).toEqual([0, 13, 13, 1, 13]);
+    expect(l.lines[0].xs[0]).toBe(lines[0].xs[0] - 7);
+    expect(l.lines[0].xs.at(-1)).toBe(lines[0].xs.at(-1));
+    // A change the gap can take (1 of 3 pt): only the start of the edited word moves.
+    const narrow = localLayout(right('N Facture: 0W98 DATE : 12'), (ch) => (ch === 'W' ? 8 : 7))!;
+    expect(narrow.edits[0].start).toBe(11);
+    expect(narrow.lines[0].xs[11]).toBe(lines[0].xs[11] - 1);
+    expect(narrow.lines[0].xs[10]).toBe(lines[0].xs[10]);
+    expect(narrow.lines[0].xs.slice(13)).toEqual(lines[0].xs.slice(13));
+    // Past the room on the left: reported.
+    expect(
+      layoutOverflow(localLayout(right(`N Facture: ${'0'.repeat(9)}0198 DATE : 12`), advance)!),
+    ).toBeCloseTo(43);
+  });
+
+  it('a centred line keeps its centre: both sides give way by half the change', () => {
+    const base = o('N Facture: 01198 DATE : 12');
+    const l = localLayout({ ...base, source: { ...base.source!, anchor: 'center', limitLeft: -50 } }, advance)!;
+    expect(l.lines[0].xs[0]).toBe(lines[0].xs[0] - 3.5);
+    expect(l.lines[0].xs.at(-1)).toBe(lines[0].xs.at(-1)! + 3.5);
+    expect([l.edits[0].start, l.edits[0].to]).toEqual([0, lines[0].text.length]);
   });
 });

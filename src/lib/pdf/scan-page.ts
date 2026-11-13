@@ -10,7 +10,7 @@ import { PDFDict, PDFDocument, PDFName, PDFRef, PDFStream, type PDFObject } from
 import { mul, type Fill, type Matrix } from './content-stream';
 import { toVisualTopLeft, visualBox, type VisualBox } from './geometry';
 import { PdfOpError } from './ops';
-import { formUses, showIssue } from './remove-text';
+import { showIssue } from './remove-text';
 import {
   pathKey,
   readFontDescriptor,
@@ -109,7 +109,6 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
       byName.set(name, id);
     }
   }
-  const uses = formUses(scan);
   let budget = MAX_POINTS;
   const decoders = new Map<PdfFontDescriptor, Map<number, string>>();
   const decoder = (d: PdfFontDescriptor) => {
@@ -166,11 +165,7 @@ export function scanPage(doc: PDFDocument, pageIndex: number): PageScan {
       hScale: sy > 0 ? Math.round((s.hScale * sx * 1e4) / sy) / 1e4 : s.hScale, // rounding keeps 100 exact
       rise: s.rise * sy,
       renderMode: s.renderMode,
-      removeIssue: showIssue(
-        s,
-        s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined,
-        s.path.length ? (uses.get(s.path[0]) ?? 0) : 0,
-      ),
+      removeIssue: showIssue(s, s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined),
     };
   });
   return { page: pageIndex, box, shows, fonts, truncated: scan.truncated };

@@ -491,6 +491,11 @@ export interface TextShow {
   end: number;
   /** Form XObject names from the page down; [] = page content. */
   path: string[];
+  /**
+   * The `Do` operators that led here, one per name of `path`: the byte offset of each in its own stream. Two
+   * drawings of one form are told apart by it (remove-text.ts rewrites one drawing only).
+   */
+  chain: number[];
   /** Font resource name ("F1"), null before any Tf. */
   font: string | null;
   size: number;
@@ -501,8 +506,9 @@ export interface TextShow {
   leading: number;
   rise: number;
   renderMode: number;
-  /** Tm and CTM when the show starts. */
+  /** Tm and CTM when the show starts, and the text line matrix (what Td, T* and ' move from). */
   textMatrix: Matrix;
+  lineMatrix: Matrix;
   ctm: Matrix;
   /** Text space → user space: [size·Tz, 0, 0, size, 0, rise] × Tm × CTM. Same as pdf.js item.transform. */
   matrix: Matrix;
@@ -527,6 +533,10 @@ export interface TextShow {
 interface XObjectUse {
   name: string;
   path: string[];
+  /** The `Do` operators that led to the stream holding this one (TextShow.chain), and its own byte range there. */
+  chain: number[];
+  start: number;
+  end: number;
   opIndex: number;
   ctm: Matrix;
   kind: 'form' | 'image' | 'unknown';
@@ -630,7 +640,7 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
     return fontCache.get(key) ?? null;
   };
 
-  const run = (bytes: Uint8Array, path: string[]) => {
+  const run = (bytes: Uint8Array, path: string[], chain: number[]) => {
     if (budget.left <= 0) {
       budget.truncated = true;
       return;
@@ -710,6 +720,7 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
         start: record.start,
         end: record.end,
         path,
+        chain,
         font: gs.font,
         size,
         charSpacing: gs.tc,
@@ -719,6 +730,7 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
         rise: gs.ts,
         renderMode: gs.tr,
         textMatrix,
+        lineMatrix: tlm,
         ctm: gs.ctm,
         matrix,
         origin: [matrix[4], matrix[5]],
@@ -917,6 +929,9 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
           const use: XObjectUse = {
             name: name.name,
             path,
+            chain,
+            start: record.start,
+            end: record.end,
             opIndex: record.index,
             ctm: gs.ctm,
             kind: target === 'image' ? 'image' : target ? 'form' : 'unknown',
@@ -929,7 +944,7 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
               target.matrix?.length === 6 && target.matrix.every(Number.isFinite) ? target.matrix : IDENTITY;
             gs = { ...gs, ctm: mul(matrix, gs.ctm) };
             use.expanded = true;
-            run(target.content, [...path, name.name]);
+            run(target.content, [...path, name.name], [...chain, record.start]);
             gs = saved;
           }
           break;
@@ -939,6 +954,6 @@ export function interpretContent(content: Uint8Array, options: InterpretOptions 
     // Shows of an unterminated BT keep etIndex -1.
   };
 
-  run(content, []);
+  run(content, [], []);
   return { shows, xobjects, opCount, truncated: budget.truncated };
 }
