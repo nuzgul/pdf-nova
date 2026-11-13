@@ -205,7 +205,7 @@ corpus with both renderers, export/reopen, right-to-left), `npm run typecheck`, 
 build and `tests/e2e/editor*.spec.ts`. A failing corpus case is a defect to explain, never a threshold to loosen;
 a new limitation goes into section 7.
 
-## 11. Scanned pages (level 4, live since 2026-11-13: `38ffbe9`, tag `deploy-20261113-145002`)
+## 11. Scanned pages (level 4, live since 2026-11-13: now `3bdbfd7`, tag `deploy-20261113-184151`)
 
 Owner request: a scanned page must be editable and the new text must keep the scan's look (colour, faded and
 pixelated ink, font family, weight). A scan is a picture, so nothing here touches text operators.
@@ -251,8 +251,8 @@ pixelated ink, font family, weight). A scan is a picture, so nothing here touche
   and one short line missed). Time on this PC: the 9-line half page, 2–2.5 s of OCR and under 1 s of matching; a
   full A4 page of 37 lines, 6 s of OCR and 6 s of matching before the matching was made cheaper (not timed again
   on an idle machine afterwards).
-- **Live check**: the two `editor-scan` tests and 11 other editor tests passed against https://pdf-nova.com itself
-  after the deploy.
+- **Live check**: after each deploy the `editor-scan` tests and 11 other editor tests passed against
+  https://pdf-nova.com itself (14 after the second), and the owner's edit was redone on his scan in his Chrome.
 - **The owner's real scan** (2026-11-13, a 5-page French notice, 300 dpi, Calibri, with a hidden OCR layer): the
   first live version redrew "N°174/2025" (thin italic) bold and upright in a greyer ink, and the date in Arimo.
   Causes: one decision mixed family and weight; ink that runs fatter than the clean face read as bold; the size

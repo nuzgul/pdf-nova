@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — LIVE (`38ffbe9`, tag `deploy-20261113-145002`)
+## ▶ 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — LIVE (`3bdbfd7`, tag `deploy-20261113-184151`)
 
 Owner request (full text in `docs/history/owner-requests.md`): a scanned page must be editable, new text keeping the
 scan's look (colour, faded / pixelated ink, font family, weight). Worktree `.claude/worktrees/scan-text-editing`,
@@ -40,7 +40,7 @@ Live (2026-11-13 ~15:00 UTC, owner "Yes, deploy"): the branch was pushed as the 
 `pdf-nova-app:before-scan-editing-20261113-145002`. The main checkout's local live branch is behind origin until its
 next `git pull --ff-only`.
 
-**Round 2, the owner's own scan (same day) — COMMITTED ON `claude/scan-text-editing`, NOT DEPLOYED YET.** The
+**Round 2, the owner's own scan (same day) — LIVE (`3bdbfd7`, tag `deploy-20261113-184151`).** The
 owner tried the live version on "avis tunisie clearing.pdf" (5 pages, 300 dpi, Calibri) and reported that
 "N°174/2025" → "N°174/2026" changed colour and weight; checked in his Chrome on the live site (test edit undone,
 tab closed). On that page the first version made the thin italic line bold and upright in a greyer ink, and drew the
@@ -60,8 +60,17 @@ date in Arimo. Changes (`scan-look.ts`, `scan-text.ts`; report section 11, "The 
   `editor-facture` test, both on ordinary text pages, passed on retry). Not run: mobile e2e, non-editor specs.
   The scan file itself is the owner's document: it was only used from the session's temporary folder, never committed.
 
-**When the owner says deploy**: push `claude/scan-text-editing` as the live branch (fast-forward),
-`bash scripts/deploy.sh scan-editing-2`, then the scan tests against the live site and one edit on his scan in Chrome.
+Live (2026-11-13 ~18:50 UTC, owner "Deploy"): pushed as the live branch, `bash scripts/deploy.sh scan-editing-2` →
+/api/health revision 3bdbfd7, its own smoke checks 200, IndexNow 200. Then 14 editor tests against
+https://pdf-nova.com itself (temporary config, visits not counted): `editor-scan` 3, `editor-notices` 2,
+`editor-layout` 2, `editor-paragraphs` 7: 14 passed. In the owner's Chrome, on his scan: "N°174/2025" is read as
+Carlito regular italic in the scan's teal with the extra lean, and "N°174/2026" comes out like the line it replaces
+(my test edit undone; his own edit of the date left as it was). Rollback image
+`pdf-nova-app:before-scan-editing-2-20261113-184151`.
+
+**Next (owner)**: keep trying real scans (other fonts, phone photos, Arabic) and say what looks off. Known limits:
+drawn edges are smoother than a scan's rough ones; a lone accented letter after bold text can be taken for bold;
+four font families.
 
 ## ▶ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — LIVE (`24ec628`, tag `deploy-20261113-095650`)
 
