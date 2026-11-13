@@ -1,5 +1,71 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-13 (Paris): OWNER PLAN "FIX DISCOVERY, CANNOT COST MONEY, THEN STOP" — provider guard LIVE (`bd9661c`, not tagged yet: deploy.sh warm-up was still running)
+
+Request in full: `docs/history/owner-requests.md` (2026-11-13). **No new work until the decision run of 2026-11-25**
+(task `pdfnova-decision-2026-11-25`, 10:00, writes `docs/DECISION_2026-11-25.md`). Result per item:
+1. **Bing Webmaster Tools: done.** Signed in with Google (hanoonlabs@gmail.com, the Search Console owner), site imported
+   from Search Console (bing.com got read-only Search Console access), `https://pdf-nova.com/sitemap.xml` "Success",
+   588 URLs discovered. Bing says data takes up to 48 h. https://www.bing.com/webmasters/home
+2. **Search Console.** Sitemap: "Opération effectuée", last read 9 Nov, 564 pages. URL inspection: `/` is on Google;
+   /edit-pdf (en, es), the /fr /es /de /it /ar home pages and merge/compress/pdf-to-word/split/sign/pdf-to-jpg are
+   "Explorée, actuellement non indexée". The first request was answered "Quota dépassé" (11 requests on 12 Nov), so
+   **0 requests on 13 Nov at night**; the 11 URLs are first in `docs/seo/indexing-requests.md` for the daily task.
+3. **Directories: 0 submitted.** No directory passed every rule without an account or a bot check. Log and the two
+   candidates left for the owner: `docs/seo/directory-listings.md`.
+4. **Paid providers: a Free request cannot create a bill.** AI was already Pro-only (live check: a visitor's POST to
+   /api/ai and /api/ai/translate → 402 "This tool is part of the PDF NOVA Pro plan."). New: feature
+   `providers.metered` (Pro, Enterprise); CloudConvert is only chosen for it, Free conversions run on the self-hosted
+   converters or get the same 402; `ANONYMOUS_PLAN` is ignored once `STRIPE_SECRET_KEY` is set. Test:
+   `src/services/conversion/index.test.ts`. Live behaviour is unchanged today (Gotenberg only, no CloudConvert key).
+5. **Edit PDF: no gap.** Each of the 6 home pages links to its /edit-pdf 5 times (3 in the navigation, hero "Launch
+   Editor", catalogue); the 6 /edit-pdf pages answer 200 with title, description, self-canonical, `index, follow`.
+6. **Stripe.** Test mode: `billing-webhook.spec` (dummy test keys) 2 passed, `billing-ui.spec` 3 passed, billing unit
+   tests 12 passed. Live, read-only (GET from the app container): 3 prices active and live (Pro 2.99 USD/month,
+   Lifetime 199 USD once, Enterprise 19.99 USD/month, products active), webhook `we_1UXMQOJqFmHGoJ7Wb7KLqoEq` →
+   /api/billing/webhook enabled with 17 events, account charges and payouts enabled, last daily reconcile 12 Nov
+   0 errors; the site has recorded 0 payments, 0 subscriptions, 0 webhook events. **Not done:** a real Stripe-hosted
+   test checkout (card 4242): the server holds live keys only and no test key exists on this PC; the Stripe
+   dashboard in Chrome is signed out.
+7. **Product Hunt.** Signed in; "PDF NOVA · Scheduled on November 19th, 2026 12:01 AM PST" (name 8, tagline 57,
+   description 479 characters, as in the package). It publishes by itself. The first comment could not be read on the
+   edit page (no such field shown there): the eve check of 18 Nov (`pdfnova-producthunt-eve`) covers it.
+8. **Deploy.** Rollback point: tag `rollback-before-provider-guard-20261113` (`2c20e29`) and image
+   `pdf-nova-app:before-provider-guard-20261113-023937`. Tests: typecheck, lint, units 1576 passed, knip (the 2 older
+   exports), production build, e2e desktop api.spec + seo.spec 13 passed. Not run: the other e2e specs, mobile.
+   Live (curl, 02:5x UTC): /api/health revision bd9661c; /, 5 language home pages, 6 /edit-pdf, /tools, /pricing,
+   /word-to-pdf, /pdf-to-pdfa, /merge-pdf, /blog, /sitemap.xml (588 URLs), /robots.txt all 200; /word-to-pdf still
+   `index, follow`.
+9. **Decision run scheduled:** 2026-11-25 10:00. Rule over the trailing 7 days: Google clicks < 20 AND Stripe checkout
+   starts = 0 AND completed tool runs < 150 → maintenance (daily indexing task off, no new work for 60 days, monthly
+   Search Console check); otherwise continue at 2 hours a week. Numbers come from Search Console and
+   `scripts/decision-metrics.mjs` (first run 13 Nov: 17 completed runs in 7 days — 16 Compress, 1 Edit —, 0 checkout
+   sessions, live).
+
+Decisions made (owner said: take the sensible default):
+- Word/Excel/PowerPoint/HTML → PDF and PDF/A stay Free: they run on our own Gotenberg (no cost per use, owner decision
+  2026-10-03) and switching them off would also take those pages out of Google. The guard closes the two ways a Free
+  user could have cost money: CloudConvert as a fallback, and a stray `ANONYMOUS_PLAN=pro`.
+- A deployment with only CloudConvert no longer offers Office → PDF to Free visitors (two unit tests updated).
+- No second indexing request for the URLs requested on 12 Nov; home pages and tool pages wait for the quota.
+- No live checkout was started: it would count as a "checkout start" in the 25 Nov rule.
+- Launching Next's "what is 2+3" question counts as a bot check → left to the owner.
+- "Checkout start" = a Stripe Checkout Session created in live mode. Maintenance will not touch the MARKETING AGENT
+  tasks (posters, reels, growth review): the decision report lists them for the owner.
+
+**Owner only** (nothing else is open):
+- Product Hunt first comment, in your own words, before 18 Nov: https://www.producthunt.com/my/products → Edit.
+- Launching Next (free, 2 minutes, skip the $99 option): https://www.launchingnext.com/submit/ — texts in
+  `C:\claude\MARKETING AGENT\directories\free-listings.md`, link https://pdf-nova.com/edit-pdf.
+- Toolradar (free editorial listing, needs your sign-in): https://toolradar.com/company/submit
+- SaaSHub and G2 accounts (unchanged): https://www.saashub.com · https://www.g2.com
+- Stripe test checkout with card 4242: sign in at https://dashboard.stripe.com/login (password + 2FA), then say
+  "Stripe test checkout" — it needs a test key on a local copy, never on the live server.
+- AdSense: no resubmission was made (owner-only): https://adsense.google.com/adsense/u/2/
+
+**When the owner says proceed:** read `docs/DECISION_2026-11-25.md` if it exists and follow it; before that date, only
+the owner-only items above.
+
 ## ▶ 2026-11-11 (Paris): 5 TEXT-EDITING GUIDES × 6 LANGUAGES + /edit-pdf VIDEO BLOCK — LIVE (`fce4baf`, tag `deploy-20261111-200449`)
 
 Owner rule "editing text only" → more than one page about editing PDF text (brief from the growth session):

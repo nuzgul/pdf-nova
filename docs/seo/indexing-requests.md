@@ -47,8 +47,25 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 ## To do (in order)
 
 Editor pages first (owner rule 2026-11-11: the marketing is about the text-editing tool; these are the pages every
-post and the Product Hunt launch of 19 Nov send people to):
+post and the Product Hunt launch of 19 Nov send people to): all six /edit-pdf pages are in "Done" (en and es requested
+2026-11-12 and still "Explorée, actuellement non indexée" on 2026-11-13: a second request does not move them up Google's
+queue, so they are not repeated).
 
+Owner order 2026-11-13 (edit pages → home pages → top tool pages). Inspected 2026-11-13 03:35 Paris: every URL below is
+"Explorée, actuellement non indexée"; `https://pdf-nova.com/` is on Google. The first request (/fr) was answered
+"Quota dépassé" (the 11 requests of 2026-11-12 10:08 UTC had used the day's quota), so nothing was requested that night:
+
+- [ ] https://pdf-nova.com/fr
+- [ ] https://pdf-nova.com/es
+- [ ] https://pdf-nova.com/de
+- [ ] https://pdf-nova.com/it
+- [ ] https://pdf-nova.com/ar
+- [ ] https://pdf-nova.com/merge-pdf
+- [ ] https://pdf-nova.com/compress-pdf
+- [ ] https://pdf-nova.com/pdf-to-word
+- [ ] https://pdf-nova.com/split-pdf
+- [ ] https://pdf-nova.com/sign-pdf
+- [ ] https://pdf-nova.com/pdf-to-jpg
 
 Text-editing guides (added 2026-11-11, English and French first; the other languages are in the sitemap):
 
