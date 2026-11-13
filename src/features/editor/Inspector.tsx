@@ -40,14 +40,16 @@ import {
   objectBox,
   type EditorObject,
   type FontFamily,
+  type LayoutMode,
   type LinkTarget,
   type TextOverflow,
 } from '@/lib/pdf/editor-model';
+import { layoutOverflow } from '@/lib/pdf/local-edit';
 import { parseFontName } from '@/lib/pdf/font-names';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
 import { withBox } from './PageStage';
-import { fittedText, standInChars, unsupportedChars } from './fonts';
+import { fittedText, localLayoutOf, standInChars, unsupportedChars } from './fonts';
 import { sizePatch } from './lift';
 
 function Toggle({
@@ -157,6 +159,9 @@ export function Inspector({
   const faces = o.type === 'text' ? weightOptions(o) : undefined;
   const linkErr = o.type === 'link' ? linkError(o.target, pageCount) : null;
   const fitted = o.type === 'text' ? fittedText(o) : null;
+  // Existing text: laid out inside its original lines (Keep layout) unless the change cannot be, or Reflow is on.
+  const local = o.type === 'text' && o.source ? localLayoutOf(o) : null;
+  const overflowing = local ? layoutOverflow(local) : 0;
 
   return (
     <div className="flex flex-col gap-3">
@@ -292,6 +297,34 @@ export function Inspector({
                 ? ti.text.removedOnSave
                 : fmt(ti.text.covered, { reason: keptReason(o.removal.reason ?? '', t.kept) })}
             </p>
+          )}
+          {!defaults && o.source && (
+            <>
+              <Segmented<LayoutMode>
+                label={ti.text.layout}
+                value={o.layoutMode ?? 'lock'}
+                onChange={(layoutMode) => set({ layoutMode })}
+                options={[
+                  { value: 'lock', label: ti.text.layoutLock },
+                  { value: 'reflow', label: ti.text.layoutReflow },
+                ]}
+              />
+              {(o.layoutMode ?? 'lock') === 'lock' && !local && (
+                <p className="text-body-sm text-on-surface-variant" data-layout="reflowed">
+                  {ti.text.layoutReflowed}
+                </p>
+              )}
+              {overflowing > 0 && (
+                <p
+                  role="status"
+                  data-layout-overflow={Math.ceil(overflowing)}
+                  className="flex items-start gap-1.5 rounded-lg bg-error-container/40 p-2 text-body-sm text-on-error-container"
+                >
+                  <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0" />
+                  {fmt(ti.text.layoutOverflow, { points: formatNumber(locale, Math.ceil(overflowing)) })}
+                </p>
+              )}
+            </>
           )}
           {!defaults && (
             <label className="text-label-md">

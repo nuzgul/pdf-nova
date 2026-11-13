@@ -152,7 +152,13 @@ export function liftRun(
   const anchor = lineAnchor(run, pageRuns, pageWidth);
   // A single line takes the alignment the page shows for it (an amount flush right in its column, a centred title).
   const align =
-    run.lines.length > 1 ? run.align : anchor === 'end' ? 'right' : anchor === 'center' ? 'center' : run.align;
+    run.lines.length > 1
+      ? run.align
+      : anchor === 'end'
+        ? 'right'
+        : anchor === 'center'
+          ? 'center'
+          : run.align;
   const draft = normalizeObject({
     id: ids.text,
     type: 'text',

@@ -378,6 +378,17 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       overflowExpand: 'توسيع',
       // Wrap
       overflowWrap: 'التفاف',
+      // Layout
+      layout: 'التخطيط',
+      // Keep layout
+      layoutLock: 'الحفاظ على التخطيط',
+      // Reflow paragraph
+      layoutReflow: 'إعادة تنسيق الفقرة',
+      // This change does not fit inside the original lines, so the paragraph is laid out again.
+      layoutReflowed: 'هذا التعديل لا تتّسع له الأسطر الأصلية، لذلك يُعاد تنسيق الفقرة.',
+      // The new text is {points} pt wider than the room on its line and may overlap what follows. Shorten it, or choose Reflow paragraph.
+      layoutOverflow:
+        'النص الجديد أعرض من المساحة المتاحة في سطره بمقدار {points} نقطة وقد يتداخل مع ما يليه. اختصره أو اختر «إعادة تنسيق الفقرة».',
       // Fitted to the box: {size} pt.
       fitted: 'مُلاءم للمربع: {size} pt.',
       // Fitted to the box: {size} pt at {percent} % width.
@@ -761,6 +772,20 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       many: 'تعذّرت إزالة {count} فقرة مستبدَلة من الملف: غُطّيت مع بقاء الأصل تحتها. {reason}',
       // other: {count} replaced paragraphs could not be removed from the file: covered, original kept underneath. {reason}
       other: 'تعذّرت إزالة {count} فقرة مستبدَلة من الملف: غُطّيت مع بقاء الأصل تحتها. {reason}',
+    },
+    overflow: {
+      // zero: {count} edited lines are wider than their room and may overlap other content.
+      zero: '{count} سطر معدَّل أعرض من مساحته وقد يتداخل مع محتوى آخر.',
+      // one: {count} edited line is wider than its room and may overlap other content.
+      one: 'سطر معدَّل واحد أعرض من مساحته وقد يتداخل مع محتوى آخر.',
+      // two: {count} edited lines are wider than their room and may overlap other content.
+      two: 'سطران معدَّلان أعرض من مساحتهما وقد يتداخلان مع محتوى آخر.',
+      // few: {count} edited lines are wider than their room and may overlap other content.
+      few: '{count} أسطر معدَّلة أعرض من مساحتها وقد تتداخل مع محتوى آخر.',
+      // many: {count} edited lines are wider than their room and may overlap other content.
+      many: '{count} سطرًا معدَّلًا أعرض من مساحتها وقد تتداخل مع محتوى آخر.',
+      // other: {count} edited lines are wider than their room and may overlap other content.
+      other: '{count} سطر معدَّل أعرض من مساحته وقد يتداخل مع محتوى آخر.',
     },
     // The saved PDF may differ from what you see. {problems}
     differs: 'قد يختلف ملف PDF المحفوظ عمّا تراه. {problems}',

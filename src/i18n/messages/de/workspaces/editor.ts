@@ -340,6 +340,18 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       overflowExpand: 'Erweitern',
       // Wrap
       overflowWrap: 'Umbrechen',
+      // Layout
+      layout: 'Layout',
+      // Keep layout
+      layoutLock: 'Layout beibehalten',
+      // Reflow paragraph
+      layoutReflow: 'Absatz neu umbrechen',
+      // This change does not fit inside the original lines, so the paragraph is laid out again.
+      layoutReflowed:
+        'Diese Änderung passt nicht in die ursprünglichen Zeilen, daher wird der Absatz neu gesetzt.',
+      // The new text is {points} pt wider than the room on its line and may overlap what follows. Shorten it, or choose Reflow paragraph.
+      layoutOverflow:
+        'Der neue Text ist {points} pt breiter als der Platz in seiner Zeile und kann den folgenden Inhalt überlappen. Kürzen Sie ihn oder wählen Sie „Absatz neu umbrechen“.',
       // Fitted to the box: {size} pt.
       fitted: 'An das Feld angepasst: {size} pt.',
       // Fitted to the box: {size} pt at {percent} % width.
@@ -712,6 +724,12 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       // other: {count} replaced paragraphs could not be removed from the file: covered, original kept underneath. {reason}
       other:
         '{count} ersetzte Absätze konnten nicht aus der Datei entfernt werden: abgedeckt, Original bleibt darunter erhalten. {reason}',
+    },
+    overflow: {
+      // one: {count} edited line is wider than its room and may overlap other content.
+      one: '{count} bearbeitete Zeile ist breiter als ihr Platz und kann andere Inhalte überlappen.',
+      // other: {count} edited lines are wider than their room and may overlap other content.
+      other: '{count} bearbeitete Zeilen sind breiter als ihr Platz und können andere Inhalte überlappen.',
     },
     // The saved PDF may differ from what you see. {problems}
     differs: 'Das gespeicherte PDF kann von dem abweichen, was Sie sehen. {problems}',

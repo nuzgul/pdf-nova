@@ -74,7 +74,7 @@ import { verifyTextExport } from './verify-export';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
 import { baseName } from '@/lib/utils/format';
-import { unsupportedChars } from './fonts';
+import { localLayoutOf, unsupportedChars } from './fonts';
 import { libraryFont, uploadedFonts } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
 import { liftRun, sourceChoices, normalizeObject as normalize, patchObject } from './lift';
@@ -795,6 +795,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     if (!file) return;
     let checkNote: string | null = null;
     let keptNote: string | null = null;
+    let overflowNote: string | null = null;
     const result = await task.run(async (step, signal) => {
       const final = current.filter((o) => !(o.type === 'text' && !o.text.trim()));
       if (!final.length && !savedObjects.length && (destination === 'save' || destination === 'download'))
@@ -862,6 +863,16 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         downloadBlob(f.blob, f.name);
       if (kept.length)
         keptNote = plural(locale, t.export.kept, kept.length, { reason: keptReason(kept[0].reason, t.kept) });
+      // Keep layout never re-wraps: say when a saved line runs past the room it had.
+      const wide = final.reduce(
+        (n, o) =>
+          n +
+          (o.type === 'text' && o.source
+            ? (localLayoutOf(o)?.edits.filter((e) => e.overflow).length ?? 0)
+            : 0),
+        0,
+      );
+      if (wide) overflowNote = plural(locale, t.export.overflow, wide);
       if (out !== bytes && final.some((o) => o.type === 'text')) {
         step(t.export.checking);
         // What the export really did to each original, so the check discounts covered originals only.
@@ -874,7 +885,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       }
       return { files: [f], checksum, snapshot: current };
     });
-    if (checkNote || keptNote) setNotice([keptNote, checkNote].filter(Boolean).join(' '));
+    if (checkNote || keptNote || overflowNote)
+      setNotice([keptNote, overflowNote, checkNote].filter(Boolean).join(' '));
     if (result) {
       const output = result.files[0];
       await commitActiveDocument(new File([output.blob], output.name, { type: 'application/pdf' }), slug);

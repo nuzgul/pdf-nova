@@ -373,7 +373,8 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
     // How far the text before the change and the text after it move, and which of it does: nothing when the width
     // is the same. A line gives way on the side it is not aligned on: only up to the next word gap when that gap
     // can take the difference, else to the end of the line on that side.
-    const [pre, post] = anchor === 'end' ? [-shift, 0] : anchor === 'center' ? [-shift / 2, shift / 2] : [0, shift];
+    const [pre, post] =
+      anchor === 'end' ? [-shift, 0] : anchor === 'center' ? [-shift / 2, shift / 2] : [0, shift];
     let start = c;
     let to = d;
     if (changes && post) {

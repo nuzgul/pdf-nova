@@ -257,7 +257,8 @@ function glyphLinesOf(
     const index = fonts.push(entry) - 1;
     // Other subsets of the same typeface on the page: a letter this one lacks is the SAME font's glyph there.
     const siblings = siblingFonts(scan, s.font!).map(
-      (id) => fonts.push({ ...entry, ref: siblingRef(scan, id, faces), name: scan.fonts[id].baseFont.raw }) - 1,
+      (id) =>
+        fonts.push({ ...entry, ref: siblingRef(scan, id, faces), name: scan.fonts[id].baseFont.raw }) - 1,
     );
     if (siblings.length) entry.siblings = siblings;
     return index;

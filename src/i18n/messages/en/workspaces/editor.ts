@@ -202,6 +202,15 @@ const editor = {
       overflowFit: 'Fit',
       overflowExpand: 'Expand',
       overflowWrap: 'Wrap',
+      /** How an edit of existing text is laid out: inside its original lines, or as a paragraph laid out again. */
+      layout: 'Layout',
+      layoutLock: 'Keep layout',
+      layoutReflow: 'Reflow paragraph',
+      layoutReflowed:
+        'This change does not fit inside the original lines, so the paragraph is laid out again.',
+      /** {points} is how far the edited line runs past its room, in points. */
+      layoutOverflow:
+        'The new text is {points} pt wider than the room on its line and may overlap what follows. Shorten it, or choose Reflow paragraph.',
       /** {size} is the font size in points. */
       fitted: 'Fitted to the box: {size} pt.',
       /** {size} in points, {percent} the horizontal scale in percent. */
@@ -445,6 +454,11 @@ const editor = {
       one: '{count} replaced paragraph could not be removed from the file: covered, original kept underneath. {reason}',
       other:
         '{count} replaced paragraphs could not be removed from the file: covered, original kept underneath. {reason}',
+    } as Plural,
+    /** After saving: {count} edited lines run past the room they have (Keep layout never re-wraps them). */
+    overflow: {
+      one: '{count} edited line is wider than its room and may overlap other content.',
+      other: '{count} edited lines are wider than their room and may overlap other content.',
     } as Plural,
     /** Opens the check of the saved file. {problems} are the first problems, separated by spaces. */
     differs: 'The saved PDF may differ from what you see. {problems}',

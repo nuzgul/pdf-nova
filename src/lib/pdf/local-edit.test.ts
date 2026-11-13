@@ -143,7 +143,10 @@ describe('localLayout', () => {
 
   it('a centred line keeps its centre: both sides give way by half the change', () => {
     const base = o('N Facture: 01198 DATE : 12');
-    const l = localLayout({ ...base, source: { ...base.source!, anchor: 'center', limitLeft: -50 } }, advance)!;
+    const l = localLayout(
+      { ...base, source: { ...base.source!, anchor: 'center', limitLeft: -50 } },
+      advance,
+    )!;
     expect(l.lines[0].xs[0]).toBe(lines[0].xs[0] - 3.5);
     expect(l.lines[0].xs.at(-1)).toBe(lines[0].xs.at(-1)! + 3.5);
     expect([l.edits[0].start, l.edits[0].to]).toEqual([0, lines[0].text.length]);

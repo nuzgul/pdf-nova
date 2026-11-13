@@ -263,7 +263,7 @@ function decodable(page: PDFPage): boolean {
  */
 function sweep(doc: PDFDocument, candidates: readonly PDFRef[]) {
   const left = new Set(candidates);
-  for (let again = true; again; ) {
+  for (let again = true; again;) {
     again = false;
     for (const ref of left) {
       if (referenced(doc, ref, new Set([ref]))) continue;
