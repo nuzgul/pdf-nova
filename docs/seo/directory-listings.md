@@ -30,3 +30,11 @@ a bot check.
   The Startup Pitch (certificate error), Pitchwall/BetaPage (404), WebAppRater (404), Startup Buffer, Webwiki,
   SaaSworthy, FinancesOnline.
 - Not opened: Peerlist, Indie Hackers, StackShare, Slant.
+
+Second pass the same morning, pages opened in Chrome:
+- Startup Buffer (https://startupbuffer.com/site/submit): free 3-step form without an account, but it sells queue
+  priority and "permanent dofollow" links ($19.95 to $299) and its front page lists spam-like entries → rejected (not
+  a moderated, relevant directory).
+- Startup Stash (https://startupstash.com/add-listing/): the form only takes an e-mail address for a contact; no free
+  listing is stated → rejected.
+- Feedough: reviews AI startups only → not relevant. Webwiki: answers with a bot-check page → not opened further.

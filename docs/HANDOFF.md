@@ -10,9 +10,11 @@ Request in full: `docs/history/owner-requests.md` (2026-11-13). **No new work un
 2. **Search Console.** Sitemap: "Opération effectuée", last read 9 Nov, 564 pages. URL inspection: `/` is on Google;
    /edit-pdf (en, es), the /fr /es /de /it /ar home pages and merge/compress/pdf-to-word/split/sign/pdf-to-jpg are
    "Explorée, actuellement non indexée". The first request was answered "Quota dépassé" (11 requests on 12 Nov), so
-   **0 requests on 13 Nov at night**; the 11 URLs are first in `docs/seo/indexing-requests.md` for the daily task.
-3. **Directories: 0 submitted.** No directory passed every rule without an account or a bot check. Log and the two
-   candidates left for the owner: `docs/seo/directory-listings.md`.
+   **0 requests on 13 Nov** (second try 08:45 Paris: "Quota dépassé" again); the 11 URLs are first in
+   `docs/seo/indexing-requests.md` for the daily task.
+3. **Directories: 0 submitted** after two passes (about 30 sites): none passed every rule without an account or a bot
+   check; Startup Buffer and Startup Stash were opened and rejected. Log and the two candidates left for the owner:
+   `docs/seo/directory-listings.md`.
 4. **Paid providers: a Free request cannot create a bill.** AI was already Pro-only (live check: a visitor's POST to
    /api/ai and /api/ai/translate → 402 "This tool is part of the PDF NOVA Pro plan."). New: feature
    `providers.metered` (Pro, Enterprise); CloudConvert is only chosen for it, Free conversions run on the self-hosted
@@ -28,8 +30,9 @@ Request in full: `docs/history/owner-requests.md` (2026-11-13). **No new work un
    test checkout (card 4242): the server holds live keys only and no test key exists on this PC; the Stripe
    dashboard in Chrome is signed out.
 7. **Product Hunt.** Signed in; "PDF NOVA · Scheduled on November 19th, 2026 12:01 AM PST" (name 8, tagline 57,
-   description 479 characters, as in the package). It publishes by itself. The first comment could not be read on the
-   edit page (no such field shown there): the eve check of 18 Nov (`pdfnova-producthunt-eve`) covers it.
+   description 479 characters, as in the package). It publishes by itself. The launch page
+   (/products/pdf-nova?launch=pdf-nova) shows "Be the first to comment": **the maker's first comment is still
+   missing** (owner only). Eve check: 18 Nov (`pdfnova-producthunt-eve`).
 8. **Deploy.** Rollback point: tag `rollback-before-provider-guard-20261113` (`2c20e29`) and image
    `pdf-nova-app:before-provider-guard-20261113-023937`. Tests: typecheck, lint, units 1576 passed, knip (the 2 older
    exports), production build, e2e desktop api.spec + seo.spec 13 passed. Not run: the other e2e specs, mobile.

@@ -53,7 +53,8 @@ queue, so they are not repeated).
 
 Owner order 2026-11-13 (edit pages → home pages → top tool pages). Inspected 2026-11-13 03:35 Paris: every URL below is
 "Explorée, actuellement non indexée"; `https://pdf-nova.com/` is on Google. The first request (/fr) was answered
-"Quota dépassé" (the 11 requests of 2026-11-12 10:08 UTC had used the day's quota), so nothing was requested that night:
+"Quota dépassé" (the 11 requests of 2026-11-12 10:08 UTC had used the day's quota), so nothing was requested that night.
+Second try at 08:45 Paris the same day: "Quota dépassé" again → left to the daily task (no third try):
 
 - [ ] https://pdf-nova.com/fr
 - [ ] https://pdf-nova.com/es
