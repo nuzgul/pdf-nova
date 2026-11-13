@@ -249,6 +249,8 @@ export interface ScanLook {
   /** Blur of the picture's edges (Gaussian sigma, in its pixels) and the grain of its paper (sigma, 0–255). */
   blur: number;
   noise: number;
+  /** How far the page's ink runs beyond the outlines of clean letters (printing, scanning), in its pixels. */
+  spread?: number;
   /** A black-and-white picture (no greys). */
   bitonal?: boolean;
 }
@@ -258,7 +260,8 @@ export interface ScanSource extends ScanLook, Box {
   /** Baseline at `x`, and how much it drops per point to the right (a page scanned slightly turned). */
   baseline: number;
   slope: number;
-  words: { text: string; x: number; w: number }[];
+  /** `other`: the word is in the other weight than the text (a bold label in a regular line, or the reverse). */
+  words: { text: string; x: number; w: number; other?: boolean }[];
   /** scanStyle() and the place of the text when it was opened: words left alone keep their own pixels while both hold. */
   style: string;
   at: { x: number; y: number };

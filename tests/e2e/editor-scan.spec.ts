@@ -17,8 +17,8 @@ const LINES: ScannedLine[] = [
 const INK = [58, 58, 72];
 const PAPER = [239, 236, 228];
 
-async function open(page: Page) {
-  const scan = await scannedPdf(LINES, { width: 480, height: 220, dpi: DPI, blur: 0.7, noise: 2 });
+async function open(page: Page, lines: ScannedLine[] = LINES) {
+  const scan = await scannedPdf(lines, { width: 480, height: 220, dpi: DPI, blur: 0.7, noise: 2 });
   await page.goto('/edit-pdf');
   const tool = page.getByRole('region', { name: 'Edit PDF Text tool' });
   await tool
@@ -28,7 +28,7 @@ async function open(page: Page) {
   const surface = tool.getByRole('application', { name: 'Page 1 editing surface' });
   // Reading starts by itself in Edit Text and says what it did.
   await expect(tool.getByText('its lines were read on your device')).toBeVisible({ timeout: 120_000 });
-  await expect(surface.locator('rect[data-text-run]')).toHaveCount(LINES.length);
+  await expect(surface.locator('rect[data-text-run]')).toHaveCount(new Set(lines.map((l) => l.y)).size);
   return { tool, surface, scan };
 }
 
@@ -156,4 +156,49 @@ test('the title of a scan is read as bold sans, and a line whose text is deleted
   for (let y = line.y0; y < line.y1; y++)
     for (let x = line.x0; x < line.x1; x++) seen.add(after.data[4 * (y * after.width + x) + 1]);
   expect(seen.size).toBeGreaterThan(4);
+});
+
+/** The share of clearly inked pixels in an area: how heavy its letters are. */
+function inkShare(p: Pixels, area: Area) {
+  let dark = 0;
+  for (let y = area.y0; y < area.y1; y++)
+    for (let x = area.x0; x < area.x1; x++) if (p.data[4 * (y * p.width + x) + 1] < 140) dark++;
+  return dark / ((area.x1 - area.x0) * (area.y1 - area.y0));
+}
+
+test('a regular word beside a bold label is redrawn regular, not in the weight of the label', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  // One line in two weights (a bold label, then regular text), as letters and notices have them.
+  const { tool, surface, scan } = await open(page, [
+    { text: 'Reference :', x: 50, y: 60, size: 13, font: 'TimesRomanBold' },
+    { text: 'Blue Harbor Logistics', x: 117, y: 60, size: 13 },
+    { text: 'Payment is due within thirty days of the invoice date', x: 50, y: 100, size: 13 },
+    { text: 'and may be made by bank transfer to the account below', x: 50, y: 124, size: 13 },
+  ]);
+  await surface.locator('rect[data-text-run]').first().click();
+  const editor = tool.getByLabel('Text', { exact: true });
+  await expect(editor).toHaveValue('Reference : Blue Harbor Logistics');
+  await editor.fill('Reference : Blue Harbour Logistics');
+  await editor.press('Escape');
+  await expect(surface.locator('image[data-scan-patch]')).toHaveCount(1, { timeout: 30_000 });
+
+  const out = await saved(page, tool);
+  const [before, after] = [await pagePixels(scan, DPI), await pagePixels(out, DPI)];
+  // The label and "Blue" are the scan's own pixels: nothing changed left of "Harbor".
+  const diff = changed(before, after);
+  expect(diff.count).toBeGreaterThan(40);
+  expect(diff.left).toBeGreaterThan(140);
+  expect(diff.top).toBeGreaterThan(44);
+  expect(diff.bottom).toBeLessThan(68);
+  // "Harbour" is as light as the regular "Harbor" it replaces, well under the bold label beside it.
+  const [label, was, now] = [
+    inkShare(after, box(50, 50, 52, 11)),
+    inkShare(before, box(145, 50, 36, 11)),
+    inkShare(after, box(145, 50, 42, 11)),
+  ];
+  expect(label).toBeGreaterThan(was * 1.15);
+  expect(now).toBeLessThan((was + label) / 2);
+  expect(now).toBeGreaterThan(was * 0.75);
 });

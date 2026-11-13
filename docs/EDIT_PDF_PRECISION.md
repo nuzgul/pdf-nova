@@ -216,10 +216,18 @@ pixelated ink, font family, weight). A scan is a picture, so nothing here touche
   (under 55 %) or turned more than about 3° are not offered.
 - **Look of a line**, measured on its pixels (`src/lib/pdf/scan-look.ts`, pure, unit-tested): paper and ink colour
   (the ink corrected for how much the blur thins the strokes), grain of the paper, blur of the edges (the page's
-  own, found by drawing the line and blurring it until its edges are as soft), size and baseline (letter height above
-  the row the letters stand on), slant, and the face that fits best among Arimo, Tinos, Cousine, Carlito (Arabic:
-  Noto Naskh Arabic, Noto Sans Arabic), regular or bold, upright or italic: first by how evenly the face's word
-  widths match the scan's, then by shape and amount of ink once drawn and blurred like the scan.
+  own, found by drawing the line and blurring it until its edges are as soft), baseline (the row where the ink of
+  the letters ends most abruptly; underlines and table rules are set aside first) and size (the scale at which the
+  drawn line's rows of ink lie like the scan's: the body of the letters decides, not one tall accent or bracket).
+- **Face of a line**: the family first, among Arimo, Tinos, Cousine, Carlito (Arabic: Noto Naskh Arabic, Noto Sans
+  Arabic), by how evenly the face's word widths match the scan's and by shape once drawn and blurred like it; the
+  page's usual family is kept unless another fits clearly better. Then the weight: printed and scanned ink runs a
+  little beyond the outlines of clean letters, by about the same over a page (the middle of what its lines need as
+  regular text); a line, and each word of it, is bold when only the bold face comes close to that. So a bold label
+  in a regular line ("Concerne : …") is known word by word, and a new word takes the weight of the word it
+  replaces. Italics: found by the lean of the strokes; the exact lean is measured and drawn text is slanted by what
+  the look-alike face lacks (Calibri Italic leans more than Carlito Italic). Each line also keeps how fat its own
+  ink runs, and new words are drawn that much fatter.
 - **A change** (`scanPlan`): the words of the line are compared with the new text (longest common subsequence).
   Words left alone are not touched at all; changed words are cleared and drawn again; words after a change slide
   along the line as the very pixels they are in the scan. A right-aligned line keeps its right edge. Another font,
@@ -229,11 +237,13 @@ pixelated ink, font family, weight). A scan is a picture, so nothing here touche
   scan, in the line's ink (thresholded on a black-and-white scan). Everything else is transparent. The same PNG is
   what the page shows and what is saved (an image over the scan, `flattenScans`); the scan itself is never
   rewritten, which is why the old words stay underneath (`KEPT.scan`, said when a line is opened).
-- **Proof**: `scan-look.test.ts` (22 tests: levels, grain, blur, rows, word boxes, every kind of change, the
-  patch, the PNG writer); `tests/e2e/editor-scan.spec.ts` on a synthetic 150 dpi scan (`scan-fixture.ts`: PDFium's
-  own faces, blurred, tinted, grained): a number changed → only its part of the line differs from the original
-  render (x 167–237 pt of a 480 pt page), every other pixel of the page identical, new ink in the scan's faded grey,
-  no text added to the file; a line emptied → paper with grain, nothing else changed.
+- **Proof**: `scan-look.test.ts` (26 tests: levels, grain, blur, rows, rules, word boxes, edges and ink spread,
+  size from the rows of ink, slant, every kind of change, the patch, the PNG writer); `tests/e2e/editor-scan.spec.ts`
+  (3) on synthetic 150 dpi scans (`scan-fixture.ts`: PDFium's own faces, blurred, tinted, grained): a number
+  changed → only its part of the line differs from the original render (x 167–237 pt of a 480 pt page), every
+  other pixel of the page identical, new ink in the scan's faded grey, no text added to the file; a line emptied →
+  paper with grain, nothing else changed; a regular word beside a bold label → redrawn as light as the word it
+  replaces, well under the label.
 - **Trials while building** (same generator, not kept as tests): 150 dpi PNG 9 / 9 lines with the right family,
   weight and slant, baselines within 0.4 pt, blur 0.75–0.85 for a true 0.8, grain 3.2 for 3; JPEG quality 75 9 / 9;
   300 dpi 9 / 9; page turned 0.8° 9 / 9 (slope followed); black-and-white 300 dpi 8 / 9 (one line misread by OCR);
@@ -243,4 +253,13 @@ pixelated ink, font family, weight). A scan is a picture, so nothing here touche
   on an idle machine afterwards).
 - **Live check**: the two `editor-scan` tests and 11 other editor tests passed against https://pdf-nova.com itself
   after the deploy.
-- **Not tested**: real scanner output, phone photos with uneven light, Arabic scans, mobile browsers.
+- **The owner's real scan** (2026-11-13, a 5-page French notice, 300 dpi, Calibri, with a hidden OCR layer): the
+  first live version redrew "N°174/2025" (thin italic) bold and upright in a greyer ink, and the date in Arimo.
+  Causes: one decision mixed family and weight; ink that runs fatter than the clean face read as bold; the size
+  came from the tallest letter (an accent the engine missed made a line 25 % larger); an underlined e-mail passed
+  for a baseline. After the changes above, on that page: 29 lines read; every body line Carlito, sizes 10.9–11.4 pt
+  (were 10.3–13.7); both title lines regular italic with a measured extra lean of 0.08–0.11; the date bold italic;
+  bold labels and regular text told apart word by word in the six lines that mix them. The three edits tried
+  ("N°174/2026", "15 juin", "IAB" beside the bold "Concerne") come out in the weight, lean and colour of their
+  lines. Known difference left: drawn edges are smoother than the scan's slightly rough ones.
+- **Not tested**: phone photos with uneven light, Arabic scans, mobile browsers; real scans other than that one.

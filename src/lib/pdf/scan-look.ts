@@ -16,7 +16,6 @@ import {
   TEXT_PADDING,
   wrapText,
   type Box,
-  type MeasureText,
   type TextObject,
 } from './editor-model';
 
@@ -213,6 +212,58 @@ export function shrink(src: Float32Array, w: number, h: number, k: number): Floa
   return out;
 }
 
+/**
+ * The length of the edges of an ink map, in pixels (its total variation: an edge of full ink counts its length,
+ * however blurred). Ink spread evenly by `s` pixels beyond its edges adds about `s` times this much ink.
+ */
+export function outline(d: Float32Array, w: number, h: number): number {
+  return outlineColumns(d, w, h).reduce((sum, v) => sum + v, 0);
+}
+
+/** `outline`, column by column (what each column of the picture holds of it). */
+export function outlineColumns(d: Float32Array, w: number, h: number): Float32Array {
+  const columns = new Float32Array(w);
+  for (let y = 0; y < h - 1; y++)
+    for (let x = 0; x < w - 1; x++) {
+      const i = y * w + x;
+      columns[x] += Math.hypot(d[i + 1] - d[i], d[i + w] - d[i]);
+    }
+  return columns;
+}
+
+/** The ink of each column of a map. */
+export function inkColumns(d: Float32Array, w: number, h: number): Float32Array {
+  const columns = new Float32Array(w);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) columns[x] += d[y * w + x];
+  return columns;
+}
+
+/**
+ * How much larger (or smaller) drawn text has to be to stand like the scanned line: the scale about the row
+ * `base` (the baseline) at which the ink of its rows lies most like the scan's (both as inkRows gives them). The
+ * body of the letters decides, where most of the ink is; a tall accent or bracket the engine misread does not.
+ */
+export function profileScale(scan: Float32Array, drawn: Float32Array, base: number): number {
+  let [best, most] = [1, -Infinity];
+  for (let f = 0.8; f <= 1.2501; f += 0.01) {
+    let [both, a2, b2] = [0, 0, 0];
+    for (let y = 0; y < scan.length; y++) {
+      // The drawn row that lands on row y once scaled about the baseline (rows hold f times the ink, too).
+      const from = base + (y - base) / f;
+      const low = Math.floor(from);
+      const part = from - low;
+      const value =
+        low >= 0 && low + 1 < drawn.length ? (drawn[low] * (1 - part) + drawn[low + 1] * part) * f : 0;
+      both += scan[y] * value;
+      a2 += scan[y] * scan[y];
+      b2 += value * value;
+    }
+    const like = a2 && b2 ? both / Math.sqrt(a2 * b2) : 0;
+    if (like > most) [most, best] = [like, f];
+  }
+  return Math.round(best * 100) / 100;
+}
+
 /** How alike two ink maps are, 0–1 (the shared ink over the ink of either). */
 export function alike(a: Float32Array, b: Float32Array): number {
   let [shared, either] = [0, 0];
@@ -228,22 +279,40 @@ export function alike(a: Float32Array, b: Float32Array): number {
  * upright strokes fall into the sharpest columns, and how much sharper than standing straight.
  */
 export function lean(d: Float32Array, w: number, h: number): { lean: number; gain: number } {
-  const score = (s: number) => {
-    const pad = Math.ceil(Math.abs(s) * h) + 1;
-    const columns = new Float32Array(w + 2 * pad);
-    for (let y = 0; y < h; y++) {
-      const shift = Math.round(s * (y - h / 2)) + pad;
-      for (let x = 0; x < w; x++) columns[x + shift] += d[y * w + x];
-    }
-    return columns.reduce((sum, v) => sum + v * v, 0);
-  };
-  const upright = score(0);
+  const upright = upstanding(d, w, h, 0);
   let best = { lean: 0, gain: 1 };
   for (const s of [0.1, 0.2, 0.3]) {
-    const gain = upright ? score(s) / upright : 1;
+    const gain = upright ? upstanding(d, w, h, s) / upright : 1;
     if (gain > best.gain) best = { lean: s, gain };
   }
   return best;
+}
+
+/** How sharply the strokes of a map fall into columns once leaned back by `s` (the sum of its squared columns). */
+function upstanding(d: Float32Array, w: number, h: number, s: number): number {
+  const pad = Math.ceil(Math.abs(s) * h) + 1;
+  const columns = new Float32Array(w + 2 * pad);
+  for (let y = 0; y < h; y++) {
+    const shift = Math.round(s * (y - h / 2)) + pad;
+    for (let x = 0; x < w; x++) columns[x + shift] += d[y * w + x];
+  }
+  return columns.reduce((sum, v) => sum + v * v, 0);
+}
+
+/**
+ * The lean of italic letters, to a hundredth: to the right per unit of height. One italic leans more than another
+ * (Calibri's more than its look-alike's), and drawn text is leaned by what it lacks.
+ */
+export function slant(d: Float32Array, w: number, h: number): number {
+  let [best, most] = [0, -Infinity];
+  for (let s = -0.1; s <= 0.5001; s += 0.02) {
+    const score = upstanding(d, w, h, s);
+    if (score > most) [most, best] = [score, s];
+  }
+  // Between the two steps beside the best one, where a parabola through the three peaks.
+  const [before, after] = [upstanding(d, w, h, best - 0.02), upstanding(d, w, h, best + 0.02)];
+  const bend = before - 2 * most + after;
+  return Math.round((best + (bend < 0 ? (0.01 * (before - after)) / bend : 0)) * 100) / 100;
 }
 
 /**
@@ -287,6 +356,23 @@ export function baselineRow(rows: Float32Array, near: number, reach: number): nu
   for (let r = Math.max(0, Math.floor(near - reach)); r <= last; r++)
     if (rows[r] - rows[r + 1] > fall) [fall, best] = [rows[r] - rows[r + 1], r + 1];
   return best;
+}
+
+/**
+ * The ruled lines of a picture of text: every pixel of a row of ink longer than `longer` pixels (an underline, the
+ * border of a table). No letter is that wide; `least` is the ink a pixel needs to count.
+ */
+export function rules(d: Float32Array, w: number, h: number, least: number, longer: number): Uint8Array {
+  const ruled = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (!(d[y * w + x] > least)) continue;
+      let last = x;
+      while (last + 1 < w && d[y * w + last + 1] > least) last++;
+      if (last - x + 1 > longer) ruled.fill(1, y * w + x, y * w + last + 1);
+      x = last;
+    }
+  return ruled;
 }
 
 /**
@@ -349,8 +435,11 @@ export interface ScanPlan {
   erase: Box[];
   /** Words of the picture drawn again elsewhere, as their own pixels. */
   moved: (Box & { dx: number; dy: number })[];
-  /** New text: its left edge and baseline there, and the space added to each of its spaces (justified lines). */
-  drawn: { text: string; x: number; baseline: number; gap?: number }[];
+  /**
+   * New text: its left edge and baseline there, the space added to each of its spaces (justified lines), and
+   * `other` when it stands for words in the other weight than the text's own (ScanSource.words).
+   */
+  drawn: { text: string; x: number; baseline: number; gap?: number; other?: boolean }[];
   /** How much the baselines of `drawn` drop per point to the right. */
   slope: number;
 }
@@ -365,10 +454,11 @@ const WORD_PAD = 0.5;
  */
 export function scanPlan(
   o: TextObject,
-  measure: MeasureText,
+  /** The text's styled measure; with `other`, in the other weight of its face. */
+  measure: (text: string, size: number, other?: boolean) => number,
   cover?: Box,
   /** The blank before the first and after the last letter of a text, in points: words stand by their ink. */
-  bearings: (text: string) => [number, number] = () => [0, 0],
+  bearings: (text: string, other?: boolean) => [number, number] = () => [0, 0],
 ): ScanPlan {
   const s = o.scan;
   const line: Box | undefined = cover ?? (s && { x: s.x - 1, y: s.y - 1, w: s.w + 2, h: s.h + 2 });
@@ -405,7 +495,7 @@ export function scanPlan(
   // Walk the line: between the words that stay (sameWords), old words give way to new text, and each word that
   // stays slides by what the changes before it added or took.
   const slide: (number | null)[] = old.map(() => null);
-  const added: { text: string; x: number }[] = [];
+  const added: { text: string; x: number; other: boolean }[] = [];
   let [i, k, shift, tail] = [0, 0, 0, old[0].x];
   for (const [oi, ni] of [
     ...sameWords(
@@ -419,10 +509,12 @@ export function scanPlan(
       // New words start where the first word they replace stood, or a space after the last word of the line.
       const cx = i < old.length ? old[i].x + shift : end(old[old.length - 1]) + shift + space;
       // The words of the picture are boxes of ink: new text is set by its ink too, not by its blank sides.
-      const [before, after] = text ? bearings(text) : [0, 0];
-      const width = text ? measure(text, o.size) - before - after : 0;
+      // New words take the weight of the words they replace (of the word before, when they replace none).
+      const other = !!old[Math.min(i < oi ? i : Math.max(0, i - 1), old.length - 1)].other;
+      const [before, after] = text ? bearings(text, other) : [0, 0];
+      const width = text ? measure(text, o.size, other) - before - after : 0;
       if (text) {
-        added.push({ text, x: cx - before });
+        added.push({ text, x: cx - before, other });
         tail = cx + width;
       }
       if (oi < old.length)
@@ -466,10 +558,11 @@ export function scanPlan(
   return {
     erase,
     moved,
-    drawn: added.map(({ text, x }) => ({
+    drawn: added.map(({ text, x, other }) => ({
       text,
       x: x + anchor + dx,
       baseline: s.baseline + s.slope * (x + anchor - s.x) + dy,
+      ...(other ? { other } : {}),
     })),
     slope: s.slope,
   };
@@ -590,9 +683,12 @@ export function composePatch(p: PatchInput): Uint8ClampedArray | null {
   const least = Math.max(0.06, (3 * p.noise + 4) / Math.max(1, Math.abs(paperL - inkL)));
   const tall = Math.min(...[...p.erase, ...p.moved].map((r) => r.h), Infinity);
   const reach = Math.max(Math.round(p.blur * 1.5) + 1, Math.min(6, Math.round(tall * 0.08)));
+  // Ruled lines (an underline, the border of a table) are not letters: they stay where they are.
+  const ruled = rules(d, w, h, least, Math.max(24, (Number.isFinite(tall) ? tall : 24) * 2.5));
   const inked = new Uint8Array(n);
-  for (let i = 0; i < n; i++) if (d[i] > least) inked[i] = 1;
+  for (let i = 0; i < n; i++) if (d[i] > least && !ruled[i]) inked[i] = 1;
   const near = grow(inked, w, h, Number.isFinite(reach) ? reach : 2);
+  for (let i = 0; i < n; i++) if (ruled[i]) near[i] = 0;
   const mask = new Uint8Array(n);
   for (const r of p.erase) {
     const b = inside(r);
@@ -629,7 +725,7 @@ export function composePatch(p: PatchInput): Uint8ClampedArray | null {
   // A row above or below: filled paper, the page's own paper, or (ink that stays) the line's paper.
   const value = (x: number, y: number, c: number) => {
     const i = y * w + x;
-    return mask[i] ? fill[3 * i + c] : near[i] ? p.paper[c] : data[4 * i + c];
+    return mask[i] ? fill[3 * i + c] : near[i] || ruled[i] ? p.paper[c] : data[4 * i + c];
   };
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {

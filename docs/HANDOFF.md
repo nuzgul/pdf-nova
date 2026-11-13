@@ -40,8 +40,28 @@ Live (2026-11-13 ~15:00 UTC, owner "Yes, deploy"): the branch was pushed as the 
 `pdf-nova-app:before-scan-editing-20261113-145002`. The main checkout's local live branch is behind origin until its
 next `git pull --ff-only`.
 
-**Next (owner)**: open one of your real scanned PDFs at https://pdf-nova.com/edit-pdf, change a word, download, and
-say what looks off (font, weight, colour, a misread line): that file is the first real-scanner evidence.
+**Round 2, the owner's own scan (same day) — COMMITTED ON `claude/scan-text-editing`, NOT DEPLOYED YET.** The
+owner tried the live version on "avis tunisie clearing.pdf" (5 pages, 300 dpi, Calibri) and reported that
+"N°174/2025" → "N°174/2026" changed colour and weight; checked in his Chrome on the live site (test edit undone,
+tab closed). On that page the first version made the thin italic line bold and upright in a greyer ink, and drew the
+date in Arimo. Changes (`scan-look.ts`, `scan-text.ts`; report section 11, "The owner's real scan"):
+
+- family first (word widths and shape, the page's usual family kept unless another is clearly better), then weight
+  by how far the ink runs beyond clean outlines (the page's own spread), for the line and for each word: a bold
+  label in a regular line is known word by word, a new word takes the weight of the word it replaces;
+- size from the rows of ink of the whole line (not its tallest letter), underlines and table rules set aside and
+  left in place when a word above them is cleared;
+- italics leaned by what the look-alike face lacks; new words as fat as their line's own ink.
+  Result on that page (local build): every body line Carlito at 10.9–11.4 pt, title lines regular italic, date bold
+  italic; the owner's edit and two others come out in the weight, lean and colour of their lines.
+  Tests: typecheck, lint, knip (only the 2 older exports), units 1,675 passed, production build; e2e desktop on the
+  build: `editor-scan` 3 (one new: a regular word beside a bold label), `editor-notices` 2, `ocr` 9 = 14 passed; the
+  12 other editor specs + `document-session` 57 passed, 2 flaky (`document-session` refresh test and an
+  `editor-facture` test, both on ordinary text pages, passed on retry). Not run: mobile e2e, non-editor specs.
+  The scan file itself is the owner's document: it was only used from the session's temporary folder, never committed.
+
+**When the owner says deploy**: push `claude/scan-text-editing` as the live branch (fast-forward),
+`bash scripts/deploy.sh scan-editing-2`, then the scan tests against the live site and one edit on his scan in Chrome.
 
 ## ▶ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — LIVE (`24ec628`, tag `deploy-20261113-095650`)
 
