@@ -80,6 +80,7 @@ const PRO_FEATURES = [
   'ai.translate',
   'ai.study',
   'batch',
+  'providers.metered',
   'cloud.storage',
   'ads.none',
 ] as const satisfies readonly FeatureKey[];

@@ -9,7 +9,7 @@ import { getServerEnv } from '@/lib/env';
  *
  * A request with a valid account session gets the signed-in user's plan (read from the account
  * database on the server, never from anything the browser sends). Everyone else is anonymous and gets
- * the plan named by ANONYMOUS_PLAN (default "free"). A signed-in user is never given less than an
+ * the plan named by ANONYMOUS_PLAN (default "free"; ignored once STRIPE_SECRET_KEY is set). A signed-in user is never given less than an
  * anonymous visitor, so a staging server with ANONYMOUS_PLAN=pro does not downgrade accounts.
  */
 export async function resolveSubject(request: Request): Promise<EntitlementSubject> {
@@ -42,7 +42,9 @@ export async function resolveRequester(
 
 /** The same visitor plan drives static tool availability and API authorization for visitors without an account. */
 export function getAnonymousSubject(): EntitlementSubject {
-  const plan = getServerEnv().ANONYMOUS_PLAN;
-  if (plan === 'pro' || plan === 'enterprise') return { planId: plan };
+  const { ANONYMOUS_PLAN: plan, STRIPE_SECRET_KEY: sellsPlans } = getServerEnv();
+  // A deployment that sells plans never hands a paid one to visitors: a stray ANONYMOUS_PLAN=pro would open the
+  // AI and billed conversion providers to everyone.
+  if (!sellsPlans && (plan === 'pro' || plan === 'enterprise')) return { planId: plan };
   return ANONYMOUS;
 }

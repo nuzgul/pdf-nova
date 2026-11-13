@@ -36,6 +36,7 @@ export const FEATURES = [
   'ai.translate',
   'ai.study',
   'batch',
+  'providers.metered', // conversion providers billed per use (CloudConvert): a Free subject never reaches one
   'cloud.storage', // PDF NOVA-hosted storage (not built)
   'cloud.drives', // open from / save to the visitor's own Google Drive, Dropbox, OneDrive (browser ↔ drive)
   'ads.none', // no advertising on the website (paid benefit; decided per request by /api/ads/config)

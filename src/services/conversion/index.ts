@@ -40,12 +40,23 @@ function providers(): ConversionProvider[] {
   return list;
 }
 
-export function conversionProviderFor(kind: UploadKind, target: ConversionTarget): ConversionProvider | null {
-  return providers().find((p) => p.supports(kind, target)) ?? null;
+/** Providers that bill per conversion. The self-hosted ones cost nothing per use. */
+const METERED: ReadonlySet<ConversionProvider['id']> = new Set(['cloudconvert']);
+
+/**
+ * `metered` = the requester may use a provider billed per use (EntitlementService 'providers.metered', paid plans
+ * only). Without it only the self-hosted converters are considered, so a Free request can never create a bill.
+ */
+export function conversionProviderFor(
+  kind: UploadKind,
+  target: ConversionTarget,
+  metered: boolean,
+): ConversionProvider | null {
+  return providers().find((p) => (metered || !METERED.has(p.id)) && p.supports(kind, target)) ?? null;
 }
 
-/** Whether a conversion tool can run with the providers configured in this deployment. */
-export function canConvert(slug: string): boolean {
+/** Whether a conversion tool can run with the providers configured in this deployment (see `metered` above). */
+export function canConvert(slug: string, metered: boolean): boolean {
   const tool = CONVERSION_TOOLS[slug];
-  return Boolean(tool && tool.inputs.some((kind) => conversionProviderFor(kind, tool.target)));
+  return Boolean(tool && tool.inputs.some((kind) => conversionProviderFor(kind, tool.target, metered)));
 }
