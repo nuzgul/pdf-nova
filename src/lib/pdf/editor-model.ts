@@ -239,6 +239,31 @@ export interface Box {
   h: number;
 }
 
+/** How a scanned page looks around a line, measured on its pixels (features/editor/scan-text.ts). */
+export interface ScanLook {
+  /** Pixels of the picture per page point. */
+  ppp: number;
+  /** Paper and ink of the line as "#rrggbb" (the ink as it is where the scan's blur does not thin it). */
+  paper: string;
+  ink: string;
+  /** Blur of the picture's edges (Gaussian sigma, in its pixels) and the grain of its paper (sigma, 0–255). */
+  blur: number;
+  noise: number;
+  /** A black-and-white picture (no greys). */
+  bitonal?: boolean;
+}
+
+/** The scanned line a text replaces, word by word, in page points (see scan-look.ts scanPlan). */
+export interface ScanSource extends ScanLook, Box {
+  /** Baseline at `x`, and how much it drops per point to the right (a page scanned slightly turned). */
+  baseline: number;
+  slope: number;
+  words: { text: string; x: number; w: number }[];
+  /** scanStyle() and the place of the text when it was opened: words left alone keep their own pixels while both hold. */
+  style: string;
+  at: { x: number; y: number };
+}
+
 export interface EmbeddedFont {
   id: string;
   name: string;
@@ -297,6 +322,8 @@ export interface TextObject extends Base, Box {
   /** The WhiteoutObject hiding the original text this object replaces. */
   coverId?: string;
   removal?: TextRemoval;
+  /** The scanned line this text replaces: it is saved as pixels that look like the scan, not as text. */
+  scan?: ScanSource;
 }
 
 /** Effective weight of a text object; objects without `weight` derive it from `bold`. */
@@ -343,6 +370,8 @@ interface InkObject extends Base, Box {
 export interface WhiteoutObject extends Base, Box {
   type: 'whiteout';
   color: string;
+  /** The cover of a scanned line: its ink is cleared to the paper around it instead of a flat colour. */
+  scan?: ScanLook;
 }
 
 interface HighlightObject extends Base, Box {

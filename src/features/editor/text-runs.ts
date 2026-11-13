@@ -6,6 +6,7 @@ import {
   SPACE_GAP,
   type PdfFontRef,
   type RemovalTarget,
+  type ScanSource,
   type SourceGlyph,
   type TextFill,
   type TextOutline,
@@ -37,6 +38,8 @@ export type TextRun = TextParagraph & {
     lines: { xs: number[]; end: number; glyphs: SourceGlyph[]; visual?: string }[];
     fonts: TextSource['fonts'];
   };
+  /** A line of a scanned page read by OCR (scan-text.ts): where its words are in the picture, and its look. */
+  scan?: Omit<ScanSource, 'style' | 'at'>;
 };
 
 type PdfJsOps = Awaited<ReturnType<typeof loadPdfJs>>['OPS'];
@@ -123,7 +126,8 @@ export async function pageText(file: Blob, pageIndex: number): Promise<{ runs: T
 
 /**
  * What Edit Text is looking at: `text` native text it can edit; `scan` an image of a page; `ocr` a scan with a
- * hidden text layer from OCR (not the page's real text, never offered as it); `outlines` text converted to shapes;
+ * hidden text layer from OCR (not the page's real text, never offered as it: like a plain scan, its picture is
+ * read again by scan-text.ts); `outlines` text converted to shapes;
  * `unreadable` text drawn with fonts that give no usable characters (or mirrored); `empty` nothing to edit.
  */
 export type PageKind = 'text' | 'scan' | 'ocr' | 'outlines' | 'unreadable' | 'empty';

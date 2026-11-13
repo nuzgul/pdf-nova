@@ -549,6 +549,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     check: 'Rimuoverlo avrebbe spostato altro contenuto, quindi non è stato riscritto.',
     // This file could not be read in detail.
     noScan: 'Questo file non ha potuto essere letto nel dettaglio.',
+    // This page is a scanned picture: the new words are drawn over it and the old ones stay in the picture underneath.
+    scan: 'Questa pagina è un’immagine scansionata: le nuove parole vengono disegnate sopra e quelle vecchie restano nell’immagine sottostante.',
   },
   styleWarnings: {
     // Text color could not be matched reliably; check the replacement before saving.
@@ -559,6 +561,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       'Il colore originale usa uno spazio colore speciale; la sostituzione usa il colore da schermo più vicino.',
     // This paragraph mixes styles; it is edited in its main style.
     mixed: 'Questo paragrafo mescola più stili; viene modificato nel suo stile principale.',
+    // Font, size and color were estimated from the scanned picture; check the replacement before saving.
+    scanned:
+      'Carattere, dimensione e colore sono stati stimati dall’immagine scansionata; controlla la sostituzione prima di salvare.',
   },
   fontErrors: {
     // No weights available.
@@ -651,12 +656,21 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     downloaded: 'Salvato e scaricato',
   },
   notices: {
-    // This page has no editable text. (scanned page)
+    // This page has no editable text. You can still add text, whiteout and other objects on top.
     noEditableText:
-      'Questa pagina non contiene testo modificabile. Se è una pagina scansionata, le sue parole fanno parte di un’immagine e non possono essere modificate qui come testo; puoi comunque aggiungere testo, bianchetto e altri oggetti sopra.',
-    // This page is a scan with a hidden text layer made by OCR. That layer is not the page’s real text (the words you see are an image), so it is not offered for editing; you can still add text, whiteout and other objects on top.
-    ocrLayer:
-      'Questa pagina è una scansione con un livello di testo nascosto creato dall’OCR. Quel livello non è il vero testo della pagina (le parole che vedi sono un’immagine), quindi non viene proposto per la modifica; puoi comunque aggiungere testo, correttore e altri oggetti sopra.',
+      'Questa pagina non contiene testo modificabile. Puoi comunque aggiungere testo, bianchetto e altri oggetti sopra.',
+    // This page is a scan (a picture of a page). Reading its text on your device…
+    scanReading:
+      'Questa pagina è una scansione (l’immagine di una pagina). Lettura del testo sul tuo dispositivo…',
+    // This page is a scan: its lines were read on your device (OCR). Click a line to change it. New words are drawn to look like the scan and the words you leave alone keep their own pixels. OCR can misread, so check the line you change.
+    scanRead:
+      'Questa pagina è una scansione: le sue righe sono state lette sul tuo dispositivo (OCR). Fai clic su una riga per modificarla. Le nuove parole vengono disegnate in modo da somigliare alla scansione e le parole che non tocchi conservano i propri pixel. L’OCR può sbagliare: controlla la riga che modifichi.',
+    // This page is a picture and no text could be read in it. You can still add text, whiteout and other objects on top.
+    scanNoText:
+      'Questa pagina è un’immagine e non è stato possibile leggervi alcun testo. Puoi comunque aggiungere testo, bianchetto e altri oggetti sopra.',
+    // This scanned page could not be read (the text reader did not start). You can still add text, whiteout and other objects on top.
+    scanFailed:
+      'Non è stato possibile leggere questa pagina scansionata (il lettore di testo non si è avviato). Puoi comunque aggiungere testo, bianchetto e altri oggetti sopra.',
     // The text of this page was converted to shapes (outlines): no letters are left to edit as text. You can cover it and add new text on top.
     outlinedText:
       'Il testo di questa pagina è stato convertito in forme (tracciati): non restano lettere da modificare come testo. Puoi coprirlo e aggiungere nuovo testo sopra.',

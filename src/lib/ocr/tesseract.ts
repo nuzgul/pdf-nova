@@ -24,19 +24,33 @@ export interface OcrWord {
   y1: number;
 }
 
+/** A line of text as the engine saw it, in the recognised image's pixels. */
+export interface OcrLine {
+  confidence: number;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  /** Two points of the baseline, left and right. */
+  baseline: { x0: number; y0: number; x1: number; y1: number };
+  words: OcrWord[];
+}
+
 export interface OcrPageResult {
   text: string;
   /** Mean word confidence 0–100 (0 when no words). */
   confidence: number;
   words: OcrWord[];
-  /** Single-page PDF holding only the invisible text layer (Tesseract's PDF renderer). */
+  lines: OcrLine[];
+  /** Single-page PDF holding only the invisible text layer (Tesseract's PDF renderer); empty when not asked for. */
   textLayer: Uint8Array;
   imageWidth: number;
   imageHeight: number;
 }
 
 export interface OcrEngine {
-  recognize(image: Blob, width: number, height: number, dpi: number): Promise<OcrPageResult>;
+  /** `layer: false` skips the text-layer PDF (Edit PDF only needs the lines). */
+  recognize(image: Blob, width: number, height: number, dpi: number, layer?: boolean): Promise<OcrPageResult>;
   terminate(): Promise<void>;
 }
 
@@ -111,7 +125,8 @@ export async function createOcrEngine(
     });
   await call('initialize', { languages });
   return {
-    recognize: (image, width, height, dpi) => call('recognize', { image, width, height, dpi }),
+    recognize: (image, width, height, dpi, layer = true) =>
+      call('recognize', { image, width, height, dpi, layer }),
     terminate: async () => stop(),
   };
 }

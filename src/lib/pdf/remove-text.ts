@@ -45,6 +45,7 @@ export const KEPT = {
   page: 'This page’s content could not be read completely.',
   check: 'Removing it would have moved other content, so it was not rewritten.',
   noScan: 'This file could not be read in detail.',
+  scan: 'This page is a scanned picture: the new words are drawn over it and the old ones stay in the picture underneath.',
 } as const;
 
 /**

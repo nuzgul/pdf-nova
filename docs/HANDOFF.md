@@ -1,5 +1,39 @@
 # Handoff — PDF NOVA web
 
+## ⏸ 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — PAUSED, NOT DEPLOYABLE (usage limit)
+
+Owner request: a scanned page must be editable, new text keeping the scan's look (colour, faded / pixelated, font
+family, weight). Work is in worktree `.claude/worktrees/scan-text-editing`, branch `claude/scan-text-editing`
+(from live `e8a2449`), WIP commit only. Nothing merged, nothing deployed.
+
+Done (typecheck clean, `src/lib/pdf/scan-look.test.ts` 20 passed):
+- `src/lib/pdf/scan-look.ts` (pure): paper / ink / grain / blur measures, `scanPlan` (word-by-word diff: words left
+  alone keep their own pixels, words after a change slide as pixels, changed words are drawn again), `composePatch`
+  (ink cleared to the paper around it + moved words + new ink, transparent elsewhere), `encodePng`.
+- `src/features/editor/scan-text.ts`: page raster at the scan's own density, OCR lines (tesseract, on device, Free),
+  per-line font match against Arimo / Tinos / Cousine / Carlito (regular, bold, italic), `scanPatch`,
+  `flattenScans` (save), `useScanPatches` (preview). OCR engine now returns lines (`src/lib/ocr/*`).
+- Editor wiring: `TextRun.scan`, `liftRun`, `PageStage` (patch image), `EditorWorkspace` (OCR on scan / OCR-layer
+  pages in Edit Text, save through `flattenScans`), notices and `kept.scan` / `styleWarnings.scanned` in 6 languages
+  (`ocrLayer` notice removed, `noEditableText` reworded).
+- Trial (`tests/e2e/zz-scan-dev.spec.ts`, synthetic 150 dpi scan from `tests/e2e/scan-fixture.ts`, dev server): 9 / 9
+  lines get the right family, weight and slant, baselines within 0.4 pt, blur 0.75 (true 0.8), grain 3.2 (true 3);
+  a two-word edit renders and saves convincingly (read in about 7 s).
+
+**When the owner says proceed** (in that worktree; `node_modules` is a copy of the main one + `@hyzyla/pdfium`):
+1. `scanPlan`: place new words by their ink, not their pen origin (pass side bearings; the gap before a new word
+   starting with "1" is a little wide).
+2. Remove the debug hooks `__scanDebug` / `__scanFits` in `scan-text.ts`; delete `tests/e2e/zz-scan-dev.spec.ts`.
+3. Write `tests/e2e/editor-scan.spec.ts` (edit a word, save, compare pixels: untouched words identical, page outside
+   the patch identical); update `editor-notices.spec.ts` (a picture without text now says "This page is a picture
+   and no text could be read in it").
+4. Run lint, all unit tests, `i18n:check`, knip, build, editor e2e. Time a full A4 page. Try real scans (JPEG,
+   black-and-white, slightly turned, Arabic), none tested yet.
+5. Docs: `TOOL_STATUS.md`, `EDIT_PDF_PRECISION.md` (level 4 now exists, with its limits: the old words stay in the
+   picture under the patch; four font families; languages = page language + browser languages + English),
+   `docs/history/owner-requests.md`.
+6. Merge into `claude/inspiring-galileo-9g9wm8` and deploy only with the owner's OK.
+
 ## ▶ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — LIVE (`24ec628`, tag `deploy-20261113-095650`)
 
 Owner prompt "Ultimate PDF editing engine" (2026-11-13), then "proceed". Full report: `docs/EDIT_PDF_PRECISION.md`

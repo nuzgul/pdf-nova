@@ -17,6 +17,7 @@ import en from '@/i18n/messages/en/workspaces/editor';
 import { fontState, resolveFont, type FontChoice } from './font-resolver';
 import { textMeasure } from './fonts';
 import { styleKey } from '@/lib/pdf/local-edit';
+import { scanStyle } from '@/lib/pdf/scan-look';
 import type { TextRun } from './text-runs';
 
 /**
@@ -301,8 +302,15 @@ export function liftRun(
     y: run.y - 1,
     w: run.w + 2,
     h: run.h + 2,
-    color: background,
+    color: run.scan?.paper ?? background,
     ...(rotation ? { rotation } : {}),
   };
+  // A scanned line: the pair is shown and saved as pixels of the scan (scan-look.ts), word by word while the text
+  // keeps this style and place.
+  if (run.scan) {
+    const { ppp, paper, ink, blur, noise, bitonal } = run.scan;
+    cover.scan = { ppp, paper, ink, blur, noise, ...(bitonal ? { bitonal } : {}) };
+    text.scan = { ...run.scan, style: scanStyle(text), at: { x: text.x, y: text.y } };
+  }
   return { cover, text };
 }
