@@ -245,6 +245,13 @@ const sections: LegalSection[] = [
           These are strictly necessary for the features you use and need no consent. Advertising cookies are
           covered by Google&rsquo;s consent message.
         </p>
+        <p>
+          <strong>Tutorial video (YouTube).</strong> The Edit PDF page can show a tutorial video hosted on
+          YouTube. Nothing is loaded from YouTube until you click the video. When you click it, the player
+          loads from youtube-nocookie.com, YouTube&rsquo;s privacy-enhanced mode: Google then receives your IP
+          address and information about your browser, and may store data on your device to play the video,
+          under Google&rsquo;s own privacy policy.
+        </p>
       </>
     ),
   },
@@ -333,6 +340,10 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>OVH</strong> (France): hosts pdf-nova.com and our own conversion server.
+          </li>
+          <li>
+            <strong>YouTube</strong> (Google): the tutorial video player on the Edit PDF page, only after you
+            click the video.
           </li>
           <li>
             <strong>Google, Microsoft, Dropbox</strong>: only if you connect your own cloud drive or sign in

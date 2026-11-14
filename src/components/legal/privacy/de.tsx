@@ -270,6 +270,14 @@ const sections: LegalSection[] = [
           Diese sind für die von Ihnen genutzten Funktionen unbedingt erforderlich und benötigen keine
           Einwilligung. Werbe-Cookies werden über die Einwilligungsmeldung von Google geregelt.
         </p>
+        <p>
+          <strong>Tutorial-Video (YouTube).</strong> Die Seite „PDF-Text bearbeiten“ kann ein auf YouTube
+          gehostetes Tutorial-Video anzeigen. Von YouTube wird nichts geladen, bevor Sie auf das Video
+          klicken. Wenn Sie darauf klicken, wird der Player von youtube-nocookie.com geladen, dem erweiterten
+          Datenschutzmodus von YouTube: Google erhält dann Ihre IP-Adresse und Informationen über Ihren
+          Browser und kann Daten auf Ihrem Gerät speichern, um das Video abzuspielen, nach Googles eigener
+          Datenschutzerklärung.
+        </p>
       </>
     ),
   },
@@ -365,6 +373,10 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>OVH</strong> (Frankreich): hostet pdf-nova.com und unseren eigenen Konvertierungsserver.
+          </li>
+          <li>
+            <strong>YouTube</strong> (Google): der Player des Tutorial-Videos auf der Seite „PDF-Text
+            bearbeiten“, erst nachdem Sie auf das Video klicken.
           </li>
           <li>
             <strong>Google, Microsoft, Dropbox</strong>: nur wenn Sie Ihr eigenes Cloud-Laufwerk verbinden

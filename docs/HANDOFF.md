@@ -7,6 +7,29 @@
 against https://pdf-nova.com with a temporary config (as after rounds 1 and 2), and one edit on the owner's scan in
 his Chrome (undo it, close the tab). Round 3 itself is described under "Round 3" below; rounds 1 and 2 are live.
 
+## 2026-11-14: TUTORIAL VIDEO ON /edit-pdf + PRIVACY SENTENCE — LIVE (`da813db`, tag `deploy-20261114-094757`)
+
+Scheduled task `pdfnova-edit-page-video` (owner approvals of 2026-11-11, `docs/history/owner-requests.md`).
+- **Video id**: post 30 was `skipped` because the owner posted the same file early (2026-11-13, campaign
+  `x20261113-now`, post 214): https://youtu.be/QGXWOyOu3Nk. YouTube API: `public`, embeddable, published
+  2026-11-13T00:58:08Z, duration PT1M41S.
+- `src/features/tools/registry/edit.ts` (`edit-pdf` → `video`): `youtubeId` `QGXWOyOu3Nk`, `uploadDate`
+  `2026-11-13T00:58:08+00:00`, `duration` PT1M40S → PT1M41S. `ToolVideo.test.ts` now reads the duration from the
+  registry instead of the old literal.
+- **Privacy** (6 languages, `src/components/legal/privacy/*.tsx`): the approved paragraph "Tutorial video (YouTube)…"
+  in "Website cookies and browser storage", and a YouTube (Google) line in "Service providers" (player on the Edit
+  PDF page, only after a click). Translations are faithful to the English; `LEGAL_UPDATED` → 14 Nov 2026.
+- Merged the newer live branch (`3bdbfd7`, scan editing) before deploying.
+Tests (after the merge): typecheck, lint, i18n:check, units 1675 passed (10 skipped), production build, e2e desktop
+seo + i18n + editor-notices + editor-layout 18 passed. Local production build (Playwright, Chrome): block shown,
+0 YouTube requests and 0 iframes before the click, after the click the youtube-nocookie player loads and plays,
+0 CSP console errors; /fr/edit-pdf shows the block without VideoObject. This checkout lacked `@hyzyla/pdfium`
+(copied from the round-3 worktree's node_modules; not committed). Not run: mobile e2e, other specs.
+Live (curl, 2026-11-14 ~09:5x UTC): /api/health revision da813db; /edit-pdf has `video-heading`, `VideoObject`
+(PT1M41S), no `<iframe>` (youtube.com only in the JSON-LD `embedUrl`); /fr/edit-pdf has the block, no
+VideoObject; /privacy and the 5 translations show the new paragraph; CSP `frame-src` lists only
+`https://www.youtube-nocookie.com` for YouTube. Rollback image `pdf-nova-app:before-edit-video-20261114-094757`.
+
 ## 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — LIVE (`3bdbfd7`, tag `deploy-20261113-184151`)
 
 Owner request (full text in `docs/history/owner-requests.md`): a scanned page must be editable, new text keeping the
