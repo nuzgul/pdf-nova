@@ -1,11 +1,18 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-14: EDITING SCANNED PAGES, ROUND 3 — COMMITTED ON `claude/scan-text-editing`, NOT DEPLOYED (live is still `3bdbfd7`, tag `deploy-20261113-184151`)
+## ▶ 2026-11-14: EDITING SCANNED PAGES, ROUND 3 — LIVE (`f45709d`, tag `deploy-20261114-181759`)
 
-**When the owner says deploy**: push `claude/scan-text-editing` as the live branch (fast-forward),
-`bash scripts/deploy.sh scan-editing-3`, then `editor-scan` (6), `editor-notices` (2) and two other editor specs
-against https://pdf-nova.com with a temporary config (as after rounds 1 and 2), and one edit on the owner's scan in
-his Chrome (undo it, close the tab). Round 3 itself is described under "Round 3" below; rounds 1 and 2 are live.
+Owner: "Yes, deploy". The live branch had moved on (tutorial video `da813db`, docs `c48c7ca`): merged into
+`claude/scan-text-editing` (one HANDOFF conflict, both entries kept), pushed as `claude/inspiring-galileo-9g9wm8`,
+`bash scripts/deploy.sh scan-editing-3` (checks, build, smoke, IndexNow 588 URLs 200). `/api/health` revision
+`f45709d`. Rollback image `pdf-nova-app:before-scan-editing-3-20261114-181759`.
+Live checks (temporary Playwright config against https://pdf-nova.com, deleted after): `editor-scan` 6,
+`editor-notices` 2, `editor-layout` 3: 10 passed, 1 failed on the first run (`editor-layout` "amount flush right":
+the page's text runs not there within 5 s while the OCR tests ran beside it), then `editor-layout` passed 4 of 4
+alone (`--repeat-each 2`). Owner's Chrome: his scan was still open in the editor with his own unsaved edits
+(N°174/2026), so nothing was edited or undone there; the redrawn number looked upright, as dark as its line and
+in line with it; tab closed. Not run live: `editor-scan.mobile`.
+Round 3 itself is described under "Round 3" below.
 
 ## 2026-11-14: TUTORIAL VIDEO ON /edit-pdf + PRIVACY SENTENCE — LIVE (`da813db`, tag `deploy-20261114-094757`)
 

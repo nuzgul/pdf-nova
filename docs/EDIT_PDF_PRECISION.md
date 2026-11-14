@@ -262,7 +262,7 @@ pixelated ink, font family, weight). A scan is a picture, so nothing here touche
   bold labels and regular text told apart word by word in the six lines that mix them. The three edits tried
   ("N°174/2026", "15 juin", "IAB" beside the bold "Concerne") come out in the weight, lean and colour of their
   lines. Known difference left: drawn edges are smoother than the scan's slightly rough ones.
-- **Round 3** (2026-11-14, committed, not deployed yet): every word of a scan redrawn in its measured look and
+- **Round 3** (2026-11-14, live `f45709d`, tag `deploy-20261114-181759`): every word of a scan redrawn in its measured look and
   compared with its own pixels, on the owner's 5 pages and 22 generated scans in real Windows fonts with the truth
   of every word (temporary harness, not kept). What changed:
   - _Place and width._ A canvas gives a letter's outline in whole pixels at text size: the blank sides of new words
