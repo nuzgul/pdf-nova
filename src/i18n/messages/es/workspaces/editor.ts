@@ -549,6 +549,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     check: 'Eliminarlo habría desplazado otro contenido, así que no se ha reescrito.',
     // This file could not be read in detail.
     noScan: 'No se ha podido leer este archivo en detalle.',
+    // This page is a scanned picture: the new words are drawn over it and the old ones stay in the picture underneath.
+    scan: 'Esta página es una imagen escaneada: las palabras nuevas se dibujan encima y las antiguas permanecen en la imagen, debajo.',
   },
   styleWarnings: {
     // Text color could not be matched reliably; check the replacement before saving.
@@ -559,6 +561,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       'El color original usa un espacio de color especial; el reemplazo usa el color de pantalla más cercano.',
     // This paragraph mixes styles; it is edited in its main style.
     mixed: 'Este párrafo mezcla estilos; se edita con su estilo principal.',
+    // Font, size and color were estimated from the scanned picture; check the replacement before saving.
+    scanned:
+      'La fuente, el tamaño y el color se han estimado a partir de la imagen escaneada; revise el reemplazo antes de guardar.',
   },
   fontErrors: {
     // No weights available.
@@ -652,12 +657,20 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     downloaded: 'Guardado y descargado',
   },
   notices: {
-    // This page has no editable text. (scanned page)
+    // This page has no editable text. You can still add text, whiteout and other objects on top.
     noEditableText:
-      'Esta página no tiene texto editable. Si es una página escaneada, sus palabras forman parte de una imagen y no se pueden editar aquí como texto; aún puede añadir texto, corrector y otros objetos encima.',
-    // This page is a scan with a hidden text layer made by OCR. That layer is not the page’s real text (the words you see are an image), so it is not offered for editing; you can still add text, whiteout and other objects on top.
-    ocrLayer:
-      'Esta página es un escaneo con una capa de texto oculta creada por OCR. Esa capa no es el texto real de la página (las palabras que ve son una imagen), por lo que no se ofrece para editar; puede seguir añadiendo texto, corrector y otros objetos encima.',
+      'Esta página no tiene texto editable. Aún puede añadir texto, corrector y otros objetos encima.',
+    // This page is a scan (a picture of a page). Reading its text on your device…
+    scanReading: 'Esta página es un escaneo (una imagen de una página). Leyendo su texto en su dispositivo…',
+    // This page is a scan: its lines were read on your device (OCR). Click a line to change it. New words are drawn to look like the scan and the words you leave alone keep their own pixels. OCR can misread, so check the line you change.
+    scanRead:
+      'Esta página es un escaneo: sus líneas se han leído en su dispositivo (OCR). Haga clic en una línea para cambiarla. Las palabras nuevas se dibujan para parecerse al escaneo y las que no toca conservan sus propios píxeles. El OCR puede equivocarse: revise la línea que cambie.',
+    // This page is a picture and no text could be read in it. You can still add text, whiteout and other objects on top.
+    scanNoText:
+      'Esta página es una imagen y no se ha podido leer ningún texto en ella. Aún puede añadir texto, corrector y otros objetos encima.',
+    // This scanned page could not be read (the text reader did not start). You can still add text, whiteout and other objects on top.
+    scanFailed:
+      'No se ha podido leer esta página escaneada (el lector de texto no se inició). Aún puede añadir texto, corrector y otros objetos encima.',
     // The text of this page was converted to shapes (outlines): no letters are left to edit as text. You can cover it and add new text on top.
     outlinedText:
       'El texto de esta página se convirtió en formas (contornos): no quedan letras que editar como texto. Puede cubrirlo y añadir texto nuevo encima.',

@@ -344,6 +344,7 @@ const editor = {
     page: 'This page’s content could not be read completely.',
     check: 'Removing it would have moved other content, so it was not rewritten.',
     noScan: 'This file could not be read in detail.',
+    scan: 'This page is a scanned picture: the new words are drawn over it and the old ones stay in the picture underneath.',
   },
 
   /** Warnings about the style of replaced text. */
@@ -352,6 +353,8 @@ const editor = {
     colorSpace:
       'The original color uses a special color space; the replacement uses the closest screen color.',
     mixed: 'This paragraph mixes styles; it is edited in its main style.',
+    scanned:
+      'Font, size and color were estimated from the scanned picture; check the replacement before saving.',
   },
 
   /** Errors about fonts shown under the font controls. */
@@ -410,9 +413,14 @@ const editor = {
   /** Notices in the floating message and the replaced-text disclosures. */
   notices: {
     noEditableText:
-      'This page has no editable text. If it is a scanned page, its words are part of an image and cannot be edited as text here; you can still add text, whiteout and other objects on top.',
-    ocrLayer:
-      'This page is a scan with a hidden text layer made by OCR. That layer is not the page’s real text (the words you see are an image), so it is not offered for editing; you can still add text, whiteout and other objects on top.',
+      'This page has no editable text. You can still add text, whiteout and other objects on top.',
+    scanReading: 'This page is a scan (a picture of a page). Reading its text on your device…',
+    scanRead:
+      'This page is a scan: its lines were read on your device (OCR). Click a line to change it. New words are drawn to look like the scan and the words you leave alone keep their own pixels. OCR can misread, so check the line you change.',
+    scanNoText:
+      'This page is a picture and no text could be read in it. You can still add text, whiteout and other objects on top.',
+    scanFailed:
+      'This scanned page could not be read (the text reader did not start). You can still add text, whiteout and other objects on top.',
     outlinedText:
       'The text of this page was converted to shapes (outlines): no letters are left to edit as text. You can cover it and add new text on top.',
     unreadableText:

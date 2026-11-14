@@ -11,6 +11,7 @@ import { fittedText, localLayoutOf, textCss } from './fonts';
 import { ObjectShape } from './ObjectShape';
 import { ic_drag_indicator } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useScanPatches, type ShownPatch } from './scan-text';
 import type { TextRun } from './text-runs';
 
 export type Tool =
@@ -205,6 +206,21 @@ function backgroundAround(canvas: HTMLCanvasElement | null, box: Box, scale: num
   return `#${hex(best.r)}${hex(best.g)}${hex(best.b)}`;
 }
 
+function ScanPatchImage({ id, patch }: { id: string; patch: ShownPatch }) {
+  if (!patch.url) return null;
+  return (
+    <image
+      data-scan-patch={id}
+      href={patch.url}
+      x={patch.x}
+      y={patch.y}
+      width={patch.w}
+      height={patch.h}
+      preserveAspectRatio="none"
+    />
+  );
+}
+
 export function PageStage(props: StageProps) {
   const t = useWorkspaceMessages('editor', en).stage;
   const { file, pageIndex, pageSize, zoom, objects, selectedId, editingId, tool, textRuns, onCancel } = props;
@@ -272,6 +288,7 @@ export function PageStage(props: StageProps) {
   }
   const sample = (run: TextRun) =>
     backgroundAround(canvasRef.current, run, (canvasRef.current?.width ?? 0) / pageSize.w);
+  const patches = useScanPatches(file, objects, editingId);
 
   // Render the page with pdf.js at the current zoom (sharp on HiDPI). A newer
   // render cancels the one in flight — pdf.js can't draw twice on one canvas.
@@ -581,7 +598,12 @@ export function PageStage(props: StageProps) {
               touchAction: 'none',
             }}
           >
-            <ObjectShape o={o} hideText={o.id === editingId && !typingLocal} cut={cuts.get(o.id)} />
+            {/* A replaced scanned line is the picture laid over the scan (scan-text.ts), as it is saved. */}
+            {patches.has(o.id) ? (
+              <ScanPatchImage id={o.id} patch={patches.get(o.id)!} />
+            ) : (
+              <ObjectShape o={o} hideText={o.id === editingId && !typingLocal} cut={cuts.get(o.id)} />
+            )}
             {/* Generous invisible hit area for thin objects. */}
             {o.type === 'line' ? (
               <line x1={o.x1} y1={o.y1} x2={o.x2} y2={o.y2} stroke="transparent" strokeWidth={10 / zoom} />

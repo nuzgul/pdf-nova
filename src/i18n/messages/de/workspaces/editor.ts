@@ -549,6 +549,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     check: 'Das Entfernen hätte anderen Inhalt verschoben, daher wurde nicht neu geschrieben.',
     // This file could not be read in detail.
     noScan: 'Diese Datei konnte nicht im Detail gelesen werden.',
+    // This page is a scanned picture: the new words are drawn over it and the old ones stay in the picture underneath.
+    scan: 'Diese Seite ist ein gescanntes Bild: Die neuen Wörter werden darübergezeichnet, die alten bleiben im Bild darunter erhalten.',
   },
   styleWarnings: {
     // Text color could not be matched reliably; check the replacement before saving.
@@ -559,6 +561,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       'Die Originalfarbe verwendet einen speziellen Farbraum; der Ersatz verwendet die ähnlichste Bildschirmfarbe.',
     // This paragraph mixes styles; it is edited in its main style.
     mixed: 'Dieser Absatz mischt Stile; er wird in seinem Hauptstil bearbeitet.',
+    // Font, size and color were estimated from the scanned picture; check the replacement before saving.
+    scanned:
+      'Schrift, Größe und Farbe wurden aus dem gescannten Bild geschätzt; prüfen Sie den Ersatz vor dem Speichern.',
   },
   fontErrors: {
     // No weights available.
@@ -654,12 +659,20 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     downloaded: 'Gespeichert und heruntergeladen',
   },
   notices: {
-    // This page has no editable text. (scanned page)
+    // This page has no editable text. You can still add text, whiteout and other objects on top.
     noEditableText:
-      'Diese Seite enthält keinen bearbeitbaren Text. Wenn es eine gescannte Seite ist, sind ihre Wörter Teil eines Bildes und können hier nicht als Text bearbeitet werden; Sie können weiterhin Text, Abdeckung und andere Objekte darüber hinzufügen.',
-    // This page is a scan with a hidden text layer made by OCR. That layer is not the page’s real text (the words you see are an image), so it is not offered for editing; you can still add text, whiteout and other objects on top.
-    ocrLayer:
-      'Diese Seite ist ein Scan mit einer verborgenen Textebene aus der OCR. Diese Ebene ist nicht der echte Text der Seite (die sichtbaren Wörter sind ein Bild) und wird daher nicht zum Bearbeiten angeboten; Sie können weiterhin Text, Abdeckungen und andere Objekte darüberlegen.',
+      'Diese Seite enthält keinen bearbeitbaren Text. Sie können weiterhin Text, Abdeckung und andere Objekte darüber hinzufügen.',
+    // This page is a scan (a picture of a page). Reading its text on your device…
+    scanReading: 'Diese Seite ist ein Scan (ein Bild einer Seite). Ihr Text wird auf Ihrem Gerät gelesen …',
+    // This page is a scan: its lines were read on your device (OCR). Click a line to change it. New words are drawn to look like the scan and the words you leave alone keep their own pixels. OCR can misread, so check the line you change.
+    scanRead:
+      'Diese Seite ist ein Scan: Ihre Zeilen wurden auf Ihrem Gerät gelesen (OCR). Klicken Sie auf eine Zeile, um sie zu ändern. Neue Wörter werden so gezeichnet, dass sie wie der Scan aussehen; Wörter, die Sie nicht ändern, behalten ihre eigenen Pixel. Die OCR kann sich irren: Prüfen Sie die Zeile, die Sie ändern.',
+    // This page is a picture and no text could be read in it. You can still add text, whiteout and other objects on top.
+    scanNoText:
+      'Diese Seite ist ein Bild, in dem kein Text gelesen werden konnte. Sie können weiterhin Text, Abdeckung und andere Objekte darüber hinzufügen.',
+    // This scanned page could not be read (the text reader did not start). You can still add text, whiteout and other objects on top.
+    scanFailed:
+      'Diese gescannte Seite konnte nicht gelesen werden (die Texterkennung ist nicht gestartet). Sie können weiterhin Text, Abdeckung und andere Objekte darüber hinzufügen.',
     // The text of this page was converted to shapes (outlines): no letters are left to edit as text. You can cover it and add new text on top.
     outlinedText:
       'Der Text dieser Seite wurde in Formen (Pfade) umgewandelt: Es sind keine Buchstaben mehr vorhanden, die sich als Text bearbeiten lassen. Sie können ihn abdecken und neuen Text darüberlegen.',

@@ -586,6 +586,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     check: 'كانت إزالته ستؤدي إلى تحريك محتوى آخر، لذلك لم يُعد كتابته.',
     // This file could not be read in detail.
     noScan: 'تعذّرت قراءة هذا الملف بالتفصيل.',
+    // This page is a scanned picture: the new words are drawn over it and the old ones stay in the picture underneath.
+    scan: 'هذه الصفحة صورة ممسوحة ضوئيًا: تُرسم الكلمات الجديدة فوقها وتبقى الكلمات القديمة في الصورة تحتها.',
   },
   styleWarnings: {
     // Text color could not be matched reliably; check the replacement before saving.
@@ -594,6 +596,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     colorSpace: 'يستخدم اللون الأصلي فضاءً لونيًا خاصًا؛ ويستخدم البديل أقرب لون معروض على الشاشة.',
     // This paragraph mixes styles; it is edited in its main style.
     mixed: 'تخلط هذه الفقرة أنماطًا مختلفة؛ ويجري تحريرها بنمطها الرئيسي.',
+    // Font, size and color were estimated from the scanned picture; check the replacement before saving.
+    scanned: 'قُدِّر الخط والحجم واللون من الصورة الممسوحة ضوئيًا؛ تحقّق من النص البديل قبل الحفظ.',
   },
   fontErrors: {
     // No weights available.
@@ -683,12 +687,20 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     downloaded: 'تم الحفظ والتنزيل',
   },
   notices: {
-    // This page has no editable text. (scanned page)
+    // This page has no editable text. You can still add text, whiteout and other objects on top.
     noEditableText:
-      'لا تحتوي هذه الصفحة على نص قابل للتعديل. إذا كانت صفحة ممسوحة ضوئيًا، فكلماتها جزء من صورة ولا يمكن تعديلها كنص هنا؛ ولا يزال بإمكانك إضافة نص وطمس وعناصر أخرى فوقها.',
-    // This page is a scan with a hidden text layer made by OCR. That layer is not the page’s real text (the words you see are an image), so it is not offered for editing; you can still add text, whiteout and other objects on top.
-    ocrLayer:
-      'هذه الصفحة ممسوحة ضوئيًا وتحتوي على طبقة نص مخفية أنشأها التعرّف الضوئي على الحروف. هذه الطبقة ليست النص الحقيقي للصفحة (الكلمات التي تراها صورة)، لذلك لا تُعرَض للتعديل؛ ويمكنك مع ذلك إضافة نص وتغطية بيضاء وعناصر أخرى فوقها.',
+      'لا تحتوي هذه الصفحة على نص قابل للتعديل. لا يزال بإمكانك إضافة نص وطمس وعناصر أخرى فوقها.',
+    // This page is a scan (a picture of a page). Reading its text on your device…
+    scanReading: 'هذه الصفحة ممسوحة ضوئيًا (صورة لصفحة). تجري قراءة نصها على جهازك…',
+    // This page is a scan: its lines were read on your device (OCR). Click a line to change it. New words are drawn to look like the scan and the words you leave alone keep their own pixels. OCR can misread, so check the line you change.
+    scanRead:
+      'هذه الصفحة ممسوحة ضوئيًا: قُرئت سطورها على جهازك (التعرّف الضوئي على الحروف). انقر على سطر لتغييره. تُرسم الكلمات الجديدة لتشبه الصفحة الممسوحة، وتحتفظ الكلمات التي لا تغيّرها ببكسلاتها الأصلية. قد يخطئ التعرّف الضوئي: تحقّق من السطر الذي تغيّره.',
+    // This page is a picture and no text could be read in it. You can still add text, whiteout and other objects on top.
+    scanNoText:
+      'هذه الصفحة صورة ولم يُعثر فيها على نص يمكن قراءته. لا يزال بإمكانك إضافة نص وطمس وعناصر أخرى فوقها.',
+    // This scanned page could not be read (the text reader did not start). You can still add text, whiteout and other objects on top.
+    scanFailed:
+      'تعذّرت قراءة هذه الصفحة الممسوحة ضوئيًا (لم يبدأ قارئ النص). لا يزال بإمكانك إضافة نص وطمس وعناصر أخرى فوقها.',
     // The text of this page was converted to shapes (outlines): no letters are left to edit as text. You can cover it and add new text on top.
     outlinedText:
       'حُوِّل نص هذه الصفحة إلى أشكال (مسارات): لم تبقَ حروف يمكن تعديلها كنص. يمكنك تغطيته وإضافة نص جديد فوقه.',

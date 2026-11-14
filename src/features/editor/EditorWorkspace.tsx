@@ -83,6 +83,7 @@ import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
 import { PageStage, translate, type Tool } from './PageStage';
+import { flattenScans, ocrLanguages, scanText } from './scan-text';
 import { SignatureDialog, type SignatureImage } from './SignatureDialog';
 import {
   documentPalette,
@@ -349,20 +350,34 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     };
     let cancelled = false;
     pageText(source, page)
-      .then(({ runs, kind }) => {
+      .then(async ({ runs, kind }) => {
         if (cancelled) return;
+        // A scanned page (with or without a hidden OCR layer) is a picture: Edit Text reads its lines on this
+        // device and offers them, said as what they are. Select & Move only uses lines already read.
+        if (!runs.length && (kind === 'scan' || kind === 'ocr')) {
+          if (tool !== 'edit-text') return;
+          setNotice(t.notices.scanReading);
+          let lines: TextRun[] | null = null;
+          try {
+            lines = await scanText(source, page, ocrLanguages(locale));
+          } catch {
+            lines = null;
+          }
+          if (cancelled) return;
+          store(lines ?? []);
+          setNotice(!lines ? t.notices.scanFailed : lines.length ? t.notices.scanRead : t.notices.scanNoText);
+          return;
+        }
         store(runs);
-        // Nothing to edit as text: say what the page is (a scan, a scan with an OCR layer, outlines, unreadable
-        // fonts), never offer something else as its original text.
+        // Nothing to edit as text: say what the page is (outlines, unreadable fonts), never offer something else
+        // as its original text.
         if (!runs.length && tool === 'edit-text')
           setNotice(
-            kind === 'ocr'
-              ? t.notices.ocrLayer
-              : kind === 'outlines'
-                ? t.notices.outlinedText
-                : kind === 'unreadable'
-                  ? t.notices.unreadableText
-                  : t.notices.noEditableText,
+            kind === 'outlines'
+              ? t.notices.outlinedText
+              : kind === 'unreadable'
+                ? t.notices.unreadableText
+                : t.notices.noEditableText,
           );
       })
       .catch(() => {
@@ -373,7 +388,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     return () => {
       cancelled = true;
     };
-  }, [tool, file, page, pageRuns, t.notices]);
+  }, [tool, file, page, pageRuns, t.notices, locale]);
 
   const docSource = file?.status === 'ready' ? file.file : null;
   const textInspector = (selected ?? toolDefaults[tool])?.type === 'text';
@@ -832,7 +847,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       step(plural(locale, t.export.applying, final.length));
       // Copy image bytes: worker transfers detach buffers, and we keep editing afterwards.
       const fontCopies = new Map<string, Uint8Array>();
-      const payload = final.map((o) => {
+      // Replaced lines of a scanned page are saved as the pictures the page shows (scan-text.ts).
+      const written = await flattenScans(file.file, final);
+      const payload = written.map((o) => {
         if (o.type === 'image') return { ...o, bytes: o.bytes.slice() };
         if (o.type !== 'text') return o;
         const copy = (f: EmbeddedFont) => {
@@ -852,7 +869,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             : {}),
         };
       });
-      const { pdf: out, kept } = final.length
+      const { pdf: out, kept } = payload.length
         ? await runPdfTaskWithProgress('edit', [bytes, payload], (done, total) =>
             step(fmt(t.export.exporting, { done, total })),
           )
@@ -883,10 +900,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         0,
       );
       if (wide) overflowNote = plural(locale, t.export.overflow, wide);
-      if (out !== bytes && final.some((o) => o.type === 'text')) {
+      if (out !== bytes && written.some((o) => o.type === 'text')) {
         step(t.export.checking);
         // What the export really did to each original, so the check discounts covered originals only.
-        const done = final.map((o) =>
+        const done = written.map((o) =>
           o.type === 'text' && kept.some((k) => k.id === o.id)
             ? { ...o, removal: { ...o.removal!, method: 'cover' as const } }
             : o,

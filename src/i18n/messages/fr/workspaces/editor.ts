@@ -549,6 +549,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     check: 'Le supprimer aurait déplacé d’autres contenus : il n’a donc pas été réécrit.',
     // This file could not be read in detail.
     noScan: 'Ce fichier n’a pas pu être lu en détail.',
+    // This page is a scanned picture: the new words are drawn over it and the old ones stay in the picture underneath.
+    scan: 'Cette page est une image numérisée : les nouveaux mots sont dessinés par-dessus et les anciens restent dans l’image en dessous.',
   },
   styleWarnings: {
     // Text color could not be matched reliably; check the replacement before saving.
@@ -559,6 +561,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       'La couleur d’origine utilise un espace colorimétrique spécial ; le remplacement utilise la couleur d’écran la plus proche.',
     // This paragraph mixes styles; it is edited in its main style.
     mixed: 'Ce paragraphe mélange plusieurs styles ; il est modifié dans son style principal.',
+    // Font, size and color were estimated from the scanned picture; check the replacement before saving.
+    scanned:
+      'La police, la taille et la couleur ont été estimées d’après l’image numérisée ; vérifiez le remplacement avant d’enregistrer.',
   },
   fontErrors: {
     // No weights available.
@@ -652,12 +657,21 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     downloaded: 'Enregistré et téléchargé',
   },
   notices: {
-    // This page has no editable text. (scanned page)
+    // This page has no editable text. You can still add text, whiteout and other objects on top.
     noEditableText:
-      'Cette page ne contient aucun texte modifiable. S’il s’agit d’une page numérisée, ses mots font partie d’une image et ne peuvent pas être modifiés comme du texte ici ; vous pouvez toujours ajouter du texte, du blanc correcteur et d’autres objets par-dessus.',
-    // This page is a scan with a hidden text layer made by OCR. That layer is not the page’s real text (the words you see are an image), so it is not offered for editing; you can still add text, whiteout and other objects on top.
-    ocrLayer:
-      'Cette page est une numérisation avec une couche de texte cachée issue de l’OCR. Cette couche n’est pas le vrai texte de la page (les mots visibles sont une image) : elle n’est donc pas proposée à la modification ; vous pouvez toujours ajouter du texte, du blanc correcteur et d’autres objets par-dessus.',
+      'Cette page ne contient aucun texte modifiable. Vous pouvez toujours ajouter du texte, du blanc correcteur et d’autres objets par-dessus.',
+    // This page is a scan (a picture of a page). Reading its text on your device…
+    scanReading:
+      'Cette page est une numérisation (une image de page). Lecture de son texte sur votre appareil…',
+    // This page is a scan: its lines were read on your device (OCR). Click a line to change it. New words are drawn to look like the scan and the words you leave alone keep their own pixels. OCR can misread, so check the line you change.
+    scanRead:
+      'Cette page est une numérisation : ses lignes ont été lues sur votre appareil (OCR). Cliquez sur une ligne pour la modifier. Les nouveaux mots sont dessinés pour ressembler à la numérisation et les mots que vous ne touchez pas gardent leurs propres pixels. L’OCR peut se tromper : vérifiez la ligne que vous modifiez.',
+    // This page is a picture and no text could be read in it. You can still add text, whiteout and other objects on top.
+    scanNoText:
+      'Cette page est une image et aucun texte n’a pu y être lu. Vous pouvez toujours ajouter du texte, du blanc correcteur et d’autres objets par-dessus.',
+    // This scanned page could not be read (the text reader did not start). You can still add text, whiteout and other objects on top.
+    scanFailed:
+      'Cette page numérisée n’a pas pu être lue (le lecteur de texte n’a pas démarré). Vous pouvez toujours ajouter du texte, du blanc correcteur et d’autres objets par-dessus.',
     // The text of this page was converted to shapes (outlines): no letters are left to edit as text. You can cover it and add new text on top.
     outlinedText:
       'Le texte de cette page a été converti en formes (vectorisé) : il ne reste aucune lettre à modifier comme du texte. Vous pouvez le recouvrir et ajouter un nouveau texte par-dessus.',
