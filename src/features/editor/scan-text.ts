@@ -31,8 +31,10 @@ import {
   core,
   darkness,
   encodePng,
+  evenLight,
   gaussian,
   grain,
+  grow,
   hexOf,
   inkEdges,
   inkColumns,
@@ -41,10 +43,13 @@ import {
   levels,
   normal,
   outlineColumns,
+  pageSlope,
+  paperLight,
   profileScale,
   randomSource,
   rules,
   rgbOf,
+  roughness,
   scanPlan,
   scanStyle,
   seedOf,
@@ -53,7 +58,9 @@ import {
   shrink,
   type Levels,
   type PxRect,
+  walls,
   type ScanPlan,
+  type WordLook,
 } from '@/lib/pdf/scan-look';
 import { fontCss, libraryFont } from './font-library';
 import { baseMeasure, fittedText, textCss, textMeasure } from './fonts';
@@ -216,6 +223,8 @@ if (typeof window !== 'undefined')
 interface ScanLine {
   text: string;
   words: { text: string; x0: number; x1: number }[];
+  /** The places of the words in `words`, in the order they are read. */
+  reading: number[];
   x0: number;
   x1: number;
   /** The row of the crop the line stands on at its middle, and the baseline's drop per pixel to the right. */
@@ -233,6 +242,13 @@ interface ScanLine {
   /** The grain of the paper around the line (grey levels), and the ink (on the scale of `d`) it can pass for. */
   grain: number;
   floor: number;
+  /**
+   * What the ink weighs, column by column: the greys its pixels lie under the paper (light evened, paper at
+   * `white`), within two pixels of ink that counts (`around`). New words are drawn to weigh as much.
+   */
+  heft: Float32Array;
+  around: Uint8Array;
+  white: number;
   /** First and last inked row of the crop, on the line's own slope about its middle; the ink of every row and column. */
   top: number;
   bottom: number;
@@ -242,21 +258,73 @@ interface ScanLine {
 
 /** Lines the engine is less sure of than this are not offered (noise, drawings, handwriting). */
 const MIN_CONFIDENCE = 55;
-/** A baseline steeper than this (about 3°) is not edited in place. ponytail: straighten the scan first. */
-const MAX_SLOPE = 0.05;
+/** A baseline steeper than this (about 6°) is not edited in place. ponytail: straighten the scan first. */
+const MAX_SLOPE = 0.11;
 
-function lineOf(raster: PageRaster, l: OcrLine, zoom: number): ScanLine | null {
+/**
+ * The lines a line of the engine stands for: one, or one for each cell of a table and each column of a list (the
+ * engine reads across them). Words then slide within their own cell only, and a cell's sides are no letters.
+ */
+function linesOf(raster: PageRaster, l: OcrLine, zoom: number, turn: number): ScanLine[] {
+  // The side of a cell read as a letter is no word.
+  const words = l.words.filter((w) => w.text.trim() && !/^[|\[\]]+$/.test(w.text.trim()));
+  const sorted = [...words].sort((a, z) => a.x0 - z.x0);
+  const b = l.baseline;
+  const slope = b.x1 - b.x0 > 20 ? (b.y1 - b.y0) / (b.x1 - b.x0) : 0;
+  const part = (keep: typeof words): OcrLine => {
+    const [x0, x1] = [Math.min(...keep.map((w) => w.x0)), Math.max(...keep.map((w) => w.x1))];
+    // Of a turned line, a part holds only its own share of the drop.
+    const [before, after] = [Math.abs(slope) * (x0 - l.x0), Math.abs(slope) * (l.x1 - x1)];
+    return {
+      ...l,
+      words: words.filter((w) => keep.includes(w)),
+      x0,
+      x1,
+      y0: l.y0 + Math.max(0, slope > 0 ? before : after),
+      y1: l.y1 - Math.max(0, slope > 0 ? after : before),
+    };
+  };
+  // Columns: a blank wider than two and a half lines is no space between words.
+  const wide = (l.y1 - l.y0) * 2.5;
+  const cut = sorted.findIndex((w, i) => i > 0 && w.x0 - sorted[i - 1].x1 > wide);
+  if (cut > 0)
+    return [sorted.slice(0, cut), sorted.slice(cut)].flatMap((keep) =>
+      linesOf(raster, part(keep), zoom, turn),
+    );
+  if (!words.length) return [];
+  const read = lineOf(raster, part(words), zoom, turn);
+  if (!read) return [];
+  if (!('wall' in read)) return [read];
+  // The side of a cell stands between two of its words: each side of it is a line of its own.
+  const [left, right] = [
+    sorted.filter((w) => (w.x0 + w.x1) / 2 / zoom < read.wall),
+    sorted.filter((w) => (w.x0 + w.x1) / 2 / zoom >= read.wall),
+  ];
+  if (!left.length || !right.length) return [];
+  return [left, right].flatMap((keep) => linesOf(raster, part(keep), zoom, turn));
+}
+
+function lineOf(
+  raster: PageRaster,
+  l: OcrLine,
+  zoom: number,
+  turn: number,
+): ScanLine | { wall: number } | null {
+  // (The side of a cell read as a stroke at the end of a word is no letter of it.)
   const words = l.words
-    .filter((w) => w.text.trim())
-    .map((w) => ({ text: w.text.trim(), x0: w.x0 / zoom, x1: w.x1 / zoom }));
+    .map((w) => ({ text: w.text.trim().replace(/^\|+|\|+$/g, ''), x0: w.x0 / zoom, x1: w.x1 / zoom }))
+    .filter((w) => w.text);
+  if (!words.length) return null;
   // The text in reading order; the boxes from left to right (a right-to-left line is read from its right end).
   const text = words.map((w) => w.text).join(' ');
+  const read = [...words];
   words.sort((a, z) => a.x0 - z.x0);
   if (l.confidence < MIN_CONFIDENCE || !/[\p{L}\p{N}]/u.test(text)) return null;
   const [x0, x1] = [Math.min(...words.map((w) => w.x0)), Math.max(...words.map((w) => w.x1))];
   const [y0, y1] = [l.y0 / zoom, l.y1 / zoom];
   const b = l.baseline;
-  const slope = b.x1 - b.x0 > 20 ? (b.y1 - b.y0) / (b.x1 - b.x0) : 0;
+  // The engine's baseline of joined letters (Arabic) is not to be trusted: such a line slopes as the page does.
+  const slope = isRtlText(text) ? turn : b.x1 - b.x0 > 20 ? (b.y1 - b.y0) / (b.x1 - b.x0) : 0;
   if (y1 - y0 < 6 || x1 - x0 < 4 || Math.abs(slope) > MAX_SLOPE) return null;
   const pad = Math.round(Math.max(3, (y1 - y0) * 0.3));
   const cx = Math.max(0, Math.floor(x0) - pad);
@@ -267,16 +335,92 @@ function lineOf(raster: PageRaster, l: OcrLine, zoom: number): ScanLine | null {
   const img = raster.ctx.getImageData(cx, cy, cw, ch);
   const lv = levels(img);
   if (!lv) return null;
-  const { map: inked, core: depth } = full(darkness(img, lv.paperL, lv.inkL));
+  // Ink is measured against the paper around it: under uneven light (a photo) a line's paper is not one grey.
+  const flat = { data: new Uint8ClampedArray(img.data), width: cw, height: ch };
+  evenLight(flat);
+  const lf = levels(flat) ?? lv;
+  // And its colour is that of its fullest pixels, each brought to the light of the line's paper (lv.paper): new
+  // ink is drawn in the light of its own place (composePatch).
+  const light = paperLight(img);
+  const sum = [0, 0, 0, 0];
+  for (let y = 0; y < ch; y++)
+    for (let x = 0; x < cw; x++) {
+      const i = 4 * (y * cw + x);
+      if (lf.paperL > lf.inkL ? flat.data[i] > lf.inkL + 3 : flat.data[i] < lf.inkL - 3) continue;
+      const gain = lv.paperL / light(x, y);
+      for (let c = 0; c < 3; c++) sum[c] += img.data[i + c] * gain;
+      sum[3]++;
+    }
+  if (sum[3] >= 8) lv.ink = [sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3]];
+  const { map: inked, core: depth } = full(darkness(flat, lf.paperL, lf.inkL));
   // The grain of the paper is not ink: what stays under three of its deviations counts for nothing.
   const speck = grain(img, lv.paperL);
-  const floor = Math.max(0.05, (3 * speck) / Math.abs(lv.paperL - lv.inkL) / (depth || 1));
+  const floor = Math.max(0.05, (3 * grain(flat, lf.paperL)) / Math.abs(lf.paperL - lf.inkL) / (depth || 1));
   const d = clean(inked, floor);
   // An underline or the border of a table is not part of the letters: it would pass for their baseline.
   const ruled = rules(d, cw, ch, 0.5, (y1 - y0) * 2.5);
+  // Nor is the side of a table's cell, which runs through the margins of the picture above and below the line.
+  const faint = Math.max(floor, 0.12);
+  const thin = Math.max(4, Math.round((y1 - y0) * 0.1));
+  const sides = walls(inked, cw, ch, faint, (y) => y < Math.round(y0 - cy) || y >= Math.round(y1 - cy), thin);
+  for (const x of sides) {
+    const at = x + cx;
+    // A word the engine boxed with the side of its cell ends at that side (a side stands at the end of a word's
+    // box, not in its middle: what does is a stroke of the word).
+    const inside = words.find((w) => at > w.x0 && at < w.x1);
+    if (inside) {
+      const share = (at - inside.x0) / (inside.x1 - inside.x0);
+      if (share > 0.25 && share < 0.75) continue;
+      Object.assign(inside, share <= 0.25 ? { x0: at + 2 } : { x1: at - 1 });
+    }
+    // Between two words, it parts the line (linesOf).
+    if (words.some((w) => w.x1 <= at) && words.some((w) => w.x0 > at)) return { wall: at };
+  }
   for (let i = 0; i < d.length; i++) if (ruled[i]) d[i] = 0;
+  // Nor its top and bottom, which run through the blanks between the words of the line and beside it.
+  const blank = (x: number) => !words.some((w) => x + cx >= w.x0 - 1 && x + cx <= w.x1 + 1);
+  for (const y of walls(inked, cw, ch, faint, blank, thin, true))
+    for (let row = Math.max(0, y - 1); row <= Math.min(ch - 1, y + 1); row++)
+      d.fill(0, row * cw, (row + 1) * cw);
+  for (const x of sides)
+    for (let y = 0; y < ch; y++)
+      for (let q = Math.max(0, x - 1); q <= Math.min(cw - 1, x + 1); q++) d[y * cw + q] = 0;
+  // Nor are the tails of the lines above and below, which the margin of the picture holds where lines are close:
+  // only the rows the engine gives the line count (on its slope, a little more for soft edges).
+  const half = (Math.abs(slope) * (x1 - x0)) / 2;
+  const margin = Math.max(2, (y1 - y0) * 0.1);
+  const [first, last] = [y0 - cy + half - margin, y1 - cy - half + margin];
+  const middle = (x0 + x1) / 2 - cx;
+  for (let y = 0; y < ch; y++)
+    for (let x = 0; x < cw; x++) {
+      const row = y - slope * (x - middle);
+      if (row < first || row > last) d[y * cw + x] = 0;
+    }
   const rows = inkRows(d, cw, ch, Math.floor(x0) - cx, Math.ceil(x1) - cx, slope);
   if (!rows || rows.bottom - rows.top < 4) return null;
+  // What the line's ink weighs (see ScanLine.heft): with the soft edges under what counts as ink, as they are.
+  const around = grow(
+    Uint8Array.from(d, (v) => (v > 0 ? 1 : 0)),
+    cw,
+    ch,
+    2,
+  );
+  const heft = new Float32Array(cw);
+  const sign = lf.paperL >= lf.inkL ? 1 : -1;
+  // Each pixel against the paper's light there, on a scale of 255; the paper itself, grained, lies a little under
+  // or over that light: by the middle of what the pixels clear of ink say, which is taken off.
+  const under = new Float32Array(cw * ch);
+  const paper: number[] = [];
+  for (let y = 0; y < ch; y++)
+    for (let x = 0; x < cw; x++) {
+      const i = y * cw + x;
+      const lum = 0.299 * img.data[4 * i] + 0.587 * img.data[4 * i + 1] + 0.114 * img.data[4 * i + 2];
+      under[i] = sign * 255 * (1 - lum / light(x, y));
+      // (Paper: clear of the ink that counts, and of the tails of other lines.)
+      if (!around[i] && inked[i] < floor && (x + y) % 3 === 0) paper.push(under[i]);
+    }
+  const lies = paper.length ? median(paper) : 0;
+  for (let i = 0; i < under.length; i++) if (around[i]) heft[i % cw] += under[i] - lies;
   // The engine's word boxes, set on the ink (new words are set by theirs).
   const edges = inkEdges(
     d,
@@ -288,11 +432,17 @@ function lineOf(raster: PageRaster, l: OcrLine, zoom: number): ScanLine | null {
   edges.forEach((e, i) => Object.assign(words[i], { x0: e.x0 + cx, x1: e.x1 + cx }));
   // The engine's baseline, set on the row where the letters really end.
   const engine = (b.y0 + slope * ((l.x0 + l.x1) / 2 - b.x0)) / zoom - cy;
-  const stands = baselineRow(rows.rows, engine, Math.max(2, (rows.bottom - rows.top) * 0.2));
+  // Joined letters (Arabic) stand on the stroke that joins them, the fullest rows of the line, whatever tails hang
+  // under it: the lower edge of that stroke.
+  const fullest = rows.rows.reduce((best, v, row) => (v > rows.rows[best] ? row : best), 0);
+  const stands = isRtlText(text)
+    ? baselineRow(rows.rows, fullest + 1, Math.max(2, (rows.bottom - rows.top) * 0.1))
+    : baselineRow(rows.rows, engine, Math.max(2, (rows.bottom - rows.top) * 0.2));
   const base = stands - rows.top >= 4 ? stands : rows.bottom + 1;
   return {
     text,
     words,
+    reading: read.map((w) => words.indexOf(w)),
     x0: words[0].x0,
     x1: words[words.length - 1].x1,
     base,
@@ -306,6 +456,9 @@ function lineOf(raster: PageRaster, l: OcrLine, zoom: number): ScanLine | null {
     depth,
     grain: speck,
     floor,
+    heft,
+    around,
+    white: 255,
     top: rows.top,
     bottom: rows.bottom,
     rows: rows.rows,
@@ -331,8 +484,12 @@ async function faceOf(family: string, weight: number, italic: boolean): Promise<
   }
 }
 
-/** The faces a scanned line is compared with. ponytail: four document families; any other design gets the closest. */
-const LATIN = ['Arimo', 'Tinos', 'Cousine', 'Carlito'];
+/**
+ * The faces a scanned line is compared with: the look-alikes of the fonts most documents are set in (Arial, Times
+ * New Roman, Courier New, Calibri, Cambria, Georgia, Verdana or Tahoma, Segoe UI). ponytail: any other design
+ * gets the closest of these.
+ */
+const LATIN = ['Arimo', 'Tinos', 'Cousine', 'Carlito', 'Caladea', 'Gelasio', 'Noto Sans', 'Open Sans'];
 const ARABIC = ['Noto Naskh Arabic', 'Noto Sans Arabic'];
 const STANDARD: Record<string, FontFamily> = {
   Tinos: 'Times',
@@ -340,10 +497,15 @@ const STANDARD: Record<string, FontFamily> = {
   Cousine: 'Courier',
 };
 
+/** The size (pixels) letters are measured at: a canvas rounds their outlines to whole pixels. */
+const MEASURED = 1000;
+
 let scratch: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | undefined;
 let measurer: CanvasRenderingContext2D | undefined;
 function measureCtx(): CanvasRenderingContext2D {
   measurer ??= document.createElement('canvas').getContext('2d')!;
+  // New words are set letter by letter at the advances the export measures with: no pair is drawn closer here.
+  measurer.fontKerning = 'none';
   return measurer;
 }
 
@@ -373,6 +535,7 @@ function inkMap(
   canvas.height = h * k;
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.fillStyle = '#000';
+  ctx.fontKerning = 'none';
   draw(ctx);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const { data } = ctx.getImageData(0, 0, w * k, h * k);
@@ -416,18 +579,18 @@ interface Fit {
  */
 function fit(line: ScanLine, face: Face): Fit | null {
   const m = measureCtx();
-  m.font = fontOf(face, 100);
+  m.font = fontOf(face, MEASURED);
   // The size that gives the face's tallest letter of the line the height of the scan's ink above its baseline.
   const up = m.measureText(line.text).actualBoundingBoxAscent;
-  if (!(up > 10)) return null;
-  const size = ((line.base - line.top) * 100) / up;
+  if (!(up > MEASURED / 10)) return null;
+  const size = ((line.base - line.top) * MEASURED) / up;
   const base = line.base;
   const mid = (line.x0 + line.x1) / 2;
   if (!(size >= 4 && size <= 600)) return null;
   let [logs, squares, stretch, letters, all] = [0, 0, 0, 0, 0];
   const pieces = line.words.map((w) => {
     const box = m.measureText(w.text);
-    const inkWidth = ((box.actualBoundingBoxLeft + box.actualBoundingBoxRight) * size) / 100;
+    const inkWidth = ((box.actualBoundingBoxLeft + box.actualBoundingBoxRight) * size) / MEASURED;
     const sx = inkWidth > 0.5 ? (w.x1 - w.x0) / inkWidth : 1;
     const n = w.text.length;
     [logs, squares, all] = [logs + Math.log(sx) * n, squares + Math.log(sx) ** 2 * n, all + n];
@@ -435,9 +598,10 @@ function fit(line: ScanLine, face: Face): Fit | null {
     return {
       text: w.text,
       sx,
-      left: (box.actualBoundingBoxLeft * size) / 100,
+      left: (box.actualBoundingBoxLeft * size) / MEASURED,
+      // Where the word starts, on the baseline there (it is drawn turned like the line).
       x: w.x0 - line.cx,
-      y: base + line.slope * ((w.x0 + w.x1) / 2 - mid),
+      y: base + line.slope * (w.x0 - mid),
     };
   });
   return {
@@ -452,6 +616,20 @@ function fit(line: ScanLine, face: Face): Fit | null {
   };
 }
 
+/**
+ * Letters as fat as a page's ink runs: `spread` (in the context's units) beyond their clean outlines all round, or
+ * short of them when it is negative (a faint print).
+ */
+function inked(ctx: CanvasRenderingContext2D, text: string, x: number, spread: number) {
+  ctx.fillText(text, x, 0);
+  if (!spread) return;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2 * Math.abs(spread);
+  if (spread < 0) ctx.globalCompositeOperation = 'destination-out';
+  ctx.strokeText(text, x, 0);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
 /** The ink of a fit, before any blur; `spread` pixels fatter all round when the page's ink runs so. */
 function inkOf(line: ScanLine, f: Fit, spread = 0): InkMap {
   return inkMap(
@@ -459,14 +637,12 @@ function inkOf(line: ScanLine, f: Fit, spread = 0): InkMap {
     line.ch,
     (ctx) => {
       ctx.font = fontOf(f.face, f.size);
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 2 * spread;
       for (const p of f.pieces) {
         ctx.save();
         ctx.translate(p.x, p.y);
+        ctx.rotate(Math.atan(line.slope));
         ctx.scale(p.sx, 1);
-        if (spread > 0) ctx.strokeText(p.text, p.left, 0);
-        ctx.fillText(p.text, p.left, 0);
+        inked(ctx, p.text, p.left, spread / p.sx);
         ctx.restore();
       }
     },
@@ -502,7 +678,12 @@ interface Tried {
 /** The fit as the scan would show it: blurred alike, its fullest ink at 1, nothing under the grain. */
 function shown(line: ScanLine, f: Fit, blur: number, spread = 0) {
   const drawn = full(soften(inkOf(line, f, spread), blur));
-  return { map: clean(drawn.map, line.floor), core: drawn.core };
+  // The grain of a scan lifts some of the faint ink around its letters over what counts (`floor`) and drops less
+  // of it under: the drawn line gets the same grain there, or the scan would always seem the fatter of the two.
+  const random = randomSource(seedOf(line.text));
+  const [low, high, grainy] = [0.2 * line.floor, 2.5 * line.floor, line.floor / 3];
+  const map = drawn.map.map((v) => (v > low && v < high ? v + normal(random) * grainy : v));
+  return { map: clean(map, line.floor), core: drawn.core };
 }
 
 function compare(line: ScanLine, f: Fit, blur: number, spread = 0): Tried {
@@ -542,14 +723,22 @@ function tuned(line: ScanLine, f: Fit, blur: number): Fit {
     Math.ceil(line.x1) - line.cx,
     line.slope,
   );
-  const scale = rows ? profileScale(line.rows, rows.rows, line.base) : 1;
+  // Joined letters (Arabic) show no row where they all end: their baseline is found with their size, anywhere in
+  // the middle third of the line, and their size further from the first guess.
+  const joined = isRtlText(line.text);
+  const [least, most]: [number, number] = joined ? [0.6, 1.6] : [0.8, 1.25];
+  const reach = joined ? Math.round((line.bottom - line.top) * 0.35) : 0;
+  const { scale, shift } = rows
+    ? profileScale(line.rows, rows.rows, line.base, reach, [least, most])
+    : { scale: 1, shift: 0 };
   // At the end of what profileScale tries, it found nothing to hold on to.
-  if (scale === 1 || scale <= 0.81 || scale >= 1.24) return f;
+  if ((scale === 1 && !shift) || scale <= least + 0.01 || scale >= most - 0.01) return f;
   return {
     ...f,
     size: f.size * scale,
+    base: f.base + shift,
     stretch: f.stretch / scale,
-    pieces: f.pieces.map((p) => ({ ...p, sx: p.sx / scale, left: p.left * scale })),
+    pieces: f.pieces.map((p) => ({ ...p, sx: p.sx / scale, left: p.left * scale, y: p.y + shift })),
   };
 }
 
@@ -607,19 +796,47 @@ async function facesOf(families: string[], italic: boolean): Promise<Face[]> {
   return faces.filter((f) => !!f);
 }
 
-/** The most faces a line is drawn in to be compared pixel by pixel: the closest by the widths of its words. */
-const DRAWN = 4;
 /** How much better another family has to fit a line than the page's usual one to be taken for it. */
 const USUAL = 0.05;
 /** A word is clearly regular or bold when one fits it closer than the other by this share of what parts the two. */
 const CLEAR = 0.4;
+/** The spread (pixels) a line is drawn with once more, to learn what a pixel of it adds to each of its words. */
+const PROBE = 0.3;
+/** A word's letters are its own width up to this far from its line's; further, its box was misread. */
+const WIDER = 0.08;
+/** The lean (to the right per unit of height) from which a word is italic, and up to which it stands upright. */
+const LEANING = 0.09;
+const UPRIGHT = 0.07;
 
-/** The fits of a line closest by the widths of its words. */
+/** The lean of each word of a line that has letters enough to say (slant); null for the others. */
+function wordSlants(line: ScanLine): (number | null)[] {
+  return line.words.map((w) => {
+    const [from, to] = [
+      Math.max(0, Math.floor(w.x0 - line.cx)),
+      Math.min(line.cw, Math.ceil(w.x1 - line.cx)),
+    ];
+    // Small letters say (their stems); capitals alone do not (the strokes of A, V and W lean both ways).
+    if ((w.text.match(/\p{Ll}/gu)?.length ?? 0) < 4 || to - from < 8) return null;
+    const own = new Float32Array((to - from) * line.ch);
+    for (let y = 0; y < line.ch; y++)
+      own.set(line.d.subarray(y * line.cw + from, y * line.cw + to), y * (to - from));
+    // On a turned page upright strokes lean by the slope of the lines.
+    return slant(own, to - from, line.ch) - line.slope;
+  });
+}
+
+/** A map of a line with only the ink between pairs of columns (some of its words). */
+function columnsOf(line: ScanLine, map: Float32Array, spans: [number, number][]): Float32Array {
+  const out = new Float32Array(map.length);
+  for (const [from, to] of spans)
+    for (let y = 0; y < line.ch; y++)
+      out.set(map.subarray(y * line.cw + from, y * line.cw + to), y * line.cw + from);
+  return out;
+}
+
+/** The fits of a line, the closest by the widths of its words first. */
 function closest(line: ScanLine, faces: Face[]): Fit[] {
-  return faces
-    .flatMap((face) => fit(line, face) ?? [])
-    .sort((x, y) => x.off - y.off)
-    .slice(0, DRAWN);
+  return faces.flatMap((face) => fit(line, face) ?? []).sort((x, y) => x.off - y.off);
 }
 
 /** The runs Edit Text offers for the lines of a scanned page, each in the look measured on its pixels. */
@@ -644,14 +861,60 @@ async function styleRuns(raster: PageRaster, lines: ScanLine[]): Promise<TextRun
   const bitonal = sample.every((l) => twoTone(raster, l));
 
   // 1. The family of each line: the face whose word widths and shapes fit best (the amount of ink says nothing
-  //    here: it tells weights apart, below).
+  //    here: it tells weights apart, below). A page is set in a few families: its longest lines, drawn in every
+  //    family, say which two; each line is then drawn in those, and in the two faces closest to it by the widths
+  //    of its words whatever their family (a heading in a font of its own).
   const byShape = (t: Tried) => t.shape - 0.6 * t.fit.off;
-  const tried = new Map<ScanLine, { faces: Face[]; list: Tried[] }>();
+  const drawnIn = (line: ScanLine, faces: Face[]) =>
+    faces.flatMap((face) => {
+      const f = fit(line, face);
+      return f ? compare(line, f, blur) : [];
+    });
+  const fits = new Map<string, number>();
+  for (const line of sample) {
+    const best = new Map<string, number>();
+    // (In regular faces: a bold line fits the bold of a family best where it fits its regular best.)
+    for (const t of drawnIn(
+      line,
+      uprightOf(line).filter((face) => face.weight < 600),
+    ))
+      best.set(t.fit.face.family, Math.max(best.get(t.fit.face.family) ?? -1, byShape(t)));
+    for (const [family, score] of best) fits.set(family, (fits.get(family) ?? 0) + score * line.text.length);
+  }
+  const ranked = [...fits].sort((x, y) => y[1] - x[1]).map(([family]) => family);
+  const pageFamilies = (line: ScanLine) => {
+    const own = ranked.filter((family) => familiesOf(line).includes(family)).slice(0, 2);
+    return own.length ? own : familiesOf(line);
+  };
+  const tried = new Map<ScanLine, { italic: boolean; list: Tried[] }>();
   for (const line of lines) {
-    const slant = lean(line.d, line.cw, line.ch);
-    const italic = slant.lean >= 0.2 && slant.gain > 1.05;
-    const faces = italic ? await facesOf(familiesOf(line), true) : uprightOf(line);
-    tried.set(line, { faces, list: closest(line, faces).map((f) => compare(line, f, blur)) });
+    const slant = lean(line.d, line.cw, line.ch, line.slope);
+    const families = pageFamilies(line);
+    // Leaning strokes are not always italics (the slashes and figures of a date): the line has to fit the italic
+    // of the page's family better than its upright.
+    let italic = slant.lean >= 0.2 && slant.gain > 1.05;
+    if (italic) {
+      const best = (faces: Face[]) => Math.max(-1, ...drawnIn(line, faces).map(byShape));
+      const leaning = (await facesOf(families.slice(0, 1), true)).filter((face) => face.italic);
+      italic =
+        leaning.length > 0 &&
+        best(leaning) > best(uprightOf(line).filter((face) => face.family === families[0]));
+    }
+    // (In regular faces, as for the page: the weights of the family that fits are compared after.)
+    const regular = (face: Face) => face.weight < 600;
+    const faces = italic
+      ? (await facesOf(families, true)).filter(regular)
+      : [
+          ...new Set([
+            ...uprightOf(line).filter((face) => regular(face) && families.includes(face.family)),
+            ...closest(line, uprightOf(line))
+              .slice(0, 2)
+              .flatMap(
+                (f) => uprightOf(line).find((face) => regular(face) && face.family === f.face.family) ?? [],
+              ),
+          ]),
+        ];
+    tried.set(line, { italic, list: drawnIn(line, faces) });
   }
   const familyOf = (list: Tried[], usual?: string) => {
     const score = (t: Tried) => byShape(t) + (t.fit.face.family === usual ? USUAL : 0);
@@ -669,75 +932,257 @@ async function styleRuns(raster: PageRaster, lines: ScanLine[]): Promise<TextRun
   // 2. Regular or bold. Printed and scanned ink runs a little beyond the outlines of clean letters, by about the
   //    same everywhere on a page: the middle of what its lines need as regular text. A line is bold when only
   //    its bold face comes close to that; and so is a word of it (a bold label in a regular line).
-  const weights = new Map<ScanLine, Tried[]>();
-  for (const [line, { faces, list }] of tried) {
+  /** A line in faces of its family: laid out, sized by its rows of ink, and compared with the scan. */
+  const triedIn = (line: ScanLine, faces: Face[]): Tried[] => {
+    const fits = faces.flatMap((face) => {
+      const f = fit(line, face);
+      return f ? tuned(line, f, blur) : [];
+    });
+    return fits.map((f) => compare(line, f, blur));
+  };
+  const weights = new Map<ScanLine, { family: string; list: Tried[] }>();
+  for (const [line, { italic, list }] of tried) {
     if (!list.length) continue;
     const family = familyOf(list, usual);
-    weights.set(
-      line,
-      faces
-        .filter((face) => face.family === family)
-        .flatMap((face) => {
-          const f = fit(line, face);
-          return f ? compare(line, tuned(line, f, blur), blur) : [];
-        }),
-    );
+    const faces = italic
+      ? await facesOf([family], true)
+      : uprightOf(line).filter((face) => face.family === family);
+    weights.set(line, { family, list: triedIn(line, faces) });
   }
-  const regular = [...weights.values()].flatMap(
-    (list) => list.find((t) => t.fit.face.weight < 600)?.spread ?? [],
-  );
-  const spread = regular.length ? Math.round(Math.max(0, Math.min(2, median(regular))) * 100) / 100 : 0;
+  // The page's own spread: the middle of what its words need as regular text, each counting for its letters
+  // (headings and labels in bold need more, and are the fewer).
+  const regular = [...weights].flatMap(([line, { list }]) => {
+    const thin = list.find((t) => t.fit.face.weight < 600);
+    return thin
+      ? line.words.flatMap((w, i) =>
+          w.text.length >= 3 ? [{ spread: spreadOf(thin.words[i]), letters: w.text.length }] : [],
+        )
+      : [];
+  });
+  regular.sort((x, y) => x.spread - y.spread);
+  let half = regular.reduce((sum, r) => sum + r.letters, 0) / 2;
+  const middle = regular.find((r) => (half -= r.letters) <= 0)?.spread ?? 0;
+  const spread = Math.round(Math.max(0, Math.min(2, middle)) * 100) / 100;
 
-  const styled: { line: ScanLine; fit: Fit; ink: string; others: boolean[]; fat: number; skew: number }[] =
-    [];
-  for (const [line, list] of weights) {
+  const styled: {
+    line: ScanLine;
+    fit: Fit;
+    ink: string;
+    others: boolean[];
+    tilted: boolean[];
+    fat: number;
+    skew: number;
+    tiltSkew: number;
+    rough: number;
+    /** Each word's own ink spread and letter width against the line's (null: as the line). */
+    own: ({ spread: number; sx: number } | null)[];
+  }[] = [];
+  const grey = (c: readonly number[]) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+  const deepest = Math.min(...lines.map((l) => grey(l.lv.ink)));
+  const pair = (pool: Tried[]) =>
+    [pool.find((t) => t.fit.face.weight < 600), pool.find((t) => t.fit.face.weight >= 600)] as const;
+  /**
+   * A word that does not say goes with its neighbours where they agree; between two that differ, with what it
+   * faintly says itself (`leaning`), else with the line.
+   */
+  const settled = (said: (boolean | null)[], line: boolean, leaning: (boolean | null)[] = []) =>
+    said.map((flag, i) => {
+      if (flag !== null) return flag;
+      const [before, after] = [said.slice(0, i).reverse(), said.slice(i + 1)].map((list) =>
+        list.find((other) => other !== null),
+      );
+      if (before !== undefined && before === after) return before;
+      return before !== undefined && after !== undefined ? (leaning[i] ?? line) : line;
+    });
+  for (const [line, { family, list }] of weights) {
     if (!list.length) continue;
-    const [thin, bold] = [
-      list.find((t) => t.fit.face.weight < 600),
-      list.find((t) => t.fit.face.weight >= 600),
-    ];
+    const [thin, bold] = pair(list);
+    const italic = list[0].fit.face.italic;
+    // Words in the other slant than their line: an italic term in upright text, an upright name in italics.
+    const tilted = settled(
+      wordSlants(line).map((lean) =>
+        lean === null
+          ? null
+          : italic
+            ? lean <= UPRIGHT
+              ? true
+              : lean >= LEANING
+                ? false
+                : null
+            : lean >= LEANING
+              ? true
+              : lean <= UPRIGHT
+                ? false
+                : null,
+      ),
+      false,
+    );
+    let tilts: Tried[] = [];
+    if (tilted.some(Boolean)) {
+      const faces = (await facesOf([family], !italic)).filter((face) => face.italic === !italic);
+      tilts = triedIn(line, faces);
+      if (!tilts.length) tilted.fill(false);
+    }
+    const [tiltThin, tiltBold] = pair(tilts);
     // Each word is regular or bold by which face needs the page's own spread of ink; a word that says too little
-    // (a comma, a letter the two fit alike) goes with the word before it. The line is what most of its letters are.
-    const heavy: (boolean | null)[] = line.words.map((w, i) => {
+    // (a comma, a letter the two fit alike) goes with its neighbours. The line is what most of its letters are.
+    const nearer: (boolean | null)[] = [];
+    const said: (boolean | null)[] = line.words.map((w, i) => {
+      const [light, dark] = tilted[i] ? [tiltThin, tiltBold] : [thin, bold];
       // A single sign (":", "à", "/") says nothing of its own; two letters have to say it twice as clearly.
-      if (!thin || !bold || w.text.length < 2) return null;
-      const [asThin, asBold] = [spreadOf(thin.words[i]) - spread, spreadOf(bold.words[i]) - spread];
+      if (!light || !dark || w.text.length < 2) return (nearer[i] = null);
+      const [asThin, asBold] = [spreadOf(light.words[i]) - spread, spreadOf(dark.words[i]) - spread];
+      nearer[i] = Math.abs(asBold) < Math.abs(asThin);
       const clear = CLEAR * (w.text.length < 3 ? 2 : 1) * Math.abs(asThin - asBold);
       if (Math.abs(asBold) + clear < Math.abs(asThin)) return true;
       return Math.abs(asThin) + clear < Math.abs(asBold) ? false : null;
     });
     const count = (flag: boolean) =>
-      line.words.reduce((n, w, i) => n + (heavy[i] === flag ? w.text.length : 0), 0);
+      line.words.reduce((n, w, i) => n + (said[i] === flag ? w.text.length : 0), 0);
     const mostly = thin && bold ? count(true) > count(false) : !thin;
     const best = (mostly ? (bold ?? thin) : (thin ?? bold))!;
-    // A word that does not say goes with its neighbours where they agree, else with the line.
-    const said = [...heavy];
-    heavy.forEach((flag, i) => {
-      if (flag !== null) return;
-      const [before, after] = [said.slice(0, i).reverse(), said.slice(i + 1)].map((list) =>
-        list.find((other) => other !== null),
-      );
-      heavy[i] = before !== undefined && before === after ? before : mostly;
-    });
-    const others = heavy.map((flag) => !!thin && !!bold && flag !== (best === bold));
+    const heavy = settled(said, mostly, nearer);
+    const others = heavy.map(
+      (flag, i) => (tilted[i] ? !!tiltThin && !!tiltBold : !!thin && !!bold) && flag !== (best === bold),
+    );
+    /** The line in the face of one of its words. */
+    const lookOf = (i: number): Tried => {
+      const dark = others[i] ? best !== bold : best === bold;
+      return (tilted[i] ? tilts : list).find((t) => t.fit.face.weight >= 600 === dark) ?? best;
+    };
     // How fat this line's own ink runs (its words in the line's weight say), and how its italics lean: one face
     // is thinner or more upright than another of the same name, and new words are drawn as the line is.
-    const own = best.words.filter((_, i) => !others[i] && line.words[i].text.length >= 3).map(spreadOf);
-    const fat = Math.round(Math.max(0, Math.min(1.5, own.length ? median(own) : best.spread)) * 100) / 100;
-    const drawn = shown(line, best.fit, blur, fat);
-    const leans = best.fit.face.italic
-      ? slant(line.d, line.cw, line.ch) - slant(drawn.map, line.cw, line.ch)
-      : 0;
-    const skew = Math.abs(leans) >= 0.04 ? Math.round(Math.max(-0.2, Math.min(0.3, leans)) * 100) / 100 : 0;
+    const fatOf = (v: number) => Math.round(Math.max(-0.8, Math.min(1.5, v)) * 100) / 100;
+    const mine = best.words
+      .filter((_, i) => !others[i] && !tilted[i] && line.words[i].text.length >= 3)
+      .map(spreadOf);
+    const guess = fatOf(mine.length ? median(mine) : best.spread);
+    const drawn = shown(line, best.fit, blur, guess);
+    const skewOf = (lean: number) =>
+      Math.abs(lean) >= 0.04 ? Math.round(Math.max(-0.2, Math.min(0.3, lean)) * 100) / 100 : 0;
+    const skew = italic ? skewOf(slant(line.d, line.cw, line.ch) - slant(drawn.map, line.cw, line.ch)) : 0;
+    // The same for the italic words of an upright line, on their own columns.
+    let tiltSkew = 0;
+    const leaning = tilts.find((t) => t.fit.face.weight >= 600 === (best === bold)) ?? tilts[0];
+    if (leaning && !italic) {
+      const spans = line.words.flatMap((w, i): [number, number][] =>
+        tilted[i]
+          ? [[Math.max(0, Math.floor(w.x0 - line.cx)), Math.min(line.cw, Math.ceil(w.x1 - line.cx))]]
+          : [],
+      );
+      const like = shown(line, leaning.fit, blur, guess).map;
+      tiltSkew = skewOf(
+        slant(columnsOf(line, line.d, spans), line.cw, line.ch) -
+          slant(columnsOf(line, like, spans), line.cw, line.ch),
+      );
+    }
+    // Letters leaned further reach further right, by the lean times the height of the last one: that much of a
+    // scanned word's width is not its letters' (1 for upright text).
+    const upright = (as: Tried, i: number) => {
+      const lean = tilted[i] ? tiltSkew : skew;
+      if (!lean) return 1;
+      const m = measureCtx();
+      m.font = fontOf(as.fit.face, MEASURED);
+      const last = [...line.words[i].text].pop() ?? '';
+      const reach = (lean * m.measureText(last).actualBoundingBoxAscent * as.fit.size) / MEASURED;
+      return Math.max(0.5, 1 - reach / Math.max(1, line.words[i].x1 - line.words[i].x0));
+    };
     // Thin or blurred strokes never reach the real ink: the face drawn alike says by how much they fall short.
-    const deeper = Math.max(0.6, Math.min(2.9, drawn.core ? line.depth / drawn.core : 1));
+    // But no line's ink is much deeper than the deepest any line of the page shows (its headings, its bold).
+    const most = Math.max(
+      1,
+      (line.lv.paperL - (deepest - 12)) / Math.max(1, line.lv.paperL - grey(line.lv.ink)),
+    );
+    const deeper = Math.max(0.6, Math.min(2.9, most, drawn.core ? line.depth / drawn.core : 1));
     const ink = line.lv.paper.map((p, c) => p - (p - line.lv.ink[c]) * deeper);
-    styled.push({ line, fit: best.fit, ink: hexOf(ink), others, fat, skew });
+    // In that ink, each word is drawn as fat as it takes to weigh what the scan's word weighs: drawn at the guess
+    // and once more a little fatter, the ink the second gained says how much a pixel of spread adds.
+    const contrast = Math.abs(1 - grey(ink) / Math.max(1, line.lv.paperL)) * line.white;
+    const weighed = new Map<Tried, number[][]>();
+    const heftOf = (t: Tried, spread: number) => {
+      const ink = soften(inkOf(line, t.fit, spread), blur);
+      const columns = new Float32Array(line.cw);
+      for (let y = 0; y < line.ch; y++)
+        for (let x = 0; x < line.cw; x++)
+          if (line.around[y * line.cw + x]) columns[x] += ink[y * line.cw + x];
+      return line.words.map((w) => {
+        let sum = 0;
+        for (
+          let x = Math.max(0, Math.floor(w.x0 - line.cx));
+          x < Math.min(line.cw, Math.ceil(w.x1 - line.cx));
+          x++
+        )
+          sum += columns[x];
+        return sum;
+      });
+    };
+    const scanned = line.words.map((w) => {
+      let sum = 0;
+      for (
+        let x = Math.max(0, Math.floor(w.x0 - line.cx));
+        x < Math.min(line.cw, Math.ceil(w.x1 - line.cx));
+        x++
+      )
+        sum += line.heft[x];
+      return sum;
+    });
+    const spreadIn = (t: Tried, i: number) => {
+      if (!weighed.has(t)) weighed.set(t, [heftOf(t, guess), heftOf(t, guess + PROBE)]);
+      const [at, fatter] = weighed.get(t)!;
+      const gain = (fatter[i] - at[i]) / PROBE;
+      return gain > 0 && contrast > 1 ? guess + (scanned[i] / contrast - at[i]) / gain : guess;
+    };
+    const exact = line.words.flatMap((w, i) =>
+      !others[i] && !tilted[i] && w.text.length >= 3 ? [spreadIn(best, i)] : [],
+    );
+    const fat = fatOf(exact.length ? median(exact) : guess);
+    // And each word its own: a page is not printed evenly, and a new word is drawn as the word it replaces.
+    const own = line.words.map((w, i) => {
+      const as = lookOf(i);
+      return w.text.length >= 3
+        ? {
+            spread: fatOf(spreadIn(as, i)),
+            // On the scale of the line's own fit (another face was fitted at a size of its own).
+            sx: ((as.fit.pieces[i]?.sx ?? as.fit.stretch) * upright(as, i) * as.fit.size) / best.fit.size,
+          }
+        : null;
+    });
+    const long = line.words.flatMap((w, i) =>
+      w.text.length >= 3 && !tilted[i] ? [[upright(best, i), w.text.length]] : [],
+    );
+    const stretch =
+      best.fit.stretch *
+      (long.length ? long.reduce((s, [u, n]) => s + u * n, 0) / long.reduce((s, [, n]) => s + n, 0) : 1);
+    // The edges of the scan's letters are rougher than those of letters drawn clean and blurred alike.
+    const rough =
+      Math.round(
+        Math.min(
+          0.35,
+          Math.sqrt(
+            Math.max(
+              0,
+              roughness(line.d, line.cw, line.ch) ** 2 - roughness(drawn.map, line.cw, line.ch) ** 2,
+            ),
+          ),
+        ) * 100,
+      ) / 100;
+    styled.push({
+      line,
+      fit: { ...best.fit, stretch },
+      ink: hexOf(ink),
+      others,
+      tilted,
+      fat,
+      skew,
+      tiltSkew,
+      rough,
+      own,
+    });
   }
 
   const sizes = evenSizes(styled.map((s) => s.fit.size));
   const { ppp } = raster;
-  return styled.map(({ line, fit: f, ink, others, fat, skew }, i): TextRun => {
+  return styled.map(({ line, fit: f, ink, others, tilted, fat, skew, tiltSkew, rough, own }, i): TextRun => {
     const size = sizes[i] / ppp;
     const mid = (line.x0 + line.x1) / 2;
     const half = (Math.abs(line.slope) * (line.x1 - line.x0)) / 2;
@@ -759,6 +1204,7 @@ async function styleRuns(raster: PageRaster, lines: ScanLine[]): Promise<TextRun
       noise,
       ...(fat ? { spread: fat } : {}),
       ...(bitonal ? { bitonal } : {}),
+      ...(rough >= 0.02 && !bitonal ? { rough } : {}),
     };
     return {
       text: line.text,
@@ -796,12 +1242,24 @@ async function styleRuns(raster: PageRaster, lines: ScanLine[]): Promise<TextRun
         h,
         baseline,
         slope: line.slope,
-        words: line.words.map((word, at) => ({
-          text: word.text,
-          x: word.x0 / ppp,
-          w: (word.x1 - word.x0) / ppp,
-          ...(others[at] ? { other: true } : {}),
-        })),
+        ...(tiltSkew ? { tiltSkew } : {}),
+        words: line.reading.map((at) => {
+          const word = line.words[at];
+          // How much wider the word's letters are than the line's (the size and stretch new text is drawn at).
+          const wide = own[at] ? (own[at].sx * f.size) / sizes[i] / (hScale / 100) : 1;
+          return {
+            text: word.text,
+            x: word.x0 / ppp,
+            w: (word.x1 - word.x0) / ppp,
+            ...(others[at] ? { other: true } : {}),
+            ...(tilted[at] ? { tilt: true } : {}),
+            ...(own[at] && Math.abs(own[at].spread - fat) >= 0.03 ? { spread: own[at].spread } : {}),
+            // (Against what the line itself is wider by than its letters are drawn: more than hScale may say.)
+            ...(Math.abs(wide - 1) >= 0.004 && Math.abs(wide / (f.stretch / (hScale / 100)) - 1) <= WIDER
+              ? { wide: Math.round(wide * 1000) / 1000 }
+              : {}),
+          };
+        }),
       },
     };
   });
@@ -841,19 +1299,66 @@ async function readPage(file: Blob, pageIndex: number, languages: OcrLanguage[])
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(raster.w * zoom);
   canvas.height = Math.round(raster.h * zoom);
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(raster.ctx.canvas, 0, 0, canvas.width, canvas.height);
-  const image = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+  // A photo in uneven light, a tinted or greyed paper: the engine reads dark on white (only its copy is changed).
+  const seen = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  evenLight(seen);
+  ctx.putImageData(seen, 0, 0);
   const [seenW, seenH] = [canvas.width, canvas.height];
+  // A page turned on the glass or photographed askew is set straight for the engine, which reads level lines.
+  const turn = pageSlope(seen);
+  if (turn) {
+    const copy = document.createElement('canvas');
+    copy.width = seenW;
+    copy.height = seenH;
+    copy.getContext('2d')!.drawImage(canvas, 0, 0);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, seenW, seenH);
+    ctx.translate(seenW / 2, seenH / 2);
+    ctx.rotate(-Math.atan(turn));
+    ctx.translate(-seenW / 2, -seenH / 2);
+    ctx.drawImage(copy, 0, 0);
+    copy.width = copy.height = 0;
+  }
+  const image = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   canvas.width = canvas.height = 0;
   if (!image) throw new Error('The page could not be encoded');
   const engine = await ocrEngine(languages);
   const result = await engine.recognize(image, seenW, seenH, raster.ppp * zoom * 72, false);
+  // What it read on the straightened picture, back where it is on the page.
+  const read = turn ? result.lines.map((l) => turned(l, turn, seenW / 2, seenH / 2)) : result.lines;
   return styleRuns(
     raster,
-    result.lines.flatMap((l) => lineOf(raster, l, zoom) ?? []),
+    read.flatMap((l) => linesOf(raster, l, zoom, turn)),
   );
+}
+
+/** A line read on a picture turned back by `slope` about (cx, cy), where it is on the picture as it was. */
+function turned(l: OcrLine, slope: number, cx: number, cy: number): OcrLine {
+  const [cos, sin] = [1 / Math.hypot(1, slope), slope / Math.hypot(1, slope)];
+  const at = (x: number, y: number): [number, number] => [
+    cx + (x - cx) * cos - (y - cy) * sin,
+    cy + (x - cx) * sin + (y - cy) * cos,
+  ];
+  const box = (b: { x0: number; y0: number; x1: number; y1: number }) => {
+    const corners = [at(b.x0, b.y0), at(b.x1, b.y0), at(b.x0, b.y1), at(b.x1, b.y1)];
+    const [xs, ys] = [corners.map((c) => c[0]), corners.map((c) => c[1])];
+    return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  };
+  const [from, to] = [at(l.baseline.x0, l.baseline.y0), at(l.baseline.x1, l.baseline.y1)];
+  // A word runs along the line from its left edge to its right, at the middle of its height.
+  const along = (w: { x0: number; y0: number; x1: number; y1: number }) => {
+    const middle = (w.y0 + w.y1) / 2;
+    return { ...box(w), x0: at(w.x0, middle)[0], x1: at(w.x1, middle)[0] };
+  };
+  return {
+    ...l,
+    ...box(l),
+    baseline: { x0: from[0], y0: from[1], x1: to[0], y1: to[1] },
+    words: l.words.map((w) => ({ ...w, ...along(w) })),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -873,9 +1378,8 @@ function drawPiece(
   /** How far the page's ink runs beyond clean outlines, in points: the letters are drawn that much fatter. */
   spread: number,
 ) {
-  const width = textMeasure(o)(piece.text, o.size);
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 2 * spread;
+  const wide = piece.wide ?? 1;
+  const width = textMeasure(o)(piece.text, o.size) * wide;
   if (isRtlText(piece.text)) {
     // Joined letters are shaped as a whole and pinned to the measured width, like the preview's textLength.
     ctx.save();
@@ -883,23 +1387,24 @@ function drawPiece(
     ctx.textAlign = 'left';
     const natural = ctx.measureText(piece.text).width;
     ctx.translate(piece.x, piece.baseline);
+    ctx.rotate(Math.atan(slope));
     ctx.transform(1, 0, -(o.skew ?? 0), 1, 0, 0);
-    ctx.scale(natural ? width / natural : 1, 1);
-    if (spread > 0) ctx.strokeText(piece.text, 0, 0);
-    ctx.fillText(piece.text, 0, 0);
+    const sx = natural ? width / natural : 1;
+    ctx.scale(sx, 1);
+    inked(ctx, piece.text, 0, spread / sx);
     ctx.restore();
   } else {
     // Letter by letter at the advances the export measures with (no kerning, Tc, Tw and Tz as styledMeasure).
     const advance = baseMeasure(o);
-    const scale = (o.hScale ?? 100) / 100;
+    const scale = ((o.hScale ?? 100) / 100) * wide;
     let x = piece.x;
     for (const ch of piece.text) {
       ctx.save();
       ctx.translate(x, piece.baseline + slope * (x - piece.x));
+      ctx.rotate(Math.atan(slope));
       ctx.transform(1, 0, -(o.skew ?? 0), 1, 0, 0);
       ctx.scale(scale, 1);
-      if (spread > 0) ctx.strokeText(ch, 0, 0);
-      ctx.fillText(ch, 0, 0);
+      inked(ctx, ch, 0, spread / scale);
       ctx.restore();
       const extra = (o.letterSpacing ?? 0) + (ch === ' ' ? (o.wordSpacing ?? 0) + (piece.gap ?? 0) : 0);
       x += (advance(ch, o.size) + extra) * scale;
@@ -928,30 +1433,56 @@ async function scanPatch(
   if (!raster) return undefined;
   const { ppp } = raster;
   const o = text ? fittedText(text) : null;
-  // Words in the other weight of the face (a bold label in a regular line) are measured and drawn in it.
+  // Words in another weight or slant of the face (a bold label, an italic term) are measured and drawn in it.
   const face = o?.embeddedFont;
-  const sibling =
-    o && face?.library && o.scan?.words.some((w) => w.other)
-      ? await libraryFont(face.name, o.bold ? 400 : 700, o.italic).catch(() => null)
-      : null;
-  const twin: TextObject | null =
-    o && sibling ? { ...o, bold: !o.bold, weight: sibling.weight, embeddedFont: sibling } : null;
-  const as = (other?: boolean) => (other && twin) || o!;
-  const fontFor = (t: TextObject) => {
+  const looks = new Map<string, TextObject>();
+  const lookKey = (like?: WordLook) => `${like?.other ? 'w' : ''}${like?.tilt ? 's' : ''}`;
+  if (o && face?.library)
+    for (const w of o.scan?.words ?? []) {
+      const key = lookKey(w);
+      if (!key || looks.has(key)) continue;
+      const [bold, italic] = [w.other ? !o.bold : o.bold, w.tilt ? !o.italic : o.italic];
+      const font = await libraryFont(face.name, bold ? 700 : 400, italic).catch(() => null);
+      if (font && font.italic === italic)
+        looks.set(key, {
+          ...o,
+          bold,
+          italic,
+          weight: font.weight,
+          embeddedFont: font,
+          ...(w.tilt ? { skew: italic ? o.scan?.tiltSkew : undefined } : {}),
+        });
+    }
+  const as = (like?: WordLook) => looks.get(lookKey(like)) ?? o!;
+  const fontFor = (t: TextObject, size = t.size) => {
     const css = textCss(t);
-    return `${css.fontStyle} ${css.fontWeight} ${t.size}px ${css.fontFamily}`;
+    return `${css.fontStyle} ${css.fontWeight} ${size}px ${css.fontFamily}`;
   };
-  for (const t of [o, twin]) if (t) await document.fonts.load(fontFor(t)).catch(() => undefined);
-  const measure =
-    o && ((words: string, size: number, other?: boolean) => textMeasure(as(other))(words, size));
+  for (const t of [o, ...looks.values()]) if (t) await document.fonts.load(fontFor(t)).catch(() => undefined);
+  const measure = o && ((words: string, size: number, like?: WordLook) => textMeasure(as(like))(words, size));
   // The blank sides of a text in the face it is drawn in (the canvas's own outlines).
-  const bearings = (words: string, other?: boolean): [number, number] => {
+  const bearings = (words: string, like?: WordLook): [number, number] => {
     const m = measureCtx();
-    m.font = fontFor(as(other));
+    const t = as(like);
+    // A canvas gives the outlines of letters in whole pixels: measured large, then brought to the text's size.
+    m.font = fontFor(t, MEASURED);
+    if (isRtlText(words)) {
+      // Joined letters are shaped as a whole (drawPiece pins that whole to the measured width).
+      m.direction = 'rtl';
+      m.textAlign = 'left';
+      const box = m.measureText(words);
+      m.direction = 'ltr';
+      m.textAlign = 'start';
+      const k = box.width ? textMeasure(t)(words, t.size) / box.width : t.size / MEASURED;
+      return [-box.actualBoundingBoxLeft * k, (box.width - box.actualBoundingBoxRight) * k];
+    }
     const letters = [...words];
     const [first, last] = [m.measureText(letters[0]), m.measureText(letters[letters.length - 1])];
-    const scale = (o?.hScale ?? 100) / 100;
-    return [-first.actualBoundingBoxLeft * scale, (last.width - last.actualBoundingBoxRight) * scale];
+    const size = t.size / MEASURED;
+    const scale = ((t.hScale ?? 100) / 100) * size;
+    // Leaned letters reach further right, by the lean times the height of the last one.
+    const reach = (t.skew ?? 0) * last.actualBoundingBoxAscent * size;
+    return [-first.actualBoundingBoxLeft * scale, (last.width - last.actualBoundingBoxRight) * scale - reach];
   };
   const plan: ScanPlan =
     o && measure
@@ -969,7 +1500,7 @@ async function scanPatch(
       boxes.push({ x: o.x + o.w / 2 - reach, y: o.y + o.h / 2 - reach, w: 2 * reach, h: 2 * reach });
     } else
       for (const d of plan.drawn) {
-        const w = measure(d.text, o.size, d.other) + (d.gap ?? 0) * (d.text.split(' ').length - 1);
+        const w = measure(d.text, o.size, d) * (d.wide ?? 1) + (d.gap ?? 0) * (d.text.split(' ').length - 1);
         const drop = Math.abs(plan.slope) * w;
         boxes.push({
           x: d.x - o.size / 2,
@@ -1000,8 +1531,8 @@ async function scanPatch(
         ctx.translate(-cx, -cy);
       }
       for (const piece of plan.drawn) {
-        ctx.font = fontFor(as(piece.other));
-        drawPiece(ctx, as(piece.other), piece, plan.slope, (look.spread ?? 0) / ppp);
+        ctx.font = fontFor(as(piece));
+        drawPiece(ctx, as(piece), piece, plan.slope, (piece.spread ?? look.spread ?? 0) / ppp);
       }
     });
     synth = soften(ink, look.blur);
@@ -1022,6 +1553,7 @@ async function scanPatch(
     inkWas: rgbOf(look.ink),
     noise: look.noise,
     blur: look.blur,
+    rough: look.rough,
     bitonal: look.bitonal,
     seed: seedOf((text ?? cover)!.id),
   });

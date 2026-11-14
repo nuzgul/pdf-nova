@@ -116,6 +116,115 @@ export function levels(img: Raster): Levels | null {
   };
 }
 
+/**
+ * The paper's grey around every part of a picture of text: block by block, the grey a quarter of the block is
+ * brighter than (the middle of its paper, text taking less than half of it; a block all in ink, a heading or a
+ * stamp, takes the middle of its neighbours'). `at(x, y)` gives it between the middles of the blocks, where it
+ * changes evenly. Under uneven light (a page photographed) or on tinted paper, ink
+ * is told from paper against this, not against one grey for the whole picture.
+ */
+export function paperLight(img: Raster, block = 32): (x: number, y: number) => number {
+  const { width: w, height: h, data } = img;
+  const [bw, bh] = [Math.ceil(w / block), Math.ceil(h / block)];
+  const found = new Float32Array(bw * bh);
+  const hist = new Uint32Array(256);
+  for (let by = 0; by < bh; by++)
+    for (let bx = 0; bx < bw; bx++) {
+      hist.fill(0);
+      let n = 0;
+      // Every other pixel says enough.
+      for (let y = by * block; y < Math.min(h, (by + 1) * block); y += 2)
+        for (let x = bx * block; x < Math.min(w, (bx + 1) * block); x += 2) {
+          const i = 4 * (y * w + x);
+          hist[Math.round(luminance(data[i], data[i + 1], data[i + 2]))]++;
+          n++;
+        }
+      let v = 255;
+      for (let seen = 0; v > 48; v--) if ((seen += hist[v]) >= n * 0.25) break;
+      found[by * bw + bx] = v;
+    }
+  const paper = found.map((own, i) => {
+    const [bx, by] = [i % bw, Math.floor(i / bw)];
+    const around: number[] = [];
+    for (let y = Math.max(0, by - 1); y <= Math.min(bh - 1, by + 1); y++)
+      for (let x = Math.max(0, bx - 1); x <= Math.min(bw - 1, bx + 1); x++) around.push(found[y * bw + x]);
+    return Math.max(own, around.sort((x, y) => x - y)[around.length >> 1]);
+  });
+  const between = (v: number, count: number) => {
+    const f = Math.max(0, Math.min(count - 1, (v + 0.5) / block - 0.5));
+    const low = Math.min(Math.max(0, count - 2), Math.floor(f));
+    return [low, Math.min(count - 1, low + 1), f - low] as const;
+  };
+  const across = Array.from({ length: w }, (_, x) => between(x, bw));
+  let [row, ya, yb, wy] = [-1, 0, 0, 0];
+  return (x, y) => {
+    if (y !== row) [row, [ya, yb, wy]] = [y, between(y, bh)];
+    const [xa, xb, wx] = across[x];
+    return (
+      (paper[ya * bw + xa] * (1 - wx) + paper[ya * bw + xb] * wx) * (1 - wy) +
+      (paper[yb * bw + xa] * (1 - wx) + paper[yb * bw + xb] * wx) * wy
+    );
+  };
+}
+
+/**
+ * A picture with its light evened out: every pixel against the paper around it (paperLight), so that paper is
+ * white everywhere and ink dark. In place, as greys.
+ */
+export function evenLight(img: Raster, block = 32): void {
+  const { width: w, height: h, data } = img;
+  const paper = paperLight(img, block);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = 4 * (y * w + x);
+      data[i] =
+        data[i + 1] =
+        data[i + 2] =
+          Math.min(255, (luminance(data[i], data[i + 1], data[i + 2]) * 255) / paper(x, y));
+    }
+}
+
+/**
+ * How much a page of text is turned: the slope of its lines (their drop per pixel to the right), up to about 8°.
+ * Leaned back by it, the lines of a small copy of the picture fall into the sharpest rows. `img` with its light
+ * evened (evenLight: paper white); 0 when the page stands straight or does not say.
+ */
+export function pageSlope(img: Raster): number {
+  const k = Math.max(1, Math.round(img.width / 500));
+  const [w, h] = [Math.floor(img.width / k), Math.floor(img.height / k)];
+  if (w < 50 || h < 50) return 0;
+  // A small picture of the ink: a block is inked when one of its pixels is dark.
+  const inked: number[] = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let dark = false;
+      for (let dy = 0; dy < k && !dark; dy++)
+        for (let dx = 0; dx < k && !dark; dx++)
+          dark = img.data[4 * ((y * k + dy) * img.width + x * k + dx)] < 128;
+      if (dark) inked.push(x - w / 2, y);
+    }
+  if (inked.length < 200) return 0;
+  const pad = Math.ceil(0.15 * w);
+  const rows = new Float32Array(h + 2 * pad);
+  const sharp = (slope: number) => {
+    rows.fill(0);
+    for (let i = 0; i < inked.length; i += 2) rows[Math.round(inked[i + 1] - slope * inked[i]) + pad]++;
+    return rows.reduce((sum, v) => sum + v * v, 0);
+  };
+  const step = 0.004;
+  let [best, most] = [0, sharp(0)];
+  for (let n = -35; n <= 35; n++) {
+    const score = n ? sharp(n * step) : most;
+    if (score > most) [most, best] = [score, n * step];
+  }
+  // Between the two steps beside the best one, where a parabola through the three peaks.
+  const [before, after] = [sharp(best - step), sharp(best + step)];
+  const bend = before - 2 * most + after;
+  const slope = best + (bend < 0 ? (0.5 * step * (before - after)) / bend : 0);
+  // A page less than a fifth of a degree off is straight.
+  return Math.abs(slope) < 0.0035 ? 0 : Math.round(slope * 10000) / 10000;
+}
+
 /** How much ink each pixel holds: 0 on paper, 1 at `inkL`. */
 export function darkness(img: Raster, paperL: number, inkL: number): Float32Array {
   const out = new Float32Array(img.width * img.height);
@@ -145,6 +254,21 @@ export function grain(img: Raster, paperL: number): number {
   return n < 50 ? 0 : Math.sqrt(sum / n / 1.25);
 }
 
+/**
+ * How rough the edges of an ink map are: what a slight blur takes from or adds to the pixels of its edges (root
+ * mean square). Letters drawn clean and blurred alike have some too (their shapes): the difference is the scan's.
+ */
+export function roughness(d: Float32Array, w: number, h: number): number {
+  const smooth = gaussian(d, w, h, 1);
+  let [sum, n] = [0, 0];
+  for (let i = 0; i < d.length; i++)
+    if (smooth[i] > 0.15 && smooth[i] < 0.85) {
+      sum += (d[i] - smooth[i]) ** 2;
+      n++;
+    }
+  return n < 30 ? 0 : Math.sqrt(sum / n);
+}
+
 /** How crisp the edges of an ink map are: the mean of its steepest tenth of steps between neighbours. */
 export function sharpness(d: Float32Array, w: number, h: number): number {
   const steps: number[] = [];
@@ -165,12 +289,32 @@ export function sharpness(d: Float32Array, w: number, h: number): number {
  * darkest). 1 for crisp, thick strokes drawn at full strength.
  */
 export function core(d: Float32Array): number {
-  const peak = d.reduce((most, v) => Math.max(most, v), 0);
-  const inked = Array.from(d).filter((v) => v > 0.3 * peak);
-  if (inked.length < 4) return 0;
-  inked.sort((a, b) => b - a);
-  const top = Math.max(1, Math.floor(inked.length / 4));
-  return inked.slice(0, top).reduce((s, v) => s + v, 0) / top;
+  let peak = 0;
+  for (let i = 0; i < d.length; i++) if (d[i] > peak) peak = d[i];
+  if (!peak) return 0;
+  // Counted in 512 steps between the least and the most ink, from the top down (no sorting: this runs for every
+  // face a line is compared with).
+  const [steps, least] = [512, 0.3 * peak];
+  const count = new Uint32Array(steps);
+  const sum = new Float64Array(steps);
+  let inked = 0;
+  for (let i = 0; i < d.length; i++) {
+    if (!(d[i] > least)) continue;
+    const step = Math.min(steps - 1, Math.floor(((d[i] - least) / (peak - least)) * steps));
+    count[step]++;
+    sum[step] += d[i];
+    inked++;
+  }
+  if (inked < 4) return 0;
+  const top = Math.max(1, Math.floor(inked / 4));
+  let [taken, total] = [0, 0];
+  for (let step = steps - 1; step >= 0 && taken < top; step--) {
+    if (!count[step]) continue;
+    const take = Math.min(count[step], top - taken);
+    total += (sum[step] / count[step]) * take;
+    taken += take;
+  }
+  return total / top;
 }
 
 /** Gaussian blur of a map (nothing beyond its edges). */
@@ -242,26 +386,35 @@ export function inkColumns(d: Float32Array, w: number, h: number): Float32Array 
  * How much larger (or smaller) drawn text has to be to stand like the scanned line: the scale about the row
  * `base` (the baseline) at which the ink of its rows lies most like the scan's (both as inkRows gives them). The
  * body of the letters decides, where most of the ink is; a tall accent or bracket the engine misread does not.
+ * With `reach`, the baseline itself may be up to that many rows off, and `shift` says by how much: joined letters
+ * (Arabic) show no row where they all end, and stand where the rows of the drawn line fall on the scan's.
  */
-export function profileScale(scan: Float32Array, drawn: Float32Array, base: number): number {
-  let [best, most] = [1, -Infinity];
-  for (let f = 0.8; f <= 1.2501; f += 0.01) {
-    let [both, a2, b2] = [0, 0, 0];
-    for (let y = 0; y < scan.length; y++) {
-      // The drawn row that lands on row y once scaled about the baseline (rows hold f times the ink, too).
-      const from = base + (y - base) / f;
-      const low = Math.floor(from);
-      const part = from - low;
-      const value =
-        low >= 0 && low + 1 < drawn.length ? (drawn[low] * (1 - part) + drawn[low + 1] * part) * f : 0;
-      both += scan[y] * value;
-      a2 += scan[y] * scan[y];
-      b2 += value * value;
+export function profileScale(
+  scan: Float32Array,
+  drawn: Float32Array,
+  base: number,
+  reach = 0,
+  [least, most]: [number, number] = [0.8, 1.25],
+): { scale: number; shift: number } {
+  let [scale, shift, best] = [1, 0, -Infinity];
+  for (let move = -reach; move <= reach; move++)
+    for (let f = least; f <= most + 0.0001; f += 0.01) {
+      let [both, a2, b2] = [0, 0, 0];
+      for (let y = 0; y < scan.length; y++) {
+        // The drawn row that lands on row y once scaled about the baseline and moved (rows hold f times the ink).
+        const from = base + (y - base - move) / f;
+        const low = Math.floor(from);
+        const part = from - low;
+        const value =
+          low >= 0 && low + 1 < drawn.length ? (drawn[low] * (1 - part) + drawn[low + 1] * part) * f : 0;
+        both += scan[y] * value;
+        a2 += scan[y] * scan[y];
+        b2 += value * value;
+      }
+      const like = a2 && b2 ? both / Math.sqrt(a2 * b2) : 0;
+      if (like > best) [best, scale, shift] = [like, f, move];
     }
-    const like = a2 && b2 ? both / Math.sqrt(a2 * b2) : 0;
-    if (like > most) [most, best] = [like, f];
-  }
-  return Math.round(best * 100) / 100;
+  return { scale: Math.round(scale * 100) / 100, shift };
 }
 
 /** How alike two ink maps are, 0–1 (the shared ink over the ink of either). */
@@ -278,11 +431,12 @@ export function alike(a: Float32Array, b: Float32Array): number {
  * Whether the letters of an ink map lean like italics: the lean (to the right per unit of height) that makes their
  * upright strokes fall into the sharpest columns, and how much sharper than standing straight.
  */
-export function lean(d: Float32Array, w: number, h: number): { lean: number; gain: number } {
-  const upright = upstanding(d, w, h, 0);
+export function lean(d: Float32Array, w: number, h: number, turned = 0): { lean: number; gain: number } {
+  // On a turned page upright strokes lean by the slope of the lines.
+  const upright = upstanding(d, w, h, turned);
   let best = { lean: 0, gain: 1 };
   for (const s of [0.1, 0.2, 0.3]) {
-    const gain = upright ? upstanding(d, w, h, s) / upright : 1;
+    const gain = upright ? upstanding(d, w, h, turned + s) / upright : 1;
     if (gain > best.gain) best = { lean: s, gain };
   }
   return best;
@@ -376,9 +530,49 @@ export function rules(d: Float32Array, w: number, h: number, least: number, long
 }
 
 /**
+ * The sides of a table's cell in the picture of a line of text: the columns that hold ink (more than `least`) in
+ * half their rows and more, and in half the rows where the line has no letters (`clear`: the margins above and
+ * below it), however faint or dotted the side is drawn. With `across`, its top and bottom instead: the rows that
+ * hold ink in half the columns clear of letters (the blanks between the words and beside the line).
+ * A side is a thin line, of fewer than `thin` pixels: a wide stretch of such columns is something else laid over
+ * the text (a stamp, a highlight, a picture), and no cell ends there.
+ */
+export function walls(
+  d: Float32Array,
+  w: number,
+  h: number,
+  least: number,
+  clear: (at: number) => boolean,
+  thin: number,
+  across = false,
+): number[] {
+  const [lines, length] = across ? [h, w] : [w, h];
+  const found: number[] = [];
+  for (let l = 0; l < lines; l++) {
+    let [all, outside, margin] = [0, 0, 0];
+    for (let p = 0; p < length; p++) {
+      const on = d[across ? l * w + p : p * w + l] > least;
+      if (on) all++;
+      if (clear(p)) {
+        margin++;
+        if (on) outside++;
+      }
+    }
+    if (margin >= 4 && all >= 0.5 * length && outside >= 0.5 * margin) found.push(l);
+  }
+  return found.filter((_, i) => {
+    let [first, last] = [i, i];
+    while (first > 0 && found[first - 1] === found[first] - 1) first--;
+    while (last + 1 < found.length && found[last + 1] === found[last] + 1) last++;
+    return last - first < thin;
+  });
+}
+
+/**
  * Word boxes set on the ink they hold (`d` with the fullest strokes at 1, columns of the picture): an OCR engine's
- * boxes are a pixel or two off, and new words are set by their ink. An edge moves by `reach` at most, and never
- * past the middle of the gap to the next word.
+ * boxes are a pixel or two off (or hold the blank up to the side of a table's cell), and new words are set by
+ * their ink. An edge moves in to the ink however far it is, and out by `reach` at most, never past the middle of
+ * the gap to the next word.
  */
 export function inkEdges(
   d: Float32Array,
@@ -396,10 +590,10 @@ export function inkEdges(
     // First and last inked column: outward while the ink goes on, else inward to where it starts.
     let first = Math.round(word.x0);
     if (inked(first)) while (inked(first - 1) && first - 1 >= low) first--;
-    else while (!inked(first) && first < word.x0 + reach && first < word.x1) first++;
+    else while (!inked(first) && first < word.x1) first++;
     let last = Math.round(word.x1) - 1;
     if (inked(last)) while (inked(last + 1) && last + 2 <= high) last++;
-    else while (!inked(last) && last > word.x1 - 1 - reach && last > first) last--;
+    else while (!inked(last) && last > first) last--;
     return inked(first) && inked(last) && last > first
       ? { x0: first, x1: last + 1 }
       : { x0: word.x0, x1: word.x1 };
@@ -430,6 +624,12 @@ export function scanStyle(o: TextObject): string {
   ]);
 }
 
+/** What sets a word apart from its line (ScanSource.words): the other weight, the other slant. */
+export interface WordLook {
+  other?: boolean;
+  tilt?: boolean;
+}
+
 export interface ScanPlan {
   /** Parts of the picture cleared to paper. */
   erase: Box[];
@@ -437,9 +637,19 @@ export interface ScanPlan {
   moved: (Box & { dx: number; dy: number })[];
   /**
    * New text: its left edge and baseline there, the space added to each of its spaces (justified lines), and
-   * `other` when it stands for words in the other weight than the text's own (ScanSource.words).
+   * the look of the word it stands for where that is not the line's (ScanSource.words): `other` weight, `tilt`ed
+   * the other way, ink `spread`, letters `wide`r.
    */
-  drawn: { text: string; x: number; baseline: number; gap?: number; other?: boolean }[];
+  drawn: {
+    text: string;
+    x: number;
+    baseline: number;
+    gap?: number;
+    other?: boolean;
+    tilt?: boolean;
+    spread?: number;
+    wide?: number;
+  }[];
   /** How much the baselines of `drawn` drop per point to the right. */
   slope: number;
 }
@@ -454,29 +664,53 @@ const WORD_PAD = 0.5;
  */
 export function scanPlan(
   o: TextObject,
-  /** The text's styled measure; with `other`, in the other weight of its face. */
-  measure: (text: string, size: number, other?: boolean) => number,
+  /** The text's styled measure; with `like`, in the weight and slant of that word. */
+  measure: (text: string, size: number, like?: WordLook) => number,
   cover?: Box,
   /** The blank before the first and after the last letter of a text, in points: words stand by their ink. */
-  bearings: (text: string, other?: boolean) => [number, number] = () => [0, 0],
+  bearings: (text: string, like?: WordLook) => [number, number] = () => [0, 0],
 ): ScanPlan {
   const s = o.scan;
   const line: Box | undefined = cover ?? (s && { x: s.x - 1, y: s.y - 1, w: s.w + 2, h: s.h + 2 });
+  // The words as they are read, and where each starts along the reading: from the left, or from the right end of
+  // a right-to-left line (`u` grows the way the reading goes).
+  const rtl = !!s && (isRtlText(o.text) || s.words.some((w) => isRtlText(w.text)));
+  const way = rtl ? -1 : 1;
+  const old = (s?.words ?? []).map((w) => ({ ...w, u: rtl ? -(w.x + w.w) : w.x }));
   const local =
     s &&
-    s.words.length > 0 &&
+    old.length > 0 &&
     !o.rotation &&
     s.style === scanStyle(o) &&
     !o.text.includes('\n') &&
-    !isRtlText(o.text) &&
-    !s.words.some((w) => isRtlText(w.text)) &&
+    // Words that do not stand in the order they are read in (a Latin name in two words inside a right-to-left
+    // line) are not walked: the line is drawn whole.
+    old.every((w, i) => !i || w.u >= old[i - 1].u + old[i - 1].w - 1) &&
     wrapText(o.text, o.w, o.size, measure).length === 1;
+  // On a turned page the box of a line holds its whole drop, and the tails of its neighbours with it: a part of
+  // the line takes only the rows it stands on there.
+  const drop = s && line ? Math.abs(s.slope) * line.w : 0;
+  const part = (x: number, w: number): Box => {
+    if (!s || !line || drop < 0.5) return { x, y: line?.y ?? 0, w, h: line?.h ?? 0 };
+    const top = (at: number) => {
+      const along = Math.max(0, Math.min(line.w, at - line.x));
+      return line.y + Math.abs(s.slope) * (s.slope > 0 ? along : line.w - along);
+    };
+    const [a, b] = [top(x), top(x + w)];
+    return { x, y: Math.min(a, b), w, h: Math.abs(a - b) + line.h - drop };
+  };
+  /** The whole line, in parts no taller than they need to be. */
+  const whole = (): Box[] => {
+    if (!line) return [];
+    const n = Math.min(40, Math.max(1, Math.ceil(drop)));
+    return Array.from({ length: n }, (_, at) => part(line.x + (at * line.w) / n, line.w / n));
+  };
   if (!s || !line || !local) {
     const lines = wrapText(o.text, o.w, o.size, measure);
     const inner = o.w - TEXT_PADDING * 2;
     const ends = o.align === 'justify' ? paragraphEnds(o.text, o.w, o.size, measure) : [];
     return {
-      erase: line ? [line] : [],
+      erase: whole(),
       moved: [],
       drawn: lines.flatMap((text, i) => {
         if (!text) return [];
@@ -488,15 +722,14 @@ export function scanPlan(
     };
   }
 
-  const old = s.words;
   const now = o.text.split(' ').filter(Boolean);
-  const end = (w: { x: number; w: number }) => w.x + w.w;
+  const end = (w: { u: number; w: number }) => w.u + w.w;
   const space = measure(' ', o.size) || o.size * SPACE;
   // Walk the line: between the words that stay (sameWords), old words give way to new text, and each word that
   // stays slides by what the changes before it added or took.
   const slide: (number | null)[] = old.map(() => null);
-  const added: { text: string; x: number; other: boolean }[] = [];
-  let [i, k, shift, tail] = [0, 0, 0, old[0].x];
+  const added: { text: string; u: number; width: number; left: number; like: (typeof old)[number] }[] = [];
+  let [i, k, shift, tail] = [0, 0, 0, old[0].u];
   for (const [oi, ni] of [
     ...sameWords(
       old.map((w) => w.text),
@@ -507,18 +740,19 @@ export function scanPlan(
     if (oi > i || ni > k) {
       const text = now.slice(k, ni).join(' ');
       // New words start where the first word they replace stood, or a space after the last word of the line.
-      const cx = i < old.length ? old[i].x + shift : end(old[old.length - 1]) + shift + space;
+      const cu = i < old.length ? old[i].u + shift : end(old[old.length - 1]) + shift + space;
       // The words of the picture are boxes of ink: new text is set by its ink too, not by its blank sides.
-      // New words take the weight of the words they replace (of the word before, when they replace none).
-      const other = !!old[Math.min(i < oi ? i : Math.max(0, i - 1), old.length - 1)].other;
-      const [before, after] = text ? bearings(text, other) : [0, 0];
-      const width = text ? measure(text, o.size, other) - before - after : 0;
+      // New words take the look of the words they replace (of the word before, when they replace none).
+      const like = old[Math.min(i < oi ? i : Math.max(0, i - 1), old.length - 1)];
+      const wide = like.wide ?? 1;
+      const [left, right] = text ? bearings(text, like).map((v) => v * wide) : [0, 0];
+      const width = text ? measure(text, o.size, like) * wide - left - right : 0;
       if (text) {
-        added.push({ text, x: cx - before, other });
-        tail = cx + width;
+        added.push({ text, u: cu, width, left, like });
+        tail = cu + width;
       }
       if (oi < old.length)
-        shift = (text ? cx + width + (oi > 0 ? old[oi].x - end(old[oi - 1]) : space) : cx) - old[oi].x;
+        shift = (text ? cu + width + (oi > 0 ? old[oi].u - end(old[oi - 1]) : space) : cu) - old[oi].u;
     }
     if (oi < old.length) {
       slide[oi] = shift;
@@ -526,9 +760,10 @@ export function scanPlan(
     }
     [i, k] = [oi + 1, ni + 1];
   }
-  // A right-aligned line keeps its right edge and a centred one its centre: everything slides the other way.
+  // A line keeps the edge it is aligned to, or its centre: everything slides the other way. (The end of a
+  // right-to-left line is its left edge.)
   const grown = tail - end(old[old.length - 1]);
-  const anchor = o.align === 'right' ? -grown : o.align === 'center' ? -grown / 2 : 0;
+  const anchor = o.align === (rtl ? 'left' : 'right') ? -grown : o.align === 'center' ? -grown / 2 : 0;
   const [dx, dy] = [o.x - s.at.x, o.y - s.at.y];
   const px = (v: number) => Math.round(v * s.ppp) / s.ppp;
 
@@ -537,33 +772,36 @@ export function scanPlan(
   old.forEach((w, at) => {
     const along = slide[at];
     if (along === null) return;
-    const [mx, my] = [px(along + anchor + dx), px(s.slope * (along + anchor) + dy)];
+    const [mx, my] = [px(way * (along + anchor) + dx), px(s.slope * way * (along + anchor) + dy)];
     if (!mx && !my) return;
     cleared[at] = true;
-    moved.push({ x: w.x - WORD_PAD, y: line.y, w: w.w + 2 * WORD_PAD, h: line.h, dx: mx, dy: my });
+    moved.push({ ...part(w.x - WORD_PAD, w.w + 2 * WORD_PAD), dx: mx, dy: my });
   });
   const erase: Box[] = [];
   for (let at = 0; at < old.length; at++) {
     if (!cleared[at]) continue;
     let last = at;
     while (cleared[last + 1]) last++;
-    erase.push({
-      x: old[at].x - WORD_PAD,
-      y: line.y,
-      w: end(old[last]) - old[at].x + 2 * WORD_PAD,
-      h: line.h,
-    });
+    const [from, to] = rtl ? [old[last], old[at]] : [old[at], old[last]];
+    erase.push(part(from.x - WORD_PAD, to.x + to.w - from.x + 2 * WORD_PAD));
     at = last;
   }
   return {
     erase,
     moved,
-    drawn: added.map(({ text, x, other }) => ({
-      text,
-      x: x + anchor + dx,
-      baseline: s.baseline + s.slope * (x + anchor - s.x) + dy,
-      ...(other ? { other } : {}),
-    })),
+    drawn: added.map(({ text, u, width, left, like }) => {
+      // Where the ink starts on the page, and from there the left edge of the text.
+      const x = (rtl ? -(u + anchor + width) : u + anchor) - left;
+      return {
+        text,
+        x: x + dx,
+        baseline: s.baseline + s.slope * (x - s.x) + dy,
+        ...(like.other ? { other: true } : {}),
+        ...(like.tilt ? { tilt: true } : {}),
+        ...(like.spread !== undefined ? { spread: like.spread } : {}),
+        ...(like.wide ? { wide: like.wide } : {}),
+      };
+    }),
     slope: s.slope,
   };
 }
@@ -623,7 +861,7 @@ export interface PxRect {
 }
 
 /** Grow a mask by `r` pixels in every direction. */
-function grow(mask: Uint8Array, w: number, h: number, r: number): Uint8Array {
+export function grow(mask: Uint8Array, w: number, h: number, r: number): Uint8Array {
   const pass = (from: Uint8Array, step: number, count: number, lines: number, stride: number) => {
     const to = new Uint8Array(from.length);
     for (let l = 0; l < lines; l++)
@@ -652,6 +890,8 @@ export interface PatchInput {
   inkWas: Rgb;
   noise: number;
   blur: number;
+  /** The roughness of its letters' edges (ScanLook). */
+  rough?: number;
   bitonal?: boolean;
   seed: number;
 }
@@ -668,8 +908,19 @@ export function composePatch(p: PatchInput): Uint8ClampedArray | null {
   const n = w * h;
   const out = new Uint8ClampedArray(n * 4);
   for (let i = 0; i < n; i++) out.set(p.paper, 4 * i);
+  // Ink is told from the paper around it (under uneven light the paper of a line is not one grey), on the line's
+  // own scale: its ink against its paper.
   const [paperL, inkL] = [luminance(...p.paper), luminance(...p.inkWas)];
-  const d = darkness(p.crop, paperL, inkL);
+  const light = paperLight(p.crop);
+  const lit = new Float32Array(n);
+  const d = new Float32Array(n);
+  const span = (paperL - inkL) / (paperL || 1) || 1;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      lit[i] = light(x, y);
+      d[i] = clamp01((1 - luminance(data[4 * i], data[4 * i + 1], data[4 * i + 2]) / lit[i]) / span);
+    }
   const random = randomSource(p.seed);
   const inside = (r: PxRect) => ({
     x0: Math.max(0, r.x),
@@ -722,6 +973,36 @@ export function composePatch(p: PatchInput): Uint8ClampedArray | null {
       }
       x = last;
     }
+  // The paper between letters is a shade darker than open paper (their soft edges reach it): the fill keeps its
+  // colour but takes the brightness of the open paper above and below it, clear of any ink.
+  const clear = grow(inked, w, h, 2 * (Number.isFinite(reach) ? reach : 2) + 2);
+  const open = new Float32Array(w);
+  const counted = new Float32Array(w);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (clear[i] || ruled[i]) continue;
+      open[x] += luminance(data[4 * i], data[4 * i + 1], data[4 * i + 2]);
+      counted[x]++;
+    }
+  /** The open paper's brightness around a column (a few columns either side even its grain out); 0 without any. */
+  const above = (x: number) => {
+    let [sum, count] = [0, 0];
+    for (let q = Math.max(0, x - 6); q <= Math.min(w - 1, x + 6); q++)
+      [sum, count] = [sum + open[q], count + counted[q]];
+    return count >= 6 ? sum / count : 0;
+  };
+  for (let x = 0; x < w; x++) {
+    const bright = above(x);
+    if (!bright) continue;
+    for (let y = 0; y < h; y++) {
+      const i = y * w + x;
+      if (!mask[i]) continue;
+      const now = luminance(fill[3 * i], fill[3 * i + 1], fill[3 * i + 2]);
+      const gain = now ? Math.max(0.92, Math.min(1.08, bright / now)) : 1;
+      for (let c = 0; c < 3; c++) fill[3 * i + c] *= gain;
+    }
+  }
   // A row above or below: filled paper, the page's own paper, or (ink that stays) the line's paper.
   const value = (x: number, y: number, c: number) => {
     const i = y * w + x;
@@ -754,15 +1035,23 @@ export function composePatch(p: PatchInput): Uint8ClampedArray | null {
 
   // 4. The new text, in the ink.
   const opacity = p.opacity ?? 1;
+  const rough = p.bitonal ? 0 : (p.rough ?? 0);
   let any = false;
   for (let i = 0; i < n; i++) {
-    const cover = p.synth ? p.synth[i] * opacity : 0;
+    let cover = p.synth ? p.synth[i] : 0;
+    // The edges of scanned letters are rough: a pixel of an edge holds a little more ink or less, at random.
+    if (rough && cover > 0.04 && cover < 0.96) cover = clamp01(cover + normal(random) * rough);
+    cover *= opacity;
     const a = p.bitonal ? (cover >= 0.5 ? 1 : 0) : cover;
     if (a > 0.01) {
       const speck = p.bitonal ? 0 : normal(random) * p.noise * a;
       const opaque = out[4 * i + 3] === 255;
-      for (let c = 0; c < 3; c++)
-        out[4 * i + c] = (opaque ? out[4 * i + c] * (1 - a) + p.ink[c] * a : p.ink[c]) + speck;
+      // The ink as the light of its place shows it (a photo is darker on one side).
+      const shade = Math.max(0.5, Math.min(1.5, lit[i] / (paperL || 1)));
+      for (let c = 0; c < 3; c++) {
+        const ink = p.ink[c] * shade;
+        out[4 * i + c] = (opaque ? out[4 * i + c] * (1 - a) + ink * a : ink) + speck;
+      }
       if (!opaque) out[4 * i + 3] = Math.round(a * 255);
     }
     any ||= out[4 * i + 3] > 0;

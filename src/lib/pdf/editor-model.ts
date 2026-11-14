@@ -251,6 +251,8 @@ export interface ScanLook {
   noise: number;
   /** How far the page's ink runs beyond the outlines of clean letters (printing, scanning), in its pixels. */
   spread?: number;
+  /** How rough the edges of the line's letters are: the ink a pixel of an edge gains or loses at random (0–1). */
+  rough?: number;
   /** A black-and-white picture (no greys). */
   bitonal?: boolean;
 }
@@ -260,8 +262,24 @@ export interface ScanSource extends ScanLook, Box {
   /** Baseline at `x`, and how much it drops per point to the right (a page scanned slightly turned). */
   baseline: number;
   slope: number;
-  /** `other`: the word is in the other weight than the text (a bold label in a regular line, or the reverse). */
-  words: { text: string; x: number; w: number; other?: boolean }[];
+  /**
+   * `other`: the word is in the other weight than the text (a bold label in a regular line, or the reverse);
+   * `tilt`: in the other slant (an italic term in an upright line, or the reverse).
+   * `spread` and `wide`: the word's own ink where it differs from its line's (ScanLook.spread, and how much wider
+   * its letters are than the line's): a page is not printed or scanned evenly, and a new word takes the look of
+   * the word it replaces.
+   */
+  words: {
+    text: string;
+    x: number;
+    w: number;
+    other?: boolean;
+    tilt?: boolean;
+    spread?: number;
+    wide?: number;
+  }[];
+  /** How much further the italic words of an upright line (`tilt`) lean than their look-alike face. */
+  tiltSkew?: number;
   /** scanStyle() and the place of the text when it was opened: words left alone keep their own pixels while both hold. */
   style: string;
   at: { x: number; y: number };

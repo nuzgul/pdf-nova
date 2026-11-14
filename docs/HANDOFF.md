@@ -1,6 +1,13 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — LIVE (`3bdbfd7`, tag `deploy-20261113-184151`)
+## ▶ 2026-11-14: EDITING SCANNED PAGES, ROUND 3 — COMMITTED ON `claude/scan-text-editing`, NOT DEPLOYED (live is still `3bdbfd7`, tag `deploy-20261113-184151`)
+
+**When the owner says deploy**: push `claude/scan-text-editing` as the live branch (fast-forward),
+`bash scripts/deploy.sh scan-editing-3`, then `editor-scan` (6), `editor-notices` (2) and two other editor specs
+against https://pdf-nova.com with a temporary config (as after rounds 1 and 2), and one edit on the owner's scan in
+his Chrome (undo it, close the tab). Round 3 itself is described under "Round 3" below; rounds 1 and 2 are live.
+
+## 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — LIVE (`3bdbfd7`, tag `deploy-20261113-184151`)
 
 Owner request (full text in `docs/history/owner-requests.md`): a scanned page must be editable, new text keeping the
 scan's look (colour, faded / pixelated ink, font family, weight). Worktree `.claude/worktrees/scan-text-editing`,
@@ -68,9 +75,60 @@ Carlito regular italic in the scan's teal with the extra lean, and "N°174/2026"
 (my test edit undone; his own edit of the date left as it was). Rollback image
 `pdf-nova-app:before-scan-editing-2-20261113-184151`.
 
-**Next (owner)**: keep trying real scans (other fonts, phone photos, Arabic) and say what looks off. Known limits:
-drawn edges are smoother than a scan's rough ones; a lone accented letter after bold text can be taken for bold;
-four font families.
+**Round 3 (2026-11-14, owner: "Keep working until everything is perfect") — COMMITTED, NOT DEPLOYED.** Method:
+every word of a scan was redrawn in its measured look and compared with its own pixels (ink weight, place, size,
+lean), on the owner's 5 pages and on 22 generated scans set by Chromium in real Windows fonts (Calibri, Arial,
+Times New Roman, Courier New, Verdana, Georgia, Cambria, Tahoma, Segoe UI, Garamond, Trebuchet; as a 300 dpi JPEG,
+150 dpi, a faded copy, a phone photo in uneven light turned 1.2° and 3.2°, a page 5° askew, 1-bit; Arabic in Arial,
+Traditional Arabic and Tahoma), each with the truth of every word beside it. The harness and the scans were
+temporary (session folder), not committed. What it found and what changed (report section 11, "Round 3"):
+
+- **Place**: new words stood about 0.7 pt right of the old ones and pushed the rest of their line 1 to 2 pt (a
+  canvas gives the outlines of letters in whole pixels at text size: now measured at 1000 px; no kerning, as the
+  export). Each new word takes the width of the word it replaces.
+- **Weight**: each new word is drawn as fat as it takes to weigh what the scan's word weighs (the line is drawn
+  twice to learn what a pixel of spread adds); ink thinner than the face too (a faint print), never deeper than
+  the deepest any line of the page shows.
+- **Slant**: an italic term in an upright line (the owner's « Comptes inactifs ») was redrawn upright: words in
+  the other slant are found and drawn in it, like words in the other weight. A date's slashes no longer pass for
+  italics.
+- **Families**: eight are compared (Arimo, Tinos, Cousine, Carlito, Caladea, Gelasio, Noto Sans, Open Sans), the
+  page's longest lines choosing its two; Georgia, Cambria and Verdana now get their own look-alike.
+- **Photos**: the picture's light is evened for the engine (a phone photo went from 3 of 11 lines read to 11), ink
+  is told from the paper around it, new ink takes the light of its place, cleared paper the brightness of the open
+  paper above and below (no darker box).
+- **Turned pages**: the page's turn is measured and the picture set straight for the engine, the result put back;
+  letters are drawn turned, a part of a line clears only its own rows (a turned line's box holds the tails of its
+  neighbours). Offered up to about 6° (was 3°).
+- **Arabic**: a line is edited word by word from its right end (it was redrawn whole); size and baseline are found
+  together from the rows of ink.
+- **Tables and lists**: a line is read cell by cell and column by column (words in another cell no longer slide);
+  the sides, top and bottom of a cell, however faint or dotted, are no letters; a word box shrinks to its ink.
+- **Edges**: new letters get the roughness of the scan's own.
+- **Speed**: about 7 to 10 s a page on this PC for the generated scans (the first version of this round took 20 s).
+
+Measured after the changes. The owner's scan, 5 pages, text of 8 pt and more (708 words): redrawn ink 1.01 times
+the scan's in the middle, 0.98 to 1.05 for nine words in ten, 96 % within 7 %; left edge within 2 px (0.5 pt) for
+98 %. Generated Latin scans: every line read; weight right for 99 to 100 % of words on flat scans and 97 % on the
+photos (88 % on one, Georgia: an italic line read bold italic, the small print read bold); slant 97 to 100 %; ink
+0.92 to 1.09 everywhere. Arabic: every line read (93 % on the photo), weight right for 87 to 98 % of words, ink
+1.00 to 1.05 in the middle but 0.84 to 1.38 word by word: the look-alike faces (Noto) are other designs than Arial
+or Traditional Arabic, and it shows.
+
+Tests (this PC, 2026-11-14): typecheck, lint, knip (only the 2 older exports), units **1,682 passed** (10 skipped;
+`scan-look.test` 33), production build; e2e on the build, desktop: `editor-scan` 6 (new: a word as wide moves
+nothing after it; an italic term stays italic; a photo askew in uneven light is read and a change touches only its
+own line), all other editor specs, `document-session` and `ocr`: **76 passed**, none flaky; mobile (Pixel 7):
+`editor-scan.mobile` 1 passed (new: the same change on a phone). Not run: `check:bundles`, the non-editor specs.
+
+**Limits, known**: the scan is not rewritten, so the old words remain in the picture underneath; any design
+outside the eight Latin and two Arabic families gets the closest of them; Arabic letter shapes differ visibly from
+the scan's when its font is not close to Noto, and an Arabic line with two Latin words side by side is redrawn
+whole; print under about 6 pt (a letterhead's footer), text inside embedded screenshots, a logo's lettering and
+lines with a stamp or pen mark over them are sized and weighted unreliably; pages turned more than about 6°,
+curved or in perspective are not straightened; a page mixing real text and a scanned picture is edited as text
+only. **Not tested**: real phone photos and real Arabic scans (only generated ones), real scans other than the
+owner's.
 
 ## ▶ 2026-11-13: EDIT PDF ENGINE ROUND 3 ("ultimate engine" prompt) — LIVE (`24ec628`, tag `deploy-20261113-095650`)
 

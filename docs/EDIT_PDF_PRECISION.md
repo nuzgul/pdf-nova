@@ -237,7 +237,7 @@ pixelated ink, font family, weight). A scan is a picture, so nothing here touche
   scan, in the line's ink (thresholded on a black-and-white scan). Everything else is transparent. The same PNG is
   what the page shows and what is saved (an image over the scan, `flattenScans`); the scan itself is never
   rewritten, which is why the old words stay underneath (`KEPT.scan`, said when a line is opened).
-- **Proof**: `scan-look.test.ts` (26 tests: levels, grain, blur, rows, rules, word boxes, edges and ink spread,
+- **Proof** (as of round 2; round 3 below adds to it): `scan-look.test.ts` (26 tests: levels, grain, blur, rows, rules, word boxes, edges and ink spread,
   size from the rows of ink, slant, every kind of change, the patch, the PNG writer); `tests/e2e/editor-scan.spec.ts`
   (3) on synthetic 150 dpi scans (`scan-fixture.ts`: PDFium's own faces, blurred, tinted, grained): a number
   changed → only its part of the line differs from the original render (x 167–237 pt of a 480 pt page), every
@@ -262,4 +262,48 @@ pixelated ink, font family, weight). A scan is a picture, so nothing here touche
   bold labels and regular text told apart word by word in the six lines that mix them. The three edits tried
   ("N°174/2026", "15 juin", "IAB" beside the bold "Concerne") come out in the weight, lean and colour of their
   lines. Known difference left: drawn edges are smoother than the scan's slightly rough ones.
-- **Not tested**: phone photos with uneven light, Arabic scans, mobile browsers; real scans other than that one.
+- **Round 3** (2026-11-14, committed, not deployed yet): every word of a scan redrawn in its measured look and
+  compared with its own pixels, on the owner's 5 pages and 22 generated scans in real Windows fonts with the truth
+  of every word (temporary harness, not kept). What changed:
+  - _Place and width._ A canvas gives a letter's outline in whole pixels at text size: the blank sides of new words
+    are measured at 1000 px (they stood 0.7 pt right and pushed the rest of the line 1 to 2 pt); comparisons use
+    no kerning, like the export; a new word takes the width of the word it replaces (`ScanSource.words[].wide`).
+  - _Ink weight._ Per word (`spread`): the line is drawn at a first guess and once more 0.3 px fatter; what the
+    second gained says what a pixel of spread adds, and the word is drawn to weigh what the scan's word weighs (the
+    greys its pixels lie under the paper, light evened, within two pixels of ink that counts). Spread may be
+    negative (a faint print); a line's ink is never more than 12 greys deeper than the deepest any line shows.
+  - _Other slant._ Words leaning in an upright line, or upright in a leaning one (`tilt`, from the lean of each
+    word with four small letters or more: italics lean 0.11 and more, upright words 0.06 and less, on every font
+    tried), are drawn in the other slant of the family, with their own extra lean (`tiltSkew`). A line passes for
+    italic only if the italic of the page's family fits it better than the upright (a date's slashes lean too).
+  - _Families._ Arimo, Tinos, Cousine, Carlito, Caladea, Gelasio, Noto Sans, Open Sans. The page's six longest
+    lines, drawn in every family's regular, say which two fit the page; each line is drawn in those and in the
+    two faces closest by the widths of its words. Drawing all sixteen faces for every line was right but slow;
+    drawing the four closest by widths mixed similar families on one page.
+  - _Light._ `paperLight`: the paper's grey block by block (the grey a quarter of a block is brighter than, the
+    middle of the neighbours' for a block all in ink). The engine reads a copy with its light evened; ink is
+    measured and cleared against the paper around it; new ink is drawn in the light of its place; cleared paper
+    takes the brightness of the open paper above and below (between letters the paper is a shade darker).
+  - _Turned pages._ `pageSlope` (the lean at which the lines of a small copy fall into the sharpest rows); the
+    engine reads the picture set straight, its lines are put back; letters are drawn turned; a part of a line
+    clears only the rows it stands on (`scanPlan` `part`). Up to a slope of 0.11.
+  - _Right-to-left._ `scanPlan` walks a line the way it is read (`u` grows with the reading), so Arabic lines
+    change word by word; a line whose words do not stand in reading order is drawn whole. Baseline and size of
+    joined letters come together from the rows of ink (`profileScale` with a shift); their slope is the page's.
+  - _Tables._ `linesOf`: a line of the engine is cut at blanks wider than two and a half lines and at the sides of
+    cells (`walls`: columns inked in half their rows and in half the margin rows, thin; the same across for a
+    cell's top and bottom); word boxes move in to their ink however far it is.
+  - _Edges._ `roughness`: what a slight blur takes from the pixels of the edges, the scan's less the drawn
+    line's; new edges get that much at random.
+  - _Tried and dropped._ Spacing letters out instead of stretching them (for wide small print): it never drew a
+    test scan better than stretching. The grain of the ink inside strokes: at these stroke widths the measure
+    reads the shape of the stroke, not grain.
+  - _Result._ Owner's scan, text of 8 pt and more, 708 words: ink 1.01 times the scan's in the middle, 0.98 to
+    1.05 for nine in ten; left edge within 2 px for 98 %. Generated Latin scans: all lines read, weight right for
+    99 to 100 % of words (photos 97 %, one 88 %), slant 97 to 100 %, ink 0.92 to 1.09. Arabic: all lines read
+    (photo 93 %), weight 87 to 98 %, ink 0.84 to 1.38 word by word (other letter designs than the scan's).
+  - _Proof kept._ `scan-look.test.ts` 33 tests (new: evening the light, the turn of a page, rough edges, the
+    sides of a cell, a right-to-left line, a word's own ink, width and slant), e2e `editor-scan.spec.ts` 6 (new:
+    a word as wide moves nothing after it, an italic term stays italic, a photo askew in uneven light) and
+    `editor-scan.mobile.spec.ts` 1 (the same change on a phone).
+- **Not tested**: real phone photos and real Arabic scans (generated ones only); real scans other than that one.

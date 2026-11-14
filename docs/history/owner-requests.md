@@ -2156,6 +2156,7 @@ Most rows were the owner and Google systems. Guest beacons from Google/Bing/AWS/
 cloud headless browsers) are now dropped like bots (docs/ANALYTICS.md "Data-center networks"). Live 2026-10-18.
 
 ## 2026-10-18 — Admin: Actions column on every table
+
 > (screenshots of PDF Tools and Users tables) simple per-row buttons: tools Deactivate/Activate with an "under
 > maintenance, we'll be back soon with cooler features" message for visitors; users suspend/block/delete; same for
 > every other admin table; keep the old controls.
@@ -2246,6 +2247,7 @@ Branch `claude/pdf-nova-promo-video-b3768b`, outputs in `marketing/promo-video/o
 > with background like the present section now, do whatever u recommend and think is best"
 
 Branch `claude/pdf-nova-promo-video-b3768b`. See docs/HANDOFF.md top.
+
 ## 2026-10-19 — Complete SEO strategy, Google rankings & SEO Admin
 
 > "PDF NOVA — Complete SEO Strategy, Google Rankings & Advanced SEO Admin … BEGIN NOW WITH PHASE 1: GOOGLE INDEXING
@@ -2267,6 +2269,7 @@ Branch `claude/browser-tool-testing-fixes-97e367`. Results and fixes: docs/HANDO
 Branch `claude/website-cleanup-optimization-b049f5`. Details: docs/HANDOFF.md top.
 
 ## 2026-10-18 — Mobile: full logo in the top bar
+
 > in mobile version , keep logo full not just logo
 
 Phones now show the full "PDF NOVA" wordmark instead of the folded-pages symbol (site header + tool workspace).
@@ -2306,6 +2309,7 @@ docs/APP_AUDIT_REPORT.md §17.
 
 Website side: `/privacy` (6 languages) discloses the Android app's anonymous usage counts (opt-out in Settings,
 3-month retention, legitimate interests). Live `d9313a5`.
+
 ## 2026-10-28 — AdSense "Action requise" e-mail
 
 > "check mail i just got about adsense and check adsense page got message erreur didnt get change to read it"
@@ -2317,10 +2321,12 @@ content (empty blog, no About/Contact page). Owner decisions: About says "Hanoon
 contact@ + the support form; guides in English then French. Plan and status: docs/adsense/CONTENT_PLAN.md.
 
 ## 2026-11-01 — finish the legal translations (next step)
+
 > finish it next step
 
 Done: legal-page app menu names aligned with the Android app strings; per-language accuracy review (no meaning
 errors), missing-space and two wording fixes; live db3f8ce.
+
 ## 2026-10-19 — Unicode text for watermarks and page numbers
 
 Follow-up requested through the full-browser-test session: let Watermark PDF and Add Page Numbers draw Arabic,
@@ -2407,11 +2413,9 @@ Done and deployed; see docs/HANDOFF.md top.
 Relayed by a side session. Done locally (not deployed): outlines, colours per word, rises, letter spacing, slanted
 text, form XObject text; see docs/HANDOFF.md top and docs/PDF_DOCUMENT_FIDELITY_AUDIT.md "Hard cases".
 
-
-## 2026-11-06 — "add credits  at the bottom of footer : created by Hanoon LABS , make link and the url hanoon-labs.com and ofcors translate to evry language"
+## 2026-11-06 — "add credits at the bottom of footer : created by Hanoon LABS , make link and the url hanoon-labs.com and ofcors translate to evry language"
 
 Done and deployed (`deploy-20261106-203018`, "Deploy it"); see docs/HANDOFF.md top.
-
 
 ## 2026-11-06 — "MASTER PROMPT — PDF NOVA: Complete SEO Blog Creation, Publishing & Organic Growth" (+ "articles gonna be in evry languages of website")
 
@@ -2420,11 +2424,9 @@ SEO, structured data, internal linking, blog UI, technical SEO, conversion CTAs,
 Done and deployed (`deploy-20261106-213923`): 36 guides in all 6 languages (216 pages); see docs/HANDOFF.md top and
 docs/blog/.
 
-
 ## 2026-11-07 — "Yes, fix it" (the empty, noindex /blog for 5 minutes after each deploy)
 
 Done and deployed (`deploy-20261107-092506`); see docs/HANDOFF.md top.
-
 
 ## 2026-11-10 — "MASTER PROMPT — PERFECT THE EDIT PDF ENGINE: PIXEL-PRECISE TEXT EDITING WITHOUT CHANGING ORIGINAL FORMATTING"
 
@@ -2482,6 +2484,7 @@ reels (typo, invoice figure; en + fr) ordered. Details: MARKETING AGENT `docs/GR
 > listed under AUTHORIZED.
 >
 > STARTING STATE (2026-11-13)
+>
 > - Last 28 days: 2 Google clicks, 10 impressions, ~3 visitors/day, 0 backlinks, 319 pages indexed.
 > - Edit PDF = 33 of 45 completed tool runs. AdSense rejected 4 times. No revenue.
 > - Diagnosis: the bottleneck is backlinks and discovery, not content.
@@ -2490,6 +2493,7 @@ reels (typo, invoice figure; en + fr) ordered. Details: MARKETING AGENT `docs/GR
 > Fix discovery at near-zero effort, make sure the site cannot cost money, then stop.
 >
 > AUTHORIZED WITHOUT ASKING
+>
 > 1. Bing Webmaster Tools: sign in with the Google account already signed in to Chrome that owns the Search Console
 >    property, approve the consent it requests, accept its terms, import and verify pdf-nova.com (via Search Console
 >    import, or a verification file/meta tag in the site), submit the sitemap.
@@ -2512,6 +2516,7 @@ reels (typo, invoice figure; en + fr) ordered. Details: MARKETING AGENT `docs/GR
 >    maximum.
 >
 > OWNER-ONLY — NEVER DO THESE; LIST THEM AND CARRY ON WITH THE REST
+>
 > - Typing or creating passwords, 2FA codes, CAPTCHAs.
 > - Card or bank details, any real payment, any paid plan or trial.
 > - New AdSense/AdMob accounts or an AdSense resubmission.
@@ -2521,6 +2526,7 @@ reels (typo, invoice figure; en + fr) ordered. Details: MARKETING AGENT `docs/GR
 > tasks.
 >
 > STOP CONDITIONS
+>
 > - Stop when every item is done or waiting on the owner-only list.
 > - If a step fails twice, record the error and move on. Do not retry in a loop.
 > - Never exceed an indexing or submission quota.
@@ -2572,3 +2578,12 @@ Tested in the owner's Chrome on "avis tunisie clearing.pdf" (5 pages, 300 dpi). 
 colour and font family of redrawn words on real scans (docs/EDIT_PDF_PRECISION.md section 11, "The owner's real
 scan"). State and deploy: top of docs/HANDOFF.md.
 
+## 2026-11-14 — scanned pages, round 3
+
+> Keep working until evrything is perfect
+
+Every word of the owner's 5 pages and of 22 generated scans (other fonts, phone photos, a page askew, Arabic)
+redrawn in its measured look and compared with its own pixels; what was off was fixed (place, width, ink weight,
+italic words, more font families, uneven light, turned pages, Arabic word by word, tables). State, numbers and
+what is still not perfect: top of docs/HANDOFF.md ("Round 3"); engineering notes: docs/EDIT_PDF_PRECISION.md
+section 11.

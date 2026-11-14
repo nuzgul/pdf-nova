@@ -8,6 +8,7 @@ import {
   core,
   darkness,
   encodePng,
+  evenLight,
   gaussian,
   grain,
   inkEdges,
@@ -15,14 +16,17 @@ import {
   lean,
   levels,
   outline,
+  pageSlope,
   profileScale,
   randomSource,
+  roughness,
   rules,
   scanPlan,
   scanStyle,
   slant,
   sharpness,
   shrink,
+  walls,
   type Raster,
 } from './scan-look';
 
@@ -41,6 +45,83 @@ function picture(w: number, h: number, paper: number, ink: number, blocks: numbe
     }
   return { data, width: w, height: h };
 }
+
+describe('evenLight', () => {
+  it('brings paper in uneven light to white and keeps the ink dark', () => {
+    const [w, h] = [200, 80];
+    const img = picture(w, h, 220, 60, [[20, 30, 160, 12]]);
+    // Light falling off to the right, to 60 %.
+    for (let i = 0; i < w * h; i++)
+      for (let c = 0; c < 3; c++) img.data[4 * i + c] *= 1 - 0.4 * ((i % w) / w);
+    evenLight(img, 16);
+    const at = (x: number, y: number) => img.data[4 * (y * w + x)];
+    for (const x of [5, 100, 195]) expect(at(x, 10)).toBeGreaterThan(235);
+    // The ink keeps its share of the paper's light on both sides (60 of 220).
+    expect(Math.abs(at(30, 35) - at(170, 35))).toBeLessThan(12);
+    expect(at(100, 35)).toBeLessThan(90);
+  });
+});
+
+describe('pageSlope', () => {
+  /** A page of dashed lines of "text", dropping `slope` per pixel to the right. */
+  const page = (slope: number): Raster => {
+    const [w, h] = [600, 420];
+    const data = new Uint8ClampedArray(w * h * 4).fill(255);
+    for (let line = 40; line < h - 40; line += 22)
+      for (let x = 30; x < w - 30; x++) {
+        if (x % 37 > 28) continue;
+        const y = Math.round(line + slope * (x - w / 2));
+        for (let row = y; row < y + 8; row++) data.set([20, 20, 20, 255], 4 * (row * w + x));
+      }
+    return { data, width: w, height: h };
+  };
+
+  it('measures how far a page is turned, either way, and leaves a straight one alone', () => {
+    expect(pageSlope(page(0))).toBe(0);
+    expect(pageSlope(page(0.035))).toBeCloseTo(0.035, 2);
+    expect(pageSlope(page(-0.08))).toBeCloseTo(-0.08, 2);
+  });
+});
+
+describe('walls', () => {
+  it('finds the sides of a cell, dotted and faint, and no letter', () => {
+    const [w, h] = [60, 30];
+    // Two words of a line between rows 8 and 22 (a tall stem among them), a faint dotted side at column 40 and
+    // the dotted top of the cell at row 3.
+    const img = picture(w, h, 255, 0, [
+      [5, 8, 3, 14],
+      [12, 12, 8, 10],
+      [26, 12, 8, 10],
+    ]);
+    for (let y = 0; y < h; y++) if (y % 3) img.data.set([170, 170, 170, 255], 4 * (y * w + 40));
+    for (let x = 0; x < w; x++) if (x % 3) img.data.set([170, 170, 170, 255], 4 * (3 * w + x));
+    const d = darkness(img, 255, 0);
+    expect(walls(d, w, h, 0.12, (y) => y < 6 || y >= 24, 4)).toEqual([40]);
+    const blank = (x: number) => x < 5 || (x >= 20 && x < 26) || x >= 34;
+    expect(walls(d, w, h, 0.12, blank, 4, true)).toEqual([3]);
+  });
+});
+
+describe('roughness', () => {
+  it('tells rough edges from the same edges drawn clean', () => {
+    const [w, h] = [60, 30];
+    const clean = gaussian(darkness(picture(w, h, 255, 0, [[10, 8, 40, 14]]), 255, 0), w, h, 0.8);
+    const random = randomSource(3);
+    const rough = clean.map((v) =>
+      v > 0.04 && v < 0.96
+        ? Math.max(
+            0,
+            Math.min(1, v + Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random()) * 0.15),
+          )
+        : v,
+    );
+    const [was, now] = [roughness(clean, w, h), roughness(rough, w, h)];
+    expect(now).toBeGreaterThan(was + 0.05);
+    // What the scan adds to the clean letters' own: about the 0.15 put in (a slight blur keeps a part of it).
+    expect(Math.sqrt(now ** 2 - was ** 2)).toBeGreaterThan(0.08);
+    expect(Math.sqrt(now ** 2 - was ** 2)).toBeLessThan(0.18);
+  });
+});
 
 describe('inkEdges', () => {
   it('sets word boxes on their ink, each within its own gap', () => {
@@ -147,13 +228,13 @@ describe('measuring a scanned line', () => {
       }
       return out;
     };
-    expect(profileScale(rows(12, 18), rows(12, 18), 30)).toBe(1);
+    expect(profileScale(rows(12, 18), rows(12, 18), 30).scale).toBe(1);
     // Drawn a sixth too small: 1.2 times larger fits.
-    expect(profileScale(rows(12, 18), rows(10, 15, 1 / 1.2), 30)).toBeCloseTo(1.2, 1);
+    expect(profileScale(rows(12, 18), rows(10, 15, 1 / 1.2), 30).scale).toBeCloseTo(1.2, 1);
     // One tall accent in the scan (a little ink far up) does not change the answer.
     const accented = rows(12, 18);
     accented[6] = accented[7] = 3;
-    expect(profileScale(accented, rows(12, 18), 30)).toBe(1);
+    expect(profileScale(accented, rows(12, 18), 30).scale).toBe(1);
   });
 
   it('finds the inked rows and a lean', () => {
@@ -292,13 +373,43 @@ describe('what a change does to the picture', () => {
     // "Total" is a bold label in a regular line; bold letters are 7.2 pt wide here.
     const o = scanned({ text: 'Sum amount paid' });
     o.scan = { ...o.scan!, words: o.scan!.words.map((w, i) => (i ? w : { ...w, other: true })) };
-    const p = scanPlan(o, (text, size, other) => text.length * size * (other ? 0.6 : 0.5));
+    const p = scanPlan(o, (text, size, like) => text.length * size * (like?.other ? 0.6 : 0.5));
     expect(p.drawn).toEqual([
       { text: 'Sum', x: 100, baseline: 101, other: true },
       { text: 'paid', x: 167.6, baseline: 101 },
     ]);
     // "amount" slides by what bold "Sum" (21.6 pt) is shorter than "Total" (30 pt).
     expect(p.moved).toMatchObject([{ dx: -8.5 }]);
+  });
+
+  it('draws a new word in the ink, the width and the slant of the word it replaces', () => {
+    // "amount" is an italic term of the line, printed a little fatter, its letters 4 % wider than the line's.
+    const o = scanned({ text: 'Total figure due' });
+    o.scan = {
+      ...o.scan!,
+      words: o.scan!.words.map((w, i) => (i === 1 ? { ...w, tilt: true, spread: 0.3, wide: 1.04 } : w)),
+    };
+    const p = scanPlan(o, (text, size, like) => text.length * size * (like?.tilt ? 0.45 : 0.5));
+    expect(p.drawn).toEqual([{ text: 'figure', x: 135, baseline: 101, tilt: true, spread: 0.3, wide: 1.04 }]);
+    // "due" slides by what "figure" (6 letters of 5.4 pt, 4 % wider) is shorter than "amount" (36 pt).
+    expect(p.moved[0].dx).toBeCloseTo(6 * 5.4 * 1.04 - 36, 0);
+  });
+
+  it('walks a right-to-left line from its right end', () => {
+    // The same three boxes read from the right: "due" first (x 176), "Total" last (x 100).
+    const words = ['المبلغ', 'الشهري', 'الجديد'];
+    const o = scanned({ text: words.join(' '), align: 'right' });
+    const boxes = o.scan!.words;
+    o.scan = { ...o.scan!, words: [boxes[2], boxes[1], boxes[0]].map((b, i) => ({ ...b, text: words[i] })) };
+    expect(scanPlan(o, measure)).toMatchObject({ erase: [], moved: [], drawn: [] });
+    // The middle word changed for one of two letters (12 pt): its ink ends where the old one ended, at the right.
+    const changed = { ...o, text: [words[0], 'من', words[2]].join(' ') };
+    const p = scanPlan(changed, measure);
+    const middle = boxes[1];
+    expect(p.drawn).toEqual([{ text: 'من', x: middle.x + middle.w - 12, baseline: 101 }]);
+    // The word read after it (on its left) slides right, to keep its gap; the first word (right) stays.
+    expect(p.moved).toMatchObject([{ x: boxes[0].x - 0.5, dx: middle.w - 12 }]);
+    expect(p.erase).toEqual([{ x: boxes[0].x - 0.5, y: 89, w: middle.x + middle.w - boxes[0].x + 1, h: 16 }]);
   });
 
   it('keeps the right edge of a right-aligned line', () => {
@@ -394,6 +505,21 @@ describe('the picture laid over the scan', () => {
     expect(at(drawn, 30, 5)).toEqual([ink, ink, ink, 128]);
     const hard = composePatch({ ...base, crop: crop(), synth, bitonal: true })!;
     expect(at(hard, 30, 5)).toEqual([ink, ink, ink, 255]);
+  });
+
+  it('roughens the edges of new text like the scan, and leaves its full ink alone', () => {
+    const synth = new Float32Array(40 * 12);
+    for (let x = 22; x < 38; x++) {
+      synth[3 * 40 + x] = 0.5;
+      synth[7 * 40 + x] = 1;
+    }
+    const out = composePatch({ ...base, crop: crop(), synth, rough: 0.2 })!;
+    const alphas = (y: number) => Array.from({ length: 16 }, (_, i) => at(out, 22 + i, y)[3]);
+    expect(new Set(alphas(3)).size).toBeGreaterThan(8);
+    const mean = alphas(3).reduce((sum, v) => sum + v, 0) / 16;
+    expect(mean).toBeGreaterThan(128 - 40);
+    expect(mean).toBeLessThan(128 + 40);
+    expect(new Set(alphas(7))).toEqual(new Set([255]));
   });
 
   it('leaves an underline under a cleared word', () => {
