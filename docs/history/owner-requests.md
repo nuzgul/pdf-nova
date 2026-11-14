@@ -2459,6 +2459,7 @@ Asked to approve this sentence for the privacy page (6 languages): "Approve".
 > on your device to play the video, under Google's own privacy policy.
 
 Done by the scheduled task `pdfnova-edit-page-video` (2026-11-14 10:30); result in docs/HANDOFF.md.
+Done 2026-11-14: video https://youtu.be/QGXWOyOu3Nk (the owner posted it early, post 214) on /edit-pdf, privacy sentence in 6 languages, live as `da813db` (tag `deploy-20261114-094757`).
 
 ## 2026-11-12 — TikTok videos: "why no video on titoktok ?" + "whatever post on instagram should be post on tiktok"
 
