@@ -66,12 +66,12 @@ export const editTools: ToolDefinition[] = [
     featured: 1,
     // Public on YouTube from 2026-11-13 18:00 Paris (MARKETING AGENT posts id 30): fill youtubeId and uploadDate then.
     video: {
-      youtubeId: '',
+      youtubeId: 'QGXWOyOu3Nk',
       title: 'How to Edit a PDF Online for Free (Change Text, Highlight, Sign)',
       description:
         'Step-by-step: edit the text of a PDF online for free with PDF NOVA. Change existing text, highlight, add a note, sign and download, right in your browser, with nothing to install.',
-      uploadDate: '',
-      duration: 'PT1M40S',
+      uploadDate: '2026-11-13T00:58:08+00:00',
+      duration: 'PT1M41S',
       poster: '/videos/edit-pdf-tutorial.webp',
     },
     seo: {

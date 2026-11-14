@@ -265,6 +265,14 @@ const sections: LegalSection[] = [
           Sono strettamente necessari per le funzioni che usi e non richiedono consenso. I cookie pubblicitari
           sono gestiti dal messaggio di consenso di Google.
         </p>
+        <p>
+          <strong>Video tutorial (YouTube).</strong> La pagina «Modifica testo PDF» può mostrare un video
+          tutorial ospitato su YouTube. Nulla viene caricato da YouTube finché non fai clic sul video. Quando
+          ci fai clic, il lettore viene caricato da youtube-nocookie.com, la modalità di privacy avanzata di
+          YouTube: Google riceve quindi il tuo indirizzo IP e informazioni sul tuo browser, e può memorizzare
+          dati sul tuo dispositivo per riprodurre il video, secondo l’informativa sulla privacy di Google
+          stessa.
+        </p>
       </>
     ),
   },
@@ -359,6 +367,10 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>OVH</strong> (Francia): ospita pdf-nova.com e il nostro server di conversione.
+          </li>
+          <li>
+            <strong>YouTube</strong> (Google): il lettore del video tutorial della pagina «Modifica testo
+            PDF», solo dopo che fai clic sul video.
           </li>
           <li>
             <strong>Google, Microsoft, Dropbox</strong>: solo se colleghi il tuo cloud drive o accedi con

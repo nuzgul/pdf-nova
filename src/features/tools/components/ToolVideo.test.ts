@@ -41,7 +41,7 @@ describe('tool tutorial video', () => {
       name: video.title,
       description: video.description,
       uploadDate: '2026-11-13T18:00:00+01:00',
-      duration: 'PT1M40S',
+      duration: video.duration,
       embedUrl: 'https://www.youtube.com/embed/abc123',
       thumbnailUrl: [expect.stringMatching(/\/videos\/edit-pdf-tutorial\.webp$/)],
     });

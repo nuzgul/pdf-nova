@@ -269,6 +269,14 @@ const sections: LegalSection[] = [
           Son estrictamente necesarios para las funciones que usted utiliza y no requieren consentimiento. Las
           cookies publicitarias se rigen por el mensaje de consentimiento de Google.
         </p>
+        <p>
+          <strong>Vídeo tutorial (YouTube).</strong> La página «Editar texto de PDF» puede mostrar un vídeo
+          tutorial alojado en YouTube. No se carga nada desde YouTube hasta que usted hace clic en el vídeo.
+          Cuando hace clic en él, el reproductor se carga desde youtube-nocookie.com, el modo de privacidad
+          mejorada de YouTube: Google recibe entonces su dirección IP e información sobre su navegador, y
+          puede almacenar datos en su dispositivo para reproducir el vídeo, conforme a la propia política de
+          privacidad de Google.
+        </p>
       </>
     ),
   },
@@ -365,6 +373,10 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>OVH</strong> (Francia): aloja pdf-nova.com y nuestro propio servidor de conversión.
+          </li>
+          <li>
+            <strong>YouTube</strong> (Google): el reproductor del vídeo tutorial de la página «Editar texto de
+            PDF», solo después de que usted haga clic en el vídeo.
           </li>
           <li>
             <strong>Google, Microsoft, Dropbox</strong>: solo si usted conecta su propia unidad en la nube o
