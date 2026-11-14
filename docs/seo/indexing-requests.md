@@ -43,6 +43,17 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 - [x] https://pdf-nova.com/fr/blog/edit-pdf-vs-whiteout (2026-11-12)
 - [x] https://pdf-nova.com/blog/edit-pdf-vs-whiteout (2026-11-12)
 - [x] https://pdf-nova.com/fr/blog/edit-pdf-cv-resume (2026-11-12)
+- [x] https://pdf-nova.com/fr (2026-11-14)
+- [x] https://pdf-nova.com/es (2026-11-14)
+- [x] https://pdf-nova.com/de (2026-11-14)
+- [x] https://pdf-nova.com/it (2026-11-14)
+- [x] https://pdf-nova.com/ar (2026-11-14)
+- [x] https://pdf-nova.com/merge-pdf (2026-11-14)
+- [x] https://pdf-nova.com/compress-pdf (2026-11-14)
+- [x] https://pdf-nova.com/pdf-to-word (2026-11-14)
+- [x] https://pdf-nova.com/split-pdf (2026-11-14)
+- [x] https://pdf-nova.com/sign-pdf (2026-11-14)
+- [x] https://pdf-nova.com/pdf-to-jpg (2026-11-14)
 
 ## To do (in order)
 
@@ -54,21 +65,12 @@ queue, so they are not repeated).
 Owner order 2026-11-13 (edit pages → home pages → top tool pages). Inspected 2026-11-13 03:35 Paris: every URL below is
 "Explorée, actuellement non indexée"; `https://pdf-nova.com/` is on Google. The first request (/fr) was answered
 "Quota dépassé" (the 11 requests of 2026-11-12 10:08 UTC had used the day's quota), so nothing was requested that night.
-Second try at 08:45 Paris the same day: "Quota dépassé" again → left to the daily task (no third try):
+Second try at 08:45 Paris the same day: "Quota dépassé" again → left to the daily task (no third try). All 11 requested by the daily task on 2026-11-14 (moved to "Done").
 
-- [ ] https://pdf-nova.com/fr
-- [ ] https://pdf-nova.com/es
-- [ ] https://pdf-nova.com/de
-- [ ] https://pdf-nova.com/it
-- [ ] https://pdf-nova.com/ar
-- [ ] https://pdf-nova.com/merge-pdf
-- [ ] https://pdf-nova.com/compress-pdf
-- [ ] https://pdf-nova.com/pdf-to-word
-- [ ] https://pdf-nova.com/split-pdf
-- [ ] https://pdf-nova.com/sign-pdf
-- [ ] https://pdf-nova.com/pdf-to-jpg
 
 Text-editing guides (added 2026-11-11, English and French first; the other languages are in the sitemap):
+
+<!-- 2026-11-14: /blog/edit-pdf-cv-resume hit "Quota dépassé" (12th request); guides requested 2026-11-07..09 still "Google ne reconnaît pas cette URL" (no referring sitemap/page) although live pages are 200, index,follow and in sitemap.xml. -->
 
 - [ ] https://pdf-nova.com/blog/edit-pdf-cv-resume
 - [ ] https://pdf-nova.com/fr/blog/keep-original-font-when-editing-pdf
