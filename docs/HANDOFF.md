@@ -38,6 +38,18 @@ the handoff; the goal is to submit request to adsense and get approved; check if
 **How to check blog indexing (any chat):** Search Console → Inspection de l'URL on 3–5 guides (live status, current);
 the Pages report lags ~6 days; `site:pdf-nova.com/blog` on google.com as a rough cross-check.
 
+**Done the same day (owner: "do whatever u recommand"):**
+- `docs/seo/indexing-requests.md`: the 35 French guides not yet listed were added after the English ones (49 left
+  in the queue; es/de/it/ar guides wait until these are done).
+- Scheduled task `pdf-nova-indexing` prompt updated: retries a "Petit problème" once, re-sends the sitemap when
+  Google's copy is > 3 days old or its page count differs from the live sitemap, and checks 5 fixed English sample
+  guides + counts English /blog/ guides indexed for the AdSense gate (≥ 20). It still never touches AdSense.
+- YouTube tutorial QGXWOyOu3Nk (Hanoon LABS, via the YouTube API of `C:\claude\MARKETING AGENT`): description now
+  lists 4 English editing guides (edit-pdf-text-online, fix-typo-in-pdf-without-word,
+  keep-original-font-when-editing-pdf, edit-pdf-cv-resume) above the hashtags; title, tags, rest unchanged. All 4 live 200.
+- Not done (owner or other systems): Product Hunt (owner's account, 19 Nov), social post links (the marketing engine
+  links /edit-pdf on purpose for tool runs; switching to guides is a trade-off for the owner), directory listings.
+
 **When the owner says proceed:** let the daily task run; re-check the 5 sample guides around 2026-11-22; resubmit
 AdSense only when the gate in point 1 is met.
 

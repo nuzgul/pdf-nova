@@ -106,3 +106,41 @@ Guides:
 - [ ] https://pdf-nova.com/fr/blog
 - [ ] https://pdf-nova.com/es/blog
 - [ ] https://pdf-nova.com/ar/blog
+
+French guides (added 2026-11-15; English first, then French; es/de/it/ar guides wait until these are done):
+
+- [ ] https://pdf-nova.com/fr/blog/add-page-numbers-to-pdf
+- [ ] https://pdf-nova.com/fr/blog/add-watermark-to-pdf
+- [ ] https://pdf-nova.com/fr/blog/annotate-highlight-pdf
+- [ ] https://pdf-nova.com/fr/blog/are-online-pdf-tools-safe
+- [ ] https://pdf-nova.com/fr/blog/compare-two-pdfs
+- [ ] https://pdf-nova.com/fr/blog/compress-pdf-without-losing-quality
+- [ ] https://pdf-nova.com/fr/blog/convert-pdf-to-powerpoint
+- [ ] https://pdf-nova.com/fr/blog/convert-pdf-to-word-keep-layout
+- [ ] https://pdf-nova.com/fr/blog/convert-word-to-pdf
+- [ ] https://pdf-nova.com/fr/blog/create-fillable-pdf-form
+- [ ] https://pdf-nova.com/fr/blog/crop-pdf-margins
+- [ ] https://pdf-nova.com/fr/blog/delete-pages-from-pdf
+- [ ] https://pdf-nova.com/fr/blog/extract-images-from-pdf
+- [ ] https://pdf-nova.com/fr/blog/fill-pdf-form-online
+- [ ] https://pdf-nova.com/fr/blog/merge-pdf-files-in-order
+- [ ] https://pdf-nova.com/fr/blog/ocr-scanned-pdf-searchable
+- [ ] https://pdf-nova.com/fr/blog/pdf-to-excel-tables
+- [ ] https://pdf-nova.com/fr/blog/pdf-to-jpg-images
+- [ ] https://pdf-nova.com/fr/blog/pdf-vs-word-which-format
+- [ ] https://pdf-nova.com/fr/blog/photos-to-pdf
+- [ ] https://pdf-nova.com/fr/blog/protect-pdf-with-password
+- [ ] https://pdf-nova.com/fr/blog/rearrange-pdf-pages
+- [ ] https://pdf-nova.com/fr/blog/redact-pdf-permanently
+- [ ] https://pdf-nova.com/fr/blog/reduce-pdf-size-for-email
+- [ ] https://pdf-nova.com/fr/blog/remove-blank-pages-from-scanned-pdf
+- [ ] https://pdf-nova.com/fr/blog/remove-pdf-metadata
+- [ ] https://pdf-nova.com/fr/blog/repair-damaged-pdf
+- [ ] https://pdf-nova.com/fr/blog/rotate-pdf-pages
+- [ ] https://pdf-nova.com/fr/blog/scan-documents-to-pdf-with-phone
+- [ ] https://pdf-nova.com/fr/blog/sign-pdf-without-printing
+- [ ] https://pdf-nova.com/fr/blog/split-pdf-extract-pages
+- [ ] https://pdf-nova.com/fr/blog/summarize-pdf-with-ai
+- [ ] https://pdf-nova.com/fr/blog/unlock-pdf-remove-password
+- [ ] https://pdf-nova.com/fr/blog/what-is-pdf-a
+- [ ] https://pdf-nova.com/fr/blog/why-cant-i-select-text-in-pdf
