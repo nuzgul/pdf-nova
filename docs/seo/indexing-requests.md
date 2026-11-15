@@ -70,6 +70,7 @@ Second try at 08:45 Paris the same day: "Quota dépassé" again → left to the 
 
 Text-editing guides (added 2026-11-11, English and French first; the other languages are in the sitemap):
 
+<!-- 2026-11-15 (manual, owner chat): /blog/edit-pdf-cv-resume → "Quota dépassé" again (the 24 h window of the 2026-11-14 10:08 UTC run). Cause of "no referring sitemap": Google had last read /sitemap.xml on 2026-11-09 (564 URLs); the guides added 2026-11-11 were not in its copy. Sitemap resubmitted 2026-11-15: read the same day, "Opération effectuée", 588 URLs. Resubmit the sitemap after each deploy that adds pages. -->
 <!-- 2026-11-14: /blog/edit-pdf-cv-resume hit "Quota dépassé" (12th request); guides requested 2026-11-07..09 still "Google ne reconnaît pas cette URL" (no referring sitemap/page) although live pages are 200, index,follow and in sitemap.xml. -->
 
 - [ ] https://pdf-nova.com/blog/edit-pdf-cv-resume
