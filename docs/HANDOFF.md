@@ -1,5 +1,46 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-15: GOAL = ADSENSE APPROVAL — INDEXING CHECK + RECOMMENDATIONS (no code change)
+
+Owner: "keep indexing the blog and rest of pages so adsense could approve my website" … "make ur recommendation in
+the handoff; the goal is to submit request to adsense and get approved; check if content is indexed or not like blogs".
+
+**What Google has today (Search Console u/2, hanoonlabs, checked 2026-11-15):**
+- 312 pages indexed, 110 not (coverage report data dated **09/11**, Google refreshes it slowly). The 312 are tool pages
+  in the 6 languages, the 6 home pages, pricing, privacy, terms, /tools, /blog and /de/blog.
+- **Blog articles indexed: 0 of 246** (41 guides × 6 languages, all real translations, 200, `index, follow`,
+  self-canonical, linked from /blog and from the tool pages' "Guides" block). `site:pdf-nova.com/blog` on Google: no
+  results. URL inspection of /blog/edit-pdf-text-online (requested 2026-11-07): "Google ne reconnaît pas cette URL",
+  no referring sitemap, never crawled. Coverage lists blog guides under "Détectée, actuellement non indexée" (53).
+- Cause found: Google had last read /sitemap.xml on 09/11 (564 URLs); guides added 11/11 were missing from its copy.
+  **Sitemap resubmitted 2026-11-15 → read the same day, 588 URLs.** Indexing request today: "Quota dépassé" (the 24 h
+  window of the daily task's 11 requests on 14/11). /delete-account shows as indexed but is `noindex` live; it will drop.
+
+**Recommendations (Claude's view):**
+1. **Do not resubmit AdSense yet.** 4 rejections so far (22 Oct, 27 Oct, 2 Nov, 8 Nov) with the generic "Respectez le
+   règlement". Each was sent while Google had indexed none of the reading content, so the reviewer sees a tool app with
+   no articles ("low value content"). Resubmit only when **≥ 20 English /blog/ guides show "La page est indexée"** in
+   URL inspection (same gate as the `pdf-nova-indexing` task). Realistic estimate: 2–4 weeks; not guaranteed.
+2. Keep the daily task `pdf-nova-indexing` as the only source of "Demander une indexation" (~10/day, rolling 24 h
+   quota). Manual requests in a chat the same day just eat its quota. Order: English guides first (AdSense reviewer
+   reads English), then FR, then the other languages.
+3. **Resubmit the sitemap in Search Console after every deploy that adds or renames pages** (Sitemaps → enter
+   `sitemap.xml` → Envoyer). Google no longer accepts sitemap pings, and it re-reads on its own only every few days.
+4. Help Google find the guides from outside (the strongest crawl signal for a new domain): link 3–5 English guides
+   from places already crawled — YouTube video descriptions (the Edit PDF tutorial), Product Hunt launch (19 Nov),
+   directory listings, social posts. Link guide URLs, not only the home page.
+5. Don't add more articles or languages for now: 246 unindexed article URLs already; more URLs dilute the small
+   crawl budget of a 5-week-old domain. Quality > count.
+6. When the gate is met: AdSense (https://adsense.google.com/adsense/u/2/) → Sites → pdf-nova.com → re-tick the policy
+   box → **Renvoyer** (owner only). Before that, check live: ads.txt, /about, /contact, /privacy ads section, no empty
+   or "coming soon" pages (all OK on 2026-11-08).
+
+**How to check blog indexing (any chat):** Search Console → Inspection de l'URL on 3–5 guides (live status, current);
+the Pages report lags ~6 days; `site:pdf-nova.com/blog` on google.com as a rough cross-check.
+
+**When the owner says proceed:** let the daily task run; re-check the 5 sample guides around 2026-11-22; resubmit
+AdSense only when the gate in point 1 is met.
+
 ## ▶ 2026-11-14: EDITING SCANNED PAGES, ROUND 3 — LIVE (`f45709d`, tag `deploy-20261114-181759`)
 
 Owner: "Yes, deploy". The live branch had moved on (tutorial video `da813db`, docs `c48c7ca`): merged into
