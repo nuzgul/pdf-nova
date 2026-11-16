@@ -1,6 +1,13 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-14: EDITING SCANNED PAGES, ROUND 3 — LIVE (`f45709d`, tag `deploy-20261114-181759`)
+## ▶ 2026-11-16: "READING THIS SCAN" SAID IN THE MIDDLE OF THE SCREEN — COMMITTED, NOT DEPLOYED
+
+Owner: the OCR message at the bottom is easy to miss. While a scan is read, the message now shows centred on the
+screen with a spinner (`data-scan-reading`, `EditorWorkspace.tsx`) and goes when reading ends (the result notice
+then shows at the bottom as before). `editor-scan.spec` checks it is centred and gone after. Tests: typecheck, lint,
+build, e2e `editor-scan` + `editor-notices` (desktop + phone) 9 passed.
+
+## 2026-11-14: EDITING SCANNED PAGES, ROUND 3 — LIVE (`f45709d`, tag `deploy-20261114-181759`)
 
 Owner: "Yes, deploy". The live branch had moved on (tutorial video `da813db`, docs `c48c7ca`): merged into
 `claude/scan-text-editing` (one HANDOFF conflict, both entries kept), pushed as `claude/inspiring-galileo-9g9wm8`,

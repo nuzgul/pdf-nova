@@ -29,8 +29,14 @@ async function open(page: Page, lines: ScannedLine[] = LINES, options: ScanOptio
     .first()
     .setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(scan) });
   const surface = tool.getByRole('application', { name: 'Page 1 editing surface' });
-  // Reading starts by itself in Edit Text and says what it did.
+  // Reading starts by itself in Edit Text, said in the middle of the screen while it lasts, then says what it did.
+  const reading = tool.locator('[data-scan-reading]');
+  await expect(reading).toBeVisible({ timeout: 60_000 });
+  const box = (await reading.boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(Math.abs(box.y + box.height / 2 - view.height / 2)).toBeLessThan(view.height * 0.1);
   await expect(tool.getByText('its lines were read on your device')).toBeVisible({ timeout: 120_000 });
+  await expect(reading).toHaveCount(0);
   await expect(surface.locator('rect[data-text-run]')).toHaveCount(new Set(lines.map((l) => l.y)).size);
   return { tool, surface, scan };
 }

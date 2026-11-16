@@ -1151,37 +1151,52 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             />
           </ToolStrip>
 
-          {notice && (
-            // A floating toast: appearing mid-drag must not shift the page under the pointer.
+          {notice === t.notices.scanReading ? (
+            // Reading a scan takes seconds: said in the middle of the screen, gone when the lines are read.
             <div
               role="status"
-              className="fixed bottom-4 left-1/2 z-40 flex w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 items-start justify-between gap-2 rounded-xl border border-hairline bg-secondary-fixed p-3 text-body-sm text-on-secondary-fixed shadow-lg"
+              data-scan-reading
+              className="fixed top-1/2 left-1/2 z-40 flex w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-2xl border border-hairline bg-surface-container-lowest p-5 text-body-md text-on-surface shadow-xl"
             >
-              <span className="flex items-start gap-2">
-                <SvgIcon d={ic_info} size={18} className="mt-0.5 shrink-0 text-secondary" />
-                {notice}
-                {offerAgain && notice === t.notices.alreadyDownloaded && (
-                  <button
-                    type="button"
-                    onClick={() => void download(true)}
-                    className="font-semibold underline"
-                  >
-                    {t.notices.downloadAgain}
-                  </button>
-                )}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setNotice(null);
-                  setOfferAgain(false);
-                }}
-                aria-label={t.notices.dismiss}
-                className="rounded p-0.5 hover:bg-secondary-fixed"
-              >
-                <SvgIcon d={ic_close} size={16} />
-              </button>
+              <span
+                aria-hidden
+                className="size-6 shrink-0 animate-spin rounded-full border-[3px] border-primary border-t-transparent motion-reduce:animate-none"
+              />
+              {notice}
             </div>
+          ) : (
+            notice && (
+              // A floating toast: appearing mid-drag must not shift the page under the pointer.
+              <div
+                role="status"
+                className="fixed bottom-4 left-1/2 z-40 flex w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 items-start justify-between gap-2 rounded-xl border border-hairline bg-secondary-fixed p-3 text-body-sm text-on-secondary-fixed shadow-lg"
+              >
+                <span className="flex items-start gap-2">
+                  <SvgIcon d={ic_info} size={18} className="mt-0.5 shrink-0 text-secondary" />
+                  {notice}
+                  {offerAgain && notice === t.notices.alreadyDownloaded && (
+                    <button
+                      type="button"
+                      onClick={() => void download(true)}
+                      className="font-semibold underline"
+                    >
+                      {t.notices.downloadAgain}
+                    </button>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNotice(null);
+                    setOfferAgain(false);
+                  }}
+                  aria-label={t.notices.dismiss}
+                  className="rounded p-0.5 hover:bg-secondary-fixed"
+                >
+                  <SvgIcon d={ic_close} size={16} />
+                </button>
+              </div>
+            )
           )}
 
           <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[92px_minmax(0,1fr)_244px] xl:grid-cols-[108px_minmax(0,1fr)_252px]">
