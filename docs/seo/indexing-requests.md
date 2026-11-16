@@ -54,8 +54,22 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 - [x] https://pdf-nova.com/split-pdf (2026-11-14)
 - [x] https://pdf-nova.com/sign-pdf (2026-11-14)
 - [x] https://pdf-nova.com/pdf-to-jpg (2026-11-14)
+- [x] https://pdf-nova.com/blog/edit-pdf-cv-resume (2026-11-15)
+- [x] https://pdf-nova.com/fr/blog/keep-original-font-when-editing-pdf (2026-11-15)
+- [x] https://pdf-nova.com/blog/keep-original-font-when-editing-pdf (2026-11-15)
+- [x] https://pdf-nova.com/it/blog (2026-11-15)
+- [x] https://pdf-nova.com/de/blog (already indexed, checked 2026-11-15)
+- [x] https://pdf-nova.com/fr/terms (2026-11-15)
+- [x] https://pdf-nova.com/it/terms (2026-11-15)
+- [x] https://pdf-nova.com/blog/reduce-pdf-size-for-email (2026-11-15)
+- [x] https://pdf-nova.com/blog/remove-blank-pages-from-scanned-pdf (2026-11-15)
+- [x] https://pdf-nova.com/blog/repair-damaged-pdf (2026-11-15)
+- [x] https://pdf-nova.com/blog/rotate-pdf-pages (2026-11-15)
+- [x] https://pdf-nova.com/blog/scan-documents-to-pdf-with-phone (2026-11-15)
 
 ## To do (in order)
+
+<!-- 2026-11-15 12:30 UTC daily task: 11 requested + /de/blog already indexed; "Quota dépassé" on /blog/why-cant-i-select-text-in-pdf (stays unchecked). -->
 
 Editor pages first (owner rule 2026-11-11: the marketing is about the text-editing tool; these are the pages every
 post and the Product Hunt launch of 19 Nov send people to): all six /edit-pdf pages are in "Done" (en and es requested
@@ -70,25 +84,14 @@ Second try at 08:45 Paris the same day: "Quota dépassé" again → left to the 
 
 Text-editing guides (added 2026-11-11, English and French first; the other languages are in the sitemap):
 
+<!-- 2026-11-15 (manual, owner chat): /blog/edit-pdf-cv-resume → "Quota dépassé" again (the 24 h window of the 2026-11-14 10:08 UTC run). Cause of "no referring sitemap": Google had last read /sitemap.xml on 2026-11-09 (564 URLs); the guides added 2026-11-11 were not in its copy. Sitemap resubmitted 2026-11-15: read the same day, "Opération effectuée", 588 URLs. Resubmit the sitemap after each deploy that adds pages. -->
 <!-- 2026-11-14: /blog/edit-pdf-cv-resume hit "Quota dépassé" (12th request); guides requested 2026-11-07..09 still "Google ne reconnaît pas cette URL" (no referring sitemap/page) although live pages are 200, index,follow and in sitemap.xml. -->
 
-- [ ] https://pdf-nova.com/blog/edit-pdf-cv-resume
-- [ ] https://pdf-nova.com/fr/blog/keep-original-font-when-editing-pdf
-- [ ] https://pdf-nova.com/blog/keep-original-font-when-editing-pdf
 
 Guides:
 
 <!-- First: sitemap pages Google last crawled while noindex (Oct); live pages are index,follow since 2026-11-07. Quota was hit on 2026-11-09. -->
-- [ ] https://pdf-nova.com/it/blog
-- [ ] https://pdf-nova.com/de/blog
-- [ ] https://pdf-nova.com/fr/terms
-- [ ] https://pdf-nova.com/it/terms
 
-- [ ] https://pdf-nova.com/blog/reduce-pdf-size-for-email
-- [ ] https://pdf-nova.com/blog/remove-blank-pages-from-scanned-pdf
-- [ ] https://pdf-nova.com/blog/repair-damaged-pdf
-- [ ] https://pdf-nova.com/blog/rotate-pdf-pages
-- [ ] https://pdf-nova.com/blog/scan-documents-to-pdf-with-phone
 - [ ] https://pdf-nova.com/blog/why-cant-i-select-text-in-pdf
 - [ ] https://pdf-nova.com/blog/add-page-numbers-to-pdf
 - [ ] https://pdf-nova.com/blog/add-watermark-to-pdf
@@ -103,3 +106,41 @@ Guides:
 - [ ] https://pdf-nova.com/fr/blog
 - [ ] https://pdf-nova.com/es/blog
 - [ ] https://pdf-nova.com/ar/blog
+
+French guides (added 2026-11-15; English first, then French; es/de/it/ar guides wait until these are done):
+
+- [ ] https://pdf-nova.com/fr/blog/add-page-numbers-to-pdf
+- [ ] https://pdf-nova.com/fr/blog/add-watermark-to-pdf
+- [ ] https://pdf-nova.com/fr/blog/annotate-highlight-pdf
+- [ ] https://pdf-nova.com/fr/blog/are-online-pdf-tools-safe
+- [ ] https://pdf-nova.com/fr/blog/compare-two-pdfs
+- [ ] https://pdf-nova.com/fr/blog/compress-pdf-without-losing-quality
+- [ ] https://pdf-nova.com/fr/blog/convert-pdf-to-powerpoint
+- [ ] https://pdf-nova.com/fr/blog/convert-pdf-to-word-keep-layout
+- [ ] https://pdf-nova.com/fr/blog/convert-word-to-pdf
+- [ ] https://pdf-nova.com/fr/blog/create-fillable-pdf-form
+- [ ] https://pdf-nova.com/fr/blog/crop-pdf-margins
+- [ ] https://pdf-nova.com/fr/blog/delete-pages-from-pdf
+- [ ] https://pdf-nova.com/fr/blog/extract-images-from-pdf
+- [ ] https://pdf-nova.com/fr/blog/fill-pdf-form-online
+- [ ] https://pdf-nova.com/fr/blog/merge-pdf-files-in-order
+- [ ] https://pdf-nova.com/fr/blog/ocr-scanned-pdf-searchable
+- [ ] https://pdf-nova.com/fr/blog/pdf-to-excel-tables
+- [ ] https://pdf-nova.com/fr/blog/pdf-to-jpg-images
+- [ ] https://pdf-nova.com/fr/blog/pdf-vs-word-which-format
+- [ ] https://pdf-nova.com/fr/blog/photos-to-pdf
+- [ ] https://pdf-nova.com/fr/blog/protect-pdf-with-password
+- [ ] https://pdf-nova.com/fr/blog/rearrange-pdf-pages
+- [ ] https://pdf-nova.com/fr/blog/redact-pdf-permanently
+- [ ] https://pdf-nova.com/fr/blog/reduce-pdf-size-for-email
+- [ ] https://pdf-nova.com/fr/blog/remove-blank-pages-from-scanned-pdf
+- [ ] https://pdf-nova.com/fr/blog/remove-pdf-metadata
+- [ ] https://pdf-nova.com/fr/blog/repair-damaged-pdf
+- [ ] https://pdf-nova.com/fr/blog/rotate-pdf-pages
+- [ ] https://pdf-nova.com/fr/blog/scan-documents-to-pdf-with-phone
+- [ ] https://pdf-nova.com/fr/blog/sign-pdf-without-printing
+- [ ] https://pdf-nova.com/fr/blog/split-pdf-extract-pages
+- [ ] https://pdf-nova.com/fr/blog/summarize-pdf-with-ai
+- [ ] https://pdf-nova.com/fr/blog/unlock-pdf-remove-password
+- [ ] https://pdf-nova.com/fr/blog/what-is-pdf-a
+- [ ] https://pdf-nova.com/fr/blog/why-cant-i-select-text-in-pdf
