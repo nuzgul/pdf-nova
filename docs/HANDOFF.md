@@ -8,11 +8,12 @@ Rollback image `pdf-nova-app:before-scan-reading-centre-20261116-073920`. Live `
 caused by this change: alone ×3 it passed 2 and failed 1 with the new amount's left edge 3 px off (limit 2). The
 drawing has no random part and the fixture is seeded, so something else varies from run to run (to find: OCR word
 box or font readiness at measuring time).
-**Fixed 2026-11-16 (committed, NOT deployed):** the reading itself was identical every run (logged); the grain and
+**Fixed 2026-11-16, LIVE (`f75053a`, tag `deploy-20261116-081241`, rollback image `pdf-nova-app:before-scan-seed-20261116-081241`):** the reading itself was identical every run (logged); the grain and
 rough edges of a patch were seeded with the object's id, which is new on every load, so edge pixels differed and the
 measured edge moved by a pixel. Now seeded by the patch's place (`scanPatch`, `seedOf(page:rx:ry)`): 8 of 8 runs
 give the same pixels (edge 2 px). Tests: typecheck, lint, units `src/lib/pdf` + `src/features/editor` 749 passed,
-build, e2e `editor*` + `document-session` desktop and phone 68 passed. To deploy on the owner's OK.
+build, e2e `editor*` + `document-session` desktop and phone 68 passed. Live: `editor-scan` + `editor-notices`
+(desktop + phone) 9 passed, the placement test 4 of 4 repeated.
 
 Owner: the OCR message at the bottom is easy to miss. While a scan is read, the message now shows centred on the
 screen with a spinner (`data-scan-reading`, `EditorWorkspace.tsx`) and goes when reading ends (the result notice
