@@ -1555,7 +1555,8 @@ async function scanPatch(
     blur: look.blur,
     rough: look.rough,
     bitonal: look.bitonal,
-    seed: seedOf((text ?? cover)!.id),
+    // Seeded by the patch's place (object ids are new on every load): the same edit draws the same pixels.
+    seed: seedOf(`${page}:${rx}:${ry}`),
   });
   if (!rgba) return null;
   return { bytes: await encodePng(rgba, rw, rh), x: rx / ppp, y: ry / ppp, w: rw / ppp, h: rh / ppp };
