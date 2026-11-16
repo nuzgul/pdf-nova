@@ -1,6 +1,13 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-16: "READING THIS SCAN" SAID IN THE MIDDLE OF THE SCREEN — COMMITTED, NOT DEPLOYED
+## ▶ 2026-11-16: "READING THIS SCAN" SAID IN THE MIDDLE OF THE SCREEN — LIVE (`2c71a3b`, tag `deploy-20261116-073920`)
+
+Owner: "Yes, deploy". Live branch had 4 newer docs commits (AdSense/indexing): merged (HANDOFF conflict, both kept).
+Rollback image `pdf-nova-app:before-scan-reading-centre-20261116-073920`. Live `editor-scan` (desktop 6 + phone 1):
+6 of 7 passed twice; the failing one, "a word changed for one as wide stands where the old one stood", is FLAKY, not
+caused by this change: alone ×3 it passed 2 and failed 1 with the new amount's left edge 3 px off (limit 2). The
+drawing has no random part and the fixture is seeded, so something else varies from run to run (to find: OCR word
+box or font readiness at measuring time). Next: find what varies and make that placement deterministic.
 
 Owner: the OCR message at the bottom is easy to miss. While a scan is read, the message now shows centred on the
 screen with a spinner (`data-scan-reading`, `EditorWorkspace.tsx`) and goes when reading ends (the result notice
