@@ -77,9 +77,20 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 - [x] https://pdf-nova.com/blog/remove-pdf-metadata (2026-11-16)
 - [x] https://pdf-nova.com/blog/summarize-pdf-with-ai (2026-11-16)
 - [x] https://pdf-nova.com/blog/what-is-pdf-a (2026-11-16)
+- [x] https://pdf-nova.com/fr/blog (2026-11-17)
+- [x] https://pdf-nova.com/es/blog (2026-11-17)
+- [x] https://pdf-nova.com/ar/blog (2026-11-17)
+- [x] https://pdf-nova.com/fr/blog/add-page-numbers-to-pdf (2026-11-17)
+- [x] https://pdf-nova.com/fr/blog/add-watermark-to-pdf (2026-11-17)
+- [x] https://pdf-nova.com/fr/blog/annotate-highlight-pdf (2026-11-17)
+- [x] https://pdf-nova.com/fr/blog/are-online-pdf-tools-safe (2026-11-17)
+- [x] https://pdf-nova.com/fr/blog/compare-two-pdfs (2026-11-17)
+- [x] https://pdf-nova.com/fr/blog/compress-pdf-without-losing-quality (2026-11-17)
+- [x] https://pdf-nova.com/fr/blog/convert-pdf-to-powerpoint (2026-11-17)
 
 ## To do (in order)
 
+<!-- 2026-11-17 daily task: 10 requested; "Quota dépassé" on /fr/blog/convert-pdf-to-word-keep-layout (stays unchecked). Sitemap: last read 15 nov. 2026, 588 discovered = 588 live → not resubmitted. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL") → wait. -->
 <!-- 2026-11-16 10:10 UTC daily task: 11 requested; "Quota dépassé" on /fr/blog (stays unchecked). Sitemap: last read 15 nov. 2026, 588 discovered = 588 live → not resubmitted. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL", no referring sitemap shown yet) → wait. Overview showed 224 indexed pages. -->
 <!-- 2026-11-15 12:30 UTC daily task: 11 requested + /de/blog already indexed; "Quota dépassé" on /blog/why-cant-i-select-text-in-pdf (stays unchecked). -->
 
@@ -104,19 +115,9 @@ Guides:
 
 <!-- First: sitemap pages Google last crawled while noindex (Oct); live pages are index,follow since 2026-11-07. Quota was hit on 2026-11-09. -->
 
-- [ ] https://pdf-nova.com/fr/blog
-- [ ] https://pdf-nova.com/es/blog
-- [ ] https://pdf-nova.com/ar/blog
 
 French guides (added 2026-11-15; English first, then French; es/de/it/ar guides wait until these are done):
 
-- [ ] https://pdf-nova.com/fr/blog/add-page-numbers-to-pdf
-- [ ] https://pdf-nova.com/fr/blog/add-watermark-to-pdf
-- [ ] https://pdf-nova.com/fr/blog/annotate-highlight-pdf
-- [ ] https://pdf-nova.com/fr/blog/are-online-pdf-tools-safe
-- [ ] https://pdf-nova.com/fr/blog/compare-two-pdfs
-- [ ] https://pdf-nova.com/fr/blog/compress-pdf-without-losing-quality
-- [ ] https://pdf-nova.com/fr/blog/convert-pdf-to-powerpoint
 - [ ] https://pdf-nova.com/fr/blog/convert-pdf-to-word-keep-layout
 - [ ] https://pdf-nova.com/fr/blog/convert-word-to-pdf
 - [ ] https://pdf-nova.com/fr/blog/create-fillable-pdf-form
