@@ -1,5 +1,18 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-17 (Paris): EDIT PDF FAQ + 6 EDITING GUIDES SAY SCANS CAN BE EDITED — LIVE (`31f7983`, tag `deploy-20261117-081128`)
+
+Owner: "Yes, fix the FAQ" (marketing now promotes editing scanned PDFs; the site still said "run OCR first, or use
+whiteout"). Edit PDF FAQ "Can every PDF be edited?" rewritten in 6 languages (registry + i18n): the editor reads a
+scanned page's lines on the device (OCR), click a line and retype, new words drawn to match the scan, untouched words
+keep their pixels, old words stay in the picture underneath, OCR can misread; outlined text is not editable. Six
+editing guides × 6 languages (edit-pdf-text-online, edit-pdf-vs-whiteout, fix-typo-in-pdf-without-word,
+change-date-amount-in-pdf-invoice, edit-pdf-cv-resume, keep-original-font-when-editing-pdf) corrected the same way; no
+"only tool" claim. Tests: typecheck, lint, i18n:check, unit 1682 pass. Deployed with scripts/deploy.sh (backups
+`before-scan-faq-20261117-081128`), then **`node scripts/articles.mjs | ssh … docker exec -i pdf-nova-app-1 …`**
+(36 new or changed) — guides live in the content DB, a deploy alone does not update them. Checked live: /edit-pdf +
+/fr/edit-pdf FAQ, and all 36 guide pages show the new sentence and none of the old ones.
+
 ## ▶ 2026-11-16: "READING THIS SCAN" SAID IN THE MIDDLE OF THE SCREEN — LIVE (`2c71a3b`, tag `deploy-20261116-073920`)
 
 Owner: "Yes, deploy". Live branch had 4 newer docs commits (AdSense/indexing): merged (HANDOFF conflict, both kept).
