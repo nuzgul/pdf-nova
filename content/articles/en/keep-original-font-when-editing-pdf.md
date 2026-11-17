@@ -57,7 +57,7 @@ After you download, the editor reads the saved file again. If the text, font or 
 
 ## Limits
 
-- Scanned pages contain pictures of letters, not fonts, so there is nothing to keep; the editor says the page has no editable text.
+- A scan has no font file to keep: the editor estimates a matching face from the picture (it may show a library face such as Gelasio), so the result is a close match, not the original font.
 - Arabic text is shaped as a whole paragraph, so an edit there is laid out again rather than changed letter by letter.
 - Some fonts cannot be read well enough to rewrite text safely. The editor then covers the old text instead of removing it, and says "Covered, original kept underneath" with the reason. See [editing versus covering with a white box](/blog/edit-pdf-vs-whiteout).
 - Uploaded fonts whose licence forbids embedding are refused with a message.

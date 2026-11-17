@@ -84,4 +84,4 @@ Oui. Avant l’enregistrement, chaque paragraphe recouvert est signalé par « R
 
 ### L’outil Modifier le texte fonctionne-t-il sur un PDF scanné ?
 
-Non. Un scan est une image : il n’y a pas de lettres à remplacer, et l’éditeur indique que la page ne contient aucun texte modifiable. Sur une image, on ne peut que recouvrir : c’est pourquoi un scan contenant des données confidentielles doit passer par [Caviarder un PDF](/redact-pdf).
+Oui. Sur une page numérisée, l’éditeur lit les lignes sur votre appareil (OCR), vous cliquez sur une ligne et vous la retapez, et la ligne modifiée est dessinée pour ressembler au scan. Mais les nouveaux mots sont dessinés par-dessus l’image et les anciens y restent : pour des données confidentielles sur un scan, utilisez [Caviarder un PDF](/redact-pdf).

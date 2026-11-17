@@ -43,7 +43,7 @@ Les modèles de CV utilisent souvent des polices qui ne sont pas installées sur
 ## Quand l’éditeur n’est pas le bon outil
 
 - **Une refonte importante.** Ajouter un nouveau poste avec plusieurs puces oblige à décaler tout ce qui suit : c’est un travail de mise en page. Convertissez le CV avec [PDF en Word](/pdf-to-word), mettez-le à jour puis exportez un nouveau PDF, ou repartez du modèle d’origine.
-- **Un CV scanné ou enregistré en image.** S’il n’y a pas de texte, il n’y a rien à modifier, et l’éditeur l’indique (« Cette page ne contient aucun texte modifiable »). Certains outils de mise en page exportent aussi les titres décoratifs sous forme de formes ; ces parties-là ne se modifient pas non plus comme du texte.
+- **Un CV scanné ou enregistré en image.** L’éditeur lit un CV scanné sur votre appareil (OCR) : vous pouvez cliquer sur une ligne et la retaper ; vérifiez-la, car l’OCR peut se tromper, et les anciens mots restent dans l’image en dessous. Certains outils de mise en page exportent aussi les titres décoratifs sous forme de formes ; ces parties-là ne se modifient pas comme du texte.
 - **Joindre une lettre de motivation.** Une fois les deux prêtes, [fusionnez-les dans le bon ordre](/blog/merge-pdf-files-in-order).
 
 Si le CV est trop lourd pour un formulaire de candidature, voyez [réduire la taille d’un PDF pour l’envoyer par e-mail](/blog/reduce-pdf-size-for-email) : la méthode vaut aussi pour les limites de téléversement.

@@ -43,7 +43,7 @@ Lebenslauf-Vorlagen nutzen oft Schriften, die auf Ihrem Computer nicht installie
 ## Wann Bearbeiten nicht das richtige Werkzeug ist
 
 - **Eine größere Überarbeitung.** Eine neue Stelle mit mehreren Aufzählungspunkten einzufügen heißt, alles darunter zu verschieben. Das ist Layoutarbeit: Wandeln Sie den Lebenslauf mit [PDF in Word](/pdf-to-word) um, aktualisieren Sie ihn dort und exportieren Sie ein neues PDF, oder gehen Sie zurück zur verwendeten Vorlage.
-- **Ein Lebenslauf, der ein Scan oder ein Bild ist.** Wurde Ihr Lebenslauf gescannt oder als Bild exportiert, gibt es keinen Text zu ändern, und der Editor meldet „Diese Seite enthält keinen bearbeitbaren Text“. Manche Designprogramme exportieren außerdem Überschriften als Formen; auch diese Teile lassen sich nicht als Text bearbeiten.
+- **Ein Lebenslauf, der ein Scan oder ein Bild ist.** Der Editor liest einen gescannten Lebenslauf auf Ihrem Gerät (OCR), sodass Sie auf eine Zeile klicken und sie neu tippen können; prüfen Sie sie, denn OCR kann sich verlesen, und die alten Wörter bleiben im Bild darunter erhalten. Manche Designprogramme exportieren außerdem Überschriften als Formen; diese Teile lassen sich nicht als Text bearbeiten.
 - **Zusammenfügen mit einem Anschreiben.** Sind beide fertig, [fügen Sie sie in der richtigen Reihenfolge zusammen](/blog/merge-pdf-files-in-order).
 
 Ist der Lebenslauf zu groß für ein Online-Bewerbungsformular, lesen Sie [PDF für E-Mail verkleinern](/blog/reduce-pdf-size-for-email); dieselben Schritte helfen bei Upload-Limits.

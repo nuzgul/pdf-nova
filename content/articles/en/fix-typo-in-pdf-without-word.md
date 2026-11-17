@@ -39,7 +39,7 @@ There are a few cases where rewriting the text would not be safe: text inside a 
 
 ## When a typo cannot be fixed directly
 
-- **The page is a scan.** A scanned page is a photo of text, so there are no letters to correct. The editor says "This page has no editable text" instead of doing nothing. [OCR PDF](/ocr-pdf) makes the words searchable but the page stays a picture, so the realistic fix is to recognise the text, convert it with [PDF to Word](/pdf-to-word), correct it there and export again (see [why you can't select text in some PDFs](/blog/why-cant-i-select-text-in-pdf)).
+- **The page is a scan.** A scanned page is a photo of text, but the editor reads its lines on your device (OCR), so you can click a line and retype it directly, with no conversion. Check the line you change, because OCR can misread, and remember that the old words stay in the picture underneath (the editor shows "Covered, original kept underneath").
 - **The PDF is digitally signed.** The editor warns you when the file opens: saving any change invalidates the signature. For a signed contract, ask the sender for a corrected copy and sign that one instead.
 - **The font lacks the letter you need.** Exported PDFs often contain only the letters the document uses. If your correction needs a new one, the editor writes it in the closest matching font and says which one. Our guide on [why the font changes when you edit a PDF](/blog/keep-original-font-when-editing-pdf) covers this in detail.
 - **The file asks for a password.** Remove the protection with [Unlock PDF](/unlock-pdf) first, if you are allowed to.

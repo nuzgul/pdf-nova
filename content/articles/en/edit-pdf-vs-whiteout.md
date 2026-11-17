@@ -84,4 +84,4 @@ Yes. Before you save, every covered paragraph is labelled "Covered, original kep
 
 ### Does Edit Text work on scanned PDFs?
 
-No. A scan is a picture, so there are no letters to replace; the editor says the page has no editable text. Covering is the only option on a picture, which is why a scan with confidential details needs [Redact PDF](/redact-pdf).
+Yes. On a scanned page the editor reads the lines on your device (OCR), you click a line and retype it, and the changed line is drawn to look like the scan. But the new words are drawn over the picture and the old ones stay in it, so for confidential details on a scan use [Redact PDF](/redact-pdf).

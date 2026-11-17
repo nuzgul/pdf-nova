@@ -57,7 +57,7 @@ Nach dem Herunterladen liest der Editor die gespeicherte Datei erneut. Weicht de
 
 ## Grenzen
 
-- Gescannte Seiten enthalten Bilder von Buchstaben, keine Schriften, es gibt also nichts zu erhalten; der Editor meldet, dass die Seite keinen bearbeitbaren Text enthält.
+- In einem Scan gibt es keine Schriftdatei, die sich erhalten ließe: Der Editor schätzt aus dem Bild eine passende Schrift (es kann eine Schrift aus der Bibliothek wie Gelasio erscheinen), das Ergebnis ist also eine enge Annäherung, nicht die Originalschrift.
 - Arabischer Text wird als ganzer Absatz geformt, daher wird eine Änderung dort neu gesetzt, statt Buchstabe für Buchstabe geändert.
 - Manche Schriften lassen sich nicht gut genug lesen, um Text sicher umzuschreiben. Der Editor deckt den alten Text dann ab, statt ihn zu entfernen, und sagt „Abgedeckt, Original bleibt darunter erhalten“ mit dem Grund. Siehe [PDF-Text bearbeiten oder mit Weiß abdecken](/blog/edit-pdf-vs-whiteout).
 - Hochgeladene Schriften, deren Lizenz das Einbetten verbietet, werden mit einer Meldung abgelehnt.

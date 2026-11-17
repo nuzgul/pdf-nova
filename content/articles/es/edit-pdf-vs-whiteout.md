@@ -84,4 +84,4 @@ Sí. Antes de guardar, cada párrafo cubierto aparece etiquetado como «Cubierto
 
 ### ¿Funciona Editar texto con PDF escaneados?
 
-No. Un escaneo es una imagen, así que no hay letras que sustituir; el editor dice que la página no tiene texto editable. En una imagen solo se puede cubrir, y por eso un escaneo con datos confidenciales necesita [Censurar PDF](/redact-pdf).
+Sí. En una página escaneada el editor lee las líneas en su dispositivo (OCR), usted hace clic en una línea y la vuelve a escribir, y la línea modificada se dibuja para parecerse al escaneo. Pero las palabras nuevas se dibujan sobre la imagen y las antiguas permanecen en ella, así que para datos confidenciales en un escaneo use [Censurar PDF](/redact-pdf).

@@ -49,7 +49,7 @@ Some invoices are also e-invoices (for example Factur-X or ZUGFeRD): next to the
 
 ## Limits to know
 
-- **Scanned or photographed invoices** contain a picture of the text, not text. The editor says "This page has no editable text". [OCR PDF](/ocr-pdf) makes the words searchable, but the page remains a picture.
+- **Scanned or photographed invoices** (a photo saved inside a PDF works the same way as a scan). The editor reads the lines on your device (OCR): click the date or amount and retype it. Check the figure you change, because OCR can misread, and the old value stays in the picture underneath. For confidential details use [Redact PDF](/redact-pdf).
 - **Signed PDFs**: the editor warns that saving any change invalidates the digital signature.
 - **Protected files**: if the PDF asks for a password, remove it with [Unlock PDF](/unlock-pdf) first, if you are allowed to.
 - **Right-aligned amounts that get longer** grow to the right, as described above.

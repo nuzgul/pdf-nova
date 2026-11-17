@@ -57,7 +57,7 @@ Après le téléchargement, l’éditeur relit le fichier enregistré. Si le tex
 
 ## Limites
 
-- Une page numérisée contient des images de lettres, pas de police : il n’y a rien à conserver, et l’éditeur indique que la page ne contient aucun texte modifiable.
+- Un scan ne contient pas de fichier de police à conserver : l’éditeur estime une police proche à partir de l’image (il peut afficher une police de la bibliothèque, comme Gelasio), le résultat est donc proche de l’original, sans être la police d’origine.
 - Le texte arabe est mis en forme paragraphe par paragraphe : une modification y recompose le paragraphe au lieu de changer les lettres une à une.
 - Certaines polices ne se lisent pas assez bien pour réécrire le texte sans risque. L’éditeur recouvre alors l’ancien texte au lieu de le supprimer et affiche « Recouvert, original conservé en dessous » avec la raison. Voir [masquer un texte PDF en blanc ne l’efface pas](/blog/edit-pdf-vs-whiteout).
 - Une police importée dont la licence interdit l’intégration est refusée, avec un message.

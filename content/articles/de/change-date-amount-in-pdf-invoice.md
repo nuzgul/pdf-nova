@@ -49,7 +49,7 @@ Manche Rechnungen sind außerdem E-Rechnungen (zum Beispiel ZUGFeRD oder XRechnu
 
 ## Grenzen, die Sie kennen sollten
 
-- **Gescannte oder fotografierte Rechnungen** enthalten ein Bild des Textes, keinen Text. Der Editor meldet „Diese Seite enthält keinen bearbeitbaren Text“. [OCR PDF](/ocr-pdf) macht die Wörter durchsuchbar, aber die Seite bleibt ein Bild.
+- **Gescannte oder fotografierte Rechnungen** (ein in einem PDF gespeichertes Foto verhält sich wie ein Scan). Der Editor liest die Zeilen auf Ihrem Gerät (OCR): Klicken Sie auf das Datum oder den Betrag und tippen Sie ihn neu. Prüfen Sie die geänderte Zahl, denn OCR kann sich verlesen, und der alte Wert bleibt im Bild darunter erhalten. Für vertrauliche Angaben nutzen Sie [PDF schwärzen](/redact-pdf).
 - **Signierte PDFs**: Der Editor warnt, dass jede gespeicherte Änderung die digitale Signatur ungültig macht.
 - **Geschützte Dateien**: Verlangt das PDF ein Passwort, entfernen Sie es zuerst mit [PDF entsperren](/unlock-pdf), wenn Sie dazu berechtigt sind.
 - **Rechtsbündige Beträge, die länger werden**, wachsen nach rechts, wie oben beschrieben.

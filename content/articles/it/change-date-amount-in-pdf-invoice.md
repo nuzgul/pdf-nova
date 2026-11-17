@@ -49,7 +49,7 @@ Alcune fatture sono anche e-fatture (per esempio Factur-X o ZUGFeRD): accanto al
 
 ## Limiti da conoscere
 
-- **Le fatture scansionate o fotografate** contengono un’immagine del testo, non testo. L’editor dice "Questa pagina non contiene testo modificabile". [OCR PDF](/ocr-pdf) rende le parole ricercabili, ma la pagina resta un’immagine.
+- **Le fatture scansionate o fotografate** (una foto salvata dentro un PDF funziona come una scansione). L’editor legge le righe sul tuo dispositivo (OCR): clicca sulla data o sull’importo e riscrivilo. Controlla la cifra che modifichi, perché l’OCR può leggere male, e il vecchio valore resta nell’immagine sottostante. Per i dati riservati usa [Oscura PDF](/redact-pdf).
 - **I PDF firmati**: l’editor avvisa che salvare qualsiasi modifica invalida la firma digitale.
 - **I file protetti**: se il PDF chiede una password, rimuovila prima con [Sblocca PDF](/unlock-pdf), se ne hai il diritto.
 - **Gli importi allineati a destra che si allungano** crescono verso destra, come descritto sopra.

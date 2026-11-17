@@ -1,6 +1,6 @@
 ---
 title: Modificare il testo di un PDF online senza riscriverlo
-description: Correggi un refuso, una data o un prezzo direttamente nel PDF. Come funziona la modifica per paragrafi, cosa succede ai font e quando serve prima l’OCR.
+description: Correggi un refuso, una data o un prezzo direttamente nel PDF. Modifica per paragrafi, font e come si trattano le pagine scansionate.
 image: /blog/edit-pdf-text-online/workspace-it.webp
 ---
 Apri un PDF che hai inviato la settimana scorsa e noti una data sbagliata, un nome scritto male o un vecchio prezzo. Non hai più il file Word, oppure il documento viene da qualcun altro. I PDF sono nati per apparire uguali ovunque, non per essere modificati, quindi cambiare una sola parola può sembrare più difficile del dovuto.
@@ -57,7 +57,7 @@ Se un documento contiene informazioni sensibili, come un numero di documento o d
 
 ## Problemi frequenti e soluzioni
 
-- **Cliccando non succede nulla, o compare solo una piccola casella.** Il PDF è probabilmente una scansione, quindi contiene l’immagine di un testo e non testo vero. Esegui prima [OCR PDF](/ocr-pdf) (leggi [come rendere ricercabile un PDF scansionato](/blog/ocr-scanned-pdf-searchable)), oppure usa Copertura bianca e Aggiungi testo per coprire e riscrivere una riga.
+- **Cliccando non succede nulla, o compare solo una piccola casella.** Su una pagina scansionata (l’immagine di una pagina) l’editor legge prima le righe sul tuo dispositivo, quindi attendi un momento e poi clicca su una riga. Se nell’immagine non si riesce a leggere alcun testo, l’editor lo dice; puoi comunque usare Copertura bianca e Aggiungi testo sopra.
 - **Un paragrafo appare diverso dopo la modifica.** Il font originale non era disponibile, quindi è stato usato il più simile. Prova un font diverso nell’Ispettore, oppure riduci la quantità di testo modificato.
 - **Il testo mostra un errore sui caratteri.** Alcuni font non possono mostrare certi caratteri. L’Ispettore elenca quelli mancanti; scegli un altro font.
 - **Il file modificato è grande.** La modifica conserva il resto del PDF. Se la dimensione conta, passa il risultato in [Comprimi PDF](/compress-pdf), come descritto in [comprimere PDF senza perdere qualità](/blog/compress-pdf-without-losing-quality).
@@ -71,7 +71,7 @@ No. Modifica testo PDF elabora il documento nel tuo browser. Il file viene letto
 
 ### Si può modificare qualsiasi PDF?
 
-I PDF creati da testo hanno paragrafi rilevabili che puoi modificare o spostare. I PDF scansionati contengono immagini di testo, quindi esegui prima l’OCR oppure usa Copertura bianca e Aggiungi testo.
+I PDF creati da testo hanno paragrafi rilevabili che puoi modificare o spostare. In un PDF scansionato l’editor legge le righe sul tuo dispositivo (OCR) e tu riscrivi la riga; le vecchie parole restano nell’immagine sottostante, quindi per i dati riservati usa [Oscura PDF](/redact-pdf).
 
 ### La modifica cambierà il resto del documento?
 

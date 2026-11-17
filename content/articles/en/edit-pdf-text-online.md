@@ -1,6 +1,6 @@
 ---
 title: How to Edit Text in a PDF Online Without Retyping It
-description: Fix a typo, a date or a price directly in a PDF. Learn how paragraph editing works, what happens to fonts, and when a scanned PDF needs OCR first.
+description: Fix a typo, a date or a price directly in a PDF. Learn how paragraph editing works, what happens to fonts, and how scanned pages are handled.
 image: /blog/edit-pdf-text-online/workspace.webp
 ---
 You open a PDF you sent last week and spot a wrong date, a misspelled name or an old price. You no longer have the Word file, or the document came from someone else. PDFs were designed to look the same everywhere, not to be edited, so changing a single word can feel harder than it should.
@@ -57,7 +57,7 @@ If a document contains sensitive information, such as an ID number or an account
 
 ## Common problems and fixes
 
-- **Clicking does nothing, or only a small box appears.** The PDF is probably a scan, so it contains a picture of text rather than real text. Run [OCR PDF](/ocr-pdf) first (see [how to make a scanned PDF searchable](/blog/ocr-scanned-pdf-searchable)), or use Whiteout and Add Text to cover and retype a line.
+- **Clicking does nothing, or only a small box appears.** On a scanned page (a picture of a page) the editor first reads the lines on your device, so wait a moment and then click a line. If no text can be read in the picture, the editor says so; you can still use Whiteout and Add Text on top.
 - **A paragraph looks different after editing.** The original font was not available, so the closest one was used. Try a different font in the Inspector, or reduce the amount of changed text.
 - **The text shows an error about characters.** Some fonts cannot display certain characters. The Inspector lists the ones that are missing; pick another font.
 - **The edited file is large.** Editing keeps the rest of the PDF. If size matters, run the result through [Compress PDF](/compress-pdf) afterwards, as described in [how to compress a PDF without losing quality](/blog/compress-pdf-without-losing-quality).
@@ -71,7 +71,7 @@ No. Edit PDF Text processes your document in your browser. The file is read from
 
 ### Can every PDF be edited?
 
-PDFs created from text have detectable paragraphs you can edit or move. Scanned PDFs contain images of text, so run OCR first, or use Whiteout and Add Text.
+PDFs created from text have detectable paragraphs you can edit or move. On a scanned PDF the editor reads the lines on your device (OCR) and you retype the line; the old words stay in the picture underneath, so use [Redact PDF](/redact-pdf) for confidential details.
 
 ### Will editing change the rest of my document?
 

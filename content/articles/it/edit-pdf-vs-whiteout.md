@@ -84,4 +84,4 @@ Sì. Prima di salvare, ogni paragrafo coperto è etichettato "Coperto, originale
 
 ### Modifica testo funziona sui PDF scansionati?
 
-No. Una scansione è un’immagine, quindi non ci sono lettere da sostituire; l’editor dice che la pagina non contiene testo modificabile. Su un’immagine l’unica opzione è coprire, ed è per questo che una scansione con dati riservati richiede [Oscura PDF](/redact-pdf).
+Sì. Su una pagina scansionata l’editor legge le righe sul tuo dispositivo (OCR), clicchi su una riga e la riscrivi, e la riga modificata viene disegnata in modo da somigliare alla scansione. Però le nuove parole sono disegnate sopra l’immagine e quelle vecchie restano al suo interno, quindi per i dati riservati in una scansione usa [Oscura PDF](/redact-pdf).

@@ -43,7 +43,7 @@ Las plantillas de CV suelen usar fuentes que no están instaladas en su ordenado
 ## Cuando editar no es la herramienta adecuada
 
 - **Una reescritura grande.** Añadir un trabajo nuevo con varias viñetas supone mover todo lo que hay debajo. Eso es trabajo de maquetación: convierta el CV con [PDF a Word](/pdf-to-word), actualícelo allí y exporte un PDF nuevo, o vuelva a la plantilla que usó.
-- **Un CV escaneado o en forma de imagen.** Si su CV se escaneó o se exportó como una imagen, no hay texto que cambiar, y el editor dice «Esta página no tiene texto editable». Algunos programas de diseño además exportan los títulos decorativos como formas; esas partes tampoco se pueden editar como texto.
+- **Un CV escaneado o en forma de imagen.** El editor lee un CV escaneado en su dispositivo (OCR), así que puede hacer clic en una línea y volver a escribirla; compruébela, porque el OCR puede leer mal, y las palabras antiguas permanecen en la imagen, debajo. Algunos programas de diseño además exportan los títulos decorativos como formas; esas partes no se pueden editar como texto.
 - **Unirlo con una carta de presentación.** Cuando los dos estén listos, [combínelos en el orden correcto](/blog/merge-pdf-files-in-order).
 
 Si el CV pesa demasiado para un formulario de solicitud en línea, vea [cómo reducir el tamaño de un PDF para enviarlo por correo](/blog/reduce-pdf-size-for-email); los mismos pasos sirven para los límites de subida.

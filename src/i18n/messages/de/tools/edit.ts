@@ -126,8 +126,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Can every PDF be edited?
         q: 'Lässt sich jedes PDF bearbeiten?',
-        // PDFs created from text (for example exported from Word) have detectable paragraphs you can edit or move. Scanned PDFs contain images of text — run OCR first, or use whiteout and Add Text.
-        a: 'PDFs, die aus Text erstellt wurden (zum Beispiel aus Word exportiert), enthalten erkennbare Absätze, die Sie bearbeiten oder verschieben können. Gescannte PDFs enthalten Bilder von Text – führen Sie zuerst OCR aus oder nutzen Sie die Abdeckfunktion und „Text hinzufügen“.',
+        // Most PDFs, yes. PDFs created from text (for example exported from Word) have paragraphs you can edit or move. On a scanned page, the editor reads the lines on your device (OCR): click a line to change it, and the new words are drawn to look like the scan while the words you leave alone keep their own pixels. The old words stay in the picture underneath, and OCR can misread, so check the line you change. Text converted to shapes (outlines) cannot be edited as text.
+        a: 'Die meisten, ja. PDFs, die aus Text erstellt wurden (zum Beispiel aus Word exportiert), enthalten Absätze, die Sie bearbeiten oder verschieben können. Auf einer gescannten Seite liest der Editor die Zeilen auf Ihrem Gerät (OCR): Klicken Sie auf eine Zeile, um sie zu ändern; die neuen Wörter werden passend zum Scan gezeichnet, und Wörter, die Sie nicht ändern, behalten ihre eigenen Pixel. Die alten Wörter bleiben im Bild darunter, und OCR kann sich irren – prüfen Sie daher die geänderte Zeile. In Formen (Konturen) umgewandelter Text lässt sich nicht als Text bearbeiten.',
       },
       {
         // Is the old text removed?

@@ -39,7 +39,7 @@ Ci sono alcuni casi in cui riscrivere il testo non sarebbe sicuro: testo dentro 
 
 ## Quando un errore non si può correggere direttamente
 
-- **La pagina è una scansione.** Una pagina scansionata è la foto di un testo, quindi non ci sono lettere da correggere. L’editor dice "Questa pagina non contiene testo modificabile" invece di non fare nulla. [OCR PDF](/ocr-pdf) rende le parole ricercabili ma la pagina resta un’immagine, quindi la soluzione realistica è riconoscere il testo, convertirlo con [PDF in Word](/pdf-to-word), correggerlo lì ed esportare di nuovo (vedi [perché non riesci a selezionare il testo in alcuni PDF](/blog/why-cant-i-select-text-in-pdf)).
+- **La pagina è una scansione.** Una pagina scansionata è la foto di un testo, ma l’editor ne legge le righe sul tuo dispositivo (OCR), quindi puoi cliccare su una riga e riscriverla direttamente, senza conversione. Controlla la riga che modifichi, perché l’OCR può leggere male, e ricorda che le vecchie parole restano nell’immagine sottostante (l’editor mostra "Coperto, originale conservato sotto").
 - **Il PDF è firmato digitalmente.** L’editor ti avvisa quando il file si apre: salvare qualsiasi modifica invalida la firma. Per un contratto firmato, chiedi al mittente una copia corretta e firma quella.
 - **Nel font manca la lettera che ti serve.** I PDF esportati spesso contengono solo le lettere usate dal documento. Se la correzione ne richiede una nuova, l’editor la scrive nel font più simile e ti dice quale. La nostra guida su [perché cambia il font quando modifichi un PDF](/blog/keep-original-font-when-editing-pdf) lo spiega nel dettaglio.
 - **Il file richiede una password.** Rimuovi prima la protezione con [Sblocca PDF](/unlock-pdf), se ne hai il diritto.

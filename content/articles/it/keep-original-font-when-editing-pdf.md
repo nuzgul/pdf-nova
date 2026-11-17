@@ -57,7 +57,7 @@ Dopo il download, l’editor rilegge il file salvato. Se testo, font o posizione
 
 ## Limiti
 
-- Le pagine scansionate contengono immagini di lettere, non font, quindi non c’è nulla da mantenere; l’editor dice che la pagina non contiene testo modificabile.
+- Una scansione non contiene un file di font da conservare: l’editor stima dall’immagine un carattere simile (può mostrare un font della libreria, come Gelasio), quindi il risultato è una corrispondenza vicina, non il font originale.
 - Il testo arabo viene composto come un intero paragrafo, quindi una modifica lì viene impaginata di nuovo anziché cambiata lettera per lettera.
 - Alcuni font non si possono leggere abbastanza bene per riscrivere il testo in sicurezza. L’editor allora copre il vecchio testo invece di rimuoverlo e dice "Coperto, originale conservato sotto" con il motivo. Vedi [modificare o coprire con un riquadro bianco](/blog/edit-pdf-vs-whiteout).
 - I font caricati la cui licenza vieta l’incorporamento vengono rifiutati con un messaggio.

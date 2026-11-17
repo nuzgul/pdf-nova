@@ -1,6 +1,6 @@
 ---
 title: Editar texto de un PDF en línea sin volver a teclearlo
-description: Corrija una errata, una fecha o un precio directamente en el PDF. Cómo funciona la edición de párrafos, las fuentes y cuándo un escaneo necesita OCR.
+description: Corrija una errata, una fecha o un precio directamente en el PDF. Cómo funciona la edición de párrafos, las fuentes y cómo se tratan las páginas escaneadas.
 image: /blog/edit-pdf-text-online/workspace-es.webp
 ---
 Abre un PDF que envió la semana pasada y descubre una fecha equivocada, un nombre mal escrito o un precio antiguo. Ya no tiene el archivo de Word, o el documento lo hizo otra persona. Los PDF se diseñaron para verse igual en todas partes, no para editarse, así que cambiar una sola palabra puede resultar más difícil de lo que debería.
@@ -57,7 +57,7 @@ Si un documento contiene información sensible, como un número de identificaci�
 
 ## Problemas habituales y soluciones
 
-- **Al hacer clic no pasa nada, o solo aparece un cuadro pequeño.** Probablemente el PDF es un escaneo, así que contiene una imagen del texto y no texto real. Ejecute primero [OCR de PDF](/ocr-pdf) (vea cómo [hacer buscable un PDF escaneado](/blog/ocr-scanned-pdf-searchable)) o use Corrector blanco y Añadir texto para cubrir y volver a escribir una línea.
+- **Al hacer clic no pasa nada, o solo aparece un cuadro pequeño.** En una página escaneada (una imagen de una página) el editor lee primero las líneas en su dispositivo, así que espere un momento y haga clic en una línea. Si no se puede leer ningún texto en la imagen, el editor lo indica; aun así puede usar Corrector blanco y Añadir texto encima.
 - **Un párrafo se ve distinto tras editarlo.** La fuente original no estaba disponible, así que se usó la más cercana. Pruebe otra fuente en el Inspector o reduzca la cantidad de texto cambiado.
 - **El texto muestra un error sobre caracteres.** Algunas fuentes no pueden mostrar ciertos caracteres. El Inspector enumera los que faltan; elija otra fuente.
 - **El archivo editado es grande.** La edición conserva el resto del PDF. Si el tamaño importa, pase después el resultado por [Comprimir PDF](/compress-pdf), como se explica en [comprimir un PDF sin perder calidad](/blog/compress-pdf-without-losing-quality).
@@ -71,7 +71,7 @@ No. Editar texto de PDF procesa su documento en su navegador. El archivo se lee 
 
 ### ¿Se puede editar cualquier PDF?
 
-Los PDF creados a partir de texto tienen párrafos detectables que puede editar o mover. Los PDF escaneados contienen imágenes del texto, así que ejecute antes OCR o use Corrector blanco y Añadir texto.
+Los PDF creados a partir de texto tienen párrafos detectables que puede editar o mover. En un PDF escaneado el editor lee las líneas en su dispositivo (OCR) y usted vuelve a escribir la línea; las palabras antiguas permanecen en la imagen, debajo, así que use [Censurar PDF](/redact-pdf) para los datos confidenciales.
 
 ### ¿Cambiará la edición el resto de mi documento?
 

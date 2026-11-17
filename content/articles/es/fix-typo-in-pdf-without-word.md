@@ -39,7 +39,7 @@ Hay algunos casos en los que reescribir el texto no sería seguro: texto dentro 
 
 ## Cuando un error no se puede corregir directamente
 
-- **La página es un escaneo.** Una página escaneada es una foto del texto, así que no hay letras que corregir. El editor dice «Esta página no tiene texto editable» en lugar de no hacer nada. [OCR de PDF](/ocr-pdf) hace que las palabras se puedan buscar, pero la página sigue siendo una imagen; lo realista es reconocer el texto, convertirlo con [PDF a Word](/pdf-to-word), corregirlo allí y exportar de nuevo (vea [por qué no se puede seleccionar el texto de algunos PDF](/blog/why-cant-i-select-text-in-pdf)).
+- **La página es un escaneo.** Una página escaneada es una foto del texto, pero el editor lee sus líneas en su dispositivo (OCR), así que puede hacer clic en una línea y volver a escribirla directamente, sin conversión. Compruebe la línea que cambie, porque el OCR puede leer mal, y recuerde que las palabras antiguas permanecen en la imagen, debajo (el editor muestra «Cubierto, original conservado debajo»).
 - **El PDF está firmado digitalmente.** El editor le avisa al abrir el archivo: guardar cualquier cambio invalida la firma. En un contrato firmado, pida al remitente una copia corregida y firme esa.
 - **La fuente no tiene la letra que necesita.** Los PDF exportados suelen contener solo las letras que usa el documento. Si su corrección necesita una nueva, el editor la escribe con la fuente más parecida y le dice cuál. Nuestra guía sobre [por qué cambia la fuente al editar un PDF](/blog/keep-original-font-when-editing-pdf) lo explica en detalle.
 - **El archivo pide una contraseña.** Quite antes la protección con [Desbloquear PDF](/unlock-pdf), si tiene permiso para hacerlo.

@@ -57,7 +57,7 @@ Después de descargar, el editor vuelve a leer el archivo guardado. Si el texto,
 
 ## Límites
 
-- Las páginas escaneadas contienen imágenes de letras, no fuentes, así que no hay nada que conservar; el editor dice que la página no tiene texto editable.
+- Un escaneo no tiene ningún archivo de fuente que conservar: el editor estima una fuente parecida a partir de la imagen (puede mostrar una fuente de la biblioteca, como Gelasio), así que el resultado es una coincidencia cercana, no la fuente original.
 - El texto en árabe se maqueta como un párrafo completo, así que una edición allí se vuelve a maquetar en lugar de cambiarse letra a letra.
 - Algunas fuentes no se pueden leer lo bastante bien como para reescribir el texto con seguridad. Entonces el editor cubre el texto antiguo en lugar de eliminarlo y dice «Cubierto, original conservado debajo» con el motivo. Vea [editar frente a tapar con un recuadro blanco](/blog/edit-pdf-vs-whiteout).
 - Las fuentes subidas cuya licencia prohíbe incrustarlas se rechazan con un mensaje.

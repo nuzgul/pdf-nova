@@ -124,8 +124,8 @@ const tools: ToolDictionary['tools'] = {
       {
         // Can every PDF be edited?
         q: 'هل يمكن تحرير كل ملفات PDF؟',
-        // PDFs created from text (for example exported from Word) have detectable paragraphs you can edit or move. Scanned PDFs contain images of text — run OCR first, or use whiteout and Add Text.
-        a: 'تحتوي ملفات PDF المنشأة من نص (مثل المصدَّرة من Word) على فقرات يمكن اكتشافها وتحريرها أو نقلها. أما ملفات PDF الممسوحة ضوئيًا فتحتوي على صور للنص — شغّل OCR أولًا، أو استخدم التغطية بالأبيض وإضافة نص.',
+        // Most PDFs, yes. PDFs created from text (for example exported from Word) have paragraphs you can edit or move. On a scanned page, the editor reads the lines on your device (OCR): click a line to change it, and the new words are drawn to look like the scan while the words you leave alone keep their own pixels. The old words stay in the picture underneath, and OCR can misread, so check the line you change. Text converted to shapes (outlines) cannot be edited as text.
+        a: 'معظمها نعم. ملفات PDF المنشأة من نص (مثل المصدّرة من Word) تحتوي على فقرات يمكنك تحريرها أو نقلها. في الصفحة الممسوحة ضوئيًا، يقرأ المحرر الأسطر على جهازك (OCR): انقر على سطر لتغييره، فتُرسم الكلمات الجديدة لتشبه المسح الضوئي وتحتفظ الكلمات التي لا تلمسها بنقاطها الأصلية. تبقى الكلمات القديمة في الصورة أسفلها، وقد يخطئ OCR، لذا تحقق من السطر الذي تغيّره. النص المحوّل إلى أشكال (مخططات) لا يمكن تحريره كنص.',
       },
       {
         // Is the old text removed?

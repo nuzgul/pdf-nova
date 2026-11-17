@@ -43,7 +43,7 @@ CV templates often use fonts that are not installed on your computer, and the PD
 ## When editing is not the right tool
 
 - **A big rewrite.** Adding a new job with several bullet points means moving everything below it. That is a layout job: convert the CV with [PDF to Word](/pdf-to-word), update it there and export a new PDF, or go back to the template you used.
-- **A CV that is a scan or an image.** If your CV was scanned, or exported as a picture, there is no text to change, and the editor says "This page has no editable text". Some design tools also export decorative headings as shapes; those parts cannot be edited as text either.
+- **A CV that is a scan or an image.** The editor reads a scanned CV on your device (OCR), so you can click a line and retype it; check it, because OCR can misread, and the old words stay in the picture underneath. Some design tools also export decorative headings as shapes; those parts cannot be edited as text.
 - **Merging with a cover letter.** Once both are ready, [combine them in the right order](/blog/merge-pdf-files-in-order).
 
 If the CV is too large for an online application form, see [how to reduce a PDF's size for email](/blog/reduce-pdf-size-for-email); the same steps work for upload limits.

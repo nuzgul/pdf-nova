@@ -49,7 +49,7 @@ Algunas facturas son además facturas electrónicas (por ejemplo Factur-X o ZUGF
 
 ## Límites que conviene conocer
 
-- **Facturas escaneadas o fotografiadas** contienen una imagen del texto, no texto. El editor dice «Esta página no tiene texto editable». [OCR de PDF](/ocr-pdf) hace que las palabras se puedan buscar, pero la página sigue siendo una imagen.
+- **Facturas escaneadas o fotografiadas** (una foto guardada dentro de un PDF funciona igual que un escaneo). El editor lee las líneas en su dispositivo (OCR): haga clic en la fecha o el importe y vuelva a escribirlo. Compruebe la cifra que cambie, porque el OCR puede leer mal, y el valor antiguo permanece en la imagen, debajo. Para datos confidenciales use [Censurar PDF](/redact-pdf).
 - **PDF firmados**: el editor avisa de que guardar cualquier cambio invalida la firma digital.
 - **Archivos protegidos**: si el PDF pide una contraseña, quítela antes con [Desbloquear PDF](/unlock-pdf), si tiene permiso para hacerlo.
 - **Importes alineados a la derecha que se alargan** crecen hacia la derecha, como se ha descrito antes.

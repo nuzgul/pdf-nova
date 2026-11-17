@@ -1,6 +1,6 @@
 ---
 title: PDF bearbeiten: Text online ändern ohne Neutippen
-description: Tippfehler, Datum oder Preis direkt im PDF korrigieren. So funktioniert die Absatzbearbeitung, was mit Schriften passiert und wann ein Scan OCR braucht.
+description: Tippfehler, Datum oder Preis direkt im PDF korrigieren. Absatzbearbeitung, Schriften und der Umgang mit gescannten Seiten.
 image: /blog/edit-pdf-text-online/workspace-de.webp
 ---
 Sie öffnen ein PDF, das Sie letzte Woche verschickt haben, und entdecken ein falsches Datum, einen falsch geschriebenen Namen oder einen alten Preis. Die Word-Datei haben Sie nicht mehr, oder das Dokument stammt von jemand anderem. PDFs sollen überall gleich aussehen und nicht bearbeitet werden, daher fühlt sich das Ändern eines einzelnen Worts schwerer an, als es sein sollte.
@@ -57,7 +57,7 @@ Verlassen Sie sich bei einem Dokument mit sensiblen Informationen, etwa einer Au
 
 ## Häufige Probleme und Lösungen
 
-- **Das Klicken bewirkt nichts, oder es erscheint nur ein kleines Feld.** Das PDF ist wahrscheinlich ein Scan und enthält ein Bild von Text statt echten Textes. Führen Sie zuerst [OCR PDF](/ocr-pdf) aus (siehe [gescannte PDFs durchsuchbar machen](/blog/ocr-scanned-pdf-searchable)) oder decken Sie eine Zeile mit Weiß abdecken ab und tippen Sie sie mit Text hinzufügen neu.
+- **Das Klicken bewirkt nichts, oder es erscheint nur ein kleines Feld.** Auf einer gescannten Seite (einem Bild einer Seite) liest der Editor zuerst die Zeilen auf Ihrem Gerät; warten Sie einen Moment und klicken Sie dann auf eine Zeile. Lässt sich im Bild kein Text lesen, sagt der Editor das; Sie können trotzdem Weiß abdecken und Text hinzufügen darüber nutzen.
 - **Ein Absatz sieht nach dem Bearbeiten anders aus.** Die Originalschrift war nicht verfügbar, deshalb wurde die ähnlichste verwendet. Probieren Sie im Inspektor eine andere Schrift oder verringern Sie die Menge des geänderten Textes.
 - **Der Text zeigt einen Fehler zu Zeichen.** Manche Schriften können bestimmte Zeichen nicht darstellen. Der Inspektor listet die fehlenden auf; wählen Sie eine andere Schrift.
 - **Die bearbeitete Datei ist groß.** Das Bearbeiten behält den Rest des PDFs bei. Kommt es auf die Größe an, schicken Sie das Ergebnis anschließend durch [PDF komprimieren](/compress-pdf), wie in [PDF komprimieren ohne Qualitätsverlust](/blog/compress-pdf-without-losing-quality) beschrieben.
@@ -71,7 +71,7 @@ Nein. PDF-Text bearbeiten verarbeitet Ihr Dokument in Ihrem Browser. Die Datei w
 
 ### Lässt sich jedes PDF bearbeiten?
 
-PDFs, die aus Text erzeugt wurden, haben erkennbare Absätze, die Sie bearbeiten oder verschieben können. Gescannte PDFs enthalten Bilder von Text, führen Sie also zuerst OCR aus oder nutzen Sie Weiß abdecken und Text hinzufügen.
+PDFs, die aus Text erzeugt wurden, haben erkennbare Absätze, die Sie bearbeiten oder verschieben können. Bei einem gescannten PDF liest der Editor die Zeilen auf Ihrem Gerät (OCR) und Sie tippen die Zeile neu; die alten Wörter bleiben im Bild darunter erhalten, nutzen Sie für vertrauliche Angaben daher [PDF schwärzen](/redact-pdf).
 
 ### Verändert das Bearbeiten den Rest meines Dokuments?
 

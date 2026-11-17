@@ -49,7 +49,7 @@ Avec la généralisation de la facture électronique, de plus en plus de facture
 
 ## Les limites à connaître
 
-- **Factures scannées ou photographiées** : elles contiennent une image du texte, pas du texte. L’éditeur l’indique (« Cette page ne contient aucun texte modifiable »). [OCR PDF](/ocr-pdf) rend les mots interrogeables, mais la page reste une image.
+- **Factures scannées ou photographiées** (une photo enregistrée dans un PDF fonctionne comme un scan). L’éditeur lit les lignes sur votre appareil (OCR) : cliquez sur la date ou le montant et retapez-le. Vérifiez le chiffre modifié, car l’OCR peut se tromper, et l’ancienne valeur reste dans l’image en dessous. Pour des données confidentielles, utilisez [Caviarder un PDF](/redact-pdf).
 - **PDF signés** : l’éditeur prévient qu’enregistrer une modification invalide la signature numérique.
 - **Fichiers protégés** : si le PDF demande un mot de passe, retirez-le d’abord avec [Déverrouiller un PDF](/unlock-pdf), si vous y êtes autorisé.
 - **Montants alignés à droite qui s’allongent** : ils s’étendent vers la droite, comme expliqué plus haut.

@@ -84,4 +84,4 @@ Ja. Vor dem Speichern ist jeder abgedeckte Absatz im Inspektor mit „Abgedeckt,
 
 ### Funktioniert Text bearbeiten bei gescannten PDFs?
 
-Nein. Ein Scan ist ein Bild, es gibt also keine Buchstaben zu ersetzen; der Editor meldet, dass die Seite keinen bearbeitbaren Text enthält. Auf einem Bild ist Abdecken die einzige Möglichkeit, weshalb ein Scan mit vertraulichen Angaben [PDF schwärzen](/redact-pdf) braucht.
+Ja. Auf einer gescannten Seite liest der Editor die Zeilen auf Ihrem Gerät (OCR), Sie klicken auf eine Zeile und tippen sie neu, und die geänderte Zeile wird so gezeichnet, dass sie wie der Scan aussieht. Die neuen Wörter werden jedoch über das Bild gezeichnet und die alten bleiben darin erhalten, weshalb ein Scan mit vertraulichen Angaben [PDF schwärzen](/redact-pdf) braucht.

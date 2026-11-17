@@ -57,7 +57,7 @@ Si le document contient une information sensible, comme un numéro de pièce d�
 
 ## Problèmes fréquents et solutions
 
-- **Le clic ne fait rien, ou seule une petite zone apparaît.** Le PDF est probablement un scan : il contient une image de texte et non du vrai texte. Lancez d’abord l’[OCR PDF](/ocr-pdf) (voir [rendre un PDF numérisé consultable](/blog/ocr-scanned-pdf-searchable)), ou utilisez Masquage et Ajouter du texte pour recouvrir et retaper une ligne.
+- **Le clic ne fait rien, ou seule une petite zone apparaît.** Sur une page numérisée (une image de page), l’éditeur commence par lire les lignes sur votre appareil : patientez un instant, puis cliquez sur une ligne. Si aucun texte ne peut être lu dans l’image, l’éditeur l’indique ; vous pouvez toujours utiliser Masquage et Ajouter du texte par-dessus.
 - **Un paragraphe a un autre aspect après modification.** La police d’origine n’était pas disponible et la plus proche a été utilisée. Essayez une autre police dans l’inspecteur, ou limitez la quantité de texte modifié.
 - **Un message signale des caractères non pris en charge.** Certaines polices ne savent pas afficher tous les caractères. L’inspecteur liste ceux qui manquent : choisissez une autre police.
 - **Le fichier modifié est volumineux.** Passez-le ensuite dans [Compresser un PDF](/compress-pdf), comme expliqué dans [compresser un PDF sans perdre en qualité](/blog/compress-pdf-without-losing-quality).
@@ -71,7 +71,7 @@ Non. L’outil traite votre document dans votre navigateur. Le fichier est lu de
 
 ### Tous les PDF sont-ils modifiables ?
 
-Les PDF créés à partir de texte contiennent des paragraphes détectables que vous pouvez modifier ou déplacer. Les PDF numérisés contiennent des images de texte : lancez d’abord l’OCR, ou utilisez Masquage et Ajouter du texte.
+Les PDF créés à partir de texte contiennent des paragraphes détectables que vous pouvez modifier ou déplacer. Sur un PDF numérisé, l’éditeur lit les lignes sur votre appareil (OCR) et vous retapez la ligne ; les anciens mots restent dans l’image en dessous, utilisez donc [Caviarder un PDF](/redact-pdf) pour les données confidentielles.
 
 ### La modification change-t-elle le reste du document ?
 

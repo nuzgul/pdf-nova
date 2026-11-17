@@ -43,7 +43,7 @@ I modelli di CV usano spesso font che non sono installati sul tuo computer, e il
 ## Quando modificare non è lo strumento giusto
 
 - **Una riscrittura grande.** Aggiungere un nuovo lavoro con vari punti elenco significa spostare tutto ciò che segue. È un lavoro di impaginazione: converti il CV con [PDF in Word](/pdf-to-word), aggiornalo lì ed esporta un nuovo PDF, oppure torna al modello che avevi usato.
-- **Un CV che è una scansione o un’immagine.** Se il CV è stato scansionato, o esportato come immagine, non c’è testo da cambiare, e l’editor dice "Questa pagina non contiene testo modificabile". Alcuni programmi di grafica esportano anche i titoli decorativi come forme; neanche quelle parti si possono modificare come testo.
+- **Un CV che è una scansione o un’immagine.** L’editor legge un CV scansionato sul tuo dispositivo (OCR), quindi puoi cliccare su una riga e riscriverla; controllala, perché l’OCR può leggere male, e le vecchie parole restano nell’immagine sottostante. Alcuni programmi di grafica esportano anche i titoli decorativi come forme; neanche quelle parti si possono modificare come testo.
 - **Unire con una lettera di presentazione.** Quando entrambi sono pronti, [uniscili nell’ordine giusto](/blog/merge-pdf-files-in-order).
 
 Se il CV è troppo pesante per un modulo di candidatura online, vedi [come ridurre la dimensione di un PDF per l’email](/blog/reduce-pdf-size-for-email); gli stessi passaggi valgono per i limiti di caricamento.
