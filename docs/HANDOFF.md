@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-18: OWNER CAN HIDE HIS OWN ADDRESSES FROM VISITOR LOGS — NOT DEPLOYED YET
+## ▶ 2026-11-18: OWNER CAN HIDE HIS OWN ADDRESSES FROM VISITOR LOGS — LIVE (`4f8db77`, tag `deploy-20261118-124829`)
 
 Owner: "hide my ip and s24 fe from Visitor Logs". Why his visits showed: the log stores no phone model (Chrome on
 Android sends none, the S24 FE row is just "mobile / Android / Chrome"), and the existing rules only cover signed-in
@@ -12,7 +12,10 @@ Fix: admin → Visitor Logs → card "Your own visits": **"Hide this device's ad
 (`POST /api/admin/visitors`, `visitors.read`, audited). No IP in the repo. Docs: docs/ANALYTICS.md.
 Tests: typecheck, lint, i18n:check, unit 1683 pass, build, e2e `analytics.spec` 2 pass (hide via row → row gone; a
 guest hit from a hidden IP is not stored while another IP is; show again).
-**Owner after deploy:** on the PC and on the S24 FE (in the browser he uses for the site), open
+Owner: "Yes, deploy". Rollback image `pdf-nova-app:before-hide-own-visits-20261118-124829`, DB backup
+`/root/auth-before-hide-own-visits-20261118-124829.sqlite`. Live: /api/health revision 4f8db77, `analytics_hidden`
+created (0 rows), `POST /api/admin/visitors` without a session → 401, visitor log still recording.
+**Owner now:** on the PC and on the S24 FE (in the browser he uses for the site), open
 https://pdf-nova.com/admin/visitors and press "Hide this device's address"; press Hide on older rows he recognises.
 On mobile data the IPv4 is often shared and changes, so the phone is kept out by the browser flag set by opening
 /admin, not by the address. No data deleted (owner can still ask; back up the DB first).
