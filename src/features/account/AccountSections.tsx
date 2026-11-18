@@ -391,6 +391,7 @@ export function SecuritySection({
           providerNames={providerNames}
           emailVerified={emailVerified}
           canSendEmail={canSendEmail}
+          onAdded={(text) => setMessage({ tone: 'success', text })}
         />
       )}
       <TwoFactorPanel

@@ -28,7 +28,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm audit --omit=dev --audit-level=high
+      # High/critical advisories fail the run, except the few listed (with reasons) in scripts/audit-check.mjs.
+      - run: npm audit --omit=dev --json | node scripts/audit-check.mjs
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --maxWorkers=2

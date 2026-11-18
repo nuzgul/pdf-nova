@@ -1,5 +1,22 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-18: CI AUDIT FIX + NEXT.JS 16.4.6 — PUSHED, NOT DEPLOYED
+
+GitHub mailed the owner: CI run #131 (docs commit `e9a0328`) failed at `npm audit --omit=dev --audit-level=high`.
+Causes: picomatch ReDoS GHSA-fc5q-39xc-vjpf (high, no fixed release; only via vitest, an optional peer of
+better-auth, never run by the site) and Next.js 16.4.3 GHSA-mfr8-8qww-v76h / GHSA-vc7v-qv4w-wrv8 (moderate, `use
+cache` / `unstable_cache`, not used here). Owner: "Yes, fix both".
+- CI: `npm audit --omit=dev --json | node scripts/audit-check.mjs` fails on every high/critical advisory except
+  the ones listed in that script with a reason (only the picomatch one). Remove it when picomatch ships a fix.
+- `next` and `eslint-config-next` 16.4.3 → 16.4.6 (exact). **Next 16.4.3 now refuses to build**
+  ("SecurityFatalError: affected by a known security vulnerability"), so any deploy needs this update.
+- Account page: "Password added" vanished at once (the add-password form is replaced by change-password when the
+  page refreshes; 16.4.6 refreshes faster): the confirmation is now held by the Security section.
+Tests: typecheck, lint, knip (2 older exports), units 1682 passed, build; e2e desktop full run 218 passed, 26
+skipped, 5 failed in account/analytics; re-runs alone: all pass apart from one-off failures that move between tests
+(2FA code timing, analytics row, "database is locked" when the test writes the SQLite file the server holds).
+**Next**: deploy on the owner's OK (`bash scripts/deploy.sh next-16-4-6`), then confirm CI is green on GitHub.
+
 ## ▶ 2026-11-17 (Paris): EDIT PDF FAQ + 6 EDITING GUIDES SAY SCANS CAN BE EDITED — LIVE (`31f7983`, tag `deploy-20261117-081128`)
 
 Owner: "Yes, fix the FAQ" (marketing now promotes editing scanned PDFs; the site still said "run OCR first, or use

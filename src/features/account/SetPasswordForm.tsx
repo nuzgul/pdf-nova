@@ -20,10 +20,13 @@ export function SetPasswordForm({
   providerNames,
   emailVerified,
   canSendEmail,
+  onAdded,
 }: {
   providerNames: string[];
   emailVerified: boolean;
   canSendEmail: boolean;
+  /** Told the confirmation: this form is replaced by "change password" once the page refreshes. */
+  onAdded: (text: string) => void;
 }) {
   const router = useRouter();
   const { t, locale, apiError } = useAccountForms();
@@ -49,6 +52,7 @@ export function SetPasswordForm({
     setPending(false);
     form.reset();
     setMessage({ tone: 'success', text: t.setPassword.added });
+    onAdded(t.setPassword.added);
     router.refresh();
   }
 
