@@ -1,5 +1,22 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-18: OWNER CAN HIDE HIS OWN ADDRESSES FROM VISITOR LOGS — NOT DEPLOYED YET
+
+Owner: "hide my ip and s24 fe from Visitor Logs". Why his visits showed: the log stores no phone model (Chrome on
+Android sends none, the S24 FE row is just "mobile / Android / Chrome"), and the existing rules only cover signed-in
+admin accounts and browsers that opened /admin (localStorage flag) — a phone browser that never opened /admin, an
+in-app browser (links from mail/WhatsApp) or cleared site data still sends visits; older rows stay too.
+Fix: admin → Visitor Logs → card "Your own visits": **"Hide this device's address"** (the request's own IP) and a
+**Hide** button on every row; hidden addresses (`analytics_hidden`, IPv4 or IPv6 /64) are not recorded
+(`/api/analytics`, `isHiddenIp`) and their rows leave the log; nothing is deleted; "Show again" undoes it
+(`POST /api/admin/visitors`, `visitors.read`, audited). No IP in the repo. Docs: docs/ANALYTICS.md.
+Tests: typecheck, lint, i18n:check, unit 1683 pass, build, e2e `analytics.spec` 2 pass (hide via row → row gone; a
+guest hit from a hidden IP is not stored while another IP is; show again).
+**Owner after deploy:** on the PC and on the S24 FE (in the browser he uses for the site), open
+https://pdf-nova.com/admin/visitors and press "Hide this device's address"; press Hide on older rows he recognises.
+On mobile data the IPv4 is often shared and changes, so the phone is kept out by the browser flag set by opening
+/admin, not by the address. No data deleted (owner can still ask; back up the DB first).
+
 ## ▶ 2026-11-18: CI AUDIT FIX + NEXT.JS 16.4.6 — LIVE (`cf03603`, tag `deploy-20261118-113031`)
 
 GitHub mailed the owner: CI run #131 (docs commit `e9a0328`) failed at `npm audit --omit=dev --audit-level=high`.

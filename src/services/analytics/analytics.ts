@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { isLocale, type Locale } from '@/i18n/config';
 import { parsePlanId, PLAN_ORDER, type PlanId } from '@/lib/entitlements/plans';
+import { addressOf } from '@/services/api/rate-limit';
 
 /**
  * First-party, cookieless website analytics (docs/ANALYTICS.md). Collected from the release of this module on;
@@ -106,6 +107,7 @@ export function ensureAnalyticsSchema(db: DatabaseSync): void {
     CREATE INDEX IF NOT EXISTS visitor_log_day ON visitor_log(day, at);
     CREATE INDEX IF NOT EXISTS visitor_log_ip ON visitor_log(ip);
     CREATE INDEX IF NOT EXISTS visitor_log_country ON visitor_log(country, day);
+    CREATE TABLE IF NOT EXISTS analytics_hidden (address TEXT PRIMARY KEY, at INTEGER NOT NULL) WITHOUT ROWID;
   `);
   // Columns added after the first release; older rows keep the defaults. visitor_day.pricing = this visitor opened
   // the Pricing page that day.
@@ -280,6 +282,26 @@ export function parseHit(body: unknown, isTool: (slug: string) => boolean, ownHo
 /** Admin team accounts (owner rule 2026-10-17): their visits and runs are never recorded, on any device. */
 export const isAdminAccount = (db: DatabaseSync, userId: string | null) =>
   !!userId && !!db.prepare('SELECT 1 FROM admin_member WHERE user_id = ?').get(userId);
+
+/**
+ * The owner's own addresses (owner request 2026-11-18, admin → Visitor Logs → Hide): an IPv4 or an IPv6 /64
+ * (addressOf). Hits from them are not recorded and their past rows are left out of the visitor log.
+ */
+export const hiddenAddresses = (db: DatabaseSync) =>
+  (db.prepare('SELECT address FROM analytics_hidden ORDER BY at').all() as { address: string }[]).map(
+    (r) => r.address,
+  );
+
+export const isHiddenIp = (db: DatabaseSync, ip: string | null) =>
+  !!ip && !!db.prepare('SELECT 1 FROM analytics_hidden WHERE address = ?').get(addressOf(ip));
+
+/** Hides (or shows again) one address; returns false when nothing changed. */
+export function setHiddenAddress(db: DatabaseSync, address: string, hidden: boolean, now = Date.now()) {
+  const r = hidden
+    ? db.prepare('INSERT OR IGNORE INTO analytics_hidden (address, at) VALUES (?, ?)').run(address, now)
+    : db.prepare('DELETE FROM analytics_hidden WHERE address = ?').run(address);
+  return r.changes > 0;
+}
 
 /** Crawlers, previews and monitors; also requests that ask not to be tracked (GPC / Do Not Track). */
 export function skipRequest(headers: Headers): boolean {
@@ -732,6 +754,19 @@ export function visitorLog(db: DatabaseSync, f: LogFilter) {
   if (f.status) {
     where.push('l.status = ?');
     args.push(f.status);
+  }
+  const hidden = new Set(hiddenAddresses(db));
+  if (hidden.size) {
+    // Few distinct IPs (30-day log), so match them here: one address covers every IP of an IPv6 /64.
+    const ips = (
+      db.prepare('SELECT DISTINCT ip FROM visitor_log WHERE ip IS NOT NULL').all() as { ip: string }[]
+    )
+      .map((r) => r.ip)
+      .filter((ip) => hidden.has(addressOf(ip)));
+    if (ips.length) {
+      where.push(`(l.ip IS NULL OR l.ip NOT IN (${ips.map(() => '?').join(', ')}))`);
+      args.push(...ips);
+    }
   }
   const sql = where.join(' AND ');
   const order = {

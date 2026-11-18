@@ -403,6 +403,17 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     // No visitor activity matches these filters.
     empty: 'لا يوجد نشاط للزوار يطابق هذه المرشحات.',
     // Only the IP address Apache received the request from is used (never a header the browser can set).
+    hiddenTitle: 'زياراتك الخاصة',
+    hiddenIntro:
+      'العناوين المخفية لا تُسجَّل وتُستبعد صفوفها من هذا السجل؛ لا يُحذف شيء. عنوان IPv6 يُخفي كتلة /64 كاملة (خط منزلي أو هاتف). افتح هذه الصفحة مرة على كل جهاز من أجهزتك واضغط الزر: يتوقف هذا المتصفح أيضًا عن إرسال الزيارات.',
+    yourAddress: 'عنوان هذا الجهاز:',
+    hideMine: 'إخفاء عنوان هذا الجهاز',
+    hideIp: 'إخفاء',
+    hideIpConfirm:
+      'إخفاء {address} من سجل الزوار والتوقف عن تسجيله؟ يُخفى أيضًا الآخرون الذين يستخدمون هذا العنوان.',
+    hiddenList: 'العناوين المخفية:',
+    hiddenNone: 'لا شيء بعد.',
+    showAgain: 'إظهار من جديد',
     footer: 'يُستخدم فقط عنوان IP الذي استلم منه Apache الطلب (وليس أي ترويسة يمكن للمتصفح تعيينها).',
   },
 };

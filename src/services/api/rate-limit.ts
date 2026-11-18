@@ -65,8 +65,12 @@ export function clientIp(request: Pick<Request, 'headers'>): string | null {
 /** The client address the proxy reported; IPv6 as its /64 prefix, anything unparseable as "unknown". */
 export function clientAddress(request: Request): string {
   const ip = clientIp(request);
-  if (!ip) return 'unknown';
-  if (isIP(ip) === 4) return ip;
+  return ip ? addressOf(ip) : 'unknown';
+}
+
+/** An IP as one client: IPv4 itself, IPv6 its /64 prefix ("2001:db8:0:1::/64"), the block one line or phone gets. */
+export function addressOf(ip: string): string {
+  if (isIP(ip) !== 6) return ip;
   const [head, tail] = ip.toLowerCase().split('::');
   const left = head ? head.split(':') : [];
   const right = tail ? tail.split(':') : [];

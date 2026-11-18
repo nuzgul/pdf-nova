@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import Link from '@/i18n/Link';
 import { withBasePath } from '@/config/base-path';
 import { getTool } from '@/features/tools/registry';
@@ -6,10 +7,12 @@ import { getAdminText } from '@/features/admin/i18n';
 import { getLocalizedTools } from '@/i18n/dictionaries';
 import { localizePath } from '@/i18n/config';
 import { fmt } from '@/i18n/format';
+import { ActionButton } from '@/features/admin/AdminActions';
 import { Badge, Card, NoAccess, PageHeader, Pager, pageParam, Td } from '@/features/admin/ui';
 import { PLAN_ORDER } from '@/lib/entitlements/plans';
 import {
   LOG_RETENTION_DAYS,
+  hiddenAddresses,
   LOG_SORTS,
   logCountries,
   type LogFilter,
@@ -19,6 +22,7 @@ import {
   visitorLog,
 } from '@/services/analytics/analytics';
 import { cn } from '@/lib/utils/cn';
+import { addressOf, clientIp } from '@/services/api/rate-limit';
 
 const PAGE_SIZE = 50;
 const PATH = '/admin/visitors';
@@ -73,6 +77,9 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
   };
   const { rows, total } = visitorLog(admin.db, filter);
   const countries = logCountries(admin.db);
+  const hidden = hiddenAddresses(admin.db);
+  const myIp = clientIp({ headers: await headers() });
+  const myAddress = myIp ? addressOf(myIp) : null;
   // Current filters as query params (for the pager and the sortable headers).
   const params: Record<string, string | undefined> = {
     range: period.key,
@@ -116,6 +123,42 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title={text.title} intro={fmt(text.intro, { days: f.num(LOG_RETENTION_DAYS) })} />
+      <Card title={text.hiddenTitle} className="mb-4">
+        <p className="text-body-sm text-on-surface-variant">{text.hiddenIntro}</p>
+        {myAddress && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-body-sm">
+            <span>
+              {text.yourAddress}{' '}
+              <bdi dir="ltr" className="font-mono">
+                {myAddress}
+              </bdi>
+            </span>
+            {!hidden.includes(myAddress) && (
+              <ActionButton
+                endpoint="/api/admin/visitors"
+                body={{ action: 'hide' }}
+                label={text.hideMine}
+                tone="primary"
+              />
+            )}
+          </div>
+        )}
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-body-sm">
+          {text.hiddenList} {!hidden.length && text.hiddenNone}
+          {hidden.map((address) => (
+            <span key={address} className="inline-flex items-center gap-1">
+              <bdi dir="ltr" className="font-mono">
+                {address}
+              </bdi>
+              <ActionButton
+                endpoint="/api/admin/visitors"
+                body={{ action: 'show', address }}
+                label={text.showAgain}
+              />
+            </span>
+          ))}
+        </div>
+      </Card>
       <Card>
         <form
           className="mb-3 flex flex-wrap items-end gap-2"
@@ -242,7 +285,19 @@ export default async function VisitorLogs({ searchParams }: { searchParams: Prom
                       <bdi dir="ltr">{fmtTime(r.at)}</bdi>
                     </Td>
                     <Td className="font-mono text-label-md break-all">
-                      {r.ip ? <bdi dir="ltr">{r.ip}</bdi> : text.unknown}
+                      {r.ip ? (
+                        <span className="inline-flex flex-wrap items-center gap-1">
+                          <bdi dir="ltr">{r.ip}</bdi>
+                          <ActionButton
+                            endpoint="/api/admin/visitors"
+                            body={{ action: 'hide', ip: r.ip }}
+                            label={text.hideIp}
+                            confirm={fmt(text.hideIpConfirm, { address: addressOf(r.ip) })}
+                          />
+                        </span>
+                      ) : (
+                        text.unknown
+                      )}
                     </Td>
                     <Td className="whitespace-nowrap">{f.country(r.country)}</Td>
                     <Td className="whitespace-nowrap">

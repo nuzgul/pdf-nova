@@ -1,7 +1,7 @@
 import { dirname } from 'node:path';
 import { siteConfig } from '@/config/site';
 import { getTool } from '@/features/tools/registry';
-import { isAdminAccount, parseHit, recordHit, skipRequest } from '@/services/analytics/analytics';
+import { isAdminAccount, isHiddenIp, parseHit, recordHit, skipRequest } from '@/services/analytics/analytics';
 import { isDataCenterIp } from '@/services/analytics/datacenter';
 import { countryOf } from '@/services/analytics/geoip';
 import { readOptionalJson } from '@/services/api/body';
@@ -22,6 +22,7 @@ const noContent = () => new Response(null, { status: 204, headers: { 'Cache-Cont
  * Cookieless first-party analytics (services/analytics/analytics.ts, docs/ANALYTICS.md). Bots and requests with
  * Global Privacy Control / Do Not Track are dropped, and so are guests from data-center / crawler networks
  * (services/analytics/datacenter.ts: mail link scanners and previews that run JavaScript); nothing is recorded while accounts (the database) are off.
+ * Addresses the owner hid in admin → Visitor Logs are not recorded either.
  * The IP is the one Apache appended to X-Forwarded-For (clientIp), never a header the browser chose.
  */
 export const POST = apiRoute('analytics', async (request) => {
@@ -39,6 +40,7 @@ export const POST = apiRoute('analytics', async (request) => {
   const { subject, userId } = await resolveRequester(request);
   if (isAdminAccount(db, userId)) return noContent();
   const ip = clientIp(request);
+  if (isHiddenIp(db, ip)) return noContent();
   const status = getAuthStatus();
   const dataDir = status.configured ? dirname(status.settings.dbPath) : null;
   if (!userId && dataDir && (await isDataCenterIp(ip, dataDir))) return noContent();

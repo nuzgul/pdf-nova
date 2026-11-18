@@ -154,6 +154,7 @@ test('counts page views and finished tool runs, never file data; refuses foreign
 
 test('only admins open the dashboard; it shows member runs by plan, filters work, and it fits a phone', async ({
   page,
+  playwright,
 }) => {
   test.setTimeout(150_000);
   await page.goto(BASE + '/admin/analytics');
@@ -246,7 +247,7 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
   // Visitor logs: IP with its country, account, plan, page; filters, sorting.
   await page.getByRole('link', { name: 'Visitor Logs' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Visitor logs' })).toBeVisible();
-  const ipCell = page.getByRole('cell', { name: ip, exact: true });
+  const ipCell = page.getByRole('cell', { name: `${ip} Hide`, exact: true }); // the IP and its Hide button
   const logRow = page.getByRole('row').filter({ has: ipCell });
   await expect(logRow).toContainText('United States');
   await expect(logRow).toContainText(/Desktop|Mobile|Tablet/);
@@ -276,6 +277,43 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
     'aria-sort',
     'descending',
   );
+
+  // The owner hides his own addresses: the row leaves the log (nothing deleted), and hits from a hidden address
+  // are not recorded at all. "Show again" brings the rows back.
+  await page.goto(BASE + `/admin/visitors?ip=${ip}`);
+  await logRow.getByRole('button', { name: 'Hide' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click();
+  await expect(ipCell).toHaveCount(0);
+  const hiddenEntry = page
+    .locator('span')
+    .filter({ hasText: ip })
+    .filter({ has: page.getByRole('button') });
+  await expect(hiddenEntry.getByRole('button', { name: 'Show again' })).toBeVisible();
+  const home = `73.0.0.${1 + Math.floor(Math.random() * 254)}`; // Comcast (US), not a data center
+  const other = `73.0.1.${1 + Math.floor(Math.random() * 254)}`;
+  const origin = new URL(page.url()).origin;
+  const hide = (data: object) =>
+    page.request.post(BASE + '/api/admin/visitors', { data, headers: { origin } });
+  expect((await hide({ action: 'hide', ip: home })).status()).toBe(200);
+  // No session cookie (a guest), with a real browser's User-Agent.
+  const guest = await playwright.request.newContext({
+    userAgent: await page.evaluate(() => navigator.userAgent),
+  });
+  for (const from of [home, other]) {
+    const res = await guest.post(BASE + '/api/analytics', {
+      data: { kind: 'view', id: randomUUID(), path: '/' },
+      headers: { origin, 'x-forwarded-for': from },
+    });
+    expect(res.status()).toBe(204);
+  }
+  await guest.dispose();
+  const rowsFrom = (from: string) => count('SELECT COUNT(*) AS n FROM visitor_log WHERE ip = ?', from);
+  expect(rowsFrom(home)).toBe(0);
+  expect(rowsFrom(other)).toBe(1);
+  expect((await hide({ action: 'show', address: home })).status()).toBe(200);
+  await page.reload();
+  await hiddenEntry.getByRole('button', { name: 'Show again' }).click();
+  await expect(ipCell).toHaveCount(1);
 
   await page.setViewportSize({ width: 375, height: 812 });
   for (const path of ['/admin/analytics?range=7d', '/admin/visitors']) {

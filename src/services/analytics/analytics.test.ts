@@ -8,6 +8,9 @@ import {
   countryReport,
   dayOf,
   ensureAnalyticsSchema,
+  hiddenAddresses,
+  isHiddenIp,
+  setHiddenAddress,
   isAdminAccount,
   deviceOf,
   osOf,
@@ -559,6 +562,28 @@ describe('visitor log', () => {
     expect(ips({ sort: 'ip', desc: false })[0]).toBe('198.51.100.7');
     expect(visitorLog(db, { ...base, pageSize: 2, page: 3 }).rows).toHaveLength(1);
     expect(visitorLog(db, { ...base, from: '2026-10-18', to: '2026-10-18' }).total).toBe(0);
+  });
+
+  it("leaves the owner's hidden addresses out (IPv6 by /64) and shows them again", async () => {
+    const db = await setup();
+    recordHit(db, view('/'), guest('203.0.113.5', 'A'), T);
+    recordHit(db, view('/'), guest('203.0.113.50', 'A'), T + 1);
+    recordHit(db, view('/'), guest('2001:db8:0:1::5', 'A'), T + 2);
+    recordHit(db, view('/'), guest('2001:db8:0:2::5', 'A'), T + 3);
+    recordHit(db, run('merge-pdf'), member('u1', 'free'), T + 4); // the member fixture's IP
+    const ips = () => visitorLog(db, base).rows.map((r) => r.ip);
+    expect(setHiddenAddress(db, '203.0.113.5', true, 1)).toBe(true);
+    expect(setHiddenAddress(db, '203.0.113.5', true)).toBe(false);
+    setHiddenAddress(db, '2001:db8:0:1::/64', true, 2);
+    expect(hiddenAddresses(db)).toEqual(['203.0.113.5', '2001:db8:0:1::/64']);
+    expect(ips()).toEqual(['198.51.100.7', '2001:db8:0:2::5', '203.0.113.50']);
+    expect(visitorLog(db, base).total).toBe(3);
+    expect(isHiddenIp(db, '2001:db8:0:1:abcd::9')).toBe(true);
+    expect(isHiddenIp(db, '203.0.113.5')).toBe(true);
+    expect(isHiddenIp(db, '203.0.113.50')).toBe(false);
+    expect(isHiddenIp(db, null)).toBe(false);
+    expect(setHiddenAddress(db, '203.0.113.5', false)).toBe(true);
+    expect(ips()).toContain('203.0.113.5');
   });
 
   it('deletes IP rows after 30 days but keeps the anonymous statistics', async () => {

@@ -83,10 +83,19 @@ a person, even behind a cloud IP). Existing rows are not changed; the rule appli
   admin layout); from then on that browser sends no beacon at all, even signed out. So each device/browser is
   excluded after its first visit to /admin (owner's PC browsers and Galaxy S24 FE). Clearing site data, a private
   window, or a new browser removes the flag until /admin is opened there again.
+- **Hidden addresses** (owner request 2026-11-18, `analytics_hidden`): admin → Visitor Logs → "Your own visits"
+  hides an address — "Hide this device's address" (the request's own IP) or the Hide button on any row. An IPv4 is
+  hidden as itself, an IPv6 by its /64 (`addressOf`, one home line or phone). Beacons from a hidden address are
+  dropped (`isHiddenIp`, before anything is written) and its existing rows are left out of the log; nothing is
+  deleted, and "Show again" undoes it (`POST /api/admin/visitors`, `visitors.read`, audited). The log stores no
+  phone model (Chrome sends none), so a phone is recognised only by its address. A mobile-data IPv4 is usually
+  shared (CGNAT): hiding it hides strangers too, and the phone gets a new address later, so the browser flag above
+  is what keeps a phone out on mobile data.
 
 ## Tables (created / migrated at start-up by `ensureAnalyticsSchema`, same SQLite file as accounts)
 
 - `analytics_salt(day PK, salt)` — today's key only.
+- `analytics_hidden(address PK, at)` — the owner's hidden addresses (IPv4, or IPv6 `…::/64`).
 - `visitor_day(day, visitor, user_id, plan, views, pricing, country, sessions, last_at)` — PK (day, visitor). No IP.
 - `analytics_daily(day, dim, key, n)` — PK (day, dim, key): counters for `page` (views), `locale` (views), `source`
   (landings), `device` (new visitor-days).

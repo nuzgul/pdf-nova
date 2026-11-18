@@ -213,6 +213,18 @@ const adminAnalytics = {
     /** {id} is the start of an account id. */
     deletedAccount: 'deleted account ({id}…)',
     empty: 'No visitor activity matches these filters.',
+    hiddenTitle: 'Your own visits',
+    hiddenIntro:
+      'Hidden addresses are not recorded and their rows are left out of this log; nothing is deleted. An IPv6 address hides its whole /64 block (one home line or phone). Open this page once on each of your devices and press the button: that browser also stops sending visits.',
+    yourAddress: 'This device’s address:',
+    hideMine: 'Hide this device’s address',
+    hideIp: 'Hide',
+    /** {address} is an IP address or an IPv6 /64 block. */
+    hideIpConfirm:
+      'Hide {address} from the visitor log and stop recording it? Other people using this address are hidden too.',
+    hiddenList: 'Hidden addresses:',
+    hiddenNone: 'none yet.',
+    showAgain: 'Show again',
     footer:
       'Only the IP address Apache received the request from is used (never a header the browser can set).',
   },
