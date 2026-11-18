@@ -87,9 +87,18 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 - [x] https://pdf-nova.com/fr/blog/compare-two-pdfs (2026-11-17)
 - [x] https://pdf-nova.com/fr/blog/compress-pdf-without-losing-quality (2026-11-17)
 - [x] https://pdf-nova.com/fr/blog/convert-pdf-to-powerpoint (2026-11-17)
+- [x] https://pdf-nova.com/fr/blog/convert-pdf-to-word-keep-layout (2026-11-18)
+- [x] https://pdf-nova.com/fr/blog/convert-word-to-pdf (2026-11-18)
+- [x] https://pdf-nova.com/fr/blog/create-fillable-pdf-form (2026-11-18)
+- [x] https://pdf-nova.com/fr/blog/crop-pdf-margins (2026-11-18)
+- [x] https://pdf-nova.com/fr/blog/delete-pages-from-pdf (2026-11-18)
+- [x] https://pdf-nova.com/fr/blog/extract-images-from-pdf (2026-11-18)
+- [x] https://pdf-nova.com/fr/blog/fill-pdf-form-online (2026-11-18)
+- [x] https://pdf-nova.com/fr/blog/merge-pdf-files-in-order (2026-11-18)
 
 ## To do (in order)
 
+<!-- 2026-11-18 daily task: 8 confirmed ("Indexation demandée" dialog); ocr-scanned-pdf-searchable, pdf-to-excel-tables, pdf-to-jpg-images, pdf-vs-word-which-format showed "Indexation demandée" on the page but no dialog (unconfirmed, left unchecked); "Quota dépassé" on /fr/blog/photos-to-pdf. Sitemap: last read 15 nov. 2026, 588 discovered = 588 live → not resubmitted. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL") → wait. -->
 <!-- 2026-11-17 daily task: 10 requested; "Quota dépassé" on /fr/blog/convert-pdf-to-word-keep-layout (stays unchecked). Sitemap: last read 15 nov. 2026, 588 discovered = 588 live → not resubmitted. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL") → wait. -->
 <!-- 2026-11-16 10:10 UTC daily task: 11 requested; "Quota dépassé" on /fr/blog (stays unchecked). Sitemap: last read 15 nov. 2026, 588 discovered = 588 live → not resubmitted. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL", no referring sitemap shown yet) → wait. Overview showed 224 indexed pages. -->
 <!-- 2026-11-15 12:30 UTC daily task: 11 requested + /de/blog already indexed; "Quota dépassé" on /blog/why-cant-i-select-text-in-pdf (stays unchecked). -->
@@ -118,14 +127,6 @@ Guides:
 
 French guides (added 2026-11-15; English first, then French; es/de/it/ar guides wait until these are done):
 
-- [ ] https://pdf-nova.com/fr/blog/convert-pdf-to-word-keep-layout
-- [ ] https://pdf-nova.com/fr/blog/convert-word-to-pdf
-- [ ] https://pdf-nova.com/fr/blog/create-fillable-pdf-form
-- [ ] https://pdf-nova.com/fr/blog/crop-pdf-margins
-- [ ] https://pdf-nova.com/fr/blog/delete-pages-from-pdf
-- [ ] https://pdf-nova.com/fr/blog/extract-images-from-pdf
-- [ ] https://pdf-nova.com/fr/blog/fill-pdf-form-online
-- [ ] https://pdf-nova.com/fr/blog/merge-pdf-files-in-order
 - [ ] https://pdf-nova.com/fr/blog/ocr-scanned-pdf-searchable
 - [ ] https://pdf-nova.com/fr/blog/pdf-to-excel-tables
 - [ ] https://pdf-nova.com/fr/blog/pdf-to-jpg-images
