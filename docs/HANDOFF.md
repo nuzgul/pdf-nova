@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-18: CI AUDIT FIX + NEXT.JS 16.4.6 — PUSHED, NOT DEPLOYED
+## ▶ 2026-11-18: CI AUDIT FIX + NEXT.JS 16.4.6 — LIVE (`cf03603`, tag `deploy-20261118-113031`)
 
 GitHub mailed the owner: CI run #131 (docs commit `e9a0328`) failed at `npm audit --omit=dev --audit-level=high`.
 Causes: picomatch ReDoS GHSA-fc5q-39xc-vjpf (high, no fixed release; only via vitest, an optional peer of
@@ -15,7 +15,11 @@ cache` / `unstable_cache`, not used here). Owner: "Yes, fix both".
 Tests: typecheck, lint, knip (2 older exports), units 1682 passed, build; e2e desktop full run 218 passed, 26
 skipped, 5 failed in account/analytics; re-runs alone: all pass apart from one-off failures that move between tests
 (2FA code timing, analytics row, "database is locked" when the test writes the SQLite file the server holds).
-**Next**: deploy on the owner's OK (`bash scripts/deploy.sh next-16-4-6`), then confirm CI is green on GitHub.
+CI on GitHub: PR run #133 on `cf03603` green (5m23s). Deployed on the owner's "Yes, deploy"; rollback image
+`pdf-nova-app:before-next-16-4-6-20261118-113031`. Live: /api/health revision cf03603; /, /fr, /edit-pdf,
+/merge-pdf, /pricing, /blog, /sitemap.xml 200, /account 307 (sign-in); og:image PNG 200; e2e against the site
+`editor-scan` + `editor-notices` + `editor-layout` passed; `seo.spec` 5 fail there by design (it expects a local
+build: localhost origin, indexing off, server tools off), not a regression.
 
 ## ▶ 2026-11-17 (Paris): EDIT PDF FAQ + 6 EDITING GUIDES SAY SCANS CAN BE EDITED — LIVE (`31f7983`, tag `deploy-20261117-081128`)
 
