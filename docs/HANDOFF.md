@@ -1,6 +1,16 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-20: SCAN TO PDF IS A REAL DOCUMENT SCANNER — LIVE (`1955fd0`, tag `deploy-20261120-171530`)
+## ▶ 2026-11-20: SCAN TO PDF IS A REAL DOCUMENT SCANNER — LIVE (`38b205a`, tag `deploy-20261120-183650`)
+
+**Second deploy the same evening (owner: "Yes, add it"): pages are turned upright automatically.**
+`src/lib/scan/orientation.ts` reads the direction of the text on the flattened page; the worker suggests the turn,
+the page starts with it, Rotate and Re-scan automatically still work. Held-out photos, each page in its four
+turns (76 cases): sideways-or-upright right 76/76, exact turn 73/76; the misses are upside-down tables and a
+receipt left as they are (digits and capitals give no "which way is up"); no upright page was flipped; photos
+without a page are left alone. Tests: unit 1744 passed, scan e2e 10/10 on the build and 10/10 against
+https://pdf-nova.com (two new: an invoice lying sideways, a letter upside down). Rollback image
+`pdf-nova-app:before-scan-auto-rotate-20261120-183650`. The first deploy was `1955fd0`
+(tag `deploy-20261120-171530`); what follows describes it.
 
 Owner's master prompt (docs/history/owner-requests.md, 2026-11-20). `/scan-to-pdf` no longer borrows the Image to
 PDF workspace: a photo of a document is found, cropped, flattened (four-corner perspective), cleaned of shadow and
@@ -27,10 +37,9 @@ no-document photos rejected, paper level 255 with shadow spread 0 after cleaning
 Rollback image `pdf-nova-app:before-scan-engine-20261120-171530`, code and DB backups of the same stamp; a first
 deploy run stopped at the stale-file question and left a second set stamped `…-171405` (harmless).
 **Not done / for the owner:** try real phone photos (the corpus is generated: flat sheets, straight edges); a page
-lying sideways or upside down is not turned automatically (Rotate button); cream paper turns white under Auto;
+that is upside down and mostly digits or capitals can stay upside down (Rotate button); cream paper turns white under Auto;
 only Chromium was tested (desktop + Pixel 7 emulation), not Firefox, Safari or real phones; HEIC opens only where
-the browser decodes it. Next sensible step: text-direction detection (0° vs 90° by projection profiles), then
-real-photo fixes from the owner's own pictures.
+the browser decodes it. Next sensible step: real-photo fixes from the owner's own pictures.
 
 ## ▶ 2026-11-20: PREMIUM UI AUDIT + 7 UI BATCHES — LIVE (`bab815e`, tag `deploy-20261120-122558`)
 
