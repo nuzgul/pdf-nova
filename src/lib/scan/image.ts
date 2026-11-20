@@ -41,14 +41,37 @@ export function resizeArea(
   for (let y = 0; y < height; y++) {
     row.fill(0);
     let p = y * width * channels;
-    for (let x = 0; x < width; x++, p += channels) {
-      const o = cellX[x] * channels;
-      const w0 = firstX[x];
-      const w1 = sx - w0;
-      for (let c = 0; c < channels; c++) {
-        const v = data[p + c];
-        row[o + c] += v * w0;
-        if (w1 > 1e-7) row[o + channels + c] += v * w1;
+    if (channels === 4) {
+      // RGBA fast path (the common case), unrolled.
+      for (let x = 0; x < width; x++, p += 4) {
+        const o = cellX[x] * 4;
+        const w0 = firstX[x];
+        const r = data[p];
+        const g = data[p + 1];
+        const b = data[p + 2];
+        const al = data[p + 3];
+        row[o] += r * w0;
+        row[o + 1] += g * w0;
+        row[o + 2] += b * w0;
+        row[o + 3] += al * w0;
+        const w1 = sx - w0;
+        if (w1 > 1e-7) {
+          row[o + 4] += r * w1;
+          row[o + 5] += g * w1;
+          row[o + 6] += b * w1;
+          row[o + 7] += al * w1;
+        }
+      }
+    } else {
+      for (let x = 0; x < width; x++, p += channels) {
+        const o = cellX[x] * channels;
+        const w0 = firstX[x];
+        const w1 = sx - w0;
+        for (let c = 0; c < channels; c++) {
+          const v = data[p + c];
+          row[o + c] += v * w0;
+          if (w1 > 1e-7) row[o + channels + c] += v * w1;
+        }
       }
     }
     const a = y * sy;
@@ -128,18 +151,35 @@ export function boxBlur(buf: Float32Array, width: number, height: number, radius
   }
 }
 
-/** In-place max (dilate) or min (erode) filter over a (2r+1)² square, separable. */
+/**
+ * In-place max (dilate) or min (erode) filter over a (2r+1)² square, separable, O(1) per pixel
+ * (van Herk / Gil-Werman: running extremes within blocks of 2r+1, forwards and backwards).
+ */
 export function rankFilter(buf: Float32Array, width: number, height: number, r: number, mode: 'max' | 'min'): void {
-  const line = new Float32Array(Math.max(width, height));
-  const pick = mode === 'max' ? Math.max : Math.min;
+  if (r <= 0) return;
+  const k = 2 * r + 1;
+  const maxN = Math.max(width, height);
+  const padded = maxN + 2 * r;
+  const len = Math.ceil(padded / k) * k;
+  const line = new Float32Array(len);
+  const g = new Float32Array(len);
+  const h = new Float32Array(len);
+  const sign = mode === 'max' ? 1 : -1; // min = -max(-x)
   const run = (n: number, start: number, step: number) => {
-    for (let i = 0; i < n; i++) line[i] = buf[start + i * step];
+    // Pad with -Infinity so the window shrinks at the ends instead of seeing fake values.
+    line.fill(-Infinity);
+    for (let i = 0; i < n; i++) line[i + r] = sign * buf[start + i * step];
+    for (let b = 0; b < len; b += k) {
+      g[b] = line[b];
+      for (let i = b + 1; i < b + k; i++) g[i] = g[i - 1] > line[i] ? g[i - 1] : line[i];
+      h[b + k - 1] = line[b + k - 1];
+      for (let i = b + k - 2; i >= b; i--) h[i] = h[i + 1] > line[i] ? h[i + 1] : line[i];
+    }
+    // Window [i, i + 2r] in padded coordinates = [x - r, x + r] in the original line.
     for (let i = 0; i < n; i++) {
-      let v = line[i];
-      const lo = Math.max(0, i - r);
-      const hi = Math.min(n - 1, i + r);
-      for (let k = lo; k <= hi; k++) v = pick(v, line[k]);
-      buf[start + i * step] = v;
+      const a = h[i];
+      const c = g[i + 2 * r];
+      buf[start + i * step] = sign * (a > c ? a : c);
     }
   };
   for (let y = 0; y < height; y++) run(width, y * width, 1);

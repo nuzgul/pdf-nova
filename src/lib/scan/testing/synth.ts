@@ -348,7 +348,7 @@ function sigPath(x0: number, y0: number, w: number, h: number, rand: () => numbe
   return pts;
 }
 
-export type Background = 'wood' | 'lightDesk' | 'cloth' | 'wall';
+export type Background = 'wood' | 'lightDesk' | 'grayDesk' | 'cloth' | 'wall';
 
 export interface SceneSpec {
   name: string;
@@ -371,7 +371,7 @@ export interface SceneSpec {
   fill: number;
   offX?: number;
   offY?: number;
-  clutter?: Array<'pen' | 'paper' | 'mug'>;
+  clutter?: Array<'pen' | 'paper' | 'mug' | 'finger'>;
   light?: { gradient: number; shadow?: number; cornerShadow?: number; cast?: RGB; noise: number; blur: number; exposure?: number };
   seed: number;
 }
@@ -459,12 +459,17 @@ export function makeScene(spec: SceneSpec): SynthScene {
       if (spec.background === 'wood') {
         const t = X * ga + Y * gb;
         const v = -X * gb + Y * ga;
-        const g = Math.sin(t * 0.06 + 7 * n1(t / 300, v / 40)) * 0.5 + 0.5;
+        // Long streaks along t, gently wavy.
+        const g = Math.sin(v * 0.09 + 5 * n1(t / 260, v / 260)) * 0.5 + 0.5;
         const k = 0.72 + 0.28 * g + (n2(X / 6, Y / 6) - 0.5) * 0.08;
         col = [100 * k, 60 * k, 33 * k];
       } else if (spec.background === 'lightDesk') {
         const k = 1 + (n1(X / 400, Y / 400) - 0.5) * 0.05 + (n2(X / 4, Y / 4) - 0.5) * 0.02;
         col = [222 * k, 216 * k, 202 * k];
+      } else if (spec.background === 'grayDesk') {
+        // Neutral grey laminate: no colour difference from the paper, only brightness.
+        const k = 1 + (n1(X / 300, Y / 300) - 0.5) * 0.06 + (n2(X / 3, Y / 3) - 0.5) * 0.03;
+        col = [200 * k, 199 * k, 197 * k];
       } else if (spec.background === 'cloth') {
         const u = X * Math.cos(cloth) + Y * Math.sin(cloth);
         const v = -X * Math.sin(cloth) + Y * Math.cos(cloth);
@@ -545,6 +550,16 @@ export function makeScene(spec: SceneSpec): SynthScene {
       for (let x = 0; x < W; x++) {
         let d = Infinity;
         for (const e of edges) d = Math.min(d, (x + 0.5 - e.a.x) * e.nx + (y + 0.5 - e.a.y) * e.ny);
+        // Soft drop shadow: the page lies slightly above the desk, lit from the top-left.
+        if (d < 0.5) {
+          let ds = Infinity;
+          for (const e of edges) ds = Math.min(ds, (x + 0.5 - 5 * unit - e.a.x) * e.nx + (y + 0.5 - 7 * unit - e.a.y) * e.ny);
+          const k = 1 - 0.35 * Math.max(0, Math.min(1, (ds + 9 * unit) / (18 * unit)));
+          const p = (y * W + x) * 3;
+          rgb[p] *= k;
+          rgb[p + 1] *= k;
+          rgb[p + 2] *= k;
+        }
         const a = Math.max(0, Math.min(1, d + 0.5));
         if (a <= 0) continue;
         const w = photoToPage[6] * (x + 0.5) + photoToPage[7] * (y + 0.5) + 1;
@@ -566,6 +581,16 @@ export function makeScene(spec: SceneSpec): SynthScene {
         }
       }
     }
+  }
+
+  // Things lying on top of the page: a finger over one edge.
+  for (const item of spec.clutter ?? []) {
+    if (item !== 'finger') continue;
+    const a = quadPx[3];
+    const b = quadPx[2];
+    const cx = a.x + (b.x - a.x) * 0.4;
+    const cy = a.y + (b.y - a.y) * 0.4;
+    blendPoly(rect(cx, cy + 60 * unit, 110 * unit, 330 * unit, 0.25), [196, 146, 118]);
   }
 
   // Light: exposure, gradient, a soft hand-like shadow, a shadow over a corner, colour cast, then lens blur and noise.
@@ -659,7 +684,8 @@ export const SCENES: SceneSpec[] = [
   {
     name: 'clutter', width: Q, height: P, kind: 'letter', background: 'wood', rotZ: 84, tiltX: 10, tiltY: 6, focal: 0.62, fill: 1.0, offX: -0.05, clutter: ['pen', 'paper', 'mug'], seed: 7,
   },
-  { name: 'cloth-hand-shadow', width: P, height: Q, kind: 'letter', background: 'cloth', rotZ: -12, tiltX: 16, tiltY: -5, focal: 0.62, fill: 0.7, seed: 8, light: { gradient: 0.2, shadow: 0.45, noise: 3, blur: 1 } },
+  { name: 'cloth-hand-shadow', width: P, height: Q, kind: 'letter', background: 'cloth', rotZ: -12, tiltX: 16, tiltY: -5, focal: 0.62, fill: 0.7, seed: 8, clutter: ['finger'], light: { gradient: 0.2, shadow: 0.45, noise: 3, blur: 1 } },
+  { name: 'gray-desk', hard: true, width: P, height: Q, kind: 'letter', background: 'grayDesk', rotZ: -9, tiltX: 18, tiltY: 7, focal: 0.62, fill: 0.7, seed: 17, light: { gradient: 0.35, shadow: 0.3, noise: 4, blur: 1 } },
   { name: 'receipt', width: P, height: Q, kind: 'receipt', background: 'wood', rotZ: 6, tiltX: 10, tiltY: 0, focal: 0.62, fill: 0.82, seed: 9 },
   { name: 'certificate', width: Q, height: P, kind: 'certificate', background: 'wood', rotZ: -3, tiltX: 12, tiltY: 6, focal: 0.62, fill: 0.62, seed: 10 },
   { name: 'handwritten', width: P, height: Q, kind: 'handwritten', background: 'wood', rotZ: 3, tiltX: 8, tiltY: 3, focal: 0.62, fill: 0.76, seed: 11 },

@@ -3,6 +3,7 @@
 // Run `npm run icons` after referencing a new icon name.
 // Name → path map for server code (<Icon>, the tool index). Client components import from ./paths.
 
+import { ic_12mp } from './ic/12mp';
 import { ic_account_circle } from './ic/account_circle';
 import { ic_account_tree } from './ic/account_tree';
 import { ic_add } from './ic/add';
@@ -158,6 +159,7 @@ import { ic_pan_tool } from './ic/pan_tool';
 import { ic_pattern } from './ic/pattern';
 import { ic_pause } from './ic/pause';
 import { ic_person } from './ic/person';
+import { ic_photo_camera } from './ic/photo_camera';
 import { ic_photo_library } from './ic/photo_library';
 import { ic_photo_size_select_large } from './ic/photo_size_select_large';
 import { ic_picture_as_pdf } from './ic/picture_as_pdf';
@@ -166,6 +168,7 @@ import { ic_policy } from './ic/policy';
 import { ic_print } from './ic/print';
 import { ic_psychology } from './ic/psychology';
 import { ic_public } from './ic/public';
+import { ic_receipt } from './ic/receipt';
 import { ic_receipt_long } from './ic/receipt_long';
 import { ic_record_voice_over } from './ic/record_voice_over';
 import { ic_redo } from './ic/redo';
@@ -229,6 +232,7 @@ import { ic_zoom_in } from './ic/zoom_in';
 import { ic_zoom_out } from './ic/zoom_out';
 
 export const ICON_PATHS = {
+  "12mp": ic_12mp,
   "account_circle": ic_account_circle,
   "account_tree": ic_account_tree,
   "add": ic_add,
@@ -384,6 +388,7 @@ export const ICON_PATHS = {
   "pattern": ic_pattern,
   "pause": ic_pause,
   "person": ic_person,
+  "photo_camera": ic_photo_camera,
   "photo_library": ic_photo_library,
   "photo_size_select_large": ic_photo_size_select_large,
   "picture_as_pdf": ic_picture_as_pdf,
@@ -392,6 +397,7 @@ export const ICON_PATHS = {
   "print": ic_print,
   "psychology": ic_psychology,
   "public": ic_public,
+  "receipt": ic_receipt,
   "receipt_long": ic_receipt_long,
   "record_voice_over": ic_record_voice_over,
   "redo": ic_redo,

@@ -4,7 +4,7 @@ import { CONFIDENT, type DetectResult, type PageSettings, type Point, type Quad 
 
 /** Per-page scan state of the workspace, kept in a map keyed by the work-file id. */
 
-export type PageStatus = 'queued' | 'processing' | 'ready' | 'error';
+type PageStatus = 'queued' | 'processing' | 'ready' | 'error';
 
 export interface PhotoUrl {
   url: string;

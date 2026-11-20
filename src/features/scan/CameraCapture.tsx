@@ -5,7 +5,6 @@ import { ic_photo_camera, ic_stop } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { buttonClasses } from '@/components/ui/Button';
 import { ErrorNotice } from '@/features/workspace/Feedback';
-import { fmt } from '@/i18n/format';
 import { plural } from '@/i18n/intl';
 import type scanEn from '@/i18n/messages/en/workspaces/scan';
 
@@ -102,7 +101,8 @@ export function CameraCapture({
         if (cancelled) return media.getTracks().forEach((track) => track.stop());
         setStream(media);
       } catch (e) {
-        if (!cancelled) setError(e instanceof DOMException && e.name === 'NotAllowedError' ? 'denied' : 'unavailable');
+        if (!cancelled)
+          setError(e instanceof DOMException && e.name === 'NotAllowedError' ? 'denied' : 'unavailable');
       }
     })();
     return () => {
@@ -159,7 +159,10 @@ export function CameraCapture({
           className="mx-auto max-h-[65dvh] w-full bg-black object-contain"
         />
         {!live && !error && (
-          <p className="absolute inset-0 flex items-center justify-center text-label-md text-white" role="status">
+          <p
+            className="absolute inset-0 flex items-center justify-center text-label-md text-white"
+            role="status"
+          >
             {t.camera.starting}
           </p>
         )}
@@ -171,7 +174,7 @@ export function CameraCapture({
           type="button"
           disabled={!live || busy}
           onClick={() => void capture()}
-          className={buttonClasses({ size: 'lg', className: 'flex-1 sm:flex-none disabled:opacity-50' })}
+          className={buttonClasses({ size: 'lg', className: 'flex-1 disabled:opacity-50 sm:flex-none' })}
         >
           <SvgIcon d={ic_photo_camera} size={20} />
           {t.camera.capture}
@@ -189,5 +192,3 @@ export function CameraCapture({
     </div>
   );
 }
-
-export { fmt as _fmt };

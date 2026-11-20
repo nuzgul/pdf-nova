@@ -139,52 +139,6 @@ const imageToPdf: DeepPartial<WorkspaceMessages['image-to-pdf']> = {
     // Creating PDF…
     creating: 'جارٍ إنشاء PDF…',
   },
-  scan: {
-    // Capture and review
-    title: 'الالتقاط والمراجعة',
-    // Scan crop preview
-    previewAlt: 'معاينة اقتصاص المسح',
-    // Start your camera or import a photo. Pages stay on your device.
-    idle: 'شغّل الكاميرا أو استورد صورة. تبقى الصفحات على جهازك.',
-    // Start camera
-    start: 'تشغيل الكاميرا',
-    // Stop camera
-    stop: 'إيقاف الكاميرا',
-    // Import photo
-    importPhoto: 'استيراد صورة',
-    // Import scan photo
-    importLabel: 'استيراد صورة مسح ضوئي',
-    // Crop top
-    cropTop: 'اقتصاص الأعلى',
-    // Crop right
-    cropRight: 'اقتصاص اليمين',
-    // Crop bottom
-    cropBottom: 'اقتصاص الأسفل',
-    // Crop left
-    cropLeft: 'اقتصاص اليسار',
-    // Contrast
-    contrast: 'التباين',
-    // {label}: {value}
-    labelValue: '{label}: {value}',
-    // {value}%
-    percent: '{value}%',
-    // {value}×
-    times: '{value}×',
-    // Scan contrast
-    contrastLabel: 'تباين المسح',
-    // Grayscale scan
-    grayscale: 'مسح بتدرج رمادي',
-    // Add scanned page
-    capture: 'إضافة الصفحة الممسوحة',
-    // Manual edge crop and contrast. Perspective correction is not applied. Rotate and reorder captured pages below.
-    note: 'اقتصاص يدوي للحواف وضبط للتباين. لا يتم تطبيق تصحيح المنظور. دوّر الصفحات الملتقطة وأعد ترتيبها أدناه.',
-    // Camera access is unavailable. Allow camera access or import a photo below.
-    cameraUnavailable: 'الوصول إلى الكاميرا غير متاح. اسمح بالوصول إلى الكاميرا أو استورد صورة أدناه.',
-    // The page could not be captured. Try another image.
-    captureFailed: 'تعذّر التقاط الصفحة. جرّب صورة أخرى.',
-    // This photo could not be decoded. Choose a JPG or PNG.
-    photoUnreadable: 'تعذّر فك ترميز هذه الصورة. اختر ملف JPG أو PNG.',
-  },
 };
 
 export default imageToPdf;

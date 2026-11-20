@@ -1,6 +1,5 @@
 'use client';
 
-import { ScanCapture } from './ScanCapture';
 import { commitActiveDocument } from '@/lib/files/document-session';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -149,11 +148,6 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
   return (
     <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {slug === 'scan-to-pdf' && (
-          <div className="lg:col-span-12">
-            <ScanCapture onCapture={add} />
-          </div>
-        )}
         <div className="flex flex-col gap-3 lg:col-span-3">
           <StudioPanel
             title={t.images.title}

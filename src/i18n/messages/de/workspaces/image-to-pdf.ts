@@ -123,53 +123,6 @@ const imageToPdf: DeepPartial<WorkspaceMessages['image-to-pdf']> = {
     // Creating PDF…
     creating: 'PDF wird erstellt …',
   },
-  scan: {
-    // Capture and review
-    title: 'Aufnehmen und prüfen',
-    // Scan crop preview
-    previewAlt: 'Vorschau des Scan-Zuschnitts',
-    // Start your camera or import a photo. Pages stay on your device.
-    idle: 'Starten Sie Ihre Kamera oder importieren Sie ein Foto. Die Seiten bleiben auf Ihrem Gerät.',
-    // Start camera
-    start: 'Kamera starten',
-    // Stop camera
-    stop: 'Kamera stoppen',
-    // Import photo
-    importPhoto: 'Foto importieren',
-    // Import scan photo
-    importLabel: 'Scan-Foto importieren',
-    // Crop top
-    cropTop: 'Oben zuschneiden',
-    // Crop right
-    cropRight: 'Rechts zuschneiden',
-    // Crop bottom
-    cropBottom: 'Unten zuschneiden',
-    // Crop left
-    cropLeft: 'Links zuschneiden',
-    // Contrast
-    contrast: 'Kontrast',
-    // {label}: {value}
-    labelValue: '{label}: {value}',
-    // {value}%
-    percent: '{value} %',
-    // {value}×
-    times: '{value}×',
-    // Scan contrast
-    contrastLabel: 'Scan-Kontrast',
-    // Grayscale scan
-    grayscale: 'Scan in Graustufen',
-    // Add scanned page
-    capture: 'Gescannte Seite hinzufügen',
-    // Manual edge crop and contrast. Perspective correction is not applied. Rotate and reorder captured pages below.
-    note: 'Manueller Randzuschnitt und Kontrast. Eine Perspektivkorrektur wird nicht angewendet. Drehen und ordnen Sie die aufgenommenen Seiten unten neu an.',
-    // Camera access is unavailable. Allow camera access or import a photo below.
-    cameraUnavailable:
-      'Der Kamerazugriff ist nicht verfügbar. Erlauben Sie den Kamerazugriff oder importieren Sie unten ein Foto.',
-    // The page could not be captured. Try another image.
-    captureFailed: 'Die Seite konnte nicht aufgenommen werden. Versuchen Sie ein anderes Bild.',
-    // This photo could not be decoded. Choose a JPG or PNG.
-    photoUnreadable: 'Dieses Foto konnte nicht dekodiert werden. Wählen Sie ein JPG oder PNG.',
-  },
 };
 
 export default imageToPdf;

@@ -174,7 +174,9 @@ export function useScanPages(files: WorkFile[], onDiscard: (ids: string[]) => vo
       }
     } finally {
       pumping.current = false;
-      const busy = Object.values(store.current).some((p) => p.status === 'queued' || p.status === 'processing');
+      const busy = Object.values(store.current).some(
+        (p) => p.status === 'queued' || p.status === 'processing',
+      );
       if (alive.current && !busy) setBatch({ done: 0, total: 0 });
     }
   }, [process]);
@@ -250,7 +252,10 @@ export function useScanPages(files: WorkFile[], onDiscard: (ids: string[]) => vo
     [commit, scheduleRender],
   );
 
-  const setFilter = useCallback((id: string, filter: PageSettings['filter']) => change(id, { filter }), [change]);
+  const setFilter = useCallback(
+    (id: string, filter: PageSettings['filter']) => change(id, { filter }),
+    [change],
+  );
   const setAdjust = useCallback(
     (id: string, patch: Partial<Adjustments>) => {
       const page = store.current[id];
@@ -276,7 +281,12 @@ export function useScanPages(files: WorkFile[], onDiscard: (ids: string[]) => vo
     (id: string) => {
       const page = store.current[id];
       if (page?.detection)
-        change(id, { quad: page.detection.quad, filter: 'auto', adjust: DEFAULT_ADJUSTMENTS }, { reviewed: false }, 0);
+        change(
+          id,
+          { quad: page.detection.quad, filter: 'auto', adjust: DEFAULT_ADJUSTMENTS },
+          { reviewed: false },
+          0,
+        );
     },
     [change],
   );

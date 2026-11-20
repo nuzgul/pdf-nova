@@ -123,53 +123,6 @@ const imageToPdf: DeepPartial<WorkspaceMessages['image-to-pdf']> = {
     // Creating PDF…
     creating: 'Création du PDF…',
   },
-  scan: {
-    // Capture and review
-    title: 'Capture et vérification',
-    // Scan crop preview
-    previewAlt: 'Aperçu du rognage du scan',
-    // Start your camera or import a photo. Pages stay on your device.
-    idle: 'Démarrez votre caméra ou importez une photo. Les pages restent sur votre appareil.',
-    // Start camera
-    start: 'Démarrer la caméra',
-    // Stop camera
-    stop: 'Arrêter la caméra',
-    // Import photo
-    importPhoto: 'Importer une photo',
-    // Import scan photo
-    importLabel: 'Importer une photo de scan',
-    // Crop top
-    cropTop: 'Rogner en haut',
-    // Crop right
-    cropRight: 'Rogner à droite',
-    // Crop bottom
-    cropBottom: 'Rogner en bas',
-    // Crop left
-    cropLeft: 'Rogner à gauche',
-    // Contrast
-    contrast: 'Contraste',
-    // {label}: {value}
-    labelValue: '{label} : {value}',
-    // {value}%
-    percent: '{value} %',
-    // {value}×
-    times: '{value}×',
-    // Scan contrast
-    contrastLabel: 'Contraste du scan',
-    // Grayscale scan
-    grayscale: 'Scan en niveaux de gris',
-    // Add scanned page
-    capture: 'Ajouter la page numérisée',
-    // Manual edge crop and contrast. Perspective correction is not applied. Rotate and reorder captured pages below.
-    note: 'Rognage manuel des bords et contraste. La correction de perspective n’est pas appliquée. Faites pivoter et réorganisez les pages capturées ci-dessous.',
-    // Camera access is unavailable. Allow camera access or import a photo below.
-    cameraUnavailable:
-      'L’accès à la caméra n’est pas disponible. Autorisez l’accès à la caméra ou importez une photo ci-dessous.',
-    // The page could not be captured. Try another image.
-    captureFailed: 'La page n’a pas pu être capturée. Essayez une autre image.',
-    // This photo could not be decoded. Choose a JPG or PNG.
-    photoUnreadable: 'Cette photo n’a pas pu être décodée. Choisissez un JPG ou un PNG.',
-  },
 };
 
 export default imageToPdf;
