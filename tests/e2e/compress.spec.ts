@@ -2,6 +2,13 @@ import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 import { expect, test, type Page } from '@playwright/test';
 
+/**
+ * The size breakdown waits for the PDF worker. Its first run after the server starts also loads the worker and its
+ * libraries: measured 6.2 s on an idle PC and 14.5 s under load (later runs 1.5-4.5 s), so Playwright's default
+ * 5 s expect timeout failed about 1 run in 5. A slow first load is not what these tests check.
+ */
+const ANALYSIS_TIMEOUT = 30_000;
+
 /** A one-page PDF holding a large, noisy JPEG (hard to compress, realistic photo-like size). */
 async function photoPdf(page: Page) {
   // Make a large, noisy JPEG in the browser (hard to compress, realistic photo-like size).
@@ -36,7 +43,7 @@ test('Compress PDF shrinks an image-heavy PDF locally', async ({ page }) => {
     .locator('input[type="file"]')
     .first()
     .setInputFiles({ name: 'photo.pdf', mimeType: 'application/pdf', buffer: input });
-  await expect(tool.getByText(/1 image across 1 page/)).toBeVisible();
+  await expect(tool.getByText(/1 image across 1 page/)).toBeVisible({ timeout: ANALYSIS_TIMEOUT });
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     tool.getByRole('button', { name: 'Compress PDF', exact: true }).click(),
@@ -56,7 +63,7 @@ test('keyboard Run: focus lands on the result title, not the page', async ({ pag
     .locator('input[type="file"]')
     .first()
     .setInputFiles({ name: 'photo.pdf', mimeType: 'application/pdf', buffer: input });
-  await expect(tool.getByText(/1 image across 1 page/)).toBeVisible();
+  await expect(tool.getByText(/1 image across 1 page/)).toBeVisible({ timeout: ANALYSIS_TIMEOUT });
   await tool.getByRole('button', { name: 'Compress PDF', exact: true }).focus();
   await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
   await expect(tool.getByText(/^\d+% smaller$/)).toBeVisible();

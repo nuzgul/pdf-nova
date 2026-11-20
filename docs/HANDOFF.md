@@ -38,7 +38,8 @@ under load (5/5 alone). Rollback image `pdf-nova-app:before-high-fixes-20261120-
 Live check (read-only, analytics blocked): /api/health revision 467317c; 375 px drawer locks the page, Back closes
 it and stays; 1440 finder and quick-open close on Back and stay; Esc still closes; /scan-to-pdf 200; home scan card.
 **Pending:** real phone for rows 03 (finger on handles) and 04 (Android Back gesture); Safari/Firefox; the Compress
-e2e test waits only 5 s for "Analysing…" (pre-existing flake, worth its own small fix).
+e2e test waited only 5 s for "Analysing…": FIXED 2026-11-21 (test-only, 30 s limit from measured cold
+first analysis 6-14.5 s; 20/20 passed). Possible product speed-up: first "Analysing…" takes ~6 s on a first visit.
 
 ## ▶ 2026-11-20: SCAN TO PDF IS A REAL DOCUMENT SCANNER — LIVE (`38b205a`, tag `deploy-20261120-183650`)
 

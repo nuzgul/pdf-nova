@@ -83,3 +83,11 @@ regression on the merged code green (e2e 83 passed). Rollback image `pdf-nova-ap
 Live check on pdf-nova.com (read-only, analytics/ads blocked): drawer at 375 px locks the page and Back closes it on
 the same URL; finder and quick-open at 1440 px close on Back on the same URL; Esc still closes; /scan-to-pdf 200.
 Pending: real phone (rows 03, 04), Safari/Firefox, screen reader; Compress e2e 5 s "Analysing…" wait (pre-existing flake).
+
+### Compress e2e flake fixed (2026-11-21, test-only)
+Measured on the production build (fresh browser per pick): the size breakdown ("1 image across 1 page") took 6.2 s on
+the first pick after the server started and 1.5-2.1 s after; under load 14.5 s first, then 1.5-4.5 s. Playwright's
+default 5 s expect timeout therefore failed the cold first analysis (1/5 on the live code, 2/10 on the merge).
+`tests/e2e/compress.spec.ts` now waits up to 30 s for that text (`ANALYSIS_TIMEOUT`, reason in the file); nothing
+else changed. Result: both Compress tests 20/20 passed (`--repeat-each=10 --workers=2`, PC at ~94 % CPU from other
+work), lint clean. Product note, not fixed: a first-time visitor can see "Analysing…" for ~6 s while the PDF worker loads.
