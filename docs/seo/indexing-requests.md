@@ -95,9 +95,21 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 - [x] https://pdf-nova.com/fr/blog/extract-images-from-pdf (2026-11-18)
 - [x] https://pdf-nova.com/fr/blog/fill-pdf-form-online (2026-11-18)
 - [x] https://pdf-nova.com/fr/blog/merge-pdf-files-in-order (2026-11-18)
+- [x] https://pdf-nova.com/fr/blog/ocr-scanned-pdf-searchable (2026-11-20)
+- [x] https://pdf-nova.com/fr/blog/pdf-to-excel-tables (2026-11-20, page shows "Indexation demandée"; dialog not captured, 2nd day)
+- [x] https://pdf-nova.com/fr/blog/pdf-to-jpg-images (2026-11-20, page shows "Indexation demandée"; dialog not captured, 2nd day)
+- [x] https://pdf-nova.com/fr/blog/pdf-vs-word-which-format (2026-11-20)
+- [x] https://pdf-nova.com/fr/blog/photos-to-pdf (2026-11-20)
+- [x] https://pdf-nova.com/fr/blog/protect-pdf-with-password (2026-11-20)
+- [x] https://pdf-nova.com/fr/blog/rearrange-pdf-pages (2026-11-20)
+- [x] https://pdf-nova.com/fr/blog/redact-pdf-permanently (2026-11-20)
+- [x] https://pdf-nova.com/fr/blog/reduce-pdf-size-for-email (2026-11-20)
+- [x] https://pdf-nova.com/fr/blog/remove-blank-pages-from-scanned-pdf (2026-11-20)
+- [x] https://pdf-nova.com/fr/blog/remove-pdf-metadata (2026-11-20)
 
 ## To do (in order)
 
+<!-- 2026-11-20 daily task: 9 confirmed ("Indexation demandée" dialog); pdf-to-excel-tables and pdf-to-jpg-images again showed "Indexation demandée" on the page with no dialog captured (the dialog shows up late: find/screenshots lagged on other URLs too) → ticked so they are not retried daily; one "Petit problème" on pdf-to-excel-tables, retried. "Quota dépassé" on /fr/blog/repair-damaged-pdf (stays unchecked). Sitemap: last read 15 nov. 2026 (>3 days), 588 discovered = 588 live → resubmitted, "Sitemap envoyé", read 20 nov. 2026, 588. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL") → wait. Overview showed 218 indexed pages. -->
 <!-- 2026-11-18 daily task: 8 confirmed ("Indexation demandée" dialog); ocr-scanned-pdf-searchable, pdf-to-excel-tables, pdf-to-jpg-images, pdf-vs-word-which-format showed "Indexation demandée" on the page but no dialog (unconfirmed, left unchecked); "Quota dépassé" on /fr/blog/photos-to-pdf. Sitemap: last read 15 nov. 2026, 588 discovered = 588 live → not resubmitted. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL") → wait. -->
 <!-- 2026-11-17 daily task: 10 requested; "Quota dépassé" on /fr/blog/convert-pdf-to-word-keep-layout (stays unchecked). Sitemap: last read 15 nov. 2026, 588 discovered = 588 live → not resubmitted. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL") → wait. -->
 <!-- 2026-11-16 10:10 UTC daily task: 11 requested; "Quota dépassé" on /fr/blog (stays unchecked). Sitemap: last read 15 nov. 2026, 588 discovered = 588 live → not resubmitted. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL", no referring sitemap shown yet) → wait. Overview showed 224 indexed pages. -->
@@ -127,17 +139,6 @@ Guides:
 
 French guides (added 2026-11-15; English first, then French; es/de/it/ar guides wait until these are done):
 
-- [ ] https://pdf-nova.com/fr/blog/ocr-scanned-pdf-searchable
-- [ ] https://pdf-nova.com/fr/blog/pdf-to-excel-tables
-- [ ] https://pdf-nova.com/fr/blog/pdf-to-jpg-images
-- [ ] https://pdf-nova.com/fr/blog/pdf-vs-word-which-format
-- [ ] https://pdf-nova.com/fr/blog/photos-to-pdf
-- [ ] https://pdf-nova.com/fr/blog/protect-pdf-with-password
-- [ ] https://pdf-nova.com/fr/blog/rearrange-pdf-pages
-- [ ] https://pdf-nova.com/fr/blog/redact-pdf-permanently
-- [ ] https://pdf-nova.com/fr/blog/reduce-pdf-size-for-email
-- [ ] https://pdf-nova.com/fr/blog/remove-blank-pages-from-scanned-pdf
-- [ ] https://pdf-nova.com/fr/blog/remove-pdf-metadata
 - [ ] https://pdf-nova.com/fr/blog/repair-damaged-pdf
 - [ ] https://pdf-nova.com/fr/blog/rotate-pdf-pages
 - [ ] https://pdf-nova.com/fr/blog/scan-documents-to-pdf-with-phone
