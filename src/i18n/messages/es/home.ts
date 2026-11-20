@@ -30,8 +30,6 @@ const home: DeepPartial<Messages['home']> = {
   // All {count} tools
   marquee: 'Las {count} herramientas',
   pauseMotion: 'Pausar la animación',
-  // Document Engine
-  brandTagline: 'Motor documental',
   catalog: {
     // Architectural dock // document tools
     eyebrow: 'Muelle arquitectónico // herramientas de documentos',
@@ -199,41 +197,6 @@ const home: DeepPartial<Messages['home']> = {
     privacyValue: 'Su dispositivo',
     // Local processing for core tools
     privacyNote: 'Procesamiento local en las herramientas principales',
-  },
-  footer: {
-    // A focused document workspace. Core PDF tools run locally, with clear availability for provider-dependent features.
-    about:
-      'Un espacio de trabajo documental centrado en lo esencial. Las herramientas PDF principales se ejecutan en local, con una disponibilidad clara para las funciones que dependen de un proveedor.',
-    // Read our privacy policy
-    privacyLink: 'Lea nuestra política de privacidad',
-    columns: {
-      // Editing & composing
-      editing: 'Edición y composición',
-      // Convert & organize
-      convert: 'Convertir y organizar',
-      // Sign & protect
-      sign: 'Firmar y proteger',
-      // Workspace
-      workspace: 'Espacio de trabajo',
-    },
-    links: {
-      // Add Header & Footer
-      addHeaderFooter: 'Añadir encabezado y pie de página',
-      // Form Builder
-      formBuilder: 'Creador de formularios',
-      // All tools
-      allTools: 'Todas las herramientas',
-      // Dashboard
-      dashboard: 'Panel',
-      // Files
-      files: 'Archivos',
-      // Pricing
-      pricing: 'Precios',
-    },
-    // © {year} {brand}. All rights reserved.
-    rights: '© {year} {brand}. Todos los derechos reservados.',
-    // Built for focused document work
-    tagline: 'Creado para trabajar con documentos sin distracciones',
   },
 };
 

@@ -113,12 +113,14 @@ const nav: DeepPartial<Messages['nav']> = {
     // Support
     support: 'Soporte',
     columns: {
+      // Editing & composing
+      editing: 'Edición y composición',
+      // Convert & organize
+      convert: 'Convertir y organizar',
+      // Sign & protect
+      sign: 'Firmar y proteger',
       // Workspace
       workspace: 'Espacio de trabajo',
-      // Productivity
-      productivity: 'Productividad',
-      // Security & Legal
-      securityLegal: 'Seguridad y legal',
     },
   },
 };

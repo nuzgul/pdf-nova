@@ -26,8 +26,6 @@ const home = {
   marquee: 'All {count} tools',
   /** Toggle on the moving tool strip and the promo video (pressed = stopped). */
   pauseMotion: 'Pause animation',
-  /** Small text under the logo in the homepage footer brand. */
-  brandTagline: 'Document Engine',
   catalog: {
     eyebrow: 'Architectural dock // document tools',
     title: 'Precision Instruments Catalog',
@@ -122,30 +120,6 @@ const home = {
     privacyLabel: '04 // Privacy',
     privacyValue: 'Your device',
     privacyNote: 'Local processing for core tools',
-  },
-  footer: {
-    about:
-      'A focused document workspace. Core PDF tools run locally, with clear availability for provider-dependent features.',
-    privacyLink: 'Read our privacy policy',
-    /** Column headings. Link labels are the translated tool/page names. */
-    columns: {
-      editing: 'Editing & composing',
-      convert: 'Convert & organize',
-      sign: 'Sign & protect',
-      workspace: 'Workspace',
-    },
-    /** Labels for links that are not tool names. */
-    links: {
-      addHeaderFooter: 'Add Header & Footer',
-      formBuilder: 'Form Builder',
-      allTools: 'All tools',
-      dashboard: 'Dashboard',
-      files: 'Files',
-      pricing: 'Pricing',
-    },
-    /** {year}, {brand} filled in. */
-    rights: '© {year} {brand}. All rights reserved.',
-    tagline: 'Built for focused document work',
   },
 };
 

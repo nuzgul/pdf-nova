@@ -15,10 +15,12 @@ calmer hero (32 px gaps, halo behind the copy, one points row); pause toggles on
 (new `home.pauseMotion` in 6 locales), decorative loops run once; same logo size in both headers.
 Tests: typecheck, lint, unit 1683 passed / 10 skipped, build, e2e 38 passed (home-design, home-marquee, responsive,
 theme, seo, i18n, editor-layout, document-session), `i18n:check` 0 missing (needs `--testTimeout=120000` here).
-**Owner decisions open:** merge the two footers (choose the link columns); approve the pause label wording; keep
-or drop the intro sentence on tool pages (re-adds text removed on 2026-10-16) and the single points row on home.
+Owner then: "do whatever u think is best options and recommanded" → one `SiteFooter` on every page (home
+included) with the union of both link sets in 4 columns (titles now `nav.footer.columns`; `home.footer` and
+`home.brandTagline` removed); kept the tool intro sentence, the "Pause animation" wording and the single hero
+points row. Arabic RTL checked in renders (home + Edit PDF, 375/1440).
 **Next:** merge this branch into `claude/inspiring-galileo-9g9wm8` and deploy only on the owner's OK; not checked
-yet: Arabic RTL, a real phone, Safari/Firefox.
+yet: a real phone, Safari/Firefox.
 
 ## ▶ 2026-11-18: OWNER CAN HIDE HIS OWN ADDRESSES FROM VISITOR LOGS — LIVE (`4f8db77`, tag `deploy-20261118-124829`)
 

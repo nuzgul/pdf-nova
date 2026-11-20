@@ -31,8 +31,6 @@ const home: DeepPartial<Messages['home']> = {
   // All {count} tools
   marquee: 'جميع الأدوات ({count})',
   pauseMotion: 'إيقاف الحركة مؤقتًا',
-  // Document Engine
-  brandTagline: 'محرك المستندات',
   catalog: {
     // Architectural dock // document tools
     eyebrow: 'الرصيف المعماري // أدوات المستندات',
@@ -199,41 +197,6 @@ const home: DeepPartial<Messages['home']> = {
     privacyValue: 'جهازك',
     // Local processing for core tools
     privacyNote: 'معالجة محلية للأدوات الأساسية',
-  },
-  footer: {
-    // A focused document workspace. Core PDF tools run locally, with clear availability for provider-dependent features.
-    about:
-      'مساحة عمل مركّزة للمستندات. تعمل أدوات PDF الأساسية محليًا، مع بيان واضح لتوفر الميزات التي تعتمد على مزوّد.',
-    // Read our privacy policy
-    privacyLink: 'اقرأ سياسة الخصوصية',
-    columns: {
-      // Editing & composing
-      editing: 'التحرير والإنشاء',
-      // Convert & organize
-      convert: 'التحويل والتنظيم',
-      // Sign & protect
-      sign: 'التوقيع والحماية',
-      // Workspace
-      workspace: 'مساحة العمل',
-    },
-    links: {
-      // Add Header & Footer
-      addHeaderFooter: 'إضافة رأس وتذييل',
-      // Form Builder
-      formBuilder: 'منشئ النماذج',
-      // All tools
-      allTools: 'جميع الأدوات',
-      // Dashboard
-      dashboard: 'لوحة التحكم',
-      // Files
-      files: 'الملفات',
-      // Pricing
-      pricing: 'الأسعار',
-    },
-    // © {year} {brand}. All rights reserved.
-    rights: '© {year} {brand}. جميع الحقوق محفوظة.',
-    // Built for focused document work
-    tagline: 'مصمّم للعمل المركّز على المستندات',
   },
 };
 

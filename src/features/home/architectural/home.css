@@ -19,8 +19,7 @@
 .nova-home h3,
 .nova-home h4,
 .nova-home button,
-.nh-button,
-.nh-brand {
+.nh-button {
   font-family: var(--font-heading), sans-serif;
 }
 .nova-home h1,
@@ -168,23 +167,7 @@
 .nh-button:hover {
   background: #a3000a;
 }
-.nh-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  flex-shrink: 0;
-  font-weight: 600;
-  font-size: 16px;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
-.nh-brand small {
-  display: block;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  margin-top: 3px;
-}
+
 .nh-pricing {
   position: relative;
 }
@@ -223,13 +206,7 @@
   inset-inline-start: -200px;
   opacity: 0.12;
 }
-.nh-footer-bottom i {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: var(--color-primary-container);
-  border-radius: 50%;
-}
+
 .nova-home h1 {
   font-size: 56px;
   line-height: 1.08;
@@ -609,74 +586,7 @@
   font-size: 12px;
   color: var(--color-on-surface-variant);
 }
-.nh-footer {
-  /* Same surface as SiteFooter on every other page. */
-  background: var(--color-surface-container-low);
-  padding: 32px 0 22px;
-}
-.nh-footer-grid {
-  display: grid;
-  grid-template-columns: 1.2fr repeat(4, 1fr);
-  gap: 32px;
-}
-.nh-footer-grid nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.nova-home .nh-footer h2 {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 11px;
-  margin-bottom: 8px;
-}
-.nh-footer-grid p,
-.nh-footer-grid a:not(.nh-brand) {
-  font-size: 12px;
-  color: var(--color-on-surface-variant);
-  line-height: 1.8;
-}
-/* Stacked links: a 24 px tall target each (WCAG 2.5.8). */
-.nh-footer-grid a:not(.nh-brand) {
-  display: inline-block;
-  line-height: 24px;
-}
-.nh-footer-grid p {
-  margin: 14px 0;
-}
-.nh-footer-legal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-}
-.nh-footer-legal a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-}
-.nh-footer-legal a:hover {
-  color: var(--color-on-surface);
-}
-.nh-footer-bottom {
-  border-top: 1px solid color-mix(in srgb, var(--color-outline-variant) 31%, transparent);
-  margin-top: 30px;
-  padding-top: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
-  color: var(--color-on-surface-variant);
-}
-.nh-footer-credit {
-  margin-top: 12px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--color-on-surface-variant);
-}
-.nh-footer-credit a {
-  color: var(--color-on-surface);
-}
+
 @media (min-width: 1100px) {
   .nh-catalog[data-home-filter='featured'] [data-catalog-group='organize'] {
     display: none;
@@ -696,9 +606,7 @@
   .nh-container {
     width: calc(100% - 40px);
   }
-  .nh-brand {
-    font-size: 14px;
-  }
+
   .nh-hero-compass {
     inset-inline-end: -320px;
     top: -10px;
@@ -721,15 +629,7 @@
   .nh-metrics {
     grid-template-columns: 1fr 1fr;
   }
-  .nh-footer-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .nh-footer-grid > div {
-    grid-column: span 2;
-  }
-  .nh-footer-grid p {
-    max-width: 400px;
-  }
+
   .nh-group-title > span {
     display: none;
   }
@@ -767,9 +667,6 @@
   .nh-metrics strong {
     font-size: 23px;
   }
-  .nh-footer-grid {
-    gap: 24px;
-  }
 }
 
 .nh-catalog[data-home-filter='featured'] [data-catalog-group='organize'] {
@@ -779,8 +676,4 @@
 /* Dark theme: a lighter rim separates the card from the obsidian page. */
 :root[data-theme='dark'] .nh-comparison .nh-comparison-dark {
   border-color: rgb(255 218 213 / 0.2);
-}
-.nh-footer-contact {
-  display: flex;
-  flex-direction: column;
 }

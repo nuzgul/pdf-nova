@@ -77,9 +77,10 @@ const nav = {
     support: 'Support',
     /** Footer column headings. */
     columns: {
+      editing: 'Editing & composing',
+      convert: 'Convert & organize',
+      sign: 'Sign & protect',
       workspace: 'Workspace',
-      productivity: 'Productivity',
-      securityLegal: 'Security & Legal',
     },
   },
 };

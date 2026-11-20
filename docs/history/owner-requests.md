@@ -2593,6 +2593,7 @@ section 11.
 
 > (Brief from the starting session, paraphrased:) audit-only premium-ui pass on home, the most used tool page and the shared chrome;
 > then: "wanna see the new version before commit anything", "nothing major did change , keep going", "Yes, commit"
+> then: "do whatever u think is best options and recommanded" (open decisions: footer columns, pause wording, intro, points row)
 
 Audit, plan and 7 UI batches on branch `claude/premium-ui-audit-536f44` (not deployed). State and open owner
 decisions: top of docs/HANDOFF.md; details: docs/ui-premium/.

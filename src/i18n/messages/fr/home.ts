@@ -20,7 +20,6 @@ const home: DeepPartial<Messages['home']> = {
   },
   marquee: 'Les {count} outils',
   pauseMotion: 'Mettre l’animation en pause',
-  brandTagline: 'Moteur documentaire',
   catalog: {
     eyebrow: 'Atelier documentaire // outils PDF',
     title: 'Catalogue d’instruments de précision',
@@ -108,27 +107,6 @@ const home: DeepPartial<Messages['home']> = {
     privacyLabel: '04 // Confidentialité',
     privacyValue: 'Votre appareil',
     privacyNote: 'Traitement local pour les outils essentiels',
-  },
-  footer: {
-    about:
-      'Un espace documentaire ciblé. Les outils PDF essentiels fonctionnent en local, et la disponibilité des fonctions qui dépendent d’un prestataire est clairement indiquée.',
-    privacyLink: 'Lire notre politique de confidentialité',
-    columns: {
-      editing: 'Modification et rédaction',
-      convert: 'Conversion et organisation',
-      sign: 'Signature et protection',
-      workspace: 'Espace de travail',
-    },
-    links: {
-      addHeaderFooter: 'En-tête et pied de page',
-      formBuilder: 'Créateur de formulaires',
-      allTools: 'Tous les outils',
-      dashboard: 'Tableau de bord',
-      files: 'Fichiers',
-      pricing: 'Tarifs',
-    },
-    rights: '© {year} {brand}. Tous droits réservés.',
-    tagline: 'Conçu pour un travail documentaire concentré',
   },
 };
 

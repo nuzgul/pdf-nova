@@ -65,38 +65,57 @@ export const APP_ACCOUNT_NAV: NavItem[] = [
   { id: 'helpSupport', href: '/support', icon: 'help' },
 ];
 
+/** A footer link: a navigation item, or a tool by slug (its translated name is the label). */
+type FooterLink = NavItem | { tool: string };
+
 export interface FooterColumn {
   id: keyof Messages['nav']['footer']['columns'];
-  links: NavItem[];
+  links: FooterLink[];
 }
 
-/** Footer columns (Stitch headings, real destinations). */
+/**
+ * One footer on every page (home included): the editing, conversion and signing tools people come for, then
+ * the workspace pages. Internal links matter for SEO, so the set is the union of the old home and site footers.
+ */
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
-    id: 'workspace',
+    id: 'editing',
     links: [
+      { id: 'editPdf', href: '/edit-pdf' },
       { id: 'pdfEditor', href: '/pdf-editor' },
-      { id: 'askPdf', href: '/ask-pdf' },
-      { id: 'aiSummarizer', href: '/summarize-pdf' },
       { id: 'createPdf', href: '/create-pdf' },
+      { tool: 'annotate-pdf' },
+      { tool: 'add-header-footer' },
     ],
   },
   {
-    id: 'productivity',
+    id: 'convert',
     links: [
+      { id: 'pdfToWord', href: '/pdf-to-word' },
       { id: 'mergePdf', href: '/merge-pdf' },
       { id: 'splitPdf', href: '/split-pdf' },
       { id: 'compressPdf', href: '/compress-pdf' },
-      { id: 'pdfToWord', href: '/pdf-to-word' },
+      { tool: 'ocr-pdf' },
     ],
   },
   {
-    id: 'securityLegal',
+    id: 'sign',
     links: [
+      { tool: 'sign-pdf' },
+      { tool: 'pdf-form-builder' },
       { id: 'protectPdf', href: '/protect-pdf' },
       { id: 'redactPdf', href: '/redact-pdf' },
-      { id: 'privacyFiles', href: '/privacy' },
+    ],
+  },
+  {
+    id: 'workspace',
+    links: [
       { id: 'allTools', href: '/tools' },
+      { id: 'askPdf', href: '/ask-pdf' },
+      { id: 'aiSummarizer', href: '/summarize-pdf' },
+      { id: 'dashboard', href: '/dashboard' },
+      { id: 'filesCloud', href: '/files' },
+      { id: 'pricing', href: '/pricing' },
     ],
   },
 ];

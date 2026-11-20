@@ -16,7 +16,7 @@ All seven batches of `PLAN.md` are implemented as a preview, with these limits:
 | 4 Moving content | done, rendered | pause toggle on the tool strip and the promo video (`home.pauseMotion`, 6 locales — **wording to approve**); status dot static; Explore orbit 1 run + 2 nudges, replays on hover/focus; Try Premium sheen one 4.5 s pass |
 | 5 Depth tokens | done, rendered | `--shadow-card` / `--shadow-raised` (= owner's layered shadow) / `--shadow-overlay`; tool tiles, Inspector, catalog cards, how-to/guides/FAQ on `card`; hero drop card `raised`; chips and drive buttons: border, no shadow; tool search: `border-outline` (≥ 3:1), 44 px; off-scale radii 5/7 px → tokens |
 | 6 Calmer hero | done, rendered | one 32 px gap between hero groups, 20 px inside the copy; halo of the page colour behind the copy; one points row (the drop card's row is off on home via `trust={false}` — **content choice to approve**); eyebrow pill only from `sm`; `text-balance` H1 |
-| 7 Footer + headers | partial | same wordmark height in both headers (28 / 24 px); home footer on the site footer's surface. **Not done:** merging the two footer components — needs the owner to choose the link columns (SEO internal links) |
+| 7 Footer + headers | done, rendered | same wordmark height in both headers (28 / 24 px); **one `SiteFooter` on every page**, home included (rendered outside `.nova-home` so home-only element styles do not leak in); 4 columns = union of the old home and site footer links (Editing & composing, Convert & organize, Sign & protect, Workspace; titles moved from `home.footer.columns` to `nav.footer.columns`, tool links labelled by the translated tool name); home-only footer markup, CSS and strings (`home.footer`, `home.brandTagline`) removed |
 
 Measured on the same local server, before → after (`measure-before-local.json` vs `measure-after-all.json` in the
 session scratchpad): text under 11 px home 31-35 → 0, Edit PDF 1 → 0; targets under 24 px home 41 → 10, Edit PDF
@@ -31,7 +31,9 @@ session scratchpad): text under 11 px home 31-35 → 0, Edit PDF 1 → 0; target
 
 ## When the owner says "proceed"
 
-1. Show the before/after sheets; get OK per batch (approve or drop 2, 4 wording, 6 content choice, 7 columns).
+1. Owner said "do whatever u think is best" (2026-11-20). Decided: keep the tool intro sentence (says what the tool
+   does before upload, hidden once a document is open), keep "Pause animation" wording, keep one points row in the
+   hero, merge the footers with the union of links. Arabic RTL checked in renders (home + Edit PDF, 375/1440): mirrored correctly.
 2. Last regression run (2026-11-20, all 7 batches): typecheck, lint, unit 1683 passed / 10 skipped, build OK,
    e2e 38 passed (specs below, desktop + mobile), `i18n:check` 0 missing (passes with `--testTimeout=120000`;
    the default 5 s timeout fails on this PC). Re-run after any change:

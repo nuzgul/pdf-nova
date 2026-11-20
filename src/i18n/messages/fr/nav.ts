@@ -68,9 +68,10 @@ const nav: DeepPartial<Messages['nav']> = {
     contact: 'Contact',
     support: 'Assistance',
     columns: {
+      editing: 'Modification et rédaction',
+      convert: 'Conversion et organisation',
+      sign: 'Signature et protection',
       workspace: 'Espace de travail',
-      productivity: 'Productivité',
-      securityLegal: 'Sécurité et confidentialité',
     },
   },
 };
