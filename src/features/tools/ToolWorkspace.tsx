@@ -43,6 +43,7 @@ const WORKSPACES: Partial<Record<WorkspaceKey, ComponentType<WorkspaceProps>>> =
     loading,
     ssr: false,
   }),
+  scan: dynamic(() => import('@/features/scan/ScanWorkspace'), { loading, ssr: false }),
   'page-numbers': dynamic(() => import('@/features/page-numbers/PageNumbersWorkspace'), {
     loading,
     ssr: false,

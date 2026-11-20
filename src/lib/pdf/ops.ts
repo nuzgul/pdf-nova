@@ -603,6 +603,8 @@ export interface ImageInput {
   type: 'image/jpeg' | 'image/png';
   /** Extra clockwise rotation chosen by the user. */
   rotation?: 0 | 90 | 180 | 270;
+  /** Pixels per inch the image is laid out at when the page fits the image (scans); 96 when absent. */
+  dpi?: number;
 }
 
 export interface ImagesToPdfOptions {
@@ -629,8 +631,9 @@ export async function imagesToPdf(images: ImageInput[], options: ImagesToPdfOpti
     // 96 DPI → points. Rotated by 90/270 the image occupies a swapped box.
     const rotation = ((img.rotation ?? 0) % 360) as 0 | 90 | 180 | 270;
     const sideways = rotation === 90 || rotation === 270;
-    const iw = embedded.width * 0.75;
-    const ih = embedded.height * 0.75;
+    const toPoints = 72 / (img.dpi && img.dpi > 0 ? img.dpi : 96);
+    const iw = embedded.width * toPoints;
+    const ih = embedded.height * toPoints;
     const vw = sideways ? ih : iw;
     const vh = sideways ? iw : ih;
     let pw: number;
