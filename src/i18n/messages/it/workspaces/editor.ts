@@ -133,6 +133,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Scroll tools right
     scrollForward: 'Scorri gli strumenti a destra',
   },
+  status: {
+    // Unsaved changes
+    unsaved: 'Modifiche non salvate',
+    // All changes saved on this device
+    saved: 'Tutte le modifiche salvate su questo dispositivo',
+    // Saved and downloaded
+    downloaded: 'Salvato e scaricato',
+  },
   hintBar: {
     // Select All
     selectAll: 'Seleziona tutto',
@@ -299,6 +307,7 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       originalFont: 'Font originale: {font}',
       // Closest available font: {font}
       closestFont: 'Font più simile disponibile: {font}',
+      // Original glyphs kept; characters the original font lacks ({chars}) use {font}.
       mixedFont: 'Glifi originali mantenuti; i caratteri assenti nel font originale ({chars}) usano {font}.',
       // Original text: removed from the file when you save.
       removedOnSave: 'Testo originale: rimosso dal file al salvataggio.',
@@ -647,14 +656,6 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Drag to move this text — double-click to edit it
     dragToMove: 'Trascina per spostare questo testo — doppio clic per modificarlo',
   },
-  status: {
-    // Unsaved changes
-    unsaved: 'Modifiche non salvate',
-    // All changes saved on this device
-    saved: 'Tutte le modifiche salvate su questo dispositivo',
-    // Saved and downloaded
-    downloaded: 'Salvato e scaricato',
-  },
   notices: {
     // This page has no editable text. You can still add text, whiteout and other objects on top.
     noEditableText:
@@ -677,15 +678,15 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // The text of this page cannot be read reliably (its fonts carry no usable character codes), so it cannot be edited as text here. You can cover it and add new text on top.
     unreadableText:
       'Il testo di questa pagina non può essere letto in modo affidabile (i suoi font non forniscono codici di carattere utilizzabili), quindi qui non può essere modificato come testo. Puoi coprirlo e aggiungere nuovo testo sopra.',
-    // Already downloaded — no new changes.
-    alreadyDownloaded: 'Già scaricato: nessuna nuova modifica.',
-    // Download again
-    downloadAgain: 'Scarica di nuovo',
     // The existing text on this page could not be read. You can still add text and other objects.
     textUnreadable:
       'Non è stato possibile leggere il testo esistente in questa pagina. Puoi comunque aggiungere testo e altri oggetti.',
     // That image could not be read. Try a JPG or PNG.
     imageUnreadable: 'Impossibile leggere quell’immagine. Prova con un JPG o PNG.',
+    // Already downloaded — no new changes.
+    alreadyDownloaded: 'Già scaricato: nessuna nuova modifica.',
+    // Download again
+    downloadAgain: 'Scarica di nuovo',
     // Replacing text: when you save, the original text is removed from the file and your text takes its place.
     replacing:
       'Sostituzione del testo: al salvataggio il testo originale viene rimosso dal file e il tuo testo ne prende il posto.',
@@ -700,10 +701,10 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
   export: {
     // Export
     title: 'Esportazione',
-    // Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.
-    // This PDF is digitally signed. Saving any change invalidates its signature.
+    // This PDF is digitally signed. Saving any change invalidates its signature: the saved copy will no longer verify as signed.
     signed:
       'Questo PDF è firmato digitalmente. Salvare qualsiasi modifica invalida la firma: la copia salvata non risulterà più firmata.',
+    // Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.
     note: 'Le tue modifiche vengono scritte sulle pagine originali; il testo sostituito viene rimosso dove possibile e tutto il resto del PDF viene mantenuto. Le modifiche avvengono su questo dispositivo.',
     // Opening pages…
     openingPages: 'Apertura delle pagine in corso…',

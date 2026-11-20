@@ -221,20 +221,34 @@ const adminBilling: DeepPartial<WorkspaceMessages['admin-billing']> = {
     perMonth: '{amount}/شهر',
   },
   health: {
+    // Billing health
     title: 'سلامة الفوترة',
+    // Checked against Stripe every day after 03:00 UTC: missed checkouts are added, every subscription is re-read and every plan recomputed. Only rows of the current mode (test or live) count.
     intro:
       'يُفحص يوميًا مقابل Stripe بعد الساعة 03:00 بتوقيت UTC: تُضاف عمليات الدفع الفائتة، ويُعاد قراءة كل اشتراك، وتُعاد حساب كل باقة. تُحتسب صفوف الوضع الحالي فقط (تجريبي أو حقيقي).',
+    // Webhook errors (24 h)
     webhookErrors: 'أخطاء Webhook (24 ساعة)',
+    // Deliveries stuck
     stuck: 'عمليات تسليم عالقة',
+    // Plan mismatches
     mismatches: 'باقات غير متطابقة',
+    // Past due
     pastDue: 'متأخرة السداد',
+    // Last Stripe check
     lastRun: 'آخر فحص لـ Stripe',
+    // Not run yet
     never: 'لم يُشغَّل بعد',
+    // {date}: {checked} checked, {changed} changed, {errors} errors
     lastRunValue: '{date}: فُحص {checked}، تغيّر {changed}، أخطاء {errors}',
+    // Run Stripe check now
     runNow: 'تشغيل فحص Stripe الآن',
+    // Re-read all subscriptions from Stripe and recompute every plan now?
     runConfirm: 'إعادة قراءة كل الاشتراكات من Stripe وإعادة حساب كل الباقات الآن؟',
+    // {email}: stored {plan}, billing gives {expected}
     mismatch: '{email}: المخزَّن {plan}، والفوترة تعطي {expected}',
+    // {email}: {product}, since {date}
     pastDueRow: '{email}: {product}، منذ {date}',
+    // Changes and errors of the last check
     details: 'تغييرات وأخطاء آخر فحص',
   },
   events: {

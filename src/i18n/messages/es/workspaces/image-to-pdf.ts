@@ -123,53 +123,6 @@ const imageToPdf: DeepPartial<WorkspaceMessages['image-to-pdf']> = {
     // Creating PDF…
     creating: 'Creando el PDF…',
   },
-  scan: {
-    // Capture and review
-    title: 'Captura y revisión',
-    // Scan crop preview
-    previewAlt: 'Vista previa del recorte del escaneo',
-    // Start your camera or import a photo. Pages stay on your device.
-    idle: 'Inicie la cámara o importe una foto. Las páginas permanecen en su dispositivo.',
-    // Start camera
-    start: 'Iniciar la cámara',
-    // Stop camera
-    stop: 'Detener la cámara',
-    // Import photo
-    importPhoto: 'Importar foto',
-    // Import scan photo
-    importLabel: 'Importar foto de escaneo',
-    // Crop top
-    cropTop: 'Recortar arriba',
-    // Crop right
-    cropRight: 'Recortar a la derecha',
-    // Crop bottom
-    cropBottom: 'Recortar abajo',
-    // Crop left
-    cropLeft: 'Recortar a la izquierda',
-    // Contrast
-    contrast: 'Contraste',
-    // {label}: {value}
-    labelValue: '{label}: {value}',
-    // {value}%
-    percent: '{value}%',
-    // {value}×
-    times: '{value}×',
-    // Scan contrast
-    contrastLabel: 'Contraste del escaneo',
-    // Grayscale scan
-    grayscale: 'Escaneo en escala de grises',
-    // Add scanned page
-    capture: 'Añadir página escaneada',
-    // Manual edge crop and contrast. Perspective correction is not applied. Rotate and reorder captured pages below.
-    note: 'Recorte manual de bordes y contraste. No se aplica corrección de perspectiva. Gire y reordene abajo las páginas capturadas.',
-    // Camera access is unavailable. Allow camera access or import a photo below.
-    cameraUnavailable:
-      'El acceso a la cámara no está disponible. Permita el acceso a la cámara o importe una foto abajo.',
-    // The page could not be captured. Try another image.
-    captureFailed: 'No se ha podido capturar la página. Pruebe con otra imagen.',
-    // This photo could not be decoded. Choose a JPG or PNG.
-    photoUnreadable: 'No se ha podido decodificar esta foto. Elija un JPG o PNG.',
-  },
 };
 
 export default imageToPdf;

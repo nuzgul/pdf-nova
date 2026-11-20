@@ -222,20 +222,34 @@ const adminBilling: DeepPartial<WorkspaceMessages['admin-billing']> = {
     perMonth: '{amount}/mois',
   },
   health: {
+    // Billing health
     title: 'Santé de la facturation',
+    // Checked against Stripe every day after 03:00 UTC: missed checkouts are added, every subscription is re-read and every plan recomputed. Only rows of the current mode (test or live) count.
     intro:
       'Vérifiée auprès de Stripe chaque jour après 03:00 UTC : les paiements manqués sont ajoutés, chaque abonnement est relu et chaque formule recalculée. Seules les lignes du mode actuel (test ou réel) comptent.',
+    // Webhook errors (24 h)
     webhookErrors: 'Erreurs de webhook (24 h)',
+    // Deliveries stuck
     stuck: 'Livraisons bloquées',
+    // Plan mismatches
     mismatches: 'Formules incohérentes',
+    // Past due
     pastDue: 'En retard de paiement',
+    // Last Stripe check
     lastRun: 'Dernière vérification Stripe',
+    // Not run yet
     never: 'Pas encore lancée',
+    // {date}: {checked} checked, {changed} changed, {errors} errors
     lastRunValue: '{date} : {checked} vérifiés, {changed} modifiés, {errors} erreurs',
+    // Run Stripe check now
     runNow: 'Lancer la vérification Stripe',
+    // Re-read all subscriptions from Stripe and recompute every plan now?
     runConfirm: 'Relire tous les abonnements depuis Stripe et recalculer toutes les formules maintenant ?',
+    // {email}: stored {plan}, billing gives {expected}
     mismatch: '{email} : enregistré {plan}, la facturation donne {expected}',
+    // {email}: {product}, since {date}
     pastDueRow: '{email} : {product}, depuis le {date}',
+    // Changes and errors of the last check
     details: 'Modifications et erreurs de la dernière vérification',
   },
   events: {

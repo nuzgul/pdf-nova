@@ -35,6 +35,7 @@ import redact from './redact';
 import removeBlank from './remove-blank';
 import repair from './repair';
 import resize from './resize';
+import scan from './scan';
 import security from './security';
 import settings from './settings';
 import split from './split';
@@ -79,6 +80,7 @@ const workspaces: DeepPartial<WorkspaceMessages> = {
   'remove-blank': removeBlank,
   repair,
   resize,
+  scan,
   security,
   settings,
   split,

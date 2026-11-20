@@ -40,7 +40,7 @@ const WORKSPACE_HEIGHTS: Record<string, readonly [number, number]> = {
   'pdf-to-jpg': [1344, 570],
   'pdf-to-png': [1344, 588],
   'image-to-pdf': [1096, 560],
-  'scan-to-pdf': [1782, 1136],
+  'scan-to-pdf': [682, 410],
   'pdf-to-excel': [684, 376],
   'pdf-to-powerpoint': [764, 476],
   'pdf-to-text': [528, 376],

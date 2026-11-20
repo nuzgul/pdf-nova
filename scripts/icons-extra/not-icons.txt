@@ -6,7 +6,10 @@ auto
 aws
 azure
 bing
+blurry
 body
+certificate
+clutter
 country
 dir
 enabled
@@ -15,6 +18,7 @@ format
 from
 google
 h1
+handwritten
 intro
 ip
 kind
@@ -26,6 +30,7 @@ outcome
 p
 pdfjs
 perf
+perspective
 plain
 plan
 product

@@ -36,6 +36,8 @@ export interface UseWorkFilesOptions {
   slug: string;
   kind: 'pdf' | 'image';
   multiple: boolean;
+  /** Images: also accept iPhone HEIC/HEIF photos (only for tools whose decoder can open them). */
+  heic?: boolean;
 }
 
 /**
@@ -43,7 +45,7 @@ export interface UseWorkFilesOptions {
  * (page counts, encrypted/invalid detection), removal and reordering.
  * Files stay as in-memory File objects; nothing is uploaded.
  */
-export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
+export function useWorkFiles({ slug, kind, multiple, heic = false }: UseWorkFilesOptions) {
   const { onlyPdf, onlyImages, tooLarge } = useI18n().m.workspace.files;
   const [files, setFiles] = useState<WorkFile[]>([]);
   const [rejected, setRejected] = useState<string | null>(null);
@@ -76,7 +78,11 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
       const list = Array.from(incoming ?? []);
       if (list.length === 0) return;
       const maxBytes = siteConfig.localMaxFileMb * 1024 * 1024;
-      const ok = list.filter((f) => (kind === 'pdf' ? isPdfFile(f) : isImageFile(f)));
+      const ok = list.filter((f) =>
+        kind === 'pdf'
+          ? isPdfFile(f)
+          : isImageFile(f) || (heic && (/^image\/hei[cf]$/i.test(f.type) || /\.hei[cf]$/i.test(f.name))),
+      );
       const tooBig = ok.filter((f) => f.size > maxBytes);
       const accepted = ok.filter((f) => f.size <= maxBytes);
       if (ok.length < list.length) {
@@ -106,7 +112,7 @@ export function useWorkFiles({ slug, kind, multiple }: UseWorkFilesOptions) {
       });
       entries.forEach((e) => void inspect(e));
     },
-    [inspect, kind, multiple, slug, onlyPdf, onlyImages, tooLarge],
+    [inspect, kind, multiple, heic, slug, onlyPdf, onlyImages, tooLarge],
   );
 
   const remove = useCallback((id: string) => {

@@ -21,6 +21,14 @@
         "3123"
       ],
       "port": 3123
+    },
+    {
+      "name": "pdf-nova-start",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "start"
+      ],
+      "port": 3000
     }
   ]
 }

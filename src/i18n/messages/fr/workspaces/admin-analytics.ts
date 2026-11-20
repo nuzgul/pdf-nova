@@ -67,7 +67,7 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     upgrade: 'Outil réservé à Pro',
     // File over plan size
     fileSize: 'Fichier trop volumineux pour l’offre',
-    // Daily AI limit
+    // AI limit (daily cap or monthly allowance)
     aiDaily: 'Limite d’IA (plafond quotidien ou allocation mensuelle)',
   },
   device: {
@@ -404,9 +404,9 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     deletedAccount: 'compte supprimé ({id}…)',
     // No visitor activity matches these filters.
     empty: 'Aucune activité de visiteur ne correspond à ces filtres.',
-    // Only the IP address Apache received the request from is used (never a header the browser can set).
     // Your own visits
     hiddenTitle: 'Vos propres visites',
+    // Hidden addresses are not recorded and their rows are left out of this log; nothing is deleted. An IPv6 address hides its whole /64 block (one home line or phone). Open this page once on each of your devices and press the button: that browser also stops sending visits.
     hiddenIntro:
       'Les adresses masquées ne sont plus enregistrées et leurs lignes sont retirées de ce journal ; rien n’est supprimé. Une adresse IPv6 masque tout son bloc /64 (une box ou un téléphone). Ouvrez cette page une fois sur chacun de vos appareils et appuyez sur le bouton : ce navigateur cesse aussi d’envoyer des visites.',
     // This device’s address:
@@ -415,7 +415,7 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     hideMine: 'Masquer l’adresse de cet appareil',
     // Hide
     hideIp: 'Masquer',
-    // Hide {address} from the visitor log and stop recording it? …
+    // Hide {address} from the visitor log and stop recording it? Other people using this address are hidden too.
     hideIpConfirm:
       'Masquer {address} du journal des visiteurs et ne plus l’enregistrer ? Les autres personnes utilisant cette adresse sont aussi masquées.',
     // Hidden addresses:
@@ -424,6 +424,7 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     hiddenNone: 'aucune pour l’instant.',
     // Show again
     showAgain: 'Afficher à nouveau',
+    // Only the IP address Apache received the request from is used (never a header the browser can set).
     footer:
       'Seule l’adresse IP depuis laquelle Apache a reçu la requête est utilisée (jamais un en-tête que le navigateur peut définir).',
   },

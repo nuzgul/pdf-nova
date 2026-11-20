@@ -14,6 +14,47 @@ Tests added (`tests/e2e/overlay-back.spec.ts`, keyboard-focus test in `compress.
 and pass here); the session spec repeated 10× gives 0/110 failures on both base and fix.
 **Next:** owner decides on merge + deploy; real-phone check of rows 03 and 04 (Android Back, finger on handles).
 
+## ▶ 2026-11-20: SCAN TO PDF IS A REAL DOCUMENT SCANNER — LIVE (`38b205a`, tag `deploy-20261120-183650`)
+
+**Second deploy the same evening (owner: "Yes, add it"): pages are turned upright automatically.**
+`src/lib/scan/orientation.ts` reads the direction of the text on the flattened page; the worker suggests the turn,
+the page starts with it, Rotate and Re-scan automatically still work. Held-out photos, each page in its four
+turns (76 cases): sideways-or-upright right 76/76, exact turn 73/76; the misses are upside-down tables and a
+receipt left as they are (digits and capitals give no "which way is up"); no upright page was flipped; photos
+without a page are left alone. Tests: unit 1744 passed, scan e2e 10/10 on the build and 10/10 against
+https://pdf-nova.com (two new: an invoice lying sideways, a letter upside down). Rollback image
+`pdf-nova-app:before-scan-auto-rotate-20261120-183650`. The first deploy was `1955fd0`
+(tag `deploy-20261120-171530`); what follows describes it.
+
+Owner's master prompt (docs/history/owner-requests.md, 2026-11-20). `/scan-to-pdf` no longer borrows the Image to
+PDF workspace: a photo of a document is found, cropped, flattened (four-corner perspective), cleaned of shadow and
+colour cast, and saved as a PDF, all in the browser. **Decisions, files, test hooks: `docs/scan-engine/PLAN.md`.
+Measured results and known weak cases: `docs/scan-engine/RESULTS.md`.**
+- Engine `src/lib/scan` (pure TypeScript, no OpenCV.js: worker 12 KB gzip, workspace chunk 16 KB gzip, loaded on
+  demand): Hough-line quad detection with a confidence, homography + bilinear warp, aspect from the perspective
+  (A4/Letter snap), divide-by-background cleaning, filters Auto / Original / Enhanced colour / Grayscale / Black &
+  white / Clean paper / Receipt, brightness / contrast / sharpness / strength.
+- Workspace `src/features/scan`: upload / drop / paste / camera, scan queue, corner editor with magnifier,
+  filter chips with real mini renders, before/after slider, multi-page reorder / replace / delete, PDF type
+  Standard or Searchable (the OCR tool's engine; text read from the Auto-cleaned page), page size, quality, share,
+  continue in Edit / Merge / Compress. Old `ScanCapture.tsx` removed. `imagesToPdf` images take an optional `dpi`.
+- Six languages (UI 164 strings + registry copy, FAQ rewritten: the old translations described the old tool).
+- Who did what: architecture, worker/client/export, corpus, e2e, review and deploy in the main session (Fable);
+  engine by an Opus agent; UI and the five translations by Sonnet agents.
+Tests: typecheck, lint, i18n:check, knip (2 older exports), unit 1736 passed, build, e2e full run 237 passed / 26
+skipped / 3 failed in account + analytics (pass alone: the known moving flakes), check:bundles ok. Held-out photo
+corpus (22 generated photos never used for tuning): every page found, corner error ≤ 0.04 % of the diagonal, both
+no-document photos rejected, paper level 255 with shadow spread 0 after cleaning, OCR words 47 % on the photos →
+91 % on the scans. **Live:** /api/health revision 1955fd0; /scan-to-pdf and its 5 language pages 200;
+`scan.spec` + `scan.mobile.spec` 8 of 8 passed against https://pdf-nova.com (temporary config with
+`baseURL: 'https://pdf-nova.com'`, no webServer); screenshot `docs/scan-engine/examples/live-review-20261120.png`.
+Rollback image `pdf-nova-app:before-scan-engine-20261120-171530`, code and DB backups of the same stamp; a first
+deploy run stopped at the stale-file question and left a second set stamped `…-171405` (harmless).
+**Not done / for the owner:** try real phone photos (the corpus is generated: flat sheets, straight edges); a page
+that is upside down and mostly digits or capitals can stay upside down (Rotate button); cream paper turns white under Auto;
+only Chromium was tested (desktop + Pixel 7 emulation), not Firefox, Safari or real phones; HEIC opens only where
+the browser decodes it. Next sensible step: real-photo fixes from the owner's own pictures.
+
 ## ▶ 2026-11-20: PREMIUM UI AUDIT + 7 UI BATCHES — LIVE (`bab815e`, tag `deploy-20261120-122558`)
 
 Owner: first real-product run of the `premium-ui` skill (2.3.0), audit only, then "wanna see the new version before

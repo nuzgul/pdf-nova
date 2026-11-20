@@ -2598,6 +2598,20 @@ section 11.
 Audit, plan and 7 UI batches on branch `claude/premium-ui-audit-536f44` (not deployed). State and open owner
 decisions: top of docs/HANDOFF.md; details: docs/ui-premium/.
 
+## 2026-11-20 — Scan to PDF becomes a real document scanner
+
+> MASTER PROMPT — BUILD THE ULTIMATE ONLINE DOCUMENT SCANNER FOR PDF NOVA: CamScanner-level photo enhancement,
+> automatic document detection, perspective correction, browser-based processing, zero paid APIs. (Long brief, 22
+> sections: audit the existing Scan to PDF / Image to PDF / OCR tools; detect the page and its four corners; remove
+> the background; correct perspective; reduce shadows; normalise paper; scan filters Auto / Original / Enhanced
+> Color / Grayscale / Black & White / Clean Paper / Receipt; manual corners with a magnifier; before/after; multi-page
+> with reorder; optional searchable PDF with the existing OCR; page size and quality options; six languages; SEO on
+> the existing page, no duplicate landing page; real test corpus and measurements, no invented scores; route work to
+> Fable / Opus / Sonnet by difficulty; deploy and verify the live page. "No basic image-to-PDF shortcut, no fake
+> document processing, no paid APIs, no forced cloud processing.")
+
+Plan, decisions, file ownership and progress: docs/scan-engine/PLAN.md. State and deploy: top of docs/HANDOFF.md.
+
 ## 2026-11-20 — Fix the 4 High findings of the second web audit
 
 > "Fix the 4 High" (relayed by the starting session; rows 01-04 of the pass-2 audit, no merge, no deploy)

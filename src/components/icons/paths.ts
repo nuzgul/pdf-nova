@@ -7,6 +7,7 @@
 // Each constant is its own module (./ic), so a page's JavaScript carries only the icons it uses.
 // Server components: <Icon name="close" /> (icon-map.ts, never shipped to the browser).
 
+export { ic_12mp } from './ic/12mp';
 export { ic_account_circle } from './ic/account_circle';
 export { ic_account_tree } from './ic/account_tree';
 export { ic_add } from './ic/add';
@@ -162,6 +163,7 @@ export { ic_pan_tool } from './ic/pan_tool';
 export { ic_pattern } from './ic/pattern';
 export { ic_pause } from './ic/pause';
 export { ic_person } from './ic/person';
+export { ic_photo_camera } from './ic/photo_camera';
 export { ic_photo_library } from './ic/photo_library';
 export { ic_photo_size_select_large } from './ic/photo_size_select_large';
 export { ic_picture_as_pdf } from './ic/picture_as_pdf';
@@ -170,6 +172,7 @@ export { ic_policy } from './ic/policy';
 export { ic_print } from './ic/print';
 export { ic_psychology } from './ic/psychology';
 export { ic_public } from './ic/public';
+export { ic_receipt } from './ic/receipt';
 export { ic_receipt_long } from './ic/receipt_long';
 export { ic_record_voice_over } from './ic/record_voice_over';
 export { ic_redo } from './ic/redo';

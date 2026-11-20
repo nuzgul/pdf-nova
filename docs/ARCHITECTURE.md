@@ -171,7 +171,7 @@ pdf.js extraction; `buildForm` writes real AcroForms using the editor's visual-p
 Compare is a page-aligned text comparison, not an image/layout comparison. Form Builder adds new fields
 and preserves existing fields; it does not edit existing field definitions. Compare and Form Builder are Free.
 
-Scan to PDF extends Image to PDF with camera/photo input, manual crop and canvas contrast/grayscale.
+Scan to PDF is its own workspace (`features/scan`) on a pure-TypeScript scanner (`src/lib/scan`, worker `scan.worker.ts`): page detection, four-corner perspective correction, shadow and colour-cast removal, scan filters; export through `imagesToPdf` (+ `ocrLayers`). Decisions: `docs/scan-engine/PLAN.md`.
 Media tracks stop on close/unmount; capture canvases and blob URLs are released. Perspective correction
 is not implemented. OCR now runs behind a dedicated supervisor worker so startup failures and cancellation
 also terminate the Tesseract worker. Image inputs decode one bitmap at a time, not all full-resolution pages.

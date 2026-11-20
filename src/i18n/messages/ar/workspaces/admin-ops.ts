@@ -133,6 +133,7 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       },
       // No AI (Pro feature)
       noAi: 'بلا ذكاء اصطناعي (ميزة Pro)',
+      // The monthly AI allowance (tokens read + written, renews on the 1st, UTC) is part of the plan catalogue (code). The fair-use cap below applies to every signed-in account on top of it. Both are enforced by /api/ai on the server.
       note: 'رصيد الذكاء الاصطناعي الشهري (الرموز المقروءة والمكتوبة، يتجدد في اليوم الأول من كل شهر بتوقيت UTC) جزء من كتالوج الباقات (في الشيفرة). ويُضاف إليه سقف الاستخدام العادل أدناه على كل حساب مسجّل، ويفرضهما /api/ai على الخادم.',
       // Save cap
       saveCap: 'حفظ السقف',
@@ -447,9 +448,11 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       noAiKey: 'لا ANTHROPIC_API_KEY ولا GROQ_API_KEY',
       // GOTENBERG_URL not set
       gotenbergNotSet: 'GOTENBERG_URL غير معيَّن',
-      // Checkout, subscriptions and webhooks are not built yet
+      // Stripe connected in test mode (no real payments)
       billingTest: 'Stripe متصل في وضع الاختبار (لا مدفوعات حقيقية)',
+      // Stripe connected in live mode (real payments)
       billingLive: 'Stripe متصل في الوضع الفعلي (مدفوعات حقيقية)',
+      // STRIPE_SECRET_KEY, webhook secret or prices not set
       billingNotSet: 'لم يتم تعيين STRIPE_SECRET_KEY أو سر الـ webhook أو الأسعار',
       // {requests} requests, {errors} errors ({rate}%)
       jobsSummary: '{requests} طلب، {errors} خطأ ({rate}٪)',

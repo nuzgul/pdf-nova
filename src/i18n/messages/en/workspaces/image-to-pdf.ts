@@ -1,6 +1,6 @@
 import type { Plural } from '@/i18n/format';
 
-/** Image to PDF workspace (src/features/image-to-pdf); Scan to PDF adds the camera panel (`scan`). */
+/** Image to PDF workspace (src/features/image-to-pdf). */
 const imageToPdf = {
   /** File name of the PDF (without .pdf). */
   defaultName: 'images',
@@ -87,38 +87,7 @@ const imageToPdf = {
     unreadable: '“{name}” could not be read. Try re-saving it as JPG or PNG.',
     creating: 'Creating PDF…',
   },
-
-  /** Scan to PDF: camera and photo panel. */
-  scan: {
-    title: 'Capture and review',
-    previewAlt: 'Scan crop preview',
-    idle: 'Start your camera or import a photo. Pages stay on your device.',
-    start: 'Start camera',
-    stop: 'Stop camera',
-    importPhoto: 'Import photo',
-    /** aria-label of the file input. */
-    importLabel: 'Import scan photo',
-    /** Crop sliders: aria-label and visible label (followed by the value). */
-    cropTop: 'Crop top',
-    cropRight: 'Crop right',
-    cropBottom: 'Crop bottom',
-    cropLeft: 'Crop left',
-    contrast: 'Contrast',
-    /** Label of a slider with its value: {label} is one of the labels above, {value} the value. */
-    labelValue: '{label}: {value}',
-    /** {value} is a number from 0 to 40. */
-    percent: '{value}%',
-    /** {value} is a number with one decimal, e.g. "1.2". */
-    times: '{value}×',
-    /** aria-label of the contrast slider. */
-    contrastLabel: 'Scan contrast',
-    grayscale: 'Grayscale scan',
-    capture: 'Add scanned page',
-    note: 'Manual edge crop and contrast. Perspective correction is not applied. Rotate and reorder captured pages below.',
-    cameraUnavailable: 'Camera access is unavailable. Allow camera access or import a photo below.',
-    captureFailed: 'The page could not be captured. Try another image.',
-    photoUnreadable: 'This photo could not be decoded. Choose a JPG or PNG.',
-  },
+
 };
 
 export default imageToPdf;

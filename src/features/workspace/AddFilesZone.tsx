@@ -23,6 +23,7 @@ export function AddFilesZone({
   variant = 'compact',
   label,
   hint,
+  inputLabel,
 }: {
   accept: string;
   multiple: boolean;
@@ -31,6 +32,8 @@ export function AddFilesZone({
   variant?: 'compact' | 'hero';
   label?: string;
   hint?: string;
+  /** aria-label of the file input (when the visible label is not the whole story). */
+  inputLabel?: string;
 }) {
   const t = useI18n().m.workspace.addFiles;
   const id = useId();
@@ -56,6 +59,7 @@ export function AddFilesZone({
     <input
       ref={inputRef}
       id={id}
+      aria-label={inputLabel}
       type="file"
       accept={accept}
       multiple={multiple}

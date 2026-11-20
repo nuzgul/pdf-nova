@@ -133,6 +133,7 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       },
       // No AI (Pro feature)
       noAi: 'Pas d’IA (fonction Pro)',
+      // The monthly AI allowance (tokens read + written, renews on the 1st, UTC) is part of the plan catalogue (code). The fair-use cap below applies to every signed-in account on top of it. Both are enforced by /api/ai on the server.
       note: 'L’allocation d’IA mensuelle (jetons lus + écrits, renouvelée le 1er, UTC) fait partie du catalogue des formules (code). Le plafond d’usage raisonnable ci-dessous s’y ajoute pour chaque compte connecté. Les deux sont appliqués par /api/ai côté serveur.',
       // Save cap
       saveCap: 'Enregistrer le plafond',
@@ -431,9 +432,11 @@ const adminOps: DeepPartial<WorkspaceMessages['admin-ops']> = {
       noAiKey: 'Ni ANTHROPIC_API_KEY ni GROQ_API_KEY',
       // GOTENBERG_URL not set
       gotenbergNotSet: 'GOTENBERG_URL non défini',
-      // Checkout, subscriptions and webhooks are not built yet
+      // Stripe connected in test mode (no real payments)
       billingTest: 'Stripe connecté en mode test (aucun vrai paiement)',
+      // Stripe connected in live mode (real payments)
       billingLive: 'Stripe connecté en mode réel (vrais paiements)',
+      // STRIPE_SECRET_KEY, webhook secret or prices not set
       billingNotSet: 'STRIPE_SECRET_KEY, secret du webhook ou prix non définis',
       // {requests} requests, {errors} errors ({rate}%)
       jobsSummary: '{requests} requêtes, {errors} erreurs ({rate} %)',

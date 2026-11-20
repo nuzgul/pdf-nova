@@ -123,53 +123,6 @@ const imageToPdf: DeepPartial<WorkspaceMessages['image-to-pdf']> = {
     // Creating PDF…
     creating: 'Creazione del PDF in corso…',
   },
-  scan: {
-    // Capture and review
-    title: 'Acquisizione e revisione',
-    // Scan crop preview
-    previewAlt: 'Anteprima del ritaglio della scansione',
-    // Start your camera or import a photo. Pages stay on your device.
-    idle: 'Avvia la fotocamera o importa una foto. Le pagine restano sul tuo dispositivo.',
-    // Start camera
-    start: 'Avvia la fotocamera',
-    // Stop camera
-    stop: 'Arresta la fotocamera',
-    // Import photo
-    importPhoto: 'Importa foto',
-    // Import scan photo
-    importLabel: 'Importa foto da scansionare',
-    // Crop top
-    cropTop: 'Ritaglia in alto',
-    // Crop right
-    cropRight: 'Ritaglia a destra',
-    // Crop bottom
-    cropBottom: 'Ritaglia in basso',
-    // Crop left
-    cropLeft: 'Ritaglia a sinistra',
-    // Contrast
-    contrast: 'Contrasto',
-    // {label}: {value}
-    labelValue: '{label}: {value}',
-    // {value}%
-    percent: '{value}%',
-    // {value}×
-    times: '{value}×',
-    // Scan contrast
-    contrastLabel: 'Contrasto della scansione',
-    // Grayscale scan
-    grayscale: 'Scansione in scala di grigi',
-    // Add scanned page
-    capture: 'Aggiungi la pagina scansionata',
-    // Manual edge crop and contrast. Perspective correction is not applied. Rotate and reorder captured pages below.
-    note: 'Ritaglio manuale dei bordi e contrasto. La correzione della prospettiva non viene applicata. Ruota e riordina qui sotto le pagine acquisite.',
-    // Camera access is unavailable. Allow camera access or import a photo below.
-    cameraUnavailable:
-      'L’accesso alla fotocamera non è disponibile. Consenti l’accesso alla fotocamera oppure importa una foto qui sotto.',
-    // The page could not be captured. Try another image.
-    captureFailed: 'Impossibile acquisire la pagina. Prova con un’altra immagine.',
-    // This photo could not be decoded. Choose a JPG or PNG.
-    photoUnreadable: 'Impossibile decodificare questa foto. Scegli un file JPG o PNG.',
-  },
 };
 
 export default imageToPdf;

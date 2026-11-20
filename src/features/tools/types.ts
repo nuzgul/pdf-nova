@@ -38,6 +38,7 @@ export type WorkspaceKey =
   | 'watermark'
   | 'pdf-to-image'
   | 'image-to-pdf'
+  | 'scan'
   | 'pdf-to-text'
   | 'extract-images'
   | 'pdf-to-csv'

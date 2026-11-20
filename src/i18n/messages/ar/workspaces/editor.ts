@@ -133,6 +133,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Scroll tools right
     scrollForward: 'تمرير الأدوات إلى اليمين',
   },
+  status: {
+    // Unsaved changes
+    unsaved: 'تغييرات غير محفوظة',
+    // All changes saved on this device
+    saved: 'تم حفظ جميع التغييرات على هذا الجهاز',
+    // Saved and downloaded
+    downloaded: 'تم الحفظ والتنزيل',
+  },
   hintBar: {
     // Select All
     selectAll: 'تحديد الكل',
@@ -337,6 +345,7 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       originalFont: 'الخط الأصلي: {font}',
       // Closest available font: {font}
       closestFont: 'أقرب خط متاح: {font}',
+      // Original glyphs kept; characters the original font lacks ({chars}) use {font}.
       mixedFont: 'تم الاحتفاظ بالحروف الأصلية؛ الأحرف غير الموجودة في الخط الأصلي ({chars}) تستخدم {font}.',
       // Original text: removed from the file when you save.
       removedOnSave: 'النص الأصلي: يُزال من الملف عند الحفظ.',
@@ -678,14 +687,6 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Drag to move this text — double-click to edit it
     dragToMove: 'اسحب لنقل هذا النص — انقر نقرًا مزدوجًا لتحريره',
   },
-  status: {
-    // Unsaved changes
-    unsaved: 'تغييرات غير محفوظة',
-    // All changes saved on this device
-    saved: 'تم حفظ جميع التغييرات على هذا الجهاز',
-    // Saved and downloaded
-    downloaded: 'تم الحفظ والتنزيل',
-  },
   notices: {
     // This page has no editable text. You can still add text, whiteout and other objects on top.
     noEditableText:
@@ -707,14 +708,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // The text of this page cannot be read reliably (its fonts carry no usable character codes), so it cannot be edited as text here. You can cover it and add new text on top.
     unreadableText:
       'تتعذّر قراءة نص هذه الصفحة بصورة موثوقة (خطوطها لا توفّر رموز حروف صالحة للاستخدام)، لذلك لا يمكن تعديله كنص هنا. يمكنك تغطيته وإضافة نص جديد فوقه.',
-    // Already downloaded — no new changes.
-    alreadyDownloaded: 'تم التنزيل بالفعل — لا توجد تغييرات جديدة.',
-    // Download again
-    downloadAgain: 'تنزيل مرة أخرى',
     // The existing text on this page could not be read. You can still add text and other objects.
     textUnreadable: 'تعذّرت قراءة النص الموجود في هذه الصفحة. لا يزال بإمكانك إضافة نص وكائنات أخرى.',
     // That image could not be read. Try a JPG or PNG.
     imageUnreadable: 'تعذّرت قراءة تلك الصورة. جرّب صورة JPG أو PNG.',
+    // Already downloaded — no new changes.
+    alreadyDownloaded: 'تم التنزيل بالفعل — لا توجد تغييرات جديدة.',
+    // Download again
+    downloadAgain: 'تنزيل مرة أخرى',
     // Replacing text: when you save, the original text is removed from the file and your text takes its place.
     replacing: 'استبدال النص: عند الحفظ يُزال النص الأصلي من الملف ويحلّ نصك محله.',
     // Covered, original kept underneath: {reason} Use Redact PDF to remove it permanently.
@@ -727,10 +728,10 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
   export: {
     // Export
     title: 'التصدير',
-    // Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.
-    // This PDF is digitally signed. Saving any change invalidates its signature.
+    // This PDF is digitally signed. Saving any change invalidates its signature: the saved copy will no longer verify as signed.
     signed:
       'ملف PDF هذا موقّع رقميًا. حفظ أي تغيير يُبطل توقيعه: لن يُتحقَّق من النسخة المحفوظة على أنها موقّعة.',
+    // Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.
     note: 'تُكتب تغييراتك على الصفحات الأصلية؛ ويُزال النص المستبدَل حيثما أمكن، ويُحتفظ بكل ما عداه في ملف PDF. تتم التعديلات على هذا الجهاز.',
     // Opening pages…
     openingPages: 'جارٍ فتح الصفحات…',

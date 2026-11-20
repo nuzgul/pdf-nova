@@ -1159,29 +1159,29 @@ const tools: ToolDictionary['tools'] = {
   'scan-to-pdf': {
     // Scan to PDF
     name: 'Escanear a PDF',
-    // Capture documents with your camera and save them as PDF.
-    summary: 'Capture documentos con la cámara y guárdelos como PDF.',
+    // Turn photos of documents into straight, clean, scanner-quality PDFs.
+    summary: 'Convierta fotos de documentos en PDF rectos, limpios y con calidad de escáner.',
     // Scan Document
     cta: 'Escanear documento',
     seo: {
-      // Scan to PDF — Use Your Camera as a Scanner
-      title: 'Escanear a PDF: use su cámara como escáner',
-      // Scan paper documents with your phone or laptop camera. Crop, rotate and enhance each page, then save a clean multi-page PDF.
+      // Scan to PDF Online — Turn Photos into Scanned PDFs
+      title: 'Escanear a PDF online: convierta fotos en PDF escaneados',
+      // Free online document scanner. Upload a photo or use your camera: the page is found, straightened, cleaned of shadows and saved as a PDF. Nothing is uploaded.
       description:
-        'Escanee documentos en papel con la cámara de su móvil o portátil. Recorte, gire y mejore cada página y guarde un PDF limpio de varias páginas.',
-      // Scan Documents to PDF
-      h1: 'Escanear documentos a PDF',
-      // Use your phone or webcam as a document scanner. Capture pages, crop their edges, boost contrast for readability and combine everything into one PDF.
+        'Escáner de documentos gratis. Suba una foto o use la cámara: se detecta la página, se endereza, se quitan las sombras y se guarda como PDF. No se sube nada.',
+      // Scan Photos to PDF — Online Document Scanner
+      h1: 'Escanear fotos a PDF: escáner de documentos online',
+      // Upload a photo of a document or take one with your camera. PDF NOVA finds the page, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.
       intro:
-        'Use su teléfono o webcam como escáner de documentos. Capture páginas, recorte sus bordes, aumente el contraste para leerlas mejor y combínelo todo en un solo PDF.',
+        'Suba una foto de un documento o haga una con la cámara. PDF NOVA encuentra la página, recorta la mesa que la rodea, corrige la perspectiva, atenúa las sombras y la luz amarillenta y guarda un PDF limpio, en su navegador y sin instalar ninguna aplicación.',
     },
     howTo: [
-      // Allow camera access and capture each page.
-      'Permita el acceso a la cámara y capture cada página.',
-      // Adjust the crop, rotation and enhancement for each page.
-      'Ajuste el recorte, la rotación y la mejora de cada página.',
-      // Save all pages as a single PDF.
-      'Guarde todas las páginas como un único PDF.',
+      // Upload one or more photos of your pages, or take them with your camera.
+      'Suba una o varias fotos de sus páginas, o hágalas con la cámara.',
+      // Check the automatic crop — drag a corner if needed — and pick a filter.
+      'Revise el recorte automático, arrastre una esquina si hace falta y elija un filtro.',
+      // Download one PDF with all pages, searchable if you turn on text recognition.
+      'Descargue un único PDF con todas las páginas, con texto buscable si activa el reconocimiento de texto.',
     ],
     benefits: [
       {
@@ -1191,10 +1191,16 @@ const tools: ToolDictionary['tools'] = {
         body: 'El procesamiento se realiza en su navegador. Su documento nunca se sube a un servidor, así que después no hay nada que borrar.',
       },
       {
-        // Readable results
-        title: 'Resultados legibles',
-        // Contrast enhancement and grayscale controls improve the readability of your captured pages.
-        body: 'Los controles de mejora del contraste y de escala de grises mejoran la legibilidad de las páginas capturadas.',
+        // Finds and flattens the page
+        title: 'Encuentra y endereza la página',
+        // The four corners are detected, the background is cropped away and the perspective is corrected, so a page photographed at an angle comes out rectangular.
+        body: 'Se detectan las cuatro esquinas, se recorta el fondo y se corrige la perspectiva, de modo que una página fotografiada en ángulo sale rectangular.',
+      },
+      {
+        // Clean, readable scans
+        title: 'Escaneos limpios y legibles',
+        // Shadows, uneven light and yellow tint are evened out. Filters for colour, grayscale, black and white and receipts keep signatures and stamps.
+        body: 'Se atenúan las sombras, la luz irregular y el tono amarillento. Los filtros de color, escala de grises, blanco y negro y recibos conservan firmas y sellos.',
       },
       {
         // No sign-up, no watermark
@@ -1211,10 +1217,40 @@ const tools: ToolDictionary['tools'] = {
         a: 'No. Esta herramienta se ejecuta íntegramente en su navegador web mediante JavaScript y Web Workers. El archivo se lee desde su dispositivo, se procesa en memoria y se guarda de nuevo en su dispositivo.',
       },
       {
-        // Do I need a scanner?
-        q: '¿Necesito un escáner?',
-        // No. Any phone, tablet or laptop camera works. Good lighting and a dark background give the best results.
-        a: 'No. Sirve la cámara de cualquier teléfono, tableta o portátil. Una buena iluminación y un fondo oscuro dan los mejores resultados.',
+        // Do I need a scanner or an app?
+        q: '¿Necesito un escáner o una aplicación?',
+        // No. A phone, tablet or laptop with a browser is enough: upload a photo or use the camera. Nothing is installed.
+        a: 'No. Basta un teléfono, una tableta o un portátil con navegador: suba una foto o use la cámara. No se instala nada.',
+      },
+      {
+        // How is this different from Image to PDF?
+        q: '¿En qué se diferencia de Imagen a PDF?',
+        // Image to PDF places pictures on pages as they are. Scan to PDF processes a photo of a document: it finds the page, crops away the surroundings, corrects the perspective and cleans the paper, so the result looks scanned.
+        a: 'Imagen a PDF coloca las imágenes en las páginas tal cual. Escanear a PDF procesa una foto de un documento: encuentra la página, recorta lo que la rodea, corrige la perspectiva y limpia el papel, de modo que el resultado parece escaneado.',
+      },
+      {
+        // What if the page is not detected correctly?
+        q: '¿Y si la página no se detecta bien?',
+        // When the edges are hard to see — white paper on a white table, or a page partly outside the photo — the tool asks you to check the corners. Drag them into place with the magnifier; you can always go back to the automatic result.
+        a: 'Cuando los bordes apenas se distinguen (papel blanco sobre una mesa blanca, o una página que sale en parte de la foto), la herramienta le pide que revise las esquinas. Arrástrelas a su sitio con la lupa; siempre puede volver al resultado automático.',
+      },
+      {
+        // Can it remove every shadow?
+        q: '¿Puede quitar todas las sombras?',
+        // Moderate shadows, uneven lighting and colour casts are corrected. Very dark shadows, lamp glare and blur lose information in the photo itself and cannot be fully restored: retake the photo in even light for the best result.
+        a: 'Se corrigen las sombras moderadas, la iluminación irregular y las dominantes de color. Las sombras muy oscuras, los reflejos de lámpara y el desenfoque hacen perder información en la propia foto y no se pueden recuperar del todo: para un mejor resultado, repita la foto con luz uniforme.',
+      },
+      {
+        // Can I make the PDF searchable?
+        q: '¿Puedo hacer que el PDF tenga texto buscable?',
+        // Yes. Turn on Searchable PDF and choose the language. Text recognition runs on your device and adds an invisible text layer in English, French, Spanish, German, Italian or Arabic. Recognition is not perfect, especially for handwriting.
+        a: 'Sí. Active «Con texto buscable» y elija el idioma. El reconocimiento de texto se ejecuta en su dispositivo y añade una capa de texto invisible en inglés, francés, español, alemán, italiano o árabe. El reconocimiento no es perfecto, sobre todo con la escritura a mano.',
+      },
+      {
+        // Which photos work best?
+        q: '¿Qué fotos funcionan mejor?',
+        // The whole page in the frame, on a surface darker than the paper, in even light, with the camera roughly above the page. JPG, PNG and WebP are accepted; HEIC opens in browsers that can decode it, such as Safari.
+        a: 'La página entera dentro del encuadre, sobre una superficie más oscura que el papel, con luz uniforme y la cámara más o menos sobre la página. Se aceptan JPG, PNG y WebP; HEIC se abre en los navegadores que pueden descodificarlo, como Safari.',
       },
     ],
   },
