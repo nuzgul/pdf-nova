@@ -18,7 +18,10 @@ const flag = (name) => {
 };
 const only = flag('--only')?.split(',');
 const scale = Number(flag('--scale') ?? 1);
-const outDir = path.resolve(args[0] ?? 'tests/fixtures/scan-corpus');
+// --variant n (n ≥ 1): the same scenes with other angles, positions, light, shadows and grain — a set the
+// scanner was never tuned on (the engine's authors only saw variant 0).
+const variant = Number(flag('--variant') ?? 0);
+const outDir = path.resolve(args[0] ?? (variant ? `tests/fixtures/scan-corpus-v${variant}` : 'tests/fixtures/scan-corpus'));
 
 const LETTER_TEXT = [
   'Northfield Water Cooperative',
@@ -199,6 +202,40 @@ const SCENES = [
   { name: '22-phone-portrait-exif', doc: 'table', bg: 'cloth', W: 2000, H: 1500, page: { zoom: 0.42, x: 0.5, y: 0.5, rz: 92, rx: 6 }, light: 0.35, noise: 0.2, blur: 0.6 },
 ];
 
+/** Small deterministic generator, so a variant is the same photos on every run. */
+function random(seed) {
+  let t = seed >>> 0;
+  return () => {
+    t = (t + 0x6d2b79f5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** The scene with other angles, place, light and shadow; what is being tested (expect) stays the same. */
+function vary(s, index) {
+  if (!variant) return s;
+  const rnd = random(variant * 1000 + index);
+  const span = (amount) => (rnd() * 2 - 1) * amount;
+  const out = { ...s, seed: 20 + variant * 7 + index, lightAt: [20 + rnd() * 60, 15 + rnd() * 60] };
+  if (s.page && s.expect !== 'full') {
+    const flip = rnd() < 0.5 ? -1 : 1;
+    out.page = {
+      ...s.page,
+      zoom: s.page.zoom * (1 + span(0.06)),
+      x: s.expect === 'hard' && s.name.includes('out-of-frame') ? s.page.x : 0.5 + span(0.04),
+      y: s.expect === 'hard' && s.name.includes('out-of-frame') ? s.page.y : 0.5 + span(0.03),
+      rz: (s.page.rz ?? 0) * flip + span(5),
+      rx: (s.page.rx ?? 0) * (0.6 + rnd() * 0.6),
+      ry: ((s.page.ry ?? 0) + span(5)) * flip,
+    };
+  }
+  if (s.shadow) out.shadow = [0.25 + rnd() * 0.5, 0.25 + rnd() * 0.5, s.shadow[2] * (0.8 + rnd() * 0.4), s.shadow[3]];
+  out.light = Math.min(1, (s.light ?? 0) * (0.8 + rnd() * 0.5));
+  return out;
+}
+
 function sceneHtml(s) {
   const bg = BACKGROUNDS[s.bg];
   const doc = s.doc ? DOCS[s.doc] : null;
@@ -224,11 +261,11 @@ function sceneHtml(s) {
   <div id="scene" style="position:relative;width:${s.W}px;height:${s.H}px;overflow:hidden;filter:blur(${s.blur ?? 0}px)">
     <div style="position:absolute;inset:0;background:${bg.base}"></div>
     <svg width="${s.W}" height="${s.H}" style="position:absolute;inset:0;mix-blend-mode:multiply;opacity:${bg.strength}">
-      <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${bg.grain}" numOctaves="5" seed="11"/><feColorMatrix values=".4 .4 .4 0 .28  .4 .4 .4 0 .28  .4 .4 .4 0 .28  0 0 0 0 1"/></filter>
+      <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${bg.grain}" numOctaves="5" seed="${s.seed ?? 11}"/><feColorMatrix values=".4 .4 .4 0 .28  .4 .4 .4 0 .28  .4 .4 .4 0 .28  0 0 0 0 1"/></filter>
       <rect width="100%" height="100%" filter="url(#grain)"/></svg>
     ${clutter}
     ${page}
-    <div style="position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(ellipse 90% 80% at 30% 22%,#fff 0,rgb(${255 - 150 * light},${255 - 150 * light},${255 - 140 * light}) 100%)"></div>
+    <div style="position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(ellipse 90% 80% at ${s.lightAt?.[0] ?? 30}% ${s.lightAt?.[1] ?? 22}%,#fff 0,rgb(${255 - 150 * light},${255 - 150 * light},${255 - 140 * light}) 100%)"></div>
     ${sh ? `<div style="position:absolute;left:${(sh[0] - sh[2]) * s.W}px;top:${(sh[1] - sh[2] * 0.7) * s.H}px;width:${sh[2] * 2 * s.W}px;height:${sh[2] * 1.4 * s.H}px;border-radius:45% 55% 60% 40%;background:rgba(10,10,25,${sh[3]});filter:blur(${s.W * 0.045}px);mix-blend-mode:multiply"></div>` : ''}
     ${s.cast ? `<div style="position:absolute;inset:0;mix-blend-mode:multiply;background:${s.cast}"></div>` : ''}
     ${dim ? `<div style="position:absolute;inset:0;background:rgba(0,0,0,${dim})"></div>` : ''}
@@ -241,8 +278,9 @@ function sceneHtml(s) {
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
 const truth = {};
-for (const s of SCENES) {
-  if (only && !only.some((n) => s.name.includes(n))) continue;
+for (const [index, original] of SCENES.entries()) {
+  if (only && !only.some((n) => original.name.includes(n))) continue;
+  const s = vary(original, index);
   const scene = { ...s, W: Math.round(s.W * scale), H: Math.round(s.H * scale) };
   const page = await browser.newPage({ viewport: { width: scene.W, height: scene.H }, deviceScaleFactor: 1 });
   await page.setContent(sceneHtml(scene));

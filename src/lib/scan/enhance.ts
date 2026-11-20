@@ -2,7 +2,7 @@
  * Scan filters: divide by the estimated paper background (removes shadows, gradients and colour casts), then a
  * tone curve that sends paper to white and keeps ink, then a thresholded unsharp mask. See docs/scan-engine/PLAN.md.
  */
-import { boxBlur, copyPixels, downscale, luminance, resizeArea, sampleBilinear } from './image';
+import { boxBlur, copyPixels, downscale, luminance, rankFilter, resizeArea, sampleBilinear } from './image';
 import type { Adjustments, Pixels, ScanFilter } from './types';
 
 type Concrete = Exclude<ScanFilter, 'auto' | 'original'>;
@@ -32,10 +32,35 @@ export function applyFilter(src: Pixels, filter: ScanFilter, adjust: Adjustments
   let out: Pixels;
   if (f === 'color') out = colorFilter(src, a);
   else if (f === 'bw') out = bwFilter(src, a);
-  else if (f === 'receipt') out = cleanFilter(src, a, { blockDiv: 40, gamma: 0.9, whiten: 0.04, sharpen: 1.8, gray: true });
-  else out = cleanFilter(src, a, { blockDiv: 28, gamma: 0.5, whiten: 0, sharpen: 1, gray: f === 'gray' });
+  else if (f === 'receipt')
+    out = cleanFilter(src, a, { blockDiv: 40, gamma: 0.9, whiten: 0.04, sharpen: 1.8, gray: true });
+  else out = cleanFilter(src, a, { blockDiv: 40, gamma: 0.5, whiten: 0, sharpen: 1, gray: f === 'gray' });
+  trimEdges(out);
   finalAdjust(out, a);
   return out;
+}
+
+/**
+ * The outline rarely sits exactly on the paper's edge: a sliver of desk along the border turns into a dark
+ * (or, in black & white, dashed) frame. The outermost ~0.15 % repeats the first clean row/column inside.
+ */
+function trimEdges(img: Pixels): void {
+  const { width: W, height: H, data } = img;
+  const m = Math.max(2, Math.round(Math.max(W, H) / 700));
+  if (W <= 4 * m || H <= 4 * m) return;
+  const copy = (to: number, from: number) => {
+    data[to] = data[from];
+    data[to + 1] = data[from + 1];
+    data[to + 2] = data[from + 2];
+  };
+  for (let y = 0; y < H; y++) {
+    const sy = y < m ? m : y >= H - m ? H - 1 - m : y;
+    for (let x = 0; x < W; x++) {
+      const sx = x < m ? m : x >= W - m ? W - 1 - m : x;
+      if (sx !== x || sy !== y) copy((y * W + x) * 4, (sy * W + sx) * 4);
+      else if (x === m) x = W - m - 1; // skip the interior of the row
+    }
+  }
 }
 
 export function resolveAuto(src: Pixels): Concrete {
@@ -48,10 +73,8 @@ interface PageStats {
   paperShare: number;
   /** Share of blocks filled with saturated colour (photos, seals, coloured frames). */
   colorfulShare: number;
-  /** Darkest ink relative to the paper (5th percentile of divided luminance, 0…1). */
+  /** Darkest ink relative to the paper (2nd percentile of divided luminance, 0…1). */
   inkLevel: number;
-  /** Noise on paper relative to paper level. */
-  noise: number;
 }
 
 function decide(s: PageStats): Concrete {
@@ -60,13 +83,10 @@ function decide(s: PageStats): Concrete {
   return 'clean';
 }
 
-/** Auto: faint print gets stronger cleaning, noisy photos less sharpening. */
+/** Auto: faint print (pencil, washed-out copies) gets a stronger curve. Noise is handled inside every filter. */
 function tune(s: PageStats, f: Concrete, a: Adjustments): Adjustments {
-  let strength = a.strength;
-  let sharpness = a.sharpness;
-  if (f !== 'color' && s.inkLevel > 0.4) strength += Math.min(0.25, (s.inkLevel - 0.4) * 0.8);
-  if (s.noise > 0.02) sharpness -= Math.min(0.25, (s.noise - 0.02) * 8);
-  return { ...a, strength: clamp(strength, 0, 1), sharpness: clamp(sharpness, 0, 1) };
+  if (f === 'color' || s.inkLevel <= 0.35) return a;
+  return { ...a, strength: clamp(a.strength + Math.min(0.3, (s.inkLevel - 0.35) * 1.2), 0, 1) };
 }
 
 function pageStats(src: Pixels): PageStats {
@@ -99,40 +119,36 @@ function pageStats(src: Pixels): PageStats {
     const mx = Math.max(r, g, b);
     if (mx > 0.15 && (mx - Math.min(r, g, b)) / mx > 0.3) colorful++;
   }
-  // Ink level and paper noise from the divided luminance.
-  const lum = luminance(small);
-  const bgLum = estimateBackground(small, block, 1, 0.9);
+  // Ink level: the darkest 2 % of the divided luminance, on a copy large enough to keep text strokes.
+  const mid = downscale(src, 1000);
+  const bgLum = estimateBackground(
+    mid,
+    Math.max(12, Math.round(Math.max(mid.width, mid.height) / 28)),
+    1,
+    0.9,
+  );
+  const lum = luminance(mid);
   const hist = new Uint32Array(256);
-  let flatSum = 0;
-  let flatSq = 0;
-  let flatN = 0;
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const v = lum[y * W + x] / Math.max(16, sampleGrid(bgLum, 0, x, y));
+  for (let y = 0; y < mid.height; y++) {
+    for (let x = 0; x < mid.width; x++) {
+      const v = lum[y * mid.width + x] / Math.max(16, sampleGrid(bgLum, 0, x, y));
       hist[Math.min(255, Math.round(v * 200))]++;
-      if (v > 0.9 && v < 1.1) {
-        flatSum += v;
-        flatSq += v * v;
-        flatN++;
-      }
     }
   }
   let acc = 0;
-  let p5 = 0;
+  let p2 = 0;
   for (let b = 0; b < 256; b++) {
     acc += hist[b];
-    if (acc >= W * H * 0.05) {
-      p5 = b / 200;
+    if (acc >= lum.length * 0.02) {
+      p2 = b / 200;
       break;
     }
   }
-  const fm = flatN ? flatSum / flatN : 1;
   return {
     aspect: Math.max(W, H) / Math.min(W, H),
     paperShare: paperBlocks / n,
     colorfulShare: colorful / n,
-    inkLevel: p5,
-    noise: flatN ? Math.sqrt(Math.max(0, flatSq / flatN - fm * fm)) : 0,
+    inkLevel: p2,
   };
 }
 
@@ -153,61 +169,186 @@ function sampleGrid(bg: Background, c: number, x: number, y: number): number {
 }
 
 /**
- * Paper colour per block: the `pct` percentile of each channel (or of luminance when ch = 1) over a sparse
- * sample of the block, so text and small marks are ignored. Blocks much darker than their neighbourhood (a
- * large dark picture, not a shadow) are replaced by their neighbours, then the grid is smoothed.
+ * Paper colour per block, ignoring text and small marks: the `pct` percentile of luminance, and for colour the
+ * mean RGB of the pixels at or above it (a per-channel percentile is pushed up by noise far more in the dark,
+ * weak blue channel, which left yellowish blotches in deep shadows). Statistics come from an area-averaged copy
+ * (~16 samples across a block) to cut noise further. Blocks much darker than their neighbourhood (a large dark
+ * picture, not a shadow) are replaced by their neighbours, then the grid is smoothed.
  */
-function estimateBackground(src: Pixels, block: number, ch: 1 | 3, pct: number): Background {
-  const { width: W, height: H, data } = src;
-  const gw = Math.max(1, Math.ceil(W / block));
-  const gh = Math.max(1, Math.ceil(H / block));
-  const values = new Float32Array(gw * gh * ch);
-  const step = Math.max(1, Math.round(block / 16));
-  const hist = new Uint32Array(gw * ch * 256);
-  const counts = new Uint32Array(gw);
-  for (let by = 0; by < gh; by++) {
-    hist.fill(0);
-    counts.fill(0);
-    const y1 = Math.min(H, (by + 1) * block);
-    for (let y = by * block; y < y1; y += step) {
-      for (let x = 0; x < W; x += step) {
-        const bx = (x / block) | 0;
-        const p = (y * W + x) * 4;
-        counts[bx]++;
-        if (ch === 1) {
-          hist[bx * 256 + ((0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2] + 0.5) | 0)]++;
-        } else {
-          hist[(bx * 3) * 256 + data[p]]++;
-          hist[(bx * 3 + 1) * 256 + data[p + 1]]++;
-          hist[(bx * 3 + 2) * 256 + data[p + 2]]++;
-        }
+function estimateBackground(
+  src: Pixels,
+  block: number,
+  ch: 1 | 3,
+  pct: number,
+  inkFill = 0.25,
+  colourContent = false,
+): Background {
+  const gw = Math.max(1, Math.ceil(src.width / block));
+  const gh = Math.max(1, Math.ceil(src.height / block));
+  const small = block > 16 ? downscale(src, (Math.max(src.width, src.height) * 16) / block) : src;
+  const { width: W, height: H, data } = small;
+  const sbx = (block * W) / src.width;
+  const sby = (block * H) / src.height;
+  const n = gw * gh;
+  const cell = new Int32Array(W * H);
+  const lum = new Uint8Array(W * H);
+  const hist = new Uint16Array(n * 256);
+  const counts = new Uint32Array(n);
+  for (let y = 0, i = 0; y < H; y++) {
+    const by = Math.min(gh - 1, ((y + 0.5) / sby) | 0);
+    for (let x = 0; x < W; x++, i++) {
+      const k = by * gw + Math.min(gw - 1, ((x + 0.5) / sbx) | 0);
+      const p = i * 4;
+      const l = (0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2] + 0.5) | 0;
+      cell[i] = k;
+      lum[i] = l;
+      hist[k * 256 + l]++;
+      counts[k]++;
+    }
+  }
+  const level = new Uint8Array(n);
+  for (let k = 0; k < n; k++) {
+    const need = counts[k] * pct;
+    let acc = 0;
+    let v = 255;
+    for (let b = 0; b < 256; b++) {
+      acc += hist[k * 256 + b];
+      if (acc >= need) {
+        v = b;
+        break;
       }
     }
-    for (let bx = 0; bx < gw; bx++) {
-      const need = counts[bx] * pct;
-      for (let c = 0; c < ch; c++) {
-        const o = (bx * ch + c) * 256;
-        let acc = 0;
-        let v = 255;
-        for (let b = 0; b < 256; b++) {
-          acc += hist[o + b];
-          if (acc >= need) {
-            v = b;
-            break;
-          }
-        }
-        values[(by * gw + bx) * ch + c] = v;
-      }
+    level[k] = counts[k] ? v : 255;
+  }
+  const values = new Float32Array(n * ch);
+  if (ch === 1) values.set(level);
+  else {
+    const sums = new Float64Array(n * 4);
+    for (let i = 0; i < W * H; i++) {
+      const k = cell[i];
+      if (lum[i] < level[k]) continue;
+      const p = i * 4;
+      sums[k * 4] += data[p];
+      sums[k * 4 + 1] += data[p + 1];
+      sums[k * 4 + 2] += data[p + 2];
+      sums[k * 4 + 3]++;
+    }
+    for (let k = 0; k < n; k++) {
+      const m = sums[k * 4 + 3];
+      for (let c = 0; c < 3; c++) values[k * 3 + c] = m ? sums[k * 4 + c] / m : 255;
     }
   }
   const bg: Background = { gw, gh, block, ch, values };
-  fillDarkBlocks(bg);
+  fillDarkBlocks(bg, inkFill, colourContent);
   smoothGrid(bg);
   return bg;
 }
 
-/** Replace blocks far darker than the bright part of their 5×5 neighbourhood (ink areas, not shadows). */
-function fillDarkBlocks(bg: Background): void {
+/**
+ * Second, finer pass (half the block size) on the already divided image, paper pixels only: the coarse map
+ * cannot follow a steep illumination edge (a hand or phone shadow), which left a grey smudge along it. Each
+ * fine block measures how far its paper still is from 1 and corrects the map there; blocks with little paper
+ * (large ink areas) are left alone, so dark content is not erased.
+ */
+function refineBackground(src: Pixels, bg: Background): Background {
+  const block = Math.max(8, Math.round(bg.block / 2));
+  const gw = Math.max(1, Math.ceil(src.width / block));
+  const gh = Math.max(1, Math.ceil(src.height / block));
+  const small = block > 8 ? downscale(src, (Math.max(src.width, src.height) * 8) / block) : src;
+  const { width: W, height: H, data } = small;
+  const sx = src.width / W;
+  const sy = src.height / H;
+  const BINS = 128; // v in [0.5, 1.3)
+  const hist = new Uint16Array(gw * gh * BINS);
+  const counts = new Uint32Array(gw * gh);
+  const paperish = new Uint32Array(gw * gh);
+  const bgLum = (x: number, y: number) =>
+    bg.ch === 1
+      ? sampleGrid(bg, 0, x, y)
+      : 0.299 * sampleGrid(bg, 0, x, y) + 0.587 * sampleGrid(bg, 1, x, y) + 0.114 * sampleGrid(bg, 2, x, y);
+  for (let y = 0; y < H; y++) {
+    const fy = (y + 0.5) * sy;
+    const by = Math.min(gh - 1, (fy / block) | 0);
+    for (let x = 0; x < W; x++) {
+      const fx = (x + 0.5) * sx;
+      const k = by * gw + Math.min(gw - 1, (fx / block) | 0);
+      const p = (y * W + x) * 4;
+      const v =
+        (0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]) /
+        Math.max(4, bgLum(fx - 0.5, fy - 0.5));
+      counts[k]++;
+      if (v < 0.6) continue;
+      paperish[k]++;
+      hist[k * BINS + Math.min(BINS - 1, Math.max(0, ((v - 0.5) * (BINS / 0.8)) | 0))]++;
+    }
+  }
+  const res = new Float32Array(gw * gh).fill(1);
+  for (let k = 0; k < gw * gh; k++) {
+    if (paperish[k] < counts[k] * 0.3) continue;
+    const need = paperish[k] * 0.8;
+    let acc = 0;
+    for (let b = 0; b < BINS; b++) {
+      acc += hist[k * BINS + b];
+      if (acc >= need) {
+        res[k] = 0.5 + ((b + 0.5) * 0.8) / BINS;
+        break;
+      }
+    }
+  }
+  const fine: Background = { gw, gh, block, ch: 1, values: res };
+  smoothGrid(fine);
+  const values = new Float32Array(gw * gh * bg.ch);
+  for (let j = 0; j < gh; j++) {
+    for (let i = 0; i < gw; i++) {
+      const k = j * gw + i;
+      const r = clamp(res[k], 0.6, 1.15);
+      // Fine block centre in full-size pixels, read from the coarse map.
+      const cx = (i + 0.5) * block - 0.5;
+      const cy = (j + 0.5) * block - 0.5;
+      for (let c = 0; c < bg.ch; c++) values[k * bg.ch + c] = sampleGrid(bg, c, cx, cy) * r;
+    }
+  }
+  return { gw, gh, block, ch: bg.ch, values };
+}
+
+/**
+ * Sensor noise on the paper relative to the paper level: differences of divided luminance 3 px apart on
+ * sparse paper pixels (for two independent samples the median |difference| is 0.954 σ).
+ */
+function paperNoise(src: Pixels, bg: Background): number {
+  const { width: W, height: H, data } = src;
+  const diffs: number[] = [];
+  const at = (x: number, y: number) => {
+    const p = (y * W + x) * 4;
+    let l = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+    let b = 0;
+    if (bg.ch === 1) b = sampleGrid(bg, 0, x, y);
+    else
+      b = 0.299 * sampleGrid(bg, 0, x, y) + 0.587 * sampleGrid(bg, 1, x, y) + 0.114 * sampleGrid(bg, 2, x, y);
+    l /= Math.max(16, b);
+    return l;
+  };
+  const stepY = Math.max(1, Math.floor(H / 160));
+  const stepX = Math.max(1, Math.floor(W / 160));
+  for (let y = 0; y < H; y += stepY) {
+    for (let x = 0; x + 3 < W; x += stepX) {
+      const a = at(x, y);
+      const b = at(x + 3, y);
+      if (a > 0.85 && a < 1.15 && b > 0.85 && b < 1.15) diffs.push(Math.abs(a - b));
+    }
+  }
+  if (diffs.length < 50) return 0;
+  diffs.sort((u, v) => u - v);
+  return diffs[diffs.length >> 1] / 0.954;
+}
+
+/**
+ * Replace blocks far darker than the bright part of their 5×5 neighbourhood: large ink areas (black ink is ~0.1
+ * of the paper). Shadows rarely fall under a quarter of the lit paper, so they stay and get corrected. With
+ * `colourContent`, blocks whose colour differs from the paper's (a photo, a seal, a coloured band) are content
+ * too: a shadow darkens the paper but keeps its hue.
+ */
+function fillDarkBlocks(bg: Background, ratio: number, colourContent = false): void {
   const { gw, gh, ch, values } = bg;
   const n = gw * gh;
   const lum = new Float32Array(n);
@@ -216,6 +357,34 @@ function fillDarkBlocks(bg: Background): void {
       ch === 1 ? values[i] : 0.299 * values[i * 3] + 0.587 * values[i * 3 + 1] + 0.114 * values[i * 3 + 2];
   }
   const bad = new Uint8Array(n);
+  if (colourContent && ch === 3) {
+    const cr = new Float32Array(n);
+    const cg = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const sum = values[i * 3] + values[i * 3 + 1] + values[i * 3 + 2] + 1e-3;
+      cr[i] = values[i * 3] / sum;
+      cg[i] = values[i * 3 + 1] / sum;
+    }
+    const mr = [...cr].sort((a, b) => a - b)[n >> 1];
+    const mg = [...cg].sort((a, b) => a - b)[n >> 1];
+    for (let i = 0; i < n; i++) if (Math.abs(cr[i] - mr) + Math.abs(cg[i] - mg) > 0.035) bad[i] = 1;
+    // Greyish parts inside a picture: blocks mostly surrounded by content are content too.
+    for (let round = 0; round < 3; round++) {
+      const next = bad.slice();
+      for (let y = 0; y < gh; y++) {
+        for (let x = 0; x < gw; x++) {
+          const i = y * gw + x;
+          const around =
+            (x > 0 ? bad[i - 1] : 0) +
+            (x < gw - 1 ? bad[i + 1] : 0) +
+            (y > 0 ? bad[i - gw] : 0) +
+            (y < gh - 1 ? bad[i + gw] : 0);
+          if (around >= 3) next[i] = 1;
+        }
+      }
+      bad.set(next);
+    }
+  }
   const neigh: number[] = [];
   for (let y = 0; y < gh; y++) {
     for (let x = 0; x < gw; x++) {
@@ -225,11 +394,11 @@ function fillDarkBlocks(bg: Background): void {
       }
       neigh.sort((a, b) => a - b);
       const ref = neigh[Math.floor(neigh.length * 0.8)];
-      if (lum[y * gw + x] < ref * 0.62) bad[y * gw + x] = 1;
+      if (lum[y * gw + x] < ref * ratio) bad[y * gw + x] = 1;
     }
   }
   // Grow the good blocks into the bad ones (a few rounds; anything left keeps its own value).
-  for (let round = 0; round < 8; round++) {
+  for (let round = 0; round < 16; round++) {
     let changed = false;
     const next = bad.slice();
     for (let y = 0; y < gh; y++) {
@@ -301,7 +470,10 @@ function forEachGain(
     g = g < 0 ? 0 : g > gw - 1 ? gw - 1 : g;
     x0[x] = Math.min(gw - 2, Math.floor(g));
     fx[x] = g - x0[x];
-    if (gw === 1) (x0[x] = 0), (fx[x] = 0);
+    if (gw === 1) {
+      x0[x] = 0;
+      fx[x] = 0;
+    }
   }
   const row = new Float32Array(gw * ch);
   const gain = new Float32Array(ch);
@@ -313,8 +485,13 @@ function forEachGain(
     const j1 = Math.min(gh - 1, j0 + 1);
     const ay = gy - j0;
     for (let k = 0; k < gw * ch; k++) {
-      const v = values[j0 * gw * ch + k] * (1 - ay) + values[j1 * gw * ch + k] * ay;
-      row[k] = LUT_SCALE / Math.max(minBg, v);
+      row[k] = Math.max(4, values[j0 * gw * ch + k] * (1 - ay) + values[j1 * gw * ch + k] * ay);
+    }
+    // The gain limit applies to brightness only; the channel ratios (colour cast) are always fully corrected.
+    for (let i = 0; i < gw; i++) {
+      const l = ch === 1 ? row[i] : 0.299 * row[i * 3] + 0.587 * row[i * 3 + 1] + 0.114 * row[i * 3 + 2];
+      const limit = l < minBg ? l / minBg : 1;
+      for (let c = 0; c < ch; c++) row[i * ch + c] = (LUT_SCALE / row[i * ch + c]) * limit;
     }
     let p = y * W * 4;
     for (let x = 0; x < W; x++, p += 4) {
@@ -331,11 +508,11 @@ function forEachGain(
  * Tone curve on divided values (paper = 1): white point with headroom for leftover shading, black point,
  * and a gamma that darkens ink. `strength` 0…1 scales all three.
  */
-function toneLut(strength: number, gammaBoost: number, whiten: number): Uint8ClampedArray {
+function toneLut(strength: number, gammaBoost: number, whiten: number, noise = 0): Uint8ClampedArray {
   const s = clamp(strength, 0, 1);
-  const wp = 1 - (0.03 + 0.14 * s) - whiten;
+  const wp = Math.min(1 - (0.02 + 0.06 * s) - whiten, 1 - 2.5 * noise);
   const bp = 0.04 + 0.14 * s;
-  const gamma = 1 + gammaBoost * s * 2 * 0.5;
+  const gamma = 1 + gammaBoost * s;
   const lut = new Uint8ClampedArray(LUT_SIZE);
   for (let i = 0; i < LUT_SIZE; i++) {
     const v = i / LUT_SCALE;
@@ -358,8 +535,10 @@ interface CleanOptions {
 function cleanFilter(src: Pixels, a: Adjustments, o: CleanOptions): Pixels {
   const { width: W, height: H, data } = src;
   const block = Math.max(12, Math.round(Math.max(W, H) / o.blockDiv));
-  const bg = estimateBackground(src, block, 3, 0.9);
-  const lut = toneLut(a.strength, o.gamma, o.whiten);
+  const bg = refineBackground(src, estimateBackground(src, block, 3, 0.9));
+  // Noisy (low-light) photos need more headroom under white, or the paper turns speckled.
+  const noise = paperNoise(src, bg);
+  const lut = toneLut(a.strength, o.gamma, o.whiten, noise);
   const out = new Uint8ClampedArray(W * H * 4);
   const top = LUT_SIZE - 1;
   forEachGain(W, H, bg, 4, (p, g) => {
@@ -380,19 +559,33 @@ function cleanFilter(src: Pixels, a: Adjustments, o: CleanOptions): Pixels {
     out[p + 3] = 255;
   });
   const result = { data: out, width: W, height: H };
-  sharpen(result, a.sharpness * 2 * 0.6 * o.sharpen);
+  // Sharpening noise only makes it visible: back off on noisy (low-light) photos.
+  sharpen(result, a.sharpness * 2 * 0.6 * o.sharpen * clamp(1 - (noise - 0.02) * 10, 0.4, 1));
   return result;
 }
 
 /** color: luminance-only correction (hue and saturation kept), mild white balance, contrast, no forced white. */
 function colorFilter(src: Pixels, a: Adjustments): Pixels {
   const { width: W, height: H, data } = src;
-  const block = Math.max(16, Math.round(Math.max(W, H) / 12));
-  const bg = estimateBackground(src, block, 1, 0.9);
+  const block = Math.max(16, Math.round(Math.max(W, H) / 40));
+  // Paper colour per block with coloured content (photos, seals, bands) left out, then its luminance only.
+  const rgbBg = estimateBackground(src, block, 3, 0.9, 0.25, true);
+  const lumBg: Background = { ...rgbBg, ch: 1, values: new Float32Array(rgbBg.gw * rgbBg.gh) };
+  for (let i = 0; i < lumBg.values.length; i++) {
+    lumBg.values[i] =
+      0.299 * rgbBg.values[i * 3] + 0.587 * rgbBg.values[i * 3 + 1] + 0.114 * rgbBg.values[i * 3 + 2];
+  }
+  // No fine pass here: on colour pages it would take pictures for shadowed paper and wash them out.
+  const bg = lumBg;
   const s = clamp(a.strength, 0, 1);
   // Paper colour for a partial white balance, from the brightest quarter of the corrected page.
   const small = downscale(src, 256);
-  const sbg = estimateBackground(small, Math.max(8, Math.round(Math.max(small.width, small.height) / 12)), 1, 0.9);
+  const sbg = estimateBackground(
+    small,
+    Math.max(8, Math.round(Math.max(small.width, small.height) / 12)),
+    1,
+    0.9,
+  );
   const sums = [0, 0, 0];
   let k = 0;
   for (let y = 0; y < small.height; y++) {
@@ -410,8 +603,8 @@ function colorFilter(src: Pixels, a: Adjustments): Pixels {
   }
   const paper = sums.map((v) => (k ? v / k : 255));
   const paperLum = 0.299 * paper[0] + 0.587 * paper[1] + 0.114 * paper[2];
-  // Half of the cast is removed: a cream certificate stays cream, a yellow lamp cast mostly goes.
-  const wb = paper.map((v) => 1 + 0.5 * (paperLum / Math.max(1, v) - 1));
+  // 70 % of the cast is removed: a cream certificate stays slightly cream, a yellow lamp cast mostly goes.
+  const wb = paper.map((v) => 1 + 0.7 * (paperLum / Math.max(1, v) - 1));
   const target = 0.93 + 0.03 * s; // paper ends near 240, not clipped
   const sat = 1 + 0.3 * s;
   const contrast = 1 + 0.4 * s;
@@ -423,7 +616,7 @@ function colorFilter(src: Pixels, a: Adjustments): Pixels {
   }
   const out = new Uint8ClampedArray(W * H * 4);
   const top = LUT_SIZE - 1;
-  forEachGain(W, H, bg, 2.5, (p, g) => {
+  forEachGain(W, H, bg, 4, (p, g) => {
     const gain = g[0];
     const r = data[p] * wb[0];
     const gg = data[p + 1] * wb[1];
@@ -443,42 +636,52 @@ function colorFilter(src: Pixels, a: Adjustments): Pixels {
   return result;
 }
 
-/** bw: Sauvola threshold on the divided luminance, with a short ramp so glyph edges stay anti-aliased. */
+/**
+ * bw: local threshold on the divided luminance (paper = 1), 60 % of the way from the local ink level to the
+ * paper: black strokes stay close to their width while faint 1 px lines and grey print still count as ink
+ * (halfway left them dashed). Where there is no ink nearby the ceiling keeps it well under the paper, so noise
+ * never turns black. A short ramp keeps glyph edges anti-aliased.
+ */
 function bwFilter(src: Pixels, a: Adjustments): Pixels {
   const { width: W, height: H, data } = src;
-  const block = Math.max(12, Math.round(Math.max(W, H) / 28));
-  const bg = estimateBackground(src, block, 3, 0.9);
+  const block = Math.max(12, Math.round(Math.max(W, H) / 40));
+  const bg = refineBackground(src, estimateBackground(src, block, 3, 0.9));
+  const noise = paperNoise(src, bg);
   const v = new Float32Array(W * H);
   forEachGain(W, H, bg, 4, (p, g) => {
-    const r = data[p] * g[0];
-    const gg = data[p + 1] * g[1];
-    const b = data[p + 2] * g[2];
-    v[p >> 2] = (0.299 * r + 0.587 * gg + 0.114 * b) / LUT_SCALE;
+    v[p >> 2] =
+      (0.299 * data[p] * g[0] + 0.587 * data[p + 1] * g[1] + 0.114 * data[p + 2] * g[2]) / LUT_SCALE;
   });
-  // Local mean and deviation on a 1/4 grid (cheap, smooth enough for a window of ~1/40 of the page).
+  // Low-light noise would break thin lines into dashes: smooth a little first (not otherwise: smoothing
+  // fattens small strokes and closes small counters).
+  if (noise > 0.02) boxBlur(v, W, H, 1, 1);
+  // Local ink level: minimum over 4×4 blocks, spread over a window of ~1/50 of the page, smoothed.
   const f = 4;
-  const sw = Math.max(1, Math.round(W / f));
-  const sh = Math.max(1, Math.round(H / f));
-  const mean = resizeArea(v, W, H, 1, sw, sh);
-  const sq = new Float32Array(W * H);
-  for (let i = 0; i < W * H; i++) sq[i] = v[i] * v[i];
-  const meanSq = resizeArea(sq, W, H, 1, sw, sh);
-  const radius = Math.max(2, Math.round(Math.max(sw, sh) / 80));
-  boxBlur(mean, sw, sh, radius, 2);
-  boxBlur(meanSq, sw, sh, radius, 2);
-  const k = 0.12 + 0.2 * clamp(a.strength, 0, 1);
+  const sw = Math.ceil(W / f);
+  const sh = Math.ceil(H / f);
+  const dark = new Float32Array(sw * sh).fill(Infinity);
+  for (let y = 0; y < H; y++) {
+    const o = ((y / f) | 0) * sw;
+    for (let x = 0; x < W; x++) {
+      const j = o + ((x / f) | 0);
+      const val = v[y * W + x];
+      if (val < dark[j]) dark[j] = val;
+    }
+  }
+  const radius = Math.max(2, Math.round(Math.max(sw, sh) / 50));
+  rankFilter(dark, sw, sh, radius, 'min');
+  boxBlur(dark, sw, sh, radius, 1);
+  // Strength moves the ceiling: stronger = fainter marks become ink.
+  const ceiling = 0.85 + 0.1 * clamp(a.strength, 0, 1) - 2 * noise;
+  const t = new Float32Array(sw * sh);
+  for (let j = 0; j < t.length; j++) t[j] = Math.min(ceiling, dark[j] + (1 - dark[j]) * 0.6);
   const ramp = 0.06;
   const out = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++) {
+    const sy = (y + 0.5) / f;
     for (let x = 0; x < W; x++) {
-      const sx = ((x + 0.5) * sw) / W;
-      const sy = ((y + 0.5) * sh) / H;
-      const m = sampleBilinear(mean, sw, sh, sx, sy);
-      const sd = Math.sqrt(Math.max(0, sampleBilinear(meanSq, sw, sh, sx, sy) - m * m));
-      // Never call paper-level pixels ink, whatever the neighbourhood says.
-      const t = Math.min(0.88, m * (1 + k * (sd / 0.5 - 1)));
       const i = y * W + x;
-      const o = clamp((v[i] - t) / ramp + 0.5, 0, 1) * 255;
+      const o = clamp((v[i] - sampleBilinear(t, sw, sh, (x + 0.5) / f, sy)) / ramp + 0.5, 0, 1) * 255;
       const p = i * 4;
       out[p] = out[p + 1] = out[p + 2] = o;
       out[p + 3] = 255;

@@ -64,4 +64,7 @@ next-env.d.ts
 
 # Claude Code helper worktrees
 .claude/worktrees/
-tests/fixtures/scan-corpus/
+tests/fixtures/scan-corpus*/
+docs/scan-engine/examples/corpus-*
+docs/scan-engine/examples/synth-*
+docs/scan-engine/results.json

@@ -6,6 +6,7 @@ auto
 aws
 azure
 bing
+blurry
 body
 certificate
 clutter

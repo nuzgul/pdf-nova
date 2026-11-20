@@ -33,7 +33,6 @@ interface Candidate {
   score: number;
   frameSides: number;
   lines: Line[];
-  ev: number[];
 }
 
 /** Find the page in a photo. Corners are 0…1 of the photo's width/height. */
@@ -69,7 +68,7 @@ export function detectDocument(src: Pixels): DetectResult {
   for (let i = 0; i < N; i++) maskF[i] = mask.data[i];
   boxBlur(maskF, W, H, 1, 2);
   const edges = pool(W, H, [
-    cannyLike(closed, W, H, 6),
+    cannyLike(closed, W, H, 1.5),
     cannyLike(chroma, W, H, 4),
     // Mask boundary, kept only where the paper score really steps (a smooth light gradient is not an edge).
     cannyLike(maskF, W, H, 0.08, paper, 3),
@@ -85,9 +84,6 @@ export function detectDocument(src: Pixels): DetectResult {
   if (cands.length === 0) return { quad: cloneQuad(FULL_QUAD), found: false, confidence: 0 };
   cands.sort((a, b) => b.score - a.score);
   let best = cands[0];
-  if (process.env.SCAN_DEBUG) {
-    for (const c of cands.slice(0, 6)) console.log(c.score.toFixed(3), c.frameSides, c.ev.map((v) => v.toFixed(2)).join(' '));
-  }
   // Never crop into the page: a clearly plausible quad (of real borders) that contains the winner is preferred.
   // Frame borders are excluded here: they always contain the page and must win on their own evidence.
   for (const c of cands) {
@@ -101,9 +97,7 @@ export function detectDocument(src: Pixels): DetectResult {
 
   // 7. Sub-pixel refinement on the larger copy.
   const quadMid = refine(mid, best, W, H);
-  const quad = orderQuad(
-    quadMid.map((p) => ({ x: clamp01(p.x / mid.width), y: clamp01(p.y / mid.height) })),
-  );
+  const quad = orderQuad(quadMid.map((p) => ({ x: clamp01(p.x / mid.width), y: clamp01(p.y / mid.height) })));
   return { quad, found: true, confidence: Math.round(confidence * 1000) / 1000 };
 }
 
@@ -134,10 +128,22 @@ function paperMask(score: Float32Array, W: number, H: number): { data: Uint8Arra
       const i = queue[head++];
       const x = i % W;
       const y = (i - x) / W;
-      if (x > 0 && !label[i - 1] && score[i - 1] > threshold) (label[i - 1] = next), (queue[tail++] = i - 1);
-      if (x < W - 1 && !label[i + 1] && score[i + 1] > threshold) (label[i + 1] = next), (queue[tail++] = i + 1);
-      if (y > 0 && !label[i - W] && score[i - W] > threshold) (label[i - W] = next), (queue[tail++] = i - W);
-      if (y < H - 1 && !label[i + W] && score[i + W] > threshold) (label[i + W] = next), (queue[tail++] = i + W);
+      if (x > 0 && !label[i - 1] && score[i - 1] > threshold) {
+        label[i - 1] = next;
+        queue[tail++] = i - 1;
+      }
+      if (x < W - 1 && !label[i + 1] && score[i + 1] > threshold) {
+        label[i + 1] = next;
+        queue[tail++] = i + 1;
+      }
+      if (y > 0 && !label[i - W] && score[i - W] > threshold) {
+        label[i - W] = next;
+        queue[tail++] = i - W;
+      }
+      if (y < H - 1 && !label[i + W] && score[i + W] > threshold) {
+        label[i + W] = next;
+        queue[tail++] = i + W;
+      }
     }
     if (tail > bestSize) {
       bestSize = tail;
@@ -156,8 +162,14 @@ function paperMask(score: Float32Array, W: number, H: number): { data: Uint8Arra
       queue[tail++] = i;
     }
   };
-  for (let x = 0; x < W; x++) push(x), push((H - 1) * W + x);
-  for (let y = 0; y < H; y++) push(y * W), push(y * W + W - 1);
+  for (let x = 0; x < W; x++) {
+    push(x);
+    push((H - 1) * W + x);
+  }
+  for (let y = 0; y < H; y++) {
+    push(y * W);
+    push(y * W + W - 1);
+  }
   while (head < tail) {
     const i = queue[head++];
     const x = i % W;
@@ -175,7 +187,14 @@ function paperMask(score: Float32Array, W: number, H: number): { data: Uint8Arra
  * Thin edges (Sobel, non-maximum suppression, hysteresis). Thresholds follow the gradient histogram with an
  * absolute floor. With `gate`, an edge only counts where `gate` itself has a gradient of at least `gateMin`.
  */
-function cannyLike(map: Float32Array, W: number, H: number, floor: number, gate?: Float32Array, gateMin = 0): Edges {
+function cannyLike(
+  map: Float32Array,
+  W: number,
+  H: number,
+  floor: number,
+  gate?: Float32Array,
+  gateMin = 0,
+): Edges {
   const N = W * H;
   const mag = new Float32Array(N);
   const ang = new Float32Array(N);
@@ -183,9 +202,21 @@ function cannyLike(map: Float32Array, W: number, H: number, floor: number, gate?
     for (let x = 1; x < W - 1; x++) {
       const i = y * W + x;
       const gx =
-        (map[i - W + 1] + 2 * map[i + 1] + map[i + W + 1] - map[i - W - 1] - 2 * map[i - 1] - map[i + W - 1]) / 8;
+        (map[i - W + 1] +
+          2 * map[i + 1] +
+          map[i + W + 1] -
+          map[i - W - 1] -
+          2 * map[i - 1] -
+          map[i + W - 1]) /
+        8;
       const gy =
-        (map[i + W - 1] + 2 * map[i + W] + map[i + W + 1] - map[i - W - 1] - 2 * map[i - W] - map[i - W + 1]) / 8;
+        (map[i + W - 1] +
+          2 * map[i + W] +
+          map[i + W + 1] -
+          map[i - W - 1] -
+          2 * map[i - W] -
+          map[i - W + 1]) /
+        8;
       let m = Math.sqrt(gx * gx + gy * gy);
       if (gate) {
         const hx = (gate[i + 1] - gate[i - 1]) / 2;
@@ -315,8 +346,13 @@ function houghLines(edges: Edges, W: number, H: number, maxLines: number): Line[
       for (let dt = -RT; dt <= RT && isMax; dt++) {
         let tt = t + dt;
         let rr0 = r;
-        if (tt < 0) (tt += THETA_BINS), (rr0 = 2 * diag - r);
-        else if (tt >= THETA_BINS) (tt -= THETA_BINS), (rr0 = 2 * diag - r);
+        if (tt < 0) {
+          tt += THETA_BINS;
+          rr0 = 2 * diag - r;
+        } else if (tt >= THETA_BINS) {
+          tt -= THETA_BINS;
+          rr0 = 2 * diag - r;
+        }
         for (let dr = -RR; dr <= RR; dr++) {
           const rr = rr0 + dr;
           if (rr < 0 || rr >= nRho || (dt === 0 && dr === 0)) continue;
@@ -338,7 +374,14 @@ function houghLines(edges: Edges, W: number, H: number, maxLines: number): Line[
     const line = refit(edges, W, H, Math.cos(theta), Math.sin(theta), p.r - diag);
     if (!line) continue;
     // Skip near-duplicates of a stronger line.
-    if (lines.some((l) => Math.abs(l.nx * line.nx + l.ny * line.ny) > Math.cos((2 * Math.PI) / 180) && Math.abs(l.rho - line.rho * Math.sign(l.nx * line.nx + l.ny * line.ny)) < 3)) continue;
+    if (
+      lines.some(
+        (l) =>
+          Math.abs(l.nx * line.nx + l.ny * line.ny) > Math.cos((2 * Math.PI) / 180) &&
+          Math.abs(l.rho - line.rho * Math.sign(l.nx * line.nx + l.ny * line.ny)) < 3,
+      )
+    )
+      continue;
     lines.push(line);
   }
   return lines;
@@ -476,7 +519,13 @@ function interiorAngles(q: Quad): number[] {
   });
 }
 
-function enumerate(lines: Line[], W: number, H: number, paper: Float32Array, paperThreshold: number): Candidate[] {
+function enumerate(
+  lines: Line[],
+  W: number,
+  H: number,
+  paper: Float32Array,
+  paperThreshold: number,
+): Candidate[] {
   const pairs: [number, number][] = [];
   const dir = lines.map((l) => Math.atan2(l.ny, l.nx));
   for (let i = 0; i < lines.length; i++) {
@@ -514,13 +563,20 @@ function enumerate(lines: Line[], W: number, H: number, paper: Float32Array, pap
       if (area < imageArea * 0.08) continue;
       const angles = interiorAngles(raw);
       if (angles.some((v) => v < 50 || v > 130)) continue;
-      const len = [0, 1, 2, 3].map((k) => Math.hypot(raw[k].x - raw[(k + 3) % 4].x, raw[k].y - raw[(k + 3) % 4].y));
+      const len = [0, 1, 2, 3].map((k) =>
+        Math.hypot(raw[k].x - raw[(k + 3) % 4].x, raw[k].y - raw[(k + 3) % 4].y),
+      );
       if (Math.min(...len) < Math.min(W, H) * 0.1) continue;
       if (Math.max(len[0], len[2]) > 3 * Math.min(len[0], len[2])) continue;
       if (Math.max(len[1], len[3]) > 3 * Math.min(len[1], len[3])) continue;
-      const { score, ev } = scoreQuad(raw, sides, W, H, paper, paperThreshold, angles, area / imageArea);
+      const score = scoreQuad(raw, sides, W, H, paper, paperThreshold, angles, area / imageArea);
       if (score <= 0) continue;
-      out.push({ quad: orderQuad(raw), score, frameSides: sides.filter((s) => s.frame).length, lines: sides, ev });
+      out.push({
+        quad: orderQuad(raw),
+        score,
+        frameSides: sides.filter((s) => s.frame).length,
+        lines: sides,
+      });
     }
   }
   return out;
@@ -539,7 +595,7 @@ function scoreQuad(
   paperThreshold: number,
   angles: number[],
   areaFrac: number,
-): { score: number; ev: number[] } {
+): number {
   const cx = (raw[0].x + raw[1].x + raw[2].x + raw[3].x) / 4;
   const cy = (raw[0].y + raw[1].y + raw[2].y + raw[3].y) / 4;
   const ev: number[] = [];
@@ -553,7 +609,10 @@ function scoreQuad(
     let iny = line.ny;
     const mxp = (a.x + b.x) / 2;
     const myp = (a.y + b.y) / 2;
-    if ((cx - mxp) * inx + (cy - myp) * iny < 0) (inx = -inx), (iny = -iny);
+    if ((cx - mxp) * inx + (cy - myp) * iny < 0) {
+      inx = -inx;
+      iny = -iny;
+    }
     const samples = 24;
     const inset = 4;
     let paperHits = 0;
@@ -582,7 +641,7 @@ function scoreQuad(
     const tb = along(line, b);
     const lo = Math.max(Math.min(ta, tb), line.t0);
     const hi = Math.min(Math.max(ta, tb), line.t1);
-    if (hi - lo < 0.7 * L) return { score: 0, ev };
+    if (hi - lo < 0.7 * L) return 0;
     const sup = line.support!;
     const i0 = Math.max(0, Math.min(sup.length - 1, Math.round(lo - line.t0)));
     const i1 = Math.max(0, Math.min(sup.length - 1, Math.round(hi - line.t0)));
@@ -595,7 +654,7 @@ function scoreQuad(
   const minE = Math.min(...ev);
   const meanE = (ev[0] + ev[1] + ev[2] + ev[3]) / 4;
   const dev = angles.reduce((s, v) => s + Math.abs(90 - v), 0) / 4;
-  return { score: (0.55 * minE + 0.45 * meanE) * (0.8 + 0.2 * Math.sqrt(areaFrac)) * (1 - (0.3 * dev) / 40), ev };
+  return (0.55 * minE + 0.45 * meanE) * (0.8 + 0.2 * Math.sqrt(areaFrac)) * (1 - (0.3 * dev) / 40);
 }
 
 function contains(outer: Quad, inner: Quad, tol: number): boolean {
@@ -659,7 +718,10 @@ function refine(mid: Pixels, cand: Candidate, W: number, H: number): Quad {
     let ny = (b.x - a.x) / L;
     const cx = (coarse[0].x + coarse[1].x + coarse[2].x + coarse[3].x) / 4;
     const cy = (coarse[0].y + coarse[1].y + coarse[2].y + coarse[3].y) / 4;
-    if ((cx - a.x) * nx + (cy - a.y) * ny < 0) (nx = -nx), (ny = -ny);
+    if ((cx - a.x) * nx + (cy - a.y) * ny < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
     const R = 8;
     const pts: { x: number; y: number; s: number }[] = [];
     const n = Math.max(8, Math.min(80, Math.floor(L / 6)));
@@ -678,7 +740,10 @@ function refine(mid: Pixels, cand: Candidate, W: number, H: number): Quad {
       let bestV = 0;
       for (let j = 1; j < 4 * R; j++) {
         const v = prof[j + 1] - prof[j - 1];
-        if (v > bestV) (bestV = v), (bestJ = j);
+        if (v > bestV) {
+          bestV = v;
+          bestJ = j;
+        }
       }
       if (bestJ < 2 || bestJ > 4 * R - 2) continue;
       const vm = prof[bestJ] - prof[bestJ - 2];
@@ -729,7 +794,10 @@ function refine(mid: Pixels, cand: Candidate, W: number, H: number): Quad {
 function fitLine(pts: { x: number; y: number }[], W: number, H: number): Line | null {
   let mx = 0;
   let my = 0;
-  for (const p of pts) (mx += p.x), (my += p.y);
+  for (const p of pts) {
+    mx += p.x;
+    my += p.y;
+  }
   mx /= pts.length;
   my /= pts.length;
   let cxx = 0;

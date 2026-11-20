@@ -138,14 +138,27 @@ export function estimateAspect(quadPx: Quad, width: number, height: number): num
   const n2 = [k2 * m2[0] - m1[0], k2 * m2[1] - m1[1], k2 * m2[2] - m1[2]];
   const n3 = [k3 * m3[0] - m1[0], k3 * m3[1] - m1[1], k3 * m3[2] - m1[2]];
   const diag = Math.hypot(width, height);
+  // f² = −v2·v3 for the two vanishing points. When either is far away (weak perspective along that side) the
+  // product is numerically meaningless; then a typical focal length is used, and any plausible f gives nearly
+  // the same ratio anyway.
+  const far = (n: number[]) => Math.hypot(n[0], n[1]) > 20 * diag * Math.abs(n[2]);
   let f2 = -(n2[0] * n3[0] + n2[1] * n3[1]) / (n2[2] * n3[2]);
-  // Noise makes f meaningless when the perspective is weak; then any plausible f gives nearly the same ratio.
-  if (!Number.isFinite(f2) || f2 <= 0) f2 = (DEFAULT_FOCAL * diag) ** 2;
+  if (far(n2) || far(n3) || !Number.isFinite(f2) || f2 <= 0) f2 = (DEFAULT_FOCAL * diag) ** 2;
   else f2 = Math.min((3 * diag) ** 2, Math.max((0.3 * diag) ** 2, f2));
   const num = n2[0] * n2[0] + n2[1] * n2[1] + f2 * n2[2] * n2[2];
   const den = n3[0] * n3[0] + n3[1] * n3[1] + f2 * n3[2] * n3[2];
   const ratio = Math.sqrt(num / den);
   return Number.isFinite(ratio) && ratio > 0 ? ratio : fallback;
+}
+
+/** Every image corner has a quad corner within 0.5 % of it (0…1 coordinates). */
+export function isWholeImage(quad: Quad): boolean {
+  return [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+  ].every(([x, y]) => quad.some((p) => Math.abs(p.x - x) <= 0.005 && Math.abs(p.y - y) <= 0.005));
 }
 
 const PAPER_RATIOS = [1 / Math.SQRT2, Math.SQRT2, 1 / 1.2941, 1.2941];
@@ -159,11 +172,17 @@ export function outputSize(
   maxSide: number,
 ): { width: number; height: number } {
   const q = toPixels(quad, srcWidth, srcHeight);
-  let aspect = estimateAspect(q, srcWidth, srcHeight);
-  for (const r of PAPER_RATIOS) {
-    if (Math.abs(aspect / r - 1) <= 0.03) {
-      aspect = r;
-      break;
+  let aspect: number;
+  if (isWholeImage(quad)) {
+    // The whole photo (nothing found, or the page fills the frame): keep the photo's own shape, never snap.
+    aspect = srcWidth / srcHeight;
+  } else {
+    aspect = estimateAspect(q, srcWidth, srcHeight);
+    for (const r of PAPER_RATIOS) {
+      if (Math.abs(aspect / r - 1) <= 0.03) {
+        aspect = r;
+        break;
+      }
     }
   }
   // As many pixels as the photo holds along the longer of each pair of opposite sides.

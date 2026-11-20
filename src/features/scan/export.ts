@@ -12,7 +12,7 @@ export type ScanQuality = 'small' | 'balanced' | 'high';
 export type ScanPaper = 'auto' | 'a4' | 'letter' | 'legal';
 
 /** Long side of a page in pixels and its JPEG quality. A4 is 11.7 in long: 1600 ≈ 137 dpi, 2200 ≈ 188, 3300 ≈ 282. */
-export const SCAN_QUALITY: Record<ScanQuality, { maxSide: number; jpeg: number }> = {
+const SCAN_QUALITY: Record<ScanQuality, { maxSide: number; jpeg: number }> = {
   small: { maxSide: 1600, jpeg: 0.62 },
   balanced: { maxSide: 2200, jpeg: 0.8 },
   high: { maxSide: 3300, jpeg: 0.92 },

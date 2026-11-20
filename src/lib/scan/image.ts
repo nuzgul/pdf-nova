@@ -105,7 +105,8 @@ export function downscale(src: Pixels, maxSide: number): Pixels {
 /** Rec. 601 luminance 0…255 as floats. */
 export function luminance(src: Pixels, out = new Float32Array(src.width * src.height)): Float32Array {
   const d = src.data;
-  for (let i = 0, p = 0; i < out.length; i++, p += 4) out[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+  for (let i = 0, p = 0; i < out.length; i++, p += 4)
+    out[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
   return out;
 }
 
@@ -144,7 +145,8 @@ export function boxBlur(buf: Float32Array, width: number, height: number, radius
       if (y === height - 1) break;
       const add = Math.min(height - 1, y + r + 1);
       const sub = Math.max(0, y - r);
-      const addRow = add > y ? buf.subarray(add * width, add * width + width) : ring.subarray((add % ringRows) * width);
+      const addRow =
+        add > y ? buf.subarray(add * width, add * width + width) : ring.subarray((add % ringRows) * width);
       const subOff = (sub % ringRows) * width;
       for (let x = 0; x < width; x++) acc[x] += addRow[x] - ring[subOff + x];
     }
@@ -155,7 +157,13 @@ export function boxBlur(buf: Float32Array, width: number, height: number, radius
  * In-place max (dilate) or min (erode) filter over a (2r+1)² square, separable, O(1) per pixel
  * (van Herk / Gil-Werman: running extremes within blocks of 2r+1, forwards and backwards).
  */
-export function rankFilter(buf: Float32Array, width: number, height: number, r: number, mode: 'max' | 'min'): void {
+export function rankFilter(
+  buf: Float32Array,
+  width: number,
+  height: number,
+  r: number,
+  mode: 'max' | 'min',
+): void {
   if (r <= 0) return;
   const k = 2 * r + 1;
   const maxN = Math.max(width, height);
@@ -221,7 +229,13 @@ export function otsu(values: Float32Array, lo: number, hi: number, bins = 256): 
 }
 
 /** Bilinear sample of a single-channel image at continuous coordinates (pixel centres at i + 0.5), clamped. */
-export function sampleBilinear(buf: Float32Array, width: number, height: number, x: number, y: number): number {
+export function sampleBilinear(
+  buf: Float32Array,
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+): number {
   let fx = x - 0.5;
   let fy = y - 0.5;
   fx = fx < 0 ? 0 : fx > width - 1 ? width - 1 : fx;

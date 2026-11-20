@@ -27,7 +27,9 @@ import {
   type ScanFilter,
 } from '@/lib/scan/types';
 
-const DIR = path.resolve('tests/fixtures/scan-corpus');
+/** SCAN_CORPUS_DIR picks another set, e.g. the held-out `tests/fixtures/scan-corpus-v1` (`--variant 1`). */
+const DIR = path.resolve(process.env.SCAN_CORPUS_DIR ?? 'tests/fixtures/scan-corpus');
+const TAG = process.env.SCAN_CORPUS_DIR ? path.basename(DIR).replace('scan-corpus', 'held-out') : 'corpus';
 const OUT = path.resolve('docs/scan-engine');
 const run = process.env.SCAN_CORPUS === '1' && existsSync(path.join(DIR, 'truth.json'));
 const withOcr = process.env.SCAN_OCR !== '0';
@@ -298,12 +300,12 @@ describe.runIf(run)('scanner on the photo corpus', () => {
       })
         .composite(tiles.map((input, i) => ({ input, left: i * (cell + 10), top: 0 })))
         .jpeg({ quality: 70 })
-        .toFile(path.join(OUT, 'examples', `corpus-${name}.jpg`));
+        .toFile(path.join(OUT, 'examples', `${TAG}-${name}.jpg`));
       rows.push(row);
       console.log(JSON.stringify(row));
     }
     for (const engine of Object.values(ocr)) await engine?.terminate();
-    if (!only) writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(rows, null, 1));
+    if (!only) writeFileSync(path.join(OUT, TAG === 'corpus' ? 'results.json' : `results-${TAG}.json`), JSON.stringify(rows, null, 1));
 
     // The bar every scene must clear. Numbers in docs/scan-engine/RESULTS.md come from results.json.
     for (const row of rows) {
