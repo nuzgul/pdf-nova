@@ -1,27 +1,36 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-20: SCAN TO PDF BECOMES A REAL DOCUMENT SCANNER — IN PROGRESS (branch `claude/scan-engine`, NOT deployed)
+## ▶ 2026-11-20: SCAN TO PDF IS A REAL DOCUMENT SCANNER — LIVE (`1955fd0`, tag `deploy-20261120-171530`)
 
-Owner's master prompt (docs/history/owner-requests.md, 2026-11-20): photos of documents → detected, flattened,
-cleaned, scanner-quality PDF in the browser; filters, manual corners, before/after, multi-page, optional OCR, six
-languages, SEO, real measurements, deploy. **Plan, decisions, file ownership, test hooks and progress log:
-`docs/scan-engine/PLAN.md` — read it first.** Live site is untouched (still `30b916f`); the work is on
-`claude/scan-engine` only. The 5-hour usage window was at 96 % when this note was written, so work may have stopped
-mid-step: trust the files and `git status`, not this note, for what is finished.
-
-**When the owner says "proceed":**
-1. `git checkout claude/scan-engine`, `git status` (uncommitted files of the engine/UI may be there: keep them).
-2. Engine `src/lib/scan/{image,geometry,detect,warp,enhance,pipeline}.ts` + tests (`npx vitest run src/lib/scan`):
-   finish what `types.ts` and the worker/client import (exports listed in PLAN.md), make the tests pass.
-3. UI `src/features/scan/ScanWorkspace.tsx` + components + `src/i18n/messages/en/workspaces/scan.ts`
-   (`npm run i18n:extract`); the test hooks it must expose are listed in PLAN.md.
-4. Measure: `node scripts/scan-corpus.mjs`, then `SCAN_CORPUS=1 npx vitest run tests/scan/corpus.test.ts` → look at
-   `docs/scan-engine/examples/corpus-*.jpg` and `results.json`; fix the engine where numbers or pictures are bad;
-   write `docs/scan-engine/RESULTS.md` from real numbers only.
-5. E2E `tests/e2e/scan.spec.ts` (replace the two old scan tests in `new-tools.spec.ts`), translations of `scan.ts`
-   and of the registry copy (fr/es/de/it/ar), the `workspace-heights.ts` row, typecheck / lint / knip / i18n:check /
-   unit / build / e2e, browser check at desktop and phone size, then deploy (the owner authorised it in the prompt:
-   fast-forward `claude/inspiring-galileo-9g9wm8`, push, `bash scripts/deploy.sh scan-engine`) and verify live.
+Owner's master prompt (docs/history/owner-requests.md, 2026-11-20). `/scan-to-pdf` no longer borrows the Image to
+PDF workspace: a photo of a document is found, cropped, flattened (four-corner perspective), cleaned of shadow and
+colour cast, and saved as a PDF, all in the browser. **Decisions, files, test hooks: `docs/scan-engine/PLAN.md`.
+Measured results and known weak cases: `docs/scan-engine/RESULTS.md`.**
+- Engine `src/lib/scan` (pure TypeScript, no OpenCV.js: worker 12 KB gzip, workspace chunk 16 KB gzip, loaded on
+  demand): Hough-line quad detection with a confidence, homography + bilinear warp, aspect from the perspective
+  (A4/Letter snap), divide-by-background cleaning, filters Auto / Original / Enhanced colour / Grayscale / Black &
+  white / Clean paper / Receipt, brightness / contrast / sharpness / strength.
+- Workspace `src/features/scan`: upload / drop / paste / camera, scan queue, corner editor with magnifier,
+  filter chips with real mini renders, before/after slider, multi-page reorder / replace / delete, PDF type
+  Standard or Searchable (the OCR tool's engine; text read from the Auto-cleaned page), page size, quality, share,
+  continue in Edit / Merge / Compress. Old `ScanCapture.tsx` removed. `imagesToPdf` images take an optional `dpi`.
+- Six languages (UI 164 strings + registry copy, FAQ rewritten: the old translations described the old tool).
+- Who did what: architecture, worker/client/export, corpus, e2e, review and deploy in the main session (Fable);
+  engine by an Opus agent; UI and the five translations by Sonnet agents.
+Tests: typecheck, lint, i18n:check, knip (2 older exports), unit 1736 passed, build, e2e full run 237 passed / 26
+skipped / 3 failed in account + analytics (pass alone: the known moving flakes), check:bundles ok. Held-out photo
+corpus (22 generated photos never used for tuning): every page found, corner error ≤ 0.04 % of the diagonal, both
+no-document photos rejected, paper level 255 with shadow spread 0 after cleaning, OCR words 47 % on the photos →
+91 % on the scans. **Live:** /api/health revision 1955fd0; /scan-to-pdf and its 5 language pages 200;
+`scan.spec` + `scan.mobile.spec` 8 of 8 passed against https://pdf-nova.com (temporary config with
+`baseURL: 'https://pdf-nova.com'`, no webServer); screenshot `docs/scan-engine/examples/live-review-20261120.png`.
+Rollback image `pdf-nova-app:before-scan-engine-20261120-171530`, code and DB backups of the same stamp; a first
+deploy run stopped at the stale-file question and left a second set stamped `…-171405` (harmless).
+**Not done / for the owner:** try real phone photos (the corpus is generated: flat sheets, straight edges); a page
+lying sideways or upside down is not turned automatically (Rotate button); cream paper turns white under Auto;
+only Chromium was tested (desktop + Pixel 7 emulation), not Firefox, Safari or real phones; HEIC opens only where
+the browser decodes it. Next sensible step: text-direction detection (0° vs 90° by projection profiles), then
+real-photo fixes from the owner's own pictures.
 
 ## ▶ 2026-11-20: PREMIUM UI AUDIT + 7 UI BATCHES — LIVE (`bab815e`, tag `deploy-20261120-122558`)
 

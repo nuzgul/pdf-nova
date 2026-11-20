@@ -94,19 +94,24 @@ function area(r: Raster, x0: number, y0: number, x1: number, y1: number) {
   return { mean: sum / n, dark, red, blue, yellow, chroma };
 }
 
-test('a shadowed letter photographed on a desk exports as a flat, white, complete page', async ({ page }) => {
-  // Nothing may leave the device: no request to another host, no upload of the photo.
+test('a shadowed letter photographed on a desk exports as a flat, white, complete page', async ({
+  page,
+  baseURL,
+}) => {
+  // Nothing may leave the device: no upload of the photo anywhere, and (on a local build, which loads no
+  // third-party script) no request to another host at all.
+  const local = ['localhost', '127.0.0.1'].includes(new URL(baseURL!).hostname);
   const outside: string[] = [];
   page.on('request', (request) => {
     const url = new URL(request.url());
     const body = request.postDataBuffer()?.length ?? 0;
     if (
+      local &&
       !['localhost', '127.0.0.1'].includes(url.hostname) &&
-      !url.protocol.startsWith('blob') &&
-      url.protocol !== 'data:'
+      !['blob:', 'data:'].includes(url.protocol)
     )
       outside.push(request.url());
-    if (body > 20_000) outside.push(`${request.method()} ${url.pathname} (${body} bytes)`);
+    if (body > 20_000) outside.push(`${request.method()} ${url.hostname}${url.pathname} (${body} bytes)`);
   });
   const tool = await open(page);
   await upload(page, tool, ['07-hand-shadow']);

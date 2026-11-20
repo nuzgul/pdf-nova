@@ -79,6 +79,9 @@ Branch: `claude/scan-engine` (from live `30b916f`). Deploy = fast-forward `claud
   of a searchable PDF is read from the Auto-cleaned page, enlarged up to 1.5× when small (tesseract.js defaults
   to single-block segmentation, the site uses automatic — the corpus test now does too).
 
+- 2026-11-20 17:15 UTC: deployed (`1955fd0`, tag `deploy-20261120-171530`); the scan specs pass against the live
+  site. State and what is left: top of `docs/HANDOFF.md`.
+
 ## Engine exports the worker, client and tests rely on
 
 `geometry.ts`: orderQuad, isConvexQuad, quadArea, toPixels, toNormalized, rotateQuad, homography, applyHomography,
