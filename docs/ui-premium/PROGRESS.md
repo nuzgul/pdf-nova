@@ -76,3 +76,10 @@ screen-reader announcement after the focus move. Small objects: hit areas shrink
   above covers it end to end.
 - Regression after the tests: typecheck, lint, i18n:check, knip (2 older exports), unit 1683 passed / 10 skipped,
   build, e2e 66 passed (12 earlier specs + overlay-back), 0 failed.
+
+### Live (2026-11-20, tag `deploy-20261120-215155`, revision `467317c`)
+Merged onto the live head (home Scan to PDF change included on the owner's "Yes, deploy", layout checked first);
+regression on the merged code green (e2e 83 passed). Rollback image `pdf-nova-app:before-high-fixes-20261120-215155`.
+Live check on pdf-nova.com (read-only, analytics/ads blocked): drawer at 375 px locks the page and Back closes it on
+the same URL; finder and quick-open at 1440 px close on Back on the same URL; Esc still closes; /scan-to-pdf 200.
+Pending: real phone (rows 03, 04), Safari/Firefox, screen reader; Compress e2e 5 s "Analysing…" wait (pre-existing flake).

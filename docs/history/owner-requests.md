@@ -2615,5 +2615,6 @@ Plan, decisions, file ownership and progress: docs/scan-engine/PLAN.md. State an
 ## 2026-11-20 — Fix the 4 High findings of the second web audit
 
 > "Fix the 4 High" (relayed by the starting session; rows 01-04 of the pass-2 audit, no merge, no deploy)
+> then "Merge and deploy" (relayed) and "Yes, deploy" here (including the home Scan to PDF change) → live deploy-20261120-215155
 
 Branch `claude/premium-ui-high-fixes-536f44`. State: top of docs/HANDOFF.md; details: docs/ui-premium/PROGRESS.md.
