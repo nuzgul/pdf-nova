@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-20: PREMIUM UI AUDIT + 7 UI BATCHES — COMMITTED ON `claude/premium-ui-audit-536f44`, NOT DEPLOYED
+## ▶ 2026-11-20: PREMIUM UI AUDIT + 7 UI BATCHES — LIVE (`bab815e`, tag `deploy-20261120-122558`)
 
 Owner: first real-product run of the `premium-ui` skill (2.3.0), audit only, then "wanna see the new version before
 commit anything", "keep going", "Yes, commit". Scope: home, Edit PDF (most-used tool: 33 of 45 runs) and the shared
@@ -19,8 +19,13 @@ Owner then: "do whatever u think is best options and recommanded" → one `SiteF
 included) with the union of both link sets in 4 columns (titles now `nav.footer.columns`; `home.footer` and
 `home.brandTagline` removed); kept the tool intro sentence, the "Pause animation" wording and the single hero
 points row. Arabic RTL checked in renders (home + Edit PDF, 375/1440).
-**Next:** merge this branch into `claude/inspiring-galileo-9g9wm8` and deploy only on the owner's OK; not checked
-yet: a real phone, Safari/Firefox.
+Owner: "Merge and deploy" → live branch fast-forwarded 1fc6a35 → bab815e (from `claude/premium-ui-audit-536f44`),
+`bash scripts/deploy.sh premium-ui`; rollback image `pdf-nova-app:before-premium-ui-20261120-122558` (+ code and DB
+backups of the same name). Live: /api/health revision bab815e; /, /fr, /ar, /edit-pdf, /fr/edit-pdf, /merge-pdf,
+/pricing, /tools, /sitemap.xml 200; live capture (same script as `docs/ui-premium/before/`): text under 11 px 0,
+infinite animations on home 6 → 1, tool H1 22 px, no overflow, merged footer served. **Not checked yet:** a real
+phone (S24 FE), Safari/Firefox. The main checkout `C:\claude\pdf-nova` was behind origin by these commits: pull
+before new work there.
 
 ## ▶ 2026-11-18: OWNER CAN HIDE HIS OWN ADDRESSES FROM VISITOR LOGS — LIVE (`4f8db77`, tag `deploy-20261118-124829`)
 

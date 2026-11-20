@@ -1,8 +1,8 @@
 # Premium UI — progress
 
 Branch `claude/premium-ui-audit-536f44` (fast-forwarded onto `claude/inspiring-galileo-9g9wm8` @ `1fc6a35`).
-Committed on 2026-11-20 on the owner's "Yes, commit" (`aff40d9` audit docs, `578ac0a` UI batches 1-7). **Not
-deployed and not merged** into the live branch. Local preview: `npm run dev -- -p 3131`.
+Committed on 2026-11-20 (`aff40d9`, `578ac0a`, `1ff5b34`, `bab815e`), fast-forwarded into the live branch and
+**LIVE since 2026-11-20** (tag `deploy-20261120-122558`, rollback image `pdf-nova-app:before-premium-ui-20261120-122558`).
 
 ## State (2026-11-20)
 
