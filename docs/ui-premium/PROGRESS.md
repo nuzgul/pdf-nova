@@ -1,9 +1,8 @@
 # Premium UI — progress
 
 Branch `claude/premium-ui-audit-536f44` (fast-forwarded onto `claude/inspiring-galileo-9g9wm8` @ `1fc6a35`).
-**Nothing is committed**: the owner asked to see the new version before any commit. Everything below is in the
-working tree of this worktree only. Local preview: `npm run dev -- -p 3131` (launch config `pdf-nova-ui-preview` in
-`.claude/launch.json`, a local-only addition: revert it before committing).
+Committed on 2026-11-20 on the owner's "Yes, commit" (`aff40d9` audit docs, `578ac0a` UI batches 1-7). **Not
+deployed and not merged** into the live branch. Local preview: `npm run dev -- -p 3131`.
 
 ## State (2026-11-20)
 
@@ -38,5 +37,5 @@ session scratchpad): text under 11 px home 31-35 → 0, Edit PDF 1 → 0; target
    the default 5 s timeout fails on this PC). Re-run after any change:
    `npm run typecheck && npm run lint && npm run i18n:check && npm test -- --maxWorkers=2`, `npm run build`, then
    `PORT=3132 PLAYWRIGHT_CHROMIUM_EXECUTABLE="C:\Program Files\Google\Chrome\Application\chrome.exe" npx playwright test tests/e2e/home-design.spec.ts tests/e2e/home-marquee.spec.ts tests/e2e/responsive.mobile.spec.ts tests/e2e/theme.spec.ts tests/e2e/seo.spec.ts tests/e2e/i18n.spec.ts tests/e2e/editor-layout.spec.ts tests/e2e/document-session.spec.ts --workers=2`.
-3. Commit per batch (revert `.claude/launch.json` first), record outcomes with the skill's `library.py record`,
-   update `docs/HANDOFF.md`; deploy only on the owner's OK.
+3. Done: committed, outcomes recorded with `library.py record`, HANDOFF updated. Next: merge into
+   `claude/inspiring-galileo-9g9wm8` and deploy only on the owner's OK.
