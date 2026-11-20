@@ -225,7 +225,9 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
     intro: '{name} · معرّف المستخدم {id}',
     // Sign out everywhere
     signOutAll: 'تسجيل الخروج من كل مكان',
+    // Resync from Stripe
     resyncStripe: 'إعادة المزامنة من Stripe',
+    // Re-read the subscriptions of {email} from Stripe and recompute the plan?
     resyncConfirm: 'إعادة قراءة اشتراكات {email} من Stripe وإعادة حساب الباقة؟',
     signOutAllConfirm: {
       // zero: End all {count} active sessions of {email}?

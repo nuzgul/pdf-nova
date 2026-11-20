@@ -174,7 +174,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     expectedUpload: 'Era previsto un caricamento tramite modulo multipart.',
     // No file was uploaded.
     noFile: 'Non è stato caricato alcun file.',
-    // Files up to {size} MB are supported.
+    // Files up to {size} MB are supported. Compress or split the file first, then try again.
     fileTooLarge: 'Sono supportati file fino a {size} MB. Comprimi o dividi prima il file, poi riprova.',
     // This file type is not supported by this tool.
     unsupportedType: 'Questo tipo di file non è supportato da questo strumento.',
@@ -279,6 +279,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     signInToAddPassword: 'Accedi per aggiungere una password.',
     // Sign in to see your sessions.
     signInToSeeSessions: 'Accedi per vedere le tue sessioni.',
+    // Sign in to download your data.
     signInToExport: 'Accedi per scaricare i tuoi dati.',
     // Sign in to change this setting.
     signInToChange: 'Accedi per modificare questa impostazione.',
@@ -357,13 +358,19 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'Allega un file PDF, PNG, JPEG o di solo testo (.txt).',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'Gli allegati possono pesare fino a {size} MB.',
+    // The upload was too slow and was stopped. Check your connection and try again.
     uploadTooSlow:
       'Il caricamento era troppo lento ed è stato interrotto. Controlla la connessione e riprova.',
+    // The server is busy with other documents right now. Please try again in a minute.
     serverBusy: 'Il server sta elaborando altri documenti in questo momento. Riprova tra un minuto.',
+    // The converted file is too large. Please try a smaller document.
     outputTooLarge: 'Il file convertito è troppo grande. Prova con un documento più piccolo.',
+    // Please complete the security check, then try again. If it does not appear, allow content from challenges.cloudflare.com for this site, or email support@pdf-nova.com.
     captchaRequired:
       'Completa il controllo di sicurezza, poi riprova. Se non compare, consenti challenges.cloudflare.com per questo sito o scrivi a support@pdf-nova.com.',
+    // The security check failed or expired. Please try it again.
     captchaFailed: 'Il controllo di sicurezza non è riuscito o è scaduto. Riprova.',
+    // This ticket has reached its limit of messages or attachments. Please open a new ticket.
     supportTicketFull: 'Questo ticket ha raggiunto il limite di messaggi o allegati. Apri un nuovo ticket.',
   },
   links: {

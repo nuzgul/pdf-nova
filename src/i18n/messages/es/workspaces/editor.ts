@@ -133,6 +133,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Scroll tools right
     scrollForward: 'Desplazar las herramientas a la derecha',
   },
+  status: {
+    // Unsaved changes
+    unsaved: 'Cambios sin guardar',
+    // All changes saved on this device
+    saved: 'Todos los cambios guardados en este dispositivo',
+    // Saved and downloaded
+    downloaded: 'Guardado y descargado',
+  },
   hintBar: {
     // Select All
     selectAll: 'Seleccionar todo',
@@ -298,6 +306,7 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       originalFont: 'Fuente original: {font}',
       // Closest available font: {font}
       closestFont: 'Fuente disponible más cercana: {font}',
+      // Original glyphs kept; characters the original font lacks ({chars}) use {font}.
       mixedFont:
         'Se conservan los glifos originales; los caracteres que faltan en la fuente original ({chars}) usan {font}.',
       // Original text: removed from the file when you save.
@@ -648,14 +657,6 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Drag to move this text — double-click to edit it
     dragToMove: 'Arrastre para mover este texto; haga doble clic para editarlo',
   },
-  status: {
-    // Unsaved changes
-    unsaved: 'Cambios sin guardar',
-    // All changes saved on this device
-    saved: 'Todos los cambios guardados en este dispositivo',
-    // Saved and downloaded
-    downloaded: 'Guardado y descargado',
-  },
   notices: {
     // This page has no editable text. You can still add text, whiteout and other objects on top.
     noEditableText:
@@ -677,15 +678,15 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // The text of this page cannot be read reliably (its fonts carry no usable character codes), so it cannot be edited as text here. You can cover it and add new text on top.
     unreadableText:
       'El texto de esta página no se puede leer de forma fiable (sus fuentes no aportan códigos de caracteres utilizables), por lo que no se puede editar como texto aquí. Puede cubrirlo y añadir texto nuevo encima.',
-    // Already downloaded — no new changes.
-    alreadyDownloaded: 'Ya descargado: no hay cambios nuevos.',
-    // Download again
-    downloadAgain: 'Descargar de nuevo',
     // The existing text on this page could not be read. You can still add text and other objects.
     textUnreadable:
       'No se ha podido leer el texto existente de esta página. Aun así puede añadir texto y otros objetos.',
     // That image could not be read. Try a JPG or PNG.
     imageUnreadable: 'No se ha podido leer esa imagen. Pruebe con un JPG o PNG.',
+    // Already downloaded — no new changes.
+    alreadyDownloaded: 'Ya descargado: no hay cambios nuevos.',
+    // Download again
+    downloadAgain: 'Descargar de nuevo',
     // Replacing text: when you save, the original text is removed from the file and your text takes its place.
     replacing:
       'Reemplazo de texto: al guardar, el texto original se elimina del archivo y su texto ocupa su lugar.',
@@ -700,10 +701,10 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
   export: {
     // Export
     title: 'Exportar',
-    // Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.
-    // This PDF is digitally signed. Saving any change invalidates its signature.
+    // This PDF is digitally signed. Saving any change invalidates its signature: the saved copy will no longer verify as signed.
     signed:
       'Este PDF está firmado digitalmente. Guardar cualquier cambio invalida su firma: la copia guardada ya no se verificará como firmada.',
+    // Your changes are written onto the original pages; replaced text is removed where possible and everything else in the PDF is kept. Edits happen on this device.
     note: 'Sus cambios se escriben sobre las páginas originales; el texto reemplazado se elimina cuando es posible y todo lo demás del PDF se conserva. Las ediciones se realizan en este dispositivo.',
     // Opening pages…
     openingPages: 'Abriendo las páginas…',

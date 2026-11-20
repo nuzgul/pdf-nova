@@ -181,7 +181,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     expectedUpload: 'كان المتوقع رفع ملف عبر نموذج بصيغة multipart.',
     // No file was uploaded.
     noFile: 'لم يتم رفع أي ملف.',
-    // Files up to {size} MB are supported.
+    // Files up to {size} MB are supported. Compress or split the file first, then try again.
     fileTooLarge: 'الملفات المدعومة بحجم يصل إلى {size} MB. اضغط الملف أو قسّمه أولًا، ثم حاول مرة أخرى.',
     // This file type is not supported by this tool.
     unsupportedType: 'نوع الملف هذا غير مدعوم في هذه الأداة.',
@@ -292,6 +292,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     signInToAddPassword: 'سجّل الدخول لإضافة كلمة مرور.',
     // Sign in to see your sessions.
     signInToSeeSessions: 'سجّل الدخول لعرض جلساتك.',
+    // Sign in to download your data.
     signInToExport: 'سجّل الدخول لتنزيل بياناتك.',
     // Sign in to change this setting.
     signInToChange: 'سجّل الدخول لتغيير هذا الإعداد.',
@@ -369,12 +370,18 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     supportAttachmentType: 'أرفق ملفًا بصيغة PDF أو PNG أو JPEG أو نص عادي (.txt).',
     // Attachments can be up to {size} MB.
     supportAttachmentSize: 'يمكن أن يصل حجم المرفقات إلى {size} ميغابايت.',
+    // The upload was too slow and was stopped. Check your connection and try again.
     uploadTooSlow: 'كان الرفع بطيئًا جدًا فتم إيقافه. تحقّق من اتصالك ثم حاول مرة أخرى.',
+    // The server is busy with other documents right now. Please try again in a minute.
     serverBusy: 'الخادم مشغول بمعالجة مستندات أخرى الآن. يُرجى المحاولة مرة أخرى بعد دقيقة.',
+    // The converted file is too large. Please try a smaller document.
     outputTooLarge: 'الملف المحوَّل كبير جدًا. يُرجى تجربة مستند أصغر.',
+    // Please complete the security check, then try again. If it does not appear, allow content from challenges.cloudflare.com for this site, or email support@pdf-nova.com.
     captchaRequired:
       'يُرجى إكمال التحقق الأمني ثم المحاولة مرة أخرى. إذا لم يظهر، فاسمح بـ challenges.cloudflare.com لهذا الموقع أو راسلنا على support@pdf-nova.com.',
+    // The security check failed or expired. Please try it again.
     captchaFailed: 'فشل التحقق الأمني أو انتهت صلاحيته. يُرجى إعادة المحاولة.',
+    // This ticket has reached its limit of messages or attachments. Please open a new ticket.
     supportTicketFull: 'وصلت هذه التذكرة إلى الحد الأقصى من الرسائل أو المرفقات. يُرجى فتح تذكرة جديدة.',
   },
   links: {

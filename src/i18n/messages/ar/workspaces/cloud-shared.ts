@@ -19,16 +19,18 @@ const cloudShared: DeepPartial<WorkspaceMessages['cloud-shared']> = {
     // This tool is part of the {plan} plan.
     required: 'هذه الأداة جزء من خطة {plan}.',
   },
-  // {size} • uploaded only when you start
   allowance: {
+    // AI allowance: {percent}% used this month · renews on {date}
     used: 'رصيد الذكاء الاصطناعي: استُخدم {percent}٪ هذا الشهر · يتجدد في {date}',
+    // This month’s AI allowance is used up · renews on {date}
     usedUp: 'نفد رصيد الذكاء الاصطناعي لهذا الشهر · يتجدد في {date}',
   },
+  // {size} • uploaded only when you start
   fileSummary: '{size} • يُرفع فقط عند بدء العملية',
   rejected: {
     // This file type is not supported by this tool.
     type: 'نوع الملف هذا غير مدعوم في هذه الأداة.',
-    // Files up to {max} MB are supported.
+    // Files up to {max} MB are supported. Compress or split the file first, then try again.
     size: 'الملفات المدعومة بحجم يصل إلى {max} MB. اضغط الملف أو قسّمه أولًا، ثم حاول مرة أخرى.',
   },
   // Checksum computed on this device for the file you received.

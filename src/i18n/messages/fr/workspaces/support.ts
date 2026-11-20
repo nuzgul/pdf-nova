@@ -176,7 +176,7 @@ const support: DeepPartial<WorkspaceMessages['support']> = {
     confirmSubject: 'Nous avons bien reçu votre demande {ref}',
     // We received your request
     confirmHeading: 'Nous avons bien reçu votre demande',
-    // Thank you for contacting PDF NOVA. Your ticket number is {ref} (“{subject}”). We will reply by email and on the ticket page.
+    // Thank you for contacting PDF NOVA. Your ticket number is {ref}. We will reply by email and on the ticket page.
     confirmBody:
       'Merci d’avoir contacté PDF NOVA. Votre numéro de demande est {ref}. Nous vous répondrons par e-mail et sur la page de la demande.',
     // The button below is your private link to this ticket. Keep this email and do not forward it: anyone with the link can read and answer the ticket.

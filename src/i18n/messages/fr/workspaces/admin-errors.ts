@@ -8,6 +8,7 @@ const adminErrors: DeepPartial<WorkspaceMessages['admin-errors']> = {
     accountsOff: 'Les comptes ne sont pas configurés.',
     // Sign in first.
     signIn: "Connectez-vous d'abord.",
+    // For this action your sign-in must be less than {minutes} minutes old. Sign out, sign in again, then retry.
     signInAgain:
       'Pour cette action, votre connexion doit dater de moins de {minutes} minutes. Déconnectez-vous, reconnectez-vous, puis réessayez.',
     // Turn on two-factor sign-in to use the admin dashboard.
@@ -90,6 +91,7 @@ const adminErrors: DeepPartial<WorkspaceMessages['admin-errors']> = {
     cannotSuspendSelf: 'Vous ne pouvez pas suspendre votre propre compte.',
     // Only a Super Admin can suspend an admin.
     onlySuperSuspendAdmin: 'Seul un Super Admin peut suspendre un administrateur.',
+    // Only a Super Admin can sign out an admin.
     onlySuperRevokeAdmin: 'Seul un Super Admin peut déconnecter un administrateur.',
     // Give a reason for the suspension.
     suspendReason: 'Indiquez un motif pour la suspension.',

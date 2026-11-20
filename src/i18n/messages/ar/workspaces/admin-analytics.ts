@@ -65,7 +65,7 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     upgrade: 'أداة حصرية لـ Pro',
     // File over plan size
     fileSize: 'ملف يتجاوز حجم الخطة',
-    // Daily AI limit
+    // AI limit (daily cap or monthly allowance)
     aiDaily: 'حد الذكاء الاصطناعي (السقف اليومي أو الرصيد الشهري)',
   },
   device: {
@@ -402,18 +402,27 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     deletedAccount: 'حساب محذوف ({id}…)',
     // No visitor activity matches these filters.
     empty: 'لا يوجد نشاط للزوار يطابق هذه المرشحات.',
-    // Only the IP address Apache received the request from is used (never a header the browser can set).
+    // Your own visits
     hiddenTitle: 'زياراتك الخاصة',
+    // Hidden addresses are not recorded and their rows are left out of this log; nothing is deleted. An IPv6 address hides its whole /64 block (one home line or phone). Open this page once on each of your devices and press the button: that browser also stops sending visits.
     hiddenIntro:
       'العناوين المخفية لا تُسجَّل وتُستبعد صفوفها من هذا السجل؛ لا يُحذف شيء. عنوان IPv6 يُخفي كتلة /64 كاملة (خط منزلي أو هاتف). افتح هذه الصفحة مرة على كل جهاز من أجهزتك واضغط الزر: يتوقف هذا المتصفح أيضًا عن إرسال الزيارات.',
+    // This device’s address:
     yourAddress: 'عنوان هذا الجهاز:',
+    // Hide this device’s address
     hideMine: 'إخفاء عنوان هذا الجهاز',
+    // Hide
     hideIp: 'إخفاء',
+    // Hide {address} from the visitor log and stop recording it? Other people using this address are hidden too.
     hideIpConfirm:
       'إخفاء {address} من سجل الزوار والتوقف عن تسجيله؟ يُخفى أيضًا الآخرون الذين يستخدمون هذا العنوان.',
+    // Hidden addresses:
     hiddenList: 'العناوين المخفية:',
+    // none yet.
     hiddenNone: 'لا شيء بعد.',
+    // Show again
     showAgain: 'إظهار من جديد',
+    // Only the IP address Apache received the request from is used (never a header the browser can set).
     footer: 'يُستخدم فقط عنوان IP الذي استلم منه Apache الطلب (وليس أي ترويسة يمكن للمتصفح تعيينها).',
   },
 };
