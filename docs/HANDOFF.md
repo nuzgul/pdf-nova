@@ -10,6 +10,8 @@ away (phones); (02) focus lands on the result title or the error text instead of
 transparent 44 px (touch) / 24 px (mouse) hit areas; (04) Back closes the mobile drawer, tool finder and quick-open
 (`hooks/useDialogHistory.ts`), the drawer locks page scroll, and `DocumentSessionGuard` no longer treats that Back as
 leaving the page. Numbers and files: `docs/ui-premium/PROGRESS.md` "Pass 2, High rows 01-04".
+Tests added (`tests/e2e/overlay-back.spec.ts`, keyboard-focus test in `compress.spec.ts`; they fail on the base
+and pass here); the session spec repeated 10× gives 0/110 failures on both base and fix.
 **Next:** owner decides on merge + deploy; real-phone check of rows 03 and 04 (Android Back, finger on handles).
 
 ## ▶ 2026-11-20: PREMIUM UI AUDIT + 7 UI BATCHES — LIVE (`bab815e`, tag `deploy-20261120-122558`)
