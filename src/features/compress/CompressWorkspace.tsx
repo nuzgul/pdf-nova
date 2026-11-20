@@ -16,7 +16,13 @@ import {
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
-import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
+import {
+  ErrorNotice,
+  ProcessingNotice,
+  ResultCard,
+  Reveal,
+  type ResultFile,
+} from '@/features/workspace/Feedback';
 import { CheckboxSetting } from '@/features/workspace/Settings';
 import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard';
 import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
@@ -436,8 +442,10 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
                   }
                 />
               ) : (
-                <div className="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
-                  <p className="text-title-sm text-on-surface">{t.result.notSmaller}</p>
+                <Reveal className="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
+                  <p tabIndex={-1} data-reveal-focus className="text-title-sm text-on-surface">
+                    {t.result.notSmaller}
+                  </p>
                   <p className="text-body-sm text-on-surface-variant">
                     {fmtNodes(t.result.notSmallerBody, { max: <strong>{t.presets.max.title}</strong> })}
                   </p>
@@ -448,7 +456,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
                   >
                     {t.result.tryOther}
                   </button>
-                </div>
+                </Reveal>
               )
             ) : (
               <button

@@ -2597,3 +2597,9 @@ section 11.
 
 Audit, plan and 7 UI batches on branch `claude/premium-ui-audit-536f44` (not deployed). State and open owner
 decisions: top of docs/HANDOFF.md; details: docs/ui-premium/.
+
+## 2026-11-20 — Fix the 4 High findings of the second web audit
+
+> "Fix the 4 High" (relayed by the starting session; rows 01-04 of the pass-2 audit, no merge, no deploy)
+
+Branch `claude/premium-ui-high-fixes-536f44`. State: top of docs/HANDOFF.md; details: docs/ui-premium/PROGRESS.md.

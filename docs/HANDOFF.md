@@ -1,5 +1,17 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-20: PASS-2 AUDIT, 4 HIGH ROWS FIXED — BRANCH `claude/premium-ui-high-fixes-536f44`, NOT MERGED, NOT DEPLOYED
+
+Owner: "Fix the 4 High" (rows 01-04 of `C:\claude\RANDOM\premium-ui-tests\pdfnova-web-audit\AUDIT.md`, relayed by
+the starting session); no merge into the live branch and no deploy until the owner has seen the result. Each row
+reproduced on the original code with a real PDF (local dev server, 375 coarse / 1440 fine), then fixed in shared
+code and re-measured: (01) progress/result/error is scrolled into view when the Run button that started it is far
+away (phones); (02) focus lands on the result title or the error text instead of `<body>`; (03) editor handles get
+transparent 44 px (touch) / 24 px (mouse) hit areas; (04) Back closes the mobile drawer, tool finder and quick-open
+(`hooks/useDialogHistory.ts`), the drawer locks page scroll, and `DocumentSessionGuard` no longer treats that Back as
+leaving the page. Numbers and files: `docs/ui-premium/PROGRESS.md` "Pass 2, High rows 01-04".
+**Next:** owner decides on merge + deploy; real-phone check of rows 03 and 04 (Android Back, finger on handles).
+
 ## ▶ 2026-11-20: PREMIUM UI AUDIT + 7 UI BATCHES — LIVE (`bab815e`, tag `deploy-20261120-122558`)
 
 Owner: first real-product run of the `premium-ui` skill (2.3.0), audit only, then "wanna see the new version before

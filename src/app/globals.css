@@ -75,6 +75,11 @@
   }
 }
 
+/* While the mobile navigation drawer is open, the page behind it does not scroll (MobileNavDrawer). */
+html:has(dialog[data-scroll-lock]:modal) {
+  overflow: hidden;
+}
+
 /* Tools directory grid/list toggle (see features/tools/components/DirectoryControls.tsx). */
 [data-view='grid'] [data-mode='list'],
 [data-view='list'] [data-mode='grid'] {

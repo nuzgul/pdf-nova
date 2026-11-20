@@ -11,6 +11,7 @@ import { fittedText, localLayoutOf, textCss } from './fonts';
 import { ObjectShape } from './ObjectShape';
 import { ic_drag_indicator } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useScanPatches, type ShownPatch } from './scan-text';
 import type { TextRun } from './text-runs';
 
@@ -769,6 +770,11 @@ function SelectionFrame({
   onHandleDown: (e: ReactPointerEvent, h: Handle) => void;
 }) {
   const t = useWorkspaceMessages('editor', en).stage;
+  // The drawn handles stay small; each carries a transparent hit area of 44 px on touch screens and 24 px with a
+  // mouse (UI-BUTTON-003), clamped so neighbouring handles' areas never overlap on a small object. `handleSize` 0
+  // (outline-only frames) has no handles and so no hit areas.
+  const coarse = useMediaQuery('(pointer: coarse)');
+  const hitTarget = handleSize > 0 ? (coarse ? 44 : 24) / zoom : 0;
   const handleProps = (h: Handle) => ({
     'data-handle': h,
     onPointerDown: (e: ReactPointerEvent) => onHandleDown(e, h),
@@ -777,19 +783,34 @@ function SelectionFrame({
   if (o.type === 'line') {
     return (
       <g>
-        {(['p1', 'p2'] as const).map((h) => (
-          <circle
-            key={h}
-            cx={h === 'p1' ? o.x1 : o.x2}
-            cy={h === 'p1' ? o.y1 : o.y2}
-            r={handleSize / 1.6}
-            fill="#fff"
-            stroke="#c9201d"
-            strokeWidth={1.5 / zoom}
-            className="cursor-crosshair"
-            {...handleProps(h)}
-          />
-        ))}
+        {(['p1', 'p2'] as const).map((h) => {
+          const cx = h === 'p1' ? o.x1 : o.x2;
+          const cy = h === 'p1' ? o.y1 : o.y2;
+          const r = handleSize / 1.6;
+          const hitR = Math.max(r, Math.min(hitTarget / 2, Math.hypot(o.x2 - o.x1, o.y2 - o.y1) / 2));
+          return (
+            <g key={h}>
+              <circle
+                cx={cx}
+                cy={cy}
+                r={r}
+                fill="#fff"
+                stroke="#c9201d"
+                strokeWidth={1.5 / zoom}
+                pointerEvents="none"
+              />
+              <circle
+                cx={cx}
+                cy={cy}
+                r={hitR}
+                fill="transparent"
+                pointerEvents="all"
+                className="cursor-crosshair"
+                {...handleProps(h)}
+              />
+            </g>
+          );
+        })}
       </g>
     );
   }
@@ -825,6 +846,12 @@ function SelectionFrame({
     se: 'nwse-resize',
   };
   const rotatable = allowRotation && o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight';
+  // Hit area of the box handles: the target size, but no larger than the gap to the next handle.
+  const spacing = handles.length === 2 ? w : Math.min(w, h) / 2;
+  const hit = Math.max(handleSize, Math.min(hitTarget, spacing));
+  // On touch screens the rotate handle sits further out, so its hit area does not cover the top handle's.
+  const rotateOffset = (coarse ? 40 : 22) / zoom;
+  const rotateR = handleSize / 1.7;
   return (
     <g transform={o.rotation ? `rotate(${o.rotation} ${x + w / 2} ${y + h / 2})` : undefined}>
       <rect x={x} y={y} width={w} height={h} fill="none" stroke="#c9201d" strokeWidth={1.5 / zoom} />
@@ -834,17 +861,25 @@ function SelectionFrame({
             x1={x + w / 2}
             y1={y}
             x2={x + w / 2}
-            y2={y - 22 / zoom}
+            y2={y - rotateOffset}
             stroke="#c9201d"
             strokeWidth={1 / zoom}
           />
           <circle
             cx={x + w / 2}
-            cy={y - 22 / zoom}
-            r={handleSize / 1.7}
+            cy={y - rotateOffset}
+            r={rotateR}
             fill="#fff"
             stroke="#c9201d"
             strokeWidth={1.5 / zoom}
+            pointerEvents="none"
+          />
+          <circle
+            cx={x + w / 2}
+            cy={y - rotateOffset}
+            r={Math.max(rotateR, hitTarget / 2)}
+            fill="transparent"
+            pointerEvents="all"
             className="cursor-grab"
             aria-label={t.rotate}
             {...handleProps('rotate')}
@@ -854,19 +889,29 @@ function SelectionFrame({
       {handles.map((hd) => {
         const p = pos(hd);
         return (
-          <rect
-            key={hd}
-            data-handle={hd}
-            x={p.cx - handleSize / 2}
-            y={p.cy - handleSize / 2}
-            width={handleSize}
-            height={handleSize}
-            fill="#fff"
-            stroke="#c9201d"
-            strokeWidth={1.5 / zoom}
-            style={{ cursor: cursorFor[hd], touchAction: 'none' }}
-            onPointerDown={(e) => onHandleDown(e, hd)}
-          />
+          <g key={hd}>
+            <rect
+              x={p.cx - handleSize / 2}
+              y={p.cy - handleSize / 2}
+              width={handleSize}
+              height={handleSize}
+              fill="#fff"
+              stroke="#c9201d"
+              strokeWidth={1.5 / zoom}
+              pointerEvents="none"
+            />
+            <rect
+              data-handle={hd}
+              x={p.cx - hit / 2}
+              y={p.cy - hit / 2}
+              width={hit}
+              height={hit}
+              fill="transparent"
+              pointerEvents="all"
+              style={{ cursor: cursorFor[hd], touchAction: 'none' }}
+              onPointerDown={(e) => onHandleDown(e, hd)}
+            />
+          </g>
         );
       })}
     </g>

@@ -2,7 +2,7 @@
 
 import Link from '@/i18n/Link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ic_check_circle,
   ic_close,
@@ -22,6 +22,43 @@ import { usePreferences } from '@/lib/preferences/preferences';
 import { cn } from '@/lib/utils/cn';
 import { formatBytes } from '@/lib/utils/format';
 
+/**
+ * Takes the user to a status block that just appeared (progress, error, result) when the control they used lost
+ * focus: it was disabled for the run, or replaced by this block. On phones the Result panel sits below the
+ * settings, so a Run button near the top gave no visible answer; and a replaced button dropped keyboard focus
+ * to the page. Scrolls only when the block is off screen (instantly under reduced motion) and moves focus only
+ * when focus was lost, so it never takes focus from a field the user is typing in. The element marked
+ * `data-reveal-focus` inside the block (or the block itself) receives focus; live announcements are unchanged.
+ */
+function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const active = document.activeElement as HTMLElement | null;
+    const lost =
+      !active || active === document.body || !active.isConnected || (active as HTMLButtonElement).disabled;
+    if (!lost) return;
+    const box = el.getBoundingClientRect();
+    if (box.top < 64 || box.bottom > window.innerHeight) {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    }
+    (el.querySelector<HTMLElement>('[data-reveal-focus]') ?? el).focus({ preventScroll: true });
+  }, []);
+  return ref;
+}
+
+/** A tool's own result block (one that is not a ResultCard) with the same reveal behaviour. */
+export function Reveal({ className, children }: { className?: string; children: ReactNode }) {
+  const ref = useReveal<HTMLDivElement>();
+  return (
+    <div ref={ref} className={cn('scroll-mt-20 scroll-mb-4', className)}>
+      {children}
+    </div>
+  );
+}
+
 /** Indeterminate progress with a live step message. */
 export function ProcessingNotice({
   step,
@@ -38,11 +75,14 @@ export function ProcessingNotice({
   onCancel?: () => void;
 }) {
   const t = useI18n().m.workspace.processing;
+  const ref = useReveal<HTMLDivElement>();
   return (
     <div
+      ref={ref}
       role="status"
       aria-live="polite"
-      className="flex flex-col gap-2 rounded-lg bg-surface-container-low p-3"
+      tabIndex={-1}
+      className="flex scroll-mt-20 scroll-mb-4 flex-col gap-2 rounded-lg bg-surface-container-low p-3"
     >
       <div className="flex items-center justify-between gap-2 text-label-md text-on-surface">
         <span>{step}</span>
@@ -85,12 +125,18 @@ export function ProcessingNotice({
 
 export function ErrorNotice({ message, onDismiss }: { message: string; onDismiss?: () => void }) {
   const t = useI18n().m.workspace.error;
+  const ref = useReveal<HTMLDivElement>();
   return (
     // The alert is the message alone (announced, and matched by tests); the help link sits beside it.
-    <div className="flex items-start gap-2 rounded-lg bg-error-container/60 p-3 text-body-sm text-on-error-container">
+    <div
+      ref={ref}
+      className="flex scroll-mt-20 scroll-mb-4 items-start gap-2 rounded-lg bg-error-container/60 p-3 text-body-sm text-on-error-container"
+    >
       <SvgIcon d={ic_error} size={18} className="mt-0.5" />
       <span className="flex flex-1 flex-wrap items-baseline gap-x-2">
-        <span role="alert">{message}</span>
+        <span role="alert" tabIndex={-1} data-reveal-focus>
+          {message}
+        </span>
         <Link
           href="/support"
           className="whitespace-nowrap underline underline-offset-2 opacity-80 hover:opacity-100"
@@ -164,6 +210,7 @@ export function ResultCard({
   const [copied, setCopied] = useState(false);
   const pathname = usePathname();
   const { sessionFiles } = usePreferences();
+  const ref = useReveal<HTMLDivElement>();
 
   // Keep outputs available to other tools in this tab (memory only; see session-files.ts).
   useEffect(() => {
@@ -178,8 +225,12 @@ export function ResultCard({
   }, [copied]);
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-tertiary-fixed/25 p-3" aria-live="polite">
-      <div className="flex items-center gap-1.5 text-title-sm text-tertiary">
+    <div
+      ref={ref}
+      className="flex scroll-mt-20 scroll-mb-4 flex-col gap-3 rounded-xl bg-tertiary-fixed/25 p-3"
+      aria-live="polite"
+    >
+      <div tabIndex={-1} data-reveal-focus className="flex items-center gap-1.5 text-title-sm text-tertiary">
         <SvgIcon d={ic_check_circle} size={20} />
         {title ?? t.title}
       </div>

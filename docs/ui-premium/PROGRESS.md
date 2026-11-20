@@ -41,3 +41,22 @@ session scratchpad): text under 11 px home 31-35 → 0, Edit PDF 1 → 0; target
    `PORT=3132 PLAYWRIGHT_CHROMIUM_EXECUTABLE="C:\Program Files\Google\Chrome\Application\chrome.exe" npx playwright test tests/e2e/home-design.spec.ts tests/e2e/home-marquee.spec.ts tests/e2e/responsive.mobile.spec.ts tests/e2e/theme.spec.ts tests/e2e/seo.spec.ts tests/e2e/i18n.spec.ts tests/e2e/editor-layout.spec.ts tests/e2e/document-session.spec.ts --workers=2`.
 3. Done: committed, outcomes recorded with `library.py record`, HANDOFF updated. Next: merge into
    `claude/inspiring-galileo-9g9wm8` and deploy only on the owner's OK.
+
+## Pass 2, High rows 01-04 (2026-11-20, branch `claude/premium-ui-high-fixes-536f44`, NOT merged, NOT deployed)
+
+Source: `C:\claude\RANDOM\premium-ui-tests\pdfnova-web-audit\AUDIT.md` rows 01-04 (owner: "Fix the 4 High", relayed by
+the starting session). Each row was reproduced on the original code with a real PDF on a local dev server before
+the fix, then re-checked with the same script (`verify-high.mjs` + `dirty.mjs`, session scratchpad).
+
+| Row | Before (measured) | Fix (shared code) | After (measured) |
+| --- | --- | --- | --- |
+| 01 result far from the control | 375 px, tap "Compress & Download" in the file row: page stays at 0, result 2196 px down (viewport 812) | `Feedback.tsx` `useReveal`: a progress / error / result block that appears while the control lost focus is scrolled into view (instant under reduced motion) | page scrolls to 1691, result at 505 px, visible |
+| 02 focus lost after Run | keyboard Run: focus `<body>` after success and after an error | same hook moves focus to the result title / error text (`data-reveal-focus`, `tabIndex -1`); `aria-live` / `role=alert` kept; Compress "not smaller" uses `<Reveal>` | focus on "62% smaller" / on the error text / on "This PDF is already well optimised" |
+| 03 editor handles 9 px | handles 9×9, rotate 11×11 (fine and coarse) | `PageStage.tsx` transparent hit areas (`data-handle` on them), 44 px `(pointer: coarse)` / 24 px fine, clamped to the gap between handles; rotate handle 40 px out on touch; drawing unchanged; `hooks/useMediaQuery.ts` | 24×24 at 1440, 44×44 at 375 (270×130 px rectangle) |
+| 04 overlays ignore Back, drawer no scroll lock | drawer: `overflow: visible`, wheel scrolls the page; Back leaves the page (drawer, finder, quick-open) | `hooks/useDialogHistory.ts` (push one entry on open, Back closes, Esc/✕ remove it, links replace it, route change closes); `MobileNavDrawer`, `ToolFinder`, `QuickOpenButton`; `html:has(dialog[data-scroll-lock]:modal) { overflow: hidden }`; `DocumentSessionGuard`: a Back between two entries of the same URL is not "leaving the page" | drawer `overflow: hidden`, wheel does not move the page; Back closes drawer / finder / quick-open and stays; Esc + focus return unchanged; drawer link then Back returns to the start page; dirty editor + finder + Back: finder closes, no unsaved-changes question, a second Back is still protected |
+
+Reduced motion: the reveal scroll uses `behavior: 'auto'` with `prefers-reduced-motion: reduce`, `'smooth'` without
+(recorded from `scrollIntoView` calls). No copy, analytics or business logic changed; no new strings.
+Pending: real phone for rows 03 (finger on the handles) and 04 (Android Back gesture, backdrop swipe); Safari/Firefox;
+screen-reader announcement after the focus move. Small objects: hit areas shrink to the gap between handles (a
+60 px tall box gets 30 px areas on touch) so neighbouring handles never overlap; the mid-edge handles stay.

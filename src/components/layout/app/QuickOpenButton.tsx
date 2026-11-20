@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { ic_add_circle, ic_close } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useDialogHistory } from '@/hooks/useDialogHistory';
 import { useI18n } from '@/i18n/client';
 import {
   QuickStartDropzone,
@@ -22,11 +23,13 @@ export function QuickOpenButton({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const t = useI18n().m.ui.quickOpen;
+  // Back closes the dialog; picking a tool (a route change) closes it too.
+  const { open } = useDialogHistory(ref);
   return (
     <>
       <button
         type="button"
-        onClick={() => ref.current?.showModal()}
+        onClick={open}
         className={cn(
           'flex w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-3 py-2 text-label-md text-on-primary shadow-sm transition-all hover:bg-primary',
           className,
