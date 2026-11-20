@@ -17,7 +17,7 @@ const rgbAt = (img: Pixels, x: number, y: number): [number, number, number] => {
 };
 
 /** HSV saturation (0…1) and hue (degrees). */
-export function hsv([r, g, b]: [number, number, number]): { s: number; h: number } {
+function hsv([r, g, b]: [number, number, number]): { s: number; h: number } {
   const mx = Math.max(r, g, b);
   const mn = Math.min(r, g, b);
   const d = mx - mn;

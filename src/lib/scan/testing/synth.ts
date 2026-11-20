@@ -237,7 +237,7 @@ function textRow(
   }
 }
 
-export interface PageFeatures {
+interface PageFeatures {
   /** Fiducial disc centres (page px). */
   marks: Point[];
   stamp?: { cx: number; cy: number; r: number };
@@ -389,7 +389,7 @@ function sigPath(x0: number, y0: number, w: number, h: number, rand: () => numbe
   return pts;
 }
 
-export type Background = 'wood' | 'lightDesk' | 'grayDesk' | 'whiteDesk' | 'cloth' | 'wall';
+type Background = 'wood' | 'lightDesk' | 'grayDesk' | 'whiteDesk' | 'cloth' | 'wall';
 
 export interface SceneSpec {
   name: string;

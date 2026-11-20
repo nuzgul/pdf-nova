@@ -4,10 +4,6 @@
  */
 import type { Pixels } from './types';
 
-export function createPixels(width: number, height: number): Pixels {
-  return { data: new Uint8ClampedArray(width * height * 4), width, height };
-}
-
 export function copyPixels(src: Pixels): Pixels {
   return { data: new Uint8ClampedArray(src.data), width: src.width, height: src.height };
 }
@@ -89,7 +85,7 @@ export function resizeArea(
 }
 
 /** Size that fits `maxSide` on the long side, keeping the aspect ratio (never larger than the input). */
-export function fitSize(width: number, height: number, maxSide: number): { width: number; height: number } {
+function fitSize(width: number, height: number, maxSide: number): { width: number; height: number } {
   const scale = Math.min(1, maxSide / Math.max(width, height));
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
