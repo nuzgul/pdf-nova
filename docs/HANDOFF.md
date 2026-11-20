@@ -1,12 +1,20 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — STARTED, NOT DEPLOYED (usage limit reached)
+## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — LIVE (`b502621`, tag `deploy-20261120-212645`)
 
-Owner: "I wanna add to home page as scan tool". Done, committed locally only: `scan-to-pdf` added to the home
-catalog's Popular set and placed after OCR in the Convert group (`ArchitecturalHome.tsx`). **When the owner says
-proceed:** `npx prettier --write` that file, typecheck, look at the home page (Popular view now has 5 Convert cards:
-4 + 1 on a second row — check it at desktop and phone width, ask the owner if he wants another placement such as
-the hero), run `home`/`seo` e2e, then push and `bash scripts/deploy.sh home-scan`.
+Owner: "I wanna add to home page as scan tool", then "add it as tool scan to pdf and mention it in home page".
+- Home catalog (`ArchitecturalHome.tsx`, `home.css`): `scan-to-pdf` is in the Popular set, after OCR in the Convert
+  group; in the Popular view it is one wide card closing the Convert row from 481 px up (a fifth card alone on a
+  row read as a leftover), stacked like the others on a phone. Cards carry `data-slug`.
+- Hero intro (`messages/*/home.ts`, six languages): the tools include "a document scanner that turns photos into
+  clean PDFs".
+- `home-design.spec` counts 8 Popular cards (was 7).
+Tests: typecheck, lint, i18n:check, units `src/i18n` + `src/features/tools` 32 passed, build, e2e `home*`, `seo`,
+`i18n` passed (the tool-finder step failed once on a cold server and passed twice alone); the full e2e suite was not
+rerun. **Live:** /api/health revision b502621; the six home pages serve the card (`data-featured="true"`) and the
+sentence; in Chromium on https://pdf-nova.com the card is visible (1280 px wide at 1440, 358 px on a 390 px
+phone, no horizontal overflow) and opens /scan-to-pdf. Rollback image
+`pdf-nova-app:before-home-scan-20261120-212645`.
 
 ## ▶ 2026-11-20: SCAN TO PDF IS A REAL DOCUMENT SCANNER — LIVE (`38b205a`, tag `deploy-20261120-183650`)
 
