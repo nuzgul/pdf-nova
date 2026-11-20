@@ -21,7 +21,9 @@ const scale = Number(flag('--scale') ?? 1);
 // --variant n (n ≥ 1): the same scenes with other angles, positions, light, shadows and grain — a set the
 // scanner was never tuned on (the engine's authors only saw variant 0).
 const variant = Number(flag('--variant') ?? 0);
-const outDir = path.resolve(args[0] ?? (variant ? `tests/fixtures/scan-corpus-v${variant}` : 'tests/fixtures/scan-corpus'));
+const outDir = path.resolve(
+  args[0] ?? (variant ? `tests/fixtures/scan-corpus-v${variant}` : 'tests/fixtures/scan-corpus'),
+);
 
 const LETTER_TEXT = [
   'Northfield Water Cooperative',
@@ -74,7 +76,14 @@ const letter = (small = false) => `
     ${LETTER_TEXT.slice(2, 5)
       .map((p) => `<p style="margin:0 0 14px;text-align:justify">${p}</p>`)
       .join('')}
-    ${small ? LETTER_TEXT.slice(2, 5).map((p) => `<p style="margin:0 0 14px;text-align:justify">${p}</p>`).join('').repeat(2) : ''}
+    ${
+      small
+        ? LETTER_TEXT.slice(2, 5)
+            .map((p) => `<p style="margin:0 0 14px;text-align:justify">${p}</p>`)
+            .join('')
+            .repeat(2)
+        : ''
+    }
     <p style="margin:0 0 4px"><span style="background:#fff27a">Please quote reference NW-2026-00417.</span></p>
     <p style="margin:18px 0 0">${LETTER_TEXT[5]}</p>
     ${signature}
@@ -111,7 +120,10 @@ const table = () => `
         ['7', 'Silicone seal, clear, 310 ml', '3', '6.75', '20', '20.25'],
         ['8', 'Plinth 150 mm, white, per metre', '4.2', '12.40', '20', '52.08'],
       ]
-        .map((r) => `<tr>${r.map((c, i) => `<td style="border:.6px solid #777;padding:5px 8px;${i > 1 ? 'text-align:right' : ''}">${c}</td>`).join('')}</tr>`)
+        .map(
+          (r) =>
+            `<tr>${r.map((c, i) => `<td style="border:.6px solid #777;padding:5px 8px;${i > 1 ? 'text-align:right' : ''}">${c}</td>`).join('')}</tr>`,
+        )
         .join('')}
       <tr><td colspan="5" style="border:.6px solid #777;padding:6px 8px;text-align:right;font-weight:700">Total incl. VAT</td><td style="border:.6px solid #777;padding:6px 8px;text-align:right;font-weight:700">1,907.92</td></tr>
     </table>
@@ -157,10 +169,28 @@ const DOCS = {
   letter: { html: letter(), w: 794, h: 1123, text: [...LETTER_TEXT, SMALL_PRINT].join(' '), lang: 'eng' },
   small: { html: letter(true), w: 794, h: 1123, text: [...LETTER_TEXT, SMALL_PRINT].join(' '), lang: 'eng' },
   arabic: { html: arabic(), w: 794, h: 1123, text: ARABIC_TEXT.join(' '), lang: 'ara' },
-  table: { html: table(), w: 794, h: 1123, text: 'INVOICE 2026-0931 Oak worktop Soft-close hinge Drawer runner Fitting Delivery Disposal Silicone seal Plinth Total incl. VAT 1,907.92 636.00 92.40 175.20 529.00', lang: 'eng' },
-  receipt: { html: receipt(), w: 330, h: 620, text: `GREENGATE MARKET ${RECEIPT_ITEMS.flat().join(' ')} TOTAL 34.68`, lang: 'eng' },
+  table: {
+    html: table(),
+    w: 794,
+    h: 1123,
+    text: 'INVOICE 2026-0931 Oak worktop Soft-close hinge Drawer runner Fitting Delivery Disposal Silicone seal Plinth Total incl. VAT 1,907.92 636.00 92.40 175.20 529.00',
+    lang: 'eng',
+  },
+  receipt: {
+    html: receipt(),
+    w: 330,
+    h: 620,
+    text: `GREENGATE MARKET ${RECEIPT_ITEMS.flat().join(' ')} TOTAL 34.68`,
+    lang: 'eng',
+  },
   notes: { html: notes(), w: 794, h: 1123, text: NOTE_TEXT.join(' '), lang: 'eng' },
-  certificate: { html: certificate(), w: 1123, h: 794, text: 'Certificate of Completion Amelia R. Whitcombe Furniture Restoration, Level 2 87.5 out of 100 Course director', lang: 'eng' },
+  certificate: {
+    html: certificate(),
+    w: 1123,
+    h: 794,
+    text: 'Certificate of Completion Amelia R. Whitcombe Furniture Restoration, Level 2 87.5 out of 100 Course director',
+    lang: 'eng',
+  },
 };
 
 const BACKGROUNDS = {
@@ -178,28 +208,261 @@ const BACKGROUNDS = {
  * expect: 'page' (standard), 'hard' (doubtful edges: lower bar), 'none' (no page in the photo), 'full' (fills frame).
  */
 const SCENES = [
-  { name: '01-wood-frontal', doc: 'letter', bg: 'wood', W: 2000, H: 1500, page: { zoom: 0.4, x: 0.5, y: 0.5, rz: 3 }, light: 0.3, noise: 0.2, blur: 0.6 },
-  { name: '02-diagonal', doc: 'letter', bg: 'darkwood', W: 2000, H: 1500, page: { zoom: 0.36, x: 0.5, y: 0.5, rz: 27 }, light: 0.3, noise: 0.2, blur: 0.6 },
-  { name: '03-strong-perspective', doc: 'table', bg: 'wood', W: 1500, H: 2000, page: { zoom: 0.62, x: 0.5, y: 0.5, rz: -6, rx: 38, ry: -8 }, light: 0.4, noise: 0.2, blur: 0.7 },
-  { name: '04-receipt-uneven-light', doc: 'receipt', bg: 'darkwood', W: 1500, H: 2000, page: { zoom: 0.36, x: 0.5, y: 0.5, rz: -9, rx: 12 }, light: 0.9, noise: 0.25, blur: 0.6 },
-  { name: '05-low-light-yellow', doc: 'letter', bg: 'wood', W: 1500, H: 2000, page: { zoom: 0.66, x: 0.5, y: 0.5, rz: 5, rx: 14 }, light: 0.7, dim: 0.5, cast: '#ffd493', noise: 0.6, blur: 0.9 },
-  { name: '06-white-on-light', doc: 'letter', bg: 'lightdesk', W: 1500, H: 2000, page: { zoom: 0.66, x: 0.5, y: 0.5, rz: -4, rx: 10 }, light: 0.3, noise: 0.2, blur: 0.6, expect: 'hard' },
-  { name: '07-hand-shadow', doc: 'letter', bg: 'wood', W: 1500, H: 2000, page: { zoom: 0.68, x: 0.5, y: 0.5, rz: 2, rx: 12, ry: 5 }, light: 0.4, shadow: [0.68, 0.7, 0.42, 0.55], noise: 0.2, blur: 0.6 },
-  { name: '08-small-print', doc: 'small', bg: 'darkwood', W: 1500, H: 2000, page: { zoom: 0.72, x: 0.5, y: 0.5, rz: -3, rx: 8 }, light: 0.3, noise: 0.2, blur: 0.5 },
-  { name: '09-arabic', doc: 'arabic', bg: 'wood', W: 1500, H: 2000, page: { zoom: 0.68, x: 0.5, y: 0.5, rz: 6, rx: 15, ry: -6 }, light: 0.4, cast: '#ffe9c4', noise: 0.25, blur: 0.6 },
-  { name: '10-handwritten', doc: 'notes', bg: 'cloth', W: 1500, H: 2000, page: { zoom: 0.66, x: 0.5, y: 0.5, rz: -8, rx: 12 }, light: 0.4, noise: 0.25, blur: 0.6 },
-  { name: '11-certificate', doc: 'certificate', bg: 'darkwood', W: 2000, H: 1500, page: { zoom: 0.62, x: 0.5, y: 0.5, rz: 4, rx: 10, ry: 6 }, light: 0.35, noise: 0.2, blur: 0.6 },
-  { name: '12-signature-stamp', doc: 'letter', bg: 'cloth', W: 1500, H: 2000, page: { zoom: 0.7, x: 0.5, y: 0.5, rz: 9, rx: 10 }, light: 0.3, cast: '#fff0d6', noise: 0.2, blur: 0.5 },
-  { name: '13-thin-table', doc: 'table', bg: 'darkwood', W: 1500, H: 2000, page: { zoom: 0.7, x: 0.5, y: 0.5, rz: -2, rx: 6 }, light: 0.5, shadow: [0.3, 0.25, 0.35, 0.4], noise: 0.2, blur: 0.6 },
-  { name: '14-long-receipt', doc: 'receipt', bg: 'wood', W: 1500, H: 2000, page: { zoom: 0.4, x: 0.52, y: 0.5, rz: 14, rx: 8 }, light: 0.4, noise: 0.25, blur: 0.6 },
-  { name: '15-clutter', doc: 'letter', bg: 'wood', W: 2000, H: 1500, page: { zoom: 0.38, x: 0.46, y: 0.52, rz: -12, rx: 8 }, light: 0.4, clutter: true, noise: 0.2, blur: 0.6 },
-  { name: '16-high-res', doc: 'letter', bg: 'wood', W: 3000, H: 4000, page: { zoom: 0.68, x: 0.5, y: 0.5, rz: 4, rx: 12, ry: 4 }, light: 0.4, shadow: [0.75, 0.3, 0.3, 0.35], noise: 0.25, blur: 0.9 },
-  { name: '17-white-on-white', doc: 'letter', bg: 'white', W: 1500, H: 2000, page: { zoom: 0.64, x: 0.5, y: 0.5, rz: 5, rx: 8 }, light: 0.25, noise: 0.2, blur: 0.6, expect: 'hard' },
-  { name: '18-no-document-wood', doc: null, bg: 'wood', W: 2000, H: 1500, light: 0.4, clutter: true, noise: 0.25, blur: 0.6, expect: 'none' },
-  { name: '19-no-document-wall', doc: null, bg: 'wall', W: 1500, H: 2000, light: 0.6, noise: 0.25, blur: 0.6, expect: 'none' },
-  { name: '20-fills-frame', doc: 'letter', bg: 'wood', W: 1500, H: 2000, page: { zoom: 1.08, x: 0.5, y: 0.5, rz: 0.6 }, light: 0.3, noise: 0.2, blur: 0.5, expect: 'full' },
-  { name: '21-corner-out-of-frame', doc: 'letter', bg: 'darkwood', W: 1500, H: 2000, page: { zoom: 0.78, x: 0.57, y: 0.55, rz: 7, rx: 6 }, light: 0.35, noise: 0.2, blur: 0.6, expect: 'hard' },
-  { name: '22-phone-portrait-exif', doc: 'table', bg: 'cloth', W: 2000, H: 1500, page: { zoom: 0.42, x: 0.5, y: 0.5, rz: 92, rx: 6 }, light: 0.35, noise: 0.2, blur: 0.6 },
+  {
+    name: '01-wood-frontal',
+    doc: 'letter',
+    bg: 'wood',
+    W: 2000,
+    H: 1500,
+    page: { zoom: 0.4, x: 0.5, y: 0.5, rz: 3 },
+    light: 0.3,
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '02-diagonal',
+    doc: 'letter',
+    bg: 'darkwood',
+    W: 2000,
+    H: 1500,
+    page: { zoom: 0.36, x: 0.5, y: 0.5, rz: 27 },
+    light: 0.3,
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '03-strong-perspective',
+    doc: 'table',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.62, x: 0.5, y: 0.5, rz: -6, rx: 38, ry: -8 },
+    light: 0.4,
+    noise: 0.2,
+    blur: 0.7,
+  },
+  {
+    name: '04-receipt-uneven-light',
+    doc: 'receipt',
+    bg: 'darkwood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.36, x: 0.5, y: 0.5, rz: -9, rx: 12 },
+    light: 0.9,
+    noise: 0.25,
+    blur: 0.6,
+  },
+  {
+    name: '05-low-light-yellow',
+    doc: 'letter',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.66, x: 0.5, y: 0.5, rz: 5, rx: 14 },
+    light: 0.7,
+    dim: 0.5,
+    cast: '#ffd493',
+    noise: 0.6,
+    blur: 0.9,
+  },
+  {
+    name: '06-white-on-light',
+    doc: 'letter',
+    bg: 'lightdesk',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.66, x: 0.5, y: 0.5, rz: -4, rx: 10 },
+    light: 0.3,
+    noise: 0.2,
+    blur: 0.6,
+    expect: 'hard',
+  },
+  {
+    name: '07-hand-shadow',
+    doc: 'letter',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.68, x: 0.5, y: 0.5, rz: 2, rx: 12, ry: 5 },
+    light: 0.4,
+    shadow: [0.68, 0.7, 0.42, 0.55],
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '08-small-print',
+    doc: 'small',
+    bg: 'darkwood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.72, x: 0.5, y: 0.5, rz: -3, rx: 8 },
+    light: 0.3,
+    noise: 0.2,
+    blur: 0.5,
+  },
+  {
+    name: '09-arabic',
+    doc: 'arabic',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.68, x: 0.5, y: 0.5, rz: 6, rx: 15, ry: -6 },
+    light: 0.4,
+    cast: '#ffe9c4',
+    noise: 0.25,
+    blur: 0.6,
+  },
+  {
+    name: '10-handwritten',
+    doc: 'notes',
+    bg: 'cloth',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.66, x: 0.5, y: 0.5, rz: -8, rx: 12 },
+    light: 0.4,
+    noise: 0.25,
+    blur: 0.6,
+  },
+  {
+    name: '11-certificate',
+    doc: 'certificate',
+    bg: 'darkwood',
+    W: 2000,
+    H: 1500,
+    page: { zoom: 0.62, x: 0.5, y: 0.5, rz: 4, rx: 10, ry: 6 },
+    light: 0.35,
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '12-signature-stamp',
+    doc: 'letter',
+    bg: 'cloth',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.7, x: 0.5, y: 0.5, rz: 9, rx: 10 },
+    light: 0.3,
+    cast: '#fff0d6',
+    noise: 0.2,
+    blur: 0.5,
+  },
+  {
+    name: '13-thin-table',
+    doc: 'table',
+    bg: 'darkwood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.7, x: 0.5, y: 0.5, rz: -2, rx: 6 },
+    light: 0.5,
+    shadow: [0.3, 0.25, 0.35, 0.4],
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '14-long-receipt',
+    doc: 'receipt',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.4, x: 0.52, y: 0.5, rz: 14, rx: 8 },
+    light: 0.4,
+    noise: 0.25,
+    blur: 0.6,
+  },
+  {
+    name: '15-clutter',
+    doc: 'letter',
+    bg: 'wood',
+    W: 2000,
+    H: 1500,
+    page: { zoom: 0.38, x: 0.46, y: 0.52, rz: -12, rx: 8 },
+    light: 0.4,
+    clutter: true,
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '16-high-res',
+    doc: 'letter',
+    bg: 'wood',
+    W: 3000,
+    H: 4000,
+    page: { zoom: 0.68, x: 0.5, y: 0.5, rz: 4, rx: 12, ry: 4 },
+    light: 0.4,
+    shadow: [0.75, 0.3, 0.3, 0.35],
+    noise: 0.25,
+    blur: 0.9,
+  },
+  {
+    name: '17-white-on-white',
+    doc: 'letter',
+    bg: 'white',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.64, x: 0.5, y: 0.5, rz: 5, rx: 8 },
+    light: 0.25,
+    noise: 0.2,
+    blur: 0.6,
+    expect: 'hard',
+  },
+  {
+    name: '18-no-document-wood',
+    doc: null,
+    bg: 'wood',
+    W: 2000,
+    H: 1500,
+    light: 0.4,
+    clutter: true,
+    noise: 0.25,
+    blur: 0.6,
+    expect: 'none',
+  },
+  {
+    name: '19-no-document-wall',
+    doc: null,
+    bg: 'wall',
+    W: 1500,
+    H: 2000,
+    light: 0.6,
+    noise: 0.25,
+    blur: 0.6,
+    expect: 'none',
+  },
+  {
+    name: '20-fills-frame',
+    doc: 'letter',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 1.08, x: 0.5, y: 0.5, rz: 0.6 },
+    light: 0.3,
+    noise: 0.2,
+    blur: 0.5,
+    expect: 'full',
+  },
+  {
+    name: '21-corner-out-of-frame',
+    doc: 'letter',
+    bg: 'darkwood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.78, x: 0.57, y: 0.55, rz: 7, rx: 6 },
+    light: 0.35,
+    noise: 0.2,
+    blur: 0.6,
+    expect: 'hard',
+  },
+  {
+    name: '22-phone-portrait-exif',
+    doc: 'table',
+    bg: 'cloth',
+    W: 2000,
+    H: 1500,
+    page: { zoom: 0.42, x: 0.5, y: 0.5, rz: 92, rx: 6 },
+    light: 0.35,
+    noise: 0.2,
+    blur: 0.6,
+  },
 ];
 
 /** Small deterministic generator, so a variant is the same photos on every run. */
@@ -231,7 +494,8 @@ function vary(s, index) {
       ry: ((s.page.ry ?? 0) + span(5)) * flip,
     };
   }
-  if (s.shadow) out.shadow = [0.25 + rnd() * 0.5, 0.25 + rnd() * 0.5, s.shadow[2] * (0.8 + rnd() * 0.4), s.shadow[3]];
+  if (s.shadow)
+    out.shadow = [0.25 + rnd() * 0.5, 0.25 + rnd() * 0.5, s.shadow[2] * (0.8 + rnd() * 0.4), s.shadow[3]];
   out.light = Math.min(1, (s.light ?? 0) * (0.8 + rnd() * 0.5));
   return out;
 }
@@ -276,7 +540,9 @@ function sceneHtml(s) {
 }
 
 await mkdir(outDir, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
+const browser = await chromium.launch({
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
+});
 const truth = {};
 for (const [index, original] of SCENES.entries()) {
   if (only && !only.some((n) => original.name.includes(n))) continue;

@@ -123,7 +123,7 @@ describe('scan filters on flattened synthetic pages', () => {
     expect(ink.weakestDot).toBeGreaterThan(128);
     expect(ink.lineContrast).toBeGreaterThan(128);
     expect(widthRatio).toBeGreaterThan(0.7);
-    // Measured 1.89 here: the synthetic 10 px glyphs are blurred until their small counters close (a known weak
+    // Measured just under 2 here: the synthetic 10 px glyphs are blurred until their small counters close (a known weak
     // case); on the browser-rendered corpus text keeps its weight. Halfway thresholds gave 1.49 but dashed lines.
     expect(widthRatio).toBeLessThan(2);
   });

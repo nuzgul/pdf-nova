@@ -637,7 +637,7 @@ function colorFilter(src: Pixels, a: Adjustments): Pixels {
 }
 
 /**
- * bw: local threshold on the divided luminance (paper = 1), 60 % of the way from the local ink level to the
+ * bw: local threshold on the divided luminance (paper = 1), 55 % of the way from the local ink level to the
  * paper: black strokes stay close to their width while faint 1 px lines and grey print still count as ink
  * (halfway left them dashed). Where there is no ink nearby the ceiling keeps it well under the paper, so noise
  * never turns black. A short ramp keeps glyph edges anti-aliased.
@@ -655,7 +655,8 @@ function bwFilter(src: Pixels, a: Adjustments): Pixels {
   // Low-light noise would break thin lines into dashes: smooth a little first (not otherwise: smoothing
   // fattens small strokes and closes small counters).
   if (noise > 0.02) boxBlur(v, W, H, 1, 1);
-  // Local ink level: minimum over 4×4 blocks, spread over a window of ~1/50 of the page, smoothed.
+  // Local ink level: minimum over 4×4 blocks, spread over a window about as wide as a line of text is high.
+  // A wider window let a black heading set the level for the grey line under it, which then vanished.
   const f = 4;
   const sw = Math.ceil(W / f);
   const sh = Math.ceil(H / f);
@@ -668,13 +669,13 @@ function bwFilter(src: Pixels, a: Adjustments): Pixels {
       if (val < dark[j]) dark[j] = val;
     }
   }
-  const radius = Math.max(2, Math.round(Math.max(sw, sh) / 50));
+  const radius = Math.max(1, Math.round(Math.max(sw, sh) / 300));
   rankFilter(dark, sw, sh, radius, 'min');
   boxBlur(dark, sw, sh, radius, 1);
   // Strength moves the ceiling: stronger = fainter marks become ink.
   const ceiling = 0.85 + 0.1 * clamp(a.strength, 0, 1) - 2 * noise;
   const t = new Float32Array(sw * sh);
-  for (let j = 0; j < t.length; j++) t[j] = Math.min(ceiling, dark[j] + (1 - dark[j]) * 0.6);
+  for (let j = 0; j < t.length; j++) t[j] = Math.min(ceiling, dark[j] + (1 - dark[j]) * 0.55);
   const ramp = 0.06;
   const out = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++) {

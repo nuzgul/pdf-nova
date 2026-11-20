@@ -289,6 +289,22 @@ export async function renderScan(
   }
 }
 
+/** The same picture, larger (smooth resampling), as a JPEG: text recognition reads small print better enlarged. */
+export async function enlargeImage(image: Blob, factor: number): Promise<RenderedScan> {
+  const bitmap = await createImageBitmap(image);
+  const width = Math.round(bitmap.width * factor);
+  const height = Math.round(bitmap.height * factor);
+  const { canvas, ctx } = makeCanvas(width, height);
+  try {
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    return { blob: await toBlob(canvas, 'image/jpeg', 0.92), width, height };
+  } finally {
+    bitmap.close();
+    free(canvas);
+  }
+}
+
 /** Forget the cached pixels of one page, or stop the engine and free everything (no key). */
 export function releaseScan(key?: string): void {
   if (!worker) return;

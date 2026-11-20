@@ -11,7 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { createWorker, type Worker as OcrWorker } from 'tesseract.js';
+import { createWorker, PSM, type Worker as OcrWorker } from 'tesseract.js';
 import { describe, expect, it } from 'vitest';
 import { detectDocument } from '@/lib/scan/detect';
 import { resolveAuto } from '@/lib/scan/enhance';
@@ -179,12 +179,31 @@ describe.runIf(run)('scanner on the photo corpus', () => {
     const truth = JSON.parse(readFileSync(path.join(DIR, 'truth.json'), 'utf8')) as Record<string, Truth>;
     mkdirSync(path.join(OUT, 'examples'), { recursive: true });
     const ocr: Partial<Record<'eng' | 'ara', OcrWorker>> = {};
-    const reader = async (lang: 'eng' | 'ara') =>
-      (ocr[lang] ??= await createWorker(lang, 1, {
-        langPath: path.resolve('public/vendor/tessdata'),
-        cacheMethod: 'none',
-        gzip: true,
-      }));
+    // Same engine settings as the site (src/lib/ocr/ocr.worker.ts): automatic page segmentation.
+    const reader = async (lang: 'eng' | 'ara') => {
+      if (!ocr[lang]) {
+        const engine = await createWorker(lang, 1, {
+          langPath: path.resolve('public/vendor/tessdata'),
+          cacheMethod: 'none',
+          gzip: true,
+        });
+        await engine.setParameters({ tessedit_pageseg_mode: PSM.AUTO, preserve_interword_spaces: '1' });
+        ocr[lang] = engine;
+      }
+      return ocr[lang]!;
+    };
+    // What the export does before recognition (features/scan/export.ts): small pages are enlarged up to 1.5×.
+    // The raw photo gets the same treatment, so the comparison is the scanning alone.
+    const forOcr = async (image: Buffer) => {
+      const meta = await sharp(image).metadata();
+      const factor = Math.min(1.5, 3300 / Math.max(meta.width ?? 1, meta.height ?? 1));
+      return factor > 1.1
+        ? sharp(image)
+            .resize({ width: Math.round((meta.width ?? 1) * factor) })
+            .jpeg({ quality: 92 })
+            .toBuffer()
+        : image;
+    };
     const rows: Record<string, unknown>[] = [];
     const only = process.env.SCAN_ONLY?.split(',');
 
@@ -275,7 +294,7 @@ describe.runIf(run)('scanner on the photo corpus', () => {
           .resize({ width: 2200, height: 2200, fit: 'inside' })
           .jpeg({ quality: 90 })
           .toBuffer();
-        const read = async (image: Buffer) => (await engine.recognize(image)).data.text;
+        const read = async (image: Buffer) => (await engine.recognize(await forOcr(image))).data.text;
         row.ocrPhoto = +recall(t.text, await read(rawPhoto)).toFixed(2);
         row.ocrScan = +recall(t.text, await read(await jpeg(auto, 90))).toFixed(2);
         row.ocrScanBw = +recall(t.text, await read(await jpeg(bw, 90))).toFixed(2);
@@ -305,7 +324,11 @@ describe.runIf(run)('scanner on the photo corpus', () => {
       console.log(JSON.stringify(row));
     }
     for (const engine of Object.values(ocr)) await engine?.terminate();
-    if (!only) writeFileSync(path.join(OUT, TAG === 'corpus' ? 'results.json' : `results-${TAG}.json`), JSON.stringify(rows, null, 1));
+    if (!only)
+      writeFileSync(
+        path.join(OUT, TAG === 'corpus' ? 'results.json' : `results-${TAG}.json`),
+        JSON.stringify(rows, null, 1),
+      );
 
     // The bar every scene must clear. Numbers in docs/scan-engine/RESULTS.md come from results.json.
     for (const row of rows) {
