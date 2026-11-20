@@ -127,6 +127,7 @@ export async function ArchitecturalHome() {
                             key={slug}
                             className={`nh-tool-card ${slug === 'edit-pdf' ? 'nh-flagship' : ''}`}
                             data-featured={featured.has(slug)}
+                            data-slug={slug}
                           >
                             {slug === 'edit-pdf' ? (
                               <>

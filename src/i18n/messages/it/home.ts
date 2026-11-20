@@ -19,7 +19,7 @@ const home: DeepPartial<Messages['home']> = {
     titleLine2: 'In un unico posto.',
     // Edit, merge, convert, sign and organize PDFs with free browser tools, including OCR and password protection. Explore the full directory to find the right tool for the job.
     intro:
-      'Modifica, unisci, converti, firma e organizza i PDF con strumenti gratuiti nel browser, inclusi OCR e protezione con password. Esplora l’elenco completo per trovare lo strumento giusto.',
+      'Modifica, unisci, converti, firma e organizza i PDF con strumenti gratuiti nel browser, inclusi OCR, protezione con password e uno scanner di documenti che trasforma le foto in PDF puliti. Esplora l’elenco completo per trovare lo strumento giusto.',
     // No upload for local tools
     noUpload: 'Nessun caricamento per gli strumenti locali',
     // No sign-up required

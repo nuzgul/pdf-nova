@@ -19,7 +19,7 @@ const home: DeepPartial<Messages['home']> = {
     titleLine2: 'في مكان واحد.',
     // Edit, merge, convert, sign and organize PDFs with free browser tools, including OCR and password protection. Explore the full directory to find the right tool for the job.
     intro:
-      'حرّر ملفات PDF وادمجها وحوّلها ووقّعها ونظّمها بأدوات مجانية تعمل في المتصفح، بما في ذلك التعرف الضوئي على الحروف (OCR) والحماية بكلمة مرور. استكشف الدليل الكامل لتجد الأداة المناسبة للمهمة.',
+      'حرّر ملفات PDF وادمجها وحوّلها ووقّعها ونظّمها بأدوات مجانية تعمل في المتصفح، بما في ذلك التعرف الضوئي على الحروف (OCR) والحماية بكلمة مرور وماسح مستندات يحوّل الصور إلى ملفات PDF نظيفة. استكشف الدليل الكامل لتجد الأداة المناسبة للمهمة.',
     // No upload for local tools
     noUpload: 'لا رفع للملفات في الأدوات المحلية',
     // No sign-up required

@@ -453,6 +453,35 @@
 .nh-catalog[data-home-filter='featured'] [data-featured-group='false'] {
   display: none;
 }
+/* Popular view: the scanner closes the Convert row as one wide card (a fifth card alone on a row read as a
+   leftover). Side by side from tablet width; stacked like the other cards below it. */
+@media (min-width: 481px) {
+  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 801px) {
+  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] .nh-card-icon {
+    align-self: center;
+    margin-bottom: 0;
+  }
+  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] h4 {
+    white-space: nowrap;
+  }
+  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] p:not(.nh-eyebrow) {
+    flex: 1;
+    margin: 0;
+  }
+  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] .nh-card-bottom {
+    gap: 20px;
+    margin-top: 0;
+  }
+}
 .nh-catalog[data-home-filter='edit'] [data-catalog-group]:not([data-catalog-group='edit']),
 .nh-catalog[data-home-filter='convert'] [data-catalog-group]:not([data-catalog-group='convert']),
 .nh-catalog[data-home-filter='organize'] [data-catalog-group]:not([data-catalog-group='organize']),

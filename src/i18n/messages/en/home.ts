@@ -16,7 +16,7 @@ const home = {
     titleLine1: 'Everything you need for PDFs.',
     titleLine2: 'In one place.',
     intro:
-      'Edit, merge, convert, sign and organize PDFs with free browser tools, including OCR and password protection. Explore the full directory to find the right tool for the job.',
+      'Edit, merge, convert, sign and organize PDFs with free browser tools, including OCR, password protection and a document scanner that turns photos into clean PDFs. Explore the full directory to find the right tool for the job.',
     noUpload: 'No upload for local tools',
     noSignUp: 'No sign-up required',
     noWatermarks: 'No watermarks',

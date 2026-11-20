@@ -12,7 +12,7 @@ const home: DeepPartial<Messages['home']> = {
     titleLine1: 'Tout ce qu’il faut pour vos PDF.',
     titleLine2: 'Au même endroit.',
     intro:
-      'Modifiez, fusionnez, convertissez, signez et organisez vos PDF avec des outils gratuits dans le navigateur, OCR et protection par mot de passe compris. Parcourez l’annuaire complet pour trouver l’outil qu’il vous faut.',
+      'Modifiez, fusionnez, convertissez, signez et organisez vos PDF avec des outils gratuits dans le navigateur, dont l’OCR, la protection par mot de passe et un scanner de documents qui transforme vos photos en PDF nets. Parcourez l’annuaire complet pour trouver l’outil qu’il vous faut.',
     noUpload: 'Aucun envoi pour les outils locaux',
     noSignUp: 'Sans inscription',
     noWatermarks: 'Sans filigrane',
