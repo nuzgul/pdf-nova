@@ -1,5 +1,13 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — STARTED, NOT DEPLOYED (usage limit reached)
+
+Owner: "I wanna add to home page as scan tool". Done, committed locally only: `scan-to-pdf` added to the home
+catalog's Popular set and placed after OCR in the Convert group (`ArchitecturalHome.tsx`). **When the owner says
+proceed:** `npx prettier --write` that file, typecheck, look at the home page (Popular view now has 5 Convert cards:
+4 + 1 on a second row — check it at desktop and phone width, ask the owner if he wants another placement such as
+the hero), run `home`/`seo` e2e, then push and `bash scripts/deploy.sh home-scan`.
+
 ## ▶ 2026-11-20: PASS-2 AUDIT, 4 HIGH ROWS FIXED — BRANCH `claude/premium-ui-high-fixes-536f44`, NOT MERGED, NOT DEPLOYED
 
 Owner: "Fix the 4 High" (rows 01-04 of `C:\claude\RANDOM\premium-ui-tests\pdfnova-web-audit\AUDIT.md`, relayed by
