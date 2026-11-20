@@ -4,384 +4,386 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/scan.ts). Missing or '' keys fall back to English. */
 const scan: DeepPartial<WorkspaceMessages['scan']> = {
   // scan
-  defaultName: '',
+  defaultName: 'مسح ضوئي',
   pages: {
     // zero: {count} pages
-    zero: '',
+    zero: '{count} صفحة',
     // one: {count} page
-    one: '',
+    one: 'صفحة واحدة',
     // two: {count} pages
-    two: '',
+    two: 'صفحتان',
     // few: {count} pages
-    few: '',
+    few: '{count} صفحات',
     // many: {count} pages
-    many: '',
+    many: '{count} صفحة',
     // other: {count} pages
-    other: '',
+    other: '{count} صفحة',
   },
   // Nothing is uploaded: your photos are scanned on this device.
-  privacy: '',
+  privacy: 'لا يُرفع أي شيء: تُمسح صورك ضوئيًا على هذا الجهاز.',
   empty: {
     // Upload photos
-    uploadTitle: '',
+    uploadTitle: 'رفع الصور',
     // Use your camera
-    cameraTitle: '',
+    cameraTitle: 'استخدام الكاميرا',
     // Photograph pages one after another. Each one is cropped and flattened automatically.
-    cameraHint: '',
+    cameraHint: 'صوّر الصفحات واحدة تلو الأخرى. تُقتص كل صفحة وتُسوّى تلقائيًا.',
   },
   upload: {
     // Upload photos
-    inputLabel: '',
+    inputLabel: 'رفع الصور',
     // Upload photos
-    choose: '',
+    choose: 'رفع الصور',
     // or drop them here. JPG, PNG, WebP or iPhone HEIC photos.
-    hint: '',
+    hint: 'أو أفلتها هنا. صور JPG أو PNG أو WebP أو HEIC من iPhone.',
     // Add photos
-    add: '',
+    add: 'إضافة صور',
     // or drop photos here
-    addHint: '',
+    addHint: 'أو أفلت الصور هنا',
   },
   camera: {
     // Use camera
-    use: '',
+    use: 'استخدام الكاميرا',
     // Take photo
-    takePhoto: '',
+    takePhoto: 'التقاط صورة',
     // Camera
-    title: '',
+    title: 'الكاميرا',
     // Starting the camera…
-    starting: '',
+    starting: 'جارٍ تشغيل الكاميرا…',
     // Capture page
-    capture: '',
+    capture: 'التقاط الصفحة',
     // Stop camera
-    stop: '',
+    stop: 'إيقاف الكاميرا',
     // Hold the phone above the page, in good light, and keep the whole page in view.
-    tip: '',
+    tip: 'أمسك الهاتف فوق الصفحة في إضاءة جيدة، وأبقِ الصفحة كاملة داخل الإطار.',
     captured: {
       // zero: {count} pages captured
-      zero: '',
+      zero: 'تم التقاط {count} صفحة',
       // one: {count} page captured
-      one: '',
+      one: 'تم التقاط صفحة واحدة',
       // two: {count} pages captured
-      two: '',
+      two: 'تم التقاط صفحتين',
       // few: {count} pages captured
-      few: '',
+      few: 'تم التقاط {count} صفحات',
       // many: {count} pages captured
-      many: '',
+      many: 'تم التقاط {count} صفحة',
       // other: {count} pages captured
-      other: '',
+      other: 'تم التقاط {count} صفحة',
     },
     // Camera view
-    viewLabel: '',
+    viewLabel: 'عرض الكاميرا',
     // Camera access was refused. Allow it in your browser settings, or upload photos instead.
-    denied: '',
+    denied: 'تم رفض الوصول إلى الكاميرا. اسمح به من إعدادات المتصفح، أو ارفع الصور بدلًا من ذلك.',
     // No camera could be started on this device or in this browser. Upload photos instead.
-    unavailable: '',
+    unavailable: 'تعذّر تشغيل أي كاميرا على هذا الجهاز أو في هذا المتصفح. ارفع الصور بدلًا من ذلك.',
     // The page could not be captured. Try again.
-    captureFailed: '',
+    captureFailed: 'تعذّر التقاط الصفحة. حاول مرة أخرى.',
   },
   queue: {
     // Detecting document
-    detecting: '',
+    detecting: 'جارٍ اكتشاف المستند',
     // Correcting perspective and enhancing
-    correcting: '',
+    correcting: 'جارٍ تصحيح المنظور والتحسين',
     // {step} · page {n} of {total}
-    progress: '',
+    progress: '{step} · الصفحة {n} من {total}',
   },
   list: {
     // Pages
-    title: '',
+    title: 'الصفحات',
     items: {
       // zero: {count} pages
-      zero: '',
+      zero: '{count} صفحة',
       // one: {count} page
-      one: '',
+      one: 'صفحة واحدة',
       // two: {count} pages
-      two: '',
+      two: 'صفحتان',
       // few: {count} pages
-      few: '',
+      few: '{count} صفحات',
       // many: {count} pages
-      many: '',
+      many: '{count} صفحة',
       // other: {count} pages
-      other: '',
+      other: '{count} صفحة',
     },
     // Pages, in PDF order
-    label: '',
+    label: 'الصفحات بترتيب PDF',
     // Page {page}
-    page: '',
+    page: 'الصفحة {page}',
     // Move page {page}. Drag, or use the arrow keys.
-    drag: '',
+    drag: 'انقل الصفحة {page}. اسحبها، أو استخدم مفاتيح الأسهم.',
     // Remove page {page}
-    remove: '',
+    remove: 'إزالة الصفحة {page}',
     // Replace the photo of page {page}
-    replace: '',
+    replace: 'استبدال صورة الصفحة {page}',
     // Remove all pages
-    removeAll: '',
+    removeAll: 'إزالة جميع الصفحات',
     // Page {page}
-    thumbAlt: '',
+    thumbAlt: 'الصفحة {page}',
     status: {
       // Waiting
-      queued: '',
+      queued: 'قيد الانتظار',
       // Scanning…
-      processing: '',
+      processing: 'جارٍ المسح…',
       // Ready
-      ready: '',
+      ready: 'جاهزة',
       // Check corners
-      check: '',
+      check: 'تحقق من الزوايا',
       // Could not scan
-      error: '',
+      error: 'تعذّر المسح',
     },
   },
   errors: {
     // This browser cannot open this image format. Take the photo again as JPG or PNG, or use another browser.
-    unreadable: '',
+    unreadable:
+      'لا يستطيع هذا المتصفح فتح صيغة الصورة هذه. أعد التقاط الصورة بصيغة JPG أو PNG، أو استخدم متصفحًا آخر.',
     // This photo could not be scanned. The device may have run out of memory: try a smaller photo or fewer pages.
-    failed: '',
+    failed: 'تعذّر مسح هذه الصورة ضوئيًا. ربما نفدت ذاكرة الجهاز: جرّب صورة أصغر أو عددًا أقل من الصفحات.',
     // Try again
-    retry: '',
+    retry: 'حاول مرة أخرى',
   },
   notices: {
     // No page outline was found, so the whole photo is used. Adjust the corners to crop it to the page.
-    notFound: '',
+    notFound: 'لم يُعثر على حدود الصفحة، لذا استُخدمت الصورة كاملة. اضبط الزوايا لاقتصاصها على الصفحة.',
     // Check the corners: the page outline may be slightly off.
-    check: '',
+    check: 'تحقق من الزوايا',
     // Check corners
-    fix: '',
+    fix: 'تحقق من الزوايا',
   },
   preview: {
     // Scanned page {page}
-    alt: '',
+    alt: 'الصفحة الممسوحة {page}',
     // Updating…
-    updating: '',
+    updating: 'جارٍ التحديث…',
     // Preparing the preview…
-    placeholder: '',
+    placeholder: 'جارٍ تحضير المعاينة…',
   },
   toolbar: {
     // Page tools
-    label: '',
+    label: 'الصفحات بترتيب PDF',
     // Adjust corners
-    adjustCorners: '',
+    adjustCorners: 'ضبط الزوايا',
     // Rotate 90° clockwise
-    rotate: '',
+    rotate: 'تدوير 90° باتجاه عقارب الساعة',
     // Rotate
-    rotateShort: '',
+    rotateShort: 'تدوير',
     // Compare
-    compare: '',
+    compare: 'مقارنة',
     // Re-scan automatically
-    rescan: '',
+    rescan: 'إعادة المسح تلقائيًا',
   },
   corners: {
     // Adjust corners
-    title: '',
+    title: 'ضبط الزوايا',
     // Drag each corner onto a corner of the page. With the keyboard, select a corner and use the arrow keys (Shift for bigger steps).
-    help: '',
+    help: 'اسحب كل زاوية إلى زاوية الصفحة. بلوحة المفاتيح، حدّد زاوية واستخدم مفاتيح الأسهم (مع Shift لخطوات أكبر).',
     // {name} corner
-    handle: '',
+    handle: 'الزاوية: {name}',
     names: {
       // Top left
-      tl: '',
+      tl: 'أعلى اليسار',
       // Top right
-      tr: '',
+      tr: 'أعلى اليمين',
       // Bottom right
-      br: '',
+      br: 'أسفل اليمين',
       // Bottom left
-      bl: '',
+      bl: 'أسفل اليسار',
     },
     // Original photo with the page outline
-    photoLabel: '',
+    photoLabel: 'الصورة الأصلية مع حدود الصفحة',
     // Auto
-    auto: '',
+    auto: 'تلقائي',
     // Whole photo
-    whole: '',
+    whole: 'الصورة كاملة',
     // Cancel
-    cancel: '',
+    cancel: 'إلغاء',
     // Apply
-    apply: '',
+    apply: 'تطبيق',
   },
   compare: {
     // Original
-    original: '',
+    original: 'الأصل',
     // Scan
-    scan: '',
+    scan: 'المسح',
     // Comparison divider: original on the left, scan on the right
-    divider: '',
+    divider: 'فاصل المقارنة: الأصل على اليسار والمسح على اليمين',
     // Zoom
-    zoom: '',
+    zoom: 'التكبير',
     // 1×
-    zoom1: '',
+    zoom1: '1×',
     // 2×
-    zoom2: '',
+    zoom2: '2×',
     // Show original
-    hold: '',
+    hold: 'عرض الأصل',
     // Original photo
-    originalAlt: '',
+    originalAlt: 'الصورة الأصلية',
     // Scanned page
-    scanAlt: '',
+    scanAlt: 'الصفحة الممسوحة',
   },
   filter: {
     // Filter
-    title: '',
+    title: 'المرشح',
     // Scan filters
-    label: '',
+    label: 'مرشحات المسح',
     // Auto
-    auto: '',
+    auto: 'تلقائي',
     // Original
-    original: '',
+    original: 'الأصل',
     // Enhanced colour
-    color: '',
+    color: 'ألوان محسّنة',
     // Grayscale
-    gray: '',
+    gray: 'تدرج رمادي',
     // Black & white
-    bw: '',
+    bw: 'أبيض وأسود',
     // Clean paper
-    clean: '',
+    clean: 'ورق نظيف',
     // Receipt
-    receipt: '',
+    receipt: 'إيصال',
   },
   adjust: {
     // Adjust
-    title: '',
+    title: 'الضبط',
     // Brightness
-    brightness: '',
+    brightness: 'السطوع',
     // Contrast
-    contrast: '',
+    contrast: 'التباين',
     // Sharpness
-    sharpness: '',
+    sharpness: 'الحدّة',
     // Filter strength
-    strength: '',
+    strength: 'قوة المرشح',
     // Reset
-    reset: '',
+    reset: 'إعادة ضبط',
     // The Original filter keeps the photo as it is, so these sliders have no effect.
-    originalNote: '',
+    originalNote: 'يُبقي مرشح «الأصل» الصورة كما هي، لذا لا تؤثر هذه المنزلقات.',
   },
   applyAll: {
     // Apply to all pages
-    title: '',
+    title: 'تطبيق على كل الصفحات',
     // Copies the filter and adjustments of this page to every page. Each page keeps its own corners.
-    hint: '',
+    hint: 'ينسخ مرشح هذه الصفحة وتعديلاتها إلى كل الصفحات. تحتفظ كل صفحة بزواياها.',
     // Apply to all pages
-    button: '',
+    button: 'تطبيق على كل الصفحات',
   },
   pdf: {
     // PDF
-    title: '',
+    title: 'PDF',
     // File name
-    fileName: '',
+    fileName: 'اسم الملف',
     // PDF type
-    type: '',
+    type: 'نوع PDF',
     // Standard
-    standard: '',
+    standard: 'عادي',
     // Searchable
-    searchable: '',
+    searchable: 'قابل للبحث',
     // Text languages (1 to 3)
-    languages: '',
+    languages: 'لغات النص (من 1 إلى 3)',
     // Text recognition runs on this device and downloads the language data the first time. It is not perfect: check important text.
-    ocrNote: '',
+    ocrNote:
+      'يعمل التعرّف على النص على هذا الجهاز وينزّل بيانات اللغة في أول مرة. وهو ليس دقيقًا تمامًا: تحقق من النصوص المهمة.',
     // Page size
-    pageSize: '',
+    pageSize: 'حجم الصفحة',
     // Auto (keeps the page proportions)
-    sizeAuto: '',
+    sizeAuto: 'تلقائي (يحافظ على أبعاد الصفحة)',
     // A4
-    sizeA4: '',
+    sizeA4: 'A4',
     // US Letter
-    sizeLetter: '',
+    sizeLetter: 'US Letter',
     // US Legal
-    sizeLegal: '',
+    sizeLegal: 'US Legal',
     // Quality
-    quality: '',
+    quality: 'الجودة',
     // Small file
-    qualitySmall: '',
+    qualitySmall: 'ملف صغير',
     // Balanced
-    qualityBalanced: '',
+    qualityBalanced: 'متوازنة',
     // High quality
-    qualityHigh: '',
+    qualityHigh: 'جودة عالية',
     // Download PDF ({pages})
-    run: '',
+    run: 'تنزيل PDF ({pages})',
   },
   languages: {
     // English
-    eng: '',
+    eng: 'الإنجليزية',
     // French
-    fra: '',
+    fra: 'الفرنسية',
     // Arabic
-    ara: '',
+    ara: 'العربية',
     // Spanish
-    spa: '',
+    spa: 'الإسبانية',
     // German
-    deu: '',
+    deu: 'الألمانية',
     // Italian
-    ita: '',
+    ita: 'الإيطالية',
   },
   steps: {
     // Add at least one photo.
-    noPages: '',
+    noPages: 'أضف صورة واحدة على الأقل.',
     // Scanning page {page} of {total}
-    page: '',
+    page: 'جارٍ مسح الصفحة {page} من {total}',
     // Creating PDF
-    pdf: '',
+    pdf: 'جارٍ إنشاء PDF',
     // Loading text recognition {percent}%
-    ocrEngine: '',
+    ocrEngine: 'جارٍ تحميل التعرّف على النص {percent}%',
     // Reading page {page} of {total}
-    ocrPage: '',
+    ocrPage: 'جارٍ قراءة الصفحة {page} من {total}',
     // Adding the text layer
-    ocrLayer: '',
+    ocrLayer: 'جارٍ إضافة طبقة النص',
   },
   result: {
     reduced: {
       // zero: {count} pages were saved at a lower resolution because this device ran out of memory.
-      zero: '',
+      zero: 'حُفظت {count} صفحة بدقة أقل لأن ذاكرة الجهاز نفدت.',
       // one: {count} page was saved at a lower resolution because this device ran out of memory.
-      one: '',
+      one: 'حُفظت صفحة واحدة بدقة أقل لأن ذاكرة الجهاز نفدت.',
       // two: {count} pages were saved at a lower resolution because this device ran out of memory.
-      two: '',
+      two: 'حُفظت صفحتان بدقة أقل لأن ذاكرة الجهاز نفدت.',
       // few: {count} pages were saved at a lower resolution because this device ran out of memory.
-      few: '',
+      few: 'حُفظت {count} صفحات بدقة أقل لأن ذاكرة الجهاز نفدت.',
       // many: {count} pages were saved at a lower resolution because this device ran out of memory.
-      many: '',
+      many: 'حُفظت {count} صفحة بدقة أقل لأن ذاكرة الجهاز نفدت.',
       // other: {count} pages were saved at a lower resolution because this device ran out of memory.
-      other: '',
+      other: 'حُفظت {count} صفحة بدقة أقل لأن ذاكرة الجهاز نفدت.',
     },
     // Text recognition could not run; the PDF was saved without a text layer.
-    ocrFailed: '',
+    ocrFailed: 'تعذّر تشغيل التعرّف على النص؛ حُفظ ملف PDF بلا طبقة نص.',
     // No text was recognised, so the PDF has no text layer.
-    ocrNone: '',
+    ocrNone: 'لم يُتعرَّف على أي نص، لذا لا يحتوي ملف PDF على طبقة نص.',
     ocrDone: {
       // zero: Text layer added to {count} pages.
-      zero: '',
+      zero: 'أُضيفت طبقة النص إلى {count} صفحة.',
       // one: Text layer added to {count} page.
-      one: '',
+      one: 'أُضيفت طبقة النص إلى صفحة واحدة.',
       // two: Text layer added to {count} pages.
-      two: '',
+      two: 'أُضيفت طبقة النص إلى صفحتين.',
       // few: Text layer added to {count} pages.
-      few: '',
+      few: 'أُضيفت طبقة النص إلى {count} صفحات.',
       // many: Text layer added to {count} pages.
-      many: '',
+      many: 'أُضيفت طبقة النص إلى {count} صفحة.',
       // other: Text layer added to {count} pages.
-      other: '',
+      other: 'أُضيفت طبقة النص إلى {count} صفحة.',
     },
     skipped: {
       // zero: {count} photos that could not be scanned were left out.
-      zero: '',
+      zero: 'استُبعدت {count} صورة تعذّر مسحها ضوئيًا.',
       // one: {count} photo that could not be scanned was left out.
-      one: '',
+      one: 'استُبعدت صورة واحدة تعذّر مسحها ضوئيًا.',
       // two: {count} photos that could not be scanned were left out.
-      two: '',
+      two: 'استُبعدت صورتان تعذّر مسحهما ضوئيًا.',
       // few: {count} photos that could not be scanned were left out.
-      few: '',
+      few: 'استُبعدت {count} صور تعذّر مسحها ضوئيًا.',
       // many: {count} photos that could not be scanned were left out.
-      many: '',
+      many: 'استُبعدت {count} صورة تعذّر مسحها ضوئيًا.',
       // other: {count} photos that could not be scanned were left out.
-      other: '',
+      other: 'استُبعدت {count} صورة تعذّر مسحها ضوئيًا.',
     },
     // Share
-    share: '',
+    share: 'مشاركة',
     // Continue with
-    continueWith: '',
+    continueWith: 'المتابعة مع',
     // Edit PDF
-    edit: '',
+    edit: 'تحرير PDF',
     // Merge PDF
-    merge: '',
+    merge: 'دمج PDF',
     // Compress PDF
-    compress: '',
+    compress: 'ضغط PDF',
   },
 };
 

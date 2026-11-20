@@ -50,7 +50,11 @@ async function load(file: string, maxSide: number): Promise<Pixels> {
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  return { data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength), width: info.width, height: info.height };
+  return {
+    data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength),
+    width: info.width,
+    height: info.height,
+  };
 }
 
 const jpeg = (p: Pixels, quality = 82) =>
@@ -169,135 +173,151 @@ async function outline(photo: Pixels, quad: Quad, found: boolean) {
 }
 
 describe.runIf(run)('scanner on the photo corpus', () => {
-  it(
-    'measures every scene',
-    async () => {
-      const truth = JSON.parse(readFileSync(path.join(DIR, 'truth.json'), 'utf8')) as Record<string, Truth>;
-      mkdirSync(path.join(OUT, 'examples'), { recursive: true });
-      const ocr: Partial<Record<'eng' | 'ara', OcrWorker>> = {};
-      const reader = async (lang: 'eng' | 'ara') =>
-        (ocr[lang] ??= await createWorker(lang, 1, {
-          langPath: path.resolve('public/vendor/tessdata'),
-          cacheMethod: 'none',
-          gzip: true,
-        }));
-      const rows: Record<string, unknown>[] = [];
-      const only = process.env.SCAN_ONLY?.split(',');
+  it('measures every scene', async () => {
+    const truth = JSON.parse(readFileSync(path.join(DIR, 'truth.json'), 'utf8')) as Record<string, Truth>;
+    mkdirSync(path.join(OUT, 'examples'), { recursive: true });
+    const ocr: Partial<Record<'eng' | 'ara', OcrWorker>> = {};
+    const reader = async (lang: 'eng' | 'ara') =>
+      (ocr[lang] ??= await createWorker(lang, 1, {
+        langPath: path.resolve('public/vendor/tessdata'),
+        cacheMethod: 'none',
+        gzip: true,
+      }));
+    const rows: Record<string, unknown>[] = [];
+    const only = process.env.SCAN_ONLY?.split(',');
 
-      for (const [name, t] of Object.entries(truth)) {
-        if (only && !only.some((n) => name.includes(n))) continue;
-        const file = path.join(DIR, `${name}.jpg`);
-        const small = await load(file, 1600);
-        let started = performance.now();
-        const detection = detectDocument(small);
-        const detectMs = Math.round(performance.now() - started);
-        const row: Record<string, unknown> = {
-          scene: name,
-          expect: t.expect,
-          found: detection.found,
-          confidence: +detection.confidence.toFixed(2),
-          detectMs,
-        };
-        let shift = 0;
-        if (t.corners && t.expect !== 'full') {
-          const match = cornerError(detection.quad, t.corners, t.width, t.height);
-          row.cornerErrorPct = +(match.error * 100).toFixed(2);
-          shift = match.shift;
-        }
-        if (t.expect === 'full') {
-          // The sheet is larger than the photo: any crop that keeps (almost) the whole photo is right.
-          const xs = detection.quad.map((p) => p.x);
-          const ys = detection.quad.map((p) => p.y);
-          row.keptAreaPct = Math.round((Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)) * 100);
-        }
-
-        // Export as the site does at "Balanced": decode with headroom, page long side 2200.
-        const full = await load(file, Math.min(4096, Math.ceil(2200 / 0.6)));
-        // The scanner cannot know which way the text runs: turn the page as the user would with Rotate.
-        const rotation = ((shift * 90) % 360) as QuarterTurn;
-        const settings = (filter: ScanFilter): PageSettings => ({
-          quad: detection.quad,
-          rotation: t.corners && detection.found ? rotation : 0,
-          filter,
-          adjust: DEFAULT_ADJUSTMENTS,
-        });
-        row.rotatedByUser = settings('auto').rotation;
-        const before = flattenPage(full, settings('original'), 2200);
-        started = performance.now();
-        const auto = renderPage(full, settings('auto'), 2200);
-        row.renderMs = Math.round(performance.now() - started);
-        row.output = `${auto.width}×${auto.height}`;
-        row.autoPicks = resolveAuto(before);
-        const clean = renderPage(full, settings('clean'), 2200);
-        const bw = renderPage(full, settings('bw'), 2200);
-        if (t.aspect && detection.found && t.expect !== 'full')
-          row.aspectErrorPct = +((Math.abs(auto.width / auto.height / t.aspect - 1)) * 100).toFixed(1);
-
-        const b = paperStats(before);
-        const a = paperStats(auto);
-        Object.assign(row, {
-          paperBefore: b.paper,
-          paperAfter: a.paper,
-          spreadBefore: b.spread,
-          spreadAfter: a.spread,
-          castBefore: b.cast,
-          castAfter: a.cast,
-        });
-
-        if ((t.doc === 'letter' || t.doc === 'small') && detection.found && t.expect !== 'full') {
-          // Layout pixels of scripts/scan-corpus.mjs (page 794 × 1123): stamp, signature, grey address line.
-          const stampB = region(before, 794, 1123, 574, 853, 724, 1003);
-          const stampA = region(auto, 794, 1123, 574, 853, 724, 1003);
-          const stampC = region(clean, 794, 1123, 574, 853, 724, 1003);
-          Object.assign(row, { stampRedBefore: stampB.red, stampRedAuto: stampA.red, stampRedClean: stampC.red });
-          if (t.doc === 'letter') {
-            const greyB = region(before, 794, 1123, 84, 112, 600, 136);
-            const greyA = region(auto, 794, 1123, 84, 112, 600, 136);
-            row.greyTextContrastBefore = greyB.light - greyB.dark;
-            row.greyTextContrastAfter = greyA.light - greyA.dark;
-          }
-        }
-
-        if (withOcr && t.text && t.lang && detection.found) {
-          const engine = await reader(t.lang);
-          const rawPhoto = await sharp(file).rotate(shift * 90).resize({ width: 2200, height: 2200, fit: 'inside' }).jpeg({ quality: 90 }).toBuffer();
-          const read = async (image: Buffer) => (await engine.recognize(image)).data.text;
-          row.ocrPhoto = +recall(t.text, await read(rawPhoto)).toFixed(2);
-          row.ocrScan = +recall(t.text, await read(await jpeg(auto, 90))).toFixed(2);
-          row.ocrScanBw = +recall(t.text, await read(await jpeg(bw, 90))).toFixed(2);
-        }
-
-        // Contact sheet: photo with the detected outline | auto | clean | black & white.
-        const cell = 520;
-        const tiles = await Promise.all(
-          [await outline(small, detection.quad, detection.found), await jpeg(auto), await jpeg(clean), await jpeg(bw)].map((buffer) =>
-            sharp(buffer).resize({ width: cell, height: Math.round(cell * 1.42), fit: 'contain', background: '#222' }).toBuffer(),
-          ),
+    for (const [name, t] of Object.entries(truth)) {
+      if (only && !only.some((n) => name.includes(n))) continue;
+      const file = path.join(DIR, `${name}.jpg`);
+      const small = await load(file, 1600);
+      let started = performance.now();
+      const detection = detectDocument(small);
+      const detectMs = Math.round(performance.now() - started);
+      const row: Record<string, unknown> = {
+        scene: name,
+        expect: t.expect,
+        found: detection.found,
+        confidence: +detection.confidence.toFixed(2),
+        detectMs,
+      };
+      let shift = 0;
+      if (t.corners && t.expect !== 'full') {
+        const match = cornerError(detection.quad, t.corners, t.width, t.height);
+        row.cornerErrorPct = +(match.error * 100).toFixed(2);
+        shift = match.shift;
+      }
+      if (t.expect === 'full') {
+        // The sheet is larger than the photo: any crop that keeps (almost) the whole photo is right.
+        const xs = detection.quad.map((p) => p.x);
+        const ys = detection.quad.map((p) => p.y);
+        row.keptAreaPct = Math.round(
+          (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)) * 100,
         );
-        await sharp({ create: { width: cell * 4 + 30, height: Math.round(cell * 1.42), channels: 3, background: '#222' } })
-          .composite(tiles.map((input, i) => ({ input, left: i * (cell + 10), top: 0 })))
-          .jpeg({ quality: 70 })
-          .toFile(path.join(OUT, 'examples', `corpus-${name}.jpg`));
-        rows.push(row);
-        console.log(JSON.stringify(row));
       }
-      for (const engine of Object.values(ocr)) await engine?.terminate();
-      if (!only) writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(rows, null, 1));
 
-      // The bar every scene must clear. Numbers in docs/scan-engine/RESULTS.md come from results.json.
-      for (const row of rows) {
-        const scene = row.scene as string;
-        if (row.expect === 'none') expect(row.found === false || (row.confidence as number) < CONFIDENT, scene).toBe(true);
-        if (row.expect === 'page') {
-          expect(row.found, scene).toBe(true);
-          expect(row.cornerErrorPct as number, scene).toBeLessThan(1.5);
+      // Export as the site does at "Balanced": decode with headroom, page long side 2200.
+      const full = await load(file, Math.min(4096, Math.ceil(2200 / 0.6)));
+      // The scanner cannot know which way the text runs: turn the page as the user would with Rotate.
+      const rotation = ((shift * 90) % 360) as QuarterTurn;
+      const settings = (filter: ScanFilter): PageSettings => ({
+        quad: detection.quad,
+        rotation: t.corners && detection.found ? rotation : 0,
+        filter,
+        adjust: DEFAULT_ADJUSTMENTS,
+      });
+      row.rotatedByUser = settings('auto').rotation;
+      const before = flattenPage(full, settings('original'), 2200);
+      started = performance.now();
+      const auto = renderPage(full, settings('auto'), 2200);
+      row.renderMs = Math.round(performance.now() - started);
+      row.output = `${auto.width}×${auto.height}`;
+      row.autoPicks = resolveAuto(before);
+      const clean = renderPage(full, settings('clean'), 2200);
+      const bw = renderPage(full, settings('bw'), 2200);
+      if (t.aspect && detection.found && t.expect !== 'full')
+        row.aspectErrorPct = +(Math.abs(auto.width / auto.height / t.aspect - 1) * 100).toFixed(1);
+
+      const b = paperStats(before);
+      const a = paperStats(auto);
+      Object.assign(row, {
+        paperBefore: b.paper,
+        paperAfter: a.paper,
+        spreadBefore: b.spread,
+        spreadAfter: a.spread,
+        castBefore: b.cast,
+        castAfter: a.cast,
+      });
+
+      if ((t.doc === 'letter' || t.doc === 'small') && detection.found && t.expect !== 'full') {
+        // Layout pixels of scripts/scan-corpus.mjs (page 794 × 1123): stamp, signature, grey address line.
+        const stampB = region(before, 794, 1123, 574, 853, 724, 1003);
+        const stampA = region(auto, 794, 1123, 574, 853, 724, 1003);
+        const stampC = region(clean, 794, 1123, 574, 853, 724, 1003);
+        Object.assign(row, {
+          stampRedBefore: stampB.red,
+          stampRedAuto: stampA.red,
+          stampRedClean: stampC.red,
+        });
+        if (t.doc === 'letter') {
+          const greyB = region(before, 794, 1123, 84, 112, 600, 136);
+          const greyA = region(auto, 794, 1123, 84, 112, 600, 136);
+          row.greyTextContrastBefore = greyB.light - greyB.dark;
+          row.greyTextContrastAfter = greyA.light - greyA.dark;
         }
-        if (row.expect === 'full') expect(row.keptAreaPct as number, scene).toBeGreaterThan(90);
-        // A doubtful page may be missed, but then it must say so; it must never be confidently wrong.
-        if (row.expect === 'hard' && (row.confidence as number) >= CONFIDENT)
-          expect(row.cornerErrorPct as number, scene).toBeLessThan(3);
       }
-    },
-    1_200_000,
-  );
+
+      if (withOcr && t.text && t.lang && detection.found) {
+        const engine = await reader(t.lang);
+        const rawPhoto = await sharp(file)
+          .rotate(shift * 90)
+          .resize({ width: 2200, height: 2200, fit: 'inside' })
+          .jpeg({ quality: 90 })
+          .toBuffer();
+        const read = async (image: Buffer) => (await engine.recognize(image)).data.text;
+        row.ocrPhoto = +recall(t.text, await read(rawPhoto)).toFixed(2);
+        row.ocrScan = +recall(t.text, await read(await jpeg(auto, 90))).toFixed(2);
+        row.ocrScanBw = +recall(t.text, await read(await jpeg(bw, 90))).toFixed(2);
+      }
+
+      // Contact sheet: photo with the detected outline | auto | clean | black & white.
+      const cell = 520;
+      const tiles = await Promise.all(
+        [
+          await outline(small, detection.quad, detection.found),
+          await jpeg(auto),
+          await jpeg(clean),
+          await jpeg(bw),
+        ].map((buffer) =>
+          sharp(buffer)
+            .resize({ width: cell, height: Math.round(cell * 1.42), fit: 'contain', background: '#222' })
+            .toBuffer(),
+        ),
+      );
+      await sharp({
+        create: { width: cell * 4 + 30, height: Math.round(cell * 1.42), channels: 3, background: '#222' },
+      })
+        .composite(tiles.map((input, i) => ({ input, left: i * (cell + 10), top: 0 })))
+        .jpeg({ quality: 70 })
+        .toFile(path.join(OUT, 'examples', `corpus-${name}.jpg`));
+      rows.push(row);
+      console.log(JSON.stringify(row));
+    }
+    for (const engine of Object.values(ocr)) await engine?.terminate();
+    if (!only) writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(rows, null, 1));
+
+    // The bar every scene must clear. Numbers in docs/scan-engine/RESULTS.md come from results.json.
+    for (const row of rows) {
+      const scene = row.scene as string;
+      if (row.expect === 'none')
+        expect(row.found === false || (row.confidence as number) < CONFIDENT, scene).toBe(true);
+      if (row.expect === 'page') {
+        expect(row.found, scene).toBe(true);
+        expect(row.cornerErrorPct as number, scene).toBeLessThan(1.5);
+      }
+      if (row.expect === 'full') expect(row.keptAreaPct as number, scene).toBeGreaterThan(90);
+      // A doubtful page may be missed, but then it must say so; it must never be confidently wrong.
+      if (row.expect === 'hard' && (row.confidence as number) >= CONFIDENT)
+        expect(row.cornerErrorPct as number, scene).toBeLessThan(3);
+    }
+  }, 1_200_000);
 });

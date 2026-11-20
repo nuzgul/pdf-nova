@@ -4,336 +4,343 @@ import type { WorkspaceMessages } from '../../en/workspaces';
 /** es: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/scan.ts). Missing or '' keys fall back to English. */
 const scan: DeepPartial<WorkspaceMessages['scan']> = {
   // scan
-  defaultName: '',
+  defaultName: 'escaneo',
   pages: {
     // one: {count} page
-    one: '',
+    one: '{count} página',
     // other: {count} pages
-    other: '',
+    other: '{count} páginas',
   },
   // Nothing is uploaded: your photos are scanned on this device.
-  privacy: '',
+  privacy: 'No se sube nada: sus fotos se escanean en este dispositivo.',
   empty: {
     // Upload photos
-    uploadTitle: '',
+    uploadTitle: 'Subir fotos',
     // Use your camera
-    cameraTitle: '',
+    cameraTitle: 'Usar la cámara',
     // Photograph pages one after another. Each one is cropped and flattened automatically.
-    cameraHint: '',
+    cameraHint: 'Fotografíe las páginas una tras otra. Cada una se recorta y se endereza automáticamente.',
   },
   upload: {
     // Upload photos
-    inputLabel: '',
+    inputLabel: 'Subir fotos',
     // Upload photos
-    choose: '',
+    choose: 'Subir fotos',
     // or drop them here. JPG, PNG, WebP or iPhone HEIC photos.
-    hint: '',
+    hint: 'o suéltelas aquí. Fotos JPG, PNG, WebP o HEIC de iPhone.',
     // Add photos
-    add: '',
+    add: 'Añadir fotos',
     // or drop photos here
-    addHint: '',
+    addHint: 'o suelte las fotos aquí',
   },
   camera: {
     // Use camera
-    use: '',
+    use: 'Usar cámara',
     // Take photo
-    takePhoto: '',
+    takePhoto: 'Hacer foto',
     // Camera
-    title: '',
+    title: 'Cámara',
     // Starting the camera…
-    starting: '',
+    starting: 'Iniciando la cámara…',
     // Capture page
-    capture: '',
+    capture: 'Capturar página',
     // Stop camera
-    stop: '',
+    stop: 'Detener la cámara',
     // Hold the phone above the page, in good light, and keep the whole page in view.
-    tip: '',
+    tip: 'Sostenga el teléfono sobre la página, con buena luz, y mantenga toda la página a la vista.',
     captured: {
       // one: {count} page captured
-      one: '',
+      one: '{count} página capturada',
       // other: {count} pages captured
-      other: '',
+      other: '{count} páginas capturadas',
     },
     // Camera view
-    viewLabel: '',
+    viewLabel: 'Vista de la cámara',
     // Camera access was refused. Allow it in your browser settings, or upload photos instead.
-    denied: '',
+    denied:
+      'Se ha denegado el acceso a la cámara. Permítalo en los ajustes del navegador o suba fotos en su lugar.',
     // No camera could be started on this device or in this browser. Upload photos instead.
-    unavailable: '',
+    unavailable:
+      'No se ha podido iniciar ninguna cámara en este dispositivo o navegador. Suba fotos en su lugar.',
     // The page could not be captured. Try again.
-    captureFailed: '',
+    captureFailed: 'No se ha podido capturar la página. Inténtelo de nuevo.',
   },
   queue: {
     // Detecting document
-    detecting: '',
+    detecting: 'Detectando el documento',
     // Correcting perspective and enhancing
-    correcting: '',
+    correcting: 'Corrigiendo la perspectiva y mejorando',
     // {step} · page {n} of {total}
-    progress: '',
+    progress: '{step} · página {n} de {total}',
   },
   list: {
     // Pages
-    title: '',
+    title: 'Páginas',
     items: {
       // one: {count} page
-      one: '',
+      one: '{count} página',
       // other: {count} pages
-      other: '',
+      other: '{count} páginas',
     },
     // Pages, in PDF order
-    label: '',
+    label: 'Páginas, en orden del PDF',
     // Page {page}
-    page: '',
+    page: 'Página {page}',
     // Move page {page}. Drag, or use the arrow keys.
-    drag: '',
+    drag: 'Mover la página {page}. Arrastre o use las teclas de flecha.',
     // Remove page {page}
-    remove: '',
+    remove: 'Quitar la página {page}',
     // Replace the photo of page {page}
-    replace: '',
+    replace: 'Reemplazar la foto de la página {page}',
     // Remove all pages
-    removeAll: '',
+    removeAll: 'Quitar todas las páginas',
     // Page {page}
-    thumbAlt: '',
+    thumbAlt: 'Página {page}',
     status: {
       // Waiting
-      queued: '',
+      queued: 'En espera',
       // Scanning…
-      processing: '',
+      processing: 'Escaneando…',
       // Ready
-      ready: '',
+      ready: 'Lista',
       // Check corners
-      check: '',
+      check: 'Revisar esquinas',
       // Could not scan
-      error: '',
+      error: 'No se pudo escanear',
     },
   },
   errors: {
     // This browser cannot open this image format. Take the photo again as JPG or PNG, or use another browser.
-    unreadable: '',
+    unreadable:
+      'Este navegador no puede abrir este formato de imagen. Vuelva a hacer la foto en JPG o PNG, o use otro navegador.',
     // This photo could not be scanned. The device may have run out of memory: try a smaller photo or fewer pages.
-    failed: '',
+    failed:
+      'No se ha podido escanear esta foto. Puede que el dispositivo se haya quedado sin memoria: pruebe con una foto más pequeña o con menos páginas.',
     // Try again
-    retry: '',
+    retry: 'Reintentar',
   },
   notices: {
     // No page outline was found, so the whole photo is used. Adjust the corners to crop it to the page.
-    notFound: '',
+    notFound:
+      'No se ha encontrado el contorno de la página, así que se usa la foto entera. Ajuste las esquinas para recortarla a la página.',
     // Check the corners: the page outline may be slightly off.
-    check: '',
+    check: 'Revise las esquinas: es posible que el contorno de la página no sea exacto.',
     // Check corners
-    fix: '',
+    fix: 'Revisar esquinas',
   },
   preview: {
     // Scanned page {page}
-    alt: '',
+    alt: 'Página {page} escaneada',
     // Updating…
-    updating: '',
+    updating: 'Actualizando…',
     // Preparing the preview…
-    placeholder: '',
+    placeholder: 'Preparando la vista previa…',
   },
   toolbar: {
     // Page tools
-    label: '',
+    label: 'Herramientas de página',
     // Adjust corners
-    adjustCorners: '',
+    adjustCorners: 'Ajustar esquinas',
     // Rotate 90° clockwise
-    rotate: '',
+    rotate: 'Girar 90° en sentido horario',
     // Rotate
-    rotateShort: '',
+    rotateShort: 'Girar',
     // Compare
-    compare: '',
+    compare: 'Comparar',
     // Re-scan automatically
-    rescan: '',
+    rescan: 'Volver a escanear automáticamente',
   },
   corners: {
     // Adjust corners
-    title: '',
+    title: 'Ajustar esquinas',
     // Drag each corner onto a corner of the page. With the keyboard, select a corner and use the arrow keys (Shift for bigger steps).
-    help: '',
+    help: 'Arrastre cada esquina hasta una esquina de la página. Con el teclado, seleccione una esquina y use las teclas de flecha (con Mayús, pasos más grandes).',
     // {name} corner
-    handle: '',
+    handle: 'Esquina {name}',
     names: {
       // Top left
-      tl: '',
+      tl: 'superior izquierda',
       // Top right
-      tr: '',
+      tr: 'superior derecha',
       // Bottom right
-      br: '',
+      br: 'inferior derecha',
       // Bottom left
-      bl: '',
+      bl: 'inferior izquierda',
     },
     // Original photo with the page outline
-    photoLabel: '',
+    photoLabel: 'Foto original con el contorno de la página',
     // Auto
-    auto: '',
+    auto: 'Auto',
     // Whole photo
-    whole: '',
+    whole: 'Foto entera',
     // Cancel
-    cancel: '',
+    cancel: 'Cancelar',
     // Apply
-    apply: '',
+    apply: 'Aplicar',
   },
   compare: {
     // Original
-    original: '',
+    original: 'Original',
     // Scan
-    scan: '',
+    scan: 'Escaneo',
     // Comparison divider: original on the left, scan on the right
-    divider: '',
+    divider: 'Divisor de comparación: original a la izquierda, escaneo a la derecha',
     // Zoom
-    zoom: '',
+    zoom: 'Zoom',
     // 1×
-    zoom1: '',
+    zoom1: '1×',
     // 2×
-    zoom2: '',
+    zoom2: '2×',
     // Show original
-    hold: '',
+    hold: 'Ver original',
     // Original photo
-    originalAlt: '',
+    originalAlt: 'Foto original',
     // Scanned page
-    scanAlt: '',
+    scanAlt: 'Página escaneada',
   },
   filter: {
     // Filter
-    title: '',
+    title: 'Filtro',
     // Scan filters
-    label: '',
+    label: 'Filtros de escaneo',
     // Auto
-    auto: '',
+    auto: 'Auto',
     // Original
-    original: '',
+    original: 'Original',
     // Enhanced colour
-    color: '',
+    color: 'Color mejorado',
     // Grayscale
-    gray: '',
+    gray: 'Escala de grises',
     // Black & white
-    bw: '',
+    bw: 'Blanco y negro',
     // Clean paper
-    clean: '',
+    clean: 'Papel limpio',
     // Receipt
-    receipt: '',
+    receipt: 'Recibo',
   },
   adjust: {
     // Adjust
-    title: '',
+    title: 'Ajustes',
     // Brightness
-    brightness: '',
+    brightness: 'Brillo',
     // Contrast
-    contrast: '',
+    contrast: 'Contraste',
     // Sharpness
-    sharpness: '',
+    sharpness: 'Nitidez',
     // Filter strength
-    strength: '',
+    strength: 'Intensidad del filtro',
     // Reset
-    reset: '',
+    reset: 'Restablecer',
     // The Original filter keeps the photo as it is, so these sliders have no effect.
-    originalNote: '',
+    originalNote: 'El filtro Original deja la foto tal cual, así que estos controles no tienen efecto.',
   },
   applyAll: {
     // Apply to all pages
-    title: '',
+    title: 'Aplicar a todas las páginas',
     // Copies the filter and adjustments of this page to every page. Each page keeps its own corners.
-    hint: '',
+    hint: 'Copia el filtro y los ajustes de esta página a todas las demás. Cada página conserva sus propias esquinas.',
     // Apply to all pages
-    button: '',
+    button: 'Aplicar a todas las páginas',
   },
   pdf: {
     // PDF
-    title: '',
+    title: 'PDF',
     // File name
-    fileName: '',
+    fileName: 'Nombre del archivo',
     // PDF type
-    type: '',
+    type: 'Tipo de PDF',
     // Standard
-    standard: '',
+    standard: 'Estándar',
     // Searchable
-    searchable: '',
+    searchable: 'Con texto buscable',
     // Text languages (1 to 3)
-    languages: '',
+    languages: 'Idiomas del texto (de 1 a 3)',
     // Text recognition runs on this device and downloads the language data the first time. It is not perfect: check important text.
-    ocrNote: '',
+    ocrNote:
+      'El reconocimiento de texto se ejecuta en este dispositivo y descarga los datos del idioma la primera vez. No es infalible: revise el texto importante.',
     // Page size
-    pageSize: '',
+    pageSize: 'Tamaño de página',
     // Auto (keeps the page proportions)
-    sizeAuto: '',
+    sizeAuto: 'Automático (mantiene las proporciones de la página)',
     // A4
-    sizeA4: '',
+    sizeA4: 'A4',
     // US Letter
-    sizeLetter: '',
+    sizeLetter: 'US Letter',
     // US Legal
-    sizeLegal: '',
+    sizeLegal: 'US Legal',
     // Quality
-    quality: '',
+    quality: 'Calidad',
     // Small file
-    qualitySmall: '',
+    qualitySmall: 'Archivo pequeño',
     // Balanced
-    qualityBalanced: '',
+    qualityBalanced: 'Equilibrada',
     // High quality
-    qualityHigh: '',
+    qualityHigh: 'Alta calidad',
     // Download PDF ({pages})
-    run: '',
+    run: 'Descargar PDF ({pages})',
   },
   languages: {
     // English
-    eng: '',
+    eng: 'Inglés',
     // French
-    fra: '',
+    fra: 'Francés',
     // Arabic
-    ara: '',
+    ara: 'Árabe',
     // Spanish
-    spa: '',
+    spa: 'Español',
     // German
-    deu: '',
+    deu: 'Alemán',
     // Italian
-    ita: '',
+    ita: 'Italiano',
   },
   steps: {
     // Add at least one photo.
-    noPages: '',
+    noPages: 'Añada al menos una foto.',
     // Scanning page {page} of {total}
-    page: '',
+    page: 'Escaneando la página {page} de {total}',
     // Creating PDF
-    pdf: '',
+    pdf: 'Creando el PDF',
     // Loading text recognition {percent}%
-    ocrEngine: '',
+    ocrEngine: 'Cargando el reconocimiento de texto {percent} %',
     // Reading page {page} of {total}
-    ocrPage: '',
+    ocrPage: 'Leyendo la página {page} de {total}',
     // Adding the text layer
-    ocrLayer: '',
+    ocrLayer: 'Añadiendo la capa de texto',
   },
   result: {
     reduced: {
       // one: {count} page was saved at a lower resolution because this device ran out of memory.
-      one: '',
+      one: '{count} página se guardó con menor resolución porque el dispositivo se quedó sin memoria.',
       // other: {count} pages were saved at a lower resolution because this device ran out of memory.
-      other: '',
+      other: '{count} páginas se guardaron con menor resolución porque el dispositivo se quedó sin memoria.',
     },
     // Text recognition could not run; the PDF was saved without a text layer.
-    ocrFailed: '',
+    ocrFailed:
+      'No se ha podido ejecutar el reconocimiento de texto; el PDF se ha guardado sin capa de texto.',
     // No text was recognised, so the PDF has no text layer.
-    ocrNone: '',
+    ocrNone: 'No se ha reconocido ningún texto, así que el PDF no tiene capa de texto.',
     ocrDone: {
       // one: Text layer added to {count} page.
-      one: '',
+      one: 'Capa de texto añadida a {count} página.',
       // other: Text layer added to {count} pages.
-      other: '',
+      other: 'Capa de texto añadida a {count} páginas.',
     },
     skipped: {
       // one: {count} photo that could not be scanned was left out.
-      one: '',
+      one: 'Se ha omitido {count} foto que no se pudo escanear.',
       // other: {count} photos that could not be scanned were left out.
-      other: '',
+      other: 'Se han omitido {count} fotos que no se pudieron escanear.',
     },
     // Share
-    share: '',
+    share: 'Compartir',
     // Continue with
-    continueWith: '',
+    continueWith: 'Continuar con',
     // Edit PDF
-    edit: '',
+    edit: 'Editar PDF',
     // Merge PDF
-    merge: '',
+    merge: 'Unir PDF',
     // Compress PDF
-    compress: '',
+    compress: 'Comprimir PDF',
   },
 };
 

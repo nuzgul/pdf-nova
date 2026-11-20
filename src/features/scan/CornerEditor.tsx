@@ -109,15 +109,16 @@ export function CornerEditor({
         <p className="text-body-sm text-on-surface-variant">{t.corners.help}</p>
       </div>
       <div
-        className="relative mx-auto touch-none select-none"
-        style={{ width: `min(100%, ${(70 * W) / H}dvh)` }}
+        // The margin keeps handles on the photo's own edge (whole photo, a page touching the frame) grabbable.
+        className="relative mx-auto my-5 touch-none select-none"
+        style={{ width: `min(100% - 2.5rem, ${(70 * W) / H}dvh)` }}
       >
         <svg
           ref={svg}
           viewBox={`0 0 ${W} ${H}`}
           role="group"
           aria-label={t.corners.photoLabel}
-          className="block w-full rounded-lg"
+          className="block w-full overflow-visible"
           style={{ aspectRatio: `${W} / ${H}` }}
         >
           <image href={photo.url} width={W} height={H} />

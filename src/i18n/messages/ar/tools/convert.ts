@@ -1160,97 +1160,97 @@ const tools: ToolDictionary['tools'] = {
     // Scan to PDF
     name: 'مسح ضوئي إلى PDF',
     // Turn photos of documents into straight, clean, scanner-quality PDFs.
-    summary: 'التقط المستندات بكاميرتك واحفظها بصيغة PDF.',
+    summary: 'حوّل صور المستندات إلى ملفات PDF مستقيمة ونظيفة بجودة الماسح الضوئي.',
     // Scan Document
     cta: 'مسح المستند ضوئيًا',
     seo: {
       // Scan to PDF Online — Turn Photos into Scanned PDFs
-      title: 'مسح ضوئي إلى PDF — استخدم كاميرتك كماسح ضوئي',
+      title: 'مسح ضوئي إلى PDF عبر الإنترنت — حوّل الصور إلى PDF',
       // Free online document scanner. Upload a photo or use your camera: the page is found, straightened, cleaned of shadows and saved as a PDF. Nothing is uploaded.
       description:
-        'امسح المستندات الورقية ضوئيًا بكاميرا هاتفك أو حاسوبك المحمول. اقتصّ كل صفحة وأدِرها وحسّنها، ثم احفظ ملف PDF نظيفًا متعدد الصفحات.',
+        'ماسح مستندات مجاني عبر الإنترنت. ارفع صورة أو استخدم كاميرتك: تُكتشف الصفحة وتُسوّى وتُزال ظلالها وتُحفظ بصيغة PDF. لا يُرفع أي شيء.',
       // Scan Photos to PDF — Online Document Scanner
-      h1: 'مسح المستندات ضوئيًا إلى PDF',
+      h1: 'مسح الصور ضوئيًا إلى PDF — ماسح مستندات عبر الإنترنت',
       // Upload a photo of a document or take one with your camera. PDF NOVA finds the page, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.
       intro:
-        'استخدم هاتفك أو كاميرا الويب كماسح ضوئي للمستندات. التقط الصفحات، واقتصّ حوافها، وعزّز التباين لتسهيل القراءة، وادمج كل شيء في ملف PDF واحد.',
+        'ارفع صورة لمستند أو التقطها بكاميرتك. يعثر PDF NOVA على الصفحة ويقتصّ ما حولها من سطح المكتب ويصحّح المنظور ويوازن الظلال والإضاءة الصفراء، ثم يحفظ ملف PDF نظيفًا — في متصفحك ودون تثبيت أي تطبيق.',
     },
     howTo: [
       // Upload one or more photos of your pages, or take them with your camera.
-      'اسمح بالوصول إلى الكاميرا والتقط كل صفحة.',
+      'ارفع صورة أو أكثر لصفحاتك، أو التقطها بكاميرتك.',
       // Check the automatic crop — drag a corner if needed — and pick a filter.
-      'اضبط الاقتصاص والتدوير والتحسين لكل صفحة.',
+      'تحقق من الاقتصاص التلقائي — واسحب زاوية عند الحاجة — ثم اختر مرشحًا.',
       // Download one PDF with all pages, searchable if you turn on text recognition.
-      'احفظ جميع الصفحات في ملف PDF واحد.',
+      'نزّل ملف PDF واحدًا يضم كل الصفحات، ويكون قابلًا للبحث إذا فعّلت التعرّف على النص.',
     ],
     benefits: [
       {
         // Files stay on your device
-        title: '',
+        title: 'تبقى الملفات على جهازك',
         // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
-        body: '',
+        body: 'تتم المعالجة في متصفحك. لا يتم رفع مستندك إلى أي خادم أبدًا، لذا لا يوجد ما يلزم حذفه بعد ذلك.',
       },
       {
         // Finds and flattens the page
-        title: '',
+        title: 'يجد الصفحة ويسوّيها',
         // The four corners are detected, the background is cropped away and the perspective is corrected, so a page photographed at an angle comes out rectangular.
-        body: '',
+        body: 'تُكتشف الزوايا الأربع ويُقتص الخلفية ويُصحَّح المنظور، فتظهر الصفحة المصوّرة بزاوية مائلة مستطيلة الشكل.',
       },
       {
         // Clean, readable scans
-        title: '',
+        title: 'مسح نظيف وواضح',
         // Shadows, uneven light and yellow tint are evened out. Filters for colour, grayscale, black and white and receipts keep signatures and stamps.
-        body: '',
+        body: 'تُوازَن الظلال والإضاءة غير المتساوية والصبغة الصفراء. وتحافظ مرشحات الألوان والتدرج الرمادي والأبيض والأسود والإيصالات على التوقيعات والأختام.',
       },
       {
         // No sign-up, no watermark
-        title: '',
+        title: 'بلا تسجيل وبلا علامة مائية',
         // Open the page and start working. Results are clean PDFs with no branding added.
-        body: '',
+        body: 'افتح الصفحة وابدأ العمل. النتائج ملفات PDF نظيفة بلا أي علامة تجارية مضافة.',
       },
     ],
     faqs: [
       {
         // Are my files uploaded anywhere?
-        q: '',
+        q: 'هل يتم رفع ملفاتي إلى أي مكان؟',
         // No. This tool runs entirely in your web browser using JavaScript and Web Workers. The file is read from your device, processed in memory and saved back to your device.
-        a: '',
+        a: 'لا. تعمل هذه الأداة بالكامل داخل متصفح الويب باستخدام JavaScript وWeb Workers. يُقرأ الملف من جهازك ويُعالَج في الذاكرة ويُحفَظ على جهازك مرة أخرى.',
       },
       {
         // Do I need a scanner or an app?
-        q: '',
+        q: 'هل أحتاج إلى ماسح ضوئي أو تطبيق؟',
         // No. A phone, tablet or laptop with a browser is enough: upload a photo or use the camera. Nothing is installed.
-        a: '',
+        a: 'لا. يكفي هاتف أو جهاز لوحي أو حاسوب محمول مزوّد بمتصفح: ارفع صورة أو استخدم الكاميرا. لا يُثبَّت أي شيء.',
       },
       {
         // How is this different from Image to PDF?
-        q: '',
+        q: 'ما الفرق بينها وبين أداة صورة إلى PDF؟',
         // Image to PDF places pictures on pages as they are. Scan to PDF processes a photo of a document: it finds the page, crops away the surroundings, corrects the perspective and cleans the paper, so the result looks scanned.
-        a: '',
+        a: 'تضع أداة صورة إلى PDF الصور في الصفحات كما هي. أما مسح ضوئي إلى PDF فتعالج صورة المستند: تجد الصفحة وتقتصّ ما حولها وتصحّح المنظور وتنظّف الورق، فتبدو النتيجة كأنها ممسوحة ضوئيًا.',
       },
       {
         // What if the page is not detected correctly?
-        q: '',
+        q: 'ماذا لو لم تُكتشف الصفحة بشكل صحيح؟',
         // When the edges are hard to see — white paper on a white table, or a page partly outside the photo — the tool asks you to check the corners. Drag them into place with the magnifier; you can always go back to the automatic result.
-        a: '',
+        a: 'عندما يصعب رؤية الحواف — كورقة بيضاء على طاولة بيضاء، أو صفحة خارج الصورة جزئيًا — تطلب منك الأداة التحقق من الزوايا. اسحبها إلى مكانها بمساعدة المكبّر، ويمكنك العودة إلى النتيجة التلقائية في أي وقت.',
       },
       {
         // Can it remove every shadow?
-        q: '',
+        q: 'هل يمكنها إزالة كل الظلال؟',
         // Moderate shadows, uneven lighting and colour casts are corrected. Very dark shadows, lamp glare and blur lose information in the photo itself and cannot be fully restored: retake the photo in even light for the best result.
-        a: '',
+        a: 'تُصحَّح الظلال المتوسطة والإضاءة غير المتساوية وانحرافات الألوان. أما الظلال الداكنة جدًا ووهج المصابيح والضبابية فتفقد معلومات في الصورة نفسها ولا يمكن استعادتها بالكامل: أعد التقاط الصورة في إضاءة متساوية للحصول على أفضل نتيجة.',
       },
       {
         // Can I make the PDF searchable?
-        q: '',
+        q: 'هل يمكنني جعل ملف PDF قابلًا للبحث؟',
         // Yes. Turn on Searchable PDF and choose the language. Text recognition runs on your device and adds an invisible text layer in English, French, Spanish, German, Italian or Arabic. Recognition is not perfect, especially for handwriting.
-        a: '',
+        a: 'نعم. فعّل «قابل للبحث» واختر اللغة. يعمل التعرّف على النص على جهازك ويضيف طبقة نص غير مرئية بالإنجليزية أو الفرنسية أو الإسبانية أو الألمانية أو الإيطالية أو العربية. والتعرّف ليس دقيقًا تمامًا، خاصة في الخط اليدوي.',
       },
       {
         // Which photos work best?
-        q: '',
+        q: 'ما أفضل الصور لهذه الأداة؟',
         // The whole page in the frame, on a surface darker than the paper, in even light, with the camera roughly above the page. JPG, PNG and WebP are accepted; HEIC opens in browsers that can decode it, such as Safari.
-        a: '',
+        a: 'صفحة كاملة داخل الإطار، على سطح أغمق من الورق، في إضاءة متساوية، والكاميرا فوق الصفحة تقريبًا. تُقبل صور JPG وPNG وWebP، وتُفتح صور HEIC في المتصفحات القادرة على فك ترميزها مثل Safari.',
       },
     ],
   },
