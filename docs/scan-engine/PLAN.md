@@ -70,6 +70,15 @@ Branch: `claude/scan-engine` (from live `30b916f`). Deploy = fast-forward `claud
   true corners and text; output git-ignored in `tests/fixtures/scan-corpus`) and `tests/scan/corpus.test.ts`
   (`SCAN_CORPUS=1`). Engine (Opus agent) and UI (Sonnet agent) were being written at that moment.
 
+- 2026-11-20 (evening): engine finished by the Opus agent (51 unit tests), UI by a Sonnet agent, five translations
+  by Sonnet agents. Main session: browser checks, `tests/e2e/scan.spec.ts` + `scan.mobile.spec.ts` on the exported
+  PDF, edge handles made grabbable, held-out corpus (`--variant 1`), `docs/scan-engine/RESULTS.md`. Changes after
+  measuring: flattened page set ~0.15 % inside the detected edge (no desk fringe); a finer second background pass
+  (no smudge at a shadow's edge); the whole photo keeps its own shape; Black & white reads the ink level over a
+  window the size of a text line (a grey line under a black heading no longer vanishes) at 55 %; the text layer
+  of a searchable PDF is read from the Auto-cleaned page, enlarged up to 1.5× when small (tesseract.js defaults
+  to single-block segmentation, the site uses automatic — the corpus test now does too).
+
 ## Engine exports the worker, client and tests rely on
 
 `geometry.ts`: orderQuad, isConvexQuad, quadArea, toPixels, toNormalized, rotateQuad, homography, applyHomography,
