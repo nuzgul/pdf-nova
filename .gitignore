@@ -68,3 +68,4 @@ tests/fixtures/scan-corpus*/
 docs/scan-engine/examples/corpus-*
 docs/scan-engine/examples/synth-*
 docs/scan-engine/results.json
+docs/scan-engine/orientation-*

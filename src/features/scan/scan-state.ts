@@ -1,6 +1,13 @@
 import type { OcrLanguage } from '@/lib/ocr/tesseract';
 import { isConvexQuad } from '@/lib/scan/geometry';
-import { CONFIDENT, type DetectResult, type PageSettings, type Point, type Quad } from '@/lib/scan/types';
+import {
+  CONFIDENT,
+  type DetectResult,
+  type PageSettings,
+  type Point,
+  type Quad,
+  type QuarterTurn,
+} from '@/lib/scan/types';
 
 /** Per-page scan state of the workspace, kept in a map keyed by the work-file id. */
 
@@ -25,6 +32,8 @@ export interface ScanPage {
   preview?: PhotoUrl;
   thumb?: string;
   detection?: DetectResult;
+  /** The turn the scanner chose from the direction of the text (what Re-scan automatically goes back to). */
+  autoRotation?: QuarterTurn;
   settings?: PageSettings;
   /** The corners were confirmed or edited by the user. */
   reviewed: boolean;

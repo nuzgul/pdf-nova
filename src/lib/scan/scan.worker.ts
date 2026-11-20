@@ -1,8 +1,9 @@
 /// <reference lib="webworker" />
 import { detectDocument } from './detect';
 import { applyFilter } from './enhance';
+import { detectOrientation } from './orientation';
 import { flattenPage } from './pipeline';
-import type { DetectResult, PageSettings, Pixels } from './types';
+import type { DetectResult, PageSettings, Pixels, QuarterTurn } from './types';
 
 /**
  * The scanner's worker: page detection and rendering off the main thread. It keeps the last few preview-size
@@ -25,7 +26,7 @@ export type ScanRequest =
   | { id: number; type: 'release'; key?: string };
 
 export type ScanResponse =
-  | { id: number; ok: true; detection?: DetectResult; pixels?: Pixels }
+  | { id: number; ok: true; detection?: DetectResult; rotation?: QuarterTurn; pixels?: Pixels }
   | { id: number; ok: false; code: 'MISSING' | 'FAILED' };
 
 const MAX_SOURCES = 4;
@@ -40,6 +41,19 @@ function remember(key: string, pixels: Pixels) {
   while (sources.size > MAX_SOURCES) sources.delete(sources.keys().next().value as string);
 }
 
+/** Long side of the flattened copy the text direction is read from. */
+const ORIENTATION_SIDE = 1000;
+
+/** The turn that makes the text of the page upright; 0 when it cannot be told (a failure here never blocks a scan). */
+function uprightTurn(photo: Pixels, detection: DetectResult): QuarterTurn {
+  try {
+    return detectOrientation(flattenPage(photo, { quad: detection.quad, rotation: 0 }, ORIENTATION_SIDE))
+      .rotation;
+  } catch {
+    return 0;
+  }
+}
+
 function handle(request: ScanRequest): ScanResponse {
   const { id } = request;
   if (request.type === 'release') {
@@ -50,7 +64,8 @@ function handle(request: ScanRequest): ScanResponse {
   }
   if (request.type === 'detect') {
     remember(request.key, request.pixels);
-    return { id, ok: true, detection: detectDocument(request.pixels) };
+    const detection = detectDocument(request.pixels);
+    return { id, ok: true, detection, rotation: uprightTurn(request.pixels, detection) };
   }
   const source = request.pixels ?? sources.get(request.key);
   if (!source) return { id, ok: false, code: 'MISSING' };

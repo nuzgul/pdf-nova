@@ -1,7 +1,7 @@
 'use client';
 
 import type { ScanRequest, ScanResponse } from './scan.worker';
-import type { DetectResult, PageSettings, Pixels } from './types';
+import type { DetectResult, PageSettings, Pixels, QuarterTurn } from './types';
 
 /**
  * Main-thread side of the scanner: decodes photos (canvas, EXIF orientation applied), hands the pixels to
@@ -204,6 +204,8 @@ export interface AnalyzedPhoto {
   displayWidth: number;
   displayHeight: number;
   detection: DetectResult;
+  /** The clockwise turn that makes the text upright, as far as the page tells (0 when it does not). */
+  rotation: QuarterTurn;
 }
 
 /**
@@ -227,6 +229,7 @@ export async function analyzePhoto(file: Blob, key: string, signal?: AbortSignal
       displayWidth: pixels.width,
       displayHeight: pixels.height,
       detection: reply.detection!,
+      rotation: reply.rotation ?? 0,
     };
   } finally {
     free(decoded.canvas);

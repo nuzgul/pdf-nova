@@ -217,6 +217,39 @@ test('corners can be moved by hand, reset to the whole photo and re-scanned auto
   expect(Math.abs(again.ratio - 1 / Math.SQRT2)).toBeLessThan(0.02);
 });
 
+test('a page lying sideways in the photo comes out upright', async ({ page }) => {
+  const tool = await open(page);
+  // The invoice lies on its side in a landscape photo.
+  await upload(page, tool, ['22-sideways-table']);
+  const preview = await previewAfter(tool);
+  expect(preview.ratio).toBeLessThan(0.8);
+  const bytes = await downloadPdf(page, tool, 1);
+  const size = (await PDFDocument.load(bytes)).getPage(0).getSize();
+  expect(size.height).toBeGreaterThan(size.width);
+  const r = await renderPage(bytes, 1, 1.5);
+  // The heading is at the top left, where the invoice's layout puts it, and nothing is where it would be on
+  // a page turned the other way.
+  expect(area(r, 64, 64, 340, 106).dark).toBeGreaterThan(200);
+  expect(area(r, 794 - 340, 1123 - 106, 794 - 64, 1123 - 64).dark).toBe(0);
+});
+
+test('a letter photographed upside down is turned upright', async ({ page }) => {
+  const tool = await open(page);
+  await upload(page, tool, ['07-upside-down']);
+  const r = await renderPage(await downloadPdf(page, tool, 1), 1, 1.5);
+  // Heading at the top, stamp at the bottom right: where they are on the upright letter.
+  expect(area(r, 84, 76, 520, 114).dark).toBeGreaterThan(400);
+  expect(area(r, 574, 853, 724, 1003).red).toBeGreaterThan(150);
+  // Rotate still turns the page by hand: a quarter turn makes it landscape.
+  const before = await previewAfter(tool);
+  await tool
+    .getByRole('button', { name: /^Rotate/ })
+    .first()
+    .click();
+  const turned = await previewAfter(tool, before.src);
+  expect(turned.ratio).toBeGreaterThan(1.2);
+});
+
 test('a photo without a page says so and is kept whole', async ({ page }) => {
   const tool = await open(page);
   await upload(page, tool, ['18-no-document-wood']);

@@ -82,6 +82,10 @@ Branch: `claude/scan-engine` (from live `30b916f`). Deploy = fast-forward `claud
 - 2026-11-20 17:15 UTC: deployed (`1955fd0`, tag `deploy-20261120-171530`); the scan specs pass against the live
   site. State and what is left: top of `docs/HANDOFF.md`.
 
+- 2026-11-20 (owner: "Yes, add it"): automatic turning. `orientation.ts` (Opus agent) + `detectOrientation` in
+  the worker's `detect` reply → `AnalyzedPhoto.rotation` → the page's starting `settings.rotation` and
+  `ScanPage.autoRotation` (what Re-scan automatically returns to). Numbers: RESULTS.md "Automatic turning".
+
 ## Engine exports the worker, client and tests rely on
 
 `geometry.ts`: orderQuad, isConvexQuad, quadArea, toPixels, toNormalized, rotateQuad, homography, applyHomography,
@@ -101,8 +105,8 @@ buttons "Adjust corners", "Apply", "Auto", "Whole photo", "Cancel"; filter chips
 
 ## Not done yet / open
 
-- Text orientation (a page lying sideways or upside down in the photo) is not detected: the page is flattened to
-  its edges and the user turns it with Rotate. Projection profiles could settle 0° vs 90°; upside-down needs OCR.
+- Upside-down pages of digits and capitals (tables, receipts) are not turned: the line cues need lowercase print.
+  A next cue to try is the position of the title or largest line; it needs more document designs to measure.
 - No real camera photos were available on the build machine: validation is on the generated corpus; the owner's
   phone photos on the live site are the last check.
 

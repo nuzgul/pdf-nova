@@ -87,6 +87,27 @@ print present where the layout puts them, two-tone Black & white, manual corners
 without a page, page order, searchable text, camera capture and release, phone layout — and that no request leaves
 the device.
 
+## Automatic turning (added 2026-11-20, evening)
+
+`src/lib/scan/orientation.ts` reads the direction of the text on the flattened page: whether lines run along the
+width or the height (ink profiles per tile), then which way is up (per text line: more ink above the dense band
+than below, a sharper lower edge; plus where the ink sits on the page). The worker suggests the turn when a photo
+is analysed; the workspace starts the page with it and Rotate still turns it by hand.
+
+Measured with `tests/scan/orientation.test.ts`: every page of the set is flattened upright from its true corners,
+turned by 0°, 90°, 180° and 270° (76 cases per set), and the detector must name the turn back.
+
+| set | upright or sideways right | exact turn right | wrong |
+| --- | --- | --- | --- |
+| tuning set (variant 0) | 76 / 76 | 72 / 76 | upside-down tables (3) and the long receipt (1) left unturned |
+| **held-out (variant 1)** | **76 / 76** | **73 / 76** | upside-down tables (2) and a receipt (1) left unturned |
+
+Held-out by kind (exact): letter 40/40, small print 4/4, Arabic 4/4, handwriting 4/4, certificate 4/4, table
+10/12, receipt 7/8. Both photos without a page are left alone. No upright page was flipped in either set: a
+half-turn is only made on strong evidence, so the misses are upside-down pages of digits and capitals that stay
+as they are (confidence 0.16–0.29). About 20 ms per page in Node. The corpus has only seven document designs, so
+these numbers say little about other layouts.
+
 ## Examples
 
 `examples/held-out-v1-*.jpg`: photo with the detected outline | Auto | Clean paper | Black & white.
@@ -95,8 +116,9 @@ the device.
 
 - **Real photographs.** Generated sheets have straight edges and lie flat: curled paper, rounded or torn corners,
   folds, glossy glare and motion blur are not in the corpus. The numbers above are an upper bound for real photos.
-- **Orientation.** A page lying sideways or upside down in the photo is flattened but not turned (scene 22 needed
-  one press of Rotate). Text direction is not detected.
+- **Orientation.** Sideways pages are turned automatically; an upside-down page of mostly digits or capitals
+  (tables, receipts) can stay upside down, and a page whose top cannot be told is left as photographed. The
+  OCR and render columns of the table above were measured before this was added (scene 22 was turned by hand).
 - **Tinted paper.** Cream paper and a yellow lamp look the same in one photo: Auto makes the certificate's cream
   background white (seal, title and signature keep their colours). Enhanced colour or Original keeps the tint.
 - **Black & white** makes small blurred print heavier (black area up to about 2× on 10 px blurred glyphs) and reads

@@ -135,7 +135,8 @@ export function useScanPages(files: WorkFile[], onDiscard: (ids: string[]) => vo
           if (!store.current[id]) return;
           settings = {
             quad: found.detection.quad,
-            rotation: 0,
+            // A page lying sideways or upside down is turned upright when its text tells which way is up.
+            rotation: found.rotation,
             filter: 'auto',
             adjust: DEFAULT_ADJUSTMENTS,
           };
@@ -146,6 +147,7 @@ export function useScanPages(files: WorkFile[], onDiscard: (ids: string[]) => vo
               height: found.displayHeight,
             },
             detection: found.detection,
+            autoRotation: found.rotation,
             settings,
             stage: 'render',
           });
@@ -276,14 +278,19 @@ export function useScanPages(files: WorkFile[], onDiscard: (ids: string[]) => vo
     (id: string, quad: Quad) => change(id, { quad }, { reviewed: true }, 0),
     [change],
   );
-  /** Back to the detected corners and the automatic filter. */
+  /** Back to the detected corners, the automatic turn and the automatic filter. */
   const rescan = useCallback(
     (id: string) => {
       const page = store.current[id];
       if (page?.detection)
         change(
           id,
-          { quad: page.detection.quad, filter: 'auto', adjust: DEFAULT_ADJUSTMENTS },
+          {
+            quad: page.detection.quad,
+            rotation: page.autoRotation ?? 0,
+            filter: 'auto',
+            adjust: DEFAULT_ADJUSTMENTS,
+          },
           { reviewed: false },
           0,
         );
