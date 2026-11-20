@@ -87,8 +87,8 @@ export function ToolFinder({
         onClick={open}
         aria-keyshortcuts="Control+K Meta+K"
         className={cn(
-          'relative flex h-10 items-center rounded-xl bg-surface-container-lowest text-start text-body-sm text-on-surface-variant shadow-sm hover:ring-1 hover:ring-surface-container-high',
-          compact ? 'w-10 shrink-0' : 'w-full ps-10 pe-3',
+          'relative flex h-11 items-center rounded-xl border border-outline bg-surface-container-lowest text-start text-body-sm text-on-surface-variant transition-colors hover:bg-surface-container-low',
+          compact ? 'w-11 shrink-0' : 'w-full ps-10 pe-3',
         )}
       >
         <SvgIcon d={ic_search} size={18} className="absolute start-3 top-1/2 -translate-y-1/2" />

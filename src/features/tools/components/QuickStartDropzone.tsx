@@ -17,6 +17,7 @@ import {
   ic_verified,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { buttonClasses } from '@/components/ui/Button';
 import { siteConfig } from '@/config/site';
 import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
 import { handOffFiles } from '@/lib/files/handoff';
@@ -42,12 +43,15 @@ export function QuickStartDropzone({
   suggestions = [],
   variant = 'default',
   animatedExplore = false,
+  trust = true,
 }: {
   toolCount: number;
   suggestions?: QuickStartSuggestion[];
   variant?: 'default' | 'architectural';
   /** Homepage: animate the "Explore all tools" button (see `.explore-cta` in globals.css). */
   animatedExplore?: boolean;
+  /** The three "in your browser" points under the card. Off on the homepage, whose hero row says the same. */
+  trust?: boolean;
 }) {
   const { locale, m } = useI18n();
   const t = m.ui.quickStart;
@@ -124,32 +128,38 @@ export function QuickStartDropzone({
         {files.length === 0 ? (
           <div className="flex flex-col items-center gap-1">
             <div className="flex flex-wrap items-center justify-center gap-3">
+              {/* The input sits inside its label so the label shows the keyboard focus ring. */}
               <label
                 htmlFor={inputId}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary-container px-6 py-3 text-title-sm text-on-primary shadow-md transition-all hover:bg-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-container"
+                className={buttonClasses({
+                  size: 'lg',
+                  className:
+                    'cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-container',
+                })}
               >
                 <SvgIcon d={ic_add_circle} size={20} />
                 {variant === 'architectural' ? t.chooseLocalFile : t.choosePdf}
+                <input
+                  ref={inputRef}
+                  id={inputId}
+                  type="file"
+                  multiple
+                  accept="application/pdf,.pdf,image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  aria-describedby={statusId}
+                  onChange={(e) => {
+                    accept(e.currentTarget.files);
+                    e.currentTarget.value = '';
+                  }}
+                />
               </label>
-              <input
-                ref={inputRef}
-                id={inputId}
-                type="file"
-                multiple
-                accept="application/pdf,.pdf,image/jpeg,image/png,image/webp"
-                className="sr-only"
-                aria-describedby={statusId}
-                onChange={(e) => {
-                  accept(e.currentTarget.files);
-                  e.currentTarget.value = '';
-                }}
-              />
               <Link
                 href="/tools"
-                className={cn(
-                  'inline-flex items-center gap-1 rounded-xl bg-surface-container-low px-5 py-3 text-title-sm text-primary transition-all hover:bg-surface-container-high',
-                  animatedExplore && 'explore-cta',
-                )}
+                className={buttonClasses({
+                  variant: 'tonal',
+                  size: 'lg',
+                  className: animatedExplore ? 'explore-cta' : undefined,
+                })}
               >
                 {fmt(t.exploreAll, { count: toolCount })}{' '}
                 <span className="explore-cta-arrow inline-flex">
@@ -212,19 +222,21 @@ export function QuickStartDropzone({
           </div>
         )}
 
-        <ul className="mt-2 flex w-full flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-on-surface-variant">
-          <li className="flex items-center gap-1 text-label-sm">
-            <SvgIcon d={ic_bolt} size={16} className="text-tertiary" /> {t.instantInBrowser}
-          </li>
-          <li aria-hidden="true" className="h-1 w-1 rounded-full bg-outline-variant" />
-          <li className="flex items-center gap-1 text-label-sm">
-            <SvgIcon d={ic_lock} size={16} className="text-primary" /> {t.staysOnDevice}
-          </li>
-          <li aria-hidden="true" className="h-1 w-1 rounded-full bg-outline-variant" />
-          <li className="flex items-center gap-1 text-label-sm">
-            <SvgIcon d={ic_verified} size={16} className="text-secondary" /> {t.multiFile}
-          </li>
-        </ul>
+        {trust && (
+          <ul className="mt-2 flex w-full flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-on-surface-variant">
+            <li className="flex items-center gap-1 text-label-sm">
+              <SvgIcon d={ic_bolt} size={16} className="text-tertiary" /> {t.instantInBrowser}
+            </li>
+            <li aria-hidden="true" className="h-1 w-1 rounded-full bg-outline-variant" />
+            <li className="flex items-center gap-1 text-label-sm">
+              <SvgIcon d={ic_lock} size={16} className="text-primary" /> {t.staysOnDevice}
+            </li>
+            <li aria-hidden="true" className="h-1 w-1 rounded-full bg-outline-variant" />
+            <li className="flex items-center gap-1 text-label-sm">
+              <SvgIcon d={ic_verified} size={16} className="text-secondary" /> {t.multiFile}
+            </li>
+          </ul>
+        )}
       </div>
     </div>
   );

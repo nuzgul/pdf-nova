@@ -1,8 +1,9 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import { ic_cloud_upload, ic_upload_file } from '@/components/icons/paths';
+import { ic_add_circle, ic_cloud_upload, ic_upload_file } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { buttonClasses } from '@/components/ui/Button';
 import { siteConfig } from '@/config/site';
 import { DriveImportButtons } from '@/features/cloud-drives/DriveImportButtons';
 import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
@@ -71,7 +72,7 @@ export function AddFilesZone({
       <div
         {...dropProps}
         className={cn(
-          'flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-outline-variant/60 bg-surface-container-low p-8 text-center transition-colors',
+          'flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-sm border-2 border-dashed border-outline-variant/60 bg-surface-container-low p-8 text-center transition-colors',
           over && 'border-primary-container bg-primary-fixed/30',
         )}
       >
@@ -81,8 +82,13 @@ export function AddFilesZone({
         <div className="flex flex-col items-center gap-1">
           <label
             htmlFor={id}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-primary-container px-6 py-3 text-title-sm text-on-primary shadow-md transition-all hover:bg-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-container"
+            className={buttonClasses({
+              size: 'lg',
+              className:
+                'cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-container',
+            })}
           >
+            <SvgIcon d={ic_add_circle} size={20} />
             {label ?? (multiple ? t.chooseFiles : t.chooseFile)}
             {input}
           </label>

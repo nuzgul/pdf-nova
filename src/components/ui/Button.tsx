@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils/cn';
  * - ghost:    transparent, hover surface-container-high
  * - inverse:  white on vermilion banners
  * - danger:   destructive
+ * Sizes: sm 32 px (44 px on touch screens), md 44 px, lg 48 px (the main action of a screen). Pressing sinks 1 px.
  */
 export type ButtonVariant = 'primary' | 'solid' | 'tonal' | 'neutral' | 'ghost' | 'inverse' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -26,8 +27,8 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'min-h-8 px-3 py-1.5 text-label-md font-semibold gap-1',
-  md: 'min-h-10 px-5 py-2.5 text-title-sm gap-2',
+  sm: 'min-h-8 pointer-coarse:min-h-11 px-3 py-1.5 text-label-md font-semibold gap-1',
+  md: 'min-h-11 px-5 py-2.5 text-title-sm gap-2',
   lg: 'min-h-12 px-6 py-3 text-title-sm gap-2',
 };
 
@@ -43,7 +44,7 @@ export function buttonClasses({
   className?: string;
 } = {}): string {
   return cn(
-    'inline-flex items-center justify-center rounded-xl whitespace-nowrap transition-all duration-150',
+    'inline-flex items-center justify-center rounded-xl whitespace-nowrap transition-all duration-150 active:translate-y-px',
     'disabled:pointer-events-none disabled:opacity-50',
     variants[variant],
     sizes[size],

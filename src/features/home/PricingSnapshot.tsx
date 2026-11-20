@@ -65,7 +65,7 @@ export async function PricingSnapshot() {
           </article>
 
           <article className="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-b from-surface-container-lowest to-surface-container-low p-8 shadow-xl">
-            <div className="absolute end-0 top-0 rounded-es-xl bg-primary px-4 py-1 text-[10px] font-bold tracking-wider text-on-primary uppercase shadow-sm">
+            <div className="absolute end-0 top-0 rounded-es-xl bg-primary px-4 py-1 text-label-sm font-bold tracking-wider text-on-primary uppercase shadow-sm">
               {open ? p.live.snapshotRibbon : p.snapshot.plannedOffer}
             </div>
             <div>

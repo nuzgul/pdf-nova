@@ -189,6 +189,14 @@
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  /*
+   * Elevation, three levels (use these in new work instead of literals): card = repeated cards and rows
+   * (contact + lift, obsidian-tinted, light from above); raised = panels and the one object that should float
+   * (the owner's layered shadow); overlay = popovers, menus, dialogs.
+   */
+  --shadow-card: 0 1px 2px rgb(18 17 20 / 0.14), 0 3px 10px rgb(18 17 20 / 0.07);
+  --shadow-raised: var(--shadow-sm);
+  --shadow-overlay: 0 16px 40px rgb(18 17 20 / 0.16), 0 3px 8px rgb(18 17 20 / 0.08);
 
   /* ---- Motion ---- */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -277,4 +285,7 @@
     rgba(0, 0, 0, 0.07) 0px 8px 8px, rgba(0, 0, 0, 0.07) 0px 16px 16px;
   --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
   --shadow-md: 0 12px 32px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.25);
+  /* On obsidian, depth comes mostly from the lighter surface; the shadow only grounds the edge. */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45), 0 3px 10px rgb(0 0 0 / 0.3);
+  --shadow-overlay: 0 16px 40px rgb(0 0 0 / 0.5), 0 3px 8px rgb(0 0 0 / 0.35);
 }

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { withBasePath } from '@/config/base-path';
 import type { Locale } from '@/i18n/config';
+import { ic_pause, ic_play_arrow } from '@/components/icons/paths';
+import { SvgIcon } from '@/components/icons/SvgIcon';
 
 type Theme = 'light' | 'dark';
 
@@ -27,9 +29,19 @@ function useTheme(): Theme | null {
  * edition. Visitors who prefer reduced motion see the poster frame only. Until the theme is known on the client a
  * same-size placeholder keeps the layout stable.
  */
-export function PromoVideo({ locale, label }: { locale: Locale; label: string }) {
+export function PromoVideo({
+  locale,
+  label,
+  pauseLabel,
+}: {
+  locale: Locale;
+  label: string;
+  /** home.pauseMotion: a visible stop/play toggle, because the loop starts by itself (WCAG 2.2.2). */
+  pauseLabel: string;
+}) {
   const theme = useTheme();
   const ref = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
@@ -61,10 +73,26 @@ export function PromoVideo({ locale, label }: { locale: Locale; label: string })
         disablePictureInPicture
         aria-label={label}
         poster={file('16x9', 'jpg')}
+        onPlay={() => setPaused(false)}
+        onPause={() => setPaused(true)}
       >
         <source src={file('9x16', 'mp4')} type="video/mp4" media="(max-width: 640px)" />
         <source src={file('16x9', 'mp4')} type="video/mp4" />
       </video>
+      <button
+        type="button"
+        aria-label={pauseLabel}
+        aria-pressed={paused}
+        onClick={() => {
+          const video = ref.current;
+          if (!video) return;
+          if (video.paused) void video.play().catch(() => {});
+          else video.pause();
+        }}
+        className="absolute end-3 bottom-3 flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest/90 text-on-surface-variant transition-colors hover:text-primary pointer-coarse:h-11 pointer-coarse:w-11"
+      >
+        <SvgIcon d={paused ? ic_play_arrow : ic_pause} size={20} />
+      </button>
     </div>
   );
 }

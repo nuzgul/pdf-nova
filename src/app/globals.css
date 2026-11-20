@@ -176,7 +176,11 @@
 }
 
 /* Tool pages: once a document is open, the file toolbar carries the tool identity, so the header row above
-   it is only kept for screen readers (it holds the H1). Phones keep the header (no identity in the toolbar). */
+   it is only kept for screen readers (it holds the H1). Phones keep the identity row (no identity in the
+   toolbar) but drop the intro sentence, so the document gets the room. */
+.tool-page:has([data-tool-identity]) .tool-intro {
+  display: none;
+}
 @media (min-width: 48rem) {
   .tool-page:has([data-tool-identity]) .tool-header {
     position: absolute;
@@ -202,9 +206,7 @@
    inside drop their own shadow so the column reads as one card. */
 aside[aria-label='Inspector'],
 aside[data-inspector] {
-  box-shadow:
-    rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
-    rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
+  box-shadow: var(--shadow-card);
 }
 aside[data-inspector] > div {
   box-shadow: none;
@@ -251,7 +253,13 @@ aside[data-inspector] > div {
     transparent 0.9turn
   );
   transform: translate(-50%, -50%);
-  animation: explore-cta-orbit 3.2s linear infinite;
+  /* One orbit on load, then still; it runs again while hovered or focused (WCAG 2.2.2: nothing moves on its
+     own for more than 5 s). */
+  animation: explore-cta-orbit 3.2s linear 1;
+}
+.explore-cta:hover::before,
+.explore-cta:focus-visible::before {
+  animation-iteration-count: infinite;
 }
 .explore-cta::after {
   content: '';
@@ -262,7 +270,7 @@ aside[data-inspector] > div {
   background-color: inherit;
 }
 .explore-cta .explore-cta-arrow {
-  animation: explore-cta-nudge 2.4s ease-in-out infinite;
+  animation: explore-cta-nudge 2.4s ease-in-out 2;
 }
 .explore-cta:hover .explore-cta-arrow,
 .explore-cta:focus-visible .explore-cta-arrow {
@@ -295,7 +303,8 @@ aside[data-inspector] > div {
   transition:
     transform 0.18s ease-out,
     box-shadow 0.18s ease-out;
-  animation: premium-cta-sheen 7s ease-in-out infinite alternate;
+  /* One slow pass on load (under 5 s), then the button rests. */
+  animation: premium-cta-sheen 4.5s ease-in-out 1 both;
 }
 .premium-cta:hover {
   transform: translateY(-1px);
@@ -319,9 +328,7 @@ aside[data-inspector] > div {
 @layer components {
   .tool-card {
     @apply relative flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl bg-surface-container-lowest px-3 pt-7 pb-4 text-center transition-all duration-200 focus-within:shadow-md hover:-translate-y-0.5 hover:shadow-md;
-    box-shadow:
-      rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
-      rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
+    box-shadow: var(--shadow-card);
   }
   .tool-card-badges {
     @apply absolute start-2.5 top-2.5 flex items-center gap-1;
@@ -372,7 +379,8 @@ aside[data-inspector] > div {
   animation: tool-marquee 160s linear infinite;
 }
 .tool-marquee:hover .tool-marquee-track,
-.tool-marquee:focus-within .tool-marquee-track {
+.tool-marquee:focus-within .tool-marquee-track,
+.tool-marquee[data-paused] .tool-marquee-track {
   animation-play-state: paused;
 }
 .tool-marquee-row {
@@ -384,7 +392,7 @@ aside[data-inspector] > div {
 /* One short class instead of the same long utility list on 48 links (twice: HTML + RSC payload). */
 @layer components {
   .tool-chip {
-    @apply inline-flex items-center gap-2 rounded-full border border-hairline bg-surface-container-lowest px-4 py-2 text-label-md whitespace-nowrap text-on-surface shadow-sm transition-colors hover:border-primary-container hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container;
+    @apply inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 text-label-md whitespace-nowrap text-on-surface transition-colors hover:border-primary-container hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container;
     font-family: var(--font-display);
   }
 }

@@ -24,6 +24,8 @@ const home = {
   },
   /** aria-label of the scrolling strip of every tool. {count} = number of tools. */
   marquee: 'All {count} tools',
+  /** Toggle on the moving tool strip and the promo video (pressed = stopped). */
+  pauseMotion: 'Pause animation',
   /** Small text under the logo in the homepage footer brand. */
   brandTagline: 'Document Engine',
   catalog: {

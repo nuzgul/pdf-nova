@@ -1,5 +1,25 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-20: PREMIUM UI AUDIT + 7 UI BATCHES — COMMITTED ON `claude/premium-ui-audit-536f44`, NOT DEPLOYED
+
+Owner: first real-product run of the `premium-ui` skill (2.3.0), audit only, then "wanna see the new version before
+commit anything", "keep going", "Yes, commit". Scope: home, Edit PDF (most-used tool: 33 of 45 runs) and the shared
+chrome. Docs: `docs/ui-premium/AUDIT.md` (findings with screenshots and measured values, selector feedback for the
+skill library), `PLAN.md` (7 batches), `PROGRESS.md` (what was done, trade-offs, commands), `before/` (16 live
+screenshots, 375/1440, light/dark). `docs/DESIGN_SYSTEM.md` now describes the real vermilion tokens and fonts.
+What changed (all on this branch, based on live `1fc6a35`): no text under 11 px; muted text 8.87:1; footer logo no
+longer squashed on phones; stacked links ≥ 24 px; tool H1 22 px + intro sentence above the tool (hidden once a
+document is open); one leading edge below the tool; one `Button` system (pressed state, 44/48 px), home "Choose a
+PDF" keyboard focus ring fixed; shadow tokens `--shadow-card/raised/overlay`; bordered chips and search (44 px);
+calmer hero (32 px gaps, halo behind the copy, one points row); pause toggles on the tool strip and promo video
+(new `home.pauseMotion` in 6 locales), decorative loops run once; same logo size in both headers.
+Tests: typecheck, lint, unit 1683 passed / 10 skipped, build, e2e 38 passed (home-design, home-marquee, responsive,
+theme, seo, i18n, editor-layout, document-session), `i18n:check` 0 missing (needs `--testTimeout=120000` here).
+**Owner decisions open:** merge the two footers (choose the link columns); approve the pause label wording; keep
+or drop the intro sentence on tool pages (re-adds text removed on 2026-10-16) and the single points row on home.
+**Next:** merge this branch into `claude/inspiring-galileo-9g9wm8` and deploy only on the owner's OK; not checked
+yet: Arabic RTL, a real phone, Safari/Firefox.
+
 ## ▶ 2026-11-18: OWNER CAN HIDE HIS OWN ADDRESSES FROM VISITOR LOGS — LIVE (`4f8db77`, tag `deploy-20261118-124829`)
 
 Owner: "hide my ip and s24 fe from Visitor Logs". Why his visits showed: the log stores no phone model (Chrome on

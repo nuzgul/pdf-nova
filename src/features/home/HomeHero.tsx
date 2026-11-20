@@ -25,54 +25,65 @@ export async function HomeHero() {
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 right-10 -z-10 h-[420px] w-[420px] rounded-full bg-tertiary-fixed/15 blur-3xl"
       />
-      <div className="mx-auto flex max-w-7xl flex-col items-center text-center">
-        <p className="mb-6 inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-3 py-1 shadow-sm">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-tertiary" aria-hidden="true" />
-          <span className="text-section-header tracking-wider text-on-surface uppercase">{h.eyebrow}</span>
-        </p>
-        <h1 className="mb-5 max-w-4xl text-headline-xl-mobile tracking-tight text-on-surface sm:text-headline-xl lg:text-[54px] lg:leading-[62px]">
-          {/* Brand in the H1 so "PDF NOVA" searches match the homepage's main heading. */}
-          <span className="mb-3 block text-title-sm tracking-[0.2em] text-primary uppercase">
-            {siteConfig.name}
-          </span>
-          {h.titleLine1} <br className="hidden sm:inline" />
-          <span className="text-primary-container">{h.titleLine2}</span>
-        </h1>
-        <p className="mb-10 max-w-3xl text-body-lg leading-relaxed text-on-surface-variant">{h.intro}</p>
+      {/* One 32 px gap between the hero's groups (copy, drop card, tool strip + points, video); tighter inside the
+          copy group. The copy sits on a soft halo of the page colour so the geometry never runs through it. */}
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-8 text-center">
+        <div className="nh-hero-copy flex flex-col items-center gap-5">
+          <p className="inline-flex items-center gap-1.5 text-balance sm:rounded-full sm:bg-surface-container-high sm:px-3 sm:py-1 sm:shadow-sm">
+            <span className="hidden h-2 w-2 shrink-0 rounded-full bg-tertiary sm:block" aria-hidden="true" />
+            <span className="text-section-header tracking-wider text-on-surface uppercase">{h.eyebrow}</span>
+          </p>
+          <h1 className="max-w-4xl text-headline-xl-mobile tracking-tight text-balance text-on-surface sm:text-headline-xl lg:text-[54px] lg:leading-[62px]">
+            {/* Brand in the H1 so "PDF NOVA" searches match the homepage's main heading. */}
+            <span className="mb-3 block text-title-sm tracking-[0.2em] text-primary uppercase">
+              {siteConfig.name}
+            </span>
+            {h.titleLine1} <br className="hidden sm:inline" />
+            <span className="text-primary-container">{h.titleLine2}</span>
+          </h1>
+          <p className="max-w-3xl text-body-lg leading-relaxed text-on-surface-variant">{h.intro}</p>
+        </div>
 
         <QuickStartDropzone
           toolCount={TOOLS.length}
           suggestions={quickStartSuggestions(tools)}
           animatedExplore
+          trust={false}
         />
-        <ToolMarquee
-          tools={tools.list.map((t): [string, string, string] => [t.slug, t.name, ICON_PATHS[t.icon]])}
-          label={fmt(m.home.marquee, { count: tools.list.length })}
-        />
+        <div className="flex w-full flex-col items-center gap-4">
+          <ToolMarquee
+            tools={tools.list.map((t): [string, string, string] => [t.slug, t.name, ICON_PATHS[t.icon]])}
+            label={fmt(m.home.marquee, { count: tools.list.length })}
+            pauseLabel={m.home.pauseMotion}
+          />
 
-        <ul className="mt-8 flex flex-wrap items-center justify-center gap-4 text-label-md text-on-surface-variant sm:gap-8">
-          <li className="flex items-center gap-2">
-            <Icon name="electric_bolt" size={18} className="text-tertiary" />
-            {h.noUpload}
-          </li>
-          <li aria-hidden="true" className="hidden text-outline-variant sm:inline">
-            •
-          </li>
-          <li className="flex items-center gap-2">
-            <Icon name="security" size={18} className="text-primary" />
-            {h.noSignUp}
-          </li>
-          <li aria-hidden="true" className="hidden text-outline-variant sm:inline">
-            •
-          </li>
-          <li className="flex items-center gap-2">
-            <Icon name="task_alt" size={18} className="text-secondary" />
-            {h.noWatermarks}
-          </li>
-        </ul>
+          <ul className="flex flex-wrap items-center justify-center gap-4 text-label-md text-on-surface-variant sm:gap-8">
+            <li className="flex items-center gap-2">
+              <Icon name="electric_bolt" size={18} className="text-tertiary" />
+              {h.noUpload}
+            </li>
+            <li aria-hidden="true" className="hidden text-outline-variant sm:inline">
+              •
+            </li>
+            <li className="flex items-center gap-2">
+              <Icon name="security" size={18} className="text-primary" />
+              {h.noSignUp}
+            </li>
+            <li aria-hidden="true" className="hidden text-outline-variant sm:inline">
+              •
+            </li>
+            <li className="flex items-center gap-2">
+              <Icon name="task_alt" size={18} className="text-secondary" />
+              {h.noWatermarks}
+            </li>
+          </ul>
+        </div>
 
-        <PromoVideo locale={locale} label={h.previewNote} />
-        <p className="nh-promo-note text-body-sm text-on-surface-variant">{h.previewNote}</p>
+        <div className="flex w-full flex-col items-center gap-1">
+          <PromoVideo locale={locale} label={h.previewNote} pauseLabel={m.home.pauseMotion} />
+
+          <p className="text-body-sm text-on-surface-variant">{h.previewNote}</p>
+        </div>
       </div>
     </section>
   );

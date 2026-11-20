@@ -44,4 +44,4 @@ export function driveErrorText(error: unknown, drive: DriveId, t: DrivesText): s
 
 /** Small pill buttons next to "Or open from" / "Save to". */
 export const DRIVE_BUTTON =
-  'inline-flex min-h-8 items-center gap-1 rounded-full border border-outline-variant/70 bg-surface-container-lowest px-3 py-1 text-label-sm font-semibold text-on-surface shadow-sm transition-colors hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container disabled:opacity-50';
+  'inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1 rounded-full border border-outline-variant/70 bg-surface-container-lowest px-3 py-1 text-label-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container disabled:opacity-50';

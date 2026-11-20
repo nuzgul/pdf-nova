@@ -43,7 +43,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
         icon={item.icon ? <Icon name={item.icon} size={20} /> : null}
         trailing={
           item.pro ? (
-            <Badge tone="pro" className="px-1.5 text-[10px]">
+            <Badge tone="pro" className="px-1.5">
               {m.common.badgePro}
             </Badge>
           ) : undefined
@@ -94,8 +94,8 @@ export async function AppShell({ children }: { children: ReactNode }) {
           <div className="flex shrink-0 items-center gap-1 lg:w-55">
             <SidebarToggle />
             <Link href="/" prefetch="intent" className="flex items-center" aria-label={homeLabel}>
-              <BrandLogo height={22} className="inline-flex sm:hidden" />
-              <BrandLogo height={26} className="hidden sm:inline-flex" />
+              <BrandLogo height={24} className="inline-flex sm:hidden" />
+              <BrandLogo height={28} className="hidden sm:inline-flex" />
             </Link>
           </div>
           <div className="min-w-0 flex-1 lg:max-w-xl">

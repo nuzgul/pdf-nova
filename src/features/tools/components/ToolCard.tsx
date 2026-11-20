@@ -31,7 +31,7 @@ export async function ToolCard({ tool, available, className }: ToolCardProps) {
           </span>
         )}
         {!available && (
-          <span className="rounded-full px-1.5 py-0.5 text-[10px] font-medium text-on-surface-variant ring-1 ring-surface-container-high">
+          <span className="rounded-full px-1.5 py-0.5 text-label-sm text-on-surface-variant ring-1 ring-surface-container-high">
             {m.common.badgeSoon}
           </span>
         )}

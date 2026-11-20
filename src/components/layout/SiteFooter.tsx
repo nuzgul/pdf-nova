@@ -26,36 +26,43 @@ export async function SiteFooter() {
               <span className="sr-only">{siteConfig.name}</span>
             </div>
             <p className="max-w-sm text-body-sm text-on-surface-variant">{f.about}</p>
-            <p className="flex flex-col gap-0.5 text-body-sm text-on-surface-variant">
+            <p className="flex flex-col text-body-sm text-on-surface-variant">
               <Link
                 href="/support"
                 prefetch="intent"
-                className="font-medium text-on-surface hover:text-primary"
+                className="flex min-h-6 items-center font-medium text-on-surface hover:text-primary"
               >
                 {m.nav.items.helpSupport}
               </Link>
-              <Link href="/blog" prefetch="intent" className="font-medium text-on-surface hover:text-primary">
+              <Link
+                href="/blog"
+                prefetch="intent"
+                className="flex min-h-6 items-center font-medium text-on-surface hover:text-primary"
+              >
                 {m.nav.items.blog}
               </Link>
               <Link
                 href="/about"
                 prefetch="intent"
-                className="font-medium text-on-surface hover:text-primary"
+                className="flex min-h-6 items-center font-medium text-on-surface hover:text-primary"
               >
                 {m.nav.items.about}
               </Link>
               <Link
                 href="/contact"
                 prefetch="intent"
-                className="font-medium text-on-surface hover:text-primary"
+                className="flex min-h-6 items-center font-medium text-on-surface hover:text-primary"
               >
                 {m.nav.items.contact}
               </Link>
-              <a className="hover:text-on-surface" href={websiteMailto(siteConfig.contactEmail, 'Question')}>
+              <a
+                className="flex min-h-6 items-center hover:text-on-surface"
+                href={websiteMailto(siteConfig.contactEmail, 'Question')}
+              >
                 {f.contact}: {siteConfig.contactEmail}
               </a>
               <a
-                className="hover:text-on-surface"
+                className="flex min-h-6 items-center hover:text-on-surface"
                 href={websiteMailto(siteConfig.supportEmail, 'Support request')}
               >
                 {f.support}: {siteConfig.supportEmail}
@@ -73,7 +80,7 @@ export async function SiteFooter() {
             </div>
           </div>
           {FOOTER_COLUMNS.map((column) => (
-            <nav key={column.id} aria-label={f.columns[column.id]} className="flex flex-col gap-1.5">
+            <nav key={column.id} aria-label={f.columns[column.id]} className="flex flex-col gap-0.5">
               <h2 className="text-section-header tracking-wider text-on-surface-variant uppercase">
                 {f.columns[column.id]}
               </h2>
@@ -82,7 +89,7 @@ export async function SiteFooter() {
                   key={link.href}
                   href={link.href}
                   prefetch="intent"
-                  className="text-body-sm text-on-surface-variant transition-colors hover:text-on-surface"
+                  className="flex min-h-6 items-center text-body-sm text-on-surface-variant transition-colors hover:text-on-surface"
                 >
                   {m.nav.items[link.id]}
                 </Link>
@@ -100,7 +107,7 @@ export async function SiteFooter() {
                 key={link.href}
                 href={link.href}
                 prefetch="intent"
-                className="transition-colors hover:text-on-surface"
+                className="inline-flex min-h-6 items-center transition-colors hover:text-on-surface"
               >
                 {m.nav.items[link.id]}
               </Link>

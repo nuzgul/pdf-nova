@@ -19,6 +19,7 @@ const home: DeepPartial<Messages['home']> = {
     previewNote: 'Une vraie session dans l’éditeur PDF NOVA, enregistrée dans le navigateur.',
   },
   marquee: 'Les {count} outils',
+  pauseMotion: 'Mettre l’animation en pause',
   brandTagline: 'Moteur documentaire',
   catalog: {
     eyebrow: 'Atelier documentaire // outils PDF',

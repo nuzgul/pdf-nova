@@ -2588,3 +2588,11 @@ redrawn in its measured look and compared with its own pixels; what was off was 
 italic words, more font families, uneven light, turned pages, Arabic word by word, tables). State, numbers and
 what is still not perfect: top of docs/HANDOFF.md ("Round 3"); engineering notes: docs/EDIT_PDF_PRECISION.md
 section 11.
+
+## 2026-11-20 — Premium UI audit and first UI batches
+
+> (Brief from the starting session, paraphrased:) audit-only premium-ui pass on home, the most used tool page and the shared chrome;
+> then: "wanna see the new version before commit anything", "nothing major did change , keep going", "Yes, commit"
+
+Audit, plan and 7 UI batches on branch `claude/premium-ui-audit-536f44` (not deployed). State and open owner
+decisions: top of docs/HANDOFF.md; details: docs/ui-premium/.

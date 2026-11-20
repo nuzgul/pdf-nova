@@ -30,6 +30,7 @@ const home: DeepPartial<Messages['home']> = {
   },
   // All {count} tools
   marquee: 'Alle {count} Werkzeuge',
+  pauseMotion: 'Animation anhalten',
   // Document Engine
   brandTagline: 'Dokumenten-Engine',
   catalog: {

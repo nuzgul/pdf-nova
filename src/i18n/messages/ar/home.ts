@@ -30,6 +30,7 @@ const home: DeepPartial<Messages['home']> = {
   },
   // All {count} tools
   marquee: 'جميع الأدوات ({count})',
+  pauseMotion: 'إيقاف الحركة مؤقتًا',
   // Document Engine
   brandTagline: 'محرك المستندات',
   catalog: {

@@ -9,8 +9,8 @@ import type { ToolCategory, ToolDefinition } from '../types';
 import { ToolCard } from './ToolCard';
 
 /**
- * Explanatory content rendered below the tool: breadcrumb, intro and processing chips (formerly the hero above
- * the tool), how it works, benefits,
+ * Explanatory content rendered below the tool: breadcrumb and processing chips (the intro sentence is in
+ * ToolHeader, above the tool), how it works, benefits,
  * privacy, related tools (contextual internal links), blog guides that link to the tool and FAQs.
  * Uses native <details> for the FAQ accordion — accessible with zero JS.
  * `tool` and `related` are localized registry entries.
@@ -50,7 +50,11 @@ export async function ToolSeoContent({
         <nav aria-label={t.breadcrumb}>
           <ol className="flex flex-wrap items-center gap-1.5 text-label-sm text-on-surface-variant">
             <li>
-              <Link href="/" prefetch="intent" className="transition-colors hover:text-primary">
+              <Link
+                href="/"
+                prefetch="intent"
+                className="inline-flex min-h-6 items-center transition-colors hover:text-primary"
+              >
                 {m.common.breadcrumbHome}
               </Link>
             </li>
@@ -58,7 +62,10 @@ export async function ToolSeoContent({
               <Icon name="chevron_right" size={14} className="rtl:-scale-x-100" />
             </li>
             <li>
-              <Link href="/tools" className="transition-colors hover:text-primary">
+              <Link
+                href="/tools"
+                className="inline-flex min-h-6 items-center transition-colors hover:text-primary"
+              >
                 {m.common.breadcrumbTools}
               </Link>
             </li>
@@ -66,7 +73,10 @@ export async function ToolSeoContent({
               <Icon name="chevron_right" size={14} className="rtl:-scale-x-100" />
             </li>
             <li>
-              <Link href={`/tools#${category.id}`} className="transition-colors hover:text-primary">
+              <Link
+                href={`/tools#${category.id}`}
+                className="inline-flex min-h-6 items-center transition-colors hover:text-primary"
+              >
                 {category.name}
               </Link>
             </li>
@@ -78,9 +88,6 @@ export async function ToolSeoContent({
             </li>
           </ol>
         </nav>
-        <p className="max-w-3xl text-body-md text-on-surface-variant">
-          {available ? tool.seo.intro : fmt(t.unavailableIntro, { tool: tool.name })}
-        </p>
         {available && (
           <ul className="flex flex-wrap items-center gap-1.5">
             <li className="flex items-center gap-1.5 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm text-on-surface-variant">
@@ -112,7 +119,7 @@ export async function ToolSeoContent({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <section
               aria-labelledby="how-heading"
-              className="rounded-2xl bg-surface-container-lowest p-6 shadow-sm lg:col-span-5"
+              className="rounded-2xl bg-surface-container-lowest p-6 shadow-card lg:col-span-5"
             >
               <h2 id="how-heading" className="mb-4 text-headline-sm text-on-surface">
                 {fmt(t.howToTitle, { tool: tool.name })}
@@ -135,7 +142,7 @@ export async function ToolSeoContent({
               </h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {tool.benefits.map((b) => (
-                  <div key={b.title} className="rounded-xl bg-surface-container-lowest p-4 shadow-sm">
+                  <div key={b.title} className="border-s-2 border-primary-container/40 ps-4">
                     <Icon name={b.icon} size={24} className="mb-2 text-primary" />
                     <h3 className="text-title-sm text-on-surface">{b.title}</h3>
                     <p className="mt-1 text-body-sm text-on-surface-variant">{b.body}</p>
@@ -189,7 +196,7 @@ export async function ToolSeoContent({
               <li key={g.slug} className="flex">
                 <Link
                   href={`/blog/${g.slug}`}
-                  className="flex w-full flex-col gap-1 rounded-xl bg-surface-container-lowest p-4 shadow-sm transition-shadow hover:shadow-md"
+                  className="flex w-full flex-col gap-1 rounded-xl bg-surface-container-lowest p-4 shadow-card transition-shadow hover:shadow-raised"
                 >
                   <span className="text-title-sm text-on-surface">{g.title}</span>
                   <span className="text-body-sm text-on-surface-variant">{g.description}</span>
@@ -201,15 +208,15 @@ export async function ToolSeoContent({
       )}
 
       {available && tool.faqs.length > 0 && (
-        <section aria-labelledby="faq-heading" className="mx-auto w-full max-w-3xl">
-          <h2 id="faq-heading" className="mb-4 text-center text-headline-md text-on-surface">
+        <section aria-labelledby="faq-heading" className="w-full max-w-3xl">
+          <h2 id="faq-heading" className="mb-4 text-headline-sm text-on-surface">
             {t.faqTitle}
           </h2>
           <div className="flex flex-col gap-3">
             {tool.faqs.map((f) => (
               <details
                 key={f.q}
-                className="group rounded-xl bg-surface-container-lowest shadow-sm open:shadow-md [&_summary::-webkit-details-marker]:hidden"
+                className="group rounded-xl bg-surface-container-lowest shadow-card open:shadow-raised [&_summary::-webkit-details-marker]:hidden"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 text-title-sm text-on-surface">
                   <h3>{f.q}</h3>

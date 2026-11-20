@@ -75,16 +75,22 @@
 .nova-home .nh-restored-hero h1 {
   font-size: clamp(36px, 4vw, 54px);
   line-height: 1.15;
-  margin-bottom: 20px;
 }
-.nova-home .nh-restored-hero p.mb-6 {
-  margin-bottom: 24px;
+/* A soft halo of the page colour behind the hero copy: the geometry fades out under the text. */
+.nh-hero-copy {
+  position: relative;
+  isolation: isolate;
 }
-.nova-home .nh-restored-hero p.mb-10 {
-  margin-bottom: 40px;
+.nh-hero-copy::before {
+  content: '';
+  position: absolute;
+  inset: -72px -18%;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--color-surface) 82%, transparent);
+  pointer-events: none;
 }
 .nh-restored-hero [data-upload-variant] {
-  box-shadow: 0 5px 10px #1b1c1a91;
+  box-shadow: var(--shadow-raised);
   border: 1px solid color-mix(in srgb, var(--color-outline-variant) 38%, transparent);
 }
 /* Promo video under the hero. The footage carries the page's own alabaster background, so in the light theme
@@ -92,7 +98,6 @@
 .nh-promo-video {
   width: 100%;
   max-width: 1152px;
-  margin-top: 40px;
   position: relative;
 }
 .nh-promo-video video {
@@ -105,9 +110,6 @@
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
 }
-.nh-promo-note {
-  margin-top: 4px;
-}
 /* Same feathering in the dark theme: the dark edition carries the obsidian page background. */
 .nh-promo-placeholder {
   aspect-ratio: 16 / 9;
@@ -115,7 +117,6 @@
 @media (max-width: 640px) {
   .nh-promo-video {
     max-width: 420px;
-    margin-top: 32px;
   }
   .nh-promo-placeholder {
     aspect-ratio: 9 / 16;
@@ -179,7 +180,7 @@
 }
 .nh-brand small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.08em;
   margin-top: 3px;
@@ -313,23 +314,23 @@
 .nh-filters {
   display: flex;
   gap: 4px;
-  max-width: 600px;
+  max-width: 660px;
   overflow: auto;
   align-self: flex-end;
   padding-bottom: 4px;
 }
 .nh-filters button {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
   background: var(--color-surface-container-high);
   border: 1px solid var(--color-surface-container-highest);
-  border-radius: 7px;
+  border-radius: var(--radius-lg);
   padding: 9px 10px;
   flex-shrink: 0;
 }
 .nh-filters button small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
 }
 .nh-filters button[aria-pressed='true'] {
   color: white;
@@ -352,8 +353,8 @@
   letter-spacing: 0.04em;
 }
 .nh-group-title > span {
-  font: 9px var(--font-heading);
-  color: var(--color-outline);
+  font: 11px var(--font-heading);
+  color: var(--color-on-surface-variant);
 }
 .nh-card-grid {
   display: grid;
@@ -367,14 +368,14 @@
   padding: 20px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0px 1px 1px #00000066;
+  box-shadow: var(--shadow-card);
 }
 .nh-card-icon {
   background: var(--color-surface-container-low);
   color: var(--color-primary-container);
   align-self: flex-start;
   padding: 7px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   margin-bottom: 13px;
 }
 .nh-tool-card p:not(.nh-eyebrow) {
@@ -435,7 +436,7 @@
   gap: 8px;
   background: var(--color-surface-container-low);
   color: var(--color-primary);
-  font-size: 11px;
+  font-size: 12px;
   padding: 12px;
   margin-bottom: 18px;
 }
@@ -447,8 +448,8 @@
   margin-top: auto;
 }
 .nh-card-bottom > span {
-  font: 8px var(--font-heading);
-  color: var(--color-outline);
+  font: 11px var(--font-heading);
+  color: var(--color-on-surface-variant);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -456,7 +457,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  min-height: 24px;
+  font-size: 12px;
 }
 .nh-flagship .nh-card-bottom {
   flex-direction: row-reverse;
@@ -466,6 +468,7 @@
   justify-content: flex-end;
   gap: 8px;
   align-items: center;
+  min-height: 24px;
   color: var(--color-primary);
   font: 13px var(--font-heading);
 }
@@ -488,7 +491,7 @@
   margin-top: 32px;
 }
 .nh-comparison article {
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   padding: 32px;
 }
 .nh-comparison-light {
@@ -585,7 +588,7 @@
   align-items: center;
   padding-top: 14px;
   border-top: 1px solid color-mix(in srgb, var(--color-outline) 25%, transparent);
-  font: 10px var(--font-heading);
+  font: 11px var(--font-heading);
   text-transform: uppercase;
 }
 .nh-metrics {
@@ -607,8 +610,8 @@
   color: var(--color-on-surface-variant);
 }
 .nh-footer {
-  border-top: 1px solid color-mix(in srgb, var(--color-outline-variant) 38%, transparent);
-  background: var(--color-surface);
+  /* Same surface as SiteFooter on every other page. */
+  background: var(--color-surface-container-low);
   padding: 32px 0 22px;
 }
 .nh-footer-grid {
@@ -619,19 +622,24 @@
 .nh-footer-grid nav {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 4px;
 }
 .nova-home .nh-footer h2 {
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 10px;
+  font-size: 11px;
   margin-bottom: 8px;
 }
 .nh-footer-grid p,
 .nh-footer-grid a:not(.nh-brand) {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-on-surface-variant);
   line-height: 1.8;
+}
+/* Stacked links: a 24 px tall target each (WCAG 2.5.8). */
+.nh-footer-grid a:not(.nh-brand) {
+  display: inline-block;
+  line-height: 24px;
 }
 .nh-footer-grid p {
   margin: 14px 0;
@@ -640,6 +648,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
+}
+.nh-footer-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
 }
 .nh-footer-legal a:hover {
   color: var(--color-on-surface);
@@ -652,14 +665,14 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
-  font-size: 10px;
-  color: var(--color-outline);
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
 }
 .nh-footer-credit {
   margin-top: 12px;
   text-align: center;
-  font-size: 11px;
-  color: var(--color-outline);
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
 }
 .nh-footer-credit a {
   color: var(--color-on-surface);
@@ -685,10 +698,6 @@
   }
   .nh-brand {
     font-size: 14px;
-  }
-  .nh-brand img {
-    width: 28px;
-    height: 28px;
   }
   .nh-hero-compass {
     inset-inline-end: -320px;
@@ -729,18 +738,12 @@
   .nh-container {
     width: calc(100% - 32px);
   }
-  .nh-brand small {
-    font-size: 8px;
-  }
   .nova-home h1 {
     font-size: 36px;
     line-height: 1.15;
   }
   .nova-home h2 {
     font-size: 26px;
-  }
-  .nh-panel-heading .nh-eyebrow {
-    font-size: 9px;
   }
   .nh-card-grid {
     grid-template-columns: 1fr;
@@ -757,18 +760,12 @@
   .nh-comparison .nh-panel-heading {
     align-items: flex-start;
   }
-  .nh-comparison .nh-pipe {
-    font-size: 9px;
-  }
   .nh-metrics {
     padding: 20px;
     gap: 22px 16px;
   }
   .nh-metrics strong {
     font-size: 23px;
-  }
-  .nh-metrics .nh-eyebrow {
-    font-size: 9px;
   }
   .nh-footer-grid {
     gap: 24px;

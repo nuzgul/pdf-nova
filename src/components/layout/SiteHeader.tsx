@@ -26,7 +26,7 @@ export async function SiteHeader({ showSearch = false }: { showSearch?: boolean 
             aria-label={fmt(m.common.homeLink, { brand: siteConfig.name })}
           >
             <BrandLogo height={24} className="inline-flex sm:hidden" />
-            <BrandLogo height={30} className="hidden sm:inline-flex" />
+            <BrandLogo height={28} className="hidden sm:inline-flex" />
           </Link>
           <nav aria-label={m.nav.primary} className="hidden items-center gap-4 xl:flex">
             {MARKETING_NAV.map((item) => (

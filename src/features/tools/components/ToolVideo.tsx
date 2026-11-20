@@ -30,44 +30,47 @@ export function ToolVideo({
 }) {
   const [playing, setPlaying] = useState(false);
   return (
-    <section aria-labelledby="video-heading" className="mx-auto w-full max-w-3xl px-4 py-8">
-      <h2 id="video-heading" className="mb-4 text-headline-sm text-on-surface">
-        {heading}
-      </h2>
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-inverse-surface shadow-sm">
-        {playing ? (
-          <iframe
-            src={embedSrc(youtubeId)}
-            title={title}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="absolute inset-0 size-full"
-          />
-        ) : (
-          <button
-            type="button"
-            aria-label={play}
-            onClick={() => setPlaying(true)}
-            className="group absolute inset-0 size-full"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- static poster, no optimisation route needed */}
-            <img
-              src={poster}
-              alt=""
-              width={1280}
-              height={720}
-              loading="lazy"
-              decoding="async"
-              className="size-full object-cover"
+    // Same container and leading edge as the tool and the content below it; the video itself stays 3xl wide.
+    <section aria-labelledby="video-heading" className="mx-auto w-full max-w-[1720px] px-4 py-8 sm:px-6">
+      <div className="max-w-3xl">
+        <h2 id="video-heading" className="mb-4 text-headline-sm text-on-surface">
+          {heading}
+        </h2>
+        <div className="relative aspect-video overflow-hidden rounded-xl bg-inverse-surface shadow-sm">
+          {playing ? (
+            <iframe
+              src={embedSrc(youtubeId)}
+              title={title}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="absolute inset-0 size-full"
             />
-            <span className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-full bg-primary text-on-primary shadow-lg transition-transform group-hover:scale-105">
-              <SvgIcon d={ic_play_arrow} size={40} />
-            </span>
-          </button>
-        )}
+          ) : (
+            <button
+              type="button"
+              aria-label={play}
+              onClick={() => setPlaying(true)}
+              className="group absolute inset-0 size-full"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- static poster, no optimisation route needed */}
+              <img
+                src={poster}
+                alt=""
+                width={1280}
+                height={720}
+                loading="lazy"
+                decoding="async"
+                className="size-full object-cover dark:brightness-75"
+              />
+              <span className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-full bg-primary text-on-primary shadow-lg transition-transform group-hover:scale-105">
+                <SvgIcon d={ic_play_arrow} size={40} />
+              </span>
+            </button>
+          )}
+        </div>
+        <p className="mt-2 text-body-sm text-on-surface-variant">{note}</p>
       </div>
-      <p className="mt-2 text-body-sm text-on-surface-variant">{note}</p>
     </section>
   );
 }
