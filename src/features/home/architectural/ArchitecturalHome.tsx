@@ -21,6 +21,7 @@ const featured = new Set([
   'pdf-to-word',
   'compress-pdf',
   'ocr-pdf',
+  'scan-to-pdf',
 ]);
 const groups = [
   {
@@ -42,9 +43,10 @@ const groups = [
       'pdf-to-word',
       'compress-pdf',
       'ocr-pdf',
-      ...TOOLS.filter((t) => t.category === 'convert' && !['pdf-to-word', 'ocr-pdf'].includes(t.slug)).map(
-        (t) => t.slug,
-      ),
+      'scan-to-pdf',
+      ...TOOLS.filter(
+        (t) => t.category === 'convert' && !['pdf-to-word', 'ocr-pdf', 'scan-to-pdf'].includes(t.slug),
+      ).map((t) => t.slug),
     ],
   },
   { id: 'organize', slugs: TOOLS.filter((t) => t.category === 'organize').map((t) => t.slug) },

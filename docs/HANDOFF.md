@@ -1,5 +1,13 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — STARTED, NOT DEPLOYED (usage limit reached)
+
+Owner: "I wanna add to home page as scan tool". Done, committed locally only: `scan-to-pdf` added to the home
+catalog's Popular set and placed after OCR in the Convert group (`ArchitecturalHome.tsx`). **When the owner says
+proceed:** `npx prettier --write` that file, typecheck, look at the home page (Popular view now has 5 Convert cards:
+4 + 1 on a second row — check it at desktop and phone width, ask the owner if he wants another placement such as
+the hero), run `home`/`seo` e2e, then push and `bash scripts/deploy.sh home-scan`.
+
 ## ▶ 2026-11-20: SCAN TO PDF IS A REAL DOCUMENT SCANNER — LIVE (`38b205a`, tag `deploy-20261120-183650`)
 
 **Second deploy the same evening (owner: "Yes, add it"): pages are turned upright automatically.**
