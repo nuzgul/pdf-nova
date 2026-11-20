@@ -1,5 +1,28 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-20: SCAN TO PDF BECOMES A REAL DOCUMENT SCANNER — IN PROGRESS (branch `claude/scan-engine`, NOT deployed)
+
+Owner's master prompt (docs/history/owner-requests.md, 2026-11-20): photos of documents → detected, flattened,
+cleaned, scanner-quality PDF in the browser; filters, manual corners, before/after, multi-page, optional OCR, six
+languages, SEO, real measurements, deploy. **Plan, decisions, file ownership, test hooks and progress log:
+`docs/scan-engine/PLAN.md` — read it first.** Live site is untouched (still `30b916f`); the work is on
+`claude/scan-engine` only. The 5-hour usage window was at 96 % when this note was written, so work may have stopped
+mid-step: trust the files and `git status`, not this note, for what is finished.
+
+**When the owner says "proceed":**
+1. `git checkout claude/scan-engine`, `git status` (uncommitted files of the engine/UI may be there: keep them).
+2. Engine `src/lib/scan/{image,geometry,detect,warp,enhance,pipeline}.ts` + tests (`npx vitest run src/lib/scan`):
+   finish what `types.ts` and the worker/client import (exports listed in PLAN.md), make the tests pass.
+3. UI `src/features/scan/ScanWorkspace.tsx` + components + `src/i18n/messages/en/workspaces/scan.ts`
+   (`npm run i18n:extract`); the test hooks it must expose are listed in PLAN.md.
+4. Measure: `node scripts/scan-corpus.mjs`, then `SCAN_CORPUS=1 npx vitest run tests/scan/corpus.test.ts` → look at
+   `docs/scan-engine/examples/corpus-*.jpg` and `results.json`; fix the engine where numbers or pictures are bad;
+   write `docs/scan-engine/RESULTS.md` from real numbers only.
+5. E2E `tests/e2e/scan.spec.ts` (replace the two old scan tests in `new-tools.spec.ts`), translations of `scan.ts`
+   and of the registry copy (fr/es/de/it/ar), the `workspace-heights.ts` row, typecheck / lint / knip / i18n:check /
+   unit / build / e2e, browser check at desktop and phone size, then deploy (the owner authorised it in the prompt:
+   fast-forward `claude/inspiring-galileo-9g9wm8`, push, `bash scripts/deploy.sh scan-engine`) and verify live.
+
 ## ▶ 2026-11-20: PREMIUM UI AUDIT + 7 UI BATCHES — LIVE (`bab815e`, tag `deploy-20261120-122558`)
 
 Owner: first real-product run of the `premium-ui` skill (2.3.0), audit only, then "wanna see the new version before

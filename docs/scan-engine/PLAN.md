@@ -64,3 +64,33 @@ Branch: `claude/scan-engine` (from live `30b916f`). Deploy = fast-forward `claud
 ## Progress log
 
 - 2026-11-20: audit, decisions, contract (`types.ts`), branch created.
+- 2026-11-20 (later): main session wrote `types.ts`, `scan.worker.ts`, `client.ts`, `features/scan/export.ts`
+  (PDF at a real page size via a new `dpi` on `imagesToPdf` images; OCR layer; paper size by `resize`), the
+  registry copy and wiring (`workspace: 'scan'`), `scripts/scan-corpus.mjs` (22 photos rendered by Chromium with
+  true corners and text; output git-ignored in `tests/fixtures/scan-corpus`) and `tests/scan/corpus.test.ts`
+  (`SCAN_CORPUS=1`). Engine (Opus agent) and UI (Sonnet agent) were being written at that moment.
+
+## Engine exports the worker, client and tests rely on
+
+`geometry.ts`: orderQuad, isConvexQuad, quadArea, toPixels, toNormalized, rotateQuad, homography, applyHomography,
+estimateAspect, outputSize(quad, srcW, srcH, rotation, maxSide). `detect.ts`: detectDocument(pixels) →
+DetectResult. `warp.ts`: warpPerspective(src, quadPx, w, h). `enhance.ts`: applyFilter(src, filter, adjust) (new
+buffer), resolveAuto(src). `pipeline.ts`: flattenPage(src, {quad, rotation}, maxSide), renderPage(src, settings,
+maxSide).
+
+## Test hooks the UI exposes (for `tests/e2e/scan.spec.ts`)
+
+Upload input `aria-label` "Upload photos"; page items `data-scan-page` + `data-status` (queued, processing, ready,
+check, error); `<img data-scan-preview>`; corner editor `data-scan-corners`, handles `data-scan-corner="0…3"`,
+buttons "Adjust corners", "Apply", "Auto", "Whole photo", "Cancel"; filter chips `data-scan-filter` +
+`aria-pressed`; compare `data-scan-compare`; "Compare", "Rotate", "Re-scan automatically"; camera "Use camera",
+"Capture page", "Stop camera"; export "Download PDF (n pages)", "Standard"/"Searchable", "Small file"/"Balanced"/
+"High quality", select "Page size".
+
+## Not done yet / open
+
+- Text orientation (a page lying sideways or upside down in the photo) is not detected: the page is flattened to
+  its edges and the user turns it with Rotate. Projection profiles could settle 0° vs 90°; upside-down needs OCR.
+- No real camera photos were available on the build machine: validation is on the generated corpus; the owner's
+  phone photos on the live site are the last check.
+
