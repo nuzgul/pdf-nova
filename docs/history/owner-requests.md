@@ -2632,4 +2632,6 @@ Branch `claude/pdf-engine-warmup`. State: top of docs/HANDOFF.md; details: docs/
 > "analyse this reel https://www.facebook.com/share/r/18phiD2tBy/ and make dashboard admin like this", then
 > "proceed" (new chat) to finish the paused work.
 
-Branch `claude/inspiring-galileo-9g9wm8`, commit `ecdbe2e`, not deployed. State: top of docs/HANDOFF.md.
+Then "Do it" (deploy) → live deploy-20261121-120012.
+
+Branch `claude/inspiring-galileo-9g9wm8`, commit `ecdbe2e`. State: top of docs/HANDOFF.md.

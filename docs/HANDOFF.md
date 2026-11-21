@@ -11,7 +11,7 @@ analytics/ads/YouTube blocked, no sign-in): /api/health revision 6e9ed83; /compr
 page (0 requests in 3 s), hovering "Choose a PDF" requests the engine worker after 134 ms; /, /edit-pdf,
 /scan-to-pdf 200. Rollback image `pdf-nova-app:before-pdf-warmup-20261121-101939` (+ code and DB backups in /root).
 
-## ▶ 2026-11-21: ADMIN RESTYLE LIKE THE OWNER'S REEL — COMMITTED (`ecdbe2e`), NOT DEPLOYED
+## ▶ 2026-11-21: ADMIN RESTYLE LIKE THE OWNER'S REEL — LIVE (`9a485a5`, tag `deploy-20261121-120012`)
 
 Owner: "analyse this reel https://www.facebook.com/share/r/18phiD2tBy/ and make dashboard admin like this".
 Reel = "Admin Dashboard V15" (Code XR, 6 s): lavender wash, dark indigo floating icon rail with tooltip labels,
@@ -35,11 +35,14 @@ and a slow first sign-in. Unit tests: 3 failures outside this change, all in `sr
 (a 30 s timeout and "translates with Haiku 5.5" receiving `claude-sonnet-5-5`) and a cleanup.test timeout that
 passed alone; no AI or auth code was touched. Renders checked: 1440 and 390 px, light, dark, Arabic, tooltip,
 mid-animation frame, reduced motion; no horizontal overflow at 390 px.
-**Not done:** deploy (needs the owner's OK); not checked in a real browser with the owner's admin login; modules other
-than Dashboard, Users, Analytics, Audit, Settings and Subscriptions were not looked at one by one.
+**Live** (owner: "Do it"): /api/health revision 9a485a5; deploy live checks 200; /admin, /fr/admin, /ar/admin/users
+still send signed-out visitors to sign-in; the live chunk `42pg5m17r1epb.css` carries the `.nova-admin` tokens.
+Rollback image `pdf-nova-app:before-admin-reel-restyle-20261121-120012` (+ code and DB backups of the same stamp).
+**Not checked:** the admin itself on the live site (owner's login + 2FA); modules other than Dashboard, Users,
+Analytics, Audit, Settings and Subscriptions one by one.
 
-**When the owner says proceed:** deploy with `bash scripts/deploy.sh admin-reel-restyle` after his OK, then open
-https://pdf-nova.com/admin and check the rail, the hero and one module in light and dark.
+**When the owner says proceed:** owner opens https://pdf-nova.com/admin and checks the rail, the summary card and one
+module in light and dark; fix whatever he reports.
 
 ## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — LIVE (`b502621`, tag `deploy-20261120-212645`)
 
