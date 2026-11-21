@@ -3,6 +3,8 @@ import type { ToolBenefit, ToolFaq } from '../types';
 /** Reusable, truthful copy blocks. Keep tool-specific copy in each registry file. */
 
 export const ACCEPT_PDF = 'application/pdf,.pdf';
+/** The editor: a PDF, or a picture that it opens as a one-page PDF (lib/files/image-as-pdf.ts). */
+export const ACCEPT_PDF_OR_IMAGE = `${ACCEPT_PDF},image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp`;
 export const ACCEPT_IMAGES =
   'image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp';
 /** Photos the scanner takes; HEIC/HEIF only open in browsers that decode them (Safari). */

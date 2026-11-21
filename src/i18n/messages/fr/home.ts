@@ -47,6 +47,12 @@ const home: DeepPartial<Messages['home']> = {
     notAvailable: 'Pas encore disponible',
     openTool: 'Ouvrir l’outil {tool}',
     launchEditor: 'Lancer l’éditeur',
+    scanEyebrow: 'Scanner dans le navigateur',
+    scanTitle: 'Une photo de téléphone devient un PDF scanné',
+    scanBody:
+      'Photographiez une page : PDF NOVA repère ses bords, la redresse et corrige les ombres et la lumière jaune, comme un scanner à plat.',
+    scanDetail: 'Recadrage et perspective corrigés automatiquement',
+    scanCta: 'Numériser un document',
     allTools: 'Découvrir les {count} outils de l’annuaire',
   },
   security: {

@@ -115,6 +115,59 @@ function EditorPreview({ sample }: { sample: string }) {
   );
 }
 
+/**
+ * The scan card's picture: a phone photo of a page lying at an angle on a desk, and the straight, clean page
+ * the scanner makes of it. A schematic, not a screenshot. When the card comes into view (and when the pointer
+ * enters it) the page's corners are found, the page lifts out of the photo and a light bar wipes the yellow
+ * light off it (catalog.css, CatalogFilter). Decorative, so hidden from assistive technology.
+ */
+function ScanPreview() {
+  return (
+    <div className="nh-stage nh-stage-scan" aria-hidden="true">
+      <div className="nh-stage-bar">
+        <span>
+          <Icon name="image" size={15} />
+        </span>
+        <span data-on="true">
+          <Icon name="crop" size={15} />
+        </span>
+        <span>
+          <Icon name="document_scanner" size={15} />
+        </span>
+        <i />
+        <b />
+      </div>
+      <div className="nh-scan-shot">
+        <div className="nh-scan-sheet">
+          <i className="nh-ln nh-ln-title" />
+          <i className="nh-ln nh-ln-a" />
+          <i className="nh-ln nh-ln-b" />
+          <i className="nh-ln nh-ln-c" />
+          <i className="nh-ln nh-ln-d" />
+          <b data-c="tl" />
+          <b data-c="tr" />
+          <b data-c="br" />
+          <b data-c="bl" />
+        </div>
+      </div>
+      <span className="nh-scan-arrow">
+        <Icon name="arrow_forward" size={16} className="rtl:-scale-x-100" />
+      </span>
+      <div className="nh-scan-page">
+        <i className="nh-ln nh-ln-title" />
+        <i className="nh-ln nh-ln-a" />
+        <i className="nh-ln nh-ln-b" />
+        <i className="nh-ln nh-ln-c" />
+        <i className="nh-ln nh-ln-d" />
+        <i className="nh-ln nh-ln-a" />
+        <i className="nh-ln nh-ln-b" />
+        <span className="nh-scan-wipe" />
+        <span className="nh-scan-tag">PDF</span>
+      </div>
+    </div>
+  );
+}
+
 export async function ArchitecturalHome() {
   const { locale, m } = await getHomeT();
   const h = m.home;
@@ -222,6 +275,44 @@ export async function ArchitecturalHome() {
                                 </div>
                               </div>
                               <EditorPreview sample={t.name} />
+                            </article>
+                          );
+                        if (slug === 'scan-to-pdf')
+                          return (
+                            <article
+                              key={slug}
+                              className="nh-tool-card nh-flagship nh-flagship-scan"
+                              data-featured="true"
+                              data-slug={slug}
+                              style={order}
+                            >
+                              <div className="nh-flagship-copy">
+                                <p className="nh-flagship-eyebrow">{h.catalog.scanEyebrow}</p>
+                                <h4>{h.catalog.scanTitle}</h4>
+                                <p className="nh-flagship-body">{h.catalog.scanBody}</p>
+                                <ul className="nh-flagship-points">
+                                  <li>
+                                    <Icon name="electric_bolt" size={16} />
+                                    {h.catalog.inBrowser}
+                                  </li>
+                                  <li>
+                                    <Icon name="crop" size={16} />
+                                    {h.catalog.scanDetail}
+                                  </li>
+                                </ul>
+                                <div className="nh-flagship-actions">
+                                  <Link
+                                    href={`/${slug}`}
+                                    prefetch="intent"
+                                    aria-label={`${h.catalog.scanCta} – ${t.name}`}
+                                    className="nh-button nh-card-link"
+                                  >
+                                    {h.catalog.scanCta}
+                                    <Arrow />
+                                  </Link>
+                                </div>
+                              </div>
+                              <ScanPreview />
                             </article>
                           );
                         return (

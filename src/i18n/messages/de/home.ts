@@ -101,6 +101,12 @@ const home: DeepPartial<Messages['home']> = {
     openTool: '{tool} öffnen',
     // Launch Editor
     launchEditor: 'Editor starten',
+    scanEyebrow: 'Scanner im Browser',
+    scanTitle: 'Aus einem Handyfoto wird ein gescanntes PDF',
+    scanBody:
+      'Fotografieren Sie eine Seite: PDF NOVA erkennt die Ränder, richtet sie gerade aus und gleicht Schatten und gelbes Licht aus, wie ein Flachbettscanner.',
+    scanDetail: 'Zuschnitt und Perspektive werden automatisch korrigiert',
+    scanCta: 'Dokument scannen',
     // Explore
     // Explore all {count} tools in the directory
     allTools: 'Alle {count} Werkzeuge im Verzeichnis entdecken',

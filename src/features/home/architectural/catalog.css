@@ -641,10 +641,9 @@
   background-color: rgb(34 22 25 / 0.72);
   color: rgb(255 255 255 / 0.78);
 }
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+@supports (backdrop-filter: blur(1px)) {
   .nh-stage-bar {
     background-color: rgb(255 255 255 / 0.1);
-    -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
   }
 }
@@ -907,26 +906,263 @@
 .nh-catalog[data-home-filter='ai'] [data-catalog-group]:not([data-catalog-group='ai']) {
   display: none;
 }
-/* Popular view: the scanner closes the Convert row as one wide card (a fifth card alone on a row read as a
-   leftover). Side by side from tablet width; a normal card on a phone. */
-@media (min-width: 481px) {
-  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] {
-    flex-direction: row;
-    align-items: center;
-    gap: 14px;
-    grid-column: 1 / -1;
-    padding-inline-end: 56px;
+/* ---- Second flagship: Scan to PDF. Mirrored: the picture first, the words after it. ---- */
+.nh-tool-card.nh-flagship-scan {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  min-height: 300px;
+  background:
+    radial-gradient(
+      80% 120% at 100% 0%,
+      color-mix(in srgb, var(--color-primary-container) 10%, transparent),
+      transparent 62%
+    ),
+    var(--color-surface-container-lowest);
+}
+:root[dir='rtl'] .nh-tool-card.nh-flagship-scan {
+  background:
+    radial-gradient(
+      80% 120% at 0% 0%,
+      color-mix(in srgb, var(--color-primary-container) 10%, transparent),
+      transparent 62%
+    ),
+    var(--color-surface-container-lowest);
+}
+@media (min-width: 801px) {
+  .nh-tool-card.nh-flagship-scan {
+    flex-direction: row-reverse;
   }
-  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] .nh-card-icon {
-    margin-bottom: 0;
+  .nh-flagship-scan .nh-flagship-copy {
+    flex-basis: 42%;
+    padding: 28px 28px 26px 14px;
   }
-  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] .nh-card-arrow {
-    top: 50%;
-    margin-top: -15px;
+  :root[dir='rtl'] .nh-flagship-scan .nh-flagship-copy {
+    padding: 28px 14px 26px 28px;
   }
-  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] .nh-card-text p {
-    margin-top: 2px;
-    -webkit-line-clamp: 2;
+  .nh-flagship-scan .nh-stage {
+    clip-path: polygon(0 0, calc(100% - 72px) 0, 100% 100%, 0 100%);
+  }
+  :root[dir='rtl'] .nh-flagship-scan .nh-stage {
+    clip-path: polygon(72px 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .nh-flagship-scan .nh-stage-bar {
+    inset-inline: 16px auto;
+  }
+}
+/* `--dir` turns the tilts and the travel around in right-to-left pages. */
+.nh-stage-scan {
+  --dir: 1;
+}
+:root[dir='rtl'] .nh-stage-scan {
+  --dir: -1;
+}
+/* The phone photo: a desk, and on it the page seen at an angle under yellow light. */
+.nh-scan-shot {
+  position: absolute;
+  top: 54%;
+  inset-inline-start: 9%;
+  height: 60%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 3px solid #ffffff;
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 90% at 18% 0%, #8f7862, transparent 62%),
+    linear-gradient(140deg, #6a5848 0%, #3a2f29 100%);
+  box-shadow:
+    0 18px 36px rgb(0 0 0 / 0.45),
+    0 2px 6px rgb(0 0 0 / 0.25);
+  transform: translateY(-50%) rotate(calc(-5deg * var(--dir)));
+}
+.nh-scan-sheet {
+  position: absolute;
+  inset: 15% 21% 9% 23%;
+  padding: 11% 9% 0;
+  border-radius: 2px;
+  outline: 1.5px dashed rgb(255 150 138 / 0.95);
+  outline-offset: 2px;
+  background: linear-gradient(118deg, #f1e5ca 0%, #dccba9 60%, #b8a685 100%);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.35);
+  transform: perspective(380px) rotateX(26deg) rotateZ(calc(-11deg * var(--dir)));
+}
+.nh-scan-sheet .nh-ln {
+  height: 4px;
+  margin-bottom: 6px;
+  background-color: rgb(60 45 30 / 0.28);
+}
+.nh-scan-sheet .nh-ln-title {
+  height: 6px;
+  margin-bottom: 8px;
+  background-color: rgb(60 45 30 / 0.46);
+}
+/* The four corners the scanner finds. */
+.nh-scan-sheet b {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background-color: #e0463d;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+.nh-scan-sheet b[data-c='tl'] {
+  top: -6px;
+  left: -6px;
+}
+.nh-scan-sheet b[data-c='tr'] {
+  top: -6px;
+  right: -6px;
+}
+.nh-scan-sheet b[data-c='br'] {
+  right: -6px;
+  bottom: -6px;
+}
+.nh-scan-sheet b[data-c='bl'] {
+  bottom: -6px;
+  left: -6px;
+}
+.nh-scan-arrow {
+  position: absolute;
+  top: 54%;
+  inset-inline-start: 47%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+}
+/* The result: the same page, straight, white, sharp. */
+.nh-scan-page {
+  position: absolute;
+  top: 50px;
+  bottom: -34px;
+  inset-inline-end: 10%;
+  width: 34%;
+  max-width: 250px;
+  padding: 22px 20px 0;
+  overflow: hidden;
+  border-radius: 8px 8px 0 0;
+  background-color: #ffffff;
+  box-shadow:
+    0 24px 48px rgb(0 0 0 / 0.42),
+    0 2px 6px rgb(0 0 0 / 0.22);
+}
+.nh-scan-page .nh-ln {
+  background-color: rgb(27 28 26 / 0.2);
+}
+.nh-scan-page .nh-ln-title {
+  background-color: rgb(27 28 26 / 0.46);
+}
+/* The photo's yellow light on the page and, on its upper edge, the scanner's light bar: it slides down and
+   off the page. At rest it is gone. */
+.nh-scan-wipe {
+  position: absolute;
+  inset: 0;
+  border-top: 3px solid #ffffff;
+  background: linear-gradient(118deg, rgb(232 208 150 / 0.62), rgb(128 104 66 / 0.56));
+  box-shadow:
+    0 -1px 0 0 #ff6a5c,
+    0 -6px 16px 2px rgb(255 106 92 / 0.6);
+  transform: translateY(104%);
+}
+.nh-scan-tag {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background-color: #c9201d;
+  color: #ffffff;
+  font: 700 10px/14px var(--font-heading);
+  letter-spacing: 0.06em;
+}
+/* The demo, about three seconds, played by CatalogFilter (`data-play`): corners found, the page lifts out
+   of the photo, the light bar cleans it, the PDF mark lands. Transform and opacity only. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .nh-flagship-scan[data-play] .nh-scan-sheet b {
+    animation: nh-scan-pop 420ms var(--ease-emphasized) 260ms both;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-sheet b[data-c='tr'] {
+    animation-delay: 380ms;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-sheet b[data-c='br'] {
+    animation-delay: 500ms;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-sheet b[data-c='bl'] {
+    animation-delay: 620ms;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-arrow {
+    animation: nh-scan-pop 420ms var(--ease-emphasized) 980ms both;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-page {
+    animation: nh-scan-lift 780ms var(--ease-emphasized) 1080ms both;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-wipe {
+    animation: nh-scan-wipe 1200ms cubic-bezier(0.45, 0, 0.3, 1) 1780ms both;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-tag {
+    animation: nh-scan-pop 440ms var(--ease-emphasized) 2960ms both;
+  }
+}
+@keyframes nh-scan-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes nh-scan-lift {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-62% * var(--dir))) translateY(10%) scale(0.6)
+      rotate(calc(-11deg * var(--dir)));
+  }
+}
+@keyframes nh-scan-wipe {
+  from {
+    transform: translateY(0);
+  }
+}
+@media (max-width: 800px) {
+  .nh-scan-shot {
+    top: 58%;
+    inset-inline-start: 7%;
+    height: 56%;
+  }
+  .nh-scan-arrow {
+    top: 58%;
+  }
+  .nh-scan-page {
+    top: 52px;
+    inset-inline-end: 8%;
+    width: 36%;
+    padding: 16px 14px 0;
+  }
+  .nh-scan-page .nh-ln {
+    height: 5px;
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 480px) {
+  .nh-scan-shot {
+    inset-inline-start: 5%;
+  }
+  .nh-scan-arrow {
+    inset-inline-start: 45%;
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+  }
+  .nh-scan-page {
+    top: 56px;
+    inset-inline-end: 6%;
+    width: 38%;
+  }
+  .nh-scan-page :is(.nh-ln-a, .nh-ln-b) {
+    display: block;
   }
 }
 
@@ -986,9 +1222,9 @@
   :root[dir='rtl'] .nh-stage {
     clip-path: polygon(0 0, calc(100% - 56px) 0, 100% 100%, 0 100%);
   }
-  /* The scanner pairs with the fourth Convert card instead of taking a row alone. */
-  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] {
-    grid-column: span 4;
+  /* Popular view: the four Convert cards sit two by two above the scanner's card. */
+  .nh-catalog[data-home-filter='featured'] [data-catalog-group='convert'] .nh-tool-card:not(.nh-flagship) {
+    grid-column: span 3;
   }
 }
 @media (max-width: 800px) {
@@ -997,7 +1233,9 @@
     gap: 12px;
   }
   .nh-tool-card,
-  .nh-catalog[data-home-filter='featured'] [data-catalog-group='edit'] .nh-tool-card:not(.nh-flagship) {
+  .nh-catalog[data-home-filter='featured']
+    :is([data-catalog-group='edit'], [data-catalog-group='convert'])
+    .nh-tool-card:not(.nh-flagship) {
     grid-column: auto;
   }
   /* The flagship becomes a full-width card: words first, the picture below them. */
@@ -1027,9 +1265,6 @@
     top: 46px;
     inset-inline-start: 9%;
     width: 60%;
-  }
-  .nh-catalog[data-home-filter='featured'] .nh-tool-card[data-slug='scan-to-pdf'] {
-    grid-column: 1 / -1;
   }
 }
 @media (max-width: 480px) {

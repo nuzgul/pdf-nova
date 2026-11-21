@@ -47,7 +47,7 @@ export default function EditorEntry(props: WorkspaceProps) {
           variant="hero"
           accept={props.accept}
           multiple={false}
-          label={m.ui.quickStart.choosePdf}
+          label={/image/.test(props.accept) ? m.ui.quickStart.choosePdfOrImage : m.ui.quickStart.choosePdf}
           onFiles={(files) => {
             if (!files?.length) return;
             handOffFiles(props.slug, Array.from(files));

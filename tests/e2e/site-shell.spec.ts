@@ -53,7 +53,7 @@ test('tools directory: the top bar search filters the cards; the stat and the pl
   );
 });
 
-test('workspace shell: named icon rail with a tooltip, floating blurred top bar, the toggle hides the rail', async ({
+test('workspace shell: named icon rail with a tooltip, floating blurred top bar, the toggle widens the rail', async ({
   page,
 }) => {
   await page.goto('/dashboard');
@@ -81,11 +81,68 @@ test('workspace shell: named icon rail with a tooltip, floating blurred top bar,
   await page.evaluate(() => window.scrollTo(0, 400));
   expect(Math.round((await bar.boundingBox())!.y)).toBe(8);
 
-  await tools.click();
-  await expect(page).toHaveURL(/\/tools$/);
-  await page.getByRole('button', { name: 'Hide sidebar', exact: true }).click();
-  await expect(rail).toBeHidden();
+  // The toggle widens the rail (icons with their titles) and the page makes room; the choice follows the
+  // visitor to the next ordinary page, and no tooltip doubles a title that is written out.
+  await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
+  const width = () => rail.boundingBox().then((b) => Math.round(b!.width));
+  await expect.poll(width).toBe(248);
+  await expect
+    .poll(() => tools.locator('.rail-label').evaluate((e) => getComputedStyle(e).opacity))
+    .toBe('1');
+  await expect
+    .poll(() => page.locator('.app-content').evaluate((e) => getComputedStyle(e).paddingLeft))
+    .toBe('272px');
+  await tools.hover();
+  await expect(tip).toHaveAttribute('data-show', 'false');
+  await page.goto('/pricing');
+  await expect.poll(width).toBe(248);
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+  await expect.poll(width).toBe(76);
   await expect(bar.getByRole('link', { name: 'PDF NOVA home', exact: true })).toBeVisible();
+});
+
+test('tools directory: the rail opens once on its own, over the page, then closes and the toggle pulses', async ({
+  page,
+}) => {
+  await page.goto('/tools');
+  const rail = page.getByRole('complementary', { name: 'Workspace', exact: true });
+  const toggle = page.getByRole('button', { name: 'Expand sidebar', exact: true });
+  const width = () => rail.boundingBox().then((b) => Math.round(b!.width));
+  const headingX = () =>
+    page
+      .getByRole('heading', { level: 1 })
+      .boundingBox()
+      .then((b) => Math.round(b!.x));
+  const before = await headingX();
+  // It shows what the toggle does without being the toggle: not "expanded", and the page does not move.
+  await expect.poll(width, { timeout: 4000 }).toBe(248);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(await headingX()).toBe(before);
+  await expect.poll(width, { timeout: 6000 }).toBe(76);
+  await expect(toggle).toHaveClass(/sidebar-toggle-hint/);
+  // Once the visitor has used the toggle, the demonstration is not repeated.
+  await toggle.click();
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+  await page.reload();
+  await page.waitForTimeout(1800);
+  expect(await width()).toBe(76);
+});
+
+test('plan filter: one fill slides to the chosen segment', async ({ page }) => {
+  await page.goto('/tools');
+  const plans = page.getByRole('main').getByRole('group', { name: 'Filter by plan' });
+  const thumb = plans.locator('.seg-thumb');
+  const box = (name: RegExp) => plans.getByRole('button', { name }).boundingBox();
+  const sameBox = async (name: RegExp) => {
+    const [t, b] = [(await thumb.boundingBox())!, (await box(name))!];
+    return Math.abs(t.x - b.x) < 1.5 && Math.abs(t.width - b.width) < 1.5;
+  };
+  await expect.poll(() => sameBox(/^All/)).toBe(true);
+  await plans.getByRole('button', { name: /^Free/ }).click();
+  // It travels (a transition on its transform), then rests exactly under the new segment.
+  expect(await thumb.evaluate((e) => getComputedStyle(e).transitionProperty)).toContain('transform');
+  await expect.poll(() => sameBox(/^Free/)).toBe(true);
+  await expect(plans.getByRole('button', { name: /^Free/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('every tool shows the drawn add-file illustration, and it reacts to a dragged file', async ({
@@ -102,6 +159,42 @@ test('every tool shows the drawn add-file illustration, and it reacts to a dragg
     dataTransfer: await page.evaluateHandle(() => new DataTransfer()),
   });
   await expect(zone).toHaveAttribute('data-drag', 'true');
+});
+
+test('home: a second, mirrored flagship card for Scan to PDF, and the plans with the call to action', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const scan = page.locator('.nh-flagship-scan');
+  await expect(
+    scan.getByRole('link', { name: 'Scan a document – Scan to PDF', exact: true }),
+  ).toHaveAttribute('href', '/scan-to-pdf');
+  // Mirrored: its picture comes first, the words after it (the editor's card is the other way round).
+  const [stage, copy] = [
+    (await scan.locator('.nh-stage').boundingBox())!,
+    (await scan.locator('.nh-flagship-copy').boundingBox())!,
+  ];
+  expect(stage.x).toBeLessThan(copy.x);
+  const edit = page.locator('.nh-flagship:not(.nh-flagship-scan)');
+  expect((await edit.locator('.nh-stage').boundingBox())!.x).toBeGreaterThan(
+    (await edit.locator('.nh-flagship-copy').boundingBox())!.x,
+  );
+  // Its demo plays when the card is in view and ends on the finished picture.
+  await scan.scrollIntoViewIfNeeded();
+  await expect(scan).toHaveAttribute('data-play', '');
+  await expect
+    .poll(() => scan.locator('.nh-scan-tag').evaluate((e) => getComputedStyle(e).opacity), { timeout: 8000 })
+    .toBe('1');
+
+  const pricing = page.locator('#pricing');
+  await expect(pricing.getByRole('heading', { level: 3 })).toHaveCount(2);
+  await expect(pricing.locator('.pr-card-pro .pr-price')).toContainText('$2.99');
+  await expect(pricing.locator('.pr-card:not(.pr-card-pro) .pr-price')).toContainText('$0');
+  await expect(pricing.getByRole('link', { name: 'Use Free Tools Now' })).toHaveAttribute('href', '/tools');
+  await expect(pricing.getByRole('link', { name: /Get Started with PDF NOVA/ })).toHaveAttribute(
+    'href',
+    '/tools',
+  );
 });
 
 test('home catalog: every category tab wears the number of tools it shows', async ({ page }) => {

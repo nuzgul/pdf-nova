@@ -101,6 +101,36 @@ Rendered and looked at (production build, reduced motion, console errors collect
   directory, every one of the 49 tool pages (the drop zone is one shared component; 4 tools are in the test).
 - The tooltip of the rail on a touch laptop.
 
+## Round 4 (2026-11-21, same branch, still local only)
+
+Owner's seven points after looking at the local build (full text: `docs/history/owner-requests.md`). Pictures:
+`docs/ui-premium/round-4/`.
+
+| Request                                                              | Result                                                                                                                                                                                                                                                                                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A second card like the editor's, reversed, for Scan to PDF, animated | `.nh-flagship-scan` in the Convert group: picture first, words after, on the same red stage. The picture is a phone photo of a page at an angle and the clean page made of it; in view (and on hover) the corners are found, the page lifts out of the photo and a light bar wipes the yellow light off it (about 3 s).         |
+| "Choose a PDF or image" in the editors                               | Real, not a label: `pdf-editor` and `edit-pdf` accept JPG, PNG and WebP. A picture becomes a one-page PDF of its own shape with A4's long side (`lib/files/image-as-pdf.ts`, existing `imagesToPdf` worker task) and opens like any PDF; every way in is covered (picker, drop, hand-off) because it is done in `useWorkFiles`. |
+| Pricing cards and call to action look generic                        | `features/home/PricingSnapshot.tsx` + `pricing.css`: each plan is a card with a header band (name, the price as the one loud element) over its list; the Pro band and the call to action use the stage (deep red to obsidian, dot grid, the compass on the call to action) instead of flat red.                                 |
+| Console error (script tag)                                           | `components/InlineScript.tsx`, from Next's own guide: the theme script is typed as plain text when React creates the tag on the client, which React treats as data and does not warn about. Same script, same timing on a page load.                                                                                            |
+| Sidebar always shown; expands with titles; shows itself on Tools     | See "Rail" in DESIGN_SYSTEM.md. Tool pages no longer hide it. On `/tools` it opens over the page for about two seconds and closes, then the toggle pulses; the page itself does not move (measured: the heading's x is unchanged).                                                                                              |
+| Tutorial video centred and bigger                                    | `ToolVideo`: centred, up to 1024 px (was 768 px, left-aligned), larger play button.                                                                                                                                                                                                                                             |
+| "Why 10 coming soon? AI uses Groq"                                   | Nothing is broken. The live site has the Groq key and the converter and reports **49 Available** (`/api/health`: `conversion: true, ai: true`; 0 "Soon" badges on `/tools`). This PC has no `.env` file, so the local preview has no provider and says so. After a deploy the tile reads "49 tools · 49 available now".         |
+| Plan filter with a premium feel                                      | `components/ui/SegmentedPills.tsx`: one fill slides to the chosen segment with a slight spring, the pressed segment sinks first, the count badges change colour and scale.                                                                                                                                                      |
+
+Decisions worth knowing:
+
+- **Sidebar toggle now means expand / collapse** (labels changed in the six languages); AGENTS.md's
+  "session-persistent sidebar toggle" still holds, and a tool page still starts narrow so the document keeps the
+  width (the rail takes 100 px there, 272 px if expanded on that page).
+- **The demonstration on `/tools` repeats on each visit until the toggle is used once in the session**, then stops.
+- **An image opened in the editor is a scanned page**: its text is pixels. The editor's existing scanned-page
+  tools apply; nothing new is claimed about recognising text.
+- **Free plan price** is shown as `$0` with "/ month", built from `PLANS.free.monthlyPrice` like the Pro price.
+- **The old wide "scanner" card of the Popular view is gone** (replaced by the flagship); the four Convert cards
+  sit in one row above it (two by two on a tablet).
+
+Checks for this round are in the top entry of `docs/HANDOFF.md`.
+
 ## See it
 
 `npm run build`, then `node node_modules/next/dist/bin/next start -p 3210` in this worktree (launch config

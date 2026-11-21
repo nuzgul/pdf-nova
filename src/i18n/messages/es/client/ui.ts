@@ -66,9 +66,9 @@ const ui: DeepPartial<Messages['client']['ui']> = {
   },
   sidebar: {
     // Show sidebar
-    show: 'Mostrar la barra lateral',
+    show: 'Expandir la barra lateral',
     // Hide sidebar
-    hide: 'Ocultar la barra lateral',
+    hide: 'Contraer la barra lateral',
   },
   theme: {
     // Switch light or dark theme
@@ -109,6 +109,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     chooseLocalFile: 'Elegir archivo local',
     // Choose a PDF
     choosePdf: 'Elegir un PDF',
+    choosePdfOrImage: 'Elegir un PDF o una imagen',
     // Explore all {count} tools
     exploreAll: 'Explorar las {count} herramientas',
     // or drop files here (max {max} MB)

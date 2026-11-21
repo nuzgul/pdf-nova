@@ -47,8 +47,8 @@ const ui: DeepPartial<Messages['client']['ui']> = {
   },
 
   sidebar: {
-    show: 'Afficher la barre latérale',
-    hide: 'Masquer la barre latérale',
+    show: 'Développer la barre latérale',
+    hide: 'Réduire la barre latérale',
   },
 
   theme: {
@@ -77,6 +77,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     tooLarge: 'Les fichiers de plus de {max} Mo ne sont pas pris en charge dans le navigateur.',
     chooseLocalFile: 'Choisir un fichier local',
     choosePdf: 'Choisir un PDF',
+    choosePdfOrImage: 'Choisir un PDF ou une image',
     exploreAll: 'Explorer les {count} outils',
     dropHint: 'ou déposez des fichiers ici ({max} Mo max.)',
     filesSelected: '{count} fichiers sélectionnés',

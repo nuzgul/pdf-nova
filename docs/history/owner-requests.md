@@ -2673,3 +2673,26 @@ Branch `claude/inspiring-galileo-9g9wm8`, commit `ecdbe2e`. State: top of docs/H
 
 Done locally on branch `claude/home-premium-redesign-4645`, not deployed. Notes: docs/ui-premium/site-v3/README.md;
 state and what to do on "deploy": top of docs/HANDOFF.md.
+
+## 2026-11-21 — Round 4: scan card, pricing, sidebar that expands, editor opens images
+
+> (Six screenshots of the local build:)
+> "* i like this section in first screenshot which add another one like but reverse componant for scan to pdf and
+>   add like animated demo simple from photo fo image not doc like to edit and transform it as its been scanned
+>   with sccanner and keep same background gradiant red of screenshot, i wanna focus about edit pdf and edit
+>   sccanned image or doc , and turn image so pdf scanned which will make as doc been scanned with scanner, also
+>   in edit text or pdf editor instead of Choose a PDF make Choose a PDF or image
+> * second screenshot, redesign it , kinda look out of and boring red color for cta and price card so generic
+> * fix the erreur in third screenshot
+> * forth screenshot, always display the sidebar , but when go page tools & feautures, will do smooth animation
+>   modern, that will display the sidebar expanded (icons + titles ) like second icons and right to it PDF tools ,
+>   so when load page animation will play expand to display all sidebar and show user this sidebar can be expand
+>   then shrink to what is now , only icons , and the menu toggle next to logo will shrink or expand the sidebar
+> * the video tuto make it center and kinda bigger
+> * fifth screenshot , why says 10 coming soon , should evrything already been fixed and done , and AI tools use
+>   groq api
+> * six screenshot , when click from free to all to pro , no fancy animation smooth , make it look like its
+>   expensive with smooth lil animation and press , like make it prenuim UI"
+
+Done locally on branch `claude/home-premium-redesign-4645`, not deployed (the standing "dont deply anything yet").
+Notes: docs/ui-premium/site-v3/README.md "Round 4"; state: top of docs/HANDOFF.md.

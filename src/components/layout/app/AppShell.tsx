@@ -22,9 +22,9 @@ import { ToolFinder } from './ToolFinder';
 
 /**
  * Workspace shell shared by the app screens (All Tools, Pricing, Dashboard, tool studios), in the admin
- * dashboard's structure: a floating blurred top bar carrying the logo and the search field, and a dark icon
- * rail beside it that hides on tool pages (SidebarControls). Below `lg` the rail becomes a drawer with named
- * links. Logical (start/end) positioning, so it mirrors in right-to-left locales.
+ * dashboard's structure: a floating blurred top bar carrying the logo and the search field, and a dark rail
+ * beside it that is always shown: icons, or icons with titles once expanded (SidebarControls). Below `lg`
+ * the rail becomes a drawer with named links. Logical (start/end) positioning, so it mirrors in right-to-left locales.
  *
  * Stitch status widgets that would show fake state (cloud sync, storage quota,
  * notifications) are replaced by the real local-processing status until
@@ -49,8 +49,8 @@ export async function AppShell({ children }: { children: ReactNode }) {
     <SidebarLayout toolPaths={TOOLS.map((t) => `/${t.slug}`)}>
       {/* Faint drafted compass behind the workspace, as on the homepage. */}
       <Geometry className="pointer-events-none fixed -end-64 -top-48 -z-10 hidden h-[820px] w-[820px] text-primary-container opacity-[0.16] md:block" />
-      {/* Icon rail beside the top bar. Only its middle scrolls: the "open a file" button stays at the top and
-          the account links at the bottom. Phones and tablets get the same links, with their names, in the drawer. */}
+      {/* Rail beside the top bar. Only its middle scrolls: the "open a file" button stays at the top and the
+          account links at the bottom. Phones and tablets get the same links, with their names, in the drawer. */}
       <Rail
         id="workspace-sidebar"
         label={m.nav.sections.workspace}
@@ -119,7 +119,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="flex min-h-screen flex-col pt-16 lg:ps-[100px]">
+      <div className="app-content flex min-h-screen flex-col pt-16">
         <main id="main" className="flex-1">
           {children}
         </main>

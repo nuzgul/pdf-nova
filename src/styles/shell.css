@@ -95,13 +95,30 @@
     border-radius: 999px;
     box-shadow: var(--shadow-card);
   }
-  /* Beside the rail while it is shown (workspace pages). */
+  /* Beside the rail (workspace pages): the bar and the page follow it when it is expanded for good. */
   .workspace-shell .app-topbar {
     inset-inline-start: 100px;
-    transition: inset-inline-start 280ms var(--ease-standard);
+    transition: inset-inline-start 420ms var(--ease-emphasized);
   }
-  .workspace-shell[data-sidebar-collapsed='true'] .app-topbar {
-    inset-inline-start: 12px;
+  /* Expanded: the React state, or (before hydration) the session's choice set on <html> by the pre-paint
+     script of the root layout, on the pages that follow that choice. */
+  :is(
+      .workspace-shell[data-sidebar-expanded='true'],
+      :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+    )
+    .app-topbar {
+    inset-inline-start: 272px;
+  }
+  .app-content {
+    padding-inline-start: 100px;
+    transition: padding-inline-start 420ms var(--ease-emphasized);
+  }
+  :is(
+      .workspace-shell[data-sidebar-expanded='true'],
+      :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+    )
+    .app-content {
+    padding-inline-start: 272px;
   }
 }
 /* Marketing pages: the bar keeps the page's own column (1280px), so the logo lines up with the content. */
@@ -123,7 +140,9 @@
   }
 }
 
-/* ---- Icon rail (workspace pages, desktop) ---- */
+/* ---- Rail (workspace pages, desktop) ---- */
+/* Narrow: icons. Expanded (the toggle next to the logo): icons with their titles. On the tools directory it
+   opens once on its own, over the page, and closes again (`data-sidebar-peek`, SidebarControls). */
 .app-rail {
   position: fixed;
   inset-block: 8px 12px;
@@ -132,7 +151,6 @@
   display: none;
   width: 76px;
   flex-direction: column;
-  align-items: center;
   gap: 6px;
   padding-block: 14px;
   border-radius: 30px;
@@ -141,6 +159,11 @@
   box-shadow:
     0 2px 4px rgb(29 21 19 / 0.12),
     0 18px 40px -12px rgb(29 21 19 / 0.4);
+  /* Leaving the peek, it drops back under the top bar only once it is narrow again. */
+  transition:
+    width 420ms var(--ease-emphasized),
+    box-shadow 300ms ease,
+    z-index 0s 420ms;
 }
 :root[data-theme='dark'] .app-rail {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
@@ -150,16 +173,32 @@
     display: flex;
   }
 }
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .app-rail {
+  width: 248px;
+}
+.workspace-shell[data-sidebar-peek] .app-rail {
+  z-index: 45;
+  box-shadow:
+    0 2px 4px rgb(29 21 19 / 0.16),
+    0 30px 70px -14px rgb(29 21 19 / 0.6);
+  transition:
+    width 420ms var(--ease-emphasized),
+    box-shadow 300ms ease,
+    z-index 0s;
+}
 .app-rail-scroll {
   display: flex;
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  align-items: center;
   gap: 4px;
-  width: 100%;
   padding-block: 4px;
-  overflow-y: auto;
+  overflow: hidden auto;
   scrollbar-width: none;
 }
 .app-rail-scroll::-webkit-scrollbar {
@@ -168,32 +207,60 @@
 .rail-group {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 4px;
 }
 .rail-sep {
-  width: 28px;
   height: 1px;
   flex-shrink: 0;
-  margin-block: 6px;
+  margin: 6px 24px;
   background-color: rgb(255 255 255 / 0.16);
 }
+/* The icon keeps its place when the rail opens: the link grows from a 44px disc into a row. */
 .rail-link {
   position: relative;
-  display: grid;
-  width: 44px;
+  display: flex;
   height: 44px;
   flex-shrink: 0;
-  place-items: center;
+  align-items: center;
+  margin-inline: 16px;
   border-radius: 999px;
   color: rgb(255 255 255 / 0.74);
+  white-space: nowrap;
   transition:
     background-color 150ms ease,
     color 150ms ease,
     transform 120ms ease-out;
 }
+.rail-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+}
+/* Always in the page (the control's name); clipped to nothing while the rail is narrow. */
+.rail-label {
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  font: 500 14px/20px var(--font-display);
+  text-align: start;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-label {
+  padding-inline-end: 16px;
+  opacity: 1;
+  transition: opacity 280ms ease 140ms;
+}
 .rail-link:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
 }
 .rail-link:focus-visible {
   outline: 2px solid #ffffff;
@@ -202,6 +269,9 @@
 .rail-link[aria-current='page'] {
   background-color: #ffffff;
   color: var(--rail-ink);
+}
+.rail-link[aria-current='page'] .rail-label {
+  font-weight: 600;
 }
 .rail-dot {
   display: none;
@@ -219,7 +289,7 @@
 }
 .rail-badge {
   position: absolute;
-  inset-inline-end: -5px;
+  inset-inline-start: 26px;
   top: -3px;
   padding: 1px 4px;
   border-radius: 999px;
@@ -237,6 +307,9 @@
     0 1px 2px rgb(110 10 18 / 0.4),
     0 6px 16px -4px rgb(201 32 29 / 0.55),
     inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+.rail-cta .rail-label {
+  font-weight: 600;
 }
 @media (hover: hover) and (pointer: fine) {
   .rail-link:hover:not([aria-current='page'], .rail-cta) {
@@ -277,9 +350,12 @@
   transform: translateY(-50%);
 }
 
-/* ---- Segmented control (directory filter bar) ---- */
-/* One row always: on a narrow phone with long labels it scrolls sideways instead of wrapping into a blob. */
+/* ---- Segmented control (SegmentedPills) ---- */
+/* One fill slides to the chosen segment and settles with a slight spring; the pressed segment sinks first.
+   One row always: on a narrow phone with long labels it scrolls sideways instead of wrapping. */
 .seg {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   max-width: 100%;
   gap: 2px;
@@ -294,10 +370,35 @@
 .seg::-webkit-scrollbar {
   display: none;
 }
+.seg-thumb {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  z-index: 0;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d2302a 0%, #b3120f 100%);
+  box-shadow:
+    0 1px 2px rgb(110 10 18 / 0.3),
+    0 4px 12px -2px rgb(163 0 10 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
+  opacity: 0;
+}
+.seg[data-ready] .seg-thumb {
+  opacity: 1;
+}
+/* Its width is animated too: it is absolutely positioned, so nothing else is laid out again. */
+.seg[data-slide] .seg-thumb {
+  transition:
+    transform 460ms cubic-bezier(0.3, 1.28, 0.5, 1),
+    width 460ms cubic-bezier(0.3, 1.28, 0.5, 1);
+}
 .seg-btn {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
-  flex-shrink: 0;
   height: 36px;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   padding-inline: 14px 8px;
@@ -306,13 +407,15 @@
   font: 500 13px/1 var(--font-display);
   white-space: nowrap;
   transition:
+    color 220ms ease,
     background-color 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms ease,
-    transform 120ms ease-out;
+    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
+/* Press: down fast, back with one small overshoot (the transition above). */
 .seg-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.94);
+  transition-duration: 220ms, 180ms, 90ms;
+  transition-timing-function: ease, ease, ease-out;
 }
 .seg-icon {
   width: 36px;
@@ -331,20 +434,21 @@
   font: 600 11px/1 var(--font-display);
   font-variant-numeric: tabular-nums;
   transition:
-    background-color 180ms ease,
-    color 180ms ease;
+    background-color 240ms ease,
+    color 240ms ease,
+    transform 360ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 .seg-btn[aria-pressed='true'] {
-  background: linear-gradient(135deg, #d2302a 0%, #b3120f 100%);
   color: #ffffff;
-  box-shadow:
-    0 1px 2px rgb(110 10 18 / 0.3),
-    0 4px 12px -2px rgb(163 0 10 / 0.34),
-    inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+/* Until the segments are measured in the browser the chosen one carries the fill itself. */
+.seg:not([data-ready]) .seg-btn[aria-pressed='true'] {
+  background: linear-gradient(135deg, #d2302a 0%, #b3120f 100%);
 }
 .seg-btn[aria-pressed='true'] .seg-count {
   background-color: #ffffff;
   color: #a3000a;
+  transform: scale(1.08);
 }
 /* On the red fill a red ring cannot be seen. */
 .seg-btn[aria-pressed='true']:focus-visible {

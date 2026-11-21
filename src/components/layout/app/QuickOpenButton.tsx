@@ -41,8 +41,14 @@ export function QuickOpenButton({
           className,
         )}
       >
-        <SvgIcon d={rail ? ic_add : ic_add_circle} size={rail ? 22 : 18} />
-        <span className={rail ? 'sr-only' : undefined}>{t.newUpload}</span>
+        {rail ? (
+          <span className="rail-icon">
+            <SvgIcon d={ic_add} size={22} />
+          </span>
+        ) : (
+          <SvgIcon d={ic_add_circle} size={18} />
+        )}
+        <span className={rail ? 'rail-label' : undefined}>{t.newUpload}</span>
       </button>
       <dialog
         ref={ref}

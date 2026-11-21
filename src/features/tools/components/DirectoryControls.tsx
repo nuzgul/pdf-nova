@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ic_grid_view, ic_view_agenda } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { SegmentedPills } from '@/components/ui/SegmentedPills';
 import { useI18n } from '@/i18n/client';
 import { useDirectoryQuery } from '../directory-query';
 import { loadToolIndex } from '../tool-index-client';
@@ -78,51 +79,30 @@ export function DirectoryControls({
     if (empty) empty.hidden = anyVisible || view === 'list';
   }, [targetId, query, tier, view, terms]);
 
-  const tiers: { id: Tier; label: string; count: number }[] = [
-    { id: 'all', label: t.filterAll, count: counts.all },
-    { id: 'free', label: t.filterFree, count: counts.free },
-    { id: 'pro', label: t.filterPro, count: counts.pro },
-  ];
-
   return (
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
       {view === 'list' &&
         listContainer &&
         createPortal(<ToolListView query={query} tier={tier} categories={categories} />, listContainer)}
-      <div role="group" aria-label={t.filterLabel} className="seg">
-        {tiers.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={tier === item.id}
-            onClick={() => setTier(item.id)}
-            className="seg-btn"
-          >
-            {item.label}
-            <span className="seg-count">{item.count}</span>
-          </button>
-        ))}
-      </div>
-      <div role="group" aria-label={t.layoutLabel} className="seg">
-        {(
-          [
-            { id: 'grid', label: t.gridView, d: ic_grid_view },
-            { id: 'list', label: t.listView, d: ic_view_agenda },
-          ] as const
-        ).map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            aria-pressed={view === v.id}
-            aria-label={v.label}
-            title={v.label}
-            onClick={() => setView(v.id)}
-            className="seg-btn seg-icon"
-          >
-            <SvgIcon d={v.d} size={20} />
-          </button>
-        ))}
-      </div>
+      <SegmentedPills
+        label={t.filterLabel}
+        value={tier}
+        onChange={setTier}
+        options={[
+          { id: 'all', label: t.filterAll, count: counts.all },
+          { id: 'free', label: t.filterFree, count: counts.free },
+          { id: 'pro', label: t.filterPro, count: counts.pro },
+        ]}
+      />
+      <SegmentedPills
+        label={t.layoutLabel}
+        value={view}
+        onChange={setView}
+        options={[
+          { id: 'grid', name: t.gridView, icon: <SvgIcon d={ic_grid_view} size={20} /> },
+          { id: 'list', name: t.listView, icon: <SvgIcon d={ic_view_agenda} size={20} /> },
+        ]}
+      />
     </div>
   );
 }

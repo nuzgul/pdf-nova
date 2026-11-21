@@ -1,0 +1,360 @@
+/*
+ * Home page pricing (PricingSnapshot): two plan cards and the closing call to action.
+ * Each card has a header band carrying the name and the price (the one loud element) above its list. The Pro
+ * band and the call to action wear the catalog's "stage": the brand's deep red running to obsidian, with a
+ * dot grid, the same in both themes. The Free card stays paper. Selectors start at `.nova-home` where they
+ * must win over the home page's own heading and link rules.
+ */
+.pr {
+  --pr-stage:
+    radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    radial-gradient(110% 90% at 100% 0%, rgb(214 48 42 / 0.62), transparent 58%),
+    linear-gradient(150deg, #7c0c15 0%, #45121a 46%, #1d181b 100%);
+  padding: 88px 0 96px;
+}
+.pr-wrap {
+  display: flex;
+  width: min(1080px, calc(100% - 80px));
+  flex-direction: column;
+  gap: 44px;
+  margin-inline: auto;
+}
+.pr-head {
+  max-width: 660px;
+  margin-inline: auto;
+  text-align: center;
+}
+.nova-home .pr-head p {
+  margin-top: 10px;
+  color: var(--color-on-surface-variant);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ---- Plans ---- */
+.pr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+.pr-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-outline-variant) 70%, transparent);
+  border-radius: 22px;
+  background-color: var(--color-surface-container-lowest);
+  box-shadow:
+    0 1px 2px rgb(64 22 16 / 0.06),
+    0 14px 34px -14px rgb(64 22 16 / 0.2);
+  transition:
+    transform 320ms var(--ease-emphasized),
+    box-shadow 320ms ease;
+}
+.pr-card-pro {
+  border-color: color-mix(in srgb, var(--color-primary-container) 42%, transparent);
+  box-shadow:
+    0 1px 2px rgb(110 10 18 / 0.1),
+    0 22px 48px -16px rgb(163 0 10 / 0.34);
+}
+.pr-band {
+  position: relative;
+  padding: 26px 28px 24px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-outline-variant) 55%, transparent);
+  background-color: color-mix(in srgb, var(--color-surface-container-low) 80%, transparent);
+}
+.pr-card-pro .pr-band {
+  border-bottom: 0;
+  background: var(--pr-stage);
+  color: #ffffff;
+}
+.nova-home .pr-band h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+.nova-home .pr-card-pro .pr-band h3 {
+  color: rgb(255 255 255 / 0.86);
+}
+/* The price: the loudest thing on the card. */
+.nova-home .pr-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 10px;
+  font-family: var(--font-heading), sans-serif;
+}
+.pr-price span {
+  font-size: clamp(40px, 4.4vw, 52px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  /* Prices are written the same way in every language of the site. */
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.pr-price small {
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  font-weight: 500;
+}
+.pr-card-pro .pr-price small {
+  color: rgb(255 255 255 / 0.78);
+}
+.nova-home .pr-tagline {
+  max-width: 46ch;
+  margin-top: 12px;
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.nova-home .pr-card-pro .pr-tagline {
+  color: rgb(255 255 255 / 0.84);
+}
+.pr-ribbon {
+  position: absolute;
+  top: 22px;
+  inset-inline-end: 22px;
+  padding: 5px 11px;
+  border: 1px solid rgb(255 255 255 / 0.26);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+  font: 600 11px/16px var(--font-heading);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pr-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 24px 28px 8px;
+  list-style: none;
+  color: var(--color-on-surface);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pr-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pr-tick {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-primary-container) 12%, transparent);
+  color: var(--color-primary);
+}
+.pr-list li[data-off] {
+  color: var(--color-on-surface-variant);
+}
+.pr-list li[data-off] .pr-tick {
+  background-color: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
+  color: var(--color-on-surface-variant);
+}
+.nova-home .pr-btn {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 28px 28px;
+  padding: 0 20px;
+  border: 1px solid color-mix(in srgb, var(--color-on-surface) 22%, transparent);
+  border-radius: 14px;
+  color: var(--color-on-surface);
+  font: 600 15px/1 var(--font-heading);
+  text-decoration: none;
+  transition:
+    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    filter 180ms ease;
+}
+.pr-btn svg,
+.pr-cta-btn svg {
+  transition: transform 240ms var(--ease-emphasized);
+}
+.nova-home .pr-btn-pro {
+  border-color: transparent;
+  background: linear-gradient(135deg, #d2302a 0%, #b3120f 100%);
+  color: #ffffff;
+  box-shadow:
+    0 1px 2px rgb(110 10 18 / 0.3),
+    0 8px 20px -6px rgb(163 0 10 / 0.42),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+/* Buttons, not text links: the home page's link underline does not apply. */
+.nova-home :is(.pr-btn, .pr-cta-btn):hover {
+  text-decoration: none;
+}
+/* Press: down fast, back with one small overshoot (the transition above). */
+.nova-home :is(.pr-btn, .pr-cta-btn):active {
+  transform: scale(0.97);
+  transition-duration: 90ms;
+  transition-timing-function: ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pr-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 2px 4px rgb(64 22 16 / 0.07),
+      0 22px 44px -16px rgb(64 22 16 / 0.26);
+  }
+  .pr-card-pro:hover {
+    box-shadow:
+      0 2px 4px rgb(110 10 18 / 0.12),
+      0 30px 60px -18px rgb(163 0 10 / 0.42);
+  }
+  .nova-home .pr-btn:hover {
+    border-color: color-mix(in srgb, var(--color-on-surface) 40%, transparent);
+    background-color: color-mix(in srgb, var(--color-on-surface) 5%, transparent);
+  }
+  .nova-home .pr-btn-pro:hover {
+    border-color: transparent;
+    background: linear-gradient(135deg, #d2302a 0%, #b3120f 100%);
+    filter: brightness(1.08);
+  }
+  :is(.pr-btn, .pr-cta-btn):hover svg {
+    transform: translateX(3px);
+  }
+  /* The arrow is already mirrored (the `scale` property); only its nudge changes side. */
+  :root[dir='rtl'] :is(.pr-btn, .pr-cta-btn):hover svg {
+    transform: translateX(-3px);
+  }
+}
+
+/* ---- Closing call to action: the stage, with the compass drawn on it ---- */
+.pr-cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  overflow: hidden;
+  padding: 44px 48px;
+  border-radius: 26px;
+  background: var(--pr-stage);
+  color: #ffffff;
+  box-shadow:
+    0 2px 4px rgb(29 21 19 / 0.14),
+    0 30px 60px -22px rgb(124 12 21 / 0.55);
+}
+.pr-cta-compass {
+  position: absolute;
+  inset-inline-end: -150px;
+  top: 50%;
+  width: 520px;
+  height: 520px;
+  margin-top: -260px;
+  color: #ffffff;
+  opacity: 0.14;
+  pointer-events: none;
+}
+.pr-cta-copy {
+  position: relative;
+  max-width: 560px;
+}
+.nova-home .pr-cta h2 {
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.nova-home .pr-cta p {
+  margin-top: 10px;
+  color: rgb(255 255 255 / 0.84);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.nova-home .pr-cta-btn {
+  position: relative;
+  display: inline-flex;
+  min-height: 52px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #a3000a;
+  font: 600 16px/1 var(--font-heading);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 14px 30px -10px rgb(0 0 0 / 0.5);
+  transition:
+    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    box-shadow 220ms ease;
+}
+.nova-home .pr-cta-btn:focus-visible {
+  outline-color: #ffffff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nova-home .pr-cta-btn:hover {
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.22),
+      0 20px 40px -12px rgb(0 0 0 / 0.6);
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 800px) {
+  .pr {
+    padding: 64px 0 72px;
+  }
+  .pr-wrap {
+    width: calc(100% - 40px);
+    gap: 32px;
+  }
+  .pr-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .pr-cta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 34px 28px;
+  }
+  .pr-cta-compass {
+    inset-inline-end: -220px;
+  }
+}
+@media (max-width: 480px) {
+  .pr-wrap {
+    width: calc(100% - 32px);
+  }
+  .pr-band {
+    padding: 22px 22px 20px;
+  }
+  .pr-ribbon {
+    position: static;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .pr-list {
+    padding: 20px 22px 4px;
+  }
+  .nova-home .pr-btn {
+    margin: 18px 22px 22px;
+  }
+  .nova-home .pr-cta-btn {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+  }
+}

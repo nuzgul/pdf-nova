@@ -1,5 +1,42 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-21: ROUND 4 — SCAN CARD, PRICING, EXPANDING SIDEBAR, EDITOR OPENS IMAGES — LOCAL ONLY, NOT DEPLOYED
+
+Owner's seven points on the local build (six screenshots; full text in `docs/history/owner-requests.md`). Same
+branch and worktree (`claude/home-premium-redesign-4645`): committed there, **not pushed, not merged into the live
+branch, not deployed** (his standing "dont deply anything yet after u finish"). Notes: "Round 4" in
+`docs/ui-premium/site-v3/README.md`; pictures: `docs/ui-premium/round-4/`; system: `docs/DESIGN_SYSTEM.md`.
+
+- Home: second flagship card, mirrored, for Scan to PDF with a photo-to-scan demo on the red stage
+  (`ArchitecturalHome` `ScanPreview`, `catalog.css`, played by `CatalogFilter`); pricing cards and call to action
+  redesigned on the same stage (`features/home/PricingSnapshot.tsx`, `pricing.css`).
+- Editor (`pdf-editor`, `edit-pdf`): accepts JPG / PNG / WebP; a picture becomes a one-page PDF (A4 long side) and
+  opens like a PDF (`useWorkFiles` `imagesAsPdf`, `lib/files/image-as-pdf.ts`, `lib/pdf/image-page.ts`). Button:
+  "Choose a PDF or image". Verified by export (`tests/e2e/editor-image.spec.ts`: 1 page, 842 × 631 pt, image inside).
+- Sidebar: always shown; the toggle expands it (icons + titles) or collapses it; choice kept for the session and
+  applied before first paint; tool pages start narrow; on `/tools` it opens once on its own and closes, then the
+  toggle pulses (`SidebarControls`, `Rail`, `shell.css`). Toggle labels are now "Expand / Collapse sidebar".
+- Plan filter: sliding fill with press feedback (`components/ui/SegmentedPills.tsx`). Tool video centred, 1024 px.
+- Console error "Encountered a script tag" fixed with `components/InlineScript.tsx` (Next's own recipe).
+- "10 coming soon" is this PC only: no `.env` here, so no provider. Live has the Groq key and the converter and
+  reports 49 available (`/api/health`: conversion true, ai true). No code change; nothing was marked available.
+
+Checks on the final build: typecheck, lint, build, i18n:check, knip (same 2 older exports), unit 1760 passed,
+check:bundles ok (33 tool pages), smoke e2e 40 passed. Full e2e on the build before two dead CSS rules were
+removed: 257 passed / 26 skipped / 2 failed under load (`account.spec.ts:527`, `admin-row-actions.spec.ts:61`;
+both pass alone on a fresh `PORT`). `next dev`: no console error on six page loads. Rendered and looked at: the
+scan card (1440, 1024, 390, dark, Arabic, three frames of the demo), pricing and call to action (1440, dark, 390),
+rail narrow / opening on its own / expanded, plan filter, tool video, editor entry. Not checked: Firefox, Safari,
+real phones, screen readers, Lighthouse; an image opened in the editor on a real phone camera file (HEIC is not
+accepted there).
+
+Local preview: the app's preview tool reads the main checkout's `.claude/launch.json`, which has no 3210 entry;
+start it from this worktree with `node node_modules\next\dist\bin\next start -p 3210` after `npm run build`.
+
+**When the owner says "deploy" / "merge":** as below, then also check on https://pdf-nova.com: the tile on
+`/fr/tools` reads 49 available with no "coming soon", the scan card and pricing on `/fr`, an image opened in
+`/fr/edit-pdf`, the sidebar toggle, and the browser console on a page load.
+
 ## ▶ 2026-11-21: ROUND 3 — WHOLE SITE IN THE ADMIN DASHBOARD'S STRUCTURE — LOCAL ONLY, NOT DEPLOYED
 
 Owner, after comparing round 2 (five screenshots; full text in `docs/history/owner-requests.md`): the animated

@@ -70,8 +70,8 @@ const ui = {
 
   /** Button that shows or hides the app sidebar (desktop). */
   sidebar: {
-    show: 'Show sidebar',
-    hide: 'Hide sidebar',
+    show: 'Expand sidebar',
+    hide: 'Collapse sidebar',
   },
 
   /** Light/dark switch. */
@@ -111,6 +111,7 @@ const ui = {
     chooseLocalFile: 'Choose Local File',
     /** Button on the default variant. */
     choosePdf: 'Choose a PDF',
+    choosePdfOrImage: 'Choose a PDF or image',
     /** Link to the tools directory. {count} is the number of tools. */
     exploreAll: 'Explore all {count} tools',
     /** Hint under the buttons. {max} is the limit in MB. */

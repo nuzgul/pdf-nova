@@ -6,11 +6,12 @@ import { splitLocale } from '@/i18n/config';
 import Link from '@/i18n/Link';
 
 /**
- * The workspace's icon rail (desktop): the same dark floating rail as the admin dashboard, in the brand's
- * colours. Every control keeps its name for screen readers (visually hidden text) and anything carrying
- * `data-rail-tip` shows that name in one shared tooltip on hover and on keyboard focus; the tooltip is
- * fixed-positioned so the scrolling rail cannot clip it. Escape hides it.
- * (The admin has its own copy with its own palette: features/admin/AdminNav.tsx.)
+ * The workspace's rail (desktop): the same dark floating rail as the admin dashboard, in the brand's colours.
+ * Narrow, it shows icons; expanded with the sidebar toggle (SidebarControls) it shows each icon with its
+ * title. The titles are always in the page (clipped while narrow), so every control keeps its name for
+ * screen readers. While narrow, anything carrying `data-rail-tip` shows that name in one shared tooltip on
+ * hover and on keyboard focus; the tooltip is fixed-positioned so the scrolling rail cannot clip it.
+ * Escape hides it. (The admin has its own copy with its own palette: features/admin/AdminNav.tsx.)
  */
 export function Rail({
   id,
@@ -32,8 +33,9 @@ export function Rail({
   const hide = () => setTip((t) => (t.show ? { ...t, show: false } : t));
   const show = (e: SyntheticEvent<HTMLElement>) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-rail-tip]');
-    if (!el) return hide();
-    const r = el.getBoundingClientRect();
+    const r = el?.getBoundingClientRect();
+    // Wider than the icon: the title is already written beside it.
+    if (!el || !r || r.width > 60) return hide();
     const rtl = getComputedStyle(el).direction === 'rtl';
     setTip({
       text: el.dataset.railTip ?? '',
@@ -73,7 +75,7 @@ export function Rail({
   );
 }
 
-/** A destination of the rail: an icon, its name for assistive technology and the tooltip. `href` is locale-free. */
+/** A destination of the rail: an icon and its title (and the tooltip while narrow). `href` is locale-free. */
 export function RailLink({
   href,
   label,
@@ -97,8 +99,8 @@ export function RailLink({
       data-rail-tip={badge ? `${label} · ${badge}` : label}
       className="rail-link"
     >
-      {icon}
-      <span className="sr-only">{label}</span>
+      <span className="rail-icon">{icon}</span>
+      <span className="rail-label">{label}</span>
       {badge && <span className="rail-badge">{badge}</span>}
       <span aria-hidden="true" className="rail-dot" />
     </Link>

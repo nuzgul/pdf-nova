@@ -38,6 +38,8 @@ export interface UseWorkFilesOptions {
   multiple: boolean;
   /** Images: also accept iPhone HEIC/HEIF photos (only for tools whose decoder can open them). */
   heic?: boolean;
+  /** PDF tools that also open pictures (the editor): a picked image becomes a one-page PDF first. */
+  imagesAsPdf?: boolean;
 }
 
 /**
@@ -45,10 +47,18 @@ export interface UseWorkFilesOptions {
  * (page counts, encrypted/invalid detection), removal and reordering.
  * Files stay as in-memory File objects; nothing is uploaded.
  */
-export function useWorkFiles({ slug, kind, multiple, heic = false }: UseWorkFilesOptions) {
-  const { onlyPdf, onlyImages, tooLarge } = useI18n().m.workspace.files;
+export function useWorkFiles({
+  slug,
+  kind,
+  multiple,
+  heic = false,
+  imagesAsPdf = false,
+}: UseWorkFilesOptions) {
+  const { onlyPdf, onlyPdfOrImage, onlyImages, imageUnreadable, tooLarge } = useI18n().m.workspace.files;
   const [files, setFiles] = useState<WorkFile[]>([]);
   const [rejected, setRejected] = useState<string | null>(null);
+  /** Pictures being turned into PDFs (imagesAsPdf): the tool shows that it is working, not its empty state. */
+  const [preparing, setPreparing] = useState(false);
   const filesRef = useRef(files);
   const manuallyChanged = useRef(false);
   useEffect(() => {
@@ -73,10 +83,8 @@ export function useWorkFiles({ slug, kind, multiple, heic = false }: UseWorkFile
     );
   }, []);
 
-  const add = useCallback(
-    (incoming: File[] | FileList | null) => {
-      const list = Array.from(incoming ?? []);
-      if (list.length === 0) return;
+  const take = useCallback(
+    (list: File[]) => {
       const maxBytes = siteConfig.localMaxFileMb * 1024 * 1024;
       const ok = list.filter((f) =>
         kind === 'pdf'
@@ -86,7 +94,7 @@ export function useWorkFiles({ slug, kind, multiple, heic = false }: UseWorkFile
       const tooBig = ok.filter((f) => f.size > maxBytes);
       const accepted = ok.filter((f) => f.size <= maxBytes);
       if (ok.length < list.length) {
-        setRejected(kind === 'pdf' ? onlyPdf : onlyImages);
+        setRejected(kind === 'pdf' ? (imagesAsPdf ? onlyPdfOrImage : onlyPdf) : onlyImages);
       } else if (tooBig.length > 0) {
         setRejected(fmt(tooLarge, { max: siteConfig.localMaxFileMb }));
       } else {
@@ -112,7 +120,22 @@ export function useWorkFiles({ slug, kind, multiple, heic = false }: UseWorkFile
       });
       entries.forEach((e) => void inspect(e));
     },
-    [inspect, kind, multiple, heic, slug, onlyPdf, onlyImages, tooLarge],
+    [inspect, kind, multiple, heic, slug, imagesAsPdf, onlyPdf, onlyPdfOrImage, onlyImages, tooLarge],
+  );
+
+  const add = useCallback(
+    (incoming: File[] | FileList | null) => {
+      const list = Array.from(incoming ?? []);
+      if (list.length === 0) return;
+      if (!imagesAsPdf || !list.some(isImageFile)) return take(list);
+      // The converter (and its PDF worker) loads only when a picture is actually picked.
+      setPreparing(true);
+      void import('@/lib/files/image-as-pdf')
+        .then(({ imagesAsPdfFiles }) => imagesAsPdfFiles(list))
+        .then(take, () => setRejected(imageUnreadable))
+        .finally(() => setPreparing(false));
+    },
+    [take, imagesAsPdf, imageUnreadable],
   );
 
   const remove = useCallback((id: string) => {
@@ -192,6 +215,7 @@ export function useWorkFiles({ slug, kind, multiple, heic = false }: UseWorkFile
     sort,
     reverse,
     rejected,
+    preparing,
     dismissRejected: () => setRejected(null),
   };
 }

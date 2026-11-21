@@ -118,6 +118,35 @@ export function CatalogFilter({
     };
   }, []);
 
+  // The scan card's demo (catalog.css) plays when the card is well in view, and again when the pointer
+  // enters it. Without JavaScript or with reduced motion the card shows the finished picture.
+  useEffect(() => {
+    const card = rootRef.current?.querySelector<HTMLElement>('.nh-flagship-scan');
+    if (!card || !('IntersectionObserver' in window) || calm()) return;
+    const play = () => {
+      card.dataset.play = '';
+      for (const animation of card.getAnimations({ subtree: true })) {
+        animation.cancel();
+        animation.play();
+      }
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        play();
+      },
+      { threshold: 0.55 },
+    );
+    observer.observe(card);
+    const onEnter = (e: globalThis.PointerEvent) => e.pointerType === 'mouse' && play();
+    card.addEventListener('pointerenter', onEnter);
+    return () => {
+      observer.disconnect();
+      card.removeEventListener('pointerenter', onEnter);
+    };
+  }, []);
+
   function select(id: string, fromPanel = false) {
     if (id === selectedRef.current) return;
     selectedRef.current = id;

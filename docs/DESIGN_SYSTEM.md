@@ -67,7 +67,7 @@ the owner-approved border (`outline-variant`) and `--shadow-card`; radius 14 px 
 | `Badge`, `Eyebrow`                                               | `components/ui/Badge.tsx`            | Free/Pro badges come from `EntitlementService`                                                          |
 | `SiteHeader`, `SiteFooter`, `MobileNavDrawer`                    | `components/layout/`                 | Drawer uses native `<dialog>`                                                                           |
 | `ToolSearchField` (`/`, ⌘K)                                      | `components/layout/`                 | Header combobox; ranking in `features/tools/tool-search.ts`, rows in `app/tool-finder-shared.tsx`       |
-| `AppShell`, `Rail` / `RailLink`, `ToolFinder`                    | `components/layout/app/`             | Dark icon rail (tooltips, named for screen readers), floating blurred top bar, honest "Local mode" pill |
+| `AppShell`, `Rail` / `RailLink`, `SidebarControls`, `ToolFinder` | `components/layout/app/`             | Dark icon rail (tooltips, named for screen readers), floating blurred top bar, honest "Local mode" pill |
 | `ThemeToggle`                                                    | `components/ui/`                     | Sun/moon morph, circular theme change                                                                   |
 | `QuickStartDropzone`, `UploadGlyph`                              | `features/tools/components/`         | Drop card; illustration states follow the real drag and selection                                       |
 | `CatalogFilter`                                                  | `features/home/architectural/`       | Home category tabs (tablist, sliding pill, arrows), entrance of the cards                               |
@@ -93,15 +93,33 @@ brand's colours (the admin keeps its own lavender palette in `features/admin/adm
 - **Top bar** `.app-topbar` (`AppShell`, `SiteHeader`): fixed, translucent (`--bar-bg`), blurred; a floating pill
   from 1024 px, a flush bar below. Its zone stays 64 px, so `pt-16` / `top-16` offsets are unchanged. Write
   `backdrop-filter` unprefixed only (the build drops it when the `-webkit-` form is written by hand).
-- **Rail** `.app-rail` (`Rail`, `RailLink`): 76 px dark floating rail, 44 px round links, the current page as a
-  white disc with a vermilion dot, one shared tooltip (`data-rail-tip`). The sidebar toggle hides it; tool pages
-  hide it by default. Phones and tablets use the drawer with named links.
-- **Segmented control** `.seg`, `.seg-btn`, `.seg-count`: filter bars with a count on each choice (tools directory).
+- **Rail** `.app-rail` (`Rail`, `RailLink`, `SidebarControls`): dark floating rail, always on screen from 1024 px.
+  Narrow (76 px): 44 px round icon links, the current page as a white disc with a vermilion dot, one shared tooltip
+  (`data-rail-tip`). Expanded (248 px, the toggle next to the logo): each icon with its title; the titles are
+  always in the page (clipped while narrow), so they are the links' names. The choice lasts for the session
+  (`pdfnow-sidebar`) on ordinary pages and is applied before the first paint (`<html data-sidebar>`, set by the
+  root layout's inline script); a tool page starts narrow and a toggle there is for that page. On `/tools` the
+  rail opens once on its own, over the page, and closes (`data-sidebar-peek`), then the toggle pulses twice, until
+  the visitor has used the toggle; not with reduced motion. Phones and tablets use the drawer.
+- **Segmented control** `SegmentedPills` (`components/ui/`, `.seg`, `.seg-thumb`, `.seg-btn`, `.seg-count`): one
+  fill slides to the chosen segment and settles with a slight spring; the pressed segment sinks (scale 0.94, 90 ms)
+  and comes back with one small overshoot. Counts are optional. Used by the tools directory.
 - **Stat ring** `.stat-tile`, `.stat-ring`: a share drawn as a ring that sweeps in once (directory: tools available
   now out of all tools).
 - **Page entry** `.rise-in`: the blocks of a page rise in once, 50 ms apart (transform and opacity).
 - **Search field** `.tool-search-field` is filled, without an outline; in the workspace it takes `toolCount` and
   shows the directory placeholder, and on `/tools` it filters the directory cards (`features/tools/directory-query.ts`).
+- **Stage** (deep red running to obsidian, dot grid; same colours in both themes): the picture side of the home
+  catalog's two flagship cards (`.nh-stage`), the Pro header and the closing call to action of the home pricing
+  (`--pr-stage`, `features/home/pricing.css`). It is the site's one "loud" surface: do not use flat
+  `primary-container` slabs for large areas.
+- **Flagship cards** (home catalog): Edit PDF (words, then picture) and Scan to PDF (`.nh-flagship-scan`, mirrored:
+  picture, then words). The scan picture is a schematic photo-to-scan demo, played once when the card is in view
+  and when the pointer enters it (`data-play`, CatalogFilter), about 3 s, transform and opacity only.
+- **Press feedback** on primary actions: down fast (90 ms, scale 0.97 / 0.94), back with one small overshoot
+  (`cubic-bezier(0.3, 1.5, 0.5, 1)`, about 320 ms).
+- **Inline scripts** go through `components/InlineScript` (typed as plain text when React creates the tag on the
+  client), never a raw `<script dangerouslySetInnerHTML>`: that one logs a console error in development.
 - **Counts on tabs** `.nh-tab-count` (home catalog): the number of tools the tab shows; the tab's name stays plain
   and the count is its `title`.
 

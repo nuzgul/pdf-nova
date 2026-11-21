@@ -178,12 +178,6 @@
   position: relative;
   background: transparent;
 }
-.nova-home .nh-pricing p.mt-2 {
-  margin-top: 8px;
-}
-.nova-home .nh-pricing p.mb-6 {
-  margin-bottom: 24px;
-}
 .nh-geometry {
   color: var(--color-primary-container);
   position: absolute;

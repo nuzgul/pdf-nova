@@ -59,6 +59,13 @@ const home = {
     /** aria-label of a card link. {tool} = tool name. */
     openTool: 'Open {tool}',
     launchEditor: 'Launch Editor',
+    /** Second flagship card of the home catalog: Scan to PDF. */
+    scanEyebrow: 'Scanner in your browser',
+    scanTitle: 'Turn a phone photo into a scanned PDF',
+    scanBody:
+      'Photograph a page: PDF NOVA finds its edges, straightens it and evens out shadows and yellow light, like a flatbed scanner.',
+    scanDetail: 'Automatic crop and perspective correction',
+    scanCta: 'Scan a document',
     /** {count} = number of tools. */
     allTools: 'Explore all {count} tools in the directory',
   },

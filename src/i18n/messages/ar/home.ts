@@ -100,6 +100,12 @@ const home: DeepPartial<Messages['home']> = {
     openTool: 'فتح {tool}',
     // Launch Editor
     launchEditor: 'فتح المحرر',
+    scanEyebrow: 'ماسح ضوئي في المتصفح',
+    scanTitle: 'حوّل صورة الهاتف إلى ملف PDF ممسوح ضوئيًا',
+    scanBody:
+      'صوّر صفحة: يحدد PDF NOVA حوافها ويقوّمها ويعالج الظلال والإضاءة الصفراء، مثل الماسح الضوئي المسطح.',
+    scanDetail: 'قص وتصحيح المنظور تلقائيًا',
+    scanCta: 'مسح مستند ضوئيًا',
     // Explore
     // Explore all {count} tools in the directory
     allTools: 'استكشف جميع الأدوات ({count}) في الدليل',
