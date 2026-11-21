@@ -62,6 +62,7 @@ import {
   type ScanPlan,
   type WordLook,
 } from '@/lib/pdf/scan-look';
+import { areaAt, areaLook, eraseArea } from '@/lib/pdf/scan-erase';
 import { fontCss, libraryFont } from './font-library';
 import { baseMeasure, fittedText, textCss, textMeasure } from './fonts';
 import type { TextRun } from './text-runs';
@@ -1368,6 +1369,145 @@ function turned(l: OcrLine, slope: number, cx: number, cy: number): OcrLine {
 interface ScanPatch extends Box {
   /** PNG with transparency, at the scan's own density. */
   bytes: Uint8Array;
+  /** The rebuilt paper of an area is a guess: little plain paper lies around it (scan-erase.ts paperShare). */
+  doubt?: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Areas of a scan: a picture, a stamp or a block cleared, or taken off the page as a picture
+// ---------------------------------------------------------------------------
+
+/** How much of the scan around an area its paper is rebuilt from, in the picture's pixels (about 10 points). */
+const bandOf = (ppp: number) => Math.min(64, Math.max(24, Math.round(10 * ppp)));
+/** Under this share of plain paper around an area, its fill is said to be a guess. */
+const SURE_PAPER = 0.5;
+
+/** A box of the page on the picture's pixel grid, inside the picture. */
+function pixelsOf(raster: PageRaster, b: Box): PxRect {
+  const at = (v: number, most: number) => Math.min(most, Math.max(0, Math.round(v * raster.ppp)));
+  const [x0, y0] = [at(b.x, raster.w), at(b.y, raster.h)];
+  return { x: x0, y: y0, w: at(b.x + b.w, raster.w) - x0, h: at(b.y + b.h, raster.h) - y0 };
+}
+
+/** An area with the band of scan around it, and where the area lies in that crop. */
+function areaCrop(raster: PageRaster, area: PxRect): { crop: ImageData; rect: PxRect; x: number; y: number } {
+  const band = bandOf(raster.ppp);
+  const [x, y] = [Math.max(0, area.x - band), Math.max(0, area.y - band)];
+  const w = Math.min(raster.w, area.x + area.w + band) - x;
+  const h = Math.min(raster.h, area.y + area.h + band) - y;
+  return {
+    crop: raster.ctx.getImageData(x, y, w, h),
+    rect: { x: area.x - x, y: area.y - y, w: area.w, h: area.h },
+    x,
+    y,
+  };
+}
+
+const pointsOf = (raster: PageRaster, r: PxRect): Box => ({
+  x: r.x / raster.ppp,
+  y: r.y / raster.ppp,
+  w: r.w / raster.ppp,
+  h: r.h / raster.ppp,
+});
+
+function lookAround(raster: PageRaster, area: PxRect): ScanLook {
+  const { crop, rect } = areaCrop(raster, area);
+  const { paper, ink, noise, bitonal } = areaLook(crop, rect);
+  return { ppp: raster.ppp, paper: hexOf(paper), ink: hexOf(ink), blur: 0, noise, bitonal };
+}
+
+/** The picture that clears an area of a scan: its paper rebuilt from the scan around it. */
+async function areaPatch(file: Blob, cover: WhiteoutObject): Promise<ScanPatch | null | undefined> {
+  const raster = await pageRaster(file, cover.page);
+  if (!raster) return undefined;
+  const area = pixelsOf(raster, cover);
+  if (area.w < 1 || area.h < 1) return null;
+  const { crop, rect } = areaCrop(raster, area);
+  // Seeded by the area's place: the same area is rebuilt with the same pixels, in the editor and in the file.
+  const made = eraseArea({ crop, rect, seed: seedOf(`${cover.page}:${area.x}:${area.y}:${area.w}:${area.h}`) });
+  if (!made) return null;
+  // Only the area is saved: the band around it is the scan's own.
+  const cut = new Uint8ClampedArray(rect.w * rect.h * 4);
+  for (let y = 0; y < rect.h; y++) {
+    const from = ((rect.y + y) * crop.width + rect.x) * 4;
+    cut.set(made.rgba.subarray(from, from + rect.w * 4), y * rect.w * 4);
+  }
+  return {
+    bytes: await encodePng(cut, rect.w, rect.h),
+    ...pointsOf(raster, area),
+    doubt: made.paperShare < SURE_PAPER,
+  };
+}
+
+/**
+ * The look of a scanned page around a box, for a cover drawn there (WhiteoutObject.area), and the box on the
+ * picture's pixel grid. Null when the page's pixels cannot be had.
+ */
+export async function scanArea(
+  file: Blob,
+  pageIndex: number,
+  box: Box,
+): Promise<{ box: Box; look: ScanLook } | null> {
+  const raster = await pageRaster(file, pageIndex);
+  if (!raster) return null;
+  const area = pixelsOf(raster, box);
+  if (area.w < 1 || area.h < 1) return null;
+  return { box: pointsOf(raster, area), look: lookAround(raster, area) };
+}
+
+/** A picture found on a scanned page: its place, the scan's look around it, and (`cut`) its own pixels as a PNG. */
+export interface ScanPicture {
+  box: Box;
+  look: ScanLook;
+  bytes: Uint8Array | null;
+}
+
+/** The longest side of the copy a picture is looked for on. */
+const FIND_SIDE = 1200;
+const smallCopies = new WeakMap<PageRaster, ImageData>();
+
+/**
+ * The picture, stamp or block under a point of a scanned page (scan-erase.ts areaAt), with its pixels when `cut`.
+ * Null on plain paper, when the whole page is one picture, or when the page's pixels cannot be had.
+ */
+export async function scanPictureAt(
+  file: Blob,
+  pageIndex: number,
+  at: { x: number; y: number },
+  cut: boolean,
+): Promise<ScanPicture | null> {
+  const raster = await pageRaster(file, pageIndex);
+  if (!raster) return null;
+  const k = Math.min(1, FIND_SIDE / Math.max(raster.w, raster.h));
+  let small = smallCopies.get(raster);
+  if (!small) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(raster.w * k));
+    canvas.height = Math.max(1, Math.round(raster.h * k));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(raster.ctx.canvas, 0, 0, canvas.width, canvas.height);
+    small = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    canvas.width = canvas.height = 0;
+    smallCopies.set(raster, small);
+  }
+  const [sx, sy] = [small.width / raster.w, small.height / raster.h];
+  const found = areaAt(small, Math.floor(at.x * raster.ppp * sx), Math.floor(at.y * raster.ppp * sy));
+  if (!found) return null;
+  // On the full picture, one pixel of the small copy wider on every side.
+  const x0 = Math.max(0, Math.floor((found.x - 1) / sx));
+  const y0 = Math.max(0, Math.floor((found.y - 1) / sy));
+  const area: PxRect = {
+    x: x0,
+    y: y0,
+    w: Math.min(raster.w, Math.ceil((found.x + found.w + 1) / sx)) - x0,
+    h: Math.min(raster.h, Math.ceil((found.y + found.h + 1) / sy)) - y0,
+  };
+  if (area.w < 2 || area.h < 2) return null;
+  const bytes = cut
+    ? await encodePng(raster.ctx.getImageData(area.x, area.y, area.w, area.h).data, area.w, area.h)
+    : null;
+  return { box: pointsOf(raster, area), look: lookAround(raster, area), bytes };
 }
 
 function drawPiece(
@@ -1426,6 +1566,7 @@ async function scanPatch(
   text: TextObject | null,
   cover: WhiteoutObject | null,
 ): Promise<ScanPatch | null | undefined> {
+  if (!text && cover?.area) return areaPatch(file, cover);
   const look: ScanLook | undefined = text?.scan ?? cover?.scan;
   const page = text?.page ?? cover?.page;
   if (!look || page === undefined) return undefined;
@@ -1627,6 +1768,8 @@ export async function flattenScans(file: Blob, objects: readonly EditorObject[])
 /** A patch as the page shows it: `url` is null when the change leaves the scan as it is. */
 export interface ShownPatch extends Box {
   url: string | null;
+  /** The rebuilt paper of an area is a guess (little plain paper around it): said beside it on the page. */
+  doubt?: boolean;
 }
 
 const NO_PATCHES: ReadonlyMap<string, ShownPatch & { key: string }> = new Map();
@@ -1664,7 +1807,7 @@ export function useScanPatches(
             const next = new Map(before);
             const old = next.get(pair.id);
             if (old?.url) URL.revokeObjectURL(old.url);
-            next.set(pair.id, { key: pair.key, url, x: box.x, y: box.y, w: box.w, h: box.h });
+            next.set(pair.id, { key: pair.key, url, x: box.x, y: box.y, w: box.w, h: box.h, doubt: patch?.doubt });
             return next;
           });
         });

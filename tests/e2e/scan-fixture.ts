@@ -1,6 +1,6 @@
 import { deflateSync } from 'node:zlib';
 import { PDFiumLibrary } from '@hyzyla/pdfium';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, StandardFonts, type PDFPage } from 'pdf-lib';
 
 /**
  * A "scanned" page for tests: text set with pdf-lib, rendered by PDFium (its own built-in faces, the same on every
@@ -32,6 +32,8 @@ export interface ScanOptions {
   bitonal?: boolean;
   /** Uneven light: how much darker the paper is at the right edge than at the left (0–1). */
   shade?: number;
+  /** Anything else on the sheet before it is scanned (a photo, a ruled line), drawn with pdf-lib. */
+  draw?: (page: PDFPage) => void;
   /** Another way to store the picture (a JPEG encoder, say): the file bytes for RGB pixels. */
   encode?: (rgb: Uint8Array, width: number, height: number) => Promise<{ bytes: Uint8Array; jpeg: boolean }>;
 }
@@ -100,6 +102,7 @@ export async function scannedPdf(lines: ScannedLine[], options: ScanOptions = {}
     const x = line.right ? line.x - font.widthOfTextAtSize(line.text, line.size) : line.x;
     page.drawText(line.text, { x, y: height - line.y, size: line.size, font });
   }
+  options.draw?.(page);
   if (turn) {
     // Turn the whole page about its centre, as a sheet laid askew on the glass.
     const t = (-turn * Math.PI) / 180;

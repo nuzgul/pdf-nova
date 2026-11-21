@@ -268,7 +268,7 @@ export function documentFonts(doc: PDFDocument): DocumentFont[] {
 
 const docs = new Map<string, Promise<PDFDocument | null>>();
 
-async function cachedDoc(token: string, bytes: Uint8Array | null): Promise<PDFDocument | null> {
+export async function cachedDoc(token: string, bytes: Uint8Array | null): Promise<PDFDocument | null> {
   let entry = docs.get(token);
   if (entry) {
     docs.delete(token); // refresh LRU order

@@ -1,5 +1,17 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-22: DOCUMENT ENGINES ROUND (scan, scanned-page editing, native editing) — branch `claude/doc-engines`, IN PROGRESS, NOT deployed
+
+Owner master prompt (2026-11-21, "ultimate document scanning & precision PDF editing engine") then "the goal is to
+optimase those tools to the prefecction". Worktree `.claude/worktrees/doc-engines` (based on live `84871cb`; the
+live branch has moved since: merge it before any deploy). Working log, audit, gaps, design notes:
+`docs/doc-engines/PROGRESS.md`. Stopped at the usage limit on 2026-11-22 ~00:10 UTC; the last commit is a WIP
+snapshot (type-checks except one test file of an agent; nothing run in a browser; unit tests of the new engines
+passed in their agents' runs only).
+
+**When the owner says proceed:** read `docs/doc-engines/PROGRESS.md` ("State at the pause" and "Next"), then continue
+there. Do not deploy before the full regression run.
+
 ## ▶ 2026-11-21: ROUND 5 — SIDEBAR AFTER THE OWNER'S REEL — LIVE (`75f7bd3`, tag `deploy-20261121-211639`)
 
 Owner: "analyse the reel and make my sidebar like that ... smooth expand and close and remove the menu toglle and

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/messages/en/workspaces/editor';
 import { checkEmbeddingFlags, validateUploadedFont } from '@/lib/pdf/font-validation';
+import { IMAGE_ISSUE, IMAGE_REFUSED } from '@/lib/pdf/page-images';
 import { KEPT } from '@/lib/pdf/remove-text';
 import { fontErrorText, keptReason, styleWarningText } from './messages';
 
@@ -10,6 +11,12 @@ const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'u
 describe('English sentences that other code stores or throws', () => {
   it('kept reasons are the sentences remove-text.ts stores in a removal', () => {
     expect(en.kept).toEqual(KEPT);
+  });
+
+  it('kept-picture reasons are the sentences page-images.ts gives', () => {
+    const { page, ...issues } = IMAGE_ISSUE;
+    expect(page).toBe(KEPT.page);
+    expect(en.keptPictures).toEqual({ ...issues, ...IMAGE_REFUSED });
   });
 
   it('font errors are the messages the font code throws', () => {

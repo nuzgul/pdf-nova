@@ -200,6 +200,21 @@ const BACKGROUNDS = {
   white: { base: '#f4f3f0', grain: '0.03 0.03', strength: 0.12 },
   cloth: { base: '#2f4a5c', grain: '0.35 0.35', strength: 0.6 },
   wall: { base: '#cfc9bd', grain: '0.012 0.012', strength: 0.3 },
+  darkdesk: { base: '#15120f', grain: '0.006 0.09', strength: 0.6 },
+  // Patterned cloth whose edges compete with the page border (light stripes/checks as bright as paper).
+  stripes: {
+    base: '#d8d3c7',
+    grain: '0.3 0.3',
+    strength: 0.2,
+    pattern: (u) => `repeating-linear-gradient(0deg,#ebe7dd 0 ${u}px,#34465e ${u}px ${2 * u}px)`,
+  },
+  checks: {
+    base: '#f1ede4',
+    grain: '0.3 0.3',
+    strength: 0.2,
+    pattern: (u) =>
+      `repeating-linear-gradient(0deg,rgba(176,30,48,.55) 0 ${u}px,#0000 ${u}px ${2 * u}px),repeating-linear-gradient(90deg,rgba(176,30,48,.55) 0 ${u}px,#0000 ${u}px ${2 * u}px),#f3efe6`,
+  },
 };
 
 /**
@@ -463,6 +478,159 @@ const SCENES = [
     noise: 0.2,
     blur: 0.6,
   },
+  // Round 2 (2026-11-21): harder scenes. Page extras: fold/curl (the sheet in hinged panels: axis, angles),
+  // corner 'dog' | 'round', paper colour, under (a second sheet partly under the page). glare: [x, y, radius,
+  // strength] of a burnt-out reflection. lost: what the photo itself has lost ('glare' | 'dark'), for quality.ts.
+  {
+    name: '23-dark-desk',
+    doc: 'letter',
+    bg: 'darkdesk',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.62, x: 0.5, y: 0.5, rz: -7, rx: 12 },
+    light: 0.6,
+    dim: 0.3,
+    noise: 0.4,
+    blur: 0.7,
+  },
+  {
+    name: '24-striped-cloth',
+    doc: 'letter',
+    bg: 'stripes',
+    bgAngle: 30,
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.6, x: 0.5, y: 0.5, rz: 4, rx: 10 },
+    light: 0.35,
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '25-checked-cloth',
+    doc: 'table',
+    bg: 'checks',
+    bgAngle: 8,
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.62, x: 0.5, y: 0.5, rz: -5, rx: 9 },
+    light: 0.35,
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '26-folded-in-three',
+    doc: 'letter',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.64, x: 0.5, y: 0.5, rz: 3, rx: 8, fold: { axis: 'y', angles: [-10, 16] } },
+    light: 0.4,
+    noise: 0.2,
+    blur: 0.6,
+    expect: 'hard',
+  },
+  {
+    name: '27-curled-edge',
+    doc: 'letter',
+    bg: 'darkwood',
+    W: 1500,
+    H: 2000,
+    page: {
+      zoom: 0.62,
+      x: 0.5,
+      y: 0.5,
+      rz: -4,
+      rx: 10,
+      fold: { axis: 'x', angles: [0, 0, 0, 0, 0, 0, 4, 7, 10, 13, 16], smooth: true },
+    },
+    light: 0.4,
+    noise: 0.2,
+    blur: 0.6,
+    expect: 'hard',
+  },
+  {
+    name: '28-dog-ear',
+    doc: 'letter',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.64, x: 0.5, y: 0.5, rz: 6, rx: 10, corner: 'dog' },
+    light: 0.35,
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '29-rounded-corners',
+    doc: 'table',
+    bg: 'cloth',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.64, x: 0.5, y: 0.5, rz: -6, rx: 10, corner: 'round' },
+    light: 0.35,
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '30-glare',
+    doc: 'letter',
+    bg: 'darkwood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.66, x: 0.5, y: 0.5, rz: 3, rx: 10 },
+    light: 0.35,
+    glare: [0.42, 0.42, 0.13, 1],
+    noise: 0.2,
+    blur: 0.6,
+    lost: 'glare',
+  },
+  {
+    name: '31-deep-shadow',
+    doc: 'letter',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.66, x: 0.5, y: 0.5, rz: -3, rx: 10 },
+    light: 0.35,
+    shadow: [0.7, 0.72, 0.3, 0.94],
+    noise: 0.2,
+    blur: 0.6,
+    expect: 'hard',
+    lost: 'dark',
+  },
+  {
+    name: '32-cream-paper',
+    doc: 'letter',
+    bg: 'darkwood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.66, x: 0.5, y: 0.5, rz: 5, rx: 9, paper: '#f2e6c6' },
+    light: 0.35,
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '33-sheet-under',
+    doc: 'letter',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.56, x: 0.46, y: 0.47, rz: -4, rx: 8, under: { rz: 9, dx: 0.22, dy: 0.12 } },
+    light: 0.35,
+    noise: 0.2,
+    blur: 0.6,
+  },
+  {
+    name: '34-out-of-focus',
+    doc: 'letter',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.66, x: 0.5, y: 0.5, rz: -5, rx: 10 },
+    light: 0.35,
+    noise: 0.2,
+    blur: 3.2,
+    lost: 'blur',
+  },
 ];
 
 /** Small deterministic generator, so a variant is the same photos on every run. */
@@ -497,6 +665,16 @@ function vary(s, index) {
   if (s.shadow)
     out.shadow = [0.25 + rnd() * 0.5, 0.25 + rnd() * 0.5, s.shadow[2] * (0.8 + rnd() * 0.4), s.shadow[3]];
   out.light = Math.min(1, (s.light ?? 0) * (0.8 + rnd() * 0.5));
+  // Round 2 extras: drawn after everything above, so the older scenes stay exactly as they were.
+  if (s.page?.fold) {
+    const k = 0.7 + rnd() * 0.6;
+    out.page.fold = { ...s.page.fold, angles: s.page.fold.angles.map((a) => a * k) };
+  }
+  if (s.glare)
+    out.glare = [0.36 + rnd() * 0.28, 0.36 + rnd() * 0.28, s.glare[2] * (0.8 + rnd() * 0.4), s.glare[3]];
+  if (s.bgAngle !== undefined) out.bgAngle = s.bgAngle + span(25);
+  if (s.page?.under)
+    out.page.under = { ...s.page.under, rz: s.page.under.rz + span(6), dx: s.page.under.dx * (rnd() < 0.5 ? -1 : 1) };
   return out;
 }
 
@@ -510,13 +688,65 @@ function sceneHtml(s) {
        <div style="position:absolute;left:${s.W * 0.06}px;top:${s.H * 0.08}px;width:${s.W * 0.34}px;height:26px;border-radius:13px;background:linear-gradient(#27324f,#0f1626);transform:rotate(38deg);box-shadow:4px 6px 12px #0007"></div>
        <div style="position:absolute;left:${-s.W * 0.06}px;top:${s.H * 0.72}px;width:${s.W * 0.3}px;height:${s.H * 0.4}px;background:#f3efe4;transform:rotate(-22deg);box-shadow:4px 6px 16px #0006"></div>`
     : '';
+  const paperColour = p.paper ?? '#fcfbf8';
+  const place = `left:${s.W * p.x - (doc?.w ?? 0) / 2}px;top:${s.H * p.y - (doc?.h ?? 0) / 2}px`;
+  const pose = `scale(${k}) rotateZ(${p.rz ?? 0}deg) rotateX(${p.rx ?? 0}deg) rotateY(${p.ry ?? 0}deg)`;
+  const marker = (i, x, y) => `<i id="c${i}" style="position:absolute;left:${x};top:${y}"></i>`;
+  const markers = [marker(0, 0, 0), marker(1, '100%', 0), marker(2, '100%', '100%'), marker(3, 0, '100%')];
+  const dog = 0.11 * (doc?.w ?? 0);
+  const flat = () =>
+    `<div id="page" style="position:absolute;${place};width:${doc.w}px;height:${doc.h}px;background:${paperColour};box-shadow:${6 / k}px ${9 / k}px ${22 / k}px #0007;transform:${pose};overflow:hidden;${
+      p.corner === 'round' ? 'border-radius:34px;' : ''
+    }${p.corner === 'dog' ? `clip-path:polygon(0 0,100% 0,100% calc(100% - ${dog}px),calc(100% - ${dog}px) 100%,0 100%);` : ''}">
+      ${doc.html}
+      ${p.corner === 'dog' ? `<div style="position:absolute;right:0;bottom:0;width:${dog}px;height:${dog}px;background:linear-gradient(315deg,#cfcabd,#efebe2 60%);clip-path:polygon(0 0,100% 0,0 100%)"></div>` : ''}
+      ${markers.join('')}
+    </div>`;
+  // A folded or curled sheet: hinged panels (each face shows its slice of the document), shaded by its tilt,
+  // with a crease shadow at each hinge. Corners stay the outer corners of the sheet.
+  const panels = () => {
+    const { axis, angles } = p.fold;
+    const n = angles.length + 1;
+    const size = (axis === 'y' ? doc.h : doc.w) / n;
+    let html = '';
+    let tilt = angles.reduce((a, b) => a + b, 0);
+    for (let i = n - 1; i >= 0; i--) {
+      const x0 = axis === 'x' ? i * size : 0;
+      const y0 = axis === 'y' ? i * size : 0;
+      const w = axis === 'x' ? size : doc.w;
+      const h = axis === 'y' ? size : doc.h;
+      const pos = i === 0 ? 'left:0;top:0' : axis === 'y' ? 'left:0;top:100%' : 'left:100%;top:0';
+      const hinge = i === 0 ? '' : `transform-origin:${axis === 'y' ? '50% 0' : '0 50%'};transform:${axis === 'y' ? 'rotateX' : 'rotateY'}(${angles[i - 1]}deg);`;
+      const shade = Math.min(0.3, Math.abs(tilt) * 0.01);
+      const dir = axis === 'y' ? 'to bottom' : 'to right';
+      const crease = i > 0 && !p.fold.smooth ? `linear-gradient(${dir},rgba(0,0,0,.16),#0000 4%),` : '';
+      const own = [];
+      if (i === 0) own.push(markers[0], axis === 'y' ? markers[1] : markers[3]);
+      if (i === n - 1) own.push(markers[2], axis === 'y' ? markers[3] : markers[1]);
+      html = `<div style="position:absolute;${pos};width:${w}px;height:${h}px;transform-style:preserve-3d;${hinge}">
+        <div style="position:absolute;left:0;top:0;width:${w + (axis === 'x' && i < n - 1 ? 2 : 0)}px;height:${h + (axis === 'y' && i < n - 1 ? 2 : 0)}px;overflow:hidden;background:${paperColour}">
+          <div style="position:absolute;left:${-x0}px;top:${-y0}px;width:${doc.w}px;height:${doc.h}px">${doc.html}</div>
+          <div style="position:absolute;inset:0;background:${crease}rgba(0,0,0,${shade})"></div>
+        </div>${own.join('')}${html}</div>`;
+      if (i > 0) tilt -= angles[i - 1];
+    }
+    return `<div id="page" style="position:absolute;${place};width:${doc.w}px;height:${doc.h}px;transform-style:preserve-3d;transform:${pose}">${html}</div>`;
+  };
+  const u = p.under;
+  const under = u
+    ? `<div style="position:absolute;${place};width:${doc.w}px;height:${doc.h}px;background:#f5f4f0;box-shadow:${4 / k}px ${6 / k}px ${16 / k}px #0006;transform:scale(${k}) rotateZ(${(p.rz ?? 0) + u.rz}deg) rotateX(${p.rx ?? 0}deg) translate(${u.dx * doc.w}px,${u.dy * doc.h}px)">
+        <div style="padding:70px 80px;font:16px/1.6 Arial;color:#9a9a9a">Copy for your records · page 2 of 2<br>Account summary and payment history</div></div>`
+    : '';
   const page = doc
     ? `<div style="position:absolute;inset:0;perspective:${s.W * 1.5}px;perspective-origin:50% 50%">
-        <div id="page" style="position:absolute;left:${s.W * p.x - doc.w / 2}px;top:${s.H * p.y - doc.h / 2}px;width:${doc.w}px;height:${doc.h}px;background:#fcfbf8;box-shadow:${6 / k}px ${9 / k}px ${22 / k}px #0007;transform:scale(${k}) rotateZ(${p.rz ?? 0}deg) rotateX(${p.rx ?? 0}deg) rotateY(${p.ry ?? 0}deg);overflow:hidden">
-          ${doc.html}
-          <i id="c0" style="position:absolute;left:0;top:0"></i><i id="c1" style="position:absolute;left:100%;top:0"></i>
-          <i id="c2" style="position:absolute;left:100%;top:100%"></i><i id="c3" style="position:absolute;left:0;top:100%"></i>
-        </div></div>`
+        ${under}${p.fold ? panels() : flat()}</div>`
+    : '';
+  const pattern = bg.pattern
+    ? `<div style="position:absolute;left:-50%;top:-50%;width:200%;height:200%;background:${bg.pattern(Math.round(s.W * 0.018))};transform:rotate(${s.bgAngle ?? 0}deg)"></div>`
+    : '';
+  const gl = s.glare;
+  const glare = gl
+    ? `<div style="position:absolute;left:${(gl[0] - gl[2]) * s.W}px;top:${gl[1] * s.H - gl[2] * 0.7 * s.W}px;width:${gl[2] * 2 * s.W}px;height:${gl[2] * 1.4 * s.W}px;background:radial-gradient(closest-side,rgba(255,255,255,${gl[3]}) 0 50%,rgba(255,255,255,0) 100%)"></div>`
     : '';
   const light = s.light ?? 0;
   const dim = s.dim ?? 0;
@@ -524,6 +754,7 @@ function sceneHtml(s) {
   return `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000">
   <div id="scene" style="position:relative;width:${s.W}px;height:${s.H}px;overflow:hidden;filter:blur(${s.blur ?? 0}px)">
     <div style="position:absolute;inset:0;background:${bg.base}"></div>
+    ${pattern}
     <svg width="${s.W}" height="${s.H}" style="position:absolute;inset:0;mix-blend-mode:multiply;opacity:${bg.strength}">
       <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${bg.grain}" numOctaves="5" seed="${s.seed ?? 11}"/><feColorMatrix values=".4 .4 .4 0 .28  .4 .4 .4 0 .28  .4 .4 .4 0 .28  0 0 0 0 1"/></filter>
       <rect width="100%" height="100%" filter="url(#grain)"/></svg>
@@ -531,6 +762,7 @@ function sceneHtml(s) {
     ${page}
     <div style="position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(ellipse 90% 80% at ${s.lightAt?.[0] ?? 30}% ${s.lightAt?.[1] ?? 22}%,#fff 0,rgb(${255 - 150 * light},${255 - 150 * light},${255 - 140 * light}) 100%)"></div>
     ${sh ? `<div style="position:absolute;left:${(sh[0] - sh[2]) * s.W}px;top:${(sh[1] - sh[2] * 0.7) * s.H}px;width:${sh[2] * 2 * s.W}px;height:${sh[2] * 1.4 * s.H}px;border-radius:45% 55% 60% 40%;background:rgba(10,10,25,${sh[3]});filter:blur(${s.W * 0.045}px);mix-blend-mode:multiply"></div>` : ''}
+    ${glare}
     ${s.cast ? `<div style="position:absolute;inset:0;mix-blend-mode:multiply;background:${s.cast}"></div>` : ''}
     ${dim ? `<div style="position:absolute;inset:0;background:rgba(0,0,0,${dim})"></div>` : ''}
     <svg width="${s.W}" height="${s.H}" style="position:absolute;inset:0;mix-blend-mode:overlay;opacity:${(s.noise ?? 0) * 0.5}">
@@ -575,6 +807,7 @@ for (const [index, original] of SCENES.entries()) {
     text: doc?.text ?? null,
     lang: doc?.lang ?? null,
     doc: s.doc,
+    lost: s.lost ?? null,
   };
   console.log(`${s.name}  ${(jpeg.length / 1024).toFixed(0)} KB`);
 }

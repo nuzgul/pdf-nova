@@ -20,6 +20,10 @@ function sentences<T extends Record<string, string>>(text: string, english: T, t
 /** Why an original text stays in the file under a cover (remove-text.ts `KEPT`), in the page language. */
 export const keptReason = (reason: string, t: EditorMessages['kept']) => sentences(reason, en.kept, t);
 
+/** Why an image of the page was not changed in the page content (page-images.ts), in the page language. */
+export const keptPictureReason = (reason: string, t: Pick<EditorMessages, 'kept' | 'keptPictures'>) =>
+  sentences(keptReason(reason, t.kept), en.keptPictures, t.keptPictures);
+
 /** Warnings about the style of replaced text (text-runs.ts, lift.ts). */
 export const styleWarningText = (text: string, t: EditorMessages['styleWarnings']) =>
   sentences(text, en.styleWarnings, t);

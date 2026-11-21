@@ -655,6 +655,14 @@ function bwFilter(src: Pixels, a: Adjustments): Pixels {
   // Low-light noise would break thin lines into dashes: smooth a little first (not otherwise: smoothing
   // fattens small strokes and closes small counters).
   if (noise > 0.02) boxBlur(v, W, H, 1, 1);
+  // Blur takes depth from marks smaller than its spread (a decimal point, a 0.6 px table rule): they sit near
+  // the threshold and came out lost or dashed, while the halo of small blurred glyphs fell under it and made
+  // them heavier. An unsharp mask (1–2 px) gives the small marks their depth back and narrows the halos;
+  // large strokes and plain paper are unchanged. Measured on the corpus (round 2, RESULTS.md).
+  // The local ink level below is read from the unsharpened values: the overshoot of large strokes would lower
+  // it and cut thin strokes nearby (a receipt's light monospace print broke up).
+  const plain = v.slice();
+  sharpenField(v, W, H, Math.max(1, Math.round(Math.max(W, H) / 1100)), BW_SHARPEN);
   // Local ink level: minimum over 4×4 blocks, spread over a window about as wide as a line of text is high.
   // A wider window let a black heading set the level for the grey line under it, which then vanished.
   const f = 4;
@@ -665,7 +673,7 @@ function bwFilter(src: Pixels, a: Adjustments): Pixels {
     const o = ((y / f) | 0) * sw;
     for (let x = 0; x < W; x++) {
       const j = o + ((x / f) | 0);
-      const val = v[y * W + x];
+      const val = plain[y * W + x];
       if (val < dark[j]) dark[j] = val;
     }
   }
@@ -689,6 +697,18 @@ function bwFilter(src: Pixels, a: Adjustments): Pixels {
     }
   }
   return { data: out, width: W, height: H };
+}
+
+const BW_SHARPEN = 0.8;
+
+/** In-place unsharp mask of a float field (two box passes of `radius`), floored at 0. */
+function sharpenField(v: Float32Array, W: number, H: number, radius: number, amount: number): void {
+  const soft = v.slice();
+  boxBlur(soft, W, H, radius, 2);
+  for (let i = 0; i < v.length; i++) {
+    const s = v[i] + amount * (v[i] - soft[i]);
+    v[i] = s < 0 ? 0 : s;
+  }
 }
 
 /**

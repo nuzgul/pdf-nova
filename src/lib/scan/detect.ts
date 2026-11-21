@@ -86,9 +86,17 @@ export function detectDocument(src: Pixels): DetectResult {
   let best = cands[0];
   // Never crop into the page: a clearly plausible quad (of real borders) that contains the winner is preferred.
   // Frame borders are excluded here: they always contain the page and must win on their own evidence.
+  // The larger quad must also have paper inside each of its corners: the union of a page and a second sheet
+  // lying under it (sides borrowed from both) has desk there.
+  const onPaper = (q: Quad) => cornersOnPaper(q, paper, W, H, mask.threshold);
   for (const c of cands) {
     if (c.score < best.score * 0.82 || c === best || c.frameSides > best.frameSides) continue;
-    if (quadArea(c.quad) > quadArea(best.quad) * 1.05 && contains(c.quad, best.quad, 2)) best = c;
+    if (
+      quadArea(c.quad) > quadArea(best.quad) * 1.05 &&
+      contains(c.quad, best.quad, 2) &&
+      onPaper(c.quad) >= onPaper(best.quad)
+    )
+      best = c;
   }
   const confidence = clamp01((best.score - 0.3) / 0.45) * (best.frameSides >= 2 ? 0.6 : 1);
   if (best.frameSides === 4 || confidence < 0.15) {
@@ -569,8 +577,12 @@ function enumerate(
       if (Math.min(...len) < Math.min(W, H) * 0.1) continue;
       if (Math.max(len[0], len[2]) > 3 * Math.min(len[0], len[2])) continue;
       if (Math.max(len[1], len[3]) > 3 * Math.min(len[1], len[3])) continue;
-      const score = scoreQuad(raw, sides, W, H, paper, paperThreshold, angles, area / imageArea);
+      let score = scoreQuad(raw, sides, W, H, paper, paperThreshold, angles, area / imageArea);
       if (score <= 0) continue;
+      // A page has paper inside its corners; a quad with sides borrowed from a second sheet does not.
+      // One doubtful corner is allowed (a corner in shadow, or on a desk as light as the paper).
+      const corners = cornersOnPaper(raw, paper, W, H, paperThreshold);
+      if (corners <= 2) score *= 0.7 + (0.3 * corners) / 4;
       out.push({
         quad: orderQuad(raw),
         score,
@@ -655,6 +667,29 @@ function scoreQuad(
   const meanE = (ev[0] + ev[1] + ev[2] + ev[3]) / 4;
   const dev = angles.reduce((s, v) => s + Math.abs(90 - v), 0) / 4;
   return (0.55 * minE + 0.45 * meanE) * (0.8 + 0.2 * Math.sqrt(areaFrac)) * (1 - (0.3 * dev) / 40);
+}
+
+/**
+ * Corners with paper just inside them (a small patch 6–10 % of the way to the centre, past a rounded or
+ * dog-eared tip); a corner outside the photo counts as paper (the page runs out of the frame there).
+ */
+function cornersOnPaper(q: Quad, paper: Float32Array, W: number, H: number, threshold: number): number {
+  const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4;
+  const cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
+  let n = 0;
+  for (const p of q) {
+    if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) {
+      n++;
+      continue;
+    }
+    let hits = 0;
+    for (const f of [0.06, 0.08, 0.1]) {
+      const v = sampleBilinear(paper, W, H, p.x + (cx - p.x) * f, p.y + (cy - p.y) * f);
+      if (v > threshold) hits++;
+    }
+    if (hits >= 2) n++;
+  }
+  return n;
 }
 
 function contains(outer: Quad, inner: Quad, tol: number): boolean {

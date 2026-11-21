@@ -60,7 +60,7 @@ const loaded = new Set<string>();
  * Run a document task in the engine worker. The bytes go once per document (a fresh copy, transferred);
  * when the worker no longer has them (it was restarted) it answers NEED_BYTES and they are sent again.
  */
-async function withDocument<T>(file: Blob, run: (token: string, bytes: Uint8Array | null) => Promise<T>) {
+export async function withDocument<T>(file: Blob, run: (token: string, bytes: Uint8Array | null) => Promise<T>) {
   let token = tokens.get(file);
   if (!token) tokens.set(file, (token = crypto.randomUUID()));
   if (loaded.has(token)) {

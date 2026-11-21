@@ -154,6 +154,8 @@ const editor = {
       fillStroke: 'Fill, stroke & effects',
       stroke: 'Stroke',
       whiteout: 'Whiteout',
+      area: 'Cleared area',
+      pictureGone: 'Removed picture',
       highlight: 'Highlight',
       appearance: 'Appearance',
       linkTarget: 'Link target',
@@ -233,6 +235,24 @@ const editor = {
     coverColor: 'Cover color',
     whiteoutNote:
       'Whiteout only covers content visually. The text underneath can still be selected or extracted — use Redact PDF to remove it permanently.',
+    /** A cleared area of a scanned page (the Whiteout tool on a scan, or a picture taken off the scan). */
+    areaHelp:
+      'This area of the scan is cleared and its paper is rebuilt from the paper around it. Ruled lines that cross it are kept.',
+    areaNote:
+      'The scan underneath stays in the file: this hides the area, it does not delete it. Use Redact PDF to remove content permanently.',
+    areaFlat: 'Use a flat color instead',
+    replacePicture: 'Replace with a picture…',
+    /** A picture taken off a scanned page by clicking it. */
+    scanPictureHelp:
+      'Cut from the scan with its own pixels. Move, resize, turn or replace it; delete it to remove it from the page. The paper under it is rebuilt.',
+    /** An image of the page itself, taken off the page by clicking it. */
+    pagePictureHelp:
+      'This is the page’s own picture. Moved, resized or turned, it is saved as the same picture in the page, not compressed again. Delete it to remove it from the page.',
+    pagePictureReplaced:
+      'This picture replaces the page’s own picture, in the same place among the page’s content.',
+    /** The place an image of the page was taken from. */
+    pictureGoneHelp:
+      'The picture that was here is taken out of the page when you save. Delete this to leave the page’s picture where it was.',
     highlightColor: 'Highlight color',
     imageResize: 'Drag a corner to resize — the aspect ratio is kept.',
     commentText: 'Comment text',
@@ -347,6 +367,24 @@ const editor = {
     scan: 'This page is a scanned picture: the new words are drawn over it and the old ones stay in the picture underneath.',
   },
 
+  /**
+   * Why an image of the page could not be changed in the page content (page-images.ts IMAGE_ISSUE and
+   * IMAGE_REFUSED, the same sentences), shown after "drawn on top instead".
+   */
+  keptPictures: {
+    annotation: 'This picture belongs to an annotation, not to the page content.',
+    pattern: 'This picture is part of a repeating pattern fill.',
+    type3: 'This picture is a character of a Type 3 font.',
+    flat: 'This picture has no area on the page.',
+    index: 'This picture was not found on the page.',
+    twice: 'A picture can only be changed once in one save.',
+    box: 'The new place of the picture is not a valid box.',
+    image: 'The new picture could not be read.',
+    raise:
+      'This picture is clipped, and outside its clip it would lose part of how it is drawn, so it was not moved there.',
+    check: 'Changing it would have moved other content, so the page was left as it was.',
+  },
+
   /** Warnings about the style of replaced text. */
   styleWarnings: {
     colorUnmatched: 'Text color could not be matched reliably; check the replacement before saving.',
@@ -397,6 +435,8 @@ const editor = {
   stage: {
     /** aria-label of the page surface. {page} is the page number. */
     surface: 'Page {page} editing surface',
+    /** Beside a cleared area of a scan that sits in a picture or drawing. */
+    areaDoubt: 'Little plain paper around this area: the fill may show. Put its edges on plain paper.',
     /** Handle above a text box being typed in. */
     moveBox: 'Move text box',
     moveBoxTitle: 'Drag to move this text box',
@@ -428,6 +468,15 @@ const editor = {
     textUnreadable:
       'The existing text on this page could not be read. You can still add text and other objects.',
     imageUnreadable: 'That image could not be read. Try a JPG or PNG.',
+    /** The Whiteout tool used on a scanned page. */
+    scanArea:
+      'This page is a scan: the area is cleared and its paper rebuilt from the paper around it. Replace it with a picture in the panel, or leave it empty.',
+    /** An image of a page with real text was clicked. */
+    pagePicture:
+      'This picture was taken off the page. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it. It is saved as the page’s own picture, not compressed again.',
+    /** A picture of a scanned page was clicked. */
+    scanPicture:
+      'This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.',
     /** Download pressed again with no change since the last download. */
     alreadyDownloaded: 'Already downloaded — no new changes.',
     /** Button in that notice. */
@@ -468,6 +517,12 @@ const editor = {
       one: '{count} replaced paragraph could not be removed from the file: covered, original kept underneath. {reason}',
       other:
         '{count} replaced paragraphs could not be removed from the file: covered, original kept underneath. {reason}',
+    } as Plural,
+    /** {count} images of the page; {reason} is a sentence from `keptPictures` (or `kept`). */
+    keptPictures: {
+      one: '{count} picture could not be changed in the page itself: the original is covered and kept underneath, and the picture is drawn on top. {reason}',
+      other:
+        '{count} pictures could not be changed in the page itself: the originals are covered and kept underneath, and the pictures are drawn on top. {reason}',
     } as Plural,
     /** After saving: {count} edited lines run past the room they have (Keep layout never re-wraps them). */
     overflow: {

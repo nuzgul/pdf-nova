@@ -70,6 +70,18 @@ export const FULL_QUAD: Quad = [
   { x: 0, y: 1 },
 ];
 
+/**
+ * Something the photo itself has lost, which no cleaning brings back (src/lib/scan/quality.ts):
+ * glare = a burnt-out reflection, dark = paper too dark for the ink to show, blur = the page is out of focus.
+ */
+export interface QualityIssue {
+  kind: 'glare' | 'dark' | 'blur';
+  /** Share of the page, 0…1. */
+  area: number;
+  /** Bounding box on the flattened page (rotation 0), each value 0…1 of its width/height. */
+  box: { x: number; y: number; w: number; h: number };
+}
+
 /** What turns one photo into one scanned page. */
 export interface PageSettings {
   /** Page outline, 0…1 of the upright photo (EXIF orientation already applied). */

@@ -74,7 +74,38 @@ pieces (A to C) come with it. Weak cases already measured in the docs, to fix an
 - C, mixed pages: in Edit Text a click inside a large image of a page that also has real text reads that picture
   (whole-page OCR, lines kept only inside image boxes and off the real text) and offers its lines as scan lines.
 
+## State at the pause (2026-11-22 ~00:10 UTC, usage limit)
+
+Done and in the WIP commit:
+- `src/lib/pdf/page-images.ts` (+ test, 46 passed in the agent's run): image draws of a page, remove / place /
+  replace in the page content through the text engine's rewriter; 0 changed pixels against native references in
+  pdf.js and PDFium. Six `export`s added in `remove-text.ts`.
+- B wired by the main session (compiles, NOT run): `page-image-tasks.ts` (worker tasks `pageImages`,
+  `pageWithoutImages`, `pictureAlone`), `features/editor/page-pictures.ts`, `ImageObject.pdfImage` /
+  `WhiteoutObject.pdfImage`, export in `edit.ts` (`keptImages`), workspace click → pair, page drawn from a copy
+  without the lifted draws (`PageStage` `base`), Inspector notes, English strings, `keptPictures` sentences + test.
+- A wired earlier (compiles, NOT run): see the log above; e2e `tests/e2e/editor-scan-area.spec.ts` written, not run.
+
+Agents that were still running when the session stopped (their files are on disk, possibly unfinished, check
+`git status` and their tests before trusting them):
+- scanner round 2 (`src/lib/scan/**`, `quality.ts`, `scripts/scan-corpus.mjs`, `tests/scan/**`): no report yet.
+- `src/lib/pdf/scan-erase.ts` + test: exports exist and the editor compiles against them; no report yet; its test
+  file has one type error (`scan-erase.test.ts` line 33, Float32Array generic).
+- real-producer corpus (`scripts/real-pdf-corpus.mjs`, `tests/real-pdfs/`): no report yet.
+
 ## Next
 
-Wait for the three agents, compile, run `tests/e2e/editor-scan-area.spec.ts`, then build B, then C, then the
-scanner notice UI, six languages, the 50-scenario report, regression run, deploy.
+1. `git status`; run `npx vitest run src/lib/pdf/scan-erase.test.ts src/lib/pdf/page-images.test.ts
+   src/features/editor/messages.test.ts src/lib/scan tests/scan --maxWorkers=2`; fix what the agents left unfinished
+   (re-brief an Opus agent per engine if a file is half-done: the briefs are in this log's plan A, B, D).
+2. `npm run typecheck && npm run lint`, then `npm run build` in this worktree and
+   `PORT=3111 npm run test:e2e -- --project=desktop tests/e2e/editor-scan-area.spec.ts`; fix A in the browser.
+3. B: write a unit test for the export (`exportEdits` with a lifted, moved, replaced, deleted page image: same
+   XObject, no new image, `keptImages` on a refused change) and an e2e (click an image of a native PDF, drag,
+   download, compare pixels); try the preview (page drawn without the image) in the browser.
+4. C mixed pages (design note above), the scanner's `quality` notice in `ScanWorkspace`, the real-producer
+   defect list (fix in the engine), scanned-text accuracy if budget allows.
+5. Five translations of the new `editor` (and `scan`) strings with Sonnet agents (`npm run i18n:check`), docs
+   (`EDIT_PDF_PRECISION.md` new section, `scan-engine/RESULTS.md` round 2, `TOOL_STATUS.md`), the 50-scenario
+   report mapped to tests, full regression (unit, build, e2e, check:bundles, knip), merge the live branch,
+   `bash scripts/deploy.sh doc-engines`, live checks, final report.

@@ -30,7 +30,8 @@ import {
 /** SCAN_CORPUS_DIR picks another set, e.g. the held-out `tests/fixtures/scan-corpus-v1` (`--variant 1`). */
 const DIR = path.resolve(process.env.SCAN_CORPUS_DIR ?? 'tests/fixtures/scan-corpus');
 const TAG = process.env.SCAN_CORPUS_DIR ? path.basename(DIR).replace('scan-corpus', 'held-out') : 'corpus';
-const OUT = path.resolve('docs/scan-engine');
+/** SCAN_OUT: where results and contact sheets go (default docs/scan-engine). */
+const OUT = path.resolve(process.env.SCAN_OUT ?? 'docs/scan-engine');
 const run = process.env.SCAN_CORPUS === '1' && existsSync(path.join(DIR, 'truth.json'));
 const withOcr = process.env.SCAN_OCR !== '0';
 
@@ -183,7 +184,8 @@ describe.runIf(run)('scanner on the photo corpus', () => {
     const reader = async (lang: 'eng' | 'ara') => {
       if (!ocr[lang]) {
         const engine = await createWorker(lang, 1, {
-          langPath: path.resolve('public/vendor/tessdata'),
+          // SCAN_TESSDATA: the models when public/vendor is not populated (a fresh worktree).
+          langPath: path.resolve(process.env.SCAN_TESSDATA ?? 'public/vendor/tessdata'),
           cacheMethod: 'none',
           gzip: true,
         });
@@ -321,14 +323,13 @@ describe.runIf(run)('scanner on the photo corpus', () => {
         .jpeg({ quality: 70 })
         .toFile(path.join(OUT, 'examples', `${TAG}-${name}.jpg`));
       rows.push(row);
-      console.log(JSON.stringify(row));
-    }
-    for (const engine of Object.values(ocr)) await engine?.terminate();
-    if (!only)
+      // Written after every scene (vitest hides console output; a long run can be followed in the file).
       writeFileSync(
-        path.join(OUT, TAG === 'corpus' ? 'results.json' : `results-${TAG}.json`),
+        path.join(OUT, `${TAG === 'corpus' ? 'results' : `results-${TAG}`}${only ? '-partial' : ''}.json`),
         JSON.stringify(rows, null, 1),
       );
+    }
+    for (const engine of Object.values(ocr)) await engine?.terminate();
 
     // The bar every scene must clear. Numbers in docs/scan-engine/RESULTS.md come from results.json.
     for (const row of rows) {

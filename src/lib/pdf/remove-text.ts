@@ -86,7 +86,7 @@ export function showIssue(
 }
 
 /** Whether any object of the file other than those in `except` refers to `ref` (direct values, not followed). */
-function referenced(doc: PDFDocument, ref: PDFRef, except: ReadonlySet<PDFRef>): boolean {
+export function referenced(doc: PDFDocument, ref: PDFRef, except: ReadonlySet<PDFRef>): boolean {
   const seen = (v: PDFObject | undefined, depth: number): boolean => {
     if (v === ref) return true;
     if (depth > 32 || !v) return false;
@@ -143,7 +143,7 @@ interface ShowItem {
 }
 
 /** A name as written in content (#xx for what a name cannot hold as is). */
-const pdfName = (name: string) =>
+export const pdfName = (name: string) =>
   `/${Array.from(new TextEncoder().encode(name), (b) =>
     b > 0x20 && b < 0x7f && !'#()<>[]{}/%'.includes(String.fromCharCode(b))
       ? String.fromCharCode(b)
@@ -239,7 +239,7 @@ function contentRefs(doc: PDFDocument, raw: PDFObject | undefined): PDFRef[] {
 }
 
 /** Every content stream part decodes (an undecodable part would be lost by the rewrite). */
-function decodable(page: PDFPage): boolean {
+export function decodable(page: PDFPage): boolean {
   try {
     const contents = page.node.Contents();
     const parts = contents instanceof PDFArray ? contents.asArray() : contents ? [contents] : [];
@@ -254,7 +254,7 @@ function decodable(page: PDFPage): boolean {
  * to any more, so the text they held does not stay in the saved file. Repeated, since one may hold the last
  * reference to another.
  */
-function sweep(doc: PDFDocument, candidates: readonly PDFRef[]) {
+export function sweep(doc: PDFDocument, candidates: readonly PDFRef[]) {
   const left = new Set(candidates);
   for (let again = true; again;) {
     again = false;
@@ -300,7 +300,7 @@ interface StreamNode {
   xobjects: Map<string, PDFRef>;
 }
 
-const dictAt = (dict: PDFDict | undefined, key: string): PDFDict | undefined => {
+export const dictAt = (dict: PDFDict | undefined, key: string): PDFDict | undefined => {
   try {
     return dict?.lookupMaybe(PDFName.of(key), PDFDict);
   } catch {
@@ -316,7 +316,7 @@ const chainKey = (chain: readonly number[]) => chain.join('/');
  * streams and resource dictionaries are never changed. The page is then interpreted again and must draw exactly
  * what the rewrites say, else everything is put back.
  */
-function rewriter(doc: PDFDocument, page: PDFPage, scan: ReturnType<typeof scanPageText>) {
+export function rewriter(doc: PDFDocument, page: PDFPage, scan: ReturnType<typeof scanPageText>) {
   let pageResources: PDFDict | undefined;
   try {
     pageResources = page.node.Resources();

@@ -25,6 +25,7 @@ import { repairPdf } from './repair';
 import { analyzePdf, compressPdf, type CompressOptions } from './compress';
 import { scanImages } from './images';
 import { documentFontsTask, releaseDoc, scanPageTask } from './scan-page';
+import { pageImagesTask, pageWithoutImagesTask, pictureAloneTask } from './page-image-tasks';
 
 /**
  * Operations the PDF worker can run. Adding an entry here makes it available
@@ -60,6 +61,10 @@ export const PDF_TASKS = {
   scanPageText: scanPageTask,
   documentFonts: documentFontsTask,
   releaseDoc,
+  // The page's own pictures in the editor (page-image-tasks.ts), on the same cached document.
+  pageImages: pageImagesTask,
+  pageWithoutImages: pageWithoutImagesTask,
+  pictureAlone: pictureAloneTask,
 } as const;
 
 /** Tasks that only read: their results are data, not PDFs, so output validation is skipped. */
@@ -67,6 +72,7 @@ export const READ_ONLY_TASKS: ReadonlySet<PdfTaskName> = new Set([
   'scanPageText',
   'documentFonts',
   'releaseDoc',
+  'pageImages',
 ]);
 
 export type PdfTaskName = keyof typeof PDF_TASKS;

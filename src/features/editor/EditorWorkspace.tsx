@@ -68,7 +68,9 @@ import {
   type Box,
   type EditorObject,
   type EmbeddedFont,
+  type ImageObject,
   type TextObject,
+  type WhiteoutObject,
 } from '@/lib/pdf/editor-model';
 import { closePdf, openPdf } from '@/lib/pdf/render';
 import { verifyTextExport } from './verify-export';
@@ -79,12 +81,13 @@ import { localLayoutOf, unsupportedChars } from './fonts';
 import { libraryFont, uploadedFonts } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
 import { liftRun, sourceChoices, normalizeObject as normalize, patchObject } from './lift';
-import { keptReason, type EditorMessages } from './messages';
+import { keptPictureReason, keptReason, type EditorMessages } from './messages';
+import { pagePictureAt, pageWithout, picturePixels } from './page-pictures';
 import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
 import { PageStage, translate, type Tool } from './PageStage';
-import { flattenScans, ocrLanguages, scanText } from './scan-text';
+import { flattenScans, ocrLanguages, scanArea, scanPictureAt, scanText } from './scan-text';
 import { SignatureDialog, type SignatureImage } from './SignatureDialog';
 import {
   documentPalette,
@@ -92,6 +95,7 @@ import {
   pageText,
   releaseScans,
   rememberRuns,
+  type PageKind,
   type RunCache,
   type TextRun,
 } from './text-runs';
@@ -244,6 +248,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const selectedId = selectedIds[0] ?? null;
   const setSelectedId = useCallback((id: string | null) => setSelectedIds(id ? [id] : []), []);
   function selectObject(id: string | null, additive = false) {
+    if (id) picking.current++;
     if (opened && id !== opened.text.id) dropOpened();
     if (!id) setSelectedIds([]);
     else if (additive)
@@ -278,11 +283,57 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   /** The open file carries a digital signature, which any saved change invalidates. */
   const [signed, setSigned] = useState<{ file: Blob; signed: boolean } | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
+  /** "Replace with a picture": the file dialog, and the object (a picture, or a cleared area) it is for. */
+  const replaceInput = useRef<HTMLInputElement>(null);
+  const replaceId = useRef<string | null>(null);
+  /** What each page read so far is (a scan, real text…), for the tools that work on a scan's pixels. */
+  const kinds = useRef<{ file: Blob | null; pages: Map<number, PageKind> }>({ file: null, pages: new Map() });
+  /** Bumped by whatever the user does next: a picture still being looked for on the page is then left alone. */
+  const picking = useRef(0);
+  const pageNow = useRef(0);
   const viewport = useRef<HTMLDivElement>(null);
   const task = useTask<{ files: ResultFile[]; checksum: string; snapshot: EditorObject[] }>();
 
   const pageSize = sizes[page];
+  useEffect(() => {
+    pageNow.current = page;
+  }, [page]);
   const pageObjects = useMemo(() => objects.filter((o) => o.page === page), [objects, page]);
+  // Images of the page taken off it (WhiteoutObject.pdfImage) are not the page's to draw any more: it is drawn
+  // from a one-page copy without them (page-pictures.ts), so a picture moved away leaves nothing behind.
+  const liftedKey = useMemo(
+    () =>
+      pageObjects
+        .flatMap((o) => (o.type === 'whiteout' && o.pdfImage ? [o.pdfImage.index] : []))
+        .sort((a, b) => a - b)
+        .join(','),
+    [pageObjects],
+  );
+  const [without, setWithout] = useState<{ file: Blob; page: number; key: string; blob: Blob } | null>(null);
+  const baseSource = file?.status === 'ready' ? file.file : null;
+  useEffect(() => {
+    if (!baseSource || !liftedKey) return;
+    let cancelled = false;
+    void pageWithout(baseSource, page, liftedKey.split(',').map(Number)).then((blob) => {
+      if (!cancelled && blob) setWithout({ file: baseSource, page, key: liftedKey, blob });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [baseSource, page, liftedKey]);
+  useEffect(
+    () => () => {
+      if (without) void closePdf(without.blob);
+    },
+    [without],
+  );
+  const pageBase = useMemo(
+    () =>
+      liftedKey && without && without.file === baseSource && without.page === page && without.key === liftedKey
+        ? { file: without.blob, pageIndex: 0 }
+        : null,
+    [liftedKey, without, baseSource, page],
+  );
   const selected = objects.find((o) => o.id === selectedId) ?? null;
 
   // Read only the current page; large documents must not preload every page.
@@ -354,6 +405,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     let cancelled = false;
     pageText(source, page)
       .then(async ({ runs, kind }) => {
+        rememberKind(source, page, kind);
         if (cancelled) return;
         // A scanned page (with or without a hidden OCR layer) is a picture: Edit Text reads its lines on this
         // device and offers them, said as what they are. Select & Move only uses lines already read.
@@ -392,6 +444,20 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       cancelled = true;
     };
   }, [tool, file, page, pageRuns, t.notices, locale]);
+
+  function rememberKind(source: Blob, p: number, kind: PageKind) {
+    if (kinds.current.file !== source) kinds.current = { file: source, pages: new Map() };
+    kinds.current.pages.set(p, kind);
+  }
+  /** Whether a page is a scan (a picture of a page, with or without a hidden text layer). */
+  async function isScan(source: Blob, p: number): Promise<boolean> {
+    let kind = kinds.current.file === source ? kinds.current.pages.get(p) : undefined;
+    if (!kind) {
+      kind = (await pageText(source, p)).kind;
+      rememberKind(source, p, kind);
+    }
+    return kind === 'scan' || kind === 'ocr';
+  }
 
   const docSource = file?.status === 'ready' ? file.file : null;
   const textInspector = (selected ?? toolDefaults[tool])?.type === 'text';
@@ -455,7 +521,12 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     if (!selected) return;
     const copies = objects
       .filter((o) => selectedIds.includes(o.id))
-      .map((o) => ({ ...translate(o, 12, 12), id: newId() }));
+      // A copy of a picture taken off the page is a picture of its own, not the page's image a second time.
+      .map((o) => ({
+        ...translate(o, 12, 12),
+        id: newId(),
+        ...(o.type === 'image' ? { pdfImage: undefined, coverId: undefined } : {}),
+      }));
     insert(copies);
     setSelectedIds(copies.map((o) => o.id));
   }, [selected, objects, selectedIds, insert]);
@@ -527,9 +598,19 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
           opacity: 1,
         };
         break;
-      case 'whiteout':
-        obj = { id, type: 'whiteout', page, ...(clickOnly ? at(160, 24) : box), color: '#ffffff' };
-        break;
+      case 'whiteout': {
+        const cover = applyToolDefaults(
+          { id, type: 'whiteout', page, ...(clickOnly ? at(160, 24) : box), color: '#ffffff' },
+          toolDefaults.whiteout,
+        ) as WhiteoutObject;
+        // Shown at once as a plain cover; on a scan it then becomes an area whose paper is rebuilt (one step).
+        history.preview((list) => [...list, cover]);
+        setSelectedId(id);
+        setEditingId(null);
+        setTool('select');
+        void coverArea(cover, clickOnly ? box : null);
+        return;
+      }
       case 'highlight':
         obj = { id, type: 'highlight', page, ...(clickOnly ? at(160, 16) : box), color: '#fde047' };
         break;
@@ -571,6 +652,165 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     insert([applyToolDefaults(obj, toolDefaults[t])], id);
     // Drawing and highlighting are usually repeated; other tools hand back to Select.
     if (t !== 'ink' && t !== 'highlight') setTool('select');
+  }
+
+  /**
+   * A cover just drawn (still a preview): on a scanned page it clears its area and the paper is rebuilt from the
+   * scan around it (scan-erase.ts); a click (`point`) on a picture of the scan takes that picture's box. On any
+   * other page it stays the plain cover it is.
+   */
+  async function coverArea(cover: WhiteoutObject, point: { x: number; y: number } | null) {
+    const source = file?.file;
+    let area: Awaited<ReturnType<typeof scanArea>> = null;
+    try {
+      if (source && (await isScan(source, cover.page))) {
+        const picture = point ? await scanPictureAt(source, cover.page, point, false) : null;
+        area = picture ?? (await scanArea(source, cover.page, cover));
+      }
+    } catch {
+      area = null;
+    }
+    if (!area) return history.commit();
+    const { box, look } = area;
+    history.set((list) =>
+      list.map((o) =>
+        o.id === cover.id && o.type === 'whiteout'
+          ? { ...o, ...box, color: look.paper, scan: look, area: true }
+          : o,
+      ),
+    );
+    setNotice(t.notices.scanArea);
+  }
+
+  /**
+   * A click on the page itself in Select & Move or Edit Text: on a scan, a picture (a photo, a logo, a stamp)
+   * under it is taken off the page as a picture object over its cleared area. Like an opened paragraph it is a
+   * preview until it is moved, resized, replaced or deleted.
+   */
+  async function onPickPicture(point: { x: number; y: number }) {
+    const source = file?.file;
+    if (!source || file.status !== 'ready') return;
+    const token = ++picking.current;
+    const p = page;
+    const ids = { cover: newId(), image: newId() };
+    let pair: { cover: WhiteoutObject; image: ImageObject; notice: string } | null = null;
+    try {
+      if (await isScan(source, p)) {
+        const picture = await scanPictureAt(source, p, point, true);
+        if (picture?.bytes)
+          pair = {
+            cover: {
+              id: ids.cover,
+              type: 'whiteout',
+              page: p,
+              ...picture.box,
+              color: picture.look.paper,
+              scan: picture.look,
+              area: true,
+            },
+            image: {
+              id: ids.image,
+              type: 'image',
+              page: p,
+              ...picture.box,
+              bytes: picture.bytes,
+              mime: 'image/png',
+              coverId: ids.cover,
+            },
+            notice: t.notices.scanPicture,
+          };
+      } else {
+        // A page with real content: one of its own images (page-pictures.ts), shown as pdf.js draws it.
+        const found = await pagePictureAt(source, p, point);
+        const bytes = found && (await picturePixels(source, p, found.index));
+        if (found && bytes) {
+          const turn = found.rotation ? { rotation: found.rotation } : {};
+          pair = {
+            cover: {
+              id: ids.cover,
+              type: 'whiteout',
+              page: p,
+              ...found.frame,
+              ...turn,
+              color: '#ffffff',
+              pdfImage: { index: found.index },
+            },
+            image: {
+              id: ids.image,
+              type: 'image',
+              page: p,
+              ...found.frame,
+              ...turn,
+              bytes,
+              mime: 'image/png',
+              coverId: ids.cover,
+              pdfImage: { index: found.index, frame: found.frame, rotation: found.rotation },
+            },
+            notice: t.notices.pagePicture,
+          };
+        }
+      }
+    } catch {
+      pair = null;
+    }
+    if (!pair || token !== picking.current || p !== pageNow.current) return;
+    const { cover, image } = pair;
+    history.preview((list) => [...list, cover, image]);
+    setOpened({ text: image, coverId: cover.id });
+    setSelectedId(image.id);
+    setNotice(pair.notice);
+  }
+
+  /** Inspector "Replace with a picture": a picture gets new pixels in its place; a cleared area gets a picture. */
+  async function onReplaceFiles(list: FileList | null) {
+    const f = list?.[0];
+    const target = objects.find((o) => o.id === replaceId.current);
+    if (!f || !target || (target.type !== 'image' && target.type !== 'whiteout')) return;
+    try {
+      const prepared = await prepareImage(f);
+      const bmp = await createImageBitmap(new Blob([prepared.bytes as BlobPart], { type: prepared.type }));
+      // Inside the place of what it replaces, in its own proportions, centred: never stretched.
+      const k = Math.min(target.w / bmp.width, target.h / bmp.height);
+      const [w, h] = [bmp.width * k, bmp.height * k];
+      bmp.close();
+      const box = { x: target.x + (target.w - w) / 2, y: target.y + (target.h - h) / 2, w, h };
+      if (target.type === 'image') {
+        if (pristine) history.commit();
+        history.set((items) =>
+          items.map((o) =>
+            o.id === target.id && o.type === 'image'
+              ? {
+                  ...o,
+                  ...box,
+                  bytes: prepared.bytes,
+                  mime: prepared.type,
+                  // An image of the page: saved as this picture, where the old one was in the page's content.
+                  ...(o.pdfImage ? { pdfImage: { ...o.pdfImage, replaced: true } } : {}),
+                }
+              : o,
+          ),
+        );
+        setOpened(null);
+      } else {
+        const id = newId();
+        insert(
+          [
+            {
+              id,
+              type: 'image',
+              page: target.page,
+              ...box,
+              bytes: prepared.bytes,
+              mime: prepared.type,
+              coverId: target.id,
+            },
+          ],
+          id,
+        );
+      }
+    } catch {
+      setNotice(t.notices.imageUnreadable);
+    }
   }
 
   /** The face a run's replacement uses where the PDF's own font cannot show the text. */
@@ -661,6 +901,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
 
   /** Click on existing text: open it for editing in place. The Edit Text tool stays selected. */
   async function onPickRun(run: TextRun, background = '#ffffff') {
+    picking.current++;
     const choice = choiceFor(run);
     const face = faces.current.get(faceKey(choice)) ?? (await loadFace(choice).catch(() => undefined));
     await Promise.all(sourceChoicesOf(run).map((c) => c && preload(c)));
@@ -677,6 +918,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
 
   /** Drag on existing text: replace it as a preview; the move that follows commits both as one step. */
   function onLiftRun(run: TextRun, background: string): EditorObject {
+    picking.current++;
     leaveText();
     const choice = choiceFor(run);
     const face = choice.source === 'upload' ? choice.upload : faces.current.get(faceKey(choice));
@@ -755,6 +997,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   }
 
   function chooseTool(id: ToolDef['id']) {
+    picking.current++;
     leaveText();
     if (id === 'redact') {
       void save('redact');
@@ -824,6 +1067,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     let checkNote: string | null = null;
     let keptNote: string | null = null;
     let overflowNote: string | null = null;
+    let pictureNote: string | null = null;
     const result = await task.run(async (step, signal) => {
       const final = current.filter((o) => !(o.type === 'text' && !o.text.trim()));
       if (!final.length && !savedObjects.length && (destination === 'save' || destination === 'download'))
@@ -872,11 +1116,19 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             : {}),
         };
       });
-      const { pdf: out, kept } = payload.length
+      const {
+        pdf: out,
+        kept,
+        keptImages,
+      } = payload.length
         ? await runPdfTaskWithProgress('edit', [bytes, payload], (done, total) =>
             step(fmt(t.export.exporting, { done, total })),
           )
-        : { pdf: bytes, kept: [] };
+        : { pdf: bytes, kept: [], keptImages: [] };
+      if (keptImages.length)
+        pictureNote = plural(locale, t.export.keptPictures, keptImages.length, {
+          reason: keptPictureReason(keptImages[0].reason, t),
+        });
       const checksum = await sha256Hex(out);
       const suffix =
         mode === 'sign'
@@ -915,8 +1167,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       }
       return { files: [f], checksum, snapshot: current };
     });
-    if (checkNote || keptNote || overflowNote)
-      setNotice([keptNote, overflowNote, checkNote].filter(Boolean).join(' '));
+    if (checkNote || keptNote || overflowNote || pictureNote)
+      setNotice([keptNote, pictureNote, overflowNote, checkNote].filter(Boolean).join(' '));
     if (result) {
       const output = result.files[0];
       await commitActiveDocument(new File([output.blob], output.name, { type: 'application/pdf' }), slug);
@@ -1153,6 +1405,18 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                 e.currentTarget.value = '';
               }}
             />
+            <input
+              ref={replaceInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              aria-label={t.inspector.replacePicture}
+              className="sr-only"
+              tabIndex={-1}
+              onChange={(e) => {
+                void onReplaceFiles(e.currentTarget.files);
+                e.currentTarget.value = '';
+              }}
+            />
           </ToolStrip>
 
           {notice === t.notices.scanReading ? (
@@ -1305,6 +1569,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                       onStopEdit={(keep) => editingId && finishEditing(keep)}
                       onPickRun={onPickRun}
                       onLiftRun={onLiftRun}
+                      onPickPicture={(point) => void onPickPicture(point)}
+                      base={pageBase}
                     />
                   </div>
                 ) : (
@@ -1396,6 +1662,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     onDelete={() => selected && remove(selected.id)}
                     onDuplicate={duplicate}
                     onLayer={layer}
+                    onReplacePicture={() => {
+                      replaceId.current = selected?.id ?? null;
+                      replaceInput.current?.click();
+                    }}
                   />
                 ) : (
                   <div className="flex flex-col gap-2 text-body-sm text-on-surface-variant">

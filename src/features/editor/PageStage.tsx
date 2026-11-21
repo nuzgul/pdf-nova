@@ -135,6 +135,11 @@ export function withBox(o: EditorObject, b: Box): EditorObject {
 export interface StageProps {
   file: File;
   pageIndex: number;
+  /**
+   * What the page is drawn from, when not the file's own page: a one-page copy without the images taken off it
+   * (page-pictures.ts). Objects, text and scan patches still refer to `file` and `pageIndex`.
+   */
+  base?: { file: Blob; pageIndex: number } | null;
   pageSize: { w: number; h: number };
   zoom: number;
   objects: EditorObject[];
@@ -159,6 +164,8 @@ export interface StageProps {
   onPickRun: (run: TextRun, background: string) => void;
   /** Drag on existing text: replace it (as a preview, committed with the move) and return the new text object. */
   onLiftRun?: (run: TextRun, background: string) => EditorObject;
+  /** A click on the page itself (Select & Move, Edit Text), in page points: a picture of a scan may be there. */
+  onPickPicture?: (point: { x: number; y: number }) => void;
 }
 
 const area = (b: Box) => Math.max(0, b.w) * Math.max(0, b.h);
@@ -224,7 +231,7 @@ function ScanPatchImage({ id, patch }: { id: string; patch: ShownPatch }) {
 
 export function PageStage(props: StageProps) {
   const t = useWorkspaceMessages('editor', en).stage;
-  const { file, pageIndex, pageSize, zoom, objects, selectedId, editingId, tool, textRuns, onCancel } = props;
+  const { file, pageIndex, base, pageSize, zoom, objects, selectedId, editingId, tool, textRuns, onCancel } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [gesture, setGestureState] = useState<Gesture | null>(null);
@@ -236,6 +243,8 @@ export function PageStage(props: StageProps) {
   const frame = useRef(0);
   const lastRunPress = useRef<{ run: TextRun; at: number } | null>(null);
   const lastObjectPress = useRef<{ id: string; at: number } | null>(null);
+  /** A press on the page itself, until it is released (a click) or becomes something else (a scroll). */
+  const pagePress = useRef<{ clientX: number; clientY: number; point: { x: number; y: number } } | null>(null);
   const pending = useRef<{ clientX: number; clientY: number; shiftKey: boolean } | null>(null);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   useEffect(() => {
@@ -256,7 +265,7 @@ export function PageStage(props: StageProps) {
   // Text already replaced (covered) or under a text box stays out of the way.
   const covers = objects.filter(
     (o): o is Extract<EditorObject, { type: 'whiteout' | 'text' }> =>
-      o.type === 'whiteout' || o.type === 'text',
+      (o.type === 'whiteout' && !o.pdfImage) || o.type === 'text',
   );
   const liftable =
     tool === 'edit-text' || tool === 'select'
@@ -298,9 +307,9 @@ export function PageStage(props: StageProps) {
     let task: { cancel: () => void; promise: Promise<void> } | null = null;
     (async () => {
       setRendering(true);
-      const r = await openPdf(file);
+      const r = await openPdf(base?.file ?? file);
       if (!r.ok || cancelled || !canvasRef.current) return;
-      const pdfPage = await r.doc.getPage(pageIndex + 1);
+      const pdfPage = await r.doc.getPage((base?.pageIndex ?? pageIndex) + 1);
       if (cancelled) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const viewport = pdfPage.getViewport({ scale: zoom * dpr });
@@ -320,7 +329,7 @@ export function PageStage(props: StageProps) {
       cancelled = true;
       task?.cancel();
     };
-  }, [file, pageIndex, zoom]);
+  }, [file, pageIndex, zoom, base?.file, base?.pageIndex]);
 
   const point = (e: { clientX: number; clientY: number }) => {
     const r = svgRef.current!.getBoundingClientRect();
@@ -336,6 +345,8 @@ export function PageStage(props: StageProps) {
     if (tool === 'select' || tool === 'edit-text' || tool === 'image' || tool === 'signature') {
       props.onSelect(null);
       if (editingId) props.onStopEdit();
+      if (tool === 'select' || tool === 'edit-text')
+        pagePress.current = { clientX: e.clientX, clientY: e.clientY, point: p };
       return;
     }
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
@@ -444,13 +455,20 @@ export function PageStage(props: StageProps) {
     }
   }
 
-  function onUp() {
+  function onUp(e: ReactPointerEvent) {
     cancelAnimationFrame(frame.current);
     frame.current = 0;
     if (pending.current) processMove(pending.current);
     pending.current = null;
     const gesture = gestureRef.current;
-    if (!gesture) return;
+    const press = pagePress.current;
+    pagePress.current = null;
+    if (!gesture) {
+      // A click on the page itself, not the start of a scroll or a drag.
+      if (press && Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) < 4)
+        props.onPickPicture?.(press.point);
+      return;
+    }
     if (gesture.kind === 'lift') {
       if (gesture.editOnClick) props.onPickRun(gesture.run, gesture.background);
       else {
@@ -581,6 +599,7 @@ export function PageStage(props: StageProps) {
           cancelAnimationFrame(frame.current);
           frame.current = 0;
           pending.current = null;
+          pagePress.current = null;
           props.onCancel();
           setGesture(null);
         }}
@@ -600,7 +619,8 @@ export function PageStage(props: StageProps) {
             }}
           >
             {/* A replaced scanned line is the picture laid over the scan (scan-text.ts), as it is saved. */}
-            {patches.has(o.id) ? (
+            {/* The place of an image taken off the page: the page is drawn without it (props.base). */}
+            {o.type === 'whiteout' && o.pdfImage ? null : patches.has(o.id) ? (
               <ScanPatchImage id={o.id} patch={patches.get(o.id)!} />
             ) : (
               <ObjectShape o={o} hideText={o.id === editingId && !typingLocal} cut={cuts.get(o.id)} />
@@ -681,6 +701,18 @@ export function PageStage(props: StageProps) {
           />
         )}
       </svg>
+
+      {/* The paper of a cleared area could not be worked out from plain paper around it: said where it is. */}
+      {selected && 'w' in selected && patches.get(selected.id)?.doubt && (
+        <p
+          role="note"
+          data-area-doubt
+          className="absolute z-10 max-w-64 rounded-lg bg-inverse-surface px-2 py-1 text-body-sm text-inverse-on-surface shadow-md"
+          style={{ left: selected.x * zoom, top: (selected.y + selected.h) * zoom + 6 }}
+        >
+          {t.areaDoubt}
+        </p>
+      )}
 
       {editing && editing.type === 'text' && !editing.rotation && (
         <button
