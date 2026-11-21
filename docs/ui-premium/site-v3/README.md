@@ -41,6 +41,7 @@ pointed at:
   scale with their tab; all stilled by reduced motion.
 
 Switching the washes to the admin's lavender is two variables (`--wash-1`, `--wash-2`, `--color-canvas`).
+Owner, asked red or lavender (2026-11-21): "Do what u recommande" → the red brand stays on the public pages.
 
 ## Decisions worth knowing
 

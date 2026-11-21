@@ -2668,6 +2668,8 @@ Branch `claude/inspiring-galileo-9g9wm8`, commit `ecdbe2e`. State: top of docs/H
 >   chaneg to the menu of admin dahsboard , with blured background and fixed and also page can scrol behnd it
 > * i feel the work done only one the home page of UI/UX design not adtepted to the whole website , fix it"
 > then, while the work was running: "dont deply anything yet after u finish"
+> then, asked whether the public pages keep the red brand colours or take the admin's lavender: "Do what u
+> recommande" → red kept (the recommendation), no code change.
 
 Done locally on branch `claude/home-premium-redesign-4645`, not deployed. Notes: docs/ui-premium/site-v3/README.md;
 state and what to do on "deploy": top of docs/HANDOFF.md.
