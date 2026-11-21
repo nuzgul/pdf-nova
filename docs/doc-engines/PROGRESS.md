@@ -38,6 +38,19 @@ All three features were built in earlier rounds; nothing here is rebuilt.
 - D. Scanner: harder generated scenes, glare / lost-text notice.
 - E. Tests (unit, corpus, e2e on exported PDFs), six languages, docs, deploy, live checks.
 
+## Owner steer (2026-11-21 22:05 UTC): "the goal is to optimase those tools to the prefecction"
+
+So the round is first about making the three existing tools better where they measurably fall short, and the new
+pieces (A to C) come with it. Weak cases already measured in the docs, to fix and re-measure, never to hide:
+
+- Scanner (`docs/scan-engine/RESULTS.md`): Arabic reads worse after scanning (71 → 64 %); strong perspective 78 %;
+  handwriting 52 %; white on white 100 → 88 %; Black & white on ruled tables (22 / 57 / 78 %); upside-down tables
+  and receipts not turned; cream paper turned white by Auto; no fold, curl, glare, dark desk or cloth scene.
+- Scanned text (`docs/EDIT_PDF_PRECISION.md` §11): faded blurred photocopy 6 / 9 lines; drawn edges smoother than
+  the scan's; Arabic ink 0.84 to 1.38 word by word; black-and-white 300 dpi 8 / 9.
+- Native text (§7): Arabic letters are re-shaped in a library face (level 3); look-alike letters (level 2);
+  clipping and vertical text covered (level 5); overflow has no way back; mobile e2e not run in round 3.
+
 ## Log
 
 - 2026-11-21 22:10 UTC: audit done, worktree created, this file written. Nothing changed in the code yet.
