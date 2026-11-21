@@ -107,7 +107,7 @@ analytics/ads/YouTube blocked, no sign-in): /api/health revision 6e9ed83; /compr
 page (0 requests in 3 s), hovering "Choose a PDF" requests the engine worker after 134 ms; /, /edit-pdf,
 /scan-to-pdf 200. Rollback image `pdf-nova-app:before-pdf-warmup-20261121-101939` (+ code and DB backups in /root).
 
-## ▶ 2026-11-21: ADMIN RESTYLE LIKE THE OWNER'S REEL — LIVE (`9a485a5`, tag `deploy-20261121-120012`)
+## ▶ 2026-11-21: ADMIN RESTYLE LIKE THE OWNER'S REEL — LIVE (`9a485a5`, tag `deploy-20261121-120012`; title fix `e31b25c`, `deploy-20261121-182747`)
 
 Owner: "analyse this reel https://www.facebook.com/share/r/18phiD2tBy/ and make dashboard admin like this".
 Reel = "Admin Dashboard V15" (Code XR, 6 s): lavender wash, dark indigo floating icon rail with tooltip labels,
@@ -134,11 +134,15 @@ mid-animation frame, reduced motion; no horizontal overflow at 390 px.
 **Live** (owner: "Do it"): /api/health revision 9a485a5; deploy live checks 200; /admin, /fr/admin, /ar/admin/users
 still send signed-out visitors to sign-in; the live chunk `42pg5m17r1epb.css` carries the `.nova-admin` tokens.
 Rollback image `pdf-nova-app:before-admin-reel-restyle-20261121-120012` (+ code and DB backups of the same stamp).
-**Not checked:** the admin itself on the live site (owner's login + 2FA); modules other than Dashboard, Users,
-Analytics, Audit, Settings and Subscriptions one by one.
+**Live admin checked in the owner's Chrome** (owner: "use chrome", his session): rail 76 px / 18 links, hero, calm
+status, lime CTA, 6 activity rows, rolling digits, dark mode, Users page, tooltip text + Escape, no console errors.
+Screenshots impossible (that Chrome window was not being drawn, which also froze its animations).
+**Tab-title fix LIVE** (`e31b25c`, tag `deploy-20261121-182747`, owner: "Yes, deploy"): the tab read
+"Admin | PDF NOVA | PDF NOVA" (layout repeated the brand the root template appends); live tab now "Admin | PDF NOVA".
+Rollback image `pdf-nova-app:before-admin-title-fix-20261121-182747`.
+**Not checked:** modules other than Dashboard, Users, Analytics, Audit, Settings and Subscriptions one by one.
 
-**When the owner says proceed:** owner opens https://pdf-nova.com/admin and checks the rail, the summary card and one
-module in light and dark; fix whatever he reports.
+**When the owner says proceed:** fix whatever he reports about the admin; otherwise nothing pending here.
 
 ## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — LIVE (`b502621`, tag `deploy-20261120-212645`)
 
