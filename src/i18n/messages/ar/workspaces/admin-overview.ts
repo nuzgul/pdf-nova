@@ -19,6 +19,50 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
       // 90d
       '90d': '90 يومًا',
     },
+    hero: {
+      // PDF NOVA, {accent}
+      title: 'PDF NOVA {accent}',
+      // at a glance
+      accent: 'في لمحة',
+      // Last {range}
+      period: 'آخر {range}',
+      // new users
+      newUsers: 'مستخدمون جدد',
+      // revenue
+      revenue: 'إيرادات',
+      // server jobs
+      serverJobs: 'مهام الخادم',
+      // Nothing needs your attention right now.
+      calm: 'لا شيء يحتاج إلى انتباهك الآن.',
+      attention: {
+        // zero: {count} things need your attention
+        zero: 'لا شيء يحتاج إلى انتباهك',
+        // one: {count} thing needs your attention
+        one: 'أمر واحد يحتاج إلى انتباهك',
+        // two: {count} things need your attention
+        two: 'أمران يحتاجان إلى انتباهك',
+        // few: {count} things need your attention
+        few: '{count} أمور تحتاج إلى انتباهك',
+        // many: {count} things need your attention
+        many: '{count} أمرًا يحتاج إلى انتباهك',
+        // other: {count} things need your attention
+        other: '{count} أمر يحتاج إلى انتباهك',
+      },
+      // Reply to tickets
+      openSupport: 'الرد على التذاكر',
+      // View traffic
+      openAnalytics: 'عرض الزيارات',
+      // Recent admin activity
+      activityTitle: 'آخر نشاط للمشرفين',
+      // View all
+      activityAll: 'عرض الكل',
+      // No admin actions recorded yet.
+      activityEmpty: 'لم تُسجَّل أي إجراءات إدارية بعد.',
+      // accounts
+      accounts: 'حسابات',
+      // Accounts by plan: {list}
+      planChart: 'الحسابات حسب الخطة: {list}',
+    },
     alerts: {
       waiting: {
         // zero: {count} support tickets waiting for a reply (Support).

@@ -46,10 +46,14 @@ function useFailureText(): (failure: Failure) => string {
       : errorText(failure, messages, locale) || fmt(t.requestFailed, { status: failure.status });
 }
 
-const buttonClass = (tone: 'danger' | 'primary' | 'neutral') =>
+/** `confirm`: the button inside the dialog. A dangerous action is solid red only there; its trigger is a soft pill. */
+const buttonClass = (tone: 'danger' | 'primary' | 'neutral', confirm = false) =>
   cn(
-    'inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-label-md transition-colors disabled:opacity-50',
-    tone === 'danger' && 'bg-error text-on-error hover:opacity-90',
+    'inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-label-md font-semibold transition-colors disabled:opacity-50',
+    tone === 'danger' &&
+      (confirm
+        ? 'bg-error text-on-error hover:opacity-90'
+        : 'bg-error/10 text-error hover:bg-error hover:text-on-error'),
     tone === 'primary' && 'bg-primary-container text-on-primary hover:bg-primary',
     tone === 'neutral' && 'border border-outline-variant text-on-surface hover:bg-surface-container',
   );
@@ -153,7 +157,7 @@ export function ActionButton({
               <button
                 type="submit"
                 disabled={busy}
-                className={buttonClass(tone === 'neutral' ? 'primary' : tone)}
+                className={buttonClass(tone === 'neutral' ? 'primary' : tone, true)}
               >
                 {busy ? t.working : t.confirm}
               </button>

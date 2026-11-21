@@ -2,11 +2,14 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import Link from '@/i18n/Link';
+import Image from 'next/image';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { withBasePath } from '@/config/base-path';
 import { Icon } from '@/components/icons/Icon';
-import { AppNavLink } from '@/components/layout/app/AppNavLink';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { AdminLanguageSwitcher } from '@/features/admin/AdminLanguageSwitcher';
+import { AdminNav, AdminPage } from '@/features/admin/AdminNav';
+import '@/features/admin/admin.css';
 import { adminSignInPath, getAdminText } from '@/features/admin/i18n';
 import { isAdminLocale } from '@/features/admin/locales';
 import { ADMIN_NAV, currentGate } from '@/features/admin/server';
@@ -92,39 +95,50 @@ export default async function AdminLayout({
   ]);
   return (
     <WorkspaceMessagesProvider messages={messages}>
-      <div className="min-h-screen bg-surface lg:flex">
+      <div className="nova-admin min-h-screen lg:flex lg:gap-2 lg:p-3">
         {/* Owner rule 2026-10-17: an admin's own devices are never counted (docs/ANALYTICS.md). */}
         <ExcludeThisBrowser />
         <aside
           aria-label={a.shell.sidebar}
-          className="border-b border-hairline bg-surface-container-low lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-e lg:border-b-0"
+          className="adm-rail rounded-b-[26px] lg:sticky lg:top-3 lg:flex lg:h-[calc(100dvh-1.5rem)] lg:w-[76px] lg:shrink-0 lg:flex-col lg:rounded-[30px] lg:py-4"
         >
-          <div className="flex items-center gap-2 px-4 py-4">
-            <Link href="/admin" aria-label={a.shell.home}>
-              <BrandLogo height={24} />
+          <div className="flex items-center gap-3 px-4 pt-4 pb-3 lg:justify-center lg:p-0 lg:pb-3">
+            <Link
+              href="/admin"
+              aria-label={a.shell.home}
+              className="adm-nav-link flex size-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm"
+            >
+              <Image
+                src={withBasePath('/images/brand/mark.webp')}
+                alt=""
+                width={28}
+                height={28}
+                unoptimized
+              />
             </Link>
-            <span className="rounded bg-primary-fixed px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-primary">
+            <span className="rounded-full bg-[var(--adm-lime)] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[var(--adm-on-lime)] lg:hidden">
               {a.shell.badge}
             </span>
           </div>
-          <nav className="flex gap-1 overflow-x-auto px-2 pb-2 lg:flex-1 lg:flex-col lg:overflow-y-auto">
-            {nav.map((item) => (
-              <AppNavLink key={item.href} href={item.href} icon={<Icon name={item.icon} size={20} />}>
-                {a.nav[item.key]}
-              </AppNavLink>
-            ))}
-          </nav>
+          <AdminNav
+            items={nav.map((item) => ({
+              href: item.href,
+              label: a.nav[item.key],
+              icon: <Icon name={item.icon} size={20} />,
+            }))}
+          />
         </aside>
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-hairline bg-surface/90 px-4 backdrop-blur-xl lg:px-6">
+          <header className="adm-topbar sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 bg-surface/75 px-4 py-2 backdrop-blur-xl lg:top-3 lg:mx-2 lg:rounded-full lg:px-5">
             <span className="flex items-center gap-2 text-label-md text-on-surface-variant">
               <span
                 className={
                   process.env.NODE_ENV === 'production'
-                    ? 'rounded bg-error/15 px-2 py-0.5 text-error'
-                    : 'rounded bg-tertiary/15 px-2 py-0.5 text-tertiary'
+                    ? 'inline-flex items-center gap-1.5 rounded-full bg-error/12 px-2.5 py-1 font-semibold text-error'
+                    : 'inline-flex items-center gap-1.5 rounded-full bg-tertiary/12 px-2.5 py-1 font-semibold text-tertiary'
                 }
               >
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
                 {process.env.NODE_ENV === 'production' ? a.shell.production : a.shell.development}
               </span>
               <span className="hidden md:inline">{a.shell.warning}</span>
@@ -132,20 +146,28 @@ export default async function AdminLayout({
             <span className="flex min-w-0 items-center gap-2 sm:gap-3">
               <AdminLanguageSwitcher label={a.shell.language} />
               <ThemeToggle />
-              <span className="min-w-0 text-end text-label-md">
-                <span className="block truncate text-on-surface">{admin.email}</span>
-                <span className="block text-label-sm text-on-surface-variant">{a.roles[admin.role]}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-title-sm text-on-primary-fixed uppercase sm:flex"
+                >
+                  {admin.email.charAt(0)}
+                </span>
+                <span className="min-w-0 text-end text-label-md sm:text-start">
+                  <span className="block truncate text-on-surface">{admin.email}</span>
+                  <span className="block text-label-sm text-on-surface-variant">{a.roles[admin.role]}</span>
+                </span>
               </span>
               <Link
                 href="/account"
-                className="rounded-lg border border-hairline px-3 py-1.5 text-label-md hover:bg-surface-container"
+                className="inline-flex min-h-9 items-center rounded-full bg-primary px-4 text-label-md text-on-primary transition-opacity hover:opacity-90"
               >
                 {a.shell.account}
               </Link>
             </span>
           </header>
-          <main id="main" className="mx-auto max-w-[1400px] p-4 lg:p-6">
-            {children}
+          <main id="main" className="mx-auto max-w-[1400px] p-4 lg:px-6 lg:pt-6 lg:pb-10">
+            <AdminPage>{children}</AdminPage>
           </main>
         </div>
       </div>
