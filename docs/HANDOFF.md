@@ -1,6 +1,30 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-21: ROUND 4 — SCAN CARD, PRICING, EXPANDING SIDEBAR, EDITOR OPENS IMAGES — LOCAL ONLY, NOT DEPLOYED
+## ▶ 2026-11-21: HOME AND SITE REDESIGN (ROUNDS 2, 3, 4) — LIVE (`f318d06`, tag `deploy-20261121-201538`)
+
+Owner: **"deploy"** (2026-11-21, after reviewing round 4 locally). The live branch had moved (`e31b25c` admin title
+fix, `b011e0e` docs): merged into `claude/home-premium-redesign-4645`, checked (typecheck, lint, build, e2e admin +
+smoke 24 passed), pushed as `claude/inspiring-galileo-9g9wm8` (`f318d06`), `bash scripts/deploy.sh site-restyle`.
+Rollback image `pdf-nova-app:before-site-restyle-20261121-201538`; code and database backups of the same name in
+`/root`. The three entries below describe the work; where they say "not pushed / not deployed", this entry replaces it.
+
+Checked on https://pdf-nova.com after the deploy (script, headless Chromium, no console error on any page):
+`/api/health` revision `f318d06`, conversion and ai true; `/tools`: tile "49 Tools · 49 available now", no "Soon"
+badge, the top search filters the cards ("esign" → 1), plan filter (Pro → 5 cards), rail opens on its own, expands
+to 248 px with the toggle, bar blurred; `/fr`: scan card links to `/fr/scan-to-pdf` and its demo played, tab counts
+8 / 7 / 20 / 10 / 5 / 3 / 6, no "not available" tag, prices $0 and $2.99; `/pdf-editor`: "Choose a PDF or image",
+a PNG opened as a one-page document; `/fr/merge-pdf`, `/fr/edit-pdf`, `/fr/dashboard`, `/fr/pricing`, `/fr/about`,
+`/ar/tools`, `/fr/tools` dark, `/fr` at 390 px: 200, no horizontal overflow. Not checked on live: Firefox, Safari,
+real phones, signed-in pages, the admin (untouched by this work).
+
+Notes for the next session: three stale files were on the server (`ic/dark_mode.ts`, `ic/light_mode.ts`,
+`AppNavLink.tsx`, all removed by this work); `deploy.sh` asks before deleting such files and cannot ask without a
+terminal, so they were listed with the same comparison (read-only), reviewed, removed, and the script was then run
+with `< /dev/null`. The main checkout `C:\claude\pdf-nova` is behind `origin` now: `git pull` there before new work.
+The worktree `.claude/worktrees/home-premium-redesign-4645` and its branch can be removed once nothing else is
+wanted from it (everything is on the live branch).
+
+## ▶ 2026-11-21: ROUND 4 — SCAN CARD, PRICING, EXPANDING SIDEBAR, EDITOR OPENS IMAGES — LIVE since deploy-20261121-201538
 
 Owner's seven points on the local build (six screenshots; full text in `docs/history/owner-requests.md`). Same
 branch and worktree (`claude/home-premium-redesign-4645`): committed there, **not pushed, not merged into the live
@@ -37,7 +61,7 @@ start it from this worktree with `node node_modules\next\dist\bin\next start -p 
 `/fr/tools` reads 49 available with no "coming soon", the scan card and pricing on `/fr`, an image opened in
 `/fr/edit-pdf`, the sidebar toggle, and the browser console on a page load.
 
-## ▶ 2026-11-21: ROUND 3 — WHOLE SITE IN THE ADMIN DASHBOARD'S STRUCTURE — LOCAL ONLY, NOT DEPLOYED
+## ▶ 2026-11-21: ROUND 3 — WHOLE SITE IN THE ADMIN DASHBOARD'S STRUCTURE — LIVE since deploy-20261121-201538
 
 Owner, after comparing round 2 (five screenshots; full text in `docs/history/owner-requests.md`): the animated
 add-file icon on the whole site, tool counts on the category tabs, one search bar on the directory (the top one, in
@@ -69,7 +93,7 @@ screen readers, Lighthouse. Build gotcha found: write `backdrop-filter` unprefix
 `bash scripts/deploy.sh site-restyle`), then check on https://pdf-nova.com: `/fr/tools` (search filters, tile),
 a tool page (glyph, rail toggle), `/fr/dashboard`, `/fr` (tab counts, phone width), dark theme, `/ar/tools`.
 
-## ▶ 2026-11-21: HOME REDESIGN ROUND 2 (header search, theme switch, drop card, catalog) — LOCAL ONLY, NOT DEPLOYED
+## ▶ 2026-11-21: HOME REDESIGN ROUND 2 (header search, theme switch, drop card, catalog) — LIVE since deploy-20261121-201538
 
 Owner's master prompt + three screenshots, then: **"do not deploy keep local until i say otherwise, wanna compare
 before and after"**. Work is on branch `claude/home-premium-redesign-4645` in the worktree

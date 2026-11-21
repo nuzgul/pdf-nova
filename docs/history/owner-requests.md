@@ -2694,5 +2694,9 @@ state and what to do on "deploy": top of docs/HANDOFF.md.
 > * six screenshot , when click from free to all to pro , no fancy animation smooth , make it look like its
 >   expensive with smooth lil animation and press , like make it prenuim UI"
 
-Done locally on branch `claude/home-premium-redesign-4645`, not deployed (the standing "dont deply anything yet").
-Notes: docs/ui-premium/site-v3/README.md "Round 4"; state: top of docs/HANDOFF.md.
+Done locally on branch `claude/home-premium-redesign-4645`. Notes: docs/ui-premium/site-v3/README.md "Round 4".
+
+> then: "deploy"
+
+Rounds 2, 3 and 4 merged into the live branch and deployed → live deploy-20261121-201538 (`f318d06`). State and live
+checks: top of docs/HANDOFF.md.

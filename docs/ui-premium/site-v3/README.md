@@ -1,5 +1,7 @@
 # Whole-site restyle in the admin dashboard's structure (2026-11-21) — LOCAL ONLY
 
+> Live since 2026-11-21 (`f318d06`, tag `deploy-20261121-201538`). "Local only" below is the state when this was written.
+
 Branch `claude/home-premium-redesign-4645`, on top of the home redesign (`docs/ui-premium/home-v2/README.md`).
 **Not pushed, not deployed** (owner: "dont deply anything yet after u finish"). Pictures side by side:
 `compare.html` in this folder. Owner's request in full: `docs/history/owner-requests.md` (2026-11-21, last entry).

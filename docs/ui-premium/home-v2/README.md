@@ -1,5 +1,7 @@
 # Home page redesign, round 2 (header, drop card, tool catalog) — 2026-11-21
 
+> Live since 2026-11-21 (`f318d06`, tag `deploy-20261121-201538`). "Local only" below is the state when this was written.
+
 Owner's master prompt (docs/history/owner-requests.md, 2026-11-21) with three screenshots of the live page: the
 bordered search square, the catalog ("Catalogue d'instruments de précision") and the drop card. Branch
 `claude/home-premium-redesign-4645`, worktree `.claude/worktrees/home-premium-redesign-4645`. **Not deployed, not
