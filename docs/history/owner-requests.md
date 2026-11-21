@@ -2707,3 +2707,8 @@ Done locally on branch `claude/home-premium-redesign-4645`. Notes: docs/ui-premi
 
 Rounds 2, 3 and 4 merged into the live branch and deployed → live deploy-20261121-201538 (`f318d06`). State and live
 checks: top of docs/HANDOFF.md.
+
+During the work: "another session just pushed to live … not same as whats in localhost:3000" (→ merged the live
+redesign into the branch, rebuilt :3000), "why http://localhost:3000/fr keep showing old design ?" (the local server
+was the earlier build), and about the "Ou ouvrir depuis Google Drive / Dropbox / OneDrive" row: "keep it dont remove
+it" (unchanged; hidden locally only because no drive keys are configured there).

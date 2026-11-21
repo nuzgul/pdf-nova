@@ -8,8 +8,10 @@ sampling (requestAnimationFrame) of the pressed element, the opening/closing ove
 `scrollY` on Back. The press baseline was taken on https://pdf-nova.com (same code, read-only, analytics blocked).
 
 **Expect no visible restyle.** Every failed check was in groups A and B (behaviour) or invisible in a still frame
-(C1, C5). Static before/after pairs differ only where something moves on its own (tool strip, a pulsing dot): home
-1440 0.35-0.68 % of pixels (strip position), /tools ≤ 0.02 % (the dot), every other pair 0.00 %.
+(C1, C5). The captures in `before/` and `after/` are now the redesign: `before/` = live commit `2f76e33` built
+locally, `after/` = this branch, same machine and data (the live site itself differs by configuration: cloud-drive
+buttons and payments are set up there, not locally). Pixels changed: home 1440 0.35-0.70 % (the moving tool strip),
+every other screen 0.00-0.13 % (idle icon animation frames). On the old design the same comparison gave 0.00 %.
 
 | Check | Result | Where, and what was measured | Pattern |
 | --- | --- | --- | --- |

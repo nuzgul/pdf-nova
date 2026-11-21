@@ -11,7 +11,11 @@ the pointer and neighbours slide (`useSortable`); pressed states on tiles, chips
 rem (follows the browser text size); `transition-all` removed; FAQ grows open; phone home Back landed 417 px off
 (promo video poster), now exact; tool strip pauses off screen; page edges bounce (`overscroll contain`); 44 px touch
 hit areas on header icons. Static screenshots unchanged by design.
-Tests: see the checks line in the commit and PROGRESS.md (new `tests/e2e/expensive-feel.spec.ts`).
+Tests on the merged code: typecheck, lint, i18n:check 0 missing, knip (2 older exports), unit 1760 passed / 20 skipped,
+build; e2e full suite with Playwright's own server: 268 passed, 26 skipped, 2 failed — `analytics.spec` row filter
+(fails the same on the live code: duplicate "Watermark PDF" rows) and `account.spec` two-factor (timing flake: it
+replays the TOTP code that turned 2FA on, which only works inside the same 30 s window; then 4/4 passed). New
+`tests/e2e/expensive-feel.spec.ts` 11 tests.
 **Merged with the redesign** (live `2f76e33`, merge `cd2b350`): the pass re-applied to the new header search panel,
 account menu, catalog cards and finder; re-measured live vs local (table at the end of the audit). The remote
 branch has since moved to `75f7bd3` (sidebar, "local, not deployed"), not merged here.
