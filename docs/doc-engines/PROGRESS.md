@@ -54,7 +54,27 @@ pieces (A to C) come with it. Weak cases already measured in the docs, to fix an
 ## Log
 
 - 2026-11-21 22:10 UTC: audit done, worktree created, this file written. Nothing changed in the code yet.
+- 2026-11-21 22:25 UTC: three Opus agents started on new files only: scanner round 2 (`src/lib/scan`, corpus,
+  `quality.ts`), `src/lib/pdf/scan-erase.ts` (area fill), `src/lib/pdf/page-images.ts` (image draws of a native page).
+- 2026-11-21 23:00 UTC: editor side of A written by the main session against the scan-erase contract (not compiled
+  until that file lands): `WhiteoutObject.area`, `ImageObject.coverId`; `scan-text.ts` `areaPatch`, `scanArea`,
+  `scanPictureAt`; workspace: Whiteout on a scan becomes a rebuilt-paper area, a click on a picture of a scan takes
+  it off the page as a picture object over its cleared area (a preview until changed, like an opened paragraph),
+  "Replace with a picture…" in the panel; English strings; `tests/e2e/editor-scan-area.spec.ts` (4 tests on the
+  downloaded PDF). Design for B (native images) and C (mixed pages) is in this file under "Design notes".
+
+## Design notes (decided, not yet built)
+
+- B, native images in the editor: a click on an image of a native page makes a pair like lifted text — a cover
+  carrying `pdfImage: { index }` (the original draw is removed on save) and an image object carrying the same
+  `pdfImage` (saved by drawing the SAME XObject at its box with `changeImages` "place": no recompression, same
+  drawing order; "replace" when its bytes were swapped; "remove" when it was deleted). Preview: the page is drawn
+  from a one-page copy with those draws removed (worker task), the picture itself from a one-page PDF holding only
+  that XObject, rendered by pdf.js. A draw covering the page on a page without text is the scan, not an object.
+- C, mixed pages: in Edit Text a click inside a large image of a page that also has real text reads that picture
+  (whole-page OCR, lines kept only inside image boxes and off the real text) and offers its lines as scan lines.
 
 ## Next
 
-Start A, B and D engines (new files only, independent), then integrate them in the editor one after the other.
+Wait for the three agents, compile, run `tests/e2e/editor-scan-area.spec.ts`, then build B, then C, then the
+scanner notice UI, six languages, the 50-scenario report, regression run, deploy.
