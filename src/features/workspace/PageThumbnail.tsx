@@ -107,7 +107,7 @@ export function PageThumbnail({
           <div className="h-1 w-full rounded bg-surface-container-high" />
           <div className="h-1 w-4/5 rounded bg-surface-container-high" />
           {state === 'error' && (
-            <span className="mt-auto text-[10px] text-on-surface-variant">{t.previewUnavailable}</span>
+            <span className="mt-auto text-[0.625rem] text-on-surface-variant">{t.previewUnavailable}</span>
           )}
         </div>
       )}

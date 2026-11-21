@@ -220,7 +220,7 @@ export function BrowserDiagnostics() {
           {ok === null ? t.checking : ok ? t.ready : t.limited}
         </span>
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-[11px]">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-[0.6875rem]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="text-on-surface-variant">{k}:</dt>

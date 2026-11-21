@@ -28,7 +28,7 @@ const CHECKER = 'repeating-conic-gradient(#d6d3d1 0 25%, #ffffff 0 50%) 0 0 / 8p
 const HUE = 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)';
 const RANGE =
   'h-3 w-full cursor-pointer appearance-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary-container [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-transparent [&::-moz-range-thumb]:shadow [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow';
-const FIELD_LABEL = 'text-[11px] font-medium text-on-surface-variant';
+const FIELD_LABEL = 'text-[0.6875rem] font-medium text-on-surface-variant';
 
 /** Colours picked in this session, newest first (shared by every colour field). */
 let recentColors: string[] = [];
@@ -287,7 +287,7 @@ export function ColorPicker({
                 className={RANGE}
                 style={{ background: `linear-gradient(to right, transparent, ${hex}), ${CHECKER}` }}
               />
-              <span className="w-9 shrink-0 text-end text-[11px] text-on-surface-variant tabular-nums">
+              <span className="w-9 shrink-0 text-end text-[0.6875rem] text-on-surface-variant tabular-nums">
                 {percent(alpha)}%
               </span>
             </div>
@@ -418,7 +418,7 @@ export function ColorField({
             aria-pressed={value === null}
             onClick={() => onChange(value === null ? '#111827' : null)}
             className={cn(
-              'rounded-md px-2 py-1 text-[11px] font-semibold',
+              'rounded-md px-2 py-1 text-[0.6875rem] font-semibold',
               value === null
                 ? 'bg-primary-container text-on-primary'
                 : 'bg-surface-container-low text-on-surface-variant',

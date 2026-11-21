@@ -413,7 +413,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                   key={p.id}
                   ref={sortable.itemRef(i)}
                   className={cn(
-                    'group relative flex flex-col gap-1.5 rounded-xl bg-surface-container-lowest p-2 shadow-sm transition-all',
+                    'group relative flex flex-col gap-1.5 rounded-xl bg-surface-container-lowest p-2 shadow-sm transition',
                     isSelected && 'ring-2 ring-primary-container',
                     sortable.activeIndex === i && 'scale-[1.02] shadow-xl',
                   )}
@@ -486,7 +486,7 @@ export default function OrganizeWorkspace({ slug, accept }: WorkspaceProps) {
                       </div>
                     }
                   />
-                  <span className="truncate text-center text-[11px] text-on-surface-variant">
+                  <span className="truncate text-center text-[0.6875rem] text-on-surface-variant">
                     {[
                       ready.length > 1 ? baseName(file.file.name) : null,
                       fmt(t.grid.sourcePage, { page: p.index + 1 }),

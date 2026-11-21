@@ -303,7 +303,7 @@ export function SignatureDialog({
       ref={dialogRef}
       onClose={onClose}
       aria-label={title}
-      className="m-auto w-[min(640px,calc(100vw-24px))] rounded-2xl bg-surface-container-lowest p-0 shadow-2xl backdrop:bg-inverse-surface/50"
+      className="motion-pop m-auto w-[min(640px,calc(100vw-24px))] rounded-2xl bg-surface-container-lowest p-0 shadow-2xl backdrop:bg-inverse-surface/50"
     >
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between">
@@ -437,7 +437,7 @@ export function SignatureDialog({
                   aria-checked={font === f.id}
                   onClick={() => setFont(f.id)}
                   className={cn(
-                    'flex h-16 items-center justify-center overflow-hidden rounded-xl bg-surface-container-low px-2 text-[28px] ring-1',
+                    'flex h-16 items-center justify-center overflow-hidden rounded-xl bg-surface-container-low px-2 text-[1.75rem] ring-1',
                     font === f.id ? 'ring-2 ring-primary-container' : 'ring-surface-container-high',
                   )}
                   style={{ fontFamily: f.family, color: ink }}

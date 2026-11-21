@@ -89,7 +89,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
             <p className="text-label-md text-white/70">{fmt(hero.period, { range: rangeName })}</p>
             <h2
               id="adm-hero-title"
-              className="mt-2 max-w-xl font-display text-[30px] leading-[38px] font-semibold tracking-[-0.03em] sm:text-[36px] sm:leading-[44px]"
+              className="mt-2 max-w-xl font-display text-[1.875rem] leading-[2.375rem] font-semibold tracking-[-0.03em] sm:text-[2.25rem] sm:leading-[2.75rem]"
             >
               {fmtNodes(hero.title, { accent: <span className="adm-accent-word">{hero.accent}</span> })}
             </h2>
@@ -103,7 +103,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
               <div key={m.label} className="flex min-w-0 flex-col-reverse xl:py-3.5">
                 {/* dt first for valid markup; flex-col-reverse shows the number on top. */}
                 <dt className="mt-0.5 truncate text-label-md text-white/65">{m.label}</dt>
-                <dd className="font-display text-[22px] leading-7 font-semibold tracking-[-0.02em] sm:text-[26px] sm:leading-8">
+                <dd className="font-display text-[1.375rem] leading-7 font-semibold tracking-[-0.02em] sm:text-[1.625rem] sm:leading-8">
                   <RollingValue text={m.value} />
                 </dd>
               </div>

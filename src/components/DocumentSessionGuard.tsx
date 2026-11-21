@@ -161,7 +161,7 @@ export function DocumentSessionGuard() {
           e.preventDefault();
           if (!busy) setPending(null);
         }}
-        className="m-auto w-[min(440px,calc(100vw-32px))] rounded-2xl bg-surface-container-lowest p-6 text-on-surface shadow-xl backdrop:bg-black/40"
+        className="motion-pop m-auto w-[min(440px,calc(100vw-32px))] rounded-2xl bg-surface-container-lowest p-6 text-on-surface shadow-xl backdrop:bg-black/40"
         aria-labelledby="unsaved-title"
       >
         <h2 id="unsaved-title" className="text-title-lg">

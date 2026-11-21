@@ -94,7 +94,9 @@ function FontRow({
         </span>
         {selected && <SvgIcon d={ic_check} size={16} className="text-primary" />}
       </span>
-      {row.note && <span className="block font-sans text-[10px] text-on-surface-variant">{row.note}</span>}
+      {row.note && (
+        <span className="block font-sans text-[0.625rem] text-on-surface-variant">{row.note}</span>
+      )}
     </button>
   );
 }
@@ -264,7 +266,7 @@ export function FontLibrary({
               </p>
             )}
           </div>
-          <label className="flex gap-2 text-[11px] text-on-surface">
+          <label className="flex gap-2 text-[0.6875rem] text-on-surface">
             <input type="checkbox" checked={licensed} onChange={(e) => setLicensed(e.target.checked)} />
             {t.fonts.licensed}
           </label>
@@ -275,7 +277,7 @@ export function FontLibrary({
               disabled={!licensed || busy}
               type="file"
               accept=".ttf,.otf,.woff,.woff2"
-              className="mt-1 w-full text-[11px]"
+              className="mt-1 w-full text-[0.6875rem]"
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
@@ -294,7 +296,7 @@ export function FontLibrary({
               }}
             />
           </label>
-          <p className="mt-2 text-[11px] text-on-surface-variant">{t.fonts.uploadHint}</p>
+          <p className="mt-2 text-[0.6875rem] text-on-surface-variant">{t.fonts.uploadHint}</p>
         </div>
       )}
       {busy && <p role="status">{t.fonts.loading}</p>}

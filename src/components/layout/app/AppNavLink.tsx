@@ -27,7 +27,7 @@ export function AppNavLink({
       prefetch="intent"
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-2 rounded-xl px-3 py-2 transition-all',
+        'flex items-center gap-2 rounded-xl px-3 py-2 transition',
         active
           ? 'bg-surface-container-high text-title-sm text-primary'
           : 'text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface',

@@ -104,7 +104,7 @@ export function QuickStartDropzone({
     <div
       data-upload-variant={variant}
       className={cn(
-        'group relative w-full max-w-2xl rounded-2xl bg-surface-container-lowest p-8 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-10',
+        'group relative w-full max-w-2xl rounded-2xl bg-surface-container-lowest p-8 shadow-xl transition duration-300 hover:shadow-2xl sm:p-10',
         dragging && 'bg-primary-fixed/20 ring-2 ring-primary-container',
       )}
       // Reaching for a file starts loading the PDF engines, so the suggested tool opens it without waiting (warm.ts).

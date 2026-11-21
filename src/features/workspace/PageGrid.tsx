@@ -56,7 +56,7 @@ export function PageGrid({
               label={fmt(t.page, { number: i + 1 })}
               overlay={renderOverlay?.(i)}
             />
-            <span className="flex items-center justify-between gap-1 px-1 text-[11px] whitespace-nowrap">
+            <span className="flex items-center justify-between gap-1 px-1 text-[0.6875rem] whitespace-nowrap">
               <span
                 className={cn(
                   'font-semibold',
@@ -66,11 +66,13 @@ export function PageGrid({
                 {fmt(t.pageShort, { number: i + 1 })}
               </span>
               {state.accent && state.selected ? (
-                <span className={cn('rounded px-1.5 py-0.5 text-[10px] font-semibold', state.accent.badge)}>
+                <span
+                  className={cn('rounded px-1.5 py-0.5 text-[0.625rem] font-semibold', state.accent.badge)}
+                >
                   {state.accent.label}
                 </span>
               ) : (
-                <span className="text-[10px] text-on-surface-variant">
+                <span className="text-[0.625rem] text-on-surface-variant">
                   {state.caption ?? (state.selected ? '' : t.excluded)}
                 </span>
               )}
@@ -86,7 +88,7 @@ export function PageGrid({
           </>
         );
         const classes = cn(
-          'relative flex w-full flex-col gap-1 rounded-lg p-1.5 text-start transition-all',
+          'relative flex w-full flex-col gap-1 rounded-lg p-1.5 text-start transition',
           state.selected
             ? 'bg-surface-container-lowest shadow-sm ring-2'
             : 'bg-surface-container-low opacity-80',

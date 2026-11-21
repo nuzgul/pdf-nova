@@ -2635,3 +2635,10 @@ Branch `claude/pdf-engine-warmup`. State: top of docs/HANDOFF.md; details: docs/
 Then "Do it" (deploy) → live deploy-20261121-120012.
 
 Branch `claude/inspiring-galileo-9g9wm8`, commit `ecdbe2e`. State: top of docs/HANDOFF.md.
+
+## 2026-11-21 — "Make it expensive" pass on the public site
+
+> "/premium-ui and expensive-mode-reference"
+
+Read as: run the premium-ui skill's expensive mode (references/expensive-mode.md) on the live site. Branch
+`claude/expensive-mode-pass` (not merged, not deployed). Audit: docs/ui-premium/AUDIT-expensive-2026-11-21.md.

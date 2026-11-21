@@ -5,6 +5,7 @@ import { withBasePath } from '@/config/base-path';
 import type { Locale } from '@/i18n/config';
 import { ic_pause, ic_play_arrow } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 type Theme = 'light' | 'dark';
 
@@ -40,6 +41,9 @@ export function PromoVideo({
   pauseLabel: string;
 }) {
   const theme = useTheme();
+  // Phones play the vertical edition, so they also get its poster; the 16:9 poster made the box 16:9 until the
+  // video's metadata arrived, and the page below jumped by ~400 px (also on Back).
+  const narrow = useMediaQuery('(max-width: 640px)');
   const ref = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -72,7 +76,7 @@ export function PromoVideo({
         preload="metadata"
         disablePictureInPicture
         aria-label={label}
-        poster={file('16x9', 'jpg')}
+        poster={file(narrow ? '9x16' : '16x9', 'jpg')}
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}
       >

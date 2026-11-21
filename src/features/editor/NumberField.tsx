@@ -115,7 +115,7 @@ export function NumberField({
   );
   return (
     <div className="flex flex-col gap-0.5">
-      <label htmlFor={id} className="text-[11px] font-medium text-on-surface-variant">
+      <label htmlFor={id} className="text-[0.6875rem] font-medium text-on-surface-variant">
         {label}
       </label>
       <div
@@ -157,7 +157,7 @@ export function NumberField({
           )}
         />
         {suffix && (
-          <span className={cn('text-[11px] text-on-surface-variant', stepper && 'pe-1')}>{suffix}</span>
+          <span className={cn('text-[0.6875rem] text-on-surface-variant', stepper && 'pe-1')}>{suffix}</span>
         )}
         {stepper && stepButton(1)}
       </div>

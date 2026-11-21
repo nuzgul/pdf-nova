@@ -234,6 +234,20 @@ test('tool headings, related links and FAQ answers work without JavaScript and m
     await entry.locator('summary').click();
     await expect(entry.locator('p')).toBeVisible();
     await expect(entry.locator('p')).toHaveText(question.acceptedAnswer.text);
+    // The answer grows open (globals.css); with JavaScript off, Playwright's "stable" wait cannot finish if
+    // the next question is still moving, so wait until the open entry keeps its height between two reads.
+    let last = -1;
+    await expect
+      .poll(
+        async () => {
+          const height = await entry.evaluate((e) => e.getBoundingClientRect().height);
+          const settled = height === last;
+          last = height;
+          return settled;
+        },
+        { intervals: [60] },
+      )
+      .toBe(true);
   }
 });
 

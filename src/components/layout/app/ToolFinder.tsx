@@ -103,7 +103,7 @@ export function ToolFinder({
       <dialog
         ref={dialogRef}
         aria-label={t.dialogLabel}
-        className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] max-w-none rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30 open:animate-fade-in"
+        className="motion-pop mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] max-w-none rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30"
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}

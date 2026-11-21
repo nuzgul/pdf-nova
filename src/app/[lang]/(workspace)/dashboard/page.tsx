@@ -119,7 +119,7 @@ export default async function DashboardPage() {
             </Link>
             <Link
               href="/settings"
-              className="flex items-center gap-1 rounded-xl bg-primary-container px-3 py-1.5 text-label-md text-on-primary shadow-sm transition-all hover:bg-primary"
+              className="flex items-center gap-1 rounded-xl bg-primary-container px-3 py-1.5 text-label-md text-on-primary shadow-sm transition hover:bg-primary"
             >
               <Icon name="tune" size={18} />
               {t.settings}
@@ -173,7 +173,7 @@ export default async function DashboardPage() {
                 <li
                   key={key}
                   className={cn(
-                    'rounded px-1.5 py-0.5 font-mono text-[10px]',
+                    'rounded px-1.5 py-0.5 font-mono text-[0.625rem]',
                     on
                       ? 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
                       : 'bg-surface-container text-on-surface-variant line-through',
@@ -253,7 +253,7 @@ export default async function DashboardPage() {
                 <li key={tool.slug}>
                   <Link
                     href={`/${tool.slug}`}
-                    className="group flex h-full flex-col items-center rounded-xl bg-surface-container-lowest p-3 text-center shadow-sm transition-all hover:bg-surface-container-high"
+                    className="group flex h-full flex-col items-center rounded-xl bg-surface-container-lowest p-3 text-center shadow-sm transition hover:bg-surface-container-high"
                   >
                     <span
                       className={cn(
@@ -266,7 +266,7 @@ export default async function DashboardPage() {
                       <Icon name={tool.icon} size={24} />
                     </span>
                     <span className="text-title-sm text-on-surface">{tool.name}</span>
-                    <span className="text-[10px] text-on-surface-variant">{tool.cta}</span>
+                    <span className="text-[0.625rem] text-on-surface-variant">{tool.cta}</span>
                   </Link>
                 </li>
               ) : null,
@@ -284,7 +284,7 @@ export default async function DashboardPage() {
               <Link
                 key={id}
                 href={`/tools#${id}`}
-                className="group flex items-center gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm transition-all hover:bg-surface-container"
+                className="group flex items-center gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm transition hover:bg-surface-container"
               >
                 <span
                   className={cn(

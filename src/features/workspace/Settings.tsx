@@ -134,7 +134,7 @@ export function TextSetting({
           aria-describedby={error ? errId : undefined}
           onChange={(e) => onChange(e.target.value)}
           className={cn(
-            'h-10 w-full rounded-lg bg-surface-container-low px-3 text-label-md text-on-surface transition-all outline-none placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40',
+            'h-10 w-full rounded-lg bg-surface-container-low px-3 text-label-md text-on-surface transition placeholder:text-on-surface-variant focus:bg-surface-container-lowest',
             suffix && 'pr-10',
             error && 'ring-2 ring-error/60',
           )}

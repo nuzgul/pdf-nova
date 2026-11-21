@@ -170,7 +170,7 @@ export function HeaderFooterControls({
             value={zone.text}
             onChange={(e) => set({ text: e.target.value })}
           />
-          <span className="text-[11px]">{t.textHint}</span>
+          <span className="text-[0.6875rem]">{t.textHint}</span>
         </label>
       )}
       {zone.content === 'title' && (
@@ -192,7 +192,7 @@ export function HeaderFooterControls({
               aria-label={t.uploadLabel}
               type="file"
               accept="image/png,image/jpeg"
-              className="w-full text-[11px]"
+              className="w-full text-[0.6875rem]"
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
@@ -226,7 +226,7 @@ export function HeaderFooterControls({
               {t.signature}
             </button>
           )}
-          {!zone.image && <p className="text-[11px]">{t.imageHint}</p>}
+          {!zone.image && <p className="text-[0.6875rem]">{t.imageHint}</p>}
           <label className="block">
             {t.imageWidth}
             <input

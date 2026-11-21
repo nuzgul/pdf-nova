@@ -494,7 +494,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
                 type="button"
                 onClick={split}
                 disabled={!file || !count || !!plan.error || plan.parts.length === 0 || task.running}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md transition-all hover:bg-on-primary-fixed-variant disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md transition hover:bg-on-primary-fixed-variant disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <SvgIcon d={ic_folder_zip} size={20} />
                 {plan.parts.length > 1

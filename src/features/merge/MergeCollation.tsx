@@ -64,7 +64,7 @@ export function MergeCollation({
               label: (
                 <>
                   {t.duplex}{' '}
-                  <span className="rounded bg-primary-fixed px-1 text-[10px] text-primary">{t.pro}</span>
+                  <span className="rounded bg-primary-fixed px-1 text-[0.625rem] text-primary">{t.pro}</span>
                 </>
               ),
             },
@@ -136,10 +136,10 @@ export function MergeCollation({
                         }
                       />
                       <div className="flex items-center justify-between px-1">
-                        <span className="text-[10px] font-semibold text-on-surface">
+                        <span className="text-[0.625rem] font-semibold text-on-surface">
                           {fmt(t.outputPage, { page: start + i + 1 })}
                         </span>
-                        <span className="text-[10px] text-on-surface-variant">
+                        <span className="text-[0.625rem] text-on-surface-variant">
                           {fmt(t.source, { doc: pad(docIndex + 1), page: pageIndex + 1 })}
                         </span>
                       </div>
@@ -148,13 +148,13 @@ export function MergeCollation({
                   {hidden > 0 && (
                     <li className="flex flex-col items-center justify-center gap-1 rounded-lg bg-surface-container-high p-1.5 text-center">
                       <span className="text-title-sm font-bold text-primary">+{hidden}</span>
-                      <span className="text-[11px] text-on-surface-variant">
+                      <span className="text-[0.6875rem] text-on-surface-variant">
                         {fmt(t.morePages, { doc: pad(docIndex + 1) })}
                       </span>
                       <button
                         type="button"
                         onClick={() => onToggleExpanded(plan.file.id)}
-                        className="mt-1 rounded bg-surface-container-lowest px-2 py-0.5 text-[10px] font-semibold text-primary shadow-sm transition-colors hover:bg-surface"
+                        className="mt-1 rounded bg-surface-container-lowest px-2 py-0.5 text-[0.625rem] font-semibold text-primary shadow-sm transition-colors hover:bg-surface"
                       >
                         {t.expand}
                       </button>

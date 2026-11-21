@@ -33,7 +33,7 @@ export async function HomeHero() {
             <span className="hidden h-2 w-2 shrink-0 rounded-full bg-tertiary sm:block" aria-hidden="true" />
             <span className="text-section-header tracking-wider text-on-surface uppercase">{h.eyebrow}</span>
           </p>
-          <h1 className="max-w-4xl text-headline-xl-mobile tracking-tight text-balance text-on-surface sm:text-headline-xl lg:text-[54px] lg:leading-[62px]">
+          <h1 className="max-w-4xl text-headline-xl-mobile tracking-tight text-balance text-on-surface sm:text-headline-xl lg:text-[3.375rem] lg:leading-[3.875rem]">
             {/* Brand in the H1 so "PDF NOVA" searches match the homepage's main heading. */}
             <span className="mb-3 block text-title-sm tracking-[0.2em] text-primary uppercase">
               {siteConfig.name}

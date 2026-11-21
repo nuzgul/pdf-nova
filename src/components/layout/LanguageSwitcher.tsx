@@ -151,7 +151,7 @@ export function LanguageSwitcher({
         aria-label={fmt(m.chrome.currentLanguage, { language: LOCALE_NAMES[locale] })}
         title={label ?? m.chrome.changeLanguage}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-8 items-center gap-1 rounded-full px-2 text-label-md font-semibold text-on-surface-variant uppercase transition-colors hover:bg-surface-container-high hover:text-on-surface"
+        className="hit-44 flex h-8 items-center gap-1 rounded-full px-2 text-label-md font-semibold text-on-surface-variant uppercase transition-colors hover:bg-surface-container-high hover:text-on-surface"
       >
         <SvgIcon d={ic_language} size={18} />
         <span>{locale}</span>
@@ -159,9 +159,10 @@ export function LanguageSwitcher({
       <ul
         id={listId}
         aria-label={label}
-        hidden={!open}
+        data-state={open ? 'open' : 'closed'}
+        data-up={up || undefined}
         className={cn(
-          'absolute end-0 z-[60] w-44 rounded-xl border border-hairline bg-surface-container-lowest p-1 shadow-xl',
+          'motion-menu absolute end-0 z-[60] w-44 rounded-xl border border-hairline bg-surface-container-lowest p-1 shadow-xl',
           up ? 'bottom-full mb-2' : 'top-full mt-2',
         )}
       >

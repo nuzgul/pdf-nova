@@ -28,7 +28,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className={`flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface ${className}`}
+      className={`hit-44 flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface ${className}`}
     >
       <SvgIcon d={ic_dark_mode} size={18} className="dark:hidden" />
       <SvgIcon d={ic_light_mode} size={18} className="hidden dark:block" />

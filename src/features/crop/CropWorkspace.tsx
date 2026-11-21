@@ -398,7 +398,7 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
                             )}
                           />
                         ))}
-                        <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded bg-primary-container px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap text-on-primary">
+                        <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded bg-primary-container px-1.5 py-0.5 font-mono text-[0.625rem] whitespace-nowrap text-on-primary">
                           {showLocal(geo.widthPt - margins.left - margins.right)} ×{' '}
                           {showLocal(geo.heightPt - margins.top - margins.bottom)} {unitName}
                         </span>

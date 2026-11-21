@@ -315,7 +315,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                       aria-label={a.label}
                       onClick={() => setPosition(a.id)}
                       className={cn(
-                        'flex flex-col items-center gap-0.5 rounded-lg py-2 text-[11px] transition-colors',
+                        'flex flex-col items-center gap-0.5 rounded-lg py-2 text-[0.6875rem] transition-colors',
                         position === a.id
                           ? 'bg-primary-container text-on-primary'
                           : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container',
@@ -350,7 +350,9 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
                         />
                         {p.replace('{total}', '{p}')}
                       </span>
-                      <span className="font-mono text-[11px] text-on-surface-variant">{fill(p, 4, 48)}</span>
+                      <span className="font-mono text-[0.6875rem] text-on-surface-variant">
+                        {fill(p, 4, 48)}
+                      </span>
                     </label>
                   ))}
                 </div>

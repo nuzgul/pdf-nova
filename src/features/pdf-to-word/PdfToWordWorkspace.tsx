@@ -413,7 +413,7 @@ export default function PdfToWordWorkspace({ slug, accept, cloudProvider }: Work
                           key={i}
                           className="flex items-start gap-2 rounded-lg bg-surface-container-low px-2 py-1.5"
                         >
-                          <span className="w-9 shrink-0 rounded bg-surface-container-high px-1 text-center text-[10px] leading-5 font-semibold text-on-surface-variant">
+                          <span className="w-9 shrink-0 rounded bg-surface-container-high px-1 text-center text-[0.625rem] leading-5 font-semibold text-on-surface-variant">
                             {t.outline[KIND_TAG[b.kind]]}
                           </span>
                           <span

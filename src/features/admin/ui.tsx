@@ -102,7 +102,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
   return (
     <div className="adm-card min-w-0 p-4">
       <p className="text-label-md text-on-surface-variant">{label}</p>
-      <p className="mt-2 font-display text-[26px] leading-8 font-semibold tracking-[-0.02em] text-on-surface tabular-nums">
+      <p className="mt-2 font-display text-[1.625rem] leading-8 font-semibold tracking-[-0.02em] text-on-surface tabular-nums">
         {typeof value === 'string' ? <RollingValue text={value} /> : value}
       </p>
       {hint && <p className="mt-1.5 text-label-sm text-on-surface-variant">{hint}</p>}

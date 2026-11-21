@@ -368,7 +368,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                   type="button"
                   onClick={merge}
                   disabled={!canMerge}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md transition-all hover:bg-on-primary-fixed-variant hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md transition hover:bg-on-primary-fixed-variant hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <SvgIcon d={ic_layers} size={20} />
                   {t.settings.run}

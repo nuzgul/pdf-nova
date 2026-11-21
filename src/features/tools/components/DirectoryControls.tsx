@@ -88,7 +88,7 @@ export function DirectoryControls({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={fmt(t.searchPlaceholder, { count: counts.all })}
-          className="h-11 w-full rounded-xl bg-surface-container ps-11 pe-4 text-body-md text-on-surface transition-all outline-none placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40"
+          className="h-11 w-full rounded-xl bg-surface-container ps-11 pe-4 text-body-md text-on-surface transition placeholder:text-on-surface-variant focus:bg-surface-container-lowest"
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -104,7 +104,7 @@ export function DirectoryControls({
               aria-pressed={tier === t.id}
               onClick={() => setTier(t.id)}
               className={cn(
-                'rounded-lg px-3 py-1 text-label-md transition-all',
+                'rounded-lg px-3 py-1 text-label-md transition',
                 tier === t.id
                   ? 'bg-primary-container text-on-primary shadow-sm'
                   : 'text-on-surface-variant hover:text-on-surface',
@@ -134,7 +134,7 @@ export function DirectoryControls({
               title={v.label}
               onClick={() => setView(v.id)}
               className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-lg transition-all',
+                'flex h-9 w-9 items-center justify-center rounded-lg transition',
                 view === v.id
                   ? 'bg-surface-container-lowest text-primary shadow-sm'
                   : 'text-on-surface-variant hover:text-on-surface',

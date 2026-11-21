@@ -123,6 +123,9 @@
 .adm-rail-nav::-webkit-scrollbar {
   display: none;
 }
+.adm-nav-link {
+  outline-color: var(--adm-lime); /* set before focus too, so the ring does not fade in from another colour */
+}
 .adm-nav-link:focus-visible {
   outline: 2px solid var(--adm-lime);
   outline-offset: 2px;
@@ -157,9 +160,9 @@
   border-radius: 9999px;
   background: var(--adm-tip-bg);
   color: var(--adm-tip-fg);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
-  line-height: 16px;
+  line-height: 1rem;
   white-space: nowrap;
   box-shadow: var(--adm-shadow-lift);
   opacity: 0;
@@ -226,9 +229,9 @@
   padding: 8px 18px;
   background: var(--adm-lime);
   color: var(--adm-on-lime);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 1.25rem;
   transition:
     transform 100ms ease-out,
     filter 150ms ease-out;

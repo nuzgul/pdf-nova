@@ -31,7 +31,7 @@ export function QuickOpenButton({
         type="button"
         onClick={open}
         className={cn(
-          'flex w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-3 py-2 text-label-md text-on-primary shadow-sm transition-all hover:bg-primary',
+          'flex w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-3 py-2 text-label-md text-on-primary shadow-sm transition hover:bg-primary',
           className,
         )}
       >
@@ -41,7 +41,7 @@ export function QuickOpenButton({
       <dialog
         ref={ref}
         aria-label={t.dialogLabel}
-        className="mx-auto mt-[10vh] w-[min(42rem,calc(100vw-2rem))] max-w-none overflow-visible bg-transparent p-0 backdrop:bg-on-surface/30 open:animate-fade-in"
+        className="motion-pop mx-auto mt-[10vh] w-[min(42rem,calc(100vw-2rem))] max-w-none overflow-visible bg-transparent p-0 backdrop:bg-on-surface/30"
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}

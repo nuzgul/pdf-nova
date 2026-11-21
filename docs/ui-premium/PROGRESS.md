@@ -104,3 +104,28 @@ lint, i18n:check, knip (2 older exports), unit 1744 passed / 20 skipped, build, 
 (headless Chrome, analytics/ads/YouTube blocked): /api/health revision 6e9ed83; /compress-pdf requests no worker
 with the page, hovering "Choose a PDF" requests the engine worker 134 ms later; /, /edit-pdf, /scan-to-pdf 200.
 Rollback image `pdf-nova-app:before-pdf-warmup-20261121-101939`.
+
+## "Make it expensive" pass (2026-11-21, branch `claude/expensive-mode-pass`, NOT merged, NOT deployed)
+
+Owner: `/premium-ui and expensive-mode-reference`. The 20 checks of the skill's expensive mode on home, /tools,
+/compress-pdf, /merge-pdf, /edit-pdf, /pricing (1440 mouse, 375 touch, light and dark). Full table with the
+measurements, the owner list and pending checks: `docs/ui-premium/AUDIT-expensive-2026-11-21.md`. Captures:
+`docs/ui-premium/expensive/before|after/` (static pairs identical except moving content: no restyle).
+- Overlays (`globals.css` `.motion-pop/.motion-sheet/.motion-menu`): drawer slides from its edge and back, dialogs
+  and the tile popover grow from 96 % and shrink back, header menus grow from their corner (AccountMenu and
+  LanguageSwitcher now always rendered with `data-state`); exits 173-229 ms instead of 1 frame (Chromium; other
+  browsers enter animated and close at once). Closing overlays ignore clicks.
+- `useSortable` (Merge, Organize, Image to PDF): the row follows the pointer from the grab point, neighbours slide
+  (FLIP, `flushSync`), release settles into the slot, a settling row can be grabbed again; window listeners because
+  a reorder can drop pointer capture. Keyboard reorder slides too.
+- Pressed states on tool tiles, strip chips, home "Launch Editor" and catalog links (2-23 ms after pointerdown).
+- One focus ring (2 px vermilion, offset 2) everywhere: colour/width/offset preset before focus (no 150 ms morph),
+  input halos removed, home offset 4 → 2; admin rail ring colour preset.
+- Type sizes and line heights px → rem (tokens, home.css, admin.css, 33 components): follows the browser text size, 0 px change at
+  the default. `transition-all` → `transition` (26 class lists). FAQ/sidebar `<details>` grow open (280 ms).
+- Phone home Back landed 417 px off (promo video took the 16:9 poster height first): video box keeps its shape,
+  phones get the 9:16 poster. Tool strip pauses off screen; /tools pulsing dot static. `body` overscroll
+  `none` → `contain` (edges bounce, still no pull-to-refresh). 44 px touch hit areas (`.hit-44`) on header icons,
+  logo and tile "i" buttons, drawing unchanged.
+Tests: new `tests/e2e/expensive-feel.spec.ts` (10 tests, 30/30 over 3 repeats); `seo.spec.ts` FAQ test now waits
+for each answer to finish opening (JS-off pages: Playwright's stability wait never completes while something moves).

@@ -176,74 +176,73 @@ export function AccountMenu({ className }: { className?: string }) {
           setOpen(!open);
           if (!open) refresh();
         }}
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-label-md text-on-primary"
+        className="hit-44 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-label-md text-on-primary"
       >
         {user ? initialsOf(user.name, user.email) : <SvgIcon d={ic_person} size={18} />}
       </button>
-      {open && (
-        <div
-          id={menuId}
-          role="menu"
-          aria-label={t.menu}
-          className="absolute end-0 top-full z-[60] mt-2 flex w-64 flex-col gap-0.5 rounded-xl border border-hairline bg-surface-container-lowest p-2 shadow-xl"
-        >
-          {user ? (
-            <>
-              <div className="px-3 py-2">
-                <p className="truncate text-title-sm text-on-surface">{user.name}</p>
-                <p className="truncate text-body-sm text-on-surface-variant">{user.email}</p>
-              </div>
-              <Link href="/account" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
-                {t.account}
-              </Link>
-              <Link
-                href="/account#billing"
-                role="menuitem"
-                className={itemClasses}
-                onClick={() => setOpen(false)}
-              >
-                {t.billing}
-              </Link>
-              <button type="button" role="menuitem" className={itemClasses} onClick={() => void signOut()}>
-                {t.signOut}
-              </button>
-            </>
-          ) : me && !me.configured ? (
-            <>
-              <p className="px-3 py-2 text-body-sm text-on-surface-variant">{t.notConfigured}</p>
-              <button type="button" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
-                {t.continueAsGuest}
-              </button>
-            </>
-          ) : (
-            <>
-              {unavailable && (
-                <p className="px-3 py-2 text-body-sm text-on-surface-variant">{t.unavailable}</p>
-              )}
-              <Link
-                href={`/sign-in${next}`}
-                role="menuitem"
-                className={itemClasses}
-                onClick={() => setOpen(false)}
-              >
-                {t.signIn}
-              </Link>
-              <Link
-                href={`/sign-up${next}`}
-                role="menuitem"
-                className={itemClasses}
-                onClick={() => setOpen(false)}
-              >
-                {t.createAccount}
-              </Link>
-              <button type="button" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
-                {t.continueAsGuest}
-              </button>
-              <p className="px-3 pt-1 pb-2 text-body-sm text-on-surface-variant">{t.freeWithoutAccount}</p>
-            </>
-          )}
-        </div>
-      )}
+      {/* Always rendered: data-state lets the menu grow in from its corner and shrink back on close (globals.css
+          .motion-menu); while closed it is display: none, so it is out of the tab order and the accessibility tree. */}
+      <div
+        id={menuId}
+        role="menu"
+        aria-label={t.menu}
+        data-state={open ? 'open' : 'closed'}
+        className="motion-menu absolute end-0 top-full z-[60] mt-2 flex w-64 flex-col gap-0.5 rounded-xl border border-hairline bg-surface-container-lowest p-2 shadow-xl"
+      >
+        {user ? (
+          <>
+            <div className="px-3 py-2">
+              <p className="truncate text-title-sm text-on-surface">{user.name}</p>
+              <p className="truncate text-body-sm text-on-surface-variant">{user.email}</p>
+            </div>
+            <Link href="/account" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
+              {t.account}
+            </Link>
+            <Link
+              href="/account#billing"
+              role="menuitem"
+              className={itemClasses}
+              onClick={() => setOpen(false)}
+            >
+              {t.billing}
+            </Link>
+            <button type="button" role="menuitem" className={itemClasses} onClick={() => void signOut()}>
+              {t.signOut}
+            </button>
+          </>
+        ) : me && !me.configured ? (
+          <>
+            <p className="px-3 py-2 text-body-sm text-on-surface-variant">{t.notConfigured}</p>
+            <button type="button" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
+              {t.continueAsGuest}
+            </button>
+          </>
+        ) : (
+          <>
+            {unavailable && <p className="px-3 py-2 text-body-sm text-on-surface-variant">{t.unavailable}</p>}
+            <Link
+              href={`/sign-in${next}`}
+              role="menuitem"
+              className={itemClasses}
+              onClick={() => setOpen(false)}
+            >
+              {t.signIn}
+            </Link>
+            <Link
+              href={`/sign-up${next}`}
+              role="menuitem"
+              className={itemClasses}
+              onClick={() => setOpen(false)}
+            >
+              {t.createAccount}
+            </Link>
+            <button type="button" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
+              {t.continueAsGuest}
+            </button>
+            <p className="px-3 pt-1 pb-2 text-body-sm text-on-surface-variant">{t.freeWithoutAccount}</p>
+          </>
+        )}
+      </div>
     </div>
   );
 }

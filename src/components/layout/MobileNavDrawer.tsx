@@ -49,7 +49,7 @@ export function MobileNavDrawer({
         aria-haspopup="dialog"
         onClick={open}
         className={cn(
-          'inline-flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
+          'hit-44 inline-flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
           className,
         )}
       >
@@ -59,7 +59,7 @@ export function MobileNavDrawer({
         ref={ref}
         aria-label={m.chrome.siteNavigation}
         data-scroll-lock
-        className="m-0 ms-auto h-dvh max-h-dvh w-[min(20rem,85vw)] max-w-none bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30 open:animate-fade-in"
+        className="motion-sheet m-0 ms-auto h-dvh max-h-dvh w-[min(20rem,85vw)] max-w-none bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30"
         onClick={(e) => {
           // Click on the backdrop (the dialog element itself) closes the drawer.
           if (e.target === e.currentTarget) e.currentTarget.close();
@@ -71,7 +71,7 @@ export function MobileNavDrawer({
               type="button"
               aria-label={m.chrome.closeMenu}
               onClick={() => ref.current?.close()}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
+              className="hit-44 inline-flex h-10 w-10 items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container-high"
             >
               <SvgIcon d={ic_close} size={22} />
             </button>

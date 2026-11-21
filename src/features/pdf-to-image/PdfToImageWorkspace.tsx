@@ -242,7 +242,7 @@ export default function PdfToImageWorkspace({ slug, accept }: WorkspaceProps) {
                     <span className="text-body-sm text-on-surface-variant">{t.settings[f.key].body}</span>
                   </span>
                   {(t.settings[f.key] as { badge?: string }).badge && (
-                    <span className="rounded bg-surface-container-high px-1.5 py-0.5 text-[10px] font-semibold text-on-surface-variant">
+                    <span className="rounded bg-surface-container-high px-1.5 py-0.5 text-[0.625rem] font-semibold text-on-surface-variant">
                       {(t.settings[f.key] as { badge?: string }).badge}
                     </span>
                   )}

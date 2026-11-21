@@ -77,10 +77,7 @@ export default async function ToolsPage() {
                   {d.eyebrow}
                 </span>
                 <span className="flex items-center gap-1 text-label-sm text-tertiary">
-                  <span
-                    className="inline-block h-2 w-2 animate-pulse rounded-full bg-tertiary"
-                    aria-hidden="true"
-                  />
+                  <span className="inline-block h-2 w-2 rounded-full bg-tertiary" aria-hidden="true" />
                   {fmt(d.localCount, { count: local })}
                 </span>
               </nav>
@@ -124,7 +121,7 @@ export default async function ToolsPage() {
               </span>
               <a
                 href="#tool-directory"
-                className="flex w-full items-center justify-between rounded-xl bg-surface-container-high px-3 py-2 font-semibold text-primary transition-all"
+                className="flex w-full items-center justify-between rounded-xl bg-surface-container-high px-3 py-2 font-semibold text-primary transition"
               >
                 <span className="flex items-center gap-1.5 text-label-md">
                   <Icon name="auto_stories" size={18} />
@@ -138,7 +135,7 @@ export default async function ToolsPage() {
                 <a
                   key={c.id}
                   href={`#${c.id}`}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-on-surface-variant transition-all hover:bg-surface-container-low"
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-on-surface-variant transition hover:bg-surface-container-low"
                 >
                   <span className="flex items-center gap-1.5 text-label-md">
                     <Icon name={c.icon} size={18} />
@@ -158,7 +155,7 @@ export default async function ToolsPage() {
               <p className="text-body-sm opacity-90">{d.batchBody}</p>
               <Link
                 href="/pricing"
-                className="mt-1 rounded-xl bg-surface-container-lowest px-3 py-1.5 text-center text-label-md text-primary transition-all hover:bg-surface-bright"
+                className="mt-1 rounded-xl bg-surface-container-lowest px-3 py-1.5 text-center text-label-md text-primary transition hover:bg-surface-bright"
               >
                 {d.batchCta}
               </Link>

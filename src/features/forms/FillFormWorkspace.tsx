@@ -38,7 +38,7 @@ import { cn } from '@/lib/utils/cn';
 import { baseName } from '@/lib/utils/format';
 
 const inputClass =
-  'w-full rounded-lg bg-surface-container-low px-3 py-2 text-label-md text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40 disabled:opacity-60';
+  'w-full rounded-lg bg-surface-container-low px-3 py-2 text-label-md text-on-surface focus:bg-surface-container-lowest disabled:opacity-60';
 
 const isEmpty = (v: FormValue | undefined) =>
   v === undefined || v === '' || v === false || (Array.isArray(v) && !v.length);

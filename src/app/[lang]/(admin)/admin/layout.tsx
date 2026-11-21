@@ -117,7 +117,7 @@ export default async function AdminLayout({
                 unoptimized
               />
             </Link>
-            <span className="rounded-full bg-[var(--adm-lime)] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[var(--adm-on-lime)] lg:hidden">
+            <span className="rounded-full bg-[var(--adm-lime)] px-2 py-0.5 text-[0.625rem] font-bold tracking-wider text-[var(--adm-on-lime)] lg:hidden">
               {a.shell.badge}
             </span>
           </div>
