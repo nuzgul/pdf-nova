@@ -19,6 +19,42 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
       // 90d
       '90d': '90 j',
     },
+    hero: {
+      // PDF NOVA, {accent}
+      title: 'PDF NOVA, {accent}',
+      // at a glance
+      accent: 'en un coup d’œil',
+      // Last {range}
+      period: 'Derniers {range}',
+      // new users
+      newUsers: 'nouveaux utilisateurs',
+      // revenue
+      revenue: 'de revenus',
+      // server jobs
+      serverJobs: 'tâches serveur',
+      // Nothing needs your attention right now.
+      calm: 'Rien ne demande votre attention pour le moment.',
+      attention: {
+        // one: {count} thing needs your attention
+        one: '{count} point demande votre attention',
+        // other: {count} things need your attention
+        other: '{count} points demandent votre attention',
+      },
+      // Reply to tickets
+      openSupport: 'Répondre aux tickets',
+      // View traffic
+      openAnalytics: 'Voir le trafic',
+      // Recent admin activity
+      activityTitle: 'Activité admin récente',
+      // View all
+      activityAll: 'Tout voir',
+      // No admin actions recorded yet.
+      activityEmpty: 'Aucune action admin enregistrée pour l’instant.',
+      // accounts
+      accounts: 'comptes',
+      // Accounts by plan: {list}
+      planChart: 'Comptes par offre : {list}',
+    },
     alerts: {
       waiting: {
         // one: {count} support ticket waiting for a reply (Support).

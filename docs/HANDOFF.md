@@ -26,6 +26,49 @@ that file fails on `toHaveURL`, use a new `PORT` before suspecting the code.
 push, `bash scripts/deploy.sh home-redesign`, then check the six home pages, the search and the theme switch on
 https://pdf-nova.com. **If he asks for changes first:** edit in that worktree (`npm run build`, then
 `npx next start -p 3210`; launch configs `pdf-nova-dev-3210` / `pdf-nova-start-3210`).
+## ▶ 2026-11-21: PDF ENGINE WARM-UP — LIVE (`6e9ed83`, tag `deploy-20261121-101939`)
+
+Owner asked why "Analysing…" takes long and said "Yes, do it" to loading the PDF engines when a visitor reaches for a
+file. Done and tested (e2e 84 passed): `src/lib/pdf/warm.ts`, hooks in `AddFilesZone` / `QuickStartDropzone`; the size
+breakdown now appears 54-740 ms after the file instead of 0.7-2.5 s. Details: `docs/ui-premium/PROGRESS.md`
+"PDF engine warm-up". Deployed by a side session: the live head had moved by two docs-only commits (`b3f601d`,
+`259dcd0`), merged (no code difference from the tested `68ca9ff`, so no re-run). **Live check** (headless Chrome,
+analytics/ads/YouTube blocked, no sign-in): /api/health revision 6e9ed83; /compress-pdf loads no worker with the
+page (0 requests in 3 s), hovering "Choose a PDF" requests the engine worker after 134 ms; /, /edit-pdf,
+/scan-to-pdf 200. Rollback image `pdf-nova-app:before-pdf-warmup-20261121-101939` (+ code and DB backups in /root).
+
+## ▶ 2026-11-21: ADMIN RESTYLE LIKE THE OWNER'S REEL — LIVE (`9a485a5`, tag `deploy-20261121-120012`)
+
+Owner: "analyse this reel https://www.facebook.com/share/r/18phiD2tBy/ and make dashboard admin like this".
+Reel = "Admin Dashboard V15" (Code XR, 6 s): lavender wash, dark indigo floating icon rail with tooltip labels,
+white 22 px cards, lime accent CTA, dark hero card with an italic serif accent word, count-up numbers, staggered
+blur-in page entry. Frames read in Chrome (contact sheet, nothing downloaded). Its opening circle reveal is a video
+edit and was left out.
+- `src/features/admin/admin.css`: colour roles re-declared on `.nova-admin` (light + dark), so all 17 modules follow;
+  the public site keeps its red theme. Motion (page entry, rolling digits, bars rise, ring sweep) with a
+  reduced-motion path; form controls and submit buttons rounded without editing each page.
+- `AdminNav.tsx`: icon rail on desktop with one fixed tooltip (hover + keyboard focus, Escape hides it), labelled
+  pills on phones; `AdminPage` replays the entry per module, not per query.
+- `ui.tsx`: cards, Stat, `RollingValue` (digits keep the real text; in Arabic a value with letters stays plain, a
+  numeric one is isolated left-to-right: split digits were reversed before this guard), bars, pill tabs/links,
+  table hover. `AdminActions.tsx`: danger triggers are soft red pills, solid red only in the confirm dialog.
+- Overview `page.tsx`: hero with real numbers, the alerts and a lime CTA (support when tickets wait, else traffic),
+  recent admin activity (audit log, needs `audit.read`), accounts-by-plan ring. Hero strings in en/fr/ar.
+Tests: typecheck, lint, i18n:check, build pass; knip shows only the 2 older exports. e2e admin, admin-audit,
+admin-row-actions, analytics, support all pass on a fresh test database (`AUTH_DB_PATH` set to a new file): the
+first run's 4 failures were left-over data from earlier runs in the shared e2e DB (duplicate "Watermark PDF" rows)
+and a slow first sign-in. Unit tests: 3 failures outside this change, all in `src/services/ai/requests.test.ts`
+(a 30 s timeout and "translates with Haiku 5.5" receiving `claude-sonnet-5-5`) and a cleanup.test timeout that
+passed alone; no AI or auth code was touched. Renders checked: 1440 and 390 px, light, dark, Arabic, tooltip,
+mid-animation frame, reduced motion; no horizontal overflow at 390 px.
+**Live** (owner: "Do it"): /api/health revision 9a485a5; deploy live checks 200; /admin, /fr/admin, /ar/admin/users
+still send signed-out visitors to sign-in; the live chunk `42pg5m17r1epb.css` carries the `.nova-admin` tokens.
+Rollback image `pdf-nova-app:before-admin-reel-restyle-20261121-120012` (+ code and DB backups of the same stamp).
+**Not checked:** the admin itself on the live site (owner's login + 2FA); modules other than Dashboard, Users,
+Analytics, Audit, Settings and Subscriptions one by one.
+
+**When the owner says proceed:** owner opens https://pdf-nova.com/admin and checks the rail, the summary card and one
+module in light and dark; fix whatever he reports.
 
 ## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — LIVE (`b502621`, tag `deploy-20261120-212645`)
 

@@ -9,6 +9,7 @@ import { DriveImportButtons } from '@/features/cloud-drives/DriveImportButtons';
 import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
+import { warmPdfEngines } from '@/lib/pdf/warm';
 import { cn } from '@/lib/utils/cn';
 
 /**
@@ -40,9 +41,16 @@ export function AddFilesZone({
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   usePreHydrationFiles(inputRef, onFiles);
+  // A visitor reaching for a file (hover, tap, keyboard focus, a dragged file): start loading the PDF engines now,
+  // so they are ready when the file arrives instead of starting then (warm.ts). Only where PDFs are accepted.
+  const warm = /pdf/i.test(accept) ? warmPdfEngines : undefined;
   const dropProps = {
+    onPointerEnter: warm,
+    onPointerDown: warm,
+    onFocus: warm,
     onDragEnter: (e: React.DragEvent) => {
       e.preventDefault();
+      warm?.();
       setOver(true);
     },
     onDragOver: (e: React.DragEvent) => e.preventDefault(),

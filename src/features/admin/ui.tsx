@@ -1,6 +1,8 @@
 import Link from '@/i18n/Link';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { localeDir } from '@/i18n/config';
 import { fmt } from '@/i18n/format';
+import { getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils/cn';
 import type { TicketStatus } from '@/services/support/tickets';
 import { getAdminText } from './i18n';
@@ -12,7 +14,39 @@ import { getAdminText } from './i18n';
 
 /** A link styled like the neutral action buttons, for the Actions column of the tables ("Open"). */
 export const ROW_LINK =
-  'inline-flex items-center justify-center rounded-lg border border-outline-variant px-3 py-1.5 text-label-md text-on-surface transition-colors hover:bg-surface-container';
+  'inline-flex items-center justify-center rounded-full border border-outline-variant px-3.5 py-1.5 text-label-md text-on-surface transition-colors hover:border-transparent hover:bg-primary hover:text-on-primary';
+
+/** Letters or bidi marks: in a right-to-left page the browser's own ordering of such a value must be kept. */
+const NEEDS_BIDI = /[\p{L}؜‎‏‪-‮⁦-⁩]/u;
+
+/**
+ * A formatted number whose digits roll into place (admin.css `.adm-digit`): up from 0 on the first render, from
+ * the old digit when the value changes. The text stays the real value; anything that is not 0-9 stays still.
+ * Each digit is its own box, which the bidi algorithm would reorder in Arabic: there the value is isolated
+ * left-to-right (digits and symbols only, which display the same either way), or left plain when it has letters.
+ */
+export async function RollingValue({ text }: { text: string }) {
+  const rtl = localeDir(await getLocale()) === 'rtl';
+  if (rtl && NEEDS_BIDI.test(text)) return <span className="whitespace-nowrap tabular-nums">{text}</span>;
+  const chars = [...text];
+  const digits = chars.filter((c) => c >= '0' && c <= '9').length;
+  let seen = 0;
+  return (
+    <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
+      {chars.map((c, i) => {
+        // Keyed from the right so the units digit stays the same element when the value gains a digit.
+        const key = chars.length - i;
+        if (c < '0' || c > '9') return <span key={`c${key}`}>{c}</span>;
+        const k = digits - 1 - seen++;
+        return (
+          <span key={`d${key}`} className="adm-digit" style={{ '--d': c, '--k': k } as CSSProperties}>
+            {c}
+          </span>
+        );
+      })}
+    </bdi>
+  );
+}
 
 export function PageHeader({
   title,
@@ -24,9 +58,9 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-headline-sm text-on-surface">{title}</h1>
+        <h1 className="font-display text-headline-lg tracking-[-0.03em] text-on-surface">{title}</h1>
         {intro && <p className="mt-1 max-w-3xl text-body-sm text-on-surface-variant">{intro}</p>}
       </div>
       {actions}
@@ -49,13 +83,13 @@ export function Card({
     <section
       className={cn(
         // min-w-0: inside a grid, a wide table scrolls in its own box instead of widening the page.
-        'min-w-0 rounded-xl border border-hairline bg-surface-container-lowest p-4 shadow-sm',
+        'adm-card min-w-0 p-5',
         className,
       )}
     >
       {(title || actions) && (
         <div className="mb-3 flex items-center justify-between gap-2">
-          {title && <h2 className="text-title-sm text-on-surface">{title}</h2>}
+          {title && <h2 className="text-title-md text-on-surface">{title}</h2>}
           {actions}
         </div>
       )}
@@ -66,10 +100,12 @@ export function Card({
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-hairline bg-surface-container-lowest p-4 shadow-sm">
-      <p className="text-label-sm tracking-wide text-on-surface-variant uppercase">{label}</p>
-      <p className="mt-1 text-headline-sm text-on-surface tabular-nums">{value}</p>
-      {hint && <p className="mt-1 text-label-sm text-on-surface-variant">{hint}</p>}
+    <div className="adm-card min-w-0 p-4">
+      <p className="text-label-md text-on-surface-variant">{label}</p>
+      <p className="mt-2 font-display text-[26px] leading-8 font-semibold tracking-[-0.02em] text-on-surface tabular-nums">
+        {typeof value === 'string' ? <RollingValue text={value} /> : value}
+      </p>
+      {hint && <p className="mt-1.5 text-label-sm text-on-surface-variant">{hint}</p>}
     </div>
   );
 }
@@ -78,10 +114,11 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 export async function Trend({ now, before }: { now: number; before: number }) {
   if (!before && !now) return null;
   const { a, f } = await getAdminText('admin');
-  if (!before) return <span className="text-tertiary">{a.ui.newThisPeriod}</span>;
+  const chip = 'inline-flex rounded-full px-2 py-0.5 font-semibold whitespace-nowrap';
+  if (!before) return <span className={`${chip} bg-tertiary/12 text-tertiary`}>{a.ui.newThisPeriod}</span>;
   const pct = Math.round(((now - before) / before) * 100);
   return (
-    <span className={pct >= 0 ? 'text-tertiary' : 'text-error'}>
+    <span className={cn(chip, pct >= 0 ? 'bg-tertiary/12 text-tertiary' : 'bg-error/12 text-error')}>
       {pct >= 0 ? '▲' : '▼'} {fmt(a.ui.vsPrevious, { pct: f.num(Math.abs(pct)) })}
     </span>
   );
@@ -108,12 +145,26 @@ export async function BarChart({
       <svg
         viewBox="0 0 100 40"
         preserveAspectRatio="none"
-        className="h-36 w-full"
+        className="h-40 w-full"
         role="img"
         aria-label={fmt(a.ui.chartLabel, { label, total: f.num(total) })}
       >
+        {[10, 20, 30].map((y) => (
+          <line
+            key={y}
+            x1="0"
+            x2="100"
+            y1={y}
+            y2={y}
+            vectorEffect="non-scaling-stroke"
+            strokeDasharray="3 4"
+            className="stroke-hairline"
+          />
+        ))}
         {data.map((d, i) => {
           const h = (d.value / max) * 38;
+          // Bars rise once when the chart appears; the whole run takes at most 320 ms.
+          const delay = { '--delay': `${Math.round((i / data.length) * 320)}ms` } as CSSProperties;
           const e = secondary ? ((secondary[i]?.value ?? 0) / max) * 38 : 0;
           return (
             <g key={d.day}>
@@ -125,14 +176,22 @@ export async function BarChart({
                 })}
               </title>
               <rect
-                x={i * w + w * 0.15}
+                x={i * w + w * 0.18}
                 y={40 - h}
-                width={w * 0.7}
+                width={w * 0.64}
                 height={h}
-                className="fill-primary-container"
+                style={delay}
+                className="adm-bar fill-primary-container"
               />
               {e > 0 && (
-                <rect x={i * w + w * 0.15} y={40 - e} width={w * 0.7} height={e} className="fill-error" />
+                <rect
+                  x={i * w + w * 0.18}
+                  y={40 - e}
+                  width={w * 0.64}
+                  height={e}
+                  style={delay}
+                  className="adm-bar fill-error"
+                />
               )}
             </g>
           );
@@ -166,18 +225,18 @@ export async function Table({
         <thead>
           <tr className="border-b border-hairline text-label-sm text-on-surface-variant">
             {head.map((h) => (
-              <th key={h} className="px-2 py-2 text-start font-medium whitespace-nowrap">
+              <th key={h} className="px-3 py-2.5 text-start font-semibold whitespace-nowrap">
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-hairline">
+        <tbody className="divide-y divide-hairline [&>tr]:transition-colors [&>tr:hover]:bg-surface-container-low">
           {hasRows ? (
             children
           ) : (
             <tr>
-              <td colSpan={head.length} className="px-2 py-6 text-center text-on-surface-variant">
+              <td colSpan={head.length} className="px-3 py-8 text-center text-on-surface-variant">
                 {empty ?? a.ui.nothingYet}
               </td>
             </tr>
@@ -197,7 +256,7 @@ export const Td = ({
   className?: string;
   colSpan?: number;
 }) => (
-  <td colSpan={colSpan} className={cn('px-2 py-2 align-top', className)}>
+  <td colSpan={colSpan} className={cn('px-3 py-2.5 align-top', className)}>
     {children}
   </td>
 );
@@ -217,7 +276,12 @@ export function Badge({
     brand: 'bg-primary-fixed text-primary',
   };
   return (
-    <span className={cn('inline-flex rounded-full px-2 py-0.5 text-label-sm whitespace-nowrap', tones[tone])}>
+    <span
+      className={cn(
+        'inline-flex rounded-full px-2.5 py-0.5 text-label-sm font-semibold whitespace-nowrap',
+        tones[tone],
+      )}
+    >
       {children}
     </span>
   );
@@ -226,7 +290,7 @@ export function Badge({
 /** Truthful placeholder for something not built or not configured yet. */
 export function NotAvailable({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-5">
+    <div className="rounded-[22px] border border-dashed border-outline-variant bg-surface-container-low/80 p-5">
       <p className="text-title-sm text-on-surface">{title}</p>
       <div className="mt-2 max-w-3xl space-y-2 text-body-sm text-on-surface-variant">{children}</div>
     </div>
@@ -247,17 +311,20 @@ export async function RangeTabs({ path, current }: { path: string; current: stri
   const { a } = await getAdminText('admin');
   const labels = { '7d': a.ui.range7, '30d': a.ui.range30, '90d': a.ui.range90 };
   return (
-    <nav aria-label={a.ui.dateRange} className="flex flex-wrap gap-1 rounded-lg bg-surface-container p-1">
+    <nav
+      aria-label={a.ui.dateRange}
+      className="flex flex-wrap gap-1 rounded-full border border-[var(--adm-card-border)] bg-surface-container-lowest p-1 shadow-[var(--adm-shadow-card)]"
+    >
       {(['7d', '30d', '90d'] as const).map((r) => (
         <Link
           key={r}
           href={`${path}?range=${r}`}
           aria-current={r === current ? 'page' : undefined}
           className={cn(
-            'rounded-md px-3 py-1 text-label-md',
+            'inline-flex min-h-9 items-center rounded-full px-4 text-label-md transition-colors',
             r === current
-              ? 'bg-surface-container-lowest text-primary shadow-sm'
-              : 'text-on-surface-variant hover:text-on-surface',
+              ? 'bg-primary font-semibold text-on-primary'
+              : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
           )}
         >
           {labels[r]}
@@ -297,7 +364,7 @@ export async function Pager({
         {page > 1 && (
           <Link
             href={href(page - 1)}
-            className="rounded-md border border-hairline px-3 py-1 hover:bg-surface-container"
+            className="inline-flex min-h-9 items-center rounded-full border border-outline-variant px-4 hover:bg-surface-container"
           >
             {a.ui.previous}
           </Link>
@@ -305,7 +372,7 @@ export async function Pager({
         {page < pages && (
           <Link
             href={href(page + 1)}
-            className="rounded-md border border-hairline px-3 py-1 hover:bg-surface-container"
+            className="inline-flex min-h-9 items-center rounded-full border border-outline-variant px-4 hover:bg-surface-container"
           >
             {a.ui.next}
           </Link>

@@ -1,0 +1,387 @@
+/*
+ * Admin look (owner request 2026-11-21, reference reel "Admin Dashboard V15"): lavender wash, a dark floating
+ * icon rail, white rounded cards, one lime accent for the main call to action, rolling numbers and a short
+ * staggered page entry. The colour roles are re-declared on .nova-admin only, so every admin module picks
+ * them up through the usual token classes and the public site keeps its red theme.
+ */
+.nova-admin {
+  --adm-ink: #1d1a4a;
+  --adm-rail: #1d1a4a;
+  --adm-lime: #d7f36b;
+  --adm-on-lime: #1d1a4a;
+  --adm-wash-1: #e3dcff;
+  --adm-wash-2: #e2ecff;
+  --adm-card-border: rgb(29 26 74 / 0.07);
+  --adm-shadow-card: 0 1px 2px rgb(29 26 74 / 0.05), 0 10px 28px -8px rgb(29 26 74 / 0.12);
+  --adm-shadow-lift: 0 2px 4px rgb(29 26 74 / 0.06), 0 18px 40px -10px rgb(29 26 74 / 0.18);
+  --adm-tip-bg: #16133d;
+  --adm-tip-fg: #ffffff;
+  --adm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --color-primary: #4f46e5;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #5b4ee0;
+  --color-on-primary-container: #f0eeff;
+  --color-primary-fixed: #e8e5ff;
+  --color-primary-fixed-dim: #cdc6ff;
+  --color-on-primary-fixed: #1e1660;
+  --color-on-primary-fixed-variant: #3a2fb8;
+  --color-surface-tint: #5b4ee0;
+  --color-secondary: #5d5a7a;
+  --color-secondary-container: #e4e1f3;
+  --color-tertiary: #13795b;
+  --color-tertiary-container: #d4f3e6;
+  --color-error: #c42b2b;
+  --color-error-container: #fde3e3;
+  --color-background: #f3f2fa;
+  --color-surface: #f3f2fa;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f8f7fd;
+  --color-surface-container: #efedf8;
+  --color-surface-container-high: #e7e4f4;
+  --color-surface-container-highest: #dfdbef;
+  --color-surface-variant: #dfdbef;
+  --color-on-surface: #16143a;
+  --color-on-surface-variant: #565379;
+  --color-outline: #77739b;
+  --color-outline-variant: #d3cfe6;
+  --color-hairline: #e6e3f2;
+  --background-color-primary: #1d1a4a;
+  --background-color-on-primary-fixed-variant: #3a2fb8;
+  --background-color-tertiary: #13795b;
+  --background-color-error: #c42b2b;
+
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+}
+
+:root[data-theme='dark'] .nova-admin {
+  --adm-rail: #0a0818;
+  --adm-wash-1: rgb(108 92 231 / 0.22);
+  --adm-wash-2: rgb(80 120 255 / 0.1);
+  --adm-card-border: rgb(255 255 255 / 0.06);
+  --adm-shadow-card: 0 1px 2px rgb(0 0 0 / 0.45), 0 8px 24px -10px rgb(0 0 0 / 0.5);
+  --adm-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.5), 0 18px 40px -12px rgb(0 0 0 / 0.6);
+  --adm-tip-bg: #eceaf8;
+  --adm-tip-fg: #16133d;
+
+  --color-primary: #b4adff;
+  --color-primary-container: #6c5ce7;
+  --color-primary-fixed: #2a2466;
+  --color-primary-fixed-dim: #3a3290;
+  --color-on-primary-fixed: #e8e5ff;
+  --color-on-primary-fixed-variant: #c9c3ff;
+  --color-surface-tint: #b4adff;
+  --color-secondary: #c4c0e2;
+  --color-secondary-container: #2e2a52;
+  --color-tertiary: #5fd3a5;
+  --color-tertiary-container: #123a2e;
+  --color-error: #ff8f8f;
+  --color-error-container: #4a1418;
+  --color-background: #0e0c1d;
+  --color-surface: #0e0c1d;
+  --color-surface-container-lowest: #17142c;
+  --color-surface-container-low: #1b1833;
+  --color-surface-container: #211e3d;
+  --color-surface-container-high: #29254a;
+  --color-surface-container-highest: #322d57;
+  --color-surface-variant: #322d57;
+  --color-on-surface: #eceaf8;
+  --color-on-surface-variant: #b3afd3;
+  --color-outline: #8a86ad;
+  --color-outline-variant: #3b3663;
+  --color-hairline: #2a2649;
+  --background-color-primary: #5847e0;
+  --background-color-tertiary: #13795b;
+}
+
+/* The wash sits on its own fixed layer so scrolling never repaints the gradients. */
+.nova-admin::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 36rem at 88% -8%, var(--adm-wash-1), transparent 62%),
+    radial-gradient(48rem 36rem at -8% 108%, var(--adm-wash-2), transparent 62%);
+}
+
+/* ---- Rail ---- */
+.adm-rail {
+  background: var(--adm-rail);
+  color: #fff;
+}
+:root[data-theme='dark'] .adm-rail {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.adm-rail-nav {
+  scrollbar-width: none;
+}
+.adm-rail-nav::-webkit-scrollbar {
+  display: none;
+}
+.adm-nav-link:focus-visible {
+  outline: 2px solid var(--adm-lime);
+  outline-offset: 2px;
+}
+.adm-nav-link[aria-current='page'] {
+  background: #fff;
+  color: var(--adm-ink);
+}
+.adm-nav-dot {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .adm-nav-link[aria-current='page'] .adm-nav-dot {
+    display: block;
+    position: absolute;
+    inset-inline-end: -12px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 9999px;
+    background: var(--adm-lime);
+  }
+}
+
+/* One tooltip for the whole rail, placed by AdminNav on hover and keyboard focus (desktop only). */
+.adm-tip {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: var(--adm-tip-bg);
+  color: var(--adm-tip-fg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  box-shadow: var(--adm-shadow-lift);
+  opacity: 0;
+  transform: translateY(-50%) translateX(var(--adm-tip-shift, -4px));
+  transition:
+    opacity 120ms ease-out,
+    transform 160ms var(--adm-ease);
+}
+.adm-tip[dir='rtl'] {
+  --adm-tip-shift: 4px;
+}
+.adm-tip[data-show='true'] {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+/* ---- Surfaces ---- */
+.adm-card {
+  border: 1px solid var(--adm-card-border);
+  border-radius: 22px;
+  background: var(--color-surface-container-lowest);
+  box-shadow: var(--adm-shadow-card);
+}
+
+.adm-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  color: #fff;
+  background:
+    radial-gradient(28rem 16rem at 92% -10%, rgb(150 132 255 / 0.55), transparent 65%),
+    radial-gradient(20rem 14rem at 8% 120%, rgb(215 243 107 / 0.16), transparent 70%),
+    linear-gradient(135deg, #2a2370 0%, #1d1a4a 55%, #15123a 100%);
+  box-shadow: var(--adm-shadow-lift);
+}
+/* Two thin rings on the far side: depth without an image. */
+.adm-hero::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -90px;
+  top: -110px;
+  width: 300px;
+  height: 300px;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow:
+    0 0 0 36px rgb(255 255 255 / 0.03),
+    0 0 0 37px rgb(255 255 255 / 0.08);
+  pointer-events: none;
+}
+.adm-accent-word {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--adm-lime);
+}
+.adm-btn-lime {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  padding: 8px 18px;
+  background: var(--adm-lime);
+  color: var(--adm-on-lime);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  transition:
+    transform 100ms ease-out,
+    filter 150ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .adm-btn-lime:hover {
+    filter: brightness(1.05);
+  }
+}
+.adm-btn-lime:active {
+  transform: scale(0.97);
+}
+.adm-btn-lime:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---- Motion ---- */
+/* Page entry: the first eight blocks of a module rise and sharpen, 60 ms apart, once per page (AdminPage). */
+.adm-enter > * {
+  animation: adm-rise 460ms var(--adm-ease) backwards;
+}
+.adm-enter > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.adm-enter > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.adm-enter > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.adm-enter > :nth-child(5) {
+  animation-delay: 240ms;
+}
+.adm-enter > :nth-child(6) {
+  animation-delay: 300ms;
+}
+.adm-enter > :nth-child(7) {
+  animation-delay: 360ms;
+}
+.adm-enter > :nth-child(n + 8) {
+  animation-delay: 420ms;
+}
+@keyframes adm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+}
+
+/*
+ * Rolling numbers. Each digit keeps its real character (copy, screen readers and tests read the true value);
+ * the character is painted transparent and a 0-9 column rolls over it: up from 0 when the page opens, from
+ * the old to the new digit when the value changes (range tabs). Least significant digit first.
+ */
+.adm-digit {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  -webkit-text-fill-color: transparent;
+}
+.adm-digit::before {
+  content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  white-space: pre;
+  text-align: center;
+  -webkit-text-fill-color: currentColor;
+  transform: translateY(calc(var(--d) * -10%));
+  transition: transform 420ms cubic-bezier(0.25, 1.25, 0.4, 1);
+  animation: adm-roll 760ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  animation-delay: calc(var(--k) * 70ms + 120ms);
+}
+@keyframes adm-roll {
+  from {
+    transform: translateY(0);
+  }
+}
+
+/* Charts draw in once: bars rise from the baseline, rings sweep. */
+.adm-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: adm-bar 560ms var(--adm-ease) backwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes adm-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+.adm-ring {
+  animation: adm-sweep 900ms var(--adm-ease) backwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes adm-sweep {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-enter > * {
+    animation: adm-fade 150ms ease-out backwards;
+  }
+  .adm-digit::before,
+  .adm-bar,
+  .adm-ring {
+    animation: none;
+    transition: none;
+  }
+  .adm-tip,
+  .adm-btn-lime {
+    transition: opacity 120ms ease-out;
+  }
+}
+@keyframes adm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .adm-topbar {
+    backdrop-filter: none;
+    background: var(--color-surface);
+  }
+}
+
+/* Plan ring parts (admin overview): three steps of the admin palette, readable on white and on the dark card. */
+.nova-admin {
+  --adm-c1: #5b4ee0;
+  --adm-c2: #1d1a4a;
+  --adm-c3: #13795b;
+}
+:root[data-theme='dark'] .nova-admin {
+  --adm-c1: #8b7dff;
+  --adm-c2: #d7f36b;
+  --adm-c3: #5fd3a5;
+}
+
+/*
+ * Form controls of the admin modules follow the rounded look without editing every page. Unlayered, so these
+ * radii win over the pages' `rounded-lg` utilities; scoped to the content area.
+ */
+.nova-admin main :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), select) {
+  border-radius: 12px;
+}
+.nova-admin main textarea {
+  border-radius: 14px;
+}
+.nova-admin main button[type='submit'] {
+  border-radius: 9999px;
+}

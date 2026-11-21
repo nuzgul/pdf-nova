@@ -52,7 +52,9 @@ styles/                   tokens.css (@theme — Stitch design tokens), self-hos
 - Tool page = server-rendered SEO content (H1, intro, how-to, benefits, FAQs, related tools, JSON-LD) plus **one**
   client island, `ToolWorkspace`. That island `next/dynamic`-imports the workspace for this tool only. Heavy
   libraries (pdf-lib, pdf.js, fflate) load on first use, never in the initial chunk.
-  `npm run check:bundles` verifies this.
+  `npm run check:bundles` verifies this. Upload areas that accept PDFs (`AddFilesZone`, `QuickStartDropzone`) call
+  `lib/pdf/warm.ts` on hover, tap, keyboard focus or a dragged file, so pdf.js and the PDF task worker (~1.1 MB)
+  start downloading while the visitor is still choosing the file (dynamic imports only; nothing loads with the page).
 - Directory filtering on `/` and `/tools` toggles `data-*` attributes on server-rendered cards via CSS, so no tool
   data ships as JS. The list view and ⌘K finder fetch `/tools-index.json` on demand.
 - Icons are inline SVG path constants generated at build time from `@material-symbols/svg-400`
@@ -66,6 +68,7 @@ styles/                   tokens.css (@theme — Stitch design tokens), self-hos
 | `compress.ts` + `browser-codec.ts`         | Image recompression (OffscreenCanvas) + structural clean-up                                                      |
 | `tasks.ts` / `pdf.worker.ts` / `client.ts` | Typed task map run in a **Web Worker**; buffers are transferred, not copied                                      |
 | `render.ts`                                | pdf.js (legacy build, lazy): thumbnails, page renders, text extraction; WeakMap cache per File                   |
+| `warm.ts`                                  | Starts pdf.js and the task worker early when a visitor reaches for an upload area (once per page)                |
 | `geometry.ts` / `ranges.ts` / `text.ts`    | Rotation-aware coordinates, page-range parsing, text → plain/Markdown                                            |
 | `edit.ts` / `editor-model.ts`              | Editor export (text, shapes, ink, images, whiteout, links, notes) through one CTM per page                       |
 | `forms.ts`                                 | AcroForm read/fill/flatten with widget positions in visual space                                                 |

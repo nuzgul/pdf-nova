@@ -1,10 +1,23 @@
+import type { CSSProperties } from 'react';
 import Link from '@/i18n/Link';
+import { Icon } from '@/components/icons/Icon';
 import { fmt } from '@/i18n/format';
 import { fmtNodes } from '@/i18n/nodes';
 import { getAdminText } from '@/features/admin/i18n';
 import { PLAN_ORDER, PLANS } from '@/lib/entitlements/plans';
 import { adminPage } from '@/features/admin/server';
-import { BarChart, Card, NoAccess, PageHeader, RangeTabs, Stat, Trend } from '@/features/admin/ui';
+import {
+  BarChart,
+  Badge,
+  Card,
+  NoAccess,
+  PageHeader,
+  RangeTabs,
+  RollingValue,
+  Stat,
+  Trend,
+} from '@/features/admin/ui';
+import { listAudit } from '@/services/admin/audit';
 import { parseRange, RANGES, usageMetrics, userMetrics } from '@/services/admin/metrics';
 import { readSettings } from '@/services/admin/settings';
 import { isBillingConfigured } from '@/services/billing';
@@ -15,7 +28,10 @@ import { countWaiting } from '@/services/support/tickets';
 export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const admin = await adminPage('overview.read');
   if (!admin) return <NoAccess />;
-  const { t, f } = await getAdminText('admin-overview');
+  const [{ t, f }, system] = await Promise.all([
+    getAdminText('admin-overview'),
+    getAdminText('admin-system'),
+  ]);
   const money = (cents: number) =>
     f.num(cents / 100, { style: 'currency', currency: 'USD', minimumFractionDigits: 2 });
   const range = parseRange((await searchParams).range);
@@ -27,6 +43,16 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
   const jobs = usageMetrics(admin.db, days, ['convert', 'process']);
   const settings = readSettings(admin.db);
   const waiting = can(admin.role, 'support.read') ? countWaiting(admin.db) : 0;
+  const activity = can(admin.role, 'audit.read') ? listAudit(admin.db, { page: 1, pageSize: 6 }).rows : null;
+  const actionLabels: Record<string, string> = system.t.audit.actions;
+  const hero = t.dashboard.hero;
+  const cta =
+    waiting > 0
+      ? { href: '/admin/support', label: hero.openSupport }
+      : can(admin.role, 'jobs.read')
+        ? { href: '/admin/analytics', label: hero.openAnalytics }
+        : null;
+  const planTotal = PLAN_ORDER.reduce((sum, p) => sum + users.byPlan[p], 0);
   const alerts = [
     waiting > 0 && f.plural(t.dashboard.alerts.waiting, waiting),
     !settings.aiEnabled && t.dashboard.alerts.aiOff,
@@ -54,20 +80,112 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
         })}
         actions={<RangeTabs path="/admin" current={range} />}
       />
-      {alerts.length > 0 && (
-        <div
-          role="status"
-          className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-body-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+      <div className="mb-8 grid gap-4 lg:grid-cols-3">
+        <section
+          aria-labelledby="adm-hero-title"
+          className="adm-hero grid gap-6 p-6 sm:p-8 lg:col-span-2 xl:grid-cols-[minmax(0,1fr)_14rem]"
         >
-          <ul className="list-inside list-disc">
-            {alerts.map((text) => (
-              <li key={text}>{text}</li>
+          <div className="relative min-w-0">
+            <p className="text-label-md text-white/70">{fmt(hero.period, { range: rangeName })}</p>
+            <h2
+              id="adm-hero-title"
+              className="mt-2 max-w-xl font-display text-[30px] leading-[38px] font-semibold tracking-[-0.03em] sm:text-[36px] sm:leading-[44px]"
+            >
+              {fmtNodes(hero.title, { accent: <span className="adm-accent-word">{hero.accent}</span> })}
+            </h2>
+          </div>
+          <dl className="relative grid grid-cols-3 gap-4 self-start xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:grid-cols-1 xl:gap-0 xl:divide-y xl:divide-white/10 xl:rounded-[20px] xl:border xl:border-white/10 xl:bg-white/[0.06] xl:px-5 xl:py-1">
+            {[
+              { label: hero.newUsers, value: f.num(users.newInRange) },
+              { label: hero.revenue, value: money(business.revenue.gross) },
+              { label: hero.serverJobs, value: f.num(jobs.requests) },
+            ].map((m) => (
+              <div key={m.label} className="flex min-w-0 flex-col-reverse xl:py-3.5">
+                {/* dt first for valid markup; flex-col-reverse shows the number on top. */}
+                <dt className="mt-0.5 truncate text-label-md text-white/65">{m.label}</dt>
+                <dd className="font-display text-[22px] leading-7 font-semibold tracking-[-0.02em] sm:text-[26px] sm:leading-8">
+                  <RollingValue text={m.value} />
+                </dd>
+              </div>
             ))}
-          </ul>
-        </div>
-      )}
+          </dl>
+          <div className="relative min-w-0 xl:col-start-1">
+            <div role="status" className="max-w-xl">
+              {alerts.length > 0 ? (
+                <>
+                  <p className="text-title-sm text-[var(--adm-lime)]">
+                    {f.plural(hero.attention, alerts.length)}
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {alerts.map((text) => (
+                      <li key={text} className="flex items-start gap-2 text-body-sm text-white/85">
+                        <Icon name="warning" size={16} className="mt-0.5 shrink-0 text-[var(--adm-lime)]" />
+                        <span>{text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-label-md text-white/85">
+                  <Icon name="check_circle" size={16} className="text-[var(--adm-lime)]" />
+                  {hero.calm}
+                </p>
+              )}
+            </div>
+            {cta && (
+              <Link href={cta.href} className="adm-btn-lime mt-6">
+                {cta.label}
+                <Icon name="arrow_forward" size={18} className="rtl:-scale-x-100" />
+              </Link>
+            )}
+          </div>
+        </section>
+        {activity ? (
+          <Card
+            title={hero.activityTitle}
+            actions={
+              <Link href="/admin/audit" className="text-label-md text-primary hover:underline">
+                {hero.activityAll}
+              </Link>
+            }
+          >
+            {activity.length === 0 ? (
+              <p className="py-6 text-center text-body-sm text-on-surface-variant">{hero.activityEmpty}</p>
+            ) : (
+              <ul className="divide-y divide-hairline">
+                {activity.map((row) => (
+                  <li key={row.id} className="flex items-start gap-3 py-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-label-md font-semibold text-on-primary-fixed uppercase"
+                    >
+                      {(row.actorEmail ?? '?').charAt(0)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-label-md text-on-surface" dir="ltr">
+                        {row.actorEmail ?? '—'}
+                      </span>
+                      <span className="block truncate text-label-sm text-on-surface-variant">
+                        {(system.locale !== 'en' && actionLabels[row.action]) || row.action} ·{' '}
+                        {f.date(row.at)}
+                      </span>
+                    </span>
+                    {row.result !== 'ok' && (
+                      <Badge tone={row.result === 'denied' ? 'warn' : 'bad'}>
+                        {system.t.audit.result[row.result]}
+                      </Badge>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        ) : (
+          <div className="hidden lg:block" />
+        )}
+      </div>
 
-      <h2 className="mb-2 text-title-sm text-on-surface-variant">{t.dashboard.users.heading}</h2>
+      <h2 className="mb-3 font-display text-title-md text-on-surface">{t.dashboard.users.heading}</h2>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat
           label={t.dashboard.users.registered}
@@ -94,13 +212,32 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           <BarChart data={users.registrations} label={t.dashboard.users.registrationsChart} />
         </Card>
         <Card title={t.dashboard.users.byPlanTitle}>
-          <ul className="space-y-2 text-body-sm">
-            {PLAN_ORDER.map((p) => (
-              <li key={p} className="flex justify-between">
-                <span>{PLANS[p].name}</span>
-                <span className="tabular-nums">{f.num(users.byPlan[p])}</span>
-              </li>
-            ))}
+          <div className="flex items-center gap-5">
+            <PlanRing
+              parts={PLAN_ORDER.map((p) => users.byPlan[p])}
+              total={f.num(planTotal)}
+              caption={hero.accounts}
+              label={fmt(hero.planChart, {
+                list: PLAN_ORDER.map((p) => `${PLANS[p].name} ${f.num(users.byPlan[p])}`).join(', '),
+              })}
+            />
+            <ul className="min-w-0 flex-1 space-y-2 text-body-sm">
+              {PLAN_ORDER.map((p, i) => (
+                <li key={p} className="flex items-center justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ background: RING_COLORS[i] }}
+                    />
+                    <span className="truncate">{PLANS[p].name}</span>
+                  </span>
+                  <span className="tabular-nums">{f.num(users.byPlan[p])}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <ul className="mt-3 space-y-2 text-body-sm">
             <li className="flex justify-between text-on-surface-variant">
               <span>{t.dashboard.users.lifetime}</span>
               <span>{t.dashboard.users.notOffered}</span>
@@ -110,7 +247,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
         </Card>
       </div>
 
-      <h2 className="mb-2 text-title-sm text-on-surface-variant">{t.dashboard.business.heading}</h2>
+      <h2 className="mb-3 font-display text-title-md text-on-surface">{t.dashboard.business.heading}</h2>
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">
         <Stat
           label={fmt(t.dashboard.business.revenue, { range: rangeName })}
@@ -163,7 +300,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
         </p>
       )}
 
-      <h2 className="mb-2 text-title-sm text-on-surface-variant">{t.dashboard.ops.heading}</h2>
+      <h2 className="mb-3 font-display text-title-md text-on-surface">{t.dashboard.ops.heading}</h2>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat
           label={fmt(t.dashboard.ops.serverJobs, { range: rangeName })}
@@ -199,5 +336,61 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
       </div>
       <p className="mt-4 text-label-sm text-on-surface-variant">{t.dashboard.ops.footnote}</p>
     </>
+  );
+}
+
+const RING_COLORS = ['var(--adm-c1)', 'var(--adm-c2)', 'var(--adm-c3)'];
+
+/** Accounts per plan as a ring (circumference 100, so each part's length is its share); sweeps in once. */
+function PlanRing({
+  parts,
+  total,
+  caption,
+  label,
+}: {
+  parts: number[];
+  total: string;
+  caption: string;
+  label: string;
+}) {
+  const sum = parts.reduce((a, b) => a + b, 0);
+  let start = 0;
+  return (
+    <figure className="relative size-32 shrink-0">
+      <svg viewBox="0 0 42 42" className="size-full -rotate-90" role="img" aria-label={label}>
+        <circle cx="21" cy="21" r="15.915" fill="none" strokeWidth="5" className="stroke-surface-container" />
+        {sum > 0 &&
+          parts.map((n, i) => {
+            const share = (n / sum) * 100;
+            const offset = -start;
+            start += share;
+            if (share === 0) return null;
+            // A small gap between parts, unless one plan holds every account.
+            const len = share >= 100 ? 100 : Math.max(share - 1.2, 0.6);
+            return (
+              <circle
+                key={i}
+                cx="21"
+                cy="21"
+                r="15.915"
+                fill="none"
+                strokeWidth="5"
+                strokeLinecap="butt"
+                stroke={RING_COLORS[i]}
+                strokeDasharray={`${len} ${100 - len}`}
+                strokeDashoffset={offset}
+                className="adm-ring"
+                style={{ '--delay': `${i * 140}ms` } as CSSProperties}
+              />
+            );
+          })}
+      </svg>
+      <figcaption className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="font-display text-headline-sm text-on-surface">
+          <RollingValue text={total} />
+        </span>
+        <span className="text-label-sm text-on-surface-variant">{caption}</span>
+      </figcaption>
+    </figure>
   );
 }

@@ -13,6 +13,35 @@ const adminOverview = {
     sinceNone: 'with this release (no data yet)',
     /** Short names of the date range, shown in stat labels such as "New (7d)". */
     range: { '7d': '7d', '30d': '30d', '90d': '90d' },
+    /** Dark summary card at the top of the dashboard. */
+    hero: {
+      /** {accent} is the "accent" text below, set in italics. */
+      title: 'PDF NOVA, {accent}',
+      accent: 'at a glance',
+      /** {range} is "7d", "30d" or "90d". */
+      period: 'Last {range}',
+      /** Small labels under the three numbers of the summary card. */
+      newUsers: 'new users',
+      revenue: 'revenue',
+      serverJobs: 'server jobs',
+      calm: 'Nothing needs your attention right now.',
+      attention: {
+        one: '{count} thing needs your attention',
+        other: '{count} things need your attention',
+      } as Plural,
+      /** Button to the Support module (shown when tickets are waiting). */
+      openSupport: 'Reply to tickets',
+      /** Button to the Analytics module (shown when nothing is waiting). */
+      openAnalytics: 'View traffic',
+      activityTitle: 'Recent admin activity',
+      /** Link to the full audit log. */
+      activityAll: 'View all',
+      activityEmpty: 'No admin actions recorded yet.',
+      /** Under the total in the middle of the plan ring. */
+      accounts: 'accounts',
+      /** Screen-reader name of the plan ring; {list} is "Free 12, Pro 3, Enterprise 0". */
+      planChart: 'Accounts by plan: {list}',
+    },
     alerts: {
       /** Alert box items. "(Support)" etc. name the sidebar module to open. */
       waiting: {

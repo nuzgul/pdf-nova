@@ -34,6 +34,11 @@ const pending = new Map<
   }
 >();
 
+/** Creates the worker ahead of the first task (warm.ts), so its code is loaded before a file arrives. */
+export function startPdfWorker(): void {
+  getWorker();
+}
+
 function getWorker(): Worker {
   if (worker) return worker;
   worker = new Worker(new URL('./pdf.worker.ts', import.meta.url), {

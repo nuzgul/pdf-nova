@@ -2637,3 +2637,19 @@ Branch `claude/premium-ui-high-fixes-536f44`. State: top of docs/HANDOFF.md; det
 
 Done locally on branch `claude/home-premium-redesign-4645`, not deployed. Notes: docs/ui-premium/home-v2/README.md;
 state and what to do on "deploy": top of docs/HANDOFF.md.
+## 2026-11-21 — Load the PDF engines before the file is picked
+
+> (Relayed by the starting session, paraphrased:) why does Compress show "Analysing…" for a while after a file is
+> picked? Then, on the proposal to load the engines when a visitor reaches for a file: "Yes, do it" (tests and a
+> deploy to follow) → live deploy-20261121-101939
+
+Branch `claude/pdf-engine-warmup`. State: top of docs/HANDOFF.md; details: docs/ui-premium/PROGRESS.md.
+
+## 2026-11-21 — Admin dashboard like a reference reel
+
+> "analyse this reel https://www.facebook.com/share/r/18phiD2tBy/ and make dashboard admin like this", then
+> "proceed" (new chat) to finish the paused work.
+
+Then "Do it" (deploy) → live deploy-20261121-120012.
+
+Branch `claude/inspiring-galileo-9g9wm8`, commit `ecdbe2e`. State: top of docs/HANDOFF.md.
