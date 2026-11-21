@@ -1,6 +1,7 @@
 /* Class names are collected from src/ only: the Stitch exports in design/, docs and tests would add ~750 unused rules. */
 @import 'tailwindcss' source('..');
 @import '../styles/tokens.css';
+@import '../styles/chrome.css';
 
 /* dark: utilities follow the data-theme attribute (set in app/layout.tsx), not only the system. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

@@ -32,6 +32,23 @@ choice yet (AccountMenu). Tests: `tests/e2e/theme.spec.ts`, `tests/e2e/preferenc
 Prettier sorts classes with `prettier-plugin-tailwindcss`, using `globals.css` as the theme (`.prettierrc.json`), so
 token classes are ordered canonically. `cn()` is a plain joiner (no tailwind-merge), so avoid conflicting classes.
 
+**Motion (home redesign, 2026-11-21):** `--ease-standard` for state changes, `--ease-emphasized` (fast start, long
+landing, no overshoot) for things that arrive: cards, popovers (`animate-pop-in`), the tab pill, the theme switch.
+Only `transform` and `opacity` move; hover effects sit behind `@media (hover: hover) and (pointer: fine)`; nothing
+loops without the visitor's action; the reduced-motion rule in `globals.css` stills everything. The theme change is
+a circle opening from the switch (View Transitions API, `data-theme-switch` on `<html>`), a 280 ms colour fade
+where the API is missing, instant with reduced motion.
+
+**Shared chrome treatments (`src/styles/chrome.css`):** the header search field and its results panel
+(`.tool-search*`; it folds into a round button when its slot is under 150 px, by container query), the sun/moon
+switch (`.theme-toggle*`), the drop card's frame and illustration (`.upload-zone`, `.ug-*`; states from
+`data-drag` / `data-ready`).
+
+**Home catalog (`features/home/architectural/catalog.css`):** one accent per category, all in the red family
+(`--cat-edit`, `-convert`, `-organize`, `-security`, `-sign`, `-ai`, light and dark values), exposed as `--cat` on
+`[data-catalog-group]`: it tints the icon tile, the category number and the hover light, nothing else. Cards keep
+the owner-approved border (`outline-variant`) and `--shadow-card`; radius 14 px (flagship 18 px, chips full).
+
 ## Icons
 
 - Material Symbols (outlined, 400) as **inline SVG paths**. `scripts/generate-icons.mjs` runs before
@@ -49,7 +66,11 @@ token classes are ordered canonically. `cn()` is a plain joiner (no tailwind-mer
 | `Button` / `buttonClasses`                                       | `components/ui/Button.tsx`           | Variants `primary`, `solid`, `tonal`, `neutral`, `ghost`, `inverse`, `danger`; sizes `sm`/`md`/`lg` |
 | `Badge`, `Eyebrow`                                               | `components/ui/Badge.tsx`            | Free/Pro badges come from `EntitlementService`                                                      |
 | `SiteHeader`, `SiteFooter`, `MobileNavDrawer`                    | `components/layout/`                 | Drawer uses native `<dialog>`                                                                       |
+| `ToolSearchField` (`/`, ⌘K)                                      | `components/layout/`                 | Header combobox; ranking in `features/tools/tool-search.ts`, rows in `app/tool-finder-shared.tsx`   |
 | `AppShell`, `AppNavLink`, `ToolFinder` (⌘K)                      | `components/layout/app/`             | 256 px sidebar, honest "Local mode" pill                                                            |
+| `ThemeToggle`                                                    | `components/ui/`                     | Sun/moon morph, circular theme change                                                               |
+| `QuickStartDropzone`, `UploadGlyph`                              | `features/tools/components/`         | Drop card; illustration states follow the real drag and selection                                   |
+| `CatalogFilter`                                                  | `features/home/architectural/`       | Home category tabs (tablist, sliding pill, arrows), entrance of the cards                           |
 | `ToolCard`, `ToolHero`, `ToolSeoContent`, `UnavailableWorkspace` | `features/tools/components/`         |                                                                                                     |
 | `StudioPanel`, `SectionLabel`, `CountChip`                       | `features/workspace/StudioPanel.tsx` | The Stitch "studio" card                                                                            |
 | `AddFilesZone` (compact / hero)                                  | `features/workspace/`                | Real `<input type=file>` behind a label; picks up pre-hydration selections                          |

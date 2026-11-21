@@ -1,5 +1,29 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-21: HOME REDESIGN ROUND 2 (header search, theme switch, drop card, catalog) — LOCAL ONLY, NOT DEPLOYED
+
+Owner's master prompt + three screenshots, then: **"do not deploy keep local until i say otherwise, wanna compare
+before and after"**. Work is on branch `claude/home-premium-redesign-4645` in the worktree
+`.claude/worktrees/home-premium-redesign-4645` (based on `4d0d569`): committed there, **not pushed, not merged
+into the live branch, not deployed**. Full notes, audit findings, measurements: `docs/ui-premium/home-v2/README.md`;
+pictures side by side: `docs/ui-premium/home-v2/compare.html`.
+- Header: inline tool search (results list, synonyms in six languages, accents ignored, `/` and Ctrl/⌘+K; phones
+  keep the finder dialog; folds into a button when the navigation leaves no room), sun/moon switch with a circular
+  theme change, "Dashboard" moved to the account menu, header row aligned with the page column.
+- Drop card: drawn PDF illustration with idle / hover / file-dragged / file-accepted states, dashed frame.
+- Catalog: tab rail with a sliding pill and no scrollbar or counts, category headings with one count from the
+  registry, compact fully-clickable cards, flagship card with a schematic of the editor, entrance animation.
+- The reference Reel was behind Facebook's login wall: only its caption was read (said so in the notes).
+Tests on the final code: typecheck, lint, build, i18n:check, unit (new `tool-search` + `search-synonyms` tests;
+the full run had 4–5 load timeouts in unrelated files that pass alone), e2e `home-design` (3 new tests), `theme`,
+`i18n`, `seo`, `preferences`, `document-session`, `workspace`, `account`, `responsive.mobile`, check:bundles.
+Independent Opus audit: pass with fixes, fixes applied. Not run: the full e2e suite, Firefox / Safari, real phones.
+**When the owner says "deploy" / "merge":** merge `claude/home-premium-redesign-4645` into
+`claude/inspiring-galileo-9g9wm8` (merge the live branch into it first if live has moved), run the full e2e once,
+push, `bash scripts/deploy.sh home-redesign`, then check the six home pages, the search and the theme switch on
+https://pdf-nova.com. **If he asks for changes first:** edit in that worktree (`npm run build`, then
+`npx next start -p 3210`; launch configs `pdf-nova-dev-3210` / `pdf-nova-start-3210`).
+
 ## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — LIVE (`b502621`, tag `deploy-20261120-212645`)
 
 Owner: "I wanna add to home page as scan tool", then "add it as tool scan to pdf and mention it in home page".

@@ -8,6 +8,8 @@ const ui = {
     menuLabelFor: 'Account menu for {name}',
     /** aria-label of the open menu itself. */
     menu: 'Account',
+    /** Menu link to the workspace home (/dashboard). */
+    dashboard: 'Dashboard',
     /** Menu link to the account page (signed in). */
     account: 'Account',
     /** Menu link to the billing section of the account page (signed in). */
@@ -39,6 +41,22 @@ const ui = {
     loading: 'Loading…',
     /** No result for the typed text. {query} is what the visitor typed. */
     noMatch: 'No tools match “{query}”.',
+    /** Placeholder of the search field in the site header. */
+    fieldPlaceholder: 'Search any PDF tool…',
+    /** aria-label of the button that empties the search field. */
+    clear: 'Clear search',
+    /** Heading above the suggestions shown before anything is typed. */
+    suggested: 'Popular tools',
+    /** Link under the results and in the "nothing matches" state. {count} = number of tools. */
+    browseAll: 'Browse all {count} tools',
+    /** Keyboard hints under the results, each after its key: "↑↓ to navigate", "↵ to open", "esc to close". */
+    hintNavigate: 'to navigate',
+    hintOpen: 'to open',
+    hintClose: 'to close',
+    /** The Escape key as printed on keyboards (shown before hintClose). */
+    hintEscape: 'esc',
+    /** Tag on a result whose tool does not work yet. */
+    notAvailable: 'Not available yet',
   },
 
   /** Sidebar "New / Upload" button and its dialog. */

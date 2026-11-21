@@ -33,7 +33,6 @@ const home: DeepPartial<Messages['home']> = {
   pauseMotion: 'إيقاف الحركة مؤقتًا',
   catalog: {
     // Architectural dock // document tools
-    eyebrow: 'الرصيف المعماري // أدوات المستندات',
     // Precision Instruments Catalog
     title: 'كتالوج أدوات الدقة',
     // Focused tools for everyday document work. Choose an instrument and get started.
@@ -80,10 +79,10 @@ const home: DeepPartial<Messages['home']> = {
         title: 'المقارنة وذكاء المستندات',
       },
     },
-    // ■ Category {number}: {title}
-    groupHeading: '■ الفئة {number}: {title}',
-    // {count} instruments // suite {suite}
-    groupMeta: 'الأدوات: {count} // المجموعة {suite}',
+    groupCount: 'عدد الأدوات: {count}',
+    viewAll: 'عرض كل الأدوات ({count})',
+    scrollPrev: 'الفئات السابقة',
+    scrollNext: 'مزيد من الفئات',
     // Flagship instrument
     flagshipEyebrow: 'الأداة الرئيسية',
     // {tool} & Document Markup
@@ -102,7 +101,6 @@ const home: DeepPartial<Messages['home']> = {
     // Launch Editor
     launchEditor: 'فتح المحرر',
     // Explore
-    explore: 'استكشاف',
     // Explore all {count} tools in the directory
     allTools: 'استكشف جميع الأدوات ({count}) في الدليل',
   },

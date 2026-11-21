@@ -60,7 +60,6 @@ import { ic_content_cut } from './ic/content_cut';
 import { ic_credit_card } from './ic/credit_card';
 import { ic_crop } from './ic/crop';
 import { ic_csv } from './ic/csv';
-import { ic_dark_mode } from './ic/dark_mode';
 import { ic_dashboard } from './ic/dashboard';
 import { ic_dashboard_customize } from './ic/dashboard_customize';
 import { ic_data_usage } from './ic/data_usage';
@@ -132,7 +131,6 @@ import { ic_last_page } from './ic/last_page';
 import { ic_layers } from './ic/layers';
 import { ic_layers_clear } from './ic/layers_clear';
 import { ic_library_books } from './ic/library_books';
-import { ic_light_mode } from './ic/light_mode';
 import { ic_link } from './ic/link';
 import { ic_link_off } from './ic/link_off';
 import { ic_lock } from './ic/lock';
@@ -181,6 +179,7 @@ import { ic_save } from './ic/save';
 import { ic_schedule } from './ic/schedule';
 import { ic_school } from './ic/school';
 import { ic_search } from './ic/search';
+import { ic_search_off } from './ic/search_off';
 import { ic_security } from './ic/security';
 import { ic_select_all } from './ic/select_all';
 import { ic_send } from './ic/send';
@@ -289,7 +288,6 @@ export const ICON_PATHS = {
   "credit_card": ic_credit_card,
   "crop": ic_crop,
   "csv": ic_csv,
-  "dark_mode": ic_dark_mode,
   "dashboard": ic_dashboard,
   "dashboard_customize": ic_dashboard_customize,
   "data_usage": ic_data_usage,
@@ -361,7 +359,6 @@ export const ICON_PATHS = {
   "layers": ic_layers,
   "layers_clear": ic_layers_clear,
   "library_books": ic_library_books,
-  "light_mode": ic_light_mode,
   "link": ic_link,
   "link_off": ic_link_off,
   "lock": ic_lock,
@@ -410,6 +407,7 @@ export const ICON_PATHS = {
   "schedule": ic_schedule,
   "school": ic_school,
   "search": ic_search,
+  "search_off": ic_search_off,
   "security": ic_security,
   "select_all": ic_select_all,
   "send": ic_send,

@@ -13,9 +13,9 @@ import {
   ic_bolt,
   ic_close,
   ic_lock,
-  ic_upload_file,
   ic_verified,
 } from '@/components/icons/paths';
+import { UploadGlyph } from './UploadGlyph';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { buttonClasses } from '@/components/ui/Button';
 import { siteConfig } from '@/config/site';
@@ -102,9 +102,12 @@ export function QuickStartDropzone({
   return (
     <div
       data-upload-variant={variant}
+      // Read by the illustration and the dashed frame (styles/chrome.css).
+      data-drag={dragging}
+      data-ready={files.length > 0}
       className={cn(
-        'group relative w-full max-w-2xl rounded-2xl bg-surface-container-lowest p-8 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-10',
-        dragging && 'bg-primary-fixed/20 ring-2 ring-primary-container',
+        'upload-zone group relative w-full max-w-2xl rounded-3xl bg-surface-container-lowest p-8 shadow-xl transition-shadow duration-300 hover:shadow-2xl sm:p-10',
+        dragging && 'ring-2 ring-primary-container',
       )}
       onDragEnter={(e) => {
         e.preventDefault();
@@ -121,9 +124,7 @@ export function QuickStartDropzone({
       }}
     >
       <div className="flex flex-col items-center justify-center gap-3">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-container-high text-primary shadow-inner transition-transform duration-200 group-hover:scale-105">
-          <SvgIcon d={ic_upload_file} size={36} />
-        </div>
+        <UploadGlyph />
 
         {files.length === 0 ? (
           <div className="flex flex-col items-center gap-1">

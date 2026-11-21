@@ -11,6 +11,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     // Account
     menu: 'Konto',
     // Account
+    dashboard: 'Dashboard',
     account: 'Konto',
     // Billing & subscription
     billing: 'Abrechnung & Abonnement',
@@ -45,6 +46,15 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     loading: 'Wird geladen …',
     // No tools match “{query}”.
     noMatch: 'Kein Werkzeug entspricht „{query}“.',
+    fieldPlaceholder: 'Beliebiges PDF-Werkzeug suchen…',
+    clear: 'Suche löschen',
+    suggested: 'Beliebte Werkzeuge',
+    browseAll: 'Alle {count} Werkzeuge ansehen',
+    hintNavigate: 'navigieren',
+    hintOpen: 'öffnen',
+    hintClose: 'schließen',
+    hintEscape: 'esc',
+    notAvailable: 'Noch nicht verfügbar',
   },
   quickOpen: {
     // New / Upload

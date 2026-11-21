@@ -2611,3 +2611,22 @@ decisions: top of docs/HANDOFF.md; details: docs/ui-premium/.
 > document processing, no paid APIs, no forced cloud processing.")
 
 Plan, decisions, file ownership and progress: docs/scan-engine/PLAN.md. State and deploy: top of docs/HANDOFF.md.
+
+## 2026-11-21 — Home page: premium redesign of the header, the drop card and the tool catalog
+
+> MASTER PROMPT — FABLE 5.2 EXTRA — PDF NOVA — PREMIUM UI/UX REDESIGN, MOTION DESIGN & INTERACTION REFINEMENT.
+> (Long brief, 24 sections, with three screenshots of the live home page and a Facebook Reel as motion reference
+> https://www.facebook.com/share/r/19pyJ52ESZ/: route work between Fable, Opus and Sonnet; audit before coding;
+> replace the search icon in its bordered square with an elegant, working search field ("Rechercher un outil
+> PDF…": names, keywords, synonyms, localized terms, accents, keyboard, empty state, Ctrl+K and "/"); a modern
+> animated sun/moon theme switch with a smooth theme change; consider removing "Tableau de bord" from the public
+> header without breaking the dashboard; replace the generic upload icon with a custom, slightly animated
+> document illustration with idle / hover / drag-over / selected states; redesign the whole catalog: category
+> navigation with proper arrows and no visible scrollbar, counts out of the labels and shown once and accurately,
+> category headings, the "Instrument phare" card, compact standard cards; a coherent motion system; responsive,
+> accessible, six languages with Arabic right to left; keep every existing function; screenshots desktop, mobile
+> and dark; deploy and verify. "Do not generate a generic SaaS landing page." "Creativity must serve usability.")
+> then, in the same message: "do not deploy keep local until i say otherwise, wanna compare before and after"
+
+Done locally on branch `claude/home-premium-redesign-4645`, not deployed. Notes: docs/ui-premium/home-v2/README.md;
+state and what to do on "deploy": top of docs/HANDOFF.md.

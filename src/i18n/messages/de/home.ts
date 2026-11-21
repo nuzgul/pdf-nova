@@ -33,7 +33,6 @@ const home: DeepPartial<Messages['home']> = {
   pauseMotion: 'Animation anhalten',
   catalog: {
     // Architectural dock // document tools
-    eyebrow: 'Architektur-Dock // Dokumentwerkzeuge',
     // Precision Instruments Catalog
     title: 'Katalog der Präzisionsinstrumente',
     // Focused tools for everyday document work. Choose an instrument and get started.
@@ -81,10 +80,10 @@ const home: DeepPartial<Messages['home']> = {
         title: 'Vergleichen & Dokumentenintelligenz',
       },
     },
-    // ■ Category {number}: {title}
-    groupHeading: '■ Kategorie {number}: {title}',
-    // {count} instruments // suite {suite}
-    groupMeta: '{count} Instrumente // Suite {suite}',
+    groupCount: '{count} Werkzeuge',
+    viewAll: 'Alle {count} anzeigen',
+    scrollPrev: 'Vorherige Kategorien',
+    scrollNext: 'Weitere Kategorien',
     // Flagship instrument
     flagshipEyebrow: 'Flaggschiff-Instrument',
     // {tool} & Document Markup
@@ -103,7 +102,6 @@ const home: DeepPartial<Messages['home']> = {
     // Launch Editor
     launchEditor: 'Editor starten',
     // Explore
-    explore: 'Entdecken',
     // Explore all {count} tools in the directory
     allTools: 'Alle {count} Werkzeuge im Verzeichnis entdecken',
   },

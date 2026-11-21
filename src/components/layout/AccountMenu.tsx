@@ -193,6 +193,9 @@ export function AccountMenu({ className }: { className?: string }) {
                 <p className="truncate text-title-sm text-on-surface">{user.name}</p>
                 <p className="truncate text-body-sm text-on-surface-variant">{user.email}</p>
               </div>
+              <Link href="/dashboard" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
+                {t.dashboard}
+              </Link>
               <Link href="/account" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
                 {t.account}
               </Link>
@@ -235,6 +238,10 @@ export function AccountMenu({ className }: { className?: string }) {
                 onClick={() => setOpen(false)}
               >
                 {t.createAccount}
+              </Link>
+              {/* The workspace home works without an account (session files, recent tools). */}
+              <Link href="/dashboard" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
+                {t.dashboard}
               </Link>
               <button type="button" role="menuitem" className={itemClasses} onClick={() => setOpen(false)}>
                 {t.continueAsGuest}

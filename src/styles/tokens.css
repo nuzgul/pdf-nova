@@ -200,8 +200,22 @@
 
   /* ---- Motion ---- */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* Things that arrive (cards, popovers, the tab pill): fast start, long soft landing, no overshoot. */
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-fade-in: fade-in 160ms var(--ease-standard);
   --animate-sheet-up: sheet-up 220ms var(--ease-standard);
+  --animate-pop-in: pop-in 200ms var(--ease-emphasized);
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   @keyframes fade-in {
     from {

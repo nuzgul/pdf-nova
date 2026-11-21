@@ -7,6 +7,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     menuLabel: 'Menu du compte',
     menuLabelFor: 'Menu du compte de {name}',
     menu: 'Compte',
+    dashboard: 'Tableau de bord',
     account: 'Compte',
     // Billing & subscription
     billing: 'Facturation et abonnement',
@@ -28,6 +29,15 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     loadFailed: 'Impossible de charger les outils. Veuillez réessayer.',
     loading: 'Chargement…',
     noMatch: 'Aucun outil ne correspond à « {query} ».',
+    fieldPlaceholder: 'Rechercher un outil PDF…',
+    clear: 'Effacer la recherche',
+    suggested: 'Outils populaires',
+    browseAll: 'Parcourir les {count} outils',
+    hintNavigate: 'naviguer',
+    hintOpen: 'ouvrir',
+    hintClose: 'fermer',
+    hintEscape: 'échap',
+    notAvailable: 'Pas encore disponible',
   },
 
   quickOpen: {
