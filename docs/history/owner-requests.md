@@ -2715,3 +2715,11 @@ Done locally on branch `claude/home-premium-redesign-4645`.
 > then: "Deploy"
 
 Live deploy-20261121-211639 (`75f7bd3`). State and live checks: top of docs/HANDOFF.md.
+
+## 2026-11-21 — Admin dashboard in the website's colours and style
+
+> "adapt dashboard admin to my website colors and style"
+
+The admin kept the reel's layout (rail, cards, summary card, rolling numbers) and took the site's look: tokens.css
+colour roles instead of lavender, the shell's canvas, washes, cards and top bar, the graphite rail with the vermilion
+glow, the home page's red stage for the summary card. Branch `claude/admin-site-colours`; state: top of docs/HANDOFF.md.

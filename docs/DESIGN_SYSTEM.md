@@ -82,7 +82,8 @@ the owner-approved border (`outline-variant`) and `--shadow-card`; radius 14 px 
 ## Shell and surfaces (`src/styles/shell.css`, 2026-11-21)
 
 Every page outside the home page shares one look, taken from the admin dashboard's structure and kept in the
-brand's colours (the admin keeps its own lavender palette in `features/admin/admin.css`):
+brand's colours. The admin (`features/admin/admin.css`) uses the same canvas, cards, top bar and graphite rail,
+with the stage for its summary card (it had a lavender palette until 2026-11-21):
 
 - **Canvas** `.app-canvas`: `--color-canvas` (deeper than `surface`, so white cards stand out), the 64 px drafting
   grid, and two fixed washes (`--wash-1` rose, `--wash-2` sand). The compass (`Geometry`) stays. The home page

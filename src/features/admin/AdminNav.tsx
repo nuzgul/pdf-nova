@@ -63,7 +63,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
               onFocus={(e) => show(e, item.label)}
               onBlur={hide}
               onKeyDown={(e) => e.key === 'Escape' && hide()}
-              className="adm-nav-link relative flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3.5 text-label-md text-white/70 transition-colors duration-150 hover:bg-white/10 hover:text-white lg:size-11 lg:justify-center lg:px-0"
+              className="adm-nav-link relative flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3.5 text-label-md text-white/70 transition-colors duration-150 hover:bg-white/10 hover:text-white lg:h-11 lg:w-[52px] lg:justify-center lg:rounded-[13px] lg:px-0"
             >
               {item.icon}
               <span className="whitespace-nowrap lg:sr-only">{item.label}</span>
@@ -74,7 +74,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
       </div>
       <span
         aria-hidden="true"
-        className="adm-tip"
+        className="rail-tip"
         dir={tip.rtl ? 'rtl' : 'ltr'}
         data-show={tip.show}
         style={tip.rtl ? { top: tip.top, right: tip.x } : { top: tip.top, left: tip.x }}

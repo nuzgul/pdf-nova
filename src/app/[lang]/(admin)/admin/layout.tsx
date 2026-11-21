@@ -96,12 +96,12 @@ export default async function AdminLayout({
   ]);
   return (
     <WorkspaceMessagesProvider messages={messages}>
-      <div className="nova-admin min-h-screen lg:flex lg:gap-2 lg:p-3">
+      <div className="nova-admin app-canvas min-h-screen lg:flex lg:gap-2 lg:p-3">
         {/* Owner rule 2026-10-17: an admin's own devices are never counted (docs/ANALYTICS.md). */}
         <ExcludeThisBrowser />
         <aside
           aria-label={a.shell.sidebar}
-          className="adm-rail rounded-b-[26px] lg:sticky lg:top-3 lg:flex lg:h-[calc(100dvh-1.5rem)] lg:w-[76px] lg:shrink-0 lg:flex-col lg:rounded-[30px] lg:py-4"
+          className="adm-rail rounded-b-[26px] lg:sticky lg:top-3 lg:flex lg:h-[calc(100dvh-1.5rem)] lg:w-[76px] lg:shrink-0 lg:flex-col lg:rounded-[26px] lg:py-4"
         >
           <div className="flex items-center gap-3 px-4 pt-4 pb-3 lg:justify-center lg:p-0 lg:pb-3">
             <Link
@@ -117,7 +117,7 @@ export default async function AdminLayout({
                 unoptimized
               />
             </Link>
-            <span className="rounded-full bg-[var(--adm-lime)] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[var(--adm-on-lime)] lg:hidden">
+            <span className="rounded-full bg-primary-container px-2 py-0.5 text-[10px] font-bold tracking-wider text-white lg:hidden">
               {a.shell.badge}
             </span>
           </div>
@@ -130,7 +130,7 @@ export default async function AdminLayout({
           />
         </aside>
         <div className="min-w-0 flex-1">
-          <header className="adm-topbar sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 bg-surface/75 px-4 py-2 backdrop-blur-xl lg:top-3 lg:mx-2 lg:rounded-full lg:px-5">
+          <header className="adm-topbar sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 px-4 py-2 lg:top-3 lg:mx-2 lg:rounded-full lg:px-5">
             <span className="flex items-center gap-2 text-label-md text-on-surface-variant">
               <span
                 className={

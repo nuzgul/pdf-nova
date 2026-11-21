@@ -1,121 +1,38 @@
 /*
- * Admin look (owner request 2026-11-21, reference reel "Admin Dashboard V15"): lavender wash, a dark floating
- * icon rail, white rounded cards, one lime accent for the main call to action, rolling numbers and a short
- * staggered page entry. The colour roles are re-declared on .nova-admin only, so every admin module picks
- * them up through the usual token classes and the public site keeps its red theme.
+ * Admin look. Structure from the owner's reference reel (2026-11-21, "Admin Dashboard V15"): a floating icon
+ * rail, rounded cards, one loud summary card, rolling numbers and a short staggered page entry. Colours and
+ * style are the site's own since the owner's "adapt dashboard admin to my website colors and style": the colour
+ * roles come from tokens.css, the canvas, washes, cards and top bar from shell.css (`.app-canvas`,
+ * `.surface-card`, `--bar-bg`), the rail is the site rail's graphite panel with its vermilion glow, and the
+ * summary card wears the red "stage" of the home page (docs/DESIGN_SYSTEM.md).
  */
 .nova-admin {
-  --adm-ink: #1d1a4a;
-  --adm-rail: #1d1a4a;
-  --adm-lime: #d7f36b;
-  --adm-on-lime: #1d1a4a;
-  --adm-wash-1: #e3dcff;
-  --adm-wash-2: #e2ecff;
-  --adm-card-border: rgb(29 26 74 / 0.07);
-  --adm-shadow-card: 0 1px 2px rgb(29 26 74 / 0.05), 0 10px 28px -8px rgb(29 26 74 / 0.12);
-  --adm-shadow-lift: 0 2px 4px rgb(29 26 74 / 0.06), 0 18px 40px -10px rgb(29 26 74 / 0.18);
-  --adm-tip-bg: #16133d;
-  --adm-tip-fg: #ffffff;
   --adm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  --color-primary: #4f46e5;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #5b4ee0;
-  --color-on-primary-container: #f0eeff;
-  --color-primary-fixed: #e8e5ff;
-  --color-primary-fixed-dim: #cdc6ff;
-  --color-on-primary-fixed: #1e1660;
-  --color-on-primary-fixed-variant: #3a2fb8;
-  --color-surface-tint: #5b4ee0;
-  --color-secondary: #5d5a7a;
-  --color-secondary-container: #e4e1f3;
-  --color-tertiary: #13795b;
-  --color-tertiary-container: #d4f3e6;
-  --color-error: #c42b2b;
-  --color-error-container: #fde3e3;
-  --color-background: #f3f2fa;
-  --color-surface: #f3f2fa;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f8f7fd;
-  --color-surface-container: #efedf8;
-  --color-surface-container-high: #e7e4f4;
-  --color-surface-container-highest: #dfdbef;
-  --color-surface-variant: #dfdbef;
-  --color-on-surface: #16143a;
-  --color-on-surface-variant: #565379;
-  --color-outline: #77739b;
-  --color-outline-variant: #d3cfe6;
-  --color-hairline: #e6e3f2;
-  --background-color-primary: #1d1a4a;
-  --background-color-on-primary-fixed-variant: #3a2fb8;
-  --background-color-tertiary: #13795b;
-  --background-color-error: #c42b2b;
-
-  position: relative;
-  isolation: isolate;
-  background-color: var(--color-surface);
-  color: var(--color-on-surface);
+  /* The site rail's current-page glow (shell.css `--rail-glow`). */
+  --adm-glow: 255 84 66;
+  /* Highlights on the stage: the brand's light vermilion, about 6:1 on the stage's darker left side where they
+     sit (3.9:1 at its brightest corner). */
+  --adm-stage-accent: #ffb4aa;
+  /* Plan ring parts: vermilion, graphite, sand. Each 3:1 or more on its card, light and dark. */
+  --adm-c1: #c9201d;
+  --adm-c2: #3b383f;
+  --adm-c3: #b9803f;
 }
-
 :root[data-theme='dark'] .nova-admin {
-  --adm-rail: #0a0818;
-  --adm-wash-1: rgb(108 92 231 / 0.22);
-  --adm-wash-2: rgb(80 120 255 / 0.1);
-  --adm-card-border: rgb(255 255 255 / 0.06);
-  --adm-shadow-card: 0 1px 2px rgb(0 0 0 / 0.45), 0 8px 24px -10px rgb(0 0 0 / 0.5);
-  --adm-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.5), 0 18px 40px -12px rgb(0 0 0 / 0.6);
-  --adm-tip-bg: #eceaf8;
-  --adm-tip-fg: #16133d;
-
-  --color-primary: #b4adff;
-  --color-primary-container: #6c5ce7;
-  --color-primary-fixed: #2a2466;
-  --color-primary-fixed-dim: #3a3290;
-  --color-on-primary-fixed: #e8e5ff;
-  --color-on-primary-fixed-variant: #c9c3ff;
-  --color-surface-tint: #b4adff;
-  --color-secondary: #c4c0e2;
-  --color-secondary-container: #2e2a52;
-  --color-tertiary: #5fd3a5;
-  --color-tertiary-container: #123a2e;
-  --color-error: #ff8f8f;
-  --color-error-container: #4a1418;
-  --color-background: #0e0c1d;
-  --color-surface: #0e0c1d;
-  --color-surface-container-lowest: #17142c;
-  --color-surface-container-low: #1b1833;
-  --color-surface-container: #211e3d;
-  --color-surface-container-high: #29254a;
-  --color-surface-container-highest: #322d57;
-  --color-surface-variant: #322d57;
-  --color-on-surface: #eceaf8;
-  --color-on-surface-variant: #b3afd3;
-  --color-outline: #8a86ad;
-  --color-outline-variant: #3b3663;
-  --color-hairline: #2a2649;
-  --background-color-primary: #5847e0;
-  --background-color-tertiary: #13795b;
+  --adm-c1: #ff8f82;
+  --adm-c2: #e9e4e1;
+  --adm-c3: #d9a866;
 }
 
-/* The wash sits on its own fixed layer so scrolling never repaints the gradients. */
-.nova-admin::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60rem 36rem at 88% -8%, var(--adm-wash-1), transparent 62%),
-    radial-gradient(48rem 36rem at -8% 108%, var(--adm-wash-2), transparent 62%);
-}
-
-/* ---- Rail ---- */
+/* ---- Rail: the site rail's graphite panel (shell.css `.app-rail`), the same in both themes ---- */
 .adm-rail {
-  background: var(--adm-rail);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #26252b 0%, #1c1b20 38%, #151418 100%);
   color: #fff;
-}
-:root[data-theme='dark'] .adm-rail {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.2),
+    0 22px 44px -14px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 .adm-rail-nav {
   scrollbar-width: none;
@@ -123,79 +40,107 @@
 .adm-rail-nav::-webkit-scrollbar {
   display: none;
 }
+.adm-nav-link {
+  isolation: isolate;
+}
 .adm-nav-link:focus-visible {
-  outline: 2px solid var(--adm-lime);
+  outline: 2px solid rgb(var(--adm-glow));
   outline-offset: 2px;
 }
-.adm-nav-link[aria-current='page'] {
-  background: #fff;
-  color: var(--adm-ink);
+/* The current module: a glow that runs in from the rail's edge (under the icon)... */
+.adm-nav-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(
+    to right,
+    rgb(var(--adm-glow) / 0.46) 0%,
+    rgb(var(--adm-glow) / 0.15) 48%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scaleX(0.5);
+  transform-origin: left center;
+  transition:
+    opacity 260ms ease,
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+[dir='rtl'] .adm-nav-link::before {
+  background: linear-gradient(
+    to left,
+    rgb(var(--adm-glow) / 0.46) 0%,
+    rgb(var(--adm-glow) / 0.15) 48%,
+    transparent 100%
+  );
+  transform-origin: right center;
+}
+.adm-nav-link[aria-current='page'] {
+  color: #fff;
+}
+.adm-nav-link[aria-current='page']::before {
+  opacity: 1;
+  transform: none;
+}
+/* ...and a lit bar on the rail's edge (desktop). */
 .adm-nav-dot {
   display: none;
 }
 @media (min-width: 1024px) {
-  .adm-nav-link[aria-current='page'] .adm-nav-dot {
+  .adm-nav-dot {
     display: block;
     position: absolute;
-    inset-inline-end: -12px;
+    inset-inline-start: -11px;
     top: 50%;
-    width: 6px;
-    height: 6px;
-    margin-top: -3px;
-    border-radius: 9999px;
-    background: var(--adm-lime);
+    width: 4px;
+    height: 22px;
+    margin-top: -11px;
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
+    background-color: rgb(var(--adm-glow));
+    box-shadow: 0 0 12px 1px rgb(var(--adm-glow) / 0.85);
+    opacity: 0;
+    transform: scaleY(0);
+    transition:
+      opacity 200ms ease,
+      transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .adm-nav-link[aria-current='page'] .adm-nav-dot {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* One tooltip for the whole rail, placed by AdminNav on hover and keyboard focus (desktop only). */
-.adm-tip {
-  position: fixed;
-  z-index: 60;
-  pointer-events: none;
-  padding: 6px 12px;
-  border-radius: 9999px;
-  background: var(--adm-tip-bg);
-  color: var(--adm-tip-fg);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-  white-space: nowrap;
-  box-shadow: var(--adm-shadow-lift);
-  opacity: 0;
-  transform: translateY(-50%) translateX(var(--adm-tip-shift, -4px));
-  transition:
-    opacity 120ms ease-out,
-    transform 160ms var(--adm-ease);
+/* ---- Top bar: the site's translucent bar (shell.css `.app-topbar`), a floating pill from 1024 px ---- */
+.adm-topbar {
+  border-bottom: 1px solid var(--card-border);
+  background-color: var(--bar-bg);
+  /* Unprefixed only (see shell.css). */
+  backdrop-filter: blur(22px) saturate(1.7);
 }
-.adm-tip[dir='rtl'] {
-  --adm-tip-shift: 4px;
-}
-.adm-tip[data-show='true'] {
-  opacity: 1;
-  transform: translateY(-50%);
+@media (min-width: 1024px) {
+  .adm-topbar {
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-card);
+  }
 }
 
-/* ---- Surfaces ---- */
-.adm-card {
-  border: 1px solid var(--adm-card-border);
-  border-radius: 22px;
-  background: var(--color-surface-container-lowest);
-  box-shadow: var(--adm-shadow-card);
-}
-
+/* ---- Summary card: the home page's stage (features/home/pricing.css `--pr-stage`), same in both themes ---- */
 .adm-hero {
   position: relative;
   overflow: hidden;
   border-radius: 26px;
   color: #fff;
   background:
-    radial-gradient(28rem 16rem at 92% -10%, rgb(150 132 255 / 0.55), transparent 65%),
-    radial-gradient(20rem 14rem at 8% 120%, rgb(215 243 107 / 0.16), transparent 70%),
-    linear-gradient(135deg, #2a2370 0%, #1d1a4a 55%, #15123a 100%);
-  box-shadow: var(--adm-shadow-lift);
+    radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    radial-gradient(110% 90% at 100% 0%, rgb(214 48 42 / 0.62), transparent 58%),
+    linear-gradient(150deg, #7c0c15 0%, #45121a 46%, #1d181b 100%);
+  box-shadow:
+    0 2px 4px rgb(29 21 19 / 0.14),
+    0 30px 60px -22px rgb(124 12 21 / 0.55);
 }
-/* Two thin rings on the far side: depth without an image. */
+/* Two thin rings on the far side, like the stage's compass: depth without an image. */
 .adm-hero::after {
   content: '';
   position: absolute;
@@ -211,37 +156,40 @@
   pointer-events: none;
 }
 .adm-accent-word {
-  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--adm-lime);
+  color: var(--adm-stage-accent);
 }
-.adm-btn-lime {
+/* The stage's button (home pricing `.pr-cta-btn`): white pill, brand red label. */
+.adm-btn-stage {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
+  padding: 0 20px;
   border-radius: 9999px;
-  padding: 8px 18px;
-  background: var(--adm-lime);
-  color: var(--adm-on-lime);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
+  background-color: #fff;
+  color: #a3000a;
+  font: 600 15px/1 var(--font-heading);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 14px 30px -10px rgb(0 0 0 / 0.5);
   transition:
-    transform 100ms ease-out,
-    filter 150ms ease-out;
+    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    box-shadow 220ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .adm-btn-lime:hover {
-    filter: brightness(1.05);
+  .adm-btn-stage:hover {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.2),
+      0 18px 36px -10px rgb(0 0 0 / 0.6);
   }
 }
-.adm-btn-lime:active {
+/* Press: down fast, back with one small overshoot (the transition above). */
+.adm-btn-stage:active {
   transform: scale(0.97);
+  transition-duration: 90ms;
+  transition-timing-function: ease-out;
 }
-.adm-btn-lime:focus-visible {
+.adm-btn-stage:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
@@ -343,9 +291,12 @@
     animation: none;
     transition: none;
   }
-  .adm-tip,
-  .adm-btn-lime {
-    transition: opacity 120ms ease-out;
+  .adm-nav-link::before,
+  .adm-nav-dot {
+    transition: none;
+  }
+  .adm-btn-stage {
+    transition: none;
   }
 }
 @keyframes adm-fade {
@@ -356,20 +307,8 @@
 @media (prefers-reduced-transparency: reduce) {
   .adm-topbar {
     backdrop-filter: none;
-    background: var(--color-surface);
+    background-color: var(--color-surface);
   }
-}
-
-/* Plan ring parts (admin overview): three steps of the admin palette, readable on white and on the dark card. */
-.nova-admin {
-  --adm-c1: #5b4ee0;
-  --adm-c2: #1d1a4a;
-  --adm-c3: #13795b;
-}
-:root[data-theme='dark'] .nova-admin {
-  --adm-c1: #8b7dff;
-  --adm-c2: #d7f36b;
-  --adm-c3: #5fd3a5;
 }
 
 /*
