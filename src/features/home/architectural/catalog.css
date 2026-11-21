@@ -220,9 +220,6 @@
     height: 44px;
     margin-top: -22px;
   }
-  .nova-home .nh-group-all {
-    min-height: 44px;
-  }
 }
 
 /* ---- Category heading: number, title, rule, count ---- */
@@ -288,6 +285,12 @@
 .nh-catalog[data-home-filter='featured'] .nh-group-count,
 .nh-catalog:not([data-home-filter='featured']) .nh-group-all {
   display: none;
+}
+/* After the base rule above, or its 32 px would win. */
+@media (pointer: coarse) {
+  .nova-home .nh-group-all {
+    min-height: 44px;
+  }
 }
 
 /* ---- Tool cards ---- */

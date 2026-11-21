@@ -36,9 +36,9 @@
     },
     {
       "name": "pdf-nova-start-3210",
-      "runtimeExecutable": "npx",
+      "runtimeExecutable": "node",
       "runtimeArgs": [
-        "next",
+        "node_modules/next/dist/bin/next",
         "start",
         "-p",
         "3210"
