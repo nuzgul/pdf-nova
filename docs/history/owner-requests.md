@@ -2618,3 +2618,11 @@ Plan, decisions, file ownership and progress: docs/scan-engine/PLAN.md. State an
 > then "Merge and deploy" (relayed) and "Yes, deploy" here (including the home Scan to PDF change) → live deploy-20261120-215155
 
 Branch `claude/premium-ui-high-fixes-536f44`. State: top of docs/HANDOFF.md; details: docs/ui-premium/PROGRESS.md.
+
+## 2026-11-21 — Load the PDF engines before the file is picked
+
+> (Relayed by the starting session, paraphrased:) why does Compress show "Analysing…" for a while after a file is
+> picked? Then, on the proposal to load the engines when a visitor reaches for a file: "Yes, do it" (tests and a
+> deploy to follow) → live deploy-20261121-101939
+
+Branch `claude/pdf-engine-warmup`. State: top of docs/HANDOFF.md; details: docs/ui-premium/PROGRESS.md.

@@ -92,7 +92,7 @@ default 5 s expect timeout therefore failed the cold first analysis (1/5 on the 
 else changed. Result: both Compress tests 20/20 passed (`--repeat-each=10 --workers=2`, PC at ~94 % CPU from other
 work), lint clean. Product note, not fixed: a first-time visitor can see "Analysing…" for ~6 s while the PDF worker loads.
 
-### PDF engine warm-up (2026-11-21, branch `claude/pdf-engine-warmup`, committed, NOT deployed)
+### PDF engine warm-up (2026-11-21, branch `claude/pdf-engine-warmup`) — LIVE `6e9ed83`, tag `deploy-20261121-101939`
 Owner: "Yes, do it". `src/lib/pdf/warm.ts` starts pdf.js and the PDF task worker (~1.1 MB, dynamic imports only)
 when a visitor hovers, taps, focuses or drags a file onto an upload area (`AddFilesZone` where PDFs are accepted,
 `QuickStartDropzone`); `client.ts` exports `startPdfWorker()`. Measured on the production build: pick at once
@@ -100,7 +100,7 @@ when a visitor hovers, taps, focuses or drags a file onto an upload area (`AddFi
 0 KB loaded after the file. `check:bundles`: all pages ok (no PDF engine in initial bundles). New e2e test in
 `compress.spec.ts` (hover starts the engine; the old live code loads nothing on hover). Regression: typecheck,
 lint, i18n:check, knip (2 older exports), unit 1744 passed / 20 skipped, build, e2e 84 passed.
-**When the owner says proceed:** `git fetch`; merge `origin/claude/inspiring-galileo-9g9wm8` into this branch
-(keep both sides in docs); if code changed, re-run the regression; push as the live branch (fast-forward);
-`bash scripts/deploy.sh pdf-warmup`; live check: hover "Choose a PDF" on /compress-pdf loads worker requests,
-/api/health revision; then mark HANDOFF live.
+**Deployed 2026-11-21 10:19 UTC** after merging two docs-only live commits (no code change, no re-run). Live check
+(headless Chrome, analytics/ads/YouTube blocked): /api/health revision 6e9ed83; /compress-pdf requests no worker
+with the page, hovering "Choose a PDF" requests the engine worker 134 ms later; /, /edit-pdf, /scan-to-pdf 200.
+Rollback image `pdf-nova-app:before-pdf-warmup-20261121-101939`.
