@@ -24,7 +24,8 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
   const { a } = await getAdminText('admin');
   return {
-    title: `${a.meta.title} | PDF NOVA`,
+    // The root layout's title template appends " | PDF NOVA".
+    title: a.meta.title,
     robots: { index: false, follow: false, nocache: true },
   };
 }
