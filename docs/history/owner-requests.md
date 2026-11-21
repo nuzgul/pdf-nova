@@ -2710,4 +2710,8 @@ checks: top of docs/HANDOFF.md.
 > then, while the work was running: "also apply same bg color"
 
 (Before it, a request to animate the home page's Edit Text card like the scan card was withdrawn: "never mind dont".)
-Done locally on branch `claude/home-premium-redesign-4645`; deploy on his word. State: top of docs/HANDOFF.md.
+Done locally on branch `claude/home-premium-redesign-4645`.
+
+> then: "Deploy"
+
+Live deploy-20261121-211639 (`75f7bd3`). State and live checks: top of docs/HANDOFF.md.

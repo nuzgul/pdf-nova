@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-21: ROUND 5 — SIDEBAR AFTER THE OWNER'S REEL — LOCAL ONLY, NOT DEPLOYED (waiting for his word)
+## ▶ 2026-11-21: ROUND 5 — SIDEBAR AFTER THE OWNER'S REEL — LIVE (`75f7bd3`, tag `deploy-20261121-211639`)
 
 Owner: "analyse the reel and make my sidebar like that ... smooth expand and close and remove the menu toglle and
 replace with the arrow like the reel which will change direction ... also when hover or acctive item", then "also
@@ -26,9 +26,15 @@ Checks: typecheck, lint, build; e2e `site-shell` (7), `editor-practical`, `docum
 `home-design`, `theme`, `i18n`, `responsive.mobile`: 56 passed (one new assertion of mine was off by the panel's
 1 px border and was loosened). Rendered: closed, opening, open, hovered row, arrow hovered, dark, Arabic. Not run:
 the full e2e and unit suites (shell-only change), Firefox, Safari, real phones.
-**When the owner says "deploy":** `git fetch`, merge the live branch if it moved, push as
-`claude/inspiring-galileo-9g9wm8`, `bash scripts/deploy.sh sidebar-reel < /dev/null` (list stale files first as in
-the entry below), then check `/fr/tools` and `/fr/dashboard` on the live site.
+**Live** (owner: "Deploy"): the live branch had not moved and the server had no stale file; pushed, then
+`bash scripts/deploy.sh sidebar-reel < /dev/null`. Rollback image `pdf-nova-app:before-sidebar-reel-20261121-211639`
+(+ code and database backups of the same name). Checked on https://pdf-nova.com (script, headless Chromium, no
+console error): `/api/health` revision `75f7bd3`; `/dashboard`: no sidebar button in the top bar, graphite
+gradient on the rail, 76 px closed with the arrow unturned, glow and bar on the current row; the arrow opens it to
+248 px and reads 180°, names visible, hovered row filled; the choice follows to `/tools` ("PDF Tools" current) and
+the arrow closes it; a fresh visit to `/tools` opens it by itself, closes it and the arrow carries its hint;
+`/merge-pdf` and `/ar/dashboard` 200 with the rail, phone 390 px 200 with the rail hidden, no horizontal overflow.
+Not checked on live: Firefox, Safari, real phones, signed-in pages.
 
 ## ▶ 2026-11-21: HOME AND SITE REDESIGN (ROUNDS 2, 3, 4) — LIVE (`f318d06`, tag `deploy-20261121-201538`)
 
