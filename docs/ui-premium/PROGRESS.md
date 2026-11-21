@@ -129,3 +129,7 @@ measurements, the owner list and pending checks: `docs/ui-premium/AUDIT-expensiv
   logo and tile "i" buttons, drawing unchanged.
 Tests: new `tests/e2e/expensive-feel.spec.ts` (10 tests, 30/30 over 3 repeats); `seo.spec.ts` FAQ test now waits
 for each answer to finish opening (JS-off pages: Playwright's stability wait never completes while something moves).
+Merged with the redesign (live `2f76e33`) as `cd2b350`; the pass was re-applied to its new parts (header search
+panel now always rendered with `data-state`, catalog card press, finder `motion-pop`) and re-measured live vs local
+(audit, last section). e2e note: run the suite with Playwright's own server (default port 3100); reusing a plain
+`npm start` lacks the test-only AUTH settings, so account tests fail or skip.

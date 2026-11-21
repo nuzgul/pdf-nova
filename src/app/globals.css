@@ -188,6 +188,9 @@
 [dir='rtl'] .motion-menu[data-up] {
   transform-origin: bottom left;
 }
+.motion-menu[data-origin='top'] {
+  transform-origin: top;
+}
 .motion-menu[data-state='open'] {
   transition-duration: 160ms;
 }

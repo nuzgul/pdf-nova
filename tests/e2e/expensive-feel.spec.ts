@@ -26,50 +26,73 @@ async function sample<T>(page: Page, read: () => T, ms: number, act: () => Promi
   return (await run) as T[];
 }
 
-test('the tool finder grows in, and on Esc fades out instead of vanishing', async ({ page }) => {
-  await page.goto('/compress-pdf');
-  const read = () => {
-    const shown = [...document.querySelectorAll('dialog')].find(
-      (x) => getComputedStyle(x).display !== 'none',
+/** Records the properties that start a CSS transition on the element (opacity, scale, display ...). */
+async function watchTransitions(page: Page, selector: string) {
+  await page.evaluate((sel) => {
+    const w = window as unknown as { __runs: string[] };
+    w.__runs = [];
+    document.querySelectorAll(sel).forEach((el) =>
+      el.addEventListener('transitionrun', (e) => {
+        if (e.target === e.currentTarget) w.__runs.push((e as TransitionEvent).propertyName);
+      }),
     );
-    if (!shown) return null;
-    const s = getComputedStyle(shown);
-    return { op: +s.opacity, scale: s.scale, open: shown.open };
+  }, selector);
+  return {
+    take: () =>
+      page.evaluate(() => {
+        const w = window as unknown as { __runs: string[] };
+        const runs = w.__runs;
+        w.__runs = [];
+        return runs;
+      }),
   };
-  const opening = await sample(page, read, 900, () =>
-    page.locator('button[aria-keyshortcuts]').first().click(),
-  );
-  const shown = opening.filter((f) => f);
-  expect(shown.some((f) => f!.op > 0 && f!.op < 1)).toBe(true);
-  expect(shown.some((f) => f!.scale !== 'none' && f!.scale !== '1')).toBe(true);
-  expect(shown.at(-1)!.op).toBe(1);
-
-  const closing = await sample(page, read, 900, () => page.keyboard.press('Escape'));
-  // Still drawn (closed, fading) for a few frames, then gone.
-  expect(closing.filter((f) => f && !f.open && f.op < 1).length).toBeGreaterThan(1);
-  expect(closing.at(-1)).toBeNull();
-  await expect(page.locator('button[aria-keyshortcuts]').first()).toBeFocused();
-});
+}
 
 test('the language menu grows from its corner and shrinks back', async ({ page }) => {
   await page.goto('/');
   const trigger = page.locator('header button[aria-controls][aria-expanded]').first();
   const id = (await trigger.getAttribute('aria-controls'))!;
-  await page.evaluate((menuId) => document.getElementById(menuId)!.setAttribute('data-test-menu', ''), id);
-  const read = () => {
-    const s = getComputedStyle(document.querySelector('[data-test-menu]')!);
-    return { shown: s.display !== 'none', op: +s.opacity, scale: s.scale };
-  };
-  const opening = await sample(page, read, 900, () => trigger.click());
-  expect(opening.some((f) => f.shown && f.op > 0 && f.op < 1)).toBe(true);
-  expect(opening.at(-1)).toMatchObject({ shown: true, op: 1 });
-  const closing = await sample(page, read, 900, () => trigger.click());
-  expect(closing.some((f) => f.shown && f.op < 1)).toBe(true);
-  expect(closing.at(-1)!.shown).toBe(false);
+  const menu = page.locator(`[id="${id}"]`);
+  const runs = await watchTransitions(page, `[id="${id}"]`);
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  expect(await runs.take()).toEqual(expect.arrayContaining(['opacity', 'scale']));
+  await trigger.click();
+  await expect(menu).toBeHidden();
+  // Leaving is animated too: opacity and scale run, and display waits for them.
+  expect(await runs.take()).toEqual(expect.arrayContaining(['opacity', 'scale', 'display']));
+});
+
+test('the header tool search panel grows in under the field and shrinks back', async ({ page }) => {
+  await page.goto('/compress-pdf');
+  const runs = await watchTransitions(page, '.tool-search-panel');
+  const field = page.getByRole('combobox').first();
+  await field.click();
+  const panel = page.locator('.tool-search-panel');
+  await expect(panel).toBeVisible();
+  expect(await runs.take()).toEqual(expect.arrayContaining(['opacity', 'scale']));
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  expect(await runs.take()).toEqual(expect.arrayContaining(['opacity', 'scale', 'display']));
 });
 
 test.describe('phone width', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('the tool finder grows in, and on Esc leaves the same way', async ({ page }) => {
+    await page.goto('/compress-pdf');
+    const trigger = page.locator('button[aria-keyshortcuts]').filter({ visible: true }).first();
+    const dialog = page.locator('dialog[open]');
+    const runs = await watchTransitions(page, 'dialog.motion-pop');
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    expect(await runs.take()).toEqual(expect.arrayContaining(['opacity', 'scale']));
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('dialog.motion-pop').filter({ visible: true })).toHaveCount(0);
+    expect(await runs.take()).toEqual(expect.arrayContaining(['opacity', 'scale', 'display', 'overlay']));
+    await expect(trigger).toBeFocused();
+  });
 
   test('the menu drawer slides in from its edge and back out', async ({ page }) => {
     await page.goto('/');
@@ -166,13 +189,18 @@ test('a merge row follows the pointer from where it was grabbed, then settles in
 test('the focus ring arrives in the brand colour, without growing out of the text colour', async ({
   page,
 }) => {
-  await page.goto('/tools');
-  const search = page
-    .getByRole('searchbox')
-    .or(page.locator('main input[type="search"], main input'))
-    .first();
-  await search.focus();
-  const ring = await search.evaluate((el) => {
+  await page.goto('/compress-pdf');
+  const ring = await page.evaluate(() => {
+    // A control whose colours transition: before the fix its ring started as a 3 px ring in the text colour.
+    const el = [
+      ...document.querySelectorAll<HTMLElement>('main button, main a, header button, header a'),
+    ].find(
+      (e) =>
+        e.getBoundingClientRect().width > 0 &&
+        /color|all/.test(getComputedStyle(e).transitionProperty) &&
+        parseFloat(getComputedStyle(e).transitionDuration) > 0,
+    )!;
+    el.focus({ focusVisible: true } as FocusOptions);
     const s = getComputedStyle(el);
     return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor };
   });

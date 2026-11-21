@@ -178,64 +178,68 @@ export function ToolSearchField({
         )}
       </label>
 
-      {open && !onDirectory && (
-        <div className="tool-search-panel animate-pop-in">
-          {!typed && entries !== null && results.length > 0 && (
-            <p className="px-4.5 pt-3.5 pb-1 text-section-header tracking-wider text-on-surface-variant uppercase">
-              {t.suggested}
-            </p>
-          )}
-          <div className="p-2 pb-1.5">
-            <FinderStatus entries={entries} error={error} results={results} query={query} />
-            <ul
-              id={listId}
-              role="listbox"
-              aria-label={t.resultsLabel}
-              // Keep the cursor in the field while a result is clicked.
-              onMouseDown={(e) => e.preventDefault()}
-              className="max-h-[min(58vh,25rem)] overflow-y-auto overscroll-contain"
-            >
-              {results.map((r, i) => (
-                <ToolOption
-                  key={r.slug}
-                  id={`${listId}-${r.slug}`}
-                  entry={r}
-                  query={query}
-                  active={i === active}
-                  onActive={() => setActive(i)}
-                  onPick={() => go(r.slug)}
-                />
-              ))}
-            </ul>
-          </div>
-          <div className="flex items-center gap-3 border-t border-hairline px-4 py-2.5 text-label-sm text-on-surface-variant">
-            <span aria-hidden="true" className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="inline-flex items-center gap-1.5">
-                <kbd className={kbd}>↑↓</kbd>
-                {t.hintNavigate}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <kbd className={kbd}>↵</kbd>
-                {t.hintOpen}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <kbd className={kbd}>{t.hintEscape}</kbd>
-                {t.hintClose}
-              </span>
-            </span>
-            {entries !== null && (
-              <Link
-                href="/tools"
-                onClick={() => setOpen(false)}
-                className="ms-auto inline-flex shrink-0 items-center gap-1 rounded-md font-semibold whitespace-nowrap text-primary hover:underline"
-              >
-                {fmt(t.browseAll, { count: entries.length })}
-                <SvgIcon d={ic_arrow_forward} size={14} className="rtl:-scale-x-100" />
-              </Link>
-            )}
-          </div>
+      {/* Always rendered: it grows in under the field and shrinks back when it closes (globals.css .motion-menu);
+          while closed it is display: none, out of the tab order and the accessibility tree. */}
+      <div
+        className="tool-search-panel motion-menu"
+        data-origin="top"
+        data-state={open && !onDirectory ? 'open' : 'closed'}
+      >
+        {!typed && entries !== null && results.length > 0 && (
+          <p className="px-4.5 pt-3.5 pb-1 text-section-header tracking-wider text-on-surface-variant uppercase">
+            {t.suggested}
+          </p>
+        )}
+        <div className="p-2 pb-1.5">
+          <FinderStatus entries={entries} error={error} results={results} query={query} />
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label={t.resultsLabel}
+            // Keep the cursor in the field while a result is clicked.
+            onMouseDown={(e) => e.preventDefault()}
+            className="max-h-[min(58vh,25rem)] overflow-y-auto overscroll-contain"
+          >
+            {results.map((r, i) => (
+              <ToolOption
+                key={r.slug}
+                id={`${listId}-${r.slug}`}
+                entry={r}
+                query={query}
+                active={i === active}
+                onActive={() => setActive(i)}
+                onPick={() => go(r.slug)}
+              />
+            ))}
+          </ul>
         </div>
-      )}
+        <div className="flex items-center gap-3 border-t border-hairline px-4 py-2.5 text-label-sm text-on-surface-variant">
+          <span aria-hidden="true" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className={kbd}>↑↓</kbd>
+              {t.hintNavigate}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className={kbd}>↵</kbd>
+              {t.hintOpen}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className={kbd}>{t.hintEscape}</kbd>
+              {t.hintClose}
+            </span>
+          </span>
+          {entries !== null && (
+            <Link
+              href="/tools"
+              onClick={() => setOpen(false)}
+              className="ms-auto inline-flex shrink-0 items-center gap-1 rounded-md font-semibold whitespace-nowrap text-primary hover:underline"
+            >
+              {fmt(t.browseAll, { count: entries.length })}
+              <SvgIcon d={ic_arrow_forward} size={14} className="rtl:-scale-x-100" />
+            </Link>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -12,13 +12,16 @@ rem (follows the browser text size); `transition-all` removed; FAQ grows open; p
 (promo video poster), now exact; tool strip pauses off screen; page edges bounce (`overscroll contain`); 44 px touch
 hit areas on header icons. Static screenshots unchanged by design.
 Tests: see the checks line in the commit and PROGRESS.md (new `tests/e2e/expensive-feel.spec.ts`).
-**For the owner:** header hairline → soft edge (C2); admin digits overshoot (B6); optional Android vibration when a
+**Merged with the redesign** (live `2f76e33`, merge `cd2b350`): the pass re-applied to the new header search panel,
+account menu, catalog cards and finder; re-measured live vs local (table at the end of the audit). The remote
+branch has since moved to `75f7bd3` (sidebar, "local, not deployed"), not merged here.
+**For the owner:** redesign bounces (B6) and home Back offset (C5, also live); header hairline → soft edge (C2); admin digits overshoot (B6); optional Android vibration when a
 job finishes (A5); footer/inline links stay at 24 px (A3).
 **Pending:** real phone (touch press timing, edge bounce, drawer, hit areas); Safari/Firefox (overlays close without
 animation by design); workspace sidebar collapse still animates padding (B8).
 
 **When the owner says proceed:** show him the result (or deploy on his OK: merge `claude/expensive-mode-pass` into
-`claude/inspiring-galileo-9g9wm8`, `bash scripts/deploy.sh expensive-mode`), then the owner-list items he picks.
+`claude/inspiring-galileo-9g9wm8` after merging its newest head, `bash scripts/deploy.sh expensive-mode`), then the owner-list items he picks.
 
 ## ▶ 2026-11-21: HOME AND SITE REDESIGN (ROUNDS 2, 3, 4) — LIVE (`f318d06`, tag `deploy-20261121-201538`)
 

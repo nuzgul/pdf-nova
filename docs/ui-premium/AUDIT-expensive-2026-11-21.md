@@ -40,9 +40,31 @@ sampling (requestAnimationFrame) of the pressed element, the opening/closing ove
 2. Admin: the rolling digits overshoot (bounce) on purpose from the reel restyle; keep, or make them land without it (B6).
 3. Optional: a short vibration on Android when a job finishes (A5).
 4. Footer and inline text links stay at the 24 px minimum chosen in pass 1, not 44 px (A3).
+5. Redesign: bouncing curves on the plan filter and pricing (B6), the sidebar animating layout (B8).
+6. Redesign home: Back sometimes lands ~400 px off (desktop and phone, also live) — worth its own fix (C5).
 
 ## Pending checks (real devices)
 
 - Phone: pressed state timing on touch, page-edge bounce (B5), drawer slide under a finger, hit areas of the header icons.
 - Safari and Firefox: overlays enter animated and close at once by design (no `overlay`); accordions open at once.
 - Workspace sidebar collapse: move the content shift to a transform (B8), a separate change.
+
+## Re-measured on the redesign (live `2f76e33`, merged into this branch as `cd2b350`)
+
+While this pass ran, another session deployed the site redesign (rounds 2-4: icon rail, floating top bar, header
+tool search, new catalog and pricing). The pass was merged onto it and re-applied to the new parts; then the same
+script ran against https://pdf-nova.com (redesign, without this pass) and the local merged build.
+
+| Check | Live redesign | With this pass |
+| --- | --- | --- |
+| A1 press (desktop, pointerdown → first frame) | tool tiles and strip chips: no pressed state; others 2-59 ms | all six 2-12 ms (catalog cards now sink to 98 %) |
+| A4 focus rings (Tab ×45, 3 pages) | 12 / 11 / 15 different looks (offsets 1-4 px, text-colour rings mid-transition) | vermilion 2 px offset 2 everywhere, plus white on the dark rail and on the selected red tab (contrast, kept) and the header search field, which shows focus on its frame (kept) |
+| B1 overlays (still drawn after Esc) | drawer 29-81 ms, menus 44 ms, finder 65 ms, header search panel 40 ms, tile popover 41 ms: all 1 frame | drawer 222-252 ms (13 frames), menus 179-190 ms, finder 178 ms, tile popover 187 ms, header search panel grows in and shrinks back (this pass; e2e) |
+| B2 drag | row error vs pointer −24…+22 px | 0 px at every step |
+| B8 | `transition-all` 2-60 elements per page, pulsing dot | 0; dot static; strip paused off screen |
+| C5 Back (home) | desktop 1938 → 1938 or 1498 (varies by run), phone 2644 → 2248 | same: an intermittent Back offset of the redesign's home, not from the promo video (fixed); **open** |
+
+New in the redesign and not changed here (another session's approved work, so for the owner): the workspace
+rail/sidebar animates 3 layout properties (B8); bouncing curves on ordinary moves (B6): the plan-filter pill
+(`shell.css` `cubic-bezier(.3,1.28,.5,1)`), two more in `shell.css` and two in `pricing.css` (`1.5` overshoot).
+Header search panel: now always rendered with `data-state` like the menus (`ToolSearchField.tsx`).
