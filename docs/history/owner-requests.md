@@ -2626,3 +2626,10 @@ Branch `claude/premium-ui-high-fixes-536f44`. State: top of docs/HANDOFF.md; det
 > deploy to follow) → live deploy-20261121-101939
 
 Branch `claude/pdf-engine-warmup`. State: top of docs/HANDOFF.md; details: docs/ui-premium/PROGRESS.md.
+
+## 2026-11-21 — Admin dashboard like a reference reel
+
+> "analyse this reel https://www.facebook.com/share/r/18phiD2tBy/ and make dashboard admin like this", then
+> "proceed" (new chat) to finish the paused work.
+
+Branch `claude/inspiring-galileo-9g9wm8`, commit `ecdbe2e`, not deployed. State: top of docs/HANDOFF.md.

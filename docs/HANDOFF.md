@@ -11,30 +11,35 @@ analytics/ads/YouTube blocked, no sign-in): /api/health revision 6e9ed83; /compr
 page (0 requests in 3 s), hovering "Choose a PDF" requests the engine worker after 134 ms; /, /edit-pdf,
 /scan-to-pdf 200. Rollback image `pdf-nova-app:before-pdf-warmup-20261121-101939` (+ code and DB backups in /root).
 
-## ▶ 2026-11-21: ADMIN RESTYLE LIKE THE OWNER'S REEL — IN PROGRESS, NOT COMMITTED, NOT DEPLOYED
+## ▶ 2026-11-21: ADMIN RESTYLE LIKE THE OWNER'S REEL — COMMITTED (`ecdbe2e`), NOT DEPLOYED
 
 Owner: "analyse this reel https://www.facebook.com/share/r/18phiD2tBy/ and make dashboard admin like this".
 Reel = "Admin Dashboard V15" (Code XR, 6 s): lavender wash, dark indigo floating icon rail with tooltip labels,
 white 22 px cards, lime accent CTA, dark hero card with an italic serif accent word, count-up numbers, staggered
-blur-in page entry. Frames read in Chrome (contact sheet, nothing downloaded).
-**Code (uncommitted in the working tree):** `src/features/admin/admin.css` (tokens scoped to `.nova-admin`, light +
-dark, motion, reduced-motion path), `AdminNav.tsx` (rail + fixed tooltip + `AdminPage` entry wrapper), layout shell
-rewrite, `ui.tsx` (cards, `RollingValue` odometer digits with an RTL guard, bars rise, pill tabs/links, table hover),
-`AdminActions.tsx` (danger triggers are soft red pills, solid red only in the confirm dialog), overview `page.tsx`
-(hero with real numbers + alerts + lime CTA, recent audit activity card, plan ring), hero strings in en/fr/ar
-`admin-overview.ts`. Temporary screenshot spec `tests/e2e/zz-admin-look.tmp.spec.ts` (delete before commit).
-Checks: typecheck, eslint (changed files), i18n:check, build pass. Renders at 1440/390, dark, Arabic look right
-(an Arabic digit-reversal bug was found and fixed; the re-render after the fix was not inspected yet).
-**e2e: 6 passed, 4 failed** — admin-audit + admin-row-actions "tool rows" (sign-up never reached /account: likely
-the known slow-server flake, rerun alone), admin-row-actions "user rows" (row filter by email not found after
-delete flow), analytics "Visitor Logs" link click → heading not found.
+blur-in page entry. Frames read in Chrome (contact sheet, nothing downloaded). Its opening circle reveal is a video
+edit and was left out.
+- `src/features/admin/admin.css`: colour roles re-declared on `.nova-admin` (light + dark), so all 17 modules follow;
+  the public site keeps its red theme. Motion (page entry, rolling digits, bars rise, ring sweep) with a
+  reduced-motion path; form controls and submit buttons rounded without editing each page.
+- `AdminNav.tsx`: icon rail on desktop with one fixed tooltip (hover + keyboard focus, Escape hides it), labelled
+  pills on phones; `AdminPage` replays the entry per module, not per query.
+- `ui.tsx`: cards, Stat, `RollingValue` (digits keep the real text; in Arabic a value with letters stays plain, a
+  numeric one is isolated left-to-right: split digits were reversed before this guard), bars, pill tabs/links,
+  table hover. `AdminActions.tsx`: danger triggers are soft red pills, solid red only in the confirm dialog.
+- Overview `page.tsx`: hero with real numbers, the alerts and a lime CTA (support when tickets wait, else traffic),
+  recent admin activity (audit log, needs `audit.read`), accounts-by-plan ring. Hero strings in en/fr/ar.
+Tests: typecheck, lint, i18n:check, build pass; knip shows only the 2 older exports. e2e admin, admin-audit,
+admin-row-actions, analytics, support all pass on a fresh test database (`AUTH_DB_PATH` set to a new file): the
+first run's 4 failures were left-over data from earlier runs in the shared e2e DB (duplicate "Watermark PDF" rows)
+and a slow first sign-in. Unit tests: 3 failures outside this change, all in `src/services/ai/requests.test.ts`
+(a 30 s timeout and "translates with Haiku 5.5" receiving `claude-sonnet-5-5`) and a cleanup.test timeout that
+passed alone; no AI or auth code was touched. Renders checked: 1440 and 390 px, light, dark, Arabic, tooltip,
+mid-animation frame, reduced motion; no horizontal overflow at 390 px.
+**Not done:** deploy (needs the owner's OK); not checked in a real browser with the owner's admin login; modules other
+than Dashboard, Users, Analytics, Audit, Settings and Subscriptions were not looked at one by one.
 
-**When the owner says proceed:** (1) rerun each failing spec alone after `npm run build`
-(`npx playwright test tests/e2e/analytics.spec.ts --project=desktop`); fix real failures (suspects: rail link click
-under the fixed tooltip / page-entry remount, or table changes); (2) inspect
-`scratchpad` re-renders or re-run the temp spec; (3) delete the temp spec, run typecheck/lint/test, commit, then
-deploy only with the owner's OK. Not done: before/after comparison, other module pages beyond users/analytics/
-audit/settings/subscriptions, real-browser keyboard pass.
+**When the owner says proceed:** deploy with `bash scripts/deploy.sh admin-reel-restyle` after his OK, then open
+https://pdf-nova.com/admin and check the rail, the hero and one module in light and dark.
 
 ## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — LIVE (`b502621`, tag `deploy-20261120-212645`)
 
