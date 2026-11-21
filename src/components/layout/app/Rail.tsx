@@ -6,9 +6,9 @@ import { splitLocale } from '@/i18n/config';
 import Link from '@/i18n/Link';
 
 /**
- * The workspace's rail (desktop): the same dark floating rail as the admin dashboard, in the brand's colours.
- * Narrow, it shows icons; expanded with the sidebar toggle (SidebarControls) it shows each icon with its
- * title. The titles are always in the page (clipped while narrow), so every control keeps its name for
+ * The workspace's rail (desktop), after the owner's reference reel "Sidebar Animation V2": a graphite floating
+ * panel with an arrow on its edge. Narrow, it shows icons; opened with the arrow (SidebarToggle) it shows each
+ * icon with its title. The titles are always in the page (clipped while narrow), so every control keeps its name for
  * screen readers. While narrow, anything carrying `data-rail-tip` shows that name in one shared tooltip on
  * hover and on keyboard focus; the tooltip is fixed-positioned so the scrolling rail cannot clip it.
  * Escape hides it. (The admin has its own copy with its own palette: features/admin/AdminNav.tsx.)
@@ -16,12 +16,15 @@ import Link from '@/i18n/Link';
 export function Rail({
   id,
   label,
+  toggle,
   top,
   children,
   bottom,
 }: {
   id: string;
   label: string;
+  /** The arrow on the rail's edge that opens and closes it (SidebarToggle). */
+  toggle?: ReactNode;
   /** Stays at the top (the "open a file" button). */
   top?: ReactNode;
   /** The scrolling middle. */
@@ -57,6 +60,7 @@ export function Rail({
       onClick={hide}
       onKeyDown={(e) => e.key === 'Escape' && hide()}
     >
+      {toggle}
       {top}
       <div className="app-rail-scroll" onScroll={hide}>
         {children}
@@ -85,7 +89,7 @@ export function RailLink({
   href: string;
   label: string;
   icon: ReactNode;
-  /** Short mark on the icon's corner (the Pro pill). */
+  /** Short mark (the Pro pill): at the end of the row when the rail is open, a lit dot on the icon when narrow. */
   badge?: string;
 }) {
   // Same value while prerendering (/en/…) and in the browser (/…): no hydration mismatch.
@@ -99,10 +103,11 @@ export function RailLink({
       data-rail-tip={badge ? `${label} · ${badge}` : label}
       className="rail-link"
     >
+      <span aria-hidden="true" className="rail-bar" />
       <span className="rail-icon">{icon}</span>
       <span className="rail-label">{label}</span>
       {badge && <span className="rail-badge">{badge}</span>}
-      <span aria-hidden="true" className="rail-dot" />
+      {badge && <span aria-hidden="true" className="rail-pip" />}
     </Link>
   );
 }

@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { ic_menu } from '@/components/icons/paths';
+import { ic_chevron_right } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useI18n } from '@/i18n/client';
 import { splitLocale } from '@/i18n/config';
@@ -118,6 +118,10 @@ export function SidebarLayout({ toolPaths, children }: { toolPaths: string[]; ch
   );
 }
 
+/**
+ * The arrow on the rail's edge (Rail's `toggle` slot): opens and closes the rail. It points the way the rail
+ * will move and turns round once it has (styles/shell.css `.rail-toggle`); mirrored in right-to-left pages.
+ */
 export function SidebarToggle() {
   const { expanded, hint, toggle } = useContext(SidebarContext);
   const t = useI18n().m.ui.sidebar;
@@ -130,13 +134,10 @@ export function SidebarToggle() {
       aria-expanded={expanded}
       aria-label={label}
       title={label}
-      className={cn(
-        'hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-[background-color,color,transform] duration-150 hover:bg-surface-container-high hover:text-on-surface active:scale-90 lg:flex',
-        // Once the rail has opened and closed on its own, the control that does the same pulses.
-        hint && 'sidebar-toggle-hint',
-      )}
+      // Once the rail has opened and closed on its own, the control that does the same glows twice.
+      className={cn('rail-toggle', hint && 'sidebar-toggle-hint')}
     >
-      <SvgIcon d={ic_menu} size={22} />
+      <SvgIcon d={ic_chevron_right} size={18} className="rtl:-scale-x-100" />
     </button>
   );
 }

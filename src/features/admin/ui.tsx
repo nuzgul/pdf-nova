@@ -83,7 +83,7 @@ export function Card({
     <section
       className={cn(
         // min-w-0: inside a grid, a wide table scrolls in its own box instead of widening the page.
-        'adm-card min-w-0 p-5',
+        'surface-card min-w-0 p-5',
         className,
       )}
     >
@@ -100,7 +100,7 @@ export function Card({
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="adm-card min-w-0 p-4">
+    <div className="surface-card min-w-0 p-4">
       <p className="text-label-md text-on-surface-variant">{label}</p>
       <p className="mt-2 font-display text-[1.625rem] leading-8 font-semibold tracking-[-0.02em] text-on-surface tabular-nums">
         {typeof value === 'string' ? <RollingValue text={value} /> : value}
@@ -313,7 +313,7 @@ export async function RangeTabs({ path, current }: { path: string; current: stri
   return (
     <nav
       aria-label={a.ui.dateRange}
-      className="flex flex-wrap gap-1 rounded-full border border-[var(--adm-card-border)] bg-surface-container-lowest p-1 shadow-[var(--adm-shadow-card)]"
+      className="flex flex-wrap gap-1 rounded-full border border-[var(--card-border)] bg-surface-container-lowest p-1 shadow-card"
     >
       {(['7d', '30d', '90d'] as const).map((r) => (
         <Link

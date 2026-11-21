@@ -2712,3 +2712,26 @@ During the work: "another session just pushed to live … not same as whats in l
 redesign into the branch, rebuilt :3000), "why http://localhost:3000/fr keep showing old design ?" (the local server
 was the earlier build), and about the "Ou ouvrir depuis Google Drive / Dropbox / OneDrive" row: "keep it dont remove
 it" (unchanged; hidden locally only because no drive keys are configured there).
+
+## 2026-11-21 — Sidebar like a reference reel
+
+> "https://www.facebook.com/share/r/1HHtSgSfDp/ analyse the reel and make my sidebar like that , i mean behave like
+> that in smooth expand and close and remove the menu toglle and replace with the arrow like the reel which will
+> change direction deponde on sidebar open or close , also when hover or acctive item
+> and defnetly make it transition like the reel which is so mooth and cool"
+> then, while the work was running: "also apply same bg color"
+
+(Before it, a request to animate the home page's Edit Text card like the scan card was withdrawn: "never mind dont".)
+Done locally on branch `claude/home-premium-redesign-4645`.
+
+> then: "Deploy"
+
+Live deploy-20261121-211639 (`75f7bd3`). State and live checks: top of docs/HANDOFF.md.
+
+## 2026-11-21 — Admin dashboard in the website's colours and style
+
+> "adapt dashboard admin to my website colors and style"
+
+The admin kept the reel's layout (rail, cards, summary card, rolling numbers) and took the site's look: tokens.css
+colour roles instead of lavender, the shell's canvas, washes, cards and top bar, the graphite rail with the vermilion
+glow, the home page's red stage for the summary card. Branch `claude/admin-site-colours`; state: top of docs/HANDOFF.md.

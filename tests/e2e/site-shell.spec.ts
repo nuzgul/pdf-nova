@@ -61,8 +61,16 @@ test('workspace shell: named icon rail with a tooltip, floating blurred top bar,
   await expect(rail.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
   const tools = rail.getByRole('link', { name: 'PDF Tools', exact: true });
   const box = (await tools.boundingBox())!;
-  expect(Math.round(box.width)).toBe(44);
+  expect(Math.round(box.width)).toBe(52);
   expect(Math.round(box.height)).toBe(44);
+  // The current page: a glow in the row and a lit bar on the rail's edge; other rows have neither.
+  const lit = (name: string) =>
+    rail.getByRole('link', { name, exact: true }).evaluate((e) => ({
+      glow: getComputedStyle(e, '::before').opacity,
+      bar: getComputedStyle(e.querySelector('.rail-bar')!).opacity,
+    }));
+  await expect.poll(() => lit('Home')).toEqual({ glow: '1', bar: '1' });
+  expect(await lit('PDF Tools')).toEqual({ glow: '0', bar: '0' });
   await tools.hover();
   const tip = rail.locator('.rail-tip');
   await expect(tip).toHaveText('PDF Tools');
@@ -81,9 +89,18 @@ test('workspace shell: named icon rail with a tooltip, floating blurred top bar,
   await page.evaluate(() => window.scrollTo(0, 400));
   expect(Math.round((await bar.boundingBox())!.y)).toBe(8);
 
-  // The toggle widens the rail (icons with their titles) and the page makes room; the choice follows the
-  // visitor to the next ordinary page, and no tooltip doubles a title that is written out.
-  await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
+  // The arrow on the rail's edge (no menu button in the top bar) opens the rail: icons with their titles,
+  // the page makes room, the arrow turns round; the choice follows the visitor to the next ordinary page,
+  // and no tooltip doubles a title that is written out.
+  await expect(bar.getByRole('button', { name: /sidebar/i })).toHaveCount(0);
+  const arrow = rail.getByRole('button', { name: 'Expand sidebar', exact: true });
+  const turned = () => rail.locator('.rail-toggle svg').evaluate((e) => getComputedStyle(e).rotate);
+  expect(await turned()).toBe('none');
+  // Half of the arrow sits outside the rail's edge.
+  const [arrowBox, railBox] = [(await arrow.boundingBox())!, (await rail.boundingBox())!];
+  expect(Math.abs(arrowBox.x + arrowBox.width / 2 - (railBox.x + railBox.width))).toBeLessThanOrEqual(1.5);
+  await arrow.click();
+  await expect.poll(turned).toBe('180deg');
   const width = () => rail.boundingBox().then((b) => Math.round(b!.width));
   await expect.poll(width).toBe(248);
   await expect

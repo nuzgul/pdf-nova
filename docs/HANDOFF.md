@@ -27,6 +27,56 @@ animation by design); workspace sidebar collapse still animates padding (B8).
 **When the owner says proceed:** show him the result (or deploy on his OK: merge `claude/expensive-mode-pass` into
 `claude/inspiring-galileo-9g9wm8` after merging its newest head, `bash scripts/deploy.sh expensive-mode`), then the owner-list items he picks.
 
+## ▶ 2026-11-21 (night): ADMIN IN THE WEBSITE'S COLOURS — LIVE (`84871cb`, tag `deploy-20261121-215758`)
+
+Owner: "adapt dashboard admin to my website colors and style", then "deploy after u finish". Done in worktree
+`.claude/worktrees/admin-site-colours` (branch `claude/admin-site-colours`; the main checkout held another session's
+uncommitted expensive-mode work). The reel's layout stays; the lavender/lime palette is gone: colour roles from
+tokens.css, `.app-canvas` + `.surface-card` + `--bar-bg` + `.rail-tip` from shell.css, graphite rail with the
+vermilion glow and edge bar, summary card on the home page's red stage, white stage button. Renders:
+`docs/ui-premium/admin-site/` (1440 light/dark, 390, Arabic, tooltip, /tools for comparison).
+Tests: typecheck, lint, build pass; e2e admin/admin-audit/admin-row-actions 5/5 (one timed out with 2 workers,
+passed alone in 27 s). Live: /api/health revision 84871cb; /admin sends signed-out visitors to sign-in.
+**Not checked live:** the signed-in admin (owner's login + 2FA). Rollback image
+`pdf-nova-app:before-admin-site-colours-20261121-215758`.
+**Merge note:** `claude/expensive-mode-pass` must merge the live branch (now `84871cb`) before its deploy.
+
+## ▶ 2026-11-21: ROUND 5 — SIDEBAR AFTER THE OWNER'S REEL — LIVE (`75f7bd3`, tag `deploy-20261121-211639`)
+
+Owner: "analyse the reel and make my sidebar like that ... smooth expand and close and remove the menu toglle and
+replace with the arrow like the reel which will change direction ... also when hover or acctive item", then "also
+apply same bg color" (reel: https://www.facebook.com/share/r/1HHtSgSfDp/, "Sidebar Animation V2" by Code XR, 5.7 s).
+Watched in Chrome (the sign-in prompt has its own close button; frames stepped through on a canvas in the page,
+nothing downloaded, no login). What the reel does, and what was built in `src/styles/shell.css` (`.app-rail`),
+`Rail.tsx`, `SidebarControls.tsx`, `AppShell.tsx`:
+
+- Graphite panel (same in both themes) with a 1 px light edge; ours: `#26252b → #151418`.
+- A round arrow on the panel's edge instead of a menu button: `›` closed, `‹` open, turning 180° with the panel;
+  it glows on hover. The menu button is gone from the top bar (phones keep their drawer button).
+- Opening is fast then soft (measured here: 65 % of the way at 95 ms, done at about 400 ms); closing is quicker
+  (done under 300 ms). Names slide in one after the other on opening and vanish at once on closing.
+- Current page: a glow running in from the edge plus a lit bar on the edge; hovered rows get a quiet lighter
+  fill. The glow is the brand's vermilion (the reel's is violet): the site kept red by the owner's choice.
+- Group names ("Espace de travail", "Outils essentiels", "Compte") when open, short rules when narrow; the Pro
+  mark is a pill at the row's end when open and a lit dot on the icon when narrow (the reel's count badge).
+- Kept from before: always shown, choice kept for the session and applied before first paint, tool pages start
+  narrow, the one-time opening on `/tools` (the arrow now glows twice after it), tooltips while narrow.
+- Not taken from the reel: its search field and logo inside the panel (ours are in the top bar).
+
+Checks: typecheck, lint, build; e2e `site-shell` (7), `editor-practical`, `document-session`, `overlay-back`,
+`home-design`, `theme`, `i18n`, `responsive.mobile`: 56 passed (one new assertion of mine was off by the panel's
+1 px border and was loosened). Rendered: closed, opening, open, hovered row, arrow hovered, dark, Arabic. Not run:
+the full e2e and unit suites (shell-only change), Firefox, Safari, real phones.
+**Live** (owner: "Deploy"): the live branch had not moved and the server had no stale file; pushed, then
+`bash scripts/deploy.sh sidebar-reel < /dev/null`. Rollback image `pdf-nova-app:before-sidebar-reel-20261121-211639`
+(+ code and database backups of the same name). Checked on https://pdf-nova.com (script, headless Chromium, no
+console error): `/api/health` revision `75f7bd3`; `/dashboard`: no sidebar button in the top bar, graphite
+gradient on the rail, 76 px closed with the arrow unturned, glow and bar on the current row; the arrow opens it to
+248 px and reads 180°, names visible, hovered row filled; the choice follows to `/tools` ("PDF Tools" current) and
+the arrow closes it; a fresh visit to `/tools` opens it by itself, closes it and the arrow carries its hint;
+`/merge-pdf` and `/ar/dashboard` 200 with the rail, phone 390 px 200 with the rail hidden, no horizontal overflow.
+Not checked on live: Firefox, Safari, real phones, signed-in pages.
+
 ## ▶ 2026-11-21: HOME AND SITE REDESIGN (ROUNDS 2, 3, 4) — LIVE (`f318d06`, tag `deploy-20261121-201538`)
 
 Owner: **"deploy"** (2026-11-21, after reviewing round 4 locally). The live branch had moved (`e31b25c` admin title

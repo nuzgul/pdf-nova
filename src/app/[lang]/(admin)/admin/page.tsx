@@ -113,13 +113,17 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
             <div role="status" className="max-w-xl">
               {alerts.length > 0 ? (
                 <>
-                  <p className="text-title-sm text-[var(--adm-lime)]">
+                  <p className="text-title-sm text-[var(--adm-stage-accent)]">
                     {f.plural(hero.attention, alerts.length)}
                   </p>
                   <ul className="mt-2 space-y-1.5">
                     {alerts.map((text) => (
                       <li key={text} className="flex items-start gap-2 text-body-sm text-white/85">
-                        <Icon name="warning" size={16} className="mt-0.5 shrink-0 text-[var(--adm-lime)]" />
+                        <Icon
+                          name="warning"
+                          size={16}
+                          className="mt-0.5 shrink-0 text-[var(--adm-stage-accent)]"
+                        />
                         <span>{text}</span>
                       </li>
                     ))}
@@ -127,13 +131,13 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
                 </>
               ) : (
                 <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-label-md text-white/85">
-                  <Icon name="check_circle" size={16} className="text-[var(--adm-lime)]" />
+                  <Icon name="check_circle" size={16} className="text-[var(--adm-stage-accent)]" />
                   {hero.calm}
                 </p>
               )}
             </div>
             {cta && (
-              <Link href={cta.href} className="adm-btn-lime mt-6">
+              <Link href={cta.href} className="adm-btn-stage mt-6">
                 {cta.label}
                 <Icon name="arrow_forward" size={18} className="rtl:-scale-x-100" />
               </Link>
