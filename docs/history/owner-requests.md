@@ -2723,3 +2723,19 @@ Live deploy-20261121-211639 (`75f7bd3`). State and live checks: top of docs/HAND
 The admin kept the reel's layout (rail, cards, summary card, rolling numbers) and took the site's look: tokens.css
 colour roles instead of lavender, the shell's canvas, washes, cards and top bar, the graphite rail with the vermilion
 glow, the home page's red stage for the summary card. Branch `claude/admin-site-colours`; state: top of docs/HANDOFF.md.
+
+## 2026-11-21 — Master prompt: scanning and precision editing engines (three flagship features)
+
+> MASTER ENGINEERING PROMPT — FABLE 5.2 EXTRA — PDF NOVA — ULTIMATE DOCUMENT SCANNING & PRECISION PDF EDITING ENGINE.
+> (Long brief, 18 parts: use Fable / Opus / Sonnet and effort levels by difficulty; full permission inside stated
+> limits — no paid service, no incompatible licence, no unrelated removal, no pricing change, no deploy without tests
+> and rollback; audit first and do not rebuild what works; 1. Scan to PDF at scanner-app quality: detection,
+> background removal, perspective, shadows, six modes, multi-page, export; 2. edit text and images inside scanned
+> pages: OCR, clean removal of the old ink, replacement in the scan's own look, remove text, replace / remove
+> pictures, no page-wide quality loss; 3. native text editing: one changed character changes nothing else, Layout
+> Lock by default, optional reflow, file structure kept; shared architecture with three engines and automatic choice
+> per click; automated validation on exported PDFs with difference pictures; a 50-scenario test list; browsers and
+> privacy; six languages; quality gates before release; deploy and verify; a final evidence-based report and a
+> progress file.) "DO NOT STOP AT PLANNING. IMPLEMENT. TEST. COMPARE. REFINE. DEPLOY. VERIFY."
+
+Working log and state: `docs/doc-engines/PROGRESS.md`; branch `claude/doc-engines`.
