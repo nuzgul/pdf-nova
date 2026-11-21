@@ -18,6 +18,11 @@ Tests on the final code: typecheck, lint, build, i18n:check, unit (new `tool-sea
 the full run had 4–5 load timeouts in unrelated files that pass alone), e2e `home-design` (3 new tests), `theme`,
 `i18n`, `seo`, `preferences`, `document-session`, `workspace`, `account`, `responsive.mobile`, check:bundles.
 Independent Opus audit: pass with fixes, fixes applied. Not run: the full e2e suite, Firefox / Safari, real phones.
+**Stopped at the usage limit (2026-11-21), left to do:** after merging live `422d75e`, the e2e run on the merged
+build gave 61 passed and 3 failed in `account.spec` (`toHaveURL`; lines 122, 229, 437; the same file passed 16/16
+before the merge and was run several times against the same temporary auth database: not investigated, re-run it
+alone on a fresh `AUTH_DB_PATH` first). The phone pictures in `home-v2/after/` predate the last phone trim of the
+flagship card (points list hidden under 481 px): re-shoot them. Project memory not updated yet.
 **When the owner says "deploy" / "merge":** merge `claude/home-premium-redesign-4645` into
 `claude/inspiring-galileo-9g9wm8` (merge the live branch into it first if live has moved), run the full e2e once,
 push, `bash scripts/deploy.sh home-redesign`, then check the six home pages, the search and the theme switch on
