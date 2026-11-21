@@ -1,5 +1,19 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-21 (night): ADMIN IN THE WEBSITE'S COLOURS — LIVE (`84871cb`, tag `deploy-20261121-215758`)
+
+Owner: "adapt dashboard admin to my website colors and style", then "deploy after u finish". Done in worktree
+`.claude/worktrees/admin-site-colours` (branch `claude/admin-site-colours`; the main checkout held another session's
+uncommitted expensive-mode work). The reel's layout stays; the lavender/lime palette is gone: colour roles from
+tokens.css, `.app-canvas` + `.surface-card` + `--bar-bg` + `.rail-tip` from shell.css, graphite rail with the
+vermilion glow and edge bar, summary card on the home page's red stage, white stage button. Renders:
+`docs/ui-premium/admin-site/` (1440 light/dark, 390, Arabic, tooltip, /tools for comparison).
+Tests: typecheck, lint, build pass; e2e admin/admin-audit/admin-row-actions 5/5 (one timed out with 2 workers,
+passed alone in 27 s). Live: /api/health revision 84871cb; /admin sends signed-out visitors to sign-in.
+**Not checked live:** the signed-in admin (owner's login + 2FA). Rollback image
+`pdf-nova-app:before-admin-site-colours-20261121-215758`.
+**Merge note:** `claude/expensive-mode-pass` must merge the live branch (now `84871cb`) before its deploy.
+
 ## ▶ 2026-11-21: ROUND 5 — SIDEBAR AFTER THE OWNER'S REEL — LIVE (`75f7bd3`, tag `deploy-20261121-211639`)
 
 Owner: "analyse the reel and make my sidebar like that ... smooth expand and close and remove the menu toglle and
