@@ -59,13 +59,18 @@ export function DocumentSessionGuard() {
     const originalPush = history.pushState.bind(history);
     const originalReplace = history.replaceState.bind(history);
     let currentIndex = Number(history.state?.novaIndex ?? 0);
+    // The URL of the entry we are on, to recognise a Back/Forward that stays on the same URL (useDialogHistory).
+    let lastHref = location.href;
     originalReplace({ ...history.state, novaIndex: currentIndex }, '');
     history.pushState = (data, unused, url) => {
       currentIndex++;
       originalPush({ ...data, novaIndex: currentIndex }, unused, url);
+      lastHref = location.href;
     };
-    history.replaceState = (data, unused, url) =>
+    history.replaceState = (data, unused, url) => {
       originalReplace({ ...data, novaIndex: currentIndex }, unused, url);
+      lastHref = location.href;
+    };
     let restoring = false;
     let allowNext = false;
     let nextAction: (() => void) | null = null;
@@ -77,9 +82,16 @@ export function DocumentSessionGuard() {
         if (nextAction) setPending({ action: nextAction });
         return;
       }
+      // Between two entries of the same URL (an open overlay's own entry and its page): closing the overlay with
+      // Back does not leave the page, so the unsaved-changes question is not asked.
+      if (location.href === lastHref) {
+        if (Number.isFinite(targetIndex)) currentIndex = targetIndex;
+        return;
+      }
       if (allowNext || !getDocumentChanges()?.dirty || !Number.isFinite(targetIndex)) {
         allowNext = false;
         if (Number.isFinite(targetIndex)) currentIndex = targetIndex;
+        lastHref = location.href;
         return;
       }
       const delta = targetIndex - currentIndex;

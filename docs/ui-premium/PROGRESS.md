@@ -41,3 +41,53 @@ session scratchpad): text under 11 px home 31-35 → 0, Edit PDF 1 → 0; target
    `PORT=3132 PLAYWRIGHT_CHROMIUM_EXECUTABLE="C:\Program Files\Google\Chrome\Application\chrome.exe" npx playwright test tests/e2e/home-design.spec.ts tests/e2e/home-marquee.spec.ts tests/e2e/responsive.mobile.spec.ts tests/e2e/theme.spec.ts tests/e2e/seo.spec.ts tests/e2e/i18n.spec.ts tests/e2e/editor-layout.spec.ts tests/e2e/document-session.spec.ts --workers=2`.
 3. Done: committed, outcomes recorded with `library.py record`, HANDOFF updated. Next: merge into
    `claude/inspiring-galileo-9g9wm8` and deploy only on the owner's OK.
+
+## Pass 2, High rows 01-04 (2026-11-20, branch `claude/premium-ui-high-fixes-536f44`, NOT merged, NOT deployed)
+
+Source: `C:\claude\RANDOM\premium-ui-tests\pdfnova-web-audit\AUDIT.md` rows 01-04 (owner: "Fix the 4 High", relayed by
+the starting session). Each row was reproduced on the original code with a real PDF on a local dev server before
+the fix, then re-checked with the same script (`verify-high.mjs` + `dirty.mjs`, session scratchpad).
+
+| Row | Before (measured) | Fix (shared code) | After (measured) |
+| --- | --- | --- | --- |
+| 01 result far from the control | 375 px, tap "Compress & Download" in the file row: page stays at 0, result 2196 px down (viewport 812) | `Feedback.tsx` `useReveal`: a progress / error / result block that appears while the control lost focus is scrolled into view (instant under reduced motion) | page scrolls to 1691, result at 505 px, visible |
+| 02 focus lost after Run | keyboard Run: focus `<body>` after success and after an error | same hook moves focus to the result title / error text (`data-reveal-focus`, `tabIndex -1`); `aria-live` / `role=alert` kept; Compress "not smaller" uses `<Reveal>` | focus on "62% smaller" / on the error text / on "This PDF is already well optimised" |
+| 03 editor handles 9 px | handles 9×9, rotate 11×11 (fine and coarse) | `PageStage.tsx` transparent hit areas (`data-handle` on them), 44 px `(pointer: coarse)` / 24 px fine, clamped to the gap between handles; rotate handle 40 px out on touch; drawing unchanged; `hooks/useMediaQuery.ts` | 24×24 at 1440, 44×44 at 375 (270×130 px rectangle) |
+| 04 overlays ignore Back, drawer no scroll lock | drawer: `overflow: visible`, wheel scrolls the page; Back leaves the page (drawer, finder, quick-open) | `hooks/useDialogHistory.ts` (push one entry on open, Back closes, Esc/✕ remove it, links replace it, route change closes); `MobileNavDrawer`, `ToolFinder`, `QuickOpenButton`; `html:has(dialog[data-scroll-lock]:modal) { overflow: hidden }`; `DocumentSessionGuard`: a Back between two entries of the same URL is not "leaving the page" | drawer `overflow: hidden`, wheel does not move the page; Back closes drawer / finder / quick-open and stays; Esc + focus return unchanged; drawer link then Back returns to the start page; dirty editor + finder + Back: finder closes, no unsaved-changes question, a second Back is still protected |
+
+Reduced motion: the reveal scroll uses `behavior: 'auto'` with `prefers-reduced-motion: reduce`, `'smooth'` without
+(recorded from `scrollIntoView` calls). No copy, analytics or business logic changed; no new strings.
+Pending: real phone for rows 03 (finger on the handles) and 04 (Android Back gesture, backdrop swipe); Safari/Firefox;
+screen-reader announcement after the focus move. Small objects: hit areas shrink to the gap between handles (a
+60 px tall box gets 30 px areas on touch) so neighbouring handles never overlap; the mid-edge handles stay.
+
+### Follow-up checks on `1c43ee6` (requested by the starting session)
+- **Flake vs the guard change:** `tests/e2e/document-session.spec.ts --repeat-each=10 --workers=2` (desktop, same
+  machine, same settings as the full run): fix `1c43ee6` **0 failed / 110**, base `30b916f` **0 failed / 110**. The one
+  failure of the full run (the "refresh" test) did not come back in 220 runs on either commit. (Wall time 8.8 min on
+  the fix, run first on a cold server, vs 6.9 min on the base; not a failure metric.)
+- **New tests** (fail on the base `30b916f`, pass on the fix): `tests/e2e/overlay-back.spec.ts` — drawer Back at
+  390 px + scroll lock; finder Back stays on `/tools`; edited document + finder + Back closes the finder without the
+  unsaved-changes dialog, the object stays, the next Back shows the dialog. `tests/e2e/compress.spec.ts` — keyboard
+  Run moves focus to the result title (fixture moved into a `photoPdf` helper shared with the existing test).
+  On the base: 4 failed (focus `BODY`; `overflow: visible`; URL left `/tools`; overlay still visible); on the fix: 5 passed.
+- **Guard unit test:** not added. The same-URL branch lives in a closure that patches `history.pushState` inside a React
+  effect, and vitest runs in `node`; isolating it means refactoring the guard or adding a DOM test setup. The e2e test
+  above covers it end to end.
+- Regression after the tests: typecheck, lint, i18n:check, knip (2 older exports), unit 1683 passed / 10 skipped,
+  build, e2e 66 passed (12 earlier specs + overlay-back), 0 failed.
+
+### Live (2026-11-20, tag `deploy-20261120-215155`, revision `467317c`)
+Merged onto the live head (home Scan to PDF change included on the owner's "Yes, deploy", layout checked first);
+regression on the merged code green (e2e 83 passed). Rollback image `pdf-nova-app:before-high-fixes-20261120-215155`.
+Live check on pdf-nova.com (read-only, analytics/ads blocked): drawer at 375 px locks the page and Back closes it on
+the same URL; finder and quick-open at 1440 px close on Back on the same URL; Esc still closes; /scan-to-pdf 200.
+Pending: real phone (rows 03, 04), Safari/Firefox, screen reader; Compress e2e 5 s "Analysing…" wait (pre-existing flake).
+
+### Compress e2e flake fixed (2026-11-21, test-only)
+Measured on the production build (fresh browser per pick): the size breakdown ("1 image across 1 page") took 6.2 s on
+the first pick after the server started and 1.5-2.1 s after; under load 14.5 s first, then 1.5-4.5 s. Playwright's
+default 5 s expect timeout therefore failed the cold first analysis (1/5 on the live code, 2/10 on the merge).
+`tests/e2e/compress.spec.ts` now waits up to 30 s for that text (`ANALYSIS_TIMEOUT`, reason in the file); nothing
+else changed. Result: both Compress tests 20/20 passed (`--repeat-each=10 --workers=2`, PC at ~94 % CPU from other
+work), lint clean. Product note, not fixed: a first-time visitor can see "Analysing…" for ~6 s while the PDF worker loads.

@@ -4,7 +4,7 @@
 
 Owner's master prompt + three screenshots, then: **"do not deploy keep local until i say otherwise, wanna compare
 before and after"**. Work is on branch `claude/home-premium-redesign-4645` in the worktree
-`.claude/worktrees/home-premium-redesign-4645` (based on `4d0d569`): committed there, **not pushed, not merged
+`.claude/worktrees/home-premium-redesign-4645` (live branch `422d75e` merged in): committed there, **not pushed, not merged
 into the live branch, not deployed**. Full notes, audit findings, measurements: `docs/ui-premium/home-v2/README.md`;
 pictures side by side: `docs/ui-premium/home-v2/compare.html`.
 - Header: inline tool search (results list, synonyms in six languages, accents ignored, `/` and Ctrl/⌘+K; phones
@@ -39,6 +39,31 @@ rerun. **Live:** /api/health revision b502621; the six home pages serve the card
 sentence; in Chromium on https://pdf-nova.com the card is visible (1280 px wide at 1440, 358 px on a 390 px
 phone, no horizontal overflow) and opens /scan-to-pdf. Rollback image
 `pdf-nova-app:before-home-scan-20261120-212645`.
+
+## ▶ 2026-11-20: PASS-2 AUDIT, 4 HIGH ROWS FIXED — LIVE (`467317c`, tag `deploy-20261120-215155`)
+
+Owner: "Fix the 4 High" (rows 01-04 of `C:\claude\RANDOM\premium-ui-tests\pdfnova-web-audit\AUDIT.md`, relayed by
+the starting session); no merge into the live branch and no deploy until the owner has seen the result. Each row
+reproduced on the original code with a real PDF (local dev server, 375 coarse / 1440 fine), then fixed in shared
+code and re-measured: (01) progress/result/error is scrolled into view when the Run button that started it is far
+away (phones); (02) focus lands on the result title or the error text instead of `<body>`; (03) editor handles get
+transparent 44 px (touch) / 24 px (mouse) hit areas; (04) Back closes the mobile drawer, tool finder and quick-open
+(`hooks/useDialogHistory.ts`), the drawer locks page scroll, and `DocumentSessionGuard` no longer treats that Back as
+leaving the page. Numbers and files: `docs/ui-premium/PROGRESS.md` "Pass 2, High rows 01-04".
+Tests added (`tests/e2e/overlay-back.spec.ts`, keyboard-focus test in `compress.spec.ts`; they fail on the base
+and pass here); the session spec repeated 10× gives 0/110 failures on both base and fix.
+Owner: "Merge and deploy" (relayed) and "Yes, deploy" here, including the home Scan to PDF change that had
+landed on the live branch meanwhile (its layout checked at 375/1440 light/dark first). Merged onto live head
+(`b9cd207`, then the docs-only `4d0d569` → `467317c`, no code difference from what was tested). Regression on the
+merged code: typecheck, lint, i18n:check, knip (2 older exports), unit 1744 passed / 20 skipped, build, e2e 83
+passed (incl. overlay-back, scan, editor-scan, home, seo). An earlier merged run had 3 timing failures: Compress
+"Analysing…" over the 5 s wait (also 1/5 on the live code before this merge, pre-existing) and one session test
+under load (5/5 alone). Rollback image `pdf-nova-app:before-high-fixes-20261120-215155` (+ code and DB backups).
+Live check (read-only, analytics blocked): /api/health revision 467317c; 375 px drawer locks the page, Back closes
+it and stays; 1440 finder and quick-open close on Back and stay; Esc still closes; /scan-to-pdf 200; home scan card.
+**Pending:** real phone for rows 03 (finger on handles) and 04 (Android Back gesture); Safari/Firefox; the Compress
+e2e test waited only 5 s for "Analysing…": FIXED 2026-11-21 (test-only, 30 s limit from measured cold
+first analysis 6-14.5 s; 20/20 passed). Possible product speed-up: first "Analysing…" takes ~6 s on a first visit.
 
 ## ▶ 2026-11-20: SCAN TO PDF IS A REAL DOCUMENT SCANNER — LIVE (`38b205a`, tag `deploy-20261120-183650`)
 

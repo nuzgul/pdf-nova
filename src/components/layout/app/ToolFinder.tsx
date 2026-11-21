@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ic_search } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { useDialogHistory } from '@/hooks/useDialogHistory';
 import { useI18n, useLocalePath } from '@/i18n/client';
 import { cn } from '@/lib/utils/cn';
 import { FinderStatus, ToolOption, findTools, useToolIndex } from './tool-finder-shared';
@@ -36,13 +37,15 @@ export function ToolFinder({
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const { entries, error, load } = useToolIndex(locale);
+  // Back closes the finder (useDialogHistory); Esc and focus return stay native.
+  const { open: openDialog, closeForNavigation } = useDialogHistory(dialogRef);
 
   const open = useCallback(() => {
-    dialogRef.current?.showModal();
+    openDialog();
     setActive(0);
     load();
     requestAnimationFrame(() => inputRef.current?.focus());
-  }, [load]);
+  }, [load, openDialog]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -60,9 +63,12 @@ export function ToolFinder({
   const results = useMemo(() => findTools(entries, query, 8), [entries, query]);
 
   function go(slug: string) {
-    dialogRef.current?.close();
+    // The finder's history entry is replaced by the tool page, so Back returns to the page before.
+    const replace = closeForNavigation();
     setQuery('');
-    withDocumentGuard(() => router.push(localePath(`/${slug}`)));
+    withDocumentGuard(() =>
+      replace ? router.replace(localePath(`/${slug}`)) : router.push(localePath(`/${slug}`)),
+    );
   }
 
   return (
