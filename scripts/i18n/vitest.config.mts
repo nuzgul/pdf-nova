@@ -17,5 +17,6 @@ export default defineConfig({
       'server-only': path.resolve(root, 'tests/stubs/server-only.ts'),
     },
   },
-  test: { environment: 'node', include: ['scripts/i18n/*.task.ts'] },
+  // Loading every dictionary and the registry takes ~5 s on a busy machine: the 5 s default made the check flaky.
+  test: { environment: 'node', include: ['scripts/i18n/*.task.ts'], testTimeout: 60_000 },
 });

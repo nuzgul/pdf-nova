@@ -50,8 +50,9 @@ describe('detectDocument on synthetic phone photos', () => {
       expect(r.confidence).toBeGreaterThanOrEqual(CONFIDENT);
       expect(err).toBeLessThanOrEqual(spec.hard || spec.weak ? 3 : 1.5);
     }
-    // Generous bound for slow machines; the measured time is printed in the table.
-    expect(ms).toBeLessThan(2000);
+    // Generous bound for slow or busy machines (about 1 s when idle; 2 s failed while other test runs shared the
+    // CPU); it still catches a several-fold slowdown. The measured time is printed in the table.
+    expect(ms).toBeLessThan(4000);
     rows.push(
       `${spec.name.padEnd(20)} ${Number.isNaN(err) ? '   -  ' : err.toFixed(3).padStart(6)}  ${r.confidence.toFixed(2)}  ${String(r.found).padEnd(5)}  ${ms.toFixed(0).padStart(4)}`,
     );

@@ -560,7 +560,10 @@ test('two-factor: set up with a QR code, sign in with a code and with a backup c
   await panel.getByLabel('6-digit code').fill('000000');
   await panel.getByRole('button', { name: 'Turn on' }).click();
   await expect(panel.getByRole('alert')).toContainText('not correct');
-  await panel.getByLabel('6-digit code').fill(totpCode(secret));
+  // Kept so the replay below sends this exact code: recomputing it after a 30 s boundary gives the next,
+  // unspent code, which signs in and made this test flaky.
+  const turnOnCode = totpCode(secret);
+  await panel.getByLabel('6-digit code').fill(turnOnCode);
   await panel.getByRole('button', { name: 'Turn on' }).click();
 
   const list = panel.getByRole('list', { name: 'Backup codes' });
@@ -601,7 +604,7 @@ test('two-factor: set up with a QR code, sign in with a code and with a backup c
     await expect(laptop.page.locator('#main [role="alert"]')).toContainText('not correct');
     // A code is good once: the one that turned it on is spent, so the next window's code is used here.
     const laptopCode = totpCode(secret, { stepOffset: 1 });
-    await laptop.page.getByLabel('Authentication code').fill(totpCode(secret));
+    await laptop.page.getByLabel('Authentication code').fill(turnOnCode);
     await laptop.page.getByRole('button', { name: 'Verify and sign in' }).click();
     await expect(laptop.page.locator('#main [role="alert"]')).toContainText('not correct');
     await laptop.page.getByLabel('Authentication code').fill(laptopCode);
@@ -821,7 +824,8 @@ test('deleting an account with two-factor on also asks for a code', async ({ pag
   await panel.getByRole('button', { name: 'Continue' }).click();
   await panel.getByRole('img', { name: 'QR code for your authenticator app' }).waitFor();
   const secret = ((await panel.getByTestId('totp-key').textContent()) ?? '').replace(/\s+/g, '');
-  await panel.getByLabel('6-digit code').fill(totpCode(secret));
+  const turnOnCode = totpCode(secret); // replayed below: recomputing it after a 30 s boundary gives an unspent code
+  await panel.getByLabel('6-digit code').fill(turnOnCode);
   await panel.getByRole('button', { name: 'Turn on' }).click();
   await panel.getByLabel('I have saved my backup codes').check();
   await panel.getByRole('button', { name: 'Done' }).click();
@@ -839,7 +843,7 @@ test('deleting an account with two-factor on also asks for a code', async ({ pag
   await dialog.getByRole('button', { name: 'Delete account' }).click();
   await expect(dialog.getByRole('alert')).toContainText('not correct');
   // The same code that turned two-factor on is spent as well.
-  await code.fill(totpCode(secret));
+  await code.fill(turnOnCode);
   await dialog.getByRole('button', { name: 'Delete account' }).click();
   await expect(dialog.getByRole('alert')).toContainText('not correct');
   await expect(page).toHaveURL(/\/account$/);

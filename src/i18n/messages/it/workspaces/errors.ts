@@ -325,6 +325,10 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     enterPassword: 'Inserisci la tua password.',
     // Enter your password to delete your account.
     passwordToDelete: 'Inserisci la tua password per eliminare il tuo account.',
+    deleteCancelSubscription:
+      'Il tuo abbonamento si rinnova ancora. Annullalo prima con «Gestisci fatturazione» in questa pagina, poi elimina il tuo account.',
+    deleteLeaveTeam:
+      'I membri del team di amministrazione non possono eliminare il proprio account. Lascia prima il team (un Super Admin può rimuoverti).',
     // Enter a code from your authenticator app, or a backup code.
     enterCode: 'Inserisci un codice dalla tua app di autenticazione, oppure un codice di backup.',
     // For your security, sign in again and retry within {minutes} minutes.

@@ -218,11 +218,12 @@ test('only admins open the dashboard; it shows member runs by plan, filters work
   await page.goto(BASE + '/admin/analytics?range=today');
   await expect(page.getByRole('heading', { level: 1, name: 'Analytics' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Analytics' })).toBeVisible(); // admin navigation entry
-  // The tool-usage row, not the "Top pages" row of /watermark-pdf (there when another spec opened it today).
-  const row = page
-    .getByRole('row')
-    .filter({ hasText: 'Watermark PDF' })
-    .filter({ hasNotText: '/watermark-pdf' });
+  // The row of the tool-usage table (the only one with a "Retries" column): other tables can name the same tool,
+  // e.g. "Top pages" (/watermark-pdf) and the visitors-by-country table, whose last cell is each country's top tool.
+  const toolTable = page
+    .getByRole('table')
+    .filter({ has: page.getByRole('columnheader', { name: 'Retries' }) });
+  const row = toolTable.getByRole('row').filter({ hasText: 'Watermark PDF' });
   await expect(row).toBeVisible();
   await expect(row.getByRole('cell').nth(3)).not.toHaveText('0'); // failed runs column
   const limitRow = page.getByRole('row').filter({ hasText: 'Pro-only tool' }).filter({ hasText: 'Ask PDF' });

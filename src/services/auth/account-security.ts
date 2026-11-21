@@ -1,6 +1,9 @@
 import 'server-only';
 import { isAPIError } from 'better-auth/api';
 import { checkPassword } from '@/lib/auth/password-policy';
+import type { DatabaseSync } from 'node:sqlite';
+import { isAdminTeamMember } from '@/services/admin/team';
+import { hasRunningSubscription } from '@/services/admin/users';
 import { ApiError } from '@/services/api/errors';
 import type { Auth } from './auth';
 import { FRESH_SESSION_MINUTES, withTrustedClientIp } from './auth';
@@ -170,10 +173,18 @@ export async function deleteAccountWithChecks(
   headers: Headers,
   session: Pick<AccountSession, 'user'>,
   input: { password: unknown; code: unknown },
+  db: DatabaseSync | null = null,
 ): Promise<Headers> {
   headers = withTrustedClientIp(headers); // a client-sent x-pdfnova-client-ip must not become the session IP
   const { id: userId, twoFactorEnabled } = session.user;
   const { password, code } = input;
+  if (db) {
+    // Same rules as the admin delete: a renewing Stripe subscription would keep charging an account that no longer
+    // exists (and its owner could no longer cancel it), and a team member (above all the last Super Admin) must
+    // leave the team first so the site never loses its administrators by accident.
+    if (isAdminTeamMember(db, userId)) throw new ApiError('BAD_REQUEST', 'api.deleteLeaveTeam');
+    if (hasRunningSubscription(db, userId)) throw new ApiError('BAD_REQUEST', 'api.deleteCancelSubscription');
+  }
   const hasPassword = (await attempt(() => auth.api.listUserAccounts({ headers }))).some(
     (account) => account.providerId === 'credential',
   );

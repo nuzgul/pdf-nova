@@ -56,6 +56,15 @@ function activeSuperAdmins(db: DatabaseSync): number {
   ).n;
 }
 
+/** Whether the account is on the admin team at all, active or disabled (team rules apply to both). */
+export function isAdminTeamMember(db: DatabaseSync, userId: string): boolean {
+  try {
+    return !!current(db, userId);
+  } catch {
+    return false; // admin tables not created
+  }
+}
+
 function current(db: DatabaseSync, userId: string) {
   return db.prepare('SELECT role, status FROM admin_member WHERE user_id = ?').get(userId) as
     { role: string; status: string } | undefined;

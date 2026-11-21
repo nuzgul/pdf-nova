@@ -1,7 +1,7 @@
 import { apiRoute, ApiError, NO_STORE } from '@/services/api/errors';
 import { assertRateLimit } from '@/services/api/rate-limit';
 import { deleteAccountWithChecks } from '@/services/auth/account-security';
-import { getAuth } from '@/services/auth/instance';
+import { getAppDatabase, getAuth } from '@/services/auth/instance';
 import { readSession } from '@/services/auth/session';
 import { assertSameOrigin } from '@/services/auth/sessions';
 import { readJsonBody } from '@/services/auth/handler';
@@ -20,10 +20,13 @@ export const POST = apiRoute('account/delete', async (request) => {
   const auth = await getAuth();
   if (!session || !auth) throw new ApiError('UNAUTHORIZED', 'api.signInToDelete');
   const body = (await readJsonBody(request)) as { password?: unknown; code?: unknown } | null;
-  const authHeaders = await deleteAccountWithChecks(auth, request.headers, session, {
-    password: body?.password,
-    code: body?.code,
-  });
+  const authHeaders = await deleteAccountWithChecks(
+    auth,
+    request.headers,
+    session,
+    { password: body?.password, code: body?.code },
+    await getAppDatabase(),
+  );
   const response = Response.json({ ok: true }, { headers: NO_STORE });
   // The account and its sessions are gone: pass on the headers that clear the session cookie.
   for (const cookie of authHeaders.getSetCookie()) response.headers.append('set-cookie', cookie);

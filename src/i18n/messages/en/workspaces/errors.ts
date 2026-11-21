@@ -205,6 +205,10 @@ const errors = {
     maxSessions: 'You already have the maximum number of sessions.',
     enterPassword: 'Enter your password.',
     passwordToDelete: 'Enter your password to delete your account.',
+    deleteCancelSubscription:
+      'Your subscription still renews. Cancel it first with “Manage billing” on this page, then delete your account.',
+    deleteLeaveTeam:
+      'Admin team members cannot delete their account. Leave the admin team first (a Super Admin can remove you).',
     enterCode: 'Enter a code from your authenticator app, or a backup code.',
     /** {minutes} is a number of minutes. */
     freshSession: 'For your security, sign in again and retry within {minutes} minutes.',
