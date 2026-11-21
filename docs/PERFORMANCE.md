@@ -36,3 +36,14 @@ replacement text. Assertions bound mounted thumbnail rows to 10 and document can
 thumbnail canvases unload when offscreen. A separate 150-page Header/Footer unit test reopens output
 and checks reuse of image resources; output stays under 200 KB for that synthetic fixture. These tests
 do not establish memory limits for 150-page scans or arbitrary image-heavy documents.
+
+## 2026-11-21 PDF engine warm-up (live, tag `deploy-20261121-101939`)
+
+Owner question: why Compress shows "Analysing…" for a while after a file is picked. Cause: pdf.js and the PDF
+task worker (~1.1 MB) only started downloading after the pick. `src/lib/pdf/warm.ts` now starts them when the
+visitor hovers, taps, focuses or drags a file onto an upload area that accepts PDFs. Measured on the production
+build (Compress, time from the file to the size breakdown): picked at once 1.6-2.5 s (photo PDF) / 0.7-1.2 s
+(text PDF) before; hover, then pick 1.5 s later: 0.54-0.74 s / 54-95 ms, with 0 KB of engine code loaded after the
+file. `check:bundles` still passes on every page (no PDF engine in initial scripts). On the live site, hovering
+"Choose a PDF" requested the engine worker 134 ms later; nothing engine-related loads with the page. Laboratory
+timings on this PC, not field data; a first-ever visit still pays the download, only earlier.
