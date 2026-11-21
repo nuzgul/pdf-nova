@@ -79,3 +79,23 @@ test('keyboard Run: focus lands on the result title, not the page', async ({ pag
     )
     .toMatch(/^\d+% smaller$/);
 });
+
+test('pointing at "Choose a PDF" starts loading the PDF engines before a file is picked', async ({
+  page,
+}) => {
+  await page.goto('/compress-pdf');
+  const workers: string[] = [];
+  page.on('request', (req) => {
+    if (/worker/i.test(req.url())) workers.push(req.url());
+  });
+  await page.waitForTimeout(500);
+  expect(workers, 'nothing engine-related loads with the page itself').toHaveLength(0);
+  const tool = page.getByRole('region', { name: 'Compress PDF tool' });
+  await tool
+    .locator('label')
+    .filter({ hasText: /Choose/ })
+    .first()
+    .hover();
+  // lib/pdf/warm.ts: pdf.js and the PDF task worker start while the visitor is still choosing a file.
+  await expect.poll(() => workers.length, { timeout: 15_000 }).toBeGreaterThan(0);
+});

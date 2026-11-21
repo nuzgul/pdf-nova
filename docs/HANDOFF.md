@@ -1,5 +1,13 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-21: PDF ENGINE WARM-UP — BRANCH `claude/pdf-engine-warmup`, COMMITTED, NOT DEPLOYED (usage limit)
+
+Owner asked why "Analysing…" takes long and said "Yes, do it" to loading the PDF engines when a visitor reaches for a
+file. Done and tested (e2e 84 passed): `src/lib/pdf/warm.ts`, hooks in `AddFilesZone` / `QuickStartDropzone`; the size
+breakdown now appears 54-740 ms after the file instead of 0.7-2.5 s. **When the owner says proceed:** follow
+`docs/ui-premium/PROGRESS.md` "PDF engine warm-up" (merge live head, push, `bash scripts/deploy.sh pdf-warmup`,
+live check, mark live).
+
 ## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — LIVE (`b502621`, tag `deploy-20261120-212645`)
 
 Owner: "I wanna add to home page as scan tool", then "add it as tool scan to pdf and mention it in home page".

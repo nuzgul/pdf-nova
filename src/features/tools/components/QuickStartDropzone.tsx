@@ -18,6 +18,7 @@ import {
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { buttonClasses } from '@/components/ui/Button';
+import { warmPdfEngines } from '@/lib/pdf/warm';
 import { siteConfig } from '@/config/site';
 import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
 import { handOffFiles } from '@/lib/files/handoff';
@@ -106,8 +107,13 @@ export function QuickStartDropzone({
         'group relative w-full max-w-2xl rounded-2xl bg-surface-container-lowest p-8 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-10',
         dragging && 'bg-primary-fixed/20 ring-2 ring-primary-container',
       )}
+      // Reaching for a file starts loading the PDF engines, so the suggested tool opens it without waiting (warm.ts).
+      onPointerEnter={warmPdfEngines}
+      onPointerDown={warmPdfEngines}
+      onFocus={warmPdfEngines}
       onDragEnter={(e) => {
         e.preventDefault();
+        warmPdfEngines();
         setDragging(true);
       }}
       onDragOver={(e) => e.preventDefault()}
