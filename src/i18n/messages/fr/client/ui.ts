@@ -7,6 +7,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     menuLabel: 'Menu du compte',
     menuLabelFor: 'Menu du compte de {name}',
     menu: 'Compte',
+    dashboard: 'Tableau de bord',
     account: 'Compte',
     // Billing & subscription
     billing: 'Facturation et abonnement',
@@ -28,6 +29,15 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     loadFailed: 'Impossible de charger les outils. Veuillez réessayer.',
     loading: 'Chargement…',
     noMatch: 'Aucun outil ne correspond à « {query} ».',
+    fieldPlaceholder: 'Rechercher un outil PDF…',
+    clear: 'Effacer la recherche',
+    suggested: 'Outils populaires',
+    browseAll: 'Parcourir les {count} outils',
+    hintNavigate: 'naviguer',
+    hintOpen: 'ouvrir',
+    hintClose: 'fermer',
+    hintEscape: 'échap',
+    notAvailable: 'Pas encore disponible',
   },
 
   quickOpen: {
@@ -37,8 +47,8 @@ const ui: DeepPartial<Messages['client']['ui']> = {
   },
 
   sidebar: {
-    show: 'Afficher la barre latérale',
-    hide: 'Masquer la barre latérale',
+    show: 'Développer la barre latérale',
+    hide: 'Réduire la barre latérale',
   },
 
   theme: {
@@ -67,6 +77,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     tooLarge: 'Les fichiers de plus de {max} Mo ne sont pas pris en charge dans le navigateur.',
     chooseLocalFile: 'Choisir un fichier local',
     choosePdf: 'Choisir un PDF',
+    choosePdfOrImage: 'Choisir un PDF ou une image',
     exploreAll: 'Explorer les {count} outils',
     dropHint: 'ou déposez des fichiers ici ({max} Mo max.)',
     filesSelected: '{count} fichiers sélectionnés',
@@ -83,9 +94,9 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     searchLabel: 'Rechercher un outil',
     searchPlaceholder: 'Rechercher parmi {count} outils, p. ex. OCR, fusionner, masquer',
     filterLabel: 'Filtrer par formule',
-    filterAll: 'Tous ({count})',
-    filterFree: 'Gratuits ({count})',
-    filterPro: 'Fonctions Pro ({count})',
+    filterAll: 'Tous',
+    filterFree: 'Gratuits',
+    filterPro: 'Fonctions Pro',
     layoutLabel: 'Affichage',
     gridView: 'Vue en grille',
     listView: 'Vue en liste',

@@ -20,9 +20,9 @@ const directory: DeepPartial<Messages['directory']> = {
   intro:
     'Sfoglia gli strumenti disponibili e le aggiunte previste per organizzare, modificare, convertire, proteggere e firmare i PDF. Ogni scheda indica la disponibilità e il metodo di elaborazione.',
   // {count} Available
-  availableCount: '{count} disponibili',
+  availableCount: '{count} disponibili ora',
   // {count} free to use
-  freeCount: '{count} gratuiti',
+  soonCount: '{count} in arrivo',
   // Tool categories
   categoriesLabel: 'Categorie di strumenti',
   // Catalog index

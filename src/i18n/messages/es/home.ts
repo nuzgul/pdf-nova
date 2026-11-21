@@ -32,7 +32,6 @@ const home: DeepPartial<Messages['home']> = {
   pauseMotion: 'Pausar la animación',
   catalog: {
     // Architectural dock // document tools
-    eyebrow: 'Muelle arquitectónico // herramientas de documentos',
     // Precision Instruments Catalog
     title: 'Catálogo de instrumentos de precisión',
     // Focused tools for everyday document work. Choose an instrument and get started.
@@ -79,10 +78,10 @@ const home: DeepPartial<Messages['home']> = {
         title: 'Comparación e inteligencia documental',
       },
     },
-    // ■ Category {number}: {title}
-    groupHeading: '■ Categoría {number}: {title}',
-    // {count} instruments // suite {suite}
-    groupMeta: '{count} instrumentos // serie {suite}',
+    groupCount: '{count} herramientas',
+    viewAll: 'Ver las {count}',
+    scrollPrev: 'Categorías anteriores',
+    scrollNext: 'Más categorías',
     // Flagship instrument
     flagshipEyebrow: 'Instrumento estrella',
     // {tool} & Document Markup
@@ -100,8 +99,13 @@ const home: DeepPartial<Messages['home']> = {
     openTool: 'Abrir {tool}',
     // Launch Editor
     launchEditor: 'Abrir el editor',
+    scanEyebrow: 'Escáner en el navegador',
+    scanTitle: 'Convierta una foto del móvil en un PDF escaneado',
+    scanBody:
+      'Fotografíe una página: PDF NOVA detecta sus bordes, la endereza y corrige las sombras y la luz amarilla, como un escáner plano.',
+    scanDetail: 'Recorte y perspectiva corregidos automáticamente',
+    scanCta: 'Escanear un documento',
     // Explore
-    explore: 'Explorar',
     // Explore all {count} tools in the directory
     allTools: 'Explore las {count} herramientas del directorio',
   },

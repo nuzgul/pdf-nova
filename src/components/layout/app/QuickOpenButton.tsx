@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { ic_add_circle, ic_close } from '@/components/icons/paths';
+import { ic_add, ic_add_circle, ic_close } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useDialogHistory } from '@/hooks/useDialogHistory';
 import { useI18n } from '@/i18n/client';
@@ -15,10 +15,13 @@ import { cn } from '@/lib/utils/cn';
 export function QuickOpenButton({
   toolCount,
   suggestions,
+  rail = false,
   className,
 }: {
   toolCount: number;
   suggestions: QuickStartSuggestion[];
+  /** Round icon button for the workspace rail (the name stays for screen readers and the rail's tooltip). */
+  rail?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -30,13 +33,22 @@ export function QuickOpenButton({
       <button
         type="button"
         onClick={open}
+        data-rail-tip={rail ? t.newUpload : undefined}
         className={cn(
-          'flex w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-3 py-2 text-label-md text-on-primary shadow-sm transition hover:bg-primary',
+          rail
+            ? 'rail-link rail-cta'
+            : 'flex w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-3 py-2 text-label-md text-on-primary shadow-sm transition hover:bg-primary',
           className,
         )}
       >
-        <SvgIcon d={ic_add_circle} size={18} />
-        <span>{t.newUpload}</span>
+        {rail ? (
+          <span className="rail-icon">
+            <SvgIcon d={ic_add} size={22} />
+          </span>
+        ) : (
+          <SvgIcon d={ic_add_circle} size={18} />
+        )}
+        <span className={rail ? 'rail-label' : undefined}>{t.newUpload}</span>
       </button>
       <dialog
         ref={ref}

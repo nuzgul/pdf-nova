@@ -1,5 +1,12 @@
 import type { ToolDefinition } from '../types';
-import { ACCEPT_PDF, benefitLocal, benefitNoAccount, faqFree, faqLocalPrivacy } from './shared';
+import {
+  ACCEPT_PDF,
+  ACCEPT_PDF_OR_IMAGE,
+  benefitLocal,
+  benefitNoAccount,
+  faqFree,
+  faqLocalPrivacy,
+} from './shared';
 
 export const editTools: ToolDefinition[] = [
   {
@@ -13,7 +20,7 @@ export const editTools: ToolDefinition[] = [
     workspace: 'editor',
     summary: 'Full workspace to annotate, add text, images, shapes and signatures.',
     cta: 'Open Editor',
-    accept: ACCEPT_PDF,
+    accept: ACCEPT_PDF_OR_IMAGE,
     stitchScreen: 'pdf_now_desktop_pdf_editor_workspace',
     seo: {
       title: 'Free Online PDF Editor — Edit PDF, Add Text & Sign',
@@ -61,7 +68,7 @@ export const editTools: ToolDefinition[] = [
     workspace: 'editor',
     summary: 'Edit or move existing paragraphs, add new text, fix typos and update details.',
     cta: 'Launch Editor',
-    accept: ACCEPT_PDF,
+    accept: ACCEPT_PDF_OR_IMAGE,
     stitchScreen: 'pdf_now_edit_pdf_typography_studio',
     featured: 1,
     // Public on YouTube from 2026-11-13 18:00 Paris (MARKETING AGENT posts id 30): fill youtubeId and uploadDate then.

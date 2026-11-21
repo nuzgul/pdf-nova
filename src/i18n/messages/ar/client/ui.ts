@@ -11,6 +11,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     // Account
     menu: 'الحساب',
     // Account
+    dashboard: 'لوحة التحكم',
     account: 'الحساب',
     // Billing & subscription
     billing: 'الفوترة والاشتراك',
@@ -44,6 +45,15 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     loading: 'جارٍ التحميل…',
     // No tools match “{query}”.
     noMatch: 'لا توجد أدوات تطابق «{query}».',
+    fieldPlaceholder: 'ابحث عن أي أداة PDF…',
+    clear: 'مسح البحث',
+    suggested: 'الأدوات الشائعة',
+    browseAll: 'تصفح كل الأدوات ({count})',
+    hintNavigate: 'للتنقل',
+    hintOpen: 'للفتح',
+    hintClose: 'للإغلاق',
+    hintEscape: 'esc',
+    notAvailable: 'غير متاح بعد',
   },
   quickOpen: {
     // New / Upload
@@ -55,9 +65,9 @@ const ui: DeepPartial<Messages['client']['ui']> = {
   },
   sidebar: {
     // Show sidebar
-    show: 'إظهار الشريط الجانبي',
+    show: 'توسيع الشريط الجانبي',
     // Hide sidebar
-    hide: 'إخفاء الشريط الجانبي',
+    hide: 'تصغير الشريط الجانبي',
   },
   theme: {
     // Switch light or dark theme
@@ -96,6 +106,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     chooseLocalFile: 'اختيار ملف من جهازك',
     // Choose a PDF
     choosePdf: 'اختيار ملف PDF',
+    choosePdfOrImage: 'اختيار ملف PDF أو صورة',
     // Explore all {count} tools
     exploreAll: 'استكشف جميع الأدوات ({count})',
     // or drop files here (max {max} MB)
@@ -125,11 +136,11 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     // Filter by plan
     filterLabel: 'التصفية حسب الخطة',
     // All ({count})
-    filterAll: 'الكل ({count})',
+    filterAll: 'الكل',
     // Free ({count})
-    filterFree: 'مجانية ({count})',
+    filterFree: 'مجانية',
     // Pro Features ({count})
-    filterPro: 'ميزات Pro ({count})',
+    filterPro: 'ميزات Pro',
     // Layout
     layoutLabel: 'طريقة العرض',
     // Grid view

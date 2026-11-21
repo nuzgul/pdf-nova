@@ -124,6 +124,8 @@ const workspace = {
   /** Rejections when adding files. */
   files: {
     onlyPdf: 'Only PDF files can be added here.',
+    onlyPdfOrImage: 'Only PDF files and images (JPG, PNG, WebP) can be added here.',
+    imageUnreadable: 'That image could not be read. Try a JPG or PNG.',
     onlyImages: 'Only JPG, PNG, WebP, GIF and BMP images can be added here.',
     /** {max} is the limit in MB. */
     tooLarge: "Files over {max} MB can't be processed in the browser.",

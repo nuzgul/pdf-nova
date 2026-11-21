@@ -27,7 +27,6 @@ const home = {
   /** Toggle on the moving tool strip and the promo video (pressed = stopped). */
   pauseMotion: 'Pause animation',
   catalog: {
-    eyebrow: 'Architectural dock // document tools',
     title: 'Precision Instruments Catalog',
     intro: 'Focused tools for everyday document work. Choose an instrument and get started.',
     /** aria-label of the filter buttons. */
@@ -42,10 +41,13 @@ const home = {
       sign: { label: 'Sign & Forms', title: 'Signatures & interactive forms' },
       ai: { label: 'Intelligence', title: 'Compare & document intelligence' },
     },
-    /** Group heading. {number} = 01…06, {title} = group title. */
-    groupHeading: '■ Category {number}: {title}',
-    /** {count} = tools in the group, {suite} = 1A, 1B… */
-    groupMeta: '{count} instruments // suite {suite}',
+    /** Quiet count next to a category heading. {count} = tools in the category (always 3 or more). */
+    groupCount: '{count} tools',
+    /** Button in a category heading of the Popular view: opens that category. {count} = its tools. */
+    viewAll: 'View all {count}',
+    /** aria-labels of the two arrows that scroll the category chips. */
+    scrollPrev: 'Previous categories',
+    scrollNext: 'More categories',
     flagshipEyebrow: 'Flagship instrument',
     /** {tool} = the Edit PDF Text tool name. */
     flagshipTitle: '{tool} & Document Markup',
@@ -57,7 +59,13 @@ const home = {
     /** aria-label of a card link. {tool} = tool name. */
     openTool: 'Open {tool}',
     launchEditor: 'Launch Editor',
-    explore: 'Explore',
+    /** Second flagship card of the home catalog: Scan to PDF. */
+    scanEyebrow: 'Scanner in your browser',
+    scanTitle: 'Turn a phone photo into a scanned PDF',
+    scanBody:
+      'Photograph a page: PDF NOVA finds its edges, straightens it and evens out shadows and yellow light, like a flatbed scanner.',
+    scanDetail: 'Automatic crop and perspective correction',
+    scanCta: 'Scan a document',
     /** {count} = number of tools. */
     allTools: 'Explore all {count} tools in the directory',
   },

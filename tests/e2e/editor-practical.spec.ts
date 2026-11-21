@@ -44,20 +44,22 @@ async function save(page: Page, tool: Locator) {
   await tool.getByRole('button', { name: 'Download PDF' }).click();
   return new Uint8Array(await readFile((await (await pending).path())!));
 }
-test('tool pages collapse the sidebar, keep the logo, and the toggle reopens it without reloading the editor', async ({
+test('the rail stays on tool pages, narrow; the toggle widens it with its titles without reloading the editor', async ({
   page,
 }) => {
   await page.goto('/dashboard');
-  await expect(page.getByRole('button', { name: 'Hide sidebar', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Expand sidebar', exact: true })).toBeVisible();
   const { tool, surface } = await open(page);
   const viewport = surface.locator('xpath=../../..');
   const sidebar = page.getByRole('complementary', { name: 'Workspace', exact: true });
-  await expect(sidebar).toBeHidden();
+  // Always on screen (owner, 2026-11-21); icons only on a tool page, so the document keeps the width.
+  await expect(sidebar).toBeVisible();
+  await expect.poll(async () => Math.round((await sidebar.boundingBox())!.width)).toBe(76);
   await expect(
     page.getByRole('banner').getByRole('link', { name: 'PDF NOVA home', exact: true }),
   ).toBeVisible();
-  const show = page.getByRole('button', { name: 'Show sidebar', exact: true });
-  await expect(show).toHaveClass(/sidebar-toggle-hint/);
+  const show = page.getByRole('button', { name: 'Expand sidebar', exact: true });
+  await expect(show).toHaveAttribute('aria-expanded', 'false');
   // The file toolbar carries the tool identity; the page header row is kept for screen readers only.
   await expect(tool.getByText('Online PDF Editor', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Online PDF Editor');
@@ -79,13 +81,21 @@ test('tool pages collapse the sidebar, keep the logo, and the toggle reopens it 
   const collapsedWidth = (await viewport.boundingBox())!.width;
   const canvas = await surface.elementHandle();
   await show.click();
-  await expect(page.getByRole('button', { name: 'Hide sidebar', exact: true })).not.toHaveClass(
-    /sidebar-toggle-hint/,
+  await expect(page.getByRole('button', { name: 'Collapse sidebar', exact: true })).toHaveAttribute(
+    'aria-expanded',
+    'true',
   );
+  await expect.poll(async () => Math.round((await sidebar.boundingBox())!.width)).toBe(248);
   await expect
-    .poll(async () => Math.round((await page.locator('#workspace-sidebar').boundingBox())!.x))
-    .toBe(0);
-  await expect.poll(async () => (await viewport.boundingBox())!.width).toBeLessThan(collapsedWidth - 240);
+    .poll(() =>
+      sidebar
+        .locator('.rail-label')
+        .first()
+        .evaluate((e) => getComputedStyle(e).opacity),
+    )
+    .toBe('1');
+  // The titles take 172px more from the document.
+  await expect.poll(async () => (await viewport.boundingBox())!.width).toBeLessThan(collapsedWidth - 150);
   // Same editor element: opening the sidebar did not remount the document.
   expect(await canvas!.evaluate((e) => e.isConnected)).toBe(true);
   const right = tool.getByRole('button', { name: 'Scroll tools right' });
@@ -100,8 +110,9 @@ test('tool pages collapse the sidebar, keep the logo, and the toggle reopens it 
     e.scrollLeft = 0;
   });
   await expect(tool.getByRole('button', { name: 'Scroll tools left' })).toHaveCount(0);
+  // The choice made on a tool page is for that page: after a reload the rail is narrow again.
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Show sidebar', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Expand sidebar', exact: true })).toBeVisible();
 });
 
 for (const [label, kind] of [

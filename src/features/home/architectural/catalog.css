@@ -1,0 +1,1364 @@
+/*
+ * Home page tool catalog: category tabs, category headings, tool cards and the flagship card.
+ * Loaded after home.css (same `.nova-home` scope and tokens).
+ *
+ * One accent per category, all from the brand's red family, carried by `--cat`: it tints the icon tile, the
+ * category number and the hover light of that category's cards, nothing else.
+ * Motion: transform and opacity only; hover effects only for a real mouse; the reduced-motion rule in
+ * globals.css stills everything, and the entrance animation is not set up at all in that case.
+ */
+.nova-home {
+  --cat-edit: #c9201d;
+  --cat-convert: #8f1d3f;
+  --cat-organize: #a14a1b;
+  --cat-security: #6e3340;
+  --cat-sign: #b2452d;
+  --cat-ai: #7c2f63;
+  /* Icon colour on a tile filled with the category accent. */
+  --cat-on: #ffffff;
+  --nh-card-radius: 14px;
+  --nh-card-hover-shadow: 0 2px 4px rgb(18 17 20 / 0.06), 0 14px 30px -10px rgb(18 17 20 / 0.2);
+}
+:root[data-theme='dark'] .nova-home {
+  --cat-edit: #ff8f82;
+  --cat-convert: #f58fae;
+  --cat-organize: #f0a36f;
+  --cat-security: #dba7b1;
+  --cat-sign: #f79d80;
+  --cat-ai: #e09bc9;
+  --cat-on: #1d1a1c;
+  --nh-card-hover-shadow: 0 2px 4px rgb(0 0 0 / 0.4), 0 16px 32px -10px rgb(0 0 0 / 0.6);
+}
+[data-catalog-group='edit'] {
+  --cat: var(--cat-edit);
+}
+[data-catalog-group='convert'] {
+  --cat: var(--cat-convert);
+}
+[data-catalog-group='organize'] {
+  --cat: var(--cat-organize);
+}
+[data-catalog-group='security'] {
+  --cat: var(--cat-security);
+}
+[data-catalog-group='sign'] {
+  --cat: var(--cat-sign);
+}
+[data-catalog-group='ai'] {
+  --cat: var(--cat-ai);
+}
+
+/* ---- Heading ---- */
+.nh-catalog-top {
+  max-width: 620px;
+  margin-bottom: 24px;
+}
+.nova-home .nh-catalog-top h2 {
+  font-size: clamp(1.6875rem, 2.6vw, 2.125rem);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.nh-catalog-top p {
+  margin-top: 10px;
+  color: var(--color-on-surface-variant);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* ---- Category tabs ---- */
+.nh-tabs {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  width: fit-content;
+  margin-bottom: 30px;
+  /* "View all" scrolls here and puts focus on a tab: keep the row clear of the fixed header. */
+  scroll-margin-top: 88px;
+}
+.nh-tabs-viewport {
+  max-width: 100%;
+  padding: 5px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border: 1px solid color-mix(in srgb, var(--color-outline-variant) 72%, transparent);
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-surface-container) 66%, transparent);
+}
+.nh-tabs-viewport::-webkit-scrollbar {
+  display: none;
+}
+.nh-tabs-track {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  width: max-content;
+}
+.nova-home .nh-tabs-track [role='tab'] {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    color 200ms ease,
+    background-color 160ms ease;
+}
+.nova-home .nh-tabs-track [role='tab']:focus-visible {
+  outline-offset: -2px;
+}
+/* On the red pill a red ring cannot be seen: the selected tab's ring is white, inside the pill. */
+.nova-home .nh-tabs-track [role='tab'][aria-selected='true']:focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -4px;
+}
+.nova-home .nh-tabs-track [role='tab'][aria-selected='true'] {
+  color: #ffffff;
+}
+/* Tool count of a tab, worn like a notification number. */
+.nova-home .nh-tabs-track [role='tab'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 16px 9px;
+}
+.nh-tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-on-surface) 9%, transparent);
+  color: var(--color-on-surface);
+  font: 600 0.6875rem/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 320ms var(--ease-emphasized);
+}
+[role='tab'][aria-selected='true'] .nh-tab-count {
+  background-color: #ffffff;
+  color: #a3000a;
+  transform: scale(1.06);
+}
+/* Until the tabs are measured in the browser the selected tab carries the fill itself. */
+.nh-tabs-track:not([data-ready]) [role='tab'][aria-selected='true'] {
+  background-color: var(--color-primary-container);
+}
+.nh-tabs-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d2302a 0%, #b3120f 100%);
+  box-shadow:
+    0 1px 2px rgb(110 10 18 / 0.3),
+    0 4px 12px -2px rgb(163 0 10 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
+  opacity: 0;
+}
+.nh-tabs-track[data-ready] .nh-tabs-pill {
+  opacity: 1;
+}
+/* The pill slides (and resizes) to the new tab; it only snaps when the row itself is re-measured. Its width
+   is transitioned too: it is absolutely positioned, so no other element is laid out again. */
+.nh-tabs-track[data-slide] .nh-tabs-pill {
+  transition:
+    transform 420ms var(--ease-emphasized),
+    width 420ms var(--ease-emphasized);
+}
+/* The row is cut off softly on a side that has more tabs. */
+.nh-tabs[data-overflow='true'][data-at-start='true'] .nh-tabs-viewport {
+  mask-image: linear-gradient(to left, transparent 0, #000 64px);
+}
+.nh-tabs[data-overflow='true'][data-at-end='true'] .nh-tabs-viewport {
+  mask-image: linear-gradient(to right, transparent 0, #000 64px);
+}
+.nh-tabs[data-overflow='true'][data-at-start='false'][data-at-end='false'] .nh-tabs-viewport {
+  mask-image: linear-gradient(to right, transparent 0, #000 64px, #000 calc(100% - 64px), transparent 100%);
+}
+:root[dir='rtl'] .nh-tabs[data-overflow='true'][data-at-start='true'] .nh-tabs-viewport {
+  mask-image: linear-gradient(to right, transparent 0, #000 64px);
+}
+:root[dir='rtl'] .nh-tabs[data-overflow='true'][data-at-end='true'] .nh-tabs-viewport {
+  mask-image: linear-gradient(to left, transparent 0, #000 64px);
+}
+.nova-home .nh-tabs-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 999px;
+  background-color: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  color: var(--color-on-surface);
+  transition:
+    opacity 180ms ease,
+    transform 180ms var(--ease-emphasized),
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.nh-tabs-arrow[data-dir='prev'] {
+  inset-inline-start: 4px;
+}
+.nh-tabs-arrow[data-dir='next'] {
+  inset-inline-end: 4px;
+}
+/* Nothing more on that side (or the row fits): the arrow steps away and cannot be reached. */
+.nh-tabs-arrow:disabled {
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+}
+.nh-tabs-arrow:active {
+  transform: scale(0.94);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nova-home .nh-tabs-track [role='tab']:hover:not([aria-selected='true']) {
+    background-color: color-mix(in srgb, var(--color-on-surface) 7%, transparent);
+    color: var(--color-on-surface);
+  }
+  .nh-tabs-arrow:hover {
+    border-color: var(--color-primary-container);
+    color: var(--color-primary);
+  }
+}
+@media (pointer: coarse) {
+  .nova-home .nh-tabs-track [role='tab'] {
+    height: 44px;
+  }
+  .nova-home .nh-tabs-arrow {
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+  }
+}
+
+/* ---- Category heading: number, title, rule, count ---- */
+.nh-catalog-group {
+  margin-bottom: 34px;
+}
+.nh-group-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  margin-bottom: 14px;
+}
+.nh-group-num {
+  padding: 5px 7px;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, var(--cat) 11%, transparent);
+  color: var(--cat);
+  font: 600 0.75rem/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.nova-home .nh-group-title h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+.nh-group-rule {
+  flex: 1;
+  min-width: 16px;
+  height: 1px;
+  background-color: color-mix(in srgb, var(--color-outline-variant) 80%, transparent);
+}
+.nh-group-count {
+  color: var(--color-on-surface-variant);
+  font: 500 0.75rem/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nova-home .nh-group-all {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-inline-end: -10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+.nh-group-all svg,
+.nh-all-tools svg {
+  transition: transform 220ms var(--ease-emphasized);
+}
+/* One count per heading: the button in the Popular view, the plain count once the category is open. */
+.nh-catalog[data-home-filter='featured'] .nh-group-count,
+.nh-catalog:not([data-home-filter='featured']) .nh-group-all {
+  display: none;
+}
+/* After the base rule above, or its 32 px would win. */
+@media (pointer: coarse) {
+  .nova-home .nh-group-all {
+    min-height: 44px;
+  }
+}
+
+/* ---- Tool cards ---- */
+.nh-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.nh-tool-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: 18px 18px 17px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--nh-card-radius);
+  background-color: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 240ms var(--ease-emphasized),
+    scale 100ms var(--ease-standard),
+    box-shadow 240ms ease,
+    border-color 200ms ease;
+}
+/* Pressed on touch-down: the card sinks to 98 % (expensive-mode A1). */
+.nh-tool-card:has(.nh-card-link:active) {
+  scale: 0.98;
+}
+/* The light under the mouse (CatalogFilter writes --mx / --my). */
+.nh-tool-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    230px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--cat) 12%, transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+.nh-card-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  border-radius: 11px;
+  background-color: color-mix(in srgb, var(--cat) 10%, var(--color-surface-container-low));
+  color: var(--cat);
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    transform 260ms var(--ease-emphasized);
+}
+.nh-card-text {
+  min-width: 0;
+  width: 100%;
+}
+.nova-home .nh-tool-card h4 {
+  /* Room for the arrow on the first row. */
+  font-size: 0.9688rem;
+  line-height: 1.3;
+  letter-spacing: -0.008em;
+}
+.nh-card-text p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 6px;
+  color: var(--color-on-surface-variant);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+/* The whole card is the link: its name is the visible target, the hit area is the card. */
+.nova-home .nh-card-link {
+  color: inherit;
+}
+.nova-home .nh-card-link:hover {
+  text-decoration: none;
+}
+.nh-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+}
+.nova-home .nh-card-link:focus-visible {
+  outline: none;
+}
+.nh-tool-card:has(.nh-card-link:focus-visible) {
+  outline: 2px solid var(--color-primary-container);
+  outline-offset: 2px;
+}
+.nh-card-arrow {
+  position: absolute;
+  top: 18px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--color-on-surface-variant) 62%, transparent);
+  transition:
+    transform 260ms var(--ease-emphasized),
+    color 200ms ease,
+    background-color 200ms ease;
+}
+.nh-card-tag {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: var(--color-surface-container-high);
+  color: var(--color-on-surface-variant);
+  font: 600 0.6875rem/1rem var(--font-heading);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* A tool that does not work yet keeps its place but not its accent. */
+.nh-tool-card[data-available='false'] {
+  --cat: var(--color-on-surface-variant);
+  background-color: color-mix(in srgb, var(--color-surface-container-lowest) 60%, var(--color-surface));
+  box-shadow: none;
+}
+.nh-tool-card:active {
+  transform: scale(0.985);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nh-tool-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--cat) 46%, var(--color-outline-variant));
+    box-shadow: var(--nh-card-hover-shadow);
+  }
+  .nh-tool-card:hover::before {
+    opacity: 1;
+  }
+  .nh-tool-card:hover .nh-card-icon {
+    background-color: var(--cat);
+    color: var(--cat-on);
+    transform: translateY(-1px) scale(1.04);
+  }
+  .nh-tool-card:hover .nh-card-arrow {
+    background-color: color-mix(in srgb, var(--cat) 12%, transparent);
+    color: var(--cat);
+    transform: translateX(3px);
+  }
+  :root[dir='rtl'] .nh-tool-card:hover .nh-card-arrow {
+    transform: translateX(-3px);
+  }
+  .nh-group-all:hover {
+    background-color: color-mix(in srgb, var(--color-primary) 9%, transparent);
+  }
+  .nh-group-all:hover svg,
+  .nh-all-tools:hover svg {
+    transform: translateX(3px);
+  }
+  :root[dir='rtl'] .nh-group-all:hover svg,
+  :root[dir='rtl'] .nh-all-tools:hover svg {
+    transform: translateX(-3px) scaleX(-1);
+  }
+  .nh-tool-card:active {
+    transform: translateY(-1px) scale(0.985);
+  }
+}
+
+/* ---- Flagship card: the editor, shown ---- */
+.nh-tool-card.nh-flagship {
+  flex-direction: row;
+  align-items: stretch;
+  grid-column: span 3;
+  grid-row: span 2;
+  min-height: 316px;
+  padding: 0;
+  border-color: color-mix(in srgb, var(--color-primary-container) 34%, var(--color-outline-variant));
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      80% 120% at 0% 0%,
+      color-mix(in srgb, var(--color-primary-container) 10%, transparent),
+      transparent 62%
+    ),
+    var(--color-surface-container-lowest);
+}
+:root[dir='rtl'] .nh-tool-card.nh-flagship {
+  background:
+    radial-gradient(
+      80% 120% at 100% 0%,
+      color-mix(in srgb, var(--color-primary-container) 10%, transparent),
+      transparent 62%
+    ),
+    var(--color-surface-container-lowest);
+}
+/* The card is large: it stays put and lets its picture move. */
+.nh-tool-card.nh-flagship:hover,
+.nh-tool-card.nh-flagship:active {
+  transform: none;
+}
+.nh-tool-card.nh-flagship::before {
+  display: none;
+}
+/* No stacking of its own: the button's stretched link then covers the picture as well as the words. */
+.nh-flagship-copy {
+  display: flex;
+  flex: 0 0 45%;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 28px 4px 26px 28px;
+}
+:root[dir='rtl'] .nh-flagship-copy {
+  padding: 28px 28px 26px 4px;
+}
+.nh-flagship-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 5px 9px;
+  border: 1px solid color-mix(in srgb, var(--color-primary-container) 26%, transparent);
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-primary-container) 8%, transparent);
+  color: var(--color-primary);
+  font: 600 0.6875rem/1rem var(--font-heading);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nh-flagship-eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--color-primary-container);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-container) 22%, transparent);
+}
+.nova-home .nh-flagship h4 {
+  margin-top: 16px;
+  font-size: clamp(1.3125rem, 1.85vw, 1.625rem);
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.nova-home .nh-flagship-body {
+  max-width: 44ch;
+  margin-top: 10px;
+  color: var(--color-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.nh-flagship-actions {
+  margin-top: auto;
+  padding-top: 20px;
+}
+.nova-home .nh-flagship .nh-button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #d2302a 0%, #b3120f 100%);
+  box-shadow:
+    0 1px 2px rgb(110 10 18 / 0.3),
+    0 6px 16px -4px rgb(163 0 10 / 0.36),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
+  color: #ffffff;
+  transition:
+    transform 180ms var(--ease-emphasized),
+    box-shadow 200ms ease;
+}
+.nh-flagship .nh-button svg {
+  transition: transform 220ms var(--ease-emphasized);
+}
+.nh-flagship-points {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-on-surface);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.nh-flagship-points li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nh-flagship-points svg {
+  color: var(--color-primary);
+}
+
+/* The stage: the brand's deep red, with a page and its tools on it. Same colours in both themes. */
+.nh-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    radial-gradient(110% 80% at 100% 0%, rgb(214 48 42 / 0.6), transparent 58%),
+    linear-gradient(150deg, #7c0c15 0%, #45121a 46%, #1d181b 100%);
+  clip-path: polygon(72px 0, 100% 0, 100% 100%, 0 100%);
+}
+:root[dir='rtl'] .nh-stage {
+  clip-path: polygon(0 0, calc(100% - 72px) 0, 100% 100%, 0 100%);
+}
+.nh-stage-bar {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background-color: rgb(34 22 25 / 0.72);
+  color: rgb(255 255 255 / 0.78);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .nh-stage-bar {
+    background-color: rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(8px);
+  }
+}
+.nh-stage-bar span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+}
+.nh-stage-bar span[data-on] {
+  background-color: #ffffff;
+  color: #b3120f;
+}
+.nh-stage-bar i {
+  width: 1px;
+  height: 14px;
+  margin-inline: 4px;
+  background-color: rgb(255 255 255 / 0.22);
+}
+.nh-stage-bar b {
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 6px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background-color: #c9201d;
+}
+.nh-stage-page {
+  position: absolute;
+  top: 64px;
+  bottom: -40px;
+  inset-inline-start: 27%;
+  width: 58%;
+  padding: 22px 22px 0;
+  border-radius: 8px 8px 0 0;
+  background-color: #fbf9f6;
+  box-shadow:
+    0 24px 48px rgb(0 0 0 / 0.42),
+    0 2px 6px rgb(0 0 0 / 0.22);
+  transform: rotate(-2.4deg);
+  transform-origin: 50% 0;
+  transition: transform 520ms var(--ease-emphasized);
+}
+:root[dir='rtl'] .nh-stage-page {
+  transform: rotate(2.4deg);
+}
+:root[data-theme='dark'] .nh-stage-page {
+  background-color: #efeae4;
+}
+.nh-ln {
+  position: relative;
+  display: block;
+  height: 7px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  background-color: rgb(27 28 26 / 0.12);
+}
+.nh-ln-title {
+  width: 46%;
+  height: 11px;
+  margin-bottom: 14px;
+  background-color: rgb(27 28 26 / 0.3);
+}
+.nh-ln-a {
+  width: 92%;
+}
+.nh-ln-b {
+  width: 74%;
+}
+.nh-ln-c {
+  width: 86%;
+}
+.nh-ln-d {
+  width: 58%;
+}
+.nh-ln-mark {
+  width: 70%;
+}
+/* The highlighter stroke, drawn across its line on hover. */
+.nh-ln-mark::after {
+  content: '';
+  position: absolute;
+  inset: -4px -3px;
+  border-radius: 3px;
+  background-color: rgb(255 138 124 / 0.5);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 620ms var(--ease-emphasized) 120ms;
+}
+:root[dir='rtl'] .nh-ln-mark::after {
+  transform-origin: 100% 50%;
+}
+.nh-stage-edit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin: 3px 0 14px;
+  padding: 6px 9px;
+  border: 1.5px solid #c9201d;
+  border-radius: 2px;
+  background-color: rgb(201 32 29 / 0.06);
+  transition: transform 620ms var(--ease-emphasized);
+}
+.nh-stage-edit span {
+  overflow: hidden;
+  color: #1b1c1a;
+  font: 600 0.8125rem/1.125rem var(--font-heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Caret. */
+.nh-stage-edit b {
+  flex-shrink: 0;
+  width: 1.5px;
+  height: 15px;
+  margin-inline-start: 2px;
+  background-color: #c9201d;
+}
+/* Selection handles. */
+.nh-stage-edit i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid #c9201d;
+  background-color: #ffffff;
+}
+.nh-stage-edit i[data-h='tl'] {
+  top: -4px;
+  left: -4px;
+}
+.nh-stage-edit i[data-h='tr'] {
+  top: -4px;
+  right: -4px;
+}
+.nh-stage-edit i[data-h='bl'] {
+  bottom: -4px;
+  left: -4px;
+}
+.nh-stage-edit i[data-h='br'] {
+  right: -4px;
+  bottom: -4px;
+}
+.nh-stage-figure {
+  display: grid;
+  place-items: center;
+  width: 54%;
+  height: 70px;
+  margin-top: 6px;
+  border-radius: 6px;
+  background-color: rgb(27 28 26 / 0.08);
+  color: rgb(27 28 26 / 0.34);
+}
+/* The pointer holds the box by its corner, so it travels with it. */
+.nh-stage-cursor {
+  position: absolute;
+  right: -17px;
+  bottom: -18px;
+  z-index: 3;
+  fill: #ffffff;
+  stroke: #1b1c1a;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+@keyframes nh-caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .nh-flagship:hover {
+    border-color: color-mix(in srgb, var(--color-primary-container) 62%, var(--color-outline-variant));
+    box-shadow: var(--nh-card-hover-shadow);
+  }
+  .nh-flagship .nh-button:hover {
+    box-shadow:
+      0 1px 2px rgb(110 10 18 / 0.3),
+      0 10px 22px -4px rgb(163 0 10 / 0.46),
+      inset 0 1px 0 rgb(255 255 255 / 0.24);
+    transform: translateY(-1px);
+  }
+  .nh-flagship:hover .nh-button svg {
+    transform: translateX(3px);
+  }
+  :root[dir='rtl'] .nh-flagship:hover .nh-button svg {
+    transform: translateX(-3px) scaleX(-1);
+  }
+  /* The picture comes alive: the page straightens, the selected box is dragged, a line gets highlighted. */
+  .nh-flagship:hover .nh-stage-page {
+    transform: rotate(-0.8deg) translateY(-6px);
+  }
+  :root[dir='rtl'] .nh-flagship:hover .nh-stage-page {
+    transform: rotate(0.8deg) translateY(-6px);
+  }
+  .nh-flagship:hover .nh-stage-edit {
+    transform: translate(12px, -5px);
+  }
+  :root[dir='rtl'] .nh-flagship:hover .nh-stage-edit {
+    transform: translate(-12px, -5px);
+  }
+  .nh-flagship:hover .nh-ln-mark::after {
+    transform: scaleX(1);
+  }
+  .nh-flagship:hover .nh-stage-edit b {
+    animation: nh-caret 0.9s steps(1) 0.5s 3;
+  }
+}
+.nh-flagship .nh-button:active {
+  transform: scale(0.97);
+}
+
+/* ---- Directory link under the catalog ---- */
+.nova-home .nh-all-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  margin: 4px auto 0;
+  padding: 0 20px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 999px;
+  background-color: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  color: var(--color-primary);
+  font: 600 0.875rem/1.3 var(--font-heading);
+  text-align: center;
+  transition:
+    border-color 180ms ease,
+    transform 200ms var(--ease-emphasized);
+}
+.nova-home .nh-all-tools:hover {
+  border-color: var(--color-primary-container);
+  text-decoration: none;
+}
+.nh-all-tools:active {
+  transform: scale(0.98);
+}
+
+/* ---- What each tab shows ---- */
+.nh-catalog[data-home-filter='featured'] [data-featured='false'],
+.nh-catalog[data-home-filter='featured'] [data-featured-group='false'],
+/* Merge and Compress also belong to Organize; the Popular view lists them once, under Convert. */
+.nh-catalog[data-home-filter='featured'] [data-catalog-group='organize'],
+.nh-catalog[data-home-filter='edit'] [data-catalog-group]:not([data-catalog-group='edit']),
+.nh-catalog[data-home-filter='convert'] [data-catalog-group]:not([data-catalog-group='convert']),
+.nh-catalog[data-home-filter='organize'] [data-catalog-group]:not([data-catalog-group='organize']),
+.nh-catalog[data-home-filter='security'] [data-catalog-group]:not([data-catalog-group='security']),
+.nh-catalog[data-home-filter='sign'] [data-catalog-group]:not([data-catalog-group='sign']),
+.nh-catalog[data-home-filter='ai'] [data-catalog-group]:not([data-catalog-group='ai']) {
+  display: none;
+}
+/* ---- Second flagship: Scan to PDF. Mirrored: the picture first, the words after it. ---- */
+.nh-tool-card.nh-flagship-scan {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  min-height: 300px;
+  background:
+    radial-gradient(
+      80% 120% at 100% 0%,
+      color-mix(in srgb, var(--color-primary-container) 10%, transparent),
+      transparent 62%
+    ),
+    var(--color-surface-container-lowest);
+}
+:root[dir='rtl'] .nh-tool-card.nh-flagship-scan {
+  background:
+    radial-gradient(
+      80% 120% at 0% 0%,
+      color-mix(in srgb, var(--color-primary-container) 10%, transparent),
+      transparent 62%
+    ),
+    var(--color-surface-container-lowest);
+}
+@media (min-width: 801px) {
+  .nh-tool-card.nh-flagship-scan {
+    flex-direction: row-reverse;
+  }
+  .nh-flagship-scan .nh-flagship-copy {
+    flex-basis: 42%;
+    padding: 28px 28px 26px 14px;
+  }
+  :root[dir='rtl'] .nh-flagship-scan .nh-flagship-copy {
+    padding: 28px 14px 26px 28px;
+  }
+  .nh-flagship-scan .nh-stage {
+    clip-path: polygon(0 0, calc(100% - 72px) 0, 100% 100%, 0 100%);
+  }
+  :root[dir='rtl'] .nh-flagship-scan .nh-stage {
+    clip-path: polygon(72px 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .nh-flagship-scan .nh-stage-bar {
+    inset-inline: 16px auto;
+  }
+}
+/* `--dir` turns the tilts and the travel around in right-to-left pages. */
+.nh-stage-scan {
+  --dir: 1;
+}
+:root[dir='rtl'] .nh-stage-scan {
+  --dir: -1;
+}
+/* The phone photo: a desk, and on it the page seen at an angle under yellow light. */
+.nh-scan-shot {
+  position: absolute;
+  top: 54%;
+  inset-inline-start: 9%;
+  height: 60%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 3px solid #ffffff;
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 90% at 18% 0%, #8f7862, transparent 62%),
+    linear-gradient(140deg, #6a5848 0%, #3a2f29 100%);
+  box-shadow:
+    0 18px 36px rgb(0 0 0 / 0.45),
+    0 2px 6px rgb(0 0 0 / 0.25);
+  transform: translateY(-50%) rotate(calc(-5deg * var(--dir)));
+}
+.nh-scan-sheet {
+  position: absolute;
+  inset: 15% 21% 9% 23%;
+  padding: 11% 9% 0;
+  border-radius: 2px;
+  outline: 1.5px dashed rgb(255 150 138 / 0.95);
+  outline-offset: 2px;
+  background: linear-gradient(118deg, #f1e5ca 0%, #dccba9 60%, #b8a685 100%);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.35);
+  transform: perspective(380px) rotateX(26deg) rotateZ(calc(-11deg * var(--dir)));
+}
+.nh-scan-sheet .nh-ln {
+  height: 4px;
+  margin-bottom: 6px;
+  background-color: rgb(60 45 30 / 0.28);
+}
+.nh-scan-sheet .nh-ln-title {
+  height: 6px;
+  margin-bottom: 8px;
+  background-color: rgb(60 45 30 / 0.46);
+}
+/* The four corners the scanner finds. */
+.nh-scan-sheet b {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background-color: #e0463d;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+.nh-scan-sheet b[data-c='tl'] {
+  top: -6px;
+  left: -6px;
+}
+.nh-scan-sheet b[data-c='tr'] {
+  top: -6px;
+  right: -6px;
+}
+.nh-scan-sheet b[data-c='br'] {
+  right: -6px;
+  bottom: -6px;
+}
+.nh-scan-sheet b[data-c='bl'] {
+  bottom: -6px;
+  left: -6px;
+}
+.nh-scan-arrow {
+  position: absolute;
+  top: 54%;
+  inset-inline-start: 47%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+}
+/* The result: the same page, straight, white, sharp. */
+.nh-scan-page {
+  position: absolute;
+  top: 50px;
+  bottom: -34px;
+  inset-inline-end: 10%;
+  width: 34%;
+  max-width: 250px;
+  padding: 22px 20px 0;
+  overflow: hidden;
+  border-radius: 8px 8px 0 0;
+  background-color: #ffffff;
+  box-shadow:
+    0 24px 48px rgb(0 0 0 / 0.42),
+    0 2px 6px rgb(0 0 0 / 0.22);
+}
+.nh-scan-page .nh-ln {
+  background-color: rgb(27 28 26 / 0.2);
+}
+.nh-scan-page .nh-ln-title {
+  background-color: rgb(27 28 26 / 0.46);
+}
+/* The photo's yellow light on the page and, on its upper edge, the scanner's light bar: it slides down and
+   off the page. At rest it is gone. */
+.nh-scan-wipe {
+  position: absolute;
+  inset: 0;
+  border-top: 3px solid #ffffff;
+  background: linear-gradient(118deg, rgb(232 208 150 / 0.62), rgb(128 104 66 / 0.56));
+  box-shadow:
+    0 -1px 0 0 #ff6a5c,
+    0 -6px 16px 2px rgb(255 106 92 / 0.6);
+  transform: translateY(104%);
+}
+.nh-scan-tag {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background-color: #c9201d;
+  color: #ffffff;
+  font: 700 0.625rem/0.875rem var(--font-heading);
+  letter-spacing: 0.06em;
+}
+/* The demo, about three seconds, played by CatalogFilter (`data-play`): corners found, the page lifts out
+   of the photo, the light bar cleans it, the PDF mark lands. Transform and opacity only. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .nh-flagship-scan[data-play] .nh-scan-sheet b {
+    animation: nh-scan-pop 420ms var(--ease-emphasized) 260ms both;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-sheet b[data-c='tr'] {
+    animation-delay: 380ms;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-sheet b[data-c='br'] {
+    animation-delay: 500ms;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-sheet b[data-c='bl'] {
+    animation-delay: 620ms;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-arrow {
+    animation: nh-scan-pop 420ms var(--ease-emphasized) 980ms both;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-page {
+    animation: nh-scan-lift 780ms var(--ease-emphasized) 1080ms both;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-wipe {
+    animation: nh-scan-wipe 1200ms cubic-bezier(0.45, 0, 0.3, 1) 1780ms both;
+  }
+  .nh-flagship-scan[data-play] .nh-scan-tag {
+    animation: nh-scan-pop 440ms var(--ease-emphasized) 2960ms both;
+  }
+}
+@keyframes nh-scan-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes nh-scan-lift {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-62% * var(--dir))) translateY(10%) scale(0.6)
+      rotate(calc(-11deg * var(--dir)));
+  }
+}
+@keyframes nh-scan-wipe {
+  from {
+    transform: translateY(0);
+  }
+}
+@media (max-width: 800px) {
+  .nh-scan-shot {
+    top: 58%;
+    inset-inline-start: 7%;
+    height: 56%;
+  }
+  .nh-scan-arrow {
+    top: 58%;
+  }
+  .nh-scan-page {
+    top: 52px;
+    inset-inline-end: 8%;
+    width: 36%;
+    padding: 16px 14px 0;
+  }
+  .nh-scan-page .nh-ln {
+    height: 5px;
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 480px) {
+  .nh-scan-shot {
+    inset-inline-start: 5%;
+  }
+  .nh-scan-arrow {
+    inset-inline-start: 45%;
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+  }
+  .nh-scan-page {
+    top: 56px;
+    inset-inline-end: 6%;
+    width: 38%;
+  }
+  .nh-scan-page :is(.nh-ln-a, .nh-ln-b) {
+    display: block;
+  }
+}
+
+/* ---- Entrance: cards rise in, one after the other, when the catalog arrives and when the tab changes ---- */
+@keyframes nh-rise-a {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes nh-rise-b {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .nh-catalog[data-reveal='pending'] :is(.nh-tool-card, .nh-group-title, .nh-all-tools) {
+    opacity: 0;
+  }
+  /* `backwards` only: once landed, the card's own hover transform is free again. */
+  .nh-catalog[data-anim='a'] :is(.nh-tool-card, .nh-group-title) {
+    animation: nh-rise-a 480ms var(--ease-emphasized) backwards;
+    animation-delay: calc(min(var(--i, 0), 9) * 38ms);
+  }
+  .nh-catalog[data-anim='b'] :is(.nh-tool-card, .nh-group-title) {
+    animation: nh-rise-b 480ms var(--ease-emphasized) backwards;
+    animation-delay: calc(min(var(--i, 0), 9) * 38ms);
+  }
+}
+
+/* ---- Widths ---- */
+@media (max-width: 1100px) {
+  /* Three cards to a row on a six-track grid, so a row can also be shared 3 + 3 or 2 + 4. */
+  .nh-card-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .nh-tool-card {
+    grid-column: span 2;
+  }
+  /* The flagship takes a whole row; in the Popular view its two neighbours share the next one. */
+  .nh-tool-card.nh-flagship {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 288px;
+  }
+  .nh-catalog[data-home-filter='featured'] [data-catalog-group='edit'] .nh-tool-card:not(.nh-flagship) {
+    grid-column: span 3;
+  }
+  .nh-flagship-copy {
+    flex-basis: 48%;
+    padding-inline-start: 24px;
+  }
+  .nh-stage {
+    clip-path: polygon(56px 0, 100% 0, 100% 100%, 0 100%);
+  }
+  :root[dir='rtl'] .nh-stage {
+    clip-path: polygon(0 0, calc(100% - 56px) 0, 100% 100%, 0 100%);
+  }
+  /* Popular view: the four Convert cards sit two by two above the scanner's card. */
+  .nh-catalog[data-home-filter='featured'] [data-catalog-group='convert'] .nh-tool-card:not(.nh-flagship) {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 800px) {
+  .nh-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .nh-tool-card,
+  .nh-catalog[data-home-filter='featured']
+    :is([data-catalog-group='edit'], [data-catalog-group='convert'])
+    .nh-tool-card:not(.nh-flagship) {
+    grid-column: auto;
+  }
+  /* The flagship becomes a full-width card: words first, the picture below them. */
+  .nh-tool-card.nh-flagship {
+    flex-direction: column;
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+  .nh-flagship-copy,
+  :root[dir='rtl'] .nh-flagship-copy {
+    flex-basis: auto;
+    padding: 24px 22px 20px;
+  }
+  .nh-flagship-actions {
+    margin-top: 0;
+  }
+  .nh-stage,
+  :root[dir='rtl'] .nh-stage {
+    flex: none;
+    height: 200px;
+    clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
+  }
+  .nh-stage-bar {
+    top: 34px;
+  }
+  .nh-stage-page {
+    top: 46px;
+    inset-inline-start: 9%;
+    width: 60%;
+  }
+}
+@media (max-width: 480px) {
+  .nh-card-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  /* One column: a card is a row (icon, words, arrow), half as tall as a stacked card. */
+  .nh-tool-card:not(.nh-flagship) {
+    flex-direction: row;
+    gap: 14px;
+    padding: 14px;
+    padding-inline-end: 46px;
+  }
+  .nh-tool-card:not(.nh-flagship) .nh-card-icon {
+    margin-bottom: 0;
+  }
+  .nh-tool-card:not(.nh-flagship) .nh-card-arrow {
+    top: 50%;
+    inset-inline-end: 8px;
+    margin-top: -15px;
+  }
+  .nh-card-text p {
+    margin-top: 3px;
+  }
+  /* Number and title on one line, the count or "view all" under the title. */
+  .nh-group-title {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 10px;
+    align-items: start;
+  }
+  .nh-group-num {
+    margin-top: 1px;
+  }
+  .nova-home .nh-group-title h3 {
+    font-size: 1.0625rem;
+  }
+  .nh-group-rule {
+    display: none;
+  }
+  .nh-group-count,
+  .nova-home .nh-group-all {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .nova-home .nh-group-all {
+    margin-inline: -10px 0;
+  }
+  .nh-group-count {
+    padding-block: 6px;
+  }
+  /* The flagship stays the largest card but not a screenful: tighter words, a shorter stage. */
+  .nh-flagship-copy,
+  :root[dir='rtl'] .nh-flagship-copy {
+    padding: 20px 18px 18px;
+  }
+  .nova-home .nh-flagship h4 {
+    margin-top: 12px;
+    font-size: 1.25rem;
+  }
+  .nova-home .nh-flagship-body {
+    margin-top: 8px;
+  }
+  /* The two points are said by the hero just above; on a phone the room goes to the picture. */
+  .nh-flagship-points {
+    display: none;
+  }
+  .nh-flagship-actions {
+    padding-top: 16px;
+  }
+  /* A narrow stage: the tool strip sits above the page instead of on it. */
+  .nh-stage,
+  :root[dir='rtl'] .nh-stage {
+    height: 172px;
+  }
+  .nh-stage-bar {
+    top: 26px;
+  }
+  .nh-stage-page {
+    top: 70px;
+    width: 70%;
+    padding-top: 18px;
+  }
+  .nh-ln-a,
+  .nh-ln-b {
+    display: none;
+  }
+  .nh-catalog-top p {
+    font-size: 0.875rem;
+  }
+}

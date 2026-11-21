@@ -8,6 +8,8 @@ const ui = {
     menuLabelFor: 'Account menu for {name}',
     /** aria-label of the open menu itself. */
     menu: 'Account',
+    /** Menu link to the workspace home (/dashboard). */
+    dashboard: 'Dashboard',
     /** Menu link to the account page (signed in). */
     account: 'Account',
     /** Menu link to the billing section of the account page (signed in). */
@@ -39,6 +41,22 @@ const ui = {
     loading: 'Loading…',
     /** No result for the typed text. {query} is what the visitor typed. */
     noMatch: 'No tools match “{query}”.',
+    /** Placeholder of the search field in the site header. */
+    fieldPlaceholder: 'Search any PDF tool…',
+    /** aria-label of the button that empties the search field. */
+    clear: 'Clear search',
+    /** Heading above the suggestions shown before anything is typed. */
+    suggested: 'Popular tools',
+    /** Link under the results and in the "nothing matches" state. {count} = number of tools. */
+    browseAll: 'Browse all {count} tools',
+    /** Keyboard hints under the results, each after its key: "↑↓ to navigate", "↵ to open", "esc to close". */
+    hintNavigate: 'to navigate',
+    hintOpen: 'to open',
+    hintClose: 'to close',
+    /** The Escape key as printed on keyboards (shown before hintClose). */
+    hintEscape: 'esc',
+    /** Tag on a result whose tool does not work yet. */
+    notAvailable: 'Not available yet',
   },
 
   /** Sidebar "New / Upload" button and its dialog. */
@@ -52,8 +70,8 @@ const ui = {
 
   /** Button that shows or hides the app sidebar (desktop). */
   sidebar: {
-    show: 'Show sidebar',
-    hide: 'Hide sidebar',
+    show: 'Expand sidebar',
+    hide: 'Collapse sidebar',
   },
 
   /** Light/dark switch. */
@@ -93,6 +111,7 @@ const ui = {
     chooseLocalFile: 'Choose Local File',
     /** Button on the default variant. */
     choosePdf: 'Choose a PDF',
+    choosePdfOrImage: 'Choose a PDF or image',
     /** Link to the tools directory. {count} is the number of tools. */
     exploreAll: 'Explore all {count} tools',
     /** Hint under the buttons. {max} is the limit in MB. */
@@ -122,9 +141,9 @@ const ui = {
     /** aria-label of the plan filter group. */
     filterLabel: 'Filter by plan',
     /** Filter buttons; {count} is the number of tools in the group. */
-    filterAll: 'All ({count})',
-    filterFree: 'Free ({count})',
-    filterPro: 'Pro Features ({count})',
+    filterAll: 'All',
+    filterFree: 'Free',
+    filterPro: 'Pro Features',
     /** aria-label of the grid/list toggle group. */
     layoutLabel: 'Layout',
     gridView: 'Grid view',

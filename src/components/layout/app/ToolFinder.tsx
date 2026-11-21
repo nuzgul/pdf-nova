@@ -8,54 +8,40 @@ import { ic_search } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useDialogHistory } from '@/hooks/useDialogHistory';
 import { useI18n, useLocalePath } from '@/i18n/client';
-import { fmt } from '@/i18n/format';
-import { loadToolIndex as loadIndex, type ToolIndexEntry } from '@/features/tools/tool-index-client';
 import { cn } from '@/lib/utils/cn';
-
-function score(entry: ToolIndexEntry, q: string): number {
-  const name = entry.name.toLowerCase();
-  if (name.startsWith(q)) return 3;
-  if (name.includes(q)) return 2;
-  if (entry.terms.includes(q)) return 1;
-  return 0;
-}
+import { FinderStatus, ToolOption, findTools, useToolIndex } from './tool-finder-shared';
 
 /**
- * Stitch top-bar search ("Search documents, OCR text, or commands… ⌘K"),
- * implemented as a keyboard-accessible tool finder (⌘K / Ctrl+K; no visible shortcut badge).
+ * The search of narrow screens: a round button in the top bar that opens a keyboard-accessible tool finder
+ * dialog (also ⌘K / Ctrl+K while the button is on screen). Wider screens show the inline ToolSearchField in
+ * its place, with the same index, ranking and result rows (tool-finder-shared).
  */
-export function ToolFinder({
-  placeholder = 'Search tools…',
-  compact = false,
-}: {
-  placeholder?: string;
-  compact?: boolean;
-}) {
+export function ToolFinder({ className }: { className?: string }) {
   const router = useRouter();
   const { locale, m } = useI18n();
   const t = m.ui.finder;
   const localePath = useLocalePath();
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const [query, setQuery] = useState('');
-  const [entries, setEntries] = useState<ToolIndexEntry[] | null>(null);
-  const [error, setError] = useState(false);
   const [active, setActive] = useState(0);
+  const { entries, error, load } = useToolIndex(locale);
   // Back closes the finder (useDialogHistory); Esc and focus return stay native.
   const { open: openDialog, closeForNavigation } = useDialogHistory(dialogRef);
 
   const open = useCallback(() => {
     openDialog();
     setActive(0);
-    loadIndex(locale)
-      .then(setEntries)
-      .catch(() => setError(true));
+    load();
     requestAnimationFrame(() => inputRef.current?.focus());
-  }, [locale, openDialog]);
+  }, [load, openDialog]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      // Only the search control that is on screen answers the shortcut (the header has two, one per width).
+      if (buttonRef.current?.getClientRects().length === 0) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         open();
@@ -65,17 +51,7 @@ export function ToolFinder({
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const results = useMemo(() => {
-    if (!entries) return [];
-    const q = query.trim().toLowerCase();
-    if (!q) return entries.slice(0, 8);
-    return entries
-      .map((e) => ({ e, s: score(e, q) }))
-      .filter((x) => x.s > 0)
-      .sort((a, b) => b.s - a.s)
-      .slice(0, 8)
-      .map((x) => x.e);
-  }, [entries, query]);
+  const results = useMemo(() => findTools(entries, query, 8), [entries, query]);
 
   function go(slug: string) {
     // The finder's history entry is replaced by the tool page, so Back returns to the page before.
@@ -89,21 +65,22 @@ export function ToolFinder({
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
         onClick={open}
         aria-keyshortcuts="Control+K Meta+K"
         className={cn(
-          'relative flex h-11 items-center rounded-xl border border-outline bg-surface-container-lowest text-start text-body-sm text-on-surface-variant transition-colors hover:bg-surface-container-low',
-          compact ? 'w-11 shrink-0' : 'w-full ps-10 pe-3',
+          'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface pointer-coarse:h-11 pointer-coarse:w-11',
+          className,
         )}
       >
-        <SvgIcon d={ic_search} size={18} className="absolute start-3 top-1/2 -translate-y-1/2" />
-        <span className={compact ? 'sr-only' : 'truncate'}>{placeholder}</span>
+        <SvgIcon d={ic_search} size={20} />
+        <span className="sr-only">{t.searchLabel}</span>
       </button>
       <dialog
         ref={dialogRef}
         aria-label={t.dialogLabel}
-        className="motion-pop mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] max-w-none rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30"
+        className="motion-pop mx-auto mt-[max(1rem,10vh)] w-[min(36rem,calc(100vw-2rem))] max-w-none rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/30"
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
@@ -147,40 +124,27 @@ export function ToolFinder({
             className="h-14 w-full bg-transparent ps-12 pe-4 text-body-lg outline-none placeholder:text-on-surface-variant"
           />
         </div>
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label={t.resultsLabel}
-          className="max-h-[50vh] overflow-y-auto p-2"
-        >
-          {error && <li className="p-4 text-body-md text-error">{t.loadFailed}</li>}
-          {!error && entries === null && (
-            <li className="p-4 text-body-md text-on-surface-variant">{t.loading}</li>
-          )}
-          {entries !== null && results.length === 0 && (
-            <li className="p-4 text-body-md text-on-surface-variant">{fmt(t.noMatch, { query })}</li>
-          )}
-          {results.map((r, i) => (
-            <li
-              key={r.slug}
-              id={`${listId}-${r.slug}`}
-              role="option"
-              aria-selected={i === active}
-              onMouseEnter={() => setActive(i)}
-              onClick={() => go(r.slug)}
-              className={cn(
-                'flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5',
-                i === active ? 'bg-surface-container-high' : 'hover:bg-surface-container-low',
-              )}
-            >
-              <span className="min-w-0">
-                <span className="block text-title-sm text-on-surface">{r.name}</span>
-                <span className="block truncate text-body-sm text-on-surface-variant">{r.summary}</span>
-              </span>
-              <span className="shrink-0 text-label-sm text-on-surface-variant">{r.category}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="p-2">
+          <FinderStatus entries={entries} error={error} results={results} query={query} />
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label={t.resultsLabel}
+            className="max-h-[50vh] overflow-y-auto overscroll-contain"
+          >
+            {results.map((r, i) => (
+              <ToolOption
+                key={r.slug}
+                id={`${listId}-${r.slug}`}
+                entry={r}
+                query={query}
+                active={i === active}
+                onActive={() => setActive(i)}
+                onPick={() => go(r.slug)}
+              />
+            ))}
+          </ul>
+        </div>
       </dialog>
     </>
   );

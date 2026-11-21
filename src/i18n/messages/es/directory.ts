@@ -19,9 +19,9 @@ const directory: DeepPartial<Messages['directory']> = {
   intro:
     'Explore las herramientas disponibles y las próximas incorporaciones para organizar, editar, convertir, proteger y firmar PDF. Cada tarjeta muestra su disponibilidad y su método de procesamiento.',
   // {count} Available
-  availableCount: '{count} disponibles',
+  availableCount: '{count} disponibles ahora',
   // {count} free to use
-  freeCount: '{count} de uso gratuito',
+  soonCount: '{count} próximamente',
   // Tool categories
   categoriesLabel: 'Categorías de herramientas',
   // Catalog index

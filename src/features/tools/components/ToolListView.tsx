@@ -13,6 +13,7 @@ import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useI18n } from '@/i18n/client';
 import { cn } from '@/lib/utils/cn';
 import { loadToolIndex, type ToolIndexEntry } from '../tool-index-client';
+import { normalizeSearch } from '../tool-search';
 
 const PROCESSING_ICONS = { local: ic_bolt, hybrid: ic_sync_alt, cloud: ic_cloud_upload } as const;
 
@@ -46,8 +47,11 @@ export function ToolListView({
   }, [locale]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return (entries ?? []).filter((e) => (tier === 'all' || e.tier === tier) && (!q || e.terms.includes(q)));
+    // Same folding as the index (accents, case); every typed word must be found.
+    const words = normalizeSearch(query).split(' ').filter(Boolean);
+    return (entries ?? []).filter(
+      (e) => (tier === 'all' || e.tier === tier) && words.every((w) => e.terms.includes(w)),
+    );
   }, [entries, query, tier]);
 
   if (failed)

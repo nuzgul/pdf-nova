@@ -35,6 +35,7 @@ import { SvgIcon } from '@/components/icons/SvgIcon';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
 import { VirtualPages } from './VirtualPages';
+import { WorkspaceSkeleton } from '@/features/tools/components/WorkspaceSkeleton';
 import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
@@ -211,10 +212,12 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const errors = useWorkspaceMessages('errors', enErrors);
   const { mode, start } = SLUG_MODE[slug] ?? SLUG_MODE['pdf-editor'];
   const toolIds = MODE_TOOLS[mode];
-  const { files, add, clear, rejected, dismissRejected } = useWorkFiles({
+  // A picture (a photo of a page, a scan saved as JPG or PNG) opens as a one-page PDF and is edited like one.
+  const { files, add, clear, rejected, preparing, dismissRejected } = useWorkFiles({
     slug,
     kind: 'pdf',
     multiple: false,
+    imagesAsPdf: true,
   });
   const file = files[0];
   const problem = fileProblem(file, m.workspace.sourceFile);
@@ -986,6 +989,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   }
 
   if (!file) {
+    if (preparing) return <WorkspaceSkeleton />;
     return (
       <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
         <div className="rounded-xl bg-surface-container-lowest p-3 shadow-sm">
@@ -994,7 +998,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             accept={accept}
             multiple={false}
             onFiles={add}
-            label={m.ui.quickStart.choosePdf}
+            label={/image/.test(accept) ? m.ui.quickStart.choosePdfOrImage : m.ui.quickStart.choosePdf}
           />
           {rejected && (
             <div className="mt-3">

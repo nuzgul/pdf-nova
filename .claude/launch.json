@@ -23,6 +23,29 @@
       "port": 3123
     },
     {
+      "name": "pdf-nova-dev-3210",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3210"
+      ],
+      "port": 3210
+    },
+    {
+      "name": "pdf-nova-start-3210",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/next/dist/bin/next",
+        "start",
+        "-p",
+        "3210"
+      ],
+      "port": 3210
+    },
+    {
       "name": "pdf-nova-start",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

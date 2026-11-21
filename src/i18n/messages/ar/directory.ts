@@ -20,9 +20,9 @@ const directory: DeepPartial<Messages['directory']> = {
   intro:
     'تصفّح الأدوات المتاحة والإضافات المخطط لها لتنظيم ملفات PDF وتحريرها وتحويلها وتأمينها وتوقيعها. تعرض كل بطاقة حالة التوفر وطريقة المعالجة.',
   // {count} Available
-  availableCount: 'المتاحة: {count}',
+  availableCount: 'المتاحة الآن: {count}',
   // {count} free to use
-  freeCount: 'المجانية: {count}',
+  soonCount: 'قريبًا: {count}',
   // Tool categories
   categoriesLabel: 'فئات الأدوات',
   // Catalog index

@@ -2619,6 +2619,24 @@ Plan, decisions, file ownership and progress: docs/scan-engine/PLAN.md. State an
 
 Branch `claude/premium-ui-high-fixes-536f44`. State: top of docs/HANDOFF.md; details: docs/ui-premium/PROGRESS.md.
 
+## 2026-11-21 — Home page: premium redesign of the header, the drop card and the tool catalog
+
+> MASTER PROMPT — FABLE 5.2 EXTRA — PDF NOVA — PREMIUM UI/UX REDESIGN, MOTION DESIGN & INTERACTION REFINEMENT.
+> (Long brief, 24 sections, with three screenshots of the live home page and a Facebook Reel as motion reference
+> https://www.facebook.com/share/r/19pyJ52ESZ/: route work between Fable, Opus and Sonnet; audit before coding;
+> replace the search icon in its bordered square with an elegant, working search field ("Rechercher un outil
+> PDF…": names, keywords, synonyms, localized terms, accents, keyboard, empty state, Ctrl+K and "/"); a modern
+> animated sun/moon theme switch with a smooth theme change; consider removing "Tableau de bord" from the public
+> header without breaking the dashboard; replace the generic upload icon with a custom, slightly animated
+> document illustration with idle / hover / drag-over / selected states; redesign the whole catalog: category
+> navigation with proper arrows and no visible scrollbar, counts out of the labels and shown once and accurately,
+> category headings, the "Instrument phare" card, compact standard cards; a coherent motion system; responsive,
+> accessible, six languages with Arabic right to left; keep every existing function; screenshots desktop, mobile
+> and dark; deploy and verify. "Do not generate a generic SaaS landing page." "Creativity must serve usability.")
+> then, in the same message: "do not deploy keep local until i say otherwise, wanna compare before and after"
+
+Done locally on branch `claude/home-premium-redesign-4645`, not deployed. Notes: docs/ui-premium/home-v2/README.md;
+state and what to do on "deploy": top of docs/HANDOFF.md.
 ## 2026-11-21 — Load the PDF engines before the file is picked
 
 > (Relayed by the starting session, paraphrased:) why does Compress show "Analysing…" for a while after a file is
@@ -2642,3 +2660,50 @@ Branch `claude/inspiring-galileo-9g9wm8`, commit `ecdbe2e`. State: top of docs/H
 
 Read as: run the premium-ui skill's expensive mode (references/expensive-mode.md) on the live site. Branch
 `claude/expensive-mode-pass` (not merged, not deployed). Audit: docs/ui-premium/AUDIT-expensive-2026-11-21.md.
+
+## 2026-11-21 — The redesign on the whole website, in the admin dashboard's style
+
+> (After comparing the local home redesign, with five screenshots:) "replace in whole website not just the home
+> page the add file icon animated
+> * add numbers of tools in evry outil cat like notification number or something , seond screenshot
+> * third screenshot , keep only the top search bar with style of bottom search bar also ith its place holder
+> * forth screenshot , why says only 39 outils , fix it and change the icon next to it to something modern and
+>   animated , aslo style the bar menu under it
+> * adapt to dashboard admin style , i feel like shown in fifth screenshot , the box are more shown and change to
+>   same background effect but keep the shapes also change to admin card , box style , combination of background
+>   color and box make it more show and seen , and also left menu make it same as the admin dashboard , also
+>   chaneg to the menu of admin dahsboard , with blured background and fixed and also page can scrol behnd it
+> * i feel the work done only one the home page of UI/UX design not adtepted to the whole website , fix it"
+> then, while the work was running: "dont deply anything yet after u finish"
+> then, asked whether the public pages keep the red brand colours or take the admin's lavender: "Do what u
+> recommande" → red kept (the recommendation), no code change.
+
+Done locally on branch `claude/home-premium-redesign-4645`, not deployed. Notes: docs/ui-premium/site-v3/README.md;
+state and what to do on "deploy": top of docs/HANDOFF.md.
+
+## 2026-11-21 — Round 4: scan card, pricing, sidebar that expands, editor opens images
+
+> (Six screenshots of the local build:)
+> "* i like this section in first screenshot which add another one like but reverse componant for scan to pdf and
+>   add like animated demo simple from photo fo image not doc like to edit and transform it as its been scanned
+>   with sccanner and keep same background gradiant red of screenshot, i wanna focus about edit pdf and edit
+>   sccanned image or doc , and turn image so pdf scanned which will make as doc been scanned with scanner, also
+>   in edit text or pdf editor instead of Choose a PDF make Choose a PDF or image
+> * second screenshot, redesign it , kinda look out of and boring red color for cta and price card so generic
+> * fix the erreur in third screenshot
+> * forth screenshot, always display the sidebar , but when go page tools & feautures, will do smooth animation
+>   modern, that will display the sidebar expanded (icons + titles ) like second icons and right to it PDF tools ,
+>   so when load page animation will play expand to display all sidebar and show user this sidebar can be expand
+>   then shrink to what is now , only icons , and the menu toggle next to logo will shrink or expand the sidebar
+> * the video tuto make it center and kinda bigger
+> * fifth screenshot , why says 10 coming soon , should evrything already been fixed and done , and AI tools use
+>   groq api
+> * six screenshot , when click from free to all to pro , no fancy animation smooth , make it look like its
+>   expensive with smooth lil animation and press , like make it prenuim UI"
+
+Done locally on branch `claude/home-premium-redesign-4645`. Notes: docs/ui-premium/site-v3/README.md "Round 4".
+
+> then: "deploy"
+
+Rounds 2, 3 and 4 merged into the live branch and deployed → live deploy-20261121-201538 (`f318d06`). State and live
+checks: top of docs/HANDOFF.md.

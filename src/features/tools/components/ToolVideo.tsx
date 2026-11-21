@@ -30,13 +30,13 @@ export function ToolVideo({
 }) {
   const [playing, setPlaying] = useState(false);
   return (
-    // Same container and leading edge as the tool and the content below it; the video itself stays 3xl wide.
-    <section aria-labelledby="video-heading" className="mx-auto w-full max-w-[1720px] px-4 py-8 sm:px-6">
-      <div className="max-w-3xl">
-        <h2 id="video-heading" className="mb-4 text-headline-sm text-on-surface">
+    // Centred under the tool, up to 5xl wide (owner, 2026-11-21: "center and kinda bigger").
+    <section aria-labelledby="video-heading" className="mx-auto w-full max-w-[1720px] px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-5xl text-center">
+        <h2 id="video-heading" className="mb-5 text-headline-md text-on-surface">
           {heading}
         </h2>
-        <div className="relative aspect-video overflow-hidden rounded-xl bg-inverse-surface shadow-sm">
+        <div className="relative aspect-video overflow-hidden rounded-3xl border border-[var(--card-border)] bg-inverse-surface shadow-[var(--shadow-card)]">
           {playing ? (
             <iframe
               src={embedSrc(youtubeId)}
@@ -63,13 +63,13 @@ export function ToolVideo({
                 decoding="async"
                 className="size-full object-cover dark:brightness-75"
               />
-              <span className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-full bg-primary text-on-primary shadow-lg transition-transform group-hover:scale-105">
-                <SvgIcon d={ic_play_arrow} size={40} />
+              <span className="absolute inset-0 m-auto flex size-20 items-center justify-center rounded-full bg-primary text-on-primary shadow-lg transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
+                <SvgIcon d={ic_play_arrow} size={48} />
               </span>
             </button>
           )}
         </div>
-        <p className="mt-2 text-body-sm text-on-surface-variant">{note}</p>
+        <p className="mt-3 text-body-sm text-on-surface-variant">{note}</p>
       </div>
     </section>
   );

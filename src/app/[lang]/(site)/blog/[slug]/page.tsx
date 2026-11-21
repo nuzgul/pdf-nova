@@ -78,7 +78,7 @@ export default async function ArticlePage({ params }: PageProps<'/[lang]/blog/[s
           ),
         ]}
       />
-      <article className="mx-auto flex max-w-3xl flex-col gap-6">
+      <article className="surface-card mx-auto flex max-w-[54rem] flex-col gap-6 p-6 sm:p-10">
         <nav aria-label={m.blog.title} className="text-body-sm text-on-surface-variant">
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <li>

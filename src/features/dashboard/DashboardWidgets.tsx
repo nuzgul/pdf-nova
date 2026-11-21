@@ -10,16 +10,11 @@ import { plural } from '@/i18n/intl';
 import en from '@/i18n/messages/en/workspaces/dashboard';
 import { useWorkspaceMessages } from '@/i18n/workspace';
 import { useId, useRef, useState, type ReactNode } from 'react';
-import {
-  ic_arrow_forward,
-  ic_history,
-  ic_memory,
-  ic_settings,
-  ic_upload_file,
-} from '@/components/icons/paths';
+import { ic_arrow_forward, ic_history, ic_memory, ic_settings } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { siteConfig } from '@/config/site';
 import { compatibleTargets } from '@/features/files/OpenInMenu';
+import { UploadGlyph } from '@/features/tools/components/UploadGlyph';
 import type { OpenTarget } from '@/features/files/types';
 import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
 import { handOffFiles } from '@/lib/files/handoff';
@@ -91,13 +86,16 @@ export function DashboardDropzone({ targets, children }: { targets: OpenTarget[]
             setDragging(false);
             accept(e.dataTransfer.files);
           }}
+          data-drag={dragging}
+          data-ready={files.length > 0}
+          data-compact
           className={cn(
-            'mt-3 flex flex-col items-center justify-center rounded-xl bg-surface-container-low px-4 py-8 text-center transition-colors',
+            'upload-zone mt-3 flex flex-col items-center justify-center rounded-xl bg-surface-container-low px-4 py-8 text-center transition-colors',
             dragging && 'bg-primary-fixed ring-2 ring-primary',
           )}
         >
-          <span className="mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-container text-on-primary shadow-sm">
-            <SvgIcon d={ic_upload_file} size={28} />
+          <span className="mb-2">
+            <UploadGlyph size={76} />
           </span>
           {files.length === 0 ? (
             <>

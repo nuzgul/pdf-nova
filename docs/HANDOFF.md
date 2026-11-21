@@ -20,6 +20,126 @@ animation by design); workspace sidebar collapse still animates padding (B8).
 **When the owner says proceed:** show him the result (or deploy on his OK: merge `claude/expensive-mode-pass` into
 `claude/inspiring-galileo-9g9wm8`, `bash scripts/deploy.sh expensive-mode`), then the owner-list items he picks.
 
+## ▶ 2026-11-21: HOME AND SITE REDESIGN (ROUNDS 2, 3, 4) — LIVE (`f318d06`, tag `deploy-20261121-201538`)
+
+Owner: **"deploy"** (2026-11-21, after reviewing round 4 locally). The live branch had moved (`e31b25c` admin title
+fix, `b011e0e` docs): merged into `claude/home-premium-redesign-4645`, checked (typecheck, lint, build, e2e admin +
+smoke 24 passed), pushed as `claude/inspiring-galileo-9g9wm8` (`f318d06`), `bash scripts/deploy.sh site-restyle`.
+Rollback image `pdf-nova-app:before-site-restyle-20261121-201538`; code and database backups of the same name in
+`/root`. The three entries below describe the work; where they say "not pushed / not deployed", this entry replaces it.
+
+Checked on https://pdf-nova.com after the deploy (script, headless Chromium, no console error on any page):
+`/api/health` revision `f318d06`, conversion and ai true; `/tools`: tile "49 Tools · 49 available now", no "Soon"
+badge, the top search filters the cards ("esign" → 1), plan filter (Pro → 5 cards), rail opens on its own, expands
+to 248 px with the toggle, bar blurred; `/fr`: scan card links to `/fr/scan-to-pdf` and its demo played, tab counts
+8 / 7 / 20 / 10 / 5 / 3 / 6, no "not available" tag, prices $0 and $2.99; `/pdf-editor`: "Choose a PDF or image",
+a PNG opened as a one-page document; `/fr/merge-pdf`, `/fr/edit-pdf`, `/fr/dashboard`, `/fr/pricing`, `/fr/about`,
+`/ar/tools`, `/fr/tools` dark, `/fr` at 390 px: 200, no horizontal overflow. Not checked on live: Firefox, Safari,
+real phones, signed-in pages, the admin (untouched by this work).
+
+Notes for the next session: three stale files were on the server (`ic/dark_mode.ts`, `ic/light_mode.ts`,
+`AppNavLink.tsx`, all removed by this work); `deploy.sh` asks before deleting such files and cannot ask without a
+terminal, so they were listed with the same comparison (read-only), reviewed, removed, and the script was then run
+with `< /dev/null`. The main checkout `C:\claude\pdf-nova` is behind `origin` now: `git pull` there before new work.
+The worktree `.claude/worktrees/home-premium-redesign-4645` and its branch can be removed once nothing else is
+wanted from it (everything is on the live branch).
+
+## ▶ 2026-11-21: ROUND 4 — SCAN CARD, PRICING, EXPANDING SIDEBAR, EDITOR OPENS IMAGES — LIVE since deploy-20261121-201538
+
+Owner's seven points on the local build (six screenshots; full text in `docs/history/owner-requests.md`). Same
+branch and worktree (`claude/home-premium-redesign-4645`): committed there, **not pushed, not merged into the live
+branch, not deployed** (his standing "dont deply anything yet after u finish"). Notes: "Round 4" in
+`docs/ui-premium/site-v3/README.md`; pictures: `docs/ui-premium/round-4/`; system: `docs/DESIGN_SYSTEM.md`.
+
+- Home: second flagship card, mirrored, for Scan to PDF with a photo-to-scan demo on the red stage
+  (`ArchitecturalHome` `ScanPreview`, `catalog.css`, played by `CatalogFilter`); pricing cards and call to action
+  redesigned on the same stage (`features/home/PricingSnapshot.tsx`, `pricing.css`).
+- Editor (`pdf-editor`, `edit-pdf`): accepts JPG / PNG / WebP; a picture becomes a one-page PDF (A4 long side) and
+  opens like a PDF (`useWorkFiles` `imagesAsPdf`, `lib/files/image-as-pdf.ts`, `lib/pdf/image-page.ts`). Button:
+  "Choose a PDF or image". Verified by export (`tests/e2e/editor-image.spec.ts`: 1 page, 842 × 631 pt, image inside).
+- Sidebar: always shown; the toggle expands it (icons + titles) or collapses it; choice kept for the session and
+  applied before first paint; tool pages start narrow; on `/tools` it opens once on its own and closes, then the
+  toggle pulses (`SidebarControls`, `Rail`, `shell.css`). Toggle labels are now "Expand / Collapse sidebar".
+- Plan filter: sliding fill with press feedback (`components/ui/SegmentedPills.tsx`). Tool video centred, 1024 px.
+- Console error "Encountered a script tag" fixed with `components/InlineScript.tsx` (Next's own recipe).
+- "10 coming soon" is this PC only: no `.env` here, so no provider. Live has the Groq key and the converter and
+  reports 49 available (`/api/health`: conversion true, ai true). No code change; nothing was marked available.
+
+Checks on the final build: typecheck, lint, build, i18n:check, knip (same 2 older exports), unit 1760 passed,
+check:bundles ok (33 tool pages), smoke e2e 40 passed. Full e2e on the build before two dead CSS rules were
+removed: 257 passed / 26 skipped / 2 failed under load (`account.spec.ts:527`, `admin-row-actions.spec.ts:61`;
+both pass alone on a fresh `PORT`). `next dev`: no console error on six page loads. Rendered and looked at: the
+scan card (1440, 1024, 390, dark, Arabic, three frames of the demo), pricing and call to action (1440, dark, 390),
+rail narrow / opening on its own / expanded, plan filter, tool video, editor entry. Not checked: Firefox, Safari,
+real phones, screen readers, Lighthouse; an image opened in the editor on a real phone camera file (HEIC is not
+accepted there).
+
+Local preview: the app's preview tool reads the main checkout's `.claude/launch.json`, which has no 3210 entry;
+start it from this worktree with `node node_modules\next\dist\bin\next start -p 3210` after `npm run build`.
+
+**When the owner says "deploy" / "merge":** as below, then also check on https://pdf-nova.com: the tile on
+`/fr/tools` reads 49 available with no "coming soon", the scan card and pricing on `/fr`, an image opened in
+`/fr/edit-pdf`, the sidebar toggle, and the browser console on a page load.
+
+## ▶ 2026-11-21: ROUND 3 — WHOLE SITE IN THE ADMIN DASHBOARD'S STRUCTURE — LIVE since deploy-20261121-201538
+
+Owner, after comparing round 2 (five screenshots; full text in `docs/history/owner-requests.md`): the animated
+add-file icon on the whole site, tool counts on the category tabs, one search bar on the directory (the top one, in
+the lower one's style), "why only 39 tools", the admin dashboard's look (boxes that stand out, same background
+effect with the shapes kept, the admin's left menu and blurred fixed top menu) on the whole website. Then:
+**"dont deply anything yet after u finish"**. Same branch and worktree as round 2 (`claude/home-premium-redesign-4645`,
+live `b771498` merged in first): committed there, **not pushed, not merged into the live branch, not deployed**.
+Notes: `docs/ui-premium/site-v3/README.md`; pictures: `docs/ui-premium/site-v3/compare.html`; system:
+`docs/DESIGN_SYSTEM.md` "Shell and surfaces".
+
+- Shell (`src/styles/shell.css`, `components/layout/app/Rail.tsx`, `AppShell`, `SiteHeader`): tinted canvas with two
+  washes (grid and compass kept), white bordered cards (`.surface-card`, rounder radii, deeper `--shadow-card`),
+  dark floating icon rail with tooltips, floating frosted top bar the page scrolls behind. Red brand kept; the
+  admin keeps its lavender. The home page keeps its own paper background (promo video is rendered on it).
+- `AddFilesZone` (every tool) and the dashboard tile draw `UploadGlyph`. Home tabs carry count badges.
+- `/tools`: the directory's own search input is removed; the top field filters the cards (accents folded,
+  synonyms); tile "49 tools · 39 available now · 10 coming soon" with a ring (39 = `live` tools; the other 10 are
+  `needs-backend` and count only when their provider is configured: nothing was marked available); pill filters.
+- Tests changed with the behaviour: `site-shell.spec.ts` (new, 4), `home-design` (tabs now carry counts),
+  `overlay-back` (finder dialog = narrow screens), `editor-practical` (rail offsets), `document-session`.
+
+Checks on the final build: typecheck, lint, build, i18n:check, knip (same 2 older exports), unit 1757 passed,
+full e2e 252 passed / 26 skipped / 2 failed under load (`content.spec.ts:74`, `support.spec.ts:201`; both pass alone
+on a fresh `PORT`), check:bundles ok, CLS 0 on `/fr/tools` (CSS +17 KB, JS +11 KB uncompressed). 23 pages rendered
+and looked at (light, dark, 390 / 820 / 1280 / 1440, fr / de / ar). Not checked: Firefox, Safari, real phones,
+screen readers, Lighthouse. Build gotcha found: write `backdrop-filter` unprefixed only (see DESIGN_SYSTEM.md).
+
+**When the owner says "deploy" / "merge":** as below (merge live first if it moved, full e2e once, push,
+`bash scripts/deploy.sh site-restyle`), then check on https://pdf-nova.com: `/fr/tools` (search filters, tile),
+a tool page (glyph, rail toggle), `/fr/dashboard`, `/fr` (tab counts, phone width), dark theme, `/ar/tools`.
+
+## ▶ 2026-11-21: HOME REDESIGN ROUND 2 (header search, theme switch, drop card, catalog) — LIVE since deploy-20261121-201538
+
+Owner's master prompt + three screenshots, then: **"do not deploy keep local until i say otherwise, wanna compare
+before and after"**. Work is on branch `claude/home-premium-redesign-4645` in the worktree
+`.claude/worktrees/home-premium-redesign-4645` (live branch `422d75e` merged in): committed there, **not pushed, not merged
+into the live branch, not deployed**. Full notes, audit findings, measurements: `docs/ui-premium/home-v2/README.md`;
+pictures side by side: `docs/ui-premium/home-v2/compare.html`.
+- Header: inline tool search (results list, synonyms in six languages, accents ignored, `/` and Ctrl/⌘+K; phones
+  keep the finder dialog; folds into a button when the navigation leaves no room), sun/moon switch with a circular
+  theme change, "Dashboard" moved to the account menu, header row aligned with the page column.
+- Drop card: drawn PDF illustration with idle / hover / file-dragged / file-accepted states, dashed frame.
+- Catalog: tab rail with a sliding pill and no scrollbar or counts, category headings with one count from the
+  registry, compact fully-clickable cards, flagship card with a schematic of the editor, entrance animation.
+- The reference Reel was behind Facebook's login wall: only its caption was read (said so in the notes).
+Tests on the final code: typecheck, lint, build, i18n:check, unit (new `tool-search` + `search-synonyms` tests;
+the full run had 4–5 load timeouts in unrelated files that pass alone), e2e `home-design` (3 new tests), `theme`,
+`i18n`, `seo`, `preferences`, `document-session`, `workspace`, `account`, `responsive.mobile`, check:bundles.
+Independent Opus audit: pass with fixes, fixes applied. Not run: the full e2e suite, Firefox / Safari, real phones.
+After merging live `422d75e`: build ok; e2e on the merged build 61 passed; `account.spec` failed 3 tests on a
+temporary auth database reused by four runs and passed 17/17 alone on a fresh one (`PORT=3102`): when a run of
+that file fails on `toHaveURL`, use a new `PORT` before suspecting the code.
+**When the owner says "deploy" / "merge":** merge `claude/home-premium-redesign-4645` into
+`claude/inspiring-galileo-9g9wm8` (merge the live branch into it first if live has moved), run the full e2e once,
+push, `bash scripts/deploy.sh home-redesign`, then check the six home pages, the search and the theme switch on
+https://pdf-nova.com. **If he asks for changes first:** edit in that worktree (`npm run build`, then
+`npx next start -p 3210`; launch configs `pdf-nova-dev-3210` / `pdf-nova-start-3210`).
+
 ## ▶ 2026-11-21: PDF ENGINE WARM-UP — LIVE (`6e9ed83`, tag `deploy-20261121-101939`)
 
 Owner asked why "Analysing…" takes long and said "Yes, do it" to loading the PDF engines when a visitor reaches for a

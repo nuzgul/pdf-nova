@@ -295,7 +295,6 @@ test('dirty close can be cancelled; confirmed close removes originals and saved 
 test('browser Back protects dirty work, and expired recovery is removed on reload', async ({ page }) => {
   await page.goto('/tools');
   const sidebar = page.getByRole('complementary', { name: 'Workspace', exact: true });
-  await sidebar.getByText('Core tools', { exact: true }).click();
   await sidebar.getByRole('link', { name: 'PDF Editor', exact: true }).click();
   await page
     .getByRole('region', { name: 'PDF Editor tool' })

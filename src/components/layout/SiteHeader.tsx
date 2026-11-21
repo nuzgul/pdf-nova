@@ -10,15 +10,17 @@ import { AccountMenu } from './AccountMenu';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileNavDrawer } from './MobileNavDrawer';
 import { ToolFinder } from './app/ToolFinder';
+import { ToolSearchField } from './ToolSearchField';
 
 /** Marketing header — Stitch "Modern Responsive Web Homepage". */
-export async function SiteHeader({ showSearch = false }: { showSearch?: boolean }) {
+export async function SiteHeader() {
   const { m } = await getT();
   const items = m.nav.items;
   return (
-    <header className="fixed top-0 z-50 w-full border-b border-hairline bg-surface/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
-        <div className="flex items-center gap-6">
+    // Floats over the page: the content scrolls behind its blurred glass (styles/shell.css).
+    <header className="app-topbar site-topbar">
+      <div className="flex h-full w-full items-center justify-between gap-4">
+        <div className="flex shrink-0 items-center gap-6">
           <Link
             href="/"
             prefetch="intent"
@@ -40,16 +42,13 @@ export async function SiteHeader({ showSearch = false }: { showSearch?: boolean 
             ))}
           </nav>
         </div>
-        <div className="flex items-center gap-3">
-          {showSearch && <ToolFinder compact placeholder={m.nav.app.searchPlaceholder} />}
+        {/* The search field takes the room the links leave (up to 17rem); phones get the round search button
+            and the finder dialog. The dashboard lives in the account menu and the menu drawer. */}
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:gap-3">
+          <ToolSearchField className="hidden max-w-68 min-w-10 flex-1 md:block" />
+          <ToolFinder className="md:hidden" />
           <LanguageSwitcher className="hidden sm:block" />
           <ThemeToggle />
-          <Link
-            href="/dashboard"
-            className="hidden items-center px-3 py-1.5 text-label-md whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface lg:inline-flex"
-          >
-            {items.dashboard}
-          </Link>
           <Link
             href="/pricing"
             className={buttonClasses({

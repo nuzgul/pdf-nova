@@ -137,6 +137,8 @@ const workspace: DeepPartial<Messages['client']['workspace']> = {
   files: {
     // Only PDF files can be added here.
     onlyPdf: 'يمكن إضافة ملفات PDF فقط هنا.',
+    onlyPdfOrImage: 'يمكن إضافة ملفات PDF والصور (JPG وPNG وWebP) فقط هنا.',
+    imageUnreadable: 'تعذرت قراءة هذه الصورة. جرّب ملف JPG أو PNG.',
     // Only JPG, PNG, WebP, GIF and BMP images can be added here.
     onlyImages: 'يمكن إضافة صور JPG وPNG وWebP وGIF وBMP فقط هنا.',
     // Files over {max} MB can't be processed in the browser.

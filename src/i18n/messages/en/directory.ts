@@ -14,8 +14,8 @@ const directory = {
   intro:
     'Browse available tools and planned additions for organizing, editing, converting, securing and signing PDFs. Each card shows its availability and processing method.',
   /** Stat card. {count} = number. */
-  availableCount: '{count} Available',
-  freeCount: '{count} free to use',
+  availableCount: '{count} available now',
+  soonCount: '{count} coming soon',
   /** Category rail. */
   categoriesLabel: 'Tool categories',
   catalogIndex: 'Catalog index',

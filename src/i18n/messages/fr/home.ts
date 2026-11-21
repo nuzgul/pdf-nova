@@ -21,7 +21,6 @@ const home: DeepPartial<Messages['home']> = {
   marquee: 'Les {count} outils',
   pauseMotion: 'Mettre l’animation en pause',
   catalog: {
-    eyebrow: 'Atelier documentaire // outils PDF',
     title: 'Catalogue d’instruments de précision',
     intro:
       'Des outils ciblés pour le travail documentaire de tous les jours. Choisissez un instrument et lancez-vous.',
@@ -35,8 +34,10 @@ const home: DeepPartial<Messages['home']> = {
       sign: { label: 'Signature et formulaires', title: 'Signatures et formulaires interactifs' },
       ai: { label: 'Analyse', title: 'Comparaison et analyse de documents' },
     },
-    groupHeading: '■ Catégorie {number} : {title}',
-    groupMeta: '{count} instruments // série {suite}',
+    groupCount: '{count} outils',
+    viewAll: 'Voir les {count} outils',
+    scrollPrev: 'Catégories précédentes',
+    scrollNext: 'Catégories suivantes',
     flagshipEyebrow: 'Instrument phare',
     flagshipTitle: '{tool} et annotation de documents',
     flagshipBody:
@@ -46,7 +47,12 @@ const home: DeepPartial<Messages['home']> = {
     notAvailable: 'Pas encore disponible',
     openTool: 'Ouvrir l’outil {tool}',
     launchEditor: 'Lancer l’éditeur',
-    explore: 'Découvrir',
+    scanEyebrow: 'Scanner dans le navigateur',
+    scanTitle: 'Une photo de téléphone devient un PDF scanné',
+    scanBody:
+      'Photographiez une page : PDF NOVA repère ses bords, la redresse et corrige les ombres et la lumière jaune, comme un scanner à plat.',
+    scanDetail: 'Recadrage et perspective corrigés automatiquement',
+    scanCta: 'Numériser un document',
     allTools: 'Découvrir les {count} outils de l’annuaire',
   },
   security: {

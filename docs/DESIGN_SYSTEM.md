@@ -32,6 +32,23 @@ choice yet (AccountMenu). Tests: `tests/e2e/theme.spec.ts`, `tests/e2e/preferenc
 Prettier sorts classes with `prettier-plugin-tailwindcss`, using `globals.css` as the theme (`.prettierrc.json`), so
 token classes are ordered canonically. `cn()` is a plain joiner (no tailwind-merge), so avoid conflicting classes.
 
+**Motion (home redesign, 2026-11-21):** `--ease-standard` for state changes, `--ease-emphasized` (fast start, long
+landing, no overshoot) for things that arrive: cards, popovers (`animate-pop-in`), the tab pill, the theme switch.
+Only `transform` and `opacity` move; hover effects sit behind `@media (hover: hover) and (pointer: fine)`; nothing
+loops without the visitor's action; the reduced-motion rule in `globals.css` stills everything. The theme change is
+a circle opening from the switch (View Transitions API, `data-theme-switch` on `<html>`), a 280 ms colour fade
+where the API is missing, instant with reduced motion.
+
+**Shared chrome treatments (`src/styles/chrome.css`):** the header search field and its results panel
+(`.tool-search*`; it folds into a round button when its slot is under 150 px, by container query), the sun/moon
+switch (`.theme-toggle*`), the drop card's frame and illustration (`.upload-zone`, `.ug-*`; states from
+`data-drag` / `data-ready`).
+
+**Home catalog (`features/home/architectural/catalog.css`):** one accent per category, all in the red family
+(`--cat-edit`, `-convert`, `-organize`, `-security`, `-sign`, `-ai`, light and dark values), exposed as `--cat` on
+`[data-catalog-group]`: it tints the icon tile, the category number and the hover light, nothing else. Cards keep
+the owner-approved border (`outline-variant`) and `--shadow-card`; radius 14 px (flagship 18 px, chips full).
+
 ## Icons
 
 - Material Symbols (outlined, 400) as **inline SVG paths**. `scripts/generate-icons.mjs` runs before
@@ -44,19 +61,67 @@ token classes are ordered canonically. `cn()` is a plain joiner (no tailwind-mer
 
 ## Components
 
-| Component                                                        | Where                                | Notes                                                                                               |
-| ---------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `Button` / `buttonClasses`                                       | `components/ui/Button.tsx`           | Variants `primary`, `solid`, `tonal`, `neutral`, `ghost`, `inverse`, `danger`; sizes `sm`/`md`/`lg` |
-| `Badge`, `Eyebrow`                                               | `components/ui/Badge.tsx`            | Free/Pro badges come from `EntitlementService`                                                      |
-| `SiteHeader`, `SiteFooter`, `MobileNavDrawer`                    | `components/layout/`                 | Drawer uses native `<dialog>`                                                                       |
-| `AppShell`, `AppNavLink`, `ToolFinder` (⌘K)                      | `components/layout/app/`             | 256 px sidebar, honest "Local mode" pill                                                            |
-| `ToolCard`, `ToolHero`, `ToolSeoContent`, `UnavailableWorkspace` | `features/tools/components/`         |                                                                                                     |
-| `StudioPanel`, `SectionLabel`, `CountChip`                       | `features/workspace/StudioPanel.tsx` | The Stitch "studio" card                                                                            |
-| `AddFilesZone` (compact / hero)                                  | `features/workspace/`                | Real `<input type=file>` behind a label; picks up pre-hydration selections                          |
-| `PageGrid`, `PageThumbnail`                                      | `features/workspace/`                | Lazy pdf.js thumbnails (IntersectionObserver)                                                       |
-| `StampPreview`                                                   | `features/workspace/`                | Live overlay preview on a real page render (`onDark` for dark backdrops)                            |
-| `ProcessingNotice`, `ErrorNotice`, `ResultCard`                  | `features/workspace/Feedback.tsx`    | `onDevice` / `checksumNote` props keep local vs cloud wording truthful                              |
-| `CheckboxSetting`, `SelectSetting`, `TextSetting`, `Segmented`   | `features/workspace/Settings.tsx`    |                                                                                                     |
+| Component                                                        | Where                                | Notes                                                                                                   |
+| ---------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `Button` / `buttonClasses`                                       | `components/ui/Button.tsx`           | Variants `primary`, `solid`, `tonal`, `neutral`, `ghost`, `inverse`, `danger`; sizes `sm`/`md`/`lg`     |
+| `Badge`, `Eyebrow`                                               | `components/ui/Badge.tsx`            | Free/Pro badges come from `EntitlementService`                                                          |
+| `SiteHeader`, `SiteFooter`, `MobileNavDrawer`                    | `components/layout/`                 | Drawer uses native `<dialog>`                                                                           |
+| `ToolSearchField` (`/`, ⌘K)                                      | `components/layout/`                 | Header combobox; ranking in `features/tools/tool-search.ts`, rows in `app/tool-finder-shared.tsx`       |
+| `AppShell`, `Rail` / `RailLink`, `SidebarControls`, `ToolFinder` | `components/layout/app/`             | Dark icon rail (tooltips, named for screen readers), floating blurred top bar, honest "Local mode" pill |
+| `ThemeToggle`                                                    | `components/ui/`                     | Sun/moon morph, circular theme change                                                                   |
+| `QuickStartDropzone`, `UploadGlyph`                              | `features/tools/components/`         | Drop card; illustration states follow the real drag and selection                                       |
+| `CatalogFilter`                                                  | `features/home/architectural/`       | Home category tabs (tablist, sliding pill, arrows), entrance of the cards                               |
+| `ToolCard`, `ToolHero`, `ToolSeoContent`, `UnavailableWorkspace` | `features/tools/components/`         |                                                                                                         |
+| `StudioPanel`, `SectionLabel`, `CountChip`                       | `features/workspace/StudioPanel.tsx` | The Stitch "studio" card                                                                                |
+| `AddFilesZone` (compact / hero)                                  | `features/workspace/`                | Real `<input type=file>` behind a label; picks up pre-hydration selections                              |
+| `PageGrid`, `PageThumbnail`                                      | `features/workspace/`                | Lazy pdf.js thumbnails (IntersectionObserver)                                                           |
+| `StampPreview`                                                   | `features/workspace/`                | Live overlay preview on a real page render (`onDark` for dark backdrops)                                |
+| `ProcessingNotice`, `ErrorNotice`, `ResultCard`                  | `features/workspace/Feedback.tsx`    | `onDevice` / `checksumNote` props keep local vs cloud wording truthful                                  |
+| `CheckboxSetting`, `SelectSetting`, `TextSetting`, `Segmented`   | `features/workspace/Settings.tsx`    |                                                                                                         |
+
+## Shell and surfaces (`src/styles/shell.css`, 2026-11-21)
+
+Every page outside the home page shares one look, taken from the admin dashboard's structure and kept in the
+brand's colours (the admin keeps its own lavender palette in `features/admin/admin.css`):
+
+- **Canvas** `.app-canvas`: `--color-canvas` (deeper than `surface`, so white cards stand out), the 64 px drafting
+  grid, and two fixed washes (`--wash-1` rose, `--wash-2` sand). The compass (`Geometry`) stays. The home page
+  keeps its own paper background: its promo video is rendered on that colour.
+- **Card** `.surface-card`: white, 22 px radius, `--card-border`, `--shadow-card`. Use it for new blocks. Existing
+  white panels (`bg-surface-container-lowest` + `shadow-sm`) get the same border from one rule; a `.surface-card`
+  inside a white panel turns into a tinted area (no box in a box). `rounded-2xl` is 16 px and `rounded-3xl` 22 px.
+- **Top bar** `.app-topbar` (`AppShell`, `SiteHeader`): fixed, translucent (`--bar-bg`), blurred; a floating pill
+  from 1024 px, a flush bar below. Its zone stays 64 px, so `pt-16` / `top-16` offsets are unchanged. Write
+  `backdrop-filter` unprefixed only (the build drops it when the `-webkit-` form is written by hand).
+- **Rail** `.app-rail` (`Rail`, `RailLink`, `SidebarControls`): dark floating rail, always on screen from 1024 px.
+  Narrow (76 px): 44 px round icon links, the current page as a white disc with a vermilion dot, one shared tooltip
+  (`data-rail-tip`). Expanded (248 px, the toggle next to the logo): each icon with its title; the titles are
+  always in the page (clipped while narrow), so they are the links' names. The choice lasts for the session
+  (`pdfnow-sidebar`) on ordinary pages and is applied before the first paint (`<html data-sidebar>`, set by the
+  root layout's inline script); a tool page starts narrow and a toggle there is for that page. On `/tools` the
+  rail opens once on its own, over the page, and closes (`data-sidebar-peek`), then the toggle pulses twice, until
+  the visitor has used the toggle; not with reduced motion. Phones and tablets use the drawer.
+- **Segmented control** `SegmentedPills` (`components/ui/`, `.seg`, `.seg-thumb`, `.seg-btn`, `.seg-count`): one
+  fill slides to the chosen segment and settles with a slight spring; the pressed segment sinks (scale 0.94, 90 ms)
+  and comes back with one small overshoot. Counts are optional. Used by the tools directory.
+- **Stat ring** `.stat-tile`, `.stat-ring`: a share drawn as a ring that sweeps in once (directory: tools available
+  now out of all tools).
+- **Page entry** `.rise-in`: the blocks of a page rise in once, 50 ms apart (transform and opacity).
+- **Search field** `.tool-search-field` is filled, without an outline; in the workspace it takes `toolCount` and
+  shows the directory placeholder, and on `/tools` it filters the directory cards (`features/tools/directory-query.ts`).
+- **Stage** (deep red running to obsidian, dot grid; same colours in both themes): the picture side of the home
+  catalog's two flagship cards (`.nh-stage`), the Pro header and the closing call to action of the home pricing
+  (`--pr-stage`, `features/home/pricing.css`). It is the site's one "loud" surface: do not use flat
+  `primary-container` slabs for large areas.
+- **Flagship cards** (home catalog): Edit PDF (words, then picture) and Scan to PDF (`.nh-flagship-scan`, mirrored:
+  picture, then words). The scan picture is a schematic photo-to-scan demo, played once when the card is in view
+  and when the pointer enters it (`data-play`, CatalogFilter), about 3 s, transform and opacity only.
+- **Press feedback** on primary actions: down fast (90 ms, scale 0.97 / 0.94), back with one small overshoot
+  (`cubic-bezier(0.3, 1.5, 0.5, 1)`, about 320 ms).
+- **Inline scripts** go through `components/InlineScript` (typed as plain text when React creates the tag on the
+  client), never a raw `<script dangerouslySetInnerHTML>`: that one logs a console error in development.
+- **Counts on tabs** `.nh-tab-count` (home catalog): the number of tools the tab shows; the tab's name stays plain
+  and the count is its `title`.
 
 ## Studio layout pattern
 

@@ -105,7 +105,11 @@ export async function LegalDocument({
           locale,
         )}
       />
-      <article lang={locale} dir={localeDir(locale)} className="mx-auto flex max-w-3xl flex-col gap-8">
+      <article
+        lang={locale}
+        dir={localeDir(locale)}
+        className="surface-card mx-auto flex max-w-[54rem] flex-col gap-8 p-6 sm:p-10"
+      >
         <header className="flex flex-col gap-3">
           <Eyebrow tone="tertiary">
             {eyebrowIcon} {eyebrow}
@@ -132,7 +136,7 @@ export async function LegalDocument({
           </div>
         </header>
         {!info && (
-          <nav aria-label={t.contents} className="rounded-2xl bg-surface-container-lowest p-6 shadow-sm">
+          <nav aria-label={t.contents} className="rounded-2xl bg-surface-container-low p-6">
             <h2 className="mb-2 text-section-header tracking-wider text-on-surface-variant uppercase">
               {t.contents}
             </h2>

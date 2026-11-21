@@ -9,6 +9,7 @@ import { I18nProvider } from '@/i18n/client';
 import { getMessages } from '@/i18n/server';
 import '../globals.css';
 import { DocumentSessionGuard } from '@/components/DocumentSessionGuard';
+import { InlineScript } from '@/components/InlineScript';
 import { PreviewBar } from '@/features/content/PreviewBar';
 import { PageViewBeacon } from '@/features/analytics/beacon';
 import { ThemeSync } from '@/components/ui/ThemeToggle';
@@ -81,8 +82,10 @@ export const viewport: Viewport = {
 /**
  * Runs before first paint: the saved theme (ThemeToggle, key THEME_STORAGE_KEY), else the system setting.
  * Until the visitor picks a theme it also follows live system changes (e.g. the OS switching to dark at night).
+ * Second part: a workspace rail the visitor expanded this session (SidebarControls, key `pdfnow-sidebar`) is
+ * expanded from the first paint (`<html data-sidebar>`, styles/shell.css), not after hydration.
  */
-const THEME_SCRIPT = `try{var q=matchMedia('(prefers-color-scheme: dark)'),s=function(){var t=null;try{t=localStorage.getItem('pdfnova-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=q.matches?'dark':'light';document.documentElement.dataset.theme=t};s();q.addEventListener('change',s)}catch(e){}`;
+const THEME_SCRIPT = `try{var q=matchMedia('(prefers-color-scheme: dark)'),s=function(){var t=null;try{t=localStorage.getItem('pdfnova-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=q.matches?'dark':'light';document.documentElement.dataset.theme=t};s();q.addEventListener('change',s)}catch(e){}try{if(sessionStorage.getItem('pdfnow-sidebar')==='expanded')document.documentElement.dataset.sidebar='expanded'}catch(e){}`;
 
 export default async function RootLayout({ children, params }: LayoutProps<'/[lang]'>) {
   const { lang } = await params;
@@ -96,7 +99,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <InlineScript html={THEME_SCRIPT} />
       </head>
       <body className="min-h-screen antialiased">
         <a

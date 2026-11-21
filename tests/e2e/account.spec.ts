@@ -86,7 +86,8 @@ test('the header menu offers sign in, create account and guest use while signed 
   await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   const items = page.getByRole('menu', { name: 'Account' }).getByRole('menuitem');
-  await expect(items).toHaveText(['Sign in', 'Create account', 'Continue as guest']);
+  // The dashboard (workspace home) works without an account: it moved here from the public header.
+  await expect(items).toHaveText(['Sign in', 'Create account', 'Dashboard', 'Continue as guest']);
 
   // Escape closes the menu and returns focus to the button.
   await page.keyboard.press('Escape');
@@ -170,7 +171,12 @@ test('sign up, view the account, sign out, sign in, rename, delete — then the 
   const menu = page.getByRole('menu', { name: 'Account' });
   await expect(menu).toContainText('Ada Lovelace');
   await expect(menu).toContainText(email);
-  await expect(menu.getByRole('menuitem')).toHaveText(['Account', 'Billing & subscription', 'Sign out']);
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Dashboard',
+    'Account',
+    'Billing & subscription',
+    'Sign out',
+  ]);
 
   // Sign out, then the account page asks for a sign-in again.
   await menu.getByRole('menuitem', { name: 'Sign out' }).click();

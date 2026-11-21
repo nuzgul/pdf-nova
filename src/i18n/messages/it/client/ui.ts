@@ -11,6 +11,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     // Account
     menu: 'Account',
     // Account
+    dashboard: 'Dashboard',
     account: 'Account',
     // Billing & subscription
     billing: 'Fatturazione e abbonamento',
@@ -45,6 +46,15 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     loading: 'Caricamento…',
     // No tools match “{query}”.
     noMatch: 'Nessuno strumento corrisponde a “{query}”.',
+    fieldPlaceholder: 'Cerca uno strumento PDF…',
+    clear: 'Cancella ricerca',
+    suggested: 'Strumenti più usati',
+    browseAll: 'Sfoglia tutti i {count} strumenti',
+    hintNavigate: 'navigare',
+    hintOpen: 'aprire',
+    hintClose: 'chiudere',
+    hintEscape: 'esc',
+    notAvailable: 'Non ancora disponibile',
   },
   quickOpen: {
     // New / Upload
@@ -56,9 +66,9 @@ const ui: DeepPartial<Messages['client']['ui']> = {
   },
   sidebar: {
     // Show sidebar
-    show: 'Mostra la barra laterale',
+    show: 'Espandi la barra laterale',
     // Hide sidebar
-    hide: 'Nascondi la barra laterale',
+    hide: 'Comprimi la barra laterale',
   },
   theme: {
     // Switch light or dark theme
@@ -99,6 +109,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     chooseLocalFile: 'Scegli un file locale',
     // Choose a PDF
     choosePdf: 'Scegli un PDF',
+    choosePdfOrImage: 'Scegli un PDF o un’immagine',
     // Explore all {count} tools
     exploreAll: 'Esplora tutti i {count} strumenti',
     // or drop files here (max {max} MB)
@@ -128,11 +139,11 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     // Filter by plan
     filterLabel: 'Filtra per piano',
     // All ({count})
-    filterAll: 'Tutti ({count})',
+    filterAll: 'Tutti',
     // Free ({count})
-    filterFree: 'Gratuiti ({count})',
+    filterFree: 'Gratuiti',
     // Pro Features ({count})
-    filterPro: 'Funzioni Pro ({count})',
+    filterPro: 'Funzioni Pro',
     // Layout
     layoutLabel: 'Layout',
     // Grid view

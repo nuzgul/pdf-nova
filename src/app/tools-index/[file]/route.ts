@@ -1,5 +1,7 @@
 import { ICON_PATHS } from '@/components/icons/icon-map';
 import { toolTier } from '@/features/tools/registry';
+import { SEARCH_SYNONYMS } from '@/features/tools/search-synonyms';
+import { normalizeSearch } from '@/features/tools/tool-search';
 import type { ProcessingMode } from '@/features/tools/types';
 import { LOCALES, isLocale } from '@/i18n/config';
 import { getLocalizedTools } from '@/i18n/dictionaries';
@@ -22,7 +24,10 @@ export interface ToolIndexEntry {
   available: boolean;
   /** Material Symbols path data for the tool icon. */
   icon: string;
-  /** Lower-case search text (the page's language plus English, so English searches still work). */
+  /**
+   * Folded search text (`normalizeSearch`): the page's language plus English, so English searches still work,
+   * and the search-only synonyms of the tool.
+   */
   terms: string;
 }
 
@@ -47,11 +52,20 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
       processing: t.processing,
       available: isToolAvailable(t),
       icon: ICON_PATHS[t.icon],
-      terms: [
-        ...new Set([t.name, t.summary, t.seo.h1, en.name, en.summary, en.seo.h1, t.slug.replace(/-/g, ' ')]),
-      ]
-        .join(' ')
-        .toLowerCase(),
+      terms: normalizeSearch(
+        [
+          ...new Set([
+            t.name,
+            t.summary,
+            t.seo.h1,
+            en.name,
+            en.summary,
+            en.seo.h1,
+            t.slug.replace(/-/g, ' '),
+          ]),
+          SEARCH_SYNONYMS[t.slug] ?? '',
+        ].join(' '),
+      ),
     };
   });
   return Response.json(entries, {
