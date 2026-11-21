@@ -121,16 +121,6 @@
     aspect-ratio: 9 / 16;
   }
 }
-.nh-restored-header header {
-  background-color: color-mix(in srgb, var(--color-surface) 93%, transparent);
-}
-/* The header's row uses the page's own column (`.nh-container`), so the logo and the account button line up
-   with the edges of the content below. */
-.nh-restored-header header > div {
-  width: min(1280px, calc(100% - 80px));
-  max-width: none;
-  padding-inline: 0;
-}
 .nh-container {
   width: min(1280px, calc(100% - 80px));
   margin-inline: auto;
@@ -408,8 +398,7 @@
 }
 
 @media (max-width: 800px) {
-  .nh-container,
-  .nh-restored-header header > div {
+  .nh-container {
     width: calc(100% - 40px);
   }
 
@@ -431,8 +420,7 @@
   }
 }
 @media (max-width: 480px) {
-  .nh-container,
-  .nh-restored-header header > div {
+  .nh-container {
     width: calc(100% - 32px);
   }
   .nova-home h1 {

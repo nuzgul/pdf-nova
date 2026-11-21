@@ -124,7 +124,7 @@ export async function ArchitecturalHome() {
     <>
       <div className="nova-home">
         <div className="nh-restored-header">
-          <SiteHeader showSearch />
+          <SiteHeader />
         </div>
         <main id="main" className="nh-restored-main">
           <div className="nh-restored-hero">
@@ -144,7 +144,16 @@ export async function ArchitecturalHome() {
                   scrollPrev: h.catalog.scrollPrev,
                   scrollNext: h.catalog.scrollNext,
                 }}
-                filters={groups.map((g) => ({ id: g.id, label: h.catalog.groups[g.id].label }))}
+                popular={{
+                  count: featured.size,
+                  countLabel: fmt(h.catalog.groupCount, { count: featured.size }),
+                }}
+                filters={groups.map((g) => ({
+                  id: g.id,
+                  label: h.catalog.groups[g.id].label,
+                  count: g.slugs.length,
+                  countLabel: fmt(h.catalog.groupCount, { count: g.slugs.length }),
+                }))}
               >
                 {groups.map((g, i) => (
                   <section

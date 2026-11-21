@@ -123,6 +123,34 @@
 .nova-home .nh-tabs-track [role='tab'][aria-selected='true'] {
   color: #ffffff;
 }
+/* Tool count of a tab, worn like a notification number. */
+.nova-home .nh-tabs-track [role='tab'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 16px 9px;
+}
+.nh-tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-on-surface) 9%, transparent);
+  color: var(--color-on-surface);
+  font: 600 11px/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 320ms var(--ease-emphasized);
+}
+[role='tab'][aria-selected='true'] .nh-tab-count {
+  background-color: #ffffff;
+  color: #a3000a;
+  transform: scale(1.06);
+}
 /* Until the tabs are measured in the browser the selected tab carries the fill itself. */
 .nh-tabs-track:not([data-ready]) [role='tab'][aria-selected='true'] {
   background-color: var(--color-primary-container);

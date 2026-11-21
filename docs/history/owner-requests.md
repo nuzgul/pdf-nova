@@ -2653,3 +2653,21 @@ Branch `claude/pdf-engine-warmup`. State: top of docs/HANDOFF.md; details: docs/
 Then "Do it" (deploy) → live deploy-20261121-120012.
 
 Branch `claude/inspiring-galileo-9g9wm8`, commit `ecdbe2e`. State: top of docs/HANDOFF.md.
+
+## 2026-11-21 — The redesign on the whole website, in the admin dashboard's style
+
+> (After comparing the local home redesign, with five screenshots:) "replace in whole website not just the home
+> page the add file icon animated
+> * add numbers of tools in evry outil cat like notification number or something , seond screenshot
+> * third screenshot , keep only the top search bar with style of bottom search bar also ith its place holder
+> * forth screenshot , why says only 39 outils , fix it and change the icon next to it to something modern and
+>   animated , aslo style the bar menu under it
+> * adapt to dashboard admin style , i feel like shown in fifth screenshot , the box are more shown and change to
+>   same background effect but keep the shapes also change to admin card , box style , combination of background
+>   color and box make it more show and seen , and also left menu make it same as the admin dashboard , also
+>   chaneg to the menu of admin dahsboard , with blured background and fixed and also page can scrol behnd it
+> * i feel the work done only one the home page of UI/UX design not adtepted to the whole website , fix it"
+> then, while the work was running: "dont deply anything yet after u finish"
+
+Done locally on branch `claude/home-premium-redesign-4645`, not deployed. Notes: docs/ui-premium/site-v3/README.md;
+state and what to do on "deploy": top of docs/HANDOFF.md.

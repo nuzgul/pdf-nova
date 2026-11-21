@@ -138,11 +138,11 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     // Filter by plan
     filterLabel: 'Nach Tarif filtern',
     // All ({count})
-    filterAll: 'Alle ({count})',
+    filterAll: 'Alle',
     // Free ({count})
-    filterFree: 'Kostenlos ({count})',
+    filterFree: 'Kostenlos',
     // Pro Features ({count})
-    filterPro: 'Pro-Funktionen ({count})',
+    filterPro: 'Pro-Funktionen',
     // Layout
     layoutLabel: 'Layout',
     // Grid view

@@ -12,8 +12,8 @@ const directory: DeepPartial<Messages['directory']> = {
   h1: 'Annuaire des outils PDF',
   intro:
     'Parcourez les outils disponibles et ceux à venir pour organiser, modifier, convertir, sécuriser et signer vos PDF. Chaque carte indique sa disponibilité et son mode de traitement.',
-  availableCount: '{count} disponibles',
-  freeCount: '{count} gratuits',
+  availableCount: '{count} disponibles maintenant',
+  soonCount: '{count} bientôt disponibles',
   categoriesLabel: 'Catégories d’outils',
   catalogIndex: 'Index du catalogue',
   allTools: 'Tous les outils',

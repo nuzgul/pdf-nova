@@ -45,7 +45,6 @@ export default async function ToolsPage() {
   const [tools, english] = await Promise.all([getLocalizedTools(locale), getLocalizedTools('en')]);
   const free = TOOLS.filter((t) => toolTier(t) === 'free').length;
   const available = TOOLS.filter(isToolAvailable);
-  const availableFree = available.filter((t) => toolTier(t) === 'free').length;
   const local = available.filter((t) => t.processing === 'local').length;
 
   return (
@@ -59,9 +58,9 @@ export default async function ToolsPage() {
           locale,
         )}
       />
-      <div id="tool-directory" data-view="grid" className="flex w-full flex-col">
+      <div id="tool-directory" data-view="grid" className="rise-in flex w-full flex-col">
         {/* Header card */}
-        <div className="relative mt-6 mb-6 w-full overflow-hidden rounded-2xl bg-surface-container-lowest p-6 shadow-sm">
+        <div className="surface-card relative mt-6 mb-6 w-full overflow-hidden p-6">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -end-20 -top-20 h-96 w-96 rounded-full bg-gradient-to-br from-primary/10 via-secondary-container/5 to-transparent blur-3xl"
@@ -87,17 +86,38 @@ export default async function ToolsPage() {
               <h1 className="text-headline-lg tracking-tight text-on-surface">{d.h1}</h1>
               <p className="text-body-md text-on-surface-variant">{d.intro}</p>
             </div>
-            <div className="flex shrink-0 items-center gap-3 rounded-xl bg-surface-container-low p-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-container/10 text-primary">
-                <Icon name="speed" size={28} />
+            {/* Every tool of the registry, and how many of them work in this deployment right now: the ring
+                fills to that share (the others need a server or an AI provider that is not set up). */}
+            <div className="stat-tile">
+              <span className="stat-ring">
+                <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false">
+                  <circle className="stat-ring-track" cx="28" cy="28" r="23" pathLength="100" />
+                  <circle
+                    className="stat-ring-arc"
+                    cx="28"
+                    cy="28"
+                    r="23"
+                    pathLength="100"
+                    strokeDasharray={`${Math.round((available.length / TOOLS.length) * 100)} 100`}
+                  />
+                </svg>
+                <Icon name="bolt" size={22} className="stat-ring-icon" />
               </span>
               <span className="flex flex-col">
-                <span className="text-headline-sm text-on-surface">
-                  {fmt(d.availableCount, { count: available.length })}
+                <span className="text-headline-md text-on-surface tabular-nums">
+                  {fmt(d.categoryCount, { count: TOOLS.length })}
                 </span>
-                <span className="flex items-center gap-1 text-label-sm text-on-surface-variant">
-                  <Icon name="lock" size={14} className="text-tertiary" />
-                  {fmt(d.freeCount, { count: availableFree })}
+                <span className="flex flex-wrap items-center gap-x-2 text-label-md text-on-surface-variant">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="stat-dot" aria-hidden="true" />
+                    {fmt(d.availableCount, { count: available.length })}
+                  </span>
+                  {available.length < TOOLS.length && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="stat-dot stat-dot-soon" aria-hidden="true" />
+                      {fmt(d.soonCount, { count: TOOLS.length - available.length })}
+                    </span>
+                  )}
                 </span>
               </span>
             </div>
@@ -201,6 +221,7 @@ export default async function ToolsPage() {
                           className="flex"
                           data-tool-item
                           data-tier={toolTier(tool)}
+                          data-slug={tool.slug}
                           data-search={searchText(tool, english.require(tool.slug))}
                         >
                           <ToolCard tool={tool} available={isToolAvailable(tool)} className="w-full" />

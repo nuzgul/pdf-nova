@@ -1,5 +1,37 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-21: ROUND 3 — WHOLE SITE IN THE ADMIN DASHBOARD'S STRUCTURE — LOCAL ONLY, NOT DEPLOYED
+
+Owner, after comparing round 2 (five screenshots; full text in `docs/history/owner-requests.md`): the animated
+add-file icon on the whole site, tool counts on the category tabs, one search bar on the directory (the top one, in
+the lower one's style), "why only 39 tools", the admin dashboard's look (boxes that stand out, same background
+effect with the shapes kept, the admin's left menu and blurred fixed top menu) on the whole website. Then:
+**"dont deply anything yet after u finish"**. Same branch and worktree as round 2 (`claude/home-premium-redesign-4645`,
+live `b771498` merged in first): committed there, **not pushed, not merged into the live branch, not deployed**.
+Notes: `docs/ui-premium/site-v3/README.md`; pictures: `docs/ui-premium/site-v3/compare.html`; system:
+`docs/DESIGN_SYSTEM.md` "Shell and surfaces".
+
+- Shell (`src/styles/shell.css`, `components/layout/app/Rail.tsx`, `AppShell`, `SiteHeader`): tinted canvas with two
+  washes (grid and compass kept), white bordered cards (`.surface-card`, rounder radii, deeper `--shadow-card`),
+  dark floating icon rail with tooltips, floating frosted top bar the page scrolls behind. Red brand kept; the
+  admin keeps its lavender. The home page keeps its own paper background (promo video is rendered on it).
+- `AddFilesZone` (every tool) and the dashboard tile draw `UploadGlyph`. Home tabs carry count badges.
+- `/tools`: the directory's own search input is removed; the top field filters the cards (accents folded,
+  synonyms); tile "49 tools · 39 available now · 10 coming soon" with a ring (39 = `live` tools; the other 10 are
+  `needs-backend` and count only when their provider is configured: nothing was marked available); pill filters.
+- Tests changed with the behaviour: `site-shell.spec.ts` (new, 4), `home-design` (tabs now carry counts),
+  `overlay-back` (finder dialog = narrow screens), `editor-practical` (rail offsets), `document-session`.
+
+Checks on the final build: typecheck, lint, build, i18n:check, knip (same 2 older exports), unit 1757 passed,
+full e2e 252 passed / 26 skipped / 2 failed under load (`content.spec.ts:74`, `support.spec.ts:201`; both pass alone
+on a fresh `PORT`), check:bundles ok, CLS 0 on `/fr/tools` (CSS +17 KB, JS +11 KB uncompressed). 23 pages rendered
+and looked at (light, dark, 390 / 820 / 1280 / 1440, fr / de / ar). Not checked: Firefox, Safari, real phones,
+screen readers, Lighthouse. Build gotcha found: write `backdrop-filter` unprefixed only (see DESIGN_SYSTEM.md).
+
+**When the owner says "deploy" / "merge":** as below (merge live first if it moved, full e2e once, push,
+`bash scripts/deploy.sh site-restyle`), then check on https://pdf-nova.com: `/fr/tools` (search filters, tile),
+a tool page (glyph, rail toggle), `/fr/dashboard`, `/fr` (tab counts, phone width), dark theme, `/ar/tools`.
+
 ## ▶ 2026-11-21: HOME REDESIGN ROUND 2 (header search, theme switch, drop card, catalog) — LOCAL ONLY, NOT DEPLOYED
 
 Owner's master prompt + three screenshots, then: **"do not deploy keep local until i say otherwise, wanna compare
@@ -26,6 +58,7 @@ that file fails on `toHaveURL`, use a new `PORT` before suspecting the code.
 push, `bash scripts/deploy.sh home-redesign`, then check the six home pages, the search and the theme switch on
 https://pdf-nova.com. **If he asks for changes first:** edit in that worktree (`npm run build`, then
 `npx next start -p 3210`; launch configs `pdf-nova-dev-3210` / `pdf-nova-start-3210`).
+
 ## ▶ 2026-11-21: PDF ENGINE WARM-UP — LIVE (`6e9ed83`, tag `deploy-20261121-101939`)
 
 Owner asked why "Analysing…" takes long and said "Yes, do it" to loading the PDF engines when a visitor reaches for a

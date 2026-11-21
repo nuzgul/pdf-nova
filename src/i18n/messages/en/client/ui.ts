@@ -140,9 +140,9 @@ const ui = {
     /** aria-label of the plan filter group. */
     filterLabel: 'Filter by plan',
     /** Filter buttons; {count} is the number of tools in the group. */
-    filterAll: 'All ({count})',
-    filterFree: 'Free ({count})',
-    filterPro: 'Pro Features ({count})',
+    filterAll: 'All',
+    filterFree: 'Free',
+    filterPro: 'Pro Features',
     /** aria-label of the grid/list toggle group. */
     layoutLabel: 'Layout',
     gridView: 'Grid view',

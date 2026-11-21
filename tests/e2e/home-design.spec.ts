@@ -113,8 +113,8 @@ test('catalog tabs: arrow keys, "view all" and counts from the registry; phones 
   const tabs = page.getByRole('tablist', { name: 'Filter tools' });
   const popular = tabs.getByRole('tab', { name: 'Popular tools' });
   await expect(popular).toHaveAttribute('aria-selected', 'true');
-  // No count inside a tab label.
-  await expect(tabs.getByRole('tab').filter({ hasText: /\d/ })).toHaveCount(0);
+  // Every tab wears the number of tools it shows (owner, 2026-11-21); its name stays the plain label.
+  await expect(tabs.locator('[role=tab] .nh-tab-count')).toHaveCount(await tabs.getByRole('tab').count());
   await popular.focus();
   await page.keyboard.press('ArrowRight');
   const edit = tabs.getByRole('tab', { name: 'Edit & Markup' });

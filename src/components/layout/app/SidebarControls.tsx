@@ -68,7 +68,7 @@ export function SidebarLayout({ toolPaths, children }: { toolPaths: string[]; ch
   const hint = onTool && collapsed && !overridden && !hintSeen;
   return (
     <SidebarContext.Provider value={{ collapsed, hint, toggle }}>
-      <div data-sidebar-collapsed={collapsed} className="workspace-shell min-h-screen">
+      <div data-sidebar-collapsed={collapsed} className="workspace-shell app-canvas min-h-screen">
         {children}
       </div>
     </SidebarContext.Provider>
@@ -88,7 +88,7 @@ export function SidebarToggle() {
       aria-label={label}
       title={label}
       className={cn(
-        'hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface lg:flex',
+        'hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface lg:flex',
         hint && 'sidebar-toggle-hint',
       )}
     >

@@ -29,6 +29,8 @@ test.describe('phone width', () => {
 });
 
 test('Back closes the tool finder and stays on the page', async ({ page }) => {
+  // The finder dialog is the search of narrow screens; wide ones type in the top bar's field.
+  await page.setViewportSize({ width: 700, height: 900 });
   await page.goto('/');
   await page.goto('/tools');
   const finder = page.getByRole('dialog', { name: 'Find a tool' });
@@ -46,17 +48,14 @@ test('edited document: Back closes the finder without the unsaved-changes questi
   // In-app navigation, as a visitor would arrive, so Back stays inside the app where the guard can catch it.
   await page.goto('/tools');
   const sidebar = page.getByRole('complementary', { name: 'Workspace', exact: true });
-  await sidebar.getByText('Core tools', { exact: true }).click();
   await sidebar.getByRole('link', { name: 'PDF Editor', exact: true }).click();
   const doc = await PDFDocument.create();
-  doc
-    .addPage([595, 842])
-    .drawText('Original page 1', {
-      x: 60,
-      y: 750,
-      size: 18,
-      font: await doc.embedFont(StandardFonts.Helvetica),
-    });
+  doc.addPage([595, 842]).drawText('Original page 1', {
+    x: 60,
+    y: 750,
+    size: 18,
+    font: await doc.embedFont(StandardFonts.Helvetica),
+  });
   await page
     .getByRole('region', { name: 'PDF Editor tool' })
     .locator('input[type=file]')
@@ -75,6 +74,8 @@ test('edited document: Back closes the finder without the unsaved-changes questi
 
   const finder = page.getByRole('dialog', { name: 'Find a tool' });
   const unsaved = page.getByRole('dialog', { name: 'Unsaved changes' });
+  // The finder dialog is the search of narrow screens; wide ones type in the top bar's field.
+  await page.setViewportSize({ width: 700, height: 900 });
   await page.keyboard.press('Control+k');
   await expect(finder).toBeVisible();
   await backInPage(page);

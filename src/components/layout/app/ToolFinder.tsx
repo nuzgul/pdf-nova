@@ -12,20 +12,11 @@ import { cn } from '@/lib/utils/cn';
 import { FinderStatus, ToolOption, findTools, useToolIndex } from './tool-finder-shared';
 
 /**
- * Stitch top-bar search ("Search documents, OCR text, or commands… ⌘K"),
- * implemented as a keyboard-accessible tool finder (⌘K / Ctrl+K; no visible shortcut badge).
- * `compact` is the round search button of the site header on small screens; wider screens show the inline
- * ToolSearchField there, with the same index, ranking and result rows (tool-finder-shared).
+ * The search of narrow screens: a round button in the top bar that opens a keyboard-accessible tool finder
+ * dialog (also ⌘K / Ctrl+K while the button is on screen). Wider screens show the inline ToolSearchField in
+ * its place, with the same index, ranking and result rows (tool-finder-shared).
  */
-export function ToolFinder({
-  placeholder = 'Search tools…',
-  compact = false,
-  className,
-}: {
-  placeholder?: string;
-  compact?: boolean;
-  className?: string;
-}) {
+export function ToolFinder({ className }: { className?: string }) {
   const router = useRouter();
   const { locale, m } = useI18n();
   const t = m.ui.finder;
@@ -79,19 +70,12 @@ export function ToolFinder({
         onClick={open}
         aria-keyshortcuts="Control+K Meta+K"
         className={cn(
-          'relative flex items-center text-on-surface-variant transition-colors',
-          compact
-            ? 'h-10 w-10 shrink-0 justify-center rounded-full hover:bg-surface-container-high hover:text-on-surface pointer-coarse:h-11 pointer-coarse:w-11'
-            : 'h-11 w-full rounded-xl border border-outline bg-surface-container-lowest ps-10 pe-3 text-start text-body-sm hover:bg-surface-container-low',
+          'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface pointer-coarse:h-11 pointer-coarse:w-11',
           className,
         )}
       >
-        <SvgIcon
-          d={ic_search}
-          size={compact ? 20 : 18}
-          className={compact ? undefined : 'absolute start-3 top-1/2 -translate-y-1/2'}
-        />
-        <span className={compact ? 'sr-only' : 'truncate'}>{compact ? t.searchLabel : placeholder}</span>
+        <SvgIcon d={ic_search} size={20} />
+        <span className="sr-only">{t.searchLabel}</span>
       </button>
       <dialog
         ref={dialogRef}

@@ -20,9 +20,9 @@ const directory: DeepPartial<Messages['directory']> = {
   intro:
     'Entdecken Sie verfügbare Werkzeuge und geplante Ergänzungen zum Organisieren, Bearbeiten, Konvertieren, Sichern und Signieren von PDFs. Jede Karte zeigt ihre Verfügbarkeit und Verarbeitungsart.',
   // {count} Available
-  availableCount: '{count} verfügbar',
+  availableCount: '{count} jetzt verfügbar',
   // {count} free to use
-  freeCount: '{count} kostenlos nutzbar',
+  soonCount: '{count} demnächst',
   // Tool categories
   categoriesLabel: 'Werkzeugkategorien',
   // Catalog index

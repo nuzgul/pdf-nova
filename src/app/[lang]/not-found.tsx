@@ -20,7 +20,7 @@ export default async function NotFound() {
     .slice(0, 8)
     .map((t) => tools.require(t.slug));
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
+    <div className="app-canvas flex min-h-screen flex-col">
       <SiteHeader />
       <main id="main" className="flex-1 px-4 pt-28 pb-20 sm:px-6">
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">

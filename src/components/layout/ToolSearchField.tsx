@@ -1,10 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { ic_arrow_forward, ic_close, ic_search } from '@/components/icons/paths';
+import { ic_arrow_forward, ic_close, ic_manage_search } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { setDirectoryQuery } from '@/features/tools/directory-query';
 import { useI18n, useLocalePath } from '@/i18n/client';
+import { splitLocale } from '@/i18n/config';
 import { fmt } from '@/i18n/format';
 import Link from '@/i18n/Link';
 import { withDocumentGuard } from '@/lib/files/document-session';
@@ -24,11 +26,22 @@ const kbd =
  * Search field of the site header: type a tool name (any of the six languages, accents optional, synonyms
  * included) and pick a result from the list under the field. "/" or Ctrl/⌘+K puts the cursor in it.
  * Small screens show the tool finder dialog instead (ToolFinder), which shares the index and the ranking.
+ *
+ * On the tools directory (/tools) the field is the page's one search bar: what is typed filters the cards
+ * of the directory (directory-query) and no list opens under the field.
  */
-export function ToolSearchField({ className }: { className?: string }) {
+export function ToolSearchField({
+  className,
+  toolCount,
+}: {
+  className?: string;
+  /** Workspace top bar: shows the directory's placeholder ("Search 49 tools, e.g. …"). */
+  toolCount?: number;
+}) {
   const router = useRouter();
   const { locale, m } = useI18n();
   const t = m.ui.finder;
+  const onDirectory = splitLocale(usePathname()).path === '/tools';
   const localePath = useLocalePath();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -41,9 +54,16 @@ export function ToolSearchField({ className }: { className?: string }) {
   const typed = query.trim() !== '';
 
   const show = useCallback(() => {
-    setOpen(true);
+    setOpen(!onDirectory);
     load();
-  }, [load]);
+  }, [load, onDirectory]);
+
+  // The directory filters with the typed text while it is on screen, and is left unfiltered after it.
+  useEffect(() => {
+    if (!onDirectory) return;
+    setDirectoryQuery(query);
+    return () => setDirectoryQuery('');
+  }, [onDirectory, query]);
 
   useEffect(() => {
     function onKey(e: globalThis.KeyboardEvent) {
@@ -106,8 +126,8 @@ export function ToolSearchField({ className }: { className?: string }) {
       {/* A label: a click anywhere on the field puts the cursor in it. */}
       <label className="tool-search-field group/field">
         <SvgIcon
-          d={ic_search}
-          size={18}
+          d={ic_manage_search}
+          size={20}
           className="text-on-surface-variant transition-colors duration-150 group-focus-within/field:text-primary"
         />
         <input
@@ -116,13 +136,15 @@ export function ToolSearchField({ className }: { className?: string }) {
           inputMode="search"
           enterKeyHint="go"
           role="combobox"
-          aria-expanded={open}
+          aria-expanded={open && !onDirectory}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={open && results[active] ? `${listId}-${results[active].slug}` : undefined}
           aria-label={t.searchLabel}
           aria-keyshortcuts="/ Control+K Meta+K"
-          placeholder={t.fieldPlaceholder}
+          placeholder={
+            toolCount ? fmt(m.ui.directory.searchPlaceholder, { count: toolCount }) : t.fieldPlaceholder
+          }
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -156,7 +178,7 @@ export function ToolSearchField({ className }: { className?: string }) {
         )}
       </label>
 
-      {open && (
+      {open && !onDirectory && (
         <div className="tool-search-panel animate-pop-in">
           {!typed && entries !== null && results.length > 0 && (
             <p className="px-4.5 pt-3.5 pb-1 text-section-header tracking-wider text-on-surface-variant uppercase">

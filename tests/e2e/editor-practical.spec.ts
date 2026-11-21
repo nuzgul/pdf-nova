@@ -84,8 +84,9 @@ test('tool pages collapse the sidebar, keep the logo, and the toggle reopens it 
   );
   await expect
     .poll(async () => Math.round((await page.locator('#workspace-sidebar').boundingBox())!.x))
-    .toBe(0);
-  await expect.poll(async () => (await viewport.boundingBox())!.width).toBeLessThan(collapsedWidth - 240);
+    .toBe(12);
+  // The icon rail and its margins take 100px from the document.
+  await expect.poll(async () => (await viewport.boundingBox())!.width).toBeLessThan(collapsedWidth - 80);
   // Same editor element: opening the sidebar did not remount the document.
   expect(await canvas!.evaluate((e) => e.isConnected)).toBe(true);
   const right = tool.getByRole('button', { name: 'Scroll tools right' });

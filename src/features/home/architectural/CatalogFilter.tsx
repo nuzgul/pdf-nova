@@ -28,10 +28,14 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function CatalogFilter({
   children,
   filters,
+  popular,
   labels,
 }: {
   children: ReactNode;
-  filters: { id: string; label: string }[];
+  /** `count` is the number of tools the tab shows; `countLabel` says it in words ("12 tools"). */
+  filters: { id: string; label: string; count: number; countLabel: string }[];
+  /** The Popular tab's own count. */
+  popular: { count: number; countLabel: string };
   labels: {
     title: string;
     intro: string;
@@ -50,7 +54,7 @@ export function CatalogFilter({
   const trackRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef(POPULAR);
   const frame = useRef(0);
-  const tabs = [{ id: POPULAR, label: labels.popular }, ...filters];
+  const tabs = [{ id: POPULAR, label: labels.popular, ...popular }, ...filters];
 
   const tabOf = (id: string) => trackRef.current?.querySelector<HTMLElement>(`#catalog-tab-${id}`) ?? null;
 
@@ -227,9 +231,15 @@ export function CatalogFilter({
                 aria-selected={tab.id === selected}
                 aria-controls="catalog-panel"
                 tabIndex={tab.id === selected ? 0 : -1}
+                title={tab.countLabel}
                 onClick={() => select(tab.id)}
               >
                 {tab.label}
+                {/* The number of tools behind the tab, like a notification count. The tab keeps its plain
+                    name; "12 tools" is its description (title). */}
+                <span className="nh-tab-count" aria-hidden="true">
+                  {tab.count}
+                </span>
               </button>
             ))}
           </div>

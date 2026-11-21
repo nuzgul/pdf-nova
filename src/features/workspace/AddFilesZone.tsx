@@ -1,11 +1,12 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import { ic_add_circle, ic_cloud_upload, ic_upload_file } from '@/components/icons/paths';
+import { ic_add_circle } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { buttonClasses } from '@/components/ui/Button';
 import { siteConfig } from '@/config/site';
 import { DriveImportButtons } from '@/features/cloud-drives/DriveImportButtons';
+import { UploadGlyph } from '@/features/tools/components/UploadGlyph';
 import { usePreHydrationFiles } from '@/hooks/usePreHydrationFiles';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
@@ -83,14 +84,10 @@ export function AddFilesZone({
     return (
       <div
         {...dropProps}
-        className={cn(
-          'flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-sm border-2 border-dashed border-outline-variant/60 bg-surface-container-low p-8 text-center transition-colors',
-          over && 'border-primary-container bg-primary-fixed/30',
-        )}
+        data-drag={over}
+        className="upload-zone surface-card relative flex min-h-[320px] flex-col items-center justify-center gap-4 p-8 text-center"
       >
-        <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-container-lowest text-primary shadow-sm">
-          <SvgIcon d={ic_upload_file} size={34} />
-        </span>
+        <UploadGlyph size={92} />
         <div className="flex flex-col items-center gap-1">
           <label
             htmlFor={id}
@@ -116,8 +113,10 @@ export function AddFilesZone({
   return (
     <div
       {...dropProps}
+      data-drag={over}
+      data-compact
       className={cn(
-        'group flex flex-col items-center justify-center gap-1.5 rounded-xl bg-surface-container-low p-3 text-center transition-colors hover:bg-surface-container',
+        'upload-zone flex flex-col items-center justify-center gap-1.5 rounded-xl bg-surface-container-low p-3 text-center transition-colors hover:bg-surface-container',
         over && 'bg-primary-fixed/40 ring-2 ring-primary-container',
       )}
     >
@@ -125,9 +124,7 @@ export function AddFilesZone({
         htmlFor={id}
         className="flex cursor-pointer flex-col items-center gap-1.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-container"
       >
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest text-primary shadow-sm transition-transform group-hover:scale-105">
-          <SvgIcon d={ic_cloud_upload} size={22} />
-        </span>
+        <UploadGlyph size={52} />
         <span className="flex flex-col">
           <span className="text-label-md font-semibold text-on-surface">{label ?? t.addFromComputer}</span>
           <span className="text-body-sm text-on-surface-variant">{hint ?? t.dropDirectlyHint}</span>

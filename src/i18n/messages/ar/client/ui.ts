@@ -135,11 +135,11 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     // Filter by plan
     filterLabel: 'التصفية حسب الخطة',
     // All ({count})
-    filterAll: 'الكل ({count})',
+    filterAll: 'الكل',
     // Free ({count})
-    filterFree: 'مجانية ({count})',
+    filterFree: 'مجانية',
     // Pro Features ({count})
-    filterPro: 'ميزات Pro ({count})',
+    filterPro: 'ميزات Pro',
     // Layout
     layoutLabel: 'طريقة العرض',
     // Grid view
