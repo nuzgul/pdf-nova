@@ -2700,3 +2700,14 @@ Done locally on branch `claude/home-premium-redesign-4645`. Notes: docs/ui-premi
 
 Rounds 2, 3 and 4 merged into the live branch and deployed → live deploy-20261121-201538 (`f318d06`). State and live
 checks: top of docs/HANDOFF.md.
+
+## 2026-11-21 — Sidebar like a reference reel
+
+> "https://www.facebook.com/share/r/1HHtSgSfDp/ analyse the reel and make my sidebar like that , i mean behave like
+> that in smooth expand and close and remove the menu toglle and replace with the arrow like the reel which will
+> change direction deponde on sidebar open or close , also when hover or acctive item
+> and defnetly make it transition like the reel which is so mooth and cool"
+> then, while the work was running: "also apply same bg color"
+
+(Before it, a request to animate the home page's Edit Text card like the scan card was withdrawn: "never mind dont".)
+Done locally on branch `claude/home-premium-redesign-4645`; deploy on his word. State: top of docs/HANDOFF.md.

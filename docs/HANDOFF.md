@@ -1,5 +1,35 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-21: ROUND 5 — SIDEBAR AFTER THE OWNER'S REEL — LOCAL ONLY, NOT DEPLOYED (waiting for his word)
+
+Owner: "analyse the reel and make my sidebar like that ... smooth expand and close and remove the menu toglle and
+replace with the arrow like the reel which will change direction ... also when hover or acctive item", then "also
+apply same bg color" (reel: https://www.facebook.com/share/r/1HHtSgSfDp/, "Sidebar Animation V2" by Code XR, 5.7 s).
+Watched in Chrome (the sign-in prompt has its own close button; frames stepped through on a canvas in the page,
+nothing downloaded, no login). What the reel does, and what was built in `src/styles/shell.css` (`.app-rail`),
+`Rail.tsx`, `SidebarControls.tsx`, `AppShell.tsx`:
+
+- Graphite panel (same in both themes) with a 1 px light edge; ours: `#26252b → #151418`.
+- A round arrow on the panel's edge instead of a menu button: `›` closed, `‹` open, turning 180° with the panel;
+  it glows on hover. The menu button is gone from the top bar (phones keep their drawer button).
+- Opening is fast then soft (measured here: 65 % of the way at 95 ms, done at about 400 ms); closing is quicker
+  (done under 300 ms). Names slide in one after the other on opening and vanish at once on closing.
+- Current page: a glow running in from the edge plus a lit bar on the edge; hovered rows get a quiet lighter
+  fill. The glow is the brand's vermilion (the reel's is violet): the site kept red by the owner's choice.
+- Group names ("Espace de travail", "Outils essentiels", "Compte") when open, short rules when narrow; the Pro
+  mark is a pill at the row's end when open and a lit dot on the icon when narrow (the reel's count badge).
+- Kept from before: always shown, choice kept for the session and applied before first paint, tool pages start
+  narrow, the one-time opening on `/tools` (the arrow now glows twice after it), tooltips while narrow.
+- Not taken from the reel: its search field and logo inside the panel (ours are in the top bar).
+
+Checks: typecheck, lint, build; e2e `site-shell` (7), `editor-practical`, `document-session`, `overlay-back`,
+`home-design`, `theme`, `i18n`, `responsive.mobile`: 56 passed (one new assertion of mine was off by the panel's
+1 px border and was loosened). Rendered: closed, opening, open, hovered row, arrow hovered, dark, Arabic. Not run:
+the full e2e and unit suites (shell-only change), Firefox, Safari, real phones.
+**When the owner says "deploy":** `git fetch`, merge the live branch if it moved, push as
+`claude/inspiring-galileo-9g9wm8`, `bash scripts/deploy.sh sidebar-reel < /dev/null` (list stale files first as in
+the entry below), then check `/fr/tools` and `/fr/dashboard` on the live site.
+
 ## ▶ 2026-11-21: HOME AND SITE REDESIGN (ROUNDS 2, 3, 4) — LIVE (`f318d06`, tag `deploy-20261121-201538`)
 
 Owner: **"deploy"** (2026-11-21, after reviewing round 4 locally). The live branch had moved (`e31b25c` admin title

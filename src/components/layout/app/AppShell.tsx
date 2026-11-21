@@ -23,7 +23,8 @@ import { ToolFinder } from './ToolFinder';
 /**
  * Workspace shell shared by the app screens (All Tools, Pricing, Dashboard, tool studios), in the admin
  * dashboard's structure: a floating blurred top bar carrying the logo and the search field, and a dark rail
- * beside it that is always shown: icons, or icons with titles once expanded (SidebarControls). Below `lg`
+ * beside it that is always shown: icons, or icons with titles once opened with the arrow on its edge
+ * (SidebarControls). Below `lg`
  * the rail becomes a drawer with named links. Logical (start/end) positioning, so it mirrors in right-to-left locales.
  *
  * Stitch status widgets that would show fake state (cloud sync, storage quota,
@@ -45,6 +46,13 @@ export async function AppShell({ children }: { children: ReactNode }) {
         badge={item.pro ? m.common.badgePro : undefined}
       />
     ));
+  // A group's name when the rail is open, a short rule when it is narrow (the navs carry the names for
+  // assistive technology).
+  const heading = (text: string) => (
+    <span className="rail-heading" aria-hidden="true">
+      <span className="rail-heading-text">{text}</span>
+    </span>
+  );
   return (
     <SidebarLayout toolPaths={TOOLS.map((t) => `/${t.slug}`)}>
       {/* Faint drafted compass behind the workspace, as on the homepage. */}
@@ -54,18 +62,22 @@ export async function AppShell({ children }: { children: ReactNode }) {
       <Rail
         id="workspace-sidebar"
         label={m.nav.sections.workspace}
+        toggle={<SidebarToggle />}
         top={<QuickOpenButton rail toolCount={TOOLS.length} suggestions={suggestions} />}
         bottom={
-          <nav aria-label={m.nav.sections.account} className="rail-group">
-            <span className="rail-sep" aria-hidden="true" />
-            {links(APP_ACCOUNT_NAV)}
-          </nav>
+          <>
+            {heading(m.nav.sections.account)}
+            <nav aria-label={m.nav.sections.account} className="rail-group">
+              {links(APP_ACCOUNT_NAV)}
+            </nav>
+          </>
         }
       >
+        {heading(m.nav.sections.workspace)}
         <nav aria-label={m.nav.app.workspaceNav} className="rail-group">
           {links(APP_WORKSPACE_NAV)}
         </nav>
-        <span className="rail-sep" aria-hidden="true" />
+        {heading(m.nav.app.coreTools)}
         <nav aria-label={m.nav.app.coreTools} className="rail-group">
           {links(APP_TOOLS_NAV)}
         </nav>
@@ -76,7 +88,6 @@ export async function AppShell({ children }: { children: ReactNode }) {
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           {/* Brand: always visible, whether the rail is shown, hidden or replaced by the drawer. */}
           <div className="flex shrink-0 items-center gap-1">
-            <SidebarToggle />
             <Link href="/" prefetch="intent" className="flex items-center" aria-label={homeLabel}>
               <BrandLogo height={24} className="inline-flex sm:hidden" />
               <BrandLogo height={28} className="hidden sm:inline-flex" />

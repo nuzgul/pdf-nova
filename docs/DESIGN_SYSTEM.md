@@ -93,14 +93,19 @@ brand's colours (the admin keeps its own lavender palette in `features/admin/adm
 - **Top bar** `.app-topbar` (`AppShell`, `SiteHeader`): fixed, translucent (`--bar-bg`), blurred; a floating pill
   from 1024 px, a flush bar below. Its zone stays 64 px, so `pt-16` / `top-16` offsets are unchanged. Write
   `backdrop-filter` unprefixed only (the build drops it when the `-webkit-` form is written by hand).
-- **Rail** `.app-rail` (`Rail`, `RailLink`, `SidebarControls`): dark floating rail, always on screen from 1024 px.
-  Narrow (76 px): 44 px round icon links, the current page as a white disc with a vermilion dot, one shared tooltip
-  (`data-rail-tip`). Expanded (248 px, the toggle next to the logo): each icon with its title; the titles are
-  always in the page (clipped while narrow), so they are the links' names. The choice lasts for the session
-  (`pdfnow-sidebar`) on ordinary pages and is applied before the first paint (`<html data-sidebar>`, set by the
-  root layout's inline script); a tool page starts narrow and a toggle there is for that page. On `/tools` the
-  rail opens once on its own, over the page, and closes (`data-sidebar-peek`), then the toggle pulses twice, until
-  the visitor has used the toggle; not with reduced motion. Phones and tablets use the drawer.
+- **Rail** `.app-rail` (`Rail`, `RailLink`, `SidebarControls`), after the owner's reference reel "Sidebar
+  Animation V2": a graphite floating panel (`#26252b → #151418`, the same in both themes), always on screen from
+  1024 px. Narrow (76 px): icons, a tooltip per icon (`data-rail-tip`). Open (248 px): icons with their names
+  and the groups' names. A round arrow on the panel's edge (`.rail-toggle`, `SidebarToggle`) opens and closes it
+  and turns round with the state; there is no menu button in the top bar. Current page: a vermilion glow running
+  in from the edge (`.rail-link::before`) and a lit bar on the edge (`.rail-bar`); hover: a quiet lighter fill.
+  Motion: `--rail-ease` (`cubic-bezier(0.22, 1, 0.36, 1)`), 440 ms to open and 340 ms to close; names slide in one
+  after the other on opening (`--d`) and vanish at once on closing. The names are always in the page (clipped
+  while narrow), so they are the links' names. The choice lasts for the session (`pdfnow-sidebar`) on ordinary
+  pages and is applied before the first paint (`<html data-sidebar>`); a tool page starts narrow and a toggle
+  there is for that page. On `/tools` the rail opens once on its own, over the page, and closes
+  (`data-sidebar-peek`), then the arrow glows twice, until the visitor has used the arrow; not with reduced
+  motion. Phones and tablets use the drawer.
 - **Segmented control** `SegmentedPills` (`components/ui/`, `.seg`, `.seg-thumb`, `.seg-btn`, `.seg-count`): one
   fill slides to the chosen segment and settles with a slight spring; the pressed segment sinks (scale 0.94, 90 ms)
   and comes back with one small overshoot. Counts are optional. Used by the tools directory.

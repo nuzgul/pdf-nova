@@ -10,9 +10,6 @@
   --wash-1: rgb(255 190 176 / 0.6);
   --wash-2: rgb(244 217 180 / 0.62);
   --card-border: rgb(64 22 16 / 0.1);
-  --rail-bg: #1d1513;
-  --rail-ink: #1d1513;
-  --rail-accent: #ff6a5c;
   --bar-bg: rgb(255 255 255 / 0.72);
 }
 :root[data-theme='dark'] {
@@ -20,7 +17,6 @@
   --wash-1: rgb(201 32 29 / 0.2);
   --wash-2: rgb(190 150 100 / 0.09);
   --card-border: rgb(255 255 255 / 0.09);
-  --rail-bg: #060507;
   --bar-bg: rgb(27 26 30 / 0.72);
 }
 
@@ -90,7 +86,7 @@
     top: 8px;
     inset-inline: 12px;
     height: 52px;
-    padding-inline: 10px 8px;
+    padding-inline: 18px 8px;
     border: 1px solid var(--card-border);
     border-radius: 999px;
     box-shadow: var(--shadow-card);
@@ -98,7 +94,7 @@
   /* Beside the rail (workspace pages): the bar and the page follow it when it is expanded for good. */
   .workspace-shell .app-topbar {
     inset-inline-start: 100px;
-    transition: inset-inline-start 420ms var(--ease-emphasized);
+    transition: inset-inline-start 400ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   /* Expanded: the React state, or (before hydration) the session's choice set on <html> by the pre-paint
      script of the root layout, on the pages that follow that choice. */
@@ -111,7 +107,7 @@
   }
   .app-content {
     padding-inline-start: 100px;
-    transition: padding-inline-start 420ms var(--ease-emphasized);
+    transition: padding-inline-start 400ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   :is(
       .workspace-shell[data-sidebar-expanded='true'],
@@ -141,9 +137,15 @@
 }
 
 /* ---- Rail (workspace pages, desktop) ---- */
-/* Narrow: icons. Expanded (the toggle next to the logo): icons with their titles. On the tools directory it
-   opens once on its own, over the page, and closes again (`data-sidebar-peek`, SidebarControls). */
+/* After the owner's reference reel "Sidebar Animation V2" (2026-11-21): a graphite panel, the same in both
+   themes; an arrow on its edge that opens and closes it and turns round with the state; the current page as a
+   glow running in from the edge, with an accent bar on the edge itself; hovered rows lift quietly; names slide
+   in one after the other when it opens and are gone at once when it closes. Narrow: icons. Open: icons with
+   their names. On the tools directory it opens once on its own, over the page, and closes again
+   (`data-sidebar-peek`, SidebarControls). The glow is the brand's vermilion (the reel's is violet). */
 .app-rail {
+  --rail-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rail-glow: 255 84 66;
   position: fixed;
   inset-block: 8px 12px;
   inset-inline-start: 12px;
@@ -151,22 +153,22 @@
   display: none;
   width: 76px;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   padding-block: 14px;
-  border-radius: 30px;
-  background-color: var(--rail-bg);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 26px;
+  background: linear-gradient(180deg, #26252b 0%, #1c1b20 38%, #151418 100%);
   color: #ffffff;
   box-shadow:
-    0 2px 4px rgb(29 21 19 / 0.12),
-    0 18px 40px -12px rgb(29 21 19 / 0.4);
-  /* Leaving the peek, it drops back under the top bar only once it is narrow again. */
+    0 2px 4px rgb(0 0 0 / 0.2),
+    0 22px 44px -14px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+  /* Closing is a little quicker than opening. Leaving the peek, it drops back under the top bar only once it
+     is narrow again. */
   transition:
-    width 420ms var(--ease-emphasized),
+    width 340ms var(--rail-ease),
     box-shadow 300ms ease,
-    z-index 0s 420ms;
-}
-:root[data-theme='dark'] .app-rail {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+    z-index 0s 340ms;
 }
 @media (min-width: 64rem) {
   .app-rail {
@@ -180,26 +182,91 @@
   )
   .app-rail {
   width: 248px;
+  transition:
+    width 440ms var(--rail-ease),
+    box-shadow 300ms ease,
+    z-index 0s 440ms;
 }
 .workspace-shell[data-sidebar-peek] .app-rail {
   z-index: 45;
   box-shadow:
-    0 2px 4px rgb(29 21 19 / 0.16),
-    0 30px 70px -14px rgb(29 21 19 / 0.6);
+    0 2px 4px rgb(0 0 0 / 0.24),
+    0 34px 74px -14px rgb(0 0 0 / 0.66),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
   transition:
-    width 420ms var(--ease-emphasized),
+    width 440ms var(--rail-ease),
     box-shadow 300ms ease,
     z-index 0s;
 }
+
+/* The arrow on the rail's edge: points the way the rail will move, and turns round when it has. */
+.rail-toggle {
+  position: absolute;
+  top: 60px;
+  inset-inline-end: -14px;
+  z-index: 3;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background-color: #29282f;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 260ms ease,
+    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+/* A 44px target around the 28px disc. */
+.rail-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.rail-toggle svg {
+  transition: rotate 480ms var(--rail-ease);
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-toggle
+  svg {
+  rotate: 180deg;
+}
+.rail-toggle:active {
+  transform: scale(0.88);
+  transition-duration: 200ms, 200ms, 260ms, 90ms;
+}
+.rail-toggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rail-toggle:hover {
+    border-color: rgb(var(--rail-glow) / 0.85);
+    background-color: #322f36;
+    box-shadow:
+      0 0 0 4px rgb(var(--rail-glow) / 0.18),
+      0 0 18px 2px rgb(var(--rail-glow) / 0.5),
+      0 4px 12px rgb(0 0 0 / 0.4);
+  }
+}
+
 .app-rail-scroll {
   display: flex;
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
-  padding-block: 4px;
+  /* On a short screen the middle list scrolls: it fades out instead of ending on half a row. */
+  padding-block: 2px 22px;
   overflow: hidden auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
 }
 .app-rail-scroll::-webkit-scrollbar {
   display: none;
@@ -207,39 +274,142 @@
 .rail-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
-.rail-sep {
-  height: 1px;
+/* A group's name when the rail is open; a short rule when it is narrow. */
+.rail-heading {
+  position: relative;
+  display: block;
+  height: 30px;
   flex-shrink: 0;
-  margin: 6px 24px;
-  background-color: rgb(255 255 255 / 0.16);
+  margin-inline: 11px;
 }
-/* The icon keeps its place when the rail opens: the link grows from a 44px disc into a row. */
+.rail-heading::before {
+  content: '';
+  position: absolute;
+  inset-inline: 14px;
+  top: 50%;
+  height: 1px;
+  background-color: rgb(255 255 255 / 0.14);
+  transition: opacity 220ms ease 120ms;
+}
+.rail-heading-text {
+  position: absolute;
+  inset-inline-start: 14px;
+  bottom: 7px;
+  color: rgb(255 255 255 / 0.56);
+  font: 500 11px/14px var(--font-display);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 110ms ease;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-heading::before {
+  opacity: 0;
+  transition: opacity 110ms ease;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-heading-text {
+  opacity: 1;
+  transition: opacity 280ms ease 140ms;
+}
+
+/* The icon keeps its place when the rail opens: the row grows from the icon into icon + name. */
 .rail-link {
   position: relative;
   display: flex;
   height: 44px;
   flex-shrink: 0;
   align-items: center;
-  margin-inline: 16px;
-  border-radius: 999px;
-  color: rgb(255 255 255 / 0.74);
+  margin-inline: 11px;
+  border-radius: 13px;
+  color: rgb(255 255 255 / 0.62);
   white-space: nowrap;
   transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 120ms ease-out;
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+/* The current page: a glow that runs in from the rail's edge... */
+.rail-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    to right,
+    rgb(var(--rail-glow) / 0.46) 0%,
+    rgb(var(--rail-glow) / 0.15) 48%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scaleX(0.5);
+  transform-origin: left center;
+  transition:
+    opacity 260ms ease,
+    transform 460ms var(--rail-ease);
+}
+[dir='rtl'] .rail-link::before {
+  background: linear-gradient(
+    to left,
+    rgb(var(--rail-glow) / 0.46) 0%,
+    rgb(var(--rail-glow) / 0.15) 48%,
+    transparent 100%
+  );
+  transform-origin: right center;
+}
+.rail-link[aria-current='page'] {
+  color: #ffffff;
+}
+.rail-link[aria-current='page']::before {
+  opacity: 1;
+  transform: none;
+}
+/* ...and a lit bar on the edge itself. */
+.rail-bar {
+  position: absolute;
+  inset-inline-start: -11px;
+  top: 50%;
+  width: 4px;
+  height: 22px;
+  margin-top: -11px;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background-color: rgb(var(--rail-glow));
+  box-shadow: 0 0 12px 1px rgb(var(--rail-glow) / 0.85);
+  opacity: 0;
+  transform: scaleY(0);
+  transition:
+    opacity 200ms ease,
+    transform 460ms var(--rail-ease);
+}
+.rail-link[aria-current='page'] .rail-bar {
+  opacity: 1;
+  transform: none;
 }
 .rail-icon {
+  position: relative;
+  z-index: 1;
   display: grid;
-  width: 44px;
+  width: 52px;
   height: 44px;
   flex-shrink: 0;
   place-items: center;
 }
-/* Always in the page (the control's name); clipped to nothing while the rail is narrow. */
+/* Always in the page (the control's name); gone at once when the rail closes, and when it opens the names
+   slide in one after the other (`--d`, set per row below). */
 .rail-label {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   flex: 1 1 0;
   overflow: hidden;
@@ -247,7 +417,13 @@
   text-align: start;
   text-overflow: ellipsis;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transform: translateX(-10px);
+  transition:
+    opacity 110ms ease,
+    transform 220ms ease;
+}
+[dir='rtl'] .rail-label {
+  transform: translateX(10px);
 }
 :is(
     .workspace-shell[data-sidebar-peek],
@@ -255,52 +431,119 @@
     :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
   )
   .rail-label {
-  padding-inline-end: 16px;
+  padding-inline-end: 14px;
   opacity: 1;
-  transition: opacity 280ms ease 140ms;
+  transform: none;
+  transition:
+    opacity 280ms ease var(--d, 90ms),
+    transform 480ms var(--rail-ease) var(--d, 90ms);
+}
+.rail-group > :nth-child(2) {
+  --d: 106ms;
+}
+.rail-group > :nth-child(3) {
+  --d: 122ms;
+}
+.rail-group > :nth-child(4) {
+  --d: 138ms;
+}
+.rail-group > :nth-child(5) {
+  --d: 154ms;
+}
+.rail-group > :nth-child(6) {
+  --d: 170ms;
+}
+.rail-group > :nth-child(7) {
+  --d: 186ms;
+}
+.rail-group > :nth-child(n + 8) {
+  --d: 202ms;
+}
+.rail-link[aria-current='page'] .rail-label {
+  font-weight: 600;
 }
 .rail-link:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
+  transition-duration: 180ms, 180ms, 90ms;
 }
 .rail-link:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
 }
-.rail-link[aria-current='page'] {
-  background-color: #ffffff;
-  color: var(--rail-ink);
-}
-.rail-link[aria-current='page'] .rail-label {
-  font-weight: 600;
-}
-.rail-dot {
-  display: none;
-}
-.rail-link[aria-current='page'] .rail-dot {
-  position: absolute;
-  inset-inline-end: -12px;
-  top: 50%;
-  display: block;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-radius: 999px;
-  background-color: var(--rail-accent);
-}
+/* A mark at the end of the row when the rail is open (the Pro pill); a lit dot on the icon when it is narrow. */
 .rail-badge {
   position: absolute;
-  inset-inline-start: 26px;
-  top: -3px;
-  padding: 1px 4px;
+  inset-inline-end: 10px;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  height: 18px;
+  place-items: center;
+  margin-top: -9px;
+  padding-inline: 7px;
   border-radius: 999px;
   background-color: #c9201d;
   color: #ffffff;
-  font: 700 8px/12px var(--font-heading);
-  letter-spacing: 0.04em;
-  box-shadow: 0 0 0 2px var(--rail-bg);
+  font: 700 9.5px/1 var(--font-heading);
+  letter-spacing: 0.05em;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 110ms ease,
+    transform 200ms ease;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-badge {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms ease 180ms,
+    transform 420ms var(--rail-ease) 180ms;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-link:has(.rail-badge)
+  .rail-label {
+  padding-inline-end: 52px;
+}
+.rail-pip {
+  position: absolute;
+  inset-inline-start: 33px;
+  top: 9px;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: rgb(var(--rail-glow));
+  box-shadow:
+    0 0 0 2px #1f1e23,
+    0 0 9px 1px rgb(var(--rail-glow) / 0.9);
+  transition:
+    opacity 220ms ease 140ms,
+    transform 320ms var(--rail-ease) 140ms;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-pip {
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    opacity 110ms ease,
+    transform 160ms ease;
 }
 /* The one filled button of the rail: open or upload a file. */
 .rail-cta {
+  margin-bottom: 2px;
   background: linear-gradient(135deg, #d9372f 0%, #b3120f 100%);
   color: #ffffff;
   box-shadow:
@@ -308,39 +551,39 @@
     0 6px 16px -4px rgb(201 32 29 / 0.55),
     inset 0 1px 0 rgb(255 255 255 / 0.22);
 }
+.rail-cta::before {
+  content: none;
+}
 .rail-cta .rail-label {
   font-weight: 600;
 }
 @media (hover: hover) and (pointer: fine) {
   .rail-link:hover:not([aria-current='page'], .rail-cta) {
-    background-color: rgb(255 255 255 / 0.11);
+    background-color: rgb(255 255 255 / 0.07);
     color: #ffffff;
   }
   .rail-cta:hover {
     filter: brightness(1.08);
   }
 }
-/* One tooltip for the whole rail (Rail.tsx), fixed so the scrolling rail cannot clip it. */
+/* One tooltip for the whole rail while it is narrow (Rail.tsx), fixed so the scrolling rail cannot clip it. */
 .rail-tip {
   position: fixed;
   z-index: 60;
   padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: 999px;
-  background-color: var(--rail-bg);
+  background-color: #232228;
   color: #ffffff;
   font: 600 12px/16px var(--font-heading);
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: var(--shadow-overlay);
+  box-shadow: 0 10px 24px -6px rgb(0 0 0 / 0.5);
   opacity: 0;
   transform: translateY(-50%) translateX(var(--rail-tip-shift, -4px));
   transition:
     opacity 120ms ease-out,
     transform 160ms var(--ease-emphasized);
-}
-:root[data-theme='dark'] .rail-tip {
-  background-color: #ece8e4;
-  color: #1d1513;
 }
 .rail-tip[dir='rtl'] {
   --rail-tip-shift: 4px;
