@@ -87,27 +87,36 @@ type BlobRef = { [BLOB]: string };
 const isRef = (v: unknown): v is BlobRef =>
   !!v && typeof v === 'object' && typeof (v as BlobRef)[BLOB] === 'string' && Object.keys(v).length === 1;
 /** `value` with what `swap` replaces, copying only the objects and arrays on the way to a replaced part. */
-function replaced(value: unknown, swap: (v: unknown) => unknown): unknown {
+// `memo`: an object reached twice (the same object in `objects` and `saved`) becomes ONE copy, as structured clone
+// keeps it; separate copies made saved work look changed after a reload.
+function replaced(value: unknown, swap: (v: unknown) => unknown, memo = new Map<object, unknown>()): unknown {
   const swapped = swap(value);
   if (swapped !== value || !value || typeof value !== 'object') return swapped;
   if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) return value;
+  if (memo.has(value)) return memo.get(value);
+  memo.set(value, value); // a cycle points back at the original (none expected)
   let copy: Record<string, unknown> | undefined;
   for (const [k, v] of Object.entries(value)) {
-    const to = replaced(v, swap);
+    const to = replaced(v, swap, memo);
     if (to !== v)
       (copy ??= (Array.isArray(value) ? [...value] : { ...value }) as Record<string, unknown>)[k] = to;
   }
+  memo.set(value, copy ?? value);
   return copy ?? value;
 }
 /** The objects with each byte array as a reference to its record, collected in `blobs`. */
-function withRefs(value: unknown, blobs: Map<string, Uint8Array>) {
-  return replaced(value, (v) => {
-    if (!(v instanceof Uint8Array)) return v;
-    let key = blobKeys.get(v);
-    if (!key) blobKeys.set(v, (key = BLOB + crypto.randomUUID()));
-    blobs.set(key, v);
-    return { [BLOB]: key };
-  });
+function withRefs(value: unknown, blobs: Map<string, Uint8Array>, memo: Map<object, unknown>) {
+  return replaced(
+    value,
+    (v) => {
+      if (!(v instanceof Uint8Array)) return v;
+      let key = blobKeys.get(v);
+      if (!key) blobKeys.set(v, (key = BLOB + crypto.randomUUID()));
+      blobs.set(key, v);
+      return { [BLOB]: key };
+    },
+    memo,
+  );
 }
 /**
  * A stored draft with its bytes back, or null when a record it names is missing. A draft with its bytes inline
@@ -128,7 +137,8 @@ async function withBytes<T extends { objects: unknown; saved: unknown }>(draft: 
     bytes.set(key, value);
   }
   const back = (v: unknown) => (isRef(v) ? bytes.get(v[BLOB]) : v);
-  return { ...draft, objects: replaced(draft.objects, back), saved: replaced(draft.saved, back) };
+  const memo = new Map<object, unknown>();
+  return { ...draft, objects: replaced(draft.objects, back, memo), saved: replaced(draft.saved, back, memo) };
 }
 /** Remove the blob records `keep` does not name, and forget failed writes of ones no longer needed. */
 async function dropBlobs(keep: ReadonlySet<string>, stored?: Set<string>) {
@@ -225,7 +235,8 @@ export function saveDraft({ base, objects, saved }: Omit<DocumentDraft, 'id'>) {
         await write({ id, base: base === document.originalDocument ? 'original' : base }, 'draft-base');
     }
     const blobs = new Map<string, Uint8Array>();
-    const draft = { id, objects: withRefs(objects, blobs), saved: withRefs(saved, blobs) };
+    const memo = new Map<object, unknown>();
+    const draft = { id, objects: withRefs(objects, blobs, memo), saved: withRefs(saved, blobs, memo) };
     for (const [key, bytes] of blobs) if (missing(key)) await write(bytes, key);
     // A draft naming bytes that are not stored could not be brought back: the last one stays until they are.
     if ([...blobs.keys()].some((key) => failed.has(key))) return;

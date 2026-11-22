@@ -35,7 +35,14 @@ function fakeIndexedDB(data = new Map<string, unknown>()) {
           finish(() => {
             if ([...failPuts].some((p) => key.startsWith(p))) throw new Error('QuotaExceededError');
             puts.push(key);
-            data.set(key, value);
+            // Like a browser: the record is a structured clone (shared objects inside it stay shared).
+            let stored = value;
+            try {
+              stored = structuredClone(value);
+            } catch {
+              // a value Node cannot clone (a File inside it): kept as is
+            }
+            data.set(key, stored);
           });
           return {};
         },
@@ -202,6 +209,20 @@ describe('pictures and fonts of a draft (ED-14)', () => {
     await reloaded.session.saveDraft({ base: back.base, objects: [line], saved: [] });
     expect(blobKeys(idb.data)).toHaveLength(1);
     expect(bytesIn(idb.data.get(blobKeys(idb.data)[0]))).toEqual([font]);
+  });
+
+  it('keeps an object shared by the work and the saved revision shared after a reload (saved stays saved)', async () => {
+    const { idb, session } = await load();
+    const file = pdf('a.pdf');
+    await session.openActiveDocument(file, 'pdf-editor');
+    await session.saveDraft({ base: file, objects: [image, text], saved: [image, text] });
+    const reloaded = await load(idb.data);
+    await reloaded.session.restoreDocumentSession();
+    const back = reloaded.session.getDraft()!;
+    const [objects, saved] = [back.objects, back.saved] as unknown[][];
+    // The editor compares the two lists object by object: separate copies looked like unsaved changes.
+    expect(objects[0]).toBe(saved[0]);
+    expect(objects[1]).toBe(saved[1]);
   });
 
   it('restores a draft written with its bytes inline (before ED-14)', async () => {
