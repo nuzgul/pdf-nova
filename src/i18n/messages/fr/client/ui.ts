@@ -58,7 +58,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
   documentGuard: {
     title: 'Modifications non enregistrées',
     closeAndRemove:
-      'Fermer ce document et supprimer ses données de récupération locales ? Vous avez des modifications non enregistrées.',
+      'Fermer ce document et supprimer ses données de récupération locales ? Vous avez des modifications pas encore téléchargées.',
     saveBeforeLeaving: 'Enregistrer vos modifications avant de quitter cet outil ?',
     saveFailed:
       'Le document n’a pas pu être enregistré. Restez ici pour résoudre l’erreur, ou abandonnez vos modifications.',

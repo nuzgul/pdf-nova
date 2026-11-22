@@ -68,15 +68,20 @@ async function transaction<T>(mode: IDBTransactionMode, value?: T | null, key = 
     db.close();
   }
 }
+/** Records whose last write failed (storage full): the warning stays until they are stored; saveDraft retries. */
+const failed = new Set<string>();
+async function write<T>(value: T | null, key: string) {
+  try {
+    await transaction('readwrite', value, key);
+    failed.delete(key);
+    if (state.error && !failed.size) emit({ error: null });
+  } catch {
+    failed.add(key);
+    emit({ error: 'storageFull' });
+  }
+}
 function persist<T>(value: T | null, key = 'active') {
-  writes = writes.then(async () => {
-    try {
-      await transaction('readwrite', value, key);
-      if (state.error) emit({ error: null });
-    } catch {
-      emit({ error: 'storageFull' });
-    }
-  });
+  writes = writes.then(() => write(value, key));
   return writes;
 }
 export function restoreDocumentSession() {
@@ -113,6 +118,10 @@ export function restoreDocumentSession() {
 export function getActiveDocument() {
   return state.document;
 }
+/** The storage problem DocumentSessionGuard shows (it reads it through useActiveDocument). */
+export function getDocumentSessionError() {
+  return state.error;
+}
 /** The editor's unsaved work on the active document, when there is some (see DocumentDraft). */
 export function getDraft() {
   return state.draft?.id === state.document?.id ? state.draft : null;
@@ -124,13 +133,32 @@ export function saveDraft({ base, objects, saved }: Omit<DocumentDraft, 'id'>) {
   const { id } = document;
   const previous = state.draft;
   state = { ...state, draft: { id, base, objects, saved } };
-  // The file once (the original by reference), the objects on every change.
-  if (previous?.id !== id || previous.base !== base)
-    void persist({ id, base: base === document.originalDocument ? 'original' : base }, 'draft-base');
-  return persist({ id, objects, saved }, 'draft');
+  const newBase = previous?.id !== id || previous.base !== base;
+  writes = writes.then(async () => {
+    // The file once (the original by reference), the objects on every change. A record another tab removed (it
+    // opened another tool: getActiveDocumentFor) or whose write failed is written again, so a reload or a crash
+    // still brings this tab's work back.
+    const missing = async (key: string) =>
+      failed.has(key) || !(await transaction('readonly', undefined, key).catch(() => undefined));
+    let current = state.document;
+    if (current?.id === id) {
+      // Work written keeps the document for another day, however long the tab stays open. The record holds the
+      // files, so it is rewritten for that only once half its time has passed.
+      const renew = current.expiresAt - Date.now() < TTL / 2;
+      if (renew) {
+        current = { ...current, expiresAt: Date.now() + TTL };
+        emit({ document: current });
+      }
+      if (renew || (await missing('active'))) await write(current, 'active');
+      if (newBase || (await missing('draft-base')))
+        await write({ id, base: base === document.originalDocument ? 'original' : base }, 'draft-base');
+    }
+    await write({ id, objects, saved }, 'draft');
+  });
+  return writes;
 }
+/** Remove the draft records, also ones this tab did not load (a superseded or mismatched restore). */
 function dropDraft() {
-  if (!state.draft) return;
   state = { ...state, draft: null };
   void persist(null, 'draft');
   void persist(null, 'draft-base');
@@ -220,6 +248,8 @@ export function useActiveDocument() {
 
 export interface DocumentChanges {
   dirty: boolean;
+  /** A revision saved on this device but never downloaded: leaving the tool or closing the document removes it. */
+  undownloaded?: boolean;
   save?: () => Promise<boolean>;
   discard?: () => void;
 }
@@ -236,10 +266,14 @@ export function useDocumentChanges(value: DocumentChanges) {
     };
   }, [value]);
 }
+/** Work that leaving the tool or closing the document would lose (the unsaved-changes prompt asks first). */
+export function hasWorkToProtect() {
+  return Boolean(changes?.dirty || changes?.undownloaded);
+}
 export function setNavigationGuard(handler: typeof request) {
   request = handler;
 }
 export function withDocumentGuard(action: () => void, removing = false) {
-  if (changes?.dirty && request) request(action, removing);
+  if (hasWorkToProtect() && request) request(action, removing);
   else action();
 }

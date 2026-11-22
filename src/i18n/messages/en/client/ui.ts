@@ -85,7 +85,7 @@ const ui = {
     title: 'Unsaved changes',
     /** Body when the visitor is closing the document. */
     closeAndRemove:
-      'Close this document and remove its local recovery data? You have changes that have not been saved.',
+      'Close this document and remove its local recovery data? You have changes that have not been downloaded yet.',
     /** Body when the visitor is leaving the tool. */
     saveBeforeLeaving: 'Save your changes before leaving this tool?',
     saveFailed: 'The document could not be saved. Stay here to resolve the error, or discard your changes.',

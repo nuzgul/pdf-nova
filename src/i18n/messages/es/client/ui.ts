@@ -79,7 +79,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     title: 'Cambios sin guardar',
     // Close this document and remove its local recovery data? You have changes that have not been saved.
     closeAndRemove:
-      '¿Cerrar este documento y eliminar sus datos de recuperación locales? Tiene cambios que no se han guardado.',
+      '¿Cerrar este documento y eliminar sus datos de recuperación locales? Tiene cambios que aún no se han descargado.',
     // Save your changes before leaving this tool?
     saveBeforeLeaving: '¿Guardar los cambios antes de salir de esta herramienta?',
     // The document could not be saved. Stay here to resolve the error, or discard your changes.

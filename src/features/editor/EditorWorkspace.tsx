@@ -95,6 +95,7 @@ import {
   type RunCache,
   type TextRun,
 } from './text-runs';
+import { keyBelongsToControl } from './keys';
 import { sameValue, useHistory } from './useHistory';
 
 type Mode = 'edit' | 'annotate' | 'sign';
@@ -189,14 +190,6 @@ function preloadFace(cache: Map<string, EmbeddedFont>, choice: FontChoice) {
     });
 }
 
-function isTyping(target: EventTarget | null) {
-  const el = target as HTMLElement | null;
-  return (
-    !!el &&
-    (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)
-  );
-}
-
 /**
  * PDF editor — Stitch "Desktop PDF Editor Workspace". Adds text, images,
  * shapes, drawings, highlights, comments, links, whiteout and signatures on top
@@ -245,6 +238,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const setSelectedId = useCallback((id: string | null) => setSelectedIds(id ? [id] : []), []);
   function selectObject(id: string | null, additive = false) {
     if (opened && id !== opened.text.id) dropOpened();
+    // A new, empty box left open while it was styled (PageStage) ends, and goes, when another object is picked.
+    if (id && editingId && id !== editingId && editingObject?.type === 'text' && !editingObject.text)
+      finishEditing();
     if (!id) setSelectedIds([]);
     else if (additive)
       setSelectedIds((ids) => (ids.includes(id) ? ids.filter((v) => v !== id) : [...ids, id]));
@@ -661,10 +657,11 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
 
   /** Click on existing text: open it for editing in place. The Edit Text tool stays selected. */
   async function onPickRun(run: TextRun, background = '#ffffff') {
+    // Before the fonts load: leaveText reads this render's editing state, which the wait would leave stale.
+    leaveText();
     const choice = choiceFor(run);
     const face = faces.current.get(faceKey(choice)) ?? (await loadFace(choice).catch(() => undefined));
     await Promise.all(sourceChoicesOf(run).map((c) => c && preload(c)));
-    leaveText();
     const { cover, text } = lift(run, background, choice, face);
     const added = [cover, text].map(normalize);
     // A preview until the text changes: finishEditing drops it when nothing did.
@@ -777,7 +774,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   useEffect(() => {
     if (!file) return;
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target)) return;
+      if (keyBelongsToControl(e)) return;
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key.toLowerCase() === 'a' && viewport.current?.contains(e.target as Node)) {
         e.preventDefault();
@@ -967,7 +964,13 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
 
   useDocumentChanges({
     dirty,
-    save: async () => Boolean(await save('continue')),
+    // Saved here but never downloaded: the next tool, or Close Document, would remove it.
+    undownloaded: revision > 0 && downloaded !== revision,
+    save: async () => {
+      if (dirty) return Boolean(await save('continue'));
+      await download();
+      return true;
+    },
     discard: () => history.reset(savedObjects),
   });
 
@@ -1251,6 +1254,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     onClick={() => {
                       leaveText();
                       setPage((p) => p - 1);
+                      setSelectedId(null);
                     }}
                     className="rounded px-2 py-1 font-semibold text-primary disabled:opacity-40"
                   >
@@ -1263,6 +1267,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     onClick={() => {
                       leaveText();
                       setPage((p) => p + 1);
+                      setSelectedId(null);
                     }}
                     className="rounded px-2 py-1 font-semibold text-primary disabled:opacity-40"
                   >

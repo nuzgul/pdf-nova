@@ -12,6 +12,7 @@ import { ObjectShape } from './ObjectShape';
 import { ic_drag_indicator } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { backgroundAround } from './background';
 import { useScanPatches, type ShownPatch } from './scan-text';
 import type { TextRun } from './text-runs';
 
@@ -168,45 +169,6 @@ function overlap(a: Box, b: Box): number {
   return w > 0 && h > 0 ? w * h : 0;
 }
 
-/**
- * The page colour around a box on the rendered canvas (most common colour in
- * a thin ring outside it), so covered text blends into tinted backgrounds.
- */
-function backgroundAround(canvas: HTMLCanvasElement | null, box: Box, scale: number): string {
-  const ctx = canvas?.getContext('2d', { willReadFrequently: true });
-  if (!canvas || !ctx || !canvas.width) return '#ffffff';
-  const pad = Math.max(2, Math.round(3 * scale));
-  const x0 = Math.max(0, Math.floor(box.x * scale) - pad);
-  const y0 = Math.max(0, Math.floor(box.y * scale) - pad);
-  const x1 = Math.min(canvas.width, Math.ceil((box.x + box.w) * scale) + pad);
-  const y1 = Math.min(canvas.height, Math.ceil((box.y + box.h) * scale) + pad);
-  if (x1 <= x0 || y1 <= y0) return '#ffffff';
-  const { data } = ctx.getImageData(x0, y0, x1 - x0, y1 - y0);
-  const width = x1 - x0;
-  const counts = new Map<number, { n: number; r: number; g: number; b: number }>();
-  for (let y = 0; y < y1 - y0; y++) {
-    for (let x = 0; x < width; x++) {
-      // Only the ring outside the box.
-      if (x >= pad && x < width - pad && y >= pad && y < y1 - y0 - pad) continue;
-      const i = (y * width + x) * 4;
-      const key = ((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4);
-      const c = counts.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
-      c.n++;
-      c.r += data[i];
-      c.g += data[i + 1];
-      c.b += data[i + 2];
-      counts.set(key, c);
-    }
-  }
-  const best = [...counts.values()].sort((a, b) => b.n - a.n)[0];
-  if (!best) return '#ffffff';
-  const hex = (v: number) =>
-    Math.round(v / best.n)
-      .toString(16)
-      .padStart(2, '0');
-  return `#${hex(best.r)}${hex(best.g)}${hex(best.b)}`;
-}
-
 function ScanPatchImage({ id, patch }: { id: string; patch: ShownPatch }) {
   if (!patch.url) return null;
   return (
@@ -234,6 +196,14 @@ export function PageStage(props: StageProps) {
     setGestureState(value);
   }
   const frame = useRef(0);
+  /** The pointer that started the gesture: a second finger neither replaces nor joins it. */
+  const pointer = useRef<number | null>(null);
+  const otherPointer = (e: { pointerId: number }) =>
+    gestureRef.current !== null && e.pointerId !== pointer.current;
+  function capture(e: ReactPointerEvent) {
+    pointer.current = e.pointerId;
+    svgRef.current?.setPointerCapture(e.pointerId);
+  }
   const lastRunPress = useRef<{ run: TextRun; at: number } | null>(null);
   const lastObjectPress = useRef<{ id: string; at: number } | null>(null);
   const pending = useRef<{ clientX: number; clientY: number; shiftKey: boolean } | null>(null);
@@ -331,21 +301,21 @@ export function PageStage(props: StageProps) {
   };
 
   function onBackgroundDown(e: ReactPointerEvent<SVGSVGElement>) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || otherPointer(e)) return;
     const p = point(e);
     if (tool === 'select' || tool === 'edit-text' || tool === 'image' || tool === 'signature') {
       props.onSelect(null);
       if (editingId) props.onStopEdit();
       return;
     }
-    (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    capture(e);
     if (tool === 'ink') setGesture({ kind: 'ink', points: [p] });
     else if (tool === 'note') props.onCreate('note', { x: p.x - 10, y: p.y - 10, w: 20, h: 20 });
     else setGesture({ kind: 'create', tool, start: p, current: p });
   }
 
   function onObjectDown(e: ReactPointerEvent, o: EditorObject) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || otherPointer(e)) return;
     e.stopPropagation();
     if (editingId === o.id) return;
     svgRef.current?.focus();
@@ -367,7 +337,7 @@ export function PageStage(props: StageProps) {
     }
     props.onSelect(o.id, additive);
     if (additive) return;
-    svgRef.current?.setPointerCapture(e.pointerId);
+    capture(e);
     setGesture({
       kind: 'move',
       id: o.id,
@@ -382,13 +352,14 @@ export function PageStage(props: StageProps) {
   }
 
   function onHandleDown(e: ReactPointerEvent, handle: Handle) {
-    if (!selected) return;
+    if (!selected || otherPointer(e)) return;
     e.stopPropagation();
-    svgRef.current?.setPointerCapture(e.pointerId);
+    capture(e);
     setGesture({ kind: 'resize', id: selected.id, handle, origin: selected });
   }
 
   function onMove(e: ReactPointerEvent) {
+    if (otherPointer(e)) return;
     pending.current = { clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey };
     if (!frame.current)
       frame.current = requestAnimationFrame(() => {
@@ -444,7 +415,8 @@ export function PageStage(props: StageProps) {
     }
   }
 
-  function onUp() {
+  function onUp(e: ReactPointerEvent) {
+    if (otherPointer(e)) return;
     cancelAnimationFrame(frame.current);
     frame.current = 0;
     if (pending.current) processMove(pending.current);
@@ -521,7 +493,7 @@ export function PageStage(props: StageProps) {
           cursor: gesture?.kind === 'lift' || gesture?.kind === 'move' ? 'move' : editMode ? 'text' : 'move',
         }}
         onPointerDown={(e) => {
-          if (e.button !== 0 || (!editMode && e.pointerType === 'touch')) return;
+          if (e.button !== 0 || (!editMode && e.pointerType === 'touch') || otherPointer(e)) return;
           // preventDefault keeps focus in the text box that opens on click (mousedown would blur it).
           e.preventDefault();
           e.stopPropagation();
@@ -535,7 +507,9 @@ export function PageStage(props: StageProps) {
             props.onPickRun(run, sample(run));
             return;
           }
-          svgRef.current?.setPointerCapture(e.pointerId);
+          // Typing kept going in the open text box is recorded first: cancelling the drag must not undo it.
+          props.onCommit();
+          capture(e);
           setGesture({ kind: 'lift', run, start: point(e), background: sample(run), editOnClick: editMode });
         }}
       >
@@ -577,7 +551,8 @@ export function PageStage(props: StageProps) {
         onPointerDown={onBackgroundDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        onPointerCancel={() => {
+        onPointerCancel={(e) => {
+          if (otherPointer(e)) return;
           cancelAnimationFrame(frame.current);
           frame.current = 0;
           pending.current = null;
@@ -690,10 +665,12 @@ export function PageStage(props: StageProps) {
           className="absolute z-10 flex h-6 w-6 cursor-move items-center justify-center rounded-md bg-primary-container text-on-primary shadow-md"
           style={{ left: editing.x * zoom, top: Math.max(0, editing.y * zoom - 28), touchAction: 'none' }}
           onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            // Keep typing focus in the text box while it moves.
+            if (e.button !== 0 || otherPointer(e)) return;
+            // Keep typing focus in the text box while it moves, and record the typing first: cancelling the move
+            // must not undo it.
             e.preventDefault();
-            svgRef.current?.setPointerCapture(e.pointerId);
+            props.onCommit();
+            capture(e);
             setGesture({
               kind: 'move',
               id: editing.id,
@@ -713,7 +690,12 @@ export function PageStage(props: StageProps) {
           dir="auto"
           value={editing.text}
           onChange={(e) => props.onEditText(editing.id, e.target.value)}
-          onBlur={() => props.onStopEdit(true)}
+          onBlur={(e) => {
+            // A new, empty box styled before typing (focus moved into the Inspector) stays open; clicking the page
+            // elsewhere, Escape or another tool still ends it (and removes it while empty).
+            if (!editing.text && (e.relatedTarget as Element | null)?.closest('[data-inspector]')) return;
+            props.onStopEdit(true);
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Escape') props.onStopEdit(true);
             e.stopPropagation();

@@ -27,8 +27,31 @@ export interface VisualBox {
   visualHeight: number;
 }
 
+type Rect = { x: number; y: number; width: number; height: number };
+
+/** A box written with its corners in any order ([0 842 595 0]): lower-left origin, positive size. */
+function normalized({ x, y, width, height }: Rect): Rect {
+  return {
+    x: Math.min(x, x + width),
+    y: Math.min(y, y + height),
+    width: Math.abs(width),
+    height: Math.abs(height),
+  };
+}
+
+/** The page area viewers show (as pdf.js does): the CropBox clipped to the MediaBox, or the MediaBox. */
+function visibleRect(page: PDFPage): Rect {
+  const media = normalized(page.getMediaBox());
+  const crop = normalized(page.getCropBox());
+  const x = Math.max(media.x, crop.x);
+  const y = Math.max(media.y, crop.y);
+  const width = Math.min(media.x + media.width, crop.x + crop.width) - x;
+  const height = Math.min(media.y + media.height, crop.y + crop.height) - y;
+  return width > 0 && height > 0 ? { x, y, width, height } : media;
+}
+
 export function visualBox(page: PDFPage): VisualBox {
-  const { x, y, width, height } = page.getCropBox();
+  const { x, y, width, height } = visibleRect(page);
   const rotation = normalizeRotation(page.getRotation().angle);
   const swap = rotation === 90 || rotation === 270;
   return {

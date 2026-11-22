@@ -117,6 +117,18 @@ describe('historyReducer', () => {
     expect(sizes(moved)).toEqual([10, 30]);
   });
 
+  it('keeps typing when a drag started from the open text box is cancelled (ED-2)', () => {
+    // Typing is a preview; PageStage commits it as the move handle (or a text run) is pressed.
+    const typed = run(
+      start(),
+      { type: 'preview', next: patch({ color: 'typed' }) },
+      { type: 'commit', limit: 100 },
+    );
+    const cancelled = run(typed, { type: 'preview', next: patch({ size: 40 }) }, { type: 'cancel' });
+    expect(cancelled.present).toEqual([{ id: 'a', size: 10, color: 'typed' }]);
+    expect(run(cancelled, { type: 'undo' }).present).toEqual([{ id: 'a', size: 10 }]);
+  });
+
   it('keeps at most `limit` past steps', () => {
     let s = start();
     for (let i = 0; i < 5; i++) s = run(s, { type: 'set', next: patch({ size: 20 + i }), limit: 3, at: i });

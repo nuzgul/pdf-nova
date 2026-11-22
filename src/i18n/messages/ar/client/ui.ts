@@ -78,7 +78,7 @@ const ui: DeepPartial<Messages['client']['ui']> = {
     title: 'تغييرات غير محفوظة',
     // Close this document and remove its local recovery data? You have changes that have not been saved.
     closeAndRemove:
-      'هل تريد إغلاق هذا المستند وإزالة بيانات الاسترداد المحلية الخاصة به؟ لديك تغييرات لم يتم حفظها.',
+      'هل تريد إغلاق هذا المستند وإزالة بيانات الاسترداد المحلية الخاصة به؟ لديك تغييرات لم يتم تنزيلها بعد.',
     // Save your changes before leaving this tool?
     saveBeforeLeaving: 'هل تريد حفظ تغييراتك قبل مغادرة هذه الأداة؟',
     // The document could not be saved. Stay here to resolve the error, or discard your changes.

@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getDocumentChanges, setNavigationGuard, useActiveDocument } from '@/lib/files/document-session';
+import {
+  getDocumentChanges,
+  hasWorkToProtect,
+  setNavigationGuard,
+  useActiveDocument,
+} from '@/lib/files/document-session';
 import { stripBasePath } from '@/config/base-path';
 import { useI18n } from '@/i18n/client';
 
@@ -20,6 +25,7 @@ export function DocumentSessionGuard() {
       setFailure(false);
       setPending({ action, removing });
     });
+    // A reload brings back a saved revision (document-session.ts): only unsaved changes are asked about here.
     const unload = (event: BeforeUnloadEvent) => {
       if (!getDocumentChanges()?.dirty) return;
       event.preventDefault();
@@ -43,7 +49,7 @@ export function DocumentSessionGuard() {
         (url.pathname === location.pathname && url.search === location.search && url.hash)
       )
         return;
-      if (!getDocumentChanges()?.dirty) return;
+      if (!hasWorkToProtect()) return;
       event.preventDefault();
       event.stopPropagation();
       setFailure(false);
@@ -88,7 +94,7 @@ export function DocumentSessionGuard() {
         if (Number.isFinite(targetIndex)) currentIndex = targetIndex;
         return;
       }
-      if (allowNext || !getDocumentChanges()?.dirty || !Number.isFinite(targetIndex)) {
+      if (allowNext || !hasWorkToProtect() || !Number.isFinite(targetIndex)) {
         allowNext = false;
         if (Number.isFinite(targetIndex)) currentIndex = targetIndex;
         lastHref = location.href;
