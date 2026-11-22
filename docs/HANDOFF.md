@@ -1,5 +1,19 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-22: BUG-FREE PASS — branch `claude/bug-free-pass` (on top of `claude/expensive-mode-pass`), IN PROGRESS, NOT deployed
+
+Owner (`/be-ambitious`): "review the app code and analyse its functions and tell me what should be fixed and
+optimised, plus I want this app bug free". Ledger with every finding and its status:
+`docs/bug-free-pass/FINDINGS.md`. Done so far: `714593f` (self-delete refused while a subscription renews or for
+admin team members; four flaky/stale tests fixed). Fix agents were working on the rest in the main checkout
+(uncommitted files may be theirs).
+
+**When the owner says proceed:** read FINDINGS.md; `git status` shows uncommitted fixes — review each diff, run its
+unit tests, commit by area; mark rows DONE; then `npm run typecheck && npm run lint && npm test -- --maxWorkers=2`,
+`npm run build`, `npm run test:e2e -- --workers=2` (account, analytics, editor*, document-session, split, merge,
+page-tools, redact, compress, new searchable-pdf spec first). Deploy only on the owner's OK, after merging the
+newest live branch (see the expensive-mode entry below: both branches deploy together).
+
 ## ▶ 2026-11-21 (evening): "MAKE IT EXPENSIVE" PASS — branch `claude/expensive-mode-pass`, NOT merged, NOT deployed
 
 Owner: `/premium-ui and expensive-mode-reference` (the skill's expensive mode: how the site responds and moves, no
