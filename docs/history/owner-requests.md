@@ -2637,7 +2637,6 @@ Branch `claude/premium-ui-high-fixes-536f44`. State: top of docs/HANDOFF.md; det
 
 Done locally on branch `claude/home-premium-redesign-4645`, not deployed. Notes: docs/ui-premium/home-v2/README.md;
 state and what to do on "deploy": top of docs/HANDOFF.md.
-
 ## 2026-11-21 — Load the PDF engines before the file is picked
 
 > (Relayed by the starting session, paraphrased:) why does Compress show "Analysing…" for a while after a file is
@@ -2666,19 +2665,18 @@ Read as: run the premium-ui skill's expensive mode (references/expensive-mode.md
 
 > (After comparing the local home redesign, with five screenshots:) "replace in whole website not just the home
 > page the add file icon animated
->
-> - add numbers of tools in evry outil cat like notification number or something , seond screenshot
-> - third screenshot , keep only the top search bar with style of bottom search bar also ith its place holder
-> - forth screenshot , why says only 39 outils , fix it and change the icon next to it to something modern and
+> * add numbers of tools in evry outil cat like notification number or something , seond screenshot
+> * third screenshot , keep only the top search bar with style of bottom search bar also ith its place holder
+> * forth screenshot , why says only 39 outils , fix it and change the icon next to it to something modern and
 >   animated , aslo style the bar menu under it
-> - adapt to dashboard admin style , i feel like shown in fifth screenshot , the box are more shown and change to
+> * adapt to dashboard admin style , i feel like shown in fifth screenshot , the box are more shown and change to
 >   same background effect but keep the shapes also change to admin card , box style , combination of background
 >   color and box make it more show and seen , and also left menu make it same as the admin dashboard , also
 >   chaneg to the menu of admin dahsboard , with blured background and fixed and also page can scrol behnd it
-> - i feel the work done only one the home page of UI/UX design not adtepted to the whole website , fix it"
->   then, while the work was running: "dont deply anything yet after u finish"
->   then, asked whether the public pages keep the red brand colours or take the admin's lavender: "Do what u
->   recommande" → red kept (the recommendation), no code change.
+> * i feel the work done only one the home page of UI/UX design not adtepted to the whole website , fix it"
+> then, while the work was running: "dont deply anything yet after u finish"
+> then, asked whether the public pages keep the red brand colours or take the admin's lavender: "Do what u
+> recommande" → red kept (the recommendation), no code change.
 
 Done locally on branch `claude/home-premium-redesign-4645`, not deployed. Notes: docs/ui-premium/site-v3/README.md;
 state and what to do on "deploy": top of docs/HANDOFF.md.
@@ -2687,21 +2685,20 @@ state and what to do on "deploy": top of docs/HANDOFF.md.
 
 > (Six screenshots of the local build:)
 > "* i like this section in first screenshot which add another one like but reverse componant for scan to pdf and
-> add like animated demo simple from photo fo image not doc like to edit and transform it as its been scanned
-> with sccanner and keep same background gradiant red of screenshot, i wanna focus about edit pdf and edit
-> sccanned image or doc , and turn image so pdf scanned which will make as doc been scanned with scanner, also
-> in edit text or pdf editor instead of Choose a PDF make Choose a PDF or image
->
-> - second screenshot, redesign it , kinda look out of and boring red color for cta and price card so generic
-> - fix the erreur in third screenshot
-> - forth screenshot, always display the sidebar , but when go page tools & feautures, will do smooth animation
+>   add like animated demo simple from photo fo image not doc like to edit and transform it as its been scanned
+>   with sccanner and keep same background gradiant red of screenshot, i wanna focus about edit pdf and edit
+>   sccanned image or doc , and turn image so pdf scanned which will make as doc been scanned with scanner, also
+>   in edit text or pdf editor instead of Choose a PDF make Choose a PDF or image
+> * second screenshot, redesign it , kinda look out of and boring red color for cta and price card so generic
+> * fix the erreur in third screenshot
+> * forth screenshot, always display the sidebar , but when go page tools & feautures, will do smooth animation
 >   modern, that will display the sidebar expanded (icons + titles ) like second icons and right to it PDF tools ,
 >   so when load page animation will play expand to display all sidebar and show user this sidebar can be expand
 >   then shrink to what is now , only icons , and the menu toggle next to logo will shrink or expand the sidebar
-> - the video tuto make it center and kinda bigger
-> - fifth screenshot , why says 10 coming soon , should evrything already been fixed and done , and AI tools use
+> * the video tuto make it center and kinda bigger
+> * fifth screenshot , why says 10 coming soon , should evrything already been fixed and done , and AI tools use
 >   groq api
-> - six screenshot , when click from free to all to pro , no fancy animation smooth , make it look like its
+> * six screenshot , when click from free to all to pro , no fancy animation smooth , make it look like its
 >   expensive with smooth lil animation and press , like make it prenuim UI"
 
 Done locally on branch `claude/home-premium-redesign-4645`. Notes: docs/ui-premium/site-v3/README.md "Round 4".
