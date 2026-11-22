@@ -35,17 +35,18 @@ export async function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-body-md whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface"
+                className="site-nav-link relative py-1 text-body-md whitespace-nowrap text-on-surface-variant transition-colors hover:text-on-surface"
               >
-                {items[item.id]}
+                <span className="site-nav-label">{items[item.id]}</span>
+                <span aria-hidden className="site-nav-line" />
               </Link>
             ))}
           </nav>
         </div>
-        {/* The search field takes the room the links leave (up to 17rem); phones get the round search button
-            and the finder dialog. The dashboard lives in the account menu and the menu drawer. */}
+        {/* The search field takes the room the links leave (up to 17rem; beside the links it starts compact and
+            grows when focused, styles/shell.css .site-search); phones get the round search button and the finder dialog. The dashboard lives in the account menu and the menu drawer. */}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:gap-3">
-          <ToolSearchField className="hidden max-w-68 min-w-10 flex-1 md:block" />
+          <ToolSearchField className="site-search hidden max-w-68 min-w-10 flex-1 md:block" />
           <ToolFinder className="md:hidden" />
           <LanguageSwitcher className="hidden sm:block" />
           <ThemeToggle />
