@@ -271,7 +271,13 @@ export function PageStage(props: StageProps) {
   }
   const sample = (run: TextRun) =>
     backgroundAround(canvasRef.current, run, (canvasRef.current?.width ?? 0) / pageSize.w);
-  const patches = useScanPatches(file, objects, editingId);
+  // A scanned line's picture is made again once a drag or a resize ends, not on every frame of it.
+  const patches = useScanPatches(
+    file,
+    objects,
+    editingId,
+    gesture?.kind === 'move' || gesture?.kind === 'resize',
+  );
 
   // Render the page with pdf.js at the current zoom (sharp on HiDPI). A newer
   // render cancels the one in flight — pdf.js can't draw twice on one canvas.

@@ -48,18 +48,12 @@ function database(): Promise<IDBDatabase> {
     req.onerror = () => reject(req.error);
   });
 }
-/**
- * Read (readonly) or write one record; null deletes it. 'active': ActiveDocument. A DocumentDraft is two records:
- * 'draft-base' (its file, written once; 'original' when it is the active document's original) and 'draft' (the
- * objects, written on every change).
- */
-async function transaction<T>(mode: IDBTransactionMode, value?: T | null, key = 'active') {
+async function run<T>(mode: IDBTransactionMode, op: (store: IDBObjectStore) => IDBRequest) {
   const db = await database();
   try {
     return await new Promise<T | undefined>((resolve, reject) => {
       const tx = db.transaction('session', mode);
-      const store = tx.objectStore('session');
-      const req = mode === 'readonly' ? store.get(key) : value ? store.put(value, key) : store.delete(key);
+      const req = op(tx.objectStore('session'));
       tx.oncomplete = () => resolve(mode === 'readonly' ? req.result : undefined);
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
@@ -67,6 +61,80 @@ async function transaction<T>(mode: IDBTransactionMode, value?: T | null, key = 
   } finally {
     db.close();
   }
+}
+/**
+ * Read (readonly) or write one record; null deletes it. 'active': ActiveDocument. A DocumentDraft is 'draft-base'
+ * (its file, written once; 'original' when it is the active document's original), 'draft' (the objects, written
+ * on every change) and a 'blob:' record for each picture or font in the objects (written once).
+ */
+function transaction<T>(mode: IDBTransactionMode, value?: T | null, key = 'active') {
+  return run<T>(mode, (store) =>
+    mode === 'readonly' ? store.get(key) : value ? store.put(value, key) : store.delete(key),
+  );
+}
+async function storedKeys() {
+  return new Set(((await run<IDBValidKey[]>('readonly', (store) => store.getAllKeys())) ?? []).map(String));
+}
+
+/**
+ * The bytes of the draft's pictures and fonts (often megabytes) are records of their own, written once, which the
+ * 'draft' record names as { [BLOB]: key }: a change copies and writes only the objects (ED-14). A key is given to
+ * each byte array once (objects are never changed in place, so the same bytes keep the same array).
+ */
+const BLOB = 'blob:';
+const blobKeys = new WeakMap<Uint8Array, string>();
+type BlobRef = { [BLOB]: string };
+const isRef = (v: unknown): v is BlobRef =>
+  !!v && typeof v === 'object' && typeof (v as BlobRef)[BLOB] === 'string' && Object.keys(v).length === 1;
+/** `value` with what `swap` replaces, copying only the objects and arrays on the way to a replaced part. */
+function replaced(value: unknown, swap: (v: unknown) => unknown): unknown {
+  const swapped = swap(value);
+  if (swapped !== value || !value || typeof value !== 'object') return swapped;
+  if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) return value;
+  let copy: Record<string, unknown> | undefined;
+  for (const [k, v] of Object.entries(value)) {
+    const to = replaced(v, swap);
+    if (to !== v)
+      (copy ??= (Array.isArray(value) ? [...value] : { ...value }) as Record<string, unknown>)[k] = to;
+  }
+  return copy ?? value;
+}
+/** The objects with each byte array as a reference to its record, collected in `blobs`. */
+function withRefs(value: unknown, blobs: Map<string, Uint8Array>) {
+  return replaced(value, (v) => {
+    if (!(v instanceof Uint8Array)) return v;
+    let key = blobKeys.get(v);
+    if (!key) blobKeys.set(v, (key = BLOB + crypto.randomUUID()));
+    blobs.set(key, v);
+    return { [BLOB]: key };
+  });
+}
+/**
+ * A stored draft with its bytes back, or null when a record it names is missing. A draft with its bytes inline
+ * (written before ED-14) comes back as it is.
+ */
+async function withBytes<T extends { objects: unknown; saved: unknown }>(draft: T): Promise<T | null> {
+  const bytes = new Map<string, Uint8Array | undefined>();
+  const find = (v: unknown) => {
+    if (isRef(v)) bytes.set(v[BLOB], undefined);
+    return v;
+  };
+  replaced(draft.objects, find);
+  replaced(draft.saved, find);
+  for (const key of bytes.keys()) {
+    const value = await transaction<Uint8Array>('readonly', undefined, key);
+    if (!(value instanceof Uint8Array)) return null;
+    blobKeys.set(value, key);
+    bytes.set(key, value);
+  }
+  const back = (v: unknown) => (isRef(v) ? bytes.get(v[BLOB]) : v);
+  return { ...draft, objects: replaced(draft.objects, back), saved: replaced(draft.saved, back) };
+}
+/** Remove the blob records `keep` does not name, and forget failed writes of ones no longer needed. */
+async function dropBlobs(keep: ReadonlySet<string>, stored?: Set<string>) {
+  stored ??= await storedKeys().catch(() => new Set<string>());
+  for (const key of new Set([...stored, ...failed]))
+    if (key.startsWith(BLOB) && !keep.has(key)) await write(null, key);
 }
 /** Records whose last write failed (storage full): the warning stays until they are stored; saveDraft retries. */
 const failed = new Set<string>();
@@ -90,7 +158,8 @@ export function restoreDocumentSession() {
     loading = (async () => {
       try {
         const saved = await transaction<ActiveDocument>('readonly');
-        const objects = await transaction<Omit<DocumentDraft, 'base'>>('readonly', undefined, 'draft');
+        const stored = await transaction<Omit<DocumentDraft, 'base'>>('readonly', undefined, 'draft');
+        const objects = stored && stored.id === saved?.id ? await withBytes(stored) : null;
         const kept = await transaction<{ id: string; base: File | 'original' }>(
           'readonly',
           undefined,
@@ -105,6 +174,8 @@ export function restoreDocumentSession() {
           await transaction('readwrite', null);
           await transaction('readwrite', null, 'draft');
           await transaction('readwrite', null, 'draft-base');
+          for (const key of await storedKeys())
+            if (key.startsWith(BLOB)) await transaction('readwrite', null, key);
         }
       } catch {
         emit({ error: 'recoveryUnavailable' });
@@ -135,11 +206,11 @@ export function saveDraft({ base, objects, saved }: Omit<DocumentDraft, 'id'>) {
   state = { ...state, draft: { id, base, objects, saved } };
   const newBase = previous?.id !== id || previous.base !== base;
   writes = writes.then(async () => {
-    // The file once (the original by reference), the objects on every change. A record another tab removed (it
-    // opened another tool: getActiveDocumentFor) or whose write failed is written again, so a reload or a crash
-    // still brings this tab's work back.
-    const missing = async (key: string) =>
-      failed.has(key) || !(await transaction('readonly', undefined, key).catch(() => undefined));
+    // The file once (the original by reference), pictures and fonts once, the objects on every change. A record
+    // another tab removed (it opened another tool: getActiveDocumentFor) or whose write failed is written again,
+    // so a reload or a crash still brings this tab's work back.
+    const stored = await storedKeys().catch(() => new Set<string>());
+    const missing = (key: string) => failed.has(key) || !stored.has(key);
     let current = state.document;
     if (current?.id === id) {
       // Work written keeps the document for another day, however long the tab stays open. The record holds the
@@ -149,11 +220,17 @@ export function saveDraft({ base, objects, saved }: Omit<DocumentDraft, 'id'>) {
         current = { ...current, expiresAt: Date.now() + TTL };
         emit({ document: current });
       }
-      if (renew || (await missing('active'))) await write(current, 'active');
-      if (newBase || (await missing('draft-base')))
+      if (renew || missing('active')) await write(current, 'active');
+      if (newBase || missing('draft-base'))
         await write({ id, base: base === document.originalDocument ? 'original' : base }, 'draft-base');
     }
-    await write({ id, objects, saved }, 'draft');
+    const blobs = new Map<string, Uint8Array>();
+    const draft = { id, objects: withRefs(objects, blobs), saved: withRefs(saved, blobs) };
+    for (const [key, bytes] of blobs) if (missing(key)) await write(bytes, key);
+    // A draft naming bytes that are not stored could not be brought back: the last one stays until they are.
+    if ([...blobs.keys()].some((key) => failed.has(key))) return;
+    await write(draft, 'draft');
+    if (!failed.has('draft')) await dropBlobs(new Set(blobs.keys()), stored);
   });
   return writes;
 }
@@ -162,6 +239,7 @@ function dropDraft() {
   state = { ...state, draft: null };
   void persist(null, 'draft');
   void persist(null, 'draft-base');
+  writes = writes.then(() => dropBlobs(new Set()));
 }
 /**
  * The active document for `tool`'s workspace to reopen (after a reload). Owner rule (2026-10-16): every tool opens

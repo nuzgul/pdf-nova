@@ -1791,23 +1791,29 @@ interface ScanPair {
   cover: WhiteoutObject | null;
   /** Everything the patch depends on. */
   key: string;
+  /** The same without the places of the text and its cover: what changes when they are only moved. */
+  still: string;
 }
 
-function scanPairs(objects: readonly EditorObject[]): ScanPair[] {
+export function scanPairs(objects: readonly EditorObject[]): ScanPair[] {
   const covers = new Map(
     objects.flatMap((o) => (o.type === 'whiteout' && o.scan ? [[o.id, o] as const] : [])),
   );
-  const boxKey = (b: Box | null) => b && [b.x, b.y, b.w, b.h];
+  const size = (b: Box | null) => b && [b.w, b.h];
+  const places = (...boxes: (Box | null)[]) => JSON.stringify(boxes.map((b) => b && [b.x, b.y]));
   const pairs: ScanPair[] = [];
   for (const o of objects) {
     if (o.type !== 'text' || !o.scan) continue;
     const cover = (o.coverId && covers.get(o.coverId)) || null;
     if (cover) covers.delete(cover.id);
-    const look = [o.text, boxKey(o), o.rotation, o.overflow, o.lineHeight, scanStyle(o), o.scan.style];
-    pairs.push({ id: o.id, text: o, cover, key: JSON.stringify([look, boxKey(cover)]) });
+    const look = [o.text, size(o), o.rotation, o.overflow, o.lineHeight, scanStyle(o), o.scan.style];
+    const still = JSON.stringify([look, size(cover)]);
+    pairs.push({ id: o.id, text: o, cover, still, key: still + places(o, cover) });
   }
-  for (const cover of covers.values())
-    pairs.push({ id: cover.id, text: null, cover, key: JSON.stringify([null, boxKey(cover)]) });
+  for (const cover of covers.values()) {
+    const still = JSON.stringify([null, size(cover)]);
+    pairs.push({ id: cover.id, text: null, cover, still, key: still + places(cover) });
+  }
   return pairs;
 }
 
@@ -1852,22 +1858,45 @@ export interface ShownPatch extends Box {
   doubt?: boolean;
 }
 
-const NO_PATCHES: ReadonlyMap<string, ShownPatch & { key: string }> = new Map();
+type MadePatch = ShownPatch & Pick<ScanPair, 'key' | 'still'>;
+const NO_PATCHES: ReadonlyMap<string, MadePatch> = new Map();
+
+/**
+ * What the page shows of the pictures made so far (useScanPatches). A line that was only moved keeps its last
+ * picture where it was until the new one is made: the picture holds the scan behind the line, so it is made
+ * again at the new place (once, when a drag ends), never moved along as it is.
+ */
+export function shownPatches(
+  pairs: readonly ScanPair[],
+  made: ReadonlyMap<string, MadePatch>,
+): Map<string, ShownPatch> {
+  const shown = new Map<string, ShownPatch>();
+  for (const pair of pairs) {
+    const patch = made.get(pair.id);
+    if (!patch || (patch.key !== pair.key && patch.still !== pair.still)) continue;
+    shown.set(pair.id, patch);
+    if (pair.text && pair.cover) shown.set(pair.cover.id, { url: null, x: 0, y: 0, w: 0, h: 0 });
+  }
+  return shown;
+}
 
 /**
  * The pictures the page shows in place of replaced scanned lines, by object id: the text's entry is its picture,
  * its cover's entry draws nothing. An object without an entry (its picture is being made, it is being typed in,
- * the page's pixels are not available) is drawn as ordinary text and whiteout.
+ * the page's pixels are not available) is drawn as ordinary text and whiteout. While `holding` (a drag or a resize
+ * in progress) no picture is made: each object's is made once, where the gesture leaves it (ED-11).
  */
 export function useScanPatches(
   file: Blob,
   objects: readonly EditorObject[],
   typingId: string | null,
+  holding = false,
 ): ReadonlyMap<string, ShownPatch> {
   const [made, setMade] = useState(NO_PATCHES);
   const pairs = useMemo(() => scanPairs(objects).filter((p) => p.id !== typingId), [objects, typingId]);
   const asked = useRef(new Map<string, string>());
   useEffect(() => {
+    if (holding) return;
     const now = asked.current;
     for (const id of [...now.keys()]) if (!pairs.some((p) => p.id === id)) now.delete(id);
     for (const pair of pairs) {
@@ -1878,7 +1907,6 @@ export function useScanPatches(
         .then((patch) => {
           // Only the latest state of an object is shown.
           if (now.get(pair.id) !== pair.key) return;
-          if (patch === undefined) return;
           const url = patch
             ? URL.createObjectURL(new Blob([patch.bytes as BlobPart], { type: 'image/png' }))
             : null;
@@ -1887,20 +1915,24 @@ export function useScanPatches(
             const next = new Map(before);
             const old = next.get(pair.id);
             if (old?.url) URL.revokeObjectURL(old.url);
-            next.set(pair.id, {
-              key: pair.key,
-              url,
-              x: box.x,
-              y: box.y,
-              w: box.w,
-              h: box.h,
-              doubt: patch?.doubt,
-            });
+            // No picture (the page's pixels cannot be had): the object is drawn as it is, not as an older picture.
+            if (patch === undefined) next.delete(pair.id);
+            else
+              next.set(pair.id, {
+                key: pair.key,
+                still: pair.still,
+                url,
+                x: box.x,
+                y: box.y,
+                w: box.w,
+                h: box.h,
+                doubt: patch?.doubt,
+              });
             return next;
           });
         });
     }
-  }, [file, pairs]);
+  }, [file, pairs, holding]);
   // A new file starts with no pictures; leaving the page frees them.
   useEffect(() => {
     const now = asked.current;
@@ -1912,14 +1944,5 @@ export function useScanPatches(
       });
     };
   }, [file]);
-  return useMemo(() => {
-    const shown = new Map<string, ShownPatch>();
-    for (const pair of pairs) {
-      const patch = made.get(pair.id);
-      if (patch?.key !== pair.key) continue;
-      shown.set(pair.id, patch);
-      if (pair.text && pair.cover) shown.set(pair.cover.id, { url: null, x: 0, y: 0, w: 0, h: 0 });
-    }
-    return shown;
-  }, [pairs, made]);
+  return useMemo(() => shownPatches(pairs, made), [pairs, made]);
 }

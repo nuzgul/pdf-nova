@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-/** The part of IndexedDB document-session.ts uses, in memory. `failPuts`: keys whose writes fail (storage full). */
+/**
+ * The part of IndexedDB document-session.ts uses, in memory. `failPuts`: key prefixes whose writes fail (storage
+ * full). `puts`: every key written, in order.
+ */
 function fakeIndexedDB(data = new Map<string, unknown>()) {
   const failPuts = new Set<string>();
+  const puts: string[] = [];
   const db = {
     transaction() {
       const tx: Record<string, ((...args: unknown[]) => void) | unknown> = {};
@@ -22,9 +26,15 @@ function fakeIndexedDB(data = new Map<string, unknown>()) {
           finish(() => (req.result = data.get(key)));
           return req;
         },
+        getAllKeys() {
+          const req: { result?: unknown } = {};
+          finish(() => (req.result = [...data.keys()]));
+          return req;
+        },
         put(value: unknown, key: string) {
           finish(() => {
-            if (failPuts.has(key)) throw new Error('QuotaExceededError');
+            if ([...failPuts].some((p) => key.startsWith(p))) throw new Error('QuotaExceededError');
+            puts.push(key);
             data.set(key, value);
           });
           return {};
@@ -45,7 +55,7 @@ function fakeIndexedDB(data = new Map<string, unknown>()) {
       return req;
     },
   };
-  return { indexedDB, data, failPuts };
+  return { indexedDB, data, failPuts, puts };
 }
 
 /** A fresh copy of the module (a new tab, or the same tab after a reload) on `data`. */
@@ -140,5 +150,123 @@ describe('document session records', () => {
     expect(session.getDraft()).toBeNull();
     await session.closeActiveDocument();
     expect([...data.keys()]).toEqual([]);
+  });
+});
+
+/** Byte arrays anywhere in `v`. */
+const bytesIn = (v: unknown): Uint8Array[] =>
+  v instanceof Uint8Array ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(bytesIn) : [];
+const blobKeys = (data: Map<string, unknown>) => [...data.keys()].filter((k) => k.startsWith('blob:'));
+
+describe('pictures and fonts of a draft (ED-14)', () => {
+  const photo = new Uint8Array([1, 2, 3]);
+  const font = new Uint8Array([4, 5]);
+  const image = { id: 'i', type: 'image', x: 0, bytes: photo };
+  const face = { id: 'f', bytes: font };
+  const text = {
+    id: 't',
+    type: 'text',
+    text: 'a',
+    embeddedFont: face,
+    source: { fonts: [{ standIn: face }] },
+  };
+
+  it('writes each one once across saves, and the objects record names them', async () => {
+    const { idb, session } = await load();
+    const file = pdf('a.pdf');
+    await session.openActiveDocument(file, 'pdf-editor');
+    await session.saveDraft({ base: file, objects: [image, text], saved: [image] });
+    await session.saveDraft({ base: file, objects: [image, { ...text, text: 'ab' }], saved: [image] });
+    await session.saveDraft({
+      base: file,
+      objects: [
+        { ...image, x: 5 },
+        { ...text, text: 'abc' },
+      ],
+      saved: [image],
+    });
+    expect(idb.puts.filter((k) => k.startsWith('blob:'))).toHaveLength(2);
+    expect(idb.puts.filter((k) => k === 'draft')).toHaveLength(3);
+    expect(bytesIn(idb.data.get('draft'))).toEqual([]);
+
+    const reloaded = await load(idb.data);
+    await reloaded.session.restoreDocumentSession();
+    const back = reloaded.session.getDraft()!;
+    const [picture, line] = back.objects as [typeof image, typeof text];
+    expect(picture).toMatchObject({ x: 5, bytes: photo });
+    expect(line.embeddedFont.bytes).toEqual(font);
+    expect(line.source.fonts[0].standIn.bytes).toBe(line.embeddedFont.bytes);
+    // A save after the reload writes no bytes again; one without the picture removes its record.
+    await reloaded.session.saveDraft({ base: back.base, objects: back.objects, saved: back.saved });
+    expect(reloaded.idb.puts).toEqual(['draft']);
+    await reloaded.session.saveDraft({ base: back.base, objects: [line], saved: [] });
+    expect(blobKeys(idb.data)).toHaveLength(1);
+    expect(bytesIn(idb.data.get(blobKeys(idb.data)[0]))).toEqual([font]);
+  });
+
+  it('restores a draft written with its bytes inline (before ED-14)', async () => {
+    const data = new Map<string, unknown>();
+    const file = pdf('a.pdf');
+    const { session: first } = await load(data);
+    await first.openActiveDocument(file, 'pdf-editor');
+    const id = first.getActiveDocument()!.id;
+    data.set('draft', { id, objects: [image], saved: [] });
+    data.set('draft-base', { id, base: 'original' });
+
+    const { idb, session } = await load(data);
+    await session.restoreDocumentSession();
+    const draft = session.getDraft()!;
+    expect(draft).toMatchObject({ id, objects: [{ bytes: photo }], base: file });
+    // Its next save moves the bytes to a record of their own.
+    await session.saveDraft({ base: draft.base, objects: draft.objects, saved: draft.saved });
+    expect(idb.puts).toEqual([expect.stringMatching(/^blob:/), 'draft']);
+    expect(bytesIn(data.get('draft'))).toEqual([]);
+  });
+
+  it('Close Document and another tool remove the blob records', async () => {
+    const { idb, session } = await load();
+    const file = pdf('a.pdf');
+    await session.openActiveDocument(file, 'pdf-editor');
+    await session.saveDraft({ base: file, objects: [image, text], saved: [] });
+    expect(blobKeys(idb.data)).toHaveLength(2);
+    await session.closeActiveDocument();
+    expect([...idb.data.keys()]).toEqual([]);
+
+    await session.openActiveDocument(file, 'pdf-editor');
+    await session.saveDraft({ base: file, objects: [image], saved: [] });
+    expect(session.getActiveDocumentFor('compress-pdf')).toBeNull();
+    await session.openActiveDocument(pdf('b.pdf'), 'compress-pdf'); // after the queued removals
+    expect([...idb.data.keys()]).toEqual(['active']);
+  });
+
+  it('keeps the warning and the last draft while a picture cannot be stored, and retries it', async () => {
+    const { idb, session } = await load();
+    const file = pdf('a.pdf');
+    await session.openActiveDocument(file, 'pdf-editor');
+    await session.saveDraft({ base: file, objects: ['first'], saved: [] });
+    idb.failPuts.add('blob:');
+    await session.saveDraft({ base: file, objects: ['first', image], saved: [] });
+    expect(session.getDocumentSessionError()).toBe('storageFull');
+    // A draft naming a picture that is not stored could not be restored: the last one stays.
+    expect(idb.data.get('draft')).toMatchObject({ objects: ['first'] });
+    await session.saveDraft({ base: file, objects: ['first', image, 'second'], saved: [] });
+    expect(session.getDocumentSessionError()).toBe('storageFull');
+
+    idb.failPuts.clear();
+    await session.saveDraft({ base: file, objects: ['first', image, 'third'], saved: [] });
+    expect(session.getDocumentSessionError()).toBeNull();
+    expect(blobKeys(idb.data)).toHaveLength(1);
+    const reloaded = await load(idb.data);
+    await reloaded.session.restoreDocumentSession();
+    expect(reloaded.session.getDraft()).toMatchObject({ objects: ['first', { bytes: photo }, 'third'] });
+
+    // A picture that failed and was then removed is no longer waited for.
+    reloaded.idb.failPuts.add('blob:');
+    const other = { ...image, bytes: new Uint8Array([7]) };
+    await reloaded.session.saveDraft({ base: file, objects: [other], saved: [] });
+    expect(reloaded.session.getDocumentSessionError()).toBe('storageFull');
+    await reloaded.session.saveDraft({ base: file, objects: ['fourth'], saved: [] });
+    expect(reloaded.session.getDocumentSessionError()).toBeNull();
+    expect(blobKeys(idb.data)).toEqual([]);
   });
 });
