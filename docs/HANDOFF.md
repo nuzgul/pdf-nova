@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-22: "Glassy Navbar" reel on the marketing header — committed, NOT deployed
+## ▶ 2026-11-22: "Glassy Navbar" reel on the marketing header — LIVE (`96ca692`, tag `deploy-20261122-181315`), rollback image `pdf-nova-app:before-glassy-navbar-20261122-181315`
 
 Owner: "analyse this reel and do the same behavior to pdf-nova.com and hanoon-labs.com" (Facebook reel
 1412707127636846, Code XR "Glassy Navbar UI": floating glass pill; hovered link grows + underline draws in,
@@ -9,8 +9,9 @@ PDF NOVA already had the glass pill and a search field, so only the missing beha
 (`SiteHeader.tsx`, `styles/shell.css`): marketing links grow 6 % and draw a brand-red underline from their start
 edge (RTL-aware, mouse + keyboard focus only, not on touch, none under reduced motion); at ≥1280px the tool search
 sits compact (11rem) and grows to 20rem on focus. Verified in dev: underline/grow on hover, search 176→317px on
-focus, typecheck + lint pass. Not run: e2e (markup change only; link names unchanged). Deploy = owner's OK
-(`bash scripts/deploy.sh glassy-navbar`). hanoon-labs got the full version (glass pill + site search), see its HANDOFF.
+focus, typecheck + lint pass. Not run: e2e (markup change only; link names unchanged). Deployed on the owner's "Deploy both" as
+the header commit alone on top of `3217e68` (cherry-picked; `claude/bug-free-pass` still holds `a21374f`, `999588b`,
+`50bf8e1` from other sessions, not live). Live check: health `96ca692`, `.site-nav-line` / `.site-search` in the served HTML + CSS. hanoon-labs got the full version (glass pill + site search), see its HANDOFF.
 
 ## ▶ 2026-11-22: BUG-FREE PASS — LIVE (`a9598e2`, tag `deploy-20261122-152200`), rollback image `pdf-nova-app:before-bug-free-pass-20261122-152200`
 
