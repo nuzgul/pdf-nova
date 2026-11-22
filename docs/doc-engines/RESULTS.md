@@ -157,7 +157,26 @@ covered by unit tests only.
 
 ## 5. Verification run of this round
 
-VERIFICATION_PLACEHOLDER
+On the merged branch (live head `fa086b9` merged in), 2026-11-22:
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | pass |
+| `npm run lint` | pass |
+| `npm run i18n:check` | 0 missing, 0 empty, 0 extra, 0 mismatched in fr, es, de, it, ar |
+| `npm run knip` | the same two older exports as on the live branch (`trueSpaces`, `taggedSource`) |
+| `npm run build` | pass |
+| `npm run check:bundles` | ok: every tool page loads 12 chunks, 668 KB raw, before any engine |
+| Unit, full run (`npx vitest run --maxWorkers=2`, 29 min on a loaded machine) | 1,853 passed, 13 failed, 25 skipped |
+| The 13, run alone | all pass: 11 were 30 s timeouts in files this round did not change (translations, AI requests, blog guides, two PDF tests), 1 a knock-on of such a timeout, 1 the area-clear timing bench (now run on request) |
+| End to end, full run (desktop and Pixel 7, 2 workers, 26.6 min) | 283 passed, 5 failed, 26 skipped |
+| The 5, run alone | `editor-paragraphs` (2) pass; `account` (2) pass; `expensive-feel` "phone Back" fails about one run in two, on code identical to the live branch (this round changes nothing outside the editor, the scanner, their libraries and strings) |
+
+New tests of this round: end to end 14 (`editor-scan-area` 4 and 1 on a phone, `editor-scan-more` 2,
+`editor-page-picture` 2, `editor-mixed-page` 2, `scan-quality` 2, `editor-device-fonts` 1); unit
+`page-images` 46, `page-image-export` 6, `scan-erase` 13 (+2 timing benches on request), `device-fonts`,
+`quality`, two more in `scan-look`, five more precision-corpus cases; on request: the real-producer harness
+(`REAL_PDFS=1`, 320 tests) and the scanner corpus (`SCAN_CORPUS=1`).
 
 ## 6. Performance (measured)
 

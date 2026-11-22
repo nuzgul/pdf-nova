@@ -1,5 +1,40 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-22: DOCUMENT ENGINES ROUND (scan, scanned-page editing, native editing) — branch `claude/doc-engines`, merged with live `fa086b9`, checks done, DEPLOYING
+
+Owner master prompt (2026-11-21, "ultimate document scanning & precision PDF editing engine"), then "the goal is to
+optimase those tools to the prefecction". All three features were already live, so the round fixed what measured
+short and added what was missing. Results, measurements and the owner's 50 scenarios:
+`docs/doc-engines/RESULTS.md`; engine detail: `docs/EDIT_PDF_PRECISION.md` sections 12 and 13,
+`docs/scan-engine/RESULTS.md` "Round 2"; working log: `docs/doc-engines/PROGRESS.md`.
+
+- **Scans in the editor:** Whiteout on a scan clears the area to its rebuilt paper (`lib/pdf/scan-erase.ts`); a click
+  on a picture of a scan takes it off the page (move, resize, turn, replace, delete); a colour change recolours the
+  scan's own letters. Also on a scan with text typed over it.
+- **Native PDFs:** a click on an image (Select & Move) takes the page's own image off the page; saved as the same
+  XObject, replaced or removed in the page content (`lib/pdf/page-images.ts`, export in `edit.ts`).
+- **Mixed pages:** in Edit Text a click in a picture reads the text it shows; real text stays real text.
+- **Missing letters:** "Use this computer's fonts" in the Font Library dialog (Chromium desktop, browser permission).
+- **Native text:** measured on 27 real Chromium PDFs / 319 edits (`scripts/real-pdf-corpus.mjs`,
+  `REAL_PDFS=1 npx vitest run tests/real-pdfs/real-producers.test.ts`): in place 298 → 318, pixels changed
+  outside the line in 15 → 1 edits. Width rule changed on purpose (reversible): section 12.
+- **Scanner:** deep shadows divided out, upside-down digits turned, Black & white keeps dots and thin rules, a
+  doubtful outline asks for a check, 13 harder scenes, lost text said on the page (`lib/scan/quality.ts`).
+
+Checks on the merged branch: typecheck, lint, i18n:check (6 languages), knip (the same 2 older exports),
+check:bundles ok; unit 1853 passed in the full run and the 13 that failed under load pass alone (the scan-erase
+timing benches now run on request); production build; e2e 283 passed / 5 failed / 26 skipped in the full run, the 5
+pass alone except `expensive-feel` "phone Back" (intermittent, on code identical to live).
+
+Not run: Firefox, Safari, real phones, Acrobat / Preview, a producer other than Chromium, real camera photos.
+Still weak (said in the docs): curled pages, cream paper under Auto, handwriting and Arabic OCR, 26 of 319
+real-producer edits not exact, scan changes are pixels over the scan (not a redaction).
+
+**When the owner says proceed:** if this entry still says DEPLOYING, check `/api/health` `revision` on
+https://pdf-nova.com against the head of `claude/inspiring-galileo-9g9wm8`; if they differ, run
+`bash scripts/deploy.sh doc-engines` from a clean checkout of that head, then the live checks listed in
+`docs/doc-engines/PROGRESS.md`.
+
 ## ▶ 2026-11-22: EXPENSIVE-MODE FOLLOW-UPS — LIVE (`cc2271d`, tag `deploy-20261122-121246`)
 
 Owner: "proceed with ur recommandation and deploy" (the owner list of the expensive-mode audit).
