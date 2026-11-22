@@ -28,7 +28,7 @@ Safari/Firefox, Word/LibreOffice rendering of right-to-left DOCX, providers (Got
 revision, a redaction with a cross-page link (output must not contain the redacted text), split, PDF to Word, admin
 analytics on a phone.
 
-## ▶ 2026-11-22: DOCUMENT ENGINES ROUND (scan, scanned-page editing, native editing) — branch `claude/doc-engines`, merged with live `fa086b9`, checks done, DEPLOYING
+## ▶ 2026-11-22: DOCUMENT ENGINES ROUND (scan, scanned-page editing, native editing) — LIVE (`c786fd0`, tag `deploy-20261122-144259`)
 
 Owner master prompt (2026-11-21, "ultimate document scanning & precision PDF editing engine"), then "the goal is to
 optimase those tools to the prefecction". All three features were already live, so the round fixed what measured
@@ -52,16 +52,28 @@ short and added what was missing. Results, measurements and the owner's 50 scena
 Checks on the merged branch: typecheck, lint, i18n:check (6 languages), knip (the same 2 older exports),
 check:bundles ok; unit 1853 passed in the full run and the 13 that failed under load pass alone (the scan-erase
 timing benches now run on request); production build; e2e 283 passed / 5 failed / 26 skipped in the full run, the 5
-pass alone except `expensive-feel` "phone Back" (intermittent, on code identical to live).
+pass alone except `expensive-feel` "phone Back" (intermittent, on code identical to live); the test was at fault, fixed in the next commit).
 
 Not run: Firefox, Safari, real phones, Acrobat / Preview, a producer other than Chromium, real camera photos.
 Still weak (said in the docs): curled pages, cream paper under Auto, handwriting and Arabic OCR, 26 of 319
 real-producer edits not exact, scan changes are pixels over the scan (not a redaction).
 
-**When the owner says proceed:** if this entry still says DEPLOYING, check `/api/health` `revision` on
-https://pdf-nova.com against the head of `claude/inspiring-galileo-9g9wm8`; if they differ, run
-`bash scripts/deploy.sh doc-engines` from a clean checkout of that head, then the live checks listed in
-`docs/doc-engines/PROGRESS.md`.
+Deployed 2026-11-22 14:43 UTC with `bash scripts/deploy.sh doc-engines` (branch `claude/doc-engines` pushed as the
+live branch). Rollback image `pdf-nova-app:before-doc-engines-20261122-144259`; code and database backups of the
+same name in `/root`. Checked on https://pdf-nova.com afterwards: `/api/health` revision `c786fd0`, status ok;
+37 end-to-end tests of the round run against the live site itself, all passed (visits not counted):
+`editor-page-picture` 2, `editor-scan-area` 4 and 1 on a phone, `editor-mixed-page` 2, `editor-scan-more` 2,
+`scan-quality` 2, `editor-device-fonts` 1, `editor-scan` 6 and 1 on a phone, `editor-paragraphs` 7,
+`scan` 9. Not checked on live: Firefox, Safari, real phones, signed-in pages.
+
+Gotcha for live checks: a temporary Playwright config must not sit in `test-results/` (Playwright empties its
+output folder when a run starts, the config with it: the first live run failed for that reason alone). Keep it
+outside the tree, import `@playwright/test` by a `file:///…/node_modules/@playwright/test/index.mjs` URL and give
+it its own `outputDir`.
+
+**When the owner says proceed:** nothing of this round is left to do. Ideas for a next round, none started, are at
+the end of `docs/doc-engines/PROGRESS.md` (kerned pairs and ligatures for words typed again, Arabic digits in the
+Latin look-alike, a mesh flattening for curled pages, a real Arabic scan and real camera photos, Firefox / Safari).
 
 ## ▶ 2026-11-22: EXPENSIVE-MODE FOLLOW-UPS — LIVE (`cc2271d`, tag `deploy-20261122-121246`)
 
@@ -82,6 +94,10 @@ document-session pass; home-design and responsive.mobile failed under load then 
 **Live:** /api/health cc2271d; Back 8/8 exact (desktop 5, phone 3); phone bar transparent line at top, soft edge
 after scrolling; rail/pills `cubic-bezier(0.16, 1, 0.3, 1)`. Rollback image
 `pdf-nova-app:before-expensive-followups-20261122-121246`.
+
+**Later:** the intermittent "phone Back" e2e failure was the test: the sticky header covers the link, so
+Playwright scrolls again before clicking, and the position read before the click was stale (Back restored the real
+one). The test now reads scrollY at the click; Back specs 8/8 on a local build, live probe 10/10 exact.
 
 **When the owner says proceed:** real phone check (touch press, page-edge bounce, drawer, bar edge).
 

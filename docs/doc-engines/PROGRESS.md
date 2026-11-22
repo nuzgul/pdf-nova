@@ -74,7 +74,7 @@ pieces (A to C) come with it. Weak cases already measured in the docs, to fix an
 - C, mixed pages: in Edit Text a click inside a large image of a page that also has real text reads that picture
   (whole-page OCR, lines kept only inside image boxes and off the real text) and offers its lines as scan lines.
 
-## State (2026-11-22, evening): everything built, merged with live, verified; deploy in progress
+## State (2026-11-22, evening): LIVE (`c786fd0`, tag `deploy-20261122-144259`); 37 live end-to-end checks passed
 
 All of A to E is done; what was built and measured is in `RESULTS.md` (this folder). Added to the plan on the way:
 the real-producer corpus and its ten fixes (native text), device fonts, in-place recolouring of scanned words, a

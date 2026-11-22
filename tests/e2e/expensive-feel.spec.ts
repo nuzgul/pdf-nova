@@ -264,13 +264,26 @@ for (const [label, size] of [
         const link = page.locator('[data-slug] a, a[data-slug]').filter({ visible: true }).nth(5);
         await link.scrollIntoViewIfNeeded();
         await page.waitForTimeout(400);
-        const left = await page.evaluate(() => Math.round(scrollY));
-        expect(left).toBeGreaterThan(400);
+        // Read the position at the click itself: when the sticky header covers the link, Playwright scrolls the
+        // page again before it clicks, so a position read before the click is not where the page was left.
+        await page.evaluate(() =>
+          addEventListener(
+            'click',
+            () => ((window as unknown as { __left: number }).__left = Math.round(scrollY)),
+            {
+              capture: true,
+              once: true,
+            },
+          ),
+        );
         await Promise.all([page.waitForURL((u) => u.pathname !== '/'), link.click()]);
+        const left = await page.evaluate(() => (window as unknown as { __left: number }).__left);
+        expect(left).toBeGreaterThan(400);
         await page.waitForTimeout(800);
         await page.goBack();
-        await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(left - 3);
-        expect(Math.abs((await page.evaluate(() => Math.round(scrollY))) - left)).toBeLessThanOrEqual(2);
+        await expect
+          .poll(async () => Math.abs((await page.evaluate(() => Math.round(scrollY))) - left))
+          .toBeLessThanOrEqual(2);
       }
     });
   });
