@@ -178,6 +178,15 @@ New tests of this round: end to end 14 (`editor-scan-area` 4 and 1 on a phone, `
 `quality`, two more in `scan-look`, five more precision-corpus cases; on request: the real-producer harness
 (`REAL_PDFS=1`, 320 tests) and the scanner corpus (`SCAN_CORPUS=1`).
 
+### Production
+
+Deployed 2026-11-22 14:43 UTC: https://pdf-nova.com runs `c786fd0` (tag `deploy-20261122-144259`; rollback image
+`pdf-nova-app:before-doc-engines-20261122-144259`). 37 end-to-end tests of this round were then run against the
+live site itself (visits not counted) and passed: native images 2, scan areas and pictures 4 and 1 on a phone,
+mixed pages 2, scanned text 2 + 6 and 1 on a phone, lost-text notice 2, device fonts 1, paragraphs 7, Scan to PDF
+9. A first live run failed for a reason of its own (its temporary config sat in the folder Playwright empties) and
+is not counted.
+
 ## 6. Performance (measured)
 
 - Scanner, medians in one process: detect 251 ms, Auto render 792 ms, Black & white render 630 ms for a photo of

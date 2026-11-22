@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-22: DOCUMENT ENGINES ROUND (scan, scanned-page editing, native editing) — branch `claude/doc-engines`, merged with live `fa086b9`, checks done, DEPLOYING
+## ▶ 2026-11-22: DOCUMENT ENGINES ROUND (scan, scanned-page editing, native editing) — LIVE (`c786fd0`, tag `deploy-20261122-144259`)
 
 Owner master prompt (2026-11-21, "ultimate document scanning & precision PDF editing engine"), then "the goal is to
 optimase those tools to the prefecction". All three features were already live, so the round fixed what measured
@@ -30,10 +30,22 @@ Not run: Firefox, Safari, real phones, Acrobat / Preview, a producer other than 
 Still weak (said in the docs): curled pages, cream paper under Auto, handwriting and Arabic OCR, 26 of 319
 real-producer edits not exact, scan changes are pixels over the scan (not a redaction).
 
-**When the owner says proceed:** if this entry still says DEPLOYING, check `/api/health` `revision` on
-https://pdf-nova.com against the head of `claude/inspiring-galileo-9g9wm8`; if they differ, run
-`bash scripts/deploy.sh doc-engines` from a clean checkout of that head, then the live checks listed in
-`docs/doc-engines/PROGRESS.md`.
+Deployed 2026-11-22 14:43 UTC with `bash scripts/deploy.sh doc-engines` (branch `claude/doc-engines` pushed as the
+live branch). Rollback image `pdf-nova-app:before-doc-engines-20261122-144259`; code and database backups of the
+same name in `/root`. Checked on https://pdf-nova.com afterwards: `/api/health` revision `c786fd0`, status ok;
+37 end-to-end tests of the round run against the live site itself, all passed (visits not counted):
+`editor-page-picture` 2, `editor-scan-area` 4 and 1 on a phone, `editor-mixed-page` 2, `editor-scan-more` 2,
+`scan-quality` 2, `editor-device-fonts` 1, `editor-scan` 6 and 1 on a phone, `editor-paragraphs` 7,
+`scan` 9. Not checked on live: Firefox, Safari, real phones, signed-in pages.
+
+Gotcha for live checks: a temporary Playwright config must not sit in `test-results/` (Playwright empties its
+output folder when a run starts, the config with it: the first live run failed for that reason alone). Keep it
+outside the tree, import `@playwright/test` by a `file:///…/node_modules/@playwright/test/index.mjs` URL and give
+it its own `outputDir`.
+
+**When the owner says proceed:** nothing of this round is left to do. Ideas for a next round, none started, are at
+the end of `docs/doc-engines/PROGRESS.md` (kerned pairs and ligatures for words typed again, Arabic digits in the
+Latin look-alike, a mesh flattening for curled pages, a real Arabic scan and real camera photos, Firefox / Safari).
 
 ## ▶ 2026-11-22: EXPENSIVE-MODE FOLLOW-UPS — LIVE (`cc2271d`, tag `deploy-20261122-121246`)
 
