@@ -7,7 +7,8 @@
 //     node scripts/blog-screenshots.mjs [http://localhost:3101] [slug …]
 // "start" = the tool as it opens; "workspace" = the tool with a sample document (made here, no real data).
 // Guides with `shots` load a document from blog-edit-samples.mjs (in the guide's language) and act on it first:
-// `hover` a line with Edit Text, `edit` it (retype `edit[0]` as `edit[1]`), or draw a `whiteout` over it.
+// `hover` a line with Edit Text, `edit` it (retype `edit[0]` as `edit[1]`), draw a `whiteout` over it, or click
+// and drag a `picture` with Select & Move.
 // LANGS=en,fr limits a run to some languages.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { strToU8, zipSync } from 'fflate';
@@ -84,6 +85,11 @@ const SHOTS = {
       ['missing', 'edit', 'menuMissing'],
     ],
   },
+  'move-replace-remove-picture-in-pdf': {
+    path: '/pdf-editor',
+    sample: 'picture',
+    shots: [['start'], ['workspace', 'picture']],
+  },
   'edit-pdf-vs-whiteout': {
     path: '/edit-pdf',
     sample: 'quote',
@@ -150,6 +156,23 @@ const ACTIONS = {
       await page.getByRole('button', { name: dismiss, exact: true }).first().click();
     }
     await page.waitForTimeout(500);
+  },
+  /** Select & Move is the PDF Editor's first tool: click the picture, then drag it a little. */
+  async picture(page, lang, doc) {
+    const p = await inView(page, doc.spot());
+    await page.mouse.click(p.x, p.y);
+    await page.waitForTimeout(1500);
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.mouse.move(p.x + 30, p.y + 20, { steps: 8 });
+    await page.mouse.up();
+    // Close the "taken off the page" notice: it would cover the bottom of the page.
+    const dismiss = /dismiss: '([^']+)'/.exec(
+      readFileSync(`src/i18n/messages/${lang}/workspaces/editor.ts`, 'utf8'),
+    )[1];
+    await page.getByRole('button', { name: dismiss, exact: true }).first().click();
+    await page.mouse.move(5, 500);
+    await page.waitForTimeout(1000);
   },
   async whiteout(page, lang, doc) {
     await pickTool(page, lang, 'whiteout');
@@ -369,7 +392,12 @@ for (const [slug, s] of Object.entries(SHOTS)) {
     const prefix = lang === 'en' ? '' : `/${lang}`;
     const suffix = lang === 'en' ? '' : `-${lang}`;
     const shots = s.shots
-      ? s.shots.map(([name, act, sample = s.sample]) => [name, s.path, () => EDIT_SAMPLES[sample](lang), act])
+      ? s.shots.map(([name, act, sample = s.sample]) => [
+          name,
+          s.path,
+          act && (() => EDIT_SAMPLES[sample](lang)), // no action: the tool as it opens
+          act,
+        ])
       : [
           ['start', s.path],
           ['workspace', s.workspacePath ?? s.path, files],

@@ -1,6 +1,6 @@
 # Blog content plan and keyword map
 
-Status 2026-11-11. 41 guides × 6 languages (en, fr, es, de, it, ar) = 246 pages (5 text-editing guides added 2026-11-11, owner rule: marketing about the editor), same slug in every language
+Status 2026-11-22. 42 guides × 6 languages (en, fr, es, de, it, ar) = 252 pages (5 text-editing guides added 2026-11-11, owner rule: marketing about the editor; picture guide added 2026-11-22), same slug in every language
 (hreflang). Files: `content/articles/<locale>/<slug>.md`; topic + main tool: `src/features/content/blog-topics.ts`;
 rules: `docs/blog/WRITING_GUIDE.md`; full per-language list with titles: `docs/blog/INVENTORY.md`.
 
@@ -27,6 +27,7 @@ Intent: I = informational / how-to, P = problem / troubleshooting, C = compariso
 | edit-pdf-cv-resume | edit a PDF CV / resume | I | /edit-pdf | edit |
 | keep-original-font-when-editing-pdf | font changes when editing a PDF / keep original font | P | /edit-pdf | edit |
 | edit-pdf-vs-whiteout | white box over PDF text vs editing it (fr: masquer un texte PDF en blanc) | C | /edit-pdf | edit |
+| move-replace-remove-picture-in-pdf | move / replace / remove a picture in a PDF, scans included | I | /pdf-editor | edit |
 | fill-pdf-form-online | fill in a PDF form online | I | /fill-pdf-form | edit |
 | create-fillable-pdf-form | create a fillable PDF form free | I | /pdf-form-builder | edit |
 | annotate-highlight-pdf | highlight / annotate a PDF online | I | /annotate-pdf | edit |
