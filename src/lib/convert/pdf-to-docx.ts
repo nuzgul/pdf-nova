@@ -162,6 +162,43 @@ async function pageImages(
 
 const twip = (pt: number) => Math.round(pt * 20);
 
+type PageSection = {
+  width: number;
+  height: number;
+  children: InstanceType<typeof import('docx').Paragraph>[];
+};
+
+/** The section pages of this size (twips) go into: the last one when it matches, else a new one. */
+export function sectionFor(sections: PageSection[], width: number, height: number) {
+  const last = sections.at(-1);
+  if (last && last.width === width && last.height === height)
+    return { children: last.children, created: false };
+  const children: PageSection['children'] = [];
+  sections.push({ width, height, children });
+  return { children, created: !!last };
+}
+
+/** Word sections for these page runs; landscape pages get the orientation flag Word needs to print them right. */
+export function wordSections(docx: typeof import('docx'), sections: PageSection[]) {
+  const { Paragraph, PageOrientation } = docx;
+  return (
+    sections.length ? sections : [{ width: 12240, height: 15840, children: [] as PageSection['children'] }]
+  ).map((sec) => ({
+    properties: {
+      page: {
+        // docx takes the portrait dimensions and swaps them itself for landscape.
+        size: {
+          width: Math.min(sec.width, sec.height),
+          height: Math.max(sec.width, sec.height),
+          orientation: sec.width > sec.height ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT,
+        },
+        margin: { top: twip(54), bottom: twip(54), left: twip(60), right: twip(60) },
+      },
+    },
+    children: sec.children.length ? sec.children : [new Paragraph({ children: [] })],
+  }));
+}
+
 /**
  * A text block as a Word paragraph, or null when it has no text. Characters XML cannot hold are dropped (Word
  * refuses the whole file over one). A right-to-left block is a bidirectional paragraph; it then starts at the
@@ -226,9 +263,8 @@ export async function pdfToDocx(file: Blob, options: DocxOptions): Promise<DocxR
   const { Document, Packer, Paragraph, AlignmentType, ImageRun, LevelFormat } = docx;
 
   const indices = options.pages?.length ? options.pages : Array.from({ length: doc.numPages }, (_, i) => i);
-  const first = await doc.getPage(indices[0] + 1);
-  const firstViewport = first.getViewport({ scale: 1 });
-  const children: InstanceType<typeof Paragraph>[] = [];
+  // One Word section per run of pages with the same visual size (the viewport applies /Rotate).
+  const sections: PageSection[] = [];
   let paragraphs = 0;
   let images = 0;
   const imageOnlyPages: number[] = [];
@@ -255,12 +291,20 @@ export async function pdfToDocx(file: Blob, options: DocxOptions): Promise<DocxR
     blocks.sort((a, b) => a.top - b.top);
     page.cleanup();
 
+    let children = sections.at(-1)?.children;
+    let newSection = false;
+    if (blocks.length) {
+      const target = sectionFor(sections, twip(viewport.width), twip(viewport.height));
+      children = target.children;
+      newSection = target.created;
+    }
     blocks.forEach((b, i) => {
-      const pageBreakBefore = n > 0 && i === 0;
+      // A new section already starts on a new page.
+      const pageBreakBefore = n > 0 && i === 0 && !newSection;
       if (b.kind === 'image') {
         const maxW = viewport.width - 144;
         const scale = Math.min(1, maxW / b.width);
-        children.push(
+        children!.push(
           new Paragraph({
             pageBreakBefore,
             children: [
@@ -281,7 +325,7 @@ export async function pdfToDocx(file: Blob, options: DocxOptions): Promise<DocxR
       }
       const paragraph = textParagraph(docx, b, pageBreakBefore);
       if (!paragraph) return;
-      children.push(paragraph);
+      children!.push(paragraph);
       paragraphs++;
       if (outline.length < OUTLINE_LIMIT)
         outline.push({
@@ -332,17 +376,7 @@ export async function pdfToDocx(file: Blob, options: DocxOptions): Promise<DocxR
         },
       ],
     },
-    sections: [
-      {
-        properties: {
-          page: {
-            size: { width: twip(firstViewport.width), height: twip(firstViewport.height) },
-            margin: { top: twip(54), bottom: twip(54), left: twip(60), right: twip(60) },
-          },
-        },
-        children: children.length ? children : [new Paragraph({ children: [] })],
-      },
-    ],
+    sections: wordSections(docx, sections),
   });
   if (!paragraphs)
     throw new DocxConversionError(

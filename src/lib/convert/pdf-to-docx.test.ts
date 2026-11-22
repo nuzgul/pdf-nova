@@ -1,7 +1,7 @@
 import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import type { Block } from './pdf-structure';
-import { textParagraph } from './pdf-to-docx';
+import { sectionFor, textParagraph, wordSections } from './pdf-to-docx';
 
 const block = (text: string, over: Partial<Block> = {}): Block => ({
   kind: 'paragraph',
@@ -43,5 +43,48 @@ describe('PDF → Word paragraphs', () => {
     expect(arabic).not.toContain('<w:jc ');
     expect(latin).not.toContain('<w:bidi');
     expect(latin).toContain('<w:jc w:val="left"/>');
+  });
+});
+
+/** word/document.xml `w:pgSz` elements of a document built from pages of these [width, height] sizes (points). */
+async function pageSizes(pages: [number, number][]): Promise<string[]> {
+  const docx = await import('docx');
+  const sections: Parameters<typeof wordSections>[1] = [];
+  for (const [w, h] of pages)
+    sectionFor(sections, Math.round(w * 20), Math.round(h * 20)).children.push(
+      textParagraph(docx, block('text'), false)!,
+    );
+  const doc = new docx.Document({ sections: wordSections(docx, sections) });
+  const zip = unzipSync(new Uint8Array(await docx.Packer.toBuffer(doc)));
+  return [...strFromU8(zip['word/document.xml']).matchAll(/<w:pgSz [^>]*\/>/g)].map((m) => m[0]);
+}
+
+describe('PDF → Word page size', () => {
+  it('keeps one section when every page has the same size', async () => {
+    const sizes = await pageSizes([
+      [612, 792],
+      [612, 792],
+    ]);
+    expect(sizes).toHaveLength(1);
+    expect(sizes[0]).toContain('w:w="12240"');
+    expect(sizes[0]).toContain('w:h="15840"');
+    expect(sizes[0]).not.toContain('landscape');
+  });
+
+  it('starts a new section with the right size and orientation when the page shape changes', async () => {
+    const sizes = await pageSizes([
+      [612, 792],
+      [792, 612],
+      [792, 612],
+      [612, 792],
+    ]);
+    expect(sizes).toHaveLength(3);
+    expect(sizes[0]).toContain('w:w="12240"');
+    expect(sizes[0]).not.toContain('landscape');
+    expect(sizes[1]).toContain('w:orient="landscape"');
+    expect(sizes[1]).toContain('w:w="15840"');
+    expect(sizes[1]).toContain('w:h="12240"');
+    expect(sizes[2]).toContain('w:w="12240"');
+    expect(sizes[2]).not.toContain('landscape');
   });
 });
