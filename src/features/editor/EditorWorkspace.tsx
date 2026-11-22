@@ -331,7 +331,11 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   );
   const pageBase = useMemo(
     () =>
-      liftedKey && without && without.file === baseSource && without.page === page && without.key === liftedKey
+      liftedKey &&
+      without &&
+      without.file === baseSource &&
+      without.page === page &&
+      without.key === liftedKey
         ? { file: without.blob, pageIndex: 0 }
         : null,
     [liftedKey, without, baseSource, page],
@@ -393,6 +397,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     };
   }, [file, signed?.file, t.export.signed]);
 
+  function rememberKind(source: Blob, p: number, kind: PageKind) {
+    if (kinds.current.file !== source) kinds.current = { file: source, pages: new Map() };
+    kinds.current.pages.set(p, kind);
+  }
   // Existing text for the Edit Text tool: read per page on demand, the last RUN_PAGES pages used kept.
   const recentPages = useRef<number[]>([]);
   useEffect(() => {
@@ -449,10 +457,6 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     };
   }, [tool, file, page, pageRuns, t.notices, locale]);
 
-  function rememberKind(source: Blob, p: number, kind: PageKind) {
-    if (kinds.current.file !== source) kinds.current = { file: source, pages: new Map() };
-    kinds.current.pages.set(p, kind);
-  }
   /**
    * What a page is for the tools that work on a scan's pixels: `scan` a picture of a page (with or without a
    * hidden text layer); `typed` a scan with real text typed over it (a form filled in on a computer: a picture

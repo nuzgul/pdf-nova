@@ -72,9 +72,9 @@ describe('saving a picture of the page taken off it', () => {
     expect([x, y, w, h].map((v) => Math.round(v * 1000) / 1000)).toEqual([40, 30, 60, 40]);
     // One image in the file, its stored bytes those of the original.
     expect(imageObjects(after)).toHaveLength(1);
-    expect(Buffer.from(imageObjects(after)[0].contents).equals(Buffer.from(imageObjects(before)[0].contents))).toBe(
-      true,
-    );
+    expect(
+      Buffer.from(imageObjects(after)[0].contents).equals(Buffer.from(imageObjects(before)[0].contents)),
+    ).toBe(true);
   });
 
   it('left where it was: the page content is not rewritten for it', async () => {
@@ -98,7 +98,7 @@ describe('saving a picture of the page taken off it', () => {
     expect(imageObjects(after)).toHaveLength(0);
   });
 
-  it('replaced: the new picture is drawn in the old one\'s box, fitted, and the old image leaves the file', async () => {
+  it("replaced: the new picture is drawn in the old one's box, fitted, and the old image leaves the file", async () => {
     const bytes = await source();
     const red = await png(210, 20, 20);
     const { objects, found } = await pair(bytes, (image) => ({

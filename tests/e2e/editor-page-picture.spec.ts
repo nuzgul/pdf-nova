@@ -123,7 +123,11 @@ function changedOutside(before: Pixels, after: Pixels, areas: Area[], slack = 1)
   for (let y = 0; y < before.height; y++)
     for (let x = 0; x < before.width; x++) {
       const [u, v] = [x / PT, y / PT];
-      if (areas.some((a) => u >= a.x - slack && u < a.x + a.w + slack && v >= a.y - slack && v < a.y + a.h + slack))
+      if (
+        areas.some(
+          (a) => u >= a.x - slack && u < a.x + a.w + slack && v >= a.y - slack && v < a.y + a.h + slack,
+        )
+      )
         continue;
       const i = 4 * (y * before.width + x);
       if (
@@ -173,13 +177,17 @@ test('an image of a PDF is taken off the page by a click and saved as the same i
       (svg, [px, py, width]) => {
         const canvas = svg.parentElement!.querySelector('canvas')!;
         const scale = canvas.width / width;
-        const d = canvas.getContext('2d')!.getImageData(Math.round(px * scale), Math.round(py * scale), 1, 1).data;
+        const d = canvas
+          .getContext('2d')!
+          .getImageData(Math.round(px * scale), Math.round(py * scale), 1, 1).data;
         return [d[0], d[1], d[2]];
       },
       [x, y, W],
     );
   await expect
-    .poll(async () => same(await shown(cx, cy), await shown(PANEL.x + 8, PANEL.y + 8), 6), { timeout: 30_000 })
+    .poll(async () => same(await shown(cx, cy), await shown(PANEL.x + 8, PANEL.y + 8), 6), {
+      timeout: 30_000,
+    })
     .toBe(true);
 
   const out = await saved(page, tool);
@@ -229,8 +237,12 @@ test('an image of a PDF is replaced in its place, or removed from the page conte
   ctx.fillRect(0, 0, 100, 100);
   const chooser = page.waitForEvent('filechooser');
   await tool.getByRole('button', { name: 'Replace with a picture…' }).click();
-  await (await chooser).setFiles({ name: 'new.png', mimeType: 'image/png', buffer: canvas.toBuffer('image/png') });
-  await expect(tool.getByText('This picture replaces the page’s own picture')).toBeVisible({ timeout: 30_000 });
+  await (
+    await chooser
+  ).setFiles({ name: 'new.png', mimeType: 'image/png', buffer: canvas.toBuffer('image/png') });
+  await expect(tool.getByText('This picture replaces the page’s own picture')).toBeVisible({
+    timeout: 30_000,
+  });
 
   let out = await saved(page, tool);
   const before = await pagePixels(pdf, DPI);

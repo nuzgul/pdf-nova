@@ -1424,7 +1424,11 @@ async function areaPatch(file: Blob, cover: WhiteoutObject): Promise<ScanPatch |
   if (area.w < 1 || area.h < 1) return null;
   const { crop, rect } = areaCrop(raster, area);
   // Seeded by the area's place: the same area is rebuilt with the same pixels, in the editor and in the file.
-  const made = eraseArea({ crop, rect, seed: seedOf(`${cover.page}:${area.x}:${area.y}:${area.w}:${area.h}`) });
+  const made = eraseArea({
+    crop,
+    rect,
+    seed: seedOf(`${cover.page}:${area.x}:${area.y}:${area.w}:${area.h}`),
+  });
   if (!made) return null;
   // Only the area is saved: the band around it is the scan's own.
   const cut = new Uint8ClampedArray(rect.w * rect.h * 4);
@@ -1552,12 +1556,21 @@ function cutOut(cut: ImageData, paper: readonly number[], noise: number): PxRect
     around[y * w + x] = 1;
     queue.push(x, y);
   };
-  for (let x = 0; x < w; x++) (visit(x, 0), visit(x, h - 1));
-  for (let y = 0; y < h; y++) (visit(0, y), visit(w - 1, y));
+  for (let x = 0; x < w; x++) {
+    visit(x, 0);
+    visit(x, h - 1);
+  }
+  for (let y = 0; y < h; y++) {
+    visit(0, y);
+    visit(w - 1, y);
+  }
   while (queue.length) {
     const y = queue.pop()!;
     const x = queue.pop()!;
-    (visit(x - 1, y), visit(x + 1, y), visit(x, y - 1), visit(x, y + 1));
+    visit(x - 1, y);
+    visit(x + 1, y);
+    visit(x, y - 1);
+    visit(x, y + 1);
   }
   // What stays: everything else, and one pixel around it (the soft edge of its ink).
   const own = new Uint8Array(w * h);
@@ -1874,7 +1887,15 @@ export function useScanPatches(
             const next = new Map(before);
             const old = next.get(pair.id);
             if (old?.url) URL.revokeObjectURL(old.url);
-            next.set(pair.id, { key: pair.key, url, x: box.x, y: box.y, w: box.w, h: box.h, doubt: patch?.doubt });
+            next.set(pair.id, {
+              key: pair.key,
+              url,
+              x: box.x,
+              y: box.y,
+              w: box.w,
+              h: box.h,
+              doubt: patch?.doubt,
+            });
             return next;
           });
         });

@@ -1006,9 +1006,16 @@ export async function exportEdits(
       const still =
         [box.x - from.frame.x, box.y - from.frame.y, box.w - from.frame.w, box.h - from.frame.h].every(
           (d) => Math.abs(d) < 1e-6,
-        ) && Math.abs((((rotation - from.rotation) % 360) + 540) % 360 - 180) < 1e-6;
+        ) && Math.abs(((((rotation - from.rotation) % 360) + 540) % 360) - 180) < 1e-6;
       if (from.replaced)
-        changes.push({ index: at, action: 'replace', bytes: picture.bytes, mime: picture.mime, box, rotation });
+        changes.push({
+          index: at,
+          action: 'replace',
+          bytes: picture.bytes,
+          mime: picture.mime,
+          box,
+          rotation,
+        });
       else if (!still) changes.push({ index: at, action: 'place', box, rotation });
     }
     const result = await changeImages(doc, index, changes);

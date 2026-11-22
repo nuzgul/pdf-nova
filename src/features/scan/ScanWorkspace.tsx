@@ -395,7 +395,9 @@ export default function ScanWorkspace({ slug, accept }: WorkspaceProps) {
                     >
                       <SvgIcon d={ic_warning} size={18} className="mt-0.5 shrink-0" />
                       <span>
-                        {fmt(t.notices.lost[issue.kind], { percent: Math.max(1, Math.round(issue.area * 100)) })}
+                        {fmt(t.notices.lost[issue.kind], {
+                          percent: Math.max(1, Math.round(issue.area * 100)),
+                        })}
                       </span>
                     </p>
                   ))}

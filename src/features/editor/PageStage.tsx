@@ -231,7 +231,8 @@ function ScanPatchImage({ id, patch }: { id: string; patch: ShownPatch }) {
 
 export function PageStage(props: StageProps) {
   const t = useWorkspaceMessages('editor', en).stage;
-  const { file, pageIndex, base, pageSize, zoom, objects, selectedId, editingId, tool, textRuns, onCancel } = props;
+  const { file, pageIndex, base, pageSize, zoom, objects, selectedId, editingId, tool, textRuns, onCancel } =
+    props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [gesture, setGestureState] = useState<Gesture | null>(null);
@@ -244,7 +245,9 @@ export function PageStage(props: StageProps) {
   const lastRunPress = useRef<{ run: TextRun; at: number } | null>(null);
   const lastObjectPress = useRef<{ id: string; at: number } | null>(null);
   /** A press on the page itself, until it is released (a click) or becomes something else (a scroll). */
-  const pagePress = useRef<{ clientX: number; clientY: number; point: { x: number; y: number } } | null>(null);
+  const pagePress = useRef<{ clientX: number; clientY: number; point: { x: number; y: number } } | null>(
+    null,
+  );
   const pending = useRef<{ clientX: number; clientY: number; shiftKey: boolean } | null>(null);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   useEffect(() => {

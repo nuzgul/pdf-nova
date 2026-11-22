@@ -109,7 +109,9 @@ test('on a page with real text and a scanned picture, the picture is read on a c
   expect(text).not.toContain('1,480');
 });
 
-test('on a scan with text typed over it, an area is cleared to its paper like on any scan', async ({ page }) => {
+test('on a scan with text typed over it, an area is cleared to its paper like on any scan', async ({
+  page,
+}) => {
   test.setTimeout(240_000);
   const pdf = await mixedPdf();
   await page.goto('/pdf-editor');

@@ -101,7 +101,8 @@ test('a word removed from a scanned line closes its gap and leaves the words bef
   const shift = was[4].x0 - now[3].x0;
   expect(shift / PT).toBeGreaterThan(14);
   expect(shift / PT).toBeLessThan(27);
-  for (let i = 3; i < 7; i++) expect(Math.abs(now[i].x1 - now[i].x0 - (was[i + 1].x1 - was[i + 1].x0))).toBeLessThanOrEqual(1);
+  for (let i = 3; i < 7; i++)
+    expect(Math.abs(now[i].x1 - now[i].x0 - (was[i + 1].x1 - was[i + 1].x0))).toBeLessThanOrEqual(1);
   // No other line changed.
   expect(changedOutsideRows(before, after, 104, 130)).toBe(0);
 });

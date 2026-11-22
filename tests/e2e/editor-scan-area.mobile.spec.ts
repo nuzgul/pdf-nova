@@ -68,7 +68,8 @@ test('a picture of a scan is taken off the page by a tap and removed, on a phone
     for (let x = 0; x < before.width; x++) {
       const i = 4 * (y * before.width + x);
       const [u, v] = [x / PT, y / PT];
-      const inside = u >= PHOTO.x - 3 && u < PHOTO.x + PHOTO.w + 3 && v >= PHOTO.y - 3 && v < PHOTO.y + PHOTO.h + 3;
+      const inside =
+        u >= PHOTO.x - 3 && u < PHOTO.x + PHOTO.w + 3 && v >= PHOTO.y - 3 && v < PHOTO.y + PHOTO.h + 3;
       if (inside) {
         if (u >= PHOTO.x + 3 && u < PHOTO.x + PHOTO.w - 3 && v >= PHOTO.y + 3 && v < PHOTO.y + PHOTO.h - 3)
           darkest = Math.min(darkest, after.data[i + 1]);

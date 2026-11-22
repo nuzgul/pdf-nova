@@ -133,7 +133,11 @@ function changedOutside(before: Pixels, after: Pixels, areas: Area[], slack = 0.
   for (let y = 0; y < before.height; y++)
     for (let x = 0; x < before.width; x++) {
       const [u, v] = [x / PT, y / PT];
-      if (areas.some((a) => u >= a.x - slack && u < a.x + a.w + slack && v >= a.y - slack && v < a.y + a.h + slack))
+      if (
+        areas.some(
+          (a) => u >= a.x - slack && u < a.x + a.w + slack && v >= a.y - slack && v < a.y + a.h + slack,
+        )
+      )
         continue;
       const i = 4 * (y * before.width + x);
       if (
@@ -251,7 +255,9 @@ test('a picture of a scan is taken off the page by a click, moved, and saved whe
   await shot('scan-picture-moved', after);
   const moved = { x: PHOTO.x + dx, y: PHOTO.y + dy, w: PHOTO.w, h: PHOTO.h };
   // Where it was: paper. Where it was put: the picture, as dark as it was, its light band included.
-  expect(greys(after, { x: PHOTO.x + 4, y: PHOTO.y + 4, w: PHOTO.w - 8, h: PHOTO.h - 8 }).darkest).toBeGreaterThan(190);
+  expect(
+    greys(after, { x: PHOTO.x + 4, y: PHOTO.y + 4, w: PHOTO.w - 8, h: PHOTO.h - 8 }).darkest,
+  ).toBeGreaterThan(190);
   const body = (p: Pixels, a: Area) => greys(p, { x: a.x + 8, y: a.y + 8, w: a.w - 16, h: 20 }).mean;
   expect(Math.abs(body(after, moved) - body(before, PHOTO))).toBeLessThan(6);
   const band = (p: Pixels, a: Area) => greys(p, { x: a.x + 30, y: a.y + 44, w: 60, h: 10 }).mean;
@@ -277,7 +283,9 @@ test('a picture of a scan is removed with Delete, or replaced by another picture
   ctx.fillRect(0, 0, 200, 100);
   const chooser = page.waitForEvent('filechooser');
   await tool.getByRole('button', { name: 'Replace with a picture…' }).click();
-  await (await chooser).setFiles({ name: 'new.png', mimeType: 'image/png', buffer: canvas.toBuffer('image/png') });
+  await (
+    await chooser
+  ).setFiles({ name: 'new.png', mimeType: 'image/png', buffer: canvas.toBuffer('image/png') });
   await expect(surface.locator('image[data-scan-patch]')).toHaveCount(1, { timeout: 60_000 });
 
   let out = await saved(page, tool);
@@ -297,9 +305,9 @@ test('a picture of a scan is removed with Delete, or replaced by another picture
   expect(isRed(after, PHOTO.x + PHOTO.w - 4, cy)).toBe(true);
   expect(isRed(after, cx, PHOTO.y + 6)).toBe(false);
   expect(greys(after, { x: PHOTO.x + 4, y: PHOTO.y + 3, w: PHOTO.w - 8, h: 8 }).darkest).toBeGreaterThan(190);
-  expect(greys(after, { x: PHOTO.x + 4, y: PHOTO.y + PHOTO.h - 11, w: PHOTO.w - 8, h: 8 }).darkest).toBeGreaterThan(
-    190,
-  );
+  expect(
+    greys(after, { x: PHOTO.x + 4, y: PHOTO.y + PHOTO.h - 11, w: PHOTO.w - 8, h: 8 }).darkest,
+  ).toBeGreaterThan(190);
   expect(changedOutside(before, after, [PHOTO], 3)).toBe(0);
 
   // Delete: the new picture goes, the place stays cleared.
@@ -309,6 +317,8 @@ test('a picture of a scan is removed with Delete, or replaced by another picture
   await expect(surface.locator('[data-object-type="whiteout"]')).toHaveCount(1);
   out = await saved(page, tool);
   after = await pagePixels(out, DPI);
-  expect(greys(after, { x: PHOTO.x + 3, y: PHOTO.y + 3, w: PHOTO.w - 6, h: PHOTO.h - 6 }).darkest).toBeGreaterThan(190);
+  expect(
+    greys(after, { x: PHOTO.x + 3, y: PHOTO.y + 3, w: PHOTO.w - 6, h: PHOTO.h - 6 }).darkest,
+  ).toBeGreaterThan(190);
   expect(changedOutside(before, after, [PHOTO], 3)).toBe(0);
 });

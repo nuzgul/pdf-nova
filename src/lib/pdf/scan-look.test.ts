@@ -331,7 +331,8 @@ describe('what a change does to the picture', () => {
 
   it('gives the words that stay another colour as the pixels they are, and draws nothing', () => {
     // The line was opened in its own ink; only the colour is changed afterwards.
-    const red = (over: Partial<TextObject> = {}) => scanPlan({ ...scanned(), color: '#b00020', ...over }, measure);
+    const red = (over: Partial<TextObject> = {}) =>
+      scanPlan({ ...scanned(), color: '#b00020', ...over }, measure);
     const p = red();
     expect(p.tint).toBe(true);
     expect(p.drawn).toEqual([]);

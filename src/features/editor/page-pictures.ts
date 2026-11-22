@@ -77,7 +77,11 @@ export async function pictureZones(file: Blob, pageIndex: number): Promise<Box[]
 }
 
 /** A picture of the page as pdf.js draws it, as a PNG (transparency kept). Null when it cannot be shown alone. */
-export async function picturePixels(file: Blob, pageIndex: number, index: number): Promise<Uint8Array | null> {
+export async function picturePixels(
+  file: Blob,
+  pageIndex: number,
+  index: number,
+): Promise<Uint8Array | null> {
   const alone = await withDocument(file, (token, bytes) =>
     runPdfTask('pictureAlone', token, pageIndex, index, bytes),
   ).catch(() => null);
