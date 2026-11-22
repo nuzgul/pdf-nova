@@ -785,11 +785,11 @@ const tools: Record<string, ToolText> = {
         'Free online document scanner. Upload a photo or use your camera: the page is found, straightened, cleaned of shadows and saved as a PDF. Nothing is uploaded.',
       h1: 'Scan Photos to PDF — Online Document Scanner',
       intro:
-        'Upload a photo of a document or take one with your camera. PDF NOVA finds the page, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.',
+        'Upload a photo of a document or take one with your camera. PDF NOVA finds the page, even on a dark desk or patterned cloth, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.',
     },
     howTo: [
       'Upload one or more photos of your pages, or take them with your camera.',
-      'Check the automatic crop — drag a corner if needed — and pick a filter.',
+      'Check the automatic crop — drag a corner if needed, especially when the tool asks you to — read any note about the photo, and pick a filter.',
       'Download one PDF with all pages, searchable if you turn on text recognition.',
     ],
     benefits: [
@@ -804,6 +804,10 @@ const tools: Record<string, ToolText> = {
       {
         title: 'Clean, readable scans',
         body: 'Shadows, uneven light and yellow tint are evened out. Filters for colour, grayscale, black and white and receipts keep signatures and stamps.',
+      },
+      {
+        title: 'Tells you when a photo falls short',
+        body: 'If a reflection, a black shadow or blur has made part of the page unreadable in the photo, the scanner says so instead of inventing the text, and asks you to check the corners when it is not sure of the page outline.',
       },
       {
         title: 'No sign-up, no watermark',
@@ -829,7 +833,19 @@ const tools: Record<string, ToolText> = {
       },
       {
         q: 'Can it remove every shadow?',
-        a: 'Moderate shadows, uneven lighting and colour casts are corrected. Very dark shadows, lamp glare and blur lose information in the photo itself and cannot be fully restored: retake the photo in even light for the best result.',
+        a: 'Soft and deep shadows, uneven lighting and colour casts are evened out. A reflection that burnt out part of the page, a black shadow or an out-of-focus photo can lose text in the photo itself: the scanner tells you instead of inventing it, so retake the photo in even light.',
+      },
+      {
+        q: 'Does it work on a dark desk, patterned cloth or a folded sheet?',
+        a: 'Yes. The page is found on dark desks and on patterned cloth, and a folded sheet works. A curled page is flattened with straight edges.',
+      },
+      {
+        q: 'What if my photo has glare?',
+        a: 'If a reflection burnt out part of the page, the scanner tells you that the photo itself has lost that text, instead of inventing it. Retake the photo from a slightly different angle or in even light.',
+      },
+      {
+        q: 'Why did my cream paper turn white?',
+        a: 'In Auto, cream or tinted paper turns white. Choose Enhanced colour to keep the paper colour.',
       },
       {
         q: 'Can I make the PDF searchable?',

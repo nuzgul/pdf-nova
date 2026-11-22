@@ -252,6 +252,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       // Choose a tool for its defaults, or select an object to edit it.
       chooseTool:
         'Scegli uno strumento per vederne le impostazioni predefinite, oppure seleziona un oggetto per modificarlo.',
+      // Click a picture on the page to move, replace or remove it. On a scanned page, Whiteout clears an area and rebuilds the paper under it.
+      pictureTip:
+        'Fai clic su un’immagine della pagina per spostarla, sostituirla o rimuoverla. In una pagina scansionata, Copertura bianca cancella un’area e ricostruisce la carta.',
       // {changes} on {pages}. Shortcuts: Del delete · Ctrl+Z undo · Ctrl+D duplicate · arrows nudge · Enter edit text.
       summary:
         '{changes} su {pages}. Scorciatoie: Canc elimina · Ctrl+Z annulla · Ctrl+D duplica · frecce spostano · Invio modifica il testo.',

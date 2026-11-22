@@ -1172,15 +1172,15 @@ const tools: ToolDictionary['tools'] = {
         'Kostenloser Online-Dokumentenscanner: Foto hochladen oder Kamera nutzen. Die Seite wird erkannt, begradigt, von Schatten befreit und als PDF gespeichert. Ohne Upload.',
       // Scan Photos to PDF — Online Document Scanner
       h1: 'Fotos als PDF scannen – Online-Dokumentenscanner',
-      // Upload a photo of a document or take one with your camera. PDF NOVA finds the page, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.
+      // Upload a photo of a document or take one with your camera. PDF NOVA finds the page, even on a dark desk or patterned cloth, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.
       intro:
-        'Laden Sie ein Foto eines Dokuments hoch oder nehmen Sie es mit Ihrer Kamera auf. PDF NOVA findet die Seite, schneidet den Hintergrund weg, korrigiert die Perspektive, gleicht Schatten und gelbliches Licht aus und speichert ein sauberes PDF – in Ihrem Browser, ohne dass Sie eine App installieren müssen.',
+        'Laden Sie ein Foto eines Dokuments hoch oder nehmen Sie eines mit der Kamera auf. PDF NOVA findet die Seite, auch auf einem dunklen Schreibtisch oder einem gemusterten Tuch, entfernt die Umgebung, korrigiert die Perspektive, gleicht Schatten und Gelblicht aus und speichert ein sauberes PDF – in Ihrem Browser, ohne App-Installation.',
     },
     howTo: [
       // Upload one or more photos of your pages, or take them with your camera.
       'Laden Sie ein oder mehrere Fotos Ihrer Seiten hoch oder nehmen Sie sie mit der Kamera auf.',
-      // Check the automatic crop — drag a corner if needed — and pick a filter.
-      'Prüfen Sie den automatischen Zuschnitt, ziehen Sie bei Bedarf eine Ecke und wählen Sie einen Filter.',
+      // Check the automatic crop — drag a corner if needed, especially when the tool asks you to — read any note about the photo, and pick a filter.
+      'Prüfen Sie den automatischen Zuschnitt (ziehen Sie bei Bedarf eine Ecke, besonders wenn das Werkzeug Sie dazu auffordert), lesen Sie einen eventuellen Hinweis zum Foto und wählen Sie einen Filter.',
       // Download one PDF with all pages, searchable if you turn on text recognition.
       'Laden Sie ein PDF mit allen Seiten herunter – durchsuchbar, wenn Sie die Texterkennung aktivieren.',
     ],
@@ -1202,6 +1202,12 @@ const tools: ToolDictionary['tools'] = {
         title: 'Saubere, gut lesbare Scans',
         // Shadows, uneven light and yellow tint are evened out. Filters for colour, grayscale, black and white and receipts keep signatures and stamps.
         body: 'Schatten, ungleichmäßiges Licht und Gelbstich werden ausgeglichen. Filter für Farbe, Graustufen, Schwarzweiß und Kassenbons erhalten Unterschriften und Stempel.',
+      },
+      {
+        // Tells you when a photo falls short
+        title: 'Sagt Ihnen, wenn ein Foto nicht reicht',
+        // If a reflection, a black shadow or blur has made part of the page unreadable in the photo, the scanner says so instead of inventing the text, and asks you to check the corners when it is not sure of the page outline.
+        body: 'Wenn eine Spiegelung, ein schwarzer Schatten oder Unschärfe einen Teil der Seite im Foto unlesbar gemacht hat, sagt Ihnen das der Scanner, statt den Text zu erfinden, und bittet Sie, die Ecken zu prüfen, wenn er sich beim Seitenumriss nicht sicher ist.',
       },
       {
         // No sign-up, no watermark
@@ -1238,8 +1244,26 @@ const tools: ToolDictionary['tools'] = {
       {
         // Can it remove every shadow?
         q: 'Kann es jeden Schatten entfernen?',
-        // Moderate shadows, uneven lighting and colour casts are corrected. Very dark shadows, lamp glare and blur lose information in the photo itself and cannot be fully restored: retake the photo in even light for the best result.
-        a: 'Mäßige Schatten, ungleichmäßige Beleuchtung und Farbstiche werden korrigiert. Sehr dunkle Schatten, Lampenblendung und Unschärfe lassen im Foto selbst Informationen verloren gehen und lassen sich nicht vollständig wiederherstellen: Für das beste Ergebnis nehmen Sie das Foto bei gleichmäßigem Licht erneut auf.',
+        // Soft and deep shadows, uneven lighting and colour casts are evened out. A reflection that burnt out part of the page, a black shadow or an out-of-focus photo can lose text in the photo itself: the scanner tells you instead of inventing it, so retake the photo in even light.
+        a: 'Weiche und tiefe Schatten, ungleichmäßige Beleuchtung und Farbstiche werden ausgeglichen. Eine Spiegelung, die einen Teil der Seite überstrahlt hat, ein schwarzer Schatten oder ein unscharfes Foto können im Foto selbst Text verlieren: Der Scanner sagt es Ihnen, statt ihn zu erfinden – nehmen Sie das Foto dann bei gleichmäßigem Licht erneut auf.',
+      },
+      {
+        // Does it work on a dark desk, patterned cloth or a folded sheet?
+        q: 'Funktioniert es auf dunklem Schreibtisch, gemustertem Tuch oder mit einem gefalteten Blatt?',
+        // Yes. The page is found on dark desks and on patterned cloth, and a folded sheet works. A curled page is flattened with straight edges.
+        a: 'Ja. Die Seite wird auf dunklen Schreibtischen und gemusterten Tüchern gefunden, und ein gefaltetes Blatt funktioniert. Eine gewellte Seite wird mit geraden Rändern geglättet.',
+      },
+      {
+        // What if my photo has glare?
+        q: 'Was, wenn mein Foto Spiegelungen hat?',
+        // If a reflection burnt out part of the page, the scanner tells you that the photo itself has lost that text, instead of inventing it. Retake the photo from a slightly different angle or in even light.
+        a: 'Wenn eine Spiegelung einen Teil der Seite überstrahlt hat, sagt Ihnen der Scanner, dass das Foto selbst diesen Text verloren hat, statt ihn zu erfinden. Nehmen Sie das Foto aus einem etwas anderen Winkel oder bei gleichmäßigem Licht neu auf.',
+      },
+      {
+        // Why did my cream paper turn white?
+        q: 'Warum ist mein cremefarbenes Papier weiß geworden?',
+        // In Auto, cream or tinted paper turns white. Choose Enhanced colour to keep the paper colour.
+        a: 'Bei „Automatisch“ wird cremefarbenes oder getöntes Papier weiß. Wählen Sie „Verbesserte Farbe“, um die Papierfarbe zu behalten.',
       },
       {
         // Can I make the PDF searchable?

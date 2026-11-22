@@ -15,20 +15,22 @@ const tools: ToolDictionary['tools'] = {
     seo: {
       // Free Online PDF Editor — Edit PDF, Add Text & Sign
       title: 'Modifier un PDF en ligne gratuitement — Éditeur PDF',
-      // Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.
+      // Edit PDF files online for free: change text, move or replace images, clean up scans, add shapes and signatures. Runs in your browser, nothing to install.
       description:
-        'Modifiez un PDF en ligne gratuitement : texte existant, ajout de texte, images, formes, surlignages, signatures. Dans le navigateur, sans installation.',
+        'Modifiez un PDF en ligne gratuitement : texte, images à déplacer ou remplacer, scans retouchés, formes et signatures. Dans le navigateur, sans installation.',
       // Online PDF Editor
       h1: 'Éditeur PDF en ligne',
-      // Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, then download the edited PDF — all on your device.
+      // Open a PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, and move, replace or delete the pictures already on the page, even on scans. Then download the edited PDF — all on your device.
       intro:
-        'Ouvrez n’importe quel PDF dans un espace d’édition digne d’un logiciel de bureau. Ajoutez zones de texte, images, formes, surlignages, commentaires, liens et signatures, déplacez-les et redimensionnez-les, puis téléchargez le PDF modifié, le tout sur votre appareil.',
+        'Ouvrez un PDF dans un espace d’édition digne d’un logiciel de bureau. Ajoutez zones de texte, images, formes, surlignages, commentaires, liens et signatures, déplacez-les et redimensionnez-les, et déplacez, remplacez ou supprimez les images déjà présentes sur la page, même sur un scan. Puis téléchargez le PDF modifié, le tout sur votre appareil.',
     },
     howTo: [
       // Open a PDF in the editor.
       'Ouvrez un PDF dans l’éditeur.',
       // Choose a tool from the toolbar — text, highlight, draw, shape, image or signature — and click on the page.
       'Choisissez un outil dans la barre d’outils (texte, surlignage, dessin, forme, image ou signature) et cliquez sur la page.',
+      // To change a picture already in the PDF, click it with Select & Move, then move, resize, replace or delete it. On a scanned page, the click takes the picture off the page first.
+      'Pour modifier une image déjà présente dans le PDF, cliquez dessus avec « Sélectionner et déplacer », puis déplacez-la, redimensionnez-la, remplacez-la ou supprimez-la. Sur une page numérisée, le clic détache d’abord l’image de la page.',
       // Export the edited PDF when you are done.
       'Exportez le PDF modifié lorsque vous avez terminé.',
     ],
@@ -38,6 +40,12 @@ const tools: ToolDictionary['tools'] = {
         title: 'Tout au même endroit',
         // Text, images, shapes, highlights, comments, links, whiteout and signatures share one workspace with undo/redo.
         body: 'Texte, images, formes, surlignages, commentaires, liens, masquage et signatures partagent un même espace de travail, avec annulation et rétablissement.',
+      },
+      {
+        // Works on scans and pictures
+        title: 'Fonctionne sur les scans et les images',
+        // Click a picture already in the PDF to move, resize, replace or delete it. On a scanned page, Whiteout rebuilds the paper from the paper around the area instead of leaving a white box, and ruled lines that cross it are kept.
+        body: 'Cliquez sur une image déjà présente dans le PDF pour la déplacer, la redimensionner, la remplacer ou la supprimer. Sur une page numérisée, « Masquage » reconstitue le papier à partir du papier environnant au lieu de laisser un rectangle blanc, et les lignes de réglure qui traversent la zone sont conservées.',
       },
       {
         // Files stay on your device
@@ -66,6 +74,24 @@ const tools: ToolDictionary['tools'] = {
         a: 'Oui. Cliquez sur un texte pour modifier tout son paragraphe. Votre nouveau texte utilise la police du PDF lorsqu’elle contient tous les caractères, sinon une police équivalente ou la plus proche disponible (l’éditeur indique laquelle). À l’enregistrement, le texte d’origine est supprimé de la page ; lorsque ce n’est pas sûr (par exemple un texte dans un objet de page partagé), il est recouvert à la place et reste dans le fichier en dessous, et l’éditeur vous le signale.',
       },
       {
+        // Can I move or replace an image in a PDF?
+        q: 'Puis-je déplacer ou remplacer une image dans un PDF ?',
+        // Yes. With Select & Move, click one of the page’s own images, then move, resize, replace or delete it. A moved image is saved as the same image, not compressed again. On a scanned page, clicking a photo, logo or stamp takes it off the page so you can do the same.
+        a: 'Oui. Avec « Sélectionner et déplacer », cliquez sur l’une des images de la page, puis déplacez-la, redimensionnez-la, remplacez-la ou supprimez-la. Une image déplacée est enregistrée comme la même image, sans être compressée à nouveau. Sur une page numérisée, un clic sur une photo, un logo ou un tampon la détache de la page pour que vous puissiez faire de même.',
+      },
+      {
+        // Can I remove something from a scanned PDF?
+        q: 'Puis-je effacer un élément d’un PDF numérisé ?',
+        // Yes. Whiteout clears an area and rebuilds the paper from the paper around it, with no white box, and ruled lines that cross the area are kept. Changes on a scan are drawn over the scan and the original stays in the file underneath, so this is not a redaction: use Redact PDF to remove content for good. Text recognition can misread, so check what you change.
+        a: 'Oui. « Masquage » efface une zone et reconstitue le papier à partir du papier environnant, sans rectangle blanc ; les lignes de réglure qui traversent la zone sont conservées. Les modifications sur un scan sont dessinées par-dessus le scan et l’original reste dans le fichier en dessous : ce n’est donc pas un caviardage. Utilisez « Caviarder un PDF » pour supprimer définitivement un contenu. La reconnaissance de texte peut se tromper : vérifiez ce que vous modifiez.',
+      },
+      {
+        // What if the PDF’s font lacks a letter I type?
+        q: 'Que se passe-t-il si la police du PDF n’a pas une lettre que je saisis ?',
+        // A close look-alike font is used. In desktop Chrome and Edge you can let the editor use the same font from your computer instead: choose “Use this computer’s fonts” and allow the permission the browser asks for.
+        a: 'Une police très proche est utilisée. Dans Chrome et Edge sur ordinateur, vous pouvez demander à l’éditeur d’utiliser plutôt la même police de votre ordinateur : choisissez « Utiliser les polices de cet ordinateur » et acceptez l’autorisation demandée par le navigateur.',
+      },
+      {
         // Is PDF Editor free?
         q: 'L’éditeur PDF est-il gratuit ?',
         // Yes. PDF Editor is free to use without an account and does not add a watermark to your file.
@@ -84,20 +110,22 @@ const tools: ToolDictionary['tools'] = {
     seo: {
       // Edit PDF Text Online — Change Words & Fonts
       title: 'Modifier le texte d’un PDF en ligne — Mots et polices',
-      // Fix typos and update dates, names and prices in a PDF. Edit a whole paragraph, move it, add new text and adjust font, size and colour. Runs in your browser.
+      // Fix typos and update dates, names and prices in a PDF, scans included. Edit a whole paragraph, move it, add text, adjust font and colour. Runs in your browser.
       description:
-        'Corrigez fautes, dates, noms et prix dans un PDF. Cliquez pour modifier un paragraphe, déplacez-le, ajoutez du texte, ajustez police, taille et couleur.',
+        'Corrigez fautes, dates, noms et prix dans un PDF, scans compris. Modifiez un paragraphe, déplacez-le, ajoutez du texte, ajustez police et couleur. Dans votre navigateur.',
       // Edit PDF Text
       h1: 'Modifier le texte d’un PDF',
-      // Correct a typo, update a price or change a name. Click any text to edit its whole paragraph, or drag it somewhere else — the editor keeps the original size, colour and line breaks and uses the closest available font.
+      // Correct a typo, update a price or change a name. Click any text to edit its whole paragraph, or drag it somewhere else — the editor keeps the original size, colour and line breaks and uses the closest available font. Scanned pages work too: the editor reads them on your device.
       intro:
-        'Corrigez une faute, mettez à jour un prix ou changez un nom. Cliquez sur un texte pour modifier tout son paragraphe, ou faites-le glisser ailleurs : l’éditeur conserve la taille, la couleur et les retours à la ligne d’origine et utilise la police disponible la plus proche.',
+        'Corrigez une faute, mettez à jour un prix ou changez un nom. Cliquez sur un texte pour modifier tout son paragraphe, ou faites-le glisser ailleurs : l’éditeur conserve la taille, la couleur et les retours à la ligne d’origine et utilise la police disponible la plus proche. Les pages numérisées fonctionnent aussi : l’éditeur les lit sur votre appareil.',
     },
     howTo: [
       // Open the PDF you need to change.
       'Ouvrez le PDF à modifier.',
       // With Edit Text selected, click text to edit its paragraph, or drag it to move it; adjust font, size and colour in the Inspector.
       'Avec « Modifier le texte » sélectionné, cliquez sur un texte pour modifier son paragraphe, ou faites-le glisser pour le déplacer ; ajustez la police, la taille et la couleur dans l’inspecteur.',
+      // On a scan, click a line of text to change it, or click a picture to take it off the page and move, replace or delete it.
+      'Sur un scan, cliquez sur une ligne de texte pour la modifier, ou sur une image pour la détacher de la page et la déplacer, la remplacer ou la supprimer.',
       // Save and download the updated PDF.
       'Enregistrez et téléchargez le PDF mis à jour.',
     ],
@@ -107,6 +135,12 @@ const tools: ToolDictionary['tools'] = {
         title: 'Modifiez des paragraphes entiers',
         // Paragraphs are detected on the page; click one to edit it in place with its size, colour and line breaks, or drag it to move it.
         body: 'Les paragraphes sont détectés sur la page ; cliquez sur l’un d’eux pour le modifier directement, avec sa taille, sa couleur et ses retours à la ligne, ou faites-le glisser pour le déplacer.',
+      },
+      {
+        // Works on scanned pages too
+        title: 'Fonctionne aussi sur les pages numérisées',
+        // On a scan, click a line to change it, click a picture to move or replace it, or use Whiteout to clear an area: the paper is rebuilt from the paper around it, so there is no white box.
+        body: 'Sur un scan, cliquez sur une ligne pour la modifier, sur une image pour la déplacer ou la remplacer, ou utilisez « Masquage » pour effacer une zone : le papier est reconstitué à partir du papier environnant, sans rectangle blanc.',
       },
       {
         // Files stay on your device
@@ -133,6 +167,24 @@ const tools: ToolDictionary['tools'] = {
         q: 'L’ancien texte est-il supprimé ?',
         // Usually yes: when you save, the original text of a paragraph you replaced is removed from the page content, so it can no longer be selected, searched or extracted. Text the editor cannot rewrite safely (inside a shared page object, text that also clips the page, or fonts it cannot read) is covered in the page colour instead and stays in the file underneath — the editor says “Covered, original kept underneath” before you save. Use Redact PDF when content must be removed permanently from images too.
         a: 'En général, oui : à l’enregistrement, le texte d’origine du paragraphe remplacé est supprimé du contenu de la page ; il ne peut plus être sélectionné, recherché ni extrait. Le texte que l’éditeur ne peut pas réécrire en toute sécurité (dans un objet de page partagé, texte qui sert aussi de masque, ou police illisible) est recouvert de la couleur de la page et reste dans le fichier en dessous — l’éditeur l’indique avant l’enregistrement (« Recouvert, original conservé en dessous »). Utilisez Caviarder un PDF lorsque le contenu doit aussi être supprimé définitivement des images.',
+      },
+      {
+        // Can I edit text inside a scanned picture on a normal page?
+        q: 'Puis-je modifier le texte d’une image numérisée dans une page normale ?',
+        // Yes. On a page that has real text and a scanned picture, click the text inside the picture: the editor reads it on your device, and you then edit it like the text of a scan. It can misread, so check the line you change.
+        a: 'Oui. Sur une page qui contient du vrai texte et une image numérisée, cliquez sur le texte dans l’image : l’éditeur le lit sur votre appareil, puis vous le modifiez comme le texte d’un scan. Il peut se tromper : vérifiez la ligne modifiée.',
+      },
+      {
+        // Can I move or remove a picture in a scanned PDF?
+        q: 'Puis-je déplacer ou supprimer une image dans un PDF numérisé ?',
+        // Yes. Click a photo, logo or stamp on a scanned page and it comes off the page, so you can move it, resize it, replace it with another picture or delete it. In a text-based PDF, click one of the page’s images with Select & Move for the same choices; a moved image is saved as the same image, not compressed again.
+        a: 'Oui. Cliquez sur une photo, un logo ou un tampon d’une page numérisée : il se détache de la page et vous pouvez le déplacer, le redimensionner, le remplacer par une autre image ou le supprimer. Dans un PDF basé sur du texte, cliquez sur l’une des images de la page avec « Sélectionner et déplacer » pour les mêmes choix ; une image déplacée est enregistrée comme la même image, sans être compressée à nouveau.',
+      },
+      {
+        // Is the original removed when I change a scan?
+        q: 'L’original est-il supprimé quand je modifie un scan ?',
+        // No. Changes on a scan are drawn over the scan, and the original stays in the file underneath, so this is not a redaction. Use Redact PDF when content must be removed for good.
+        a: 'Non. Les modifications sur un scan sont dessinées par-dessus le scan et l’original reste dans le fichier en dessous : ce n’est donc pas un caviardage. Utilisez « Caviarder un PDF » pour supprimer définitivement un contenu.',
       },
     ],
   },

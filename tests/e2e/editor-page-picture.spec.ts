@@ -157,6 +157,10 @@ test('an image of a PDF is taken off the page by a click and saved as the same i
   const { tool, surface, pdf } = await open(page);
   const m = await mouse(page, surface);
   const [cx, cy] = [PICTURE.x + PICTURE.w / 2, PICTURE.y + PICTURE.h / 2];
+  // Before anything is clicked, the panel says that pictures can be clicked.
+  await expect(tool.locator('[data-picture-tip]')).toContainText(
+    'Click a picture on the page to move, replace or remove it',
+  );
   await m.click(cx, cy);
   await expect(tool.getByText('This picture was taken off the page')).toBeVisible({ timeout: 60_000 });
   const picked = surface.locator('[data-object-type="image"]');

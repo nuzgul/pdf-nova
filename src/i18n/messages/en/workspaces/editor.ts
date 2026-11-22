@@ -141,6 +141,9 @@ const editor = {
       editTextHelp:
         'Click existing text to edit its paragraph. On save the original is removed from the file where possible, else covered; fonts the PDF lacks fall back to the closest available.',
       chooseTool: 'Choose a tool for its defaults, or select an object to edit it.',
+      /** Under it in the editing tools: what a click on a picture and Whiteout on a scan do. */
+      pictureTip:
+        'Click a picture on the page to move, replace or remove it. On a scanned page, Whiteout clears an area and rebuilds the paper under it.',
       /** {changes} and {pages} are the plural texts below. */
       summary:
         '{changes} on {pages}. Shortcuts: Del delete · Ctrl+Z undo · Ctrl+D duplicate · arrows nudge · Enter edit text.',

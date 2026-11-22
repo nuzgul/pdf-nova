@@ -25,14 +25,15 @@ export const editTools: ToolDefinition[] = [
     seo: {
       title: 'Free Online PDF Editor — Edit PDF, Add Text & Sign',
       description:
-        'Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.',
+        'Edit PDF files online for free: change text, move or replace images, clean up scans, add shapes and signatures. Runs in your browser, nothing to install.',
       h1: 'Online PDF Editor',
       intro:
-        'Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, then download the edited PDF — all on your device.',
+        'Open a PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, and move, replace or delete the pictures already on the page, even on scans. Then download the edited PDF — all on your device.',
     },
     howTo: [
       'Open a PDF in the editor.',
       'Choose a tool from the toolbar — text, highlight, draw, shape, image or signature — and click on the page.',
+      'To change a picture already in the PDF, click it with Select & Move, then move, resize, replace or delete it. On a scanned page, the click takes the picture off the page first.',
       'Export the edited PDF when you are done.',
     ],
     benefits: [
@@ -40,6 +41,11 @@ export const editTools: ToolDefinition[] = [
         icon: 'dashboard',
         title: 'Everything in one place',
         body: 'Text, images, shapes, highlights, comments, links, whiteout and signatures share one workspace with undo/redo.',
+      },
+      {
+        icon: 'image',
+        title: 'Works on scans and pictures',
+        body: 'Click a picture already in the PDF to move, resize, replace or delete it. On a scanned page, Whiteout rebuilds the paper from the paper around the area instead of leaving a white box, and ruled lines that cross it are kept.',
       },
       benefitLocal,
       benefitNoAccount,
@@ -52,6 +58,18 @@ export const editTools: ToolDefinition[] = [
       {
         q: 'Can I edit the existing text in a PDF?',
         a: 'Yes. Click text to edit its whole paragraph. Your new text uses the PDF’s own font when it has every character, else a matching or the closest available font (the editor says which). When you save, the original text is removed from the page; where that is not safe (for example text inside a shared page object) it is covered instead and stays in the file underneath, and the editor tells you so.',
+      },
+      {
+        q: 'Can I move or replace an image in a PDF?',
+        a: 'Yes. With Select & Move, click one of the page’s own images, then move, resize, replace or delete it. A moved image is saved as the same image, not compressed again. On a scanned page, clicking a photo, logo or stamp takes it off the page so you can do the same.',
+      },
+      {
+        q: 'Can I remove something from a scanned PDF?',
+        a: 'Yes. Whiteout clears an area and rebuilds the paper from the paper around it, with no white box, and ruled lines that cross the area are kept. Changes on a scan are drawn over the scan and the original stays in the file underneath, so this is not a redaction: use Redact PDF to remove content for good. Text recognition can misread, so check what you change.',
+      },
+      {
+        q: 'What if the PDF’s font lacks a letter I type?',
+        a: 'A close look-alike font is used. In desktop Chrome and Edge you can let the editor use the same font from your computer instead: choose “Use this computer’s fonts” and allow the permission the browser asks for.',
       },
       faqFree('PDF Editor'),
     ],
@@ -84,14 +102,15 @@ export const editTools: ToolDefinition[] = [
     seo: {
       title: 'Edit PDF Text Online — Change Words & Fonts',
       description:
-        'Fix typos and update dates, names and prices in a PDF. Edit a whole paragraph, move it, add new text and adjust font, size and colour. Runs in your browser.',
+        'Fix typos and update dates, names and prices in a PDF, scans included. Edit a whole paragraph, move it, add text, adjust font and colour. Runs in your browser.',
       h1: 'Edit PDF Text',
       intro:
-        'Correct a typo, update a price or change a name. Click any text to edit its whole paragraph, or drag it somewhere else — the editor keeps the original size, colour and line breaks and uses the closest available font.',
+        'Correct a typo, update a price or change a name. Click any text to edit its whole paragraph, or drag it somewhere else — the editor keeps the original size, colour and line breaks and uses the closest available font. Scanned pages work too: the editor reads them on your device.',
     },
     howTo: [
       'Open the PDF you need to change.',
       'With Edit Text selected, click text to edit its paragraph, or drag it to move it; adjust font, size and colour in the Inspector.',
+      'On a scan, click a line of text to change it, or click a picture to take it off the page and move, replace or delete it.',
       'Save and download the updated PDF.',
     ],
     benefits: [
@@ -99,6 +118,11 @@ export const editTools: ToolDefinition[] = [
         icon: 'text_fields',
         title: 'Edit whole paragraphs',
         body: 'Paragraphs are detected on the page; click one to edit it in place with its size, colour and line breaks, or drag it to move it.',
+      },
+      {
+        icon: 'document_scanner',
+        title: 'Works on scanned pages too',
+        body: 'On a scan, click a line to change it, click a picture to move or replace it, or use Whiteout to clear an area: the paper is rebuilt from the paper around it, so there is no white box.',
       },
       benefitLocal,
       benefitNoAccount,
@@ -111,6 +135,18 @@ export const editTools: ToolDefinition[] = [
       {
         q: 'Is the old text removed?',
         a: 'Usually yes: when you save, the original text of a paragraph you replaced is removed from the page content, so it can no longer be selected, searched or extracted. Text the editor cannot rewrite safely (inside a shared page object, text that also clips the page, or fonts it cannot read) is covered in the page colour instead and stays in the file underneath — the editor says “Covered, original kept underneath” before you save. Use Redact PDF when content must be removed permanently from images too.',
+      },
+      {
+        q: 'Can I edit text inside a scanned picture on a normal page?',
+        a: 'Yes. On a page that has real text and a scanned picture, click the text inside the picture: the editor reads it on your device, and you then edit it like the text of a scan. It can misread, so check the line you change.',
+      },
+      {
+        q: 'Can I move or remove a picture in a scanned PDF?',
+        a: 'Yes. Click a photo, logo or stamp on a scanned page and it comes off the page, so you can move it, resize it, replace it with another picture or delete it. In a text-based PDF, click one of the page’s images with Select & Move for the same choices; a moved image is saved as the same image, not compressed again.',
+      },
+      {
+        q: 'Is the original removed when I change a scan?',
+        a: 'No. Changes on a scan are drawn over the scan, and the original stays in the file underneath, so this is not a redaction. Use Redact PDF when content must be removed for good.',
       },
     ],
     related: ['pdf-editor', 'ocr-pdf', 'pdf-to-word', 'annotate-pdf'],
