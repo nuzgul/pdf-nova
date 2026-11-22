@@ -110,8 +110,19 @@ it its own `outputDir`.
   error; it has no `OffscreenCanvas`), so it says nothing about real Safari. Ways to get an answer: the owner opens
   a tool in real Firefox and in Safari on an iPhone or a Mac; or a manual CI job on Linux runners (Firefox and
   WebKit builds work there) — not added, it changes the CI and uses its minutes: owner's word first.
-- Not done: a blog guide about the new picture tools (needs screenshots and `articles.mjs` over ssh with the
-  owner's OK).
+**Blog guide (owner: "Finish the blog , u have full permission"), LIVE `c5e9a25`, tag `deploy-20261122-185337`**
+(rollback image `pdf-nova-app:before-picture-guide-20261122-185337`): `/blog/move-replace-remove-picture-in-pdf`,
+"Move, Replace or Remove a Picture in a PDF", six languages, topic `edit`, tool `pdf-editor`, two screenshots a
+language taken on the live site (`scripts/blog-screenshots.mjs` has a new `picture` shot, `blog-edit-samples.mjs` a
+`picture` sample). Published with `node scripts/articles.mjs | ssh … docker exec -i pdf-nova-app-1 …` ("articles
+252 new or changed 6"), then deployed. Checked live: the page and both screenshots answer 200 in en, fr, es, de, it
+and ar; title and the `/pdf-editor` link are in the page; it is in `/blog` and in the sitemap. The English text was
+read against the editor's behaviour by the main session; the five translations were written by a Sonnet agent from
+the interface's own labels and pass `articles.test` (267 tests), not proofread by a native reader.
+Deploy note: `deploy.sh` refused the first try ("Another build is running": another session was deploying
+`f3cd573`); the live branch also held that session's undeployed changes, which were verified on the merged build
+(31 unit, 33 desktop e2e) before deploying the head; between publishing and the deploy the guide's images were 404
+for about half an hour.
 
 **When the owner says proceed:** nothing of this round is left to do. Ideas for a next round, none started, are at
 the end of `docs/doc-engines/PROGRESS.md` (kerned pairs and ligatures for words typed again, Arabic digits in the

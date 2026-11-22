@@ -2753,6 +2753,9 @@ glow, the home page's red stage for the summary card. Branch `claude/admin-site-
 > then: "the goal is to optimase those tools to the prefecction"
 > then, at the usage limit: "Yes, continue", later "Proceed"
 
+> then: "give me report whats done and whats left to do and whats ur reccommandation", "do whatever u recommand",
+> "proceed and forget the phone test", "Finish the blog , u have full permission"
+
 Done on branch `claude/doc-engines`: what was built, the measurements and the owner's 50 scenarios are in
 `docs/doc-engines/RESULTS.md`; state: top of docs/HANDOFF.md.
 
