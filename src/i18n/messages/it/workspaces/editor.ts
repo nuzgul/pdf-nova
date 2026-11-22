@@ -279,6 +279,10 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       stroke: 'Contorno',
       // Whiteout
       whiteout: 'Copertura bianca',
+      // Cleared area
+      area: 'Area cancellata',
+      // Removed picture
+      pictureGone: 'Immagine rimossa',
       // Highlight
       highlight: 'Evidenziazione',
       // Appearance
@@ -395,6 +399,28 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Whiteout only covers content visually. The text underneath can still be selected or extracted — use Redact PDF to remove it permanently.
     whiteoutNote:
       'La copertura bianca copre il contenuto solo visivamente. Il testo sottostante può comunque essere selezionato o estratto: usa Oscura PDF per rimuoverlo in modo permanente.',
+    // This area of the scan is cleared and its paper is rebuilt from the paper around it. Ruled lines that cross it are kept.
+    areaHelp:
+      'Quest’area della scansione è cancellata e la sua carta è ricostruita a partire dalla carta che la circonda. Le righe che la attraversano vengono mantenute.',
+    // The scan underneath stays in the file: this hides the area, it does not delete it. Use Redact PDF to remove content permanently.
+    areaNote:
+      'La scansione sottostante resta nel file: questo nasconde l’area, non la elimina. Usa Oscura PDF per rimuovere il contenuto in modo permanente.',
+    // Use a flat color instead
+    areaFlat: 'Usa invece un colore uniforme',
+    // Replace with a picture…
+    replacePicture: 'Sostituisci con un’immagine…',
+    // Cut from the scan with its own pixels. Move, resize, turn or replace it; delete it to remove it from the page. The paper under it is rebuilt.
+    scanPictureHelp:
+      'Ritagliata dalla scansione con i suoi stessi pixel. Spostala, ridimensionala, ruotala o sostituiscila; eliminala per toglierla dalla pagina. La carta sotto viene ricostruita.',
+    // This is the page’s own picture. Moved, resized or turned, it is saved as the same picture in the page, not compressed again. Delete it to remove it from the page.
+    pagePictureHelp:
+      'Questa è l’immagine originale della pagina. Se la sposti, la ridimensioni o la ruoti, viene salvata come la stessa immagine nella pagina, senza essere compressa di nuovo. Eliminala per toglierla dalla pagina.',
+    // This picture replaces the page’s own picture, in the same place among the page’s content.
+    pagePictureReplaced:
+      'Questa immagine sostituisce l’immagine originale della pagina, nella stessa posizione tra i contenuti della pagina.',
+    // The picture that was here is taken out of the page when you save. Delete this to leave the page’s picture where it was.
+    pictureGoneHelp:
+      'L’immagine che si trovava qui viene tolta dalla pagina al salvataggio. Elimina questo elemento per lasciare l’immagine della pagina dov’era.',
     // Highlight color
     highlightColor: 'Colore dell’evidenziazione',
     // Drag a corner to resize — the aspect ratio is kept.
@@ -509,6 +535,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       recent: 'Usati di recente',
       // Uploaded
       uploaded: 'Caricati',
+      // On this computer
+      device: 'Su questo computer',
       // PDF standard
       standard: 'Standard PDF',
       // PDF NOVA fonts
@@ -540,6 +568,24 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     original: '{font} (originale)',
     // {font}, {compatible}-compatible
     triggerCompatible: '{font}, compatibile con {compatible}',
+    // {font} (this computer)
+    triggerDevice: '{font} (questo computer)',
+    device: {
+      // Use this computer’s fonts
+      use: 'Usa i font di questo computer',
+      // For letters this PDF’s fonts lack, use the same fonts if they are installed here. Your browser asks for permission; fonts are read on this device only.
+      hint: 'Per le lettere che mancano ai font di questo PDF, usa gli stessi font se sono installati qui. Il browser chiede il permesso; i font vengono letti solo su questo dispositivo.',
+      // The browser did not allow access to this computer’s fonts.
+      denied: 'Il browser non ha consentito l’accesso ai font di questo computer.',
+      // None of this document’s fonts is installed on this computer.
+      none: 'Nessuno dei font di questo documento è installato su questo computer.',
+      // Found on this computer: {fonts}.
+      found: 'Trovati su questo computer: {fonts}.',
+      // {font} cannot be used: {reason}
+      refused: 'Impossibile usare {font}: {reason}',
+      // Installed on this computer
+      note: 'Installati su questo computer',
+    },
   },
   kept: {
     // Part of this text is inside a shared page object (a form XObject), which is not rewritten.
@@ -560,6 +606,29 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     noScan: 'Questo file non ha potuto essere letto nel dettaglio.',
     // This page is a scanned picture: the new words are drawn over it and the old ones stay in the picture underneath.
     scan: 'Questa pagina è un’immagine scansionata: le nuove parole vengono disegnate sopra e quelle vecchie restano nell’immagine sottostante.',
+  },
+  keptPictures: {
+    // This picture belongs to an annotation, not to the page content.
+    annotation: 'Questa immagine appartiene a un’annotazione, non al contenuto della pagina.',
+    // This picture is part of a repeating pattern fill.
+    pattern: 'Questa immagine fa parte di un riempimento a motivo ripetuto.',
+    // This picture is a character of a Type 3 font.
+    type3: 'Questa immagine è un carattere di un font Type 3.',
+    // This picture has no area on the page.
+    flat: 'Questa immagine non occupa alcuna superficie nella pagina.',
+    // This picture was not found on the page.
+    index: 'Questa immagine non è stata trovata nella pagina.',
+    // A picture can only be changed once in one save.
+    twice: 'Un’immagine può essere modificata una sola volta per ogni salvataggio.',
+    // The new place of the picture is not a valid box.
+    box: 'La nuova posizione dell’immagine non è un riquadro valido.',
+    // The new picture could not be read.
+    image: 'Non è stato possibile leggere la nuova immagine.',
+    // This picture is clipped, and outside its clip it would lose part of how it is drawn, so it was not moved there.
+    raise:
+      'Questa immagine è ritagliata e, fuori da quel ritaglio, perderebbe parte del suo aspetto, quindi non è stata spostata lì.',
+    // Changing it would have moved other content, so the page was left as it was.
+    check: 'Modificarla avrebbe spostato altro contenuto, quindi la pagina è stata lasciata com’era.',
   },
   styleWarnings: {
     // Text color could not be matched reliably; check the replacement before saving.
@@ -637,10 +706,17 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     permissionsTable: 'La tabella dei permessi del font non è valida.',
     // This WOFF2 font is damaged and could not be decoded.
     woff2Damaged: 'Questo font WOFF2 è danneggiato e non ha potuto essere decodificato.',
+    // This installed font is larger than 5 MB, too large to embed.
+    deviceTooBig: 'Questo font installato supera i 5 MB, troppo grande per essere incorporato.',
+    // This face was not found in its font collection file.
+    deviceCollection: 'Questo stile non è stato trovato nel file della sua raccolta di font.',
   },
   stage: {
     // Page {page} editing surface
     surface: 'Area di modifica della pagina {page}',
+    // Little plain paper around this area: the fill may show. Put its edges on plain paper.
+    areaDoubt:
+      'Poca carta uniforme intorno a quest’area: il riempimento potrebbe notarsi. Porta i suoi bordi su carta uniforme.',
     // Move text box
     moveBox: 'Sposta la casella di testo',
     // Drag to move this text box
@@ -683,6 +759,23 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       'Non è stato possibile leggere il testo esistente in questa pagina. Puoi comunque aggiungere testo e altri oggetti.',
     // That image could not be read. Try a JPG or PNG.
     imageUnreadable: 'Impossibile leggere quell’immagine. Prova con un JPG o PNG.',
+    // This page is a scan: the area is cleared and its paper rebuilt from the paper around it. Replace it with a picture in the panel, or leave it empty.
+    scanArea:
+      'Questa pagina è una scansione: l’area è cancellata e la sua carta ricostruita a partire dalla carta circostante. Sostituiscila con un’immagine nel pannello oppure lasciala vuota.',
+    // Reading the text in this picture on your device…
+    pictureReading: 'Lettura del testo di questa immagine sul tuo dispositivo…',
+    // The text in this picture was read on your device (OCR). Click a line to change it: new words are drawn to look like the picture, which stays underneath. OCR can misread, so check the line you change.
+    pictureRead:
+      'Il testo di questa immagine è stato letto sul tuo dispositivo (OCR). Fai clic su una riga per modificarla: le nuove parole vengono disegnate in modo da somigliare all’immagine, che resta sotto. L’OCR può sbagliare, quindi controlla la riga che modifichi.',
+    // No text could be read in this picture. To move or replace the picture itself, use Select & Move.
+    pictureNoText:
+      'Non è stato possibile leggere alcun testo in questa immagine. Per spostare o sostituire l’immagine stessa, usa Seleziona e sposta.',
+    // This picture was taken off the page. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it. It is saved as the page’s own picture, not compressed again.
+    pagePicture:
+      'Questa immagine è stata staccata dalla pagina. Trascinala per spostarla, tira un angolo per ridimensionarla, sostituiscila nel pannello o premi Canc per rimuoverla. Viene salvata come l’immagine originale della pagina, senza essere compressa di nuovo.',
+    // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
+    scanPicture:
+      'Questa immagine è stata staccata dalla scansione. Trascinala per spostarla, tira un angolo per ridimensionarla, sostituiscila nel pannello o premi Canc per rimuoverla.',
     // Already downloaded — no new changes.
     alreadyDownloaded: 'Già scaricato: nessuna nuova modifica.',
     // Download again
@@ -745,6 +838,13 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       // other: {count} replaced paragraphs could not be removed from the file: covered, original kept underneath. {reason}
       other:
         '{count} paragrafi sostituiti non hanno potuto essere rimossi dal file: coperti, originali conservati sotto. {reason}',
+    },
+    keptPictures: {
+      // one: {count} picture could not be changed in the page itself: the original is covered and kept underneath, and the picture is drawn on top. {reason}
+      one: '{count} immagine non ha potuto essere modificata nella pagina stessa: l’originale è coperto e conservato sotto, e l’immagine è disegnata sopra. {reason}',
+      // other: {count} pictures could not be changed in the page itself: the originals are covered and kept underneath, and the pictures are drawn on top. {reason}
+      other:
+        '{count} immagini non hanno potuto essere modificate nella pagina stessa: gli originali sono coperti e conservati sotto, e le immagini sono disegnate sopra. {reason}',
     },
     overflow: {
       // one: {count} edited line is wider than its room and may overlap other content.

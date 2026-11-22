@@ -317,6 +317,10 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       stroke: 'الحد',
       // Whiteout
       whiteout: 'التغطية البيضاء',
+      // Cleared area
+      area: 'منطقة مفرّغة',
+      // Removed picture
+      pictureGone: 'صورة محذوفة',
       // Highlight
       highlight: 'التمييز',
       // Appearance
@@ -432,6 +436,27 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Whiteout only covers content visually. The text underneath can still be selected or extracted — use Redact PDF to remove it permanently.
     whiteoutNote:
       'التغطية البيضاء تغطي المحتوى بصريًا فقط. لا يزال النص الموجود تحتها قابلًا للتحديد أو الاستخراج — استخدم «تنقيح ملف PDF» لإزالته نهائيًا.',
+    // This area of the scan is cleared and its paper is rebuilt from the paper around it. Ruled lines that cross it are kept.
+    areaHelp:
+      'هذه المنطقة من الصفحة الممسوحة مفرّغة، ويُعاد بناء ورقها من الورق المحيط بها. تبقى الخطوط المسطّرة التي تعبرها.',
+    // The scan underneath stays in the file: this hides the area, it does not delete it. Use Redact PDF to remove content permanently.
+    areaNote:
+      'تبقى الصفحة الممسوحة الأصلية تحتها في الملف: هذا يُخفي المنطقة ولا يحذفها. استخدم «تنقيح ملف PDF» لإزالة المحتوى نهائيًا.',
+    // Use a flat color instead
+    areaFlat: 'استخدم لونًا موحدًا بدلًا من ذلك',
+    // Replace with a picture…
+    replacePicture: 'استبدال بصورة…',
+    // Cut from the scan with its own pixels. Move, resize, turn or replace it; delete it to remove it from the page. The paper under it is rebuilt.
+    scanPictureHelp:
+      'قُصّت من الصفحة الممسوحة ببكسلاتها الأصلية. انقلها أو غيّر حجمها أو أدِرها أو استبدلها؛ واحذفها لإزالتها من الصفحة. يُعاد بناء الورق تحتها.',
+    // This is the page’s own picture. Moved, resized or turned, it is saved as the same picture in the page, not compressed again. Delete it to remove it from the page.
+    pagePictureHelp:
+      'هذه هي صورة الصفحة الأصلية. عند نقلها أو تغيير حجمها أو تدويرها تُحفظ بوصفها الصورة نفسها داخل الصفحة، دون ضغطها مرة أخرى. احذفها لإزالتها من الصفحة.',
+    // This picture replaces the page’s own picture, in the same place among the page’s content.
+    pagePictureReplaced: 'تحلّ هذه الصورة محل صورة الصفحة الأصلية، في المكان نفسه بين محتويات الصفحة.',
+    // The picture that was here is taken out of the page when you save. Delete this to leave the page’s picture where it was.
+    pictureGoneHelp:
+      'تُزال الصورة التي كانت هنا من الصفحة عند الحفظ. احذف هذا العنصر لإبقاء صورة الصفحة في مكانها.',
     // Highlight color
     highlightColor: 'لون التمييز',
     // Drag a corner to resize — the aspect ratio is kept.
@@ -546,6 +571,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       recent: 'المستخدمة مؤخرًا',
       // Uploaded
       uploaded: 'المرفوعة',
+      // On this computer
+      device: 'على هذا الكمبيوتر',
       // PDF standard
       standard: 'خطوط PDF القياسية',
       // PDF NOVA fonts
@@ -577,6 +604,24 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     original: '{font} (الأصلي)',
     // {font}, {compatible}-compatible
     triggerCompatible: '{font}، متوافق مع {compatible}',
+    // {font} (this computer)
+    triggerDevice: '{font} (هذا الكمبيوتر)',
+    device: {
+      // Use this computer’s fonts
+      use: 'استخدام خطوط هذا الكمبيوتر',
+      // For letters this PDF’s fonts lack, use the same fonts if they are installed here. Your browser asks for permission; fonts are read on this device only.
+      hint: 'للحروف التي تفتقر إليها خطوط ملف PDF هذا، استخدم الخطوط نفسها إذا كانت مثبّتة هنا. سيطلب المتصفح إذنك؛ وتُقرأ الخطوط على هذا الجهاز فقط.',
+      // The browser did not allow access to this computer’s fonts.
+      denied: 'لم يسمح المتصفح بالوصول إلى خطوط هذا الكمبيوتر.',
+      // None of this document’s fonts is installed on this computer.
+      none: 'لا يوجد أي من خطوط هذا المستند مثبّتًا على هذا الكمبيوتر.',
+      // Found on this computer: {fonts}.
+      found: 'تم العثور على هذه الخطوط على هذا الكمبيوتر: {fonts}.',
+      // {font} cannot be used: {reason}
+      refused: 'تعذّر استخدام {font}: {reason}',
+      // Installed on this computer
+      note: 'مثبّت على هذا الكمبيوتر',
+    },
   },
   kept: {
     // Part of this text is inside a shared page object (a form XObject), which is not rewritten.
@@ -597,6 +642,28 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     noScan: 'تعذّرت قراءة هذا الملف بالتفصيل.',
     // This page is a scanned picture: the new words are drawn over it and the old ones stay in the picture underneath.
     scan: 'هذه الصفحة صورة ممسوحة ضوئيًا: تُرسم الكلمات الجديدة فوقها وتبقى الكلمات القديمة في الصورة تحتها.',
+  },
+  keptPictures: {
+    // This picture belongs to an annotation, not to the page content.
+    annotation: 'هذه الصورة تنتمي إلى تعليق توضيحي، لا إلى محتوى الصفحة.',
+    // This picture is part of a repeating pattern fill.
+    pattern: 'هذه الصورة جزء من تعبئة نمطية متكررة.',
+    // This picture is a character of a Type 3 font.
+    type3: 'هذه الصورة حرف في خط من النوع Type 3.',
+    // This picture has no area on the page.
+    flat: 'ليست لهذه الصورة مساحة على الصفحة.',
+    // This picture was not found on the page.
+    index: 'لم يتم العثور على هذه الصورة في الصفحة.',
+    // A picture can only be changed once in one save.
+    twice: 'لا يمكن تغيير الصورة إلا مرة واحدة في كل عملية حفظ.',
+    // The new place of the picture is not a valid box.
+    box: 'المكان الجديد للصورة ليس مستطيلًا صالحًا.',
+    // The new picture could not be read.
+    image: 'تعذّرت قراءة الصورة الجديدة.',
+    // This picture is clipped, and outside its clip it would lose part of how it is drawn, so it was not moved there.
+    raise: 'هذه الصورة مقصوصة، وخارج قصّتها ستفقد جزءًا من طريقة رسمها، لذلك لم تُنقل إلى هناك.',
+    // Changing it would have moved other content, so the page was left as it was.
+    check: 'كان التغيير سيحرّك محتوى آخر، لذلك تُركت الصفحة كما هي.',
   },
   styleWarnings: {
     // Text color could not be matched reliably; check the replacement before saving.
@@ -668,10 +735,16 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     permissionsTable: 'جدول أذونات الخط غير صالح.',
     // This WOFF2 font is damaged and could not be decoded.
     woff2Damaged: 'خط WOFF2 هذا تالف وتعذّر فك ترميزه.',
+    // This installed font is larger than 5 MB, too large to embed.
+    deviceTooBig: 'هذا الخط المثبّت أكبر من 5 MB، وهو كبير جدًا لتضمينه.',
+    // This face was not found in its font collection file.
+    deviceCollection: 'لم يتم العثور على هذا الوجه في ملف مجموعة الخطوط الخاص به.',
   },
   stage: {
     // Page {page} editing surface
     surface: 'سطح تحرير الصفحة {page}',
+    // Little plain paper around this area: the fill may show. Put its edges on plain paper.
+    areaDoubt: 'الورق العادي حول هذه المنطقة قليل: قد تظهر التعبئة. ضع حوافها على ورق عادي.',
     // Move text box
     moveBox: 'نقل مربع النص',
     // Drag to move this text box
@@ -712,6 +785,22 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     textUnreadable: 'تعذّرت قراءة النص الموجود في هذه الصفحة. لا يزال بإمكانك إضافة نص وكائنات أخرى.',
     // That image could not be read. Try a JPG or PNG.
     imageUnreadable: 'تعذّرت قراءة تلك الصورة. جرّب صورة JPG أو PNG.',
+    // This page is a scan: the area is cleared and its paper rebuilt from the paper around it. Replace it with a picture in the panel, or leave it empty.
+    scanArea:
+      'هذه الصفحة ممسوحة ضوئيًا: المنطقة مفرّغة ويُعاد بناء ورقها من الورق المحيط بها. استبدلها بصورة في لوحة الخصائص، أو اتركها فارغة.',
+    // Reading the text in this picture on your device…
+    pictureReading: 'تجري قراءة النص في هذه الصورة على جهازك…',
+    // The text in this picture was read on your device (OCR). Click a line to change it: new words are drawn to look like the picture, which stays underneath. OCR can misread, so check the line you change.
+    pictureRead:
+      'قُرئ النص في هذه الصورة على جهازك (التعرّف الضوئي على الحروف). انقر على سطر لتغييره: تُرسم الكلمات الجديدة لتشبه الصورة التي تبقى تحتها. قد يخطئ التعرّف الضوئي: تحقّق من السطر الذي تغيّره.',
+    // No text could be read in this picture. To move or replace the picture itself, use Select & Move.
+    pictureNoText: 'تعذّرت قراءة أي نص في هذه الصورة. لنقل الصورة نفسها أو استبدالها، استخدم «تحديد ونقل».',
+    // This picture was taken off the page. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it. It is saved as the page’s own picture, not compressed again.
+    pagePicture:
+      'رُفعت هذه الصورة عن الصفحة. اسحبها لنقلها، واسحب زاوية لتغيير حجمها، واستبدلها في لوحة الخصائص، أو اضغط Del لحذفها. تُحفظ بوصفها صورة الصفحة الأصلية، دون ضغطها مرة أخرى.',
+    // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
+    scanPicture:
+      'رُفعت هذه الصورة عن الصفحة الممسوحة. اسحبها لنقلها، واسحب زاوية لتغيير حجمها، واستبدلها في لوحة الخصائص، أو اضغط Del لحذفها.',
     // Already downloaded — no new changes.
     alreadyDownloaded: 'تم التنزيل بالفعل — لا توجد تغييرات جديدة.',
     // Download again
@@ -794,6 +883,21 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       many: 'تعذّرت إزالة {count} فقرة مستبدَلة من الملف: غُطّيت مع بقاء الأصل تحتها. {reason}',
       // other: {count} replaced paragraphs could not be removed from the file: covered, original kept underneath. {reason}
       other: 'تعذّرت إزالة {count} فقرة مستبدَلة من الملف: غُطّيت مع بقاء الأصل تحتها. {reason}',
+    },
+    keptPictures: {
+      // zero: {count} pictures could not be changed in the page itself: the originals are covered and kept underneath, and the pictures are drawn on top. {reason}
+      zero: 'تعذّر تغيير {count} صورة في الصفحة نفسها: الأصول مغطاة ومحفوظة تحتها، والصور مرسومة فوقها. {reason}',
+      // one: {count} picture could not be changed in the page itself: the original is covered and kept underneath, and the picture is drawn on top. {reason}
+      one: 'تعذّر تغيير صورة واحدة في الصفحة نفسها: الأصل مغطى ومحفوظ تحته، والصورة مرسومة فوقه. {reason}',
+      // two: {count} pictures could not be changed in the page itself: the originals are covered and kept underneath, and the pictures are drawn on top. {reason}
+      two: 'تعذّر تغيير صورتين في الصفحة نفسها: الأصلان مغطيان ومحفوظان تحتهما، والصورتان مرسومتان فوقهما. {reason}',
+      // few: {count} pictures could not be changed in the page itself: the originals are covered and kept underneath, and the pictures are drawn on top. {reason}
+      few: 'تعذّر تغيير {count} صور في الصفحة نفسها: الأصول مغطاة ومحفوظة تحتها، والصور مرسومة فوقها. {reason}',
+      // many: {count} pictures could not be changed in the page itself: the originals are covered and kept underneath, and the pictures are drawn on top. {reason}
+      many: 'تعذّر تغيير {count} صورة في الصفحة نفسها: الأصول مغطاة ومحفوظة تحتها، والصور مرسومة فوقها. {reason}',
+      // other: {count} pictures could not be changed in the page itself: the originals are covered and kept underneath, and the pictures are drawn on top. {reason}
+      other:
+        'تعذّر تغيير {count} صورة في الصفحة نفسها: الأصول مغطاة ومحفوظة تحتها، والصور مرسومة فوقها. {reason}',
     },
     overflow: {
       // zero: {count} edited lines are wider than their room and may overlap other content.
