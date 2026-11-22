@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useEffect, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 import Link from '@/i18n/Link';
 import { ic_pause, ic_play_arrow } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -30,6 +30,17 @@ export function ToolMarquee({
   const [loop, setLoop] = useState(false);
   const [paused, setPaused] = useState(false);
   useEffect(() => startTransition(() => setLoop(true)), []);
+  // The strip stops while it is off screen: no frames are spent on a loop nobody sees.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = nav.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      el.toggleAttribute('data-offscreen', !entry.isIntersecting);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const row = (copy: boolean) => (
     <ul className="tool-marquee-row" aria-hidden={copy || undefined}>
       {tools.map(([slug, name, icon]) => (
@@ -44,7 +55,12 @@ export function ToolMarquee({
   );
   return (
     <div className="flex w-full items-center gap-2">
-      <nav aria-label={label} className="tool-marquee min-w-0 flex-1" data-paused={paused || undefined}>
+      <nav
+        ref={nav}
+        aria-label={label}
+        className="tool-marquee min-w-0 flex-1"
+        data-paused={paused || undefined}
+      >
         <div className="tool-marquee-track" data-loop={loop || undefined}>
           {row(false)}
           {loop && row(true)}

@@ -66,7 +66,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       onClick={(e) => toggle(e.currentTarget)}
       aria-label={label}
       title={label}
-      className={`theme-toggle ${className}`}
+      className={`hit-44 theme-toggle ${className}`}
     >
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
         <mask id={maskId}>

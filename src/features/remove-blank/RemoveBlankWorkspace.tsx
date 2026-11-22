@@ -192,7 +192,7 @@ export default function RemoveBlankWorkspace({ slug, accept }: WorkspaceProps) {
                 className="accent-primary"
                 aria-valuetext={pct(threshold)}
               />
-              <span className="flex justify-between text-[11px] text-on-surface-variant">
+              <span className="flex justify-between text-[0.6875rem] text-on-surface-variant">
                 <span>{t.detection.strict}</span>
                 <span>{t.detection.permissive}</span>
               </span>

@@ -92,7 +92,7 @@ function PasswordField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="h-10 w-full rounded-lg bg-surface-container-low ps-3 pe-10 text-label-md text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40"
+          className="h-10 w-full rounded-lg bg-surface-container-low ps-3 pe-10 text-label-md text-on-surface focus:bg-surface-container-lowest"
         />
         <button
           type="button"

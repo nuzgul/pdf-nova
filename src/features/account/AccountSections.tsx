@@ -477,7 +477,7 @@ export function DeleteAccountSection({
       <dialog
         ref={dialogRef}
         aria-labelledby="delete-dialog-heading"
-        className="m-auto w-[min(28rem,92vw)] rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/40"
+        className="motion-pop m-auto w-[min(28rem,92vw)] rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/40"
       >
         <form onSubmit={remove} className="flex flex-col gap-4 p-5">
           <h2 id="delete-dialog-heading" className="text-headline-sm">

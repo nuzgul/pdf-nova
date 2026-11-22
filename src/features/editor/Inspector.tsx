@@ -786,7 +786,7 @@ function LinkValue({
   const value = t.kind === 'url' ? t.url : t.kind === 'email' ? t.email : t.kind === 'phone' ? t.phone : '';
   return (
     <div className="flex flex-col gap-0.5">
-      <label htmlFor={id} className="text-[11px] font-medium text-on-surface-variant">
+      <label htmlFor={id} className="text-[0.6875rem] font-medium text-on-surface-variant">
         {t.kind === 'url' ? labels.web : t.kind === 'email' ? labels.emailAddress : labels.phone}
       </label>
       <input
@@ -814,7 +814,7 @@ function NoteText({ value, onChange }: { value: string; onChange: (v: string) =>
   const id = useId();
   return (
     <div className="flex flex-col gap-0.5">
-      <label htmlFor={id} className="text-[11px] font-medium text-on-surface-variant">
+      <label htmlFor={id} className="text-[0.6875rem] font-medium text-on-surface-variant">
         {t.inspector.commentText}
       </label>
       <textarea

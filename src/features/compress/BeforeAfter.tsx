@@ -77,10 +77,10 @@ export function BeforeAfter({
               style={{ left: `${split}%` }}
               aria-hidden="true"
             />
-            <span className="absolute top-2 left-2 rounded-full bg-on-surface/70 px-2 py-0.5 text-[11px] text-white">
+            <span className="absolute top-2 left-2 rounded-full bg-on-surface/70 px-2 py-0.5 text-[0.6875rem] text-white">
               {t.original}
             </span>
-            <span className="absolute top-2 right-2 rounded-full bg-primary-container px-2 py-0.5 text-[11px] text-on-primary">
+            <span className="absolute top-2 right-2 rounded-full bg-primary-container px-2 py-0.5 text-[0.6875rem] text-on-primary">
               {t.compressed}
             </span>
           </>

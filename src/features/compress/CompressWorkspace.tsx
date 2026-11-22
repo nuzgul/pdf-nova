@@ -206,7 +206,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
             aria-checked={preset === p.id}
             onClick={() => choose(p.id)}
             className={cn(
-              'flex flex-col gap-2 rounded-xl p-3 text-start shadow-sm transition-all',
+              'flex flex-col gap-2 rounded-xl p-3 text-start shadow-sm transition',
               preset === p.id
                 ? 'bg-surface-container-lowest ring-2 ring-primary-container'
                 : 'bg-surface-container-lowest hover:shadow-md',
@@ -225,7 +225,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
               </span>
               <span
                 className={cn(
-                  'rounded px-2 py-0.5 text-[10px] font-semibold',
+                  'rounded px-2 py-0.5 text-[0.625rem] font-semibold',
                   p.id === 'balanced'
                     ? 'bg-primary-fixed text-primary'
                     : 'bg-surface-container-high text-on-surface-variant',
@@ -236,7 +236,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
             </span>
             <span className="text-title-sm text-on-surface">{t.presets[p.id].title}</span>
             <span className="text-body-sm text-on-surface-variant">{t.presets[p.id].body}</span>
-            <span className="mt-auto grid grid-cols-2 gap-x-2 text-[11px] text-on-surface-variant">
+            <span className="mt-auto grid grid-cols-2 gap-x-2 text-[0.6875rem] text-on-surface-variant">
               <span>{t.presets.imageCap}</span>
               <span className="text-end font-semibold text-on-surface">
                 {fmt(t.presets.px, {
@@ -260,7 +260,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
             title={t.images.title}
             icon={ic_image}
             badge={
-              <span className="rounded bg-tertiary-fixed/40 px-2 py-0.5 text-[11px] text-tertiary">
+              <span className="rounded bg-tertiary-fixed/40 px-2 py-0.5 text-[0.6875rem] text-tertiary">
                 {t.images.local}
               </span>
             }
@@ -284,7 +284,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
                 }}
                 className="accent-primary"
               />
-              <span className="flex justify-between text-[11px] text-on-surface-variant">
+              <span className="flex justify-between text-[0.6875rem] text-on-surface-variant">
                 <span>{t.images.capMin}</span>
                 <span>{t.images.capMax}</span>
               </span>
@@ -373,7 +373,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
             title={t.breakdown.title}
             icon={ic_data_usage}
             badge={
-              <span className="text-[11px] text-on-surface-variant">
+              <span className="text-[0.6875rem] text-on-surface-variant">
                 {outcome?.after ? t.breakdown.after : t.breakdown.current}
               </span>
             }
@@ -483,7 +483,7 @@ export default function CompressWorkspace({ slug, accept }: WorkspaceProps) {
                     style={{ width: `${(outcome.newSize / outcome.originalSize) * 100}%` }}
                   />
                 </div>
-                <div className="flex justify-between text-[11px] text-on-surface-variant">
+                <div className="flex justify-between text-[0.6875rem] text-on-surface-variant">
                   <span>{fmt(t.result.original, { size: formatBytes(outcome.originalSize, locale) })}</span>
                   <span className="font-semibold text-primary">
                     {fmt(t.result.resultSize, { size: formatBytes(outcome.newSize, locale) })}

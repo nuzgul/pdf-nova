@@ -24,7 +24,7 @@ export async function SiteHeader() {
           <Link
             href="/"
             prefetch="intent"
-            className="flex shrink-0 items-center"
+            className="hit-44 flex shrink-0 items-center"
             aria-label={fmt(m.common.homeLink, { brand: siteConfig.name })}
           >
             <BrandLogo height={24} className="inline-flex sm:hidden" />

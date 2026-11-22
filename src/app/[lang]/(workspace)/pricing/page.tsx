@@ -44,7 +44,7 @@ function Price({ plan, t }: { plan: PlanDefinition; t: Messages['pricing']['pric
   return (
     <div>
       <p className="flex items-baseline gap-1">
-        <span className="text-[40px] leading-none font-semibold tracking-tight text-on-surface">
+        <span className="text-[2.5rem] leading-none font-semibold tracking-tight text-on-surface">
           ${plan.monthlyPrice}
         </span>
         <span className="text-body-md text-on-surface-variant">{t.perMonth}</span>
@@ -134,7 +134,7 @@ export default async function PricingPage() {
 
         <div className="grid grid-cols-1 items-stretch gap-4 pt-4 lg:grid-cols-3">
           {/* Free */}
-          <article className="flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-6 shadow-sm transition-all hover:shadow-md">
+          <article className="flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-6 shadow-sm transition hover:shadow-md">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-label-md tracking-wider text-on-surface-variant uppercase">
@@ -206,7 +206,7 @@ export default async function PricingPage() {
                   product="pro-monthly"
                   busyLabel={live.busy}
                   errors={errors}
-                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container text-label-md text-on-primary shadow-md transition-all hover:bg-primary disabled:opacity-60"
+                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container text-label-md text-on-primary shadow-md transition hover:bg-primary disabled:opacity-60"
                 >
                   <Icon name="verified" size={18} /> {fmt(plans.pro.upgrade, { name: plans.pro.name })}
                 </CheckoutButton>
@@ -250,7 +250,7 @@ export default async function PricingPage() {
           </article>
 
           {/* Enterprise */}
-          <article className="flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-6 shadow-sm transition-all hover:shadow-md">
+          <article className="flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-6 shadow-sm transition hover:shadow-md">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-label-md tracking-wider text-on-surface-variant uppercase">
@@ -283,7 +283,7 @@ export default async function PricingPage() {
                     product="enterprise-monthly"
                     busyLabel={live.busy}
                     errors={errors}
-                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-inverse-surface text-label-md text-inverse-on-surface shadow-sm transition-all hover:opacity-90 disabled:opacity-60"
+                    className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-inverse-surface text-label-md text-inverse-on-surface shadow-sm transition hover:opacity-90 disabled:opacity-60"
                   >
                     <Icon name="business_center" size={18} />{' '}
                     {fmt(plans.pro.upgrade, { name: plans.enterprise.name })}
@@ -300,7 +300,7 @@ export default async function PricingPage() {
               ) : sales ? (
                 <a
                   href={websiteMailto(sales, 'Enterprise enquiry')}
-                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-inverse-surface text-label-md text-inverse-on-surface shadow-sm transition-all hover:opacity-90"
+                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-inverse-surface text-label-md text-inverse-on-surface shadow-sm transition hover:opacity-90"
                 >
                   <Icon name="business_center" size={18} /> {plans.enterprise.contactSales}
                 </a>

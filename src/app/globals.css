@@ -37,7 +37,9 @@
     font-family: var(--font-sans);
     font-size: var(--text-body-md);
     line-height: var(--text-body-md--line-height);
-    overscroll-behavior-y: none;
+    /* contain, not none: no pull-to-refresh or scroll chaining, but the page edge still stretches or bounces
+       instead of stopping dead (expensive-mode B5). */
+    overscroll-behavior-y: contain;
   }
 
   /* Space Grotesk for headings, buttons and labels; Hanken Grotesk for running text. */
@@ -58,6 +60,14 @@
     outline-offset: 2px;
   }
 
+  /* Colour, width and offset of the ring are in place before focus, so focusing only switches the style on.
+     Without this, controls with a colour transition grew the ring out of their text colour over 150 ms. */
+  :where(a, button, input, select, textarea, summary, label, [tabindex]) {
+    outline-color: var(--color-primary-container);
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+
   button,
   [role='button'] {
     cursor: pointer;
@@ -74,6 +84,144 @@
   button:disabled,
   [aria-disabled='true'] {
     cursor: not-allowed;
+  }
+}
+
+/*
+ * Overlays enter from where they come from and leave the same way (expensive-mode B1, UI-MOTION-007):
+ * - .motion-pop: dialogs and popovers grow from 96 % while fading in, and shrink back out.
+ * - .motion-sheet: the navigation drawer slides in from its inline-end edge and back out.
+ * - .motion-menu: header menus grow from their top-end corner (data-state="open" | "closed").
+ * Backdrops fade with them. These are transitions, so a close during the opening reverses from where it is.
+ * Leaving needs `overlay` for top-layer elements (Chromium); elsewhere they still enter, and close at once
+ * rather than fade outside the top layer. Reduced motion: the global rule above makes every change instant.
+ */
+.motion-pop,
+.motion-sheet,
+.motion-menu,
+.motion-pop::backdrop,
+.motion-sheet::backdrop {
+  transition-timing-function: var(--ease-standard);
+}
+.motion-pop {
+  opacity: 0;
+  scale: 0.96;
+  transition-property: opacity, scale;
+  transition-duration: 140ms;
+}
+.motion-pop:is([open], :popover-open) {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 200ms;
+}
+.motion-sheet {
+  translate: 100% 0;
+  transition-property: translate;
+  transition-duration: 200ms;
+}
+[dir='rtl'] .motion-sheet {
+  translate: -100% 0;
+}
+.motion-sheet[open] {
+  translate: 0 0;
+  transition-duration: 280ms;
+}
+.motion-pop::backdrop,
+.motion-sheet::backdrop {
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 140ms;
+}
+.motion-pop:is([open], :popover-open)::backdrop,
+.motion-sheet[open]::backdrop {
+  opacity: 1;
+  transition-duration: 200ms;
+}
+@starting-style {
+  .motion-pop:is([open], :popover-open) {
+    opacity: 0;
+    scale: 0.96;
+  }
+  .motion-sheet[open] {
+    translate: 100% 0;
+  }
+  [dir='rtl'] .motion-sheet[open] {
+    translate: -100% 0;
+  }
+  .motion-pop:is([open], :popover-open)::backdrop,
+  .motion-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+/* A closing overlay is still drawn while it fades: it must not catch the next click. */
+.motion-pop:not([open], :popover-open),
+.motion-sheet:not([open]) {
+  pointer-events: none;
+}
+@supports (overlay: auto) {
+  .motion-pop {
+    transition-property: opacity, scale, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+  .motion-sheet {
+    transition-property: translate, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+  .motion-pop::backdrop,
+  .motion-sheet::backdrop {
+    transition-property: opacity, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+}
+.motion-menu {
+  transform-origin: top right;
+  transition-property: opacity, scale, display;
+  transition-duration: 120ms;
+  transition-behavior: allow-discrete;
+}
+[dir='rtl'] .motion-menu {
+  transform-origin: top left;
+}
+.motion-menu[data-up] {
+  transform-origin: bottom right;
+}
+[dir='rtl'] .motion-menu[data-up] {
+  transform-origin: bottom left;
+}
+.motion-menu[data-origin='top'] {
+  transform-origin: top;
+}
+.motion-menu[data-state='open'] {
+  transition-duration: 160ms;
+}
+.motion-menu[data-state='closed'] {
+  display: none;
+  opacity: 0;
+  scale: 0.95;
+  pointer-events: none;
+}
+@starting-style {
+  .motion-menu[data-state='open'] {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+/* Accordions (FAQ, sidebar groups) open by growing, pushing what follows down instead of jumping
+   (expensive-mode B7, UI-MOTION-015). Browsers without ::details-content or interpolate-size open at once. */
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 280ms var(--ease-standard),
+      content-visibility 280ms allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
   }
 }
 
@@ -311,15 +459,39 @@ aside[data-inspector] > div {
    every tile, which the directory repeats 48 times in its HTML and again in its RSC payload. */
 @layer components {
   .tool-card {
-    @apply relative flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl bg-surface-container-lowest px-3 pt-7 pb-4 text-center transition-all duration-200 focus-within:shadow-md hover:-translate-y-0.5 hover:shadow-md;
+    @apply relative flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl bg-surface-container-lowest px-3 pt-7 pb-4 text-center transition duration-200 focus-within:shadow-md hover:-translate-y-0.5 hover:shadow-md;
     border: 1px solid var(--card-border);
     box-shadow: var(--shadow-card);
+  }
+  /* Pressed on touch-down: the tile sinks to 98 % (expensive-mode A1); scale is composited. */
+  .tool-card:has(.tool-card-link:active) {
+    scale: 0.98;
+    transition-duration: 100ms;
   }
   .tool-card-badges {
     @apply absolute start-2.5 top-2.5 flex items-center gap-1;
   }
   .tool-card-info {
     @apply absolute end-1.5 top-1.5 z-10 flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary;
+  }
+  /* Touch: a 44 px hit area around small controls, centred on them, without changing how they look
+     (expensive-mode A3). Utilities such as absolute still win over the relative here (same layer order). */
+  @media (pointer: coarse) {
+    .hit-44 {
+      position: relative;
+    }
+    :is(.hit-44, .tool-card-info)::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 50%;
+      top: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      translate: -50% -50%;
+    }
+    [dir='rtl'] :is(.hit-44, .tool-card-info)::before {
+      translate: 50% -50%;
+    }
   }
   .tool-card-icon {
     @apply flex text-primary transition-transform group-hover:scale-110;
@@ -379,7 +551,16 @@ aside[data-inspector] > div {
   .tool-chip {
     @apply inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 text-label-md whitespace-nowrap text-on-surface transition-colors hover:border-primary-container hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container;
     font-family: var(--font-display);
+    transition-property: color, border-color, scale;
   }
+  .tool-chip:active {
+    scale: 0.97;
+    transition-duration: 100ms;
+  }
+}
+/* The strip stops while it is off screen (ToolMarquee sets data-offscreen). */
+.tool-marquee[data-offscreen] .tool-marquee-track {
+  animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
   .tool-marquee {

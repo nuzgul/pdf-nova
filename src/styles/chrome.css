@@ -48,7 +48,7 @@
   border: 0;
   background: transparent;
   color: var(--color-on-surface);
-  font: 400 14px/20px var(--font-sans);
+  font: 400 0.875rem/1.25rem var(--font-sans);
   outline: none !important;
 }
 .tool-search-field input::placeholder {
@@ -317,7 +317,7 @@
 }
 .ug-tag text {
   fill: #ffffff;
-  font: 700 6.2px/1 var(--font-display);
+  font: 700 6.2px/1 var(--font-display); /* SVG badge text: sized with its drawing, not the reader text size */
   letter-spacing: 0.06em;
 }
 /* A band of light passes down the page once on load and again on hover: the "ready to read your file" cue. */

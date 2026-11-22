@@ -147,7 +147,7 @@ export default function ResizeWorkspace({ slug, accept }: WorkspaceProps) {
                 onDark
               >
                 {({ widthPt, heightPt }) => (
-                  <span className="absolute start-2 top-2 rounded bg-on-surface/70 px-2 py-0.5 font-mono text-[11px] text-white">
+                  <span className="absolute start-2 top-2 rounded bg-on-surface/70 px-2 py-0.5 font-mono text-[0.6875rem] text-white">
                     {fmt(t.preview.now, {
                       width: Math.round(widthPt / 2.8346),
                       height: Math.round(heightPt / 2.8346),

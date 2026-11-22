@@ -27,7 +27,7 @@
 .nova-home .pr-head p {
   margin-top: 10px;
   color: var(--color-on-surface-variant);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
 }
 
@@ -70,9 +70,9 @@
   color: #ffffff;
 }
 .nova-home .pr-band h3 {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 1.25rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-on-surface-variant);
@@ -89,7 +89,7 @@
   font-family: var(--font-heading), sans-serif;
 }
 .pr-price span {
-  font-size: clamp(40px, 4.4vw, 52px);
+  font-size: clamp(2.5rem, 4.4vw, 3.25rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -100,7 +100,7 @@
 }
 .pr-price small {
   color: var(--color-on-surface-variant);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 .pr-card-pro .pr-price small {
@@ -110,7 +110,7 @@
   max-width: 46ch;
   margin-top: 12px;
   color: var(--color-on-surface-variant);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.55;
 }
 .nova-home .pr-card-pro .pr-tagline {
@@ -125,7 +125,7 @@
   border-radius: 999px;
   background-color: rgb(255 255 255 / 0.12);
   color: #ffffff;
-  font: 600 11px/16px var(--font-heading);
+  font: 600 0.6875rem/1rem var(--font-heading);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -138,7 +138,7 @@
   padding: 24px 28px 8px;
   list-style: none;
   color: var(--color-on-surface);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 .pr-list li {
@@ -174,10 +174,10 @@
   border: 1px solid color-mix(in srgb, var(--color-on-surface) 22%, transparent);
   border-radius: 14px;
   color: var(--color-on-surface);
-  font: 600 15px/1 var(--font-heading);
+  font: 600 0.9375rem/1 var(--font-heading);
   text-decoration: none;
   transition:
-    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    transform 320ms var(--ease-emphasized),
     background-color 180ms ease,
     border-color 180ms ease,
     box-shadow 220ms ease,
@@ -268,7 +268,7 @@
   max-width: 560px;
 }
 .nova-home .pr-cta h2 {
-  font-size: clamp(26px, 2.6vw, 34px);
+  font-size: clamp(1.625rem, 2.6vw, 2.125rem);
   line-height: 1.18;
   letter-spacing: -0.025em;
   text-wrap: balance;
@@ -276,7 +276,7 @@
 .nova-home .pr-cta p {
   margin-top: 10px;
   color: rgb(255 255 255 / 0.84);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
 }
 .nova-home .pr-cta-btn {
@@ -290,14 +290,14 @@
   border-radius: 999px;
   background-color: #ffffff;
   color: #a3000a;
-  font: 600 16px/1 var(--font-heading);
+  font: 600 1rem/1 var(--font-heading);
   text-decoration: none;
   white-space: nowrap;
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.2),
     0 14px 30px -10px rgb(0 0 0 / 0.5);
   transition:
-    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    transform 320ms var(--ease-emphasized),
     box-shadow 220ms ease;
 }
 .nova-home .pr-cta-btn:focus-visible {

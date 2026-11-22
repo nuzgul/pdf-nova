@@ -44,7 +44,7 @@ export function buttonClasses({
   className?: string;
 } = {}): string {
   return cn(
-    'inline-flex items-center justify-center rounded-xl whitespace-nowrap transition-all duration-150 active:translate-y-px',
+    'inline-flex items-center justify-center rounded-xl whitespace-nowrap transition duration-150 active:translate-y-px',
     'disabled:pointer-events-none disabled:opacity-50',
     variants[variant],
     sizes[size],

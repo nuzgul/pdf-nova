@@ -52,7 +52,7 @@ export async function ToolCard({ tool, available, className }: ToolCardProps) {
           {tool.name}
         </Link>
       </h3>
-      <div id={infoId} popover="auto" className="tool-card-popover">
+      <div id={infoId} popover="auto" className="tool-card-popover motion-pop">
         <p className="text-title-sm text-on-surface">{tool.name}</p>
         <p className="mt-1 text-body-sm text-on-surface-variant">{tool.summary}</p>
       </div>

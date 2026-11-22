@@ -285,7 +285,7 @@ export function ResultCard({
       )}
       {checksum && (
         <div className="flex flex-col gap-1 rounded-lg bg-surface-container-low p-1.5">
-          <div className="flex items-center justify-between gap-2 text-[10px] text-on-surface-variant">
+          <div className="flex items-center justify-between gap-2 text-[0.625rem] text-on-surface-variant">
             <span className="flex items-center gap-1">
               <SvgIcon d={ic_verified_user} size={12} className="text-tertiary" /> {t.checksumLabel}
             </span>
@@ -300,7 +300,7 @@ export function ResultCard({
               {copied ? t.copied : `${checksum.slice(0, 8)}…${checksum.slice(-4)}`}
             </button>
           </div>
-          <span className="text-[10px] leading-tight text-on-surface-variant">
+          <span className="text-[0.625rem] leading-tight text-on-surface-variant">
             {checksumNote ?? t.checksumNote}
           </span>
         </div>

@@ -298,7 +298,7 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t.find.placeholder}
-                className="h-10 min-w-0 flex-1 rounded-lg bg-surface-container-low px-3 text-label-md text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40"
+                className="h-10 min-w-0 flex-1 rounded-lg bg-surface-container-low px-3 text-label-md text-on-surface focus:bg-surface-container-lowest"
               />
               <button
                 type="submit"

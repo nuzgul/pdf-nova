@@ -270,7 +270,7 @@ export default function ImageToPdfWorkspace({ slug, accept }: WorkspaceProps) {
                         <SvgIcon d={ic_rotate_right} size={16} />
                       </button>
                     </div>
-                    <span className="text-center text-[11px] font-semibold text-on-surface">
+                    <span className="text-center text-[0.6875rem] font-semibold text-on-surface">
                       {fmt(t.preview.page, { page: i + 1 })}
                       {(rotations[f.id] ?? 0) > 0 && (
                         <span className="font-normal text-on-surface-variant">

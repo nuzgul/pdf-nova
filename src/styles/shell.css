@@ -129,6 +129,30 @@
     padding-inline: 18px 10px;
   }
 }
+/* Phones: the full-width bar has no hard line while it sits on the page; once content scrolls under it a soft
+   edge fades in with the scroll (expensive-mode C2). Browsers without scroll-driven animations keep the line. */
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 63.99rem) {
+    .app-topbar {
+      border-bottom-color: transparent;
+      animation: topbar-edge linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 32px;
+    }
+  }
+}
+@keyframes topbar-edge {
+  from {
+    box-shadow:
+      0 1px 0 transparent,
+      0 10px 20px -12px transparent;
+  }
+  to {
+    box-shadow:
+      0 1px 0 var(--card-border),
+      0 10px 20px -12px rgb(18 17 20 / 0.28);
+  }
+}
 @media (prefers-reduced-transparency: reduce) {
   .app-topbar {
     background-color: var(--color-surface-container-lowest);
@@ -218,7 +242,7 @@
     border-color 200ms ease,
     background-color 200ms ease,
     box-shadow 260ms ease,
-    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform 320ms var(--ease-emphasized);
 }
 /* A 44px target around the 28px disc. */
 .rail-toggle::after {
@@ -298,7 +322,7 @@
   inset-inline-start: 14px;
   bottom: 7px;
   color: rgb(255 255 255 / 0.56);
-  font: 500 11px/14px var(--font-display);
+  font: 500 0.6875rem/0.875rem var(--font-display);
   letter-spacing: 0.04em;
   white-space: nowrap;
   opacity: 0;
@@ -337,7 +361,7 @@
   transition:
     color 180ms ease,
     background-color 180ms ease,
-    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform 320ms var(--ease-emphasized);
 }
 /* The current page: a glow that runs in from the rail's edge... */
 .rail-link::before {
@@ -413,7 +437,7 @@
   min-width: 0;
   flex: 1 1 0;
   overflow: hidden;
-  font: 500 14px/20px var(--font-display);
+  font: 500 0.875rem/1.25rem var(--font-display);
   text-align: start;
   text-overflow: ellipsis;
   opacity: 0;
@@ -484,7 +508,7 @@
   border-radius: 999px;
   background-color: #c9201d;
   color: #ffffff;
-  font: 700 9.5px/1 var(--font-heading);
+  font: 700 0.5938rem/1 var(--font-heading);
   letter-spacing: 0.05em;
   opacity: 0;
   transform: scale(0.6);
@@ -575,7 +599,7 @@
   border-radius: 999px;
   background-color: #232228;
   color: #ffffff;
-  font: 600 12px/16px var(--font-heading);
+  font: 600 0.75rem/1rem var(--font-heading);
   white-space: nowrap;
   pointer-events: none;
   box-shadow: 0 10px 24px -6px rgb(0 0 0 / 0.5);
@@ -633,8 +657,8 @@
 /* Its width is animated too: it is absolutely positioned, so nothing else is laid out again. */
 .seg[data-slide] .seg-thumb {
   transition:
-    transform 460ms cubic-bezier(0.3, 1.28, 0.5, 1),
-    width 460ms cubic-bezier(0.3, 1.28, 0.5, 1);
+    transform 460ms var(--ease-emphasized),
+    width 460ms var(--ease-emphasized);
 }
 .seg-btn {
   position: relative;
@@ -647,12 +671,12 @@
   padding-inline: 14px 8px;
   border-radius: 999px;
   color: var(--color-on-surface-variant);
-  font: 500 13px/1 var(--font-display);
+  font: 500 0.8125rem/1 var(--font-display);
   white-space: nowrap;
   transition:
     color 220ms ease,
     background-color 180ms ease,
-    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform 320ms var(--ease-emphasized);
 }
 /* Press: down fast, back with one small overshoot (the transition above). */
 .seg-btn:active {
@@ -674,12 +698,12 @@
   border-radius: 999px;
   background-color: color-mix(in srgb, var(--color-on-surface) 9%, transparent);
   color: var(--color-on-surface);
-  font: 600 11px/1 var(--font-display);
+  font: 600 0.6875rem/1 var(--font-display);
   font-variant-numeric: tabular-nums;
   transition:
     background-color 240ms ease,
     color 240ms ease,
-    transform 360ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform 360ms var(--ease-emphasized);
 }
 .seg-btn[aria-pressed='true'] {
   color: #ffffff;
@@ -708,7 +732,7 @@
   .seg-btn {
     gap: 6px;
     padding-inline: 11px 6px;
-    font-size: 12.5px;
+    font-size: 0.7812rem;
   }
 }
 @media (pointer: coarse) {

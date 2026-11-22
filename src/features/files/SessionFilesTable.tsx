@@ -267,7 +267,7 @@ export function SessionFilesTable({
                           <span className="truncate text-title-sm text-on-surface" title={f.file.name}>
                             {f.file.name}
                           </span>
-                          <span className="text-[11px] text-on-surface-variant">
+                          <span className="text-[0.6875rem] text-on-surface-variant">
                             {fmt(f.origin === 'created' ? t.createdBy : t.openedIn, { tool: where(f) })}
                           </span>
                         </span>

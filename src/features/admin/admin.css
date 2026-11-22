@@ -42,6 +42,7 @@
 }
 .adm-nav-link {
   isolation: isolate;
+  outline-color: rgb(var(--adm-glow)); /* set before focus too, so the ring does not fade in from another colour */
 }
 .adm-nav-link:focus-visible {
   outline: 2px solid rgb(var(--adm-glow));
@@ -168,7 +169,7 @@
   border-radius: 9999px;
   background-color: #fff;
   color: #a3000a;
-  font: 600 15px/1 var(--font-heading);
+  font: 600 0.9375rem/1 var(--font-heading);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.2),
     0 14px 30px -10px rgb(0 0 0 / 0.5);

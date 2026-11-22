@@ -62,7 +62,7 @@ export function VirtualPages({
                 onClick={() => onPage(i)}
                 aria-label={fmt(t.open, { page: i + 1 })}
                 aria-current={i === page ? 'page' : undefined}
-                className={`absolute start-0 flex w-full flex-col rounded p-1 text-[11px] ${i === page ? 'bg-primary-fixed ring-2 ring-primary ring-inset' : 'hover:bg-surface-container-low'}`}
+                className={`absolute start-0 flex w-full flex-col rounded p-1 text-[0.6875rem] ${i === page ? 'bg-primary-fixed ring-2 ring-primary ring-inset' : 'hover:bg-surface-container-low'}`}
                 style={{ top: i * row, height: row - 4 }}
               >
                 <div className="h-[120px] w-full overflow-hidden">

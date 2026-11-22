@@ -566,7 +566,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
                       {st?.status === 'done' && (
                         <span
                           className={cn(
-                            'rounded px-1.5 py-0.5 text-[10px] font-semibold',
+                            'rounded px-1.5 py-0.5 text-[0.625rem] font-semibold',
                             confidenceTone(st.result.confidence),
                           )}
                         >
@@ -574,10 +574,10 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
                         </span>
                       )}
                       {st?.status === 'skipped' && (
-                        <span className="text-[10px] text-on-surface-variant">{t.pages.hasText}</span>
+                        <span className="text-[0.625rem] text-on-surface-variant">{t.pages.hasText}</span>
                       )}
                       {st?.status === 'failed' && (
-                        <span className="text-[10px] text-error">{t.pages.failed}</span>
+                        <span className="text-[0.625rem] text-error">{t.pages.failed}</span>
                       )}
                     </button>
                   </li>
@@ -596,7 +596,7 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
                 {t.preview.placeholder}
               </p>
             )}
-            <p className="flex flex-wrap gap-3 text-[11px] text-on-surface-variant">
+            <p className="flex flex-wrap gap-3 text-[0.6875rem] text-on-surface-variant">
               <span className="flex items-center gap-1">
                 <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500/40" /> {t.preview.high}
               </span>

@@ -2654,6 +2654,13 @@ Then "Do it" (deploy) → live deploy-20261121-120012.
 
 Branch `claude/inspiring-galileo-9g9wm8`, commit `ecdbe2e`. State: top of docs/HANDOFF.md.
 
+## 2026-11-21 — "Make it expensive" pass on the public site
+
+> "/premium-ui and expensive-mode-reference"
+
+Read as: run the premium-ui skill's expensive mode (references/expensive-mode.md) on the live site. Branch
+`claude/expensive-mode-pass` (not merged, not deployed). Audit: docs/ui-premium/AUDIT-expensive-2026-11-21.md.
+
 ## 2026-11-21 — The redesign on the whole website, in the admin dashboard's style
 
 > (After comparing the local home redesign, with five screenshots:) "replace in whole website not just the home
@@ -2701,6 +2708,11 @@ Done locally on branch `claude/home-premium-redesign-4645`. Notes: docs/ui-premi
 Rounds 2, 3 and 4 merged into the live branch and deployed → live deploy-20261121-201538 (`f318d06`). State and live
 checks: top of docs/HANDOFF.md.
 
+During the work: "another session just pushed to live … not same as whats in localhost:3000" (→ merged the live
+redesign into the branch, rebuilt :3000), "why http://localhost:3000/fr keep showing old design ?" (the local server
+was the earlier build), and about the "Ou ouvrir depuis Google Drive / Dropbox / OneDrive" row: "keep it dont remove
+it" (unchanged; hidden locally only because no drive keys are configured there).
+
 ## 2026-11-21 — Sidebar like a reference reel
 
 > "https://www.facebook.com/share/r/1HHtSgSfDp/ analyse the reel and make my sidebar like that , i mean behave like
@@ -2739,3 +2751,9 @@ glow, the home page's red stage for the summary card. Branch `claude/admin-site-
 > progress file.) "DO NOT STOP AT PLANNING. IMPLEMENT. TEST. COMPARE. REFINE. DEPLOY. VERIFY."
 
 Working log and state: `docs/doc-engines/PROGRESS.md`; branch `claude/doc-engines`.
+
+## 2026-11-22 — Expensive-mode follow-ups
+
+> "Yes, deploy", "Resume deploy" (pass live `d863258`), then "proceed with ur recommandation and deploy"
+
+Back scroll fix, redesign bounces removed, phone bar soft edge → live `cc2271d` (deploy-20261122-121246).
