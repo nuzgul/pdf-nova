@@ -37,7 +37,9 @@ vermilion glow and edge bar, summary card on the home page's red stage, white st
 `docs/ui-premium/admin-site/` (1440 light/dark, 390, Arabic, tooltip, /tools for comparison).
 Tests: typecheck, lint, build pass; e2e admin/admin-audit/admin-row-actions 5/5 (one timed out with 2 workers,
 passed alone in 27 s). Live: /api/health revision 84871cb; /admin sends signed-out visitors to sign-in.
-**Not checked live:** the signed-in admin (owner's login + 2FA). Rollback image
+**Signed-in admin checked live** (owner: "proceed", his Chrome session): title "Admin | PDF NOVA", site canvas,
+graphite rail 18 links with glow + edge bar, red stage summary card, white stage button, 18 cards at 22 px, no old
+lavender rule in any stylesheet, no console error, no horizontal overflow; screenshot looked right. Rollback image
 `pdf-nova-app:before-admin-site-colours-20261121-215758`.
 **Merge note:** `claude/expensive-mode-pass` must merge the live branch (now `84871cb`) before its deploy.
 
