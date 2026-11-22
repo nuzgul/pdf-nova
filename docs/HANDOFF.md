@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-22: BUG-FREE PASS — branch `claude/bug-free-pass` (on top of `claude/expensive-mode-pass`), DONE, NOT deployed
+## ▶ 2026-11-22: BUG-FREE PASS — LIVE (`a9598e2`, tag `deploy-20261122-152200`), rollback image `pdf-nova-app:before-bug-free-pass-20261122-152200`
 
 Owner (`/be-ambitious`): "review the app code and analyse its functions and tell me what should be fixed and
 optimised, plus I want this app bug free". Ledger (every finding, severity, commit): `docs/bug-free-pass/FINDINGS.md`.
