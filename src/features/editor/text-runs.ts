@@ -211,6 +211,12 @@ function paintOf(s: ScannedShow): TextPaint | undefined {
   return { color: s.fill.hex, fill: fillOf(s.fill), ...(outline ? { outline } : {}) };
 }
 
+/**
+ * A glyph's text as pdf.js gives it: a ligature mapped to its compatibility character (Skia maps Calibri's ffi
+ * glyph to U+FB03) holds its letters ("ffi"), so it matches the line's text as one glyph for several characters.
+ */
+const glyphText = (ch: string) => (/[ﬀ-ﬆ]/.test(ch) ? ch.normalize('NFKC') : ch);
+
 /** The page's glyphs that a save can remove and write again, in visual page points. */
 function pageGlyphs(scan: PageScan): PageGlyph[] {
   const out: PageGlyph[] = [];
@@ -223,7 +229,13 @@ function pageGlyphs(scan: PageScan): PageGlyph[] {
       const start = toVisualTopLeft(scan.box, ux, uy);
       // Where the advance ends, along the show's baseline.
       const end = toVisualTopLeft(scan.box, s.ends[k], s.endsY?.[k] ?? uy);
-      out.push({ ch: s.chars[k], start: [start.x, start.y], end: [end.x, end.y], code: s.codes[k], show: s });
+      out.push({
+        ch: glyphText(s.chars[k]),
+        start: [start.x, start.y],
+        end: [end.x, end.y],
+        code: s.codes[k],
+        show: s,
+      });
     }
   }
   return out;
@@ -425,7 +437,7 @@ export async function textSegmentsFromPage(
       if (Math.abs(b) < 1e-6) blanks?.push({ x: e, baseline: f, w: it.width * viewport.scale });
       continue;
     }
-    const str = scan ? trueSpaces(it, (spaced ??= spacedGlyphs(scan))) : it.str;
+    const str = plainArabic(scan ? trueSpaces(it, (spaced ??= spacedGlyphs(scan))) : it.str);
     // Clockwise angle of the baseline as the reader sees it.
     const angle = (Math.atan2(b, a) * 180) / Math.PI;
     const rotation = Math.abs(angle) < 0.01 ? 0 : (angle + 360) % 360;
@@ -470,7 +482,7 @@ function spacedGlyphs(scan: PageScan): SpacedGlyphs {
       if (!(s.ends[k] >= x)) continue;
       const key = Math.round(y * 10);
       if (!rows.has(key)) rows.set(key, []);
-      rows.get(key)!.push({ ch: s.chars[k], x, end: s.ends[k] });
+      rows.get(key)!.push({ ch: glyphText(s.chars[k]), x, end: s.ends[k] });
     }
   }
   for (const row of rows.values()) row.sort((a, b) => a.x - b.x);

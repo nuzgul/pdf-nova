@@ -70,6 +70,8 @@ interface Around {
   r: Float32Array;
   /** Band pixels; band pixels on plain paper; paper pixels clear of anything else (to measure and sample). */
   band: Uint8Array;
+  /** The band's pixels, listed. */
+  list: Int32Array;
   paper: Uint8Array;
   donor: Uint8Array;
   /** How far below the paper a pixel may be and still be paper (grey levels): darker is ink. */
@@ -95,21 +97,36 @@ function stretches(ww: number, wh: number, x0: number, y0: number, x1: number, y
 
 /**
  * The largest value within `R` of every pixel of the frame, written to `out`: along rows (`across`), or up and down
- * the columns, row by row (memory in order). Pixels outside the frame must hold the lowest value in `src`.
+ * the columns. Pixels outside the frame must hold the lowest value in `src`. Up and down, row by row (memory in
+ * order), and `src` is spent: each of its rows is first made the largest of the next `span` rows (doubling, in
+ * place), then two such runs cover the 2R + 1 rows (at the window's top edge a few rows more).
  */
 function slideMax(src: Float32Array, out: Float32Array, w: number, R: number, across: boolean, rows: Int32Array) {
   const h = src.length / w;
+  if (!across) {
+    let span = 1;
+    for (; span < R + 1; span *= 2)
+      for (let s = 0; s < rows.length; s += 3) {
+        const y = rows[s];
+        if (y + span >= h) continue;
+        for (let i = y * w + rows[s + 1], end = y * w + rows[s + 2], k = span * w; i < end; i++)
+          if (src[i + k] > src[i]) src[i] = src[i + k];
+      }
+    for (let s = 0; s < rows.length; s += 3) {
+      const y = rows[s];
+      const first = Math.max(0, y - R) * w;
+      const second = Math.max(0, Math.min(h - 1, y + R) - span + 1) * w;
+      for (let x = rows[s + 1]; x < rows[s + 2]; x++) {
+        const [p, q] = [src[first + x], src[second + x]];
+        out[y * w + x] = p > q ? p : q;
+      }
+    }
+    return;
+  }
   const queue = new Int32Array(w);
   for (let s = 0; s < rows.length; s += 3) {
     const [y, from, to] = [rows[s], rows[s + 1], rows[s + 2]];
     const base = y * w;
-    if (!across) {
-      const [lo, hi] = [Math.max(0, y - R), Math.min(h - 1, y + R)];
-      for (let x = from; x < to; x++) out[base + x] = src[lo * w + x];
-      for (let yy = lo + 1; yy <= hi; yy++)
-        for (let x = from, i = yy * w + from; x < to; x++, i++) if (src[i] > out[base + x]) out[base + x] = src[i];
-      continue;
-    }
     let head = 0;
     let tail = 0;
     for (let p = from; p < to + R; p++) {
@@ -234,9 +251,11 @@ function around(crop: Raster, rect: PxRect): Around | null {
     }
     // Neighbours off the band (the area, the window's edge) count as the pixel itself.
     const x = j % ww;
-    const [e, w, s, nn] = [x + 1 < ww ? j + 1 : j, x > 0 ? j - 1 : j, j + ww < n ? j + ww : j, j >= ww ? j - ww : j];
-    const change =
-      Math.abs((band[e] ? r[e] : r[j]) - (band[w] ? r[w] : r[j])) + Math.abs((band[s] ? r[s] : r[j]) - (band[nn] ? r[nn] : r[j]));
+    const east = x + 1 < ww && band[j + 1] ? r[j + 1] : r[j];
+    const west = x > 0 && band[j - 1] ? r[j - 1] : r[j];
+    const south = j + ww < n && band[j + ww] ? r[j + ww] : r[j];
+    const north = j >= ww && band[j - ww] ? r[j - ww] : r[j];
+    const change = Math.abs(east - west) + Math.abs(south - north);
     if (r[j] <= above && change <= steep) {
       paper[j] = 1;
       paperCount++;
@@ -246,7 +265,7 @@ function around(crop: Raster, rect: PxRect): Around | null {
   const near = dilate(off, ww, 2, rows);
   const donor = new Uint8Array(n);
   for (const j of list) donor[j] = paper[j] && !near[j] ? 1 : 0;
-  return { ww, wh, x0, y0, x1, y1, wx, wy, rows, rgb, r, band, paper, donor, tol, sigma, bandCount, paperCount };
+  return { ww, wh, x0, y0, x1, y1, wx, wy, rows, rgb, r, band, list: list.subarray(0, bandCount), paper, donor, tol, sigma, bandCount, paperCount };
 }
 
 type Profile = [Float32Array, Float32Array, Float32Array];
@@ -375,7 +394,8 @@ const mean = (x: Rgb, y: Rgb): Rgb => [(x[0] + y[0]) / 2, (x[1] + y[1]) / 2, (x[
 function meanOf(a: Around, mask: Uint8Array, keep?: (j: number) => boolean): Rgb | null {
   const sum = [0, 0, 0];
   let n = 0;
-  for (let j = 0; j < mask.length; j++) {
+  // Every mask here holds band pixels only.
+  for (const j of a.list) {
     if (!mask[j] || (keep && !keep(j))) continue;
     for (let c = 0; c < 3; c++) sum[c] += a.rgb[3 * j + c];
     n++;
@@ -386,7 +406,7 @@ function meanOf(a: Around, mask: Uint8Array, keep?: (j: number) => boolean): Rgb
 /** Black and white only, as twoTone in scan-text.ts tells it: hardly a band pixel in between. */
 function twoTone(a: Around): boolean {
   let grey = 0;
-  for (let j = 0; j < a.band.length; j++) if (a.band[j] && a.rgb[3 * j + 1] > 16 && a.rgb[3 * j + 1] < 239) grey++;
+  for (const j of a.list) if (a.rgb[3 * j + 1] > 16 && a.rgb[3 * j + 1] < 239) grey++;
   return grey < a.bandCount * 0.015;
 }
 
@@ -479,18 +499,20 @@ function transplant(a: Around, random: () => number, rgba: Uint8ClampedArray, W:
   let S = 0;
   const spots: number[] = [];
   for (const size of [16, 8, 4]) {
-    const step = size / 4;
+    const step = size / 2;
+    const allowed = Math.floor(0.1 * size * size);
     for (let y = 0; y + size <= wh; y += step)
       for (let x = 0; x + size <= ww; x += step) {
         if (x < x1 && x + size > x0 && y < y1 && y + size > y0) {
           x = Math.max(x, x1 - step);
           continue;
         }
-        let inside = 0;
-        for (let v = 0; v < size; v++) for (let u = 0, j = (y + v) * ww + x; u < size; u++) inside += donor[j + u];
-        if (inside >= 0.9 * size * size) spots.push(x, y);
+        let missing = 0;
+        for (let v = 0; v < size && missing <= allowed; v++)
+          for (let u = 0, j = (y + v) * ww + x; u < size; u++) missing += 1 - donor[j + u];
+        if (missing <= allowed) spots.push(x, y);
       }
-    if (spots.length >= 64) {
+    if (spots.length >= 32) {
       S = size;
       break;
     }
@@ -563,16 +585,20 @@ function transplant(a: Around, random: () => number, rgba: Uint8ClampedArray, W:
         const row = (sy + sv0) * ww + sx;
         const wv = weights[v] * normY[ty + v];
         const line = rowAt(ty + v);
+        // The plane along this row of the patch.
+        const [b0, b1, b2] = [coef[0] + coef[2] * pv, coef[3] + coef[5] * pv, coef[6] + coef[8] * pv];
+        const [k0, k1, k2] = [coef[1], coef[4], coef[7]];
         for (let u = Math.max(0, -tx); u < S && tx + u < rw; u++) {
           const su0 = fx ? S - 1 - u : u;
           const pu = su0 - mid;
           const j = row + su0;
           const o = line + 4 * (tx + u);
           const wt = weights[u] * normX[tx + u] * wv;
-          if (donor[j])
-            for (let c = 0; c < 3; c++)
-              rgba[o + c] += wt * (rgb[3 * j + c] - coef[3 * c] - coef[3 * c + 1] * pu - coef[3 * c + 2] * pv);
-          else for (let c = 0; c < 3; c++) rgba[o + c] += wt * normal(random) * sigma;
+          if (donor[j]) {
+            rgba[o] += wt * (rgb[3 * j] - b0 - k0 * pu);
+            rgba[o + 1] += wt * (rgb[3 * j + 1] - b1 - k1 * pu);
+            rgba[o + 2] += wt * (rgb[3 * j + 2] - b2 - k2 * pu);
+          } else for (let c = 0; c < 3; c++) rgba[o + c] += wt * normal(random) * sigma;
         }
       }
     }

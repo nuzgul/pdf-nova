@@ -82,7 +82,7 @@ import { libraryFont, uploadedFonts } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
 import { liftRun, sourceChoices, normalizeObject as normalize, patchObject } from './lift';
 import { keptPictureReason, keptReason, type EditorMessages } from './messages';
-import { pagePictureAt, pageWithout, picturePixels } from './page-pictures';
+import { pagePictureAt, pageWithout, picturePixels, pictureZones } from './page-pictures';
 import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
@@ -291,6 +291,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   /** Bumped by whatever the user does next: a picture still being looked for on the page is then left alone. */
   const picking = useRef(0);
   const pageNow = useRef(0);
+  /** Pages with real text whose pictures were read for text of their own (readPictureText). */
+  const picturesRead = useRef<{ file: Blob | null; pages: Set<number> }>({ file: null, pages: new Set() });
   const viewport = useRef<HTMLDivElement>(null);
   const task = useTask<{ files: ResultFile[]; checksum: string; snapshot: EditorObject[] }>();
 
@@ -400,6 +402,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     const source = file.file;
     const store = (runs: TextRun[]) => {
       const recent = recentPages.current;
+      // Read afresh: the lines of its pictures (readPictureText) are not in these runs.
+      if (picturesRead.current.file === source) picturesRead.current.pages.delete(page);
       setRunCache((cache) => rememberRuns(cache, source, page, runs, recent));
     };
     let cancelled = false;
@@ -683,6 +687,47 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   }
 
   /**
+   * Edit Text on a page with real text and a picture that shows text of its own (a scanned form filled in on a
+   * computer, a letter with a scanned extract): a click in the picture reads it on the device. The engine reads
+   * the whole page; only the lines lying in a picture and off the page's real text are kept, and offered like the
+   * lines of a scan (changed words are drawn over the picture in its look). False when no picture is there.
+   */
+  async function readPictureText(source: File, p: number, point: { x: number; y: number }): Promise<boolean> {
+    const zones = await pictureZones(source, p).catch(() => []);
+    const within = (z: Box, x: number, y: number) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h;
+    if (!zones.some((z) => within(z, point.x, point.y))) return false;
+    if (picturesRead.current.file !== source) picturesRead.current = { file: source, pages: new Set() };
+    if (picturesRead.current.pages.has(p)) return true;
+    picturesRead.current.pages.add(p);
+    setNotice(t.notices.pictureReading);
+    let lines: TextRun[] | null = null;
+    try {
+      lines = await scanText(source, p, ocrLanguages(locale));
+    } catch {
+      lines = null;
+    }
+    const inPicture = (lines ?? []).filter((l) => zones.some((z) => within(z, l.x + l.w / 2, l.y + l.h / 2)));
+
+    const recent = recentPages.current;
+    setRunCache((cache) => {
+      const have = (cache.file === source && cache.pages.get(p)) || [];
+      const shared = (a: Box, b: Box) =>
+        Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+        Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+      // The engine reads the page's real text too: those lines are the page's own, never offered twice.
+      const fresh = inPicture.filter((l) => !have.some((r) => shared(r, l) > 0.3 * l.w * l.h));
+
+      return rememberRuns(cache, source, p, [...have, ...fresh], recent);
+    });
+    if (p === pageNow.current)
+      setNotice(
+        !lines ? t.notices.scanFailed : inPicture.length ? t.notices.pictureRead : t.notices.pictureNoText,
+      );
+
+    return true;
+  }
+
+  /**
    * A click on the page itself in Select & Move or Edit Text: on a scan, a picture (a photo, a logo, a stamp)
    * under it is taken off the page as a picture object over its cleared area. Like an opened paragraph it is a
    * preview until it is moved, resized, replaced or deleted.
@@ -719,6 +764,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             },
             notice: t.notices.scanPicture,
           };
+      } else if (tool === 'edit-text') {
+        // Edit Text is about text: a picture of a page with real text is read for the text it shows.
+        await readPictureText(source, p, point);
       } else {
         // A page with real content: one of its own images (page-pictures.ts), shown as pdf.js draws it.
         const found = await pagePictureAt(source, p, point);
@@ -1418,7 +1466,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             />
           </ToolStrip>
 
-          {notice === t.notices.scanReading ? (
+          {notice === t.notices.scanReading || notice === t.notices.pictureReading ? (
             // Reading a scan takes seconds: said in the middle of the screen, gone when the lines are read.
             <div
               role="status"

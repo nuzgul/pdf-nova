@@ -102,6 +102,12 @@ export function sourceChoices(run: TextRun, uploads?: readonly EmbeddedFont[]): 
 
 /** Edges within this many points line up (an alignment the page shows, not a coincidence of loose layout). */
 const ALIGNED = 0.75;
+/**
+ * Edges within this many points were computed to line up by the producer (Chromium, Word: right or centre aligned
+ * to a hundredth of a point or better), which a coincidence of loose layout almost never matches: one such line is
+ * enough evidence.
+ */
+const EXACT = 0.05;
 /** An amount, a date, a number with its unit or currency: what a column sets flush right. */
 const NUMERIC = /^[\s\d.,'’€$£¥%+\-−()/:]*\d[\s\d.,'’€$£¥%+\-−()/:]*[A-Za-z]{0,3}$/;
 /** A money amount (two decimals, optional thousands separators, sign, currency): right-aligned by convention. */
@@ -112,8 +118,9 @@ const AMOUNT = /^\(?[-+−]?\s?[€$£¥]?\s?\d{1,3}(?:[ \u00a0,.'’]?\d{3})*[.
  * themselves: the same right edges with different left ones are right-aligned, the same centres centred. A single
  * line is judged by what it lines up with on the page. A line of the same width at the same place shares both
  * edges and says nothing ("950.00" over "120.50"); a line sharing only the left edge keeps it left-aligned; flush
- * right with two other lines (one for a number: amounts in a column), or, for a money amount, with lines that
- * share both edges; centred with two others, or alone on the page's centre. Right-to-left text keeps its right edge.
+ * right with two other lines (one for a number: amounts in a column; one exactly, see EXACT), or, for a money amount,
+ * with lines that share both edges; centred with two others or one exactly, or alone on the page's centre.
+ * Right-to-left text keeps its right edge.
  */
 export function lineAnchor(run: TextRun, pageRuns: readonly TextRun[] = [], pageWidth?: number): LineAnchor {
   if (run.rotation) return 'start';
@@ -127,21 +134,31 @@ export function lineAnchor(run: TextRun, pageRuns: readonly TextRun[] = [], page
   }
   const [x0, x1] = [run.x, run.x + run.w];
   const mid = (x0 + x1) / 2;
-  let [left, right, both, centre] = [0, 0, 0, 0];
+  let [left, right, both, centre, exactRight, exactCentre] = [0, 0, 0, 0, 0, 0];
   for (const r of pageRuns) {
     if (r === run || r.rotation) continue;
     for (const l of r.lines) {
       const [atLeft, atRight] = [Math.abs(l.x - x0) <= ALIGNED, Math.abs(l.x + l.w - x1) <= ALIGNED];
+      const offCentre = Math.abs(l.x + l.w / 2 - mid);
       if (atLeft && atRight) both++;
       else if (atLeft) left++;
-      else if (atRight) right++;
-      else if (Math.abs(l.x + l.w / 2 - mid) <= ALIGNED) centre++;
+      else if (atRight) {
+        right++;
+        if (Math.abs(l.x + l.w - x1) <= EXACT) exactRight++;
+      } else if (offCentre <= ALIGNED) {
+        centre++;
+        if (offCentre <= EXACT) exactCentre++;
+      }
     }
   }
   if (left) return 'start';
-  if (right >= 2 || (right === 1 && NUMERIC.test(run.text)) || (both && AMOUNT.test(run.text.trim())))
+  if (
+    right >= 2 ||
+    (right === 1 && (exactRight || NUMERIC.test(run.text))) ||
+    (both && AMOUNT.test(run.text.trim()))
+  )
     return 'end';
-  if (centre >= 2 || (pageWidth && Math.abs(mid - pageWidth / 2) <= ALIGNED)) return 'center';
+  if (centre >= 2 || exactCentre || (pageWidth && Math.abs(mid - pageWidth / 2) <= ALIGNED)) return 'center';
   return 'start';
 }
 

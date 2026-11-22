@@ -3,14 +3,14 @@
  * (glare), paper so dark that the ink no longer stands out of the noise (deep shadow), or the whole page out of
  * focus. The scanner cannot bring that text back; the workspace says so instead of pretending.
  *
- * Grid of cells on a ≤ 800 px copy: per cell the paper level (90th percentile of luminance), the share of
- * burnt pixels (every channel ≥ 250) and the 5th percentile. Thresholds measured on the photo corpus
- * (docs/scan-engine/RESULTS.md, round 2).
+ * Grid of cells on a ≤ 1000 px copy (the size the worker flattens to, so no resampling there): per cell the
+ * paper level (90th percentile of luminance), the share of burnt pixels (every channel ≥ 250) and the 5th
+ * percentile. Thresholds measured on the photo corpus (docs/scan-engine/RESULTS.md, round 2).
  */
 import { downscale, luminance } from './image';
 import type { Pixels, QualityIssue } from './types';
 
-const SIDE = 800;
+const SIDE = 1000;
 /** Cells across the long side. */
 const CELLS = 40;
 /** A pixel is burnt when every channel is at least this. */
@@ -88,14 +88,13 @@ export function assessQuality(page: Pixels): QualityIssue[] {
   return issues;
 }
 
-/** Median steepness of ink edges (see `edgeSharpness`) under which the page is called out of focus. */
-const BLUR_LIMIT = 0.3;
+/** Edge steepness (see `edgeSharpness`) under which the page is called out of focus. */
+const BLUR_LIMIT = 0.29;
 
 /**
- * How steep the ink edges are: at the strongest-gradient pixels, the gradient over the local contrast (max − min
- * in a 5 × 5 window), upper quartile. Corpus (800 px page): focused photos 0.36–0.45, a photo blurred by 3 px
- * 0.26.
- * Median over edges with real contrast; null when the page has too few edges to tell.
+ * How steep the ink edges are: at edge pixels with real contrast, the gradient over the local contrast (max − min
+ * in a 5 × 5 window), upper quartile (the edge pixels proper, not their shoulders); null when the page has too
+ * few edges to tell. Corpus tuning set (1000 px page): focused photos 0.33–0.48, a photo blurred by 3.2 px 0.24.
  */
 export function edgeSharpness(lum: Float32Array, W: number, H: number): number | null {
   const ratios: number[] = [];

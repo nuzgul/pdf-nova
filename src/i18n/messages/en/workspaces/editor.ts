@@ -471,6 +471,12 @@ const editor = {
     /** The Whiteout tool used on a scanned page. */
     scanArea:
       'This page is a scan: the area is cleared and its paper rebuilt from the paper around it. Replace it with a picture in the panel, or leave it empty.',
+    /** Edit Text: a picture on a page with real text was clicked, and is read for the text it shows. */
+    pictureReading: 'Reading the text in this picture on your device…',
+    pictureRead:
+      'The text in this picture was read on your device (OCR). Click a line to change it: new words are drawn to look like the picture, which stays underneath. OCR can misread, so check the line you change.',
+    pictureNoText:
+      'No text could be read in this picture. To move or replace the picture itself, use Select & Move.',
     /** An image of a page with real text was clicked. */
     pagePicture:
       'This picture was taken off the page. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it. It is saved as the page’s own picture, not compressed again.',

@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createCanvas } from '@napi-rs/canvas';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { rgb } from 'pdf-lib';
@@ -94,6 +95,18 @@ async function saved(page: Page, tool: Locator): Promise<Uint8Array> {
   return new Uint8Array(await readFile((await download.path())!));
 }
 
+/** With SHOTS=<folder>: the page as rendered, saved as a PNG for the report (docs/doc-engines). */
+async function shot(name: string, p: Pixels) {
+  if (!process.env.SHOTS) return;
+  const canvas = createCanvas(p.width, p.height);
+  const ctx = canvas.getContext('2d');
+  const image = ctx.createImageData(p.width, p.height);
+  image.data.set(p.data);
+  ctx.putImageData(image, 0, 0);
+  await mkdir(process.env.SHOTS, { recursive: true });
+  await writeFile(join(process.env.SHOTS, name + '.png'), canvas.toBuffer('image/png'));
+}
+
 interface Area {
   x: number;
   y: number;
@@ -159,6 +172,8 @@ test('an area drawn over a picture of a scan is cleared to its paper, and nothin
   const out = await saved(page, tool);
   const [before, after] = [await pagePixels(scan, DPI), await pagePixels(out, DPI)];
   expect([after.width, after.height]).toEqual([before.width, before.height]);
+  await shot('scan-before', before);
+  await shot('scan-area-cleared', after);
 
   // The picture was dark: its body, its frame.
   expect(greys(before, PHOTO).darkest).toBeLessThan(110);
@@ -191,6 +206,7 @@ test('a ruled line crossing a cleared area of a scan is kept, the word on it is 
 
   const out = await saved(page, tool);
   const [before, after] = [await pagePixels(scan, DPI), await pagePixels(out, DPI)];
+  await shot('scan-rule-kept', after);
   // "VOID" stood above the rule.
   const word = { x: area.x + 2, y: area.y + 2, w: area.w - 4, h: RULE.y - 3 - (area.y + 2) };
   expect(greys(before, word).darkest).toBeLessThan(120);
@@ -232,6 +248,7 @@ test('a picture of a scan is taken off the page by a click, moved, and saved whe
 
   const out = await saved(page, tool);
   const [before, after] = [await pagePixels(scan, DPI), await pagePixels(out, DPI)];
+  await shot('scan-picture-moved', after);
   const moved = { x: PHOTO.x + dx, y: PHOTO.y + dy, w: PHOTO.w, h: PHOTO.h };
   // Where it was: paper. Where it was put: the picture, as dark as it was, its light band included.
   expect(greys(after, { x: PHOTO.x + 4, y: PHOTO.y + 4, w: PHOTO.w - 8, h: PHOTO.h - 8 }).darkest).toBeGreaterThan(190);
@@ -266,6 +283,7 @@ test('a picture of a scan is removed with Delete, or replaced by another picture
   let out = await saved(page, tool);
   const before = await pagePixels(scan, DPI);
   let after = await pagePixels(out, DPI);
+  await shot('scan-picture-replaced', after);
   // Red whichever way the renderer orders the channels (RGBA or BGRA): one strong end, green and the other weak.
   const isRed = (p: Pixels, x: number, y: number) => {
     const i = 4 * (px(y) * p.width + px(x));

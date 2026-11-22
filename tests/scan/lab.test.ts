@@ -102,7 +102,7 @@ describe.runIf(run && process.env.SCAN_LAB_QUALITY === '1')('lab quality', () =>
       const photo = await load(path.join(DIR, `${name}.jpg`), 1600);
       const det = detectDocument(photo);
       const page = flattenPage(photo, { quad: det.quad, rotation: 0 }, 1000);
-      const small = downscale(page, 800);
+      const small = downscale(page, 1000);
       const lum = new Float32Array(small.width * small.height);
       for (let i = 0; i < lum.length; i++)
         lum[i] = 0.299 * small.data[i * 4] + 0.587 * small.data[i * 4 + 1] + 0.114 * small.data[i * 4 + 2];

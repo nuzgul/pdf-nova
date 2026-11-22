@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createCanvas } from '@napi-rs/canvas';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PDFDocument, PDFName, PDFRawStream, rgb, StandardFonts } from 'pdf-lib';
@@ -91,6 +92,18 @@ async function saved(page: Page, tool: Locator): Promise<Uint8Array> {
   return new Uint8Array(await readFile((await download.path())!));
 }
 
+/** With SHOTS=<folder>: the page as rendered, saved as a PNG for the report (docs/doc-engines). */
+async function shot(name: string, p: Pixels) {
+  if (!process.env.SHOTS) return;
+  const canvas = createCanvas(p.width, p.height);
+  const ctx = canvas.getContext('2d');
+  const image = ctx.createImageData(p.width, p.height);
+  image.data.set(p.data);
+  ctx.putImageData(image, 0, 0);
+  await mkdir(process.env.SHOTS, { recursive: true });
+  await writeFile(join(process.env.SHOTS, name + '.png'), canvas.toBuffer('image/png'));
+}
+
 interface Area {
   x: number;
   y: number;
@@ -157,6 +170,8 @@ test('an image of a PDF is taken off the page by a click and saved as the same i
 
   const out = await saved(page, tool);
   const [before, after] = [await pagePixels(pdf, DPI), await pagePixels(out, DPI)];
+  await shot('page-before', before);
+  await shot('page-picture-moved', after);
   const moved = { x: PICTURE.x + dx, y: PICTURE.y + dy, w: PICTURE.w, h: PICTURE.h };
   // Where it was: the tinted panel, not a white cover. Where it was put: the picture, with its colours.
   const panel = at(before, PANEL.x + 8, PANEL.y + 8);
@@ -206,6 +221,7 @@ test('an image of a PDF is replaced in its place, or removed from the page conte
   let out = await saved(page, tool);
   const before = await pagePixels(pdf, DPI);
   let after = await pagePixels(out, DPI);
+  await shot('page-picture-replaced', after);
   const panel = at(before, PANEL.x + 8, PANEL.y + 8);
   const isRed = (c: number[]) => Math.max(c[0], c[2]) > 150 && c[1] < 90 && Math.min(c[0], c[2]) < 90;
   expect(isRed(at(after, cx, cy))).toBe(true);
