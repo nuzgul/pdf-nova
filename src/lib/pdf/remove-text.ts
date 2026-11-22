@@ -468,8 +468,14 @@ export function rewriter(doc: PDFDocument, page: PDFPage, scan: ReturnType<typeo
     return refs;
   };
   /** `prune`: the page's fonts of earlier edits (NvF) that its new content no longer selects leave its resources. */
-  const apply = (rewrites: ReadonlyMap<TextShow, Rewrite>, prune = false): boolean => {
+  const apply = (
+    rewrites: ReadonlyMap<TextShow, Rewrite>,
+    prune = false,
+    /** Other byte ranges of the page content to replace (the /ActualText of a span whose glyphs changed). */
+    extra: readonly { start: number; end: number; text: string }[] = [],
+  ): boolean => {
     const expected: Drawn[] = [];
+    root.edits.push(...extra);
     for (const s of scan.shows) {
       const r = rewrites.get(s);
       expected.push(...(r ? r.drawn : (s.glyphs ?? [])));
@@ -785,8 +791,34 @@ export function substituteText(doc: PDFDocument, page: PDFPage, lines: readonly 
         ...(span ? { span } : {}),
       });
     }
-    return streams.apply(rewrites, emptied !== 'keep');
+    // A page-level span whose glyphs changed loses its /ActualText (Skia wraps a ligature in one saying "fi"):
+    // the text of what it now draws is its glyphs' own.
+    const texts = new Map<number, { start: number; end: number; text: string }>();
+    for (const [s, p] of plans)
+      if (!s.chain.length && (p.gone.size || p.added.length))
+        for (const r of actualTexts(scan.content, s.start)) texts.set(r.start, { ...r, text: '' });
+    return streams.apply(rewrites, emptied !== 'keep', [...texts.values()]);
   }
+}
+
+/**
+ * The `/ActualText …` entries of the marked-content spans (`BDC` with an inline property list) still open at byte
+ * `at` of a content stream.
+ */
+export function actualTexts(content: Uint8Array, at: number): { start: number; end: number }[] {
+  const text = new TextDecoder('latin1').decode(content.subarray(0, at));
+  const open: { start: number; dict: string }[] = [];
+  const marks =
+    /(<<(?:[^<>]|<[^<>]*>|<<(?:[^<>]|<[^<>]*>)*>>)*>>)\s*BDC(?=[\s/[<(]|$)|(?:^|[\s\]>)])(BDC|BMC|EMC)(?=[\s/[<(]|$)/g;
+  for (let m = marks.exec(text); m; m = marks.exec(text)) {
+    if (m[1] !== undefined) open.push({ start: m.index, dict: m[1] });
+    else if (m[2] === 'EMC') open.pop();
+    else open.push({ start: m.index, dict: '' });
+  }
+  return open.flatMap(({ start, dict }) => {
+    const a = /\/ActualText\s*(\((?:\\.|[^\\)])*\)|<[0-9a-fA-F\s]*>)/.exec(dict);
+    return a ? [{ start: start + a.index, end: start + a.index + a[0].length }] : [];
+  });
 }
 
 /**

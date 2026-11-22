@@ -220,7 +220,11 @@ function spelling(items: readonly Item[], text: string, size = 0): Found[] {
       // A superscript between the pieces of the line (an edit in place keeps it where it was) is not part of it:
       // off the line's baseline, across its direction (a turned line runs down or across the page).
       const [dx, dy] = items[start].dir;
-      if (k > start && size && Math.abs((items[k].y - items[start].y) * dx - (items[k].x - items[start].x) * dy) > size * 0.3)
+      if (
+        k > start &&
+        size &&
+        Math.abs((items[k].y - items[start].y) * dx - (items[k].x - items[start].x) * dy) > size * 0.3
+      )
         continue;
       got += items[k].compact;
       if (!want.startsWith(got)) break;

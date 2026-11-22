@@ -269,7 +269,6 @@ const median = (v: readonly number[]) => {
 };
 
 type SourceLine = TextSource['lines'][number];
-
 /**
  * The spacing a line's producer put between glyphs beyond their advances (Skia writes CSS letter-spacing and
  * word-spacing into the glyph positions, with no Tc or Tw): after a letter, and after a space glyph. The median, so
@@ -283,6 +282,8 @@ function lineSpacing(line: SourceLine, kerned: (pair: string) => boolean): { let
     if (!g || !h || g === h || line.text[k + 1] === ' ' || kerned(line.text.slice(k, k + 2))) continue;
     (line.text[k] === ' ' ? word : letter).push(line.xs[k + 1] - glyphEnd(line, k));
   }
+  // Not rounded to 0 when tiny: Skia's positions sit about 1e-5 pt off the PDF's widths, glyph after glyph, and
+  // new glyphs placed with that median come back closer to where Chromium put them (measured: fewer pixels).
   return { letter: median(letter), word: median(word) };
 }
 
