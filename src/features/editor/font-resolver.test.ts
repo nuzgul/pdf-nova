@@ -87,6 +87,49 @@ describe('resolveFont', () => {
     expect(choice('ABCDEF+Calibri', { uploads: [upload('Calibri Bold', true)] }).source).toBe('library');
     expect(choice('ABCDEF+Verdana', { uploads: [calibri] }).source).toBe('library');
   });
+
+  describe('fonts installed on this device (device-fonts.ts)', () => {
+    const device = (name: string, weight = 400, italic = false): EmbeddedFont => ({
+      id: name,
+      name,
+      bytes: new Uint8Array(),
+      subset: true,
+      bold: weight >= 600,
+      italic,
+      weight,
+      device: true,
+    });
+    const arial = device('Arial');
+    const set = [device('Arial Narrow'), device('Arial Black', 900), device('Arial Bold', 700), arial];
+
+    it('the real family of this device comes before its look-alike', () => {
+      expect(choice('ABCDEF+ArialMT', { uploads: set })).toMatchObject({
+        source: 'upload',
+        status: 'matched',
+        upload: arial,
+        label: 'Arial',
+      });
+      expect(choice('ABCDEF+Arial-BoldMT', { weight: 700, uploads: set }).label).toBe('Arial Bold');
+    });
+
+    it('takes the nearest weight, the same slant and the same width', () => {
+      const calibri = [device('Calibri Light', 300), device('Calibri')];
+      expect(choice('Calibri', { uploads: calibri }).label).toBe('Calibri');
+      expect(choice('Calibri-Light', { weight: 300, uploads: calibri }).label).toBe('Calibri Light');
+      // No italic face installed, no condensed original matched by a normal-width face, and the reverse.
+      expect(brief(choice('Arial-ItalicMT', { italic: true, uploads: set }))).toBe(
+        'matched library Arimo Italic',
+      );
+      expect(choice('ArialNarrow', { uploads: [arial] }).source).not.toBe('upload');
+      expect(choice('ArialNarrow', { uploads: set }).label).toBe('Arial Narrow');
+      expect(choice('ArialMT', { uploads: [device('Arial Narrow')] }).family).toBe('Arimo');
+    });
+
+    it('the look-alike when the family is not installed', () => {
+      expect(brief(choice('ABCDEF+ArialMT', { uploads: [device('Calibri')] }))).toBe('matched library Arimo');
+      expect(brief(choice('ABCDEF+ArialMT', { uploads: [] }))).toBe('matched library Arimo');
+    });
+  });
 });
 
 describe('fontState', () => {
@@ -175,6 +218,16 @@ describe('fontState', () => {
         embeddedFont: { ...arimo, bold: true, weight: 700 },
       }).fontStatus,
     ).toBe('fallback');
+  });
+
+  it('names the installed face of this device as matched, never as the original', () => {
+    const arial = { ...arimo, id: 'd1', name: 'Arial', library: undefined, device: true };
+    expect(fontState({ ...base, embeddedFont: arial, text: 'Invoice w' })).toEqual({
+      fontStatus: 'matched',
+      fontLabel: 'Arial',
+    });
+    // While the PDF's own subset has every letter, the text is still its own (EXACT).
+    expect(fontState({ ...base, embeddedFont: arial }).fontStatus).toBe('exact');
   });
 
   it('keeps no status for new text or a font the user picked', () => {

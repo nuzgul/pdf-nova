@@ -7,6 +7,7 @@ import en from '@/i18n/messages/en/workspaces/editor';
 import type { EmbeddedFont, FontFamily, TextObject } from '@/lib/pdf/editor-model';
 import { textWeight } from '@/lib/pdf/editor-model';
 import { parseFontName, weightLabel } from '@/lib/pdf/font-names';
+import { styleKey } from '@/lib/pdf/local-edit';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { closestWeight, CSS_FONT, FONT_REGISTRY, libraryFont } from './font-library';
 import { coversText, fontState, resolveFont, standardFamily, type FontChoice } from './font-resolver';
@@ -15,7 +16,7 @@ import type { EditorMessages } from './messages';
 /** Messages of the font picker (`fonts` section of the editor namespace); English when none are passed. */
 type FontMessages = EditorMessages['fonts'];
 
-export type PickerGroupId = 'document' | 'recent' | 'uploaded' | 'standard' | 'library';
+export type PickerGroupId = 'document' | 'recent' | 'device' | 'uploaded' | 'standard' | 'library';
 
 export interface PickerRow {
   /** Unique within the picker: "lib:Arimo", "std:Helvetica", "up:<id>" or "doc:<id>". */
@@ -85,11 +86,13 @@ export function standardRow(family: FontFamily, t: FontMessages = en.fonts): Pic
   );
 }
 
-export function uploadRow(font: EmbeddedFont): PickerRow {
+export function uploadRow(font: EmbeddedFont, t: FontMessages = en.fonts): PickerRow {
   const weight = font.weight ?? (font.bold ? 700 : 400);
-  const note = [weight === 400 ? 'Regular' : weightLabel(weight), font.italic ? 'Italic' : '']
-    .filter(Boolean)
-    .join(' ');
+  const note = font.device
+    ? t.device.note
+    : [weight === 400 ? 'Regular' : weightLabel(weight), font.italic ? 'Italic' : '']
+        .filter(Boolean)
+        .join(' ');
   return {
     key: `up:${font.id}`,
     kind: 'upload',
@@ -239,7 +242,7 @@ export function buildGroups(input: PickerInput): PickerGroup[] {
       if (kind === 'lib') return FONT_REGISTRY.some((f) => f.name === id) ? libraryRow(id, t) : undefined;
       if (kind === 'std') return input.standard ? standardRow(id as FontFamily, t) : undefined;
       const upload = kind === 'up' ? uploads.find((u) => u.id === id) : undefined;
-      return upload && uploadRow(upload);
+      return upload && uploadRow(upload, t);
     })
     .filter((row): row is PickerRow => !!row);
   const groups: PickerGroup[] = [
@@ -256,7 +259,16 @@ export function buildGroups(input: PickerInput): PickerGroup[] {
           },
         ]),
     { id: 'recent', title: t.groups.recent, rows: recentRows },
-    { id: 'uploaded', title: t.groups.uploaded, rows: uploads.map(uploadRow) },
+    {
+      id: 'device',
+      title: t.groups.device,
+      rows: uploads.filter((u) => u.device).map((u) => uploadRow(u, t)),
+    },
+    {
+      id: 'uploaded',
+      title: t.groups.uploaded,
+      rows: uploads.filter((u) => !u.device).map((u) => uploadRow(u, t)),
+    },
     { id: 'standard', title: t.groups.standard, rows: standard },
     { id: 'library', title: t.groups.library, rows: FONT_REGISTRY.map((f) => libraryRow(f.name, t)) },
   ];
@@ -315,6 +327,7 @@ export function fontTriggerLabel(
   if (o.fontStatus === 'exact') return fmt(t.original, { font: o.fontLabel });
   if (o.fontStatus !== 'matched') return undefined;
   const face = o.embeddedFont;
+  if (face?.device) return fmt(t.triggerDevice, { font: o.fontLabel });
   const entry = face?.library ? FONT_REGISTRY.find((f) => f.name === face.name) : undefined;
   const original = compact(parseFontName(o.sourceFont ?? '').family);
   const compatible = entry?.compatibleWith.find((c) => compact(c) === original);
@@ -333,6 +346,33 @@ export function fontTriggerLabel(
  * it. `pdfFont` stays as the text's origin, so picking that font again can restore it (documentPickPatch).
  */
 export const PICKED = { fontStatus: undefined, fontLabel: undefined } as const;
+
+/**
+ * Fonts of this computer were just added (device-fonts.ts): a text lifted from the page, still in the font the
+ * resolver chose, takes the installed face of its own family as the stand-in for letters its subset lacks, with
+ * the status that face earns (fontState). Nothing changes for a font the user picked or when no face matches.
+ */
+export function deviceFacePatch(o: TextObject, uploads: readonly EmbeddedFont[]): Partial<TextObject> {
+  if (!o.sourceFont || !o.fontStatus) return {};
+  const choice = resolveFont({
+    sourceFont: o.sourceFont,
+    weight: textWeight(o),
+    italic: o.italic,
+    font: o.font,
+    text: o.text,
+    uploads,
+  });
+  const face = choice.upload;
+  if (!face?.device || face === o.embeddedFont) return {};
+  const next = { ...o, embeddedFont: face };
+  return {
+    embeddedFont: face,
+    ...fontState(next),
+    // Only the stand-in for new letters changes, at the same weight and slant: the original glyphs stay valid, so a
+    // text still edited glyph by glyph (local-edit.ts, keyed to its style) stays so.
+    ...(o.source && styleKey(o) === o.source.style ? { source: { ...o.source, style: styleKey(next) } } : {}),
+  };
+}
 
 /** Bold or italic toggled. The face keeps its own weight (Light, SemiBold) unless Bold itself changed. */
 export async function styleChangePatch(

@@ -34,19 +34,28 @@ describe('lineAnchor: the edge a line keeps when an edit changes its width', () 
     expect(lineAnchor(a, [a, run('Total', [[220, 20]]), run('7.00', [[234, 20]])], 400)).toBe('start');
   });
 
-  it('words need two lines flush right with them; one is not enough', () => {
+  it('words need two lines flush right with them, or one exactly; one roughly is not enough', () => {
     const a = run('Paid', [[340, 20]]);
-    const pending = run('Pending', [[320, 40]]);
+    const pending = run('Pending', [[320.4, 40]]);
     expect(lineAnchor(a, [a, pending], 400)).toBe('start');
     expect(lineAnchor(a, [a, pending, run('Overdue', [[318, 42]])], 400)).toBe('end');
+    // Two lines a producer set flush right (Chromium: the same right edge to 1e-5 pt).
+    const total = run('Total amount due: 1,284.50', [[388.5585813, 145.4413994]]);
+    const ref = run('Reference QX-2291 dated Monday', [[347.882798, 186.1171788]]);
+    expect(lineAnchor(total, [total, ref], 595)).toBe('end');
+    expect(lineAnchor(ref, [total, ref], 595)).toBe('end');
   });
 
-  it('a title on the page centre, or centred with two other lines, keeps its centre', () => {
+  it('a title on the page centre, or centred with two other lines or one exactly, keeps its centre', () => {
     const title = run('Annual Report', [[150, 100]]);
     expect(lineAnchor(title, [title, run('Body', [[40, 200]])], 400)).toBe('center');
     const off = run('Caption', [[100, 60]]);
-    expect(lineAnchor(off, [off, run('One', [[120, 20]])], 400)).toBe('start');
-    expect(lineAnchor(off, [off, run('One', [[120, 20]]), run('Three', [[110, 40]])], 400)).toBe('center');
+    expect(lineAnchor(off, [off, run('One', [[120.4, 20]])], 400)).toBe('start');
+    expect(lineAnchor(off, [off, run('One', [[120.4, 20]]), run('Three', [[110, 40]])], 400)).toBe('center');
+    // Chromium's two centred lines (centres 293.9992 and 293.99999) on a 595 pt page.
+    const a = run('Annual Report of the Board', [[189.5742146, 208.849981]]);
+    const b = run('Prepared in Lyon on 14 March 2026', [[198.4921792, 191.0156164]]);
+    expect(lineAnchor(a, [a, b], 595)).toBe('center');
   });
 
   it('several lines say it themselves; rotated text is never anchored; right-to-left keeps its right edge', () => {

@@ -196,3 +196,43 @@ describe('scan filters on flattened synthetic pages', () => {
     });
   });
 });
+
+describe('a deep shadow is lifted, not kept as content', { timeout: 180_000 }, () => {
+  it('auto cleans it and the ink under it comes back', () => {
+    const page = flatOf(scene('wood-frontal'));
+    const { width: W, height: H } = page;
+    // A soft blue-black shadow whose core keeps a tenth of the light, over the lower right of the text.
+    const shaded = { data: new Uint8ClampedArray(page.data), width: W, height: H };
+    const [cx, cy, r] = [0.62 * W, 0.45 * H, 0.22 * W];
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const d = Math.hypot(x - cx, y - cy) / r;
+        if (d > 1.5) continue;
+        const k = d < 0.7 ? 0 : Math.min(1, (d - 0.7) / 0.8);
+        const p = (y * W + x) * 4;
+        const tint = [0.1, 0.1, 0.16];
+        for (let c = 0; c < 3; c++) shaded.data[p + c] *= tint[c] + (1 - tint[c]) * k;
+      }
+    }
+    expect(resolveAuto(shaded)).toBe('clean');
+    const lit = applyFilter(page, 'auto', DEFAULT_ADJUSTMENTS);
+    const out = applyFilter(shaded, 'auto', DEFAULT_ADJUSTMENTS);
+    // Inside the shadow core: paper white again, and about as much ink as on the unshadowed page.
+    let paperOut = 0;
+    let n = 0;
+    let inkLit = 0;
+    let inkOut = 0;
+    for (let y = Math.round(cy - 0.5 * r); y < cy + 0.5 * r; y++) {
+      for (let x = Math.round(cx - 0.5 * r); x < cx + 0.5 * r; x++) {
+        n++;
+        if (lumAt(out, x, y) > 200) paperOut++;
+        if (lumAt(lit, x, y) < 128) inkLit++;
+        if (lumAt(out, x, y) < 128) inkOut++;
+      }
+    }
+    expect(paperOut / n).toBeGreaterThan(0.6);
+    expect(inkLit).toBeGreaterThan(50);
+    expect(inkOut / inkLit).toBeGreaterThan(0.6);
+    expect(inkOut / inkLit).toBeLessThan(1.6);
+  });
+});

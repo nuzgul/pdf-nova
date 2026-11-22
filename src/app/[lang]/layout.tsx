@@ -9,6 +9,7 @@ import { I18nProvider } from '@/i18n/client';
 import { getMessages } from '@/i18n/server';
 import '../globals.css';
 import { DocumentSessionGuard } from '@/components/DocumentSessionGuard';
+import { ScrollMemory } from '@/components/ScrollMemory';
 import { InlineScript } from '@/components/InlineScript';
 import { PreviewBar } from '@/features/content/PreviewBar';
 import { PageViewBeacon } from '@/features/analytics/beacon';
@@ -112,6 +113,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
         <I18nProvider locale={lang} messages={lang === 'en' ? undefined : m.client}>
           <ThemeSync />
           <DocumentSessionGuard />
+          <ScrollMemory />
           <PageViewBeacon />
           {children}
           <PreviewBar />

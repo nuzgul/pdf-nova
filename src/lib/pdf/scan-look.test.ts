@@ -329,6 +329,26 @@ describe('what a change does to the picture', () => {
     expect(p.drawn).toEqual([{ text: 'paid', x: 176, baseline: 101 }]);
   });
 
+  it('gives the words that stay another colour as the pixels they are, and draws nothing', () => {
+    // The line was opened in its own ink; only the colour is changed afterwards.
+    const red = (over: Partial<TextObject> = {}) =>
+      scanPlan({ ...scanned(), color: '#b00020', ...over }, measure);
+    const p = red();
+    expect(p.tint).toBe(true);
+    expect(p.drawn).toEqual([]);
+    // Every word is set down where it stands (no slide), over its own cleared place.
+    expect(p.moved).toHaveLength(3);
+    for (const m of p.moved) expect([m.dx, m.dy]).toEqual([0, 0]);
+    expect(p.erase).toHaveLength(1);
+    // With a word changed as well: that word is drawn (in the colour), the others recoloured.
+    const both = red({ text: 'Total amount paid' });
+    expect(both.tint).toBe(true);
+    expect(both.drawn).toMatchObject([{ text: 'paid' }]);
+    expect(both.moved).toHaveLength(2);
+    // Another size is another shape: the whole line is drawn again, as before.
+    expect(red({ size: 14 }).tint).toBeUndefined();
+  });
+
   it('slides the words after a change as their own pixels', () => {
     const p = plan({ text: 'Total sum due' });
     expect(p.drawn).toEqual([{ text: 'sum', x: 135, baseline: 101 }]);
@@ -505,6 +525,34 @@ describe('the picture laid over the scan', () => {
     expect(at(drawn, 30, 5)).toEqual([ink, ink, ink, 128]);
     const hard = composePatch({ ...base, crop: crop(), synth, bitonal: true })!;
     expect(at(hard, 30, 5)).toEqual([ink, ink, ink, 255]);
+  });
+
+  it('recolours a word where it stands: full ink takes the new colour, paper stays paper', () => {
+    const red: [number, number, number] = [176, 0, 32];
+    const tinted = composePatch({
+      ...base,
+      crop: crop(),
+      ink: red,
+      tint: true,
+      erase: [{ x: 3, y: 1, w: 14, h: 10 }],
+      moved: [{ x: 3, y: 1, w: 14, h: 10, dx: 0, dy: 0 }],
+    })!;
+    // Where the scan held full ink, the new colour; the pixel is opaque and in place.
+    expect(at(tinted, 9, 5)).toEqual([...red, 255]);
+    // Half as strong: half-way from the old ink's pixel to the new one, not a flat colour.
+    const half = composePatch({
+      ...base,
+      crop: crop(),
+      ink: red,
+      opacity: 0.5,
+      tint: true,
+      erase: [{ x: 3, y: 1, w: 14, h: 10 }],
+      moved: [{ x: 3, y: 1, w: 14, h: 10, dx: 0, dy: 0 }],
+    })!;
+    expect(at(half, 9, 5)[0]).toBeGreaterThan(red[0]);
+    expect(at(half, 9, 5)[0]).toBeLessThan(paper);
+    // Paper far from the word is not part of the patch.
+    expect(at(tinted, 30, 5)[3]).toBe(0);
   });
 
   it('roughens the edges of new text like the scan, and leaves its full ink alone', () => {

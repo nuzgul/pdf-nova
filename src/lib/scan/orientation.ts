@@ -298,8 +298,8 @@ interface OrientationMeasure {
   evidence: number;
 }
 
-/** The measurements behind `detectOrientation`. */
-function measureOrientation(page: Pixels): OrientationMeasure {
+/** The measurements behind `detectOrientation` (exported for the corpus test). */
+export function measureOrientation(page: Pixels): OrientationMeasure {
   const { width: W, height: H } = page;
   const mask = inkMask(page);
   eraseLongRuns(mask, W, H, Math.max(12, Math.round(0.05 * Math.max(W, H))));
@@ -331,9 +331,13 @@ export function detectOrientation(page: Pixels): PageOrientation {
   // Upright axis: turned over only on strong line evidence that the layout does not outweigh and that no cue
   // contradicts by more than one unit (a typeface or a script can reverse one cue: the box glyphs of
   // testing/synth.ts reverse both line cues, and only their layout, ink at the top, keeps them upright).
+  // Pages of digits and capitals (tables, receipts) give weak line evidence (per-line ascent cue ~58 %); there
+  // two independent cues must agree instead: the lines lean upside down AND the ink sits clearly in the lower
+  // part (content starts at the top of a page; round 2, docs/scan-engine/RESULTS.md).
+  const strongLines = lineZ <= -2 && evidence + UPRIGHT_PRIOR <= -FLIP_MARGIN;
+  const agreeing = lineZ <= -1 && cues.layout <= -LAYOUT_CAP * LAYOUT_SCALE;
   const flip =
-    lineZ <= -2 &&
-    evidence + UPRIGHT_PRIOR <= -FLIP_MARGIN &&
+    (strongLines || agreeing) &&
     Math.max(zOf(cues.ascent), zOf(cues.baseline), cues.layout / LAYOUT_SCALE) <= 1;
   // Confidence from the page's own evidence (no prior): a page left as it is against some evidence says so.
   return { rotation: flip ? 180 : 0, confidence: axisSure * logistic(flip ? -evidence : evidence) };

@@ -4,7 +4,7 @@
  */
 import { isConvexQuad, orderQuad, quadArea } from './geometry';
 import { boxBlur, downscale, luminance, otsu, rankFilter, sampleBilinear } from './image';
-import { FULL_QUAD, type DetectResult, type Pixels, type Point, type Quad } from './types';
+import { CONFIDENT, FULL_QUAD, type DetectResult, type Pixels, type Point, type Quad } from './types';
 
 const ANALYSE_SIDE = 512;
 const REFINE_SIDE = 1024;
@@ -33,6 +33,8 @@ interface Candidate {
   score: number;
   frameSides: number;
   lines: Line[];
+  /** Corners where a side has no edge just before reaching them (see `bareCorners`). */
+  bare: number;
 }
 
 /** Find the page in a photo. Corners are 0…1 of the photo's width/height. */
@@ -86,11 +88,49 @@ export function detectDocument(src: Pixels): DetectResult {
   let best = cands[0];
   // Never crop into the page: a clearly plausible quad (of real borders) that contains the winner is preferred.
   // Frame borders are excluded here: they always contain the page and must win on their own evidence.
+  // The larger quad must also have paper inside each of its corners: the union of a page and a second sheet
+  // lying under it (sides borrowed from both) has desk there.
+  const onPaper = (q: Quad) => cornersOnPaper(q, paper, W, H, mask.threshold);
   for (const c of cands) {
     if (c.score < best.score * 0.82 || c === best || c.frameSides > best.frameSides) continue;
-    if (quadArea(c.quad) > quadArea(best.quad) * 1.05 && contains(c.quad, best.quad, 2)) best = c;
+    if (
+      quadArea(c.quad) > quadArea(best.quad) * 1.05 &&
+      contains(c.quad, best.quad, 2) &&
+      onPaper(c.quad) >= onPaper(best.quad) &&
+      c.bare <= best.bare
+    )
+      best = c;
   }
-  const confidence = clamp01((best.score - 0.3) / 0.45) * (best.frameSides >= 2 ? 0.6 : 1);
+  // A side that stops short of its corner: the union of the page and a sheet under it (two sides borrowed from
+  // the lower sheet) or a curled corner. An outline inside it whose sides do reach their corners and that scores
+  // nearly as well is the page on top (round 2: the union won 0.67 to 0.66). Either way the choice is not
+  // trusted: the user is asked to check the corners (a curl cannot be outlined by straight sides either).
+  const unsure = best.bare > 0;
+  if (unsure) {
+    const top = best;
+    const inner = cands.find(
+      (c) =>
+        c.bare === 0 &&
+        c.score >= top.score * 0.97 &&
+        c.frameSides <= top.frameSides &&
+        contains(top.quad, c.quad, 2),
+    );
+    if (inner) best = inner;
+  }
+  // A nested rival: another outline inside or around the chosen one, clearly different (corners > 2 % of the
+  // diagonal apart) and nearly as good. Two sheets on top of each other, a fold or a curl give one; an ordinary
+  // page's next outline scores under 0.8 of it on the corpus. The photo does not say which is the page.
+  const diag = Math.hypot(W, H);
+  const chosen = best;
+  const rival = cands.some(
+    (c) =>
+      c !== chosen &&
+      c.score >= chosen.score * 0.9 &&
+      cornerDistance(c.quad, chosen.quad) > 0.02 * diag &&
+      (contains(chosen.quad, c.quad, 2) || contains(c.quad, chosen.quad, 2)),
+  );
+  let confidence = clamp01((best.score - 0.3) / 0.45) * (best.frameSides >= 2 ? 0.6 : 1);
+  if (unsure || rival) confidence = Math.min(confidence, UNSURE);
   if (best.frameSides === 4 || confidence < 0.15) {
     return { quad: cloneQuad(FULL_QUAD), found: false, confidence: Math.min(confidence, 0.3) };
   }
@@ -100,6 +140,9 @@ export function detectDocument(src: Pixels): DetectResult {
   const quad = orderQuad(quadMid.map((p) => ({ x: clamp01(p.x / mid.width), y: clamp01(p.y / mid.height) })));
   return { quad, found: true, confidence: Math.round(confidence * 1000) / 1000 };
 }
+
+/** Confidence given to an outline that must be checked: just under CONFIDENT. */
+const UNSURE = CONFIDENT - 0.05;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const cloneQuad = (q: Quad) => q.map((p) => ({ ...p })) as Quad;
@@ -569,13 +612,19 @@ function enumerate(
       if (Math.min(...len) < Math.min(W, H) * 0.1) continue;
       if (Math.max(len[0], len[2]) > 3 * Math.min(len[0], len[2])) continue;
       if (Math.max(len[1], len[3]) > 3 * Math.min(len[1], len[3])) continue;
-      const score = scoreQuad(raw, sides, W, H, paper, paperThreshold, angles, area / imageArea);
+      let score = scoreQuad(raw, sides, W, H, paper, paperThreshold, angles, area / imageArea);
       if (score <= 0) continue;
+      // A page has paper inside its corners; a quad with sides borrowed from a second sheet does not.
+      // One doubtful corner is allowed (a corner in shadow, or on a desk as light as the paper).
+      const corners = cornersOnPaper(raw, paper, W, H, paperThreshold);
+      if (corners <= 2) score *= 0.7 + (0.3 * corners) / 4;
+      const bare = bareCorners(raw, sides, W, H);
       out.push({
         quad: orderQuad(raw),
         score,
         frameSides: sides.filter((s) => s.frame).length,
         lines: sides,
+        bare,
       });
     }
   }
@@ -655,6 +704,69 @@ function scoreQuad(
   const meanE = (ev[0] + ev[1] + ev[2] + ev[3]) / 4;
   const dev = angles.reduce((s, v) => s + Math.abs(90 - v), 0) / 4;
   return (0.55 * minE + 0.45 * meanE) * (0.8 + 0.2 * Math.sqrt(areaFrac)) * (1 - (0.3 * dev) / 40);
+}
+
+/**
+ * Corners with paper just inside them (a small patch 6–10 % of the way to the centre, past a rounded or
+ * dog-eared tip); a corner outside the photo counts as paper (the page runs out of the frame there).
+ */
+function cornersOnPaper(q: Quad, paper: Float32Array, W: number, H: number, threshold: number): number {
+  const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4;
+  const cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
+  let n = 0;
+  for (const p of q) {
+    if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) {
+      n++;
+      continue;
+    }
+    let hits = 0;
+    for (const f of [0.06, 0.08, 0.1]) {
+      const v = sampleBilinear(paper, W, H, p.x + (cx - p.x) * f, p.y + (cy - p.y) * f);
+      if (v > threshold) hits++;
+    }
+    if (hits >= 2) n++;
+  }
+  return n;
+}
+
+/**
+ * Corners that a side does not reach: along each real side, the stretch 5–20 % of its length away from the corner
+ * must carry edge support (a page's border runs up to its corner; a rounded or dog-eared tip only takes the last
+ * few per cent). The union of a page and a sheet under it has two corners where one side ends in desk.
+ */
+function bareCorners(raw: Quad, sides: Line[], W: number, H: number): number {
+  let bare = 0;
+  for (let k = 0; k < 4; k++) {
+    const p = raw[k];
+    if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) continue;
+    // Side k ends at corner k (from corner k-1); side k+1 starts there (towards corner k+1).
+    const ends: [Line, Point][] = [
+      [sides[k], raw[(k + 3) % 4]],
+      [sides[(k + 1) % 4], raw[(k + 1) % 4]],
+    ];
+    for (const [line, other] of ends) {
+      if (line.frame || !line.support) continue;
+      const t0 = along(line, p);
+      const t1 = along(line, other);
+      const a = t0 + (t1 - t0) * 0.05;
+      const b = t0 + (t1 - t0) * 0.2;
+      const lo = Math.max(line.t0, Math.min(a, b));
+      const hi = Math.min(line.t1, Math.max(a, b));
+      const sup = line.support;
+      const i0 = Math.max(0, Math.min(sup.length - 1, Math.round(lo - line.t0)));
+      const i1 = Math.max(0, Math.min(sup.length - 1, Math.round(hi - line.t0)));
+      if (i1 <= i0 || (sup[i1] - sup[i0]) / (i1 - i0) < 0.3) {
+        bare++;
+        break;
+      }
+    }
+  }
+  return bare;
+}
+
+/** Largest distance between corresponding corners of two ordered quads. */
+function cornerDistance(a: Quad, b: Quad): number {
+  return Math.max(...a.map((p, i) => Math.hypot(p.x - b[i].x, p.y - b[i].y)));
 }
 
 function contains(outer: Quad, inner: Quad, tol: number): boolean {

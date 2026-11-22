@@ -31,6 +31,17 @@ export function normalizeObject(o: EditorObject): EditorObject {
   let t = state.fontStatus === o.fontStatus && state.fontLabel === o.fontLabel ? o : { ...o, ...state };
   const measure = textMeasure(t);
   if ((t.overflow === 'fit' || t.overflow === 'auto') && t.h > 0) return t;
+  // A turned text edited inside its own lines keeps them (local-edit.ts) and so its box: it turns about the box's
+  // centre, and a box grown by wrapping would move every line of it (the preview and the export alike).
+  if (
+    t.rotation &&
+    t.h > 0 &&
+    t.source &&
+    t.layoutMode !== 'reflow' &&
+    !t.text.includes('\n') &&
+    styleKey(t) === t.source.style
+  )
+    return t;
   if (t.overflow === 'expand') {
     const widest = Math.max(...(t.text || ' ').split('\n').map((line) => measure(line, t.size)));
     // A little over the measured width, so wrapping (which compares widths) never breaks the line.
@@ -102,6 +113,14 @@ export function sourceChoices(run: TextRun, uploads?: readonly EmbeddedFont[]): 
 
 /** Edges within this many points line up (an alignment the page shows, not a coincidence of loose layout). */
 const ALIGNED = 0.75;
+/**
+ * Edges within this many points were computed to line up by the producer (Chromium, Word: right or centre aligned
+ * to a hundredth of a point or better), which a coincidence of loose layout almost never matches: one such line is
+ * enough evidence.
+ */
+const EXACT = 0.05;
+/** Room given to a turned line on either side (points): finite, as the source is stored as JSON. */
+const ROOM_UNKNOWN = 1e4;
 /** An amount, a date, a number with its unit or currency: what a column sets flush right. */
 const NUMERIC = /^[\s\d.,'’€$£¥%+\-−()/:]*\d[\s\d.,'’€$£¥%+\-−()/:]*[A-Za-z]{0,3}$/;
 /** A money amount (two decimals, optional thousands separators, sign, currency): right-aligned by convention. */
@@ -112,8 +131,9 @@ const AMOUNT = /^\(?[-+−]?\s?[€$£¥]?\s?\d{1,3}(?:[ \u00a0,.'’]?\d{3})*[.
  * themselves: the same right edges with different left ones are right-aligned, the same centres centred. A single
  * line is judged by what it lines up with on the page. A line of the same width at the same place shares both
  * edges and says nothing ("950.00" over "120.50"); a line sharing only the left edge keeps it left-aligned; flush
- * right with two other lines (one for a number: amounts in a column), or, for a money amount, with lines that
- * share both edges; centred with two others, or alone on the page's centre. Right-to-left text keeps its right edge.
+ * right with two other lines (one for a number: amounts in a column; one exactly, see EXACT), or, for a money amount,
+ * with lines that share both edges; centred with two others or one exactly, or alone on the page's centre.
+ * Right-to-left text keeps its right edge.
  */
 export function lineAnchor(run: TextRun, pageRuns: readonly TextRun[] = [], pageWidth?: number): LineAnchor {
   if (run.rotation) return 'start';
@@ -127,21 +147,31 @@ export function lineAnchor(run: TextRun, pageRuns: readonly TextRun[] = [], page
   }
   const [x0, x1] = [run.x, run.x + run.w];
   const mid = (x0 + x1) / 2;
-  let [left, right, both, centre] = [0, 0, 0, 0];
+  let [left, right, both, centre, exactRight, exactCentre] = [0, 0, 0, 0, 0, 0];
   for (const r of pageRuns) {
     if (r === run || r.rotation) continue;
     for (const l of r.lines) {
       const [atLeft, atRight] = [Math.abs(l.x - x0) <= ALIGNED, Math.abs(l.x + l.w - x1) <= ALIGNED];
+      const offCentre = Math.abs(l.x + l.w / 2 - mid);
       if (atLeft && atRight) both++;
       else if (atLeft) left++;
-      else if (atRight) right++;
-      else if (Math.abs(l.x + l.w / 2 - mid) <= ALIGNED) centre++;
+      else if (atRight) {
+        right++;
+        if (Math.abs(l.x + l.w - x1) <= EXACT) exactRight++;
+      } else if (offCentre <= ALIGNED) {
+        centre++;
+        if (offCentre <= EXACT) exactCentre++;
+      }
     }
   }
   if (left) return 'start';
-  if (right >= 2 || (right === 1 && NUMERIC.test(run.text)) || (both && AMOUNT.test(run.text.trim())))
+  if (
+    right >= 2 ||
+    (right === 1 && (exactRight || NUMERIC.test(run.text))) ||
+    (both && AMOUNT.test(run.text.trim()))
+  )
     return 'end';
-  if (centre >= 2 || (pageWidth && Math.abs(mid - pageWidth / 2) <= ALIGNED)) return 'center';
+  if (centre >= 2 || exactCentre || (pageWidth && Math.abs(mid - pageWidth / 2) <= ALIGNED)) return 'center';
   return 'start';
 }
 
@@ -231,7 +261,10 @@ export function liftRun(
             .filter((r) => r !== run && r.x >= run.x + run.w && r.y < run.y + run.h && r.y + r.h > run.y)
             .map((r) => r.x - 6),
         )
-      : run.x + run.w;
+      : // A turned line: its room along the turned baseline is not known, so no overflow is reported.
+        rotation
+        ? run.x + run.w + ROOM_UNKNOWN
+        : run.x + run.w;
   // And how far left (lines that keep their right edge or their centre): the margin or the text before it.
   const limitLeft =
     pageWidth && !rotation
@@ -241,7 +274,9 @@ export function liftRun(
             .filter((r) => r !== run && r.x + r.w <= run.x && r.y < run.y + run.h && r.y + r.h > run.y)
             .map((r) => r.x + r.w + 6),
         )
-      : run.x;
+      : rotation
+        ? run.x - ROOM_UNKNOWN
+        : run.x;
   // A single left-aligned line grows along its line as you type (like a heading); paragraphs keep their width
   // and re-wrap (a change inside one line grows along it up to the limit: local-edit.ts). A right-aligned or
   // centred one grows the same way from the edge or centre it keeps.

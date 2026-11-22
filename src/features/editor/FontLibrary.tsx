@@ -8,6 +8,7 @@ import { useWorkspaceMessages } from '@/i18n/workspace';
 import type { EmbeddedFont, FontFamily } from '@/lib/pdf/editor-model';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
+import { deviceFontsResult, deviceFontsSupported, loadDeviceFonts } from './device-fonts';
 import { fontCss, libraryFont, uploadedFonts, uploadFont } from './font-library';
 import {
   buildGroups,
@@ -131,6 +132,8 @@ export function FontLibrary({
     /** Document font the text is written with now (EXACT). */
     exactId?: string;
     onPick: (pick: DocumentFontPick) => void;
+    /** Fonts of this computer were added (device-fonts.ts): the text may take its own family's face. */
+    onDeviceFonts?: () => void;
   };
 }) {
   const t = useWorkspaceMessages('editor', en);
@@ -139,6 +142,9 @@ export function FontLibrary({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [licensed, setLicensed] = useState(false);
+  const [device, setDevice] = useState(deviceFontsResult);
+  // Apart from `busy`: the browser may keep the API waiting (its permission prompt), and the rest of the list stays usable.
+  const [reading, setReading] = useState(false);
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const searchBox = useRef<HTMLInputElement>(null);
@@ -186,6 +192,19 @@ export function FontLibrary({
       setError(fontErrorText((e as Error).message, t.fontErrors));
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** The installed faces of the document's families (the browser asks for permission on this click). */
+  async function readDeviceFonts() {
+    if (reading || !documentFonts?.fonts) return;
+    setReading(true);
+    try {
+      const result = await loadDeviceFonts(documentFonts.fonts);
+      setDevice(result);
+      if (result.state === 'found' && result.faces.length) documentFonts.onDeviceFonts?.();
+    } finally {
+      setReading(false);
     }
   }
 
@@ -272,6 +291,39 @@ export function FontLibrary({
               </p>
             )}
           </div>
+          {documentFonts && deviceFontsSupported() && (
+            <div className="mb-2 border-b border-hairline pb-2" data-device-fonts={device?.state ?? 'off'}>
+              <button
+                type="button"
+                disabled={reading || !documentFonts.fonts}
+                aria-busy={reading}
+                onClick={readDeviceFonts}
+                className="text-label-sm text-primary disabled:opacity-50"
+              >
+                {t.fonts.device.use}
+              </button>
+              <p className="text-[0.6875rem] text-on-surface-variant">{t.fonts.device.hint}</p>
+              {reading && <p className="text-[0.6875rem] text-on-surface">{t.fonts.loading}</p>}
+              {device && (
+                <div role="status" className="mt-1 text-[0.6875rem] text-on-surface">
+                  {device.state === 'denied' && <p>{t.fonts.device.denied}</p>}
+                  {device.state === 'none' && <p>{t.fonts.device.none}</p>}
+                  {device.state === 'found' && device.faces.length > 0 && (
+                    <p>{fmt(t.fonts.device.found, { fonts: device.faces.map((f) => f.name).join(', ') })}</p>
+                  )}
+                  {device.state === 'found' &&
+                    device.refused.map((r) => (
+                      <p key={r.name}>
+                        {fmt(t.fonts.device.refused, {
+                          font: r.name,
+                          reason: fontErrorText(r.reason, t.fontErrors),
+                        })}
+                      </p>
+                    ))}
+                </div>
+              )}
+            </div>
+          )}
           <label className="flex gap-2 text-[0.6875rem] text-on-surface">
             <input type="checkbox" checked={licensed} onChange={(e) => setLicensed(e.target.checked)} />
             {t.fonts.licensed}

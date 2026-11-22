@@ -128,6 +128,15 @@ const scan: DeepPartial<WorkspaceMessages['scan']> = {
     check: 'Controlla gli angoli: il contorno della pagina potrebbe essere leggermente impreciso.',
     // Check corners
     fix: 'Controlla gli angoli',
+    lost: {
+      // A reflection has burnt out about {percent}% of this page. The text there is not in the photo: take it again without the reflection.
+      glare:
+        'Un riflesso ha bruciato circa il {percent}% di questa pagina. Il testo in quel punto non è nella foto: scattala di nuovo senza il riflesso.',
+      // About {percent}% of this page is too dark for its text to show. Take the photo again with more light.
+      dark: 'Circa il {percent}% di questa pagina è troppo scuro perché il suo testo si veda. Scatta di nuovo la foto con più luce.',
+      // This photo is out of focus, so small text may not be readable. Take it again, holding the camera still.
+      blur: 'Questa foto è sfocata, quindi il testo piccolo potrebbe non essere leggibile. Scattala di nuovo tenendo ferma la fotocamera.',
+    },
   },
   preview: {
     // Scanned page {page}

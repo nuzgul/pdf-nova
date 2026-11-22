@@ -64,11 +64,13 @@ import {
   type EditorObject,
   type EmbeddedFont,
   type FontFamily,
+  type ImageObject,
   type RemovalTarget,
   type SourceGlyph,
   type TextFill,
   type TextObject,
   type TextPaint,
+  type WhiteoutObject,
 } from './editor-model';
 import { toUserSpace, visualBox, type VisualBox } from './geometry';
 import { loadPdf, PdfOpError } from './ops';
@@ -76,6 +78,7 @@ import { loadBidi, shapingFeatures, visualRuns } from './bidi';
 import { glyphWidth, readFontDescriptor, reusableGlyphs } from './pdf-fonts';
 import {
   coverShift,
+  faceKern,
   layoutOverflow,
   localLayout,
   restyled,
@@ -83,6 +86,7 @@ import {
   type LocalLayout,
   type LocalLine,
 } from './local-edit';
+import { changeImages, IMAGE_REFUSED, type ImageChange } from './page-images';
 import { KEPT, removeText, substituteText, type AddedGlyph, type Substitution } from './remove-text';
 
 const color = (hex: string) => {
@@ -630,20 +634,25 @@ function substitutions(
       const dx = N.xs[e.from + e.added + k - e.replaced] - S.xs[k];
       if (start(k) && Math.abs(dx) > 1e-9) move.push({ ...ref(k), dx });
     }
-    // New glyphs join the show of the first replaced glyph, else of the glyph before, else of the one after.
-    let k = e.from;
-    while (k < e.replaced && !start(k)) k++;
-    let after = false;
-    if (k >= e.replaced) {
-      k = e.from - 1;
-      while (k >= 0 && !start(k)) k--;
-      after = true;
-    }
-    if (k < 0) {
-      k = e.replaced;
-      while (k < S.text.length && !start(k)) k++;
-      after = false;
-    }
+    // New glyphs join the show of the first replaced glyph, else of the glyph before, else of the one after; of
+    // those, first one in the new glyphs' own font (a word typed over a look-alike letter of an earlier edit goes
+    // back into the original font's show, not into the look-alike's under a second name).
+    const typed = N.glyphs.slice(e.from, e.from + e.added).find(Boolean);
+    const own = typed && src.fonts[typed[0]]?.ref.descriptorId;
+    const hosts: [number, boolean][] = [];
+    for (let j = e.from; j < e.replaced; j++) if (start(j)) hosts.push([j, false]);
+    for (let j = e.from - 1; j >= 0; j--)
+      if (start(j)) {
+        hosts.push([j, true]);
+        break;
+      }
+    for (let j = e.replaced; j < S.text.length; j++)
+      if (start(j)) {
+        hosts.push([j, false]);
+        break;
+      }
+    const [k, after] = hosts.find(([j]) => own && src.fonts[S.glyphs[j]![0]]?.ref.descriptorId === own) ??
+      hosts[0] ?? [S.text.length, false];
     const host = k < S.text.length ? src.fonts[S.glyphs[k]![0]] : undefined;
     const others = standIns(N);
     const add: AddedGlyph[] = [];
@@ -724,6 +733,11 @@ export interface EditExport {
   levels: Record<string, EditLevel>;
   /** Texts kept in their lines (Layout Lock) that run past the room their line has, by id. */
   overflow: string[];
+  /**
+   * Pictures of the page (WhiteoutObject.pdfImage) whose draw could not be changed in the page content: the
+   * original stays in the file under a cover and the picture is drawn on top like an added one.
+   */
+  keptImages: { id: string; reason: string }[];
 }
 
 /**
@@ -817,9 +831,13 @@ export async function exportEdits(
   };
   /** Width of text in an embedded face, as fonts.ts measures it for the preview. */
   const parsedFaces = new Map<string, ReturnType<typeof fontkit.create>>();
-  const faceWidth = (asset: EmbeddedFont, text: string, size: number) => {
+  const parsedFace = (asset: EmbeddedFont) => {
     let f = parsedFaces.get(asset.id);
     if (!f) parsedFaces.set(asset.id, (f = fontkit.create(asset.bytes)));
+    return f;
+  };
+  const faceWidth = (asset: EmbeddedFont, text: string, size: number) => {
+    const f = parsedFace(asset);
     if (!('layout' in f)) return text.length * size * 0.55;
     return (
       (f.layout(text, shapingFeatures(f)).glyphs.reduce((w, g) => w + g.advanceWidth, 0) * size) /
@@ -903,16 +921,27 @@ export async function exportEdits(
       const font = await textFont(o);
       // A new character in another weight than the text's (a regular value after a bold label) is measured, and
       // written, in the standard face of that weight (writeLine).
-      const local = localLayout(o, (ch, face) => {
-        const size = face?.size ?? o.size;
-        if (!restyled(o, face)) return font.width(ch) * size;
-        if (face.standIn) return faceWidth(face.standIn, ch, face.size);
-        try {
-          return standardTextWidth(standardFontName(o.font, face.bold, face.italic), ch, face.size);
-        } catch {
-          return face.size * 0.55;
-        }
-      });
+      const local = localLayout(
+        o,
+        (ch, face) => {
+          const size = face?.size ?? o.size;
+          if (!restyled(o, face)) return font.width(ch) * size;
+          if (face.standIn) return faceWidth(face.standIn, ch, face.size);
+          try {
+            return standardTextWidth(standardFontName(o.font, face.bold, face.italic), ch, face.size);
+          } catch {
+            return face.size * 0.55;
+          }
+        },
+        // The look-alike face's kerning, as fonts.ts gives it to the preview.
+        (pair, face) => {
+          const asset = face?.standIn ?? o.embeddedFont;
+          const f = asset && parsedFace(asset);
+          return f && 'layout' in f
+            ? (faceKern(f, pair) * (face?.size ?? o.size) * (face?.hScale ?? o.hScale ?? 100)) / 100
+            : 0;
+        },
+      );
       if (local) {
         locals.set(o.id, local);
         if (layoutOverflow(local) > 0) overflow.push(o.id);
@@ -964,6 +993,50 @@ export async function exportEdits(
   }
   const kept: EditExport['kept'] = [];
 
+  // The page's own pictures taken off it (ImageObject.pdfImage and its cover): their draws are removed, moved or
+  // replaced in the page content itself (page-images.ts), before anything else of the page is rewritten. Such a
+  // picture is then the page's own image again, not re-compressed, and neither it nor its cover is drawn here.
+  const inContent = new Set<string>();
+  const keptImages: EditExport['keptImages'] = [];
+  for (const [index, list] of byPage) {
+    const covers = list.filter((o): o is WhiteoutObject => o.type === 'whiteout' && !!o.pdfImage);
+    if (!covers.length) continue;
+    const changes: ImageChange[] = [];
+    const own: string[] = [];
+    for (const cover of covers) {
+      const at = cover.pdfImage!.index;
+      const picture = list.find(
+        (o): o is ImageObject => o.type === 'image' && o.coverId === cover.id && o.pdfImage?.index === at,
+      );
+      // The page's draw cannot take an opacity of its own: such a picture is drawn on top like an added one.
+      if (!picture || (picture.opacity ?? 1) !== 1) {
+        changes.push({ index: at, action: 'remove' });
+        continue;
+      }
+      own.push(picture.id);
+      const from = picture.pdfImage!;
+      const box = { x: picture.x, y: picture.y, w: picture.w, h: picture.h };
+      const rotation = picture.rotation ?? 0;
+      const still =
+        [box.x - from.frame.x, box.y - from.frame.y, box.w - from.frame.w, box.h - from.frame.h].every(
+          (d) => Math.abs(d) < 1e-6,
+        ) && Math.abs(((((rotation - from.rotation) % 360) + 540) % 360) - 180) < 1e-6;
+      if (from.replaced)
+        changes.push({
+          index: at,
+          action: 'replace',
+          bytes: picture.bytes,
+          mime: picture.mime,
+          box,
+          rotation,
+        });
+      else if (!still) changes.push({ index: at, action: 'place', box, rotation });
+    }
+    const result = await changeImages(doc, index, changes);
+    if (result.ok) for (const id of [...covers.map((c) => c.id), ...own]) inContent.add(id);
+    else for (const c of covers) keptImages.push({ id: c.id, reason: result.reason ?? IMAGE_REFUSED.check });
+  }
+
   // The bidi algorithm is loaded only when some text is right-to-left.
   const bidi = objects.some((o) => o.type === 'text' && isRtlText(o.text)) ? await loadBidi() : null;
 
@@ -1004,7 +1077,8 @@ export async function exportEdits(
         o.type !== 'link' &&
         o.type !== 'note' &&
         !(o.type === 'text' && (!o.text.trim() || done.has(o.id) || locals.get(o.id)?.edits.length === 0)) &&
-        !(o.type === 'whiteout' && removed.has(o.id)),
+        !(o.type === 'whiteout' && removed.has(o.id)) &&
+        !inContent.has(o.id),
     );
     if (draws) {
       isolatePageContent(doc, page);
@@ -1012,7 +1086,7 @@ export async function exportEdits(
     }
 
     for (const o of draws ? list : []) {
-      if (o.type === 'link' || o.type === 'note') continue;
+      if (o.type === 'link' || o.type === 'note' || inContent.has(o.id)) continue;
       const rotation = o.rotation ?? 0;
       const rotated = rotation % 360 !== 0 && o.type !== 'line' && o.type !== 'ink';
       if (rotated && 'w' in o) {
@@ -1203,5 +1277,12 @@ export async function exportEdits(
     progress?.(index + 1, pages.length);
   }
   progress?.(pages.length, pages.length);
-  return { pdf: await doc.save({ useObjectStreams: true }), kept, inPlace: [...done], levels, overflow };
+  return {
+    pdf: await doc.save({ useObjectStreams: true }),
+    kept,
+    inPlace: [...done],
+    levels,
+    overflow,
+    keptImages,
+  };
 }

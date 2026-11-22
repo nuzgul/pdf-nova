@@ -105,7 +105,7 @@ lint, i18n:check, knip (2 older exports), unit 1744 passed / 20 skipped, build, 
 with the page, hovering "Choose a PDF" requests the engine worker 134 ms later; /, /edit-pdf, /scan-to-pdf 200.
 Rollback image `pdf-nova-app:before-pdf-warmup-20261121-101939`.
 
-## "Make it expensive" pass (2026-11-21, branch `claude/expensive-mode-pass`, NOT merged, NOT deployed)
+## "Make it expensive" pass (2026-11-21) — LIVE `d863258`, tag `deploy-20261122-103930`
 
 Owner: `/premium-ui and expensive-mode-reference`. The 20 checks of the skill's expensive mode on home, /tools,
 /compress-pdf, /merge-pdf, /edit-pdf, /pricing (1440 mouse, 375 touch, light and dark). Full table with the
@@ -133,3 +133,10 @@ Merged with the redesign (live `2f76e33`) as `cd2b350`; the pass was re-applied 
 panel now always rendered with `data-state`, catalog card press, finder `motion-pop`) and re-measured live vs local
 (audit, last section). e2e note: run the suite with Playwright's own server (default port 3100); reusing a plain
 `npm start` lacks the test-only AUTH settings, so account tests fail or skip.
+**Deployed 2026-11-22** (`d863258`, tag `deploy-20261122-103930`, rollback image
+`pdf-nova-app:before-expensive-mode-20261122-103930`). Live measurements: press 7-14 ms (6 targets), overlays still
+drawn 177-261 ms after Esc (7 overlays, were 1 frame), merge row 0 px from the pointer, reduced motion 0 loops.
+
+### Follow-ups (2026-11-22) — LIVE `cc2271d`, tag `deploy-20261122-121246`
+Back scroll memory (`ScrollMemory.tsx`), no overshooting curves outside admin, phone bar soft edge. Live: Back 8/8
+exact, curves `cubic-bezier(0.16, 1, 0.3, 1)`, bar line transparent at top / soft edge after scroll.

@@ -146,6 +146,20 @@ export interface Blank {
   w: number;
 }
 
+const RTL_CHAR = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
+
+/** The pieces of a right-to-left line (left to right on the page) in reading order. */
+function readingOrder(group: readonly TextSegment[]): TextSegment[] {
+  const runs: TextSegment[][] = [];
+  for (const s of group) {
+    const ltr = (s.dir ?? 'ltr') === 'ltr' && !RTL_CHAR.test(s.text);
+    const last = runs.at(-1);
+    if (ltr && last && (last[0].dir ?? 'ltr') === 'ltr' && !RTL_CHAR.test(last[0].text)) last.push(s);
+    else runs.push([s]);
+  }
+  return runs.reverse().flat();
+}
+
 function buildEditorLines(segments: TextSegment[], blanks: readonly Blank[] = []): Line[] {
   // Rows of pieces on one baseline (within the line tolerance below), each left to right: a letter in another
   // font or a superscript sits a little off the baseline, and sorting by baseline alone put it after the line.
@@ -175,13 +189,14 @@ function buildEditorLines(segments: TextSegment[], blanks: readonly Blank[] = []
     const chars = (dir: 'ltr' | 'rtl') =>
       group.filter((s) => (s.dir ?? 'ltr') === dir).reduce((n, s) => n + s.text.trim().length, 0);
     const dir = chars('rtl') > chars('ltr') ? 'rtl' : 'ltr';
-    // Reading order: right to left for RTL lines (pdf.js already orders the text inside each piece).
-    const order = dir === 'rtl' ? [...group].reverse() : group;
+    // Reading order: right to left for RTL lines (pdf.js already orders the text inside each piece), except that
+    // neighbouring left-to-right pieces (a number written in two fonts, "Nova" "Systems") read left to right.
+    const order = dir === 'rtl' ? readingOrder(group) : group;
     let text = '';
     order.forEach((s, i) => {
       if (i) {
         const prev = order[i - 1];
-        const [left, right] = dir === 'rtl' ? [s, prev] : [prev, s];
+        const [left, right] = s.x < prev.x ? [s, prev] : [prev, s];
         // A space glyph of its own between them counts even when it is narrow (Calibri's is 0.2 em).
         const spaced = blanks.some(
           (b) =>

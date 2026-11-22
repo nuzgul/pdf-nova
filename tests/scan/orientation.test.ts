@@ -13,13 +13,13 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { detectDocument } from '@/lib/scan/detect';
-import { detectOrientation } from '@/lib/scan/orientation';
+import { detectOrientation, measureOrientation } from '@/lib/scan/orientation';
 import { flattenPage } from '@/lib/scan/pipeline';
 import { FULL_QUAD, type Pixels, type Quad, type QuarterTurn } from '@/lib/scan/types';
 
 const DIR = path.resolve(process.env.SCAN_CORPUS_DIR ?? 'tests/fixtures/scan-corpus');
 const TAG = process.env.SCAN_CORPUS_DIR ? path.basename(DIR).replace('scan-corpus', 'held-out') : 'corpus';
-const OUT = path.resolve('docs/scan-engine');
+const OUT = path.resolve(process.env.SCAN_OUT ?? 'docs/scan-engine');
 const run = process.env.SCAN_CORPUS === '1' && existsSync(path.join(DIR, 'truth.json'));
 /** The size the site looks at (scan.worker.ts): the flattened page from the 1600 px analysis copy. */
 const SIDE = 1000;
@@ -60,6 +60,12 @@ function turnOf(found: Quad, truth: { x: number; y: number }[], w: number, h: nu
   return best.shift;
 }
 
+/** The cues behind a decision, for the json (line evidence, ink centroid). */
+function cuesOf(page: Pixels): string {
+  const m = measureOrientation(page);
+  return `lineZ ${m.lineZ.toFixed(2)} layout ${m.cues.layout.toFixed(2)}`;
+}
+
 describe.runIf(run)('automatic page turning on the photo corpus', () => {
   it('finds the turn that makes each page upright', () => {
     return (async () => {
@@ -72,6 +78,7 @@ describe.runIf(run)('automatic page turning on the photo corpus', () => {
         confidence: number;
         exact: boolean;
         axis: boolean;
+        cues: string;
       }[] = [];
       const empty: { scene: string; got: number; confidence: number }[] = [];
       for (const [name, t] of Object.entries(truth)) {
@@ -104,6 +111,7 @@ describe.runIf(run)('automatic page turning on the photo corpus', () => {
             confidence: +o.confidence.toFixed(2),
             exact: o.rotation === wanted,
             axis: o.rotation % 180 === wanted % 180,
+            cues: cuesOf(page),
           });
         }
       }

@@ -96,7 +96,7 @@ export function showIssue(
 }
 
 /** Whether any object of the file other than those in `except` refers to `ref` (direct values, not followed). */
-function referenced(doc: PDFDocument, ref: PDFRef, except: ReadonlySet<PDFRef>): boolean {
+export function referenced(doc: PDFDocument, ref: PDFRef, except: ReadonlySet<PDFRef>): boolean {
   const seen = (v: PDFObject | undefined, depth: number): boolean => {
     if (v === ref) return true;
     if (depth > 32 || !v) return false;
@@ -120,6 +120,11 @@ const num = (n: number) => {
   const s = n.toFixed(6).replace(/\.?0+$/, '');
   return s === '-0' ? '0' : s;
 };
+/**
+ * A number as written in content with all its digits (a font size set back after a glyph of another font must be
+ * the very size the show had: Skia writes sizes such as 14.6599991875, which six decimals would change).
+ */
+const exact = (n: number) => (/e/i.test(String(n)) ? num(n) : String(n));
 const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
 /** Each glyph's text-space offset from the show's start, and where the show ends (as the interpreter moves). */
@@ -153,7 +158,7 @@ interface ShowItem {
 }
 
 /** A name as written in content (#xx for what a name cannot hold as is). */
-const pdfName = (name: string) =>
+export const pdfName = (name: string) =>
   `/${Array.from(new TextEncoder().encode(name), (b) =>
     b > 0x20 && b < 0x7f && !'#()<>[]{}/%'.includes(String.fromCharCode(b))
       ? String.fromCharCode(b)
@@ -167,7 +172,7 @@ const pdfName = (name: string) =>
  * stays relative to the pen (no Tm): a viewer that rounds glyph widths its own way (PDFium keeps whole units)
  * then places the rest of the line as it placed the original, to within that one glyph's rounding.
  */
-function showText(s: TextShow, items: readonly ShowItem[], end: number): string {
+function showText(s: TextShow, items: readonly ShowItem[], end: number, tail = true): string {
   const unit = -1000 / (s.size * (s.hScale / 100));
   const segments: string[] = [];
   let out: (string | number)[] = [];
@@ -188,7 +193,7 @@ function showText(s: TextShow, items: readonly ShowItem[], end: number): string 
     if (item.font) {
       flush();
       segments.push(
-        `${pdfName(item.font)} ${num(s.size)} Tf <${item.hex}> Tj ${pdfName(s.font!)} ${num(s.size)} Tf`,
+        `${pdfName(item.font)} ${exact(s.size)} Tf <${item.hex}> Tj ${pdfName(s.font!)} ${exact(s.size)} Tf`,
       );
       pen = item.at + item.advance;
       continue;
@@ -198,7 +203,8 @@ function showText(s: TextShow, items: readonly ShowItem[], end: number): string 
     else out.push(item.hex);
     pen = item.at + item.advance;
   }
-  move(end);
+  // Where the show ended, for what follows it pen-relative (`tail`: the caller verifies nothing does).
+  if (tail || !items.at(-1)?.font) move(end);
   flush();
   // ' and " also move to the next line (and " sets Tw and Tc): keep that.
   const prefix =
@@ -249,8 +255,12 @@ function contentRefs(doc: PDFDocument, raw: PDFObject | undefined): PDFRef[] {
 }
 
 /** Every content stream part decodes, all within the scan's budget (a part left out would be lost by the rewrite). */
-function decodable(page: PDFPage): boolean {
-  return pageContentParts(page).every((bytes) => bytes !== null);
+export function decodable(page: PDFPage): boolean {
+  try {
+    return pageContentParts(page).every((bytes) => bytes !== null);
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -258,7 +268,7 @@ function decodable(page: PDFPage): boolean {
  * to any more, so the text they held does not stay in the saved file. Repeated, since one may hold the last
  * reference to another.
  */
-function sweep(doc: PDFDocument, candidates: readonly PDFRef[]) {
+export function sweep(doc: PDFDocument, candidates: readonly PDFRef[]) {
   const left = new Set(candidates);
   for (let again = true; again;) {
     again = false;
@@ -281,6 +291,8 @@ type Drawn = Pick<Glyph, 'code' | 'x' | 'y'> & { foreign?: boolean };
 interface Rewrite {
   text: string;
   drawn: readonly Drawn[];
+  /** The bytes it replaces when more than the show itself (switchSpan). */
+  span?: { start: number; end: number };
 }
 
 /**
@@ -304,7 +316,7 @@ interface StreamNode {
   xobjects: Map<string, PDFRef>;
 }
 
-const dictAt = (dict: PDFDict | undefined, key: string): PDFDict | undefined => {
+export const dictAt = (dict: PDFDict | undefined, key: string): PDFDict | undefined => {
   try {
     return dict?.lookupMaybe(PDFName.of(key), PDFDict);
   } catch {
@@ -320,7 +332,7 @@ const chainKey = (chain: readonly number[]) => chain.join('/');
  * streams and resource dictionaries are never changed. The page is then interpreted again and must draw exactly
  * what the rewrites say, else everything is put back.
  */
-function rewriter(doc: PDFDocument, page: PDFPage, scan: ReturnType<typeof scanPageText>) {
+export function rewriter(doc: PDFDocument, page: PDFPage, scan: ReturnType<typeof scanPageText>) {
   let pageResources: PDFDict | undefined;
   try {
     pageResources = page.node.Resources();
@@ -432,15 +444,57 @@ function rewriter(doc: PDFDocument, page: PDFPage, scan: ReturnType<typeof scanP
     return out;
   };
 
-  const apply = (rewrites: ReadonlyMap<TextShow, Rewrite>): boolean => {
+  /**
+   * The page's fonts of earlier edits (NvF) that its new content no longer selects, taken out of a copy of its
+   * resources; returns their references (to be swept).
+   */
+  const pruneFonts = (content: Uint8Array): PDFRef[] => {
+    let resources: PDFDict | undefined;
+    try {
+      resources = page.node.Resources();
+    } catch {
+      return [];
+    }
+    const fonts = dictAt(resources, 'Font');
+    if (!resources || !fonts) return [];
+    const text = new TextDecoder('latin1').decode(content);
+    const unused = fonts
+      .keys()
+      .map((k) => k.decodeText())
+      .filter((name) => /^NvF\d+$/.test(name) && !new RegExp(`/${name}\\s`).test(text));
+    if (!unused.length) return [];
+    const copy = fonts.clone(doc.context);
+    const refs: PDFRef[] = [];
+    for (const name of unused) {
+      const v = copy.get(PDFName.of(name));
+      if (v instanceof PDFRef) refs.push(v);
+      copy.delete(PDFName.of(name));
+    }
+    const out = resources.clone(doc.context);
+    out.set(PDFName.of('Font'), copy);
+    page.node.set(PDFName.of('Resources'), out);
+    return refs;
+  };
+  /** `prune`: the page's fonts of earlier edits (NvF) that its new content no longer selects leave its resources. */
+  const apply = (
+    rewrites: ReadonlyMap<TextShow, Rewrite>,
+    prune = false,
+    /** Other byte ranges of the page content to replace (the /ActualText of a span whose glyphs changed). */
+    extra: readonly { start: number; end: number; text: string }[] = [],
+  ): boolean => {
     const expected: Drawn[] = [];
+    root.edits.push(...extra);
     for (const s of scan.shows) {
       const r = rewrites.get(s);
       expected.push(...(r ? r.drawn : (s.glyphs ?? [])));
       if (!r) continue;
       const node = nodeOf(s.path, s.chain);
       if (!node) return false;
-      node.edits.push({ start: s.start, end: s.end, text: r.text });
+      node.edits.push({ start: r.span?.start ?? s.start, end: r.span?.end ?? s.end, text: r.text });
+    }
+    for (const n of nodes.values()) {
+      const sorted = [...(n?.edits ?? [])].sort((a, b) => a.start - b.start);
+      if (sorted.some((e, i) => i > 0 && e.start < sorted[i - 1].end)) return false;
     }
 
     const created: PDFRef[] = [];
@@ -518,6 +572,7 @@ function rewriter(doc: PDFDocument, page: PDFPage, scan: ReturnType<typeof scanP
     }
     // What the page no longer uses leaves the file when nothing else uses it (its text would stay in the file).
     const gone = [...stale];
+    if (prune && root.edits.length) gone.push(...pruneFonts(splice(scan.content, root.edits)));
     if (root.edits.length) gone.push(...contentRefs(doc, old));
     if (oldResources instanceof PDFRef && oldResources !== page.node.get(PDFName.of('Resources')))
       gone.push(oldResources);
@@ -623,7 +678,6 @@ export function substituteText(doc: PDFDocument, page: PDFPage, lines: readonly 
   if (scan.truncated || scan.xobjects.some((x) => x.kind === 'form' && !x.expanded)) return false;
   const box = visualBox(page);
   const descriptor = (s: TextShow) => (s.font ? scan.fonts.get(pathKey(s.path))?.get(s.font) : undefined);
-  const streams = rewriter(doc, page, scan);
 
   // Where each glyph of the page starts, visually, and in a line's frame (upright for rotated text).
   const starts = scan.shows.map((s) => (s.glyphs ?? []).map((g) => toVisualTopLeft(box, g.x, g.y)));
@@ -677,59 +731,114 @@ export function substituteText(doc: PDFDocument, page: PDFPage, lines: readonly 
     }
   }
 
-  const rewrites = new Map<TextShow, Rewrite>();
-  for (const [s, p] of plans) {
-    const d = descriptor(s);
-    if (showIssue(s, d) || !d) return false;
-    // The baseline must run left to right in the line's frame: a text-space unit along it is `len` points.
-    const m = mul(s.textMatrix, s.ctm);
-    const u0 = toVisualTopLeft(box, m[4], m[5]);
-    const u1 = toVisualTopLeft(box, m[4] + m[0], m[5] + m[1]);
-    const v0 = framed(p.frame, u0.x, u0.y);
-    const v1 = framed(p.frame, u1.x, u1.y);
-    const len = v1[0] - v0[0];
-    if (!(len > 1e-9) || Math.abs(v1[1] - v0[1]) > len * 1e-4) return false;
-    const th = s.hScale / 100;
-    const { at, end } = offsets(s);
-    const position = (offset: number) => ({
-      x: offset * m[0] + s.rise * m[2] + m[4],
-      y: offset * m[1] + s.rise * m[3] + m[5],
-    });
-    const items: ShowItem[] = [];
-    const drawn: Drawn[] = [];
-    let failed = false;
-    const insert = (k: number, after: boolean) => {
-      for (const a of p.added.filter((n) => n.before === k && n.after === after)) {
-        const offset = at[k] + (a.x - a.ax) / len;
-        if (a.foreign) {
-          const font = streams.fontName(s, a.foreign);
-          const advance = (a.foreign.width * s.size + s.charSpacing) * th;
-          if (font) items.push({ hex: a.foreign.hex, at: offset, advance, font });
-          else failed = true;
-          drawn.push({ code: -1, ...position(offset), foreign: true });
-          continue;
+  // A show left with no glyph is dropped, with the switch to a font of an earlier edit around it (D9: nothing
+  // empty or unused stays in the file), when the page then still draws everything else where it was (text placed
+  // by Td, as Skia writes it); else only the switch goes and the show stays as the pen move it was (text placed
+  // pen-relative); else, as a last resort, both stay.
+  return attempt('drop') || attempt('move') || attempt('keep');
+
+  function attempt(emptied: 'drop' | 'move' | 'keep'): boolean {
+    const streams = rewriter(doc, page, scan);
+    const rewrites = new Map<TextShow, Rewrite>();
+    for (const [s, p] of plans) {
+      const d = descriptor(s);
+      if (showIssue(s, d) || !d) return false;
+      // The baseline must run left to right in the line's frame: a text-space unit along it is `len` points.
+      const m = mul(s.textMatrix, s.ctm);
+      const u0 = toVisualTopLeft(box, m[4], m[5]);
+      const u1 = toVisualTopLeft(box, m[4] + m[0], m[5] + m[1]);
+      const v0 = framed(p.frame, u0.x, u0.y);
+      const v1 = framed(p.frame, u1.x, u1.y);
+      const len = v1[0] - v0[0];
+      if (!(len > 1e-9) || Math.abs(v1[1] - v0[1]) > len * 1e-4) return false;
+      const th = s.hScale / 100;
+      const { at, end } = offsets(s);
+      const position = (offset: number) => ({
+        x: offset * m[0] + s.rise * m[2] + m[4],
+        y: offset * m[1] + s.rise * m[3] + m[5],
+      });
+      const items: ShowItem[] = [];
+      const drawn: Drawn[] = [];
+      let failed = false;
+      const insert = (k: number, after: boolean) => {
+        for (const a of p.added.filter((n) => n.before === k && n.after === after)) {
+          const offset = at[k] + (a.x - a.ax) / len;
+          if (a.foreign) {
+            const font = streams.fontName(s, a.foreign);
+            const advance = (a.foreign.width * s.size + s.charSpacing) * th;
+            if (font) items.push({ hex: a.foreign.hex, at: offset, advance, font });
+            else failed = true;
+            drawn.push({ code: -1, ...position(offset), foreign: true });
+            continue;
+          }
+          const advance =
+            (glyphWidth(d, a.code) * s.size +
+              s.charSpacing +
+              (d.bytesPerCode === 1 && a.code === 32 ? s.wordSpacing : 0)) *
+            th;
+          items.push({ hex: a.code.toString(16).padStart(d.bytesPerCode * 2, '0'), at: offset, advance });
+          drawn.push({ code: a.code, ...position(offset) });
         }
-        const advance =
-          (glyphWidth(d, a.code) * s.size +
-            s.charSpacing +
-            (d.bytesPerCode === 1 && a.code === 32 ? s.wordSpacing : 0)) *
-          th;
-        items.push({ hex: a.code.toString(16).padStart(d.bytesPerCode * 2, '0'), at: offset, advance });
-        drawn.push({ code: a.code, ...position(offset) });
-      }
-    };
-    s.glyphs!.forEach((g, k) => {
-      insert(k, false);
-      if (!p.gone.has(k)) {
-        const dx = p.moved.get(k);
-        const offset = dx === undefined ? at[k] : at[k] + dx / len;
-        items.push({ hex: glyphHex(s, k), at: offset, advance: g.advance });
-        drawn.push(dx === undefined ? g : { code: g.code, ...position(offset) });
-      }
-      insert(k, true);
-    });
-    if (failed) return false;
-    rewrites.set(s, { text: showText(s, items, end), drawn });
+      };
+      s.glyphs!.forEach((g, k) => {
+        insert(k, false);
+        if (!p.gone.has(k)) {
+          const dx = p.moved.get(k);
+          const offset = dx === undefined ? at[k] : at[k] + dx / len;
+          items.push({ hex: glyphHex(s, k), at: offset, advance: g.advance });
+          drawn.push(dx === undefined ? g : { code: g.code, ...position(offset) });
+        }
+        insert(k, true);
+      });
+      if (failed) return false;
+      const span = emptied !== 'keep' && !items.length ? switchSpan(s, scan.content) : null;
+      rewrites.set(s, {
+        // 'move': the pen move alone, in the font switched back to (the same size, so the same move).
+        text: emptied === 'drop' && !items.length ? '\n' : showText(s, items, end, emptied !== 'drop'),
+        drawn,
+        ...(span ? { span } : {}),
+      });
+    }
+    // A page-level span whose glyphs changed loses its /ActualText (Skia wraps a ligature in one saying "fi"):
+    // the text of what it now draws is its glyphs' own.
+    const texts = new Map<number, { start: number; end: number; text: string }>();
+    for (const [s, p] of plans)
+      if (!s.chain.length && (p.gone.size || p.added.length))
+        for (const r of actualTexts(scan.content, s.start)) texts.set(r.start, { ...r, text: '' });
+    return streams.apply(rewrites, emptied !== 'keep', [...texts.values()]);
   }
-  return streams.apply(rewrites);
+}
+
+/**
+ * The `/ActualText …` entries of the marked-content spans (`BDC` with an inline property list) still open at byte
+ * `at` of a content stream.
+ */
+export function actualTexts(content: Uint8Array, at: number): { start: number; end: number }[] {
+  const text = new TextDecoder('latin1').decode(content.subarray(0, at));
+  const open: { start: number; dict: string }[] = [];
+  const marks =
+    /(<<(?:[^<>]|<[^<>]*>|<<(?:[^<>]|<[^<>]*>)*>>)*>>)\s*BDC(?=[\s/[<(]|$)|(?:^|[\s\]>)])(BDC|BMC|EMC)(?=[\s/[<(]|$)/g;
+  for (let m = marks.exec(text); m; m = marks.exec(text)) {
+    if (m[1] !== undefined) open.push({ start: m.index, dict: m[1] });
+    else if (m[2] === 'EMC') open.pop();
+    else open.push({ start: m.index, dict: '' });
+  }
+  return open.flatMap(({ start, dict }) => {
+    const a = /\/ActualText\s*(\((?:\\.|[^\\)])*\)|<[0-9a-fA-F\s]*>)/.exec(dict);
+    return a ? [{ start: start + a.index, end: start + a.index + a[0].length }] : [];
+  });
+}
+
+/**
+ * The bytes of a page-level show of a font an earlier edit added (`NvF`, see rewriter) with the switches to it and
+ * back around it ("/NvF1 12 Tf <0037> Tj /F4 12 Tf"), or null.
+ */
+function switchSpan(s: TextShow, content: Uint8Array): { start: number; end: number } | null {
+  if (s.chain.length || !s.font?.startsWith('NvF')) return null;
+  const text = (a: number, b: number) => new TextDecoder('latin1').decode(content.subarray(a, b));
+  const before = text(Math.max(0, s.start - 80), s.start);
+  const after = text(s.end, s.end + 80);
+  const a = /\/NvF\d+\s+[-+\d.]+\s+Tf\s*$/.exec(before);
+  const b = /^\s*\/[^\s/<>[\]()%]+\s+[-+\d.]+\s+Tf/.exec(after);
+  return a && b ? { start: s.start - (before.length - a.index), end: s.end + b[0].length } : null;
 }

@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { exportEdits } from '@/lib/pdf/edit';
 import { LINE_HEIGHT, TEXT_PADDING, type EmbeddedFont, type TextObject } from '@/lib/pdf/editor-model';
 import { streamBytes } from '@/lib/pdf/pdf-fonts';
-import { KEPT } from '@/lib/pdf/remove-text';
+import { actualTexts, KEPT } from '@/lib/pdf/remove-text';
 import { scanPage } from '@/lib/pdf/scan-page';
 import { loadFixtures, type LoadedFixture } from '../../../tests/fixtures/edit-text/make-fixtures';
 import { diffOutside, inspectPdf, renderPage, type Box } from '../../../tests/support/pdf-inspect';
@@ -310,4 +310,20 @@ describe('S26: removing the original text of a replaced paragraph', () => {
     expect(report.filter((r) => r.includes('→ cover'))).toEqual([]);
     expect(report.filter((r) => r.endsWith('→ removed')).length).toBeGreaterThanOrEqual(30);
   }, 600_000);
+});
+
+describe('actualTexts: the /ActualText of spans still open at a show', () => {
+  const at = (content: string, marker: string) => {
+    const bytes = new TextEncoder().encode(content);
+    return actualTexts(bytes, content.indexOf(marker)).map((r) => content.slice(r.start, r.end));
+  };
+  it('finds the span around a ligature (Skia) and not the closed or named ones', () => {
+    const content =
+      '/P <</MCID 0>> BDC BT /Span <</ActualText (fi)>> BDC <0128> Tj EMC <00BDC1> Tj ' +
+      '/Span <</ActualText <FEFF0066>>> BDC <0129> Tj EMC /Span /MC0 BDC <012A> Tj EMC ET EMC';
+    expect(at(content, '<0128>')).toEqual(['/ActualText (fi)']);
+    expect(at(content, '<00BDC1>')).toEqual([]);
+    expect(at(content, '<0129>')).toEqual(['/ActualText <FEFF0066>']);
+    expect(at(content, '<012A>')).toEqual([]);
+  });
 });

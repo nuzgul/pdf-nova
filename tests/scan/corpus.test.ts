@@ -17,6 +17,7 @@ import { detectDocument } from '@/lib/scan/detect';
 import { resolveAuto } from '@/lib/scan/enhance';
 import { toPixels } from '@/lib/scan/geometry';
 import { flattenPage, renderPage } from '@/lib/scan/pipeline';
+import { assessQuality } from '@/lib/scan/quality';
 import {
   CONFIDENT,
   DEFAULT_ADJUSTMENTS,
@@ -30,7 +31,8 @@ import {
 /** SCAN_CORPUS_DIR picks another set, e.g. the held-out `tests/fixtures/scan-corpus-v1` (`--variant 1`). */
 const DIR = path.resolve(process.env.SCAN_CORPUS_DIR ?? 'tests/fixtures/scan-corpus');
 const TAG = process.env.SCAN_CORPUS_DIR ? path.basename(DIR).replace('scan-corpus', 'held-out') : 'corpus';
-const OUT = path.resolve('docs/scan-engine');
+/** SCAN_OUT: where results and contact sheets go (default docs/scan-engine). */
+const OUT = path.resolve(process.env.SCAN_OUT ?? 'docs/scan-engine');
 const run = process.env.SCAN_CORPUS === '1' && existsSync(path.join(DIR, 'truth.json'));
 const withOcr = process.env.SCAN_OCR !== '0';
 
@@ -43,6 +45,8 @@ interface Truth {
   text: string | null;
   lang: 'eng' | 'ara' | null;
   doc: string | null;
+  /** Round 2: what the photo itself has lost ('glare' | 'dark' | 'blur'), for quality.ts. */
+  lost?: string | null;
 }
 
 async function load(file: string, maxSide: number): Promise<Pixels> {
@@ -183,7 +187,8 @@ describe.runIf(run)('scanner on the photo corpus', () => {
     const reader = async (lang: 'eng' | 'ara') => {
       if (!ocr[lang]) {
         const engine = await createWorker(lang, 1, {
-          langPath: path.resolve('public/vendor/tessdata'),
+          // SCAN_TESSDATA: the models when public/vendor is not populated (a fresh worktree).
+          langPath: path.resolve(process.env.SCAN_TESSDATA ?? 'public/vendor/tessdata'),
           cacheMethod: 'none',
           gzip: true,
         });
@@ -220,6 +225,9 @@ describe.runIf(run)('scanner on the photo corpus', () => {
         found: detection.found,
         confidence: +detection.confidence.toFixed(2),
         detectMs,
+        // What the photo has lost, as the worker reads it (flattened at 1000 px, before cleaning).
+        lost: t.lost ?? null,
+        quality: assessQuality(flattenPage(small, { quad: detection.quad, rotation: 0 }, 1000)),
       };
       let shift = 0;
       if (t.corners && t.expect !== 'full') {
@@ -321,14 +329,13 @@ describe.runIf(run)('scanner on the photo corpus', () => {
         .jpeg({ quality: 70 })
         .toFile(path.join(OUT, 'examples', `${TAG}-${name}.jpg`));
       rows.push(row);
-      console.log(JSON.stringify(row));
-    }
-    for (const engine of Object.values(ocr)) await engine?.terminate();
-    if (!only)
+      // Written after every scene (vitest hides console output; a long run can be followed in the file).
       writeFileSync(
-        path.join(OUT, TAG === 'corpus' ? 'results.json' : `results-${TAG}.json`),
+        path.join(OUT, `${TAG === 'corpus' ? 'results' : `results-${TAG}`}${only ? '-partial' : ''}.json`),
         JSON.stringify(rows, null, 1),
       );
+    }
+    for (const engine of Object.values(ocr)) await engine?.terminate();
 
     // The bar every scene must clear. Numbers in docs/scan-engine/RESULTS.md come from results.json.
     for (const row of rows) {
@@ -340,6 +347,10 @@ describe.runIf(run)('scanner on the photo corpus', () => {
         expect(row.cornerErrorPct as number, scene).toBeLessThan(1.5);
       }
       if (row.expect === 'full') expect(row.keptAreaPct as number, scene).toBeGreaterThan(90);
+      // Lost information is reported where the photo lost it, and nowhere else.
+      const kinds = (row.quality as { kind: string }[]).map((q) => q.kind);
+      if (row.lost) expect(kinds, scene).toContain(row.lost);
+      else expect(kinds, scene).toEqual([]);
       // A doubtful page may be missed, but then it must say so; it must never be confidently wrong.
       if (row.expect === 'hard' && (row.confidence as number) >= CONFIDENT)
         expect(row.cornerErrorPct as number, scene).toBeLessThan(3);

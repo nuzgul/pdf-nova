@@ -9,7 +9,9 @@ import enErrors from '@/i18n/messages/en/workspaces/errors';
 import { useWorkspaceMessages } from '@/i18n/workspace';
 import { ColorField } from './ColorField';
 import { FontLibrary } from './FontLibrary';
+import { uploadedFonts } from './font-library';
 import {
+  deviceFacePatch,
   documentPickPatch,
   fontTriggerLabel,
   PICKED,
@@ -30,8 +32,10 @@ import {
   ic_format_bold,
   ic_format_italic,
   ic_format_underlined,
+  ic_image,
   ic_warning,
 } from '@/components/icons/paths';
+import { Button } from '@/components/ui/Button';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { SectionLabel } from '@/features/workspace/StudioPanel';
 import { Segmented, SelectSetting } from '@/features/workspace/Settings';
@@ -101,6 +105,7 @@ export function Inspector({
   onDelete,
   onDuplicate,
   onLayer,
+  onReplacePicture,
   documentColors,
   documentFonts,
 }: {
@@ -114,6 +119,8 @@ export function Inspector({
   onDelete: () => void;
   onDuplicate: () => void;
   onLayer: (dir: 1 | -1) => void;
+  /** Choose a picture for the place of this one (or of this cleared area of a scan). */
+  onReplacePicture?: () => void;
   /** Colours used in the document, offered in the colour picker. */
   documentColors?: readonly string[];
   /** Fonts of the open document for the font picker: undefined = no document, null = still being read. */
@@ -152,7 +159,14 @@ export function Inspector({
   const box = objectBox(o);
   // Changes to the same fields of this object in quick succession merge into one undo step.
   const set = (patch: Partial<EditorObject>) => onPatch(patch, `${o.id}:${Object.keys(patch).join(',')}`);
-  const role = o.type === 'image' && o.role === 'signature' ? ti.types.signature : ti.types[o.type];
+  const role =
+    o.type === 'image' && o.role === 'signature'
+      ? ti.types.signature
+      : o.type === 'whiteout' && o.area
+        ? ti.sections.area
+        : o.type === 'whiteout' && o.pdfImage
+          ? ti.sections.pictureGone
+          : ti.types[o.type];
   const badChars = o.type === 'text' ? unsupportedChars(o) : [];
   const mixed = o.type === 'text' ? standInChars(o) : [];
   /** The weights the font in use really has (one for an uploaded font or the PDF's own font). */
@@ -277,7 +291,12 @@ export function Inspector({
           )}
           {mixed.length ? (
             <p className="text-body-sm text-on-surface-variant">
-              {fmt(ti.text.mixedFont, { chars: mixed.join(' '), font: o.fontLabel ?? '' })}
+              {fmt(ti.text.mixedFont, {
+                chars: mixed.join(' '),
+                font: o.embeddedFont?.device
+                  ? fmt(t.fonts.triggerDevice, { font: o.fontLabel ?? '' })
+                  : (o.fontLabel ?? ''),
+              })}
             </p>
           ) : (
             o.fontStatus === 'fallback' && (
@@ -365,6 +384,10 @@ export function Inspector({
                     exactId: o.fontStatus === 'exact' ? o.pdfFont?.descriptorId : undefined,
                     onPick: (pick) => {
                       const patch = documentPickPatch(o, pick);
+                      if (Object.keys(patch).length) set(patch);
+                    },
+                    onDeviceFonts: () => {
+                      const patch = deviceFacePatch(o, uploadedFonts());
                       if (Object.keys(patch).length) set(patch);
                     },
                   }
@@ -589,7 +612,31 @@ export function Inspector({
         </Section>
       )}
 
-      {o.type === 'whiteout' && (
+      {o.type === 'whiteout' && o.area && (
+        <Section title={ti.sections.area}>
+          <p className="text-body-sm text-on-surface-variant">{ti.areaHelp}</p>
+          {!defaults && onReplacePicture && (
+            <ReplacePicture label={ti.replacePicture} onClick={onReplacePicture} />
+          )}
+          {!defaults && (
+            <Button variant="ghost" size="sm" onClick={() => set({ area: undefined, scan: undefined })}>
+              {ti.areaFlat}
+            </Button>
+          )}
+          <p className="flex items-start gap-1.5 rounded-lg bg-surface-container-low p-2 text-body-sm text-on-surface-variant">
+            <SvgIcon d={ic_warning} size={16} className="mt-0.5 shrink-0 text-tertiary" />
+            {ti.areaNote}
+          </p>
+        </Section>
+      )}
+
+      {o.type === 'whiteout' && o.pdfImage && (
+        <Section title={ti.sections.pictureGone}>
+          <p className="text-body-sm text-on-surface-variant">{ti.pictureGoneHelp}</p>
+        </Section>
+      )}
+
+      {o.type === 'whiteout' && !o.area && !o.pdfImage && (
         <Section title={ti.sections.whiteout}>
           <ColorField
             label={ti.coverColor}
@@ -700,8 +747,29 @@ export function Inspector({
         </Section>
       )}
 
+      {o.type === 'image' && !defaults && o.role !== 'signature' && onReplacePicture && (
+        <ReplacePicture label={ti.replacePicture} onClick={onReplacePicture} />
+      )}
+      {o.type === 'image' && o.coverId && (
+        <p className="text-body-sm text-on-surface-variant">
+          {o.pdfImage
+            ? o.pdfImage.replaced
+              ? ti.pagePictureReplaced
+              : ti.pagePictureHelp
+            : ti.scanPictureHelp}
+        </p>
+      )}
       {o.type === 'image' && <p className="text-body-sm text-on-surface-variant">{ti.imageResize}</p>}
     </div>
+  );
+}
+
+function ReplacePicture({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button variant="tonal" size="sm" onClick={onClick}>
+      <SvgIcon d={ic_image} size={18} />
+      {label}
+    </Button>
   );
 }
 

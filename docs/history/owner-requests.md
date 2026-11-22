@@ -2736,6 +2736,32 @@ The admin kept the reel's layout (rail, cards, summary card, rolling numbers) an
 colour roles instead of lavender, the shell's canvas, washes, cards and top bar, the graphite rail with the vermilion
 glow, the home page's red stage for the summary card. Branch `claude/admin-site-colours`; state: top of docs/HANDOFF.md.
 
+## 2026-11-21 — Master prompt: scanning and precision editing engines (three flagship features)
+
+> MASTER ENGINEERING PROMPT — FABLE 5.2 EXTRA — PDF NOVA — ULTIMATE DOCUMENT SCANNING & PRECISION PDF EDITING ENGINE.
+> (Long brief, 18 parts: use Fable / Opus / Sonnet and effort levels by difficulty; full permission inside stated
+> limits — no paid service, no incompatible licence, no unrelated removal, no pricing change, no deploy without tests
+> and rollback; audit first and do not rebuild what works; 1. Scan to PDF at scanner-app quality: detection,
+> background removal, perspective, shadows, six modes, multi-page, export; 2. edit text and images inside scanned
+> pages: OCR, clean removal of the old ink, replacement in the scan's own look, remove text, replace / remove
+> pictures, no page-wide quality loss; 3. native text editing: one changed character changes nothing else, Layout
+> Lock by default, optional reflow, file structure kept; shared architecture with three engines and automatic choice
+> per click; automated validation on exported PDFs with difference pictures; a 50-scenario test list; browsers and
+> privacy; six languages; quality gates before release; deploy and verify; a final evidence-based report and a
+> progress file.) "DO NOT STOP AT PLANNING. IMPLEMENT. TEST. COMPARE. REFINE. DEPLOY. VERIFY."
+
+> then: "the goal is to optimase those tools to the prefecction"
+> then, at the usage limit: "Yes, continue", later "Proceed"
+
+Done on branch `claude/doc-engines`: what was built, the measurements and the owner's 50 scenarios are in
+`docs/doc-engines/RESULTS.md`; state: top of docs/HANDOFF.md.
+
+## 2026-11-22 — Expensive-mode follow-ups
+
+> "Yes, deploy", "Resume deploy" (pass live `d863258`), then "proceed with ur recommandation and deploy"
+
+Back scroll fix, redesign bounces removed, phone bar soft edge → live `cc2271d` (deploy-20261122-121246).
+
 ## 2026-11-22 — Bug-free pass
 
 > "/be-ambitious review the app code and analyse its funcions and tell me what should be fix and optimise , plus i

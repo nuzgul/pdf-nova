@@ -630,11 +630,30 @@ export interface WordLook {
   tilt?: boolean;
 }
 
+/**
+ * A style as scanStyle writes it, without its colour and opacity: what gives the words their shapes. A text that
+ * differs from the line it was opened as in colour only keeps the scan's own letters and gives them the colour.
+ */
+function styleShape(style: string): string {
+  try {
+    const parts = JSON.parse(style) as unknown[];
+    parts[5] = parts[6] = null;
+    return JSON.stringify(parts);
+  } catch {
+    return style;
+  }
+}
+
 export interface ScanPlan {
   /** Parts of the picture cleared to paper. */
   erase: Box[];
-  /** Words of the picture drawn again elsewhere, as their own pixels. */
+  /** Words of the picture drawn again elsewhere (or where they are, in another colour), as their own pixels. */
   moved: (Box & { dx: number; dy: number })[];
+  /**
+   * The text has another colour (or opacity) than the line it was opened as, and nothing else of its style has
+   * changed: the words of `moved` are the scan's own letters in the text's colour, not drawn again.
+   */
+  tint?: boolean;
   /**
    * New text: its left edge and baseline there, the space added to each of its spaces (justified lines), and
    * the look of the word it stands for where that is not the line's (ScanSource.words): `other` weight, `tilt`ed
@@ -660,7 +679,8 @@ const WORD_PAD = 0.5;
 /**
  * Plan the pixels of a text that replaces a scanned line. `o` is the text as drawn (fittedText) and `measure` its
  * styled measure; `cover` the box hiding the original line. A change inside one line, in the style the line was
- * opened with, touches only the words that changed and slides the rest; anything else draws the whole text again.
+ * opened with, touches only the words that changed and slides the rest; another colour alone recolours the words
+ * that stay, as the pixels they are (`tint`); anything else draws the whole text again.
  */
 export function scanPlan(
   o: TextObject,
@@ -677,11 +697,14 @@ export function scanPlan(
   const rtl = !!s && (isRtlText(o.text) || s.words.some((w) => isRtlText(w.text)));
   const way = rtl ? -1 : 1;
   const old = (s?.words ?? []).map((w) => ({ ...w, u: rtl ? -(w.x + w.w) : w.x }));
+  const style = scanStyle(o);
+  // Another colour (or opacity) and nothing else: the words that stay keep their letters and take the colour.
+  const tint = !!s && s.style !== style && styleShape(s.style) === styleShape(style);
   const local =
     s &&
     old.length > 0 &&
     !o.rotation &&
-    s.style === scanStyle(o) &&
+    (s.style === style || tint) &&
     !o.text.includes('\n') &&
     // Words that do not stand in the order they are read in (a Latin name in two words inside a right-to-left
     // line) are not walked: the line is drawn whole.
@@ -773,7 +796,7 @@ export function scanPlan(
     const along = slide[at];
     if (along === null) return;
     const [mx, my] = [px(way * (along + anchor) + dx), px(s.slope * way * (along + anchor) + dy)];
-    if (!mx && !my) return;
+    if (!mx && !my && !tint) return;
     cleared[at] = true;
     moved.push({ ...part(w.x - WORD_PAD, w.w + 2 * WORD_PAD), dx: mx, dy: my });
   });
@@ -789,6 +812,7 @@ export function scanPlan(
   return {
     erase,
     moved,
+    ...(tint ? { tint } : {}),
     drawn: added.map(({ text, u, width, left, like }) => {
       // Where the ink starts on the page, and from there the left edge of the text.
       const x = (rtl ? -(u + anchor + width) : u + anchor) - left;
@@ -885,6 +909,8 @@ export interface PatchInput {
   /** The colour new ink is drawn in, and its opacity. */
   ink: Rgb;
   opacity?: number;
+  /** The words of `moved` take that colour and opacity too (ScanPlan.tint): their own letters, recoloured. */
+  tint?: boolean;
   /** The line as it was read: its paper, its ink (for what counts as ink), its grain and blur. */
   paper: Rgb;
   inkWas: Rgb;
@@ -1021,15 +1047,26 @@ export function composePatch(p: PatchInput): Uint8ClampedArray | null {
       out[4 * i + 3] = 255;
     }
 
-  // 3. The moved words, as they are in the picture.
+  // 3. The moved words, as they are in the picture. In another colour (tint), each pixel keeps the share of ink
+  //    it holds and the grain it has: only what that ink adds to the paper changes, from the old ink to the new
+  //    one (mixed with the paper where the text is not opaque).
+  const strength = p.opacity ?? 1;
   for (const m of p.moved) {
     const b = inside(m);
     for (let y = b.y0; y < b.y1; y++)
       for (let x = b.x0; x < b.x1; x++) {
         const [tx, ty] = [x + m.dx, y + m.dy];
-        if (!near[y * w + x] || tx < 0 || ty < 0 || tx >= w || ty >= h) continue;
-        out.set(data.subarray(4 * (y * w + x), 4 * (y * w + x) + 3), 4 * (ty * w + tx));
-        out[4 * (ty * w + tx) + 3] = 255;
+        const i = y * w + x;
+        if (!near[i] || tx < 0 || ty < 0 || tx >= w || ty >= h) continue;
+        const to = 4 * (ty * w + tx);
+        if (p.tint) {
+          const shade = Math.max(0.5, Math.min(1.5, lit[i] / (paperL || 1)));
+          for (let c = 0; c < 3; c++) {
+            const inkNow = (p.paper[c] * (1 - strength) + p.ink[c] * strength) * shade;
+            out[to + c] = data[4 * i + c] + d[i] * (inkNow - p.inkWas[c] * shade);
+          }
+        } else out.set(data.subarray(4 * i, 4 * i + 3), to);
+        out[to + 3] = 255;
       }
   }
 

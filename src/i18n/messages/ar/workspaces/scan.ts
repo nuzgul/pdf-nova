@@ -147,6 +147,15 @@ const scan: DeepPartial<WorkspaceMessages['scan']> = {
     check: 'تحقق من الزوايا',
     // Check corners
     fix: 'تحقق من الزوايا',
+    lost: {
+      // A reflection has burnt out about {percent}% of this page. The text there is not in the photo: take it again without the reflection.
+      glare:
+        'أتلف انعكاس الضوء نحو {percent}% من هذه الصفحة. النص هناك غير موجود في الصورة: أعد التقاطها دون الانعكاس.',
+      // About {percent}% of this page is too dark for its text to show. Take the photo again with more light.
+      dark: 'نحو {percent}% من هذه الصفحة أغمق من أن يظهر نصه. أعد التقاط الصورة بإضاءة أكثر.',
+      // This photo is out of focus, so small text may not be readable. Take it again, holding the camera still.
+      blur: 'هذه الصورة غير واضحة، لذا قد لا يكون النص الصغير مقروءًا. أعد التقاطها مع تثبيت الكاميرا.',
+    },
   },
   preview: {
     // Scanned page {page}

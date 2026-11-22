@@ -70,3 +70,9 @@ New in the redesign and not changed here (another session's approved work, so fo
 rail/sidebar animates 3 layout properties (B8); bouncing curves on ordinary moves (B6): the plan-filter pill
 (`shell.css` `cubic-bezier(.3,1.28,.5,1)`), two more in `shell.css` and two in `pricing.css` (`1.5` overshoot).
 Header search panel: now always rendered with `data-state` like the menus (`ToolSearchField.tsx`).
+
+## Follow-ups done (2026-11-22, live `cc2271d`)
+
+Owner: "proceed with ur recommandation and deploy". C5 Back offset fixed (ScrollMemory; live 8/8 exact). B6 redesign
+bounces removed (admin digits kept). C2 phone bar: soft edge on scroll instead of the hard line. Left as decided
+in pass 1: footer links at 24 px; no vibration API.

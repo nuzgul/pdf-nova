@@ -28,7 +28,79 @@ Safari/Firefox, Word/LibreOffice rendering of right-to-left DOCX, providers (Got
 revision, a redaction with a cross-page link (output must not contain the redacted text), split, PDF to Word, admin
 analytics on a phone.
 
-## ▶ 2026-11-21 (evening): "MAKE IT EXPENSIVE" PASS — branch `claude/expensive-mode-pass`, NOT merged, NOT deployed
+## ▶ 2026-11-22: DOCUMENT ENGINES ROUND (scan, scanned-page editing, native editing) — branch `claude/doc-engines`, merged with live `fa086b9`, checks done, DEPLOYING
+
+Owner master prompt (2026-11-21, "ultimate document scanning & precision PDF editing engine"), then "the goal is to
+optimase those tools to the prefecction". All three features were already live, so the round fixed what measured
+short and added what was missing. Results, measurements and the owner's 50 scenarios:
+`docs/doc-engines/RESULTS.md`; engine detail: `docs/EDIT_PDF_PRECISION.md` sections 12 and 13,
+`docs/scan-engine/RESULTS.md` "Round 2"; working log: `docs/doc-engines/PROGRESS.md`.
+
+- **Scans in the editor:** Whiteout on a scan clears the area to its rebuilt paper (`lib/pdf/scan-erase.ts`); a click
+  on a picture of a scan takes it off the page (move, resize, turn, replace, delete); a colour change recolours the
+  scan's own letters. Also on a scan with text typed over it.
+- **Native PDFs:** a click on an image (Select & Move) takes the page's own image off the page; saved as the same
+  XObject, replaced or removed in the page content (`lib/pdf/page-images.ts`, export in `edit.ts`).
+- **Mixed pages:** in Edit Text a click in a picture reads the text it shows; real text stays real text.
+- **Missing letters:** "Use this computer's fonts" in the Font Library dialog (Chromium desktop, browser permission).
+- **Native text:** measured on 27 real Chromium PDFs / 319 edits (`scripts/real-pdf-corpus.mjs`,
+  `REAL_PDFS=1 npx vitest run tests/real-pdfs/real-producers.test.ts`): in place 298 → 318, pixels changed
+  outside the line in 15 → 1 edits. Width rule changed on purpose (reversible): section 12.
+- **Scanner:** deep shadows divided out, upside-down digits turned, Black & white keeps dots and thin rules, a
+  doubtful outline asks for a check, 13 harder scenes, lost text said on the page (`lib/scan/quality.ts`).
+
+Checks on the merged branch: typecheck, lint, i18n:check (6 languages), knip (the same 2 older exports),
+check:bundles ok; unit 1853 passed in the full run and the 13 that failed under load pass alone (the scan-erase
+timing benches now run on request); production build; e2e 283 passed / 5 failed / 26 skipped in the full run, the 5
+pass alone except `expensive-feel` "phone Back" (intermittent, on code identical to live).
+
+Not run: Firefox, Safari, real phones, Acrobat / Preview, a producer other than Chromium, real camera photos.
+Still weak (said in the docs): curled pages, cream paper under Auto, handwriting and Arabic OCR, 26 of 319
+real-producer edits not exact, scan changes are pixels over the scan (not a redaction).
+
+**When the owner says proceed:** if this entry still says DEPLOYING, check `/api/health` `revision` on
+https://pdf-nova.com against the head of `claude/inspiring-galileo-9g9wm8`; if they differ, run
+`bash scripts/deploy.sh doc-engines` from a clean checkout of that head, then the live checks listed in
+`docs/doc-engines/PROGRESS.md`.
+
+## ▶ 2026-11-22: EXPENSIVE-MODE FOLLOW-UPS — LIVE (`cc2271d`, tag `deploy-20261122-121246`)
+
+Owner: "proceed with ur recommandation and deploy" (the owner list of the expensive-mode audit).
+- **Back lands where the page was left** (`src/components/ScrollMemory.tsx`, root layout): on a client-side Back
+  the browser restored the scroll while the shorter tool page was still on screen, so home came back ~440 px higher
+  (intermittent: 1 in 3 desktop runs live). Positions are kept per URL in sessionStorage (this tab, 40 entries) and
+  put back right after the page renders; new navigations untouched; storage blocked → browser default.
+- **No bounce on ordinary moves:** plan-filter pill, rail toggle/links, segmented and pricing buttons used
+  `cubic-bezier(.3,1.5|1.28,.5,1)`; now `--ease-emphasized`, same durations. Admin rolling digits keep theirs
+  (reel-specific, owner-approved).
+- **Phone top bar:** the hard 1 px line becomes a soft edge that fades in once content scrolls under it
+  (`shell.css`, scroll-driven animation; other browsers keep the line). Desktop bar is a floating card: unchanged.
+Not done from the list: optional Android vibration on job finish, footer links at 44 px (kept 24 px, pass-1 rule).
+Tests (own worktree): typecheck, lint, unit 1760 passed / 20 skipped, knip (2 older exports), build; e2e
+expensive-feel (incl. Back ×3 desktop + phone, curve scan, bar edge) + site-shell, overlay-back, theme,
+document-session pass; home-design and responsive.mobile failed under load then passed alone / on retry.
+**Live:** /api/health cc2271d; Back 8/8 exact (desktop 5, phone 3); phone bar transparent line at top, soft edge
+after scrolling; rail/pills `cubic-bezier(0.16, 1, 0.3, 1)`. Rollback image
+`pdf-nova-app:before-expensive-followups-20261122-121246`.
+
+**When the owner says proceed:** real phone check (touch press, page-edge bounce, drawer, bar edge).
+
+## ▶ 2026-11-22: "MAKE IT EXPENSIVE" PASS — LIVE (`d863258`, tag `deploy-20261122-103930`)
+
+Owner: "Yes, deploy", then "Resume deploy". Merged onto the live head (sidebar reel + admin in the site colours +
+docs, `591206f`) and deployed from a clean worktree (the main checkout had been switched to another session's
+`claude/bug-free-pass`, with an uncommitted `account.spec.ts` edit that is not part of this deploy). Checks on the
+deployed tree: typecheck 0, lint clean, unit 1759 passed / 20 skipped + `public-routes.test` timing out at its fixed
+30 s on a loaded PC (times out the same on the live code; 5/5 in 22 s when warm). deploy.sh: backups, upload, build
+EXIT=0, `/`, `/fr`, `/merge-pdf`, `/pricing`, `/tools`, sitemap 200. **Live check** (headless Chrome, analytics
+blocked): /api/health revision d863258; press 7-14 ms on all six targets; drawer, menus, finder, header search panel
+and tile popover still drawn 177-261 ms after Esc (were 1 frame), Esc closes, focus returns; merge row 0 px from the
+pointer; reduced motion: 0 loops. Rollback image `pdf-nova-app:before-expensive-mode-20261122-103930`.
+
+**When the owner says proceed:** the owner-list items below (redesign bounces, home Back offset, header edge), and
+a real phone check of touch press, page-edge bounce and drawer.
+
+### (history) 2026-11-21 (evening): the pass while it was local — branch `claude/expensive-mode-pass`
 
 Owner: `/premium-ui and expensive-mode-reference` (the skill's expensive mode: how the site responds and moves, no
 restyle). 20 checks on home, /tools, /compress-pdf, /merge-pdf, /edit-pdf, /pricing, 1440 + 375, light + dark,
@@ -52,8 +124,7 @@ job finishes (A5); footer/inline links stay at 24 px (A3).
 **Pending:** real phone (touch press timing, edge bounce, drawer, hit areas); Safari/Firefox (overlays close without
 animation by design); workspace sidebar collapse still animates padding (B8).
 
-**When the owner says proceed:** show him the result (or deploy on his OK: merge `claude/expensive-mode-pass` into
-`claude/inspiring-galileo-9g9wm8` after merging its newest head, `bash scripts/deploy.sh expensive-mode`), then the owner-list items he picks.
+(Deployed 2026-11-22, see the entry above.)
 
 ## ▶ 2026-11-21 (night): ADMIN IN THE WEBSITE'S COLOURS — LIVE (`84871cb`, tag `deploy-20261121-215758`)
 
@@ -65,7 +136,9 @@ vermilion glow and edge bar, summary card on the home page's red stage, white st
 `docs/ui-premium/admin-site/` (1440 light/dark, 390, Arabic, tooltip, /tools for comparison).
 Tests: typecheck, lint, build pass; e2e admin/admin-audit/admin-row-actions 5/5 (one timed out with 2 workers,
 passed alone in 27 s). Live: /api/health revision 84871cb; /admin sends signed-out visitors to sign-in.
-**Not checked live:** the signed-in admin (owner's login + 2FA). Rollback image
+**Signed-in admin checked live** (owner: "proceed", his Chrome session): title "Admin | PDF NOVA", site canvas,
+graphite rail 18 links with glow + edge bar, red stage summary card, white stage button, 18 cards at 22 px, no old
+lavender rule in any stylesheet, no console error, no horizontal overflow; screenshot looked right. Rollback image
 `pdf-nova-app:before-admin-site-colours-20261121-215758`.
 **Merge note:** `claude/expensive-mode-pass` must merge the live branch (now `84871cb`) before its deploy.
 

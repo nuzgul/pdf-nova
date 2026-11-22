@@ -295,6 +295,8 @@ export interface EmbeddedFont {
   library?: boolean;
   /** CSS weight of the face, when known (library faces). */
   weight?: number;
+  /** A font installed on this device (device-fonts.ts), read locally for this session like an upload. */
+  device?: boolean;
 }
 
 export interface TextObject extends Base, Box {
@@ -352,12 +354,32 @@ export function textWeight(o: Pick<TextObject, 'weight' | 'bold'>): number {
   return o.weight ?? (o.bold ? 700 : 400);
 }
 
+/** One of the page's own image draws that an object stands for (page-images.ts PageImage.index). */
+interface PdfImageRef {
+  index: number;
+  /** Where the file draws it: its box before the turn, and the turn. A picture still there is not written again. */
+  frame: Box;
+  rotation: number;
+  /** Other pixels were put in its place: saved as that picture, where the old one was in the drawing order. */
+  replaced?: boolean;
+}
+
 export interface ImageObject extends Base, Box {
   type: 'image';
   bytes: Uint8Array;
   mime: 'image/png' | 'image/jpeg';
   /** Signatures are images too; the flag only changes labels in the UI. */
   role?: 'image' | 'signature';
+  /**
+   * The cover of the picture this one was taken from: an area of a scanned page (WhiteoutObject.area), or an image
+   * of the page (WhiteoutObject.pdfImage).
+   */
+  coverId?: string;
+  /**
+   * This object is an image of the page itself, taken off it: `bytes` only show it in the editor. Saving draws the
+   * page's own image again at the object's box (page-images.ts changeImages), without re-compressing it.
+   */
+  pdfImage?: PdfImageRef;
 }
 
 export interface ShapeObject extends Base, Box {
@@ -393,6 +415,16 @@ export interface WhiteoutObject extends Base, Box {
   color: string;
   /** The cover of a scanned line: its ink is cleared to the paper around it instead of a flat colour. */
   scan?: ScanLook;
+  /**
+   * An area of a scanned page (a picture, a stamp, a block): all of it is cleared and its paper rebuilt from
+   * around it (scan-erase.ts), where the cover of a line clears only that line's ink.
+   */
+  area?: boolean;
+  /**
+   * Stands for an image of the page taken off it: nothing is drawn; saving removes that draw from the page content
+   * (or moves it, see ImageObject.pdfImage). Deleting this cover leaves the page's image where it was.
+   */
+  pdfImage?: { index: number };
 }
 
 interface HighlightObject extends Base, Box {

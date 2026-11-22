@@ -1,7 +1,7 @@
 'use client';
 
 import type { ScanRequest, ScanResponse } from './scan.worker';
-import type { DetectResult, PageSettings, Pixels, QuarterTurn } from './types';
+import type { DetectResult, PageSettings, Pixels, QualityIssue, QuarterTurn } from './types';
 
 /**
  * Main-thread side of the scanner: decodes photos (canvas, EXIF orientation applied), hands the pixels to
@@ -206,6 +206,8 @@ export interface AnalyzedPhoto {
   detection: DetectResult;
   /** The clockwise turn that makes the text upright, as far as the page tells (0 when it does not). */
   rotation: QuarterTurn;
+  /** What the photo itself has lost (glare, deep shadow, blur); boxes on the unturned flattened page. */
+  quality: QualityIssue[];
 }
 
 /**
@@ -230,6 +232,7 @@ export async function analyzePhoto(file: Blob, key: string, signal?: AbortSignal
       displayHeight: pixels.height,
       detection: reply.detection!,
       rotation: reply.rotation ?? 0,
+      quality: reply.quality ?? [],
     };
   } finally {
     free(decoded.canvas);
@@ -248,6 +251,8 @@ export interface RenderedScan {
   blob: Blob;
   width: number;
   height: number;
+  /** From `renderScan`: what the photo has lost, boxes on this (turned) page. */
+  quality?: QualityIssue[];
 }
 
 /**
@@ -276,7 +281,7 @@ export async function renderScan(
   if (signal?.aborted) throw new ScanError('CANCELLED');
   const pixels = reply.pixels!;
   const blob = await encode(pixels, output.type, output.quality);
-  return { blob, width: pixels.width, height: pixels.height };
+  return { blob, width: pixels.width, height: pixels.height, quality: reply.quality ?? [] };
 
   async function renderFresh(): Promise<Reply> {
     // A page rarely fills the photo: decode with headroom so the flattened page still has `maxSide` pixels.

@@ -6,6 +6,7 @@ import {
   type PageSettings,
   type Point,
   type Quad,
+  type QualityIssue,
   type QuarterTurn,
 } from '@/lib/scan/types';
 
@@ -34,6 +35,8 @@ export interface ScanPage {
   detection?: DetectResult;
   /** The turn the scanner chose from the direction of the text (what Re-scan automatically goes back to). */
   autoRotation?: QuarterTurn;
+  /** What the photo itself has lost inside the page as it is cropped now (glare, deep shadow, blur). */
+  quality?: QualityIssue[];
   settings?: PageSettings;
   /** The corners were confirmed or edited by the user. */
   reviewed: boolean;

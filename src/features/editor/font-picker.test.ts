@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EmbeddedFont, TextObject } from '@/lib/pdf/editor-model';
+import { styleKey } from '@/lib/pdf/local-edit';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import {
   buildGroups,
+  deviceFacePatch,
   documentFontChoice,
   documentPickPatch,
   fontTriggerLabel,
@@ -513,5 +515,70 @@ describe('documentPickPatch (a document font picked in the list)', () => {
   it('treats a font of another document entry as an ordinary pick', () => {
     const patch = documentPickPatch(exact(), pick(documentFont('Calibri Light', 'Calibri', 300), 'Hello'));
     expect(patch).toMatchObject({ fontStatus: undefined, weight: expect.any(Number) });
+  });
+});
+
+describe('fonts installed on this computer (device-fonts.ts)', () => {
+  const device = (name: string, weight = 400): EmbeddedFont => ({
+    ...upload(`d-${name}`, name, weight),
+    bytes: ARIMO,
+    device: true,
+  });
+  const glyphs = Object.fromEntries([...'Hel o'].map((ch, i) => [ch, [i + 1, 0.5] as const]));
+  /** Text lifted from an Arial subset, its stand-in the look-alike Arimo. */
+  const lifted = (text: string, over: Partial<TextObject> = {}) =>
+    normalizeObject(
+      textObject({
+        text,
+        sourceFont: 'ABCDEF+ArialMT',
+        embeddedFont: face('Arimo'),
+        fontStatus: 'matched',
+        pdfFont: { descriptorId: 'F1', resourceName: 'F1', objectRef: '5 0 R', path: [], glyphs },
+        ...over,
+      }),
+    ) as TextObject;
+
+  it('lists them apart from uploads, and names them as this computer’s', () => {
+    const groups = buildGroups(input({ uploads: [upload('u1', 'My Font'), device('Arial')] }));
+    expect(ids(groups)).toEqual(['device', 'uploaded', 'standard', 'library']);
+    expect(names(groups, 'device')).toEqual(['Arial']);
+    expect(names(groups, 'uploaded')).toEqual(['My Font']);
+    expect(groups[0].rows[0].note).toBe('Installed on this computer');
+    expect(
+      fontTriggerLabel({
+        fontStatus: 'matched',
+        fontLabel: 'Arial',
+        sourceFont: 'ABCDEF+ArialMT',
+        embeddedFont: device('Arial'),
+      }),
+    ).toBe('Arial (this computer)');
+  });
+
+  it('makes the installed face the stand-in of a lifted text, keeping its status', () => {
+    const arial = device('Arial');
+    const typed = lifted('Hellow');
+    expect(typed.fontLabel).toBe('Arimo');
+    const patch = deviceFacePatch(typed, [device('Arial Bold', 700), arial]);
+    expect(patch).toEqual({ embeddedFont: arial, fontStatus: 'matched', fontLabel: 'Arial' });
+    // Still EXACT while the PDF's own subset has every letter.
+    expect(deviceFacePatch(lifted('Hello'), [arial])).toMatchObject({
+      embeddedFont: arial,
+      fontStatus: 'exact',
+    });
+    // A text edited glyph by glyph (keyed to its style, the stand-in included) stays so with the new stand-in.
+    const local = lifted('Hellow');
+    local.source = { text: 'Hello', lines: [], fonts: [], style: styleKey(local), limit: 300 };
+    const rekeyed = { ...local, ...deviceFacePatch(local, [arial]) };
+    expect(rekeyed.source!.style).toBe(styleKey(rekeyed));
+    expect(rekeyed.source!.style).not.toBe(local.source.style);
+  });
+
+  it('changes nothing for a font the user picked, another family, or the face already in use', () => {
+    const arial = device('Arial');
+    expect(deviceFacePatch(lifted('Hellow', { fontStatus: undefined }), [arial])).toEqual({});
+    expect(deviceFacePatch(lifted('Hellow'), [device('Calibri')])).toEqual({});
+    expect(deviceFacePatch(lifted('Hellow', { embeddedFont: arial }), [arial])).toEqual({});
+    // An upload of the same family is the user's own pick, not this computer's font.
+    expect(deviceFacePatch(lifted('Hellow'), [upload('u1', 'Arial')])).toEqual({});
   });
 });
