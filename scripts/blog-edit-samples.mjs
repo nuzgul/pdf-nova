@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb } from 'pdf-lib';
+import sharp from 'sharp';
 
 const font = (dir, file) => readFileSync(`public/fonts/library/${dir}/${file}.woff`);
 const FACES = {
@@ -746,7 +747,44 @@ async function menu(lang, step = 0) {
   return { ...(await s.done(m.file)), edit: m.edit[step] };
 }
 
+// ─── Product page with a picture (picture guide): a drawn JPEG next to some text ────────────────────────────────
+
+const PICTURE_TEXT = {
+  title: 'Harbour Bakery: autumn leaflet',
+  paras: [
+    'Our autumn menu starts on the first of October. Soups, tarts and warm puddings are baked every morning.',
+    'The bakery is open from seven in the morning until six in the evening, from Tuesday to Saturday.',
+    'Orders for large groups are welcome. Please tell us about any allergies before you order.',
+  ],
+};
+
+/** A flat landscape (sky, sun, two hills) as a JPEG, made here: no real photo. */
+function landscape() {
+  return sharp(
+    Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc1e3"/><stop offset="1" stop-color="#e8f1f5"/></linearGradient></defs>
+      <rect width="720" height="480" fill="url(#g)"/><circle cx="540" cy="130" r="58" fill="#f6d365"/>
+      <ellipse cx="190" cy="470" rx="330" ry="170" fill="#5c9a6b"/><ellipse cx="560" cy="500" rx="300" ry="150" fill="#3f7d57"/></svg>`),
+  )
+    .jpeg({ quality: 88 })
+    .toBuffer();
+}
+
+/** One page: a heading, text, and a picture on the left; `spot` is the centre of the picture. */
+async function picture() {
+  const s = await sheet('Autumn leaflet', ['lora', 'loraBold']);
+  s.text(PICTURE_TEXT.title, 60, 760, 22, 'loraBold', ACCENT);
+  s.page.drawImage(await s.page.doc.embedJpg(await landscape()), { x: 60, y: 545, width: 220, height: 146 });
+  let y = 690;
+  for (const p of PICTURE_TEXT.paras.slice(0, 2)) y = s.para(p, 330, y, 11, 'lora', 205) - 10;
+  y = 500;
+  y = s.para(PICTURE_TEXT.paras[2], 60, y, 11, 'lora', 475) - 10;
+  const sample = await s.done('Autumn leaflet.pdf');
+  return { ...sample, spot: () => ({ x: 170, y: H - 618, w: 220, h: 146 }) };
+}
+
 export const EDIT_SAMPLES = {
+  picture,
   contract,
   invoice: (lang) => invoice(lang, 0),
   quote: (lang) => invoice(lang, 1),

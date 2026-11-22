@@ -13,6 +13,7 @@ export const BLOG_ARTICLES: Record<string, { topic: BlogTopic; tool?: string }> 
   'edit-pdf-cv-resume': { topic: 'edit', tool: 'edit-pdf' },
   'keep-original-font-when-editing-pdf': { topic: 'edit', tool: 'edit-pdf' },
   'edit-pdf-vs-whiteout': { topic: 'edit', tool: 'edit-pdf' },
+  'move-replace-remove-picture-in-pdf': { topic: 'edit', tool: 'pdf-editor' },
   'fill-pdf-form-online': { topic: 'edit', tool: 'fill-pdf-form' },
   'create-fillable-pdf-form': { topic: 'edit', tool: 'pdf-form-builder' },
   'annotate-highlight-pdf': { topic: 'edit', tool: 'annotate-pdf' },
