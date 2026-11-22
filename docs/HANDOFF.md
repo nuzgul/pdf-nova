@@ -13,7 +13,14 @@ focus, typecheck + lint pass. Not run: e2e (markup change only; link names uncha
 the header commit alone on top of `3217e68` (cherry-picked; `claude/bug-free-pass` still holds `a21374f`, `999588b`,
 `50bf8e1` from other sessions, not live). Live check: health `96ca692`, `.site-nav-line` / `.site-search` in the served HTML + CSS. hanoon-labs got the full version (glass pill + site search), see its HANDOFF.
 
-## ▶ 2026-11-22: BUG-FREE PASS — LIVE (`a9598e2`, tag `deploy-20261122-152200`), rollback image `pdf-nova-app:before-bug-free-pass-20261122-152200`
+## ▶ 2026-11-22: BUG-FREE PASS — LIVE (`f3cd573`, tag `deploy-20261122-184255`; first part `a9598e2`), rollback image `pdf-nova-app:before-bug-free-pass-2-20261122-184255`
+
+**Round 2 (owner: "fix everything"):** every open item fixed and live: guests get 204 from the preferences
+PATCH, language-neutral tool JSON-LD, the finder keeps its place when the unsaved-work prompt is cancelled, Word
+export keeps mixed portrait/landscape pages, no scan-patch work per drag frame, drafts store picture/font bytes
+once (and saved work stays saved after a reload), Playwright waits 10 s, and Apache shows
+`deploy/updating/index.html` during deploy restarts (watched: about 4 s, then 200). Live browser run: 16/16.
+Details: `docs/bug-free-pass/FINDINGS.md` "Round 2".
 
 Owner (`/be-ambitious`): "review the app code and analyse its functions and tell me what should be fixed and
 optimised, plus I want this app bug free". Ledger (every finding, severity, commit): `docs/bug-free-pass/FINDINGS.md`.

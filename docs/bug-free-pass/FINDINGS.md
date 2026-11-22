@@ -48,10 +48,10 @@ Severity: C critical, H high, M medium, L low. Status: DONE (commit), WIP (agent
 | SEC-4                              | L   | Last Super Admin could self-delete                                                                                                                                                                                                                 | DONE `714593f`       |
 | PG-1..5                            | M/L | Drawer stays open on same-page link, search index dead after a network blip, no localized error page, language menu focus, "Legal" label                                                                                                           | DONE `2409428`       |
 | Tests                              | —   | account.spec 2FA flake, analytics.spec duplicate row, i18n timeout, scan timing bound                                                                                                                                                              | DONE `714593f`       |
-| CV-9                               | L   | DOCX page size from first page only                                                                                                                                                                                                                | SKIP (design change) |
-| ED-11, ED-14                       | L   | Scan patch per drag frame, draft clones image bytes                                                                                                                                                                                                | OPEN (perf, later)   |
-| Guest 401 on language/theme change | L   | browser cannot tell a signed-in visitor (httpOnly cookie)                                                                                                                                                                                          | OPEN (noise only)    |
-| PG-6..8                            | L   | JSON-LD English string, finder history entry, footer year                                                                                                                                                                                          | OPEN (cosmetic)      |
+| CV-9                               | L   | DOCX page size from first page only                                                                                                                                                                                                                | DONE `999588b` |
+| ED-11, ED-14                       | L   | Scan patch per drag frame, draft clones image bytes                                                                                                                                                                                                | DONE `50bf8e1`, `821c08d` |
+| Guest 401 on language/theme change | L   | browser cannot tell a signed-in visitor (httpOnly cookie)                                                                                                                                                                                          | DONE `a21374f` (guests get 204) |
+| PG-6..8                            | L   | JSON-LD English string, finder history entry, footer year                                                                                                                                                                                          | DONE `a21374f` (PG-6, PG-7); PG-8 not a defect (ISR year lags at most 5 min at New Year) |
 
 ## Found by the e2e run and fixed
 
@@ -67,3 +67,15 @@ Severity: C critical, H high, M medium, L low. Status: DONE (commit), WIP (agent
   (account, admin-audit) can still time out at sign-in/2FA steps on a busy machine; they pass alone.
 - Not verified: real phones, Safari/Firefox, Office rendering of right-to-left DOCX, Gotenberg/CloudConvert output
   (providers not available here), deploy-window 5xx (server change, owner).
+
+
+## Round 2 (owner: "fix everything", 2026-11-22) — LIVE `f3cd573` (deploy-20261122-184255)
+
+- Deploy restarts: Apache now serves `deploy/updating/index.html` for its own 502/503 (vhost backup
+  `/root/pdf-nova.com-le-ssl.conf.bak-updating-20261122-171706`). Watched during this deploy: the restart lasted
+  about 4 s (19:50:28 to 19:50:32) and showed the updating page, then 200. The app's own error responses are untouched.
+- Found while testing ED-14 and fixed: after a reload, saved work showed as unsaved (separate copies of shared
+  objects) — `821c08d`.
+- Checks: typecheck, lint, i18n, knip (2 older exports), build; unit 1949 passed / 0 failed; e2e of the touched
+  areas pass (load timeouts pass alone). Live browser run against https://pdf-nova.com: 16/16 (redact, split,
+  extract, merge, PDF to Word, searchable PDF, editor fixes).
