@@ -1172,15 +1172,15 @@ const tools: ToolDictionary['tools'] = {
         'Scanner di documenti gratuito. Carica una foto o usa la fotocamera: la pagina viene raddrizzata, ripulita dalle ombre e salvata in PDF. Nulla viene caricato.',
       // Scan Photos to PDF — Online Document Scanner
       h1: 'Scansiona le foto in PDF: scanner di documenti online',
-      // Upload a photo of a document or take one with your camera. PDF NOVA finds the page, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.
+      // Upload a photo of a document or take one with your camera. PDF NOVA finds the page, even on a dark desk or patterned cloth, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.
       intro:
-        'Carica la foto di un documento o scattala con la fotocamera. PDF NOVA trova la pagina, elimina lo sfondo intorno, corregge la prospettiva, uniforma ombre e luce giallastra e salva un PDF pulito, nel browser e senza installare alcuna app.',
+        'Carica la foto di un documento o scattala con la fotocamera. PDF NOVA trova la pagina, anche su una scrivania scura o su un tessuto a motivi, elimina ciò che la circonda, corregge la prospettiva, attenua ombre e luce gialla e salva un PDF pulito, nel browser e senza installare app.',
     },
     howTo: [
       // Upload one or more photos of your pages, or take them with your camera.
       'Carica una o più foto delle pagine, oppure scattale con la fotocamera.',
-      // Check the automatic crop — drag a corner if needed — and pick a filter.
-      'Controlla il ritaglio automatico, trascinando un angolo se serve, e scegli un filtro.',
+      // Check the automatic crop — drag a corner if needed, especially when the tool asks you to — read any note about the photo, and pick a filter.
+      'Controlla il ritaglio automatico (trascina un angolo se serve, soprattutto quando lo strumento te lo chiede), leggi l’eventuale avviso sulla foto e scegli un filtro.',
       // Download one PDF with all pages, searchable if you turn on text recognition.
       'Scarica un unico PDF con tutte le pagine, ricercabile se attivi il riconoscimento del testo.',
     ],
@@ -1202,6 +1202,12 @@ const tools: ToolDictionary['tools'] = {
         title: 'Scansioni pulite e leggibili',
         // Shadows, uneven light and yellow tint are evened out. Filters for colour, grayscale, black and white and receipts keep signatures and stamps.
         body: 'Ombre, luce non uniforme e dominante gialla vengono uniformate. I filtri colore, scala di grigi, bianco e nero e scontrino mantengono firme e timbri.',
+      },
+      {
+        // Tells you when a photo falls short
+        title: 'Ti avvisa quando una foto non basta',
+        // If a reflection, a black shadow or blur has made part of the page unreadable in the photo, the scanner says so instead of inventing the text, and asks you to check the corners when it is not sure of the page outline.
+        body: 'Se un riflesso, un’ombra nera o la sfocatura hanno reso illeggibile una parte della pagina nella foto, lo scanner te lo dice invece di inventare il testo, e ti chiede di controllare gli angoli quando non è sicuro del contorno della pagina.',
       },
       {
         // No sign-up, no watermark
@@ -1238,8 +1244,26 @@ const tools: ToolDictionary['tools'] = {
       {
         // Can it remove every shadow?
         q: 'Può eliminare tutte le ombre?',
-        // Moderate shadows, uneven lighting and colour casts are corrected. Very dark shadows, lamp glare and blur lose information in the photo itself and cannot be fully restored: retake the photo in even light for the best result.
-        a: 'Ombre moderate, illuminazione non uniforme e dominanti di colore vengono corrette. Ombre molto scure, riflessi di lampada e sfocatura fanno perdere informazioni nella foto stessa e non si possono ripristinare del tutto: per il miglior risultato rifai la foto con luce uniforme.',
+        // Soft and deep shadows, uneven lighting and colour casts are evened out. A reflection that burnt out part of the page, a black shadow or an out-of-focus photo can lose text in the photo itself: the scanner tells you instead of inventing it, so retake the photo in even light.
+        a: 'Le ombre leggere e profonde, l’illuminazione irregolare e le dominanti di colore vengono uniformate. Un riflesso che ha bruciato una parte della pagina, un’ombra nera o una foto sfocata possono far perdere del testo nella foto stessa: lo scanner te lo segnala invece di inventarlo, quindi rifai la foto con luce uniforme.',
+      },
+      {
+        // Does it work on a dark desk, patterned cloth or a folded sheet?
+        q: 'Funziona su una scrivania scura, un tessuto a motivi o un foglio piegato?',
+        // Yes. The page is found on dark desks and on patterned cloth, and a folded sheet works. A curled page is flattened with straight edges.
+        a: 'Sì. La pagina viene trovata su scrivanie scure e tessuti a motivi, e un foglio piegato funziona. Una pagina ondulata viene appiattita con i bordi dritti.',
+      },
+      {
+        // What if my photo has glare?
+        q: 'E se la mia foto ha dei riflessi?',
+        // If a reflection burnt out part of the page, the scanner tells you that the photo itself has lost that text, instead of inventing it. Retake the photo from a slightly different angle or in even light.
+        a: 'Se un riflesso ha bruciato una parte della pagina, lo scanner ti dice che la foto stessa ha perso quel testo, invece di inventarlo. Rifai la foto da un’angolazione leggermente diversa o con luce uniforme.',
+      },
+      {
+        // Why did my cream paper turn white?
+        q: 'Perché la mia carta color crema è diventata bianca?',
+        // In Auto, cream or tinted paper turns white. Choose Enhanced colour to keep the paper colour.
+        a: 'In Automatico, la carta color crema o tinta diventa bianca. Scegli «Colore migliorato» per mantenere il colore della carta.',
       },
       {
         // Can I make the PDF searchable?

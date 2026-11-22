@@ -1171,15 +1171,15 @@ const tools: ToolDictionary['tools'] = {
         'ماسح مستندات مجاني عبر الإنترنت. ارفع صورة أو استخدم كاميرتك: تُكتشف الصفحة وتُسوّى وتُزال ظلالها وتُحفظ بصيغة PDF. لا يُرفع أي شيء.',
       // Scan Photos to PDF — Online Document Scanner
       h1: 'مسح الصور ضوئيًا إلى PDF — ماسح مستندات عبر الإنترنت',
-      // Upload a photo of a document or take one with your camera. PDF NOVA finds the page, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.
+      // Upload a photo of a document or take one with your camera. PDF NOVA finds the page, even on a dark desk or patterned cloth, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.
       intro:
-        'ارفع صورة لمستند أو التقطها بكاميرتك. يعثر PDF NOVA على الصفحة ويقتصّ ما حولها من سطح المكتب ويصحّح المنظور ويوازن الظلال والإضاءة الصفراء، ثم يحفظ ملف PDF نظيفًا — في متصفحك ودون تثبيت أي تطبيق.',
+        'ارفع صورة لمستند أو التقطها بالكاميرا. يعثر PDF NOVA على الصفحة، حتى على مكتب داكن أو قماش مزخرف، ويزيل ما حولها ويصحّح المنظور ويخفف الظلال والإضاءة الصفراء ويحفظ ملف PDF نظيفًا، في متصفحك ودون تثبيت أي تطبيق.',
     },
     howTo: [
       // Upload one or more photos of your pages, or take them with your camera.
       'ارفع صورة أو أكثر لصفحاتك، أو التقطها بكاميرتك.',
-      // Check the automatic crop — drag a corner if needed — and pick a filter.
-      'تحقق من الاقتصاص التلقائي — واسحب زاوية عند الحاجة — ثم اختر مرشحًا.',
+      // Check the automatic crop — drag a corner if needed, especially when the tool asks you to — read any note about the photo, and pick a filter.
+      'راجع القص التلقائي (اسحب زاوية عند الحاجة، خصوصًا حين تطلب الأداة ذلك)، واقرأ أي ملاحظة عن الصورة، ثم اختر مرشحًا.',
       // Download one PDF with all pages, searchable if you turn on text recognition.
       'نزّل ملف PDF واحدًا يضم كل الصفحات، ويكون قابلًا للبحث إذا فعّلت التعرّف على النص.',
     ],
@@ -1201,6 +1201,12 @@ const tools: ToolDictionary['tools'] = {
         title: 'مسح نظيف وواضح',
         // Shadows, uneven light and yellow tint are evened out. Filters for colour, grayscale, black and white and receipts keep signatures and stamps.
         body: 'تُوازَن الظلال والإضاءة غير المتساوية والصبغة الصفراء. وتحافظ مرشحات الألوان والتدرج الرمادي والأبيض والأسود والإيصالات على التوقيعات والأختام.',
+      },
+      {
+        // Tells you when a photo falls short
+        title: 'يخبرك عندما لا تكفي الصورة',
+        // If a reflection, a black shadow or blur has made part of the page unreadable in the photo, the scanner says so instead of inventing the text, and asks you to check the corners when it is not sure of the page outline.
+        body: 'إذا جعل انعكاس أو ظل أسود أو ضبابية جزءًا من الصفحة غير مقروء في الصورة، يخبرك الماسح بذلك بدل اختلاق النص، ويطلب منك مراجعة الزوايا حين لا يكون متأكدًا من حدود الصفحة.',
       },
       {
         // No sign-up, no watermark
@@ -1237,8 +1243,26 @@ const tools: ToolDictionary['tools'] = {
       {
         // Can it remove every shadow?
         q: 'هل يمكنها إزالة كل الظلال؟',
-        // Moderate shadows, uneven lighting and colour casts are corrected. Very dark shadows, lamp glare and blur lose information in the photo itself and cannot be fully restored: retake the photo in even light for the best result.
-        a: 'تُصحَّح الظلال المتوسطة والإضاءة غير المتساوية وانحرافات الألوان. أما الظلال الداكنة جدًا ووهج المصابيح والضبابية فتفقد معلومات في الصورة نفسها ولا يمكن استعادتها بالكامل: أعد التقاط الصورة في إضاءة متساوية للحصول على أفضل نتيجة.',
+        // Soft and deep shadows, uneven lighting and colour casts are evened out. A reflection that burnt out part of the page, a black shadow or an out-of-focus photo can lose text in the photo itself: the scanner tells you instead of inventing it, so retake the photo in even light.
+        a: 'تُوازَن الظلال الخفيفة والعميقة والإضاءة غير المتساوية وانحرافات اللون. أما الانعكاس الذي أحرق جزءًا من الصفحة أو الظل الأسود أو الصورة غير الواضحة فقد يفقد النص في الصورة نفسها: يخبرك الماسح بذلك بدل اختلاقه، فأعد التقاط الصورة في إضاءة متساوية.',
+      },
+      {
+        // Does it work on a dark desk, patterned cloth or a folded sheet?
+        q: 'هل يعمل على مكتب داكن أو قماش مزخرف أو ورقة مطوية؟',
+        // Yes. The page is found on dark desks and on patterned cloth, and a folded sheet works. A curled page is flattened with straight edges.
+        a: 'نعم. يُعثر على الصفحة على المكاتب الداكنة والأقمشة المزخرفة، وتعمل الورقة المطوية. تُسطَّح الصفحة المتموجة بحواف مستقيمة.',
+      },
+      {
+        // What if my photo has glare?
+        q: 'ماذا لو كان في صورتي انعكاس للضوء؟',
+        // If a reflection burnt out part of the page, the scanner tells you that the photo itself has lost that text, instead of inventing it. Retake the photo from a slightly different angle or in even light.
+        a: 'إذا أحرق انعكاس جزءًا من الصفحة، يخبرك الماسح أن الصورة نفسها فقدت ذلك النص بدل اختلاقه. أعد التقاط الصورة من زاوية مختلفة قليلًا أو في إضاءة متساوية.',
+      },
+      {
+        // Why did my cream paper turn white?
+        q: 'لماذا تحوّل ورقي بلون الكريم إلى الأبيض؟',
+        // In Auto, cream or tinted paper turns white. Choose Enhanced colour to keep the paper colour.
+        a: 'في وضع «تلقائي» يتحول الورق الكريمي أو الملوّن إلى الأبيض. اختر «ألوان محسّنة» للاحتفاظ بلون الورق.',
       },
       {
         // Can I make the PDF searchable?

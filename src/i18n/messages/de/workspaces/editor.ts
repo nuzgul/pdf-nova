@@ -251,6 +251,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
         'Klicken Sie auf vorhandenen Text, um seinen Absatz zu bearbeiten. Beim Speichern wird das Original möglichst aus der Datei entfernt, sonst abgedeckt; Schriften, die dem PDF fehlen, werden durch die ähnlichste verfügbare ersetzt.',
       // Choose a tool for its defaults, or select an object to edit it.
       chooseTool: 'Wählen Sie ein Werkzeug für seine Standardwerte oder ein Objekt zum Bearbeiten.',
+      // Click a picture on the page to move, replace or remove it. On a scanned page, Whiteout clears an area and rebuilds the paper under it.
+      pictureTip:
+        'Klicken Sie auf ein Bild der Seite, um es zu verschieben, zu ersetzen oder zu entfernen. Auf einer gescannten Seite leert „Weiß abdecken“ einen Bereich und baut das Papier neu auf.',
       // {changes} on {pages}. Shortcuts: Del delete · Ctrl+Z undo · Ctrl+D duplicate · arrows nudge · Enter edit text.
       summary:
         '{changes} auf {pages}. Tastenkürzel: Entf löschen · Strg+Z rückgängig · Strg+D duplizieren · Pfeiltasten verschieben · Eingabe Text bearbeiten.',

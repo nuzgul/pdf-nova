@@ -83,6 +83,28 @@ output folder when a run starts, the config with it: the first live run failed f
 outside the tree, import `@playwright/test` by a `file:///…/node_modules/@playwright/test/index.mjs` URL and give
 it its own `outputDir`.
 
+**Follow-up the same day (owner: "do whatever u recommand", then "proceed and forget the phone test"), LIVE
+`3217e68`, tag `deploy-20261122-175028`** (rollback image `pdf-nova-app:before-doc-engines-texts-20261122-175028`):
+
+- The Edit PDF Text, PDF Editor and Scan to PDF pages now say what the round added, in six languages (description or
+  intro, one step, one benefit, three FAQs each, with the limits; registry `edit.ts`, `convert.ts`, messages
+  `tools/edit.ts`, `tools/convert.ts`). One old FAQ of the scan page ("very dark shadows cannot be handled") was
+  corrected. A hint in the editor's empty panel says pictures can be clicked and what Whiteout does on a scan
+  (`inspector.empty.pictureTip`, `data-picture-tip`).
+- Checks: typecheck, lint, i18n:check, registry / i18n / SEO unit tests 61 passed, build, desktop e2e 54 passed and
+  3 `home-design` tests that failed with two workers and pass alone; phone e2e not run (owner). Live: the new FAQ
+  texts are served on `/edit-pdf`, `/pdf-editor`, `/scan-to-pdf`, `/fr/edit-pdf`, `/ar/scan-to-pdf`; 8 e2e passed
+  against the live site (hint, page pictures, scan areas, lost-text notice).
+- **Firefox and Safari: NOT verified, blocked on this PC.** Playwright's Firefox 155 build cannot be started here
+  (`browserType.launch: spawn UNKNOWN`: the system refuses to run it, security settings were not touched);
+  Playwright's WebKit 26.6 Windows build starts but hangs or crashes on every tool page once a file is chosen
+  (`/pdf-editor` freezes, `/scan-to-pdf` "Page crashed", `/merge-pdf` stays on "Loading…" with no console
+  error; it has no `OffscreenCanvas`), so it says nothing about real Safari. Ways to get an answer: the owner opens
+  a tool in real Firefox and in Safari on an iPhone or a Mac; or a manual CI job on Linux runners (Firefox and
+  WebKit builds work there) — not added, it changes the CI and uses its minutes: owner's word first.
+- Not done: a blog guide about the new picture tools (needs screenshots and `articles.mjs` over ssh with the
+  owner's OK).
+
 **When the owner says proceed:** nothing of this round is left to do. Ideas for a next round, none started, are at
 the end of `docs/doc-engines/PROGRESS.md` (kerned pairs and ligatures for words typed again, Arabic digits in the
 Latin look-alike, a mesh flattening for curled pages, a real Arabic scan and real camera photos, Firefox / Safari).

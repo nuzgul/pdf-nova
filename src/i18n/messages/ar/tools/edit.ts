@@ -15,20 +15,22 @@ const tools: ToolDictionary['tools'] = {
     seo: {
       // Free Online PDF Editor — Edit PDF, Add Text & Sign
       title: 'محرر PDF عبر الإنترنت — تعليقات ونصوص وتوقيع',
-      // Edit PDF files online for free: change existing text, add text, images, shapes, highlights, comments and signatures. Runs in your browser — nothing to install.
+      // Edit PDF files online for free: change text, move or replace images, clean up scans, add shapes and signatures. Runs in your browser, nothing to install.
       description:
-        'محرر PDF كامل في متصفحك: أضف نصوصًا وصورًا وأشكالًا وتمييزًا وتعليقات وروابط وتوقيعات. مصغّرات للصفحات وتكبير وتراجع — دون تثبيت أي برنامج.',
+        'حرّر ملفات PDF مجانًا عبر الإنترنت: غيّر النص، وانقل الصور أو استبدلها، ونظّف المسح الضوئي، وأضف الأشكال والتواقيع. في المتصفح ودون تثبيت.',
       // Online PDF Editor
       h1: 'محرر PDF عبر الإنترنت',
-      // Open any PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, then download the edited PDF — all on your device.
+      // Open a PDF in a desktop-class editing workspace. Add text boxes, images, shapes, highlights, comments, links and signatures, move and resize them, and move, replace or delete the pictures already on the page, even on scans. Then download the edited PDF — all on your device.
       intro:
-        'افتح أي ملف PDF في مساحة تحرير بمستوى برامج سطح المكتب. أضف مربعات نص وصورًا وأشكالًا وتمييزًا وتعليقات وروابط وتوقيعات، وحرّكها وغيّر أحجامها، ثم نزّل ملف PDF المحرَّر — كل ذلك على جهازك.',
+        'افتح ملف PDF في مساحة تحرير بمستوى برامج سطح المكتب. أضف مربعات النص والصور والأشكال والتظليلات والتعليقات والروابط والتواقيع، وانقلها وغيّر حجمها، وانقل الصور الموجودة أصلًا في الصفحة أو استبدلها أو احذفها، حتى في المستندات الممسوحة ضوئيًا. ثم نزّل ملف PDF المعدَّل، كل ذلك على جهازك.',
     },
     howTo: [
       // Open a PDF in the editor.
       'افتح ملف PDF في المحرر.',
       // Choose a tool from the toolbar — text, highlight, draw, shape, image or signature — and click on the page.
       'اختر أداة من شريط الأدوات — نص أو تمييز أو رسم أو شكل أو صورة أو توقيع — ثم انقر على الصفحة.',
+      // To change a picture already in the PDF, click it with Select & Move, then move, resize, replace or delete it. On a scanned page, the click takes the picture off the page first.
+      'لتغيير صورة موجودة أصلًا في ملف PDF، انقر عليها بأداة «تحديد ونقل» ثم انقلها أو غيّر حجمها أو استبدلها أو احذفها. في الصفحة الممسوحة ضوئيًا، تفصل النقرة الصورة عن الصفحة أولًا.',
       // Export the edited PDF when you are done.
       'صدّر ملف PDF المحرَّر عند الانتهاء.',
     ],
@@ -38,6 +40,12 @@ const tools: ToolDictionary['tools'] = {
         title: 'كل شيء في مكان واحد',
         // Text, images, shapes, highlights, comments, links, whiteout and signatures share one workspace with undo/redo.
         body: 'النصوص والصور والأشكال والتمييز والتعليقات والروابط والتغطية بالأبيض والتوقيعات في مساحة عمل واحدة مع التراجع والإعادة.',
+      },
+      {
+        // Works on scans and pictures
+        title: 'يعمل مع المسح الضوئي والصور',
+        // Click a picture already in the PDF to move, resize, replace or delete it. On a scanned page, Whiteout rebuilds the paper from the paper around the area instead of leaving a white box, and ruled lines that cross it are kept.
+        body: 'انقر على صورة موجودة أصلًا في ملف PDF لنقلها أو تغيير حجمها أو استبدالها أو حذفها. في الصفحة الممسوحة ضوئيًا، تعيد أداة «تغطية بيضاء» بناء الورق من الورق المحيط بالمنطقة بدل ترك مربع أبيض، وتبقى الخطوط المسطّرة التي تعبر المنطقة.',
       },
       {
         // Files stay on your device
@@ -66,6 +74,24 @@ const tools: ToolDictionary['tools'] = {
         a: 'نعم. انقر على نص لتحرير فقرته بالكامل. يستخدم نصك الجديد خط ملف PDF نفسه إذا كان يتضمن كل الأحرف، وإلا فخطًا مطابقًا أو أقرب خط متاح (ويذكر المحرر أيهما). عند الحفظ يُزال النص الأصلي من الصفحة؛ وحيثما لا يكون ذلك آمنًا (مثل النص داخل عنصر صفحة مشترك) يُغطَّى بدلًا من ذلك ويبقى في الملف تحته، ويخبرك المحرر بذلك.',
       },
       {
+        // Can I move or replace an image in a PDF?
+        q: 'هل يمكنني نقل صورة في ملف PDF أو استبدالها؟',
+        // Yes. With Select & Move, click one of the page’s own images, then move, resize, replace or delete it. A moved image is saved as the same image, not compressed again. On a scanned page, clicking a photo, logo or stamp takes it off the page so you can do the same.
+        a: 'نعم. باستخدام «تحديد ونقل»، انقر على إحدى صور الصفحة ثم انقلها أو غيّر حجمها أو استبدلها أو احذفها. تُحفظ الصورة المنقولة كما هي نفسها دون ضغط جديد. في الصفحة الممسوحة ضوئيًا، تفصل النقرة على صورة فوتوغرافية أو شعار أو ختم العنصر عن الصفحة لتفعل الشيء نفسه.',
+      },
+      {
+        // Can I remove something from a scanned PDF?
+        q: 'هل يمكنني إزالة شيء من ملف PDF ممسوح ضوئيًا؟',
+        // Yes. Whiteout clears an area and rebuilds the paper from the paper around it, with no white box, and ruled lines that cross the area are kept. Changes on a scan are drawn over the scan and the original stays in the file underneath, so this is not a redaction: use Redact PDF to remove content for good. Text recognition can misread, so check what you change.
+        a: 'نعم. تمسح أداة «تغطية بيضاء» منطقة وتعيد بناء الورق من الورق المحيط بها دون مربع أبيض، وتبقى الخطوط المسطّرة التي تعبر المنطقة. تُرسم التغييرات على المسح الضوئي فوقه ويبقى الأصل في الملف تحته، لذا فهذا ليس تنقيحًا: استخدم «تنقيح ملف PDF» لإزالة المحتوى نهائيًا. قد يخطئ التعرف على النص، فراجع ما تغيّره.',
+      },
+      {
+        // What if the PDF’s font lacks a letter I type?
+        q: 'ماذا لو كان خط ملف PDF يفتقر إلى حرف أكتبه؟',
+        // A close look-alike font is used. In desktop Chrome and Edge you can let the editor use the same font from your computer instead: choose “Use this computer’s fonts” and allow the permission the browser asks for.
+        a: 'يُستخدم خط شبيه جدًا. في Chrome وEdge على سطح المكتب يمكنك جعل المحرر يستخدم الخط نفسه من جهازك بدلًا من ذلك: اختر «استخدام خطوط هذا الكمبيوتر» واسمح بالإذن الذي يطلبه المتصفح.',
+      },
+      {
         // Is PDF Editor free?
         q: 'هل محرر PDF مجاني؟',
         // Yes. PDF Editor is free to use without an account and does not add a watermark to your file.
@@ -83,20 +109,22 @@ const tools: ToolDictionary['tools'] = {
     seo: {
       // Edit PDF Text Online — Change Words & Fonts
       title: 'تحرير نص PDF عبر الإنترنت — غيّر الكلمات والخطوط',
-      // Fix typos and update dates, names and prices in a PDF. Edit a whole paragraph, move it, add new text and adjust font, size and colour. Runs in your browser.
+      // Fix typos and update dates, names and prices in a PDF, scans included. Edit a whole paragraph, move it, add text, adjust font and colour. Runs in your browser.
       description:
-        'صحّح الأخطاء وحدّث التواريخ والأسماء والأسعار في PDF. انقر على النص لتحرير فقرته كاملة، واسحبه لنقله، وأضف نصًا، واضبط الخط والحجم واللون. يعمل في متصفحك.',
+        'صحّح الأخطاء الإملائية وحدّث التواريخ والأسماء والأسعار في ملف PDF، بما في ذلك الممسوح ضوئيًا. حرّر فقرة كاملة وانقلها وأضف نصًا واضبط الخط واللون. في المتصفح.',
       // Edit PDF Text
       h1: 'تحرير نص ملف PDF',
-      // Correct a typo, update a price or change a name. Click any text to edit its whole paragraph, or drag it somewhere else — the editor keeps the original size, colour and line breaks and uses the closest available font.
+      // Correct a typo, update a price or change a name. Click any text to edit its whole paragraph, or drag it somewhere else — the editor keeps the original size, colour and line breaks and uses the closest available font. Scanned pages work too: the editor reads them on your device.
       intro:
-        'صحّح خطأً مطبعيًا أو حدّث سعرًا أو غيّر اسمًا. انقر على أي نص لتحرير فقرته بالكامل، أو اسحبه إلى مكان آخر — يحتفظ المحرر بالحجم واللون وفواصل الأسطر الأصلية ويستخدم أقرب خط متاح.',
+        'صحّح خطأً إملائيًا أو حدّث سعرًا أو غيّر اسمًا. انقر على أي نص لتحرير فقرته كاملة، أو اسحبه إلى مكان آخر: يحتفظ المحرر بالحجم واللون وفواصل الأسطر الأصلية ويستخدم أقرب خط متاح. الصفحات الممسوحة ضوئيًا مدعومة أيضًا: يقرؤها المحرر على جهازك.',
     },
     howTo: [
       // Open the PDF you need to change.
       'افتح ملف PDF الذي تريد تغييره.',
       // With Edit Text selected, click text to edit its paragraph, or drag it to move it; adjust font, size and colour in the Inspector.
       'مع تحديد «تحرير النص»، انقر على نص لتحرير فقرته، أو اسحبه لنقله؛ واضبط الخط والحجم واللون في لوحة الخصائص.',
+      // On a scan, click a line of text to change it, or click a picture to take it off the page and move, replace or delete it.
+      'في المسح الضوئي، انقر على سطر نصي لتغييره، أو على صورة لفصلها عن الصفحة ونقلها أو استبدالها أو حذفها.',
       // Save and download the updated PDF.
       'احفظ ملف PDF المحدَّث ونزّله.',
     ],
@@ -106,6 +134,12 @@ const tools: ToolDictionary['tools'] = {
         title: 'تحرير فقرات كاملة',
         // Paragraphs are detected on the page; click one to edit it in place with its size, colour and line breaks, or drag it to move it.
         body: 'يكتشف المحرر الفقرات في الصفحة؛ انقر على إحداها لتحريرها في موضعها بحجمها ولونها وفواصل أسطرها، أو اسحبها لنقلها.',
+      },
+      {
+        // Works on scanned pages too
+        title: 'يعمل مع الصفحات الممسوحة ضوئيًا أيضًا',
+        // On a scan, click a line to change it, click a picture to move or replace it, or use Whiteout to clear an area: the paper is rebuilt from the paper around it, so there is no white box.
+        body: 'في المسح الضوئي، انقر على سطر لتغييره، أو على صورة لنقلها أو استبدالها، أو استخدم «تغطية بيضاء» لمسح منطقة: يُعاد بناء الورق من الورق المحيط بها، فلا يظهر مربع أبيض.',
       },
       {
         // Files stay on your device
@@ -132,6 +166,24 @@ const tools: ToolDictionary['tools'] = {
         q: 'هل يُزال النص القديم؟',
         // Usually yes: when you save, the original text of a paragraph you replaced is removed from the page content, so it can no longer be selected, searched or extracted. Text the editor cannot rewrite safely (inside a shared page object, text that also clips the page, or fonts it cannot read) is covered in the page colour instead and stays in the file underneath — the editor says “Covered, original kept underneath” before you save. Use Redact PDF when content must be removed permanently from images too.
         a: 'عادةً نعم: عند الحفظ يُزال النص الأصلي للفقرة التي استبدلتها من محتوى الصفحة، فلا يمكن بعد ذلك تحديده أو البحث فيه أو استخراجه. أما النص الذي لا يستطيع المحرر إعادة كتابته بأمان (داخل عنصر صفحة مشترك، أو نص يعمل أيضًا كقناع اقتصاص للصفحة، أو خطوط لا يستطيع قراءتها) فيُغطّى بلون الصفحة بدلًا من ذلك ويبقى في الملف تحته — ويعرض المحرر عبارة «Covered, original kept underneath» (أي: مغطّى، والأصل محفوظ تحته) قبل الحفظ. استخدم أداة تنقيح ملف PDF عندما يجب إزالة المحتوى نهائيًا من الصور أيضًا.',
+      },
+      {
+        // Can I edit text inside a scanned picture on a normal page?
+        q: 'هل يمكنني تحرير النص داخل صورة ممسوحة ضوئيًا في صفحة عادية؟',
+        // Yes. On a page that has real text and a scanned picture, click the text inside the picture: the editor reads it on your device, and you then edit it like the text of a scan. It can misread, so check the line you change.
+        a: 'نعم. في صفحة تحتوي على نص حقيقي وصورة ممسوحة ضوئيًا، انقر على النص داخل الصورة: يقرؤه المحرر على جهازك ثم تحرّره كما تحرّر نص مسح ضوئي. قد يخطئ في القراءة، فراجع السطر الذي تغيّره.',
+      },
+      {
+        // Can I move or remove a picture in a scanned PDF?
+        q: 'هل يمكنني نقل صورة في ملف PDF ممسوح ضوئيًا أو إزالتها؟',
+        // Yes. Click a photo, logo or stamp on a scanned page and it comes off the page, so you can move it, resize it, replace it with another picture or delete it. In a text-based PDF, click one of the page’s images with Select & Move for the same choices; a moved image is saved as the same image, not compressed again.
+        a: 'نعم. انقر على صورة فوتوغرافية أو شعار أو ختم في صفحة ممسوحة ضوئيًا فينفصل عن الصفحة، ويمكنك نقله أو تغيير حجمه أو استبداله بصورة أخرى أو حذفه. في ملف PDF نصي، انقر على إحدى صور الصفحة بأداة «تحديد ونقل» لتحصل على الخيارات نفسها؛ وتُحفظ الصورة المنقولة كما هي نفسها دون ضغط جديد.',
+      },
+      {
+        // Is the original removed when I change a scan?
+        q: 'هل يُزال الأصل عندما أغيّر مسحًا ضوئيًا؟',
+        // No. Changes on a scan are drawn over the scan, and the original stays in the file underneath, so this is not a redaction. Use Redact PDF when content must be removed for good.
+        a: 'لا. تُرسم التغييرات على المسح الضوئي فوقه ويبقى الأصل في الملف تحته، لذا فهذا ليس تنقيحًا. استخدم «تنقيح ملف PDF» عندما يجب إزالة المحتوى نهائيًا.',
       },
     ],
   },

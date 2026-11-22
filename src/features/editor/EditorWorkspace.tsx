@@ -1737,6 +1737,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     <p>
                       {tool === 'edit-text' ? t.inspector.empty.editTextHelp : t.inspector.empty.chooseTool}
                     </p>
+                    {/* What is not visible until it is tried: pictures can be clicked, Whiteout rebuilds paper. */}
+                    {mode === 'edit' && tool !== 'edit-text' && (
+                      <p data-picture-tip>{t.inspector.empty.pictureTip}</p>
+                    )}
                     <p>
                       {fmt(t.inspector.empty.summary, {
                         changes: plural(locale, t.inspector.empty.changes, objects.length),

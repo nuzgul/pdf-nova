@@ -274,6 +274,9 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
         'انقر على نص موجود لتحرير فقرته. عند الحفظ يُزال الأصل من الملف إن أمكن، وإلا يُغطّى؛ وتُستبدل الخطوط التي يفتقر إليها ملف PDF بأقرب خط متاح.',
       // Choose a tool for its defaults, or select an object to edit it.
       chooseTool: 'اختر أداة لعرض إعداداتها الافتراضية، أو حدّد كائنًا لتحريره.',
+      // Click a picture on the page to move, replace or remove it. On a scanned page, Whiteout clears an area and rebuilds the paper under it.
+      pictureTip:
+        'انقر على صورة في الصفحة لنقلها أو استبدالها أو إزالتها. في الصفحة الممسوحة ضوئيًا، تُفرّغ «تغطية بيضاء» منطقةً وتعيد بناء ورقها.',
       // {changes} on {pages}. Shortcuts: Del delete · Ctrl+Z undo · Ctrl+D duplicate · arrows nudge · Enter edit text.
       summary:
         '{changes} في {pages}. الاختصارات: Del للحذف · Ctrl+Z للتراجع · Ctrl+D للتكرار · الأسهم للتحريك الدقيق · Enter لتحرير النص.',

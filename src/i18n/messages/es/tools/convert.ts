@@ -1171,15 +1171,15 @@ const tools: ToolDictionary['tools'] = {
         'Escáner de documentos gratis. Suba una foto o use la cámara: se detecta la página, se endereza, se quitan las sombras y se guarda como PDF. No se sube nada.',
       // Scan Photos to PDF — Online Document Scanner
       h1: 'Escanear fotos a PDF: escáner de documentos online',
-      // Upload a photo of a document or take one with your camera. PDF NOVA finds the page, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.
+      // Upload a photo of a document or take one with your camera. PDF NOVA finds the page, even on a dark desk or patterned cloth, removes the desk around it, corrects the perspective, evens out shadows and yellow light, and saves a clean PDF — in your browser, without installing an app.
       intro:
-        'Suba una foto de un documento o haga una con la cámara. PDF NOVA encuentra la página, recorta la mesa que la rodea, corrige la perspectiva, atenúa las sombras y la luz amarillenta y guarda un PDF limpio, en su navegador y sin instalar ninguna aplicación.',
+        'Suba una foto de un documento o hágala con la cámara. PDF NOVA encuentra la página, incluso sobre un escritorio oscuro o una tela con estampado, quita el fondo que la rodea, corrige la perspectiva, suaviza las sombras y la luz amarillenta y guarda un PDF limpio, en su navegador y sin instalar ninguna aplicación.',
     },
     howTo: [
       // Upload one or more photos of your pages, or take them with your camera.
       'Suba una o varias fotos de sus páginas, o hágalas con la cámara.',
-      // Check the automatic crop — drag a corner if needed — and pick a filter.
-      'Revise el recorte automático, arrastre una esquina si hace falta y elija un filtro.',
+      // Check the automatic crop — drag a corner if needed, especially when the tool asks you to — read any note about the photo, and pick a filter.
+      'Revise el recorte automático (arrastre una esquina si hace falta, sobre todo cuando la herramienta se lo pida), lea cualquier aviso sobre la foto y elija un filtro.',
       // Download one PDF with all pages, searchable if you turn on text recognition.
       'Descargue un único PDF con todas las páginas, con texto buscable si activa el reconocimiento de texto.',
     ],
@@ -1201,6 +1201,12 @@ const tools: ToolDictionary['tools'] = {
         title: 'Escaneos limpios y legibles',
         // Shadows, uneven light and yellow tint are evened out. Filters for colour, grayscale, black and white and receipts keep signatures and stamps.
         body: 'Se atenúan las sombras, la luz irregular y el tono amarillento. Los filtros de color, escala de grises, blanco y negro y recibos conservan firmas y sellos.',
+      },
+      {
+        // Tells you when a photo falls short
+        title: 'Le avisa cuando una foto no basta',
+        // If a reflection, a black shadow or blur has made part of the page unreadable in the photo, the scanner says so instead of inventing the text, and asks you to check the corners when it is not sure of the page outline.
+        body: 'Si un reflejo, una sombra negra o el desenfoque han dejado ilegible parte de la página en la foto, el escáner se lo dice en lugar de inventar el texto, y le pide que revise las esquinas cuando no está seguro del contorno de la página.',
       },
       {
         // No sign-up, no watermark
@@ -1237,8 +1243,26 @@ const tools: ToolDictionary['tools'] = {
       {
         // Can it remove every shadow?
         q: '¿Puede quitar todas las sombras?',
-        // Moderate shadows, uneven lighting and colour casts are corrected. Very dark shadows, lamp glare and blur lose information in the photo itself and cannot be fully restored: retake the photo in even light for the best result.
-        a: 'Se corrigen las sombras moderadas, la iluminación irregular y las dominantes de color. Las sombras muy oscuras, los reflejos de lámpara y el desenfoque hacen perder información en la propia foto y no se pueden recuperar del todo: para un mejor resultado, repita la foto con luz uniforme.',
+        // Soft and deep shadows, uneven lighting and colour casts are evened out. A reflection that burnt out part of the page, a black shadow or an out-of-focus photo can lose text in the photo itself: the scanner tells you instead of inventing it, so retake the photo in even light.
+        a: 'Las sombras suaves y las profundas, la iluminación desigual y los tintes de color se igualan. Un reflejo que ha borrado parte de la página, una sombra negra o una foto desenfocada pueden hacer que se pierda texto en la propia foto: el escáner se lo indica en lugar de inventarlo, así que repita la foto con luz uniforme.',
+      },
+      {
+        // Does it work on a dark desk, patterned cloth or a folded sheet?
+        q: '¿Funciona sobre un escritorio oscuro, una tela con estampado o una hoja doblada?',
+        // Yes. The page is found on dark desks and on patterned cloth, and a folded sheet works. A curled page is flattened with straight edges.
+        a: 'Sí. La página se encuentra sobre escritorios oscuros y telas con estampado, y una hoja doblada funciona. Una página combada se aplana con los bordes rectos.',
+      },
+      {
+        // What if my photo has glare?
+        q: '¿Y si mi foto tiene reflejos?',
+        // If a reflection burnt out part of the page, the scanner tells you that the photo itself has lost that text, instead of inventing it. Retake the photo from a slightly different angle or in even light.
+        a: 'Si un reflejo ha borrado parte de la página, el escáner le dice que la propia foto ha perdido ese texto, en lugar de inventarlo. Repita la foto desde un ángulo ligeramente distinto o con luz uniforme.',
+      },
+      {
+        // Why did my cream paper turn white?
+        q: '¿Por qué mi papel crema se ha vuelto blanco?',
+        // In Auto, cream or tinted paper turns white. Choose Enhanced colour to keep the paper colour.
+        a: 'En Auto, el papel crema o de color claro se vuelve blanco. Elija «Color mejorado» para conservar el color del papel.',
       },
       {
         // Can I make the PDF searchable?
