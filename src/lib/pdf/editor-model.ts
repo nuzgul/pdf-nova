@@ -355,7 +355,7 @@ export function textWeight(o: Pick<TextObject, 'weight' | 'bold'>): number {
 }
 
 /** One of the page's own image draws that an object stands for (page-images.ts PageImage.index). */
-export interface PdfImageRef {
+interface PdfImageRef {
   index: number;
   /** Where the file draws it: its box before the turn, and the turn. A picture still there is not written again. */
   frame: Box;

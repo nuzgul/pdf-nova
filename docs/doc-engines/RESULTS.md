@@ -163,7 +163,10 @@ VERIFICATION_PLACEHOLDER
 
 - Scanner, medians in one process: detect 251 ms, Auto render 792 ms, Black & white render 630 ms for a photo of
   the corpus (measured while two OCR runs were active).
-- Area clear, 1000 × 1000 px with a 48 px band: SPEED_PLACEHOLDER
+- Area clear, 1000 × 1000 px with a 48 px band: under 200 ms in two of three runs of the opt-in bench
+  (`SCAN_ERASE_PERF=1`) and 312 ms in the third, on this PC with other work running; 147 to 194 ms in plain Node in
+  its agent's runs. Finding the picture under a click on a 16-megapixel page: 245 ms. A fixed limit in
+  milliseconds failed whenever the machine was loaded, so both benches run on request, like the edit-perf bench.
 - Native text: unchanged code paths for reading and saving (`EDIT_PDF_PRECISION.md` section 6, not measured again).
 - Device fonts: the first `queryLocalFonts()` in a fresh browser profile took 15 to 40 s here (461 faces), later
   calls under 0.5 s.

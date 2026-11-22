@@ -37,7 +37,7 @@ import { pageContentBytes, scanPageText, streamBytes } from './pdf-fonts';
 import { decodable, dictAt, KEPT, pdfName, referenced, rewriter, sweep } from './remove-text';
 
 /** A box in visual page points (top-left origin, after /Rotate and the crop box). */
-export interface Box {
+interface Box {
   x: number;
   y: number;
   w: number;
