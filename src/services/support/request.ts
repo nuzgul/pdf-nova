@@ -38,7 +38,7 @@ let formsTotal = 0;
  * numerous uploads cannot hold the container's memory. Over the cap -> 503 + Retry-After at once.
  * (Same behaviour as withCapacity in services/api/capacity.ts, which has no support pool.)
  */
-export async function withSupportFormSlot<T>(request: Request, work: () => Promise<T>): Promise<T> {
+async function withSupportFormSlot<T>(request: Request, work: () => Promise<T>): Promise<T> {
   const address = clientAddress(request);
   const client = address === 'unknown' ? undefined : address;
   if (formsTotal >= MAX_FORMS_IN_FLIGHT || (client !== undefined && formsInFlight.has(client))) {

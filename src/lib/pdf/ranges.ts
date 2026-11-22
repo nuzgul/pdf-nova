@@ -24,7 +24,7 @@ export interface ParsedRange {
 const TOKEN = /^(\d+)?\s*(?:(-)\s*(\d+)?)?$/;
 
 /** Map Arabic-Indic, Extended Arabic-Indic and fullwidth digits, Arabic/ideographic separators and other dashes to ASCII. */
-export function normalizeRangeInput(input: string): string {
+function normalizeRangeInput(input: string): string {
   return input
     .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0))

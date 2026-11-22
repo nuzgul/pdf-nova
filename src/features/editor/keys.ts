@@ -1,5 +1,5 @@
 /** A field the visitor types in: its keys are never editor shortcuts. */
-export function isTyping(target: EventTarget | null) {
+function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
   return (
     !!el &&

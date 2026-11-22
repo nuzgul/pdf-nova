@@ -40,7 +40,7 @@ const latin1 = (bytes: Uint8Array) => new TextDecoder('latin1').decode(bytes);
  * Delete the objects nothing reachable from the trailer refers to. pdf-lib writes every object it holds, so an
  * unlinked XMP packet, thumbnail or earlier revision would otherwise stay readable in the saved file.
  */
-export function removeUnreachable(doc: PDFDocument): void {
+function removeUnreachable(doc: PDFDocument): void {
   const { context } = doc;
   const live = new Set<PDFRef>();
   const { Root, Info, Encrypt } = context.trailerInfo;
