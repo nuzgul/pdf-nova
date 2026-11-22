@@ -2750,7 +2750,11 @@ glow, the home page's red stage for the summary card. Branch `claude/admin-site-
 > privacy; six languages; quality gates before release; deploy and verify; a final evidence-based report and a
 > progress file.) "DO NOT STOP AT PLANNING. IMPLEMENT. TEST. COMPARE. REFINE. DEPLOY. VERIFY."
 
-Working log and state: `docs/doc-engines/PROGRESS.md`; branch `claude/doc-engines`.
+> then: "the goal is to optimase those tools to the prefecction"
+> then, at the usage limit: "Yes, continue", later "Proceed"
+
+Done on branch `claude/doc-engines`: what was built, the measurements and the owner's 50 scenarios are in
+`docs/doc-engines/RESULTS.md`; state: top of docs/HANDOFF.md.
 
 ## 2026-11-22 — Expensive-mode follow-ups
 

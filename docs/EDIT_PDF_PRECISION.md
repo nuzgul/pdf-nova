@@ -171,9 +171,10 @@ one minute.
 
 ## 7. Limits (known, not hidden)
 
-- **Scans** (section 11): the old words stay in the picture under the new ones (said to the user); four font
-  families are compared; OCR reads in the page language, the browser's languages and English; a page turned more
-  than about 3° is not offered; a page mixing real text and a scanned picture is edited as text only.
+- **Scans** (sections 11 and 13): the old words, and whatever a cleared area held, stay in the picture under the
+  change (said to the user: this is not a redaction); eight font families are compared; OCR reads in the page
+  language, the browser's languages and English; a page turned more than a slope of 0.11 is not offered; on a page
+  mixing real text and a scanned picture, the picture is read only when it is clicked in Edit Text.
 - **Arabic letters** are re-shaped in the library face: close, not identical (G8: the rest of the page is
   unchanged, the line itself differs from a native rendering). A library face wider than the PDF's (Noto Sans Arabic
   for Arial) makes the line grow past its old box (real-producer ar-0, section 12). Fonts whose ToUnicode names
@@ -391,3 +392,120 @@ residues. Next step: reuse kerned pairs and ligatures shown elsewhere on the pag
 **Precision corpus (2026-11-22):** 121 / 121 cases pass (116 earlier + Y1–Y5), 128 / 128 tests in the file, 0 changed
 pixels outside the edit, in `npx vitest run src/features/editor src/lib/pdf --maxWorkers=2` (847 tests: 845 pass, 1
 skipped, 1 fails in `src/lib/pdf/scan-erase.test.ts`, a timing test of another work in progress, not Edit Text).
+
+## 13. Pictures, areas, mixed pages and device fonts (2026-11-22)
+
+Same round as section 12 (owner master prompt of 2026-11-21: text AND images of a scan, images of a native PDF, pages
+that mix both, the right engine chosen by what is clicked). Working log: `docs/doc-engines/PROGRESS.md`; results of
+the whole round with the scenario list: `docs/doc-engines/RESULTS.md`.
+
+### 13.1 An area of a scan cleared to its paper
+
+- **What:** the Whiteout tool on a scanned page (kind `scan` or `ocr`, or a scan with real text typed over it: a
+  picture covers at least 85 % of the page) no longer lays a flat colour. The area becomes a "Cleared area"
+  (`WhiteoutObject.area`): everything in it is removed and the paper is rebuilt from the scan around it. A click
+  instead of a drag takes the box of the picture under the pointer.
+- **How** (`src/lib/pdf/scan-erase.ts`, pure, no canvas): the band of scan around the area (about 10 points) gives
+  the paper's light on each side (ink touching a side is bridged along it); the inside is a Coons patch of the four
+  side profiles, so a gradient or the edge of a shadow runs through; a ruled line that enters one side and leaves
+  the opposite one at the same place (at most 8 px thick) is carried across, anything else in the area goes,
+  frames of the removed picture included; the grain is real paper copied from the band in small patches, each with
+  its best-fit plane removed. A black-and-white scan stays pure black and white. `paperShare` says how much of the
+  band is plain paper: under 0.5 the editor says beside the area that the fill may show.
+- **Saved** like a changed scanned line: a PNG of the area laid over the scan (`scan-text.ts areaPatch`,
+  `flattenScans`). The scan itself is not rewritten, so the content stays in the file underneath: the panel says so
+  and points to Redact PDF. This is not a redaction.
+- **Measured** (`scan-erase.test.ts`, 15 tests; numbers in `tests/fixtures/scan-erase/out/numbers.json`): largest
+  step at the border 2.56 grey levels for a grain of sigma 3 under a light gradient; with text touching the border,
+  rows and columns within 1.66 and 2.91 of the paper; three crossing rules carried with their thickness, a rule
+  that stops inside is gone; grain sigma 3.78 against the page's 4.03, neighbour correlation 0.77 against 0.84, no
+  repetition (largest correlation at lags 4 to 40: 0.14 against the page's own 0.12); cream paper kept within 0.16
+  per channel; `paperShare` 0.24 inside a photo, 0.82 beside text.
+- **End to end** (`tests/e2e/editor-scan-area.spec.ts`, reading the downloaded PDF with PDFium): a picture drawn
+  over is paper with the page's grain, between the paper level on its left and on its right under a lamp's slope,
+  no seam at either side, and **0 changed pixels outside the area**; a word standing on a ruled line is gone and
+  the rule still runs through every column of the area. Pictures: `docs/doc-engines/pictures/scan-before.png`,
+  `scan-area-cleared.png`, `scan-rule-kept.png`.
+
+### 13.2 A picture of a scan as an object
+
+- **What:** in Select & Move or Edit Text, a click on a picture of a scan (a photo, a logo, a stamp, a block)
+  takes it off the page: a picture object holding its own pixels over a cleared area. It is a preview until it is
+  changed (a click elsewhere puts the page back); then it can be dragged, resized (proportions kept), turned,
+  replaced ("Replace with a picture…", fitted inside the old place, never stretched) or deleted (the area stays
+  cleared). Undo and redo work as for any object.
+- **How:** `scan-erase.ts areaAt` finds the block under the point on a copy of at most 1200 px; `scan-text.ts
+  cutOut` then keeps only the picture: paper that reaches an edge of the cut is made transparent and the box is
+  trimmed to what is left, so the cleared area is no larger than the picture and a logo moved elsewhere brings no
+  rectangle of its old paper along.
+- **End to end:** moved 250 pt away, the picture is as dark where it was put as where it was (body and light band
+  within 6 grey levels), its old place is paper, and no pixel changes outside the two boxes (3 pt allowed around
+  them for the frame's soft edge); replaced by a 2:1 red picture in a 120 × 90 place, the red is 120 × 60, centred,
+  paper above and below; deleted, the place is paper. On a phone (`editor-scan-area.mobile.spec.ts`): tap, Delete in
+  the panel, 0 changed pixels outside.
+
+### 13.3 The words of a scan that keep their letters
+
+- A text that differs from the line it was opened as **in colour (or opacity) only** is no longer drawn again:
+  every word keeps the scan's own letters and takes the colour (`scan-look.ts scanPlan` `tint`, `composePatch`:
+  each pixel keeps the share of ink and the grain it has; only what the ink adds to the paper changes). Before,
+  the whole line was redrawn in the matched face and words stood up to 6 px off in the test scan.
+- New end-to-end tests (`editor-scan-more.spec.ts`): a word removed from a line (the words before it are the scan's
+  own pixels, the words after it slide by its width with their own widths, no other line changes); a line given
+  another colour (ink red, the same words within 3 px of where they stood, no other line changes).
+
+### 13.4 Images of a native PDF
+
+- **What:** in Select & Move, a click on an image of a page with real content takes it off the page as a picture
+  object (`ImageObject.pdfImage`) with a cover that stands for its old draw (`WhiteoutObject.pdfImage`, drawn as
+  nothing). While it is off the page, the page is drawn from a one-page copy without that draw
+  (`page-pictures.ts pageWithout`, `PageStage` `base`), so nothing stays behind a moved picture, on any background.
+- **Saved in the page content itself** (`src/lib/pdf/page-images.ts changeImages`, called first in `exportEdits`):
+  moved, resized or turned, it is the SAME image XObject drawn with another matrix at the same point of the
+  drawing order, in the same graphics state: no decoding, no recompression. Replaced, the new picture is embedded
+  and drawn where the old one was, fitted and centred. Deleted, its draw leaves the content and the image leaves
+  the file when nothing else uses it. Shared streams and resource dictionaries are never changed (the text
+  engine's rewriter is reused); everything is verified by reading the page again, else the file is left as it was.
+  When a clip would cut the picture at its new place it is drawn again at the end of the page instead.
+- **Not offered:** inline images, stencil masks, skewed draws, images in annotations, patterns and Type 3 glyphs,
+  and a draw covering 85 % of the page or more (that is the page's background or the scan itself). A change the
+  engine refuses is said after saving (`keptImages`): the original stays under a cover and the picture is drawn on
+  top.
+- **Proof:** `page-images.test.ts` (46 tests): every change against a REFERENCE PDF built natively, **0 changed
+  pixels in pdf.js and in PDFium**, text extraction equal, other pages equal, link, outline, field and metadata
+  kept, and placing back renders the original; cases: nested `q/cm`, no `cm` of its own, scaled and mirrored CTM,
+  turned 30°, rectangular and other clips, forms drawn once, twice and shared by two pages, the same XObject drawn
+  twice, inline, soft mask, stencil, CMYK and Indexed, `/Rotate` 90 and 270 with a shifted crop box, under and over
+  text. `page-image-export.test.ts` (6): the export of a moved, unchanged, deleted, replaced, half-opaque and
+  refused picture. End to end (`editor-page-picture.spec.ts`): the picture moved from a tinted panel shows the
+  panel where it was (not a white box), the file holds ONE image whose bytes are the original's, 0 changed pixels
+  outside the two boxes, the page's text is as it was; the editor's own canvas shows no ghost.
+- **Limits:** the JPEG path of Replace is pdf-lib's own (`embedJpg`) and was not tested with a JPEG fixture; a
+  picture with an opacity of its own is taken out of the page and drawn on top like an added one; images inside
+  soft-mask groups are not listed.
+
+### 13.5 A page with real text and a scanned picture
+
+- Edit Text offers the page's real text as text, as before. A click in a picture large enough to hold text (at
+  least 72 pt on each side and 4 % of the page) reads it on the device: the engine reads the whole page, and only
+  the lines lying in a picture and off the real text are kept (`EditorWorkspace readPictureText`). They are then
+  edited like the lines of a scan (section 11), while the real text stays real text in the file.
+- End to end (`editor-mixed-page.spec.ts`): one line offered at first and nothing read by itself; after the click,
+  the picture's three lines are offered beside it; the typed line opens with its own text; a number of the picture
+  changed touches only its part of the line; the typed line is still extractable text and no text was added for
+  the picture's line. On a scan with text typed over it, an area is cleared like on any scan.
+
+### 13.6 A letter the subset lacks, from this computer's own font
+
+- The real-producer corpus (section 12) showed the main loss left: in 33 % of edits the embedded subset lacks the
+  letter typed, and it was drawn in a look-alike face. "Use this computer's fonts" (Font Library dialog; Chromium
+  desktop only, the browser asks for permission) reads the installed faces that match the document's fonts
+  (`device-fonts.ts`, Local Font Access API), checks them like an uploaded font (a face whose flags forbid
+  embedding is refused and said), and the resolver then prefers them over the look-alike. Only the glyphs used are
+  embedded in the saved file. Faces in a `.ttc` collection are cut out by name; faces over 5 MB are refused.
+- Measured (`editor-device-fonts.spec.ts`, a Chromium-printed Arial page whose subset has no "w", "issued" →
+  "wssued"): the edited line differs from Chromium's own rendering of the same text by **84 pixels with Arimo and
+  0 with this computer's Arial** (pdf.js, 2×); in both only the "w" is in another font.
+- Limits: not in Firefox, Safari or on phones (no such API: the action is hidden). The first reading of the font
+  list took 15 to 40 s in a fresh browser profile on this PC. Bold or italic parts of a paragraph already open
+  keep their look-alike until it is opened again.
