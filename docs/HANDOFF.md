@@ -1,18 +1,32 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-22: BUG-FREE PASS — branch `claude/bug-free-pass` (on top of `claude/expensive-mode-pass`), IN PROGRESS, NOT deployed
+## ▶ 2026-11-22: BUG-FREE PASS — branch `claude/bug-free-pass` (on top of `claude/expensive-mode-pass`), DONE, NOT deployed
 
 Owner (`/be-ambitious`): "review the app code and analyse its functions and tell me what should be fixed and
-optimised, plus I want this app bug free". Ledger with every finding and its status:
-`docs/bug-free-pass/FINDINGS.md`. Done so far: `714593f` (self-delete refused while a subscription renews or for
-admin team members; four flaky/stale tests fixed). Fix agents were working on the rest in the main checkout
-(uncommitted files may be theirs).
+optimised, plus I want this app bug free". Ledger (every finding, severity, commit): `docs/bug-free-pass/FINDINGS.md`.
+Method: baseline checks, 14 days of live Apache/container logs (read-only, owner OK), six parallel code reviews,
+fixes with tests that fail before and pass after. ~70 findings: 1 critical, 9 high fixed; most medium/low fixed.
+Biggest: redaction output still held redacted pages (links/shared resources) → safe page copy + fail-closed check
+(`src/lib/pdf/safe-copy.ts`, also used by split/extract/organize/merge); self-delete left a renewing Stripe
+subscription; a saved-but-not-downloaded edit was deleted when another tool opened; Word files with control chars;
+Arabic word order reversed in text/Word/translate; rotated-page text; editor shortcuts hijacking controls.
+Behaviour changes: links to pages outside a split/extract output are dropped; foreign analytics beacons get 204;
+self-delete is refused while a subscription renews or for admin team members; support uploads limited to 4 at once.
+**Checks (this PC):** typecheck, lint, i18n:check (0 missing), knip (2 older exports), build: pass. Unit 1834 passed /
+20 skipped / 0 failed (baseline 1758 + 2 failed). e2e full run: 269 passed, 26 skipped, 7 failed → all 7 traced:
+2 tests updated for intended changes, 1 real gap fixed (font list Escape), 1 real bug fixed (admin stat values
+overflowed phones by 18 px), 3 load timeouts that pass alone. Auth-heavy specs (account, admin-audit) still time
+out now and then on a busy PC at sign-in/2FA steps (5 s expectations vs slow password hashing); they pass alone.
+**Not done:** deploy-window 5xx (needs an Apache maintenance page or overlapping container start — owner OK);
+guest 401 on language/theme change (noise); CV-9, ED-11, ED-14, PG-6..8 (low). Not verified: real phones,
+Safari/Firefox, Word/LibreOffice rendering of right-to-left DOCX, providers (Gotenberg not on this PC).
+**Note:** `f3f23a4` (Search Console docs) was committed on this branch by another session.
 
-**When the owner says proceed:** read FINDINGS.md; `git status` shows uncommitted fixes — review each diff, run its
-unit tests, commit by area; mark rows DONE; then `npm run typecheck && npm run lint && npm test -- --maxWorkers=2`,
-`npm run build`, `npm run test:e2e -- --workers=2` (account, analytics, editor*, document-session, split, merge,
-page-tools, redact, compress, new searchable-pdf spec first). Deploy only on the owner's OK, after merging the
-newest live branch (see the expensive-mode entry below: both branches deploy together).
+**When the owner says proceed / deploy:** merge the newest live branch into `claude/bug-free-pass` (it contains
+`claude/expensive-mode-pass`, which deploys with it), rerun typecheck/lint/unit/build, push as
+`claude/inspiring-galileo-9g9wm8`, `bash scripts/deploy.sh bug-free-pass`; then on the live site: /api/health
+revision, a redaction with a cross-page link (output must not contain the redacted text), split, PDF to Word, admin
+analytics on a phone.
 
 ## ▶ 2026-11-21 (evening): "MAKE IT EXPENSIVE" PASS — branch `claude/expensive-mode-pass`, NOT merged, NOT deployed
 
@@ -191,6 +205,7 @@ before and after"**. Work is on branch `claude/home-premium-redesign-4645` in th
 `.claude/worktrees/home-premium-redesign-4645` (live branch `422d75e` merged in): committed there, **not pushed, not merged
 into the live branch, not deployed**. Full notes, audit findings, measurements: `docs/ui-premium/home-v2/README.md`;
 pictures side by side: `docs/ui-premium/home-v2/compare.html`.
+
 - Header: inline tool search (results list, synonyms in six languages, accents ignored, `/` and Ctrl/⌘+K; phones
   keep the finder dialog; folds into a button when the navigation leaves no room), sun/moon switch with a circular
   theme change, "Dashboard" moved to the account menu, header row aligned with the page column.
@@ -198,18 +213,18 @@ pictures side by side: `docs/ui-premium/home-v2/compare.html`.
 - Catalog: tab rail with a sliding pill and no scrollbar or counts, category headings with one count from the
   registry, compact fully-clickable cards, flagship card with a schematic of the editor, entrance animation.
 - The reference Reel was behind Facebook's login wall: only its caption was read (said so in the notes).
-Tests on the final code: typecheck, lint, build, i18n:check, unit (new `tool-search` + `search-synonyms` tests;
-the full run had 4–5 load timeouts in unrelated files that pass alone), e2e `home-design` (3 new tests), `theme`,
-`i18n`, `seo`, `preferences`, `document-session`, `workspace`, `account`, `responsive.mobile`, check:bundles.
-Independent Opus audit: pass with fixes, fixes applied. Not run: the full e2e suite, Firefox / Safari, real phones.
-After merging live `422d75e`: build ok; e2e on the merged build 61 passed; `account.spec` failed 3 tests on a
-temporary auth database reused by four runs and passed 17/17 alone on a fresh one (`PORT=3102`): when a run of
-that file fails on `toHaveURL`, use a new `PORT` before suspecting the code.
-**When the owner says "deploy" / "merge":** merge `claude/home-premium-redesign-4645` into
-`claude/inspiring-galileo-9g9wm8` (merge the live branch into it first if live has moved), run the full e2e once,
-push, `bash scripts/deploy.sh home-redesign`, then check the six home pages, the search and the theme switch on
-https://pdf-nova.com. **If he asks for changes first:** edit in that worktree (`npm run build`, then
-`npx next start -p 3210`; launch configs `pdf-nova-dev-3210` / `pdf-nova-start-3210`).
+  Tests on the final code: typecheck, lint, build, i18n:check, unit (new `tool-search` + `search-synonyms` tests;
+  the full run had 4–5 load timeouts in unrelated files that pass alone), e2e `home-design` (3 new tests), `theme`,
+  `i18n`, `seo`, `preferences`, `document-session`, `workspace`, `account`, `responsive.mobile`, check:bundles.
+  Independent Opus audit: pass with fixes, fixes applied. Not run: the full e2e suite, Firefox / Safari, real phones.
+  After merging live `422d75e`: build ok; e2e on the merged build 61 passed; `account.spec` failed 3 tests on a
+  temporary auth database reused by four runs and passed 17/17 alone on a fresh one (`PORT=3102`): when a run of
+  that file fails on `toHaveURL`, use a new `PORT` before suspecting the code.
+  **When the owner says "deploy" / "merge":** merge `claude/home-premium-redesign-4645` into
+  `claude/inspiring-galileo-9g9wm8` (merge the live branch into it first if live has moved), run the full e2e once,
+  push, `bash scripts/deploy.sh home-redesign`, then check the six home pages, the search and the theme switch on
+  https://pdf-nova.com. **If he asks for changes first:** edit in that worktree (`npm run build`, then
+  `npx next start -p 3210`; launch configs `pdf-nova-dev-3210` / `pdf-nova-start-3210`).
 
 ## ▶ 2026-11-21: PDF ENGINE WARM-UP — LIVE (`6e9ed83`, tag `deploy-20261121-101939`)
 
@@ -229,6 +244,7 @@ Reel = "Admin Dashboard V15" (Code XR, 6 s): lavender wash, dark indigo floating
 white 22 px cards, lime accent CTA, dark hero card with an italic serif accent word, count-up numbers, staggered
 blur-in page entry. Frames read in Chrome (contact sheet, nothing downloaded). Its opening circle reveal is a video
 edit and was left out.
+
 - `src/features/admin/admin.css`: colour roles re-declared on `.nova-admin` (light + dark), so all 17 modules follow;
   the public site keeps its red theme. Motion (page entry, rolling digits, bars rise, ring sweep) with a
   reduced-motion path; form controls and submit buttons rounded without editing each page.
@@ -239,41 +255,42 @@ edit and was left out.
   table hover. `AdminActions.tsx`: danger triggers are soft red pills, solid red only in the confirm dialog.
 - Overview `page.tsx`: hero with real numbers, the alerts and a lime CTA (support when tickets wait, else traffic),
   recent admin activity (audit log, needs `audit.read`), accounts-by-plan ring. Hero strings in en/fr/ar.
-Tests: typecheck, lint, i18n:check, build pass; knip shows only the 2 older exports. e2e admin, admin-audit,
-admin-row-actions, analytics, support all pass on a fresh test database (`AUTH_DB_PATH` set to a new file): the
-first run's 4 failures were left-over data from earlier runs in the shared e2e DB (duplicate "Watermark PDF" rows)
-and a slow first sign-in. Unit tests: 3 failures outside this change, all in `src/services/ai/requests.test.ts`
-(a 30 s timeout and "translates with Haiku 5.5" receiving `claude-sonnet-5-5`) and a cleanup.test timeout that
-passed alone; no AI or auth code was touched. Renders checked: 1440 and 390 px, light, dark, Arabic, tooltip,
-mid-animation frame, reduced motion; no horizontal overflow at 390 px.
-**Live** (owner: "Do it"): /api/health revision 9a485a5; deploy live checks 200; /admin, /fr/admin, /ar/admin/users
-still send signed-out visitors to sign-in; the live chunk `42pg5m17r1epb.css` carries the `.nova-admin` tokens.
-Rollback image `pdf-nova-app:before-admin-reel-restyle-20261121-120012` (+ code and DB backups of the same stamp).
-**Live admin checked in the owner's Chrome** (owner: "use chrome", his session): rail 76 px / 18 links, hero, calm
-status, lime CTA, 6 activity rows, rolling digits, dark mode, Users page, tooltip text + Escape, no console errors.
-Screenshots impossible (that Chrome window was not being drawn, which also froze its animations).
-**Tab-title fix LIVE** (`e31b25c`, tag `deploy-20261121-182747`, owner: "Yes, deploy"): the tab read
-"Admin | PDF NOVA | PDF NOVA" (layout repeated the brand the root template appends); live tab now "Admin | PDF NOVA".
-Rollback image `pdf-nova-app:before-admin-title-fix-20261121-182747`.
-**Not checked:** modules other than Dashboard, Users, Analytics, Audit, Settings and Subscriptions one by one.
+  Tests: typecheck, lint, i18n:check, build pass; knip shows only the 2 older exports. e2e admin, admin-audit,
+  admin-row-actions, analytics, support all pass on a fresh test database (`AUTH_DB_PATH` set to a new file): the
+  first run's 4 failures were left-over data from earlier runs in the shared e2e DB (duplicate "Watermark PDF" rows)
+  and a slow first sign-in. Unit tests: 3 failures outside this change, all in `src/services/ai/requests.test.ts`
+  (a 30 s timeout and "translates with Haiku 5.5" receiving `claude-sonnet-5-5`) and a cleanup.test timeout that
+  passed alone; no AI or auth code was touched. Renders checked: 1440 and 390 px, light, dark, Arabic, tooltip,
+  mid-animation frame, reduced motion; no horizontal overflow at 390 px.
+  **Live** (owner: "Do it"): /api/health revision 9a485a5; deploy live checks 200; /admin, /fr/admin, /ar/admin/users
+  still send signed-out visitors to sign-in; the live chunk `42pg5m17r1epb.css` carries the `.nova-admin` tokens.
+  Rollback image `pdf-nova-app:before-admin-reel-restyle-20261121-120012` (+ code and DB backups of the same stamp).
+  **Live admin checked in the owner's Chrome** (owner: "use chrome", his session): rail 76 px / 18 links, hero, calm
+  status, lime CTA, 6 activity rows, rolling digits, dark mode, Users page, tooltip text + Escape, no console errors.
+  Screenshots impossible (that Chrome window was not being drawn, which also froze its animations).
+  **Tab-title fix LIVE** (`e31b25c`, tag `deploy-20261121-182747`, owner: "Yes, deploy"): the tab read
+  "Admin | PDF NOVA | PDF NOVA" (layout repeated the brand the root template appends); live tab now "Admin | PDF NOVA".
+  Rollback image `pdf-nova-app:before-admin-title-fix-20261121-182747`.
+  **Not checked:** modules other than Dashboard, Users, Analytics, Audit, Settings and Subscriptions one by one.
 
 **When the owner says proceed:** fix whatever he reports about the admin; otherwise nothing pending here.
 
 ## ▶ 2026-11-20 (late): SCAN TO PDF ON THE HOME PAGE — LIVE (`b502621`, tag `deploy-20261120-212645`)
 
 Owner: "I wanna add to home page as scan tool", then "add it as tool scan to pdf and mention it in home page".
+
 - Home catalog (`ArchitecturalHome.tsx`, `home.css`): `scan-to-pdf` is in the Popular set, after OCR in the Convert
   group; in the Popular view it is one wide card closing the Convert row from 481 px up (a fifth card alone on a
   row read as a leftover), stacked like the others on a phone. Cards carry `data-slug`.
 - Hero intro (`messages/*/home.ts`, six languages): the tools include "a document scanner that turns photos into
   clean PDFs".
 - `home-design.spec` counts 8 Popular cards (was 7).
-Tests: typecheck, lint, i18n:check, units `src/i18n` + `src/features/tools` 32 passed, build, e2e `home*`, `seo`,
-`i18n` passed (the tool-finder step failed once on a cold server and passed twice alone); the full e2e suite was not
-rerun. **Live:** /api/health revision b502621; the six home pages serve the card (`data-featured="true"`) and the
-sentence; in Chromium on https://pdf-nova.com the card is visible (1280 px wide at 1440, 358 px on a 390 px
-phone, no horizontal overflow) and opens /scan-to-pdf. Rollback image
-`pdf-nova-app:before-home-scan-20261120-212645`.
+  Tests: typecheck, lint, i18n:check, units `src/i18n` + `src/features/tools` 32 passed, build, e2e `home*`, `seo`,
+  `i18n` passed (the tool-finder step failed once on a cold server and passed twice alone); the full e2e suite was not
+  rerun. **Live:** /api/health revision b502621; the six home pages serve the card (`data-featured="true"`) and the
+  sentence; in Chromium on https://pdf-nova.com the card is visible (1280 px wide at 1440, 358 px on a 390 px
+  phone, no horizontal overflow) and opens /scan-to-pdf. Rollback image
+  `pdf-nova-app:before-home-scan-20261120-212645`.
 
 ## ▶ 2026-11-20: PASS-2 AUDIT, 4 HIGH ROWS FIXED — LIVE (`467317c`, tag `deploy-20261120-215155`)
 
@@ -316,6 +333,7 @@ Owner's master prompt (docs/history/owner-requests.md, 2026-11-20). `/scan-to-pd
 PDF workspace: a photo of a document is found, cropped, flattened (four-corner perspective), cleaned of shadow and
 colour cast, and saved as a PDF, all in the browser. **Decisions, files, test hooks: `docs/scan-engine/PLAN.md`.
 Measured results and known weak cases: `docs/scan-engine/RESULTS.md`.**
+
 - Engine `src/lib/scan` (pure TypeScript, no OpenCV.js: worker 12 KB gzip, workspace chunk 16 KB gzip, loaded on
   demand): Hough-line quad detection with a confidence, homography + bilinear warp, aspect from the perspective
   (A4/Letter snap), divide-by-background cleaning, filters Auto / Original / Enhanced colour / Grayscale / Black &
@@ -327,19 +345,19 @@ Measured results and known weak cases: `docs/scan-engine/RESULTS.md`.**
 - Six languages (UI 164 strings + registry copy, FAQ rewritten: the old translations described the old tool).
 - Who did what: architecture, worker/client/export, corpus, e2e, review and deploy in the main session (Fable);
   engine by an Opus agent; UI and the five translations by Sonnet agents.
-Tests: typecheck, lint, i18n:check, knip (2 older exports), unit 1736 passed, build, e2e full run 237 passed / 26
-skipped / 3 failed in account + analytics (pass alone: the known moving flakes), check:bundles ok. Held-out photo
-corpus (22 generated photos never used for tuning): every page found, corner error ≤ 0.04 % of the diagonal, both
-no-document photos rejected, paper level 255 with shadow spread 0 after cleaning, OCR words 47 % on the photos →
-91 % on the scans. **Live:** /api/health revision 1955fd0; /scan-to-pdf and its 5 language pages 200;
-`scan.spec` + `scan.mobile.spec` 8 of 8 passed against https://pdf-nova.com (temporary config with
-`baseURL: 'https://pdf-nova.com'`, no webServer); screenshot `docs/scan-engine/examples/live-review-20261120.png`.
-Rollback image `pdf-nova-app:before-scan-engine-20261120-171530`, code and DB backups of the same stamp; a first
-deploy run stopped at the stale-file question and left a second set stamped `…-171405` (harmless).
-**Not done / for the owner:** try real phone photos (the corpus is generated: flat sheets, straight edges); a page
-that is upside down and mostly digits or capitals can stay upside down (Rotate button); cream paper turns white under Auto;
-only Chromium was tested (desktop + Pixel 7 emulation), not Firefox, Safari or real phones; HEIC opens only where
-the browser decodes it. Next sensible step: real-photo fixes from the owner's own pictures.
+  Tests: typecheck, lint, i18n:check, knip (2 older exports), unit 1736 passed, build, e2e full run 237 passed / 26
+  skipped / 3 failed in account + analytics (pass alone: the known moving flakes), check:bundles ok. Held-out photo
+  corpus (22 generated photos never used for tuning): every page found, corner error ≤ 0.04 % of the diagonal, both
+  no-document photos rejected, paper level 255 with shadow spread 0 after cleaning, OCR words 47 % on the photos →
+  91 % on the scans. **Live:** /api/health revision 1955fd0; /scan-to-pdf and its 5 language pages 200;
+  `scan.spec` + `scan.mobile.spec` 8 of 8 passed against https://pdf-nova.com (temporary config with
+  `baseURL: 'https://pdf-nova.com'`, no webServer); screenshot `docs/scan-engine/examples/live-review-20261120.png`.
+  Rollback image `pdf-nova-app:before-scan-engine-20261120-171530`, code and DB backups of the same stamp; a first
+  deploy run stopped at the stale-file question and left a second set stamped `…-171405` (harmless).
+  **Not done / for the owner:** try real phone photos (the corpus is generated: flat sheets, straight edges); a page
+  that is upside down and mostly digits or capitals can stay upside down (Rotate button); cream paper turns white under Auto;
+  only Chromium was tested (desktop + Pixel 7 emulation), not Firefox, Safari or real phones; HEIC opens only where
+  the browser decodes it. Next sensible step: real-photo fixes from the owner's own pictures.
 
 ## ▶ 2026-11-20: PREMIUM UI AUDIT + 7 UI BATCHES — LIVE (`bab815e`, tag `deploy-20261120-122558`)
 
@@ -394,20 +412,21 @@ GitHub mailed the owner: CI run #131 (docs commit `e9a0328`) failed at `npm audi
 Causes: picomatch ReDoS GHSA-fc5q-39xc-vjpf (high, no fixed release; only via vitest, an optional peer of
 better-auth, never run by the site) and Next.js 16.4.3 GHSA-mfr8-8qww-v76h / GHSA-vc7v-qv4w-wrv8 (moderate, `use
 cache` / `unstable_cache`, not used here). Owner: "Yes, fix both".
+
 - CI: `npm audit --omit=dev --json | node scripts/audit-check.mjs` fails on every high/critical advisory except
   the ones listed in that script with a reason (only the picomatch one). Remove it when picomatch ships a fix.
 - `next` and `eslint-config-next` 16.4.3 → 16.4.6 (exact). **Next 16.4.3 now refuses to build**
   ("SecurityFatalError: affected by a known security vulnerability"), so any deploy needs this update.
 - Account page: "Password added" vanished at once (the add-password form is replaced by change-password when the
   page refreshes; 16.4.6 refreshes faster): the confirmation is now held by the Security section.
-Tests: typecheck, lint, knip (2 older exports), units 1682 passed, build; e2e desktop full run 218 passed, 26
-skipped, 5 failed in account/analytics; re-runs alone: all pass apart from one-off failures that move between tests
-(2FA code timing, analytics row, "database is locked" when the test writes the SQLite file the server holds).
-CI on GitHub: PR run #133 on `cf03603` green (5m23s). Deployed on the owner's "Yes, deploy"; rollback image
-`pdf-nova-app:before-next-16-4-6-20261118-113031`. Live: /api/health revision cf03603; /, /fr, /edit-pdf,
-/merge-pdf, /pricing, /blog, /sitemap.xml 200, /account 307 (sign-in); og:image PNG 200; e2e against the site
-`editor-scan` + `editor-notices` + `editor-layout` passed; `seo.spec` 5 fail there by design (it expects a local
-build: localhost origin, indexing off, server tools off), not a regression.
+  Tests: typecheck, lint, knip (2 older exports), units 1682 passed, build; e2e desktop full run 218 passed, 26
+  skipped, 5 failed in account/analytics; re-runs alone: all pass apart from one-off failures that move between tests
+  (2FA code timing, analytics row, "database is locked" when the test writes the SQLite file the server holds).
+  CI on GitHub: PR run #133 on `cf03603` green (5m23s). Deployed on the owner's "Yes, deploy"; rollback image
+  `pdf-nova-app:before-next-16-4-6-20261118-113031`. Live: /api/health revision cf03603; /, /fr, /edit-pdf,
+  /merge-pdf, /pricing, /blog, /sitemap.xml 200, /account 307 (sign-in); og:image PNG 200; e2e against the site
+  `editor-scan` + `editor-notices` + `editor-layout` passed; `seo.spec` 5 fail there by design (it expects a local
+  build: localhost origin, indexing off, server tools off), not a regression.
 
 ## ▶ 2026-11-17 (Paris): EDIT PDF FAQ + 6 EDITING GUIDES SAY SCANS CAN BE EDITED — LIVE (`31f7983`, tag `deploy-20261117-081128`)
 
@@ -448,6 +467,7 @@ Owner: "keep indexing the blog and rest of pages so adsense could approve my web
 the handoff; the goal is to submit request to adsense and get approved; check if content is indexed or not like blogs".
 
 **What Google has today (Search Console u/2, hanoonlabs, checked 2026-11-15):**
+
 - 312 pages indexed, 110 not (coverage report data dated **09/11**, Google refreshes it slowly). The 312 are tool pages
   in the 6 languages, the 6 home pages, pricing, privacy, terms, /tools, /blog and /de/blog.
 - **Blog articles indexed: 0 of 246** (41 guides × 6 languages, all real translations, 200, `index, follow`,
@@ -459,6 +479,7 @@ the handoff; the goal is to submit request to adsense and get approved; check if
   window of the daily task's 11 requests on 14/11). /delete-account shows as indexed but is `noindex` live; it will drop.
 
 **Recommendations (Claude's view):**
+
 1. **Do not resubmit AdSense yet.** 4 rejections so far (22 Oct, 27 Oct, 2 Nov, 8 Nov) with the generic "Respectez le
    règlement". Each was sent while Google had indexed none of the reading content, so the reviewer sees a tool app with
    no articles ("low value content"). Resubmit only when **≥ 20 English /blog/ guides show "La page est indexée"** in
@@ -481,6 +502,7 @@ the handoff; the goal is to submit request to adsense and get approved; check if
 the Pages report lags ~6 days; `site:pdf-nova.com/blog` on google.com as a rough cross-check.
 
 **Done the same day (owner: "do whatever u recommand"):**
+
 - `docs/seo/indexing-requests.md`: the 35 French guides not yet listed were added after the English ones (49 left
   in the queue; es/de/it/ar guides wait until these are done).
 - Scheduled task `pdf-nova-indexing` prompt updated: retries a "Petit problème" once, re-sends the sitemap when
@@ -512,6 +534,7 @@ Round 3 itself is described under "Round 3" below.
 ## 2026-11-14: TUTORIAL VIDEO ON /edit-pdf + PRIVACY SENTENCE — LIVE (`da813db`, tag `deploy-20261114-094757`)
 
 Scheduled task `pdfnova-edit-page-video` (owner approvals of 2026-11-11, `docs/history/owner-requests.md`).
+
 - **Video id**: post 30 was `skipped` because the owner posted the same file early (2026-11-13, campaign
   `x20261113-now`, post 214): https://youtu.be/QGXWOyOu3Nk. YouTube API: `public`, embeddable, published
   2026-11-13T00:58:08Z, duration PT1M41S.
@@ -522,15 +545,15 @@ Scheduled task `pdfnova-edit-page-video` (owner approvals of 2026-11-11, `docs/h
   in "Website cookies and browser storage", and a YouTube (Google) line in "Service providers" (player on the Edit
   PDF page, only after a click). Translations are faithful to the English; `LEGAL_UPDATED` → 14 Nov 2026.
 - Merged the newer live branch (`3bdbfd7`, scan editing) before deploying.
-Tests (after the merge): typecheck, lint, i18n:check, units 1675 passed (10 skipped), production build, e2e desktop
-seo + i18n + editor-notices + editor-layout 18 passed. Local production build (Playwright, Chrome): block shown,
-0 YouTube requests and 0 iframes before the click, after the click the youtube-nocookie player loads and plays,
-0 CSP console errors; /fr/edit-pdf shows the block without VideoObject. This checkout lacked `@hyzyla/pdfium`
-(copied from the round-3 worktree's node_modules; not committed). Not run: mobile e2e, other specs.
-Live (curl, 2026-11-14 ~09:5x UTC): /api/health revision da813db; /edit-pdf has `video-heading`, `VideoObject`
-(PT1M41S), no `<iframe>` (youtube.com only in the JSON-LD `embedUrl`); /fr/edit-pdf has the block, no
-VideoObject; /privacy and the 5 translations show the new paragraph; CSP `frame-src` lists only
-`https://www.youtube-nocookie.com` for YouTube. Rollback image `pdf-nova-app:before-edit-video-20261114-094757`.
+  Tests (after the merge): typecheck, lint, i18n:check, units 1675 passed (10 skipped), production build, e2e desktop
+  seo + i18n + editor-notices + editor-layout 18 passed. Local production build (Playwright, Chrome): block shown,
+  0 YouTube requests and 0 iframes before the click, after the click the youtube-nocookie player loads and plays,
+  0 CSP console errors; /fr/edit-pdf shows the block without VideoObject. This checkout lacked `@hyzyla/pdfium`
+  (copied from the round-3 worktree's node_modules; not committed). Not run: mobile e2e, other specs.
+  Live (curl, 2026-11-14 ~09:5x UTC): /api/health revision da813db; /edit-pdf has `video-heading`, `VideoObject`
+  (PT1M41S), no `<iframe>` (youtube.com only in the JSON-LD `embedUrl`); /fr/edit-pdf has the block, no
+  VideoObject; /privacy and the 5 translations show the new paragraph; CSP `frame-src` lists only
+  `https://www.youtube-nocookie.com` for YouTube. Rollback image `pdf-nova-app:before-edit-video-20261114-094757`.
 
 ## 2026-11-13: EDITING SCANNED PAGES (OCR-assisted, "level 4") — LIVE (`3bdbfd7`, tag `deploy-20261113-184151`)
 

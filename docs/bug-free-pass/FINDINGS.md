@@ -52,3 +52,18 @@ Severity: C critical, H high, M medium, L low. Status: DONE (commit), WIP (agent
 | ED-11, ED-14                       | L   | Scan patch per drag frame, draft clones image bytes                                                                                                                                                                                                | OPEN (perf, later)   |
 | Guest 401 on language/theme change | L   | browser cannot tell a signed-in visitor (httpOnly cookie)                                                                                                                                                                                          | OPEN (noise only)    |
 | PG-6..8                            | L   | JSON-LD English string, finder history entry, footer year                                                                                                                                                                                          | OPEN (cosmetic)      |
+
+## Found by the e2e run and fixed
+
+- Font list: Escape also deselected the text object and arrows could nudge it when a row re-rendered — `23da34a`.
+- Admin stat values overflowed a 375 px phone by 18 px (hidden behind the old analytics.spec row failure) — `830d0b8`.
+
+## Verification (2026-11-22, this PC)
+
+- typecheck, lint, i18n:check, knip (2 older exports), build: pass.
+- Unit: 1834 passed, 20 skipped, 0 failed (baseline 1758 passed, 2 failed).
+- e2e full run (2 workers): 269 passed, 26 skipped, 7 failed; all 7 traced (2 tests updated for intended changes,
+  2 real bugs fixed above, 3 load timeouts that pass alone). Re-runs of the touched specs pass. Auth-heavy specs
+  (account, admin-audit) can still time out at sign-in/2FA steps on a busy machine; they pass alone.
+- Not verified: real phones, Safari/Firefox, Office rendering of right-to-left DOCX, Gotenberg/CloudConvert output
+  (providers not available here), deploy-window 5xx (server change, owner).
