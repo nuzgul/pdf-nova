@@ -1,6 +1,21 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-21 (evening): "MAKE IT EXPENSIVE" PASS — branch `claude/expensive-mode-pass`, NOT merged, NOT deployed
+## ▶ 2026-11-22: "MAKE IT EXPENSIVE" PASS — LIVE (`d863258`, tag `deploy-20261122-103930`)
+
+Owner: "Yes, deploy", then "Resume deploy". Merged onto the live head (sidebar reel + admin in the site colours +
+docs, `591206f`) and deployed from a clean worktree (the main checkout had been switched to another session's
+`claude/bug-free-pass`, with an uncommitted `account.spec.ts` edit that is not part of this deploy). Checks on the
+deployed tree: typecheck 0, lint clean, unit 1759 passed / 20 skipped + `public-routes.test` timing out at its fixed
+30 s on a loaded PC (times out the same on the live code; 5/5 in 22 s when warm). deploy.sh: backups, upload, build
+EXIT=0, `/`, `/fr`, `/merge-pdf`, `/pricing`, `/tools`, sitemap 200. **Live check** (headless Chrome, analytics
+blocked): /api/health revision d863258; press 7-14 ms on all six targets; drawer, menus, finder, header search panel
+and tile popover still drawn 177-261 ms after Esc (were 1 frame), Esc closes, focus returns; merge row 0 px from the
+pointer; reduced motion: 0 loops. Rollback image `pdf-nova-app:before-expensive-mode-20261122-103930`.
+
+**When the owner says proceed:** the owner-list items below (redesign bounces, home Back offset, header edge), and
+a real phone check of touch press, page-edge bounce and drawer.
+
+### (history) 2026-11-21 (evening): the pass while it was local — branch `claude/expensive-mode-pass`
 
 Owner: `/premium-ui and expensive-mode-reference` (the skill's expensive mode: how the site responds and moves, no
 restyle). 20 checks on home, /tools, /compress-pdf, /merge-pdf, /edit-pdf, /pricing, 1440 + 375, light + dark,
@@ -24,8 +39,7 @@ job finishes (A5); footer/inline links stay at 24 px (A3).
 **Pending:** real phone (touch press timing, edge bounce, drawer, hit areas); Safari/Firefox (overlays close without
 animation by design); workspace sidebar collapse still animates padding (B8).
 
-**When the owner says proceed:** show him the result (or deploy on his OK: merge `claude/expensive-mode-pass` into
-`claude/inspiring-galileo-9g9wm8` after merging its newest head, `bash scripts/deploy.sh expensive-mode`), then the owner-list items he picks.
+(Deployed 2026-11-22, see the entry above.)
 
 ## ▶ 2026-11-21 (night): ADMIN IN THE WEBSITE'S COLOURS — LIVE (`84871cb`, tag `deploy-20261121-215758`)
 
