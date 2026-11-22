@@ -1409,7 +1409,6 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
               ref={replaceInput}
               type="file"
               accept="image/png,image/jpeg,image/webp"
-              aria-label={t.inspector.replacePicture}
               className="sr-only"
               tabIndex={-1}
               onChange={(e) => {

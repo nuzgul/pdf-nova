@@ -66,7 +66,10 @@ function lostOf(page: Pixels): QualityIssue[] {
 }
 
 /** The turn that makes the text upright (0 when it cannot be told) and what the photo has lost. */
-function readPage(photo: Pixels, detection: DetectResult): { rotation: QuarterTurn; quality: QualityIssue[] } {
+function readPage(
+  photo: Pixels,
+  detection: DetectResult,
+): { rotation: QuarterTurn; quality: QualityIssue[] } {
   let page: Pixels;
   try {
     page = flattenPage(photo, { quad: detection.quad, rotation: 0 }, ORIENTATION_SIDE);

@@ -1504,10 +1504,76 @@ export async function scanPictureAt(
     h: Math.min(raster.h, Math.ceil((found.y + found.h + 1) / sy)) - y0,
   };
   if (area.w < 2 || area.h < 2) return null;
-  const bytes = cut
-    ? await encodePng(raster.ctx.getImageData(area.x, area.y, area.w, area.h).data, area.w, area.h)
-    : null;
-  return { box: pointsOf(raster, area), look: lookAround(raster, area), bytes };
+  // The picture itself: the paper around it is not part of it (cutOut), so the cleared area is no larger than the
+  // picture and a picture moved elsewhere brings no rectangle of its old paper along.
+  const look = lookAround(raster, area);
+  const pixels = raster.ctx.getImageData(area.x, area.y, area.w, area.h);
+  const kept = cutOut(pixels, rgbOf(look.paper), look.noise);
+  if (!kept) return null;
+  const tight: PxRect = { x: area.x + kept.x, y: area.y + kept.y, w: kept.w, h: kept.h };
+  let bytes: Uint8Array | null = null;
+  if (cut) {
+    const own = new Uint8ClampedArray(kept.w * kept.h * 4);
+    for (let y = 0; y < kept.h; y++) {
+      const from = ((kept.y + y) * pixels.width + kept.x) * 4;
+      own.set(pixels.data.subarray(from, from + kept.w * 4), y * kept.w * 4);
+    }
+    bytes = await encodePng(own, kept.w, kept.h);
+  }
+  return { box: pointsOf(raster, tight), look: lookAround(raster, tight), bytes };
+}
+
+/**
+ * A picture cut from a scan without the paper around it: paper that reaches an edge of the cut is made transparent
+ * (in place), whatever its shape, so a logo, a stamp or a signature keeps only its own ink and the paper it
+ * encloses. Returns the box holding what is left, or null when the cut is all paper.
+ */
+function cutOut(cut: ImageData, paper: readonly number[], noise: number): PxRect | null {
+  const { width: w, height: h, data } = cut;
+  const light = paperLight(cut);
+  const paperL = 0.299 * paper[0] + 0.587 * paper[1] + 0.114 * paper[2] || 1;
+  // Paper: each channel within the grain (and a little) of the paper's colour in the light of its place.
+  const near = Math.max(12, 4 * noise);
+  const isPaper = (x: number, y: number) => {
+    const i = 4 * (y * w + x);
+    const k = light(x, y) / paperL;
+    // Brighter than the paper counts as paper too (the estimate of the light is low beside a dark picture).
+    return (
+      data[i] >= paper[0] * k - near &&
+      data[i + 1] >= paper[1] * k - near &&
+      data[i + 2] >= paper[2] * k - near
+    );
+  };
+  // The paper that reaches the edges of the cut, through paper.
+  const around = new Uint8Array(w * h);
+  const queue: number[] = [];
+  const visit = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= w || y >= h || around[y * w + x] || !isPaper(x, y)) return;
+    around[y * w + x] = 1;
+    queue.push(x, y);
+  };
+  for (let x = 0; x < w; x++) (visit(x, 0), visit(x, h - 1));
+  for (let y = 0; y < h; y++) (visit(0, y), visit(w - 1, y));
+  while (queue.length) {
+    const y = queue.pop()!;
+    const x = queue.pop()!;
+    (visit(x - 1, y), visit(x + 1, y), visit(x, y - 1), visit(x, y + 1));
+  }
+  // What stays: everything else, and one pixel around it (the soft edge of its ink).
+  const own = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) own[i] = around[i] ? 0 : 1;
+  const kept = grow(own, w, h, 1);
+  let [x0, y0, x1, y1] = [w, h, -1, -1];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (!kept[i]) {
+        data[4 * i + 3] = 0;
+        continue;
+      }
+      [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+    }
+  return x1 < x0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 
 function drawPiece(

@@ -116,6 +116,7 @@ function greys(p: Pixels, a: Area) {
 /** How many pixels differ outside the given areas (each grown by `slack` points). */
 function changedOutside(before: Pixels, after: Pixels, areas: Area[], slack = 0.8) {
   let count = 0;
+  const seen = [Infinity, Infinity, -Infinity, -Infinity];
   for (let y = 0; y < before.height; y++)
     for (let x = 0; x < before.width; x++) {
       const [u, v] = [x / PT, y / PT];
@@ -126,9 +127,15 @@ function changedOutside(before: Pixels, after: Pixels, areas: Area[], slack = 0.
         before.data[i] !== after.data[i] ||
         before.data[i + 1] !== after.data[i + 1] ||
         before.data[i + 2] !== after.data[i + 2]
-      )
+      ) {
         count++;
+        seen[0] = Math.min(seen[0], u);
+        seen[1] = Math.min(seen[1], v);
+        seen[2] = Math.max(seen[2], u);
+        seen[3] = Math.max(seen[3], v);
+      }
     }
+  if (count) console.log('changed outside', count, seen.map((n) => n.toFixed(1)).join(' '));
   return count;
 }
 
@@ -144,7 +151,7 @@ test('an area drawn over a picture of a scan is cleared to its paper, and nothin
   await expect(tool.getByText('the area is cleared and its paper rebuilt')).toBeVisible({ timeout: 60_000 });
   await expect(surface.locator('image[data-scan-patch]')).toHaveCount(1, { timeout: 60_000 });
   // The panel says what it is and that the scan stays underneath.
-  await expect(tool.getByText('Cleared area', { exact: true })).toBeVisible();
+  await expect(tool.getByText('Cleared area', { exact: true }).first()).toBeVisible();
   await expect(tool.getByText('this hides the area, it does not delete it')).toBeVisible();
   // Plain paper lies all around it: no warning.
   await expect(tool.locator('[data-area-doubt]')).toHaveCount(0);
@@ -232,8 +239,8 @@ test('a picture of a scan is taken off the page by a click, moved, and saved whe
   expect(Math.abs(body(after, moved) - body(before, PHOTO))).toBeLessThan(6);
   const band = (p: Pixels, a: Area) => greys(p, { x: a.x + 30, y: a.y + 44, w: 60, h: 10 }).mean;
   expect(Math.abs(band(after, moved) - band(before, PHOTO))).toBeLessThan(6);
-  // Nothing else changed (the picture's own soft rim reaches a little past its box).
-  expect(changedOutside(before, after, [PHOTO, moved], 4)).toBe(0);
+  // Nothing else changed: the frame is drawn 0.75 pt past the box and its soft edge reaches 2 to 3 px further.
+  expect(changedOutside(before, after, [PHOTO, moved], 3)).toBe(0);
 });
 
 test('a picture of a scan is removed with Delete, or replaced by another picture kept in proportion', async ({
@@ -275,7 +282,7 @@ test('a picture of a scan is removed with Delete, or replaced by another picture
   expect(greys(after, { x: PHOTO.x + 4, y: PHOTO.y + PHOTO.h - 11, w: PHOTO.w - 8, h: 8 }).darkest).toBeGreaterThan(
     190,
   );
-  expect(changedOutside(before, after, [PHOTO], 4)).toBe(0);
+  expect(changedOutside(before, after, [PHOTO], 3)).toBe(0);
 
   // Delete: the new picture goes, the place stays cleared.
   await picture.click();
@@ -285,5 +292,5 @@ test('a picture of a scan is removed with Delete, or replaced by another picture
   out = await saved(page, tool);
   after = await pagePixels(out, DPI);
   expect(greys(after, { x: PHOTO.x + 3, y: PHOTO.y + 3, w: PHOTO.w - 6, h: PHOTO.h - 6 }).darkest).toBeGreaterThan(190);
-  expect(changedOutside(before, after, [PHOTO], 4)).toBe(0);
+  expect(changedOutside(before, after, [PHOTO], 3)).toBe(0);
 });

@@ -674,7 +674,11 @@ function vary(s, index) {
     out.glare = [0.36 + rnd() * 0.28, 0.36 + rnd() * 0.28, s.glare[2] * (0.8 + rnd() * 0.4), s.glare[3]];
   if (s.bgAngle !== undefined) out.bgAngle = s.bgAngle + span(25);
   if (s.page?.under)
-    out.page.under = { ...s.page.under, rz: s.page.under.rz + span(6), dx: s.page.under.dx * (rnd() < 0.5 ? -1 : 1) };
+    out.page.under = {
+      ...s.page.under,
+      rz: s.page.under.rz + span(6),
+      dx: s.page.under.dx * (rnd() < 0.5 ? -1 : 1),
+    };
   return out;
 }
 
@@ -716,7 +720,10 @@ function sceneHtml(s) {
       const w = axis === 'x' ? size : doc.w;
       const h = axis === 'y' ? size : doc.h;
       const pos = i === 0 ? 'left:0;top:0' : axis === 'y' ? 'left:0;top:100%' : 'left:100%;top:0';
-      const hinge = i === 0 ? '' : `transform-origin:${axis === 'y' ? '50% 0' : '0 50%'};transform:${axis === 'y' ? 'rotateX' : 'rotateY'}(${angles[i - 1]}deg);`;
+      const hinge =
+        i === 0
+          ? ''
+          : `transform-origin:${axis === 'y' ? '50% 0' : '0 50%'};transform:${axis === 'y' ? 'rotateX' : 'rotateY'}(${angles[i - 1]}deg);`;
       const shade = Math.min(0.3, Math.abs(tilt) * 0.01);
       const dir = axis === 'y' ? 'to bottom' : 'to right';
       const crease = i > 0 && !p.fold.smooth ? `linear-gradient(${dir},rgba(0,0,0,.16),#0000 4%),` : '';

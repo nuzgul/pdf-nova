@@ -43,6 +43,8 @@ const CLOSE = 10;
 /** A side's paper profile: fitted on this many rows of the band, over this many positions either side. */
 const DEPTH = 12;
 const ALONG = 12;
+/** The positions either side over which the paper's change in depth is measured. */
+const DEPTH_ALONG = 48;
 /** A crossing rule: the strip of band it is looked for in, the share of the strip's row it darkens, its most rows. */
 const STRIP = 32;
 const RULED = 0.9;
@@ -63,7 +65,7 @@ interface Around {
   /** The frame's stretches of rows (see `stretches`): only their pixels are read. */
   rows: Int32Array;
   /** The window's colours, 3 values per pixel. */
-  rgb: Float32Array;
+  rgb: Uint8Array;
   /** Every band pixel's grey against the paper's light there: paper is about 0, ink well below. */
   r: Float32Array;
   /** Band pixels; band pixels on plain paper; paper pixels clear of anything else (to measure and sample). */
@@ -82,7 +84,7 @@ interface Around {
  * The window's frame: the band and the area's first FRAME pixels inside it. Nothing the page is read for lies
  * deeper in the area, so the passes over the page skip the area's middle. As (row, from, to) triples.
  */
-const FRAME = 2 * CLOSE + 4;
+const FRAME = CLOSE + 3;
 function stretches(ww: number, wh: number, x0: number, y0: number, x1: number, y1: number): Int32Array {
   const out: number[] = [];
   for (let y = 0; y < wh; y++)
@@ -172,10 +174,12 @@ function around(crop: Raster, rect: PxRect): Around | null {
   const [x0, y0, x1, y1] = [cx0 - wx, cy0 - wy, cx1 - wx, cy1 - wy];
   const n = ww * wh;
   const rows = stretches(ww, wh, x0, y0, x1, y1);
-  const rgb = new Float32Array(n * 3);
+  const rgb = new Uint8Array(n * 3);
   const L = new Float32Array(n);
   const band = new Uint8Array(n);
   const off = new Uint8Array(n);
+  /** The band's pixels, listed. */
+  const list = new Int32Array(n - (x1 - x0) * (y1 - y0));
   let bandCount = 0;
   for (let s = 0; s < rows.length; s += 3) {
     const y = rows[s];
@@ -188,20 +192,21 @@ function around(crop: Raster, rect: PxRect): Around | null {
       L[j] = luma(data[i], data[i + 1], data[i + 2]);
       if (x < x0 || x >= x1 || y < y0 || y >= y1) {
         band[j] = 1;
-        bandCount++;
+        list[bandCount++] = j;
       } else if (x < x0 + 3 || x >= x1 - 3 || y < y0 + 3 || y >= y1 - 3) off[j] = 1;
     }
   }
   if (bandCount < 16) return null;
   const light = bandLight(L, band, ww, rows);
   const r = L;
-  for (let j = 0; j < n; j++) r[j] = band[j] ? L[j] - light[j] : 0;
+  for (let j = 0; j < n; j++) if (!band[j]) r[j] = 0;
+  for (const j of list) r[j] = L[j] - light[j];
   // The paper's place below its light (the closing rides on the top of the grain, so paper sits below it, with a
   // longer tail down than up) and its spread, from the band pixels that are not clearly ink.
   const hist = new Uint32Array(512);
   let counted = 0;
-  for (let j = 0; j < n; j++)
-    if (band[j] && r[j] >= -40 && r[j] < 64) {
+  for (const j of list)
+    if (r[j] >= -40 && r[j] < 64) {
       hist[Math.floor((r[j] + 64) * 4)]++;
       counted++;
     }
@@ -213,23 +218,25 @@ function around(crop: Raster, rect: PxRect): Around | null {
   const sigma = (high - low) / 2;
   // No paper's grain goes past these bounds, whatever the band holds: a band that is all picture does not widen
   // what counts as paper to take the picture in.
-  const tol = Math.max(8, Math.min(24, 3.5 * (middle - low)));
-  const above = Math.max(8, Math.min(24, 3.5 * (high - middle)));
+  const tol = Math.max(8, Math.min(20, 3.5 * (middle - low)));
+  // Above the paper, more room: next to the area the closing sees half a window, sits lower, and the paper's
+  // brighter grain must not be cut off there.
+  const above = Math.max(16, Math.min(30, 2 * (high - low)));
   // A picture is not paper even where it is as light: it changes too fast from pixel to pixel.
-  const steep = Math.max(16, Math.min(32, 6 * sigma));
+  const steep = Math.max(16, Math.min(24, 6 * sigma));
   const paper = new Uint8Array(n);
   let paperCount = 0;
-  for (let j = 0; j < n; j++) if (band[j]) r[j] -= middle;
-  for (let j = 0; j < n; j++) {
-    if (!band[j]) continue;
+  for (const j of list) r[j] -= middle;
+  for (const j of list) {
     if (r[j] < -tol) {
       off[j] = 1;
       continue;
     }
-    const side = (k: number) => (k >= 0 && k < n && band[k] ? r[k] : r[j]);
+    // Neighbours off the band (the area, the window's edge) count as the pixel itself.
     const x = j % ww;
+    const [e, w, s, nn] = [x + 1 < ww ? j + 1 : j, x > 0 ? j - 1 : j, j + ww < n ? j + ww : j, j >= ww ? j - ww : j];
     const change =
-      Math.abs(side(x + 1 < ww ? j + 1 : -1) - side(x > 0 ? j - 1 : -1)) + Math.abs(side(j + ww) - side(j - ww));
+      Math.abs((band[e] ? r[e] : r[j]) - (band[w] ? r[w] : r[j])) + Math.abs((band[s] ? r[s] : r[j]) - (band[nn] ? r[nn] : r[j]));
     if (r[j] <= above && change <= steep) {
       paper[j] = 1;
       paperCount++;
@@ -238,19 +245,25 @@ function around(crop: Raster, rect: PxRect): Around | null {
   // Samples keep two pixels away from ink (its soft edge is a shade darker) and from the area.
   const near = dilate(off, ww, 2, rows);
   const donor = new Uint8Array(n);
-  for (let j = 0; j < n; j++) donor[j] = paper[j] && !near[j] ? 1 : 0;
+  for (const j of list) donor[j] = paper[j] && !near[j] ? 1 : 0;
   return { ww, wh, x0, y0, x1, y1, wx, wy, rows, rgb, r, band, paper, donor, tol, sigma, bandCount, paperCount };
 }
 
 type Profile = [Float32Array, Float32Array, Float32Array];
 
 /**
- * The paper along one side of the area, at the band's row next to it: for each position, a plane fitted on the
- * paper of the band's first DEPTH rows (distance `d` = 1…DEPTH from the area) over ALONG positions either side,
- * read at d = 1. Positions with too little paper are filled from their neighbours along the side. Null when the
- * side has no paper at all (the page's edge, or all ink).
+ * The paper along one side of the area, at the band's row next to it: for each position, the paper of the band's
+ * first DEPTH rows (distance `d` = 1…DEPTH from the area) over ALONG positions either side, brought to d = 1 by its
+ * change in depth (measured over DEPTH_ALONG positions). Positions with too little paper are filled from their
+ * neighbours along the side. The side is read ALONG positions past both its ends, where the band goes on, so that
+ * its ends (the corners, which steer the whole fill) are read from both sides too. Null when the side has no paper
+ * at all (the page's edge, or all ink).
  */
 function profile(a: Around, len: number, at: (p: number, d: number) => number): Profile | null {
+  const long = sideOf(a, len + 2 * ALONG, (p, d) => at(p - ALONG, d));
+  return long && (long.map((ch) => ch.slice(ALONG, ALONG + len)) as Profile);
+}
+function sideOf(a: Around, len: number, at: (p: number, d: number) => number): Profile | null {
   const K = 15;
   const sums = new Float64Array(len * K);
   for (let p = 0; p < len; p++)
@@ -277,28 +290,54 @@ function profile(a: Around, len: number, at: (p: number, d: number) => number): 
   for (let p = 0; p < len; p++) for (let k = 0; k < K; k++) run[(p + 1) * K + k] = run[p * K + k] + sums[p * K + k];
   const out: Profile = [new Float32Array(len), new Float32Array(len), new Float32Array(len)];
   let any = false;
-  for (let p = 0; p < len; p++) {
-    const [lo, hi] = [Math.max(0, p - ALONG) * K, Math.min(len, p + ALONG + 1) * K];
+  /** The window sums over positions within `reach` of `p`, with q' = q − p: n, Σd', Σd'², Σq', Σq'², Σd'q'. */
+  const windowOf = (p: number, reach: number) => {
+    const [lo, hi] = [Math.max(0, p - reach) * K, Math.min(len, p + reach + 1) * K];
     const t = (k: number) => run[hi + k] - run[lo + k];
-    const n = t(0);
-    if (n < 12) {
+    const [n, sd] = [t(0), t(1)];
+    return {
+      t,
+      n,
+      sd,
+      sdd: t(2),
+      sq: t(3) - p * n,
+      sqq: t(4) - 2 * p * t(3) + p * p * n,
+      sdq: t(5) - p * sd,
+      /** Per colour: Σv, Σd'v, Σq'v. */
+      z: (c: number) => [t(6 + 3 * c), t(7 + 3 * c), t(8 + 3 * c) - p * t(6 + 3 * c)],
+    };
+  };
+  for (let p = 0; p < len; p++) {
+    const near = windowOf(p, ALONG);
+    if (near.n < 12) {
       for (let c = 0; c < 3; c++) out[c][p] = NaN;
       continue;
     }
     any = true;
-    // The paper as a plane in depth and along the side (q' = q − p), read at d = 1, q = p: the light may change
-    // both ways, and where ink hides some rows the change along the side must not pass for one in depth.
-    const [sd, sdd] = [t(1), t(2)];
-    const sq = t(3) - p * n;
-    const sqq = t(4) - 2 * p * t(3) + p * p * n;
-    const sdq = t(5) - p * sd;
+    // How the paper changes away from the side, over a long stretch of it (a plane in depth and along the side, so
+    // that a change along the side where ink hides some rows does not pass for one in depth), kept only as far as
+    // it stands out of what the grain alone would make of it: extrapolating grain would streak the fill.
+    const wide = windowOf(p, DEPTH_ALONG);
+    const { n, sd, sdd, sq, sqq, sdq } = wide;
     const det = n * (sdd * sqq - sdq * sdq) - sd * (sd * sqq - sdq * sq) + sq * (sd * sdq - sdd * sq);
+    const spread = sdd / n - (sd / n) ** 2;
+    // A scan's grain goes in clumps of about 4 × 4 pixels: a twentieth of the samples are independent.
+    const noise = (4.5 * a.sigma) / Math.sqrt(Math.max(1e-9, n * spread));
     for (let c = 0; c < 3; c++) {
-      const [z, zd, zq] = [t(6 + 3 * c), t(7 + 3 * c), t(8 + 3 * c) - p * t(6 + 3 * c)];
-      out[c][p] =
-        det > 1e-9 * n * sdd * sqq
-          ? (z * (sdd * sqq - sdq * sdq) - sd * (zd * sqq - sdq * zq) + sq * (zd * sdq - sdd * zq)) / det
-          : z / n;
+      let slope = 0;
+      if (det > 1e-9 * n * sdd * sqq) {
+        const [z, zd, zq] = wide.z(c);
+        slope = (n * (zd * sqq - sdq * zq) - z * (sd * sqq - sdq * sq) + sq * (sd * zq - zd * sq)) / det;
+        slope *= Math.max(0, 1 - ((2.5 * noise) / Math.abs(slope || 1)) ** 2);
+      }
+      // The paper at d = 1 along the side: a line along it through the nearby paper, less the change in depth.
+      const [z, zd, zq] = near.z(c);
+      const [w0, wq] = [z - slope * near.sd, zq - slope * near.sdq];
+      // The line along the side only where the paper spreads along it (between words its slope is noise, and
+      // carried to a word's far end it would streak): otherwise the plain mean.
+      const den = near.n * near.sqq - near.sq * near.sq;
+      const along = den / (near.n * near.n) >= (ALONG / 4) ** 2;
+      out[c][p] = along ? (w0 * near.sqq - near.sq * wq) / den : w0 / near.n;
     }
   }
   if (!any) return null;
@@ -333,11 +372,11 @@ const minus = (x: Rgb, y: Rgb): Rgb => [x[0] - y[0], x[1] - y[1], x[2] - y[2]];
 const mean = (x: Rgb, y: Rgb): Rgb => [(x[0] + y[0]) / 2, (x[1] + y[1]) / 2, (x[2] + y[2]) / 2];
 
 /** The mean colour of the window's pixels picked by `mask`, or null. */
-function meanOf(a: Around, mask: Uint8Array): Rgb | null {
+function meanOf(a: Around, mask: Uint8Array, keep?: (j: number) => boolean): Rgb | null {
   const sum = [0, 0, 0];
   let n = 0;
   for (let j = 0; j < mask.length; j++) {
-    if (!mask[j]) continue;
+    if (!mask[j] || (keep && !keep(j))) continue;
     for (let c = 0; c < 3; c++) sum[c] += a.rgb[3 * j + c];
     n++;
   }
@@ -428,12 +467,14 @@ function crossing(
  * Grain for the area: patches of the band's paper, taken from random places of the band (randomly flipped), each
  * less the plane that best fits it (its light, even across a shadow), blended where they overlap with weights whose
  * squares add to one so that the grain keeps its strength over the seams. Pixels a patch lacks, or the whole area
- * when the band has no paper, take Gaussian grain of the paper's strength. Returns 3 values per pixel of the area.
+ * when the band has no paper, take Gaussian grain of the paper's strength. Added to the area in `rgba` (`W` pixels
+ * wide), straight into its bytes: each pixel takes the rounding of at most four patches, a fraction of a grey level.
  */
-function transplant(a: Around, random: () => number): Float32Array {
+function transplant(a: Around, random: () => number, rgba: Uint8ClampedArray, W: number) {
   const { ww, wh, x0, y0, x1, y1, donor, rgb, sigma } = a;
   const [rw, rh] = [x1 - x0, y1 - y0];
-  const out = new Float32Array(rw * rh * 3);
+  /** The first byte of the area's row `y` in `rgba`. */
+  const rowAt = (y: number) => 4 * ((a.wy + y0 + y) * W + a.wx + x0);
   // Places a patch can be taken from: wholly in the band, nine tenths paper.
   let S = 0;
   const spots: number[] = [];
@@ -457,8 +498,10 @@ function transplant(a: Around, random: () => number): Float32Array {
   }
   if (!S) {
     // No paper to copy from: what the band's spread says, though no paper grain is that strong.
-    for (let i = 0; i < out.length; i++) out[i] = normal(random) * Math.min(sigma, 6);
-    return out;
+    for (let y = 0; y < rh; y++)
+      for (let x = 0, o = rowAt(y); x < rw; x++, o += 4)
+        for (let c = 0; c < 3; c++) rgba[o + c] += normal(random) * Math.min(sigma, 6);
+    return;
   }
   const O = Math.max(1, S / 8);
   const step = S - O;
@@ -519,20 +562,20 @@ function transplant(a: Around, random: () => number): Float32Array {
         const pv = sv0 - mid;
         const row = (sy + sv0) * ww + sx;
         const wv = weights[v] * normY[ty + v];
+        const line = rowAt(ty + v);
         for (let u = Math.max(0, -tx); u < S && tx + u < rw; u++) {
           const su0 = fx ? S - 1 - u : u;
           const pu = su0 - mid;
           const j = row + su0;
-          const o = 3 * ((ty + v) * rw + tx + u);
+          const o = line + 4 * (tx + u);
           const wt = weights[u] * normX[tx + u] * wv;
           if (donor[j])
             for (let c = 0; c < 3; c++)
-              out[o + c] += wt * (rgb[3 * j + c] - coef[3 * c] - coef[3 * c + 1] * pu - coef[3 * c + 2] * pv);
-          else for (let c = 0; c < 3; c++) out[o + c] += wt * normal(random) * sigma;
+              rgba[o + c] += wt * (rgb[3 * j + c] - coef[3 * c] - coef[3 * c + 1] * pu - coef[3 * c + 2] * pv);
+          else for (let c = 0; c < 3; c++) rgba[o + c] += wt * normal(random) * sigma;
         }
       }
     }
-  return out;
 }
 
 /** A picture of `w` × `h` pixels all of one colour and alpha. */
@@ -587,26 +630,31 @@ export function eraseArea({ crop, rect, seed }: EraseInput): EraseResult | null 
   bottom ??= fromOpposite(top, down(left), down(right));
   left ??= fromOpposite(right!, up(top), up(bottom));
   right ??= fromOpposite(left, down(top), down(bottom));
-  // Each corner is where two sides meet: they are made to agree there.
+  // Each corner is where two sides meet: they are made to agree there, each side bent only near its ends (an end
+  // is read from one side of it alone, so it is the least sure part of a side and must not tilt all of it).
   const tl = mean(first(top), first(left));
   const tr = mean(last(top), first(right));
   const bl = mean(first(bottom), last(left));
   const br = mean(last(bottom), last(right));
-  const meet = (side: Profile, s: Rgb, e: Rgb) => fromOpposite(side, minus(s, first(side)), minus(e, last(side)));
+  const meet = (side: Profile, s: Rgb, e: Rgb): Profile => {
+    const [ds, de] = [minus(s, first(side)), minus(e, last(side))];
+    const len = side[0].length;
+    const reach = Math.min(2 * ALONG, len - 1) || 1;
+    return side.map((ch, c) =>
+      ch.map(
+        (v, p) => v + ds[c] * Math.max(0, 1 - p / reach) + de[c] * Math.max(0, 1 - (len - 1 - p) / reach),
+      ),
+    ) as Profile;
+  };
   [top, bottom, left, right] = [meet(top, tl, tr), meet(bottom, bl, br), meet(left, tl, bl), meet(right, tr, br)];
 
-  (globalThis as any).__erase = { top, bottom, left, right, a };
-  // 2. Ruled lines crossing the area, and the grain.
+  // 2. Ruled lines crossing the area.
   const rows = crossing(a, false, left, right);
   const columns = crossing(a, true, top, bottom);
-  const random = randomSource(seed);
-  const grain = bitonal ? null : transplant(a, random);
-  const inked = new Uint8Array(a.band.length);
-  for (let j = 0; j < inked.length; j++) if (a.band[j] && a.r[j] < -a.tol) inked[j] = 1;
-  const ink = meanOf(a, inked) ?? [0, 0, 0];
+  const ink = meanOf(a, a.band, (j) => a.r[j] < -a.tol) ?? [0, 0, 0];
   const half = Math.max(1, luma(...paperColour) - luma(...ink)) / 2;
 
-  // 3. The fill: a Coons patch of the four sides, less the rules, plus the grain. With u, v across the area, the
+  // 3. The fill: a Coons patch of the four sides, less the rules, then the grain. With u, v across the area, the
   //    patch is top + v·(bottom − top) + a + u·b, where a and b change only from row to row.
   const rgba = flat(W, H, paperColour, 0);
   const across = [0, 1, 2].map((c) => bottom[c].map((v, p) => v - top[c][p]));
@@ -621,7 +669,6 @@ export function eraseArea({ crop, rect, seed }: EraseInput): EraseResult | null 
     const v = (y + 1) / (rh + 1);
     const rowRuled = rows?.on[y] === 1;
     let o = 4 * ((a.wy + y0 + y) * W + a.wx + x0);
-    const g = 3 * y * rw;
     for (let c = 0; c < 3; c++) {
       const [T, D] = [top[c], across[c]];
       const start = left[c][y + 1] - ((1 - v) * tl[c] + v * bl[c]);
@@ -629,7 +676,6 @@ export function eraseArea({ crop, rect, seed }: EraseInput): EraseResult | null 
       for (let x = 0, q = o + c; x < rw; x++, q += 4) {
         const u = (x + 1) / (rw + 1);
         let value = T[x + 1] + v * D[x + 1] + start + u * lean;
-        if (grain) value += grain[g + 3 * x + c];
         if (rowRuled || columnRuled[x]) value -= ruleAt(x, y, u, v, c);
         rgba[q] = value;
       }
@@ -645,6 +691,7 @@ export function eraseArea({ crop, rect, seed }: EraseInput): EraseResult | null 
       for (let c = 0; c < 3; c++) rgba[o + c] = colour[c];
     }
   }
+  if (!bitonal) transplant(a, randomSource(seed), rgba, W);
   return { rgba, paperShare: a.paperCount / a.bandCount, rules: (rows?.lines ?? 0) + (columns?.lines ?? 0) };
 }
 

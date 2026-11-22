@@ -33,7 +33,14 @@ const inside = (box: { x: number; y: number; w: number; h: number }, x: number, 
   x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
 
 describe('assessQuality: what the photo has lost', { timeout: 180_000 }, () => {
-  const ordinary = ['wood-frontal', 'rotated-25', 'perspective', 'corner-shadow', 'yellow-lowlight', 'receipt'];
+  const ordinary = [
+    'wood-frontal',
+    'rotated-25',
+    'perspective',
+    'corner-shadow',
+    'yellow-lowlight',
+    'receipt',
+  ];
 
   it.each(ordinary)('%s: nothing reported', (name) => {
     expect(assessQuality(flatOf(name))).toEqual([]);

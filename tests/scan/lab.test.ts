@@ -17,6 +17,14 @@ import { DEFAULT_ADJUSTMENTS, type Pixels, type QuarterTurn, type ScanFilter } f
 
 const DIR = path.resolve(process.env.SCAN_CORPUS_DIR ?? 'tests/fixtures/scan-corpus');
 const OUT = path.resolve(process.env.SCAN_OUT ?? 'docs/scan-engine');
+/** The fields of truth.json this bench reads. */
+interface Scene {
+  corners: { x: number; y: number }[];
+  text: string | null;
+  lang: string;
+  lost?: string | null;
+}
+
 const run = process.env.SCAN_LAB === '1' && existsSync(path.join(DIR, 'truth.json'));
 
 async function load(file: string, maxSide: number): Promise<Pixels> {
@@ -25,7 +33,11 @@ async function load(file: string, maxSide: number): Promise<Pixels> {
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  return { data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength), width: info.width, height: info.height };
+  return {
+    data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength),
+    width: info.width,
+    height: info.height,
+  };
 }
 const jpeg = (p: Pixels, q = 90) =>
   sharp(Buffer.from(p.data.buffer, p.data.byteOffset, p.data.byteLength), {
@@ -51,7 +63,7 @@ describe.runIf(run && process.env.SCAN_LAB_CAST === '1')('lab cast', () => {
   it('paper and desk colour per scene', async () => {
     const truth = JSON.parse(readFileSync(path.join(DIR, 'truth.json'), 'utf8'));
     const rows: unknown[] = [];
-    for (const [name, t] of Object.entries<any>(truth)) {
+    for (const [name, t] of Object.entries<Scene>(truth)) {
       if (!t.corners) continue;
       const photo = await load(path.join(DIR, `${name}.jpg`), 600);
       const { width: W, height: H, data } = photo;
@@ -86,7 +98,7 @@ describe.runIf(run && process.env.SCAN_LAB_QUALITY === '1')('lab quality', () =>
   it('assesses every scene as the worker does', async () => {
     const truth = JSON.parse(readFileSync(path.join(DIR, 'truth.json'), 'utf8'));
     const rows: unknown[] = [];
-    for (const [name, t] of Object.entries<any>(truth)) {
+    for (const [name, t] of Object.entries<Scene>(truth)) {
       const photo = await load(path.join(DIR, `${name}.jpg`), 1600);
       const det = detectDocument(photo);
       const page = flattenPage(photo, { quad: det.quad, rotation: 0 }, 1000);
@@ -114,7 +126,7 @@ describe.runIf(run && !process.env.SCAN_LAB_QUALITY && !process.env.SCAN_LAB_CAS
     const engines: Record<string, OcrWorker> = {};
     mkdirSync(OUT, { recursive: true });
     const out: Record<string, unknown>[] = [];
-    for (const [name, t] of Object.entries<any>(truth)) {
+    for (const [name, t] of Object.entries<Scene>(truth)) {
       if (!scenes.some((s) => name.startsWith(s)) || !t.text) continue;
       const lang = t.lang as string;
       engines[lang] ??= await (async () => {
@@ -144,7 +156,11 @@ describe.runIf(run && !process.env.SCAN_LAB_QUALITY && !process.env.SCAN_LAB_CAS
       const read = async (p: Pixels, factor = 1.5) => {
         let img = await jpeg(p);
         const f = Math.min(factor, 3300 / Math.max(p.width, p.height));
-        if (f > 1.1) img = await sharp(img).resize({ width: Math.round(p.width * f) }).jpeg({ quality: 92 }).toBuffer();
+        if (f > 1.1)
+          img = await sharp(img)
+            .resize({ width: Math.round(p.width * f) })
+            .jpeg({ quality: 92 })
+            .toBuffer();
         const text = (await engines[lang].recognize(img)).data.text;
         return +recall(t.text, text).toFixed(2);
       };
@@ -161,7 +177,8 @@ describe.runIf(run && !process.env.SCAN_LAB_QUALITY && !process.env.SCAN_LAB_CAS
         }
         const img = applyFilter(flat, filter as ScanFilter, adj);
         row[f] = await read(img, factor);
-        if (process.env.SCAN_LAB_SAVE) writeFileSync(path.join(OUT, `lab-${name}-${f.replace(/[:=]/g, '_')}.jpg`), await jpeg(img));
+        if (process.env.SCAN_LAB_SAVE)
+          writeFileSync(path.join(OUT, `lab-${name}-${f.replace(/[:=]/g, '_')}.jpg`), await jpeg(img));
         continue;
         row[f] = await read(img);
         if (process.env.SCAN_LAB_SAVE) writeFileSync(path.join(OUT, `lab-${name}-${f}.jpg`), await jpeg(img));

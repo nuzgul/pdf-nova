@@ -28,20 +28,26 @@ export function assessQuality(page: Pixels): QualityIssue[] {
   const paper = new Float32Array(n);
   const low = new Float32Array(n);
   const burnt = new Float32Array(n);
-  const values = new Float32Array(cell * cell);
+  // Percentiles from a 256-level histogram per cell (a sort per cell cost more than the rest together).
+  const hist = new Uint32Array(256);
+  const k = cell * cell;
+  const at = (rank: number) => {
+    let acc = 0;
+    for (let v = 0; v < 256; v++) if ((acc += hist[v]) > rank) return v;
+    return 255;
+  };
   for (let j = 0; j < gh; j++) {
     for (let i = 0; i < gw; i++) {
-      let k = 0;
+      hist.fill(0);
       let b = 0;
       for (let y = j * cell; y < (j + 1) * cell; y++) {
         for (let x = i * cell, p = (y * W + x) * 4; x < (i + 1) * cell; x++, p += 4) {
-          values[k++] = lum[y * W + x];
+          hist[lum[y * W + x] | 0]++;
           if (data[p] >= BURNT && data[p + 1] >= BURNT && data[p + 2] >= BURNT) b++;
         }
       }
-      values.sort();
-      paper[j * gw + i] = values[Math.floor(k * 0.9)];
-      low[j * gw + i] = values[Math.floor(k * 0.05)];
+      paper[j * gw + i] = at(Math.floor(k * 0.9));
+      low[j * gw + i] = at(Math.floor(k * 0.05));
       burnt[j * gw + i] = b / k;
     }
   }
@@ -166,7 +172,13 @@ function components(flag: Uint8Array, gw: number, gh: number): Component[] {
 }
 
 /** Paper levels of the cells just outside a region (two cells deep), sorted. */
-function ringLevels(members: number[], flag: Uint8Array, paper: Float32Array, gw: number, gh: number): number[] {
+function ringLevels(
+  members: number[],
+  flag: Uint8Array,
+  paper: Float32Array,
+  gw: number,
+  gh: number,
+): number[] {
   const ring = new Set<number>();
   for (const k of members) {
     const x = k % gw;

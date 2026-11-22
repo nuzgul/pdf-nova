@@ -17,6 +17,7 @@ import { detectDocument } from '@/lib/scan/detect';
 import { resolveAuto } from '@/lib/scan/enhance';
 import { toPixels } from '@/lib/scan/geometry';
 import { flattenPage, renderPage } from '@/lib/scan/pipeline';
+import { assessQuality } from '@/lib/scan/quality';
 import {
   CONFIDENT,
   DEFAULT_ADJUSTMENTS,
@@ -44,6 +45,8 @@ interface Truth {
   text: string | null;
   lang: 'eng' | 'ara' | null;
   doc: string | null;
+  /** Round 2: what the photo itself has lost ('glare' | 'dark' | 'blur'), for quality.ts. */
+  lost?: string | null;
 }
 
 async function load(file: string, maxSide: number): Promise<Pixels> {
@@ -222,6 +225,9 @@ describe.runIf(run)('scanner on the photo corpus', () => {
         found: detection.found,
         confidence: +detection.confidence.toFixed(2),
         detectMs,
+        // What the photo has lost, as the worker reads it (flattened at 1000 px, before cleaning).
+        lost: t.lost ?? null,
+        quality: assessQuality(flattenPage(small, { quad: detection.quad, rotation: 0 }, 1000)),
       };
       let shift = 0;
       if (t.corners && t.expect !== 'full') {
@@ -341,6 +347,10 @@ describe.runIf(run)('scanner on the photo corpus', () => {
         expect(row.cornerErrorPct as number, scene).toBeLessThan(1.5);
       }
       if (row.expect === 'full') expect(row.keptAreaPct as number, scene).toBeGreaterThan(90);
+      // Lost information is reported where the photo lost it, and nowhere else.
+      const kinds = (row.quality as { kind: string }[]).map((q) => q.kind);
+      if (row.lost) expect(kinds, scene).toContain(row.lost);
+      else expect(kinds, scene).toEqual([]);
       // A doubtful page may be missed, but then it must say so; it must never be confidently wrong.
       if (row.expect === 'hard' && (row.confidence as number) >= CONFIDENT)
         expect(row.cornerErrorPct as number, scene).toBeLessThan(3);
