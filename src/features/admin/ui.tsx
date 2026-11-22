@@ -1,5 +1,5 @@
 import Link from '@/i18n/Link';
-import type { CSSProperties, ReactNode } from 'react';
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { localeDir } from '@/i18n/config';
 import { fmt } from '@/i18n/format';
 import { getLocale } from '@/i18n/server';
@@ -27,23 +27,33 @@ const NEEDS_BIDI = /[\p{L}؜‎‏‪-‮⁦-⁩]/u;
  */
 export async function RollingValue({ text }: { text: string }) {
   const rtl = localeDir(await getLocale()) === 'rtl';
-  if (rtl && NEEDS_BIDI.test(text)) return <span className="whitespace-nowrap tabular-nums">{text}</span>;
+  if (rtl && NEEDS_BIDI.test(text)) return <span className="tabular-nums">{text}</span>;
   const chars = [...text];
   const digits = chars.filter((c) => c >= '0' && c <= '9').length;
   let seen = 0;
+  const boxes = chars.map((c, i) => {
+    // Keyed from the right so the units digit stays the same element when the value gains a digit.
+    const key = chars.length - i;
+    if (c < '0' || c > '9') return <span key={`c${key}`}>{c}</span>;
+    const k = digits - 1 - seen++;
+    return (
+      <span key={`d${key}`} className="adm-digit" style={{ '--d': c, '--k': k } as CSSProperties}>
+        {c}
+      </span>
+    );
+  });
+  // Each digit is an inline-block, which a line could break between: keep every word whole, but let a long value
+  // ("3 min 20 s") wrap at its spaces instead of pushing a phone-width card (and the page) sideways.
+  const words: ReactNode[][] = [[]];
+  chars.forEach((c, i) => (c === ' ' ? words.push([]) : words[words.length - 1]!.push(boxes[i])));
   return (
-    <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
-      {chars.map((c, i) => {
-        // Keyed from the right so the units digit stays the same element when the value gains a digit.
-        const key = chars.length - i;
-        if (c < '0' || c > '9') return <span key={`c${key}`}>{c}</span>;
-        const k = digits - 1 - seen++;
-        return (
-          <span key={`d${key}`} className="adm-digit" style={{ '--d': c, '--k': k } as CSSProperties}>
-            {c}
-          </span>
-        );
-      })}
+    <bdi dir="ltr" className="tabular-nums">
+      {words.map((word, i) => (
+        <Fragment key={`w${words.length - i}`}>
+          {i > 0 && ' '}
+          <span className="whitespace-nowrap">{word}</span>
+        </Fragment>
+      ))}
     </bdi>
   );
 }
@@ -102,7 +112,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
   return (
     <div className="surface-card min-w-0 p-4">
       <p className="text-label-md text-on-surface-variant">{label}</p>
-      <p className="mt-2 font-display text-[1.625rem] leading-8 font-semibold tracking-[-0.02em] text-on-surface tabular-nums">
+      <p className="mt-2 font-display text-[1.375rem] leading-7 font-semibold tracking-[-0.02em] text-on-surface tabular-nums sm:text-[1.625rem] sm:leading-8">
         {typeof value === 'string' ? <RollingValue text={value} /> : value}
       </p>
       {hint && <p className="mt-1.5 text-label-sm text-on-surface-variant">{hint}</p>}
