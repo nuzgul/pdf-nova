@@ -5,7 +5,7 @@
  *  1. EXACT — the source PDF's own font resource, when it can be reused and has every character of the text
  *     (re-checked whenever the text changes: a new character can turn EXACT into the face below and back);
  *  2. MATCHED — the same font from a different file: the standard PDF font of the same name, an uploaded font
- *     of the same family, or a library family of that name or metric-compatible with it (Arial → Arimo,
+ *     or a font installed on this device (device-fonts.ts) of the same family, or a library family of that name or metric-compatible with it (Arial → Arimo,
  *     Calibri → Carlito…), at the closest real weight;
  *  3. FALLBACK — the closest design available: a library family that resembles it, else one of its category.
  * Only FALLBACK is flagged to the user ("Closest available font: X"); the status never claims more than that.
@@ -158,11 +158,20 @@ export function resolveFont(req: FontRequest): FontChoice {
   }
 
   if (family) {
+    // An uploaded font or one installed on this device (device-fonts.ts) of the same family, width and slant: the
+    // real design, ahead of any library look-alike. The nearest weight wins (Calibri, not Calibri Light).
+    let best: FontChoice | undefined;
     for (const upload of req.uploads ?? []) {
       const w = upload.weight ?? (upload.bold ? 700 : 400);
-      if (isMatch(name, parseFontName(upload.name).family, weight, w, italic, upload.italic))
-        return { source: 'upload', status: 'matched', upload, weight: w, italic, label: upload.name };
+      const face = parseFontName(upload.name);
+      if (
+        face.stretch === name.stretch &&
+        isMatch(name, face.family, weight, w, italic, upload.italic) &&
+        (!best || Math.abs(w - weight) < Math.abs(best.weight - weight))
+      )
+        best = { source: 'upload', status: 'matched', upload, weight: w, italic, label: upload.name };
     }
+    if (best) return best;
     for (const f of FONT_REGISTRY) {
       if (!covers(f, scripts)) continue;
       const w = faceWeight(f, weight, italic, 100);

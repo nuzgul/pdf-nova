@@ -93,6 +93,15 @@ const scan = {
     check: 'Check the corners: the page outline may be slightly off.',
     /** Button in the notice (opens the corner editor). */
     fix: 'Check corners',
+    /**
+     * What the photo itself has lost; the scanner does not invent it. {percent} is the share of the page.
+     */
+    lost: {
+      glare:
+        'A reflection has burnt out about {percent}% of this page. The text there is not in the photo: take it again without the reflection.',
+      dark: 'About {percent}% of this page is too dark for its text to show. Take the photo again with more light.',
+      blur: 'This photo is out of focus, so small text may not be readable. Take it again, holding the camera still.',
+    },
   },
 
   /** Preview and its toolbar. */

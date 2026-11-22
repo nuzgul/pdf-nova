@@ -339,7 +339,15 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
         return null;
     }
     const at = (k: number) => (k < line.xs.length ? line.xs[k] : line.end);
-    const ctx = [line.glyphs[c], line.glyphs[c - 1], line.glyphs[d]].find(Boolean)?.[0] ?? -1;
+    // The font of the text the new characters land in: the replaced glyph's, else its neighbours'. Of those, the one
+    // that has the most of the new characters (itself or another subset of its typeface): a letter typed over a
+    // look-alike letter of an earlier edit is written in the line's own font again when that font has it.
+    const typed = [...now.slice(c, now.length - s)];
+    const has = (f: number) =>
+      typed.filter((ch) => [f, ...(src.fonts[f]?.siblings ?? [])].some((i) => src.fonts[i]?.ref.glyphs?.[ch]))
+        .length;
+    const near = [line.glyphs[c], line.glyphs[c - 1], line.glyphs[d]].flatMap((g) => (g ? [g[0]] : []));
+    const ctx = near.reduce((best, f) => (has(f) > has(best) ? f : best), near[0] ?? -1);
     const font = src.fonts[ctx];
     const face: Face | undefined =
       font &&

@@ -82,7 +82,8 @@ beforeAll(async () => {
 const opts = () => ({
   standardFontDataUrl: `${process.cwd().replaceAll('\\', '/')}/node_modules/pdfjs-dist/standard_fonts/`,
 });
-const squash = (t: string) => t.replace(/\s+/g, '');
+// NFKC: a presentation form (pdf.js reads Skia's Arabic and ligature glyphs as them) is the same text as its letters.
+const squash = (t: string) => t.normalize('NFKC').replace(/\s+/g, '');
 const read = (file: string) => new Uint8Array(readFileSync(path.join(DIR, file)));
 
 /* ------------------------------------------- copies of precision-corpus.test.ts helpers (not exported there) */
@@ -332,6 +333,7 @@ interface Row {
   otherPages?: number;
   text?: boolean;
   pdfiumText?: boolean;
+  editorText?: boolean;
   fontsBefore?: string[];
   fontsAfter?: string[];
   /** Fonts drawing the line after the export that did not draw it before (a stand-in). */
@@ -448,7 +450,12 @@ async function measure(
         await doc.loadingTask.destroy();
       }
     };
-    row.text = squash(await jsText(out.pdf)).includes(squash(newLine));
+    // pdf.js joins the items of a right-to-left line in content order: judged only where the original reads right.
+    row.text =
+      !squash(await jsText(original)).includes(squash(line)) ||
+      squash(await jsText(out.pdf)).includes(squash(newLine));
+    // The editor itself, reopening the export, reads the intended line (in reading order).
+    row.editorText = (await detect(out.pdf, page)).runs.some((rr) => squash(rr.text).includes(squash(newLine)));
     // PDFium gives some right-to-left text in another order than pdf.js, in the original already (as in the corpus).
     row.pdfiumText =
       !squash(o.pdfium.text).includes(squash(line)) || squash(x.pdfium.text).includes(squash(newLine));
@@ -512,6 +519,7 @@ async function measure(
     if (row.otherPages) row.findings.push(`${row.otherPages} px changed on other pages`);
     if (!row.text) row.findings.push('pdf.js text of the line is not the intended text');
     if (!row.pdfiumText) row.findings.push('PDFium text of the line is not the intended text');
+    if (!row.editorText) row.findings.push('the editor does not read the intended line in the export');
     if (row.check !== 'clean') row.findings.push(`after-save check: ${row.check}`);
     if (row.kept) row.findings.push(`kept: ${row.kept}`);
     if (row.level === 1 && row.newFonts.length)

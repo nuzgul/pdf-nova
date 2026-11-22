@@ -21,7 +21,13 @@ interface Page {
 function page(
   w: number,
   h: number,
-  o: { tint?: Rgb; light?: (x: number, y: number) => number; noise?: number; blur?: number; seed?: number } = {},
+  o: {
+    tint?: Rgb;
+    light?: (x: number, y: number) => number;
+    noise?: number;
+    blur?: number;
+    seed?: number;
+  } = {},
 ): Page {
   const tint = o.tint ?? [236, 236, 236];
   const light = new Float32Array(w * h);
@@ -52,7 +58,7 @@ function box(p: Page, x: number, y: number, w: number, h: number, ink: Rgb) {
 /** A line of "words" (dashes of ink) from x0 to x1. */
 function words(p: Page, x0: number, x1: number, y: number, h: number, ink: Rgb, seed = 3) {
   const random = randomSource(seed);
-  for (let x = x0; x < x1; ) {
+  for (let x = x0; x < x1;) {
     const len = 20 + Math.floor(random() * 50);
     box(p, x, y, Math.min(len, x1 - x), h, ink);
     x += len + 10 + Math.floor(random() * 6);
@@ -67,7 +73,10 @@ function photo(p: Page, x: number, y: number, w: number, h: number, seed = 5, fr
       const edge = xx - x < frame || x + w - 1 - xx < frame || yy - y < frame || y + h - 1 - yy < frame;
       const v = edge
         ? 25
-        : 120 + 60 * Math.sin(xx / 7) * Math.cos(yy / 11) + 40 * Math.sin((xx + yy) / 23) + 15 * normal(random);
+        : 120 +
+          60 * Math.sin(xx / 7) * Math.cos(yy / 11) +
+          40 * Math.sin((xx + yy) / 23) +
+          15 * normal(random);
       const i = yy * p.w + xx;
       p.rgb.set([v * p.light[i], v * 0.9 * p.light[i], v * 0.7 * p.light[i]], i * 3);
     }
@@ -83,7 +92,6 @@ function raster(p: Page): Raster {
 }
 
 const lum = (d: ArrayLike<number>, i: number) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-
 
 // ---------------------------------------------------------------------------
 // Measures
@@ -106,18 +114,24 @@ function borderSteps(img: Raster, out: EraseResult, r: PxRect): number[] {
   const S = 32;
   for (let x = r.x; x + S <= r.x + r.w; x += S) {
     if (r.y >= 4)
-      steps.push(meanIn(out.rgba, w, { x, y: r.y, w: S, h: 4 }) - meanIn(img.data, w, { x, y: r.y - 4, w: S, h: 4 }));
+      steps.push(
+        meanIn(out.rgba, w, { x, y: r.y, w: S, h: 4 }) - meanIn(img.data, w, { x, y: r.y - 4, w: S, h: 4 }),
+      );
     if (r.y + r.h + 4 <= h)
       steps.push(
-        meanIn(out.rgba, w, { x, y: r.y + r.h - 4, w: S, h: 4 }) - meanIn(img.data, w, { x, y: r.y + r.h, w: S, h: 4 }),
+        meanIn(out.rgba, w, { x, y: r.y + r.h - 4, w: S, h: 4 }) -
+          meanIn(img.data, w, { x, y: r.y + r.h, w: S, h: 4 }),
       );
   }
   for (let y = r.y; y + S <= r.y + r.h; y += S) {
     if (r.x >= 4)
-      steps.push(meanIn(out.rgba, w, { x: r.x, y, w: 4, h: S }) - meanIn(img.data, w, { x: r.x - 4, y, w: 4, h: S }));
+      steps.push(
+        meanIn(out.rgba, w, { x: r.x, y, w: 4, h: S }) - meanIn(img.data, w, { x: r.x - 4, y, w: 4, h: S }),
+      );
     if (r.x + r.w + 4 <= w)
       steps.push(
-        meanIn(out.rgba, w, { x: r.x + r.w - 4, y, w: 4, h: S }) - meanIn(img.data, w, { x: r.x + r.w, y, w: 4, h: S }),
+        meanIn(out.rgba, w, { x: r.x + r.w - 4, y, w: 4, h: S }) -
+          meanIn(img.data, w, { x: r.x + r.w, y, w: 4, h: S }),
       );
   }
   return steps;
@@ -137,7 +151,10 @@ function blockErrors(rgba: ArrayLike<number>, truth: Page, r: PxRect): number[] 
         for (let xx = x; xx < x + B; xx++) {
           const i = yy * truth.w + xx;
           got += lum(rgba, 4 * i);
-          want += lum(truth.tint.map((v) => v * truth.light[i]), 0);
+          want += lum(
+            truth.tint.map((v) => v * truth.light[i]),
+            0,
+          );
         }
       errors.push((got - want) / (B * B));
     }
@@ -166,7 +183,8 @@ function grainStats(d: ArrayLike<number>, w: number, r: PxRect, fine = 0) {
       const [x, y] = [i % r.w, Math.floor(i / r.w)];
       let [s, n] = [0, 0];
       for (let yy = Math.max(0, y - fine); yy <= Math.min(r.h - 1, y + fine); yy++)
-        for (let xx = Math.max(0, x - fine); xx <= Math.min(r.w - 1, x + fine); xx++) [s, n] = [s + v[yy * r.w + xx], n + 1];
+        for (let xx = Math.max(0, x - fine); xx <= Math.min(r.w - 1, x + fine); xx++)
+          [s, n] = [s + v[yy * r.w + xx], n + 1];
       return value - s / n;
     });
   const m = v.reduce((s, x) => s + x, 0) / v.length;
@@ -202,7 +220,10 @@ function save(name: string, img: Raster, out: EraseResult) {
     for (let x = 0; x < w; x++) {
       const i = 4 * (y * w + x);
       both.set(img.data.subarray(i, i + 4), 4 * (y * 2 * w + x));
-      both.set(out.rgba[i + 3] ? out.rgba.subarray(i, i + 4) : img.data.subarray(i, i + 4), 4 * (y * 2 * w + w + x));
+      both.set(
+        out.rgba[i + 3] ? out.rgba.subarray(i, i + 4) : img.data.subarray(i, i + 4),
+        4 * (y * 2 * w + w + x),
+      );
     }
   pictures.push(
     encodePng(both, 2 * w, h).then((png) => {
@@ -267,7 +288,10 @@ describe('eraseArea', () => {
       let [got, want] = [0, 0];
       for (let x = rect.x; x < rect.x + rect.w; x++) {
         got += lum(out.rgba, 4 * (y * 360 + x));
-        want += lum(keep.tint.map((v) => v * keep.light[y * 360 + x]), 0);
+        want += lum(
+          keep.tint.map((v) => v * keep.light[y * 360 + x]),
+          0,
+        );
       }
       rowsOff.push((got - want) / rect.w);
     }
@@ -276,14 +300,24 @@ describe('eraseArea', () => {
       let [got, want] = [0, 0];
       for (let y = rect.y + 14; y < rect.y + rect.h - 14; y++) {
         got += lum(out.rgba, 4 * (y * 360 + x));
-        want += lum(keep.tint.map((v) => v * keep.light[y * 360 + x]), 0);
+        want += lum(
+          keep.tint.map((v) => v * keep.light[y * 360 + x]),
+          0,
+        );
       }
       colsOff.push((got - want) / (rect.h - 28));
     }
     let darkest = 255;
     for (let y = rect.y; y < rect.y + rect.h; y++)
       for (let x = rect.x; x < rect.x + rect.w; x++)
-        darkest = Math.min(darkest, lum(out.rgba, 4 * (y * 360 + x)) - lum(keep.tint.map((v) => v * keep.light[y * 360 + x]), 0));
+        darkest = Math.min(
+          darkest,
+          lum(out.rgba, 4 * (y * 360 + x)) -
+            lum(
+              keep.tint.map((v) => v * keep.light[y * 360 + x]),
+              0,
+            ),
+        );
     const inside = lightInside(out, keep, rect, noise);
     numbers.bleed = {
       rowMax: round(maxAbs(rowsOff)),
@@ -323,8 +357,12 @@ describe('eraseArea', () => {
     };
     const t = raster(truth);
     const ruleRows = [150, 151, 240, 241, 242];
-    const ruleError = maxAbs(ruleRows.map((y) => along(y, null, out.rgba, 420) - along(y, null, t.data, 420)));
-    const columnError = maxAbs([210, 211].map((x) => along(null, x, out.rgba, 420) - along(null, x, t.data, 420)));
+    const ruleError = maxAbs(
+      ruleRows.map((y) => along(y, null, out.rgba, 420) - along(y, null, t.data, 420)),
+    );
+    const columnError = maxAbs(
+      [210, 211].map((x) => along(null, x, out.rgba, 420) - along(null, x, t.data, 420)),
+    );
     // Thickness: the rows of the fill clearly darker than its paper, between 140 and 160 and between 230 and 250.
     const paperRow = along(170, null, out.rgba, 420);
     const thick = (a: number, b: number) => {
@@ -335,7 +373,8 @@ describe('eraseArea', () => {
     // The rule that stops, and the photo's frame: paper inside the area.
     const stopped = along(200, null, out.rgba, 420) - along(200, null, t.data, 420);
     const frameRows = [160, 161, 162, 163, 226, 227, 228, 229].map(
-      (y) => meanIn(out.rgba, 420, { x: 232, y, w: 66, h: 1 }) - meanIn(t.data, 420, { x: 232, y, w: 66, h: 1 }),
+      (y) =>
+        meanIn(out.rgba, 420, { x: 232, y, w: 66, h: 1 }) - meanIn(t.data, 420, { x: 232, y, w: 66, h: 1 }),
     );
     numbers.rules = {
       carried: out.rules,
@@ -368,7 +407,10 @@ describe('eraseArea', () => {
     const want = grainStats(raster(truth).data, 360, inner);
     // Repetition: the texture's correlation at every longer lag stays as low as the page's (slower changes, the
     // light carried in, are measured apart: the 16-pixel blocks against the page).
-    const [gotFine, wantFine] = [grainStats(out.rgba, 360, inner, 6), grainStats(raster(truth).data, 360, inner, 6)];
+    const [gotFine, wantFine] = [
+      grainStats(out.rgba, 360, inner, 6),
+      grainStats(raster(truth).data, 360, inner, 6),
+    ];
     let [echo, echoLag, pageEcho] = [0, 0, 0];
     for (let lag = 4; lag <= 40; lag++) {
       const e = Math.max(Math.abs(gotFine.corr(lag, 0)), Math.abs(gotFine.corr(0, lag)));
@@ -411,7 +453,8 @@ describe('eraseArea', () => {
     save('tint', img, out);
     const channel = (d: ArrayLike<number>, c: number) => {
       let s = 0;
-      for (let y = rect.y; y < rect.y + rect.h; y++) for (let x = rect.x; x < rect.x + rect.w; x++) s += d[4 * (y * 300 + x) + c];
+      for (let y = rect.y; y < rect.y + rect.h; y++)
+        for (let x = rect.x; x < rect.x + rect.w; x++) s += d[4 * (y * 300 + x) + c];
       return s / (rect.w * rect.h);
     };
     const off = [0, 1, 2].map((c) => channel(out.rgba, c) - tint[c]);
@@ -426,7 +469,8 @@ describe('eraseArea', () => {
     const rect = { x: 80, y: 70, w: 140, h: 110 };
     // A logo inside: a solid disk.
     for (let y = 80; y < 170; y++)
-      for (let x = 100; x < 200; x++) if ((x - 150) ** 2 + (y - 125) ** 2 < 40 ** 2) box(p, x, y, 1, 1, [0, 0, 0]);
+      for (let x = 100; x < 200; x++)
+        if ((x - 150) ** 2 + (y - 125) ** 2 < 40 ** 2) box(p, x, y, 1, 1, [0, 0, 0]);
     const img = raster(p);
     const out = eraseArea({ crop: img, rect, seed: 6 })!;
     save('bitonal', img, out);
@@ -523,7 +567,12 @@ describe('eraseArea', () => {
   });
 
   it('clears a 1000 × 1000 area with a 48 px band quickly', () => {
-    const truth = page(1096, 1096, { noise: 3, blur: 1, seed: 20, light: (x, y) => 1 - 0.2 * ((x + y) / 2192) });
+    const truth = page(1096, 1096, {
+      noise: 3,
+      blur: 1,
+      seed: 20,
+      light: (x, y) => 1 - 0.2 * ((x + y) / 2192),
+    });
     const scan = clone(truth);
     photo(scan, 60, 60, 976, 976);
     words(scan, 48, 1040, 20, 12, [40, 40, 40]);
@@ -539,14 +588,18 @@ describe('eraseArea', () => {
       times.push(performance.now() - t0);
     }
     times.sort((x, y) => x - y);
-    numbers.speed = { ms: times.map((t) => round(t, 1)), fastest: round(times[0], 1), median: round(times[3], 1) };
+    numbers.speed = {
+      ms: times.map((t) => round(t, 1)),
+      fastest: round(times[0], 1),
+      median: round(times[3], 1),
+    };
     expect(out).not.toBeNull();
     expect(times[0]).toBeLessThan(200);
   });
 });
 
 describe('areaLook', () => {
-  it("measures the paper, the ink and the grain around an area", () => {
+  it('measures the paper, the ink and the grain around an area', () => {
     const tint: Rgb = [238, 232, 214];
     const p = page(300, 240, { tint, noise: 3, seed: 21 });
     words(p, 30, 270, 50, 12, [50, 45, 90]);
@@ -569,7 +622,8 @@ describe('areaAt', () => {
   photo(p, 100, 150, 360, 240);
   // A logo: a solid disk.
   for (let y = 190; y < 330; y++)
-    for (let x = 880; x < 1020; x++) if ((x - 950) ** 2 + (y - 260) ** 2 < 70 ** 2) box(p, x, y, 1, 1, [40, 60, 140]);
+    for (let x = 880; x < 1020; x++)
+      if ((x - 950) ** 2 + (y - 260) ** 2 < 70 ** 2) box(p, x, y, 1, 1, [40, 60, 140]);
   // A stamp: a red box with words inside, well clear of its sides.
   const red: Rgb = [180, 40, 40];
   box(p, 760, 450, 200, 3, red);

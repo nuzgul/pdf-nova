@@ -333,6 +333,7 @@ const editor = {
       document: 'Document fonts',
       recent: 'Recently used',
       uploaded: 'Uploaded',
+      device: 'On this computer',
       standard: 'PDF standard',
       library: 'PDF NOVA fonts',
     },
@@ -352,6 +353,21 @@ const editor = {
     original: '{font} (original)',
     /** Font button label for a metric-compatible stand-in: {font} is the face, {compatible} the original family. */
     triggerCompatible: '{font}, {compatible}-compatible',
+    /** Font button label for a font installed on this computer (device-fonts.ts). {font} is its name. */
+    triggerDevice: '{font} (this computer)',
+    /** Using the fonts installed on this computer for letters the PDF’s embedded fonts lack. */
+    device: {
+      use: 'Use this computer’s fonts',
+      hint: 'For letters this PDF’s fonts lack, use the same fonts if they are installed here. Your browser asks for permission; fonts are read on this device only.',
+      denied: 'The browser did not allow access to this computer’s fonts.',
+      none: 'None of this document’s fonts is installed on this computer.',
+      /** {fonts} is a list of face names, e.g. "Arial, Arial Bold". */
+      found: 'Found on this computer: {fonts}.',
+      /** A face that could not be used. {font} is its name, {reason} one of the font errors. */
+      refused: '{font} cannot be used: {reason}',
+      /** Note under such a face in the list. */
+      note: 'Installed on this computer',
+    },
   },
 
   /** Why saving cannot remove an original text (shown after "Covered, original kept underneath"). */
@@ -429,6 +445,8 @@ const editor = {
     invalidTable: 'The font contains an invalid table.',
     permissionsTable: 'The font permissions table is invalid.',
     woff2Damaged: 'This WOFF2 font is damaged and could not be decoded.',
+    deviceTooBig: 'This installed font is larger than 5 MB, too large to embed.',
+    deviceCollection: 'This face was not found in its font collection file.',
   },
 
   /** Editing surface (also used by the form builder). */

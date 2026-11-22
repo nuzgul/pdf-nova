@@ -12,7 +12,16 @@
  * the band (Gaussian grain only where the band has no paper). Like composePatch, the result is laid over the scan as
  * a PNG: the scan itself is never rewritten.
  */
-import { grow, levels, normal, paperLight, randomSource, type PxRect, type Raster, type Rgb } from './scan-look';
+import {
+  grow,
+  levels,
+  normal,
+  paperLight,
+  randomSource,
+  type PxRect,
+  type Raster,
+  type Rgb,
+} from './scan-look';
 
 export interface EraseInput {
   /** The scan around the area: the area plus a margin of surrounding page on every side where the page has one. */
@@ -90,7 +99,8 @@ const FRAME = CLOSE + 3;
 function stretches(ww: number, wh: number, x0: number, y0: number, x1: number, y1: number): Int32Array {
   const out: number[] = [];
   for (let y = 0; y < wh; y++)
-    if (y >= y0 + FRAME && y < y1 - FRAME && x1 - x0 > 2 * FRAME) out.push(y, 0, x0 + FRAME, y, x1 - FRAME, ww);
+    if (y >= y0 + FRAME && y < y1 - FRAME && x1 - x0 > 2 * FRAME)
+      out.push(y, 0, x0 + FRAME, y, x1 - FRAME, ww);
     else out.push(y, 0, ww);
   return Int32Array.from(out);
 }
@@ -101,7 +111,14 @@ function stretches(ww: number, wh: number, x0: number, y0: number, x1: number, y
  * order), and `src` is spent: each of its rows is first made the largest of the next `span` rows (doubling, in
  * place), then two such runs cover the 2R + 1 rows (at the window's top edge a few rows more).
  */
-function slideMax(src: Float32Array, out: Float32Array, w: number, R: number, across: boolean, rows: Int32Array) {
+function slideMax(
+  src: Float32Array,
+  out: Float32Array,
+  w: number,
+  R: number,
+  across: boolean,
+  rows: Int32Array,
+) {
   const h = src.length / w;
   if (!across) {
     let span = 1;
@@ -150,7 +167,8 @@ function dilate(mask: Uint8Array, w: number, r: number, rows: Int32Array): Uint8
   for (let s = 0; s < rows.length; s += 3) {
     const [base, from, to] = [rows[s] * w, rows[s + 1], rows[s + 2]];
     for (let x = from; x < to; x++)
-      if (mask[base + x]) for (let k = Math.max(from, x - r); k <= Math.min(to - 1, x + r); k++) across[base + k] = 1;
+      if (mask[base + x])
+        for (let k = Math.max(from, x - r); k <= Math.min(to - 1, x + r); k++) across[base + k] = 1;
   }
   const out = new Uint8Array(mask.length);
   for (let s = 0; s < rows.length; s += 3) {
@@ -228,7 +246,8 @@ function around(crop: Raster, rect: PxRect): Around | null {
       counted++;
     }
   const quantile = (q: number) => {
-    for (let b = 0, seen = 0; b < hist.length; b++) if ((seen += hist[b]) >= q * counted) return (b + 0.5) / 4 - 64;
+    for (let b = 0, seen = 0; b < hist.length; b++)
+      if ((seen += hist[b]) >= q * counted) return (b + 0.5) / 4 - 64;
     return 64;
   };
   const [low, middle, high] = [quantile(0.16), quantile(0.5), quantile(0.84)];
@@ -265,7 +284,27 @@ function around(crop: Raster, rect: PxRect): Around | null {
   const near = dilate(off, ww, 2, rows);
   const donor = new Uint8Array(n);
   for (const j of list) donor[j] = paper[j] && !near[j] ? 1 : 0;
-  return { ww, wh, x0, y0, x1, y1, wx, wy, rows, rgb, r, band, list: list.subarray(0, bandCount), paper, donor, tol, sigma, bandCount, paperCount };
+  return {
+    ww,
+    wh,
+    x0,
+    y0,
+    x1,
+    y1,
+    wx,
+    wy,
+    rows,
+    rgb,
+    r,
+    band,
+    list: list.subarray(0, bandCount),
+    paper,
+    donor,
+    tol,
+    sigma,
+    bandCount,
+    paperCount,
+  };
 }
 
 type Profile = [Float32Array, Float32Array, Float32Array];
@@ -306,7 +345,8 @@ function sideOf(a: Around, len: number, at: (p: number, d: number) => number): P
       }
     }
   const run = new Float64Array((len + 1) * K);
-  for (let p = 0; p < len; p++) for (let k = 0; k < K; k++) run[(p + 1) * K + k] = run[p * K + k] + sums[p * K + k];
+  for (let p = 0; p < len; p++)
+    for (let k = 0; k < K; k++) run[(p + 1) * K + k] = run[p * K + k] + sums[p * K + k];
   const out: Profile = [new Float32Array(len), new Float32Array(len), new Float32Array(len)];
   let any = false;
   /** The window sums over positions within `reach` of `p`, with q' = q − p: n, Σd', Σd'², Σq', Σq'², Σd'q'. */
@@ -350,7 +390,7 @@ function sideOf(a: Around, len: number, at: (p: number, d: number) => number): P
         slope *= Math.max(0, 1 - ((2.5 * noise) / Math.abs(slope || 1)) ** 2);
       }
       // The paper at d = 1 along the side: a line along it through the nearby paper, less the change in depth.
-      const [z, zd, zq] = near.z(c);
+      const [z, , zq] = near.z(c);
       const [w0, wq] = [z - slope * near.sd, zq - slope * near.sdq];
       // The line along the side only where the paper spreads along it (between words its slope is noise, and
       // carried to a word's far end it would streak): otherwise the plain mean.
@@ -366,7 +406,8 @@ function sideOf(a: Around, len: number, at: (p: number, d: number) => number): P
     for (let p = 0; p <= len; p++) {
       if (p < len && Number.isNaN(ch[p])) continue;
       for (let q = last + 1; q < p; q++)
-        ch[q] = last < 0 ? ch[p] : p === len ? ch[last] : ch[last] + ((ch[p] - ch[last]) * (q - last)) / (p - last);
+        ch[q] =
+          last < 0 ? ch[p] : p === len ? ch[last] : ch[last] + ((ch[p] - ch[last]) * (q - last)) / (p - last);
       last = p;
     }
   }
@@ -377,7 +418,9 @@ function sideOf(a: Around, len: number, at: (p: number, d: number) => number): P
 function fromOpposite(opp: Profile, start: Rgb | null, end: Rgb | null): Profile {
   const [s, e] = [start ?? end ?? [0, 0, 0], end ?? start ?? [0, 0, 0]];
   const len = opp[0].length;
-  return opp.map((ch, c) => ch.map((v, p) => v + s[c] + ((e[c] - s[c]) * p) / Math.max(1, len - 1))) as Profile;
+  return opp.map((ch, c) =>
+    ch.map((v, p) => v + s[c] + ((e[c] - s[c]) * p) / Math.max(1, len - 1)),
+  ) as Profile;
 }
 /** A side drawn straight between two values. */
 function straight(len: number, start: Rgb, end: Rgb): Profile {
@@ -528,13 +571,18 @@ function transplant(a: Around, random: () => number, rgba: Uint8ClampedArray, W:
   const O = Math.max(1, S / 8);
   const step = S - O;
   const weights = Float32Array.from({ length: S }, (_, t) =>
-    t < O ? Math.sin(((t + 0.5) / O) * (Math.PI / 2)) ** 2 : t >= S - O ? Math.sin(((S - t - 0.5) / O) * (Math.PI / 2)) ** 2 : 1,
+    t < O
+      ? Math.sin(((t + 0.5) / O) * (Math.PI / 2)) ** 2
+      : t >= S - O
+        ? Math.sin(((S - t - 0.5) / O) * (Math.PI / 2)) ** 2
+        : 1,
   );
   // The squares of the weights summed over the patches covering a pixel: the patches lie on a grid, so this is a
   // product of one sum along x and one along y.
   const cover = (len: number) => {
     const sum = new Float32Array(len);
-    for (let t = -O; t < len; t += step) for (let k = 0; k < S; k++) if (t + k >= 0 && t + k < len) sum[t + k] += weights[k] ** 2;
+    for (let t = -O; t < len; t += step)
+      for (let k = 0; k < S; k++) if (t + k >= 0 && t + k < len) sum[t + k] += weights[k] ** 2;
     return sum.map((v) => (v > 0 ? 1 / Math.sqrt(v) : 0));
   };
   const [normX, normY] = [cover(rw), cover(rh)];
@@ -576,8 +624,12 @@ function transplant(a: Around, random: () => number, rgba: Uint8ClampedArray, W:
         coef[3 * c] = flat
           ? z / n
           : (z * (suu * svv - suv * suv) - su * (zu * svv - suv * zv) + sv * (zu * suv - suu * zv)) / det;
-        coef[3 * c + 1] = flat ? 0 : (n * (zu * svv - suv * zv) - z * (su * svv - suv * sv) + sv * (su * zv - zu * sv)) / det;
-        coef[3 * c + 2] = flat ? 0 : (n * (suu * zv - zu * suv) - su * (su * zv - zu * sv) + z * (su * suv - suu * sv)) / det;
+        coef[3 * c + 1] = flat
+          ? 0
+          : (n * (zu * svv - suv * zv) - z * (su * svv - suv * sv) + sv * (su * zv - zu * sv)) / det;
+        coef[3 * c + 2] = flat
+          ? 0
+          : (n * (suu * zv - zu * suv) - su * (su * zv - zu * sv) + z * (su * suv - suu * sv)) / det;
       }
       for (let v = Math.max(0, -ty); v < S && ty + v < rh; v++) {
         const sv0 = fy ? S - 1 - v : v;
@@ -609,7 +661,8 @@ function flat(w: number, h: number, colour: Rgb, alpha: number): Uint8ClampedArr
   const out = new Uint8ClampedArray(w * h * 4);
   if (!out.length) return out;
   out.set([...colour, alpha]);
-  for (let filled = 4; filled < out.length; filled *= 2) out.copyWithin(filled, 0, Math.min(filled, out.length - filled));
+  for (let filled = 4; filled < out.length; filled *= 2)
+    out.copyWithin(filled, 0, Math.min(filled, out.length - filled));
   return out;
 }
 
@@ -672,7 +725,12 @@ export function eraseArea({ crop, rect, seed }: EraseInput): EraseResult | null 
       ),
     ) as Profile;
   };
-  [top, bottom, left, right] = [meet(top, tl, tr), meet(bottom, bl, br), meet(left, tl, bl), meet(right, tr, br)];
+  [top, bottom, left, right] = [
+    meet(top, tl, tr),
+    meet(bottom, bl, br),
+    meet(left, tl, bl),
+    meet(right, tr, br),
+  ];
 
   // 2. Ruled lines crossing the area.
   const rows = crossing(a, false, left, right);
@@ -691,6 +749,7 @@ export function eraseArea({ crop, rect, seed }: EraseInput): EraseResult | null 
     return h > k ? h : k;
   };
   const columnRuled = columns?.on ?? new Uint8Array(rw);
+  const us = Float32Array.from({ length: rw }, (_, x) => (x + 1) / (rw + 1));
   for (let y = 0; y < rh; y++) {
     const v = (y + 1) / (rh + 1);
     const rowRuled = rows?.on[y] === 1;
@@ -700,7 +759,7 @@ export function eraseArea({ crop, rect, seed }: EraseInput): EraseResult | null 
       const start = left[c][y + 1] - ((1 - v) * tl[c] + v * bl[c]);
       const lean = right[c][y + 1] - ((1 - v) * tr[c] + v * br[c]) - start;
       for (let x = 0, q = o + c; x < rw; x++, q += 4) {
-        const u = (x + 1) / (rw + 1);
+        const u = us[x];
         let value = T[x + 1] + v * D[x + 1] + start + u * lean;
         if (rowRuled || columnRuled[x]) value -= ruleAt(x, y, u, v, c);
         rgba[q] = value;
@@ -710,9 +769,11 @@ export function eraseArea({ crop, rect, seed }: EraseInput): EraseResult | null 
       rgba[o + 3] = 255;
       if (!bitonal) continue;
       // Black and white: paper, or ink where a rule crosses.
-      const u = (x + 1) / (rw + 1);
+      const u = us[x];
       const dark =
-        rowRuled || columnRuled[x] ? (ruleAt(x, y, u, v, 0) + ruleAt(x, y, u, v, 1) + ruleAt(x, y, u, v, 2)) / 3 : 0;
+        rowRuled || columnRuled[x]
+          ? (ruleAt(x, y, u, v, 0) + ruleAt(x, y, u, v, 1) + ruleAt(x, y, u, v, 2)) / 3
+          : 0;
       const colour = dark > half ? ink : paperColour;
       for (let c = 0; c < 3; c++) rgba[o + c] = colour[c];
     }
@@ -722,7 +783,10 @@ export function eraseArea({ crop, rect, seed }: EraseInput): EraseResult | null 
 }
 
 /** What the scan looks like around an area: for the object's ScanLook (see `ScanLook` in editor-model.ts). */
-export function areaLook(crop: Raster, rect: PxRect): { paper: Rgb; ink: Rgb; noise: number; bitonal: boolean } {
+export function areaLook(
+  crop: Raster,
+  rect: PxRect,
+): { paper: Rgb; ink: Rgb; noise: number; bitonal: boolean } {
   const a = around(crop, rect);
   const whole = () => levels(crop);
   if (!a) {
@@ -854,8 +918,14 @@ export function areaAt(img: Raster, x: number, y: number): PxRect | null {
     outside[i] = 1;
     stack.push(i);
   };
-  for (let cx = 0; cx < w; cx++) [reachFrom(cx), reachFrom((h - 1) * w + cx)];
-  for (let cy = 0; cy < h; cy++) [reachFrom(cy * w), reachFrom(cy * w + w - 1)];
+  for (let cx = 0; cx < w; cx++) {
+    reachFrom(cx);
+    reachFrom((h - 1) * w + cx);
+  }
+  for (let cy = 0; cy < h; cy++) {
+    reachFrom(cy * w);
+    reachFrom(cy * w + w - 1);
+  }
   while (stack.length) {
     const i = stack.pop()!;
     const [cx, cy] = [i % w, Math.floor(i / w)];
@@ -875,7 +945,8 @@ export function areaAt(img: Raster, x: number, y: number): PxRect | null {
     const i = stack.pop()!;
     const [cx, cy] = [i % w, Math.floor(i / w)];
     cells++;
-    if (mask[i]) [bx0, by0, bx1, by1] = [Math.min(bx0, cx), Math.min(by0, cy), Math.max(bx1, cx), Math.max(by1, cy)];
+    if (mask[i])
+      [bx0, by0, bx1, by1] = [Math.min(bx0, cx), Math.min(by0, cy), Math.max(bx1, cx), Math.max(by1, cy)];
     for (let yy = Math.max(0, cy - 1); yy <= Math.min(h - 1, cy + 1); yy++)
       for (let xx = Math.max(0, cx - 1); xx <= Math.min(w - 1, cx + 1); xx++) {
         const j = yy * w + xx;
@@ -893,9 +964,11 @@ export function areaAt(img: Raster, x: number, y: number): PxRect | null {
     return on / (to - from + 1);
   };
   for (let cy = by0 - 1; cy >= Math.max(0, by0 - hug); cy--) if (share(cy, bx0, bx1, true) >= 0.7) by0 = cy;
-  for (let cy = by1 + 1; cy <= Math.min(h - 1, by1 + hug); cy++) if (share(cy, bx0, bx1, true) >= 0.7) by1 = cy;
+  for (let cy = by1 + 1; cy <= Math.min(h - 1, by1 + hug); cy++)
+    if (share(cy, bx0, bx1, true) >= 0.7) by1 = cy;
   for (let cx = bx0 - 1; cx >= Math.max(0, bx0 - hug); cx--) if (share(cx, by0, by1, false) >= 0.7) bx0 = cx;
-  for (let cx = bx1 + 1; cx <= Math.min(w - 1, bx1 + hug); cx++) if (share(cx, by0, by1, false) >= 0.7) bx1 = cx;
+  for (let cx = bx1 + 1; cx <= Math.min(w - 1, bx1 + hug); cx++)
+    if (share(cx, by0, by1, false) >= 0.7) bx1 = cx;
   if ((bx1 - bx0 + 1) * (by1 - by0 + 1) >= 0.75 * n || cells >= 0.75 * n) return null;
   const MARGIN = 4;
   const [px0, py0] = [Math.max(0, bx0 * k - MARGIN), Math.max(0, by0 * k - MARGIN)];

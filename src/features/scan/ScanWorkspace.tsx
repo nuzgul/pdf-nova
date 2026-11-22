@@ -384,6 +384,21 @@ export default function ScanWorkspace({ slug, accept }: WorkspaceProps) {
                     </button>
                   </div>
                 )}
+                {/* Text the photo itself has lost is said, never drawn in: the scanner cannot bring it back. */}
+                {page?.status === 'ready' &&
+                  (page.quality ?? []).map((issue) => (
+                    <p
+                      key={issue.kind}
+                      role="note"
+                      data-scan-quality={issue.kind}
+                      className="flex items-start gap-2 rounded-lg bg-tertiary-container p-2.5 text-body-sm text-on-tertiary-container"
+                    >
+                      <SvgIcon d={ic_warning} size={18} className="mt-0.5 shrink-0" />
+                      <span>
+                        {fmt(t.notices.lost[issue.kind], { percent: Math.max(1, Math.round(issue.area * 100)) })}
+                      </span>
+                    </p>
+                  ))}
                 {comparing === currentId && page?.display && page.preview ? (
                   <CompareView t={t} before={page.display} after={page.preview} />
                 ) : page?.preview ? (

@@ -167,6 +167,20 @@ test('an image of a PDF is taken off the page by a click and saved as the same i
   await expect(picked).toHaveCount(1, { timeout: 60_000 });
   const [dx, dy] = [-230, 80];
   await m.drag(cx, cy, cx + dx, cy + dy);
+  // The editor itself shows the page without the picture where it was (no ghost left under the moved one).
+  const shown = (x: number, y: number) =>
+    surface.evaluate(
+      (svg, [px, py, width]) => {
+        const canvas = svg.parentElement!.querySelector('canvas')!;
+        const scale = canvas.width / width;
+        const d = canvas.getContext('2d')!.getImageData(Math.round(px * scale), Math.round(py * scale), 1, 1).data;
+        return [d[0], d[1], d[2]];
+      },
+      [x, y, W],
+    );
+  await expect
+    .poll(async () => same(await shown(cx, cy), await shown(PANEL.x + 8, PANEL.y + 8), 6), { timeout: 30_000 })
+    .toBe(true);
 
   const out = await saved(page, tool);
   const [before, after] = [await pagePixels(pdf, DPI), await pagePixels(out, DPI)];

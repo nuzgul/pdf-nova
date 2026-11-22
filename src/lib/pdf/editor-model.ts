@@ -295,6 +295,8 @@ export interface EmbeddedFont {
   library?: boolean;
   /** CSS weight of the face, when known (library faces). */
   weight?: number;
+  /** A font installed on this device (device-fonts.ts), read locally for this session like an upload. */
+  device?: boolean;
 }
 
 export interface TextObject extends Base, Box {

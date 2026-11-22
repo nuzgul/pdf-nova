@@ -227,12 +227,9 @@ export async function libraryFont(
     );
   return loaded.get(id)!;
 }
-export async function uploadFont(file: File): Promise<EmbeddedFont> {
-  if (uploadedFaces.size >= 10) throw new Error(en.fontErrors.tooMany);
-  if (!/\.(ttf|otf|woff2?)$/i.test(file.name) || file.size > 5 * 1024 * 1024)
-    throw new Error(en.fontErrors.badFile);
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const metadata = await new Promise<{
+/** Structure and embedding permissions checked in a worker (font.worker.ts), for uploaded and device fonts alike. */
+function validateFont(bytes: Uint8Array) {
+  return new Promise<{
     name: string;
     subset: boolean;
     bold: boolean;
@@ -259,6 +256,13 @@ export async function uploadFont(file: File): Promise<EmbeddedFont> {
     };
     worker.postMessage(bytes);
   });
+}
+export async function uploadFont(file: File): Promise<EmbeddedFont> {
+  if (uploadedFaces.size >= 10) throw new Error(en.fontErrors.tooMany);
+  if (!/\.(ttf|otf|woff2?)$/i.test(file.name) || file.size > 5 * 1024 * 1024)
+    throw new Error(en.fontErrors.badFile);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const metadata = await validateFont(bytes);
   const font = await prepare(
     {
       id: crypto.randomUUID(),
@@ -270,6 +274,32 @@ export async function uploadFont(file: File): Promise<EmbeddedFont> {
       weight: metadata.weight,
     },
     metadata.weight,
+  );
+  uploads.push(font);
+  return font;
+}
+/**
+ * A face installed on this device (device-fonts.ts), validated exactly like an upload, then offered to the
+ * resolver with the uploads until the document is closed. `name` is the face's name for people ("Arial Bold").
+ */
+export async function addDeviceFont(
+  bytes: Uint8Array,
+  face: { name: string; weight: number; italic: boolean },
+): Promise<EmbeddedFont> {
+  const metadata = await validateFont(bytes);
+  const weight = metadata.weight ?? face.weight;
+  const font = await prepare(
+    {
+      id: crypto.randomUUID(),
+      bytes,
+      name: face.name,
+      subset: metadata.subset,
+      bold: weight >= 600,
+      italic: face.italic,
+      weight,
+      device: true,
+    },
+    weight,
   );
   uploads.push(font);
   return font;

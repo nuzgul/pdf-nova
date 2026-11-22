@@ -9,7 +9,9 @@ import enErrors from '@/i18n/messages/en/workspaces/errors';
 import { useWorkspaceMessages } from '@/i18n/workspace';
 import { ColorField } from './ColorField';
 import { FontLibrary } from './FontLibrary';
+import { uploadedFonts } from './font-library';
 import {
+  deviceFacePatch,
   documentPickPatch,
   fontTriggerLabel,
   PICKED,
@@ -289,7 +291,12 @@ export function Inspector({
           )}
           {mixed.length ? (
             <p className="text-body-sm text-on-surface-variant">
-              {fmt(ti.text.mixedFont, { chars: mixed.join(' '), font: o.fontLabel ?? '' })}
+              {fmt(ti.text.mixedFont, {
+                chars: mixed.join(' '),
+                font: o.embeddedFont?.device
+                  ? fmt(t.fonts.triggerDevice, { font: o.fontLabel ?? '' })
+                  : (o.fontLabel ?? ''),
+              })}
             </p>
           ) : (
             o.fontStatus === 'fallback' && (
@@ -377,6 +384,10 @@ export function Inspector({
                     exactId: o.fontStatus === 'exact' ? o.pdfFont?.descriptorId : undefined,
                     onPick: (pick) => {
                       const patch = documentPickPatch(o, pick);
+                      if (Object.keys(patch).length) set(patch);
+                    },
+                    onDeviceFonts: () => {
+                      const patch = deviceFacePatch(o, uploadedFonts());
                       if (Object.keys(patch).length) set(patch);
                     },
                   }

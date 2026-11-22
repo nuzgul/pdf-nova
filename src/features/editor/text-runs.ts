@@ -470,6 +470,14 @@ export async function textSegmentsFromPage(
   return segments;
 }
 
+/**
+ * Arabic text as letters: a font whose ToUnicode names its glyphs by their presentation forms (Skia: "ﻗ" for the
+ * initial qaf) reads as forms in pdf.js, which neither search nor typing nor the glyph match (local-edit.ts, which
+ * reads glyphs the same way) can use. Each form becomes its letter (lam-alef its two letters).
+ */
+const plainArabic = (text: string) =>
+  text.replace(/[ﭐ-﷿ﹰ-﻾]/g, (ch) => ch.normalize('NFKC'));
+
 /** The page's glyphs on upright baselines, by baseline (user space): their text, start and end (Tc included). */
 type SpacedGlyphs = Map<number, { ch: string; x: number; end: number }[]>;
 

@@ -90,7 +90,8 @@ export function useScanPages(files: WorkFile[], onDiscard: (ids: string[]) => vo
         height: preview.height,
       };
       revoke(current.preview?.url);
-      commit(id, { preview: next });
+      // What the photo lost is measured on the page as it is cropped now: other corners, another answer.
+      commit(id, { preview: next, quality: preview.quality });
       const thumb = await renderScan(
         page.file,
         id,
