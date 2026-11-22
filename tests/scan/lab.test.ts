@@ -134,7 +134,9 @@ describe.runIf(run && process.env.SCAN_LAB_QUALITY === '1')('lab quality', () =>
   }, 600_000);
 });
 
-describe.runIf(run && !process.env.SCAN_LAB_QUALITY && !process.env.SCAN_LAB_CAST && !process.env.SCAN_LAB_AUTO)('lab', () => {
+describe.runIf(
+  run && !process.env.SCAN_LAB_QUALITY && !process.env.SCAN_LAB_CAST && !process.env.SCAN_LAB_AUTO,
+)('lab', () => {
   it('renders and reads', async () => {
     const truth = JSON.parse(readFileSync(path.join(DIR, 'truth.json'), 'utf8'));
     const scenes = (process.env.SCAN_LAB_SCENES ?? '09').split(',');

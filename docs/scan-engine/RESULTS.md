@@ -262,3 +262,117 @@ is not split); the synthetic 'blurry' scene (blur 5 px at 1600) measures 0.31 an
 - Deep shadow: Auto picks the colour route (the bluish shadow counts as colour), the shadowed part stays dark; the
   text there is lost in the photo and now reported as such.
 - Tinted paper vs a lamp: no reliable cue found (above).
+
+### Follow-up (2026-11-22): deep shadows and the sheet under the page
+
+Tuning on variant 0 and a new tuning draw, variant 4 (variant 2 had been seen). Final check on variant 3, generated
+once. A last detector change came after that run, so a fresh variant 5 was generated and run once at the end.
+Variant 1 was re-run. Where this follow-up changes an earlier statement in this section, the follow-up holds.
+
+**Deep shadow (scene 31).**
+- Cause 1: Auto counted a block as "colourful" when its mean colour was saturated, however dark it was. The
+  shadow's blue-black tint read as saturation at a tenth of the paper's level: 16 % colourful blocks, so the colour
+  route ran (luminance only, no fine pass).
+- Fix 1 (`pageStats`): a block counts as colourful only at ≥ 30 % of the paper's level.
+- Cause 2: on the clean route, blocks under a quarter of their neighbourhood are treated as content (a black
+  heading) and filled from the paper around them. The shadow was treated the same way, so it stayed dark.
+- Fix 2 (`fillDarkBlocks` → `keepShadows`): a dark region whose surrounding ring sits under 70 % of the bright paper
+  fades out, so it is a shadow and is released to the division. A printed dark area has paper around it and stays
+  content.
+- Fix 3: the brightening limit for clean, gray, receipt and B&W goes from 4× to 12× (`SHADOW_GAIN`), so paper at a
+  tenth of the light comes back to white. Colour keeps 4×.
+
+Scene 31, Auto:
+
+| set | paper after | spread after | cast after | Auto picks | OCR scan (B&W) | stamp red |
+| --- | --- | --- | --- | --- | --- | --- |
+| v0 | 241 → 255 | 207 → 0 | – | colour → clean | 0.89 → 0.88 (0.89 → 0.94) | – |
+| v1 | 241 → 255 | 195 → 0 | −6 → 1 | colour → clean | 0.72 → 1.00 (0.75 → 0.97) | 115 → 183 |
+| v3 / v5 (after only) | 255 / 255 | 0 / 0 | – | clean | 0.98 / 0.98 | – |
+
+- The stamp and the small print under the shadow come back.
+- `quality.ts` now calls a region dark only where the paper falls under 12 levels. Under that, ink at a tenth of the
+  paper is lost in the noise and JPEG steps.
+- Scene 31 (paper ~23 in the shadow) is therefore no longer reported. A new scene 35 (black shadow, paper ~7) is
+  the lost-ink case: flagged dark on v0, v1, v3, v4 and v5. Its Auto scan reads 0.64–0.85, against 0–0.73 on the
+  photo (v1, v3, v5); the paper under the black part is not lifted (spread 181–186).
+- Unit tests:
+  - `enhance.test.ts`: a synthetic blue-black shadow at a tenth of the light goes the clean route, and its core
+    comes out > 60 % white paper with 0.6–1.6× the ink of the unshadowed page.
+  - `quality.test.ts`: a shadow at 3 % of the light is dark; one at 10 % is not reported.
+- Colour kept: on v1 every other scene's paper, cast, stamp red (mean 185 over 22 letters), grey-text contrast, Auto
+  choice and OCR are unchanged. The synthetic certificate still goes the colour route with its hues (unit test).
+
+**Sheet under the page (scene 33).**
+- Cause: the winning outline borrowed two sides from the lower sheet. Its edge score nearly equals the top page's
+  (v4 0.67 against 0.66; v2 11.8 % error at confidence 0.59). At its corners one side runs out into desk before
+  reaching the corner.
+- New measure `bareCorners`: a real side's edge must carry support 5–20 % of its length away from each corner.
+  - Every correct outline on v0 and v4 has none, except the curled page.
+  - The union outlines have one.
+- An outline with a bare corner gives way to a nested outline whose sides reach their corners and that scores
+  ≥ 97 % as well. Either way it gets confidence 0.50, under CONFIDENT (0.55).
+- Any clearly different nested rival scoring ≥ 90 % of the winner also caps the confidence at 0.50. This catches the
+  v2 case where the union had no bare corner. An ordinary page's next outline scores under 0.8 of it on v0 and v4.
+- Result:
+
+  | set | before | after |
+  | --- | --- | --- |
+  | v4 (tuning) | 12.55 % at 0.82 | 0.02 % at 0.50 |
+  | v3 | 12.21 % at 0.88 | 0.02 % at 0.50 |
+  | v5 | – | 0.02 % at 0.50 |
+  | v1 | 0.02 % at 0.80 | 0.02 % at 0.50 |
+  | v2 | 11.87 % at 0.78 | still 11.84 %, now at 0.50 |
+
+  On v2 the outline is still wrong, but the user is now asked to check the corners.
+- Also asked now: the curled page (0.50) and the black shadow (0.40–0.54).
+- Lost: confidence on v1's correct sheet-under outline (0.80 → 0.50).
+
+**Variant 3**, run once before the rival cap: the 22 older scenes are all found or correctly rejected, with one bar
+failure.
+- 21 corner-out-of-frame: 3.49 % at confidence 1. The round-1 engine gives the same 3.49 % on this photo (and
+  3.35 % on v4), so it was already there and is not caused by this round; not fixed.
+- 33 sheet-under was right there (0.02 %).
+- White on white: confidence 0.47 (asks).
+- Orientation: 75/76 exact on the old scenes, 51/52 on the new ones; no upright page turned.
+
+**Variant 5** (fresh, generated after the last change, run once): the corpus bar passes, quality bar included.
+
+| scene | found | conf. | corner err % | OCR photo → scan (B&W) | paper / spread after | reported |
+| --- | --- | --- | --- | --- | --- | --- |
+| 23 dark desk | yes | 1.00 | 0.02 | 0.49 → 1.00 (0.98) | 255 / 0 | – |
+| 24 striped cloth | yes | 1.00 | 0.02 | 0.56 → 1.00 (0.94) | 255 / 0 | – |
+| 25 checked cloth | yes | 1.00 | 0.02 | 0.09 → 0.96 (0.83) | 255 / 0 | – |
+| 26 folded in three | yes | 1.00 | 0.36 | 0.23 → 1.00 (0.99) | 255 / 0 | – |
+| 27 curled edge | yes | 0.50 | 2.40 | 0.08 → 0.98 (0.93) | 255 / 0 | – |
+| 28 dog-ear | yes | 1.00 | 0.02 | 0.77 → 1.00 (0.99) | 255 / 0 | – |
+| 29 rounded corners | yes | 1.00 | 0.02 | 0.00 → 0.87 (0.87) | 255 / 0 | – |
+| 30 glare | yes | 1.00 | 0.02 | 0.73 → 0.93 (0.92) | 255 / 0 | glare 1.8 % |
+| 31 deep shadow | yes | 1.00 | 0.02 | 0.83 → 0.98 (0.98) | 255 / 0 | – |
+| 32 cream paper | yes | 1.00 | 0.02 | 0.00 → 1.00 (0.97) | 255 / 0 | – |
+| 33 sheet under | yes | 0.50 | 0.02 | 0.98 → 0.98 (0.95) | 255 / 0 | – |
+| 34 out of focus | yes | 1.00 | 0.02 | 0.00 → 0.09 (0.02) | 255 / 0 | blur |
+| 35 black shadow | yes | 0.40 | 0.02 | 0.28 → 0.82 (0.80) | 255 / 186 | dark 16.7 % |
+
+Variant 5, 22 older scenes:
+- 19 pages found, both photos without a page rejected, the full-frame sheet kept whole.
+- Largest corner error 0.06 %.
+- OCR on the 19 text scenes: photo 0.35 → scan 0.91 (B&W 0.89).
+- White on white at confidence 0.43 (asks).
+
+Variant 1 re-run (35 scenes, all bars pass):
+- Every value of the older scenes is as before this follow-up.
+- Scene 31 as in the table above.
+- Scene 33's confidence 0.80 → 0.50.
+- Quality reports glare (30), blur (34) and dark (35), and nothing on the other 32 scenes. Same on v3 and v5.
+
+**Time.** Interleaved A/B in one process against the engine of 3de624c, 35 scenes × 2, medians. The machine was
+running two OCR corpus runs at the same time.
+
+| step | before | after | change |
+| --- | --- | --- | --- |
+| detection | 225 ms | 251 ms | +11 % |
+| render Auto | 675 ms | 792 ms | +17 % |
+| render B&W | 529 ms | 630 ms | +19 % |
+
+All three are under +25 %. The analysis step (orientation + loss check) is as measured above.

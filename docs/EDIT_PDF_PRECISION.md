@@ -57,13 +57,21 @@ Rows 12 and 13 were found by the new tests themselves (the second renderer, the 
   gets a new content stream and each form on the way a new copy; old ones are deleted when nothing uses them.
 - **A letter the font lacks**: drawn at its place, in order — first in another subset of the same typeface on the
   page (the original font, level 1), else in the look-alike or standard face (level 2, said in the Inspector).
-- **Width policy** (`local-edit.ts`): equal widths move nothing. Otherwise the rest of the edited word moves and the
-  next word gap absorbs the difference while it stays between half and twice its width, else the rest of the line
-  moves. A right-aligned line gives way on its left instead (mirrored), a centred line on both sides.
+- **Width policy** (`local-edit.ts`, round 4): equal widths move nothing. New characters take their advance, the
+  spacing the line's producer wrote into its glyph positions (letter- and word-spacing, the median gap on the line),
+  and the kerning of their pairs (the paragraph's own pairs, else the look-alike face's where the paragraph shows its
+  producer kerned like that face); a removed character takes its spacing with it. Otherwise the rest of the edited
+  word moves and the next word gap absorbs the difference while it is at most half the line's natural word gap
+  (space glyph and spacing) — the same rule both ways, so editing back restores the glyph positions; a positioned
+  gap (twice the natural gap or more: a tab stop, a column) absorbs while it stays between half and twice its width.
+  Else the rest of the line moves. A justified line (not a paragraph's last) shares the difference among its word
+  gaps, each giving at most half a natural gap, and keeps both edges. A right-aligned line gives way on its left
+  instead (mirrored), a centred line on both sides.
 - **Alignment** (`lift.ts lineAnchor`): several lines say it themselves (same right edges, different left ones). A
   single line is judged by what it lines up with on the page within 0.75 pt: a shared left edge always wins; flush
-  right with two other lines (one for a number); a money amount among lines of the same width; centred with two
-  other lines or on the page's centre. When in doubt the line stays left-anchored.
+  right with two other lines, or one for a number, or one within 0.05 pt (a producer's computed alignment, round 4);
+  a money amount among lines of the same width; centred with two other lines, one within 0.05 pt, or on the page's
+  centre. When in doubt the line stays left-anchored.
 - **Two modes** (Inspector, existing text only): **Keep layout** (default) never re-wraps; a line wider than its
   room stays in its line, the Inspector says by how many points and the save repeats it. **Reflow paragraph** lays
   the paragraph out again, shown in the preview before saving. A line break added or removed is a reflow by nature
