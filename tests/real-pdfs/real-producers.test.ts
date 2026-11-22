@@ -16,7 +16,10 @@
  * - other pages identical, the new line in pdf.js's and PDFium's text;
  * - the fonts drawing the line before and after (the content interpreter), and whether the PDF's own fonts have
  *   every new character (a subset that lacks it is the level-2 case);
- * - edit back and save: the original render again (pdf.js 2×).
+ * - edit back and save: the original render again (pdf.js 2×), and nothing left that draws nothing;
+ * - the edge the line keeps (left, right, centre; a justified line both), as the editor reads the export.
+ *
+ * Since round 4 (2026-11-22) every edit is also held to `violations` (KNOWN lists the measured exceptions and why).
  *
  * Writes tests/fixtures/real-pdfs/out/report.json, report.md and, for each row with a finding, a picture
  * (original | export | difference, the line's rows, pdf.js 2×).
@@ -24,11 +27,11 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { PDFiumLibrary } from '@hyzyla/pdfium';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FONT_REGISTRY, libraryFontUrl } from '@/features/editor/font-library';
 import { resolveFont, type FontChoice } from '@/features/editor/font-resolver';
-import { liftRun, normalizeObject, sourceChoices } from '@/features/editor/lift';
+import { liftRun, lineAnchor, normalizeObject, sourceChoices } from '@/features/editor/lift';
 import { textRunsFromPage, type TextRun } from '@/features/editor/text-runs';
 import { verifyTextExportBytes } from '@/features/editor/verify-export';
 import { exportEdits } from '@/lib/pdf/edit';
@@ -275,6 +278,27 @@ async function fontsIn(bytes: Uint8Array, pageIndex: number, box: Rect) {
   return [...names].sort();
 }
 
+/**
+ * What a save left in the page that draws nothing (D9): shows that draw no glyph and are not a pen move of the
+ * original (they hold an empty string), and page fonts no show selects.
+ */
+async function leftovers(bytes: Uint8Array, pageIndex: number, original: Uint8Array) {
+  const count = async (b: Uint8Array) => {
+    const doc = await PDFDocument.load(b, { updateMetadata: false });
+    const scan = scanPage(doc, pageIndex);
+    const used = new Set(scan.shows.filter((s) => s.points.length && s.path.length === 0).map((s) => s.resource));
+    const names = (
+      doc.getPage(pageIndex).node.Resources()?.lookupMaybe(PDFName.of('Font'), PDFDict)?.keys() ?? []
+    ).map((k) => k.decodeText());
+    return {
+      empty: scan.shows.filter((s) => !s.points.length).length,
+      unused: names.filter((n) => !used.has(n)).length,
+    };
+  };
+  const [a, b] = [await count(original), await count(bytes)];
+  return { empty: b.empty - a.empty, unused: b.unused - a.unused };
+}
+
 /** Original | export | difference, the rows from `y0` to `y1` (pixels) only. */
 async function picture(file: string, a: Raster, b: Raster, y0: number, y1: number) {
   [y0, y1] = [Math.max(0, Math.floor(y0)), Math.min(a.height, Math.ceil(y1))];
@@ -293,6 +317,38 @@ async function picture(file: string, a: Raster, b: Raster, y0: number, y1: numbe
       );
     }
   writeFileSync(file, await encodePng(W, H, 'rgba', data));
+}
+
+/* ------------------------------------------------------------------------------------- what must hold */
+
+/**
+ * Edits whose result is known not to be exact, and why (docs/edit-pdf-precision/real-producers-2026-11-22.md). Any
+ * other edit must meet every rule of `violations`; an entry here excuses only the rule it names.
+ */
+const KNOWN: Record<string, { outside?: string; roundTrip?: string }> = {};
+
+/** Arabic letters taken out or put in (shaped again in the library face: level 3 by design). */
+const ARABIC_LETTER = /[ؠ-يٮ-ۓ]/;
+
+/** The rules every edit of the corpus must meet after round 4 (2026-11-22). */
+function violations(r: Row): string[] {
+  if (r.error) return [`error: ${r.error}`];
+  if (!r.detected) return ['the line is not detected as editable text'];
+  const known = KNOWN[r.id] ?? {};
+  const v: string[] = [];
+  if ((r.outside || r.pdfiumOutside) && !known.outside)
+    v.push(`${r.outside} / ${r.pdfiumOutside} px changed outside the line`);
+  if (r.otherPages) v.push(`${r.otherPages} px changed on other pages`);
+  if (r.check !== 'clean') v.push(`after-save check: ${r.check}`);
+  if (!r.text || !r.pdfiumText || !r.editorText) v.push('the export does not read as the intended line');
+  if (Math.abs(r.edgeMoved ?? 0) > 0.01) v.push(`the ${r.anchor} edge moved ${r.edgeMoved} pt`);
+  if (Math.abs(r.rightMoved ?? 0) > 0.01) v.push(`the justified right edge moved ${r.rightMoved} pt`);
+  // Every new letter in the PDF's own fonts (ligature lines and Arabic lines included): in place, original glyphs.
+  if (!r.missing && !ARABIC_LETTER.test(r.find + r.replace) && r.level !== 1)
+    v.push(`level ${r.level} although the PDF's fonts have every new letter`);
+  if (r.roundTrip !== 0 && !known.roundTrip) v.push(`round trip: ${r.roundTrip} px differ from the original`);
+  if (r.leftovers?.unused) v.push(`${r.leftovers.unused} unused fonts left after the round trip`);
+  return v;
 }
 
 /* ------------------------------------------------------------------------------------------ the rows */
@@ -334,12 +390,19 @@ interface Row {
   text?: boolean;
   pdfiumText?: boolean;
   editorText?: boolean;
+  /** The edge the line keeps (start, end, center) and how far it moved in the export (pt), upright lines. */
+  anchor?: string;
+  edgeMoved?: number;
+  /** A justified line's right edge: how far it moved. */
+  rightMoved?: number;
   fontsBefore?: string[];
   fontsAfter?: string[];
   /** Fonts drawing the line after the export that did not draw it before (a stand-in). */
   newFonts?: string[];
   roundTrip?: number;
   roundTripLevel?: number;
+  /** After the round trip, more than the original: shows drawing nothing, page fonts no show selects. */
+  leftovers?: { empty: number; unused: number };
   /** Where the page changed, original against export, in points: x y w h. */
   changed?: number[];
   error?: string;
@@ -426,7 +489,8 @@ async function measure(
     const rowsBand: Rect = [-1e9, band[1], 2e9, band[3]];
     // pdf.js: the line's box plus where the native reference itself changed on the line's rows.
     const refBox = diffBox(o.js, r.js, 2 * SCALE);
-    const allowed = [band, onRows(refBox, rowsBand)];
+    // A turned line runs across rows: there, all of where the native reference changed (it changed only along the line).
+    const allowed = [band, run.rotation ? refBox : onRows(refBox, rowsBand)];
     row.outside = count(o.js, x.js, allowed).outside;
     row.vsReference = count(r.js, x.js, allowed).inside;
     row.referenceElsewhere = count(o.js, r.js, [rowsBand]).outside;
@@ -434,7 +498,7 @@ async function measure(
     row.changed = changed?.map((v) => Math.round((v / SCALE) * 10) / 10);
     // PDFium.
     const refBoxP = diffBox(o.pdfium.raster, r.pdfium.raster, 2 * SCALE);
-    const allowedP = [band, onRows(refBoxP, rowsBand)];
+    const allowedP = [band, run.rotation ? refBoxP : onRows(refBoxP, rowsBand)];
     row.pdfiumOutside = count(o.pdfium.raster, x.pdfium.raster, allowedP).outside;
     row.pdfiumVsReference = count(r.pdfium.raster, x.pdfium.raster, allowedP).inside;
 
@@ -455,7 +519,24 @@ async function measure(
       !squash(await jsText(original)).includes(squash(line)) ||
       squash(await jsText(out.pdf)).includes(squash(newLine));
     // The editor itself, reopening the export, reads the intended line (in reading order).
-    row.editorText = (await detect(out.pdf, page)).runs.some((rr) => squash(rr.text).includes(squash(newLine)));
+    const outRuns = (await detect(out.pdf, page)).runs;
+    row.editorText = outRuns.some((rr) => squash(rr.text).includes(squash(newLine)));
+    // The edge the line keeps (lift.ts lineAnchor), as the editor reads the export: how far it moved.
+    const page0 = await detect(original, page);
+    const anchor = lineAnchor(run, page0.runs, page0.width);
+    const before = run.lines.find((l) => l.text === line);
+    const after = outRuns
+      .flatMap((rr) => rr.lines)
+      .find((l) => squash(l.text) === squash(newLine) && before && Math.abs(l.baseline - before.baseline) < 1);
+    if (before && after && !run.rotation) {
+      const edge = (l: { x: number; w: number }) =>
+        anchor === 'end' ? l.x + l.w : anchor === 'center' ? l.x + l.w / 2 : l.x;
+      row.anchor = anchor;
+      row.edgeMoved = Math.round((edge(after) - edge(before)) * 1000) / 1000;
+      // A justified line (not the paragraph's last) keeps its right edge too.
+      if (run.align === 'justify' && before !== run.lines.at(-1))
+        row.rightMoved = Math.round((after.x + after.w - (before.x + before.w)) * 1000) / 1000;
+    }
     // PDFium gives some right-to-left text in another order than pdf.js, in the original already (as in the corpus).
     row.pdfiumText =
       !squash(o.pdfium.text).includes(squash(line)) || squash(x.pdfium.text).includes(squash(newLine));
@@ -497,6 +578,7 @@ async function measure(
       row.roundTripLevel = back.level;
       const restored = await renderPage(back.pdf, page + 1, SCALE);
       row.roundTrip = count(o.js, restored, []).outside;
+      row.leftovers = await leftovers(back.pdf, page, original);
       if (row.roundTrip) {
         // Original | edited back | difference.
         mkdirSync(OUT, { recursive: true });
@@ -524,6 +606,10 @@ async function measure(
     if (row.kept) row.findings.push(`kept: ${row.kept}`);
     if (row.level === 1 && row.newFonts.length)
       row.findings.push(`level 1 but drawn with ${row.newFonts.join(', ')}`);
+    if (row.leftovers?.empty || row.leftovers?.unused)
+      row.findings.push(
+        `after the round trip: ${row.leftovers.empty} empty shows, ${row.leftovers.unused} unused fonts`,
+      );
     if (row.roundTrip && row.roundTrip > 0)
       row.findings.push(`round trip: ${row.roundTrip} px differ from the original`);
     if (row.widthDelta === 0 && row.vsReference)
@@ -573,7 +659,9 @@ describe.runIf(run)('Edit Text on real-producer PDFs', () => {
   it('has a corpus', () => expect(planned.length).toBeGreaterThan(0));
   for (const { d, t, n, e } of planned)
     it(`${d.name}/${t.id}-${n}-${e.kind}: ${e.find} → ${e.replace}`, async () => {
-      // A measurement: findings are recorded in the report, never turned into a pass by a tolerance.
-      rows.push(await measure(d, t, n, e));
+      // Measured first (findings go to the report, never into a pass by a tolerance), then held to the rules.
+      const row = await measure(d, t, n, e);
+      rows.push(row);
+      expect(violations(row)).toEqual([]);
     }, 300_000);
 });

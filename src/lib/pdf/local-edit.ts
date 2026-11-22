@@ -256,17 +256,153 @@ function splitLines(lines: readonly string[], after: string): string[] | null {
   return best.get(after.length + 1)?.cut ?? null;
 }
 
-/** The next word gap absorbs a change of width while it stays between these multiples of its own width. */
-const GAP_ABSORB = [0.5, 2] as const;
+/** A word gap absorbs a change of width up to this share of the line's natural word gap. */
+const GAP_ABSORB = 0.5;
+/** A gap this many natural word gaps wide or more is positioned (a tab stop, a column), not a word gap. */
+const POSITIONED = 2;
+
+const median = (v: readonly number[]) => {
+  if (!v.length) return 0;
+  const s = [...v].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+type SourceLine = TextSource['lines'][number];
+
+/**
+ * The spacing a line's producer put between glyphs beyond their advances (Skia writes CSS letter-spacing and
+ * word-spacing into the glyph positions, with no Tc or Tw): after a letter, and after a space glyph. The median, so
+ * kerned pairs do not count; 0 for a line set by its advances (Tc and Tw are in the advances already).
+ */
+function lineSpacing(line: SourceLine, kerned: (pair: string) => boolean): { letter: number; word: number } {
+  const [letter, word]: number[][] = [[], []];
+  for (let k = 0; k + 1 < line.text.length; k++) {
+    const [g, h] = [line.glyphs[k], line.glyphs[k + 1]];
+    // Pairs a font kerns say nothing of the spacing (a line of capitals can have more kerned pairs than not).
+    if (!g || !h || g === h || line.text[k + 1] === ' ' || kerned(line.text.slice(k, k + 2))) continue;
+    (line.text[k] === ' ' ? word : letter).push(line.xs[k + 1] - glyphEnd(line, k));
+  }
+  return { letter: median(letter), word: median(word) };
+}
+
+/**
+ * The line's natural word gap: from the end of a letter to the next word, as its producer sets it (the space glyph's
+ * advance, or the font's, with the line's spacing). It does not change when an edit moves words, unlike the gaps.
+ */
+function naturalGap(line: SourceLine, sp: { letter: number; word: number }, font: () => number): number {
+  const k = [...line.text].findIndex((ch, j) => ch === ' ' && !!line.glyphs[j]);
+  return sp.letter + (k >= 0 ? line.glyphs[k]![2] : font()) + sp.word;
+}
+
+/**
+ * The word gaps (index of the first space of each) of line `i` of a justified paragraph when the edit keeps them
+ * (the paragraph's last line is not justified): none otherwise.
+ */
+function justifiedGaps(
+  o: TextObject,
+  src: TextSource,
+  i: number,
+  before: string,
+  after: string,
+  anchor: string,
+): number[] {
+  const spaces = (t: string) => t.trim().split(/ +/).length;
+  if (
+    o.align !== 'justify' ||
+    anchor !== 'start' ||
+    i >= src.lines.length - 1 ||
+    spaces(before) !== spaces(after)
+  )
+    return [];
+  const out: number[] = [];
+  const first = before.search(/\S/);
+  for (let k = first; k < before.trimEnd().length; k++)
+    if (before[k] === ' ' && before[k - 1] !== ' ') out.push(k);
+  return out;
+}
+
+/**
+ * Whether a paragraph's producer kerned it like the look-alike face kerns (Chromium kerns Arial as Arimo does): at
+ * least one of the paragraph's own pairs in font `ctx` is kerned as the face says, and none contradicts it. Never for a
+ * producer that does not kern (its kerned pairs sit at their advances) or kerns otherwise.
+ */
+function kernsLike(src: TextSource, ctx: number, kern: (pair: string) => number): boolean {
+  const font = src.fonts[ctx];
+  if (!font) return false;
+  // The same font program at the same size, whichever entry holds it.
+  const same = (i: number) =>
+    src.fonts[i]?.ref.descriptorId === font.ref.descriptorId &&
+    Math.abs(src.fonts[i].size - font.size) < 1e-3;
+  const kerned = (pair: string) => Math.abs(kern(pair)) > KERN_TOLERANCE;
+  let agree = 0;
+  for (const line of src.lines) {
+    if (line.visual !== undefined) continue;
+    const sp = lineSpacing(line, kerned);
+    for (let k = 0; k + 1 < line.text.length; k++) {
+      const [g, h] = [line.glyphs[k], line.glyphs[k + 1]];
+      const pair = line.text.slice(k, k + 2);
+      if (!g || !h || g === h || !same(g[0]) || !same(h[0]) || !/^\S\S$/.test(pair)) continue;
+      if ((k > 0 && line.glyphs[k - 1] === g) || (k + 2 < line.text.length && line.glyphs[k + 2] === h))
+        continue;
+      const seen = line.xs[k + 1] - glyphEnd(line, k) - sp.letter;
+      const want = kern(pair);
+      if (Math.abs(want) <= KERN_TOLERANCE && Math.abs(seen) <= KERN_TOLERANCE) continue;
+      if (Math.abs(seen - want) > KERN_TOLERANCE) return false;
+      agree++;
+    }
+  }
+  return agree > 0;
+}
+
+/** Points within which a pair's kerning on the page counts as the face's (Chromium positions to 1/64 pt or better). */
+const KERN_TOLERANCE = 0.02;
+
+/** What faceKern needs of a fontkit font. */
+interface KernFace {
+  unitsPerEm: number;
+  layout(
+    text: string,
+    features?: Record<string, boolean>,
+  ): { glyphs: { advanceWidth: number }[]; positions: { xAdvance: number }[] };
+}
+const kernCache = new WeakMap<object, Map<string, number>>();
+
+/**
+ * A face's kerning of two characters at size 1 (em fraction), from its own pair adjustment (GPOS or kern table): 0
+ * when it has none, or when the face writes the pair as one glyph.
+ */
+export function faceKern(font: KernFace, pair: string): number {
+  let cache = kernCache.get(font);
+  if (!cache) kernCache.set(font, (cache = new Map()));
+  let k = cache.get(pair);
+  if (k === undefined) {
+    try {
+      const run = font.layout(pair, { liga: false, clig: false, dlig: false, calt: false });
+      k =
+        run.glyphs.length === 2
+          ? (run.positions[0].xAdvance - run.glyphs[0].advanceWidth) / font.unitsPerEm
+          : 0;
+    } catch {
+      k = 0;
+    }
+    cache.set(pair, k);
+  }
+  return k;
+}
 
 /**
  * The layout of a replaced paragraph whose changes each stay inside one original line, or null when it must be laid
  * out as a paragraph. In a changed line the characters before the first change keep their glyphs and places, the
- * new characters follow at their font's widths and the spacing (Tc, Tw) of the text they land in, and the rest of
- * the word keeps its glyphs and spacing, moved by the difference in width. The next word gap absorbs that
- * difference while it stays between half and twice its width, so the rest of the line keeps its place; otherwise
- * the rest of the line moves with the word. `advance` is a character's width at the text's size, before Tc, Tw and
- * Tz (the measure the preview and the export share).
+ * new characters follow at their font's widths and the spacing (Tc, Tw, and the letter- and word-spacing the producer
+ * wrote into the positions) of the text they land in, kerned as the line's own pairs or, where the line shows its
+ * producer kerned like the look-alike face, as that face kerns (`kern`); a removed character takes its spacing with
+ * it. The rest of the word keeps its glyphs and spacing, moved by the difference in width. The next word gap absorbs
+ * that difference while it is at most half the line's natural word gap, so the rest of the line keeps its place;
+ * otherwise the rest of the line moves with the word. The rule does not depend on the gap as it is now, so editing
+ * back takes the same way and restores the original positions. A justified line shares the difference among its word
+ * gaps. `advance` is a character's width at the text's size, before Tc, Tw and Tz (the measure the preview and the
+ * export share).
  *
  * A line keeps the edge it is aligned on (TextSource.anchor): right-aligned text (an amount in a column) keeps its
  * right edge, so the text BEFORE the change gives way instead (the gap before the edited word first, mirrored);
@@ -274,7 +410,12 @@ const GAP_ABSORB = [0.5, 2] as const;
  * and reports by how much (`overflow`), it is never re-wrapped; null only in Reflow mode or for a change that is
  * not inside the original lines (a line break added or removed, a restyled text).
  */
-export function localLayout(o: TextObject, advance: (ch: string, face?: Face) => number): LocalLayout | null {
+export function localLayout(
+  o: TextObject,
+  advance: (ch: string, face?: Face) => number,
+  /** The look-alike face's kerning of a pair of characters, in points at the text's (or `face`'s) size. */
+  kern?: (pair: string, face?: Face) => number,
+): LocalLayout | null {
   const src: TextSource | undefined = o.source;
   if (
     !src ||
@@ -368,6 +509,26 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
     // The spacing of the text the new characters land in: its own Tc and Tw when known (not the paragraph's
     // estimated tracking, which positioned gaps inflate).
     const [ctc, ctw] = font ? [font.tc ?? 0, font.tw ?? 0] : [tc, tw];
+    const len = line.text.length;
+    // The spacing the producer wrote into the glyph positions (Skia: CSS letter- and word-spacing), which new
+    // characters take and removed ones take with them.
+    const sp = lineSpacing(line, (pair) => !!kern && Math.abs(kern(pair, face)) > KERN_TOLERANCE);
+    const after = (ch: string) => (ch === ' ' ? sp.word : sp.letter);
+    // Kerning of new pairs (the look-alike face's), only where the line's own pairs show the producer kerned like it.
+    const kerns = source.visual === undefined && kern && kernsLike(src, ctx, (pair) => kern(pair, face));
+    const K = (a: string | undefined, b: string | undefined) =>
+      kerns && a && b && a.trim() && b.trim() ? kern!(a + b, face) : 0;
+    // Where the new characters start: where the replaced ones started, the kerning with the glyph before them
+    // changed to the new pair's; after a line's last glyph, past its spacing.
+    const begin =
+      c < len
+        ? at(c) +
+          (c > 0 && line.glyphs[c - 1] && line.glyphs[c]
+            ? K(line.text[c - 1], now[c]) - K(line.text[c - 1], line.text[c])
+            : 0) +
+          (c > 0 && line.glyphs[c - 1] && !line.glyphs[c] ? after(line.text[c - 1]) : 0)
+        : line.end +
+          (c > 0 && line.glyphs[c - 1] ? after(line.text[c - 1]) + K(line.text[c - 1], now[c]) : 0);
     // The new characters: their glyphs and where each starts, measured from the first one.
     const fresh: (SourceGlyph | undefined)[] = [];
     const rel: number[] = [];
@@ -402,14 +563,26 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
         pair ??
         (glyph
           ? glyph[2]
-          : (advance(ch, face) + ctc + (ch === ' ' ? ctw : 0)) * (face ? face.hScale / 100 : scale));
+          : (advance(ch, face) + ctc + (ch === ' ' ? ctw : 0)) * (face ? face.hScale / 100 : scale)) +
+          // A space with no glyph after it is a gap that starts where the glyph before it ends.
+          (k + 1 === now.length - s && d < len && !line.glyphs[d] ? 0 : after(ch)) +
+          K(ch, now[k + 1]);
     }
-    // The change of width: measured from where the replaced characters' last glyph ended, so a gap after them (a
-    // superscript on another baseline, a tab stop) keeps its width; a pair distance already holds the gap to the
-    // next character.
-    const shift =
-      at(c) + width - (paired && d < line.text.length ? line.xs[d] : d > c ? glyphEnd(line, d - 1) : at(c));
-    const len = line.text.length;
+    // The change of width: measured from where the replaced characters' last glyph ended (and its spacing), so a
+    // gap after them (a superscript on another baseline, a tab stop) keeps its width; a pair distance already holds
+    // the gap to the next character.
+    const removedEnd =
+      paired && d < len
+        ? line.xs[d]
+        : d > c
+          ? glyphEnd(line, d - 1) +
+            (line.glyphs[d - 1] && (d >= len || line.glyphs[d])
+              ? after(line.text[d - 1]) + (d < len ? K(line.text[d - 1], line.text[d]) : 0)
+              : 0)
+          : c < len
+            ? at(c)
+            : begin;
+    const shift = begin + width - removedEnd;
     const changes = Math.abs(shift) >= 1e-6;
     const anchor = changes ? (src.anchor ?? 'start') : 'start';
     // How far the text before the change and the text after it move, and which of it does: nothing when the width
@@ -419,15 +592,29 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
       anchor === 'end' ? [-shift, 0] : anchor === 'center' ? [-shift / 2, shift / 2] : [0, shift];
     let start = c;
     let to = d;
+    // A word gap takes the difference while it is at most half the line's natural word gap (its space glyph and
+    // spacing), whatever the gap is now: so editing back takes the same way and restores the line exactly.
+    const natural = naturalGap(line, sp, () =>
+      font?.ref.glyphs?.[' ']
+        ? ((font.ref.glyphs[' '][1] * font.size + ctc + ctw) * font.hScale) / 100
+        : (advance(' ') + tc + tw) * scale,
+    );
+    // A positioned gap (a tab stop, a column: twice the natural one or more) is layout, not spacing: it takes the
+    // change while it stays between half and twice its width (an amount grows into it, its label stays).
+    const absorbs = (gap: number, change: number) =>
+      gap > 0 &&
+      (gap < POSITIONED * natural
+        ? gap - change > 0 && Math.abs(change) <= natural * GAP_ABSORB
+        : gap - change >= 0.5 * gap && gap - change <= 2 * gap);
     if (changes && post) {
       to = len;
       const j = line.text.indexOf(' ', d);
       if (anchor === 'start' && j >= 0) {
         let m = j;
         while (m < len && line.text[m] === ' ') m++;
-        const wordEnd = j > d ? glyphEnd(line, j - 1) : at(c) + width - shift;
+        const wordEnd = j > d ? glyphEnd(line, j - 1) : removedEnd;
         const gap = m < len ? line.xs[m] - wordEnd : 0;
-        if (gap > 0 && gap - shift >= GAP_ABSORB[0] * gap && gap - shift <= GAP_ABSORB[1] * gap) to = j;
+        if (absorbs(gap, shift)) to = j;
       }
     }
     if (changes && pre) {
@@ -437,29 +624,45 @@ export function localLayout(o: TextObject, advance: (ch: string, face?: Face) =>
         let m = j;
         while (m > 0 && line.text[m - 1] === ' ') m--;
         const gap = m > 0 ? at(j + 1) - glyphEnd(line, m - 1) : 0;
-        if (gap > 0 && gap + pre >= GAP_ABSORB[0] * gap && gap + pre <= GAP_ABSORB[1] * gap) start = j + 1;
+        if (absorbs(gap, -pre)) start = j + 1;
       }
+    }
+    // Where each original character moves (before the change, and from the replaced ones on), and the new ones.
+    let moveBefore = (k: number) => (k >= start ? pre : 0);
+    let moveAfter = (k: number) => (k < to ? post : 0);
+    let moveNew = pre;
+    // A justified line (not a paragraph's last) keeps both edges: its word gaps share the difference, as a
+    // justifying layout does, while each gives at most half a natural gap (the same both ways, so it reverses).
+    const gaps = justifiedGaps(o, src, i, line.text, now, anchor);
+    if (changes && gaps.length && Math.abs(shift) <= gaps.length * natural * GAP_ABSORB) {
+      const share = shift / gaps.length;
+      const before = (k: number) => gaps.filter((j) => j < k).length * share;
+      moveBefore = (k) => -before(k);
+      moveAfter = (k) => shift - before(k);
+      moveNew = -before(c);
+      start = Math.min(c, gaps[0] + 1);
+      to = len;
     }
     const xs: number[] = [];
     const glyphs: (SourceGlyph | undefined)[] = [];
     for (let k = 0; k < c; k++) {
-      xs.push(line.xs[k] + (k >= start ? pre : 0));
+      xs.push(line.xs[k] + moveBefore(k));
       glyphs.push(line.glyphs[k]);
     }
     for (const [n, glyph] of fresh.entries()) {
-      xs.push(at(c) + pre + rel[n]);
+      xs.push(begin + moveNew + rel[n]);
       glyphs.push(glyph);
     }
     for (let k = d; k < len; k++) {
-      xs.push(line.xs[k] + (k < to ? post : 0));
+      xs.push(line.xs[k] + moveAfter(k));
       glyphs.push(line.glyphs[k]);
     }
     // The room the line has: up to the next text on its rows (or the page margin) on the side it grows to.
     const right = Math.max(
-      at(c) + pre + width,
-      to === len ? line.end + post : to > d ? glyphEnd(line, to - 1) + post : -Infinity,
+      begin + moveNew + width,
+      to === len ? line.end + moveAfter(len - 1) : to > d ? glyphEnd(line, to - 1) + post : -Infinity,
     );
-    const left = start < c ? line.xs[start] + pre : at(c) + pre;
+    const left = start < c ? line.xs[start] + moveBefore(start) : begin + moveNew;
     const over = Math.max(right - src.limit, (src.limitLeft ?? -Infinity) - left);
     lines.push({
       text: now,

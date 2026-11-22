@@ -9,7 +9,7 @@ import sharp from 'sharp';
 import { createWorker, PSM, type Worker as OcrWorker } from 'tesseract.js';
 import { describe, it } from 'vitest';
 import { detectDocument } from '@/lib/scan/detect';
-import { applyFilter } from '@/lib/scan/enhance';
+import { applyFilter, pageStats, resolveAuto } from '@/lib/scan/enhance';
 import { downscale } from '@/lib/scan/image';
 import { flattenPage } from '@/lib/scan/pipeline';
 import { assessQuality, edgeSharpness } from '@/lib/scan/quality';
@@ -58,6 +58,22 @@ const recall = (e: string, r: string) => {
   const w = words(e);
   return w.filter((x) => f.has(x)).length / Math.max(1, w.length);
 };
+
+describe.runIf(run && process.env.SCAN_LAB_AUTO === '1')('lab auto', () => {
+  it('what Auto decides from, per scene', async () => {
+    const truth = JSON.parse(readFileSync(path.join(DIR, 'truth.json'), 'utf8'));
+    const rows: unknown[] = [];
+    for (const [name] of Object.entries<Scene>(truth)) {
+      const photo = await load(path.join(DIR, `${name}.jpg`), 1600);
+      const det = detectDocument(photo);
+      const page = flattenPage(photo, { quad: det.quad, rotation: 0 }, 1400);
+      const s = pageStats(page);
+      rows.push({ scene: name, pick: resolveAuto(page), ...s });
+    }
+    mkdirSync(OUT, { recursive: true });
+    writeFileSync(path.join(OUT, 'lab-auto.json'), JSON.stringify(rows, null, 1));
+  }, 600_000);
+});
 
 describe.runIf(run && process.env.SCAN_LAB_CAST === '1')('lab cast', () => {
   it('paper and desk colour per scene', async () => {
@@ -118,7 +134,7 @@ describe.runIf(run && process.env.SCAN_LAB_QUALITY === '1')('lab quality', () =>
   }, 600_000);
 });
 
-describe.runIf(run && !process.env.SCAN_LAB_QUALITY && !process.env.SCAN_LAB_CAST)('lab', () => {
+describe.runIf(run && !process.env.SCAN_LAB_QUALITY && !process.env.SCAN_LAB_CAST && !process.env.SCAN_LAB_AUTO)('lab', () => {
   it('renders and reads', async () => {
     const truth = JSON.parse(readFileSync(path.join(DIR, 'truth.json'), 'utf8'));
     const scenes = (process.env.SCAN_LAB_SCENES ?? '09').split(',');
@@ -162,7 +178,7 @@ describe.runIf(run && !process.env.SCAN_LAB_QUALITY && !process.env.SCAN_LAB_CAS
             .jpeg({ quality: 92 })
             .toBuffer();
         const text = (await engines[lang].recognize(img)).data.text;
-        return +recall(t.text, text).toFixed(2);
+        return +recall(t.text ?? '', text).toFixed(2);
       };
       const row: Record<string, unknown> = { scene: name, size: `${flat.width}x${flat.height}` };
       for (const f of filters) {

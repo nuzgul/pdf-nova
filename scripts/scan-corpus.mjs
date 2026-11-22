@@ -595,7 +595,7 @@ const SCENES = [
     noise: 0.2,
     blur: 0.6,
     expect: 'hard',
-    lost: 'dark',
+    // Paper at about a tenth of the lit paper: the ink still stands out and the cleaning brings it back.
   },
   {
     name: '32-cream-paper',
@@ -631,6 +631,21 @@ const SCENES = [
     blur: 3.2,
     lost: 'blur',
   },
+  {
+    // Round 2 follow-up: a black shadow (paper at ~3 % of the lit paper, ink under 1 level): the text is gone.
+    name: '35-black-shadow',
+    doc: 'letter',
+    bg: 'wood',
+    W: 1500,
+    H: 2000,
+    page: { zoom: 0.66, x: 0.5, y: 0.5, rz: 4, rx: 10 },
+    light: 0.35,
+    shadow: [0.62, 0.68, 0.28, 0.97, '0,0,0'],
+    noise: 0.2,
+    blur: 0.6,
+    expect: 'hard',
+    lost: 'dark',
+  },
 ];
 
 /** Small deterministic generator, so a variant is the same photos on every run. */
@@ -663,7 +678,13 @@ function vary(s, index) {
     };
   }
   if (s.shadow)
-    out.shadow = [0.25 + rnd() * 0.5, 0.25 + rnd() * 0.5, s.shadow[2] * (0.8 + rnd() * 0.4), s.shadow[3]];
+    out.shadow = [
+      0.25 + rnd() * 0.5,
+      0.25 + rnd() * 0.5,
+      s.shadow[2] * (0.8 + rnd() * 0.4),
+      s.shadow[3],
+      s.shadow[4],
+    ];
   out.light = Math.min(1, (s.light ?? 0) * (0.8 + rnd() * 0.5));
   // Round 2 extras: drawn after everything above, so the older scenes stay exactly as they were.
   if (s.page?.fold) {
@@ -768,7 +789,7 @@ function sceneHtml(s) {
     ${clutter}
     ${page}
     <div style="position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(ellipse 90% 80% at ${s.lightAt?.[0] ?? 30}% ${s.lightAt?.[1] ?? 22}%,#fff 0,rgb(${255 - 150 * light},${255 - 150 * light},${255 - 140 * light}) 100%)"></div>
-    ${sh ? `<div style="position:absolute;left:${(sh[0] - sh[2]) * s.W}px;top:${(sh[1] - sh[2] * 0.7) * s.H}px;width:${sh[2] * 2 * s.W}px;height:${sh[2] * 1.4 * s.H}px;border-radius:45% 55% 60% 40%;background:rgba(10,10,25,${sh[3]});filter:blur(${s.W * 0.045}px);mix-blend-mode:multiply"></div>` : ''}
+    ${sh ? `<div style="position:absolute;left:${(sh[0] - sh[2]) * s.W}px;top:${(sh[1] - sh[2] * 0.7) * s.H}px;width:${sh[2] * 2 * s.W}px;height:${sh[2] * 1.4 * s.H}px;border-radius:45% 55% 60% 40%;background:rgba(${sh[4] ?? '10,10,25'},${sh[3]});filter:blur(${s.W * 0.045}px);mix-blend-mode:multiply"></div>` : ''}
     ${glare}
     ${s.cast ? `<div style="position:absolute;inset:0;mix-blend-mode:multiply;background:${s.cast}"></div>` : ''}
     ${dim ? `<div style="position:absolute;inset:0;background:rgba(0,0,0,${dim})"></div>` : ''}

@@ -16,7 +16,7 @@ import {
   type TextPaint,
 } from '@/lib/pdf/editor-model';
 import { shapingFeatures } from '@/lib/pdf/bidi';
-import { localLayout, restyled, type LocalLine } from '@/lib/pdf/local-edit';
+import { faceKern, localLayout, restyled, type LocalLine } from '@/lib/pdf/local-edit';
 import { standardFontName, standardTextWidth } from '@/lib/pdf/edit';
 
 /** Faces measured before the editor loaded them (font-library parses every face it loads). */
@@ -117,11 +117,20 @@ export function localLayoutOf(o: TextObject) {
   const measure = baseMeasure(o);
   // A new character takes the size of the text it lands in, and the look-alike (or standard) face of its weight when
   // that is not the text's own (edit.ts).
-  return localLayout(o, (ch, face) =>
-    (restyled(o, face) ? measureFor(o.font, face.bold, face.italic, face.standIn) : measure)(
-      ch,
-      face?.size ?? o.size,
-    ),
+  return localLayout(
+    o,
+    (ch, face) =>
+      (restyled(o, face) ? measureFor(o.font, face.bold, face.italic, face.standIn) : measure)(
+        ch,
+        face?.size ?? o.size,
+      ),
+    (pair, face) => {
+      const asset = face?.standIn ?? o.embeddedFont;
+      return asset
+        ? (faceKern(metricsOf(asset), pair) * (face?.size ?? o.size) * (face?.hScale ?? o.hScale ?? 100)) /
+            100
+        : 0;
+    },
   );
 }
 

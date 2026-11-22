@@ -15,6 +15,8 @@ const SIDE = 1000;
 const CELLS = 40;
 /** A pixel is burnt when every channel is at least this. */
 const BURNT = 250;
+/** Paper level (0–255) under which ink at a tenth of it no longer clears ~10 levels of noise. */
+const DARK_PAPER = 12;
 
 export function assessQuality(page: Pixels): QualityIssue[] {
   const img = downscale(page, SIDE);
@@ -68,12 +70,13 @@ export function assessQuality(page: Pixels): QualityIssue[] {
     }
   }
 
-  // Dark: paper under a fifth of the page's paper and under 40 (ink at a tenth of it is a few levels from
-  // the paper, inside the photo's noise). A printed dark area has a sharp border (its neighbours show paper);
-  // a shadow fades out, so the ring around a dark region must be darker than the paper too.
+  // Dark: paper under a fifth of the page's paper and under DARK_PAPER levels: the ink, at a tenth of the
+  // paper, is then within the photo's noise and JPEG steps of it. Above that the cleaning brings the ink back
+  // (corpus scene 31: paper ~23, stamp and small print restored). A printed dark area has a sharp border (its
+  // neighbours show paper); a shadow fades out, so the ring around a dark region must be darker than the paper.
   if (paperLevel > 80) {
     const flag = new Uint8Array(n);
-    const limit = Math.min(40, 0.2 * paperLevel);
+    const limit = Math.min(DARK_PAPER, 0.2 * paperLevel);
     for (let k = 0; k < n; k++) if (paper[k] < limit) flag[k] = 1;
     for (const c of components(flag, gw, gh)) {
       if (c.cells / n < 0.004) continue;

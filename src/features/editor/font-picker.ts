@@ -7,6 +7,7 @@ import en from '@/i18n/messages/en/workspaces/editor';
 import type { EmbeddedFont, FontFamily, TextObject } from '@/lib/pdf/editor-model';
 import { textWeight } from '@/lib/pdf/editor-model';
 import { parseFontName, weightLabel } from '@/lib/pdf/font-names';
+import { styleKey } from '@/lib/pdf/local-edit';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { closestWeight, CSS_FONT, FONT_REGISTRY, libraryFont } from './font-library';
 import { coversText, fontState, resolveFont, standardFamily, type FontChoice } from './font-resolver';
@@ -89,7 +90,9 @@ export function uploadRow(font: EmbeddedFont, t: FontMessages = en.fonts): Picke
   const weight = font.weight ?? (font.bold ? 700 : 400);
   const note = font.device
     ? t.device.note
-    : [weight === 400 ? 'Regular' : weightLabel(weight), font.italic ? 'Italic' : ''].filter(Boolean).join(' ');
+    : [weight === 400 ? 'Regular' : weightLabel(weight), font.italic ? 'Italic' : '']
+        .filter(Boolean)
+        .join(' ');
   return {
     key: `up:${font.id}`,
     kind: 'upload',
@@ -361,7 +364,14 @@ export function deviceFacePatch(o: TextObject, uploads: readonly EmbeddedFont[])
   });
   const face = choice.upload;
   if (!face?.device || face === o.embeddedFont) return {};
-  return { embeddedFont: face, ...fontState({ ...o, embeddedFont: face }) };
+  const next = { ...o, embeddedFont: face };
+  return {
+    embeddedFont: face,
+    ...fontState(next),
+    // Only the stand-in for new letters changes, at the same weight and slant: the original glyphs stay valid, so a
+    // text still edited glyph by glyph (local-edit.ts, keyed to its style) stays so.
+    ...(o.source && styleKey(o) === o.source.style ? { source: { ...o.source, style: styleKey(next) } } : {}),
+  };
 }
 
 /** Bold or italic toggled. The face keeps its own weight (Light, SemiBold) unless Bold itself changed. */

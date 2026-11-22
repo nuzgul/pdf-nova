@@ -51,9 +51,7 @@ describe('lineAnchor: the edge a line keeps when an edit changes its width', () 
     expect(lineAnchor(title, [title, run('Body', [[40, 200]])], 400)).toBe('center');
     const off = run('Caption', [[100, 60]]);
     expect(lineAnchor(off, [off, run('One', [[120.4, 20]])], 400)).toBe('start');
-    expect(lineAnchor(off, [off, run('One', [[120.4, 20]]), run('Three', [[110, 40]])], 400)).toBe(
-      'center',
-    );
+    expect(lineAnchor(off, [off, run('One', [[120.4, 20]]), run('Three', [[110, 40]])], 400)).toBe('center');
     // Chromium's two centred lines (centres 293.9992 and 293.99999) on a 595 pt page.
     const a = run('Annual Report of the Board', [[189.5742146, 208.849981]]);
     const b = run('Prepared in Lyon on 14 March 2026', [[198.4921792, 191.0156164]]);

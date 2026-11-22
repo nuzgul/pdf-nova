@@ -877,7 +877,13 @@ function SelectionFrame({
     nw: 'nwse-resize',
     se: 'nwse-resize',
   };
-  const rotatable = allowRotation && o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight';
+  // A cleared area of a scan and the place of an image taken off the page are boxes of the page: not turned.
+  const rotatable =
+    allowRotation &&
+    o.type !== 'ink' &&
+    o.type !== 'link' &&
+    o.type !== 'highlight' &&
+    !(o.type === 'whiteout' && (o.area || o.pdfImage));
   // Hit area of the box handles: the target size, but no larger than the gap to the next handle.
   const spacing = handles.length === 2 ? w : Math.min(w, h) / 2;
   const hit = Math.max(handleSize, Math.min(hitTarget, spacing));

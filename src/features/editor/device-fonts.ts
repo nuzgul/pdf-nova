@@ -72,7 +72,12 @@ export function pickDeviceFaces(
 export function faceFromCollection(bytes: Uint8Array, index: number): Uint8Array {
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const invalid = () => new Error(en.fontErrors.tableDirectory);
-  if (bytes.length < 16 || v.getUint32(0) !== TTCF || index >= v.getUint32(8) || 16 + 4 * index > bytes.length)
+  if (
+    bytes.length < 16 ||
+    v.getUint32(0) !== TTCF ||
+    index >= v.getUint32(8) ||
+    16 + 4 * index > bytes.length
+  )
     throw invalid();
   const at = v.getUint32(12 + 4 * index);
   if (at + 12 > bytes.length) throw invalid();
@@ -108,8 +113,13 @@ async function fontProgram(bytes: Uint8Array, postscriptName: string): Promise<U
     return bytes;
   }
   const { default: fontkit } = await import('@pdf-lib/fontkit');
-  const collection = fontkit.create(bytes) as unknown as { fonts?: { postscriptName: string }[] };
-  const index = collection.fonts?.findIndex((f) => f.postscriptName === postscriptName) ?? -1;
+  let index = -1;
+  try {
+    const collection = fontkit.create(bytes) as unknown as { fonts: { postscriptName: string }[] };
+    index = collection.fonts.findIndex((f) => f.postscriptName === postscriptName);
+  } catch {
+    /* An unreadable collection: refused below. */
+  }
   if (index < 0) throw new Error(en.fontErrors.deviceCollection);
   return faceFromCollection(bytes, index);
 }

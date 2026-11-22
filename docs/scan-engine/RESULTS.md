@@ -135,3 +135,130 @@ these numbers say little about other layouts.
 - **Memory:** peak memory was not measured. By construction an export keeps one decoded photo (at most 4096 px),
   the flattened page, its filtered copy and one float buffer; a failed page is retried at 60 % size and the result
   says so.
+
+## Round 2 (2026-11-21)
+
+Goal: make the scanner measurably better on the weak cases above and on harder photos, without regressing anything.
+Same build machine, which was heavily shared during this round (CPU at 97 % from other jobs): absolute times in the
+corpus files are not comparable with round 1; timing below is an interleaved before/after run in one process (a temporary harness importing the engine of
+3de624c next to the new one; not kept).
+
+**Discipline.** Tuning only on variant 0 (`tests/fixtures/scan-corpus`, plus the new scenes). Variant 1 (held-out
+since round 1) and a **new variant 2** (`--variant 2`, generated once after the last engine change and not looked at
+before its run) are the tables below. No tolerance of the corpus bar was changed; a quality bar was added.
+
+**Baseline check.** Regenerated variants 0 and 1 and re-ran the corpus test before any change: every corner, aspect,
+paper, cast and OCR value of the held-out table above was reproduced exactly (only the times differ: the machine was
+2–4× slower).
+
+### The biggest finding: the OCR measure is noisy per scene
+
+The same scan, read by Tesseract at 1.4, 1.45, 1.5, 1.55 and 1.6× (the corpus reads at 1.5×), gives (variant 1):
+
+| scene | Auto scan, 5 reading sizes | Black & white, 3 sizes |
+| --- | --- | --- |
+| 03 strong perspective | 0.57 – 0.87 | 0.30 – 0.78 |
+| 09 Arabic | 0.64 – 0.70 | 0.69 – 0.76 |
+| 10 handwriting | 0.48 – 0.81 | 0.42 – 0.81 |
+| 17 white on white | 0.88 – 1.00 (0.88 only at exactly 1.5×) | 0.96 – 0.97 |
+| 22 sideways table | 0.78 – 1.00 (0.78 only at exactly 1.5×) | 0.74 – 0.87 |
+
+On variant 0 the same: handwriting 0.45–0.71, a ruled table in B&W 0.22–0.57. So a per-scene drop of 10–25 points
+can come from the OCR engine alone; only means over many scenes, or a change that holds across reading sizes, say
+something. Reproduce: `SCAN_LAB=1 SCAN_LAB_SCENES=09,10 SCAN_LAB_FILTERS="auto:scale=1.4,auto:scale=1.5"
+SCAN_CORPUS_DIR=... npx vitest run tests/scan/lab.test.ts` (writes `lab.json`).
+
+### Weak cases (held-out variant 1, before → after)
+
+| case | cause found | change | before → after (v1) |
+| --- | --- | --- | --- |
+| a. Arabic 71 → 64 | OCR variance: the scan reads 0.64–0.70 at 1.4–1.6×; on variant 0 the scan beats the photo (0.67 → 0.70). The page itself is right (diacritics present). | none | Auto 0.64 → 0.64 (B&W 0.73 → 0.69) |
+| b. Strong perspective, B&W 22 % | the far half of the sheet has few pixels; blurred decimal points and 0.6 px rules sat at the B&W threshold and came out lost or dashed (photo crops); Auto 0.57–0.87 across sizes | B&W: unsharp mask before the threshold (below) | Auto 0.78 → 0.78; B&W 0.22 → 0.30 (variant 0: 0.35 → 0.70) |
+| c. White on white 100 → 88 | OCR variance: 1.00 at 1.4, 1.45, 1.55×, 0.88 only at 1.5× | none | 0.88 → 0.88 |
+| d. Handwriting 52 % | script font + ruled lines: the same scan reads 0.48–0.81 by size; Auto stays under the unprocessed flat page on variant 0 (0.45–0.71 vs 0.71–0.77), probably the contrast boost on the resampled ruled lines. Not fixed. | none | 0.52 → 0.52 (B&W 0.71 → 0.65) |
+| e. B&W on ruled tables; heavier blurred print | dots and thin rules lost/dashed (above). The remaining gap to Auto: B&W makes faint 0.6 px rules solid black, which Tesseract reads worse than Auto's light-grey rules. | B&W unsharp mask | tables 0.22/0.57/0.78 → 0.30/0.70/0.83; B&W mean over 19 scenes 0.864 → 0.878 (v0 0.857 → 0.881). Black area of blurred glyphs not re-measured. |
+| f. Sideways table 74 → 78 | OCR variance: 1.00 at 1.4, 1.55, 1.6×, 0.78 only at 1.5× | none | 0.78 → 0.78 |
+| g. Cream paper turned white | Desk cue measured (true corners, b/r of the brightest fifth): lamp scenes shift desk and paper by the same factor (05: paper 0.57, wood 0.20 against 0.33 unlit; 09: 0.77 / 0.26; 12: 0.83, cloth 1.57 against 1.89), but the reference "unlit desk colour" is unknown in a real photo: the cream certificate's desk reads 0.40, between unlit wood (0.33) and unlit dark wood (0.40). A threshold would only learn the generator's three desks. Ink is no cue either (the certificate's ink is brown). | none (not kept: does not hold) | certificate cast 4 → 4 |
+| h. Upside-down digits/capitals | line cues weak on digits (lineZ −1.3…−2.0, flip needed ≤ −2), but the ink sits clearly low (layout −0.21…−0.27, letters ±0.14) | `orientation.ts`: also turn over when the lines lean upside down (lineZ ≤ −1) AND the ink centroid is ≥ 15 % below the middle | exact turns, old 22 scenes: v0 72 → 76/76, v1 73 → 75/76, v2 74/76; new scenes 47/48 (v1, v2: a curled page). No upright page turned in any set. |
+
+**B&W change** (`enhance.ts` `bwFilter`): an unsharp mask (radius 1–2 px, amount 0.8) on the divided luminance before
+the threshold; the local ink level is still read from the unsharpened values (reading it from the sharpened ones
+broke the light monospace strokes of the receipt: v0 B&W 0.97 → 0.86, restored to 0.95). Unit tests (pure black/white
+≥ 97 %, 1 px lines, dots, grey text) pass.
+
+### New scenes (generator)
+
+Appended as 23–34 (older scenes and their variant draws are byte-identical): dark desk; striped and checked cloth
+(light stripes/checks as bright as paper); a sheet folded in three (hinged panels, crease shadows); a curled edge
+(bowed borders); a dog-eared corner; rounded corners; a burnt-out glare patch over text; a deep shadow leaving part of
+the page nearly black; cream paper; a second sheet lying partly under the page; a page out of focus (3.2 px blur).
+
+Measured on variant 0 first: everything was found except **33 sheet-under** (corner error 10.9 %: the outline took the
+page's top and left sides and the lower sheet's right and bottom). Cause: the winning quad borrowed two sides from
+the other sheet; at those corners there is desk, not paper. Fix (`detect.ts`): a quad with two or more corners without
+paper just inside them (6–10 % towards the centre, so rounded/dog-eared tips pass; a corner outside the photo counts
+as paper) loses score, and the "prefer the larger containing quad" rule needs at least as many paper corners.
+v0: 10.9 → 0.02 %.
+
+| scene | v1 found | conf. | corner err % | OCR photo → scan (B&W) | v2 found | conf. | corner err % | OCR photo → scan (B&W) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 23 dark desk | yes | 1.00 | 0.03 | 0.82 → 1.00 (0.98) | yes | 1.00 | 0.02 | 0.00 → 0.99 (0.99) |
+| 24 striped cloth | yes | 1.00 | 0.02 | 0.30 → 1.00 (0.98) | yes | 1.00 | 0.01 | 0.80 → 1.00 (0.98) |
+| 25 checked cloth (table) | yes | 1.00 | 0.02 | 0.83 → 0.74 (0.57) | yes | 1.00 | 0.02 | 0.39 → 0.83 (0.65) |
+| 26 folded in three | yes | 1.00 | 0.53 | 1.00 → 1.00 (0.96) | yes | 1.00 | 0.37 | 0.53 → 0.99 (0.94) |
+| 27 curled edge | yes | 1.00 | 1.94 | 0.48 → 0.88 (0.94) | yes | 1.00 | 1.76 | 0.84 → 1.00 (0.98) |
+| 28 dog-ear | yes | 1.00 | 0.03 | 1.00 → 1.00 (0.99) | yes | 1.00 | 0.01 | 0.97 → 1.00 (0.97) |
+| 29 rounded corners (table) | yes | 1.00 | 0.01 | 0.96 → 1.00 (0.87) | yes | 1.00 | 0.02 | 0.78 → 1.00 (0.91) |
+| 30 glare | yes | 1.00 | 0.02 | 0.55 → 1.00 (0.97) | yes | 1.00 | 0.01 | 0.53 → 1.00 (1.00) |
+| 31 deep shadow | yes | 0.76 | 0.06 | 0.45 → 0.72 (0.75) | yes | 0.85 | 0.06 | 0.48 → 0.68 (0.44) |
+| 32 cream paper | yes | 1.00 | 0.02 | 0.08 → 1.00 (0.99) | yes | 1.00 | 0.02 | 0.82 → 1.00 (0.98) |
+| 33 sheet under | yes | 0.80 | 0.02 | 1.00 → 0.99 (0.95) | yes | **0.59** | **11.84** | 0.28 → 1.00 (0.94) |
+| 34 out of focus | yes | 1.00 | 0.02 | 0.00 → 0.09 (0.02) | yes | 1.00 | 0.03 | 0.00 → 0.09 (0.02) |
+
+All 22 older scenes on v1 after the round: every corner, paper, cast and Auto OCR value is the same as before (Auto
+code unchanged); OCR mean 0.913 → 0.913, B&W 0.864 → 0.878. Variant 2, 31 scenes with text: Auto 0.909, B&W 0.849.
+The corpus bar passes on v0 and v1; **on v2 it fails on 33 sheet-under** (the union outline again, confidence 0.59,
+just over the 0.55 that skips the corner check). The glare scene still reads 1.00 because the recall counts distinct
+words and the burnt words recur elsewhere on the letter; the flag below is the honest signal there.
+
+### Lost information is reported (`quality.ts`)
+
+`assessQuality(page)` on the flattened page before cleaning (the worker's 1000 px copy), returning
+`{ kind: 'glare' | 'dark' | 'blur', area, box }[]`: glare = cells whose pixels are burnt (all channels ≥ 250) down
+to their 5th percentile, on a page whose paper is below 240; dark = paper under min(40, 0.2 × the page's paper), as a
+region whose surroundings fade (a shadow) rather than a sharp-edged printed area; blur = steepness of ink edges
+(gradient / local contrast, upper quartile) under 0.29 (focused 0.33–0.48, the 3.2 px blur 0.24). In the worker's
+`detect` reply (`quality`, unturned page) and every `render` reply (on the page as rendered); in `client.ts` as
+`AnalyzedPhoto.quality` and `RenderedScan.quality`.
+
+| set | flagged where the photo lost text | flagged on ordinary scenes |
+| --- | --- | --- |
+| v0 (34 scenes) | 3 / 3 (glare, dark, blur) | 0 / 31 |
+| v1 (34 scenes) | 3 / 3 | 0 / 31 |
+| v2 (34 scenes) | 3 / 3 | 0 / 31 |
+
+Unit test `quality.test.ts`: six ordinary synthetic pages report nothing; a painted burnt disc is glare at its place
+(area 0.6–3 %), a faded near-black blob is dark, a sharp-edged printed black box is not, a blurred page is blur.
+Misses by construction: an evenly overexposed page (paper ≥ 240) is never called glare; a burnt area on blank paper is
+indistinguishable from a burnt area on text; blur is one global value (a page sharp at one end and blurred at the other
+is not split); the synthetic 'blurry' scene (blur 5 px at 1600) measures 0.31 and is not flagged.
+
+### Time (same process, before/after interleaved, 22 scenes × 3, medians)
+
+| step | before | after | change |
+| --- | --- | --- | --- |
+| detection (1600 px) | 194 ms | 177 ms | −8.5 % (unchanged within noise; corner test is ~12 samples per quad) |
+| analysis after detection (flatten 1000 px + orientation (+ quality)) | 68 ms | 96 ms | +42 %: the new loss check (~28 ms). Detection + analysis, what a user waits for per photo: 262 → 273 ms (+4 %). |
+| render Auto (2200 px) | 715 ms | 650 ms | −9 % (code unchanged: noise) |
+| render B&W (2200 px) | 438 ms | 532 ms | +21 % (the unsharp mask) |
+
+### Still weak
+
+- Curled edges: a straight outline cannot follow a bowed border; the curled corner is off by 1.8–2.1 % with
+  confidence 1 (inside the 3 % bar for doubtful scenes, but the crop is not checked by the user).
+- A second sheet under the page can still win (v2), with confidence just over the threshold.
+- Upside-down tables: 1–2 of 20 per held-out set stay upside down; a curled letter upside down too.
+- B&W on ruled tables reads worse than Auto (solid black rules); handwriting and Arabic are dominated by OCR variance.
+- Deep shadow: Auto picks the colour route (the bluish shadow counts as colour), the shadowed part stays dark; the
+  text there is lost in the photo and now reported as such.
+- Tinted paper vs a lamp: no reliable cue found (above).

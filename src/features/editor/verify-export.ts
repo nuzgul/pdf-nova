@@ -82,6 +82,8 @@ interface Item {
   compact: string;
   x: number;
   y: number;
+  /** The direction of its baseline (unit vector, visual points): a turned line runs along it. */
+  dir: [number, number];
   size: number;
   fontId: string;
   eol: boolean;
@@ -116,10 +118,13 @@ async function readPage(doc: PdfSource, index: number, withFonts: boolean): Prom
     if (!('str' in item) || !compact(item.str)) continue;
     const t = item.transform as number[];
     const [x, y] = viewport.convertToViewportPoint(t[4], t[5]);
+    const [ax, ay] = viewport.convertToViewportPoint(t[4] + t[0], t[5] + t[1]);
+    const along = Math.hypot(ax - x, ay - y) || 1;
     items.push({
       compact: compact(item.str),
       x,
       y,
+      dir: [(ax - x) / along, (ay - y) / along],
       // The height across the baseline: slanted (synthetic italic) text keeps its size.
       size: Math.abs(t[0] * t[3] - t[1] * t[2]) / (Math.hypot(t[0], t[1]) || 1),
       fontId: item.fontName,
@@ -212,8 +217,11 @@ function spelling(items: readonly Item[], text: string, size = 0): Found[] {
     let got = '';
     for (let k = start; k < items.length; k++) {
       if (k > start && items[k - 1].eol) break;
-      // A superscript between the pieces of the line (an edit in place keeps it where it was) is not part of it.
-      if (k > start && size && Math.abs(items[k].y - items[start].y) > size * 0.3) continue;
+      // A superscript between the pieces of the line (an edit in place keeps it where it was) is not part of it:
+      // off the line's baseline, across its direction (a turned line runs down or across the page).
+      const [dx, dy] = items[start].dir;
+      if (k > start && size && Math.abs((items[k].y - items[start].y) * dx - (items[k].x - items[start].x) * dy) > size * 0.3)
+        continue;
       got += items[k].compact;
       if (!want.startsWith(got)) break;
       if (got === want) {

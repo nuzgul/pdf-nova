@@ -19,6 +19,12 @@ interface Background {
 const LUT_SIZE = 1024;
 const LUT_MAX = 1.25; // divided values above 1.25 × paper are clipped (glare)
 const LUT_SCALE = (LUT_SIZE - 1) / LUT_MAX;
+/**
+ * Largest brightening of the paper (clean, gray, receipt, bw). Dark content blocks are filled from their
+ * neighbours before the division, so only paper reaches this: up to 12× lifts a shadow at a tenth of the lit
+ * paper back to white (was 4×, which left deep shadows grey). Colour keeps 4×.
+ */
+const SHADOW_GAIN = 12;
 
 export function applyFilter(src: Pixels, filter: ScanFilter, adjust: Adjustments): Pixels {
   if (filter === 'original') return copyPixels(src);
@@ -67,7 +73,7 @@ export function resolveAuto(src: Pixels): Concrete {
   return decide(pageStats(src));
 }
 
-interface PageStats {
+export interface PageStats {
   aspect: number;
   /** Share of blocks whose paper is near neutral after removing the global cast. */
   paperShare: number;
@@ -89,7 +95,8 @@ function tune(s: PageStats, f: Concrete, a: Adjustments): Adjustments {
   return { ...a, strength: clamp(a.strength + Math.min(0.3, (s.inkLevel - 0.35) * 1.2), 0, 1) };
 }
 
-function pageStats(src: Pixels): PageStats {
+/** What Auto decides from (exported for the corpus bench). */
+export function pageStats(src: Pixels): PageStats {
   const small = downscale(src, 400);
   const { width: W, height: H } = small;
   const block = Math.max(8, Math.round(Math.max(W, H) / 16));
@@ -109,7 +116,9 @@ function pageStats(src: Pixels): PageStats {
     const lum = 0.299 * bg.values[i * 3] + 0.587 * bg.values[i * 3 + 1] + 0.114 * bg.values[i * 3 + 2];
     if (Math.max(r, g, b) - Math.min(r, g, b) < 0.1 && lum > 0.6 * medLum) paperBlocks++;
   }
-  // Colourful blocks: mean colour (cast removed) strongly saturated.
+  // Colourful blocks: mean colour (cast removed) strongly saturated, and not dark: a deep shadow keeps a tint of
+  // its own (skylight, the generator's blue-black) that reads as saturation at a tenth of the paper's level,
+  // which sent a shadowed letter down the colour route (round 2, scene 31).
   const mean = resizeArea(small.data, W, H, 4, bg.gw, bg.gh);
   let colorful = 0;
   for (let i = 0; i < n; i++) {
@@ -117,7 +126,8 @@ function pageStats(src: Pixels): PageStats {
     const g = mean[i * 4 + 1] / med[1];
     const b = mean[i * 4 + 2] / med[2];
     const mx = Math.max(r, g, b);
-    if (mx > 0.15 && (mx - Math.min(r, g, b)) / mx > 0.3) colorful++;
+    const level = 0.299 * r + 0.587 * g + 0.114 * b;
+    if (level >= 0.3 && (mx - Math.min(r, g, b)) / mx > 0.3) colorful++;
   }
   // Ink level: the darkest 2 % of the divided luminance, on a copy large enough to keep text strokes.
   const mid = downscale(src, 1000);
@@ -385,6 +395,8 @@ function fillDarkBlocks(bg: Background, ratio: number, colourContent = false): v
       bad.set(next);
     }
   }
+  // Blocks marked dark here (2) can be released again as shadow; colour-marked ones (1) cannot.
+  const darkMark = 2;
   const neigh: number[] = [];
   for (let y = 0; y < gh; y++) {
     for (let x = 0; x < gw; x++) {
@@ -394,9 +406,10 @@ function fillDarkBlocks(bg: Background, ratio: number, colourContent = false): v
       }
       neigh.sort((a, b) => a - b);
       const ref = neigh[Math.floor(neigh.length * 0.8)];
-      if (lum[y * gw + x] < ref * ratio) bad[y * gw + x] = 1;
+      if (lum[y * gw + x] < ref * ratio) bad[y * gw + x] = darkMark;
     }
   }
+  if (!colourContent) keepShadows(bad, lum, gw, gh);
   // Grow the good blocks into the bad ones (a few rounds; anything left keeps its own value).
   for (let round = 0; round < 16; round++) {
     let changed = false;
@@ -424,6 +437,59 @@ function fillDarkBlocks(bg: Background, ratio: number, colourContent = false): v
     }
     bad.set(next);
     if (!changed) break;
+  }
+}
+
+/**
+ * A deep shadow is darker than a quarter of the paper too, but it is not content: it fades out (the blocks just
+ * around it sit between it and the paper), while a printed dark area has a sharp border (its neighbours show
+ * paper). Dark regions whose surrounding ring lies under 70 % of the page's bright paper are released, so the
+ * division follows the shadow and brings back whatever ink contrast it still holds. Regions touching only
+ * colour-marked blocks are left alone.
+ */
+function keepShadows(bad: Uint8Array, lum: Float32Array, gw: number, gh: number): void {
+  const n = gw * gh;
+  const sorted = Float32Array.from(lum).sort();
+  const bright = sorted[Math.floor(n * 0.8)];
+  const seen = new Uint8Array(n);
+  for (let s = 0; s < n; s++) {
+    if (bad[s] !== 2 || seen[s]) continue;
+    const members = [s];
+    seen[s] = 1;
+    for (let h = 0; h < members.length; h++) {
+      const k = members[h];
+      const x = k % gw;
+      const y = (k - x) / gw;
+      for (const m of [
+        x > 0 ? k - 1 : -1,
+        x < gw - 1 ? k + 1 : -1,
+        y > 0 ? k - gw : -1,
+        y < gh - 1 ? k + gw : -1,
+      ]) {
+        if (m >= 0 && bad[m] === 2 && !seen[m]) {
+          seen[m] = 1;
+          members.push(m);
+        }
+      }
+    }
+    const ring: number[] = [];
+    const inRing = new Set<number>();
+    for (const k of members) {
+      const x = k % gw;
+      const y = (k - x) / gw;
+      for (let j = Math.max(0, y - 1); j <= Math.min(gh - 1, y + 1); j++) {
+        for (let i = Math.max(0, x - 1); i <= Math.min(gw - 1, x + 1); i++) {
+          const m = j * gw + i;
+          if (!bad[m] && !inRing.has(m)) {
+            inRing.add(m);
+            ring.push(lum[m]);
+          }
+        }
+      }
+    }
+    if (ring.length < 3) continue;
+    ring.sort((a, b) => a - b);
+    if (ring[ring.length >> 1] < 0.7 * bright) for (const k of members) bad[k] = 0;
   }
 }
 
@@ -541,7 +607,7 @@ function cleanFilter(src: Pixels, a: Adjustments, o: CleanOptions): Pixels {
   const lut = toneLut(a.strength, o.gamma, o.whiten, noise);
   const out = new Uint8ClampedArray(W * H * 4);
   const top = LUT_SIZE - 1;
-  forEachGain(W, H, bg, 4, (p, g) => {
+  forEachGain(W, H, bg, SHADOW_GAIN, (p, g) => {
     let r = (data[p] * g[0]) | 0;
     let gg = (data[p + 1] * g[1]) | 0;
     let b = (data[p + 2] * g[2]) | 0;
@@ -648,7 +714,7 @@ function bwFilter(src: Pixels, a: Adjustments): Pixels {
   const bg = refineBackground(src, estimateBackground(src, block, 3, 0.9));
   const noise = paperNoise(src, bg);
   const v = new Float32Array(W * H);
-  forEachGain(W, H, bg, 4, (p, g) => {
+  forEachGain(W, H, bg, SHADOW_GAIN, (p, g) => {
     v[p >> 2] =
       (0.299 * data[p] * g[0] + 0.587 * data[p + 1] * g[1] + 0.114 * data[p + 2] * g[2]) / LUT_SCALE;
   });

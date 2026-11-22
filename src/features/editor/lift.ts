@@ -31,6 +31,17 @@ export function normalizeObject(o: EditorObject): EditorObject {
   let t = state.fontStatus === o.fontStatus && state.fontLabel === o.fontLabel ? o : { ...o, ...state };
   const measure = textMeasure(t);
   if ((t.overflow === 'fit' || t.overflow === 'auto') && t.h > 0) return t;
+  // A turned text edited inside its own lines keeps them (local-edit.ts) and so its box: it turns about the box's
+  // centre, and a box grown by wrapping would move every line of it (the preview and the export alike).
+  if (
+    t.rotation &&
+    t.h > 0 &&
+    t.source &&
+    t.layoutMode !== 'reflow' &&
+    !t.text.includes('\n') &&
+    styleKey(t) === t.source.style
+  )
+    return t;
   if (t.overflow === 'expand') {
     const widest = Math.max(...(t.text || ' ').split('\n').map((line) => measure(line, t.size)));
     // A little over the measured width, so wrapping (which compares widths) never breaks the line.
@@ -108,6 +119,8 @@ const ALIGNED = 0.75;
  * enough evidence.
  */
 const EXACT = 0.05;
+/** Room given to a turned line on either side (points): finite, as the source is stored as JSON. */
+const ROOM_UNKNOWN = 1e4;
 /** An amount, a date, a number with its unit or currency: what a column sets flush right. */
 const NUMERIC = /^[\s\d.,'’€$£¥%+\-−()/:]*\d[\s\d.,'’€$£¥%+\-−()/:]*[A-Za-z]{0,3}$/;
 /** A money amount (two decimals, optional thousands separators, sign, currency): right-aligned by convention. */
@@ -248,7 +261,10 @@ export function liftRun(
             .filter((r) => r !== run && r.x >= run.x + run.w && r.y < run.y + run.h && r.y + r.h > run.y)
             .map((r) => r.x - 6),
         )
-      : run.x + run.w;
+      : // A turned line: its room along the turned baseline is not known, so no overflow is reported.
+        rotation
+        ? run.x + run.w + ROOM_UNKNOWN
+        : run.x + run.w;
   // And how far left (lines that keep their right edge or their centre): the margin or the text before it.
   const limitLeft =
     pageWidth && !rotation
@@ -258,7 +274,9 @@ export function liftRun(
             .filter((r) => r !== run && r.x + r.w <= run.x && r.y < run.y + run.h && r.y + r.h > run.y)
             .map((r) => r.x + r.w + 6),
         )
-      : run.x;
+      : rotation
+        ? run.x - ROOM_UNKNOWN
+        : run.x;
   // A single left-aligned line grows along its line as you type (like a heading); paragraphs keep their width
   // and re-wrap (a change inside one line grows along it up to the limit: local-edit.ts). A right-aligned or
   // centred one grows the same way from the edge or centre it keeps.

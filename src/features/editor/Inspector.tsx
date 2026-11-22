@@ -615,7 +615,9 @@ export function Inspector({
       {o.type === 'whiteout' && o.area && (
         <Section title={ti.sections.area}>
           <p className="text-body-sm text-on-surface-variant">{ti.areaHelp}</p>
-          {!defaults && onReplacePicture && <ReplacePicture label={ti.replacePicture} onClick={onReplacePicture} />}
+          {!defaults && onReplacePicture && (
+            <ReplacePicture label={ti.replacePicture} onClick={onReplacePicture} />
+          )}
           {!defaults && (
             <Button variant="ghost" size="sm" onClick={() => set({ area: undefined, scan: undefined })}>
               {ti.areaFlat}
@@ -750,7 +752,11 @@ export function Inspector({
       )}
       {o.type === 'image' && o.coverId && (
         <p className="text-body-sm text-on-surface-variant">
-          {o.pdfImage ? (o.pdfImage.replaced ? ti.pagePictureReplaced : ti.pagePictureHelp) : ti.scanPictureHelp}
+          {o.pdfImage
+            ? o.pdfImage.replaced
+              ? ti.pagePictureReplaced
+              : ti.pagePictureHelp
+            : ti.scanPictureHelp}
         </p>
       )}
       {o.type === 'image' && <p className="text-body-sm text-on-surface-variant">{ti.imageResize}</p>}

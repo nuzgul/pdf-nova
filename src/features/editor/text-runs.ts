@@ -60,7 +60,10 @@ const loaded = new Set<string>();
  * Run a document task in the engine worker. The bytes go once per document (a fresh copy, transferred);
  * when the worker no longer has them (it was restarted) it answers NEED_BYTES and they are sent again.
  */
-export async function withDocument<T>(file: Blob, run: (token: string, bytes: Uint8Array | null) => Promise<T>) {
+export async function withDocument<T>(
+  file: Blob,
+  run: (token: string, bytes: Uint8Array | null) => Promise<T>,
+) {
   let token = tokens.get(file);
   if (!token) tokens.set(file, (token = crypto.randomUUID()));
   if (loaded.has(token)) {
@@ -475,8 +478,7 @@ export async function textSegmentsFromPage(
  * initial qaf) reads as forms in pdf.js, which neither search nor typing nor the glyph match (local-edit.ts, which
  * reads glyphs the same way) can use. Each form becomes its letter (lam-alef its two letters).
  */
-const plainArabic = (text: string) =>
-  text.replace(/[ﭐ-﷿ﹰ-﻾]/g, (ch) => ch.normalize('NFKC'));
+const plainArabic = (text: string) => text.replace(/[ﭐ-﷿ﹰ-﻾]/g, (ch) => ch.normalize('NFKC'));
 
 /** The page's glyphs on upright baselines, by baseline (user space): their text, start and end (Tc included). */
 type SpacedGlyphs = Map<number, { ch: string; x: number; end: number }[]>;

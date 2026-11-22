@@ -141,6 +141,8 @@ export function FontLibrary({
   const [busy, setBusy] = useState(false);
   const [licensed, setLicensed] = useState(false);
   const [device, setDevice] = useState(deviceFontsResult);
+  // Apart from `busy`: the browser may keep the API waiting (its permission prompt), and the rest of the list stays usable.
+  const [reading, setReading] = useState(false);
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const searchBox = useRef<HTMLInputElement>(null);
@@ -193,15 +195,14 @@ export function FontLibrary({
 
   /** The installed faces of the document's families (the browser asks for permission on this click). */
   async function readDeviceFonts() {
-    if (busy || !documentFonts?.fonts) return;
-    setBusy(true);
-    setError('');
+    if (reading || !documentFonts?.fonts) return;
+    setReading(true);
     try {
       const result = await loadDeviceFonts(documentFonts.fonts);
       setDevice(result);
       if (result.state === 'found' && result.faces.length) documentFonts.onDeviceFonts?.();
     } finally {
-      setBusy(false);
+      setReading(false);
     }
   }
 
@@ -286,13 +287,15 @@ export function FontLibrary({
             <div className="mb-2 border-b border-hairline pb-2" data-device-fonts={device?.state ?? 'off'}>
               <button
                 type="button"
-                disabled={busy || !documentFonts.fonts}
+                disabled={reading || !documentFonts.fonts}
+                aria-busy={reading}
                 onClick={readDeviceFonts}
                 className="text-label-sm text-primary disabled:opacity-50"
               >
                 {t.fonts.device.use}
               </button>
               <p className="text-[11px] text-on-surface-variant">{t.fonts.device.hint}</p>
+              {reading && <p className="text-[11px] text-on-surface">{t.fonts.loading}</p>}
               {device && (
                 <div role="status" className="mt-1 text-[11px] text-on-surface">
                   {device.state === 'denied' && <p>{t.fonts.device.denied}</p>}

@@ -2,7 +2,8 @@
  * Precision corpus for Edit Text (owner master prompt 2026-11-10): ~60 PDFs built in code, each with ONE target
  * line to edit and, for every case, a REFERENCE PDF that draws the edited line natively. The reference follows the
  * width policy of local-edit.ts (a different-width replacement moves the rest of its word; the next word gap
- * absorbs the difference when it stays between half and twice its width, else the rest of the line moves), worked
+ * absorbs up to half a natural word gap, a positioned gap while it stays between half and twice its width, else
+ * the rest of the line moves), worked
  * out here independently from the fonts' own metrics, never from the editor's code.
  *
  * Scenarios follow the prompt: A single letters, B numbers, C bold, D colours, E small/large sizes, F typography
@@ -15,8 +16,10 @@ import {
   PDFDocument,
   PDFHexString,
   PDFName,
+  PDFRawStream,
   PDFString,
   StandardFonts,
+  decodePDFRawStream,
   type PDFFont,
   type PDFRef,
 } from 'pdf-lib';
@@ -53,6 +56,13 @@ export interface Line {
    * moves the text before the change instead of the text after it ('end'), or both by half ('center').
    */
   anchor?: 'end' | 'center';
+  /**
+   * Written as Chromium (Skia) writes text: one glyph per `Tj` with a `Td` to the next, letter-spacing (`track`) and
+   * word-spacing (`wordGap`, after a space) in those positions, not in Tc or Tw.
+   */
+  perGlyph?: { track?: number; wordGap?: number };
+  /** Justified: Tw set so the line ends at this x (the paragraph's right edge). */
+  justify?: number;
 }
 
 interface PageDef {
@@ -104,6 +114,8 @@ export interface Case {
   overflow?: boolean;
   /** Edit and edit back this many times: no drift may build up (default 1). */
   repeat?: number;
+  /** Ligature glyphs named by their compatibility characters in ToUnicode (U+FB00–FB04), as Skia writes them. */
+  compatLigatures?: boolean;
 }
 
 /* ------------------------------------------------------------------------------------------- metrics */
@@ -138,8 +150,19 @@ function common(a: string, b: string): [number, number] {
 }
 
 /**
+ * Whether a word gap takes a change of width (round 4, reversible): a word gap (under twice the natural one, the
+ * space's advance) takes up to half the natural gap either way; a positioned gap (a tab stop, a column) takes it
+ * while it stays between half and twice its width.
+ */
+const absorbs = (gap: number, delta: number, natural: number) =>
+  gap > 0 &&
+  (gap < 2 * natural
+    ? gap - delta > 0 && Math.abs(delta) <= natural / 2
+    : gap - delta >= 0.5 * gap && gap - delta <= 2 * gap);
+
+/**
  * The edited line as the policy lays it out natively: the new text, its kerning moved with the text, and the TJ
- * number that makes the next word gap absorb the change of width when it can (0.5 to 2 times its width).
+ * number that makes the next word gap absorb the change of width when it can (see absorbs).
  */
 export async function editedLine(
   line: Line,
@@ -165,6 +188,31 @@ export async function editedLine(
   };
   const kernAt = (k: number) => (-(line.kern?.[k] ?? 0) / 1000) * line.size * th;
   const delta = (await adv(added)) - (await adv(removed));
+  if (line.perGlyph || line.justify !== undefined) {
+    // A line set glyph by glyph: each character takes its spacing (letter, word) along, and the rest of the line
+    // moves (these cases change a word by more than half a natural word gap). A justified line keeps both edges:
+    // its word gaps share the difference, each narrowed by a TJ number after it (the form the editor writes, which
+    // pdf.js renders a few edge pixels differently from a new Tw).
+    if (line.justify !== undefined) {
+      const starts = [...after].flatMap((ch, i) => (ch !== ' ' && after[i - 1] === ' ' ? [i] : []));
+      const share = (delta / starts.length) * (1000 / (line.size * th));
+      const kern: Record<number, number> = { ...line.kern };
+      for (const i of starts) kern[i] = (kern[i] ?? 0) + share;
+      return { line: { ...line, text: after, kern, justify: undefined }, absorbed: false };
+    }
+    const { track = 0, wordGap = 0 } = line.perGlyph ?? {};
+    const spaced = async (t: string) => {
+      let w = 0;
+      for (const ch of t)
+        w += ((await charWidth(line.font, ch)) / 1000) * line.size + track + (ch === ' ' ? wordGap : 0);
+      return w;
+    };
+    const change = line.perGlyph ? (await spaced(added)) - (await spaced(removed)) : delta;
+    const natural = (await adv(' ')) + track + wordGap;
+    if (line.perGlyph && change && Math.abs(change) <= natural / 2)
+      throw new Error(`${before}: a word gap would absorb this edit; pick a wider one`);
+    return { line: { ...line, text: after }, absorbed: false };
+  }
   // Kerning keeps its place in the text.
   const kern: Record<number, number> = {};
   for (const [k, n] of Object.entries(line.kern ?? {})) {
@@ -182,8 +230,7 @@ export async function editedLine(
     if (line.anchor === 'end' && j >= 0 && m > 0) {
       let gap = kernAt(j + 1);
       for (let k = m; k <= j; k++) gap += (await adv(' ')) + kernAt(k);
-      const now = gap - delta;
-      if (gap > 0 && now >= 0.5 * gap && now <= 2 * gap) {
+      if (absorbs(gap, delta, await adv(' '))) {
         kern[j + 1] = (kern[j + 1] ?? 0) + (delta * 1000) / (line.size * th);
         return { line: { ...line, text: after, kern }, absorbed: true };
       }
@@ -202,8 +249,7 @@ export async function editedLine(
       let gap = 0;
       for (let k = j; k < m; k++) gap += (await adv(' ')) + kernAt(k);
       gap += kernAt(m);
-      const now = gap - delta;
-      if (gap > 0 && now >= 0.5 * gap && now <= 2 * gap) {
+      if (absorbs(gap, delta, await adv(' '))) {
         const i = m + added.length - removed.length;
         kern[i] = (kern[i] ?? 0) + (delta * 1000) / (line.size * th);
         absorbed = true;
@@ -227,6 +273,11 @@ async function lineWidth(line: Line): Promise<number> {
 
 /** The line with its `x` worked out from the edge or centre it is flush with. */
 async function placed(line: Line): Promise<Line> {
+  if (line.justify !== undefined) {
+    const spaces = [...line.text].filter((ch) => ch === ' ').length;
+    const natural = await lineWidth({ ...line, tw: 0 });
+    return { ...line, tw: (line.justify - line.x - natural) / spaces / ((line.tz ?? 100) / 100) };
+  }
   if (!line.flush) return line;
   const w = await lineWidth(line);
   const x = line.flush.right !== undefined ? line.flush.right - w : (line.flush.center ?? 0) - w / 2;
@@ -293,6 +344,20 @@ export async function buildCase(c: Case, edited = false): Promise<{ bytes: Uint8
         from = Math.max(from, cut);
       }
       const [a, b, cc, d] = line.tm ?? [1, 0, 0, 1];
+      if (line.perGlyph) {
+        const { track = 0, wordGap = 0 } = line.perGlyph;
+        const glyphs: string[] = [];
+        for (const ch of line.text) {
+          glyphs.push(`${(await encode(line.font, ch)).toString()} Tj`);
+          const dx =
+            ((await charWidth(line.font, ch)) / 1000) * line.size + track + (ch === ' ' ? wordGap : 0);
+          glyphs.push(`${dx.toFixed(6)} 0 Td`);
+        }
+        return (
+          `/${await key(line.font, inForm)} ${esc(line.size)} Tf 0 Tc 0 Tw 100 Tz ${line.paint ?? '0 g'} ` +
+          `${a} ${b} ${cc} ${d} ${line.x} ${line.y} Tm ${glyphs.join(' ')}`
+        );
+      }
       const body =
         `/${await key(line.font, inForm)} ${esc(line.size)} Tf ${esc(line.tc ?? 0)} Tc ${esc(line.tw ?? 0)} Tw ` +
         `${esc(line.tz ?? 100)} Tz ${line.paint ?? '0 g'} ${a} ${b} ${cc} ${d} ${line.x} ${line.y} Tm [${parts.join(' ')}] TJ`;
@@ -484,7 +549,37 @@ export async function buildCase(c: Case, edited = false): Promise<{ bytes: Uint8
     doc.catalog.set(PDFName.of('MarkInfo'), doc.context.obj({ Marked: true }));
     pages[target].node.set(PDFName.of('StructParents'), doc.context.obj(0));
   }
+  if (c.compatLigatures) await compatLigatures(doc);
   return { bytes: await doc.save({ useObjectStreams: false }), absorbed };
+}
+
+/**
+ * The ToUnicode maps of the document's Type0 fonts with each ligature glyph named by its compatibility character
+ * (ffi as U+FB03), as Skia writes Calibri's.
+ */
+async function compatLigatures(doc: PDFDocument) {
+  await doc.flush();
+  const forms: Record<string, string> = {
+    '00660066': 'FB00',
+    '00660069': 'FB01',
+    '0066006C': 'FB02',
+    '006600660069': 'FB03',
+    '00660066006C': 'FB04',
+  };
+  for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
+    if (!(obj instanceof PDFRawStream)) continue;
+    let text: string;
+    try {
+      text = new TextDecoder('latin1').decode(decodePDFRawStream(obj).decode());
+    } catch {
+      continue;
+    }
+    if (!text.startsWith('/CIDInit')) continue;
+    const mapped = text.replace(/(<[0-9a-f]{4}> )<([0-9a-f]+)>/gi, (all, id: string, uni: string) =>
+      forms[uni.toUpperCase()] ? `${id}<${forms[uni.toUpperCase()]}>` : all,
+    );
+    if (mapped !== text) doc.context.assign(ref, doc.context.flateStream(mapped));
+  }
 }
 
 /* ------------------------------------------------------------------------------------------- the cases */
@@ -1635,5 +1730,68 @@ export const CASES: Case[] = [
     }),
     target: null,
     edit: ['', ''],
+  },
+  // Y — how a real producer writes text (round 4: Chromium / Skia, docs/edit-pdf-precision/real-producers-*.md).
+  {
+    name: 'Y1-per-glyph-tracked-deletion',
+    scenario: 'Y one glyph per Tj, letter-spacing in the positions: a deleted letter takes its spacing along',
+    inPlace: true,
+    level: 1,
+    pages: one([
+      L('helvetica', 12, 40, 220, 'Tracked heading for the summary 2026', { perGlyph: { track: 1.2 } }),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['Tracked', 'Trcked'],
+  },
+  {
+    name: 'Y2-per-glyph-tracked-insertion',
+    scenario: 'Y one glyph per Tj, letter-spacing in the positions: an inserted letter gets its spacing',
+    inPlace: true,
+    level: 1,
+    pages: one([
+      L('helvetica', 12, 40, 220, 'Tracked heading for the summary 2026', { perGlyph: { track: 1.2 } }),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['summary', 'summarys'],
+  },
+  {
+    name: 'Y3-per-glyph-word-spaced-reversible',
+    scenario:
+      'Y word-spacing in the positions: a wider word moves the rest, editing back restores it (twice)',
+    inPlace: true,
+    level: 1,
+    repeat: 2,
+    pages: one([
+      L('helvetica', 12, 40, 220, 'Wide word spacing in this line 318', { perGlyph: { wordGap: 5 } }),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['spacing', 'spacwng'],
+  },
+  {
+    name: 'Y4-justified-line-shares-gaps',
+    scenario: 'Y justified line: a wider word, the word gaps share the difference, both edges stay',
+    inPlace: true,
+    level: 1,
+    pages: one([
+      L('helvetica', 11, 40, 240, 'This agreement sets out the general terms under which our', {
+        justify: 360,
+      }),
+      L('helvetica', 11, 40, 226, 'supplier will provide the services that are listed in the annex', {
+        justify: 360,
+      }),
+      L('helvetica', 11, 40, 212, 'to the client.'),
+    ]),
+    target: { page: 0, line: 0 },
+    edit: ['which', 'whwch'],
+  },
+  {
+    name: 'Y5-ligature-mapped-to-compatibility-character',
+    scenario: 'Y a ligature glyph named U+FB03 in ToUnicode (Skia, Calibri): the line is edited in place',
+    inPlace: true,
+    level: 1,
+    compatLigatures: true,
+    pages: one([L('calibriBold0', 12, 40, 220, 'Contact our billing office now 12')]),
+    target: { page: 0, line: 0 },
+    edit: ['12', '21'],
   },
 ];

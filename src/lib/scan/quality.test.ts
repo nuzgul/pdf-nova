@@ -59,13 +59,20 @@ describe('assessQuality: what the photo has lost', { timeout: 180_000 }, () => {
     expect(inside(issues[0].box, 0.45, 0.35)).toBe(true);
   });
 
-  it('a shadow that leaves the paper nearly black is dark', () => {
-    const page = paint(flatOf('wood-frontal'), 0.6, 0.7, 0.2, (d, v) =>
-      Math.round(v * (d < 0.7 ? 0.06 : 0.06 + 0.94 * Math.min(1, (d - 0.7) / 0.8))),
+  /** A soft shadow whose core keeps `depth` of the light. */
+  const shadow = (depth: number) =>
+    paint(flatOf('wood-frontal'), 0.6, 0.7, 0.2, (d, v) =>
+      Math.round(v * (d < 0.7 ? depth : depth + (1 - depth) * Math.min(1, (d - 0.7) / 0.8))),
     );
-    const issues = assessQuality(page);
+
+  it('a shadow that leaves the paper black is dark', () => {
+    const issues = assessQuality(shadow(0.03));
     expect(issues.map((i) => i.kind)).toEqual(['dark']);
     expect(inside(issues[0].box, 0.6, 0.7)).toBe(true);
+  });
+
+  it('a deep shadow whose ink still stands out is not reported (the cleaning brings it back)', () => {
+    expect(assessQuality(shadow(0.1))).toEqual([]);
   });
 
   it('a printed black box is content, not a shadow', () => {
