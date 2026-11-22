@@ -1756,6 +1756,7 @@ async function scanPatch(
     synth,
     ink: rgbOf(o?.color ?? look.ink),
     opacity: o?.opacity,
+    tint: plan.tint,
     paper: rgbOf(look.paper),
     inkWas: rgbOf(look.ink),
     noise: look.noise,
