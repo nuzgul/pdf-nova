@@ -136,3 +136,7 @@ panel now always rendered with `data-state`, catalog card press, finder `motion-
 **Deployed 2026-11-22** (`d863258`, tag `deploy-20261122-103930`, rollback image
 `pdf-nova-app:before-expensive-mode-20261122-103930`). Live measurements: press 7-14 ms (6 targets), overlays still
 drawn 177-261 ms after Esc (7 overlays, were 1 frame), merge row 0 px from the pointer, reduced motion 0 loops.
+
+### Follow-ups (2026-11-22) — LIVE `cc2271d`, tag `deploy-20261122-121246`
+Back scroll memory (`ScrollMemory.tsx`), no overshooting curves outside admin, phone bar soft edge. Live: Back 8/8
+exact, curves `cubic-bezier(0.16, 1, 0.3, 1)`, bar line transparent at top / soft edge after scroll.

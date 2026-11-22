@@ -1,5 +1,27 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-22: EXPENSIVE-MODE FOLLOW-UPS — LIVE (`cc2271d`, tag `deploy-20261122-121246`)
+
+Owner: "proceed with ur recommandation and deploy" (the owner list of the expensive-mode audit).
+- **Back lands where the page was left** (`src/components/ScrollMemory.tsx`, root layout): on a client-side Back
+  the browser restored the scroll while the shorter tool page was still on screen, so home came back ~440 px higher
+  (intermittent: 1 in 3 desktop runs live). Positions are kept per URL in sessionStorage (this tab, 40 entries) and
+  put back right after the page renders; new navigations untouched; storage blocked → browser default.
+- **No bounce on ordinary moves:** plan-filter pill, rail toggle/links, segmented and pricing buttons used
+  `cubic-bezier(.3,1.5|1.28,.5,1)`; now `--ease-emphasized`, same durations. Admin rolling digits keep theirs
+  (reel-specific, owner-approved).
+- **Phone top bar:** the hard 1 px line becomes a soft edge that fades in once content scrolls under it
+  (`shell.css`, scroll-driven animation; other browsers keep the line). Desktop bar is a floating card: unchanged.
+Not done from the list: optional Android vibration on job finish, footer links at 44 px (kept 24 px, pass-1 rule).
+Tests (own worktree): typecheck, lint, unit 1760 passed / 20 skipped, knip (2 older exports), build; e2e
+expensive-feel (incl. Back ×3 desktop + phone, curve scan, bar edge) + site-shell, overlay-back, theme,
+document-session pass; home-design and responsive.mobile failed under load then passed alone / on retry.
+**Live:** /api/health cc2271d; Back 8/8 exact (desktop 5, phone 3); phone bar transparent line at top, soft edge
+after scrolling; rail/pills `cubic-bezier(0.16, 1, 0.3, 1)`. Rollback image
+`pdf-nova-app:before-expensive-followups-20261122-121246`.
+
+**When the owner says proceed:** real phone check (touch press, page-edge bounce, drawer, bar edge).
+
 ## ▶ 2026-11-22: "MAKE IT EXPENSIVE" PASS — LIVE (`d863258`, tag `deploy-20261122-103930`)
 
 Owner: "Yes, deploy", then "Resume deploy". Merged onto the live head (sidebar reel + admin in the site colours +
