@@ -24,7 +24,7 @@ short and added what was missing. Results, measurements and the owner's 50 scena
 Checks on the merged branch: typecheck, lint, i18n:check (6 languages), knip (the same 2 older exports),
 check:bundles ok; unit 1853 passed in the full run and the 13 that failed under load pass alone (the scan-erase
 timing benches now run on request); production build; e2e 283 passed / 5 failed / 26 skipped in the full run, the 5
-pass alone except `expensive-feel` "phone Back" (intermittent, on code identical to live).
+pass alone except `expensive-feel` "phone Back" (intermittent, on code identical to live); the test was at fault, fixed in the next commit).
 
 Not run: Firefox, Safari, real phones, Acrobat / Preview, a producer other than Chromium, real camera photos.
 Still weak (said in the docs): curled pages, cream paper under Auto, handwriting and Arabic OCR, 26 of 319
@@ -66,6 +66,10 @@ document-session pass; home-design and responsive.mobile failed under load then 
 **Live:** /api/health cc2271d; Back 8/8 exact (desktop 5, phone 3); phone bar transparent line at top, soft edge
 after scrolling; rail/pills `cubic-bezier(0.16, 1, 0.3, 1)`. Rollback image
 `pdf-nova-app:before-expensive-followups-20261122-121246`.
+
+**Later:** the intermittent "phone Back" e2e failure was the test: the sticky header covers the link, so
+Playwright scrolls again before clicking, and the position read before the click was stale (Back restored the real
+one). The test now reads scrollY at the click; Back specs 8/8 on a local build, live probe 10/10 exact.
 
 **When the owner says proceed:** real phone check (touch press, page-edge bounce, drawer, bar edge).
 
