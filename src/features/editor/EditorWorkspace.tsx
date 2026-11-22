@@ -82,7 +82,7 @@ import { libraryFont, uploadedFonts } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
 import { liftRun, sourceChoices, normalizeObject as normalize, patchObject } from './lift';
 import { keptPictureReason, keptReason, type EditorMessages } from './messages';
-import { pagePictureAt, pageWithout, picturePixels, pictureZones } from './page-pictures';
+import { pagePictureAt, pagePictures, pageWithout, picturePixels, pictureZones } from './page-pictures';
 import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
@@ -453,14 +453,21 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     if (kinds.current.file !== source) kinds.current = { file: source, pages: new Map() };
     kinds.current.pages.set(p, kind);
   }
-  /** Whether a page is a scan (a picture of a page, with or without a hidden text layer). */
-  async function isScan(source: Blob, p: number): Promise<boolean> {
+  /**
+   * What a page is for the tools that work on a scan's pixels: `scan` a picture of a page (with or without a
+   * hidden text layer); `typed` a scan with real text typed over it (a form filled in on a computer: a picture
+   * covers the page and the page has text of its own); `native` anything else.
+   */
+  async function scanKind(source: Blob, p: number): Promise<'scan' | 'typed' | 'native'> {
     let kind = kinds.current.file === source ? kinds.current.pages.get(p) : undefined;
     if (!kind) {
       kind = (await pageText(source, p)).kind;
       rememberKind(source, p, kind);
     }
-    return kind === 'scan' || kind === 'ocr';
+    if (kind === 'scan' || kind === 'ocr') return 'scan';
+    if (kind !== 'text') return 'native';
+    const pictures = await pagePictures(source, p).catch(() => []);
+    return pictures.some((i) => i.where === 'page' && i.coverage >= 0.85) ? 'typed' : 'native';
   }
 
   const docSource = file?.status === 'ready' ? file.file : null;
@@ -667,7 +674,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     const source = file?.file;
     let area: Awaited<ReturnType<typeof scanArea>> = null;
     try {
-      if (source && (await isScan(source, cover.page))) {
+      if (source && (await scanKind(source, cover.page)) !== 'native') {
         const picture = point ? await scanPictureAt(source, cover.page, point, false) : null;
         area = picture ?? (await scanArea(source, cover.page, cover));
       }
@@ -740,7 +747,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     const ids = { cover: newId(), image: newId() };
     let pair: { cover: WhiteoutObject; image: ImageObject; notice: string } | null = null;
     try {
-      if (await isScan(source, p)) {
+      const kind = await scanKind(source, p);
+      // On a scan with text typed over it, Edit Text reads the scan's own text; the other tools see its pictures.
+      if (kind === 'scan' || (kind === 'typed' && tool !== 'edit-text')) {
         const picture = await scanPictureAt(source, p, point, true);
         if (picture?.bytes)
           pair = {

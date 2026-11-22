@@ -108,3 +108,58 @@ test('on a page with real text and a scanned picture, the picture is read on a c
   expect(text).toContain('Typed reference 77-A');
   expect(text).not.toContain('1,480');
 });
+
+test('on a scan with text typed over it, an area is cleared to its paper like on any scan', async ({ page }) => {
+  test.setTimeout(240_000);
+  const pdf = await mixedPdf();
+  await page.goto('/pdf-editor');
+  const tool = page.getByRole('region', { name: 'PDF Editor tool' });
+  await tool
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: 'mixed.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) });
+  const surface = tool.getByRole('application', { name: 'Page 1 editing surface' });
+  await expect(surface).toBeVisible({ timeout: 60_000 });
+  const b = (await surface.boundingBox())!;
+  const k = b.width / 480;
+  await tool.getByRole('button', { name: 'Whiteout', exact: true }).click();
+  // Over the scanned line "Payment is due within thirty days" (baseline at y = 140).
+  await page.mouse.move(b.x + 44 * k, b.y + 126 * k);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 150 * k, b.y + 136 * k, { steps: 4 });
+  await page.mouse.move(b.x + 250 * k, b.y + 148 * k, { steps: 4 });
+  await page.mouse.up();
+  await expect(surface.locator('image[data-scan-patch]')).toHaveCount(1, { timeout: 60_000 });
+  await expect(tool.getByText('Cleared area', { exact: true }).first()).toBeVisible();
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    tool.getByRole('button', { name: 'Download PDF' }).click(),
+  ]);
+  const out = new Uint8Array(await readFile((await download.path())!));
+  const [before, after] = [await pagePixels(pdf, DPI), await pagePixels(out, DPI)];
+  // The line was ink; now its place is paper with the page's grain, not a flat white box.
+  let [wasDark, darkest, lightest] = [255, 255, 0];
+  for (let y = Math.round(128 * PT); y < Math.round(146 * PT); y++)
+    for (let x = Math.round(48 * PT); x < Math.round(246 * PT); x++) {
+      const i = 4 * (y * before.width + x) + 1;
+      wasDark = Math.min(wasDark, before.data[i]);
+      darkest = Math.min(darkest, after.data[i]);
+      lightest = Math.max(lightest, after.data[i]);
+    }
+  expect(wasDark).toBeLessThan(120);
+  expect(darkest).toBeGreaterThan(200);
+  expect(lightest).toBeLessThan(255);
+  expect(lightest - darkest).toBeGreaterThan(3);
+  // Nothing outside the drawn area changed, and the typed line is still text in the file.
+  const diff = changed(before, after);
+  expect(diff.left).toBeGreaterThan(43);
+  expect(diff.right).toBeLessThan(251);
+  expect(diff.top).toBeGreaterThan(125);
+  expect(diff.bottom).toBeLessThan(149);
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const doc = await pdfjs.getDocument({ data: out.slice() }).promise;
+  const content = await (await doc.getPage(1)).getTextContent();
+  await doc.loadingTask.destroy();
+  expect(content.items.map((i) => ('str' in i ? i.str : '')).join(' ')).toContain('Typed reference 77-A');
+});
