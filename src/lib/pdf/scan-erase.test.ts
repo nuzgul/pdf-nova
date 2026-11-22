@@ -566,7 +566,9 @@ describe('eraseArea', () => {
     expect(all.rgba[3]).toBe(255);
   });
 
-  it('clears a 1000 × 1000 area with a 48 px band quickly', () => {
+  // Timing benches run on request (as edit-perf.test.ts): `SCAN_ERASE_PERF=1 npx vitest run src/lib/pdf/scan-erase.test.ts`.
+  // A fixed limit in milliseconds fails on a loaded machine without the code being any slower.
+  it.skipIf(!process.env.SCAN_ERASE_PERF)('clears a 1000 × 1000 area with a 48 px band quickly', () => {
     const truth = page(1096, 1096, {
       noise: 3,
       blur: 1,
@@ -679,7 +681,7 @@ describe('areaAt', () => {
     expect(areaAt(raster(all), 300, 400)).toBeNull();
   });
 
-  it('answers quickly on a 16-megapixel page', () => {
+  it.skipIf(!process.env.SCAN_ERASE_PERF)('answers quickly on a 16-megapixel page', () => {
     const big = new Uint8ClampedArray(4000 * 4000 * 4).fill(235);
     const random = randomSource(24);
     for (let i = 0; i < 4000 * 4000; i++) {
