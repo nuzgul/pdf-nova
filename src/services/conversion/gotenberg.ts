@@ -1,7 +1,7 @@
 import 'server-only';
-import { readLimitedBytes } from '@/services/api/body';
 import { ApiError, providerFetch } from '@/services/api/errors';
 import type { UploadKind } from '@/services/api/upload';
+import { readOutput } from './output';
 import { TARGET_TYPES, type ConversionProvider } from './types';
 
 /** Used when an Office upload's name has no usable extension. */
@@ -10,9 +10,6 @@ const DEFAULT_EXTENSION: Partial<Record<UploadKind, string>> = {
   excel: 'xlsx',
   powerpoint: 'pptx',
 };
-
-/** A small spreadsheet with a huge print range can render to an enormous PDF: refuse results above this. */
-const MAX_OUTPUT_BYTES = 200 * 1024 * 1024;
 
 /**
  * Gotenberg (https://gotenberg.dev) — self-hosted LibreOffice + Chromium in Docker.
@@ -48,17 +45,17 @@ export function gotenbergProvider(baseUrl: string): ConversionProvider {
           /\.([a-z0-9]{1,5})$/i.exec(name)?.[1].toLowerCase() ?? DEFAULT_EXTENSION[kind] ?? 'bin';
         form.append('files', new Blob([bytes as BlobPart]), `document.${extension}`);
       }
-      const res = await providerFetch('gotenberg', url(endpoint), { method: 'POST', body: form, signal });
+      const res = await providerFetch(
+        'gotenberg',
+        url(endpoint),
+        { method: 'POST', body: form, signal },
+        'api.conversionTimeout',
+      );
       if (!res.ok) {
         console.error(`[conversion] gotenberg ${endpoint} failed with HTTP ${res.status}`);
         throw new ApiError('PROVIDER_ERROR', 'api.conversionFailed');
       }
-      const out = await readLimitedBytes(
-        res,
-        MAX_OUTPUT_BYTES,
-        () => new ApiError('PROVIDER_REFUSED', 'api.outputTooLarge'),
-      );
-      return { bytes: new Uint8Array(out.buffer, out.byteOffset, out.byteLength), ...TARGET_TYPES[target] };
+      return { bytes: await readOutput(res, target, 'gotenberg'), ...TARGET_TYPES[target] };
     },
   };
 }

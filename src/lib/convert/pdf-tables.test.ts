@@ -70,4 +70,26 @@ describe('PDF table reconstruction', () => {
     for (const text of ['007', '2026-09-29', '+1 555 010 9999', 'INV-2041', 'Total'])
       expect(cellValue(text)).toBe(text);
   });
+
+  it('keeps numbers a spreadsheet would round (over 15 digits) as text', () => {
+    for (const text of [
+      '1234567890123456789',
+      '4111111111111111',
+      '1,234,567,890,123,456',
+      '12345678901234.56',
+    ])
+      expect(cellValue(text)).toBe(text);
+    expect(cellValue('123456789012345')).toEqual({ value: 123456789012345, format: 'integer' });
+    expect(cellValue('0.000000000000001')).toEqual({ value: 1e-15, format: 'decimal' });
+  });
+
+  it('reads "1.250" as a number only when the decimal mark is known', () => {
+    expect(cellValue('1.250')).toBe('1.250');
+    expect(cellValue('1.250', ',')).toBe('1.250');
+    expect(cellValue('1.250', '.')).toEqual({ value: 1.25, format: 'decimal' });
+    // Not ambiguous: two groups, or a decimal comma.
+    expect(cellValue('1.250.000')).toEqual({ value: 1250000, format: 'integer' });
+    expect(cellValue('1.250,50')).toEqual({ value: 1250.5, format: 'decimal' });
+    expect(cellValue('1.25')).toEqual({ value: 1.25, format: 'decimal' });
+  });
 });

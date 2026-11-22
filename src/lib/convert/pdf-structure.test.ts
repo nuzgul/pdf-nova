@@ -85,3 +85,44 @@ describe('PDF structure reconstruction', () => {
     expect(cleanFontName('BAAAAA+DejaVuSans-Oblique', 'sans')).toBe('DejaVu Sans');
   });
 });
+
+describe('right-to-left structure', () => {
+  const text = (l: { runs: { text: string }[] }) => l.runs.map((r) => r.text).join('');
+
+  it('orders the runs of an Arabic line from right to left and keeps Latin lines as they were', () => {
+    const lines = buildLines([
+      piece('مرحبا', 500, 100, { width: 30 }),
+      piece('بالعالم', 440, 100, { width: 40 }),
+      piece('اليوم', 400, 100, { width: 25 }),
+      piece('Hello', 72, 140, { width: 25 }),
+      piece('world', 102, 140, { width: 25 }),
+    ]);
+    expect(lines.map((l) => [text(l), l.rtl])).toEqual([
+      ['مرحبا بالعالم اليوم', true],
+      ['Hello world', false],
+    ]);
+  });
+
+  it('keeps a Latin run in order inside an Arabic line', () => {
+    const [line] = buildLines([
+      piece('Total', 100, 100, { width: 25 }),
+      piece('amount', 130, 100, { width: 30 }),
+      piece('المجموع الكلي للفاتورة', 165, 100, { width: 110 }),
+    ]);
+    expect(text(line)).toBe('المجموع الكلي للفاتورة Total amount');
+  });
+
+  it('makes right-to-left paragraphs from ragged right-aligned lines', () => {
+    // Flush with the right margin (x1 = 523), ragged on the left.
+    const lines = buildLines([
+      piece('هذا هو السطر الأول من الفقرة الطويلة جدا', 72, 100, { width: 451 }),
+      piece('وهذا هو السطر الثاني منها', 303, 112, { width: 220 }),
+      piece('فقرة جديدة', 423, 140, { width: 100 }),
+    ]);
+    const blocks = buildBlocks(lines, 595);
+    expect(blocks.map((b) => [b.rtl, b.align, text(b)])).toEqual([
+      [true, 'right', 'هذا هو السطر الأول من الفقرة الطويلة جدا وهذا هو السطر الثاني منها'],
+      [true, 'right', 'فقرة جديدة'],
+    ]);
+  });
+});

@@ -170,9 +170,10 @@ export type CellValue = string | { value: number; format?: 'percent' | 'decimal'
 /**
  * Numbers become real numbers so sums and sorting work: "1,250.50", "(300)",
  * "-42", "$1,200", "1 200,50 €", "12.5%". Anything else (dates, codes such as
- * "007" or phone numbers) stays text.
+ * "007" or phone numbers) stays text. `decimal` is the reader's decimal mark when known (the CSV option):
+ * "1.250" is 1.25 with '.', and 1250 where '.' groups thousands, so without it it stays text.
  */
-export function cellValue(text: string): CellValue {
+export function cellValue(text: string, decimal?: '.' | ','): CellValue {
   const t = text.trim();
   if (!t || t.length > 30) return t;
   if (/^0\d/.test(t.replace(/^[-(]/, ''))) return t; // leading zeros: codes, not numbers
@@ -181,11 +182,14 @@ export function cellValue(text: string): CellValue {
   s = s.replace(/^[(−-]|\)$/g, '');
   const percent = s.endsWith('%');
   if (percent) s = s.slice(0, -1).trim();
+  if (/^\d{1,3}\.\d{3}$/.test(s) && decimal !== '.') return t;
   let normalized: string | null = null;
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^\d+(\.\d+)?$/.test(s)) normalized = s.replace(/,/g, '');
   else if (/^\d{1,3}([ .  ]\d{3})+(,\d+)?$/.test(s) || /^\d+,\d{1,2}$/.test(s))
     normalized = s.replace(/[ .  ]/g, '').replace(',', '.');
   if (normalized === null) return t;
+  // Beyond 15 digits a number loses some (account numbers, IDs): keep the text.
+  if (normalized.replace(/\D/g, '').replace(/^0+/, '').length > 15) return t;
   const n = Number(normalized) * (negative ? -1 : 1);
   if (!Number.isFinite(n)) return t;
   if (percent) return { value: n / 100, format: 'percent' };

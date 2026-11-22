@@ -88,6 +88,13 @@ describe('toCsv', () => {
     expect(toCsv([['id', '007']], { ...plain, numbers: true })).toBe('id,007\r\n');
   });
 
+  it('keeps long account numbers whole and reads "1.250" by the chosen decimal mark', () => {
+    const on: CsvOptions = { ...plain, numbers: true };
+    expect(toCsv([['acct', '1234567890123456789']], on)).toBe('acct,1234567890123456789\r\n');
+    expect(toCsv([['x', '1.250']], on)).toBe('x,1.25\r\n');
+    expect(toCsv([['x', '1.250']], { ...on, delimiter: ';', decimal: ',' })).toBe('x;1.250\r\n');
+  });
+
   it('defuses cells a spreadsheet would run as formulas, but not plain negative numbers', () => {
     const rows = [
       ['=HYPERLINK("http://x","click")', '@SUM(1)', '+cmd|calc', '-5.00', '- item', '+12', '\tfoo'],

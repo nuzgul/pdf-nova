@@ -20,7 +20,9 @@ export function toMarkup(blocks: MarkupBlock[]): string {
     .map((b) => {
       const text = b.text.replace(/\s+/g, ' ').trim();
       if (!text) return '';
-      return PREFIX[b.kind] + (/^(#{1,2} |- |\\)/.test(text) ? `\\${text}` : text);
+      // Only paragraph text can be mistaken for a marker; parseMarkup unescapes paragraphs only.
+      if (b.kind !== 'paragraph') return PREFIX[b.kind] + text;
+      return /^(#{1,2} |- |\\)/.test(text) ? `\\${text}` : text;
     })
     .filter(Boolean)
     .join('\n\n');

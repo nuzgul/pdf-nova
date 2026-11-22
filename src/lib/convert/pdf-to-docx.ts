@@ -4,6 +4,7 @@ import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import { loadPdfJs, openPdf } from '@/lib/pdf/render';
 import { pageTextPieces } from './pdf-blocks';
 import { bodySize, buildBlocks, buildLines, type Block } from './pdf-structure';
+import { xmlSafe } from './xml';
 
 export interface DocxOptions {
   /** 0-based page indices; all pages when omitted. */
@@ -159,6 +160,56 @@ async function pageImages(
   return found;
 }
 
+const twip = (pt: number) => Math.round(pt * 20);
+
+/**
+ * A text block as a Word paragraph, or null when it has no text. Characters XML cannot hold are dropped (Word
+ * refuses the whole file over one). A right-to-left block is a bidirectional paragraph; it then starts at the
+ * right margin by itself, so only centring is set.
+ */
+export function textParagraph(
+  docx: typeof import('docx'),
+  b: Block,
+  pageBreakBefore: boolean,
+): InstanceType<typeof docx.Paragraph> | null {
+  const { Paragraph, TextRun, HeadingLevel, AlignmentType } = docx;
+  const runs = b.runs
+    .map((r) => ({ ...r, text: xmlSafe(r.text) }))
+    .filter((r) => r.text)
+    .map(
+      (r) =>
+        new TextRun({
+          text: r.text,
+          bold: r.bold || undefined,
+          italics: r.italic || undefined,
+          size: Math.max(2, Math.round(r.size * 2)),
+          font: r.font,
+        }),
+    );
+  if (!runs.length) return null;
+  return new Paragraph({
+    pageBreakBefore,
+    children: runs,
+    heading:
+      b.kind === 'heading1'
+        ? HeadingLevel.HEADING_1
+        : b.kind === 'heading2'
+          ? HeadingLevel.HEADING_2
+          : undefined,
+    numbering: b.kind === 'bullet' ? { reference: 'pdfnow-bullets', level: 0 } : undefined,
+    bidirectional: b.rtl || undefined,
+    alignment:
+      b.align === 'center'
+        ? AlignmentType.CENTER
+        : b.rtl
+          ? undefined
+          : b.align === 'right'
+            ? AlignmentType.RIGHT
+            : AlignmentType.LEFT,
+    spacing: { before: twip(Math.min(24, Math.max(0, b.spaceBefore))), after: 0 },
+  });
+}
+
 /**
  * Convert a PDF to an editable Word document on this device: text is rebuilt
  * into flowing paragraphs, headings, list items and bold/italic runs; embedded
@@ -172,7 +223,7 @@ export async function pdfToDocx(file: Blob, options: DocxOptions): Promise<DocxR
   const doc: PDFDocumentProxy = opened.doc;
   const pdfjs = await loadPdfJs();
   const docx = await import('docx');
-  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, ImageRun, LevelFormat } = docx;
+  const { Document, Packer, Paragraph, AlignmentType, ImageRun, LevelFormat } = docx;
 
   const indices = options.pages?.length ? options.pages : Array.from({ length: doc.numPages }, (_, i) => i);
   const first = await doc.getPage(indices[0] + 1);
@@ -182,7 +233,6 @@ export async function pdfToDocx(file: Blob, options: DocxOptions): Promise<DocxR
   let images = 0;
   const imageOnlyPages: number[] = [];
   const outline: DocxResult['outline'] = [];
-  const twip = (pt: number) => Math.round(pt * 20);
 
   for (const [n, index] of indices.entries()) {
     if (options.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
@@ -229,39 +279,9 @@ export async function pdfToDocx(file: Blob, options: DocxOptions): Promise<DocxR
         if (outline.length < OUTLINE_LIMIT) outline.push({ kind: 'image', text: '' });
         return;
       }
-      const runs = b.runs
-        .filter((r) => r.text)
-        .map(
-          (r) =>
-            new TextRun({
-              text: r.text,
-              bold: r.bold || undefined,
-              italics: r.italic || undefined,
-              size: Math.max(2, Math.round(r.size * 2)),
-              font: r.font,
-            }),
-        );
-      if (!runs.length) return;
-      children.push(
-        new Paragraph({
-          pageBreakBefore,
-          children: runs,
-          heading:
-            b.kind === 'heading1'
-              ? HeadingLevel.HEADING_1
-              : b.kind === 'heading2'
-                ? HeadingLevel.HEADING_2
-                : undefined,
-          numbering: b.kind === 'bullet' ? { reference: 'pdfnow-bullets', level: 0 } : undefined,
-          alignment:
-            b.align === 'center'
-              ? AlignmentType.CENTER
-              : b.align === 'right'
-                ? AlignmentType.RIGHT
-                : AlignmentType.LEFT,
-          spacing: { before: twip(Math.min(24, Math.max(0, b.spaceBefore))), after: 0 },
-        }),
-      );
+      const paragraph = textParagraph(docx, b, pageBreakBefore);
+      if (!paragraph) return;
+      children.push(paragraph);
       paragraphs++;
       if (outline.length < OUTLINE_LIMIT)
         outline.push({

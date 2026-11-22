@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { gotenbergProvider } from './gotenberg';
 
 const bytes = new Uint8Array([1, 2, 3]);
+const input = { bytes, name: 'a.docx', kind: 'word', target: 'pdf' } as const;
 
 function captureRequests() {
   const calls: { url: string; files: File[]; fields: Record<string, string> }[] = [];
@@ -15,7 +16,7 @@ function captureRequests() {
         if (typeof value === 'string') fields[key] = value;
       });
       calls.push({ url, files, fields });
-      return new Response(new Uint8Array([37, 80, 68, 70]), { status: 200 });
+      return new Response('%PDF-1.7\n', { status: 200 });
     }),
   );
   return calls;
@@ -64,5 +65,49 @@ describe('gotenberg provider', () => {
         target: 'pdf',
       }),
     ).rejects.toMatchObject({ code: 'PROVIDER_ERROR' });
+  });
+
+  it('refuses a 200 answer that is not a PDF (a proxy error page)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('<html>502 Bad Gateway</html>', { status: 200 })),
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(gotenbergProvider('http://gotenberg:3000').convert(input)).rejects.toMatchObject({
+      code: 'PROVIDER_ERROR',
+      key: 'api.conversionFailed',
+    });
+  });
+
+  it('reports a provider that stops answering as a conversion timeout, while connecting or downloading', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const timeout = () => new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw timeout();
+      }),
+    );
+    await expect(gotenbergProvider('http://gotenberg:3000').convert(input)).rejects.toMatchObject({
+      code: 'PROVIDER_ERROR',
+      key: 'api.conversionTimeout',
+    });
+    // Headers arrive, then the body stalls until the provider timeout aborts it.
+    const stalled = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('%PDF-1.7\n'));
+      },
+      pull(controller) {
+        controller.error(timeout());
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(stalled, { status: 200 })),
+    );
+    await expect(gotenbergProvider('http://gotenberg:3000').convert(input)).rejects.toMatchObject({
+      code: 'PROVIDER_ERROR',
+      key: 'api.conversionTimeout',
+    });
   });
 });

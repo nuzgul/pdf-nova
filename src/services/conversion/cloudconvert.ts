@@ -1,5 +1,6 @@
 import 'server-only';
 import { ApiError, providerFetch } from '@/services/api/errors';
+import { readOutput } from './output';
 import { TARGET_TYPES, type ConversionProvider } from './types';
 
 const SYNC_API = 'https://sync.api.cloudconvert.com/v2';
@@ -30,22 +31,27 @@ export function cloudConvertProvider(apiKey: string): ConversionProvider {
       return kind === 'pdf';
     },
     async convert({ bytes, name, target }, signal) {
-      const res = await providerFetch('cloudconvert', `${SYNC_API}/jobs`, {
-        method: 'POST',
-        headers,
-        signal,
-        body: JSON.stringify({
-          tasks: {
-            'import-file': {
-              operation: 'import/base64',
-              file: Buffer.from(bytes).toString('base64'),
-              filename: name,
+      const res = await providerFetch(
+        'cloudconvert',
+        `${SYNC_API}/jobs`,
+        {
+          method: 'POST',
+          headers,
+          signal,
+          body: JSON.stringify({
+            tasks: {
+              'import-file': {
+                operation: 'import/base64',
+                file: Buffer.from(bytes).toString('base64'),
+                filename: name,
+              },
+              'convert-file': { operation: 'convert', input: 'import-file', output_format: target },
+              'export-file': { operation: 'export/url', input: 'convert-file' },
             },
-            'convert-file': { operation: 'convert', input: 'import-file', output_format: target },
-            'export-file': { operation: 'export/url', input: 'convert-file' },
-          },
-        }),
-      });
+          }),
+        },
+        'api.conversionTimeout',
+      );
       const job = (await res.json().catch(() => ({}))) as CloudConvertJob;
       const jobId = job.data?.id;
       try {
@@ -57,9 +63,9 @@ export function cloudConvertProvider(apiKey: string): ConversionProvider {
           );
           throw new ApiError('PROVIDER_ERROR', 'api.conversionFailed');
         }
-        const file = await providerFetch('cloudconvert download', url, { signal });
+        const file = await providerFetch('cloudconvert download', url, { signal }, 'api.conversionTimeout');
         if (!file.ok) throw new ApiError('PROVIDER_ERROR', 'api.conversionDownload');
-        return { bytes: new Uint8Array(await file.arrayBuffer()), ...TARGET_TYPES[target] };
+        return { bytes: await readOutput(file, target, 'cloudconvert'), ...TARGET_TYPES[target] };
       } finally {
         if (jobId) {
           // Best-effort retention cleanup; failures are logged without file details.

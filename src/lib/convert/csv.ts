@@ -32,7 +32,7 @@ function neutralise(text: string): string {
 /** One cell as plain text, after the number and formula handling. */
 export function csvCell(text: string, options: CsvOptions, inTable = true): string {
   if (options.numbers && inTable) {
-    const value = cellValue(text);
+    const value = cellValue(text, options.decimal);
     if (typeof value !== 'string' && value.format !== 'percent') {
       const plain = String(value.value);
       return options.decimal === ',' ? plain.replace('.', ',') : plain;

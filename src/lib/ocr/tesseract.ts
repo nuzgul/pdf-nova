@@ -54,12 +54,36 @@ export interface OcrEngine {
   terminate(): Promise<void>;
 }
 
-/** Each engine has a cancellable supervisor, including during WASM/model startup. */
+/**
+ * Each engine has a cancellable supervisor, including during WASM/model startup. When the engine fails (a crash,
+ * or a page that stops responding), that page fails and the next page starts a fresh engine — once per engine, so
+ * one that keeps failing does not reload the models page after page.
+ */
 export async function createOcrEngine(
   languages: OcrLanguage[],
   onStatus?: (status: string, progress: number) => void,
   signal?: AbortSignal,
 ): Promise<OcrEngine> {
+  let engine = await startEngine(languages, onStatus, signal);
+  let restarted = false;
+  return {
+    async recognize(...args) {
+      if (engine.failed() && !restarted) {
+        restarted = true;
+        engine = await startEngine(languages, onStatus, signal);
+      }
+      return engine.recognize(...args);
+    },
+    terminate: () => engine.terminate(),
+  };
+}
+
+/** One OCR worker. `failed()`: it stopped on an engine error or a timeout, not on a cancel. */
+async function startEngine(
+  languages: OcrLanguage[],
+  onStatus?: (status: string, progress: number) => void,
+  signal?: AbortSignal,
+): Promise<OcrEngine & { failed: () => boolean }> {
   signal?.throwIfAborted();
   const worker = new Worker(new URL('./ocr.worker.ts', import.meta.url), {
     type: 'module',
@@ -67,6 +91,7 @@ export async function createOcrEngine(
   });
   let nextId = 0;
   let stopped = false;
+  let failed = false;
   const pending = new Map<
     number,
     { resolve: (result: OcrPageResult) => void; reject: (error: Error) => void }
@@ -82,10 +107,14 @@ export async function createOcrEngine(
     pending.clear();
   }
   const abort = () => stop();
-  const failure = () => stop(PdfTaskError.of('OCR_ENGINE', 'pdf.ocrEngine'));
+  const fail = (error: Error) => {
+    if (!stopped) failed = true;
+    stop(error);
+  };
+  const failure = () => fail(PdfTaskError.of('OCR_ENGINE', 'pdf.ocrEngine'));
   function watch() {
     clearTimeout(timer);
-    timer = setTimeout(() => stop(PdfTaskError.of('OCR_TIMEOUT', 'pdf.ocrTimeout')), 120_000);
+    timer = setTimeout(() => fail(PdfTaskError.of('OCR_TIMEOUT', 'pdf.ocrTimeout')), 120_000);
   }
   worker.onmessage = ({ data }) => {
     if (stopped) return;
@@ -128,5 +157,6 @@ export async function createOcrEngine(
     recognize: (image, width, height, dpi, layer = true) =>
       call('recognize', { image, width, height, dpi, layer }),
     terminate: async () => stop(),
+    failed: () => failed,
   };
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import type { Language } from '@/services/ai/translate-types';
+import { xmlSafe } from '@/lib/convert/xml';
 import { parseMarkup } from './markup';
 
 export interface TranslatedPage {
@@ -32,7 +33,7 @@ export async function translationDocx(
     await import('docx');
   const rtl = Boolean(language.rtl);
   const run = (text: string, extra: { size?: number; color?: string } = {}) =>
-    new TextRun({ text, rightToLeft: rtl || undefined, ...extra });
+    new TextRun({ text: xmlSafe(text), rightToLeft: rtl || undefined, ...extra });
   const children = pages.flatMap(({ page, markup }) => [
     new Paragraph({
       bidirectional: rtl || undefined,
@@ -58,7 +59,7 @@ export async function translationDocx(
   ]);
   const doc = new Document({
     creator: 'PDF NOVA',
-    title,
+    title: xmlSafe(title),
     numbering: {
       config: [
         {

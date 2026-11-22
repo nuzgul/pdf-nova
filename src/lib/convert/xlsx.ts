@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from 'fflate';
 import type { CellValue } from './pdf-tables';
+import { xmlSafe } from './xml';
 
 /**
  * Minimal, standards-conformant XLSX (SpreadsheetML) writer. Pure — unit
@@ -21,8 +22,7 @@ const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships
 
 /** XML-escape and drop characters XML 1.0 can't hold. */
 export function xmlText(s: string): string {
-  return s
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, '')
+  return xmlSafe(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

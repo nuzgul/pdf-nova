@@ -23,6 +23,13 @@ describe('translation markup', () => {
     ]);
   });
 
+  it('round-trips marker-like text in every kind of block without stray backslashes', () => {
+    const blocks = (['heading1', 'heading2', 'bullet', 'paragraph'] as const).flatMap((kind) =>
+      ['- dash', '# hash', '## hashes', '\\path', 'plain'].map((text) => ({ kind, text })),
+    );
+    expect(parseMarkup(toMarkup(blocks))).toEqual(blocks);
+  });
+
   it('splits long pages between paragraphs, and inside a paragraph only when it must', () => {
     const para = (n: number, len: number) => `P${n} ${'x'.repeat(len - 3)}`;
     const pieces = toPieces(

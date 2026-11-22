@@ -132,12 +132,18 @@ export function apiRoute<Args extends unknown[]>(
 }
 
 /**
- * fetch() to an upstream provider; network failures (DNS, refused, reset) and a provider that does not answer
- * within PROVIDER_TIMEOUT_MS become a PROVIDER_ERROR instead of an unexplained 500. Aborts propagate.
- * The timeout also covers reading the response body, so a stalled provider cannot hold a capacity slot.
+ * fetch() to an upstream provider; network failures (DNS, refused, reset) become a PROVIDER_ERROR instead of an
+ * unexplained 500, and a provider that does not answer within PROVIDER_TIMEOUT_MS one with `timeoutKey`.
+ * Aborts propagate. The timeout also covers reading the response body, so a stalled provider cannot hold a
+ * capacity slot: a body read then rejects with a TimeoutError (see providerTimedOut).
  */
 const PROVIDER_TIMEOUT_MS = 115_000; // just under Apache's 120 s proxy timeout
-export async function providerFetch(label: string, url: string, init: RequestInit): Promise<Response> {
+export async function providerFetch(
+  label: string,
+  url: string,
+  init: RequestInit,
+  timeoutKey: ErrorKey = 'api.serviceUnavailable',
+): Promise<Response> {
   const timeout = AbortSignal.timeout(PROVIDER_TIMEOUT_MS);
   try {
     return await fetch(url, {
@@ -146,7 +152,15 @@ export async function providerFetch(label: string, url: string, init: RequestIni
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    if (providerTimedOut(error)) {
+      console.error(`[provider] ${label} timed out`);
+      throw new ApiError('PROVIDER_ERROR', timeoutKey);
+    }
     console.error(`[provider] ${label} unreachable`);
     throw new ApiError('PROVIDER_ERROR', 'api.serviceUnavailable');
   }
 }
+
+/** The PROVIDER_TIMEOUT_MS deadline of providerFetch passed (while connecting, or later while reading the body). */
+export const providerTimedOut = (error: unknown): boolean =>
+  error instanceof DOMException && error.name === 'TimeoutError';

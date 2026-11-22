@@ -3,6 +3,7 @@
  * alignment) from positioned text runs. Pure — unit tested. Used by the local
  * PDF → Word converter. Coordinates: visual page points, top-left origin.
  */
+import { logicalOrder, mostlyRtl } from '@/lib/pdf/text';
 
 export interface TextPiece {
   str: string;
@@ -33,6 +34,8 @@ export interface Line {
   x1: number;
   y: number;
   size: number;
+  /** Mostly right-to-left letters (Arabic, Hebrew): the runs are in reading order, which runs right to left. */
+  rtl: boolean;
   runs: Run[];
 }
 
@@ -45,6 +48,8 @@ export interface Block {
   /** Top of the block (for ordering images between paragraphs). */
   top: number;
   x0: number;
+  /** Right-to-left paragraph (see Line.rtl). */
+  rtl: boolean;
   runs: Run[];
   /** Gap before the block, in points (paragraph spacing). */
   spaceBefore: number;
@@ -90,6 +95,7 @@ export function buildLines(pieces: TextPiece[], splitGap = 3): Line[] {
     else rows.push([p]);
   }
   const lines: Line[] = [];
+  const visual: TextPiece[][] = []; // each line's pieces, left to right
   for (const row of rows) {
     row.sort((a, b) => a.x - b.x);
     let line: Line | null = null;
@@ -97,18 +103,22 @@ export function buildLines(pieces: TextPiece[], splitGap = 3): Line[] {
     for (const p of row) {
       const gap = p.x - end;
       if (!line || gap > Math.max(p.size, line.size) * splitGap) {
-        if (line) lines.push(line);
-        line = { x0: p.x, x1: p.x + p.width, y: p.y, size: p.size, runs: [] };
-      } else if (gap > p.size * 0.18 && !line.runs.at(-1)?.text.endsWith(' ') && !p.str.startsWith(' ')) {
-        mergeRun(line.runs, { ...style(p), text: ' ' });
+        line = { x0: p.x, x1: p.x + p.width, y: p.y, size: p.size, rtl: false, runs: [] };
+        lines.push(line);
+        visual.push([]);
+      } else if (gap > p.size * 0.18 && !visual.at(-1)!.at(-1)!.str.endsWith(' ') && !p.str.startsWith(' ')) {
+        visual.at(-1)!.push({ ...p, str: ' ' });
       }
-      mergeRun(line.runs, { ...style(p), text: p.str });
+      visual.at(-1)!.push(p);
       line.x1 = Math.max(line.x1, p.x + p.width);
       line.size = Math.max(line.size, p.size);
       end = p.x + p.width;
     }
-    if (line) lines.push(line);
   }
+  lines.forEach((l, i) => {
+    l.rtl = mostlyRtl(visual[i].map((p) => p.str));
+    for (const p of logicalOrder(visual[i], l.rtl)) mergeRun(l.runs, { ...style(p), text: p.str });
+  });
   for (const l of lines) {
     for (const r of l.runs) r.text = r.text.replace(/\s+/g, ' ');
     if (l.runs[0]) l.runs[0].text = l.runs[0].text.trimStart();
@@ -139,6 +149,8 @@ function alignmentOf(line: Line, pageWidth: number): Align {
     line.x0 > pageWidth * 0.15
   )
     return 'center';
+  // Right-to-left text starts at the right edge: ragged or justified, its lines are right-aligned.
+  if (line.rtl) return 'right';
   if (width < pageWidth * 0.6 && pageWidth - line.x1 < pageWidth * 0.12 && line.x0 > pageWidth * 0.45)
     return 'right';
   return 'left';
@@ -147,7 +159,9 @@ function alignmentOf(line: Line, pageWidth: number): Align {
 /** Group lines into paragraphs, headings and list items. */
 export function buildBlocks(lines: Line[], pageWidth: number, body = bodySize(lines)): Block[] {
   const blocks: Block[] = [];
-  let current: (Block & { lastY: number; lastX1: number; lineCount: number; size: number }) | null = null;
+  let current:
+    (Block & { lastY: number; lastX0: number; lastX1: number; lineCount: number; size: number }) | null =
+    null;
   let prevBottom = 0;
 
   const kindOf = (l: Line): BlockKind => {
@@ -174,12 +188,16 @@ export function buildBlocks(lines: Line[], pageWidth: number, body = bodySize(li
       Math.abs(l.size - current.size) < body * 0.12 &&
       gap > 0 &&
       gap <= Math.max(l.size, current.size) * 1.65 &&
-      Math.abs(l.x0 - current.x0) < l.size * 2.5 &&
+      l.rtl === current.rtl &&
+      // Lines of a paragraph share their starting edge: the left one, or the right one for right-to-left text.
+      (l.rtl ? Math.abs(l.x1 - current.lastX1) : Math.abs(l.x0 - current.x0)) < l.size * 2.5 &&
       align === current.align &&
       // A short previous line ending a sentence closes the paragraph.
       !(
-        current.lastX1 < pageWidth * 0.55 + current.x0 * 0.3 &&
-        /[.!?:]$/.test(current.runs.at(-1)?.text ?? '')
+        (current.rtl
+          ? pageWidth - current.lastX0 < pageWidth * 0.55 + (pageWidth - current.lastX1) * 0.3
+          : current.lastX1 < pageWidth * 0.55 + current.x0 * 0.3) &&
+        /[.!?:؟]$/.test(current.runs.at(-1)?.text ?? '')
       );
 
     if (continues && current) {
@@ -188,6 +206,7 @@ export function buildBlocks(lines: Line[], pageWidth: number, body = bodySize(li
       else mergeRun(current.runs, { ...l.runs[0], text: ' ' });
       for (const r of l.runs) mergeRun(current.runs, r);
       current.lastY = l.y;
+      current.lastX0 = l.x0;
       current.lastX1 = l.x1;
       current.lineCount++;
       continue;
@@ -201,9 +220,11 @@ export function buildBlocks(lines: Line[], pageWidth: number, body = bodySize(li
       align,
       top,
       x0: l.x0,
+      rtl: l.rtl,
       runs,
       spaceBefore: Math.max(0, top - prevBottom),
       lastY: l.y,
+      lastX0: l.x0,
       lastX1: l.x1,
       lineCount: 1,
       size: l.size,
@@ -215,7 +236,8 @@ export function buildBlocks(lines: Line[], pageWidth: number, body = bodySize(li
 }
 
 function strip(b: Block): Block {
-  return { kind: b.kind, align: b.align, top: b.top, x0: b.x0, runs: b.runs, spaceBefore: b.spaceBefore };
+  const { kind, align, top, x0, rtl, runs, spaceBefore } = b;
+  return { kind, align, top, x0, rtl, runs, spaceBefore };
 }
 
 /**

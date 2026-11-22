@@ -189,7 +189,7 @@ export async function extractPageTexts(
     const items = content.items.filter(
       (it): it is typeof it & { str: string; transform: number[] } => 'str' in it,
     );
-    pages.push({ page: i, lines: itemsToLines(items) });
+    pages.push({ page: i, lines: itemsToLines(items, page.getViewport({ scale: 1 }).transform) });
     page.cleanup();
     onProgress?.(i, r.doc.numPages);
     await new Promise((resolve) => setTimeout(resolve, 0));

@@ -223,6 +223,8 @@ export default function OcrWorkspace({ slug, accept }: WorkspaceProps) {
       setSource({ kind: 'images', files: images });
       recordSessionFiles(images, 'opened', slug);
     }
+    // The previous PDF is replaced: free its pdf.js document, as clear() does.
+    if (source?.kind === 'pdf' && source.file !== pdf) void closePdf(source.file);
     setCurrent(0);
   }
 
