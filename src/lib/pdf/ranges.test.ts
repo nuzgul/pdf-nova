@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { chunkPages, formatIndices, parsePageSelection, parseRanges, rangesToIndices } from './ranges';
 
+describe('parseRanges with non-ASCII input', () => {
+  it('accepts Arabic-Indic, Persian and fullwidth digits and Arabic separators', () => {
+    const expected = [
+      { start: 0, end: 2 },
+      { start: 4, end: 4 },
+    ];
+    expect(parseRanges('١-٣، ٥', 10)).toEqual(expected);
+    expect(parseRanges('۱-۳؛ ۵', 10)).toEqual(expected);
+    expect(parseRanges('１−３、５', 10)).toEqual(expected);
+    expect(parseRanges('1—3, 5', 10)).toEqual(expected);
+  });
+});
+
 describe('parseRanges', () => {
   it('parses single pages and ranges', () => {
     expect(parseRanges('1-3, 5', 10)).toEqual([

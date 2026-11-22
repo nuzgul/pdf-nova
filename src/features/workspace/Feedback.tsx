@@ -192,9 +192,12 @@ export function ResultCard({
   originalSize,
   extra,
   checksumNote,
+  driveFiles,
 }: {
   title?: string;
   files: ResultFile[];
+  /** Files offered to "Save to drive" when that should be fewer than `files` (e.g. only the ZIP). */
+  driveFiles?: ResultFile[];
   onDownload: (file: ResultFile) => void;
   onReset: () => void;
   checksum?: string;
@@ -235,9 +238,9 @@ export function ResultCard({
         {title ?? t.title}
       </div>
       <ul className="flex flex-col gap-1.5">
-        {files.map((f) => (
+        {files.map((f, i) => (
           <li
-            key={f.name}
+            key={`${i}-${f.name}`}
             className="flex items-center justify-between gap-2 rounded-lg bg-surface-container-lowest p-2 shadow-sm"
           >
             <span className="min-w-0">
@@ -260,7 +263,7 @@ export function ResultCard({
           </li>
         ))}
       </ul>
-      <SaveToDrive files={files} />
+      <SaveToDrive files={driveFiles ?? files} />
       {originalSize !== undefined && (
         <p className="text-label-sm text-on-surface-variant">
           {formatBytes(originalSize, locale)} →{' '}

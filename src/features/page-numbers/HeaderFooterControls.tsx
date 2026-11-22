@@ -19,10 +19,13 @@ export function HeaderFooterControls({
   settings,
   onChange,
   onFocus,
+  rangeError,
 }: {
   settings: HeaderFooterSettings;
   onChange: (settings: HeaderFooterSettings) => void;
   onFocus: (side: 'top' | 'bottom') => void;
+  /** Translated error for the page-range text, or null when it is valid. */
+  rangeError?: string | null;
 }) {
   const t = useWorkspaceMessages('page-numbers', en).headerFooter;
   const editor = useWorkspaceMessages('editor', enEditor);
@@ -342,8 +345,10 @@ export function HeaderFooterControls({
           placeholder={t.rangePlaceholder}
           className={inputClass}
           value={settings.range}
+          aria-invalid={rangeError ? true : undefined}
           onChange={(e) => onChange({ ...settings, range: e.target.value })}
         />
+        {rangeError && <span className="mt-1 block text-body-sm text-error">{rangeError}</span>}
       </label>
       <select
         aria-label={t.parityLabel}

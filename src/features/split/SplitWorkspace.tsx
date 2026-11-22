@@ -105,7 +105,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
 
   async function split() {
     if (!file) return;
-    await task.run(async (step) => {
+    await task.run(async (step, signal) => {
       if (plan.error) throw plan.error;
       if (plan.parts.length === 0) throw new UserFacingError(t.steps.noPages);
       step(t.steps.reading);
@@ -116,18 +116,24 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
         bytes,
         plan.parts.map((p) => p.pages),
       );
-      const named = outputs.map((out, i) => ({
-        name: outputName(
+      if (signal.aborted) return undefined as never;
+      const used = new Set<string>();
+      const named = outputs.map((out, i) => {
+        const first = outputName(
           partName(pattern, base, i, plan.parts[i].pages, plan.parts.length, defaultPattern),
           'pdf',
           `${base}_${i + 1}`,
-        ),
-        bytes: out,
-        detail: pl(t.manifest.pages, plan.parts[i].pages.length),
-      }));
+        );
+        // A pattern without {n}/{pages} repeats the name: add " (2)" like zipFiles does.
+        let name = first;
+        for (let n = 2; used.has(name); n++) name = first.replace(/(\.[^.]+)?$/, ` (${n})$1`);
+        used.add(name);
+        return { name, bytes: out, detail: pl(t.manifest.pages, plan.parts[i].pages.length) };
+      });
       if (named.length === 1) {
         const checksum = await sha256Hex(named[0].bytes);
         const f = { name: named[0].name, blob: pdfBlob(named[0].bytes), detail: named[0].detail };
+        if (signal.aborted) return undefined as never;
         downloadBlob(f.blob, f.name);
         return { files: [f], checksum };
       }
@@ -135,6 +141,7 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
       const results = named.map((n) => ({ name: n.name, blob: pdfBlob(n.bytes), detail: n.detail }));
       const zip = await zipFiles(named.map((n) => ({ name: n.name, bytes: n.bytes })));
       const zipName = outputName(`${base}_${t.strategy.suffixZip}`, 'zip');
+      if (signal.aborted) return undefined as never;
       downloadBlob(zip, zipName);
       return {
         files: [{ name: zipName, blob: zip, detail: pl(t.steps.zipDetail, named.length) }, ...results],
@@ -485,6 +492,8 @@ export default function SplitWorkspace({ slug, accept }: WorkspaceProps) {
               <ResultCard
                 title={task.state.result.files.length > 1 ? t.manifest.resultZip : t.manifest.resultPdf}
                 files={task.state.result.files}
+                // With several parts the first entry is the ZIP: offer only it to cloud drives.
+                driveFiles={task.state.result.files.slice(0, 1)}
                 checksum={task.state.result.checksum}
                 onDownload={(f) => downloadBlob(f.blob, f.name)}
                 onReset={reset}

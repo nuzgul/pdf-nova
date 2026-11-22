@@ -4,7 +4,7 @@ import { useOperationSession } from '@/features/workspace/useOperationSession';
 
 import { commitActiveDocument } from '@/lib/files/document-session';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ic_branding_watermark,
   ic_center_focus_strong,
@@ -139,19 +139,27 @@ export default function WatermarkWorkspace({ slug, accept }: WorkspaceProps) {
   // Release the preview URL of a replaced or removed picture.
   useEffect(() => () => (logo ? URL.revokeObjectURL(logo.url) : undefined), [logo]);
 
+  const pick = useRef(0);
   async function chooseLogo(picked: File | undefined) {
     if (!picked) return;
+    const mine = ++pick.current;
     setLogoError(null);
     try {
       const prepared = await prepareImage(picked);
-      const url = URL.createObjectURL(new Blob([prepared.bytes as BlobPart], { type: prepared.type }));
       const bitmap = await createImageBitmap(new Blob([prepared.bytes as BlobPart], { type: prepared.type }));
+      // A newer pick started while this one was decoding: drop this result.
+      if (mine !== pick.current) {
+        bitmap.close();
+        return;
+      }
+      // Create the URL only after a successful decode so a failure cannot leak it.
+      const url = URL.createObjectURL(new Blob([prepared.bytes as BlobPart], { type: prepared.type }));
       const next: Logo = { ...prepared, name: picked.name, url, width: bitmap.width, height: bitmap.height };
       bitmap.close();
       setLogo(next);
       chooseMode('image');
     } catch {
-      setLogoError(t.logo.error);
+      if (mine === pick.current) setLogoError(t.logo.error);
     }
   }
 

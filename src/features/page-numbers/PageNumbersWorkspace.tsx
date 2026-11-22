@@ -32,10 +32,13 @@ import { useWorkFiles } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { fmt } from '@/i18n/format';
 import en from '@/i18n/messages/en/workspaces/page-numbers';
-import { useWorkspaceMessages } from '@/i18n/workspace';
+import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { downloadBlob, outputName, pdfBlob, sha256Hex } from '@/lib/files/download';
 import { fileBytes, runPdfTask, runPdfTaskWithProgress } from '@/lib/pdf/client';
 import { MM_TO_PT } from '@/lib/pdf/geometry';
+import { PageRangeError, parsePageSelection } from '@/lib/pdf/ranges';
 import type { EmbeddedFont, FontFamily } from '@/lib/pdf/editor-model';
 import type { Position } from '@/lib/pdf/ops';
 import { cn } from '@/lib/utils/cn';
@@ -59,6 +62,8 @@ function fill(template: string, n: number, total: number) {
 /** Add Page Numbers — Stitch "Page Numbers & Header/Footer Studio" (b5581365d7fe4d1696c307b6ede0e247). */
 export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
   const t = useWorkspaceMessages('page-numbers', en);
+  const { locale } = useI18n();
+  const errors = useScopedMessages('errors');
   const anchors: { id: Position; label: string; short: string; d: string }[] = [
     { id: 'top-left', label: t.placement.topLeft, short: t.placement.shortTopLeft, d: ic_north_west },
     { id: 'top-center', label: t.placement.topCenter, short: t.placement.shortTopCenter, d: ic_north },
@@ -165,11 +170,22 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
   const size = Math.min(72, Math.max(6, Number(fontSize) || 11));
   const margin = Math.min(100, Math.max(0, Number(marginMm) || 0)) * MM_TO_PT;
   const total = count - first + start - 1;
+  const rangeError = (() => {
+    if (!advanced || !count || !settings.range.trim()) return null;
+    try {
+      parsePageSelection(settings.range, count);
+      return null;
+    } catch (err) {
+      if (!(err instanceof PageRangeError)) throw err;
+      return err;
+    }
+  })();
 
   async function apply(continueOnly = false) {
     if (!file) return;
     const result = await task.run(async (step, signal) => {
       if (!advanced && !pattern.includes('{n}')) throw new UserFacingError(t.steps.needsToken);
+      if (advanced && rangeError) throw rangeError;
       step(t.steps.reading);
       const bytes = await fileBytes(file.file);
       step(t.steps.numbering);
@@ -280,6 +296,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
             <StudioPanel title={t.modes.headerFooter}>
               <HeaderFooterControls
                 settings={settings}
+                rangeError={rangeError ? errorText(rangeError, errors, locale) : null}
                 onChange={(next) => {
                   setSettings(next);
                   setChanged(true);
@@ -536,7 +553,7 @@ export default function PageNumbersWorkspace({ slug, accept }: WorkspaceProps) {
               <button
                 type="button"
                 onClick={() => void apply()}
-                disabled={!count || task.running}
+                disabled={!count || task.running || Boolean(rangeError)}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-3 text-title-sm font-semibold text-on-primary shadow-md hover:bg-on-primary-fixed-variant disabled:opacity-50"
               >
                 <SvgIcon d={ic_format_list_numbered} size={20} />

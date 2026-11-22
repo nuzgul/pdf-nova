@@ -1,10 +1,16 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AI_TOOLS } from '@/services/ai/types';
 import { TOOLS } from './index';
 
 const workspaceSource = readFileSync(new URL('../ToolWorkspace.tsx', import.meta.url), 'utf8');
 const implemented = new Set([...workspaceSource.matchAll(/^\s+'?([a-z-]+)'?: dynamic\(/gm)].map((m) => m[1]));
+
+const e2eDir = new URL('../../../../tests/e2e/', import.meta.url);
+const e2eSource = readdirSync(e2eDir)
+  .filter((f) => f.endsWith('.spec.ts'))
+  .map((f) => readFileSync(new URL(f, e2eDir), 'utf8'))
+  .join('\n');
 
 describe('tool registry', () => {
   it('has unique slugs', () => {
@@ -14,6 +20,14 @@ describe('tool registry', () => {
   it('gives every usable tool a real workspace', () => {
     for (const t of TOOLS.filter((t) => t.status !== 'planned')) {
       expect(implemented, `${t.slug} → ${t.workspace}`).toContain(t.workspace);
+    }
+  });
+
+  it('has an e2e spec that mentions every live tool', () => {
+    for (const t of TOOLS.filter((t) => t.status === 'live')) {
+      expect(e2eSource, `${t.slug} is live but no tests/e2e spec mentions it`).toMatch(
+        new RegExp(`(?<![a-z0-9-])${t.slug}(?![a-z0-9-])`),
+      );
     }
   });
 

@@ -390,7 +390,11 @@ export default function FillFormWorkspace({ slug, accept }: WorkspaceProps) {
           ? await runPdfTask('fillForm', sourceBytes.current!.slice(), changed, { flatten: false })
           : sourceBytes.current!.slice();
         const opened = await openPdf(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
-        if (cancelled || !opened.ok) return;
+        if (cancelled) {
+          if (opened.ok) void opened.doc.loadingTask.destroy();
+          return;
+        }
+        if (!opened.ok) return;
         setPreviewError(null);
         const old = previewRef.current;
         previewRef.current = opened.doc;

@@ -23,6 +23,16 @@ export interface ParsedRange {
 
 const TOKEN = /^(\d+)?\s*(?:(-)\s*(\d+)?)?$/;
 
+/** Map Arabic-Indic, Extended Arabic-Indic and fullwidth digits, Arabic/ideographic separators and other dashes to ASCII. */
+export function normalizeRangeInput(input: string): string {
+  return input
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0))
+    .replace(/[０-９]/g, (c) => String(c.charCodeAt(0) - 0xff10))
+    .replace(/[،؛、，；]/g, ',')
+    .replace(/[‐-―−－]/g, '-');
+}
+
 /**
  * Parse "1-3, 5, 9-" style input. Supports open ranges ("9-" = 9..last,
  * "-3" = 1..3) and "last"/"end" as the last page. Throws PageRangeError with a
@@ -30,7 +40,7 @@ const TOKEN = /^(\d+)?\s*(?:(-)\s*(\d+)?)?$/;
  */
 export function parseRanges(input: string, pageCount: number): ParsedRange[] {
   if (pageCount < 1) throw new PageRangeError('ranges.noPages');
-  const normalized = input.replace(/\b(last|end)\b/gi, String(pageCount)).replace(/[–—]/g, '-');
+  const normalized = normalizeRangeInput(input).replace(/\b(last|end)\b/gi, String(pageCount));
   const parts = normalized
     .split(/[,;]/)
     .map((p) => p.trim())

@@ -203,8 +203,22 @@ export async function authorizeWithPkce(
     // Nobody finished signing in within 10 minutes (or the window was closed): give up quietly.
     const timer = setTimeout(() => done(new DriveError('cancelled')), 10 * 60_000);
     const onAbort = () => done(new DriveError('cancelled'));
+    let graceTimer: ReturnType<typeof setTimeout> | undefined;
+    // `closed` is readable even after the pop-up went cross-origin. After it closes, wait a moment so
+    // an answer posted just before the close still wins.
+    const poll = setInterval(() => {
+      let closed = false;
+      try {
+        closed = authWindow!.closed;
+      } catch {
+        return;
+      }
+      if (closed && !graceTimer) graceTimer = setTimeout(() => done(new DriveError('cancelled')), 1000);
+    }, 500);
     function done(result: URLSearchParams | DriveError) {
       clearTimeout(timer);
+      clearTimeout(graceTimer);
+      clearInterval(poll);
       channel.close();
       signal?.removeEventListener('abort', onAbort);
       if (result instanceof DriveError) {

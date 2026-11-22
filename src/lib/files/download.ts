@@ -26,10 +26,14 @@ export function pdfBlob(bytes: Uint8Array): Blob {
   return new Blob([bytes.slice().buffer], { type: 'application/pdf' });
 }
 
+/** Only real document/image extensions are stripped, so "Invoice 2024.05" keeps its dot. */
+const KNOWN_EXTENSION =
+  /\.(?:pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|csv|md|html?|png|jpe?g|webp|gif|bmp|tiff?|heic|zip|epub|xml|json)$/i;
+
 /** Sanitise a user-supplied output name and ensure the extension. */
 export function outputName(name: string, extension: string, fallback = 'document'): string {
   const cleaned = name
-    .replace(/\.[a-z0-9]{2,4}$/i, '')
+    .replace(KNOWN_EXTENSION, '')
     .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-')
     .trim()
     .slice(0, 120);

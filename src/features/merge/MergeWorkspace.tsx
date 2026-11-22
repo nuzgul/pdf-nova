@@ -70,12 +70,19 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
   const hasRangeErrors = plans.some((p) => p.rangeError);
   const canMerge = ready.length >= 1 && totalPages > 0 && !hasRangeErrors && !loading && !task.running;
 
+  /** Removing a source while merging would still download a PDF that includes it: cancel the run. */
+  function removeFile(id: string) {
+    if (task.running) task.cancel();
+    remove(id);
+  }
+
   function excludePage(id: string, pageIndex: number) {
     const plan = plans.find((p) => p.file.id === id);
     if (!plan) return;
+    if (task.running) task.cancel();
     const remaining = plan.pages.filter((p) => p !== pageIndex);
     setRanges((r) => ({ ...r, [id]: remaining.length ? formatIndices(remaining) : '' }));
-    if (remaining.length === 0) remove(id);
+    if (remaining.length === 0) removeFile(id);
   }
 
   async function merge() {
@@ -212,7 +219,7 @@ export default function MergeWorkspace({ slug, accept }: WorkspaceProps) {
                       itemRef={sortable.itemRef(i)}
                       handleProps={sortable.handleProps(i)}
                       dragging={sortable.activeIndex === i}
-                      onRemove={() => remove(f.id)}
+                      onRemove={() => removeFile(f.id)}
                     />
                   ))}
                 </ul>

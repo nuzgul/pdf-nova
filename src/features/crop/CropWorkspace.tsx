@@ -140,7 +140,9 @@ export default function CropWorkspace({ slug, accept }: WorkspaceProps) {
 
   const setSide = (side: Side, pt: number) =>
     setMargins((m) =>
-      linked ? { top: pt, right: pt, bottom: pt, left: pt } : { ...m, [side]: Math.max(0, pt) },
+      linked
+        ? { top: Math.max(0, pt), right: Math.max(0, pt), bottom: Math.max(0, pt), left: Math.max(0, pt) }
+        : { ...m, [side]: Math.max(0, pt) },
     );
 
   function startDrag(side: Side | 'move', geo: PreviewGeometry) {
