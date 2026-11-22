@@ -41,7 +41,9 @@ test.describe('browser language', () => {
     expect(bot.status()).toBe(200);
   });
 
-  test('the English legal pages stay English for a French browser (linked by the Android app)', async ({ page }) => {
+  test('the English legal pages stay English for a French browser (linked by the Android app)', async ({
+    page,
+  }) => {
     for (const path of ['/privacy', '/terms']) {
       await page.goto(`${BASE}${path}`);
       await expect(page).toHaveURL(new RegExp(`${BASE}${path}$`));
@@ -122,11 +124,11 @@ test.describe('signed-in preferences follow the account to a new device', () => 
     expect((await other.cookies()).find((c) => c.name === 'pdfnova-lang')?.value).toBe('de');
     await other.close();
 
-    // Signed out, the endpoint refuses to save anything.
+    // Signed out, there is nothing to save: 204 (no 401 in the console on every switch) and no account changes.
     const guest = await browser.newContext();
     const guestPage = await guest.newPage();
     await guestPage.goto(`${BASE}/`);
-    expect((await patch(guestPage, { locale: 'fr' })).status()).toBe(401);
+    expect((await patch(guestPage, { locale: 'fr' })).status()).toBe(204);
     await guest.close();
   });
 });

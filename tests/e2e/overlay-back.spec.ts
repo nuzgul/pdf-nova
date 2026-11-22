@@ -89,4 +89,19 @@ test('edited document: Back closes the finder without the unsaved-changes questi
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page).toHaveURL(/pdf-editor/);
   await expect(page.locator('[data-object-id]')).toHaveCount(1);
+
+  // Picking a tool in the finder asks first; Cancel keeps the finder open with its search, and Back still closes
+  // it on this page (its history entry was not given away before the answer).
+  await page.keyboard.press('Control+k');
+  const search = finder.getByRole('combobox', { name: 'Search tools' });
+  await search.fill('compress');
+  await finder.getByRole('listbox', { name: 'Tools' }).getByRole('option').first().click();
+  await expect(unsaved).toBeVisible();
+  await unsaved.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(finder).toBeVisible();
+  await expect(search).toHaveValue('compress');
+  await backInPage(page);
+  await expect(finder).toBeHidden();
+  await expect(page).toHaveURL(/pdf-editor/);
+  await expect(page.locator('[data-object-id]')).toHaveCount(1);
 });

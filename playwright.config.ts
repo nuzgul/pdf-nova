@@ -12,6 +12,8 @@ const PORT = Number(process.env.PORT || 3100);
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 60_000,
+  // 5 s (the default) failed sign-in, 2FA and first-file steps when the PC was busy (password hashing, cold chunks).
+  expect: { timeout: 10_000 },
   fullyParallel: true,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

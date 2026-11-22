@@ -98,8 +98,8 @@ export function toolJsonLd(
     description: tool.seo.description,
     inLanguage: locale,
     applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any (web browser)',
-    browserRequirements: 'Requires a modern browser with JavaScript enabled.',
+    // Language-neutral: the same value on every locale's page (browserRequirements was English prose everywhere).
+    operatingSystem: 'Any',
     isAccessibleForFree: isFree,
     ...(isFree ? { offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } } : {}),
     publisher: { '@id': ORG_ID },

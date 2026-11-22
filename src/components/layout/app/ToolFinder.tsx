@@ -54,12 +54,14 @@ export function ToolFinder({ className }: { className?: string }) {
   const results = useMemo(() => findTools(entries, query, 8), [entries, query]);
 
   function go(slug: string) {
-    // The finder's history entry is replaced by the tool page, so Back returns to the page before.
-    const replace = closeForNavigation();
-    setQuery('');
-    withDocumentGuard(() =>
-      replace ? router.replace(localePath(`/${slug}`)) : router.push(localePath(`/${slug}`)),
-    );
+    // Only once the unsaved-work prompt (if any) lets the visitor go: cancelling it keeps the finder open with its
+    // search and history entry, so Back still closes it. The entry is then replaced by the tool page.
+    withDocumentGuard(() => {
+      setQuery('');
+      const replace = closeForNavigation();
+      if (replace) router.replace(localePath(`/${slug}`));
+      else router.push(localePath(`/${slug}`));
+    });
   }
 
   return (

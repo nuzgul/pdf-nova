@@ -47,7 +47,8 @@ export const GET = apiRoute('account/me', async (request) => {
 export const PATCH = apiRoute('account/me', async (request) => {
   assertSameOrigin(request);
   const session = await readSession(request.headers);
-  if (!session) throw new ApiError('UNAUTHORIZED', 'api.signInToChange');
+  // A guest's choice lives in the browser only: nothing to save (204, not a 401 in the console on every switch).
+  if (!session) return new Response(null, { status: 204, headers: NO_STORE });
   const body = (await readJsonBody(request)) as { locale?: unknown; theme?: unknown } | null;
   const update: { locale?: string; theme?: string } = {};
   if (body && 'locale' in body) {
