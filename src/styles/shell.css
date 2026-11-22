@@ -160,6 +160,63 @@
   }
 }
 
+/* Marketing header links and search, after the owner's reference reel "Glassy Navbar" (2026-11-22): a hovered
+   link grows slightly and draws an underline in the brand red from its start edge; beside the links the search
+   field sits compact and grows into the room on focus. Reduced motion: the end states without the movement. */
+.site-nav-label {
+  display: inline-block;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.site-nav-line {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-primary-container);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[dir='rtl'] .site-nav-line {
+  transform-origin: right;
+}
+.site-nav-link:focus-visible .site-nav-label {
+  transform: scale(1.06);
+}
+.site-nav-link:focus-visible .site-nav-line {
+  transform: scaleX(1);
+}
+/* Mouse only: a tap on a touch screen must not leave a link looking selected. */
+@media (hover: hover) {
+  .site-nav-link:hover .site-nav-label {
+    transform: scale(1.06);
+  }
+  .site-nav-link:hover .site-nav-line {
+    transform: scaleX(1);
+  }
+}
+@media (min-width: 80rem) {
+  .site-search {
+    max-width: 11rem;
+    transition: max-width 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .site-search:focus-within {
+    max-width: 20rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-label,
+  .site-nav-line,
+  .site-search {
+    transition: none;
+  }
+  .site-nav-link:hover .site-nav-label,
+  .site-nav-link:focus-visible .site-nav-label {
+    transform: none;
+  }
+}
+
 /* ---- Rail (workspace pages, desktop) ---- */
 /* After the owner's reference reel "Sidebar Animation V2" (2026-11-21): a graphite panel, the same in both
    themes; an arrow on its edge that opens and closes it and turns round with the state; the current page as a

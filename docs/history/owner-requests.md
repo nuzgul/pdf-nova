@@ -2770,3 +2770,11 @@ Back scroll fix, redesign bounces removed, phone bar soft edge → live `cc2271d
 Baseline checks, 14 days of live logs (read-only, owner OK), six parallel code reviews, then fixes with tests:
 1 critical (redaction leaked redacted pages), 9 high, most medium/low fixed. Branch `claude/bug-free-pass`, not
 deployed. Ledger: docs/bug-free-pass/FINDINGS.md; state: top of docs/HANDOFF.md.
+
+## 2026-11-22 — "Glassy Navbar" reel
+
+> "https://www.facebook.com/share/r/1E9B9QGoNf/ analyse this reel and do the same behavior to pdf-nova.com and
+> hanoon-labs.com" — then for hanoon-labs: "do it like u already did like in screenshots" (glass pill + search).
+
+Header links grow + red underline on hover, search grows on focus (pdf-nova); full glass pill + site search on
+hanoon-labs. Committed, not deployed. State: top of docs/HANDOFF.md.

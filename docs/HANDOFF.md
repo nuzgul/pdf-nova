@@ -1,6 +1,18 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-22: BUG-FREE PASS — branch `claude/bug-free-pass` (on top of `claude/expensive-mode-pass`), DONE, NOT deployed
+## ▶ 2026-11-22: "Glassy Navbar" reel on the marketing header — committed, NOT deployed
+
+Owner: "analyse this reel and do the same behavior to pdf-nova.com and hanoon-labs.com" (Facebook reel
+1412707127636846, Code XR "Glassy Navbar UI": floating glass pill; hovered link grows + underline draws in,
+chevron flips; search icon grows into a field with an ESC keycap and ×, links slide aside).
+PDF NOVA already had the glass pill and a search field, so only the missing behavior was added
+(`SiteHeader.tsx`, `styles/shell.css`): marketing links grow 6 % and draw a brand-red underline from their start
+edge (RTL-aware, mouse + keyboard focus only, not on touch, none under reduced motion); at ≥1280px the tool search
+sits compact (11rem) and grows to 20rem on focus. Verified in dev: underline/grow on hover, search 176→317px on
+focus, typecheck + lint pass. Not run: e2e (markup change only; link names unchanged). Deploy = owner's OK
+(`bash scripts/deploy.sh glassy-navbar`). hanoon-labs got the full version (glass pill + site search), see its HANDOFF.
+
+## ▶ 2026-11-22: BUG-FREE PASS — LIVE (`a9598e2`, tag `deploy-20261122-152200`), rollback image `pdf-nova-app:before-bug-free-pass-20261122-152200`
 
 Owner (`/be-ambitious`): "review the app code and analyse its functions and tell me what should be fixed and
 optimised, plus I want this app bug free". Ledger (every finding, severity, commit): `docs/bug-free-pass/FINDINGS.md`.
