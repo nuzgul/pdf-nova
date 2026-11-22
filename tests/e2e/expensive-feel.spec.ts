@@ -246,3 +246,83 @@ test('an FAQ answer opens by growing, pushing the next question down', async ({ 
   const distinct = new Set(heights);
   expect(distinct.size).toBeGreaterThan(3);
 });
+
+// Follow-ups (2026-11-22): Back lands where the visitor left, no bounce on ordinary moves, soft phone bar edge.
+
+for (const [label, size] of [
+  ['desktop', { width: 1440, height: 900 }],
+  ['phone', { width: 390, height: 844 }],
+] as const) {
+  test.describe(`${label} Back`, () => {
+    test.use({ viewport: size });
+
+    test('Back from a tool lands where the home page was left (repeated: the old bug was intermittent)', async ({
+      page,
+    }) => {
+      for (let round = 0; round < 3; round++) {
+        await page.goto('/');
+        const link = page.locator('[data-slug] a, a[data-slug]').filter({ visible: true }).nth(5);
+        await link.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(400);
+        const left = await page.evaluate(() => Math.round(scrollY));
+        expect(left).toBeGreaterThan(400);
+        await Promise.all([page.waitForURL((u) => u.pathname !== '/'), link.click()]);
+        await page.waitForTimeout(800);
+        await page.goBack();
+        await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(left - 3);
+        expect(Math.abs((await page.evaluate(() => Math.round(scrollY))) - left)).toBeLessThanOrEqual(2);
+      }
+    });
+  });
+}
+
+test('pressed pills and the plan filter settle without overshooting', async ({ page }) => {
+  await page.goto('/tools');
+  const curves = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const sheet of document.styleSheets) {
+      let rules: CSSRuleList;
+      try {
+        rules = sheet.cssRules;
+      } catch {
+        continue;
+      }
+      const walk = (list: CSSRuleList) => {
+        for (const r of list) {
+          if ('cssRules' in r && !(r as CSSStyleRule).selectorText) walk((r as CSSGroupingRule).cssRules);
+          else if (/cubic-bezier/.test(r.cssText))
+            out.push(...(r.cssText.match(/cubic-bezier\([^)]*\)/g) ?? []));
+        }
+      };
+      walk(rules);
+    }
+    return out;
+  });
+  // y1 and y2 above 1 mean the move overshoots its end and comes back (a bounce).
+  const bouncing = curves.filter((c) => {
+    const [, y1, , y2] = c.slice(13, -1).split(',').map(Number);
+    return y1 > 1 || y2 > 1;
+  });
+  expect(bouncing).toEqual([]);
+});
+
+test.describe('phone top bar', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('has no hard line while on top of the page; a soft edge appears once content is under it', async ({
+    page,
+  }) => {
+    await page.goto('/compress-pdf');
+    const bar = page.locator('header.app-topbar').first();
+    const look = () =>
+      bar.evaluate((e) => {
+        const s = getComputedStyle(e);
+        return { border: s.borderBottomColor, shadow: s.boxShadow };
+      });
+    const top = await look();
+    expect(top.border).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    expect(top.shadow).not.toMatch(/rgba?\((?!0, 0, 0, 0\))[^)]*\) 0px 1px/);
+    await page.evaluate(() => scrollTo(0, 400));
+    await expect.poll(async () => (await look()).shadow).toMatch(/0px 1px 0px/);
+  });
+});

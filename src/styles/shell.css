@@ -129,6 +129,30 @@
     padding-inline: 18px 10px;
   }
 }
+/* Phones: the full-width bar has no hard line while it sits on the page; once content scrolls under it a soft
+   edge fades in with the scroll (expensive-mode C2). Browsers without scroll-driven animations keep the line. */
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 63.99rem) {
+    .app-topbar {
+      border-bottom-color: transparent;
+      animation: topbar-edge linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 32px;
+    }
+  }
+}
+@keyframes topbar-edge {
+  from {
+    box-shadow:
+      0 1px 0 transparent,
+      0 10px 20px -12px transparent;
+  }
+  to {
+    box-shadow:
+      0 1px 0 var(--card-border),
+      0 10px 20px -12px rgb(18 17 20 / 0.28);
+  }
+}
 @media (prefers-reduced-transparency: reduce) {
   .app-topbar {
     background-color: var(--color-surface-container-lowest);
@@ -218,7 +242,7 @@
     border-color 200ms ease,
     background-color 200ms ease,
     box-shadow 260ms ease,
-    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform 320ms var(--ease-emphasized);
 }
 /* A 44px target around the 28px disc. */
 .rail-toggle::after {
@@ -337,7 +361,7 @@
   transition:
     color 180ms ease,
     background-color 180ms ease,
-    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform 320ms var(--ease-emphasized);
 }
 /* The current page: a glow that runs in from the rail's edge... */
 .rail-link::before {
@@ -633,8 +657,8 @@
 /* Its width is animated too: it is absolutely positioned, so nothing else is laid out again. */
 .seg[data-slide] .seg-thumb {
   transition:
-    transform 460ms cubic-bezier(0.3, 1.28, 0.5, 1),
-    width 460ms cubic-bezier(0.3, 1.28, 0.5, 1);
+    transform 460ms var(--ease-emphasized),
+    width 460ms var(--ease-emphasized);
 }
 .seg-btn {
   position: relative;
@@ -652,7 +676,7 @@
   transition:
     color 220ms ease,
     background-color 180ms ease,
-    transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform 320ms var(--ease-emphasized);
 }
 /* Press: down fast, back with one small overshoot (the transition above). */
 .seg-btn:active {
@@ -679,7 +703,7 @@
   transition:
     background-color 240ms ease,
     color 240ms ease,
-    transform 360ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform 360ms var(--ease-emphasized);
 }
 .seg-btn[aria-pressed='true'] {
   color: #ffffff;
