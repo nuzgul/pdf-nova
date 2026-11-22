@@ -20,6 +20,8 @@ export interface UserRow {
   createdAt: string;
   lastActiveAt: string | null;
   adminRole: AdminRole | null;
+  /** Has an admin_member row of any status (disabled included): protected like an active admin. */
+  adminMember: boolean;
 }
 
 export const USER_STATUSES = ['active', 'suspended', 'unverified'] as const;
@@ -49,12 +51,14 @@ function toRow(r: Record<string, unknown>): UserRow {
     createdAt: String(r.createdAt),
     lastActiveAt: (r.lastActiveAt as string | null) ?? null,
     adminRole: isAdminRole(r.adminRole) ? r.adminRole : null,
+    adminMember: truthy(r.adminMember),
   };
 }
 
 const SELECT = `SELECT u.id, u.name, u.email, u.emailVerified, u.twoFactorEnabled, u.plan, u.suspended, u.createdAt,
   (SELECT MAX(s.updatedAt) FROM session s WHERE s.userId = u.id) AS lastActiveAt,
-  (SELECT m.role FROM admin_member m WHERE m.user_id = u.id AND m.status = 'active') AS adminRole
+  (SELECT m.role FROM admin_member m WHERE m.user_id = u.id AND m.status = 'active') AS adminRole,
+  EXISTS (SELECT 1 FROM admin_member m WHERE m.user_id = u.id) AS adminMember
   FROM user u`;
 
 export function searchUsers(db: DatabaseSync, query: UserQuery): { rows: UserRow[]; total: number } {

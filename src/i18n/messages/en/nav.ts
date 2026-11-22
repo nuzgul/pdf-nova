@@ -69,6 +69,8 @@ const nav = {
     noSignUp: 'No sign-up required',
     /** {year} and {brand} are filled in. */
     rights: '© {year} {brand}. All rights reserved.',
+
+    legalNav: 'Legal',
     localNote: 'Core tools run locally in your browser',
     /** Credit line at the very bottom; {brand} becomes the Hanoon LABS link. */
     credit: 'Created by {brand}',

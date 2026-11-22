@@ -98,15 +98,17 @@ export function LanguageSwitcher({
   const targets = useTargets(locales, query);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
 
   useEffect(() => {
     if (!open) return;
     const close = (event: Event) => {
-      if (
-        event instanceof KeyboardEvent ? event.key === 'Escape' : !ref.current?.contains(event.target as Node)
-      )
+      const escape = event instanceof KeyboardEvent;
+      if (escape ? event.key === 'Escape' : !ref.current?.contains(event.target as Node)) {
         setOpen(false);
+        if (escape) buttonRef.current?.focus();
+      }
     };
     document.addEventListener('pointerdown', close);
     document.addEventListener('keydown', close);
@@ -145,6 +147,7 @@ export function LanguageSwitcher({
   return (
     <div ref={ref} className={cn('relative', className)}>
       <button
+        ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls={listId}

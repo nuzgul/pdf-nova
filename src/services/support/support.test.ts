@@ -388,3 +388,43 @@ describe('retention and erasure', () => {
     for (const kept of [open, recent]) expect(existsSync(kept.file)).toBe(true);
   });
 });
+
+describe('support form capacity', () => {
+  const slow = (ip: string) => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const body = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        await gate;
+        controller.close();
+      },
+    });
+    const request = new Request('http://localhost/api/support/tickets', {
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=x', 'x-forwarded-for': ip },
+      body,
+      duplex: 'half',
+    } as RequestInit);
+    return { request, release };
+  };
+
+  it('holds at most one upload per address and four overall, then frees the slots', async () => {
+    const held = ['203.0.113.1', '203.0.113.2', '203.0.113.3', '203.0.113.4'].map((ip) => slow(ip));
+    const running = held.map((h) => readSupportForm(h.request).catch(() => null));
+    await new Promise((r) => setTimeout(r, 20));
+    const again = slow('203.0.113.1');
+    await expect(readSupportForm(again.request)).rejects.toMatchObject({ status: 503 });
+    const fifth = slow('203.0.113.5');
+    await expect(readSupportForm(fifth.request)).rejects.toMatchObject({ status: 503 });
+    for (const h of held) h.release();
+    await Promise.all(running);
+    const body = new FormData();
+    body.set('subject', 'hi');
+    const ok = new Request('http://localhost/x', {
+      method: 'POST',
+      body,
+      headers: { 'x-forwarded-for': '203.0.113.1' },
+    });
+    expect((await readSupportForm(ok)).get('subject')).toBe('hi');
+  });
+});

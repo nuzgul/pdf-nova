@@ -15,6 +15,17 @@ const chrome: DeepPartial<Messages['client']['chrome']> = {
   closeMenu: 'Menü schließen',
   // Site navigation
   siteNavigation: 'Website-Navigation',
+
+  /** Error page (error.tsx). */
+
+  errorHeading: 'Etwas ist schiefgelaufen',
+
+  errorBody:
+    'Diese Seite hat ein unerwartetes Problem. Versuchen Sie es erneut oder gehen Sie zur Startseite.',
+
+  errorRetry: 'Erneut versuchen',
+
+  errorHome: 'Zur Startseite',
   // Mobile
   mobileNavigation: 'Mobil',
   // Advertisement

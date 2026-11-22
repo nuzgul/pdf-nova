@@ -10,6 +10,16 @@ const chrome = {
   openMenu: 'Open menu',
   closeMenu: 'Close menu',
   siteNavigation: 'Site navigation',
+
+  /** Error page (error.tsx). */
+
+  errorHeading: 'Something went wrong',
+
+  errorBody: 'This page hit an unexpected problem. Try again, or go back to the home page.',
+
+  errorRetry: 'Try again',
+
+  errorHome: 'Go to the home page',
   /** aria-label of the drawer's <nav>. */
   mobileNavigation: 'Mobile',
   /** Small label above an ad slot (Google AdSense) shown to Free-plan visitors. */

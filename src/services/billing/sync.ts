@@ -42,7 +42,7 @@ function userForCustomer(db: DatabaseSync, customerId: string): string | null {
   return row?.user_id ?? null;
 }
 
-function customerForUser(db: DatabaseSync, userId: string): string | null {
+export function customerForUser(db: DatabaseSync, userId: string): string | null {
   const row = db.prepare('SELECT stripe_customer_id FROM billing_customer WHERE user_id = ?').get(userId) as
     { stripe_customer_id: string } | undefined;
   return row?.stripe_customer_id ?? null;

@@ -104,6 +104,8 @@ const nav: DeepPartial<Messages['nav']> = {
     noSignUp: 'No requiere registro',
     // © {year} {brand}. All rights reserved.
     rights: '© {year} {brand}. Todos los derechos reservados.',
+
+    legalNav: 'Información legal',
     // Core tools run locally in your browser
     localNote: 'Las herramientas principales se ejecutan localmente en su navegador',
     // Created by {brand}

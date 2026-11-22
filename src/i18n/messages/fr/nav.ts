@@ -62,6 +62,8 @@ const nav: DeepPartial<Messages['nav']> = {
     browserProcessing: 'Traitement dans le navigateur',
     noSignUp: 'Sans inscription',
     rights: '© {year} {brand}. Tous droits réservés.',
+
+    legalNav: 'Mentions légales',
     localNote: 'Les outils essentiels fonctionnent localement dans votre navigateur',
     // Created by {brand}
     credit: 'Créé par {brand}',

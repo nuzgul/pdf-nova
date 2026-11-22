@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Markdown, safeHref } from '@/features/content/Markdown';
 import { getTool } from '@/features/tools/registry';
 import en from '@/i18n/messages/en';
@@ -151,6 +151,28 @@ describe('safe Markdown', () => {
 });
 
 describe('content store', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps the public updated date through draft saves and moves it only on a changing publish', async () => {
+    const db = await database();
+    const now = vi.spyOn(Date, 'now');
+    now.mockReturnValue(1_000);
+    saveDraft(db, 'seo', '/a', 'en', { title: 'One' }, 'admin');
+    now.mockReturnValue(2_000);
+    publishEntry(db, 'seo', '/a', 'en', 'admin');
+    expect(visibleContent(db, 'seo', 'en', false).get('/a')?.updatedAt).toBe(2_000);
+    now.mockReturnValue(3_000);
+    saveDraft(db, 'seo', '/a', 'en', { title: 'Two' }, 'admin');
+    expect(visibleContent(db, 'seo', 'en', false).get('/a')?.updatedAt).toBe(2_000);
+    expect(visibleContent(db, 'seo', 'en', true).get('/a')?.updatedAt).toBe(3_000);
+    now.mockReturnValue(4_000);
+    publishEntry(db, 'seo', '/a', 'en', 'admin');
+    expect(visibleContent(db, 'seo', 'en', false).get('/a')?.updatedAt).toBe(4_000);
+    now.mockReturnValue(5_000);
+    publishEntry(db, 'seo', '/a', 'en', 'admin'); // nothing changed
+    expect(visibleContent(db, 'seo', 'en', false).get('/a')?.updatedAt).toBe(4_000);
+  });
+
   it('shows drafts only in a preview; publish, unpublish and delete', async () => {
     const db = await database();
     saveDraft(db, 'seo', '/merge-pdf', 'en', { title: 'Draft title' }, 'admin');

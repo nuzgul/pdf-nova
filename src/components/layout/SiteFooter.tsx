@@ -102,7 +102,7 @@ export async function SiteFooter() {
           <span className="text-body-sm">
             {fmt(f.rights, { year: new Date().getFullYear(), brand: siteConfig.legalName })}
           </span>
-          <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-body-sm">
+          <nav aria-label={f.legalNav} className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-body-sm">
             {LEGAL_LINKS.map((link) => (
               <Link
                 key={link.href}

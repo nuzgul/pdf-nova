@@ -16,6 +16,8 @@ export interface ContentEntry<K extends ContentKind = ContentKind> {
   updatedAt: number;
   updatedBy: string | null;
   publishedAt: number | null;
+  /** When the published content last changed (not moved by saving a draft). */
+  publishedUpdatedAt: number | null;
 }
 
 interface Row {
@@ -28,6 +30,7 @@ interface Row {
   updated_at: number;
   updated_by: string | null;
   published_at: number | null;
+  published_updated_at: number | null;
 }
 
 const parse = (json: string | null): unknown => {
@@ -50,6 +53,7 @@ const toEntry = (row: Row): ContentEntry =>
     updatedAt: row.updated_at,
     updatedBy: row.updated_by,
     publishedAt: row.published_at,
+    publishedUpdatedAt: row.published_updated_at,
   }) as ContentEntry;
 
 export function getEntry<K extends ContentKind>(
@@ -99,7 +103,12 @@ export function visibleContent<K extends ContentKind>(
   const map = new Map<string, VisibleContent<K>>();
   for (const entry of listEntries(db, kind, locale)) {
     const data = preview ? entry.draft : entry.published;
-    if (data) map.set(entry.key, { data, publishedAt: entry.publishedAt, updatedAt: entry.updatedAt });
+    if (!data) continue;
+    // Visitors see the date of the last PUBLISH; only a preview (the draft) uses the last save.
+    const updatedAt = preview
+      ? entry.updatedAt
+      : (entry.publishedUpdatedAt ?? entry.publishedAt ?? entry.updatedAt);
+    map.set(entry.key, { data, publishedAt: entry.publishedAt, updatedAt });
   }
   return map;
 }
@@ -133,13 +142,15 @@ export function publishEntry(
   locale: string,
   actorId: string,
 ): boolean {
+  const now = Date.now();
   const result = db
     .prepare(
       `UPDATE content_entry SET published = draft, status = 'published',
-         published_at = COALESCE(published_at, ?), published_by = ?
+         published_at = COALESCE(published_at, ?), published_by = ?,
+         published_updated_at = CASE WHEN published IS draft THEN COALESCE(published_updated_at, ?) ELSE ? END
        WHERE kind = ? AND key = ? AND locale = ?`,
     )
-    .run(Date.now(), actorId, kind, key, locale);
+    .run(now, actorId, now, now, kind, key, locale);
   return result.changes > 0;
 }
 

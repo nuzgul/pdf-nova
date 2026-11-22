@@ -9,12 +9,23 @@ import { ApiError, apiRoute } from '@/services/api/errors';
 import { assertRateLimit, clientAddress, clientIp } from '@/services/api/rate-limit';
 import { resolveRequester } from '@/services/api/subject';
 import { getAppDatabase, getAuthStatus } from '@/services/auth/instance';
-import { assertSameOrigin } from '@/services/auth/sessions';
+import { refererOutsideApp, trustedOriginsFor } from '@/services/auth/config';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const noContent = () => new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+
+function ownOrigin(request: Request): boolean {
+  const status = getAuthStatus();
+  if (!status.configured) return false;
+  const origin = request.headers.get('origin');
+  return (
+    !!origin &&
+    trustedOriginsFor(status.settings, request, true).includes(origin) &&
+    !refererOutsideApp(request.headers.get('referer'), status.settings)
+  );
+}
 
 /**
  * POST /api/analytics → 204, body one of: { kind: 'view', id, path, landing?, ref?, src? } |
@@ -29,7 +40,8 @@ export const POST = apiRoute('analytics', async (request) => {
   assertRateLimit(request, 'analytics');
   const db = await getAppDatabase().catch(() => null);
   if (!db) return noContent();
-  assertSameOrigin(request);
+  // A beacon from a foreign or missing origin is dropped quietly: not a security event (unlike assertSameOrigin).
+  if (!ownOrigin(request)) return noContent();
   const hit = parseHit(
     await readOptionalJson(request),
     (slug) => !!getTool(slug),

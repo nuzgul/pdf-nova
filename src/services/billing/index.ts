@@ -61,6 +61,6 @@ export function getStripe(): Stripe | null {
 
 /** Optional public contact for enterprise enquiries (SALES_CONTACT_EMAIL). */
 export function salesContactEmail(): string | undefined {
-  const value = process.env.SALES_CONTACT_EMAIL?.trim();
+  const value = getServerEnv().SALES_CONTACT_EMAIL;
   return value && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) ? value : undefined;
 }

@@ -23,9 +23,7 @@ export const POST = adminRoute('users.suspend', async (request, admin) => {
   if (body.action === 'block') {
     if (!reason) badRequest('blockReason');
     const member = admin.db
-      .prepare(
-        `SELECT 1 FROM admin_member m JOIN user u ON u.id = m.user_id WHERE lower(u.email) = ? AND m.status = 'active'`,
-      )
+      .prepare(`SELECT 1 FROM admin_member m JOIN user u ON u.id = m.user_id WHERE lower(u.email) = ?`)
       .get(email);
     if (member) badRequest('deleteAdminFirst');
     const userId = blockEmail(admin.db, email, admin.userId, reason);

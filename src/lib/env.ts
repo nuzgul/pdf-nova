@@ -71,6 +71,8 @@ export interface ServerEnv {
   SMTP_FROM?: string;
   /** Where new support tickets and customer replies are announced (docs/SUPPORT_TICKETS.md). Default: support admins. */
   SUPPORT_NOTIFY_EMAIL?: string;
+  /** Optional public contact for enterprise enquiries (pricing page). */
+  SALES_CONTACT_EMAIL?: string;
   /**
    * TEST ONLY: without SMTP, support emails are written as JSON files to this folder. Ignored unless the site's own
    * origin is localhost (a local build), so it can never take effect on the public site.
@@ -146,6 +148,7 @@ export function getServerEnv(): ServerEnv {
     SMTP_PASS: read('SMTP_PASS'),
     SMTP_FROM: read('SMTP_FROM'),
     SUPPORT_NOTIFY_EMAIL: read('SUPPORT_NOTIFY_EMAIL'),
+    SALES_CONTACT_EMAIL: read('SALES_CONTACT_EMAIL'),
     E2E_MAIL_OUTBOX: read('E2E_MAIL_OUTBOX'),
     DATABASE_URL: read('DATABASE_URL'),
     STRIPE_SECRET_KEY: read('STRIPE_SECRET_KEY'),

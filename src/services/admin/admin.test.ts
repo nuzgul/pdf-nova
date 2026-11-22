@@ -259,3 +259,17 @@ describe('metrics', () => {
     ]);
   });
 });
+
+describe('admin membership of a user row', () => {
+  it('marks a disabled team member as a member (protected) while the displayed role stays null', async () => {
+    const { db, add } = await setup();
+    const id = await add('ex-admin@x.test');
+    expect(getUser(db, id)).toMatchObject({ adminMember: false, adminRole: null });
+    db.prepare(
+      "INSERT INTO admin_member (user_id, role, status, created_at, updated_at) VALUES (?, 'SUPER_ADMIN', 'disabled', 0, 0)",
+    ).run(id);
+    expect(getUser(db, id)).toMatchObject({ adminMember: true, adminRole: null });
+    db.prepare("UPDATE admin_member SET status = 'active' WHERE user_id = ?").run(id);
+    expect(getUser(db, id)).toMatchObject({ adminMember: true, adminRole: 'SUPER_ADMIN' });
+  });
+});

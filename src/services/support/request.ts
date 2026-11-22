@@ -28,19 +28,55 @@ export async function openSupportRequest(
   };
 }
 
-/** The multipart form of a support request (text fields + at most one small attachment). */
-export async function readSupportForm(request: Request): Promise<FormData> {
-  // Read with a cap that also holds for chunked bodies (no Content-Length), then parse.
-  const bytes = await readLimitedBytes(request, (MAX_ATTACHMENT_MB + 1) * 1024 * 1024, () => {
-    return new ApiError('PAYLOAD_TOO_LARGE', 'api.supportAttachmentSize', { size: MAX_ATTACHMENT_MB });
-  });
-  try {
-    return await new Response(new Uint8Array(bytes), {
-      headers: { 'content-type': request.headers.get('content-type') ?? '' },
-    }).formData();
-  } catch {
-    throw new ApiError('BAD_REQUEST', 'api.expectedUpload');
+const MAX_FORMS_IN_FLIGHT = 4;
+const FORMS_RETRY_SECONDS = 30;
+const formsInFlight = new Set<string>();
+let formsTotal = 0;
+
+/**
+ * Runs `work` in the small pool that buffers support uploads (4 at a time, 1 per client address): slow or
+ * numerous uploads cannot hold the container's memory. Over the cap -> 503 + Retry-After at once.
+ * (Same behaviour as withCapacity in services/api/capacity.ts, which has no support pool.)
+ */
+export async function withSupportFormSlot<T>(request: Request, work: () => Promise<T>): Promise<T> {
+  const address = clientAddress(request);
+  const client = address === 'unknown' ? undefined : address;
+  if (formsTotal >= MAX_FORMS_IN_FLIGHT || (client !== undefined && formsInFlight.has(client))) {
+    recordSecurityEvent('capacity_full');
+    throw new ApiError(
+      'SERVER_BUSY',
+      'api.serverBusy',
+      undefined,
+      { retryAfter: FORMS_RETRY_SECONDS },
+      { 'Retry-After': String(FORMS_RETRY_SECONDS) },
+    );
   }
+  formsTotal++;
+  if (client !== undefined) formsInFlight.add(client);
+  try {
+    return await work();
+  } finally {
+    formsTotal--;
+    if (client !== undefined) formsInFlight.delete(client);
+  }
+}
+
+/** The multipart form of a support request (text fields + at most one small attachment). */
+export function readSupportForm(request: Request): Promise<FormData> {
+  return withSupportFormSlot(request, async () => {
+    // Read with a cap that also holds for chunked bodies (no Content-Length), then parse.
+    const bytes = await readLimitedBytes(request, (MAX_ATTACHMENT_MB + 1) * 1024 * 1024, () => {
+      return new ApiError('PAYLOAD_TOO_LARGE', 'api.supportAttachmentSize', { size: MAX_ATTACHMENT_MB });
+    });
+    try {
+      // The Buffer is a Uint8Array already: no extra copy.
+      return await new Response(bytes as unknown as BodyInit, {
+        headers: { 'content-type': request.headers.get('content-type') ?? '' },
+      }).formData();
+    } catch {
+      throw new ApiError('BAD_REQUEST', 'api.expectedUpload');
+    }
+  });
 }
 
 /** The uploaded file, if one was chosen. */

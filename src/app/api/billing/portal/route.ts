@@ -24,7 +24,15 @@ export const POST = apiRoute('billing', async (request: Request) => {
   const session = await readSession(request.headers);
   if (!session) throw new ApiError('UNAUTHORIZED', 'api.signInToBuy');
   const db = await getAppDatabase();
-  const customer = db ? await usableCustomerForUser(db, stripe, session.user.id) : null;
+  let customer: string | null = null;
+  try {
+    customer = db ? await usableCustomerForUser(db, stripe, session.user.id) : null;
+  } catch (error) {
+    console.error(
+      `[billing] portal customer check failed: ${error instanceof Error ? error.name : 'unknown'}`,
+    );
+    throw new ApiError('PROVIDER_ERROR', 'api.billingUnavailable');
+  }
   if (!customer) throw new ApiError('NOT_FOUND', 'api.noBillingAccount');
   const body = ((await readOptionalJson(request)) ?? {}) as { locale?: unknown };
   const locale = isLocale(body.locale) ? body.locale : 'en';

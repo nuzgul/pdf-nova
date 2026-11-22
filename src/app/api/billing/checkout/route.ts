@@ -9,7 +9,7 @@ import { assertSameOrigin } from '@/services/auth/sessions';
 import { checkoutConsent, isProductKey, PRODUCTS, priceMatches } from '@/services/billing/catalog';
 import { planSources } from '@/services/billing/entitlements';
 import { billingEnv, billingMode, getStripe, isBillingConfigured } from '@/services/billing';
-import { linkCustomer, usableCustomerForUser } from '@/services/billing/sync';
+import { customerForUser, linkCustomer, usableCustomerForUser } from '@/services/billing/sync';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -58,6 +58,8 @@ export const POST = apiRoute('billing', async (request: Request) => {
       console.error(`[billing] Stripe price for ${product.key} does not match the catalogue`);
       throw new ApiError('NOT_CONFIGURED', 'api.billingNotConfigured');
     }
+    // A dropped (deleted) customer link changes the key, so Stripe does not replay the cached deleted customer.
+    const previous = customerForUser(db, session.user.id);
     let customer = await usableCustomerForUser(db, stripe, session.user.id);
     if (!customer) {
       customer = (
@@ -67,7 +69,7 @@ export const POST = apiRoute('billing', async (request: Request) => {
             name: session.user.name || undefined,
             metadata: { userId: session.user.id },
           },
-          { idempotencyKey: `pdfnova-customer-${session.user.id}` },
+          { idempotencyKey: `pdfnova-customer-${session.user.id}-${previous ?? 'new'}` },
         )
       ).id;
       linkCustomer(db, session.user.id, customer);

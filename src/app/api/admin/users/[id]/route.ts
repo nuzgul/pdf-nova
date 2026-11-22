@@ -46,7 +46,7 @@ export const POST = adminRoute(
       case 'reactivate': {
         requirePermission(admin, 'users.suspend', id);
         if (id === admin.userId) badRequest('cannotSuspendSelf');
-        if (target.adminRole && admin.role !== 'SUPER_ADMIN')
+        if (target.adminMember && admin.role !== 'SUPER_ADMIN')
           throw adminError('FORBIDDEN', 'onlySuperSuspendAdmin');
         if (body.action === 'suspend' && !reason) badRequest('suspendReason');
         if (body.action === 'suspend' && isLastSuperAdmin(admin.db, id)) badRequest('lastSuperAdmin');
@@ -56,7 +56,7 @@ export const POST = adminRoute(
       }
       case 'revoke-sessions': {
         requirePermission(admin, 'users.sessions.revoke', id);
-        if (target.adminRole && admin.role !== 'SUPER_ADMIN')
+        if (target.adminMember && admin.role !== 'SUPER_ADMIN')
           throw adminError('FORBIDDEN', 'onlySuperRevokeAdmin');
         const n = revokeSessions(admin.db, id);
         audit(admin, 'user.sessions.revoke-all', ref, `${target.email}: ${n} session(s)`);
@@ -64,7 +64,7 @@ export const POST = adminRoute(
       }
       case 'revoke-session': {
         requirePermission(admin, 'users.sessions.revoke', id);
-        if (target.adminRole && admin.role !== 'SUPER_ADMIN')
+        if (target.adminMember && admin.role !== 'SUPER_ADMIN')
           throw adminError('FORBIDDEN', 'onlySuperRevokeAdmin');
         if (typeof body.sessionId !== 'string') badRequest('missingSession');
         const n = revokeSessions(admin.db, id, body.sessionId as string);
@@ -90,7 +90,7 @@ export const POST = adminRoute(
         requirePermission(admin, 'users.delete', id);
         requireRecentSignIn(admin);
         if (id === admin.userId) badRequest('cannotDeleteSelf');
-        if (target.adminRole) badRequest('deleteAdminFirst');
+        if (target.adminMember) badRequest('deleteAdminFirst');
         if (!reason) badRequest('deleteReason');
         if (hasRunningSubscription(admin.db, id)) badRequest('deleteHasSubscription');
         const auth = await getAuth();

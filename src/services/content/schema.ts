@@ -24,4 +24,14 @@ export function ensureContentSchema(db: DatabaseSync): void {
       PRIMARY KEY (kind, key, locale)
     );
   `);
+  // When the PUBLISHED content last changed (publishEntry): public dates (article "Updated", dateModified,
+  // sitemap lastmod) use it, so saving a draft does not move them. Older rows: the last save while no draft
+  // was pending, else the first publication.
+  const columns = db.prepare('PRAGMA table_info(content_entry)').all() as { name: string }[];
+  if (!columns.some((c) => c.name === 'published_updated_at')) {
+    db.exec('ALTER TABLE content_entry ADD COLUMN published_updated_at INTEGER');
+    db.exec(`UPDATE content_entry SET published_updated_at =
+      CASE WHEN status = 'published' THEN updated_at ELSE COALESCE(published_at, updated_at) END
+      WHERE published IS NOT NULL`);
+  }
 }

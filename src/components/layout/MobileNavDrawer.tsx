@@ -39,7 +39,7 @@ export function MobileNavDrawer({
   const current = splitLocale(pathname).path;
 
   // Back closes the drawer; a route change closes it without stepping back.
-  const { open } = useDialogHistory(ref);
+  const { open, closeForNavigation } = useDialogHistory(ref);
 
   return (
     <>
@@ -63,6 +63,17 @@ export function MobileNavDrawer({
         onClick={(e) => {
           // Click on the backdrop (the dialog element itself) closes the drawer.
           if (e.target === e.currentTarget) e.currentTarget.close();
+          // A link to the page already shown (or the current language) causes no route change, which is what
+          // normally closes the drawer: close it here (the link's own replace takes over the history entry).
+          const link = (e.target as Element).closest?.('a[href]');
+          if (link) {
+            const to = new URL((link as HTMLAnchorElement).href, location.href);
+            if (
+              to.origin === location.origin &&
+              to.pathname + to.search === location.pathname + location.search
+            )
+              closeForNavigation();
+          }
         }}
       >
         <div className="flex h-full flex-col">

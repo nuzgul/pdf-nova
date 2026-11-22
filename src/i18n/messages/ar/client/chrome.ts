@@ -15,6 +15,16 @@ const chrome: DeepPartial<Messages['client']['chrome']> = {
   closeMenu: 'إغلاق القائمة',
   // Site navigation
   siteNavigation: 'التنقل في الموقع',
+
+  /** Error page (error.tsx). */
+
+  errorHeading: 'حدث خطأ ما',
+
+  errorBody: 'واجهت هذه الصفحة مشكلة غير متوقعة. حاول مرة أخرى أو عد إلى الصفحة الرئيسية.',
+
+  errorRetry: 'حاول مرة أخرى',
+
+  errorHome: 'الانتقال إلى الصفحة الرئيسية',
   // Mobile
   mobileNavigation: 'الجوال',
   // Advertisement
