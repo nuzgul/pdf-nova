@@ -192,18 +192,24 @@ export function FontLibrary({
   /** Arrow keys walk the search box and the font rows; Escape closes the list. */
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (e.key === 'Escape') {
+      // Handled here: the editor's own Escape (deselect the object) must not run too (keys.ts skips handled keys).
+      e.preventDefault();
       setOpen(false);
       trigger.current?.focus();
       return;
     }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    // Arrows inside the list never nudge the selected object, even when the focused row was just re-rendered.
+    e.preventDefault();
     const items = [
       ...(searchBox.current ? [searchBox.current] : []),
       ...(panel.current?.querySelectorAll<HTMLElement>('[data-font-row]') ?? []),
     ];
     const at = items.indexOf(document.activeElement as HTMLElement);
-    if (at < 0) return;
-    e.preventDefault();
+    if (at < 0) {
+      searchBox.current?.focus();
+      return;
+    }
     items[Math.min(items.length - 1, Math.max(0, at + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
   }
 

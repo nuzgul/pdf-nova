@@ -19,6 +19,8 @@ export function keyBelongsToControl(e: KeyLike, doc: Pick<Document, 'querySelect
     return true;
   const el = e.target as Element | null;
   if (!el?.closest) return false;
+  // The control that had focus was removed while handling this key (a list closing on Escape): it was its key.
+  if (el.isConnected === false) return true;
   if (el.closest('dialog, [role=dialog], [role=listbox], [role=option], [role=menu]')) return true;
   // Undo and redo still work after pressing an Inspector button; its other keys are the Inspector's.
   if (el.closest('[data-inspector]')) return !((e.ctrlKey || e.metaKey) && /^[yz]$/i.test(e.key));

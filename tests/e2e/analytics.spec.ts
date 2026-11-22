@@ -125,7 +125,8 @@ test('counts page views and finished tool runs, never file data; refuses foreign
   ).toEqual([{ page: '/pricing' }]);
 
   // Other sites, made-up tools and crawlers are refused or dropped.
-  expect((await request.post(BASE + '/api/analytics', { data: { kind: 'view' } })).status()).toBe(403);
+  // A beacon without the site's origin is dropped quietly (204, nothing recorded, no security event).
+  expect((await request.post(BASE + '/api/analytics', { data: { kind: 'view' } })).status()).toBe(204);
   expect(
     (await beacon(page, { kind: 'run', id: randomUUID(), tool: 'made-up', outcome: 'ok' })).status(),
   ).toBe(400);

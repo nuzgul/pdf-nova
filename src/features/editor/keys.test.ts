@@ -56,4 +56,10 @@ describe('keyBelongsToControl', () => {
     expect(keyBelongsToControl({ ...key(page, 'ArrowDown'), defaultPrevented: true }, noDialog)).toBe(true);
     expect(keyBelongsToControl(key(el('TEXTAREA'), 'Delete'), noDialog)).toBe(true);
   });
+
+  it('leaves a key alone when the focused control was removed while handling it (a list closing on Escape)', () => {
+    const removedRow = Object.assign(el('BUTTON', ['button']), { isConnected: false });
+    expect(keyBelongsToControl(key(removedRow, 'Escape'), noDialog)).toBe(true);
+    expect(keyBelongsToControl(key(removedRow, 'ArrowUp'), noDialog)).toBe(true);
+  });
 });
