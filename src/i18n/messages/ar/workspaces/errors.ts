@@ -106,6 +106,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     redactOutside: 'توجد صفحة منقّحة خارج المستند.',
     // The result could not be verified, so it was not saved. Please try again.
     outputInvalid: 'تعذّر التحقق من النتيجة، لذلك لم تُحفظ. يُرجى المحاولة مرة أخرى.',
+    redactionLeak:
+      'تعذّر تنقيح هذا الملف بأمان: كانت النتيجة لا تزال تحتوي على محتوى من صفحة منقّحة، لذلك لم يُحفظ أي شيء.',
     // Unknown task: {task}
     unknownTask: 'مهمة غير معروفة: {task}',
     // The document is not loaded in the engine.

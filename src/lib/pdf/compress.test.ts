@@ -1,6 +1,7 @@
 import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { zlibSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
+import { fileContains } from '../../../tests/support/pdf-leaks';
 import { analyzePdf, compressPdf, unpredictPng, type ImageCodec } from './compress';
 
 /** Minimal valid baseline JPEG header bytes are not needed: the fake codec never decodes. */
@@ -98,6 +99,61 @@ describe('compressPdf', () => {
     };
     const result = await compressPdf(bytes, { level: 'balanced' }, bigCodec);
     expect(result.imagesRecompressed).toBe(0);
+  });
+
+  it('leaves soft masks (alpha channels) as they are', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([300, 300]);
+    const ctx = doc.context;
+    const [w, h] = [400, 400];
+    const noise = (n: number) => Uint8Array.from({ length: n }, (_, i) => (i * 7919 + (i >> 3) * 31) % 251);
+    const image = (dict: Record<string, unknown>, pixels: Uint8Array) =>
+      ctx.register(
+        PDFRawStream.of(
+          ctx.obj({
+            Type: 'XObject',
+            Subtype: 'Image',
+            Width: w,
+            Height: h,
+            BitsPerComponent: 8,
+            Filter: 'FlateDecode',
+            ...dict,
+          }),
+          zlibSync(pixels, { level: 0 }),
+        ),
+      );
+    const smask = image({ ColorSpace: 'DeviceGray' }, noise(w * h));
+    const photo = image({ ColorSpace: 'DeviceRGB', SMask: smask }, noise(w * h * 3));
+    page.node.setXObject(PDFName.of('Im1'), photo);
+    const result = await compressPdf(await doc.save(), { level: 'balanced' }, codec);
+    expect(result.imagesRecompressed).toBe(1);
+    const out = await PDFDocument.load(result.bytes);
+    const mask = out.context.lookup(smask) as PDFRawStream;
+    expect(mask.dict.lookup(PDFName.of('ColorSpace'))?.toString()).toBe('/DeviceGray');
+    expect(mask.dict.lookup(PDFName.of('Filter'))?.toString()).toBe('/FlateDecode');
+  });
+
+  it('takes removed thumbnails and metadata out of the file', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([300, 300]);
+    const ctx = doc.context;
+    const thumb = ctx.stream('THUMBNAIL-PIXELS'.repeat(500), {
+      Type: 'XObject',
+      Subtype: 'Image',
+      Width: 50,
+      Height: 160,
+      BitsPerComponent: 8,
+      ColorSpace: 'DeviceGray',
+    });
+    page.node.set(PDFName.of('Thumb'), ctx.register(thumb));
+    const xmp = ctx.stream('<x:xmpmeta>XMP-AUTHOR-Jane</x:xmpmeta>', { Type: 'Metadata', Subtype: 'XML' });
+    doc.catalog.set(PDFName.of('Metadata'), ctx.register(xmp));
+    const bytes = await doc.save();
+    const result = await compressPdf(bytes, { level: 'balanced', removeMetadata: true }, codec);
+    expect(result.thumbnailsRemoved).toBe(1);
+    expect(result.bytes.byteLength).toBeLessThan(bytes.byteLength - 7000);
+    expect(await fileContains(result.bytes, 'THUMBNAIL-PIXELS')).toBe(false);
+    expect(await fileContains(result.bytes, 'XMP-AUTHOR')).toBe(false);
   });
 
   it('analyzes composition', async () => {

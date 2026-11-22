@@ -203,21 +203,24 @@ export default function RedactWorkspace({ slug, accept }: WorkspaceProps) {
       step(t.steps.checking);
       const check = await openPdf(new Blob([out as BlobPart], { type: 'application/pdf' }));
       if (!check.ok) throw new UserFacingError(t.steps.verifyFailed);
-      const left = await remainingText(check.doc, markedPages);
-      if ([...left.values()].some((n) => n > 0)) throw new UserFacingError(t.steps.textLeft);
-      // Marked search terms that still appear on pages you did not redact.
-      const values = [...new Set(marks.map((m) => m.label).filter((v): v is string => Boolean(v)))];
       const leftovers: Outcome['leftovers'] = [];
-      if (values.length) {
-        const texts: string[] = [];
-        for (let i = 0; i < check.doc.numPages; i++)
-          texts.push(buildPageText(await positionedText(check.doc, i)).text);
-        for (const value of values) {
-          const pagesWith = texts.flatMap((t, i) => (findPhrase(t, value).length ? [i] : []));
-          if (pagesWith.length) leftovers.push({ value, pages: pagesWith });
+      try {
+        const left = await remainingText(check.doc, markedPages);
+        if ([...left.values()].some((n) => n > 0)) throw new UserFacingError(t.steps.textLeft);
+        // Marked search terms that still appear on pages you did not redact.
+        const values = [...new Set(marks.map((m) => m.label).filter((v): v is string => Boolean(v)))];
+        if (values.length) {
+          const texts: string[] = [];
+          for (let i = 0; i < check.doc.numPages; i++)
+            texts.push(buildPageText(await positionedText(check.doc, i)).text);
+          for (const value of values) {
+            const pagesWith = texts.flatMap((t, i) => (findPhrase(t, value).length ? [i] : []));
+            if (pagesWith.length) leftovers.push({ value, pages: pagesWith });
+          }
         }
+      } finally {
+        await check.doc.loadingTask.destroy();
       }
-      await check.doc.loadingTask.destroy();
 
       const name = outputName(`${baseName(file.file.name)}_redacted`, 'pdf');
       const blob = pdfBlob(out);

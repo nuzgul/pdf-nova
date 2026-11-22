@@ -1,5 +1,6 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFPage, PDFRef } from 'pdf-lib';
 import { loadPdf, PdfOpError } from './ops';
+import { copyPagesSafely, keepsRemovedContent, saveReachable } from './safe-copy';
 
 /** A page that was rendered with its redactions burned in (see features/redact). */
 export interface FlattenedPage {
@@ -21,9 +22,13 @@ export interface RedactOptions {
  * Build the redacted document. Pages with redactions are replaced by their
  * flattened image, so the text, vector graphics, images and annotations that
  * were under (or anywhere on) those pages are gone from the file, not hidden.
- * Other pages are copied unchanged. The document is rebuilt from scratch, so
- * document-level data of the source (bookmarks, attachments, JavaScript,
- * form fields, XMP metadata, earlier revisions) is not carried over.
+ * Other pages are copied with only what they draw (safe-copy.ts): a link or a
+ * shared resources dictionary does not bring a redacted page's content along,
+ * and links to a redacted page lead to its image. The document is rebuilt from
+ * scratch, so document-level data of the source (bookmarks, attachments,
+ * JavaScript, form fields, XMP metadata, earlier revisions) is not carried
+ * over. The saved file is checked before it is returned: if anything only a
+ * redacted page had is still in it, the redaction fails instead.
  */
 export async function redactPdf(
   bytes: Uint8Array,
@@ -38,19 +43,19 @@ export async function redactPdf(
     throw new PdfOpError('INVALID_INPUT', 'pdf.redactOutside');
 
   const out = await PDFDocument.create({ updateMetadata: false });
-  const keep = source.getPageIndices().filter((i) => !flattened.has(i));
-  const copied = new Map((await out.copyPages(source, keep)).map((page, k) => [keep[k], page]));
-  for (let i = 0; i < count; i++) {
-    const flat = flattened.get(i);
-    if (!flat) {
-      out.addPage(copied.get(i)!);
-      continue;
-    }
-    const image = await out.embedJpg(flat.jpg);
-    out
-      .addPage([flat.width, flat.height])
-      .drawImage(image, { x: 0, y: 0, width: flat.width, height: flat.height });
+  // The images first (not yet in the page list), so the kept pages' links to a redacted page can point at them.
+  const images = new Map<number, PDFPage>();
+  for (const flat of flattened.values()) {
+    const page = PDFPage.create(out);
+    page.setSize(flat.width, flat.height);
+    page.drawImage(await out.embedJpg(flat.jpg), { x: 0, y: 0, width: flat.width, height: flat.height });
+    images.set(flat.index, page);
   }
+  const keep = source.getPageIndices().filter((i) => !flattened.has(i));
+  const known = new Map<PDFRef, PDFRef>([...images].map(([i, page]) => [source.getPage(i).ref, page.ref]));
+  const copied = copyPagesSafely(out, source, keep, known);
+  const byIndex = new Map(keep.map((i, k) => [i, copied[k]]));
+  for (let i = 0; i < count; i++) out.addPage(byIndex.get(i) ?? images.get(i)!);
 
   if (!options.removeMetadata) {
     const title = source.getTitle();
@@ -67,5 +72,9 @@ export async function redactPdf(
   out.setCreator('PDF NOVA');
   out.setCreationDate(now);
   out.setModificationDate(now);
-  return out.save();
+  const result = await saveReachable(out);
+  // Fail closed: never return a file that still carries content of a redacted page.
+  if (await keepsRemovedContent(source, keep, result, known))
+    throw new PdfOpError('OUTPUT_INVALID', 'pdf.redactionLeak');
+  return result;
 }

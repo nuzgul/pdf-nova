@@ -1,5 +1,6 @@
-import { PDFDocument, PDFName, StandardFonts } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, StandardFonts } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import { fileContains } from '../../../tests/support/pdf-leaks';
 import { redactPdf } from './redact';
 
 /** 8×8 black JPEG (stands in for a rendered page). */
@@ -62,6 +63,104 @@ describe('redactPdf', () => {
     const doc = await PDFDocument.load(out, { updateMetadata: false });
     expect(doc.getTitle()).toBe('Jane Roe medical file');
     expect(doc.getAuthor()).toBe('Dr. Example');
+  });
+
+  it('does not carry a redacted page along through a link on a kept page', async () => {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const p1 = doc.addPage([595, 842]);
+    p1.drawText('Table of contents', { x: 50, y: 700, size: 12, font });
+    const p2 = doc.addPage([595, 842]);
+    p2.drawText('TOPSECRET-SSN-078051120', { x: 50, y: 700, size: 12, font });
+    const ctx = doc.context;
+    const link = (extra: Record<string, unknown>) =>
+      ctx.register(ctx.obj({ Type: 'Annot', Subtype: 'Link', Rect: [50, 690, 200, 715], ...extra }));
+    p1.node.set(
+      PDFName.of('Annots'),
+      ctx.obj([link({ Dest: [p2.ref, 'Fit'] }), link({ A: { S: 'GoTo', D: [p2.ref, 'Fit'] }, P: p1.ref })]),
+    );
+    const out = await redactPdf(await doc.save(), [{ index: 1, jpg: JPG, width: 595, height: 842 }], {
+      removeMetadata: true,
+    });
+    expect(await fileContains(out, 'TOPSECRET')).toBe(false);
+    // The link still works: it now leads to the redacted page's image.
+    const result = await PDFDocument.load(out, { updateMetadata: false });
+    const annots = result.getPage(0).node.lookup(PDFName.of('Annots'), PDFArray);
+    const dest = annots.lookup(0, PDFDict).lookup(PDFName.of('Dest'), PDFArray).get(0);
+    expect(dest).toBe(result.getPage(1).ref);
+    expect(result.getPage(1).node.Annots()?.size() ?? 0).toBe(0);
+  });
+
+  it('gives each kept page only the resources it draws when pages share one resources dictionary', async () => {
+    const doc = await PDFDocument.create();
+    const ctx = doc.context;
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const [p1, p2] = [doc.addPage([300, 300]), doc.addPage([300, 300])];
+    const secretForm = ctx.register(
+      ctx.stream('BT /F 12 Tf 20 150 Td (TOPSECRET-PASSPORT-X123) Tj ET', {
+        Type: 'XObject',
+        Subtype: 'Form',
+        BBox: [0, 0, 300, 300],
+        Resources: ctx.obj({ Font: ctx.obj({ F: font.ref }) }),
+      }),
+    );
+    const secretImage = ctx.register(
+      ctx.stream('SECRETPIXELS'.repeat(4), {
+        Type: 'XObject',
+        Subtype: 'Image',
+        Width: 4,
+        Height: 4,
+        ColorSpace: 'DeviceRGB',
+        BitsPerComponent: 8,
+      }),
+    );
+    const shared = ctx.register(
+      ctx.obj({
+        Font: ctx.obj({ F: font.ref }),
+        XObject: ctx.obj({ Secret: secretForm, Photo: secretImage }),
+      }),
+    );
+    for (const p of [p1, p2]) p.node.set(PDFName.of('Resources'), shared);
+    p1.node.set(
+      PDFName.of('Contents'),
+      ctx.register(ctx.stream('BT /F 12 Tf 20 150 Td (Public page) Tj ET')),
+    );
+    p2.node.set(
+      PDFName.of('Contents'),
+      ctx.register(ctx.stream('/Secret Do q 100 0 0 100 0 0 cm /Photo Do Q')),
+    );
+    const out = await redactPdf(await doc.save(), [{ index: 1, jpg: JPG, width: 300, height: 300 }], {
+      removeMetadata: true,
+    });
+    expect(await fileContains(out, 'TOPSECRET')).toBe(false);
+    expect(await fileContains(out, 'SECRETPIXELS')).toBe(false);
+    expect((await texts(out))[0]).toBe('Public page');
+  });
+
+  it('refuses to return a file that still holds something only a redacted page drew', async () => {
+    // Page 1 draws a form whose resources are the dictionary both pages share, so copying the form as it is
+    // would bring the secret form of page 2 along: the check must catch it.
+    const doc = await PDFDocument.create();
+    const ctx = doc.context;
+    const [p1, p2] = [doc.addPage([300, 300]), doc.addPage([300, 300])];
+    const shared = ctx.register(ctx.obj({}));
+    const form = (content: string) =>
+      ctx.register(
+        ctx.stream(content, { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 300, 300], Resources: shared }),
+      );
+    const sharedDict = ctx.lookup(shared, PDFDict);
+    sharedDict.set(
+      PDFName.of('XObject'),
+      ctx.obj({ Logo: form('0 0 10 10 re f'), Secret: form('% TOPSECRET-DRAWING\n0 0 50 50 re f') }),
+    );
+    for (const p of [p1, p2]) p.node.set(PDFName.of('Resources'), shared);
+    p1.node.set(PDFName.of('Contents'), ctx.register(ctx.stream('/Logo Do')));
+    p2.node.set(PDFName.of('Contents'), ctx.register(ctx.stream('/Secret Do')));
+    await expect(
+      redactPdf(await doc.save(), [{ index: 1, jpg: JPG, width: 300, height: 300 }], {
+        removeMetadata: true,
+      }),
+    ).rejects.toMatchObject({ code: 'OUTPUT_INVALID' });
   });
 
   it('rejects an empty or out-of-range request', async () => {

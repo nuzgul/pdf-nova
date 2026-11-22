@@ -50,6 +50,17 @@ export function diagnose(bytes: Uint8Array): { problems: string[]; headerAt: num
   return { problems, headerAt };
 }
 
+const ENDOBJ = new TextEncoder().encode('endobj');
+
+/** Last position of `needle` in `bytes`, searched from the end (no copy of the file as text). */
+function lastIndexOf(bytes: Uint8Array, needle: Uint8Array): number {
+  outer: for (let i = bytes.length - needle.length; i >= 0; i--) {
+    for (let k = 0; k < needle.length; k++) if (bytes[i + k] !== needle[k]) continue outer;
+    return i;
+  }
+  return -1;
+}
+
 async function tryLoad(bytes: Uint8Array): Promise<PDFDocument | null> {
   try {
     const doc = await PDFDocument.load(bytes, { updateMetadata: false, throwOnInvalidObject: false });
@@ -125,9 +136,9 @@ export async function repairPdf(input: Uint8Array): Promise<{ bytes: Uint8Array;
   }
 
   let doc = await tryLoad(bytes);
-  // The file up to its last complete object (a torn end stops every parser).
-  const end = latin1(bytes).lastIndexOf('endobj');
-  const cut = end > 0 ? bytes.subarray(0, end + 'endobj'.length) : bytes;
+  // The file up to its last complete object (a torn end stops every parser); only looked for when needed.
+  const end = doc ? -1 : lastIndexOf(bytes, ENDOBJ);
+  const cut = end > 0 ? bytes.subarray(0, end + ENDOBJ.length) : bytes;
   if (!doc) {
     if (cut.length < bytes.length) {
       doc = await tryLoad(cut);

@@ -32,7 +32,14 @@ import { mul, type Glyph, type TextShow } from './content-stream';
 import type { RemovalTarget } from './editor-model';
 import { toVisualTopLeft, visualBox, type VisualBox } from './geometry';
 import { turn } from './local-edit';
-import { glyphWidth, pathKey, scanPageText, streamBytes, type PdfFontDescriptor } from './pdf-fonts';
+import {
+  glyphWidth,
+  pageContentParts,
+  pathKey,
+  scanPageText,
+  streamBytes,
+  type PdfFontDescriptor,
+} from './pdf-fonts';
 
 /** Why an original stays in the file under a cover (user-facing). */
 export const KEPT = {
@@ -76,6 +83,9 @@ export function showIssue(
   if (s.renderMode >= 4) return KEPT.clip;
   if (!s.glyphs || !d || d.subtype === 'unknown' || Math.abs(s.size) < 1e-3 || !s.hScale) return KEPT.font;
   if (d.vertical) return KEPT.vertical;
+  // A CMap other than Identity (UniGB-UCS2-H, 90ms-RKSJ-H…) maps codes to CIDs and code lengths in ways the scan does
+  // not model (it takes the code as the CID): positions and widths would be wrong, and so would the re-check.
+  if (d.subtype === 'Type0' && d.encoding === 'cmap') return KEPT.font;
   // Without /Widths a viewer takes advances from the font program, which the compensation could not match.
   if (d.subtype !== 'Type0' && d.subtype !== 'Type3' && !d.widths.length) return KEPT.font;
   const covered = new Map<number, number>();
@@ -238,15 +248,9 @@ function contentRefs(doc: PDFDocument, raw: PDFObject | undefined): PDFRef[] {
   return refs;
 }
 
-/** Every content stream part decodes (an undecodable part would be lost by the rewrite). */
+/** Every content stream part decodes, all within the scan's budget (a part left out would be lost by the rewrite). */
 function decodable(page: PDFPage): boolean {
-  try {
-    const contents = page.node.Contents();
-    const parts = contents instanceof PDFArray ? contents.asArray() : contents ? [contents] : [];
-    return parts.every((p: PDFObject) => streamBytes(page.doc.context.lookup(p)) !== null);
-  } catch {
-    return false;
-  }
+  return pageContentParts(page).every((bytes) => bytes !== null);
 }
 
 /**

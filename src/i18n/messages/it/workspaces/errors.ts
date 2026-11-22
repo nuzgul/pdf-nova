@@ -114,6 +114,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     redactOutside: 'Una pagina oscurata è fuori dal documento.',
     // The result could not be verified, so it was not saved. Please try again.
     outputInvalid: 'Non è stato possibile verificare il risultato, quindi non è stato salvato. Riprova.',
+    redactionLeak:
+      'Questo file non può essere oscurato in modo sicuro: il risultato conteneva ancora contenuti di una pagina oscurata, quindi non è stato salvato nulla.',
     // Unknown task: {task}
     unknownTask: 'Attività sconosciuta: {task}',
     // The document is not loaded in the engine.

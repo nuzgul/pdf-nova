@@ -28,6 +28,7 @@ export async function positionedText(doc: PDFDocumentProxy, index: number): Prom
       m: multiply(viewport.transform, it.transform),
       width: it.width,
       eol: it.hasEOL,
+      dir: it.dir,
       bold: /bold|black|heavy/i.test(`${family} ${it.fontName}`),
     });
   }

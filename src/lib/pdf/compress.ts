@@ -8,6 +8,7 @@ import { unzlibSync } from 'fflate';
 import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, PDFRef, type PDFObject } from 'pdf-lib';
 import { LEVEL_PRESETS, type CompressionLevel } from './compress-presets';
 import { loadPdf, PdfOpError } from './ops';
+import { saveReachable } from './safe-copy';
 
 export interface CompressOptions {
   level: CompressionLevel;
@@ -148,13 +149,23 @@ export async function compressPdf(
   let imagesFound = 0;
   let imagesRecompressed = 0;
 
+  // Soft masks and stencil masks are alpha, not pictures: a JPEG (always RGB from the browser) would break them.
+  const masks = new Set<PDFRef>();
+  for (const [, obj] of context.enumerateIndirectObjects()) {
+    const dict = obj instanceof PDFRawStream ? obj.dict : undefined;
+    for (const key of ['SMask', 'Mask']) {
+      const mask = dict?.get(PDFName.of(key));
+      if (mask instanceof PDFRef) masks.add(mask);
+    }
+  }
+
   for (const [ref, obj] of context.enumerateIndirectObjects()) {
     if (!(obj instanceof PDFRawStream)) continue;
     const dict = obj.dict;
     if (name(dict, 'Subtype') !== '/Image') continue;
     imagesFound++;
     // Leave anything whose pixel values matter exactly or that we can't model.
-    if (dict.lookup(PDFName.of('ImageMask'))) continue;
+    if (masks.has(ref) || dict.lookup(PDFName.of('ImageMask'))) continue;
     if (dict.has(PDFName.of('Decode')) || dict.lookup(PDFName.of('Mask')) instanceof PDFArray) continue;
     const bpc = dict.lookup(PDFName.of('BitsPerComponent'));
     if (!(bpc instanceof PDFNumber) || bpc.asNumber() !== 8) continue;
@@ -231,7 +242,8 @@ export async function compressPdf(
     if (info) for (const key of info.keys()) info.delete(key);
   }
 
-  const out = await doc.save({ useObjectStreams: true });
+  // Removed thumbnails, private data and metadata are only unlinked above: drop the objects themselves.
+  const out = await saveReachable(doc, { useObjectStreams: true });
   return { bytes: out, originalSize, imagesFound, imagesRecompressed, thumbnailsRemoved };
 }
 

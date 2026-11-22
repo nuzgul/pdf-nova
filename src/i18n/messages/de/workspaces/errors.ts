@@ -119,6 +119,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // The result could not be verified, so it was not saved. Please try again.
     outputInvalid:
       'Das Ergebnis konnte nicht überprüft werden und wurde daher nicht gespeichert. Bitte versuchen Sie es erneut.',
+    redactionLeak:
+      'Diese Datei konnte nicht sicher geschwärzt werden: Das Ergebnis enthielt noch Inhalte einer geschwärzten Seite, daher wurde nichts gespeichert.',
     // Unknown task: {task}
     unknownTask: 'Unbekannte Aufgabe: {task}',
     // The document is not loaded in the engine.

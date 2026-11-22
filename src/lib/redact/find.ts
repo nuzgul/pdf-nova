@@ -21,6 +21,8 @@ export interface PositionedText {
   /** pdf.js end-of-line flag. */
   eol?: boolean;
   bold?: boolean;
+  /** pdf.js text direction: an 'rtl' run holds its text in logical order but is placed at its left edge. */
+  dir?: string;
 }
 
 export interface PageText {
@@ -148,8 +150,10 @@ export function matchBoxes(
     if (from >= to) return;
     const item = items[i];
     const total = measure(item.str, Boolean(item.bold)) || item.str.length || 1;
-    const t0 = (measure(item.str.slice(0, from - span.start), Boolean(item.bold)) / total) * item.width;
-    const t1 = (measure(item.str.slice(0, to - span.start), Boolean(item.bold)) / total) * item.width;
+    let t0 = (measure(item.str.slice(0, from - span.start), Boolean(item.bold)) / total) * item.width;
+    let t1 = (measure(item.str.slice(0, to - span.start), Boolean(item.bold)) / total) * item.width;
+    // Right-to-left: the logical start is at the run's right end.
+    if (item.dir === 'rtl') [t0, t1] = [item.width - t1, item.width - t0];
     const [a, b, c, d, e, f] = item.m;
     const len = Math.hypot(a, b) || 1;
     const ux = a / len;

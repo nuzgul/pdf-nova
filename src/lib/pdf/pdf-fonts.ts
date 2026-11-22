@@ -161,7 +161,8 @@ function inflateBounded(data: Uint8Array, maxBytes: number): Uint8Array | null {
     for (let i = 0; i < data.length && !over; i += 16_384)
       inflater.push(data.subarray(i, i + 16_384), i + 16_384 >= data.length);
   } catch {
-    // Truncated or corrupt data: keep what decoded, as viewers do.
+    // Truncated or corrupt data: keep what decoded, as viewers do. Nothing decoded (a bad header): unreadable.
+    if (!chunks.length) return null;
   }
   return over ? null : concat(chunks);
 }
@@ -755,24 +756,29 @@ export function readResourceFonts(resources: PDFDict | undefined): Map<string, P
   return out;
 }
 
-/** The page's content streams, decoded and joined (byte offsets in scans refer to this buffer). */
-export function pageContentBytes(page: PDFPage): Uint8Array {
+/**
+ * The page's content streams, decoded within one size budget for all of them: null for a part that cannot be decoded
+ * (or no longer fits the budget).
+ */
+export function pageContentParts(page: PDFPage): (Uint8Array | null)[] {
   let contents: PDFObject | undefined;
   try {
     contents = page.node.Contents();
   } catch {
-    return new Uint8Array();
+    return [null];
   }
   const parts = contents instanceof PDFArray ? contents.asArray() : contents ? [contents] : [];
-  const chunks: Uint8Array[] = [];
   let total = 0;
-  for (const part of parts) {
+  return parts.map((part) => {
     const bytes = streamBytes(resolve(page.node, part), MAX_STREAM - total);
-    if (!bytes) continue;
-    chunks.push(bytes, Uint8Array.of(0x0a));
-    total += bytes.length + 1;
-  }
-  return concat(chunks);
+    if (bytes) total += bytes.length + 1;
+    return bytes;
+  });
+}
+
+/** The page's content streams, decoded and joined (byte offsets in scans refer to this buffer). */
+export function pageContentBytes(page: PDFPage): Uint8Array {
+  return concat(pageContentParts(page).flatMap((bytes) => (bytes ? [bytes, Uint8Array.of(0x0a)] : [])));
 }
 
 function colorSpaceKind(owner: PDFDict, value: PDFObject | undefined): ColorSpaceKind | null {

@@ -114,6 +114,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     redactOutside: 'Una página censurada está fuera del documento.',
     // The result could not be verified, so it was not saved. Please try again.
     outputInvalid: 'No se ha podido verificar el resultado, así que no se ha guardado. Inténtelo de nuevo.',
+    redactionLeak:
+      'Este archivo no se pudo censurar de forma segura: el resultado aún contenía contenido de una página censurada, así que no se ha guardado nada.',
     // Unknown task: {task}
     unknownTask: 'Tarea desconocida: {task}',
     // The document is not loaded in the engine.

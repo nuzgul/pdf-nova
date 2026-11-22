@@ -32,7 +32,10 @@ const supported = () => typeof OffscreenCanvas !== 'undefined' && typeof createI
 export const browserCodec: ImageCodec = {
   async recompressJpeg(jpeg, maxDimension, quality) {
     if (!supported()) return null;
-    const bitmap = await createImageBitmap(new Blob([jpeg.slice().buffer], { type: 'image/jpeg' }));
+    // The pixels as stored: PDF viewers ignore EXIF orientation, so the image must keep its stored size and turn.
+    const bitmap = await createImageBitmap(new Blob([jpeg.slice().buffer], { type: 'image/jpeg' }), {
+      imageOrientation: 'none',
+    });
     return encode(bitmap, maxDimension, quality);
   },
   async encodeRaw(pixels, width, height, channels, maxDimension, quality) {

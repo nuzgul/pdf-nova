@@ -177,8 +177,10 @@ export async function fillForm(
   if (form.hasXFA()) form.deleteXFA();
   const font = await doc.embedFont(StandardFonts.Helvetica);
 
+  const fields = new Map<string, PDFField>();
+  for (const f of form.getFields()) if (!fields.has(f.getName())) fields.set(f.getName(), f);
   for (const [name, value] of Object.entries(values)) {
-    const field = form.getFields().find((f) => f.getName() === name);
+    const field = fields.get(name);
     if (!field) throw new PdfOpError('INVALID_INPUT', 'pdf.fieldMissing', { name });
     if (field.isReadOnly()) continue;
     if (field instanceof PDFTextField) {

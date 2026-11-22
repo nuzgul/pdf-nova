@@ -3,6 +3,7 @@ import {
   decodePDFRawStream,
   degrees,
   PDFArray,
+  PDFDict,
   PDFDocument,
   PDFName,
   PDFRawStream,
@@ -24,6 +25,7 @@ import {
   updateMetadata,
 } from './ops';
 import { inspectPdf } from '../../../tests/support/pdf-inspect';
+import { fileContains } from '../../../tests/support/pdf-leaks';
 import { isSignedPdf } from './client';
 
 /** Build a test PDF whose pages are labelled "<label>-<n>" (visible via widths). */
@@ -115,6 +117,93 @@ describe('splitPdf / organizePages', () => {
   it('combines existing rotation with the requested rotation', async () => {
     const out = await organizePages(await makePdf(1, { rotate: 270 }), [{ index: 0, rotate: 180 }]);
     expect((await PDFDocument.load(out)).getPage(0).getRotation().angle).toBe(90);
+  });
+
+  /** Three pages; page 1 links to pages 2 and 3, and every page lists the same resources (page 3's form too). */
+  async function linkedPdf() {
+    const doc = await PDFDocument.create();
+    const ctx = doc.context;
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const pages = [0, 1, 2].map(() => doc.addPage([595, 842]));
+    const salary = ctx.register(
+      ctx.stream('BT /F 12 Tf 50 650 Td (CONFIDENTIAL-SALARY-FORM) Tj ET', {
+        Type: 'XObject',
+        Subtype: 'Form',
+        BBox: [0, 0, 595, 842],
+        Resources: ctx.obj({ Font: ctx.obj({ F: font.ref }) }),
+      }),
+    );
+    const shared = ctx.register(
+      ctx.obj({ Font: ctx.obj({ F: font.ref }), XObject: ctx.obj({ Salary: salary }) }),
+    );
+    const texts = ['TOC-PAGE', 'Chapter one', 'CONFIDENTIAL-SALARY-TABLE'];
+    pages.forEach((page, i) => {
+      page.node.set(PDFName.of('Resources'), shared);
+      const draw = `BT /F 12 Tf 50 700 Td (${texts[i]}) Tj ET${i === 2 ? ' /Salary Do' : ''}`;
+      page.node.set(PDFName.of('Contents'), ctx.register(ctx.stream(draw)));
+    });
+    const link = (target: number) =>
+      ctx.register(
+        ctx.obj({
+          Type: 'Annot',
+          Subtype: 'Link',
+          Rect: [50, 690, 200, 715],
+          Dest: [pages[target].ref, 'Fit'],
+        }),
+      );
+    pages[0].node.set(PDFName.of('Annots'), ctx.obj([link(1), link(2)]));
+    return doc.save();
+  }
+
+  const linkTargets = (doc: PDFDocument) =>
+    (doc.getPage(0).node.Annots()?.asArray() ?? []).map((a) =>
+      doc
+        .getPages()
+        .findIndex(
+          (p) => p.ref === doc.context.lookup(a, PDFDict).lookup(PDFName.of('Dest'), PDFArray).get(0),
+        ),
+    );
+
+  it('does not carry other pages into an extract through links or shared resources', async () => {
+    const [part] = await splitPdf(await linkedPdf(), [[0]]);
+    expect(await fileContains(part, 'CONFIDENTIAL')).toBe(false);
+    expect(await fileContains(part, 'Chapter one')).toBe(false);
+    const doc = await PDFDocument.load(part);
+    expect(doc.getPageCount()).toBe(1);
+    expect(linkTargets(doc)).toEqual([]); // links to pages that are not in the part are dropped
+  });
+
+  it('keeps links between the pages that are kept', async () => {
+    const [part] = await splitPdf(await linkedPdf(), [[0, 1]]);
+    expect(await fileContains(part, 'CONFIDENTIAL')).toBe(false);
+    expect(linkTargets(await PDFDocument.load(part))).toEqual([1]);
+    const organized = await organizePages(await linkedPdf(), [{ index: 2 }, { index: 0 }]);
+    expect(linkTargets(await PDFDocument.load(organized)).length).toBe(0); // page 0 of the result is page 3
+    const doc = await PDFDocument.load(organized);
+    const first = doc
+      .getPage(1)
+      .node.Annots()!
+      .asArray()
+      .map((a) => doc.context.lookup(a, PDFDict));
+    expect(
+      first.map((a) =>
+        doc.getPages().findIndex((p) => p.ref === a.lookup(PDFName.of('Dest'), PDFArray).get(0)),
+      ),
+    ).toEqual([0]);
+  });
+
+  it('merges and organizes without the pages that were left out', async () => {
+    const merged = await mergePdfs([{ bytes: await linkedPdf(), pages: [0, 1] }]);
+    expect(await fileContains(merged, 'CONFIDENTIAL')).toBe(false);
+    const assembled = await assemblePages(
+      [await linkedPdf()],
+      [
+        { source: 0, index: 1 },
+        { source: 0, index: 1 },
+      ],
+    );
+    expect(await fileContains(assembled, 'CONFIDENTIAL')).toBe(false);
+    expect(await fileContains(assembled, 'TOC-PAGE')).toBe(false);
   });
 });
 
@@ -354,6 +443,33 @@ describe('metadata', () => {
     const meta = await readMetadata(out);
     expect(meta.title).toBe('New');
     expect(meta.author).toBeUndefined();
+  });
+
+  it('removes the XMP packet from the file, not only its link', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 200]);
+    const xmp = doc.context.stream('<x:xmpmeta><dc:creator>XMPAUTHOR-Jane</dc:creator></x:xmpmeta>', {
+      Type: 'Metadata',
+      Subtype: 'XML',
+    });
+    doc.catalog.set(PDFName.of('Metadata'), doc.context.register(xmp));
+    const input = await doc.save();
+    expect(await fileContains(input, 'XMPAUTHOR')).toBe(true);
+    const out = await updateMetadata(input, { removeAll: true });
+    expect((await readMetadata(out)).hasXmp).toBe(false);
+    expect(await fileContains(out, 'XMPAUTHOR')).toBe(false);
+  });
+
+  it.each([
+    'Smiley :) done',
+    'Rapport € 日本語 مرحبا',
+    String.raw`C:\new\table (draft`,
+    'tab\there\nnewline',
+  ])('round-trips the title %j', async (title) => {
+    const out = await updateMetadata(await makePdf(1), { set: { title, author: 'Ana (QA)' } });
+    const meta = await readMetadata(out);
+    expect(meta.title).toBe(title);
+    expect(meta.author).toBe('Ana (QA)');
   });
 });
 

@@ -74,6 +74,8 @@ const errors = {
     redactNone: 'Mark at least one area to redact.',
     redactOutside: 'A redacted page is outside the document.',
     outputInvalid: 'The result could not be verified, so it was not saved. Please try again.',
+    redactionLeak:
+      'This file could not be redacted safely: the result still held content from a redacted page, so nothing was saved.',
     /** Internal errors (a bug): {task} is a code name. */
     unknownTask: 'Unknown task: {task}',
     notLoaded: 'The document is not loaded in the engine.',

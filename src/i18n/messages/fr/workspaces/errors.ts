@@ -117,6 +117,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     redactOutside: 'Une page caviardée se trouve hors du document.',
     // The result could not be verified, so it was not saved. Please try again.
     outputInvalid: 'Le résultat n’a pas pu être vérifié, il n’a donc pas été enregistré. Veuillez réessayer.',
+    redactionLeak:
+      'Ce fichier n’a pas pu être caviardé en toute sécurité : le résultat contenait encore du contenu d’une page caviardée, rien n’a donc été enregistré.',
     // Unknown task: {task}
     unknownTask: 'Tâche inconnue : {task}',
     // The document is not loaded in the engine.

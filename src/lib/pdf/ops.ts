@@ -15,7 +15,6 @@ import {
   PDFDocument,
   PDFName,
   PDFNumber,
-  PDFString,
   PDFHexString,
   rgb,
   StandardFonts,
@@ -35,6 +34,7 @@ import {
   type Margins,
   type PageSizeId,
 } from './geometry';
+import { copyPagesSafely, saveReachable } from './safe-copy';
 import { MessageError } from '@/i18n/english-errors';
 import type { ErrorKey, ErrorParams } from '@/i18n/errors';
 
@@ -83,8 +83,9 @@ async function newPdf(): Promise<PDFDocument> {
   return doc;
 }
 
+/** Save without objects nothing refers to any more (an unlinked XMP packet or thumbnail stays readable otherwise). */
 function save(doc: PDFDocument): Promise<Uint8Array> {
-  return doc.save({ useObjectStreams: true });
+  return saveReachable(doc, { useObjectStreams: true });
 }
 
 function assertIndices(indices: number[], pageCount: number) {
@@ -124,7 +125,7 @@ export async function mergePdfs(inputs: MergeInput[], options: MergeOptions = {}
     assertIndices(indices, src.getPageCount());
     if (indices.length === 0) continue;
     starts.push({ title: input.title ?? `Document ${n + 1}`, pageIndex: out.getPageCount() });
-    const copied = await out.copyPages(src, indices);
+    const copied = copyPagesSafely(out, src, indices);
     copied.forEach((page, i) => {
       const extra = input.rotations?.[i] ?? 0;
       if (extra) page.setRotation(degrees(normalizeRotation(page.getRotation().angle + extra)));
@@ -169,7 +170,10 @@ function addFlatOutline(doc: PDFDocument, entries: { title: string; pageIndex: n
 // Split / extract / organize
 // ---------------------------------------------------------------------------
 
-/** Create one PDF per group of 0-based page indices. */
+/**
+ * Create one PDF per group of 0-based page indices. Pages are copied with only what they draw (safe-copy.ts):
+ * links to pages outside the group are dropped, links within it keep working.
+ */
 export async function splitPdf(bytes: Uint8Array, groups: number[][]): Promise<Uint8Array[]> {
   const src = await loadPdf(bytes);
   if (groups.length === 0) throw new PdfOpError('INVALID_INPUT', 'pdf.splitNoRange');
@@ -177,7 +181,7 @@ export async function splitPdf(bytes: Uint8Array, groups: number[][]): Promise<U
   for (const group of groups) {
     assertIndices(group, src.getPageCount());
     const out = await newPdf();
-    for (const page of await out.copyPages(src, group)) out.addPage(page);
+    for (const page of copyPagesSafely(out, src, group)) out.addPage(page);
     results.push(await save(out));
   }
   return results;
@@ -199,7 +203,8 @@ export async function organizePages(bytes: Uint8Array, plan: PagePlan[]): Promis
     src.getPageCount(),
   );
   const out = await newPdf();
-  const copied = await out.copyPages(
+  const copied = copyPagesSafely(
+    out,
     src,
     plan.map((p) => p.index),
   );
@@ -229,23 +234,17 @@ export async function assemblePages(sources: Uint8Array[], plan: AssembleEntry[]
   if (plan.length === 0) throw new PdfOpError('INVALID_INPUT', 'pdf.needOnePage');
   const docs = await Promise.all(sources.map((b) => loadPdf(b)));
   const out = await newPdf();
-  // Copy each source's pages in one batch (preserves shared resources), then place them.
-  const copied = new Map<string, PDFPage>();
+  // Copy each source's pages in one batch (preserves shared resources; a page placed twice gets two copies).
+  const copied = new Map<number, PDFPage[]>();
   for (const [s, doc] of docs.entries()) {
-    const wanted = [...new Set(plan.filter((e) => e.source === s).map((e) => e.index))];
+    const wanted = plan.filter((e) => e.source === s).map((e) => e.index);
     if (wanted.length === 0) continue;
     assertIndices(wanted, doc.getPageCount());
-    const pages = await out.copyPages(doc, wanted);
-    wanted.forEach((index, i) => copied.set(`${s}:${index}`, pages[i]));
+    copied.set(s, copyPagesSafely(out, doc, wanted));
   }
-  const used = new Set<string>();
   for (const entry of plan) {
     if (!docs[entry.source]) throw new PdfOpError('INVALID_INPUT', 'pdf.unknownSource');
-    const key = `${entry.source}:${entry.index}`;
-    let page = copied.get(key)!;
-    // A page placed twice needs its own copy.
-    if (used.has(key)) [page] = await out.copyPages(docs[entry.source], [entry.index]);
-    used.add(key);
+    const page = copied.get(entry.source)!.shift()!;
     const extra = entry.rotate ?? 0;
     if (extra % 90 !== 0) throw new PdfOpError('INVALID_INPUT', 'pdf.rotationStep');
     if (extra) page.setRotation(degrees(normalizeRotation(page.getRotation().angle + extra)));
@@ -738,17 +737,17 @@ export async function updateMetadata(bytes: Uint8Array, update: MetadataUpdate):
   const info = infoRef ? doc.context.lookup(infoRef, PDFDict) : undefined;
   if (update.removeAll) {
     if (info) for (const key of info.keys()) info.delete(key);
-    doc.catalog.delete(PDFName.of('Metadata'));
+    doc.catalog.delete(PDFName.of('Metadata')); // the packet itself goes when saving (nothing refers to it)
   }
   const keys = { title: 'Title', author: 'Author', subject: 'Subject', keywords: 'Keywords' } as const;
   for (const [field, value] of Object.entries(update.set ?? {}) as [keyof typeof keys, string][]) {
     if (value === undefined) continue;
     if (value === '') info?.delete(PDFName.of(keys[field]));
-    else if (info) info.set(PDFName.of(keys[field]), PDFString.of(value));
+    else if (info) info.set(PDFName.of(keys[field]), PDFHexString.fromText(value));
     else if (field === 'title') doc.setTitle(value);
     else if (field === 'author') doc.setAuthor(value);
     else if (field === 'subject') doc.setSubject(value);
     else doc.setKeywords([value]);
   }
-  return doc.save({ useObjectStreams: true });
+  return save(doc);
 }

@@ -8,6 +8,7 @@ import {
   textHeight,
   wrapText,
   type EditorObject,
+  type LinkTarget,
   type TextObject,
 } from './editor-model';
 
@@ -134,6 +135,20 @@ describe('applyEdits', () => {
     expect(note?.contentsObj?.str).toBe('Check this — café');
     // Link rectangle is in user space: x 50..150, y from the bottom = 842-70..842-50
     expect(links[0].rect.map(Math.round)).toEqual([50, 772, 150, 792]);
+  });
+
+  it('writes link URIs with an unbalanced parenthesis or non-ASCII characters intact', async () => {
+    const link = (id: string, y: number, target: LinkTarget) =>
+      ({ id, type: 'link', page: 0, x: 50, y, w: 100, h: 20, target }) as EditorObject;
+    const out = await applyEdits(await pdf(), [
+      link('a', 50, { kind: 'url', url: 'https://example.com/smile:)?q=日本' }),
+      link('b', 100, { kind: 'url', url: 'https://example.com/a\\b(c' }),
+    ]);
+    const { annotations } = await visualText(out);
+    expect(annotations.filter((a) => a.subtype === 'Link').map((l) => l.url)).toEqual([
+      'https://example.com/smile:)?q=%E6%97%A5%E6%9C%AC',
+      'https://example.com/a/b(c',
+    ]);
   });
 
   it('rejects unsafe or malformed links and unsupported characters', async () => {

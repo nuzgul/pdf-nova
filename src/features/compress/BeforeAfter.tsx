@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import en from '@/i18n/messages/en/workspaces/compress';
 import { useWorkspaceMessages } from '@/i18n/workspace';
-import { openPdf, renderPage } from '@/lib/pdf/render';
+import { closePdf, openPdf, renderPage } from '@/lib/pdf/render';
 
 /**
  * Before/after page comparison (Stitch "Visual Diff Inspector"): the original
@@ -34,6 +34,11 @@ export function BeforeAfter({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  // The compressed result is opened only here: release its pdf.js document when it changes or the view closes.
+  useEffect(() => {
+    if (after) return () => void closePdf(after);
+  }, [after]);
 
   useEffect(() => {
     if (!width) return;

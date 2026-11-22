@@ -45,6 +45,18 @@ describe('redaction search', () => {
     expect(boxes[1].w).toBeCloseTo(18);
   });
 
+  it('measures right-to-left runs from their right edge (logical order, placed at the left edge)', () => {
+    // pdf.js reports "محمد علي" with dir 'rtl' at x 100, 96 pt wide: محمد is drawn at the right, x 148–196.
+    const items: PositionedText[] = [{ ...run('محمد علي', 100, 700), width: 96, dir: 'rtl' }];
+    const page = buildPageText(items);
+    const [first] = matchBoxes(findPhrase(page.text, 'محمد')[0], items, page, mono, 0);
+    expect(first.x).toBeCloseTo(148);
+    expect(first.w).toBeCloseTo(48);
+    const [last] = matchBoxes(findPhrase(page.text, 'علي')[0], items, page, mono, 0);
+    expect(last.x).toBeCloseTo(100);
+    expect(last.w).toBeCloseTo(36);
+  });
+
   it('covers rotated text with an axis-aligned box', () => {
     // Text running upwards (rotated 90°): baseline direction (0,-1), "up" vector (-10, 0).
     const item: PositionedText = { str: 'SECRET', m: [0, -10, -10, 0, 300, 400], width: 36 };

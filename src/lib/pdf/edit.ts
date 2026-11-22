@@ -686,6 +686,20 @@ function substitutions(
   return { lines: out, lookAlike };
 }
 
+/**
+ * A URI action's string: ASCII as the format asks (URL percent-encodes the rest), with the characters a literal
+ * string must escape escaped (a lone ")" would end the string and break the file).
+ */
+function uriString(uri: string): PDFString {
+  let ascii: string;
+  try {
+    ascii = new URL(uri).href;
+  } catch {
+    ascii = encodeURI(uri);
+  }
+  return PDFString.of(ascii.replace(/[\\()]/g, '\\$&'));
+}
+
 /** Apply editor objects to a PDF and return the saved bytes (see exportEdits). */
 export async function applyEdits(
   bytes: Uint8Array,
@@ -1160,7 +1174,7 @@ export async function exportEdits(
           Border: [0, 0, 0],
           F: 4,
           ...(uri
-            ? { A: { Type: 'Action', S: 'URI', URI: PDFString.of(uri) } }
+            ? { A: { Type: 'Action', S: 'URI', URI: uriString(uri) } }
             : {
                 Dest: [
                   pages[(o.target as { page: number }).page - 1].ref,
