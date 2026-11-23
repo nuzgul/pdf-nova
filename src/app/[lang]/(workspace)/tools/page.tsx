@@ -7,6 +7,7 @@ import { AdSlot } from '@/features/ads/AdSlot';
 import { buttonClasses } from '@/components/ui/Button';
 import { DirectoryControls } from '@/features/tools/components/DirectoryControls';
 import { ToolCard } from '@/features/tools/components/ToolCard';
+import { ToolDemoHint } from '@/features/tools/components/ToolDemoHint';
 import { TOOLS, toolTier } from '@/features/tools/registry';
 import type { ToolDefinition } from '@/features/tools/types';
 import { fmt } from '@/i18n/format';
@@ -231,6 +232,7 @@ export default async function ToolsPage() {
                 </Fragment>
               );
             })}
+            <ToolDemoHint targetId="tool-directory" />
             <div id="tool-list-view" data-mode="list" />
             <p
               data-empty-state

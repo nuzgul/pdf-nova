@@ -5,6 +5,7 @@ import { getT } from '@/i18n/server';
 import { cn } from '@/lib/utils/cn';
 import { toolTier } from '../registry';
 import type { ToolDefinition } from '../types';
+import { ToolDemo } from './ToolDemo';
 
 export interface ToolCardProps {
   tool: ToolDefinition;
@@ -16,6 +17,7 @@ export interface ToolCardProps {
 /**
  * Tool tile ("All Tools" directory, related tools): icon and name, the heading link stretched over the tile.
  * The (i) button opens the description in a native popover (no JS, light dismiss, works on touch).
+ * Hovering the tile (or focusing its link) plays a short demo of the tool on a red stage (ToolDemo).
  */
 export async function ToolCard({ tool, available, className }: ToolCardProps) {
   const { m } = await getT();
@@ -24,6 +26,7 @@ export async function ToolCard({ tool, available, className }: ToolCardProps) {
 
   return (
     <article className={cn('group tool-card', className)}>
+      <ToolDemo slug={tool.slug} name={tool.name} />
       <span className="tool-card-badges">
         {pro && (
           <span className="rounded-full bg-primary px-2 py-0.5 text-label-sm font-semibold text-on-primary">

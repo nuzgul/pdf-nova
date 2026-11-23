@@ -1,0 +1,1748 @@
+/* Tool tile demos (ToolDemo.tsx, ToolDemoHint.tsx). The look of the home page's Scan to PDF stage — deep brand
+   red, a dot grid, a tilted input, a glass arrow, a clean white page with its type tag — scaled to the tile with
+   container units, so the same scene fits a 165 px phone tile and a 240 px desktop tile.
+
+   Motion: each element animates FROM a state given by custom properties (--x --y --r --s --o) to where it sits
+   (`.in`), or from where it sits TO one (`.out`, --x2 --y2 --r2 --s2 --o2), after --d / --d2. The keyframe names
+   are only defined while the tile plays, so leaving the tile resets everything and the next hover replays it.
+   Transform and opacity only. Same colours in both themes (like the home stage). */
+
+.td {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  container-type: size;
+  direction: ltr;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background:
+    radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.2px) 0 0 / 14px 14px,
+    radial-gradient(110% 80% at 100% 0%, rgb(214 48 42 / 0.6), transparent 58%),
+    linear-gradient(150deg, #7c0c15 0%, #45121a 46%, #1d181b 100%);
+  transition:
+    opacity 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+/* ---- When a tile plays: pointer on it (mouse only), keyboard focus on its link, or ToolDemoHint ---- */
+:is(.tool-card[data-play], .tool-card:has(.tool-card-link:focus-visible)) .td {
+  --in: td-in;
+  --out: td-out;
+  --lift: td-lift;
+  --wipe: td-wipe;
+  --wpk: td-wp;
+  --blink: td-blink;
+  --type: td-type;
+  --wave: td-wave;
+  --draw: td-draw;
+  --sweep: td-sweep;
+  --scan: td-scan;
+  --reveal: td-reveal;
+  --flip: td-flip;
+  --grow: td-grow;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 180ms ease;
+}
+:is(.tool-card[data-play], .tool-card:has(.tool-card-link:focus-visible)) .tool-card-icon {
+  opacity: 0;
+}
+:is(.tool-card[data-play], .tool-card:has(.tool-card-link:focus-visible)) .tool-card-title {
+  color: transparent;
+}
+:is(.tool-card[data-play], .tool-card:has(.tool-card-link:focus-visible)) .tool-card-info {
+  color: #ffffff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tool-card:hover .td {
+    --in: td-in;
+    --out: td-out;
+    --lift: td-lift;
+    --wipe: td-wipe;
+    --wpk: td-wp;
+    --blink: td-blink;
+    --type: td-type;
+    --wave: td-wave;
+    --draw: td-draw;
+    --sweep: td-sweep;
+    --scan: td-scan;
+    --reveal: td-reveal;
+    --flip: td-flip;
+    --grow: td-grow;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 180ms ease;
+  }
+  .tool-card:hover .tool-card-icon {
+    opacity: 0;
+  }
+  .tool-card:hover .tool-card-title {
+    color: transparent;
+  }
+  .tool-card:hover .tool-card-info {
+    color: #ffffff;
+  }
+  .tool-card:hover .tool-card-info:hover {
+    background-color: rgb(255 255 255 / 0.16);
+    color: #ffffff;
+  }
+}
+/* The tile's badges stay readable on the stage. */
+.tool-card .tool-card-badges > span {
+  position: relative;
+  z-index: 1;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.tool-card[data-play] .tool-card-badges > span:not(.bg-primary),
+.tool-card:has(.tool-card-link:focus-visible) .tool-card-badges > span:not(.bg-primary) {
+  background-color: rgb(255 255 255 / 0.92);
+  color: #45121a;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tool-card:hover .tool-card-badges > span:not(.bg-primary) {
+    background-color: rgb(255 255 255 / 0.92);
+    color: #45121a;
+  }
+}
+.tool-card-icon {
+  transition:
+    opacity 180ms ease,
+    transform 150ms ease;
+}
+
+/* ---- Frame: the scene sits above the caption; the caption repeats the tool's name on the stage ---- */
+.td .sc {
+  position: absolute;
+  inset: 11% 0 25%;
+}
+:root[dir='rtl'] .td .sc {
+  scale: -1 1;
+}
+:root[dir='rtl'] .td :is(.tg, .pn, .chp, .lc, .wm, .pw, .tw) {
+  scale: -1 1;
+}
+.td .cp {
+  position: absolute;
+  inset-inline: 10px;
+  bottom: 8px;
+  display: -webkit-box;
+  overflow: hidden;
+  color: #ffffff;
+  font: 600 0.75rem/1.2 var(--font-display);
+  text-align: center;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Every element starts from no offset; scenes set only what moves. */
+.td .sc * {
+  --x: 0px;
+  --y: 0px;
+  --r: 0deg;
+  --s: 0.9;
+  --o: 0;
+  --d: 0ms;
+  --t: 520ms;
+  --x2: 0px;
+  --y2: 0px;
+  --r2: 0deg;
+  --s2: 1;
+  --o2: 1;
+  --d2: 0ms;
+  --t2: 520ms;
+}
+.td .sc > * {
+  position: absolute;
+}
+/* Slots, in the scene's own coordinates: input, centre, output; and three in a row. */
+.td .sc > :is(.l, .c, .r, .mid, .s1, .s2, .s3) {
+  top: 50%;
+  translate: -50% -50%;
+}
+.td .l {
+  left: 27%;
+}
+.td :is(.c, .mid) {
+  left: 50%;
+}
+.td .r {
+  left: 73%;
+}
+.td .s1 {
+  left: 21%;
+}
+.td .s2 {
+  left: 50%;
+}
+.td .s3 {
+  left: 79%;
+}
+
+/* ---- Motion classes ---- */
+.td .in {
+  animation: var(--in, none) var(--t) var(--ease-emphasized) var(--d) backwards;
+}
+.td .out {
+  animation: var(--out, none) var(--t2) var(--ease-emphasized) var(--d2) forwards;
+}
+.td .in.out {
+  animation:
+    var(--in, none) var(--t) var(--ease-emphasized) var(--d) backwards,
+    var(--out, none) var(--t2) var(--ease-emphasized) var(--d2) forwards;
+}
+/* The output lifts out of the input slot (46 % of the tile to the left), like the home scan card. */
+.td .lift {
+  --d: 440ms;
+  animation: var(--lift, none) 760ms var(--ease-emphasized) var(--d) backwards;
+}
+/* Drawn in from its start edge (highlights, bars, typed lines). */
+.td .wi {
+  --t: 560ms;
+  transform-origin: 0 50%;
+  animation: var(--wipe, none) var(--t) var(--ease-emphasized) var(--d) backwards;
+}
+@keyframes td-in {
+  from {
+    opacity: var(--o);
+    transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s));
+  }
+}
+@keyframes td-out {
+  to {
+    opacity: var(--o2);
+    transform: translate(var(--x2), var(--y2)) rotate(var(--r2)) scale(var(--s2));
+  }
+}
+@keyframes td-lift {
+  from {
+    opacity: 0;
+    transform: translateX(-46cqw) translateY(6%) scale(0.6) rotate(-9deg);
+  }
+}
+@keyframes td-wipe {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- Shapes ---- */
+/* A page: title line and seven text lines (line k is at 34 % + 8 % × k of the page, 3.2 % thick). */
+.td :is(.pg, .dc) {
+  --tc: rgb(27 28 26 / 0.42);
+  --ink: rgb(27 28 26 / 0.17);
+  height: min(60cqh, 34cqw);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--tc) 0 0) 25.93% 17.02% / 46% 6% no-repeat,
+    repeating-linear-gradient(var(--ink) 0 5.714%, transparent 5.714% 14.286%) 50% 77.27% / 72% 56% no-repeat,
+    #ffffff;
+  box-shadow:
+    0 10px 20px rgb(0 0 0 / 0.38),
+    0 1px 3px rgb(0 0 0 / 0.22);
+}
+.td .big {
+  --ph: min(66cqh, 44cqw);
+  height: var(--ph);
+}
+.td .sm {
+  height: min(46cqh, 24cqw);
+  border-radius: 2px;
+}
+/* Title and three lines only (forms, signatures). */
+.td .nl {
+  background:
+    linear-gradient(var(--tc) 0 0) 25.93% 17.02% / 46% 6% no-repeat,
+    repeating-linear-gradient(var(--ink) 0 13.33%, transparent 13.33% 33.33%) 50% 44.74% / 72% 24% no-repeat,
+    #ffffff;
+}
+/* The file-type tag in the page's corner. */
+.td .tg {
+  position: absolute;
+  top: 6%;
+  right: 7%;
+  padding: 1px 3px;
+  border-radius: 2px;
+  background-color: var(--tgc, #c9201d);
+  color: #ffffff;
+  font: 700 clamp(6px, 4.4cqh, 8.5px) / 1.25 var(--font-heading);
+  letter-spacing: 0.04em;
+}
+.td .lift > .tg {
+  --s: 0.3;
+  animation: var(--in, none) 420ms var(--ease-emphasized) var(--dt, 1450ms) backwards;
+}
+/* The scanner's light bar on the output: it slides down and off the page. */
+.td .wp {
+  position: absolute;
+  inset: 0;
+  border-top: 2px solid #ffffff;
+  background: linear-gradient(118deg, rgb(232 208 150 / 0.62), rgb(128 104 66 / 0.56));
+  box-shadow:
+    0 -1px 0 0 #ff6a5c,
+    0 -5px 12px 2px rgb(255 106 92 / 0.6);
+  transform: translateY(140%);
+  animation: var(--wpk, none) 980ms cubic-bezier(0.45, 0, 0.3, 1) var(--dw, 950ms) backwards;
+}
+@keyframes td-wp {
+  from {
+    transform: translateY(0);
+  }
+}
+/* Document kinds. */
+.td .doc {
+  --tc: rgb(43 87 154 / 0.85);
+  --tgc: #2b579a;
+}
+.td .pdfa {
+  --tgc: #0e7c3a;
+}
+.td :is(.txt, .csv) {
+  --tgc: #5b6470;
+  background:
+    repeating-linear-gradient(rgb(27 28 26 / 0.24) 0 4.4%, transparent 4.4% 11%) 33.3% 60% / 64% 70% no-repeat,
+    #ffffff;
+}
+.td .csv {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 22%, #ffffff 22% 27%) 33.3% 60% / 64% 70% no-repeat,
+    repeating-linear-gradient(rgb(27 28 26 / 0.24) 0 4.4%, transparent 4.4% 11%) 33.3% 60% / 64% 70% no-repeat,
+    #ffffff;
+}
+.td .xls {
+  background:
+    linear-gradient(#1d6f42 0 0) 0 0 / 100% 15% no-repeat,
+    repeating-linear-gradient(90deg, rgb(29 111 66 / 0.3) 0 1px, transparent 1px 25%),
+    repeating-linear-gradient(rgb(29 111 66 / 0.3) 0 1px, transparent 1px 12%),
+    #ffffff;
+}
+.td :is(.xls, .ppt) .tg {
+  background-color: #ffffff;
+  color: var(--tgc);
+}
+.td .xls .tg {
+  --tgc: #1d6f42;
+  top: 2.5%;
+}
+.td :is(.ppt, .img, .png, .html) {
+  height: min(42cqh, 24cqw);
+  aspect-ratio: 4 / 3;
+}
+.td .ppt {
+  --tgc: #c43e1c;
+  background:
+    linear-gradient(#c43e1c 0 0) 0 0 / 100% 22% no-repeat,
+    linear-gradient(rgb(196 62 28 / 0.78) 0 0) 22% 78.8% / 9% 34% no-repeat,
+    linear-gradient(rgb(196 62 28 / 0.55) 0 0) 37.4% 72% / 9% 50% no-repeat,
+    linear-gradient(rgb(196 62 28 / 0.4) 0 0) 52.7% 81.1% / 9% 26% no-repeat,
+    repeating-linear-gradient(rgb(27 28 26 / 0.2) 0 18%, transparent 18% 40%) 90% 70% / 26% 34% no-repeat,
+    #ffffff;
+}
+.td .ppt .tg {
+  top: 3%;
+}
+.td :is(.img, .png) {
+  --tgc: #7b3fe4;
+  border: 2px solid #ffffff;
+  background:
+    radial-gradient(circle at 74% 30%, #ffd27a 0 8%, transparent 9%),
+    linear-gradient(to top right, #2f6b4f 49.5%, transparent 50%) 0 100% / 62% 58% no-repeat,
+    linear-gradient(to top left, #3f8a62 49.5%, transparent 50%) 100% 100% / 72% 74% no-repeat,
+    linear-gradient(#8fc0ea, #d9ebf8);
+}
+.td .png {
+  background:
+    radial-gradient(circle at 74% 30%, #ffd27a 0 8%, transparent 9%),
+    linear-gradient(to top right, #2f6b4f 49.5%, transparent 50%) 0 100% / 62% 58% no-repeat,
+    linear-gradient(to top left, #3f8a62 49.5%, transparent 50%) 100% 100% / 72% 74% no-repeat,
+    repeating-conic-gradient(#e4e4e4 0 25%, #ffffff 0 50%) 0 0 / 8px 8px;
+}
+.td .html {
+  --tgc: #0f766e;
+  background:
+    radial-gradient(circle, #ff6a5c 0 1.6px, transparent 2px) 3% 0 / 10% 15% no-repeat,
+    radial-gradient(circle, #f2b84b 0 1.6px, transparent 2px) 10% 0 / 10% 15% no-repeat,
+    radial-gradient(circle, #5fb56d 0 1.6px, transparent 2px) 17% 0 / 10% 15% no-repeat,
+    linear-gradient(#ece5de 0 0) 0 0 / 100% 15% no-repeat,
+    linear-gradient(rgb(15 118 110 / 0.55) 0 0) 50% 34% / 80% 24% no-repeat,
+    repeating-linear-gradient(rgb(27 28 26 / 0.2) 0 18%, transparent 18% 40%) 50% 90% / 80% 30% no-repeat,
+    #ffffff;
+}
+.td .html .tg {
+  top: auto;
+  bottom: 6%;
+}
+
+/* The glass arrow between input and output. */
+.td .ar {
+  --s: 0.4;
+  --d: 260ms;
+  --t: 420ms;
+  top: 50%;
+  left: 50%;
+  width: clamp(18px, 11cqw, 24px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.14);
+}
+.td .ar::before,
+.td .ar::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+.td .ar::before {
+  width: 44%;
+  height: 1.5px;
+  translate: -58% -50%;
+  border-radius: 1px;
+  background-color: #ffffff;
+}
+.td .ar::after {
+  width: 26%;
+  aspect-ratio: 1;
+  translate: -24% -50%;
+  rotate: 45deg;
+  border: solid #ffffff;
+  border-width: 1.5px 1.5px 0 0;
+}
+/* A round white badge with an icon. */
+.td .ib {
+  --s: 0.4;
+  --t: 420ms;
+  display: grid;
+  place-items: center;
+  width: clamp(20px, 13cqw, 26px);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #b3120f;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.35);
+}
+.td .ib svg {
+  width: 64%;
+  height: 64%;
+}
+.td .sc > :is(.tl, .tc, .bb, .ok, .mg, .lk, .br, .mt) {
+  translate: -50% -50%;
+}
+.td .tl {
+  top: 10%;
+  left: 31%;
+}
+.td .tc {
+  top: 8%;
+  left: 50%;
+}
+/* The pointer. */
+.td .cu {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  fill: #ffffff;
+  stroke: #1b1c1a;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+/* Highlight over text line --k (0 = first line). */
+.td .mk {
+  position: absolute;
+  top: calc(34% + 8% * var(--k, 3) - 1.6%);
+  left: 11%;
+  width: var(--w, 62%);
+  height: 6.4%;
+  border-radius: 1px;
+  background-color: rgb(255 138 124 / 0.55);
+}
+/* Page number chip. */
+.td .pn {
+  position: absolute;
+  bottom: 7%;
+  left: 50%;
+  min-width: 1.7em;
+  padding: 1px 3px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background-color: #c9201d;
+  color: #ffffff;
+  font: 700 clamp(6.5px, 5cqh, 9px) / 1.2 var(--font-heading);
+  text-align: center;
+}
+.td .bx {
+  position: absolute;
+  top: 39%;
+  left: 13%;
+  width: 64%;
+  height: 13%;
+  border: 1.5px solid #c9201d;
+  border-radius: 1px;
+  background-color: rgb(201 32 29 / 0.07);
+}
+.td .bx::before,
+.td .bx::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border: 1.2px solid #c9201d;
+  background-color: #ffffff;
+}
+.td .bx::before {
+  top: -3.5px;
+  left: -3.5px;
+}
+.td .bx::after {
+  right: -3.5px;
+  bottom: -3.5px;
+}
+
+/* ---- Edit & markup ---- */
+.td[data-s='pdf-editor'] .pg {
+  --t: 480ms;
+}
+.td[data-s='pdf-editor'] .bx {
+  --x: -7cqw;
+  --y: 6cqh;
+  --o: 1;
+  --s: 1;
+  --d: 520ms;
+  --t: 820ms;
+}
+.td[data-s='pdf-editor'] .bx .cu {
+  right: -10px;
+  bottom: -11px;
+}
+.td[data-s='pdf-editor'] .mk {
+  --k: 4;
+  --w: 56%;
+  --d: 1300ms;
+}
+.td[data-s='pdf-editor'] .tl {
+  --d: 120ms;
+}
+
+.td[data-s='edit-pdf'] .bx {
+  --s: 0.7;
+  --d: 200ms;
+  --t: 420ms;
+  display: flex;
+  align-items: center;
+  height: 17%;
+  padding: 0 6%;
+  background-color: #ffffff;
+}
+.td .tw {
+  display: block;
+  color: #1b1c1a;
+  font: 700 clamp(8px, 7.5cqh, 12px) / 1 var(--font-heading);
+  letter-spacing: 0.02em;
+  animation: var(--type, none) 640ms steps(4, jump-none) 620ms backwards;
+}
+@keyframes td-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+.td .ca {
+  display: block;
+  width: 1.5px;
+  height: 62%;
+  margin-inline-start: 2px;
+  background-color: #c9201d;
+  animation: var(--blink, none) 0.8s steps(1) 1260ms 3;
+}
+@keyframes td-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.td[data-s='annotate-pdf'] .mk {
+  --k: 1;
+  --d: 450ms;
+  background-color: rgb(255 205 80 / 0.75);
+}
+.td .ul {
+  position: absolute;
+  top: calc(34% + 8% * 4 + 4.6%);
+  left: 11%;
+  width: 50%;
+  height: 1.5px;
+  background-color: #c9201d;
+  --d: 900ms;
+}
+.td .bb {
+  top: 16%;
+  left: 68%;
+  --d: 1300ms;
+}
+
+.td[data-s='add-page-numbers'] .pg {
+  --y: 6cqh;
+  --s: 1;
+}
+.td[data-s='add-page-numbers'] .s2 {
+  --d: 90ms;
+}
+.td[data-s='add-page-numbers'] .s3 {
+  --d: 180ms;
+}
+.td[data-s='add-page-numbers'] .pn {
+  --s: 0.3;
+  --t: 420ms;
+  --d: 700ms;
+}
+.td[data-s='add-page-numbers'] .s2 .pn {
+  --d: 850ms;
+}
+.td[data-s='add-page-numbers'] .s3 .pn {
+  --d: 1000ms;
+}
+
+.td .hd,
+.td .ft {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.td .hd {
+  --y: -100%;
+  --o: 1;
+  --s: 1;
+  --d: 480ms;
+  top: 0;
+  height: 12%;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.8) 0 0) 22% 50% / 30% 26% no-repeat,
+    #c9201d;
+}
+.td .ft {
+  --y: 100%;
+  --o: 1;
+  --s: 1;
+  --d: 720ms;
+  bottom: 0;
+  height: 9%;
+  background:
+    linear-gradient(#c9201d 0 0) 84% 50% / 8% 30% no-repeat,
+    linear-gradient(rgb(27 28 26 / 0.3) 0 0) 18% 50% / 36% 20% no-repeat,
+    #f1ebe6;
+}
+.td[data-s='add-header-footer'] .pg {
+  --tc: rgb(27 28 26 / 0.3);
+}
+
+.td .fl {
+  position: absolute;
+  left: 12%;
+  width: 76%;
+  height: 11%;
+  border: 1px solid rgb(27 28 26 / 0.28);
+  border-radius: 2px;
+  background-color: #faf7f4;
+}
+.td .fl > i {
+  position: absolute;
+  top: 32%;
+  left: 7%;
+  width: 56%;
+  height: 36%;
+  border-radius: 1px;
+  background-color: rgb(43 87 154 / 0.72);
+}
+.td .f1 {
+  top: 34%;
+}
+.td .f1 > i {
+  --d: 420ms;
+}
+.td .f2 {
+  top: 53%;
+}
+.td .f2 > i {
+  --d: 760ms;
+  width: 40%;
+}
+.td .cb {
+  position: absolute;
+  top: 73%;
+  left: 12%;
+  display: grid;
+  place-items: center;
+  width: 13%;
+  aspect-ratio: 1;
+  border: 1.5px solid #c9201d;
+  border-radius: 2px;
+  color: #c9201d;
+}
+.td .cb svg {
+  --s: 0.2;
+  --d: 1100ms;
+  --t: 380ms;
+  width: 100%;
+  height: 100%;
+}
+.td[data-s='fill-pdf-form'] .pg {
+  background:
+    linear-gradient(var(--tc) 0 0) 25.93% 17.02% / 46% 6% no-repeat,
+    linear-gradient(rgb(27 28 26 / 0.17) 0 0) 85% 76.8% / 52% 3.2% no-repeat,
+    #ffffff;
+}
+
+/* ---- Organize ---- */
+.td[data-s='merge-pdf'] .pg {
+  --o: 1;
+  --s: 1;
+  --d: 120ms;
+  --t: 760ms;
+}
+.td[data-s='merge-pdf'] .a {
+  --tc: #c9201d;
+  --x: -24cqw;
+  --r: -6deg;
+  left: 46%;
+  rotate: -6deg;
+}
+.td[data-s='merge-pdf'] .b {
+  --x: 24cqw;
+  --r: 6deg;
+  left: 54%;
+  rotate: 4deg;
+}
+.td[data-s='merge-pdf'] .b .tg {
+  --s: 0.3;
+  --t: 420ms;
+  --d: 900ms;
+}
+
+.td[data-s='split-pdf'] .pg {
+  --o: 1;
+  --s: 1;
+  --d: 360ms;
+  --t: 720ms;
+}
+.td[data-s='split-pdf'] .s1 {
+  --x: 29cqw;
+  rotate: -4deg;
+}
+.td[data-s='split-pdf'] .s3 {
+  --x: -29cqw;
+  rotate: 4deg;
+}
+.td[data-s='split-pdf'] .tc {
+  --d: 60ms;
+}
+
+.td[data-s='organize-pdf'] .pg {
+  --o: 1;
+  --s: 1;
+  --d: 450ms;
+  --t: 820ms;
+}
+.td[data-s='organize-pdf'] .s2 {
+  --x: 29cqw;
+}
+.td[data-s='organize-pdf'] .s3 {
+  --x: -29cqw;
+  --s: 1.1;
+  --r: -4deg;
+}
+.td[data-s='organize-pdf'] .s3 .cu {
+  right: 4%;
+  bottom: 18%;
+}
+.td .up {
+  overflow: visible;
+}
+
+.td[data-s='rotate-pdf'] .pg {
+  --r: -90deg;
+  --o: 1;
+  --s: 0.86;
+  --d: 280ms;
+  --t: 900ms;
+}
+.td[data-s='rotate-pdf'] .tl {
+  --d: 40ms;
+}
+
+.td .xb {
+  --d: 260ms;
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  width: 42%;
+  background-color: #c9201d;
+  color: #ffffff;
+  box-shadow: none;
+}
+.td[data-s='delete-pdf-pages'] .s2 {
+  --y2: 22cqh;
+  --o2: 0;
+  --s2: 0.8;
+  --r2: 8deg;
+  --d2: 820ms;
+  --t2: 460ms;
+}
+.td[data-s='delete-pdf-pages'] .s1 {
+  --x2: 14cqw;
+  --d2: 1180ms;
+}
+.td[data-s='delete-pdf-pages'] .s3 {
+  --x2: -14cqw;
+  --d2: 1180ms;
+}
+
+.td .st {
+  --x: -8cqw;
+  rotate: -4deg;
+  overflow: visible;
+  box-shadow:
+    3px -3px 0 #e9e2da,
+    6px -6px 0 #cfc3b6,
+    0 10px 20px rgb(0 0 0 / 0.38);
+}
+
+.td .bk {
+  background: #ffffff;
+  outline: 1.5px dashed #ff8a7c;
+  outline-offset: -4px;
+}
+.td .sw {
+  top: 6%;
+  bottom: 6%;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  box-shadow: 0 0 10px 2px rgb(255 106 92 / 0.75);
+  opacity: 0;
+  animation: var(--sweep, none) 900ms cubic-bezier(0.45, 0, 0.3, 1) 120ms both;
+}
+@keyframes td-sweep {
+  from {
+    opacity: 1;
+    transform: translateX(3cqw);
+  }
+  88% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(97cqw);
+  }
+}
+.td[data-s='remove-blank-pages'] .s2 {
+  --s2: 0.4;
+  --o2: 0;
+  --d2: 1040ms;
+  --t2: 420ms;
+}
+.td[data-s='remove-blank-pages'] .s1 {
+  --x2: 14cqw;
+  --d2: 1320ms;
+}
+.td[data-s='remove-blank-pages'] .s3 {
+  --x2: -14cqw;
+  --d2: 1320ms;
+}
+
+.td[data-s='compress-pdf'] .pg {
+  --s2: 0.72;
+  --d2: 480ms;
+  --t2: 820ms;
+}
+.td .ch {
+  --o: 0;
+  --s: 1;
+  --d: 200ms;
+  top: 50%;
+  width: 9px;
+  aspect-ratio: 1;
+  border: solid #ffffff;
+  border-width: 2px 2px 0 0;
+}
+.td .cl {
+  --x: -6cqw;
+  left: 24%;
+  rotate: 45deg;
+}
+.td .cr {
+  --x: 6cqw;
+  left: 76%;
+  rotate: -135deg;
+}
+.td .chp {
+  --s: 0.3;
+  --d: 1200ms;
+  --t: 420ms;
+  top: 84%;
+  left: 74%;
+  translate: -50% -50%;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #b3120f;
+  font: 700 clamp(7px, 5.4cqh, 10px) / 1.3 var(--font-heading);
+}
+
+.td .cf {
+  --s: 1.4;
+  --o: 0;
+  --d: 300ms;
+  --t: 900ms;
+  position: absolute;
+  inset: 16% 14% 22% 14%;
+  background:
+    linear-gradient(#c9201d 0 0) 0 0 / 24% 2px no-repeat,
+    linear-gradient(#c9201d 0 0) 0 0 / 2px 18% no-repeat,
+    linear-gradient(#c9201d 0 0) 100% 0 / 24% 2px no-repeat,
+    linear-gradient(#c9201d 0 0) 100% 0 / 2px 18% no-repeat,
+    linear-gradient(#c9201d 0 0) 0 100% / 24% 2px no-repeat,
+    linear-gradient(#c9201d 0 0) 0 100% / 2px 18% no-repeat,
+    linear-gradient(#c9201d 0 0) 100% 100% / 24% 2px no-repeat,
+    linear-gradient(#c9201d 0 0) 100% 100% / 2px 18% no-repeat;
+  box-shadow: 0 0 0 200px rgb(29 14 18 / 0.42);
+}
+
+.td .rs {
+  overflow: visible;
+  transform-origin: 0 0;
+  animation: var(--grow, none) 900ms var(--ease-emphasized) 380ms backwards;
+}
+@keyframes td-grow {
+  from {
+    transform: scale(0.74, 0.82);
+  }
+}
+.td .hn {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid #c9201d;
+  background-color: #ffffff;
+}
+.td .hn .cu {
+  top: 2px;
+  left: 2px;
+}
+.td .dm {
+  --s: 0.6;
+  --d: 160ms;
+  top: 50%;
+  left: calc(50% - min(24.75cqh, 16.5cqw) - 9px);
+  width: 1.5px;
+  height: min(66cqh, 44cqw);
+  translate: 0 -50%;
+  background-color: rgb(255 255 255 / 0.7);
+}
+.td .dm::before,
+.td .dm::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  width: 7.5px;
+  height: 1.5px;
+  background-color: inherit;
+}
+.td .dm::before {
+  top: 0;
+}
+.td .dm::after {
+  bottom: 0;
+}
+
+/* ---- AI ---- */
+.td[data-s='ask-pdf'] .l,
+.td[data-s='summarize-pdf'] .l,
+.td[data-s='pdf-study-guide'] .l,
+.td[data-s='read-pdf-aloud'] .l,
+.td[data-s='translate-pdf'] .l {
+  --x: -6cqw;
+  rotate: -4deg;
+}
+.td .bq,
+.td .ba {
+  --s: 0.5;
+  --t: 440ms;
+  border-radius: 8px;
+}
+.td .bq {
+  --d: 300ms;
+  top: 14%;
+  left: 55%;
+  width: 33%;
+  height: 22%;
+  transform-origin: 100% 100%;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-end-end-radius: 2px;
+  background:
+    repeating-linear-gradient(rgb(255 255 255 / 0.85) 0 18%, transparent 18% 42%) 50% 62% / 70% 56% no-repeat,
+    rgb(255 255 255 / 0.14);
+}
+.td .ba {
+  --d: 760ms;
+  top: 44%;
+  left: 50%;
+  width: 44%;
+  height: 42%;
+  transform-origin: 0 100%;
+  border-end-start-radius: 2px;
+  background-color: #ffffff;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.35);
+}
+.td .dt {
+  --o2: 0;
+  --s2: 0.6;
+  --d2: 1450ms;
+  --t2: 200ms;
+  position: absolute;
+  top: 50%;
+  left: 14%;
+  width: 34%;
+  height: 8px;
+  translate: 0 -50%;
+  background: radial-gradient(circle, #c9201d 0 2px, transparent 2.5px) 0 50% / 33.3% 100% repeat-x;
+}
+.td .al {
+  --d: 1520ms;
+  position: absolute;
+  inset: 20% 12%;
+  background:
+    linear-gradient(#c9201d 0 0) 0 0 / 56% 16% no-repeat,
+    repeating-linear-gradient(rgb(27 28 26 / 0.22) 0 14%, transparent 14% 34%) 0 100% / 100% 64% no-repeat;
+}
+.td[data-s='ask-multiple-pdfs'] .pg {
+  height: min(52cqh, 30cqw);
+}
+.td .a2 {
+  --x: -6cqw;
+  --d: 0ms;
+  left: 21%;
+  top: 44%;
+  rotate: -7deg;
+}
+.td .b2 {
+  --x: -6cqw;
+  --d: 120ms;
+  --tc: #c9201d;
+  left: 31%;
+  top: 56%;
+  rotate: 5deg;
+}
+
+.td .tall {
+  aspect-ratio: 5 / 8;
+  --ink: rgb(27 28 26 / 0.2);
+  background:
+    linear-gradient(var(--tc) 0 0) 25.93% 12% / 46% 4% no-repeat,
+    repeating-linear-gradient(var(--ink) 0 4%, transparent 4% 10%) 50% 70% / 72% 76% no-repeat,
+    #ffffff;
+}
+.td .cd {
+  height: min(46cqh, 28cqw);
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #c9201d;
+  box-shadow: 0 10px 20px rgb(0 0 0 / 0.38);
+}
+.td .cd > svg {
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  width: 26%;
+  height: 26%;
+}
+.td .bl {
+  --d: 1250ms;
+  position: absolute;
+  inset: 44% 12% 12%;
+  background:
+    radial-gradient(circle, #c9201d 0 1.8px, transparent 2.2px) 0 0 / 12% 34% repeat-y,
+    repeating-linear-gradient(rgb(27 28 26 / 0.3) 0 13%, transparent 13% 34%) 100% 11% / 82% 100% no-repeat;
+}
+
+.td .lc {
+  position: absolute;
+  bottom: 7%;
+  left: 10%;
+  padding: 1px 3px;
+  border-radius: 2px;
+  background-color: rgb(27 28 26 / 0.12);
+  color: #1b1c1a;
+  font: 700 clamp(6px, 4.4cqh, 8.5px) / 1.25 var(--font-heading);
+  letter-spacing: 0.04em;
+}
+.td .r .lc {
+  --s: 0.3;
+  --d: 1500ms;
+  --t: 420ms;
+  background-color: #c9201d;
+  color: #ffffff;
+}
+.td .mid {
+  --d: 240ms;
+}
+
+.td .fc {
+  height: min(36cqh, 21cqw);
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(rgb(27 28 26 / 0.2) 0 14%, transparent 14% 32%) 50% 70% / 70% 48% no-repeat,
+    #ffffff;
+  box-shadow: 0 8px 16px rgb(0 0 0 / 0.35);
+}
+.td .k1 {
+  --d: 500ms;
+  --s: 0.6;
+  left: 76%;
+  top: 40%;
+  rotate: 9deg;
+}
+.td .k2 {
+  display: grid;
+  place-items: center;
+  left: 71%;
+  top: 60%;
+  rotate: -4deg;
+  background: #ffffff;
+  color: #0e7c3a;
+  animation: var(--flip, none) 700ms var(--ease-emphasized) 820ms backwards;
+}
+.td .k2 svg {
+  width: 44%;
+  height: 44%;
+}
+@keyframes td-flip {
+  from {
+    opacity: 0;
+    transform: perspective(240px) rotateY(-90deg);
+  }
+}
+
+.td[data-s='compare-pdf'] .l {
+  --x: -6cqw;
+  rotate: -3deg;
+}
+.td[data-s='compare-pdf'] .r {
+  --x: 6cqw;
+  rotate: 3deg;
+}
+.td .del {
+  --k: 2;
+  --d: 560ms;
+  background-color: rgb(255 99 88 / 0.5);
+}
+.td .add {
+  --k: 2;
+  --d: 820ms;
+  --w: 70%;
+  background-color: rgb(64 178 112 / 0.55);
+}
+
+/* ---- Convert ---- */
+.td .sc > .l.in:is(.dc, .pg) {
+  --x: -8cqw;
+}
+.td .dc.l {
+  rotate: -5deg;
+}
+.td .ph0 {
+  --d: 120ms;
+  left: 22%;
+  top: 40%;
+  rotate: 7deg;
+}
+.td .pic {
+  position: absolute;
+  top: 32%;
+  left: 13%;
+  width: 74%;
+  height: 30%;
+  border-radius: 1px;
+  background:
+    radial-gradient(circle at 74% 30%, #ffd27a 0 8%, transparent 9%),
+    linear-gradient(to top right, #2f6b4f 49.5%, transparent 50%) 0 100% / 62% 58% no-repeat,
+    linear-gradient(to top left, #3f8a62 49.5%, transparent 50%) 100% 100% / 72% 74% no-repeat,
+    linear-gradient(#8fc0ea, #d9ebf8);
+}
+.td .vf {
+  --s: 0.3;
+  --d: 1650ms;
+  --t: 420ms;
+  position: absolute;
+  bottom: 7%;
+  left: 8%;
+  width: 30%;
+  height: 30%;
+  color: #0e7c3a;
+}
+.td[data-s='extract-pdf-images'] .pg {
+  height: min(60cqh, 34cqw);
+  background:
+    linear-gradient(var(--tc) 0 0) 25.93% 13% / 46% 6% no-repeat,
+    repeating-linear-gradient(var(--ink) 0 5.714%, transparent 5.714% 14.286%) 50% 88% / 72% 30% no-repeat,
+    #ffffff;
+}
+.td .pic.p1,
+.td .pic.p2 {
+  top: 28%;
+  width: 34%;
+  height: 26%;
+}
+.td .pic.p1 {
+  left: 12%;
+}
+.td .pic.p2 {
+  left: 54%;
+}
+.td .fly {
+  --o: 0;
+  --s: 0.4;
+  --t: 720ms;
+  height: min(32cqh, 18cqw);
+}
+.td .fly.l {
+  --x: 27cqw;
+  --d: 560ms;
+  left: 20%;
+  rotate: -6deg;
+}
+.td .fly.r {
+  --x: -27cqw;
+  --d: 700ms;
+  left: 80%;
+  rotate: 5deg;
+}
+
+.td .wv {
+  display: flex;
+  align-items: center;
+  gap: 8%;
+  width: 28cqw;
+  height: 44cqh;
+}
+.td .wv > i {
+  flex: 1;
+  height: 40%;
+  border-radius: 999px;
+  background-color: #ffffff;
+  animation: var(--wave, none) 760ms ease-in-out calc(var(--i, 0) * 110ms + 400ms) infinite alternate;
+}
+.td .wv > i:nth-child(2) {
+  --i: 1;
+  height: 78%;
+}
+.td .wv > i:nth-child(3) {
+  --i: 2;
+  height: 100%;
+}
+.td .wv > i:nth-child(4) {
+  --i: 3;
+  height: 64%;
+}
+.td .wv > i:nth-child(5) {
+  --i: 4;
+  height: 34%;
+}
+@keyframes td-wave {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+
+.td .scn {
+  --tc: rgb(60 45 30 / 0.5);
+  --ink: rgb(60 45 30 / 0.34);
+  background:
+    linear-gradient(var(--tc) 0 0) 25.93% 17.02% / 46% 6% no-repeat,
+    repeating-linear-gradient(var(--ink) 0 5.714%, transparent 5.714% 14.286%) 50% 77.27% / 72% 56% no-repeat,
+    linear-gradient(118deg, #f1e5ca 0%, #dccba9 60%, #c4b190 100%);
+}
+.td .sel {
+  position: absolute;
+  top: 32.4%;
+  left: 11%;
+  width: 78%;
+  height: 56%;
+  background: repeating-linear-gradient(rgb(70 130 240 / 0.42) 0 11.43%, transparent 11.43% 14.286%);
+  animation: var(--reveal, none) 1100ms cubic-bezier(0.45, 0, 0.3, 1) 300ms backwards;
+}
+@keyframes td-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+.td .sb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #ffffff;
+  box-shadow: 0 0 8px 2px rgb(110 170 255 / 0.85);
+  opacity: 0;
+  animation: var(--scan, none) 1100ms cubic-bezier(0.45, 0, 0.3, 1) 300ms both;
+}
+@keyframes td-scan {
+  from {
+    opacity: 1;
+    transform: translateY(calc(var(--ph) * 0.3));
+  }
+  92% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--ph) * 0.9));
+  }
+}
+.td .tr2 {
+  --d: 1450ms;
+  position: absolute;
+  top: 4%;
+  right: 5%;
+  width: clamp(16px, 11cqw, 22px);
+}
+
+.td[data-s='searchable-pdf'] .pg {
+  top: 56%;
+  height: min(60cqh, 38cqw);
+}
+.td .sp {
+  --s: 0.6;
+  --d: 60ms;
+  --t: 420ms;
+  top: 2%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: min(46cqw, 64cqh);
+  height: max(14px, 14cqh);
+  padding: 0 6px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #b3120f;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.35);
+}
+.td .sp > i {
+  --d: 380ms;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background-color: rgb(27 28 26 / 0.3);
+}
+.td[data-s='searchable-pdf'] .mk {
+  --k: 3;
+  --w: 46%;
+  --d: 1250ms;
+  background-color: rgb(255 205 80 / 0.8);
+}
+.td .mg {
+  --x: -24cqw;
+  --y: 16cqh;
+  --o: 0;
+  --s: 1;
+  --d: 480ms;
+  --t: 820ms;
+  top: 66%;
+  left: 60%;
+}
+
+.td .sh {
+  height: min(44cqh, 26cqw);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid #ffffff;
+  border-radius: 5px;
+  background:
+    radial-gradient(120% 90% at 18% 0%, #8f7862, transparent 62%),
+    linear-gradient(140deg, #6a5848 0%, #3a2f29 100%);
+  box-shadow: 0 10px 20px rgb(0 0 0 / 0.42);
+  rotate: -5deg;
+}
+.td .sht {
+  position: absolute;
+  inset: 14% 22% 10% 24%;
+  border-radius: 1px;
+  outline: 1px dashed rgb(255 150 138 / 0.95);
+  outline-offset: 1px;
+  background:
+    repeating-linear-gradient(rgb(60 45 30 / 0.3) 0 10%, transparent 10% 24%) 50% 70% / 70% 60% no-repeat,
+    linear-gradient(118deg, #f1e5ca 0%, #dccba9 60%, #b8a685 100%);
+  transform: perspective(200px) rotateX(24deg) rotateZ(-11deg);
+}
+.td .sht > b {
+  --s: 0.3;
+  --t: 380ms;
+  --d: 260ms;
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 1.2px solid #ffffff;
+  border-radius: 999px;
+  background-color: #e0463d;
+  animation: var(--in, none) var(--t) var(--ease-emphasized) var(--d) backwards;
+}
+.td .sht > b:nth-child(1) {
+  top: -3px;
+  left: -3px;
+}
+.td .sht > b:nth-child(2) {
+  --d: 360ms;
+  top: -3px;
+  right: -3px;
+}
+.td .sht > b:nth-child(3) {
+  --d: 460ms;
+  right: -3px;
+  bottom: -3px;
+}
+.td .sht > b:nth-child(4) {
+  --d: 560ms;
+  bottom: -3px;
+  left: -3px;
+}
+.td[data-s='scan-to-pdf'] .ar {
+  --d: 760ms;
+}
+.td[data-s='scan-to-pdf'] .lift {
+  --d: 860ms;
+  --dw: 1400ms;
+  --dt: 1950ms;
+}
+
+/* ---- Security ---- */
+.td .dim {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(52 22 28 / 0.38);
+}
+.td[data-s='protect-pdf'] .dim {
+  --s: 1;
+  --d: 620ms;
+}
+.td .lk {
+  top: 46%;
+  left: 50%;
+  width: clamp(26px, 17cqw, 34px);
+}
+.td[data-s='protect-pdf'] .lk {
+  --y: -26cqh;
+  --s: 1.1;
+  --d: 240ms;
+  --t: 620ms;
+}
+.td .pw {
+  --s: 0.3;
+  --d: 940ms;
+  --t: 420ms;
+  top: 82%;
+  left: 50%;
+  padding: 0 6px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #1b1c1a;
+  font: 700 clamp(7px, 6cqh, 10px) / 1.4 var(--font-heading);
+  letter-spacing: 1px;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.3);
+}
+.td[data-s='unlock-pdf'] .dim {
+  --o2: 0;
+  --d2: 1000ms;
+  --t2: 400ms;
+}
+.td .cl.lk {
+  --o2: 0;
+  --s2: 0.6;
+  --d2: 520ms;
+  --t2: 300ms;
+}
+.td .op {
+  --s: 0.6;
+  --d: 600ms;
+  --t: 380ms;
+  --y2: -22cqh;
+  --o2: 0;
+  --d2: 1250ms;
+  --t2: 560ms;
+}
+.td .ok {
+  --s: 0.3;
+  --d: 1500ms;
+  top: 46%;
+  left: 50%;
+  background-color: #0e7c3a;
+  color: #ffffff;
+}
+
+.td .rb {
+  position: absolute;
+  top: calc(34% + 8% * var(--k) - 1%);
+  left: 11%;
+  height: 5.2%;
+  border-radius: 1px;
+  background-color: #111111;
+}
+.td .r1 {
+  --k: 1;
+  --d: 480ms;
+  width: 60%;
+}
+.td .r2 {
+  --k: 3;
+  --d: 680ms;
+  width: 46%;
+}
+.td .r3 {
+  --k: 4;
+  --d: 880ms;
+  width: 68%;
+}
+
+.td .mt {
+  --x2: 30cqw;
+  --r2: 24deg;
+  --o2: 0;
+  --t2: 480ms;
+  width: clamp(16px, 10cqw, 20px);
+  left: 70%;
+}
+.td .m1 {
+  --d2: 760ms;
+  top: 22%;
+}
+.td .m2 {
+  --d2: 880ms;
+  top: 48%;
+  left: 74%;
+}
+.td .m3 {
+  --d2: 1000ms;
+  top: 74%;
+}
+.td .br {
+  --x: -32cqw;
+  --o: 0;
+  --s: 1;
+  --d: 240ms;
+  --t: 760ms;
+  top: 48%;
+  left: 62%;
+}
+
+.td .wm {
+  --s: 1.8;
+  --o: 0;
+  --d: 440ms;
+  --t: 520ms;
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  padding: 2px 5px;
+  translate: -50% -50%;
+  rotate: -32deg;
+  border: 1.5px solid rgb(201 32 29 / 0.38);
+  border-radius: 3px;
+  color: rgb(201 32 29 / 0.42);
+  font: 800 clamp(10px, 9cqh, 15px) / 1 var(--font-heading);
+  letter-spacing: 0.08em;
+}
+
+.td .hf1 {
+  --x: -5cqw;
+  --y: -7cqh;
+  --r: -8deg;
+  --o: 1;
+  --s: 1;
+  --d: 380ms;
+  --t: 720ms;
+  clip-path: polygon(0 0, 100% 0, 100% 47%, 64% 53%, 34% 44%, 0 51%);
+}
+.td .hf2 {
+  --x: 5cqw;
+  --y: 7cqh;
+  --r: 7deg;
+  --o: 1;
+  --s: 1;
+  --d: 380ms;
+  --t: 720ms;
+  clip-path: polygon(0 51%, 34% 44%, 64% 53%, 100% 47%, 100% 100%, 0 100%);
+}
+.td[data-s='repair-pdf'] .tl {
+  --d: 40ms;
+}
+.td[data-s='repair-pdf'] .ok {
+  --d: 1200ms;
+  top: 80%;
+  left: 66%;
+}
+
+/* ---- Sign & forms ---- */
+.td[data-s='sign-pdf'] .pg {
+  background:
+    linear-gradient(var(--tc) 0 0) 25.93% 17.02% / 46% 6% no-repeat,
+    repeating-linear-gradient(var(--ink) 0 13.33%, transparent 13.33% 33.33%) 50% 44.74% / 72% 24% no-repeat,
+    #ffffff;
+}
+.td .sg {
+  position: absolute;
+  top: 60%;
+  left: 14%;
+  width: 72%;
+  overflow: visible;
+  fill: none;
+  stroke: #1d3f9a;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  animation: var(--draw, none) 1100ms cubic-bezier(0.45, 0, 0.3, 1) 380ms backwards;
+}
+@keyframes td-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+.td .sl {
+  position: absolute;
+  top: 86%;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background-color: rgb(27 28 26 / 0.35);
+}
+
+.td[data-s='pdf-form-builder'] .pg {
+  background:
+    linear-gradient(var(--tc) 0 0) 25.93% 17.02% / 46% 6% no-repeat,
+    #ffffff;
+}
+.td .fd {
+  top: 34%;
+  left: 50%;
+  width: min(34cqw, 50cqh);
+  height: 10cqh;
+  translate: -50% -50%;
+  border: 1.5px dashed #c9201d;
+  border-radius: 2px;
+  background-color: rgb(255 255 255 / 0.92);
+}
+.td .d1 {
+  --x: -30cqw;
+  --o: 1;
+  --s: 0.9;
+  --d: 320ms;
+  --t: 760ms;
+}
+.td .d1 .cu {
+  right: -9px;
+  bottom: -10px;
+}
+.td .d2 {
+  --x: 30cqw;
+  --o: 1;
+  --s: 0.9;
+  --d: 620ms;
+  --t: 760ms;
+  top: 54%;
+}
+.td .d3 {
+  --y: 18cqh;
+  --d: 920ms;
+  top: 72%;
+  left: calc(50% - min(12cqw, 18cqh));
+  width: 9cqh;
+  height: 9cqh;
+}
+
+/* ---- Create ---- */
+.td .tp {
+  --o: 0;
+  --s: 0.8;
+  --t: 620ms;
+  --tc: rgb(27 28 26 / 0.34);
+  background:
+    linear-gradient(var(--hb) 0 0) 0 0 / 100% 20% no-repeat,
+    repeating-linear-gradient(rgb(27 28 26 / 0.17) 0 5.714%, transparent 5.714% 14.286%) 50% 77.27% / 72% 56%
+      no-repeat,
+    #ffffff;
+}
+.td .t1 {
+  --hb: #c9201d;
+  --x: 29cqw;
+  --d: 80ms;
+  rotate: -8deg;
+}
+.td .t3 {
+  --hb: #d7c3a6;
+  --x: -29cqw;
+  --d: 80ms;
+  rotate: 8deg;
+}
+.td .t2 {
+  --hb: #2b2326;
+  --s2: 1.3;
+  --y2: -2cqh;
+  --d2: 860ms;
+  --t2: 620ms;
+}
+.td .t2 .tg {
+  --s: 0.3;
+  --d: 1420ms;
+  --t: 420ms;
+}
+
+/* ---- First visit: the pointer that shows "hover a tile" (ToolDemoHint) ---- */
+.td-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  opacity: 0;
+  fill: #ffffff;
+  stroke: #1b1c1a;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.35));
+  transition:
+    opacity 260ms ease,
+    transform 900ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* ---- Reduced motion: no movement; the stage still appears, showing each scene's end state ---- */
+@media (prefers-reduced-motion: reduce) {
+  .td,
+  .td * {
+    animation: none !important;
+  }
+  .td .out {
+    opacity: var(--o2);
+    transform: translate(var(--x2), var(--y2)) rotate(var(--r2)) scale(var(--s2));
+  }
+  .td-cursor {
+    display: none;
+  }
+}
