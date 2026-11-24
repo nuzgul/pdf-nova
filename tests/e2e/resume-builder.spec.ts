@@ -170,3 +170,27 @@ test('Quick fix with AI puts the rewritten resume in the builder, lists the chan
   );
   await expect(tool.getByText('AI improved your resume')).toHaveCount(0);
 });
+
+test('text pasted from Word or a PDF (symbol bullets, ligatures, arrows) still previews and downloads', async ({
+  page,
+}) => {
+  await page.goto('/resume-builder');
+  const tool = await openTool(page, 'create');
+  await tool.getByLabel('Full name', { exact: true }).fill('Sam Example');
+  await tool.getByLabel('Summary', { exact: true }).fill(' Oﬃce lead → +20% sales ● “team” player 🚀');
+  await expect(tool.getByText(/Page 1 of 1/)).toBeVisible();
+  const text = await pdfText(await downloaded(page, tool.getByRole('button', { name: 'Download PDF', exact: true })));
+  expect(text).toContain('Office lead -> +20% sales');
+});
+
+test('on the Arabic page a resume previews and downloads (PDF headings stay in English)', async ({ page }) => {
+  await page.goto('/ar/resume-builder');
+  const tool = page.locator('section[aria-label$=" tool"]');
+  await tool.getByRole('button').first().click();
+  await tool.locator('input').first().fill('Sam Example');
+  await expect(tool.getByRole('alert')).toHaveCount(0);
+  const text = await pdfText(
+    await downloaded(page, tool.getByRole('button', { name: /PDF/ }).filter({ hasText: /PDF/ }).last()),
+  );
+  expect(text).toContain('Sam Example');
+});

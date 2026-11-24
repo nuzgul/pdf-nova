@@ -11,10 +11,11 @@ import {
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { withBasePath } from '@/config/base-path';
 import { useI18n } from '@/i18n/client';
+import { errorText } from '@/i18n/errors';
 import { fmt } from '@/i18n/format';
 import createEn from '@/i18n/messages/en/workspaces/create';
 import en from '@/i18n/messages/en/workspaces/resume';
-import { useWorkspaceMessages } from '@/i18n/workspace';
+import { useScopedMessages, useWorkspaceMessages } from '@/i18n/workspace';
 import { UpgradeNotice } from '@/features/cloud/CloudShared';
 import { loadSamples } from '@/features/create/templates';
 import { libraryFont } from '@/features/editor/font-library';
@@ -26,7 +27,7 @@ import { useTask } from '@/features/workspace/useTask';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { downloadBlob, outputName, pdfBlob } from '@/lib/files/download';
 import { openActiveDocument } from '@/lib/files/document-session';
-import { runPdfTask } from '@/lib/pdf/client';
+import { PdfTaskError, runPdfTask } from '@/lib/pdf/client';
 import type { CreateDocumentOptions } from '@/lib/pdf/create';
 import {
   TEMPLATE_DESIGNS,
@@ -85,6 +86,9 @@ export default function ResumeWorkspace({ slug }: WorkspaceProps) {
   const [page, setPage] = useState(1);
   const [refused, setRefused] = useState<{ signedIn: boolean } | null>(null);
   const task = useTask<boolean>();
+  const errors = useScopedMessages('errors');
+  /** Why the live preview could not be made (shown in place of the preview, e.g. a character the font lacks). */
+  const [previewError, setPreviewError] = useState<string | null>(null);
   /** First screen (create or analyse), then the chosen view. */
   const [view, setView] = useState<'start' | 'create' | 'analyse'>('start');
   /** The last quick fix: what changed, and the resume before it (for Undo). */
@@ -106,7 +110,8 @@ export default function ResumeWorkspace({ slug }: WorkspaceProps) {
   const design = designOf(designId) ?? DESIGNS[0];
   const feature = featureOf(design);
   const color = accent ?? design.accent;
-  const fields = toCreateFields(resume, t.pdf, { side: !!design.side });
+  // The design fonts are Latin and pdf-lib does not shape Arabic: Arabic pages keep the English PDF headings.
+  const fields = toCreateFields(resume, locale === 'ar' ? en.pdf : t.pdf, { side: !!design.side });
   const blank = isBlank(resume);
   const key = JSON.stringify([fields, design.id, color, pageSize]);
   const formKey = JSON.stringify([resume, design.id]);
@@ -180,8 +185,10 @@ export default function ResumeWorkspace({ slug }: WorkspaceProps) {
         }
         showPreview({ file, pages: opened.doc.numPages, key });
         setPage((p) => Math.min(p, opened.doc.numPages));
-      } catch {
-        // The preview keeps the last good version and shows the "older than your last change" note.
+        setPreviewError(null);
+      } catch (err) {
+        // The preview keeps the last good version and shows the "older than your last change" note, with the reason.
+        if (run === latest.current && err instanceof PdfTaskError) setPreviewError(errorText(err, errors, locale));
       }
     }, 700);
     return () => clearTimeout(timer);
@@ -538,6 +545,7 @@ export default function ResumeWorkspace({ slug }: WorkspaceProps) {
                 {t.preview.empty}
               </div>
             )}
+            {previewError && !blank && task.state.status !== 'error' && <ErrorNotice message={previewError} />}
             {task.state.status === 'error' && (
               <ErrorNotice message={task.state.message} onDismiss={task.reset} />
             )}
