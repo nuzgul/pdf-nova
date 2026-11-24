@@ -57,6 +57,7 @@ const create: DeepPartial<WorkspaceMessages['create']> = {
       'letter-gratitude': 'رسالة شكر أنيقة للعميل',
       // Classic Finance Resume
       'resume-classic': 'سيرة ذاتية كلاسيكية في المالية',
+      'resume-ats': 'سيرة ذاتية متوافقة مع ATS',
       // Modern Developer Resume
       'resume-modern': 'سيرة ذاتية حديثة لمطوّر',
       // Graduate Two-Column Resume

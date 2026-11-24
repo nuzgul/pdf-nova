@@ -57,6 +57,7 @@ const create: DeepPartial<WorkspaceMessages['create']> = {
       'letter-gratitude': 'Ringraziamento elegante al cliente',
       // Classic Finance Resume
       'resume-classic': 'CV classico finanza',
+      'resume-ats': 'CV compatibile ATS',
       // Modern Developer Resume
       'resume-modern': 'CV moderno sviluppatore',
       // Graduate Two-Column Resume
