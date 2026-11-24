@@ -38,7 +38,12 @@ describe('parseReview', () => {
     const review = parseReview(
       JSON.stringify({
         summary: '',
-        weakPoints: [point({ severity: 'urgent' }), point({ suggestion: '' }), point({ section: 'hobbies' }), ...many],
+        weakPoints: [
+          point({ severity: 'urgent' }),
+          point({ suggestion: '' }),
+          point({ section: 'hobbies' }),
+          ...many,
+        ],
       }),
     );
     expect(review.weakPoints).toHaveLength(12);
@@ -60,14 +65,19 @@ describe('parseImport', () => {
         email: 'jane@example.com',
         links: ['a', 'b', 'c', 'd'],
         skills: ['SQL', '', 5, 'Excel'],
-        experience: [{ title: 'Analyst', org: 'Acme', start: '2020', end: 'Present', bullets: ['Cut costs'], evil: 1 }, { title: '', org: '' }],
+        experience: [
+          { title: 'Analyst', org: 'Acme', start: '2020', end: 'Present', bullets: ['Cut costs'], evil: 1 },
+          { title: '', org: '' },
+        ],
         unknown: true,
       }),
     );
     expect(r.name).toBe('Jane Doe');
     expect(r.links).toHaveLength(3);
     expect(r.skills).toEqual(['SQL', 'Excel']);
-    expect(r.experience).toEqual([{ title: 'Analyst', org: 'Acme', start: '2020', end: 'Present', bullets: ['Cut costs'] }]);
+    expect(r.experience).toEqual([
+      { title: 'Analyst', org: 'Acme', start: '2020', end: 'Present', bullets: ['Cut costs'] },
+    ]);
     expect(r).not.toHaveProperty('unknown');
   });
 
@@ -79,7 +89,10 @@ describe('parseImport', () => {
 
 describe('parseResumeRequest', () => {
   it('accepts review and import and drops the job ad for import', () => {
-    expect(parseResumeRequest({ mode: 'review', text: 'x', jobAd: ' ad ', locale: 'fr' })).toMatchObject({ jobAd: ' ad ', locale: 'fr' });
+    expect(parseResumeRequest({ mode: 'review', text: 'x', jobAd: ' ad ', locale: 'fr' })).toMatchObject({
+      jobAd: ' ad ',
+      locale: 'fr',
+    });
     expect(parseResumeRequest({ mode: 'import', text: 'x', jobAd: 'ad' }).jobAd).toBeUndefined();
   });
 
@@ -95,7 +108,11 @@ describe('parseResumeRequest', () => {
 describe('runResumeTask', () => {
   it('trims the resume for the prompt and retries once on bad JSON', async () => {
     answers.push('oops', JSON.stringify({ summary: 'ok', weakPoints: [point()] }));
-    const result = await runResumeTask({ mode: 'review', text: 'R'.repeat(20_000), jobAd: 'J'.repeat(5_000) });
+    const result = await runResumeTask({
+      mode: 'review',
+      text: 'R'.repeat(20_000),
+      jobAd: 'J'.repeat(5_000),
+    });
     expect(result).toMatchObject({ mode: 'review', review: { weakPoints: [{ issue: 'No result' }] } });
     expect(calls).toHaveLength(2);
     expect(calls[0].user.match(/R/g)).toHaveLength(12_000);
@@ -104,7 +121,9 @@ describe('runResumeTask', () => {
 
   it('gives up after one retry', async () => {
     answers.push('oops', 'still not json');
-    await expect(runResumeTask({ mode: 'import', text: 'Jane' })).rejects.toMatchObject({ code: 'PROVIDER_ERROR' });
+    await expect(runResumeTask({ mode: 'import', text: 'Jane' })).rejects.toMatchObject({
+      code: 'PROVIDER_ERROR',
+    });
     expect(calls).toHaveLength(2);
   });
 });

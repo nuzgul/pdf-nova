@@ -16,7 +16,9 @@ vi.mock('@/services/api/capacity', () => ({
   aiClient: () => undefined,
   withCapacity: async (_pool: string, run: () => Promise<unknown>) => run(),
 }));
-vi.mock('@/services/admin/usage', () => ({ trackUsage: async (_: unknown, run: () => Promise<unknown>) => run() }));
+vi.mock('@/services/admin/usage', () => ({
+  trackUsage: async (_: unknown, run: () => Promise<unknown>) => run(),
+}));
 vi.mock('@/services/admin/enforce', () => ({
   assertToolOpen: async () => {},
   assertAiAllowance: async () => {},
@@ -52,7 +54,13 @@ beforeEach(() => {
   state.answer = JSON.stringify({
     summary: 'Weak bullets.',
     weakPoints: [
-      { section: 'experience', severity: 'high', issue: 'No result', original: 'Worked on reports', suggestion: 'Cut report time by [X%]' },
+      {
+        section: 'experience',
+        severity: 'high',
+        issue: 'No result',
+        original: 'Worked on reports',
+        suggestion: 'Cut report time by [X%]',
+      },
     ],
   });
 });
@@ -86,7 +94,10 @@ describe('POST /api/ai/resume', () => {
     state.plan = 'pro';
     state.answer = JSON.stringify({ name: 'Jane Doe', skills: ['SQL'] });
     const res = await post({ mode: 'import', text: 'Jane Doe SQL' });
-    expect(await res.json()).toMatchObject({ mode: 'import', resume: { name: 'Jane Doe', skills: ['SQL'], experience: [] } });
+    expect(await res.json()).toMatchObject({
+      mode: 'import',
+      resume: { name: 'Jane Doe', skills: ['SQL'], experience: [] },
+    });
   });
 
   it('rejects bad bodies and over-long text', async () => {

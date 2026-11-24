@@ -55,7 +55,8 @@ const strong: Resume = {
       start: '2015',
       end: '2019',
       bullets: [],
-      details: 'Graduated with honours; president of the Investment Club and winner of the 2018 case competition.',
+      details:
+        'Graduated with honours; president of the Investment Club and winner of the 2018 case competition.',
     },
   ],
   skills: ['Financial modelling', 'Forecasting', 'Excel', 'Power BI', 'SQL', 'SAP', 'IFRS', 'Budgeting'],
@@ -87,7 +88,12 @@ describe('scoreResume', () => {
   });
 
   it('warns about two columns side by side, not about a single column', () => {
-    const single = Array.from({ length: 12 }, (_, i) => ({ x: 56, y: 100 + i * 14, page: 1, text: 'A line of resume text here' }));
+    const single = Array.from({ length: 12 }, (_, i) => ({
+      x: 56,
+      y: 100 + i * 14,
+      page: 1,
+      text: 'A line of resume text here',
+    }));
     expect(check(scoreResume(input({ lines: single })), 'columns').status).toBe('pass');
     const two = single.flatMap((l) => [l, { ...l, x: 330 }]);
     expect(check(scoreResume(input({ lines: two })), 'columns').status).toBe('warn');
@@ -106,7 +112,9 @@ describe('scoreResume', () => {
   });
 
   it('lists job-ad keywords the resume lacks', () => {
-    const res = scoreResume(input({ jobAd: 'We need a Kubernetes and SQL expert. Kubernetes experience is a must; SQL too.' }));
+    const res = scoreResume(
+      input({ jobAd: 'We need a Kubernetes and SQL expert. Kubernetes experience is a must; SQL too.' }),
+    );
     expect(res.missing).toContain('kubernetes');
     expect(res.matched).toContain('sql');
     expect(check(res, 'keywords').detail).toMatch(/kubernetes/);
@@ -116,17 +124,28 @@ describe('scoreResume', () => {
     expect(check(scoreResume(input({ text: 'Daniel Price\nHello world' })), 'sections').status).toBe('fail');
     const weak = textOf({
       ...strong,
-      experience: [{ title: 'Analyst', org: 'Acme', start: '2020', end: '2022', bullets: ['Responsible for many things', 'Worked on reports'] }],
+      experience: [
+        {
+          title: 'Analyst',
+          org: 'Acme',
+          start: '2020',
+          end: '2022',
+          bullets: ['Responsible for many things', 'Worked on reports'],
+        },
+      ],
     });
     expect(check(scoreResume(input({ text: weak })), 'bullets').status).not.toBe('pass');
     expect(check(scoreResume(input({ text: 'Jobs\nAnalyst Jan 2019 – 2021' })), 'dates').status).toBe('warn');
-    expect(check(scoreResume(input({ text: 'Analyst 2012 – 2013\nManager 2018 – 2020' })), 'dates').status).toBe('warn');
+    expect(
+      check(scoreResume(input({ text: 'Analyst 2012 – 2013\nManager 2018 – 2020' })), 'dates').status,
+    ).toBe('warn');
     expect(check(scoreResume(input({ text: 'Analyst 2021 – 2018' })), 'dates').status).toBe('fail');
     expect(check(scoreResume(input({ pages: 4 })), 'length').points).toBeLessThan(10);
   });
 
   it('reads French headings and dates', () => {
-    const fr = 'Jeanne Martin\njeanne@example.fr | 06 12 34 56 78 | Lyon, France\nExpérience professionnelle\nChef de projet, Acme janvier 2020 – Présent\n• Dirigé une équipe de 5 personnes\nFormation\nMaster, Université de Lyon 2016 – 2018\nCompétences\nGestion, Excel';
+    const fr =
+      'Jeanne Martin\njeanne@example.fr | 06 12 34 56 78 | Lyon, France\nExpérience professionnelle\nChef de projet, Acme janvier 2020 – Présent\n• Dirigé une équipe de 5 personnes\nFormation\nMaster, Université de Lyon 2016 – 2018\nCompétences\nGestion, Excel';
     const res = scoreResume(input({ text: fr }));
     expect(check(res, 'sections').status).toBe('pass');
     expect(check(res, 'dates').status).not.toBe('fail');

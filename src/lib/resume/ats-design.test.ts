@@ -29,7 +29,12 @@ describe('resume-ats design', () => {
     const bytes = await createDocument(options);
     expect(bytes.length).toBeGreaterThan(1000);
     const resume = fromCreateBody(options.title, options.subtitle, options.body);
-    const result = scoreResume({ text: resumeToText(resume), pages: 1, hasTextLayer: true, jobAd: undefined });
+    const result = scoreResume({
+      text: resumeToText(resume),
+      pages: 1,
+      hasTextLayer: true,
+      jobAd: undefined,
+    });
     expect(result.checks.find((c) => c.id === 'contact')?.status).toBe('pass');
     expect(toCreateFields(resume).title).toBe('Daniel Price');
   });

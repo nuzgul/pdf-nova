@@ -1,7 +1,7 @@
 import { unzipSync, strFromU8 } from 'fflate';
 import type { AtsInput } from './ats-score';
 
-export const MAX_RESUME_BYTES = 10 * 1024 * 1024;
+const MAX_RESUME_BYTES = 10 * 1024 * 1024;
 const WORDS = (s: string) => s.match(/\S+/g)?.length ?? 0;
 
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
@@ -19,7 +19,9 @@ const decode = (s: string) =>
 export function docxToInput(bytes: Uint8Array): AtsInput {
   let files: Record<string, Uint8Array>;
   try {
-    files = unzipSync(bytes, { filter: (f) => f.name === 'word/document.xml' || f.name === 'docProps/app.xml' });
+    files = unzipSync(bytes, {
+      filter: (f) => f.name === 'word/document.xml' || f.name === 'docProps/app.xml',
+    });
   } catch {
     throw new Error('invalid');
   }
@@ -38,7 +40,9 @@ export function docxToInput(bytes: Uint8Array): AtsInput {
     return text && /<w:numPr>/.test(p) ? `• ${text}` : text;
   });
   const text = paragraphs.filter(Boolean).join('\n');
-  const stated = files['docProps/app.xml'] && Number(strFromU8(files['docProps/app.xml']).match(/<Pages>(\d+)<\/Pages>/)?.[1]);
+  const stated =
+    files['docProps/app.xml'] &&
+    Number(strFromU8(files['docProps/app.xml']).match(/<Pages>(\d+)<\/Pages>/)?.[1]);
   return {
     text,
     pages: stated || Math.max(1, Math.ceil(WORDS(text) / 500)),
@@ -77,7 +81,12 @@ async function pdfToInput(file: File): Promise<AtsInput> {
     }
     starts.sort((p, q) => p.y - q.y || p.x - q.x);
     texts.forEach((t, i) =>
-      lines.push({ page: n, text: t.text, x: starts.length === texts.length ? starts[i].x : 0, y: starts[i]?.y ?? i }),
+      lines.push({
+        page: n,
+        text: t.text,
+        x: starts.length === texts.length ? starts[i].x : 0,
+        y: starts[i]?.y ?? i,
+      }),
     );
     page.cleanup();
   }

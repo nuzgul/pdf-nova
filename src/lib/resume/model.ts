@@ -28,7 +28,7 @@ export interface Resume {
 }
 
 export type ResumeHeadings = Record<SectionKey, string>;
-export const EN_HEADINGS: ResumeHeadings = {
+const EN_HEADINGS: ResumeHeadings = {
   summary: 'Summary',
   experience: 'Experience',
   education: 'Education',
@@ -108,10 +108,7 @@ export function toCreateFields(
     : [...main, ...side].join('\n\n');
   return {
     title: oneLine(r.name),
-    subtitle: [r.headline, r.email, r.phone, r.location, ...r.links]
-      .map(oneLine)
-      .filter(Boolean)
-      .join(' | '),
+    subtitle: [r.headline, r.email, r.phone, r.location, ...r.links].map(oneLine).filter(Boolean).join(' | '),
     body,
   };
 }

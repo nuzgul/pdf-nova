@@ -5,13 +5,8 @@
 export type SectionKey = 'summary' | 'experience' | 'education' | 'skills' | 'languages' | 'certifications';
 
 /** Lower case without accents or marks, single spaces: the form headings are compared in. */
-export const fold = (s: string): string =>
-  s
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
+const fold = (s: string): string =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 const ALIASES: Record<SectionKey, string> = {
   summary:
@@ -43,7 +38,9 @@ const ALIASES: Record<SectionKey, string> = {
     'certificados|zertifikate|zertifizierungen|weiterbildung|certificazioni|certificati|الشهادات|شهادات|الدورات',
 };
 const LOOKUP = new Map<string, SectionKey>(
-  (Object.keys(ALIASES) as SectionKey[]).flatMap((key) => ALIASES[key].split('|').map((a) => [a, key] as const)),
+  (Object.keys(ALIASES) as SectionKey[]).flatMap((key) =>
+    ALIASES[key].split('|').map((a) => [a, key] as const),
+  ),
 );
 
 /** The resume section a heading line names ("Work Experience:", "Expérience professionnelle"), or null. */
@@ -91,7 +88,7 @@ const STOP =
 const STOP_WORDS = new Set(STOP.split(' '));
 
 /** Distinct comparable words of a text: lower case, accents removed, stop words and numbers dropped. */
-export function keywordsOf(text: string): string[] {
+function keywordsOf(text: string): string[] {
   const out = new Map<string, number>();
   for (const raw of fold(text).match(/[\p{L}\p{N}][\p{L}\p{N}+#.\-/]*/gu) ?? []) {
     const word = raw.replace(/[.\-/]+$/, '');

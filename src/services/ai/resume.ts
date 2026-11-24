@@ -17,15 +17,17 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 const unreadable = () => new ApiError('PROVIDER_ERROR', 'api.aiUnavailable');
 
 /** Validates a /api/ai/resume request body. Over-long input is rejected, never silently cut. */
-export function parseResumeRequest(body: unknown): Required<Pick<ResumeAiRequest, 'mode' | 'text'>> &
-  Pick<ResumeAiRequest, 'jobAd' | 'locale'> {
+export function parseResumeRequest(
+  body: unknown,
+): Required<Pick<ResumeAiRequest, 'mode' | 'text'>> & Pick<ResumeAiRequest, 'jobAd' | 'locale'> {
   if (!isRecord(body)) throw new ApiError('BAD_REQUEST', 'api.expectedJson');
   const { mode, text, jobAd, locale } = body;
   if (mode !== 'review' && mode !== 'import') throw new ApiError('BAD_REQUEST', 'api.unknownAiTool');
   if (typeof text !== 'string' || !text.trim()) throw new ApiError('BAD_REQUEST', 'api.noText');
   if (text.length > RESUME_AI_LIMITS.textChars) throw new ApiError('PAYLOAD_TOO_LARGE', 'api.aiTooLong');
   if (jobAd !== undefined && typeof jobAd !== 'string') throw new ApiError('BAD_REQUEST', 'api.expectedJson');
-  if (jobAd && jobAd.length > RESUME_AI_LIMITS.jobAdChars) throw new ApiError('PAYLOAD_TOO_LARGE', 'api.aiTooLong');
+  if (jobAd && jobAd.length > RESUME_AI_LIMITS.jobAdChars)
+    throw new ApiError('PAYLOAD_TOO_LARGE', 'api.aiTooLong');
   return {
     mode,
     text,
@@ -171,7 +173,9 @@ export async function runResumeTask(
   for (let attempt = 0; ; attempt++) {
     const content = await runJsonTask({ ...prompt, maxTokens: mode === 'review' ? 3000 : 3500 }, signal);
     try {
-      return mode === 'review' ? { mode, review: parseReview(content) } : { mode, resume: parseImport(content) };
+      return mode === 'review'
+        ? { mode, review: parseReview(content) }
+        : { mode, resume: parseImport(content) };
     } catch (error) {
       if (attempt >= 1 || !(error instanceof ApiError)) throw error;
     }

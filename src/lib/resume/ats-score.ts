@@ -1,7 +1,8 @@
 import { matchKeywords, sectionOf, startsWithActionVerb, type SectionKey } from './keywords';
 import type { Resume } from './model';
 
-export type CheckId = 'readable' | 'columns' | 'contact' | 'sections' | 'bullets' | 'dates' | 'length' | 'keywords';
+export type CheckId =
+  'readable' | 'columns' | 'contact' | 'sections' | 'bullets' | 'dates' | 'length' | 'keywords';
 export interface AtsCheck {
   id: CheckId;
   status: 'pass' | 'warn' | 'fail';
@@ -58,23 +59,47 @@ const check = (
   detail: string,
   status: AtsCheck['status'],
   field?: keyof Resume,
-): AtsCheck => ({ id, status, points: Math.max(0, Math.min(MAX[id], Math.round(points))), max: MAX[id], detail, field });
+): AtsCheck => ({
+  id,
+  status,
+  points: Math.max(0, Math.min(MAX[id], Math.round(points))),
+  max: MAX[id],
+  detail,
+  field,
+});
 const grade = (points: number, max: number): AtsCheck['status'] =>
   points >= max * 0.8 ? 'pass' : points >= max * 0.45 ? 'warn' : 'fail';
 
 function readable({ text, hasTextLayer }: AtsInput): AtsCheck {
   if (!hasTextLayer || words(text) < 20)
-    return check('readable', 0, 'No text layer: the file is a picture, so an ATS reads nothing. Run OCR first.', 'fail');
+    return check(
+      'readable',
+      0,
+      'No text layer: the file is a picture, so an ATS reads nothing. Run OCR first.',
+      'fail',
+    );
   const lines = lineList(text);
   const broken = lines.filter((l) => l.length <= 2).length / lines.length;
   if (/�/.test(text) || broken > 0.4)
-    return check('readable', 11, 'The text is there but jumbled (broken characters or one letter per line).', 'warn');
+    return check(
+      'readable',
+      11,
+      'The text is there but jumbled (broken characters or one letter per line).',
+      'warn',
+    );
   return check('readable', 20, 'The file has real, selectable text.', 'pass');
 }
 
 function columns({ lines, twoColumns, tables }: AtsInput): AtsCheck {
-  if (tables) return check('columns', 4, `The file uses ${tables} table(s) for layout; many ATS read cells out of order.`, 'warn');
-  if (twoColumns) return check('columns', 5, 'This design has two columns; a single column is safest for an ATS.', 'warn');
+  if (tables)
+    return check(
+      'columns',
+      4,
+      `The file uses ${tables} table(s) for layout; many ATS read cells out of order.`,
+      'warn',
+    );
+  if (twoColumns)
+    return check('columns', 5, 'This design has two columns; a single column is safest for an ATS.', 'warn');
   const long = (lines ?? []).filter((l) => l.text.length >= 15);
   if (long.length < 8) return check('columns', 10, 'Single column.', 'pass');
   const left = Math.min(...long.map((l) => l.x));
@@ -82,7 +107,12 @@ function columns({ lines, twoColumns, tables }: AtsInput): AtsCheck {
   const rows = new Set(right.map((l) => `${l.page}:${Math.round(l.y / 6)}`));
   const alongside = long.filter((l) => l.x - left < 60 && rows.has(`${l.page}:${Math.round(l.y / 6)}`));
   if (right.length >= 5 && right.length >= long.length * 0.2 && alongside.length >= 3)
-    return check('columns', 4, 'Text sits in two columns side by side; many ATS read them in the wrong order.', 'warn');
+    return check(
+      'columns',
+      4,
+      'Text sits in two columns side by side; many ATS read them in the wrong order.',
+      'warn',
+    );
   return check('columns', 10, 'Single column.', 'pass');
 }
 
@@ -96,7 +126,14 @@ function contact({ text }: AtsInput): AtsCheck {
   const place = PLACE.test(top) || /\b(address|adresse|direcci[oó]n|indirizzo|location)\b/i.test(top);
   const points = (email ? 4 : 0) + (phone ? 4 : 0) + (place ? 2 : 0);
   const missing = [!email && 'email', !phone && 'phone number', !place && 'location'].filter(Boolean);
-  if (!email) return check('contact', points, `No email address found (also missing: ${missing.slice(1).join(', ') || 'nothing else'}).`, 'fail', 'email');
+  if (!email)
+    return check(
+      'contact',
+      points,
+      `No email address found (also missing: ${missing.slice(1).join(', ') || 'nothing else'}).`,
+      'fail',
+      'email',
+    );
   if (missing.length)
     return check('contact', points, `Missing: ${missing.join(', ')}.`, 'warn', phone ? 'location' : 'phone');
   return check('contact', points, 'Email, phone and location found.', 'pass');
@@ -120,7 +157,8 @@ function sections({ text }: AtsInput): AtsCheck {
   ] as const;
   const points = need.reduce((sum, [k, p]) => sum + (found.has(k) ? p : 0), 0);
   const missing = need.filter(([k]) => !found.has(k)).map(([k]) => k);
-  if (!missing.length) return check('sections', points, 'Experience, Education and Skills headings found.', 'pass');
+  if (!missing.length)
+    return check('sections', points, 'Experience, Education and Skills headings found.', 'pass');
   return check(
     'sections',
     points,
@@ -135,11 +173,20 @@ function bullets({ text }: AtsInput): AtsCheck {
     .filter((l) => BULLET.test(l) && !/^[-–]\s*\d{4}\b/.test(l))
     .map((l) => l.replace(BULLET, ''));
   if (!items.length)
-    return check('bullets', 0, 'No bullet points found. List achievements as short bullets under each job.', 'fail', 'experience');
+    return check(
+      'bullets',
+      0,
+      'No bullet points found. List achievements as short bullets under each job.',
+      'fail',
+      'experience',
+    );
   const verbs = items.filter(startsWithActionVerb).length;
   const numbers = items.filter((b) => /\d/.test(b)).length;
   const short = items.filter((b) => b.length <= 220).length;
-  const score = 0.4 * (verbs / items.length) + 0.4 * Math.min(1, numbers / items.length / 0.5) + 0.2 * (short / items.length);
+  const score =
+    0.4 * (verbs / items.length) +
+    0.4 * Math.min(1, numbers / items.length / 0.5) +
+    0.2 * (short / items.length);
   const points = Math.round(MAX.bullets * score);
   const status = grade(points, MAX.bullets);
   return check(
@@ -155,12 +202,14 @@ const MONTHS =
   'jan(?:uary|uar|vier)?|feb(?:ruary|ruar)?|f[eé]v(?:rier)?|mar(?:ch|zo|s|z)?|apr(?:il)?|avr(?:il)?|abr(?:il)?|may|mai|mayo|' +
   'maggio|jun(?:e|i)?|juin|giu(?:gno)?|jul(?:y|i)?|juil(?:let)?|lug(?:lio)?|aug(?:ust)?|ao[uû]t?|ago(?:sto)?|sep(?:t|tember)?|' +
   'set(?:tembre)?|oct(?:ober)?|okt(?:ober)?|ott(?:obre)?|nov(?:ember|embre)?|dec(?:ember)?|d[eé]c(?:embre)?|dez(?:ember)?|dic(?:iembre)?|dicembre';
-const PRESENT = '(?:present|current|now|pr[eé]sent|actuel|actualidad|actualmente|presente|heute|aktuell|oggi|attuale|حتى الآن|الآن)';
+const PRESENT =
+  '(?:present|current|now|pr[eé]sent|actuel|actualidad|actualmente|presente|heute|aktuell|oggi|attuale|حتى الآن|الآن)';
 const DATE = `(?:(?:${MONTHS})\\.?\\s+\\d{4}|\\d{1,2}[/.]\\d{4}|\\d{4}-\\d{2}|(?:19|20)\\d{2})`;
 const RANGE = new RegExp(`(${DATE})\\s*(?:[-–—]|to|à|a|bis|al)\\s*(${DATE}|${PRESENT})`, 'giu');
 
 type Style = 'name' | 'numeric' | 'year';
-const styleOf = (d: string): Style => (/^\d{4}$/.test(d) ? 'year' : /^[\d/.-]+$/.test(d) ? 'numeric' : 'name');
+const styleOf = (d: string): Style =>
+  /^\d{4}$/.test(d) ? 'year' : /^[\d/.-]+$/.test(d) ? 'numeric' : 'name';
 function monthIndex(d: string, end: boolean): number {
   const year = Number(d.match(/(?:19|20)\d{2}/)?.[0]);
   const num = d.match(/^(\d{1,2})[/.]/)?.[1] ?? d.match(/^\d{4}-(\d{2})$/)?.[1];
@@ -169,7 +218,26 @@ function monthIndex(d: string, end: boolean): number {
   if (num) month = Number(num);
   else if (name) {
     const order = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-    const alt: Record<string, number> = { fev: 2, fév: 2, avr: 4, mai: 5, mayo: 5, juin: 6, juil: 7, ago: 8, set: 9, okt: 10, ott: 10, dez: 12, dic: 12, déc: 12, dec: 12, giu: 6, lug: 7, abr: 4 };
+    const alt: Record<string, number> = {
+      fev: 2,
+      fév: 2,
+      avr: 4,
+      mai: 5,
+      mayo: 5,
+      juin: 6,
+      juil: 7,
+      ago: 8,
+      set: 9,
+      okt: 10,
+      ott: 10,
+      dez: 12,
+      dic: 12,
+      déc: 12,
+      dec: 12,
+      giu: 6,
+      lug: 7,
+      abr: 4,
+    };
     const i = order.findIndex((m) => name.startsWith(m));
     month = alt[name.slice(0, 3)] ?? (i >= 0 ? i + 1 : month);
   }
@@ -188,16 +256,36 @@ function dates({ text }: AtsInput): AtsCheck {
     };
   });
   if (!ranges.length)
-    return check('dates', 0, 'No date ranges found (e.g. “2021 – Present”) next to your jobs and studies.', 'fail', 'experience');
+    return check(
+      'dates',
+      0,
+      'No date ranges found (e.g. “2021 – Present”) next to your jobs and studies.',
+      'fail',
+      'experience',
+    );
   const backwards = ranges.find((r) => r.end < r.start);
-  if (backwards) return check('dates', 3, `A range ends before it starts: “${backwards.raw}”.`, 'fail', 'experience');
+  if (backwards)
+    return check('dates', 3, `A range ends before it starts: “${backwards.raw}”.`, 'fail', 'experience');
   const styles = new Set(ranges.flatMap((r) => r.styles));
   if (styles.size > 1)
-    return check('dates', 6, 'Dates use mixed formats (e.g. years and month names). Pick one format.', 'warn', 'experience');
+    return check(
+      'dates',
+      6,
+      'Dates use mixed formats (e.g. years and month names). Pick one format.',
+      'warn',
+      'experience',
+    );
   const sorted = [...ranges].sort((a, b) => a.start - b.start);
   for (let i = 1; i < sorted.length; i++) {
     const gap = sorted[i].start - Math.max(...sorted.slice(0, i).map((r) => r.end));
-    if (gap > 12) return check('dates', 6, `A gap of about ${gap} months between jobs. Say what you did.`, 'warn', 'experience');
+    if (gap > 12)
+      return check(
+        'dates',
+        6,
+        `A gap of about ${gap} months between jobs. Say what you did.`,
+        'warn',
+        'experience',
+      );
   }
   return check('dates', 10, `${ranges.length} date ranges in one consistent format, no long gaps.`, 'pass');
 }
@@ -224,7 +312,11 @@ function length(input: AtsInput): AtsCheck {
   const points = pagePoints + wordPoints + summaryPoints;
   const notes = [
     `${pages} page${pages === 1 ? '' : 's'}, ${n} words`,
-    summary === null ? 'no summary' : summary > 80 ? `summary is ${summary} words (keep it under 80)` : 'summary present',
+    summary === null
+      ? 'no summary'
+      : summary > 80
+        ? `summary is ${summary} words (keep it under 80)`
+        : 'summary present',
   ];
   return check('length', points, `${notes.join('; ')}.`, grade(points, MAX.length), 'summary');
 }
@@ -239,7 +331,17 @@ function keywords(input: AtsInput): { check: AtsCheck; matched: string[]; missin
     const detail = total
       ? `${matched.length} of ${total} keywords from the job ad found${missing.length ? `. Missing: ${missing.slice(0, 6).join(', ')}` : ''}.`
       : 'The job ad has no usable keywords.';
-    return { check: check('keywords', points, detail, ratio >= 0.7 ? 'pass' : ratio >= 0.4 ? 'warn' : 'fail', 'skills'), matched, missing };
+    return {
+      check: check(
+        'keywords',
+        points,
+        detail,
+        ratio >= 0.7 ? 'pass' : ratio >= 0.4 ? 'warn' : 'fail',
+        'skills',
+      ),
+      matched,
+      missing,
+    };
   }
   const lines = lineList(input.text);
   const at = lines.findIndex((l) => sectionOf(l) === 'skills');
@@ -253,14 +355,32 @@ function keywords(input: AtsInput): { check: AtsCheck; matched: string[]; missin
     ? 'No skills list found. Add one, and paste a job ad to check keyword match.'
     : `${skills} skills listed. Paste a job ad to check keyword match.`;
   const points = skills >= 5 ? 10 : skills > 0 ? 6 : 0;
-  return { check: check('keywords', points, detail, skills >= 5 ? 'pass' : skills > 0 ? 'warn' : 'fail', 'skills'), matched: [], missing: [] };
+  return {
+    check: check('keywords', points, detail, skills >= 5 ? 'pass' : skills > 0 ? 'warn' : 'fail', 'skills'),
+    matched: [],
+    missing: [],
+  };
 }
 
 /** Rule-based ATS check of a resume's text (0–100) with eight weighted checks. Pure; nothing leaves the browser. */
 export function scoreResume(input: AtsInput): AtsResult {
   const kw = keywords(input);
-  const checks = [readable(input), columns(input), contact(input), sections(input), bullets(input), dates(input), length(input), kw.check];
+  const checks = [
+    readable(input),
+    columns(input),
+    contact(input),
+    sections(input),
+    bullets(input),
+    dates(input),
+    length(input),
+    kw.check,
+  ];
   const total = checks.reduce((sum, c) => sum + c.points, 0);
   // A picture-only file cannot score well whatever else the empty text happens to satisfy.
-  return { score: input.hasTextLayer ? total : Math.min(total, 30), checks, matched: kw.matched, missing: kw.missing };
+  return {
+    score: input.hasTextLayer ? total : Math.min(total, 30),
+    checks,
+    matched: kw.matched,
+    missing: kw.missing,
+  };
 }
