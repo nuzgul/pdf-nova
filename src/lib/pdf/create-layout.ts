@@ -109,19 +109,58 @@ export interface TextStyle {
 export const lineHeight = (st: TextStyle) => st.size * (st.lh ?? 1.45);
 
 const charsets = new WeakMap<PDFFont, Set<number>>();
-/** Every character must be in the font: standard fonts would throw, embedded ones would draw empty boxes. */
-function checkChars(text: string, font: PDFFont) {
+const BULLET = ['•', '·', '-'];
+/**
+ * Stand-ins, best first, for characters a design font often lacks. Text pasted from Word, read from a PDF or written
+ * by the AI review brings these in (Word's Symbol-font bullets are private-use characters).
+ */
+const STAND_INS: Record<string, string[]> = {
+  '\uF0B7': BULLET, '\uF0A7': BULLET, '\uF076': BULLET, '\uF0D8': BULLET, '\uF0FC': ['✓', '•', '-'],
+  '●': BULLET, '○': BULLET, '◦': BULLET, '▪': BULLET, '▫': BULLET, '■': BULLET, '□': BULLET, '◆': BULLET,
+  '◇': BULLET, '►': BULLET, '▸': BULLET, '▶': BULLET, '➢': BULLET, '➤': BULLET, '❖': BULLET, '⁃': BULLET,
+  '‣': BULLET, '∙': BULLET, '★': ['*'], '☆': ['*'], '✓': ['•', '-'], '✔': ['✓', '•', '-'], '✗': ['x'], '✘': ['x'],
+  '‘': ["'"], '’': ["'"], '‚': [','], '‛': ["'"], '′': ["'"], '“': ['"'], '”': ['"'], '„': ['"'], '″': ['"'],
+  '«': ['"'], '»': ['"'], '‹': ["'"], '›': ["'"],
+  '‐': ['-'], '‑': ['-'], '‒': ['–', '-'], '–': ['-'], '—': ['–', '-'], '―': ['—', '–', '-'], '−': ['-'],
+  '…': ['...'], '→': ['->'], '⇒': ['=>'], '➔': ['->'], '←': ['<-'], '↔': ['<->'], '≥': ['>='], '≤': ['<='],
+  '≠': ['!='], '×': ['x'], '÷': ['/'], '™': ['TM'], '©': ['(c)'], '®': ['(R)'], '€': ['EUR'], '£': ['GBP'],
+  '¥': ['JPY'], '₹': ['INR'], '₺': ['TRY'], '₽': ['RUB'], '₩': ['KRW'], '°': [' deg'],
+};
+/** Spaces of every width. */
+const SPACE = /[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/u;
+/** Characters that draw nothing or cannot be drawn by a text font: zero-width, joiners, soft hyphen, emoji. */
+const INVISIBLE = /[\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u2064\uFEFF\uFE00-\uFE0F]|\p{Extended_Pictographic}|\p{Co}/u;
+/**
+ * The text with only characters the font can draw: a character it lacks is replaced by a stand-in it has (bullets,
+ * quotes, dashes, arrows, ligatures split by NFKC), an invisible one is dropped. What still cannot be drawn is
+ * reported by name, because standard fonts would throw and embedded ones would draw empty boxes.
+ */
+export function fitChars(text: string, has: (char: string) => boolean): string {
+  let out = '';
+  const missing = new Set<string>();
+  const ok = (s: string) => [...s].every(has);
+  for (const char of text) {
+    if (char === '\n' || (has(char) && !INVISIBLE.test(char))) out += char;
+    else if (SPACE.test(char)) out += has(' ') ? ' ' : '';
+    else {
+      const nfkc = char.normalize('NFKC');
+      const pick = [...(STAND_INS[char] ?? []), ...(nfkc !== char ? [nfkc] : [])].find(ok);
+      if (pick !== undefined) out += pick;
+      else if (!INVISIBLE.test(char)) missing.add(char);
+    }
+  }
+  if (missing.size)
+    throw new PdfOpError('UNSUPPORTED', 'pdf.createFontChars', { chars: [...missing].slice(0, 8).join(' ') });
+  return out;
+}
+function fontHas(font: PDFFont) {
   let set = charsets.get(font);
   if (!set) charsets.set(font, (set = new Set(font.getCharacterSet())));
-  for (const char of text)
-    if (char !== '\n' && !set.has(char.codePointAt(0)!))
-      throw new PdfOpError('UNSUPPORTED', 'pdf.createFontChars');
+  const chars = set;
+  return (char: string) => chars.has(char.codePointAt(0)!);
 }
-const shown = (text: string, st: TextStyle) => {
-  const s = (st.upper ? text.toUpperCase() : text).replace(/\t/g, '    ').replace(/\r/g, '');
-  checkChars(s, st.font);
-  return s;
-};
+const shown = (text: string, st: TextStyle) =>
+  fitChars((st.upper ? text.toUpperCase() : text).replace(/\t/g, '    ').replace(/\r/g, ''), fontHas(st.font));
 const advances = new WeakMap<PDFFont, Map<string, number>>();
 /**
  * Width as the sum of cached character advances: pdf-lib measures embedded fonts by running a full text layout

@@ -35,7 +35,7 @@ const errors = {
     createTooLong: 'Keep the document under 200,000 characters.',
     createTooManyPages: 'This template is limited to 300 pages.',
     createFontChars:
-      'The selected font cannot display every character. Choose a compatible font in Font Library.',
+      'The font of this design cannot show these characters: {chars}. Remove or replace them and try again. In Create PDF you can also pick a Font Library font that has them.',
     createImage: 'Use a PNG or JPG picture of at most 5 MB.',
     invoiceItems: 'Use a three-letter currency code and no more than 200 invoice items.',
     invoiceNumbers: 'Invoice quantities and prices must be valid non-negative numbers.',

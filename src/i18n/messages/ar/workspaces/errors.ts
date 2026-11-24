@@ -46,8 +46,9 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     createTooLong: 'اجعل المستند أقل من 200,000 حرف.',
     // This template is limited to 300 pages.
     createTooManyPages: 'هذا القالب محدود بـ 300 صفحة.',
-    // The selected font cannot display every character. Choose a compatible font in Font Library.
-    createFontChars: 'الخط المحدد لا يستطيع عرض كل الأحرف. اختر خطًا متوافقًا من مكتبة الخطوط.',
+    // The font of this design cannot show these characters: {chars}. Remove or replace them and try again. In Create PDF you can also pick a Font Library font that has them.
+    createFontChars:
+      'لا يستطيع خط هذا التصميم عرض هذه الأحرف: {chars}. احذفها أو استبدلها ثم أعد المحاولة. في أداة إنشاء PDF يمكنك أيضًا اختيار خط من مكتبة الخطوط يحتوي عليها.',
     // Use a PNG or JPG picture of at most 5 MB.
     createImage: 'استخدم صورة PNG أو JPG بحجم 5 ميغابايت على الأكثر.',
     // Use a three-letter currency code and no more than 200 invoice items.

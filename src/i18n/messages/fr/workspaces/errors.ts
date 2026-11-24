@@ -49,9 +49,9 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     createTooLong: 'Le document doit compter moins de 200 000 caractères.',
     // This template is limited to 300 pages.
     createTooManyPages: 'Ce modèle est limité à 300 pages.',
-    // The selected font cannot display every character. Choose a compatible font in Font Library.
+    // The font of this design cannot show these characters: {chars}. Remove or replace them and try again. In Create PDF you can also pick a Font Library font that has them.
     createFontChars:
-      'La police choisie ne peut pas afficher tous les caractères. Choisissez une police compatible dans la bibliothèque de polices.',
+      'La police de ce modèle ne peut pas afficher ces caractères : {chars}. Supprimez-les ou remplacez-les, puis réessayez. Dans Créer un PDF, vous pouvez aussi choisir une police de la bibliothèque qui les contient.',
     // Use a PNG or JPG picture of at most 5 MB.
     createImage: 'Utilisez une image PNG ou JPG de 5 Mo au maximum.',
     // Use a three-letter currency code and no more than 200 invoice items.

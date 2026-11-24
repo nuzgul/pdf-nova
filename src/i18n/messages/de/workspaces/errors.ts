@@ -51,9 +51,9 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     createTooLong: 'Das Dokument darf höchstens 200.000 Zeichen lang sein.',
     // This template is limited to 300 pages.
     createTooManyPages: 'Diese Vorlage ist auf 300 Seiten begrenzt.',
-    // The selected font cannot display every character. Choose a compatible font in Font Library.
+    // The font of this design cannot show these characters: {chars}. Remove or replace them and try again. In Create PDF you can also pick a Font Library font that has them.
     createFontChars:
-      'Die gewählte Schrift kann nicht alle Zeichen darstellen. Wählen Sie in der Schriftbibliothek eine kompatible Schrift.',
+      'Die Schrift dieses Designs kann diese Zeichen nicht darstellen: {chars}. Entfernen oder ersetzen Sie sie und versuchen Sie es erneut. In „PDF erstellen“ können Sie auch eine Schrift aus der Schriftbibliothek wählen, die sie enthält.',
     // Use a PNG or JPG picture of at most 5 MB.
     createImage: 'Verwenden Sie ein PNG- oder JPG-Bild mit höchstens 5 MB.',
     // Use a three-letter currency code and no more than 200 invoice items.
