@@ -1,5 +1,20 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-24 (4): Create engine font stand-ins + Arabic resume fix — LIVE (`a780c7a`, tag `deploy-20261124-152129`), rollback image `pdf-nova-app:before-font-stand-ins-20261124-152129`
+
+Owner (screenshot, Resume Builder): no preview and "The selected font cannot display every character. Choose a
+compatible font in Font Library." on Download. Causes: (1) the Create engine (`lib/pdf/create-layout.ts`) refused the
+whole PDF for ANY character the design font lacks — text pasted from Word (Symbol-font private-use bullets), read
+from a PDF (ﬁ/ﬃ ligatures), invisible spaces, emoji, arrows; (2) on `/ar/resume-builder` the PDF section headings
+were the Arabic `resume.pdf` words, which the Latin design fonts cannot draw, so every build failed; (3) the preview
+hid its error. Fix: `fitChars` (stand-ins best first: Word bullets → • · -, quotes/dashes flattened, arrows → ->,
+NFKC splits ligatures, invisible chars and emoji dropped; what is left is named in the message via `{chars}`, 6
+languages); Arabic page uses English PDF headings (like the invoice labels); the resume preview shows the reason.
+Applies to every Create-engine design (Create PDF, Resume, Invoice). Tests: `src/lib/pdf/create-chars.test.ts`,
+e2e resume-builder (+2: Word/PDF text, Arabic page). Live: both cases preview and download, no error.
+**Still a limit:** text in scripts the design fonts lack (Arabic, CJK names typed in the form) is refused, now
+with the exact characters named; Create PDF's Font Library can draw more scripts, the Resume Builder has no font picker.
+
 ## ▶ 2026-11-24 (3): Resume Builder start screen + Quick fix with AI — LIVE (`0229653`, tag `deploy-20261124-131629`), rollback image `pdf-nova-app:before-resume-start-quickfix-20261124-131629`
 
 Owner: "for resume, when open tool, will get 2 choices, create or edit & analyse, and in analyse resume also add

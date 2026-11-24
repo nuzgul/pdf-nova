@@ -2806,3 +2806,5 @@ under the scanner's (Maker replaces Redact in Popular); privacy & performance se
 **2026-11-24 (2):** "separate resume and invoice as 2 separate tools, make them really pro" (ATS form, rate an uploaded resume, AI weak points + fixes; invoice VAT/TVA, currency from the visitor's country, canvas signature saved to the account, stamp image; ATS + AI resume Pro). Built /resume-builder and /invoice-generator on branch `claude/resume-invoice-pro`. Owner: "Deploy" → live `56d1888` (tag `deploy-20261124-121346`). State: top of docs/HANDOFF.md.
 
 **2026-11-24 (3):** "for resume, when open tool, will get 2 choices, create or edit & analyse, and in analyse resume also add quick fix with AI". Start screen + Quick fix with AI; owner answered "Yes, deploy" → live `0229653` (tag `deploy-20261124-131629`). State: top of docs/HANDOFF.md.
+
+**2026-11-24 (4):** screenshot of the Resume Builder error "The selected font cannot display every character". Fixed (stand-in characters, Arabic page headings, preview shows the reason); owner "Yes, deploy" → live `a780c7a` (tag `deploy-20261124-152129`).
