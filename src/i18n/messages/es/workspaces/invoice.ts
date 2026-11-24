@@ -1,2 +1,125 @@
-// English until translated (Resume Builder / Invoice Generator round, 2026-11-24).
-export { default } from '../../en/workspaces/invoice';
+import type { DeepPartial } from '@/i18n/format';
+import type { WorkspaceMessages } from '../../en/workspaces';
+
+const invoice: DeepPartial<WorkspaceMessages['invoice']> = {
+  title: 'Generador de facturas',
+  designs: {
+    title: 'Diseños de factura',
+    note: '{count} diseños: 5 gratis y 7 Pro. Tu factura se crea en tu navegador.',
+  },
+  country: {
+    setFor: 'Configurado para {country}',
+    change: 'cambiar',
+    label: 'País',
+    unknown: 'Elige tu país para preconfigurar la moneda y el impuesto.',
+  },
+  seller: {
+    title: 'Tu empresa',
+    name: 'Nombre de la empresa',
+    address: 'Dirección',
+    email: 'Correo electrónico',
+    phone: 'Teléfono',
+    taxId: 'Identificación fiscal (NIF, número de IVA…)',
+    remembered: 'Los datos de tu empresa se recuerdan solo en este navegador.',
+  },
+  client: {
+    title: 'Facturar a',
+    name: 'Nombre del cliente',
+    address: 'Dirección del cliente',
+    taxId: 'Identificación fiscal del cliente',
+  },
+  details: {
+    title: 'Datos de la factura',
+    number: 'Número de factura',
+    issueDate: 'Fecha de emisión',
+    dueDate: 'Fecha de vencimiento',
+    currency: 'Moneda',
+  },
+  items: {
+    title: 'Conceptos',
+    item: 'Concepto {n}',
+    description: 'Descripción',
+    quantity: 'Cantidad',
+    price: 'Precio unitario',
+    rate: 'Tipo de {tax}',
+    custom: 'Personalizado…',
+    customRate: 'Tipo personalizado (%)',
+    add: 'Añadir concepto',
+    remove: 'Eliminar concepto {n}',
+  },
+  extras: {
+    title: 'Descuento, envío y notas',
+    discount: 'Descuento (%)',
+    shipping: 'Envío',
+    notes: 'Notas',
+    payment: 'Datos de pago (banco, condiciones)',
+    exempt: 'Exento de IVA / inversión del sujeto pasivo',
+    exemptText: 'IVA no aplicable: operación exenta o con inversión del sujeto pasivo. El cliente liquida el impuesto.',
+  },
+  totals: {
+    title: 'Totales',
+    subtotal: 'Subtotal',
+    discount: 'Descuento ({rate} %)',
+    shipping: 'Envío',
+    taxRow: '{tax} {rate} %',
+    total: 'Total',
+  },
+  signature: {
+    title: 'Firma',
+    add: 'Dibujar o añadir una firma',
+    change: 'Cambiar firma',
+    remove: 'Quitar firma',
+    dialogTitle: 'Firma tu factura',
+    alt: 'Tu firma',
+    fromAccount: 'Cargada desde tu cuenta.',
+    saveToAccount: 'Guardar en mi cuenta',
+    saving: 'Guardando…',
+    saved: 'Guardada en tu cuenta. Se carga en cualquier dispositivo donde inicies sesión.',
+    deleteSaved: 'Eliminar firma guardada',
+    deleted: 'Firma guardada eliminada.',
+    notSaved: 'No guardada en tu cuenta. Tu firma se queda en esta factura.',
+    tooLarge: 'Esta firma es demasiado grande para guardarla (máximo 200 KB).',
+    proNote:
+      'Guardar tu firma en tu cuenta forma parte del plan {plan}. Aun así puedes firmar esta factura.',
+    proRequired: 'Guardar una firma en tu cuenta forma parte del plan {plan}.',
+  },
+  stamp: {
+    title: 'Sello',
+    choose: 'Añadir un sello',
+    change: 'Cambiar sello',
+    remove: 'Quitar sello',
+    alt: 'Tu sello',
+    size: 'Tamaño del sello',
+    hint: 'PNG o JPG, máximo 2 MB. Un PNG conserva su fondo transparente.',
+    invalid: 'Elige una imagen PNG o JPG de 2 MB o menos.',
+    proNote: 'El sello forma parte del plan {plan}: vista previa gratis, descarga con {plan}.',
+    proRequired: 'Un sello en la factura forma parte del plan {plan}. Quítalo o mejora tu plan para descargar.',
+  },
+  appearance: {
+    title: 'Página y estilo',
+    pageSize: 'Tamaño de página',
+    sizeA4: 'A4',
+    sizeLetter: 'US Letter',
+    accent: 'Color de acento',
+    logo: 'Logotipo',
+    logoChoose: 'Añadir un logotipo',
+    logoChange: 'Cambiar logotipo',
+    logoRemove: 'Quitar logotipo',
+    logoHint: 'PNG o JPG, máximo 5 MB.',
+    logoInvalid: 'Elige una imagen PNG o JPG de 5 MB o menos.',
+  },
+  pro: {
+    designNote: 'Diseño Pro: vista previa gratis; descargarlo forma parte del plan {plan}.',
+    designRequired:
+      'Este diseño forma parte del plan {plan}. Puedes seguir viéndolo en vista previa o elegir un diseño gratis.',
+  },
+  actions: {
+    preview: 'Actualizar vista previa',
+    download: 'Descargar factura',
+    newInvoice: 'Nueva factura',
+    nextNumber: 'El número de factura pasa a {number} tras la descarga.',
+    fileName: 'factura',
+  },
+};
+
+export default invoice;

@@ -1,2 +1,125 @@
-// English until translated (Resume Builder / Invoice Generator round, 2026-11-24).
-export { default } from '../../en/workspaces/invoice';
+import type { DeepPartial } from '@/i18n/format';
+import type { WorkspaceMessages } from '../../en/workspaces';
+
+const invoice: DeepPartial<WorkspaceMessages['invoice']> = {
+  title: 'منشئ الفواتير',
+  designs: {
+    title: 'تصاميم الفواتير',
+    note: '{count} تصميمًا: 5 مجانية و7 Pro. تُنشأ فاتورتك في متصفحك.',
+  },
+  country: {
+    setFor: 'مضبوط لـ {country}',
+    change: 'تغيير',
+    label: 'الدولة',
+    unknown: 'اختر دولتك لضبط العملة والضريبة مسبقًا.',
+  },
+  seller: {
+    title: 'نشاطك التجاري',
+    name: 'اسم النشاط التجاري',
+    address: 'العنوان',
+    email: 'البريد الإلكتروني',
+    phone: 'الهاتف',
+    taxId: 'الرقم الضريبي (رقم ضريبة القيمة المضافة…)',
+    remembered: 'تُحفظ بيانات نشاطك التجاري في هذا المتصفح فقط.',
+  },
+  client: {
+    title: 'الفاتورة إلى',
+    name: 'اسم العميل',
+    address: 'عنوان العميل',
+    taxId: 'الرقم الضريبي للعميل',
+  },
+  details: {
+    title: 'تفاصيل الفاتورة',
+    number: 'رقم الفاتورة',
+    issueDate: 'تاريخ الإصدار',
+    dueDate: 'تاريخ الاستحقاق',
+    currency: 'العملة',
+  },
+  items: {
+    title: 'البنود',
+    item: 'البند {n}',
+    description: 'الوصف',
+    quantity: 'الكمية',
+    price: 'سعر الوحدة',
+    rate: 'نسبة {tax}',
+    custom: 'مخصصة…',
+    customRate: 'نسبة مخصصة (%)',
+    add: 'إضافة بند',
+    remove: 'إزالة البند {n}',
+  },
+  extras: {
+    title: 'الخصم والشحن والملاحظات',
+    discount: 'الخصم (%)',
+    shipping: 'الشحن',
+    notes: 'ملاحظات',
+    payment: 'تفاصيل الدفع (البنك، الشروط)',
+    exempt: 'معفى من ضريبة القيمة المضافة / الاحتساب العكسي',
+    exemptText: 'ضريبة القيمة المضافة غير مطبقة: معفى من الضريبة أو احتساب عكسي. يتولى العميل احتساب الضريبة.',
+  },
+  totals: {
+    title: 'الإجماليات',
+    subtotal: 'المجموع الفرعي',
+    discount: 'الخصم ({rate}%)',
+    shipping: 'الشحن',
+    taxRow: '{tax} {rate}%',
+    total: 'الإجمالي',
+  },
+  signature: {
+    title: 'التوقيع',
+    add: 'ارسم توقيعًا أو أضفه',
+    change: 'تغيير التوقيع',
+    remove: 'إزالة التوقيع',
+    dialogTitle: 'وقّع فاتورتك',
+    alt: 'توقيعك',
+    fromAccount: 'تم تحميله من حسابك.',
+    saveToAccount: 'حفظ في حسابي',
+    saving: 'جارٍ الحفظ…',
+    saved: 'تم الحفظ في حسابك. يُحمَّل على أي جهاز تسجّل الدخول منه.',
+    deleteSaved: 'حذف التوقيع المحفوظ',
+    deleted: 'تم حذف التوقيع المحفوظ.',
+    notSaved: 'غير محفوظ في حسابك. يبقى توقيعك على هذه الفاتورة.',
+    tooLarge: 'هذا التوقيع كبير جدًا للحفظ (200 كيلوبايت كحد أقصى).',
+    proNote:
+      'حفظ توقيعك في حسابك ضمن خطة {plan}. لا يزال بإمكانك توقيع هذه الفاتورة.',
+    proRequired: 'حفظ توقيع في حسابك ضمن خطة {plan}.',
+  },
+  stamp: {
+    title: 'ختم',
+    choose: 'إضافة ختم',
+    change: 'تغيير الختم',
+    remove: 'إزالة الختم',
+    alt: 'ختمك',
+    size: 'حجم الختم',
+    hint: 'PNG أو JPG، 2 ميغابايت كحد أقصى. يحتفظ PNG بخلفيته الشفافة.',
+    invalid: 'اختر صورة PNG أو JPG بحجم 2 ميغابايت أو أقل.',
+    proNote: 'الختم ضمن خطة {plan}: معاينة مجانية، والتنزيل مع {plan}.',
+    proRequired: 'إضافة ختم إلى الفاتورة ضمن خطة {plan}. أزِله أو قم بالترقية للتنزيل.',
+  },
+  appearance: {
+    title: 'الصفحة والنمط',
+    pageSize: 'حجم الصفحة',
+    sizeA4: 'A4',
+    sizeLetter: 'US Letter',
+    accent: 'لون التمييز',
+    logo: 'الشعار',
+    logoChoose: 'إضافة شعار',
+    logoChange: 'تغيير الشعار',
+    logoRemove: 'إزالة الشعار',
+    logoHint: 'PNG أو JPG، 5 ميغابايت كحد أقصى.',
+    logoInvalid: 'اختر صورة PNG أو JPG بحجم 5 ميغابايت أو أقل.',
+  },
+  pro: {
+    designNote: 'تصميم Pro: معاينة مجانية؛ والتنزيل ضمن خطة {plan}.',
+    designRequired:
+      'هذا التصميم ضمن خطة {plan}. يمكنك متابعة معاينته أو اختيار تصميم مجاني.',
+  },
+  actions: {
+    preview: 'تحديث المعاينة',
+    download: 'تنزيل الفاتورة',
+    newInvoice: 'فاتورة جديدة',
+    nextNumber: 'ينتقل رقم الفاتورة إلى {number} بعد التنزيل.',
+    fileName: 'invoice',
+  },
+};
+
+export default invoice;
