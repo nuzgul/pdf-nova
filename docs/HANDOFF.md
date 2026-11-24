@@ -1,5 +1,19 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-24: Brand SEO — Organization `sameAs` — LIVE (`c5c2d81`, tag `deploy-20261124-110448`), rollback image `pdf-nova-app:before-seo-brand-sameas-20261124-110448`
+
+Owner: "when i search google for pdf nova … my website doesnt even appear … haroon-labs.com page about pdf nova
+come in page 2 or 3". Diagnosis (2026-11-24): no technical blocker (robots allow, home `index, follow`, self-canonical,
+600 sitemap URLs, ~218 pages indexed). Google page 1 for "pdf nova" = novaPDF (Windows printer) + two OTHER Android
+apps named "PDF Nova" on Play + Nova PDF Viewer; our domain is ~6 weeks old with few links.
+- `src/config/site.ts` `sameAs` (hanoon-labs case study, YouTube @hanoonlabsapps, Facebook page 1485836464606100,
+  TikTok @hanoonlabs) → Organization JSON-LD. Not added: AlternativeTo (listing still 404), Product Hunt (not
+  verifiable, Cloudflare 403), Play Store (our Android app is still in testing). Add them when public.
+- hanoon-labs.com (`1a0687a`, backup site-20261124-120622): "Open PDF NOVA at pdf-nova.com" on /work/pdf-nova and a new
+  "PDF NOVA on the web: pdf-nova.com" link on /work/pdf-nova-app (5 languages).
+**Owner to do:** put https://pdf-nova.com in every social bio; Play Console "Website" field when the app is public;
+Search Console → Performance → query "pdf nova" for the real position. Expect months, not days, for the brand query.
+
 ## ▶ 2026-11-24: Tool-tile demos, Create PDF templates, Resume/Invoice/Report Maker, home cards — LIVE (`d21de6b`, tag `deploy-20261124-055833`), rollback image `pdf-nova-app:before-tool-demos-templates-20261124-055833`
 
 **Deployed 2026-11-24 ~06:10 UTC** after the owner reviewed locally and said "Deploy" (branch
