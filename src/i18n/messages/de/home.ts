@@ -108,11 +108,12 @@ const home: DeepPartial<Messages['home']> = {
     scanDetail: 'Zuschnitt und Perspektive werden automatisch korrigiert',
     scanCta: 'Dokument scannen',
     makeEyebrow: 'Vorlagen im Browser',
-    makeTitle: 'Lebensläufe, Rechnungen und Berichte in Minuten',
+    makeTitle: 'Lebensläufe und Rechnungen, die professionell aussehen',
     makeBody:
-      'Wählen Sie eines von 36 Designs, ersetzen Sie den Beispieltext durch Ihren eigenen und laden Sie ein druckfertiges PDF herunter: Tabellen, Summen, Fotos und Deckblätter inklusive.',
-    makeDetail: '15 kostenlose Designs, 21 Pro',
-    makeCta: 'Dokument erstellen',
+      'Erstellen Sie einen Lebenslauf mit ATS-Score und KI-Verbesserungen oder eine Rechnung mit berechneter MwSt., Ihrer Unterschrift und Ihrem Stempel. Laden Sie ein druckfertiges PDF herunter.',
+    makeDetail: 'ATS-Score, KI-Prüfung und Stempel in Pro',
+    makeCta: 'Lebenslauf erstellen',
+    makeInvoiceCta: 'Rechnung erstellen',
     // Explore
     // Explore all {count} tools in the directory
     allTools: 'Alle {count} Werkzeuge im Verzeichnis entdecken',

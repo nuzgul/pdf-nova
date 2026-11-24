@@ -576,6 +576,9 @@
   line-height: 1.6;
 }
 .nh-flagship-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: auto;
   padding-top: 20px;
 }
@@ -592,6 +595,11 @@
   transition:
     transform 180ms var(--ease-emphasized),
     box-shadow 200ms ease;
+}
+.nova-home .nh-flagship .nh-button.nh-button-alt {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: inherit;
 }
 .nh-flagship .nh-button svg {
   transition: transform 220ms var(--ease-emphasized);

@@ -16,8 +16,9 @@ import './home.css';
 import './catalog.css';
 import { AdSlot } from '@/features/ads/AdSlot';
 
-/** The Resume, Invoice & Report Maker: a card in the Edit group and, in the Popular view, its own card under the scanner's. */
+/** The Resume Builder: a card in the Edit group and, in the Popular view, a card under the scanner's shared with the Invoice Generator. */
 const MAKER = 'resume-builder';
+const INVOICE = 'invoice-generator';
 const featured = new Set([
   'edit-pdf',
   MAKER,
@@ -467,6 +468,15 @@ export async function ArchitecturalHome() {
                                 className="nh-button nh-card-link"
                               >
                                 {h.catalog.makeCta}
+                                <Arrow />
+                              </Link>
+                              <Link
+                                href={`/${INVOICE}`}
+                                prefetch="intent"
+                                aria-label={`${h.catalog.makeInvoiceCta} – ${tools.require(INVOICE).name}`}
+                                className="nh-button nh-card-link nh-button-alt"
+                              >
+                                {h.catalog.makeInvoiceCta}
                                 <Arrow />
                               </Link>
                             </div>

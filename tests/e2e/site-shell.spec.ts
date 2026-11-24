@@ -201,7 +201,7 @@ test('home: a second, mirrored flagship card for Scan to PDF, and the plans with
   }
   const maker = page.locator('.nh-flagship-make');
   await expect(
-    maker.getByRole('link', { name: 'Make a document – Resume Builder', exact: true }),
+    maker.getByRole('link', { name: 'Build a resume – Resume Builder', exact: true }),
   ).toHaveAttribute('href', '/resume-builder');
   await maker.scrollIntoViewIfNeeded();
   await expect(maker).toHaveAttribute('data-play', '');

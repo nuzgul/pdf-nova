@@ -106,11 +106,12 @@ const home: DeepPartial<Messages['home']> = {
     scanDetail: 'Recorte y perspectiva corregidos automáticamente',
     scanCta: 'Escanear un documento',
     makeEyebrow: 'Plantillas en tu navegador',
-    makeTitle: 'CV, facturas e informes listos en minutos',
+    makeTitle: 'CV y facturas con aspecto profesional',
     makeBody:
-      'Elige uno de los 36 diseños, sustituye el texto de ejemplo por el tuyo y descarga un PDF listo para imprimir: tablas, totales, fotos y portadas incluidos.',
-    makeDetail: '15 diseños gratuitos, 21 Pro',
-    makeCta: 'Crear un documento',
+      'Crea un CV con puntuación ATS y mejoras con IA, o una factura con el IVA calculado, tu firma y tu sello. Descarga un PDF listo para imprimir.',
+    makeDetail: 'Puntuación ATS, revisión con IA y sellos en Pro',
+    makeCta: 'Crear un CV',
+    makeInvoiceCta: 'Crear una factura',
     // Explore
     // Explore all {count} tools in the directory
     allTools: 'Explore las {count} herramientas del directorio',

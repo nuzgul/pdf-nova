@@ -54,11 +54,12 @@ const home: DeepPartial<Messages['home']> = {
     scanDetail: 'Recadrage et perspective corrigés automatiquement',
     scanCta: 'Numériser un document',
     makeEyebrow: 'Modèles dans le navigateur',
-    makeTitle: 'CV, factures et rapports prêts en quelques minutes',
+    makeTitle: 'CV et factures au rendu professionnel',
     makeBody:
-      'Choisissez parmi 36 modèles, remplacez le texte d’exemple par le vôtre et téléchargez un PDF prêt à imprimer : tableaux, totaux, photos et pages de couverture inclus.',
-    makeDetail: '15 modèles gratuits, 21 Pro',
-    makeCta: 'Créer un document',
+      'Créez un CV avec un score ATS et des corrections par IA, ou une facture avec la TVA calculée, votre signature et votre tampon. Téléchargez un PDF prêt à imprimer.',
+    makeDetail: 'Score ATS, revue IA et tampons en Pro',
+    makeCta: 'Créer un CV',
+    makeInvoiceCta: 'Créer une facture',
     allTools: 'Découvrir les {count} outils de l’annuaire',
   },
   security: {
