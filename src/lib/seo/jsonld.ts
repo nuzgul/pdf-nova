@@ -24,6 +24,7 @@ export function organizationJsonLd(): JsonLdObject {
     url: siteConfig.url,
     logo: { '@type': 'ImageObject', url: absoluteUrl('/icon-512.png'), width: 512, height: 512 },
     email: siteConfig.contactEmail,
+    sameAs: siteConfig.sameAs,
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
