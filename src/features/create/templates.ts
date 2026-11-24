@@ -6,7 +6,12 @@ export interface TemplateSample {
   title: string;
   subtitle: string;
   body: string;
-  invoice?: Required<Omit<CreateDocumentOptions['invoice'], 'items'>> &
+  invoice?: Required<
+    Pick<
+      CreateDocumentOptions['invoice'],
+      'number' | 'currency' | 'issueDate' | 'dueDate' | 'taxRate' | 'discount' | 'billTo' | 'notes'
+    >
+  > &
     Pick<CreateDocumentOptions['invoice'], 'items'>;
 }
 /** Sample content of every template id of create-designs.ts. */

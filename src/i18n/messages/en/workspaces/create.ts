@@ -51,6 +51,7 @@ const create = {
       'resume-bold': 'Bold Project Manager Resume',
       'resume-teacher': 'Teacher Resume',
       'resume-architect': 'Minimal Architect Resume',
+      'resume-ats': 'ATS-Safe Resume',
       'report-business': 'Business Report',
       'report-status': 'Project Status Report',
       'report-minutes': 'Meeting Minutes',
@@ -212,6 +213,10 @@ const create = {
     notes: 'Notes',
     acceptance: 'Accepted by (name and signature)',
     date: 'Date',
+    vat: 'VAT',
+    shipping: 'Shipping',
+    taxId: 'Tax ID',
+    payment: 'Payment details',
     page: 'Page {n} of {count}',
   },
 

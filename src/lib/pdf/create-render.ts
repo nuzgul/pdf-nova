@@ -25,6 +25,7 @@ import {
   type Scheme,
   type TextStyle,
 } from './create-layout';
+import { computeTotals } from '@/lib/invoice/totals';
 import type { CreateDocumentOptions, CreatePdfLabels } from './create';
 
 interface Input {
@@ -33,6 +34,9 @@ interface Input {
   labels: CreatePdfLabels;
   fonts: Fonts;
   image?: PDFImage;
+  /** Invoice signature and stamp, already embedded. */
+  signature?: PDFImage;
+  stamp?: PDFImage;
   size: [number, number];
 }
 type X = ReturnType<typeof context>;
@@ -120,6 +124,8 @@ function context(doc: PDFDocument, input: Input) {
     parts,
     initials,
     image: input.image,
+    signature: input.signature,
+    stamp: input.stamp,
     labels: input.labels,
   };
 }
@@ -674,22 +680,42 @@ function money(locale: string | undefined) {
   const clean = (s: string) => s.split(NNBSP).join(NBSP).split(MINUS).join('-');
   return { amount: (n: number) => clean(nf.format(n)), qty: (n: number) => clean(qf.format(n)) };
 }
-const cents = (n: number) => Math.round(n * 100) / 100;
+const toCents = (n: number) => Math.round(n * 100);
 
 function renderInvoice(x: X) {
   const { c, s, d, f, labels: lb, o, S, W, M } = x;
   const inv = o.invoice;
   const fmt = money(o.locale);
-  const rows = inv.items.map((it) => {
-    const amount = cents(it.quantity * it.price);
-    return { it, amount };
+  const lines = inv.items.map((it) => ({
+    description: it.description,
+    quantity: it.quantity,
+    price: toCents(it.price),
+    taxRate: it.taxRate ?? inv.taxRate ?? 0,
+  }));
+  const own = inv.items.some((it) => it.taxRate !== undefined);
+  // Shipping is taxed at the rate of the line with the largest amount.
+  const largest = lines.reduce<(typeof lines)[number] | undefined>(
+    (a, l) => (!a || l.quantity * l.price > a.quantity * a.price ? l : a),
+    undefined,
+  );
+  const t = computeTotals(lines, {
+    discountPct: inv.discount ?? 0,
+    shipping: toCents(inv.shipping ?? 0),
+    shippingRate: largest?.taxRate ?? inv.taxRate ?? 0,
   });
-  const subtotal = cents(rows.reduce((a, r) => a + r.amount, 0));
-  const discountRate = inv.discount ?? 0,
-    taxRate = inv.taxRate ?? 0;
-  const discount = cents((subtotal * discountRate) / 100);
-  const tax = cents(((subtotal - discount) * taxRate) / 100);
-  const total = cents(subtotal - discount + tax);
+  const discountRate = inv.discount ?? 0;
+  const total = t.total / 100;
+  const taxLabel = (rate: number) =>
+    inv.taxName ? `${inv.taxName} (${fmt.qty(rate)}%)` : fillLabel(lb.tax, { rate: fmt.qty(rate) });
+  const sellerParts = [
+    ...(inv.seller?.address?.split('\n') ?? []),
+    inv.seller?.email,
+    inv.seller?.phone,
+    inv.seller?.taxId ? `${lb.taxId} ${inv.seller.taxId}` : undefined,
+  ]
+    .map((p) => p?.trim())
+    .filter((p): p is string => !!p);
+  const parts = [...x.parts, ...sellerParts];
   const cur = inv.currency;
   const docLabel = d.quote ? lb.quote : lb.invoice;
   const meta: [string, string][] = (
@@ -741,7 +767,7 @@ function renderInvoice(x: X) {
   });
   const ident = (nameCol: Color, detailCol: Color, size = 17): Item[] => [
     { text: x.title, st: { font: f.display, size, color: nameCol, lh: 1.2 } },
-    ...x.parts.map((p, i) => ({
+    ...parts.map((p, i) => ({
       text: p,
       st: { font: f.body, size: S * 0.86, color: detailCol, lh: 1.5 },
       gap: i ? 0 : 4,
@@ -824,7 +850,7 @@ function renderInvoice(x: X) {
                 ? { font: f.heading, size: 15, color: s.ink, upper: true, track: 3, lh: 1.3 }
                 : { font: f.display, size: 22, color: s.ink, lh: 1.2 },
           },
-          { text: x.parts.join(SEP), st: { font: f.body, size: S * 0.86, color: s.muted, lh: 1.5 }, gap: 4 },
+          { text: parts.join(SEP), st: { font: f.body, size: S * 0.86, color: s.muted, lh: 1.5 }, gap: 4 },
         ];
         y = drawStack(x, items, M, y, fullW, 'center') + 12;
         if (d.header === 'mono') ornament(x, M, fullW, y);
@@ -873,6 +899,7 @@ function renderInvoice(x: X) {
     main.para(lb.billTo, labelSt());
     main.y += 2;
     const [first, ...rest] = inv.billTo.trim().split('\n');
+    if (inv.clientTaxId?.trim()) rest.push(`${lb.taxId} ${inv.clientTaxId.trim()}`);
     main.para(first, { font: f.bold, size: S * 1.05, color: s.ink });
     if (rest.length) main.para(rest.join('\n'), { font: f.body, size: S * 0.95, color: s.muted });
     main.y += 18;
@@ -880,12 +907,15 @@ function renderInvoice(x: X) {
   // Items
   main.table(
     [
-      [lb.description, lb.quantity, lb.unitPrice, lb.amount],
-      ...rows.map(({ it, amount }) => [
+      own
+        ? [lb.description, lb.quantity, lb.unitPrice, `${inv.taxName ?? lb.vat} %`, lb.amount]
+        : [lb.description, lb.quantity, lb.unitPrice, lb.amount],
+      ...inv.items.map((it, i) => [
         it.description,
         fmt.qty(it.quantity),
         fmt.amount(it.price),
-        fmt.amount(amount),
+        ...(own ? [`${fmt.qty(lines[i].taxRate)}%`] : []),
+        fmt.amount(t.lines[i].net / 100),
       ]),
     ],
     0,
@@ -895,13 +925,17 @@ function renderInvoice(x: X) {
   const tx = main.x + main.w - tw;
   const ls: TextStyle = { font: f.body, size: S * 0.95, color: s.muted, lh: 1.7 };
   const vs: TextStyle = { ...ls, color: s.ink };
-  const lines: [string, string][] = [[lb.subtotal, fmt.amount(subtotal)]];
+  const rowsOut: [string, string][] = [[lb.subtotal, fmt.amount(t.subtotal / 100)]];
   if (discountRate > 0)
-    lines.push([fillLabel(lb.discount, { rate: fmt.qty(discountRate) }), `-${fmt.amount(discount)}`]);
-  if (taxRate > 0) lines.push([fillLabel(lb.tax, { rate: fmt.qty(taxRate) }), fmt.amount(tax)]);
+    rowsOut.push([
+      fillLabel(lb.discount, { rate: fmt.qty(discountRate) }),
+      `-${fmt.amount(t.discount / 100)}`,
+    ]);
+  if (t.shipping > 0) rowsOut.push([lb.shipping, fmt.amount(t.shipping / 100)]);
+  for (const tx of t.taxes) rowsOut.push([taxLabel(tx.rate), fmt.amount(tx.tax / 100)]);
   const totalText = `${fmt.amount(total)} ${cur}`;
-  main.need(lines.length * lineHeight(ls) + 64);
-  for (const [label, value] of lines) {
+  main.need(rowsOut.length * lineHeight(ls) + 64);
+  for (const [label, value] of rowsOut) {
     c.text(main.pi, label, tx, main.y, ls);
     c.text(main.pi, value, tx, main.y, vs, 'end', tw);
     main.y += lineHeight(ls);
@@ -948,12 +982,42 @@ function renderInvoice(x: X) {
     main.y += h;
   }
   main.y += 22;
+  if (inv.exemptNote?.trim()) {
+    main.need(lineHeight(main.body) * 2);
+    main.para(inv.exemptNote.trim(), { font: f.bold, size: S * 0.9, color: s.muted });
+    main.y += 10;
+  }
   // Notes
   if (inv.notes?.trim()) {
     main.need(lineHeight(main.body) * 3);
     main.para(lb.notes, labelSt());
     main.y += 3;
     main.render(parseBody(inv.notes).main);
+  }
+  if (inv.payment?.trim()) {
+    main.y += 8;
+    main.need(lineHeight(main.body) * 3);
+    main.para(lb.payment, labelSt());
+    main.y += 3;
+    main.render(parseBody(inv.payment).main);
+  }
+  // Signature and stamp, bottom-right: the stamp first, the signature over its right 30 %.
+  if (x.signature || x.stamp) {
+    const sigW = 150;
+    const sigH = x.signature ? Math.min(60, sigW * (x.signature.height / x.signature.width)) : 0;
+    const stW = x.stamp ? Math.max(30, Math.min(160, inv.stamp?.size ?? 90)) : 0;
+    const blockW = (x.signature ? sigW : 0) + stW * (x.signature ? 0.7 : 1);
+    const h = Math.max(sigH + 8, stW) + 6;
+    main.need(h + 24);
+    main.y += 18;
+    const left = main.x + main.w - blockW;
+    if (x.stamp) c.logo(main.pi, x.stamp, left, main.y, stW, stW, 'center');
+    if (x.signature) {
+      const sx = left + (x.stamp ? stW * 0.7 : 0);
+      c.logo(main.pi, x.signature, sx, main.y + (h - sigH - 8) / 2, sigW, sigH, 'center');
+      c.line(main.pi, sx, main.y + h - 6, sx + sigW, main.y + h - 6, s.ink, 0.6);
+    }
+    main.y += h;
   }
   // Client acceptance of a quote
   if (d.quote) {

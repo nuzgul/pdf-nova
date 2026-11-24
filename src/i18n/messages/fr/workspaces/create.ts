@@ -368,6 +368,10 @@ const create: DeepPartial<WorkspaceMessages['create']> = {
     // Date
     date: 'Date',
     // Page {n} of {count}
+    vat: 'TVA',
+    shipping: 'Livraison',
+    taxId: 'N° TVA / SIRET',
+    payment: 'Coordonnées de paiement',
     page: 'Page {n} sur {count}',
   },
   steps: {

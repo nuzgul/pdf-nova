@@ -44,7 +44,8 @@ export interface CreateDocumentOptions {
   invoice: {
     number: string;
     currency: string;
-    items: { description: string; quantity: number; price: number }[];
+    /** `price` in major units (12.5); `taxRate` (percent) overrides the invoice `taxRate` for that line. */
+    items: { description: string; quantity: number; price: number; taxRate?: number }[];
     issueDate?: string;
     dueDate?: string;
     billTo?: string;
@@ -52,6 +53,21 @@ export interface CreateDocumentOptions {
     /** Percentages, 0 to 100. */
     taxRate?: number;
     discount?: number;
+    /** Major units; taxed at the rate of the invoice's largest line. */
+    shipping?: number;
+    /** Printed under the business name. */
+    seller?: { address?: string; email?: string; phone?: string; taxId?: string };
+    clientTaxId?: string;
+    /** Bank details and payment terms. */
+    payment?: string;
+    /** Name of the tax in the totals (VAT, TVA, GST...); default: the label "Tax". */
+    taxName?: string;
+    /** "VAT exempt / reverse charge" sentence. */
+    exemptNote?: string;
+    /** PNG of the signature, drawn bottom-right. */
+    signature?: { png: Uint8Array; width: number; height: number };
+    /** Stamp or seal (PNG or JPG, transparency kept); `size` = width in points, drawn first so the signature overlaps it. */
+    stamp?: { bytes: Uint8Array; size: number };
   };
 }
 
@@ -95,6 +111,11 @@ export async function createDocument(options: CreateDocumentOptions) {
     inv.notes,
     inv.issueDate,
     inv.dueDate,
+    inv.payment,
+    inv.exemptNote,
+    inv.clientTaxId,
+    inv.taxName,
+    ...Object.values(inv.seller ?? {}),
     ...inv.items.map((i) => i.description),
   ]
     .map((s) => s?.length ?? 0)
@@ -118,8 +139,11 @@ export async function createDocument(options: CreateDocumentOptions) {
       throw new PdfOpError('INVALID_INPUT', 'pdf.invoiceItems');
     const valid = (n: number, max: number) => Number.isFinite(n) && n >= 0 && n <= max;
     if (
-      !inv.items.every((item) => valid(item.quantity, 1e9) && valid(item.price, 1e9)) ||
+      !inv.items.every(
+        (item) => valid(item.quantity, 1e9) && valid(item.price, 1e9) && valid(item.taxRate ?? 0, 100),
+      ) ||
       !valid(inv.taxRate ?? 0, 100) ||
+      !valid(inv.shipping ?? 0, 1e9) ||
       !valid(inv.discount ?? 0, 100)
     )
       throw new PdfOpError('INVALID_INPUT', 'pdf.invoiceNumbers');
@@ -138,12 +162,28 @@ export async function createDocument(options: CreateDocumentOptions) {
     } catch {
       throw new PdfOpError('INVALID_INPUT', 'pdf.createImage');
     }
+  let signature: PDFImage | undefined, stamp: PDFImage | undefined;
+  if (options.template === 'invoice')
+    try {
+      if (inv.signature) signature = await doc.embedPng(inv.signature.png);
+      if (inv.stamp) {
+        if (inv.stamp.bytes.length > MAX_IMAGE_BYTES) throw new Error('large');
+        stamp =
+          imageType(inv.stamp.bytes) === 'png'
+            ? await doc.embedPng(inv.stamp.bytes)
+            : await doc.embedJpg(inv.stamp.bytes);
+      }
+    } catch {
+      throw new PdfOpError('INVALID_INPUT', 'pdf.createImage');
+    }
   renderDocument(doc, {
     design,
     options: { ...options, accent },
     labels: { ...en.pdf, ...options.labels },
     fonts,
     image,
+    signature,
+    stamp,
     size,
   });
   return doc.save();

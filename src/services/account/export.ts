@@ -81,6 +81,11 @@ export function exportAccountData(db: DatabaseSync, userId: string, now = new Da
        WHERE target_type = 'user' AND target_id = ? ORDER BY id`,
       userId,
     ),
+    // The saved invoice signature (PNG, base64).
+    invoiceSignature: all(
+      'SELECT png, width, height, updated_at FROM user_signature WHERE user_id = ?',
+      userId,
+    ).map((row) => ({ ...row, png: Buffer.from(row.png as Uint8Array).toString('base64') })),
     usage: {
       aiAndConversionEvents: all(
         `SELECT at, kind, tool, provider, model, outcome, error_code, duration_ms, input_tokens, output_tokens, plan

@@ -12,6 +12,7 @@ import type { DatabaseSync } from 'node:sqlite';
  *   tool, provider, outcome, duration, token counts. Never file names, contents, text or prompts.
  * - site_setting: typed site switches (settings.ts), JSON values.
  * - blocked_email: addresses that may not create an account or switch to (blocklist.ts), lower-case.
+ * - user_signature: the Pro invoice signature (PNG) saved to the account; removed with the account (cascade).
  */
 export function ensureAdminSchema(db: DatabaseSync): void {
   db.exec(`
@@ -67,6 +68,13 @@ export function ensureAdminSchema(db: DatabaseSync): void {
       reason TEXT,
       blocked_by TEXT,
       created_at INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS user_signature (
+      user_id TEXT PRIMARY KEY REFERENCES user(id) ON DELETE CASCADE,
+      png BLOB NOT NULL,
+      width INTEGER NOT NULL,
+      height INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
     );
   `);
 }

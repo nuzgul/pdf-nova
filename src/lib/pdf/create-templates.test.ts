@@ -68,13 +68,13 @@ function expectInsidePages(runs: Awaited<ReturnType<typeof textRuns>>) {
 }
 
 describe('Create PDF template catalogue', () => {
-  it('has 5 Free and 7 Pro designs per type, each with a name, sample and thumbnail', () => {
+  it('has 5 Free and 7 Pro designs per type (8 Pro resumes), each with a name, sample and thumbnail', () => {
     for (const kind of ['letter', 'resume', 'report', 'invoice'] as const) {
       const designs = TEMPLATE_DESIGNS.filter((d) => d.kind === kind);
       expect(designs.filter((d) => d.tier === 'free')).toHaveLength(5);
-      expect(designs.filter((d) => d.tier === 'pro')).toHaveLength(7);
+      expect(designs.filter((d) => d.tier === 'pro')).toHaveLength(kind === 'resume' ? 8 : 7);
     }
-    expect(new Set(TEMPLATE_DESIGNS.map((d) => d.id)).size).toBe(48);
+    expect(new Set(TEMPLATE_DESIGNS.map((d) => d.id)).size).toBe(49);
     for (const d of TEMPLATE_DESIGNS) {
       expect((en.templates.names as Record<string, string>)[d.id], d.id).toBeTruthy();
       expect(samplesEn[d.id], d.id).toBeTruthy();
@@ -172,6 +172,55 @@ describe('Create PDF template catalogue', () => {
     expect(fr).toMatch(/1\s575,94 EUR/);
     await expect(
       createDocument(options(d, samplesEn, { invoice: { ...samplesEn[d.id].invoice!, taxRate: 101 } })),
+    ).rejects.toThrow(/numbers/i);
+  });
+
+  it('prints per-line rates, a breakdown per rate, shipping, tax IDs, payment, signature and stamp', async () => {
+    const d = designOf('invoice-classic')!;
+    const invoice = {
+      number: '7',
+      currency: 'EUR',
+      issueDate: '2026-11-24',
+      billTo: 'Client SA',
+      items: [
+        { description: 'Design', quantity: 2, price: 10, taxRate: 20 },
+        { description: 'Book', quantity: 1, price: 5.5, taxRate: 5.5 },
+      ],
+      shipping: 5,
+      taxName: 'TVA',
+      seller: { email: 'me@example.test', taxId: 'FR123' },
+      clientTaxId: 'FR999',
+      payment: 'IBAN FR76 0000',
+      exemptNote: 'Reverse charge',
+      signature: { png: PNG, width: 1, height: 1 },
+      stamp: { bytes: PNG, size: 80 },
+    };
+    const bytes = await createDocument(options(d, samplesEn, { invoice, locale: 'en' }));
+    const text = (await textRuns(bytes)).map((r) => r.text).join(' ');
+    // 25.50 + shipping 5.00 at 20 % → TVA 20 %: (20 + 5) × 20 % = 5.00; TVA 5.5 %: 0.30; total 35.80
+    for (const part of [
+      'TVA (20%)',
+      'TVA (5.5%)',
+      'Shipping',
+      'FR123',
+      'FR999',
+      'IBAN FR76 0000',
+      'Reverse charge',
+    ])
+      expect(text, part).toContain(part);
+    expect(text).toContain('35.80 EUR');
+    expectInsidePages(await textRuns(bytes));
+    await expect(
+      createDocument(
+        options(d, samplesEn, { invoice: { ...invoice, stamp: { bytes: new Uint8Array(9), size: 80 } } }),
+      ),
+    ).rejects.toThrow();
+    await expect(
+      createDocument(
+        options(d, samplesEn, {
+          invoice: { ...invoice, items: [{ description: 'x', quantity: 1, price: 1, taxRate: 101 }] },
+        }),
+      ),
     ).rejects.toThrow(/numbers/i);
   });
 
