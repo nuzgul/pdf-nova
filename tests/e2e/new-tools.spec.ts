@@ -50,7 +50,8 @@ async function drag(page: Page, surface: Locator, a: number[], b: number[]) {
 test('Create PDF exports paginated content and invoice totals', async ({ page }) => {
   await page.goto('/create-pdf');
   const tool = page.getByRole('region', { name: 'Create PDF tool' });
-  await tool.getByRole('button', { name: 'report', exact: true }).click();
+  await tool.getByRole('button', { name: 'Report', exact: true }).click();
+  await tool.getByRole('button', { name: /^Business Report/ }).click();
   await tool.getByLabel('Document title', { exact: true }).fill('Quarterly Report');
   await tool
     .getByLabel('Document content', { exact: true })
@@ -63,8 +64,9 @@ test('Create PDF exports paginated content and invoice totals', async ({ page })
   );
   expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(5);
   expect((await inspect(bytes)).text).toContain('Revenue increased.');
-  await tool.getByRole('button', { name: 'invoice', exact: true }).click();
-  await tool.getByLabel('Document content', { exact: true }).fill('Payment due within 30 days.');
+  await tool.getByRole('button', { name: 'Invoice', exact: true }).click();
+  await tool.getByRole('button', { name: /^Freelance Design Invoice/ }).click();
+  await tool.getByLabel('Notes and payment details', { exact: true }).fill('Payment due within 30 days.');
   await tool.getByLabel('description 1', { exact: true }).fill('Consulting');
   await tool.getByLabel('quantity 1', { exact: true }).fill('2');
   await tool.getByLabel('price 1', { exact: true }).fill('15.55');
@@ -77,6 +79,34 @@ test('Create PDF exports paginated content and invoice totals', async ({ page })
   await page.goto('/compress-pdf');
   await expect(page.locator('main input[type=file]').first()).toBeAttached();
   await expect(page.getByRole('button', { name: 'Close Document: document.pdf' })).toHaveCount(0);
+});
+
+test('Create PDF previews Pro templates for everyone and asks for Pro before downloading one', async ({
+  page,
+}) => {
+  await page.goto('/create-pdf');
+  const tool = page.getByRole('region', { name: 'Create PDF tool' });
+  await tool.getByRole('button', { name: 'Resume', exact: true }).click();
+  const card = tool.getByRole('button', { name: 'Executive Sidebar Resume (Pro)', exact: true });
+  await expect(card.getByText('Pro', { exact: true })).toBeVisible();
+  await card.click();
+  await expect(card).toHaveAttribute('aria-pressed', 'true');
+  await expect(tool.getByLabel('Full name', { exact: true })).toHaveValue('Victoria Hayes');
+  await expect(tool.getByText(/Page 1 of 1/)).toBeVisible();
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await tool.getByRole('button', { name: 'Create & Download PDF', exact: true }).click();
+  await expect(tool.getByRole('link', { name: 'See plans' })).toBeVisible();
+  expect(downloads).toBe(0);
+  // Free templates still download without an account; the visitor's edited text is kept when switching design.
+  await tool.getByLabel('Full name', { exact: true }).fill('Sam Example');
+  await tool.getByRole('button', { name: /^Modern Developer Resume/ }).click();
+  await expect(tool.getByLabel('Full name', { exact: true })).toHaveValue('Sam Example');
+  const bytes = await downloaded(
+    page,
+    tool.getByRole('button', { name: 'Create & Download PDF', exact: true }),
+  );
+  expect((await inspect(bytes)).text).toContain('Sam Example');
 });
 
 test('Compare PDF produces real word changes and a downloadable report without Pro gating', async ({

@@ -372,7 +372,7 @@ parameters) and `groq.test` (request, citations, limits, engine choice).
 | Tool                       | Status | Notes                                                                                             |
 | -------------------------- | ------ | ------------------------------------------------------------------------------------------------- |
 | Compare PDF                | 🟡     | Local / Free; tested word differences and JSON report. Text only, aligned by page number.         |
-| Create PDF (templates)     | 🟡     | Local; five basic layouts, pagination, invoice totals, font embedding and reopened output tested. |
+| Create PDF (templates)     | 🟡     | Local; 48 designs (5 Free + 7 Pro per letter/resume/report/invoice) with sample text in en/fr/es/de/it (ar: English), gallery thumbnails, covers, two columns, tables, meters, callouts, logo/photo, tax/discount invoices; every design rendered and bounds-checked in unit tests. Pro download gated client-side only (`create.templates-pro`). |
 | Extract images             | 🔴     | The PDF to Word image extractor (`lib/convert/pdf-to-docx.ts`) can be reused.                     |
 | Tables / receipts to CSV   | 🔴     | Not started.                                                                                      |
 | Read aloud                 | 🔴     | Not started (Web Speech API would keep it local).                                                 |

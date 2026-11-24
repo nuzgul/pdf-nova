@@ -1,92 +1,189 @@
 import type { DeepPartial } from '@/i18n/format';
 import type { WorkspaceMessages } from '../../en/workspaces';
 
-/** de: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/create.ts). Missing or '' keys fall back to English. */
+/** de: the English and the translator notes are in ../../en/workspaces/create.ts. Missing or '' keys fall back to English. */
 const create: DeepPartial<WorkspaceMessages['create']> = {
   templates: {
-    // Template library
     title: 'Vorlagenbibliothek',
-    // blank
-    blank: 'leer',
-    // letter
-    letter: 'brief',
-    // resume
-    resume: 'lebenslauf',
-    // report
-    report: 'bericht',
-    // invoice
-    invoice: 'rechnung',
-    // Five local starting layouts. No account or cloud storage required.
-    note: 'Fünf lokale Startlayouts. Kein Konto und kein Cloud-Speicher erforderlich.',
+    types: 'Vorlagentyp',
+    kinds: {
+      blank: 'Leer',
+      letter: 'Brief',
+      resume: 'Lebenslauf',
+      report: 'Bericht',
+      invoice: 'Rechnung',
+    },
+    blankCard: 'Leere Seite',
+    blankNote: 'Eine leere Seite im gewählten Format, bereit zum Ausfüllen in einem anderen Werkzeug.',
+    pro: 'Pro',
+    free: 'Kostenlos',
+    note: '48 Designs: 5 kostenlose und 7 Pro-Vorlagen pro Typ, jeweils mit bearbeitbarem Beispieltext. Alles wird in Ihrem Browser erstellt.',
+    names: {
+      'letter-classic': 'Klassisches Anschreiben',
+      'letter-business': 'Geschäftsbrief',
+      'letter-minimal': 'Minimalistische Dankesnachricht',
+      'letter-complaint': 'Reklamationsschreiben',
+      'letter-resignation': 'Kündigungsschreiben',
+      'letter-executive': 'Angebotsschreiben Executive',
+      'letter-recommendation': 'Empfehlungsschreiben mit Monogramm',
+      'letter-sidebar': 'Anschreiben mit Seitenleiste',
+      'letter-notice': 'Mitteilung zur Mietverlängerung',
+      'letter-pitch': 'Kreatives Vorstellungsschreiben',
+      'letter-legal': 'Förmliche Kündigung',
+      'letter-gratitude': 'Eleganter Kundendank',
+      'resume-classic': 'Klassischer Finanz-Lebenslauf',
+      'resume-modern': 'Moderner Entwickler-Lebenslauf',
+      'resume-graduate': 'Zweispaltiger Absolventen-Lebenslauf',
+      'resume-sales': 'Lebenslauf Vertriebsleitung',
+      'resume-nurse': 'Lebenslauf Pflegefachkraft',
+      'resume-executive': 'Executive-Lebenslauf mit Seitenleiste',
+      'resume-designer': 'Designer-Lebenslauf mit Foto',
+      'resume-tech': 'Lebenslauf Tech Lead',
+      'resume-elegant': 'Eleganter Marketing-Lebenslauf',
+      'resume-bold': 'Markanter Projektleiter-Lebenslauf',
+      'resume-teacher': 'Lebenslauf Lehrkraft',
+      'resume-architect': 'Minimalistischer Architekten-Lebenslauf',
+      'report-business': 'Geschäftsbericht',
+      'report-status': 'Projektstatusbericht',
+      'report-minutes': 'Besprechungsprotokoll',
+      'report-research': 'Forschungsarbeit',
+      'report-kpi': 'Monatlicher KPI-Bericht',
+      'report-annual': 'Jahresbericht mit Deckblatt',
+      'report-proposal': 'Geschäftsangebot',
+      'report-quarterly': 'Quartalsbericht',
+      'report-whitepaper': 'Whitepaper',
+      'report-marketing': 'Marketingplan',
+      'report-casestudy': 'Fallstudie',
+      'report-board': 'Zusammenfassung für den Vorstand',
+      'invoice-freelance': 'Rechnung freiberufliches Design',
+      'invoice-consulting': 'Rechnung Beratung nach Stunden',
+      'invoice-product': 'Rechnung Produktverkauf',
+      'invoice-services': 'Rechnung Handwerksleistungen',
+      'invoice-classic': 'Klassische Buchhaltungsrechnung',
+      'invoice-agency': 'Rechnung Agenturpauschale',
+      'invoice-quote': 'Bauangebot',
+      'invoice-photo': 'Rechnung Fotostudio',
+      'invoice-it': 'Rechnung IT-Dienstleistungen',
+      'invoice-legal': 'Rechnung Recht und Beratung',
+      'invoice-wholesale': 'Rechnung Großhandelsbestellung',
+      'invoice-interior': 'Rechnung Innenarchitektur',
+    },
+  },
+  pro: {
+    note: 'Pro-Vorlage: Die Vorschau ist kostenlos, der Download ist Teil des Tarifs {plan}.',
+    required:
+      'Diese Vorlage ist Teil des Tarifs {plan}. Sie können sie weiter in der Vorschau ansehen oder eine kostenlose Vorlage wählen.',
   },
   preview: {
-    // Document preview
     title: 'Dokumentvorschau',
-    // Choose a template, enter your details and preview your PDF.
     empty:
       'Wählen Sie eine Vorlage, geben Sie Ihre Angaben ein und sehen Sie sich die Vorschau Ihres PDFs an.',
-    // Previous page
     previous: 'Vorherige Seite',
-    // Next page
     next: 'Nächste Seite',
-    // Page {page} of {count}
     pageOf: 'Seite {page} von {count}',
-    // Created PDF page {page}
     thumbnail: 'Erstellte PDF-Seite {page}',
-    // Settings changed. Update preview to see the new PDF.
     stale: 'Einstellungen geändert. Aktualisieren Sie die Vorschau, um das neue PDF zu sehen.',
   },
   settings: {
-    // Document settings
     title: 'Dokumenteinstellungen',
-    // Document title
-    documentTitle: 'Dokumenttitel',
-    // Subtitle / contact details
-    subtitle: 'Untertitel / Kontaktdaten',
-    // Page size
+    fields: {
+      blank: { title: 'Dokumenttitel', subtitle: 'Untertitel', subtitleHint: '' },
+      letter: {
+        title: 'Ihr Name',
+        subtitle: 'Ihre Kontaktdaten',
+        subtitleHint: 'Trennen Sie die Angaben mit |, zum Beispiel: E-Mail | Telefon | Ort.',
+      },
+      resume: {
+        title: 'Vollständiger Name',
+        subtitle: 'Berufsbezeichnung und Kontaktdaten',
+        subtitleHint: 'Die erste Angabe ist Ihre Berufsbezeichnung. Trennen Sie die Angaben mit |.',
+      },
+      report: {
+        title: 'Dokumenttitel',
+        subtitle: 'Untertitel und Angaben',
+        subtitleHint:
+          'Die erste Angabe ist der Untertitel, danach z. B. Autor und Datum. Trennen Sie sie mit |.',
+      },
+      invoice: {
+        title: 'Firmenname',
+        subtitle: 'Firmenangaben',
+        subtitleHint: 'Adresse, E-Mail, Telefon, Steuernummer … getrennt durch |.',
+      },
+    },
     pageSize: 'Seitenformat',
-    // A4
     sizeA4: 'A4',
-    // US Letter
     sizeLetter: 'US Letter',
-    // Accent color
     accent: 'Akzentfarbe',
-    // Document content
     content: 'Dokumentinhalt',
-    // Seller, recipient and payment details
-    contentInvoice: 'Angaben zu Verkäufer, Empfänger und Zahlung',
-    // Start a line with # for a section heading. Long documents paginate automatically.
-    contentHint:
-      'Beginnen Sie eine Zeile mit #, um eine Abschnittsüberschrift zu erstellen. Lange Dokumente werden automatisch auf mehrere Seiten verteilt.',
-    // Your letter
+    useSample: 'Beispieltext verwenden',
+    syntax: {
+      title: 'Formatierungshilfe',
+      heading: ['# Berufserfahrung', 'Abschnittsüberschrift'],
+      entry: ['## Position | 2022 – 2026', 'Eintrag mit Datum rechts'],
+      bullet: ['- Text', 'Aufzählungspunkt'],
+      numbered: ['1. Text', 'Nummerierter Punkt'],
+      meter: ['- Fähigkeit [80%]', 'Kompetenzbalken'],
+      callout: ['> Text', 'Hervorgehobener Kasten'],
+      table: ['| Artikel | Preis |', 'Tabellenzeile (die erste Zeile ist die Kopfzeile)'],
+      stat: ['! 42% | Wachstum', 'Kennzahl'],
+      columns: ['---', 'Zweispaltige Designs: Zeilen darüber kommen in die Seitenspalte'],
+      paragraphs:
+        'Lassen Sie zwischen Absätzen eine Leerzeile. Lange Dokumente werden auf neuen Seiten fortgesetzt.',
+    },
+    image: {
+      choose: 'Bild auswählen',
+      change: 'Bild ändern',
+      logo: 'Logo',
+      photo: 'Foto',
+      hint: 'PNG oder JPG, bis 5 MB.',
+      remove: 'Bild entfernen',
+      invalid: 'Verwenden Sie ein PNG- oder JPG-Bild mit höchstens 5 MB.',
+    },
     defaultTitle: 'Ihr Brief',
-    // document
     defaultName: 'dokument',
-    // Update preview
     update: 'Vorschau aktualisieren',
-    // Create & Download PDF
     create: 'PDF erstellen & herunterladen',
   },
   invoice: {
-    // Invoice number
     number: 'Rechnungsnummer',
-    // Currency code
     currency: 'Währungscode',
-    // Item {n}
+    issueDate: 'Rechnungsdatum',
+    dueDate: 'Fälligkeitsdatum',
+    validUntil: 'Gültig bis',
+    taxRate: 'Steuersatz (%)',
+    discount: 'Rabatt (%)',
+    billTo: 'Rechnungsempfänger (Kundendaten)',
+    notes: 'Hinweise und Zahlungsangaben',
     item: 'Position {n}',
-    // description {n}
     description: 'Beschreibung {n}',
-    // quantity {n}
     quantity: 'Menge {n}',
-    // price {n}
     price: 'Preis {n}',
-    // Remove item {n}
     remove: 'Position {n} entfernen',
-    // Add invoice item
     add: 'Rechnungsposition hinzufügen',
   },
+  pdf: {
+    invoice: 'Rechnung',
+    quote: 'Angebot',
+    number: 'Nr.',
+    issueDate: 'Rechnungsdatum',
+    dueDate: 'Fällig am',
+    validUntil: 'Gültig bis',
+    billTo: 'Rechnung an',
+    description: 'Beschreibung',
+    quantity: 'Menge',
+    unitPrice: 'Einzelpreis',
+    amount: 'Betrag',
+    subtotal: 'Zwischensumme',
+    discount: 'Rabatt ({rate} %)',
+    tax: 'MwSt. ({rate} %)',
+    total: 'Gesamt',
+    totalDue: 'Zu zahlen',
+    notes: 'Hinweise',
+    acceptance: 'Angenommen von (Name und Unterschrift)',
+    date: 'Datum',
+    page: 'Seite {n} von {count}',
+  },
   steps: {
-    // Creating your PDF…
     creating: 'Ihr PDF wird erstellt …',
   },
 };

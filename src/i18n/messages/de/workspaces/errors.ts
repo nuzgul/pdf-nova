@@ -54,6 +54,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // The selected font cannot display every character. Choose a compatible font in Font Library.
     createFontChars:
       'Die gewählte Schrift kann nicht alle Zeichen darstellen. Wählen Sie in der Schriftbibliothek eine kompatible Schrift.',
+    // Use a PNG or JPG picture of at most 5 MB.
+    createImage: 'Verwenden Sie ein PNG- oder JPG-Bild mit höchstens 5 MB.',
     // Use a three-letter currency code and no more than 200 invoice items.
     invoiceItems: 'Verwenden Sie einen dreistelligen Währungscode und höchstens 200 Rechnungspositionen.',
     // Invoice quantities and prices must be valid non-negative numbers.

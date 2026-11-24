@@ -1,90 +1,187 @@
 import type { DeepPartial } from '@/i18n/format';
 import type { WorkspaceMessages } from '../../en/workspaces';
 
-/** ar: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/create.ts). Missing or '' keys fall back to English. */
+/** ar: the English and the translator notes are in ../../en/workspaces/create.ts. Missing or '' keys fall back to English. */
 const create: DeepPartial<WorkspaceMessages['create']> = {
   templates: {
-    // Template library
     title: 'مكتبة القوالب',
-    // blank
-    blank: 'فارغ',
-    // letter
-    letter: 'رسالة',
-    // resume
-    resume: 'سيرة ذاتية',
-    // report
-    report: 'تقرير',
-    // invoice
-    invoice: 'فاتورة',
-    // Five local starting layouts. No account or cloud storage required.
-    note: 'خمسة تخطيطات محلية للبدء. لا حاجة إلى حساب أو تخزين سحابي.',
+    types: 'نوع القالب',
+    kinds: {
+      blank: 'فارغ',
+      letter: 'رسالة',
+      resume: 'سيرة ذاتية',
+      report: 'تقرير',
+      invoice: 'فاتورة',
+    },
+    blankCard: 'صفحة فارغة',
+    blankNote: 'صفحة فارغة بالحجم الذي تختاره، جاهزة للتعبئة في أداة أخرى.',
+    pro: 'Pro',
+    free: 'مجاني',
+    note: '48 تصميمًا: 5 مجانية و7 احترافية (Pro) لكل نوع، ولكل منها نص نموذجي جاهز للتعديل. يُنشأ كل شيء في متصفحك. النص النموذجي ونصوص ملف PDF باللغة الإنجليزية لأن خطوط القوالب لاتينية.',
+    names: {
+      'letter-classic': 'خطاب تقديم كلاسيكي',
+      'letter-business': 'رسالة عمل',
+      'letter-minimal': 'رسالة شكر بسيطة',
+      'letter-complaint': 'رسالة شكوى',
+      'letter-resignation': 'خطاب استقالة',
+      'letter-executive': 'خطاب عرض تنفيذي',
+      'letter-recommendation': 'خطاب توصية بحروف أولى',
+      'letter-sidebar': 'خطاب تقديم بعمود جانبي',
+      'letter-notice': 'إشعار تجديد عقد الإيجار',
+      'letter-pitch': 'خطاب عرض إبداعي',
+      'letter-legal': 'إشعار رسمي بإنهاء العقد',
+      'letter-gratitude': 'رسالة شكر أنيقة للعميل',
+      'resume-classic': 'سيرة ذاتية كلاسيكية في المالية',
+      'resume-modern': 'سيرة ذاتية حديثة لمطوّر',
+      'resume-graduate': 'سيرة ذاتية لخريج بعمودين',
+      'resume-sales': 'سيرة ذاتية لمدير مبيعات',
+      'resume-nurse': 'سيرة ذاتية لممرضة مسجّلة',
+      'resume-executive': 'سيرة ذاتية تنفيذية بعمود جانبي',
+      'resume-designer': 'سيرة ذاتية لمصممة مع صورة',
+      'resume-tech': 'سيرة ذاتية لقائد تقني',
+      'resume-elegant': 'سيرة ذاتية أنيقة في التسويق',
+      'resume-bold': 'سيرة ذاتية جريئة لمدير مشاريع',
+      'resume-teacher': 'سيرة ذاتية لمعلّم',
+      'resume-architect': 'سيرة ذاتية بسيطة لمهندس معماري',
+      'report-business': 'تقرير أعمال',
+      'report-status': 'تقرير حالة المشروع',
+      'report-minutes': 'محضر اجتماع',
+      'report-research': 'ورقة بحثية',
+      'report-kpi': 'تقرير مؤشرات الأداء الشهري',
+      'report-annual': 'تقرير سنوي بغلاف',
+      'report-proposal': 'عرض تجاري',
+      'report-quarterly': 'مراجعة الأعمال الفصلية',
+      'report-whitepaper': 'ورقة بيضاء',
+      'report-marketing': 'خطة تسويق',
+      'report-casestudy': 'دراسة حالة',
+      'report-board': 'ملخص تنفيذي لمجلس الإدارة',
+      'invoice-freelance': 'فاتورة تصميم مستقل',
+      'invoice-consulting': 'فاتورة استشارات بالساعة',
+      'invoice-product': 'فاتورة بيع منتجات',
+      'invoice-services': 'فاتورة خدمات منزلية',
+      'invoice-classic': 'فاتورة محاسبة كلاسيكية',
+      'invoice-agency': 'فاتورة اشتراك وكالة',
+      'invoice-quote': 'عرض سعر للبناء',
+      'invoice-photo': 'فاتورة استوديو تصوير',
+      'invoice-it': 'فاتورة خدمات تقنية المعلومات',
+      'invoice-legal': 'فاتورة خدمات قانونية واستشارية',
+      'invoice-wholesale': 'فاتورة طلب بالجملة',
+      'invoice-interior': 'فاتورة تصميم داخلي',
+    },
+  },
+  pro: {
+    note: 'قالب Pro: المعاينة مجانية، والتنزيل جزء من خطة {plan}.',
+    required: 'هذا القالب جزء من خطة {plan}. يمكنك مواصلة معاينته أو اختيار قالب مجاني.',
   },
   preview: {
-    // Document preview
     title: 'معاينة المستند',
-    // Choose a template, enter your details and preview your PDF.
     empty: 'اختر قالبًا، وأدخل بياناتك، ثم عاين ملف PDF الخاص بك.',
-    // Previous page
     previous: 'الصفحة السابقة',
-    // Next page
     next: 'الصفحة التالية',
-    // Page {page} of {count}
     pageOf: 'الصفحة {page} من {count}',
-    // Created PDF page {page}
     thumbnail: 'صفحة ملف PDF المُنشأ {page}',
-    // Settings changed. Update preview to see the new PDF.
     stale: 'تغيّرت الإعدادات. حدّث المعاينة لرؤية ملف PDF الجديد.',
   },
   settings: {
-    // Document settings
     title: 'إعدادات المستند',
-    // Document title
-    documentTitle: 'عنوان المستند',
-    // Subtitle / contact details
-    subtitle: 'العنوان الفرعي / بيانات الاتصال',
-    // Page size
+    fields: {
+      blank: { title: 'عنوان المستند', subtitle: 'العنوان الفرعي', subtitleHint: '' },
+      letter: {
+        title: 'اسمك',
+        subtitle: 'بيانات الاتصال الخاصة بك',
+        subtitleHint: 'افصل بين العناصر بالرمز |، مثلًا: البريد | الهاتف | المدينة. استخدم حروفًا لاتينية.',
+      },
+      resume: {
+        title: 'الاسم الكامل',
+        subtitle: 'المسمّى المهني وبيانات الاتصال',
+        subtitleHint: 'العنصر الأول هو مسمّاك المهني. افصل بين العناصر بالرمز |. استخدم حروفًا لاتينية.',
+      },
+      report: {
+        title: 'عنوان المستند',
+        subtitle: 'العنوان الفرعي والتفاصيل',
+        subtitleHint: 'العنصر الأول هو العنوان الفرعي، ثم تفاصيل مثل المؤلف والتاريخ. افصل بينها بالرمز |.',
+      },
+      invoice: {
+        title: 'اسم النشاط التجاري',
+        subtitle: 'بيانات النشاط التجاري',
+        subtitleHint: 'العنوان والبريد والهاتف والرقم الضريبي… مفصولة بالرمز |.',
+      },
+    },
     pageSize: 'حجم الصفحة',
-    // A4
     sizeA4: 'A4',
-    // US Letter
     sizeLetter: 'US Letter',
-    // Accent color
     accent: 'لون التمييز',
-    // Document content
     content: 'محتوى المستند',
-    // Seller, recipient and payment details
-    contentInvoice: 'بيانات البائع والمستلم والدفع',
-    // Start a line with # for a section heading. Long documents paginate automatically.
-    contentHint: 'ابدأ السطر بالرمز # لإنشاء عنوان قسم. تُقسَّم المستندات الطويلة إلى صفحات تلقائيًا.',
-    // Your letter
+    useSample: 'استخدام النص النموذجي',
+    syntax: {
+      title: 'مساعدة التنسيق',
+      heading: ['# Experience', 'عنوان قسم'],
+      entry: ['## Job title | 2022 – 2026', 'بند مع تاريخ على الجانب'],
+      bullet: ['- Text', 'نقطة تعداد'],
+      numbered: ['1. Text', 'عنصر مرقّم'],
+      meter: ['- Skill [80%]', 'مقياس مهارة'],
+      callout: ['> Text', 'مربع مميّز'],
+      table: ['| Item | Price |', 'صف جدول (الصف الأول هو العناوين)'],
+      stat: ['! 42% | Growth', 'رقم رئيسي'],
+      columns: ['---', 'التصاميم ذات العمودين: الأسطر التي فوقه تذهب إلى العمود الجانبي'],
+      paragraphs: 'اترك سطرًا فارغًا بين الفقرات. تستمر المستندات الطويلة في صفحات جديدة.',
+    },
+    image: {
+      choose: 'اختيار صورة',
+      change: 'تغيير الصورة',
+      logo: 'الشعار',
+      photo: 'الصورة',
+      hint: 'PNG أو JPG، حتى 5 ميغابايت.',
+      remove: 'إزالة الصورة',
+      invalid: 'استخدم صورة PNG أو JPG بحجم 5 ميغابايت على الأكثر.',
+    },
     defaultTitle: 'رسالتك',
-    // document
     defaultName: 'مستند',
-    // Update preview
     update: 'تحديث المعاينة',
-    // Create & Download PDF
     create: 'إنشاء وتنزيل PDF',
   },
   invoice: {
-    // Invoice number
     number: 'رقم الفاتورة',
-    // Currency code
     currency: 'رمز العملة',
-    // Item {n}
+    issueDate: 'تاريخ الإصدار',
+    dueDate: 'تاريخ الاستحقاق',
+    validUntil: 'صالح حتى',
+    taxRate: 'نسبة الضريبة (%)',
+    discount: 'الخصم (%)',
+    billTo: 'فاتورة إلى (بيانات العميل)',
+    notes: 'ملاحظات وبيانات الدفع',
     item: 'البند {n}',
-    // description {n}
     description: 'الوصف {n}',
-    // quantity {n}
     quantity: 'الكمية {n}',
-    // price {n}
     price: 'السعر {n}',
-    // Remove item {n}
     remove: 'إزالة البند {n}',
-    // Add invoice item
     add: 'إضافة بند فاتورة',
   },
+  // Written into the PDF: the template fonts are Latin and pdf-lib does not shape Arabic, so this stays English
+  // (the workspace also uses the English labels on Arabic pages).
+  pdf: {
+    invoice: 'Invoice',
+    quote: 'Quote',
+    number: 'No.',
+    issueDate: 'Issue date',
+    dueDate: 'Due date',
+    validUntil: 'Valid until',
+    billTo: 'Bill to',
+    description: 'Description',
+    quantity: 'Qty',
+    unitPrice: 'Unit price',
+    amount: 'Amount',
+    subtotal: 'Subtotal',
+    discount: 'Discount ({rate}%)',
+    tax: 'Tax ({rate}%)',
+    total: 'Total',
+    totalDue: 'Total due',
+    notes: 'Notes',
+    acceptance: 'Accepted by (name and signature)',
+    date: 'Date',
+    page: 'Page {n} of {count}',
+  },
   steps: {
-    // Creating your PDF…
     creating: 'جارٍ إنشاء ملف PDF…',
   },
 };

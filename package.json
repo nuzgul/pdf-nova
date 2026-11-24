@@ -20,7 +20,8 @@
     "check:bundles": "node scripts/check-bundles.mjs",
     "knip": "npx --yes knip@6.41.0",
     "i18n:check": "vitest run -c scripts/i18n/vitest.config.mts check",
-    "i18n:extract": "vitest run -c scripts/i18n/vitest.config.mts extract"
+    "i18n:extract": "vitest run -c scripts/i18n/vitest.config.mts extract",
+    "templates:thumbnails": "vitest run -c scripts/templates/vitest.config.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.129.0",

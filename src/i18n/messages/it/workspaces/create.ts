@@ -1,91 +1,186 @@
 import type { DeepPartial } from '@/i18n/format';
 import type { WorkspaceMessages } from '../../en/workspaces';
 
-/** it: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/create.ts). Missing or '' keys fall back to English. */
+/** it: the English and the translator notes are in ../../en/workspaces/create.ts. Missing or '' keys fall back to English. */
 const create: DeepPartial<WorkspaceMessages['create']> = {
   templates: {
-    // Template library
     title: 'Libreria di modelli',
-    // blank
-    blank: 'vuoto',
-    // letter
-    letter: 'lettera',
-    // resume
-    resume: 'curriculum',
-    // report
-    report: 'relazione',
-    // invoice
-    invoice: 'fattura',
-    // Five local starting layouts. No account or cloud storage required.
-    note: 'Cinque layout di partenza locali. Non servono account né archiviazione cloud.',
+    types: 'Tipo di modello',
+    kinds: {
+      blank: 'Vuoto',
+      letter: 'Lettera',
+      resume: 'CV',
+      report: 'Report',
+      invoice: 'Fattura',
+    },
+    blankCard: 'Pagina vuota',
+    blankNote: 'Una pagina vuota nel formato scelto, pronta da compilare in un altro strumento.',
+    pro: 'Pro',
+    free: 'Gratis',
+    note: '48 modelli: 5 gratuiti e 7 Pro per ogni tipo, ciascuno con un testo di esempio pronto da modificare. Tutto viene creato nel tuo browser.',
+    names: {
+      'letter-classic': 'Lettera di presentazione classica',
+      'letter-business': 'Lettera commerciale',
+      'letter-minimal': 'Biglietto di ringraziamento minimal',
+      'letter-complaint': 'Lettera di reclamo',
+      'letter-resignation': 'Lettera di dimissioni',
+      'letter-executive': 'Lettera di proposta executive',
+      'letter-recommendation': 'Referenza con monogramma',
+      'letter-sidebar': 'Lettera di presentazione con colonna',
+      'letter-notice': 'Avviso di rinnovo del contratto d’affitto',
+      'letter-pitch': 'Lettera di proposta creativa',
+      'letter-legal': 'Disdetta formale',
+      'letter-gratitude': 'Ringraziamento elegante al cliente',
+      'resume-classic': 'CV classico finanza',
+      'resume-modern': 'CV moderno sviluppatore',
+      'resume-graduate': 'CV neolaureato a due colonne',
+      'resume-sales': 'CV responsabile vendite',
+      'resume-nurse': 'CV infermiera',
+      'resume-executive': 'CV executive con colonna',
+      'resume-designer': 'CV designer con foto',
+      'resume-tech': 'CV tech lead',
+      'resume-elegant': 'CV marketing elegante',
+      'resume-bold': 'CV project manager deciso',
+      'resume-teacher': 'CV insegnante',
+      'resume-architect': 'CV architetto minimal',
+      'report-business': 'Report aziendale',
+      'report-status': 'Report di avanzamento progetto',
+      'report-minutes': 'Verbale di riunione',
+      'report-research': 'Articolo di ricerca',
+      'report-kpi': 'Report mensile dei KPI',
+      'report-annual': 'Relazione annuale con copertina',
+      'report-proposal': 'Proposta commerciale',
+      'report-quarterly': 'Revisione trimestrale',
+      'report-whitepaper': 'White paper',
+      'report-marketing': 'Piano di marketing',
+      'report-casestudy': 'Caso di studio',
+      'report-board': 'Sintesi per il consiglio',
+      'invoice-freelance': 'Fattura design freelance',
+      'invoice-consulting': 'Fattura consulenza oraria',
+      'invoice-product': 'Fattura vendita prodotti',
+      'invoice-services': 'Fattura servizi a domicilio',
+      'invoice-classic': 'Fattura contabile classica',
+      'invoice-agency': 'Fattura canone d’agenzia',
+      'invoice-quote': 'Preventivo edile',
+      'invoice-photo': 'Fattura studio fotografico',
+      'invoice-it': 'Fattura servizi IT',
+      'invoice-legal': 'Fattura legale e consulenza',
+      'invoice-wholesale': 'Fattura ordine all’ingrosso',
+      'invoice-interior': 'Fattura interior design',
+    },
+  },
+  pro: {
+    note: 'Modello Pro: l’anteprima è gratuita; il download fa parte del piano {plan}.',
+    required:
+      'Questo modello fa parte del piano {plan}. Puoi continuare a vederne l’anteprima o scegliere un modello gratuito.',
   },
   preview: {
-    // Document preview
     title: 'Anteprima del documento',
-    // Choose a template, enter your details and preview your PDF.
     empty: 'Scegli un modello, inserisci i tuoi dati e visualizza l’anteprima del PDF.',
-    // Previous page
     previous: 'Pagina precedente',
-    // Next page
     next: 'Pagina successiva',
-    // Page {page} of {count}
     pageOf: 'Pagina {page} di {count}',
-    // Created PDF page {page}
     thumbnail: 'Pagina {page} del PDF creato',
-    // Settings changed. Update preview to see the new PDF.
     stale: 'Le impostazioni sono cambiate. Aggiorna l’anteprima per vedere il nuovo PDF.',
   },
   settings: {
-    // Document settings
     title: 'Impostazioni del documento',
-    // Document title
-    documentTitle: 'Titolo del documento',
-    // Subtitle / contact details
-    subtitle: 'Sottotitolo / recapiti',
-    // Page size
+    fields: {
+      blank: { title: 'Titolo del documento', subtitle: 'Sottotitolo', subtitleHint: '' },
+      letter: {
+        title: 'Il tuo nome',
+        subtitle: 'I tuoi recapiti',
+        subtitleHint: 'Separa gli elementi con |, per esempio: e-mail | telefono | città.',
+      },
+      resume: {
+        title: 'Nome e cognome',
+        subtitle: 'Qualifica e recapiti',
+        subtitleHint: 'Il primo elemento è la tua qualifica. Separa gli elementi con |.',
+      },
+      report: {
+        title: 'Titolo del documento',
+        subtitle: 'Sottotitolo e dettagli',
+        subtitleHint: 'Il primo elemento è il sottotitolo, poi dettagli come autore e data. Separali con |.',
+      },
+      invoice: {
+        title: 'Nome dell’azienda',
+        subtitle: 'Dati dell’azienda',
+        subtitleHint: 'Indirizzo, e-mail, telefono, partita IVA… separati da |.',
+      },
+    },
     pageSize: 'Formato pagina',
-    // A4
     sizeA4: 'A4',
-    // US Letter
     sizeLetter: 'US Letter',
-    // Accent color
     accent: 'Colore d’accento',
-    // Document content
     content: 'Contenuto del documento',
-    // Seller, recipient and payment details
-    contentInvoice: 'Venditore, destinatario e dati di pagamento',
-    // Start a line with # for a section heading. Long documents paginate automatically.
-    contentHint:
-      'Inizia una riga con # per un titolo di sezione. I documenti lunghi vengono impaginati automaticamente.',
-    // Your letter
+    useSample: 'Usa il testo di esempio',
+    syntax: {
+      title: 'Guida alla formattazione',
+      heading: ['# Esperienza', 'Titolo di sezione'],
+      entry: ['## Ruolo | 2022 – 2026', 'Voce con una data a destra'],
+      bullet: ['- Testo', 'Elenco puntato'],
+      numbered: ['1. Testo', 'Elemento numerato'],
+      meter: ['- Competenza [80%]', 'Barra delle competenze'],
+      callout: ['> Testo', 'Riquadro in evidenza'],
+      table: ['| Articolo | Prezzo |', 'Riga di tabella (la prima riga è l’intestazione)'],
+      stat: ['! 42% | Crescita', 'Dato chiave'],
+      columns: ['---', 'Modelli a due colonne: le righe sopra vanno nella colonna laterale'],
+      paragraphs: 'Lascia una riga vuota tra i paragrafi. I documenti lunghi continuano su nuove pagine.',
+    },
+    image: {
+      choose: 'Scegli immagine',
+      change: 'Cambia immagine',
+      logo: 'Logo',
+      photo: 'Foto',
+      hint: 'PNG o JPG, fino a 5 MB.',
+      remove: 'Rimuovi l’immagine',
+      invalid: 'Usa un’immagine PNG o JPG di massimo 5 MB.',
+    },
     defaultTitle: 'La tua lettera',
-    // document
     defaultName: 'documento',
-    // Update preview
     update: 'Aggiorna anteprima',
-    // Create & Download PDF
     create: 'Crea e scarica PDF',
   },
   invoice: {
-    // Invoice number
     number: 'Numero fattura',
-    // Currency code
     currency: 'Codice valuta',
-    // Item {n}
+    issueDate: 'Data di emissione',
+    dueDate: 'Data di scadenza',
+    validUntil: 'Valido fino al',
+    taxRate: 'Aliquota IVA (%)',
+    discount: 'Sconto (%)',
+    billTo: 'Intestata a (dati del cliente)',
+    notes: 'Note e dati di pagamento',
     item: 'Voce {n}',
-    // description {n}
     description: 'descrizione {n}',
-    // quantity {n}
     quantity: 'quantità {n}',
-    // price {n}
     price: 'prezzo {n}',
-    // Remove item {n}
     remove: 'Rimuovi la voce {n}',
-    // Add invoice item
     add: 'Aggiungi voce alla fattura',
   },
+  pdf: {
+    invoice: 'Fattura',
+    quote: 'Preventivo',
+    number: 'N.',
+    issueDate: 'Data di emissione',
+    dueDate: 'Scadenza',
+    validUntil: 'Valido fino al',
+    billTo: 'Intestata a',
+    description: 'Descrizione',
+    quantity: 'Q.tà',
+    unitPrice: 'Prezzo unitario',
+    amount: 'Importo',
+    subtotal: 'Subtotale',
+    discount: 'Sconto ({rate}%)',
+    tax: 'IVA ({rate}%)',
+    total: 'Totale',
+    totalDue: 'Totale da pagare',
+    notes: 'Note',
+    acceptance: 'Accettato da (nome e firma)',
+    date: 'Data',
+    page: 'Pagina {n} di {count}',
+  },
   steps: {
-    // Creating your PDF…
     creating: 'Creazione del PDF in corso…',
   },
 };

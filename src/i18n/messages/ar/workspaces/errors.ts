@@ -48,6 +48,8 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     createTooManyPages: 'هذا القالب محدود بـ 300 صفحة.',
     // The selected font cannot display every character. Choose a compatible font in Font Library.
     createFontChars: 'الخط المحدد لا يستطيع عرض كل الأحرف. اختر خطًا متوافقًا من مكتبة الخطوط.',
+    // Use a PNG or JPG picture of at most 5 MB.
+    createImage: 'استخدم صورة PNG أو JPG بحجم 5 ميغابايت على الأكثر.',
     // Use a three-letter currency code and no more than 200 invoice items.
     invoiceItems: 'استخدم رمز عملة من ثلاثة أحرف وبحد أقصى 200 بند في الفاتورة.',
     // Invoice quantities and prices must be valid non-negative numbers.

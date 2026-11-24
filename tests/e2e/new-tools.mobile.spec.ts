@@ -34,7 +34,7 @@ test('new local workspaces expose settings without overflowing a phone', async (
 test('Create PDF generates a real document at phone width', async ({ page }) => {
   await page.goto('/create-pdf');
   const tool = page.getByRole('region', { name: 'Create PDF tool' });
-  await tool.getByLabel('Document title', { exact: true }).fill('Created on a phone');
+  await tool.getByLabel('Your name', { exact: true }).fill('Created on a phone');
   await tool.getByLabel('Document content', { exact: true }).fill('Mobile document content.');
   const pending = page.waitForEvent('download');
   await tool.getByRole('button', { name: 'Create & Download PDF', exact: true }).click();

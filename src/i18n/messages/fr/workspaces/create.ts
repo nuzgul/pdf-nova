@@ -1,91 +1,188 @@
 import type { DeepPartial } from '@/i18n/format';
 import type { WorkspaceMessages } from '../../en/workspaces';
 
-/** fr: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/create.ts). Missing or '' keys fall back to English. */
+/** fr: the English and the translator notes are in ../../en/workspaces/create.ts. Missing or '' keys fall back to English. */
 const create: DeepPartial<WorkspaceMessages['create']> = {
   templates: {
-    // Template library
     title: 'Bibliothèque de modèles',
-    // blank
-    blank: 'vierge',
-    // letter
-    letter: 'lettre',
-    // resume
-    resume: 'CV',
-    // report
-    report: 'rapport',
-    // invoice
-    invoice: 'facture',
-    // Five local starting layouts. No account or cloud storage required.
-    note: 'Cinq mises en page de départ, utilisables en local. Aucun compte ni stockage dans le cloud requis.',
+    types: 'Type de modèle',
+    kinds: {
+      blank: 'Vierge',
+      letter: 'Lettre',
+      resume: 'CV',
+      report: 'Rapport',
+      invoice: 'Facture',
+    },
+    blankCard: 'Page vierge',
+    blankNote: 'Une page vide au format choisi, prête à être complétée dans un autre outil.',
+    pro: 'Pro',
+    free: 'Gratuit',
+    note: '48 modèles : 5 gratuits et 7 Pro pour chaque type, chacun avec un exemple de texte prêt à modifier. Tout est créé dans votre navigateur.',
+    names: {
+      'letter-classic': 'Lettre de motivation classique',
+      'letter-business': 'Lettre commerciale',
+      'letter-minimal': 'Mot de remerciement minimaliste',
+      'letter-complaint': 'Lettre de réclamation',
+      'letter-resignation': 'Lettre de démission',
+      'letter-executive': 'Lettre de proposition Prestige',
+      'letter-recommendation': 'Recommandation à monogramme',
+      'letter-sidebar': 'Lettre de motivation à colonne',
+      'letter-notice': 'Avis de renouvellement de bail',
+      'letter-pitch': 'Lettre de présentation créative',
+      'letter-legal': 'Avis formel de résiliation',
+      'letter-gratitude': 'Remerciement client élégant',
+      'resume-classic': 'CV finance classique',
+      'resume-modern': 'CV développeur moderne',
+      'resume-graduate': 'CV jeune diplômé à deux colonnes',
+      'resume-sales': 'CV responsable commercial',
+      'resume-nurse': 'CV infirmière diplômée',
+      'resume-executive': 'CV cadre dirigeant à colonne',
+      'resume-designer': 'CV designer avec photo',
+      'resume-tech': 'CV lead technique',
+      'resume-elegant': 'CV marketing élégant',
+      'resume-bold': 'CV chef de projet affirmé',
+      'resume-teacher': 'CV enseignant',
+      'resume-architect': 'CV architecte minimaliste',
+      'report-business': 'Rapport d’entreprise',
+      'report-status': 'Rapport d’avancement de projet',
+      'report-minutes': 'Compte rendu de réunion',
+      'report-research': 'Article de recherche',
+      'report-kpi': 'Rapport mensuel des KPI',
+      'report-annual': 'Rapport annuel avec couverture',
+      'report-proposal': 'Proposition commerciale',
+      'report-quarterly': 'Revue trimestrielle d’activité',
+      'report-whitepaper': 'Livre blanc',
+      'report-marketing': 'Plan marketing',
+      'report-casestudy': 'Étude de cas',
+      'report-board': 'Synthèse pour le conseil',
+      'invoice-freelance': 'Facture de designer freelance',
+      'invoice-consulting': 'Facture de conseil à l’heure',
+      'invoice-product': 'Facture de vente de produits',
+      'invoice-services': 'Facture de services à domicile',
+      'invoice-classic': 'Facture comptable classique',
+      'invoice-agency': 'Facture de forfait d’agence',
+      'invoice-quote': 'Devis de construction',
+      'invoice-photo': 'Facture de studio photo',
+      'invoice-it': 'Facture de services informatiques',
+      'invoice-legal': 'Facture juridique et conseil',
+      'invoice-wholesale': 'Facture de commande en gros',
+      'invoice-interior': 'Facture de décoration intérieure',
+    },
+  },
+  pro: {
+    note: 'Modèle Pro : aperçu gratuit ; le téléchargement fait partie de l’offre {plan}.',
+    required:
+      'Ce modèle fait partie de l’offre {plan}. Vous pouvez continuer à le prévisualiser ou choisir un modèle gratuit.',
   },
   preview: {
-    // Document preview
     title: 'Aperçu du document',
-    // Choose a template, enter your details and preview your PDF.
     empty: 'Choisissez un modèle, saisissez vos informations et prévisualisez votre PDF.',
-    // Previous page
     previous: 'Page précédente',
-    // Next page
     next: 'Page suivante',
-    // Page {page} of {count}
     pageOf: 'Page {page} sur {count}',
-    // Created PDF page {page}
     thumbnail: 'Page {page} du PDF créé',
-    // Settings changed. Update preview to see the new PDF.
     stale: 'Les paramètres ont changé. Actualisez l’aperçu pour voir le nouveau PDF.',
   },
   settings: {
-    // Document settings
     title: 'Paramètres du document',
-    // Document title
-    documentTitle: 'Titre du document',
-    // Subtitle / contact details
-    subtitle: 'Sous-titre / coordonnées',
-    // Page size
+    fields: {
+      blank: { title: 'Titre du document', subtitle: 'Sous-titre', subtitleHint: '' },
+      letter: {
+        title: 'Votre nom',
+        subtitle: 'Vos coordonnées',
+        subtitleHint: 'Séparez les éléments par |, par exemple : e-mail | téléphone | ville.',
+      },
+      resume: {
+        title: 'Nom complet',
+        subtitle: 'Titre du profil et coordonnées',
+        subtitleHint: 'Le premier élément est le titre de votre profil. Séparez les éléments par |.',
+      },
+      report: {
+        title: 'Titre du document',
+        subtitle: 'Sous-titre et informations',
+        subtitleHint:
+          'Le premier élément est le sous-titre, puis des informations comme l’auteur et la date. Séparez-les par |.',
+      },
+      invoice: {
+        title: 'Nom de l’entreprise',
+        subtitle: 'Coordonnées de l’entreprise',
+        subtitleHint: 'Adresse, e-mail, téléphone, numéro de TVA… séparés par |.',
+      },
+    },
     pageSize: 'Format de page',
-    // A4
     sizeA4: 'A4',
-    // US Letter
     sizeLetter: 'Lettre US',
-    // Accent color
     accent: 'Couleur d’accentuation',
-    // Document content
     content: 'Contenu du document',
-    // Seller, recipient and payment details
-    contentInvoice: 'Vendeur, destinataire et informations de paiement',
-    // Start a line with # for a section heading. Long documents paginate automatically.
-    contentHint:
-      'Commencez une ligne par # pour créer un titre de section. Les longs documents sont paginés automatiquement.',
-    // Your letter
+    useSample: 'Reprendre le texte d’exemple',
+    syntax: {
+      title: 'Aide à la mise en forme',
+      heading: ['# Expérience', 'Titre de section'],
+      entry: ['## Poste | 2022 – 2026', 'Entrée avec une date à droite'],
+      bullet: ['- Texte', 'Puce'],
+      numbered: ['1. Texte', 'Élément numéroté'],
+      meter: ['- Compétence [80%]', 'Jauge de compétence'],
+      callout: ['> Texte', 'Encadré mis en avant'],
+      table: ['| Article | Prix |', 'Ligne de tableau (la première ligne est l’en-tête)'],
+      stat: ['! 42% | Croissance', 'Chiffre clé'],
+      columns: ['---', 'Modèles à deux colonnes : les lignes au-dessus vont dans la colonne latérale'],
+      paragraphs:
+        'Laissez une ligne vide entre les paragraphes. Les longs documents continuent sur de nouvelles pages.',
+    },
+    image: {
+      choose: 'Choisir une image',
+      change: 'Changer d’image',
+      logo: 'Logo',
+      photo: 'Photo',
+      hint: 'PNG ou JPG, 5 Mo maximum.',
+      remove: 'Retirer l’image',
+      invalid: 'Utilisez une image PNG ou JPG de 5 Mo au maximum.',
+    },
     defaultTitle: 'Votre lettre',
-    // document
     defaultName: 'document',
-    // Update preview
     update: 'Actualiser l’aperçu',
-    // Create & Download PDF
     create: 'Créer et télécharger le PDF',
   },
   invoice: {
-    // Invoice number
     number: 'Numéro de facture',
-    // Currency code
     currency: 'Code de la devise',
-    // Item {n}
+    issueDate: 'Date d’émission',
+    dueDate: 'Date d’échéance',
+    validUntil: 'Valable jusqu’au',
+    taxRate: 'Taux de TVA (%)',
+    discount: 'Remise (%)',
+    billTo: 'Facturer à (coordonnées du client)',
+    notes: 'Notes et informations de paiement',
     item: 'Article {n}',
-    // description {n}
     description: 'description {n}',
-    // quantity {n}
     quantity: 'quantité {n}',
-    // price {n}
     price: 'prix {n}',
-    // Remove item {n}
     remove: 'Retirer l’article {n}',
-    // Add invoice item
     add: 'Ajouter un article à la facture',
   },
+  pdf: {
+    invoice: 'Facture',
+    quote: 'Devis',
+    number: 'N°',
+    issueDate: 'Date d’émission',
+    dueDate: 'Échéance',
+    validUntil: 'Valable jusqu’au',
+    billTo: 'Facturer à',
+    description: 'Description',
+    quantity: 'Qté',
+    unitPrice: 'Prix unitaire',
+    amount: 'Montant',
+    subtotal: 'Sous-total',
+    discount: 'Remise ({rate} %)',
+    tax: 'TVA ({rate} %)',
+    total: 'Total',
+    totalDue: 'Total à payer',
+    notes: 'Notes',
+    acceptance: 'Bon pour accord (nom et signature)',
+    date: 'Date',
+    page: 'Page {n} sur {count}',
+  },
   steps: {
-    // Creating your PDF…
     creating: 'Création de votre PDF…',
   },
 };

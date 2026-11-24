@@ -1,91 +1,187 @@
 import type { DeepPartial } from '@/i18n/format';
 import type { WorkspaceMessages } from '../../en/workspaces';
 
-/** es: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/create.ts). Missing or '' keys fall back to English. */
+/** es: the English and the translator notes are in ../../en/workspaces/create.ts. Missing or '' keys fall back to English. */
 const create: DeepPartial<WorkspaceMessages['create']> = {
   templates: {
-    // Template library
     title: 'Biblioteca de plantillas',
-    // blank
-    blank: 'en blanco',
-    // letter
-    letter: 'carta',
-    // resume
-    resume: 'currículum',
-    // report
-    report: 'informe',
-    // invoice
-    invoice: 'factura',
-    // Five local starting layouts. No account or cloud storage required.
-    note: 'Cinco diseños iniciales locales. No requiere cuenta ni almacenamiento en la nube.',
+    types: 'Tipo de plantilla',
+    kinds: {
+      blank: 'En blanco',
+      letter: 'Carta',
+      resume: 'Currículum',
+      report: 'Informe',
+      invoice: 'Factura',
+    },
+    blankCard: 'Página en blanco',
+    blankNote: 'Una página vacía del tamaño que elija, lista para completarla en otra herramienta.',
+    pro: 'Pro',
+    free: 'Gratis',
+    note: '48 diseños: 5 gratuitos y 7 Pro de cada tipo, cada uno con un texto de ejemplo listo para editar. Todo se crea en su navegador.',
+    names: {
+      'letter-classic': 'Carta de presentación clásica',
+      'letter-business': 'Carta comercial',
+      'letter-minimal': 'Nota de agradecimiento minimalista',
+      'letter-complaint': 'Carta de reclamación',
+      'letter-resignation': 'Carta de dimisión',
+      'letter-executive': 'Carta de propuesta ejecutiva',
+      'letter-recommendation': 'Recomendación con monograma',
+      'letter-sidebar': 'Carta de presentación con barra lateral',
+      'letter-notice': 'Aviso de renovación de alquiler',
+      'letter-pitch': 'Carta de propuesta creativa',
+      'letter-legal': 'Aviso formal de rescisión',
+      'letter-gratitude': 'Agradecimiento elegante al cliente',
+      'resume-classic': 'Currículum clásico de finanzas',
+      'resume-modern': 'Currículum moderno de desarrollador',
+      'resume-graduate': 'Currículum de recién titulado a dos columnas',
+      'resume-sales': 'Currículum de director comercial',
+      'resume-nurse': 'Currículum de enfermera titulada',
+      'resume-executive': 'Currículum ejecutivo con barra lateral',
+      'resume-designer': 'Currículum de diseñadora con foto',
+      'resume-tech': 'Currículum de líder técnico',
+      'resume-elegant': 'Currículum elegante de marketing',
+      'resume-bold': 'Currículum audaz de jefe de proyecto',
+      'resume-teacher': 'Currículum de docente',
+      'resume-architect': 'Currículum minimalista de arquitecto',
+      'report-business': 'Informe empresarial',
+      'report-status': 'Informe de estado del proyecto',
+      'report-minutes': 'Acta de reunión',
+      'report-research': 'Artículo de investigación',
+      'report-kpi': 'Informe mensual de KPI',
+      'report-annual': 'Informe anual con portada',
+      'report-proposal': 'Propuesta comercial',
+      'report-quarterly': 'Revisión trimestral del negocio',
+      'report-whitepaper': 'Libro blanco',
+      'report-marketing': 'Plan de marketing',
+      'report-casestudy': 'Caso de éxito',
+      'report-board': 'Resumen ejecutivo para el consejo',
+      'invoice-freelance': 'Factura de diseño freelance',
+      'invoice-consulting': 'Factura de consultoría por horas',
+      'invoice-product': 'Factura de venta de productos',
+      'invoice-services': 'Factura de servicios a domicilio',
+      'invoice-classic': 'Factura contable clásica',
+      'invoice-agency': 'Factura de iguala de agencia',
+      'invoice-quote': 'Presupuesto de obra',
+      'invoice-photo': 'Factura de estudio fotográfico',
+      'invoice-it': 'Factura de servicios informáticos',
+      'invoice-legal': 'Factura jurídica y de asesoría',
+      'invoice-wholesale': 'Factura de pedido mayorista',
+      'invoice-interior': 'Factura de interiorismo',
+    },
+  },
+  pro: {
+    note: 'Plantilla Pro: la vista previa es gratuita; la descarga forma parte del plan {plan}.',
+    required:
+      'Esta plantilla forma parte del plan {plan}. Puede seguir viendo la vista previa o elegir una plantilla gratuita.',
   },
   preview: {
-    // Document preview
     title: 'Vista previa del documento',
-    // Choose a template, enter your details and preview your PDF.
     empty: 'Elija una plantilla, introduzca sus datos y previsualice su PDF.',
-    // Previous page
     previous: 'Página anterior',
-    // Next page
     next: 'Página siguiente',
-    // Page {page} of {count}
     pageOf: 'Página {page} de {count}',
-    // Created PDF page {page}
     thumbnail: 'Página {page} del PDF creado',
-    // Settings changed. Update preview to see the new PDF.
     stale: 'Los ajustes han cambiado. Actualice la vista previa para ver el nuevo PDF.',
   },
   settings: {
-    // Document settings
     title: 'Ajustes del documento',
-    // Document title
-    documentTitle: 'Título del documento',
-    // Subtitle / contact details
-    subtitle: 'Subtítulo / datos de contacto',
-    // Page size
+    fields: {
+      blank: { title: 'Título del documento', subtitle: 'Subtítulo', subtitleHint: '' },
+      letter: {
+        title: 'Su nombre',
+        subtitle: 'Sus datos de contacto',
+        subtitleHint: 'Separe los elementos con |, por ejemplo: correo | teléfono | ciudad.',
+      },
+      resume: {
+        title: 'Nombre completo',
+        subtitle: 'Titular y datos de contacto',
+        subtitleHint: 'El primer elemento es su titular profesional. Separe los elementos con |.',
+      },
+      report: {
+        title: 'Título del documento',
+        subtitle: 'Subtítulo y datos',
+        subtitleHint:
+          'El primer elemento es el subtítulo; después, datos como el autor y la fecha. Sepárelos con |.',
+      },
+      invoice: {
+        title: 'Nombre de la empresa',
+        subtitle: 'Datos de la empresa',
+        subtitleHint: 'Dirección, correo, teléfono, NIF… separados por |.',
+      },
+    },
     pageSize: 'Tamaño de página',
-    // A4
     sizeA4: 'A4',
-    // US Letter
     sizeLetter: 'Carta de EE. UU.',
-    // Accent color
     accent: 'Color de énfasis',
-    // Document content
     content: 'Contenido del documento',
-    // Seller, recipient and payment details
-    contentInvoice: 'Datos del vendedor, del destinatario y del pago',
-    // Start a line with # for a section heading. Long documents paginate automatically.
-    contentHint:
-      'Empiece una línea con # para crear un encabezado de sección. Los documentos largos se paginan automáticamente.',
-    // Your letter
+    useSample: 'Usar el texto de ejemplo',
+    syntax: {
+      title: 'Ayuda de formato',
+      heading: ['# Experiencia', 'Encabezado de sección'],
+      entry: ['## Puesto | 2022 – 2026', 'Entrada con una fecha a la derecha'],
+      bullet: ['- Texto', 'Viñeta'],
+      numbered: ['1. Texto', 'Elemento numerado'],
+      meter: ['- Habilidad [80%]', 'Indicador de habilidad'],
+      callout: ['> Texto', 'Recuadro destacado'],
+      table: ['| Artículo | Precio |', 'Fila de tabla (la primera fila es el encabezado)'],
+      stat: ['! 42% | Crecimiento', 'Cifra clave'],
+      columns: ['---', 'Diseños a dos columnas: las líneas de arriba van a la columna lateral'],
+      paragraphs: 'Deje una línea vacía entre párrafos. Los documentos largos continúan en páginas nuevas.',
+    },
+    image: {
+      choose: 'Elegir imagen',
+      change: 'Cambiar imagen',
+      logo: 'Logotipo',
+      photo: 'Foto',
+      hint: 'PNG o JPG, hasta 5 MB.',
+      remove: 'Quitar la imagen',
+      invalid: 'Use una imagen PNG o JPG de 5 MB como máximo.',
+    },
     defaultTitle: 'Su carta',
-    // document
     defaultName: 'documento',
-    // Update preview
     update: 'Actualizar la vista previa',
-    // Create & Download PDF
     create: 'Crear y descargar PDF',
   },
   invoice: {
-    // Invoice number
     number: 'Número de factura',
-    // Currency code
     currency: 'Código de moneda',
-    // Item {n}
+    issueDate: 'Fecha de emisión',
+    dueDate: 'Fecha de vencimiento',
+    validUntil: 'Válido hasta',
+    taxRate: 'Tipo de IVA (%)',
+    discount: 'Descuento (%)',
+    billTo: 'Facturar a (datos del cliente)',
+    notes: 'Notas y datos de pago',
     item: 'Concepto {n}',
-    // description {n}
     description: 'descripción {n}',
-    // quantity {n}
     quantity: 'cantidad {n}',
-    // price {n}
     price: 'precio {n}',
-    // Remove item {n}
     remove: 'Quitar el concepto {n}',
-    // Add invoice item
     add: 'Añadir un concepto a la factura',
   },
+  pdf: {
+    invoice: 'Factura',
+    quote: 'Presupuesto',
+    number: 'N.º',
+    issueDate: 'Fecha de emisión',
+    dueDate: 'Vencimiento',
+    validUntil: 'Válido hasta',
+    billTo: 'Facturar a',
+    description: 'Descripción',
+    quantity: 'Cant.',
+    unitPrice: 'Precio unitario',
+    amount: 'Importe',
+    subtotal: 'Subtotal',
+    discount: 'Descuento ({rate} %)',
+    tax: 'IVA ({rate} %)',
+    total: 'Total',
+    totalDue: 'Total a pagar',
+    notes: 'Notas',
+    acceptance: 'Aceptado por (nombre y firma)',
+    date: 'Fecha',
+    page: 'Página {n} de {count}',
+  },
   steps: {
-    // Creating your PDF…
     creating: 'Creando su PDF…',
   },
 };

@@ -11,6 +11,7 @@
  * anything is decompressed, and the rebuilt tables are capped at MAX_FONT_BYTES.
  */
 import fontkit from '@pdf-lib/fontkit';
+import { unzlibSync } from 'fflate';
 import { MAX_FONT_BYTES } from './font-validation';
 
 const WOFF2 = 0x774f4632; // 'wOF2'
@@ -398,4 +399,57 @@ export function woff2ToSfnt(bytes: Uint8Array): Uint8Array {
   } catch (error) {
     throw error instanceof Woff2Error ? error : invalid();
   }
+}
+
+/**
+ * The font program inside a WOFF (1) file, or the bytes unchanged for any other font. pdf-lib can embed WOFF, but
+ * fontkit inflates its tables in slow JavaScript on every access: decoding once with fflate made Create PDF's
+ * library faces about ten times faster to embed. Bounds are checked; a damaged file throws.
+ */
+export function woffToSfnt(bytes: Uint8Array): Uint8Array {
+  if (bytes.length < 44) return bytes;
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (v.getUint32(0) !== 0x774f4646) return bytes;
+  const n = v.getUint16(12);
+  if (44 + n * 20 > bytes.length) throw new Error('The font table directory is invalid.');
+  let decoded = 0;
+  const tables = Array.from({ length: n }, (_, i) => {
+    const o = 44 + i * 20;
+    const [tag, offset, length, original, sum] = [0, 4, 8, 12, 16].map((k) => v.getUint32(o + k));
+    if (offset + length > bytes.length || (decoded += original) > MAX_FONT_BYTES)
+      throw new Error('The font table directory is invalid.');
+    const raw = bytes.subarray(offset, offset + length);
+    // The output buffer is sized from the directory, so a deflate bomb in an uploaded font cannot grow memory.
+    const data = length < original ? unzlibSync(raw, { out: new Uint8Array(original) }) : raw;
+    if (data.length !== original) throw new Error('The font table directory is invalid.');
+    return { tag, sum, data };
+  });
+  let size = 12 + 16 * n;
+  const offsets = tables.map((t) => {
+    const at = size;
+    size += (t.data.length + 3) & ~3;
+    return at;
+  });
+  const out = new Uint8Array(size);
+  const w = new DataView(out.buffer);
+  let range = 1,
+    selector = 0;
+  while (range * 2 <= n) {
+    range *= 2;
+    selector++;
+  }
+  w.setUint32(0, v.getUint32(4));
+  w.setUint16(4, n);
+  w.setUint16(6, range * 16);
+  w.setUint16(8, selector);
+  w.setUint16(10, n * 16 - range * 16);
+  tables.forEach((t, i) => {
+    const o = 12 + i * 16;
+    w.setUint32(o, t.tag);
+    w.setUint32(o + 4, t.sum);
+    w.setUint32(o + 8, offsets[i]);
+    w.setUint32(o + 12, t.data.length);
+    out.set(t.data, offsets[i]);
+  });
+  return out;
 }

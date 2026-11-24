@@ -30,6 +30,7 @@ export const FEATURES = [
   'sign.simple',
   'sign.certified',
   'create.templates',
+  'create.templates-pro', // the 28 Pro designs of Create PDF (everyone can preview them; download needs Pro)
   'ai.chat',
   'ai.multi-document',
   'ai.summarize',

@@ -70,6 +70,7 @@ const FREE_FEATURES = [
 const PRO_FEATURES = [
   ...FREE_FEATURES,
   'pages.advanced',
+  'create.templates-pro',
   'convert.from-pdf',
   'ocr',
   'security.redact',

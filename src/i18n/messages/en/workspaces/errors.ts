@@ -36,6 +36,7 @@ const errors = {
     createTooManyPages: 'This template is limited to 300 pages.',
     createFontChars:
       'The selected font cannot display every character. Choose a compatible font in Font Library.',
+    createImage: 'Use a PNG or JPG picture of at most 5 MB.',
     invoiceItems: 'Use a three-letter currency code and no more than 200 invoice items.',
     invoiceNumbers: 'Invoice quantities and prices must be valid non-negative numbers.',
     /** Editor export. */
