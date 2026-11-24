@@ -2,6 +2,29 @@
 const resume = {
   title: 'Resume Builder',
   defaultName: 'resume',
+  /** First screen: what the visitor wants to do. */
+  start: {
+    heading: 'What would you like to do?',
+    createTitle: 'Create a resume',
+    createBody: 'Fill in a simple form, pick a design and download a print-ready PDF.',
+    createCta: 'Start creating',
+    draftNote: 'Your saved draft opens where you left it.',
+    analyseTitle: 'Edit & analyse my resume',
+    analyseBody: 'Upload your resume (PDF or Word). Get an ATS score, the weak points found by AI and a one-click quick fix.',
+    analyseCta: 'Upload my resume',
+    pro: 'ATS score and AI are part of {plan}.',
+    back: 'Change',
+    createMode: 'Creating a resume',
+    analyseMode: 'Editing & analysing a resume',
+  },
+  /** After "Quick fix with AI": the improved resume is in the form. */
+  fixed: {
+    title: 'AI improved your resume',
+    intro: 'The improved version is now in the builder below. Check every line and fill in any [placeholder] before you download.',
+    undo: 'Undo quick fix',
+    undone: 'Quick fix undone: your resume is back as it was.',
+    dismiss: 'Close',
+  },
   form: {
     title: 'Your resume',
     loadSample: 'Load sample',
@@ -197,6 +220,9 @@ const resume = {
     run: 'Find weak points with AI',
     running: 'Reading your resume…',
     cancel: 'Cancel',
+    quickFix: 'Quick fix with AI',
+    quickFixNote: 'Rewrites the weak parts in one go and opens the result in the builder. Nothing is invented: missing numbers become [placeholders].',
+    quickFixRunning: 'Fixing your resume…',
     importRun: 'Import into builder',
     importNote: 'Fills the form from a PDF or Word file with AI.',
     importConfirm: 'Replace what is in the form with the imported resume?',

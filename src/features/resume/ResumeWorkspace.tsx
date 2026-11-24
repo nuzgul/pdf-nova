@@ -1,6 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ic_check, ic_download, ic_workspace_premium } from '@/components/icons/paths';
+import {
+  ic_auto_awesome,
+  ic_check,
+  ic_download,
+  ic_edit_document,
+  ic_fact_check,
+  ic_workspace_premium,
+} from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { withBasePath } from '@/config/base-path';
 import { useI18n } from '@/i18n/client';
@@ -78,6 +85,23 @@ export default function ResumeWorkspace({ slug }: WorkspaceProps) {
   const [page, setPage] = useState(1);
   const [refused, setRefused] = useState<{ signedIn: boolean } | null>(null);
   const task = useTask<boolean>();
+  /** First screen (create or analyse), then the chosen view. */
+  const [view, setView] = useState<'start' | 'create' | 'analyse'>('start');
+  /** The last quick fix: what changed, and the resume before it (for Undo). */
+  const [fixed, setFixed] = useState<{ changes: string[]; before: Resume } | null>(null);
+  const [undone, setUndone] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const open = (next: 'create' | 'analyse') => {
+    setView(next);
+    requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  };
+  function quickFixed(next: Resume, changes: string[]) {
+    setFixed({ changes, before: resume });
+    setUndone(false);
+    setResume(next);
+    setSource({ kind: 'form' });
+    open('create');
+  }
 
   const design = designOf(designId) ?? DESIGNS[0];
   const feature = featureOf(design);
@@ -214,8 +238,134 @@ export default function ResumeWorkspace({ slug }: WorkspaceProps) {
   );
   const confirmText = confirm === 'sample' ? t.form.confirmSample : t.form.confirmClear;
 
+  const proPlan = planNameFor('resume.ai-review');
+  const cardClass = cn(
+    'group flex h-full flex-col items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 text-start shadow-sm transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6',
+    focusRing,
+  );
+  const analysis = (
+    <>
+      <SourceCard t={t} source={source} onSource={setSource} jobAd={jobAd} onJobAd={setJobAd} />
+      <AtsPanel
+        t={t}
+        locked={lacks(account.planId, 'resume.ats')}
+        signedIn={account.signedIn}
+        source={source}
+        jobAd={jobAd}
+        formInput={formInput}
+        formKey={formKey}
+      />
+      <AiReviewPanel
+        t={t}
+        locked={lacks(account.planId, 'resume.ai-review')}
+        signedIn={account.signedIn}
+        source={source}
+        jobAd={jobAd}
+        resume={resume}
+        onResume={setResume}
+        onQuickFixed={quickFixed}
+        onImported={() => open('create')}
+      />
+    </>
+  );
+
+  if (view === 'start')
+    return (
+      <div ref={top} className="mx-auto max-w-[1100px] px-4 py-6 sm:px-6">
+        <h2 className="mb-4 text-center text-title-lg font-semibold text-on-surface">{t.start.heading}</h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <button type="button" onClick={() => open('create')} className={cardClass}>
+            <span className="grid size-12 place-items-center rounded-xl bg-primary-fixed text-on-primary-fixed">
+              <SvgIcon d={ic_edit_document} size={26} />
+            </span>
+            <span className="text-title-md font-semibold text-on-surface">{t.start.createTitle}</span>
+            <span className="text-body-md text-on-surface-variant">{t.start.createBody}</span>
+            {!blank && <span className="text-body-sm text-on-surface-variant">{t.start.draftNote}</span>}
+            <span className="mt-auto inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-label-md font-semibold text-on-primary">
+              {t.start.createCta}
+            </span>
+          </button>
+          <button type="button" onClick={() => open('analyse')} className={cardClass}>
+            <span className="grid size-12 place-items-center rounded-xl bg-primary-fixed text-on-primary-fixed">
+              <SvgIcon d={ic_fact_check} size={26} />
+            </span>
+            <span className="text-title-md font-semibold text-on-surface">{t.start.analyseTitle}</span>
+            <span className="text-body-md text-on-surface-variant">{t.start.analyseBody}</span>
+            <span className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
+              <SvgIcon d={ic_workspace_premium} size={16} className="mt-0.5 shrink-0 text-primary" />
+              {fmt(t.start.pro, { plan: proPlan })}
+            </span>
+            <span className="mt-auto inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-label-md font-semibold text-on-primary">
+              {t.start.analyseCta}
+            </span>
+          </button>
+        </div>
+      </div>
+    );
+
+  const modeBar = (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-container-low px-3 py-2">
+      <p className="flex items-center gap-1.5 text-label-md font-semibold text-on-surface">
+        <SvgIcon d={view === 'create' ? ic_edit_document : ic_fact_check} size={18} className="text-primary" />
+        {view === 'create' ? t.start.createMode : t.start.analyseMode}
+      </p>
+      <button type="button" onClick={() => setView('start')} className={btn}>
+        {t.start.back}
+      </button>
+    </div>
+  );
+
+  if (view === 'analyse')
+    return (
+      <div ref={top} className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
+        {modeBar}
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">{analysis}</div>
+      </div>
+    );
+
   return (
-    <div className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
+    <div ref={top} className="mx-auto max-w-[1720px] px-4 py-4 sm:px-6">
+      {modeBar}
+      {fixed && (
+        <div
+          role="status"
+          className="mb-4 flex flex-col gap-2 rounded-2xl border border-primary/40 bg-primary-fixed/40 p-4"
+        >
+          <p className="flex items-center gap-1.5 text-title-sm font-semibold text-on-primary-fixed">
+            <SvgIcon d={ic_auto_awesome} size={20} />
+            {t.fixed.title}
+          </p>
+          <p className="text-body-sm text-on-primary-fixed">{t.fixed.intro}</p>
+          {fixed.changes.length > 0 && (
+            <ul className="list-disc ps-5 text-body-sm text-on-primary-fixed">
+              {fixed.changes.map((c, i) => (
+                <li key={i}>{c}</li>
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setResume(fixed.before);
+                setFixed(null);
+                setUndone(true);
+              }}
+              className={btn}
+            >
+              {t.fixed.undo}
+            </button>
+            <button type="button" onClick={() => setFixed(null)} className={btn}>
+              {t.fixed.dismiss}
+            </button>
+          </div>
+        </div>
+      )}
+      {undone && (
+        <p role="status" className="mb-4 text-body-sm text-on-surface">
+          {t.fixed.undone}
+        </p>
+      )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
         <div className="flex flex-col gap-4">
           <StudioPanel title={t.form.title}>
@@ -427,27 +577,7 @@ export default function ResumeWorkspace({ slug }: WorkspaceProps) {
           </StudioPanel>
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
-        <SourceCard t={t} source={source} onSource={setSource} jobAd={jobAd} onJobAd={setJobAd} />
-        <AtsPanel
-          t={t}
-          locked={lacks(account.planId, 'resume.ats')}
-          signedIn={account.signedIn}
-          source={source}
-          jobAd={jobAd}
-          formInput={formInput}
-          formKey={formKey}
-        />
-        <AiReviewPanel
-          t={t}
-          locked={lacks(account.planId, 'resume.ai-review')}
-          signedIn={account.signedIn}
-          source={source}
-          jobAd={jobAd}
-          resume={resume}
-          onResume={setResume}
-        />
-      </div>
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">{analysis}</div>
     </div>
   );
 }

@@ -9,7 +9,7 @@ vi.mock('./provider', () => ({
   },
 }));
 
-import { parseImport, parseResumeRequest, parseReview, runResumeTask } from './resume';
+import { parseFix, parseImport, parseResumeRequest, parseReview, runResumeTask } from './resume';
 
 const point = (over: Record<string, unknown> = {}) => ({
   section: 'experience',
@@ -94,6 +94,7 @@ describe('parseResumeRequest', () => {
       locale: 'fr',
     });
     expect(parseResumeRequest({ mode: 'import', text: 'x', jobAd: 'ad' }).jobAd).toBeUndefined();
+    expect(parseResumeRequest({ mode: 'fix', text: 'x', jobAd: 'ad' }).jobAd).toBe('ad');
   });
 
   it('rejects other modes, empty or over-long text and a long job ad', () => {
@@ -125,5 +126,30 @@ describe('runResumeTask', () => {
       code: 'PROVIDER_ERROR',
     });
     expect(calls).toHaveLength(2);
+  });
+});
+
+describe('quick fix', () => {
+  it('reads the rewritten resume and at most 12 change lines', () => {
+    const fixed = parseFix(
+      JSON.stringify({
+        name: 'Jane Doe',
+        experience: [{ title: 'Analyst', org: 'Acme', bullets: ['Cut report time by [X%]'] }],
+        changes: ['Rewrote bullets', '', 7, ...Array.from({ length: 20 }, (_, i) => `Change ${i}`)],
+      }),
+    );
+    expect(fixed.resume.experience[0].bullets).toEqual(['Cut report time by [X%]']);
+    expect(fixed.changes[0]).toBe('Rewrote bullets');
+    expect(fixed.changes).toHaveLength(12);
+  });
+
+  it('sends the job ad, forbids invented facts and returns mode fix', async () => {
+    answers.push(JSON.stringify({ name: 'Jane', skills: ['SQL'], changes: ['Shorter summary'] }));
+    const result = await runResumeTask({ mode: 'fix', text: 'Jane, SQL', jobAd: 'Needs SQL', locale: 'fr' });
+    expect(result).toMatchObject({ mode: 'fix', resume: { name: 'Jane' }, changes: ['Shorter summary'] });
+    expect(calls[0].user).toContain('<job_ad>');
+    expect(calls[0].system).toContain('Never invent');
+    expect(calls[0].system).toContain('page language: fr');
+    expect(calls[0].maxTokens).toBe(4000);
   });
 });

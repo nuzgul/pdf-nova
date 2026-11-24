@@ -4,12 +4,13 @@ import type { Resume } from '@/lib/resume/model';
  * Resume AI contract (POST /api/ai/resume). Shared by the route and the Resume Builder workspace, so it stays free
  * of server-only imports. The resume text is extracted in the browser; only that text is sent.
  */
-export type ResumeAiMode = 'review' | 'import';
+/** review: weak points · import: the file into the form · fix: the whole resume rewritten ("Quick fix with AI"). */
+export type ResumeAiMode = 'review' | 'import' | 'fix';
 
 export interface ResumeAiRequest {
   mode: ResumeAiMode;
   text: string;
-  /** Review only: the job ad the resume is read against. */
+  /** Review and fix: the job ad the resume is read against. */
   jobAd?: string;
   /** Page language, for the wording of the answer (the review follows the resume's own language). */
   locale?: string;
@@ -40,7 +41,10 @@ export interface ResumeReview {
   summary: string;
   weakPoints: WeakPoint[];
 }
-export type ResumeAiResponse = { mode: 'review'; review: ResumeReview } | { mode: 'import'; resume: Resume };
+export type ResumeAiResponse =
+  | { mode: 'review'; review: ResumeReview }
+  | { mode: 'import'; resume: Resume }
+  | { mode: 'fix'; resume: Resume; changes: string[] };
 
 export const RESUME_AI_LIMITS = {
   /** Characters accepted in a request. */
@@ -50,4 +54,6 @@ export const RESUME_AI_LIMITS = {
   promptChars: 12_000,
   jobAdPromptChars: 3_000,
   weakPoints: 12,
+  /** Quick fix: at most this many "what changed" lines. */
+  changes: 12,
 } as const;

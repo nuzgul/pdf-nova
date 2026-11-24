@@ -42,6 +42,8 @@ export function AiReviewPanel({
   jobAd,
   resume,
   onResume,
+  onQuickFixed,
+  onImported,
 }: {
   t: T;
   locked: boolean;
@@ -50,6 +52,10 @@ export function AiReviewPanel({
   jobAd: string;
   resume: Resume;
   onResume: (next: Resume) => void;
+  /** "Quick fix with AI" finished: the workspace puts the rewritten resume in the form (and keeps the old one for Undo). */
+  onQuickFixed: (fixed: Resume, changes: string[]) => void;
+  /** The imported resume replaced the form. */
+  onImported?: () => void;
 }) {
   const a = t.ai;
   const { locale } = useI18n();
@@ -81,16 +87,20 @@ export function AiReviewPanel({
       mode,
       text: sourceText,
       locale,
-      ...(mode === 'review' && jobAd.trim() ? { jobAd } : {}),
+      ...(mode !== 'import' && jobAd.trim() ? { jobAd } : {}),
     };
     await task.run(async (step, signal) => {
-      step(a.running);
+      step(mode === 'fix' ? a.quickFixRunning : a.running);
       try {
         const answer = await postJson<ResumeAiResponse>('/api/ai/resume', body, signal);
         if (answer.mode === 'review') {
           setReview(answer.review);
           setApplied(new Set());
           setMissed(new Set());
+        } else if (answer.mode === 'fix') {
+          // The old review's "Now" texts no longer match the rewritten resume.
+          setReview(null);
+          onQuickFixed(answer.resume, answer.changes);
         } else {
           setImported(answer.resume);
         }
@@ -161,15 +171,27 @@ export function AiReviewPanel({
       <p className="text-body-sm text-on-surface-variant">{a.intro}</p>
       {notice}
       {task.state.status === 'error' && <ErrorNotice message={task.state.message} onDismiss={task.reset} />}
+      <div className="flex flex-col gap-1.5 rounded-xl bg-primary-fixed/40 p-3">
+        <button
+          type="button"
+          disabled={task.running || !sourceText.trim()}
+          onClick={() => void call('fix')}
+          className={cn(
+            'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-label-md font-semibold text-on-primary disabled:opacity-50',
+            focusRing,
+          )}
+        >
+          <SvgIcon d={ic_auto_awesome} size={18} />
+          {a.quickFix}
+        </button>
+        <p className="text-body-sm text-on-primary-fixed">{a.quickFixNote}</p>
+      </div>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           disabled={task.running || !sourceText.trim()}
           onClick={() => void call('review')}
-          className={cn(
-            'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-label-md font-semibold text-on-primary disabled:opacity-50',
-            focusRing,
-          )}
+          className={secondary}
         >
           <SvgIcon d={ic_auto_awesome} size={18} />
           {a.run}
@@ -208,6 +230,7 @@ export function AiReviewPanel({
                 setImported(null);
                 setReview(null);
                 setDone(a.imported);
+                onImported?.();
               }}
               className={cn(
                 'min-h-10 rounded-lg bg-primary px-3 text-label-md font-semibold text-on-primary',
