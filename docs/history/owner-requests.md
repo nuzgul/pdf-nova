@@ -2781,3 +2781,23 @@ deployed. Ledger: docs/bug-free-pass/FINDINGS.md; state: top of docs/HANDOFF.md.
 
 Header links grow + red underline on hover, search grows on focus (pdf-nova); full glass pill + site search on
 hanoon-labs. Committed, not deployed. State: top of docs/HANDOFF.md.
+
+## 2026-11-24 — Tool-tile demos, Create PDF templates, Maker tool, home redesign
+
+> "in second screenshot there is simple animated explain what tool do, so i want to create same design animation
+> for each tool in tools page … when hover over tool box will lauch animation in that box … also when first visite
+> page, edit pdf tool will lauch the animation and then animated mouse arrow will display on tool, then move next
+> box then vanish" + "in creeate pdf section, give ready template ready for each option and so many, like 5 free and
+> 7 more pro which should be really worth the money"
+
+Follow-up the same day:
+
+> "after u finish do the points bellow: add create resume or invoice or rapport as 1 tool and keep create pdf … add
+> another section in home page right under scanner in ur browser section, same style reverse content and same
+> animation style with create resume and rapport and invoice; replace redact pdf in home page with create resume,
+> invoice; redo the section in screenshot, redesign to be more creative and modern"
+
+49 tile demos (hover / focus / touch-in-view) + first-visit pointer hint; 48 Create PDF designs (5 Free + 7 Pro per
+type) with sample text and thumbnails, Pro download gated; new Resume, Invoice & Report Maker tool; home Maker card
+under the scanner's (Maker replaces Redact in Popular); privacy & performance section redone as a bento. Branch
+`claude/tool-demos-templates`, not deployed. State: top of docs/HANDOFF.md.

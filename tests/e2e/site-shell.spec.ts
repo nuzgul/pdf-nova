@@ -192,10 +192,22 @@ test('home: a second, mirrored flagship card for Scan to PDF, and the plans with
     (await scan.locator('.nh-flagship-copy').boundingBox())!,
   ];
   expect(stage.x).toBeLessThan(copy.x);
-  const edit = page.locator('.nh-flagship:not(.nh-flagship-scan)');
-  expect((await edit.locator('.nh-stage').boundingBox())!.x).toBeGreaterThan(
-    (await edit.locator('.nh-flagship-copy').boundingBox())!.x,
-  );
+  // The editor's card and the Maker's card under the scanner's have their words first.
+  for (const slug of ['edit-pdf', 'resume-invoice-report-maker']) {
+    const card = page.locator(`.nh-flagship[data-slug="${slug}"]`);
+    expect((await card.locator('.nh-stage').boundingBox())!.x).toBeGreaterThan(
+      (await card.locator('.nh-flagship-copy').boundingBox())!.x,
+    );
+  }
+  const maker = page.locator('.nh-flagship-make');
+  await expect(
+    maker.getByRole('link', { name: 'Make a document – Resume, Invoice & Report Maker', exact: true }),
+  ).toHaveAttribute('href', '/resume-invoice-report-maker');
+  await maker.scrollIntoViewIfNeeded();
+  await expect(maker).toHaveAttribute('data-play', '');
+  await expect
+    .poll(() => maker.locator('.nh-make-tag').evaluate((e) => getComputedStyle(e).opacity), { timeout: 8000 })
+    .toBe('1');
   // Its demo plays when the card is in view and ends on the finished picture.
   await scan.scrollIntoViewIfNeeded();
   await expect(scan).toHaveAttribute('data-play', '');
@@ -221,7 +233,17 @@ test('home catalog: every category tab wears the number of tools it shows', asyn
     const tab = tabs.getByRole('tab', { name, exact: true });
     await tab.click();
     const count = Number(await tab.locator('.nh-tab-count').textContent());
-    await expect(page.locator('.nh-tool-card:visible')).toHaveCount(count);
+    // Distinct tools: in the Popular view the Maker has a card of its own and one under the scanner's.
+    await expect
+      .poll(
+        async () =>
+          new Set(
+            await page
+              .locator('.nh-tool-card:visible')
+              .evaluateAll((cards) => cards.map((c) => c.getAttribute('data-slug'))),
+          ).size,
+      )
+      .toBe(count);
     await expect(tab).toHaveAttribute('title', `${count} tools`);
   }
 });

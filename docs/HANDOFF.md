@@ -1,5 +1,61 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-24: Tool-tile demos, Create PDF templates, Resume/Invoice/Report Maker, home cards — LOCAL ONLY, not deployed (branch `claude/tool-demos-templates`, based on live `d4be879`)
+
+Owner (with screenshots of the home "Scan to PDF" stage, /tools and Create PDF): "create same design animation for
+each tool in tools page … when hover over tool box will launch animation in that box … fit the box resolution and
+make it responsive, also when first visit page, edit pdf tool will launch the animation and then animated mouse arrow
+will display on tool, then move next box then vanish" + "in create pdf section, give ready template for each option
+… like 5 free and 7 more pro which should be really worth the money".
+
+- **Tool demos (`4808312`):** `src/features/tools/components/ToolDemo.tsx` (49 scenes, one per registry slug; a unit
+  test fails if a tool has no scene), `tool-demo.css` (red stage like the home flagship card, sized with container
+  units so it fits any tile; plays on hover with a fine pointer, on keyboard focus, and once per tile on touch when
+  the tile scrolls into view; leaving the tile resets it; reduced motion shows the end state still; RTL mirrored),
+  `ToolDemoHint.tsx` (first visit with a mouse: PDF Editor plays, an animated pointer appears, moves to Edit PDF Text,
+  which plays, then fades; once per browser, `localStorage pdfnova:tool-demo-hint`; any scroll/key/click stops it).
+- **Create PDF templates (`a74d9b8`):** 48 designs, 5 Free + 7 Pro per Letter / Resume / Report / Invoice,
+  with sample text in en/fr/es/de/it (ar uses English samples: pdf-lib cannot shape Arabic), thumbnails in
+  `public/templates/*.webp` (regenerate: `npm run templates:thumbnails`). Engine: `src/lib/pdf/create-designs.ts`
+  (catalogue), `create-layout.ts`, `create-render.ts`; UI `src/features/create/CreateWorkspace.tsx` + `templates.ts`
+  + `samples/`. New entitlement `create.templates-pro` (Pro plan). Anyone can preview a Pro design; download asks
+  `/api/account/me` and shows the upgrade notice otherwise (fails closed). **Client-side gate only** (the PDF is made
+  in the browser). `woffToSfnt` (woff2.ts) makes Pro font embedding ~10x faster.
+
+- **Owner follow-up (same day):** "add create resume or invoice or rapport as 1 tool and keep create pdf … add another
+  section in home page right under scanner … same style reverse content and same animation … replace redact pdf in
+  home page with create resume, invoice … redo the section in screenshot, redesign to be more creative and modern".
+  - New tool **Resume, Invoice & Report Maker** (`/resume-invoice-report-maker`, registry `create.ts`, text in 6
+    languages, tile demo, search words): the same Create studio opened on Resume / Invoice / Report (36 designs);
+    Create PDF keeps all 5 tabs.
+  - Home catalog: the Maker replaces Redact PDF among the Popular cards (Redact is back in Security), and a third
+    flagship card sits under the scanner's (Popular view only, words first, stage animation: a form types in, an
+    invoice, a report and a resume fan out, the chart grows, the PDF mark lands; `MakePreview`, catalog.css
+    "Third flagship", played by CatalogFilter like the scan card). e2e `home-design` now counts 9 visible cards.
+  - Privacy & performance section redone as a bento (`home.css` "Privacy & performance"): a processing-route card
+    (dashed road between icon stops), the runtime card with a browser-window strip and glass icon tiles, and four
+    fact tiles (local tools with a ring = local share of all tools). Same copy, no new strings; entrance tied to
+    scrolling (CSS scroll timeline, none under reduced motion).
+
+**Checks (this PC, 2026-11-24):** typecheck + lint pass; unit (full) 1970 passed / 27 skipped / 0 failed; i18n:check
+0 missing; `npm run build` passes. e2e on the production build (home-design, new-tools(+mobile), expensive-feel,
+overlay-back, site-shell, i18n, workspace-placeholder, responsive.mobile, document-session): 64 passed, 5 failed →
+2 home tests updated for the intended layout (now pass), 2 document-session tests pass alone (load: the PDF editor
+did not open within 20 s with 2 workers), 1 open: `/fr/merge-pdf at 375px` layout shift 0.052 (limit 0.02) — the
+merge workspace measures 1333 px against its 1281 px reserve in English too, this branch does not touch it; not
+fixed. Create PDF / Maker height reserves re-measured on the build (`workspace-heights.ts`). Looked at in a browser
+(dev): /tools hover + first-visit pointer, /create-pdf and /resume-invoice-report-maker (1440 + 375, light + dark,
+Free download, Pro notice), home Maker card (frames of its demo, Arabic), new bento (1440/1024/375, dark, Arabic).
+Not checked: real phones, Safari/Firefox.
+
+**When the owner says deploy:** in this checkout (`E:\CLAUDE PROJECTS\pdf-nova`, branch
+`claude/tool-demos-templates`): `git fetch origin`; if `origin/claude/inspiring-galileo-9g9wm8` moved past `d4be879`,
+merge it and rerun typecheck/lint/unit/build; then `git push origin HEAD:claude/inspiring-galileo-9g9wm8` and
+`bash scripts/deploy.sh tool-demos-templates`. Live checks: /api/health revision, /tools hover on a tile + first-visit
+pointer (fresh profile), /create-pdf: pick a Free and a Pro design, download the Free one, Pro shows the notice.
+**Open:** the generic "Free, no sign-up" chips on the Create PDF page hold for the Free designs only;
+`workspace-heights.ts` `'create-pdf'` reserve not re-measured; preview box keeps its old `max-h-[75vh]` scroll.
+
 ## ▶ 2026-11-22: "Glassy Navbar" reel on the marketing header — LIVE (`96ca692`, tag `deploy-20261122-181315`), rollback image `pdf-nova-app:before-glassy-navbar-20261122-181315`
 
 Owner: "analyse this reel and do the same behavior to pdf-nova.com and hanoon-labs.com" (Facebook reel
