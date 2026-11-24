@@ -4,6 +4,7 @@ import { noteModelUsage } from '@/services/admin/usage';
 import { ApiError } from '@/services/api/errors';
 import { readTranslation, SYSTEM, TRANSLATION_SCHEMA, translationPrompt } from './anthropic';
 import type { Language, TranslateItem, TranslateResponseBody } from './translate-types';
+import type { JsonTask } from './json-task';
 import type { AiCitation, AiDocument, AiResponseBody, AiSegment, AiTask, AiTurn } from './types';
 
 // Groq's OpenAI-compatible API (https://console.groq.com/docs). Plain fetch: no SDK needed for one endpoint.
@@ -129,7 +130,7 @@ const wait = (ms: number, signal?: AbortSignal) =>
  * Status codes only are logged — never content.
  */
 async function complete(
-  body: { messages: Message[]; schema: object; maxTokens: number },
+  body: { messages: Message[]; schema: object | null; maxTokens: number },
   tooLong: 'api.aiTooLong' | 'api.translateTooLong',
   signal?: AbortSignal,
 ): Promise<{ content: string; finish: string }> {
@@ -138,10 +139,10 @@ async function complete(
   const request = JSON.stringify({
     model: env.GROQ_MODEL ?? DEFAULT_MODEL,
     messages: body.messages,
-    response_format: {
-      type: 'json_schema',
-      json_schema: { name: 'answer', strict: true, schema: body.schema },
-    },
+    // No schema: plain JSON mode (the prompt describes the shape and the caller validates it).
+    response_format: body.schema
+      ? { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema: body.schema } }
+      : { type: 'json_object' },
     max_completion_tokens: body.maxTokens,
     reasoning_effort: 'low',
   });
@@ -251,4 +252,22 @@ export async function translateItems(
     sourceLanguage: source?.name ?? done.sourceLanguage,
     items: items.map((it) => ({ id: it.id, text: translated.get(it.id) ?? it.text })),
   };
+}
+
+/** One JSON answer for a prompt (resume review and import): the raw JSON text, parsed and checked by the caller. */
+export async function runJsonTask({ system, user, maxTokens }: JsonTask, signal?: AbortSignal): Promise<string> {
+  const { content, finish } = await complete(
+    {
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: user },
+      ],
+      schema: null,
+      maxTokens,
+    },
+    'api.aiTooLong',
+    signal,
+  );
+  if (finish === 'length') throw new ApiError('PAYLOAD_TOO_LARGE', 'api.aiTooLong');
+  return content;
 }

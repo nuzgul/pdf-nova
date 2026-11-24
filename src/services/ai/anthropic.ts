@@ -4,6 +4,7 @@ import { getServerEnv } from '@/lib/env';
 import { noteModelUsage } from '@/services/admin/usage';
 import { ApiError } from '@/services/api/errors';
 import type { Language, TranslateItem, TranslateResponseBody } from './translate-types';
+import type { JsonTask } from './json-task';
 import type { AiCitation, AiDocument, AiResponseBody, AiSegment, AiTask, AiTurn } from './types';
 
 // Owner's choice (2026-10-16): Sonnet for answers, summaries and study guides; Haiku (much cheaper) for translation.
@@ -276,6 +277,39 @@ export async function translateItems(
     sourceLanguage: source?.name ?? done.sourceLanguage,
     items: items.map((it) => ({ id: it.id, text: translated.get(it.id) ?? it.text })),
   };
+}
+
+/**
+ * One JSON answer for a prompt (resume review and import) with Claude: the raw JSON text, parsed and checked by the
+ * caller. Same model and refusal fallback as the document answers.
+ */
+export async function runJsonTask({ system, user, maxTokens }: JsonTask, signal?: AbortSignal): Promise<string> {
+  const env = getServerEnv();
+  if (!env.ANTHROPIC_API_KEY) throw new ApiError('NOT_CONFIGURED', 'api.aiNotConfigured');
+  let message: Anthropic.Beta.BetaMessage;
+  let stream: ReturnType<Anthropic['beta']['messages']['stream']> | undefined;
+  try {
+    stream = getClient(env.ANTHROPIC_API_KEY).beta.messages.stream(
+      {
+        model: env.AI_MODEL ?? DOCUMENT_MODEL,
+        max_tokens: maxTokens,
+        system,
+        messages: [{ role: 'user', content: user }],
+        output_config: { effort: 'low' },
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+      },
+      { signal },
+    );
+    message = await stream.finalMessage();
+    noteModelUsage('anthropic', message.model, message.usage?.input_tokens, message.usage?.output_tokens);
+  } catch (error) {
+    noteAbortedUsage(stream);
+    providerError(error);
+  }
+  if (message.stop_reason === 'refusal') throw new ApiError('PROVIDER_REFUSED', 'api.aiRefused');
+  if (message.stop_reason === 'max_tokens') throw new ApiError('PAYLOAD_TOO_LARGE', 'api.aiTooLong');
+  return message.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
 }
 
 /**

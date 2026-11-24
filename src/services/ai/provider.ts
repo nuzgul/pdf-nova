@@ -20,6 +20,8 @@ export const runDocumentTask: typeof claude.runDocumentTask = (input, signal) =>
 export const translateItems: typeof claude.translateItems = (input, signal) =>
   engine().translateItems(input, signal);
 
+export const runJsonTask: typeof claude.runJsonTask = (input, signal) => engine().runJsonTask(input, signal);
+
 /** Which engine and models answer, for the admin AI page (names only — keys never leave the server). */
 export function aiEngineInfo(): {
   provider: 'anthropic' | 'groq' | null;
