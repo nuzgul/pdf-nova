@@ -257,13 +257,6 @@
   height: min(46cqh, 24cqw);
   border-radius: 2px;
 }
-/* Title and three lines only (forms, signatures). */
-.td .nl {
-  background:
-    linear-gradient(var(--tc) 0 0) 25.93% 17.02% / 46% 6% no-repeat,
-    repeating-linear-gradient(var(--ink) 0 13.33%, transparent 13.33% 33.33%) 50% 44.74% / 72% 24% no-repeat,
-    #ffffff;
-}
 /* The file-type tag in the page's corner. */
 .td .tg {
   position: absolute;

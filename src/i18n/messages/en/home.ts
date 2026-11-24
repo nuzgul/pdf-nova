@@ -121,7 +121,7 @@ const home = {
       link: 'Read our privacy approach',
     },
   },
-  /** Four facts under the comparison. The first value is a number filled in by the code. */
+  /** Four fact tiles under the route and runtime cards. The first value is a number filled in by the code. */
   metrics: {
     label: 'Workspace capabilities',
     localLabel: '01 // Local tools',
