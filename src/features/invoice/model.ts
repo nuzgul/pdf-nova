@@ -1,5 +1,5 @@
 import { createLocalStore } from '@/lib/storage/local-store';
-import { computeTotals, type InvoiceTotals } from '@/lib/invoice/totals';
+import { computeTotals, minorScale, type InvoiceTotals } from '@/lib/invoice/totals';
 import type { CountryPreset } from '@/lib/invoice/countries';
 import type { CreateDocumentOptions } from '@/lib/pdf/create';
 
@@ -138,13 +138,15 @@ export function num(value: string): number {
   const n = Number(value.trim().replace(',', '.'));
   return Number.isFinite(n) && n >= 0 ? n : 0;
 }
-const cents = (value: string) => Math.round(num(value) * 100);
+const minor = (value: string, scale: number) => Math.round(num(value) * scale);
 
-export function totalsOf(draft: Draft, preset: CountryPreset): InvoiceTotals {
+/** Totals in minor units of `currency` (cents; millimes for TND). */
+export function totalsOf(draft: Draft, preset: CountryPreset, currency = preset.currency): InvoiceTotals {
+  const scale = minorScale(currency);
   const lines = draft.rows.map((r) => ({
     description: r.description,
     quantity: num(r.quantity),
-    price: cents(r.price),
+    price: minor(r.price, scale),
     taxRate: rateOf(r, preset, draft.exempt),
   }));
   // Shipping is taxed at the rate of the largest line (same rule as the PDF).
@@ -154,7 +156,7 @@ export function totalsOf(draft: Draft, preset: CountryPreset): InvoiceTotals {
   );
   return computeTotals(lines, {
     discountPct: Math.min(100, num(draft.discount)),
-    shipping: cents(draft.shipping),
+    shipping: minor(draft.shipping, scale),
     shippingRate: largest?.taxRate ?? (draft.exempt ? 0 : preset.standardRate),
   });
 }

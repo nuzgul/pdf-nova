@@ -1,4 +1,5 @@
 'use client';
+import { minorDigits } from '@/lib/invoice/totals';
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { ic_add, ic_delete } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -130,11 +131,12 @@ export function InvoiceForm({
   );
   const money = useMemo(() => {
     const options = { style: 'currency', currency } as const;
+    const digits = minorDigits(currency);
     try {
       const nf = new Intl.NumberFormat(preset.locale || locale, options);
-      return (cents: number) => nf.format(cents / 100);
+      return (minor: number) => nf.format(minor / 10 ** digits);
     } catch {
-      return (cents: number) => `${(cents / 100).toFixed(2)} ${currency}`;
+      return (minor: number) => `${(minor / 10 ** digits).toFixed(digits)} ${currency}`;
     }
   }, [preset.locale, locale, currency]);
   const rateOptions = [

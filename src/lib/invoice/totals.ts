@@ -1,4 +1,4 @@
-/** Invoice maths in integer cents; every rounding is half up (line amounts per line, tax once per rate). */
+/** Invoice maths in integer minor units (cents; millimes for TND; yen for JPY, see minorScale); every rounding is half up (line amounts per line, tax once per rate). */
 export interface InvoiceLine {
   description: string;
   quantity: number;
@@ -61,3 +61,15 @@ export function computeTotals(
     total: subtotal - discount + opts.shipping + taxTotal,
   };
 }
+
+/** Decimals of a currency's minor unit (EUR 2, TND 3, JPY 0); 2 for an unknown code. */
+export function minorDigits(currency: string): number {
+  try {
+    return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
+/** Minor units in one unit of the currency: 100 for EUR, 1000 for TND, 1 for JPY. */
+export const minorScale = (currency: string) => 10 ** minorDigits(currency);

@@ -25,7 +25,7 @@ import {
   type Scheme,
   type TextStyle,
 } from './create-layout';
-import { computeTotals } from '@/lib/invoice/totals';
+import { computeTotals, minorDigits } from '@/lib/invoice/totals';
 import type { CreateDocumentOptions, CreatePdfLabels } from './create';
 
 interface Input {
@@ -667,29 +667,31 @@ function renderReport(x: X) {
   flow.render(blocks);
 }
 
-function money(locale: string | undefined) {
+function money(locale: string | undefined, digits = 2) {
   let nf: Intl.NumberFormat, qf: Intl.NumberFormat;
   try {
-    nf = new Intl.NumberFormat(locale || 'en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    nf = new Intl.NumberFormat(locale || 'en', { minimumFractionDigits: digits, maximumFractionDigits: digits });
     qf = new Intl.NumberFormat(locale || 'en', { maximumFractionDigits: 3 });
   } catch {
-    nf = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    nf = new Intl.NumberFormat('en', { minimumFractionDigits: digits, maximumFractionDigits: digits });
     qf = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
   }
   // Narrow no-break spaces (fr) are not in the PDF standard fonts: use the classic no-break space.
   const clean = (s: string) => s.split(NNBSP).join(NBSP).split(MINUS).join('-');
   return { amount: (n: number) => clean(nf.format(n)), qty: (n: number) => clean(qf.format(n)) };
 }
-const toCents = (n: number) => Math.round(n * 100);
 
 function renderInvoice(x: X) {
   const { c, s, d, f, labels: lb, o, S, W, M } = x;
   const inv = o.invoice;
-  const fmt = money(o.locale);
+  const digits = minorDigits(inv.currency);
+  const scale = 10 ** digits;
+  const fmt = money(o.locale, digits);
+  const toMinor = (n: number) => Math.round(n * scale);
   const lines = inv.items.map((it) => ({
     description: it.description,
     quantity: it.quantity,
-    price: toCents(it.price),
+    price: toMinor(it.price),
     taxRate: it.taxRate ?? inv.taxRate ?? 0,
   }));
   const own = inv.items.some((it) => it.taxRate !== undefined);
@@ -700,11 +702,11 @@ function renderInvoice(x: X) {
   );
   const t = computeTotals(lines, {
     discountPct: inv.discount ?? 0,
-    shipping: toCents(inv.shipping ?? 0),
+    shipping: toMinor(inv.shipping ?? 0),
     shippingRate: largest?.taxRate ?? inv.taxRate ?? 0,
   });
   const discountRate = inv.discount ?? 0;
-  const total = t.total / 100;
+  const total = t.total / scale;
   const taxLabel = (rate: number) =>
     inv.taxName ? `${inv.taxName} (${fmt.qty(rate)}%)` : fillLabel(lb.tax, { rate: fmt.qty(rate) });
   const sellerParts = [
@@ -915,7 +917,7 @@ function renderInvoice(x: X) {
         fmt.qty(it.quantity),
         fmt.amount(it.price),
         ...(own ? [`${fmt.qty(lines[i].taxRate)}%`] : []),
-        fmt.amount(t.lines[i].net / 100),
+        fmt.amount(t.lines[i].net / scale),
       ]),
     ],
     0,
@@ -925,14 +927,14 @@ function renderInvoice(x: X) {
   const tx = main.x + main.w - tw;
   const ls: TextStyle = { font: f.body, size: S * 0.95, color: s.muted, lh: 1.7 };
   const vs: TextStyle = { ...ls, color: s.ink };
-  const rowsOut: [string, string][] = [[lb.subtotal, fmt.amount(t.subtotal / 100)]];
+  const rowsOut: [string, string][] = [[lb.subtotal, fmt.amount(t.subtotal / scale)]];
   if (discountRate > 0)
     rowsOut.push([
       fillLabel(lb.discount, { rate: fmt.qty(discountRate) }),
-      `-${fmt.amount(t.discount / 100)}`,
+      `-${fmt.amount(t.discount / scale)}`,
     ]);
-  if (t.shipping > 0) rowsOut.push([lb.shipping, fmt.amount(t.shipping / 100)]);
-  for (const tx of t.taxes) rowsOut.push([taxLabel(tx.rate), fmt.amount(tx.tax / 100)]);
+  if (t.shipping > 0) rowsOut.push([lb.shipping, fmt.amount(t.shipping / scale)]);
+  for (const tx of t.taxes) rowsOut.push([taxLabel(tx.rate), fmt.amount(tx.tax / scale)]);
   const totalText = `${fmt.amount(total)} ${cur}`;
   main.need(rowsOut.length * lineHeight(ls) + 64);
   for (const [label, value] of rowsOut) {

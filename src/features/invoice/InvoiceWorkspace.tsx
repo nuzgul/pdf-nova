@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ic_check, ic_close, ic_image, ic_workspace_premium } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { withBasePath } from '@/config/base-path';
@@ -119,6 +119,8 @@ export default function InvoiceWorkspace({ slug }: WorkspaceProps) {
   const [preview, setPreview] = useState<{ file: File; pages: number; made: string } | null>(null);
   const [page, setPage] = useState(1);
   const task = useTask<boolean>();
+  /** A download is being made: a preview (automatic or asked for) must not start and cancel it. */
+  const saving = useRef(false);
   const designNotice = usePlanNotice('create.templates-pro');
 
   const design = designOf(designId) ?? defaultDesign('invoice');
@@ -132,7 +134,7 @@ export default function InvoiceWorkspace({ slug }: WorkspaceProps) {
     () => ({ ...typed, number: typedNumber ?? storedNumber ?? typed.number }),
     [typed, typedNumber, storedNumber],
   );
-  const totals = useMemo(() => totalsOf(draft, preset), [draft, preset]);
+  const totals = useMemo(() => totalsOf(draft, preset, currency), [draft, preset, currency]);
   const next = nextInvoiceNumber(draft.number);
 
   // The visitor's country from the server (no answer: the browser's region is used).
@@ -199,6 +201,17 @@ export default function InvoiceWorkspace({ slug }: WorkspaceProps) {
   }
 
   async function generate(save: boolean) {
+    if (saving.current) return false;
+    if (!save) return make(false);
+    saving.current = true;
+    try {
+      return await make(true);
+    } finally {
+      saving.current = false;
+    }
+  }
+
+  async function make(save: boolean) {
     if (save) {
       const features: FeatureKey[] = [];
       if (design.tier === 'pro') features.push('create.templates-pro');

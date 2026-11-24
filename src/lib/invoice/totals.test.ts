@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeTotals, type InvoiceLine } from './totals';
+import { computeTotals, minorDigits, minorScale, type InvoiceLine } from './totals';
 
 const line = (quantity: number, price: number, taxRate: number): InvoiceLine => ({
   description: 'x',
@@ -41,5 +41,21 @@ describe('computeTotals', () => {
   });
   it('handles an empty invoice', () => {
     expect(computeTotals([], none).total).toBe(0);
+  });
+});
+
+describe('currency minor units', () => {
+  it('uses the decimals of each currency', () => {
+    expect(minorDigits('EUR')).toBe(2);
+    expect(minorDigits('TND')).toBe(3);
+    expect(minorDigits('JPY')).toBe(0);
+    expect(minorDigits('???')).toBe(2);
+    expect(minorScale('TND')).toBe(1000);
+  });
+
+  it('keeps millimes on Tunisian invoices: 5.5 at 19 % = 1.045, not 1.05', () => {
+    const t = computeTotals([line(1, 5500, 19)], { discountPct: 0, shipping: 0, shippingRate: 0 });
+    expect(t.taxTotal).toBe(1045);
+    expect(t.total).toBe(6545);
   });
 });
