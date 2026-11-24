@@ -36,6 +36,7 @@ const WORKSPACE_HEIGHTS: Record<string, readonly [number, number]> = {
   'pdf-form-builder': [725, 637],
   'compare-pdf': [401, 229],
   'create-pdf': [1528, 761],
+  'resume-invoice-report-maker': [1528, 761],
   'pdf-to-word': [726, 402],
   'pdf-to-jpg': [1344, 570],
   'pdf-to-png': [1344, 588],

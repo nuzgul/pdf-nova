@@ -53,6 +53,12 @@ const home: DeepPartial<Messages['home']> = {
       'Photographiez une page : PDF NOVA repère ses bords, la redresse et corrige les ombres et la lumière jaune, comme un scanner à plat.',
     scanDetail: 'Recadrage et perspective corrigés automatiquement',
     scanCta: 'Numériser un document',
+    makeEyebrow: 'Modèles dans le navigateur',
+    makeTitle: 'CV, factures et rapports prêts en quelques minutes',
+    makeBody:
+      'Choisissez parmi 36 modèles, remplacez le texte d’exemple par le vôtre et téléchargez un PDF prêt à imprimer : tableaux, totaux, photos et pages de couverture inclus.',
+    makeDetail: '15 modèles gratuits, 21 Pro',
+    makeCta: 'Créer un document',
     allTools: 'Découvrir les {count} outils de l’annuaire',
   },
   security: {

@@ -106,6 +106,12 @@ const home: DeepPartial<Messages['home']> = {
       'Fotografa una pagina: PDF NOVA ne trova i bordi, la raddrizza e uniforma ombre e luce gialla, come uno scanner piano.',
     scanDetail: 'Ritaglio e prospettiva corretti automaticamente',
     scanCta: 'Scansiona un documento',
+    makeEyebrow: 'Modelli nel browser',
+    makeTitle: 'CV, fatture e report pronti in pochi minuti',
+    makeBody:
+      'Scegli uno dei 36 modelli, sostituisci il testo di esempio con il tuo e scarica un PDF pronto per la stampa: tabelle, totali, foto e copertine inclusi.',
+    makeDetail: '15 modelli gratuiti, 21 Pro',
+    makeCta: 'Crea un documento',
     // Explore
     // Explore all {count} tools in the directory
     allTools: 'Esplora tutti i {count} strumenti nella directory',

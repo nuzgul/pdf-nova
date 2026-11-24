@@ -61,6 +61,69 @@ const tools: ToolDictionary['tools'] = {
       },
     ],
   },
+  'resume-invoice-report-maker': {
+    // Resume, Invoice & Report Maker
+    name: 'Creador de CV, facturas e informes',
+    // Make a resume, an invoice or a report from ready designs with sample text, then download a PDF.
+    summary:
+      'Crea un CV, una factura o un informe a partir de diseños listos con texto de ejemplo y descarga un PDF.',
+    // Start a Document
+    cta: 'Empezar un documento',
+    seo: {
+      // Resume, Invoice & Report Maker — PDF Templates
+      title: 'Creador de CV, facturas e informes — plantillas PDF',
+      // Make a resume, an invoice or a business report in minutes: pick one of 36 designs, replace the sample text and download a clean PDF. Free designs need no sign-up.
+      description:
+        'Crea un CV, una factura o un informe de empresa en minutos: elige uno de los 36 diseños, sustituye el texto de ejemplo y descarga un PDF limpio. Los diseños gratuitos no requieren registro.',
+      // Make a Resume, Invoice or Report
+      h1: 'Crea un CV, una factura o un informe',
+      // Pick a design, replace the sample text with your own and download a print-ready PDF. 15 designs are free; 21 Pro designs add cover pages, photos, sidebars and premium fonts.
+      intro:
+        'Elige un diseño, sustituye el texto de ejemplo por el tuyo y descarga un PDF listo para imprimir. 15 diseños son gratuitos; los 21 diseños Pro añaden portadas, fotos, columnas laterales y fuentes premium.',
+    },
+    howTo: [
+      // Choose Resume, Invoice or Report and pick a design.
+      'Elige CV, Factura o Informe y un diseño.',
+      // Replace the sample text with your own details.
+      'Sustituye el texto de ejemplo por tus datos.',
+      // Preview it and download your PDF.
+      'Previsualízalo y descarga tu PDF.',
+    ],
+    benefits: [
+      {
+        // 36 ready designs
+        title: '36 diseños listos',
+        // Resumes, invoices and reports with sample text written for real jobs and businesses, ready to edit.
+        body: 'CV, facturas e informes con texto de ejemplo escrito para empleos y empresas reales, listos para editar.',
+      },
+      {
+        // Files stay on your device
+        title: 'Los archivos permanecen en su dispositivo',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: 'El procesamiento se realiza en su navegador. Su documento nunca se sube a un servidor, así que después no hay nada que borrar.',
+      },
+      {
+        // Free and Pro designs
+        title: 'Diseños gratuitos y Pro',
+        // 15 designs are free with no sign-up. Pro designs add cover pages, photos, two-column layouts and premium fonts.
+        body: '15 diseños son gratuitos y sin registro. Los diseños Pro añaden portadas, fotos, diseños a dos columnas y fuentes premium.',
+      },
+    ],
+    faqs: [
+      {
+        // Are the templates free?
+        q: '¿Las plantillas son gratuitas?',
+        // Five designs of each type are free and need no account. The other seven of each type are part of the Pro plan; you can preview them for free.
+        a: 'Cinco diseños de cada tipo son gratuitos y no requieren cuenta. Los otros siete de cada tipo forman parte del plan Pro; puedes previsualizarlos gratis.',
+      },
+      {
+        // Can I add my photo or logo?
+        q: '¿Puedo añadir mi foto o mi logotipo?',
+        // Yes. Designs with a photo or logo area take a PNG or JPG of up to 5 MB. The picture stays on your device.
+        a: 'Sí. Los diseños con zona de foto o logotipo admiten un PNG o JPG de hasta 5 MB. La imagen se queda en tu dispositivo.',
+      },
+    ],
+  },
 };
 
 export default tools;

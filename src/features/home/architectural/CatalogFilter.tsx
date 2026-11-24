@@ -118,12 +118,14 @@ export function CatalogFilter({
     };
   }, []);
 
-  // The scan card's demo (catalog.css) plays when the card is well in view, and again when the pointer
-  // enters it. Without JavaScript or with reduced motion the card shows the finished picture.
+  // The scan and maker cards' demos (catalog.css) play when a card is well in view, and again when the pointer
+  // enters it. Without JavaScript or with reduced motion the cards show the finished picture.
   useEffect(() => {
-    const card = rootRef.current?.querySelector<HTMLElement>('.nh-flagship-scan');
-    if (!card || !('IntersectionObserver' in window) || calm()) return;
-    const play = () => {
+    const cards = [
+      ...(rootRef.current?.querySelectorAll<HTMLElement>('.nh-flagship-scan, .nh-flagship-make') ?? []),
+    ];
+    if (!cards.length || !('IntersectionObserver' in window) || calm()) return;
+    const play = (card: HTMLElement) => {
       card.dataset.play = '';
       for (const animation of card.getAnimations({ subtree: true })) {
         animation.cancel();
@@ -131,19 +133,24 @@ export function CatalogFilter({
       }
     };
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        play();
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          play(entry.target as HTMLElement);
+        }
       },
       { threshold: 0.55 },
     );
-    observer.observe(card);
-    const onEnter = (e: globalThis.PointerEvent) => e.pointerType === 'mouse' && play();
-    card.addEventListener('pointerenter', onEnter);
+    const onEnter = (e: globalThis.PointerEvent) =>
+      e.pointerType === 'mouse' && play(e.currentTarget as HTMLElement);
+    for (const card of cards) {
+      observer.observe(card);
+      card.addEventListener('pointerenter', onEnter);
+    }
     return () => {
       observer.disconnect();
-      card.removeEventListener('pointerenter', onEnter);
+      for (const card of cards) card.removeEventListener('pointerenter', onEnter);
     };
   }, []);
 

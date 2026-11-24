@@ -116,6 +116,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     redactOutside: 'Una pagina oscurata è fuori dal documento.',
     // The result could not be verified, so it was not saved. Please try again.
     outputInvalid: 'Non è stato possibile verificare il risultato, quindi non è stato salvato. Riprova.',
+    // This file could not be redacted safely: the result still held content from a redacted page, so nothing was saved.
     redactionLeak:
       'Questo file non può essere oscurato in modo sicuro: il risultato conteneva ancora contenuti di una pagina oscurata, quindi non è stato salvato nulla.',
     // Unknown task: {task}
@@ -329,8 +330,10 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     enterPassword: 'Inserisci la tua password.',
     // Enter your password to delete your account.
     passwordToDelete: 'Inserisci la tua password per eliminare il tuo account.',
+    // Your subscription still renews. Cancel it first with “Manage billing” on this page, then delete your account.
     deleteCancelSubscription:
       'Il tuo abbonamento si rinnova ancora. Annullalo prima con «Gestisci fatturazione» in questa pagina, poi elimina il tuo account.',
+    // Admin team members cannot delete their account. Leave the admin team first (a Super Admin can remove you).
     deleteLeaveTeam:
       'I membri del team di amministrazione non possono eliminare il proprio account. Lascia prima il team (un Super Admin può rimuoverti).',
     // Enter a code from your authenticator app, or a backup code.

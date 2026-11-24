@@ -74,6 +74,8 @@ export const SEARCH_SYNONYMS: Record<string, string> = {
     'camera photo document scanner scan paper phone straighten | appareil photo scanner numériser papier téléphone redresser | cámara foto escáner escanear papel teléfono enderezar | kamera foto scanner einscannen papier handy begradigen | fotocamera foto scanner scansionare carta telefono raddrizzare | كاميرا صورة ماسح ضوئي مسح ورق هاتف',
   'create-pdf':
     'new blank page invoice resume cv letter report template make | nouveau page vierge facture cv lettre rapport modèle créer | nuevo página en blanco factura currículum carta informe plantilla crear | neu leere seite rechnung lebenslauf brief bericht vorlage erstellen | nuovo pagina vuota fattura curriculum lettera rapporto modello creare | جديد صفحة فارغة فاتورة سيرة ذاتية رسالة تقرير قالب إنشاء',
+  'resume-invoice-report-maker':
+    'cv resume curriculum vitae invoice bill quote estimate report business proposal template maker generator | cv curriculum facture devis rapport modèle générateur | cv currículum factura presupuesto informe plantilla generador | lebenslauf rechnung angebot bericht vorlage generator | cv curriculum fattura preventivo report rapporto modello generatore | سيرة ذاتية فاتورة عرض سعر تقرير قالب مولد',
   'sign-pdf':
     'signature sign esign e-sign initials autograph draw type upload signature | signature signer parapher manuscrite dessiner | firma firmar rubricar manuscrita dibujar | unterschrift unterschreiben signatur zeichnen | firma firmare siglare autografa disegnare | توقيع إمضاء رسم توقيع',
   'pdf-form-builder':

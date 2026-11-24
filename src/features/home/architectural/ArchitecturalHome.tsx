@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import Link from '@/i18n/Link';
 import { Icon } from '@/components/icons/Icon';
+import type { IconName } from '@/components/icons/icon-map';
 import { TOOLS } from '@/features/tools/registry';
 import { fmt } from '@/i18n/format';
 import { getHomeT, getLocalizedTools } from '@/i18n/server';
@@ -15,9 +16,11 @@ import './home.css';
 import './catalog.css';
 import { AdSlot } from '@/features/ads/AdSlot';
 
+/** The Resume, Invoice & Report Maker: a card in the Edit group and, in the Popular view, its own card under the scanner's. */
+const MAKER = 'resume-invoice-report-maker';
 const featured = new Set([
   'edit-pdf',
-  'redact-pdf',
+  MAKER,
   'annotate-pdf',
   'merge-pdf',
   'pdf-to-word',
@@ -30,7 +33,7 @@ const groups = [
     id: 'edit',
     slugs: [
       'edit-pdf',
-      'redact-pdf',
+      MAKER,
       'annotate-pdf',
       'pdf-editor',
       'add-page-numbers',
@@ -54,11 +57,15 @@ const groups = [
   { id: 'organize', slugs: TOOLS.filter((t) => t.category === 'organize').map((t) => t.slug) },
   {
     id: 'security',
-    slugs: TOOLS.filter((t) => t.category === 'security' && t.slug !== 'redact-pdf').map((t) => t.slug),
+    slugs: TOOLS.filter((t) => t.category === 'security').map((t) => t.slug),
   },
   { id: 'sign', slugs: TOOLS.filter((t) => t.category === 'sign-forms').map((t) => t.slug) },
   { id: 'ai', slugs: TOOLS.filter((t) => t.category === 'ai').map((t) => t.slug) },
 ] as const;
+
+/** One icon per stop of the processing route and per point of the runtime card (same order as the copy). */
+const ROUTE_ICONS: IconName[] = ['cloud_sync', 'auto_awesome', 'edit_note'];
+const RUNTIME_ICONS: IconName[] = ['public', 'devices', 'history'];
 
 function Arrow() {
   // Points forward in the reading direction.
@@ -163,6 +170,89 @@ function ScanPreview() {
         <i className="nh-ln nh-ln-b" />
         <span className="nh-scan-wipe" />
         <span className="nh-scan-tag">PDF</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The maker card's picture: a form being filled in and the three documents it makes (an invoice, a report and, in
+ * front, a resume). Played like the scan card (catalog.css, CatalogFilter): the fields type in, the pages fan out
+ * of the form, the chart grows and the PDF mark lands. A schematic, not a screenshot; decorative.
+ */
+function MakePreview() {
+  return (
+    <div className="nh-stage nh-stage-make" aria-hidden="true">
+      <div className="nh-stage-bar">
+        <span data-on="true">
+          <Icon name="person" size={15} />
+        </span>
+        <span>
+          <Icon name="receipt_long" size={15} />
+        </span>
+        <span>
+          <Icon name="bar_chart" size={15} />
+        </span>
+        <i />
+        <b />
+      </div>
+      <div className="nh-make-form">
+        <span className="nh-make-tabs">
+          <i data-on="true" />
+          <i />
+          <i />
+        </span>
+        {[0, 1, 2, 3].map((k) => (
+          <span key={k} className="nh-make-field" style={{ '--k': k } as CSSProperties}>
+            <i />
+            <b />
+          </span>
+        ))}
+      </div>
+      <span className="nh-make-arrow">
+        <Icon name="arrow_forward" size={16} className="rtl:-scale-x-100" />
+      </span>
+      <div className="nh-make-page nh-make-invoice">
+        <i className="nh-mk-title" />
+        <i className="nh-mk-meta" />
+        <span className="nh-mk-table">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <b className="nh-mk-total" />
+      </div>
+      <div className="nh-make-page nh-make-report">
+        <i className="nh-mk-title" />
+        <i className="nh-ln nh-ln-a" />
+        <i className="nh-ln nh-ln-b" />
+        <span className="nh-mk-chart">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      </div>
+      <div className="nh-make-page nh-make-resume">
+        <span className="nh-mk-band">
+          <b />
+          <i />
+          <i />
+        </span>
+        <i className="nh-mk-head" />
+        <i className="nh-ln nh-ln-a" />
+        <i className="nh-ln nh-ln-b" />
+        <i className="nh-ln nh-ln-c" />
+        <i className="nh-mk-head" />
+        <span className="nh-mk-dots">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="nh-scan-tag nh-make-tag">PDF</span>
       </div>
     </div>
   );
@@ -347,6 +437,43 @@ export async function ArchitecturalHome() {
                           </article>
                         );
                       })}
+                      {/* Popular view only (catalog.css): right under the scanner's card, its words first. */}
+                      {g.id === 'convert' && (
+                        <article
+                          className="nh-tool-card nh-flagship nh-flagship-make"
+                          data-featured="true"
+                          data-slug={MAKER}
+                          style={{ '--i': g.slugs.length } as CSSProperties}
+                        >
+                          <div className="nh-flagship-copy">
+                            <p className="nh-flagship-eyebrow">{h.catalog.makeEyebrow}</p>
+                            <h4>{h.catalog.makeTitle}</h4>
+                            <p className="nh-flagship-body">{h.catalog.makeBody}</p>
+                            <ul className="nh-flagship-points">
+                              <li>
+                                <Icon name="electric_bolt" size={16} />
+                                {h.catalog.inBrowser}
+                              </li>
+                              <li>
+                                <Icon name="workspace_premium" size={16} />
+                                {h.catalog.makeDetail}
+                              </li>
+                            </ul>
+                            <div className="nh-flagship-actions">
+                              <Link
+                                href={`/${MAKER}`}
+                                prefetch="intent"
+                                aria-label={`${h.catalog.makeCta} – ${tools.require(MAKER).name}`}
+                                className="nh-button nh-card-link"
+                              >
+                                {h.catalog.makeCta}
+                                <Arrow />
+                              </Link>
+                            </div>
+                          </div>
+                          <MakePreview />
+                        </article>
+                      )}
                     </div>
                   </section>
                 ))}
@@ -360,40 +487,57 @@ export async function ArchitecturalHome() {
           <div className="nh-container">
             <AdSlot placement="home-mid" className="py-8" />
           </div>
-          <section id="security" className="nh-section">
+          <section id="security" className="nh-section nh-trust">
             <div className="nh-container">
               <p className="nh-eyebrow">{h.security.eyebrow}</p>
               <h2>{h.security.title}</h2>
               <p className="nh-section-intro">{h.security.intro}</p>
-              <div className="nh-comparison">
-                <article className="nh-comparison-light">
+              <div className="nh-bento">
+                {/* Where a document is processed: a route with one stop per kind of tool. */}
+                <article className="nh-route">
                   <p className="nh-eyebrow">{h.security.light.eyebrow}</p>
                   <h3>{h.security.light.title}</h3>
-                  <ul>
-                    {h.security.light.items.map((item) => (
-                      <li key={item.title}>
-                        <span className="rtl:-scale-x-100">↗</span>
+                  <ol className="nh-route-track">
+                    {h.security.light.items.map((item, i) => (
+                      <li key={item.title} style={{ '--i': i } as CSSProperties}>
+                        <span className="nh-route-node" aria-hidden="true">
+                          <Icon name={ROUTE_ICONS[i] ?? 'description'} size={20} />
+                        </span>
                         <div>
                           <h4>{item.title}</h4>
                           <p>{item.body}</p>
                         </div>
                       </li>
                     ))}
-                  </ul>
-                  <Link href="/tools" prefetch="intent">
+                  </ol>
+                  <Link href="/tools" prefetch="intent" className="nh-trust-link">
                     {h.security.light.link} <Arrow />
                   </Link>
                 </article>
-                <article className="nh-comparison-dark">
+                <article className="nh-runtime">
+                  {/* A browser window's top edge: the runtime is the page itself. Decorative. */}
+                  <div className="nh-runtime-window" aria-hidden="true">
+                    <span className="nh-runtime-dots">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="nh-runtime-url">
+                      <Icon name="lock" size={12} />
+                      pdf-nova.com
+                    </span>
+                  </div>
                   <div className="nh-panel-heading">
                     <span className="nh-eyebrow">{h.security.dark.eyebrow}</span>
                     <span className="nh-pipe">{h.security.dark.tag}</span>
                   </div>
                   <h3>{h.security.dark.title}</h3>
                   <ul>
-                    {h.security.dark.items.map((item) => (
+                    {h.security.dark.items.map((item, i) => (
                       <li key={item.title}>
-                        <Icon name="task_alt" size={22} />
+                        <span className="nh-runtime-icon" aria-hidden="true">
+                          <Icon name={RUNTIME_ICONS[i] ?? 'task_alt'} size={20} />
+                        </span>
                         <div>
                           <h4>{item.title}</h4>
                           <p>{item.body}</p>
@@ -401,26 +545,61 @@ export async function ArchitecturalHome() {
                       </li>
                     ))}
                   </ul>
-                  <Link href="/privacy" prefetch="intent">
+                  <Link href="/privacy" prefetch="intent" className="nh-trust-link">
                     {h.security.dark.link} <Arrow />
                   </Link>
                 </article>
+                <section className="nh-stats" aria-label={h.metrics.label}>
+                  {[
+                    [h.metrics.localLabel, String(localCount), h.metrics.localNote, 'memory'],
+                    [h.metrics.accessLabel, h.metrics.accessValue, h.metrics.accessNote, 'lock_open'],
+                    [h.metrics.documentsLabel, h.metrics.documentsValue, h.metrics.documentsNote, 'layers'],
+                    [h.metrics.privacyLabel, h.metrics.privacyValue, h.metrics.privacyNote, 'shield_lock'],
+                  ].map(([label, value, note, icon], i) => {
+                    // "01 // Local tools": the number becomes a chip, the words the label.
+                    const [num, words] = label.includes('//')
+                      ? label.split('//').map((x) => x.trim())
+                      : ['', label];
+                    return (
+                      <div key={label} className="nh-stat" style={{ '--i': i } as CSSProperties}>
+                        <p className="nh-stat-label">
+                          {num && <span aria-hidden="true">{num}</span>}
+                          {words}
+                        </p>
+                        <span className="nh-stat-icon" aria-hidden="true">
+                          <Icon name={icon as IconName} size={20} />
+                        </span>
+                        {i === 0 ? (
+                          <span className="nh-stat-value nh-stat-ring">
+                            {/* The share of all tools that run in the browser. */}
+                            <svg
+                              viewBox="0 0 44 44"
+                              width="44"
+                              height="44"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <circle cx="22" cy="22" r="18" pathLength="100" />
+                              <circle
+                                cx="22"
+                                cy="22"
+                                r="18"
+                                pathLength="100"
+                                strokeDasharray={`${Math.round((localCount / TOOLS.length) * 100)} 100`}
+                              />
+                            </svg>
+                            <strong>{value}</strong>
+                          </span>
+                        ) : (
+                          <strong className="nh-stat-value">{value}</strong>
+                        )}
+                        <span className="nh-stat-note">{note}</span>
+                      </div>
+                    );
+                  })}
+                </section>
               </div>
             </div>
-          </section>
-          <section className="nh-container nh-metrics" aria-label={h.metrics.label}>
-            {[
-              [h.metrics.localLabel, String(localCount), h.metrics.localNote],
-              [h.metrics.accessLabel, h.metrics.accessValue, h.metrics.accessNote],
-              [h.metrics.documentsLabel, h.metrics.documentsValue, h.metrics.documentsNote],
-              [h.metrics.privacyLabel, h.metrics.privacyValue, h.metrics.privacyNote],
-            ].map(([label, value, note]) => (
-              <div key={label}>
-                <p className="nh-eyebrow">{label}</p>
-                <strong>{value}</strong>
-                <span>{note}</span>
-              </div>
-            ))}
           </section>
           <div className="nh-pricing">
             <Geometry className="nh-pricing-compass" />

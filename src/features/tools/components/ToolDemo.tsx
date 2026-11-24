@@ -449,6 +449,15 @@ const SCENES: Record<string, () => ReactNode> = {
       </i>
     </>
   ),
+  'resume-invoice-report-maker': () => (
+    <>
+      <i className="pg riv sm s1 in" />
+      <i className="pg rrp sm s3 in" />
+      <i className="pg rcv sm s2 in out">
+        <b className="tg in">PDF</b>
+      </i>
+    </>
+  ),
 };
 
 /** The stage of one tool tile; nothing for a slug without a scene. */

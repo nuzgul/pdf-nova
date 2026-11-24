@@ -107,6 +107,12 @@ const home: DeepPartial<Messages['home']> = {
       'Fotografieren Sie eine Seite: PDF NOVA erkennt die Ränder, richtet sie gerade aus und gleicht Schatten und gelbes Licht aus, wie ein Flachbettscanner.',
     scanDetail: 'Zuschnitt und Perspektive werden automatisch korrigiert',
     scanCta: 'Dokument scannen',
+    makeEyebrow: 'Vorlagen im Browser',
+    makeTitle: 'Lebensläufe, Rechnungen und Berichte in Minuten',
+    makeBody:
+      'Wählen Sie eines von 36 Designs, ersetzen Sie den Beispieltext durch Ihren eigenen und laden Sie ein druckfertiges PDF herunter: Tabellen, Summen, Fotos und Deckblätter inklusive.',
+    makeDetail: '15 kostenlose Designs, 21 Pro',
+    makeCta: 'Dokument erstellen',
     // Explore
     // Explore all {count} tools in the directory
     allTools: 'Alle {count} Werkzeuge im Verzeichnis entdecken',

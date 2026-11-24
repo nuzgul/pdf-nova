@@ -61,6 +61,69 @@ const tools: ToolDictionary['tools'] = {
       },
     ],
   },
+  'resume-invoice-report-maker': {
+    // Resume, Invoice & Report Maker
+    name: 'Lebenslauf-, Rechnungs- & Berichtsgenerator',
+    // Make a resume, an invoice or a report from ready designs with sample text, then download a PDF.
+    summary:
+      'Erstellen Sie einen Lebenslauf, eine Rechnung oder einen Bericht aus fertigen Designs mit Beispieltext und laden Sie ein PDF herunter.',
+    // Start a Document
+    cta: 'Dokument beginnen',
+    seo: {
+      // Resume, Invoice & Report Maker — PDF Templates
+      title: 'Lebenslauf-, Rechnungs- & Berichtsgenerator — PDF-Vorlagen',
+      // Make a resume, an invoice or a business report in minutes: pick one of 36 designs, replace the sample text and download a clean PDF. Free designs need no sign-up.
+      description:
+        'Erstellen Sie in wenigen Minuten einen Lebenslauf, eine Rechnung oder einen Geschäftsbericht: Wählen Sie eines von 36 Designs, ersetzen Sie den Beispieltext und laden Sie ein sauberes PDF herunter. Kostenlose Designs ohne Anmeldung.',
+      // Make a Resume, Invoice or Report
+      h1: 'Lebenslauf, Rechnung oder Bericht erstellen',
+      // Pick a design, replace the sample text with your own and download a print-ready PDF. 15 designs are free; 21 Pro designs add cover pages, photos, sidebars and premium fonts.
+      intro:
+        'Wählen Sie ein Design, ersetzen Sie den Beispieltext durch Ihren eigenen und laden Sie ein druckfertiges PDF herunter. 15 Designs sind kostenlos; 21 Pro-Designs bieten Deckblätter, Fotos, Seitenleisten und Premium-Schriften.',
+    },
+    howTo: [
+      // Choose Resume, Invoice or Report and pick a design.
+      'Wählen Sie Lebenslauf, Rechnung oder Bericht und ein Design.',
+      // Replace the sample text with your own details.
+      'Ersetzen Sie den Beispieltext durch Ihre Angaben.',
+      // Preview it and download your PDF.
+      'Prüfen Sie die Vorschau und laden Sie Ihr PDF herunter.',
+    ],
+    benefits: [
+      {
+        // 36 ready designs
+        title: '36 fertige Designs',
+        // Resumes, invoices and reports with sample text written for real jobs and businesses, ready to edit.
+        body: 'Lebensläufe, Rechnungen und Berichte mit Beispieltext für echte Berufe und Unternehmen, sofort bearbeitbar.',
+      },
+      {
+        // Files stay on your device
+        title: 'Ihre Dateien bleiben auf Ihrem Gerät',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: 'Die Verarbeitung erfolgt in Ihrem Browser. Ihr Dokument wird nie auf einen Server hochgeladen, sodass Sie danach nichts löschen müssen.',
+      },
+      {
+        // Free and Pro designs
+        title: 'Kostenlose und Pro-Designs',
+        // 15 designs are free with no sign-up. Pro designs add cover pages, photos, two-column layouts and premium fonts.
+        body: '15 Designs sind kostenlos und ohne Anmeldung. Pro-Designs bieten Deckblätter, Fotos, zweispaltige Layouts und Premium-Schriften.',
+      },
+    ],
+    faqs: [
+      {
+        // Are the templates free?
+        q: 'Sind die Vorlagen kostenlos?',
+        // Five designs of each type are free and need no account. The other seven of each type are part of the Pro plan; you can preview them for free.
+        a: 'Fünf Designs jedes Typs sind kostenlos und brauchen kein Konto. Die anderen sieben jedes Typs gehören zum Pro-Tarif; die Vorschau ist kostenlos.',
+      },
+      {
+        // Can I add my photo or logo?
+        q: 'Kann ich mein Foto oder Logo einfügen?',
+        // Yes. Designs with a photo or logo area take a PNG or JPG of up to 5 MB. The picture stays on your device.
+        a: 'Ja. Designs mit Foto- oder Logobereich nehmen ein PNG oder JPG bis 5 MB an. Das Bild bleibt auf Ihrem Gerät.',
+      },
+    ],
+  },
 };
 
 export default tools;

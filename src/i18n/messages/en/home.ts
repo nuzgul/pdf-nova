@@ -66,6 +66,13 @@ const home = {
       'Photograph a page: PDF NOVA finds its edges, straightens it and evens out shadows and yellow light, like a flatbed scanner.',
     scanDetail: 'Automatic crop and perspective correction',
     scanCta: 'Scan a document',
+    /** Third flagship card of the home catalog: the Resume, Invoice & Report Maker. */
+    makeEyebrow: 'Templates in your browser',
+    makeTitle: 'Resumes, invoices and reports, ready in minutes',
+    makeBody:
+      'Pick one of 36 designs, replace the sample text with yours and download a print-ready PDF: tables, totals, photos and cover pages included.',
+    makeDetail: '15 free designs, 21 Pro',
+    makeCta: 'Make a document',
     /** {count} = number of tools. */
     allTools: 'Explore all {count} tools in the directory',
   },

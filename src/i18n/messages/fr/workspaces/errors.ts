@@ -119,6 +119,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     redactOutside: 'Une page caviardée se trouve hors du document.',
     // The result could not be verified, so it was not saved. Please try again.
     outputInvalid: 'Le résultat n’a pas pu être vérifié, il n’a donc pas été enregistré. Veuillez réessayer.',
+    // This file could not be redacted safely: the result still held content from a redacted page, so nothing was saved.
     redactionLeak:
       'Ce fichier n’a pas pu être caviardé en toute sécurité : le résultat contenait encore du contenu d’une page caviardée, rien n’a donc été enregistré.',
     // Unknown task: {task}
@@ -334,8 +335,10 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     enterPassword: 'Saisissez votre mot de passe.',
     // Enter your password to delete your account.
     passwordToDelete: 'Saisissez votre mot de passe pour supprimer votre compte.',
+    // Your subscription still renews. Cancel it first with “Manage billing” on this page, then delete your account.
     deleteCancelSubscription:
       'Votre abonnement se renouvelle encore. Résiliez-le d’abord avec « Gérer la facturation » sur cette page, puis supprimez votre compte.',
+    // Admin team members cannot delete their account. Leave the admin team first (a Super Admin can remove you).
     deleteLeaveTeam:
       'Les membres de l’équipe d’administration ne peuvent pas supprimer leur compte. Quittez d’abord l’équipe (un Super Admin peut vous retirer).',
     // Enter a code from your authenticator app, or a backup code.

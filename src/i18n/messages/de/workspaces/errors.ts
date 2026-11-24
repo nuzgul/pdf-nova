@@ -121,6 +121,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     // The result could not be verified, so it was not saved. Please try again.
     outputInvalid:
       'Das Ergebnis konnte nicht überprüft werden und wurde daher nicht gespeichert. Bitte versuchen Sie es erneut.',
+    // This file could not be redacted safely: the result still held content from a redacted page, so nothing was saved.
     redactionLeak:
       'Diese Datei konnte nicht sicher geschwärzt werden: Das Ergebnis enthielt noch Inhalte einer geschwärzten Seite, daher wurde nichts gespeichert.',
     // Unknown task: {task}
@@ -338,8 +339,10 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     enterPassword: 'Geben Sie Ihr Passwort ein.',
     // Enter your password to delete your account.
     passwordToDelete: 'Geben Sie Ihr Passwort ein, um Ihr Konto zu löschen.',
+    // Your subscription still renews. Cancel it first with “Manage billing” on this page, then delete your account.
     deleteCancelSubscription:
       'Ihr Abonnement verlängert sich noch. Kündigen Sie es zuerst über „Abrechnung verwalten“ auf dieser Seite und löschen Sie dann Ihr Konto.',
+    // Admin team members cannot delete their account. Leave the admin team first (a Super Admin can remove you).
     deleteLeaveTeam:
       'Mitglieder des Admin-Teams können ihr Konto nicht löschen. Verlassen Sie zuerst das Team (ein Super Admin kann Sie entfernen).',
     // Enter a code from your authenticator app, or a backup code.

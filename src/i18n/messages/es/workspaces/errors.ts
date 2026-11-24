@@ -116,6 +116,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     redactOutside: 'Una página censurada está fuera del documento.',
     // The result could not be verified, so it was not saved. Please try again.
     outputInvalid: 'No se ha podido verificar el resultado, así que no se ha guardado. Inténtelo de nuevo.',
+    // This file could not be redacted safely: the result still held content from a redacted page, so nothing was saved.
     redactionLeak:
       'Este archivo no se pudo censurar de forma segura: el resultado aún contenía contenido de una página censurada, así que no se ha guardado nada.',
     // Unknown task: {task}
@@ -333,8 +334,10 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     enterPassword: 'Introduzca su contraseña.',
     // Enter your password to delete your account.
     passwordToDelete: 'Introduzca su contraseña para eliminar su cuenta.',
+    // Your subscription still renews. Cancel it first with “Manage billing” on this page, then delete your account.
     deleteCancelSubscription:
       'Su suscripción aún se renueva. Cancélela primero con «Gestionar la facturación» en esta página y luego elimine su cuenta.',
+    // Admin team members cannot delete their account. Leave the admin team first (a Super Admin can remove you).
     deleteLeaveTeam:
       'Los miembros del equipo de administración no pueden eliminar su cuenta. Salga primero del equipo (un Super Admin puede retirarle).',
     // Enter a code from your authenticator app, or a backup code.

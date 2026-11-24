@@ -43,6 +43,49 @@ const tools: Record<string, ToolText> = {
       },
     ],
   },
+  'resume-invoice-report-maker': {
+    name: 'Resume, Invoice & Report Maker',
+    summary:
+      'Make a resume, an invoice or a report from ready designs with sample text, then download a PDF.',
+    cta: 'Start a Document',
+    seo: {
+      title: 'Resume, Invoice & Report Maker — PDF Templates',
+      description:
+        'Make a resume, an invoice or a business report in minutes: pick one of 36 designs, replace the sample text and download a clean PDF. Free designs need no sign-up.',
+      h1: 'Make a Resume, Invoice or Report',
+      intro:
+        'Pick a design, replace the sample text with your own and download a print-ready PDF. 15 designs are free; 21 Pro designs add cover pages, photos, sidebars and premium fonts.',
+    },
+    howTo: [
+      'Choose Resume, Invoice or Report and pick a design.',
+      'Replace the sample text with your own details.',
+      'Preview it and download your PDF.',
+    ],
+    benefits: [
+      {
+        title: '36 ready designs',
+        body: 'Resumes, invoices and reports with sample text written for real jobs and businesses, ready to edit.',
+      },
+      {
+        title: 'Files stay on your device',
+        body: 'Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.',
+      },
+      {
+        title: 'Free and Pro designs',
+        body: '15 designs are free with no sign-up. Pro designs add cover pages, photos, two-column layouts and premium fonts.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Are the templates free?',
+        a: 'Five designs of each type are free and need no account. The other seven of each type are part of the Pro plan; you can preview them for free.',
+      },
+      {
+        q: 'Can I add my photo or logo?',
+        a: 'Yes. Designs with a photo or logo area take a PNG or JPG of up to 5 MB. The picture stays on your device.',
+      },
+    ],
+  },
 };
 
 export default tools;

@@ -23,7 +23,8 @@ const create = {
     pro: 'Pro',
     /** Badge on Free templates, read by screen readers only. */
     free: 'Free',
-    note: '48 designs: 5 Free and 7 Pro for each type, each with sample text ready to edit. Everything is created in your browser.',
+    /** {count} = number of designs in the gallery (48 in Create PDF, 36 in the Resume, Invoice & Report Maker). */
+    note: '{count} designs: 5 Free and 7 Pro for each type, each with sample text ready to edit. Everything is created in your browser.',
     /** Template names (design and purpose). */
     names: {
       'letter-classic': 'Classic Cover Letter',

@@ -108,6 +108,7 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     redactOutside: 'توجد صفحة منقّحة خارج المستند.',
     // The result could not be verified, so it was not saved. Please try again.
     outputInvalid: 'تعذّر التحقق من النتيجة، لذلك لم تُحفظ. يُرجى المحاولة مرة أخرى.',
+    // This file could not be redacted safely: the result still held content from a redacted page, so nothing was saved.
     redactionLeak:
       'تعذّر تنقيح هذا الملف بأمان: كانت النتيجة لا تزال تحتوي على محتوى من صفحة منقّحة، لذلك لم يُحفظ أي شيء.',
     // Unknown task: {task}
@@ -342,8 +343,10 @@ const errors: DeepPartial<WorkspaceMessages['errors']> = {
     enterPassword: 'أدخل كلمة المرور.',
     // Enter your password to delete your account.
     passwordToDelete: 'أدخل كلمة المرور لحذف حسابك.',
+    // Your subscription still renews. Cancel it first with “Manage billing” on this page, then delete your account.
     deleteCancelSubscription:
       'لا يزال اشتراكك يتجدد. ألغِه أولاً عبر «إدارة الفوترة» في هذه الصفحة، ثم احذف حسابك.',
+    // Admin team members cannot delete their account. Leave the admin team first (a Super Admin can remove you).
     deleteLeaveTeam:
       'لا يمكن لأعضاء فريق الإدارة حذف حساباتهم. غادر فريق الإدارة أولاً (يمكن لمسؤول أعلى إزالتك).',
     // Enter a code from your authenticator app, or a backup code.

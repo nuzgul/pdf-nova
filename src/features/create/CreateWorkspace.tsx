@@ -39,16 +39,17 @@ import { applySample, loadSamples, thumbnailUrl, type SampleSet } from './templa
 
 type Tab = 'blank' | TemplateKind;
 const TABS: Tab[] = ['blank', 'letter', 'resume', 'report', 'invoice'];
-const FIRST = defaultDesign('letter');
+/** The Resume, Invoice & Report Maker is this studio opened on the three business documents only. */
+const MAKER_TABS: TemplateKind[] = ['resume', 'invoice', 'report'];
 const PRO_PLAN = PLANS[EntitlementService.requiredPlan('create.templates-pro')].name;
-const initialOptions = (title: string): CreateDocumentOptions => ({
-  template: 'letter',
-  design: FIRST.id,
+const initialOptions = (title: string, kind: TemplateKind): CreateDocumentOptions => ({
+  template: kind,
+  design: defaultDesign(kind).id,
   title,
   subtitle: '',
   body: '',
   pageSize: 'A4',
-  accent: FIRST.accent,
+  accent: defaultDesign(kind).accent,
   invoice: { number: '001', currency: 'USD', items: [{ description: '', quantity: 1, price: 0 }] },
 });
 /**
@@ -105,10 +106,13 @@ function Area({
 export default function CreateWorkspace({ slug }: WorkspaceProps) {
   const t = useWorkspaceMessages('create', en);
   const { locale } = useI18n();
-  const [initial] = useState(() => initialOptions(t.settings.defaultTitle));
+  const maker = slug === 'resume-invoice-report-maker';
+  const tabs: Tab[] = maker ? MAKER_TABS : TABS;
+  const first: TemplateKind = maker ? 'resume' : 'letter';
+  const [initial] = useState(() => initialOptions(t.settings.defaultTitle, first));
   const [options, setOptions] = useState(initial);
   const [saved, setSaved] = useState(initial);
-  const [tab, setTab] = useState<Tab>('letter');
+  const [tab, setTab] = useState<Tab>(first);
   const [samples, setSamples] = useState<SampleSet | null>(null);
   /** The visitor changed the text since a sample was put in: picking another design keeps it. */
   const [edited, setEdited] = useState(false);
@@ -261,7 +265,7 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
     <div className="mx-auto grid max-w-[1720px] grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 lg:grid-cols-[320px_minmax(0,1fr)_320px]">
       <StudioPanel title={t.templates.title}>
         <div role="group" aria-label={t.templates.types} className="grid grid-cols-3 gap-1">
-          {TABS.map((k) => (
+          {tabs.map((k) => (
             <button
               key={k}
               type="button"
@@ -361,7 +365,9 @@ export default function CreateWorkspace({ slug }: WorkspaceProps) {
           )}
         </ul>
         <p className="text-body-sm text-on-surface-variant">
-          {tab === 'blank' ? t.templates.blankNote : t.templates.note}
+          {tab === 'blank'
+            ? t.templates.blankNote
+            : fmt(t.templates.note, { count: TEMPLATE_DESIGNS.filter((d) => tabs.includes(d.kind)).length })}
         </p>
       </StudioPanel>
       <StudioPanel title={t.preview.title}>

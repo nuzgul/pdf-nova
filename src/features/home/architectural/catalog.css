@@ -1171,6 +1171,372 @@
   }
 }
 
+/* ---- Third flagship: Resume, Invoice & Report Maker. Popular view only, right under the scanner's card (the
+   Convert tab lists Convert tools only). The scanner's card is mirrored, so this one has its words first. ---- */
+.nh-tool-card.nh-flagship-make {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  min-height: 300px;
+}
+.nh-catalog:not([data-home-filter='featured']) .nh-flagship-make {
+  display: none;
+}
+@media (min-width: 801px) {
+  .nh-flagship-make .nh-flagship-copy {
+    flex-basis: 42%;
+  }
+}
+/* Sized with container units so the picture fits the stage at every width. `--dir` turns tilts and travel
+   around in right-to-left pages. */
+.nh-stage-make {
+  --dir: 1;
+  container-type: size;
+}
+:root[dir='rtl'] .nh-stage-make {
+  --dir: -1;
+}
+/* The form: three document tabs and four fields, on frosted glass. */
+.nh-make-form {
+  position: absolute;
+  top: 54%;
+  inset-inline-start: 12%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 2.6cqh, 10px);
+  width: min(27cqw, 200px);
+  padding: clamp(9px, 4cqh, 14px);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 12px;
+  background-color: rgb(46 26 30 / 0.78);
+  box-shadow: 0 18px 36px rgb(0 0 0 / 0.35);
+  transform: translateY(-50%) rotate(calc(-3deg * var(--dir)));
+}
+@supports (backdrop-filter: blur(1px)) {
+  .nh-make-form {
+    background-color: rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(6px);
+  }
+}
+.nh-make-tabs {
+  display: flex;
+  gap: 5px;
+}
+.nh-make-tabs i {
+  width: 22%;
+  height: clamp(6px, 3cqh, 9px);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.24);
+}
+.nh-make-tabs i[data-on] {
+  background-color: #ffffff;
+}
+.nh-make-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nh-make-field i {
+  width: 38%;
+  height: 3px;
+  border-radius: 2px;
+  background-color: rgb(255 255 255 / 0.4);
+}
+.nh-make-field b {
+  position: relative;
+  height: clamp(12px, 6.5cqh, 20px);
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 6px;
+  background-color: rgb(255 255 255 / 0.08);
+}
+/* The typed value: a white line that grows from the field's start edge. */
+.nh-make-field b::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 8%;
+  width: calc(78% - var(--k) * 12%);
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  transform-origin: calc(50% - 50% * var(--dir)) 50%;
+}
+.nh-make-arrow {
+  position: absolute;
+  top: 54%;
+  inset-inline-start: 42%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+}
+/* The documents. `em` follows the page width, so the drawing inside scales with it. */
+.nh-make-page {
+  --pw: min(23cqw, 54cqh);
+  position: absolute;
+  top: 56%;
+  width: var(--pw);
+  height: calc(var(--pw) * 4 / 3);
+  padding: 1.9em 1.6em 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background-color: #ffffff;
+  box-shadow:
+    0 18px 38px rgb(0 0 0 / 0.42),
+    0 2px 6px rgb(0 0 0 / 0.22);
+  font-size: calc(var(--pw) / 16);
+  transform: translateY(-50%) rotate(calc(var(--r) * var(--dir)));
+}
+:root[data-theme='dark'] .nh-make-page {
+  background-color: #f4f0ea;
+}
+.nh-make-page > * {
+  display: block;
+}
+.nh-make-invoice {
+  --r: -9deg;
+  inset-inline-start: calc(55.5% - var(--pw) / 2);
+}
+.nh-make-report {
+  --r: 8deg;
+  inset-inline-start: calc(87.5% - var(--pw) / 2);
+}
+.nh-make-resume {
+  --pw: min(25cqw, 60cqh);
+  --r: -1.5deg;
+  z-index: 1;
+  inset-inline-start: calc(71.5% - var(--pw) / 2);
+  padding-top: 8.4em;
+  transition: translate 420ms var(--ease-emphasized);
+}
+.nh-mk-title {
+  width: 52%;
+  height: 0.9em;
+  border-radius: 0.2em;
+  background-color: #c9201d;
+}
+.nh-make-report .nh-mk-title {
+  width: 72%;
+  background-color: rgb(27 28 26 / 0.55);
+}
+.nh-mk-meta {
+  width: 34%;
+  height: 0.42em;
+  margin-top: 0.7em;
+  border-radius: 0.2em;
+  background-color: rgb(27 28 26 / 0.22);
+}
+.nh-mk-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  margin-top: 1.5em;
+}
+.nh-mk-table i {
+  height: 0.45em;
+  border-radius: 0.2em;
+  background-color: rgb(27 28 26 / 0.14);
+}
+.nh-mk-table i:first-child {
+  height: 0.85em;
+  background-color: rgb(27 28 26 / 0.62);
+}
+.nh-mk-total {
+  position: absolute;
+  bottom: 9%;
+  inset-inline-end: 10%;
+  width: 44%;
+  height: 1.25em;
+  border-radius: 0.3em;
+  background-color: #2b2326;
+}
+.nh-make-page .nh-ln {
+  height: 0.42em;
+  margin: 0.7em 0 0;
+  border-radius: 0.2em;
+  background-color: rgb(27 28 26 / 0.16);
+}
+.nh-mk-chart {
+  position: absolute;
+  inset: auto 10% 9%;
+  display: flex;
+  align-items: flex-end;
+  gap: 9%;
+  height: 44%;
+  border-bottom: 0.15em solid rgb(27 28 26 / 0.25);
+}
+.nh-mk-chart i {
+  flex: 1;
+  height: var(--h);
+  border-radius: 0.25em 0.25em 0 0;
+  background-color: #c9201d;
+  transform-origin: 50% 100%;
+}
+.nh-mk-chart i:nth-child(1) {
+  --h: 46%;
+}
+.nh-mk-chart i:nth-child(2) {
+  --h: 72%;
+}
+.nh-mk-chart i:nth-child(3) {
+  --h: 34%;
+  background-color: #e58a80;
+}
+.nh-mk-chart i:nth-child(4) {
+  --h: 94%;
+}
+/* The resume: a dark band with the name, the photo on its lower edge, sections and a skill meter. */
+.nh-mk-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 28%;
+  background-color: #2b2326;
+}
+.nh-mk-band b {
+  position: absolute;
+  bottom: -24%;
+  inset-inline-start: 9%;
+  width: 30%;
+  aspect-ratio: 1;
+  border: 0.22em solid #ffffff;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 38%, #b98d74 0 21%, transparent 22%),
+    radial-gradient(ellipse 46% 34% at 50% 100%, #b98d74 0 98%, transparent 100%), #f3e1d6;
+}
+.nh-mk-band i {
+  position: absolute;
+  top: 34%;
+  inset-inline-start: 46%;
+  width: 42%;
+  height: 0.8em;
+  border-radius: 0.2em;
+  background-color: #ffffff;
+}
+.nh-mk-band i + i {
+  top: 60%;
+  width: 28%;
+  height: 0.42em;
+  background-color: rgb(255 255 255 / 0.55);
+}
+.nh-mk-head {
+  width: 40%;
+  height: 0.55em;
+  margin-top: 0.9em;
+  border-radius: 0.2em;
+  background-color: #7b1e2b;
+}
+.nh-mk-head:first-of-type {
+  margin-top: 0;
+}
+.nh-mk-dots {
+  display: flex !important;
+  gap: 0.35em;
+  margin-top: 0.6em;
+}
+.nh-mk-dots i {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 999px;
+  background-color: #7b1e2b;
+}
+.nh-mk-dots i:last-child {
+  opacity: 0.25;
+}
+.nh-make-tag {
+  top: auto;
+  bottom: 0.9em;
+  inset-inline-end: 0.9em;
+  padding: 0.3em 0.6em;
+  font-size: max(7px, 0.9em);
+  line-height: 1.3;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nh-flagship-make:hover .nh-make-resume {
+    translate: 0 -6px;
+  }
+}
+/* The demo, about three seconds, played by CatalogFilter (`data-play`): the fields type in, the documents fan
+   out of the form, the chart grows, the PDF mark lands. Transform and opacity only. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .nh-flagship-make[data-play] .nh-make-field b::before {
+    animation: nh-make-type 520ms steps(7, end) calc(240ms + var(--k) * 240ms) both;
+  }
+  .nh-flagship-make[data-play] .nh-make-arrow {
+    animation: nh-scan-pop 420ms var(--ease-emphasized) 1260ms both;
+  }
+  .nh-flagship-make[data-play] .nh-make-page {
+    animation: nh-make-out 760ms var(--ease-emphasized) 1420ms both;
+  }
+  .nh-flagship-make[data-play] .nh-make-report {
+    animation-delay: 1560ms;
+  }
+  .nh-flagship-make[data-play] .nh-make-resume {
+    animation-delay: 1700ms;
+  }
+  .nh-flagship-make[data-play] .nh-mk-chart i {
+    animation: nh-make-grow 520ms var(--ease-emphasized) 2200ms both;
+  }
+  .nh-flagship-make[data-play] .nh-mk-chart i:nth-child(2) {
+    animation-delay: 2280ms;
+  }
+  .nh-flagship-make[data-play] .nh-mk-chart i:nth-child(3) {
+    animation-delay: 2360ms;
+  }
+  .nh-flagship-make[data-play] .nh-mk-chart i:nth-child(4) {
+    animation-delay: 2440ms;
+  }
+  .nh-flagship-make[data-play] .nh-make-tag {
+    animation: nh-scan-pop 440ms var(--ease-emphasized) 2700ms both;
+  }
+}
+@keyframes nh-make-type {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes nh-make-out {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-40cqw * var(--dir))) translateY(-50%) scale(0.4)
+      rotate(calc(-14deg * var(--dir)));
+  }
+}
+@keyframes nh-make-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (max-width: 800px) {
+  .nh-make-form {
+    top: 62%;
+    inset-inline-start: 7%;
+    width: 28cqw;
+  }
+  .nh-make-field:last-child {
+    display: none;
+  }
+  .nh-make-arrow {
+    top: 62%;
+    inset-inline-start: 36%;
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+  }
+  .nh-make-page {
+    --pw: min(26cqw, 46cqh);
+    top: 68%;
+  }
+  .nh-make-resume {
+    --pw: min(28cqw, 50cqh);
+  }
+}
+
 /* ---- Entrance: cards rise in, one after the other, when the catalog arrives and when the tab changes ---- */
 @keyframes nh-rise-a {
   from {

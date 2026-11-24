@@ -16,7 +16,7 @@ test('Stitch homepage keeps real workflows, filters, search and upload handoff',
     'href',
     '/privacy',
   );
-  await expect(page.locator('.nh-tool-card:visible')).toHaveCount(8);
+  await expect(page.locator('.nh-tool-card:visible')).toHaveCount(9); // 8 tools + the maker's card under the scanner's
   const tabs = page.getByRole('tablist', { name: 'Filter tools' });
   await tabs.getByRole('tab', { name: 'Sign & Forms', exact: true }).click();
   await expect(page.locator('.nh-tool-card:visible')).toHaveCount(3);
@@ -59,7 +59,7 @@ test('homepage links resolve, SEO remains server-rendered, and layout fits deskt
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
       .toBeLessThanOrEqual(0);
-    await expect(page.locator('.nh-tool-card:visible')).toHaveCount(8);
+    await expect(page.locator('.nh-tool-card:visible')).toHaveCount(9); // 8 tools + the maker's card under the scanner's
   }
   const paths = await page
     .locator('.nova-home a[href]')
