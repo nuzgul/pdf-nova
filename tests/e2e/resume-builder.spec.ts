@@ -1,0 +1,82 @@
+import { readFile } from 'node:fs/promises';
+import { test, expect, type Locator, type Page } from '@playwright/test';
+
+test.describe.configure({ timeout: 90000 });
+
+async function downloaded(page: Page, button: Locator) {
+  const pending = page.waitForEvent('download');
+  await button.click();
+  return new Uint8Array(await readFile((await (await pending).path())!));
+}
+async function pdfText(bytes: Uint8Array) {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const pdf = await pdfjs.getDocument({
+    data: bytes.slice(),
+    standardFontDataUrl: `${process.cwd().replaceAll('\\', '/')}/node_modules/pdfjs-dist/standard_fonts/`,
+  }).promise;
+  const page = await pdf.getPage(1);
+  const text = (await page.getTextContent()).items.map((i) => ('str' in i ? i.str : '')).join(' ');
+  await pdf.loadingTask.destroy();
+  return text;
+}
+
+test('Resume Builder loads with the form, designs, preview and the check panels', async ({ page }) => {
+  await page.goto('/resume-builder');
+  const tool = page.getByRole('region', { name: 'Resume Builder tool' });
+  await expect(tool.getByLabel('Full name', { exact: true })).toBeVisible();
+  await expect(tool.getByRole('button', { name: /^Classic Finance Resume/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tool.getByRole('heading', { name: 'ATS score' })).toBeVisible();
+  await expect(tool.getByRole('heading', { name: 'AI review' })).toBeVisible();
+});
+
+test('a Free design downloads a PDF that contains the typed name, and the draft survives a reload', async ({
+  page,
+}) => {
+  await page.goto('/resume-builder');
+  const tool = page.getByRole('region', { name: 'Resume Builder tool' });
+  await tool.getByLabel('Full name', { exact: true }).fill('Sam Example');
+  await tool.getByLabel('Email', { exact: true }).fill('sam@example.com');
+  await tool.getByRole('button', { name: 'Add a job' }).click();
+  await tool.getByLabel('Job title', { exact: true }).fill('Data Analyst');
+  await expect(tool.getByText(/Page 1 of 1/)).toBeVisible();
+  const bytes = await downloaded(page, tool.getByRole('button', { name: 'Download PDF', exact: true }));
+  const text = await pdfText(bytes);
+  expect(text).toContain('Sam Example');
+  expect(text).toContain('Data Analyst');
+  await page.reload();
+  await expect(
+    page.getByRole('region', { name: 'Resume Builder tool' }).getByLabel('Full name', { exact: true }),
+  ).toHaveValue('Sam Example');
+});
+
+test('Load sample fills the form and the ATS design asks for Pro before downloading', async ({ page }) => {
+  await page.goto('/resume-builder');
+  const tool = page.getByRole('region', { name: 'Resume Builder tool' });
+  await tool.getByRole('button', { name: 'Load sample', exact: true }).click();
+  await expect(tool.getByLabel('Full name', { exact: true })).toHaveValue('Daniel Price');
+  const card = tool.getByRole('button', { name: 'ATS-Safe Resume (Pro)', exact: true });
+  await card.click();
+  await expect(card).toHaveAttribute('aria-pressed', 'true');
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await tool.getByRole('button', { name: 'Download PDF', exact: true }).click();
+  await expect(tool.getByRole('link', { name: 'See plans' }).first()).toBeVisible();
+  expect(downloads).toBe(0);
+});
+
+test('guests see the Pro notice on the ATS score and the AI review instead of results', async ({ page }) => {
+  let aiCalls = 0;
+  await page.route('**/api/ai/resume', (route) => {
+    aiCalls++;
+    return route.continue();
+  });
+  await page.goto('/resume-builder');
+  const tool = page.getByRole('region', { name: 'Resume Builder tool' });
+  await tool.getByLabel('Full name', { exact: true }).fill('Sam Example');
+  await tool.getByRole('button', { name: 'Rate my resume', exact: true }).click();
+  await expect(tool.getByText(/Rating your resume needs the .+ plan/)).toBeVisible();
+  await expect(tool.getByRole('img', { name: /ATS score: \d+ out of 100/ })).toHaveCount(0);
+  await tool.getByRole('button', { name: 'Find weak points with AI', exact: true }).click();
+  await expect(tool.getByText(/The AI review needs the .+ plan/)).toBeVisible();
+  expect(aiCalls).toBe(0);
+});
