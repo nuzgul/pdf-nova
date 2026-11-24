@@ -403,7 +403,7 @@ export function SignatureDialog({
               onPointerMove={padMove}
               onPointerUp={() => (drawing.current = null)}
               onPointerCancel={() => (drawing.current = null)}
-              className="h-48 w-full cursor-crosshair rounded-xl bg-surface-container-low ring-1 ring-surface-container-high"
+              className="h-48 w-full cursor-crosshair rounded-xl bg-white ring-1 ring-surface-container-high"
               style={{ touchAction: 'none' }}
             />
             <div className="flex items-center justify-between text-body-sm text-on-surface-variant">
@@ -437,7 +437,7 @@ export function SignatureDialog({
                   aria-checked={font === f.id}
                   onClick={() => setFont(f.id)}
                   className={cn(
-                    'flex h-16 items-center justify-center overflow-hidden rounded-xl bg-surface-container-low px-2 text-[1.75rem] ring-1',
+                    'flex h-16 items-center justify-center overflow-hidden rounded-xl bg-white px-2 text-[1.75rem] ring-1',
                     font === f.id ? 'ring-2 ring-primary-container' : 'ring-surface-container-high',
                   )}
                   style={{ fontFamily: f.family, color: ink }}
