@@ -1,5 +1,19 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-24 (3): Resume Builder start screen + Quick fix with AI — LIVE (`0229653`, tag `deploy-20261124-131629`), rollback image `pdf-nova-app:before-resume-start-quickfix-20261124-131629`
+
+Owner: "for resume, when open tool, will get 2 choices, create or edit & analyse, and in analyse resume also add
+quick fix with AI". The tool now opens on two cards: **Create a resume** (form + designs + preview, as before, with
+the check panels below) and **Edit & analyse my resume** (upload PDF/Word, job ad, ATS score, AI review). A bar on
+top says which mode and has "Change". **Quick fix with AI** (Pro, `resume.ai-review`): one call to `/api/ai/resume`
+mode `fix` (`fixPrompt`/`parseFix` in `services/ai/resume.ts`, 4000 tokens) rewrites the whole resume (action verbs,
+results, short summary, job-ad keywords only where the resume supports them, never invented facts: missing numbers
+become [placeholders]) and returns it with up to 12 "what changed" lines; the page opens Create with the rewritten
+resume, a banner listing the changes, and "Undo quick fix". "Import into builder" also opens Create now.
+Checks: build, unit (resume/ai/i18n 96 passed), e2e resume-builder 6/6 (one fakes a Pro account + AI answer to test
+banner, form update and Undo). Live: start screen, analyse view, guest quick fix → Pro notice with 0 AI calls, Create
+download, French texts, no page errors. **Not checked:** the quick fix against real Groq (needs the owner's Pro account).
+
 ## ▶ 2026-11-24 (2): Resume Builder + Invoice Generator replace the Maker — LIVE (`56d1888`, tag `deploy-20261124-121346`), rollback image `pdf-nova-app:before-invoice-download-fix-20261124-121346`
 
 Owner: "separate resume and invoice as 2 separate tools … make them really pro … resume: ATS form, rate the uploaded
