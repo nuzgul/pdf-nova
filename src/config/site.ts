@@ -14,6 +14,16 @@ export const siteConfig = {
   legalName: 'PDF NOVA',
   /** Other spellings people search for (schema.org alternateName). Not "novaPDF", which is another product. */
   alternateNames: ['PDF-Nova', 'PDFNova', 'pdf-nova.com'],
+  /**
+   * Official profiles and pages about PDF NOVA (schema.org sameAs): they tell search engines which site the
+   * "PDF NOVA" brand belongs to. Only public, owned pages that are live.
+   */
+  sameAs: [
+    'https://hanoon-labs.com/en/work/pdf-nova/',
+    'https://www.youtube.com/@hanoonlabsapps',
+    'https://www.facebook.com/1485836464606100',
+    'https://www.tiktok.com/@hanoonlabs',
+  ],
   shortDescription: 'Free online PDF tools that run in your browser',
   description:
     'Edit, convert, merge, split, compress, sign and organize PDFs online. Core tools run entirely in your browser, so your files stay on your device.',
