@@ -31,6 +31,10 @@ export const FEATURES = [
   'sign.certified',
   'create.templates',
   'create.templates-pro', // the 28 Pro designs of Create PDF (everyone can preview them; download needs Pro)
+  'resume.ats', // Resume Builder: ATS-safe design and the ATS score (browser-side gate)
+  'resume.ai-review', // Resume Builder: AI weak-point review and import (enforced by /api/ai/resume)
+  'invoice.signature-cloud', // Invoice Generator: signature saved to the account (enforced by /api/account/signature)
+  'invoice.stamp', // Invoice Generator: stamp / seal image on the invoice (browser-side gate)
   'ai.chat',
   'ai.multi-document',
   'ai.summarize',

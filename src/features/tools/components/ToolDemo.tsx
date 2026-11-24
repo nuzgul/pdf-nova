@@ -449,11 +449,16 @@ const SCENES: Record<string, () => ReactNode> = {
       </i>
     </>
   ),
-  'resume-invoice-report-maker': () => (
+  'resume-builder': () => (
     <>
-      <i className="pg riv sm s1 in" />
-      <i className="pg rrp sm s3 in" />
       <i className="pg rcv sm s2 in out">
+        <b className="tg in">ATS 92</b>
+      </i>
+    </>
+  ),
+  'invoice-generator': () => (
+    <>
+      <i className="pg riv sm s2 in out">
         <b className="tg in">PDF</b>
       </i>
     </>

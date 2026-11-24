@@ -61,65 +61,129 @@ const tools: ToolDictionary['tools'] = {
       },
     ],
   },
-  'resume-invoice-report-maker': {
-    // Resume, Invoice & Report Maker
-    name: 'صانع السيرة الذاتية والفواتير والتقارير',
-    // Make a resume, an invoice or a report from ready designs with sample text, then download a PDF.
-    summary: 'أنشئ سيرة ذاتية أو فاتورة أو تقريرًا من تصاميم جاهزة بنص نموذجي، ثم نزّل ملف PDF.',
-    // Start a Document
-    cta: 'ابدأ مستندًا',
+  'resume-builder': {
+    // Resume Builder
+    name: '',
+    // Build a resume section by section, check its ATS score and fix weak points with AI.
+    summary: '',
+    // Build My Resume
+    cta: '',
     seo: {
-      // Resume, Invoice & Report Maker — PDF Templates
-      title: 'صانع السيرة الذاتية والفواتير والتقارير — قوالب PDF',
-      // Make a resume, an invoice or a business report in minutes: pick one of 36 designs, replace the sample text and download a clean PDF. Free designs need no sign-up.
-      description:
-        'أنشئ سيرة ذاتية أو فاتورة أو تقرير أعمال في دقائق: اختر أحد 36 تصميمًا، واستبدل النص النموذجي، ونزّل ملف PDF نظيفًا. التصاميم المجانية لا تحتاج إلى تسجيل.',
-      // Make a Resume, Invoice or Report
-      h1: 'أنشئ سيرة ذاتية أو فاتورة أو تقريرًا',
-      // Pick a design, replace the sample text with your own and download a print-ready PDF. 15 designs are free; 21 Pro designs add cover pages, photos, sidebars and premium fonts.
-      intro:
-        'اختر تصميمًا، واستبدل النص النموذجي بنصك، ونزّل ملف PDF جاهزًا للطباعة. 15 تصميمًا مجانية، و21 تصميمًا من فئة Pro تضيف صفحات غلاف وصورًا وأعمدة جانبية وخطوطًا مميزة.',
+      // Resume Builder with ATS Score & AI Review
+      title: '',
+      // Build a clean resume from a simple form, download a print-ready PDF, rate an existing resume for ATS and let AI point out weak parts with rewrites.
+      description: '',
+      // Resume Builder with ATS Check
+      h1: '',
+      // Fill in your experience, education and skills, pick a design and download a PDF. Pro adds an ATS-safe design, an ATS score for any resume and an AI review that rewrites the weak parts.
+      intro: '',
     },
     howTo: [
-      // Choose Resume, Invoice or Report and pick a design.
-      'اختر السيرة الذاتية أو الفاتورة أو التقرير، ثم اختر تصميمًا.',
-      // Replace the sample text with your own details.
-      'استبدل النص النموذجي ببياناتك.',
-      // Preview it and download your PDF.
-      'عاين المستند ونزّل ملف PDF.',
+      // Fill in your details, or upload your current resume to rate it.
+      '',
+      // Check the ATS score and apply the suggested fixes.
+      '',
+      // Pick a design and download your PDF.
+      '',
     ],
     benefits: [
       {
-        // 36 ready designs
-        title: '36 تصميمًا جاهزًا',
-        // Resumes, invoices and reports with sample text written for real jobs and businesses, ready to edit.
-        body: 'سير ذاتية وفواتير وتقارير بنص نموذجي مكتوب لوظائف وشركات حقيقية، جاهزة للتعديل.',
+        // ATS score
+        title: '',
+        // Eight checks that applicant tracking systems care about: readable text, sections, dates, bullets, length and job-ad keywords.
+        body: '',
+      },
+      {
+        // AI weak-point review
+        title: '',
+        // AI finds the weak lines of your resume and writes a stronger version you can apply in one click.
+        body: '',
       },
       {
         // Files stay on your device
-        title: 'تبقى الملفات على جهازك',
+        title: '',
         // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
-        body: 'تتم المعالجة في متصفحك. لا يتم رفع مستندك إلى أي خادم أبدًا، لذا لا يوجد ما يلزم حذفه بعد ذلك.',
-      },
-      {
-        // Free and Pro designs
-        title: 'تصاميم مجانية وتصاميم Pro',
-        // 15 designs are free with no sign-up. Pro designs add cover pages, photos, two-column layouts and premium fonts.
-        body: '15 تصميمًا مجانية دون تسجيل. تضيف تصاميم Pro صفحات غلاف وصورًا وتخطيطات بعمودين وخطوطًا مميزة.',
+        body: '',
       },
     ],
     faqs: [
       {
-        // Are the templates free?
-        q: 'هل القوالب مجانية؟',
-        // Five designs of each type are free and need no account. The other seven of each type are part of the Pro plan; you can preview them for free.
-        a: 'خمسة تصاميم من كل نوع مجانية ولا تحتاج إلى حساب. أما السبعة الأخرى من كل نوع فهي ضمن خطة Pro، ويمكنك معاينتها مجانًا.',
+        // What is an ATS score?
+        q: '',
+        // Many employers read resumes with an applicant tracking system (ATS). The score shows how easily such a system can read your resume and how well it matches a job ad you paste.
+        a: '',
       },
       {
-        // Can I add my photo or logo?
-        q: 'هل يمكنني إضافة صورتي أو شعاري؟',
-        // Yes. Designs with a photo or logo area take a PNG or JPG of up to 5 MB. The picture stays on your device.
-        a: 'نعم. تقبل التصاميم التي تحتوي على مساحة للصورة أو الشعار ملف PNG أو JPG حتى 5 ميغابايت. تبقى الصورة على جهازك.',
+        // Is my resume sent anywhere?
+        q: '',
+        // The form, the designs and the ATS score work on your device. Only the AI review sends the resume text to our AI provider, when you ask for it.
+        a: '',
+      },
+      {
+        // What is free?
+        q: '',
+        // The form and the Free designs are free with no sign-up. The ATS-safe design, the ATS score and the AI review are part of the Pro plan.
+        a: '',
+      },
+    ],
+  },
+  'invoice-generator': {
+    // Invoice Generator
+    name: '',
+    // Make invoices with VAT per line, totals in your currency, your signature and stamp.
+    summary: '',
+    // Create an Invoice
+    cta: '',
+    seo: {
+      // Free Invoice Generator with VAT & Signature
+      title: '',
+      // Create a professional PDF invoice: VAT or sales tax per line, automatic totals, currency set for your country, signature drawn on screen and your company stamp.
+      description: '',
+      // Invoice Generator
+      h1: '',
+      // Add your items and the tax, totals and currency are worked out for you. Sign on screen and download a PDF. Pro saves your signature to your account and adds your company stamp.
+      intro: '',
+    },
+    howTo: [
+      // Enter your business, your client and the items.
+      '',
+      // Check the VAT and totals, then sign the invoice.
+      '',
+      // Download the PDF invoice.
+      '',
+    ],
+    benefits: [
+      {
+        // Tax worked out for you
+        title: '',
+        // VAT, TVA, GST or sales tax per line, a breakdown per rate, discount and shipping, rounded correctly.
+        body: '',
+      },
+      {
+        // Signature and stamp
+        title: '',
+        // Sign with your mouse or finger. Pro keeps your signature in your account and adds your stamp or seal.
+        body: '',
+      },
+      {
+        // Files stay on your device
+        title: '',
+        // Processing happens in your browser. Your document is never uploaded to a server, so there is nothing to delete afterwards.
+        body: '',
+      },
+    ],
+    faqs: [
+      {
+        // How is the currency chosen?
+        q: '',
+        // We guess your country from your connection and preset its currency, tax name and standard rate. You can change them at any time and we remember your choice.
+        a: '',
+      },
+      {
+        // Where is my signature stored?
+        q: '',
+        // On your device unless you are on Pro and choose to save it to your account, so you can use it on any device. You can delete it at any time.
+        a: '',
       },
     ],
   },

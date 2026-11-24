@@ -81,24 +81,17 @@ test('Create PDF exports paginated content and invoice totals', async ({ page })
   await expect(page.getByRole('button', { name: 'Close Document: document.pdf' })).toHaveCount(0);
 });
 
-test('Resume, Invoice & Report Maker opens the Create studio on the three business documents', async ({
-  page,
-}) => {
-  await page.goto('/resume-invoice-report-maker');
-  const tool = page.getByRole('region', { name: 'Resume, Invoice & Report Maker tool' });
-  const types = tool.getByRole('group', { name: 'Template type' });
-  await expect(types.getByRole('button')).toHaveText(['Resume', 'Invoice', 'Report']);
-  await expect(types.getByRole('button', { name: 'Resume', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(tool.getByText(/^36 designs/)).toBeVisible();
-  await tool.getByLabel('Full name', { exact: true }).fill('Maker Example');
-  const bytes = await downloaded(
-    page,
-    tool.getByRole('button', { name: 'Create & Download PDF', exact: true }),
-  );
-  expect((await inspect(bytes)).text).toContain('Maker Example');
+test('the old Maker URL moves to the Resume Builder, and the two new tools open', async ({ page }) => {
+  const res = await page.request.get('/resume-invoice-report-maker', { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(res.headers()['location']).toMatch(/\/resume-builder$/);
+  for (const [slug, name] of [
+    ['resume-builder', 'Resume Builder'],
+    ['invoice-generator', 'Invoice Generator'],
+  ]) {
+    await page.goto(`/${slug}`);
+    await expect(page.getByRole('region', { name: `${name} tool` })).toBeVisible();
+  }
 });
 
 test('Create PDF previews Pro templates for everyone and asks for Pro before downloading one', async ({

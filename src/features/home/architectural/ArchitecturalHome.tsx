@@ -17,7 +17,7 @@ import './catalog.css';
 import { AdSlot } from '@/features/ads/AdSlot';
 
 /** The Resume, Invoice & Report Maker: a card in the Edit group and, in the Popular view, its own card under the scanner's. */
-const MAKER = 'resume-invoice-report-maker';
+const MAKER = 'resume-builder';
 const featured = new Set([
   'edit-pdf',
   MAKER,

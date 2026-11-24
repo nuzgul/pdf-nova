@@ -39,8 +39,6 @@ import { applySample, loadSamples, thumbnailUrl, type SampleSet } from './templa
 
 type Tab = 'blank' | TemplateKind;
 const TABS: Tab[] = ['blank', 'letter', 'resume', 'report', 'invoice'];
-/** The Resume, Invoice & Report Maker is this studio opened on the three business documents only. */
-const MAKER_TABS: TemplateKind[] = ['resume', 'invoice', 'report'];
 const PRO_PLAN = PLANS[EntitlementService.requiredPlan('create.templates-pro')].name;
 const initialOptions = (title: string, kind: TemplateKind): CreateDocumentOptions => ({
   template: kind,
@@ -106,9 +104,8 @@ function Area({
 export default function CreateWorkspace({ slug }: WorkspaceProps) {
   const t = useWorkspaceMessages('create', en);
   const { locale } = useI18n();
-  const maker = slug === 'resume-invoice-report-maker';
-  const tabs: Tab[] = maker ? MAKER_TABS : TABS;
-  const first: TemplateKind = maker ? 'resume' : 'letter';
+  const tabs = TABS;
+  const first: TemplateKind = 'letter';
   const [initial] = useState(() => initialOptions(t.settings.defaultTitle, first));
   const [options, setOptions] = useState(initial);
   const [saved, setSaved] = useState(initial);

@@ -193,7 +193,7 @@ test('home: a second, mirrored flagship card for Scan to PDF, and the plans with
   ];
   expect(stage.x).toBeLessThan(copy.x);
   // The editor's card and the Maker's card under the scanner's have their words first.
-  for (const slug of ['edit-pdf', 'resume-invoice-report-maker']) {
+  for (const slug of ['edit-pdf', 'resume-builder']) {
     const card = page.locator(`.nh-flagship[data-slug="${slug}"]`);
     expect((await card.locator('.nh-stage').boundingBox())!.x).toBeGreaterThan(
       (await card.locator('.nh-flagship-copy').boundingBox())!.x,
@@ -201,8 +201,8 @@ test('home: a second, mirrored flagship card for Scan to PDF, and the plans with
   }
   const maker = page.locator('.nh-flagship-make');
   await expect(
-    maker.getByRole('link', { name: 'Make a document – Resume, Invoice & Report Maker', exact: true }),
-  ).toHaveAttribute('href', '/resume-invoice-report-maker');
+    maker.getByRole('link', { name: 'Make a document – Resume Builder', exact: true }),
+  ).toHaveAttribute('href', '/resume-builder');
   await maker.scrollIntoViewIfNeeded();
   await expect(maker).toHaveAttribute('data-play', '');
   await expect

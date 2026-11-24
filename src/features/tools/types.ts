@@ -26,6 +26,8 @@ export type BackendCapability = 'conversion' | 'ai' | 'signing';
 /** Client workspace component that renders the tool (see features/tools/workspaces.tsx). */
 export type WorkspaceKey =
   | 'create'
+  | 'resume'
+  | 'invoice'
   | 'compare'
   | 'form-builder'
   | 'merge'

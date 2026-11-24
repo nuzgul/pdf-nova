@@ -121,6 +121,17 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
   env: { VENDOR_VERSION: vendorVersion },
+  // The Resume, Invoice & Report Maker was split into two tools (2026-11-24); reports live in Create PDF.
+  async redirects() {
+    return [
+      { source: '/resume-invoice-report-maker', destination: '/resume-builder', permanent: true },
+      {
+        source: '/:lang(fr|es|de|it|ar)/resume-invoice-report-maker',
+        destination: '/:lang/resume-builder',
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [{ source: '/vendor/:dir/v/:version/:path*', destination: '/vendor/:dir/:path*' }];
   },

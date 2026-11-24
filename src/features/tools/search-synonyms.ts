@@ -74,8 +74,10 @@ export const SEARCH_SYNONYMS: Record<string, string> = {
     'camera photo document scanner scan paper phone straighten | appareil photo scanner numériser papier téléphone redresser | cámara foto escáner escanear papel teléfono enderezar | kamera foto scanner einscannen papier handy begradigen | fotocamera foto scanner scansionare carta telefono raddrizzare | كاميرا صورة ماسح ضوئي مسح ورق هاتف',
   'create-pdf':
     'new blank page invoice resume cv letter report template make | nouveau page vierge facture cv lettre rapport modèle créer | nuevo página en blanco factura currículum carta informe plantilla crear | neu leere seite rechnung lebenslauf brief bericht vorlage erstellen | nuovo pagina vuota fattura curriculum lettera rapporto modello creare | جديد صفحة فارغة فاتورة سيرة ذاتية رسالة تقرير قالب إنشاء',
-  'resume-invoice-report-maker':
-    'cv resume curriculum vitae invoice bill quote estimate report business proposal template maker generator | cv curriculum facture devis rapport modèle générateur | cv currículum factura presupuesto informe plantilla generador | lebenslauf rechnung angebot bericht vorlage generator | cv curriculum fattura preventivo report rapporto modello generatore | سيرة ذاتية فاتورة عرض سعر تقرير قالب مولد',
+  'resume-builder':
+    'cv resume curriculum vitae builder maker ats score checker rate review job application | cv curriculum créer score ats analyser candidature | cv currículum crear puntuación ats analizar candidatura | lebenslauf erstellen ats bewerbung prüfen bewertung | cv curriculum creare punteggio ats analizzare candidatura | سيرة ذاتية إنشاء تقييم ats طلب وظيفة',
+  'invoice-generator':
+    'invoice bill quote estimate receipt vat tax sales tax gst generator signature stamp | facture devis tva taxe générateur signature tampon cachet | factura presupuesto iva impuesto generador firma sello | rechnung angebot mehrwertsteuer mwst ust generator unterschrift stempel | fattura preventivo iva imposta generatore firma timbro | فاتورة عرض سعر ضريبة القيمة المضافة مولد توقيع ختم',
   'sign-pdf':
     'signature sign esign e-sign initials autograph draw type upload signature | signature signer parapher manuscrite dessiner | firma firmar rubricar manuscrita dibujar | unterschrift unterschreiben signatur zeichnen | firma firmare siglare autografa disegnare | توقيع إمضاء رسم توقيع',
   'pdf-form-builder':
