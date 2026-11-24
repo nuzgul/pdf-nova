@@ -1,5 +1,6 @@
 /**
- * Create PDF template catalogue: 48 designs, 5 Free + 7 Pro for each of letter, resume, report and invoice.
+ * Create PDF template catalogue: 49 designs, 5 Free + 7 Pro for each of letter, report and invoice, and 5 Free + 8 Pro
+ * resumes (the ATS-safe one is the Resume Builder's).
  * Pure data (no pdf-lib import), so the workspace reads it without loading the PDF engine. The layout engine is
  * create-layout.ts / create-render.ts; the ready-made sample text is src/features/create/samples/<lang>.ts; the
  * gallery pictures are public/templates/<id>.webp (`npm run templates:thumbnails`).
@@ -312,6 +313,8 @@ export const TEMPLATE_DESIGNS: readonly TemplateDesign[] = [
     meter: 'thin',
     bullet: 'dash',
   }),
+  // Single column, standard headings, real text, no image or decoration: what an applicant tracking system reads best.
+  d('resume-ats', 'pro', 'helvetica', '#111827', 'left', 'caps', { bullet: 'dot' }),
 
   // Reports
   d('report-business', 'free', 'times', '#1f3a5f', 'left', 'accent', { table: 'line', callout: 'bar' }),

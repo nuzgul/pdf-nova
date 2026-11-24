@@ -1311,4 +1311,7 @@ Brightline connected Fieldstone's order system to a route optimisation engine an
   },
 };
 
+// The ATS-safe resume (Resume Builder) shows the classic one-column sample: same content, plainer design.
+samples['resume-ats'] = samples['resume-classic'];
+
 export default samples;

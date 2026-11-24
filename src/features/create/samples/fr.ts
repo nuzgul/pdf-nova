@@ -1327,4 +1327,7 @@ Brightline a relié le système de commandes de Fieldstone à un moteur d’opti
   },
 };
 
+// The ATS-safe resume (Resume Builder) shows the classic one-column sample: same content, plainer design.
+samples['resume-ats'] = samples['resume-classic'];
+
 export default samples;
