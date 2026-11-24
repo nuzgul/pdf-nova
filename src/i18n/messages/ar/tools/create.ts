@@ -72,7 +72,7 @@ const tools: ToolDictionary['tools'] = {
       // Resume Builder with ATS Score & AI Review
       title: 'منشئ السيرة الذاتية مع درجة ATS ومراجعة الذكاء الاصطناعي',
       // Build a clean resume from a simple form, download a print-ready PDF, rate an existing resume for ATS and let AI point out weak parts with rewrites.
-      description: 'أنشئ سيرة ذاتية أنيقة من نموذج بسيط، ونزّل ملف PDF جاهزًا للطباعة، وقيّم سيرة ذاتية موجودة لأنظمة ATS ودع الذكاء الاصطناعي يشير إلى الأجزاء الضعيفة مع إعادة صياغتها.',
+      description: 'أنشئ سيرتك الذاتية من نموذج، ونزّل PDF، واحصل على درجة ATS، ودع الذكاء الاصطناعي يحسّن الأجزاء الضعيفة.',
       // Resume Builder with ATS Check
       h1: 'منشئ السيرة الذاتية مع فحص ATS',
       // Fill in your experience, education and skills, pick a design and download a PDF. Pro adds an ATS-safe design, an ATS score for any resume and an AI review that rewrites the weak parts.
@@ -138,7 +138,7 @@ const tools: ToolDictionary['tools'] = {
       // Free Invoice Generator with VAT & Signature
       title: 'منشئ فواتير مجاني مع ضريبة القيمة المضافة والتوقيع',
       // Create a professional PDF invoice: VAT or sales tax per line, automatic totals, currency set for your country, signature drawn on screen and your company stamp.
-      description: 'أنشئ فاتورة PDF احترافية: ضريبة القيمة المضافة أو ضريبة المبيعات لكل بند، وإجماليات تلقائية، وعملة مضبوطة لبلدك، وتوقيع مرسوم على الشاشة وختم شركتك.',
+      description: 'فاتورة PDF بضريبة القيمة المضافة لكل بند، وإجماليات تلقائية، وعملة بلدك، وتوقيع على الشاشة وختم الشركة.',
       // Invoice Generator
       h1: 'منشئ الفواتير',
       // Add your items and the tax, totals and currency are worked out for you. Sign on screen and download a PDF. Pro saves your signature to your account and adds your company stamp.

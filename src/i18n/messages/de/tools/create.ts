@@ -72,7 +72,7 @@ const tools: ToolDictionary['tools'] = {
       // Resume Builder with ATS Score & AI Review
       title: 'Lebenslauf-Ersteller mit ATS-Score und KI-Prüfung',
       // Build a clean resume from a simple form, download a print-ready PDF, rate an existing resume for ATS and let AI point out weak parts with rewrites.
-      description: 'Erstellen Sie mit einem einfachen Formular einen sauberen Lebenslauf, laden Sie ein druckfertiges PDF herunter, bewerten Sie einen bestehenden Lebenslauf für ATS und lassen Sie die KI schwache Stellen samt Umformulierungen aufzeigen.',
+      description: 'Lebenslauf per Formular erstellen, als PDF laden, ATS-Score erhalten und schwache Stellen von der KI verbessern lassen.',
       // Resume Builder with ATS Check
       h1: 'Lebenslauf-Ersteller mit ATS-Check',
       // Fill in your experience, education and skills, pick a design and download a PDF. Pro adds an ATS-safe design, an ATS score for any resume and an AI review that rewrites the weak parts.
@@ -138,7 +138,7 @@ const tools: ToolDictionary['tools'] = {
       // Free Invoice Generator with VAT & Signature
       title: 'Kostenloser Rechnungsgenerator mit MwSt. und Unterschrift',
       // Create a professional PDF invoice: VAT or sales tax per line, automatic totals, currency set for your country, signature drawn on screen and your company stamp.
-      description: 'Erstellen Sie eine professionelle PDF-Rechnung: MwSt. oder Umsatzsteuer je Position, automatische Summen, Währung passend zu Ihrem Land, am Bildschirm gezeichnete Unterschrift und Ihr Firmenstempel.',
+      description: 'PDF-Rechnung mit MwSt. je Position, automatischen Summen, Währung Ihres Landes, Unterschrift am Bildschirm und Firmenstempel.',
       // Invoice Generator
       h1: 'Rechnungsgenerator',
       // Add your items and the tax, totals and currency are worked out for you. Sign on screen and download a PDF. Pro saves your signature to your account and adds your company stamp.

@@ -72,7 +72,7 @@ const tools: ToolDictionary['tools'] = {
       // Resume Builder with ATS Score & AI Review
       title: 'Creatore di CV con punteggio ATS e revisione IA',
       // Build a clean resume from a simple form, download a print-ready PDF, rate an existing resume for ATS and let AI point out weak parts with rewrites.
-      description: 'Crea un CV pulito da un semplice modulo, scarica un PDF pronto per la stampa, valuta un CV esistente per gli ATS e lascia che l’IA indichi le parti deboli con proposte di riscrittura.',
+      description: 'Crea un CV da un modulo, scarica il PDF, ottieni il punteggio ATS e lascia che l’IA migliori le parti deboli.',
       // Resume Builder with ATS Check
       h1: 'Creatore di CV con controllo ATS',
       // Fill in your experience, education and skills, pick a design and download a PDF. Pro adds an ATS-safe design, an ATS score for any resume and an AI review that rewrites the weak parts.
@@ -138,7 +138,7 @@ const tools: ToolDictionary['tools'] = {
       // Free Invoice Generator with VAT & Signature
       title: 'Generatore di fatture gratuito con IVA e firma',
       // Create a professional PDF invoice: VAT or sales tax per line, automatic totals, currency set for your country, signature drawn on screen and your company stamp.
-      description: 'Crea una fattura PDF professionale: IVA o imposta sulle vendite per riga, totali automatici, valuta impostata per il tuo paese, firma disegnata sullo schermo e timbro aziendale.',
+      description: 'Fattura PDF con IVA per riga, totali automatici, valuta del tuo paese, firma disegnata sullo schermo e timbro aziendale.',
       // Invoice Generator
       h1: 'Generatore di fatture',
       // Add your items and the tax, totals and currency are worked out for you. Sign on screen and download a PDF. Pro saves your signature to your account and adds your company stamp.
