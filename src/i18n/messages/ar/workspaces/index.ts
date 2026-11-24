@@ -17,6 +17,8 @@ import cloudShared from './cloud-shared';
 import compare from './compare';
 import compress from './compress';
 import create from './create';
+import invoice from './invoice';
+import resume from './resume';
 import crop from './crop';
 import dashboard from './dashboard';
 import drives from './drives';
@@ -72,6 +74,8 @@ const workspaces: DeepPartial<WorkspaceMessages> = {
   compare,
   compress,
   create,
+  invoice,
+  resume,
   crop,
   dashboard,
   drives,

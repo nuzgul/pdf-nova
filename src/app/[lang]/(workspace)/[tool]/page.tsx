@@ -25,6 +25,9 @@ import { readSettings } from '@/services/admin/settings';
 /** Sections of other workspaces' namespaces a workspace shows (components it borrows from them). */
 const BORROWED: Partial<Record<WorkspaceKey, string[]>> = {
   create: ['editor.fonts', 'editor.fontErrors'],
+  // The Resume Builder and Invoice Generator reuse the Create studio's design gallery and PDF words.
+  resume: ['create', 'editor.fonts', 'editor.fontErrors'],
+  invoice: ['create', 'editor.fonts', 'editor.fontErrors', 'editor.signature'],
   'page-numbers': ['editor.fonts', 'editor.fontErrors', 'editor.signature'],
   'form-builder': ['editor.stage', 'editor.pages', 'editor.tools', 'editor.toolbar'],
   // The cloud tools share the upload notice, the "plan needed" notice and the file summary (CloudShared).
