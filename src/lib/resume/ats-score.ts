@@ -116,11 +116,55 @@ function contact({ text }: AtsInput): AtsCheck {
   return check('contact', points, 'contact.ok', 'pass');
 }
 
+/** "S U M M A R Y" → "SUMMARY": a letter-spaced heading (Canva, widely tracked designs) read as one word. */
+const unspace = (line: string) => (/^(\S ){3,}\S$/u.test(line) ? line.replace(/ /g, '') : line);
+const capital = (word: string | undefined) => !!word && /^\p{Lu}/u.test(word);
+/**
+ * The section a line names. Besides a heading on its own line, a two-column resume read row by row puts a heading
+ * and a side-column line together ("Education LANGUAGES"): a short line that starts or ends with a known heading,
+ * next to a capitalised word, counts too.
+ */
+function headingKeys(raw: string): SectionKey[] {
+  const line = unspace(raw.replace(BULLET, '').trim());
+  const whole = line.length <= 48 ? sectionOf(line) : null;
+  if (whole) return [whole];
+  const w = line.split(/\s+/);
+  if (w.length > 8) return [];
+  const keys = new Set<SectionKey>();
+  // One row can hold two headings ("About me SKILLS"): the longest match at each end.
+  for (let k = Math.min(4, w.length - 1); k >= 1; k--) {
+    const head = sectionOf(w.slice(0, k).join(' '));
+    if (head && capital(w[0]) && capital(w[k])) {
+      keys.add(head);
+      break;
+    }
+  }
+  for (let k = Math.min(4, w.length - 1); k >= 1; k--) {
+    const tailWords = w.slice(-k).join(' ');
+    const tail = sectionOf(tailWords);
+    if (
+      tail &&
+      capital(w[w.length - k]) &&
+      (capital(w[w.length - k - 1]) || tailWords === tailWords.toUpperCase())
+    ) {
+      keys.add(tail);
+      break;
+    }
+  }
+  // "Teaching experience", "Computer skills": a short heading line ending with a known heading.
+  const last = w.length >= 2 && w.length <= 4 && !keys.size ? sectionOf(w[w.length - 1]) : null;
+  if (last && capital(w[0])) keys.add(last);
+  return [...keys];
+}
+const isHeading = (line: string, key?: SectionKey) => {
+  const keys = headingKeys(line);
+  return key ? keys.includes(key) : keys.length > 0;
+};
+
 function headingsOf(text: string): Set<SectionKey> {
   const found = new Set<SectionKey>();
   for (const line of lineList(text)) {
-    const key = line.length <= 48 ? sectionOf(line.replace(BULLET, '')) : null;
-    if (key) found.add(key);
+    for (const key of headingKeys(line)) found.add(key);
   }
   return found;
 }
@@ -240,11 +284,11 @@ function dates({ text }: AtsInput): AtsCheck {
 
 function summaryWords(text: string): number | null {
   const lines = lineList(text);
-  const at = lines.findIndex((l) => sectionOf(l) === 'summary');
+  const at = lines.findIndex((l) => isHeading(l, 'summary'));
   if (at < 0) return null;
   let n = 0;
   for (const l of lines.slice(at + 1)) {
-    if (sectionOf(l)) break;
+    if (isHeading(l)) break;
     n += words(l);
   }
   return n;
@@ -290,11 +334,11 @@ function keywords(input: AtsInput): { check: AtsCheck; matched: string[]; missin
     };
   }
   const lines = lineList(input.text);
-  const at = lines.findIndex((l) => sectionOf(l) === 'skills');
+  const at = lines.findIndex((l) => isHeading(l, 'skills'));
   let skills = 0;
   if (at >= 0)
     for (const l of lines.slice(at + 1)) {
-      if (sectionOf(l)) break;
+      if (isHeading(l)) break;
       skills += l.split(/[,;·•|]/).filter((s) => s.trim()).length;
     }
   const msg: Parameters<typeof check>[2] = skills

@@ -22,7 +22,8 @@ export function parseResumeRequest(
 ): Required<Pick<ResumeAiRequest, 'mode' | 'text'>> & Pick<ResumeAiRequest, 'jobAd' | 'locale'> {
   if (!isRecord(body)) throw new ApiError('BAD_REQUEST', 'api.expectedJson');
   const { mode, text, jobAd, locale } = body;
-  if (mode !== 'review' && mode !== 'import' && mode !== 'fix') throw new ApiError('BAD_REQUEST', 'api.unknownAiTool');
+  if (mode !== 'review' && mode !== 'import' && mode !== 'fix')
+    throw new ApiError('BAD_REQUEST', 'api.unknownAiTool');
   if (typeof text !== 'string' || !text.trim()) throw new ApiError('BAD_REQUEST', 'api.noText');
   if (text.length > RESUME_AI_LIMITS.textChars) throw new ApiError('PAYLOAD_TOO_LARGE', 'api.aiTooLong');
   if (jobAd !== undefined && typeof jobAd !== 'string') throw new ApiError('BAD_REQUEST', 'api.expectedJson');
@@ -185,7 +186,8 @@ export function fixPrompt(
     ...SCHEMA,
     ', "changes": string[]}',
     ENTRY,
-    'Improve: start each bullet with a strong action verb, turn duties into results, keep bullets to one or two lines, make the summary 2 to 4 focused lines, fix typos and grammar, write dates in one consistent format, use standard wording, remove buzzwords and personal pronouns.',
+    'Improve: start each bullet with a strong action verb, turn duties into results, keep bullets to one or two lines, make the summary 2 to 4 focused lines (at most 80 words), fix typos and grammar, write every date as "Mon YYYY" with the same separator, use standard wording, remove buzzwords and personal pronouns.',
+    'The result must score well in an ATS check: every job has 2 to 6 bullets; at least half of all bullets contain a number, a percentage or an amount — use the numbers the resume gives, and where it gives none write a placeholder like [X%] or [number] in the bullet; experience, education and skills are all filled when the resume has them; skills are short items (one tool or ability each).',
     'When a job ad is given, use its keywords where the resume already supports them (skills it shows, tools it names); never add a skill the resume does not show.',
     'Never invent facts, employers, schools, titles, dates or numbers. When a result would need a number the resume does not give, write a placeholder like [X%] or [number] for the person to fill in. Keep every job, school and contact detail.',
     `"changes" lists at most ${RESUME_AI_LIMITS.changes} short sentences, the most important first, saying what you improved (for example "Rewrote 6 experience bullets to show results").`,
@@ -204,7 +206,11 @@ export async function runResumeTask(
   const cut = resume.slice(0, RESUME_AI_LIMITS.promptChars);
   const ad = jobAd?.slice(0, RESUME_AI_LIMITS.jobAdPromptChars);
   const prompt =
-    mode === 'review' ? reviewPrompt(cut, ad, locale) : mode === 'fix' ? fixPrompt(cut, ad, locale) : importPrompt(cut);
+    mode === 'review'
+      ? reviewPrompt(cut, ad, locale)
+      : mode === 'fix'
+        ? fixPrompt(cut, ad, locale)
+        : importPrompt(cut);
   for (let attempt = 0; ; attempt++) {
     const maxTokens = mode === 'review' ? 3000 : mode === 'fix' ? 4000 : 3500;
     const content = await runJsonTask({ ...prompt, maxTokens }, signal);

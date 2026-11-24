@@ -13,6 +13,8 @@ import {
   pushGraphicsState,
   rgb,
   setCharacterSpacing,
+  setTextRenderingMode,
+  TextRenderingMode,
   type PDFDocument,
   type PDFFont,
   type PDFImage,
@@ -107,6 +109,12 @@ export interface TextStyle {
   upper?: boolean;
 }
 export const lineHeight = (st: TextStyle) => st.size * (st.lh ?? 1.45);
+/**
+ * Letter spacing as drawn: at most 0.09 em. Text readers (pdf.js, pdftotext, ATS parsers) read a gap wider than about
+ * 0.1 em between letters as a space, so a more widely tracked heading came out as "S U M M A R Y" and an ATS found
+ * no sections in a resume made here.
+ */
+const tracking = (st: TextStyle) => Math.min(st.track ?? 0, st.size * 0.09);
 
 const charsets = new WeakMap<PDFFont, Set<number>>();
 const BULLET = ['•', '·', '-'];
@@ -115,21 +123,83 @@ const BULLET = ['•', '·', '-'];
  * by the AI review brings these in (Word's Symbol-font bullets are private-use characters).
  */
 const STAND_INS: Record<string, string[]> = {
-  '\uF0B7': BULLET, '\uF0A7': BULLET, '\uF076': BULLET, '\uF0D8': BULLET, '\uF0FC': ['✓', '•', '-'],
-  '●': BULLET, '○': BULLET, '◦': BULLET, '▪': BULLET, '▫': BULLET, '■': BULLET, '□': BULLET, '◆': BULLET,
-  '◇': BULLET, '►': BULLET, '▸': BULLET, '▶': BULLET, '➢': BULLET, '➤': BULLET, '❖': BULLET, '⁃': BULLET,
-  '‣': BULLET, '∙': BULLET, '★': ['*'], '☆': ['*'], '✓': ['•', '-'], '✔': ['✓', '•', '-'], '✗': ['x'], '✘': ['x'],
-  '‘': ["'"], '’': ["'"], '‚': [','], '‛': ["'"], '′': ["'"], '“': ['"'], '”': ['"'], '„': ['"'], '″': ['"'],
-  '«': ['"'], '»': ['"'], '‹': ["'"], '›': ["'"],
-  '‐': ['-'], '‑': ['-'], '‒': ['–', '-'], '–': ['-'], '—': ['–', '-'], '―': ['—', '–', '-'], '−': ['-'],
-  '…': ['...'], '→': ['->'], '⇒': ['=>'], '➔': ['->'], '←': ['<-'], '↔': ['<->'], '≥': ['>='], '≤': ['<='],
-  '≠': ['!='], '×': ['x'], '÷': ['/'], '™': ['TM'], '©': ['(c)'], '®': ['(R)'], '€': ['EUR'], '£': ['GBP'],
-  '¥': ['JPY'], '₹': ['INR'], '₺': ['TRY'], '₽': ['RUB'], '₩': ['KRW'], '°': [' deg'],
+  '\uF0B7': BULLET,
+  '\uF0A7': BULLET,
+  '\uF076': BULLET,
+  '\uF0D8': BULLET,
+  '\uF0FC': ['✓', '•', '-'],
+  '●': BULLET,
+  '○': BULLET,
+  '◦': BULLET,
+  '▪': BULLET,
+  '▫': BULLET,
+  '■': BULLET,
+  '□': BULLET,
+  '◆': BULLET,
+  '◇': BULLET,
+  '►': BULLET,
+  '▸': BULLET,
+  '▶': BULLET,
+  '➢': BULLET,
+  '➤': BULLET,
+  '❖': BULLET,
+  '⁃': BULLET,
+  '‣': BULLET,
+  '∙': BULLET,
+  '★': ['*'],
+  '☆': ['*'],
+  '✓': ['•', '-'],
+  '✔': ['✓', '•', '-'],
+  '✗': ['x'],
+  '✘': ['x'],
+  '‘': ["'"],
+  '’': ["'"],
+  '‚': [','],
+  '‛': ["'"],
+  '′': ["'"],
+  '“': ['"'],
+  '”': ['"'],
+  '„': ['"'],
+  '″': ['"'],
+  '«': ['"'],
+  '»': ['"'],
+  '‹': ["'"],
+  '›': ["'"],
+  '‐': ['-'],
+  '‑': ['-'],
+  '‒': ['–', '-'],
+  '–': ['-'],
+  '—': ['–', '-'],
+  '―': ['—', '–', '-'],
+  '−': ['-'],
+  '…': ['...'],
+  '→': ['->'],
+  '⇒': ['=>'],
+  '➔': ['->'],
+  '←': ['<-'],
+  '↔': ['<->'],
+  '≥': ['>='],
+  '≤': ['<='],
+  '≠': ['!='],
+  '×': ['x'],
+  '÷': ['/'],
+  '™': ['TM'],
+  '©': ['(c)'],
+  '®': ['(R)'],
+  '€': ['EUR'],
+  '£': ['GBP'],
+  '¥': ['JPY'],
+  '₹': ['INR'],
+  '₺': ['TRY'],
+  '₽': ['RUB'],
+  '₩': ['KRW'],
+  '°': [' deg'],
 };
 /** Spaces of every width. */
 const SPACE = /[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/u;
 /** Characters that draw nothing or cannot be drawn by a text font: zero-width, joiners, soft hyphen, emoji. */
-const INVISIBLE = /[\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u2064\uFEFF\uFE00-\uFE0F]|\p{Extended_Pictographic}|\p{Co}/u;
+const INVISIBLE =
+  /[\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u2064\uFEFF\uFE00-\uFE0F]|\p{Extended_Pictographic}|\p{Co}/u;
 /**
  * The text with only characters the font can draw: a character it lacks is replaced by a stand-in it has (bullets,
  * quotes, dashes, arrows, ligatures split by NFKC), an invisible one is dropped. What still cannot be drawn is
@@ -160,7 +230,10 @@ function fontHas(font: PDFFont) {
   return (char: string) => chars.has(char.codePointAt(0)!);
 }
 const shown = (text: string, st: TextStyle) =>
-  fitChars((st.upper ? text.toUpperCase() : text).replace(/\t/g, '    ').replace(/\r/g, ''), fontHas(st.font));
+  fitChars(
+    (st.upper ? text.toUpperCase() : text).replace(/\t/g, '    ').replace(/\r/g, ''),
+    fontHas(st.font),
+  );
 const advances = new WeakMap<PDFFont, Map<string, number>>();
 /**
  * Width as the sum of cached character advances: pdf-lib measures embedded fonts by running a full text layout
@@ -177,7 +250,7 @@ export function textWidth(text: string, st: TextStyle) {
     units += w;
     n++;
   }
-  return (units * st.size) / 1000 + (st.track ?? 0) * Math.max(0, n - 1);
+  return (units * st.size) / 1000 + tracking(st) * Math.max(0, n - 1);
 }
 
 /** Word wrapping; a word longer than the line (a URL) is broken by character so nothing leaves the page. */
@@ -250,10 +323,21 @@ export class Canvas {
     const left = align === 'start' ? x : align === 'center' ? x + (w - width) / 2 : x + w - width;
     const baseline = top + lineHeight(st) / 2 + st.size * 0.33;
     const page = this.page(i);
-    if (st.track) page.pushOperators(setCharacterSpacing(st.track));
+    const track = tracking(st);
+    if (track) page.pushOperators(setCharacterSpacing(track));
     page.drawText(s, { x: left, y: this.H - baseline, size: st.size, font: st.font, color: st.color });
-    if (st.track) page.pushOperators(setCharacterSpacing(0));
+    if (track) page.pushOperators(setCharacterSpacing(0));
     return width;
+  }
+  /**
+   * Text that is not painted but is read by text extraction and ATS parsers: the "•" behind a drawn bullet shape,
+   * so a list reads as a list.
+   */
+  hiddenText(i: number, text: string, x: number, top: number, st: TextStyle) {
+    const page = this.page(i);
+    page.pushOperators(setTextRenderingMode(TextRenderingMode.Invisible));
+    this.text(i, text, x, top, st);
+    page.pushOperators(setTextRenderingMode(TextRenderingMode.Fill));
   }
   /** Wrapped lines from `top`; returns the height used. Only for blocks known to fit (headers, covers). */
   lines(
@@ -597,7 +681,7 @@ export class Flow {
                 'end',
                 9,
               );
-            else
+            else {
               this.c.marker(
                 this.pi,
                 design.bullet ?? 'dot',
@@ -606,6 +690,8 @@ export class Flow {
                 S * 0.36,
                 s.accent,
               );
+              this.c.hiddenText(this.pi, '•', this.x + dx, this.y, body);
+            }
           }
           this.c.text(this.pi, line, this.x + dx + 13, this.y, body);
           this.advance(L);

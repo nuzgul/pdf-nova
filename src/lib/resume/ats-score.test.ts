@@ -153,3 +153,32 @@ describe('scoreResume', () => {
     expect(check(res, 'dates').status).not.toBe('fail');
   });
 });
+
+describe('headings as text readers see them', () => {
+  const text = [
+    'Jane Doe',
+    'jane@example.com · +1 555 0100 · Austin, TX',
+    'S U M M A R Y',
+    'Data analyst with five years of experience.',
+    'About me SKILLS',
+    'Teaching experience',
+    'Analyst, Acme 2020 – Present',
+    'Education LANGUAGES',
+    'B.Sc. Statistics, Westbrook University 2014 – 2018',
+  ].join('\n');
+
+  it('reads letter-spaced headings, two headings on one row and "<something> experience"', () => {
+    const res = scoreResume({ text, pages: 1, hasTextLayer: true });
+    expect(check(res, 'sections').status).toBe('pass');
+    expect(check(res, 'length').key).not.toBe('length.noSummary');
+  });
+
+  it('does not take an ordinary sentence for a heading', () => {
+    const res = scoreResume({
+      text: 'Jane Doe\nLooking for experience in data.\nGood skills',
+      pages: 1,
+      hasTextLayer: true,
+    });
+    expect(check(res, 'sections').key).toBe('sections.missing');
+  });
+});
