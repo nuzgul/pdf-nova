@@ -5,7 +5,7 @@ import { SvgIcon } from '@/components/icons/SvgIcon';
 import { fmt } from '@/i18n/format';
 import type en from '@/i18n/messages/en/workspaces/resume';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
-import { emptyEntry, type Resume, type ResumeEntry } from '@/lib/resume/model';
+import { emptyEntry, type Resume, type ResumeEntry, type ResumeExtra } from '@/lib/resume/model';
 import { cn } from '@/lib/utils/cn';
 
 type T = typeof en;
@@ -363,6 +363,53 @@ export function ResumeForm({
           value={lines(resume.certifications)}
           onChange={(v) => set({ certifications: toList(v) })}
         />
+      </StudioPanel>
+      <StudioPanel title={s.extra} headingLevel="h3">
+        <div className="flex flex-col gap-3">
+          {resume.extra.map((x, i) => {
+            const name = fmt(t.form.extra.item, { n: i + 1 });
+            const patch = (p: Partial<ResumeExtra>) =>
+              set({ extra: resume.extra.map((y, n) => (n === i ? { ...y, ...p } : y)) });
+            return (
+              <fieldset key={i} className="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
+                <legend className="px-1 text-label-md font-semibold text-on-surface">{name}</legend>
+                <Field
+                  id={i === 0 ? fieldId('extra') : `rf-extra-${i}`}
+                  label={t.form.extra.heading}
+                  value={x.heading}
+                  onChange={(heading) => patch({ heading })}
+                />
+                <Area
+                  id={`rf-extra-text-${i}`}
+                  label={t.form.extra.text}
+                  hint={t.form.extra.hint}
+                  rows={4}
+                  value={lines(x.lines)}
+                  onChange={(v) => patch({ lines: toList(v) })}
+                />
+                <div className="flex justify-end">
+                  <IconButton
+                    label={fmt(t.form.entry.remove, { name })}
+                    onClick={() => set({ extra: resume.extra.filter((_, n) => n !== i) })}
+                  >
+                    <SvgIcon d={ic_delete} size={18} />
+                  </IconButton>
+                </div>
+              </fieldset>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => set({ extra: [...resume.extra, { heading: '', lines: [] }] })}
+            className={cn(
+              'inline-flex min-h-11 items-center justify-center gap-1.5 self-start rounded-lg bg-surface-container-high px-3 text-label-md font-semibold text-on-surface hover:bg-surface-container-highest',
+              focusRing,
+            )}
+          >
+            <SvgIcon d={ic_add} size={18} />
+            {t.form.extra.add}
+          </button>
+        </div>
       </StudioPanel>
     </>
   );

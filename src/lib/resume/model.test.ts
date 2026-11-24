@@ -81,3 +81,40 @@ describe('resume word lists', () => {
     expect(startsWithActionVerb('Responsible for sales')).toBe(false);
   });
 });
+
+describe('every resume sample', () => {
+  const ids = Object.keys(samples).filter((id) => id.startsWith('resume-'));
+
+  it.each(ids)('%s survives form → create fields → form, in both layouts', (id) => {
+    const s = samples[id];
+    const r = fromCreateBody(s.title, s.subtitle, s.body);
+    expect(r.name).toBe(s.title);
+    for (const side of [false, true]) {
+      const f = toCreateFields(r, undefined, { side });
+      expect(fromCreateBody(f.title, f.subtitle, f.body)).toEqual(r);
+    }
+  });
+
+  it('keeps sections without a field as extra and every job entry as an entry', () => {
+    const s = samples['resume-graduate'];
+    const r = fromCreateBody(s.title, s.subtitle, s.body);
+    expect(r.extra.map((x) => x.heading)).toEqual(['Interests', 'Projects']);
+    expect(r.extra[1].lines).toContain('## Campus Waste Audit | 2024');
+    expect(toCreateFields(r).body).toMatch(/# Projects\n## Campus Waste Audit \| 2024/);
+    for (const id of ids) {
+      const x = samples[id];
+      const jobs = x.body.match(/^## .+, .+/gm)?.length ?? 0;
+      const parsed = fromCreateBody(x.title, x.subtitle, x.body);
+      expect(parsed.experience.length + parsed.education.length, id).toBeGreaterThanOrEqual(
+        Math.min(jobs, 1),
+      );
+      for (const e of [...parsed.experience, ...parsed.education])
+        if (e.org) expect(e.title, id).toBeTruthy();
+    }
+  });
+
+  it('splits at the last comma outside parentheses', () => {
+    const r = fromCreateBody('A', '', '# Experience\n## Manager, Sales, Acme (Chicago, IL) | 2020 – 2022');
+    expect(r.experience[0]).toMatchObject({ title: 'Manager, Sales', org: 'Acme', location: 'Chicago, IL' });
+  });
+});

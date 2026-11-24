@@ -108,7 +108,8 @@ describe('scoreResume', () => {
 
   it('does not take a year range for a phone number', () => {
     const res = scoreResume(input({ text: textOf({ ...strong, phone: '' }) }));
-    expect(check(res, 'contact').detail).toMatch(/phone/);
+    expect(check(res, 'contact')).toMatchObject({ key: 'contact.missing' });
+    expect(String(check(res, 'contact').params?.list)).toContain('phone');
   });
 
   it('lists job-ad keywords the resume lacks', () => {
@@ -117,7 +118,8 @@ describe('scoreResume', () => {
     );
     expect(res.missing).toContain('kubernetes');
     expect(res.matched).toContain('sql');
-    expect(check(res, 'keywords').detail).toMatch(/kubernetes/);
+    expect(check(res, 'keywords').key).toBe('keywords.foundMissing');
+    expect(String(check(res, 'keywords').params?.missing)).toMatch(/kubernetes/);
   });
 
   it('flags missing headings, weak bullets, mixed dates, gaps and length', () => {

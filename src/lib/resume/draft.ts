@@ -44,6 +44,9 @@ export function sanitizeResume(v: unknown): Resume {
     skills: strs(r.skills),
     languages: strs(r.languages),
     certifications: strs(r.certifications),
+    extra: (Array.isArray(r.extra) ? r.extra : [])
+      .filter(isRecord)
+      .map((x) => ({ heading: str(x.heading), lines: strs(x.lines) })),
   };
 }
 
@@ -77,6 +80,7 @@ export const isBlank = (r: Resume): boolean =>
     ...r.skills,
     ...r.languages,
     ...r.certifications,
+    ...r.extra.flatMap((x) => [x.heading, ...x.lines]),
     ...[...r.experience, ...r.education].flatMap((e) => [
       e.title,
       e.org,

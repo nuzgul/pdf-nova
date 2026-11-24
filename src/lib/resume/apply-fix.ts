@@ -40,5 +40,13 @@ export function applyFix(r: Resume, from: string, to: string): Resume | null {
       if (next !== null) return { ...r, [key]: r[key].map((x, n) => (n === i ? next : x)) };
     }
   }
+  for (let i = 0; i < r.extra.length; i++) {
+    for (let l = 0; l < r.extra[i].lines.length; l++) {
+      const next = swap(r.extra[i].lines[l]);
+      if (next === null) continue;
+      const lines = r.extra[i].lines.map((x, n) => (n === l ? next : x));
+      return { ...r, extra: r.extra.map((x, n) => (n === i ? { ...x, lines } : x)) };
+    }
+  }
   return null;
 }

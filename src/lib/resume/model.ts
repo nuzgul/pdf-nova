@@ -11,6 +11,12 @@ export interface ResumeEntry {
   details?: string;
 }
 
+/** A section the form has no field for (Projects, Interests…): its heading and its lines as written. */
+export interface ResumeExtra {
+  heading: string;
+  lines: string[];
+}
+
 /** The structured resume the form edits (saved as the draft; also what the AI import returns). */
 export interface Resume {
   name: string;
@@ -25,6 +31,8 @@ export interface Resume {
   skills: string[];
   languages: string[];
   certifications: string[];
+  /** Other sections, written after the known ones. Lines may use the design syntax (`## Title | date`, `- bullet`). */
+  extra: ResumeExtra[];
 }
 
 export type ResumeHeadings = Record<SectionKey, string>;
@@ -51,6 +59,7 @@ export const emptyResume = (): Resume => ({
   skills: [],
   languages: [],
   certifications: [],
+  extra: [],
 });
 
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -63,7 +72,7 @@ function entryText(e: ResumeEntry): string {
   const head = [oneLine(e.title), oneLine(org)].filter(Boolean).join(', ');
   const when = oneLine(dates(e));
   return [
-    `## ${head}${when ? ` | ${when}` : ''}`,
+    `## ${head}${when ? ` | ${when}` : head ? '' : '|'}`,
     ...(e.details ?? '').split('\n').map(plainLine).filter(Boolean),
     ...e.bullets
       .map((b) => oneLine(b))
@@ -90,7 +99,7 @@ export function toCreateFields(
     content.trim() ? `# ${headings[key]}\n${content}` : '';
   const entries = (items: ResumeEntry[]) =>
     items
-      .filter((e) => e.title || e.org)
+      .filter((e) => e.title || e.org || e.details?.trim() || e.bullets.some((b) => b.trim()))
       .map(entryText)
       .join('\n');
   const side = [
@@ -103,9 +112,15 @@ export function toCreateFields(
     section('experience', entries(r.experience)),
     section('education', entries(r.education)),
   ].filter(Boolean);
+  const extra = r.extra
+    .map((x) => ({ heading: oneLine(x.heading), lines: x.lines.map((l) => l.trim()).filter(Boolean) }))
+    .filter((x) => x.heading && x.lines.length)
+    .map((x) => `# ${x.heading}\n${x.lines.join('\n')}`);
   const body = opts.side
-    ? [side.join('\n\n'), side.length ? '---' : '', main.join('\n\n')].filter(Boolean).join('\n')
-    : [...main, ...side].join('\n\n');
+    ? [side.join('\n\n'), side.length ? '---' : '', [...main, ...extra].join('\n\n')]
+        .filter(Boolean)
+        .join('\n')
+    : [...main, ...side, ...extra].join('\n\n');
   return {
     title: oneLine(r.name),
     subtitle: [r.headline, r.email, r.phone, r.location, ...r.links].map(oneLine).filter(Boolean).join(' | '),
@@ -123,10 +138,22 @@ const splitList = (line: string): string[] =>
     .map((s) => s.replace(/\s*\[\d{1,3}\s*%\]\s*$/, '').trim())
     .filter(Boolean);
 
+/** Position of the last comma outside parentheses ("Analyst, Acme (Chicago, IL)" splits before Acme), or -1. */
+function lastTopLevelComma(text: string): number {
+  let depth = 0;
+  let at = -1;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    else if (text[i] === ')') depth = Math.max(0, depth - 1);
+    else if (text[i] === ',' && depth === 0) at = i;
+  }
+  return at;
+}
+
 function parseEntry(text: string): ResumeEntry {
   const [head, ...rest] = text.split('|');
   const e: ResumeEntry = { title: '', org: '', bullets: [] };
-  const comma = head.indexOf(',');
+  const comma = lastTopLevelComma(head);
   e.title = (comma < 0 ? head : head.slice(0, comma)).trim();
   let org = comma < 0 ? '' : head.slice(comma + 1).trim();
   const place = org.match(/^(.*?)\s*\(([^()]+)\)$/);
@@ -144,7 +171,7 @@ function parseEntry(text: string): ResumeEntry {
   return e;
 }
 
-/** The reverse of `toCreateFields`, for sample content and designs' own sample text (unknown sections are dropped). */
+/** The reverse of `toCreateFields`, for sample content and designs' own sample text (sections without a field are kept as `extra`). */
 export function fromCreateBody(title: string, subtitle: string, body: string): Resume {
   const r = emptyResume();
   r.name = title.trim();
@@ -156,23 +183,26 @@ export function fromCreateBody(title: string, subtitle: string, body: string): R
     else if (isPhone(piece)) r.phone ||= piece;
     else if (LINK.test(piece)) r.links.push(piece);
     else if (!r.headline) r.headline = piece;
-    else r.location ||= piece;
+    else r.location = r.location ? `${r.location}, ${piece}` : piece;
   }
   let key: SectionKey | null = null;
   let entry: ResumeEntry | null = null;
+  let extra: ResumeExtra | null = null;
   const summary: string[] = [];
   for (const raw of body.replace(/\r/g, '').split('\n')) {
     const line = raw.trim();
     let m: RegExpMatchArray | null;
     if (!line || /^-{3,}$/.test(line)) continue;
-    if ((m = line.match(/^##\s+(.*)$/))) {
+    if ((m = line.match(/^##\s+(.*)$/)) && (key === 'experience' || key === 'education')) {
       entry = parseEntry(m[1]);
-      if (key === 'experience' || key === 'education') r[key].push(entry);
-      else entry = null;
+      r[key].push(entry);
     } else if ((m = line.match(/^#\s+(.*)$/))) {
       key = sectionOf(m[1]);
       entry = null;
-    } else if (!key) continue;
+      extra = key ? null : { heading: m[1].trim(), lines: [] };
+      if (extra) r.extra.push(extra);
+    } else if (extra) extra.lines.push(line);
+    else if (!key) continue;
     else if (key === 'summary') summary.push(line.replace(/^[-*•]\s+/, ''));
     else if (key === 'experience' || key === 'education') {
       const bullet = line.match(/^[-*•]\s+(.*)$/);
@@ -206,6 +236,7 @@ export function resumeToText(r: Resume, headings: ResumeHeadings = EN_HEADINGS):
     block('skills', r.skills.filter(Boolean).join(', ')),
     block('languages', r.languages.filter(Boolean).join(', ')),
     block('certifications', r.certifications.filter(Boolean).join(', ')),
+    ...r.extra.map((x) => `${x.heading}\n${x.lines.map((l) => l.replace(/^#+\s*/, '')).join('\n')}`),
   ]
     .filter((s) => s.trim())
     .join('\n');

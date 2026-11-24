@@ -14,6 +14,23 @@ import { focusField } from './ResumeForm';
 import type { Source } from './SourceCard';
 
 type T = typeof en;
+/** The check's sentence in the page language: its message key and values, with item names translated. */
+function detailText(c: AtsCheck, a: T['ats']): string {
+  const template = (a.details as Record<string, string>)[c.key] ?? c.key;
+  const items = a.items as Record<string, string>;
+  const params = Object.fromEntries(
+    Object.entries(c.params ?? {}).map(([k, v]) => [
+      k,
+      k === 'list'
+        ? String(v)
+            .split(',')
+            .map((id) => items[id] ?? id)
+            .join(', ')
+        : v,
+    ]),
+  );
+  return fmt(template, params);
+}
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 const STATUS_STYLE: Record<AtsCheck['status'], { icon: string; color: string }> = {
@@ -153,7 +170,7 @@ export function AtsPanel({
                         {fmt(a.points, { points: c.points, max: c.max })}
                       </span>
                     </span>
-                    <span className="text-body-sm text-on-surface-variant">{c.detail}</span>
+                    <span className="text-body-sm text-on-surface-variant">{detailText(c, a)}</span>
                   </span>
                 </>
               );
