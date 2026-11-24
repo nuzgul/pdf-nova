@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-24 (2): Resume Builder + Invoice Generator replace the Maker — LOCAL ONLY (branch `claude/resume-invoice-pro`, not pushed, not deployed)
+## ▶ 2026-11-24 (2): Resume Builder + Invoice Generator replace the Maker — LIVE (`56d1888`, tag `deploy-20261124-121346`), rollback image `pdf-nova-app:before-invoice-download-fix-20261124-121346`
 
 Owner: "separate resume and invoice as 2 separate tools … make them really pro … resume: ATS form, rate the uploaded
 resume, analyse it with AI, point where it's weak and suggest fixes … invoice: calculate the rate or TVA, capture
@@ -33,12 +33,7 @@ new-tools, site-shell, home-design: 23 passed. Browser (dev, ANONYMOUS_PLAN=pro)
 after deploy; signature save with a real account; real-world PDF resumes (two-column detection is a heuristic);
 Safari/Firefox, real phones. Keyword match splits multi-word terms ("Power BI" → "power").
 
-**When the owner says deploy:** in `E:\CLAUDE PROJECTS\pdf-nova` on `claude/resume-invoice-pro`: `git fetch origin`;
-if `origin/claude/inspiring-galileo-9g9wm8` moved past `4db708b`, merge it and rerun tsc/lint/unit/build; then
-`git push origin HEAD:claude/inspiring-galileo-9g9wm8` and `bash scripts/deploy.sh resume-invoice-pro`. Live checks:
-/api/health revision; `/resume-invoice-report-maker` → 308 /resume-builder; invoice Free download; owner's Pro
-account: ATS score, AI review (Groq), save signature, stamp; `/api/geo` returns FR from France.
-## ▶ 2026-11-24: Brand SEO — Organization `sameAs` — LIVE (`c5c2d81`, tag `deploy-20261124-110448`), rollback image `pdf-nova-app:before-seo-brand-sameas-20261124-110448`
+**Deployed 2026-11-24** on the owner's "Deploy": first `a78fe43` (tag `deploy-20261124-114154`, live branch's brand-SEO commits merged in), then `56d1888` (tag `deploy-20261124-121346`) after the live check found two invoice bugs: (1) a Download click in the first seconds was silently cancelled by the first automatic preview (only on live, slower loads) → a download now blocks previews; (2) amounts were always in cents → now in each currency's minor unit (`minorDigits`: TND 3 decimals, JPY 0). **Live checks passed:** /api/health `56d1888`; old Maker URL 308 → /resume-builder (also /fr); pages 200 in en/fr/ar; `/api/geo` → TN from this PC; signature API 401 without session; /api/ai/resume 402 for guests; immediate-click download works in both tools; TND totals 5,500 + 1,045 = 6,545 DT; home card links to both tools; no page errors. **Still to check with the owner's Pro account:** AI review (Groq), Import into builder, ATS score on a real PDF, save signature, stamp.
 
 Owner: "when i search google for pdf nova … my website doesnt even appear … haroon-labs.com page about pdf nova
 come in page 2 or 3". Diagnosis (2026-11-24): no technical blocker (robots allow, home `index, follow`, self-canonical,
