@@ -1,5 +1,44 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-24 (2): Resume Builder + Invoice Generator replace the Maker — LOCAL ONLY (branch `claude/resume-invoice-pro`, not pushed, not deployed)
+
+Owner: "separate resume and invoice as 2 separate tools … make them really pro … resume: ATS form, rate the uploaded
+resume, analyse it with AI, point where it's weak and suggest fixes … invoice: calculate the rate or TVA, capture
+the visitor's country so the currency is set beforehand, signature drawn on canvas, saved in the signed-in account,
+stamp image/PNG … you choose which are Pro; ATS form and AI resume are Pro." Owner answers: Report stays in Create
+PDF (Maker removed, 308 to /resume-builder), my Free/Pro split, rule-based ATS in the browser + Groq for AI only,
+optional job ad. Spec `docs/superpowers/specs/2026-11-24-resume-invoice-pro-tools-design.md`, plan
+`docs/superpowers/plans/2026-11-24-resume-invoice-pro-tools.md`.
+
+- **/resume-builder** (`src/features/resume`, `src/lib/resume`): structured form (contact, summary, experience,
+  education, skills/languages/certifications, other sections), draft in localStorage, Load sample, design picker,
+  live preview, download. Pro: ATS-safe design `resume-ats`, ATS score (8 checks, 0–100, form or uploaded PDF/DOCX
+  via pdf.js / fflate, optional job ad keywords), AI review + import (`POST /api/ai/resume`, `runJsonTask` for
+  Groq/Anthropic, `resume.ai-review` enforced on the server, same guards and monthly allowance as /api/ai).
+- **/invoice-generator** (`src/features/invoice`, `src/lib/invoice`): seller/client with tax IDs, per-line VAT,
+  breakdown per rate, discount, shipping, exempt note, payment details, number +1 after download, draft kept;
+  country preset from `GET /api/geo` (DB-IP, nothing stored) → currency, tax name, rates, number format; signature
+  drawn/typed/uploaded (Free), saved to the account (Pro, `user_signature` table, `/api/account/signature`, in
+  export, cascade on delete); stamp PNG/JPG (Pro, browser gate). Invoice PDF renderer (all invoice designs, also
+  Create PDF): VAT column when rates differ, tax rows per rate, shipping, tax IDs, payment, signature + stamp.
+- Home Maker card → "Resume & Invoice" with a button per tool (6 languages); signature dialog pad is white now
+  (dark ink was invisible in dark mode). All new text in 6 languages.
+
+**Checks (this PC):** tsc, lint, i18n:check (0 missing), `npm run build` pass; unit full 2044 passed / 27 skipped /
+0 failed (before the last translation commits; targeted runs after); e2e resume-builder, invoice-generator,
+new-tools, site-shell, home-design: 23 passed. Browser (dev, ANONYMOUS_PLAN=pro): invoice 2 × 10 @20 % + 5.50 @5 %
++ 5 shipping = €35.78, signature in the PDF; resume sample ATS 95/100, job-ad keywords found/missing; AI panel says
+"not set up" without a key; no overflow at 375 px.
+**Not checked:** the AI review against real Groq (no key on this PC) — check on live with the owner's Pro account
+after deploy; signature save with a real account; real-world PDF resumes (two-column detection is a heuristic);
+Safari/Firefox, real phones. Keyword match splits multi-word terms ("Power BI" → "power").
+
+**When the owner says deploy:** in `E:\CLAUDE PROJECTS\pdf-nova` on `claude/resume-invoice-pro`: `git fetch origin`;
+if `origin/claude/inspiring-galileo-9g9wm8` moved past `4db708b`, merge it and rerun tsc/lint/unit/build; then
+`git push origin HEAD:claude/inspiring-galileo-9g9wm8` and `bash scripts/deploy.sh resume-invoice-pro`. Live checks:
+/api/health revision; `/resume-invoice-report-maker` → 308 /resume-builder; invoice Free download; owner's Pro
+account: ATS score, AI review (Groq), save signature, stamp; `/api/geo` returns FR from France.
+
 ## ▶ 2026-11-24: Tool-tile demos, Create PDF templates, Resume/Invoice/Report Maker, home cards — LIVE (`d21de6b`, tag `deploy-20261124-055833`), rollback image `pdf-nova-app:before-tool-demos-templates-20261124-055833`
 
 **Deployed 2026-11-24 ~06:10 UTC** after the owner reviewed locally and said "Deploy" (branch

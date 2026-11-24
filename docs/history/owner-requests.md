@@ -2802,3 +2802,5 @@ type) with sample text and thumbnails, Pro download gated; new Resume, Invoice &
 under the scanner's (Maker replaces Redact in Popular); privacy & performance section redone as a bento. Branch
 `claude/tool-demos-templates`. Owner reviewed locally, then: "Deploy" → live `d21de6b` (tag
 `deploy-20261124-055833`). State: top of docs/HANDOFF.md.
+
+**2026-11-24 (2):** "separate resume and invoice as 2 separate tools, make them really pro" (ATS form, rate an uploaded resume, AI weak points + fixes; invoice VAT/TVA, currency from the visitor's country, canvas signature saved to the account, stamp image; ATS + AI resume Pro). Built /resume-builder and /invoice-generator on branch `claude/resume-invoice-pro` (local, not deployed). State: top of docs/HANDOFF.md.
