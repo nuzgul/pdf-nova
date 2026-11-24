@@ -1,6 +1,16 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-24: Tool-tile demos, Create PDF templates, Resume/Invoice/Report Maker, home cards — LOCAL ONLY, not deployed (branch `claude/tool-demos-templates`, based on live `d4be879`)
+## ▶ 2026-11-24: Tool-tile demos, Create PDF templates, Resume/Invoice/Report Maker, home cards — LIVE (`d21de6b`, tag `deploy-20261124-055833`), rollback image `pdf-nova-app:before-tool-demos-templates-20261124-055833`
+
+**Deployed 2026-11-24 ~06:10 UTC** after the owner reviewed locally and said "Deploy" (branch
+`claude/tool-demos-templates` pushed as the live branch, `bash scripts/deploy.sh tool-demos-templates`; backups
+`/root/pdf-nova-code-before-tool-demos-templates-20261124-055833.tgz`, `/root/auth-before-tool-demos-templates-20261124-055833.sqlite`).
+**Live checks passed** (Playwright on https://pdf-nova.com, analytics blocked, 1440 + 375 px): /api/health revision
+`d21de6b`; home Maker card plays (PDF tag shown), Redact gone from Popular, bento with 4 stat tiles, no overflow at
+375 px; /tools first visit: PDF Editor plays, pointer appears, seen-flag saved, Maker tile demo plays on hover;
+/resume-invoice-report-maker: Resume / Invoice / Report, "36 designs", a Free design downloads; /create-pdf: 5 tabs,
+"48 designs", a Pro design shows "See plans" and downloads nothing; no console errors.
+**Next:** nothing required. Open items below (merge-page layout shift at 375 px, client-side Pro gate, Arabic samples).
 
 Owner (with screenshots of the home "Scan to PDF" stage, /tools and Create PDF): "create same design animation for
 each tool in tools page … when hover over tool box will launch animation in that box … fit the box resolution and
@@ -53,8 +63,9 @@ Not checked: real phones, Safari/Firefox.
 merge it and rerun typecheck/lint/unit/build; then `git push origin HEAD:claude/inspiring-galileo-9g9wm8` and
 `bash scripts/deploy.sh tool-demos-templates`. Live checks: /api/health revision, /tools hover on a tile + first-visit
 pointer (fresh profile), /create-pdf: pick a Free and a Pro design, download the Free one, Pro shows the notice.
-**Open:** the generic "Free, no sign-up" chips on the Create PDF page hold for the Free designs only;
-`workspace-heights.ts` `'create-pdf'` reserve not re-measured; preview box keeps its old `max-h-[75vh]` scroll.
+**Open:** the generic "Free, no sign-up" chips on the Create PDF page hold for the Free designs only; preview box
+keeps its old `max-h-[75vh]` scroll; `/fr/merge-pdf` at 375 px layout shift (older, see Checks); the Maker is not in
+the navigation menus; real phones and Safari/Firefox not checked.
 
 ## ▶ 2026-11-22: "Glassy Navbar" reel on the marketing header — LIVE (`96ca692`, tag `deploy-20261122-181315`), rollback image `pdf-nova-app:before-glassy-navbar-20261122-181315`
 

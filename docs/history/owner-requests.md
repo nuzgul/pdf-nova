@@ -2800,4 +2800,5 @@ Follow-up the same day:
 49 tile demos (hover / focus / touch-in-view) + first-visit pointer hint; 48 Create PDF designs (5 Free + 7 Pro per
 type) with sample text and thumbnails, Pro download gated; new Resume, Invoice & Report Maker tool; home Maker card
 under the scanner's (Maker replaces Redact in Popular); privacy & performance section redone as a bento. Branch
-`claude/tool-demos-templates`, not deployed. State: top of docs/HANDOFF.md.
+`claude/tool-demos-templates`. Owner reviewed locally, then: "Deploy" → live `d21de6b` (tag
+`deploy-20261124-055833`). State: top of docs/HANDOFF.md.
