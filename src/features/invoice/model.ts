@@ -54,6 +54,48 @@ export const sellerStore = createLocalStore<Seller>(
   },
   EMPTY_SELLER,
 );
+export interface SavedDraft {
+  draft: Draft;
+  designId: string | null;
+  accent: string | null;
+}
+const str = (v: unknown, d = '') => (typeof v === 'string' ? v.slice(0, 5000) : d);
+/** The whole form except the signature and stamp pictures; survives a reload (this browser only). */
+export const draftStore = createLocalStore<SavedDraft | null>(
+  'pdfnova:invoice-draft',
+  (raw) => {
+    const o = raw as { draft?: Record<string, unknown>; designId?: unknown; accent?: unknown } | null;
+    const d = o?.draft;
+    if (!d || !Array.isArray(d.rows)) return null;
+    const base = newDraft();
+    const rows = d.rows.slice(0, 200).map((r: Record<string, unknown>) => ({
+      description: str(r?.description),
+      quantity: str(r?.quantity, '1'),
+      price: str(r?.price),
+      rate: str(r?.rate),
+      custom: r?.custom === true,
+    }));
+    return {
+      draft: {
+        clientName: str(d.clientName),
+        clientAddress: str(d.clientAddress),
+        clientTaxId: str(d.clientTaxId),
+        number: base.number,
+        issueDate: str(d.issueDate, base.issueDate),
+        dueDate: str(d.dueDate, base.dueDate),
+        rows: rows.length ? rows : base.rows,
+        discount: str(d.discount, '0'),
+        shipping: str(d.shipping, '0'),
+        notes: str(d.notes),
+        exempt: d.exempt === true,
+      },
+      designId: typeof o?.designId === 'string' ? o.designId : null,
+      accent: typeof o?.accent === 'string' && /^#[0-9a-f]{6}$/i.test(o.accent) ? o.accent : null,
+    };
+  },
+  null,
+);
+
 /** The visitor's own country choice (it wins over the detected one). */
 export const countryStore = createLocalStore<string | null>(
   'pdfnova:invoice-country',

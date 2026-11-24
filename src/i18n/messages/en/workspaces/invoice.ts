@@ -133,6 +133,8 @@ const invoice = {
   actions: {
     preview: 'Update preview',
     download: 'Download invoice',
+    /** Clears the client, items and notes; keeps your business details and the number. */
+    newInvoice: 'New invoice',
     /** {number} = the next invoice number. */
     nextNumber: 'The invoice number moves to {number} after you download.',
     fileName: 'invoice',

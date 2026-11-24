@@ -43,6 +43,7 @@ import { InvoiceForm } from './InvoiceForm';
 import { SignatureStampBlock, type SignatureValue, type StampValue } from './SignatureStampBlock';
 import {
   countryStore,
+  draftStore,
   invoiceOptions,
   newDraft,
   numberStore,
@@ -96,11 +97,18 @@ export default function InvoiceWorkspace({ slug }: WorkspaceProps) {
   );
   const [detected, setDetected] = useState<string | null>(null);
   const [currencyChoice, setCurrencyChoice] = useState<string | null>(null);
-  const [typed, setDraft] = useState<Draft>(() => newDraft());
+  const [typed, setDraft] = useState<Draft>(
+    () => (typeof window === 'undefined' ? null : draftStore.get())?.draft ?? newDraft(),
+  );
   /** The number the visitor typed; until then the one after the last download. */
   const [typedNumber, setTypedNumber] = useState<string | null>(null);
-  const [designId, setDesignId] = useState(defaultDesign('invoice').id);
-  const [accent, setAccent] = useState<string | null>(null);
+  const [designId, setDesignId] = useState(() => {
+    const id = (typeof window === 'undefined' ? null : draftStore.get())?.designId;
+    return designOf(id ?? undefined)?.kind === 'invoice' ? id! : defaultDesign('invoice').id;
+  });
+  const [accent, setAccent] = useState<string | null>(
+    () => (typeof window === 'undefined' ? null : draftStore.get())?.accent ?? null,
+  );
   const [pageSize, setPageSize] = useState<'A4' | 'Letter'>('A4');
   const [font, setFont] = useState<EmbeddedFont | undefined>();
   const [logo, setLogo] = useState<{ bytes: Uint8Array; url: string } | null>(null);
@@ -159,6 +167,18 @@ export default function InvoiceWorkspace({ slug }: WorkspaceProps) {
     const timer = setTimeout(autoPreview, 400);
     return () => clearTimeout(timer);
   }, [designId, signature, stamp, logo, font, pageSize]);
+
+  // The draft is kept in this browser (debounced), without the signature and stamp pictures.
+  useEffect(() => {
+    const timer = setTimeout(() => draftStore.set({ draft: typed, designId, accent }), 400);
+    return () => clearTimeout(timer);
+  }, [typed, designId, accent]);
+  function newInvoice() {
+    draftStore.clear();
+    setDraft(newDraft());
+    setTypedNumber(draft.number);
+    setUpgrade(null);
+  }
 
   const patchSeller = (patch: Partial<Seller>) => sellerStore.set({ ...seller, ...patch });
   const patchDraft = ({ number, ...rest }: Partial<Draft>) => {
@@ -479,6 +499,13 @@ export default function InvoiceWorkspace({ slug }: WorkspaceProps) {
             </p>
           )
         )}
+        <button
+          type="button"
+          className={cn('rounded-xl border border-outline-variant p-3', focusRing)}
+          onClick={newInvoice}
+        >
+          {t.actions.newInvoice}
+        </button>
         <p className="text-body-sm text-on-surface-variant">{fmt(t.actions.nextNumber, { number: next })}</p>
         {task.running ? (
           <ProcessingNotice
