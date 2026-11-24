@@ -1,5 +1,20 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-24 (5): Resumes made here read well in an ATS — LIVE (`083d47d`, tag `deploy-20261124-170925`), rollback image `pdf-nova-app:before-ats-readable-resumes-20261124-170925`
+
+Owner: his own resume scored 70, the quick-fixed download 58 ("should be 100 or less"). Cause, found by reading both
+PDFs back with pdf.js: (1) design headings tracked wider than ~0.1 em (pdf.js `TRACKING_SPACE_FACTOR` 0.102; ATS
+parsers behave alike) came out as "S U M M A R Y" → no sections found (−15) and no summary; (2) bullets drawn as
+shapes → no bullet in the text (−15). Fix in `lib/pdf/create-layout.ts`: letter spacing capped at 0.09 em
+(`tracking()`), an invisible "•" (`hiddenText`, text render mode 3) behind each drawn bullet — applies to every
+Create-engine design. ATS check (`lib/resume/ats-score.ts` `headingKeys`): letter-spaced lines rejoined, two headings
+on one row of a two-column read ("About me SKILLS", "Education LANGUAGES"), "<word> experience/skills" headings.
+Quick-fix prompt now aims at the checks (numbers or [X%] in half the bullets, Mon YYYY dates, summary ≤ 80 words).
+Owner's files: original 84 with the new check; quick-fixed text as the new engine writes it ≈ 94 (the old download
+still shows no bullets — re-download it). Test `src/lib/resume/ats-own-designs.test.ts` reads every resume design
+back and requires sections + bullets. Live: sample download has no letter-spaced heading, 5 bullets, all 4 headings.
+Owner files used only locally (E:\DOCUMENTS\resume, Downloads); nothing of them committed.
+
 ## ▶ 2026-11-24 (4): Create engine font stand-ins + Arabic resume fix — LIVE (`a780c7a`, tag `deploy-20261124-152129`), rollback image `pdf-nova-app:before-font-stand-ins-20261124-152129`
 
 Owner (screenshot, Resume Builder): no preview and "The selected font cannot display every character. Choose a
