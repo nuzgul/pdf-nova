@@ -185,12 +185,11 @@ test('text pasted from Word or a PDF (symbol bullets, ligatures, arrows) still p
 
 test('on the Arabic page a resume previews and downloads (PDF headings stay in English)', async ({ page }) => {
   await page.goto('/ar/resume-builder');
-  const tool = page.locator('section[aria-label$=" tool"]');
-  await tool.getByRole('button').first().click();
-  await tool.locator('input').first().fill('Sam Example');
-  await expect(tool.getByRole('alert')).toHaveCount(0);
-  const text = await pdfText(
-    await downloaded(page, tool.getByRole('button', { name: /PDF/ }).filter({ hasText: /PDF/ }).last()),
-  );
+  await page.getByRole('button', { name: /^إنشاء سيرة ذاتية/ }).click();
+  await page.getByLabel('الاسم الكامل', { exact: true }).fill('Sam Example');
+  // Before the fix every build failed on the Arabic section headings: no preview, an error on download.
+  await expect(page.getByRole('img', { name: /1/ }).first()).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(0);
+  const text = await pdfText(await downloaded(page, page.getByRole('button', { name: 'تنزيل PDF', exact: true })));
   expect(text).toContain('Sam Example');
 });
