@@ -2539,6 +2539,7 @@ reels (typo, invoice figure; en + fr) ordered. Details: MARKETING AGENT `docs/GR
 
 Result, decisions and the owner-only list: docs/HANDOFF.md, entry 2026-11-13. Decision run: scheduled task
 `pdfnova-decision-2026-11-25` (25 Nov 10:00) → docs/DECISION_2026-11-25.md.
+Decision 2026-11-25: **CONTINUE at 2 h/week max** (7 days: Google clicks 1, live checkout starts 1, tool runs 24).
 
 ## 2026-11-13 — "FABLE 5.2 EXTRA — ULTIMATE PDF EDITING ENGINE: push PDF NOVA Edit PDF to the absolute technical limit", then "proceed"
 

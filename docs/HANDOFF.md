@@ -1,5 +1,17 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-25: DECISION RUN — CONTINUE at 2 hours per week maximum (`docs/DECISION_2026-11-25.md`)
+
+Owner rule of 2026-11-13, trailing 7 days, all three measured: organic Google clicks **1** (Search Console, 1
+impression), Stripe checkout starts **1** (live, 0 paid), completed tool runs **24** (16 Scan to PDF, 8 Edit PDF).
+Checkout starts ≠ 0 → CONTINUE, not maintenance. Indexed pages 218 (Search Console, 16 Nov; was 319 on 13 Nov).
+Nothing switched off; `pdf-nova-indexing` stays on; MARKETING AGENT tasks untouched (owner decides).
+If the one checkout session was the owner's own test, the owner may overrule to MAINTENANCE.
+
+**Single next task (owner only):** Launching Next listing (free, skip the $99 option):
+https://www.launchingnext.com/submit/ — texts in `C:\claude\MARKETING AGENT\directories\free-listings.md`, link
+https://pdf-nova.com/edit-pdf. (The Product Hunt first-comment item was tied to the 19 Nov launch, now past.)
+
 ## ▶ 2026-11-25: Tabs left open across a deploy no longer crash — LIVE (`2e5cfff`, tag `deploy-20261125-011127`), rollback image `pdf-nova-app:before-stale-build-reload-20261125-011127`
 
 Owner: "sometimes when I open a tool the site crashes and asks Try again" (translate tool; earlier the resume
