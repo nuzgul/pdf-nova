@@ -19,6 +19,9 @@ permissions:
 
 jobs:
   check:
+    # The live branch's pushes already run this; its draft PR (#1) would run it again on every push, even
+    # docs-only ones (pull_request paths-ignore looks at the whole PR diff). A skipped job uses no minutes.
+    if: github.event_name != 'pull_request' || github.head_ref != 'claude/inspiring-galileo-9g9wm8'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
