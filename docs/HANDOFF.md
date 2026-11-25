@@ -1,5 +1,19 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-25: Tabs left open across a deploy no longer crash — LIVE (`2e5cfff`, tag `deploy-20261125-011127`), rollback image `pdf-nova-app:before-stale-build-reload-20261125-011127`
+
+Owner: "sometimes when I open a tool the site crashes and asks Try again" (translate tool; earlier the resume
+tool). Cause, from the Apache log: the owner's /tools tab was loaded before the 17:17 UTC deploy; opening
+/translate-pdf asked for the old build's chunk `1j5v-o-mrnkct.js` → 404 → `ChunkLoadError` → `[lang]/error.tsx`,
+and Try again asked for the same missing file (same pattern 2026-11-24 11:42 UTC after the 11:41 deploy). Not a
+tool bug: every deploy breaks the next page opened in a tab that was loaded before it. Fix: `src/lib/stale-build.ts`
+— both error boundaries reload the page once on a chunk error (sessionStorage guard: one reload per 30 s, so no
+loop while the server is down mid-deploy) and Try again does a full reload for it. Test `src/lib/stale-build.test.ts`.
+Proof: a Playwright script that 404s every new chunk after /tools has loaded, then clicks a tool tile — live before:
+"Something went wrong" on translate/resume/merge; live after: one reload, tool shown. Tabs opened before THIS deploy
+still crash once (they have the old error page); reload them. Not covered: a lazy `import()` inside a click handler
+(e.g. the PDF engine) in a stale tab fails in that tool's own error message instead — no case seen yet.
+
 ## ▶ 2026-11-24 (5): Resumes made here read well in an ATS — LIVE (`083d47d`, tag `deploy-20261124-170925`), rollback image `pdf-nova-app:before-ats-readable-resumes-20261124-170925`
 
 Owner: his own resume scored 70, the quick-fixed download 58 ("should be 100 or less"). Cause, found by reading both

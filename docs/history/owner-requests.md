@@ -2810,3 +2810,5 @@ under the scanner's (Maker replaces Redact in Popular); privacy & performance se
 **2026-11-24 (4):** screenshot of the Resume Builder error "The selected font cannot display every character". Fixed (stand-in characters, Arabic page headings, preview shows the reason); owner "Yes, deploy" → live `a780c7a` (tag `deploy-20261124-152129`).
 
 **2026-11-24 (5):** "gave it this resume, score 70, applied quick fix, analysed the result: 58 — should be 100 or less". Fixed (ATS-readable headings and bullets in our PDFs, tolerant heading check, quick fix aims at the checks); owner "Yes, deploy" → live `083d47d` (tag `deploy-20261124-170925`).
+
+**2026-11-25:** "some time when try open tool website crush and ask try again … translate tool … earlier this evening it crushed on resume tool". Cause: a tab left open across a deploy asked for deleted script chunks (404 in the Apache log). Error pages now reload once into the new build; owner "Yes, deploy" → live `2e5cfff` (tag `deploy-20261125-011127`).
