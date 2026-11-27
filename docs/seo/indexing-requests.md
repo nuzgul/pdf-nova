@@ -118,6 +118,7 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 
 ## To do (in order)
 
+<!-- 2026-11-27 daily task: To do list empty → nothing requested, sitemap not checked. Overview: 215 indexed, 423 not indexed. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL", "Aucun sitemap référent détecté", 20 days after the first requests) → wait. -->
 <!-- 2026-11-26 daily task: To do list empty → nothing requested. Indexation → Pages: 218 indexed, 420 not indexed (266 "Détectée", 111 "Explorée", 43 noindex); report data still ends 13 nov. Full indexed list (218 rows) read: only /blog URL in it is /de/blog, 0 guides. Spot-check 0/3 (/blog/edit-pdf-text-online, /blog/compress-pdf-without-losing-quality, /fr/blog/edit-pdf-text-online: all "Google ne reconnaît pas cette URL", "Aucun sitemap référent détecté", 19 days after the first requests) → wait. -->
 
 <!-- 2026-11-22 daily task: all 9 remaining French guides requested ("Indexation demandée" dialog each) → To do list is empty. Sitemap: last read 20 nov. 2026 (2 days), 588 discovered = 588 live → not resubmitted. AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL", "Aucun sitemap référent détecté") → wait. 41 English /blog/ URLs in sitemap.xml. -->
