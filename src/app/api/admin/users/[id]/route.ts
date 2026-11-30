@@ -12,6 +12,7 @@ import {
   deleteUser,
   getUser,
   hasRunningSubscription,
+  markEmailVerified,
   revokeSessions,
   setSuspended,
 } from '@/services/admin/users';
@@ -25,7 +26,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * POST /api/admin/users/:id  { action, reason?, sessionId?, plan? }
- * suspend / reactivate (users.suspend), revoke-sessions / revoke-session (users.sessions.revoke),
+ * suspend / reactivate / verify-email (users.suspend), revoke-sessions / revoke-session (users.sessions.revoke),
  * set-plan (users.plan.grant — Super Admin, complimentary plan on top of any paid one),
  * delete (users.delete — Super Admin: the account, its sessions and sign-in methods, like a self-service deletion;
  * refused for admins, for yourself and while a Stripe subscription still renews; payments stay for accounting; needs a
@@ -52,6 +53,12 @@ export const POST = adminRoute(
         if (body.action === 'suspend' && isLastSuperAdmin(admin.db, id)) badRequest('lastSuperAdmin');
         setSuspended(admin.db, id, body.action === 'suspend');
         audit(admin, `user.${body.action}`, ref, `${target.email}${reason ? ` — ${reason}` : ''}`);
+        break;
+      }
+      case 'verify-email': {
+        requirePermission(admin, 'users.suspend', id);
+        markEmailVerified(admin.db, id);
+        audit(admin, 'user.email.verify', ref, target.email);
         break;
       }
       case 'revoke-sessions': {

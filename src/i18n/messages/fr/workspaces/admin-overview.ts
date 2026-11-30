@@ -269,6 +269,13 @@ const adminOverview: DeepPartial<WorkspaceMessages['admin-overview']> = {
     reactivate: 'Réactiver',
     // Allow {email} to sign in again?
     reactivateConfirm: 'Autoriser {email} à se reconnecter ?',
+    verifyEmail: 'Vérifier l’e-mail',
+    verifyEmailConfirm: 'Marquer {email} comme vérifié sans le lien envoyé par e-mail ?',
+    makePro: 'Passer en Pro',
+    makeProConfirm: 'Offrir Pro à {email} ? C’est un accord manuel, pas un paiement.',
+    stopPro: 'Arrêter Pro',
+    stopProConfirm:
+      'Retirer le Pro offert à {email} ? Un abonnement Stripe payé n’est pas annulé ici (voir Abonnements).',
     // Suspend
     suspend: 'Suspendre',
     // Suspend {email}? They are signed out everywhere and cannot sign in until reactivated.

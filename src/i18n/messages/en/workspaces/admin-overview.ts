@@ -173,6 +173,16 @@ const adminOverview = {
     reactivate: 'Reactivate',
     /** {email} is an address. */
     reactivateConfirm: 'Allow {email} to sign in again?',
+    verifyEmail: 'Verify email',
+    /** {email} is an address. */
+    verifyEmailConfirm: 'Mark {email} as verified without the email link?',
+    makePro: 'Make Pro',
+    /** {email} is an address. */
+    makeProConfirm: 'Give {email} Pro for free? This is a manual grant, not a payment.',
+    stopPro: 'Stop Pro',
+    /** {email} is an address. */
+    stopProConfirm:
+      'Remove the free Pro grant of {email}? A paid Stripe subscription is not cancelled here (see Subscriptions).',
     suspend: 'Suspend',
     suspendConfirm: 'Suspend {email}? They are signed out everywhere and cannot sign in until reactivated.',
     suspendReason: 'Reason (kept in the audit log)',

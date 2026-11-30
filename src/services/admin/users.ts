@@ -157,6 +157,15 @@ export function setSuspended(db: DatabaseSync, id: string, suspended: boolean): 
   return done.changes > 0;
 }
 
+/** Marks the account's email as verified by hand (the user never clicked the link). */
+export function markEmailVerified(db: DatabaseSync, id: string): boolean {
+  return (
+    db
+      .prepare('UPDATE user SET emailVerified = 1, updatedAt = ? WHERE id = ?')
+      .run(new Date().toISOString(), id).changes > 0
+  );
+}
+
 /** Whether a Stripe subscription of this user will still renew (deleting the account would not stop it). */
 export function hasRunningSubscription(db: DatabaseSync, userId: string): boolean {
   try {

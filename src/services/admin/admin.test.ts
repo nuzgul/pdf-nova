@@ -14,6 +14,7 @@ import {
   deleteUser,
   getUser,
   hasRunningSubscription,
+  markEmailVerified,
   revokeSessions,
   searchUsers,
   setSuspended,
@@ -182,6 +183,15 @@ describe('user administration', () => {
     expect(setGrant(db, alice, 'pro', 'admin', 'test')).toEqual({ before: 'free', after: 'pro' });
     expect(searchUsers(db, { plan: 'pro', page: 1, pageSize: 10 }).rows[0].email).toBe('alice@x.test');
     expect(searchUsers(db, { plan: 'free', page: 1, pageSize: 10 }).total).toBe(1);
+    // Stop Pro: the grant goes, the account is back on Free.
+    expect(setGrant(db, alice, 'free', 'admin', 'test')).toEqual({ before: 'pro', after: 'free' });
+
+    const carol = await add('carol@x.test', false);
+    expect(searchUsers(db, { status: 'unverified', page: 1, pageSize: 10 }).total).toBe(1);
+    expect(markEmailVerified(db, carol)).toBe(true);
+    expect(getUser(db, carol)!.emailVerified).toBe(true);
+    expect(searchUsers(db, { status: 'unverified', page: 1, pageSize: 10 }).total).toBe(0);
+    expect(markEmailVerified(db, 'no-such-user')).toBe(false);
   });
 
   it('refuses new accounts while sign-ups are paused', async () => {
