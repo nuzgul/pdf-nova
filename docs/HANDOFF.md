@@ -1,5 +1,12 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-30: Admin "sign-in must be less than 60 minutes old" rule removed
+
+Owner: "remove this rule". `requireRecentSignIn` / `adminRoute({ recentSignIn })` deleted (`services/admin/guard.ts`);
+team changes, account deletion and refunds no longer ask for a fresh sign-in. Admin still needs 2FA + role checks,
+every action is audited. The account page's own fresh-session rule (password/2FA changes,
+`services/auth/account-security.ts`) is unchanged. `signInAgain` admin message removed (en/fr/ar).
+
 ## ▶ 2026-11-30: GitHub "Run failed: CI" emails — CI is now manual-only
 
 Owner kept getting "[nuzgul/pdf-nova] Run failed: CI" mails. Not a code failure: GitHub refused to start the job

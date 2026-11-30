@@ -1,20 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADMIN_RECENT_SIGN_IN_MINUTES, readJson, requireRecentSignIn } from './guard';
-
-describe('high-impact admin actions need a recent sign-in', () => {
-  const now = Date.UTC(2026, 9, 18, 12);
-  it('accepts a sign-in from the last hour and refuses an older one with the re-sign-in message', () => {
-    expect(() => requireRecentSignIn({ signedInAt: now - 59 * 60_000 }, now)).not.toThrow();
-    const stale = (() => {
-      try {
-        requireRecentSignIn({ signedInAt: now - (ADMIN_RECENT_SIGN_IN_MINUTES + 1) * 60_000 }, now);
-      } catch (error) {
-        return error as { code?: string; key?: string };
-      }
-    })();
-    expect(stale).toMatchObject({ code: 'FORBIDDEN', key: 'admin.signInAgain' });
-  });
-});
+import { readJson } from './guard';
 
 describe('admin JSON bodies', () => {
   it('counts the bytes actually sent, also without a Content-Length', async () => {

@@ -8,8 +8,6 @@ const adminErrors = {
     accountsOff: 'Accounts are not set up.',
     signIn: 'Sign in first.',
     /** {minutes}: how recent the sign-in must be (60). */
-    signInAgain:
-      'For this action your sign-in must be less than {minutes} minutes old. Sign out, sign in again, then retry.',
     needs2fa: 'Turn on two-factor sign-in to use the admin dashboard.',
     denied: 'Access denied.',
     roleNotAllowed: 'Your admin role does not allow this.',

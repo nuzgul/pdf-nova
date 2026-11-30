@@ -8,9 +8,6 @@ const adminErrors: DeepPartial<WorkspaceMessages['admin-errors']> = {
     accountsOff: 'Les comptes ne sont pas configurés.',
     // Sign in first.
     signIn: "Connectez-vous d'abord.",
-    // For this action your sign-in must be less than {minutes} minutes old. Sign out, sign in again, then retry.
-    signInAgain:
-      'Pour cette action, votre connexion doit dater de moins de {minutes} minutes. Déconnectez-vous, reconnectez-vous, puis réessayez.',
     // Turn on two-factor sign-in to use the admin dashboard.
     needs2fa: "Activez la connexion à deux facteurs pour utiliser le tableau de bord d'administration.",
     // Access denied.

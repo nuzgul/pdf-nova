@@ -20,18 +20,7 @@ export interface AdminContext {
   name: string;
   role: AdminRole;
   sessionId: string;
-  /** When this session's sign-in happened (ms since epoch). */
-  signedInAt: number;
   db: DatabaseSync;
-}
-
-/** High-impact admin actions (team roles, deleting accounts, refunds) need a sign-in younger than this. */
-export const ADMIN_RECENT_SIGN_IN_MINUTES = 60;
-
-/** Refuses a high-impact action on a session older than ADMIN_RECENT_SIGN_IN_MINUTES (sign out and in again). */
-export function requireRecentSignIn(admin: Pick<AdminContext, 'signedInAt'>, now = Date.now()): void {
-  if (now - admin.signedInAt <= ADMIN_RECENT_SIGN_IN_MINUTES * 60_000) return;
-  throw adminError('FORBIDDEN', 'signInAgain', { minutes: ADMIN_RECENT_SIGN_IN_MINUTES });
 }
 
 export type AdminGate =
@@ -95,7 +84,6 @@ export async function getAdminGate(headers: Headers): Promise<AdminGate> {
       name: session.user.name,
       role: member.role,
       sessionId: session.sessionId,
-      signedInAt: session.signedInAt,
       db,
     },
   };
@@ -104,12 +92,10 @@ export async function getAdminGate(headers: Headers): Promise<AdminGate> {
 /**
  * Wraps an /api/admin route: rate limit, same-origin check on every state-changing method, authenticated
  * admin with MFA, and the route's permission. Refusals of a signed-in admin are written to the audit log.
- * `recentSignIn`: the action also needs a sign-in from the last ADMIN_RECENT_SIGN_IN_MINUTES.
  */
 export function adminRoute<Args extends unknown[]>(
   permission: Permission,
   handler: (request: Request, admin: AdminContext, ...args: Args) => Promise<Response>,
-  { recentSignIn = false }: { recentSignIn?: boolean } = {},
 ): (request: Request, ...args: Args) => Promise<Response> {
   return apiRoute('admin', async (request: Request, ...args: Args) => {
     assertRateLimit(request, 'admin');
@@ -132,7 +118,6 @@ export function adminRoute<Args extends unknown[]>(
       });
       throw adminError('FORBIDDEN', 'roleNotAllowed');
     }
-    if (recentSignIn) requireRecentSignIn(admin);
     return handler(request, admin, ...args);
   });
 }

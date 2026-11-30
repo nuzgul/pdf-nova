@@ -8,9 +8,6 @@ const adminErrors: DeepPartial<WorkspaceMessages['admin-errors']> = {
     accountsOff: 'الحسابات غير مفعّلة.',
     // Sign in first.
     signIn: 'سجّل الدخول أولاً.',
-    // For this action your sign-in must be less than {minutes} minutes old. Sign out, sign in again, then retry.
-    signInAgain:
-      'يتطلب هذا الإجراء تسجيل دخول لا يتجاوز عمره {minutes} دقيقة. سجّل الخروج ثم سجّل الدخول من جديد وأعد المحاولة.',
     // Turn on two-factor sign-in to use the admin dashboard.
     needs2fa: 'فعّل تسجيل الدخول بخطوتين لاستخدام لوحة الإدارة.',
     // Access denied.

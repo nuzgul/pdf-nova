@@ -1,13 +1,6 @@
 import { adminError } from '@/services/admin/errors';
 import { parsePlanId, PLAN_ORDER } from '@/lib/entitlements/plans';
-import {
-  adminRoute,
-  audit,
-  badRequest,
-  readJson,
-  requirePermission,
-  requireRecentSignIn,
-} from '@/services/admin/guard';
+import { adminRoute, audit, badRequest, readJson, requirePermission } from '@/services/admin/guard';
 import {
   deleteUser,
   getUser,
@@ -29,8 +22,7 @@ export const dynamic = 'force-dynamic';
  * suspend / reactivate / verify-email (users.suspend), revoke-sessions / revoke-session (users.sessions.revoke),
  * set-plan (users.plan.grant — Super Admin, complimentary plan on top of any paid one),
  * delete (users.delete — Super Admin: the account, its sessions and sign-in methods, like a self-service deletion;
- * refused for admins, for yourself and while a Stripe subscription still renews; payments stay for accounting; needs a
- * sign-in from the last hour). Signing out an admin's sessions, like suspending an admin, is for Super Admins only.
+ * refused for admins, for yourself and while a Stripe subscription still renews; payments stay for accounting). Signing out an admin's sessions, like suspending an admin, is for Super Admins only.
  * Every success is audited; refusals by role are audited by the guard.
  */
 export const POST = adminRoute(
@@ -95,7 +87,6 @@ export const POST = adminRoute(
       }
       case 'delete': {
         requirePermission(admin, 'users.delete', id);
-        requireRecentSignIn(admin);
         if (id === admin.userId) badRequest('cannotDeleteSelf');
         if (target.adminMember) badRequest('deleteAdminFirst');
         if (!reason) badRequest('deleteReason');

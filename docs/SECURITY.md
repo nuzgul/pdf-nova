@@ -75,8 +75,8 @@ object; support attachments without IDOR; secrets only in the server `.env`, non
 - Wrong current-password attempts (change password, 2FA enable, backup codes) count per account in the same
   hourly allowance as wrong codes; while locked: 429 even with the right password.
 - Changing the password always signs out other devices (the checkbox became a note).
-- Admin: team changes, user deletion and refunds need a sign-in younger than 60 minutes (`signInAgain` message);
-  only a Super Admin can sign out admin accounts; admin JSON bodies are byte-capped.
+- Admin: the 60-minute recent-sign-in rule for team changes, user deletion and refunds was removed at the
+  owner's request (2026-11-30); admin still needs 2FA; only a Super Admin can sign out admin accounts; admin JSON bodies are byte-capped.
 - Account JSON routes are byte-capped (`readJsonBody`).
 - Unconfirmed e-mail sign-ups older than 7 days, never signed in and referenced nowhere (admin, audit, billing,
   support, analytics) are deleted once a day (only when mail is configured).
