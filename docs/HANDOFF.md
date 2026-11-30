@@ -1,13 +1,13 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-30: Admin users list — Make Pro / Stop Pro / Verify email buttons (committed, NOT deployed)
+## ▶ 2026-11-30: Admin users list — Make Pro / Stop Pro / Verify email buttons — LIVE (`aa0f4a8`, tag `deploy-20261130-082512`), rollback image `pdf-nova-app:before-admin-pro-verify-buttons-20261130-082512`
 
 Owner asked for one-click buttons. `features/admin/UserActions.tsx` (users list rows and user page header):
 **Make Pro** (free accounts) / **Stop Pro** (pro accounts) reuse the existing audited `set-plan` action
 (`users.plan.grant`, Super Admin, reason required). Stop Pro removes only the complimentary grant — a paid Stripe
 subscription keeps the account on Pro (said in the confirm text). **Verify email** (unverified accounts,
 `users.suspend`) is a new `verify-email` action → `markEmailVerified()` in `services/admin/users.ts`, audited as
-`user.email.verify`. en/fr/ar texts added. Test: `services/admin/admin.test.ts`. Next: deploy when the owner OKs.
+`user.email.verify`. en/fr/ar texts added. Test: `services/admin/admin.test.ts`. Not clicked live yet (admin needs the owner's 2FA sign-in).
 
 ## ▶ 2026-11-25: DECISION RUN — CONTINUE at 2 hours per week maximum (`docs/DECISION_2026-11-25.md`)
 
