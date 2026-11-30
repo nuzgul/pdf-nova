@@ -1,5 +1,14 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-11-30: GitHub "Run failed: CI" emails — CI is now manual-only
+
+Owner kept getting "[nuzgul/pdf-nova] Run failed: CI" mails. Not a code failure: GitHub refused to start the job
+("recent account payments have failed or your spending limit needs to be increased"; private repo, failing since
+2026-11-24). Owner chose: `.github/workflows/ci.yml` runs only from the Actions tab (`workflow_dispatch`);
+`scripts/deploy.sh` now runs the dependency audit it used to run (`npm audit … | node scripts/audit-check.mjs`).
+Lint/typecheck/tests stay the pre-commit rule in CLAUDE.md. To restore automatic CI: fix GitHub billing, then put
+the `push`/`pull_request` triggers back (git history of ci.yml).
+
 ## ▶ 2026-11-30: Admin users list — Make Pro / Stop Pro / Verify email buttons — LIVE (`aa0f4a8`, tag `deploy-20261130-082512`), rollback image `pdf-nova-app:before-admin-pro-verify-buttons-20261130-082512`
 
 Owner asked for one-click buttons. `features/admin/UserActions.tsx` (users list rows and user page header):

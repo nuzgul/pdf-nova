@@ -26,6 +26,8 @@ git fetch -q origin "$BRANCH"
 sha=$(git rev-parse HEAD)
 [[ $sha == $(git rev-parse "origin/$BRANCH") ]] || { echo "HEAD is not origin/$BRANCH: push it first." >&2; exit 1; }
 short=${sha:0:7}
+# GitHub CI is manual-only (private repo, Actions billing), so the dependency audit it ran happens here.
+npm audit --omit=dev --json | node scripts/audit-check.mjs
 # [d]ocker: the pattern must not match this ssh command's own shell.
 if remote "pgrep -f '[d]ocker compose' >/dev/null || (sudo test -f $DIR/deploy.log && ! sudo grep -q '^EXIT=' $DIR/deploy.log)"; then
   echo "Another build is running on the server (or the last one never finished): check $DIR/deploy.log." >&2

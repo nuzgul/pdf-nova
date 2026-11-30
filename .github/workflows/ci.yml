@@ -2,12 +2,9 @@
 # and a dependency audit. End-to-end tests stay a local step (they need Gotenberg, keys and ~15 minutes).
 name: CI
 
+# Manual only (owner, 2026-11-30): the private repo's Actions runs were refused for billing and mailed a failure on
+# every push. Run it from the Actions tab; scripts/deploy.sh runs the dependency audit, CLAUDE.md the other checks.
 on:
-  push:
-    branches: [claude/inspiring-galileo-9g9wm8]
-    paths-ignore: ['docs/**', 'marketing/**', 'design/**', '**/*.md']
-  pull_request:
-    paths-ignore: ['docs/**', 'marketing/**', 'design/**', '**/*.md']
   workflow_dispatch:
 
 concurrency:
@@ -19,9 +16,6 @@ permissions:
 
 jobs:
   check:
-    # The live branch's pushes already run this; its draft PR (#1) would run it again on every push, even
-    # docs-only ones (pull_request paths-ignore looks at the whole PR diff). A skipped job uses no minutes.
-    if: github.event_name != 'pull_request' || github.head_ref != 'claude/inspiring-galileo-9g9wm8'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

@@ -19,7 +19,7 @@ Keep command output short: pipe builds/tests through `tail -40` or filter for er
 - `npm run check:bundles` (needs `npm start` on :3000) after adding a workspace or a heavy import.
 - Deploy to pdf-nova.com: push the commit as `claude/inspiring-galileo-9g9wm8`, then `bash scripts/deploy.sh <label>`
   from Git Bash. It runs the checks, backups, stale-file check, verified upload, build, health/smoke checks, image
-  pruning, and adds a `deploy-<stamp>` tag. `/api/health` shows the live `revision`. CI (`.github/workflows/ci.yml`) runs on pushes.
+  pruning, and adds a `deploy-<stamp>` tag. `/api/health` shows the live `revision`. CI (`.github/workflows/ci.yml`) is manual-only (Actions billing); deploy.sh runs the dependency audit.
 - `npm run knip` (config: `knip.json`) lists unused files, exports and dependencies. Run it after removing or moving code; it should report nothing.
 - i18n: `npm run i18n:extract` after changing tools in the registry, `npm run i18n:check` for translation gaps
   (see `docs/I18N.md`).
