@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-11-30: Admin "sign-in must be less than 60 minutes old" rule removed
+## ▶ 2026-11-30: Admin "sign-in must be less than 60 minutes old" rule removed — LIVE (`5ed9b7b`, tag `deploy-20261130-104544`)
 
 Owner: "remove this rule". `requireRecentSignIn` / `adminRoute({ recentSignIn })` deleted (`services/admin/guard.ts`);
 team changes, account deletion and refunds no longer ask for a fresh sign-in. Admin still needs 2FA + role checks,
