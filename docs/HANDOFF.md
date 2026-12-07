@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-12-07: Edit PDF "Add Text" — 4 owner requests done, committed, NOT deployed
+## ▶ 2026-12-07: Edit PDF "Add Text" — 4 owner requests — LIVE (`2dd3cc7`, tag `deploy-20261207-123223`), rollback image `pdf-nova-app:before-add-text-ux-20261207-123223`
 
 - Inspector typography order: Size (+ B/I/U) → Weight → Font Library / font → Text content → the rest (`Inspector.tsx`).
 - A new text box's style (size, weight, font, colour, spacing…; not layout/rotation) becomes the Add Text default for
@@ -10,7 +10,6 @@
   added over it stays on top (`onPickPicture`). Test `editor-scan-area.spec.ts` fails without the fix.
 - Tests: typecheck, lint, editor unit tests, desktop e2e editor-*/document-session/base-path 82 passed (1 device-font
   test flaky under load, passes alone). New `tests/e2e/editor-text-defaults.spec.ts`.
-- **Next:** owner says deploy → push as `claude/inspiring-galileo-9g9wm8`, `bash scripts/deploy.sh add-text-ux`.
 
 ## ▶ 2026-11-30: Admin "sign-in must be less than 60 minutes old" rule removed — LIVE (`5ed9b7b`, tag `deploy-20261130-104544`)
 
