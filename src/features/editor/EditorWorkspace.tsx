@@ -557,6 +557,16 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     [selected, history],
   );
 
+  /** A new text box styled in the Inspector: its style is the one the next new text box gets. */
+  function rememberTextStyle(o: EditorObject) {
+    if (o.type !== 'text' || o.source || o.coverId) return;
+    setToolDefaults((previous) => ({
+      ...previous,
+      text:
+        previous.text && applyToolDefaults(previous.text, { ...o, overflow: undefined, rotation: undefined }),
+    }));
+  }
+
   function textObject(box: Box, text: string, over: Partial<TextObject> = {}): TextObject {
     return {
       id: newId(),
@@ -591,8 +601,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     let obj: EditorObject | null = null;
     switch (t) {
       case 'text': {
-        const o = { ...textObject(clickOnly ? at(220, 20) : box, ''), id };
-        insert([applyToolDefaults(o, toolDefaults.text)], id, true);
+        // A click makes a small box that widens as it is typed in (Expand); a dragged box keeps its width.
+        const o = { ...textObject(clickOnly ? at(40, 20) : box, ''), id };
+        const styled = applyToolDefaults(o, toolDefaults.text) as TextObject;
+        insert([clickOnly ? { ...styled, overflow: 'expand' } : styled], id, true);
         setTool('select');
         return;
       }
@@ -812,7 +824,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     }
     if (!pair || token !== picking.current || p !== pageNow.current) return;
     const { cover, image } = pair;
-    history.preview((list) => [...list, cover, image]);
+    // A picture taken from the page stays under everything added on it (text typed over a scan or an image).
+    history.preview((list) => [cover, image, ...list]);
     setOpened({ text: image, coverId: cover.id });
     setSelectedId(image.id);
     setNotice(pair.notice);
@@ -1709,12 +1722,13 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                     pageCount={pageCount}
                     documentColors={palette}
                     documentFonts={documentFonts}
-                    onChange={(o, mergeKey) =>
-                      selected
-                        ? update(o, false, mergeKey)
-                        : setToolDefaults((previous) => ({ ...previous, [tool]: o }))
-                    }
+                    onChange={(o, mergeKey) => {
+                      if (!selected) return setToolDefaults((previous) => ({ ...previous, [tool]: o }));
+                      update(o, false, mergeKey);
+                      rememberTextStyle(o);
+                    }}
                     onPatch={(patch, mergeKey) => {
+                      if (selected) rememberTextStyle({ ...selected, ...patch } as EditorObject);
                       if (!selected)
                         return setToolDefaults((previous) => ({
                           ...previous,

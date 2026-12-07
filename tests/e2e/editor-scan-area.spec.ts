@@ -322,3 +322,21 @@ test('a picture of a scan is removed with Delete, or replaced by another picture
   ).toBeGreaterThan(190);
   expect(changedOutside(before, after, [PHOTO], 3)).toBe(0);
 });
+
+test('text typed over a picture of a scan stays above it when the picture is clicked', async ({ page }) => {
+  test.setTimeout(180_000);
+  const { tool, surface } = await open(page);
+  const m = await mouse(page, surface);
+  await tool.getByRole('button', { name: 'Add Text', exact: true }).click();
+  await m.click(PHOTO.x + 20, PHOTO.y + 20);
+  await page.getByLabel('Text', { exact: true }).fill('Over the picture');
+  await page.keyboard.press('Escape');
+  await tool.getByRole('button', { name: 'Select & Move', exact: true }).click();
+  await m.click(PHOTO.x + 60, PHOTO.y + PHOTO.h - 10);
+  await expect(surface.locator('[data-object-type="image"]')).toHaveCount(1, { timeout: 60_000 });
+  // Drawn later is drawn on top: the text comes after the picture taken off the page.
+  const order = await surface
+    .locator('[data-object-type]')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-object-type')));
+  expect(order.lastIndexOf('image')).toBeLessThan(order.indexOf('text'));
+});

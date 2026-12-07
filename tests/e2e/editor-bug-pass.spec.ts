@@ -131,7 +131,6 @@ test('ED-5: keys on Inspector buttons, the font list and the unsaved-changes dia
   const { inspector, field } = await open(page);
   await addText(page, 'Keyboard target');
   const object = page.locator('[data-object-id]').first();
-  const before = (await object.boundingBox())!;
 
   // Enter presses the focused Bold button instead of opening the text for typing.
   const bold = inspector.getByRole('button', { name: 'Bold', exact: true });
@@ -139,6 +138,13 @@ test('ED-5: keys on Inspector buttons, the font list and the unsaved-changes dia
   await page.keyboard.press('Enter');
   await expect(bold).toHaveAttribute('aria-pressed', 'true');
   await expect(field).toHaveCount(0);
+  // Measured once bold: a clicked text box widens with its text (Expand).
+  // Relative to the page surface: opening the font list may scroll the window.
+  const place = async () => {
+    const [o, s] = [(await object.boundingBox())!, (await page.getByRole('application').boundingBox())!];
+    return [o.x - s.x, o.y - s.y, o.width, o.height].map((v) => Math.round(v * 10) / 10);
+  };
+  const before = await place();
 
   // Arrows walk the font list without moving the object; Escape closes the list and keeps the selection.
   await inspector.getByRole('button', { name: 'Font Library', exact: true }).click();
@@ -146,7 +152,7 @@ test('ED-5: keys on Inspector buttons, the font list and the unsaved-changes dia
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Escape');
-  expect(await object.boundingBox()).toEqual(before);
+  expect(await place()).toEqual(before);
   await expect(bold).toBeVisible();
 
   // Delete while the unsaved-changes dialog is open does not remove the selected object behind it.

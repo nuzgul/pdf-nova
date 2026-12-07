@@ -1,5 +1,17 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-07: Edit PDF "Add Text" — 4 owner requests done, committed, NOT deployed
+
+- Inspector typography order: Size (+ B/I/U) → Weight → Font Library / font → Text content → the rest (`Inspector.tsx`).
+- A new text box's style (size, weight, font, colour, spacing…; not layout/rotation) becomes the Add Text default for
+  the next one (`rememberTextStyle` in `EditorWorkspace.tsx`, reuses `applyToolDefaults`). Replaced PDF text does not.
+- A clicked text box starts ~18 pt wide in Expand mode and widens as typed; a dragged box keeps its width (Wrap).
+- A picture taken off the page by a click (scan or page image) is put at the bottom of the object list, so text
+  added over it stays on top (`onPickPicture`). Test `editor-scan-area.spec.ts` fails without the fix.
+- Tests: typecheck, lint, editor unit tests, desktop e2e editor-*/document-session/base-path 82 passed (1 device-font
+  test flaky under load, passes alone). New `tests/e2e/editor-text-defaults.spec.ts`.
+- **Next:** owner says deploy → push as `claude/inspiring-galileo-9g9wm8`, `bash scripts/deploy.sh add-text-ux`.
+
 ## ▶ 2026-11-30: Admin "sign-in must be less than 60 minutes old" rule removed — LIVE (`5ed9b7b`, tag `deploy-20261130-104544`)
 
 Owner: "remove this rule". `requireRecentSignIn` / `adminRoute({ recentSignIn })` deleted (`services/admin/guard.ts`);

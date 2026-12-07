@@ -345,16 +345,47 @@ export function Inspector({
               )}
             </>
           )}
-          {!defaults && (
-            <label className="text-label-md">
-              {ti.text.content}
-              <textarea
-                aria-label={ti.text.content}
-                className="mt-1 w-full rounded-lg bg-surface-container-low p-2"
-                value={o.text}
-                onChange={(e) => set({ text: e.target.value })}
+          {/* Size first, then weight, then the font family (owner order, 2026-12-07). */}
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <NumberField
+                label={ti.text.size}
+                value={o.size}
+                min={4}
+                max={200}
+                step={0.5}
+                decimals={2}
+                stepper
+                onChange={(size) => set(sizePatch(o, size))}
               />
-            </label>
+            </div>
+            <Toggle
+              on={o.bold}
+              label={ti.text.bold}
+              icon={ic_format_bold}
+              onClick={() => void changeFontStyle(!o.bold, o.italic)}
+            />
+            <Toggle
+              on={o.italic}
+              label={ti.text.italic}
+              icon={ic_format_italic}
+              onClick={() => void changeFontStyle(o.bold, !o.italic)}
+            />
+            <Toggle
+              on={o.underline}
+              label={ti.text.underline}
+              icon={ic_format_underlined}
+              onClick={() => set({ underline: !o.underline })}
+            />
+          </div>
+          {faces && (
+            <SelectSetting<string>
+              label={ti.text.weight}
+              value={String(faces.current)}
+              onChange={(weight) => void changeWeight(Number(weight))}
+              options={faces.weights.map((w) => ({ value: String(w), label: weightOptionLabel(w) }))}
+              disabled={faces.weights.length < 2}
+            />
           )}
           <FontLibrary
             value={o.embeddedFont}
@@ -412,47 +443,17 @@ export function Inspector({
               {ti.text.useStandard}
             </button>
           )}
-          {faces && (
-            <SelectSetting<string>
-              label={ti.text.weight}
-              value={String(faces.current)}
-              onChange={(weight) => void changeWeight(Number(weight))}
-              options={faces.weights.map((w) => ({ value: String(w), label: weightOptionLabel(w) }))}
-              disabled={faces.weights.length < 2}
-            />
-          )}
-          <div className="flex items-end gap-2">
-            <div className="min-w-0 flex-1">
-              <NumberField
-                label={ti.text.size}
-                value={o.size}
-                min={4}
-                max={200}
-                step={0.5}
-                decimals={2}
-                stepper
-                onChange={(size) => set(sizePatch(o, size))}
+          {!defaults && (
+            <label className="text-label-md">
+              {ti.text.content}
+              <textarea
+                aria-label={ti.text.content}
+                className="mt-1 w-full rounded-lg bg-surface-container-low p-2"
+                value={o.text}
+                onChange={(e) => set({ text: e.target.value })}
               />
-            </div>
-            <Toggle
-              on={o.bold}
-              label={ti.text.bold}
-              icon={ic_format_bold}
-              onClick={() => void changeFontStyle(!o.bold, o.italic)}
-            />
-            <Toggle
-              on={o.italic}
-              label={ti.text.italic}
-              icon={ic_format_italic}
-              onClick={() => void changeFontStyle(o.bold, !o.italic)}
-            />
-            <Toggle
-              on={o.underline}
-              label={ti.text.underline}
-              icon={ic_format_underlined}
-              onClick={() => set({ underline: !o.underline })}
-            />
-          </div>
+            </label>
+          )}
           <Segmented
             label={ti.text.alignment}
             value={o.align}
