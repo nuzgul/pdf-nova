@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-12-07 (2): Add Text follow-up — Typography above Transform & geometry; typing box no longer wraps/clips
+## ▶ 2026-12-07 (2): Add Text follow-up — Typography above Transform & geometry; typing box no longer wraps/clips — LIVE (`d39459d`, tag `deploy-20261207-131144`), rollback image `pdf-nova-app:before-text-typing-fix-20261207-131144`
 
 Owner screenshot: geometry still on top, and the typed text wrapped onto a hidden line at 214 % (bold). Cause: the
 typing box's 1 px border took width from a box sized exactly to its text. Now a dashed outline (no layout room) and
