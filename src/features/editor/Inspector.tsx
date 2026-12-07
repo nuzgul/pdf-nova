@@ -177,6 +177,57 @@ export function Inspector({
   const local = o.type === 'text' && o.source ? localLayoutOf(o) : null;
   const overflowing = local ? layoutOverflow(local) : 0;
 
+  const geometry = !defaults && o.type !== 'line' && o.type !== 'note' && (
+    <Section title={ti.sections.geometry}>
+      <div className="grid grid-cols-2 gap-2">
+        <NumberField
+          label={ti.x}
+          value={box.x}
+          onChange={(x) => onChange(withBox(o, { ...box, x }), `${o.id}:x`)}
+        />
+        <NumberField
+          label={ti.y}
+          value={box.y}
+          onChange={(y) => onChange(withBox(o, { ...box, y }), `${o.id}:y`)}
+        />
+        <NumberField
+          label={ti.w}
+          value={box.w}
+          min={4}
+          onChange={(w) =>
+            onChange(
+              withBox(o, { ...box, w, h: o.type === 'image' ? (box.h * w) / box.w : box.h }),
+              `${o.id}:w`,
+            )
+          }
+        />
+        {(o.type !== 'text' || o.overflow === 'fit' || o.overflow === 'auto') && (
+          <NumberField
+            label={ti.h}
+            value={box.h}
+            min={4}
+            onChange={(h) =>
+              onChange(
+                withBox(o, { ...box, h, w: o.type === 'image' ? (box.w * h) / box.h : box.w }),
+                `${o.id}:h`,
+              )
+            }
+          />
+        )}
+        {o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight' && (
+          <NumberField
+            label={ti.rotation}
+            suffix="°"
+            value={o.rotation ?? 0}
+            min={0}
+            max={359}
+            onChange={(rotation) => set({ rotation })}
+          />
+        )}
+      </div>
+    </Section>
+  );
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
@@ -226,56 +277,7 @@ export function Inspector({
       </div>
       {defaults && <p className="text-body-sm text-on-surface-variant">{ti.defaults}</p>}
 
-      {!defaults && o.type !== 'line' && o.type !== 'note' && (
-        <Section title={ti.sections.geometry}>
-          <div className="grid grid-cols-2 gap-2">
-            <NumberField
-              label={ti.x}
-              value={box.x}
-              onChange={(x) => onChange(withBox(o, { ...box, x }), `${o.id}:x`)}
-            />
-            <NumberField
-              label={ti.y}
-              value={box.y}
-              onChange={(y) => onChange(withBox(o, { ...box, y }), `${o.id}:y`)}
-            />
-            <NumberField
-              label={ti.w}
-              value={box.w}
-              min={4}
-              onChange={(w) =>
-                onChange(
-                  withBox(o, { ...box, w, h: o.type === 'image' ? (box.h * w) / box.w : box.h }),
-                  `${o.id}:w`,
-                )
-              }
-            />
-            {(o.type !== 'text' || o.overflow === 'fit' || o.overflow === 'auto') && (
-              <NumberField
-                label={ti.h}
-                value={box.h}
-                min={4}
-                onChange={(h) =>
-                  onChange(
-                    withBox(o, { ...box, h, w: o.type === 'image' ? (box.w * h) / box.h : box.w }),
-                    `${o.id}:h`,
-                  )
-                }
-              />
-            )}
-            {o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight' && (
-              <NumberField
-                label={ti.rotation}
-                suffix="°"
-                value={o.rotation ?? 0}
-                min={0}
-                max={359}
-                onChange={(rotation) => set({ rotation })}
-              />
-            )}
-          </div>
-        </Section>
-      )}
+      {o.type !== 'text' && geometry}
 
       {o.type === 'text' && (
         <Section title={ti.sections.typography}>
@@ -553,6 +555,8 @@ export function Inspector({
           )}
         </Section>
       )}
+      {/* Text: typography first, the box after it (owner, 2026-12-07). */}
+      {o.type === 'text' && geometry}
 
       {(o.type === 'rect' || o.type === 'ellipse') && (
         <Section title={ti.sections.fillStroke}>

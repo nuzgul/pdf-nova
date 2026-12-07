@@ -44,10 +44,29 @@ test('a new text box starts small, widens as typed, and the next box keeps the s
   await size.press('Enter');
   await page.getByRole('button', { name: 'Bold', exact: true }).click();
   await page.keyboard.press('Escape');
+  // Zoomed in, where a box sized to its text used to wrap its last letters onto a hidden line.
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Zoom in' }).click();
 
   await page.getByRole('button', { name: 'Add Text', exact: true }).click();
   await page.getByRole('application').click({ position: { x: 100, y: 400 } });
   await expect(inspector.getByLabel('Size', { exact: true })).toHaveValue('22');
+  // Typed in at the remembered bold 22 pt, the box widens and never wraps or scrolls its text out of sight.
+  await field.fill('hghghghgh;,;,;;hghgh wide bold line');
+  await expect
+    .poll(() =>
+      field.evaluate(
+        (e) =>
+          e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1 && e.scrollTop === 0,
+      ),
+    )
+    .toBe(true);
+  // Typography comes before the box's position and size.
+  const sections = await inspector.evaluate((root) => {
+    const text = root.textContent ?? '';
+    return [text.indexOf('Typography'), text.indexOf('Transform')];
+  });
+  expect(sections[0]).toBeGreaterThanOrEqual(0);
+  expect(sections[0]).toBeLessThan(sections[1]);
   await expect(page.getByRole('button', { name: 'Bold', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',

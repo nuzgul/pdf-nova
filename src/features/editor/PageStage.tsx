@@ -741,13 +741,16 @@ export function PageStage(props: StageProps) {
             if (e.key === 'Escape') props.onStopEdit(true);
             e.stopPropagation();
           }}
-          className="absolute resize-none overflow-hidden border border-dashed border-primary-container bg-white/60 outline-none"
+          className="absolute resize-none overflow-hidden bg-white/60 outline-1 outline-primary-container outline-dashed"
           style={{
             left: editing.x * zoom,
             top: editing.y * zoom,
             width: editing.w * zoom,
             height: editing.h * zoom,
             padding: 2 * zoom,
+            // The outline takes no room from the text (a border did, and wrapped a box sized to its text);
+            // an Expand box never wraps: its lines are the typed ones.
+            whiteSpace: editing.overflow === 'expand' ? 'pre' : undefined,
             ...textCss(editing),
             fontSize: fittedText(editing).size * zoom,
             lineHeight: editing.lineHeight ?? 1.25,

@@ -1,5 +1,13 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-07 (2): Add Text follow-up — Typography above Transform & geometry; typing box no longer wraps/clips
+
+Owner screenshot: geometry still on top, and the typed text wrapped onto a hidden line at 214 % (bold). Cause: the
+typing box's 1 px border took width from a box sized exactly to its text. Now a dashed outline (no layout room) and
+`white-space: pre` for Expand boxes (`PageStage.tsx`). Inspector: for text, Typography renders before Transform &
+geometry (`geometry` const in `Inspector.tsx`). `editor-text-defaults.spec.ts` covers both (wrap check fails without
+the fix). Desktop editor e2e 82 passed (device-font test flaky under load, passes alone).
+
 ## ▶ 2026-12-07: Edit PDF "Add Text" — 4 owner requests — LIVE (`2dd3cc7`, tag `deploy-20261207-123223`), rollback image `pdf-nova-app:before-add-text-ux-20261207-123223`
 
 - Inspector typography order: Size (+ B/I/U) → Weight → Font Library / font → Text content → the rest (`Inspector.tsx`).
