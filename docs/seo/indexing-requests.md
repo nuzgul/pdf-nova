@@ -118,6 +118,7 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 
 ## To do (in order)
 
+<!-- 2026-12-08 daily task: To do list empty → nothing requested, sitemap step skipped (live sitemap.xml: 606 URLs, 42 English /blog/). AdSense sample: 0/3 checked (edit-pdf-text-online, compress-pdf-without-losing-quality, merge-pdf-files-in-order: all "Google ne reconnaît pas cette URL", "Aucun sitemap référent détecté") → 3/5 impossible → wait. -->
 <!-- 2026-12-07 daily task: To do list empty → nothing requested, sitemap step skipped (live sitemap.xml: 606 URLs; resubmitted 2026-12-06). AdSense sample: 0/3 checked (edit-pdf-text-online, compress-pdf-without-losing-quality, merge-pdf-files-in-order: all "Google ne reconnaît pas cette URL", "Aucun sitemap référent détecté", 30 days after the first requests) → 3/5 impossible → wait. -->
 
 <!-- 2026-12-06 daily task: To do list empty → nothing requested. Sitemap: last read 30 nov. 2026 (6 days), 606 discovered = 606 live → resubmitted, "Sitemap envoyé". AdSense sample: /blog/edit-pdf-text-online "Cette URL n'a pas été indexée par Google", "Aucun sitemap référent détecté" (1 checked, 0/1) → wait. Note: C:\claude\pdf-nova is empty; repo is in E:\CLAUDE PROJECTS\pdf-nova, not committed/pushed this run. -->
