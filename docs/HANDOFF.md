@@ -1,11 +1,11 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-12-11: Guide links on the home page — committed locally, NOT pushed or deployed (waits for the owner's OK)
+## ▶ 2026-12-11: Guide links on the home page — LIVE (`6dde0b0`, tag `deploy-20261211-154214`), rollback image `pdf-nova-app:before-home-guides-20261211-154214`
 
 Owner: "Yes, add them". `src/features/home/HomeGuides.tsx` (used by `ArchitecturalHome`, above pricing): 9 plain links to
 the main guides plus "All articles", only those published in the page's language. Checks: typecheck, lint, tests
 (2069 passed / 27 skipped), build; local dev with the guides in a scratch DB: 9 links on /, /fr, /ar, no overflow at
-375 px. E2E not run. Deploy: push as `claude/inspiring-galileo-9g9wm8`, then `bash scripts/deploy.sh home-guides`.
+375 px. E2E not run. Live check: 9 links on all six home pages. Next: get links from other sites to the guides; recheck indexing in a few weeks.
 
 ## ▶ 2026-12-11: Why the guides are not indexed (diagnosis, nothing changed)
 
