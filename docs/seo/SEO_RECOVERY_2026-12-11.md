@@ -91,7 +91,7 @@ case study already says "Ouvrir PDF NOVA sur pdf-nova.com" with followed links).
 
 ## 5. What only the owner can do (free)
 
-- Verify the **Domain property** `sc-domain:pdf-nova.com` (one DNS TXT record at OVH) so every host and protocol is reported.
+- ~~Verify the **Domain property** `sc-domain:pdf-nova.com`~~ **Done 2026-12-12:** TXT `google-site-verification=UUrfUliQ0L9g2zt1XCdq3Ipnb2_lZKG_FP7GZ4wBhLk` added at the zone apex in OVH (seen on dns103/ns103.ovh.net, 8.8.8.8, 1.1.1.1), property verified in Search Console (hanoonlabs, u/2). Keep the TXT record: deleting it un-verifies the property. Its data starts filling in ~1 day.
 - Consistent profile text everywhere: **"PDF NOVA — free online PDF editor — https://pdf-nova.com"** (Instagram, TikTok,
   YouTube, Facebook, LinkedIn, Product Hunt, the Play listing's "Website" field when the app is public).
 - Links to **guides**, not only the home page: answer real questions on forums the owner already uses with the relevant

@@ -11,8 +11,8 @@ database, and Next serves that build copy again whenever its in-memory ISR cache
 1 Nov; "pdf nova" = 1 impression (pos. 16) — the name is shared with novaPDF and several PDF Nova apps; `pdf-nova.com`
 query ranks #1. Home page re-indexing requested. New scheduled task `pdfnova-weekly-seo-check` (Mondays 11:30) logs
 `docs/seo/MONITOR.md`; first run not yet verified.
-**When the owner says proceed:** nothing technical left; owner items in section 5 of the report (verify the
-sc-domain property with a DNS TXT at OVH, same "PDF NOVA — https://pdf-nova.com" bio everywhere, links to guides).
+**When the owner says proceed:** nothing technical left; owner items in section 5 of the report (sc-domain property: DONE 2026-12-12, DNS TXT added at OVH and verified;
+same "PDF NOVA — https://pdf-nova.com" bio everywhere, links to guides).
 Re-measure in Search Console from ~2026-12-25: guides indexed, "Discovered – not indexed" (261) going down.
 
 ## ▶ 2026-12-11: Guide links on the home page — LIVE (`6dde0b0`, tag `deploy-20261211-154214`), rollback image `pdf-nova-app:before-home-guides-20261211-154214`
