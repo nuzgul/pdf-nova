@@ -109,7 +109,9 @@ remote "sudo docker images pdf-nova-app --format '{{.CreatedAt}} {{.Tag}}' | gre
 remote "sudo sh -c 'ls -1t /root/pdf-nova-code-before-*.tgz | tail -n +4 | xargs -r rm -f --'; sudo docker builder prune -af --filter until=24h | tail -1; df -h / | tail -1"
 
 step "Warm-up"
-# Pages are prerendered at build time without the database (tool pages have no guide links yet) and count as fresh
+# Since 2026-12-11 the build reads the guides from content/articles (services/content/repo-articles.ts), so the
+# prerendered copy Next falls back to when its in-memory cache drops a page has the guide links too. Before that:
+# pages were prerendered at build time without the database (tool pages had no guide links) and count as fresh
 # for 5 minutes after the container starts (revalidate = 300): only a request after that regenerates them, and
 # with few visitors most tool pages kept the bare copy until the next deploy (2026-11-11: 3 of 49 had their guides).
 # Wait until a tool page answers STALE (at most 7.5 minutes), then ask for every sitemap URL once.
@@ -121,6 +123,9 @@ done
 curl -fsS "$SITE/sitemap.xml" | grep -o '<loc>[^<]*' | cut -c6- \
   | xargs -P 4 -I{} curl -s -o /dev/null -D - -H 'Accept-Language: en' {} \
   | grep -i '^x-nextjs-cache' | tr -d '\r' | sort | uniq -c || echo "Warm-up incomplete (not fatal)"
+
+step "SEO check"
+node scripts/seo-check.mjs "$SITE" || echo "SEO check FAILED (not fatal): read the lines above before calling the deploy done"
 
 git tag "deploy-$stamp" "$sha" && git push -q origin "deploy-$stamp"
 cat <<EOF

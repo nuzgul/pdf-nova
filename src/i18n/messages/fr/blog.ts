@@ -3,10 +3,10 @@ import type { Messages } from '../en';
 
 const blog: DeepPartial<Messages['blog']> = {
   meta: {
-    title: 'Blog',
+    title: 'Guides PDF : modifier, convertir, signer (tutoriels)',
     description: 'Articles et guides pour travailler avec des fichiers PDF, par l’équipe PDF NOVA.',
   },
-  title: 'Blog',
+  title: 'Guides et tutoriels PDF',
   intro: 'Guides et actualités sur PDF NOVA et le travail avec les documents PDF.',
   empty: 'Aucun article n’a encore été publié dans cette langue.',
   published: 'Publié le {date}',

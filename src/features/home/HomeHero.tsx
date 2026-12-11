@@ -37,7 +37,7 @@ export async function HomeHero() {
             {/* Brand in the H1 so "PDF NOVA" searches match the homepage's main heading. */}
             <span className="mb-3 block text-title-sm tracking-[0.2em] text-primary uppercase">
               {siteConfig.name}
-            </span>
+            </span>{' '}
             {h.titleLine1} <br className="hidden sm:inline" />
             <span className="text-primary-container">{h.titleLine2}</span>
           </h1>
