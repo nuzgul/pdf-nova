@@ -9,6 +9,7 @@ import { getAdminGate } from '@/services/admin/guard';
 import { can } from '@/services/admin/rbac';
 import { getAppDatabase } from '@/services/auth/instance';
 import type { ContentKind, SeoData } from './model';
+import { repoArticles } from './repo-articles';
 import { visibleContent, type VisibleContent } from './store';
 
 /**
@@ -43,6 +44,9 @@ const load = cache(
     preview: boolean,
   ): Promise<Map<string, VisibleContent<K>>> => {
     const db = await contentDatabase();
+    // The build bakes the repo's guides into prerendered pages (repo-articles.ts says why).
+    if (!db && kind === 'article' && process.env.NEXT_PHASE === 'phase-production-build')
+      return repoArticles(locale) as Map<string, VisibleContent<K>>;
     if (!db) return new Map();
     try {
       return visibleContent(db, kind, locale, preview);
