@@ -1,5 +1,13 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-11: Why the guides are not indexed (diagnosis, nothing changed)
+
+No technical block: guides return 200 to Googlebot, `index, follow`, self-canonical, text in the HTML, in sitemap.xml; crawl
+host status clean. Search Console: 202 indexed, 261 "Détectée", 132 "Explorée", 43 noindex; `/blog` itself is "Explorée,
+actuellement non indexée" (last crawl 7 Nov); external links 88, all to the home page, 86 from hanoon-labs.com; discovery
+is 2 % of crawl requests. The home page links to `/blog` but to no guide. Proposed (owner has not decided): link the main
+guides from the home page, get links from other sites to the guides, add no more pages for now.
+
 ## ▶ 2026-12-07 (2): Add Text follow-up — Typography above Transform & geometry; typing box no longer wraps/clips — LIVE (`d39459d`, tag `deploy-20261207-131144`), rollback image `pdf-nova-app:before-text-typing-fix-20261207-131144`
 
 Owner screenshot: geometry still on top, and the typed text wrapped onto a hidden line at 214 % (bold). Cause: the
