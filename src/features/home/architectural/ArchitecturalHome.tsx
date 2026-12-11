@@ -8,6 +8,7 @@ import { getHomeT, getLocalizedTools } from '@/i18n/server';
 import { isToolAvailable } from '@/lib/seo/indexing';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
+import { HomeGuides } from '@/features/home/HomeGuides';
 import { HomeHero } from '@/features/home/HomeHero';
 import { PricingSnapshot } from '@/features/home/PricingSnapshot';
 import { Geometry } from './Geometry';
@@ -611,6 +612,7 @@ export async function ArchitecturalHome() {
               </div>
             </div>
           </section>
+          <HomeGuides />
           <div className="nh-pricing">
             <Geometry className="nh-pricing-compass" />
             <PricingSnapshot />

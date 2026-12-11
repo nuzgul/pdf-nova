@@ -2817,3 +2817,7 @@ under the scanner's (Maker replaces Redact in Popular); privacy & performance se
 **2026-12-07:** Edit PDF, Add Text: "in right panel, first see size at top, under it weight then font family and rest"; "when user modify the style of new text, keep that style for the next text until he changes it"; "default input is so big and long, shrink it, expand when text gets longer"; "when add text on top of scan or image, then click outside or on the image, the text disappears behind it — stay always on top". All four done; owner "Yes, deploy" → live `2dd3cc7` (tag `deploy-20261207-123223`).
 
 **2026-12-07 (2):** "first transform and geometry descend, i said make font size and weight family top of panel; also look input field now damaged fix it" (screenshot: typed text wrapped and clipped at 214 %). Typography moved above geometry; typing box fixed. Owner "Yes, deploy" → live `d39459d` (tag `deploy-20261207-131144`).
+
+## 2026-12-11
+
+Guides not indexed → "Yes, add them" (links to the main guides on the home page).
