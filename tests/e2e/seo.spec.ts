@@ -128,6 +128,9 @@ test('sitemap and robots advertise only crawlable, canonical, usable pages', asy
   expect(robotsResponse.status()).toBe(200);
   const robots = await robotsResponse.text();
   expect(robots).toMatch(/Disallow: \/api\//);
+  // AI-training crawlers are opted out; Googlebot is not named, so search keeps the * rule.
+  expect(robots).toMatch(/User-Agent: GPTBot\nUser-Agent: ClaudeBot[\s\S]*?Disallow: \/\n/);
+  expect(robots).not.toMatch(/User-Agent: Googlebot\n/);
   // Private pages stay crawlable so search engines can read their noindex directive.
   expect(robots).not.toMatch(/Disallow: \/(?:dashboard|files|settings|account|sign-in|sign-up)/);
 
