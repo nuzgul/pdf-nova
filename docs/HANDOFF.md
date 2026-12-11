@@ -1,5 +1,20 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-11 (3): SEO recovery audit — LIVE (`5d58133`, tag `deploy-20261211-160008`), rollback image `pdf-nova-app:before-seo-recovery-20261211-160008`
+
+Owner master prompt "emergency SEO recovery" (full report: `docs/seo/SEO_RECOVERY_2026-12-11.md`). Real defect found:
+Googlebot got tool pages (and would have got the new home guide links) WITHOUT guide links — `next build` has no
+database, and Next serves that build copy again whenever its in-memory ISR cache drops a page (seen: links present
+16:36, gone 16:55). Fix: the build reads `content/articles` (`services/content/repo-articles.ts`, test keeps it equal to
+`articles.mjs`). Also: `/blog` title + H1 descriptive in 6 languages, space in the home H1, `scripts/seo-check.mjs`
+(runs at the end of `deploy.sh`; live: 606 URLs, 0 failures). Search Console: 202 indexed, 0 guides, 7 clicks since
+1 Nov; "pdf nova" = 1 impression (pos. 16) — the name is shared with novaPDF and several PDF Nova apps; `pdf-nova.com`
+query ranks #1. Home page re-indexing requested. New scheduled task `pdfnova-weekly-seo-check` (Mondays 11:30) logs
+`docs/seo/MONITOR.md`; first run not yet verified.
+**When the owner says proceed:** nothing technical left; owner items in section 5 of the report (verify the
+sc-domain property with a DNS TXT at OVH, same "PDF NOVA — https://pdf-nova.com" bio everywhere, links to guides).
+Re-measure in Search Console from ~2026-12-25: guides indexed, "Discovered – not indexed" (261) going down.
+
 ## ▶ 2026-12-11: Guide links on the home page — LIVE (`6dde0b0`, tag `deploy-20261211-154214`), rollback image `pdf-nova-app:before-home-guides-20261211-154214`
 
 Owner: "Yes, add them". `src/features/home/HomeGuides.tsx` (used by `ArchitecturalHome`, above pricing): 9 plain links to
