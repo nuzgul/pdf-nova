@@ -1,5 +1,26 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-13: Revenue plan phase A — LIVE (`afe75f6`, tag `deploy-20261212-225124`), rollback image `pdf-nova-app:before-revenue-phase-a-20261212-225124`
+
+Owner: "execute ur plan, do whatever think its best choice, u have full control" (plan `docs/REVENUE_PLAN.md`).
+- Prices: Pro $5.99/month, Pro yearly $39, 7-day pass $3.99 (stacks; ends within the hour via `expirePasses` on the
+  reconcile tick), Lifetime $59, Enterprise unchanged. New live Stripe prices created with `scripts/stripe-setup.mjs`
+  (lookup keys `-v2` / new), ids in server .env (backup `/root/env-before-new-prices-20261212-224040.bak`); all 5
+  checked live against the catalogue. There were no customers on the old prices.
+- Free plan: 3 downloads of new Edit PDF edits a day (`plans.ts dailyEditExports`, `/api/usage/claim`,
+  `services/usage/free-quota.ts`, daily hashed code, no IP stored). Refused → edit stays saved, upgrade dialog
+  (`FreeLimitDialog.tsx`), counted as an "upgrade" limit hit for edit-pdf in Admin → Analytics. Sign/Annotate unlimited.
+  `FREE_DAILY_LIMITS=off` turns it off (e2e default); `free-limit.spec.ts` runs with `FREE_DAILY_LIMITS=on`.
+- Pricing page pass + yearly boxes; account/admin labels; Terms (yearly, pass) and Privacy (download counter) in 6
+  languages. `public-routes.test` fixed (stale since the robots AI opt-out).
+- MARKETING AGENT: LinkedIn posting paused (`config/campaigns.json` paused_platforms, commit `4e9f632`).
+- Checks: typecheck, lint, knip (only older findings), unit 2101 (all pass after the robots test fix), e2e desktop
+  32 + free-limit 1 passed; live: pricing page, `/api/usage/claim` = 3, editor note, Stripe prices OK. A real
+  purchase was NOT made.
+**When the owner says proceed:** measure from ~2026-12-27: Admin → Analytics limit hits for edit-pdf, checkout
+starts, payments (Admin → Subscriptions). If 6 weeks pass with 300+ editor users and 0 sales, change the offer.
+Owner items: backlink listings (plan step 6).
+
 ## ▶ 2026-12-12 (2): Revenue plan for $100/month — `docs/REVENUE_PLAN.md` (plan only, nothing changed)
 
 Owner: "produce plan that will get me revenue of 100 $ every month from website". Facts: $0 revenue, ~0.2 Google
