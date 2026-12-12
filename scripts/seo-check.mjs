@@ -48,7 +48,11 @@ const norm = (u) => (u === `${ORIGIN}/` ? ORIGIN : u.replace(/\/$/, ''));
 // robots.txt and the sitemap
 const robots = await get(`${ORIGIN}/robots.txt`);
 if (robots.status !== 200) fail(`${ORIGIN}/robots.txt`, `robots.txt ${robots.status}`);
-if (/^Disallow:\s*\/\s*$/m.test(robots.body))
+// Only the groups search engines follow (`*` or Googlebot); AI-training bots are blocked on purpose (2026-12-12).
+const searchGroups = robots.body
+  .split(/\n\s*\n/)
+  .filter((group) => /^User-Agent:\s*(\*|Googlebot)\s*$/im.test(group));
+if (searchGroups.some((group) => /^Disallow:\s*\/\s*$/m.test(group)))
   fail(`${ORIGIN}/robots.txt`, 'robots.txt blocks the whole site');
 if (!robots.body.includes(`Sitemap: ${ORIGIN}/sitemap.xml`))
   fail(`${ORIGIN}/robots.txt`, 'robots.txt has no Sitemap line');
