@@ -39,6 +39,8 @@ export default defineConfig({
     // with addresses of its own, so lift the shared one above what a full run with Gotenberg sends.
     env: {
       RATE_LIMIT_CONVERT_PER_MINUTE: process.env.RATE_LIMIT_CONVERT_PER_MINUTE ?? '30',
+      // Editor specs download many edits from one address; free-limit.spec sets its own server.
+      FREE_DAILY_LIMITS: process.env.FREE_DAILY_LIMITS ?? 'off',
       // Accounts (tests/e2e/account.spec.ts): a throwaway secret and database that exist only for the test run.
       AUTH_SECRET: process.env.AUTH_SECRET ?? 'e2e-only-secret-0123456789abcdefghijklmnop',
       AUTH_DB_PATH: process.env.AUTH_DB_PATH ?? join(tmpdir(), `pdfnova-e2e-auth-${PORT}.sqlite`),

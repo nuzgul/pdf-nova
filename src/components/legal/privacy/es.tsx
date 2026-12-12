@@ -326,6 +326,12 @@ const sections: LegalSection[] = [
           sesión iniciada, la estadística se vincula a la cuenta y a su plan. Si su navegador envía Global
           Privacy Control o Do Not Track, no se registra nada.
         </p>
+        <p>
+          <strong>Descargas gratis de Editar PDF.</strong> Para contar las 3 descargas diarias gratis de
+          Editar PDF, nuestro servidor guarda, solo para el día actual y el anterior, el número de descargas
+          junto al mismo tipo de código aleatorio diario (o a su cuenta, si ha iniciado sesión). No contiene
+          ninguna dirección IP ni nada sobre sus archivos.
+        </p>
       </>
     ),
   },

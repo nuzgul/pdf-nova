@@ -25,9 +25,21 @@ function paymentStatus(p: Payment, t: Text['billing']['paymentStatuses']) {
 }
 
 /** One line for where the plan comes from (also shown on the Plan card). */
-export function planSourceText(summary: BillingSummary | null, billingOn: boolean, t: Text): string {
+export function planSourceText(
+  summary: BillingSummary | null,
+  billingOn: boolean,
+  t: Text,
+  locale?: string,
+): string {
   const b = t.billing;
   if (summary?.source === 'lifetime') return b.lifetime;
+  if (summary?.source === 'pass' && summary.passUntil)
+    return fmt(b.pass, {
+      date: new Date(summary.passUntil).toLocaleDateString(
+        locale ? intlLocale(locale as Locale) : undefined,
+        { day: 'numeric', month: 'long' },
+      ),
+    });
   if (summary?.source === 'grant') return b.grant;
   if (summary?.source === 'subscription' && summary.subscription)
     return b.products[summary.subscription.product];
@@ -92,7 +104,9 @@ export function BillingSection({
             {planNames[planId]}
             <Badge tone={planId === 'free' ? 'neutral' : 'pro'}>{planBadges[planId]}</Badge>
           </dd>
-          <dd className="text-body-sm text-on-surface-variant">{planSourceText(summary, billingOn, t)}</dd>
+          <dd className="text-body-sm text-on-surface-variant">
+            {planSourceText(summary, billingOn, t, locale)}
+          </dd>
         </div>
         {sub && (
           <>
@@ -105,7 +119,9 @@ export function BillingSection({
             <div className="flex flex-col gap-0.5">
               <dt className="text-label-md text-on-surface-variant">{b.price}</dt>
               <dd className="text-on-surface">
-                {fmt(b.perMonth, { amount: money(locale, sub.amount, sub.currency) })}
+                {fmt(sub.product === 'pro-annual' ? b.perYear : b.perMonth, {
+                  amount: money(locale, sub.amount, sub.currency),
+                })}
               </dd>
             </div>
             {sub.currentPeriodEnd && sub.status !== 'canceled' && (

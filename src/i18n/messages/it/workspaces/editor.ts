@@ -964,6 +964,19 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Choose an image first.
     chooseFirst: 'Scegli prima un’immagine.',
   },
+  freeLimit: {
+    left: 'Ti restano {left} download gratuiti su {limit} oggi.',
+    unlimited: 'Illimitati con Pro',
+    title: 'Hai usato i {limit} download gratuiti di oggi',
+    body: 'Le tue modifiche sono salvate in questo browser, quindi non perdi nulla. Prendi un pass di 7 giorni o Pro per scaricarle subito, oppure torna domani: i download gratuiti ripartono a mezzanotte UTC.',
+    pass: 'Pass 7 giorni',
+    once: '{price} una volta',
+    pro: 'Pro',
+    perMonth: '{price} / mese',
+    after: 'I piani si aprono in una nuova scheda. Dopo il pagamento, torna qui e premi di nuovo Scarica.',
+    later: 'Non ora',
+    close: 'Chiudi',
+  },
 };
 
 export default editor;

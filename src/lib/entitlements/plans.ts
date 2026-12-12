@@ -18,6 +18,8 @@ export interface PlanLimits {
   historyDays: number;
   /** Max simultaneously signed-in sessions/devices (enforced server-side when a session is created). null = unlimited. */
   maxSessions: number | null;
+  /** Edit PDF downloads of new edits per UTC day (services/usage/free-quota.ts). null = unlimited. */
+  dailyEditExports: number | null;
 }
 
 export interface PlanDefinition {
@@ -111,8 +113,10 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       aiMonthlyTokens: 0,
       historyDays: 0,
       maxSessions: null,
+      dailyEditExports: 3,
     },
     highlights: [
+      'Edit PDF text and images: 3 downloads a day',
       'Merge, split, organize, rotate, crop and compress PDFs',
       'Core tools run in your browser — files stay on your device',
       'PDF to JPG/PNG, images to PDF, PDF to text and PDF to Word',
@@ -126,9 +130,9 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     name: 'PDF NOVA Pro',
     eyebrow: 'Individual & Pro',
     tagline: 'AI tools with a monthly allowance, larger server conversions and no ads.',
-    // Owner's prices (2026-10-16): $2.99 per month, or Lifetime $199 once (services/billing/catalog.ts).
-    annualMonthlyPrice: null,
-    monthlyPrice: 2.99,
+    // Prices of 2026-12-12 (services/billing/catalog.ts): $5.99 a month, $39 a year, 7-day pass $3.99, Lifetime $59.
+    annualMonthlyPrice: 3.25,
+    monthlyPrice: 5.99,
     features: PRO_FEATURES,
     limits: {
       // The server's in-memory upload cap (IN_MEMORY_UPLOAD_MB); larger files need a storage backend first.
@@ -139,9 +143,11 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       aiMonthlyTokens: 2_000_000,
       historyDays: 90,
       maxSessions: null,
+      dailyEditExports: null,
     },
     highlights: [
       'Everything in Free',
+      'Unlimited Edit PDF downloads (Free: 3 a day)',
       'AI chat, summaries, study guides and PDF translation',
       '2 million AI tokens a month (about 1,500 pages of text)',
       'Office-to-PDF conversions up to 100 MB per file (Free: 50 MB)',
@@ -165,6 +171,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       historyDays: 365,
       // Owner's rule: at most four simultaneous sessions/devices per Enterprise user.
       maxSessions: 4,
+      dailyEditExports: null,
     },
     highlights: ['Everything in Pro', '10 million AI tokens a month (about 7,500 pages of text)'],
   },

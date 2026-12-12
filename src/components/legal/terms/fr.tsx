@@ -159,6 +159,16 @@ const sections: LegalSection[] = [
             Si nous modifions le prix d’une formule mensuelle, nous vous prévenons par e-mail au moins 30
             jours avant l’application du nouveau prix, et vous pouvez résilier d’ici là.
           </li>
+          <li>
+            Les <strong>offres annuelles</strong> (Pro) fonctionnent comme les offres mensuelles mais se
+            renouvellent et sont facturées une fois par an ; votre offre reste active jusqu’à la fin de
+            l’année déjà payée.
+          </li>
+          <li>
+            Le <strong>pass 7 jours</strong> est un paiement unique qui débloque Pro sur pdf-nova.com pour
+            votre compte pendant 7 jours à compter du paiement. Il ne se renouvelle pas. Un pass acheté
+            pendant qu’un autre est en cours commence à la fin du premier.
+          </li>
         </ul>
         <p>
           <strong>Droit de rétractation (consommateurs de l’UE et du Royaume-Uni).</strong> Vous disposez
@@ -174,6 +184,15 @@ const sections: LegalSection[] = [
           <li>
             pour <strong>À vie</strong>, vous acceptez expressément que l’accès commence immédiatement et
             reconnaissez perdre votre droit de rétractation dès qu’il commence.
+          </li>
+          <li>
+            pour une <strong>offre annuelle</strong>, vous pouvez vous rétracter dans les 14 jours suivant
+            votre premier paiement en nous écrivant ; nous vous remboursons sous 14 jours, déduction faite de
+            la part de l’année déjà utilisée ;
+          </li>
+          <li>
+            pour le <strong>pass 7 jours</strong>, vous acceptez expressément que l’accès commence
+            immédiatement et reconnaissez perdre votre droit de rétractation dès qu’il commence.
           </li>
         </ul>
         <p>

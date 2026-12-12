@@ -339,6 +339,12 @@ const sections: LegalSection[] = [
           à sa formule. Si votre navigateur envoie Global Privacy Control ou Do Not Track, rien n’est
           enregistré.
         </p>
+        <p>
+          <strong>Téléchargements gratuits de Modifier un PDF.</strong> Pour compter les 3 téléchargements
+          gratuits par jour de Modifier un PDF, notre serveur conserve, pour le jour en cours et la veille
+          seulement, le nombre de téléchargements associé au même type de code aléatoire quotidien (ou à votre
+          compte si vous êtes connecté). Il ne contient aucune adresse IP et rien sur vos fichiers.
+        </p>
       </>
     ),
   },

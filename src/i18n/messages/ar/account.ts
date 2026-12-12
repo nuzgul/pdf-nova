@@ -147,6 +147,7 @@ const account: DeepPartial<Messages['account']> = {
       status: 'الحالة',
       price: 'السعر',
       perMonth: '{amount} / شهر',
+      perYear: '{amount} / سنة',
       renewal: 'التجديد القادم',
       ends: 'ينتهي في {date}',
       statuses: {
@@ -160,6 +161,8 @@ const account: DeepPartial<Messages['account']> = {
         paused: 'متوقف مؤقتًا',
       },
       lifetime: 'مدى الحياة — دون تجديد',
+      /** {date} = the day the pass ends. */
+      pass: 'تذكرة Pro لمدة 7 أيام، حتى {date}',
       grant: 'ممنوحة من PDF NOVA',
       none: 'لا يوجد اشتراك',
       upgrade: 'الترقية إلى Pro',
@@ -183,6 +186,8 @@ const account: DeepPartial<Messages['account']> = {
       },
       products: {
         'pro-monthly': 'Pro (شهري)',
+        'pro-annual': 'Pro (سنوي)',
+        'pass-7day': 'تذكرة Pro لمدة 7 أيام',
         lifetime: 'Pro مدى الحياة',
         'enterprise-monthly': 'Enterprise (شهري)',
       },

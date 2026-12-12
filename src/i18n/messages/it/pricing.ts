@@ -26,6 +26,7 @@ const pricing: DeepPartial<Messages['pricing']> = {
       tagline:
         'Strumenti documentali essenziali per la lettura di ogni giorno e per piccole modifiche rapide.',
       highlights: [
+        'Modifica testo e immagini dei PDF: 3 download al giorno',
         'Unisci, dividi, organizza, ruota, ritaglia e comprimi i PDF',
         'Gli strumenti principali funzionano nel tuo browser — i file restano sul tuo dispositivo',
         'PDF in JPG/PNG, immagini in PDF, PDF in testo e PDF in Word',
@@ -43,6 +44,7 @@ const pricing: DeepPartial<Messages['pricing']> = {
         'Strumenti IA con un’assegnazione mensile, conversioni sul server più grandi e nessuna pubblicità.',
       highlights: [
         'Tutto ciò che è incluso in Free',
+        'Download illimitati con Modifica PDF (Gratis: 3 al giorno)',
         'Chat IA, riepiloghi, guide di studio e traduzione di PDF',
         '2 milioni di token IA al mese (circa 1.500 pagine di testo)',
         'Conversioni da Office a PDF fino a 100 MB per file (Free: 50 MB)',
@@ -157,12 +159,12 @@ const pricing: DeepPartial<Messages['pricing']> = {
   },
   live: {
     metaDescription:
-      'Usa strumenti PDF gratuiti, OCR e PDF in Word senza account. Passa a PDF NOVA Pro con un abbonamento mensile o un acquisto unico a vita, con pagamento sicuro tramite Stripe.',
+      'Usa strumenti PDF gratuiti, OCR e PDF in Word senza account. Passa a PDF NOVA Pro al mese, all’anno, con un pass di 7 giorni o con un unico pagamento a vita, pagato in sicurezza con Stripe.',
     heroBadge: 'Strumenti di base gratuiti • Pro disponibile',
     heroIntro:
-      'Usa gratuitamente gli strumenti nel browser, inclusi OCR e PDF in Word. Pro aggiunge strumenti IA con un’assegnazione mensile, a un piccolo prezzo mensile o con un unico pagamento a vita.',
+      'Usa strumenti gratuiti nel browser, tra cui OCR e PDF in Word. Pro aggiunge download illimitati con Modifica PDF e strumenti di IA: al mese, all’anno, per 7 giorni o a vita.',
     proTagline:
-      'Strumenti IA con un’assegnazione mensile, conversioni sul server più grandi e nessuna pubblicità.',
+      'Download illimitati con Modifica PDF, strumenti di IA con un’assegnazione mensile, conversioni server più grandi e nessuna pubblicità.',
     proBadge: 'Disponibile',
     enterpriseTagline:
       'Per un uso intensivo dell’IA; amministrazione del team e SSO non sono ancora disponibili.',
@@ -176,16 +178,28 @@ const pricing: DeepPartial<Messages['pricing']> = {
       once: 'una tantum',
       buy: 'Acquista a vita',
     },
+    annual: {
+      name: 'Pro annuale',
+      body: 'Tutte le funzioni Pro per un anno, fatturate una volta l’anno: circa {perMonth} al mese. Si rinnova ogni anno finché non lo disdici.',
+      per: '/ anno',
+      buy: 'Scegli annuale',
+    },
+    pass: {
+      name: 'Pass 7 giorni',
+      body: 'Tutte le funzioni Pro per 7 giorni, con un solo pagamento. Non si rinnova nulla: ideale per un singolo lavoro.',
+      once: 'una volta',
+      buy: 'Prendi il pass 7 giorni',
+    },
     faqPro: {
       q: 'Cosa aggiunge Pro?',
-      a: 'Pro aggiunge gli strumenti IA — chat, riepiloghi, guide di studio e traduzione — con un’assegnazione IA mensile che si rinnova il 1° di ogni mese (vedi la tabella sopra), conversioni sul server più grandi e nessuna pubblicità. L’OCR nel browser e PDF in Word restano gratuiti.',
+      a: 'Pro aggiunge download illimitati con Modifica PDF (Gratis: 3 al giorno), gli strumenti di IA — chat, riassunti, guide di studio e traduzione — con un’assegnazione mensile di IA che si rinnova il 1° di ogni mese (vedi la tabella sopra), conversioni server più grandi e nessuna pubblicità. L’OCR nel browser e PDF in Word restano gratuiti.',
     },
     faqSubscribe: {
       q: 'Come mi abbono o disdico?',
-      a: 'Scegli Pro (mensile o a vita) o Enterprise in questa pagina e paga su una pagina di pagamento Stripe sicura. I piani mensili si rinnovano ogni mese finché non li disdici; puoi disdire, cambiare carta e scaricare le fatture in Fatturazione, nella pagina del tuo account. Il piano a vita è un unico pagamento senza rinnovi.',
+      a: 'Scegli Pro (mensile, annuale, pass di 7 giorni o a vita) o Enterprise in questa pagina e paga su una pagina di pagamento Stripe sicura. I piani mensili e annuali si rinnovano finché non li disdici; puoi disdire, cambiare carta e scaricare le fatture in Fatturazione nella pagina del tuo account. Il pass di 7 giorni e il piano a vita sono un unico pagamento senza rinnovi.',
     },
     snapshotIntro:
-      'Gli strumenti PDF di tutti i giorni, l’OCR e PDF in Word sono gratuiti. Pro aggiunge strumenti IA con un’assegnazione mensile a un piccolo prezzo mensile o con un unico pagamento a vita.',
+      'Gli strumenti PDF di tutti i giorni, l’OCR e PDF in Word sono gratuiti. Pro aggiunge download illimitati con Modifica PDF e strumenti di IA: al mese, all’anno, per 7 giorni o a vita.',
     snapshotRibbon: 'Piano Pro',
     snapshotCta: 'Ottieni {name}',
   },

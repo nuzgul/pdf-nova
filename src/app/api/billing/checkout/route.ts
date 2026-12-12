@@ -15,7 +15,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**
- * POST /api/billing/checkout  { product: 'pro-monthly' | 'lifetime' | 'enterprise-monthly', locale? }
+ * POST /api/billing/checkout  { product: ProductKey (catalog.ts), locale? }
  * → { url } of a Stripe-hosted Checkout page. The browser names a product only: the Price id comes from the
  * server .env and its amount is checked against the catalogue. Nothing is granted here — the plan changes only
  * when Stripe confirms the payment (webhook / server-side reconcile).
@@ -46,7 +46,8 @@ export const POST = apiRoute('billing', async (request: Request) => {
   )
     throw new ApiError('NOT_CONFIGURED', 'api.billingNotConfigured');
 
-  // No second subscription while one is running (change plans in the Stripe portal), no second Lifetime.
+  // No second subscription while one is running (change plans in the Stripe portal), no second Lifetime, no pass
+  // on top of either (a pass can stack on a running pass).
   const owned = planSources(db, session.user.id);
   if (owned.subscription || (owned.lifetime && product.plan === 'pro'))
     throw new ApiError('BAD_REQUEST', 'api.alreadySubscribed');

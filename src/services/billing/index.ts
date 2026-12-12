@@ -15,6 +15,8 @@ export function billingEnv() {
     webhookSecret: env.STRIPE_WEBHOOK_SECRET?.trim() || undefined,
     prices: {
       STRIPE_PRICE_PRO_MONTHLY: env.STRIPE_PRICE_PRO_MONTHLY?.trim() || undefined,
+      STRIPE_PRICE_PRO_ANNUAL: env.STRIPE_PRICE_PRO_ANNUAL?.trim() || undefined,
+      STRIPE_PRICE_PASS_7DAY: env.STRIPE_PRICE_PASS_7DAY?.trim() || undefined,
       STRIPE_PRICE_LIFETIME: env.STRIPE_PRICE_LIFETIME?.trim() || undefined,
       STRIPE_PRICE_ENTERPRISE_MONTHLY: env.STRIPE_PRICE_ENTERPRISE_MONTHLY?.trim() || undefined,
     },

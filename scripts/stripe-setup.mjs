@@ -6,10 +6,11 @@
  * (or, once the image contains it: docker compose -f compose.shared.yml exec app node scripts/stripe-setup.mjs <site>)
  *
  * Uses STRIPE_SECRET_KEY from the container environment (test or live key). Creates or reuses:
- *   - the three Prices (lookup keys pdfnova-pro-monthly-v1, pdfnova-lifetime-v1, pdfnova-enterprise-monthly-v1),
+ *   - the five Prices (lookup keys pdfnova-pro-monthly-v2, pdfnova-pro-annual-v1, pdfnova-pass-7day-v1,
+ *     pdfnova-lifetime-v2, pdfnova-enterprise-monthly-v1; v1 Pro $2.99 / Lifetime $199 are left as they are),
  *   - the webhook endpoint <site>/api/billing/webhook with the events the app handles,
  *   - the default Customer Portal configuration (cancel at period end, payment method, invoices, plan switch).
- * Prints the three STRIPE_PRICE_* lines (public ids). A NEW webhook signing secret is written to
+ * Prints the STRIPE_PRICE_* lines (public ids). A NEW webhook signing secret is written to
  * /app/data/stripe-webhook-secret (mode 600) and never printed: move it into the server .env with
  *   sudo docker exec pdf-nova-app-1 sh -c 'printf "STRIPE_WEBHOOK_SECRET=%s\n" "$(cat /app/data/stripe-webhook-secret)"' | sudo tee -a .env >/dev/null
  *   sudo docker exec pdf-nova-app-1 rm /app/data/stripe-webhook-secret
@@ -75,16 +76,30 @@ console.log(`Stripe ${live ? 'LIVE' : 'TEST'} mode`);
 const PRODUCTS = [
   {
     env: 'STRIPE_PRICE_PRO_MONTHLY',
-    lookup: 'pdfnova-pro-monthly-v1',
+    lookup: 'pdfnova-pro-monthly-v2',
     name: 'PDF NOVA Pro',
-    amount: 299,
+    amount: 599,
     recurring: { interval: 'month' },
   },
   {
+    env: 'STRIPE_PRICE_PRO_ANNUAL',
+    lookup: 'pdfnova-pro-annual-v1',
+    name: 'PDF NOVA Pro (yearly)',
+    amount: 3900,
+    recurring: { interval: 'year' },
+  },
+  {
+    env: 'STRIPE_PRICE_PASS_7DAY',
+    lookup: 'pdfnova-pass-7day-v1',
+    name: 'PDF NOVA Pro 7-day pass',
+    amount: 399,
+    recurring: null,
+  },
+  {
     env: 'STRIPE_PRICE_LIFETIME',
-    lookup: 'pdfnova-lifetime-v1',
+    lookup: 'pdfnova-lifetime-v2',
     name: 'PDF NOVA Pro Lifetime',
-    amount: 19900,
+    amount: 5900,
     recurring: null,
   },
   {
@@ -176,13 +191,15 @@ const portal = {
       default_allowed_updates: ['price'],
       proration_behavior: 'create_prorations',
       products: await Promise.all(
-        ['STRIPE_PRICE_PRO_MONTHLY', 'STRIPE_PRICE_ENTERPRISE_MONTHLY'].map(async (env) => {
-          const price = await stripe.prices.retrieve(ids[env]);
-          return {
-            product: typeof price.product === 'string' ? price.product : price.product.id,
-            prices: [price.id],
-          };
-        }),
+        ['STRIPE_PRICE_PRO_MONTHLY', 'STRIPE_PRICE_PRO_ANNUAL', 'STRIPE_PRICE_ENTERPRISE_MONTHLY'].map(
+          async (env) => {
+            const price = await stripe.prices.retrieve(ids[env]);
+            return {
+              product: typeof price.product === 'string' ? price.product : price.product.id,
+              prices: [price.id],
+            };
+          },
+        ),
       ),
     },
   },

@@ -326,6 +326,12 @@ const sections: LegalSection[] = [
           verknüpft. Wenn Ihr Browser Global Privacy Control oder Do Not Track sendet, wird nichts
           aufgezeichnet.
         </p>
+        <p>
+          <strong>Kostenlose Downloads beim PDF-Bearbeiten.</strong> Um die 3 kostenlosen Downloads pro Tag
+          beim PDF-Bearbeiten zu zählen, speichert unser Server nur für den aktuellen und den vorherigen Tag
+          die Zahl der Downloads zusammen mit derselben Art von täglichem Zufallscode (oder Ihrem Konto, wenn
+          Sie angemeldet sind). Sie enthält keine IP-Adresse und nichts über Ihre Dateien.
+        </p>
       </>
     ),
   },

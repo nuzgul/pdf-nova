@@ -25,6 +25,7 @@ const adminBilling = {
     option: '{product} ({price})',
     /** Added after the price of a monthly plan. */
     perMonthShort: '/mo',
+    perYearShort: '/yr',
     opening: 'Opening Stripe…',
     failed: 'Checkout failed ({status}).',
     network: 'Network error.',
@@ -143,6 +144,7 @@ const adminBilling = {
     head: ['Product', 'Grants', 'Price', 'Stripe Price id', 'Check'],
     perMonth: '{amount} / month',
     once: '{amount} once',
+    perYear: '{amount} / year',
     notSet: '{env} not set',
     note: 'Prices are versioned in Stripe: to change a price, create a new Price in Stripe, update the Price id in the server .env and the amount in src/services/billing/catalog.ts, then deploy. Existing subscribers keep their price until moved in Stripe. Checkout refuses a Price whose amount does not match the catalogue.',
     check: { ok: 'ok', 'not set': 'not set', mismatch: 'mismatch', 'missing in Stripe': 'missing in Stripe' },

@@ -12,7 +12,7 @@ import { currentLivemode } from './index';
 export interface BillingSummary {
   plan: PlanId;
   /** Where the plan comes from. */
-  source: 'subscription' | 'lifetime' | 'grant' | 'free';
+  source: 'subscription' | 'lifetime' | 'pass' | 'grant' | 'free';
   subscription: {
     product: ProductKey;
     status: string;
@@ -22,6 +22,8 @@ export interface BillingSummary {
     cancelAtPeriodEnd: boolean;
   } | null;
   lifetime: boolean;
+  /** When the running 7-day pass ends (ms), or null. */
+  passUntil: number | null;
   hasBillingAccount: boolean;
   payments: {
     id: string;
@@ -74,7 +76,9 @@ export function billingSummary(db: DatabaseSync, userId: string): BillingSummary
         ? 'subscription'
         : sources.lifetime && sources.plan === 'pro'
           ? 'lifetime'
-          : 'grant';
+          : sources.passUntil && sources.plan === 'pro' && !sources.grant
+            ? 'pass'
+            : 'grant';
   return {
     plan: sources.plan,
     source,
@@ -90,6 +94,7 @@ export function billingSummary(db: DatabaseSync, userId: string): BillingSummary
           }
         : null,
     lifetime: sources.lifetime,
+    passUntil: sources.passUntil,
     hasBillingAccount: Boolean(db.prepare('SELECT 1 FROM billing_customer WHERE user_id = ?').get(userId)),
     payments,
   };

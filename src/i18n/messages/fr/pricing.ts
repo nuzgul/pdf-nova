@@ -24,6 +24,7 @@ const pricing: DeepPartial<Messages['pricing']> = {
       eyebrow: 'Offre communautaire',
       tagline: 'Les outils essentiels pour lire vos documents au quotidien et les retoucher rapidement.',
       highlights: [
+        'Modifier le texte et les images d’un PDF : 3 téléchargements par jour',
         'Fusionnez, divisez, organisez, pivotez, recadrez et compressez vos PDF',
         'Les outils essentiels s’exécutent dans votre navigateur : vos fichiers restent sur votre appareil',
         'PDF en JPG/PNG, images en PDF, PDF en texte et PDF en Word',
@@ -41,6 +42,7 @@ const pricing: DeepPartial<Messages['pricing']> = {
         'Outils d’IA avec une allocation mensuelle, conversions serveur plus grandes et aucune publicité.',
       highlights: [
         'Tout ce qui est inclus dans Gratuit',
+        'Téléchargements Modifier un PDF illimités (Gratuit : 3 par jour)',
         'Chat IA, résumés, guides d’étude et traduction de PDF',
         '2 millions de jetons d’IA par mois (environ 1 500 pages de texte)',
         'Conversions Office en PDF jusqu’à 100 Mo par fichier (Gratuit : 50 Mo)',
@@ -157,12 +159,12 @@ const pricing: DeepPartial<Messages['pricing']> = {
   },
   live: {
     metaDescription:
-      'Utilisez des outils PDF gratuits, l’OCR et PDF en Word sans compte. Passez à PDF NOVA Pro au mois ou avec un achat unique à vie, payé en toute sécurité via Stripe.',
+      'Utilisez des outils PDF gratuits, l’OCR et PDF en Word sans compte. Passez à PDF NOVA Pro au mois, à l’année, avec un pass 7 jours ou en un seul paiement à vie, payé en toute sécurité avec Stripe.',
     heroBadge: 'Outils essentiels gratuits • Pro disponible',
     heroIntro:
-      'Utilisez gratuitement les outils du navigateur, dont l’OCR et PDF en Word. Pro ajoute des outils d’IA avec une allocation mensuelle, pour un petit prix mensuel ou un paiement unique à vie.',
+      'Utilisez des outils gratuits dans le navigateur, dont l’OCR et PDF en Word. Pro ajoute les téléchargements Modifier un PDF illimités et les outils d’IA : au mois, à l’année, pour 7 jours ou à vie.',
     proTagline:
-      'Outils d’IA avec une allocation mensuelle, conversions serveur plus grandes et aucune publicité.',
+      'Téléchargements Modifier un PDF illimités, outils d’IA avec une allocation mensuelle, conversions serveur plus grandes et aucune publicité.',
     proBadge: 'Disponible',
     enterpriseTagline:
       'Pour un usage intensif de l’IA ; l’administration d’équipe et le SSO ne sont pas encore disponibles.',
@@ -175,16 +177,28 @@ const pricing: DeepPartial<Messages['pricing']> = {
       once: 'une fois',
       buy: 'Acheter l’accès à vie',
     },
+    annual: {
+      name: 'Pro annuel',
+      body: 'Toutes les fonctionnalités Pro pendant un an, facturées une fois par an : environ {perMonth} par mois. Se renouvelle chaque année jusqu’à la résiliation.',
+      per: '/ an',
+      buy: 'Choisir l’annuel',
+    },
+    pass: {
+      name: 'Pass 7 jours',
+      body: 'Toutes les fonctionnalités Pro pendant 7 jours, en un seul paiement. Rien ne se renouvelle : idéal pour un travail ponctuel.',
+      once: 'une fois',
+      buy: 'Prendre le pass 7 jours',
+    },
     faqPro: {
       q: 'Qu’apporte Pro ?',
-      a: 'Pro ajoute les outils d’IA — chat, résumés, guides d’étude et traduction — avec une allocation d’IA mensuelle renouvelée le 1er de chaque mois (voir le tableau ci-dessus), des conversions serveur plus grandes et aucune publicité. L’OCR dans le navigateur et PDF en Word restent gratuits.',
+      a: 'Pro ajoute les téléchargements Modifier un PDF illimités (Gratuit : 3 par jour), les outils d’IA — discussion, résumés, fiches de révision et traduction — avec une allocation d’IA mensuelle renouvelée le 1er de chaque mois (voir le tableau ci-dessus), des conversions serveur plus grandes et aucune publicité. L’OCR dans le navigateur et PDF en Word restent gratuits.',
     },
     faqSubscribe: {
       q: 'Comment m’abonner ou résilier ?',
-      a: 'Choisissez Pro (mensuel ou à vie) ou Entreprise sur cette page et payez sur une page de paiement Stripe sécurisée. Les formules mensuelles se renouvellent chaque mois jusqu’à leur résiliation ; vous pouvez résilier, changer de carte et télécharger vos factures dans la rubrique Facturation de votre compte. L’accès à vie est un paiement unique, sans renouvellement.',
+      a: 'Choisissez Pro (au mois, à l’année, pass 7 jours ou à vie) ou Enterprise sur cette page et payez sur une page de paiement Stripe sécurisée. Les offres mensuelles et annuelles se renouvellent jusqu’à leur résiliation ; vous pouvez résilier, changer de carte et télécharger vos factures dans Facturation sur la page de votre compte. Le pass 7 jours et l’accès à vie sont un seul paiement, sans renouvellement.',
     },
     snapshotIntro:
-      'Les outils PDF du quotidien, l’OCR et PDF en Word sont gratuits. Pro ajoute des outils d’IA avec une allocation mensuelle pour un petit prix mensuel ou un paiement unique à vie.',
+      'Les outils PDF du quotidien, l’OCR et PDF en Word sont gratuits. Pro ajoute les téléchargements Modifier un PDF illimités et les outils d’IA : au mois, à l’année, pour 7 jours ou à vie.',
     snapshotRibbon: 'Formule Pro',
     snapshotCta: 'Obtenir {name}',
   },

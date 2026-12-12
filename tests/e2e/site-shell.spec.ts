@@ -217,7 +217,7 @@ test('home: a second, mirrored flagship card for Scan to PDF, and the plans with
 
   const pricing = page.locator('#pricing');
   await expect(pricing.getByRole('heading', { level: 3 })).toHaveCount(2);
-  await expect(pricing.locator('.pr-card-pro .pr-price')).toContainText('$2.99');
+  await expect(pricing.locator('.pr-card-pro .pr-price')).toContainText('$5.99');
   await expect(pricing.locator('.pr-card:not(.pr-card-pro) .pr-price')).toContainText('$0');
   await expect(pricing.getByRole('link', { name: 'Use Free Tools Now' })).toHaveAttribute('href', '/tools');
   await expect(pricing.getByRole('link', { name: /Get Started with PDF NOVA/ })).toHaveAttribute(

@@ -295,6 +295,12 @@ const sections: LegalSection[] = [
           midnight); for signed-in users the statistic is linked to the account and its plan. If your browser
           sends Global Privacy Control or Do Not Track, nothing is recorded.
         </p>
+        <p>
+          <strong>Free Edit PDF downloads.</strong> To count the free plan&rsquo;s 3 Edit PDF downloads a day,
+          our server keeps, for the current and the previous day only, the number of downloads next to the
+          same kind of daily random code (or your account, if you are signed in). It contains no IP address
+          and nothing about your files.
+        </p>
       </>
     ),
   },

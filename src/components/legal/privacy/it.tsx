@@ -320,6 +320,12 @@ const sections: LegalSection[] = [
           statistica è collegata all’account e al suo piano. Se il tuo browser invia Global Privacy Control o
           Do Not Track, non viene registrato nulla.
         </p>
+        <p>
+          <strong>Download gratuiti di Modifica PDF.</strong> Per contare i 3 download gratuiti al giorno di
+          Modifica PDF, il nostro server conserva, solo per il giorno corrente e quello precedente, il numero
+          di download insieme allo stesso tipo di codice casuale giornaliero (o al tuo account, se hai
+          effettuato l’accesso). Non contiene alcun indirizzo IP né nulla sui tuoi file.
+        </p>
       </>
     ),
   },

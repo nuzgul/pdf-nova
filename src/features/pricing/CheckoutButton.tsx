@@ -1,5 +1,6 @@
 'use client';
 
+import type { ProductKey } from '@/services/billing/catalog';
 import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useI18n, useLocalePath } from '@/i18n/client';
@@ -16,7 +17,7 @@ export function CheckoutButton({
   className,
   children,
 }: {
-  product: 'pro-monthly' | 'lifetime' | 'enterprise-monthly';
+  product: ProductKey;
   busyLabel: string;
   errors: BillingErrorTexts;
   className: string;

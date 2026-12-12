@@ -150,6 +150,7 @@ const account: DeepPartial<Messages['account']> = {
       status: 'Status',
       price: 'Preis',
       perMonth: '{amount} / Monat',
+      perYear: '{amount} / Jahr',
       renewal: 'Nächste Verlängerung',
       ends: 'Endet am {date}',
       statuses: {
@@ -163,6 +164,8 @@ const account: DeepPartial<Messages['account']> = {
         paused: 'Pausiert',
       },
       lifetime: 'Lifetime – keine Verlängerungen',
+      /** {date} = the day the pass ends. */
+      pass: 'Pro-7-Tage-Pass, bis {date}',
       grant: 'Von PDF NOVA gewährt',
       none: 'Kein Abonnement',
       upgrade: 'Auf Pro upgraden',
@@ -187,6 +190,8 @@ const account: DeepPartial<Messages['account']> = {
       },
       products: {
         'pro-monthly': 'Pro (monatlich)',
+        'pro-annual': 'Pro (jährlich)',
+        'pass-7day': 'Pro-7-Tage-Pass',
         lifetime: 'Pro Lifetime',
         'enterprise-monthly': 'Enterprise (monatlich)',
       },

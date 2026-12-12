@@ -25,6 +25,7 @@ const pricing: DeepPartial<Messages['pricing']> = {
       eyebrow: 'Community-Stufe',
       tagline: 'Grundlegende Dokumentwerkzeuge für das tägliche Lesen und schnelle, leichte Änderungen.',
       highlights: [
+        'PDF-Text und Bilder bearbeiten: 3 Downloads pro Tag',
         'PDFs zusammenfügen, teilen, organisieren, drehen, zuschneiden und komprimieren',
         'Kernwerkzeuge laufen in Ihrem Browser – Dateien bleiben auf Ihrem Gerät',
         'PDF in JPG/PNG, Bilder in PDF, PDF in Text und PDF in Word',
@@ -41,6 +42,7 @@ const pricing: DeepPartial<Messages['pricing']> = {
       tagline: 'KI-Werkzeuge mit monatlichem Kontingent, größere Server-Konvertierungen und keine Werbung.',
       highlights: [
         'Alles aus Kostenlos',
+        'Unbegrenzte Downloads beim PDF-Bearbeiten (Kostenlos: 3 pro Tag)',
         'KI-Chat, Zusammenfassungen, Lernhilfen und PDF-Übersetzung',
         '2 Millionen KI-Tokens pro Monat (etwa 1.500 Seiten Text)',
         'Office-in-PDF-Konvertierungen bis 100 MB pro Datei (Kostenlos: 50 MB)',
@@ -153,11 +155,12 @@ const pricing: DeepPartial<Messages['pricing']> = {
   },
   live: {
     metaDescription:
-      'Nutzen Sie kostenlose PDF-Werkzeuge, OCR und PDF in Word ohne Konto. Wechseln Sie zu PDF NOVA Pro – monatlich oder mit einem einmaligen Lifetime-Kauf, sicher bezahlt über Stripe.',
+      'Nutzen Sie kostenlose PDF-Werkzeuge, OCR und PDF in Word ohne Konto. Wechseln Sie zu PDF NOVA Pro – monatlich, jährlich, mit einem 7-Tage-Pass oder einer einmaligen Lifetime-Zahlung, sicher bezahlt über Stripe.',
     heroBadge: 'Kostenlose Kernwerkzeuge • Pro verfügbar',
     heroIntro:
-      'Nutzen Sie kostenlose Browser-Werkzeuge, darunter OCR und PDF in Word. Pro ergänzt KI-Werkzeuge mit einem monatlichen Kontingent – für einen kleinen Monatspreis oder eine einmalige Lifetime-Zahlung.',
-    proTagline: 'KI-Werkzeuge mit monatlichem Kontingent, größere Server-Konvertierungen und keine Werbung.',
+      'Nutzen Sie kostenlose Browser-Werkzeuge, darunter OCR und PDF in Word. Pro bietet unbegrenzte Downloads beim PDF-Bearbeiten und KI-Werkzeuge: monatlich, jährlich, für 7 Tage oder für immer.',
+    proTagline:
+      'Unbegrenzte Downloads beim PDF-Bearbeiten, KI-Werkzeuge mit monatlichem Kontingent, größere Server-Konvertierungen und keine Werbung.',
     proBadge: 'Verfügbar',
     enterpriseTagline: 'Für intensive KI-Nutzung; Teamverwaltung und SSO sind noch nicht verfügbar.',
     busy: 'Sicherer Bezahlvorgang wird geöffnet …',
@@ -169,16 +172,28 @@ const pricing: DeepPartial<Messages['pricing']> = {
       once: 'einmalig',
       buy: 'Lifetime kaufen',
     },
+    annual: {
+      name: 'Pro jährlich',
+      body: 'Alle Pro-Funktionen für ein Jahr, einmal jährlich abgerechnet: etwa {perMonth} pro Monat. Verlängert sich jedes Jahr, bis Sie kündigen.',
+      per: '/ Jahr',
+      buy: 'Jährlich wählen',
+    },
+    pass: {
+      name: '7-Tage-Pass',
+      body: 'Alle Pro-Funktionen für 7 Tage, mit einer Zahlung. Nichts verlängert sich: ideal für einen einzelnen Auftrag.',
+      once: 'einmalig',
+      buy: '7-Tage-Pass kaufen',
+    },
     faqPro: {
       q: 'Was bietet Pro zusätzlich?',
-      a: 'Pro ergänzt die KI-Werkzeuge – Chat, Zusammenfassungen, Lernhilfen und Übersetzung – mit einem monatlichen KI-Kontingent, das sich am 1. jedes Monats erneuert (siehe Tabelle oben), größere Server-Konvertierungen und keine Werbung. OCR im Browser und PDF in Word bleiben kostenlos.',
+      a: 'Pro bietet unbegrenzte Downloads beim PDF-Bearbeiten (Kostenlos: 3 pro Tag), die KI-Werkzeuge – Chat, Zusammenfassungen, Lernhilfen und Übersetzung – mit einem monatlichen KI-Kontingent, das sich am 1. jedes Monats erneuert (siehe Tabelle oben), größere Server-Konvertierungen und keine Werbung. OCR im Browser und PDF in Word bleiben kostenlos.',
     },
     faqSubscribe: {
       q: 'Wie schließe ich ein Abonnement ab oder kündige es?',
-      a: 'Wählen Sie auf dieser Seite Pro (monatlich oder Lifetime) oder Enterprise und bezahlen Sie auf einer sicheren Stripe-Bezahlseite. Monatstarife verlängern sich jeden Monat, bis Sie kündigen; kündigen, die Karte ändern und Rechnungen herunterladen können Sie unter „Abrechnung“ auf Ihrer Kontoseite. Lifetime ist eine einmalige Zahlung ohne Verlängerung.',
+      a: 'Wählen Sie auf dieser Seite Pro (monatlich, jährlich, 7-Tage-Pass oder Lifetime) oder Enterprise und bezahlen Sie auf einer sicheren Stripe-Bezahlseite. Monats- und Jahrestarife verlängern sich, bis Sie kündigen; kündigen, die Karte ändern und Rechnungen herunterladen können Sie unter „Abrechnung“ auf Ihrer Kontoseite. Der 7-Tage-Pass und Lifetime sind eine einmalige Zahlung ohne Verlängerung.',
     },
     snapshotIntro:
-      'Alltägliche PDF-Werkzeuge, OCR und PDF in Word sind kostenlos. Pro ergänzt KI-Werkzeuge mit einem monatlichen Kontingent für einen kleinen Monatspreis oder eine einmalige Lifetime-Zahlung.',
+      'Alltägliche PDF-Werkzeuge, OCR und PDF in Word sind kostenlos. Pro bietet unbegrenzte Downloads beim PDF-Bearbeiten und KI-Werkzeuge: monatlich, jährlich, für 7 Tage oder für immer.',
     snapshotRibbon: 'Pro-Tarif',
     snapshotCta: '{name} holen',
   },

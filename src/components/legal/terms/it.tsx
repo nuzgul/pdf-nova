@@ -147,6 +147,15 @@ const sections: LegalSection[] = [
             Se cambiamo il prezzo di un piano mensile, te lo comunichiamo via email almeno 30 giorni prima che
             il nuovo prezzo si applichi, e puoi disdire prima.
           </li>
+          <li>
+            I <strong>piani annuali</strong> (Pro) funzionano come quelli mensili, ma si rinnovano e vengono
+            addebitati una volta l’anno; il tuo piano resta attivo fino alla fine dell’anno già pagato.
+          </li>
+          <li>
+            Il <strong>pass di 7 giorni</strong> è un pagamento unico che sblocca Pro su pdf-nova.com per il
+            tuo account per 7 giorni dal pagamento. Non si rinnova. Un pass acquistato mentre un altro è
+            attivo inizia quando finisce il primo.
+          </li>
         </ul>
         <p>
           <strong>Diritto di recesso (consumatori dell’UE e del Regno Unito).</strong> Normalmente hai 14
@@ -161,6 +170,14 @@ const sections: LegalSection[] = [
           <li>
             per <strong>Lifetime</strong>, accetti espressamente che l’accesso inizi subito e riconosci di
             perdere il diritto di recesso non appena inizia.
+          </li>
+          <li>
+            per un <strong>piano annuale</strong>, puoi recedere entro 14 giorni dal primo pagamento
+            scrivendoci; ti rimborsiamo entro 14 giorni, detratta la parte dell’anno già utilizzata;
+          </li>
+          <li>
+            per il <strong>pass di 7 giorni</strong>, accetti espressamente che l’accesso inizi subito e
+            riconosci di perdere il diritto di recesso non appena inizia.
           </li>
         </ul>
         <p>

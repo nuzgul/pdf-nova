@@ -158,6 +158,16 @@ const sections: LegalSection[] = [
             Wenn wir den Preis eines Monatsplans ändern, informieren wir Sie mindestens 30 Tage vor Geltung
             des neuen Preises per E-Mail, und Sie können vorher kündigen.
           </li>
+          <li>
+            <strong>Jahrestarife</strong> (Pro) funktionieren wie Monatstarife, verlängern sich aber einmal
+            jährlich und werden einmal jährlich berechnet; Ihr Tarif bleibt bis zum Ende des bereits bezahlten
+            Jahres aktiv.
+          </li>
+          <li>
+            Der <strong>7-Tage-Pass</strong> ist eine einmalige Zahlung, die Pro auf pdf-nova.com für Ihr
+            Konto für 7 Tage ab der Zahlung freischaltet. Er verlängert sich nicht. Ein Pass, der gekauft
+            wird, während ein anderer läuft, beginnt, wenn der erste endet.
+          </li>
         </ul>
         <p>
           <strong>Widerrufsrecht (Verbraucher in der EU und im Vereinigten Königreich).</strong> Normalerweise
@@ -173,6 +183,15 @@ const sections: LegalSection[] = [
           <li>
             bei <strong>Lifetime</strong> stimmen Sie ausdrücklich zu, dass der Zugang sofort beginnt, und
             bestätigen, dass Sie Ihr Widerrufsrecht mit Beginn des Zugangs verlieren.
+          </li>
+          <li>
+            bei einem <strong>Jahrestarif</strong> können Sie innerhalb von 14 Tagen nach Ihrer ersten Zahlung
+            durch eine Nachricht an uns widerrufen; wir erstatten Ihnen den Betrag innerhalb von 14 Tagen
+            abzüglich des bereits genutzten Teils des Jahres;
+          </li>
+          <li>
+            beim <strong>7-Tage-Pass</strong> stimmen Sie ausdrücklich zu, dass der Zugang sofort beginnt, und
+            nehmen zur Kenntnis, dass Sie Ihr Widerrufsrecht mit Beginn des Zugangs verlieren.
           </li>
         </ul>
         <p>

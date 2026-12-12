@@ -629,6 +629,22 @@ const editor = {
     typeFirst: 'Type your name first.',
     chooseFirst: 'Choose an image first.',
   },
+  /** Free plan: a few Edit PDF downloads a day (plans.ts dailyEditExports). */
+  freeLimit: {
+    /** {left}, {limit} = numbers. */
+    left: '{left} of {limit} free downloads left today.',
+    unlimited: 'Unlimited with Pro',
+    title: 'You have used today’s {limit} free downloads',
+    body: 'Your edits are saved in this browser, so nothing is lost. Get a 7-day pass or Pro to download them now, or come back tomorrow: free downloads start again at midnight UTC.',
+    pass: '7-day pass',
+    /** {price} = a formatted price. */
+    once: '{price} once',
+    pro: 'Pro',
+    perMonth: '{price} / month',
+    after: 'Plans open in a new tab. After paying, come back here and press Download again.',
+    later: 'Not now',
+    close: 'Close',
+  },
 };
 
 export default editor;

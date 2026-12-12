@@ -5,7 +5,7 @@ import { resolveAuthSettings } from '@/services/auth/config';
 import { openAuthDatabase } from '@/services/auth/database';
 import { createMigratedAuth } from '@/services/auth/instance';
 import { checkoutConsent, PRODUCTS, priceMatches, productForPrice } from './catalog';
-import { planSources, setGrant } from './entitlements';
+import { expirePasses, PASS_MS, planSources, setGrant } from './entitlements';
 import { lastReconcile, reconcileBilling, resyncUser } from './reconcile';
 import { billingSummary } from './summary';
 import {
@@ -23,6 +23,8 @@ import {
 const PRICES = {
   STRIPE_PRICE_PRO_MONTHLY: 'price_pro',
   STRIPE_PRICE_LIFETIME: 'price_life',
+  STRIPE_PRICE_PRO_ANNUAL: 'price_year',
+  STRIPE_PRICE_PASS_7DAY: 'price_pass',
   STRIPE_PRICE_ENTERPRISE_MONTHLY: 'price_ent',
 };
 
@@ -130,13 +132,24 @@ describe('catalogue', () => {
   it('maps prices and checks the Stripe Price against the catalogue', () => {
     expect(productForPrice('price_life', PRICES)?.key).toBe('lifetime');
     expect(productForPrice('price_other', PRICES)).toBeNull();
-    const monthly = { unit_amount: 299, currency: 'usd', recurring: { interval: 'month' }, active: true };
+    expect(productForPrice('price_pass', PRICES)?.key).toBe('pass-7day');
+    expect(productForPrice('price_year', PRICES)?.key).toBe('pro-annual');
+    const monthly = { unit_amount: 599, currency: 'usd', recurring: { interval: 'month' }, active: true };
+    expect(
+      priceMatches(PRODUCTS['pro-annual'], {
+        ...monthly,
+        unit_amount: 3900,
+        recurring: { interval: 'year' },
+      }),
+    ).toBe(true);
+    expect(priceMatches(PRODUCTS['pro-annual'], { ...monthly, unit_amount: 3900 })).toBe(false);
+    expect(priceMatches(PRODUCTS['pass-7day'], { ...monthly, unit_amount: 399, recurring: null })).toBe(true);
     expect(priceMatches(PRODUCTS['pro-monthly'], monthly)).toBe(true);
     expect(priceMatches(PRODUCTS['pro-monthly'], { ...monthly, unit_amount: 1 })).toBe(false);
     expect(priceMatches(PRODUCTS['pro-monthly'], { ...monthly, recurring: null })).toBe(false);
-    expect(priceMatches(PRODUCTS.lifetime, { ...monthly, unit_amount: 19900, recurring: null })).toBe(true);
+    expect(priceMatches(PRODUCTS.lifetime, { ...monthly, unit_amount: 5900, recurring: null })).toBe(true);
     expect(
-      priceMatches(PRODUCTS.lifetime, { ...monthly, unit_amount: 19900, recurring: null, active: false }),
+      priceMatches(PRODUCTS.lifetime, { ...monthly, unit_amount: 5900, recurring: null, active: false }),
     ).toBe(false);
   });
 
@@ -323,6 +336,71 @@ describe('lifetime', () => {
     setGrant(db, user, 'pro', 'admin', 'goodwill');
     expect(plan(user)).toBe('pro');
     expect(planSources(db, user)).toMatchObject({ lifetime: false, grant: 'pro' });
+  });
+});
+
+describe('7-day pass', () => {
+  it('grants Pro for 7 days from the payment, stacks a second pass, ends on time or on full refund', async () => {
+    const { db, deps, state, add, plan } = await setup();
+    const user = await add('pass@x.test');
+    const now = Date.now();
+    const paid = (id: string, at: number) => {
+      const p = pi(id, 'succeeded', { amount: 399, amount_received: 399, created: Math.floor(at / 1000) });
+      state.paymentIntents.set(id, p);
+      state.sessions.set(`cs_${id}`, {
+        id: `cs_${id}`,
+        mode: 'payment',
+        client_reference_id: user,
+        customer: 'cus_1',
+        payment_intent: id,
+        payment_status: 'paid',
+        status: 'complete',
+        metadata: { product: 'pass-7day' },
+      });
+      return handleEvent(deps, event('checkout.session.completed', { id: `cs_${id}` }));
+    };
+    await paid('pi_p1', now);
+    expect(plan(user)).toBe('pro');
+    expect(billingSummary(db, user).source).toBe('pass');
+    const until = planSources(db, user).passUntil!;
+    expect(Math.abs(until - (Math.floor(now / 1000) * 1000 + PASS_MS))).toBeLessThan(1000);
+
+    // A second pass bought on day 2 starts when the first ends: 14 days in all.
+    await paid('pi_p2', now + 86_400_000);
+    expect(planSources(db, user).passUntil! - until).toBe(PASS_MS);
+    expect(planSources(db, user, now + PASS_MS + 86_400_000).plan).toBe('pro');
+    expect(planSources(db, user, now + 2 * PASS_MS + 1000).plan).toBe('free');
+
+    // The hourly expiry recomputes the stored plan once the passes run out.
+    expect(expirePasses(db, now + PASS_MS)).toBe(0);
+    expect(expirePasses(db, now + 2 * PASS_MS + 1000)).toBe(1);
+    expect(plan(user)).toBe('free');
+  });
+
+  it('a fully refunded pass ends at once', async () => {
+    const { deps, state, add, plan } = await setup();
+    const user = await add('refund@x.test');
+    const p = pi('pi_r', 'succeeded', {
+      amount: 399,
+      amount_received: 399,
+      created: Math.floor(Date.now() / 1000),
+    });
+    state.paymentIntents.set('pi_r', p);
+    state.sessions.set('cs_r', {
+      id: 'cs_r',
+      mode: 'payment',
+      client_reference_id: user,
+      customer: 'cus_1',
+      payment_intent: 'pi_r',
+      payment_status: 'paid',
+      status: 'complete',
+      metadata: { product: 'pass-7day' },
+    });
+    await handleEvent(deps, event('checkout.session.completed', { id: 'cs_r' }));
+    expect(plan(user)).toBe('pro');
+    (p.latest_charge as { amount_refunded: number }).amount_refunded = 399;
+    await handleEvent(deps, event('charge.refunded', { id: 'ch_pi_r', payment_intent: 'pi_r' }));
+    expect(plan(user)).toBe('free');
   });
 });
 

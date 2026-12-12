@@ -109,6 +109,7 @@ const account = {
       price: 'Price',
       /** {amount} = a price such as "$2.99". */
       perMonth: '{amount} / month',
+      perYear: '{amount} / year',
       renewal: 'Next renewal',
       /** {date} = a date. */
       ends: 'Ends on {date}',
@@ -124,6 +125,8 @@ const account = {
         paused: 'Paused',
       },
       lifetime: 'Lifetime — no renewals',
+      /** {date} = the day the pass ends. */
+      pass: 'Pro 7-day pass, until {date}',
       grant: 'Granted by PDF NOVA',
       none: 'No subscription',
       upgrade: 'Upgrade to Pro',
@@ -149,6 +152,8 @@ const account = {
       },
       products: {
         'pro-monthly': 'Pro (monthly)',
+        'pro-annual': 'Pro (yearly)',
+        'pass-7day': 'Pro 7-day pass',
         lifetime: 'Pro Lifetime',
         'enterprise-monthly': 'Enterprise (monthly)',
       },

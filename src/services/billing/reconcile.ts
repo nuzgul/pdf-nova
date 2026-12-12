@@ -1,6 +1,6 @@
 import 'server-only';
 import type { DatabaseSync } from 'node:sqlite';
-import { recomputePlan } from './entitlements';
+import { expirePasses, recomputePlan } from './entitlements';
 import { currentLivemode } from './index';
 import { type BillingDeps, syncCheckoutSession, syncSubscription } from './sync';
 
@@ -153,6 +153,11 @@ export function scheduleBillingReconcile(db: DatabaseSync, deps: () => BillingDe
   if (globalState.__pdfNovaReconcileTimer) return;
   const tick = () => {
     const now = Date.now();
+    try {
+      expirePasses(db, now);
+    } catch (error) {
+      console.error(`[billing] pass expiry failed: ${errorName(error)}`);
+    }
     const d = new Date(now);
     if (d.getUTCHours() < RUN_HOUR_UTC) return;
     const dayStart = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());

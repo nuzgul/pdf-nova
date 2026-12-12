@@ -98,7 +98,8 @@ describe('deployment sitemap and metadata', () => {
     expect(await sitemap()).toEqual([]);
     expect(robots()).not.toHaveProperty('sitemap');
     // Keep pages crawlable so crawlers can read noindex rather than hiding it in robots.txt.
-    expect(robots().rules).toEqual([{ userAgent: '*', allow: '/', disallow: ['/api/'] }]);
+    // Every crawler may read the site (the second group only opts AI-training bots out, robots.ts).
+    expect((robots().rules as unknown[])[0]).toEqual({ userAgent: '*', allow: '/', disallow: ['/api/'] });
     expect(buildMetadata({ title: 'Home', description: 'PDF tools.', path: '/' }).robots).toEqual({
       index: false,
       follow: true,

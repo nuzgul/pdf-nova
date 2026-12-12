@@ -26,7 +26,9 @@ export function billingMail(text: MailText, notice: BillingNotice, to: string): 
       ? 'PDF NOVA Enterprise'
       : key === 'lifetime'
         ? 'PDF NOVA Pro Lifetime'
-        : 'PDF NOVA Pro';
+        : key === 'pass-7day'
+          ? 'PDF NOVA Pro 7-day pass'
+          : 'PDF NOVA Pro';
   const amount = (cents: number, currency: string) =>
     formatNumber(locale, cents / 100, { style: 'currency', currency: currency.toUpperCase() });
   const mail = (subject: string, heading: string, body: string, action: string, url: string): Mail => ({

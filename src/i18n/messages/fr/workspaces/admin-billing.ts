@@ -38,6 +38,7 @@ const adminBilling: DeepPartial<WorkspaceMessages['admin-billing']> = {
     option: '{product} ({price})',
     // /mo
     perMonthShort: '/mois',
+    perYearShort: '/an',
     // Opening Stripe…
     opening: 'Ouverture de Stripe…',
     // Checkout failed ({status}).
@@ -285,6 +286,7 @@ const adminBilling: DeepPartial<WorkspaceMessages['admin-billing']> = {
     perMonth: '{amount} / mois',
     // {amount} once
     once: '{amount} une fois',
+    perYear: '{amount} / an',
     // {env} not set
     notSet: '{env} non défini',
     // Prices are versioned in Stripe: to change a price, create a new Price in Stripe, update the Price id in the server .env and the amount in src/services/billing/catalog.ts, then deploy. Existing subscribers keep their price until moved in Stripe. Checkout refuses a Price whose amount does not match the catalogue.

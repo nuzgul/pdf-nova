@@ -32,6 +32,7 @@ import {
   ic_fit_width,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import Link from '@/i18n/Link';
 import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
 import { VirtualPages } from './VirtualPages';
@@ -89,6 +90,9 @@ import { Inspector } from './Inspector';
 import { PageStage, translate, type Tool } from './PageStage';
 import { flattenScans, ocrLanguages, scanArea, scanPictureAt, scanText } from './scan-text';
 import { SignatureDialog, type SignatureImage } from './SignatureDialog';
+import { FreeLimitDialog } from './FreeLimitDialog';
+import { claimEditDownload, useEditQuota } from './free-quota';
+import { reportLimit } from '@/features/analytics/beacon';
 import {
   documentPalette,
   loadDocumentFonts,
@@ -209,6 +213,19 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const errors = useWorkspaceMessages('errors', enErrors);
   const { mode, start } = SLUG_MODE[slug] ?? SLUG_MODE['pdf-editor'];
   const toolIds = MODE_TOOLS[mode];
+  // Free plan: a few downloads of new edits a day in Edit mode (plans.ts dailyEditExports); signing and annotating
+  // stay unlimited. limitHit = the limit shown in the upgrade dialog, null when it is closed.
+  const [quota, setQuota] = useEditQuota(mode === 'edit');
+  const [limitHit, setLimitHit] = useState<number | null>(null);
+  async function mayDownload(): Promise<boolean> {
+    if (mode !== 'edit') return true;
+    const claim = await claimEditDownload();
+    setQuota({ used: claim.used, limit: claim.limit });
+    if (claim.allowed) return true;
+    reportLimit(slug, { code: 'UPGRADE_REQUIRED' });
+    setLimitHit(claim.limit);
+    return false;
+  }
   // A picture (a photo of a page, a scan saved as JPG or PNG) opens as a one-page PDF and is edited like one.
   const { files, add, clear, rejected, preparing, dismissRejected } = useWorkFiles({
     slug,
@@ -1139,6 +1156,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     let keptNote: string | null = null;
     let overflowNote: string | null = null;
     let pictureNote: string | null = null;
+    let blocked = false;
     const result = await task.run(async (step, signal) => {
       const final = current.filter((o) => !(o.type === 'text' && !o.text.trim()));
       if (!final.length && !savedObjects.length && (destination === 'save' || destination === 'download'))
@@ -1212,7 +1230,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         blob: pdfBlob(out),
         detail: plural(locale, t.export.pages, pageCount),
       };
-      if ((destination === 'download' || destination === 'continue') && !signal.aborted)
+      // The edit is saved either way (committed below); a refused free download only skips the file.
+      if (destination === 'download' && !signal.aborted && !(await mayDownload())) blocked = true;
+      else if ((destination === 'download' || destination === 'continue') && !signal.aborted)
         downloadBlob(f.blob, f.name);
       if (kept.length)
         keptNote = plural(locale, t.export.kept, kept.length, { reason: keptReason(kept[0].reason, t.kept) });
@@ -1245,7 +1265,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       await commitActiveDocument(new File([output.blob], output.name, { type: 'application/pdf' }), slug);
       setSavedObjects(result.snapshot);
       setOfferAgain(false);
-      if (destination === 'download' || destination === 'continue')
+      if ((destination === 'download' && !blocked) || destination === 'continue')
         setDownloaded(getActiveDocument()!.revision);
     }
     if (destination === 'redact' && result) {
@@ -1274,6 +1294,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       setOfferAgain(true);
       return;
     }
+    // A new edit uses one free download; downloading the same edit again does not.
+    if (downloaded !== saved.revision && !(await mayDownload())) return;
     downloadBlob(saved.committedDocument, saved.committedDocument.name);
     setDownloaded(saved.revision);
     setOfferAgain(false);
@@ -1438,6 +1460,17 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             <SvgIcon d={ic_download} size={18} />
             {t.toolbar.download}
           </button>
+          {quota?.limit != null && (
+            <span className="w-full text-label-sm text-on-surface-variant sm:w-auto">
+              {fmt(t.freeLimit.left, {
+                left: String(Math.max(0, quota.limit - quota.used)),
+                limit: String(quota.limit),
+              })}{' '}
+              <Link href="/pricing" target="_blank" className="text-primary underline underline-offset-2">
+                {t.freeLimit.unlimited}
+              </Link>
+            </span>
+          )}
         </div>
       </div>
 
@@ -1797,6 +1830,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         onClose={() => setSigOpen(false)}
         onPick={(sig: SignatureImage) => placeImage(sig, 'signature')}
       />
+      <FreeLimitDialog limit={limitHit} onClose={() => setLimitHit(null)} />
     </div>
   );
 }

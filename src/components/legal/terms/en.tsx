@@ -142,6 +142,15 @@ const sections: LegalSection[] = [
             If we change the price of a monthly plan, we tell you by email at least 30 days before the new
             price applies, and you can cancel before then.
           </li>
+          <li>
+            <strong>Yearly plans</strong> (Pro) work like monthly plans but renew and are charged once a year;
+            your plan stays active until the end of the year already paid.
+          </li>
+          <li>
+            The <strong>7-day pass</strong> is a one-time payment that unlocks Pro on pdf-nova.com for your
+            account for 7 days from the payment. It does not renew. A pass bought while another runs starts
+            when the first one ends.
+          </li>
         </ul>
         <p>
           <strong>Right of withdrawal (EU and UK consumers).</strong> You normally have 14 days to withdraw
@@ -156,6 +165,14 @@ const sections: LegalSection[] = [
           <li>
             for <strong>Lifetime</strong>, you expressly agree that access starts immediately and acknowledge
             that you lose your right of withdrawal once it starts.
+          </li>
+          <li>
+            for a <strong>yearly plan</strong>, you can withdraw within 14 days of your first payment by
+            writing to us; we refund you within 14 days, minus the part of the year you have already used;
+          </li>
+          <li>
+            for the <strong>7-day pass</strong>, you expressly agree that access starts immediately and
+            acknowledge that you lose your right of withdrawal once it starts.
           </li>
         </ul>
         <p>

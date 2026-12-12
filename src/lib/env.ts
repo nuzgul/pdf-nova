@@ -31,6 +31,8 @@ export interface ServerEnv {
   ANONYMOUS_PLAN?: string;
   // Requests per client IP per minute (0 = no limit); see src/services/api/rate-limit.ts.
   RATE_LIMIT_CONVERT_PER_MINUTE?: string;
+  /** "off" turns the free plan's daily allowances off (end-to-end tests run many exports from one address). */
+  FREE_DAILY_LIMITS?: string;
   RATE_LIMIT_AI_PER_MINUTE?: string;
   /** Requests per client IP per minute to /api/auth (sign-in, sign-up, …); see docs/ACCOUNTS.md. */
   RATE_LIMIT_AUTH_PER_MINUTE?: string;
@@ -85,6 +87,9 @@ export interface ServerEnv {
   /** Stripe Price ids (docs/BILLING.md): Pro monthly, Lifetime one-time, Enterprise monthly. */
   STRIPE_PRICE_PRO_MONTHLY?: string;
   STRIPE_PRICE_LIFETIME?: string;
+  /** Pro yearly subscription and the one-time 7-day Pro pass (added 2026-12-12). */
+  STRIPE_PRICE_PRO_ANNUAL?: string;
+  STRIPE_PRICE_PASS_7DAY?: string;
   STRIPE_PRICE_ENTERPRISE_MONTHLY?: string;
   /** '1' turns on Stripe Tax in Checkout (needs Stripe Tax set up in the dashboard). */
   STRIPE_AUTOMATIC_TAX?: string;
@@ -121,6 +126,7 @@ export function getServerEnv(): ServerEnv {
     TEMP_STORAGE_TTL_MINUTES: read('TEMP_STORAGE_TTL_MINUTES'),
     ANONYMOUS_PLAN: read('ANONYMOUS_PLAN'),
     RATE_LIMIT_CONVERT_PER_MINUTE: read('RATE_LIMIT_CONVERT_PER_MINUTE'),
+    FREE_DAILY_LIMITS: read('FREE_DAILY_LIMITS'),
     RATE_LIMIT_AI_PER_MINUTE: read('RATE_LIMIT_AI_PER_MINUTE'),
     RATE_LIMIT_AUTH_PER_MINUTE: read('RATE_LIMIT_AUTH_PER_MINUTE'),
     ADMIN_BOOTSTRAP_EMAIL: read('ADMIN_BOOTSTRAP_EMAIL'),
@@ -155,6 +161,8 @@ export function getServerEnv(): ServerEnv {
     STRIPE_WEBHOOK_SECRET: read('STRIPE_WEBHOOK_SECRET'),
     STRIPE_PRICE_PRO_MONTHLY: read('STRIPE_PRICE_PRO_MONTHLY'),
     STRIPE_PRICE_LIFETIME: read('STRIPE_PRICE_LIFETIME'),
+    STRIPE_PRICE_PRO_ANNUAL: read('STRIPE_PRICE_PRO_ANNUAL'),
+    STRIPE_PRICE_PASS_7DAY: read('STRIPE_PRICE_PASS_7DAY'),
     STRIPE_PRICE_ENTERPRISE_MONTHLY: read('STRIPE_PRICE_ENTERPRISE_MONTHLY'),
     STRIPE_AUTOMATIC_TAX: read('STRIPE_AUTOMATIC_TAX'),
     ADSENSE_PUBLISHER_ID: read('ADSENSE_PUBLISHER_ID'),

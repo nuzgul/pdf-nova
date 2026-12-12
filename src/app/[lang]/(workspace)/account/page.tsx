@@ -171,7 +171,7 @@ export default async function AccountPage({
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <dt className="text-label-md text-on-surface-variant">{t.plan.subscription}</dt>
-                  <dd className="text-on-surface">{planSourceText(billing, billingOn, t)}</dd>
+                  <dd className="text-on-surface">{planSourceText(billing, billingOn, t, locale)}</dd>
                 </div>
                 {sessionLimit !== null && (
                   <div className="flex flex-col gap-0.5">

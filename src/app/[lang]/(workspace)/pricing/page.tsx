@@ -95,6 +95,7 @@ export default async function PricingPage() {
   // Enterprise enquiries: SALES_CONTACT_EMAIL when set, else the public contact mailbox.
   const sales = salesContactEmail() ?? siteConfig.contactEmail;
   const { free, pro, enterprise } = PLANS;
+  const usd = (cents: number) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
   const matrix = pricingMatrix(p, locale);
 
   return (
@@ -224,14 +225,61 @@ export default async function PricingPage() {
                   </p>
                 </>
               )}
+              {errors && canBuy('pass-7day') && (
+                <div
+                  id="pass"
+                  className="mt-4 flex scroll-mt-24 flex-col gap-2 rounded-xl bg-primary-fixed/40 p-4"
+                >
+                  <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-title-sm text-on-surface">
+                    {live.pass.name}
+                    <span>
+                      <span className="text-headline-sm font-semibold">
+                        {usd(PRODUCTS['pass-7day'].amount)}
+                      </span>{' '}
+                      <span className="text-body-sm text-on-surface-variant">{live.pass.once}</span>
+                    </span>
+                  </p>
+                  <p className="text-body-sm text-on-surface-variant">{live.pass.body}</p>
+                  <CheckoutButton
+                    product="pass-7day"
+                    busyLabel={live.busy}
+                    errors={errors}
+                    className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-primary-container text-label-md text-on-primary transition hover:bg-primary disabled:opacity-60"
+                  >
+                    <Icon name="bolt" size={18} /> {live.pass.buy}
+                  </CheckoutButton>
+                </div>
+              )}
+              {errors && canBuy('pro-annual') && (
+                <div className="mt-4 flex flex-col gap-2 rounded-xl bg-surface-container-low p-4">
+                  <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-title-sm text-on-surface">
+                    {live.annual.name}
+                    <span>
+                      <span className="text-headline-sm font-semibold">
+                        {usd(PRODUCTS['pro-annual'].amount)}
+                      </span>{' '}
+                      <span className="text-body-sm text-on-surface-variant">{live.annual.per}</span>
+                    </span>
+                  </p>
+                  <p className="text-body-sm text-on-surface-variant">
+                    {fmt(live.annual.body, { perMonth: usd(Math.round(PRODUCTS['pro-annual'].amount / 12)) })}
+                  </p>
+                  <CheckoutButton
+                    product="pro-annual"
+                    busyLabel={live.busy}
+                    errors={errors}
+                    className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-surface-container-high text-label-md text-on-surface transition-colors hover:bg-surface-container-highest disabled:opacity-60"
+                  >
+                    <Icon name="verified" size={18} /> {live.annual.buy}
+                  </CheckoutButton>
+                </div>
+              )}
               {errors && canBuy('lifetime') && (
                 <div className="mt-4 flex flex-col gap-2 rounded-xl bg-surface-container-low p-4">
                   <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-title-sm text-on-surface">
                     {live.lifetime.name}
                     <span>
-                      <span className="text-headline-sm font-semibold">
-                        ${PRODUCTS.lifetime.amount / 100}
-                      </span>{' '}
+                      <span className="text-headline-sm font-semibold">{usd(PRODUCTS.lifetime.amount)}</span>{' '}
                       <span className="text-body-sm text-on-surface-variant">{live.lifetime.once}</span>
                     </span>
                   </p>

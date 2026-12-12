@@ -34,6 +34,7 @@ const pricing = {
       eyebrow: 'Community Tier',
       tagline: 'Essential document tools for everyday reading and quick light edits.',
       highlights: [
+        'Edit PDF text and images: 3 downloads a day',
         'Merge, split, organize, rotate, crop and compress PDFs',
         'Core tools run in your browser — files stay on your device',
         'PDF to JPG/PNG, images to PDF, PDF to text and PDF to Word',
@@ -51,6 +52,7 @@ const pricing = {
       tagline: 'AI tools with a monthly allowance, larger server conversions and no ads.',
       highlights: [
         'Everything in Free',
+        'Unlimited Edit PDF downloads (Free: 3 a day)',
         'AI chat, summaries, study guides and PDF translation',
         '2 million AI tokens a month (about 1,500 pages of text)',
         'Office-to-PDF conversions up to 100 MB per file (Free: 50 MB)',
@@ -184,11 +186,12 @@ const pricing = {
    */
   live: {
     metaDescription:
-      'Use free PDF tools, OCR and PDF to Word without an account. Upgrade to PDF NOVA Pro monthly or with a one-time Lifetime purchase, paid securely through Stripe.',
+      'Use free PDF tools, OCR and PDF to Word without an account. Upgrade to PDF NOVA Pro monthly, yearly, with a 7-day pass or one Lifetime payment, paid securely through Stripe.',
     heroBadge: 'Free core tools • Pro available',
     heroIntro:
-      'Use free browser tools, including OCR and PDF to Word. Pro adds AI tools with a monthly allowance, for a small monthly price or one Lifetime payment.',
-    proTagline: 'AI tools with a monthly allowance, larger server conversions and no ads.',
+      'Use free browser tools, including OCR and PDF to Word. Pro adds unlimited Edit PDF downloads and AI tools: monthly, yearly, for 7 days or for life.',
+    proTagline:
+      'Unlimited Edit PDF downloads, AI tools with a monthly allowance, larger server conversions and no ads.',
     /** Small tag at the top right of the Pro card. */
     proBadge: 'Available',
     enterpriseTagline: 'For heavy AI use; team administration and SSO are not available yet.',
@@ -206,18 +209,32 @@ const pricing = {
       once: 'once',
       buy: 'Buy Lifetime',
     },
+    /** Pro billed once a year. {perMonth} = the price divided by 12, e.g. "$3.25". */
+    annual: {
+      name: 'Pro yearly',
+      body: 'Every Pro feature for a year, billed once a year: about {perMonth} a month. Renews every year until you cancel.',
+      per: '/ year',
+      buy: 'Choose yearly',
+    },
+    /** One payment, Pro for 7 days, no renewal. */
+    pass: {
+      name: '7-day pass',
+      body: 'Every Pro feature for 7 days, for one payment. Nothing renews: ideal for one job.',
+      once: 'once',
+      buy: 'Get the 7-day pass',
+    },
     /** Replace the last two FAQ entries above. */
     faqPro: {
       q: 'What does Pro add?',
-      a: 'Pro adds the AI tools — chat, summaries, study guides and translation — with a monthly AI allowance that renews on the 1st of each month (see the table above), larger server conversions and no ads. Browser OCR and PDF to Word stay free.',
+      a: 'Pro adds unlimited Edit PDF downloads (Free: 3 a day), the AI tools — chat, summaries, study guides and translation — with a monthly AI allowance that renews on the 1st of each month (see the table above), larger server conversions and no ads. Browser OCR and PDF to Word stay free.',
     },
     faqSubscribe: {
       q: 'How do I subscribe or cancel?',
-      a: 'Choose Pro (monthly or Lifetime) or Enterprise on this page and pay on a secure Stripe checkout page. Monthly plans renew every month until you cancel; you can cancel, change your card and download invoices under Billing on your account page. Lifetime is one payment with no renewals.',
+      a: 'Choose Pro (monthly, yearly, a 7-day pass or Lifetime) or Enterprise on this page and pay on a secure Stripe checkout page. Monthly and yearly plans renew until you cancel; you can cancel, change your card and download invoices under Billing on your account page. The 7-day pass and Lifetime are one payment with no renewals.',
     },
     /** Homepage pricing section. */
     snapshotIntro:
-      'Everyday PDF tools, OCR and PDF to Word are free. Pro adds AI tools with a monthly allowance for a small monthly price or one Lifetime payment.',
+      'Everyday PDF tools, OCR and PDF to Word are free. Pro adds unlimited Edit PDF downloads and AI tools: monthly, yearly, for 7 days or for life.',
     /** Corner ribbon of the Pro card (shown in capitals). */
     snapshotRibbon: 'Pro plan',
     /** {name} = the plan name. */

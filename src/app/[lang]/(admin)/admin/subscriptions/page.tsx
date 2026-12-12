@@ -128,7 +128,7 @@ export default async function AdminPayments({
               key: k,
               label: fmt(t.sandbox.option, {
                 product: k,
-                price: `${money(PRODUCTS[k].amount)}${PRODUCTS[k].interval ? t.sandbox.perMonthShort : ''}`,
+                price: `${money(PRODUCTS[k].amount)}${PRODUCTS[k].interval === 'year' ? t.sandbox.perYearShort : PRODUCTS[k].interval ? t.sandbox.perMonthShort : ''}`,
               }),
             }))}
           />
@@ -246,7 +246,9 @@ export default async function AdminPayments({
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
         <Stat
           label={t.stats.activePro}
-          value={f.num(activeSubs.filter((s) => s.product === 'pro-monthly').length)}
+          value={f.num(
+            activeSubs.filter((s) => s.product === 'pro-monthly' || s.product === 'pro-annual').length,
+          )}
         />
         <Stat
           label={t.stats.activeEnterprise}
@@ -516,9 +518,16 @@ export default async function AdminPayments({
                 <Td>{k}</Td>
                 <Td>{product.plan}</Td>
                 <Td>
-                  {fmt(product.interval ? t.catalog.perMonth : t.catalog.once, {
-                    amount: money(product.amount),
-                  })}
+                  {fmt(
+                    product.interval === 'year'
+                      ? t.catalog.perYear
+                      : product.interval
+                        ? t.catalog.perMonth
+                        : t.catalog.once,
+                    {
+                      amount: money(product.amount),
+                    },
+                  )}
                 </Td>
                 <Td className="font-mono text-label-sm break-all">
                   {env.prices[product.priceEnv] ?? fmt(t.catalog.notSet, { env: product.priceEnv })}

@@ -15,7 +15,7 @@ test.beforeAll(async ({ request }) => {
 test('pricing shows the monthly prices and the not-configured state', async ({ page }) => {
   await page.goto(BASE + '/pricing');
   const cards = page.locator('article');
-  await expect(cards.filter({ hasText: 'PDF NOVA Pro' }).first()).toContainText('$2.99');
+  await expect(cards.filter({ hasText: 'PDF NOVA Pro' }).first()).toContainText('$5.99');
   await expect(cards.filter({ hasText: 'PDF NOVA Pro' }).first()).toContainText(
     'Billed monthly, cancel anytime',
   );

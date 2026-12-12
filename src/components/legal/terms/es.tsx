@@ -152,6 +152,15 @@ const sections: LegalSection[] = [
             Si cambiamos el precio de un plan mensual, se lo comunicaremos por correo al menos 30 días antes
             de que se aplique el nuevo precio, y podrá cancelar antes.
           </li>
+          <li>
+            Los <strong>planes anuales</strong> (Pro) funcionan como los mensuales, pero se renuevan y se
+            cobran una vez al año; su plan sigue activo hasta el final del año ya pagado.
+          </li>
+          <li>
+            El <strong>pase de 7 días</strong> es un pago único que desbloquea Pro en pdf-nova.com para su
+            cuenta durante 7 días desde el pago. No se renueva. Un pase comprado mientras otro está activo
+            empieza cuando termina el primero.
+          </li>
         </ul>
         <p>
           <strong>Derecho de desistimiento (consumidores de la UE y del Reino Unido).</strong> Normalmente
@@ -167,6 +176,14 @@ const sections: LegalSection[] = [
           <li>
             en <strong>De por vida</strong>, acepta expresamente que el acceso empiece de inmediato y reconoce
             que pierde su derecho de desistimiento en cuanto empieza.
+          </li>
+          <li>
+            para un <strong>plan anual</strong>, puede desistir en un plazo de 14 días desde su primer pago
+            escribiéndonos; le reembolsamos en un plazo de 14 días, descontando la parte del año ya utilizada;
+          </li>
+          <li>
+            para el <strong>pase de 7 días</strong>, usted acepta expresamente que el acceso empiece de
+            inmediato y reconoce que pierde su derecho de desistimiento en cuanto empieza.
           </li>
         </ul>
         <p>

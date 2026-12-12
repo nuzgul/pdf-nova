@@ -5,9 +5,17 @@ Stripe account). Prices are in `src/services/billing/catalog.ts` and must match 
 
 | Product              | Price          | Grants                                                             |
 | -------------------- | -------------- | ------------------------------------------------------------------ |
-| `pro-monthly`        | $2.99 / month  | Pro                                                                |
-| `lifetime`           | $199 once      | Pro, permanently (unless fully refunded or a dispute is open/lost) |
+| `pro-monthly`        | $5.99 / month  | Pro                                                                |
+| `pro-annual`         | $39 / year     | Pro                                                                |
+| `pass-7day`          | $3.99 once     | Pro for 7 days from the payment (passes bought back to back stack) |
+| `lifetime`           | $59 once       | Pro, permanently (unless fully refunded or a dispute is open/lost) |
 | `enterprise-monthly` | $19.99 / month | Enterprise (4 devices)                                             |
+
+Prices changed 2026-12-12 (revenue plan, `docs/REVENUE_PLAN.md`; were Pro $2.99/month and Lifetime $199, no customers
+on them). New Stripe lookup keys `pdfnova-pro-monthly-v2`, `pdfnova-pro-annual-v1`, `pdfnova-pass-7day-v1`,
+`pdfnova-lifetime-v2`; env `STRIPE_PRICE_PRO_ANNUAL` and `STRIPE_PRICE_PASS_7DAY` added. A pass ends within the hour
+(`expirePasses` on the hourly reconcile tick). Free plan: 3 Edit PDF downloads of new edits a day
+(`plans.ts dailyEditExports`, `/api/usage/claim`, `services/usage/free-quota.ts`; `FREE_DAILY_LIMITS=off` turns it off).
 
 ## How it works
 
@@ -40,7 +48,7 @@ off), pointing to Manage billing. `invoice.payment_action_required` (3-D Secure 
 failed payment (email). After adding an event to `scripts/stripe-setup.mjs`, run the script again so the existing
 webhook endpoint subscribes to it.
 
-**Policy decisions still open (owner):** a dispute (chargeback) on a *subscription* payment does not end access today
+**Policy decisions still open (owner):** a dispute (chargeback) on a _subscription_ payment does not end access today
 (only Lifetime is revoked); refunds of a subscription payment do not cancel the subscription; cancellation is always
 at period end (Stripe portal setting). Terms page purchase/withdrawal text is not written yet (see below).
 

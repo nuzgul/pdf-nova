@@ -1,20 +1,33 @@
 # Plan: $100 a month from pdf-nova.com (written 2026-12-12)
 
 Owner request: "produce plan that will get me revenue of 100 $ every month from website".
-Nothing in this plan is done yet. Steps marked **OWNER** need his decision or his accounts.
+Steps marked **OWNER** need his accounts. Progress is logged in the section below.
+
+## Progress (newest first)
+
+**2026-12-12 — owner: "execute ur plan, do whatever think its best choice, u have full control".** Decisions taken:
+Pro $5.99/month, Pro yearly $39, 7-day pass $3.99, Lifetime $59 (Enterprise unchanged); Free = 3 Edit PDF downloads
+of new edits a day (Edit mode only; Sign/Annotate unlimited; a second download of the same edit is free; the edit
+stays saved when refused). Built: catalogue + Stripe setup, pass entitlement (stacks, ends within the hour), upgrade
+dialog in the editor with "N of 3 left today", pricing boxes (pass, yearly), 6-language texts, Terms (yearly + pass)
+and Privacy (download counter) updated. Refusals are counted as `limit_hit` "upgrade" for edit-pdf in Admin →
+Analytics (funnel step 4). LinkedIn posting paused in MARKETING AGENT (step 8; YouTube kept: owner's video rule and
+its first visit with a run on 7 Dec). Step 7 (new pages) NOT done on purpose: 261 pages already wait in "Discovered –
+not indexed"; more pages now would split the crawl. Revisit when guides start getting indexed. Steps 6 and 9 stay
+owner/time items.
 
 ## 1. Where we are (measured, not estimated)
 
-| Number | Value | Source |
-| --- | --- | --- |
-| Revenue so far | **$0** (1 live checkout started, 0 paid) | Stripe / `docs/DECISION_2026-11-25.md` |
-| Google clicks | about 7 since 1 Nov (≈ 0.2 a day) | Search Console, 2026-12-11 |
-| Pages indexed | 202; guides indexed: 0 | Search Console, 2026-12-11 |
-| Completed tool runs | 24 in 7 days (≈ 100 a month) | decision run 2026-11-25 |
-| Social channels | ≈ 5–8 visits a week (Facebook only); YouTube/LinkedIn/Product Hunt ≈ 0 | `MARKETING AGENT/docs/GROWTH.md` |
-| AdSense | rejected 4 times ("Examen requis") | `docs/adsense/CONTENT_PLAN.md` |
-| Prices | Pro $2.99/month · Lifetime $199 · Enterprise $19.99/month | `src/services/billing/catalog.ts` |
-| What Free gets | everything people come for: **Edit PDF text**, merge, compress, OCR, sign, forms, Scan to PDF… no limits, no ads | `src/lib/entitlements/plans.ts` |
+| Number              | Value                                                                                                            | Source                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Revenue so far      | **$0** (1 live checkout started, 0 paid)                                                                         | Stripe / `docs/DECISION_2026-11-25.md` |
+| Google clicks       | about 7 since 1 Nov (≈ 0.2 a day)                                                                                | Search Console, 2026-12-11             |
+| Pages indexed       | 202; guides indexed: 0                                                                                           | Search Console, 2026-12-11             |
+| Completed tool runs | 24 in 7 days (≈ 100 a month)                                                                                     | decision run 2026-11-25                |
+| Social channels     | ≈ 5–8 visits a week (Facebook only); YouTube/LinkedIn/Product Hunt ≈ 0                                           | `MARKETING AGENT/docs/GROWTH.md`       |
+| AdSense             | rejected 4 times ("Examen requis")                                                                               | `docs/adsense/CONTENT_PLAN.md`         |
+| Prices              | Pro $2.99/month · Lifetime $199 · Enterprise $19.99/month                                                        | `src/services/billing/catalog.ts`      |
+| What Free gets      | everything people come for: **Edit PDF text**, merge, compress, OCR, sign, forms, Scan to PDF… no limits, no ads | `src/lib/entitlements/plans.ts`        |
 
 **The two real problems:**
 
@@ -27,13 +40,13 @@ Nothing in this plan is done yet. Steps marked **OWNER** need his decision or hi
 
 Stripe keeps about 3 % + $0.30 per payment.
 
-| Offer | Net per sale | Sales needed for $100 |
-| --- | --- | --- |
-| Pro at $2.99/month (today) | ≈ $2.60 | **39 subscribers** |
-| Pro at $5.99/month | ≈ $5.50 | 18 subscribers |
-| 7-day pass at $3.99 (new) | ≈ $3.55 | 28 passes a month |
-| Annual at $39 (new) | ≈ $37.50 | 3 a month |
-| Lifetime at $49 (instead of $199) | ≈ $47.30 | 2 a month |
+| Offer                             | Net per sale | Sales needed for $100 |
+| --------------------------------- | ------------ | --------------------- |
+| Pro at $2.99/month (today)        | ≈ $2.60      | **39 subscribers**    |
+| Pro at $5.99/month                | ≈ $5.50      | 18 subscribers        |
+| 7-day pass at $3.99 (new)         | ≈ $3.55      | 28 passes a month     |
+| Annual at $39 (new)               | ≈ $37.50     | 3 a month             |
+| Lifetime at $49 (instead of $199) | ≈ $47.30     | 2 a month             |
 
 A realistic target mix: **10 monthly subscribers at $5.99 + 12 passes + 1 annual or lifetime ≈ $100–110 net**.
 
@@ -70,7 +83,7 @@ visits and no runs). So effort moves from social posting to search:
    `MARKETING AGENT/directories/free-listings.md`. Today the site has 88 links, 86 from one site — this is the
    biggest SEO gap.
 7. **Pages for buyer searches** (Claude writes, owner approves the topic list): long-tail searches where people want
-   to *do* something now, e.g. "edit text in PDF without changing font", "replace text in scanned PDF", "edit PDF
+   to _do_ something now, e.g. "edit text in PDF without changing font", "replace text in scanned PDF", "edit PDF
    bank statement / form / certificate text". One page = one task = a direct "Open the editor" button.
    (**OWNER:** your rule says marketing is about editing only. Resume ATS check and invoice generator also have
    strong buyer searches — say if they may get pages too.)
@@ -88,12 +101,12 @@ Targets (Google clicks a day, Search Console): month 1 → 5, month 3 → 30, mo
 
 ## 4. Timeline and the honest answer
 
-| When | Expected |
-| --- | --- |
-| Week 2 | new prices, pass, Free limit and paywall live |
-| Month 1 | first paid sales from current users; real conversion rate known |
-| Month 3 | $20–50/month if Google clicks reach ~30/day |
-| Month 4–9 | **$100/month** if Google clicks reach ~100/day |
+| When      | Expected                                                        |
+| --------- | --------------------------------------------------------------- |
+| Week 2    | new prices, pass, Free limit and paywall live                   |
+| Month 1   | first paid sales from current users; real conversion rate known |
+| Month 3   | $20–50/month if Google clicks reach ~30/day                     |
+| Month 4–9 | **$100/month** if Google clicks reach ~100/day                  |
 
 $100 a month is reachable, but **not next month**: it depends on search traffic growing ~20×, which takes months
 for a new domain. Phase A is fast and in our hands; Phase B decides the date.
