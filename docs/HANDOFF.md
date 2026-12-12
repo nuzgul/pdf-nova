@@ -1,5 +1,12 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-12: robots.txt opts out of AI-training crawlers — LIVE (`de3e8c8`, no deploy tag: owner stopped deploy.sh during warm-up after the build was live), rollback image `pdf-nova-app:before-robots-ai-optout-20261211-234842`
+
+Owner asked about China traffic in /admin/visitors: ~845 views/7 days from CN (+SG/HK) = scrapers, not attacks (views
+only, no sign-up/auth POSTs, no probe paths). Main source 222.141.5.x (Chrome/99, rotating IPs), rest Chinese cloud
+ranges. `src/app/robots.ts` now disallows GPTBot, ClaudeBot, CCBot, Bytespider, Google-Extended etc.; search/answer
+bots keep `*`. Only polite bots obey it. Options not done: hide bots from visitor stats, Cloudflare.
+
 ## ▶ 2026-12-11 (3): SEO recovery audit — LIVE (`5d58133`, tag `deploy-20261211-160008`), rollback image `pdf-nova-app:before-seo-recovery-20261211-160008`
 
 Owner master prompt "emergency SEO recovery" (full report: `docs/seo/SEO_RECOVERY_2026-12-11.md`). Real defect found:
