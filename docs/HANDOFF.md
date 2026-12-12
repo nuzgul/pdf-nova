@@ -1,5 +1,13 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-12 (2): Revenue plan for $100/month — `docs/REVENUE_PLAN.md` (plan only, nothing changed)
+
+Owner: "produce plan that will get me revenue of 100 $ every month from website". Facts: $0 revenue, ~0.2 Google
+clicks/day, ~100 tool runs/month, Edit PDF free and unlimited, Pro $2.99. Plan: Phase A pricing (Pro $5.99, annual
+$39, 7-day pass $3.99, Lifetime $49–69) + a Free limit on Edit PDF + paywall at download; Phase B search traffic
+(backlinks, buyer-intent guides, stop YouTube/LinkedIn daily posts); Phase C AdSense later. Honest ETA month 4–9.
+**When the owner says proceed:** wait for his 4 decisions (section 6 of the plan), then build Phase A.
+
 ## ▶ 2026-12-12: robots.txt opts out of AI-training crawlers — LIVE (`de3e8c8`, tag `deploy-20261211-234842`; warm-up + SEO check run by hand after the owner stopped deploy.sh), rollback image `pdf-nova-app:before-robots-ai-optout-20261211-234842`
 
 Owner asked about China traffic in /admin/visitors: ~845 views/7 days from CN (+SG/HK) = scrapers, not attacks (views

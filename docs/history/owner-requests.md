@@ -2823,3 +2823,7 @@ under the scanner's (Maker replaces Redact in Popular); privacy & performance se
 Guides not indexed → "Yes, add them" (links to the main guides on the home page).
 
 Emergency SEO recovery master prompt ("PDF NOVA page 6 for its own name: audit, diagnose, fix, deploy, monitor; full permission, $0") → guide-link prerender bug fixed, /blog titles, SEO check on deploy, weekly SEO monitor; live `5d58133`.
+
+## 2026-12-12
+
+"produce plan that will get me revenue of 100 \$ evry month from website" → `docs/REVENUE_PLAN.md` (plan; owner decisions pending).
