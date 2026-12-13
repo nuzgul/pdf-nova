@@ -118,6 +118,7 @@ Skip (tick with "already indexed") URLs that Search Console says are already on 
 
 ## To do (in order)
 
+<!-- 2026-12-13 15:36 UTC (manual, strategy work): https://pdf-nova.com/edit-pdf was "Explorée, actuellement non indexée" (last crawl 10 nov. 2026, Google canonical = inspected URL) → indexing requested, "Indexation demandée". IndexNow: 606 URLs → HTTP 200. Recheck from 2026-12-20. -->
 <!-- 2026-12-13 daily task: To do list empty → nothing requested, sitemap step skipped (live sitemap.xml: 606 URLs, 42 English /blog/). AdSense sample: 0/3 checked (edit-pdf-text-online, compress-pdf-without-losing-quality, merge-pdf-files-in-order: all "Cette URL n'a pas été indexée par Google", "Google ne reconnaît pas cette URL", "Aucun sitemap référent détecté") → 3/5 impossible → wait. Not committed (current branch claude/premium-motion-v4). -->
 <!-- 2026-12-12 (owner chat): home page guide links live since 2026-12-11; requested indexing for /blog (was "Explorée, actuellement non indexée", last crawl 7 Nov) and re-requested / (already on Google) → both "Indexation demandée". Recheck in ~2 weeks. -->
 <!-- 2026-12-11 retry (owner chat, Chrome reconnected): sitemap last read 6 déc. 2026, 606 discovered = 606 live (read only). AdSense sample: 0/5 English guides indexed (all "Google ne reconnaît pas cette URL") → wait. -->

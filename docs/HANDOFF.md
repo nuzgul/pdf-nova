@@ -1,5 +1,31 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-13 (4): revenue readiness — LIVE (`ea926af`, tag `deploy-20261213-152544`), rollback image `pdf-nova-app:before-revenue-readiness-20261213-152544`
+
+Owner: "Apply ur recommandation don't wait for my permission u have full control. I just want to see results"
+(report `docs/GROWTH_STRATEGY_200.md`, section 11). Done:
+- **Chosen plan survives sign-up.** `/pricing?buy=<product>[&tool=<slug>]` starts that checkout (`CheckoutButton.tsx`,
+  parameter removed before the redirect so Back does not restart it); signed-out buyers go to sign-up with that URL as
+  `next`, and the confirmation mail keeps `next` (`SignUpForm.tsx`).
+- **Limit dialog sells directly.** `FreeLimitDialog` buttons open the pass / Pro monthly checkout in a new tab.
+- **Upgrade funnel counters** (`analytics_daily` dim `funnel`, key `step|tool|product|source`): paywall shown, Buy clicked,
+  checkout started, with the visit's landing source (`sessionStorage`, host only); table in Admin → Analytics (en/fr/ar);
+  source + tool also in the Stripe session metadata. Admin accounts are not counted. `docs/ANALYTICS.md`.
+- **Sidebar editor link → `/edit-pdf`** on every page (was `/pdf-editor`). `/pdf-editor` was NOT merged: Search Console
+  says `/edit-pdf` is "Explorée, actuellement non indexée" (last crawl 10 Nov), Google's canonical = the page itself, so
+  it is not a duplicate problem. Indexing requested for `/edit-pdf` (accepted 15:36 UTC); IndexNow sent 606 URLs (HTTP 200).
+- **MARKETING AGENT:** campaigns and videos every 7 days instead of 2 (its commit `7a6723a`; back = `every_days`: 2).
+- Checks: typecheck, lint, unit 2077 passed / 27 skipped, build, e2e desktop+mobile subset (free-limit, site-shell,
+  billing-ui, account, analytics, overlay-back, document-session, responsive.mobile: all pass; analytics.spec:156 failed
+  once under load, passes alone). Live: signed-out `/pricing?buy=pass-7day` → `/sign-up?next=/pricing?buy=pass-7day…` with a
+  `buy` beacon; signed-in owner → Stripe $3.99 page (**a 5th test checkout session, ~15:35 UTC, not a buyer**); SEO check 0 failures.
+- Not done on purpose: pricing-page changes (hide Enterprise, refund promise, Lifetime AI allowance — no visitors yet, and
+  they are commercial promises), store add-on and scan-editing page (days 31–60 of the plan).
+**When the owner says proceed:** re-measure from ~2026-12-27 with `scripts/business-metrics.mjs` + Admin → Analytics
+(Upgrade funnel) + Search Console (is `/edit-pdf` indexed?). Owner items still open and decisive: one real pass purchase +
+refund, 10 listings, 3 community answers a week. Not verified: the confirmation-mail link with `next` on a real new
+account (no test account was created on live).
+
 ## ▶ 2026-12-13 (3): $200/month strategy report — `docs/GROWTH_STRATEGY_200.md` (report only, nothing changed live)
 
 Owner master prompt "$200/month revenue strategy" (audit, checkout check, model, 30/60/90 plan). Findings, measured

@@ -4,6 +4,11 @@ Owner request: an independent diagnosis and a zero-budget plan to reach a first,
 Nothing on the live site, in Stripe or in the marketing system was changed for this report.
 It builds on `docs/REVENUE_PLAN.md` (the $100 plan, phase A live since 2026-12-13) and replaces its forecast.
 
+**Progress 2026-12-13 (owner: "apply your recommendations, full control"), live as `ea926af`:** actions 5, 6 and 7 are
+done, action 2 in part (sidebar links to `/edit-pdf`, indexing requested at Google, all URLs sent to Bing; `/pdf-editor` not
+merged because Search Console shows no duplicate conflict). Open: owner actions 1, 3, 4; actions 8 to 10 later. Details:
+`docs/HANDOFF.md`.
+
 **How to read the labels:** MEASURED = read today from the live database, Stripe, Search Console or the code.
 ASSUMPTION = my estimate, to be replaced by real numbers. Numbers can be read again with
 `scripts/business-metrics.mjs` (read-only, same usage as `scripts/decision-metrics.mjs`).
