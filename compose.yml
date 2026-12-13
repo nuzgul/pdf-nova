@@ -47,6 +47,9 @@ services:
     # Ceilings so a burst of large uploads restarts this container instead of starving the other sites on the
     # server (services/api/capacity.ts also caps concurrent conversions and AI calls).
     mem_limit: 1536m
+    # A deploy builds Next.js on this same machine (2+ GB). If memory runs out, the kernel kills the build,
+    # not the live site (2026-12-12: a build OOM-killed next-server and the site returned 502 for ~1.5 h).
+    oom_score_adj: -900
     cpus: 1.5
     pids_limit: 512
     volumes:
