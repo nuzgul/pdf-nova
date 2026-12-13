@@ -48,7 +48,7 @@ test('edited document: Back closes the finder without the unsaved-changes questi
   // In-app navigation, as a visitor would arrive, so Back stays inside the app where the guard can catch it.
   await page.goto('/tools');
   const sidebar = page.getByRole('complementary', { name: 'Workspace', exact: true });
-  await sidebar.getByRole('link', { name: 'PDF Editor', exact: true }).click();
+  await sidebar.getByRole('link', { name: 'Edit PDF', exact: true }).click();
   const doc = await PDFDocument.create();
   doc.addPage([595, 842]).drawText('Original page 1', {
     x: 60,
@@ -57,7 +57,7 @@ test('edited document: Back closes the finder without the unsaved-changes questi
     font: await doc.embedFont(StandardFonts.Helvetica),
   });
   await page
-    .getByRole('region', { name: 'PDF Editor tool' })
+    .getByRole('region', { name: /tool$/ })
     .locator('input[type=file]')
     .first()
     .setInputFiles({
@@ -81,13 +81,13 @@ test('edited document: Back closes the finder without the unsaved-changes questi
   await backInPage(page);
   await expect(finder).toBeHidden();
   await expect(unsaved).toBeHidden();
-  await expect(page).toHaveURL(/pdf-editor/);
+  await expect(page).toHaveURL(/edit-pdf/);
   await expect(page.locator('[data-object-id]')).toHaveCount(1);
 
   await backInPage(page);
   await expect(unsaved).toBeVisible();
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(page).toHaveURL(/pdf-editor/);
+  await expect(page).toHaveURL(/edit-pdf/);
   await expect(page.locator('[data-object-id]')).toHaveCount(1);
 
   // Picking a tool in the finder asks first; Cancel keeps the finder open with its search, and Back still closes
@@ -102,6 +102,6 @@ test('edited document: Back closes the finder without the unsaved-changes questi
   await expect(search).toHaveValue('compress');
   await backInPage(page);
   await expect(finder).toBeHidden();
-  await expect(page).toHaveURL(/pdf-editor/);
+  await expect(page).toHaveURL(/edit-pdf/);
   await expect(page.locator('[data-object-id]')).toHaveCount(1);
 });

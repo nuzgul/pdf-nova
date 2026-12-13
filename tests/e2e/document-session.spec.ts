@@ -295,9 +295,9 @@ test('dirty close can be cancelled; confirmed close removes originals and saved 
 test('browser Back protects dirty work, and expired recovery is removed on reload', async ({ page }) => {
   await page.goto('/tools');
   const sidebar = page.getByRole('complementary', { name: 'Workspace', exact: true });
-  await sidebar.getByRole('link', { name: 'PDF Editor', exact: true }).click();
+  await sidebar.getByRole('link', { name: 'Edit PDF', exact: true }).click();
   await page
-    .getByRole('region', { name: 'PDF Editor tool' })
+    .getByRole('region', { name: /tool$/ })
     .locator('input[type=file]')
     .first()
     .setInputFiles({ name: 'session.pdf', mimeType: 'application/pdf', buffer: await fixture() });
@@ -306,7 +306,7 @@ test('browser Back protects dirty work, and expired recovery is removed on reloa
   await page.evaluate(() => history.back());
   await expect(page.getByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(page).toHaveURL(/pdf-editor/);
+  await expect(page).toHaveURL(/edit-pdf/);
   await page.evaluate(() => history.back());
   await page.getByRole('button', { name: 'Discard Changes', exact: true }).click();
   await expect(page).toHaveURL(/\/tools$/);
