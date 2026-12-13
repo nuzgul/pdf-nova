@@ -98,7 +98,6 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
       lang={lang}
       dir={localeDir(lang)}
       className={`${hanken.variable} ${spaceGrotesk.variable}`}
-      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>

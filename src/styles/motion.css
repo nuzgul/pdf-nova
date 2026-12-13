@@ -140,13 +140,6 @@
   }
 }
 
-/* 6. In-page links glide (Next turns this off itself during route changes: data-scroll-behavior on <html>). */
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
