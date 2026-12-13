@@ -1,5 +1,14 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-13 (3): Live app protected from deploy-build OOM — LIVE (`d56a81b`, tag `deploy-20261213-142631`), rollback image `pdf-nova-app:before-oom-protect-20261213-142631`
+Owner: "claude/protect-app-during-build deploy it". Cause: 2026-12-12 23:51-01:19 UTC the server-side `next build` of
+`de3e8c8` filled RAM + swap (3.8 GB + 2 GB), the kernel OOM-killed next-server, site 502 for ~1.5 h. Fix: `oom_score_adj: -900`
+on the app service in `compose.yml` + `compose.shared.yml`, so the kernel kills the build first. Verified: `docker inspect`
+OomScoreAdj=-900, next-server /proc oom_score_adj -900, health ok on d56a81b, deploy.sh live + SEO checks 0 failures.
+**Still open (owner):** a second 2 GB swap file was proposed but not applied (blocked for Claude):
+`sudo fallocate -l 2G /swapfile2 && sudo chmod 600 /swapfile2 && sudo /sbin/mkswap /swapfile2 && sudo /sbin/swapon /swapfile2 && echo "/swapfile2 none swap sw 0 0" | sudo tee -a /etc/fstab`.
+Lasting fix: build the image off the server (CI or the PC) and only pull/run it on the VPS.
+
 ## ▶ 2026-12-13 (2): Premium motion pass v4 — LIVE (`d2dc09b`, tag `deploy-20261213-021201`), rollback image `pdf-nova-app:before-premium-motion-v4-20261213-021201`
 
 Owner: "feels outdated … smooth animation and transitions, make it look expensive … give me version to see first

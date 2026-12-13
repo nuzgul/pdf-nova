@@ -2840,3 +2840,7 @@ give me version to see first before deploy
 after u finish give screenshots before and after
 
 Yes, deploy it
+
+### 2026-12-13 (deploy-build OOM protection)
+
+claude/protect-app-during-build deploy it
