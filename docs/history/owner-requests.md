@@ -2844,3 +2844,16 @@ Yes, deploy it
 ### 2026-12-13 (deploy-build OOM protection)
 
 claude/protect-app-during-build deploy it
+### 2026-12-13 ($200/month revenue strategy — master prompt, abridged)
+
+FABLE 5.2 EXTRA — PDF NOVA $200/MONTH REVENUE STRATEGY. Current situation: very few visitors, zero Pro purchases.
+Financial objective: an initial $200/month in sustainable revenue. Additional marketing budget: $0.
+Deeply research, diagnose, challenge assumptions, and deliver a realistic, prioritized, numbers-driven growth and
+monetization plan: audit the actual business, verify that the payment system really works (safe, non-charging),
+analyse pricing against competitors, financial model (gross / MRR / net, three scenarios, reverse funnel), why users
+are not buying, most valuable tools, customer segments, zero-budget channels, SEO, a better Pro offer, analytics
+funnel, experiments, strict prioritisation, 30/60/90-day roadmap, what NOT to do, final recommendation.
+"Do not change live prices, activate paid services, delete content, alter subscriptions, or publish new campaigns
+during this initial strategic assessment."
+
+→ report `docs/GROWTH_STRATEGY_200.md`, numbers script `scripts/business-metrics.mjs`.

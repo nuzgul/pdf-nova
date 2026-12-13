@@ -1,5 +1,21 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-13 (3): $200/month strategy report — `docs/GROWTH_STRATEGY_200.md` (report only, nothing changed live)
+
+Owner master prompt "$200/month revenue strategy" (audit, checkout check, model, 30/60/90 plan). Findings, measured
+with the new read-only `scripts/business-metrics.mjs`: 92 tool runs in 30 days from 18 visitor-days, **1 run in the
+last 7 days**; Google 8 clicks / 43 impressions since 1 Nov; 0 paywall hits; Stripe has one customer (the owner), 0
+payments, 0 live webhook events ever. Diagnosis: traffic is ~100× too small; offer and checkout are not the cause.
+Checkout **partially verified**: Stripe account, 5 live prices, webhook endpoint OK; all four Buy buttons open a
+`cs_live_` page with the right amount (owner's signed-in Chrome, nothing paid — **4 checkout sessions of 13 Dec
+~14:40–14:50 UTC are these tests, not buyers**). Not verified: a completed live payment (owner only).
+Code friction found: the e-mail verification link drops `next` (`features/account/SignUpForm.tsx:47`), the upgrade
+dialog has no Buy button, `/pdf-editor` competes with `/edit-pdf` (English `/edit-pdf` still not indexed).
+**When the owner says proceed:** section 11 of the report, in order — owner: buy + refund one 7-day pass, listings,
+community answers; Claude (on his word): `/edit-pdf` indexing + merge `/pdf-editor`, keep the buyer's goal through
+sign-up + Buy buttons in `FreeLimitDialog`, funnel events with source. Open owner decisions: refund promise, Lifetime
+AI allowance, hide Enterprise, VAT, weekly instead of daily social posts. Stop rule on day 90 is in section 14.
+
 ## ▶ 2026-12-13 (3): Live app protected from deploy-build OOM — LIVE (`d56a81b`, tag `deploy-20261213-142631`), rollback image `pdf-nova-app:before-oom-protect-20261213-142631`
 Owner: "claude/protect-app-during-build deploy it". Cause: 2026-12-12 23:51-01:19 UTC the server-side `next build` of
 `de3e8c8` filled RAM + swap (3.8 GB + 2 GB), the kernel OOM-killed next-server, site 502 for ~1.5 h. Fix: `oom_score_adj: -900`
