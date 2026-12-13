@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { ViewTransition } from 'react';
 import { adsensePublisherId } from '@/config/ads';
 import { getServerEnv } from '@/lib/env';
 import localFont from 'next/font/local';
@@ -97,12 +98,14 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
       lang={lang}
       dir={localeDir(lang)}
       className={`${hanken.variable} ${spaceGrotesk.variable}`}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
         <InlineScript html={THEME_SCRIPT} />
       </head>
       <body className="min-h-screen antialiased">
+        <div className="scroll-progress" aria-hidden="true" />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-surface-container-lowest focus:px-4 focus:py-2 focus:text-title-sm focus:text-primary focus:shadow-lg"
@@ -115,7 +118,8 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[la
           <DocumentSessionGuard />
           <ScrollMemory />
           <PageViewBeacon />
-          {children}
+          {/* Route changes crossfade (styles/motion.css); browsers without view transitions just swap. */}
+          <ViewTransition default="vt-page">{children}</ViewTransition>
           <PreviewBar />
         </I18nProvider>
       </body>

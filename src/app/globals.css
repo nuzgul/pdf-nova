@@ -3,6 +3,7 @@
 @import '../styles/tokens.css';
 @import '../styles/chrome.css';
 @import '../styles/shell.css';
+@import '../styles/motion.css';
 
 /* dark: utilities follow the data-theme attribute (set in app/layout.tsx), not only the system. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

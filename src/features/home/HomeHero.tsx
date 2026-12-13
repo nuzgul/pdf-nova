@@ -19,11 +19,11 @@ export async function HomeHero() {
       {/* Ambient luminous micro-accents */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-12 left-1/2 -z-10 h-[340px] w-[720px] -translate-x-1/2 rounded-full bg-primary/5 blur-3xl"
+        className="hero-glow pointer-events-none absolute top-12 left-1/2 -z-10 h-[340px] w-[720px] -translate-x-1/2 rounded-full bg-primary/5 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-10 -z-10 h-[420px] w-[420px] rounded-full bg-tertiary-fixed/15 blur-3xl"
+        className="hero-glow pointer-events-none absolute -top-24 right-10 -z-10 h-[420px] w-[420px] rounded-full bg-tertiary-fixed/15 blur-3xl"
       />
       {/* One 32 px gap between the hero's groups (copy, drop card, tool strip + points, video); tighter inside the
           copy group. The copy sits on a soft halo of the page colour so the geometry never runs through it. */}
@@ -39,7 +39,7 @@ export async function HomeHero() {
               {siteConfig.name}
             </span>{' '}
             {h.titleLine1} <br className="hidden sm:inline" />
-            <span className="text-primary-container">{h.titleLine2}</span>
+            <span className="hero-accent text-primary-container">{h.titleLine2}</span>
           </h1>
           <p className="max-w-3xl text-body-lg leading-relaxed text-on-surface-variant">{h.intro}</p>
         </div>
